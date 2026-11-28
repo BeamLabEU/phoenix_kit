@@ -291,12 +291,33 @@ defmodule PhoenixKitWeb.HandoffController do
           conn
           |> put_module_effects(user, effects, locale)
           |> land(user, to, source_session)
+          |> kept_or_failed(conn, row)
 
         :error ->
           fail(conn)
       end
     else
       _ -> fail(conn)
+    end
+  end
+
+  # Nothing serializes the look-up above with a revocation, which deletes the sessions that exist
+  # when it reads them: one that commits between the look-up and the new session's insert would
+  # miss the new session. So the source session is asked once more, now that the new one exists
+  # (`Handoff.keep_handed_session/2`); if it went, the new session is deleted and the handoff
+  # fails as above, from `before`: the response carries nothing of the sign-in (no session
+  # renewal, no session cookie naming the deleted token, no flash, no module cookies), and an
+  # account signed in on this browser before stays signed in. The new session is the token
+  # `log_in_user/4` put in the session; a refused sign-in puts none, and the one there is not
+  # touched. What the sign-in did on the server by then stays, as the modules' effects do: a
+  # new-device alert sent, the page's language saved, a guest cart merged.
+  defp kept_or_failed(landed, before, row) do
+    token = get_session(landed, :user_token)
+    new_token = if is_binary(token) and token != get_session(before, :user_token), do: token
+
+    case Handoff.keep_handed_session(row, new_token) do
+      :ok -> landed
+      :error -> fail(before)
     end
   end
 

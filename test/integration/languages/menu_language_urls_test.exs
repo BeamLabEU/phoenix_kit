@@ -187,8 +187,9 @@ defmodule PhoenixKit.Integration.Languages.MenuLanguageUrlsTest do
           }
         )
 
+      # The ignored entry is the computed destination: a kit page keeps the language's segment.
       assert leads(html, :link) == [
-               {"de-DE", start("de-DE", "/phoenix_kit/docs/start")},
+               {"de-DE", start("de-DE", "/phoenix_kit/de/docs/start")},
                {"fr-FR", start("fr-FR", "/phoenix_kit/docs/debut")}
              ]
     end
@@ -214,7 +215,7 @@ defmodule PhoenixKit.Integration.Languages.MenuLanguageUrlsTest do
     test "the language with no entry keeps the computed destination" do
       html = section(host: "shop.test", urls: %{"de" => "/phoenix_kit/de/docs/anfang"})
 
-      assert {"fr-FR", start("fr-FR", "/phoenix_kit/docs/start")} in leads(html, :link)
+      assert {"fr-FR", start("fr-FR", "/phoenix_kit/fr/docs/start")} in leads(html, :link)
     end
   end
 
@@ -356,9 +357,9 @@ defmodule PhoenixKit.Integration.Languages.MenuLanguageUrlsTest do
         assert String.starts_with?(path, "/") and not String.starts_with?(path, "//")
       end
 
-      # The entry falls back to the computed destination.
+      # What follows the removed segment is a path of this site, never `//evil.test`.
       de = Enum.find(languages, &(&1.code == "de-DE"))
-      assert de.page_path == nil
+      assert de.page_path == "/evil.test/x"
     end
   end
 

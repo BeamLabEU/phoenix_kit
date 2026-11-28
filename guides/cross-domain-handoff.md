@@ -173,14 +173,24 @@ entry is the plain language switch it always was, and a site with no
 - In the event mode (the admin header) the entry stays the `phoenix_kit_set_locale` event, so the
   person's language choice is still saved; its handler then redirects to `start` (a controller,
   not a LiveView), so the browser leaves the page with a full page load.
-- The destination is the current path as the language's own domain serves it: without a locale
-  segment, as that domain carries the language. The language a domain serves without a segment
-  is the first enabled language (in the Languages module's order) the resolver maps to that
-  host, and **your application has to serve exactly that language at a path with no segment**
-  (the kit's own locale plug does not derive a language from the host). Any other language the
-  resolver maps to the same host (the sibling dialect `en-GB` next to `en-US`, or a different
-  language) keeps its own segment (`/en-gb/...`), so the visitor lands on the language they
-  picked.
+- The destination is the current path as the language's own domain serves it, and that depends
+  on whose page it is (`PhoenixKit.Utils.Routes.kit_path?/1`):
+  - **One of the kit's own pages** (under the kit's mount prefix; with the kit mounted at the
+    root, its admin area and its account pages, `/users`, `/dashboard`, `/profile`,
+    `/notifications`) keeps the locale segment of the language picked:
+    `/phoenix_kit/admin/users` becomes `/phoenix_kit/de/admin/users` for German. The kit's
+    locale plug takes a page's language from the URL alone, never from the host, so a kit page
+    on the German domain with no segment is the primary language's page. The primary language
+    gets no segment when the site serves it without one (`default_language_no_prefix`), as
+    everywhere else.
+  - **A page of your application** loses the locale segment, as that domain carries the
+    language, and is not moved under the kit's mount prefix (`/de/masinad` becomes `/masinad`).
+    The language a domain serves without a segment is the first enabled language (in the
+    Languages module's order) the resolver maps to that host, and **your application has to
+    serve exactly that language at a path with no segment** (the kit does not derive a language
+    from the host for you). Any other language the resolver maps to the same host (the sibling
+    dialect `en-GB` next to `en-US`, or a different language) keeps its own segment
+    (`/en-gb/masinad`), so the visitor lands on the language they picked.
 
 The menu has to know the host the page is served on. The admin header takes it from the page's
 socket (or from `current_host`, for a view that passes neither), the dashboard layout from the
@@ -340,12 +350,28 @@ normal one).
 - **The source session must still exist at redeem.** The token names it; `redeem`
   looks it up again and the handoff fails if it was signed out, revoked or has
   expired in the meantime, however it went (it does not matter whether a
-  revocation hook ran). No timing is involved: a revocation that commits at any
-  moment before the redeem ends the handoff. The look-up is repeated right before
-  the visitor is signed in, after the modules' apply hooks (which can take up to
-  five seconds): a session revoked in that window also ends the handoff, with a
-  `302` to `/`. What the modules already did on the server by then stays; they have
-  been told, and it cannot be taken back.
+  revocation hook ran). The look-up is repeated right before the visitor is signed
+  in, after the modules' apply hooks (which can take up to five seconds): a session
+  revoked in that window also ends the handoff, with a `302` to `/`. What the
+  modules already did on the server by then stays; they have been told, and it
+  cannot be taken back.
+- **And once more after the new session is written.** A revocation (sign out
+  everywhere, a password change) deletes the sessions that exist when it reads
+  them, and nothing serializes that read with the redeem: one that committed
+  between the look-up and the insert of the target's session would miss it. So
+  right after the insert the source session is looked up a third time
+  (`Handoff.keep_handed_session/2`); if it is gone, the new session is deleted
+  (through `PhoenixKit.Users.Sessions.Revocation`) and the handoff fails the same
+  way, with nothing of the sign-in on the response: no session cookie naming the
+  deleted token, no flash, no module cookies, and an account that was signed in on
+  the target browser before stays signed in. What the sign-in did on the server by
+  then stays (a new-device alert sent, the page's language saved on the account, a
+  guest cart merged). That look-up locks the source session's row (`FOR KEY
+  SHARE`), so a revocation that has locked it already is waited for and its outcome
+  seen. **One narrow window stays:** a revocation that read the account's sessions
+  before the new session was written and has not yet locked the source session when
+  the last look-up runs deletes the source and misses the new one, which then lives
+  on as an independent session (see below). Run the revocation again to end it.
 - `mint` refuses an account whose session it cannot find (it went between the
   pipeline and the insert), and `Handoff.mint/1` refuses an account with no
   session to name: a row for an account always continues one.
@@ -355,6 +381,28 @@ normal one).
 - The cookie session is not carried: a "recently signed in" marker a host keeps in
   the cookie session of the source is not on the target, which is the safe side.
   Put such a rule on the session token's age, where the kit puts its own.
+
+### After the handoff the two sessions are independent
+
+The handoff ends with **two sessions**: the source session on the source domain, and a new
+session token on the target, each with its own cookie. They share the date of the sign-in and the
+acting role at the moment of the handoff, and nothing after it. The target session does not
+follow its source:
+
+- **Signing out on one domain leaves the other signed in.** `Log out` on the German domain ends
+  the German session only; the visitor is still signed in on the English one, and the other way
+  round.
+- **Revoking one session leaves the other alive.** Ending the source session from the sessions
+  list (or an admin ending it) does not end the session it was handed to; each is a row of its
+  own there, and each has to be ended.
+- **Switching the acting role afterwards** changes that session alone.
+- **What ends both** is what ends every session of the account: "sign out everywhere"
+  (`Log out` with `?all=1`), a password change, deactivation, an admin's "end all sessions"
+  (`Sessions.revoke_user_sessions/2`). These delete every session token of the account, whatever
+  domain it was handed to.
+
+Tell your users so where it matters (a shared computer): signing out on one of your domains is
+not signing out of the site.
 
 ## What the binding gives, and what it does not
 

@@ -66,7 +66,9 @@ defmodule PhoenixKitWeb.Live.AdminMenuHandoffTest do
 
       assert [url] = urls(html)
       assert String.starts_with?(url, @start)
-      assert URI.decode_www_form(String.replace_prefix(url, @start, "")) =~ "/phoenix_kit/admin"
+
+      assert URI.decode_www_form(String.replace_prefix(url, @start, "")) =~
+               "/phoenix_kit/de/admin"
     end
 
     test "without a domain map #{name} keeps the plain language switch", %{conn: conn} do

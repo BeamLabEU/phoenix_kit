@@ -316,9 +316,90 @@ defmodule PhoenixKit.Utils.LocaleSwitchPathTest do
       assert Routes.domain_page_path("/phoenix_kit/de/docs", "de-DE") == "/phoenix_kit/de/docs"
     end
 
-    test "returns what the path gives, validation is the caller's" do
+    test "what follows a removed segment never starts a link to another host" do
       put_prefix("/")
-      assert Routes.domain_page_path("/de//evil.test/x", "de-DE") == "//evil.test/x"
+      assert Routes.domain_page_path("/de//evil.test/x", "de-DE") == "/evil.test/x"
+      assert Routes.domain_page_path("/de/\\evil.test/x", "de-DE") == "/evil.test/x"
+      assert Routes.domain_page_path("/de/\\/evil.test", "de-DE") == "/evil.test"
+    end
+
+    test "a path left as it is is not repaired, validation is the caller's" do
+      put_prefix("/")
+      assert Routes.domain_page_path("//evil.test/x", "de-DE") == "//evil.test/x"
+    end
+  end
+
+  describe "kit_path?/1" do
+    test "under a mount prefix, the paths under it" do
+      assert Routes.kit_path?("/phoenix_kit")
+      assert Routes.kit_path?("/phoenix_kit?x=1")
+      assert Routes.kit_path?("/phoenix_kit/de/admin/users")
+      assert Routes.kit_path?("/phoenix_kit/docs/x")
+      refute Routes.kit_path?("/phoenix_kitn/admin")
+      refute Routes.kit_path?("/masinad")
+      refute Routes.kit_path?("/de/admin")
+      refute Routes.kit_path?(nil)
+    end
+
+    test "mounted at the root, the admin area and the account pages" do
+      put_prefix("/")
+
+      assert Routes.kit_path?("/admin/users")
+      assert Routes.kit_path?("/de/admin")
+      assert Routes.kit_path?("/users/log-in?x=1")
+      assert Routes.kit_path?("/de/dashboard")
+      assert Routes.kit_path?("/profile/settings")
+      refute Routes.kit_path?("/masinad")
+      refute Routes.kit_path?("/de/masinad")
+      # a first segment that is no language the site serves is a host page
+      refute Routes.kit_path?("/shop/users")
+      refute Routes.kit_path?("/")
+    end
+  end
+
+  describe "a path that would become a link to another host" do
+    # Mounted at the root with the primary language served without a segment, nothing is put in
+    # front of what follows the locale segment: `/de//evil.com` routes as `/:locale/*path`.
+    setup do
+      put_prefix("/")
+      PhoenixKit.Cache.put(:settings, "default_language_no_prefix", "true")
+      :ok
+    end
+
+    test "the segment's removal leaves a single slash" do
+      assert Routes.locale_switch_path("/de//evil.com", "en", current_locale: "de") ==
+               "/evil.com"
+
+      assert Routes.locale_switch_path("/de///evil.com/x?y=1", "en-US", current_locale: "de") ==
+               "/evil.com/x?y=1"
+
+      assert Routes.locale_switch_path("/de/\\evil.com", "en", current_locale: "de") ==
+               "/evil.com"
+
+      assert Routes.locale_switch_path("/de/\\/evil.com", :none, current_locale: "de") ==
+               "/evil.com"
+    end
+
+    test "so does a path that starts with one, with no segment to remove" do
+      assert Routes.locale_switch_path("//evil.com", "en") == "/evil.com"
+      assert Routes.locale_switch_path("/\\evil.com", "en") == "/evil.com"
+      assert Routes.locale_switch_path("//evil.com", "de") == "/de/evil.com"
+    end
+
+    test "a host page (prefix: false) too" do
+      assert Routes.locale_switch_path("/de//evil.com", "en", prefix: false, current_locale: "de") ==
+               "/evil.com"
+
+      assert Routes.locale_switch_path("//evil.com", :none, prefix: false) == "/evil.com"
+    end
+
+    test "every result is a local path" do
+      for path <- ["/de//evil.com", "/de/\\evil.com", "//evil.com", "///x", "/de", "/de?//x"],
+          locale <- ["en", "en-US", "de", :none],
+          prefix <- [true, false] do
+        result = Routes.locale_switch_path(path, locale, prefix: prefix, current_locale: "de")
+        assert Routes.local_path?(result), "#{inspect({path, locale, prefix})} gave #{result}"
+      end
     end
 
     defp put_prefix(prefix) do

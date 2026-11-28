@@ -101,4 +101,62 @@ defmodule PhoenixKitWeb.Components.LanguageSwitcherItemsTest do
     assert html =~
              ~s(<link rel="alternate" hreflang="x-default" href="https://example.com/products">)
   end
+
+  describe "a strategy with no page to rebuild" do
+    # `PhoenixKit.I18n` reads the path from the context and falls back to "/": every language
+    # would link to its home page.
+    for strategy <- [:path, :query, :kit] do
+      test "language_switcher_items raises for strategy #{strategy}" do
+        assigns = %{strategy: unquote(strategy)}
+
+        assert_raise ArgumentError,
+                     ~r/language_switcher_items.*needs `context`.*`current_path`/s,
+                     fn ->
+                       rendered_to_string(~H"""
+                       <LanguageSwitcher.language_switcher_items strategy={@strategy} current_locale="et" />
+                       """)
+                     end
+      end
+
+      test "hreflang_tags raises for strategy #{strategy}" do
+        assigns = %{strategy: unquote(strategy)}
+
+        assert_raise ArgumentError, ~r/hreflang_tags.*needs `context`.*`current_path`/s, fn ->
+          rendered_to_string(~H"""
+          <LanguageSwitcher.hreflang_tags strategy={@strategy} base_url="https://example.com" />
+          """)
+        end
+      end
+    end
+
+    test "a context or a current path is enough" do
+      assigns = %{context: %{url_path: "/et/about", current_locale: "et"}}
+
+      html =
+        rendered_to_string(~H"""
+        <LanguageSwitcher.language_switcher_items strategy={:path} context={@context} />
+        <LanguageSwitcher.hreflang_tags
+          strategy={:path}
+          current_path="/et/about"
+          base_url="https://example.com"
+        />
+        """)
+
+      assert html =~ ~s(href="/ru/about")
+      assert html =~ ~s(<link rel="alternate" hreflang="ru" href="https://example.com/ru/about">)
+    end
+
+    test "a host URL builder needs no page, whatever strategy is given beside it" do
+      assigns = %{url: &builder/1}
+
+      html =
+        rendered_to_string(~H"""
+        <LanguageSwitcher.language_switcher_items url={@url} strategy={:path} />
+        <LanguageSwitcher.hreflang_tags url={@url} strategy={:path} base_url="https://example.com" />
+        """)
+
+      assert html =~ ~s(href="/ru/products")
+      assert html =~ ~s(href="https://example.com/ru/products")
+    end
+  end
 end

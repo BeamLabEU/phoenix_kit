@@ -293,8 +293,21 @@ Both components live in `PhoenixKitWeb.Components.Core.LanguageSwitcher`
 (default `nav`); with no slot it renders plain `<a>` links. The daisyUI
 switchers (`language_switcher_dropdown` and friends) are unchanged.
 
+A `strategy` rebuilds the current page, so the components need to know it:
+pass `context` (the conn, the socket or the assigns) or `current_path` with
+it. `<.hreflang_tags strategy={:path} />` or
+`<.language_switcher_items strategy={:path} />` alone raises an
+`ArgumentError`: with nothing to read the page from, every link would lead to a
+language's home page. A host URL builder (`url`) needs neither.
+
+```heex
+<.hreflang_tags strategy={:path} context={@conn} />
+<.language_switcher_items strategy={:path} current_path={@url_path} current_locale={@current_locale} />
+```
+
 `hreflang_links/2` returns the same `%{hreflang:, href:}` shape a sitemap
 `UrlEntry`'s `alternates` uses, so a host sitemap source can pass it through.
-Hrefs are absolute: a path is put on `:base_url` (default `Routes.base_url/0`,
-the site URL the kit puts in emails); a builder that returns absolute URLs (a
+Hrefs are absolute: a path is put on `:base_url` (default
+`Routes.cached_base_url/0`, the site URL the kit puts in emails, read through
+the settings cache); a builder that returns absolute URLs (a
 domain per language) is used as is.

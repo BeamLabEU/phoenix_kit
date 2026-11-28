@@ -57,7 +57,7 @@ defmodule PhoenixKitWeb.Components.DashboardLayoutHostTest do
       })
 
     assert handoff_links(html) == [
-             "/phoenix_kit/handoff/start?lang=de-DE&to=%2Fphoenix_kit%2Fdashboard"
+             "/phoenix_kit/handoff/start?lang=de-DE&to=%2Fphoenix_kit%2Fde%2Fdashboard"
            ]
   end
 

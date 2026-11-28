@@ -258,9 +258,13 @@ defmodule PhoenixKitWeb.Components.AccountMenu do
   the link mode gets `rel="nofollow"`, and the event mode keeps its event
   (the person's choice is still saved), whose handler leaves the page for that
   url. The destination is the current path as the language's own domain serves
-  it: with no locale segment, unless another enabled language is listed first
-  for that domain (a sibling dialect, say), and then the language's own segment
-  stays.
+  it. One of the kit's own pages (`PhoenixKit.Utils.Routes.kit_path?/1`) keeps
+  the language's locale segment (none for a primary language served without
+  one), because the kit takes a page's language from its URL, never from the
+  host. A page of the host application loses the segment, unless another
+  enabled language is listed first for that domain (a sibling dialect, say),
+  and then the language's own segment stays; it is not moved under the kit's
+  mount prefix.
   """
   attr :languages, :list, required: true
   attr :current_path, :string, required: true
@@ -318,23 +322,46 @@ defmodule PhoenixKitWeb.Components.AccountMenu do
   end
 
   # Where an entry of the list leads: the language switch, or the handoff start when the
-  # language has a domain of its own. The destination there is the path as that domain serves
-  # it, so the locale segment goes (the domain carries the language) unless another enabled
-  # language is listed first for that domain, and then the language's own segment stays.
+  # language has a domain of its own (`Handoff.start_path/2` checks the destination itself).
+  #
+  # The plain switch is an `<a href>` in the link mode: whatever the current path held, only a
+  # local path is used, else the language's home page.
   defp language_url(language, current_path, current_locale) do
     case language[:handoff] do
       nil ->
-        language[:page_path] ||
-          Routes.locale_switch_path(current_path, language.code, current_locale: current_locale)
+        url =
+          language[:page_path] ||
+            Routes.locale_switch_path(current_path, language.code, current_locale: current_locale)
+
+        if Routes.local_path?(url), do: url, else: Routes.path("/", locale: language.code)
 
       kind ->
         Handoff.start_path(
           language.code,
           language[:page_path] ||
-            Routes.locale_switch_path(current_path, destination_segment(kind, language.code),
-              current_locale: current_locale
-            )
+            handoff_destination(kind, language.code, current_path, current_locale)
         )
+    end
+  end
+
+  # The destination of a handoff: the current path as the language's own domain serves it.
+  #
+  # One of the kit's own pages keeps the language's segment (none for a primary language
+  # served without one): the kit takes the page's language from the URL alone, never from the
+  # host, so `/phoenix_kit/admin/users` on the German domain is the primary language's page.
+  #
+  # A page of the host application is the host's to serve per domain: it loses the locale
+  # segment (the domain carries the language) unless another enabled language is listed first
+  # for that domain, and then the language's own segment stays. It is not moved under the
+  # kit's mount prefix.
+  defp handoff_destination(kind, code, current_path, current_locale) do
+    if Routes.kit_path?(current_path) do
+      Routes.locale_switch_path(current_path, code, current_locale: current_locale)
+    else
+      Routes.locale_switch_path(current_path, destination_segment(kind, code),
+        current_locale: current_locale,
+        prefix: false
+      )
     end
   end
 

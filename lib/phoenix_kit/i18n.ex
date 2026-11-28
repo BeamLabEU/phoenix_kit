@@ -233,7 +233,7 @@ defmodule PhoenixKit.I18n do
 
   See the moduledoc for the builder options. The result is what the builder
   returns, a path or an absolute URL; pass `absolute: true` to get an absolute
-  URL (a path is put on `:base_url`, default `Routes.base_url/0`).
+  URL (a path is put on `:base_url`, default `Routes.cached_base_url/0`).
 
       PhoenixKit.I18n.localized_url(conn, "et", url: &~p"/\#{&1}/products")
   """
@@ -254,7 +254,7 @@ defmodule PhoenixKit.I18n do
   `UrlEntry`'s `alternates`, so a host sitemap source can reuse it.
 
   Hrefs are absolute: a builder's path is put on `:base_url` (default
-  `Routes.base_url/0`, the site URL the kit uses for emails). A builder that
+  `Routes.cached_base_url/0`, the site URL the kit uses for emails). A builder that
   returns absolute URLs (a domain per language) is used as is.
 
   Options: the URL builder (see the moduledoc), `:base_url`,
@@ -415,7 +415,7 @@ defmodule PhoenixKit.I18n do
 
   defp maybe_absolute(url, opts) do
     if opts[:absolute] && String.starts_with?(url, "/") && not String.starts_with?(url, "//") do
-      base = opts[:base_url] || Routes.base_url()
+      base = opts[:base_url] || Routes.cached_base_url()
       String.trim_trailing(base, "/") <> url
     else
       url

@@ -64,7 +64,9 @@ defmodule PhoenixKit.Handoff do
   `inserted_at`**, so every rule that reads a session's age (the passkey freshness window, the 60
   days a session lives, the sessions list) sees the sign-in that really happened, and the same
   acting role. A guest's row has no session and is exempt. The look-up is repeated by the
-  controller right before it signs the visitor in, after the modules' apply hooks.
+  controller right before it signs the visitor in, after the modules' apply hooks, and once more
+  right after the new session is written (`keep_handed_session/2`), which deletes it when the
+  source session went in between.
   """
 
   import Ecto.Query
@@ -78,7 +80,9 @@ defmodule PhoenixKit.Handoff do
   alias PhoenixKit.Users.Auth
   alias PhoenixKit.Users.Auth.Scope
   alias PhoenixKit.Users.Auth.User
+  alias PhoenixKit.Users.Auth.UserToken
   alias PhoenixKit.Users.LoginAlerts
+  alias PhoenixKit.Users.Sessions.Revocation
   alias PhoenixKit.Utils.Routes
   alias PhoenixKit.WebsiteAccess.Gate
   alias PhoenixKitWeb.OAuth.Responses, as: OAuthResponses
@@ -675,6 +679,70 @@ defmodule PhoenixKit.Handoff do
   @doc false
   @spec inherited_session(map()) :: map()
   def inherited_session(%{} = session), do: Map.take(session, @source_session_keys)
+
+  @doc """
+  The last check of a redeem, made once the target's new session token `token` is written:
+  `:ok` while the session the handoff continues (`row`, the redeemed token row) is still live,
+  else `:error`, and then the new session is deleted (through `Sessions.Revocation`) before
+  anyone holds it. A guest's handoff, or no new token, is `:ok`.
+
+  The redeem looks the source session up before the sign-in, but nothing serializes that read
+  with a revocation: a revocation locks and deletes the account's sessions that exist when it
+  reads them, so one that read them before the new token was written would leave the new
+  session alive. Read after the write, the source session answers for it. The read takes a
+  `FOR KEY SHARE` lock on the source row, so a revocation that has locked it already is waited
+  for and its outcome seen. One that read the account's sessions before the new token existed
+  and has not reached the source row yet is the window that stays (see the guide,
+  "Session age").
+
+  A database error is not a live session: the handoff fails, and whatever cannot be deleted is
+  a token no cookie names.
+  """
+  @spec keep_handed_session(map(), String.t() | nil) :: :ok | :error
+  def keep_handed_session(%{user_uuid: nil}, _token), do: :ok
+  def keep_handed_session(_row, nil), do: :ok
+
+  def keep_handed_session(%{user_uuid: user_uuid} = row, token) when is_binary(token) do
+    if source_session_live?(row) do
+      :ok
+    else
+      end_handed_session(user_uuid, token)
+      :error
+    end
+  end
+
+  defp source_session_live?(%{source_session_uuid: source, user_uuid: user_uuid})
+       when is_binary(source) and is_binary(user_uuid) do
+    query =
+      source
+      |> UserToken.live_session_query(user_uuid)
+      |> lock("FOR KEY SHARE")
+      |> select([t], t.uuid)
+
+    not is_nil(RepoHelper.repo().one(query, log: false))
+  rescue
+    _ -> false
+  catch
+    :exit, _ -> false
+  end
+
+  defp source_session_live?(_row), do: false
+
+  defp end_handed_session(user_uuid, token) do
+    Revocation.delete_all(
+      from(t in UserToken,
+        where: t.token == ^token and t.context == "session" and t.user_uuid == ^user_uuid
+      )
+    )
+  rescue
+    error ->
+      Logger.error(
+        "[Handoff] the handed-over session could not be deleted: " <>
+          inspect(error.__struct__)
+      )
+  catch
+    :exit, _ -> Logger.error("[Handoff] the handed-over session could not be deleted")
+  end
 
   # The row is spent already: a session that is gone ends the handoff, and the token with it.
   defp with_source_session(%Token{user_uuid: nil} = row), do: {:ok, row}

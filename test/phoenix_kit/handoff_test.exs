@@ -343,6 +343,87 @@ defmodule PhoenixKit.HandoffTest do
     end
   end
 
+  # The last check of a redeem, made once the target's new session exists: a revocation that
+  # committed between the redeem's look-up and the new session's insert read the account's
+  # sessions before the new one was there, so the source session has to answer for it.
+  describe "keep_handed_session/2" do
+    setup do
+      user = KeyTestSupport.register_user!()
+      nonce = Handoff.new_secret()
+      attrs = signed_in(user)
+      token = mint!(nonce, attrs)
+      assert {:ok, row} = Handoff.redeem(token, @host, nonce)
+
+      # What `log_in_user/4` writes on the target.
+      handed =
+        Auth.generate_user_session_token(user, inherit_session: row.source_session)
+
+      {:ok, user: user, row: row, handed: handed, source: attrs.source_session_uuid}
+    end
+
+    defp session?(token), do: not is_nil(Auth.get_session_token_record(token))
+
+    test "keeps the new session while the source session is live", %{row: row, handed: handed} do
+      assert :ok = Handoff.keep_handed_session(row, handed)
+      assert session?(handed)
+    end
+
+    test "a source session revoked after the redeem's look-up takes the new one with it", %{
+      user: user,
+      row: row,
+      handed: handed
+    } do
+      # "Sign out everywhere" ran before the new session existed, so it missed it: the account
+      # has the new session and nothing else.
+      {1, _} =
+        Repo.delete_all(from(t in UserToken, where: t.uuid == ^row.source_session_uuid))
+
+      assert [_only_the_new_one] =
+               Repo.all(
+                 from(t in UserToken, where: t.user_uuid == ^user.uuid and t.context == "session")
+               )
+
+      assert :error = Handoff.keep_handed_session(row, handed)
+      refute session?(handed)
+
+      assert Repo.all(
+               from(t in UserToken, where: t.user_uuid == ^user.uuid and t.context == "session")
+             ) == []
+    end
+
+    test "a source session that expired meanwhile is no session either", %{
+      row: row,
+      handed: handed,
+      source: source
+    } do
+      age_session(source, 61 * 86_400)
+
+      assert :error = Handoff.keep_handed_session(row, handed)
+      refute session?(handed)
+    end
+
+    test "only the new session goes, never another of the account's or of anyone else", %{
+      user: user,
+      row: row,
+      handed: handed
+    } do
+      %{source_session_uuid: other_session} = signed_in(user)
+      other_user = KeyTestSupport.register_user!()
+      %{source_session_uuid: someone_elses} = signed_in(other_user)
+      {1, _} = Repo.delete_all(from(t in UserToken, where: t.uuid == ^row.source_session_uuid))
+
+      assert :error = Handoff.keep_handed_session(row, handed)
+      refute session?(handed)
+      assert Repo.get(UserToken, other_session)
+      assert Repo.get(UserToken, someone_elses)
+    end
+
+    test "a guest's handoff, and no new session, have nothing to check", %{row: row} do
+      assert :ok = Handoff.keep_handed_session(%{row | user_uuid: nil}, "whatever")
+      assert :ok = Handoff.keep_handed_session(row, nil)
+    end
+  end
+
   describe "prune_expired/0" do
     test "deletes the rows that expired more than a day ago, and only those" do
       nonce = Handoff.new_secret()

@@ -795,7 +795,10 @@ defmodule PhoenixKitWeb.Components.Core.LanguageSwitcher do
   (`%{code, locale, base, hreflang, name, native_name, flag, url, current?,
   primary?}`). Pass it as `links`, or let the component build it from `url`
   (the host's URL builder) or `strategy` plus the current page. The kit does
-  not guess a host URL: without `links`, `url` or `strategy` it raises.
+  not guess a host URL: without `links`, `url` or `strategy` it raises. A
+  `strategy` rebuilds the current page, so it needs `context` or
+  `current_path` too: without either it raises an `ArgumentError` rather than
+  linking every language to its home page.
 
       <.language_switcher_items :let={link} url={&localized_product_url(&1, @product)}
         current_locale={@current_locale} class="flex gap-3">
@@ -853,6 +856,8 @@ defmodule PhoenixKitWeb.Components.Core.LanguageSwitcher do
   defp items_links(%{links: links}) when is_list(links), do: links
 
   defp items_links(assigns) do
+    page!(assigns, "language_switcher_items")
+
     context =
       assigns.context ||
         %{current_locale: assigns.current_locale, current_path: assigns.current_path}
@@ -876,14 +881,19 @@ defmodule PhoenixKitWeb.Components.Core.LanguageSwitcher do
   `<head>` of the host's root layout. Nothing on a single-language site.
 
       <.hreflang_tags url={&localized_product_url(&1, @product)} />
+      <.hreflang_tags strategy={:path} context={@conn} />
       <.hreflang_tags links={@hreflang_links} />
+
+  A `strategy` rebuilds the current page, so it needs `context` or
+  `current_path`: without either it raises an `ArgumentError` rather than
+  pointing every alternate at a language's home page.
   """
   attr(:links, :list, default: nil, doc: "Precomputed `PhoenixKit.I18n.hreflang_links/2`")
   attr(:context, :any, default: nil)
   attr(:url, :any, default: nil, doc: "The host's URL builder")
   attr(:strategy, :atom, default: nil, values: [nil, :path, :query, :kit])
   attr(:current_path, :string, default: nil)
-  attr(:base_url, :string, default: nil, doc: "Put on paths; default `Routes.base_url/0`")
+  attr(:base_url, :string, default: nil, doc: "Put on paths; default `Routes.cached_base_url/0`")
 
   def hreflang_tags(assigns) do
     assigns = assign(assigns, :links, hreflang_tag_links(assigns))
@@ -896,6 +906,7 @@ defmodule PhoenixKitWeb.Components.Core.LanguageSwitcher do
   defp hreflang_tag_links(%{links: links}) when is_list(links), do: links
 
   defp hreflang_tag_links(assigns) do
+    page!(assigns, "hreflang_tags")
     context = assigns.context || %{current_path: assigns.current_path}
 
     opts =
@@ -909,6 +920,19 @@ defmodule PhoenixKitWeb.Components.Core.LanguageSwitcher do
 
     PhoenixKit.I18n.hreflang_links(context, opts)
   end
+
+  # A strategy builds from the current page, and with neither a context nor a path to read it
+  # from, `PhoenixKit.I18n` falls back to "/": every language would link to its home page. A
+  # host URL builder (`url`) wins over a strategy, so it needs neither.
+  defp page!(%{url: url, strategy: strategy, context: nil, current_path: nil}, component)
+       when not is_nil(strategy) and not is_function(url) do
+    raise ArgumentError,
+          "#{component}: `strategy: #{inspect(strategy)}` rebuilds the current page, so it " <>
+            "needs `context` (a conn, socket or assigns map) or `current_path`; without " <>
+            "either every language would link to its home page"
+  end
+
+  defp page!(_assigns, _component), do: :ok
 
   # Chains JS.hide commands to hide all continent language panels
   defp hide_all_continent_panels(js, continent_groups) do

@@ -19,6 +19,7 @@ defmodule PhoenixKit.Integration.Languages.MenuHandoffTest do
   alias PhoenixKit.Test.HandoffResolver
   alias PhoenixKit.Users.Auth
   alias PhoenixKit.Users.Auth.Scope
+  alias PhoenixKit.Utils.Routes
   alias PhoenixKitWeb.Components.AccountMenu
   alias PhoenixKitWeb.Components.AdminNav
   alias PhoenixKitWeb.Components.UserDashboardNav
@@ -97,8 +98,8 @@ defmodule PhoenixKit.Integration.Languages.MenuHandoffTest do
         html = section(host: "shop.test", switch: unquote(switch))
 
         assert handoff_urls(html, unquote(switch)) == [
-                 "/phoenix_kit/handoff/start?lang=de-DE&to=%2Fphoenix_kit%2Fusers%2Flog-in%3Ffrom%3Dhome",
-                 "/phoenix_kit/handoff/start?lang=fr-FR&to=%2Fphoenix_kit%2Fusers%2Flog-in%3Ffrom%3Dhome"
+                 "/phoenix_kit/handoff/start?lang=de-DE&to=%2Fphoenix_kit%2Fde%2Fusers%2Flog-in%3Ffrom%3Dhome",
+                 "/phoenix_kit/handoff/start?lang=fr-FR&to=%2Fphoenix_kit%2Ffr%2Fusers%2Flog-in%3Ffrom%3Dhome"
                ]
 
         assert langs(html, "a [lang], button [lang]") == ["de-DE", "fr-FR"]
@@ -126,7 +127,9 @@ defmodule PhoenixKit.Integration.Languages.MenuHandoffTest do
       assert html |> doc() |> LazyHTML.query("a") |> LazyHTML.attribute("href") == []
     end
 
-    test "carries the path the target domain serves, without a locale segment" do
+    # The kit takes a page's language from its URL alone, never from the host: a kit page on the
+    # German domain with no segment is the primary language's page.
+    test "a kit page carries the target language's own segment" do
       html =
         section(
           host: "shop-de.test",
@@ -136,17 +139,44 @@ defmodule PhoenixKit.Integration.Languages.MenuHandoffTest do
 
       assert handoff_links(html) == [
                "/phoenix_kit/handoff/start?lang=en-US&to=%2Fphoenix_kit%2Fusers%2Flog-in%3Ffrom%3Dhome",
-               "/phoenix_kit/handoff/start?lang=fr-FR&to=%2Fphoenix_kit%2Fusers%2Flog-in%3Ffrom%3Dhome"
+               "/phoenix_kit/handoff/start?lang=fr-FR&to=%2Fphoenix_kit%2Ffr%2Fusers%2Flog-in%3Ffrom%3Dhome"
              ]
     end
 
-    test "a page without a locale segment keeps its path whole" do
+    test "a kit page without a locale segment gets the target language's" do
       html = section(host: "shop.test", path: "/phoenix_kit/admin/users")
 
-      assert Enum.all?(
-               handoff_links(html),
-               &String.ends_with?(&1, "to=%2Fphoenix_kit%2Fadmin%2Fusers")
+      assert handoff_links(html) == [
+               "/phoenix_kit/handoff/start?lang=de-DE&to=%2Fphoenix_kit%2Fde%2Fadmin%2Fusers",
+               "/phoenix_kit/handoff/start?lang=fr-FR&to=%2Fphoenix_kit%2Ffr%2Fadmin%2Fusers"
+             ]
+    end
+
+    test "a primary language served without a segment gets none on a kit page" do
+      {:ok, _} = Languages.set_default_language_no_prefix(true)
+
+      html =
+        section(host: "shop-de.test", locale: "de-DE", path: "/phoenix_kit/de/admin/users")
+
+      assert "/phoenix_kit/handoff/start?lang=en-US&to=%2Fphoenix_kit%2Fadmin%2Fusers" in handoff_links(
+               html
              )
+    end
+
+    test "a host page keeps its path, without a locale segment and outside the kit's prefix" do
+      html = section(host: "shop.test", path: "/masinad?x=1")
+
+      assert handoff_links(html) == [
+               "/phoenix_kit/handoff/start?lang=de-DE&to=%2Fmasinad%3Fx%3D1",
+               "/phoenix_kit/handoff/start?lang=fr-FR&to=%2Fmasinad%3Fx%3D1"
+             ]
+
+      html = section(host: "shop-de.test", locale: "de-DE", path: "/de/masinad")
+
+      assert handoff_links(html) == [
+               "/phoenix_kit/handoff/start?lang=en-US&to=%2Fmasinad",
+               "/phoenix_kit/handoff/start?lang=fr-FR&to=%2Fmasinad"
+             ]
     end
 
     test "keeps the dialect's own segment when the target host serves another dialect first" do
@@ -161,22 +191,35 @@ defmodule PhoenixKit.Integration.Languages.MenuHandoffTest do
             switch: switch
           )
 
-        # shop.test serves en-US without a segment; en-GB is its sibling, at /en-gb.
+        # en-GB is en-US's sibling, at /en-gb, on a kit page as on a host page.
         assert handoff_urls(html, switch) == [
                  "/phoenix_kit/handoff/start?lang=en-US&to=%2Fphoenix_kit%2Fusers%2Flog-in",
-                 "/phoenix_kit/handoff/start?lang=fr-FR&to=%2Fphoenix_kit%2Fusers%2Flog-in",
+                 "/phoenix_kit/handoff/start?lang=fr-FR&to=%2Fphoenix_kit%2Ffr%2Fusers%2Flog-in",
                  "/phoenix_kit/handoff/start?lang=en-GB&to=%2Fphoenix_kit%2Fen-gb%2Fusers%2Flog-in"
                ]
       end
     end
 
-    test "a bare locale root with a query loses its segment" do
+    test "a host page keeps the dialect's own segment when its host serves another first" do
+      {:ok, _} = Languages.add_language("en-GB")
+
+      html = section(host: "shop-de.test", locale: "de-DE", path: "/de/masinad")
+
+      # shop.test serves en-US without a segment; en-GB is its sibling, at /en-gb.
+      assert handoff_links(html) == [
+               "/phoenix_kit/handoff/start?lang=en-US&to=%2Fmasinad",
+               "/phoenix_kit/handoff/start?lang=fr-FR&to=%2Fmasinad",
+               "/phoenix_kit/handoff/start?lang=en-GB&to=%2Fen-gb%2Fmasinad"
+             ]
+    end
+
+    test "a bare locale root with a query gets the target language's segment" do
       html = section(host: "shop.test", path: "/phoenix_kit/en?x=1")
 
-      assert Enum.all?(
-               handoff_links(html),
-               &String.ends_with?(&1, "to=%2Fphoenix_kit%2F%3Fx%3D1")
-             )
+      assert handoff_links(html) == [
+               "/phoenix_kit/handoff/start?lang=de-DE&to=%2Fphoenix_kit%2Fde%3Fx%3D1",
+               "/phoenix_kit/handoff/start?lang=fr-FR&to=%2Fphoenix_kit%2Ffr%3Fx%3D1"
+             ]
     end
 
     test "the host is compared by name, in any case" do
@@ -294,6 +337,53 @@ defmodule PhoenixKit.Integration.Languages.MenuHandoffTest do
     end
   end
 
+  describe "a current path that would become a link to another host" do
+    # Mounted at the root, with the primary language served without a segment: the English entry
+    # of `/de//evil.test` is what follows the segment, and nothing is put in front of it.
+    setup do
+      Application.delete_env(:phoenix_kit, :canonical_host_resolver)
+      {:ok, _} = Languages.set_default_language_no_prefix(true)
+      previous = Application.fetch_env(:phoenix_kit, :url_prefix)
+      Application.put_env(:phoenix_kit, :url_prefix, "/")
+      PhoenixKit.Config.clear_url_prefix_cache()
+
+      on_exit(fn ->
+        case previous do
+          {:ok, value} -> Application.put_env(:phoenix_kit, :url_prefix, value)
+          :error -> Application.delete_env(:phoenix_kit, :url_prefix)
+        end
+
+        PhoenixKit.Config.clear_url_prefix_cache()
+      end)
+
+      :ok
+    end
+
+    for path <- ["/de//evil.test", "/de/\\evil.test", "//evil.test"] do
+      test "user_dropdown on #{inspect(path)} links to no other host" do
+        assigns = %{path: unquote(path)}
+
+        html =
+          rendered_to_string(~H"""
+          <UserDashboardNav.user_dropdown scope={nil} current_path={@path} current_locale="de-DE" />
+          """)
+
+        refute html =~ ~s(href="//)
+        refute html =~ ~s(href="/\\)
+        assert "/evil.test" in hrefs(html, "a")
+        assert Enum.all?(hrefs(html, "a"), &Routes.local_path?/1)
+      end
+    end
+
+    test "the event mode's url is a local path too" do
+      html = section(path: "/de//evil.test", locale: "de-DE", switch: :event)
+      urls = html |> doc() |> LazyHTML.query("button") |> LazyHTML.attribute("phx-value-url")
+
+      assert "/evil.test" in urls
+      assert Enum.all?(urls, &Routes.local_path?/1)
+    end
+  end
+
   describe "the menus the hosts put in their headers" do
     test "user_dropdown takes the page's host, signed in" do
       assigns = %{scope: Scope.for_user(user!())}
@@ -309,8 +399,8 @@ defmodule PhoenixKit.Integration.Languages.MenuHandoffTest do
         """)
 
       assert handoff_links(html) == [
-               "/phoenix_kit/handoff/start?lang=de-DE&to=%2Fphoenix_kit%2Fdashboard",
-               "/phoenix_kit/handoff/start?lang=fr-FR&to=%2Fphoenix_kit%2Fdashboard"
+               "/phoenix_kit/handoff/start?lang=de-DE&to=%2Fphoenix_kit%2Fde%2Fdashboard",
+               "/phoenix_kit/handoff/start?lang=fr-FR&to=%2Fphoenix_kit%2Ffr%2Fdashboard"
              ]
     end
 
@@ -360,8 +450,8 @@ defmodule PhoenixKit.Integration.Languages.MenuHandoffTest do
         """)
 
       assert handoff_urls(html, :event) == [
-               "/phoenix_kit/handoff/start?lang=de-DE&to=%2Fphoenix_kit%2Fadmin",
-               "/phoenix_kit/handoff/start?lang=fr-FR&to=%2Fphoenix_kit%2Fadmin"
+               "/phoenix_kit/handoff/start?lang=de-DE&to=%2Fphoenix_kit%2Fde%2Fadmin",
+               "/phoenix_kit/handoff/start?lang=fr-FR&to=%2Fphoenix_kit%2Ffr%2Fadmin"
              ]
     end
   end

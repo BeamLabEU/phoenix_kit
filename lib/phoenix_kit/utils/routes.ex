@@ -640,6 +640,55 @@ defmodule PhoenixKit.Utils.Routes do
 
   def admin_area_path?(_candidate), do: false
 
+  @doc """
+  Whether a REAL path (mount prefix and locale segment included, as a page's
+  `current_path` is) is one of PhoenixKit's own pages rather than one of the
+  host application's.
+
+  With a mount prefix, it is exactly the paths under it (a whole segment:
+  `/phoenix_kit?x=1` is, `/phoenix_kitn` is not). Mounted at the root, the kit
+  can tell apart only its admin area (`admin_area_path?/1`) and its account
+  pages: `/users/...`, `/dashboard/...`, `/profile/...` and
+  `/notifications/...`, with or without the segment of a language the site
+  serves in front.
+
+  What it answers matters wherever a path is rebuilt for another language: the
+  kit's own pages take their language from the URL's locale segment alone (the
+  locale plug derives none from the host or the session), while a host page
+  may be served without one.
+
+      iex> PhoenixKit.Utils.Routes.kit_path?("/phoenix_kit/admin/users")
+      true
+
+      iex> PhoenixKit.Utils.Routes.kit_path?("/masinad")
+      false
+
+  """
+  @spec kit_path?(term()) :: boolean()
+  def kit_path?(path) when is_binary(path) do
+    case prefix_base() do
+      "" ->
+        admin_area_path?(path) or root_kit_page?(path)
+
+      base ->
+        path == base or String.starts_with?(path, [base <> "/", base <> "?", base <> "#"])
+    end
+  end
+
+  def kit_path?(_path), do: false
+
+  @root_kit_segments ~w(users dashboard profile notifications)
+
+  defp served_segment?(segment), do: segment in switchable_locale_codes(nil)
+
+  defp root_kit_page?(path) do
+    case path |> path_only() |> String.split("/", trim: true) do
+      [segment | _] when segment in @root_kit_segments -> true
+      [locale, segment | _] when segment in @root_kit_segments -> served_segment?(locale)
+      _ -> false
+    end
+  end
+
   # Mirrors the `base_path` computation in `path/1`: a `url_prefix` of `"/"`
   # contributes no segment at all, anything else is a literal leading segment.
   defp strip_url_prefix(path) do
@@ -941,8 +990,9 @@ defmodule PhoenixKit.Utils.Routes do
   (`Languages.url_locale_segment/1`), compared without regard to case. For a dialect beside a
   sibling of the same base (`en-GB` next to `en-US`) the base code is still one of them: `/en/`
   is `en-US`'s URL, but a path given for `en-GB` that carries it is `en-GB`'s page. A path that is only the
-  segment becomes the root (`/de?x=1` is `/?x=1`). The result is not validated: a path that
-  continues with `//host` comes out as `//host`, and whoever uses the result as a link checks it
+  segment becomes the root (`/de?x=1` is `/?x=1`). What follows a removed segment starts with
+  exactly one slash (`/de//host` is `/host`, never `//host`, a link to another host). A path left
+  as it is gets no such repair, so whoever uses the result as a link still checks it
   (`PhoenixKit.Handoff.valid_to/1`).
 
       Routes.domain_page_path("/phoenix_kit/de/docs/x?y=1", "de-DE")  # "/phoenix_kit/docs/x?y=1"
@@ -1030,6 +1080,12 @@ defmodule PhoenixKit.Utils.Routes do
 
   # Drop a leading locale segment, leaving "/" when it was the whole path. The segment ends at
   # the next "/", "?" or "#": `/de?x=1` is the German root with a query.
+  #
+  # The result starts with exactly one slash. The path is the visitor's to shape (`/de//evil.com`
+  # routes as `/:locale/*path`), and a leading run of slashes, or of backslashes (which browsers
+  # read as slashes), is a link to another host (`//evil.com`) as soon as nothing is put in
+  # front of it: the primary language served without a segment, the kit mounted at the root, a
+  # host page (`prefix: false`).
   defp strip_locale_segment(path, current_locale) do
     known = switchable_locale_codes(current_locale)
 
@@ -1037,12 +1093,15 @@ defmodule PhoenixKit.Utils.Routes do
          true <- segment in known do
       root_of(rest)
     else
-      _ -> nonempty(path)
+      _ -> path |> nonempty() |> single_root()
     end
   end
 
-  defp root_of("/" <> _ = rest), do: rest
-  defp root_of(rest), do: "/" <> rest
+  defp root_of(rest), do: single_root("/" <> rest)
+
+  # A leading run of `/` and `\` is one `/`: `//evil.com`, `/\evil.com` and `///x` become
+  # `/evil.com`, `/evil.com` and `/x`, a path of this site.
+  defp single_root(path), do: String.replace(path, ~r{\A[/\\]+}, "/")
 
   defp nonempty(""), do: "/"
   defp nonempty(path), do: path
@@ -1962,9 +2021,15 @@ defmodule PhoenixKit.Utils.Routes do
   # the Settings panel, which is especially useful in production.
   defp get_base_url_for_emails, do: site_url_or_endpoint(&PhoenixKit.Settings.get_setting/2)
 
-  # `base_url/0` for the helpers that run once per URL: the same value, read
-  # through the settings cache instead of the database.
-  defp cached_base_url do
+  @doc """
+  `base_url/0` read through the settings cache instead of the database.
+
+  For helpers that run once per URL on a page render (hreflang alternates,
+  language links): the same value as `base_url/0` once the cache holds the
+  `site_url` setting, without one query per link.
+  """
+  @spec cached_base_url() :: String.t()
+  def cached_base_url do
     String.trim_trailing(site_url_or_endpoint(&PhoenixKit.Settings.get_setting_cached/2), "/")
   end
 
