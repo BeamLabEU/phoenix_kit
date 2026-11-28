@@ -20,9 +20,12 @@ defmodule PhoenixKit.Users.Setup do
        server (`Mix.env() == :dev`) reached at `localhost`/`127.0.0.1`/`::1`
        still makes the first registrant the Owner, so `mix phx.server` and
        *Register* works as it always did. The LiveView doors read the client
-       address from the socket, so this needs `:peer_data` in the endpoint's
-       LiveView `connect_info` (`websocket: [connect_info: [:peer_data,
-       session: @session_options]]`); without it, use the setup link.
+       address from the socket, so the endpoint's LiveView `connect_info`
+       must pass both `:peer_data` and `:x_headers`
+       (`websocket: [connect_info: [:peer_data, :x_headers, session:
+       @session_options]]`). Without either, the request is not local — a
+       missing header list is not the same as an empty one — and the setup
+       link is the way in.
 
   ## The policy
 
@@ -149,14 +152,18 @@ defmodule PhoenixKit.Users.Setup do
   # unset every private peer counts as a proxy and its `X-Forwarded-For` is
   # believed, so a dev server in Docker or on a LAN (peer 172.17.0.1) handed
   # `X-Forwarded-For: 127.0.0.1` would otherwise read as local. A socket
-  # without `:peer_data` stays unknown (refused).
+  # without `:peer_data` stays unknown (refused). So does one without
+  # `:x_headers`: `get_connect_info/2` is nil when the endpoint did not ask
+  # for them, and nil is not an empty list. An empty list means the request
+  # carried no forwarded address.
   defp socket_peer(socket) do
-    case Phoenix.LiveView.get_connect_info(socket, :peer_data) do
-      %{address: ip} when is_tuple(ip) ->
-        local_peer(ip, Phoenix.LiveView.get_connect_info(socket, :x_headers) || [])
-
-      _ ->
-        nil
+    with %{address: ip} when is_tuple(ip) <-
+           Phoenix.LiveView.get_connect_info(socket, :peer_data),
+         headers when is_list(headers) <-
+           Phoenix.LiveView.get_connect_info(socket, :x_headers) do
+      local_peer(ip, headers)
+    else
+      _ -> nil
     end
   rescue
     # Connect info exists on a root socket during mount only.
@@ -193,7 +200,20 @@ defmodule PhoenixKit.Users.Setup do
   """
   @spec claim_from_conn(Plug.Conn.t(), term(), keyword()) :: claim()
   def claim_from_conn(%Plug.Conn{} = conn, setup_token \\ nil, opts \\ []) do
-    claim(setup_token, conn.host, local_peer(conn.remote_ip, conn.req_headers), opts)
+    claim(setup_token, conn.host, conn_peer(conn), opts)
+  end
+
+  # The adapter's TCP peer, never `conn.remote_ip`. A host `RemoteIp` plug
+  # rewrites `remote_ip` from `X-Forwarded-For`, which the client can set
+  # when the proxy forwards that header as-is. `get_peer_data/1` stays the
+  # address that opened the connection.
+  defp conn_peer(conn) do
+    # `get_peer_data/1` raises when the adapter did not record a peer
+    # (`%Plug.Conn{remote_ip: ip}` with no adapter). That request is not local.
+    %{address: ip} = Plug.Conn.get_peer_data(conn)
+    local_peer(ip, conn.req_headers)
+  rescue
+    _ -> nil
   end
 
   @doc """
@@ -202,10 +222,12 @@ defmodule PhoenixKit.Users.Setup do
   `local` is true only under the `:auto` policy, on a dev server, for a request
   addressed to a loopback name (`localhost`, `*.localhost`, `127.0.0.0/8`,
   `::1`) whose client address is known to be loopback. The host name alone is
-  not trusted: it is the client's to write. `claim_from_conn/3` and
-  `claim_from_socket/3` pass a peer only when the TCP peer itself and every
-  address an `X-Forwarded-For` / `X-Real-IP` header names are loopback, so a
-  forwarded header from a Docker or LAN peer proves nothing. The dev check is what keeps a
+  not trusted: it is the client's to write. `claim_from_conn/3` reads the
+  adapter's TCP peer (`Plug.Conn.get_peer_data/1`), not `conn.remote_ip`.
+  `claim_from_socket/3` reads `:peer_data` and `:x_headers`, and a missing
+  header list is not local. Both pass a peer only when that TCP peer and
+  every address an `X-Forwarded-For` / `X-Real-IP` header names are loopback,
+  so a forwarded header from a Docker or LAN peer proves nothing. The dev check is what keeps a
   production node whose proxy rewrites `Host` to `127.0.0.1` out of it.
   `opts[:dev]` overrides the dev check (tests).
   """
@@ -491,9 +513,12 @@ defmodule PhoenixKit.Users.Setup do
       `{:error, :managed_organization}` (an account that cannot sign in), or
       `{:error, reason}`.
 
-  A new password for an existing account is set the way a password reset
-  sets it: the account's sessions end, and so do its personal API keys and
-  OAuth connections when `api_pw_change_revokes` is on.
+  A new password for an existing account is set in the same transaction as the
+  Owner grant, the way a password reset sets it: the account's sessions end,
+  and so do its personal API keys and OAuth connections when
+  `api_pw_change_revokes` is on. If that step fails, the grant is rolled back
+  with it — a promoted account is never left as Owner on its old password and
+  its old sessions.
   """
   @spec create_owner(String.t(), keyword()) ::
           {:ok, %{user: User.t(), created: boolean(), password: String.t() | nil}}
@@ -515,32 +540,32 @@ defmodule PhoenixKit.Users.Setup do
         case Roles.grant_owner(user) do
           {:ok, owner} ->
             clear_setup_token(repo)
-            {owner, created?, password}
+            {set_promoted_password!(owner, created?, password), created?, password}
 
           {:error, reason} ->
             repo.rollback(reason)
         end
       end)
 
-    result
-    |> set_promoted_password(given_password)
-    |> finish_create_owner()
+    finish_create_owner(result)
   end
 
   # An existing account's new password goes through the password-reset path
-  # (`Auth.reset_user_password/2`), after the grant commits: it ends the
+  # (`Auth.reset_user_password/2`), in this same transaction: it ends the
   # account's sessions, Telegram links and (with `api_pw_change_revokes`) its
   # personal keys and OAuth connections, as every password change must. An
   # operator recovering a compromised account must not leave the intruder
-  # signed in, now as an Owner. The password was validated in the transaction.
-  defp set_promoted_password({:ok, {user, false, password}}, password) when is_binary(password) do
+  # signed in, now as an Owner. The password was validated before the grant;
+  # a failure here rolls the grant back with it. A new account's password was
+  # already set by its registration changeset.
+  defp set_promoted_password!(%User{} = user, false, password) when is_binary(password) do
     case Auth.reset_user_password(user, %{"password" => password}) do
-      {:ok, user} -> {:ok, {user, false, password}}
-      {:error, reason} -> {:error, reason}
+      {:ok, user} -> user
+      {:error, reason} -> RepoHelper.repo().rollback(reason)
     end
   end
 
-  defp set_promoted_password(result, _given_password), do: result
+  defp set_promoted_password!(user, _created?, _password), do: user
 
   defp finish_create_owner(result) do
     case result do
@@ -601,7 +626,7 @@ defmodule PhoenixKit.Users.Setup do
         repo.rollback(:managed_organization)
 
       %User{} = user when is_binary(given_password) ->
-        # Checked here, set after the commit (`set_promoted_password/2`)
+        # Checked here, set in this same transaction (`set_promoted_password!/3`).
         changeset = User.password_changeset(user, %{"password" => given_password})
 
         if changeset.valid?,

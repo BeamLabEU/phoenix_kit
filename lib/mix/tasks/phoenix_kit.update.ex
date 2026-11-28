@@ -43,9 +43,9 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
     had anything to migrate. No `oban_jobs` table (a fresh install), a schema
     matching the library, or a non-Postgres repo writes nothing; a schema
     newer than the library is only reported. When your Oban config runs on a
-    different repo than the one this task migrates (its `repo:` is not the
-    first of `:ecto_repos`), no file is written for it — the task prints the
-    migration to add to that repo instead.
+    different repo than the one this task migrates (`config :phoenix_kit, repo:`,
+    or the first of `:ecto_repos` when that is unset), no file is written for
+    it — the task prints the migration to add to that repo instead.
 
     ## Usage
 
@@ -946,13 +946,16 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
       end
     end
 
-    # A core step-up with this suffix already written, in the repo's own
-    # migrations dir or in `priv/repo/migrations` (where earlier releases wrote
-    # it): writing a second one makes Ecto refuse both as a duplicate name.
+    # A core step-up with this suffix already in the directory `ecto.migrate`
+    # scans. A file an earlier release left under `priv/repo/migrations` is
+    # that directory only when the repo's priv is `priv/repo`. Elsewhere Ecto
+    # never compiles it, so treating it as the step-up writes nothing and the
+    # database stays behind. A second file in the scanned directory is the
+    # duplicate Ecto refuses.
     defp existing_core_migration(suffix) do
-      [module_migrations_dir(), Path.join(["priv", "repo", "migrations"])]
-      |> Enum.uniq()
-      |> Enum.flat_map(&Path.wildcard(Path.join(&1, "*" <> suffix)))
+      module_migrations_dir()
+      |> Path.join("*" <> suffix)
+      |> Path.wildcard()
       |> List.first()
     end
 
@@ -2256,6 +2259,26 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
     def verify_core_migrated(status, prefix),
       do: raise_core_not_migrated("the installed version reads #{inspect(status)}", prefix)
 
+    # `ecto.migrate` exits 0 when the step-up is not in the directory it
+    # scans. The status line then says the database is behind and the task
+    # used to exit 0 anyway. A version we can read and that is still short
+    # of the chain fails the run. A status we cannot read is left to that
+    # line: failing every unreadable database would stop an update that did
+    # migrate.
+    defp assert_core_caught_up(opts) do
+      prefix = PrefixConfig.resolve_prefix(opts)
+
+      case Common.check_installation_status(prefix) do
+        {:current_version, version} = status when is_integer(version) ->
+          if version < Common.current_version(),
+            do: verify_core_migrated(status, prefix),
+            else: :ok
+
+        _ ->
+          :ok
+      end
+    end
+
     defp raise_core_not_migrated(what, prefix) do
       Mix.raise(
         "PhoenixKit's migration was not verified at #{inspect(prefix)}: #{what} " <>
@@ -2495,7 +2518,7 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
     end
 
     # Execute migration with feedback
-    defp run_migration_with_feedback(_opts) do
+    defp run_migration_with_feedback(opts) do
       Mix.shell().info("\n⏳ Running database migration...")
 
       try do
@@ -2521,6 +2544,7 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
             Mix.Task.run("ecto.migrate", ["-r", repo])
         end
 
+        assert_core_caught_up(opts)
         Mix.shell().info("\n✅ Migration completed successfully!")
         show_update_success_notice()
       rescue
@@ -2603,15 +2627,30 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
 
     # The same repo as an atom — `module_migrations_dir/0` needs the module
     # itself to ask it where its migrations live.
+    #
+    # The configured repo (`config :phoenix_kit, repo:`) is the database the
+    # version check reads. The first `:ecto_repos` entry is only the fallback
+    # when that config is absent: install can pin a repo that is not first,
+    # and migrating the other one leaves the configured database behind.
     defp resolve_host_repo_module do
-      app_name = Mix.Project.config()[:app]
-
-      case Application.get_env(app_name, :ecto_repos, []) do
-        [repo | _] -> repo
-        _ -> nil
-      end
+      choose_host_repo(PhoenixKit.Config.get_repo(), ecto_repo_modules())
     rescue
       ArgumentError -> nil
+    end
+
+    defp ecto_repo_modules do
+      app_name = Mix.Project.config()[:app]
+      Application.get_env(app_name, :ecto_repos, [])
+    rescue
+      ArgumentError -> []
+    end
+
+    @doc false
+    def choose_host_repo(configured, ecto_repos) when is_list(ecto_repos) do
+      case configured do
+        repo when is_atom(repo) and repo != nil -> repo
+        _ -> List.first(ecto_repos)
+      end
     end
 
     # Show manual migration instructions

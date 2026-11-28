@@ -9,6 +9,7 @@ defmodule PhoenixKit.I18nTest do
 
   alias PhoenixKit.I18n
   alias PhoenixKit.Test.LanguageSettings
+  alias PhoenixKit.Utils.Routes
 
   @base "https://example.com"
 
@@ -160,21 +161,51 @@ defmodule PhoenixKit.I18nTest do
     end
 
     test "a request path shaped as //host never becomes a link to another site" do
-      for path <- ["/et//evil.com", "/et/\\evil.com", "/et///evil.com/x"],
-          strategy <- [:path, :kit] do
+      for path <- [
+            "/et//evil.com",
+            "/et/\\evil.com",
+            "/et///evil.com/x",
+            "/et/\t/evil.com",
+            "/et/\r/evil.com",
+            "/et/\n/evil.com",
+            "/\t/evil.com"
+          ],
+          strategy <- [:path, :kit, :query] do
         url = I18n.localized_url(%{current_path: path}, "en", strategy: strategy)
-        assert String.starts_with?(url, "/"), inspect({path, strategy, url})
-        refute String.starts_with?(url, "//"), inspect({path, strategy, url})
-        refute String.starts_with?(url, "/\\"), inspect({path, strategy, url})
+        assert Routes.local_path?(url), inspect({path, strategy, url})
+        refute url =~ "\t"
+        refute url =~ "\r"
+        refute url =~ "\n"
 
         [%{href: href} | _] =
           I18n.hreflang_links(%{current_path: path}, strategy: strategy, base_url: @base)
 
-        assert String.starts_with?(href, @base <> "/"), inspect({path, strategy, href})
+        # The absolute link stays on the site's host. A path may still contain
+        # `//` after a removed control character (`/et//evil.com`); that is a
+        # path of this host, and the host of the link is what matters.
+        assert %{scheme: "https", host: "example.com"} = URI.parse(href),
+               inspect({path, strategy, href})
+
+        refute href =~ "\t"
       end
 
-      url = I18n.localized_url(%{current_path: "//evil.com/x?locale=et"}, "en", strategy: :query)
-      refute String.starts_with?(url, "//")
+      # The host and the scheme are dropped. What remains is the path.
+      assert I18n.localized_url(%{current_path: "//evil.com/x?locale=et"}, "en", strategy: :query) ==
+               "/x"
+
+      assert I18n.localized_url(
+               %{current_path: "https://evil.com/products?x=1"},
+               "et",
+               strategy: :query
+             )
+             |> URI.parse()
+             |> then(fn uri ->
+               assert uri.scheme == nil
+               assert uri.host == nil
+               assert uri.path == "/products"
+               assert URI.decode_query(uri.query)["locale"] == "et"
+               assert URI.decode_query(uri.query)["x"] == "1"
+             end)
     end
 
     test "strategy :query survives a query that does not decode" do

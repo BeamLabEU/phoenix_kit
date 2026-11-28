@@ -61,7 +61,9 @@ defmodule PhoenixKit.Activity.Changes do
   # bare or in a known secret-key shape (`ssh_key`, `signing_key`); a key that
   # names something (`sort_key`, `primary_key`, `foreign_key`,
   # `translation_key`, `storage_key`) is not. `secret_key` and `encryption_key`
-  # are caught by `secret` and `encrypt`. Booleans are exempt (`secret?/4`).
+  # are caught by `secret` and `encrypt`. A hyphen is read as an underscore
+  # (`x-api-key` is `x_api_key`): header and form names are written that way.
+  # Booleans are exempt (`secret?/4`).
   @secret_pattern ~r/password|passwd|passphrase|secret|token|credential|salt|encrypt|totp|signature|cookie|authorization|api_?key|private_?key|access_?key|session_?id|(^|_)otp($|_)|(^|_)pin($|_)|(^|_)(auth|session)$|^key$|(^|_)(signing|master|license|ssh|hmac|client|auth|session)_?key$/i
 
   @flag %{"changed" => true}
@@ -152,7 +154,14 @@ defmodule PhoenixKit.Activity.Changes do
 
   @doc "Whether a field name looks like it holds a secret."
   @spec secret_field?(atom() | String.t()) :: boolean()
-  def secret_field?(field), do: Regex.match?(@secret_pattern, to_string(field))
+  def secret_field?(field) do
+    field
+    |> to_string()
+    |> String.replace("-", "_")
+    |> secret_name?()
+  end
+
+  defp secret_name?(name), do: Regex.match?(@secret_pattern, name)
 
   @doc """
   Whether a change of `field` from `from` to `to` hides its values: the name
@@ -346,6 +355,12 @@ defmodule PhoenixKit.Activity.Changes do
   defp json_value(value, max) when is_map(value),
     do: value |> to_term(0) |> encode() |> clip(max)
 
+  # A `{name, value}` pair is how a keyword list stores a field. `inspect/1`
+  # of it keeps the secret in the text (`{:password, "hunter2"}`).
+  defp json_value({key, _value} = pair, max) when is_atom(key) or is_binary(key) do
+    pair |> to_term(0) |> encode() |> clip(max)
+  end
+
   defp json_value(value, max), do: value |> inspect(limit: 20) |> clip(max)
 
   defp scalar?(value),
@@ -434,6 +449,20 @@ defmodule PhoenixKit.Activity.Changes do
     if rest == [], do: items, else: items ++ ["…"]
   end
 
+  # Keyword lists and `{name, value}` pairs. The name is judged like a map
+  # key; the value is walked, so a secret nested under an ordinary name is
+  # still filtered. Stored as a two-element list: a tuple is not JSON.
+  defp to_term({key, value}, depth) when is_atom(key) or is_binary(key) do
+    name = pair_key(key)
+
+    value =
+      if secret_field?(name) and not is_boolean(value),
+        do: "[FILTERED]",
+        else: to_term(value, depth + 1)
+
+    [name, value]
+  end
+
   defp to_term(value, _depth) when is_binary(value), do: text(value)
 
   defp to_term(value, _depth)
@@ -445,6 +474,9 @@ defmodule PhoenixKit.Activity.Changes do
 
   defp inspect_key(key) when is_atom(key), do: Atom.to_string(key)
   defp inspect_key(key), do: inspect(key, limit: 5)
+
+  defp pair_key(key) when is_binary(key), do: text(key)
+  defp pair_key(key), do: Atom.to_string(key)
 
   defp schema?(module), do: function_exported?(module, :__schema__, 1)
 

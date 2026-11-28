@@ -355,10 +355,12 @@ defmodule PhoenixKit.I18n do
 
   # A strategy builds from the request's own path, which is the visitor's to shape:
   # `/et//evil.com` routes as `/:locale/:slug`, and with the segment replaced it is
-  # `//evil.com`, a link to another site. A leading run of slashes (or backslashes, which
-  # browsers read as slashes) becomes one slash. The host's own `url:` builder is trusted.
+  # `//evil.com`, a link to another site. `/\t/evil.com` is the same link (browsers drop
+  # the tab). `Routes.safe_local_path/1` keeps one leading slash, and `/` when the result
+  # is still not a path of this site (a scheme, a bare host). The host's own `url:`
+  # builder is trusted.
   defp local_path(url, {:fun, _fun}), do: url
-  defp local_path(url, _strategy), do: String.replace(url, ~r{\A[/\\]+}, "/")
+  defp local_path(url, _strategy), do: Routes.safe_local_path(url)
 
   defp run_builder({:fun, fun}, segment, _lang, _context, _opts) when is_function(fun, 1),
     do: to_string(fun.(segment))
@@ -379,19 +381,27 @@ defmodule PhoenixKit.I18n do
     )
   end
 
+  # The path only. `URI.parse("//evil.com/x")` and `URI.parse("https://evil.com/x")` both
+  # carry a host, and `URI.to_string/1` of that struct is a link to it. The query is rebuilt
+  # on its own; a path that is not local becomes `/`.
   defp run_builder(:query, segment, _lang, context, opts) do
     param = to_string(Keyword.get(opts, :query_param, "locale"))
-    uri = URI.parse(current_path(context, opts))
-    query = decode_query(uri.query)
+    uri = URI.parse(current_path(context, opts) || "/")
+    path = Routes.safe_local_path(uri.path || "/")
 
     query =
       case segment do
-        nil -> Map.delete(query, param)
-        code -> Map.put(query, param, code)
+        nil -> Map.delete(decode_query(uri.query), param)
+        code -> Map.put(decode_query(uri.query), param, code)
       end
 
-    query = if query == %{}, do: nil, else: URI.encode_query(query)
-    URI.to_string(%{uri | path: uri.path || "/", query: query})
+    # Built as text. `URI.to_string/1` of the parsed struct keeps its host, and a
+    # fresh `%URI{}` is not a value Dialyzer accepts (`URI` is opaque).
+    # `%{}` matches every map, so the empty check is `map_size/1`.
+    case query do
+      empty when map_size(empty) == 0 -> path
+      decoded -> path <> "?" <> URI.encode_query(decoded)
+    end
   end
 
   # The query is the visitor's: one that does not decode (`?q=%`) is left out of the

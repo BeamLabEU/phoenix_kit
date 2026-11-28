@@ -147,6 +147,13 @@ defmodule PhoenixKitWeb.Components.Core.PhotoGalleryTest do
     assert [%{file_uuid: @uuid, index: 0, src: "/f/o", item: %{}}, %{src: "/x.jpg", index: 1}] =
              photos
 
+    # The watermark map is keyed by the lowercase uuid. An uppercase one used
+    # to miss it and keep a preloaded clean original.
+    [upper] =
+      PhotoGallery.normalize([%{file_uuid: String.upcase(@uuid), variants: variants()}])
+
+    assert upper.file_uuid == @uuid
+
     assert PhotoGallery.normalize(:nope) == []
   end
 

@@ -99,6 +99,48 @@ defmodule PhoenixKit.Integration.Sitemap.DomainGenerationTest do
     refute xml =~ "<loc>"
   end
 
+  test "a smaller run drops numbered chunks and keeps a file that is not one" do
+    :ok =
+      FileStorage.write_domain_sitemap(
+        "gen.example.com",
+        "sitemap-2",
+        "<urlset><url><loc>https://gen.example.com/old</loc></url></urlset>"
+      )
+
+    :ok = FileStorage.write_domain_sitemap("gen.example.com", "robots", "<xml/>")
+
+    assert {:ok, _} = Generator.generate_all(base_url: @base_url)
+
+    {:ok, chunk} = FileStorage.domain_file_path("gen.example.com", "sitemap-2")
+    refute File.exists?(chunk)
+
+    {:ok, robots} = FileStorage.domain_file_path("gen.example.com", "robots")
+    assert File.read!(robots) == "<xml/>"
+
+    {:ok, main} = FileStorage.domain_file_path("gen.example.com")
+    assert File.exists?(main)
+  end
+
+  test "noindex drops numbered chunks that would keep serving the old urls" do
+    :ok =
+      FileStorage.write_domain_sitemap(
+        "gen.example.com",
+        "sitemap-3",
+        "<urlset><url><loc>https://gen.example.com/old</loc></url></urlset>"
+      )
+
+    {:ok, _} = Settings.update_boolean_setting("crawlers_no_index", true)
+    assert {:ok, %{total_urls: 0}} = Generator.generate_all(base_url: @base_url)
+
+    {:ok, chunk} = FileStorage.domain_file_path("gen.example.com", "sitemap-3")
+    refute File.exists?(chunk)
+
+    {:ok, main} = FileStorage.domain_file_path("gen.example.com")
+    xml = File.read!(main)
+    assert xml =~ "<urlset"
+    refute xml =~ "<loc>"
+  end
+
   test "stale host dirs are cleaned up on generation" do
     FileStorage.write_domain_sitemap("stale.example.org", "sitemap", "<urlset/>")
     assert "stale.example.org" in FileStorage.list_domain_hosts()

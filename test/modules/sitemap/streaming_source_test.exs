@@ -292,7 +292,8 @@ defmodule PhoenixKit.Modules.Sitemap.StreamingSourceTest do
     end
 
     test "a collected source drops the numbered files of an earlier split run" do
-      for n <- ~w(sitemap-stream_test_collect-1 sitemap-stream_test_collect-2),
+      for n <-
+            ~w(sitemap-stream_test_collect-1 sitemap-stream_test_collect-2 sitemap-stream_test_collect-2-1),
           do: FileStorage.save_module(n, "<urlset/>")
 
       assert [%{filename: "sitemap-stream_test_collect"}] =
@@ -329,6 +330,27 @@ defmodule PhoenixKit.Modules.Sitemap.StreamingSourceTest do
           do: Application.put_env(:phoenix_kit, :sitemap, sitemap),
           else: Application.delete_env(:phoenix_kit, :sitemap)
       end
+    end
+
+    test "a chunk does not take a sibling group's file name" do
+      reserved =
+        MapSet.new([
+          "sitemap-publishing-blog",
+          "sitemap-publishing-blog-2",
+          "sitemap-products"
+        ])
+
+      assert Generator.chunk_filename("sitemap-publishing-blog", 1, reserved) ==
+               "sitemap-publishing-blog-1"
+
+      assert Generator.chunk_filename("sitemap-publishing-blog", 2, reserved) ==
+               "sitemap-publishing-blog-2-1"
+
+      # The next free suffix, when the first alternative is taken too.
+      also = MapSet.put(reserved, "sitemap-publishing-blog-2-1")
+
+      assert Generator.chunk_filename("sitemap-publishing-blog", 2, also) ==
+               "sitemap-publishing-blog-2-2"
     end
 
     test "a group's cleanup keeps a sibling group's file of its numbered shape" do

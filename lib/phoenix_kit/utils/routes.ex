@@ -78,12 +78,35 @@ defmodule PhoenixKit.Utils.Routes do
 
   def local_path?(_), do: false
 
+  @doc false
+  # A path safe to use as a link or a redirect.
+  #
+  # ASCII controls are removed first: a browser drops tab, CR and LF, so
+  # `/\t/evil.com` is the off-site link `//evil.com`. A leading run of `/`
+  # and `\` (which browsers also read as `/`) then collapses to one `/`.
+  # What is still not a local path — a scheme, a bare host — is `/`.
+  @spec safe_local_path(term()) :: String.t()
+  def safe_local_path(path) when is_binary(path) do
+    path =
+      path
+      |> strip_ascii_controls()
+      |> String.replace(~r{\A[/\\]+}, "/")
+
+    if local_path?(path), do: path, else: "/"
+  end
+
+  def safe_local_path(_), do: "/"
+
   # ASCII control chars (C0 + DEL). Checked bytewise: a control char is
   # single-byte in UTF-8 and can never appear inside a multi-byte sequence.
   defp contains_control_char?(path) do
     path
     |> :binary.bin_to_list()
     |> Enum.any?(fn byte -> byte <= 0x1F or byte == 0x7F end)
+  end
+
+  defp strip_ascii_controls(path) do
+    for <<byte <- path>>, byte > 0x1F and byte != 0x7F, into: <<>>, do: <<byte>>
   end
 
   @doc """
@@ -1085,7 +1108,8 @@ defmodule PhoenixKit.Utils.Routes do
   # routes as `/:locale/*path`), and a leading run of slashes, or of backslashes (which browsers
   # read as slashes), is a link to another host (`//evil.com`) as soon as nothing is put in
   # front of it: the primary language served without a segment, the kit mounted at the root, a
-  # host page (`prefix: false`).
+  # host page (`prefix: false`). A tab, CR or LF in that run is the same link — browsers drop
+  # them — so those bytes go too (`safe_local_path/1`).
   defp strip_locale_segment(path, current_locale) do
     known = switchable_locale_codes(current_locale)
 
@@ -1099,9 +1123,8 @@ defmodule PhoenixKit.Utils.Routes do
 
   defp root_of(rest), do: single_root("/" <> rest)
 
-  # A leading run of `/` and `\` is one `/`: `//evil.com`, `/\evil.com` and `///x` become
-  # `/evil.com`, `/evil.com` and `/x`, a path of this site.
-  defp single_root(path), do: String.replace(path, ~r{\A[/\\]+}, "/")
+  # `//evil.com`, `/\evil.com`, `/\t/evil.com` and `///x` become a path of this site.
+  defp single_root(path), do: safe_local_path(path)
 
   defp nonempty(""), do: "/"
   defp nonempty(path), do: path

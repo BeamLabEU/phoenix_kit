@@ -146,7 +146,12 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
     # previously-generated real-URL files stop being served the moment
     # noindex flips on (mirrors delete_all_modules for the legacy set).
     for %{host: host} <- DomainMode.domains() do
-      FileStorage.write_domain_sitemap(host, "sitemap", xml)
+      # The empty urlset replaces the previous document. Numbered chunks from
+      # a larger run are the same host's files and would keep serving the old
+      # URLs, so they go with it.
+      if FileStorage.write_domain_sitemap(host, "sitemap", xml) == :ok do
+        drop_other_domain_files(host, ["sitemap"])
+      end
     end
 
     cleanup_stale_domain_dirs()
@@ -257,28 +262,68 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
 
   defp write_domain_files(host, entries, xsl_style, xsl_enabled) do
     if length(entries) > @max_urls_per_file do
-      chunks = Enum.chunk_every(entries, @max_urls_per_file)
-
-      filenames =
-        chunks
-        |> Enum.with_index(1)
-        |> Enum.map(fn {chunk, i} ->
-          filename = "sitemap-#{i}"
-          xml = build_urlset_xml(chunk, xsl_style, xsl_enabled)
-          FileStorage.write_domain_sitemap(host, filename, xml)
-          Cache.put({:domain_xml, host, filename}, xml)
-          filename
-        end)
-
-      index_xml = build_domain_index_xml(host, filenames, xsl_style, xsl_enabled)
-      FileStorage.write_domain_sitemap(host, "sitemap", index_xml)
-      Cache.put({:domain_xml, host, "sitemap"}, index_xml)
+      write_domain_chunks(host, entries, xsl_style, xsl_enabled)
     else
       xml = build_urlset_xml(entries, xsl_style, xsl_enabled)
-      FileStorage.write_domain_sitemap(host, "sitemap", xml)
-      Cache.put({:domain_xml, host, "sitemap"}, xml)
+      # A failed write leaves the previous document. Deleting its chunks
+      # then would drop URLs the old index still names.
+      if write_domain_one(host, "sitemap", xml) == :ok do
+        drop_other_domain_files(host, ["sitemap"])
+      end
     end
   end
+
+  defp write_domain_chunks(host, entries, xsl_style, xsl_enabled) do
+    chunks = Enum.chunk_every(entries, @max_urls_per_file)
+
+    written =
+      chunks
+      |> Enum.with_index(1)
+      |> Enum.flat_map(fn {chunk, i} ->
+        filename = "sitemap-#{i}"
+        xml = build_urlset_xml(chunk, xsl_style, xsl_enabled)
+
+        case write_domain_one(host, filename, xml) do
+          :ok -> [filename]
+          _ -> []
+        end
+      end)
+
+    index_xml = build_domain_index_xml(host, written, xsl_style, xsl_enabled)
+
+    if length(written) == length(chunks) and write_domain_one(host, "sitemap", index_xml) == :ok do
+      drop_other_domain_files(host, ["sitemap" | written])
+    end
+  end
+
+  defp write_domain_one(host, filename, xml) do
+    case FileStorage.write_domain_sitemap(host, filename, xml) do
+      :ok ->
+        Cache.put({:domain_xml, host, filename}, xml)
+        :ok
+
+      other ->
+        other
+    end
+  end
+
+  # A host that shrank under 50_000 URLs, or flipped to one index, still has
+  # `sitemap-3.xml` from the previous run. The file route serves whatever is
+  # on disk, so a name this run did not write has to go.
+  defp drop_other_domain_files(host, kept) do
+    kept = MapSet.new(kept)
+
+    for name <- FileStorage.list_domain_filenames(host),
+        domain_chunk?(name),
+        not MapSet.member?(kept, name) do
+      FileStorage.delete_domain_file(host, name)
+    end
+
+    :ok
+  end
+
+  defp domain_chunk?("sitemap"), do: true
+  defp domain_chunk?(name), do: String.match?(name, ~r/^sitemap-\d+$/)
 
   defp build_domain_index_xml(host, filenames, xsl_style, xsl_enabled) do
     lastmod = DateTime.utc_now() |> DateTime.to_iso8601()
@@ -519,6 +564,8 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
          xsl_enabled,
          protected \\ []
        ) do
+    reserved = reserved_filenames(protected)
+
     write = fn ->
       {last, count, infos} =
         enumerable
@@ -526,7 +573,15 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
         |> Enum.reduce({nil, 0, []}, fn chunk, {pending, index, infos} ->
           infos =
             if pending,
-              do: [write_chunk(pending, "#{filename}-#{index}", xsl_style, xsl_enabled) | infos],
+              do: [
+                write_chunk(
+                  pending,
+                  chunk_filename(filename, index, reserved),
+                  xsl_style,
+                  xsl_enabled
+                )
+                | infos
+              ],
               else: infos
 
           {Enum.uniq_by(chunk, & &1.loc), index + 1, infos}
@@ -542,7 +597,13 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
 
           {chunk, index} ->
             Enum.reverse([
-              write_chunk(chunk, "#{filename}-#{index}", xsl_style, xsl_enabled) | infos
+              write_chunk(
+                chunk,
+                chunk_filename(filename, index, reserved),
+                xsl_style,
+                xsl_enabled
+              )
+              | infos
             ])
         end
 
@@ -616,7 +677,9 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
   # this name's numbered shape may also match.
   defp delete_other_files(filename, infos, protected) do
     written = MapSet.new(infos, & &1.filename)
-    numbered = ~r/^#{Regex.escape(filename)}-\d+$/
+    # `filename-2` is a chunk. `filename-2-1` is that chunk renamed because
+    # `filename-2` belonged to something else. Both are this name's files.
+    numbered = ~r/^#{Regex.escape(filename)}-\d+(-\d+)?$/
 
     others = MapSet.delete(known_source_filenames(), filename)
 
@@ -629,6 +692,30 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
     end
 
     :ok
+  end
+
+  # Bare names this run must not reuse as a chunk: the other groups of this
+  # source, and every other source's own file. `blog`'s second chunk is
+  # `blog-2`, which is also the group a de-duplicated slug names `blog-2`.
+  defp reserved_filenames(protected) do
+    protected
+    |> MapSet.new()
+    |> MapSet.union(known_source_filenames())
+  end
+
+  @doc false
+  # The first `filename-<index>` that nobody else owns. A taken one
+  # (`filename-2` is a sibling) becomes `filename-2-1`, then `filename-2-2`.
+  def chunk_filename(filename, index, %MapSet{} = reserved)
+      when is_binary(filename) and is_integer(index) and index > 0 do
+    Enum.find_value(0..99, fn extra ->
+      candidate =
+        if extra == 0,
+          do: "#{filename}-#{index}",
+          else: "#{filename}-#{index}-#{extra}"
+
+      if MapSet.member?(reserved, candidate), do: nil, else: candidate
+    end) || raise "no free sitemap name for #{filename}-#{index}"
   end
 
   # The base filename of every configured source; one whose callbacks raise
@@ -665,22 +752,24 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
          xsl_enabled,
          protected \\ []
        ) do
-    infos = save_module_files(entries, filename, xsl_style, xsl_enabled)
+    infos = save_module_files(entries, filename, xsl_style, xsl_enabled, protected)
     delete_other_files(filename, infos, protected)
     infos
   end
 
-  defp save_module_files(entries, filename, xsl_style, xsl_enabled) do
+  defp save_module_files(entries, filename, xsl_style, xsl_enabled, protected) do
     if entries == [] do
       []
     else
+      reserved = reserved_filenames(protected)
+
       if length(entries) > @max_urls_per_file do
         # Auto-split into numbered files
         entries
         |> Enum.chunk_every(@max_urls_per_file)
         |> Enum.with_index(1)
         |> Enum.map(fn {chunk, index} ->
-          numbered_filename = "#{filename}-#{index}"
+          numbered_filename = chunk_filename(filename, index, reserved)
           xml = build_urlset_xml(chunk, xsl_style, xsl_enabled)
           FileStorage.save_module(numbered_filename, xml)
           Cache.put_module(numbered_filename, xml)

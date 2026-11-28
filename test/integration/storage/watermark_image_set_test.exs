@@ -166,4 +166,21 @@ defmodule PhoenixKit.Modules.Storage.WatermarkImageSetTest do
     assert photo.download == "/f/large"
     assert names(photo.variants) == ["large", "large_webp", "medium"]
   end
+
+  test "an uppercase file uuid is the same file: the clean original stays out", ctx do
+    file = file!(ctx, ctx.library.uuid, @renditions)
+    upper = String.upcase(file.uuid)
+
+    assert names(Storage.list_image_set_variants(upper)) ==
+             ["large", "large_webp", "medium"]
+
+    preloaded =
+      for {name, width} <- @renditions,
+          do: %{variant_name: name, mime_type: "image/jpeg", width: width, url: "/f/#{name}"}
+
+    [photo] = PhotoGallery.normalize([%{file_uuid: upper, variants: preloaded}])
+    assert photo.file_uuid == file.uuid
+    assert photo.download == "/f/large"
+    refute "original" in names(photo.variants)
+  end
 end

@@ -6762,10 +6762,19 @@ defmodule PhoenixKit.Modules.Storage do
   never hands a wide or high-DPI screen the unmarked picture.
   """
   def list_image_set_variants(file_uuid) when is_binary(file_uuid) do
+    # The map is keyed by the uuid the database returns, which is the
+    # lowercase form `Ecto.UUID.cast/1` produces. The caller's own spelling
+    # (`String.upcase/1`) would miss it and look like a file with no renditions.
+    key =
+      case Ecto.UUID.cast(file_uuid) do
+        {:ok, uuid} -> uuid
+        :error -> file_uuid
+      end
+
     file_uuid
     |> List.wrap()
     |> list_image_set_variants_for_files()
-    |> Map.get(file_uuid, [])
+    |> Map.get(key, [])
   end
 
   @doc """

@@ -139,7 +139,7 @@ defmodule PhoenixKit.Activity.ChangesBuilderTest do
     # "changed".
     test "ordinary keys and boolean flags are not hidden" do
       plain = ~w(sort_key primary_key foreign_key translation_key storage_key
-                 session_count author authority)
+                 session_count author authority sort-key primary-key session-count)
 
       before = Map.new(plain, &{&1, "old"})
       later = Map.new(plain, &{&1, "new"})
@@ -172,7 +172,8 @@ defmodule PhoenixKit.Activity.ChangesBuilderTest do
       secret =
         ~w(key secret_key api_key apikey private_key access_key signing_key encryption_key
            master_key license_key ssh_key hmac_key client_key auth_key session_key
-           auth basic_auth session user_session)
+           auth basic_auth session user_session
+           api-key access-key x-api-key X-Api-Key)
 
       before = Map.new(secret, &{&1, "old"})
       later = Map.new(secret, &{&1, "hunter2"})
@@ -185,6 +186,23 @@ defmodule PhoenixKit.Activity.ChangesBuilderTest do
       changes = Activity.changes(change(settings: %{"theme" => "x", "smtp_password" => "pw"}))
       refute changes["settings"]["to"] =~ "pw\""
       assert changes["settings"]["to"] =~ "[FILTERED]"
+    end
+
+    test "a keyword list and a name/value pair do not keep the secret" do
+      keyword = Activity.changes(%{opts: []}, %{opts: [password: "hunter2", theme: "dark"]})
+      refute keyword["opts"]["to"] =~ "hunter2"
+      assert keyword["opts"]["to"] =~ "[FILTERED]"
+      assert keyword["opts"]["to"] =~ "theme"
+      assert keyword["opts"]["to"] =~ "dark"
+
+      pair = Activity.changes(%{meta: nil}, %{meta: {:api_key, "sk_live_secret"}})
+      refute pair["meta"]["to"] =~ "sk_live_secret"
+      assert pair["meta"]["to"] =~ "[FILTERED]"
+
+      # A boolean under a secret-shaped name stays visible, as it does on a map.
+      flag = Activity.changes(%{meta: nil}, %{meta: {:password_set, true}})
+      assert flag["meta"]["to"] =~ "password_set"
+      assert flag["meta"]["to"] =~ "true"
     end
 
     test ":only, :except and :redact" do

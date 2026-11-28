@@ -391,8 +391,11 @@ defmodule PhoenixKitWeb.Components.Core.PhotoGallery do
 
     cond do
       is_binary(uuid) and uuid != "" ->
+        # The watermark and variant maps are keyed by `Ecto.UUID.cast/1`
+        # (lowercase). The caller's own spelling would miss both, and a
+        # preloaded list would then keep the clean original.
         %{
-          file_uuid: uuid,
+          file_uuid: canonical_file_uuid(uuid),
           variants: get.(:variants),
           src: src,
           srcset: nil,
@@ -428,6 +431,13 @@ defmodule PhoenixKitWeb.Components.Core.PhotoGallery do
   end
 
   defp entry(_item), do: nil
+
+  defp canonical_file_uuid(uuid) do
+    case Ecto.UUID.cast(uuid) do
+      {:ok, canonical} -> canonical
+      :error -> uuid
+    end
+  end
 
   defp finish(%{file_uuid: nil} = entry, index, _variants, _alts) do
     entry |> Map.put(:index, index) |> Map.update!(:item, &original_item/1)

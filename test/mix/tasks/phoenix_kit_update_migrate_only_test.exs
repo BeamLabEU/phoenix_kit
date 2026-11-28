@@ -167,7 +167,7 @@ defmodule Mix.Tasks.PhoenixKit.Update.MigrateOnlyTest do
       assert length(File.ls!(Path.join(dir, @repo_dir))) == 1
     end
 
-    test "one an earlier release left in priv/repo/migrations is reused, not duplicated",
+    test "one an earlier release left in priv/repo/migrations is not the file this repo runs",
          %{dir: dir} do
       target = MigrationsPostgres.current_version()
       old_dir = Path.join(dir, "priv/repo/migrations")
@@ -178,6 +178,32 @@ defmodule Mix.Tasks.PhoenixKit.Update.MigrateOnlyTest do
         ""
       )
 
+      capture_io(fn ->
+        File.cd!(dir, fn ->
+          Update.write_core_migration_file({:current_version, 230}, "public")
+        end)
+      end)
+
+      # The empty file stays where it was. The repo's own directory gets the step-up.
+      assert File.read!(
+               Path.join(old_dir, "20260101000000_phoenix_kit_update_v230_to_v#{target}.exs")
+             ) ==
+               ""
+
+      [file] = File.ls!(Path.join(dir, @repo_dir))
+      assert file =~ "_phoenix_kit_update_v230_to_v#{target}.exs"
+
+      assert File.read!(Path.join([dir, @repo_dir, file])) =~
+               "PhoenixKit.Migrations.up_to!(#{target}"
+    end
+
+    test "a step-up already in the repo's migrations dir is reused", %{dir: dir} do
+      target = MigrationsPostgres.current_version()
+      repo_dir = Path.join(dir, @repo_dir)
+      File.mkdir_p!(repo_dir)
+      name = "20260101000000_phoenix_kit_update_v230_to_v#{target}.exs"
+      File.write!(Path.join(repo_dir, name), "")
+
       out =
         capture_io(fn ->
           File.cd!(dir, fn ->
@@ -186,7 +212,21 @@ defmodule Mix.Tasks.PhoenixKit.Update.MigrateOnlyTest do
         end)
 
       assert out =~ "already exists"
-      refute File.exists?(Path.join(dir, @repo_dir))
+      assert File.ls!(repo_dir) == [name]
+      assert File.read!(Path.join(repo_dir, name)) == ""
+    end
+
+    test "the configured repo wins over the first ecto repo" do
+      assert Update.choose_host_repo(PhoenixKit.Configured, [
+               PhoenixKit.First,
+               PhoenixKit.Configured
+             ]) ==
+               PhoenixKit.Configured
+
+      assert Update.choose_host_repo(nil, [PhoenixKit.First, PhoenixKit.Configured]) ==
+               PhoenixKit.First
+
+      assert Update.choose_host_repo(nil, []) == nil
     end
 
     test "nothing to write when current", %{dir: dir} do

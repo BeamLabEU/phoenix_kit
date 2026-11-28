@@ -321,6 +321,9 @@ defmodule PhoenixKit.Utils.LocaleSwitchPathTest do
       assert Routes.domain_page_path("/de//evil.test/x", "de-DE") == "/evil.test/x"
       assert Routes.domain_page_path("/de/\\evil.test/x", "de-DE") == "/evil.test/x"
       assert Routes.domain_page_path("/de/\\/evil.test", "de-DE") == "/evil.test"
+      assert Routes.domain_page_path("/de/\t/evil.test/x", "de-DE") == "/evil.test/x"
+      assert Routes.domain_page_path("/de/\r/evil.test", "de-DE") == "/evil.test"
+      assert Routes.domain_page_path("/de/\n/evil.test", "de-DE") == "/evil.test"
     end
 
     test "a path left as it is is not repaired, validation is the caller's" do
@@ -378,12 +381,23 @@ defmodule PhoenixKit.Utils.LocaleSwitchPathTest do
 
       assert Routes.locale_switch_path("/de/\\/evil.com", :none, current_locale: "de") ==
                "/evil.com"
+
+      # A browser drops tab, CR and LF, so these are `//evil.com` before the slash collapses.
+      assert Routes.locale_switch_path("/de/\t/evil.com", "en", current_locale: "de") ==
+               "/evil.com"
+
+      assert Routes.locale_switch_path("/de/\r/evil.com", "en", current_locale: "de") ==
+               "/evil.com"
+
+      assert Routes.locale_switch_path("/de/\n/evil.com", "en", current_locale: "de") ==
+               "/evil.com"
     end
 
     test "so does a path that starts with one, with no segment to remove" do
       assert Routes.locale_switch_path("//evil.com", "en") == "/evil.com"
       assert Routes.locale_switch_path("/\\evil.com", "en") == "/evil.com"
       assert Routes.locale_switch_path("//evil.com", "de") == "/de/evil.com"
+      assert Routes.locale_switch_path("/\t/evil.com", "en") == "/evil.com"
     end
 
     test "a host page (prefix: false) too" do
@@ -394,7 +408,18 @@ defmodule PhoenixKit.Utils.LocaleSwitchPathTest do
     end
 
     test "every result is a local path" do
-      for path <- ["/de//evil.com", "/de/\\evil.com", "//evil.com", "///x", "/de", "/de?//x"],
+      for path <- [
+            "/de//evil.com",
+            "/de/\\evil.com",
+            "/de/\t/evil.com",
+            "/de/\r/evil.com",
+            "/de/\n/evil.com",
+            "//evil.com",
+            "/\t/evil.com",
+            "///x",
+            "/de",
+            "/de?//x"
+          ],
           locale <- ["en", "en-US", "de", :none],
           prefix <- [true, false] do
         result = Routes.locale_switch_path(path, locale, prefix: prefix, current_locale: "de")

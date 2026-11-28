@@ -233,6 +233,37 @@ defmodule PhoenixKit.Modules.Sitemap.FileStorage do
     end
   end
 
+  @doc "The sitemap names (without `.xml`) currently stored for `host`."
+  @spec list_domain_filenames(String.t()) :: [String.t()]
+  def list_domain_filenames(host) do
+    case domain_file_path(host) do
+      {:ok, path} -> xml_names(Path.dirname(path))
+      _ -> []
+    end
+  rescue
+    _ -> []
+  end
+
+  defp xml_names(dir) do
+    if File.dir?(dir), do: dir |> File.ls!() |> Enum.flat_map(&xml_name/1), else: []
+  end
+
+  defp xml_name(file) do
+    case String.split_at(file, -4) do
+      {name, ".xml"} -> [name]
+      _ -> []
+    end
+  end
+
+  @doc "Deletes one named file of `host` (the name without `.xml`)."
+  @spec delete_domain_file(String.t(), String.t()) :: :ok
+  def delete_domain_file(host, filename) do
+    with {:ok, path} <- domain_file_path(host, filename), do: File.rm(path)
+    :ok
+  rescue
+    _ -> :ok
+  end
+
   @doc "Deletes one host's entire sitemap directory."
   @spec delete_domain_files(String.t()) :: :ok
   def delete_domain_files(host) do

@@ -422,11 +422,22 @@ defmodule PhoenixKit.Integration.Users.FirstOwnerTest do
       # No peer data (an endpoint without `:peer_data` in connect_info): unknown, refused
       refute Setup.claim_from_socket(socket.(%{}), nil, dev: true).local
       refute Setup.claim_from_socket(direct, nil, dev: false).local
+
+      # `:peer_data` without `:x_headers` is not "no forwarded address". The
+      # endpoint did not ask for the headers, so a loopback proxy's
+      # X-Forwarded-For is invisible. Unknown, refused.
+      peer_only = socket.(%{peer_data: %{address: {127, 0, 0, 1}}})
+      refute Setup.claim_from_socket(peer_only, nil, dev: true).local
     end
 
     test "claim_from_conn/3: the TCP peer and every forwarded address must be loopback" do
       conn = fn ip, headers ->
-        %Plug.Conn{remote_ip: ip, host: "localhost", req_headers: headers}
+        %Plug.Conn{
+          adapter: {Plug.Adapters.Test.Conn, %{peer_data: %{address: ip, port: 0}}},
+          remote_ip: ip,
+          host: "localhost",
+          req_headers: headers
+        }
       end
 
       assert Setup.claim_from_conn(conn.({127, 0, 0, 1}, []), nil, dev: true).local
@@ -444,6 +455,16 @@ defmodule PhoenixKit.Integration.Users.FirstOwnerTest do
       end
 
       refute Setup.claim_from_conn(conn.({172, 17, 0, 1}, []), nil, dev: true).local
+
+      # `remote_ip` rewritten to loopback, TCP peer still the proxy.
+      rewritten = %Plug.Conn{
+        adapter: {Plug.Adapters.Test.Conn, %{peer_data: %{address: {10, 0, 0, 5}, port: 0}}},
+        remote_ip: {127, 0, 0, 1},
+        host: "localhost",
+        req_headers: [{"x-forwarded-for", "127.0.0.1"}]
+      }
+
+      refute Setup.claim_from_conn(rewritten, nil, dev: true).local
     end
 
     test "blank tokens are no token" do
