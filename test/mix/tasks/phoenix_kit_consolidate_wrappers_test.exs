@@ -779,12 +779,12 @@ defmodule Mix.Tasks.PhoenixKit.ConsolidateWrappersTest do
   # -------------------------------------------------------------------
 
   describe "parse_args/1" do
-    test "defaults: dry run, no force, no prefix, standard migrations dir" do
+    test "defaults to a dry run in the configured repo’s migrations directory" do
       opts = CW.parse_args([])
       assert opts.apply? == false
       assert opts.force? == false
       assert opts.prefix == nil
-      assert opts.migrations_dir == Path.join(["priv", "repo", "migrations"])
+      assert opts.migrations_dir == "test/support/postgres/migrations"
       assert opts.help == false
     end
 

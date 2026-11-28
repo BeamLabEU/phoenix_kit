@@ -1943,31 +1943,7 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
       |> Macro.camelize()
     end
 
-    # Where the repo `mix ecto.migrate` will run against actually reads its
-    # migrations from. Hardcoding `priv/repo/migrations` silently no-ops on a
-    # host whose first `:ecto_repos` entry is not `MyApp.Repo` — the file lands
-    # somewhere the migrator never scans, so it exits 0 having done nothing.
-    defp module_migrations_dir do
-      case resolve_host_repo_module() do
-        nil -> Path.join(["priv", "repo", "migrations"])
-        repo -> Path.join(repo_priv_dir(repo), "migrations")
-      end
-    end
-
-    # `repo.config()` needs the repo's app env, which may not be loaded under
-    # `--no-start`; fall back to the convention Ecto itself defaults to,
-    # `priv/<repo module underscored>`.
-    defp repo_priv_dir(repo) do
-      repo.config()[:priv] || default_repo_priv_dir(repo)
-    rescue
-      _ -> default_repo_priv_dir(repo)
-    catch
-      :exit, _ -> default_repo_priv_dir(repo)
-    end
-
-    defp default_repo_priv_dir(repo) do
-      Path.join("priv", repo |> Module.split() |> List.last() |> Macro.underscore())
-    end
+    defp module_migrations_dir, do: Common.migrations_dir()
 
     # Base timestamp + index, bumped past anything already on disk. Migration
     # versions only have to be unique and increasing — they are not required to
@@ -2625,33 +2601,10 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
       end
     end
 
-    # The same repo as an atom — `module_migrations_dir/0` needs the module
-    # itself to ask it where its migrations live.
-    #
-    # The configured repo (`config :phoenix_kit, repo:`) is the database the
-    # version check reads. The first `:ecto_repos` entry is only the fallback
-    # when that config is absent: install can pin a repo that is not first,
-    # and migrating the other one leaves the configured database behind.
-    defp resolve_host_repo_module do
-      choose_host_repo(PhoenixKit.Config.get_repo(), ecto_repo_modules())
-    rescue
-      ArgumentError -> nil
-    end
-
-    defp ecto_repo_modules do
-      app_name = Mix.Project.config()[:app]
-      Application.get_env(app_name, :ecto_repos, [])
-    rescue
-      ArgumentError -> []
-    end
+    defp resolve_host_repo_module, do: Common.host_repo()
 
     @doc false
-    def choose_host_repo(configured, ecto_repos) when is_list(ecto_repos) do
-      case configured do
-        repo when is_atom(repo) and repo != nil -> repo
-        _ -> List.first(ecto_repos)
-      end
-    end
+    defdelegate choose_host_repo(configured, ecto_repos), to: Common
 
     # Show manual migration instructions
     defp show_manual_migration_instructions do

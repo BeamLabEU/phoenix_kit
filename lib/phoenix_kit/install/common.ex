@@ -364,17 +364,48 @@ defmodule PhoenixKit.Install.Common do
     _ -> 0
   end
 
+  @doc false
+  def host_repo do
+    app = Mix.Project.config()[:app]
+    choose_host_repo(Config.get_repo(), Application.get_env(app, :ecto_repos, []))
+  end
+
+  @doc false
+  def choose_host_repo(configured, ecto_repos) do
+    if is_atom(configured) and configured != nil, do: configured, else: List.first(ecto_repos)
+  end
+
+  @doc "The source directory where the selected Ecto repository reads migrations."
+  def migrations_dir(repo \\ host_repo())
+  def migrations_dir(nil), do: "priv/repo/migrations"
+
+  def migrations_dir(repo) do
+    default = Path.join("priv", repo |> Module.split() |> List.last() |> Macro.underscore())
+    priv = repo_config(repo)[:priv] || default
+    Path.join(priv, "migrations")
+  end
+
+  defp repo_config(repo) do
+    repo.config()
+  rescue
+    _ -> Application.get_env(Mix.Project.config()[:app], repo, [])
+  catch
+    :exit, _ -> Application.get_env(Mix.Project.config()[:app], repo, [])
+  end
+
   @doc """
   Finds existing PhoenixKit migrations in the project.
 
   Returns a list of migration file paths.
   """
   def find_existing_phoenix_kit_migrations do
-    if File.exists?("priv/repo/migrations") do
-      "priv/repo/migrations"
+    dir = migrations_dir()
+
+    if File.dir?(dir) do
+      dir
       |> File.ls!()
       |> Enum.filter(&phoenix_kit_migration?/1)
-      |> Enum.map(&Path.join("priv/repo/migrations", &1))
+      |> Enum.map(&Path.join(dir, &1))
     else
       []
     end

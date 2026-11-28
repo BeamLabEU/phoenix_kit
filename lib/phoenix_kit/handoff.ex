@@ -958,7 +958,7 @@ defmodule PhoenixKit.Handoff do
   defp session_options(_session), do: nil
 
   @doc """
-  The context a hook is handed (`PhoenixKit.Module.handoff_snapshot/1`): `:user_uuid`, `:session`
+  The context a hook is handed (`c:PhoenixKit.Module.handoff_snapshot/1`): `:user_uuid`, `:session`
   and `:cookies`, with every key of `auth_session_keys/0` and every name of `auth_cookie_names/1`
   removed. `opts`: `:session_cookies`, the host's session cookie names (`session_cookie_names/1`).
 
@@ -983,7 +983,7 @@ defmodule PhoenixKit.Handoff do
   ## Module hooks
 
   @doc """
-  Asks every enabled module for a snapshot (`PhoenixKit.Module.handoff_snapshot/1`).
+  Asks every enabled module for a snapshot (`c:PhoenixKit.Module.handoff_snapshot/1`).
 
   Returns `%{module_key => snapshot}` for the modules that answered with a non-empty map that is
   JSON-safe and small enough; the snapshots are normalised the way the database returns them
@@ -1016,7 +1016,7 @@ defmodule PhoenixKit.Handoff do
 
   @doc """
   Lets every enabled module that has an entry in `payload` apply it
-  (`PhoenixKit.Module.handoff_apply/2`).
+  (`c:PhoenixKit.Module.handoff_apply/2`).
 
   Returns `%{notices: [String.t()], cookies: [{name, value, opts}]}`: what the modules asked to
   show the visitor and to set on the response, validated and capped (at most #{@max_notices}

@@ -205,6 +205,24 @@ defmodule PhoenixKit.Activity.ChangesBuilderTest do
       assert flag["meta"]["to"] =~ "true"
     end
 
+    test "a tuple wrapping named fields applies the same secret filter as a list" do
+      value = {:update, 1, %{password: "sensitive", theme: "dark"}}
+      changes = Activity.changes(%{}, %{event: value, events: [value]})
+
+      for key <- ["event", "events"] do
+        refute changes[key]["to"] =~ "sensitive"
+        assert changes[key]["to"] =~ "[FILTERED]"
+        assert changes[key]["to"] =~ "dark"
+      end
+    end
+
+    test "string field names preserve false and count mixed-key changes once" do
+      assert Activity.changes(%{active: false}, %{"active" => true}, only: ["active"]) ==
+               %{"active" => %{"from" => false, "to" => true}}
+
+      assert map_size(Activity.changes(%{a: 1, b: 2}, %{"a" => 3, "b" => 4}, max_fields: 2)) == 2
+    end
+
     test ":only, :except and :redact" do
       cs = change(name: "New", active: false, body: "text")
 

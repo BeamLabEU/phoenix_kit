@@ -100,16 +100,25 @@ defmodule PhoenixKit.Modules.Sitemap.StreamingSourceTest do
     @impl true
     def source_name, do: :stream_test_groups
     @impl true
+    def stream_repo, do: nil
+    @impl true
     def enabled?, do: true
     @impl true
     def collect(_opts), do: []
 
     @impl true
-    def sub_sitemaps(_opts) do
-      [
-        {"news-2", [UrlEntry.new(%{loc: "https://example.test/news-2/a"})]},
-        {"news", [UrlEntry.new(%{loc: "https://example.test/news/b"})]}
-      ]
+    def sub_sitemaps(opts) do
+      if opts[:split_groups] do
+        for name <- ["news-2", "news"] do
+          {name,
+           Stream.map(1..50_001, &UrlEntry.new(%{loc: "https://example.test/#{name}/#{&1}"}))}
+        end
+      else
+        [
+          {"news-2", [UrlEntry.new(%{loc: "https://example.test/news-2/a"})]},
+          {"news", [UrlEntry.new(%{loc: "https://example.test/news/b"})]}
+        ]
+      end
     end
   end
 
@@ -344,13 +353,13 @@ defmodule PhoenixKit.Modules.Sitemap.StreamingSourceTest do
                "sitemap-publishing-blog-1"
 
       assert Generator.chunk_filename("sitemap-publishing-blog", 2, reserved) ==
-               "sitemap-publishing-blog-2-1"
+               "sitemap-publishing-blog-2x1"
 
       # The next free suffix, when the first alternative is taken too.
-      also = MapSet.put(reserved, "sitemap-publishing-blog-2-1")
+      also = MapSet.put(reserved, "sitemap-publishing-blog-2x1")
 
       assert Generator.chunk_filename("sitemap-publishing-blog", 2, also) ==
-               "sitemap-publishing-blog-2-2"
+               "sitemap-publishing-blog-2x2"
     end
 
     test "a group's cleanup keeps a sibling group's file of its numbered shape" do
@@ -360,6 +369,21 @@ defmodule PhoenixKit.Modules.Sitemap.StreamingSourceTest do
                ["sitemap-stream_test_groups-news", "sitemap-stream_test_groups-news-2"]
 
       for %{filename: name} <- infos, do: assert(FileStorage.module_exists?(name))
+    end
+
+    test "two split sibling groups retain every indexed chunk and drop old bare files" do
+      Generator.generate_module(GroupSource)
+      infos = Generator.generate_module(GroupSource, split_groups: true, xsl_enabled: false)
+      names = Enum.map(infos, & &1.filename)
+      assert length(Enum.uniq(names)) == 4
+      assert Enum.all?(names, &FileStorage.module_exists?/1)
+
+      for group <- ["news", "news-2"] do
+        refute FileStorage.module_exists?("sitemap-stream_test_groups-#{group}")
+      end
+
+      assert file_xml("sitemap-stream_test_groups-news-2-1") =~ "/news-2/1<"
+      assert file_xml("sitemap-stream_test_groups-news-2x1") =~ "/news/50001<"
     end
 
     test "duplicate locs within a chunk are dropped, stream order is kept" do

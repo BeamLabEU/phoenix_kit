@@ -677,21 +677,26 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
   # this name's numbered shape may also match.
   defp delete_other_files(filename, infos, protected) do
     written = MapSet.new(infos, & &1.filename)
-    # `filename-2` is a chunk. `filename-2-1` is that chunk renamed because
-    # `filename-2` belonged to something else. Both are this name's files.
-    numbered = ~r/^#{Regex.escape(filename)}-\d+(-\d+)?$/
-
-    others = MapSet.delete(known_source_filenames(), filename)
+    others = MapSet.delete(reserved_filenames(protected), filename)
+    numbered = ~r/^#{Regex.escape(filename)}-\d+(?:x\d+)?$/
+    legacy = ~r/^(#{Regex.escape(filename)}-\d+)-\d+$/
 
     for file <- FileStorage.list_module_files(),
-        file == filename or Regex.match?(numbered, file),
         not MapSet.member?(written, file),
         not MapSet.member?(others, file),
-        file not in protected do
+        file == filename or Regex.match?(numbered, file) or legacy_chunk?(file, legacy, others) do
       FileStorage.delete_module(file)
     end
 
     :ok
+  end
+
+  # An old collision suffix also looks like a numbered sibling's own chunk.
+  defp legacy_chunk?(file, pattern, others) do
+    case Regex.run(pattern, file, capture: :all_but_first) do
+      [parent] -> not MapSet.member?(others, parent)
+      _ -> false
+    end
   end
 
   # Bare names this run must not reuse as a chunk: the other groups of this
@@ -705,17 +710,17 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
 
   @doc false
   # The first `filename-<index>` that nobody else owns. A taken one
-  # (`filename-2` is a sibling) becomes `filename-2-1`, then `filename-2-2`.
+  # (`filename-2` is a sibling) becomes `filename-2x1`, distinct from that sibling’s own chunks.
   def chunk_filename(filename, index, %MapSet{} = reserved)
       when is_binary(filename) and is_integer(index) and index > 0 do
-    Enum.find_value(0..99, fn extra ->
+    Enum.find_value(0..MapSet.size(reserved), fn extra ->
       candidate =
         if extra == 0,
           do: "#{filename}-#{index}",
-          else: "#{filename}-#{index}-#{extra}"
+          else: "#{filename}-#{index}x#{extra}"
 
       if MapSet.member?(reserved, candidate), do: nil, else: candidate
-    end) || raise "no free sitemap name for #{filename}-#{index}"
+    end)
   end
 
   # The base filename of every configured source; one whose callbacks raise

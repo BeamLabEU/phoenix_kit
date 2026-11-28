@@ -302,7 +302,12 @@ test("cleared by the server, or when a submitted form leaves the page", async ()
   f.handlers["pk:form-draft"]({ id: "post-form", action: "clear" });
   assert.equal(local.getItem(KEY), null);
 
+  await waitSave();
+  assert.equal(local.getItem(KEY), null, "a pending save cannot recreate a cleared draft");
+  f.els[1].value = "New body";
+  f.listeners.input({ target: f.els[1] });
   f.listeners.submit({});
+  assert.deepEqual(JSON.parse(local.getItem(KEY)).fields, { "post[body]": "New body" });
   f.hook.destroyed();
   assert.equal(local.getItem(KEY), null, "submitted and gone");
 
@@ -310,9 +315,8 @@ test("cleared by the server, or when a submitted form leaves the page", async ()
   g.hook.mounted();
   g.els[0].value = "Unsent";
   g.listeners.input({ target: g.els[0] });
-  await waitSave();
   g.hook.destroyed();
-  assert.ok(local.getItem(KEY), "left without submitting: the draft stays");
+  assert.ok(local.getItem(KEY), "leaving within the debounce window still saves the last edit");
 });
 
 test("pick keeps edited fields that differ; covered means nothing to restore", () => {
@@ -370,4 +374,30 @@ test("an exclusion patched in after mount is honoured at save and restore", asyn
   g.barListeners.click(g.button("data-pk-draft-restore"));
   assert.equal(g.els[0].value, "T");
   assert.equal(g.els[1].value, "", "excluded field left alone");
+});
+
+test("switching records in a patched form uses each record's own draft", () => {
+  local.m.clear();
+  const f = fakeForm({ dataset: { draftKey: "a", draftEvent: "offer" } });
+  const saved = (title) => JSON.stringify({ v: 1, t: Date.now(), fields: { "post[title]": title } });
+  local.setItem("pk:draft:a", saved("A"));
+  local.setItem("pk:draft:b", saved("B"));
+  f.hook.mounted();
+  f.hook.beforeUpdate();
+  f.el.dataset.draftKey = "b";
+  f.hook.updated();
+  f.pushed[0].cb({ restore: true });
+  assert.equal(f.els[0].value, "", "an old reply cannot restore into another record");
+  f.pushed[1].cb({ restore: true });
+  assert.equal(f.els[0].value, "B");
+  f.els[0].value = "edited B";
+  f.listeners.input({ target: f.els[0] });
+  f.hook.beforeUpdate();
+  f.el.dataset.draftKey = "a";
+  f.els[0].value = "";
+  f.hook.updated();
+  assert.equal(JSON.parse(local.getItem("pk:draft:b")).fields["post[title]"], "edited B");
+  f.pushed[2].cb({ restore: true });
+  assert.equal(f.els[0].value, "A");
+  f.hook.destroyed();
 });

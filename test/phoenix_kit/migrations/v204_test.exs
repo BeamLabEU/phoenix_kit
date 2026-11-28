@@ -127,7 +127,7 @@ defmodule PhoenixKit.Migrations.Postgres.V204Test do
         end)
       end
 
-    assert error.postgres.code == :restrict_violation
+    assert error.postgres.constraint == "phoenix_kit_file_locations_bucket_id_fkey"
   end
 
   test "up removes duplicates, keeping the oldest; a re-run changes nothing" do

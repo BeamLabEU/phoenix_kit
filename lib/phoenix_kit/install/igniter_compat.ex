@@ -22,6 +22,7 @@ defmodule PhoenixKit.Install.IgniterCompat do
 
   # PhoenixKit's own helpers that are compiled only with igniter present.
   @kit_igniter_modules [
+    PhoenixKit.Install.FreshInstall,
     PhoenixKit.Install.IgniterHelpers
   ]
 

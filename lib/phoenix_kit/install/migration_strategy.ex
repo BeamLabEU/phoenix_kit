@@ -12,6 +12,7 @@ defmodule PhoenixKit.Install.MigrationStrategy do
 
   alias Igniter.Project.Application
   alias PhoenixKit.Install.Common
+  alias PhoenixKit.Install.FreshInstall
   alias PhoenixKit.Install.PrefixConfig
   alias PhoenixKit.Migrations.Postgres
   alias PhoenixKit.Utils.Routes
@@ -30,12 +31,18 @@ defmodule PhoenixKit.Install.MigrationStrategy do
     prefix = PrefixConfig.resolve_prefix(opts)
     create_schema = opts[:create_schema] != false && prefix != "public"
 
+    repo =
+      PhoenixKit.Config.get_repo() || igniter.assigns[:phoenix_kit_selected_repo] ||
+        Common.host_repo()
+
+    dir = Common.migrations_dir(repo)
+
     # Check if this is a new installation or existing installation
     case determine_migration_strategy(igniter, prefix) do
       {:new_install, igniter} ->
         igniter
         |> Igniter.assign(:phoenix_kit_new_install?, true)
-        |> create_initial_migration_silent(prefix, create_schema)
+        |> create_initial_migration_silent(prefix, create_schema, dir)
 
       {:upgrade_needed, igniter, current_version, target_version} ->
         handle_upgrade_needed(igniter, prefix, current_version, target_version)
@@ -45,7 +52,6 @@ defmodule PhoenixKit.Install.MigrationStrategy do
 
       {:error, igniter, reason} ->
         Igniter.add_warning(igniter, "Could not determine migration strategy: #{reason}")
-        igniter
     end
   end
 
@@ -88,47 +94,34 @@ defmodule PhoenixKit.Install.MigrationStrategy do
         {:error, igniter, "Could not determine app name"}
 
       _app_name ->
-        migrations_dir = Path.join(["priv", "repo", "migrations"])
-
-        case find_phoenix_kit_migrations(migrations_dir) do
-          [] ->
-            # No existing PhoenixKit migrations
-            {:new_install, igniter}
-
-          _existing_migrations ->
-            # Check current and target versions at the install's prefix
-            try do
-              current_version = Common.migrated_version(prefix)
-              target_version = Postgres.current_version()
-
-              cond do
-                current_version < target_version ->
-                  {:upgrade_needed, igniter, current_version, target_version}
-
-                current_version >= target_version ->
-                  {:up_to_date, igniter}
-              end
-            rescue
-              error ->
-                # DB not reachable but migration files exist. The real version is
-                # unknown — say so instead of reporting "installed (V00)".
-                Mix.shell().info(
-                  "⚠️  Could not read the installed PhoenixKit version from the database " <>
-                    "(#{Exception.message(error)}); assuming an upgrade is needed."
-                )
-
-                current_version = 0
-                target_version = Postgres.current_version()
-                {:upgrade_needed, igniter, current_version, target_version}
-            end
+        case FreshInstall.fetch(igniter) do
+          {igniter, true} -> {:new_install, igniter}
+          {igniter, false} -> existing_install_strategy(igniter, prefix)
         end
+    end
+  end
+
+  defp existing_install_strategy(igniter, prefix) do
+    target = Postgres.current_version()
+
+    case Common.check_installation_status(prefix) do
+      {:current_version, current} when current >= target ->
+        {:up_to_date, igniter}
+
+      {:current_version, current} ->
+        {:upgrade_needed, igniter, current, target}
+
+      _ ->
+        {:error, igniter,
+         "Found an existing PhoenixKit installation but could not verify its version. " <>
+           "Run mix phoenix_kit.update --status --prefix #{prefix}."}
     end
   end
 
   # Determine migration strategy outside of igniter context
   defp determine_migration_strategy_simple(opts) do
     prefix = PrefixConfig.resolve_prefix(opts)
-    migrations_dir = Path.join(["priv", "repo", "migrations"])
+    migrations_dir = Common.migrations_dir()
 
     case find_phoenix_kit_migrations(migrations_dir) do
       [] ->
@@ -205,7 +198,7 @@ defmodule PhoenixKit.Install.MigrationStrategy do
   end
 
   # Silent version for use during igniter process
-  defp create_initial_migration_silent(igniter, prefix, create_schema) do
+  defp create_initial_migration_silent(igniter, prefix, create_schema, dir) do
     case Application.app_name(igniter) do
       nil ->
         Igniter.add_warning(igniter, "Could not determine app name for migration")
@@ -213,7 +206,7 @@ defmodule PhoenixKit.Install.MigrationStrategy do
       app_name ->
         timestamp = Common.generate_timestamp()
         migration_file = "#{timestamp}_add_phoenix_kit_tables.exs"
-        migration_path = Path.join(["priv", "repo", "migrations", migration_file])
+        migration_path = Path.join(dir, migration_file)
 
         module_name =
           "#{Macro.camelize(to_string(app_name))}.Repo.Migrations.AddPhoenixKitTables"
@@ -257,14 +250,12 @@ defmodule PhoenixKit.Install.MigrationStrategy do
   defp handle_upgrade_needed(igniter, prefix, current_version, target_version) do
     notice = generate_upgrade_notice(prefix, current_version, target_version)
     Igniter.add_notice(igniter, notice)
-    igniter
   end
 
   # Handle up to date scenario
   defp handle_up_to_date(igniter, prefix) do
     notice = generate_up_to_date_notice(prefix)
     Igniter.add_notice(igniter, notice)
-    igniter
   end
 
   # Generate upgrade needed notice
@@ -395,7 +386,13 @@ defmodule PhoenixKit.Install.MigrationStrategy do
     IO.puts("\n⏳ Running database migration...")
 
     try do
-      case System.cmd("mix", ["ecto.migrate"], stderr_to_stdout: true) do
+      args =
+        case Common.host_repo() do
+          nil -> ["ecto.migrate"]
+          repo -> ["ecto.migrate", "-r", inspect(repo)]
+        end
+
+      case System.cmd("mix", args, stderr_to_stdout: true) do
         {output, 0} ->
           IO.puts("\n✅ Migration completed successfully!\n")
           IO.puts(output)

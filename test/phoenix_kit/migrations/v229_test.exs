@@ -146,11 +146,15 @@ defmodule PhoenixKit.Migrations.Postgres.V229Test do
           role_uuid: role.uuid
         })
 
-      assert_raise Postgrex.Error, ~r/restrict_violation/, fn ->
-        Repo.transaction(fn ->
-          query("DELETE FROM phoenix_kit_user_roles WHERE uuid = $1", [Ecto.UUID.dump!(role.uuid)])
-        end)
-      end
+      assert_raise Postgrex.Error,
+                   ~r/phoenix_kit_organization_manager_roles_role_uuid_fkey/,
+                   fn ->
+                     Repo.transaction(fn ->
+                       query("DELETE FROM phoenix_kit_user_roles WHERE uuid = $1", [
+                         Ecto.UUID.dump!(role.uuid)
+                       ])
+                     end)
+                   end
 
       Repo.delete!(s.manager)
       refute Repo.get(OrganizationManagerRole, row.uuid)
@@ -172,7 +176,7 @@ defmodule PhoenixKit.Migrations.Postgres.V229Test do
     test "a type in use cannot be deleted" do
       s = Fixtures.acting_session()
 
-      assert_raise Postgrex.Error, ~r/restrict_violation/, fn ->
+      assert_raise Postgrex.Error, ~r/pk_org_managers_relationship_type_fkey/, fn ->
         Repo.transaction(fn ->
           query("DELETE FROM phoenix_kit_relationship_types WHERE uuid = $1", [
             Ecto.UUID.dump!(s.manager.relationship_type_uuid)

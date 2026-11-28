@@ -186,7 +186,7 @@ defmodule PhoenixKit.Activity.Changes do
     allowed = only && name_set(only)
 
     fields
-    |> Enum.uniq()
+    |> Enum.uniq_by(&to_string/1)
     |> Enum.reject(&always_skipped?/1)
     |> Enum.filter(fn field ->
       name = to_string(field)
@@ -247,10 +247,10 @@ defmodule PhoenixKit.Activity.Changes do
         value
 
       :error ->
-        Enum.find_value(map, fn
-          {key, value} when is_atom(key) -> if Atom.to_string(key) == field, do: value
-          _ -> nil
-        end)
+        case Enum.find(map, fn {key, _} -> is_atom(key) and Atom.to_string(key) == field end) do
+          {_, value} -> value
+          nil -> nil
+        end
     end
   end
 
@@ -361,6 +361,9 @@ defmodule PhoenixKit.Activity.Changes do
     pair |> to_term(0) |> encode() |> clip(max)
   end
 
+  defp json_value(value, max) when is_tuple(value),
+    do: value |> to_term(0) |> encode() |> clip(max)
+
   defp json_value(value, max), do: value |> inspect(limit: 20) |> clip(max)
 
   defp scalar?(value),
@@ -461,6 +464,10 @@ defmodule PhoenixKit.Activity.Changes do
         else: to_term(value, depth + 1)
 
     [name, value]
+  end
+
+  defp to_term(value, depth) when is_tuple(value) do
+    value |> Tuple.to_list() |> to_term(depth)
   end
 
   defp to_term(value, _depth) when is_binary(value), do: text(value)

@@ -4,7 +4,7 @@ defmodule Mix.Tasks.PhoenixKit.Gen.Migration do
   @moduledoc """
   Generate a PhoenixKit versioned migration for the parent application.
 
-  Scans existing migrations in `priv/repo/migrations/` to determine the current
+  Scans existing migrations in the configured repo’s migrations directory to determine the current
   PhoenixKit version, then generates a migration that upgrades to the latest version.
 
   ## Usage
@@ -28,6 +28,7 @@ defmodule Mix.Tasks.PhoenixKit.Gen.Migration do
       mix phoenix_kit.gen.migration --prefix my_schema
 
   """
+  alias PhoenixKit.Install.Common
   alias PhoenixKit.Install.PrefixConfig
   alias PhoenixKit.Migrations.Postgres, as: PkMigrations
 
@@ -38,13 +39,14 @@ defmodule Mix.Tasks.PhoenixKit.Gen.Migration do
     opts = parse_args(args)
     prefix = PrefixConfig.resolve_prefix(opts)
 
-    from_version = detect_current_version()
+    dir = Common.migrations_dir()
+    from_version = detect_current_version(dir)
     to_version = PkMigrations.current_version()
 
     if from_version >= to_version do
       IO.puts("✅ Already at latest PhoenixKit migration version (v#{to_version}). Nothing to do.")
     else
-      generate_migration(from_version, to_version, prefix)
+      generate_migration(from_version, to_version, prefix, dir)
     end
   end
 
@@ -56,9 +58,7 @@ defmodule Mix.Tasks.PhoenixKit.Gen.Migration do
   # Scan existing migration files to find the highest PhoenixKit version applied.
   # Looks for files matching `*_phoenix_kit_update_v*_to_v*.exs` or
   # `*_add_phoenix_kit_tables.exs` / `*_create_phoenix_kit_tables.exs`.
-  defp detect_current_version do
-    migrations_path = "priv/repo/migrations"
-
+  defp detect_current_version(migrations_path) do
     if File.dir?(migrations_path) do
       migrations_path
       |> File.ls!()
@@ -102,13 +102,13 @@ defmodule Mix.Tasks.PhoenixKit.Gen.Migration do
     end
   end
 
-  defp generate_migration(from_version, to_version, prefix) do
+  defp generate_migration(from_version, to_version, prefix, dir) do
     timestamp = generate_timestamp()
     slug = "phoenix_kit_update_v#{from_version}_to_v#{to_version}"
     filename = "#{timestamp}_#{slug}.exs"
-    path = Path.join("priv/repo/migrations", filename)
+    path = Path.join(dir, filename)
 
-    File.mkdir_p!("priv/repo/migrations")
+    File.mkdir_p!(dir)
 
     app_module = app_module_name()
     content = migration_content(app_module, slug, from_version, to_version, prefix)

@@ -342,7 +342,7 @@ defmodule PhoenixKit.Module do
       session cookie included). **When the host's session cookie name cannot be told** (see
       `handoff_snapshot/1`) **every cookie is refused**, whatever its name: nothing could keep a
       module from setting the session cookie itself. `value` is a binary of at most **2048 bytes** of cookie characters
-      (printable ASCII except space, `"`, `,`, `;` and `\`), or any binary of that size when `opts`
+      (printable ASCII except spaces, double quotes, commas, semicolons and backslashes), or any binary of that size when `opts`
       has `sign: true` or `encrypt: true`. `opts` is a keyword list of
       `Plug.Conn.put_resp_cookie/4`'s options, of which only `:max_age` (an integer from 0 to
       34 560 000), `:http_only`, `:secure`, `:sign`, `:encrypt` (booleans, not both), `:same_site`

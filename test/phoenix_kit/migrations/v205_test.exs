@@ -244,7 +244,7 @@ defmodule PhoenixKit.Migrations.Postgres.V205Test do
         end)
       end
 
-    assert error.postgres.code == :restrict_violation
+    assert error.postgres.constraint == "phoenix_kit_storage_profile_buckets_bucket_fkey"
   end
 
   test "sizes move into the Default set, and names are unique per set" do

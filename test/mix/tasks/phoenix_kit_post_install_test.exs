@@ -4,6 +4,7 @@ defmodule Mix.Tasks.PhoenixKit.PostInstallTest do
 
   import ExUnit.CaptureIO
 
+  alias Mix.Tasks.PhoenixKit.Gen.Migration
   alias Mix.Tasks.PhoenixKit.Install, as: InstallTask
   alias Mix.Tasks.PhoenixKit.PostInstall
   alias PhoenixKit.Install.MigrationStrategy
@@ -32,10 +33,11 @@ defmodule Mix.Tasks.PhoenixKit.PostInstallTest do
       dir =
         Path.join(System.tmp_dir!(), "pk_post_install_#{System.unique_integer([:positive])}")
 
-      File.mkdir_p!(Path.join(dir, "priv/repo/migrations"))
+      migrations = Path.join(dir, "test/support/postgres/migrations")
+      File.mkdir_p!(migrations)
 
       File.write!(
-        Path.join(dir, "priv/repo/migrations/20260101000000_add_phoenix_kit_tables.exs"),
+        Path.join(migrations, "20260101000000_add_phoenix_kit_tables.exs"),
         ""
       )
 
@@ -61,6 +63,13 @@ defmodule Mix.Tasks.PhoenixKit.PostInstallTest do
 
       assert output =~ "Migration not run automatically (no interactive terminal)"
       assert output =~ "mix ecto.migrate"
+    end
+
+    test "gen.migration reads the configured repo's history and writes next to it" do
+      capture_io(fn -> Migration.run([]) end)
+      assert [wrapper] = Path.wildcard("test/support/postgres/migrations/*_update_v1_to_v*.exs")
+      assert File.read!(wrapper) =~ "PhoenixKit.Migrations.up_to!"
+      refute File.dir?("priv/repo/migrations")
     end
 
     test "--no-migrate skips the migration without asking" do

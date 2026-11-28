@@ -6,7 +6,7 @@ defmodule Mix.Tasks.PhoenixKit.ConsolidateWrappers do
   "Wrapper migrations" are the files `mix phoenix_kit.install` (the
   installer's `..._add_phoenix_kit_tables.exs`) and `mix phoenix_kit.update` /
   `mix phoenix_kit.gen.migration` (`..._phoenix_kit_(force_)?update_vNN_to_vMM.exs`)
-  write into the host app's `priv/repo/migrations/` — each one nothing but a
+  write into the configured repo's migrations directory — each one nothing but a
   version-pinned call to `PhoenixKit.Migrations.up/1` / `.down/1`. A long-lived
   app accumulates dozens of these; this task is the documented remedy from
   `dev_docs/plans/2026-07-14-squash-migrations-spec.md` §5.3/§9.
@@ -159,11 +159,12 @@ defmodule Mix.Tasks.PhoenixKit.ConsolidateWrappers do
       interleaving refusal"); never bypasses an *unparseable*-wrapper refusal
     * `--prefix SCHEMA` — only consider wrapper files for this schema prefix;
       required when wrappers for more than one prefix are found
-    * `--migrations-dir DIR` — defaults to `priv/repo/migrations`
+    * `--migrations-dir DIR` — defaults to the configured repo’s migrations directory
   """
 
   use Mix.Task
 
+  alias PhoenixKit.Install.Common
   alias PhoenixKit.Migrations.Postgres.Helpers
 
   @shortdoc "Collapses accumulated PhoenixKit wrapper migrations into one file"
@@ -208,12 +209,10 @@ defmodule Mix.Tasks.PhoenixKit.ConsolidateWrappers do
       apply?: Keyword.get(parsed, :apply, false),
       force?: Keyword.get(parsed, :force, false),
       prefix: Keyword.get(parsed, :prefix),
-      migrations_dir: Keyword.get(parsed, :migrations_dir, default_migrations_dir()),
+      migrations_dir: Keyword.get_lazy(parsed, :migrations_dir, &Common.migrations_dir/0),
       help: Keyword.get(parsed, :help, false)
     }
   end
-
-  defp default_migrations_dir, do: Path.join(["priv", "repo", "migrations"])
 
   # ---------------------------------------------------------------------
   # Orchestration
@@ -770,7 +769,7 @@ defmodule Mix.Tasks.PhoenixKit.ConsolidateWrappers do
       mix phoenix_kit.consolidate_wrappers [OPTIONS]
 
     DESCRIPTION
-      Scans priv/repo/migrations (or --migrations-dir) for PhoenixKit wrapper
+      Scans the configured repo’s migrations directory (or --migrations-dir) for PhoenixKit wrapper
       migrations — files that call PhoenixKit.Migrations.up/1 and .down/1 —
       and replaces the whole chain with ONE file. Default is a dry run; pass
       --apply to write the change. See `mix help phoenix_kit.consolidate_wrappers`
@@ -783,7 +782,7 @@ defmodule Mix.Tasks.PhoenixKit.ConsolidateWrappers do
       --apply                  Write the new file and delete the replaced ones
       --force                  Proceed despite an interleaved foreign migration
       --prefix SCHEMA           Restrict to one schema's wrapper chain
-      --migrations-dir DIR      Defaults to priv/repo/migrations
+      --migrations-dir DIR      Defaults to the configured repo’s migrations directory
       -h, --help                Show this help message
     """
   end

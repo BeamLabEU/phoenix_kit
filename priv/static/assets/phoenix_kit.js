@@ -1375,7 +1375,7 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       // The widget's rules. A <style> inside the HTML string below is ignored
       // under a nonce policy (innerHTML cannot carry a nonce); injectWidget
       // builds the element and stamps the page's style nonce on it.
-      var styles = 
+      var styles =
         '.pk-consent-widget{' +
           '--pk-bg:oklch(var(--b1));' +
           '--pk-bg-alt:oklch(var(--b2));' +
@@ -9574,7 +9574,7 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
   window.PhoenixKitHooks.FormDraft = {
     mounted() {
       var self = this;
-      this._key = draftKey(window.location && window.location.pathname, this.el.id, this.el.dataset.draftKey);
+      this._key = this._currentKey();
       this._store = store(this.el.dataset.draftStorage);
       this._initial = this._snapshot();
       // Names of the fields the person changed: the only ones a draft keeps.
@@ -9588,7 +9588,7 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
         // Typing after a submit means that submit did not end the editing.
         self._submitted = false;
         clearTimeout(self._timer);
-        self._timer = setTimeout(function () { self._save(); }, SAVE_MS);
+        self._timer = setTimeout(function () { self._timer = null; self._save(); }, SAVE_MS);
       };
       this._onSubmit = function () {
         self._save();
@@ -9610,10 +9610,42 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
 
       this.handleEvent("pk:form-draft", function (p) {
         if (!p || p.id !== self.el.id) return;
-        if (p.action === "clear" || p.action === "discard") self._discard();
+        if (p.action === "clear") {
+          self._discard();
+          self._initial = self._snapshot();
+          self._dirty = {};
+        } else if (p.action === "discard") self._discard();
         else if (p.action === "restore") self._restore();
       });
 
+      this._offer();
+    },
+
+    _currentKey() {
+      return draftKey(window.location && window.location.pathname, this.el.id, this.el.dataset.draftKey);
+    },
+
+    beforeUpdate() {
+      // Capture pending edits while the form still belongs to the old record.
+      if (this._timer != null) {
+        clearTimeout(this._timer);
+        this._timer = null;
+        this._save();
+      }
+    },
+
+    updated() {
+      var key = this._currentKey();
+      var storage = store(this.el.dataset.draftStorage);
+      if (key === this._key && storage === this._store) return;
+      if (this._submitted) this._remove();
+      this._pending = null;
+      this._prompt(false);
+      this._key = key;
+      this._store = storage;
+      this._initial = this._snapshot();
+      this._dirty = {};
+      this._submitted = false;
       this._offer();
     },
 
@@ -9626,6 +9658,7 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
       // Submitted and gone: the save went through (a failed one re-renders
       // the form in place). A form that leaves unsubmitted keeps its draft.
       if (this._submitted) this._remove();
+      else if (this._timer != null) this._save();
     },
 
     _findBar() {
@@ -9675,7 +9708,7 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
       var event = this.el.dataset.draftEvent;
       if (event) {
         this.pushEvent(event, { id: this.el.id, saved_at: d.t, fields: Object.keys(d.fields) }, function (reply) {
-          if (!self._pending) return;
+          if (self._pending !== d) return;
           if (reply && reply.restore === true) self._restore();
           else if (reply && reply.restore === false) self._discard();
           else self._prompt(true);
@@ -9706,6 +9739,8 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
     },
 
     _discard() {
+      clearTimeout(this._timer);
+      this._timer = null;
       this._pending = null;
       this._prompt(false);
       this._remove();

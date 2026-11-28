@@ -44,7 +44,10 @@ if Code.ensure_loaded?(Igniter) do
 
         {igniter, repo_module} ->
           {updated_igniter, _} = validate_postgresql_adapter(igniter, repo_module)
-          add_repo_config_to_files(updated_igniter, repo_module)
+
+          updated_igniter
+          |> Igniter.assign(:phoenix_kit_selected_repo, repo_module)
+          |> add_repo_config_to_files(repo_module)
       end
     end
 

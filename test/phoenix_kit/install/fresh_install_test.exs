@@ -13,6 +13,7 @@ defmodule PhoenixKit.Install.FreshInstallTest do
   alias Mix.Tasks.PhoenixKit.Install
   alias PhoenixKit.Install.FreshInstall
   alias PhoenixKit.Install.InstallDefaults
+  alias PhoenixKit.Install.MigrationStrategy
 
   @config "import Config\n"
 
@@ -100,6 +101,20 @@ defmodule PhoenixKit.Install.FreshInstallTest do
       igniter = FreshInstall.assign(project(), "public", status({:current_version, 230}))
       assert {_igniter, false} = FreshInstall.fetch(igniter)
     end
+  end
+
+  test "a squashed installation never gets another initial migration" do
+    igniter =
+      project()
+      |> FreshInstall.assign("public", status({:current_version, 230}))
+      |> MigrationStrategy.create_phoenix_kit_migration_only([])
+
+    refute igniter.assigns[:phoenix_kit_new_install?]
+    assert igniter.notices != [] or igniter.warnings != []
+
+    refute Enum.any?(Rewrite.sources(igniter.rewrite), fn source ->
+             String.ends_with?(Rewrite.Source.get(source, :path), "_add_phoenix_kit_tables.exs")
+           end)
   end
 
   describe "the installer's new-install-only defaults" do

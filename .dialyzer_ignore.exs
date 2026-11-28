@@ -17,6 +17,7 @@
   # Conditional compilation pattern match in update.ex (Code.ensure_loaded?)
   {"lib/mix/tasks/phoenix_kit.update.ex", :pattern_match, 1},
   {"lib/mix/tasks/phoenix_kit.modernize_layouts.ex", :unknown_function},
+  {"lib/phoenix_kit/install/common.ex", "Function Mix.Project.config/0 does not exist."},
   {"lib/phoenix_kit/install/migration_strategy.ex", :unknown_function},
   {"lib/phoenix_kit/install/missing_igniter.ex", :unknown_function},
   {"lib/phoenix_kit/install/js_integration.ex", :unknown_function},
