@@ -5,6 +5,10 @@ if Code.ensure_loaded?(Igniter) do
     @moduledoc """
     Configuration `mix phoenix_kit.install` writes for a NEW installation only.
 
+    The installer calls it only when `PhoenixKit.Install.FreshInstall` says the
+    project is a new installation (a re-run over an existing one writes none of
+    it, an explicit `--trusted-proxy` aside).
+
     `mix phoenix_kit.update` never calls this module: an upgraded host keeps
     whatever it had (or the runtime default for a key it never set), so
     nothing here changes behaviour on an existing site.
@@ -105,15 +109,19 @@ if Code.ensure_loaded?(Igniter) do
     Writes `config :phoenix_kit, trusted_proxies:` for a new install (see the
     moduledoc). The answer is asked once per `mix` invocation: the direct
     `mix phoenix_kit.install` path can run `igniter/1` twice.
+
+    `interactive?` defaults to whether standard input is a terminal; `--yes`
+    always means nobody is asked (`ask?/2`), so it writes nothing without a
+    `--trusted-proxy` flag.
     """
     def add_trusted_proxies(igniter, flags, interactive? \\ nil) do
       choice =
         case Process.get(@answer_key) do
           nil ->
-            interactive? =
+            terminal? =
               if is_nil(interactive?), do: interactive_terminal?(), else: interactive?
 
-            choice = trusted_proxies_choice(List.wrap(flags), interactive?)
+            choice = trusted_proxies_choice(List.wrap(flags), ask?(igniter, terminal?))
             Process.put(@answer_key, choice)
             choice
 
@@ -125,6 +133,16 @@ if Code.ensure_loaded?(Igniter) do
     end
 
     @doc false
+    # Whether the proxy question may be asked: a terminal, and no `--yes`
+    # (consent to the file changes, not an answer to a question; Igniter reads
+    # the global switch off argv too, `-y` included).
+    @spec ask?(Igniter.t(), boolean()) :: boolean()
+    def ask?(igniter, terminal?), do: terminal? and not yes?(igniter)
+
+    defp yes?(%{args: %{options: options, argv: argv}}),
+      do: options[:yes] == true or "--yes" in argv or "-y" in argv
+
+    @doc false
     def forget_answers, do: Process.delete(@answer_key)
 
     @doc false
@@ -132,7 +150,7 @@ if Code.ensure_loaded?(Igniter) do
       Igniter.add_notice(
         igniter,
         """
-        ℹ️  config :phoenix_kit, trusted_proxies: was not set (no terminal to ask).
+        ℹ️  config :phoenix_kit, trusted_proxies: was not set (no terminal to ask, or --yes).
            Set it to your reverse proxies' blocks, e.g. ["127.0.0.1/8"], or to []
            when clients connect directly; until then any loopback or private peer
            may set the client address (see PhoenixKit.Utils.IpAddress).\

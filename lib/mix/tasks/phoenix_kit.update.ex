@@ -923,10 +923,7 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
 
       # Check for existing migration with same version range to prevent duplicates
       existing_pattern = update_migration_suffix(current_version, target_version, force)
-
-      existing_migration =
-        Path.wildcard("priv/repo/migrations/*#{existing_pattern}")
-        |> List.first()
+      existing_migration = existing_core_migration(existing_pattern)
 
       if existing_migration do
         notice = """
@@ -937,13 +934,26 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
 
         Igniter.add_notice(igniter, notice)
       else
-        migration_path = "priv/repo/migrations/#{migration_name}"
+        # The repo `ecto.migrate -r` runs against reads its own priv dir; a
+        # file under `priv/repo/migrations` was never applied on a host whose
+        # first repo is not `MyApp.Repo`.
+        migration_path = Path.join(module_migrations_dir(), migration_name)
 
         igniter
         |> Igniter.create_new_file(migration_path, migration_content)
         |> add_migration_created_notice(migration_name, current_version, target_version)
         |> add_post_igniter_instructions(opts)
       end
+    end
+
+    # A core step-up with this suffix already written, in the repo's own
+    # migrations dir or in `priv/repo/migrations` (where earlier releases wrote
+    # it): writing a second one makes Ecto refuse both as a duplicate name.
+    defp existing_core_migration(suffix) do
+      [module_migrations_dir(), Path.join(["priv", "repo", "migrations"])]
+      |> Enum.uniq()
+      |> Enum.flat_map(&Path.wildcard(Path.join(&1, "*" <> suffix)))
+      |> List.first()
     end
 
     @doc false
@@ -1991,10 +2001,12 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
     # the column cannot run. `update_mode: true` stands PhoenixKit's own
     # supervisor down, but it has no say over the host's children.
     #
-    # This path runs the two steps that need no application: generate the
-    # chain step-up migration (`phoenix_kit.gen.migration` reads the version
-    # off the migration FILENAMES, never the database) and apply it with
-    # `ecto.migrate`, which starts the repo alone. Everything else the full
+    # This path runs the steps that need no application: write the chain
+    # step-up migration from the version the database reports (read with the
+    # repo started alone; `phoenix_kit.gen.migration`, which reads the version
+    # off the migration FILENAMES, only when that version cannot be read),
+    # apply it with `ecto.migrate`, which starts the repo alone, and read the
+    # version again to prove it was applied. Everything else the full
     # update does — configuration repair, asset rebuild, module migrations —
     # is deliberately skipped and reported, because all of it needs the app.
     defp schema_only_update(opts) do
@@ -2002,10 +2014,13 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
         Mix.shell().info("""
 
         🔍 Dry run (--dry-run --no-start): nothing was written or migrated.
-        Without --dry-run this would run, in order:
+        Without --dry-run this would, in order:
 
-            mix phoenix_kit.gen.migration#{if opts[:prefix], do: " --prefix #{opts[:prefix]}", else: ""}
-            mix ecto.migrate
+          • write the PhoenixKit step-up migration (if behind; from the
+            database's version, or mix phoenix_kit.gen.migration#{if opts[:prefix], do: " --prefix #{opts[:prefix]}", else: ""}
+            when that cannot be read)
+          • run mix ecto.migrate
+          • check the database reports this release's version
 
         and skip configuration repair, assets and module migrations.
         """)
@@ -2037,11 +2052,25 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
       # starting any application — `--prefix` still resolves through
       # `config :phoenix_kit, :prefix` below.
       steps.app_config.()
-      refuse_below_floor!(opts, steps.installation_status)
+      prefix = PrefixConfig.resolve_prefix(opts)
+      status = steps.installation_status.(prefix)
+      refuse_below_floor!(opts, fn _prefix -> status end)
 
-      gen_args = if opts[:prefix], do: ["--prefix", opts[:prefix]], else: []
-      steps.gen_migration.(gen_args)
+      case status do
+        # The database's own version: the step-up goes where the repo
+        # `ecto.migrate` runs reads its migrations (as under --migrate-only).
+        {:current_version, _} ->
+          steps.core_migration.(status, prefix)
+
+        # Not installed, or the version cannot be read: the step-up from the
+        # migration FILENAMES, as before.
+        _other ->
+          gen_args = if opts[:prefix], do: ["--prefix", opts[:prefix]], else: []
+          steps.gen_migration.(gen_args)
+      end
+
       steps.migrate.()
+      steps.verify_core.(prefix)
 
       Mix.shell().info("""
 
@@ -2066,8 +2095,11 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
       %{
         app_config: fn -> Mix.Task.run("app.config") end,
         installation_status: &schema_only_installation_status/1,
+        core_migration: &write_core_migration_file/2,
         gen_migration: &Mix.Task.run("phoenix_kit.gen.migration", &1),
-        migrate: fn -> Mix.Task.run("ecto.migrate") end
+        migrate: fn -> Mix.Task.run("ecto.migrate") end,
+        # `ecto.migrate` stopped the repo again; this starts it alone once more.
+        verify_core: &verify_core_migrated(schema_only_installation_status(&1), &1)
       }
     end
 
@@ -2085,7 +2117,7 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
           • refuse a database below this release's floor
           • write the PhoenixKit step-up migration (if behind)
           • write an Oban schema step-up (if behind)
-          • run mix ecto.migrate
+          • run mix ecto.migrate, then check PhoenixKit's version
           • write and run the migrations of installed PhoenixKit modules
         """)
       else
@@ -2119,7 +2151,10 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
 
         run_schema_steps(opts, %{
           stage_oban: steps.stage_oban,
-          migrate: fn _opts -> steps.migrate.() end,
+          migrate: fn _opts ->
+            steps.migrate.()
+            steps.verify_core.(prefix)
+          end,
           verify_oban: steps.verify_oban,
           modules: steps.modules
         })
@@ -2142,6 +2177,8 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
         core_migration: &write_core_migration_file/2,
         stage_oban: &stage_oban_schema_migrations/1,
         migrate: fn -> migrate_host_repo() end,
+        # The repo is up (inside `with_repo`), so the version reads directly.
+        verify_core: &verify_core_migrated(Common.check_installation_status(&1), &1),
         verify_oban: &verify_oban_schema_migrations/1,
         modules: &run_module_migrations/1
       }
@@ -2169,19 +2206,16 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
 
       if current < target do
         {name, content} = update_migration(prefix, current, target, false)
-        dir = Path.join(["priv", "repo", "migrations"])
+        dir = module_migrations_dir()
 
-        existing =
-          Path.wildcard(Path.join(dir, "*" <> update_migration_suffix(current, target, false)))
-
-        case existing do
-          [file | _] ->
+        case existing_core_migration(update_migration_suffix(current, target, false)) do
+          file when is_binary(file) ->
             Mix.shell().info("  Migration already exists: #{file} (reused)")
 
-          [] ->
+          nil ->
             File.mkdir_p!(dir)
             File.write!(Path.join(dir, name), content)
-            Mix.shell().info("📦 PhoenixKit Update Migration Created: #{name}")
+            Mix.shell().info("📦 PhoenixKit Update Migration Created: #{Path.join(dir, name)}")
         end
       else
         Mix.shell().info("✅ PhoenixKit is already up to date (V#{Common.pad_version(current)}).")
@@ -2199,6 +2233,35 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
       Mix.raise(
         "Cannot read the installed PhoenixKit version (#{inspect(other)}); " <>
           "run mix phoenix_kit.doctor."
+      )
+    end
+
+    @doc false
+    # Re-read rather than trust the migrator: `ecto.migrate` exits 0 having
+    # done nothing when the step-up sat somewhere the repo does not scan, and
+    # the task then printed success over a database still behind. `status` is
+    # `Common.check_installation_status/1` read AFTER the migration.
+    def verify_core_migrated({:current_version, version}, prefix) when is_integer(version) do
+      target = Common.current_version()
+
+      if version >= target do
+        Mix.shell().info(
+          "✅ PhoenixKit schema at #{inspect(prefix)} migrated: V#{Common.pad_version(version)}"
+        )
+      else
+        raise_core_not_migrated("the database reports V#{Common.pad_version(version)}", prefix)
+      end
+    end
+
+    def verify_core_migrated(status, prefix),
+      do: raise_core_not_migrated("the installed version reads #{inspect(status)}", prefix)
+
+    defp raise_core_not_migrated(what, prefix) do
+      Mix.raise(
+        "PhoenixKit's migration was not verified at #{inspect(prefix)}: #{what} " <>
+          "(expected V#{Common.pad_version(Common.current_version())} after migrating). " <>
+          "Check that #{inspect(module_migrations_dir())} is the migration path of the repo " <>
+          "`mix ecto.migrate` used, then run mix phoenix_kit.doctor."
       )
     end
 

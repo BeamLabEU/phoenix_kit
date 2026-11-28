@@ -24,13 +24,17 @@ if Code.ensure_loaded?(Igniter) do
 
     Switching to another key makes every credential already stored unreadable
     (`mix phoenix_kit.integrations.rotate_key` is the way to change it). So
-    the step does nothing when the project already has a PhoenixKit migration,
-    or when its config already names an encryption key or a key store. For the
-    same reason `mix phoenix_kit.update` does not call it.
+    the step does nothing on an existing installation
+    (`PhoenixKit.Install.FreshInstall`: a PhoenixKit migration in any of the
+    host's migration directories, or a database that reports PhoenixKit
+    installed, which covers a host that squashed its migrations), or when its
+    config already names an encryption key or a key store. For the same reason
+    `mix phoenix_kit.update` does not call it.
     """
     use PhoenixKit.Install.IgniterCompat
 
     alias Igniter.Project.Config
+    alias PhoenixKit.Install.FreshInstall
 
     @env_var "PHOENIX_KIT_INTEGRATIONS_ENCRYPTION_KEY"
     @key :integrations_encryption_key
@@ -46,12 +50,9 @@ if Code.ensure_loaded?(Igniter) do
     """
     @spec add_encryption_key(Igniter.t()) :: Igniter.t()
     def add_encryption_key(igniter) do
-      igniter =
-        igniter
-        |> Igniter.include_glob("priv/repo/migrations/*.exs")
-        |> Igniter.include_glob("config/*.exs")
+      {igniter, fresh?} = igniter |> Igniter.include_glob("config/*.exs") |> FreshInstall.fetch()
 
-      if new_installation?(igniter) and not key_configured?(igniter) do
+      if fresh? and not key_configured?(igniter) do
         configure(igniter)
       else
         igniter
@@ -85,13 +86,6 @@ if Code.ensure_loaded?(Igniter) do
       """)
     end
 
-    defp new_installation?(igniter) do
-      not Enum.any?(source_paths(igniter), fn path ->
-        Path.dirname(path) == "priv/repo/migrations" and
-          String.contains?(Path.basename(path), "phoenix_kit")
-      end)
-    end
-
     defp key_configured?(igniter) do
       igniter.rewrite
       |> Rewrite.sources()
@@ -104,10 +98,6 @@ if Code.ensure_loaded?(Igniter) do
     defp names_key?(content) do
       String.contains?(content, "integrations_encryption_key") or
         String.contains?(content, "integrations_key_store")
-    end
-
-    defp source_paths(igniter) do
-      igniter.rewrite |> Rewrite.sources() |> Enum.map(&Rewrite.Source.get(&1, :path))
     end
 
     defp production_notice do

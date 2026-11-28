@@ -321,6 +321,43 @@ defmodule PhoenixKit.Install.PatchLedgerTest do
       assert lines =~ "default:"
     end
 
+    # The moduledoc's step 2: an inline marker declines the queue. A
+    # regenerated block (the host removed the whole `config :app, Oban`) read
+    # only the flags and the ledger, so it wrote a marker-declined queue back.
+    test "a regenerated Oban block honours an inline skip marker" do
+      content = """
+      import Config
+      # phoenix_kit:skip oban_queues:file_processing
+      """
+
+      assert ObanConfig.generated_queue_lines() =~ "file_processing:"
+      refute ObanConfig.generated_queue_lines(nil, content) =~ "file_processing:"
+
+      # the group marker declines them all, and the block still parses
+      lines = ObanConfig.generated_queue_lines(nil, "# phoenix_kit:skip oban_queues\n")
+      assert String.trim(lines) == ""
+    end
+
+    test "the block written into config.exs leaves the marked queue out" do
+      config = """
+      import Config
+      # phoenix_kit:skip oban_queues:file_processing
+      """
+
+      {igniter, _io} =
+        with_io(fn ->
+          Igniter.Test.test_project(app_name: :my_app, files: %{"config/config.exs" => config})
+          |> ObanConfig.add_oban_configuration("public")
+        end)
+
+      written =
+        igniter.rewrite |> Rewrite.source!("config/config.exs") |> Rewrite.Source.get(:content)
+
+      assert written =~ "config :my_app, Oban"
+      refute written =~ ~r/^\s*file_processing:/m
+      assert {:ok, _} = Code.string_to_quoted(written)
+    end
+
     test "only installed packages' fallback queues are generated or added" do
       lines = ObanConfig.generated_queue_lines()
       # core's own queues are always there

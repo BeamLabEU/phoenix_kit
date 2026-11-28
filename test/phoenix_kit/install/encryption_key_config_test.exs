@@ -4,6 +4,7 @@ defmodule PhoenixKit.Install.EncryptionKeyConfigTest do
   import Igniter.Test
 
   alias PhoenixKit.Install.EncryptionKeyConfig
+  alias PhoenixKit.Install.FreshInstall
 
   @runtime """
   import Config
@@ -23,8 +24,11 @@ defmodule PhoenixKit.Install.EncryptionKeyConfigTest do
     igniter.rewrite |> Rewrite.source!(path) |> Rewrite.Source.get(:content)
   end
 
-  defp run(files) do
+  # The database's answer is injected: the suite's own database has PhoenixKit
+  # installed, which would make every project here an existing installation.
+  defp run(files, db_status \\ {:not_installed}) do
     test_project(app_name: :my_app, files: files)
+    |> FreshInstall.assign("public", installation_status: fn _ -> db_status end)
     |> EncryptionKeyConfig.add_encryption_key()
     |> apply_igniter!()
   end
@@ -83,9 +87,15 @@ defmodule PhoenixKit.Install.EncryptionKeyConfigTest do
     test "says what production needs" do
       igniter =
         test_project(app_name: :my_app, files: @files)
+        |> FreshInstall.assign("public", installation_status: fn _ -> {:not_installed} end)
         |> EncryptionKeyConfig.add_encryption_key()
 
       assert Enum.any?(igniter.notices, &(&1 =~ EncryptionKeyConfig.env_var()))
+    end
+
+    test "a database that cannot be read leaves it to the files" do
+      igniter = run(@files, {:unreachable, :econnrefused})
+      assert byte_size(literal_key(content(igniter, "config/dev.exs"))) == 64
     end
   end
 
@@ -102,6 +112,25 @@ defmodule PhoenixKit.Install.EncryptionKeyConfigTest do
 
       assert content(igniter, "config/dev.exs") == "import Config\n"
       assert content(igniter, "config/runtime.exs") == @runtime
+    end
+
+    # A fresh key here orphans every credential the site has stored.
+    test "one that squashed its migrations: no PhoenixKit file, the database has it" do
+      igniter = run(@files, {:current_version, 230})
+
+      assert content(igniter, "config/dev.exs") == "import Config\n"
+      assert content(igniter, "config/runtime.exs") == @runtime
+    end
+
+    test "one whose PhoenixKit migration sits in another repo's priv dir" do
+      files =
+        Map.put(
+          @files,
+          "priv/app_repo/migrations/20260101000000_add_phoenix_kit_tables.exs",
+          "defmodule MyApp.AppRepo.Migrations.AddPhoenixKitTables do\nend\n"
+        )
+
+      assert content(run(files), "config/dev.exs") == "import Config\n"
     end
 
     test "one whose config already names a key" do

@@ -30,6 +30,7 @@ defmodule Mix.Tasks.PhoenixKit.Update.MigrateOnlyTest do
         []
       end,
       migrate: fn -> send(test_pid, {:step, :migrate}) end,
+      verify_core: fn prefix -> send(test_pid, {:step, {:verify_core, prefix}}) end,
       verify_oban: fn _ -> send(test_pid, {:step, :verify_oban}) end,
       modules: fn _ -> send(test_pid, {:step, :modules}) end
     }
@@ -58,10 +59,55 @@ defmodule Mix.Tasks.PhoenixKit.Update.MigrateOnlyTest do
              {:core, status},
              :stage_oban,
              :migrate,
+             {:verify_core, "public"},
              :verify_oban,
              :modules,
              :repo_stopped
            ]
+  end
+
+  test "a core migration the migrator did not apply fails the run" do
+    floor = MigrationsPostgres.minimum_version()
+    behind = MigrationsPostgres.current_version() - 1
+
+    steps =
+      Map.put(steps(self(), {:current_version, floor}), :verify_core, fn prefix ->
+        Update.verify_core_migrated({:current_version, behind}, prefix)
+      end)
+
+    error =
+      assert_raise Mix.Error, fn ->
+        capture_io(fn -> Update.run_migrate_only_update([prefix: "public"], steps) end)
+      end
+
+    assert error.message =~ "was not verified"
+    # nothing after the failed check runs, and no success line is printed
+    refute_received {:step, :modules}
+  end
+
+  describe "verify_core_migrated/2" do
+    test "passes at the current version and reports it" do
+      current = MigrationsPostgres.current_version()
+
+      assert capture_io(fn ->
+               Update.verify_core_migrated({:current_version, current}, "public")
+             end) =~ "migrated"
+    end
+
+    test "raises below the current version, or on any other status" do
+      current = MigrationsPostgres.current_version()
+
+      for status <- [
+            {:current_version, current - 1},
+            {:not_installed},
+            {:unknown_version},
+            {:unreachable, :econnrefused}
+          ] do
+        assert_raise Mix.Error, ~r/not verified at "public"/, fn ->
+          Update.verify_core_migrated(status, "public")
+        end
+      end
+    end
   end
 
   test "below the floor it refuses before writing anything" do
@@ -87,7 +133,14 @@ defmodule Mix.Tasks.PhoenixKit.Update.MigrateOnlyTest do
       {:ok, dir: dir}
     end
 
-    test "is written from the database's version and calls up_to!", %{dir: dir} do
+    # The suite's first `:ecto_repos` entry is `PhoenixKit.Test.Repo`, whose
+    # `:priv` is test/support/postgres (config/test.exs): the file goes where
+    # `ecto.migrate -r` reads that repo's migrations, not to a hardcoded
+    # priv/repo/migrations it never scans.
+    @repo_dir "test/support/postgres/migrations"
+
+    test "is written from the database's version into the repo's own migrations dir",
+         %{dir: dir} do
       target = MigrationsPostgres.current_version()
 
       capture_io(fn ->
@@ -96,10 +149,11 @@ defmodule Mix.Tasks.PhoenixKit.Update.MigrateOnlyTest do
         end)
       end)
 
-      [file] = File.ls!(Path.join(dir, "priv/repo/migrations"))
+      refute File.exists?(Path.join(dir, "priv/repo/migrations"))
+      [file] = File.ls!(Path.join(dir, @repo_dir))
       assert file =~ "_phoenix_kit_update_v230_to_v#{target}.exs"
 
-      content = File.read!(Path.join([dir, "priv/repo/migrations", file]))
+      content = File.read!(Path.join([dir, @repo_dir, file]))
       assert content =~ "PhoenixKit.Migrations.up_to!(#{target}"
       assert {:ok, _} = Code.string_to_quoted(content)
 
@@ -110,7 +164,29 @@ defmodule Mix.Tasks.PhoenixKit.Update.MigrateOnlyTest do
         end)
       end)
 
-      assert length(File.ls!(Path.join(dir, "priv/repo/migrations"))) == 1
+      assert length(File.ls!(Path.join(dir, @repo_dir))) == 1
+    end
+
+    test "one an earlier release left in priv/repo/migrations is reused, not duplicated",
+         %{dir: dir} do
+      target = MigrationsPostgres.current_version()
+      old_dir = Path.join(dir, "priv/repo/migrations")
+      File.mkdir_p!(old_dir)
+
+      File.write!(
+        Path.join(old_dir, "20260101000000_phoenix_kit_update_v230_to_v#{target}.exs"),
+        ""
+      )
+
+      out =
+        capture_io(fn ->
+          File.cd!(dir, fn ->
+            Update.write_core_migration_file({:current_version, 230}, "public")
+          end)
+        end)
+
+      assert out =~ "already exists"
+      refute File.exists?(Path.join(dir, @repo_dir))
     end
 
     test "nothing to write when current", %{dir: dir} do

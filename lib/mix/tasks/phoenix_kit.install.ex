@@ -52,7 +52,17 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
       `X-Real-IP` headers may be believed (repeatable). Written as
       `config :phoenix_kit, trusted_proxies: [...]`. Without the flag the
       installer asks in a terminal (default: no proxy, which writes `[]`);
-      with no terminal it writes nothing. See `PhoenixKit.Install.InstallDefaults`.
+      with no terminal, or with `--yes`, it writes nothing. A re-run over an
+      existing installation neither asks nor writes it (the flag is still
+      honoured). See `PhoenixKit.Install.InstallDefaults`.
+
+    ## A re-run over an existing installation
+
+    The new-installation defaults (`hide_disabled_routes: true`, the
+    trusted-proxy question, `project_title`, the credentials encryption key)
+    are written only when `PhoenixKit.Install.FreshInstall` finds no PhoenixKit
+    migration in the host's migration directories and the database (when it
+    can be read) reports PhoenixKit not installed.
 
     ## Auto-detection
 
@@ -63,8 +73,9 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
     - Find main router using Phoenix conventions (MyAppWeb.Router)
     - Configure Swoosh.Adapters.Local for development in config/dev.exs
     - Provide production mailer setup instructions
-    - Name the site after the app: `config :phoenix_kit, project_title: "My App"`
-      (humanized OTP app name; an existing entry is kept)
+    - On a new installation, name the site after the app:
+      `config :phoenix_kit, project_title: "My App"` (humanized OTP app name; an
+      existing entry is kept)
     - On a new installation, give stored credentials a dedicated encryption key:
       generated in config/dev.exs and config/test.exs, read from
       `PHOENIX_KIT_INTEGRATIONS_ENCRYPTION_KEY` in the `:prod` block of
@@ -93,6 +104,7 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
       Deprecations,
       EncryptionKeyConfig,
       EndpointIntegration,
+      FreshInstall,
       IgniterHelpers,
       InstallDefaults,
       JsIntegration,
@@ -146,16 +158,17 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
     defp install_pipeline(igniter) do
       opts = igniter.args.options
 
+      # New installation or a re-run over an existing one: decided once, here,
+      # before any step writes (see `PhoenixKit.Install.FreshInstall`).
       igniter
+      |> FreshInstall.assign(PrefixConfig.resolve_prefix(opts))
       |> BasicConfiguration.add_basic_config()
-      |> BasicConfiguration.add_new_app_defaults()
       |> AdminLabelConfig.add_admin_label_options()
       |> RepoDetection.add_phoenix_kit_configuration(opts[:repo])
       |> PrefixConfig.add_prefix_configuration(opts[:prefix])
       |> MailerConfig.add_mailer_configuration()
       |> RateLimiterConfig.add_rate_limiter_configuration()
-      |> InstallDefaults.add_trusted_proxies(opts[:trusted_proxy] || [])
-      |> InstallDefaults.add_project_title()
+      |> new_install_defaults(opts)
       |> OAuthConfig.add_oauth_configuration()
       |> EncryptionKeyConfig.add_encryption_key()
       |> ObanConfig.add_oban_configuration(PrefixConfig.resolve_prefix(opts))
@@ -182,6 +195,40 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
       |> queue_post_install(opts)
       |> IgniterHelpers.tidy_messages()
     end
+
+    @doc false
+    # What only a NEW installation gets (`FreshInstall`): the new-app defaults,
+    # the trusted-proxy answer and the project title. A re-run over an existing
+    # installation writes none of them: the site keeps what it runs with (the
+    # proxy question answered with Enter behind nginx wrote `trusted_proxies: []`,
+    # which makes every visitor 127.0.0.1). An explicit `--trusted-proxy` is
+    # still written there, as the host asked for it (an existing entry is kept).
+    # The encryption key step reads the same answer itself.
+    def new_install_defaults(igniter, opts) do
+      flags = List.wrap(opts[:trusted_proxy])
+
+      case FreshInstall.fetch(igniter) do
+        {igniter, true} ->
+          igniter
+          |> BasicConfiguration.add_new_app_defaults()
+          |> InstallDefaults.add_trusted_proxies(flags)
+          |> InstallDefaults.add_project_title()
+
+        {igniter, false} ->
+          igniter
+          |> explicit_trusted_proxies(flags)
+          |> Igniter.add_notice(
+            "ℹ️  Existing PhoenixKit installation: the new-install defaults " <>
+              "(hide_disabled_routes, trusted_proxies, project_title, the credentials " <>
+              "encryption key) were left as they are."
+          )
+      end
+    end
+
+    defp explicit_trusted_proxies(igniter, []), do: igniter
+
+    defp explicit_trusted_proxies(igniter, flags),
+      do: InstallDefaults.add_trusted_proxies(igniter, flags)
 
     # The theme bootstrap in the host's root layout is opt-in: the kit's own
     # admin and auth pages stamp the theme themselves, and a root copy would
@@ -409,7 +456,8 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
                                 Written as config :phoenix_kit, trusted_proxies:.
                                 Without it the installer asks (default: no
                                 proxy, which writes trusted_proxies: []);
-                                with no terminal it writes nothing.
+                                with no terminal, or with --yes, it writes
+                                nothing. Only a new installation is asked.
 
         -h, --help              Show this help message
 

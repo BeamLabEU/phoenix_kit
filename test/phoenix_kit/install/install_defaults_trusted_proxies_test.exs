@@ -102,6 +102,45 @@ defmodule PhoenixKit.Install.InstallDefaultsTrustedProxiesTest do
     end
   end
 
+  describe "--yes" do
+    defp with_argv(igniter, argv), do: %{igniter | args: %{igniter.args | argv: argv}}
+
+    test "means nobody is asked, even on a terminal" do
+      igniter = test_project(app_name: :my_app)
+
+      assert InstallDefaults.ask?(igniter, true)
+      refute InstallDefaults.ask?(with_argv(igniter, ["--yes"]), true)
+      refute InstallDefaults.ask?(with_argv(igniter, ["-y"]), true)
+      refute InstallDefaults.ask?(%{igniter | args: %{igniter.args | options: [yes: true]}}, true)
+      refute InstallDefaults.ask?(igniter, false)
+    end
+
+    test "with a terminal: nothing written, a notice says how (no question)" do
+      # Mix.Shell.Process raises on a prompt nobody queued an answer for, so
+      # a question asked despite --yes fails the test instead of hanging it.
+      Mix.shell(Mix.Shell.Process)
+      on_exit(fn -> Mix.shell(Mix.Shell.IO) end)
+
+      igniter =
+        test_project(app_name: :my_app, files: %{"config/config.exs" => "import Config\n"})
+        |> with_argv(["--yes"])
+        |> InstallDefaults.add_trusted_proxies([], true)
+
+      refute config(igniter) =~ "trusted_proxies"
+      assert Enum.any?(igniter.notices, &(&1 =~ "--yes"))
+      refute_received {:mix_shell, :prompt, _}
+    end
+
+    test "a --trusted-proxy flag is still written" do
+      igniter =
+        test_project(app_name: :my_app, files: %{"config/config.exs" => "import Config\n"})
+        |> with_argv(["--yes", "--trusted-proxy", "10.0.0.0/8"])
+        |> InstallDefaults.add_trusted_proxies(["10.0.0.0/8"], true)
+
+      assert config(igniter) =~ ~s|trusted_proxies: ["10.0.0.0/8"]|
+    end
+  end
+
   describe "the flag" do
     test "the installer declares --trusted-proxy as repeatable" do
       %Igniter.Mix.Task.Info{schema: schema} = Install.info([], nil)

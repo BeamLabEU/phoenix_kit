@@ -150,8 +150,10 @@ defmodule Mix.Tasks.PhoenixKit.Update.FloorAndDryRunTest do
           send(test_pid, {:step, {:status, prefix}})
           status
         end,
+        core_migration: fn status, prefix -> send(test_pid, {:step, {:core, status, prefix}}) end,
         gen_migration: fn args -> send(test_pid, {:step, {:gen_migration, args}}) end,
-        migrate: fn -> send(test_pid, {:step, :migrate}) end
+        migrate: fn -> send(test_pid, {:step, :migrate}) end,
+        verify_core: fn prefix -> send(test_pid, {:step, {:verify_core, prefix}}) end
       }
     end
 
@@ -177,13 +179,28 @@ defmodule Mix.Tasks.PhoenixKit.Update.FloorAndDryRunTest do
       assert steps_run() == [:app_config, {:status, "public"}]
     end
 
-    test "at the floor it generates and migrates" do
+    test "at the floor it writes the step-up from the database's version, migrates, re-reads" do
       floor = MigrationsPostgres.minimum_version()
+      status = {:current_version, floor}
 
+      capture_io(fn ->
+        Update.run_schema_only_update([prefix: "public"], schema_only_steps(self(), status))
+      end)
+
+      assert steps_run() == [
+               :app_config,
+               {:status, "public"},
+               {:core, status, "public"},
+               :migrate,
+               {:verify_core, "public"}
+             ]
+    end
+
+    test "a version it cannot read falls back to the filename-based generator" do
       capture_io(fn ->
         Update.run_schema_only_update(
           [prefix: "public"],
-          schema_only_steps(self(), {:current_version, floor})
+          schema_only_steps(self(), {:unreachable, :econnrefused})
         )
       end)
 
@@ -191,8 +208,30 @@ defmodule Mix.Tasks.PhoenixKit.Update.FloorAndDryRunTest do
                :app_config,
                {:status, "public"},
                {:gen_migration, ["--prefix", "public"]},
-               :migrate
+               :migrate,
+               {:verify_core, "public"}
              ]
+    end
+
+    # `ecto.migrate` exits 0 having done nothing when the file sat where the
+    # repo does not look; the run printed "Database schema is up to date".
+    test "a database still behind after migrating fails the run, without the success line" do
+      floor = MigrationsPostgres.minimum_version()
+      behind = MigrationsPostgres.current_version() - 1
+
+      steps =
+        Map.put(schema_only_steps(self(), {:current_version, floor}), :verify_core, fn prefix ->
+          Update.verify_core_migrated({:current_version, behind}, prefix)
+        end)
+
+      out =
+        capture_io(fn ->
+          assert_raise Mix.Error, ~r/was not verified/, fn ->
+            Update.run_schema_only_update([prefix: "public"], steps)
+          end
+        end)
+
+      refute out =~ "Database schema is up to date"
     end
   end
 

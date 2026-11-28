@@ -44,11 +44,16 @@ defmodule Mix.Tasks.PhoenixKit.CreateOwner do
   The result carries the generated password. Options are the same keywords:
   `PhoenixKit.Users.Setup.create_owner("you@example.com", force: true)`.
 
+  Only the repo and what the account code needs are started (the console
+  boot `mix phoenix_kit.settings` uses), not the host application: no
+  endpoint, Oban queues or pollers start next to a running app.
+
   Exits 0 on success, 1 on any refusal or error.
   """
 
   use Mix.Task
 
+  alias PhoenixKit.Console.Boot
   alias PhoenixKit.Users.Setup
   alias PhoenixKit.Utils.Routes
 
@@ -57,12 +62,20 @@ defmodule Mix.Tasks.PhoenixKit.CreateOwner do
   @switches [force: :boolean, password: :string, password_stdin: :boolean]
 
   @impl Mix.Task
-  def run(argv) do
+  def run(argv), do: run(argv, &Boot.start!/0)
+
+  @doc false
+  # `boot` starts what `create/2` needs: by default the repo-only console
+  # boot (`PhoenixKit.Console.Boot`: the host's repo, the kit's PubSub and
+  # caches), never `app.start` — that started the host's whole tree (Oban
+  # queues, pollers, bots) next to the running app. Injectable for tests.
+  @spec run([String.t()], (-> any())) :: :ok
+  def run(argv, boot) do
     case OptionParser.parse(argv, strict: @switches) do
       {opts, [email], []} ->
         case read_password(opts) do
           {:ok, password} ->
-            Mix.Task.run("app.start")
+            boot.()
             create(email, Keyword.put(opts, :password, password))
 
           {:error, message} ->
@@ -104,7 +117,7 @@ defmodule Mix.Tasks.PhoenixKit.CreateOwner do
   end
 
   @doc false
-  # The work after `app.start`; separate so the tests run it against the
+  # The work after the boot; separate so the tests run it against the
   # sandboxed repo without starting a host application.
   @spec create(String.t(), keyword()) :: :ok
   def create(email, opts) do

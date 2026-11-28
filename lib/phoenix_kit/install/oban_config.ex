@@ -296,7 +296,8 @@ if Code.ensure_loaded?(Igniter) do
           fresh_oban_config(
             app_name,
             repo_module,
-            prefix_line <> notifier_line(repo_config(app_name, repo_module))
+            prefix_line <> notifier_line(repo_config(app_name, repo_module)),
+            content
           )
 
         case find_import_config_location(content) do
@@ -438,7 +439,10 @@ if Code.ensure_loaded?(Igniter) do
 
     # Built only for a config that does not exist yet: it asks the installed modules for
     # their queues and crons, and an update of an existing block has no use for either.
-    defp fresh_oban_config(app_name, repo_module, prefix_line) do
+    #
+    # `content` is the config.exs the block goes into: an inline
+    # `# phoenix_kit:skip oban_queues:<name>` there still declines that queue.
+    defp fresh_oban_config(app_name, repo_module, prefix_line, content) do
       """
 
       # Configure Oban for PhoenixKit background jobs.
@@ -449,7 +453,7 @@ if Code.ensure_loaded?(Igniter) do
       config :#{app_name}, Oban,
         repo: #{repo_module},#{prefix_line}
         queues: [
-      #{generated_queue_lines()}
+      #{generated_queue_lines(nil, content)}
         ],
         plugins: [
           # Pruner: delete completed/discarded jobs after 30 days
@@ -663,9 +667,12 @@ if Code.ensure_loaded?(Igniter) do
 
     defp required(declared), do: PhoenixKit.ObanQueues.required(declared)
 
-    defp queue_declined?(%{name: name}) do
+    # Declined by `--skip-patch`, by the ledger, or by an inline marker in the
+    # config.exs the block is written into (the moduledoc's numbered list,
+    # `PatchLedger.decision/4`, minus the steps about an edit already present).
+    defp queue_declined?(%{name: name}, content) do
       id = "oban_queues:#{name}"
-      PatchLedger.skip?(id) or PatchLedger.declined?(id)
+      PatchLedger.skip?(id) or PatchLedger.marker?(content, id) or PatchLedger.declined?(id)
     end
 
     defp queue_on_disk?(app_name, queue) do
@@ -728,16 +735,17 @@ if Code.ensure_loaded?(Igniter) do
     # queue, with who asked for it. The comma goes BEFORE the comment — after
     # it, it would be part of the comment and the list would not parse.
     #
-    # The default leaves out a queue the host declined (`--skip-patch oban_queues[:name]` or
-    # `:declined` in `.phoenix_kit.exs`): a missing block is required configuration, its
-    # queues are not. A queue recorded as applied is written back, since the whole block
-    # went, not that queue.
-    def generated_queue_lines(declared \\ nil) do
+    # The default leaves out a queue the host declined (`--skip-patch oban_queues[:name]`,
+    # `:declined` in `.phoenix_kit.exs`, or a `# phoenix_kit:skip oban_queues[:name]` marker
+    # in `content`, the config.exs the block goes into): a missing block is required
+    # configuration, its queues are not. A queue recorded as applied is written back, since
+    # the whole block went, not that queue.
+    def generated_queue_lines(declared \\ nil, content \\ nil) do
       declared =
         declared ||
           PhoenixKit.ObanQueues.declared()
           |> PhoenixKit.ObanQueues.required()
-          |> Enum.reject(&queue_declined?/1)
+          |> Enum.reject(&queue_declined?(&1, content))
 
       last = length(declared) - 1
 
