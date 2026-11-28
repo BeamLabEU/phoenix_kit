@@ -1,5 +1,12 @@
 ## Unreleased
 
+Two migrations, V237 (a watermark on variant sets) and V238 (a per-key API rate limit):
+`mix phoenix_kit.update` runs them (`--migrate-only` runs only the database steps). On upgrade:
+an install that has no Owner yet no longer makes its first registrant the Owner (create one with
+`mix phoenix_kit.create_owner EMAIL` or the setup link each boot logs); commit the
+`.phoenix_kit.exs` file the updater now writes; `mix deps.update phoenix_kit` moves leaf, fresco
+and etcher to the floors this release needs.
+
 ### Added
 
 - **A new installation gets a dedicated key for stored credentials.** `mix phoenix_kit.install`
@@ -24,6 +31,202 @@
   plugs of `pipeline :browser` that run after `PhoenixKitWeb.Plugs.Integration`.
 - `PhoenixKitWeb.CSP.nested_session/1`, for a LiveView rendered with `live_render/3` that
   renders kit components under a nonce policy.
+
+- **A person's card opens beside their name (#1065).** A click on a mention chip, or on any
+  element with `data-mention-user="<uuid>"` (Enter or Space on a chip without a link), opens that
+  person's card in a small box next to it (a bottom sheet under 640 px) instead of leaving the
+  page for their profile. An element with `data-people="uuid,…"` (a task's assignee group) opens a
+  side drawer with every person's card, at most 20. The card is
+  `GET <prefix>/people/:uuid/card` (`PersonCardController`), checked against the viewer's live
+  scope on every request: only a viewer of the admin area who passes its account gate (email
+  confirmation, referral code; `WebAuth.account_gate_ok?/1`) gets one, the email, the Gravatar
+  (a hash of the email; `<.user_avatar gravatar={false}>` is new) and "Open profile" only with
+  the `users` permission or for oneself, and an unknown, inactive or service
+  account is a bare 404. It is shown in the page's language. A card that cannot be loaded says so
+  and the page stays where it is; modifier and middle clicks still follow the chip's link, and a
+  chip inside an editor is left alone. A module adds buttons to the card with the optional
+  `person_actions/2` callback of `PhoenixKit.Module` (a callback that raises, or a link off the
+  site, adds nothing). From JavaScript: `window.PhoenixKitInternals.openPersonCard(uuid, el)` and
+  `openPeopleDrawer([uuid, …])`.
+- **`<.person_chip>`: one look for a person in text and in lists (#1065, #1067).**
+  `UserInfo.person_chip/1` (imported everywhere) draws face and name as one piece on the line's
+  baseline, sized in `em` so the line never grows, spans only so it fits inside a `<p>`, neutral
+  and never underlined; with `uuid` it opens the person's card. `<.mention_text>` renders
+  mentions with it, so a mention and a task's assignee look the same. Every face follows the rule
+  of `user_avatar/1`: the uploaded picture placed by its stored crop, then the OAuth provider's
+  picture, then Gravatar only when the viewer's `scope` holds `users` (a Gravatar URL is a hash of
+  the address), then initials. `UserInfo.avatar_brief/3` gives that face as data
+  (`%{url, style, initials, gradient}`), and the `@` list shows each person's face, name and
+  `@username` with it.
+- `PhoenixKit.Mentions.forget_source/2` takes a deleted record's words (`quote`, `preview`) out of
+  every `mention.created` activity written in it or about it; the ping and its link stay. A module
+  calls it when it deletes the record (feature-detect it) (#1065).
+- `<.confirm_modal>` takes an `id`, so a page's confirm and a dialog's confirm in one document no
+  longer share `pk-modal-<on_cancel>` (#1065).
+- `PeoplePicker` takes `stacked`: the chosen people as one full-width card per row, the remove
+  button at the right edge (default off) (#1067).
+- **An optional Theme row in the account menu (#1067).** `UserDashboardNav.user_dropdown/1` takes
+  `show_theme_switcher` (default `false`): a "Theme" row, signed in or not, with System and the
+  light and dark theme of the configured pair as three icon buttons. The row brings
+  `ThemeControllerScript` with it. `ThemeController` gets `mode: :inline` (a group of toggle
+  buttons for a menu, `aria-pressed`), and the choice is stamped before the first paint as
+  `html[data-theme-choice]` (`"system"` or a theme's name).
+- **The language switcher under the sign-in and registration forms can be hidden (#1064).** The
+  `auth_language_switcher_enabled` setting (default on; Settings → Authorization → Login Page
+  Branding, a `settings.security` key) gates the dropdown `AuthPageWrapper` draws. An explicit
+  `show_language_switcher` attr still wins.
+- **`mix phoenix_kit.create_owner EMAIL`** creates a confirmed, active Owner, or promotes an
+  existing account, with a password generated and printed once (`--password-stdin`, `--password`,
+  `--force` to add another Owner). A password given for an existing account is set like a
+  password reset: its sessions end (and its personal API keys and OAuth connections, with
+  `api_pw_change_revokes`). A service user or a managed organization is refused. In a release:
+  `PhoenixKit.Users.Setup.create_owner/2` through `bin/my_app rpc`. See "The first Owner" under
+  Changed.
+- **`mix phoenix_kit.settings` and `mix phoenix_kit.modules`.** `settings list | get KEY |
+  set KEY VALUE | set KEY --stdin` over the keys the settings forms own (written through
+  `Settings.update_settings/2`, source `"console"` in the history; unknown keys refused, secrets
+  never printed), and `modules list | enable KEY | disable KEY` after the Modules page's
+  dependency check (logged as `module.enabled` / `module.disabled`, mode `console`). The tasks
+  boot the repo and a few kit processes, not the host application; a write needs `--yes` under
+  `MIX_ENV=prod`. `PhoenixKit.Console` is the same for a release.
+- **Field-level "what changed" for the activity feed.** `Activity.changes/2,3` builds
+  `%{"field" => %{"from" => old, "to" => new}}` from a changeset or from before/after values:
+  JSON-safe values, `only:` / `except:` / `redact:`, a secret-looking field (password, token,
+  passphrase, a `*_key`, cookie, authorization, session id …) recorded as changed without its
+  values, long strings and lists capped, an insert recorded from `nil`. `log/1`, `log/3` and
+  `log_many/2` take `changes:` and store it under the reserved `metadata["changes"]` key, writing
+  nothing when nothing moved.
+- **Sitemap sources with millions of URLs.** A source may implement the optional `stream/1`
+  callback and return a lazy enumerable: it is read in 50k chunks inside the source repo's
+  transaction and written file by file, forces index mode, and stays out of the HTML listing and
+  of domain files; a stream failing mid-way drops only that source's files. `Source` gains
+  `streaming?/1`, `safe_stream/2` and `stream_repo/1`. Pattern: `lib/modules/sitemap/README.md`.
+- While the Crawlers noindex switch empties the sitemap, `generate_all/1` and
+  `Sitemap.regenerate/1` return `reason: :no_index` beside `total_urls: 0` and log the cause.
+- `RobotsTxt.build/1` takes `extra:`, the host's own lines for the leading `User-agent: *` group
+  (a `User-agent` line is refused).
+- `Routes.locale_switch_path/3` takes `prefix: false`, for language links to the host's own pages
+  outside the kit's `url_prefix`.
+- `PhoenixKit.Migration.installed_version/1` (the schema version the database reports, at
+  runtime) and `current_version/0` (the version this release ships), for scripted rollouts.
+- **`PhoenixKit.Migrations.up_to!/2` for generated step migrations.** The step migrations
+  `mix phoenix_kit.update` and `mix phoenix_kit.gen.migration` write now call it: a no-op on a
+  database already at or past the target, a `BelowFloorError` naming the bridge release below the
+  floor, never a silent success. A target past this release's chain raises `TargetAheadError`,
+  from `up(version:)` too. Existing generated files are untouched.
+- **`mix phoenix_kit.update --migrate-only`** runs the database steps with only the repo started
+  (`Ecto.Migrator.with_repo/3`): it refuses a database below the floor, writes the core step-up
+  migration from the version the database reports and an Oban schema step-up when due, runs
+  `ecto.migrate`, then the installed modules' migrations. The host application never boots, so
+  its pollers and bots do not start beside the running copy. Every step-up file goes into the
+  repo's own migrations directory, and the run re-reads the installed version afterwards: a
+  database still behind stops it with an error instead of a success line. `--no-start` writes
+  its step-up the same way and checks the same.
+- **`mix phoenix_kit.update` stops re-adding what a host removed.** Optional edits have stable IDs
+  (`module_js_seed`, `oban_queues` and `oban_queues:<queue>`, `daisyui_themes`,
+  `css_sources_import`, `theme_bootstrap`) and a committed ledger, `.phoenix_kit.exs`, records each
+  as applied or declined. `--skip-patch ID` or an inline `phoenix_kit:skip ID` marker declines
+  one, `--repair-patch ID` applies it again; a patch recorded as applied and now missing is
+  treated as declined and listed at the end of the run. The first run records what is present.
+  Required configuration and the body guard cannot be declined. `mix phoenix_kit.install` on a
+  project that already has a ledger keeps what it declined.
+- **`mix phoenix_kit.install` settles the proxy question.** `--trusted-proxy CIDR` (repeatable)
+  writes `config :phoenix_kit, trusted_proxies:`; otherwise a terminal run asks (no proxy writes
+  `[]` and silences the warning; `--yes` asks nothing and writes nothing). It also writes
+  `project_title` (the humanized app name) and `hide_disabled_routes: true`. All three, and the
+  dedicated encryption key, are for a new installation only (`PhoenixKit.Install.FreshInstall`:
+  no PhoenixKit migration in any of the host's migration directories, and a database that does
+  not report one); a re-run of install over an existing one writes none of them, apart from an
+  explicit `--trusted-proxy`. `mix phoenix_kit.update` writes none of the three.
+- `PhoenixKit.Config.project_title/0` reads `config :phoenix_kit, :project_title`: a string as
+  is, `:host_app` for the host's humanized OTP app name, unset stays "PhoenixKit". Every fallback
+  of the project title goes through it.
+- **A watermark on chosen renditions (V237).** A variant set has a `watermark`
+  (`Storage.Watermark`; NULL is none, so every existing set is unchanged): a strip below or over
+  the bottom of the picture, or a corner mark, with a text (`{site_url}`, `{site_name}`) and/or a
+  stored logo, on the sizes it names. It is drawn by ImageMagick after the size is made, never on
+  the original, video renditions, PDF thumbnails or animations. It is part of each size's spec
+  hash, so saving it (`VariantSets.update_watermark/3`, the Watermark card of a rendition profile)
+  remakes only the sizes whose pixels change. A watermark that cannot be drawn leaves the clean
+  rendition and logs an error. The logo must be an image anyone may see (not in a user library or
+  a private one): it is refused when saved and again when drawn. Text uses the configured
+  `annotation_font` or an installed font. The kit's image components (`<.image_set>`,
+  `<.photo_gallery>`, the media gallery) offer no clean original of a watermarked file, nor a
+  clean size wider than the narrowest watermarked one (`Watermark.public_renditions/2`); a URL
+  to the original built elsewhere still gives the clean picture.
+- **A public photo gallery.** `<.photo_gallery>` (`PhotoGallery`) renders a thumbnail grid and a
+  `<dialog>` lightbox for stored files (variants as `srcset`) or plain URLs: swipe or arrow keys
+  between photos; pinch, double tap, wheel and +/- zoom with pan; drag down, Esc or the backdrop
+  to close; `:actions` and `:caption` slots per photo; focus trap and return; reduced motion. Its
+  listeners are delegated in `phoenix_kit.js`, so it works on controller pages too.
+  `PhotoGallery.open(id, index)` is the `Phoenix.LiveView.JS` that opens it at a photo
+  (`open/3` adds it to an existing `js`).
+- **A photo editor in the upload component, opt-in.** `<.file_upload edit_images>` opens a chosen
+  or dropped JPEG, PNG or WebP in a dialog before LiveView sees it: crop (free or at a fixed
+  aspect), turn a quarter, mirror. The result goes to the upload; other files go up untouched. A
+  browser that cannot save the edit says so instead of uploading the original.
+- **Form drafts, opt-in.** The `FormDraft` hook keeps a form's fields in `localStorage` or
+  `sessionStorage` while the person types (never passwords, hidden, file or CSRF fields, nor names
+  listed in `data-draft-exclude`; a password shown through `<.input password_toggle>`'s eye
+  button stays out too: every password `<.input>` carries `data-draft-skip`, and a field marked
+  `autocomplete="current-password"`/`new-password`/`one-time-code` is skipped), offers them back through `<FormDraft.form_draft_bar>` or a
+  server event, restores only the fields the person changed, and clears them when the submitted
+  form leaves the page or on `FormDraft.clear/2`. `<.simple_form draft>` wires both.
+- **Per-key API rate limits and a total cap (V238).** `phoenix_kit_api_keys.rate_limit_per_minute`
+  (NULL for every existing key) replaces `api_admin_rate_per_min` for that key, higher or lower.
+  It is set on Settings → API's create form or a key's Rate limit dialog, taken by
+  `Keys.create_key/4` (not for personal keys), copied on rotation, and changed with
+  `Keys.update_rate_limit/3`, which needs `api` and the right to manage the key and writes a
+  permanent `api.key_rate_limit_updated` entry. The new `api_total_rate_per_min` setting (empty by
+  default: no total) caps what all keys spend together; a call it has no room for is refused
+  before the key's own bucket is charged. Keys without a limit of their own, on an install
+  without the total, are limited exactly as before.
+- **`PhoenixKit.Plugs.RateLimit` for the host's own routes**, on the counters the kit already
+  keeps: `bucket:`, `key: :ip | :user | fun/1`, `limit: {n, unit}`, optional `cost:`. Answers 429
+  with `retry-after`, and lets a request through when the limiter itself fails.
+- **Host API tools may keep their own names.** A host tool may use an undotted name
+  (`[A-Za-z0-9_-]+`) and list `aliases:`. An alias resolves to its tool before scopes, rights,
+  rate limits and confirmations see the call, listings show only the name, and
+  `api_disabled_tools` hides a tool named there by an alias.
+  `ModuleRegistry.check_api_tool_names!/1` raises at registry start (and in `register/1`, `rescan/1`) on a name or alias that collides
+  with another tool or a reserved namespace. Dotted names alone keep the old rule.
+- **Host sections in `/llms.txt`.** `config :phoenix_kit, llms_txt_sections: {Mod, :fun}` is
+  called with `%{base_url:, locale:, host:}` and returns markdown or `[%{title:, body:}]`. It runs
+  in its own process under a deadline; a raise, exit, timeout or wrong shape is logged without
+  request data and the file is served without the sections, and the callback is not asked again
+  for 30 seconds; the callback also ends itself after the deadline when the request process is
+  gone. Answers are cached per host and locale.
+- **`phoenix_kit_routes(root: ...)`** chooses which files the kit declares at the site root
+  (`:all`, the default and today's table, `false`, or a list of `:mcp`, `:llms`, `:sitemap`,
+  `:well_known`, `:sitemap_assets`); a group left out is free for a host route. With
+  `config :phoenix_kit, hide_disabled_routes: true` (default false) the sitemap's stylesheets and
+  its `sitemap.html` redirect answer 404 while Sitemap is off, as the other root files already do.
+- **Language links for the host's own `/:locale` pages.** `PhoenixKit.I18n` (`enabled_locales/0`,
+  `languages/0`, `resolve_segment/1`, `localized_url/3`, `hreflang_links/2`, `language_links/2`)
+  builds them from the kit's Languages settings, with a host URL function or an explicit
+  `strategy:` (`:path`, `:query`, `:kit`). `PhoenixKitWeb.Plugs.HostLocale` (a plug and an
+  `on_mount`) checks the segment against the served languages (404 on an unknown one, or
+  `on_unknown: :primary`), redirects a prefixless primary's segment and other spellings, sets
+  Gettext and the `current_locale` assigns, and warns when a wide `/:locale` scope captures a kit
+  path. Headless `<.language_switcher_items>` (slots) and `<.hreflang_tags>` render over them (with
+  `strategy:` they need `context` or `current_path`, and raise without, instead of linking every
+  language to its home page); the daisyUI switchers are unchanged. Absolute links read the site
+  URL through the settings cache (`Routes.cached_base_url/0`), not one query per link. Guide: `guides/locale-routing.md`, "Host locale routes".
+- **A host or a module can refuse to serve a stored file.**
+  `config :phoenix_kit, :file_access_guard, {Mod, :fun}` (or a list) and the optional
+  `file_access_guard/2` callback of `PhoenixKit.Module` are asked before `/file/...` (every
+  variant), `/api/files/:uuid/info`, `/api/files/:uuid/unedited` and the image tiles serve a file.
+  `:allow` serves as before, `:private` serves it `private, no-store` and never as a redirect to a
+  bucket URL, `:deny` is the 404 of a missing file; a guard that raises or answers anything else
+  denies. On `/file/...` the URL token is checked before the guard is asked. `:allow` is served
+  with public cache headers, so a file a guard denies to anyone must be answered `:private` to
+  everyone it lets through. The kit's own media screens use the guarded route, so a guard must
+  let the people who manage the files through (as `:private`). A file in a public bucket reached at the bucket's own URL is not guarded.
+  With no guard declared nothing is called. Contract: `PhoenixKit.Modules.Storage.AccessGuard`.
+- `Storage.RemoteFetch.download/2` takes a documented `resolver:` for a caller with its own
+  allowlist (a LAN host it trusts); `:unsafe_resolver` keeps working as its old name.
+- `Scope.user_id/1` is back as a deprecated alias of `user_uuid/1`, so code written before the
+  rename compiles again, with a warning.
 
 ### Changed
 
@@ -52,9 +255,83 @@
   nothing usable gives `user`, was `user_`; a long part is cut at a word boundary.
   `User.generate_username_from_email/2` takes `pad: false` for showing a name while it is typed.
   Existing usernames are not changed.
+- **The first Owner.** Public sign-up no longer makes whoever registers first the Owner of an
+  install that has none (`PhoenixKit.Users.Setup`, `config :phoenix_kit, first_owner:`). With the
+  default `:auto` the first Owner is made by `mix phoenix_kit.create_owner`, through the one-time
+  setup link every boot logs while no active Owner exists (`/users/register?setup=TOKEN` under
+  the `url_prefix`; only its hash is stored, and each boot replaces it), or by a registration on
+  a dev server from a loopback client at `localhost` (the TCP peer and any forwarded address
+  must be loopback; the LiveView doors need `:peer_data` in the endpoint's `connect_info`).
+  `:token` drops the dev case, `:open` brings
+  back the old behaviour. While there is no Owner the kit's registration form, magic-link
+  registration and OAuth sign-up refuse a registration without that proof (no account is
+  created) and say where to look. A host's own form that calls `Auth.register_user/3` with
+  `site_wide: true` is refused the same way unless it passes
+  `first_owner: Setup.claim_from_socket(socket, token)` (or `claim_from_conn/2`). Seeds, imports
+  and `PhoenixKit.Test.Fixtures` still make the first user the Owner;
+  `Auth.admin_create_user/2` never does. An install that already has an Owner sees no change.
+  `mix phoenix_kit.install` and `mix phoenix_kit.update` end by pointing at the admin area, or at
+  `create_owner` when there is no Owner, with the `url_prefix` in the paths.
+- **A mention chip opens the person's card instead of their profile page (#1065)**, for a viewer
+  who gets a card; anyone else follows the link as before. The chip is `<.person_chip>` and one
+  line tall (24 px, no vertical padding), so a line with a mention no longer sits apart from its
+  neighbours.
+- **The theme bootstrap stays out of the host's root layout.** `mix phoenix_kit.install` and
+  `mix phoenix_kit.update` no longer add `ThemeBootstrap` there, where it stamped `data-theme` on
+  the host's public pages too. The admin shell renders it in its own chrome, and the auth layout
+  renders it with the new `if_unset` attribute, so a host's own theme script keeps control.
+  `--install-root-theme` adds it to the root layout; `--remove-root-theme` removes a kit-marked
+  copy and records `theme_bootstrap` as declined. Existing snippets are never removed
+  automatically.
+- **The installer and the updater add only the Oban fallback queues of packages that are
+  installed.** Existing queues are never removed.
+- `mix phoenix_kit.install` and `mix phoenix_kit.update` print the daisyUI heads-up for a copy
+  between 5.1.0 and the 5.6.0 floor once per kit and daisyUI version pair (remembered in
+  `.phoenix_kit.exs`). A copy below 5.1.0 is still warned about on every run, and the doctor
+  always reports.
+- **Activity entries record what changed in the reserved shape.** `log_user_change/4` writes
+  `metadata["changes"]` instead of flat `field_from` / `field_to` pairs; `user.roles_updated`
+  records the roles from/to that way (`added` / `removed` stay for notifications),
+  `user.status_changed` records `is_active` from/to, and `relationship_type.updated` records
+  name, inverse name, position and status. The one-line Details summary cuts each side of a
+  change at 60 characters and shows a blank side as a dash; the entry page keeps the full value.
+- `mix phoenix_kit.doctor`'s duplicate root route check covers `/assets/sitemap/:style`,
+  `/assets/sitemap-index/:style`, `/.well-known/oauth-authorization-server` and
+  `/.well-known/oauth-protected-resource/*`.
+- **Docs:** `guides/upgrading-to-3.0.md` describes the one route from 1.7.x (1.7.236 to V135,
+  2.65.0 to V225, then 3.x), what to do before running the update, and the settings keys and
+  functions renamed or removed since 1.7; the README and the update task's docs carry a short
+  version. `guides/integration.md` says what the app and root layouts receive from kit pages.
+- **Dependencies:** leaf `~> 0.13.5` (a message copied from Telegram Desktop pastes as its text;
+  arrowing into a nested list no longer flattens it; its stylesheet carries the CSP nonce), fresco
+  `~> 0.17.1` (its stylesheet carries the nonce, and the media viewer and board canvases pass
+  `style_nonce`, so the canvas's inline styles go out as `data-fresco-style`) and etcher
+  `~> 0.29.3` (offline zoom keeps every rung, a photo added offline is uploaded before the sync,
+  "Synced" only once the server confirmed; its stylesheet and SortableJS script carry the nonce)
+  (#1063, #1068). Under a nonce-based `style-src` the editor, viewer and annotation layer had no
+  CSS. `mix.lock` also moves db_connection 2.10.3, eqrcode 0.3.0, ex_aws 2.8.2, ex_aws_s3 2.6.1,
+  ex_doc 0.40.5, hammer 7.6.0, igniter 0.9.0, lazy_html 0.1.16, mdex 0.14.9, postgrex 0.23.0 and
+  rewrite 1.3.1; the requirements in `mix.exs` are unchanged for these.
 
 ### Fixed
 
+- **A language with a domain of its own now opens in that language on the kit's pages (3.8.0).**
+  The account menus handed a kit page (the admin area, sign-in, the dashboard) to the other
+  domain with no locale segment, and the kit takes the language from the URL only, so the page
+  opened in the primary language. A kit page now keeps the target language's segment (none for
+  a prefixless primary); a host page outside the kit's prefix still goes without one, and is no
+  longer moved under the prefix. `Routes.kit_path?/1` is new.
+- **The plain language switch could link off the site.** `Routes.locale_switch_path/3` turned
+  `/de//evil.com` into `//evil.com` (a protocol-relative URL) on a root-mounted kit with a
+  prefixless primary, and the menus rendered it as a link. A leading run of `/` or `\` now
+  collapses to one, there and in `Routes.domain_page_path/2`, and the menus keep only a local
+  result.
+- **A handoff no longer outlives a revocation that commits during the redeem (3.8.0).** The
+  source session was read before the new session was written, with nothing between them and a
+  "sign out everywhere" or a password change. The redeem now reads it again once the new session
+  exists (`Handoff.keep_handed_session/2`) and deletes the new one if the source has gone; the
+  browser keeps whatever session it had. The guide says that the two domains' sessions are
+  independent afterwards: a log out or a revoked session on one leaves the other signed in.
 - **`mix phoenix_kit.update` no longer crashes when nobody can answer its migration question.**
   With standard input closed or redirected (`< /dev/null`, a tool runner, a finished pipe) the
   prompt returned `:eof` and the task died with a `FunctionClauseError`, before it wrote the
@@ -96,6 +373,77 @@
   `fo_1`): the username field fills in from the third letter.
 - A generated username with a number added for uniqueness stays within the 30-character limit
   (a 30-character name became 32 characters, which the profile form refused to save again).
+- **The user dashboard's account menu logs out with a DELETE (#1062).** Both log-out entries of
+  `UserDashboardNav.user_dropdown/1` were `<.link navigate=…>`, which drops `method="delete"`, so
+  they navigated with a GET; they now send the CSRF-carrying DELETE, with the locale in the path,
+  as the admin dropdown does. The plain entry signs out the active account only, the "all" entry
+  every account in the browser.
+- **Mention pings (#1065).** With mentions switched off `Mentions.notify/2` sends nothing
+  (`sync/4` still indexes, so backlinks keep working). Access is asked again at delivery: an email
+  to someone who lost access to the record in between goes out without the quote and a push is
+  not sent. A stored notification link is re-spelled in the reader's language at render, and the
+  digest's and a summary push's inbox links use the recipient's own dialect; only links under the
+  kit's mount or admin area are touched, never a host page's own URL. A push kept its comment
+  anchor (`#pk-comment-<uuid>`) and a summary push opens the inbox for anyone with the admin area,
+  not only holders of `notifications`. A picked name of more than 60 multi-byte letters no longer
+  turns into plain text that pings nobody (the parser counted bytes, the builder characters). Two
+  saves of one field at once no longer keep both versions' people.
+- **The `@` list no longer gives away email addresses.** Only a searcher holding `users` can match
+  by an email prefix (others match username and name), and API-only accounts are left out.
+- A mention inside a paragraph no longer breaks it in two: the chip's avatar was drawn with
+  `<div>`s, which close a `<p>`.
+- A recorded audio clip from a browser that names no type is sent as `audio/webm`; an upload that
+  accepts `audio/*` refused it as "File type not allowed".
+- `<.accordion>` keeps its edge on dark themes: it is drawn like core's cards (`border-base-300`,
+  `shadow-sm`).
+- **An Activity entry is no longer lost to a NUL character in its metadata**: jsonb refuses
+  `\u0000`, so the insert failed. Every NUL (keys, values, nested) becomes U+FFFD first.
+- **The "What changed" table no longer shows secrets from older entries**: the old
+  `log_user_change/4` stored `hashed_password_from` / `_to` with the hashes, and the table showed
+  them. A secret-looking field is shown as changed, without its values.
+- Sitemap sources written while Languages was off no longer list each hreflang alternate once per
+  language: `collect/1` must return only `opts[:language]`'s entries when it is set, and the
+  generator collapses repeated locs and alternates.
+- A sitemap source that shrank, or switched between one file and several, no longer leaves its
+  older files beside the new ones (index mode served them all), also on a direct
+  `Generator.generate_module/2` call. The cleanup leaves alone another source's file and a
+  sibling group's file whose names have the numbered shape (`news` and `news-2`).
+- **`mix phoenix_kit.update` no longer writes before it refuses, and honours `--dry-run`.** A
+  database below the release's floor is refused right after the database check; a refused run
+  used to edit `config.exs` and write module migrations first. When `config.exs` lacked the
+  Ueberauth, Hammer or Oban configuration, the first pass now adds only that configuration.
+  `--no-start` reads the installed version and refuses below the floor before generating a step
+  migration (it used to write a stray file and raise a bare `BelowFloorError`). `--dry-run` lists
+  and skips the steps after Igniter, and the root-layout and `app.js` edits only describe their
+  change. A first pass that stops says the update is unfinished.
+- The Oban edit of `config.exs` reports one outcome per run; an edit that would not parse is
+  skipped with the file, line and surrounding lines, and listed again in the closing manual
+  steps.
+- `mix phoenix_kit.install` and `mix phoenix_kit.update` no longer print empty `* ` notice
+  bullets.
+- `mix phoenix_kit.doctor` and the updater read a supervisor children list built with `++`; the
+  updater rewrites the order only when the list is one plain `children = [...]` and otherwise
+  prints the order to set by hand. A file without `children = [` no longer raises.
+- The asset rebuild of install and update no longer waits on its own build lock
+  (`MIX_OS_CONCURRENCY_LOCK=0` for child commands); the esbuild and tailwind fallbacks use the
+  profile the host configured, and npm runs only with a `package.json`.
+- A relative `admin_dashboard_tabs` path (`"analytics"`, the documented style) is routed under
+  `/admin`, as the sidebar resolves it (`Tab.resolve_path_string/2`); it was routed outside the
+  admin area.
+- The router's generated `__mix_recompile__?/0` no longer crashes `mix compile` after pinning back
+  to an older PhoenixKit; any failure recompiles the router.
+- `PhoenixKit.Test.Fixtures.log_in_user/2` works on a plain `build_conn()` without a session.
+- **The Hex package ships `guides/`.** The README and CHANGELOG linked to
+  `guides/upgrading-to-3.0.md` and `guides/your-app-as-a-module.md`, which the package left out.
+  `guides/content-security-policy.md` is in the docs.
+- `GET /api/files/:uuid/info` answers `private, no-store`: its signed links depend on the reader.
+
+### i18n
+
+- New strings are in all nine catalogues: the person card ("Open profile", "Couldn't load this
+  person."), the account menu's "Theme", the auth language switcher setting, the Watermark card,
+  the API rate-limit fields and dialog, and the three messages of the first-Owner setup link on
+  the registration page.
 
 ## 3.9.0 - 2026-11-24
 
