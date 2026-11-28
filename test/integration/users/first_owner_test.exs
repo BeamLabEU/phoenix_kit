@@ -390,6 +390,62 @@ defmodule PhoenixKit.Integration.Users.FirstOwnerTest do
       refute Setup.claim(nil, "localhost.example.com", "127.0.0.1", dev: true).local
     end
 
+    test "claim_from_socket/3: a loopback peer that forwards nothing is the client" do
+      socket = fn connect_info ->
+        %Phoenix.LiveView.Socket{
+          host_uri: URI.parse("http://localhost:4000"),
+          private: %{connect_info: connect_info}
+        }
+      end
+
+      direct = socket.(%{peer_data: %{address: {127, 0, 0, 1}}, x_headers: []})
+      assert Setup.claim_from_socket(direct, nil, dev: true).local
+
+      proxied =
+        socket.(%{
+          peer_data: %{address: {127, 0, 0, 1}},
+          x_headers: [{"x-forwarded-for", "203.0.113.7"}]
+        })
+
+      refute Setup.claim_from_socket(proxied, nil, dev: true).local
+
+      # A forwarded loopback address proves nothing from a non-loopback peer
+      # (a dev server in Docker or on a LAN, `trusted_proxies` unset)
+      forged =
+        socket.(%{
+          peer_data: %{address: {192, 168, 1, 5}},
+          x_headers: [{"x-forwarded-for", "127.0.0.1"}]
+        })
+
+      refute Setup.claim_from_socket(forged, nil, dev: true).local
+
+      # No peer data (an endpoint without `:peer_data` in connect_info): unknown, refused
+      refute Setup.claim_from_socket(socket.(%{}), nil, dev: true).local
+      refute Setup.claim_from_socket(direct, nil, dev: false).local
+    end
+
+    test "claim_from_conn/3: the TCP peer and every forwarded address must be loopback" do
+      conn = fn ip, headers ->
+        %Plug.Conn{remote_ip: ip, host: "localhost", req_headers: headers}
+      end
+
+      assert Setup.claim_from_conn(conn.({127, 0, 0, 1}, []), nil, dev: true).local
+
+      for header <- ["x-forwarded-for", "x-real-ip"] do
+        refute Setup.claim_from_conn(conn.({172, 17, 0, 1}, [{header, "127.0.0.1"}]), nil,
+                 dev: true
+               ).local,
+               header
+
+        refute Setup.claim_from_conn(conn.({127, 0, 0, 1}, [{header, "203.0.113.7"}]), nil,
+                 dev: true
+               ).local,
+               header
+      end
+
+      refute Setup.claim_from_conn(conn.({172, 17, 0, 1}, []), nil, dev: true).local
+    end
+
     test "blank tokens are no token" do
       assert Setup.claim("  ", "example.com", nil).setup_token == nil
       assert Setup.claim(123, "example.com", nil).setup_token == nil
@@ -512,6 +568,55 @@ defmodule PhoenixKit.Integration.Users.FirstOwnerTest do
       assert promoted.confirmed_at
       assert owner?(address)
       assert {:ok, _} = Auth.get_user_by_email_and_password(address, @password)
+    end
+
+    test "a new password for an existing account ends its sessions, like a reset" do
+      address = email()
+
+      capture_log(fn ->
+        send(self(), Auth.register_user(attrs(address), nil, first_owner: :deny))
+      end)
+
+      assert_received {:ok, user}
+      token = Auth.generate_user_session_token(user)
+      assert Auth.get_user_by_session_token(token)
+
+      new_password = "Another-pass-123"
+
+      assert {:ok, %{user: promoted, created: false, password: ^new_password}} =
+               Setup.create_owner(address, password: new_password)
+
+      assert promoted.uuid == user.uuid
+      assert owner?(address)
+      refute Auth.get_user_by_session_token(token)
+      assert {:ok, _} = Auth.get_user_by_email_and_password(address, new_password)
+    end
+
+    test "an existing account's refused password changes nothing" do
+      address = email()
+
+      capture_log(fn ->
+        send(self(), Auth.register_user(attrs(address), nil, first_owner: :deny))
+      end)
+
+      assert_received {:ok, _user}
+      assert {:error, %Ecto.Changeset{}} = Setup.create_owner(address, password: "short")
+      refute owner?(address)
+      assert {:ok, _} = Auth.get_user_by_email_and_password(address, @password)
+    end
+
+    test "refuses a service user: it can never sign in" do
+      address = email()
+
+      capture_log(fn ->
+        send(self(), Auth.register_user(attrs(address), nil, first_owner: :deny))
+      end)
+
+      assert_received {:ok, user}
+      user |> Ecto.Changeset.change(api_only: true) |> PhoenixKit.RepoHelper.repo().update!()
+
+      assert {:error, :service_user} = Setup.create_owner(address)
+      refute owner?(address)
     end
 
     test "refuses when an active Owner exists, unless forced" do

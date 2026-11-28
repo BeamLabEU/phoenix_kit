@@ -19,7 +19,10 @@ defmodule PhoenixKit.Users.Setup do
     3. **On a laptop** — with the default policy, a registration on a dev
        server (`Mix.env() == :dev`) reached at `localhost`/`127.0.0.1`/`::1`
        still makes the first registrant the Owner, so `mix phx.server` and
-       *Register* works as it always did.
+       *Register* works as it always did. The LiveView doors read the client
+       address from the socket, so this needs `:peer_data` in the endpoint's
+       LiveView `connect_info` (`websocket: [connect_info: [:peer_data,
+       session: @session_options]]`); without it, use the setup link.
 
   ## The policy
 
@@ -71,10 +74,10 @@ defmodule PhoenixKit.Users.Setup do
   alias PhoenixKit.Admin.Events
   alias PhoenixKit.RepoHelper
   alias PhoenixKit.Settings.Setting
+  alias PhoenixKit.Users.Auth
   alias PhoenixKit.Users.Auth.User
   alias PhoenixKit.Users.Roles
   alias PhoenixKit.Utils.Date, as: UtilsDate
-  alias PhoenixKit.Utils.IpAddress
   alias PhoenixKit.Utils.Routes
 
   @token_key "first_owner_setup_token_hash"
@@ -127,23 +130,70 @@ defmodule PhoenixKit.Users.Setup do
 
   @doc """
   The claim of a LiveView request. Call it in `mount/3` — the peer address is
-  only readable there — with the `setup` query parameter.
+  only readable there — with the `setup` query parameter. `opts` as in
+  `claim/4`.
   """
-  @spec claim_from_socket(Phoenix.LiveView.Socket.t(), term()) :: claim()
-  def claim_from_socket(socket, setup_token) do
+  @spec claim_from_socket(Phoenix.LiveView.Socket.t(), term(), keyword()) :: claim()
+  def claim_from_socket(socket, setup_token, opts \\ []) do
     host =
       case socket.host_uri do
         %URI{host: host} -> host
         _ -> nil
       end
 
-    claim(setup_token, host, IpAddress.client_address_from_socket(socket))
+    claim(setup_token, host, socket_peer(socket), opts)
   end
 
-  @doc "The claim of a plain HTTP request (an OAuth callback, a host controller)."
-  @spec claim_from_conn(Plug.Conn.t(), term()) :: claim()
-  def claim_from_conn(%Plug.Conn{} = conn, setup_token \\ nil) do
-    claim(setup_token, conn.host, IpAddress.client_address(conn))
+  # The visitor's address for the laptop case, or nil. Both the TCP peer and
+  # any address a header forwards must be loopback: with `trusted_proxies`
+  # unset every private peer counts as a proxy and its `X-Forwarded-For` is
+  # believed, so a dev server in Docker or on a LAN (peer 172.17.0.1) handed
+  # `X-Forwarded-For: 127.0.0.1` would otherwise read as local. A socket
+  # without `:peer_data` stays unknown (refused).
+  defp socket_peer(socket) do
+    case Phoenix.LiveView.get_connect_info(socket, :peer_data) do
+      %{address: ip} when is_tuple(ip) ->
+        local_peer(ip, Phoenix.LiveView.get_connect_info(socket, :x_headers) || [])
+
+      _ ->
+        nil
+    end
+  rescue
+    # Connect info exists on a root socket during mount only.
+    RuntimeError -> nil
+  end
+
+  defp local_peer(ip, headers) do
+    peer = ip |> :inet.ntoa() |> to_string()
+
+    forwarded =
+      for {name, value} <- headers,
+          name in ["x-forwarded-for", "x-real-ip"],
+          entry <- String.split(value, ","),
+          do: entry |> String.trim() |> strip_port()
+
+    if loopback_ip?(peer) and Enum.all?(forwarded, &loopback_ip?/1), do: peer
+  rescue
+    _ -> nil
+  end
+
+  # `[::1]:4000`, `127.0.0.1:4000` → the address; a bare IPv6 address as is.
+  defp strip_port("[" <> rest), do: rest |> String.split("]") |> hd()
+
+  defp strip_port(value) do
+    case String.split(value, ":") do
+      [address, _port] -> address
+      _ -> value
+    end
+  end
+
+  @doc """
+  The claim of a plain HTTP request (an OAuth callback, a host controller).
+  `opts` as in `claim/4`.
+  """
+  @spec claim_from_conn(Plug.Conn.t(), term(), keyword()) :: claim()
+  def claim_from_conn(%Plug.Conn{} = conn, setup_token \\ nil, opts \\ []) do
+    claim(setup_token, conn.host, local_peer(conn.remote_ip, conn.req_headers), opts)
   end
 
   @doc """
@@ -152,7 +202,10 @@ defmodule PhoenixKit.Users.Setup do
   `local` is true only under the `:auto` policy, on a dev server, for a request
   addressed to a loopback name (`localhost`, `*.localhost`, `127.0.0.0/8`,
   `::1`) whose client address is known to be loopback. The host name alone is
-  not trusted: it is the client's to write. The dev check is what keeps a
+  not trusted: it is the client's to write. `claim_from_conn/3` and
+  `claim_from_socket/3` pass a peer only when the TCP peer itself and every
+  address an `X-Forwarded-For` / `X-Real-IP` header names are loopback, so a
+  forwarded header from a Docker or LAN peer proves nothing. The dev check is what keeps a
   production node whose proxy rewrites `Host` to `127.0.0.1` out of it.
   `opts[:dev]` overrides the dev check (tests).
   """
@@ -401,7 +454,9 @@ defmodule PhoenixKit.Users.Setup do
       or create it from a console:
         mix phoenix_kit.create_owner you@example.com
         bin/<app> rpc 'PhoenixKit.Users.Setup.create_owner("you@example.com") |> IO.inspect()'
-      The link works once and is replaced at the next boot while there is still no Owner.\
+      The link works once and is replaced at the next boot while there is still no Owner.
+      It opens the registration page, so it needs registration to be allowed; if it is
+      switched off, use the console.\
     """
   end
 
@@ -432,11 +487,18 @@ defmodule PhoenixKit.Users.Setup do
       the new password of a promoted one when `password:` was given; nil when
       an existing account's password was left as it was.
     * `{:error, :owner_exists}`, `{:error, %Ecto.Changeset{}}` (a bad address
-      or a password the registration rules refuse), or `{:error, reason}`.
+      or a password the registration rules refuse), `{:error, :service_user}` /
+      `{:error, :managed_organization}` (an account that cannot sign in), or
+      `{:error, reason}`.
+
+  A new password for an existing account is set the way a password reset
+  sets it: the account's sessions end, and so do its personal API keys and
+  OAuth connections when `api_pw_change_revokes` is on.
   """
   @spec create_owner(String.t(), keyword()) ::
           {:ok, %{user: User.t(), created: boolean(), password: String.t() | nil}}
-          | {:error, :owner_exists | Ecto.Changeset.t() | term()}
+          | {:error,
+             :owner_exists | :service_user | :managed_organization | Ecto.Changeset.t() | term()}
   def create_owner(email, opts \\ []) when is_binary(email) do
     repo = RepoHelper.repo()
     email = String.trim(email)
@@ -460,6 +522,27 @@ defmodule PhoenixKit.Users.Setup do
         end
       end)
 
+    result
+    |> set_promoted_password(given_password)
+    |> finish_create_owner()
+  end
+
+  # An existing account's new password goes through the password-reset path
+  # (`Auth.reset_user_password/2`), after the grant commits: it ends the
+  # account's sessions, Telegram links and (with `api_pw_change_revokes`) its
+  # personal keys and OAuth connections, as every password change must. An
+  # operator recovering a compromised account must not leave the intruder
+  # signed in, now as an Owner. The password was validated in the transaction.
+  defp set_promoted_password({:ok, {user, false, password}}, password) when is_binary(password) do
+    case Auth.reset_user_password(user, %{"password" => password}) do
+      {:ok, user} -> {:ok, {user, false, password}}
+      {:error, reason} -> {:error, reason}
+    end
+  end
+
+  defp set_promoted_password(result, _given_password), do: result
+
+  defp finish_create_owner(result) do
     case result do
       {:ok, {user, created?, password}} ->
         # The Owner is committed: nothing after this may lose the generated
@@ -509,11 +592,21 @@ defmodule PhoenixKit.Users.Setup do
           {:error, changeset} -> repo.rollback(changeset)
         end
 
+      # A service user or a managed organization never signs in: as an Owner
+      # it would only silence the setup announcement.
+      %User{api_only: true} ->
+        repo.rollback(:service_user)
+
+      %User{managed_by_members: true} ->
+        repo.rollback(:managed_organization)
+
       %User{} = user when is_binary(given_password) ->
-        case user |> User.password_changeset(%{"password" => given_password}) |> repo.update() do
-          {:ok, user} -> {user, false, given_password}
-          {:error, changeset} -> repo.rollback(changeset)
-        end
+        # Checked here, set after the commit (`set_promoted_password/2`)
+        changeset = User.password_changeset(user, %{"password" => given_password})
+
+        if changeset.valid?,
+          do: {user, false, given_password},
+          else: repo.rollback(%{changeset | action: :update})
 
       %User{} = user ->
         {user, false, nil}

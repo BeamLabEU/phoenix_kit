@@ -14,7 +14,7 @@ defmodule PhoenixKitWeb.PersonCardController do
       404 that says nothing;
     * the name, username and picture: the chip already shows them;
     * the email: only to a holder of the `users` permission (or the person
-      themself);
+      themself); the Gravatar (a hash of the email) to the same people;
     * **Open profile**: only where the viewer may open it (`users`);
     * actions from modules: each enabled module may add some through the
       optional `c:PhoenixKit.Module.person_actions/2` callback — a chat
@@ -58,6 +58,8 @@ defmodule PhoenixKitWeb.PersonCardController do
         name: User.display_name(person),
         username: present(person.username),
         email: if(may_manage? or self?, do: User.delivery_email(person)),
+        # A Gravatar URL is a hash of the email: the same people only
+        gravatar: may_manage? or self? == true,
         profile: if(may_manage?, do: Routes.path("/admin/users/view/#{person.uuid}")),
         actions: module_actions(scope, person)
       }
@@ -73,7 +75,7 @@ defmodule PhoenixKitWeb.PersonCardController do
   defp card_html(assigns) do
     ~H"""
     <div class="flex flex-col items-center gap-3 text-center">
-      <.user_avatar user={@person} size="lg" />
+      <.user_avatar user={@person} size="lg" gravatar={@gravatar} />
       <div class="min-w-0">
         <p class="text-lg font-semibold break-words" data-person-name>{@name}</p>
         <p :if={@username} class="text-sm text-base-content/60">@{@username}</p>

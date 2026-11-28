@@ -129,7 +129,9 @@ registration that proves nothing; the proof is the one-time setup token from the
 log (`/users/register?setup=TOKEN`, consumed by the grant, hashed in the setting
 `first_owner_setup_token_hash`, replaced at every boot while there is no Owner) or, under
 `:auto`, a dev server (`Mix.env() == :dev`) reached at a loopback host from a loopback
-peer. Each door builds its claim with `Setup.claim_from_socket/2` in
+peer (on the LiveView doors that peer comes from the socket's `:peer_data`, which the
+endpoint's `connect_info` must declare; the TCP peer and every forwarded address must
+be loopback, so a Docker or LAN peer forwarding `127.0.0.1` is not local). Each door builds its claim with `Setup.claim_from_socket/2` in
 `mount/3` (the peer is readable only there) or `Setup.claim_from_conn/2`, and passes it
 as `first_owner:` to `Auth.register_user/3`.
 

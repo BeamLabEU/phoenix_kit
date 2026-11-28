@@ -962,8 +962,9 @@ defmodule PhoenixKit.Users.Roles do
   While no active Owner exists, whether `user` becomes it is decided by the
   `:first_owner` option (`PhoenixKit.Users.Setup`): `:allow` (the default for a
   direct call — trusted code) grants it; a request's claim grants it only with
-  a valid setup token (consumed here) or as the local dev case; `:deny` never
-  does (unless `config :phoenix_kit, first_owner: :open`). A user who is not
+  a valid setup token (consumed here) or as the local dev case (any claim
+  does under `config :phoenix_kit, first_owner: :open`); `:deny` never does,
+  whatever the policy. A user who is not
   granted Owner gets the default role, like every later registrant.
 
   ## Parameters

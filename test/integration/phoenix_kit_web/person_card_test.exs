@@ -68,6 +68,9 @@ defmodule PhoenixKitWeb.PersonCardTest do
     assert html =~ "@bo_card"
     refute html =~ person.email
     refute html =~ "Open profile"
+    # Nor the email's hash, through a Gravatar URL
+    refute html =~ "gravatar.com"
+    refute html =~ email_hash(person.email)
   end
 
   test "the card speaks the page's language when it is an enabled one", %{conn: conn} do
@@ -122,4 +125,9 @@ defmodule PhoenixKitWeb.PersonCardTest do
     {:ok, gone} = Auth.update_user_status(person, %{"is_active" => false})
     assert log_in_user(build_conn(), admin) |> get(card_path(gone.uuid)) |> response(404) == ""
   end
+
+  defp email_hash(email),
+    do:
+      :crypto.hash(:md5, email |> String.trim() |> String.downcase())
+      |> Base.encode16(case: :lower)
 end

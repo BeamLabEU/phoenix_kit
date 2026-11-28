@@ -65,6 +65,9 @@ defmodule PhoenixKitWeb.Components.Core.UserInfo do
   - `shape` - An `AvatarShape` key to draw in; defaults to the site's shape
     (Settings → Users → Avatars). A border or ring on a masked shape is
     masked away along its curves (`AvatarShape.masked?/1`).
+  - `gravatar` - Whether a person without a picture of their own may be shown
+    their Gravatar (default `true`). A Gravatar URL carries a hash of the
+    email, so pass `false` where the viewer may not see the email.
 
   ## Examples
 
@@ -78,6 +81,7 @@ defmodule PhoenixKitWeb.Components.Core.UserInfo do
   attr :name, :string, default: nil
   attr :shape, :string, default: nil
   attr :peek, :boolean, default: false
+  attr :gravatar, :boolean, default: true
 
   # The size the hover preview is drawn at, in CSS pixels; phoenix_kit_admin.js
   # (AvatarPeek) draws it at the same size.
@@ -87,7 +91,7 @@ defmodule PhoenixKitWeb.Components.Core.UserInfo do
     email = get_email(assigns.user)
 
     %{source: avatar_result, url: avatar_url, crop: crop} =
-      picture(assigns.user, assigns.size, true)
+      picture(assigns.user, assigns.size, assigns.gravatar)
 
     peek_url = if assigns.peek, do: peek_url(avatar_result, crop, email)
 
