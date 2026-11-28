@@ -41,6 +41,18 @@ defmodule PhoenixKit.Modules.Storage.Watermark do
     * `margin_percent` — its distance from the edges, a share of the picture's
       width (0-20).
 
+  ## Serving
+
+  The original stays clean, so a watermark helps only where the original is
+  not offered. The kit's responsive images (`<.image_set>`, `<.photo_gallery>`,
+  through `Storage.list_image_set_variants/1` and
+  `Storage.list_image_set_variants_for_files/1`) leave it out, with any clean
+  size as wide as a watermarked one (`public_renditions/2`), and the gallery's
+  `src`/`download` default to the widest watermarked size. A URL of the
+  original built by other code (`URLSigner.signed_url(uuid, "original")`,
+  `Storage.get_public_url/1`, a public bucket's own URL) still hands out the
+  clean picture.
+
   Every field but `enabled` and `dimensions` changes the pixels of a
   watermarked size and is part of its spec hash (`hash_text/1`), so a change
   remakes exactly the sizes that carry it, through the reconciler.
@@ -49,6 +61,7 @@ defmodule PhoenixKit.Modules.Storage.Watermark do
   use Ecto.Schema
   import Ecto.Changeset
 
+  alias PhoenixKit.Modules.Storage.VariantNaming
   alias PhoenixKit.Settings
   alias PhoenixKit.Utils.Routes
 
@@ -192,6 +205,50 @@ defmodule PhoenixKit.Modules.Storage.Watermark do
 
   def for_size(%__MODULE__{} = watermark, %{name: name}), do: for_size(watermark, name)
   def for_size(_watermark, _size), do: nil
+
+  @doc """
+  Of a file's `variants` (maps with `:variant_name` and `:width`, as
+  `Storage.list_image_set_variants/1` builds them), the ones a responsive
+  image may offer while the file's set has `watermark`.
+
+  With no watermark on, all of them. With one on, never the original (it is
+  never watermarked), every size the watermark names (its other formats
+  included: `large_webp` is `large`), and a size it leaves clean only when it
+  is narrower than the narrowest watermarked one present — a clean size as
+  wide as a marked one would give the picture away without its mark. While no
+  watermarked size has been made yet, the clean sizes stay and the original
+  still does not.
+
+  By name: a watermarked size whose drawing failed (kept clean, see
+  `VariantGenerator`) is still offered, and an animation that stays animated
+  is never marked.
+  """
+  @spec public_renditions([map()], t() | nil) :: [map()]
+  def public_renditions(variants, %__MODULE__{enabled: true, dimensions: [_ | _] = names}) do
+    narrowest =
+      variants
+      |> Enum.filter(&(base_name(&1) in names and is_integer(&1.width)))
+      |> Enum.map(& &1.width)
+      |> Enum.min(fn -> nil end)
+
+    Enum.filter(variants, fn variant ->
+      case base_name(variant) do
+        "original" -> false
+        name -> name in names or narrower?(variant.width, narrowest)
+      end
+    end)
+  end
+
+  def public_renditions(variants, _watermark), do: variants
+
+  defp base_name(%{variant_name: name}) when is_binary(name),
+    do: name |> VariantNaming.parse_variant_name() |> elem(0)
+
+  defp base_name(_variant), do: nil
+
+  defp narrower?(_width, nil), do: true
+  defp narrower?(width, narrowest) when is_integer(width), do: width < narrowest
+  defp narrower?(_width, _narrowest), do: false
 
   @doc """
   The text of what changes the pixels, in a fixed order: part of the spec hash

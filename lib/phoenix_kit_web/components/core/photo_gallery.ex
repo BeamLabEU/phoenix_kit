@@ -68,7 +68,18 @@ defmodule PhoenixKitWeb.Components.Core.PhotoGallery do
       (default `src`), `:alt`, `:caption`, `:width`, `:height`;
     * a URL (a string that is not a uuid).
 
-  String keys work as well as atom keys. Files in a **private** library:
+  String keys work as well as atom keys.
+
+  **Watermarks.** When a storage file's variant set watermarks its sizes
+  (`PhoenixKit.Modules.Storage.Watermark`), the gallery never offers the
+  clean original: the lightbox's `srcset` holds the watermarked sizes (and
+  clean ones narrower than them), and `src` / `download` default to the
+  widest watermarked size instead of the original. Variants you pre-load go
+  through the same rule (`Watermark.public_renditions/2`). A `:src` or
+  `:download` you pass yourself is used as given, so do not point it at the
+  original of a watermarked file.
+
+  Files in a **private** library:
   the uuid form mints permanent URLs, which the file route refuses for a
   private file; pass `src`/`thumb` built with `Storage.authorized_url/4`.
 
@@ -79,7 +90,8 @@ defmodule PhoenixKitWeb.Components.Core.PhotoGallery do
   ## The `:actions` slot
 
   Called once per photo with a map: `:index` (0-based), `:src`, `:download`
-  (the original's URL), `:alt`, `:caption`, `:file_uuid` (nil for a URL) and
+  (the original's URL; for a watermarked file the widest watermarked
+  size's), `:alt`, `:caption`, `:file_uuid` (nil for a URL) and
   `:item` (the entry as you passed it). Only the current photo's bar is
   shown. The lightbox's own close button stays at the end of the bar.
   """
@@ -91,6 +103,7 @@ defmodule PhoenixKitWeb.Components.Core.PhotoGallery do
   alias Phoenix.LiveView.JS
   alias PhoenixKit.Modules.Shared.Components.ImageSet
   alias PhoenixKit.Modules.Storage
+  alias PhoenixKit.Modules.Storage.{VariantNaming, VariantSets, Watermark}
 
   @uuid ~r/\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/i
 
@@ -357,6 +370,8 @@ defmodule PhoenixKitWeb.Components.Core.PhotoGallery do
 
     variants = load_variants(missing_variants)
     alts = load_alts(missing_alts)
+    watermarks = preloaded_watermarks(entries)
+    entries = Enum.map(entries, &watermark_safe(&1, watermarks))
 
     entries
     |> Enum.with_index()
@@ -436,7 +451,9 @@ defmodule PhoenixKitWeb.Components.Core.PhotoGallery do
   defp original_item(%{src: src} = item) when map_size(item) == 1, do: src
   defp original_item(item), do: item
 
-  # The original's URL, else the widest variant's.
+  # The original's URL, else the widest variant's (the primary format on a
+  # tie). A file whose set watermarks its sizes has no original in its list
+  # (`Watermark.public_renditions/2`), so this is its widest watermarked size.
   defp original_url([]), do: nil
 
   defp original_url(variants) do
@@ -445,9 +462,38 @@ defmodule PhoenixKitWeb.Components.Core.PhotoGallery do
         url
 
       nil ->
-        variants |> Enum.max_by(&(&1.width || 0)) |> Map.get(:url)
+        variants |> Enum.max_by(&{&1.width || 0, primary_format?(&1)}) |> Map.get(:url)
     end
   end
+
+  defp primary_format?(%{variant_name: name}) when is_binary(name),
+    do: if(elem(VariantNaming.parse_variant_name(name), 1) == nil, do: 1, else: 0)
+
+  defp primary_format?(_variant), do: 0
+
+  # Variants the caller loaded itself (`:variants`) go through the same
+  # watermark rule as the ones loaded here, so a list built before it, or by
+  # other code, cannot put a watermarked file's clean original in the
+  # lightbox. One query for every such file.
+  defp preloaded_watermarks(entries) do
+    case for(%{file_uuid: uuid, variants: [_ | _]} <- entries, uuid != nil, uniq: true, do: uuid) do
+      [] -> %{}
+      uuids -> VariantSets.watermarks_for_files(uuids)
+    end
+  rescue
+    _ -> %{}
+  catch
+    :exit, _ -> %{}
+  end
+
+  defp watermark_safe(%{file_uuid: uuid, variants: [_ | _] = variants} = entry, watermarks)
+       when is_map_key(watermarks, uuid),
+       do: %{
+         entry
+         | variants: Watermark.public_renditions(variants, Map.fetch!(watermarks, uuid))
+       }
+
+  defp watermark_safe(entry, _watermarks), do: entry
 
   defp load_variants([]), do: %{}
 

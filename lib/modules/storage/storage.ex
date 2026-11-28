@@ -143,6 +143,7 @@ defmodule PhoenixKit.Modules.Storage do
   alias PhoenixKit.Modules.Storage.VariantGenerator
   alias PhoenixKit.Modules.Storage.VariantSet
   alias PhoenixKit.Modules.Storage.VariantSets
+  alias PhoenixKit.Modules.Storage.Watermark
   alias PhoenixKit.Modules.Storage.Workers.ReconcileJob
   alias PhoenixKit.Settings
   alias PhoenixKit.Utils.FileHash
@@ -6752,31 +6753,27 @@ defmodule PhoenixKit.Modules.Storage do
   Returns variant data for building an `<.image_set>` `<picture>` element.
 
   Returns a list of maps with `:variant_name`, `:mime_type`, `:width`, and `:url`
-  for all completed image instances of the given file.
+  for the completed image instances of the given file.
+
+  When the file's variant set has a watermark on
+  (`PhoenixKit.Modules.Storage.Watermark`), the clean original is left out,
+  and so is a clean size as wide as a watermarked one
+  (`Watermark.public_renditions/2`): a responsive image built from this list
+  never hands a wide or high-DPI screen the unmarked picture.
   """
   def list_image_set_variants(file_uuid) when is_binary(file_uuid) do
-    repo = repo()
-
-    FileInstance
-    |> where([fi], fi.file_uuid == ^file_uuid)
-    |> where([fi], fi.processing_status == "completed")
-    |> where([fi], like(fi.mime_type, ^"image/%"))
-    |> repo.all()
-    |> Enum.map(fn fi ->
-      %{
-        variant_name: fi.variant_name,
-        mime_type: fi.mime_type,
-        width: fi.width,
-        height: fi.height,
-        url: URLSigner.signed_url(file_uuid, fi.variant_name, locale: :none, version: fi)
-      }
-    end)
+    file_uuid
+    |> List.wrap()
+    |> list_image_set_variants_for_files()
+    |> Map.get(file_uuid, [])
   end
 
   @doc """
   Bulk version of `list_image_set_variants/1` for multiple files.
 
-  Returns a map of `%{file_uuid => [variant_maps]}`. Uses a single DB query.
+  Returns a map of `%{file_uuid => [variant_maps]}`, the watermark rule of
+  `list_image_set_variants/1` included. Two queries whatever the number of
+  files: the instances, and the watermark of each file's set.
   """
   def list_image_set_variants_for_files(file_uuids) when is_list(file_uuids) do
     if file_uuids == [] do
@@ -6784,19 +6781,26 @@ defmodule PhoenixKit.Modules.Storage do
     else
       repo = repo()
 
-      FileInstance
-      |> where([fi], fi.file_uuid in ^file_uuids)
-      |> where([fi], fi.processing_status == "completed")
-      |> where([fi], like(fi.mime_type, ^"image/%"))
-      |> repo.all()
-      |> Enum.group_by(& &1.file_uuid, fn fi ->
-        %{
-          variant_name: fi.variant_name,
-          mime_type: fi.mime_type,
-          width: fi.width,
-          height: fi.height,
-          url: URLSigner.signed_url(fi.file_uuid, fi.variant_name, locale: :none, version: fi)
-        }
+      by_file =
+        FileInstance
+        |> where([fi], fi.file_uuid in ^file_uuids)
+        |> where([fi], fi.processing_status == "completed")
+        |> where([fi], like(fi.mime_type, ^"image/%"))
+        |> repo.all()
+        |> Enum.group_by(&to_string(&1.file_uuid), fn fi ->
+          %{
+            variant_name: fi.variant_name,
+            mime_type: fi.mime_type,
+            width: fi.width,
+            height: fi.height,
+            url: URLSigner.signed_url(fi.file_uuid, fi.variant_name, locale: :none, version: fi)
+          }
+        end)
+
+      watermarks = VariantSets.watermarks_for_files(Map.keys(by_file))
+
+      Map.new(by_file, fn {uuid, variants} ->
+        {uuid, Watermark.public_renditions(variants, Map.get(watermarks, uuid))}
       end)
     end
   end

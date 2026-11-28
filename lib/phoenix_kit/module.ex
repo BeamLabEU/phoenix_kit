@@ -901,11 +901,15 @@ defmodule PhoenixKit.Module do
   variant, the info and unedited endpoints, the image tiles), for every
   registered module, switched on or off.
 
-  Answers `:allow` (no objection: served as without a guard), `:private`
-  (this person may see it: served `private, no-store`, never as a redirect to
-  a bucket URL) or `:deny` (the 404 a missing file gets). Any `:deny` of any
-  guard wins. Answer `:allow` fast for a file that is not this module's. A
-  raise or any other answer is a `:deny`. A module with no files of its own
+  Answers `:allow` (no objection: served as without a guard, `public` cache
+  headers included, so a shared cache serves that response to everyone),
+  `:private` (this person may see it: served `private, no-store`, never as a
+  redirect to a bucket URL) or `:deny` (the 404 a missing file gets). Any
+  `:deny` of any guard wins. ⚠️ `:allow` means public to all: a file this
+  guard denies to anyone is answered `:private`, never `:allow`, to everyone
+  it lets through (its owner and the staff who manage it included). Answer
+  `:allow` fast for a file that is not this module's. A raise or any other
+  answer is a `:deny`. A module with no files of its own
   to protect skips the callback; one that must compile against an older core
   defines it without `@impl`.
   """

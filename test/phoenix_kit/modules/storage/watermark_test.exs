@@ -83,6 +83,55 @@ defmodule PhoenixKit.Modules.Storage.WatermarkTest do
     end
   end
 
+  describe "public_renditions/2" do
+    defp v(name, width), do: %{variant_name: name, width: width, url: "/f/#{name}"}
+
+    defp names(variants), do: Enum.map(variants, & &1.variant_name)
+
+    defp variants do
+      [
+        v("original", 4000),
+        v("original_webp", 4000),
+        v("large", 1600),
+        v("large_webp", 1600),
+        v("medium", 800),
+        v("thumbnail", 150),
+        v("wide", 2400)
+      ]
+    end
+
+    test "with no watermark on, everything" do
+      assert Watermark.public_renditions(variants(), nil) == variants()
+      off = watermark!(%{"enabled" => "false", "dimensions" => ["large"]})
+      assert Watermark.public_renditions(variants(), off) == variants()
+    end
+
+    test "on: never the original, every format of a marked size, clean sizes narrower than it" do
+      on = watermark!(%{"enabled" => "true", "text" => "x", "dimensions" => ["large"]})
+
+      assert names(Watermark.public_renditions(variants(), on)) ==
+               ["large", "large_webp", "medium", "thumbnail"]
+    end
+
+    test "the narrowest marked size bounds the clean ones" do
+      on = watermark!(%{"enabled" => "true", "text" => "x", "dimensions" => ["medium", "large"]})
+
+      assert names(Watermark.public_renditions(variants(), on)) ==
+               ["large", "large_webp", "medium", "thumbnail"]
+
+      on = watermark!(%{"enabled" => "true", "text" => "x", "dimensions" => ["thumbnail"]})
+      assert names(Watermark.public_renditions(variants(), on)) == ["thumbnail"]
+    end
+
+    test "before a marked size is made, the clean sizes but never the original" do
+      on = watermark!(%{"enabled" => "true", "text" => "x", "dimensions" => ["large"]})
+      pending = Enum.reject(variants(), &String.starts_with?(&1.variant_name, "large"))
+
+      assert names(Watermark.public_renditions(pending, on)) == ["medium", "thumbnail", "wide"]
+      assert Watermark.public_renditions([v("original", 4000)], on) == []
+    end
+  end
+
   describe "spec hash" do
     test "a size without a watermark keeps its old hash; one with it gets another, by its look" do
       size = %Dimension{name: "large", width: 1200, quality: 85, format: "jpg"}

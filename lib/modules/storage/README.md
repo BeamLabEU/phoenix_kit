@@ -526,6 +526,17 @@ stops serving them, and the ones made stay stored.
   rule of `Libraries.user_or_hidden_among/1`), since its pixels go into public
   renditions: refused when saved, and again when drawn (then the clean rendition
   and a logged `logo_refused`). Admin: the Watermark card of a rendition profile.
+  ⚠️ **The watermark only helps if the clean original is not handed out.**
+  `Storage.list_image_set_variants/1` and `list_image_set_variants_for_files/1`
+  (so `<.image_set>`, `<.photo_gallery>` and the media gallery) leave out the
+  original and any clean size as wide as a watermarked one
+  (`Watermark.public_renditions/2`, the set read in one query per list by
+  `VariantSets.watermarks_for_files/1`), and the gallery's `src`/`download`
+  default to the widest watermarked size. Nothing else does: a URL of the
+  original you build yourself (`URLSigner.signed_url(uuid, "original")`,
+  `Storage.get_public_url/1`, a public bucket's object URL) is the clean
+  picture, and a `/file/.../original/...` URL already handed out keeps working.
+  The rule goes by name, so a size whose drawing failed is offered clean.
 - **Cropping around the subject** (V210, `Storage.FocalPoint`). A fixed image
   rendition (a box the photo is scaled to fill and cropped to) has a
   `crop_mode`: `center` (the default: every existing rendition) or `focus`, which
@@ -849,8 +860,13 @@ job, never a LiveView event handler.
   or a module's optional `file_access_guard/2` callback, is asked by
   `/file/...` (every variant), the info and unedited endpoints and the tiles.
   It answers `:allow`, `:private` (served `private, no-store`, never redirected
-  to a bucket URL) or `:deny` (the 404 of a missing file). Contract:
-  `PhoenixKit.Modules.Storage.AccessGuard`.
+  to a bucket URL) or `:deny` (the 404 of a missing file). ⚠️ `:allow` is
+  served with the usual `public` cache headers, so a CDN hands that response
+  to everyone: a file a guard denies to anyone is `:private`, never `:allow`,
+  for everyone it lets through (staff and owner included). `/file/...` and the
+  tiles check the URL's token before asking (a bad token is the 401 whether or
+  not a guard would deny); info and unedited check the signed-in user first.
+  Contract: `PhoenixKit.Modules.Storage.AccessGuard`.
 - **The fetch never reaches the server's own network.**
   `Storage.RemoteFetch.download/2` allows https only (`allow_http:`), ports
   80/443 (`allowed_ports:`), resolves the host once, requires every address

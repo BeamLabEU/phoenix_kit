@@ -311,6 +311,41 @@ defmodule PhoenixKit.Modules.Storage.VariantSets do
 
   def watermark_for(_set, _dimension), do: nil
 
+  @doc """
+  The watermark of the set each of `file_uuids` is made with (its library's
+  set, the Default when the library names none or its own is gone), as
+  `%{file_uuid => Watermark.t() | nil}`: one query for a page of files. A file
+  that is not found is left out.
+
+  What `Storage.list_image_set_variants/1` and
+  `Storage.list_image_set_variants_for_files/1` read to leave the clean
+  original out of a responsive image (`Watermark.public_renditions/2`).
+  """
+  @spec watermarks_for_files([term()]) :: %{String.t() => Watermark.t() | nil}
+  def watermarks_for_files(file_uuids) when is_list(file_uuids) do
+    case file_uuids |> Enum.flat_map(&List.wrap(cast(&1))) |> Enum.uniq() do
+      [] ->
+        %{}
+
+      uuids ->
+        from(f in StorageFile,
+          left_join: l in Library,
+          on: l.uuid == coalesce(f.library_uuid, type(^Libraries.media_uuid(), UUIDv7)),
+          left_join: s in VariantSet,
+          on: s.uuid == l.variant_set_uuid,
+          left_join: d in VariantSet,
+          on: d.uuid == type(^@default_uuid, UUIDv7),
+          where: f.uuid in ^uuids,
+          select: {f.uuid, s.uuid, s.watermark, d.watermark}
+        )
+        |> repo().all()
+        |> Map.new(fn
+          {uuid, nil, _own, default} -> {to_string(uuid), default}
+          {uuid, _set, own, _default} -> {to_string(uuid), own}
+        end)
+    end
+  end
+
   # An enabled watermark's logo must be one the site may show to anyone
   # (`watermark_logo/1`): its pixels go into public renditions.
   defp validate_watermark_logo(

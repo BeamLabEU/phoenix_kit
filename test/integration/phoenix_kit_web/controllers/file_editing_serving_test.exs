@@ -43,6 +43,15 @@ defmodule PhoenixKitWeb.FileEditingServingTest do
     do: @moduletag(skip: "ImageMagick (convert, identify) is not installed")
 
   @buckets_cache :phoenix_kit_buckets_cache
+
+  defmodule DenyGuard do
+    @moduledoc false
+    def access(file, _conn) do
+      send(self(), {:guard_asked, file.uuid})
+      :deny
+    end
+  end
+
   @job_worker "PhoenixKit.Modules.Storage.ApplyImageEditJob"
 
   setup %{tmp_dir: tmp} do
@@ -330,6 +339,24 @@ defmodule PhoenixKitWeb.FileEditingServingTest do
                  ~s|attachment; filename="photo (unedited).jpg"|
                ]
       end
+    end
+
+    # The file access guards (`AccessGuard`) are asked here too, after the
+    # signed-in user: a `:deny` is the 404 of a missing file, even for the
+    # file's owner, who may edit it.
+    test "is a 404 when a file access guard denies the file", ctx do
+      Application.put_env(:phoenix_kit, :file_access_guard, {__MODULE__.DenyGuard, :access})
+      on_exit(fn -> Application.delete_env(:phoenix_kit, :file_access_guard) end)
+
+      conn = unedited(ctx.edited.uuid, ctx.owner)
+      assert conn.status == 404
+      assert header(conn, "cache-control") == ["private, no-store"]
+      assert_received {:guard_asked, uuid}
+      assert uuid == ctx.edited.uuid
+
+      # Without a user nothing reaches the guard: the 401 comes first.
+      assert unedited(ctx.edited.uuid, nil).status == 401
+      refute_received {:guard_asked, _}
     end
 
     test "is a 404 for anyone else, and for a file with none", ctx do

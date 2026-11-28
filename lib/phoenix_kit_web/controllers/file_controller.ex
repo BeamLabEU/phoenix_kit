@@ -63,8 +63,12 @@ defmodule PhoenixKitWeb.FileController do
       "File or variant not found"
   """
   def show(conn, %{"file_uuid" => file_uuid, "variant" => variant, "token" => token} = params) do
-    with {:ok, file, access} <- servable_file(conn, file_uuid),
-         :ok <- verify_file_token(file, variant, token) do
+    # The token before the guards (as the tiles do): a stranger with a wrong
+    # token never makes a host's guard run, and a wrong token is the same
+    # 401 for a file a guard denies as for any other.
+    with {:ok, file} <- readable_file(conn, file_uuid),
+         :ok <- verify_file_token(file, variant, token),
+         {:ok, access} <- guarded_access(file, conn) do
       if ImageEditing.edit_in_progress?(file) do
         serve_edit_placeholder(conn, file)
       else
@@ -305,13 +309,22 @@ defmodule PhoenixKitWeb.FileController do
   # `get_servable_file/2` with the file access guards' answer
   # (`PhoenixKit.Modules.Storage.AccessGuard`): `:deny` is the same 404 a
   # missing file gets, asked last so a guard never sees a file this route
-  # would not serve anyway.
+  # would not serve anyway. `info/2` and `unedited/2` reach it after the
+  # signed-in user is checked; `show/2` asks `guarded_access/2` itself, after
+  # the URL's token.
   defp servable_file(conn, file_uuid) do
-    with {:ok, file} <- readable_file(conn, file_uuid) do
-      case AccessGuard.check(file, conn) do
-        :deny -> {:error, :not_found}
-        access -> {:ok, file, access}
-      end
+    with {:ok, file} <- readable_file(conn, file_uuid),
+         {:ok, access} <- guarded_access(file, conn) do
+      {:ok, file, access}
+    end
+  end
+
+  # The file access guards' answer (`AccessGuard`) for `/file/...`, info,
+  # unedited and the tiles: `:deny` is the same 404 a missing file gets.
+  defp guarded_access(file, conn) do
+    case AccessGuard.check(file, conn) do
+      :deny -> {:error, :not_found}
+      access -> {:ok, access}
     end
   end
 
@@ -913,20 +926,11 @@ defmodule PhoenixKitWeb.FileController do
           if file.status == "trashed" and
                not authorize_trashed_read(conn.assigns[:phoenix_kit_current_user], file),
              do: {:error, :not_found},
-             else: guarded_tile_access(file, conn)
+             else: guarded_access(file, conn)
         else
           false -> {:error, :not_found}
           error -> error
         end
-    end
-  end
-
-  # The file access guards' answer for a tile (`AccessGuard`), asked last
-  # like `/file/...`'s: `:deny` is the same 404.
-  defp guarded_tile_access(file, conn) do
-    case AccessGuard.check(file, conn) do
-      :deny -> {:error, :not_found}
-      access -> {:ok, access}
     end
   end
 

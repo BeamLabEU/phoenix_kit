@@ -30,8 +30,12 @@ defmodule PhoenixKit.Modules.Storage.AccessGuard do
 
   It answers one of:
 
-    * `:allow` — no objection: the file is served exactly as without a guard
-      (shared caches may keep a public file);
+    * `:allow` — no objection: the file is served exactly as without a guard,
+      which for an ordinary file means `cache-control: public, …` (`/file/...`
+      up to `public, max-age=31536000, immutable` for a versioned URL, the
+      tiles `public, max-age=31536000, immutable`), possibly a redirect to a
+      bucket URL. A CDN or proxy in front of the site keeps that response and
+      hands it to **everyone** who asks for the same URL;
     * `:private` — this person may see it, but it is not for everyone: it is
       served with `cache-control: private, no-store` and through the app,
       never as a redirect to a bucket URL;
@@ -43,6 +47,31 @@ defmodule PhoenixKit.Modules.Storage.AccessGuard do
   `file.uuid` on an index, not a scan); it runs inside the request, once per
   file response (each thumbnail of a page is one).
 
+  ## `:allow` means public to all
+
+  A file's URL is the same for every caller (the token names the file and the
+  size, not the person), so the first `:allow` response a shared cache sees
+  is the one it serves to the next visitor, signed in or not. ⚠️ A file your
+  guard answers `:deny` to anyone must be answered `:private` — never
+  `:allow` — to **everyone** it lets through: its owner, the staff who manage
+  it, a member of its audience. Answer `:allow` only for a file you would
+  serve to anonymous visitors anyway (or one that is not yours at all).
+
+      def access(file, conn) do
+        scope = conn.assigns[:phoenix_kit_current_scope]
+
+        case MyApp.Posts.protected_post_for_file(file.uuid) do
+          # Not a protected post's picture: no objection.
+          nil -> :allow
+          # Protected: never :allow, not even for its author.
+          post -> if MyApp.Posts.can_view?(post, scope), do: :private, else: :deny
+        end
+      end
+
+  The kit cannot catch a guard that breaks this rule: it sees one request at a
+  time, and a guard that answers `:allow` here and `:deny` for another
+  person looks like any other `:allow`.
+
   ## What is guarded
 
   `GET /file/:uuid/:variant/:token` (the original and every variant,
@@ -53,10 +82,11 @@ defmodule PhoenixKit.Modules.Storage.AccessGuard do
 
   The kit's own screens load files through the same route: the media browser's
   thumbnails, the media pickers, the image editor. A guard that denies by file
-  ("this picture belongs to a protected post") must still answer `:allow` or
-  `:private` to the people who manage it (for instance a scope that holds
-  `media`, `PhoenixKit.Users.Auth.Scope.has_module_access?/2`), or their
-  thumbnails turn into 404s.
+  ("this picture belongs to a protected post") must still let the people who
+  manage it through (for instance a scope that holds `media`,
+  `PhoenixKit.Users.Auth.Scope.has_module_access?/2`), or their thumbnails
+  turn into 404s — and, the file being denied to others, it lets them through
+  with `:private`, never `:allow` (see above).
 
   Not guarded: a file in a public bucket reached at the bucket's own URL.
   `Storage.get_public_url/1`, `Storage.get_public_url_by_uuid/1,2`, the
