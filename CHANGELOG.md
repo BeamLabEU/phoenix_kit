@@ -1,4 +1,4 @@
-## Unreleased
+## 3.10.0 - 2026-11-28
 
 Two migrations, V237 (a watermark on variant sets) and V238 (a per-key API rate limit):
 `mix phoenix_kit.update` runs them (`--migrate-only` runs only the database steps). On upgrade:
@@ -261,7 +261,8 @@ and etcher to the floors this release needs.
   setup link every boot logs while no active Owner exists (`/users/register?setup=TOKEN` under
   the `url_prefix`; only its hash is stored, and each boot replaces it), or by a registration on
   a dev server from a loopback client at `localhost` (the TCP peer and any forwarded address
-  must be loopback; the LiveView doors need `:peer_data` in the endpoint's `connect_info`).
+  must be loopback; the LiveView doors need both `:peer_data` and `:x_headers` in the socket's
+  `connect_info`, a missing list reads as not local).
   `:token` drops the dev case, `:open` brings
   back the old behaviour. While there is no Owner the kit's registration form, magic-link
   registration and OAuth sign-up refuse a registration without that proof (no account is
@@ -325,7 +326,8 @@ and etcher to the floors this release needs.
   `/de//evil.com` into `//evil.com` (a protocol-relative URL) on a root-mounted kit with a
   prefixless primary, and the menus rendered it as a link. A leading run of `/` or `\` now
   collapses to one, there and in `Routes.domain_page_path/2`, and the menus keep only a local
-  result.
+  result. ASCII control characters are dropped first (a browser strips the tab of `/\t/evil.com`
+  and lands on `//evil.com`), through the new `Routes.safe_local_path/1`.
 - **A handoff no longer outlives a revocation that commits during the redeem (3.8.0).** The
   source session was read before the new session was written, with nothing between them and a
   "sign out everywhere" or a password change. The redeem now reads it again once the new session
@@ -408,6 +410,11 @@ and etcher to the floors this release needs.
   older files beside the new ones (index mode served them all), also on a direct
   `Generator.generate_module/2` call. The cleanup leaves alone another source's file and a
   sibling group's file whose names have the numbered shape (`news` and `news-2`).
+- **A large sitemap group no longer overwrites a sibling group's chunk.** Groups `news` (over
+  50,000 URLs) and `news-2` both wrote `sitemap-…-news-2.xml`, and the index listed that one file
+  for both. A chunk takes `news-2-1` … when its plain name belongs to another group.
+- A domain sitemap no longer keeps serving the numbered chunks of an earlier, larger run (or of a
+  run before the host turned noindex); they are removed once every write of the new run succeeded.
 - **`mix phoenix_kit.update` no longer writes before it refuses, and honours `--dry-run`.** A
   database below the release's floor is refused right after the database check; a refused run
   used to edit `config.exs` and write module migrations first. When `config.exs` lacked the
@@ -416,6 +423,14 @@ and etcher to the floors this release needs.
   migration (it used to write a stray file and raise a bare `BelowFloorError`). `--dry-run` lists
   and skips the steps after Igniter, and the root-layout and `app.js` edits only describe their
   change. A first pass that stops says the update is unfinished.
+- **`mix phoenix_kit.update` migrates the configured repo and no longer reports success on a
+  database that is still behind.** It used the first `:ecto_repos` entry (and that repo's
+  directory) where `config :phoenix_kit, repo:` names another, and took a step-up file left in
+  `priv/repo/migrations` for one Ecto would run. It now uses the configured repo's own migrations
+  directory, and reads the version again after `ecto.migrate`: still below the chain head is an
+  error. `mix phoenix_kit.install`, `mix phoenix_kit.gen.migration`, the status listing and the
+  wrapper consolidation use the repo's migrations directory too (a nonstandard `:priv` included),
+  and a re-run of install over squashed migration files no longer adds a second initial wrapper.
 - The Oban edit of `config.exs` reports one outcome per run; an edit that would not parse is
   skipped with the file, line and surrounding lines, and listed again in the closing manual
   steps.
