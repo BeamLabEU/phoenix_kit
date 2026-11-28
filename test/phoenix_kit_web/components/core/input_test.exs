@@ -88,6 +88,21 @@ defmodule PhoenixKitWeb.Components.Core.InputTest do
   end
 
   describe "password_toggle" do
+    test "every password field is kept out of a form draft, revealed or not" do
+      assigns = %{}
+
+      doc =
+        render(~H"""
+        <.input id="pw" name="user[password]" type="password" value="" password_toggle />
+        <.input id="pw2" name="user[old]" type="password" value="" />
+        <.input id="t" name="user[name]" value="" />
+        """)
+
+      assert attr(doc, "input#pw", "data-draft-skip") != []
+      assert attr(doc, "input#pw2", "data-draft-skip") != []
+      assert attr(doc, "input#t", "data-draft-skip") == []
+    end
+
     test "puts an eye button beside the field, outside any label" do
       assigns = %{}
 

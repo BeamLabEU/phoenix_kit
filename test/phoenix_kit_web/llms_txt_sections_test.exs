@@ -44,6 +44,15 @@ defmodule PhoenixKitWeb.LlmsTxtSectionsTest do
     defp ctx_owner, do: :persistent_term.get({__MODULE__, :owner})
   end
 
+  defmodule Forever do
+    @moduledoc false
+
+    def run(_ctx) do
+      send(:persistent_term.get({__MODULE__, :owner}), {:forever_pid, self()})
+      Process.sleep(:infinity)
+    end
+  end
+
   setup do
     KeyTestSupport.start_cache_registry!()
 
@@ -64,6 +73,7 @@ defmodule PhoenixKitWeb.LlmsTxtSectionsTest do
     on_exit(fn ->
       Application.delete_env(:phoenix_kit, :llms_txt_sections)
       Application.delete_env(:phoenix_kit, :llms_txt_sections_timeout)
+      Application.delete_env(:phoenix_kit, :llms_txt_sections_ttl)
       :persistent_term.erase({Host, :owner})
     end)
 
@@ -156,7 +166,7 @@ defmodule PhoenixKitWeb.LlmsTxtSectionsTest do
     assert Process.info(self(), :message_queue_len) == {:message_queue_len, 0}
   end
 
-  test "an answer is cached per host and locale; a failure is not" do
+  test "an answer is cached per host and locale; a failure only briefly" do
     sections(:list)
     ctx = %{base_url: "https://shop.test", host: "shop.test", locale: "en"}
 
@@ -174,10 +184,43 @@ defmodule PhoenixKitWeb.LlmsTxtSectionsTest do
     capture_log(fn ->
       assert LlmsTxt.host_sections(other) == nil
       sections(:list)
-      assert is_binary(LlmsTxt.host_sections(other))
+      # Backed off: the callback is not asked again right after a failure
+      assert LlmsTxt.host_sections(other) == nil
     end)
 
+    refute_received :called
+  end
+
+  test "a failure is asked again once the back-off (capped by the TTL) is over" do
+    Application.put_env(:phoenix_kit, :llms_txt_sections_ttl, 30)
+    sections(:raises)
+    ctx = %{base_url: "https://shop.test", host: "retry.test", locale: "en"}
+
+    capture_log(fn -> assert LlmsTxt.host_sections(ctx) == nil end)
+    sections(:list)
+    Process.sleep(60)
+    assert is_binary(LlmsTxt.host_sections(ctx))
     assert_received :called
+  end
+
+  test "a callback outlives no request: it ends itself after the deadline" do
+    Application.put_env(:phoenix_kit, :llms_txt_sections, {__MODULE__.Forever, :run})
+    Application.put_env(:phoenix_kit, :llms_txt_sections_timeout, 20)
+    :persistent_term.put({__MODULE__.Forever, :owner}, self())
+    on_exit(fn -> :persistent_term.erase({__MODULE__.Forever, :owner}) end)
+    ctx = %{base_url: "https://shop.test", host: "orphan.test", locale: "en"}
+
+    # The request process dies while it waits, so it never kills the callback
+    {caller, caller_ref} =
+      spawn_monitor(fn -> LlmsTxt.host_sections(ctx) end)
+
+    assert_receive {:forever_pid, callback}, 1_000
+    callback_ref = Process.monitor(callback)
+    Process.exit(caller, :kill)
+    assert_receive {:DOWN, ^caller_ref, :process, ^caller, :killed}
+
+    # Its own deadline (timeout + 1 s) ends it
+    assert_receive {:DOWN, ^callback_ref, :process, ^callback, :killed}, 2_000
   end
 
   test "a value that is not {module, function} is ignored with a warning" do

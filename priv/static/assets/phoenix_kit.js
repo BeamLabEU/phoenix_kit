@@ -9441,6 +9441,12 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
     if (SKIP_TYPES.indexOf(type) !== -1) return false;
     if (el.name.charAt(0) === "_" || /csrf/i.test(el.name)) return false;
     if (el.hasAttribute && el.hasAttribute("data-draft-skip")) return false;
+    // A password shown through a reveal button reads as type="text"; the
+    // autocomplete hint and the toggle that points at it still name it.
+    var auto = String((el.getAttribute && el.getAttribute("autocomplete")) || "").toLowerCase();
+    if (/(^|\s)(current-password|new-password|one-time-code)(\s|$)/.test(auto)) return false;
+    if (el.id && el.ownerDocument && el.ownerDocument.querySelector &&
+        el.ownerDocument.querySelector('[data-pk-password-toggle][aria-controls="' + String(el.id).replace(/["\\]/g, "\\$&") + '"]')) return false;
     return !draftNameExcluded(el.name, exclude || []);
   }
 

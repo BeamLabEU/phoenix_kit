@@ -91,6 +91,28 @@ defmodule PhoenixKit.Modules.Sitemap.StreamingSourceTest do
     def collect(_opts), do: [UrlEntry.new(%{loc: "https://example.test/collected"})]
   end
 
+  # Groups whose slugs collide with each other's numbered shape: `news`'s
+  # second chunk would be `news-2`, which here is a group of its own.
+  defmodule GroupSource do
+    @moduledoc false
+    @behaviour Source
+
+    @impl true
+    def source_name, do: :stream_test_groups
+    @impl true
+    def enabled?, do: true
+    @impl true
+    def collect(_opts), do: []
+
+    @impl true
+    def sub_sitemaps(_opts) do
+      [
+        {"news-2", [UrlEntry.new(%{loc: "https://example.test/news-2/a"})]},
+        {"news", [UrlEntry.new(%{loc: "https://example.test/news/b"})]}
+      ]
+    end
+  end
+
   # A host source whose name has the shape of CollectSource's second chunk.
   defmodule CollectSourceTwo do
     @moduledoc false
@@ -307,6 +329,15 @@ defmodule PhoenixKit.Modules.Sitemap.StreamingSourceTest do
           do: Application.put_env(:phoenix_kit, :sitemap, sitemap),
           else: Application.delete_env(:phoenix_kit, :sitemap)
       end
+    end
+
+    test "a group's cleanup keeps a sibling group's file of its numbered shape" do
+      infos = Generator.generate_module(GroupSource, xsl_enabled: false)
+
+      assert infos |> Enum.map(& &1.filename) |> Enum.sort() ==
+               ["sitemap-stream_test_groups-news", "sitemap-stream_test_groups-news-2"]
+
+      for %{filename: name} <- infos, do: assert(FileStorage.module_exists?(name))
     end
 
     test "duplicate locs within a chunk are dropped, stream order is kept" do

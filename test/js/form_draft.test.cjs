@@ -57,6 +57,7 @@ function field(name, props) {
   const f = Object.assign({
     tagName: "INPUT", type: "text", name, value: "", disabled: false, dispatched: [],
     hasAttribute: (k) => k in attrs,
+    getAttribute: (k) => (k in attrs ? attrs[k] : null),
     dispatchEvent(e) { this.dispatched.push(e.type); },
   }, props);
   delete f.attrs;
@@ -83,6 +84,24 @@ test("which fields are kept", () => {
   assert.equal(d.eligible(field("a", { disabled: true }), []), false);
   assert.equal(d.eligible(field("a", { attrs: { "data-draft-skip": "" } }), []), false);
   assert.equal(d.eligible(field("a", { tagName: "BUTTON" }), []), false);
+});
+
+test("a revealed password (type=text) is still never kept", () => {
+  for (const auto of ["current-password", "new-password", "one-time-code", "section-x new-password"]) {
+    assert.equal(d.eligible(field("pw", { attrs: { autocomplete: auto } }), []), false, auto);
+  }
+  assert.equal(d.eligible(field("name", { attrs: { autocomplete: "name" } }), []), true);
+
+  const toggled = field("pw", {
+    id: "user_password",
+    ownerDocument: {
+      querySelector: (sel) =>
+        sel === '[data-pk-password-toggle][aria-controls="user_password"]' ? {} : null,
+    },
+  });
+  assert.equal(d.eligible(toggled, []), false, "a field a reveal button controls");
+  const plain = field("title", { id: "post_title", ownerDocument: { querySelector: () => null } });
+  assert.equal(d.eligible(plain, []), true);
 });
 
 test("exclude matches a name and the same name nested", () => {

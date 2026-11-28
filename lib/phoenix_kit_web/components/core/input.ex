@@ -144,7 +144,7 @@ defmodule PhoenixKitWeb.Components.Core.Input do
   def input(assigns), do: native_input(assigns)
 
   defp native_input(assigns) do
-    assigns = with_password_toggle(assigns)
+    assigns = assigns |> with_password_toggle() |> with_draft_skip()
     assigns = assign(assigns, :rest, describe_by_hint(assigns.rest, assigns))
 
     ~H"""
@@ -211,6 +211,14 @@ defmodule PhoenixKitWeb.Components.Core.Input do
   end
 
   defp with_password_toggle(assigns), do: assign(assigns, :password_toggle, false)
+
+  # A form draft (`FormDraft`) skips password fields by their type, but a
+  # revealed password is `type="text"` until the form is submitted: the
+  # marker keeps it out of the draft either way.
+  defp with_draft_skip(%{type: "password"} = assigns),
+    do: assign(assigns, :rest, Map.put_new(assigns.rest, :"data-draft-skip", true))
+
+  defp with_draft_skip(assigns), do: assigns
 
   # The button lies over the end of the field, beside its markup and not in it:
   # inside the icon variant's `<label>` its name would join the input's, and

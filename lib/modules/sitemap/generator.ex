@@ -453,16 +453,29 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
         end
 
       sub_maps when is_list(sub_maps) ->
-        # Per-group files; a group whose entries are not a list is streamed
+        # Per-group files; a group whose entries are not a list is streamed.
+        # Every group's own file is protected from the others' cleanup: a
+        # group `news`'s numbered shape `news-\d+` is also the bare name of a
+        # group `news-2`, which a de-duplicated slug often is.
+        groups = Enum.map(sub_maps, fn {group_name, _} -> "#{base_filename}-#{group_name}" end)
+
         sub_maps
         |> Enum.flat_map(fn
           {group_name, entries} when is_list(entries) ->
             filename = "#{base_filename}-#{group_name}"
-            build_and_save_module_files(entries, filename, xsl_style, xsl_enabled)
+            build_and_save_module_files(entries, filename, xsl_style, xsl_enabled, groups)
 
           {group_name, entries} ->
             filename = "#{base_filename}-#{group_name}"
-            write_streamed_module_files(entries, source_module, filename, xsl_style, xsl_enabled)
+
+            write_streamed_module_files(
+              entries,
+              source_module,
+              filename,
+              xsl_style,
+              xsl_enabled,
+              groups
+            )
         end)
     end
   end
@@ -498,7 +511,14 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
   #
   # A failure while reading drops every file of this name for this run, like
   # a `collect/1` that raises.
-  defp write_streamed_module_files(enumerable, source_module, filename, xsl_style, xsl_enabled) do
+  defp write_streamed_module_files(
+         enumerable,
+         source_module,
+         filename,
+         xsl_style,
+         xsl_enabled,
+         protected \\ []
+       ) do
     write = fn ->
       {last, count, infos} =
         enumerable
@@ -526,7 +546,7 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
             ])
         end
 
-      delete_other_files(filename, infos)
+      delete_other_files(filename, infos, protected)
       infos
     end
 
@@ -540,10 +560,10 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
     infos
   rescue
     error ->
-      drop_streamed_files(source_module, filename, error)
+      drop_streamed_files(source_module, filename, error, protected)
   catch
     :exit, reason ->
-      drop_streamed_files(source_module, filename, {:exit, reason})
+      drop_streamed_files(source_module, filename, {:exit, reason}, protected)
   end
 
   defp in_stream_transaction(nil, fun), do: fun.()
@@ -571,13 +591,13 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
     }
   end
 
-  defp drop_streamed_files(source_module, filename, reason) do
+  defp drop_streamed_files(source_module, filename, reason, protected) do
     Logger.warning(
       "Sitemap: Streaming source #{inspect(source_module)} failed while writing " <>
         "#{filename}.xml: #{inspect(reason)} — its files are left out of this run"
     )
 
-    delete_other_files(filename, [])
+    delete_other_files(filename, [], protected)
     []
   end
 
@@ -591,15 +611,20 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
   # `sitemap_filename/0` any string), and its `sitemap-products-2.xml` has the
   # shape of `sitemap-products`'s second chunk. Without the guard, `products`
   # shrinking to one file deleted the other source's sitemap.
-  defp delete_other_files(filename, infos) do
+  #
+  # `protected` holds the bare files of the same source's other groups, which
+  # this name's numbered shape may also match.
+  defp delete_other_files(filename, infos, protected) do
     written = MapSet.new(infos, & &1.filename)
     numbered = ~r/^#{Regex.escape(filename)}-\d+$/
+
     others = MapSet.delete(known_source_filenames(), filename)
 
     for file <- FileStorage.list_module_files(),
         file == filename or Regex.match?(numbered, file),
         not MapSet.member?(written, file),
-        not MapSet.member?(others, file) do
+        not MapSet.member?(others, file),
+        file not in protected do
       FileStorage.delete_module(file)
     end
 
@@ -633,9 +658,15 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
   end
 
   # Build urlset XML, auto-split at 50k, save files, return module_info list
-  defp build_and_save_module_files(entries, filename, xsl_style, xsl_enabled) do
+  defp build_and_save_module_files(
+         entries,
+         filename,
+         xsl_style,
+         xsl_enabled,
+         protected \\ []
+       ) do
     infos = save_module_files(entries, filename, xsl_style, xsl_enabled)
-    delete_other_files(filename, infos)
+    delete_other_files(filename, infos, protected)
     infos
   end
 

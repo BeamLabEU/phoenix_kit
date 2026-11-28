@@ -39,7 +39,9 @@ defmodule PhoenixKit.Modules.Crawlers.LlmsTxt do
   raise, a throw, an exit, a timeout or a return of another shape is logged (the
   exception's module only) and the file is served without the sections. A good
   answer is cached per `{host, locale}` for five minutes
-  (`config :phoenix_kit, llms_txt_sections_ttl:`, milliseconds), a failure is not.
+  (`config :phoenix_kit, llms_txt_sections_ttl:`, milliseconds); after a failure the
+  callback is not asked again for 30 seconds (or the TTL, if shorter), and the file is
+  served without its sections meanwhile.
   With the option unset (the default) nothing is called and the file is exactly
   as before.
   """
@@ -53,6 +55,8 @@ defmodule PhoenixKit.Modules.Crawlers.LlmsTxt do
 
   @cache :llms_txt_sections
   @default_timeout 2_000
+  # How long a failed callback is not asked again (capped by the TTL).
+  @failure_backoff 30_000
 
   @typedoc "What `llms_txt_sections` is called with."
   @type context :: %{base_url: String.t(), locale: String.t(), host: String.t()}
@@ -86,12 +90,30 @@ defmodule PhoenixKit.Modules.Crawlers.LlmsTxt do
   def host_sections(%{host: host, locale: locale} = context) do
     case Application.get_env(:phoenix_kit, :llms_txt_sections) do
       {module, function} when is_atom(module) and is_atom(function) ->
-        result =
-          Cache.remember(@cache, {host, locale}, fn -> load(module, function, context) end,
-            until: ttl()
-          )
+        failed_key = {:failed, host, locale}
 
-        if is_binary(result), do: result, else: nil
+        result =
+          if Cache.get(@cache, failed_key) do
+            # A recent failure: serve without the sections for a short while
+            # instead of making every request wait for the callback again.
+            nil
+          else
+            Cache.remember(@cache, {host, locale}, fn -> load(module, function, context) end,
+              until: ttl()
+            )
+          end
+
+        case result do
+          markdown when is_binary(markdown) ->
+            markdown
+
+          {:error, _} ->
+            Cache.put(@cache, failed_key, true, expires_in: min(ttl(), @failure_backoff))
+            nil
+
+          _none ->
+            nil
+        end
 
       nil ->
         nil
@@ -125,8 +147,13 @@ defmodule PhoenixKit.Modules.Crawlers.LlmsTxt do
     ref = make_ref()
     callers = [parent | Process.get(:"$callers", [])]
 
+    # The callback bounds its own life too: the request process may die while
+    # it waits (a closed connection), and then nobody would kill it.
+    deadline = timeout() + 1_000
+
     {pid, monitor} =
       spawn_monitor(fn ->
+        {:ok, _} = :timer.kill_after(deadline)
         Process.put(:"$callers", callers)
         send(parent, {ref, call(module, function, context)})
       end)
