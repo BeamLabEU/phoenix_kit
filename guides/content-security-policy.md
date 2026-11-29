@@ -147,6 +147,24 @@ component's own behaviour keeps working.
 A page rendered under the kit's fallback root layout (a host with no `root_layout` configured)
 loads `/assets/vendor/phoenix_kit.js` by itself when your application serves that file.
 
+### E-mail previews in `<iframe srcdoc>`
+
+A `srcdoc` document inherits the embedding page's policy, whatever its `sandbox` says, so a
+`<style>` of a previewed e-mail is refused without the page's nonce. The kit's own previews
+(Email preview, Notification messages) put it there with `PhoenixKitWeb.CSP.stamp_styles/2`,
+and a module's preview can do the same:
+
+```heex
+<iframe sandbox="" srcdoc={PhoenixKitWeb.CSP.stamp_styles(@preview_html)}></iframe>
+```
+
+Call it in that attribute only: a nonce belongs to one response, so HTML that is sent, stored
+or cached never carries one. A message with `<script`, `<svg`, `<math`, `<iframe`, `<frame`,
+`<object`, `<embed`, `<select` or `<template` anywhere in it is left unchanged and previews
+without its `<style>` rules. A LiveView in a live session of your own needs the two options
+above, or a patched preview loses the nonce. A style sheet or font from an origin your policy
+does not allow stays blocked in the preview.
+
 ### Styles and scripts the bundle creates
 
 `phoenix_kit.js` and `phoenix_kit_admin.js` also insert `<style>` elements after the page has

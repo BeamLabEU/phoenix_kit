@@ -7,6 +7,7 @@ defmodule PhoenixKitWeb.Live.Settings.NotificationMessagesTest do
 
   use PhoenixKitWeb.ConnCase, async: false
 
+  alias PhoenixKit.Modules.Languages
   alias PhoenixKit.Notifications.Messages
   alias PhoenixKit.Notifications.Push
   alias PhoenixKit.Notifications.Types
@@ -236,5 +237,50 @@ defmodule PhoenixKitWeb.Live.Settings.NotificationMessagesTest do
     })
 
     assert Messages.entry(type, "email", "en") == nil
+  end
+
+  @tag :tmp_dir
+  test "the preview's <style> has the page's nonce, after a language switch too", %{
+    conn: conn,
+    tmp_dir: root
+  } do
+    nonce = "n0nceForThisPage"
+    dir = Path.join(root, "notification")
+    File.mkdir_p!(dir)
+    File.write!(Path.join(dir, "html.en.html"), "<style>.english{}</style><p>x</p>")
+    File.write!(Path.join(dir, "html.es.html"), "<style>.spanish{}</style><p>y</p>")
+    previous = Application.fetch_env(:phoenix_kit, :template_paths)
+    Application.put_env(:phoenix_kit, :template_paths, [root])
+    Application.put_env(:phoenix_kit, :csp_nonce_assign_key, :csp_nonce)
+
+    on_exit(fn ->
+      Application.delete_env(:phoenix_kit, :csp_nonce_assign_key)
+
+      case previous do
+        {:ok, paths} -> Application.put_env(:phoenix_kit, :template_paths, paths)
+        :error -> Application.delete_env(:phoenix_kit, :template_paths)
+      end
+    end)
+
+    {:ok, _} = Languages.enable_system()
+    {:ok, _} = Languages.add_language("es-ES")
+    _ = Languages.enable_language("es-ES")
+
+    conn = conn |> editor() |> Plug.Conn.assign(:csp_nonce, nonce)
+    {:ok, view, _} = live(conn, @path <> "?type=*&channel=email&lang=en")
+
+    nonced = fn class ->
+      ~s|iframe#notification-messages-preview-html[srcdoc*='<style nonce="#{nonce}">.#{class}{}']|
+    end
+
+    assert has_element?(view, nonced.("english"))
+
+    render_patch(view, @path <> "?type=*&channel=email&lang=es-ES")
+    assert has_element?(view, nonced.("spanish"))
+
+    # Only the rendered attribute carries the nonce, never the previewed message.
+    %{preview: preview} = :sys.get_state(view.pid).socket.assigns
+    assert preview.html =~ "<style>.spanish{}</style>"
+    refute preview.html =~ nonce
   end
 end
