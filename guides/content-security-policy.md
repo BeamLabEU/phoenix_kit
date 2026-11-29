@@ -158,7 +158,8 @@ and a module's preview can do the same:
 <iframe sandbox="" srcdoc={PhoenixKitWeb.CSP.stamp_styles(@preview_html)}></iframe>
 ```
 
-Call it in that attribute only: a nonce belongs to one response, so HTML that is sent, stored
+The page's nonce is written first on every `<style>`, so it overrides a nonce the message
+brought. Call it in that attribute only: a nonce belongs to one response, so HTML that is sent, stored
 or cached never carries one. A message with `<script`, `<svg`, `<math`, `<iframe`, `<frame`,
 `<object`, `<embed`, `<select` or `<template` anywhere in it is left unchanged and previews
 without its `<style>` rules. A LiveView in a live session of your own needs the two options
