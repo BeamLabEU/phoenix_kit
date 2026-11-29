@@ -191,8 +191,11 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Controller do
       params["style"] == "html.css" ->
         serve_css_file(conn, "sitemap-html.css")
 
-      css_style(params["style"]) ->
-        serve_css_file(conn, "sitemap-#{css_style(params["style"])}.css")
+      name = css_style(params["style"]) ->
+        serve_css_file(conn, "sitemap-#{name}.css")
+
+      css_request?(params["style"]) ->
+        send_plain_error(conn, 404, "Stylesheet not found")
 
       params["style"] in @valid_xsl_styles ->
         serve_xsl_file(conn, "sitemap-#{params["style"]}.xsl")
@@ -211,8 +214,11 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Controller do
       hidden?() ->
         send_plain_error(conn, 404, "Stylesheet not found")
 
-      css_style(params["style"]) ->
-        serve_css_file(conn, "sitemap-index-#{css_style(params["style"])}.css")
+      name = css_style(params["style"]) ->
+        serve_css_file(conn, "sitemap-index-#{name}.css")
+
+      css_request?(params["style"]) ->
+        send_plain_error(conn, 404, "Stylesheet not found")
 
       params["style"] in @valid_xsl_styles ->
         serve_xsl_file(conn, "sitemap-index-#{params["style"]}.xsl")
@@ -434,6 +440,13 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Controller do
   end
 
   defp css_style(_style), do: nil
+
+  # A name ending in `.css` that is none of ours: `404`, not the default XSL that an
+  # unknown style gets.
+  defp css_request?(style) when is_binary(style),
+    do: style |> String.downcase() |> String.ends_with?(".css")
+
+  defp css_request?(_style), do: false
 
   # A link in the page an XSL file produces resolves against the sitemap file, not against
   # the XSL, so the XSL names its CSS file by an absolute path: under the URL prefix, where

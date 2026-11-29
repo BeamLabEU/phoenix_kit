@@ -46,7 +46,10 @@ defmodule PhoenixKitWeb.CSPInlineTagsTest do
   # The sitemap in a browser: the HTML page is cached and the XSL files are static, so
   # neither can carry a nonce. Their styles are CSS files the sitemap controller serves.
   test "the sitemap's XSL files carry no inline style, each links to its CSS file" do
-    for path <- Path.wildcard("priv/static/assets/sitemap*.xsl") do
+    paths = Path.wildcard("priv/static/assets/sitemap*.xsl")
+    assert length(paths) == 4
+
+    for path <- paths do
       xsl = File.read!(path)
 
       refute xsl =~ ~r/<style\b/, path

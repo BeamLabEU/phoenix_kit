@@ -47,14 +47,18 @@ defmodule PhoenixKitWeb.SitemapStylesheetsTest do
     end
   end
 
-  test "an unknown name with .css is not served as CSS", %{conn: conn} do
+  test "a .css name that is none of ours answers 404, not the default XSL", %{conn: conn} do
     for path <- [
           "/assets/sitemap/other.css",
           "/assets/sitemap/table.css.css",
+          "/assets/sitemap/TABLE.CSS",
           "/assets/sitemap-index/html.css"
         ] do
-      refute conn |> get(path) |> css_type?(), path
+      assert get(conn, path).status == 404, path
     end
+
+    # An unknown style without .css still gets the table XSL, as before.
+    assert conn |> get("/assets/sitemap/other") |> xsl_type?()
   end
 
   test "the HTML sitemap links to its CSS file and carries no inline style", %{conn: conn} do
@@ -72,6 +76,10 @@ defmodule PhoenixKitWeb.SitemapStylesheetsTest do
       assert css.status == 200
       assert css_type?(css)
       assert css.resp_body =~ ".card-body"
+      # One backslash: in a CSS file two would be an escaped backslash followed by an
+      # unknown pseudo-class, and the two-column rule would be dropped.
+      assert css.resp_body =~ ~S(.md\:grid-cols-2 {)
+      refute css.resp_body =~ ~S(\\)
     end
   end
 end
