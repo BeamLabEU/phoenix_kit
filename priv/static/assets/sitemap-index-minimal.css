@@ -1,0 +1,14 @@
+/* The styles of sitemap-index-minimal.xsl: a file of their own, so the page they style needs no inline
+   style block, which a Content-Security-Policy with a nonce blocks. */
+body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; margin: 2rem; background: #f8fafc; color: #1e293b; }
+h1 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+.info { color: #64748b; margin-bottom: 1.5rem; font-size: 14px; }
+ul { list-style: none; padding: 0; }
+li { padding: 6px 0; border-bottom: 1px solid #e2e8f0; }
+li:last-child { border-bottom: none; }
+a { color: #3b82f6; text-decoration: none; }
+a:hover { text-decoration: underline; }
+@media (prefers-color-scheme: dark) {
+  body { background: #0f172a; color: #f1f5f9; }
+  li { border-color: #334155; }
+}
