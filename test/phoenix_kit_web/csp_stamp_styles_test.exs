@@ -33,7 +33,9 @@ defmodule PhoenixKitWeb.CSPStampStylesTest do
             ~s(<style nonce="own">a{}</style>),
             ~s(<style type="text/css" NONCE='own'>a{}</style>),
             ~s(<style nonce=own>a{}</style>),
-            ~s(<style\nnonce = "own">a{}</style>)
+            ~s(<style\nnonce = "own">a{}</style>),
+            "<style/= nonce>a{}</style>",
+            "<style nonce>a{}</style>"
           ] do
         assert CSP.stamp_styles(html, "n1") == html
       end
@@ -304,6 +306,7 @@ defmodule PhoenixKitWeb.CSPStampStylesTest do
     test "reads hostile input in linear time" do
       for {name, html} <- [
             tags: String.duplicate("<a", 8_000) <> ~s( x=">"),
+            unmatched_quote: String.duplicate("<style ", 5_000) <> ~s(">),
             comments: String.duplicate("<!-- a>", 5_000),
             conditional_comments: String.duplicate("<!--[if mso]>", 4_000),
             bogus_comments: String.duplicate("<!x", 8_000),
