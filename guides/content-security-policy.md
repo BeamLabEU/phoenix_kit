@@ -159,12 +159,16 @@ and a module's preview can do the same:
 ```
 
 The page's nonce is written first on every `<style>`, so it overrides a nonce the message
-brought. Call it in that attribute only: a nonce belongs to one response, so HTML that is sent, stored
-or cached never carries one. A message with `<script`, `<svg`, `<math`, `<iframe`, `<frame`,
-`<object`, `<embed`, `<select` or `<template` anywhere in it is left unchanged and previews
-without its `<style>` rules. A LiveView in a live session of your own needs the two options
-above, or a patched preview loses the nonce. A style sheet or font from an origin your policy
-does not allow stays blocked in the preview.
+brought. Call it in that attribute only: a nonce belongs to one response, so HTML that is
+sent, stored or cached never carries one. A message with `<script`, `<svg`, `<math`,
+`<iframe`, `<frame`, `<object`, `<embed`, `<select` or `<template` anywhere in it is left
+unchanged and previews without its `<style>` rules. A style sheet or font from an origin your
+policy does not allow stays blocked in the preview.
+
+A LiveView in a live session of your own needs the two options from "Your own LiveViews that
+render kit components". Without them only the first, static render has the nonce: `srcdoc` is
+an attribute the connected render replaces, so the preview loses the nonce as soon as the
+socket connects.
 
 ### Styles and scripts the bundle creates
 

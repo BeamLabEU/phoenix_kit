@@ -3,9 +3,9 @@ defmodule PhoenixKitWeb.CSPStampStylesTest do
   `PhoenixKitWeb.CSP.stamp_styles/2`: the page's nonce on the `<style>` elements of an
   `<iframe srcdoc>` preview, and nothing else changed.
 
-  `async: false`: the `stamp_styles/1` cases name the host's nonce assign (application env).
+  Only the explicit nonce here; `stamp_styles/1`, which reads the page's, is in `csp_test.exs`.
   """
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
 
   alias PhoenixKitWeb.CSP
 
@@ -340,30 +340,6 @@ defmodule PhoenixKitWeb.CSPStampStylesTest do
 
     test "passes no HTML on as it is" do
       assert CSP.stamp_styles(nil, "n1") == nil
-    end
-  end
-
-  describe "stamp_styles/1" do
-    setup do
-      Application.put_env(:phoenix_kit, :csp_nonce_assign_key, :csp_nonce)
-      on_exit(fn -> Application.delete_env(:phoenix_kit, :csp_nonce_assign_key) end)
-    end
-
-    test "takes the style nonce of the current page" do
-      Plug.Test.conn(:get, "/")
-      |> Plug.Conn.assign(:csp_nonce, "pagenonce")
-      |> CSP.put_nonces()
-
-      assert CSP.stamp_styles("<style>a{}</style>") ==
-               ~s(<style nonce="pagenonce">a{}</style>)
-
-      assert CSP.stamp_styles(nil) == nil
-    end
-
-    test "changes nothing when the page has no nonce" do
-      CSP.put_nonces(Plug.Test.conn(:get, "/"))
-
-      assert CSP.stamp_styles("<style>a{}</style>") == "<style>a{}</style>"
     end
   end
 end
