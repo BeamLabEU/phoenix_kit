@@ -5,12 +5,12 @@ defmodule PhoenixKitWeb.CSPInlineTagsTest do
   """
   use ExUnit.Case, async: true
 
-  # Documents that are cached or served to everyone the same, so no request (and no nonce of
-  # one) may shape them. Their style is a constant a host can allow by hash.
   @bundles ~w(phoenix_kit.js phoenix_kit_admin.js phoenix_kit_sortable.js
               phoenix_kit_upload_manager.js)
   @doc_heredoc ~r/@(?:moduledoc|doc|typedoc)\s+(?:~[sS])?"""\n.*?\n\s*"""/s
 
+  # A document that is cached and served to everyone the same, so no request (and no nonce of
+  # one) may shape it. Its style is a constant a host can allow by hash.
   @exempt [
     "lib/phoenix_kit/api/public_discovery/guide_html.ex"
   ]

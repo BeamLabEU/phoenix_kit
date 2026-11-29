@@ -31,6 +31,7 @@ defmodule PhoenixKitWeb.SitemapStylesheetsTest do
 
       assert xsl.status == 200
       assert xsl_type?(xsl)
+      assert get_resp_header(xsl, "cache-control") == ["public, max-age=86400"]
       refute xsl.resp_body =~ "<style"
       refute xsl.resp_body =~ "__SITEMAP_CSS__"
 
@@ -42,6 +43,7 @@ defmodule PhoenixKitWeb.SitemapStylesheetsTest do
 
       assert css.status == 200
       assert css_type?(css)
+      assert get_resp_header(css, "cache-control") == ["public, max-age=86400"]
       assert css.resp_body =~ "body {"
       refute css.resp_body =~ "<"
     end

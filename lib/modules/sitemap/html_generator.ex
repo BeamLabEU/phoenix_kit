@@ -9,10 +9,15 @@ defmodule PhoenixKit.Modules.Sitemap.HtmlGenerator do
 
   HTML sitemaps are generated on-the-fly and cached in ETS via `Cache`.
   They are NOT written to disk (unlike XML sitemaps).
+
+  The page is not self-contained: it links to its stylesheet at
+  `<prefix>/assets/sitemap/html.css`, which the sitemap controller serves. Saved to a file or
+  shown where that route does not answer on the same origin, it is unstyled.
   """
 
   alias PhoenixKit.Modules.Sitemap.Cache
   alias PhoenixKit.Modules.Sitemap.UrlEntry
+  alias PhoenixKit.Utils.Routes
 
   @doc """
   Renders an HTML sitemap from pre-collected URL entries.
@@ -225,11 +230,8 @@ defmodule PhoenixKit.Modules.Sitemap.HtmlGenerator do
   # everyone, so it can carry no nonce, and a Content-Security-Policy with one blocks an
   # inline style.
   defp stylesheet_href do
-    prefix = PhoenixKit.Config.get_url_prefix()
-    normalized_prefix = if prefix == "/", do: "", else: prefix
-    version = Application.spec(:phoenix_kit, :vsn)
-
-    "#{normalized_prefix}/assets/sitemap/html.css?v=#{version}"
+    Routes.path("/assets/sitemap/html.css", locale: :none) <>
+      "?v=#{Application.spec(:phoenix_kit, :vsn)}"
   end
 
   defp html_head(title) do

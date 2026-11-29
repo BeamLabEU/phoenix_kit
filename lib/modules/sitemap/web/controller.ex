@@ -8,8 +8,10 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Controller do
   - GET /{prefix}/sitemap.xml?format=html - Server-rendered HTML (for iframe previews)
   - GET /{prefix}/sitemap.html - Redirects to sitemap.xml (deprecated)
   - GET /{prefix}/sitemaps/:filename - Per-module sitemap files
-  - GET /{prefix}/assets/sitemap/:style - XSL stylesheets for urlset files
-  - GET /{prefix}/assets/sitemap-index/:style - XSL stylesheets for sitemapindex
+  - GET /{prefix}/assets/sitemap/:style - XSL stylesheets for urlset files; `<style>.css`
+    is the CSS file that XSL links to, `html.css` the one of the HTML sitemap
+  - GET /{prefix}/assets/sitemap-index/:style - XSL stylesheets for sitemapindex, and
+    `<style>.css` for each
 
   ## Architecture
 
@@ -198,10 +200,10 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Controller do
         send_plain_error(conn, 404, "Stylesheet not found")
 
       params["style"] in @valid_xsl_styles ->
-        serve_xsl_file(conn, "sitemap-#{params["style"]}.xsl")
+        serve_xsl_file(conn, "sitemap", params["style"])
 
       true ->
-        serve_xsl_file(conn, "sitemap-table.xsl")
+        serve_xsl_file(conn, "sitemap", "table")
     end
   end
 
@@ -221,10 +223,10 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Controller do
         send_plain_error(conn, 404, "Stylesheet not found")
 
       params["style"] in @valid_xsl_styles ->
-        serve_xsl_file(conn, "sitemap-index-#{params["style"]}.xsl")
+        serve_xsl_file(conn, "sitemap-index", params["style"])
 
       true ->
-        serve_xsl_file(conn, "sitemap-index-table.xsl")
+        serve_xsl_file(conn, "sitemap-index", "table")
     end
   end
 
@@ -451,15 +453,9 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Controller do
   # A link in the page an XSL file produces resolves against the sitemap file, not against
   # the XSL, so the XSL names its CSS file by an absolute path: under the URL prefix, where
   # these routes always are (as the generator names the XSL itself).
-  defp css_href(xsl_filename) do
-    dir =
-      if String.starts_with?(xsl_filename, "sitemap-index-"), do: "sitemap-index", else: "sitemap"
-
-    style = xsl_filename |> Path.rootname() |> String.split("-") |> List.last()
-    prefix = PhoenixKit.Config.get_url_prefix()
-    normalized_prefix = if prefix == "/", do: "", else: prefix
-
-    "#{normalized_prefix}/assets/#{dir}/#{style}.css?v=#{Application.spec(:phoenix_kit, :vsn)}"
+  defp css_href(dir, style) do
+    Routes.path("/assets/#{dir}/#{style}.css", locale: :none) <>
+      "?v=#{Application.spec(:phoenix_kit, :vsn)}"
   end
 
   defp serve_css_file(conn, css_filename) do
@@ -477,14 +473,16 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Controller do
     end
   end
 
-  defp serve_xsl_file(conn, xsl_filename) do
-    xsl_path = Application.app_dir(:phoenix_kit, "priv/static/assets/#{xsl_filename}")
+  # `dir` is the route's directory ("sitemap" or "sitemap-index"), `style` one of
+  # `@valid_xsl_styles`: the file is `<dir>-<style>.xsl`.
+  defp serve_xsl_file(conn, dir, style) do
+    xsl_path = Application.app_dir(:phoenix_kit, "priv/static/assets/#{dir}-#{style}.xsl")
 
     if File.exists?(xsl_path) do
       content =
         xsl_path
         |> File.read!()
-        |> String.replace("__SITEMAP_CSS__", css_href(xsl_filename))
+        |> String.replace("__SITEMAP_CSS__", css_href(dir, style))
 
       conn
       |> put_resp_content_type("application/xslt+xml")
