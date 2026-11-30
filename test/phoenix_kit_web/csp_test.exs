@@ -280,4 +280,19 @@ defmodule PhoenixKitWeb.CSPTest do
     assert html =~ ~s(<script nonce="abc">)
     assert html =~ ~s(<style nonce="abc")
   end
+
+  test "stamp_styles/1 takes the style nonce of the current page" do
+    Application.put_env(:phoenix_kit, :csp_nonce_assign_key, :csp_nonce)
+    CSP.put_nonces(conn(csp_nonce: "pagenonce"))
+
+    assert CSP.stamp_styles("<style>a{}</style>") == ~s(<style nonce="pagenonce">a{}</style>)
+    assert CSP.stamp_styles(nil) == nil
+  end
+
+  test "stamp_styles/1 changes nothing when the page has no nonce" do
+    Application.put_env(:phoenix_kit, :csp_nonce_assign_key, :csp_nonce)
+    CSP.put_nonces(conn([]))
+
+    assert CSP.stamp_styles("<style>a{}</style>") == "<style>a{}</style>"
+  end
 end

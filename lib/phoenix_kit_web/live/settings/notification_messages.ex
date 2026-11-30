@@ -22,6 +22,10 @@ defmodule PhoenixKitWeb.Live.Settings.NotificationMessages do
   routes' own path parameter. Gated by `settings.messages` (the Owner
   always): on mount, and again on every event against the scope as it is
   now, so a right taken away mid-session changes nothing.
+
+  Under a nonce Content-Security-Policy the email's `srcdoc` (and only it)
+  goes through `PhoenixKitWeb.CSP.stamp_styles/2`, which puts the page's style
+  nonce on its `<style>` tags.
   """
 
   use PhoenixKitWeb, :live_view
@@ -679,7 +683,7 @@ defmodule PhoenixKitWeb.Live.Settings.NotificationMessages do
                       id="notification-messages-preview-html"
                       sandbox=""
                       referrerpolicy="no-referrer"
-                      srcdoc={@preview.html}
+                      srcdoc={PhoenixKitWeb.CSP.stamp_styles(@preview.html)}
                       title={gettext("HTML version of the email")}
                       class="w-full h-[520px] rounded-lg border border-base-300 bg-white"
                     ></iframe>

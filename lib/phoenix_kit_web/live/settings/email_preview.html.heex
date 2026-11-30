@@ -87,7 +87,7 @@
               id="email-preview-html"
               sandbox=""
               referrerpolicy="no-referrer"
-              srcdoc={@preview.content.html}
+              srcdoc={PhoenixKitWeb.CSP.stamp_styles(@preview.content.html)}
               title={gettext("HTML version of the email")}
               class="w-full h-[640px] rounded-lg border border-base-300 bg-white"
             ></iframe>

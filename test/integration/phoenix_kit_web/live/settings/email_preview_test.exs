@@ -384,4 +384,60 @@ defmodule PhoenixKitWeb.Live.Settings.EmailPreviewTest do
     assert has_element?(view, "#email-preview-item-register.menu-active")
     assert has_element?(view, "#email-preview-subject", "Confirm your account")
   end
+
+  describe "under a nonce Content-Security-Policy" do
+    @nonce "n0nceForThisPage"
+
+    setup %{conn: conn} do
+      Application.put_env(:phoenix_kit, :csp_nonce_assign_key, :csp_nonce)
+      on_exit(fn -> Application.delete_env(:phoenix_kit, :csp_nonce_assign_key) end)
+
+      with_template_root(%{
+        "register/html.html" => "<style>.first{}</style><p>x</p>",
+        "reset_password/html.html" => "<style>.second{}</style><p>y</p>"
+      })
+
+      {:ok, conn: Plug.Conn.assign(conn, :csp_nonce, @nonce)}
+    end
+
+    defp assert_nonced_srcdoc(view, class) do
+      assert has_element?(
+               view,
+               ~s|iframe#email-preview-html[srcdoc*='<style nonce="#{@nonce}">.#{class}{}']|
+             )
+    end
+
+    # The patched srcdoc is rendered by the LiveView process, which has the nonce of
+    # the page's response only because the live session carried it over.
+    test "the preview's <style> has the page's nonce, after a patch too", %{conn: conn} do
+      {:ok, _} = Languages.enable_system()
+      {:ok, _} = Languages.add_language("es-ES")
+      _ = Languages.enable_language("es-ES")
+
+      {:ok, view, _html} = live(conn, at("register"))
+      assert_nonced_srcdoc(view, "first")
+
+      view |> element("#email-preview-item-reset_password") |> render_click()
+      assert_patch(view, at("reset_password", "en-US"))
+      assert_nonced_srcdoc(view, "second")
+
+      view
+      |> element("#email-preview-locale-form")
+      |> render_change(%{"locale" => "es-ES"})
+
+      assert_patch(view, at("reset_password", "es-ES"))
+      assert_nonced_srcdoc(view, "second")
+    end
+
+    # A nonce belongs to one response: only the rendered attribute may carry it.
+    test "the previewed data carries no nonce", %{conn: conn} do
+      {:ok, view, _html} = live(conn, at("register"))
+      assert_nonced_srcdoc(view, "first")
+
+      %{preview: preview} = :sys.get_state(view.pid).socket.assigns
+
+      assert preview.content.html =~ "<style>.first{}</style>"
+      refute preview.content.html =~ @nonce
+    end
+  end
 end

@@ -12,6 +12,11 @@ defmodule PhoenixKitWeb.Live.Settings.EmailPreview do
   host-authored HTML may carry anything, and
   an empty sandbox runs no script and reaches nothing of the admin page.
 
+  Under a nonce Content-Security-Policy the `srcdoc` document inherits the
+  page's policy, so the attribute (and only it) goes through
+  `PhoenixKitWeb.CSP.stamp_styles/2`, which puts the page's style nonce on the
+  email's `<style>` tags. A send never carries one.
+
   `?email=<name>&lang=<code>` selects the email and language, so a preview
   can be linked to. Not `locale`: that is the admin routes' own path
   parameter, which would shadow it. Gated like the Emails Transactional page (`settings`).
