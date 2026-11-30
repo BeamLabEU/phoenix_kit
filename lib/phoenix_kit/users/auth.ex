@@ -1583,8 +1583,10 @@ defmodule PhoenixKit.Users.Auth do
 
   def check_member_target(_account, _opts), do: {:error, :organization_not_found}
 
+  # The write is committed by now, so the notification must not be able to fail
+  # it; `broadcast_account_changed/1` sends the scope refresh and never raises.
   defp refresh_member_scope({:ok, user} = result) do
-    ScopeNotifier.broadcast_roles_updated(user)
+    ScopeNotifier.broadcast_account_changed(user.uuid)
     result
   end
 

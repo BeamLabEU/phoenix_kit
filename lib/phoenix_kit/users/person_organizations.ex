@@ -215,6 +215,15 @@ defmodule PhoenixKit.Users.PersonOrganizations do
     end
   end
 
+  @doc """
+  Drops the person's older tie to `organization_uuid`, and no other: a tie that
+  has moved to another company meanwhile stays, and so does any link. The member
+  lists of the admin pages use it. `actor` is checked as in `attach/4`.
+  """
+  @spec remove_member(term(), User.t(), String.t()) :: {:ok, User.t()} | {:error, term()}
+  def remove_member(actor, %User{} = person, organization_uuid),
+    do: change_older_tie(actor, person, {:detach, organization_uuid})
+
   # The older tie written for someone asking: an Owner or Admin in their own
   # account. The actor and the person are re-read under the same locks used by
   # managed links, and the person's open pages refresh after the commit.
@@ -239,7 +248,7 @@ defmodule PhoenixKit.Users.PersonOrganizations do
     case result do
       {:ok, {before, updated}} ->
         if updated.organization_uuid != before,
-          do: ScopeNotifier.broadcast_roles_updated(updated)
+          do: ScopeNotifier.broadcast_account_changed(updated.uuid)
 
         {:ok, updated}
 

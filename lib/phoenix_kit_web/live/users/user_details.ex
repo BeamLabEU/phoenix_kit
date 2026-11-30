@@ -32,6 +32,7 @@ defmodule PhoenixKitWeb.Live.Users.UserDetails do
   alias PhoenixKit.Users.ManagedOrganizations.Actor, as: OrganizationActor
   alias PhoenixKit.Users.OrganizationManagers
   alias PhoenixKit.Users.Passkeys
+  alias PhoenixKit.Users.PersonOrganizations
   alias PhoenixKit.Users.Roles
   alias PhoenixKit.Utils.CountryData
   alias PhoenixKit.Utils.Date, as: UtilsDate
@@ -559,7 +560,9 @@ defmodule PhoenixKitWeb.Live.Users.UserDetails do
   end
 
   defp remove_member(socket, member) do
-    case Auth.remove_from_organization(member, actor: socket.assigns.manager_actor) do
+    %{manager_actor: actor, user: organization} = socket.assigns
+
+    case PersonOrganizations.remove_member(actor, member, organization.uuid) do
       {:ok, _} ->
         members = Auth.list_organization_members(socket.assigns.user.uuid)
 

@@ -18,6 +18,7 @@ defmodule PhoenixKitWeb.Users.UserForm do
   alias PhoenixKit.Users.FormatCountry
   alias PhoenixKit.Users.Invitations
   alias PhoenixKit.Users.ManagedOrganizations.Actor, as: OrganizationActor
+  alias PhoenixKit.Users.PersonOrganizations, as: OrganizationTies
   alias PhoenixKit.Users.Roles
   alias PhoenixKit.Utils.CountryData
   alias PhoenixKit.Utils.IpAddress
@@ -542,7 +543,9 @@ defmodule PhoenixKitWeb.Users.UserForm do
   end
 
   defp remove_member(socket, member) do
-    case Auth.remove_from_organization(member, actor: socket.assigns.manager_actor) do
+    %{manager_actor: actor, user: organization} = socket.assigns
+
+    case OrganizationTies.remove_member(actor, member, organization.uuid) do
       {:ok, _} ->
         socket =
           socket

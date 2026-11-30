@@ -254,7 +254,7 @@ defmodule PhoenixKit.Users.Invitations do
         with :ok <- record_admission(user),
              {:ok, {_invitation, member}} = accepted <-
                repo.transaction(fn -> do_accept_invitation(repo, invitation, user) end) do
-          ScopeNotifier.broadcast_roles_updated(member)
+          ScopeNotifier.broadcast_account_changed(member.uuid)
           accepted
         end
     end

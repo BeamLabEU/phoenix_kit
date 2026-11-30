@@ -113,6 +113,14 @@ defmodule PhoenixKitWeb.Users.MembershipAuthorityTest do
     end
   end
 
+  test "the Owner adds a member too", ctx do
+    owner = AuthCtx.get_user_by_email("seed-owner@phoenixkit.test")
+
+    render_submit(form_of(owner, ctx.org), "add_member", %{"member_uuid" => ctx.person.uuid})
+
+    assert tie(ctx.person) == ctx.org.uuid
+  end
+
   describe "an Admin" do
     test "adds and removes a member from the form", ctx do
       view = form_of(ctx.admin, ctx.org)
@@ -155,6 +163,18 @@ defmodule PhoenixKitWeb.Users.MembershipAuthorityTest do
 
       assert tie(ctx.person) == nil
       assert pending(ctx.person.email) == []
+    end
+
+    test "leaves a tie that moved to another organization after the page opened", ctx do
+      person = attach!(ctx.person, ctx.org)
+      views = [form_of(ctx.admin, ctx.org), details_of(ctx.admin, ctx.org)]
+      other = F.organization(%{organization_name: "Pine OU", managed_by_members: false})
+      attach!(person, other)
+
+      for view <- views do
+        render_click(view, "remove_member", %{"uuid" => person.uuid})
+        assert tie(person) == other.uuid
+      end
     end
 
     test "removes only a member of the organization on the page", ctx do
