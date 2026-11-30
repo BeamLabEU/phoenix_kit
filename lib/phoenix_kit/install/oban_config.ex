@@ -840,7 +840,9 @@ if Code.ensure_loaded?(Igniter) do
         @switched_off_words <> " (?:it is|one of them is) enabled[ \\t\\r]*"
     end
 
-    # `entries` are `{worker, module_names}` just written for switched-off modules.
+    # `entries` are `{worker, module_names}` about to be written for switched-off
+    # modules. "Adding", not "Added": the file is written later, after the whole
+    # candidate has parsed, and not at all on a dry run.
     defp note_switched_off([]), do: :ok
 
     defp note_switched_off(entries) do
@@ -851,7 +853,7 @@ if Code.ensure_loaded?(Igniter) do
         end)
 
       Mix.shell().info(
-        "  ℹ️  Added although their module is switched off: #{listed}. The job is expected " <>
+        "  ℹ️  Adding although their module is switched off: #{listed}. The job is expected " <>
           "to do nothing until the module is enabled; to decline an entry, comment its line out."
       )
     end

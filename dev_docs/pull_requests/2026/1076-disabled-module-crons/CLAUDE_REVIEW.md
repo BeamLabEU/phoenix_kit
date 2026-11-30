@@ -83,7 +83,16 @@ not run here.
   nothing when `:read` is injected. Two unit tests: a failing confirmation marks nothing, and only
   a `false` is confirmed, once per module. A failure and recovery inside one module's read, before
   the confirmation, can still slip through; the `migrate_legacy/0` case is unchanged.
-- Findings 2–5 are open.
+- **Finding 2.** The line now reads "Adding although their module is switched off: …", like the
+  "Adding … cron entries" line next to it: it is printed before the candidate is parsed and
+  written, and on a dry run. It was not moved into `report_patch/2`.
+- **Finding 3.** `ConfigSplice.append_to_list/5` raises `ArgumentError` for `comments:` that is
+  not a map, and for a key that is not one of the entries being added. One test.
+- **Finding 4.** New `:total_timeout` (30 s by default) for all the modules' answers together.
+  A module gets its own timeout or what is left, whichever is less; with nothing left it is not
+  asked and not marked. One test. The modules' names are still asked afterwards, 5 s each, with
+  the flag already restored.
+- **Finding 5.** The comment above `with_settings_reads/1` now says what the clear guarantees
+  (this process) and what it does not (another process, for an instant). No behaviour change.
 
-`mix precommit` passes; the cron tests (unit, integration, `oban_crons_test.exs`): 76 tests,
-0 failures.
+`mix precommit` passes; the cron and install tests: 8 doctests, 700 tests, 0 failures.

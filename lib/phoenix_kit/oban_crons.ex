@@ -73,8 +73,10 @@ defmodule PhoenixKit.ObanCrons do
   # Read only to find out whether the settings table answers; no such row exists.
   @probe_key "oban_crons_state_probe"
 
-  # How long one module may take to answer, and how long its name may be in a comment.
+  # How long one module may take to answer, how long all of them together may (the
+  # time `update_mode` stays lifted), and how long a name may be in a comment.
   @ask_timeout 5_000
+  @ask_total 30_000
   @max_label 80
 
   @typedoc "One cron entry: the schedule and the worker."
@@ -145,7 +147,8 @@ defmodule PhoenixKit.ObanCrons do
   application env of the Mix task's own VM; a running server is another one.
 
   Options: `:timeout` in milliseconds (5000), per module and per question, the modules
-  being asked one after another; `:read`, a seam for tests, which
+  being asked one after another; `:total_timeout` (30000), for all the modules' answers
+  together: one not asked before it is over is not known to be off; `:read`, a seam for tests, which
   replaces the reading — a function given the question (a zero-arity function) that
   returns its answer, or `:unreadable` without asking; `:confirm`, the read that follows
   a `false` (a zero-arity function that raises or exits when settings cannot be read),
@@ -165,7 +168,9 @@ defmodule PhoenixKit.ObanCrons do
         if Keyword.has_key?(opts, :read), do: fn -> :ok end, else: &probe/0
       end)
 
-    case read.(fn -> switched_off_workers(owners, timeout, confirm) end) do
+    total = Keyword.get(opts, :total_timeout, @ask_total)
+
+    case read.(fn -> switched_off_workers(owners, {timeout, total}, confirm) end) do
       :unreadable ->
         %{}
 
@@ -195,14 +200,21 @@ defmodule PhoenixKit.ObanCrons do
     %{}
   end
 
-  # The workers all of whose modules are off, asking each module once.
-  defp switched_off_workers(owners, timeout, confirm) do
+  # The workers all of whose modules are off, asking each module once. A module gets
+  # `timeout` or what is left of `total`, whichever is less; with nothing left it is not
+  # asked, so `update_mode` is never lifted for longer than `total`.
+  defp switched_off_workers(owners, {timeout, total}, confirm) do
+    deadline = System.monotonic_time(:millisecond) + total
+
     off =
       owners
       |> Map.values()
       |> Enum.concat()
       |> Enum.uniq()
-      |> Enum.filter(&confirmed_off?(&1, timeout, confirm))
+      |> Enum.filter(fn module ->
+        left = deadline - System.monotonic_time(:millisecond)
+        left > 0 and confirmed_off?(module, min(timeout, left), confirm)
+      end)
       |> MapSet.new()
 
     for {worker, [_ | _] = modules} <- owners,
@@ -335,8 +347,9 @@ defmodule PhoenixKit.ObanCrons do
 
   # The one place `update_mode` is lifted. `ask` runs the modules' code in processes of
   # their own (`isolated/2`), so this one lives to put the flag back. That comes first;
-  # clearing the settings cache then keeps what was just read from being served to the
-  # rest of the run, which expects settings to read as unset.
+  # clearing the settings cache then keeps what was just read from being served to this
+  # process for the rest of the run, which expects settings to read as unset. The clear
+  # is a cast: another process may still be served a value for an instant.
   defp with_settings_reads(ask) do
     case Application.get_env(:phoenix_kit, :update_mode, false) do
       off when off in [nil, false] ->

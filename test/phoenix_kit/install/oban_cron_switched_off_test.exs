@@ -232,6 +232,17 @@ defmodule PhoenixKit.Install.ObanCronSwitchedOffTest do
       end
     end
 
+    test "with the time for all answers used up, the modules left are not asked or marked" do
+      Process.register(self(), :oban_cron_switched_off_listener)
+
+      assert ObanCrons.switched_off(
+               %{NightlyWorker => [TellingModule]},
+               readable() ++ [total_timeout: 0]
+             ) == %{}
+
+      refute_received :asked
+    end
+
     test "only a false answer is confirmed, once per module that gave it" do
       test = self()
       confirm = fn -> send(test, :confirmed) end
@@ -673,6 +684,14 @@ defmodule PhoenixKit.Install.ObanCronSwitchedOffTest do
       list = ~s|[\n       {"0 * * * *", A, args: %{ids: [1, 2]}, tags: ["x"]}|
 
       assert splice(list) == list <> ",\n" <> @appended
+    end
+
+    test "refuses comments that are not a map, or that name an entry not being added" do
+      for comments <- [[a: "# x"], "# x", %{~s({"0 3 * * *", Other}) => "# about Other"}] do
+        assert_raise ArgumentError, fn ->
+          ConfigSplice.append_to_list(@host, "my_app", :crontab, @added, comments: comments)
+        end
+      end
     end
 
     test "refuses a comment that is not one line starting with #" do

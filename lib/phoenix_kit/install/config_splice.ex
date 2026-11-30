@@ -225,13 +225,19 @@ defmodule PhoenixKit.Install.ConfigSplice do
 
   Options: `allow_empty: false` refuses a list with no real element;
   `comments: %{entry => "# …"}` puts a one-line comment on a line of its own above an
-  entry, at the entry's indent; a value that is not one line starting with `#` raises
-  `ArgumentError`.
+  entry, at the entry's indent; anything but a map of entries being added to values
+  that are each one line starting with `#` raises `ArgumentError`.
   """
   @spec append_to_list(String.t(), atom() | String.t(), atom(), [String.t()], keyword()) ::
           {:ok, String.t()} | {:error, reason()}
   def append_to_list(content, app_name, key, entries, opts \\ []) when entries != [] do
     comments = Keyword.get(opts, :comments, %{})
+
+    unless is_map(comments),
+      do: raise(ArgumentError, "comments: must be a map of entry => comment line")
+
+    unless Enum.all?(Map.keys(comments), &(&1 in entries)),
+      do: raise(ArgumentError, "comments: names an entry that is not being added")
 
     unless Enum.all?(Map.values(comments), &comment_line?/1),
       do: raise(ArgumentError, "comments: must each be one line starting with #")
