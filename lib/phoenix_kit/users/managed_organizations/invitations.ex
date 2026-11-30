@@ -4,7 +4,6 @@ defmodule PhoenixKit.Users.ManagedOrganizations.Invitations do
   import Ecto.Query
 
   alias PhoenixKit.RepoHelper
-  alias PhoenixKit.Settings
   alias PhoenixKit.Users.Auth
   alias PhoenixKit.Users.Auth.User
   alias PhoenixKit.Users.Auth.UserNotifier
@@ -63,7 +62,7 @@ defmodule PhoenixKit.Users.ManagedOrganizations.Invitations do
 
   def create(_, _, _, _), do: {:error, :forbidden}
 
-  def accept(%OrganizationInvitation{} = initial, %User{} = caller) do
+  def accept(%OrganizationInvitation{} = initial, %User{} = caller, opts \\ []) do
     if caller.acting_user_uuid || caller.managed_by_members do
       {:error, :manager_must_be_active_person}
     else
@@ -77,7 +76,7 @@ defmodule PhoenixKit.Users.ManagedOrganizations.Invitations do
             RepoHelper.repo().rollback(:manager_must_be_active_person)
 
         invitation = lock_invitation(initial.uuid, org.uuid)
-        validate_accept!(invitation, person)
+        validate_accept!(invitation, person, opts)
         require_managed!(org)
         UserInvitations.record_admission(person) |> Locks.value!()
 
@@ -229,9 +228,9 @@ defmodule PhoenixKit.Users.ManagedOrganizations.Invitations do
     )
   end
 
-  defp validate_accept!(nil, _person), do: RepoHelper.repo().rollback(:not_found)
+  defp validate_accept!(nil, _person, _opts), do: RepoHelper.repo().rollback(:not_found)
 
-  defp validate_accept!(invitation, person) do
+  defp validate_accept!(invitation, person, opts) do
     cond do
       invitation.kind != :manager ->
         RepoHelper.repo().rollback(:not_found)
@@ -256,8 +255,7 @@ defmodule PhoenixKit.Users.ManagedOrganizations.Invitations do
       ) ->
         RepoHelper.repo().rollback(:manager_must_be_active_person)
 
-      is_nil(person.confirmed_at) and
-          Settings.get_boolean_setting("require_email_confirmation", true) ->
+      not UserInvitations.address_proven?(invitation, person, opts) ->
         RepoHelper.repo().rollback(:unconfirmed)
 
       true ->

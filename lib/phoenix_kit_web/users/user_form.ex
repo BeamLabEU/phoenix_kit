@@ -694,6 +694,15 @@ defmodule PhoenixKitWeb.Users.UserForm do
 
     profile_params = Map.delete(user_params, "custom_fields")
 
+    # The editor's own address is not written here. A confirmed account's
+    # address counts as proven (an invitation is accepted by it), so it changes
+    # only through the account settings, where the new one is confirmed by mail.
+    own_account? = own_account?(socket.assigns)
+    own_email_refused? = own_account? and rewrites_email?(profile_params, user)
+
+    profile_params =
+      if own_account?, do: Map.delete(profile_params, "email"), else: profile_params
+
     with :ok <- validate_custom_fields(user, custom_fields_params),
          {:ok, updated_user} <- update_user_profile(socket, user, profile_params),
          {:ok, user_with_fields} <- update_custom_fields(updated_user, custom_fields_params),
@@ -709,11 +718,20 @@ defmodule PhoenixKitWeb.Users.UserForm do
       #
       # The cheap comparison goes first: `credential_authority_now/2` is a
       # database read, and an ordinary save asks for no credential change.
-      credentials_refused? =
-        credential_change_attempted?(user, profile_params) and
-          not credential_authority_now(socket, user)
+      refusal =
+        cond do
+          own_email_refused? ->
+            own_email_message()
 
-      handle_update_result(socket, result, credentials_refused?)
+          credential_change_attempted?(user, profile_params) and
+              not credential_authority_now(socket, user) ->
+            credentials_refused_message()
+
+          true ->
+            nil
+        end
+
+      handle_update_result(socket, result, refusal)
     else
       {:error, %Ecto.Changeset{} = changeset} ->
         handle_profile_update_error(socket, changeset, user_params)
@@ -798,6 +816,34 @@ defmodule PhoenixKitWeb.Users.UserForm do
 
   defp credential_params(profile_params, true), do: profile_params
   defp credential_params(profile_params, false), do: Map.drop(profile_params, @credential_fields)
+
+  defp credentials_refused_message do
+    gettext(
+      "Saved, but the password, email and username were not changed — you don't have permission to manage this user's credentials."
+    )
+  end
+
+  defp own_email_message do
+    gettext(
+      "Your own email address can only be changed in your account settings, where the new one is confirmed."
+    )
+  end
+
+  defp own_account?(%{mode: :edit, user: %{uuid: uuid}, phoenix_kit_current_user: %{uuid: uuid}}),
+    do: true
+
+  defp own_account?(_assigns), do: false
+
+  # The form echoes the address on every save; only another one is a change.
+  defp rewrites_email?(params, user) do
+    case params["email"] do
+      value when is_binary(value) ->
+        String.downcase(String.trim(value)) != String.downcase(to_string(user.email))
+
+      _ ->
+        false
+    end
+  end
 
   # Did this submission ask for a credential CHANGE, as opposed to echoing back
   # what is already stored?
@@ -954,18 +1000,14 @@ defmodule PhoenixKitWeb.Users.UserForm do
     end
   end
 
-  defp handle_update_result(socket, {:ok, _result} = result, true) do
-    {:noreply, socket} = handle_update_result(socket, result, false)
+  # `refusal` says what of the submission was left out, or is nil.
+  defp handle_update_result(socket, {:ok, _result} = result, refusal) when is_binary(refusal) do
+    {:noreply, socket} = handle_update_result(socket, result, nil)
 
     {:noreply,
      socket
      |> Phoenix.LiveView.clear_flash(:info)
-     |> put_flash(
-       :error,
-       gettext(
-         "Saved, but the password, email and username were not changed — you don't have permission to manage this user's credentials."
-       )
-     )}
+     |> put_flash(:error, refusal)}
   end
 
   defp handle_update_result(socket, {:ok, %{refused: [_ | _] = refused}}, _refused) do

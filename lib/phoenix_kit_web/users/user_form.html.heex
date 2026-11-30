@@ -99,8 +99,15 @@
                 label={gettext("Email")}
                 placeholder={gettext("user@example.com")}
                 required
-                readonly={not @can_manage_credentials}
+                readonly={not @can_manage_credentials or own_account?(assigns)}
               />
+              <p
+                :if={own_account?(assigns)}
+                id="own-email-hint"
+                class="text-xs text-base-content/60"
+              >
+                {own_email_message()}
+              </p>
             </div>
 
             <%!-- Username --%>

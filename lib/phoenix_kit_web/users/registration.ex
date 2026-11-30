@@ -308,7 +308,10 @@ defmodule PhoenixKitWeb.Users.Registration do
               # That auto-accept only fires from `confirm_user/1`. With
               # confirmation not required there is no confirmation step, so
               # accept now or the invitation is never redeemed.
-              maybe_accept_invitation_without_confirmation(user)
+              maybe_accept_invitation_without_confirmation(
+                user,
+                socket.assigns[:pending_invitation_token]
+              )
             end
 
             case Auth.deliver_user_confirmation_instructions(
@@ -499,14 +502,16 @@ defmodule PhoenixKitWeb.Users.Registration do
   defp default_account_type("organization"), do: "organization"
   defp default_account_type(_mode), do: "person"
 
-  defp maybe_accept_invitation_without_confirmation(user) do
+  # `token` is the one this page was opened with: it came by the invitation's
+  # mail, which is what a new account has to show for the address.
+  defp maybe_accept_invitation_without_confirmation(user, token) do
     if Settings.get_boolean_setting("require_email_confirmation", true) do
       :ok
     else
       user = Auth.get_user(user.uuid) || user
       uuid = user.custom_fields && user.custom_fields["pending_invitation_uuid"]
 
-      case uuid && Invitations.accept_invitation_by_uuid(uuid, user) do
+      case uuid && Invitations.accept_invitation_by_uuid(uuid, user, token: token) do
         {:ok, _} ->
           Auth.update_user_fields(user, %{"pending_invitation_uuid" => nil})
           :ok

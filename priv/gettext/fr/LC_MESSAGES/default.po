@@ -29683,3 +29683,13 @@ msgstr "Pas de limite totale"
 #, elixir-autogen, elixir-format
 msgid "Theme"
 msgstr "Thème"
+
+#: lib/phoenix_kit_web/users/user_form.ex
+#, elixir-autogen, elixir-format
+msgid "Your own email address can only be changed in your account settings, where the new one is confirmed."
+msgstr "Votre propre adresse e-mail ne peut être modifiée que dans les paramètres de votre compte, où la nouvelle adresse est confirmée."
+
+#: lib/phoenix_kit_web/hooks/invitation_hook.ex
+#, elixir-autogen, elixir-format
+msgid "Confirm your email address before accepting this invitation."
+msgstr "Confirmez votre adresse e-mail avant d’accepter cette invitation."

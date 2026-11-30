@@ -7,6 +7,7 @@ defmodule PhoenixKitWeb.Users.MembershipAuthorityTest do
   """
   use PhoenixKitWeb.ConnCase, async: false
 
+  alias Phoenix.LiveView.Utils, as: LiveViewUtils
   alias PhoenixKit.Settings
   alias PhoenixKit.Test.ManagedOrganizationFixtures, as: F
   alias PhoenixKit.Users.Auth.User
@@ -119,6 +120,97 @@ defmodule PhoenixKitWeb.Users.MembershipAuthorityTest do
     render_submit(form_of(owner, ctx.org), "add_member", %{"member_uuid" => ctx.person.uuid})
 
     assert tie(ctx.person) == ctx.org.uuid
+  end
+
+  describe "the editor's own email on the user form" do
+    @own_refusal "can only be changed in your account settings"
+
+    defp account(user), do: Repo.get!(User, user.uuid)
+
+    defp new_address, do: "taken-#{System.unique_integer([:positive])}@example.com"
+
+    test "is not written, whoever the editor is", ctx do
+      owner = AuthCtx.get_user_by_email("seed-owner@phoenixkit.test")
+
+      for editor <- [ctx.holder, ctx.admin, owner] do
+        view = form_of(editor, editor)
+
+        html =
+          render_submit(view, "save_user", %{
+            "user" => %{"email" => new_address(), "account_type" => "person"}
+          })
+
+        assert account(editor).email == editor.email
+        assert account(editor).confirmed_at == editor.confirmed_at
+        assert is_binary(html) or match?({:error, {:live_redirect, _}}, html)
+      end
+    end
+
+    test "is not written along with a new password either", ctx do
+      view = form_of(ctx.holder, ctx.holder)
+      render_click(view, "toggle_password_field")
+
+      render_submit(view, "save_user", %{
+        "user" => %{"email" => new_address(), "password" => "AnotherPassword123!"}
+      })
+
+      assert account(ctx.holder).email == ctx.holder.email
+    end
+
+    test "is refused out loud, and the field says where to change it", ctx do
+      {:ok, view, html} =
+        live(
+          log_in_user(build_conn(), ctx.holder),
+          Routes.path("/admin/users/edit/#{ctx.holder.uuid}")
+        )
+
+      assert html =~ @own_refusal
+      assert has_element?(view, ~s(input[name="user[email]"][readonly]))
+
+      assert {:error, {:live_redirect, %{flash: flash}}} =
+               render_submit(view, "save_user", %{"user" => %{"email" => new_address()}})
+
+      assert Phoenix.Flash.get(
+               LiveViewUtils.verify_flash(PhoenixKitWeb.Endpoint, flash),
+               :error
+             ) =~ @own_refusal
+    end
+
+    test "leaves another account's email to those who may change it", ctx do
+      email = new_address()
+
+      render_submit(form_of(ctx.admin, ctx.person), "save_user", %{"user" => %{"email" => email}})
+
+      assert account(ctx.person).email == email
+    end
+  end
+
+  # The form's other way to an address: a new account. It starts unconfirmed.
+  test "an account made on the form for an invited address cannot accept", ctx do
+    email = "invited-#{System.unique_integer([:positive])}@example.com"
+    {:ok, invitation, _} = Invitations.create_invitation(ctx.org, email, ctx.admin)
+
+    {:ok, view, _html} =
+      live(log_in_user(build_conn(), ctx.holder), Routes.path("/admin/users/new"))
+
+    render_submit(view, "save_user", %{
+      "user" => %{"email" => email, "password" => "ValidPassword123!"}
+    })
+
+    made = AuthCtx.get_user_by_email(email)
+    assert made.confirmed_at == nil
+    assert {:error, :unconfirmed} = Invitations.accept_invitation_by_uuid(invitation.uuid, made)
+    assert tie(made) == nil
+  end
+
+  test "an Admin posting a company through the account type fields changes no tie", ctx do
+    view = form_of(ctx.admin, ctx.person)
+
+    render_submit(view, "save_user", %{
+      "user" => %{"account_type" => "person", "organization_uuid" => ctx.org.uuid}
+    })
+
+    assert tie(ctx.person) == nil
   end
 
   describe "an Admin" do

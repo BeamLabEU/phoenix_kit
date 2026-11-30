@@ -1429,6 +1429,7 @@ defmodule PhoenixKitWeb.Users.AuthFlowsTest do
 
   describe "registration account-type policy" do
     alias PhoenixKit.Users.Invitations
+    alias PhoenixKit.Users.Roles
 
     defp orgs_on(mode) do
       Settings.update_setting("enable_organization_accounts", "true")
@@ -1448,7 +1449,9 @@ defmodule PhoenixKitWeb.Users.AuthFlowsTest do
     end
 
     defp organization_with_invitation(email) do
-      owner = confirmed_user()
+      # A member invitation's inviter is an Owner or Admin.
+      admin = confirmed_user()
+      {:ok, _} = Roles.assign_role(admin, "Admin")
 
       {:ok, org} =
         Auth.register_user(%{
@@ -1458,7 +1461,7 @@ defmodule PhoenixKitWeb.Users.AuthFlowsTest do
           organization_name: "Acme GmbH"
         })
 
-      {:ok, _invitation, token} = Invitations.create_invitation(org, email, owner)
+      {:ok, _invitation, token} = Invitations.create_invitation(org, email, admin)
       {org, token}
     end
 
