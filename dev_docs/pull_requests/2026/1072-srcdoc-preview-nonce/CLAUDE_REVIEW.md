@@ -1,6 +1,6 @@
 # PR #1072 — Fix e-mail previews losing their `<style>` under a nonce Content-Security-Policy
 
-**Author:** timujinne · **State:** open · **Reviewed:** 2026-11-30 at `b5548ba05` (base `02d19efc8`)
+**Author:** timujinne · **State:** merged 2026-11-30 (`34cbb6e36`) · **Reviewed:** 2026-11-30 at `b5548ba05` (base `02d19efc8`)
 
 **Verdict:** ready to merge. No bug found. Two points for the guide, two nitpicks.
 
@@ -66,3 +66,8 @@ hiding, `srcdoc` inheriting the policy) is from the specification.
 ## Merge order
 
 Merges cleanly onto main.
+
+## After the merge
+
+Merged on GitHub with a merge commit, no conflict. No code was changed on main after the
+merge; findings 1–4 are open.

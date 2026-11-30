@@ -1,6 +1,6 @@
 # PR #1077 — Update leaf to 0.13.7, open its requirement to 0.x, remove the CDN fallback
 
-**Author:** alexdont · **State:** open · **Reviewed:** 2026-11-30 at `b09f9d3e8` (base `84ccf905e`)
+**Author:** alexdont · **State:** merged 2026-11-30 (`09ed58fa8`) · **Reviewed:** 2026-11-30 at `b09f9d3e8` (base `84ccf905e`)
 
 **Verdict:** the code is sound and can merge as it is. Commit 2 (the open requirement) reverses
 an earlier decision and is the maintainer's call: finding 1.
@@ -65,3 +65,13 @@ Run on the branch (scratch worktree, deps of the main tree, leaf 0.13.7):
 
 Conflicts in `guides/content-security-policy.md` with the other open CSP PRs (#1073 edits the
 same list). Text-only.
+
+## After the merge
+
+Merged locally (`git merge --no-ff`) because of the conflict named above, then pushed.
+Resolution in `guides/content-security-policy.md`, "What a nonce does not cover": the bullet
+"The public API guide" is kept as main has it (from #1073, without the HTML sitemap), and the
+bullet "Libraries fetched from a CDN" is removed, as this PR intends. Nothing else was edited.
+On merged main: JS suite 1063 passed; `viewer_libraries_test.exs`, `vendored_cdn_pins_test.exs`
+and `csp_inline_tags_test.exs`, 45 tests, 0 failures. Findings 1–4 are open; merging accepted
+the open ceiling of finding 1.

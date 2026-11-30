@@ -1,6 +1,6 @@
 # PR #1075 — Fix WaveSurfer's shadow-root style under a nonce style-src
 
-**Author:** timujinne · **State:** open · **Reviewed:** 2026-11-30 at `7b9795c61` (base `02d19efc8`)
+**Author:** timujinne · **State:** merged 2026-11-30 (`a6fc32717`) · **Reviewed:** 2026-11-30 at `7b9795c61` (base `02d19efc8`)
 
 **Verdict:** ready to merge. No bug found, one nitpick.
 
@@ -37,3 +37,13 @@ here (the PR reports one in Chromium).
 Conflicts with #1073 in `guides/content-security-policy.md` (both edit the "What a nonce does not
 cover" list). `phoenix_kit.js` and `viewer_libraries_test.exs` are also touched by #1077, without
 conflict.
+
+## After the merge
+
+Merged locally (`git merge --no-ff`) because of the conflict named above, then pushed.
+Resolution in `guides/content-security-policy.md`, "What a nonce does not cover": the module
+bullet ends "carry no nonce." (main, from #1073: the sitemap is no longer an example) and the
+calendar bullet takes this PR's wording ("only in browsers without constructed stylesheets").
+Nothing else was edited. On merged main: JS suite 1063 passed; `csp_inline_tags_test.exs`,
+`viewer_libraries_test.exs`, `sitemap_stylesheets_test.exs` and `csp_stamp_styles_test.exs`,
+74 tests, 0 failures. Finding 1 is open.

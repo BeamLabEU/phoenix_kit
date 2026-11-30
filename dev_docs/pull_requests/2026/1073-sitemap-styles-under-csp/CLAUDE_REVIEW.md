@@ -1,6 +1,6 @@
 # PR #1073 — Fix the sitemap in a browser losing its styles under a nonce Content-Security-Policy
 
-**Author:** timujinne · **State:** open · **Reviewed:** 2026-11-30 at `e45b92596` (base `02d19efc8`)
+**Author:** timujinne · **State:** merged 2026-11-30 (`c5b33c698`) · **Reviewed:** 2026-11-30 at `e45b92596` (base `02d19efc8`)
 
 **Verdict:** ready to merge. No bug found. One note for the release, two nitpicks.
 
@@ -55,3 +55,8 @@ run here (the PR reports one in Chromium).
 Merges cleanly onto main and onto #1072. #1075 and #1077 then conflict in
 `guides/content-security-policy.md` (each edits the "What a nonce does not cover" list this PR
 also edits). Text-only conflicts; whoever merges second resolves them.
+
+## After the merge
+
+Merged on GitHub with a merge commit, no conflict. No code was changed on main after the
+merge; findings 1–3 are open.
