@@ -77,6 +77,9 @@ if Code.ensure_loaded?(Igniter) do
     @lifeline_rescue_after_minutes 60
     @lifeline_min_rescue_after_minutes 30
 
+    # The words every comment written above a switched-off module's entry holds.
+    @switched_off_words "off when this was added: the job does nothing until"
+
     @doc """
     Adds or verifies Oban configuration.
 
@@ -763,8 +766,7 @@ if Code.ensure_loaded?(Igniter) do
     # (`PhoenixKit.ObanCrons`), each led by the comma that joins it to the entry above.
     # They sit at the indentation of the entries around them in the generated heredoc
     # (interpolated text keeps its spaces, the heredoc's own lines lose six).
-    # A switched-off module's line ends in a comment saying so, AFTER the line's comma —
-    # the comma before it would be part of the comment and the list would not parse.
+    # A switched-off module's entry has a comment line saying so above it.
     # `declared` and `off` (`ObanCrons.switched_off/2`'s result) are injectable for tests.
     @spec generated_module_cron_lines(
             [{String.t(), module()}] | nil,
@@ -779,24 +781,15 @@ if Code.ensure_loaded?(Igniter) do
         for {_cron, worker} <- declared, names = marked[worker], do: {worker, names}
       )
 
-      last = length(declared) - 1
+      Enum.map_join(declared, "", fn {cron, worker} ->
+        note =
+          case marked do
+            %{^worker => names} -> switched_off_comment(names) <> "\n       "
+            _ -> ""
+          end
 
-      lines =
-        declared
-        |> Enum.with_index()
-        |> Enum.map_join("\n       ", fn {{cron, worker}, index} ->
-          comma = if index < last, do: ",", else: ""
-
-          comment =
-            case marked do
-              %{^worker => names} -> "   " <> switched_off_comment(names)
-              _ -> ""
-            end
-
-          "{#{inspect(cron)}, #{inspect(worker)}}" <> comma <> comment
-        end)
-
-      if declared == [], do: "", else: ",\n       " <> lines
+        ",\n       " <> note <> "{#{inspect(cron)}, #{inspect(worker)}}"
+      end)
     end
 
     # The module entries, and how to ask which of a list of their workers belong to
@@ -823,15 +816,13 @@ if Code.ensure_loaded?(Igniter) do
       {declared, owners}
     end
 
-    # It must never name a worker module: a comment that does is how a declined entry
-    # reads (`probe_in_comment?/2`).
+    # Written on its own line above the entry. `probe_in_comment?/2` leaves these lines
+    # out, so whatever a module is called, its note never reads as a declined entry.
     defp switched_off_comment([name]),
-      do: "# #{name} was off when this was added: the job does nothing until it is enabled"
+      do: "# #{name} was #{@switched_off_words} it is enabled"
 
-    defp switched_off_comment(names) do
-      "# #{Enum.join(names, " and ")} were off when this was added: " <>
-        "the job does nothing until one of them is enabled"
-    end
+    defp switched_off_comment(names),
+      do: "# #{Enum.join(names, " and ")} were #{@switched_off_words} one of them is enabled"
 
     # `entries` are `{worker, module_names}` just written for switched-off modules.
     defp note_switched_off([]), do: :ok
@@ -1820,9 +1811,16 @@ if Code.ensure_loaded?(Igniter) do
     end
 
     # The same test on the list's comments alone (`#` markers kept, code blanked),
-    # so an entry commented out over several lines reads the way it was written.
+    # so an entry commented out over several lines reads the way it was written. The
+    # updater's own notes about switched-off modules are not entries and are left out.
     defp probe_in_comment?(probe, original),
-      do: probe_matches?(probe, ConfigSplice.comments_only(original))
+      do: probe_matches?(probe, original |> ConfigSplice.comments_only() |> drop_notes())
+
+    # Blanks the lines that are such a note (`switched_off_comment/1`). A commented-out
+    # entry is not one: it has a `{`.
+    defp drop_notes(comments) do
+      Regex.replace(~r/^[ \t]*#[^{\n]*#{@switched_off_words}[^{\n]*$/m, comments, "")
+    end
 
     defp digest_name({_cron, cadence}),
       do: "PhoenixKit.Notifications.DigestWorker (#{cadence})"
@@ -1923,8 +1921,8 @@ if Code.ensure_loaded?(Igniter) do
     not a literal list gets a manual step instead of an edit. Conflicting declarations are
     reported and the first one wins.
 
-    An entry added while its module is switched off carries a comment saying so and is
-    named in the output (`PhoenixKit.ObanCrons`, "Entries of a switched-off module"); it
+    An entry added while its module is switched off gets a comment line above it saying
+    so and is named in the output (`PhoenixKit.ObanCrons`, "Entries of a switched-off module"); it
     is an active entry all the same.
 
     Public so it can be unit-tested against content strings; `declared` (a list of

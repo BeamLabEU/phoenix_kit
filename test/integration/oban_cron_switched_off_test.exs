@@ -122,8 +122,8 @@ defmodule PhoenixKit.Integration.ObanCronSwitchedOffTest do
 
     updated = ObanConfig.update_content(@host, "my_app")
 
-    assert line_with(updated, "OffWorker") =~ @comment
-    refute line_with(updated, "OnWorker") =~ "#"
+    assert above(updated, "OffWorker") == @comment
+    refute above(updated, "OnWorker") =~ "#"
     assert {:ok, _} = Code.string_to_quoted(updated)
   end
 
@@ -179,8 +179,8 @@ defmodule PhoenixKit.Integration.ObanCronSwitchedOffTest do
   test "a fresh block written with a readable database is marked the same way" do
     lines = ObanConfig.generated_module_cron_lines()
 
-    assert line_with(lines, "OffWorker") =~ @comment
-    refute line_with(lines, "OnWorker") =~ "#"
+    assert above(lines, "OffWorker") == @comment
+    refute above(lines, "OnWorker") =~ "#"
   end
 
   test "a fresh install's whole block is marked, parses, and a later update adds nothing" do
@@ -190,7 +190,7 @@ defmodule PhoenixKit.Integration.ObanCronSwitchedOffTest do
       |> apply_igniter!()
       |> config_content()
 
-    assert line_with(content, "OffWorker") =~ @comment
+    assert above(content, "OffWorker") == @comment
     assert {:ok, _} = Code.string_to_quoted(content)
 
     updated = ObanConfig.update_content(content, "my_app")
@@ -203,7 +203,10 @@ defmodule PhoenixKit.Integration.ObanCronSwitchedOffTest do
     igniter.rewrite |> Rewrite.source!("config/config.exs") |> Rewrite.Source.get(:content)
   end
 
-  defp line_with(content, needle) do
-    content |> String.split(~r/\r?\n/) |> Enum.find(&String.contains?(&1, needle))
+  # The line above the first one that holds `needle`, trimmed.
+  defp above(content, needle) do
+    lines = String.split(content, ~r/\r?\n/)
+    at = Enum.find_index(lines, &String.contains?(&1, needle))
+    lines |> Enum.at(at - 1) |> String.trim()
   end
 end

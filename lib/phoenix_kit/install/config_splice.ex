@@ -224,8 +224,8 @@ defmodule PhoenixKit.Install.ConfigSplice do
   `{:error, reason}`.
 
   Options: `allow_empty: false` refuses a list with no real element;
-  `comments: %{entry => "# …"}` puts a one-line comment at the end of an entry's last
-  line, after the comma that follows it.
+  `comments: %{entry => "# …"}` puts a one-line comment on a line of its own above an
+  entry, at the entry's indent.
   """
   @spec append_to_list(String.t(), atom() | String.t(), atom(), [String.t()], keyword()) ::
           {:ok, String.t()} | {:error, reason()}
@@ -1174,26 +1174,12 @@ defmodule PhoenixKit.Install.ConfigSplice do
     end
   end
 
-  # The separating comma goes before an entry's comment — after it, it would be part
-  # of the comment. A `]` never follows on the same line: every caller breaks the line
-  # after the block.
   defp render({entries, comments}, entry_indent, nl) do
-    last = length(entries) - 1
+    Enum.map_join(entries, "," <> nl, fn entry ->
+      above = comments |> Map.take([entry]) |> Map.values()
 
-    entries
-    |> Enum.with_index()
-    |> Enum.map_join(nl, fn {entry, index} ->
-      text =
-        entry
-        |> String.split("\n")
-        |> Enum.map_join(nl, &(entry_indent <> &1))
-
-      comma = if index < last, do: ",", else: ""
-
-      case comments do
-        %{^entry => comment} -> text <> comma <> "   " <> comment
-        _ -> text <> comma
-      end
+      (above ++ String.split(entry, "\n"))
+      |> Enum.map_join(nl, &(entry_indent <> &1))
     end)
   end
 

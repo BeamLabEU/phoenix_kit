@@ -1,8 +1,8 @@
 defmodule PhoenixKit.Install.ObanCronSwitchedOffTest do
   @moduledoc """
   Cron entries of a switched-off module: `mix phoenix_kit.install` / `update` still write
-  them, as active entries, and say that their module is off, both beside the entry in
-  `config.exs` and in the task output.
+  them, as active entries, and say that their module is off, both on a comment line above
+  the entry in `config.exs` and in the task output.
 
   The settings read is injected here (`:read`), so nothing depends on a database; the
   default reader is covered by `PhoenixKit.Integration.ObanCronSwitchedOffTest`.
@@ -108,6 +108,12 @@ defmodule PhoenixKit.Install.ObanCronSwitchedOffTest do
     def oban_crons, do: [{"30 6 * * *", NightlyWorker}]
   end
 
+  defmodule WorkerNamingModule do
+    def module_name, do: "PhoenixKit.Install.ObanCronSwitchedOffTest.NightlyWorker"
+    def enabled?, do: false
+    def oban_crons, do: [{"0 6 * * *", NightlyWorker}]
+  end
+
   @comment "# Billing was off when this was added: the job does nothing until it is enabled"
 
   @nightly ~s({"0 6 * * *", PhoenixKit.Install.ObanCronSwitchedOffTest.NightlyWorker})
@@ -206,26 +212,26 @@ defmodule PhoenixKit.Install.ObanCronSwitchedOffTest do
   end
 
   describe "the updater's backfill" do
-    test "comments the entry of a switched-off module, and no other" do
+    test "puts a comment line above the entry of a switched-off module, and no other" do
       {entries, off} = declared([OffModule, OnModule, RaisingEnabledModule])
 
       updated = ObanConfig.ensure_module_cron_entries(@host, "my_app", entries, off)
 
-      assert line_with(updated, "NightlyWorker") =~ @comment
-      refute line_with(updated, "HourlyWorker") =~ "#"
-      refute line_with(updated, "WeeklyWorker") =~ "#"
+      assert above(updated, "NightlyWorker") == @comment
+      assert line(updated, "NightlyWorker") == "#{@nightly},"
+      assert above(updated, "HourlyWorker") == "#{@nightly},"
+      assert above(updated, "WeeklyWorker") == "#{@hourly},"
+      assert length(String.split(updated, "when this was added")) == 2
       assert {:ok, _} = Code.string_to_quoted(updated)
     end
 
-    test "a marked entry that is not the last keeps its comma before the comment" do
-      {entries, off} = declared([OffModule, OnModule])
-      assert [{_, NightlyWorker}, {_, HourlyWorker}] = entries
+    test "the comment line sits at the entry's indentation" do
+      {entries, off} = declared([OffModule])
 
       updated = ObanConfig.ensure_module_cron_entries(@host, "my_app", entries, off)
 
-      assert line_with(updated, "NightlyWorker") |> String.trim() == "#{@nightly},   #{@comment}"
-      assert line_with(updated, "HourlyWorker") |> String.trim() == @hourly
-      assert {:ok, _} = Code.string_to_quoted(updated)
+      assert indentation(updated, "when this was added") == indentation(updated, "NightlyWorker")
+      assert indentation(updated, "NightlyWorker") == indentation(updated, "ProcessScheduled")
     end
 
     test "the marked entry is an active one" do
@@ -258,15 +264,36 @@ defmodule PhoenixKit.Install.ObanCronSwitchedOffTest do
       assert ObanConfig.take_declined() == [inspect(NightlyWorker)]
     end
 
-    # A formatter moves a trailing comment above its line, and hosts format config.exs.
-    test "after formatting, the entry is still active and still declinable" do
+    # The comment line is not an entry: whatever it says, it declines nothing.
+    test "deleting the entry but leaving its comment does not decline it" do
+      for module <- [OffModule, WorkerNamingModule] do
+        {entries, off} = declared([module])
+        once = ObanConfig.ensure_module_cron_entries(@host, "my_app", entries, off)
+        orphaned = String.replace(once, ~r/\n[ \t]*\{"0 6 [^\n]*/, "")
+        assert orphaned =~ "when this was added"
+        refute ConfigSplice.crontab_entry_used?(orphaned, "my_app", inspect(NightlyWorker))
+        _ = shell_messages()
+        ObanConfig.take_declined()
+
+        again = ObanConfig.ensure_module_cron_entries(orphaned, "my_app", entries, off)
+
+        assert ConfigSplice.crontab_entry_used?(again, "my_app", inspect(NightlyWorker)),
+               inspect(module)
+
+        assert ObanConfig.take_declined() == []
+      end
+    end
+
+    # Hosts format config.exs: the first run must already look the way the formatter leaves it.
+    test "formatting leaves the comment where it is, the entry active and declinable" do
       {entries, off} = declared([OffModule, OnModule])
       once = ObanConfig.ensure_module_cron_entries(@host, "my_app", entries, off)
       formatted = once |> Code.format_string!() |> IO.iodata_to_binary()
 
-      lines = formatted |> String.split("\n") |> Enum.map(&String.trim/1)
-      at = Enum.find_index(lines, &(&1 == @comment))
-      assert lines |> Enum.at(at + 1) |> String.contains?("NightlyWorker")
+      for content <- [once, formatted] do
+        assert above(content, "NightlyWorker") == @comment
+        assert line(content, "NightlyWorker") == "#{@nightly},"
+      end
 
       assert ConfigSplice.crontab_entry_used?(formatted, "my_app", inspect(NightlyWorker))
       _ = shell_messages()
@@ -274,7 +301,7 @@ defmodule PhoenixKit.Install.ObanCronSwitchedOffTest do
       assert ObanConfig.ensure_module_cron_entries(formatted, "my_app", entries, off) == formatted
       assert ObanConfig.take_declined() == []
 
-      declined = String.replace(formatted, "{\"0 6 * * *\",", "# {\"0 6 * * *\",")
+      declined = String.replace(formatted, @nightly, "# " <> @nightly)
       refute declined == formatted
       assert ObanConfig.ensure_module_cron_entries(declined, "my_app", entries, off) == declined
       assert ObanConfig.take_declined() == [inspect(NightlyWorker)]
@@ -287,8 +314,9 @@ defmodule PhoenixKit.Install.ObanCronSwitchedOffTest do
       {later, none} = declared([OnModule])
       twice = ObanConfig.ensure_module_cron_entries(once, "my_app", later, none)
 
-      assert line_with(twice, "NightlyWorker") |> String.trim() == "#{@nightly},   #{@comment}"
-      assert line_with(twice, "HourlyWorker") |> String.trim() == @hourly
+      assert above(twice, "NightlyWorker") == @comment
+      assert line(twice, "NightlyWorker") == "#{@nightly},"
+      assert above(twice, "HourlyWorker") == "#{@nightly},"
       assert {:ok, _} = Code.string_to_quoted(twice)
     end
 
@@ -302,7 +330,7 @@ defmodule PhoenixKit.Install.ObanCronSwitchedOffTest do
       {entries, off} = declared([OffModule])
       updated = ObanConfig.ensure_module_cron_entries(host, "my_app", entries, off)
 
-      assert line_with(updated, "NightlyWorker") =~ @comment
+      assert above(updated, "NightlyWorker") == @comment
       assert {:ok, _} = Code.string_to_quoted(updated)
       assert ConfigSplice.crontab_entry_used?(updated, "my_app", inspect(NightlyWorker))
     end
@@ -318,7 +346,7 @@ defmodule PhoenixKit.Install.ObanCronSwitchedOffTest do
       {entries, off} = declared([OffModule, OnModule])
       updated = ObanConfig.ensure_module_cron_entries(host, "my_app", entries, off)
 
-      assert line_with(updated, "NightlyWorker") =~ @comment
+      assert above(updated, "NightlyWorker") == @comment
       assert {:ok, _} = Code.string_to_quoted(updated)
       refute updated =~ ~r/(?<!\r)\n/
     end
@@ -327,7 +355,7 @@ defmodule PhoenixKit.Install.ObanCronSwitchedOffTest do
       {entries, off} = declared([OffModule, OtherOffModule])
       updated = ObanConfig.ensure_module_cron_entries(@host, "my_app", entries, off)
 
-      assert line_with(updated, "NightlyWorker") =~
+      assert above(updated, "NightlyWorker") ==
                "# Billing and Shop were off when this was added: " <>
                  "the job does nothing until one of them is enabled"
     end
@@ -338,7 +366,8 @@ defmodule PhoenixKit.Install.ObanCronSwitchedOffTest do
 
       updated = ObanConfig.ensure_module_cron_entries(@host, "my_app", entries, off)
 
-      assert line_with(updated, "NightlyWorker") |> String.trim() == @nightly
+      assert line(updated, "NightlyWorker") == @nightly
+      refute updated =~ "when this was added"
       assert updated == ObanConfig.ensure_module_cron_entries(@host, "my_app", entries)
     end
   end
@@ -379,14 +408,14 @@ defmodule PhoenixKit.Install.ObanCronSwitchedOffTest do
   end
 
   describe "a freshly generated crontab" do
-    test "comments the switched-off module's line, after its comma, and says so" do
+    test "puts the comment line above the switched-off module's entry, and says so" do
       {entries, off} = declared([OffModule, OnModule, RaisingEnabledModule])
 
       lines = ObanConfig.generated_module_cron_lines(entries, off)
 
       assert lines ==
-               ",\n       #{@nightly},   #{@comment}" <>
-                 "\n       #{@hourly}," <> "\n       #{@weekly}"
+               ",\n       #{@comment}\n       #{@nightly}" <>
+                 ",\n       #{@hourly}" <> ",\n       #{@weekly}"
 
       assert {:ok, _} = Code.string_to_quoted("[:core" <> lines <> "\n]")
       assert [note] = Enum.filter(shell_messages(), &(&1 =~ "switched off"))
@@ -403,8 +432,25 @@ defmodule PhoenixKit.Install.ObanCronSwitchedOffTest do
     end
   end
 
-  defp line_with(content, needle) do
-    content |> String.split(~r/\r?\n/) |> Enum.find(&String.contains?(&1, needle))
+  defp lines(content), do: String.split(content, ~r/\r?\n/)
+
+  # The first line of code that holds `needle` (not a comment line naming it), trimmed.
+  defp line(content, needle),
+    do: content |> lines() |> Enum.at(index(content, needle)) |> String.trim()
+
+  # The line above it, trimmed.
+  defp above(content, needle),
+    do: content |> lines() |> Enum.at(index(content, needle) - 1) |> String.trim()
+
+  defp index(content, needle) do
+    content
+    |> lines()
+    |> Enum.find_index(&(String.contains?(&1, needle) and String.trim(&1) =~ ~r/^[^#]/))
+  end
+
+  defp indentation(content, needle) do
+    found = content |> lines() |> Enum.find(&String.contains?(&1, needle))
+    byte_size(found) - byte_size(String.trim_leading(found))
   end
 
   defp shell_messages(acc \\ []) do

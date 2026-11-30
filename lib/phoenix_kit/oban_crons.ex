@@ -23,16 +23,16 @@ defmodule PhoenixKit.ObanCrons do
 
   They are written all the same, so that enabling the module later finds its entry in
   place. So that a host can tell why the job is there, an entry written while its module
-  is switched off is marked where it lands:
+  is switched off gets a comment line above it:
 
-      {"0 6 * * *", MyModule.Workers.NightlyRebuild}   # My module was off when this was added: the job does nothing until it is enabled
+      # My module was off when this was added: the job does nothing until it is enabled
+      {"0 6 * * *", MyModule.Workers.NightlyRebuild}
 
-  and the task output names it. The entry stays active; commenting the whole line out
-  declines it, like any other entry. The comment records the state at the time of the
-  run: it is not rewritten when the module is enabled later, and an entry already in the
-  crontab never gets one. Formatting `config.exs` (`mix format`, or a later step of the
-  update that rewrites the file) moves the comment to the line above its entry, where it
-  means the same.
+  and the task output names it. The entry stays active; commenting the entry's line out
+  declines it, like any other entry. The comment line is never read as a declined entry.
+  It records the state at the time of the run: it is not rewritten when the module is
+  enabled later, it stays if the entry is deleted by hand, and an entry already in the
+  crontab never gets one.
 
   "Switched off" is the module's own `c:PhoenixKit.Module.enabled?/0` answering `false`
   (`switched_off/2`); a worker several modules declare is marked only when all of them
