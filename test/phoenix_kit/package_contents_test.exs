@@ -33,7 +33,8 @@ defmodule PhoenixKit.PackageContentsTest do
     # The sitemap in a browser is unstyled without its XSL and CSS files.
     for name <- ~w(sitemap-html.css sitemap-table.css sitemap-minimal.css
                    sitemap-index-table.css sitemap-index-minimal.css
-                   sitemap-table.xsl sitemap-index-minimal.xsl) do
+                   sitemap-table.xsl sitemap-minimal.xsl
+                   sitemap-index-table.xsl sitemap-index-minimal.xsl) do
       assert "priv/static/assets/#{name}" in paths
     end
 

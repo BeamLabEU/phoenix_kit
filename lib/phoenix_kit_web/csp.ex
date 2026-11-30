@@ -110,9 +110,15 @@ defmodule PhoenixKitWeb.CSP do
   own could not match this page's anyway, and a mail client, which applies no policy, shows
   that style.
 
-  What this costs is cosmetic: such a message (the text in a comment is enough) receives no
-  preview nonce. If PCRE reaches its match limit, later styles also keep their original
+  What this costs is cosmetic: such a message (the text in a comment is enough, and so is a
+  `<script type="application/ld+json">` block or an inline `<svg>`) receives no preview nonce.
+  Layouts that style with `style="…"` attributes are untouched: those need `style-src-attr
+  'unsafe-inline'`. If PCRE reaches its match limit, later styles also keep their original
   markup.
+
+  The nonce becomes text of the page's `srcdoc` attribute, which selectors can read. A host
+  that shows these previews is better off with a style nonce that is not also the script
+  nonce (`csp_nonce_assign_key: %{script: …, style: …}`).
 
   For a preview only: a nonce belongs to one page, so it is never written into a file, a cache,
   an assign that is used again or a message that is sent. The frame that shows it must not

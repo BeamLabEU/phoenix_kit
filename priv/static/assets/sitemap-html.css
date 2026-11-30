@@ -53,6 +53,9 @@ body {
 }
 .grid { display: grid; gap: 1rem; }
 .gap-4 { gap: 1rem; }
+/* The base count. The responsive rules have the same specificity, so they
+   apply only while they come later in this file. */
+.columns-1 { column-count: 1; }
 @media (min-width: 768px) {
   .md\:grid-cols-2 { grid-template-columns: repeat(2, 1fr); }
   .md\:columns-2 { column-count: 2; }
@@ -72,4 +75,3 @@ a.link {
 }
 a.link:hover { opacity: 0.8; text-decoration: underline; }
 .text-muted { opacity: 0.7; }
-.columns-1 { column-count: 1; }

@@ -162,8 +162,20 @@ The page's nonce is written first on every `<style>`, so it overrides a nonce th
 brought. Call it in that attribute only: a nonce belongs to one response, so HTML that is
 sent, stored or cached never carries one. A message with `<script`, `<svg`, `<math`,
 `<iframe`, `<frame`, `<object`, `<embed`, `<select` or `<template` anywhere in it is left
-unchanged and previews without its `<style>` rules. A style sheet or font from an origin your
+unchanged and previews without its `<style>` rules. The check is a substring, so the same
+happens for a `<script type="application/ld+json">` block, an inline `<svg>` icon, or the
+letters `<script` inside a comment. The kit's own e-mail layouts have no `<style>` element;
+they style with `style="…"` attributes, which need `style-src-attr 'unsafe-inline'` (see
+above) and which this helper does not touch. A style sheet or font from an origin your
 policy does not allow stays blocked in the preview.
+
+The nonce is text of the admin page's `srcdoc` attribute. Browsers hide a `nonce` attribute
+from selectors; they do not hide `srcdoc`. A host that shows these previews is better off
+with a style nonce that is not also the script nonce:
+
+```elixir
+config :phoenix_kit, csp_nonce_assign_key: %{script: :script_nonce, style: :style_nonce}
+```
 
 A LiveView in a live session of your own needs the two options from "Your own LiveViews that
 render kit components". Without them only the first, static render has the nonce: `srcdoc` is

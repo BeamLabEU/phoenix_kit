@@ -254,9 +254,9 @@ defmodule PhoenixKit.MixProject do
       # tile overlay rides Fresco's stage transform so it stays glued to the
       # image. JS hooks lazy-load from the host's copy of the matching version.
       #
-      # Ceilings carry a patch segment for the same reason :leaf's do (see
-      # the comment there): the browser half of each is the file the Hex
-      # package ships, copied into the host by the compiler, and
+      # Ceilings carry a patch segment. Leaf's is open on purpose (see the
+      # comment there); these stay closed. The browser half of each is the
+      # file the Hex package ships, copied into the host by the compiler, and
       # phoenix_kit.js is written against that exact API. A patch-less
       # `~> 0.N` reads as "the 0.N line" while meaning `< 1.0.0` — an open
       # ceiling that lets a host float past what phoenix_kit.js was written

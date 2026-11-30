@@ -75,17 +75,29 @@
 
     var libs = window.PhoenixKitLibraries;
     if (!libs || typeof libs.loadVendored !== "function") {
+      // Nothing on this page can load it. Drop the queue: a later mount
+      // tries again, and must not replay a hook destroyed in between.
       sortableLoading = false;
+      sortableCallbacks = [];
       console.error("[PhoenixKitSortable] SortableJS cannot be loaded: phoenix_kit.js is not on this page");
       return;
     }
     libs.loadVendored("SortableJS", "sortable", {
       check: function() { return typeof window.Sortable === "function"; }
     }).then(function() {
-      sortableCallbacks.forEach(function(cb) { cb(); });
+      var queued = sortableCallbacks;
       sortableCallbacks = [];
+      sortableLoading = false;
+      // One hook's init must not strand the others, or leave the flag set
+      // so a later mount never starts a load.
+      queued.forEach(function(cb) {
+        try { cb(); }
+        catch (err) { console.error("[PhoenixKitSortable]", err); }
+      });
     }, function() {
       // Reported by the shared loader (the admin notice says why).
+      // The queue stays, so a later mount retries a hook that is still
+      // on the page. One that has been destroyed bails out itself.
       sortableLoading = false;
     });
   }
@@ -96,10 +108,19 @@
   var SortableGridHook = {
     mounted: function() {
       var self = this;
+      self._pkSortableGone = false;
       loadSortableJS(function() {
-        // Small delay to let LiveView finish any initial DOM morphing
+        // Small delay to let LiveView finish any initial DOM morphing.
+        // A failed load is retried by a later mount, which also runs the
+        // callbacks still queued: skip a hook that has since been destroyed
+        // or whose element has left the document.
         setTimeout(function() {
-          self.initSortable();
+          if (self._pkSortableGone || !self.el || self.el.isConnected === false) return;
+          try {
+            self.initSortable();
+          } catch (err) {
+            console.error("[PhoenixKitSortable]", err);
+          }
         }, 100);
       });
     },
@@ -116,6 +137,7 @@
     },
 
     destroyed: function() {
+      this._pkSortableGone = true;
       if (this.sortable) {
         this.sortable.destroy();
         this.sortable = null;

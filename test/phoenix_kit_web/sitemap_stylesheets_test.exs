@@ -82,6 +82,14 @@ defmodule PhoenixKitWeb.SitemapStylesheetsTest do
       # unknown pseudo-class, and the two-column rule would be dropped.
       assert css.resp_body =~ ~S(.md\:grid-cols-2 {)
       refute css.resp_body =~ ~S(\\)
+
+      # `.columns-1` and the responsive rules share a specificity. The base has to
+      # come first or a wide window stays on one column.
+      assert {base, _} = :binary.match(css.resp_body, ".columns-1 {")
+      assert {two, _} = :binary.match(css.resp_body, ".md\\:columns-2 {")
+      assert {three, _} = :binary.match(css.resp_body, ".lg\\:columns-3 {")
+      assert base < two
+      assert two < three
     end
   end
 end
