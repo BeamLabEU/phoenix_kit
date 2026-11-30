@@ -948,7 +948,7 @@ defmodule PhoenixKitWeb.Users.UserForm do
         "organization_name" => Map.get(user_params, "organization_name")
       }
 
-      Auth.change_account_type(user, attrs, actor: socket.assigns.manager_actor)
+      Auth.change_account_type(user, attrs, actor: socket.assigns[:manager_actor])
     else
       {:ok, user}
     end
