@@ -1,0 +1,79 @@
+# PR #1076 — Mark cron entries written for switched-off modules (option 3 of #1074)
+
+**Author:** timujinne · **State:** open · **Reviewed:** 2026-11-30 at `94760771c` (base `02d19efc8`)
+
+**Verdict:** no bug found; safe to merge. Finding 1 is worth fixing first, because what it gets
+wrong is written into a host's `config.exs` and never corrected. Whether option 3 is the answer
+to #1074 at all is the maintainers' choice and is not judged here.
+
+Read from the diff and the surrounding code. The note regexes, `comment_safe/1` and
+`ConfigSplice.append_to_list/5` were copied into scratch scripts and run; the project's suite was
+not run here.
+
+## Checked, fine
+
+- **`update_mode` comes back.** The flag is touched only when it was truthy, the exact previous
+  value is put back in `after`, and module code never runs in the calling process, so a raise,
+  throw, exit or a crashing linked child cannot skip the restore.
+- **A module that does not answer** is killed and its `:DOWN` awaited before the flag is restored;
+  a late answer is flushed, and a cache fill in flight is dropped by the generation guard.
+- **Other readers of `update_mode` in the window:** `Settings`, `Dashboard.Registry.write_call`,
+  `ModuleRegistry.run_all_legacy_migrations` (boot only) and the supervisor (init only). None is
+  reached by a plain `enabled?/0`; a host process that reads a setting in the window gets the
+  real value, which is cleared afterwards.
+- **The probe** is the query the cache's own miss-fill uses and `Setting` uses
+  `PhoenixKit.SchemaPrefix`, so a named-schema install is honoured. No repo, a missing table or
+  column, or a dead pool all end in "nothing marked" (`rescue` and `catch`).
+- **Only an exported `enabled?/0` returning exactly `false` counts.** `oban_crons/0` is still
+  called once per module; a worker with several declarers is marked only when all are off; a run
+  that adds nothing reads no settings.
+- **Install and update both reach it** (`add_oban_configuration` → `patch_oban_config`). No cron
+  worker is added, so the three-places rule of `oban_config.ex` does not apply.
+- **The splice (run).** Parseable and unchanged elsewhere for tab indentation, CRLF, a one-line
+  list, a first entry on the `[` line, a list ending in comments and a trailing comma. A comment
+  never lands inline.
+- **Labels (run).** Line breaks (U+2028 and U+0085 included), bidi controls and braces are
+  removed, 200 characters are cut to 80; invalid UTF-8 falls back to "The module".
+- **Notes (run).** A note for `Foo.Worker` does not match `Foo.WorkerTwo` or `Bar.Foo.Worker`.
+  `# {"…", Foo.Worker}` still declines. Stale-note removal stays inside this app's `crontab:`,
+  removes whole lines only and is dropped when the append writes nothing.
+- **Tests.** Every file that sets `update_mode` is `async: false`. The one `async: true` test
+  runs only with a database, where the flag is unset, so the lift writes no global env there.
+
+## Findings
+
+1. **IMPROVEMENT - MEDIUM — a read that fails after the probe is written down as "was off".**
+   `oban_crons.ex` `off?/2`, `read_settings/1`. The only proof that settings can be read is one
+   probe before the first module is asked. After it, a failed read looks exactly like `false`:
+   - the modules that declare crons (agent, ai, billing, bookings, ecommerce, entities) implement
+     `enabled?/0` as `Settings.get_boolean_setting(key, false)` inside `rescue _ -> false`;
+   - `get_boolean_setting/2` and `get_setting_cached/2` themselves answer the default on a raise
+     or an exit (`settings.ex:1441`).
+   So a checkout timeout or a dropped connection between the probe and a module's read marks an
+   enabled module as switched off, in the comment and in the task output. The entry stays active,
+   so nothing stops running, but the note is never rewritten: it tells whoever reads `config.exs`
+   later something false. The PR's own sandbox test says the same ("one that cannot read answers
+   `false`, and its enabled module would be marked").
+   - Fix: repeat the probe after the asking, inside `with_settings_reads/1`, and answer
+     `:unreadable` when it fails. Stricter: confirm each `false` with a probe right after it.
+   - Same class, not verified: a module whose key is moved by `migrate_legacy/0`, which does not
+     run under `update_mode`, reads `false` at update time and is on after the next boot.
+   - Not reproduced; it follows from the three places that swallow the error.
+2. **NITPICK — the "Added although their module is switched off" line can precede a write that
+   does not happen.** `oban_config.ex` `generated_module_cron_lines/2` and the backfill print it
+   while the candidate text is still being built; `patch_oban_config/2` can then fail its parse
+   check and write nothing, and `--dry-run` never writes. Print it from `report_patch/2`, or word
+   it "Adding …" like the line next to it.
+3. **NITPICK — `ConfigSplice.append_to_list/5`, `comments:`.** A value that is not a map raises
+   `BadMapError`, not the documented `ArgumentError`; a key matching no entry is ignored. The one
+   caller passes a correct map.
+4. **NITPICK — no total deadline.** Five seconds per module, one after another, with the flag
+   lifted for the whole of it. Only owners of entries about to be added are asked, so the number
+   is small in practice.
+5. **NITPICK — `Cache.clear(:settings)` is a cast.** The comment's "keeps what was just read from
+   being served to the rest of the run" holds for the calling process, not for others for an
+   instant. Harmless here.
+
+## Merge order
+
+Merges cleanly onto main and onto the other open PRs.
