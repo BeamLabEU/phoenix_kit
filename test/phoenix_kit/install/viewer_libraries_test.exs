@@ -116,6 +116,17 @@ defmodule PhoenixKit.Install.ViewerLibrariesTest do
     end
   end
 
+  # The waveform hook hands it the page's style nonce; an upgrade that dropped the option would
+  # leave its shadow-root <style> blocked under a nonce policy, with nothing else failing.
+  test "wavesurfer still takes a nonce for the style it writes" do
+    %{source: {:phoenix_kit, path}} =
+      Enum.find(ViewerLibraries.libraries(), &(&1.name == "wavesurfer"))
+
+    js = File.read!(Path.join(to_string(:code.priv_dir(:phoenix_kit)), path))
+
+    assert js =~ "options.cspNonce"
+  end
+
   test "the facts are one JS statement naming every file", %{root: root} do
     js = root |> ViewerLibraries.vendor!() |> ViewerLibraries.facts_js()
 

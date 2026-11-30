@@ -40,6 +40,13 @@
     if (PK.adoptStyle) PK.adoptStyle(el);
   }
 
+  // The same nonce, for a library that creates its own <style> and takes it as
+  // an option. Empty on a page without one, and on a public bundle from before
+  // this getter existed.
+  function styleNonce() {
+    return PK.styleNonce ? PK.styleNonce() : "";
+  }
+
   window.PhoenixKitAdminHooks = window.PhoenixKitAdminHooks || {};
 
   // Shared with phoenix_kit.js.
@@ -7212,7 +7219,7 @@
           if (self._destroyed) return;
           var WaveSurfer = mod.default;
 
-          var ws = WaveSurfer.create({
+          var options = {
             container: waveDiv,
             media: audioEl,
             height: 96,
@@ -7223,7 +7230,12 @@
             barWidth: 2,
             barGap: 1,
             barRadius: 2
-          });
+          };
+          // WaveSurfer puts a <style> in its shadow root, which a nonce
+          // style-src drops unless it carries the page's nonce.
+          var nonce = styleNonce();
+          if (nonce) options.cspNonce = nonce;
+          var ws = WaveSurfer.create(options);
           self._ws = ws;
 
           ws.on("play", function () {
