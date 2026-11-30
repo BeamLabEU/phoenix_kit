@@ -14,7 +14,7 @@ const { createEnv, makeHook } = require("./support/pk_env.cjs");
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
 // Mounts the hook and returns the options it called `WaveSurfer.create` with.
-async function createdWith({ scriptNonce, pageStyles } = {}) {
+async function createdWith({ scriptNonce, pageStyles, withoutGetter } = {}) {
   const env = createEnv();
   env.load("phoenix_kit.js", { nonce: scriptNonce });
   if (pageStyles) {
@@ -31,6 +31,8 @@ async function createdWith({ scriptNonce, pageStyles } = {}) {
   // The admin file captures the loader as it evaluates, so the stand-in goes in
   // before it. The real one uses import(), which a vm context cannot run.
   env.window.PhoenixKitInternals.loadVendored = () => Promise.resolve({ default: WaveSurfer });
+  // A phoenix_kit.js from before the admin bundle could ask for the nonce.
+  if (withoutGetter) delete env.window.PhoenixKitInternals.styleNonce;
   env.load("phoenix_kit_admin.js");
 
   const parts = {
@@ -59,5 +61,10 @@ test("a style nonce on the page wins over the nonce of the script that loaded th
 
 test("a page without a nonce passes no cspNonce at all", async () => {
   const options = await createdWith();
+  assert.ok(!("cspNonce" in options));
+});
+
+test("a phoenix_kit.js without the getter passes no cspNonce and does not break the hook", async () => {
+  const options = await createdWith({ scriptNonce: "page-nonce", withoutGetter: true });
   assert.ok(!("cspNonce" in options));
 });

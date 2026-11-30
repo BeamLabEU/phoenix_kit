@@ -165,6 +165,9 @@ A host page that has neither a nonced `<style>` nor a nonce on that script tag s
 those rules. When the two nonces differ, a `<style>` already on the page is what the bundle
 reads; it does not reuse the script nonce in that case.
 
+The audio waveform in the media viewer gets the same style nonce through WaveSurfer's `cspNonce`
+option: the library writes the `<style>` of its shadow root itself.
+
 A script the consent widget releases, once its category is accepted, keeps the nonce of the
 tag it replaces. The browser does not put that nonce in the attribute list, so copying the
 attributes is not enough.
@@ -189,8 +192,8 @@ allowed stylesheet by the page holding a nonce.
   (billing, inbox, ecommerce, sync, document creator and others), the page has to load
   `phoenix_kit_modules.js`. Styles a module appends to a cached body (publishing's post styles)
   carry no nonce, like the sitemap's.
-- **The calendar popup of date fields** (the vendored `cally` library) creates a style element
-  of its own, without a nonce.
+- **The calendar popup of date fields** (the vendored `cally` library), only in browsers without
+  constructed stylesheets: there it creates a style element of its own, without a nonce.
 
 ### Other directives the kit's features need
 
