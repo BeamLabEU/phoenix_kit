@@ -19,6 +19,25 @@ defmodule PhoenixKit.ObanCrons do
   without the registry when the installer runs before it exists (the same rule as
   `PhoenixKit.ObanQueues`). A worker should do nothing while its module is switched off.
 
+  ## Entries of a switched-off module
+
+  They are written all the same, so that enabling the module later finds its entry in
+  place. So that a host can tell why the job is there, an entry written while its module
+  is switched off is marked where it lands:
+
+      {"0 6 * * *", MyModule.Workers.NightlyRebuild}   # My module was off when this was added: the job does nothing until it is enabled
+
+  and the task output names it. The entry stays active; commenting the whole line out
+  declines it, like any other entry. The comment records the state at the time of the
+  run: it is not rewritten when the module is enabled later, and an entry already in the
+  crontab never gets one.
+
+  "Switched off" is the module's own `c:PhoenixKit.Module.enabled?/0` answering `false`
+  (`switched_off/2`); a worker several modules declare is marked only when all of them
+  are off. When the state cannot be told — no running repo or no readable settings table
+  (a first install, the update's configuration-only pass), or an `enabled?/0` that
+  raises, exits or is missing — nothing is marked.
+
   ## One entry per worker
 
   The installer decides whether an entry is already there by the worker's name, so a worker
@@ -38,7 +57,13 @@ defmodule PhoenixKit.ObanCrons do
 
   require Logger
 
+  alias PhoenixKit.Cache
   alias PhoenixKit.ObanQueues
+  alias PhoenixKit.Settings
+  alias PhoenixKit.Settings.Queries, as: SettingsQueries
+
+  # Read only to find out whether the settings table answers; no such row exists.
+  @probe_key "oban_crons_state_probe"
 
   @typedoc "One cron entry: the schedule and the worker."
   @type entry :: {String.t(), module()}
@@ -60,11 +85,67 @@ defmodule PhoenixKit.ObanCrons do
   """
   @spec declared([module()] | nil) :: {[entry()], [conflict()]}
   def declared(modules \\ nil) do
-    (modules || ObanQueues.installed_modules())
-    |> Enum.uniq()
-    |> Enum.sort_by(&inspect/1)
-    |> Enum.flat_map(&module_crons/1)
-    |> merge()
+    {entries, conflicts, _owners} = declared_with_owners(modules)
+    {entries, conflicts}
+  end
+
+  @doc """
+  `declared/1`, plus every module that declares each worker (a shared or conflicting
+  declaration has several), asking each module once.
+  """
+  @spec declared_with_owners([module()] | nil) ::
+          {[entry()], [conflict()], %{module() => [module()]}}
+  def declared_with_owners(modules \\ nil) do
+    owned =
+      (modules || ObanQueues.installed_modules())
+      |> Enum.uniq()
+      |> Enum.sort_by(&inspect/1)
+      |> Enum.flat_map(&module_crons/1)
+
+    {entries, conflicts} = merge(owned)
+
+    owners =
+      owned
+      |> Enum.group_by(fn {_owner, {_cron, worker}} -> worker end, &elem(&1, 0))
+      |> Map.new(fn {worker, modules} -> {worker, Enum.uniq(modules)} end)
+
+    {entries, conflicts, owners}
+  end
+
+  @doc """
+  The workers whose declaring modules are all switched off, each with those modules'
+  names (`c:PhoenixKit.Module.module_name/0`, kept to one line).
+
+  `owners` is the map `declared_with_owners/1` returns. A module is off only when its
+  `enabled?/0` answers `false`. When settings cannot be read the result is empty and no
+  module is asked: a module's `enabled?/0` answers `false` for "unreadable" too.
+
+  Under `update_mode` (`mix phoenix_kit.update`) every settings read answers "not set",
+  so the flag is lifted for the `enabled?/0` calls only and put back afterwards. It is
+  application env of the Mix task's own VM; a running server is another one.
+
+  Options: `:read` replaces the reading — a function given the question (a zero-arity
+  function) that returns its answer, or `:unreadable` without asking.
+  """
+  @spec switched_off(%{module() => [module()]}, keyword()) :: %{module() => [String.t()]}
+  def switched_off(owners, opts \\ [])
+
+  def switched_off(owners, _opts) when map_size(owners) == 0, do: %{}
+
+  def switched_off(owners, opts) do
+    read = Keyword.get(opts, :read, &read_settings/1)
+
+    case read.(fn -> switched_off_workers(owners) end) do
+      :unreadable ->
+        %{}
+
+      workers ->
+        Map.new(workers, fn worker -> {worker, Enum.map(owners[worker], &label/1)} end)
+    end
+  rescue
+    _ -> %{}
+  catch
+    _, _ -> %{}
   end
 
   @doc "A one-line description of a conflict, for the installer's output."
@@ -75,6 +156,77 @@ defmodule PhoenixKit.ObanCrons do
     "Oban cron: #{inspect(worker)} is declared by #{inspect(conflict.kept_owner)} at " <>
       "#{inspect(kept_cron)} and by #{inspect(conflict.ignored_owner)} at " <>
       "#{inspect(ignored_cron)}; keeping #{inspect(kept_cron)}"
+  end
+
+  # The workers all of whose modules are off, asking each module once.
+  defp switched_off_workers(owners) do
+    off =
+      owners
+      |> Map.values()
+      |> Enum.concat()
+      |> Enum.uniq()
+      |> Enum.filter(&off?/1)
+      |> MapSet.new()
+
+    for {worker, [_ | _] = modules} <- owners,
+        Enum.all?(modules, &MapSet.member?(off, &1)),
+        do: worker
+  end
+
+  defp off?(module) do
+    Code.ensure_loaded?(module) and function_exported?(module, :enabled?, 0) and
+      module.enabled?() == false
+  rescue
+    _ -> false
+  catch
+    _, _ -> false
+  end
+
+  # It goes into a comment in the host's config, so it must not be able to leave it:
+  # line breaks and other control or separator characters become one space.
+  defp label(module) do
+    case module.module_name()
+         |> String.replace(~r/[\s\p{C}\p{Z}]+/u, " ")
+         |> String.trim() do
+      "" -> "The module"
+      name -> name
+    end
+  rescue
+    _ -> "The module"
+  catch
+    _, _ -> "The module"
+  end
+
+  defp read_settings(ask) do
+    if Settings.repo_available?() do
+      # Raises or exits when there is no database or no settings table. A direct row
+      # read, which `update_mode` does not touch.
+      _ = SettingsQueries.get_setting_by_key(@probe_key)
+      with_settings_reads(ask)
+    else
+      :unreadable
+    end
+  end
+
+  # The one place `update_mode` is lifted. `after` puts it back however `ask` ends, and
+  # the settings cache is cleared on both sides of that, so nothing read meanwhile is
+  # served to the rest of the run, which expects settings to read as unset.
+  defp with_settings_reads(ask) do
+    case Application.get_env(:phoenix_kit, :update_mode, false) do
+      off when off in [nil, false] ->
+        ask.()
+
+      mode ->
+        Application.put_env(:phoenix_kit, :update_mode, false)
+
+        try do
+          ask.()
+        after
+          Cache.clear(:settings)
+          Application.put_env(:phoenix_kit, :update_mode, mode)
+          Cache.clear(:settings)
+        end
+    end
   end
 
   defp module_crons(module) do

@@ -67,7 +67,7 @@ application usually wants:
 |---|---|
 | `before_user_delete/1` | Called with the user's uuid **before** the user row is deleted, while related rows still exist. Use it for cleanup the database cascades can't do: rows without a foreign key to the users table, files on disk, external accounts. Best-effort: a hook that raises is logged and does not stop the deletion. Called for every discovered module, enabled or not. |
 | `notification_types/0` | Notification types (and sub-types) your app sends. They appear on each user's notification preferences page, and PhoenixKit stores and honours the user's choices. You don't need a preferences table of your own. |
-| `oban_crons/0` | `{cron, worker}` pairs. `mix phoenix_kit.install` and `mix phoenix_kit.update` write any entries missing from your Oban crontab, as they do for core's own workers. See `PhoenixKit.ObanCrons`. Declare the queue in `oban_queues/0` or use a core queue. |
+| `oban_crons/0` | `{cron, worker}` pairs. `mix phoenix_kit.install` and `mix phoenix_kit.update` write any entries missing from your Oban crontab, as they do for core's own workers. Entries are written whether or not the module is enabled; one written while `enabled?/0` answers `false` gets a trailing comment saying so and is named in the task output (comment the line out to decline it). See `PhoenixKit.ObanCrons`. Declare the queue in `oban_queues/0` or use a core queue. |
 | `file_references/0` | `{table, condition}` pairs naming the tables that point at stored files, so the storage orphan check never treats a file your app uses as an orphan. |
 | `profile_settings_tabs/0` | Extra tabs on the user's profile settings page, rendered by your own LiveView. |
 | `children/0` | Processes to start under PhoenixKit's supervisor. |

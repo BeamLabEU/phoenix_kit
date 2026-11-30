@@ -655,10 +655,12 @@ defmodule PhoenixKit.Module do
   worker's name, so a worker has one schedule and no `args`.
 
   The entry goes into the host's config whether or not the module is enabled; the worker
-  itself should do nothing while its module is off. The worker's queue must exist: use a
-  core queue (`default`, ...) or declare it in `c:oban_queues/0`, otherwise
-  `mix phoenix_kit.doctor` warns. A schedule the host wrote is never changed, and an entry
-  the host commented out of its crontab is left out.
+  itself should do nothing while its module is off. One written while `c:enabled?/0`
+  answers `false` carries a comment saying so and is named in the task output
+  (`PhoenixKit.ObanCrons`). The worker's queue must exist: use a core queue (`default`,
+  ...) or declare it in `c:oban_queues/0`, otherwise `mix phoenix_kit.doctor` warns. A
+  schedule the host wrote is never changed, and an entry the host commented out of its
+  crontab is left out.
 
   ## Example
 

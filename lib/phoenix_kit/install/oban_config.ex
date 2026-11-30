@@ -26,10 +26,11 @@ if Code.ensure_loaded?(Igniter) do
     @dialyzer {:nowarn_function, ensure_digest_cron_entries: 2}
     @dialyzer {:nowarn_function, add_digest_entries_to_crontab: 3}
     @dialyzer {:nowarn_function, ensure_worker_cron_entries: 2}
-    @dialyzer {:nowarn_function, ensure_module_cron_entries: 3}
+    @dialyzer {:nowarn_function, ensure_module_cron_entries: 4}
     @dialyzer {:nowarn_function, declared_module_crons: 0}
-    @dialyzer {:nowarn_function, ensure_cron_entries: 4}
-    @dialyzer {:nowarn_function, add_worker_entries_to_crontab: 3}
+    @dialyzer {:nowarn_function, ensure_cron_entries: 5}
+    @dialyzer {:nowarn_function, add_worker_entries_to_crontab: 4}
+    @dialyzer {:nowarn_function, note_switched_off: 1}
     @dialyzer {:nowarn_function, ensure_pruner_max_age: 2}
     @dialyzer {:nowarn_function, ensure_lifeline_plugin: 2}
     @dialyzer {:nowarn_function, maybe_raise_lifeline_rescue_after: 1}
@@ -762,26 +763,90 @@ if Code.ensure_loaded?(Igniter) do
     # (`PhoenixKit.ObanCrons`), each led by the comma that joins it to the entry above.
     # They sit at the indentation of the entries around them in the generated heredoc
     # (interpolated text keeps its spaces, the heredoc's own lines lose six).
-    # `declared` is injectable for tests.
-    @spec generated_module_cron_lines([{String.t(), module()}] | nil) :: String.t()
-    def generated_module_cron_lines(declared \\ nil) do
-      declared = declared || declared_module_crons()
+    # A switched-off module's line ends in a comment saying so, AFTER the line's comma —
+    # the comma before it would be part of the comment and the list would not parse.
+    # `declared` and `off` (`ObanCrons.switched_off/2`'s result) are injectable for tests.
+    @spec generated_module_cron_lines(
+            [{String.t(), module()}] | nil,
+            %{module() => [String.t()]} | nil
+          ) :: String.t()
+    def generated_module_cron_lines(declared \\ nil, off \\ nil) do
+      {declared, ask_off} = module_crons_to_write(declared, off)
 
-      Enum.map_join(declared, "", fn {cron, worker} ->
-        ",\n       {#{inspect(cron)}, #{inspect(worker)}}"
-      end)
+      marked = ask_off.(Enum.map(declared, fn {_cron, worker} -> worker end))
+
+      note_switched_off(
+        for {_cron, worker} <- declared, names = marked[worker], do: {worker, names}
+      )
+
+      last = length(declared) - 1
+
+      lines =
+        declared
+        |> Enum.with_index()
+        |> Enum.map_join("\n       ", fn {{cron, worker}, index} ->
+          comma = if index < last, do: ",", else: ""
+
+          comment =
+            case marked do
+              %{^worker => names} -> "   " <> switched_off_comment(names)
+              _ -> ""
+            end
+
+          "{#{inspect(cron)}, #{inspect(worker)}}" <> comma <> comment
+        end)
+
+      if declared == [], do: "", else: ",\n       " <> lines
     end
 
-    # The declared entries, with the modules that disagree reported on the error channel
-    # (install and update both come through here).
+    # The module entries, and how to ask which of a list of their workers belong to
+    # switched-off modules only — asked about the entries about to be written, so a run
+    # that adds nothing reads no settings.
+    defp module_crons_to_write(nil, off) do
+      {declared, owners} = declared_module_crons()
+
+      {declared,
+       fn workers -> off || PhoenixKit.ObanCrons.switched_off(Map.take(owners, workers)) end}
+    end
+
+    defp module_crons_to_write(declared, off), do: {declared, fn _workers -> off || %{} end}
+
+    # The declared entries and who declares each worker, with the modules that disagree
+    # reported on the error channel (install and update both come through here).
     defp declared_module_crons do
-      {declared, conflicts} = PhoenixKit.ObanCrons.declared()
+      {declared, conflicts, owners} = PhoenixKit.ObanCrons.declared_with_owners()
 
       Enum.each(conflicts, fn conflict ->
         Mix.shell().error("  ⚠️  " <> PhoenixKit.ObanCrons.describe_conflict(conflict))
       end)
 
-      declared
+      {declared, owners}
+    end
+
+    # It must never name a worker module: a comment that does is how a declined entry
+    # reads (`probe_in_comment?/2`).
+    defp switched_off_comment([name]),
+      do: "# #{name} was off when this was added: the job does nothing until it is enabled"
+
+    defp switched_off_comment(names) do
+      "# #{Enum.join(names, " and ")} were off when this was added: " <>
+        "the job does nothing until one of them is enabled"
+    end
+
+    # `entries` are `{worker, module_names}` just written for switched-off modules.
+    defp note_switched_off([]), do: :ok
+
+    defp note_switched_off(entries) do
+      listed =
+        Enum.map_join(entries, ", ", fn {worker, names} ->
+          worker = if is_atom(worker), do: inspect(worker), else: worker
+          "#{worker} (#{Enum.join(names, ", ")})"
+        end)
+
+      Mix.shell().info(
+        "  ℹ️  Added although their module is switched off: #{listed}. The job does " <>
+          "nothing until the module is enabled; to decline an entry, comment its line out."
+      )
     end
 
     defp queue_comment(%{owner: owner, kind: kind}) do
@@ -1858,24 +1923,37 @@ if Code.ensure_loaded?(Igniter) do
     not a literal list gets a manual step instead of an edit. Conflicting declarations are
     reported and the first one wins.
 
+    An entry added while its module is switched off carries a comment saying so and is
+    named in the output (`PhoenixKit.ObanCrons`, "Entries of a switched-off module"); it
+    is an active entry all the same.
+
     Public so it can be unit-tested against content strings; `declared` (a list of
-    `{cron, worker_module}`) is injectable for the same reason.
+    `{cron, worker_module}`) and `off` (`PhoenixKit.ObanCrons.switched_off/2`'s result;
+    none when `declared` is given without it) are injectable for the same reason.
     """
     @spec ensure_module_cron_entries(
             String.t(),
             atom() | String.t(),
-            [{String.t(), module()}] | nil
+            [{String.t(), module()}] | nil,
+            %{module() => [String.t()]} | nil
           ) :: String.t()
-    def ensure_module_cron_entries(content, app_name, declared \\ nil) do
-      declared = declared || declared_module_crons()
+    def ensure_module_cron_entries(content, app_name, declared \\ nil, off \\ nil) do
+      {declared, ask_off} = module_crons_to_write(declared, off)
       entries = Enum.map(declared, fn {cron, worker} -> {cron, inspect(worker)} end)
+      workers = Map.new(declared, fn {_cron, worker} -> {inspect(worker), worker} end)
 
-      ensure_cron_entries(content, app_name, entries, "module")
+      ensure_cron_entries(content, app_name, entries, "module", fn missing ->
+        marked = ask_off.(Enum.map(missing, fn {_cron, mod} -> workers[mod] end))
+
+        for {_cron, mod} <- missing, names = marked[workers[mod]], into: %{}, do: {mod, names}
+      end)
     end
 
     # The shared backfill: `entries` are `{cron, "Module.Name"}`; `label` names them in
-    # the one line printed when something is added.
-    defp ensure_cron_entries(content, app_name, entries, label) do
+    # the one line printed when something is added. `switched_off` is given the entries
+    # about to be added and returns `%{"Module.Name" => module_names}` for those whose
+    # modules are off.
+    defp ensure_cron_entries(content, app_name, entries, label, switched_off \\ fn _ -> %{} end) do
       states =
         Enum.map(entries, fn {_cron, mod} = entry ->
           {entry, crontab_state(content, app_name, {:module, mod})}
@@ -1889,7 +1967,7 @@ if Code.ensure_loaded?(Igniter) do
         content
       else
         Mix.shell().info("  ➕ Adding #{label} cron entries...")
-        add_worker_entries_to_crontab(content, missing, app_name)
+        add_worker_entries_to_crontab(content, missing, app_name, switched_off.(missing))
       end
     end
 
@@ -1898,17 +1976,28 @@ if Code.ensure_loaded?(Igniter) do
     # end-of-line comment, a block of comment lines, a missing or a trailing
     # comma) stays where it is. The earlier version trimmed the list body and
     # appended `",\n" <> entries`, which put the comma inside a trailing comment.
-    defp add_worker_entries_to_crontab(content, missing, app_name) do
-      entries = Enum.map(missing, fn {cron, mod} -> ~s({"#{cron}", #{mod}}) end)
+    defp add_worker_entries_to_crontab(content, missing, app_name, off) do
+      entry = fn {cron, mod} -> ~s({"#{cron}", #{mod}}) end
+      entries = Enum.map(missing, entry)
+
+      comments =
+        for {_cron, mod} = added <- missing, names = off[mod], into: %{} do
+          {entry.(added), switched_off_comment(names)}
+        end
 
       case append_entries(
              content,
              app_name,
              :crontab,
              entries,
-             &crontab_has_all_modules?(&1, app_name, missing)
+             &crontab_has_all_modules?(&1, app_name, missing),
+             comments: comments
            ) do
         {:ok, result} ->
+          # Unchanged: nothing was written (cron switched off, a list left alone).
+          if result != content,
+            do: note_switched_off(for {_cron, mod} <- missing, names = off[mod], do: {mod, names})
+
           result
 
         {:error, why} ->

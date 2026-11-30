@@ -1,0 +1,209 @@
+defmodule PhoenixKit.Integration.ObanCronSwitchedOffTest do
+  @moduledoc """
+  The default reading of "is this module switched off?", against a real settings table,
+  under the conditions `mix phoenix_kit.update` runs the config pass in: `update_mode` on
+  (every settings read answers "not set", so every module would call itself off) and only
+  the settings cache started.
+  """
+  # async: false - registers modules, flips `update_mode` and swaps the global Mix shell.
+  use PhoenixKit.DataCase, async: false
+
+  import Igniter.Test
+
+  alias PhoenixKit.Install.ObanConfig
+  alias PhoenixKit.ModuleRegistry
+  alias PhoenixKit.ObanCrons
+  alias PhoenixKit.Settings
+
+  @on_key "oban_cron_switched_off_probe_on_enabled"
+  @off_key "oban_cron_switched_off_probe_off_enabled"
+
+  defmodule OnWorker do
+    use Oban.Worker, queue: :default
+
+    @impl Oban.Worker
+    def perform(_job), do: :ok
+  end
+
+  defmodule OffWorker do
+    use Oban.Worker, queue: :default
+
+    @impl Oban.Worker
+    def perform(_job), do: :ok
+  end
+
+  # The `enabled?/0` every module package ships: a boolean setting, false when unread.
+  defmodule OnModule do
+    def module_name, do: "Search"
+
+    def enabled?,
+      do: Settings.get_boolean_setting("oban_cron_switched_off_probe_on_enabled", false)
+
+    def oban_crons, do: [{"0 5 * * *", OnWorker}]
+  end
+
+  defmodule OffModule do
+    def module_name, do: "Billing"
+
+    def enabled?,
+      do: Settings.get_boolean_setting("oban_cron_switched_off_probe_off_enabled", false)
+
+    def oban_crons, do: [{"0 6 * * *", OffWorker}]
+  end
+
+  # `enabled?/0` that does not answer: each reports the `update_mode` it was asked under.
+  defmodule RaisingModule do
+    def enabled? do
+      send(self(), {:asked_under, Application.get_env(:phoenix_kit, :update_mode)})
+      raise "boom"
+    end
+  end
+
+  defmodule ExitingModule do
+    def enabled? do
+      send(self(), {:asked_under, Application.get_env(:phoenix_kit, :update_mode)})
+      exit(:pool_gone)
+    end
+  end
+
+  defmodule ThrowingModule do
+    def enabled? do
+      send(self(), {:asked_under, Application.get_env(:phoenix_kit, :update_mode)})
+      throw(:nope)
+    end
+  end
+
+  @comment "# Billing was off when this was added: the job does nothing until it is enabled"
+
+  @host """
+  config :my_app, Oban,
+    repo: MyApp.Repo,
+    queues: [default: 10],
+    plugins: [
+      {Oban.Plugins.Cron,
+       crontab: [
+         {"* * * * *", PhoenixKit.ScheduledJobs.Workers.ProcessScheduledJobsWorker}
+       ]}
+    ]
+  """
+
+  setup do
+    start_supervised!({PhoenixKit.Cache.Registry, []})
+    start_supervised!({PhoenixKit.Cache, name: :settings})
+
+    {:ok, _} = Settings.update_setting(@on_key, "true")
+    {:ok, _} = Settings.update_setting(@off_key, "false")
+    PhoenixKit.Cache.clear(:settings)
+
+    previous = Application.fetch_env(:phoenix_kit, :update_mode)
+    Application.put_env(:phoenix_kit, :update_mode, true)
+
+    ModuleRegistry.register(OnModule)
+    ModuleRegistry.register(OffModule)
+    Mix.shell(Mix.Shell.Process)
+
+    on_exit(fn ->
+      Mix.shell(Mix.Shell.IO)
+      ModuleRegistry.unregister(OnModule)
+      ModuleRegistry.unregister(OffModule)
+
+      case previous do
+        {:ok, value} -> Application.put_env(:phoenix_kit, :update_mode, value)
+        :error -> Application.delete_env(:phoenix_kit, :update_mode)
+      end
+    end)
+
+    :ok
+  end
+
+  test "an update tells the enabled module from the switched-off one" do
+    # The trap: in this mode the enabled module calls itself off too.
+    refute OnModule.enabled?()
+
+    updated = ObanConfig.update_content(@host, "my_app")
+
+    assert line_with(updated, "OffWorker") =~ @comment
+    refute line_with(updated, "OnWorker") =~ "#"
+    assert {:ok, _} = Code.string_to_quoted(updated)
+  end
+
+  test "update_mode is left on, and settings read as unset again" do
+    {_, _, owners} = ObanCrons.declared_with_owners([OnModule, OffModule])
+
+    assert ObanCrons.switched_off(owners) == %{OffWorker => ["Billing"]}
+    assert Application.get_env(:phoenix_kit, :update_mode) == true
+    refute OnModule.enabled?()
+  end
+
+  for {how, module} <- [raises: RaisingModule, exits: ExitingModule, throws: ThrowingModule] do
+    test "update_mode is back after a module that #{how}, and its worker is not marked" do
+      module = unquote(module)
+
+      assert ObanCrons.switched_off(%{OnWorker => [module], OffWorker => [OffModule]}) ==
+               %{OffWorker => ["Billing"]}
+
+      # It was asked with the flag lifted, and the flag is back.
+      assert_received {:asked_under, false}
+      assert Application.get_env(:phoenix_kit, :update_mode) == true
+    end
+  end
+
+  test "nothing read while the flag was lifted stays in the settings cache" do
+    {_, _, owners} = ObanCrons.declared_with_owners([OnModule, OffModule])
+    assert ObanCrons.switched_off(owners) == %{OffWorker => ["Billing"]}
+
+    # A cached value is served even under `update_mode`; an empty cache reads as unset.
+    assert Settings.get_setting_cached(@on_key) == nil
+    assert Settings.get_setting_cached(@off_key) == nil
+  end
+
+  test "outside update_mode the modules are asked as they are" do
+    Application.put_env(:phoenix_kit, :update_mode, false)
+    {_, _, owners} = ObanCrons.declared_with_owners([OnModule, OffModule])
+
+    assert ObanCrons.switched_off(owners) == %{OffWorker => ["Billing"]}
+    assert Application.get_env(:phoenix_kit, :update_mode) == false
+  end
+
+  test "no repo to read from: nothing is marked and update_mode is left on" do
+    repo = Application.get_env(:phoenix_kit, :repo)
+    Application.put_env(:phoenix_kit, :repo, PhoenixKit.Test.RepoThatIsNotRunning)
+    on_exit(fn -> Application.put_env(:phoenix_kit, :repo, repo) end)
+
+    {_, _, owners} = ObanCrons.declared_with_owners([OnModule, OffModule])
+
+    assert ObanCrons.switched_off(owners) == %{}
+    assert Application.get_env(:phoenix_kit, :update_mode) == true
+  end
+
+  test "a fresh block written with a readable database is marked the same way" do
+    lines = ObanConfig.generated_module_cron_lines()
+
+    assert line_with(lines, "OffWorker") =~ @comment
+    refute line_with(lines, "OnWorker") =~ "#"
+  end
+
+  test "a fresh install's whole block is marked, parses, and a later update adds nothing" do
+    content =
+      test_project(app_name: :my_app, files: %{"config/config.exs" => "import Config\n"})
+      |> ObanConfig.add_oban_configuration()
+      |> apply_igniter!()
+      |> config_content()
+
+    assert line_with(content, "OffWorker") =~ @comment
+    assert {:ok, _} = Code.string_to_quoted(content)
+
+    updated = ObanConfig.update_content(content, "my_app")
+
+    assert updated == content
+    assert ObanConfig.take_declined() == []
+  end
+
+  defp config_content(igniter) do
+    igniter.rewrite |> Rewrite.source!("config/config.exs") |> Rewrite.Source.get(:content)
+  end
+
+  defp line_with(content, needle) do
+    content |> String.split(~r/\r?\n/) |> Enum.find(&String.contains?(&1, needle))
+  end
+end
