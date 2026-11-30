@@ -6109,6 +6109,7 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
   window.PhoenixKitInternals = Object.assign(window.PhoenixKitInternals || {}, {
     adminHookNames: ADMIN_HOOKS,
     adoptStyle: pkAdoptStyle,
+    styleNonce: pkStyleNonce,
     lazyHook: lazyHook,
     loadChartJs: loadChartJs,
     loadVendored: loadVendored,
