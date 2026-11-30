@@ -1,6 +1,6 @@
 # PR #1076 — Mark cron entries written for switched-off modules (option 3 of #1074)
 
-**Author:** timujinne · **State:** open · **Reviewed:** 2026-11-30 at `94760771c` (base `02d19efc8`)
+**Author:** timujinne · **State:** merged 2026-11-30 (`29c6d63a6`) · **Reviewed:** 2026-11-30 at `94760771c` (base `02d19efc8`)
 
 **Verdict:** no bug found; safe to merge. Finding 1 is worth fixing first, because what it gets
 wrong is written into a host's `config.exs` and never corrected. Whether option 3 is the answer
@@ -74,6 +74,16 @@ not run here.
    being served to the rest of the run" holds for the calling process, not for others for an
    instant. Harmless here.
 
-## Merge order
+## Fixed on main after the merge
 
-Merges cleanly onto main and onto the other open PRs.
+- **Finding 1.** Every `false` from a module's `enabled?/0` is now confirmed by reading the
+  settings table once more right after it (`confirmed_off?/3`, the same probe as before the
+  asking). When that read raises or exits, the whole question ends in `switched_off/2`'s
+  `rescue`/`catch` and nothing is marked. A new `:confirm` option is the test seam; it defaults to
+  nothing when `:read` is injected. Two unit tests: a failing confirmation marks nothing, and only
+  a `false` is confirmed, once per module. A failure and recovery inside one module's read, before
+  the confirmation, can still slip through; the `migrate_legacy/0` case is unchanged.
+- Findings 2–5 are open.
+
+`mix precommit` passes; the cron tests (unit, integration, `oban_crons_test.exs`): 76 tests,
+0 failures.

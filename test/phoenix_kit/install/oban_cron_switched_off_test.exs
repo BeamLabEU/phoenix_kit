@@ -224,6 +224,35 @@ defmodule PhoenixKit.Install.ObanCronSwitchedOffTest do
       assert ObanCrons.switched_off(owners, read: fn _ -> exit(:boom) end) == %{}
     end
 
+    test "a false answer followed by an unreadable settings table marks nothing" do
+      owners = %{NightlyWorker => [OffModule], HourlyWorker => [OnModule]}
+
+      for confirm <- [fn -> raise "connection lost" end, fn -> exit(:noproc) end] do
+        assert ObanCrons.switched_off(owners, readable() ++ [confirm: confirm]) == %{}
+      end
+    end
+
+    test "only a false answer is confirmed, once per module that gave it" do
+      test = self()
+      confirm = fn -> send(test, :confirmed) end
+
+      assert ObanCrons.switched_off(
+               %{HourlyWorker => [OnModule]},
+               readable() ++ [confirm: confirm]
+             ) == %{}
+
+      refute_received :confirmed
+
+      assert ObanCrons.switched_off(
+               %{NightlyWorker => [OffModule, OtherOffModule]},
+               readable() ++ [confirm: confirm]
+             ) == %{NightlyWorker => ["Billing", "Shop"]}
+
+      assert_received :confirmed
+      assert_received :confirmed
+      refute_received :confirmed
+    end
+
     test "a worker an enabled module declares too is not marked" do
       assert ObanCrons.switched_off(%{NightlyWorker => [OffModule, OnSharingModule]}, readable()) ==
                %{}

@@ -131,7 +131,10 @@ defmodule PhoenixKit.ObanCrons do
 
   `owners` is the map `declared_with_owners/1` returns. A module is off only when its
   `enabled?/0` answers `false`. When settings cannot be read the result is empty and no
-  module is asked: a module's `enabled?/0` answers `false` for "unreadable" too.
+  module is asked: a module's `enabled?/0` answers `false` for "unreadable" too. For
+  the same reason every `false` is confirmed by reading the settings table once more
+  right after it: when that read fails (a connection lost since the first one), nothing
+  is marked at all, because the answer may have been "unreadable".
 
   Each module is asked in a process of its own, not linked to the caller, so one that
   crashes (a linked child of its own included) or does not answer in time is simply not
@@ -144,7 +147,9 @@ defmodule PhoenixKit.ObanCrons do
   Options: `:timeout` in milliseconds (5000), per module and per question, the modules
   being asked one after another; `:read`, a seam for tests, which
   replaces the reading — a function given the question (a zero-arity function) that
-  returns its answer, or `:unreadable` without asking.
+  returns its answer, or `:unreadable` without asking; `:confirm`, the read that follows
+  a `false` (a zero-arity function that raises or exits when settings cannot be read),
+  which defaults to nothing when `:read` is given.
   """
   @spec switched_off(%{module() => [module()]}, keyword()) :: %{module() => [String.t()]}
   def switched_off(owners, opts \\ [])
@@ -155,7 +160,12 @@ defmodule PhoenixKit.ObanCrons do
     read = Keyword.get(opts, :read, &read_settings/1)
     timeout = Keyword.get(opts, :timeout, @ask_timeout)
 
-    case read.(fn -> switched_off_workers(owners, timeout) end) do
+    confirm =
+      Keyword.get_lazy(opts, :confirm, fn ->
+        if Keyword.has_key?(opts, :read), do: fn -> :ok end, else: &probe/0
+      end)
+
+    case read.(fn -> switched_off_workers(owners, timeout, confirm) end) do
       :unreadable ->
         %{}
 
@@ -186,18 +196,31 @@ defmodule PhoenixKit.ObanCrons do
   end
 
   # The workers all of whose modules are off, asking each module once.
-  defp switched_off_workers(owners, timeout) do
+  defp switched_off_workers(owners, timeout, confirm) do
     off =
       owners
       |> Map.values()
       |> Enum.concat()
       |> Enum.uniq()
-      |> Enum.filter(&off?(&1, timeout))
+      |> Enum.filter(&confirmed_off?(&1, timeout, confirm))
       |> MapSet.new()
 
     for {worker, [_ | _] = modules} <- owners,
         Enum.all?(modules, &MapSet.member?(off, &1)),
         do: worker
+  end
+
+  # A module's `enabled?/0` answers `false` when its settings read failed too (the
+  # modules and `Settings` both rescue into the default), so a `false` counts only when
+  # the settings table still answers right after it. `confirm` raises or exits when it
+  # does not, which ends the whole question in `switched_off/2`: nothing is marked.
+  defp confirmed_off?(module, timeout, confirm) do
+    if off?(module, timeout) do
+      _ = confirm.()
+      true
+    else
+      false
+    end
   end
 
   defp off?(module, timeout) do
@@ -296,13 +319,18 @@ defmodule PhoenixKit.ObanCrons do
 
   defp read_settings(ask) do
     if Settings.repo_available?() do
-      # Raises or exits when there is no database or no settings table. A direct row
-      # read, which `update_mode` does not touch.
-      _ = SettingsQueries.get_setting_by_key(@probe_key)
+      probe()
       with_settings_reads(ask)
     else
       :unreadable
     end
+  end
+
+  # Raises or exits when there is no database or no settings table. A direct row read,
+  # which `update_mode` does not touch.
+  defp probe do
+    _ = SettingsQueries.get_setting_by_key(@probe_key)
+    :ok
   end
 
   # The one place `update_mode` is lifted. `ask` runs the modules' code in processes of
