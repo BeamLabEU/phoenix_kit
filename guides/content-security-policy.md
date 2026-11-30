@@ -196,13 +196,19 @@ The table's first paint does not replay a stylesheet it stored. It rebuilds the 
 column numbers and only then gives them the nonce. Text kept in the browser is not made an
 allowed stylesheet by the page holding a nonce.
 
+The sitemap in a browser, as HTML or through its XSL, has no inline style: it links to CSS
+files the kit serves from your origin, and `style-src 'self'` covers them. The sitemap routes
+run through no pipeline, so a policy set by a plug in `pipeline :browser` is not sent with
+them at all; this matters when the policy comes from a plug in the endpoint or from a reverse
+proxy.
+
 ### What a nonce does not cover
 
 - **Inline `style="…"` attributes.** The kit uses them, and so does the cookie-consent widget
   (its `<style>` element is nonced; the attributes on its buttons are not): `style-src-attr
   'unsafe-inline'`, or `style-src 'unsafe-inline'` if you do not split the directive.
-- **The HTML sitemap and the public API guide.** They are cached and the same for everyone, so
-  they carry no nonce. Their inline style is a constant.
+- **The public API guide.** It is cached and the same for everyone, so it carries no nonce.
+  Its inline style is a constant.
 - **Libraries fetched from a CDN** by some components. See
   [Public and admin JavaScript](public-and-admin-javascript.md) for serving them from your own
   origin.
@@ -211,7 +217,7 @@ allowed stylesheet by the page holding a nonce.
   you with its own next release. Where a module's handler moved into its own JavaScript
   (billing, inbox, ecommerce, sync, document creator and others), the page has to load
   `phoenix_kit_modules.js`. Styles a module appends to a cached body (publishing's post styles)
-  carry no nonce, like the sitemap's.
+  carry no nonce.
 - **The calendar popup of date fields** (the vendored `cally` library) creates a style element
   of its own, without a nonce.
 

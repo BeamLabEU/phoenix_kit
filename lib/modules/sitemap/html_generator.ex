@@ -9,10 +9,15 @@ defmodule PhoenixKit.Modules.Sitemap.HtmlGenerator do
 
   HTML sitemaps are generated on-the-fly and cached in ETS via `Cache`.
   They are NOT written to disk (unlike XML sitemaps).
+
+  The page is not self-contained: it links to its stylesheet at
+  `<prefix>/assets/sitemap/html.css`, which the sitemap controller serves. Saved to a file or
+  shown where that route does not answer on the same origin, it is unstyled.
   """
 
   alias PhoenixKit.Modules.Sitemap.Cache
   alias PhoenixKit.Modules.Sitemap.UrlEntry
+  alias PhoenixKit.Utils.Routes
 
   @doc """
   Renders an HTML sitemap from pre-collected URL entries.
@@ -220,85 +225,21 @@ defmodule PhoenixKit.Modules.Sitemap.HtmlGenerator do
     ~s(<li><a href="#{UrlEntry.escape_xml(entry.loc)}" class="link">#{UrlEntry.escape_xml(display_title)}</a></li>)
   end
 
+  # The page's styles are a file (`priv/static/assets/sitemap-html.css`, served by the
+  # sitemap controller), not an inline `<style>`: the page is cached and the same for
+  # everyone, so it can carry no nonce, and a Content-Security-Policy with one blocks an
+  # inline style.
+  defp stylesheet_href do
+    Routes.path("/assets/sitemap/html.css", locale: :none) <>
+      "?v=#{Application.spec(:phoenix_kit, :vsn)}"
+  end
+
   defp html_head(title) do
     """
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>#{UrlEntry.escape_xml(title)}</title>
-        <style>
-          :root {
-            --base-100: #ffffff;
-            --base-200: #f3f4f6;
-            --base-content: #1f2937;
-            --primary: #3b82f6;
-            color-scheme: light dark;
-          }
-          @media (prefers-color-scheme: dark) {
-            :root {
-              --base-100: #1f2937;
-              --base-200: #374151;
-              --base-content: #f3f4f6;
-              --primary: #60a5fa;
-            }
-          }
-          * { box-sizing: border-box; margin: 0; padding: 0; }
-          body {
-            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background-color: var(--base-100);
-            color: var(--base-content);
-            line-height: 1.5;
-          }
-          .container { width: 100%; max-width: 1280px; margin: 0 auto; }
-          .px-4 { padding-left: 1rem; padding-right: 1rem; }
-          .py-8 { padding-top: 2rem; padding-bottom: 2rem; }
-          .max-w-4xl { max-width: 56rem; }
-          .max-w-6xl { max-width: 72rem; }
-          .text-4xl { font-size: 2.25rem; font-weight: 700; }
-          .text-lg { font-size: 1.125rem; }
-          .text-sm { font-size: 0.875rem; }
-          .font-bold { font-weight: 700; }
-          .font-semibold { font-weight: 600; }
-          .text-center { text-align: center; }
-          .mb-2 { margin-bottom: 0.5rem; }
-          .mb-4 { margin-bottom: 1rem; }
-          .mb-6 { margin-bottom: 1.5rem; }
-          .mb-8 { margin-bottom: 2rem; }
-          .mt-2 { margin-top: 0.5rem; }
-          .ml-4 { margin-left: 1rem; }
-          .card {
-            background-color: var(--base-200);
-            border-radius: 0.75rem;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-          }
-          .card-body { padding: 1.5rem; }
-          .card-title {
-            font-size: 1.25rem;
-            font-weight: 600;
-            margin-bottom: 0.5rem;
-          }
-          .grid { display: grid; gap: 1rem; }
-          .gap-4 { gap: 1rem; }
-          @media (min-width: 768px) {
-            .md\\:grid-cols-2 { grid-template-columns: repeat(2, 1fr); }
-            .md\\:columns-2 { column-count: 2; }
-          }
-          @media (min-width: 1024px) {
-            .lg\\:columns-3 { column-count: 3; }
-          }
-          ul { list-style: none; }
-          .list-disc { list-style-type: disc; }
-          .list-inside { list-style-position: inside; }
-          .space-y-1 > * + * { margin-top: 0.25rem; }
-          .space-y-2 > * + * { margin-top: 0.5rem; }
-          a.link {
-            color: var(--primary);
-            text-decoration: none;
-            transition: opacity 0.15s;
-          }
-          a.link:hover { opacity: 0.8; text-decoration: underline; }
-          .text-muted { opacity: 0.7; }
-          .columns-1 { column-count: 1; }
-        </style>
+        <link rel="stylesheet" href="#{stylesheet_href()}">
     """
   end
 end

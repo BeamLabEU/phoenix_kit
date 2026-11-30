@@ -30,6 +30,13 @@ defmodule PhoenixKit.PackageContentsTest do
     # file on demand; a package without them breaks the admin area.
     assert "priv/static/assets/phoenix_kit_admin.js" in paths
     assert "priv/static/assets/vendor_libs/chartjs/chart.umd.js" in paths
+    # The sitemap in a browser is unstyled without its XSL and CSS files.
+    for name <- ~w(sitemap-html.css sitemap-table.css sitemap-minimal.css
+                   sitemap-index-table.css sitemap-index-minimal.css
+                   sitemap-table.xsl sitemap-index-minimal.xsl) do
+      assert "priv/static/assets/#{name}" in paths
+    end
+
     assert "priv/gettext/default.pot" in paths
     assert "lib/phoenix_kit.ex" in paths
     assert {:pass, _} = ReleaseCheck.check_package_contents(tar_path)

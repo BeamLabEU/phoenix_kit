@@ -97,7 +97,8 @@ defmodule PhoenixKitWeb.Integration do
   way to give a path back to the host:** the runtime switches below answer `404` from the
   kit's route, which still shadows a host route declared later. Leaving out `:well_known`
   stops OAuth clients of the admin MCP endpoint from finding the authorization server, and
-  leaving out `:sitemap_assets` unstyles the sitemap in a browser (the XML still works).
+  leaving out `:sitemap_assets` unstyles the sitemap in a browser, its HTML page included
+  (the XML still works).
   Under a prefix the prefixed copies stay (`/phoenix_kit/sitemap.xml`, ...); the
   `/mcp/admin` and `/mcp/public` servers and the REST API are not root files and stay too.
 

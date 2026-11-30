@@ -5,14 +5,13 @@ defmodule PhoenixKitWeb.CSPInlineTagsTest do
   """
   use ExUnit.Case, async: true
 
-  # Documents that are cached or served to everyone the same, so no request (and no nonce of
-  # one) may shape them. Their style is a constant a host can allow by hash.
   @bundles ~w(phoenix_kit.js phoenix_kit_admin.js phoenix_kit_sortable.js
               phoenix_kit_upload_manager.js)
   @doc_heredoc ~r/@(?:moduledoc|doc|typedoc)\s+(?:~[sS])?"""\n.*?\n\s*"""/s
 
+  # A document that is cached and served to everyone the same, so no request (and no nonce of
+  # one) may shape it. Its style is a constant a host can allow by hash.
   @exempt [
-    "lib/modules/sitemap/html_generator.ex",
     "lib/phoenix_kit/api/public_discovery/guide_html.ex"
   ]
 
@@ -42,6 +41,22 @@ defmodule PhoenixKitWeb.CSPInlineTagsTest do
     assert offenders == [],
            "inline tags without `nonce={PhoenixKitWeb.CSP.nonce(kind)}`:\n" <>
              Enum.join(offenders, "\n")
+  end
+
+  # The sitemap in a browser: the HTML page is cached and the XSL files are static, so
+  # neither can carry a nonce. Their styles are CSS files the sitemap controller serves.
+  test "the sitemap's XSL files carry no inline style, each links to its CSS file" do
+    paths = Path.wildcard("priv/static/assets/sitemap*.xsl")
+    assert length(paths) == 4
+
+    for path <- paths do
+      xsl = File.read!(path)
+
+      refute xsl =~ ~r/<style\b/, path
+      refute xsl =~ ~r/\sstyle=/, path
+      assert xsl =~ ~s(<link rel="stylesheet" href="__SITEMAP_CSS__"/>), path
+      assert File.exists?(Path.rootname(path) <> ".css"), path
+    end
   end
 
   test "the scan sees a tag that closes on a later line, and one in the middle of a line" do

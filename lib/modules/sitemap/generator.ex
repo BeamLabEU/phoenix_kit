@@ -866,7 +866,9 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
   @doc """
   Generates HTML sitemap from all enabled sources.
 
-  Delegates to `PhoenixKit.Modules.Sitemap.HtmlGenerator`.
+  Delegates to `PhoenixKit.Modules.Sitemap.HtmlGenerator`. The page links to a stylesheet
+  the sitemap controller serves (`<prefix>/assets/sitemap/html.css`); it carries no inline
+  style.
 
   ## Options
 

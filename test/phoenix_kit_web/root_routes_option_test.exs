@@ -177,6 +177,12 @@ defmodule PhoenixKitWeb.RootRoutesOptionTest do
       assert get(conn, "/assets/sitemap/table").status == 404
       assert get(conn, "/assets/sitemap-index/minimal").status == 404
       assert get(conn, "/sitemap.html").status == 404
+
+      # The CSS files those stylesheets link to, and the old address of the first one.
+      assert get(conn, "/assets/sitemap/table.css").status == 404
+      assert get(conn, "/assets/sitemap/html.css").status == 404
+      assert get(conn, "/assets/sitemap-index/minimal.css").status == 404
+      assert get(conn, "/sitemap.xsl").status == 404
     end
 
     test "true: they answer as usual while Sitemap is on", %{conn: conn} do
@@ -184,6 +190,9 @@ defmodule PhoenixKitWeb.RootRoutesOptionTest do
       sitemap(true)
 
       assert get(conn, "/assets/sitemap/table").status == 200
+      assert get(conn, "/assets/sitemap/table.css").status == 200
+      assert get(conn, "/assets/sitemap-index/minimal.css").status == 200
+      assert get(conn, "/sitemap.xsl").status == 200
       assert get(conn, "/sitemap.html").status == 302
     end
   end

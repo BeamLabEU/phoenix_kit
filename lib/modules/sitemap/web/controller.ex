@@ -8,8 +8,10 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Controller do
   - GET /{prefix}/sitemap.xml?format=html - Server-rendered HTML (for iframe previews)
   - GET /{prefix}/sitemap.html - Redirects to sitemap.xml (deprecated)
   - GET /{prefix}/sitemaps/:filename - Per-module sitemap files
-  - GET /{prefix}/assets/sitemap/:style - XSL stylesheets for urlset files
-  - GET /{prefix}/assets/sitemap-index/:style - XSL stylesheets for sitemapindex
+  - GET /{prefix}/assets/sitemap/:style - XSL stylesheets for urlset files; `<style>.css`
+    is the CSS file that XSL links to, `html.css` the one of the HTML sitemap
+  - GET /{prefix}/assets/sitemap-index/:style - XSL stylesheets for sitemapindex, and
+    `<style>.css` for each
 
   ## Architecture
 
@@ -179,34 +181,52 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Controller do
   @doc """
   Serves XSL stylesheet files for urlset display.
 
-  Available styles: table, minimal
+  Available styles: table, minimal. `<style>.css` is the CSS file that XSL links to, and
+  `html.css` the one of the HTML sitemap: the pages carry no inline `<style>`, which a
+  Content-Security-Policy with a nonce would block.
   """
   def xsl_stylesheet(conn, params) do
     cond do
       hidden?() ->
         send_plain_error(conn, 404, "Stylesheet not found")
 
+      params["style"] == "html.css" ->
+        serve_css_file(conn, "sitemap-html.css")
+
+      name = css_style(params["style"]) ->
+        serve_css_file(conn, "sitemap-#{name}.css")
+
+      css_request?(params["style"]) ->
+        send_plain_error(conn, 404, "Stylesheet not found")
+
       params["style"] in @valid_xsl_styles ->
-        serve_xsl_file(conn, "sitemap-#{params["style"]}.xsl")
+        serve_xsl_file(conn, "sitemap", params["style"])
 
       true ->
-        serve_xsl_file(conn, "sitemap-table.xsl")
+        serve_xsl_file(conn, "sitemap", "table")
     end
   end
 
   @doc """
-  Serves XSL stylesheet files for sitemapindex display.
+  Serves XSL stylesheet files for sitemapindex display, and the CSS file each links to
+  (`<style>.css`).
   """
   def xsl_index_stylesheet(conn, params) do
     cond do
       hidden?() ->
         send_plain_error(conn, 404, "Stylesheet not found")
 
+      name = css_style(params["style"]) ->
+        serve_css_file(conn, "sitemap-index-#{name}.css")
+
+      css_request?(params["style"]) ->
+        send_plain_error(conn, 404, "Stylesheet not found")
+
       params["style"] in @valid_xsl_styles ->
-        serve_xsl_file(conn, "sitemap-index-#{params["style"]}.xsl")
+        serve_xsl_file(conn, "sitemap-index", params["style"])
 
       true ->
-        serve_xsl_file(conn, "sitemap-index-table.xsl")
+        serve_xsl_file(conn, "sitemap-index", "table")
     end
   end
 
@@ -411,11 +431,58 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Controller do
 
   # ── Private: XSL serving ───────────────────────────────────────────
 
-  defp serve_xsl_file(conn, xsl_filename) do
-    xsl_path = Application.app_dir(:phoenix_kit, "priv/static/assets/#{xsl_filename}")
+  # "table.css" -> "table", for the styles there are; nil otherwise.
+  defp css_style(style) when is_binary(style) do
+    with [name, "css"] <- String.split(style, "."),
+         true <- name in @valid_xsl_styles do
+      name
+    else
+      _ -> nil
+    end
+  end
+
+  defp css_style(_style), do: nil
+
+  # A name ending in `.css` that is none of ours: `404`, not the default XSL that an
+  # unknown style gets.
+  defp css_request?(style) when is_binary(style),
+    do: style |> String.downcase() |> String.ends_with?(".css")
+
+  defp css_request?(_style), do: false
+
+  # A link in the page an XSL file produces resolves against the sitemap file, not against
+  # the XSL, so the XSL names its CSS file by an absolute path: under the URL prefix, where
+  # these routes always are (as the generator names the XSL itself).
+  defp css_href(dir, style) do
+    Routes.path("/assets/#{dir}/#{style}.css", locale: :none) <>
+      "?v=#{Application.spec(:phoenix_kit, :vsn)}"
+  end
+
+  defp serve_css_file(conn, css_filename) do
+    css_path = Application.app_dir(:phoenix_kit, "priv/static/assets/#{css_filename}")
+
+    case File.read(css_path) do
+      {:ok, content} ->
+        conn
+        |> put_resp_content_type("text/css")
+        |> put_resp_header("cache-control", "public, max-age=86400")
+        |> send_resp(200, content)
+
+      {:error, _} ->
+        send_plain_error(conn, 404, "Stylesheet not found")
+    end
+  end
+
+  # `dir` is the route's directory ("sitemap" or "sitemap-index"), `style` one of
+  # `@valid_xsl_styles`: the file is `<dir>-<style>.xsl`.
+  defp serve_xsl_file(conn, dir, style) do
+    xsl_path = Application.app_dir(:phoenix_kit, "priv/static/assets/#{dir}-#{style}.xsl")
 
     if File.exists?(xsl_path) do
-      content = File.read!(xsl_path)
+      content =
+        xsl_path
+        |> File.read!()
+        |> String.replace("__SITEMAP_CSS__", css_href(dir, style))
 
       conn
       |> put_resp_content_type("application/xslt+xml")
