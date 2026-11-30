@@ -30,7 +30,9 @@ defmodule PhoenixKit.ObanCrons do
   and the task output names it. The entry stays active; commenting the whole line out
   declines it, like any other entry. The comment records the state at the time of the
   run: it is not rewritten when the module is enabled later, and an entry already in the
-  crontab never gets one.
+  crontab never gets one. Formatting `config.exs` (`mix format`, or a later step of the
+  update that rewrites the file) moves the comment to the line above its entry, where it
+  means the same.
 
   "Switched off" is the module's own `c:PhoenixKit.Module.enabled?/0` answering `false`
   (`switched_off/2`); a worker several modules declare is marked only when all of them

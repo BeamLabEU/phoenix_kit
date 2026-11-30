@@ -258,6 +258,28 @@ defmodule PhoenixKit.Install.ObanCronSwitchedOffTest do
       assert ObanConfig.take_declined() == [inspect(NightlyWorker)]
     end
 
+    # A formatter moves a trailing comment above its line, and hosts format config.exs.
+    test "after formatting, the entry is still active and still declinable" do
+      {entries, off} = declared([OffModule, OnModule])
+      once = ObanConfig.ensure_module_cron_entries(@host, "my_app", entries, off)
+      formatted = once |> Code.format_string!() |> IO.iodata_to_binary()
+
+      lines = formatted |> String.split("\n") |> Enum.map(&String.trim/1)
+      at = Enum.find_index(lines, &(&1 == @comment))
+      assert lines |> Enum.at(at + 1) |> String.contains?("NightlyWorker")
+
+      assert ConfigSplice.crontab_entry_used?(formatted, "my_app", inspect(NightlyWorker))
+      _ = shell_messages()
+      ObanConfig.take_declined()
+      assert ObanConfig.ensure_module_cron_entries(formatted, "my_app", entries, off) == formatted
+      assert ObanConfig.take_declined() == []
+
+      declined = String.replace(formatted, "{\"0 6 * * *\",", "# {\"0 6 * * *\",")
+      refute declined == formatted
+      assert ObanConfig.ensure_module_cron_entries(declined, "my_app", entries, off) == declined
+      assert ObanConfig.take_declined() == [inspect(NightlyWorker)]
+    end
+
     test "an entry appended after a marked one leaves the comment where it was" do
       {first, off} = declared([OffModule])
       once = ObanConfig.ensure_module_cron_entries(@host, "my_app", first, off)
