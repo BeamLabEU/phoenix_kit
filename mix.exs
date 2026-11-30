@@ -221,9 +221,14 @@ defmodule PhoenixKit.MixProject do
       # floor is 0.13.5: the stylesheet leaf.js adds carries the page's CSP
       # nonce (`config :phoenix_kit, csp_nonce_assign_key:`); without it a
       # nonce-based `style-src` drops it and the editor has no CSS. 0.13.4
-      # keeps the toolbar steady while typing.
+      # keeps the toolbar steady while typing. Within 0.13 the floor is 0.13.7:
+      # Bold/Italic toggle off again in hybrid mode (and keep the selection),
+      # footnotes and reference-style links survive visual/hybrid unchanged,
+      # fullscreen survives a LiveView patch, and `mark_saved` can name the
+      # text that was saved; it adds the `appearance` attribute and bookmarks
+      # (`:apply_bookmark`). 0.13.6 was never published.
       {:leaf,
-       "~> 0.4.1 or ~> 0.5.0 or ~> 0.6.0 or ~> 0.7.0 or ~> 0.8.0 or ~> 0.9.0 or ~> 0.10.0 or ~> 0.11.0 or ~> 0.12.0 or ~> 0.13.5"},
+       "~> 0.4.1 or ~> 0.5.0 or ~> 0.6.0 or ~> 0.7.0 or ~> 0.8.0 or ~> 0.9.0 or ~> 0.10.0 or ~> 0.11.0 or ~> 0.12.0 or ~> 0.13.7"},
 
       # Markdown → HTML (comrak). Declared here in core so every module shares
       # one resolved version instead of each pulling its own and risking
