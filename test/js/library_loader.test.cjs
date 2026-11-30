@@ -288,14 +288,14 @@ test("dismissal lasts the session for what was shown — a later, different fail
 // ── Part B1: the host's own copies ──────────────────────────────────────────
 
 const FACTS = {
-  fresco: { file: "fresco-0.13.1-3f9a1c00.js", cdn: null },
-  sortable: { file: "sortable-1.15.0-8a9889ae.js", cdn: null }
+  fresco: { file: "fresco-0.13.1-3f9a1c00.js" },
+  sortable: { file: "sortable-1.15.0-8a9889ae.js" }
 };
 
 test("library files resolve next to the bundle, by the names the install facts give", () => {
   const p = page({ scriptSrc: "https://app.test/assets/vendor/phoenix_kit-1a2b3c.js?vsn=d", facts: FACTS });
   assert.deepStrictEqual(p.lib.urls("fresco"),
-    { local: "https://app.test/assets/vendor/lib/fresco-0.13.1-3f9a1c00.js?vsn=d", cdn: null },
+    { local: "https://app.test/assets/vendor/lib/fresco-0.13.1-3f9a1c00.js?vsn=d" },
     "dirname of the bundle's own URL (digested name and query stripped) + lib/");
 });
 
@@ -518,44 +518,40 @@ test("the vendored file is the only request by default — no CDN after a local 
   assert.deepStrictEqual(p.scripts.map((s) => s.src), ["https://app.test/assets/vendor/lib/fresco-0.13.1-3f9a1c00.js?vsn=d"]);
 });
 
-test("an opted-in CDN is tried once after the local copy fails, and a rescue leaves no alert", async () => {
+test("facts written before the CDN fallback was retired still load only the host's copy", async () => {
+  // A facts file from an older compile may still name a jsDelivr URL.
   const facts = { fresco: { file: "fresco-0.13.1-3f9a1c00.js",
     cdn: "https://cdn.jsdelivr.net/gh/alexdont/fresco@v0.13.1/priv/static/fresco.js" } };
   const p = page({ scriptSrc: "https://app.test/assets/vendor/phoenix_kit.js", facts });
-  let ok = false;
-  const pr = p.lib.loadVendored("Fresco", "fresco", { check: () => ok });
+  assert.deepStrictEqual(Object.keys(p.lib.urls("fresco")), ["local"]);
+  const pr = p.lib.loadVendored("Fresco", "fresco", { check: () => false });
   p.scripts[0].onerror();
-  assert.strictEqual(p.scripts[1].src, facts.fresco.cdn);
-  ok = true;
-  p.scripts[1].onload();
-  await pr;
-  assert.strictEqual(p.window.__pkLibFailures.Fresco, undefined);
-  assert.strictEqual(p.events.length, 0, "nothing announced");
+  await assert.rejects(pr);
+  assert.strictEqual(p.scripts.length, 1, "no second request");
+  assert.strictEqual(p.window.__pkLibFailures.Fresco.url, "https://app.test/assets/vendor/lib/fresco-0.13.1-3f9a1c00.js?vsn=d");
 });
 
 test("Etcher is pointed at the host's SortableJS, with its own CDN load off in every mode", () => {
-  const block = src.slice(src.indexOf("function configureEtcherSortable() {"));
   const apply = src.slice(src.indexOf("function applyEtcherSortableSettings() {"));
   assert.match(apply, /if \(urls && window\.Etcher\.sortableUrl === undefined\) window\.Etcher\.sortableUrl = urls\.local;/,
     "the host's own copy, unless the host set its own");
   assert.match(apply, /if \(window\.Etcher\.loadSortableFromCdn === undefined\) window\.Etcher\.loadSortableFromCdn = false;/);
-  assert.match(block, /var urls = applyEtcherSortableSettings\(\);/);
   // A host that pre-imports Etcher replaces the wrapper hook: the settings
   // are also applied once the page has parsed, so they reach that Etcher too.
   assert.match(src, /document\.addEventListener\("DOMContentLoaded", applyEtcherSortableSettings\);/);
-  assert.match(src, /var sortable = configureEtcherSortable\(\);[\s\S]{0,200}?return Promise\.all\(\[etcher, sortable\]\);/,
+  assert.match(src, /applyEtcherSortableSettings\(\);\s*return loadVendored\("Etcher", "etcher"/,
     "configured before Etcher can mount");
+  assert.doesNotMatch(src, /configureEtcherSortable/, "no CDN branch left to load SortableJS for Etcher");
 });
 
-test("a module (wavesurfer) tries an opted-in CDN once after the host's copy fails, and a rescue leaves no alert", async () => {
+test("a module (wavesurfer) is imported from the host's copy only — a `fallback` option is not a second source", async () => {
   const p = page({});
-  const mod = await p.lib.load("wavesurfer", "data:text/javascript,throw new Error('local broken')",
-    { module: true, fallback: "data:text/javascript,export default 7" });
-  assert.strictEqual(mod.default, 7);
-  assert.strictEqual(p.window.__pkLibFailures.wavesurfer, undefined);
+  await assert.rejects(p.lib.load("wavesurfer", "data:text/javascript,throw new Error('local broken')",
+    { module: true, fallback: "data:text/javascript,export default 7" }));
+  assert.strictEqual(p.window.__pkLibFailures.wavesurfer.reason, "load");
 });
 
-test("a module with no fallback fails once, and stays failed for the page", async () => {
+test("a module that fails, fails once, and stays failed for the page", async () => {
   const p = page({});
   await assert.rejects(p.lib.load("wavesurfer", "data:text/javascript,throw new Error('x')", { module: true }));
   assert.strictEqual(p.window.__pkLibFailures.wavesurfer.reason, "load");

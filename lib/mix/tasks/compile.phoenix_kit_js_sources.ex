@@ -549,9 +549,9 @@ defmodule Mix.Tasks.Compile.PhoenixKitJsSources do
   #   at all. When it is not, the bundle skips the request instead of firing one
   #   per page load just to be told 204.
   #
-  # - `PHOENIX_KIT_LIBS`: the vendored viewer/editor libraries' file names
-  #   (and, only when the host opted in, a CDN fallback URL each), so the
-  #   bundle loads them from this host's origin without naming a version.
+  # - `PHOENIX_KIT_LIBS`: the vendored viewer/editor libraries' file names,
+  #   so the bundle loads them from this host's origin without naming a
+  #   version.
   #
   # This file loads after `phoenix_kit.js`, which is fine: the consent code
   # reads both on `DOMContentLoaded`, and the library loader reads the

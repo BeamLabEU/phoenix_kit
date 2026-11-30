@@ -46,10 +46,14 @@ defmodule PhoenixKit.Install.ViewerLibraries do
 
   It returns the facts the browser needs — `window.PHOENIX_KIT_LIBS`, written
   by the `:phoenix_kit_js_sources` compiler next to the module bundles — so
-  `phoenix_kit.js` names no CDN, no tag and no version of its own. A CDN is
-  used only when the host opts in (`config :phoenix_kit,
-  library_cdn_fallback: true`), as a fallback after a failed local load,
-  with a URL built from that same consumer version.
+  `phoenix_kit.js` names no CDN, no tag and no version of its own. Every
+  library is loaded from the host's origin (or the `library_base_url` it
+  names), and from nowhere else: the opt-in jsDelivr fallback
+  (`library_cdn_fallback`) is gone, and the setting is ignored.
+
+  Because the file is the consumer's installed copy, a new release of a
+  library reaches a host through `mix deps.update <library>` alone, as far
+  as core's requirement for it admits.
   """
 
   # The host's esbuild, when it has one: core only lists :esbuild for dev.
@@ -62,53 +66,45 @@ defmodule PhoenixKit.Install.ViewerLibraries do
   # version: :app_vsn for a Hex dep (the consumer's loaded version), or a
   #   fixed string for a library committed in core.
   # sha256: the committed file's checksum (core-committed libraries only).
-  # cdn: the opt-in fallback URL, built from the same version.
   @libraries [
     %{
       name: "fresco",
       source: {:fresco, "static/fresco.js"},
-      version: :app_vsn,
-      cdn: "https://cdn.jsdelivr.net/gh/alexdont/fresco@v{vsn}/priv/static/fresco.js"
+      version: :app_vsn
     },
     %{
       name: "tessera",
       source: {:tessera, "static/tessera.js"},
-      version: :app_vsn,
-      cdn: "https://cdn.jsdelivr.net/gh/alexdont/tessera@v{vsn}/priv/static/tessera.js"
+      version: :app_vsn
     },
     %{
       name: "etcher",
       source: {:etcher, "static/etcher.js"},
-      version: :app_vsn,
-      cdn: "https://cdn.jsdelivr.net/gh/alexdont/etcher@v{vsn}/priv/static/etcher.js"
+      version: :app_vsn
     },
     %{
       name: "leaf",
       source: {:leaf, "static/assets/leaf.js"},
-      version: :app_vsn,
-      cdn: "https://cdn.jsdelivr.net/gh/alexdont/leaf@v{vsn}/priv/static/assets/leaf.js"
+      version: :app_vsn
     },
     %{
       name: "sortable",
       source: {:phoenix_kit, "static/assets/vendor_libs/sortablejs/Sortable.min.js"},
       version: "1.15.0",
-      sha256: "8a9889aecc2f011e15031fed87eeb35ac75e62655a7b4889ba247ee8ea872474",
-      cdn: "https://cdn.jsdelivr.net/npm/sortablejs@{vsn}/Sortable.min.js"
+      sha256: "8a9889aecc2f011e15031fed87eeb35ac75e62655a7b4889ba247ee8ea872474"
     },
     %{
       name: "panzoom",
       source: {:phoenix_kit, "static/assets/vendor_libs/panzoom/panzoom.min.js"},
       version: "4.6.0",
-      sha256: "7bc8e4ee6bb95a76330b35b392922436cda207acf345e18b4491f62eb0599410",
-      cdn: "https://cdn.jsdelivr.net/npm/@panzoom/panzoom@{vsn}/dist/panzoom.min.js"
+      sha256: "7bc8e4ee6bb95a76330b35b392922436cda207acf345e18b4491f62eb0599410"
     },
     # An ES module (loaded with import()); self-contained — no imports, no workers.
     %{
       name: "wavesurfer",
       source: {:phoenix_kit, "static/assets/vendor_libs/wavesurfer/wavesurfer.esm.js"},
       version: "7.12.12",
-      sha256: "1bca765cc75bc4af079ecd1b2edd659b155e5d1715e75a29d68272d9f141f951",
-      cdn: "https://cdn.jsdelivr.net/npm/wavesurfer.js@{vsn}/dist/wavesurfer.esm.js"
+      sha256: "1bca765cc75bc4af079ecd1b2edd659b155e5d1715e75a29d68272d9f141f951"
     },
     # The UMD build, a classic script defining `window.Chart`; self-contained.
     # Loaded by the email dashboard's `EmailCharts` hook, and by a host that
@@ -117,8 +113,7 @@ defmodule PhoenixKit.Install.ViewerLibraries do
       name: "chartjs",
       source: {:phoenix_kit, "static/assets/vendor_libs/chartjs/chart.umd.js"},
       version: "4.5.1",
-      sha256: "ecc3cd1eeb8c34d2178e3f59fd63ec5a3d84358c11730af0b9958dc886d7652a",
-      cdn: "https://cdn.jsdelivr.net/npm/chart.js@{vsn}/dist/chart.umd.js"
+      sha256: "ecc3cd1eeb8c34d2178e3f59fd63ec5a3d84358c11730af0b9958dc886d7652a"
     },
     # An ES module (loaded with import()); self-contained. The calendar popup
     # of `<.date_input>`.
@@ -126,8 +121,7 @@ defmodule PhoenixKit.Install.ViewerLibraries do
       name: "cally",
       source: {:phoenix_kit, "static/assets/vendor_libs/cally/cally.js"},
       version: "0.9.2",
-      sha256: "4dcba6a3b8ec63b66ff2fbfc6cf47b7dee1eb4896eac89fe7487d82e28e15870",
-      cdn: "https://cdn.jsdelivr.net/npm/cally@{vsn}/dist/cally.js"
+      sha256: "4dcba6a3b8ec63b66ff2fbfc6cf47b7dee1eb4896eac89fe7487d82e28e15870"
     }
   ]
 
@@ -139,15 +133,15 @@ defmodule PhoenixKit.Install.ViewerLibraries do
 
   @doc """
   Copies every library into `root`'s `#{@lib_dir}` and returns the facts
-  map (`name => %{file, cdn}`). Raises when a library's source is missing:
+  map (`name => %{file}`). Raises when a library's source is missing:
   a dependency that is not where it should be is a broken install, and a
   silent skip is exactly what this replaces.
   """
-  @spec vendor!(Path.t()) :: %{String.t() => %{file: String.t(), cdn: String.t() | nil}}
+  @spec vendor!(Path.t()) :: %{String.t() => %{file: String.t()}}
   def vendor!(root) do
     dir = Path.join(root, @lib_dir)
     File.mkdir_p!(dir)
-    cdn? = Application.get_env(:phoenix_kit, :library_cdn_fallback, false) == true
+    note_retired_cdn_setting()
 
     minify? = minify?()
 
@@ -156,8 +150,20 @@ defmodule PhoenixKit.Install.ViewerLibraries do
       vsn = version!(lib)
       file = vendor_file!(dir, lib, vsn, content, minify? and lib.version == :app_vsn)
 
-      {lib.name, %{file: file, cdn: if(cdn?, do: String.replace(lib.cdn, "{vsn}", vsn))}}
+      {lib.name, %{file: file}}
     end)
+  end
+
+  # `library_cdn_fallback: true` used to add a jsDelivr URL after each local
+  # file. A host that still sets it is told once per compile that the line
+  # does nothing now, so nobody keeps relying on a fallback that is not there.
+  defp note_retired_cdn_setting do
+    if Application.get_env(:phoenix_kit, :library_cdn_fallback) != nil do
+      Mix.shell().info(
+        "[PhoenixKit] config :phoenix_kit, :library_cdn_fallback is no longer used: the " <>
+          "libraries are always served from this host. Remove the setting."
+      )
+    end
   end
 
   # The minified copy when asked for and esbuild can make it; otherwise the
@@ -353,12 +359,12 @@ defmodule PhoenixKit.Install.ViewerLibraries do
   name is never deleted, production minifies it. Returns its fact.
   """
   @spec vendor_generated!(Path.t(), String.t(), String.t(), binary()) ::
-          %{file: String.t(), cdn: nil}
+          %{file: String.t()}
   def vendor_generated!(root, name, vsn, content) do
     dir = Path.join(root, @lib_dir)
     File.mkdir_p!(dir)
     file = vendor_file!(dir, %{name: name}, vsn, content, minify?())
-    %{file: file, cdn: nil}
+    %{file: file}
   end
 
   @default_base_url "/assets/vendor/lib/"
@@ -426,8 +432,8 @@ defmodule PhoenixKit.Install.ViewerLibraries do
     json =
       facts
       |> Enum.sort()
-      |> Enum.map_join(",", fn {name, %{file: file, cdn: cdn}} ->
-        "#{Jason.encode!(name)}:{\"file\":#{Jason.encode!(file)},\"cdn\":#{Jason.encode!(cdn)}}"
+      |> Enum.map_join(",", fn {name, %{file: file}} ->
+        "#{Jason.encode!(name)}:{\"file\":#{Jason.encode!(file)}}"
       end)
 
     "window.PHOENIX_KIT_LIBS={#{json}};"

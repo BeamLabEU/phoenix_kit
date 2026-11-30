@@ -1,8 +1,10 @@
 /**
  * PhoenixKit Sortable Grid
  *
- * Auto-loads SortableJS from CDN and provides drag-and-drop functionality
- * for the sortable_grid component.
+ * Loads SortableJS from this host's own vendored copy (through
+ * phoenix_kit.js's `window.PhoenixKitLibraries`) and provides drag-and-drop
+ * functionality for the sortable_grid component. Nothing is fetched from a
+ * CDN.
  *
  * SETUP: Add the hook to your app.js:
  *
@@ -19,7 +21,9 @@
  *     // ... other options
  *   })
  *
- * That's it! The hook auto-loads SortableJS from CDN when needed.
+ * That's it! The hook loads SortableJS when needed. phoenix_kit.js must be
+ * on the page too (it is, in every PhoenixKit install): it knows where the
+ * vendored copy is. A page that already has `window.Sortable` loads nothing.
  */
 (function() {
   "use strict";
@@ -28,7 +32,6 @@
   if (window.PhoenixKitSortable) return;
   window.PhoenixKitSortable = true;
 
-  var SORTABLE_CDN = "https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js";
   var sortableLoading = false;
   var sortableCallbacks = [];
   var stylesInjected = false;
@@ -57,7 +60,7 @@
   }
 
   /**
-   * Load SortableJS from CDN if not already loaded
+   * Load the host's copy of SortableJS if it is not already on the page
    */
   function loadSortableJS(callback) {
     if (window.Sortable) {
@@ -70,16 +73,21 @@
     if (sortableLoading) return;
     sortableLoading = true;
 
-    var script = document.createElement("script");
-    script.src = SORTABLE_CDN;
-    script.onload = function() {
+    var libs = window.PhoenixKitLibraries;
+    if (!libs || typeof libs.loadVendored !== "function") {
+      sortableLoading = false;
+      console.error("[PhoenixKitSortable] SortableJS cannot be loaded: phoenix_kit.js is not on this page");
+      return;
+    }
+    libs.loadVendored("SortableJS", "sortable", {
+      check: function() { return typeof window.Sortable === "function"; }
+    }).then(function() {
       sortableCallbacks.forEach(function(cb) { cb(); });
       sortableCallbacks = [];
-    };
-    script.onerror = function() {
-      console.error("[PhoenixKitSortable] Failed to load SortableJS from CDN");
-    };
-    document.head.appendChild(script);
+    }, function() {
+      // Reported by the shared loader (the admin notice says why).
+      sortableLoading = false;
+    });
   }
 
   /**

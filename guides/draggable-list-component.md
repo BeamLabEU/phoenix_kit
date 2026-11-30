@@ -1,6 +1,6 @@
 # Draggable List Component
 
-A reusable drag-and-drop component supporting both **grid** and **list** layouts. Uses SortableJS (auto-loaded from CDN) for drag-and-drop functionality.
+A reusable drag-and-drop component supporting both **grid** and **list** layouts. Uses SortableJS (loaded on demand from the host's own vendored copy) for drag-and-drop functionality.
 
 ## Basic Usage
 
@@ -87,7 +87,7 @@ end
 The component requires the `SortableGrid` hook. Add to your `app.js`:
 
 ```javascript
-// Import the hook (auto-loads SortableJS from CDN)
+// Import the hook (loads the host's own copy of SortableJS on demand)
 import "../../../deps/phoenix_kit/priv/static/assets/phoenix_kit_sortable.js"
 
 let Hooks = {

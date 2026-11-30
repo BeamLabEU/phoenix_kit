@@ -2,7 +2,7 @@ defmodule PhoenixKitWeb.Components.Core.DraggableList do
   @moduledoc """
   A reusable drag-and-drop sortable component supporting both grid and list layouts.
 
-  Uses SortableJS (auto-loaded from CDN) to enable drag-and-drop reordering of items.
+  Uses SortableJS (loaded on demand from the host's own vendored copy) to enable drag-and-drop reordering of items.
   The component sends a LiveView event when items are reordered.
 
   ## Design Philosophy
