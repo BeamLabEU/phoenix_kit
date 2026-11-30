@@ -223,11 +223,19 @@ defmodule PhoenixKit.Install.ConfigSplice do
   Returns `{:ok, candidate}` — still to be verified by the caller — or
   `{:error, reason}`.
 
-  Options: `allow_empty: false` refuses a list with no real element.
+  Options: `allow_empty: false` refuses a list with no real element;
+  `comments: %{entry => "# …"}` puts a one-line comment on a line of its own above an
+  entry, at the entry's indent; a value that is not one line starting with `#` raises
+  `ArgumentError`.
   """
   @spec append_to_list(String.t(), atom() | String.t(), atom(), [String.t()], keyword()) ::
           {:ok, String.t()} | {:error, reason()}
   def append_to_list(content, app_name, key, entries, opts \\ []) when entries != [] do
+    comments = Keyword.get(opts, :comments, %{})
+
+    unless Enum.all?(Map.values(comments), &comment_line?/1),
+      do: raise(ArgumentError, "comments: must each be one line starting with #")
+
     with {:ok, %{masked: masked, open: open, close: close}} <-
            locate_list(content, app_name, key) do
       nl = line_ending(content, open, close)
@@ -239,13 +247,20 @@ defmodule PhoenixKit.Install.ConfigSplice do
           {:error, :empty_list}
 
         first_code == nil ->
-          {:ok, splice_empty(content, open, close, entries, nl)}
+          {:ok, splice_empty(content, open, close, {entries, comments}, nl)}
 
         true ->
           last = last_code_index(inner) + open + 1
 
           {:ok,
-           splice_after(content, masked, open, close, first_code + open + 1, last, entries, nl)}
+           splice_after(
+             content,
+             masked,
+             {open, close},
+             {first_code + open + 1, last},
+             {entries, comments},
+             nl
+           )}
       end
     end
   end
@@ -1117,10 +1132,10 @@ defmodule PhoenixKit.Install.ConfigSplice do
   end
 
   # `[` ... `]` holding nothing but blanks/comments.
-  defp splice_empty(content, open, close, entries, nl) do
+  defp splice_empty(content, open, close, added, nl) do
     base = line_indent(content, open)
     entry_indent = base <> unit(base)
-    block = render(entries, entry_indent, nl)
+    block = render(added, entry_indent, nl)
 
     if newline_between?(content, open, close) do
       # Entries go right after the line that opens the list — before any
@@ -1133,7 +1148,7 @@ defmodule PhoenixKit.Install.ConfigSplice do
     end
   end
 
-  defp splice_after(content, masked, open, close, first_code, last, entries, nl) do
+  defp splice_after(content, masked, {open, close}, {first_code, last}, added, nl) do
     base = line_indent(content, open)
 
     entry_indent =
@@ -1141,7 +1156,7 @@ defmodule PhoenixKit.Install.ConfigSplice do
         do: line_indent(content, first_code),
         else: base <> unit(base)
 
-    block = render(entries, entry_indent, nl)
+    block = render(added, entry_indent, nl)
     comma = if binary_part(masked, last, 1) == ",", do: "", else: ","
 
     if newline_between?(masked, last, close) do
@@ -1163,13 +1178,21 @@ defmodule PhoenixKit.Install.ConfigSplice do
     end
   end
 
-  defp render(entries, entry_indent, nl) do
+  defp render({entries, comments}, entry_indent, nl) do
     Enum.map_join(entries, "," <> nl, fn entry ->
-      entry
-      |> String.split("\n")
+      above =
+        case Map.fetch(comments, entry) do
+          {:ok, comment} -> [comment]
+          :error -> []
+        end
+
+      (above ++ String.split(entry, "\n"))
       |> Enum.map_join(nl, &(entry_indent <> &1))
     end)
   end
+
+  defp comment_line?("#" <> text), do: not String.contains?(text, ["\n", "\r"])
+  defp comment_line?(_), do: false
 
   defp split_insert(content, at, text) do
     binary_part(content, 0, at) <> text <> binary_part(content, at, byte_size(content) - at)
