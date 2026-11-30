@@ -13,7 +13,7 @@ defmodule PhoenixKit.Users.Invitations do
 
   ## Flow
 
-  1. Admin calls `create_invitation/3` — invitation is created, encoded_token returned
+  1. Admin calls `create_invitation/4` — invitation is created, encoded_token returned
   2. For existing users: banner shown via `list_pending_for_email/1` + InvitationHook
   3. For new users: invitation email with registration link containing encoded_token
   4. User accepts via `accept_invitation_by_uuid/2` or declines via `decline_invitation_by_uuid/2`
@@ -27,9 +27,12 @@ defmodule PhoenixKit.Users.Invitations do
   alias PhoenixKit.Users.Auth
   alias PhoenixKit.Users.Auth.User
   alias PhoenixKit.Users.Auth.UserNotifier
+  alias PhoenixKit.Users.ManagedOrganizations.Actor
   alias PhoenixKit.Users.ManagedOrganizations.Invitations, as: ManagerInvitations
+  alias PhoenixKit.Users.ManagedOrganizations.Locks
   alias PhoenixKit.Users.OrganizationInvitation
   alias PhoenixKit.Users.Referrals
+  alias PhoenixKit.Users.ScopeNotifier
   alias PhoenixKit.Utils.RecipientLocale
   alias PhoenixKit.Utils.Routes
   alias PhoenixKit.Utils.UUID, as: UUIDUtils
@@ -39,7 +42,13 @@ defmodule PhoenixKit.Users.Invitations do
   @doc """
   Creates an invitation for the given email to join or manage the organization.
 
-  `kind: :member` (the default) takes the inviting User. `kind: :manager`
+  `kind: :member` (the default) takes the inviting User, and `:actor`, the
+  `ManagedOrganizations.Actor` of the session asking. With it, only an Owner or
+  Admin in their own account may invite, and only into an active organization
+  that is not a managed one; anything else, `nil` included, is
+  `{:error, :forbidden}` (or the organization's refusal). Without it the call is
+  the system's own and nobody is checked, so pass it for anything a user asked
+  for: the invitation is what authorizes the acceptance. `kind: :manager`
   takes a ManagedOrganizations.Actor from the trusted signed browser session;
   it resolves the inviting person itself and rechecks the live grant/admin. It also
   takes the link to create on acceptance: `:type`, `:roles` and `:all_roles`, as
@@ -49,6 +58,10 @@ defmodule PhoenixKit.Users.Invitations do
   Returns `{:ok, invitation, encoded_token}` on success.
   The `encoded_token` must be sent to the invitee (via email for new users,
   or the UI banner handles lookup by invitation uuid for existing users).
+
+  Accepting a member invitation is refused (`:organization_not_found`,
+  `:organization_not_active`, `:organization_managed`) when its organization can
+  no longer take members.
 
   ## Validation
 
@@ -65,7 +78,9 @@ defmodule PhoenixKit.Users.Invitations do
         ManagerInvitations.create(organization.uuid, email, actor, link_opts)
 
       :member ->
-        create_member_invitation(organization, email, invited_by_user(actor))
+        with :ok <- authorize_member_invitation(organization, Keyword.fetch(opts, :actor)) do
+          create_member_invitation(organization, email, invited_by_user(actor))
+        end
 
       _ ->
         {:error, :invalid_kind}
@@ -74,6 +89,22 @@ defmodule PhoenixKit.Users.Invitations do
 
   defp invited_by_user(%User{} = user), do: user
   defp invited_by_user(_), do: nil
+
+  defp authorize_member_invitation(_organization, :error), do: :ok
+
+  defp authorize_member_invitation(%User{uuid: uuid}, {:ok, actor}) do
+    repo = RepoHelper.repo()
+
+    result =
+      repo.transaction(fn ->
+        Locks.users!([Actor.person_uuid(actor)], "FOR KEY SHARE")
+        actor |> Actor.admin() |> Locks.value!()
+
+        (uuid && Auth.get_user(uuid)) |> Auth.check_member_target() |> Locks.value!()
+      end)
+
+    with {:ok, :ok} <- result, do: :ok
+  end
 
   defp create_member_invitation(organization, email, %User{} = invited_by) do
     with :ok <- validate_invitation_allowed(organization, email) do
@@ -220,8 +251,11 @@ defmodule PhoenixKit.Users.Invitations do
         {:error, :expired}
 
       true ->
-        with :ok <- record_admission(user) do
-          repo.transaction(fn -> do_accept_invitation(repo, invitation, user) end)
+        with :ok <- record_admission(user),
+             {:ok, {_invitation, member}} = accepted <-
+               repo.transaction(fn -> do_accept_invitation(repo, invitation, user) end) do
+          ScopeNotifier.broadcast_roles_updated(member)
+          accepted
         end
     end
   end
@@ -254,17 +288,17 @@ defmodule PhoenixKit.Users.Invitations do
     end
   end
 
+  # The invitation is the authority here; what is checked is that its
+  # organization can still take members, locked so it cannot change meanwhile.
   defp do_accept_invitation(repo, invitation, user) do
-    case invitation |> OrganizationInvitation.accept_changeset() |> repo.update() do
-      {:ok, updated_inv} ->
-        case Auth.set_organization(user, invitation.organization_uuid) do
-          {:ok, updated_user} -> {updated_inv, updated_user}
-          {:error, reason} -> repo.rollback(reason)
-        end
+    Locks.person!(user.uuid)
+    org = Locks.organization!(invitation.organization_uuid)
+    org |> Auth.check_member_target() |> Locks.value!()
 
-      {:error, changeset} ->
-        repo.rollback(changeset)
-    end
+    accepted =
+      invitation |> OrganizationInvitation.accept_changeset() |> repo.update() |> Locks.value!()
+
+    {accepted, user |> Auth.put_organization(org.uuid) |> Locks.value!()}
   end
 
   @doc """

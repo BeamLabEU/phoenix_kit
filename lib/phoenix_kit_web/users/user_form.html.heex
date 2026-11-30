@@ -724,8 +724,17 @@
             <% end %>
           </h3>
 
+          <p
+            :if={not can_edit_organizations?(assigns)}
+            id="organization-members-notice"
+            class="text-xs text-base-content/60 mb-4"
+          >
+            <.icon name="hero-information-circle" class="w-3.5 h-3.5 inline -mt-0.5" />
+            {manage_notice(assigns)}
+          </p>
+
           <%!-- Add Member --%>
-          <%= if length(@available_members) > 0 do %>
+          <%= if can_add_members?(assigns) and length(@available_members) > 0 do %>
             <div class="flex gap-2 mb-4">
               <form phx-submit="add_member" class="flex gap-2 w-full">
                 <select
@@ -755,7 +764,9 @@
             <div class="text-center py-8 text-base-content/70">
               <.icon name="hero-user-group" class="w-12 h-12 mx-auto mb-2 opacity-50" />
               <p>{gettext("No members yet")}</p>
-              <p class="text-sm mt-1">{gettext("Use the dropdown above to add members")}</p>
+              <p :if={can_add_members?(assigns)} class="text-sm mt-1">
+                {gettext("Use the dropdown above to add members")}
+              </p>
             </div>
           <% else %>
             <div class="overflow-x-auto">
@@ -808,6 +819,7 @@
                             <.icon name="hero-eye" class="w-4 h-4" />
                           </.link>
                           <button
+                            :if={can_edit_organizations?(assigns)}
                             type="button"
                             class="btn btn-ghost btn-xs text-error"
                             phx-click="remove_member"
@@ -860,6 +872,7 @@
                       </td>
                       <td>
                         <button
+                          :if={can_edit_organizations?(assigns)}
                           type="button"
                           class="btn btn-ghost btn-xs text-error"
                           phx-click="cancel_invitation"
@@ -878,7 +891,11 @@
           <% end %>
 
           <%!-- Invite by Email --%>
-          <form phx-submit="invite_member" class="flex gap-2 mt-2">
+          <form
+            :if={can_add_members?(assigns)}
+            phx-submit="invite_member"
+            class="flex gap-2 mt-2"
+          >
             <input
               type="email"
               name="email"

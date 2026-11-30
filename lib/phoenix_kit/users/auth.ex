@@ -91,7 +91,11 @@ defmodule PhoenixKit.Users.Auth do
     WelcomeEmail
   }
 
+  alias PhoenixKit.Users.ManagedOrganizations.Actor, as: OrganizationActor
+  alias PhoenixKit.Users.ManagedOrganizations.Locks
   alias PhoenixKit.Users.OrganizationManagers
+  alias PhoenixKit.Users.PersonOrganizations
+  alias PhoenixKit.Users.ScopeNotifier
   alias PhoenixKit.Users.Sessions.Revocation
   alias PhoenixKit.Utils.Date, as: UtilsDate
   alias PhoenixKit.Utils.FileHash
@@ -1477,10 +1481,72 @@ defmodule PhoenixKit.Users.Auth do
   end
 
   @doc """
-  Sets a person user's organization. Validates target is an organization-type user.
+  Sets a person user's organization (`users.organization_uuid`). The target must
+  be an active organization-type user. The person's open pages refresh.
+
+  ## Options
+
+    * `:actor` — the `PhoenixKit.Users.ManagedOrganizations.Actor` of the session
+      asking. It must be an Owner or Admin in their own account, and the target
+      must not be a managed organization. Anything else, `nil` included, is
+      `{:error, :forbidden}`. Without the option the call is the system's own and
+      the person asking is not checked, so pass it for anything a user asked for.
   """
-  def set_organization(%User{} = user, organization_uuid) do
+  def set_organization(%User{} = user, organization_uuid, opts \\ []) do
+    case Keyword.fetch(opts, :actor) do
+      {:ok, actor} ->
+        PersonOrganizations.change_older_tie(actor, user, {:attach, organization_uuid})
+
+      :error ->
+        user |> put_organization(organization_uuid) |> refresh_member_scope()
+    end
+  end
+
+  @doc """
+  Removes a user from their organization. Takes `:actor` as
+  `set_organization/3` does.
+  """
+  def remove_from_organization(%User{} = user, opts \\ []) do
+    case Keyword.fetch(opts, :actor) do
+      {:ok, actor} -> PersonOrganizations.change_older_tie(actor, user, :remove)
+      :error -> user |> clear_organization() |> refresh_member_scope()
+    end
+  end
+
+  @doc """
+  Changes a user's account type. Validates no members exist when switching org→person.
+
+  A change that writes or drops `organization_uuid` takes `:actor` as
+  `set_organization/3` does; one that leaves it alone needs none. A new value
+  must be an active organization-type user.
+  """
+  def change_account_type(%User{} = user, attrs, opts \\ []) do
+    result =
+      OrganizationManagers.with_user_lock(user, [], fn current ->
+        changeset = User.account_type_changeset(current, attrs)
+
+        with :ok <- validate_manager_account_type(current, attrs),
+             :ok <- validate_can_change_type(current, attrs),
+             :ok <- validate_tie_change(changeset, opts),
+             {:ok, updated} <- Repo.update(changeset) do
+          {:ok, {updated, Map.has_key?(changeset.changes, :organization_uuid)}}
+        end
+      end)
+
+    case result do
+      {:ok, {updated, true}} -> refresh_member_scope({:ok, updated})
+      {:ok, {updated, false}} -> {:ok, updated}
+      error -> error
+    end
+  end
+
+  # `set_organization/3` and `remove_from_organization/2` without the actor check
+  # and the notification, for a caller that holds a transaction, has decided who
+  # may write and refreshes open pages after its commit.
+  @doc false
+  def put_organization(%User{} = user, organization_uuid) do
     with {:ok, org} <- get_organization(organization_uuid),
+         :ok <- check_member_target(org, refuse_managed: false),
          :ok <- validate_not_self(user, org),
          :ok <- validate_user_is_person(user) do
       user
@@ -1489,28 +1555,67 @@ defmodule PhoenixKit.Users.Auth do
     end
   end
 
-  @doc """
-  Removes a user from their organization.
-  """
-  def remove_from_organization(%User{} = user) do
+  @doc false
+  def clear_organization(%User{} = user) do
     user
     |> Ecto.Changeset.change(%{organization_uuid: nil})
     |> Repo.update()
   end
 
-  @doc """
-  Changes a user's account type. Validates no members exist when switching org→person.
-  """
-  def change_account_type(%User{} = user, attrs) do
-    OrganizationManagers.with_user_lock(user, [], fn current ->
-      with :ok <- validate_manager_account_type(current, attrs),
-           :ok <- validate_can_change_type(current, attrs) do
-        current
-        |> User.account_type_changeset(attrs)
-        |> Repo.update()
-      end
-    end)
+  # Whether an account can take members through `organization_uuid`: an active
+  # organization, and not a managed one (people act for those through links)
+  # unless `refuse_managed: false`.
+  @doc false
+  def check_member_target(account, opts \\ [])
+
+  def check_member_target(%User{account_type: "organization"} = org, opts) do
+    cond do
+      not org.is_active ->
+        {:error, :organization_not_active}
+
+      org.managed_by_members and Keyword.get(opts, :refuse_managed, true) ->
+        {:error, :organization_managed}
+
+      true ->
+        :ok
+    end
   end
+
+  def check_member_target(_account, _opts), do: {:error, :organization_not_found}
+
+  defp refresh_member_scope({:ok, user} = result) do
+    ScopeNotifier.broadcast_roles_updated(user)
+    result
+  end
+
+  defp refresh_member_scope(error), do: error
+
+  # Runs inside the transaction of `change_account_type/3`.
+  defp validate_tie_change(%Ecto.Changeset{changes: changes}, opts) do
+    case Map.fetch(changes, :organization_uuid) do
+      :error ->
+        :ok
+
+      {:ok, target} ->
+        actor = Keyword.fetch(opts, :actor)
+
+        with :ok <- validate_tie_writer(actor),
+             do: validate_tie_target(target, actor != :error)
+    end
+  end
+
+  defp validate_tie_writer(:error), do: :ok
+
+  defp validate_tie_writer({:ok, actor}) do
+    Locks.users!([OrganizationActor.person_uuid(actor)], "FOR KEY SHARE")
+
+    with {:ok, _authority} <- OrganizationActor.admin(actor), do: :ok
+  end
+
+  defp validate_tie_target(nil, _refuse_managed), do: :ok
+
+  defp validate_tie_target(uuid, refuse_managed),
+    do: check_member_target(Repo.get(User, uuid), refuse_managed: refuse_managed)
 
   defp validate_manager_account_type(%User{managed_by_members: true}, attrs) do
     type = Map.get(attrs, :account_type, Map.get(attrs, "account_type"))
