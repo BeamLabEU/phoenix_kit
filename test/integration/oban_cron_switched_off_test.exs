@@ -270,3 +270,34 @@ defmodule PhoenixKit.Integration.ObanCronSwitchedOffTest do
     lines |> Enum.at(at - 1) |> String.trim()
   end
 end
+
+defmodule PhoenixKit.Integration.ObanCronSwitchedOffSandboxTest do
+  @moduledoc """
+  The modules are asked in processes of their own. Under a sandbox connection that only
+  the test and its callees may use, those must count as callees: one that cannot read
+  answers `false`, and its enabled module would be marked as switched off.
+  """
+  use PhoenixKit.DataCase, async: true
+
+  alias PhoenixKit.ObanCrons
+  alias PhoenixKit.Settings
+
+  defmodule OnModule do
+    def module_name, do: "Search"
+    def enabled?, do: Settings.get_boolean_setting("oban_cron_sandbox_probe_on", false)
+  end
+
+  defmodule OffModule do
+    def module_name, do: "Billing"
+    def enabled?, do: Settings.get_boolean_setting("oban_cron_sandbox_probe_off", false)
+  end
+
+  test "a module asked from here reads the settings this process can read" do
+    {:ok, _} = Settings.update_setting("oban_cron_sandbox_probe_on", "true")
+    {:ok, _} = Settings.update_setting("oban_cron_sandbox_probe_off", "false")
+    assert OnModule.enabled?()
+
+    assert ObanCrons.switched_off(%{:on_worker => [OnModule], :off_worker => [OffModule]}) ==
+             %{off_worker: ["Billing"]}
+  end
+end

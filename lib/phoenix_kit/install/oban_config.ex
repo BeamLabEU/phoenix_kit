@@ -818,7 +818,8 @@ if Code.ensure_loaded?(Igniter) do
 
     # Written on its own line above the entry. It names the worker, so that a note left
     # behind by a deleted entry still says which one it was about. `probe_in_comment?/2`
-    # leaves these lines out, so a note never reads as a declined entry.
+    # leaves these lines out, so a note as written here does not read as a declined entry
+    # (one the host has edited is an ordinary comment).
     defp switched_off_comment(worker, names) do
       {verb, until} =
         case names do

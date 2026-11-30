@@ -271,6 +271,14 @@ defmodule PhoenixKit.Install.ObanCronSwitchedOffTest do
                %{HourlyWorker => ["Shop"]}
     end
 
+    test "an answer that arrives too late does not stay in the caller's mailbox" do
+      owners = %{NightlyWorker => [OffModule]}
+
+      for _ <- 1..2_000, do: ObanCrons.switched_off(owners, [timeout: 0] ++ readable())
+
+      assert {:messages, []} = Process.info(self(), :messages)
+    end
+
     test "says why at debug level when a module cannot be asked" do
       Logger.put_module_level(ObanCrons, :debug)
       on_exit(fn -> Logger.delete_module_level(ObanCrons) end)

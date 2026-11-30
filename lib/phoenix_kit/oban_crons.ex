@@ -29,11 +29,15 @@ defmodule PhoenixKit.ObanCrons do
       {"0 6 * * *", MyModule.Workers.NightlyRebuild}
 
   and the task output names it. The entry stays active; commenting the entry's line out
-  declines it, like any other entry. The comment line is never read as a declined entry.
-  It records the state at the time of the run: it is not rewritten when the module is
-  enabled later, and an entry already in the crontab never gets one. Deleting an entry by
-  hand leaves its comment behind; the next update, adding the entry again, replaces it.
-  "Expected to", because only the worker's own check of its module makes it do nothing.
+  declines it, like any other entry. The comment records the state at the time of the
+  run: it is not rewritten when the module is enabled later, and an entry already in the
+  crontab never gets one. "Expected to", because only the worker's own check of its
+  module makes it do nothing.
+
+  Deleting an entry by hand leaves its comment behind; the next update, adding the entry
+  again, replaces it. A comment as the updater wrote it does not decline the entry. One
+  the host has edited is an ordinary comment again: left behind after deleting its entry,
+  it names the worker and so reads as declining it, which the update's output says.
 
   "Switched off" is the module's own `c:PhoenixKit.Module.enabled?/0` answering `false`
   (`switched_off/2`); a worker several modules declare is marked only when all of them
@@ -137,7 +141,8 @@ defmodule PhoenixKit.ObanCrons do
   so the flag is lifted while the modules are asked and put back by the caller. It is
   application env of the Mix task's own VM; a running server is another one.
 
-  Options: `:timeout` per module in milliseconds (5000); `:read`, a seam for tests, which
+  Options: `:timeout` in milliseconds (5000), per module and per question, the modules
+  being asked one after another; `:read`, a seam for tests, which
   replaces the reading — a function given the question (a zero-arity function) that
   returns its answer, or `:unreadable` without asking.
   """
@@ -238,11 +243,18 @@ defmodule PhoenixKit.ObanCrons do
 
   # Runs `fun` in a process of its own, so that nothing it does reaches the caller, which
   # has `update_mode` to put back — an exit signal from a linked child that crashed
-  # included, which no `rescue` or `catch` sees.
+  # included, which no `rescue` or `catch` sees. It counts as the caller's callee
+  # (`$callers`), so what the caller may use (a sandbox connection) it may use too.
   defp isolated(fun, timeout) do
     caller = self()
+    callers = [caller | Process.get(:"$callers", [])]
     tag = make_ref()
-    {pid, monitor} = spawn_monitor(fn -> send(caller, {tag, outcome(fun)}) end)
+
+    {pid, monitor} =
+      spawn_monitor(fn ->
+        Process.put(:"$callers", callers)
+        send(caller, {tag, outcome(fun)})
+      end)
 
     receive do
       {^tag, outcome} ->
@@ -253,9 +265,24 @@ defmodule PhoenixKit.ObanCrons do
         {:error, reason}
     after
       timeout ->
-        Process.exit(pid, :kill)
-        Process.demonitor(monitor, [:flush])
+        stop(pid, monitor, tag)
         {:error, :timeout}
+    end
+  end
+
+  # Returns once the process is gone, with nothing of it left in the mailbox: an answer
+  # sent just before the kill arrives ahead of the `:DOWN`.
+  defp stop(pid, monitor, tag) do
+    Process.exit(pid, :kill)
+
+    receive do
+      {:DOWN, ^monitor, :process, ^pid, _reason} -> :ok
+    end
+
+    receive do
+      {^tag, _late} -> :ok
+    after
+      0 -> :ok
     end
   end
 
