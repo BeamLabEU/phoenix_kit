@@ -3,8 +3,8 @@ defmodule PhoenixKit.Install.ViewerLibrariesTest do
   Vendoring the viewer/editor libraries into the host (Part B1 of
   dev_docs/plans/2026-10-07-self-hosted-viewer-libraries.md): versioned,
   content-hashed names; an unchanged compile touches nothing; old names are
-  never deleted; CDN URLs only on the host's opt-in, built from the
-  consumer's version; the core-committed SortableJS checked against its
+  never deleted; no CDN URL, even for a host that still sets the retired
+  `library_cdn_fallback`; the core-committed SortableJS checked against its
   recorded checksum.
   """
   use ExUnit.Case, async: false
@@ -43,9 +43,9 @@ defmodule PhoenixKit.Install.ViewerLibrariesTest do
     assert facts["wavesurfer"].file =~ ~r/\Awavesurfer-7\.12\.12-[0-9a-f]{8}\.js\z/
     assert facts["sortable"].file =~ ~r/\Asortable-1\.15\.0-[0-9a-f]{8}\.js\z/
 
-    for {_name, %{file: file, cdn: cdn}} <- facts do
-      assert File.regular?(lib_path(root, file))
-      assert cdn == nil, "no CDN unless the host opted in"
+    for {_name, fact} <- facts do
+      assert Map.keys(fact) == [:file], "a file name and nothing else: no CDN URL"
+      assert File.regular?(lib_path(root, fact.file))
     end
   end
 
@@ -67,16 +67,26 @@ defmodule PhoenixKit.Install.ViewerLibrariesTest do
     assert a != b
   end
 
-  test "an opted-in host gets CDN fallbacks built from the loaded version", %{root: root} do
+  test "the retired CDN setting adds no URL, and the compile says to remove it", %{root: root} do
     Application.put_env(:phoenix_kit, :library_cdn_fallback, true)
     facts = ViewerLibraries.vendor!(root)
-    vsn = to_string(Application.spec(:etcher, :vsn))
 
-    assert facts["etcher"].cdn ==
-             "https://cdn.jsdelivr.net/gh/alexdont/etcher@v#{vsn}/priv/static/etcher.js"
+    for {_name, fact} <- facts, do: assert(Map.keys(fact) == [:file])
+    refute ViewerLibraries.facts_js(facts) =~ "cdn"
 
-    assert facts["sortable"].cdn ==
-             "https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"
+    assert_received {:mix_shell, :info,
+                     [
+                       "[PhoenixKit] config :phoenix_kit, :library_cdn_fallback is no longer used" <>
+                         _
+                     ]}
+  end
+
+  test "a host without the setting is told nothing about it", %{root: root} do
+    Application.delete_env(:phoenix_kit, :library_cdn_fallback)
+    ViewerLibraries.vendor!(root)
+
+    refute_received {:mix_shell, :info,
+                     ["[PhoenixKit] config :phoenix_kit, :library_cdn_fallback" <> _]}
   end
 
   test "every library committed in core is the exact upstream file its manifest names, with its licence" do
@@ -132,7 +142,7 @@ defmodule PhoenixKit.Install.ViewerLibrariesTest do
 
     assert js =~ ~r/\Awindow\.PHOENIX_KIT_LIBS=\{.*\};\z/
     assert js =~ ~s("sortable":{"file":"sortable-1.15.0-)
-    assert js =~ ~s("cdn":null)
+    refute js =~ "cdn"
   end
 
   test "vendor_all writes bundle, libraries and facts together — the path update and install take",
@@ -164,11 +174,11 @@ defmodule PhoenixKit.Install.ViewerLibrariesTest do
 
       modules = File.read!(Path.join(root, "priv/static/assets/vendor/phoenix_kit_modules.js"))
       [_, json] = Regex.run(~r/window\.PHOENIX_KIT_LIBS=(\{.*?\});/, modules)
-      %{"admin" => %{"file" => file, "cdn" => cdn}} = Jason.decode!(json)
+      assert %{"admin" => %{"file" => file} = admin} = Jason.decode!(json)
 
       vsn = to_string(Application.spec(:phoenix_kit, :vsn))
       assert file =~ ~r/\Aadmin-#{Regex.escape(vsn)}-[0-9a-f]{8}\.js\z/
-      assert cdn == nil, "a bundle built on the host has no CDN copy"
+      assert Map.keys(admin) == ["file"], "a bundle built on the host has no CDN copy"
 
       source =
         Path.join(to_string(:code.priv_dir(:phoenix_kit)), "static/assets/phoenix_kit_admin.js")

@@ -188,42 +188,32 @@ defmodule PhoenixKit.MixProject do
       # renders the composer but inherits the dep from here, so this requirement
       # governs every host.
       #
-      # NOT `~> 0.3`: that spanned 0.3 → 0.9, and for a 0.x package where each
-      # minor is effectively a major it claimed a support window core cannot
-      # back.
+      # OPEN TO THE END OF 0.x, on purpose: a new Leaf reaches a host through
+      # `mix deps.update leaf`, with no core release in between. Leaf keeps
+      # every 0.x release additive — new attributes and commands are off by
+      # default, and nothing core uses is renamed or removed — and a breaking
+      # change goes out as 1.0.0, which this requirement does not admit and
+      # which needs a read of core's use of it. What core relies on is small:
+      # phoenix_kit.js looks up `window.LeafHooks.Leaf` (the browser half is
+      # the host's own copy of the installed package, see
+      # `PhoenixKit.Install.ViewerLibraries`), and core's markup passes the
+      # documented attributes. 0.9 added tag previews and `media_url`; 0.10
+      # sanitizes what it renders; 0.11 `notify` and `autofocus`; 0.12
+      # `mentions`; 0.13 the minimal input (`chrome: :minimal`).
       #
-      # Every alternative carries a PATCH segment on purpose. `~> 0.5` is
-      # `>= 0.5.0 and < 1.0.0` — one such alternative swallows the whole 0.x
-      # line and makes every later `or ~> 0.6 or ~> 0.7 or ~> 0.8` inert, so
-      # the enumeration reads as a curated window while admitting leaf 0.9 and
-      # everything after it. That matters here more than for an ordinary dep:
-      # `priv/static/assets/phoenix_kit.js` loads the browser half from the
-      # host's own copy of the Hex package's file, so an open ceiling lets a
-      # host float past the API phoenix_kit.js was written against.
-      # `~> 0.13.3` is `>= 0.13.3 and < 0.14.0`, so the next leaf minor needs a
-      # requirement move and a read of phoenix_kit.js's use of it. No test
-      # holds the ceiling (leaf_bundle_pin_test.exs went with the CDN pin).
-      # 0.9 added tag previews and `media_url`; 0.10 sanitizes what it renders
-      # and writes typed text back as text; 0.11 adds `notify` (an editor inside
-      # a LiveComponent sends its messages to that component) and `autofocus` —
-      # both off by default; 0.12 adds `mentions` (mention tokens shown as chips,
-      # off by default — phoenix_kit_comments turns it on); 0.13 adds the minimal
-      # input (`chrome: :minimal`, Enter submits, a `:focus` command) and keeps
-      # pasted markdown as blocks, text pasted into code as text — the minimal
-      # input is opt-in, and `height` still means 480px when not given.
-      # phoenix_kit.js only looks up `window.LeafHooks.Leaf` to register the
-      # hook, unchanged in all five. Within 0.13 the floor is 0.13.3: a message
-      # copied from Telegram Desktop (its HTML is only `<br>`-separated lines)
-      # pastes as its text, so a list in it becomes a list, and arrowing into a
-      # list item with a nested list no longer flattens that list into the
-      # item's line in hybrid mode. A host with 0.13.0-0.13.2 locked keeps
-      # them through `mix deps.update phoenix_kit` otherwise. Within 0.13 the
-      # floor is 0.13.5: the stylesheet leaf.js adds carries the page's CSP
-      # nonce (`config :phoenix_kit, csp_nonce_assign_key:`); without it a
-      # nonce-based `style-src` drops it and the editor has no CSS. 0.13.4
-      # keeps the toolbar steady while typing.
+      # The FLOOR still moves by hand, when a fix must reach every host: a host
+      # with an older Leaf locked keeps it through `mix deps.update phoenix_kit`
+      # otherwise. Within 0.13 it is 0.13.7: Bold/Italic toggle off again in
+      # hybrid mode (and keep the selection), footnotes and reference-style
+      # links survive visual/hybrid unchanged, fullscreen survives a LiveView
+      # patch, and `mark_saved` can name the text that was saved (0.13.6 was
+      # never published). Below it: 0.13.5, the stylesheet leaf.js adds
+      # carries the page's CSP nonce; 0.13.3, Telegram Desktop pastes keep
+      # their lists. The older lines stay admitted, each with a PATCH segment
+      # (`~> 0.5` would mean `< 1.0.0` and swallow the rest), so a host locked
+      # on one is not forced up by a core update.
       {:leaf,
-       "~> 0.4.1 or ~> 0.5.0 or ~> 0.6.0 or ~> 0.7.0 or ~> 0.8.0 or ~> 0.9.0 or ~> 0.10.0 or ~> 0.11.0 or ~> 0.12.0 or ~> 0.13.5"},
+       "~> 0.4.1 or ~> 0.5.0 or ~> 0.6.0 or ~> 0.7.0 or ~> 0.8.0 or ~> 0.9.0 or ~> 0.10.0 or ~> 0.11.0 or ~> 0.12.0 or >= 0.13.7 and < 1.0.0"},
 
       # Markdown → HTML (comrak). Declared here in core so every module shares
       # one resolved version instead of each pulling its own and risking

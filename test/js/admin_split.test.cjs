@@ -773,7 +773,7 @@ test("a success is not followed by a pause", async () => {
 
 // ── The nonce stays on the host's own copy ─────────────────────────────────
 
-test("the CDN fallback does not borrow the nonce: it has to pass the host's allowlist on its own", async () => {
+test("the admin bundle carries the host's nonce, and an old facts file's CDN URL is never tried", async () => {
   const cdn = "https://cdn.example.test/admin-fallback.js";
   const env = createEnv({ facts: { admin: { file: "admin-3.0.0-cafebabe.js", cdn } } });
   env.load("phoenix_kit.js", { src: "https://app.test/assets/vendor/phoenix_kit.js", nonce: "n0nce-123" });
@@ -782,9 +782,8 @@ test("the CDN fallback does not borrow the nonce: it has to pass the host's allo
   assert.equal(env.scripts[0].src, ADMIN_URL);
   assert.equal(env.scripts[0].nonce, "n0nce-123", "the host's own file has it");
 
-  env.failed(0); // the local copy fails; the CDN is tried next
-  assert.equal(env.scripts[1].src, cdn);
-  assert.ok(!env.scripts[1].nonce, "the CDN copy has none");
+  env.failed(0); // the local copy fails; there is no second source
+  assert.equal(env.scripts.length, 1, "nothing fetched from the CDN");
 });
 
 // ── A stub mounts synchronously once the bundle is there ──────────────────

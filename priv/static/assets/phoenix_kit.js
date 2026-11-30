@@ -647,7 +647,7 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     // A script's src resolves against the document, but import() resolves
     // against this bundle. Normalize a host's relative base once so both
     // loaders fetch the same file (especially wavesurfer's ES module).
-    return { local: pkLibNormalize(base + entry.file + "?vsn=d"), cdn: entry.cdn || null };
+    return { local: pkLibNormalize(base + entry.file + "?vsn=d") };
   }
 
   var LIBRARY_MAX_ATTEMPTS = 2;
@@ -754,69 +754,51 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       delete pkLibInflight[name];
     }
 
+    // One URL: the host's own copy. There is no second source to try (the
+    // opt-in jsDelivr fallback is gone), so a failure is reported at once.
     var p;
-    var urls = [url].concat(opts.fallback && opts.fallback !== url ? [opts.fallback] : []);
     if (opts.module) {
-      // Same order as a script: the local copy, then an opted-in CDN once.
-      var importAt = function(i) {
-        attempt.url = urls[i];
-        attempt.csp = null;
-        return import(urls[i]).then(function(mod) {
-          settled();
-          delete pkLibFailures[name];
-          return mod;
-        }, function(err) {
-          if (i + 1 < urls.length) return importAt(i + 1);
-          settled();
-          pkLibFail(name, urls[i], attempt.csp ? "csp" : "load", attempt.csp);
-          if (pkLibFailures[name]) pkLibFailures[name].terminal = true;
-          throw err;
-        });
-      };
-      p = importAt(0);
+      p = import(url).then(function(mod) {
+        settled();
+        delete pkLibFailures[name];
+        return mod;
+      }, function(err) {
+        settled();
+        pkLibFail(name, url, attempt.csp ? "csp" : "load", attempt.csp);
+        if (pkLibFailures[name]) pkLibFailures[name].terminal = true;
+        throw err;
+      });
     } else {
-      // The local file first; the CDN only when the host opted in (the facts
-      // name one). One failure report, after the last permitted attempt — a
-      // failed local load rescued by the fallback leaves no alert behind.
       p = new Promise(function(resolve, reject) {
-        function tryUrl(i) {
-          var current = urls[i];
-          attempt.url = current;
-          attempt.csp = null;
-          var script = document.createElement("script");
-          script.src = current;
-          // A page whose policy needs a nonce on every script (and does not grant
-          // 'strict-dynamic') would refuse this one: carry the nonce of the script
-          // that is loading it, when it had one. Only the host's own copy gets it
-          // (urls[0]): the CDN fallback, which a host opts into, must still pass the
-          // host's script-src allowlist, not skip it on a borrowed nonce.
-          if (PK_SCRIPT_NONCE && i === 0) script.nonce = PK_SCRIPT_NONCE;
-          // `ran`: the file arrived and was executed, but did not define what `check()` looks
-          // for (it threw part-way, or is from another version). Unlike a failed request,
-          // that will not heal by asking again, and a caller can tell the two apart.
-          function failed(reason, ran) {
-            // Removed so a later attempt (a remount, a reconnect) can try anew.
-            script.remove();
-            if (i + 1 < urls.length) { tryUrl(i + 1); return; }
-            settled();
-            pkLibFail(name, current, reason, attempt.csp);
-            var err = new Error(name + " failed to load");
-            if (ran) err.pkRan = true;
-            reject(err);
-          }
-          script.onload = function() {
-            if (check()) {
-              settled();
-              delete pkLibFailures[name];
-              resolve();
-            } else {
-              failed("load", true);
-            }
-          };
-          script.onerror = function() { failed(attempt.csp ? "csp" : "load"); };
-          document.head.appendChild(script);
+        var script = document.createElement("script");
+        script.src = url;
+        // A page whose policy needs a nonce on every script (and does not grant
+        // 'strict-dynamic') would refuse this one: carry the nonce of the script
+        // that is loading it, when it had one.
+        if (PK_SCRIPT_NONCE) script.nonce = PK_SCRIPT_NONCE;
+        // `ran`: the file arrived and was executed, but did not define what `check()` looks
+        // for (it threw part-way, or is from another version). Unlike a failed request,
+        // that will not heal by asking again, and a caller can tell the two apart.
+        function failed(reason, ran) {
+          // Removed so a later attempt (a remount, a reconnect) can try anew.
+          script.remove();
+          settled();
+          pkLibFail(name, url, reason, attempt.csp);
+          var err = new Error(name + " failed to load");
+          if (ran) err.pkRan = true;
+          reject(err);
         }
-        tryUrl(0);
+        script.onload = function() {
+          if (check()) {
+            settled();
+            delete pkLibFailures[name];
+            resolve();
+          } else {
+            failed("load", true);
+          }
+        };
+        script.onerror = function() { failed(attempt.csp ? "csp" : "load"); };
+        document.head.appendChild(script);
       });
     }
     pkLibInflight[name] = p;
@@ -901,7 +883,7 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       noFacts.pkNoFacts = true; // no request was made, so a caller's pause after a failed request has nothing to protect
       return Promise.reject(noFacts);
     }
-    return loadLibrary(name, urls.local, Object.assign({}, opts, { fallback: urls.cdn }));
+    return loadLibrary(name, urls.local, opts);
   }
 
   // A hook that loads its library (`load()` chains any dependencies), then
@@ -5303,13 +5285,10 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
   (function() {
 
     // Etcher's Customise dialog loads SortableJS itself. Point it at this
-    // host's copy and turn its built-in CDN load off — in every mode, so a
-    // failed local copy falls back to native drag-and-drop, never to
-    // jsDelivr (Etcher >= 0.20; the `sortableUrl` is authoritative). A host
-    // that opted into a CDN fallback gets it from the shared loader instead,
-    // which supplies window.Sortable (Etcher prefers it) before Etcher mounts.
-    // The settings themselves. A host that set its own wins. Also applied
-    // once the page has parsed (below): a host that pre-imports Etcher in
+    // host's copy and turn its built-in CDN load off, so a failed local copy
+    // falls back to native drag-and-drop, never to jsDelivr (Etcher >= 0.20;
+    // the `sortableUrl` is authoritative). A host that set its own wins.
+    // Also applied once the page has parsed (below): a host that pre-imports Etcher in
     // its own app.js replaces this wrapper hook entirely, and would
     // otherwise keep Etcher's CDN load. Etcher reads both lazily and keeps
     // an existing window.Etcher when it loads, so either order works.
@@ -5318,7 +5297,6 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       var urls = pkLibUrls("sortable");
       if (urls && window.Etcher.sortableUrl === undefined) window.Etcher.sortableUrl = urls.local;
       if (window.Etcher.loadSortableFromCdn === undefined) window.Etcher.loadSortableFromCdn = false;
-      return urls;
     }
     if (document.readyState === "loading") {
       document.addEventListener("DOMContentLoaded", applyEtcherSortableSettings);
@@ -5326,25 +5304,14 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       setTimeout(applyEtcherSortableSettings, 0);
     }
 
-    function configureEtcherSortable() {
-      var urls = applyEtcherSortableSettings();
-      if (urls && urls.cdn) {
-        return loadVendored("SortableJS", "sortable", {
-          check: function() { return typeof window.Sortable === "function"; }
-        }).catch(function() { /* reported; the dialog reorders natively */ });
-      }
-      return Promise.resolve();
-    }
-
     // Chained through Fresco for the same reason as Tessera: Etcher attaches
     // through window.Fresco.onReady and gives up when it is absent.
     function loadEtcher() {
       return pkLoaders.fresco().then(function() {
-        var sortable = configureEtcherSortable();
-        var etcher = loadVendored("Etcher", "etcher", {
+        applyEtcherSortableSettings();
+        return loadVendored("Etcher", "etcher", {
           check: function() { return !!(window.EtcherHooks && window.EtcherHooks.EtcherLayer); }
         });
-        return Promise.all([etcher, sortable]);
       });
     }
 
@@ -8042,7 +8009,7 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
 // Optional pre-import (for offline / CSP-strict / pre-bundled apps):
 // import the libs in your own `app.js` before phoenix_kit.js and the
 // wrappers will detect `window.{Fresco|Tessera|Etcher}Hooks` and skip
-// the CDN load:
+// loading the vendored copy:
 //
 //   import "../../deps/fresco/priv/static/fresco.js"
 //   import "../../deps/tessera/priv/static/tessera.js"

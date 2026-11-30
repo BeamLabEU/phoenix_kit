@@ -30,6 +30,13 @@ defmodule PhoenixKitWeb.VendoredCdnPinsTest do
              "escaped the manifest) — PhoenixKit.Install.ViewerLibraries is the only source"
   end
 
+  test "the legacy sortable loader names no CDN either" do
+    js = File.read!(Path.join(__DIR__, "../../priv/static/assets/phoenix_kit_sortable.js"))
+
+    refute js =~ ~r|cdn\.jsdelivr\.net|
+    assert js =~ ~s(loadVendored("SortableJS", "sortable")
+  end
+
   test "each Hex library's vendored name carries the version this project loaded" do
     root = Path.join(System.tmp_dir!(), "pk_pins_#{System.unique_integer([:positive])}")
     on_exit(fn -> File.rm_rf(root) end)

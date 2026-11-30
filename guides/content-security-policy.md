@@ -212,9 +212,6 @@ proxy.
   'unsafe-inline'`, or `style-src 'unsafe-inline'` if you do not split the directive.
 - **The public API guide.** It is cached and the same for everyone, so it carries no nonce.
   Its inline style is a constant.
-- **Libraries fetched from a CDN** by some components. See
-  [Public and admin JavaScript](public-and-admin-javascript.md) for serving them from your own
-  origin.
 - **Module packages** (`phoenix_kit_*`) are converted on their `main` branches (their inline
   handlers are gone, their inline tags and bundle-created styles take the nonce); each reaches
   you with its own next release. Where a module's handler moved into its own JavaScript
