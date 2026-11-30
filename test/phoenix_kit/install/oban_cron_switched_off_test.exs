@@ -10,6 +10,8 @@ defmodule PhoenixKit.Install.ObanCronSwitchedOffTest do
   # async: false - the tests swap the global Mix shell.
   use ExUnit.Case, async: false
 
+  import ExUnit.CaptureLog
+
   alias PhoenixKit.Install.ConfigSplice
   alias PhoenixKit.Install.ObanConfig
   alias PhoenixKit.ObanCrons
@@ -85,7 +87,7 @@ defmodule PhoenixKit.Install.ObanCronSwitchedOffTest do
     def module_name, do: "Telling"
 
     def enabled? do
-      send(self(), :asked)
+      send(:oban_cron_switched_off_listener, :asked)
       false
     end
 
@@ -108,13 +110,44 @@ defmodule PhoenixKit.Install.ObanCronSwitchedOffTest do
     def oban_crons, do: [{"30 6 * * *", NightlyWorker}]
   end
 
-  defmodule WorkerNamingModule do
-    def module_name, do: "PhoenixKit.Install.ObanCronSwitchedOffTest.NightlyWorker"
+  defmodule OffHourlyModule do
+    def module_name, do: "Shop"
+    def enabled?, do: false
+    def oban_crons, do: [{"@hourly", HourlyWorker}]
+  end
+
+  # A name that spells out its own worker, with braces: its note must not read as an entry.
+  defmodule BracedNameModule do
+    def module_name, do: "PhoenixKit.Install.ObanCronSwitchedOffTest.NightlyWorker {x}"
     def enabled?, do: false
     def oban_crons, do: [{"0 6 * * *", NightlyWorker}]
   end
 
-  @comment "# Billing was off when this was added: the job does nothing until it is enabled"
+  defmodule LongNameModule do
+    def module_name, do: String.duplicate("Billing ", 600)
+    def enabled?, do: false
+    def oban_crons, do: [{"0 6 * * *", NightlyWorker}]
+  end
+
+  # A linked child that crashes takes the asking process with it.
+  defmodule LinkedCrashModule do
+    def module_name, do: "Crashing"
+
+    def enabled? do
+      spawn_link(fn -> exit(:boom) end)
+      Process.sleep(500)
+      false
+    end
+  end
+
+  defmodule HangingModule do
+    def module_name, do: "Hanging"
+    def enabled?, do: Process.sleep(:infinity)
+  end
+
+  @tail "off when this was added: the job is expected to do nothing until it is enabled"
+  @comment "# PhoenixKit.Install.ObanCronSwitchedOffTest.NightlyWorker: Billing was " <> @tail
+  @hourly_comment "# PhoenixKit.Install.ObanCronSwitchedOffTest.HourlyWorker: Shop was " <> @tail
 
   @nightly ~s({"0 6 * * *", PhoenixKit.Install.ObanCronSwitchedOffTest.NightlyWorker})
   @hourly ~s({"@hourly", PhoenixKit.Install.ObanCronSwitchedOffTest.HourlyWorker})
@@ -179,6 +212,7 @@ defmodule PhoenixKit.Install.ObanCronSwitchedOffTest do
     end
 
     test "settings that cannot be read mark nothing, and no module is asked" do
+      Process.register(self(), :oban_cron_switched_off_listener)
       assert ObanCrons.switched_off(%{NightlyWorker => [TellingModule]}, unreadable()) == %{}
       refute_received :asked
     end
@@ -204,10 +238,60 @@ defmodule PhoenixKit.Install.ObanCronSwitchedOffTest do
       assert %{NightlyWorker => [name]} =
                ObanCrons.switched_off(%{NightlyWorker => [MultilineNameModule]}, readable())
 
-      assert name == "Bil ling }] x"
+      assert name == "Bil ling ] x"
 
       assert ObanCrons.switched_off(%{NightlyWorker => [NamelessModule]}, readable()) ==
                %{NightlyWorker => ["The module"]}
+    end
+
+    test "a module name loses its braces and is cut to 80 characters" do
+      assert %{NightlyWorker => [braced]} =
+               ObanCrons.switched_off(%{NightlyWorker => [BracedNameModule]}, readable())
+
+      assert braced == "PhoenixKit.Install.ObanCronSwitchedOffTest.NightlyWorker x"
+
+      assert %{NightlyWorker => [long]} =
+               ObanCrons.switched_off(%{NightlyWorker => [LongNameModule]}, readable())
+
+      assert String.length(long) == 80
+      assert String.ends_with?(long, "...")
+    end
+
+    @tag :capture_log
+    test "a module whose linked process crashes is not marked, and the caller lives" do
+      owners = %{NightlyWorker => [LinkedCrashModule], HourlyWorker => [OffHourlyModule]}
+
+      assert ObanCrons.switched_off(owners, readable()) == %{HourlyWorker => ["Shop"]}
+    end
+
+    test "a module that does not answer in time is not marked" do
+      owners = %{NightlyWorker => [HangingModule], HourlyWorker => [OffHourlyModule]}
+
+      assert ObanCrons.switched_off(owners, [timeout: 100] ++ readable()) ==
+               %{HourlyWorker => ["Shop"]}
+    end
+
+    test "says why at debug level when a module cannot be asked" do
+      Logger.put_module_level(ObanCrons, :debug)
+      on_exit(fn -> Logger.delete_module_level(ObanCrons) end)
+
+      log =
+        capture_log([level: :debug], fn ->
+          ObanCrons.switched_off(%{WeeklyWorker => [RaisingEnabledModule]}, readable())
+          ObanCrons.switched_off(%{WeeklyWorker => [ExitingEnabledModule]}, readable())
+          ObanCrons.switched_off(%{NightlyWorker => [LinkedCrashModule]}, readable())
+
+          ObanCrons.switched_off(%{NightlyWorker => [OffModule]},
+            read: fn _ -> raise "bad read" end
+          )
+        end)
+
+      assert log =~ "RaisingEnabledModule"
+      assert log =~ "no settings"
+      assert log =~ "ExitingEnabledModule"
+      assert log =~ "pool_gone"
+      assert log =~ "LinkedCrashModule"
+      assert log =~ "bad read"
     end
   end
 
@@ -266,22 +350,98 @@ defmodule PhoenixKit.Install.ObanCronSwitchedOffTest do
 
     # The comment line is not an entry: whatever it says, it declines nothing.
     test "deleting the entry but leaving its comment does not decline it" do
-      for module <- [OffModule, WorkerNamingModule] do
-        {entries, off} = declared([module])
-        once = ObanConfig.ensure_module_cron_entries(@host, "my_app", entries, off)
-        orphaned = String.replace(once, ~r/\n[ \t]*\{"0 6 [^\n]*/, "")
+      {entries, off} = declared([BracedNameModule])
+      # Names the caller gives are used as they are: braces in them must not matter either.
+      braced = %{NightlyWorker => ["A {b}"]}
+
+      for names <- [off, braced] do
+        first = ObanConfig.ensure_module_cron_entries(@host, "my_app", entries, names)
+        orphaned = delete_entry(first, "NightlyWorker")
         assert orphaned =~ "when this was added"
         refute ConfigSplice.crontab_entry_used?(orphaned, "my_app", inspect(NightlyWorker))
         _ = shell_messages()
         ObanConfig.take_declined()
 
+        again = ObanConfig.ensure_module_cron_entries(orphaned, "my_app", entries, names)
+
+        assert ConfigSplice.crontab_entry_used?(again, "my_app", inspect(NightlyWorker))
+        assert ObanConfig.take_declined() == []
+        assert notes(again) == 1
+      end
+    end
+
+    test "re-adding an entry replaces the comment it left at the end of the list" do
+      {entries, off} = declared([OffModule])
+
+      for host <- [@host, String.replace(@host, "\n", "\r\n")] do
+        once = ObanConfig.ensure_module_cron_entries(host, "my_app", entries, off)
+        orphaned = delete_entry(once, "NightlyWorker")
+
         again = ObanConfig.ensure_module_cron_entries(orphaned, "my_app", entries, off)
 
-        assert ConfigSplice.crontab_entry_used?(again, "my_app", inspect(NightlyWorker)),
-               inspect(module)
-
-        assert ObanConfig.take_declined() == []
+        assert notes(again) == 1
+        assert above(again, "NightlyWorker") == @comment
+        assert again == once
       end
+    end
+
+    test "re-adding an entry takes its comment from above another entry" do
+      {entries, off} = declared([OffModule, OffHourlyModule])
+      assert [{_, HourlyWorker}, {_, NightlyWorker}] = entries
+      once = ObanConfig.ensure_module_cron_entries(@host, "my_app", entries, off)
+      orphaned = delete_entry(once, "HourlyWorker")
+      # Left behind, it now sits on top of the other entry's comment, and says whose it is.
+      assert orphaned =~ @hourly_comment <> "\n       " <> @comment
+
+      again = ObanConfig.ensure_module_cron_entries(orphaned, "my_app", entries, off)
+
+      assert notes(again) == 2
+      assert above(again, "HourlyWorker") == @hourly_comment
+      assert above(again, "NightlyWorker") == @comment
+      assert again |> lines() |> Enum.at(index(again, "NightlyWorker") - 2) =~ "ProcessScheduled"
+      assert {:ok, _} = Code.string_to_quoted(again)
+    end
+
+    test "re-adding an entry of a module switched on since drops the stale comment" do
+      {entries, off} = declared([OffModule])
+      once = ObanConfig.ensure_module_cron_entries(@host, "my_app", entries, off)
+      orphaned = delete_entry(once, "NightlyWorker")
+
+      again = ObanConfig.ensure_module_cron_entries(orphaned, "my_app", entries, %{})
+
+      assert notes(again) == 0
+      assert ConfigSplice.crontab_entry_used?(again, "my_app", inspect(NightlyWorker))
+    end
+
+    test "only the updater's own comment about that entry, in that crontab, is removed" do
+      host = """
+      config :other_app, Oban,
+        plugins: [
+          {Oban.Plugins.Cron,
+           crontab: [
+             #{@comment}
+             {"* * * * *", Other.Tick}
+           ]}
+        ]
+
+      config :my_app, Oban,
+        repo: MyApp.Repo,
+        plugins: [
+          {Oban.Plugins.Cron,
+           crontab: [
+             # ops: nightly jobs are watched by the on-call rota
+             #{@hourly_comment}
+             {"* * * * *", MyApp.Tick}
+           ]}
+        ]
+      """
+
+      {entries, off} = declared([OffModule])
+      updated = ObanConfig.ensure_module_cron_entries(host, "my_app", entries, off)
+
+      assert updated =~ "# ops: nightly jobs are watched by the on-call rota"
+      assert updated =~ @hourly_comment
+      assert notes(updated) == 3
     end
 
     # Hosts format config.exs: the first run must already look the way the formatter leaves it.
@@ -356,8 +516,9 @@ defmodule PhoenixKit.Install.ObanCronSwitchedOffTest do
       updated = ObanConfig.ensure_module_cron_entries(@host, "my_app", entries, off)
 
       assert above(updated, "NightlyWorker") ==
-               "# Billing and Shop were off when this was added: " <>
-                 "the job does nothing until one of them is enabled"
+               "# PhoenixKit.Install.ObanCronSwitchedOffTest.NightlyWorker: " <>
+                 "Billing and Shop were off when this was added: " <>
+                 "the job is expected to do nothing until one of them is enabled"
     end
 
     test "nothing known about the state means no comment" do
@@ -380,6 +541,7 @@ defmodule PhoenixKit.Install.ObanCronSwitchedOffTest do
       assert [note] = Enum.filter(shell_messages(), &(&1 =~ "switched off"))
       assert note =~ "PhoenixKit.Install.ObanCronSwitchedOffTest.NightlyWorker (Billing)"
       assert note =~ "comment its line out"
+      assert note =~ "expected to do nothing"
       refute note =~ "HourlyWorker"
     end
 
@@ -431,6 +593,66 @@ defmodule PhoenixKit.Install.ObanCronSwitchedOffTest do
       assert shell_messages() == []
     end
   end
+
+  describe "ConfigSplice.append_to_list/5 with comments:" do
+    @added [~s({"0 1 * * *", B}), ~s({"0 2 * * *", C})]
+    @above_c %{~s({"0 2 * * *", C}) => "# about C"}
+    @appended ~s(       {"0 1 * * *", B},\n       # about C\n       {"0 2 * * *", C})
+
+    # Splices onto a Cron plugin whose `crontab:` is `list`, and returns the new list.
+    defp splice(list) do
+      head = "config :my_app, Oban,\n  plugins: [\n    {Oban.Plugins.Cron,\n     crontab: "
+      tail = "\n     ]}\n  ]\n"
+      host = head <> list <> tail
+
+      assert {:ok, result} =
+               ConfigSplice.append_to_list(host, "my_app", :crontab, @added, comments: @above_c)
+
+      assert {:ok, _} = Code.string_to_quoted(result)
+      assert ConfigSplice.preserves_original?(host, result, @added)
+      assert String.starts_with?(result, head) and String.ends_with?(result, tail)
+
+      result |> String.replace_prefix(head, "") |> String.replace_suffix(tail, "")
+    end
+
+    test "after a trailing comma" do
+      list = ~s|[\n       {"* * * * *", A},|
+
+      assert splice(list) == list <> "\n" <> @appended
+    end
+
+    test "after an end-of-line comment on the last entry, which stays with it" do
+      assert splice(~s|[\n       {"* * * * *", A} # every minute|) ==
+               ~s|[\n       {"* * * * *", A}, # every minute\n| <> @appended
+    end
+
+    test "when the first entry is on the line that opens the list" do
+      list = ~s|[{"* * * * *", A},\n       {"5 * * * *", D}|
+
+      assert splice(list) == list <> ",\n" <> @appended
+    end
+
+    test "after a last entry whose args are themselves lists" do
+      list = ~s|[\n       {"0 * * * *", A, args: %{ids: [1, 2]}, tags: ["x"]}|
+
+      assert splice(list) == list <> ",\n" <> @appended
+    end
+
+    test "refuses a comment that is not one line starting with #" do
+      for comment <- ["about C", "# about C\n{:injected}", ""] do
+        assert_raise ArgumentError, fn ->
+          ConfigSplice.append_to_list(@host, "my_app", :crontab, @added,
+            comments: %{~s({"0 2 * * *", C}) => comment}
+          )
+        end
+      end
+    end
+  end
+
+  defp delete_entry(content, worker),
+    do: String.replace(content, ~r/\r?\n[ \t]*\{"[^\r\n]*\.#{worker}\}[^\r\n]*/, "")
+
+  defp notes(content), do: length(Regex.scan(~r/when this was added/, content))
 
   defp lines(content), do: String.split(content, ~r/\r?\n/)
 

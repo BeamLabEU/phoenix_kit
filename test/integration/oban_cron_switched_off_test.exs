@@ -51,29 +51,58 @@ defmodule PhoenixKit.Integration.ObanCronSwitchedOffTest do
     def oban_crons, do: [{"0 6 * * *", OffWorker}]
   end
 
-  # `enabled?/0` that does not answer: each reports the `update_mode` it was asked under.
+  # `enabled?/0` that does not answer. Each reports the `update_mode` it was asked under, to
+  # a registered name: the question is asked in a process of its own.
   defmodule RaisingModule do
     def enabled? do
-      send(self(), {:asked_under, Application.get_env(:phoenix_kit, :update_mode)})
+      send(
+        :oban_cron_switched_off_listener,
+        {:asked_under, Application.get_env(:phoenix_kit, :update_mode)}
+      )
+
       raise "boom"
     end
   end
 
   defmodule ExitingModule do
     def enabled? do
-      send(self(), {:asked_under, Application.get_env(:phoenix_kit, :update_mode)})
+      send(
+        :oban_cron_switched_off_listener,
+        {:asked_under, Application.get_env(:phoenix_kit, :update_mode)}
+      )
+
       exit(:pool_gone)
     end
   end
 
   defmodule ThrowingModule do
     def enabled? do
-      send(self(), {:asked_under, Application.get_env(:phoenix_kit, :update_mode)})
+      send(
+        :oban_cron_switched_off_listener,
+        {:asked_under, Application.get_env(:phoenix_kit, :update_mode)}
+      )
+
       throw(:nope)
     end
   end
 
-  @comment "# Billing was off when this was added: the job does nothing until it is enabled"
+  # A linked child that crashes sends an exit signal no `rescue` or `catch` sees.
+  defmodule LinkedCrashModule do
+    def enabled? do
+      spawn_link(fn -> exit(:boom) end)
+      Process.sleep(500)
+      false
+    end
+  end
+
+  defmodule TaskCrashModule do
+    def enabled? do
+      fn -> exit(:task_boom) end |> Task.async() |> Task.await()
+    end
+  end
+
+  @comment "# PhoenixKit.Integration.ObanCronSwitchedOffTest.OffWorker: Billing was off " <>
+             "when this was added: the job is expected to do nothing until it is enabled"
 
   @host """
   config :my_app, Oban,
@@ -138,6 +167,7 @@ defmodule PhoenixKit.Integration.ObanCronSwitchedOffTest do
   for {how, module} <- [raises: RaisingModule, exits: ExitingModule, throws: ThrowingModule] do
     test "update_mode is back after a module that #{how}, and its worker is not marked" do
       module = unquote(module)
+      Process.register(self(), :oban_cron_switched_off_listener)
 
       assert ObanCrons.switched_off(%{OnWorker => [module], OffWorker => [OffModule]}) ==
                %{OffWorker => ["Billing"]}
@@ -146,6 +176,29 @@ defmodule PhoenixKit.Integration.ObanCronSwitchedOffTest do
       assert_received {:asked_under, false}
       assert Application.get_env(:phoenix_kit, :update_mode) == true
     end
+  end
+
+  for {how, module} <- [process: LinkedCrashModule, task: TaskCrashModule] do
+    @tag :capture_log
+    test "a linked #{how} that crashes inside enabled?/0 cannot skip the restore" do
+      module = unquote(module)
+
+      assert ObanCrons.switched_off(%{OnWorker => [module], OffWorker => [OffModule]}) ==
+               %{OffWorker => ["Billing"]}
+
+      assert Application.get_env(:phoenix_kit, :update_mode) == true
+    end
+  end
+
+  test "a settings table that cannot be read: nothing is asked or marked" do
+    Process.register(self(), :oban_cron_switched_off_listener)
+    Repo.query!("SET LOCAL search_path TO pg_catalog")
+
+    assert ObanCrons.switched_off(%{OnWorker => [RaisingModule], OffWorker => [OffModule]}) ==
+             %{}
+
+    refute_received {:asked_under, _}
+    assert Application.get_env(:phoenix_kit, :update_mode) == true
   end
 
   test "nothing read while the flag was lifted stays in the settings cache" do
@@ -203,10 +256,17 @@ defmodule PhoenixKit.Integration.ObanCronSwitchedOffTest do
     igniter.rewrite |> Rewrite.source!("config/config.exs") |> Rewrite.Source.get(:content)
   end
 
-  # The line above the first one that holds `needle`, trimmed.
+  # The line above the first line of code (not a comment naming it) that holds `needle`,
+  # trimmed.
   defp above(content, needle) do
     lines = String.split(content, ~r/\r?\n/)
-    at = Enum.find_index(lines, &String.contains?(&1, needle))
+
+    at =
+      Enum.find_index(
+        lines,
+        &(String.contains?(&1, needle) and not String.starts_with?(String.trim(&1), "#"))
+      )
+
     lines |> Enum.at(at - 1) |> String.trim()
   end
 end

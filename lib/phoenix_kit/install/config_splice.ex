@@ -225,12 +225,16 @@ defmodule PhoenixKit.Install.ConfigSplice do
 
   Options: `allow_empty: false` refuses a list with no real element;
   `comments: %{entry => "# …"}` puts a one-line comment on a line of its own above an
-  entry, at the entry's indent.
+  entry, at the entry's indent; a value that is not one line starting with `#` raises
+  `ArgumentError`.
   """
   @spec append_to_list(String.t(), atom() | String.t(), atom(), [String.t()], keyword()) ::
           {:ok, String.t()} | {:error, reason()}
   def append_to_list(content, app_name, key, entries, opts \\ []) when entries != [] do
     comments = Keyword.get(opts, :comments, %{})
+
+    unless Enum.all?(Map.values(comments), &comment_line?/1),
+      do: raise(ArgumentError, "comments: must each be one line starting with #")
 
     with {:ok, %{masked: masked, open: open, close: close}} <-
            locate_list(content, app_name, key) do
@@ -1176,12 +1180,19 @@ defmodule PhoenixKit.Install.ConfigSplice do
 
   defp render({entries, comments}, entry_indent, nl) do
     Enum.map_join(entries, "," <> nl, fn entry ->
-      above = comments |> Map.take([entry]) |> Map.values()
+      above =
+        case Map.fetch(comments, entry) do
+          {:ok, comment} -> [comment]
+          :error -> []
+        end
 
       (above ++ String.split(entry, "\n"))
       |> Enum.map_join(nl, &(entry_indent <> &1))
     end)
   end
+
+  defp comment_line?("#" <> text), do: not String.contains?(text, ["\n", "\r"])
+  defp comment_line?(_), do: false
 
   defp split_insert(content, at, text) do
     binary_part(content, 0, at) <> text <> binary_part(content, at, byte_size(content) - at)

@@ -11,7 +11,7 @@ defmodule PhoenixKit.ObanCrons do
 
   `mix phoenix_kit.install` writes every declared entry into the new crontab and
   `mix phoenix_kit.update` adds the ones an existing crontab is missing
-  (`PhoenixKit.Install.ObanConfig.ensure_module_cron_entries/3`). The host's say wins, as
+  (`PhoenixKit.Install.ObanConfig.ensure_module_cron_entries/4`). The host's say wins, as
   it does for core's own workers: a schedule the host wrote is never changed, and an entry
   the host commented out of its crontab is a declined entry that is not offered again.
 
@@ -23,22 +23,24 @@ defmodule PhoenixKit.ObanCrons do
 
   They are written all the same, so that enabling the module later finds its entry in
   place. So that a host can tell why the job is there, an entry written while its module
-  is switched off gets a comment line above it:
+  is switched off gets a comment line above it that names the worker (one line):
 
-      # My module was off when this was added: the job does nothing until it is enabled
+      # MyModule.Workers.NightlyRebuild: My module was off when this was added: the job is expected to do nothing until it is enabled
       {"0 6 * * *", MyModule.Workers.NightlyRebuild}
 
   and the task output names it. The entry stays active; commenting the entry's line out
   declines it, like any other entry. The comment line is never read as a declined entry.
   It records the state at the time of the run: it is not rewritten when the module is
-  enabled later, it stays if the entry is deleted by hand, and an entry already in the
-  crontab never gets one.
+  enabled later, and an entry already in the crontab never gets one. Deleting an entry by
+  hand leaves its comment behind; the next update, adding the entry again, replaces it.
+  "Expected to", because only the worker's own check of its module makes it do nothing.
 
   "Switched off" is the module's own `c:PhoenixKit.Module.enabled?/0` answering `false`
   (`switched_off/2`); a worker several modules declare is marked only when all of them
   are off. When the state cannot be told — no running repo or no readable settings table
-  (a first install, the update's configuration-only pass), or an `enabled?/0` that
-  raises, exits or is missing — nothing is marked.
+  (a first install, the update's configuration-only pass, a release whose settings
+  columns are not migrated yet), or an `enabled?/0` that raises, exits, takes too long or
+  is missing — nothing is marked.
 
   ## One entry per worker
 
@@ -66,6 +68,10 @@ defmodule PhoenixKit.ObanCrons do
 
   # Read only to find out whether the settings table answers; no such row exists.
   @probe_key "oban_crons_state_probe"
+
+  # How long one module may take to answer, and how long its name may be in a comment.
+  @ask_timeout 5_000
+  @max_label 80
 
   @typedoc "One cron entry: the schedule and the worker."
   @type entry :: {String.t(), module()}
@@ -116,18 +122,24 @@ defmodule PhoenixKit.ObanCrons do
 
   @doc """
   The workers whose declaring modules are all switched off, each with those modules'
-  names (`c:PhoenixKit.Module.module_name/0`, kept to one line).
+  names (`c:PhoenixKit.Module.module_name/0`, kept to one line without braces, at most
+  80 characters).
 
   `owners` is the map `declared_with_owners/1` returns. A module is off only when its
   `enabled?/0` answers `false`. When settings cannot be read the result is empty and no
   module is asked: a module's `enabled?/0` answers `false` for "unreadable" too.
 
+  Each module is asked in a process of its own, not linked to the caller, so one that
+  crashes (a linked child of its own included) or does not answer in time is simply not
+  known to be off.
+
   Under `update_mode` (`mix phoenix_kit.update`) every settings read answers "not set",
-  so the flag is lifted for the `enabled?/0` calls only and put back afterwards. It is
+  so the flag is lifted while the modules are asked and put back by the caller. It is
   application env of the Mix task's own VM; a running server is another one.
 
-  Options: `:read` replaces the reading — a function given the question (a zero-arity
-  function) that returns its answer, or `:unreadable` without asking.
+  Options: `:timeout` per module in milliseconds (5000); `:read`, a seam for tests, which
+  replaces the reading — a function given the question (a zero-arity function) that
+  returns its answer, or `:unreadable` without asking.
   """
   @spec switched_off(%{module() => [module()]}, keyword()) :: %{module() => [String.t()]}
   def switched_off(owners, opts \\ [])
@@ -136,18 +148,21 @@ defmodule PhoenixKit.ObanCrons do
 
   def switched_off(owners, opts) do
     read = Keyword.get(opts, :read, &read_settings/1)
+    timeout = Keyword.get(opts, :timeout, @ask_timeout)
 
-    case read.(fn -> switched_off_workers(owners) end) do
+    case read.(fn -> switched_off_workers(owners, timeout) end) do
       :unreadable ->
         %{}
 
       workers ->
-        Map.new(workers, fn worker -> {worker, Enum.map(owners[worker], &label/1)} end)
+        Map.new(workers, fn worker ->
+          {worker, Enum.map(owners[worker], &label(&1, timeout))}
+        end)
     end
   rescue
-    _ -> %{}
+    error -> none_known_off(Exception.message(error))
   catch
-    _, _ -> %{}
+    kind, reason -> none_known_off({kind, reason})
   end
 
   @doc "A one-line description of a conflict, for the installer's output."
@@ -160,14 +175,19 @@ defmodule PhoenixKit.ObanCrons do
       "#{inspect(ignored_cron)}; keeping #{inspect(kept_cron)}"
   end
 
+  defp none_known_off(reason) do
+    Logger.debug("[PhoenixKit] cannot tell which modules are off: #{inspect(reason)}")
+    %{}
+  end
+
   # The workers all of whose modules are off, asking each module once.
-  defp switched_off_workers(owners) do
+  defp switched_off_workers(owners, timeout) do
     off =
       owners
       |> Map.values()
       |> Enum.concat()
       |> Enum.uniq()
-      |> Enum.filter(&off?/1)
+      |> Enum.filter(&off?(&1, timeout))
       |> MapSet.new()
 
     for {worker, [_ | _] = modules} <- owners,
@@ -175,28 +195,76 @@ defmodule PhoenixKit.ObanCrons do
         do: worker
   end
 
-  defp off?(module) do
-    Code.ensure_loaded?(module) and function_exported?(module, :enabled?, 0) and
-      module.enabled?() == false
-  rescue
-    _ -> false
-  catch
-    _, _ -> false
+  defp off?(module, timeout) do
+    question = fn ->
+      Code.ensure_loaded?(module) and function_exported?(module, :enabled?, 0) and
+        module.enabled?() == false
+    end
+
+    case isolated(question, timeout) do
+      {:ok, off} ->
+        off
+
+      {:error, reason} ->
+        Logger.debug(
+          "[PhoenixKit] cannot tell whether #{inspect(module)} is off: #{inspect(reason)}"
+        )
+
+        false
+    end
   end
 
-  # It goes into a comment in the host's config, so it must not be able to leave it:
-  # line breaks and other control or separator characters become one space.
-  defp label(module) do
-    case module.module_name()
-         |> String.replace(~r/[\s\p{C}\p{Z}]+/u, " ")
-         |> String.trim() do
-      "" -> "The module"
-      name -> name
+  defp label(module, timeout) do
+    case isolated(fn -> comment_safe(module.module_name()) end, timeout) do
+      {:ok, name} when name != "" ->
+        name
+
+      other ->
+        Logger.debug("[PhoenixKit] no usable name for #{inspect(module)}: #{inspect(other)}")
+        "The module"
     end
+  end
+
+  # The name goes into a comment in the host's config, so it must not be able to leave
+  # it (line breaks and other control or separator characters become one space) nor look
+  # like the start of an entry (braces do too).
+  defp comment_safe(name) do
+    name = name |> String.replace(~r/[\s\p{C}\p{Z}{}]+/u, " ") |> String.trim()
+
+    if String.length(name) > @max_label,
+      do: String.slice(name, 0, @max_label - 3) <> "...",
+      else: name
+  end
+
+  # Runs `fun` in a process of its own, so that nothing it does reaches the caller, which
+  # has `update_mode` to put back — an exit signal from a linked child that crashed
+  # included, which no `rescue` or `catch` sees.
+  defp isolated(fun, timeout) do
+    caller = self()
+    tag = make_ref()
+    {pid, monitor} = spawn_monitor(fn -> send(caller, {tag, outcome(fun)}) end)
+
+    receive do
+      {^tag, outcome} ->
+        Process.demonitor(monitor, [:flush])
+        outcome
+
+      {:DOWN, ^monitor, :process, ^pid, reason} ->
+        {:error, reason}
+    after
+      timeout ->
+        Process.exit(pid, :kill)
+        Process.demonitor(monitor, [:flush])
+        {:error, :timeout}
+    end
+  end
+
+  defp outcome(fun) do
+    {:ok, fun.()}
   rescue
-    _ -> "The module"
+    error -> {:error, Exception.message(error)}
   catch
-    _, _ -> "The module"
+    kind, reason -> {:error, {kind, reason}}
   end
 
   defp read_settings(ask) do
@@ -210,9 +278,10 @@ defmodule PhoenixKit.ObanCrons do
     end
   end
 
-  # The one place `update_mode` is lifted. `after` puts it back however `ask` ends, and
-  # the settings cache is cleared on both sides of that, so nothing read meanwhile is
-  # served to the rest of the run, which expects settings to read as unset.
+  # The one place `update_mode` is lifted. `ask` runs the modules' code in processes of
+  # their own (`isolated/2`), so this one lives to put the flag back. That comes first;
+  # clearing the settings cache then keeps what was just read from being served to the
+  # rest of the run, which expects settings to read as unset.
   defp with_settings_reads(ask) do
     case Application.get_env(:phoenix_kit, :update_mode, false) do
       off when off in [nil, false] ->
@@ -224,7 +293,6 @@ defmodule PhoenixKit.ObanCrons do
         try do
           ask.()
         after
-          Cache.clear(:settings)
           Application.put_env(:phoenix_kit, :update_mode, mode)
           Cache.clear(:settings)
         end

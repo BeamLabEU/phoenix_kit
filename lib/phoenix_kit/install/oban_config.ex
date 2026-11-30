@@ -78,7 +78,7 @@ if Code.ensure_loaded?(Igniter) do
     @lifeline_min_rescue_after_minutes 30
 
     # The words every comment written above a switched-off module's entry holds.
-    @switched_off_words "off when this was added: the job does nothing until"
+    @switched_off_words "off when this was added: the job is expected to do nothing until"
 
     @doc """
     Adds or verifies Oban configuration.
@@ -784,7 +784,7 @@ if Code.ensure_loaded?(Igniter) do
       Enum.map_join(declared, "", fn {cron, worker} ->
         note =
           case marked do
-            %{^worker => names} -> switched_off_comment(names) <> "\n       "
+            %{^worker => names} -> switched_off_comment(inspect(worker), names) <> "\n       "
             _ -> ""
           end
 
@@ -816,13 +816,28 @@ if Code.ensure_loaded?(Igniter) do
       {declared, owners}
     end
 
-    # Written on its own line above the entry. `probe_in_comment?/2` leaves these lines
-    # out, so whatever a module is called, its note never reads as a declined entry.
-    defp switched_off_comment([name]),
-      do: "# #{name} was #{@switched_off_words} it is enabled"
+    # Written on its own line above the entry. It names the worker, so that a note left
+    # behind by a deleted entry still says which one it was about. `probe_in_comment?/2`
+    # leaves these lines out, so a note never reads as a declined entry.
+    defp switched_off_comment(worker, names) do
+      {verb, until} =
+        case names do
+          [_] -> {"was", "it is"}
+          _ -> {"were", "one of them is"}
+        end
 
-    defp switched_off_comment(names),
-      do: "# #{Enum.join(names, " and ")} were #{@switched_off_words} one of them is enabled"
+      "# #{worker}: #{Enum.join(names, " and ")} #{verb} #{@switched_off_words} " <>
+        "#{until} enabled"
+    end
+
+    # The regex source of a whole line that is such a comment, from its indentation to its
+    # end, for the worker the source `worker` matches. A commented-out entry is not one.
+    defp switched_off_note(worker) do
+      "[ \\t]*#[ \\t]+" <>
+        worker <>
+        ": [^\\n]* (?:was|were) " <>
+        @switched_off_words <> " (?:it is|one of them is) enabled[ \\t\\r]*"
+    end
 
     # `entries` are `{worker, module_names}` just written for switched-off modules.
     defp note_switched_off([]), do: :ok
@@ -835,8 +850,8 @@ if Code.ensure_loaded?(Igniter) do
         end)
 
       Mix.shell().info(
-        "  ℹ️  Added although their module is switched off: #{listed}. The job does " <>
-          "nothing until the module is enabled; to decline an entry, comment its line out."
+        "  ℹ️  Added although their module is switched off: #{listed}. The job is expected " <>
+          "to do nothing until the module is enabled; to decline an entry, comment its line out."
       )
     end
 
@@ -1816,10 +1831,43 @@ if Code.ensure_loaded?(Igniter) do
     defp probe_in_comment?(probe, original),
       do: probe_matches?(probe, original |> ConfigSplice.comments_only() |> drop_notes())
 
-    # Blanks the lines that are such a note (`switched_off_comment/1`). A commented-out
-    # entry is not one: it has a `{`.
+    # Blanks the lines that are such a note (`switched_off_comment/2`), whatever worker
+    # it names.
     defp drop_notes(comments) do
-      Regex.replace(~r/^[ \t]*#[^{\n]*#{@switched_off_words}[^{\n]*$/m, comments, "")
+      Regex.replace(
+        Regex.compile!("^" <> switched_off_note("[^\\s{}]+") <> "$", "m"),
+        comments,
+        ""
+      )
+    end
+
+    # `content` without the notes earlier runs left in this app's crontab about `workers`,
+    # which are about to be added again: their entry was deleted by hand and the note was
+    # not. The new entry brings its own, and the old one would sit above another entry.
+    # Only whole lines of the updater's own shape naming one of those workers go.
+    defp drop_stale_notes(content, app_name, workers) do
+      case ConfigSplice.locate_list(content, app_name, :crontab) do
+        {:ok, %{open: open, close: close}} ->
+          list = binary_part(content, open + 1, close - open - 1)
+
+          kept =
+            Enum.reduce(workers, list, fn worker, acc ->
+              note = switched_off_note(Regex.escape(worker))
+              Regex.replace(Regex.compile!("(?<=\\n)" <> note <> "\\n"), acc, "")
+            end)
+
+          candidate =
+            binary_part(content, 0, open + 1) <>
+              kept <> binary_part(content, close, byte_size(content) - close)
+
+          # Comments only: the file must read as it did.
+          if ConfigSplice.preserves_original?(content, candidate, []),
+            do: candidate,
+            else: content
+
+        {:error, _} ->
+          content
+      end
     end
 
     defp digest_name({_cron, cadence}),
@@ -1980,22 +2028,25 @@ if Code.ensure_loaded?(Igniter) do
 
       comments =
         for {_cron, mod} = added <- missing, names = off[mod], into: %{} do
-          {entry.(added), switched_off_comment(names)}
+          {entry.(added), switched_off_comment(mod, names)}
         end
 
+      base = drop_stale_notes(content, app_name, Enum.map(missing, fn {_cron, mod} -> mod end))
+
       case append_entries(
-             content,
+             base,
              app_name,
              :crontab,
              entries,
              &crontab_has_all_modules?(&1, app_name, missing),
              comments: comments
            ) do
-        {:ok, result} ->
-          # Unchanged: nothing was written (cron switched off, a list left alone).
-          if result != content,
-            do: note_switched_off(for {_cron, mod} <- missing, names = off[mod], do: {mod, names})
+        # Nothing was written (cron switched off, a list left alone).
+        {:ok, ^base} ->
+          content
 
+        {:ok, result} ->
+          note_switched_off(for {_cron, mod} <- missing, names = off[mod], do: {mod, names})
           result
 
         {:error, why} ->
