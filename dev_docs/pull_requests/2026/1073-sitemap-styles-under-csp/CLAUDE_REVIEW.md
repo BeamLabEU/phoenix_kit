@@ -60,3 +60,19 @@ also edits). Text-only conflicts; whoever merges second resolves them.
 
 Merged on GitHub with a merge commit, no conflict. No code was changed on main after the
 merge; findings 1–3 are open.
+
+## Other agents' fixes, re-checked 2026-12-01
+
+Read at `4ef2bc20f`; all hold.
+
+- **`.columns-1` moved above the media-query rules** (`3b5a82d3c`). Right: same specificity, so the
+  later rule wins, and the base rule came last. The inline style on main before this PR had the
+  same order, so the one-column HTML sitemap predates the PR; I missed it in the rule-by-rule
+  comparison, which only checked that nothing changed.
+- **The prefix is XML-escaped in all three hrefs** (`ddb038645`, my finding 3) and **braces are
+  doubled in the XSL href only** (`4ef2bc20f`): the XSL `<link>` is a literal result element, so
+  its attribute is a value template; the HTML page's link and the `<?xml-stylesheet?>` line are
+  not, and are left alone. The order (braces, then entities) is right.
+- **Finding 2** is fixed (all four XSL files listed). **Finding 1** is still owed at release.
+
+Sitemap, CSP and package tests: part of a 266-test run, 0 failures.

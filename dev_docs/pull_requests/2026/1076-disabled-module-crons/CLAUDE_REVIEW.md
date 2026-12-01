@@ -96,3 +96,21 @@ not run here.
   (this process) and what it does not (another process, for an instant). No behaviour change.
 
 `mix precommit` passes; the cron and install tests: 8 doctests, 700 tests, 0 failures.
+
+## Other agents' fixes, re-checked 2026-12-01
+
+Read at `4ef2bc20f` (Codex); holds.
+
+- **The confirmation and the names now share the total deadline.** The confirmation runs in a
+  process of its own like the modules do, with what is left of the time; when it fails, times out
+  or has no time left, a `throw` ends the question in `switched_off/2` and nothing is marked. The
+  throw passes through the `after` of `with_settings_reads/1`, so `update_mode` is restored.
+  `confirmed_off?/3` from my fix is gone; its two tests still pass against the new code.
+- **One name lookup per module**, not one per worker.
+- The U+2028 in the test module's name is written as an escape now (`ddb038645`), which removes
+  the compile warning.
+- Left as it is: the comment above `switched_off_workers/3` still says `total` where the code
+  now takes a deadline. Still open, as all three reviews say: a module that swallows a failed
+  read, followed by a confirmation that succeeds, is marked off.
+
+Cron tests: part of a 266-test run, 0 failures.

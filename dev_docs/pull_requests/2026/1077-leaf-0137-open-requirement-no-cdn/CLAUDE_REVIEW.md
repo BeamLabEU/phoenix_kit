@@ -75,3 +75,19 @@ bullet "Libraries fetched from a CDN" is removed, as this PR intends. Nothing el
 On merged main: JS suite 1063 passed; `viewer_libraries_test.exs`, `vendored_cdn_pins_test.exs`
 and `csp_inline_tags_test.exs`, 45 tests, 0 failures. Findings 1–4 are open; merging accepted
 the open ceiling of finding 1.
+
+## Other agents' fixes, re-checked 2026-12-01
+
+Read at `4ef2bc20f`; holds.
+
+- **Finding 3 is fixed, and it was worse than I rated it** (`3b5a82d3c`, `4ef2bc20f`): a retry
+  that succeeded called `initSortable` on hooks already destroyed, and one throwing init stopped
+  the rest. The queue is now a set of hooks; a destroyed hook leaves it, each init is wrapped,
+  and grids left waiting by a failed load are initialised by the next mount that finds
+  `window.Sortable`. `test/js/sortable_grid.test.cjs` covers it (4 tests).
+- With no loader on the page the queue is dropped, mounted grids included. That page has no
+  `phoenix_kit.js`, so nothing would ever have loaded for them; a test pins it.
+- The Fresco/Etcher/Tessera comment in `mix.exs` no longer says their ceilings follow Leaf's.
+- Findings 1, 2 and 4 are unchanged: still owed at release.
+
+JS suite: 1067 passed, 0 failed.
