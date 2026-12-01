@@ -686,6 +686,14 @@
         <div class="card bg-base-200 shadow-sm">
           <div class="card-body">
             <h3 class="card-title text-lg mb-4">{gettext("Organization Members")}</h3>
+            <p
+              :if={not can_edit_organizations?(assigns)}
+              id="organization-members-notice"
+              class="text-xs text-base-content/60 mb-4"
+            >
+              <.icon name="hero-information-circle" class="w-3.5 h-3.5 inline -mt-0.5" />
+              {manage_notice(assigns)}
+            </p>
             <%= if Enum.empty?(@organization_members) do %>
               <.empty_state
                 icon="hero-user-group"
@@ -748,6 +756,7 @@
                           <.icon name="hero-eye" class="w-4 h-4" />
                         </.pk_link>
                         <button
+                          :if={can_edit_organizations?(assigns)}
                           type="button"
                           class="btn btn-ghost btn-xs text-error"
                           phx-click="remove_member"

@@ -18,6 +18,7 @@ defmodule PhoenixKitWeb.Users.UserForm do
   alias PhoenixKit.Users.FormatCountry
   alias PhoenixKit.Users.Invitations
   alias PhoenixKit.Users.ManagedOrganizations.Actor, as: OrganizationActor
+  alias PhoenixKit.Users.PersonOrganizations, as: OrganizationTies
   alias PhoenixKit.Users.Roles
   alias PhoenixKit.Utils.CountryData
   alias PhoenixKit.Utils.IpAddress
@@ -362,52 +363,46 @@ defmodule PhoenixKitWeb.Users.UserForm do
     end
   end
 
+  # The membership events check the session's actor in the context: holding the
+  # `users` permission opens this page, but only an Owner or Admin changes who
+  # belongs to an organization, whatever the page offered to click.
   def handle_event("add_member", %{"member_uuid" => member_uuid}, socket) do
-    case Auth.set_organization(Auth.get_user!(member_uuid), socket.assigns.user.uuid) do
-      {:ok, _} ->
-        socket =
-          socket
-          |> assign(
-            :organization_members,
-            Auth.list_organization_members(socket.assigns.user.uuid)
-          )
-          |> assign(
-            :available_members,
-            Auth.list_available_members_for_organization(socket.assigns.user.uuid)
-          )
-          |> put_flash(:info, gettext("Member added to organization"))
+    with %Auth.User{} = person <-
+           Enum.find(socket.assigns.available_members, &(&1.uuid == member_uuid)),
+         {:ok, _} <-
+           Auth.set_organization(person, socket.assigns.user.uuid,
+             actor: socket.assigns.manager_actor
+           ) do
+      socket =
+        socket
+        |> assign(
+          :organization_members,
+          Auth.list_organization_members(socket.assigns.user.uuid)
+        )
+        |> assign(
+          :available_members,
+          Auth.list_available_members_for_organization(socket.assigns.user.uuid)
+        )
+        |> put_flash(:info, gettext("Member added to organization"))
 
-        {:noreply, socket}
+      {:noreply, socket}
+    else
+      {:error, :forbidden} ->
+        {:noreply, deny_membership_action(socket)}
 
       {:error, reason} when is_binary(reason) ->
         {:noreply, put_flash(socket, :error, reason)}
 
-      {:error, _} ->
+      _ ->
         {:noreply, put_flash(socket, :error, gettext("Failed to add member"))}
     end
   end
 
   def handle_event("remove_member", %{"uuid" => member_uuid}, socket) do
-    member = Auth.get_user!(member_uuid)
-
-    case Auth.remove_from_organization(member) do
-      {:ok, _} ->
-        socket =
-          socket
-          |> assign(
-            :organization_members,
-            Auth.list_organization_members(socket.assigns.user.uuid)
-          )
-          |> assign(
-            :available_members,
-            Auth.list_available_members_for_organization(socket.assigns.user.uuid)
-          )
-          |> put_flash(:info, gettext("Member removed from organization"))
-
-        {:noreply, socket}
-
-      {:error, _} ->
-        {:noreply, put_flash(socket, :error, gettext("Failed to remove member"))}
+    # Only a member of THIS organization: the uuid comes from a client event.
+    case Enum.find(socket.assigns.organization_members, &(&1.uuid == member_uuid)) do
+      nil -> {:noreply, socket}
+      member -> remove_member(socket, member)
     end
   end
 
@@ -416,7 +411,9 @@ defmodule PhoenixKitWeb.Users.UserForm do
     invited_by = socket.assigns.phoenix_kit_current_user
     email = String.trim(email)
 
-    case Invitations.create_invitation(organization, email, invited_by) do
+    case Invitations.create_invitation(organization, email, invited_by,
+           actor: socket.assigns.manager_actor
+         ) do
       {:ok, _invitation, _encoded_token} ->
         socket =
           socket
@@ -424,6 +421,9 @@ defmodule PhoenixKitWeb.Users.UserForm do
           |> put_flash(:info, gettext("Invitation sent to %{email}", email: email))
 
         {:noreply, socket}
+
+      {:error, :forbidden} ->
+        {:noreply, deny_membership_action(socket)}
 
       {:error, :self_invite} ->
         {:noreply, put_flash(socket, :error, gettext("You cannot invite yourself"))}
@@ -544,6 +544,41 @@ defmodule PhoenixKitWeb.Users.UserForm do
     end
   end
 
+  defp remove_member(socket, member) do
+    %{manager_actor: actor, user: organization} = socket.assigns
+
+    case OrganizationTies.remove_member(actor, member, organization.uuid) do
+      {:ok, _} ->
+        socket =
+          socket
+          |> assign(
+            :organization_members,
+            Auth.list_organization_members(socket.assigns.user.uuid)
+          )
+          |> assign(
+            :available_members,
+            Auth.list_available_members_for_organization(socket.assigns.user.uuid)
+          )
+          |> put_flash(:info, gettext("Member removed from organization"))
+
+        {:noreply, socket}
+
+      {:error, :forbidden} ->
+        {:noreply, deny_membership_action(socket)}
+
+      {:error, _} ->
+        {:noreply, put_flash(socket, :error, gettext("Failed to remove member"))}
+    end
+  end
+
+  defp deny_membership_action(socket) do
+    put_flash(
+      socket,
+      :error,
+      gettext("Only an Owner or Admin can change a person's organizations.")
+    )
+  end
+
   # One refusal for every credential action. The template hides these controls,
   # but a LiveView event is a websocket message the client composes itself, so
   # hiding is presentation and this is the control.
@@ -661,11 +696,20 @@ defmodule PhoenixKitWeb.Users.UserForm do
 
     profile_params = Map.delete(user_params, "custom_fields")
 
+    # The editor's own address is not written here. A confirmed account's
+    # address counts as proven (an invitation is accepted by it), so it changes
+    # only through the account settings, where the new one is confirmed by mail.
+    own_account? = own_account?(socket.assigns)
+    own_email_refused? = own_account? and rewrites_email?(profile_params, user)
+
+    profile_params =
+      if own_account?, do: Map.delete(profile_params, "email"), else: profile_params
+
     with :ok <- validate_custom_fields(user, custom_fields_params),
          {:ok, updated_user} <- update_user_profile(socket, user, profile_params),
          {:ok, user_with_fields} <- update_custom_fields(updated_user, custom_fields_params),
          {:ok, user_with_account_type} <-
-           update_account_type_fields(user_with_fields, user_params),
+           update_account_type_fields(socket, user_with_fields, user_params),
          result <- update_user_roles_if_changed(socket, user_with_account_type) do
       # The credential fields were dropped for lack of rank while this
       # submission actually asked to change one. The rest of the save is
@@ -676,11 +720,20 @@ defmodule PhoenixKitWeb.Users.UserForm do
       #
       # The cheap comparison goes first: `credential_authority_now/2` is a
       # database read, and an ordinary save asks for no credential change.
-      credentials_refused? =
-        credential_change_attempted?(user, profile_params) and
-          not credential_authority_now(socket, user)
+      refusal =
+        cond do
+          own_email_refused? ->
+            own_email_message()
 
-      handle_update_result(socket, result, credentials_refused?)
+          credential_change_attempted?(user, profile_params) and
+              not credential_authority_now(socket, user) ->
+            credentials_refused_message()
+
+          true ->
+            nil
+        end
+
+      handle_update_result(socket, result, refusal)
     else
       {:error, %Ecto.Changeset{} = changeset} ->
         handle_profile_update_error(socket, changeset, user_params)
@@ -695,6 +748,10 @@ defmodule PhoenixKitWeb.Users.UserForm do
       # neither the changeset clause above nor the binary one below.
       {:error, :insufficient_permissions} ->
         {:noreply, deny_credential_action(socket)}
+
+      # The account type change would have dropped the person's company.
+      {:error, :forbidden} ->
+        {:noreply, deny_membership_action(socket)}
 
       {:error, reason} when is_binary(reason) ->
         {:noreply, put_flash(socket, :error, reason)}
@@ -761,6 +818,34 @@ defmodule PhoenixKitWeb.Users.UserForm do
 
   defp credential_params(profile_params, true), do: profile_params
   defp credential_params(profile_params, false), do: Map.drop(profile_params, @credential_fields)
+
+  defp credentials_refused_message do
+    gettext(
+      "Saved, but the password, email and username were not changed — you don't have permission to manage this user's credentials."
+    )
+  end
+
+  defp own_email_message do
+    gettext(
+      "Your own email address can only be changed in your account settings, where the new one is confirmed."
+    )
+  end
+
+  defp own_account?(%{mode: :edit, user: %{uuid: uuid}, phoenix_kit_current_user: %{uuid: uuid}}),
+    do: true
+
+  defp own_account?(_assigns), do: false
+
+  # The form echoes the address on every save; only another one is a change.
+  defp rewrites_email?(params, user) do
+    case params["email"] do
+      value when is_binary(value) ->
+        String.downcase(String.trim(value)) != String.downcase(to_string(user.email))
+
+      _ ->
+        false
+    end
+  end
 
   # Did this submission ask for a credential CHANGE, as opposed to echoing back
   # what is already stored?
@@ -900,7 +985,9 @@ defmodule PhoenixKitWeb.Users.UserForm do
 
   defp drop_schema_identity_fields(params, _socket), do: params
 
-  defp update_account_type_fields(user, user_params) do
+  # `organization_uuid` is not a field of this form (a person's companies are
+  # changed in the Organizations row), so a submitted one is never read.
+  defp update_account_type_fields(socket, user, user_params) do
     account_type = Map.get(user_params, "account_type")
 
     if account_type do
@@ -909,34 +996,20 @@ defmodule PhoenixKitWeb.Users.UserForm do
         "organization_name" => Map.get(user_params, "organization_name")
       }
 
-      # The older company selector is on the form only while the person has
-      # that tie; a form without it leaves the tie as it is (it may have been
-      # set from the user's page meanwhile), never clears it.
-      attrs =
-        case Map.fetch(user_params, "organization_uuid") do
-          {:ok, uuid} when uuid in [nil, ""] -> Map.put(attrs, "organization_uuid", nil)
-          {:ok, uuid} -> Map.put(attrs, "organization_uuid", uuid)
-          :error -> attrs
-        end
-
-      Auth.change_account_type(user, attrs)
+      Auth.change_account_type(user, attrs, actor: socket.assigns[:manager_actor])
     else
       {:ok, user}
     end
   end
 
-  defp handle_update_result(socket, {:ok, _result} = result, true) do
-    {:noreply, socket} = handle_update_result(socket, result, false)
+  # `refusal` says what of the submission was left out, or is nil.
+  defp handle_update_result(socket, {:ok, _result} = result, refusal) when is_binary(refusal) do
+    {:noreply, socket} = handle_update_result(socket, result, nil)
 
     {:noreply,
      socket
      |> Phoenix.LiveView.clear_flash(:info)
-     |> put_flash(
-       :error,
-       gettext(
-         "Saved, but the password, email and username were not changed — you don't have permission to manage this user's credentials."
-       )
-     )}
+     |> put_flash(:error, refusal)}
   end
 
   defp handle_update_result(socket, {:ok, %{refused: [_ | _] = refused}}, _refused) do
@@ -1350,6 +1423,11 @@ defmodule PhoenixKitWeb.Users.UserForm do
     match?(%{current: same, root: same}, assigns.manager_actor) and
       (Scope.owner?(scope) or Scope.has_role?(scope, "Admin"))
   end
+
+  # Adding and inviting also need an organization that takes members through
+  # the older tie: active, with a login of its own.
+  defp can_add_members?(assigns),
+    do: can_edit_organizations?(assigns) and Auth.check_member_target(assigns.user) == :ok
 
   # Why the row offers no changes, said under it.
   defp manage_notice(assigns) do

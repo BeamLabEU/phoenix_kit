@@ -32,6 +32,7 @@ defmodule PhoenixKitWeb.Live.Users.UserDetails do
   alias PhoenixKit.Users.ManagedOrganizations.Actor, as: OrganizationActor
   alias PhoenixKit.Users.OrganizationManagers
   alias PhoenixKit.Users.Passkeys
+  alias PhoenixKit.Users.PersonOrganizations
   alias PhoenixKit.Users.Roles
   alias PhoenixKit.Utils.CountryData
   alias PhoenixKit.Utils.Date, as: UtilsDate
@@ -550,8 +551,8 @@ defmodule PhoenixKitWeb.Live.Users.UserDetails do
 
   @impl true
   def handle_event("remove_member", %{"uuid" => member_uuid}, socket) do
-    # Only a member of THIS organization — the uuid comes from a client event
-    # and `remove_from_organization/1` itself has no ownership check.
+    # Only a member of THIS organization — the uuid comes from a client event.
+    # Who may remove is checked in the context, from the session's actor.
     case Enum.find(socket.assigns.organization_members, &(&1.uuid == member_uuid)) do
       nil -> {:noreply, socket}
       member -> remove_member(socket, member)
@@ -559,7 +560,9 @@ defmodule PhoenixKitWeb.Live.Users.UserDetails do
   end
 
   defp remove_member(socket, member) do
-    case Auth.remove_from_organization(member) do
+    %{manager_actor: actor, user: organization} = socket.assigns
+
+    case PersonOrganizations.remove_member(actor, member, organization.uuid) do
       {:ok, _} ->
         members = Auth.list_organization_members(socket.assigns.user.uuid)
 
@@ -567,6 +570,14 @@ defmodule PhoenixKitWeb.Live.Users.UserDetails do
          socket
          |> assign(:organization_members, members)
          |> put_flash(:info, gettext("Member removed from organization"))}
+
+      {:error, :forbidden} ->
+        {:noreply,
+         put_flash(
+           socket,
+           :error,
+           gettext("Only an Owner or Admin can change a person's organizations.")
+         )}
 
       {:error, _} ->
         {:noreply, put_flash(socket, :error, gettext("Failed to remove member"))}

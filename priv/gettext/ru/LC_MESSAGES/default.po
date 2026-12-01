@@ -29782,6 +29782,16 @@ msgstr "Без общего лимита"
 msgid "Theme"
 msgstr "Тема"
 
+#: lib/phoenix_kit_web/users/user_form.ex
+#, elixir-autogen, elixir-format
+msgid "Your own email address can only be changed in your account settings, where the new one is confirmed."
+msgstr "Свой адрес электронной почты можно изменить только в настройках учётной записи, где новый адрес подтверждается."
+
+#: lib/phoenix_kit_web/hooks/invitation_hook.ex
+#, elixir-autogen, elixir-format
+msgid "Confirm your email address before accepting this invitation."
+msgstr "Подтвердите свой адрес электронной почты, прежде чем принять это приглашение."
+
 #: lib/phoenix_kit_web/components/core/modal.ex:279
 #, elixir-autogen, elixir-format
 msgid "Close without saving"

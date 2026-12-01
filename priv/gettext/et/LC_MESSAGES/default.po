@@ -29694,6 +29694,16 @@ msgstr "Kogupiirangut pole"
 msgid "Theme"
 msgstr "Teema"
 
+#: lib/phoenix_kit_web/users/user_form.ex
+#, elixir-autogen, elixir-format
+msgid "Your own email address can only be changed in your account settings, where the new one is confirmed."
+msgstr "Oma e-posti aadressi saate muuta ainult konto seadetes, kus uus aadress kinnitatakse."
+
+#: lib/phoenix_kit_web/hooks/invitation_hook.ex
+#, elixir-autogen, elixir-format
+msgid "Confirm your email address before accepting this invitation."
+msgstr "Enne selle kutse vastuvõtmist kinnitage oma e-posti aadress."
+
 #: lib/phoenix_kit_web/components/core/modal.ex:279
 #, elixir-autogen, elixir-format
 msgid "Close without saving"

@@ -166,6 +166,14 @@ defmodule PhoenixKitWeb.Hooks.InvitationHook do
       {:error, :expired} ->
         {:halt, put_flash(socket, :error, gettext("This invitation has expired."))}
 
+      {:error, :unconfirmed} ->
+        {:halt,
+         put_flash(
+           socket,
+           :error,
+           gettext("Confirm your email address before accepting this invitation.")
+         )}
+
       {:error, _} ->
         {:halt,
          put_flash(socket, :error, gettext("Failed to accept invitation. Please try again."))}
