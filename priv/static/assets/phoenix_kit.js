@@ -3915,7 +3915,11 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
 
   // Only a binding that is on screen counts: one rendered on a hidden
   // element is not about to close anything.
-  function escapeBoundIn(el) {
+  function escapeBoundIn(el, target) {
+    // LiveView dispatches a field's own key binding before window bindings.
+    if (target && target.getAttribute && target.getAttribute("phx-keydown")) {
+      return (target.getAttribute("phx-key") || "").toLowerCase() === "escape";
+    }
     const bound = el.querySelectorAll('[phx-window-keydown][phx-key="escape" i]');
     return Array.prototype.some.call(bound, function(b) {
       return typeof b.getClientRects !== "function" || b.getClientRects().length > 0;
@@ -4200,7 +4204,7 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
         // No close request for the browser to turn into a `cancel`, either
         // way; a list bound to the key still hears it and closes.
         e.preventDefault();
-        if (!escapeBoundIn(self.el)) self._refuseUnsaved();
+        if (!escapeBoundIn(self.el, target)) self._refuseUnsaved();
       };
       document.addEventListener("keydown", self._onKeydown);
       // 'close' fires for our own el.close() in destroyed(), the backdrop

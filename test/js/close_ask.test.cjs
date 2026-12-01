@@ -481,6 +481,22 @@ test("Escape that closes an open list inside the dialog does not ask, and makes 
   assert.equal(el.modal, true);
 });
 
+test("a focused field handles its own Escape binding before the dialog asks", () => {
+  const { el, ask } = guarded({ closeGuard: "ask", unsaved: "true" });
+  el.showModal();
+  const e = escape(el);
+  const attrs = { "phx-keydown": "cancel_edit", "phx-key": "Escape" };
+  e.target.getAttribute = (name) => attrs[name];
+  docFire("keydown", e);
+  assert.equal(e.prevented, 1);
+  assert.equal(e.stopped, 0);
+  assert.equal(ask.modal, false);
+
+  attrs["phx-key"] = "Enter";
+  docFire("keydown", escape(el, { target: e.target }));
+  assert.equal(ask.modal, true);
+});
+
 test("a hook that is destroyed takes its document listener with it", () => {
   const { hook } = guarded({ closeGuard: "ask" });
   assert.equal(docListeners.keydown.length, 1);
