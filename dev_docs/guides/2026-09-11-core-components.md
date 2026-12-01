@@ -95,7 +95,7 @@ use PhoenixKitWeb.Components.MediaBrowser.Embed
 
 `parent_uploads={@uploads}` is required (LiveView `allow_upload` constraint). Key attrs: `scope_folder_id`, `on_navigate={:navigate}` (controlled mode), `initial_params`, `admin`, `select_mode`.
 
-**Duplicate:** `allow_link` (default off, never in a picker) adds "Duplicate" to a file's menu and to the selection bar: the move dialog's folder tree opens, and the folder picked gets a link to the same file (a `FolderLink`) — nothing is copied, and removing the file from that folder later removes only the link. Files only, inside the scope.
+**Duplicate:** `allow_link` (default off, never in a picker) adds "Duplicate" to a file's menu and to the selection bar: the move dialog's folder tree opens, and the folder picked gets a link to the same file (a `FolderLink`) — nothing is copied, and removing the file from that folder later removes only the link. Files only, inside the scope; a file with no home folder is not offered it (the folder would become its home).
 
 **Picker:** `picker` makes it a window for choosing files for a slot (`pick_mode`, `max_select`, `selected`, `notify`, `folder_labels`, `folder_actions={false}`, `allow_move` (drag the pick to a folder), `subtree_toggle` (an "Include subfolders" switch), `per_page`) — the moduledoc's "Picker" has the attrs and the three messages the host must handle; a host that stops rendering a browser calls `MediaBrowser.unregister_browser/1`.
 

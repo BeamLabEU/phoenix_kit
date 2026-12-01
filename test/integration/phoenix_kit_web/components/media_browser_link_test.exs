@@ -464,6 +464,14 @@ defmodule PhoenixKitWeb.Components.MediaBrowserLinkTest do
       homeless = file!(nil)
       view = open(conn, %{ctx | scope: %{uuid: nil}}, %{allow_link: true})
 
+      # Listed at the top level, with a menu, but with no Duplicate in it.
+      assert has_element?(
+               view,
+               ~s(#files [phx-click="prepare_move_file"][phx-value-file-uuid="#{homeless.uuid}"])
+             )
+
+      refute has_element?(view, ~s(#files [phx-click="prepare_link_file"]))
+
       duplicate(view, homeless, ctx.alpha.uuid)
 
       assert links(homeless) == []
