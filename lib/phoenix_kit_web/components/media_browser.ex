@@ -4418,10 +4418,11 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
   end
 
   def handle_event("long_press_select", %{"type" => "file", "uuid" => uuid}, socket) do
-    {:noreply,
-     socket
-     |> assign(:select_mode, true)
-     |> assign(:selected_files, MapSet.put(socket.assigns.selected_files, uuid))}
+    with_cast_uuid(socket, "long_press_select", "file", uuid, fn uuid ->
+      socket
+      |> assign(:select_mode, true)
+      |> assign(:selected_files, MapSet.put(socket.assigns.selected_files, uuid))
+    end)
   end
 
   # Without folder actions a folder is never selected (see `selectable_on_screen/1`).
@@ -4433,10 +4434,11 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
       do: {:noreply, log_refused(socket, "long_press_select", "folder actions are off")}
 
   def handle_event("long_press_select", %{"type" => "folder", "uuid" => uuid}, socket) do
-    {:noreply,
-     socket
-     |> assign(:select_mode, true)
-     |> assign(:selected_folders, MapSet.put(socket.assigns.selected_folders, uuid))}
+    with_cast_uuid(socket, "long_press_select", "folder", uuid, fn uuid ->
+      socket
+      |> assign(:select_mode, true)
+      |> assign(:selected_folders, MapSet.put(socket.assigns.selected_folders, uuid))
+    end)
   end
 
   # A picker's click picks (see `pick/2`) and opens nothing.
@@ -4605,14 +4607,16 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
   end
 
   def handle_event("toggle_select_folder", %{"folder-uuid" => folder_uuid}, socket) do
-    selected = socket.assigns.selected_folders
+    with_cast_uuid(socket, "toggle_select_folder", "folder", folder_uuid, fn uuid ->
+      selected = socket.assigns.selected_folders
 
-    selected =
-      if MapSet.member?(selected, folder_uuid),
-        do: MapSet.delete(selected, folder_uuid),
-        else: MapSet.put(selected, folder_uuid)
+      selected =
+        if MapSet.member?(selected, uuid),
+          do: MapSet.delete(selected, uuid),
+          else: MapSet.put(selected, uuid)
 
-    {:noreply, assign(socket, :selected_folders, selected)}
+      assign(socket, :selected_folders, selected)
+    end)
   end
 
   def handle_event("toggle_select", _params, socket)
@@ -4621,14 +4625,16 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
   end
 
   def handle_event("toggle_select", %{"file-uuid" => file_uuid}, socket) do
-    selected = socket.assigns.selected_files
+    with_cast_uuid(socket, "toggle_select", "file", file_uuid, fn uuid ->
+      selected = socket.assigns.selected_files
 
-    selected =
-      if MapSet.member?(selected, file_uuid),
-        do: MapSet.delete(selected, file_uuid),
-        else: MapSet.put(selected, file_uuid)
+      selected =
+        if MapSet.member?(selected, uuid),
+          do: MapSet.delete(selected, uuid),
+          else: MapSet.put(selected, uuid)
 
-    {:noreply, assign(socket, :selected_files, selected)}
+      assign(socket, :selected_files, selected)
+    end)
   end
 
   def handle_event("select_all", _params, socket)
@@ -4749,11 +4755,12 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
   end
 
   def handle_event("prepare_move_file", %{"file-uuid" => file_uuid}, socket) do
-    {:noreply,
-     socket
-     |> assign(:selected_files, MapSet.new([file_uuid]))
-     |> assign(:selected_folders, MapSet.new())
-     |> open_move_modal()}
+    with_cast_uuid(socket, "prepare_move_file", "file", file_uuid, fn uuid ->
+      socket
+      |> assign(:selected_files, MapSet.new([uuid]))
+      |> assign(:selected_folders, MapSet.new())
+      |> open_move_modal()
+    end)
   end
 
   # Single-folder move from kebab — symmetric to `prepare_move_file`.
@@ -4763,11 +4770,12 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
   end
 
   def handle_event("prepare_move_folder", %{"folder-uuid" => folder_uuid}, socket) do
-    {:noreply,
-     socket
-     |> assign(:selected_files, MapSet.new())
-     |> assign(:selected_folders, MapSet.new([folder_uuid]))
-     |> open_move_modal()}
+    with_cast_uuid(socket, "prepare_move_folder", "folder", folder_uuid, fn uuid ->
+      socket
+      |> assign(:selected_files, MapSet.new())
+      |> assign(:selected_folders, MapSet.new([uuid]))
+      |> open_move_modal()
+    end)
   end
 
   def handle_event("move_selected_to_folder", _params, socket)
@@ -4877,17 +4885,12 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
   end
 
   def handle_event("prepare_link_file", %{"file-uuid" => file_uuid}, socket) do
-    case Ecto.UUID.cast(file_uuid) do
-      {:ok, uuid} ->
-        {:noreply,
-         socket
-         |> assign(:selected_files, MapSet.new([uuid]))
-         |> assign(:selected_folders, MapSet.new())
-         |> open_link_modal()}
-
-      :error ->
-        {:noreply, log_refused(socket, "prepare_link_file", "invalid file uuid")}
-    end
+    with_cast_uuid(socket, "prepare_link_file", "file", file_uuid, fn uuid ->
+      socket
+      |> assign(:selected_files, MapSet.new([uuid]))
+      |> assign(:selected_folders, MapSet.new())
+      |> open_link_modal()
+    end)
   end
 
   # "Duplicate" for the selection: its files (folders are not linked).
@@ -4923,7 +4926,14 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
           files = selected |> load_by_uuid(Storage.File) |> shown_only(socket)
           shown = files_shown_in_scope(files, scope)
 
-          counts = Enum.frequencies_by(files, &link_file_into(&1, target, shown))
+          # One query for the files the target already links, not one per file.
+          already_linked =
+            files
+            |> Enum.map(& &1.uuid)
+            |> Storage.folder_links_among([target])
+            |> MapSet.new(&to_string(elem(&1, 0)))
+
+          counts = Enum.frequencies_by(files, &link_file_into(&1, target, shown, already_linked))
           missing = MapSet.size(selected) - length(files)
           {socket, Map.update(counts, :failed, missing, &(&1 + missing))}
 
@@ -6871,19 +6881,20 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
   end
 
   # One file of "Duplicate": `:linked`, `:already_there` or `:failed`.
+  # `already_linked` is the target's links to the selection, read in one query.
   #
   # A file with no home folder is refused: `attach_file_to_folder/3` would adopt
   # it — the target becomes its home and no link is made — so "removing the
   # duplicate" there would trash the only file. So is a system-managed file (an
   # edited image's hidden original, a tile chunk), which no listing shows.
-  defp link_file_into(file, target, shown) do
+  defp link_file_into(file, target, shown, already_linked) do
     cond do
       file.status == "trashed" or file.system_managed == true or is_nil(file.folder_uuid) or
           to_string(file.uuid) not in shown ->
         :failed
 
       to_string(file.folder_uuid) == target or
-          not is_nil(Storage.folder_link(target, to_string(file.uuid))) ->
+          MapSet.member?(already_linked, to_string(file.uuid)) ->
         :already_there
 
       true ->
@@ -7903,11 +7914,36 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
     {files, folders}
   end
 
+  # The selection is client state — any string can be sent from a console — so
+  # an id is cast before it enters the selection or opens a dialog: a malformed
+  # one is refused here with a log, where letting it through would raise in the
+  # UUID dump of a later query and take the LiveView down with it.
+  defp with_cast_uuid(socket, event, what, value, fun) do
+    case Ecto.UUID.cast(value) do
+      {:ok, uuid} -> {:noreply, fun.(uuid)}
+      :error -> {:noreply, log_refused(socket, event, "invalid #{what} uuid")}
+    end
+  end
+
   defp load_by_uuid(uuids, schema) do
-    if Enum.empty?(uuids),
+    # Belt and braces for the cast at the ingestion points: only well-formed
+    # uuids go into the query, a stale or forged entry simply matches nothing
+    # (the callers count it as missing).
+    valid =
+      Enum.flat_map(uuids, fn
+        value when is_binary(value) ->
+          case Ecto.UUID.cast(value) do
+            {:ok, uuid} -> [uuid]
+            :error -> []
+          end
+
+        _other ->
+          []
+      end)
+
+    if valid == [],
       do: [],
-      else:
-        PhoenixKit.Config.get_repo().all(from(r in schema, where: r.uuid in ^Enum.to_list(uuids)))
+      else: PhoenixKit.Config.get_repo().all(from(r in schema, where: r.uuid in ^valid))
   end
 
   # The folders of a selection a removal reaches: the ones in the browser's

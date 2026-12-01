@@ -772,6 +772,31 @@ defmodule PhoenixKitWeb.Components.MediaBrowserTest do
       assert Storage.get_file(c.uuid).folder_uuid == target.uuid
       assert render(view) =~ "media-browser"
     end
+
+    test "a forged malformed id in the selection does not crash the move", %{conn: conn} do
+      {user, _token} = create_admin_user()
+      folder = create_folder!()
+      target = create_folder!()
+      a = create_file!(folder.uuid)
+      conn = log_in_user(conn, user)
+
+      {:ok, view, _html} = live(conn, @media_path <> "?folder=#{folder.uuid}")
+      browser = element(view, "#media-browser")
+
+      render_hook(browser, "box_select", %{
+        "files" => [a.uuid],
+        "folders" => [],
+        "additive" => false
+      })
+
+      # The selection is client state; a malformed id is refused at the door
+      # and must not reach the query that loads the selection.
+      render_hook(browser, "toggle_select", %{"file-uuid" => "not-a-uuid"})
+      render_hook(browser, "move_selected_to_folder", %{"folder-uuid" => target.uuid})
+
+      assert Storage.get_file(a.uuid).folder_uuid == target.uuid
+      assert render(view) =~ "media-browser"
+    end
   end
 
   # ---------------------------------------------------------------------------

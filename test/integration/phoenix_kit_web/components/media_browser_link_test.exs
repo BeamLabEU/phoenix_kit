@@ -435,6 +435,45 @@ defmodule PhoenixKitWeb.Components.MediaBrowserLinkTest do
       refute has_element?(view, ~s(#files [phx-click="link_selected_to_folder"]))
     end
 
+    test "a forged malformed id in the selection is refused at the door, the rest still links",
+         %{conn: conn} = ctx do
+      new = file!(ctx.alpha)
+      view = open(conn, ctx, %{allow_link: true})
+
+      hook(view, "toggle_select", %{"file-uuid" => new.uuid})
+
+      # A selection is client state: a malformed id must never reach the
+      # query that loads it (it would raise in the UUID dump).
+      assert capture_log(fn -> hook(view, "toggle_select", %{"file-uuid" => "not-a-uuid"}) end) =~
+               "invalid file uuid"
+
+      hook(view, "show_link_modal")
+      hook(view, "link_selected_to_folder", %{"folder-uuid" => ctx.beta.uuid})
+
+      assert links(new) == [ctx.beta.uuid]
+      assert flash(view) == "1 file duplicated as a link"
+    end
+
+    test "toggle_select with only a malformed id opens nothing", %{conn: conn} = ctx do
+      view = open(conn, ctx, %{allow_link: true})
+
+      assert capture_log(fn -> hook(view, "toggle_select", %{"file-uuid" => "not-a-uuid"}) end) =~
+               "invalid file uuid"
+
+      hook(view, "show_link_modal")
+      refute has_element?(view, ~s(#files [phx-click="link_selected_to_folder"]))
+    end
+
+    test "prepare_move_file refuses a malformed id too", %{conn: conn} = ctx do
+      view = open(conn, ctx, %{allow_link: true})
+
+      assert capture_log(fn ->
+               hook(view, "prepare_move_file", %{"file-uuid" => "not-a-uuid"})
+             end) =~ "invalid file uuid"
+
+      refute has_element?(view, ~s(#files [phx-click="move_selected_to_folder"]))
+    end
+
     test "a folder outside the scope", %{conn: conn} = ctx do
       a = file!(ctx.scope)
       view = open(conn, ctx, %{allow_link: true})
