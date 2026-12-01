@@ -862,14 +862,14 @@ defmodule PhoenixKitWeb.Components.PeoplePicker do
       <% @row && is_map(@row[:user]) -> %>
         <.user_avatar user={@row.user} name={@row[:name] || @row.label} size={@size} class="shrink-0" />
       <% @row && @row[:faces] not in [nil, []] -> %>
-        <span class="flex -space-x-2 shrink-0">
-          <.user_avatar
-            :for={face <- Enum.take(@row.faces, 3)}
-            user={face}
-            size="xs"
-            class="ring-1 ring-base-100"
-          />
-        </span>
+        <.user_avatar_group
+          people={@row.faces}
+          max={3}
+          extra={0}
+          tooltip={false}
+          gravatar={true}
+          class="shrink-0"
+        />
       <% true -> %>
         <span class={[
           "inline-flex items-center justify-center rounded-full bg-base-200 shrink-0",
