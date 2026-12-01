@@ -28,6 +28,7 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Controller do
   alias PhoenixKit.Modules.Sitemap.DomainMode
   alias PhoenixKit.Modules.Sitemap.FileStorage
   alias PhoenixKit.Modules.Sitemap.Generator
+  alias PhoenixKit.Modules.Sitemap.UrlEntry
 
   @cache_max_age 3600
   # A miss that arrives this soon after a full generation means the file
@@ -452,10 +453,12 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Controller do
 
   # A link in the page an XSL file produces resolves against the sitemap file, not against
   # the XSL, so the XSL names its CSS file by an absolute path: under the URL prefix, where
-  # these routes always are (as the generator names the XSL itself).
+  # these routes always are (as the generator names the XSL itself). The prefix is
+  # configured text, so the href is XML-escaped for the attribute it lands in.
   defp css_href(dir, style) do
-    Routes.path("/assets/#{dir}/#{style}.css", locale: :none) <>
-      "?v=#{Application.spec(:phoenix_kit, :vsn)}"
+    (Routes.path("/assets/#{dir}/#{style}.css", locale: :none) <>
+       "?v=#{Application.spec(:phoenix_kit, :vsn)}")
+    |> UrlEntry.escape_xml()
   end
 
   defp serve_css_file(conn, css_filename) do

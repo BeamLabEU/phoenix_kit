@@ -1209,7 +1209,8 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
     normalized_prefix = if prefix == "/", do: "", else: prefix
     version = UtilsDate.utc_now() |> DateTime.to_unix()
 
-    ~s(<?xml-stylesheet type="text/xsl" href="#{normalized_prefix}/assets/sitemap/#{xsl_style}?v=#{version}"?>)
+    # The prefix is configured text, so the href is XML-escaped for the attribute it lands in.
+    ~s(<?xml-stylesheet type="text/xsl" href="#{UrlEntry.escape_xml(normalized_prefix)}/assets/sitemap/#{xsl_style}?v=#{version}"?>)
   end
 
   defp build_xsl_line(_, _), do: ""
@@ -1219,7 +1220,8 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
     normalized_prefix = if prefix == "/", do: "", else: prefix
     version = UtilsDate.utc_now() |> DateTime.to_unix()
 
-    ~s(<?xml-stylesheet type="text/xsl" href="#{normalized_prefix}/assets/sitemap-index/#{xsl_style}?v=#{version}"?>)
+    # The prefix is configured text, so the href is XML-escaped for the attribute it lands in.
+    ~s(<?xml-stylesheet type="text/xsl" href="#{UrlEntry.escape_xml(normalized_prefix)}/assets/sitemap-index/#{xsl_style}?v=#{version}"?>)
   end
 
   defp build_index_xsl_line(_, _), do: ""

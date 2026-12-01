@@ -95,7 +95,7 @@ defmodule PhoenixKit.Install.ObanCronSwitchedOffTest do
   end
 
   defmodule MultilineNameModule do
-    def module_name, do: "Bil\nling\r\n  }] x"
+    def module_name, do: "Bil\nling\r\n  }]\u2028x"
     def enabled?, do: false
     def oban_crons, do: [{"0 6 * * *", NightlyWorker}]
   end

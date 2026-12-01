@@ -11,6 +11,7 @@ defmodule PhoenixKit.Modules.Sitemap.StylesheetPrefixTest do
   use ExUnit.Case, async: false
 
   alias PhoenixKit.Config
+  alias PhoenixKit.Modules.Sitemap.Generator
   alias PhoenixKit.Modules.Sitemap.HtmlGenerator
   alias PhoenixKit.Modules.Sitemap.UrlEntry
   alias PhoenixKit.Modules.Sitemap.Web.Controller
@@ -67,5 +68,30 @@ defmodule PhoenixKit.Modules.Sitemap.StylesheetPrefixTest do
       assert xsl_href(:xsl_index_stylesheet, "table") ==
                unquote(expected) <> "/assets/sitemap-index/table.css"
     end
+  end
+
+  # The prefix is configured text: a character that would end the href attribute
+  # (`&`, `"`, `<`) must arrive escaped in every href the prefix reaches — the XSL
+  # the controller serves, the HTML page's <link> and the index's xml-stylesheet
+  # line — or that document is broken for a browser.
+  test "a prefix with markup characters is escaped in every href" do
+    prefix(~S(/a&b"c<d))
+    escaped = ~S(/a&amp;b&quot;c&lt;d)
+
+    conn = Controller.xsl_stylesheet(Plug.Test.conn(:get, "/"), %{"style" => "minimal"})
+    assert conn.status == 200
+    assert conn.resp_body =~ ~s(href="#{escaped}/assets/sitemap/minimal.css?v=)
+    refute conn.resp_body =~ ~S(href="/a&b"c<d)
+
+    conn = Controller.xsl_index_stylesheet(Plug.Test.conn(:get, "/"), %{"style" => "table"})
+    assert conn.status == 200
+    assert conn.resp_body =~ ~s(href="#{escaped}/assets/sitemap-index/table.css?v=)
+
+    entries = [UrlEntry.new(%{loc: "https://example.com/a", title: "A", category: "Pages"})]
+    {:ok, html} = HtmlGenerator.generate([style: "flat"], entries, :prefix_test, cache: false)
+    assert html =~ ~s(href="#{escaped}/assets/sitemap/html.css?v=)
+
+    index = Generator.generate_index([], "https://example.com")
+    assert index =~ ~s(href="#{escaped}/assets/sitemap-index/table?v=)
   end
 end
