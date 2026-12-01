@@ -29703,3 +29703,37 @@ msgstr "无总限制"
 #, elixir-autogen, elixir-format
 msgid "Theme"
 msgstr "主题"
+
+#: lib/phoenix_kit_web/components/media_browser/grid_view.html.heex
+#: lib/phoenix_kit_web/components/media_browser/header.html.heex
+#: lib/phoenix_kit_web/components/media_browser/list_view.html.heex
+#, elixir-autogen, elixir-format
+msgid "Duplicate"
+msgstr "创建副本"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Duplicate %{count} file to folder"
+msgid_plural "Duplicate %{count} files to folder"
+msgstr[0] "在文件夹中创建 %{count} 个文件的副本"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "The file is not copied: the folder gets a link to the same file. Deleting it from that folder removes only the link."
+msgstr "文件不会被复制：文件夹中会添加指向同一文件的链接。从该文件夹删除只会移除链接。"
+
+#: lib/phoenix_kit_web/components/media_browser.ex
+#, elixir-autogen, elixir-format
+msgid "%{count} file duplicated: the folder has a link to it"
+msgid_plural "%{count} files duplicated: the folder has links to them"
+msgstr[0] "已创建 %{count} 个文件的副本：文件夹中有指向它的链接"
+
+#: lib/phoenix_kit_web/components/media_browser.ex
+#, elixir-autogen, elixir-format
+msgid "Already in that folder"
+msgstr "已在该文件夹中"
+
+#: lib/phoenix_kit_web/components/media_browser.ex
+#, elixir-autogen, elixir-format
+msgid "Nothing was duplicated"
+msgstr "未创建任何副本"

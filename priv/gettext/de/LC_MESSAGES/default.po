@@ -29683,3 +29683,39 @@ msgstr "Kein Gesamtlimit"
 #, elixir-autogen, elixir-format
 msgid "Theme"
 msgstr "Design"
+
+#: lib/phoenix_kit_web/components/media_browser/grid_view.html.heex
+#: lib/phoenix_kit_web/components/media_browser/header.html.heex
+#: lib/phoenix_kit_web/components/media_browser/list_view.html.heex
+#, elixir-autogen, elixir-format
+msgid "Duplicate"
+msgstr "Duplizieren"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Duplicate %{count} file to folder"
+msgid_plural "Duplicate %{count} files to folder"
+msgstr[0] "%{count} Datei in Ordner duplizieren"
+msgstr[1] "%{count} Dateien in Ordner duplizieren"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "The file is not copied: the folder gets a link to the same file. Deleting it from that folder removes only the link."
+msgstr "Die Datei wird nicht kopiert: Der Ordner erhält einen Link auf dieselbe Datei. Das Löschen aus diesem Ordner entfernt nur den Link."
+
+#: lib/phoenix_kit_web/components/media_browser.ex
+#, elixir-autogen, elixir-format
+msgid "%{count} file duplicated: the folder has a link to it"
+msgid_plural "%{count} files duplicated: the folder has links to them"
+msgstr[0] "%{count} Datei dupliziert: Der Ordner enthält einen Link darauf"
+msgstr[1] "%{count} Dateien dupliziert: Der Ordner enthält Links darauf"
+
+#: lib/phoenix_kit_web/components/media_browser.ex
+#, elixir-autogen, elixir-format
+msgid "Already in that folder"
+msgstr "Bereits in diesem Ordner"
+
+#: lib/phoenix_kit_web/components/media_browser.ex
+#, elixir-autogen, elixir-format
+msgid "Nothing was duplicated"
+msgstr "Nichts wurde dupliziert"

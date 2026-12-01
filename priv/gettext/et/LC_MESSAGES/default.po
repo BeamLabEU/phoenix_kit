@@ -29693,3 +29693,39 @@ msgstr "Kogupiirangut pole"
 #, elixir-autogen, elixir-format
 msgid "Theme"
 msgstr "Teema"
+
+#: lib/phoenix_kit_web/components/media_browser/grid_view.html.heex
+#: lib/phoenix_kit_web/components/media_browser/header.html.heex
+#: lib/phoenix_kit_web/components/media_browser/list_view.html.heex
+#, elixir-autogen, elixir-format
+msgid "Duplicate"
+msgstr "Dubleeri"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Duplicate %{count} file to folder"
+msgid_plural "Duplicate %{count} files to folder"
+msgstr[0] "Dubleeri %{count} fail kausta"
+msgstr[1] "Dubleeri %{count} faili kausta"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "The file is not copied: the folder gets a link to the same file. Deleting it from that folder removes only the link."
+msgstr "Faili ei kopeerita: kausta lisatakse link samale failile. Sellest kaustast kustutamine eemaldab ainult lingi."
+
+#: lib/phoenix_kit_web/components/media_browser.ex
+#, elixir-autogen, elixir-format
+msgid "%{count} file duplicated: the folder has a link to it"
+msgid_plural "%{count} files duplicated: the folder has links to them"
+msgstr[0] "%{count} fail dubleeritud: kaustas on link sellele"
+msgstr[1] "%{count} faili dubleeritud: kaustas on lingid neile"
+
+#: lib/phoenix_kit_web/components/media_browser.ex
+#, elixir-autogen, elixir-format
+msgid "Already in that folder"
+msgstr "Juba selles kaustas"
+
+#: lib/phoenix_kit_web/components/media_browser.ex
+#, elixir-autogen, elixir-format
+msgid "Nothing was duplicated"
+msgstr "Midagi ei dubleeritud"

@@ -395,6 +395,7 @@
                    would disagree with the scope folder's metadata. See
                    `header_folder_target/6`. --%>
               <MediaBrowser.Header.header
+                allow_link={assigns[:allow_link] == true}
                 current_folder={label_folder(assigns[:current_folder], @folder_labels)}
                 editing_folder_header={assigns[:editing_folder_header]}
                 file_type_filter={assigns[:file_type_filter]}
@@ -545,6 +546,7 @@
                 <% else %>
                   <%= if @view_mode == "grid" do %>
                     <MediaBrowser.GridView.grid_view
+                      allow_link={assigns[:allow_link] == true}
                       allow_move={assigns[:allow_move]}
                       drag={not @readonly and @folder_actions and not @picker}
                       editing_folder_description={assigns[:editing_folder_description]}
@@ -596,6 +598,7 @@
                   <% end %>
                   <%= if @view_mode == "list" do %>
                     <MediaBrowser.ListView.list_view
+                      allow_link={assigns[:allow_link] == true}
                       current_folder={assigns[:current_folder]}
                       drag={not @readonly and @folder_actions and not @picker}
                       editing_folder_description={assigns[:editing_folder_description]}
@@ -717,12 +720,25 @@
               flows used to say "file(s)" — generalising loses that nuance
               but gains correctness when folders are in the mix.
             --%>
-            {ngettext(
-              "Move %{count} item to folder",
-              "Move %{count} items to folder",
-              MapSet.size(@selected_files) + MapSet.size(@selected_folders)
-            )}
+            <%= if @move_action == :link do %>
+              {ngettext(
+                "Duplicate %{count} file to folder",
+                "Duplicate %{count} files to folder",
+                MapSet.size(@selected_files)
+              )}
+            <% else %>
+              {ngettext(
+                "Move %{count} item to folder",
+                "Move %{count} items to folder",
+                MapSet.size(@selected_files) + MapSet.size(@selected_folders)
+              )}
+            <% end %>
           </h3>
+          <p :if={@move_action == :link} class="text-sm text-base-content/70 mb-3">
+            {gettext(
+              "The file is not copied: the folder gets a link to the same file. Deleting it from that folder removes only the link."
+            )}
+          </p>
           <%!--
             Plain <ul> (not daisyUI `menu`, which laid the custom tree rows
             out horizontally and overflowed the box). Full width, vertical
@@ -730,9 +746,15 @@
             spill past the box edge.
           --%>
           <ul class="bg-base-200 rounded-lg max-h-64 w-full overflow-y-auto overflow-x-hidden p-2 space-y-0.5">
-            <li>
+            <%!-- A link needs a folder: "Duplicate" has a top-level target
+                 only in a scoped browser, where it is the scope folder. --%>
+            <li :if={@move_action != :link or is_binary(@scope_folder_id)}>
               <button
-                phx-click="move_selected_to_folder"
+                phx-click={
+                  if @move_action == :link,
+                    do: "link_selected_to_folder",
+                    else: "move_selected_to_folder"
+                }
                 phx-target={@myself}
                 phx-value-folder-uuid=""
                 class={[
@@ -761,7 +783,11 @@
                 expanded_folders={@move_expanded}
                 depth={0}
                 myself={@myself}
-                on_navigate="move_selected_to_folder"
+                on_navigate={
+                  if @move_action == :link,
+                    do: "link_selected_to_folder",
+                    else: "move_selected_to_folder"
+                }
                 on_toggle="toggle_move_folder"
                 show_rename={false}
                 enable_drag={false}

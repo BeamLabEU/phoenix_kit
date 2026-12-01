@@ -530,6 +530,17 @@
                   label={gettext("Move")}
                 />
                 <.table_row_menu_button
+                  :if={
+                    not @readonly and @folder_actions and assigns[:allow_link] == true and
+                      not @filter_trash
+                  }
+                  phx-click="prepare_link_file"
+                  phx-target={@myself}
+                  phx-value-file-uuid={file.file_uuid}
+                  icon="hero-document-duplicate"
+                  label={gettext("Duplicate")}
+                />
+                <.table_row_menu_button
                   :if={not @readonly}
                   phx-click="delete_file"
                   phx-target={@myself}
