@@ -452,6 +452,9 @@ defmodule PhoenixKitWeb.Users.UserForm do
 
         {:noreply, socket}
 
+      {:error, :forbidden} ->
+        {:noreply, deny_membership_action(socket)}
+
       {:error, _} ->
         {:noreply, put_flash(socket, :error, gettext("Failed to cancel invitation"))}
     end

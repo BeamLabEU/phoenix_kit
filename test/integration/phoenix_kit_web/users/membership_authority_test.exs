@@ -65,6 +65,19 @@ defmodule PhoenixKitWeb.Users.MembershipAuthorityTest do
       assert html =~ @refusal
     end
 
+    test "cannot cancel a pending invitation", ctx do
+      {:ok, invitation, _} = Invitations.create_invitation(ctx.org, ctx.person.email, ctx.admin)
+      assert [_] = pending(ctx.person.email)
+
+      html =
+        render_click(form_of(ctx.holder, ctx.org), "cancel_invitation", %{
+          "uuid" => invitation.uuid
+        })
+
+      assert [_] = pending(ctx.person.email)
+      assert html =~ @refusal
+    end
+
     test "cannot remove a member from the form or the user's page", ctx do
       person = attach!(ctx.person, ctx.org)
 
@@ -247,6 +260,18 @@ defmodule PhoenixKitWeb.Users.MembershipAuthorityTest do
 
       assert {:ok, _} = Invitations.accept_invitation_by_uuid(invitation.uuid, ctx.person)
       assert tie(ctx.person) == ctx.org.uuid
+    end
+
+    test "cancels a pending invitation", ctx do
+      view = form_of(ctx.admin, ctx.org)
+
+      render_submit(view, "invite_member", %{"email" => ctx.person.email})
+      assert [invitation] = pending(ctx.person.email)
+
+      html = render_click(view, "cancel_invitation", %{"uuid" => invitation.uuid})
+
+      assert pending(ctx.person.email) == []
+      assert html =~ "Invitation cancelled"
     end
 
     test "cannot give a managed organization the older tie or a member invitation", ctx do
