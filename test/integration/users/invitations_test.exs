@@ -4,12 +4,15 @@ defmodule PhoenixKit.Integration.Users.InvitationsTest do
   alias PhoenixKit.Users.Auth
   alias PhoenixKit.Users.Invitations
   alias PhoenixKit.Users.OrganizationInvitation
+  alias PhoenixKit.Users.Roles
 
   defp unique_email, do: "inv_#{System.unique_integer([:positive])}@example.com"
 
   defp create_person(overrides \\ %{}) do
     attrs = Map.merge(%{email: unique_email(), password: "ValidPassword123!"}, overrides)
     {:ok, user} = Auth.register_user(attrs)
+    # Accepting takes a confirmed address.
+    {:ok, user} = Auth.admin_confirm_user(user)
     user
   end
 
@@ -22,7 +25,12 @@ defmodule PhoenixKit.Integration.Users.InvitationsTest do
     org
   end
 
-  defp create_admin, do: create_person()
+  # A member invitation's inviter is an Owner or Admin.
+  defp create_admin do
+    person = create_person()
+    {:ok, _} = Roles.assign_role(person, "Admin")
+    person
+  end
 
   # --- create_invitation/3 ---
 

@@ -4,17 +4,17 @@ defmodule PhoenixKit.Users.PersonOrganizations do
   create-and-attach. The admin's user page uses it for its quick Organizations
   control (`PhoenixKitWeb.Live.Components.PersonOrganizations`).
 
-  It adds no rules of its own. A person reaches a company two ways, and each
-  goes through the function that owns it:
+  A person reaches a company two ways, and each goes through one function that
+  checks the actor:
 
     * a **link** to a managed organization (`OrganizationManagers.add/4`,
       `remove/4`), typed (manager, staff…), the tie that may act for it. Those
       functions check the actor (an Owner or Admin) and keep the last manager;
     * the older single tie, `users.organization_uuid`, to an organization with
-      a login of its own (`Auth.set_organization/2`,
-      `Auth.remove_from_organization/1`). A link cannot point at such a company
+      a login of its own. A link cannot point at such a company
       (`:organization_not_active_managed`), so attaching one sets this tie,
-      replacing any other.
+      replacing any other. The admin pages and `Auth.set_organization/3` /
+      `remove_from_organization/2` with `actor:` write it through here.
 
   A new company is a managed organization made from a name alone, with the
   person as its first manager (`ManagedOrganizations.create/3`).
@@ -32,6 +32,7 @@ defmodule PhoenixKit.Users.PersonOrganizations do
   alias PhoenixKit.Users.OrganizationManagers
   alias PhoenixKit.Users.RelationshipTypes
   alias PhoenixKit.Users.Role
+  alias PhoenixKit.Users.ScopeNotifier
   alias PhoenixKit.Users.Sessions.Revocation
 
   @search_limit 8
@@ -185,7 +186,7 @@ defmodule PhoenixKit.Users.PersonOrganizations do
         OrganizationManagers.add(actor, org.uuid, person.uuid, opts)
 
       %User{account_type: "organization"} = org ->
-        change_older_tie(actor, person, org.uuid, :attach)
+        change_older_tie(actor, person, {:attach, org.uuid})
 
       _ ->
         {:error, :organization_not_found}
@@ -207,40 +208,73 @@ defmodule PhoenixKit.Users.PersonOrganizations do
         |> ok()
 
       %{kind: :member} ->
-        actor |> change_older_tie(person, organization_uuid, :detach) |> ok()
+        actor |> change_older_tie(person, {:detach, organization_uuid}) |> ok()
 
       nil ->
         :ok
     end
   end
 
-  # The older Auth setters authorize nothing. Re-read both the actor and the
-  # person under the same locks used by managed links before changing this tie.
-  defp change_older_tie(actor, person, organization_uuid, action) do
-    Revocation.transaction(fn ->
-      Locks.person!(person.uuid)
-      org = Locks.organization!(organization_uuid)
-      Locks.users!([person.uuid])
-      Locks.users!([Actor.person_uuid(actor)], "FOR KEY SHARE")
-      actor |> Actor.admin() |> Locks.value!()
+  @doc """
+  Drops the person's older tie to `organization_uuid`, and no other: a tie that
+  has moved to another company meanwhile stays, and so does any link. The member
+  lists of the admin pages use it. `actor` is checked as in `attach/4`.
+  """
+  @spec remove_member(term(), User.t(), String.t()) :: {:ok, User.t()} | {:error, term()}
+  def remove_member(actor, %User{} = person, organization_uuid),
+    do: change_older_tie(actor, person, {:detach, organization_uuid})
 
-      current =
-        RepoHelper.repo().get(User, person.uuid) || RepoHelper.repo().rollback(:user_not_found)
+  # The older tie written for someone asking: an Owner or Admin in their own
+  # account. The actor and the person are re-read under the same locks used by
+  # managed links, and the person's open pages refresh after the commit.
+  # `action` is `{:attach, uuid}`, `{:detach, uuid}` (only that company's tie) or
+  # `:remove` (whatever the tie is, so one pointing nowhere useful can go too).
+  @doc false
+  def change_older_tie(actor, %User{} = person, action) do
+    result =
+      Revocation.transaction(fn ->
+        Locks.person!(person.uuid)
+        org = lock_target(action)
+        Locks.users!([person.uuid])
+        Locks.users!([Actor.person_uuid(actor)], "FOR KEY SHARE")
+        actor |> Actor.admin() |> Locks.value!()
 
-      case action do
-        :attach ->
-          if org.managed_by_members or not org.is_active,
-            do: RepoHelper.repo().rollback(:organization_not_active_managed)
+        current =
+          RepoHelper.repo().get(User, person.uuid) || RepoHelper.repo().rollback(:user_not_found)
 
-          current |> Auth.set_organization(org.uuid) |> Locks.value!()
+        {current.organization_uuid, write_tie(current, org, action)}
+      end)
 
-        :detach ->
-          if current.organization_uuid == org.uuid,
-            do: current |> Auth.remove_from_organization() |> Locks.value!(),
-            else: current
-      end
-    end)
+    case result do
+      {:ok, {before, updated}} ->
+        if updated.organization_uuid != before,
+          do: ScopeNotifier.broadcast_account_changed(updated.uuid)
+
+        {:ok, updated}
+
+      error ->
+        error
+    end
   end
+
+  defp lock_target({_change, organization_uuid}), do: Locks.organization!(organization_uuid)
+  defp lock_target(:remove), do: nil
+
+  defp write_tie(current, org, {:attach, _}) do
+    if org.managed_by_members or not org.is_active,
+      do: RepoHelper.repo().rollback(:organization_not_active_managed)
+
+    current |> Auth.put_organization(org.uuid) |> Locks.value!()
+  end
+
+  defp write_tie(current, org, {:detach, _}) do
+    if current.organization_uuid == org.uuid,
+      do: write_tie(current, nil, :remove),
+      else: current
+  end
+
+  defp write_tie(current, _org, :remove),
+    do: current |> Auth.clear_organization() |> Locks.value!()
 
   @doc "Creates a managed organization called `name` with the person as its first manager."
   @spec create_and_attach(term(), User.t(), String.t()) :: {:ok, User.t()} | {:error, term()}
