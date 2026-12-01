@@ -70,6 +70,12 @@ defmodule PhoenixKit.Modules.Sitemap.StylesheetPrefixTest do
     end
   end
 
+  test "XSL treats braces in the configured prefix as literal path characters" do
+    prefix("/site{1+1}")
+    assert xsl_href(:xsl_stylesheet, "table") == "/site{{1+1}}/assets/sitemap/table.css"
+    assert html_href() == "/site{1+1}/assets/sitemap/html.css"
+  end
+
   # The prefix is configured text: a character that would end the href attribute
   # (`&`, `"`, `<`) must arrive escaped in every href the prefix reaches — the XSL
   # the controller serves, the HTML page's <link> and the index's xml-stylesheet

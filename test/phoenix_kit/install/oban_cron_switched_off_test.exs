@@ -84,7 +84,10 @@ defmodule PhoenixKit.Install.ObanCronSwitchedOffTest do
   end
 
   defmodule TellingModule do
-    def module_name, do: "Telling"
+    def module_name do
+      send(:oban_cron_switched_off_listener, :named)
+      "Telling"
+    end
 
     def enabled? do
       send(:oban_cron_switched_off_listener, :asked)
@@ -241,6 +244,23 @@ defmodule PhoenixKit.Install.ObanCronSwitchedOffTest do
              ) == %{}
 
       refute_received :asked
+    end
+
+    test "a confirmation that outlasts the shared deadline marks nothing" do
+      confirm = fn -> Process.sleep(250) end
+      opts = readable() ++ [confirm: confirm, total_timeout: 50]
+      assert ObanCrons.switched_off(%{NightlyWorker => [OffModule]}, opts) == %{}
+    end
+
+    test "multiple workers from the same module share a single name lookup" do
+      Process.register(self(), :oban_cron_switched_off_listener)
+      owners = %{NightlyWorker => [TellingModule], WeeklyWorker => [TellingModule]}
+
+      assert ObanCrons.switched_off(owners, readable()) ==
+               %{NightlyWorker => ["Telling"], WeeklyWorker => ["Telling"]}
+
+      assert_received :named
+      refute_received :named
     end
 
     test "only a false answer is confirmed, once per module that gave it" do

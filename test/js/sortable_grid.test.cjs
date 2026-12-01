@@ -106,3 +106,26 @@ test("with no loader the queue is dropped, and a later mount does not replay it"
   await settle();
   assert.deepEqual(created, [later]);
 });
+
+test("grids waiting after a failed load recover when another component supplies Sortable", async () => {
+  const env = createEnv();
+  env.load("phoenix_kit.js");
+  env.window.PhoenixKitLibraries.loadVendored = () => Promise.reject(new Error("offline"));
+  env.load("phoenix_kit_sortable.js");
+
+  const first = grid(env);
+  hook(env, first).mounted();
+  await new Promise((resolve) => setImmediate(resolve));
+
+  const created = [];
+  env.window.Sortable = {
+    create(el) {
+      created.push(el);
+      return { destroy() {} };
+    },
+  };
+  const later = grid(env);
+  hook(env, later).mounted();
+  await settle();
+  assert.deepEqual(created, [first, later]);
+});

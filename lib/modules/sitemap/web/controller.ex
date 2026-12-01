@@ -458,6 +458,9 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Controller do
   defp css_href(dir, style) do
     (Routes.path("/assets/#{dir}/#{style}.css", locale: :none) <>
        "?v=#{Application.spec(:phoenix_kit, :vsn)}")
+    # Literal result attributes in XSL interpret braces as XPath expressions.
+    |> String.replace("{", "{{")
+    |> String.replace("}", "}}")
     |> UrlEntry.escape_xml()
   end
 

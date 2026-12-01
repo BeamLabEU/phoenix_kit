@@ -33,7 +33,7 @@
   window.PhoenixKitSortable = true;
 
   var sortableLoading = false;
-  var sortableCallbacks = [];
+  var waitingGrids = new Set();
   var stylesInjected = false;
 
   /**
@@ -59,16 +59,24 @@
     document.head.appendChild(style);
   }
 
-  /**
-   * Load the host's copy of SortableJS if it is not already on the page
-   */
-  function loadSortableJS(callback) {
+  function initWaitingGrids() {
+    waitingGrids.forEach(function(hook) {
+      // Let LiveView finish its initial DOM morph before creating the grid.
+      setTimeout(function() {
+        if (hook._pkSortableGone || !hook.el || hook.el.isConnected === false) return;
+        try { hook.initSortable(); }
+        catch (err) { console.error("[PhoenixKitSortable]", err); }
+      }, 100);
+    });
+    waitingGrids.clear();
+  }
+
+  function loadSortableJS(hook) {
+    waitingGrids.add(hook);
     if (window.Sortable) {
-      callback();
+      initWaitingGrids();
       return;
     }
-
-    sortableCallbacks.push(callback);
 
     if (sortableLoading) return;
     sortableLoading = true;
@@ -78,26 +86,17 @@
       // Nothing on this page can load it. Drop the queue: a later mount
       // tries again, and must not replay a hook destroyed in between.
       sortableLoading = false;
-      sortableCallbacks = [];
+      waitingGrids.clear();
       console.error("[PhoenixKitSortable] SortableJS cannot be loaded: phoenix_kit.js is not on this page");
       return;
     }
     libs.loadVendored("SortableJS", "sortable", {
       check: function() { return typeof window.Sortable === "function"; }
     }).then(function() {
-      var queued = sortableCallbacks;
-      sortableCallbacks = [];
       sortableLoading = false;
-      // One hook's init must not strand the others, or leave the flag set
-      // so a later mount never starts a load.
-      queued.forEach(function(cb) {
-        try { cb(); }
-        catch (err) { console.error("[PhoenixKitSortable]", err); }
-      });
+      initWaitingGrids();
     }, function() {
-      // Reported by the shared loader (the admin notice says why).
-      // The queue stays, so a later mount retries a hook that is still
-      // on the page. One that has been destroyed bails out itself.
+      // Keep mounted grids waiting for a later retry.
       sortableLoading = false;
     });
   }
@@ -107,22 +106,8 @@
    */
   var SortableGridHook = {
     mounted: function() {
-      var self = this;
-      self._pkSortableGone = false;
-      loadSortableJS(function() {
-        // Small delay to let LiveView finish any initial DOM morphing.
-        // A failed load is retried by a later mount, which also runs the
-        // callbacks still queued: skip a hook that has since been destroyed
-        // or whose element has left the document.
-        setTimeout(function() {
-          if (self._pkSortableGone || !self.el || self.el.isConnected === false) return;
-          try {
-            self.initSortable();
-          } catch (err) {
-            console.error("[PhoenixKitSortable]", err);
-          }
-        }, 100);
-      });
+      this._pkSortableGone = false;
+      loadSortableJS(this);
     },
 
     updated: function() {
@@ -137,6 +122,7 @@
     },
 
     destroyed: function() {
+      waitingGrids.delete(this);
       this._pkSortableGone = true;
       if (this.sortable) {
         this.sortable.destroy();

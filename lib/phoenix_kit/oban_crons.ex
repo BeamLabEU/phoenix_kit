@@ -168,15 +168,21 @@ defmodule PhoenixKit.ObanCrons do
         if Keyword.has_key?(opts, :read), do: fn -> :ok end, else: &probe/0
       end)
 
-    total = Keyword.get(opts, :total_timeout, @ask_total)
+    deadline = System.monotonic_time(:millisecond) + Keyword.get(opts, :total_timeout, @ask_total)
 
-    case read.(fn -> switched_off_workers(owners, {timeout, total}, confirm) end) do
+    case read.(fn -> switched_off_workers(owners, {timeout, deadline}, confirm) end) do
       :unreadable ->
         %{}
 
       workers ->
+        labels =
+          workers
+          |> Enum.flat_map(&Map.fetch!(owners, &1))
+          |> Enum.uniq()
+          |> Map.new(&{&1, label(&1, remaining(timeout, deadline))})
+
         Map.new(workers, fn worker ->
-          {worker, Enum.map(owners[worker], &label(&1, timeout))}
+          {worker, Enum.map(owners[worker], &Map.fetch!(labels, &1))}
         end)
     end
   rescue
@@ -203,17 +209,15 @@ defmodule PhoenixKit.ObanCrons do
   # The workers all of whose modules are off, asking each module once. A module gets
   # `timeout` or what is left of `total`, whichever is less; with nothing left it is not
   # asked, so `update_mode` is never lifted for longer than `total`.
-  defp switched_off_workers(owners, {timeout, total}, confirm) do
-    deadline = System.monotonic_time(:millisecond) + total
-
+  defp switched_off_workers(owners, {timeout, deadline}, confirm) do
     off =
       owners
       |> Map.values()
       |> Enum.concat()
       |> Enum.uniq()
       |> Enum.filter(fn module ->
-        left = deadline - System.monotonic_time(:millisecond)
-        left > 0 and confirmed_off?(module, min(timeout, left), confirm)
+        left = remaining(timeout, deadline)
+        left > 0 and off?(module, left) and confirm_read!(confirm, remaining(timeout, deadline))
       end)
       |> MapSet.new()
 
@@ -226,14 +230,17 @@ defmodule PhoenixKit.ObanCrons do
   # modules and `Settings` both rescue into the default), so a `false` counts only when
   # the settings table still answers right after it. `confirm` raises or exits when it
   # does not, which ends the whole question in `switched_off/2`: nothing is marked.
-  defp confirmed_off?(module, timeout, confirm) do
-    if off?(module, timeout) do
-      _ = confirm.()
-      true
-    else
-      false
+  defp confirm_read!(_confirm, 0), do: throw(:confirmation_timeout)
+
+  defp confirm_read!(confirm, timeout) do
+    case isolated(confirm, timeout) do
+      {:ok, _answer} -> true
+      {:error, reason} -> throw({:confirmation_failed, reason})
     end
   end
+
+  defp remaining(timeout, deadline),
+    do: min(timeout, max(0, deadline - System.monotonic_time(:millisecond)))
 
   defp off?(module, timeout) do
     question = fn ->
@@ -253,6 +260,8 @@ defmodule PhoenixKit.ObanCrons do
         false
     end
   end
+
+  defp label(_module, 0), do: "The module"
 
   defp label(module, timeout) do
     case isolated(fn -> comment_safe(module.module_name()) end, timeout) do
