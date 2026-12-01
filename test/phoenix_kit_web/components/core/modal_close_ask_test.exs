@@ -74,8 +74,11 @@ defmodule PhoenixKitWeb.Components.Core.ModalCloseAskTest do
       |> LazyHTML.attribute("phx-click")
 
     # Dispatched on the guarded dialog, which the question is not inside of.
-    assert stay =~ "pk:close-ask-stay" and stay =~ "#plan"
-    assert leave =~ "pk:close-ask-leave" and leave =~ "#plan"
+    assert stay =~ "pk:close-ask-stay" and stay =~ "[id=" and stay =~ "plan"
+    assert leave =~ "pk:close-ask-leave" and leave =~ "[id=" and leave =~ "plan"
+
+    # Two long labels wrap on a narrow screen instead of leaving the box.
+    assert attr(html, "#plan-close-ask .modal-action", "class") =~ "flex-wrap"
 
     assert html
            |> LazyHTML.from_fragment()
@@ -166,7 +169,7 @@ defmodule PhoenixKitWeb.Components.Core.ModalCloseAskTest do
       </dialog>
       """)
 
-    assert attr(html, "#own > #own-close-ask-root > #own-close-ask", "data-close-js") =~ "#own"
+    assert attr(html, "#own > #own-close-ask-root > #own-close-ask", "data-close-js") =~ "own"
   end
 
   test "on_close as commands is rendered for the hook to run, and needs an id" do

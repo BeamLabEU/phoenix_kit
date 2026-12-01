@@ -2267,11 +2267,16 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
   //                    "confirm": input in ANY field of the dialog that is
   //                    not a search field counts, in a submittable form or
   //                    not — a dialog that asks is one whose every field is
-  //                    part of what would be lost. Escape is caught on
-  //                    keydown, before the browser makes a close request of
-  //                    it: a `cancel` event can be refused only once per
-  //                    user activation, so a guard that relied on it would
-  //                    let the third Escape in a row through.
+  //                    part of what would be lost (the event is heard in
+  //                    the capture phase, and the date field's own value
+  //                    event counts though a script dispatches it). Escape
+  //                    is caught on keydown, on the document, before the
+  //                    browser makes a close request of it: a `cancel` event
+  //                    can be refused only once per user activation, so a
+  //                    guard that relied on it would let the third Escape in
+  //                    a row through — and the key need not come from inside
+  //                    the dialog, focus falls to <body> when the focused
+  //                    element goes away.
   //                    "input" → while a submittable form (`form[phx-submit]`)
   //                    inside THIS dialog holds a field that differs from its
   //                    default value, Escape + backdrop are no-ops on the
@@ -2325,7 +2330,6 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       this.el.addEventListener("keydown", self._onKeydown);
     },
     destroyed() {
-      if (this._onKeydown) this.el.removeEventListener("keydown", this._onKeydown);
     }
   };
 
@@ -3495,8 +3499,11 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
   // event from ANY field of THIS dialog — in a submittable form, a
   // `phx-change`-only one, or none — except a search field. Not a nested
   // dialog's fields: that dialog guards itself.
-  function askInput(dialog, target) {
+  function askInput(dialog, target, trusted) {
     if (!dialog || !target || typeof target.closest !== "function") return false;
+    // A script's event is not the person's — except the one `<.date_input>`
+    // reports a typed or picked date with, on its value field.
+    if (trusted === false && !(target.dataset && "dateValue" in target.dataset)) return false;
     if (target.closest("dialog") !== dialog) return false;
     if (target.type === "search" || target.closest("form[role=search]")) return false;
     const tag = target.tagName;
@@ -3893,12 +3900,10 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     module.exports.pushDialogClose = pushDialogClose;
   }
 
-  // Escape on the question of `data-close-guard="ask"` means "stay". Caught
-  // on keydown and turned into an ordinary close(), so the browser makes no
-  // close request of it: that request would reach the guarded dialog too
-  // (Chromium groups the close watchers of dialogs opened without a user
-  // activation), as a `cancel` it may not be able to refuse. Bound to the
-  // element, once: it outlives the hook instances of the dialog it guards.
+  // Something inside `el` is about to take this Escape for itself. An open
+  // popover is the browser's to close: the key is left entirely alone. An
+  // open list that closes on a `phx-window-keydown` binding is LiveView's,
+  // which runs it whatever is done with the key here.
   function popoverOpenIn(el) {
     try {
       return !!el.querySelector(":popover-open");
@@ -3907,15 +3912,15 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     }
   }
 
-  function bindAskEscape(ask) {
-    if (!ask || ask._pkAskEscapeBound || typeof ask.addEventListener !== "function") return;
-    ask._pkAskEscapeBound = true;
-    ask.addEventListener("keydown", function(e) {
-      if (e.key !== "Escape" || e.isComposing) return;
-      e.preventDefault();
-      e.stopPropagation();
-      if (!ask.open) ask.setAttribute("open", "");
-      ask.close();
+  function escapeBoundIn(el) {
+    return !!el.querySelector('[phx-window-keydown][phx-key="Escape"]');
+  }
+
+  // The modal dialogs open right now, apart from `el`, its question and
+  // what is inside it.
+  function otherOpenDialogs(el, ask) {
+    return Array.prototype.filter.call(document.querySelectorAll("dialog"), function(d) {
+      return d !== el && d !== ask && !el.contains(d) && isDialogOpenInBrowser(d);
     });
   }
 
@@ -3954,7 +3959,6 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       } catch (_e) {
         return refuseUnsavedClose(this.el, box);
       }
-      bindAskEscape(ask);
       nudgeBox(box);
       return true;
     },
@@ -4157,20 +4161,37 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
         self._pushClose();
       };
       // data-close-guard="ask": Escape is answered on keydown — see the
-      // header comment. Only this dialog's own Escape (a stacked child, or
-      // the question, answers its own), and not one an open popover inside
-      // the dialog is about to take.
+      // header comment. On the document, in the capture phase: the key may
+      // come from <body>. Ours is an Escape pressed in this dialog, in its
+      // question, or nowhere (<body>) while no other dialog is open over it;
+      // a dialog stacked inside answers its own. With the question up the
+      // key means "stay"; else, on unsaved data, it brings the question up.
+      // Left alone: IME composition, a key somebody already took, a dialog
+      // that cannot be closed, and an Escape that an open popover or list
+      // inside the dialog is about to take.
       self._onKeydown = function(e) {
         if (e.key !== "Escape" || e.isComposing || e.defaultPrevented) return;
-        if (self.el.dataset.closeGuard !== "ask") return;
+        if (self.el.dataset.closeGuard !== "ask" || !isDialogOpenInBrowser(self.el)) return;
+        const ask = self._askDialog();
+        if (!ask) return;
         const target = e.target;
-        if (!target || typeof target.closest !== "function" || target.closest("dialog") !== self.el) return;
-        if (!self._isCloseable() || !self._askDialog() || !holdsUnsaved(self.el)) return;
+        const owner = target && typeof target.closest === "function" ? target.closest("dialog") : null;
+        if (owner ? owner !== self.el && owner !== ask : otherOpenDialogs(self.el, ask).length > 0) return;
+        if (isDialogOpenInBrowser(ask)) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (!ask.open) ask.setAttribute("open", "");
+          ask.close();
+          return;
+        }
+        if (!self._isCloseable() || !holdsUnsaved(self.el)) return;
         if (popoverOpenIn(self.el)) return;
+        // No close request for the browser to turn into a `cancel`, either
+        // way; a list bound to the key still hears it and closes.
         e.preventDefault();
-        self._refuseUnsaved();
+        if (!escapeBoundIn(self.el)) self._refuseUnsaved();
       };
-      this.el.addEventListener("keydown", self._onKeydown);
+      document.addEventListener("keydown", self._onKeydown, true);
       // 'close' fires for our own el.close() in destroyed(), the backdrop
       // click (via _onClick → el.close()) and form `method="dialog"`
       // submits. It does NOT reliably fire for Escape — see `_onCancel`.
@@ -4227,13 +4248,18 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       // data-close-guard="confirm": remember that a submittable form of THIS
       // dialog was typed into. Kept on the element so a stacked parent's
       // Escape relay can ask the child (`_pkRefuseUnsaved`).
+      // Heard in the capture phase: a component may keep its field's events
+      // to itself (`<.date_input>` stops those of its visible text).
       self._onTouch = function(e) {
+        if (self.el.dataset.closeGuard === "ask") {
+          if (askInput(self.el, e.target, e.isTrusted)) self.el._pkTouched = true;
+          return;
+        }
         if (e.isTrusted === false) return;
-        const counts = self.el.dataset.closeGuard === "ask" ? askInput : guardedInput;
-        if (counts(self.el, e.target)) self.el._pkTouched = true;
+        if (guardedInput(self.el, e.target)) self.el._pkTouched = true;
       };
-      this.el.addEventListener("input", self._onTouch);
-      this.el.addEventListener("change", self._onTouch);
+      this.el.addEventListener("input", self._onTouch, true);
+      this.el.addEventListener("change", self._onTouch, true);
       this.el._pkRefuseUnsaved = function() { return self._refuseUnsaved(); };
       this.el.addEventListener("click", self._onClick);
 
@@ -4342,12 +4368,12 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       if (this._onPointerDown) this.el.removeEventListener("pointerdown", this._onPointerDown);
       if (this._onPointerUp) this.el.removeEventListener("pointerup", this._onPointerUp);
       if (this._onTouch) {
-        this.el.removeEventListener("input", this._onTouch);
-        this.el.removeEventListener("change", this._onTouch);
+        this.el.removeEventListener("input", this._onTouch, true);
+        this.el.removeEventListener("change", this._onTouch, true);
       }
       if (this._onShowEvent) this.el.removeEventListener("pk:dialog-show", this._onShowEvent);
       if (this._onInput) this.el.removeEventListener("input", this._onInput);
-      if (this._onKeydown) this.el.removeEventListener("keydown", this._onKeydown);
+      if (this._onKeydown) document.removeEventListener("keydown", this._onKeydown, true);
       if (this._onAskStay) this.el.removeEventListener("pk:close-ask-stay", this._onAskStay);
       if (this._onAskLeave) this.el.removeEventListener("pk:close-ask-leave", this._onAskLeave);
     }

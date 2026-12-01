@@ -267,8 +267,9 @@ defmodule PhoenixKitWeb.Components.Core.Modal do
         id={"#{@id}-close-ask"}
         show={false}
         keep_in_dom
-        on_cancel={JS.dispatch("pk:close-ask-stay", to: "##{@id}")}
-        on_confirm={JS.dispatch("pk:close-ask-leave", to: "##{@id}")}
+        on_cancel={JS.dispatch("pk:close-ask-stay", to: ~s([id="#{@id}"]))}
+        on_confirm={JS.dispatch("pk:close-ask-leave", to: ~s([id="#{@id}"]))}
+        actions_class="flex-wrap"
         title={gettext("Unsaved changes")}
         title_icon="hero-exclamation-triangle"
         title_icon_class="w-5 h-5 text-warning"
@@ -420,6 +421,10 @@ defmodule PhoenixKitWeb.Components.Core.Modal do
     default: false,
     doc: "As `<.modal>`'s: the dialog stays in the document while closed. Pass `id` with it."
 
+  attr :actions_class, :string,
+    default: nil,
+    doc: "As `<.modal>`'s: `\"flex-wrap\"` lets long button labels wrap on a narrow screen."
+
   attr :id, :string,
     default: nil,
     doc:
@@ -461,6 +466,7 @@ defmodule PhoenixKitWeb.Components.Core.Modal do
       max_height={if length(@messages) > @max_messages, do: "50vh", else: "70vh"}
       closeable={@closeable}
       keep_in_dom={@keep_in_dom}
+      actions_class={@actions_class}
     >
       <:title>
         <%= if @title_icon do %>

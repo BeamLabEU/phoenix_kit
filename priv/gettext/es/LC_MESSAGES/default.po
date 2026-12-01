@@ -29693,12 +29693,12 @@ msgstr "Sin límite total"
 msgid "Theme"
 msgstr "Tema"
 
-#: lib/phoenix_kit_web/components/core/modal.ex:278
+#: lib/phoenix_kit_web/components/core/modal.ex:279
 #, elixir-autogen, elixir-format
 msgid "Close without saving"
 msgstr "Cerrar sin guardar"
 
-#: lib/phoenix_kit_web/components/core/modal.ex:275
+#: lib/phoenix_kit_web/components/core/modal.ex:276
 #, elixir-autogen, elixir-format
 msgid "The data entered in this window will be lost."
 msgstr "Los datos introducidos en esta ventana se perderán."

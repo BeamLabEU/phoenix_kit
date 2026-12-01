@@ -34,6 +34,9 @@ function stubElement() {
 }
 
 const byId = {};
+// Listeners the bundle puts on the document, so a test can fire at them.
+let docListeners = {};
+const docFire = (name, event) => (docListeners[name] || []).slice().forEach((fn) => fn(event));
 
 global.document = {
   documentElement: stubElement(),
@@ -43,9 +46,9 @@ global.document = {
   createTextNode: () => ({}),
   getElementById: (id) => byId[id] || null,
   querySelector: () => null,
-  querySelectorAll: () => [],
-  addEventListener: noop,
-  removeEventListener: noop,
+  querySelectorAll: (selector) => (selector === "dialog" ? Object.values(byId) : []),
+  addEventListener: (name, fn) => { (docListeners[name] = docListeners[name] || []).push(fn); },
+  removeEventListener: (name, fn) => { docListeners[name] = (docListeners[name] || []).filter((f) => f !== fn); },
   readyState: "complete",
 };
 
@@ -99,9 +102,12 @@ function dialog(id, dataset) {
       (listeners.close || []).forEach((fn) => fn({ target: el }));
     },
     popover: false,
+    list: false,
+    contains: (other) => other === el,
     querySelector: (selector) => {
       if (selector === ".modal-box") return { animate: () => { el.animations += 1; } };
       if (selector === ":popover-open") return el.popover ? {} : null;
+      if (selector.indexOf("phx-window-keydown") !== -1) return el.list ? {} : null;
       return null;
     },
     querySelectorAll: () => [],
@@ -116,6 +122,7 @@ function dialog(id, dataset) {
 // A guarded dialog with its question next to it, and a mounted hook on it.
 function guarded(dataset, { withQuestion = true } = {}) {
   Object.keys(byId).forEach((k) => delete byId[k]);
+  docListeners = { keydown: [] };
   const el = dialog("plan", Object.assign({ show: "true", closeEvent: "close_plan" }, dataset));
   const ask = dialog("plan-close-ask", { show: "false", closeJs: "[[\"dispatch\"]]" });
   if (!withQuestion) delete byId["plan-close-ask"];
@@ -296,7 +303,7 @@ test("Escape on unsaved data never becomes a close request: it opens the questio
   el._pkTouched = true;
   el.showModal();
   const e = escape(el);
-  el.fire("keydown", e);
+  docFire("keydown", e);
   assert.equal(e.prevented, 1);
   assert.equal(ask.modal, true);
   assert.equal(el.modal, true);
@@ -306,40 +313,45 @@ test("Escape is left to the browser when there is nothing to lose, or it is not 
   const clean = guarded({ closeGuard: "ask" });
   clean.el.showModal();
   let e = escape(clean.el);
-  clean.el.fire("keydown", e);
+  docFire("keydown", e);
   assert.equal(e.prevented, 0);
 
   const stacked = guarded({ closeGuard: "ask" });
   stacked.el._pkTouched = true;
+  stacked.el.showModal();
   e = escape({ id: "a-dialog-inside" });
-  stacked.el.fire("keydown", e);
+  docFire("keydown", e);
   assert.equal(e.prevented, 0);
   assert.equal(stacked.ask.modal, false);
 
   const nudge = guarded({ closeGuard: "confirm" });
   nudge.el._pkTouched = true;
+  nudge.el.showModal();
   e = escape(nudge.el);
-  nudge.el.fire("keydown", e);
+  docFire("keydown", e);
   assert.equal(e.prevented, 0);
 
   const locked = guarded({ closeGuard: "ask", closeable: "false" });
   locked.el._pkTouched = true;
+  locked.el.showModal();
   e = escape(locked.el);
-  locked.el.fire("keydown", e);
+  docFire("keydown", e);
   assert.equal(e.prevented, 0);
   assert.equal(locked.ask.modal, false);
 
   const composing = guarded({ closeGuard: "ask" });
   composing.el._pkTouched = true;
+  composing.el.showModal();
   e = escape(composing.el, { isComposing: true });
-  composing.el.fire("keydown", e);
+  docFire("keydown", e);
   assert.equal(e.prevented, 0);
 
   const popover = guarded({ closeGuard: "ask" });
   popover.el._pkTouched = true;
+  popover.el.showModal();
   popover.el.popover = true;
   e = escape(popover.el);
-  popover.el.fire("keydown", e);
+  docFire("keydown", e);
   assert.equal(e.prevented, 0);
   assert.equal(popover.ask.modal, false);
 });
@@ -350,7 +362,7 @@ test("Escape on the question is 'stay', closed by hand so the guarded dialog get
   el.showModal();
   hook._refuseUnsaved();
   const e = escape(ask);
-  ask.fire("keydown", e);
+  docFire("keydown", e);
   assert.equal(e.prevented, 1);
   assert.equal(e.stopped, 1);
   assert.equal(ask.modal, false);
@@ -425,4 +437,59 @@ test("a dialog the page owns is neither opened nor closed by a patch", () => {
   el.open = false;
   hook.updated();
   assert.equal(el.open, true);
+});
+
+test("Escape with focus on <body> is ours while no other dialog is open over us", () => {
+  const body = { closest: () => null };
+  const { el, ask } = guarded({ closeGuard: "ask" });
+  el._pkTouched = true;
+  el.showModal();
+  let e = escape(null, { target: body });
+  docFire("keydown", e);
+  assert.equal(e.prevented, 1);
+  assert.equal(ask.modal, true);
+  // …and with the question up it means "stay".
+  e = escape(null, { target: body });
+  docFire("keydown", e);
+  assert.equal(e.prevented, 1);
+  assert.equal(ask.modal, false);
+  assert.equal(el.modal, true);
+
+  // Another dialog over ours (a picker opened next to it) keeps its Escape.
+  const other = dialog("picker", {});
+  other.modal = true;
+  el._pkAskAnsweredAt = 0;
+  e = escape(null, { target: body });
+  docFire("keydown", e);
+  assert.equal(e.prevented, 0);
+  assert.equal(ask.modal, false);
+});
+
+test("Escape that closes an open list inside the dialog does not ask, and makes no close request", () => {
+  const { el, ask } = guarded({ closeGuard: "ask" });
+  el._pkTouched = true;
+  el.showModal();
+  el.list = true;
+  const e = escape(el);
+  docFire("keydown", e);
+  assert.equal(e.prevented, 1);
+  assert.equal(e.stopped, 0);
+  assert.equal(ask.modal, false);
+  assert.equal(el.modal, true);
+});
+
+test("a hook that is destroyed takes its document listener with it", () => {
+  const { hook } = guarded({ closeGuard: "ask" });
+  assert.equal(docListeners.keydown.length, 1);
+  hook.destroyed();
+  assert.equal(docListeners.keydown.length, 0);
+});
+
+test("a date field's own value event counts though a script dispatches it; other scripted events do not", () => {
+  const d = { id: "d" };
+  const date = field("INPUT", { dialog: d }, { dataset: { dateValue: "" } });
+  assert.equal(askInput(d, date, false), true);
+  assert.equal(askInput(d, field("INPUT", { dialog: d }, { dataset: {} }), false), false);
+  assert.equal(askInput(d, field("INPUT", { dialog: d }), false), false);
+  assert.equal(askInput(d, field("INPUT", { dialog: d }), true), true);
 });

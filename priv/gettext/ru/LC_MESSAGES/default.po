@@ -29782,12 +29782,12 @@ msgstr "Без общего лимита"
 msgid "Theme"
 msgstr "Тема"
 
-#: lib/phoenix_kit_web/components/core/modal.ex:278
+#: lib/phoenix_kit_web/components/core/modal.ex:279
 #, elixir-autogen, elixir-format
 msgid "Close without saving"
 msgstr "Закрыть без сохранения"
 
-#: lib/phoenix_kit_web/components/core/modal.ex:275
+#: lib/phoenix_kit_web/components/core/modal.ex:276
 #, elixir-autogen, elixir-format
 msgid "The data entered in this window will be lost."
 msgstr "Данные, внесённые в это окно, пропадут."
