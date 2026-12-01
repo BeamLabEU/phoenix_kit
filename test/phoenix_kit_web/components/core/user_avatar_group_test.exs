@@ -63,7 +63,7 @@ defmodule PhoenixKitWeb.Components.Core.UserAvatarGroupTest do
 
     assert length(faces(html)) == 5
     assert html =~ ">+2<"
-    assert html =~ ~s(title="Person No1, Person No2, Person No3, Person No4 and 2 more")
+    assert html =~ ~s(title="Person No1, Person No2, Person No3, Person No4 and 2 others")
   end
 
   test "an explicit extra is the hidden count of a list the caller trimmed" do
@@ -71,7 +71,83 @@ defmodule PhoenixKitWeb.Components.Core.UserAvatarGroupTest do
 
     assert length(faces(html)) == 3
     assert html =~ ">+7<"
-    assert html =~ "and 7 more"
+    assert html =~ "Person No1, Person No2 and 7 others"
+  end
+
+  test "the guide's trimmed example: trim to max, extra is the whole +N" do
+    html = render_group(people: Enum.take(Enum.map(1..9, &user/1), 4), extra: 9 - 4)
+
+    assert length(faces(html)) == 5
+    assert html =~ ">+5<"
+
+    # Showing five means raising max with the trim; nobody is dropped.
+    html = render_group(people: Enum.map(1..5, &user/1), max: 5, extra: 9 - 5)
+    assert length(faces(html)) == 6
+    assert html =~ "Person No5 and 4 others"
+    assert html =~ ">+4<"
+  end
+
+  test "the others count is plural-aware" do
+    html = render_group(people: [user(1), user(2)], max: 1)
+
+    assert html =~ ~s(aria-label="Person No1 and 1 other")
+    assert html =~ ">+1<"
+  end
+
+  test "the others count follows the locale's plural forms" do
+    previous = Gettext.get_locale(PhoenixKitWeb.Gettext)
+    on_exit(fn -> Gettext.put_locale(PhoenixKitWeb.Gettext, previous) end)
+    Gettext.put_locale(PhoenixKitWeb.Gettext, "ru")
+
+    assert render_group(people: [user(1)], extra: 1) =~ "Person No1 и ещё 1 человек"
+    assert render_group(people: [user(1)], extra: 3) =~ "Person No1 и ещё 3 человека"
+    assert render_group(people: [user(1)], extra: 5) =~ "Person No1 и ещё 5 человек"
+
+    Gettext.put_locale(PhoenixKitWeb.Gettext, "de")
+    assert render_group(people: [user(1)], extra: 1) =~ "Person No1 und 1 weitere Person"
+    assert render_group(people: [user(1)], extra: 2) =~ "Person No1 und 2 weitere Personen"
+  end
+
+  test "nobody named: the accessible name counts people, never empty" do
+    html = render_group(people: [%{user: nil, name: nil}, %{user: nil, name: " "}])
+    assert html =~ ~s(aria-label="2 people")
+    assert html =~ ~s(role="img")
+    refute html =~ ~s(aria-label="")
+
+    assert render_group(people: [%{user: nil, name: nil}]) =~ ~s(aria-label="1 person")
+
+    # Only a "+N" (max 0): still a count, not "+3".
+    html = render_group(people: [%{user: nil, name: nil}], max: 0, extra: 3)
+    assert html =~ ~s(aria-label="3 people")
+  end
+
+  test "unnamed faces count among the others" do
+    html = render_group(people: [user(1), %{user: nil, name: nil}], extra: 2)
+
+    assert html =~ ~s(aria-label="Person No1 and 3 others")
+  end
+
+  test "the same uuid twice: one face, counted once, as in data-people" do
+    html =
+      render_group(
+        people: [
+          user(1),
+          %{user: nil, name: "Again", uuid: user(1).uuid},
+          user(2),
+          user(1),
+          %{user: nil, name: "No id"},
+          %{user: nil, name: "No id"}
+        ],
+        max: 3,
+        drawer: true
+      )
+
+    # user1, user2, "No id", "No id": 3 faces and +1.
+    assert length(faces(html)) == 4
+    assert html =~ ">+1<"
+    assert html =~ ~s(aria-label="Person No1, Person No2, No id and 1 other")
+    refute html =~ "Again"
+    assert html =~ ~s(data-people="#{user(1).uuid},#{user(2).uuid}")
   end
 
   test "extra 0 never shows a +N, even past max" do
@@ -100,7 +176,8 @@ defmodule PhoenixKitWeb.Components.Core.UserAvatarGroupTest do
     assert html =~ ">B<"
     assert html =~ ">PN<"
     assert html =~ ">?<"
-    assert html =~ ~s(title="Boss, Person No2")
+    # The unnamed face counts as one of the others.
+    assert html =~ ~s(title="Boss, Person No2 and 1 other")
   end
 
   test "tooltip false leaves no title, the accessible name stays" do
@@ -158,6 +235,28 @@ defmodule PhoenixKitWeb.Components.Core.UserAvatarGroupTest do
     html = render_group(people: [user(1)], class: "ml-2", id: "editors")
     assert html =~ "ml-2"
     assert html =~ ~s(id="editors")
+  end
+
+  test "every core locale translates the plural 'others' label, no fuzzy" do
+    for locale <- ~w(de es et fr it pl ru uk zh) do
+      path = "priv/gettext/#{locale}/LC_MESSAGES/default.po"
+      %Expo.Messages{messages: messages} = Expo.PO.parse_file!(path)
+
+      message =
+        Enum.find(messages, fn m ->
+          match?(%Expo.Message.Plural{}, m) and
+            IO.iodata_to_binary(m.msgid) == "%{names} and %{count} other" and
+            IO.iodata_to_binary(m.msgid_plural) == "%{names} and %{count} others"
+        end)
+
+      assert message, "#{locale}: plural entry missing"
+      refute Expo.Message.has_flag?(message, "fuzzy"), "#{locale}: fuzzy"
+
+      forms = Map.values(message.msgstr) |> Enum.map(&IO.iodata_to_binary/1)
+
+      assert forms != [] and Enum.all?(forms, &(&1 =~ "%{names}" and &1 =~ "%{count}")),
+             "#{locale}: #{inspect(forms)}"
+    end
   end
 
   test "is exported for feature detection" do

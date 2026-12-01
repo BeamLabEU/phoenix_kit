@@ -24593,6 +24593,7 @@ msgstr "Для цієї бібліотеки не залишилося місц�
 msgid "Show password"
 msgstr "Показати пароль"
 
+#: lib/phoenix_kit_web/components/core/user_info.ex:678
 #: lib/phoenix_kit_web/live/users/relationship_types.ex:159
 #, elixir-autogen, elixir-format
 msgid "%{count} person"
@@ -30400,3 +30401,11 @@ msgstr "Спробуйте інше слово або виберіть розд�
 #, elixir-autogen, elixir-format
 msgid "What do you want to change?"
 msgstr "Що ви хочете змінити?"
+
+#: lib/phoenix_kit_web/components/core/user_info.ex:684
+#, elixir-autogen, elixir-format
+msgid "%{names} and %{count} other"
+msgid_plural "%{names} and %{count} others"
+msgstr[0] "%{names} і ще %{count} особа"
+msgstr[1] "%{names} і ще %{count} особи"
+msgstr[2] "%{names} і ще %{count} осіб"

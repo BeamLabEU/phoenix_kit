@@ -502,11 +502,17 @@ defmodule PhoenixKitWeb.Components.Core.UserInfo do
     `%{user: user | nil, name: name | nil, uuid: uuid | nil}` entries,
     mixed. `name` wins over the user's display name; `uuid` defaults to the
     user's.
-  * The first `max` people are shown. "+N" counts the rest, or, when the
-    caller already trimmed the list, `extra` (pass `extra={0}` to never show
-    a "+N").
-  * `tooltip` puts the names in a native `title` ("Anna, Ben and 2 more");
-    the same text is the group's accessible name either way.
+  * People with the same `uuid` count once (the first entry wins); entries
+    without a uuid are kept as given.
+  * The first `max` people are shown. "+N" counts the rest
+    (`length(people) - max`). `extra`, when given, replaces that count: it
+    is the whole "+N", the number of people not drawn as a face. Use it when
+    the list is already trimmed (pass at most `max` people, or the ones past
+    `max` are neither drawn nor counted); `extra={0}` never shows a "+N".
+  * `tooltip` puts the names in a native `title` ("Anna, Ben and 2
+    others"); the same text is the group's accessible name either way.
+    Faces without a name count among the others; when nobody shown has a
+    name it reads "3 people".
   * `drawer` adds `data-people="uuid,…"` (every person given, not only the
     faces shown), so a click, Enter or Space opens the side drawer with each
     person's card (`phoenix_kit.js`). Off by default.
@@ -521,14 +527,14 @@ defmodule PhoenixKitWeb.Components.Core.UserInfo do
 
       <.user_avatar_group people={@editors} scope={@phoenix_kit_current_scope} />
       <.user_avatar_group people={@assignees} max={3} size="sm" drawer />
-      <.user_avatar_group people={@first_five} extra={@total - 5} />
+      <.user_avatar_group people={Enum.take(@editors, 4)} extra={@editor_count - 4} />
   """
   attr :people, :list, required: true, doc: "users and/or `%{user:, name:, uuid:}` maps"
   attr :max, :integer, default: 4, doc: "faces shown at most"
 
   attr :extra, :integer,
     default: nil,
-    doc: "the hidden count when the caller trimmed the list; nil counts it"
+    doc: "the whole \"+N\" when the caller trimmed the list; nil counts the people past `max`"
 
   attr :size, :string, default: "xs", values: ~w(xs sm md)
   attr :scope, :any, default: nil, doc: "viewer scope for email-derived pictures"
@@ -539,7 +545,13 @@ defmodule PhoenixKitWeb.Components.Core.UserInfo do
   attr :rest, :global
 
   def user_avatar_group(assigns) do
-    people = assigns.people |> List.wrap() |> Enum.map(&group_person/1) |> Enum.reject(&is_nil/1)
+    people =
+      assigns.people
+      |> List.wrap()
+      |> Enum.map(&group_person/1)
+      |> Enum.reject(&is_nil/1)
+      |> uniq_people()
+
     limit = max(assigns.max, 0)
     shown = Enum.take(people, limit)
     extra = max(assigns.extra || length(people) - limit, 0)
@@ -549,8 +561,8 @@ defmodule PhoenixKitWeb.Components.Core.UserInfo do
         do: Scope.has_module_access?(assigns.scope, "users"),
         else: assigns.gravatar
 
-    label = group_label(Enum.map(shown, & &1.name), extra)
-    uuids = people |> Enum.map(& &1.uuid) |> Enum.filter(&present?/1) |> Enum.uniq()
+    label = group_label(shown, extra)
+    uuids = people |> Enum.map(& &1.uuid) |> Enum.filter(&present?/1)
     drawer? = assigns.drawer and uuids != []
 
     assigns =
@@ -640,13 +652,38 @@ defmodule PhoenixKitWeb.Components.Core.UserInfo do
     }
   end
 
-  defp group_label(names, extra) do
-    names = names |> Enum.filter(&present?/1) |> Enum.join(", ")
+  # One face per uuid (the first entry wins); entries without a uuid stay.
+  defp uniq_people(people) do
+    {kept, _seen} =
+      Enum.reduce(people, {[], MapSet.new()}, fn person, {kept, seen} ->
+        cond do
+          not present?(person.uuid) -> {[person | kept], seen}
+          MapSet.member?(seen, person.uuid) -> {kept, seen}
+          true -> {[person | kept], MapSet.put(seen, person.uuid)}
+        end
+      end)
+
+    Enum.reverse(kept)
+  end
+
+  # The group's accessible name (and title): the shown faces' names, the
+  # unnamed faces and the hidden "+N" counted together as "others". Never
+  # empty: with no name at all it is "3 people".
+  defp group_label(shown, extra) do
+    names = shown |> Enum.map(& &1.name) |> Enum.filter(&present?/1)
+    others = length(shown) - length(names) + extra
 
     cond do
-      extra <= 0 -> names
-      names == "" -> "+#{extra}"
-      true -> gettext("%{names} and %{count} more", names: names, count: extra)
+      names == [] ->
+        ngettext("%{count} person", "%{count} people", others)
+
+      others == 0 ->
+        Enum.join(names, ", ")
+
+      true ->
+        ngettext("%{names} and %{count} other", "%{names} and %{count} others", others,
+          names: Enum.join(names, ", ")
+        )
     end
   end
 

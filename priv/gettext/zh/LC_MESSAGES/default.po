@@ -24525,6 +24525,7 @@ msgstr "此库已没有可用的存储空间。"
 msgid "Show password"
 msgstr "显示密码"
 
+#: lib/phoenix_kit_web/components/core/user_info.ex:678
 #: lib/phoenix_kit_web/live/users/relationship_types.ex:159
 #, elixir-autogen, elixir-format
 msgid "%{count} person"
@@ -30334,3 +30335,9 @@ msgstr "请尝试其他词语，或从下方选择一个分类。"
 #, elixir-autogen, elixir-format
 msgid "What do you want to change?"
 msgstr "您想更改什么？"
+
+#: lib/phoenix_kit_web/components/core/user_info.ex:684
+#, elixir-autogen, elixir-format
+msgid "%{names} and %{count} other"
+msgid_plural "%{names} and %{count} others"
+msgstr[0] "%{names} 以及另外 %{count} 人"

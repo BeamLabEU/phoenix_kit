@@ -24519,6 +24519,7 @@ msgstr "Il n'y a plus d'espace de stockage pour cette bibliothèque."
 msgid "Show password"
 msgstr "Afficher le mot de passe"
 
+#: lib/phoenix_kit_web/components/core/user_info.ex:678
 #: lib/phoenix_kit_web/live/users/relationship_types.ex:159
 #, elixir-autogen, elixir-format
 msgid "%{count} person"
@@ -30318,3 +30319,10 @@ msgstr "Essayez un autre mot ou choisissez une section ci-dessous."
 #, elixir-autogen, elixir-format
 msgid "What do you want to change?"
 msgstr "Que souhaitez-vous modifier ?"
+
+#: lib/phoenix_kit_web/components/core/user_info.ex:684
+#, elixir-autogen, elixir-format
+msgid "%{names} and %{count} other"
+msgid_plural "%{names} and %{count} others"
+msgstr[0] "%{names} et %{count} autre personne"
+msgstr[1] "%{names} et %{count} autres personnes"

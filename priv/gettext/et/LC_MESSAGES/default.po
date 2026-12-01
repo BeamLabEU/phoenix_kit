@@ -24529,6 +24529,7 @@ msgstr "Selle kogu jaoks pole enam salvestusruumi."
 msgid "Show password"
 msgstr "Näita parooli"
 
+#: lib/phoenix_kit_web/components/core/user_info.ex:678
 #: lib/phoenix_kit_web/live/users/relationship_types.ex:159
 #, elixir-autogen, elixir-format
 msgid "%{count} person"
@@ -30328,3 +30329,10 @@ msgstr "Proovige mõnda teist sõna või valige allpool jaotis."
 #, elixir-autogen, elixir-format
 msgid "What do you want to change?"
 msgstr "Mida soovite muuta?"
+
+#: lib/phoenix_kit_web/components/core/user_info.ex:684
+#, elixir-autogen, elixir-format
+msgid "%{names} and %{count} other"
+msgid_plural "%{names} and %{count} others"
+msgstr[0] "%{names} ja veel %{count} inimene"
+msgstr[1] "%{names} ja veel %{count} inimest"
