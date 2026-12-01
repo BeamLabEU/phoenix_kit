@@ -7065,6 +7065,47 @@ msgid_plural "Move %{count} items to folder"
 msgstr[0] ""
 msgstr[1] ""
 
+#: lib/phoenix_kit_web/components/media_browser/grid_view.html.heex
+#: lib/phoenix_kit_web/components/media_browser/header.html.heex
+#: lib/phoenix_kit_web/components/media_browser/list_view.html.heex
+#, elixir-autogen, elixir-format
+msgid "Duplicate"
+msgstr ""
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Duplicate %{count} file to folder"
+msgid_plural "Duplicate %{count} files to folder"
+msgstr[0] ""
+msgstr[1] ""
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Nothing is copied: the folder gets a link to the same file. Deleting from that folder removes only the link."
+msgstr ""
+
+#: lib/phoenix_kit_web/components/media_browser.ex
+#, elixir-autogen, elixir-format
+msgid "%{count} file duplicated as a link"
+msgid_plural "%{count} files duplicated as links"
+msgstr[0] ""
+msgstr[1] ""
+
+#: lib/phoenix_kit_web/components/media_browser.ex
+#, elixir-autogen, elixir-format
+msgid "already in that folder: %{count}"
+msgstr ""
+
+#: lib/phoenix_kit_web/components/media_browser.ex
+#, elixir-autogen, elixir-format
+msgid "not duplicated: %{count}"
+msgstr ""
+
+#: lib/phoenix_kit_web/components/media_browser.ex
+#, elixir-autogen, elixir-format
+msgid "Nothing was duplicated"
+msgstr ""
+
 #: lib/phoenix_kit_web/components/media_browser/grid_view.html.heex:551
 #: lib/phoenix_kit_web/components/media_browser/helpers.ex:765
 #: lib/phoenix_kit_web/components/media_browser/list_view.html.heex:553
@@ -29664,43 +29705,12 @@ msgstr ""
 msgid "Theme"
 msgstr ""
 
-#: lib/phoenix_kit_web/components/media_browser/grid_view.html.heex
-#: lib/phoenix_kit_web/components/media_browser/header.html.heex
-#: lib/phoenix_kit_web/components/media_browser/list_view.html.heex
+#: lib/phoenix_kit_web/users/user_form.ex
 #, elixir-autogen, elixir-format
-msgid "Duplicate"
+msgid "Your own email address can only be changed in your account settings, where the new one is confirmed."
 msgstr ""
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#: lib/phoenix_kit_web/hooks/invitation_hook.ex
 #, elixir-autogen, elixir-format
-msgid "Duplicate %{count} file to folder"
-msgid_plural "Duplicate %{count} files to folder"
-msgstr[0] ""
-msgstr[1] ""
-
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
-#, elixir-autogen, elixir-format
-msgid "Nothing is copied: the folder gets a link to the same file. Deleting from that folder removes only the link."
-msgstr ""
-
-#: lib/phoenix_kit_web/components/media_browser.ex
-#, elixir-autogen, elixir-format
-msgid "%{count} file duplicated as a link"
-msgid_plural "%{count} files duplicated as links"
-msgstr[0] ""
-msgstr[1] ""
-
-#: lib/phoenix_kit_web/components/media_browser.ex
-#, elixir-autogen, elixir-format
-msgid "already in that folder: %{count}"
-msgstr ""
-
-#: lib/phoenix_kit_web/components/media_browser.ex
-#, elixir-autogen, elixir-format
-msgid "not duplicated: %{count}"
-msgstr ""
-
-#: lib/phoenix_kit_web/components/media_browser.ex
-#, elixir-autogen, elixir-format
-msgid "Nothing was duplicated"
+msgid "Confirm your email address before accepting this invitation."
 msgstr ""

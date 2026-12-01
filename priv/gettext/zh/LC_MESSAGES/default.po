@@ -7039,6 +7039,45 @@ msgid "Move %{count} item to folder"
 msgid_plural "Move %{count} items to folder"
 msgstr[0] "将 %{count} 项移动到文件夹"
 
+#: lib/phoenix_kit_web/components/media_browser/grid_view.html.heex
+#: lib/phoenix_kit_web/components/media_browser/header.html.heex
+#: lib/phoenix_kit_web/components/media_browser/list_view.html.heex
+#, elixir-autogen, elixir-format
+msgid "Duplicate"
+msgstr "创建链接"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Duplicate %{count} file to folder"
+msgid_plural "Duplicate %{count} files to folder"
+msgstr[0] "在文件夹中创建 %{count} 个文件的链接"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Nothing is copied: the folder gets a link to the same file. Deleting from that folder removes only the link."
+msgstr "不会复制任何内容：文件夹中会添加指向同一文件的链接。从该文件夹删除只会移除链接。"
+
+#: lib/phoenix_kit_web/components/media_browser.ex
+#, elixir-autogen, elixir-format
+msgid "%{count} file duplicated as a link"
+msgid_plural "%{count} files duplicated as links"
+msgstr[0] "已将 %{count} 个文件以链接形式添加到文件夹"
+
+#: lib/phoenix_kit_web/components/media_browser.ex
+#, elixir-autogen, elixir-format
+msgid "already in that folder: %{count}"
+msgstr "已在该文件夹中：%{count}"
+
+#: lib/phoenix_kit_web/components/media_browser.ex
+#, elixir-autogen, elixir-format
+msgid "not duplicated: %{count}"
+msgstr "未添加：%{count}"
+
+#: lib/phoenix_kit_web/components/media_browser.ex
+#, elixir-autogen, elixir-format
+msgid "Nothing was duplicated"
+msgstr "未创建任何链接"
+
 #: lib/phoenix_kit_web/components/media_browser/grid_view.html.heex:551
 #: lib/phoenix_kit_web/components/media_browser/helpers.ex:765
 #: lib/phoenix_kit_web/components/media_browser/list_view.html.heex:553
@@ -29704,41 +29743,12 @@ msgstr "无总限制"
 msgid "Theme"
 msgstr "主题"
 
-#: lib/phoenix_kit_web/components/media_browser/grid_view.html.heex
-#: lib/phoenix_kit_web/components/media_browser/header.html.heex
-#: lib/phoenix_kit_web/components/media_browser/list_view.html.heex
+#: lib/phoenix_kit_web/users/user_form.ex
 #, elixir-autogen, elixir-format
-msgid "Duplicate"
-msgstr "创建链接"
+msgid "Your own email address can only be changed in your account settings, where the new one is confirmed."
+msgstr "您自己的邮箱地址只能在账户设置中更改，新地址需在那里确认。"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#: lib/phoenix_kit_web/hooks/invitation_hook.ex
 #, elixir-autogen, elixir-format
-msgid "Duplicate %{count} file to folder"
-msgid_plural "Duplicate %{count} files to folder"
-msgstr[0] "在文件夹中创建 %{count} 个文件的链接"
-
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
-#, elixir-autogen, elixir-format
-msgid "Nothing is copied: the folder gets a link to the same file. Deleting from that folder removes only the link."
-msgstr "不会复制任何内容：文件夹中会添加指向同一文件的链接。从该文件夹删除只会移除链接。"
-
-#: lib/phoenix_kit_web/components/media_browser.ex
-#, elixir-autogen, elixir-format
-msgid "%{count} file duplicated as a link"
-msgid_plural "%{count} files duplicated as links"
-msgstr[0] "已将 %{count} 个文件以链接形式添加到文件夹"
-
-#: lib/phoenix_kit_web/components/media_browser.ex
-#, elixir-autogen, elixir-format
-msgid "already in that folder: %{count}"
-msgstr "已在该文件夹中：%{count}"
-
-#: lib/phoenix_kit_web/components/media_browser.ex
-#, elixir-autogen, elixir-format
-msgid "not duplicated: %{count}"
-msgstr "未添加：%{count}"
-
-#: lib/phoenix_kit_web/components/media_browser.ex
-#, elixir-autogen, elixir-format
-msgid "Nothing was duplicated"
-msgstr "未创建任何链接"
+msgid "Confirm your email address before accepting this invitation."
+msgstr "请先确认您的邮箱地址，再接受此邀请。"

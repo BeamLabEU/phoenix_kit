@@ -7065,6 +7065,47 @@ msgid_plural "Move %{count} items to folder"
 msgstr[0] "%{count} Element in Ordner verschieben"
 msgstr[1] "%{count} Elemente in Ordner verschieben"
 
+#: lib/phoenix_kit_web/components/media_browser/grid_view.html.heex
+#: lib/phoenix_kit_web/components/media_browser/header.html.heex
+#: lib/phoenix_kit_web/components/media_browser/list_view.html.heex
+#, elixir-autogen, elixir-format
+msgid "Duplicate"
+msgstr "Duplizieren"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Duplicate %{count} file to folder"
+msgid_plural "Duplicate %{count} files to folder"
+msgstr[0] "%{count} Datei in Ordner duplizieren"
+msgstr[1] "%{count} Dateien in Ordner duplizieren"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Nothing is copied: the folder gets a link to the same file. Deleting from that folder removes only the link."
+msgstr "Es wird nichts kopiert: Der Ordner erhält einen Link auf dieselbe Datei. Das Löschen aus diesem Ordner entfernt nur den Link."
+
+#: lib/phoenix_kit_web/components/media_browser.ex
+#, elixir-autogen, elixir-format
+msgid "%{count} file duplicated as a link"
+msgid_plural "%{count} files duplicated as links"
+msgstr[0] "%{count} Datei als Link dupliziert"
+msgstr[1] "%{count} Dateien als Links dupliziert"
+
+#: lib/phoenix_kit_web/components/media_browser.ex
+#, elixir-autogen, elixir-format
+msgid "already in that folder: %{count}"
+msgstr "bereits in diesem Ordner: %{count}"
+
+#: lib/phoenix_kit_web/components/media_browser.ex
+#, elixir-autogen, elixir-format
+msgid "not duplicated: %{count}"
+msgstr "nicht dupliziert: %{count}"
+
+#: lib/phoenix_kit_web/components/media_browser.ex
+#, elixir-autogen, elixir-format
+msgid "Nothing was duplicated"
+msgstr "Nichts wurde dupliziert"
+
 #: lib/phoenix_kit_web/components/media_browser/grid_view.html.heex:551
 #: lib/phoenix_kit_web/components/media_browser/helpers.ex:765
 #: lib/phoenix_kit_web/components/media_browser/list_view.html.heex:553
@@ -29684,43 +29725,12 @@ msgstr "Kein Gesamtlimit"
 msgid "Theme"
 msgstr "Design"
 
-#: lib/phoenix_kit_web/components/media_browser/grid_view.html.heex
-#: lib/phoenix_kit_web/components/media_browser/header.html.heex
-#: lib/phoenix_kit_web/components/media_browser/list_view.html.heex
+#: lib/phoenix_kit_web/users/user_form.ex
 #, elixir-autogen, elixir-format
-msgid "Duplicate"
-msgstr "Duplizieren"
+msgid "Your own email address can only be changed in your account settings, where the new one is confirmed."
+msgstr "Ihre eigene E-Mail-Adresse kann nur in Ihren Kontoeinstellungen geändert werden, wo die neue Adresse bestätigt wird."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#: lib/phoenix_kit_web/hooks/invitation_hook.ex
 #, elixir-autogen, elixir-format
-msgid "Duplicate %{count} file to folder"
-msgid_plural "Duplicate %{count} files to folder"
-msgstr[0] "%{count} Datei in Ordner duplizieren"
-msgstr[1] "%{count} Dateien in Ordner duplizieren"
-
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
-#, elixir-autogen, elixir-format
-msgid "Nothing is copied: the folder gets a link to the same file. Deleting from that folder removes only the link."
-msgstr "Es wird nichts kopiert: Der Ordner erhält einen Link auf dieselbe Datei. Das Löschen aus diesem Ordner entfernt nur den Link."
-
-#: lib/phoenix_kit_web/components/media_browser.ex
-#, elixir-autogen, elixir-format
-msgid "%{count} file duplicated as a link"
-msgid_plural "%{count} files duplicated as links"
-msgstr[0] "%{count} Datei als Link dupliziert"
-msgstr[1] "%{count} Dateien als Links dupliziert"
-
-#: lib/phoenix_kit_web/components/media_browser.ex
-#, elixir-autogen, elixir-format
-msgid "already in that folder: %{count}"
-msgstr "bereits in diesem Ordner: %{count}"
-
-#: lib/phoenix_kit_web/components/media_browser.ex
-#, elixir-autogen, elixir-format
-msgid "not duplicated: %{count}"
-msgstr "nicht dupliziert: %{count}"
-
-#: lib/phoenix_kit_web/components/media_browser.ex
-#, elixir-autogen, elixir-format
-msgid "Nothing was duplicated"
-msgstr "Nichts wurde dupliziert"
+msgid "Confirm your email address before accepting this invitation."
+msgstr "Bestätigen Sie Ihre E-Mail-Adresse, bevor Sie diese Einladung annehmen."
