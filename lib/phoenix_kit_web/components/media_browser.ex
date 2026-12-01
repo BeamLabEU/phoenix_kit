@@ -4877,11 +4877,17 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
   end
 
   def handle_event("prepare_link_file", %{"file-uuid" => file_uuid}, socket) do
-    {:noreply,
-     socket
-     |> assign(:selected_files, MapSet.new([file_uuid]))
-     |> assign(:selected_folders, MapSet.new())
-     |> open_link_modal()}
+    case Ecto.UUID.cast(file_uuid) do
+      {:ok, uuid} ->
+        {:noreply,
+         socket
+         |> assign(:selected_files, MapSet.new([uuid]))
+         |> assign(:selected_folders, MapSet.new())
+         |> open_link_modal()}
+
+      :error ->
+        {:noreply, log_refused(socket, "prepare_link_file", "invalid file uuid")}
+    end
   end
 
   # "Duplicate" for the selection: its files (folders are not linked).
@@ -4909,19 +4915,21 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
   # `link_file_into/3`'s to say; the flash counts all three outcomes.
   def handle_event("link_selected_to_folder", %{"folder-uuid" => folder_uuid}, socket) do
     scope = scope_folder_id(socket)
-    {files, _folders} = shown_selection(socket)
+    selected = socket.assigns.selected_files
 
-    {socket, results} =
+    {socket, counts} =
       case link_target(folder_uuid, scope) do
         {:ok, target} ->
+          files = selected |> load_by_uuid(Storage.File) |> shown_only(socket)
           shown = files_shown_in_scope(files, scope)
-          {socket, Enum.map(files, &link_file_into(&1, target, shown))}
+
+          counts = Enum.frequencies_by(files, &link_file_into(&1, target, shown))
+          missing = MapSet.size(selected) - length(files)
+          {socket, Map.update(counts, :failed, missing, &(&1 + missing))}
 
         :error ->
-          {log_refused(socket, "link_selected_to_folder", "not a live folder of the scope"), []}
+          {log_refused(socket, "link_selected_to_folder", "not a live folder of the scope"), %{}}
       end
-
-    counts = Enum.frequencies(results)
 
     socket =
       socket

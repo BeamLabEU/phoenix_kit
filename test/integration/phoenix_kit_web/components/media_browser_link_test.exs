@@ -367,6 +367,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowserLinkTest do
 
       hook(view, "toggle_select_mode")
       for f <- [new, there, trashed], do: hook(view, "toggle_select", %{"file-uuid" => f.uuid})
+      hook(view, "toggle_select", %{"file-uuid" => Ecto.UUID.generate()})
       hook(view, "show_link_modal")
       hook(view, "link_selected_to_folder", %{"folder-uuid" => ctx.alpha.uuid})
 
@@ -375,7 +376,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowserLinkTest do
       assert links(trashed) == []
 
       assert flash(view) ==
-               "1 file duplicated as a link; already in that folder: 1; not duplicated: 1"
+               "1 file duplicated as a link; already in that folder: 1; not duplicated: 2"
     end
 
     test "the list view's menu has it too", %{conn: conn} = ctx do
@@ -425,6 +426,15 @@ defmodule PhoenixKitWeb.Components.MediaBrowserLinkTest do
   end
 
   describe "what Duplicate refuses" do
+    test "an invalid file id leaves the folder dialog closed", %{conn: conn} = ctx do
+      view = open(conn, ctx, %{allow_link: true})
+
+      assert capture_log(fn -> hook(view, "prepare_link_file", %{"file-uuid" => "invalid"}) end) =~
+               "invalid file uuid"
+
+      refute has_element?(view, ~s(#files [phx-click="link_selected_to_folder"]))
+    end
+
     test "a folder outside the scope", %{conn: conn} = ctx do
       a = file!(ctx.scope)
       view = open(conn, ctx, %{allow_link: true})
