@@ -173,10 +173,13 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
     the file stays in its home folder, and removing it from the new folder
     later removes only the link (`Storage.remove_file_from_folder/2`). Files
     only — folders in a selection are left as they are — and only inside the
-    scope: the target is a folder of the scope (the scope folder itself at
-    its top level; an unscoped browser has no top-level target, a link needs
-    a folder), and each file must be shown in the scope. Trashed files are
-    not linked. `readonly` and `folder_actions: false` take it away.
+    scope: the target is a live folder of the scope (the scope folder itself
+    at its top level; an unscoped browser has no top-level target, a link
+    needs a folder), and each file must be shown in the scope. A file with no
+    home folder is not linked (the folder would become its home, not hold a
+    link), nor is a trashed or system-managed one. The flash counts what was
+    linked, what was already there and what was not duplicated. `readonly`
+    and `folder_actions: false` take it away.
   - `subtree_toggle` (default `false`; a picker only) — puts an "Include
     subfolders" switch in the picker's bar. Off, the picker lists the folder
     it stands in, as it always did. On, it lists the files of that folder AND
@@ -4898,24 +4901,27 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
     {:noreply, log_readonly_blocked(socket, "link_selected_to_folder")}
   end
 
-  # Each selected file gets a link in the folder picked (`attach_file_to_folder/2`:
-  # a file already there, homed or linked, is left as it is). The target is a
+  # Each selected file gets a link in the folder picked. The target is a live
   # folder of the scope — the top level of a scoped browser is the scope folder;
   # an unscoped one has no top-level target, since a link needs a folder — and
   # every file must be shown in the scope: a selection is client state, and a
-  # file from outside would otherwise be brought into it.
+  # file from outside would otherwise be brought into it. What a file gets is
+  # `link_file_into/3`'s to say; the flash counts all three outcomes.
   def handle_event("link_selected_to_folder", %{"folder-uuid" => folder_uuid}, socket) do
     scope = scope_folder_id(socket)
-    target = if folder_uuid == "", do: scope, else: folder_uuid
     {files, _folders} = shown_selection(socket)
 
-    results =
-      if is_binary(target) and Storage.within_scope?(target, scope),
-        do: Enum.map(files, &link_file_into(&1, target, scope)),
-        else: []
+    {socket, results} =
+      case link_target(folder_uuid, scope) do
+        {:ok, target} ->
+          shown = files_shown_in_scope(files, scope)
+          {socket, Enum.map(files, &link_file_into(&1, target, shown))}
 
-    linked = Enum.count(results, &(&1 == :linked))
-    already = Enum.count(results, &(&1 == :already_there))
+        :error ->
+          {log_refused(socket, "link_selected_to_folder", "not a live folder of the scope"), []}
+      end
+
+    counts = Enum.frequencies(results)
 
     socket =
       socket
@@ -4924,26 +4930,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
       |> assign(:selected_folders, MapSet.new())
       |> assign(:show_move_modal, false)
       |> assign(:move_action, :move)
-
-    socket =
-      cond do
-        linked > 0 ->
-          put_flash(
-            socket,
-            :info,
-            ngettext(
-              "%{count} file duplicated: the folder has a link to it",
-              "%{count} files duplicated: the folder has links to them",
-              linked
-            )
-          )
-
-        already > 0 ->
-          put_flash(socket, :info, gettext("Already in that folder"))
-
-        true ->
-          put_flash(socket, :error, gettext("Nothing was duplicated"))
-      end
+      |> put_link_flash(counts)
 
     {:noreply, socket |> reload_folder_lists() |> reload_current_page()}
   end
@@ -6837,13 +6824,57 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
     |> assign(:move_action, :link)
   end
 
+  # The folder "Duplicate" links into: a live folder inside the scope, named by
+  # a well-formed uuid ("" is the top level, which only a scoped browser has).
+  defp link_target("", scope) when is_binary(scope), do: link_target(scope, scope)
+
+  defp link_target(folder_uuid, scope) when is_binary(folder_uuid) do
+    with {:ok, uuid} <- Ecto.UUID.cast(folder_uuid),
+         true <- Storage.within_scope?(uuid, scope),
+         %Storage.Folder{trashed_at: nil} <- Storage.get_folder(uuid) do
+      {:ok, uuid}
+    else
+      _ -> :error
+    end
+  end
+
+  defp link_target(_folder_uuid, _scope), do: :error
+
+  # The files of a selection that are shown in the scope: homed in it, or
+  # linked into one of its live folders. Everything is, with no scope. The
+  # scope's tree is walked once and the links read in one query.
+  defp files_shown_in_scope(files, nil), do: MapSet.new(files, &to_string(&1.uuid))
+
+  defp files_shown_in_scope(files, scope) do
+    subtree = scope |> Storage.folder_subtree_uuids(live: true) |> MapSet.new(&to_string/1)
+
+    linked =
+      files
+      |> Enum.map(& &1.uuid)
+      |> Storage.folder_links_among(MapSet.to_list(subtree))
+      |> MapSet.new(fn {file_uuid, _folder_uuid} -> to_string(file_uuid) end)
+
+    for file <- files,
+        uuid = to_string(file.uuid),
+        (not is_nil(file.folder_uuid) and to_string(file.folder_uuid) in subtree) or
+          uuid in linked,
+        into: MapSet.new(),
+        do: uuid
+  end
+
   # One file of "Duplicate": `:linked`, `:already_there` or `:failed`.
-  defp link_file_into(file, target, scope) do
+  #
+  # A file with no home folder is refused: `attach_file_to_folder/3` would adopt
+  # it — the target becomes its home and no link is made — so "removing the
+  # duplicate" there would trash the only file. So is a system-managed file (an
+  # edited image's hidden original, a tile chunk), which no listing shows.
+  defp link_file_into(file, target, shown) do
     cond do
-      file.status == "trashed" or not file_in_scope?(file, scope) ->
+      file.status == "trashed" or file.system_managed == true or is_nil(file.folder_uuid) or
+          to_string(file.uuid) not in shown ->
         :failed
 
-      to_string(file.folder_uuid) == to_string(target) or
+      to_string(file.folder_uuid) == target or
           not is_nil(Storage.folder_link(target, to_string(file.uuid))) ->
         :already_there
 
@@ -6855,13 +6886,31 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
     end
   end
 
-  # Whether a file is shown in the scope: homed in it, or linked into one of
-  # its folders.
-  defp file_in_scope?(_file, nil), do: true
+  # What "Duplicate" did, every outcome counted: an error only when nothing
+  # was linked and something failed (or there was nothing to link).
+  defp put_link_flash(socket, counts) do
+    linked = Map.get(counts, :linked, 0)
+    already = Map.get(counts, :already_there, 0)
+    failed = Map.get(counts, :failed, 0)
 
-  defp file_in_scope?(file, scope) do
-    Storage.within_scope?(file.folder_uuid, scope) or
-      Storage.folder_links_among([file.uuid], Storage.folder_subtree_uuids(scope)) != []
+    parts =
+      [
+        linked > 0 &&
+          ngettext(
+            "%{count} file duplicated as a link",
+            "%{count} files duplicated as links",
+            linked
+          ),
+        already > 0 && gettext("already in that folder: %{count}", count: already),
+        failed > 0 && gettext("not duplicated: %{count}", count: failed)
+      ]
+      |> Enum.filter(& &1)
+
+    cond do
+      parts == [] -> put_flash(socket, :error, gettext("Nothing was duplicated"))
+      linked == 0 and failed > 0 -> put_flash(socket, :error, Enum.join(parts, "; "))
+      true -> put_flash(socket, :info, Enum.join(parts, "; "))
+    end
   end
 
   defp current_folder_uuid(socket) do
@@ -7920,6 +7969,9 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
   # action.
   defp acted_on_folders(event, params, _socket) when event in @folder_content_events,
     do: params |> Map.take(["folder_uuid", "id"]) |> Map.values() |> param_uuids([])
+
+  # "Duplicate" links the selection's files and leaves its folders as they are.
+  defp acted_on_folders("link_selected_to_folder", _params, _socket), do: []
 
   defp acted_on_folders(event, _params, socket) when event in @selection_events,
     do: Enum.to_list(socket.assigns[:selected_folders] || [])

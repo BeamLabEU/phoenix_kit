@@ -29691,19 +29691,24 @@ msgstr[1] ""
 
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex
 #, elixir-autogen, elixir-format
-msgid "The file is not copied: the folder gets a link to the same file. Deleting it from that folder removes only the link."
+msgid "Nothing is copied: the folder gets a link to the same file. Deleting from that folder removes only the link."
 msgstr ""
 
 #: lib/phoenix_kit_web/components/media_browser.ex
 #, elixir-autogen, elixir-format
-msgid "%{count} file duplicated: the folder has a link to it"
-msgid_plural "%{count} files duplicated: the folder has links to them"
+msgid "%{count} file duplicated as a link"
+msgid_plural "%{count} files duplicated as links"
 msgstr[0] ""
 msgstr[1] ""
 
 #: lib/phoenix_kit_web/components/media_browser.ex
 #, elixir-autogen, elixir-format
-msgid "Already in that folder"
+msgid "already in that folder: %{count}"
+msgstr ""
+
+#: lib/phoenix_kit_web/components/media_browser.ex
+#, elixir-autogen, elixir-format
+msgid "not duplicated: %{count}"
 msgstr ""
 
 #: lib/phoenix_kit_web/components/media_browser.ex

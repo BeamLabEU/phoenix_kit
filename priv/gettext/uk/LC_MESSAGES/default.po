@@ -29779,21 +29779,26 @@ msgstr[2] "Дублювати %{count} файлів у папку"
 
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex
 #, elixir-autogen, elixir-format
-msgid "The file is not copied: the folder gets a link to the same file. Deleting it from that folder removes only the link."
-msgstr "Файл не копіюється: у папці з'являється посилання на той самий файл. Видалення з цієї папки прибирає лише посилання."
+msgid "Nothing is copied: the folder gets a link to the same file. Deleting from that folder removes only the link."
+msgstr "Нічого не копіюється: у папці з'являється посилання на той самий файл. Видалення з цієї папки прибирає лише посилання."
 
 #: lib/phoenix_kit_web/components/media_browser.ex
 #, elixir-autogen, elixir-format
-msgid "%{count} file duplicated: the folder has a link to it"
-msgid_plural "%{count} files duplicated: the folder has links to them"
-msgstr[0] "%{count} файл продубльовано: у папці є посилання на нього"
-msgstr[1] "%{count} файли продубльовано: у папці є посилання на них"
-msgstr[2] "%{count} файлів продубльовано: у папці є посилання на них"
+msgid "%{count} file duplicated as a link"
+msgid_plural "%{count} files duplicated as links"
+msgstr[0] "%{count} файл продубльовано посиланням"
+msgstr[1] "%{count} файли продубльовано посиланнями"
+msgstr[2] "%{count} файлів продубльовано посиланнями"
 
 #: lib/phoenix_kit_web/components/media_browser.ex
 #, elixir-autogen, elixir-format
-msgid "Already in that folder"
-msgstr "Вже в цій папці"
+msgid "already in that folder: %{count}"
+msgstr "вже в цій папці: %{count}"
+
+#: lib/phoenix_kit_web/components/media_browser.ex
+#, elixir-autogen, elixir-format
+msgid "not duplicated: %{count}"
+msgstr "не продубльовано: %{count}"
 
 #: lib/phoenix_kit_web/components/media_browser.ex
 #, elixir-autogen, elixir-format

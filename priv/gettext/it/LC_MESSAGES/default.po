@@ -29700,20 +29700,25 @@ msgstr[1] "Duplica %{count} file nella cartella"
 
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex
 #, elixir-autogen, elixir-format
-msgid "The file is not copied: the folder gets a link to the same file. Deleting it from that folder removes only the link."
-msgstr "Il file non viene copiato: la cartella riceve un collegamento allo stesso file. Eliminarlo da quella cartella rimuove solo il collegamento."
+msgid "Nothing is copied: the folder gets a link to the same file. Deleting from that folder removes only the link."
+msgstr "Non viene copiato nulla: la cartella riceve un collegamento allo stesso file. L'eliminazione da quella cartella rimuove solo il collegamento."
 
 #: lib/phoenix_kit_web/components/media_browser.ex
 #, elixir-autogen, elixir-format
-msgid "%{count} file duplicated: the folder has a link to it"
-msgid_plural "%{count} files duplicated: the folder has links to them"
-msgstr[0] "%{count} file duplicato: la cartella contiene un collegamento ad esso"
-msgstr[1] "%{count} file duplicati: la cartella contiene collegamenti ad essi"
+msgid "%{count} file duplicated as a link"
+msgid_plural "%{count} files duplicated as links"
+msgstr[0] "%{count} file duplicato come collegamento"
+msgstr[1] "%{count} file duplicati come collegamenti"
 
 #: lib/phoenix_kit_web/components/media_browser.ex
 #, elixir-autogen, elixir-format
-msgid "Already in that folder"
-msgstr "Già in quella cartella"
+msgid "already in that folder: %{count}"
+msgstr "già in quella cartella: %{count}"
+
+#: lib/phoenix_kit_web/components/media_browser.ex
+#, elixir-autogen, elixir-format
+msgid "not duplicated: %{count}"
+msgstr "non duplicati: %{count}"
 
 #: lib/phoenix_kit_web/components/media_browser.ex
 #, elixir-autogen, elixir-format
