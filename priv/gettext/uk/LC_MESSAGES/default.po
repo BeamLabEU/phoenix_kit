@@ -29814,3 +29814,13 @@ msgstr "Власну адресу електронної пошти можна �
 #, elixir-autogen, elixir-format
 msgid "Confirm your email address before accepting this invitation."
 msgstr "Підтвердьте свою адресу електронної пошти, перш ніж прийняти це запрошення."
+
+#: lib/phoenix_kit_web/components/core/modal.ex:279
+#, elixir-autogen, elixir-format
+msgid "Close without saving"
+msgstr "Закрити без збереження"
+
+#: lib/phoenix_kit_web/components/core/modal.ex:276
+#, elixir-autogen, elixir-format
+msgid "The data entered in this window will be lost."
+msgstr "Дані, введені в цьому вікні, буде втрачено."

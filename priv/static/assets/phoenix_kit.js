@@ -2236,7 +2236,17 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
   // that previously left a 15px gap on the right of `<div class="modal">`).
   //
   //   data-show        "true" / "false" — desired open state (synced each update)
+  //                    "client" → the page owns it: the dialog is opened by
+  //                    its own showModal() and closed by its own buttons,
+  //                    and no patch opens or closes it. For a hand-written
+  //                    <dialog> that wants this hook's Escape, backdrop and
+  //                    close guard and nothing else.
   //   data-close-event event pushed to the component on Escape / cancel / backdrop
+  //   data-close-js    LiveView.JS commands run in its place (`on_close` given
+  //                    as commands): a dialog the browser answers by itself
+  //   data-unsaved     "true" → the server says the dialog holds unsaved data;
+  //                    the "confirm" and "ask" guards then act without
+  //                    waiting for a keystroke in a submittable form
   //   data-closeable   "false" → Escape + backdrop click are no-ops (modal still
   //                    closable only via an explicit action button). Default:
   //                    closeable.
@@ -2245,6 +2255,28 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
   //                    into, the first Escape or backdrop click is refused
   //                    with a nudge of the box and only a second one within
   //                    a few seconds closes. See "Unsaved input" above.
+  //                    "ask" → the same attempt is refused with the nudge
+  //                    AND a confirmation dialog opens over this one: the
+  //                    `<.confirm_modal>` the component renders next to the
+  //                    dialog as `#<id>-close-ask` (`<.close_ask>`). It
+  //                    never reaches the server: its buttons, Escape and
+  //                    backdrop dispatch `pk:close-ask-stay` /
+  //                    `pk:close-ask-leave` on THIS dialog. "Leave" closes
+  //                    this dialog the usual way, so the server still gets
+  //                    `data-close-event`. Here "unsaved" is wider than for
+  //                    "confirm": input in ANY field of the dialog that is
+  //                    not a search field counts, in a submittable form or
+  //                    not — a dialog that asks is one whose every field is
+  //                    part of what would be lost (the event is heard in
+  //                    the capture phase, and the date field's own value
+  //                    event counts though a script dispatches it). Escape
+  //                    is caught on keydown, on the document, before the
+  //                    browser makes a close request of it: a `cancel` event
+  //                    can be refused only once per user activation, so a
+  //                    guard that relied on it would let the third Escape in
+  //                    a row through — and the key need not come from inside
+  //                    the dialog, focus falls to <body> when the focused
+  //                    element goes away.
   //                    "input" → while a submittable form (`form[phx-submit]`)
   //                    inside THIS dialog holds a field that differs from its
   //                    default value, Escape + backdrop are no-ops on the
@@ -3464,6 +3496,21 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     return !!target.closest("form[phx-submit]");
   }
 
+  // The wider notion behind `data-close-guard="ask"`: an input or change
+  // event from ANY field of THIS dialog — in a submittable form, a
+  // `phx-change`-only one, or none — except a search field. Not a nested
+  // dialog's fields: that dialog guards itself.
+  function askInput(dialog, target, trusted) {
+    if (!dialog || !target || typeof target.closest !== "function") return false;
+    // A script's event is not the person's — except the one `<.date_input>`
+    // reports a typed or picked date with, on its value field.
+    if (trusted === false && !(target.dataset && "dateValue" in target.dataset)) return false;
+    if (target.closest("dialog") !== dialog) return false;
+    if (target.type === "search" || target.closest("form[role=search]")) return false;
+    const tag = target.tagName;
+    return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable === true;
+  }
+
   // Does a field of a submittable form of THIS dialog differ from its
   // default (the value the server rendered)? Checkboxes/radios by
   // checkedness, selects by selection, everything else by value. A
@@ -3517,6 +3564,7 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     module.exports.pushToOwner = pushToOwner;
     module.exports.phxValuePayload = phxValuePayload;
     module.exports.guardedInput = guardedInput;
+    module.exports.askInput = askInput;
     module.exports.guardedDirty = guardedDirty;
   }
 
@@ -3717,10 +3765,39 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     box.animate(frames, { duration: 220, easing: "ease-in-out" });
   }
 
+  // Does `holder` (a dialog, or a class-driven modal) hold unsaved data?
+  // Either the browser saw a submittable form of it typed into, or the
+  // server said so (`data-unsaved="true"`, `<.modal unsaved>`): a draft changed
+  // by buttons, or by a `phx-change`-only form, is not announced by any
+  // keystroke the guard listens for.
+  function holdsUnsaved(holder) {
+    if (!holder) return false;
+    if (holder._pkTouched) return true;
+    return !!holder.dataset && holder.dataset.unsaved === "true";
+  }
+
+  // Tells whoever answers a dialog's close that it closed: its commands when
+  // `on_close` was given as LiveView.JS (`data-close-js`), else its event,
+  // pushed to the LiveView or LiveComponent that owns it. `hook` is any hook
+  // on the page — a stacked parent acts on its child's behalf.
+  function hasDialogClose(el) {
+    return !!el && !!el.dataset && !!(el.dataset.closeJs || el.dataset.closeEvent);
+  }
+
+  function pushDialogClose(hook, el) {
+    if (!hasDialogClose(el)) return;
+    if (el.dataset.closeJs) {
+      const socket = hook.liveSocket;
+      if (socket && typeof socket.execJS === "function") socket.execJS(el, el.dataset.closeJs);
+      return;
+    }
+    pushToOwner(hook, el, el.dataset.closeEvent, phxValuePayload(el));
+  }
+
   // Refuses or allows one close attempt on `holder`, an object carrying the
   // `_pkTouched` / `_pkRefusedAt` state. True means: do not close.
   function refuseUnsavedClose(holder, box) {
-    if (!holder || !holder._pkTouched) return false;
+    if (!holdsUnsaved(holder)) return false;
     const verdict = discardAttempt(holder._pkRefusedAt, Date.now());
     if (verdict === "allow") {
       holder._pkTouched = false;
@@ -3820,6 +3897,37 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     module.exports.textareaSizeChanged = textareaSizeChanged;
     module.exports.strayFieldClick = strayFieldClick;
     module.exports.discardAttempt = discardAttempt;
+    module.exports.holdsUnsaved = holdsUnsaved;
+    module.exports.pushDialogClose = pushDialogClose;
+  }
+
+  // Something inside `el` is about to take this Escape for itself. An open
+  // popover is the browser's to close: the key is left entirely alone. An
+  // open list that closes on a `phx-window-keydown` binding is LiveView's,
+  // which runs it whatever is done with the key here.
+  function popoverOpenIn(el) {
+    try {
+      return !!el.querySelector(":popover-open");
+    } catch (_e) {
+      return false;
+    }
+  }
+
+  // Only a binding that is on screen counts: one rendered on a hidden
+  // element is not about to close anything.
+  function escapeBoundIn(el) {
+    const bound = el.querySelectorAll('[phx-window-keydown][phx-key="escape" i]');
+    return Array.prototype.some.call(bound, function(b) {
+      return typeof b.getClientRects !== "function" || b.getClientRects().length > 0;
+    });
+  }
+
+  // The modal dialogs open right now apart from `el` and its question: one
+  // next to it or stacked inside it, either is on top of it.
+  function otherOpenDialogs(el, ask) {
+    return Array.prototype.filter.call(document.querySelectorAll("dialog"), function(d) {
+      return d !== el && d !== ask && isDialogOpenInBrowser(d);
+    });
   }
 
   // NOTE: no scrollbar-gutter games here. Old daisyUI (5.0.x) reserved a
@@ -3838,13 +3946,49 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     },
     // data-close-guard="confirm" (the default): true when this Escape or
     // backdrop click is the first attempt on a form that has been typed into.
+    // data-close-guard="ask": true for every attempt on unsaved data — the
+    // question dialog is opened over this one and decides. Without that
+    // dialog in the document the attempt is treated as "confirm".
     _refuseUnsaved() {
-      if (this.el.dataset.closeGuard !== "confirm") return false;
-      return refuseUnsavedClose(this.el, this.el.querySelector(".modal-box"));
+      const guard = this.el.dataset.closeGuard;
+      if (guard !== "confirm" && guard !== "ask") return false;
+      const box = this.el.querySelector(".modal-box");
+      const ask = guard === "ask" ? this._askDialog() : null;
+      if (!ask) return refuseUnsavedClose(this.el, box);
+      if (!holdsUnsaved(this.el)) return false;
+      if (isDialogOpenInBrowser(ask)) return true;
+      // One Escape can reach both dialogs (see `_onCancel`): the question it
+      // has just closed must not be opened again by the same key press.
+      if (this.el._pkAskAnsweredAt && Date.now() - this.el._pkAskAnsweredAt < SAME_ATTEMPT_MS) return true;
+      try {
+        ask.showModal();
+      } catch (_e) {
+        return refuseUnsavedClose(this.el, box);
+      }
+      nudgeBox(box);
+      return true;
     },
     _forgetUnsaved() {
       this.el._pkTouched = false;
       this.el._pkRefusedAt = 0;
+    },
+    // The question `close_guard={:ask}` renders for this dialog
+    // (`<.close_ask>`): next to it, or inside a hand-written one.
+    _askDialog() {
+      if (!this.el.id) return null;
+      const ask = document.getElementById(this.el.id + "-close-ask");
+      return ask && typeof ask.showModal === "function" ? ask : null;
+    },
+    // Takes the question out of the top layer. It is never patched (the
+    // component renders it under phx-update="ignore"), so nothing else would:
+    // left open over a closed dialog it keeps the page inert. Stamped, so its
+    // own `close` handler does not answer "stay" a second time.
+    _closeAsk() {
+      const ask = this._askDialog();
+      if (!ask || !isDialogOpenInBrowser(ask)) return;
+      if (!ask.open) ask.setAttribute("open", "");
+      ask._pkStackClosePushedAt = Date.now();
+      ask.close();
     },
     // A dialog in the top layer whose `open` attribute has gone missing still
     // LOOKS open but behaves as closed: the Escape close steps and `close()`
@@ -3861,8 +4005,7 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       }
     },
     _pushClose() {
-      const ev = this.el.dataset.closeEvent;
-      if (!ev) return;
+      if (!hasDialogClose(this.el)) return;
       // Route to the LiveComponent that OWNS the dialog — a component-owned
       // modal's close event landed on the host LV instead (2026-08-31 — the
       // item selector's stacked details popup never closed on Esc; the
@@ -3871,7 +4014,7 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       // to the LV. See `pushToOwner`. The payload is the dialog's own
       // `phx-value-*` attributes (a stacked popup host stamps its frame
       // reference there so a close can be matched against the top frame).
-      pushToOwner(this, this.el, ev, phxValuePayload(this.el));
+      pushDialogClose(this, this.el);
     },
     _sync() {
       // `data-show` drives visibility for keep_in_dom modals. Conditional
@@ -3880,6 +4023,12 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       // Absent attribute defaults to "true" so a consumer that doesn't
       // set data-show (legacy callers) keeps the original mount-opens
       // behavior.
+      // data-show="client": the page opens and closes this dialog itself.
+      // Only the attribute a patch may have stripped is put back.
+      if (this.el.dataset.show === "client") {
+        this._restoreOpenAttr();
+        return;
+      }
       const wantOpen = this.el.dataset.show !== "false";
       // `:modal` matches whenever the dialog is in the browser's top
       // layer (showModal was called). This is the truth source — `el.open`
@@ -3925,6 +4074,7 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
         // push (LV already knows data-show=false).
         this._closeFromLV = true;
         this._forgetUnsaved();
+        this._closeAsk();
         this.el.close();
       }
     },
@@ -3933,6 +4083,9 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       this._closeFromLV = false;
 
       self._onCancel = function(e) {
+        // `cancel` also fires on a file input whose picker was dismissed,
+        // and bubbles: only the dialog's own is a request to close it.
+        if (e.target !== self.el) return;
         if (!self._isCloseable()) { e.preventDefault(); return; }
         // Escape's close steps do nothing without the `open` attribute, and
         // then no `close` event reaches `_onClose` to push the server's close.
@@ -3974,7 +4127,7 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
           // 'close' handler, when the event DOES fire, skips the echo
           // push — otherwise a non-idempotent close event (a toggle)
           // would fire twice (2026-08-31 external review).
-          const closeEv = top.dataset && top.dataset.closeEvent;
+          const closes = hasDialogClose(top);
           // The child's OWN cancel handler now pushes its close too (see
           // "Escape on THIS dialog" below). When the grouped chain reaches
           // the child before this parent, a fresh stamp says that push has
@@ -3983,7 +4136,7 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
           const childPushed =
             top._pkStackClosePushedAt &&
             Date.now() - top._pkStackClosePushedAt < 1000;
-          if (closeEv && !childPushed) {
+          if (closes && !childPushed) {
             // Stamped, not flagged: the child's own 'close' handler clears
             // this, but that handler is exactly what was observed not to
             // run here — a boolean would then suppress the child's NEXT
@@ -3991,7 +4144,7 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
             // the server never hears about (and re-opens on the next
             // patch). A stamp self-heals.
             top._pkStackClosePushedAt = Date.now();
-            pushToOwner(self, top, closeEv, phxValuePayload(top));
+            pushDialogClose(self, top);
           }
           top.close();
           return;
@@ -4007,11 +4160,49 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
         // the modal is open — re-opening it on the next patch. Push here,
         // and stamp the element so a `close` that DOES arrive (an explicit
         // close() from the backdrop path, or destroyed()) skips the echo.
-        if (self._refuseUnsaved()) { e.preventDefault(); return; }
+        // A `cancel` the browser will not let us refuse (it allows one
+        // refusal per user activation) closes the dialog whatever is done
+        // here: no guard then, or the server would never hear of the close.
+        if (e.cancelable !== false && self._refuseUnsaved()) { e.preventDefault(); return; }
         self._forgetUnsaved();
+        self._closeAsk();
         self.el._pkStackClosePushedAt = Date.now();
         self._pushClose();
       };
+      // data-close-guard="ask": Escape is answered on keydown — see the
+      // header comment. On the document: the key may come from <body>. In
+      // the bubble phase, after whatever is inside the dialog: a field or
+      // widget that takes the key (and prevents its default or stops it)
+      // keeps it. Ours is an Escape pressed in this dialog, in its
+      // question, or nowhere (<body>) while no other dialog is open over it;
+      // a dialog stacked inside answers its own. With the question up the
+      // key means "stay"; else, on unsaved data, it brings the question up.
+      // Left alone: IME composition, a key somebody already took, a dialog
+      // that cannot be closed, and an Escape that an open popover or list
+      // inside the dialog is about to take.
+      self._onKeydown = function(e) {
+        if (e.key !== "Escape" || e.isComposing || e.defaultPrevented) return;
+        if (self.el.dataset.closeGuard !== "ask" || !isDialogOpenInBrowser(self.el)) return;
+        const ask = self._askDialog();
+        if (!ask) return;
+        const target = e.target;
+        const owner = target && typeof target.closest === "function" ? target.closest("dialog") : null;
+        if (owner ? owner !== self.el && owner !== ask : otherOpenDialogs(self.el, ask).length > 0) return;
+        if (isDialogOpenInBrowser(ask)) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (!ask.open) ask.setAttribute("open", "");
+          ask.close();
+          return;
+        }
+        if (!self._isCloseable() || !holdsUnsaved(self.el)) return;
+        if (popoverOpenIn(self.el)) return;
+        // No close request for the browser to turn into a `cancel`, either
+        // way; a list bound to the key still hears it and closes.
+        e.preventDefault();
+        if (!escapeBoundIn(self.el)) self._refuseUnsaved();
+      };
+      document.addEventListener("keydown", self._onKeydown);
       // 'close' fires for our own el.close() in destroyed(), the backdrop
       // click (via _onClick → el.close()) and form `method="dialog"`
       // submits. It does NOT reliably fire for Escape — see `_onCancel`.
@@ -4027,6 +4218,7 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
           Date.now() - self.el._pkStackClosePushedAt < 1000;
         if (!self._closeFromLV && !stackPushed) self._pushClose();
         self._forgetUnsaved();
+        self._closeAsk();
         // Reset both now that the close event has been fully processed. The
         // next user-initiated close (Esc, backdrop) will fall through to the
         // echo push as intended.
@@ -4067,14 +4259,49 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       // data-close-guard="confirm": remember that a submittable form of THIS
       // dialog was typed into. Kept on the element so a stacked parent's
       // Escape relay can ask the child (`_pkRefuseUnsaved`).
+      // Heard in the capture phase: a component may keep its field's events
+      // to itself (`<.date_input>` stops those of its visible text).
       self._onTouch = function(e) {
+        if (self.el.dataset.closeGuard === "ask") {
+          if (askInput(self.el, e.target, e.isTrusted)) self.el._pkTouched = true;
+          return;
+        }
         if (e.isTrusted === false) return;
         if (guardedInput(self.el, e.target)) self.el._pkTouched = true;
       };
-      this.el.addEventListener("input", self._onTouch);
-      this.el.addEventListener("change", self._onTouch);
+      this.el.addEventListener("input", self._onTouch, true);
+      this.el.addEventListener("change", self._onTouch, true);
       this.el._pkRefuseUnsaved = function() { return self._refuseUnsaved(); };
       this.el.addEventListener("click", self._onClick);
+
+      // data-close-guard="ask": the answers of the question dialog. Its
+      // buttons, and its own Escape and backdrop, dispatch these on THIS
+      // dialog; one that bubbles up from a guarded dialog stacked inside is
+      // that dialog's answer, not ours.
+      self._onAskStay = function(e) {
+        if (e.target !== self.el) return;
+        self._closeAsk();
+        self.el._pkAskAnsweredAt = Date.now();
+        // The next attempt asks again rather than counting as a second try.
+        self.el._pkRefusedAt = 0;
+      };
+      self._onAskLeave = function(e) {
+        if (e.target !== self.el) return;
+        self._closeAsk();
+        // Made unclosable while the question was up (an upload began):
+        // "leave" is then no more allowed than Escape is.
+        if (!self._isCloseable()) return;
+        self._forgetUnsaved();
+        if (isDialogOpenInBrowser(self.el)) {
+          // The ordinary close: `_onClose` pushes the server's close event.
+          self._restoreOpenAttr();
+          self.el.close();
+        } else {
+          self._pushClose();
+        }
+      };
+      this.el.addEventListener("pk:close-ask-stay", self._onAskStay);
+      this.el.addEventListener("pk:close-ask-leave", self._onAskLeave);
 
       // data-close-guard="input": see the header comment. Local state only —
       // the server's data-closeable remains the source of truth once it
@@ -4116,6 +4343,7 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
         if (isDialogOpenInBrowser(self.el)) {
           if (!self.el.open) self.el.setAttribute("open", "");
           self._closeFromLV = true;
+          self._closeAsk();
           self.el.close();
         }
       });
@@ -4135,6 +4363,7 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       // LV is removing the element. Tell _onClose not to echo a close
       // event back (LV already initiated this).
       this._closeFromLV = true;
+      this._closeAsk();
       // Close the dialog so the browser releases it from the top layer.
       // Use the same "is the browser holding this dialog open?" predicate
       // as `_sync()` — `el.open` alone is unreliable when morphdom stripped
@@ -4150,11 +4379,14 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       if (this._onPointerDown) this.el.removeEventListener("pointerdown", this._onPointerDown);
       if (this._onPointerUp) this.el.removeEventListener("pointerup", this._onPointerUp);
       if (this._onTouch) {
-        this.el.removeEventListener("input", this._onTouch);
-        this.el.removeEventListener("change", this._onTouch);
+        this.el.removeEventListener("input", this._onTouch, true);
+        this.el.removeEventListener("change", this._onTouch, true);
       }
       if (this._onShowEvent) this.el.removeEventListener("pk:dialog-show", this._onShowEvent);
       if (this._onInput) this.el.removeEventListener("input", this._onInput);
+      if (this._onKeydown) document.removeEventListener("keydown", this._onKeydown);
+      if (this._onAskStay) this.el.removeEventListener("pk:close-ask-stay", this._onAskStay);
+      if (this._onAskLeave) this.el.removeEventListener("pk:close-ask-leave", this._onAskLeave);
     }
   };
 

@@ -29734,3 +29734,13 @@ msgstr "Il tuo indirizzo e-mail può essere modificato solo nelle impostazioni d
 #, elixir-autogen, elixir-format
 msgid "Confirm your email address before accepting this invitation."
 msgstr "Conferma il tuo indirizzo e-mail prima di accettare questo invito."
+
+#: lib/phoenix_kit_web/components/core/modal.ex:279
+#, elixir-autogen, elixir-format
+msgid "Close without saving"
+msgstr "Chiudi senza salvare"
+
+#: lib/phoenix_kit_web/components/core/modal.ex:276
+#, elixir-autogen, elixir-format
+msgid "The data entered in this window will be lost."
+msgstr "I dati inseriti in questa finestra andranno persi."

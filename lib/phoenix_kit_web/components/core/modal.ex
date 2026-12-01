@@ -54,6 +54,8 @@ defmodule PhoenixKitWeb.Components.Core.Modal do
 
   import PhoenixKitWeb.Components.Core.Icon
 
+  alias Phoenix.LiveView.JS
+
   @doc """
   Renders a modal dialog.
 
@@ -73,7 +75,8 @@ defmodule PhoenixKitWeb.Components.Core.Modal do
   - `actions_class` - Additional CSS classes for the actions row, e.g. `"flex-wrap"`
   - `closeable` - Whether the modal can be closed via backdrop/escape (default: true)
   - `placement` - `:center` (default) or `:end` — a full-height drawer sliding in from the right edge, for forms opened over the page they belong to
-  - `close_guard` - what Esc and the backdrop do once the user has typed into a submittable form inside the dialog: `:confirm` (default) refuses the first attempt and closes on a second within a few seconds; `:input` makes them no-ops on the client for as long as a field differs from its rendered default; `nil` turns the guard off
+  - `close_guard` - what Esc and the backdrop do once the user has typed into a submittable form inside the dialog: `:confirm` (default) refuses the first attempt and closes on a second within a few seconds; `:ask` refuses it and opens a confirmation dialog over this one ("Stay" / "Close without saving"), and counts input in any field of the dialog, not only in a submittable form; `:input` makes them no-ops on the client for as long as a field differs from its rendered default; `nil` turns the guard off
+  - `unsaved` - the server's word that the dialog holds unsaved data (default: false). The `:confirm` and `:ask` guards then act without waiting for a keystroke: for a dialog whose changes are made by buttons or by a `phx-change`-only form
 
   A form that saves and keeps its modal open can clear the `:confirm` guard
   after a successful save with
@@ -88,7 +91,12 @@ defmodule PhoenixKitWeb.Components.Core.Modal do
   - `actions` - Optional actions slot, rendered in footer with proper alignment
   """
   attr :show, :boolean, required: true
-  attr :on_close, :string, required: true
+
+  attr :on_close, :any,
+    required: true,
+    doc:
+      "The event pushed when the dialog closes on Escape or a backdrop click: an event name, or `Phoenix.LiveView.JS` commands, which the `PkDialog` hook runs in the browser instead of pushing anything. With commands the dialog needs an explicit `id`, its `phx-value-*` attributes are not sent anywhere, and a `JS.push/2` among them goes to the LiveView unless it names a `target`."
+
   attr :id, :string, default: nil
   attr :max_width, :string, default: "md", values: ~w(sm md lg xl 2xl 3xl 4xl 5xl 6xl 7xl full)
   attr :max_height, :string, default: "70vh"
@@ -110,9 +118,14 @@ defmodule PhoenixKitWeb.Components.Core.Modal do
 
   attr :close_guard, :atom,
     default: :confirm,
-    values: [nil, :confirm, :input],
+    values: [nil, :confirm, :ask, :input],
     doc:
-      "What Esc and the backdrop do while a submittable form (`form[phx-submit]`) inside this dialog holds input the user typed. `:confirm` (the default): the first attempt is refused with a nudge of the box and a second one within a few seconds closes — one stray click or key cannot cost a filled-in form, and nobody is trapped. It keys off real input/change events, so it also covers a `phx-change` form, which the server re-renders with the typed value. `:input` is the strict variant: Esc and the backdrop are no-ops for as long as a field differs from its rendered default, immediately, before the server has heard of the edit — recomputed on every keystroke and every server patch, never latched, so once the server re-renders the form `closeable` is the only authority. `nil` turns both off. Filter/search forms (`phx-change` only, `role=\"search\"`, `type=\"search\"`) never count, and the modal's own buttons are never affected."
+      "What Esc and the backdrop do while a submittable form (`form[phx-submit]`) inside this dialog holds input the user typed. `:confirm` (the default): the first attempt is refused with a nudge of the box and a second one within a few seconds closes — one stray click or key cannot cost a filled-in form, and nobody is trapped. It keys off real input/change events, so it also covers a `phx-change` form, which the server re-renders with the typed value. `:ask` refuses the attempt the same way and opens a confirmation dialog over this one, a `<.confirm_modal>` that lives in the browser only: \"Stay\" (or Esc, or its backdrop) returns to the form, \"Close without saving\" closes this dialog and pushes `on_close` as usual. A dialog that asks counts input in any of its fields except a search field, in a submittable form or not. `:input` is the strict variant: Esc and the backdrop are no-ops for as long as a field differs from its rendered default, immediately, before the server has heard of the edit — recomputed on every keystroke and every server patch, never latched, so once the server re-renders the form `closeable` is the only authority. `nil` turns both off. Filter/search forms (`phx-change` only, `role=\"search\"`, `type=\"search\"`) never count, and the modal's own buttons are never affected."
+
+  attr :unsaved, :boolean,
+    default: false,
+    doc:
+      "The server's word that this dialog holds unsaved data. The `:confirm` and `:ask` guards then act as if a form had been typed into: for a dialog whose changes are made by buttons, or by a `phx-change`-only form, which no keystroke in a submittable form announces. `:input` and `nil` ignore it."
 
   attr :rest, :global,
     doc:
@@ -135,9 +148,10 @@ defmodule PhoenixKitWeb.Components.Core.Modal do
     # on_close would collide, which is rare enough to let the consumer hit
     # and fix by passing an explicit id.
     assigns =
-      assign_new(assigns, :resolved_id, fn ->
-        assigns[:id] || "pk-modal-#{assigns.on_close}"
-      end)
+      assigns
+      |> assign_new(:resolved_id, fn -> assigns[:id] || derived_id(assigns.on_close) end)
+      |> assign(:close_event, if(is_binary(assigns.on_close), do: assigns.on_close))
+      |> assign(:close_js, if(is_struct(assigns.on_close, JS), do: assigns.on_close))
 
     ~H"""
     <%= if @show or @keep_in_dom do %>
@@ -158,9 +172,11 @@ defmodule PhoenixKitWeb.Components.Core.Modal do
         class={if(@placement == :end, do: "modal modal-end", else: "modal")}
         phx-hook="PkDialog"
         data-show={to_string(@show)}
-        data-close-event={@on_close}
+        data-close-event={@close_event}
+        data-close-js={@close_js}
         data-closeable={to_string(@closeable)}
         data-close-guard={@close_guard}
+        data-unsaved={@unsaved && "true"}
         role="dialog"
         aria-modal="true"
         aria-labelledby={"#{@resolved_id}-title"}
@@ -207,7 +223,63 @@ defmodule PhoenixKitWeb.Components.Core.Modal do
           <% end %>
         </div>
       </dialog>
+      <.close_ask :if={@close_guard == :ask} id={@resolved_id} />
     <% end %>
+    """
+  end
+
+  # A dialog with no id of its own is named after its close event. Commands
+  # have no name to borrow.
+  defp derived_id(on_close) when is_binary(on_close), do: "pk-modal-#{on_close}"
+
+  defp derived_id(_commands) do
+    raise ArgumentError,
+          "<.modal> needs an explicit `id` when `on_close` is a `Phoenix.LiveView.JS` command"
+  end
+
+  @doc """
+  The question `close_guard={:ask}` puts over its dialog: "Unsaved changes —
+  the data entered in this window will be lost", with "Stay" and "Close
+  without saving".
+
+  `<.modal>` and `<.resizable_modal>` render it themselves. Call it only for
+  a hand-written `<dialog phx-hook="PkDialog" data-close-guard="ask">`, with
+  that dialog's id, and render it next to that dialog too.
+
+  It is a `<.confirm_modal>` that stays in the document, closed, until the
+  `PkDialog` hook of the guarded dialog opens it, and it never talks to the
+  server: its buttons, and its own Escape and backdrop, dispatch
+  `pk:close-ask-stay` / `pk:close-ask-leave` on the guarded dialog, whose
+  hook does the rest.
+
+  It is rendered next to the guarded dialog rather than inside it, so the
+  placement of that dialog (a drawer, a bottom sheet) does not restyle its
+  box. `phx-update="ignore"`: the server always renders it closed, so without
+  that a patch arriving while it is up would take its `open` attribute and
+  with it the question.
+  """
+  attr :id, :string, required: true, doc: "The id of the dialog being guarded."
+
+  def close_ask(assigns) do
+    ~H"""
+    <div id={"#{@id}-close-ask-root"} class="contents" phx-update="ignore">
+      <.confirm_modal
+        id={"#{@id}-close-ask"}
+        show={false}
+        keep_in_dom
+        on_cancel={JS.dispatch("pk:close-ask-stay", to: ~s([id="#{@id}"]))}
+        on_confirm={JS.dispatch("pk:close-ask-leave", to: ~s([id="#{@id}"]))}
+        actions_class="flex-wrap"
+        title={gettext("Unsaved changes")}
+        title_icon="hero-exclamation-triangle"
+        title_icon_class="w-5 h-5 text-warning"
+        messages={[{:warning, gettext("The data entered in this window will be lost.")}]}
+        prompt=""
+        cancel_text={gettext("Stay")}
+        confirm_text={gettext("Close without saving")}
+        confirm_class="btn btn-warning"
+      />
+    </div>
     """
   end
 
@@ -249,6 +321,10 @@ defmodule PhoenixKitWeb.Components.Core.Modal do
   - `danger` - Shorthand for destructive action styling (default: false)
   - `show_confirm` - Whether to show the confirm button (default: true)
   - `closeable` - Whether modal can be closed via backdrop/escape (default: true)
+  - `keep_in_dom` - Keep the dialog in the document while closed, as `<.modal>` does (default: false)
+
+  `on_confirm` and `on_cancel` also take `Phoenix.LiveView.JS` commands, for a
+  confirmation the browser answers without the server.
 
   ## Slots
 
@@ -315,8 +391,16 @@ defmodule PhoenixKitWeb.Components.Core.Modal do
       </.confirm_modal>
   """
   attr :show, :boolean, required: true
-  attr :on_confirm, :string, default: nil
-  attr :on_cancel, :string, required: true
+
+  attr :on_confirm, :any,
+    default: nil,
+    doc: "An event name, or `Phoenix.LiveView.JS` commands for a dialog the browser answers."
+
+  attr :on_cancel, :any,
+    required: true,
+    doc:
+      "An event name, or `Phoenix.LiveView.JS` commands; also what Escape and the backdrop do. With commands, pass `id`."
+
   attr :title, :string, default: nil
   attr :title_icon, :string, default: nil
   attr :title_icon_class, :string, default: "w-5 h-5 text-primary"
@@ -332,6 +416,14 @@ defmodule PhoenixKitWeb.Components.Core.Modal do
   attr :danger, :boolean, default: false
   attr :show_confirm, :boolean, default: true
   attr :closeable, :boolean, default: true
+
+  attr :keep_in_dom, :boolean,
+    default: false,
+    doc: "As `<.modal>`'s: the dialog stays in the document while closed. Pass `id` with it."
+
+  attr :actions_class, :string,
+    default: nil,
+    doc: "As `<.modal>`'s: `\"flex-wrap\"` lets long button labels wrap on a narrow screen."
 
   attr :id, :string,
     default: nil,
@@ -373,6 +465,8 @@ defmodule PhoenixKitWeb.Components.Core.Modal do
       max_width="md"
       max_height={if length(@messages) > @max_messages, do: "50vh", else: "70vh"}
       closeable={@closeable}
+      keep_in_dom={@keep_in_dom}
+      actions_class={@actions_class}
     >
       <:title>
         <%= if @title_icon do %>
@@ -417,12 +511,18 @@ defmodule PhoenixKitWeb.Components.Core.Modal do
       </div>
 
       <:actions>
-        <button type="button" class="btn btn-ghost" phx-click={@on_cancel}>
+        <button
+          type="button"
+          id={@id && "#{@id}-cancel"}
+          class="btn btn-ghost"
+          phx-click={@on_cancel}
+        >
           {@cancel_button_text}
         </button>
         <%= if @show_confirm do %>
           <button
             type="button"
+            id={@id && "#{@id}-confirm"}
             class={[@computed_confirm_class, (@confirm_disabled || @loading) && "btn-disabled"]}
             phx-click={@on_confirm}
             phx-disable-with={@confirm_button_text}

@@ -29714,3 +29714,13 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "Confirm your email address before accepting this invitation."
 msgstr ""
+
+#: lib/phoenix_kit_web/components/core/modal.ex:279
+#, elixir-autogen, elixir-format
+msgid "Close without saving"
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/modal.ex:276
+#, elixir-autogen, elixir-format
+msgid "The data entered in this window will be lost."
+msgstr ""
