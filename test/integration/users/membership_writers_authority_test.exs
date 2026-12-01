@@ -178,6 +178,17 @@ defmodule PhoenixKit.Integration.Users.MembershipWritersAuthorityTest do
       assert Invitations.list_pending_for_email(ctx.person.email) == []
     end
 
+    test "records only the administrator whose session authorized the invitation", ctx do
+      {_actor, other_admin} = F.admin_actor()
+
+      assert {:error, :forbidden} =
+               Invitations.create_invitation(ctx.org, ctx.person.email, other_admin,
+                 actor: ctx.admin
+               )
+
+      assert Invitations.list_pending_for_email(ctx.person.email) == []
+    end
+
     test "refuses a target that cannot take members", ctx do
       for target <- [managed_org(), inactive_org(), F.person()] do
         assert {:error, _} = invite(ctx, target, ctx.admin)

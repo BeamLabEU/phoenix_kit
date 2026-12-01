@@ -367,31 +367,33 @@ defmodule PhoenixKitWeb.Users.UserForm do
   # `users` permission opens this page, but only an Owner or Admin changes who
   # belongs to an organization, whatever the page offered to click.
   def handle_event("add_member", %{"member_uuid" => member_uuid}, socket) do
-    case Auth.set_organization(Auth.get_user!(member_uuid), socket.assigns.user.uuid,
-           actor: socket.assigns.manager_actor
-         ) do
-      {:ok, _} ->
-        socket =
-          socket
-          |> assign(
-            :organization_members,
-            Auth.list_organization_members(socket.assigns.user.uuid)
-          )
-          |> assign(
-            :available_members,
-            Auth.list_available_members_for_organization(socket.assigns.user.uuid)
-          )
-          |> put_flash(:info, gettext("Member added to organization"))
+    with %Auth.User{} = person <-
+           Enum.find(socket.assigns.available_members, &(&1.uuid == member_uuid)),
+         {:ok, _} <-
+           Auth.set_organization(person, socket.assigns.user.uuid,
+             actor: socket.assigns.manager_actor
+           ) do
+      socket =
+        socket
+        |> assign(
+          :organization_members,
+          Auth.list_organization_members(socket.assigns.user.uuid)
+        )
+        |> assign(
+          :available_members,
+          Auth.list_available_members_for_organization(socket.assigns.user.uuid)
+        )
+        |> put_flash(:info, gettext("Member added to organization"))
 
-        {:noreply, socket}
-
+      {:noreply, socket}
+    else
       {:error, :forbidden} ->
         {:noreply, deny_membership_action(socket)}
 
       {:error, reason} when is_binary(reason) ->
         {:noreply, put_flash(socket, :error, reason)}
 
-      {:error, _} ->
+      _ ->
         {:noreply, put_flash(socket, :error, gettext("Failed to add member"))}
     end
   end

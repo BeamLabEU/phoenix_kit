@@ -93,35 +93,43 @@ defmodule PhoenixKit.Users.Invitations do
         ManagerInvitations.create(organization.uuid, email, actor, link_opts)
 
       :member ->
-        with :ok <- authorize_member_invitation(organization, Keyword.fetch(opts, :actor)) do
-          create_member_invitation(organization, email, invited_by_user(actor))
-        end
+        create_member_invitation(organization, email, actor, Keyword.fetch(opts, :actor))
 
       _ ->
         {:error, :invalid_kind}
     end
   end
 
-  defp invited_by_user(%User{} = user), do: user
-  defp invited_by_user(_), do: nil
-
-  defp authorize_member_invitation(_organization, :error), do: :ok
-
-  defp authorize_member_invitation(%User{uuid: uuid}, {:ok, actor}) do
-    repo = RepoHelper.repo()
-
+  defp create_member_invitation(org, email, %User{} = inviter, actor) do
     result =
-      repo.transaction(fn ->
-        Locks.users!([Actor.person_uuid(actor)], "FOR KEY SHARE")
-        actor |> Actor.admin() |> Locks.value!()
+      RepoHelper.repo().transaction(fn ->
+        authorize_member_invitation!(org, inviter, actor)
 
-        (uuid && Auth.get_user(uuid)) |> Auth.check_member_target() |> Locks.value!()
+        case insert_member_invitation(org, email, inviter) do
+          {:ok, invitation, token} -> {invitation, token}
+          {:error, reason} -> RepoHelper.repo().rollback(reason)
+        end
       end)
 
-    with {:ok, :ok} <- result, do: :ok
+    with {:ok, {invitation, token}} <- result do
+      maybe_send_invitation_email(invitation, org, token)
+      {:ok, invitation, token}
+    end
   end
 
-  defp create_member_invitation(organization, email, %User{} = invited_by) do
+  defp create_member_invitation(_, _, _, _), do: {:error, :forbidden}
+
+  defp authorize_member_invitation!(_org, _inviter, :error), do: :ok
+
+  defp authorize_member_invitation!(org, inviter, {:ok, actor}) do
+    target = Locks.organization!(org.uuid)
+    Locks.users!([Actor.person_uuid(actor)], "FOR KEY SHARE")
+    authority = actor |> Actor.admin() |> Locks.value!()
+    if authority.person_uuid != inviter.uuid, do: RepoHelper.repo().rollback(:forbidden)
+    target |> Auth.check_member_target() |> Locks.value!()
+  end
+
+  defp insert_member_invitation(organization, email, invited_by) do
     with :ok <- validate_inviter(invited_by.uuid),
          :ok <- validate_invitation_allowed(organization, email) do
       raw_token = :crypto.strong_rand_bytes(32)
@@ -146,7 +154,6 @@ defmodule PhoenixKit.Users.Invitations do
 
       case repo.insert(changeset) do
         {:ok, invitation} ->
-          maybe_send_invitation_email(invitation, organization, encoded_token)
           {:ok, invitation, encoded_token}
 
         {:error, changeset} ->
@@ -154,8 +161,6 @@ defmodule PhoenixKit.Users.Invitations do
       end
     end
   end
-
-  defp create_member_invitation(_, _, _), do: {:error, :forbidden}
 
   @doc """
   Lists member invitations (or `kind: :manager`), ordered by most recent first.
@@ -261,17 +266,10 @@ defmodule PhoenixKit.Users.Invitations do
     end
   end
 
-  # Judged twice. First without locks, so that a refusal changes nothing and the
-  # admission is recorded only for an acceptance that can go ahead; then in the
-  # transaction, on the locked rows, which is what decides.
   defp accept_member_invitation(invitation, user, opts) do
     repo = RepoHelper.repo()
-    current = Auth.get_user(user.uuid)
-    invitee = if current, do: User.put_session_fields(current, user), else: user
 
-    with :ok <- validate_member_acceptance(invitation, invitee, opts),
-         :ok <- record_admission(user),
-         {:ok, {_invitation, member}} = accepted <-
+    with {:ok, {_invitation, member}} = accepted <-
            repo.transaction(fn -> do_accept_invitation(repo, invitation, user, opts) end) do
       ScopeNotifier.broadcast_account_changed(member.uuid)
       accepted
@@ -364,19 +362,22 @@ defmodule PhoenixKit.Users.Invitations do
   #
   # Only enforced while invite-only is actually on. Failing an organization
   # invitation because a referral bookkeeping write hiccuped, on an install with
-  # no referral gate at all, would be absurd. `mark_satisfied/2` is idempotent,
-  # so writing it early costs nothing when the acceptance then fails on its own.
+  # no referral gate at all, would be absurd. The mark and acceptance commit together.
   @doc false
   def record_admission(user) do
+    with {:ok, _marked} <- admitted_user(user), do: :ok
+  end
+
+  defp admitted_user(user) do
     case Referrals.mark_satisfied(user, "invitation") do
-      {:ok, _user} ->
-        :ok
+      {:ok, marked} ->
+        {:ok, User.put_session_fields(marked, user)}
 
       {:error, reason} ->
         if Referrals.access_required?() do
           {:error, {:could_not_record_admission, reason}}
         else
-          :ok
+          {:ok, user}
         end
     end
   end
@@ -402,6 +403,7 @@ defmodule PhoenixKit.Users.Invitations do
       ) || repo.rollback(:not_found)
 
     locked |> validate_member_acceptance(invitee, opts) |> Locks.value!()
+    invitee = invitee |> admitted_user() |> Locks.value!()
 
     accepted =
       locked |> OrganizationInvitation.accept_changeset() |> repo.update() |> Locks.value!()
@@ -427,20 +429,8 @@ defmodule PhoenixKit.Users.Invitations do
       nil ->
         {:error, :not_found}
 
-      %OrganizationInvitation{kind: :manager} = invitation ->
+      %OrganizationInvitation{} = invitation ->
         ManagerInvitations.decline(invitation, user)
-
-      %OrganizationInvitation{status: :pending} = invitation ->
-        if invitee?(invitation, user) do
-          invitation
-          |> OrganizationInvitation.decline_changeset()
-          |> repo.update()
-        else
-          {:error, :not_invitee}
-        end
-
-      %OrganizationInvitation{} ->
-        {:error, :not_pending}
     end
   end
 
@@ -466,21 +456,29 @@ defmodule PhoenixKit.Users.Invitations do
   def cancel_invitation(invitation_uuid) do
     repo = RepoHelper.repo()
 
-    case repo.get(OrganizationInvitation, invitation_uuid) do
-      nil ->
-        {:error, :not_found}
+    repo.transaction(fn ->
+      case repo.one(
+             from(i in OrganizationInvitation,
+               where: i.uuid == ^invitation_uuid,
+               lock: "FOR UPDATE"
+             )
+           ) do
+        nil ->
+          repo.rollback(:not_found)
 
-      %{kind: :manager} ->
-        {:error, :forbidden}
+        %{kind: :manager} ->
+          repo.rollback(:forbidden)
 
-      %{status: :pending} = invitation ->
-        invitation
-        |> OrganizationInvitation.cancel_changeset()
-        |> repo.update()
+        %{status: :pending} = invitation ->
+          invitation
+          |> OrganizationInvitation.cancel_changeset()
+          |> repo.update()
+          |> Locks.value!()
 
-      _other ->
-        {:error, :not_pending}
-    end
+        _ ->
+          repo.rollback(:not_pending)
+      end
+    end)
   end
 
   @doc "Cancels an invitation only within the organization and a live authorized browser."

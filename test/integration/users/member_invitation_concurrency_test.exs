@@ -13,6 +13,7 @@ defmodule PhoenixKit.Users.MemberInvitationConcurrencyTest do
   alias PhoenixKit.Users.Auth.User
   alias PhoenixKit.Users.Invitations
   alias PhoenixKit.Users.OrganizationInvitation
+  alias PhoenixKit.Users.Referrals
 
   @moduletag :integration
   @moduletag timeout: 30_000
@@ -52,7 +53,18 @@ defmodule PhoenixKit.Users.MemberInvitationConcurrencyTest do
       release(first)
       assert {:error, :not_pending} = Task.await(second, 5_000)
       assert Repo.get!(User, s.person.uuid).organization_uuid == nil
+      refute Referrals.marked_satisfied?(Repo.get!(User, s.person.uuid))
       refute Repo.get!(OrganizationInvitation, s.invitation.uuid).status == :accepted
+    end
+
+    test "#{withdrawal} waiting for acceptance preserves the accepted invitation", s do
+      first = hold(fn -> Invitations.accept_invitation_by_uuid(s.invitation.uuid, s.person) end)
+      second = blocked(fn -> withdraw(unquote(withdrawal), s) end)
+      release(first)
+
+      assert {:error, :not_pending} = Task.await(second, 5_000)
+      assert Repo.get!(OrganizationInvitation, s.invitation.uuid).status == :accepted
+      assert Repo.get!(User, s.person.uuid).organization_uuid == s.invitation.organization_uuid
     end
   end
 

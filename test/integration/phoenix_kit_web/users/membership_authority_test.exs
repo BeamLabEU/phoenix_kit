@@ -114,6 +114,12 @@ defmodule PhoenixKitWeb.Users.MembershipAuthorityTest do
     end
   end
 
+  test "an unavailable member leaves the form open", ctx do
+    view = form_of(ctx.admin, ctx.org)
+    assert render_submit(view, "add_member", %{"member_uuid" => ""}) =~ "Failed to add member"
+    assert tie(ctx.person) == nil
+  end
+
   test "the Owner adds a member too", ctx do
     owner = AuthCtx.get_user_by_email("seed-owner@phoenixkit.test")
 
