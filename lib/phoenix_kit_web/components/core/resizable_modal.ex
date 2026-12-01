@@ -38,7 +38,7 @@ defmodule PhoenixKitWeb.Components.Core.ResizableModal do
 
   use Phoenix.Component
 
-  import PhoenixKitWeb.Components.Core.Modal, only: [max_width_class: 1]
+  import PhoenixKitWeb.Components.Core.Modal, only: [close_ask: 1, max_width_class: 1]
 
   @doc """
   Renders a modal dialog whose box can be resized by its edges and corners.
@@ -48,7 +48,7 @@ defmodule PhoenixKitWeb.Components.Core.ResizableModal do
   """
   attr :id, :string, required: true, doc: "Page-unique; also the name the size is kept under."
   attr :show, :boolean, required: true
-  attr :on_close, :string, required: true
+  attr :on_close, :string, required: true, doc: "An event name (commands are `<.modal>`'s only)."
 
   attr :max_width, :string,
     default: "2xl",
@@ -70,7 +70,8 @@ defmodule PhoenixKitWeb.Components.Core.ResizableModal do
   attr :class, :string, default: ""
   attr :actions_class, :string, default: nil
   attr :closeable, :boolean, default: true
-  attr :close_guard, :atom, default: :confirm, values: [nil, :confirm, :input]
+  attr :close_guard, :atom, default: :confirm, values: [nil, :confirm, :ask, :input]
+  attr :unsaved, :boolean, default: false
   attr :keep_in_dom, :boolean, default: false
   attr :rest, :global
 
@@ -91,6 +92,7 @@ defmodule PhoenixKitWeb.Components.Core.ResizableModal do
         data-close-event={@on_close}
         data-closeable={to_string(@closeable)}
         data-close-guard={@close_guard}
+        data-unsaved={@unsaved && "true"}
         role="dialog"
         aria-modal="true"
         aria-labelledby={"#{@id}-title"}
@@ -151,6 +153,7 @@ defmodule PhoenixKitWeb.Components.Core.ResizableModal do
           </div>
         </div>
       </dialog>
+      <.close_ask :if={@close_guard == :ask} id={@id} />
     <% end %>
     """
   end

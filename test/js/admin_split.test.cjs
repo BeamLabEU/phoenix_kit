@@ -247,7 +247,12 @@ test("a size budget keeps the public file public", () => {
   // resize; the upload editor's loading lock, flip-aware turn, encode-failure
   // message and multi-file hand-over; the draft keeping only edited fields.
   // 401 898 B, so 400 KiB = 409 600 B leaves ~7.5 KB).
-  assert.ok(publicBytes < 400 * 1024, "phoenix_kit.js is " + publicBytes + " bytes");
+  // -> 408 (PkDialog's `data-close-guard="ask"`, ~9.8 KB with its notes: the
+  // question a dialog puts over itself before unsaved data is lost, Escape
+  // caught on keydown, `data-unsaved`, `data-close-js` and `data-show="client"`;
+  // PkDialog is public, `<.modal>` renders on any page. 412 605 B, so
+  // 408 KiB = 417 792 B leaves ~5 KB).
+  assert.ok(publicBytes < 408 * 1024, "phoenix_kit.js is " + publicBytes + " bytes");
   assert.ok(adminBytes > publicBytes / 2, "the admin file is where the weight went");
 });
 

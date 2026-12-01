@@ -29683,3 +29683,13 @@ msgstr "Kein Gesamtlimit"
 #, elixir-autogen, elixir-format
 msgid "Theme"
 msgstr "Design"
+
+#: lib/phoenix_kit_web/components/core/modal.ex:278
+#, elixir-autogen, elixir-format
+msgid "Close without saving"
+msgstr "Ohne Speichern schließen"
+
+#: lib/phoenix_kit_web/components/core/modal.ex:275
+#, elixir-autogen, elixir-format
+msgid "The data entered in this window will be lost."
+msgstr "Die in diesem Fenster eingegebenen Daten gehen verloren."

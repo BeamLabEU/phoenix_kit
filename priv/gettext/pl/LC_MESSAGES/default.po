@@ -29767,3 +29767,13 @@ msgstr "Bez łącznego limitu"
 #, elixir-autogen, elixir-format
 msgid "Theme"
 msgstr "Motyw"
+
+#: lib/phoenix_kit_web/components/core/modal.ex:278
+#, elixir-autogen, elixir-format
+msgid "Close without saving"
+msgstr "Zamknij bez zapisywania"
+
+#: lib/phoenix_kit_web/components/core/modal.ex:275
+#, elixir-autogen, elixir-format
+msgid "The data entered in this window will be lost."
+msgstr "Dane wprowadzone w tym oknie zostaną utracone."

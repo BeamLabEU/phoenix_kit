@@ -29703,3 +29703,13 @@ msgstr "无总限制"
 #, elixir-autogen, elixir-format
 msgid "Theme"
 msgstr "主题"
+
+#: lib/phoenix_kit_web/components/core/modal.ex:278
+#, elixir-autogen, elixir-format
+msgid "Close without saving"
+msgstr "不保存并关闭"
+
+#: lib/phoenix_kit_web/components/core/modal.ex:275
+#, elixir-autogen, elixir-format
+msgid "The data entered in this window will be lost."
+msgstr "在此窗口中输入的数据将会丢失。"

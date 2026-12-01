@@ -29693,3 +29693,13 @@ msgstr "Kogupiirangut pole"
 #, elixir-autogen, elixir-format
 msgid "Theme"
 msgstr "Teema"
+
+#: lib/phoenix_kit_web/components/core/modal.ex:278
+#, elixir-autogen, elixir-format
+msgid "Close without saving"
+msgstr "Sulge salvestamata"
+
+#: lib/phoenix_kit_web/components/core/modal.ex:275
+#, elixir-autogen, elixir-format
+msgid "The data entered in this window will be lost."
+msgstr "Sellesse aknasse sisestatud andmed lähevad kaotsi."

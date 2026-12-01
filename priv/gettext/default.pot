@@ -29674,3 +29674,13 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "Theme"
 msgstr ""
+
+#: lib/phoenix_kit_web/components/core/modal.ex:278
+#, elixir-autogen, elixir-format
+msgid "Close without saving"
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/modal.ex:275
+#, elixir-autogen, elixir-format
+msgid "The data entered in this window will be lost."
+msgstr ""
