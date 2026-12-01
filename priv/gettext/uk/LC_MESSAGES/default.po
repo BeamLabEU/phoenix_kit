@@ -7079,6 +7079,49 @@ msgstr[0] "Перемістити %{count} елемент до папки"
 msgstr[1] "Перемістити %{count} елементи до папки"
 msgstr[2] "Перемістити %{count} елементів до папки"
 
+#: lib/phoenix_kit_web/components/media_browser/grid_view.html.heex
+#: lib/phoenix_kit_web/components/media_browser/header.html.heex
+#: lib/phoenix_kit_web/components/media_browser/list_view.html.heex
+#, elixir-autogen, elixir-format
+msgid "Duplicate"
+msgstr "Дублювати"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Duplicate %{count} file to folder"
+msgid_plural "Duplicate %{count} files to folder"
+msgstr[0] "Дублювати %{count} файл у папку"
+msgstr[1] "Дублювати %{count} файли у папку"
+msgstr[2] "Дублювати %{count} файлів у папку"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Nothing is copied: the folder gets a link to the same file. Deleting from that folder removes only the link."
+msgstr "Нічого не копіюється: у папці з'являється посилання на той самий файл. Видалення з цієї папки прибирає лише посилання."
+
+#: lib/phoenix_kit_web/components/media_browser.ex
+#, elixir-autogen, elixir-format
+msgid "%{count} file duplicated as a link"
+msgid_plural "%{count} files duplicated as links"
+msgstr[0] "%{count} файл продубльовано посиланням"
+msgstr[1] "%{count} файли продубльовано посиланнями"
+msgstr[2] "%{count} файлів продубльовано посиланнями"
+
+#: lib/phoenix_kit_web/components/media_browser.ex
+#, elixir-autogen, elixir-format
+msgid "already in that folder: %{count}"
+msgstr "вже в цій папці: %{count}"
+
+#: lib/phoenix_kit_web/components/media_browser.ex
+#, elixir-autogen, elixir-format
+msgid "not duplicated: %{count}"
+msgstr "не продубльовано: %{count}"
+
+#: lib/phoenix_kit_web/components/media_browser.ex
+#, elixir-autogen, elixir-format
+msgid "Nothing was duplicated"
+msgstr "Нічого не продубльовано"
+
 #: lib/phoenix_kit_web/components/media_browser/grid_view.html.heex:551
 #: lib/phoenix_kit_web/components/media_browser/helpers.ex:765
 #: lib/phoenix_kit_web/components/media_browser/list_view.html.heex:553

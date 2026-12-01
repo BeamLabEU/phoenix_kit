@@ -166,6 +166,20 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
     action stays refused under `folder_actions: false`. `readonly` still takes
     it all away. The move is a mouse drag: a touch screen has no drag, so a
     picker on one has no move.
+  - `allow_link` (default `false`; never in a picker) — adds "Duplicate" to
+    a file's menu and to the selection bar. It opens the move dialog's folder
+    tree, and the folder picked there gets a link to the same file (a
+    `FolderLink`, as a content-duplicate upload makes): nothing is copied,
+    the file stays in its home folder, and removing it from the new folder
+    later removes only the link (`Storage.remove_file_from_folder/2`). Files
+    only — folders in a selection are left as they are — and only inside the
+    scope: the target is a live folder of the scope (the scope folder itself
+    at its top level; an unscoped browser has no top-level target, a link
+    needs a folder), and each file must be shown in the scope. A file with no
+    home folder is not linked (the folder would become its home, not hold a
+    link), nor is a trashed or system-managed one. The flash counts what was
+    linked, what was already there and what was not duplicated. `readonly`
+    and `folder_actions: false` take it away.
   - `subtree_toggle` (default `false`; a picker only) — puts an "Include
     subfolders" switch in the picker's bar. Off, the picker lists the folder
     it stands in, as it always did. On, it lists the files of that folder AND
@@ -737,6 +751,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
       |> assign_new(:comments, fn -> true end)
       |> assign_new(:show_path, fn -> true end)
       |> assign_new(:allow_move, fn -> false end)
+      |> assign_new(:allow_link, fn -> false end)
       |> assign_new(:subtree_toggle, fn -> false end)
       # The removal guard (see the moduledoc's "Removal guard"): `nil` takes
       # the module configured for every browser, a module overrides it,
@@ -870,6 +885,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
     |> assign(:picker, socket.assigns.picker == true)
     |> assign(:folder_actions, socket.assigns.folder_actions != false)
     |> assign(:allow_move, socket.assigns.picker == true and socket.assigns.allow_move == true)
+    |> assign(:allow_link, socket.assigns.picker != true and socket.assigns.allow_link == true)
     |> assign(
       :subtree_toggle,
       socket.assigns.picker == true and socket.assigns.subtree_toggle == true
@@ -2512,6 +2528,9 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
     # the fly-out only plays on an explicit open click.
     |> assign(:just_opened_stack, nil)
     |> assign(:show_move_modal, false)
+    # What the Move dialog's tree does with the folder clicked: `:move` the
+    # selection there, or `:link` its files into it (`allow_link`).
+    |> assign(:move_action, :move)
     # New-folder modal: the typed name plus the default placeholder
     # ("untitled" / "untitled N") shown when left blank.
     |> assign(:show_new_folder_modal, false)
@@ -3072,14 +3091,14 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
   @write_events ~w(
     change_folder_color delete_all_orphaned delete_file delete_folder delete_selected
     discard_all_uploads discard_upload empty_trash folder_description_input folder_header_input long_press_select
-    move_file_to_folder move_folder_to_folder move_picked_to_folder move_selected_to_folder
+    link_selected_to_folder move_file_to_folder move_folder_to_folder move_picked_to_folder move_selected_to_folder
     new_folder_input
     open_cover_picker open_image_editor open_logo_picker open_new_folder_modal
-    prepare_move_file prepare_move_folder remove_folder_cover remove_folder_logo
+    prepare_link_file prepare_move_file prepare_move_folder remove_folder_cover remove_folder_logo
     rename_folder rename_folder_input restore_file restore_folder restore_selected
     retry_all_uploads retry_upload rotate_file save_folder_description
-    save_folder_header box_select select_all set_featured set_header_size show_move_modal show_upload
-    start_edit_folder_description start_edit_folder_header start_rename_folder
+    save_folder_header box_select select_all set_featured set_header_size show_link_modal
+    show_move_modal show_upload start_edit_folder_description start_edit_folder_header start_rename_folder
     removal_confirm removal_release submit_new_folder toggle_header_option toggle_move_folder toggle_select
     toggle_select_folder toggle_select_mode toggle_upload trash_file trash_folder
     unset_featured
@@ -3089,7 +3108,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
   def write_events, do: @write_events
 
   # The actions that work on the selection, not on what their params name.
-  @selection_events ~w(delete_selected move_selected_to_folder restore_selected)
+  @selection_events ~w(delete_selected link_selected_to_folder move_selected_to_folder restore_selected)
 
   # The actions that work on every file of the view at once.
   @every_file_events ~w(empty_trash delete_all_orphaned)
@@ -3130,6 +3149,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
     move_folder_to_folder prepare_move_folder move_file_to_folder prepare_move_file
     show_move_modal toggle_move_folder move_selected_to_folder toggle_select_folder
     toggle_trash_filter empty_trash restore_file restore_selected
+    prepare_link_file show_link_modal link_selected_to_folder
   )
 
   @doc false
@@ -3164,6 +3184,13 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
 
   @doc false
   def picker_file_write_events, do: @picker_file_write_events
+
+  # "Duplicate" (`allow_link`): open the folder tree for one file or for the
+  # selection, and link the files into the folder picked there.
+  @link_events ~w(prepare_link_file show_link_modal link_selected_to_folder)
+
+  @doc false
+  def link_events, do: @link_events
 
   # A host may keep its browser open while membership changes in another tab.
   # Recheck before reads and writes rather than trusting cached readonly/role
@@ -3206,6 +3233,14 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
   def handle_event(event, _params, socket)
       when event in @picker_file_write_events and socket.assigns.picker == true do
     {:noreply, log_refused(socket, event, "the browser is a picker")}
+  end
+
+  # "Duplicate" is the host's opt-in (`allow_link`), never a picker's: the
+  # markup offers it only then, and a forged event is refused here.
+  def handle_event(event, _params, socket)
+      when event in @link_events and
+             (not is_map_key(socket.assigns, :allow_link) or socket.assigns.allow_link != true) do
+    {:noreply, log_refused(socket, event, "duplicating is off")}
   end
 
   def handle_event(event, _params, socket)
@@ -4832,6 +4867,72 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
      )
      |> reload_folder_lists()
      |> reload_current_page()}
+  end
+
+  # "Duplicate" (`allow_link`) from a file's menu: that file alone, as Move
+  # from the menu takes it.
+  def handle_event("prepare_link_file", _params, socket)
+      when socket.assigns.readonly == true do
+    {:noreply, log_readonly_blocked(socket, "prepare_link_file")}
+  end
+
+  def handle_event("prepare_link_file", %{"file-uuid" => file_uuid}, socket) do
+    {:noreply,
+     socket
+     |> assign(:selected_files, MapSet.new([file_uuid]))
+     |> assign(:selected_folders, MapSet.new())
+     |> open_link_modal()}
+  end
+
+  # "Duplicate" for the selection: its files (folders are not linked).
+  def handle_event("show_link_modal", _params, socket)
+      when socket.assigns.readonly == true do
+    {:noreply, log_readonly_blocked(socket, "show_link_modal")}
+  end
+
+  def handle_event("show_link_modal", _params, socket) do
+    if MapSet.size(socket.assigns.selected_files) > 0,
+      do: {:noreply, open_link_modal(socket)},
+      else: {:noreply, socket}
+  end
+
+  def handle_event("link_selected_to_folder", _params, socket)
+      when socket.assigns.readonly == true do
+    {:noreply, log_readonly_blocked(socket, "link_selected_to_folder")}
+  end
+
+  # Each selected file gets a link in the folder picked. The target is a live
+  # folder of the scope — the top level of a scoped browser is the scope folder;
+  # an unscoped one has no top-level target, since a link needs a folder — and
+  # every file must be shown in the scope: a selection is client state, and a
+  # file from outside would otherwise be brought into it. What a file gets is
+  # `link_file_into/3`'s to say; the flash counts all three outcomes.
+  def handle_event("link_selected_to_folder", %{"folder-uuid" => folder_uuid}, socket) do
+    scope = scope_folder_id(socket)
+    {files, _folders} = shown_selection(socket)
+
+    {socket, results} =
+      case link_target(folder_uuid, scope) do
+        {:ok, target} ->
+          shown = files_shown_in_scope(files, scope)
+          {socket, Enum.map(files, &link_file_into(&1, target, shown))}
+
+        :error ->
+          {log_refused(socket, "link_selected_to_folder", "not a live folder of the scope"), []}
+      end
+
+    counts = Enum.frequencies(results)
+
+    socket =
+      socket
+      |> assign(:select_mode, false)
+      |> assign(:selected_files, MapSet.new())
+      |> assign(:selected_folders, MapSet.new())
+      |> assign(:show_move_modal, false)
+      |> assign(:move_action, :move)
+      |> put_link_flash(counts)
+
+    {:noreply, socket |> reload_folder_lists() |> reload_current_page()}
   end
 
   def handle_event("delete_selected", _params, socket)
@@ -6712,7 +6813,104 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
   defp open_move_modal(socket) do
     socket
     |> assign(:show_move_modal, true)
+    |> assign(:move_action, :move)
     |> assign(:move_expanded, socket.assigns.expanded_folders)
+  end
+
+  # The same dialog and tree for "Duplicate" (`allow_link`).
+  defp open_link_modal(socket) do
+    socket
+    |> open_move_modal()
+    |> assign(:move_action, :link)
+  end
+
+  # The folder "Duplicate" links into: a live folder inside the scope, named by
+  # a well-formed uuid ("" is the top level, which only a scoped browser has).
+  defp link_target("", scope) when is_binary(scope), do: link_target(scope, scope)
+
+  defp link_target(folder_uuid, scope) when is_binary(folder_uuid) do
+    with {:ok, uuid} <- Ecto.UUID.cast(folder_uuid),
+         true <- Storage.within_scope?(uuid, scope),
+         %Storage.Folder{trashed_at: nil} <- Storage.get_folder(uuid) do
+      {:ok, uuid}
+    else
+      _ -> :error
+    end
+  end
+
+  defp link_target(_folder_uuid, _scope), do: :error
+
+  # The files of a selection that are shown in the scope: homed in it, or
+  # linked into one of its live folders. Everything is, with no scope. The
+  # scope's tree is walked once and the links read in one query.
+  defp files_shown_in_scope(files, nil), do: MapSet.new(files, &to_string(&1.uuid))
+
+  defp files_shown_in_scope(files, scope) do
+    subtree = scope |> Storage.folder_subtree_uuids(live: true) |> MapSet.new(&to_string/1)
+
+    linked =
+      files
+      |> Enum.map(& &1.uuid)
+      |> Storage.folder_links_among(MapSet.to_list(subtree))
+      |> MapSet.new(fn {file_uuid, _folder_uuid} -> to_string(file_uuid) end)
+
+    for file <- files,
+        uuid = to_string(file.uuid),
+        (not is_nil(file.folder_uuid) and to_string(file.folder_uuid) in subtree) or
+          uuid in linked,
+        into: MapSet.new(),
+        do: uuid
+  end
+
+  # One file of "Duplicate": `:linked`, `:already_there` or `:failed`.
+  #
+  # A file with no home folder is refused: `attach_file_to_folder/3` would adopt
+  # it — the target becomes its home and no link is made — so "removing the
+  # duplicate" there would trash the only file. So is a system-managed file (an
+  # edited image's hidden original, a tile chunk), which no listing shows.
+  defp link_file_into(file, target, shown) do
+    cond do
+      file.status == "trashed" or file.system_managed == true or is_nil(file.folder_uuid) or
+          to_string(file.uuid) not in shown ->
+        :failed
+
+      to_string(file.folder_uuid) == target or
+          not is_nil(Storage.folder_link(target, to_string(file.uuid))) ->
+        :already_there
+
+      true ->
+        case Storage.attach_file_to_folder(file, target) do
+          {:ok, _} -> :linked
+          _ -> :failed
+        end
+    end
+  end
+
+  # What "Duplicate" did, every outcome counted: an error only when nothing
+  # was linked and something failed (or there was nothing to link).
+  defp put_link_flash(socket, counts) do
+    linked = Map.get(counts, :linked, 0)
+    already = Map.get(counts, :already_there, 0)
+    failed = Map.get(counts, :failed, 0)
+
+    parts =
+      [
+        linked > 0 &&
+          ngettext(
+            "%{count} file duplicated as a link",
+            "%{count} files duplicated as links",
+            linked
+          ),
+        already > 0 && gettext("already in that folder: %{count}", count: already),
+        failed > 0 && gettext("not duplicated: %{count}", count: failed)
+      ]
+      |> Enum.filter(& &1)
+
+    cond do
+      parts == [] -> put_flash(socket, :error, gettext("Nothing was duplicated"))
+      linked == 0 and failed > 0 -> put_flash(socket, :error, Enum.join(parts, "; "))
+      true -> put_flash(socket, :info, Enum.join(parts, "; "))
+    end
   end
 
   defp current_folder_uuid(socket) do
@@ -7771,6 +7969,9 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
   # action.
   defp acted_on_folders(event, params, _socket) when event in @folder_content_events,
     do: params |> Map.take(["folder_uuid", "id"]) |> Map.values() |> param_uuids([])
+
+  # "Duplicate" links the selection's files and leaves its folders as they are.
+  defp acted_on_folders("link_selected_to_folder", _params, _socket), do: []
 
   defp acted_on_folders(event, _params, socket) when event in @selection_events,
     do: Enum.to_list(socket.assigns[:selected_folders] || [])

@@ -1,0 +1,677 @@
+defmodule PhoenixKitWeb.Components.MediaBrowserLinkTest do
+  @moduledoc """
+  `allow_link` on the media browser: "Duplicate" in a file's menu and in the
+  selection bar opens the move dialog's folder tree, and the folder picked
+  gets a link to the same file. Nothing is copied and the file keeps its home
+  folder; removing it from the new folder removes only the link.
+
+  Without the attribute the browser is as before: no control, and the events
+  are refused. A picker never has it. Links are made inside the scope only,
+  for the files the browser shows, and never for a trashed file.
+  """
+
+  use PhoenixKitWeb.ConnCase, async: false
+
+  import Ecto.Query
+  import ExUnit.CaptureLog
+
+  alias PhoenixKit.Modules.Storage
+  alias PhoenixKit.Modules.Storage.File, as: StorageFile
+  alias PhoenixKit.Modules.Storage.FolderLink
+  alias PhoenixKit.Users.Auth
+  alias PhoenixKitWeb.Components.MediaBrowser
+
+  @buckets_cache :phoenix_kit_buckets_cache
+
+  defmodule Host do
+    @moduledoc false
+    use Phoenix.LiveView
+    import Plug.Conn, only: []
+
+    alias PhoenixKitWeb.Components.MediaBrowser
+
+    def mount(_params, session, socket) do
+      {:ok,
+       socket
+       |> assign(:phoenix_kit_current_user, session["user"])
+       |> MediaBrowser.setup_uploads()
+       |> assign(scope: session["scope"], opts: session["opts"] || %{})}
+    end
+
+    def render(assigns) do
+      ~H"""
+      <div>
+        <.live_component
+          module={MediaBrowser}
+          id="files"
+          scope_folder_id={@scope}
+          picker={Map.get(@opts, :picker, false)}
+          allow_link={Map.get(@opts, :allow_link, false)}
+          folder_actions={Map.get(@opts, :folder_actions, true)}
+          readonly={Map.get(@opts, :readonly, false)}
+          own_files_only={@opts[:own_files_only]}
+          viewer_uuid={@opts[:viewer_uuid]}
+          parent_uploads={@uploads}
+          phoenix_kit_current_user={@phoenix_kit_current_user}
+        />
+      </div>
+      """
+    end
+
+    def handle_event("validate", _params, socket), do: {:noreply, socket}
+
+    def handle_info({MediaBrowser, _, _} = msg, socket),
+      do: MediaBrowser.handle_parent_info(msg, socket)
+
+    def handle_info(_msg, socket), do: {:noreply, socket}
+  end
+
+  setup do
+    :persistent_term.erase(@buckets_cache)
+    n = System.unique_integer([:positive])
+    root = Path.join(System.tmp_dir!(), "pk_link_#{n}")
+
+    {:ok, _bucket} =
+      Storage.create_bucket(%{
+        name: "link-#{n}",
+        provider: "local",
+        endpoint: root,
+        enabled: true,
+        priority: 0
+      })
+
+    start_supervised!(
+      {Oban, name: Oban, repo: PhoenixKit.Test.Repo, testing: :manual, queues: [], plugins: []}
+    )
+
+    on_exit(fn ->
+      :persistent_term.erase(@buckets_cache)
+      File.rm_rf(root)
+    end)
+
+    {:ok, user} =
+      Auth.register_user(%{email: "link-#{n}@example.com", password: "ValidPassword123!"})
+
+    Process.put(:owner_uuid, user.uuid)
+    scope = folder!("Scope")
+    alpha = folder!("Alpha", scope)
+    beta = folder!("Beta", scope)
+    outside = folder!("Outside")
+    %{user: user, scope: scope, alpha: alpha, beta: beta, outside: outside}
+  end
+
+  defp folder!(name, parent \\ nil) do
+    {:ok, folder} =
+      Storage.create_folder(%{
+        name: "#{name}-#{System.unique_integer([:positive])}",
+        parent_uuid: parent && parent.uuid
+      })
+
+    folder
+  end
+
+  defp file!(folder, attrs \\ %{}) do
+    n = System.unique_integer([:positive])
+
+    Repo.insert!(
+      struct(
+        %StorageFile{
+          original_file_name: "plan-#{n}.png",
+          file_name: "plan-#{n}.png",
+          mime_type: "image/png",
+          file_type: "image",
+          ext: "png",
+          file_checksum: "link-#{n}",
+          user_file_checksum: "link-u-#{n}",
+          size: 1,
+          status: "active",
+          folder_uuid: folder && folder.uuid,
+          user_uuid: Process.get(:owner_uuid)
+        },
+        attrs
+      )
+    )
+  end
+
+  defp open(conn, ctx, opts) do
+    {:ok, view, _html} =
+      live_isolated(conn, Host,
+        session: %{"scope" => ctx.scope.uuid, "user" => ctx.user, "opts" => opts}
+      )
+
+    view
+  end
+
+  defp hook(view, event, params \\ %{}),
+    do: view |> element("#files") |> render_hook(event, params)
+
+  # The browser's flash (a component's `put_flash` is held in its own assigns).
+  defp flash(view) do
+    {components, _, _} = :sys.get_state(view.pid).components
+
+    components
+    |> Map.values()
+    |> Enum.find_value("", fn
+      {MediaBrowser, _id, assigns, _private, _prints} ->
+        assigns.flash |> Map.values() |> Enum.join(" ")
+
+      {MediaBrowser, assigns, _private, _prints} ->
+        assigns.flash |> Map.values() |> Enum.join(" ")
+
+      _ ->
+        nil
+    end)
+  end
+
+  defp other_user! do
+    {:ok, user} =
+      Auth.register_user(%{
+        email: "link-other-#{System.unique_integer([:positive])}@example.com",
+        password: "ValidPassword123!"
+      })
+
+    user
+  end
+
+  # The view mode is a saved preference of the person (see the readonly suite).
+  defp list_view!(user) do
+    {:ok, updated} =
+      Auth.update_user_custom_fields(
+        user,
+        Map.put(user.custom_fields || %{}, "media_view_mode", "list"),
+        ensure_definitions: false
+      )
+
+    updated
+  end
+
+  defp home(file), do: Repo.get(StorageFile, file.uuid).folder_uuid
+
+  defp links(file) do
+    Repo.all(
+      from(l in FolderLink,
+        where: l.file_uuid == ^file.uuid,
+        select: l.folder_uuid,
+        order_by: l.folder_uuid
+      )
+    )
+  end
+
+  defp duplicate(view, file, folder_uuid) do
+    hook(view, "prepare_link_file", %{"file-uuid" => file.uuid})
+    hook(view, "link_selected_to_folder", %{"folder-uuid" => folder_uuid})
+  end
+
+  describe "without allow_link" do
+    test "there is no Duplicate, and the events make no link", %{conn: conn} = ctx do
+      a = file!(ctx.scope)
+      view = open(conn, ctx, %{})
+
+      refute has_element?(view, ~s(#files [phx-click="prepare_link_file"]))
+
+      hook(view, "toggle_select_mode")
+      hook(view, "toggle_select", %{"file-uuid" => a.uuid})
+      assert has_element?(view, ~s(#files [phx-click="show_move_modal"]))
+      refute has_element?(view, ~s(#files [phx-click="show_link_modal"]))
+
+      log =
+        capture_log(fn ->
+          hook(view, "show_link_modal")
+          duplicate(view, a, ctx.alpha.uuid)
+        end)
+
+      assert log =~ "show_link_modal refused — duplicating is off"
+      assert log =~ "link_selected_to_folder refused — duplicating is off"
+      assert links(a) == []
+      refute has_element?(view, ~s(#files [phx-click="link_selected_to_folder"]))
+    end
+
+    test "a picker never has it, whatever the host passes", %{conn: conn} = ctx do
+      a = file!(ctx.scope)
+      view = open(conn, ctx, %{picker: true, allow_link: true})
+
+      refute has_element?(view, ~s(#files [phx-click="prepare_link_file"]))
+      capture_log(fn -> duplicate(view, a, ctx.alpha.uuid) end)
+      assert links(a) == []
+    end
+
+    test "the three events are writes and folder actions" do
+      for event <- MediaBrowser.link_events() do
+        assert event in MediaBrowser.write_events()
+        assert event in MediaBrowser.folder_action_events()
+      end
+    end
+
+    test "the list view has no Duplicate either", %{conn: conn} = ctx do
+      file!(ctx.scope)
+      view = open(conn, %{ctx | user: list_view!(ctx.user)}, %{})
+
+      assert has_element?(view, "#files table")
+      refute has_element?(view, ~s(#files [phx-click="prepare_link_file"]))
+    end
+  end
+
+  describe "with allow_link" do
+    test "a file's menu opens the folder tree, and the folder picked gets a link",
+         %{conn: conn} = ctx do
+      a = file!(ctx.scope)
+      view = open(conn, ctx, %{allow_link: true})
+
+      view
+      |> element(~s(#files [phx-click="prepare_link_file"][phx-value-file-uuid="#{a.uuid}"]))
+      |> render_click()
+
+      assert has_element?(
+               view,
+               ~s(#files .modal [phx-click="link_selected_to_folder"][phx-value-folder-uuid="#{ctx.alpha.uuid}"])
+             )
+
+      refute has_element?(view, ~s(#files .modal [phx-click="move_selected_to_folder"]))
+
+      view
+      |> element(
+        ~s(#files .modal button[phx-click="link_selected_to_folder"][phx-value-folder-uuid="#{ctx.alpha.uuid}"])
+      )
+      |> render_click()
+
+      assert links(a) == [ctx.alpha.uuid]
+      assert home(a) == ctx.scope.uuid
+      assert flash(view) == "1 file duplicated as a link"
+      refute has_element?(view, ~s(#files [phx-click="link_selected_to_folder"]))
+
+      # The file is shown in the folder it was linked into, and stays in its own.
+      card = ~s(#files [phx-click="click_file"][phx-value-file-uuid="#{a.uuid}"])
+      assert has_element?(view, card)
+
+      hook(view, "navigate_folder", %{"folder-uuid" => ctx.alpha.uuid})
+      assert has_element?(view, card)
+    end
+
+    test "the Move dialog still moves after a Duplicate was opened and closed",
+         %{conn: conn} = ctx do
+      a = file!(ctx.scope)
+      view = open(conn, ctx, %{allow_link: true})
+
+      hook(view, "prepare_link_file", %{"file-uuid" => a.uuid})
+      hook(view, "close_move_modal")
+      hook(view, "prepare_move_file", %{"file-uuid" => a.uuid})
+
+      assert has_element?(view, ~s(#files .modal [phx-click="move_selected_to_folder"]))
+      refute has_element?(view, ~s(#files .modal [phx-click="link_selected_to_folder"]))
+
+      hook(view, "move_selected_to_folder", %{"folder-uuid" => ctx.beta.uuid})
+
+      assert home(a) == ctx.beta.uuid
+      assert links(a) == []
+    end
+
+    test "a second Duplicate into the same folder adds nothing", %{conn: conn} = ctx do
+      a = file!(ctx.scope)
+      view = open(conn, ctx, %{allow_link: true})
+
+      duplicate(view, a, ctx.alpha.uuid)
+      duplicate(view, a, ctx.alpha.uuid)
+
+      assert links(a) == [ctx.alpha.uuid]
+      assert flash(view) == "already in that folder: 1"
+
+      # Nor into the folder the file lives in.
+      duplicate(view, a, ctx.scope.uuid)
+      assert links(a) == [ctx.alpha.uuid]
+    end
+
+    test "the top level of a scoped browser is the scope folder", %{conn: conn} = ctx do
+      a = file!(ctx.alpha)
+      view = open(conn, ctx, %{allow_link: true})
+
+      hook(view, "navigate_folder", %{"folder-uuid" => ctx.alpha.uuid})
+      hook(view, "prepare_link_file", %{"file-uuid" => a.uuid})
+
+      assert has_element?(
+               view,
+               ~s(#files .modal [phx-click="link_selected_to_folder"][phx-value-folder-uuid=""])
+             )
+
+      hook(view, "link_selected_to_folder", %{"folder-uuid" => ""})
+
+      assert links(a) == [ctx.scope.uuid]
+      assert home(a) == ctx.alpha.uuid
+    end
+
+    test "the selection bar duplicates the files and leaves the folders",
+         %{conn: conn} = ctx do
+      a = file!(ctx.scope)
+      b = file!(ctx.scope)
+      view = open(conn, ctx, %{allow_link: true})
+
+      hook(view, "toggle_select_mode")
+      hook(view, "toggle_select", %{"file-uuid" => a.uuid})
+      hook(view, "toggle_select", %{"file-uuid" => b.uuid})
+      hook(view, "toggle_select_folder", %{"folder-uuid" => ctx.beta.uuid})
+
+      view |> element(~s(#files [phx-click="show_link_modal"])) |> render_click()
+      hook(view, "link_selected_to_folder", %{"folder-uuid" => ctx.alpha.uuid})
+
+      assert links(a) == [ctx.alpha.uuid]
+      assert links(b) == [ctx.alpha.uuid]
+      assert Storage.get_folder(ctx.beta.uuid).parent_uuid == ctx.scope.uuid
+      assert flash(view) == "2 files duplicated as links"
+    end
+
+    test "the flash counts what was linked, what was there and what was not",
+         %{conn: conn} = ctx do
+      new = file!(ctx.scope)
+      there = file!(ctx.alpha)
+      trashed = file!(ctx.scope, %{status: "trashed", trashed_at: DateTime.utc_now(:second)})
+      view = open(conn, ctx, %{allow_link: true})
+
+      hook(view, "toggle_select_mode")
+      for f <- [new, there, trashed], do: hook(view, "toggle_select", %{"file-uuid" => f.uuid})
+      hook(view, "show_link_modal")
+      hook(view, "link_selected_to_folder", %{"folder-uuid" => ctx.alpha.uuid})
+
+      assert links(new) == [ctx.alpha.uuid]
+      assert links(there) == []
+      assert links(trashed) == []
+
+      assert flash(view) ==
+               "1 file duplicated as a link; already in that folder: 1; not duplicated: 1"
+    end
+
+    test "the list view's menu has it too", %{conn: conn} = ctx do
+      a = file!(ctx.scope)
+      view = open(conn, %{ctx | user: list_view!(ctx.user)}, %{allow_link: true})
+
+      assert has_element?(view, "#files table")
+
+      view
+      |> element(~s(#files [phx-click="prepare_link_file"][phx-value-file-uuid="#{a.uuid}"]))
+      |> render_click()
+
+      hook(view, "link_selected_to_folder", %{"folder-uuid" => ctx.alpha.uuid})
+      assert links(a) == [ctx.alpha.uuid]
+    end
+
+    test "the selection bar offers it for files, not for folders alone",
+         %{conn: conn} = ctx do
+      a = file!(ctx.scope)
+      view = open(conn, ctx, %{allow_link: true})
+
+      hook(view, "toggle_select_mode")
+      hook(view, "toggle_select_folder", %{"folder-uuid" => ctx.beta.uuid})
+      assert has_element?(view, ~s(#files [phx-click="show_move_modal"]))
+      refute has_element?(view, ~s(#files [phx-click="show_link_modal"]))
+
+      hook(view, "show_link_modal")
+      refute has_element?(view, ~s(#files [phx-click="link_selected_to_folder"]))
+
+      hook(view, "toggle_select", %{"file-uuid" => a.uuid})
+      assert has_element?(view, ~s(#files [phx-click="show_link_modal"]))
+    end
+
+    test "removing the duplicate removes the link and keeps the file",
+         %{conn: conn} = ctx do
+      a = file!(ctx.scope)
+      view = open(conn, ctx, %{allow_link: true})
+      duplicate(view, a, ctx.alpha.uuid)
+
+      hook(view, "navigate_folder", %{"folder-uuid" => ctx.alpha.uuid})
+      hook(view, "delete_file", %{"file-uuid" => a.uuid})
+
+      assert links(a) == []
+      assert home(a) == ctx.scope.uuid
+      assert Repo.get(StorageFile, a.uuid).status == "active"
+    end
+  end
+
+  describe "what Duplicate refuses" do
+    test "a folder outside the scope", %{conn: conn} = ctx do
+      a = file!(ctx.scope)
+      view = open(conn, ctx, %{allow_link: true})
+
+      log = capture_log(fn -> duplicate(view, a, ctx.outside.uuid) end)
+
+      assert log =~ "link_selected_to_folder refused — not a live folder of the scope"
+      assert links(a) == []
+      assert flash(view) == "Nothing was duplicated"
+    end
+
+    test "a target that is not a uuid, in an unscoped browser too", %{conn: conn} = ctx do
+      a = file!(ctx.scope)
+
+      for scope <- [ctx.scope, nil] do
+        view = open(conn, %{ctx | scope: scope || %{uuid: nil}}, %{allow_link: true})
+
+        log = capture_log(fn -> duplicate(view, a, "abc") end)
+
+        assert log =~ "not a live folder of the scope"
+        assert links(a) == []
+      end
+    end
+
+    test "the file's own folder, however its uuid is written", %{conn: conn} = ctx do
+      a = file!(ctx.alpha)
+      view = open(conn, ctx, %{allow_link: true})
+
+      duplicate(view, a, String.upcase(ctx.alpha.uuid))
+
+      assert links(a) == []
+      assert flash(view) == "already in that folder: 1"
+    end
+
+    test "a file with no home folder: the target would become its home, not hold a link",
+         %{conn: conn} = ctx do
+      homeless = file!(nil)
+      view = open(conn, %{ctx | scope: %{uuid: nil}}, %{allow_link: true})
+
+      # Listed at the top level, with a menu, but with no Duplicate in it.
+      assert has_element?(
+               view,
+               ~s(#files [phx-click="prepare_move_file"][phx-value-file-uuid="#{homeless.uuid}"])
+             )
+
+      refute has_element?(view, ~s(#files [phx-click="prepare_link_file"]))
+
+      duplicate(view, homeless, ctx.alpha.uuid)
+
+      assert links(homeless) == []
+      assert is_nil(home(homeless))
+      assert flash(view) == "not duplicated: 1"
+    end
+
+    test "a system-managed file", %{conn: conn} = ctx do
+      hidden = file!(ctx.scope, %{system_managed: true})
+      view = open(conn, ctx, %{allow_link: true})
+
+      duplicate(view, hidden, ctx.alpha.uuid)
+
+      assert links(hidden) == []
+      assert home(hidden) == ctx.scope.uuid
+    end
+
+    test "a file whose only link into the scope is in a trashed folder",
+         %{conn: conn} = ctx do
+      guest = file!(ctx.outside)
+      {:ok, _} = Storage.attach_file_to_folder(guest, ctx.beta.uuid)
+      {:ok, _} = Storage.trash_folder(Storage.get_folder(ctx.beta.uuid))
+      view = open(conn, ctx, %{allow_link: true})
+
+      duplicate(view, guest, ctx.alpha.uuid)
+
+      assert links(guest) == [ctx.beta.uuid]
+    end
+
+    test "a file from outside the scope, put into the selection by hand",
+         %{conn: conn} = ctx do
+      stranger = file!(ctx.outside)
+      view = open(conn, ctx, %{allow_link: true})
+
+      duplicate(view, stranger, ctx.alpha.uuid)
+
+      assert links(stranger) == []
+      assert flash(view) == "not duplicated: 1"
+    end
+
+    test "a file shown in the scope through a link is duplicated like its own",
+         %{conn: conn} = ctx do
+      guest = file!(ctx.outside)
+      {:ok, _} = Storage.attach_file_to_folder(guest, ctx.scope.uuid)
+      view = open(conn, ctx, %{allow_link: true})
+
+      duplicate(view, guest, ctx.alpha.uuid)
+
+      assert links(guest) == Enum.sort([ctx.scope.uuid, ctx.alpha.uuid])
+      assert home(guest) == ctx.outside.uuid
+    end
+
+    test "a trashed file", %{conn: conn} = ctx do
+      a = file!(ctx.scope, %{status: "trashed", trashed_at: DateTime.utc_now(:second)})
+      view = open(conn, ctx, %{allow_link: true})
+
+      duplicate(view, a, ctx.alpha.uuid)
+
+      assert links(a) == []
+      assert flash(view) == "not duplicated: 1"
+    end
+
+    test "a trashed folder", %{conn: conn} = ctx do
+      a = file!(ctx.scope)
+      {:ok, _} = Storage.trash_folder(ctx.beta)
+      view = open(conn, ctx, %{allow_link: true})
+
+      log = capture_log(fn -> duplicate(view, a, ctx.beta.uuid) end)
+
+      assert log =~ "not a live folder of the scope"
+      assert links(a) == []
+    end
+
+    test "a readonly browser, and one with folder actions off", %{conn: conn} = ctx do
+      a = file!(ctx.scope)
+
+      for opts <- [%{readonly: true}, %{folder_actions: false}] do
+        view = open(conn, ctx, Map.put(opts, :allow_link, true))
+
+        refute has_element?(view, ~s(#files [phx-click="prepare_link_file"]))
+        capture_log(fn -> duplicate(view, a, ctx.alpha.uuid) end)
+        assert links(a) == []
+      end
+    end
+
+    test "an unscoped browser has no top-level target", %{conn: conn} = ctx do
+      a = file!(ctx.scope)
+
+      {:ok, view, _html} =
+        live_isolated(conn, Host,
+          session: %{"scope" => nil, "user" => ctx.user, "opts" => %{allow_link: true}}
+        )
+
+      hook(view, "prepare_link_file", %{"file-uuid" => a.uuid})
+
+      refute has_element?(
+               view,
+               ~s(#files .modal [phx-click="link_selected_to_folder"][phx-value-folder-uuid=""])
+             )
+
+      assert has_element?(
+               view,
+               ~s(#files .modal [phx-click="link_selected_to_folder"][phx-value-folder-uuid="#{ctx.scope.uuid}"])
+             )
+
+      capture_log(fn -> hook(view, "link_selected_to_folder", %{"folder-uuid" => ""}) end)
+      assert links(a) == []
+    end
+  end
+
+  describe "the gates a move has" do
+    test "a contributor duplicates their own files, with someone else's folder selected",
+         %{conn: conn} = ctx do
+      mine = file!(ctx.scope)
+      other = other_user!()
+      theirs = file!(ctx.scope, %{user_uuid: other.uuid})
+      file!(ctx.beta, %{user_uuid: other.uuid})
+      view = open(conn, ctx, %{allow_link: true, own_files_only: ctx.user.uuid})
+
+      # Their file: refused, alone or in a selection.
+      capture_log(fn -> duplicate(view, theirs, ctx.alpha.uuid) end)
+      assert links(theirs) == []
+
+      hook(view, "toggle_select_mode")
+      hook(view, "toggle_select", %{"file-uuid" => mine.uuid})
+      capture_log(fn -> hook(view, "toggle_select", %{"file-uuid" => theirs.uuid}) end)
+      # A folder holding someone else's file is not touched by Duplicate, so
+      # it does not stand in its way.
+      hook(view, "toggle_select_folder", %{"folder-uuid" => ctx.beta.uuid})
+      hook(view, "show_link_modal")
+      hook(view, "link_selected_to_folder", %{"folder-uuid" => ctx.alpha.uuid})
+
+      assert links(mine) == [ctx.alpha.uuid]
+      assert links(theirs) == []
+    end
+
+    test "a selection holding someone else's file is refused whole for a contributor" do
+      other = other_user!()
+      mine = file!(nil)
+      theirs = file!(nil, %{user_uuid: other.uuid})
+
+      socket = %Phoenix.LiveView.Socket{
+        assigns: %{
+          __changed__: %{},
+          id: "mb",
+          flash: %{},
+          allow_link: true,
+          folder_actions: true,
+          picker: false,
+          readonly: false,
+          library_uuid: nil,
+          viewer_uuid: nil,
+          scope_folder_id: nil,
+          own_files_only: Process.get(:owner_uuid),
+          selected_files: MapSet.new([mine.uuid, theirs.uuid]),
+          selected_folders: MapSet.new()
+        }
+      }
+
+      {{:noreply, socket}, log} =
+        with_log(fn ->
+          MediaBrowser.handle_event(
+            "link_selected_to_folder",
+            %{"folder-uuid" => Ecto.UUID.generate()},
+            socket
+          )
+        end)
+
+      assert log =~ "link_selected_to_folder refused"
+      assert socket.assigns.flash["error"] == "You can only change files you uploaded"
+      assert links(mine) == []
+    end
+
+    test "a restricted viewer duplicates their own file into a folder they see",
+         %{conn: conn} = ctx do
+      other = other_user!()
+      mine = file!(ctx.scope)
+      file!(ctx.alpha)
+      theirs = file!(ctx.scope, %{user_uuid: other.uuid})
+      unseen = folder!("Unseen", ctx.scope)
+      file!(unseen, %{user_uuid: other.uuid})
+      view = open(conn, ctx, %{allow_link: true, viewer_uuid: ctx.user.uuid})
+
+      # Someone else's file, and a folder the viewer cannot see: refused.
+      capture_log(fn -> duplicate(view, theirs, ctx.alpha.uuid) end)
+      assert links(theirs) == []
+
+      capture_log(fn -> duplicate(view, mine, unseen.uuid) end)
+      assert links(mine) == []
+      # The refused pick left the dialog open on that file: close it.
+      hook(view, "close_move_modal")
+
+      # Their own file, with a folder they did not create in the selection.
+      hook(view, "toggle_select_mode")
+      hook(view, "toggle_select", %{"file-uuid" => mine.uuid})
+      hook(view, "toggle_select_folder", %{"folder-uuid" => ctx.alpha.uuid})
+      hook(view, "show_link_modal")
+      hook(view, "link_selected_to_folder", %{"folder-uuid" => ctx.alpha.uuid})
+
+      assert links(mine) == [ctx.alpha.uuid]
+    end
+  end
+end

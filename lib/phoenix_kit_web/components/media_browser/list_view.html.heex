@@ -529,6 +529,20 @@
                   icon="hero-folder-arrow-down"
                   label={gettext("Move")}
                 />
+                <%!-- Duplicate (`allow_link`). Not for a file with no home folder:
+                     the folder picked would become its home, not hold a link. --%>
+                <.table_row_menu_button
+                  :if={
+                    not @readonly and @folder_actions and assigns[:allow_link] == true and
+                      not @filter_trash and
+                      not (is_map_key(file, :folder_uuid) and is_nil(file.folder_uuid))
+                  }
+                  phx-click="prepare_link_file"
+                  phx-target={@myself}
+                  phx-value-file-uuid={file.file_uuid}
+                  icon="hero-document-duplicate"
+                  label={gettext("Duplicate")}
+                />
                 <.table_row_menu_button
                   :if={not @readonly}
                   phx-click="delete_file"

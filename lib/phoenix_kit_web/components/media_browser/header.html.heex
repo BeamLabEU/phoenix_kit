@@ -576,6 +576,22 @@
               <.icon name="hero-folder-arrow-down" class="w-4 h-4" />
               <span class="hidden sm:inline">{gettext("Move")}</span>
             </button>
+            <%!-- Duplicate (`allow_link`): the selected files get a link in
+                 the folder picked; folders in the selection stay as they are. --%>
+            <button
+              :if={
+                assigns[:allow_link] == true and @folder_actions and not @readonly and
+                  not @filter_trash and
+                  MapSet.size(@selected_files) > 0
+              }
+              phx-click="show_link_modal"
+              phx-target={@myself}
+              class="btn btn-sm btn-primary btn-outline gap-1"
+              title={gettext("Duplicate")}
+            >
+              <.icon name="hero-document-duplicate" class="w-4 h-4" />
+              <span class="hidden sm:inline">{gettext("Duplicate")}</span>
+            </button>
             <%= if MapSet.size(@selected_files) > 0 do %>
               <button
                 phx-click="download_selected"
