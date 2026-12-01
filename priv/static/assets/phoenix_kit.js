@@ -2330,6 +2330,7 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       this.el.addEventListener("keydown", self._onKeydown);
     },
     destroyed() {
+      if (this._onKeydown) this.el.removeEventListener("keydown", this._onKeydown);
     }
   };
 
@@ -3912,15 +3913,20 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     }
   }
 
+  // Only a binding that is on screen counts: one rendered on a hidden
+  // element is not about to close anything.
   function escapeBoundIn(el) {
-    return !!el.querySelector('[phx-window-keydown][phx-key="Escape"]');
+    const bound = el.querySelectorAll('[phx-window-keydown][phx-key="escape" i]');
+    return Array.prototype.some.call(bound, function(b) {
+      return typeof b.getClientRects !== "function" || b.getClientRects().length > 0;
+    });
   }
 
-  // The modal dialogs open right now, apart from `el`, its question and
-  // what is inside it.
+  // The modal dialogs open right now apart from `el` and its question: one
+  // next to it or stacked inside it, either is on top of it.
   function otherOpenDialogs(el, ask) {
     return Array.prototype.filter.call(document.querySelectorAll("dialog"), function(d) {
-      return d !== el && d !== ask && !el.contains(d) && isDialogOpenInBrowser(d);
+      return d !== el && d !== ask && isDialogOpenInBrowser(d);
     });
   }
 
@@ -4077,6 +4083,9 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       this._closeFromLV = false;
 
       self._onCancel = function(e) {
+        // `cancel` also fires on a file input whose picker was dismissed,
+        // and bubbles: only the dialog's own is a request to close it.
+        if (e.target !== self.el) return;
         if (!self._isCloseable()) { e.preventDefault(); return; }
         // Escape's close steps do nothing without the `open` attribute, and
         // then no `close` event reaches `_onClose` to push the server's close.
@@ -4161,8 +4170,10 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
         self._pushClose();
       };
       // data-close-guard="ask": Escape is answered on keydown — see the
-      // header comment. On the document, in the capture phase: the key may
-      // come from <body>. Ours is an Escape pressed in this dialog, in its
+      // header comment. On the document: the key may come from <body>. In
+      // the bubble phase, after whatever is inside the dialog: a field or
+      // widget that takes the key (and prevents its default or stops it)
+      // keeps it. Ours is an Escape pressed in this dialog, in its
       // question, or nowhere (<body>) while no other dialog is open over it;
       // a dialog stacked inside answers its own. With the question up the
       // key means "stay"; else, on unsaved data, it brings the question up.
@@ -4191,7 +4202,7 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
         e.preventDefault();
         if (!escapeBoundIn(self.el)) self._refuseUnsaved();
       };
-      document.addEventListener("keydown", self._onKeydown, true);
+      document.addEventListener("keydown", self._onKeydown);
       // 'close' fires for our own el.close() in destroyed(), the backdrop
       // click (via _onClick → el.close()) and form `method="dialog"`
       // submits. It does NOT reliably fire for Escape — see `_onCancel`.
@@ -4373,7 +4384,7 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       }
       if (this._onShowEvent) this.el.removeEventListener("pk:dialog-show", this._onShowEvent);
       if (this._onInput) this.el.removeEventListener("input", this._onInput);
-      if (this._onKeydown) document.removeEventListener("keydown", this._onKeydown, true);
+      if (this._onKeydown) document.removeEventListener("keydown", this._onKeydown);
       if (this._onAskStay) this.el.removeEventListener("pk:close-ask-stay", this._onAskStay);
       if (this._onAskLeave) this.el.removeEventListener("pk:close-ask-leave", this._onAskLeave);
     }

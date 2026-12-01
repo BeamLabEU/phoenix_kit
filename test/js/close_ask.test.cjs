@@ -107,10 +107,13 @@ function dialog(id, dataset) {
     querySelector: (selector) => {
       if (selector === ".modal-box") return { animate: () => { el.animations += 1; } };
       if (selector === ":popover-open") return el.popover ? {} : null;
-      if (selector.indexOf("phx-window-keydown") !== -1) return el.list ? {} : null;
       return null;
     },
-    querySelectorAll: () => [],
+    // `list`: "open" = a bound element on screen, "hidden" = bound but not shown.
+    querySelectorAll: (selector) => {
+      if (selector.indexOf("phx-window-keydown") === -1 || !el.list) return [];
+      return [{ getClientRects: () => (el.list === "hidden" ? [] : [{}]) }];
+    },
     addEventListener: (name, fn) => { (listeners[name] = listeners[name] || []).push(fn); },
     removeEventListener: noop,
     fire: (name, event) => (listeners[name] || []).forEach((fn) => fn(event)),
@@ -376,7 +379,7 @@ test("a cancel the browser will not let us refuse closes cleanly: event pushed, 
   hook._refuseUnsaved();
   assert.equal(ask.modal, true);
   let prevented = 0;
-  el.fire("cancel", { cancelable: false, preventDefault: () => { prevented += 1; } });
+  el.fire("cancel", { target: el, cancelable: false, preventDefault: () => { prevented += 1; } });
   assert.equal(prevented, 0);
   assert.equal(ask.modal, false);
   assert.equal(el._pkTouched, false);
@@ -389,7 +392,7 @@ test("a cancelable cancel on unsaved data is still refused, in both guards", () 
     el._pkTouched = true;
     el.showModal();
     let prevented = 0;
-    el.fire("cancel", { cancelable: true, preventDefault: () => { prevented += 1; } });
+    el.fire("cancel", { target: el, cancelable: true, preventDefault: () => { prevented += 1; } });
     assert.equal(prevented, 1, guard);
     assert.deepEqual(pushed, [], guard);
     assert.equal(hook.el.modal, true, guard);
@@ -469,7 +472,7 @@ test("Escape that closes an open list inside the dialog does not ask, and makes 
   const { el, ask } = guarded({ closeGuard: "ask" });
   el._pkTouched = true;
   el.showModal();
-  el.list = true;
+  el.list = "open";
   const e = escape(el);
   docFire("keydown", e);
   assert.equal(e.prevented, 1);
@@ -492,4 +495,39 @@ test("a date field's own value event counts though a script dispatches it; other
   assert.equal(askInput(d, field("INPUT", { dialog: d }, { dataset: {} }), false), false);
   assert.equal(askInput(d, field("INPUT", { dialog: d }), false), false);
   assert.equal(askInput(d, field("INPUT", { dialog: d }), true), true);
+});
+
+test("a binding on a hidden element takes nothing: Escape asks", () => {
+  const { el, ask } = guarded({ closeGuard: "ask" });
+  el._pkTouched = true;
+  el.showModal();
+  el.list = "hidden";
+  docFire("keydown", escape(el));
+  assert.equal(ask.modal, true);
+});
+
+test("a cancel that bubbles up from a file input is not a request to close the dialog", () => {
+  for (const guard of ["ask", "confirm"]) {
+    const { el, ask, pushed } = guarded({ closeGuard: guard });
+    el._pkTouched = true;
+    el.showModal();
+    let prevented = 0;
+    el.fire("cancel", { target: { id: "file-input" }, cancelable: false, preventDefault: () => { prevented += 1; } });
+    assert.equal(prevented, 0, guard);
+    assert.equal(el._pkTouched, true, guard);
+    assert.equal(ask.modal, false, guard);
+    assert.deepEqual(pushed, [], guard);
+  }
+});
+
+test("Escape from <body> with a dialog stacked inside ours is that dialog's", () => {
+  const { el, ask } = guarded({ closeGuard: "ask" });
+  el._pkTouched = true;
+  el.showModal();
+  const inner = dialog("inner", {});
+  inner.modal = true;
+  const e = escape(null, { target: { closest: () => null } });
+  docFire("keydown", e);
+  assert.equal(e.prevented, 0);
+  assert.equal(ask.modal, false);
 });

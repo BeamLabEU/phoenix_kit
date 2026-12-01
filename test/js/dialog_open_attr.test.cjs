@@ -149,7 +149,8 @@ function mountDialog({ closeable = true, children = [] } = {}) {
   hook.pushEventTo = (_cid, event) => pushed.push(event);
   hook.handleEvent = () => {};
   hook.mounted();
-  return { el, hook, pushed, cancel: listeners.cancel, close: listeners.close };
+  const cancel = (e) => listeners.cancel(Object.assign(e, { target: e.target || el }));
+  return { el, hook, pushed, cancel, close: listeners.close };
 }
 
 function cancelEvent() {
