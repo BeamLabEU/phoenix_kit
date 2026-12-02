@@ -28967,7 +28967,12 @@ msgstr ""
 msgid "Plain text. The “Open” button under the message stays as it is."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:670
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:716
+#, elixir-autogen, elixir-format
+msgid "Plain text. Values are shown as written."
+msgstr ""
+
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:666
 #, elixir-autogen, elixir-format
 msgid "Preview, with sample values"
 msgstr ""
@@ -29002,7 +29007,12 @@ msgstr ""
 msgid "The wording of notification emails and Telegram messages, in each language"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:298
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:86
+#, elixir-autogen, elixir-format
+msgid "The wording of notification messages, in each language"
+msgstr ""
+
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:294
 #, elixir-autogen, elixir-format
 msgid "Three braces insert raw HTML; use two: {{text}}."
 msgstr ""

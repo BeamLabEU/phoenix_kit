@@ -124,8 +124,18 @@ are computed + enqueued independently, so "Telegram on, inbox off" works with
   `configured?/2`, `deliver/2`, optional `validate_config/1`. `deliver/2` takes a
   channel-neutral, pre-rendered `t:envelope/0` (absolute URL) and returns a
   permanent/transient error taxonomy so the worker decides retry-vs-give-up.
+  The envelope carries `source_uuid`, a channel's idempotency key (the activity's
+  or notification's uuid; for a digest, derived from the job's `scheduled_at`).
+  Optional `message_spec/0`, `message_defaults/1`, `message_preview/3` and
+  `message_note/2` make the channel's wording editable on the Messages page.
 - **`Channels`** registry: core `[Email, Telegram, Push]` + modules' optional
-  `notification_channels/0` (same merge as `Types`). `Channels.Email` is
+  `notification_channels/0` (same merge as `Types`); `list/0` counts every
+  module, `shown/0` only enabled ones (settings matrix, Messages page). Calls
+  into a channel for display go through `Channels.label/1`, `configured?/3`, …
+  which never raise (a failure logs a warning and answers false/nil); routing
+  keeps a failing channel of an enabled module as a target, and the delivery
+  worker asks the channel itself, so a failure of the moment is retried, not
+  discarded. `Channels.Email` is
   always-configured (sends via `Mailer`); `Channels.Telegram` auto-discovers the
   recipient's Telegram connections + captured `chat_ids`.
 - **`ChannelConfig`** — per-channel config under

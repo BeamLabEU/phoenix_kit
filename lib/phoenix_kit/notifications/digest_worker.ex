@@ -39,14 +39,16 @@ defmodule PhoenixKit.Notifications.DigestWorker do
   @windows %{"hourly" => 3600, "12h" => 43_200, "daily" => 86_400, "weekly" => 604_800}
 
   @impl Oban.Worker
-  def perform(%Oban.Job{args: %{"cadence" => cadence}}) when is_map_key(@windows, cadence) do
+  def perform(%Oban.Job{args: %{"cadence" => cadence}} = job)
+      when is_map_key(@windows, cadence) do
     # Honor the global kill switch — same gate immediate notifications pass.
     if Notifications.enabled?() do
       since = DateTime.add(UtilsDate.utc_now(), -@windows[cadence], :second)
+      window = job_window(job, cadence)
 
       cadence
       |> users_with_cadence()
-      |> Enum.each(&digest_user(&1, cadence, since))
+      |> Enum.each(&digest_user(&1, cadence, since, window))
     end
 
     :ok
@@ -56,9 +58,9 @@ defmodule PhoenixKit.Notifications.DigestWorker do
 
   # --- Per-user sweep -------------------------------------------------------
 
-  defp digest_user(user, cadence, since) do
+  defp digest_user(user, cadence, since, window) do
     Enum.each(ChannelConfig.all_for(user), fn {channel_key, config} ->
-      digest_config(channel_key, config, user, cadence, since)
+      digest_config(channel_key, config, user, cadence, since, window)
     end)
   rescue
     e -> Logger.warning("[DigestWorker] user #{user.uuid} failed: #{Exception.message(e)}")
@@ -69,15 +71,15 @@ defmodule PhoenixKit.Notifications.DigestWorker do
   end
 
   # In-app is a delivery mode too: post one aggregated inbox row.
-  defp digest_config("inapp", config, user, cadence, since),
+  defp digest_config("inapp", config, user, cadence, since, _window),
     do: digest_inapp(user, config, cadence, since)
 
-  defp digest_config(channel_key, config, user, cadence, since) do
+  defp digest_config(channel_key, config, user, cadence, since, window) do
     channel = Channels.get(channel_key)
 
     if deliverable_channel?(channel, config, user.uuid) do
       for type_key <- cadenced_types(config, cadence) do
-        digest_type(user, channel, config, type_key, cadence, since)
+        digest_type(user, channel, config, type_key, cadence, since, window)
       end
     end
   end
@@ -129,11 +131,11 @@ defmodule PhoenixKit.Notifications.DigestWorker do
     |> Enum.map(&elem(&1, 0))
   end
 
-  defp digest_type(user, channel, config, type_key, cadence, since) do
+  defp digest_type(user, channel, config, type_key, cadence, since, window) do
     count = count_events(user.uuid, type_key, since)
 
     if count > 0 do
-      envelope = digest_envelope(user, type_key, count, cadence)
+      envelope = digest_envelope(user, type_key, count, cadence, window)
 
       case RecipientLocale.in_locale(envelope.content_locale, fn ->
              channel.deliver(envelope, config)
@@ -198,15 +200,45 @@ defmodule PhoenixKit.Notifications.DigestWorker do
     |> Enum.find_value([], fn {key, actions} -> if key == type_key, do: actions end)
   end
 
-  # Public for testing the envelope and its locale contract.
+  # The cadence window the job stands for: its `scheduled_at` truncated to the
+  # cadence. Not "now": a retry runs later than the first attempt, and the
+  # envelope's `source_uuid` must be the same on both.
+  defp job_window(job, cadence) do
+    at = job.scheduled_at || job.inserted_at || UtilsDate.utc_now()
+    window_start(at, cadence)
+  end
+
+  defp window_start(%DateTime{} = at, cadence) do
+    size = @windows[cadence]
+    at |> DateTime.to_unix() |> div(size) |> Kernel.*(size) |> DateTime.from_unix!()
+  end
+
+  # A digest's idempotency key: a uuid (v5 layout) derived from the recipient,
+  # the type, the cadence and the start of the window, so one window's digest
+  # for one recipient and type has one key however many times its job runs.
   @doc false
-  def digest_envelope(user, type_key, count, cadence) do
+  def digest_source_uuid(user_uuid, type_key, cadence, %DateTime{} = window) do
+    <<a::32, b::16, _::4, c::12, _::2, d::14, e::48, _::32>> =
+      :crypto.hash(
+        :sha,
+        Enum.join(["digest", user_uuid, type_key, cadence, DateTime.to_unix(window)], "|")
+      )
+
+    Ecto.UUID.cast!(<<a::32, b::16, 5::4, c::12, 2::2, d::14, e::48>>)
+  end
+
+  # Public for testing the envelope and its locale contract. `window` is the
+  # start of the cadence window the digest is for (default: the current one).
+  @doc false
+  def digest_envelope(user, type_key, count, cadence, window \\ nil) do
     locale = RecipientLocale.for_rendering(user)
+    window = window || window_start(UtilsDate.utc_now(), cadence)
 
     %{
       recipient_uuid: user.uuid,
       type_key: type_key,
       notification_uuid: nil,
+      source_uuid: digest_source_uuid(user.uuid, type_key, cadence, window),
       locale: RecipientLocale.base(user),
       content_locale: locale,
       icon: "hero-bell",

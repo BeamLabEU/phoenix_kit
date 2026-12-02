@@ -1,0 +1,72 @@
+defmodule PhoenixKitWeb.Live.Notifications.SettingsChannelsTest do
+  @moduledoc """
+  My Settings' notification matrix lists the channels of the modules that are
+  enabled, and a channel that fails costs the page nothing.
+  """
+  use PhoenixKitWeb.ConnCase, async: false
+
+  import ExUnit.CaptureLog
+  import Phoenix.LiveViewTest
+
+  alias PhoenixKit.ModuleRegistry
+  alias PhoenixKit.Test.ChannelsModule
+  alias PhoenixKit.Test.RaisingChannel
+  alias PhoenixKit.Test.SpecChannel
+  alias PhoenixKit.Utils.Routes
+
+  @path "/admin/notifications/settings"
+
+  setup do
+    {user, _token} = create_admin_user()
+    ModuleRegistry.register(ChannelsModule)
+
+    on_exit(fn ->
+      ModuleRegistry.unregister(ChannelsModule)
+      Application.delete_env(:phoenix_kit, :test_channels_module)
+    end)
+
+    %{conn: log_in_user(build_conn(), user)}
+  end
+
+  defp spec_toggle,
+    do: ~s(input[type="checkbox"][name="notification_channel[spec][types][account]"])
+
+  defp raising_toggle,
+    do: ~s(input[type="checkbox"][name="notification_channel[raising][types][account]"])
+
+  test "an enabled module's channel has a column", %{conn: conn} do
+    Application.put_env(:phoenix_kit, :test_channels_module, channels: [SpecChannel])
+
+    {:ok, view, html} = live(conn, Routes.path(@path))
+
+    assert has_element?(view, spec_toggle())
+    assert html =~ "Spec channel"
+  end
+
+  test "a disabled module's channel has none", %{conn: conn} do
+    Application.put_env(:phoenix_kit, :test_channels_module,
+      enabled: false,
+      channels: [SpecChannel]
+    )
+
+    {:ok, view, html} = live(conn, Routes.path(@path))
+
+    refute has_element?(view, spec_toggle())
+    refute html =~ "Spec channel"
+  end
+
+  test "a channel that fails is left out and the page shows the others", %{conn: conn} do
+    Application.put_env(:phoenix_kit, :test_channels_module,
+      channels: [RaisingChannel, SpecChannel]
+    )
+
+    capture_log(fn ->
+      {:ok, view, _html} = live(conn, Routes.path(@path))
+
+      assert has_element?(view, spec_toggle())
+      refute has_element?(view, raising_toggle())
+      refute has_element?(view, ~s([data-connect="raising"]))
+      assert has_element?(view, ~s(input[name="notification_channel[email][types][account]"]))
+    end)
+  end
+end

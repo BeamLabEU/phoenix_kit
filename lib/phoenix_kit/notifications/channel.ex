@@ -45,6 +45,12 @@ defmodule PhoenixKit.Notifications.Channel do
   `:url` is absolute (or `nil`). `:title` is set for channels that have a
   subject line (email); text-only channels ignore it. `:type_key` /
   `:notification_uuid` are for logging/idempotency, not display.
+  `:source_uuid` is the channel's idempotency key: the uuid of the activity or
+  notification the delivery job was made for, and for a digest a key derived
+  from the recipient, the type, the cadence and the digest job's scheduled
+  time truncated to the cadence (the same on a retry of that job while the
+  retry stays in that window). `:notification_uuid` is nil for an
+  activity-driven or digest envelope; `:source_uuid` is not.
   `:reason` is the line that sent it ("You get this because “Projects ›
   Comments” is on.") and `:reason_url` the absolute link where the
   recipient changes it — both optional (nil when no line owns the
@@ -60,6 +66,7 @@ defmodule PhoenixKit.Notifications.Channel do
           optional(:reason) => String.t() | nil,
           optional(:quote) => String.t() | nil,
           optional(:reason_url) => String.t() | nil,
+          optional(:source_uuid) => String.t() | nil,
           recipient_uuid: String.t(),
           type_key: String.t() | nil,
           notification_uuid: String.t() | nil,
@@ -125,5 +132,60 @@ defmodule PhoenixKit.Notifications.Channel do
   """
   @callback connect_path() :: String.t() | nil
 
-  @optional_callbacks [validate_config: 1, connect_path: 0]
+  @typedoc """
+  What a channel lets an operator write (Settings → Notifications → Messages).
+
+  `parts` are the editable pieces of the message (lower-case names made of
+  letters, digits and `_`), `variables` the `{{names}}` the wording may use, and
+  `limits` the longest each part may be, in characters.
+  """
+  @type message_spec :: %{
+          parts: [String.t()],
+          variables: [String.t()],
+          limits: %{optional(String.t()) => pos_integer()}
+        }
+
+  @doc """
+  The parts an operator may write for this channel's message, the variables
+  offered and the longest each part may be. Optional — a channel without it
+  has no editable wording and no tab on the Messages page. A spec that does not
+  have this shape counts as none.
+  """
+  @callback message_spec() :: message_spec()
+
+  @doc """
+  The wording the editor starts from in `locale`, as `%{part => template}`,
+  when nothing was saved. Optional.
+  """
+  @callback message_defaults(locale :: String.t() | nil) :: %{optional(String.t()) => String.t()}
+
+  @doc """
+  A plain-text preview of the message built from `parts` (`%{part => template}`,
+  what the operator has typed over the defaults) and a sample envelope.
+  Optional.
+  """
+  @callback message_preview(
+              parts :: %{optional(String.t()) => String.t()},
+              sample_envelope :: map(),
+              locale :: String.t() | nil
+            ) :: String.t()
+
+  @doc """
+  One line shown under the editor (an SMS channel: how many characters and
+  segments), recomputed as the operator types; nil for none. Optional.
+  """
+  @callback message_note(
+              parts :: %{optional(String.t()) => String.t()},
+              locale :: String.t() | nil
+            ) ::
+              String.t() | nil
+
+  @optional_callbacks [
+    validate_config: 1,
+    connect_path: 0,
+    message_spec: 0,
+    message_defaults: 1,
+    message_preview: 3,
+    message_note: 2
+  ]
 end

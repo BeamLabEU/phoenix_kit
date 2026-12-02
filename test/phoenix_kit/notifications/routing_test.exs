@@ -1,0 +1,95 @@
+defmodule PhoenixKit.Notifications.RoutingTest do
+  use PhoenixKit.DataCase, async: false
+
+  import ExUnit.CaptureLog
+
+  alias PhoenixKit.ModuleRegistry
+  alias PhoenixKit.Notifications
+  alias PhoenixKit.Notifications.Routing
+  alias PhoenixKit.Settings
+  alias PhoenixKit.Test.ChannelsModule
+  alias PhoenixKit.Test.RaisingChannel
+  alias PhoenixKit.Test.SpecChannel
+  alias PhoenixKit.Users.Auth
+
+  setup do
+    ModuleRegistry.register(ChannelsModule)
+
+    Application.put_env(:phoenix_kit, :test_channels_module,
+      channels: [RaisingChannel, SpecChannel]
+    )
+
+    on_exit(fn ->
+      ModuleRegistry.unregister(ChannelsModule)
+      Application.delete_env(:phoenix_kit, :test_channels_module)
+    end)
+
+    :ok
+  end
+
+  defp config_for(channel_keys, type_key) do
+    Map.new(channel_keys, fn key ->
+      {"notification_channel:#{key}", %{"types" => %{type_key => true}}}
+    end)
+  end
+
+  setup do
+    PhoenixKit.Notifications.Channels.reset_warnings()
+    :ok
+  end
+
+  test "a channel that raises in configured?/2 costs the other channels nothing" do
+    user = %{
+      uuid: "00000000-0000-7000-8000-000000000001",
+      custom_fields: config_for(~w(raising spec), "comments")
+    }
+
+    log =
+      capture_log(fn ->
+        # The failing channel stays a target: its delivery job asks again and
+        # Oban retries it, so a failure of the moment loses nothing.
+        assert [{RaisingChannel, _}, {SpecChannel, _}] =
+                 Routing.targets_for_type(user, "comments")
+      end)
+
+    assert log =~ "RaisingChannel"
+  end
+
+  test "the in-app row is still created for a user routed to a failing channel" do
+    Settings.update_boolean_setting("notifications_enabled", true)
+
+    {:ok, actor} =
+      Auth.register_user(%{
+        email: "routing-actor-#{System.unique_integer([:positive])}@example.com",
+        password: "ValidPassword123!"
+      })
+
+    {:ok, recipient} =
+      Auth.register_user(%{
+        email: "routing-rcpt-#{System.unique_integer([:positive])}@example.com",
+        password: "ValidPassword123!"
+      })
+
+    {:ok, recipient} =
+      Auth.merge_user_custom_fields(
+        recipient,
+        config_for(~w(raising spec), "comments.replies"),
+        ensure_definitions: false
+      )
+
+    {:ok, entry} =
+      PhoenixKit.Activity.log(%{
+        action: "comment.replied",
+        module: "comments",
+        actor_uuid: actor.uuid,
+        resource_type: "project",
+        resource_uuid: Ecto.UUID.generate(),
+        metadata: %{"title" => "Standup"}
+      })
+
+    capture_log(fn ->
+      assert [{:ok, %Notifications.Notification{}}] =
+               Notifications.fan_out_from_activity(entry, [recipient.uuid])
+    end)
+  end
+end

@@ -51,7 +51,7 @@ defmodule PhoenixKitWeb.Live.Notifications.Settings do
      |> assign(:project_title, Settings.get_project_title())
      |> assign(:url_path, Routes.path("/admin/notifications/settings"))
      |> assign(:types, Types.shown())
-     |> assign(:channels, Channels.list())
+     |> assign(:channels, Channels.shown())
      |> assign(:modal, nil)
      |> assign(:saved_at, nil)
      |> assign(:save_failed, false)
@@ -228,13 +228,9 @@ defmodule PhoenixKitWeb.Live.Notifications.Settings do
   end
 
   defp configured_channel?(channel, configs, uuid),
-    do: channel.configured?(uuid, Map.get(configs, channel.key(), %{}))
+    do: Channels.configured?(channel, uuid, Map.get(configs, channel.key(), %{}))
 
-  defp connect_path(channel) do
-    if function_exported?(channel, :connect_path, 0), do: channel.connect_path()
-  rescue
-    _ -> nil
-  end
+  defp connect_path(channel), do: Channels.connect_path(channel)
 
   @doc false
   # The DOM id of a type's or sub-type's row: what a notification's "why you
@@ -318,14 +314,14 @@ defmodule PhoenixKitWeb.Live.Notifications.Settings do
               :for={channel <- @active_channels}
               class="w-16 text-center text-[11px] font-medium text-base-content/50 uppercase tracking-wide"
             >
-              {channel.label()}
+              {Channels.label(channel)}
             </div>
             <div
               :for={{channel, path} <- @connectable_channels}
               class="w-16 text-center text-[11px] font-medium text-base-content/50 uppercase tracking-wide"
               data-connect={channel.key()}
             >
-              {channel.label()}
+              {Channels.label(channel)}
               <.link
                 navigate={path}
                 class="block normal-case tracking-normal text-primary link link-hover"
@@ -499,8 +495,8 @@ defmodule PhoenixKitWeb.Live.Notifications.Settings do
       type="checkbox"
       disabled
       class={["toggle", @small && "toggle-sm"]}
-      title={gettext("Connect %{channel} first", channel: @channel.label())}
-      aria-label={gettext("Connect %{channel} first", channel: @channel.label())}
+      title={gettext("Connect %{channel} first", channel: Channels.label(@channel))}
+      aria-label={gettext("Connect %{channel} first", channel: Channels.label(@channel))}
     />
     """
   end
@@ -553,7 +549,10 @@ defmodule PhoenixKitWeb.Live.Notifications.Settings do
       assign(
         assigns,
         :modes,
-        [{"inapp", gettext("In-app")} | Enum.map(assigns.channels, &{&1.key(), &1.label()})]
+        [
+          {"inapp", gettext("In-app")}
+          | Enum.map(assigns.channels, &{&1.key(), Channels.label(&1)})
+        ]
       )
 
     ~H"""
