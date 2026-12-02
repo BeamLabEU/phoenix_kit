@@ -78,15 +78,19 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
             this.details.open = true;
           }
         }, options);
-        // Only the mouse that opened the preview closes it by leaving. An iPad
-        // with a trackpad hovers as a mouse and presses as a touch, and a touch
-        // pointer leaves when it is lifted, before the click: closing on that
-        // would hide the language that was just pressed.
+        // A press inside is on its way to a click: nothing closes the preview
+        // until that click has arrived. An iPad with a trackpad hovers as a
+        // mouse and presses as a touch; Safari lifts the touch and takes the
+        // hovering mouse away (both leave) before it sends the click, and
+        // closing on either would hide the language that was just pressed.
+        this.addEventListener("pointerdown", () => { this.pressed = true; }, options);
+        this.addEventListener("pointercancel", () => { this.pressed = false; }, options);
         this.addEventListener("pointerleave", event => {
-          if (event.pointerType !== "mouse") return;
+          if (this.pressed || event.pointerType !== "mouse") return;
           if (this.preview && !this.panel.contains(document.activeElement)) this.close();
         }, options);
         this.addEventListener("click", event => {
+          this.pressed = false;
           if (this.preview && event.target.closest("summary")) {
             event.preventDefault();
             this.preview = false;
@@ -160,6 +164,7 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       close() {
         this.openListeners?.abort();
         this.preview = false;
+        this.pressed = false;
         this.dropdown?.classList.remove("dropdown-open");
         if (!this.details) return;
         this.details.open = false;

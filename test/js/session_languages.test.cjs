@@ -188,13 +188,32 @@ test("a mouse over the row opens the panel and closes it on leaving", () => {
   assert.equal(details.open, false);
 });
 
-test("a touch lifted over a hovered-open panel keeps it for the click", () => {
+// What Safari on an iPad sends for a trackpad press on a language of a
+// hovered-open panel: the touch comes and goes, then the hovering mouse is
+// taken away as well, and only after that the click.
+test("a trackpad press on an iPad keeps the hovered-open panel for the click", () => {
   const { element, details, send } = connectedMenu();
 
   send("pointerenter", { pointerType: "mouse" });
   send("pointerenter", { pointerType: "touch" });
+  send("pointerdown", { pointerType: "touch" });
   send("pointerleave", { pointerType: "touch" });
+  send("pointerleave", { pointerType: "mouse" });
 
   assert.equal(details.open, true);
   element.close();
+});
+
+test("after the press is over, the mouse leaving closes the preview again", () => {
+  const { details, send } = connectedMenu();
+  const padding = { closest: () => null };
+
+  send("pointerenter", { pointerType: "mouse" });
+  send("pointerdown", { pointerType: "mouse" });
+  send("pointerleave", { pointerType: "mouse" });
+  assert.equal(details.open, true);
+
+  send("click", { target: padding, preventDefault: noop });
+  send("pointerleave", { pointerType: "mouse" });
+  assert.equal(details.open, false);
 });

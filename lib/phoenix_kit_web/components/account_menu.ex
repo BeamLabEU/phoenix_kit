@@ -440,7 +440,7 @@ defmodule PhoenixKitWeb.Components.AccountMenu do
             --%>
             <button
               type="submit"
-              class="flex w-full min-w-0 items-center gap-2 rounded-lg px-4 py-2 text-start hover:bg-base-200"
+              class="flex w-full min-w-0 items-center gap-2 rounded-lg px-4 py-2 text-start [&:hover]:bg-base-200"
             >
               <span class="flex-1 min-w-0 truncate" title={account.email}>
                 {account.email}
@@ -485,7 +485,7 @@ defmodule PhoenixKitWeb.Components.AccountMenu do
         for={@modal_id}
         class="!p-0 !bg-transparent hover:!bg-transparent focus:!bg-transparent cursor-pointer"
       >
-        <span class="flex w-full items-center gap-3 rounded-lg px-4 py-2 hover:bg-base-200">
+        <span class="flex w-full items-center gap-3 rounded-lg px-4 py-2 [&:hover]:bg-base-200">
           <Icons.icon_user_add class="w-4 h-4 shrink-0" />
           <span>{gettext("Add account")}</span>
         </span>
