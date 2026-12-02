@@ -78,7 +78,12 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
             this.details.open = true;
           }
         }, options);
-        this.addEventListener("pointerleave", () => {
+        // Only the mouse that opened the preview closes it by leaving. An iPad
+        // with a trackpad hovers as a mouse and presses as a touch, and a touch
+        // pointer leaves when it is lifted, before the click: closing on that
+        // would hide the language that was just pressed.
+        this.addEventListener("pointerleave", event => {
+          if (event.pointerType !== "mouse") return;
           if (this.preview && !this.panel.contains(document.activeElement)) this.close();
         }, options);
         this.addEventListener("click", event => {

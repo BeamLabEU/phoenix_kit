@@ -7,6 +7,11 @@
 // panel, or the language under the finger is hidden before its click arrives
 // (an iPad could open the list and never switch).
 //
+// A mouse over the row opens the panel as a preview that closes when the mouse
+// leaves. An iPad with a trackpad hovers as a mouse but presses as a touch, and
+// a touch pointer leaves everything the moment it is lifted: that leave must
+// not close the preview either, for the same reason.
+//
 // Run: mix test.js  (node --test needs the explicit file on Node 25)
 
 const test = require("node:test");
@@ -149,4 +154,47 @@ test("focus moving elsewhere on the page closes the panel", () => {
   focusin(elsewhere);
 
   assert.equal(details.open, false);
+});
+
+// The element as the page connects it: its own listeners are kept so a test
+// can send it the pointer events a browser would.
+function connectedMenu() {
+  const element = new SessionLanguages();
+  const button = { contains: node => node === button };
+  const summary = { focus: noop };
+  const panel = { contains: node => node === panel || node === button };
+  const details = { open: false, firstElementChild: summary, lastElementChild: panel };
+  const own = {};
+
+  element.querySelector = () => details;
+  element.contains = node => [element, details, summary, panel, button].includes(node);
+  element.closest = () => null;
+  element.addEventListener = (type, fn) => {
+    (own[type] = own[type] || []).push(fn);
+  };
+  element.connectedCallback();
+
+  const send = (type, event) => (own[type] || []).forEach(fn => fn(event));
+  return { element, details, send };
+}
+
+test("a mouse over the row opens the panel and closes it on leaving", () => {
+  const { details, send } = connectedMenu();
+
+  send("pointerenter", { pointerType: "mouse" });
+  assert.equal(details.open, true);
+
+  send("pointerleave", { pointerType: "mouse" });
+  assert.equal(details.open, false);
+});
+
+test("a touch lifted over a hovered-open panel keeps it for the click", () => {
+  const { element, details, send } = connectedMenu();
+
+  send("pointerenter", { pointerType: "mouse" });
+  send("pointerenter", { pointerType: "touch" });
+  send("pointerleave", { pointerType: "touch" });
+
+  assert.equal(details.open, true);
+  element.close();
 });
