@@ -5,7 +5,8 @@ defmodule Mix.Tasks.Compile.PhoenixKitCssSourcesTest do
   live module discovery in the host app and is exercised by consumers, not here.
   """
 
-  use ExUnit.Case, async: true
+  # `async: false`: one test flips the application env the compiler reads.
+  use ExUnit.Case, async: false
 
   alias Mix.Tasks.Compile.PhoenixKitCssSources, as: Compiler
 
@@ -28,7 +29,7 @@ defmodule Mix.Tasks.Compile.PhoenixKitCssSourcesTest do
       assert css =~ "@slot;"
     end
 
-    test "the variant comes after the sources, so a file with no sources still has it" do
+    test "the variant comes after the sources" do
       css = Compiler.build_content([~s(@source "../../deps/a";)])
 
       {source_at, _} = :binary.match(css, "@source")
@@ -36,11 +37,36 @@ defmodule Mix.Tasks.Compile.PhoenixKitCssSourcesTest do
       assert source_at < variant_at
     end
 
+    test "a file with no sources still has the variant" do
+      assert Compiler.build_content([]) =~ "@custom-variant hover {"
+    end
+
     test "a host that wants Tailwind's own hover gets no variant" do
       css = Compiler.build_content([~s(@source "../../deps/a";)], hover_variant: false)
 
       refute css =~ "@custom-variant"
       assert css =~ ~s(@source "../../deps/a";)
+    end
+  end
+
+  describe "hover_variant?/0" do
+    setup do
+      before = Application.fetch_env(:phoenix_kit, :css_hover_variant)
+
+      on_exit(fn ->
+        case before do
+          {:ok, value} -> Application.put_env(:phoenix_kit, :css_hover_variant, value)
+          :error -> Application.delete_env(:phoenix_kit, :css_hover_variant)
+        end
+      end)
+    end
+
+    test "on unless the host turned it off" do
+      Application.delete_env(:phoenix_kit, :css_hover_variant)
+      assert Compiler.hover_variant?()
+
+      Application.put_env(:phoenix_kit, :css_hover_variant, false)
+      refute Compiler.hover_variant?()
     end
   end
 end

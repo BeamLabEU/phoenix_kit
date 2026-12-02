@@ -26,8 +26,13 @@ defmodule Mix.Tasks.Compile.PhoenixKitCssSources do
   not only when the primary one can. Tailwind's own variant asks the primary
   pointer, which is the finger on an iPad even with a trackpad or a mouse
   attached, so there nothing styled with `hover:` reacts to the pointer, while
-  daisyUI's components (plain `:hover`) do. A phone, where no pointer hovers,
-  gets no hover styles either way.
+  daisyUI's menu rows (plain `:hover`) do. A phone, where no pointer hovers,
+  gets no hover styles either way. The price: on a device with both a finger
+  and a hovering pointer, a `hover:` style can stay on the element last tapped
+  by the finger until the next tap elsewhere.
+
+  A host that defines its own `hover` variant puts it after this import (the
+  later definition wins), or turns this one off.
 
   To keep Tailwind's own variant (compile-time, `config.exs`):
 
@@ -45,7 +50,8 @@ defmodule Mix.Tasks.Compile.PhoenixKitCssSources do
   /* `hover:` for any pointer that can hover. Tailwind's own variant asks the
      primary pointer (`@media (hover: hover)`), which an iPad with a trackpad or
      a mouse does not match, so every `hover:` style is dead there. A phone,
-     where no pointer hovers, still gets none. */
+     where no pointer hovers, still gets none.
+     Off: `config :phoenix_kit, css_hover_variant: false`. */
   @custom-variant hover {
     @media (any-hover: hover) {
       &:hover {
@@ -75,9 +81,7 @@ defmodule Mix.Tasks.Compile.PhoenixKitCssSources do
     maybe_warn_zero_sources(source_lines)
 
     content =
-      build_content(source_lines,
-        hover_variant: Application.get_env(:phoenix_kit, :css_hover_variant, true)
-      )
+      build_content(source_lines, hover_variant: hover_variant?())
 
     path = Path.join(File.cwd!(), @generated_file)
 
@@ -98,6 +102,11 @@ defmodule Mix.Tasks.Compile.PhoenixKitCssSources do
 
     {:ok, []}
   end
+
+  @doc false
+  # The host's choice (`config :phoenix_kit, css_hover_variant: false` turns it
+  # off; anything else, or nothing, leaves it on).
+  def hover_variant?, do: Application.get_env(:phoenix_kit, :css_hover_variant, true) != false
 
   @doc false
   # The generated file: the `@source` lines, then the `hover` variant (see the
