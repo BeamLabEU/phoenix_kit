@@ -23,7 +23,7 @@ Modules with UI implement `css_sources/0`:
 def css_sources, do: [:phoenix_kit_my_module]
 ```
 
-Discovery is automatic at compile time via the `:phoenix_kit_css_sources` compiler — generates `assets/css/_phoenix_kit_sources.css`. Parent setup (one-time, by `mix phoenix_kit.install`): add the compiler to `compilers:` in `mix.exs` (before `:phoenix_live_view`) and `@import "./_phoenix_kit_sources.css";` in `app.css`. After setup, adding/removing modules is zero-config.
+Discovery is automatic at compile time via the `:phoenix_kit_css_sources` compiler — generates `assets/css/_phoenix_kit_sources.css`. Parent setup (one-time, by `mix phoenix_kit.install`): add the compiler to `compilers:` in `mix.exs` (before `:phoenix_live_view`) and `@import "./_phoenix_kit_sources.css";` in `app.css`. After setup, adding/removing modules is zero-config. The same generated file redefines Tailwind's `hover` variant to `@media (any-hover: hover)` for the host's whole stylesheet, so `hover:` styles work on an iPad with a trackpad or a mouse (`config :phoenix_kit, css_hover_variant: false` in `config.exs` keeps Tailwind's own); a module needs no `[&:hover]` workaround.
 
 ## JavaScript Hooks for External Modules
 

@@ -249,6 +249,27 @@ In **your own code**, keep writing `/admin` — `Routes.path("/admin/users")`
 and `<.pk_link navigate="/admin/users">` apply the configured segment for you.
 Never hardcode the renamed value.
 
+### Hover styles on an iPad with a trackpad
+
+Tailwind applies `hover:` only when the **primary** pointer can hover
+(`@media (hover: hover)`). On an iPad that is the finger even with a trackpad
+or a mouse attached, so nothing styled with `hover:` reacts to the pointer
+there. The stylesheet PhoenixKit generates for your app
+(`assets/css/_phoenix_kit_sources.css`, imported by your `app.css`) therefore
+redefines the variant for your whole stylesheet: `hover:`, `group-hover:` and
+`peer-hover:` apply when **any** pointer can hover (`@media (any-hover: hover)`).
+A phone still gets no hover styles. On a device with both a finger and a
+hovering pointer, a hover style can stay on the element last tapped until the
+next tap elsewhere.
+
+```elixir
+# config/config.exs (compile-time): keep Tailwind's own variant
+config :phoenix_kit, css_hover_variant: false
+```
+
+A `hover` variant of your own goes after the `@import` of that file in
+`app.css` (the later definition wins), or turn this one off.
+
 ### Authentication Settings
 
 ```elixir
