@@ -8,9 +8,9 @@
 // (an iPad could open the list and never switch).
 //
 // A mouse over the row opens the panel as a preview that closes when the mouse
-// leaves. An iPad with a trackpad hovers as a mouse but presses as a touch, and
-// a touch pointer leaves everything the moment it is lifted: that leave must
-// not close the preview either, for the same reason.
+// leaves. An iPad with a trackpad hovers as a mouse but presses as a touch;
+// Safari lets that touch leave, then takes the hovering mouse away, and sends
+// the click last. Neither leave may close the preview before the click.
 //
 // Run: mix test.js  (node --test needs the explicit file on Node 25)
 
@@ -175,7 +175,8 @@ function connectedMenu() {
   element.connectedCallback();
 
   const send = (type, event) => (own[type] || []).forEach(fn => fn(event));
-  return { element, details, send };
+  button.closest = selector => (selector === "a,button" ? button : null);
+  return { element, details, button, send };
 }
 
 test("a mouse over the row opens the panel and closes it on leaving", () => {
@@ -189,31 +190,72 @@ test("a mouse over the row opens the panel and closes it on leaving", () => {
 });
 
 // What Safari on an iPad sends for a trackpad press on a language of a
-// hovered-open panel: the touch comes and goes, then the hovering mouse is
-// taken away as well, and only after that the click.
-test("a trackpad press on an iPad keeps the hovered-open panel for the click", () => {
+// hovered-open panel: the touch comes, is lifted and leaves, then the hovering
+// mouse is taken away as well, and only after that the click.
+function trackpadPress(send) {
+  send("pointerenter", { pointerType: "touch", button: 0 });
+  send("pointerdown", { pointerType: "touch", button: 0 });
+  send("pointerup", { pointerType: "touch", button: 0 });
+  send("pointerleave", { pointerType: "touch", button: 0 });
+  send("pointerleave", { pointerType: "mouse", button: -1 });
+}
+
+test("a trackpad press on an iPad keeps the hovered-open panel until its click", () => {
+  const { details, button, send } = connectedMenu();
+
+  send("pointerenter", { pointerType: "mouse" });
+  trackpadPress(send);
+  assert.equal(details.open, true);
+
+  send("click", { target: button, preventDefault: noop });
+  assert.equal(details.open, false);
+});
+
+test("a press that no click follows lets the mouse that left close the preview", t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const { details, send } = connectedMenu();
+
+  send("pointerenter", { pointerType: "mouse" });
+  trackpadPress(send);
+  assert.equal(details.open, true);
+
+  t.mock.timers.tick(700);
+  assert.equal(details.open, false);
+});
+
+test("a press that turns into a scroll holds nothing", () => {
+  const { details, send } = connectedMenu();
+
+  send("pointerenter", { pointerType: "mouse" });
+  send("pointerdown", { pointerType: "touch", button: 0 });
+  send("pointercancel", { pointerType: "touch" });
+  send("pointerleave", { pointerType: "touch" });
+  assert.equal(details.open, true);
+
+  send("pointerleave", { pointerType: "mouse" });
+  assert.equal(details.open, false);
+});
+
+test("a mouse's own press does not hold the preview: dragged off, it closes", () => {
+  for (const pressed of [0, 1, 2]) {
+    const { details, send } = connectedMenu();
+
+    send("pointerenter", { pointerType: "mouse" });
+    send("pointerdown", { pointerType: "mouse", button: pressed });
+    send("pointerleave", { pointerType: "mouse" });
+
+    assert.equal(details.open, false, "button " + pressed);
+  }
+});
+
+test("closing the panel forgets a press, so the next preview closes on leave", () => {
   const { element, details, send } = connectedMenu();
 
   send("pointerenter", { pointerType: "mouse" });
-  send("pointerenter", { pointerType: "touch" });
-  send("pointerdown", { pointerType: "touch" });
-  send("pointerleave", { pointerType: "touch" });
-  send("pointerleave", { pointerType: "mouse" });
-
-  assert.equal(details.open, true);
+  send("pointerdown", { pointerType: "touch", button: 0 });
   element.close();
-});
-
-test("after the press is over, the mouse leaving closes the preview again", () => {
-  const { details, send } = connectedMenu();
-  const padding = { closest: () => null };
 
   send("pointerenter", { pointerType: "mouse" });
-  send("pointerdown", { pointerType: "mouse" });
-  send("pointerleave", { pointerType: "mouse" });
-  assert.equal(details.open, true);
-
-  send("click", { target: padding, preventDefault: noop });
   send("pointerleave", { pointerType: "mouse" });
   assert.equal(details.open, false);
 });

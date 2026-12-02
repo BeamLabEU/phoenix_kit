@@ -285,13 +285,8 @@ defmodule PhoenixKitWeb.Components.AccountMenu do
       <div :if={@divider} class="divider my-0"></div>
       <li class="w-full">
         <pk-session-languages class="w-full !block !p-0 !bg-transparent">
-          <%!--
-            `[&:hover]`, not `hover:`: Tailwind puts `hover:` behind `@media (hover: hover)`,
-            which an iPad with a trackpad does not match, while the menu's other rows are
-            highlighted by daisyUI's plain `:hover`. These rows must light up like them.
-          --%>
           <details class="col-span-full w-full">
-            <summary class="flex cursor-pointer list-none items-center gap-3 rounded-lg px-4 py-2 [&:hover]:bg-base-200 focus-visible:outline">
+            <summary class="flex cursor-pointer list-none items-center gap-3 rounded-lg px-4 py-2 hover:bg-base-200 focus-visible:outline">
               <span class={if @current, do: "sr-only"}>{gettext("Language")}</span>
               <.language_entry :if={@current} language={@current} />
               <span class="ms-auto" aria-hidden="true">▾</span>
@@ -305,7 +300,7 @@ defmodule PhoenixKitWeb.Components.AccountMenu do
                   phx-click="phoenix_kit_set_locale"
                   phx-value-locale={language.code}
                   phx-value-url={url}
-                  class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-start [&:hover]:bg-base-200 focus-visible:outline phx-click-loading:opacity-60"
+                  class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-start hover:bg-base-200 focus-visible:outline phx-click-loading:opacity-60"
                 >
                   <.language_entry language={language} />
                 </button>
@@ -313,7 +308,7 @@ defmodule PhoenixKitWeb.Components.AccountMenu do
                   :if={@switch == :link}
                   href={url}
                   rel={language[:handoff] && "nofollow"}
-                  class="flex items-center gap-3 rounded-lg px-3 py-2 [&:hover]:bg-base-200 focus-visible:outline"
+                  class="flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-base-200 focus-visible:outline"
                 >
                   <.language_entry language={language} />
                 </a>
@@ -440,7 +435,7 @@ defmodule PhoenixKitWeb.Components.AccountMenu do
             --%>
             <button
               type="submit"
-              class="flex w-full min-w-0 items-center gap-2 rounded-lg px-4 py-2 text-start [&:hover]:bg-base-200"
+              class="flex w-full min-w-0 items-center gap-2 rounded-lg px-4 py-2 text-start hover:bg-base-200"
             >
               <span class="flex-1 min-w-0 truncate" title={account.email}>
                 {account.email}
@@ -485,7 +480,7 @@ defmodule PhoenixKitWeb.Components.AccountMenu do
         for={@modal_id}
         class="!p-0 !bg-transparent hover:!bg-transparent focus:!bg-transparent cursor-pointer"
       >
-        <span class="flex w-full items-center gap-3 rounded-lg px-4 py-2 [&:hover]:bg-base-200">
+        <span class="flex w-full items-center gap-3 rounded-lg px-4 py-2 hover:bg-base-200">
           <Icons.icon_user_add class="w-4 h-4 shrink-0" />
           <span>{gettext("Add account")}</span>
         </span>
