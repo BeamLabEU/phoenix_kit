@@ -254,15 +254,24 @@ defmodule PhoenixKit.MixProject do
       # tile overlay rides Fresco's stage transform so it stays glued to the
       # image. JS hooks lazy-load from the host's copy of the matching version.
       #
-      # Ceilings carry a patch segment. Leaf's is open on purpose (see the
-      # comment there); these stay closed. The browser half of each is the
-      # file the Hex package ships, copied into the host by the compiler, and
-      # phoenix_kit.js is written against that exact API. A patch-less
-      # `~> 0.N` reads as "the 0.N line" while meaning `< 1.0.0` — an open
-      # ceiling that lets a host float past what phoenix_kit.js was written
-      # against. No test holds these ceilings any more (the CDN-tag tests went
-      # with the CDN pins): keeping them to the tested minor is a manual
-      # rule, and the next minor needs a read of phoenix_kit.js's use of it.
+      # OPEN TO THE END OF 0.x, like Leaf's (see the comment there), and for
+      # the same reason: a new Fresco, Etcher or Tessera reaches a host through
+      # `mix deps.update fresco etcher tessera`, with no core release in
+      # between. All three keep their 0.x releases additive (new attributes,
+      # tools and handle methods; nothing core or phoenix_kit.js uses is
+      # renamed or removed), and a breaking change goes out as 1.0.0, which
+      # these requirements do not admit and which needs a read of
+      # phoenix_kit.js's use of it. The browser half of each is the file the
+      # Hex package ships, copied into the host by the compiler at whatever
+      # version the host resolved, so nothing here names a version to load.
+      #
+      # Etcher and Tessera each require Fresco themselves; etcher 0.29.4 and
+      # tessera 0.3.13 are the first whose own requirement is open the same
+      # way, which is why they are the floors: with an older one locked, a
+      # new Fresco minor cannot resolve at all, and the failure names neither.
+      #
+      # The FLOORS still move by hand, when core starts using a newer API or
+      # a fix must reach every host; the notes below say what each one holds.
       #
       # :etcher's FLOOR is load-bearing too, not just its ceiling: core's own
       # markup passes `panel_offset` (0.13.2), phoenix_kit.js bridges
@@ -382,7 +391,7 @@ defmodule PhoenixKit.MixProject do
       # nonce, and the media viewer passes `style_nonce` (the canvas's inline
       # styles then go out as `data-fresco-style`, which a nonce-based
       # `style-src` does not block). An older fresco rejects the attribute.
-      {:fresco, "~> 0.17.1"},
+      {:fresco, ">= 0.17.1 and < 1.0.0"},
       # 0.3.12 is the first tessera that admits fresco 0.17 (0.3.11 was the
       # first to admit 0.16, 0.3.10 0.15, 0.3.9 0.14): with an older one locked,
       # `mix deps.update phoenix_kit` cannot resolve the new fresco at all, and
@@ -411,7 +420,7 @@ defmodule PhoenixKit.MixProject do
       # `Etcher.layer`), which `phoenix_kit_boards` uses so a board opens and
       # saves with no connection. It also has 0.27's placing loupe: hold a
       # dragged point still and a magnified view shows where it will land.
-      {:tessera, "~> 0.3.12"},
+      {:tessera, ">= 0.3.13 and < 1.0.0"},
       #
       # 0.29 is the floor because the media viewer starts offline on the
       # markup its first render already holds (Etcher's in-place start, which
@@ -431,7 +440,10 @@ defmodule PhoenixKit.MixProject do
       #
       # 0.29.3 within it: etcher's stylesheet carries the page's CSP nonce; a
       # nonce-based `style-src` dropped it, and annotation had no styling.
-      {:etcher, "~> 0.29.3"},
+      #
+      # 0.29.4 within it: etcher's own fresco requirement is open to the end
+      # of 0.x (tessera's is from 0.3.13), see the top of this block.
+      {:etcher, ">= 0.29.4 and < 1.0.0"},
 
       # QR device-handoff login ("scan to sign in" on the login page).
       #
