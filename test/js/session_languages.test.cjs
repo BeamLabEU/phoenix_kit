@@ -7,6 +7,11 @@
 // panel, or the language under the finger is hidden before its click arrives
 // (an iPad could open the list and never switch).
 //
+// A mouse over the row opens the panel as a preview that closes when the mouse
+// leaves. An iPad with a trackpad hovers as a mouse but presses as a touch;
+// Safari lets that touch leave, then takes the hovering mouse away, and sends
+// the click last. Neither leave may close the preview before the click.
+//
 // Run: mix test.js  (node --test needs the explicit file on Node 25)
 
 const test = require("node:test");
@@ -148,5 +153,155 @@ test("focus moving elsewhere on the page closes the panel", () => {
 
   focusin(elsewhere);
 
+  assert.equal(details.open, false);
+});
+
+// The element as the page connects it: its own listeners are kept so a test
+// can send it the pointer events a browser would.
+function connectedMenu() {
+  const element = new SessionLanguages();
+  const button = { contains: node => node === button };
+  const summary = { focus: noop };
+  const panel = { contains: node => node === panel || node === button };
+  const details = { open: false, firstElementChild: summary, lastElementChild: panel };
+  const own = {};
+
+  element.querySelector = () => details;
+  element.contains = node => [element, details, summary, panel, button].includes(node);
+  element.closest = () => null;
+  element.addEventListener = (type, fn) => {
+    (own[type] = own[type] || []).push(fn);
+  };
+  element.connectedCallback();
+
+  const send = (type, event) => (own[type] || []).forEach(fn => fn(event));
+  button.closest = selector => (selector === "a,button" ? button : null);
+  return { element, details, button, send };
+}
+
+test("a mouse over the row opens the panel and closes it on leaving", () => {
+  const { details, send } = connectedMenu();
+
+  send("pointerenter", { pointerType: "mouse" });
+  assert.equal(details.open, true);
+
+  send("pointerleave", { pointerType: "mouse" });
+  assert.equal(details.open, false);
+});
+
+// What Safari on an iPad sends for a trackpad press on a language of a
+// hovered-open panel: the touch comes, is lifted and leaves, then the hovering
+// mouse is taken away as well, and only after that the click.
+function trackpadPress(send) {
+  send("pointerenter", { pointerType: "touch", button: 0 });
+  send("pointerdown", { pointerType: "touch", button: 0 });
+  send("pointerup", { pointerType: "touch", button: 0 });
+  send("pointerleave", { pointerType: "touch", button: 0 });
+  send("pointerleave", { pointerType: "mouse", button: -1 });
+}
+
+test("a trackpad press on an iPad keeps the hovered-open panel until its click", () => {
+  const { details, button, send } = connectedMenu();
+
+  send("pointerenter", { pointerType: "mouse" });
+  trackpadPress(send);
+  assert.equal(details.open, true);
+
+  send("click", { target: button, preventDefault: noop });
+  assert.equal(details.open, false);
+});
+
+test("a press that no click follows lets the mouse that left close the preview", t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const { details, send } = connectedMenu();
+
+  send("pointerenter", { pointerType: "mouse" });
+  trackpadPress(send);
+  assert.equal(details.open, true);
+
+  t.mock.timers.tick(699);
+  assert.equal(details.open, true);
+
+  t.mock.timers.tick(1);
+  assert.equal(details.open, false);
+});
+
+test("a mouse that came back before the wait is over keeps the preview", t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const { element, details, send } = connectedMenu();
+
+  send("pointerenter", { pointerType: "mouse" });
+  trackpadPress(send);
+  send("pointerenter", { pointerType: "mouse" });
+  t.mock.timers.tick(700);
+
+  assert.equal(details.open, true);
+  element.close();
+});
+
+test("a click that does not close the panel ends the hold all the same", t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const { details, send } = connectedMenu();
+  const padding = { closest: () => null };
+
+  send("pointerenter", { pointerType: "mouse" });
+  trackpadPress(send);
+  send("click", { target: padding, preventDefault: noop });
+  t.mock.timers.tick(700);
+  assert.equal(details.open, true);
+
+  send("pointerenter", { pointerType: "mouse" });
+  send("pointerleave", { pointerType: "mouse" });
+  assert.equal(details.open, false);
+});
+
+test("a panel pinned open by a click on its row is not closed by a press with no click", t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const { element, details, send } = connectedMenu();
+  const summary = details.firstElementChild;
+
+  send("pointerenter", { pointerType: "mouse" });
+  send("click", { target: { closest: () => summary }, preventDefault: noop });
+  trackpadPress(send);
+  t.mock.timers.tick(700);
+
+  assert.equal(details.open, true);
+  element.close();
+});
+
+test("a press that turns into a scroll holds nothing", () => {
+  const { details, send } = connectedMenu();
+
+  send("pointerenter", { pointerType: "mouse" });
+  send("pointerdown", { pointerType: "touch", button: 0 });
+  send("pointercancel", { pointerType: "touch" });
+  send("pointerleave", { pointerType: "touch" });
+  assert.equal(details.open, true);
+
+  send("pointerleave", { pointerType: "mouse" });
+  assert.equal(details.open, false);
+});
+
+test("a mouse's own press does not hold the preview: dragged off, it closes", () => {
+  for (const pressed of [0, 1, 2]) {
+    const { details, send } = connectedMenu();
+
+    send("pointerenter", { pointerType: "mouse" });
+    send("pointerdown", { pointerType: "mouse", button: pressed });
+    send("pointerleave", { pointerType: "mouse" });
+
+    assert.equal(details.open, false, "button " + pressed);
+  }
+});
+
+test("closing the panel forgets a press, so the next preview closes on leave", () => {
+  const { element, details, send } = connectedMenu();
+
+  send("pointerenter", { pointerType: "mouse" });
+  send("pointerdown", { pointerType: "touch", button: 0 });
+  element.close();
+
+  send("pointerenter", { pointerType: "mouse" });
+  send("pointerleave", { pointerType: "mouse" });
   assert.equal(details.open, false);
 });

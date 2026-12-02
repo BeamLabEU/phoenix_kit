@@ -68,20 +68,52 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
   // Keep the native disclosure usable on controller-rendered pages. In browsers
   // with popovers, lift its list above the scrolling account menu's clipping edge.
   if (window.customElements && !customElements.get("pk-session-languages")) {
+    // How long after a touch is lifted its click is still awaited.
+    const PRESS_HOLD_MS = 700;
+
     customElements.define("pk-session-languages", class extends HTMLElement {
       connectedCallback() {
         this.listeners = new AbortController();
         const options = { signal: this.listeners.signal };
         this.addEventListener("pointerenter", event => {
-          if (event.pointerType === "mouse" && !this.details.open) {
+          if (event.pointerType !== "mouse") return;
+          // Back over the row: an earlier leave no longer counts.
+          this.mouseLeft = false;
+          if (!this.details.open) {
             this.preview = true;
             this.details.open = true;
           }
         }, options);
-        this.addEventListener("pointerleave", () => {
-          if (this.preview && !this.panel.contains(document.activeElement)) this.close();
+        // An iPad with a trackpad hovers as a mouse and presses as a touch, and
+        // Safari sends the click last: the touch is lifted and leaves, then the
+        // hovering mouse is taken away as well (a second leave), and only then
+        // comes the click. Closing the preview on either leave would hide the
+        // language that was just pressed. So a press that is not a mouse's
+        // holds the preview until its click, or until it is clear that none is
+        // coming (the press is cancelled, or nothing follows the lift); a mouse
+        // that left meanwhile closes the preview then. A mouse's own press
+        // needs no hold: nothing leaves between it and its click.
+        this.addEventListener("pointerdown", event => {
+          if (event.pointerType === "mouse") return;
+          clearTimeout(this.pressTimer);
+          this.pressed = true;
+          this.mouseLeft = false;
+        }, options);
+        this.addEventListener("pointerup", () => {
+          if (!this.pressed) return;
+          clearTimeout(this.pressTimer);
+          this.pressTimer = setTimeout(() => this.endPress(), PRESS_HOLD_MS);
+        }, options);
+        this.addEventListener("pointercancel", () => this.endPress(), options);
+        this.addEventListener("pointerleave", event => {
+          if (event.pointerType !== "mouse") return;
+          if (this.pressed) this.mouseLeft = true;
+          else this.closePreview();
         }, options);
         this.addEventListener("click", event => {
+          clearTimeout(this.pressTimer);
+          this.pressed = false;
+          this.mouseLeft = false;
           if (this.preview && event.target.closest("summary")) {
             event.preventDefault();
             this.preview = false;
@@ -94,6 +126,20 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
           if (this.details.open) this.openPanel();
           else this.close();
         }, { ...options, capture: true });
+      }
+
+      // A press ended without a click: let go of the preview, and close it if
+      // the mouse left while it was held.
+      endPress() {
+        clearTimeout(this.pressTimer);
+        const left = this.pressed && this.mouseLeft;
+        this.pressed = false;
+        this.mouseLeft = false;
+        if (left) this.closePreview();
+      }
+
+      closePreview() {
+        if (this.preview && !this.panel.contains(document.activeElement)) this.close();
       }
 
       get details() { return this.querySelector("details"); }
@@ -155,6 +201,9 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       close() {
         this.openListeners?.abort();
         this.preview = false;
+        clearTimeout(this.pressTimer);
+        this.pressed = false;
+        this.mouseLeft = false;
         this.dropdown?.classList.remove("dropdown-open");
         if (!this.details) return;
         this.details.open = false;
