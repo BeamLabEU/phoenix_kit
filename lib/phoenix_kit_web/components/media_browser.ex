@@ -44,6 +44,18 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
         PhoenixKitWeb.Components.MediaBrowser.handle_parent_info(msg, socket)
       end
 
+  ## Pasting files
+
+  Files on the clipboard — a screenshot, a picture copied from a page, files
+  copied in the file manager — upload with Ctrl+V into the folder being
+  shown, as a drop there does. The listing carries `data-pk-paste-upload`
+  wherever it takes a drop (not under `readonly`, not without a bucket); the
+  listener is `phoenix_kit.js`'s "PASTE TO UPLOAD", which also serves every
+  `phx-drop-target`. While a dialog or the viewer is open only a browser
+  inside it takes the paste, so a picker in a modal gets it and the page
+  behind does not. A paste into a text field that has text, or into an
+  editor, stays there.
+
   ## Usage (uncontrolled)
 
       <.live_component

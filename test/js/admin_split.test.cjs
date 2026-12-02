@@ -252,7 +252,12 @@ test("a size budget keeps the public file public", () => {
   // caught on keydown, `data-unsaved`, `data-close-js` and `data-show="client"`;
   // PkDialog is public, `<.modal>` renders on any page. 414 184 B, so
   // 408 KiB = 417 792 B leaves ~3.5 KB).
-  assert.ok(publicBytes < 408 * 1024, "phoenix_kit.js is " + publicBytes + " bytes");
+  // -> 416 (paste to upload, ~5.7 KB with its notes: one document listener that
+  // puts pasted files into the input of a `phx-drop-target` or of the media
+  // browser; `<.file_upload>` renders on public pages, and a listener on the
+  // document cannot wait for an admin hook to mount. 421 422 B, so 416 KiB =
+  // 425 984 B leaves ~4.5 KB).
+  assert.ok(publicBytes < 416 * 1024, "phoenix_kit.js is " + publicBytes + " bytes");
   assert.ok(adminBytes > publicBytes / 2, "the admin file is where the weight went");
 });
 

@@ -212,6 +212,7 @@
               data-box-area={not @readonly and not @picker}
               id={if @has_buckets, do: dom_id(assigns, "folder-drop-upload")}
               phx-hook={if @has_buckets and not @readonly, do: "FolderDropUpload"}
+              data-pk-paste-upload={@has_buckets and not @readonly}
               phx-target={if @has_buckets, do: @myself}
             >
               <%!-- Upload problems: every upload that did not land, by name   --%>
