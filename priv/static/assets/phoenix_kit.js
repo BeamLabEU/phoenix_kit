@@ -68,12 +68,18 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
   // Keep the native disclosure usable on controller-rendered pages. In browsers
   // with popovers, lift its list above the scrolling account menu's clipping edge.
   if (window.customElements && !customElements.get("pk-session-languages")) {
+    // How long after a touch is lifted its click is still awaited.
+    const PRESS_HOLD_MS = 700;
+
     customElements.define("pk-session-languages", class extends HTMLElement {
       connectedCallback() {
         this.listeners = new AbortController();
         const options = { signal: this.listeners.signal };
         this.addEventListener("pointerenter", event => {
-          if (event.pointerType === "mouse" && !this.details.open) {
+          if (event.pointerType !== "mouse") return;
+          // Back over the row: an earlier leave no longer counts.
+          this.mouseLeft = false;
+          if (!this.details.open) {
             this.preview = true;
             this.details.open = true;
           }
@@ -96,7 +102,7 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
         this.addEventListener("pointerup", () => {
           if (!this.pressed) return;
           clearTimeout(this.pressTimer);
-          this.pressTimer = setTimeout(() => this.endPress(), 700);
+          this.pressTimer = setTimeout(() => this.endPress(), PRESS_HOLD_MS);
         }, options);
         this.addEventListener("pointercancel", () => this.endPress(), options);
         this.addEventListener("pointerleave", event => {

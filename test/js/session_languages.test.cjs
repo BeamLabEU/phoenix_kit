@@ -219,8 +219,54 @@ test("a press that no click follows lets the mouse that left close the preview",
   trackpadPress(send);
   assert.equal(details.open, true);
 
-  t.mock.timers.tick(700);
+  t.mock.timers.tick(699);
+  assert.equal(details.open, true);
+
+  t.mock.timers.tick(1);
   assert.equal(details.open, false);
+});
+
+test("a mouse that came back before the wait is over keeps the preview", t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const { element, details, send } = connectedMenu();
+
+  send("pointerenter", { pointerType: "mouse" });
+  trackpadPress(send);
+  send("pointerenter", { pointerType: "mouse" });
+  t.mock.timers.tick(700);
+
+  assert.equal(details.open, true);
+  element.close();
+});
+
+test("a click that does not close the panel ends the hold all the same", t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const { details, send } = connectedMenu();
+  const padding = { closest: () => null };
+
+  send("pointerenter", { pointerType: "mouse" });
+  trackpadPress(send);
+  send("click", { target: padding, preventDefault: noop });
+  t.mock.timers.tick(700);
+  assert.equal(details.open, true);
+
+  send("pointerenter", { pointerType: "mouse" });
+  send("pointerleave", { pointerType: "mouse" });
+  assert.equal(details.open, false);
+});
+
+test("a panel pinned open by a click on its row is not closed by a press with no click", t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const { element, details, send } = connectedMenu();
+  const summary = details.firstElementChild;
+
+  send("pointerenter", { pointerType: "mouse" });
+  send("click", { target: { closest: () => summary }, preventDefault: noop });
+  trackpadPress(send);
+  t.mock.timers.tick(700);
+
+  assert.equal(details.open, true);
+  element.close();
 });
 
 test("a press that turns into a scroll holds nothing", () => {
