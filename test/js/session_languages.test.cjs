@@ -305,3 +305,24 @@ test("closing the panel forgets a press, so the next preview closes on leave", (
   send("pointerleave", { pointerType: "mouse" });
   assert.equal(details.open, false);
 });
+
+test("a mouse's own lift does not start the held press's wait", t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const { details, send } = connectedMenu();
+
+  send("pointerenter", { pointerType: "mouse" });
+  send("pointerdown", { pointerType: "touch", button: 0 });
+  // Another pointer's lift: starts no wait.
+  send("pointerup", { pointerType: "mouse", button: 0 });
+  send("pointerleave", { pointerType: "touch", button: 0 });
+  send("pointerleave", { pointerType: "mouse", button: -1 });
+  t.mock.timers.tick(700);
+  assert.equal(details.open, true);
+
+  // The held press's own lift starts the wait, and the mouse that left closes it.
+  send("pointerup", { pointerType: "touch", button: 0 });
+  t.mock.timers.tick(699);
+  assert.equal(details.open, true);
+  t.mock.timers.tick(1);
+  assert.equal(details.open, false);
+});

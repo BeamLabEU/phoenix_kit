@@ -65,6 +65,11 @@ defmodule Mix.Tasks.Compile.PhoenixKitCssSourcesTest do
       Application.delete_env(:phoenix_kit, :css_hover_variant)
       assert Compiler.hover_variant?()
 
+      # Any value but `false` keeps it on — the documented "anything else
+      # leaves it on".
+      Application.put_env(:phoenix_kit, :css_hover_variant, nil)
+      assert Compiler.hover_variant?()
+
       Application.put_env(:phoenix_kit, :css_hover_variant, false)
       refute Compiler.hover_variant?()
     end

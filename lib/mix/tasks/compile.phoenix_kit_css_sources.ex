@@ -26,7 +26,7 @@ defmodule Mix.Tasks.Compile.PhoenixKitCssSources do
   not only when the primary one can. Tailwind's own variant asks the primary
   pointer, which is the finger on an iPad even with a trackpad or a mouse
   attached, so there nothing styled with `hover:` reacts to the pointer, while
-  daisyUI's menu rows (plain `:hover`) do. A phone, where no pointer hovers,
+  daisyUI's menu rows (plain `:hover`) do. A phone with no hovering pointer
   gets no hover styles either way. The price: on a device with both a finger
   and a hovering pointer, a `hover:` style can stay on the element last tapped
   by the finger until the next tap elsewhere.
@@ -49,8 +49,8 @@ defmodule Mix.Tasks.Compile.PhoenixKitCssSources do
 
   /* `hover:` for any pointer that can hover. Tailwind's own variant asks the
      primary pointer (`@media (hover: hover)`), which an iPad with a trackpad or
-     a mouse does not match, so every `hover:` style is dead there. A phone,
-     where no pointer hovers, still gets none.
+     a mouse does not match, so every `hover:` style is dead there. A phone with
+     no hovering pointer still gets none.
      Off: `config :phoenix_kit, css_hover_variant: false`. */
   @custom-variant hover {
     @media (any-hover: hover) {

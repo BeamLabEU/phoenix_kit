@@ -258,7 +258,7 @@ there. The stylesheet PhoenixKit generates for your app
 (`assets/css/_phoenix_kit_sources.css`, imported by your `app.css`) therefore
 redefines the variant for your whole stylesheet: `hover:`, `group-hover:` and
 `peer-hover:` apply when **any** pointer can hover (`@media (any-hover: hover)`).
-A phone still gets no hover styles. On a device with both a finger and a
+A phone with no hovering pointer still gets no hover styles. On a device with both a finger and a
 hovering pointer, a hover style can stay on the element last tapped until the
 next tap elsewhere.
 

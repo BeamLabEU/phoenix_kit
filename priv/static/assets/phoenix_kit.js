@@ -99,8 +99,9 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
           this.pressed = true;
           this.mouseLeft = false;
         }, options);
-        this.addEventListener("pointerup", () => {
-          if (!this.pressed) return;
+        this.addEventListener("pointerup", event => {
+          // Only the held press's own lift starts the wait; a mouse's does not.
+          if (event.pointerType === "mouse" || !this.pressed) return;
           clearTimeout(this.pressTimer);
           this.pressTimer = setTimeout(() => this.endPress(), PRESS_HOLD_MS);
         }, options);

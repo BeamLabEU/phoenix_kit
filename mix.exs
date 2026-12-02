@@ -392,8 +392,11 @@ defmodule PhoenixKit.MixProject do
       # styles then go out as `data-fresco-style`, which a nonce-based
       # `style-src` does not block). An older fresco rejects the attribute.
       {:fresco, ">= 0.17.1 and < 1.0.0"},
-      # 0.3.12 is the first tessera that admits fresco 0.17 (0.3.11 was the
-      # first to admit 0.16, 0.3.10 0.15, 0.3.9 0.14): with an older one locked,
+      # 0.3.13 is the floor: the first tessera whose own fresco requirement is
+      # open to the end of 0.x, like this one's (see the top of the block), so a
+      # new Fresco minor resolves through `mix deps.update` alone. 0.3.12 was
+      # the first tessera that admits fresco 0.17 (0.3.11 was the first to
+      # admit 0.16, 0.3.10 0.15, 0.3.9 0.14): with an older one locked,
       # `mix deps.update phoenix_kit` cannot resolve the new fresco at all, and
       # the failure names neither library. The same holds for etcher: 0.23 is
       # the first that admits fresco 0.15 (it also brings a scaling and
