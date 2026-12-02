@@ -4222,7 +4222,7 @@ msgstr "Introduzca sus credenciales de API desde la consola de desarrollador."
 msgid "Expected back in"
 msgstr "Vuelve en aproximadamente"
 
-#: lib/phoenix_kit_web/hooks/invitation_hook.ex:171
+#: lib/phoenix_kit_web/hooks/invitation_hook.ex:224
 #, elixir-autogen, elixir-format
 msgid "Failed to accept invitation. Please try again."
 msgstr "No se pudo aceptar la invitación. Inténtelo de nuevo."
@@ -4247,7 +4247,7 @@ msgstr "No se pudo cancelar la invitación"
 msgid "Failed to connect. Please try again."
 msgstr "No se pudo conectar. Inténtelo de nuevo."
 
-#: lib/phoenix_kit_web/hooks/invitation_hook.ex:195
+#: lib/phoenix_kit_web/hooks/invitation_hook.ex:191
 #, elixir-autogen, elixir-format
 msgid "Failed to decline invitation. Please try again."
 msgstr "No se pudo rechazar la invitación. Inténtelo de nuevo."
@@ -4410,7 +4410,7 @@ msgstr "URL de integración no válida"
 msgid "Invitation cancelled"
 msgstr "Invitación cancelada"
 
-#: lib/phoenix_kit_web/hooks/invitation_hook.ex:189
+#: lib/phoenix_kit_web/hooks/invitation_hook.ex:185
 #, elixir-autogen, elixir-format
 msgid "Invitation declined."
 msgstr "Invitación rechazada."
@@ -5036,10 +5036,15 @@ msgstr "La integración seleccionada ya no existe. Elija otra."
 msgid "This integration may be in use by other parts of the system. Remove it permanently?"
 msgstr "Esta integración puede estar en uso por otras partes del sistema. ¿Eliminarla permanentemente?"
 
-#: lib/phoenix_kit_web/hooks/invitation_hook.ex:167
+#: lib/phoenix_kit_web/hooks/invitation_hook.ex:215
 #, elixir-autogen, elixir-format
 msgid "This invitation has expired."
 msgstr "Esta invitación ha caducado."
+
+#: lib/phoenix_kit_web/hooks/invitation_hook.ex:221
+#, elixir-autogen, elixir-format
+msgid "This invitation is no longer valid."
+msgstr "Esta invitación ya no es válida."
 
 #: lib/modules/storage/web/health_component.ex:111
 #, elixir-autogen, elixir-format

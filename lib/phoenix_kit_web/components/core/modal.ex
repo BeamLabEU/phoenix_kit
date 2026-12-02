@@ -125,7 +125,7 @@ defmodule PhoenixKitWeb.Components.Core.Modal do
   attr :unsaved, :boolean,
     default: false,
     doc:
-      "The server's word that this dialog holds unsaved data. The `:confirm` and `:ask` guards then act as if a form had been typed into: for a dialog whose changes are made by buttons, or by a `phx-change`-only form, which no keystroke in a submittable form announces. `:input` and `nil` ignore it."
+      "The server's word that this dialog holds unsaved data. The `:confirm` and `:ask` guards then act as if a form had been typed into: for a dialog whose changes are made by buttons, or by a `phx-change`-only form, which no keystroke in a submittable form announces. It is also the way to count a value a script sets (an upload, a restored draft): the guards hear only what the person types or picks, a search picker's choice included. `:input` and `nil` ignore it."
 
   attr :rest, :global,
     doc:

@@ -464,6 +464,29 @@ defmodule PhoenixKitWeb.Components.MediaBrowserLinkTest do
       refute has_element?(view, ~s(#files [phx-click="link_selected_to_folder"]))
     end
 
+    test "a click in selection mode casts the id as toggle_select does", %{conn: conn} = ctx do
+      new = file!(ctx.alpha)
+      view = open(conn, ctx, %{allow_link: true})
+
+      hook(view, "toggle_select_mode")
+
+      # `click_file` is the other door into the selection: a malformed id is
+      # refused, and another spelling of a real one is stored once, canonical.
+      assert capture_log(fn -> hook(view, "click_file", %{"file-uuid" => "not-a-uuid"}) end) =~
+               "invalid file uuid"
+
+      hook(view, "click_file", %{"file-uuid" => String.upcase(new.uuid)})
+
+      # Reads the selection straight into a query; it raised on the bad id.
+      hook(view, "download_selected")
+
+      hook(view, "show_link_modal")
+      hook(view, "link_selected_to_folder", %{"folder-uuid" => ctx.beta.uuid})
+
+      assert links(new) == [ctx.beta.uuid]
+      assert flash(view) == "1 file duplicated as a link"
+    end
+
     test "prepare_move_file refuses a malformed id too", %{conn: conn} = ctx do
       view = open(conn, ctx, %{allow_link: true})
 

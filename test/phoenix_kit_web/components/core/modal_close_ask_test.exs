@@ -1,7 +1,7 @@
 defmodule PhoenixKitWeb.Components.Core.ModalCloseAskTest do
   @moduledoc """
   Render tests for `<.modal>`'s `close_guard={:ask}` — the confirmation
-  dialog rendered inside the dialog it guards, for the `PkDialog` hook to
+  dialog rendered next to the dialog it guards, for the `PkDialog` hook to
   open — for the `unsaved` attribute, and for `on_close` given as
   `Phoenix.LiveView.JS` commands, which that confirmation is built on.
   """

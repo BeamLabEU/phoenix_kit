@@ -4209,7 +4209,7 @@ msgstr "请输入开发者控制台中的 API 凭据。"
 msgid "Expected back in"
 msgstr "预计恢复时间："
 
-#: lib/phoenix_kit_web/hooks/invitation_hook.ex:171
+#: lib/phoenix_kit_web/hooks/invitation_hook.ex:224
 #, elixir-autogen, elixir-format
 msgid "Failed to accept invitation. Please try again."
 msgstr "接受邀请失败，请重试。"
@@ -4234,7 +4234,7 @@ msgstr "取消邀请失败"
 msgid "Failed to connect. Please try again."
 msgstr "连接失败，请重试。"
 
-#: lib/phoenix_kit_web/hooks/invitation_hook.ex:195
+#: lib/phoenix_kit_web/hooks/invitation_hook.ex:191
 #, elixir-autogen, elixir-format
 msgid "Failed to decline invitation. Please try again."
 msgstr "拒绝邀请失败，请重试。"
@@ -4397,7 +4397,7 @@ msgstr "集成 URL 无效"
 msgid "Invitation cancelled"
 msgstr "邀请已取消"
 
-#: lib/phoenix_kit_web/hooks/invitation_hook.ex:189
+#: lib/phoenix_kit_web/hooks/invitation_hook.ex:185
 #, elixir-autogen, elixir-format
 msgid "Invitation declined."
 msgstr "邀请已拒绝。"
@@ -5023,10 +5023,15 @@ msgstr "所选集成已不存在。请选择其他集成。"
 msgid "This integration may be in use by other parts of the system. Remove it permanently?"
 msgstr "此集成可能正被系统的其他部分使用。确定要永久移除吗？"
 
-#: lib/phoenix_kit_web/hooks/invitation_hook.ex:167
+#: lib/phoenix_kit_web/hooks/invitation_hook.ex:215
 #, elixir-autogen, elixir-format
 msgid "This invitation has expired."
 msgstr "此邀请已过期。"
+
+#: lib/phoenix_kit_web/hooks/invitation_hook.ex:221
+#, elixir-autogen, elixir-format
+msgid "This invitation is no longer valid."
+msgstr "此邀请已失效。"
 
 #: lib/modules/storage/web/health_component.ex:111
 #, elixir-autogen, elixir-format

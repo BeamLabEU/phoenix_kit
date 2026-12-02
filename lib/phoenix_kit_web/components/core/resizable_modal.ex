@@ -70,8 +70,16 @@ defmodule PhoenixKitWeb.Components.Core.ResizableModal do
   attr :class, :string, default: ""
   attr :actions_class, :string, default: nil
   attr :closeable, :boolean, default: true
-  attr :close_guard, :atom, default: :confirm, values: [nil, :confirm, :ask, :input]
-  attr :unsaved, :boolean, default: false
+
+  attr :close_guard, :atom,
+    default: :confirm,
+    values: [nil, :confirm, :ask, :input],
+    doc: "As on `<.modal>`: what Esc and the backdrop do while the dialog holds unsaved input."
+
+  attr :unsaved, :boolean,
+    default: false,
+    doc: "As on `<.modal>`: the server's word that this dialog holds unsaved data."
+
   attr :keep_in_dom, :boolean, default: false
   attr :rest, :global
 

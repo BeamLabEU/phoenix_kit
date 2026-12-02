@@ -4220,7 +4220,7 @@ msgstr "Sisesta oma API mandaadid arendajakonsoolist."
 msgid "Expected back in"
 msgstr "Oodatakse tagasi"
 
-#: lib/phoenix_kit_web/hooks/invitation_hook.ex:171
+#: lib/phoenix_kit_web/hooks/invitation_hook.ex:224
 #, elixir-autogen, elixir-format
 msgid "Failed to accept invitation. Please try again."
 msgstr "Kutse vastuvõtmine ebaõnnestus. Palun proovi uuesti."
@@ -4245,7 +4245,7 @@ msgstr "Kutse tühistamine ebaõnnestus"
 msgid "Failed to connect. Please try again."
 msgstr "Ühendamine ebaõnnestus. Palun proovi uuesti."
 
-#: lib/phoenix_kit_web/hooks/invitation_hook.ex:195
+#: lib/phoenix_kit_web/hooks/invitation_hook.ex:191
 #, elixir-autogen, elixir-format
 msgid "Failed to decline invitation. Please try again."
 msgstr "Kutsest keeldumine ebaõnnestus. Palun proovi uuesti."
@@ -4408,7 +4408,7 @@ msgstr "Vale integratsiooni URL"
 msgid "Invitation cancelled"
 msgstr "Kutse tühistatud"
 
-#: lib/phoenix_kit_web/hooks/invitation_hook.ex:189
+#: lib/phoenix_kit_web/hooks/invitation_hook.ex:185
 #, elixir-autogen, elixir-format
 msgid "Invitation declined."
 msgstr "Kutsest keelduti."
@@ -5034,10 +5034,15 @@ msgstr "Valitud integratsioon ei eksisteeri enam. Palun vali mõni muu."
 msgid "This integration may be in use by other parts of the system. Remove it permanently?"
 msgstr "See integratsioon võib olla kasutusel muudes süsteemi osades. Eemaldada jäädavalt?"
 
-#: lib/phoenix_kit_web/hooks/invitation_hook.ex:167
+#: lib/phoenix_kit_web/hooks/invitation_hook.ex:215
 #, elixir-autogen, elixir-format
 msgid "This invitation has expired."
 msgstr "See kutse on aegunud."
+
+#: lib/phoenix_kit_web/hooks/invitation_hook.ex:221
+#, elixir-autogen, elixir-format
+msgid "This invitation is no longer valid."
+msgstr "See kutse ei kehti enam."
 
 #: lib/modules/storage/web/health_component.ex:111
 #, elixir-autogen, elixir-format

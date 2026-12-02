@@ -163,20 +163,8 @@ defmodule PhoenixKitWeb.Hooks.InvitationHook do
 
         {:halt, socket}
 
-      {:error, :expired} ->
-        {:halt, put_flash(socket, :error, gettext("This invitation has expired."))}
-
-      {:error, :unconfirmed} ->
-        {:halt,
-         put_flash(
-           socket,
-           :error,
-           gettext("Confirm your email address before accepting this invitation.")
-         )}
-
-      {:error, _} ->
-        {:halt,
-         put_flash(socket, :error, gettext("Failed to accept invitation. Please try again."))}
+      {:error, reason} ->
+        {:halt, put_flash(socket, :error, accept_error_message(reason))}
     end
   end
 
@@ -207,4 +195,31 @@ defmodule PhoenixKitWeb.Hooks.InvitationHook do
   defp handle_invitation_event(_event, _params, socket) do
     {:cont, socket}
   end
+
+  # Refusals that no second click can change: the invitation was withdrawn or
+  # answered, its inviter is no longer an Owner or Admin, or its organization
+  # takes no such people any more. "Please try again" would send the person
+  # round in a circle, so these say the invitation is over. An unknown uuid
+  # (`:not_found`) is not among them: the page never offers one.
+  @final_refusals [
+    :not_pending,
+    :invitation_not_authorized,
+    :organization_not_found,
+    :organization_not_active,
+    :organization_managed,
+    :organization_not_active_managed,
+    :relationship_type_archived
+  ]
+
+  @doc false
+  def accept_error_message(:expired), do: gettext("This invitation has expired.")
+
+  def accept_error_message(:unconfirmed),
+    do: gettext("Confirm your email address before accepting this invitation.")
+
+  def accept_error_message(reason) when reason in @final_refusals,
+    do: gettext("This invitation is no longer valid.")
+
+  def accept_error_message(_reason),
+    do: gettext("Failed to accept invitation. Please try again.")
 end

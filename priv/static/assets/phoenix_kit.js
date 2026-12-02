@@ -3500,6 +3500,12 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
   // event from ANY field of THIS dialog — in a submittable form, a
   // `phx-change`-only one, or none — except a search field. Not a nested
   // dialog's fields: that dialog guards itself.
+  // Whether an input event is the person's doing: the browser's own, or the
+  // one a search picker sends for the value a click on its list just chose.
+  function byPerson(e) {
+    return e._pkPickerSynthetic === true ? true : e.isTrusted;
+  }
+
   function askInput(dialog, target, trusted) {
     if (!dialog || !target || typeof target.closest !== "function") return false;
     // A script's event is not the person's — except the one `<.date_input>`
@@ -3899,6 +3905,7 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     module.exports.discardAttempt = discardAttempt;
     module.exports.holdsUnsaved = holdsUnsaved;
     module.exports.pushDialogClose = pushDialogClose;
+    module.exports.byPerson = byPerson;
   }
 
   // Something inside `el` is about to take this Escape for itself. An open
@@ -3917,8 +3924,12 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
   // element is not about to close anything.
   function escapeBoundIn(el, target) {
     // LiveView dispatches a field's own key binding before window bindings.
+    // One with no `phx-key` hears every key, Escape included. One bound to
+    // another key says nothing about this Escape: an open list may still
+    // take it, so the window bindings are looked at as well.
     if (target && target.getAttribute && target.getAttribute("phx-keydown")) {
-      return (target.getAttribute("phx-key") || "").toLowerCase() === "escape";
+      const key = target.getAttribute("phx-key");
+      if (!key || key.toLowerCase() === "escape") return true;
     }
     const bound = el.querySelectorAll('[phx-window-keydown][phx-key="escape" i]');
     return Array.prototype.some.call(bound, function(b) {
@@ -4267,7 +4278,7 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       // to itself (`<.date_input>` stops those of its visible text).
       self._onTouch = function(e) {
         if (self.el.dataset.closeGuard === "ask") {
-          if (askInput(self.el, e.target, e.isTrusted)) self.el._pkTouched = true;
+          if (askInput(self.el, e.target, byPerson(e))) self.el._pkTouched = true;
           return;
         }
         if (e.isTrusted === false) return;

@@ -77,7 +77,7 @@ global.window = {
 global.localStorage = storage;
 global.sessionStorage = storage;
 
-const { holdsUnsaved, pushDialogClose, askInput } = require("../../priv/static/assets/phoenix_kit.js");
+const { holdsUnsaved, pushDialogClose, askInput, byPerson } = require("../../priv/static/assets/phoenix_kit.js");
 const PkDialog = global.window.PhoenixKitHooks.PkDialog;
 
 // A <dialog> stub with the listeners a hook adds, so events can be fired at it.
@@ -495,6 +495,40 @@ test("a focused field handles its own Escape binding before the dialog asks", ()
   attrs["phx-key"] = "Enter";
   docFire("keydown", escape(el, { target: e.target }));
   assert.equal(ask.modal, true);
+});
+
+test("a field bound to another key does not hide an open list's Escape binding", () => {
+  const { el, ask } = guarded({ closeGuard: "ask" });
+  el._pkTouched = true;
+  el.showModal();
+  el.list = "open";
+  const e = escape(el);
+  const attrs = { "phx-keydown": "submit_row", "phx-key": "Enter" };
+  e.target.getAttribute = (name) => attrs[name];
+  docFire("keydown", e);
+  assert.equal(ask.modal, false, "the list takes this Escape: no question on top of it");
+});
+
+test("a field's key binding with no phx-key hears Escape too, so the dialog does not ask", () => {
+  const { el, ask } = guarded({ closeGuard: "ask" });
+  el._pkTouched = true;
+  el.showModal();
+  const e = escape(el);
+  const attrs = { "phx-keydown": "edit_key" };
+  e.target.getAttribute = (name) => attrs[name];
+  docFire("keydown", e);
+  assert.equal(ask.modal, false);
+});
+
+test("a value picked from a search picker's list counts as the person's input", () => {
+  assert.equal(byPerson({ isTrusted: true }), true);
+  assert.equal(byPerson({ isTrusted: false }), false);
+  assert.equal(byPerson({ isTrusted: false, _pkPickerSynthetic: true }), true);
+
+  const d = { id: "d" };
+  const picked = field("INPUT", { dialog: d });
+  assert.equal(askInput(d, picked, byPerson({ isTrusted: false })), false);
+  assert.equal(askInput(d, picked, byPerson({ isTrusted: false, _pkPickerSynthetic: true })), true);
 });
 
 test("a hook that is destroyed takes its document listener with it", () => {
