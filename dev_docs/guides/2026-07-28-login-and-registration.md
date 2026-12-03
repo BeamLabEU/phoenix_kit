@@ -215,6 +215,21 @@ URL (re-sanitized by `MagicLinkVerify` before it reaches the session), and
 a new sign-in entry point means threading it there too, or the destination dies
 the moment a user switches method.
 
+### Carrying the typed email address
+
+Someone who typed their address and then switches method keeps it:
+`PhoenixKitWeb.Users.EmailCarry` puts it next to `return_to` as `?email=` on
+the links login ↔ magic link, login ↔ register, register ↔ magic-link
+registration, and the page reached fills its field from it. The login page
+learns what was typed from a `phx-change` on the "Email or Username" input
+alone (LiveView then sends that field only, never the password; the form stays
+a plain POST). Only a value that looks like an email address travels and is
+accepted (trimmed, at most 160 characters, no control characters, a dotted
+domain); a username is not carried. The magic-link page never puts it into its
+own `?request=` address. The query string is not in `Plug.Logger`'s or
+`Phoenix.Logger`'s request line, but the debug-level `Parameters:` line of a
+mount shows it, as it already shows the address of a login POST.
+
 ### A signed-in visitor on a sign-in page
 
 Every sign-in page (log-in, magic-link request, register, magic-link
