@@ -63,7 +63,7 @@ function loadHook() {
     () => {},
     FakeImage
   );
-  return { hook, listeners, timers, fetched, doc };
+  return { hook, listeners, timers, fetched, doc, win };
 }
 
 // `style["--x"] = v` does nothing in a browser — a custom property can only
@@ -738,4 +738,26 @@ test("the markup keeps LiveView's hands off it", () => {
   );
   assert.ok(viewerHeex.includes("data-viewer-sidebar"),
     "the real sidebar carries the marker the hook's memory reads");
+});
+
+test("opens at the size the person gave the viewer, set before it shows", () => {
+  // The helper is the public bundle's own (resizable_size.test.cjs pins what it
+  // does); what matters here is that the stand-in asks it about its own box,
+  // while still hidden, on every open.
+  const { hook, listeners, win } = loadHook();
+  const el = fakeEl(true);
+  const calls = [];
+  win.PhoenixKitInternals = {
+    resizable: {
+      read: (box) => ({ box }),
+      apply: (box, size) => calls.push([box, size.box, el.style.display]),
+    },
+  };
+  hook.mounted.call({ el });
+
+  listeners.document.click.fn(cardClick("/uploads/small/cat.jpg"));
+  listeners.document.click.fn(cardClick("/uploads/small/dog.jpg"));
+
+  assert.strictEqual(calls.length, 2);
+  assert.deepStrictEqual(calls[0], [el.box, el.box, "none"]);
 });

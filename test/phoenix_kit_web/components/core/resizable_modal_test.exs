@@ -7,7 +7,7 @@ defmodule PhoenixKitWeb.Components.Core.ResizableModalTest do
 
   import Phoenix.LiveViewTest, only: [rendered_to_string: 1]
   import Phoenix.Component, only: [sigil_H: 2]
-  import PhoenixKitWeb.Components.Core.ResizableModal, only: [resizable_modal: 1]
+  import PhoenixKitWeb.Components.Core.ResizableModal, only: [resizable_modal: 1, resize_grips: 1]
 
   defp grips(html) do
     html
@@ -179,5 +179,67 @@ defmodule PhoenixKitWeb.Components.Core.ResizableModalTest do
       """)
 
     refute boxed =~ "max-sm:h-full"
+  end
+
+  defp grip_classes(html) do
+    doc = html |> LazyHTML.from_fragment() |> LazyHTML.query("[data-pk-resize]")
+
+    doc
+    |> LazyHTML.attribute("data-pk-resize")
+    |> Enum.zip(Enum.map(LazyHTML.attribute(doc, "class"), &String.split/1))
+    |> Map.new()
+  end
+
+  test "the modal's grips show from sm up, above its content" do
+    assigns = %{}
+
+    classes =
+      rendered_to_string(~H"""
+      <.resizable_modal id="m" show={true} on_close="close">body</.resizable_modal>
+      """)
+      |> grip_classes()
+
+    for {_dir, class} <- classes do
+      assert "hidden" in class
+      assert "sm:block" in class
+      assert "z-10" in class
+    end
+  end
+
+  test "resize_grips: the breakpoint and the stacking are the caller's" do
+    assigns = %{}
+
+    classes =
+      rendered_to_string(~H"""
+      <.resize_grips breakpoint="lg" class="z-[5]" />
+      """)
+      |> grip_classes()
+
+    assert map_size(classes) == 8
+
+    for {_dir, class} <- classes do
+      assert "hidden" in class
+      assert "lg:block" in class
+      assert "z-[5]" in class
+      refute "sm:block" in class
+      refute "z-10" in class
+    end
+  end
+
+  test "resize_grips: with portrait_width_only only the side grips show in a portrait window" do
+    assigns = %{}
+
+    classes =
+      rendered_to_string(~H"""
+      <.resize_grips breakpoint="lg" portrait_width_only />
+      """)
+      |> grip_classes()
+
+    for dir <- ~w(e w), do: assert("lg:block" in classes[dir])
+
+    for dir <- ~w(n s ne nw se sw) do
+      assert "lg:landscape:block" in classes[dir]
+      refute "lg:block" in classes[dir]
+    end
   end
 end

@@ -4583,6 +4583,15 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
   //   data-size-key    name of the kept size in localStorage
   //   data-min-width   pixels, default 320
   //   data-min-height  pixels, default 240
+  //   data-min-viewport        window width the resizing starts at, default 640
+  //   data-important           inline size with priority, over `!important` classes
+  //   data-portrait="width"    a portrait window takes the width only (the box
+  //                            there hangs from the top at its content's height)
+  //   data-swallow-drag-click  the click after a drag reaches nobody (it could
+  //                            land on a backdrop that closes the box)
+  //
+  // Before a drag or a reset changes the box it fires `pk:resizable-start` on
+  // itself, and `pk:resizable-change` after each change.
   //
   // The box is centred by its dialog, so a drag changes the size by twice
   // the pointer's travel: the edge under the pointer follows the pointer and
@@ -4591,23 +4600,88 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
   // server's own initial height is never inline (the component renders it as
   // a custom property that a class applies from `sm` up), so letting go of
   // the inline size — a double click, a window below 640px — leaves it as it
-  // was. Below 640px nothing is applied: there the box is the component's
-  // full-screen sheet. A double click on a grip forgets the size. What is
+  // was. Below the minimum viewport nothing is applied: there the box is the
+  // component's full-screen sheet. A double click on a grip forgets the size. What is
   // kept is the size the person saw (clamped to the minimum and the
   // viewport), and a press that moves less than a few pixels is a click, not
   // a resize.
+
+  // Reading and showing a kept size, shared with the media viewer's instant
+  // stand-in (phoenix_kit_admin.js), which has to open at the same one.
+  var PK_RESIZABLE = {
+    margin: 16,
+    props: ["width", "max-width", "height", "max-height"],
+    wide: function(el) {
+      return window.innerWidth >= (parseInt(el.getAttribute("data-min-viewport"), 10) || 640);
+    },
+    key: function(el) {
+      const key = el.getAttribute("data-size-key");
+      return key ? "pk:resizable:" + key : null;
+    },
+    read: function(el) {
+      try {
+        const key = PK_RESIZABLE.key(el);
+        const raw = key && window.localStorage.getItem(key);
+        const size = raw ? JSON.parse(raw) : null;
+        if (!size || typeof size !== "object") return null;
+        return {
+          w: typeof size.w === "number" ? size.w : undefined,
+          h: typeof size.h === "number" ? size.h : undefined
+        };
+      } catch (_e) { return null; }
+    },
+    // Within the box's minimum and the viewport less the margin.
+    bounded: function(el, size) {
+      if (!size) return size;
+      const margin = 2 * PK_RESIZABLE.margin;
+      const clamp = function(value, min, max) { return Math.max(1, Math.min(max, Math.max(min, value))); };
+      const minW = parseInt(el.getAttribute("data-min-width"), 10) || 320;
+      const minH = parseInt(el.getAttribute("data-min-height"), 10) || 240;
+      return {
+        w: size.w !== undefined ? clamp(size.w, minW, window.innerWidth - margin) : size.w,
+        h: size.h !== undefined ? clamp(size.h, minH, window.innerHeight - margin) : size.h
+      };
+    },
+    // The size as inline styles; with nothing kept (or on a narrow window) the
+    // styles set here are taken away and the component's own apply.
+    apply: function(el, size) {
+      const style = el.style;
+      if (!PK_RESIZABLE.wide(el) || !size) {
+        if (el.dataset.pkResized) {
+          PK_RESIZABLE.props.forEach(function(p) { style.removeProperty(p); });
+          delete el.dataset.pkResized;
+        }
+        return;
+      }
+      const shown = PK_RESIZABLE.bounded(el, size);
+      const priority = el.getAttribute("data-important") !== null ? "important" : "";
+      const widthOnly = el.getAttribute("data-portrait") === "width" && window.innerHeight >= window.innerWidth;
+      if (shown.w) {
+        style.setProperty("width", shown.w + "px", priority);
+        style.setProperty("max-width", "none", priority);
+      }
+      if (widthOnly) {
+        style.removeProperty("height");
+        style.removeProperty("max-height");
+      } else if (shown.h) {
+        style.setProperty("height", shown.h + "px", priority);
+        style.setProperty("max-height", "none", priority);
+      }
+      el.dataset.pkResized = "true";
+    }
+  };
+
   window.PhoenixKitHooks.PkResizable = {
     mounted() {
       const self = this;
       const el = this.el;
-      this._size = this._read();
+      this._size = PK_RESIZABLE.read(el);
       this._drag = null;
-      this._margin = 16;
       this._threshold = 4;
 
       this._onDown = function(e) {
         const grip = e.target.closest ? e.target.closest("[data-pk-resize]") : null;
-        if (self._drag || !grip || !el.contains(grip) || e.button > 0 || !self._wide()) return;
+        if (self._drag || !grip || !el.contains(grip) || e.button > 0 || !PK_RESIZABLE.wide(el)) return;
         e.preventDefault();
         const rect = el.getBoundingClientRect();
         self._drag = {
@@ -4632,6 +4706,7 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
         if (!d.moved) {
           if (Math.abs(e.clientX - d.x) < self._threshold && Math.abs(e.clientY - d.y) < self._threshold) return;
           d.moved = true;
+          self._announce("start");
         }
         let w = d.w;
         let h = d.h;
@@ -4647,18 +4722,22 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
           h: vertical ? Math.round(h) : size.h
         };
         self._apply();
+        self._announce("change");
       };
       this._onUp = function(e) {
         const d = self._drag;
         if (!d || e.pointerId !== d.id) return;
+        if (d.moved && el.getAttribute("data-swallow-drag-click") !== null) self._swallowClick();
         self._end();
       };
       this._onDblClick = function(e) {
         const grip = e.target.closest ? e.target.closest("[data-pk-resize]") : null;
         if (!grip || !el.contains(grip)) return;
+        self._announce("start");
         self._size = null;
         self._write();
         self._apply();
+        self._announce("change");
       };
       this._onWindowResize = function() { self._apply(); };
 
@@ -4685,47 +4764,25 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       try { d.grip.releasePointerCapture(d.id); } catch (_e) {}
       document.documentElement.style.userSelect = d.previousUserSelect;
       if (!d.moved) return;
-      this._size = this._bounded(this._size);
+      this._size = PK_RESIZABLE.bounded(this.el, this._size);
       this._write();
     },
-    _limits() {
-      const el = this.el;
-      return {
-        minW: parseInt(el.getAttribute("data-min-width"), 10) || 320,
-        minH: parseInt(el.getAttribute("data-min-height"), 10) || 240,
-        maxW: window.innerWidth - 2 * this._margin,
-        maxH: window.innerHeight - 2 * this._margin
+    _announce(phase) {
+      if (this.el.dispatchEvent) this.el.dispatchEvent(new CustomEvent("pk:resizable-" + phase));
+    },
+    // The browser sends the click right after the release, in the same task:
+    // caught on the window, ahead of every other listener, then let go.
+    _swallowClick() {
+      const swallow = function(e) {
+        e.stopPropagation();
+        e.preventDefault();
       };
-    },
-    // The size as `_apply` shows it: within the minimum and the viewport.
-    _bounded(size) {
-      if (!size) return size;
-      const l = this._limits();
-      return {
-        w: size.w !== undefined ? this._clamp(size.w, l.minW, l.maxW) : size.w,
-        h: size.h !== undefined ? this._clamp(size.h, l.minH, l.maxH) : size.h
-      };
-    },
-    _wide() { return window.innerWidth >= 640; },
-    _key() {
-      const key = this.el.getAttribute("data-size-key");
-      return key ? "pk:resizable:" + key : null;
-    },
-    _read() {
-      try {
-        const key = this._key();
-        const raw = key && window.localStorage.getItem(key);
-        const size = raw ? JSON.parse(raw) : null;
-        if (!size || typeof size !== "object") return null;
-        return {
-          w: typeof size.w === "number" ? size.w : undefined,
-          h: typeof size.h === "number" ? size.h : undefined
-        };
-      } catch (_e) { return null; }
+      window.addEventListener("click", swallow, true);
+      setTimeout(function() { window.removeEventListener("click", swallow, true); }, 0);
     },
     _write() {
       try {
-        const key = this._key();
+        const key = PK_RESIZABLE.key(this.el);
         if (!key) return;
         if (this._size && (this._size.w || this._size.h)) {
           window.localStorage.setItem(key, JSON.stringify(this._size));
@@ -4734,32 +4791,7 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
         }
       } catch (_e) {}
     },
-    _clamp(value, min, max) { return Math.max(1, Math.min(max, Math.max(min, value))); },
-    // The kept size as inline styles, clamped to the minimum and to the
-    // viewport as it is now; with nothing kept (or on a narrow screen) the
-    // styles this hook owns are taken away and the component's own apply.
-    _apply() {
-      const el = this.el;
-      const size = this._size;
-      const props = ["width", "max-width", "height", "max-height"];
-      if (!this._wide() || !size) {
-        if (el.dataset.pkResized) {
-          props.forEach(function(p) { el.style.removeProperty(p); });
-          delete el.dataset.pkResized;
-        }
-        return;
-      }
-      const shown = this._bounded(size);
-      if (shown.w) {
-        el.style.setProperty("width", shown.w + "px");
-        el.style.setProperty("max-width", "none");
-      }
-      if (shown.h) {
-        el.style.setProperty("height", shown.h + "px");
-        el.style.setProperty("max-height", "none");
-      }
-      el.dataset.pkResized = "true";
-    }
+    _apply() { PK_RESIZABLE.apply(this.el, this._size); }
   };
 
   // PkFitHeight — keeps an element that hangs over the page (a menu under a
@@ -6499,7 +6531,8 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     loadChartJs: loadChartJs,
     loadVendored: loadVendored,
     pkLoaders: pkLoaders,
-    sidebarScroll: SIDEBAR_SCROLL
+    sidebarScroll: SIDEBAR_SCROLL,
+    resizable: PK_RESIZABLE
   });
 
 

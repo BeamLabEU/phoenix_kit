@@ -19,11 +19,14 @@ const SOURCE = path.join(__dirname, "..", "..", "priv", "static", "assets", "pho
 const src = fs.readFileSync(SOURCE, "utf8");
 
 function liftHook() {
-  const start = src.indexOf("  window.PhoenixKitHooks.PkResizable = {");
-  assert.notStrictEqual(start, -1, "could not find the PkResizable hook");
-  const end = src.indexOf("\n  };", start) + "\n  };".length;
+  // The size helper the hook shares with the instant stand-in sits above it.
+  const start = src.indexOf("  var PK_RESIZABLE = {");
+  assert.notStrictEqual(start, -1, "could not find the PkResizable size helper");
+  const hookStart = src.indexOf("  window.PhoenixKitHooks.PkResizable = {");
+  assert.notStrictEqual(hookStart, -1, "could not find the PkResizable hook");
+  const end = src.indexOf("\n  };", hookStart) + "\n  };".length;
   return new Function(
-    "window", "document",
+    "window", "document", "setTimeout", "CustomEvent",
     "window.PhoenixKitHooks = {};" + src.slice(start, end) + "; return window.PhoenixKitHooks.PkResizable;"
   );
 }
@@ -35,12 +38,18 @@ function page(opts) {
   const store = {};
   if (o.stored !== null) store["pk:resizable:compose"] = typeof o.stored === "string" ? o.stored : JSON.stringify(o.stored);
   const p = { store, writes: [], captured: [], released: [], listeners: {}, winListeners: {} };
+  // What the hook announces to whatever lives inside the box, with the width
+  // it had at that moment; and the timers it sets.
+  p.events = [];
+  p.timers = [];
+  p.priorities = {};
+  p.winCapture = {};
 
   const attrs = Object.assign({ "data-size-key": "compose", "data-min-width": "320", "data-min-height": "240" }, o.attrs);
   const props = {};
   const style = {
-    setProperty: (k, v) => (props[k] = v),
-    removeProperty: (k) => delete props[k],
+    setProperty: (k, v, priority) => { props[k] = v; p.priorities[k] = priority || ""; },
+    removeProperty: (k) => { delete props[k]; delete p.priorities[k]; },
   };
   const grips = {};
   const el = {
@@ -50,6 +59,7 @@ function page(opts) {
     contains: (n) => n === el || Object.values(grips).includes(n),
     getBoundingClientRect: () => ({ width: p.boxW, height: p.boxH }),
     addEventListener: (t, fn) => (p.listeners[t] = fn),
+    dispatchEvent: (e) => p.events.push([e.type, props.width]),
   };
   p.boxW = o.boxW;
   p.boxH = o.boxH;
@@ -69,14 +79,19 @@ function page(opts) {
       setItem: (k, v) => { store[k] = v; p.writes.push(v); },
       removeItem: (k) => { delete store[k]; p.writes.push(null); },
     },
-    addEventListener: (t, fn) => (p.winListeners[t] = fn),
-    removeEventListener: (t) => delete p.winListeners[t],
+    addEventListener: (t, fn, capture) => { (capture ? p.winCapture : p.winListeners)[t] = fn; },
+    removeEventListener: (t, fn, capture) => { delete (capture ? p.winCapture : p.winListeners)[t]; },
   };
   p.window = window;
   p.el = el;
   p.props = props;
   p.root = rootStyle;
-  p.hook = liftHook()(window, { documentElement: { style: rootStyle } });
+  p.hook = liftHook()(
+    window,
+    { documentElement: { style: rootStyle } },
+    (fn) => p.timers.push(fn),
+    function CustomEvent(type) { this.type = type; }
+  );
   p.mount = () => {
     const cx = Object.create(p.hook);
     cx.el = el;
@@ -340,4 +355,117 @@ test("a second press leaves the first drag active and release restores the host 
   p.up();
   assert.deepStrictEqual(p.kept(), { w: 700 });
   assert.strictEqual(p.root.userSelect, "text");
+});
+
+// ── The opt-ins of the media viewer's box ─────────────────────────────────
+
+const VIEWER = {
+  "data-min-width": "640",
+  "data-min-height": "420",
+  "data-min-viewport": "1024",
+  "data-important": "",
+  "data-portrait": "width",
+  "data-swallow-drag-click": "",
+};
+
+test("data-min-viewport: nothing is applied or dragged below it", () => {
+  const p = page({ width: 900, attrs: VIEWER, stored: { w: 800, h: 500 } });
+  p.mount();
+  assert.deepStrictEqual(p.props, {}, "900px is a full-screen sheet for the viewer");
+  p.down("e", 800, 300);
+  assert.strictEqual(p.root.userSelect, "");
+
+  p.window.innerWidth = 1024;
+  p.winListeners.resize();
+  assert.strictEqual(p.props.width, "800px");
+});
+
+test("data-important: the inline size is set with priority, so !important classes lose", () => {
+  const p = page({ attrs: VIEWER, stored: { w: 800, h: 500 } });
+  p.mount();
+  assert.deepStrictEqual(p.priorities, {
+    width: "important", "max-width": "important", height: "important", "max-height": "important",
+  });
+
+  const plain = page({ stored: { w: 800, h: 500 } });
+  plain.mount();
+  assert.deepStrictEqual(Object.values(plain.priorities), ["", "", "", ""], "a resizable modal is unchanged");
+});
+
+test("data-portrait=width: a portrait window takes the width only, the height waits for landscape", () => {
+  const p = page({ width: 1100, height: 1500, attrs: VIEWER, stored: { w: 900, h: 500 } });
+  p.mount();
+  assert.strictEqual(p.props.width, "900px");
+  assert.strictEqual(p.props.height, undefined);
+  assert.strictEqual(p.props["max-height"], undefined);
+
+  p.window.innerWidth = 1500;
+  p.window.innerHeight = 1100;
+  p.winListeners.resize();
+  assert.strictEqual(p.props.height, "500px");
+
+  p.window.innerWidth = 1100;
+  p.window.innerHeight = 1500;
+  p.winListeners.resize();
+  assert.strictEqual(p.props.height, undefined, "turning the window lets go of the height");
+
+  p.boxW = 900;
+  p.drag("e", [900, 300], [920, 300]);
+  assert.deepStrictEqual(p.kept(), { w: 940, h: 500 }, "…and a width drag does not forget it");
+});
+
+test("what is inside the box hears of a resize before the first change and after each one", () => {
+  const p = page();
+  p.mount();
+  assert.deepStrictEqual(p.events, [], "mounting announces nothing");
+  p.down("e", 900, 300);
+  p.move(950, 300);
+  p.move(960, 300);
+  p.up();
+  assert.deepStrictEqual(p.events, [
+    ["pk:resizable-start", undefined],
+    ["pk:resizable-change", "700px"],
+    ["pk:resizable-change", "720px"],
+  ]);
+
+  p.events.length = 0;
+  p.dbl("e");
+  assert.deepStrictEqual(p.events, [
+    ["pk:resizable-start", "720px"],
+    ["pk:resizable-change", undefined],
+  ]);
+});
+
+test("a press that barely moves announces nothing", () => {
+  const p = page();
+  p.mount();
+  p.drag("e", [900, 300], [901, 300]);
+  assert.deepStrictEqual(p.events, []);
+});
+
+test("data-swallow-drag-click: the click that follows a drag reaches nobody", () => {
+  const p = page({ attrs: VIEWER });
+  p.mount();
+  p.down("e", 900, 300);
+  p.move(950, 300);
+  p.up();
+  assert.ok(p.winCapture.click, "caught on the window before anything else sees it");
+  const seen = [];
+  p.winCapture.click({ stopPropagation: () => seen.push("stop"), preventDefault: () => seen.push("prevent") });
+  assert.deepStrictEqual(seen, ["stop", "prevent"]);
+
+  p.timers.forEach((fn) => fn());
+  assert.strictEqual(p.winCapture.click, undefined, "only that one: the next click is the person's");
+});
+
+test("no click is swallowed after a press that did not move, nor for a resizable modal", () => {
+  const still = page({ attrs: VIEWER });
+  still.mount();
+  still.drag("e", [900, 300], [901, 300]);
+  assert.strictEqual(still.winCapture.click, undefined);
+
+  const modal = page();
+  modal.mount();
+  modal.drag("e", [900, 300], [950, 300]);
+  assert.strictEqual(modal.winCapture.click, undefined);
 });

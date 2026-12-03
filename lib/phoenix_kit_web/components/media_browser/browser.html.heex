@@ -918,7 +918,10 @@
     style="display:none; z-index: 1000; pointer-events: none; transition: none"
     aria-hidden="true"
   >
-    <div class="modal-box !fixed !inset-0 !w-auto !h-auto !min-w-0 !max-w-none !max-h-none !m-0 !rounded-none lg:!relative lg:!inset-auto lg:!w-[95vw] lg:landscape:!h-[90vh] lg:portrait:!max-h-[90vh] lg:!rounded-2xl lg:!m-auto lg:portrait:!mt-[4vh] lg:portrait:!mb-auto p-0 !overflow-hidden">
+    <div
+      {viewer_box_sizing()}
+      class="modal-box !fixed !inset-0 !w-auto !h-auto !min-w-0 !max-w-none !max-h-none !m-0 !rounded-none lg:!relative lg:!inset-auto lg:!w-[95vw] lg:landscape:!h-[90vh] lg:portrait:!max-h-[90vh] lg:!rounded-2xl lg:!m-auto lg:portrait:!mt-[4vh] lg:portrait:!mb-auto p-0 !overflow-hidden"
+    >
       <%!-- Mirror of the real viewer's split: flex-[7] image column,        --%>
       <%!-- flex-[3] info sidebar (open by default). Painting the image over --%>
       <%!-- the full popup and shrinking it when the sidebar mounts is its   --%>
@@ -1095,7 +1098,19 @@
       <%!-- .modal-box defaults (width: calc(11/12 * 100%), max-width:     --%>
       <%!-- 32rem, max-height: 100vh) win the cascade over plain Tailwind  --%>
       <%!-- utilities.                                                     --%>
-      <div class="modal-box !fixed !inset-0 !w-auto !h-auto !min-w-0 !max-w-none !max-h-none !m-0 !rounded-none lg:!relative lg:!inset-auto lg:!w-[95vw] lg:landscape:!h-[90vh] lg:portrait:!max-h-[90vh] lg:!rounded-2xl lg:!m-auto lg:portrait:!mt-[4vh] lg:portrait:!mb-auto p-0 !overflow-hidden">
+      <%!-- Resizable by its edges and corners from lg up (PkResizable and --%>
+      <%!-- the grips below). The hook's inline size outlives a patch: a    --%>
+      <%!-- step's new canvas must not measure the default box first. The   --%>
+      <%!-- click after a drag is swallowed, or letting go over the         --%>
+      <%!-- backdrop would close the viewer.                                --%>
+      <div
+        id={"#{@id}-viewer-box"}
+        phx-hook="PkResizable"
+        phx-mounted={JS.ignore_attributes(["style", "data-pk-resized"])}
+        data-swallow-drag-click
+        {viewer_box_sizing()}
+        class="modal-box !fixed !inset-0 !w-auto !h-auto !min-w-0 !max-w-none !max-h-none !m-0 !rounded-none lg:!relative lg:!inset-auto lg:!w-[95vw] lg:landscape:!h-[90vh] lg:portrait:!max-h-[90vh] lg:!rounded-2xl lg:!m-auto lg:portrait:!mt-[4vh] lg:portrait:!mb-auto p-0 !overflow-hidden"
+      >
         <%!-- Per-file content (close button, prev/next chevrons,        --%>
         <%!-- canvas/video/pdf/icon renderer, composer popover, sidebar  --%>
         <%!-- with filename + Download + metadata + comments thread) is  --%>
@@ -1151,6 +1166,14 @@
           viewer_uuid={@viewer_uuid}
           featured={if @readonly or @picker, do: nil, else: @featured}
           mark={MediaBrowser.Helpers.viewer_mark(@mark, @readonly, @picker)}
+        />
+        <%!-- z-[5]: over the picture, the PDF frame and the details panel, --%>
+        <%!-- under the step chevrons (z-10) and the close and panel        --%>
+        <%!-- buttons (z-30).                                               --%>
+        <PhoenixKitWeb.Components.Core.ResizableModal.resize_grips
+          breakpoint="lg"
+          class="z-[5]"
+          portrait_width_only
         />
       </div>
       <div class="modal-backdrop" phx-click="close_viewer" phx-target={@myself}></div>

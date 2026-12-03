@@ -774,8 +774,48 @@
   // ---------------------------------------------------------------------------
 
   window.PhoenixKitAdminHooks.ViewerPaneFit = {
-    mounted() { this._fit(); },
+    mounted() {
+      this._fit();
+      this._followBox();
+    },
     updated() { this._fit(); },
+
+    // In a box the person resizes (PkResizable) Fresco follows its element,
+    // but keeps the scale on a shrink, so a fitted picture would be left cut
+    // off. Which canvases are at their opening view is read before the box
+    // changes; those are homed again after it, two frames on, when Fresco's
+    // own ResizeObserver has seen the new size. A zoomed-in one is left alone.
+    _followBox() {
+      const box = this.el.closest && this.el.closest("[data-size-key]");
+      if (!box) return;
+      const self = this;
+      let home = [];
+      let queued = false;
+      const onStart = function() {
+        home = Array.prototype.map.call(
+          self.el.querySelectorAll('[phx-hook="FrescoCanvas"]'),
+          function(c) { return window.Fresco && window.Fresco.viewerFor(c.id); }
+        ).filter(function(h) { return h && h.isAtHome(); });
+      };
+      const onChange = function() {
+        if (queued || !home.length) return;
+        queued = true;
+        window.requestAnimationFrame(function() {
+          window.requestAnimationFrame(function() {
+            queued = false;
+            if (self._box) home.forEach(function(h) { h.requestHome(); });
+          });
+        });
+      };
+      box.addEventListener("pk:resizable-start", onStart);
+      box.addEventListener("pk:resizable-change", onChange);
+      this._box = box;
+      this._unfollow = function() {
+        box.removeEventListener("pk:resizable-start", onStart);
+        box.removeEventListener("pk:resizable-change", onChange);
+        self._box = null;
+      };
+    },
 
     // Is the picture standing on its side? Fresco turns it by transforming
     // the stage, so the answer is in the matrix rather than in a class:
@@ -841,6 +881,7 @@
     destroyed() {
       if (this._img && this._apply) this._img.removeEventListener("load", this._apply);
       if (this._obs) this._obs.disconnect();
+      if (this._unfollow) this._unfollow();
     }
   };
 
@@ -950,6 +991,13 @@
         el.style.backgroundColor = "";
         const box = el.querySelector(".modal-box");
         if (box) box.style.backgroundColor = "";
+
+        // The size the person gave the viewer (PkResizable keeps it), on the
+        // stand-in's box too, before it shows — or opening would jump from
+        // the default to it. Read on every open: it may have changed or been
+        // reset since.
+        const resizable = window.PhoenixKitInternals && window.PhoenixKitInternals.resizable;
+        if (resizable && box) resizable.apply(box, resizable.read(box));
 
         shown.setAttribute("src", src);
         shown.className = shown.dataset.baseClass +

@@ -150,21 +150,52 @@ defmodule PhoenixKitWeb.Components.Core.ResizableModal do
             {render_slot(@actions)}
           </div>
 
-          <%!-- The grips: thin strips on the edges, small squares on the
-               corners (above the strips). Hidden below `sm`. --%>
-          <div
-            :for={{dir, class} <- grips()}
-            data-pk-resize={dir}
-            aria-hidden="true"
-            class={["absolute z-10 hidden sm:block touch-none select-none", class]}
-          >
-          </div>
+          <.resize_grips />
         </div>
       </dialog>
       <.close_ask :if={@close_guard == :ask} id={@id} />
     <% end %>
     """
   end
+
+  @doc """
+  The eight grips the `PkResizable` hook drags, for a box that carries the
+  hook: thin strips on the edges, small squares on the corners (above the
+  strips). The box must be positioned and clip its own overflow.
+  """
+  attr :breakpoint, :string,
+    default: "sm",
+    values: ~w(sm lg),
+    doc: "Hidden below it; match the box's `data-min-viewport`."
+
+  attr :class, :string, default: "z-10", doc: "Where they stack among the box's content."
+
+  attr :portrait_width_only, :boolean,
+    default: false,
+    doc: "In a portrait window only the side grips show; pair with `data-portrait=\"width\"`."
+
+  def resize_grips(assigns) do
+    ~H"""
+    <div
+      :for={{dir, place} <- grips()}
+      data-pk-resize={dir}
+      aria-hidden="true"
+      class={[
+        "absolute touch-none select-none",
+        @class,
+        grip_display(@breakpoint, @portrait_width_only and dir not in ["e", "w"]),
+        place
+      ]}
+    >
+    </div>
+    """
+  end
+
+  # Whole class names, so the host's Tailwind build finds them.
+  defp grip_display("sm", false), do: "hidden sm:block"
+  defp grip_display("sm", true), do: "hidden sm:landscape:block"
+  defp grip_display("lg", false), do: "hidden lg:block"
+  defp grip_display("lg", true), do: "hidden lg:landscape:block"
 
   defp grips do
     [

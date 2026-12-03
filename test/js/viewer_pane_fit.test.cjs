@@ -25,7 +25,7 @@ const SOURCE = path.join(__dirname, "..", "..", "priv", "static", "assets", "pho
 const src = fs.readFileSync(SOURCE, "utf8");
 
 // Lift the hook out of the bundle and run it against a stand-in DOM.
-function loadHook(getComputedStyle) {
+function loadHook(getComputedStyle, win) {
   const start = src.indexOf("  window.PhoenixKitAdminHooks.ViewerPaneFit = {");
   assert.notStrictEqual(start, -1, "could not find the ViewerPaneFit hook");
   const end = src.indexOf("\n  };", start) + "\n  };".length;
@@ -45,7 +45,7 @@ function loadHook(getComputedStyle) {
     "window.PhoenixKitAdminHooks = window.PhoenixKitAdminHooks || {};" +
       src.slice(start, end) + "; return window.PhoenixKitAdminHooks.ViewerPaneFit;"
   );
-  const hook = fn({}, getComputedStyle, FakeObserver);
+  const hook = fn(win || {}, getComputedStyle, FakeObserver);
   return { hook, observers };
 }
 
@@ -214,4 +214,76 @@ test("does nothing at all where there is no pane", () => {
   // A board (no file) renders the same root, and the hook rides on it.
   const { hook } = loadHook(() => ({ transform: "none" }));
   assert.doesNotThrow(() => mount(hook, { el: { querySelector: () => null } }));
+});
+
+// ── a box the person resizes ──────────────────────────────────────────────
+
+// The viewer inside PkResizable's box, with one Fresco canvas whose handle
+// says whether it is at its opening view. `frame()` runs one animation frame.
+function resizableDom(atHome) {
+  const dom = fakeDom([1920, 888], "matrix(1, 0, 0, 1, 0, 0)");
+  const listeners = {};
+  const box = {
+    addEventListener: (n, fn) => (listeners[n] = fn),
+    removeEventListener: (n, fn) => { if (listeners[n] === fn) delete listeners[n]; },
+  };
+  const state = { atHome, homed: 0, frames: [] };
+  const handle = { isAtHome: () => state.atHome, requestHome: () => state.homed++ };
+  dom.el.closest = (sel) => (sel === "[data-size-key]" ? box : null);
+  dom.el.querySelectorAll = () => [{ id: "canvas-1" }];
+  const win = {
+    Fresco: { viewerFor: (id) => (id === "canvas-1" ? handle : null) },
+    requestAnimationFrame: (fn) => state.frames.push(fn),
+  };
+  const frame = () => state.frames.splice(0).forEach((fn) => fn());
+  const fire = (n) => listeners[n] && listeners[n]({ type: n });
+  return { dom, win, listeners, state, frame, fire };
+}
+
+test("a fitted picture is fitted again after the box changes size", () => {
+  // Fresco follows its element but keeps the scale on a shrink, so a fitted
+  // picture would be left cut off.
+  const r = resizableDom(true);
+  const { hook } = loadHook(cs(r.dom), r.win);
+  mount(hook, r.dom);
+
+  r.fire("pk:resizable-start");
+  r.state.atHome = false; // what a shrink makes of the same scale
+  r.fire("pk:resizable-change");
+  r.fire("pk:resizable-change");
+  r.frame();
+  assert.strictEqual(r.state.homed, 0, "after Fresco has measured the new size, not before");
+  r.frame();
+  assert.strictEqual(r.state.homed, 1, "once for the changes of one frame");
+
+  r.fire("pk:resizable-change");
+  r.frame();
+  r.frame();
+  assert.strictEqual(r.state.homed, 2, "…and again for a later one in the same drag");
+});
+
+test("a picture the person zoomed into keeps its zoom", () => {
+  const r = resizableDom(false);
+  const { hook } = loadHook(cs(r.dom), r.win);
+  mount(hook, r.dom);
+
+  r.fire("pk:resizable-start");
+  r.fire("pk:resizable-change");
+  r.frame();
+  r.frame();
+  assert.strictEqual(r.state.homed, 0);
+});
+
+test("lets go of the box when the file's viewer goes", () => {
+  const r = resizableDom(true);
+  const { hook } = loadHook(cs(r.dom), r.win);
+  const cx = mount(hook, r.dom);
+  r.fire("pk:resizable-start");
+  r.fire("pk:resizable-change");
+
+  hook.destroyed.call(cx);
+  assert.deepStrictEqual(r.listeners, {});
+  r.frame();
+  r.frame();
+  assert.strictEqual(r.state.homed, 0, "a refit already queued does nothing");
 });

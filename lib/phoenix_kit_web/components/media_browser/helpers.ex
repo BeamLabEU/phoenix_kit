@@ -833,6 +833,23 @@ defmodule PhoenixKitWeb.Components.MediaBrowser.Helpers do
   def panorama?(_file), do: false
 
   @doc false
+  # The sizing attributes `PkResizable` reads, for the viewer's box and for the
+  # instant stand-in's, which has to open at the same kept size. From lg up
+  # only: below it the box is a full-screen sheet. `data-important` because the
+  # box's own size classes are `!important`; in a portrait window the box hangs
+  # from the top at its content's height, so only the width is the person's.
+  def viewer_box_sizing do
+    %{
+      "data-size-key" => "media-viewer",
+      "data-min-width" => "640",
+      "data-min-height" => "420",
+      "data-min-viewport" => "1024",
+      "data-important" => true,
+      "data-portrait" => "width"
+    }
+  end
+
+  @doc false
   # The URL the viewer paints first: `burned_large`, else `burned`, else the
   # live layer's `small`. A step's stand-in and the neighbour warm use this,
   # so an arrow press does not flash the markup-free rung while the burn loads.
