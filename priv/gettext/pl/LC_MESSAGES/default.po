@@ -9194,8 +9194,8 @@ msgstr "Sortowanie"
 
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:636
 #, elixir-autogen, elixir-format
-msgid "Stacks"
-msgstr "Stosy"
+msgid "Albums"
+msgstr "Albumy"
 
 #: lib/phoenix_kit/integrations/providers.ex:916
 #, elixir-autogen, elixir-format

@@ -9177,8 +9177,8 @@ msgstr "Ordenar"
 
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:636
 #, elixir-autogen, elixir-format
-msgid "Stacks"
-msgstr "Pilas"
+msgid "Albums"
+msgstr "Álbumes"
 
 #: lib/phoenix_kit/integrations/providers.ex:916
 #, elixir-autogen, elixir-format
