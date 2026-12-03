@@ -108,7 +108,14 @@ test("a grid page is always at least one full row", () => {
 test("folders above the files take cells: the files fill the rest of the rows", () => {
   // 4 rows of 5; 7 folders take a row and two cells, 13 files end the 4th row.
   assert.equal(fitGridSize(5, 640, 160, 12, 7), 13);
-  // Folders alone fill the screen: the files still finish the row they start.
+});
+
+test("folders that leave less than a row: a screen of files after them", () => {
+  // 3 rows of 5 show; 14 folders leave one cell. The page is 15 cells of
+  // files that start in that cell: 1 + two full rows.
+  assert.equal(fitGridSize(5, 480, 160, 12, 14), 11);
+  // Folders past the screen, ending on a full row: three rows of files.
+  assert.equal(fitGridSize(5, 480, 160, 12, 20), 15);
+  // One row shows, 7 folders: the files finish the folders' row.
   assert.equal(fitGridSize(5, 160, 160, 12, 7), 3);
-  assert.equal(fitGridSize(5, 160, 160, 12, 10), 5);
 });

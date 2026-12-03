@@ -5460,13 +5460,15 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
   // without scrolling and ends on a full row. `rowHeight` is a tile plus the
   // row gap (the last row needs no gap below it, hence `+ gap`). `taken`
   // cells of the grid already hold something else (folders above the files),
-  // so the files fill the rest of those rows. At least the rest of a row.
+  // so the files fill the rest of those rows. When that leaves less than a
+  // row of files (folders fill the screen), no page could fit unscrolled: a
+  // page is then a screen of rows of files, starting where the folders end.
   function fitGridSize(columns, available, rowHeight, gap, taken) {
     const cols = Math.max(1, Math.floor(columns) || 1);
     const used = Math.max(0, Math.floor(taken) || 0);
     const rows = rowHeight > 0 ? Math.max(1, Math.floor((available + (gap || 0)) / rowHeight)) : 1;
     const fits = rows * cols - used;
-    return fits >= 1 ? fits : cols - (used % cols);
+    return fits >= cols ? fits : rows * cols - (used % cols);
   }
 
   // The nearest ancestor that scrolls vertically: the box a grid is seen in.
