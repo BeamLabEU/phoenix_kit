@@ -13,10 +13,10 @@ defmodule PhoenixKitWeb.Users.ForgotPassword do
   alias PhoenixKit.Utils.Routes
   alias PhoenixKitWeb.Users.BotCheck
 
-  def mount(_params, _session, socket) do
+  def mount(params, session, socket) do
     socket = assign(socket, :page_title, gettext("Forgot your password?"))
 
-    case PhoenixKitWeb.Users.Auth.maybe_redirect_authenticated(socket) do
+    case PhoenixKitWeb.Users.Auth.maybe_redirect_authenticated(socket, params, session) do
       {:redirect, socket} ->
         {:ok, socket}
 

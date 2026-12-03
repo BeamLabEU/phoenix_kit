@@ -29,7 +29,7 @@ defmodule PhoenixKitWeb.Users.Registration do
   def mount(params, session, socket) do
     socket = assign(socket, :page_title, gettext("Register"))
 
-    case WebAuth.maybe_redirect_authenticated(socket) do
+    case WebAuth.maybe_redirect_authenticated(socket, params, session) do
       {:redirect, socket} ->
         {:ok, socket}
 
