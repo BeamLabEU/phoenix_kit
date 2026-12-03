@@ -97,6 +97,38 @@ defmodule PhoenixKitWeb.Components.MediaBrowserViewerCloseGuardTest do
     assert view |> query("#mb-viewer-modal button[data-pk-leaves=close]") |> Enum.count() == 1
   end
 
+  defp comments_changed(view, file_uuid, action) do
+    Phoenix.LiveView.send_update(view.pid, MediaBrowser,
+      id: "mb",
+      file_comments_changed: %{resource_type: "file", resource_uuid: file_uuid, action: action}
+    )
+
+    # Two hops: the browser, then the viewer it pokes.
+    render(view)
+    render(view)
+  end
+
+  test "a posted or edited comment tells the guard which box was saved" do
+    {view, file} = mount_browser()
+    open(view, file)
+    box = "media-comments-box-" <> file.uuid
+
+    for action <- [:created, :updated] do
+      comments_changed(view, file.uuid, action)
+      assert_push_event(view, "pk:dialog-saved", %{id: ^box})
+    end
+  end
+
+  test "a deleted comment, or one on another file, saves nothing" do
+    {view, file} = mount_browser()
+    open(view, file)
+
+    comments_changed(view, file.uuid, :deleted)
+    comments_changed(view, Ecto.UUID.generate(), :created)
+
+    refute_push_event(view, "pk:dialog-saved", %{})
+  end
+
   test "the question is beside the viewer, closed, and goes with it" do
     {view, file} = mount_browser()
     assert view |> query("#mb-viewer-modal-close-ask") |> Enum.empty?()

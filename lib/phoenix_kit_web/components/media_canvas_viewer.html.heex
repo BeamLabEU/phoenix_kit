@@ -536,6 +536,8 @@
             :if={not @viewer_only}
             type="button"
             phx-click="toggle_viewer_sidebar"
+            data-pk-leaves="sidebar"
+            data-pk-drops="[data-viewer-sidebar]"
             phx-target={@myself}
             class={[
               "btn btn-ghost btn-sm btn-circle absolute top-3 z-30 bg-base-100 hover:bg-base-200 shadow-lg ring-1 ring-base-300",
@@ -667,6 +669,8 @@
             type="button"
             data-sidebar-seam-toggle
             phx-click="toggle_viewer_sidebar"
+            data-pk-leaves="sidebar"
+            data-pk-drops="[data-viewer-sidebar]"
             phx-target={@myself}
             class="btn btn-ghost btn-sm btn-circle absolute top-3 -translate-x-1/2 bg-base-100 hover:bg-base-200 shadow-lg ring-1 ring-base-300"
             title={gettext("Hide details")}
@@ -810,6 +814,8 @@
             <button
               type="button"
               phx-click="toggle_media_details"
+              data-pk-leaves="details"
+              data-pk-drops="form[phx-submit=save_media_details]"
               phx-target={@myself}
               class="flex items-center justify-between w-full text-left gap-2"
             >
@@ -1054,7 +1060,12 @@
           <%!-- without truncation. The component itself isn't modified.  --%>
           <%= if assigns[:comments] != false and assigns[:authors] != false and
                    comments_enabled?() and @current_user do %>
-            <div class="border-t border-base-300 pt-3 mt-3 leaf-comments-compact">
+            <%!-- The id is what the server names once it saved a comment (the --%>
+            <%!-- viewer's close guard).                                      --%>
+            <div
+              id={viewer_dom_id(assigns, "media-comments-box-" <> f.file_uuid)}
+              class="border-t border-base-300 pt-3 mt-3 leaf-comments-compact"
+            >
               <.live_component
                 module={PhoenixKitComments.Web.CommentsComponent}
                 id={viewer_dom_id(assigns, "media-comments-" <> f.file_uuid)}

@@ -211,6 +211,12 @@ function boot() {
   win.dispatched = [];
   win.dispatchEvent = (e) => win.dispatched.push(e);
   win.matchMedia = () => ({ matches: false });
+  const observers = [];
+  win.MutationObserver = class {
+    constructor(callback) { this.callback = callback; }
+    observe(target) { this.target = target; observers.push(this); }
+    disconnect() { observers.splice(observers.indexOf(this), 1); }
+  };
   const CustomEventStub = function (name, o) { this.type = name; this.detail = o && o.detail; };
 
   // phoenix_kit.js's guard for class-driven modals, which sees the same
@@ -228,7 +234,7 @@ function boot() {
       win, doc, FakeDate, function () {}, CustomEventStub, {});
   run(hookSource("ViewerKeydown") + hookSource("ViewerSwipe") + hookSource("MediaViewerDialog"));
 
-  return Object.assign(p, { clock, hooks: win.PhoenixKitAdminHooks, guard: win.__pkViewerGuard, run });
+  return Object.assign(p, { clock, observers, FakeDate, hooks: win.PhoenixKitAdminHooks, guard: win.__pkViewerGuard, run });
 }
 
 function field(p, tag, attrs, saved = "") {
@@ -249,7 +255,7 @@ function browserViewer(p, { prev = true, next = true } = {}) {
   const ids = {};
   ids.title = field(p, "input", { type: "text", name: "details[en][title]" }, "Old title");
   ids.tags = field(p, "input", { type: "text", name: "tags" }, "a, b");
-  ids.details = el("form", { id: "meta-form", "phx-submit": "save_media_details" }, [ids.title, ids.tags]);
+  ids.metaForm = el("form", { id: "meta-form", "phx-submit": "save_media_details" }, [ids.title, ids.tags]);
   ids.comment = field(p, "textarea", { name: "comment" });
   ids.gif = field(p, "input", { type: "text", name: "q", "phx-keyup": "giphy_search" });
   ids.asProject = el("input", { type: "checkbox", name: "post_as_project" });
@@ -268,7 +274,16 @@ function browserViewer(p, { prev = true, next = true } = {}) {
     ids[name] = c;
     return c;
   };
-  const inside = [control("close"), control("edit"), control("storage", "a"), ids.details, ids.composer, ids.editForm, ids.zoom];
+  ids.commentsBox = el("div", { id: "comments-box" }, [ids.composer, ids.editForm]);
+  ids.sidebarBox = el("div", { "data-viewer-sidebar": "" }, [ids.metaForm, ids.commentsBox]);
+  // The annotation reply popover floats over the picture, outside the sidebar.
+  ids.reply = field(p, "textarea", { name: "comment" });
+  ids.popover = el("form", { "phx-submit": "post", "phx-change": "update_draft" }, [ids.reply]);
+  // The two controls that take fields off the page without leaving the viewer.
+  const sidebar = control("sidebar", "button", { "data-pk-drops": "[data-viewer-sidebar]" });
+  const detailsToggle = control("details", "button", { "data-pk-drops": "form[phx-submit=save_media_details]" });
+  const inside = [control("close"), control("edit"), control("storage", "a"), sidebar, detailsToggle,
+    ids.sidebarBox, ids.popover, ids.zoom];
   if (prev) inside.push(control("prev"));
   if (next) inside.push(control("next"));
   ids.box = el("div", { class: "modal-box" }, inside);
@@ -307,6 +322,10 @@ function press(p, key, target) {
 }
 
 const blur = (p) => { p.doc.activeElement = p.root; };
+
+// What the browser does on Save / Post, and what the server says once it did.
+const submit = (p, form) => p.dispatch(form, "submit");
+const savedSignal = (p, id) => p.dispatch(p.win, "phx:pk:dialog-saved", { detail: { id } });
 
 function setup(opts) {
   const p = boot();
@@ -365,14 +384,33 @@ test("a comment being edited counts while it differs from what was posted", () =
   assert.equal(p.guard.unsaved(v.viewer), false);
 });
 
-test("search boxes, checkboxes left as they were and fields outside a form do not count", () => {
+test("search boxes, a composer's options and fields outside a form do not count", () => {
   const { v, p } = setup();
   type(p, v.gif, "cats");
   type(p, v.zoom, "3");
+  // "Post as project": posting does not reset it, so it must not keep asking.
+  v.asProject.checked = true;
   p.dispatch(v.asProject, "change");
   assert.equal(p.guard.unsaved(v.viewer), false);
-  v.asProject.checked = true;
+});
+
+test("a posted comment no longer counts: the box is re-keyed, not rewritten", () => {
+  const { v, p } = setup();
+  type(p, v.comment, "Nice");
   assert.equal(p.guard.unsaved(v.viewer), true);
+  // What the comments component does on a successful post: a new textarea
+  // (`draft_seq` in its id), since the patch would not clear a focused one.
+  v.comment.remove();
+  v.composer.append(field(p, "textarea", { name: "comment" }));
+  assert.equal(p.guard.unsaved(v.viewer), false);
+});
+
+test("a posted annotation reply no longer counts: its popover is gone", () => {
+  const { v, p } = setup();
+  type(p, v.reply, "Agreed");
+  assert.equal(p.guard.unsaved(v.viewer), true);
+  v.popover.remove();
+  assert.equal(p.guard.unsaved(v.viewer), false);
 });
 
 test("a field that left the page no longer counts", () => {
@@ -383,17 +421,188 @@ test("a field that left the page no longer counts", () => {
 });
 
 // The rich comment editor: a contenteditable, a markdown textarea and an
-// HTML textarea under one `phx-hook="Leaf"` root, one of them showing.
+// HTML textarea under one `phx-hook="Leaf"` root, one of them showing. Leaf
+// keeps its markdown in a hidden field of the form, written at mount and on
+// every change.
 function leaf(p, v, form, saved) {
   const visual = p.el("div", { "data-editor-visual": "", contenteditable: "true" });
   visual.text = saved;
   const source = field(p, "textarea", {}, saved);
   const wrapVisual = p.el("div", { "data-visual-wrapper": "" }, [visual]);
   const wrapSource = p.el("div", { "data-markdown-wrapper": "", class: "hidden" }, [source]);
-  const rootEl = p.el("div", { "phx-hook": "Leaf" }, [wrapVisual, wrapSource]);
+  const rootEl = p.el("div", { "phx-hook": "Leaf", "data-initial-markdown": saved }, [wrapVisual, wrapSource]);
   form.append(rootEl);
-  return { visual, source, wrapVisual, wrapSource, rootEl };
+  const l = { visual, source, wrapVisual, wrapSource, rootEl, form, sync: null };
+  // Leaf's `_syncFormInput`: the field is made if a patch took it, then set.
+  l.push = (markdown) => {
+    if (!l.sync || !l.sync.isConnected) {
+      l.sync = form.append(p.el("input", { type: "hidden", name: "content", "data-leaf-sync-input": "e1" }));
+    }
+    l.sync.value = markdown;
+    p.observers.filter((o) => o.target.contains(l.sync))
+      .forEach((o) => o.callback([{ type: "attributes", target: l.sync, addedNodes: [] }]));
+  };
+  l.push(saved);
+  return l;
 }
+
+// What the person does with it.
+const rich = {
+  // Putting the caret in rewrites the block into its source form: new HTML,
+  // the same markdown, no event and no push.
+  look(p, l) { l.visual.focus(); l.visual.text = "SOURCE " + l.visual.text; l.visual.append(p.el("span")); },
+  // Focus leaving the editor: Leaf flushes, changed or not.
+  leave(p, l, markdown) { blur(p); l.push(markdown); },
+};
+const edits = {
+  typing(p, l, next) { l.visual.text = next; p.dispatch(l.visual, "input"); l.push(next); },
+  "a paste"(p, l, next) {
+    p.dispatch(l.visual, "paste");
+    l.visual.text = next;
+    p.dispatch(l.visual, "input");
+    l.push(next);
+  },
+  // Most toolbar actions and shortcuts: the document changes and Leaf pushes,
+  // with no event at all.
+  "a toolbar format"(p, l, next) { l.visual.focus(); l.visual.text = next; l.push(next); },
+  // Others announce themselves with an event of Leaf's own making.
+  "Leaf's own input event"(p, l, next) {
+    l.visual.text = next;
+    p.dispatch(l.visual, "input", { isTrusted: false });
+    l.push(next);
+  },
+};
+
+const posted = {
+  plain: "Posted words",
+  link: "See [the docs](https://example.test/a)",
+};
+
+// Both viewers, each with a posted comment open for editing.
+const editing = {
+  "media browser"(markdown) {
+    const { p, v, pushed } = setup();
+    const l = leaf(p, v, v.editForm, markdown);
+    return {
+      p, l, ask: v.ask, viewer: v.viewer,
+      close() { p.dispatch(v.close, "click"); return v.close.went === 1; },
+      escape() { const n = pushed.length; press(p, "Escape", p.root); return pushed.length > n; },
+    };
+  },
+  lightbox(markdown) {
+    const p = boot();
+    const box = lightbox(p);
+    const l = leaf(p, null, box.editForm, markdown);
+    return {
+      p, l, ask: box.ask, viewer: box.viewer,
+      close() { p.dispatch(box.closeButton, "click"); return box.closeButton.went === 1; },
+      // Not prevented: the browser's close request follows.
+      escape() { return !press(p, "Escape", p.doc.activeElement).defaultPrevented; },
+    };
+  },
+};
+
+for (const [viewer, open] of Object.entries(editing)) {
+  for (const [kind, markdown] of Object.entries(posted)) {
+    test(`${viewer}, ${kind} comment: looking into it, then ✕, asks nothing`, () => {
+      const c = open(markdown);
+      rich.look(c.p, c.l);
+      rich.leave(c.p, c.l, markdown);
+      assert.equal(c.close(), true);
+      assert.equal(c.ask.shown, undefined);
+    });
+
+    test(`${viewer}, ${kind} comment: looking into it, then Escape, asks nothing`, () => {
+      const c = open(markdown);
+      rich.look(c.p, c.l);
+      if (viewer === "lightbox") assert.equal(c.escape(), true, "from inside the editor");
+      rich.leave(c.p, c.l, markdown);
+      assert.equal(c.escape(), true);
+      assert.equal(c.ask.shown, undefined);
+    });
+
+    for (const [what, edit] of Object.entries(edits)) {
+      test(`${viewer}, ${kind} comment: ${what} asks`, () => {
+        const c = open(markdown);
+        rich.look(c.p, c.l);
+        edit(c.p, c.l, "**" + markdown + "**");
+        rich.leave(c.p, c.l, "**" + markdown + "**");
+        assert.equal(c.close(), false);
+        assert.equal(c.ask.modal, true);
+      });
+    }
+  }
+}
+
+test("rich editor: Leaf rewriting an untouched comment's markdown on blur is not an edit", () => {
+  const c = editing["media browser"]("one\ntwo");
+  rich.look(c.p, c.l);
+  rich.leave(c.p, c.l, "one two");
+  assert.equal(c.close(), true);
+});
+
+test("rich editor: an edit taken back reads as saved", () => {
+  const c = editing["media browser"](posted.plain);
+  rich.look(c.p, c.l);
+  edits.typing(c.p, c.l, "Posted words!");
+  edits.typing(c.p, c.l, posted.plain);
+  assert.equal(c.p.guard.unsaved(c.viewer), false);
+});
+
+// A patch of the comment takes Leaf's field away (the server never rendered
+// it), usually well before the person leaves.
+test("rich editor: an edit still asks once a patch has taken Leaf's field", () => {
+  const c = editing["media browser"](posted.plain);
+  rich.look(c.p, c.l);
+  edits.typing(c.p, c.l, "Changed");
+  c.l.sync.remove();
+  assert.equal(c.p.guard.unsaved(c.viewer), true);
+});
+
+test("rich editor: an edit taken back reads as saved after the patch too", () => {
+  const c = editing["media browser"](posted.plain);
+  rich.look(c.p, c.l);
+  edits.typing(c.p, c.l, "Changed");
+  edits.typing(c.p, c.l, posted.plain);
+  c.l.sync.remove();
+  assert.equal(c.p.guard.unsaved(c.viewer), false);
+});
+
+test("rich editor: what the blur flush wrote is remembered as well", () => {
+  const c = editing["media browser"](posted.plain);
+  rich.look(c.p, c.l);
+  edits.typing(c.p, c.l, "Changed");
+  // Taken back without a push of its own; Leaf writes it as the focus leaves.
+  c.l.visual.text = posted.plain;
+  rich.leave(c.p, c.l, posted.plain);
+  c.l.sync.remove();
+  assert.equal(c.p.guard.unsaved(c.viewer), false);
+});
+
+test("rich editor with no markdown field: Leaf's own input event still counts", () => {
+  const c = editing["media browser"](posted.plain);
+  c.l.sync.remove();
+  rich.look(c.p, c.l);
+  c.p.dispatch(c.l.visual, "input", { isTrusted: false });
+  assert.equal(c.p.guard.unsaved(c.viewer), true);
+});
+
+test("rich editor: switching the editor mode without editing asks nothing", () => {
+  const c = editing["media browser"](posted.plain);
+  rich.look(c.p, c.l);
+  c.l.wrapVisual.setAttribute("class", "hidden");
+  c.l.wrapSource.removeAttribute("class");
+  assert.equal(c.p.guard.unsaved(c.viewer), false);
+});
+
+test("rich editor: a saved edit is forgotten", () => {
+  const c = editing["media browser"](posted.plain);
+  rich.look(c.p, c.l);
+  edits["a toolbar format"](c.p, c.l, "**Posted words**");
+  submit(c.p, c.l.form);
+  savedSignal(c.p, "comments-box");
+  assert.equal(c.p.guard.unsaved(c.viewer), false);
+});
 
 test("rich comment editor: counts when it holds text or a picture", () => {
   const { v, p } = setup();
@@ -418,15 +627,6 @@ test("rich comment editor: the surface that is showing is the one judged", () =>
   l.source.value = "";
   assert.equal(p.guard.unsaved(v.viewer), false);
   l.source.value = "typed as markdown";
-  assert.equal(p.guard.unsaved(v.viewer), true);
-});
-
-test("rich editor over a posted comment: counts once it differs from what was there", () => {
-  const { v, p } = setup();
-  const l = leaf(p, v, v.editForm, "Posted words");
-  l.visual.focus();
-  assert.equal(p.guard.unsaved(v.viewer), false, "only looked at");
-  l.visual.text = "Posted words, changed";
   assert.equal(p.guard.unsaved(v.viewer), true);
 });
 
@@ -493,7 +693,8 @@ test("after Save the viewer closes without a word, the focused field included", 
   type(p, v.title, "New title");
   type(p, v.comment, "still a draft");
   // Enter-to-save: the field keeps the focus, so the patch leaves its default.
-  p.dispatch(p.win, "phx:pk:dialog-saved", { detail: { id: "meta-form" } });
+  submit(p, v.metaForm);
+  savedSignal(p, "meta-form");
   assert.equal(v.title.defaultValue, "New title", "what is saved now");
   assert.equal(p.guard.unsaved(v.viewer), true, "the comment is not saved by that");
   v.composer.remove();
@@ -505,7 +706,8 @@ test("after Save the viewer closes without a word, the focused field included", 
 test("the class-modal guard's own latch does not outlive Save", () => {
   const { v, p, pushed } = setup();
   type(p, v.title, "New title");
-  p.dispatch(p.win, "phx:pk:dialog-saved", { detail: { id: "meta-form" } });
+  submit(p, v.metaForm);
+  savedSignal(p, "meta-form");
   blur(p);
   press(p, "Escape");
   assert.deepEqual(pushed, [["viewer_keydown", "Escape"]]);
@@ -541,6 +743,123 @@ test("a patch of the same file keeps the question and what it guards", () => {
   hook.updated();
   assert.equal(v.ask.modal, true);
   assert.equal(p.guard.unsaved(v.viewer), true);
+});
+
+// ── A saved signal clears only what was saved ─────────────────────────────
+
+test("a posted comment leaves an unsaved title asking", () => {
+  const { v, p } = setup();
+  type(p, v.title, "New title");
+  type(p, v.comment, "Nice");
+  submit(p, v.composer);
+  savedSignal(p, "comments-box");
+  v.comment.value = "";
+  assert.equal(p.guard.unsaved(v.viewer), true);
+  assert.equal(v.title.defaultValue, "Old title", "not rebaselined");
+});
+
+test("a posted sidebar comment leaves a reply draft in the popover asking", () => {
+  const { v, p } = setup();
+  type(p, v.reply, "Agreed");
+  type(p, v.comment, "Nice");
+  submit(p, v.composer);
+  savedSignal(p, "comments-box");
+  v.comment.value = "";
+  assert.equal(p.guard.unsaved(v.viewer), true);
+});
+
+test("a signal for a form the person did not submit clears nothing", () => {
+  const { v, p } = setup();
+  // Another person's post, relayed to a host that subscribes to the thread.
+  type(p, v.comment, "my draft");
+  savedSignal(p, "comments-box");
+  assert.equal(p.guard.unsaved(v.viewer), true);
+});
+
+test("a posted comment is cleared even if the box keeps showing the text", () => {
+  const { v, p } = setup();
+  type(p, v.comment, "Nice");
+  submit(p, v.composer);
+  savedSignal(p, "comments-box");
+  assert.equal(p.guard.unsaved(v.viewer), false);
+});
+
+test("typing after the submit is newer than what the signal saved", () => {
+  const { v, p } = setup();
+  type(p, v.title, "New title");
+  submit(p, v.metaForm);
+  type(p, v.title, "Newer still");
+  savedSignal(p, "meta-form");
+  assert.equal(p.guard.unsaved(v.viewer), true);
+});
+
+test("one submit answers one signal", () => {
+  const { v, p } = setup();
+  type(p, v.comment, "first");
+  submit(p, v.composer);
+  savedSignal(p, "comments-box");
+  // Text that arrives with no keystroke (a toolbar's insert).
+  v.comment.value = "second";
+  p.dispatch(v.comment, "change");
+  savedSignal(p, "comments-box");
+  assert.equal(p.guard.unsaved(v.viewer), true);
+});
+
+// ── Hiding what holds the typed text ──────────────────────────────────────
+
+for (const [name, typed] of [["sidebar", "comment"], ["sidebar", "title"], ["details", "title"]]) {
+  test(`hiding (${name}) with unsaved ${typed}: asks; Leave hides exactly once`, () => {
+    const { v, p } = setup();
+    type(p, v[typed], "New words");
+    const toggle = v.viewer.querySelector('[data-pk-leaves="' + name + '"]');
+    let went = 0;
+    toggle.addEventListener("click", () => { went += 1; });
+    p.dispatch(toggle, "click");
+    assert.equal(went, 0);
+    assert.equal(v.ask.modal, true);
+    answer(p, v, "stay");
+    p.dispatch(toggle, "click");
+    answer(p, v, "leave");
+    assert.equal(went, 1);
+  });
+}
+
+test("hiding asks only for what it would take off the page", () => {
+  const { v, p } = setup();
+  const toggle = (name) => v.viewer.querySelector('[data-pk-leaves="' + name + '"]');
+  type(p, v.reply, "floats over the picture");
+  p.dispatch(toggle("sidebar"), "click");
+  assert.equal(v.ask.shown, undefined, "the popover stays when the sidebar goes");
+  type(p, v.comment, "in the sidebar");
+  p.dispatch(toggle("details"), "click");
+  assert.equal(v.ask.shown, undefined, "the comment stays when title & description fold");
+});
+
+test("showing the sidebar again takes nothing away", () => {
+  const { v, p } = setup();
+  type(p, v.reply, "draft");
+  v.sidebarBox.remove();
+  v.viewer.querySelector('[data-pk-leaves="sidebar"]').click();
+  assert.equal(v.ask.shown, undefined);
+});
+
+// ── No question to show ───────────────────────────────────────────────────
+
+test("without the question one attempt is refused and a second goes through", () => {
+  const { v, p } = setup();
+  v.ask.remove();
+  type(p, v.title, "New title");
+  p.dispatch(v.close, "click");
+  assert.equal(v.close.went, 0);
+  p.clock.now += 1000;
+  p.dispatch(v.close, "click");
+  assert.equal(v.close.went, 1);
+  p.clock.now += 1000;
+  p.dispatch(v.close, "click");
+  assert.equal(v.close.went, 1, "the next attempt is refused afresh");
+  p.clock.now += 5000;
+  p.dispatch(v.close, "click");
+  assert.equal(v.close.went, 1, "a late second try is a first one");
 });
 
 // ── Keys ──────────────────────────────────────────────────────────────────
@@ -672,9 +991,11 @@ function mountGallery(p, v) {
   const source = between(admin, "  var GALLERY_SETTLE_MS", "  var viewerGalleryHook = {") +
     between(admin, "  var viewerGalleryHook = {", "  window.PhoenixKitAdminHooks.ViewerGallery = lazyHook") +
     "window.__galleryHook = viewerGalleryHook;";
-  new Function("window", "document", "adoptStyle", "setTimeout", "clearTimeout", "setInterval", "clearInterval", "requestAnimationFrame", source)(
+  const canvas = v.box.append(p.el("div", { id: "mb-canvas", "phx-hook": "FrescoCanvas" }));
+  canvas.getBoundingClientRect = () => ({ width: 800 });
+  new Function("window", "document", "adoptStyle", "setTimeout", "clearTimeout", "setInterval", "clearInterval", "requestAnimationFrame", "Date", source)(
     p.win, Object.assign(p.doc, { createElement: () => p.el("style"), head: p.root.append(p.el("head")) }),
-    () => {}, () => 1, () => {}, () => 1, () => {}, () => {});
+    () => {}, () => 1, () => {}, () => 1, () => {}, () => {}, p.FakeDate);
   const el = v.viewer.append(p.el("div", { id: "mb-gallery", "data-gallery": "{}", "data-current": "file-1" }));
   const hook = Object.assign(Object.create(p.win.__galleryHook), {
     el, pushEventTo: (_t, event, payload) => pushed.push([event, payload.dir]),
@@ -746,14 +1067,53 @@ test("gallery: a pinch is not a slide", () => {
   assert.equal(v.ask.shown, undefined);
 });
 
-test("gallery: a sideways trackpad scroll is refused and asks", () => {
+// One trackpad event, as Fresco hands it to `canStart`.
+function scroll(g, deltaX, more) {
+  const e = Object.assign({
+    type: "wheel", deltaX, deltaMode: 0, cancelable: true, defaultPrevented: false,
+    preventDefault() { this.defaultPrevented = true; },
+  }, more);
+  assert.equal(g.options().canStart(e), false, "the strip stays put");
+  return e;
+}
+
+test("gallery: a small sideways scroll asks nothing, and is still consumed", () => {
   const { v, p } = setup();
   const g = mountGallery(p, v);
   type(p, v.title, "New title");
-  assert.equal(g.options().canStart({ type: "wheel", deltaX: -30 }), false);
+  const e = scroll(g, -3);
+  assert.equal(v.ask.shown, undefined);
+  assert.equal(e.defaultPrevented, true, "left alone it can become the browser's back gesture");
+});
+
+test("gallery: a scroll as far as a slide asks; Leave slides that way", () => {
+  const { v, p } = setup();
+  const g = mountGallery(p, v);
+  type(p, v.title, "New title");
+  for (let i = 0; i < 6; i++) scroll(g, -30);
+  assert.equal(v.ask.shown, undefined, "180px of a quarter of 800");
+  assert.equal(scroll(g, -30).defaultPrevented, true);
   assert.equal(v.ask.modal, true);
   answer(p, v, "leave");
   assert.deepEqual(g.steps, [-1]);
+});
+
+test("gallery: scrolls a pause apart do not add up", () => {
+  const { v, p } = setup();
+  const g = mountGallery(p, v);
+  type(p, v.title, "New title");
+  scroll(g, 150);
+  p.clock.now += 500;
+  scroll(g, 150);
+  assert.equal(v.ask.shown, undefined);
+});
+
+test("gallery: a scroll counted in lines is measured in pixels", () => {
+  const { v, p } = setup();
+  const g = mountGallery(p, v);
+  type(p, v.title, "New title");
+  scroll(g, 13, { deltaMode: 1 });
+  assert.equal(v.ask.modal, true);
 });
 
 // ── The lightbox <dialog> ─────────────────────────────────────────────────
@@ -763,10 +1123,14 @@ function lightbox(p) {
   const form = p.el("form", { "phx-submit": "add_comment", "phx-change": "update_comment_draft" }, [comment]);
   const prev = p.el("button", { "data-pk-leaves": "prev" });
   const file = p.el("input", { type: "file", name: "attachment" });
+  const editForm = p.el("form", { "phx-submit": "save_edit" });
+  const closeButton = p.el("button", { "data-pk-leaves": "close" });
+  closeButton.went = 0;
+  closeButton.addEventListener("click", () => { closeButton.went += 1; });
   const ask = question(p, "lb");
   const viewer = p.el("dialog", {
     id: "lb", "phx-hook": "MediaViewerDialog", "data-close-guard": "ask", "data-viewer-file": "u1",
-  }, [prev, form, file, ask]);
+  }, [prev, closeButton, form, editForm, file, ask]);
   p.root.append(viewer);
   const pushed = [];
   const hook = Object.assign(Object.create(p.hooks.MediaViewerDialog), {
@@ -775,7 +1139,7 @@ function lightbox(p) {
   });
   hook.mounted();
   const cancel = (target = viewer) => p.dispatch(target, "cancel");
-  return { viewer, comment, prev, file, ask, hook, pushed, cancel };
+  return { viewer, comment, form, editForm, closeButton, prev, file, ask, hook, pushed, cancel };
 }
 
 test("lightbox, nothing typed: Escape and arrows as before", () => {
@@ -891,4 +1255,261 @@ test("lightbox: Escape with focus nowhere leaves a dialog over it alone", () => 
   const e = press(p, "Escape", p.root);
   assert.equal(e.defaultPrevented, false);
   assert.equal(l.ask.shown, undefined);
+});
+
+test("lightbox: without the question a second Escape still closes", () => {
+  const p = boot();
+  const l = lightbox(p);
+  l.ask.remove();
+  type(p, l.comment, "draft");
+  blur(p);
+  press(p, "Escape", p.root);
+  assert.deepEqual(l.pushed, []);
+  p.clock.now += 1000;
+  press(p, "Escape", p.root);
+  assert.deepEqual(l.pushed, [["viewer_keydown", "Escape"]]);
+});
+
+// phoenix_kit.js hears the same signal. It acts on the element named and no
+// other, so a comment saved in a viewer cannot disarm a host modal around it.
+test("a saved signal naming a box inside a host dialog leaves the host's latch alone", () => {
+  const p = boot();
+  const box = p.el("div", { id: "comments-box" });
+  const host = p.root.append(p.el("dialog", { id: "host", "phx-hook": "PkDialog" }, [box]));
+  host._pkTouched = true;
+  savedSignal(p, "comments-box");
+  assert.equal(host._pkTouched, true);
+  savedSignal(p, "host");
+  assert.equal(host._pkTouched, false, "the public listener is the one running here");
+});
+
+// ── Staged media in a composer ────────────────────────────────────────────
+
+const staged = {
+  "an attachment": (p) => p.el("input", { type: "file", "data-phx-active-refs": "0" }),
+  "a GIF": (p) => p.el("button", { type: "button", "phx-click": "remove_giphy" }),
+  "a recording under way": (p) => p.el("div", { "data-recorder-state": "recording" }),
+  "a recording being prepared": (p) => p.el("div", { "data-recorder-state": "preparing" }),
+};
+
+for (const [what, make] of Object.entries(staged)) {
+  test(`${what} staged in a composer asks, with nothing typed`, () => {
+    const { v, p } = setup();
+    v.composer.append(make(p));
+    p.dispatch(v.close, "click");
+    assert.equal(v.close.went, 0);
+    assert.equal(v.ask.modal, true);
+  });
+}
+
+test("an empty upload input and an idle recorder are nothing staged", () => {
+  const { v, p } = setup();
+  v.composer.append(p.el("input", { type: "file", "data-phx-active-refs": "" }));
+  v.composer.append(p.el("div", { "data-recorder-state": "idle" }));
+  v.composer.append(p.el("div", { "data-recorder-state": "recording", hidden: "" }));
+  assert.equal(p.guard.unsaved(v.viewer), false);
+});
+
+test("staged media is lost with the sidebar, not with the details fold", () => {
+  const { v, p } = setup();
+  v.composer.append(staged["an attachment"](p));
+  const toggle = (name) => v.viewer.querySelector('[data-pk-leaves="' + name + '"]');
+  p.dispatch(toggle("details"), "click");
+  assert.equal(v.ask.shown, undefined);
+  p.dispatch(toggle("sidebar"), "click");
+  assert.equal(v.ask.modal, true);
+});
+
+// ── An open menu takes its own Escape ─────────────────────────────────────
+
+const menu = (p, into) =>
+  into.append(p.el("ul", { "phx-window-keydown": "close_attach_menu", "phx-key": "escape" }));
+// LiveView's window key binding, which is what closes such a menu.
+const windowBinding = (p) => {
+  const heard = [];
+  p.win.addEventListener("keydown", (e) => heard.push(e.key));
+  return heard;
+};
+
+test("Escape with a menu open closes the menu only: no question, viewer kept", () => {
+  const { v, p, pushed } = setup();
+  const heard = windowBinding(p);
+  type(p, v.comment, "draft");
+  blur(p);
+  menu(p, v.composer);
+  press(p, "Escape", p.root);
+  assert.equal(v.ask.shown, undefined);
+  assert.deepEqual(pushed, []);
+  assert.deepEqual(heard, ["Escape"]);
+});
+
+test("lightbox: Escape with a menu open reaches the menu and asks for no close", () => {
+  const p = boot();
+  const l = lightbox(p);
+  const heard = windowBinding(p);
+  type(p, l.comment, "draft");
+  menu(p, l.form);
+  const e = press(p, "Escape");
+  assert.equal(e.defaultPrevented, true, "or the dialog's own close request follows");
+  assert.equal(l.ask.shown, undefined);
+  assert.deepEqual(l.pushed, []);
+  assert.deepEqual(heard, ["Escape"]);
+});
+
+test("a menu that is not showing does not take the Escape", () => {
+  const { v, p } = setup();
+  type(p, v.comment, "draft");
+  blur(p);
+  menu(p, v.composer).getClientRects = () => [];
+  press(p, "Escape", p.root);
+  assert.equal(v.ask.modal, true);
+});
+
+test("with nothing typed, a menu changes nothing about Escape", () => {
+  const { v, p, pushed } = setup();
+  menu(p, v.composer);
+  press(p, "Escape", p.root);
+  assert.deepEqual(pushed, [["viewer_keydown", "Escape"]]);
+});
+
+// ── A stopped Escape goes no further ──────────────────────────────────────
+
+test("an Escape the guard stops reaches no window binding", () => {
+  const { v, p } = setup();
+  const heard = windowBinding(p);
+  type(p, v.title, "New title");
+  blur(p);
+  press(p, "Escape", p.root);
+  assert.equal(v.ask.modal, true);
+  assert.deepEqual(heard, []);
+});
+
+test("lightbox: the same", () => {
+  const p = boot();
+  const l = lightbox(p);
+  const heard = windowBinding(p);
+  type(p, l.comment, "draft");
+  press(p, "Escape");
+  assert.equal(l.ask.modal, true);
+  assert.deepEqual(heard, []);
+});
+
+test("an Escape the guard lets through is heard as before", () => {
+  const { p } = setup();
+  const heard = windowBinding(p);
+  press(p, "Escape", p.root);
+  assert.deepEqual(heard, ["Escape"]);
+});
+
+// ── Arrows under another dialog ───────────────────────────────────────────
+
+for (const typed of [true, false]) {
+  const how = typed ? "with unsaved text" : "with nothing typed";
+
+  test(`arrows under another dialog neither ask nor step, ${how}`, () => {
+    const { v, p, pushed } = setup();
+    if (typed) type(p, v.title, "New title");
+    blur(p);
+    p.root.append(p.el("dialog", { id: "over" })).showModal();
+    press(p, "ArrowRight", p.root);
+    assert.equal(v.ask.shown, undefined);
+    assert.deepEqual(pushed, []);
+  });
+
+  test(`lightbox: arrows from a dialog over it neither ask nor step, ${how}`, () => {
+    const p = boot();
+    const l = lightbox(p);
+    if (typed) type(p, l.comment, "draft");
+    blur(p);
+    const over = l.viewer.append(p.el("dialog", { id: "over" }));
+    over.showModal();
+    press(p, "ArrowLeft", over);
+    assert.equal(l.ask.shown, undefined);
+    assert.deepEqual(l.pushed, []);
+  });
+
+  test(`gallery: arrows under another dialog neither ask nor slide, ${how}`, () => {
+    const { v, p, pushed } = setup();
+    const g = mountGallery(p, v);
+    if (typed) type(p, v.title, "New title");
+    blur(p);
+    p.root.append(p.el("dialog", { id: "over" })).showModal();
+    press(p, "ArrowRight", p.root);
+    assert.equal(v.ask.shown, undefined);
+    assert.deepEqual(g.steps, []);
+    assert.deepEqual(pushed, []);
+  });
+}
+
+// ── What is forgotten, and what stays ─────────────────────────────────────
+
+test("fields that left the page are dropped", () => {
+  const { v, p } = setup();
+  type(p, v.title, "New title");
+  v.metaForm.remove();
+  p.guard.unsaved(v.viewer);
+  assert.equal(v.viewer._pkViewerFields.length, 0);
+});
+
+test("a saved checkbox is forgotten, not only re-baselined text", () => {
+  const { v, p } = setup();
+  const box = v.metaForm.append(p.el("input", { type: "checkbox", name: "featured" }));
+  box.checked = true;
+  p.dispatch(box, "input");
+  assert.equal(p.guard.unsaved(v.viewer), true);
+  submit(p, v.metaForm);
+  savedSignal(p, "meta-form");
+  assert.equal(p.guard.unsaved(v.viewer), false);
+});
+
+test("Leave does nothing once the viewer shows another file", () => {
+  const { v, p } = setup();
+  type(p, v.title, "New title");
+  p.dispatch(v.close, "click");
+  v.viewer.setAttribute("data-viewer-file", "file-2");
+  answer(p, v, "leave");
+  assert.equal(v.close.went, 0);
+});
+
+test("lightbox: another file starts clean", () => {
+  const p = boot();
+  const l = lightbox(p);
+  type(p, l.comment, "draft");
+  l.viewer.setAttribute("data-viewer-file", "u2");
+  l.hook.updated();
+  assert.equal(p.guard.unsaved(l.viewer), false);
+});
+
+test("lightbox: once destroyed it no longer answers Escape", () => {
+  const p = boot();
+  const l = lightbox(p);
+  type(p, l.comment, "draft");
+  blur(p);
+  l.hook.destroyed();
+  assert.equal(press(p, "Escape", p.root).defaultPrevented, false);
+});
+
+test("gallery: once destroyed a drag in progress asks nothing", () => {
+  const { v, p } = setup();
+  const g = mountGallery(p, v);
+  type(p, v.title, "New title");
+  g.options().canStart({ type: "pointerdown", clientX: 200, clientY: 100, pointerId: 1 });
+  g.hook.destroyed();
+  g.pointer("pointerup", 90, 100);
+  assert.equal(v.ask.shown, undefined);
+});
+
+test("while the gallery strip is on screen the leave is already under way", () => {
+  const { v, p } = setup();
+  type(p, v.title, "New title");
+  v.viewer._pkGallery = { isShown: () => true };
+  p.dispatch(v.close, "click");
+  assert.equal(v.close.went, 1);
+});
+
+test("line endings alone are not a change", () => {
+  const { v, p } = setup();
+  v.editBody.defaultValue = "a\r\nb";
+  type(p, v.editBody, "a\nb");
+  assert.equal(p.guard.unsaved(v.viewer), false);
 });

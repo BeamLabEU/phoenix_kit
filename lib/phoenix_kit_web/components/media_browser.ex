@@ -607,12 +607,13 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
   @doc false
   defdelegate viewer_open_url(file), to: Helpers
 
-  def update(%{file_comments_changed: %{resource_uuid: file_uuid}}, socket) do
+  def update(%{file_comments_changed: %{resource_uuid: file_uuid} = change}, socket) do
     case socket.assigns[:viewer_file] do
       %{file_uuid: ^file_uuid} = f ->
         send_update(PhoenixKitWeb.Components.MediaCanvasViewer,
           id: viewer_component_id(f, socket.assigns),
-          action: :refresh_annotations
+          action: :refresh_annotations,
+          comments_action: change[:action]
         )
 
       _ ->

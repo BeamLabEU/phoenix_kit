@@ -41,10 +41,11 @@ defmodule PhoenixKitWeb.Components.MediaViewerCloseGuardTest do
   end
 
   describe "the viewer's controls" do
-    test "every way out is marked: close, both arrows, Edit image, Storage" do
+    test "every way out is marked, and so is what folds typed text away" do
       html = full_viewer()
 
-      assert leaves(html) == ~w(close edit next prev storage)
+      # Two sidebar toggles: the one on the picture and the one on the seam.
+      assert leaves(html) == ~w(close details edit next prev sidebar sidebar storage)
 
       for {name, event} <- [close: "close_viewer", edit: "edit_image"] do
         assert html |> query("[data-pk-leaves=#{name}]") |> LazyHTML.attribute("phx-click") ==
@@ -64,11 +65,16 @@ defmodule PhoenixKitWeb.Components.MediaViewerCloseGuardTest do
       refute "next" in leaves(full_viewer(%{has_next: false}))
     end
 
-    test "what does not leave the viewer is not marked" do
+    test "a fold names what it takes off the page" do
       html = full_viewer()
 
-      for event <- ~w(toggle_viewer_sidebar toggle_media_details) do
-        assert html |> query("[phx-click=#{event}][data-pk-leaves]") |> Enum.empty?()
+      for {event, name, drops} <- [
+            {"toggle_viewer_sidebar", "sidebar", "[data-viewer-sidebar]"},
+            {"toggle_media_details", "details", "form[phx-submit=save_media_details]"}
+          ] do
+        toggles = query(html, "[phx-click=#{event}]")
+        assert Enum.uniq(LazyHTML.attribute(toggles, "data-pk-leaves")) == [name]
+        assert Enum.uniq(LazyHTML.attribute(toggles, "data-pk-drops")) == [drops]
       end
     end
   end

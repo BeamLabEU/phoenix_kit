@@ -376,6 +376,7 @@ defmodule PhoenixKitWeb.Components.MediaCanvasViewerMediaMetaUnitTest do
 
   use ExUnit.Case, async: true
 
+  alias Phoenix.LiveView.Utils, as: LiveUtils
   alias PhoenixKitWeb.Components.MediaCanvasViewer
 
   defp socket_with(assigns) do
@@ -386,6 +387,20 @@ defmodule PhoenixKitWeb.Components.MediaCanvasViewerMediaMetaUnitTest do
           assigns
         )
     }
+  end
+
+  test "a posted reply tells the close guard its form was saved" do
+    socket = socket_with(%{file: nil, dom_scope: "pick", replying_annotation_uuid: "a1"})
+
+    {:ok, socket} =
+      MediaCanvasViewer.update(
+        %{action: :annotation_composer_posted, annotation_uuid: "a1"},
+        socket
+      )
+
+    assert LiveUtils.get_push_events(socket) == [
+             ["pk:dialog-saved", %{id: "annotation-composer-a1-pick-form"}]
+           ]
   end
 
   test "the chevron toggles the section" do
