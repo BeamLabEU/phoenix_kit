@@ -4,7 +4,7 @@
      pins to the top of that area while scrolling. --%>
 <% show_path? = assigns[:show_path] != false %>
 <div data-media-list>
-  <table class="table table-sm">
+  <table id={"#{@id}-files"} class="table table-sm">
     <%!-- Sticky column header: stays glued to the top of
          the scroll area. `th`-level sticky (not `thead`) is
          the cross-browser-safe form; each cell needs an
@@ -334,6 +334,21 @@
             </tr>
         <% end %>
       <% end %>
+      <%!-- Past the first folders: a row that brings the rest. --%>
+      <tr :if={(assigns[:hidden_folders] || 0) > 0 and @file_view != "all"}>
+        <td colspan="99" class="text-center">
+          <button
+            id={"#{@id}-show-all-folders"}
+            type="button"
+            phx-click="show_all_folders"
+            phx-target={@myself}
+            class="btn btn-sm btn-ghost gap-2"
+          >
+            <.icon name="hero-folder" class="w-4 h-4" />
+            {gettext("Show all folders (%{count})", count: length(@folders) + @hidden_folders)}
+          </button>
+        </td>
+      </tr>
       <%!-- Files --%>
       <%= for file <- @uploaded_files do %>
         <tr

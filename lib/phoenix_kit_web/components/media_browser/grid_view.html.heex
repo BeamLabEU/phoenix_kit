@@ -6,6 +6,7 @@
      layer of its own. One layer for the whole grid, not one per tile: the
      backing store of an HDR layer is 16-bit, and a grid can hold thousands. --%>
 <div
+  id={"#{@id}-files"}
   data-media-grid
   class="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-3 [transform:translateZ(0)]"
 >
@@ -238,6 +239,19 @@
       <% end %>
     </div>
   <% end %>
+  <%!-- Past the first folders (`MediaBrowser.shown_folders/1`): a row of its
+       own that brings the rest. --%>
+  <button
+    :if={(assigns[:hidden_folders] || 0) > 0 and not (@file_view == "all" or @subtree_listing)}
+    id={"#{@id}-show-all-folders"}
+    type="button"
+    phx-click="show_all_folders"
+    phx-target={@myself}
+    class="col-span-full btn btn-sm btn-ghost gap-2 justify-self-center"
+  >
+    <.icon name="hero-folder" class="w-4 h-4" />
+    {gettext("Show all folders (%{count})", count: length(@folders) + @hidden_folders)}
+  </button>
   <%!-- Files. In a picker a click picks (`click_file`); a picked file is
        ringed and numbered in the order it was picked, and the card is not
        draggable (no long press, Shift-click or box select either) — unless

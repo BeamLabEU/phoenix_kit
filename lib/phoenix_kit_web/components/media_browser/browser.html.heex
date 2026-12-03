@@ -557,7 +557,8 @@
                       filter_trash={assigns[:filter_trash]}
                       folder_actions={assigns[:folder_actions]}
                       folder_description_text={assigns[:folder_description_text]}
-                      folders={label_folders(assigns[:folders], @folder_labels)}
+                      folders={label_folders(MediaBrowser.shown_folders(assigns), @folder_labels)}
+                      hidden_folders={MediaBrowser.hidden_folder_count(assigns)}
                       id={assigns[:id]}
                       myself={assigns[:myself]}
                       pick_mode={assigns[:pick_mode]}
@@ -583,7 +584,8 @@
                       mark={assigns[:mark]}
                       filter_trash={assigns[:filter_trash]}
                       folder_actions={assigns[:folder_actions]}
-                      folders={label_folders(assigns[:folders], @folder_labels)}
+                      folders={label_folders(MediaBrowser.shown_folders(assigns), @folder_labels)}
+                      hidden_folders={MediaBrowser.hidden_folder_count(assigns)}
                       id={assigns[:id]}
                       just_opened_stack={assigns[:just_opened_stack]}
                       myself={assigns[:myself]}
@@ -609,7 +611,8 @@
                       filter_trash={assigns[:filter_trash]}
                       folder_actions={assigns[:folder_actions]}
                       folder_description_text={assigns[:folder_description_text]}
-                      folders={label_folders(assigns[:folders], @folder_labels)}
+                      folders={label_folders(MediaBrowser.shown_folders(assigns), @folder_labels)}
+                      hidden_folders={MediaBrowser.hidden_folder_count(assigns)}
                       id={assigns[:id]}
                       myself={assigns[:myself]}
                       readonly={assigns[:readonly]}
@@ -640,33 +643,26 @@
                   target={@myself}
                 />
               </div>
-              <%= if not @picker and @total_count > @per_page do %>
-                <div class="flex justify-center items-center gap-2 mt-4">
-                  <%= if @current_page > 1 do %>
-                    <button
-                      phx-click="set_page"
-                      phx-target={@myself}
-                      phx-value-page={@current_page - 1}
-                      class="btn btn-sm btn-ghost gap-1"
-                    >
-                      <.icon name="hero-chevron-left" class="w-4 h-4" /> {gettext("Prev")}
-                    </button>
-                  <% end %>
-                  <span class="text-sm text-base-content/70">
-                    {@current_page} / {@total_pages}
-                  </span>
-                  <%= if @current_page < @total_pages do %>
-                    <button
-                      phx-click="set_page"
-                      phx-target={@myself}
-                      phx-value-page={@current_page + 1}
-                      class="btn btn-sm btn-ghost gap-1"
-                    >
-                      {gettext("Next")} <.icon name="hero-chevron-right" class="w-4 h-4" />
-                    </button>
-                  <% end %>
-                </div>
-              <% end %>
+              <%!-- Outside a picker: the admin lists' footer — how many are
+                   shown, the pages with the first and last always a press
+                   away, and the page size (Auto: full rows of the screen). --%>
+              <.pagination_bar
+                :if={not @picker and @total_count > 0}
+                id={"#{@id}-pagination"}
+                page={@current_page}
+                total_pages={@total_pages}
+                total_count={@total_count}
+                per_page={@per_page}
+                on_page="set_page"
+                target={@myself}
+                ends
+                options={MediaBrowser.page_sizes()}
+                auto={@page_size.auto}
+                fit={if @view_mode == "list", do: :rows, else: :grid}
+                table_id={"#{@id}-files"}
+                size_label={gettext("Per page")}
+                noun_plural={gettext("files")}
+              />
             </div>
             <%!-- Picker: the way out, under the grid where a dialog's
                  buttons are — Confirm hands the pick to the host, Cancel

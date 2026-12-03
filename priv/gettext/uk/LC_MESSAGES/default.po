@@ -29829,3 +29829,15 @@ msgstr "Закрити без збереження"
 #, elixir-autogen, elixir-format
 msgid "The data entered in this window will be lost."
 msgstr "Дані, введені в цьому вікні, буде втрачено."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:663
+#, elixir-autogen, elixir-format
+msgid "Per page"
+msgstr "На сторінці"
+
+#: lib/phoenix_kit_web/components/media_browser/grid_view.html.heex:253
+#: lib/phoenix_kit_web/components/media_browser/list_view.html.heex:348
+#: lib/phoenix_kit_web/components/media_browser/stacks_view.html.heex:41
+#, elixir-autogen, elixir-format
+msgid "Show all folders (%{count})"
+msgstr "Показати всі папки (%{count})"

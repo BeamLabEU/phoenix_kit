@@ -1,0 +1,156 @@
+defmodule PhoenixKitWeb.Components.MediaBrowserPageSizeTest do
+  @moduledoc """
+  Outside a picker the media browser pages by the viewer's own size — 25, 50,
+  100 or Auto (as many full rows as the screen shows, measured on the client)
+  — kept in user meta as "50" or "auto:36". And a folder with hundreds of
+  subfolders shows the first `folder_cap/0` of them until "Show all folders".
+
+  The pure parts and the list view's markup: no database involved.
+  """
+  use ExUnit.Case, async: true
+
+  import Phoenix.LiveViewTest, only: [rendered_to_string: 1]
+
+  alias PhoenixKitWeb.Components.MediaBrowser
+  alias PhoenixKitWeb.Components.MediaBrowser.ListView
+
+  describe "parse_page_size/1 (what user meta holds)" do
+    test "a size from the list" do
+      assert MediaBrowser.parse_page_size("100") == %{auto: false, size: 100}
+    end
+
+    test "Auto with the size it last measured" do
+      assert MediaBrowser.parse_page_size("auto:36") == %{auto: true, size: 36}
+      assert MediaBrowser.parse_page_size("auto:900") == %{auto: true, size: 200}
+    end
+
+    test "nothing saved, or junk, is Auto starting at 50" do
+      for saved <- [nil, "", "7", "auto:x", "auto:-3", 50] do
+        assert MediaBrowser.parse_page_size(saved) == %{auto: true, size: 50}, inspect(saved)
+      end
+    end
+  end
+
+  describe "next_page_size/2 (the selector's change_per_page)" do
+    @auto %{auto: true, size: 36}
+    @fixed %{auto: false, size: 50}
+
+    test "a size picked from the list turns Auto off" do
+      assert MediaBrowser.next_page_size(%{"per_page" => "100"}, @auto) ==
+               %{auto: false, size: 100}
+    end
+
+    test "a size not in the list changes nothing" do
+      assert MediaBrowser.next_page_size(%{"per_page" => "37"}, @fixed) == @fixed
+      assert MediaBrowser.next_page_size(%{"per_page" => "lots"}, @fixed) == @fixed
+      assert MediaBrowser.next_page_size(%{}, @fixed) == @fixed
+    end
+
+    test "Auto picked by hand keeps the size until the client measures" do
+      assert MediaBrowser.next_page_size(%{"per_page" => "auto"}, @fixed) ==
+               %{auto: true, size: 50}
+    end
+
+    test "the client's measure under Auto is taken as is, clamped" do
+      assert MediaBrowser.next_page_size(%{"per_page" => "18", "auto" => "1"}, @auto) ==
+               %{auto: true, size: 18}
+
+      assert MediaBrowser.next_page_size(%{"per_page" => "5000", "auto" => "1"}, @auto) ==
+               %{auto: true, size: 200}
+
+      assert MediaBrowser.next_page_size(%{"per_page" => "0", "auto" => "1"}, @auto) == @auto
+    end
+
+    test "a measure that arrives after a size was picked by hand is late" do
+      assert MediaBrowser.next_page_size(%{"per_page" => "18", "auto" => "1"}, @fixed) == @fixed
+    end
+  end
+
+  describe "shown_folders/1" do
+    defp folders(n),
+      do: for(i <- 1..n, do: %{uuid: "f#{i}", name: "Folder #{i}", color: nil, description: nil})
+
+    test "up to the cap every folder is shown" do
+      assigns = %{folders: folders(3), current_folder: nil}
+      assert length(MediaBrowser.shown_folders(assigns)) == 3
+      assert MediaBrowser.hidden_folder_count(assigns) == 0
+    end
+
+    test "past the cap the first ones, the rest counted" do
+      cap = MediaBrowser.folder_cap()
+      assigns = %{folders: folders(cap + 12), current_folder: %{uuid: "here"}}
+
+      assert MediaBrowser.shown_folders(assigns) == Enum.take(assigns.folders, cap)
+      assert MediaBrowser.hidden_folder_count(assigns) == 12
+    end
+
+    test "Show all folders brings them all, for that folder only" do
+      cap = MediaBrowser.folder_cap()
+      all = folders(cap + 12)
+
+      here = %{folders: all, current_folder: %{uuid: "here"}, all_folders_shown: "here"}
+      assert MediaBrowser.shown_folders(here) == all
+      assert MediaBrowser.hidden_folder_count(here) == 0
+
+      elsewhere = %{here | current_folder: %{uuid: "elsewhere"}}
+      assert length(MediaBrowser.shown_folders(elsewhere)) == cap
+
+      top = %{here | current_folder: nil}
+      assert length(MediaBrowser.shown_folders(top)) == cap
+    end
+  end
+
+  describe "the list view" do
+    defp render_list(overrides) do
+      %{
+        current_folder: nil,
+        drag: false,
+        editing_folder_description: nil,
+        featured: nil,
+        file_view: "folders",
+        filter_trash: false,
+        folder_actions: false,
+        folder_description_text: "",
+        folders: [%{uuid: "f1", name: "Photos", color: nil, description: nil, inserted_at: nil}],
+        id: "mb",
+        myself: %Phoenix.LiveComponent.CID{cid: 1},
+        readonly: false,
+        mark: nil,
+        removal_guarded: false,
+        renaming_folder: nil,
+        renaming_source: nil,
+        renaming_text: "",
+        scope: nil,
+        scope_folder_id: nil,
+        select_mode: false,
+        selected_files: MapSet.new(),
+        selected_folders: MapSet.new(),
+        show_path: false,
+        uploaded_files: []
+      }
+      |> Map.merge(overrides)
+      |> ListView.list_view()
+      |> rendered_to_string()
+      |> LazyHTML.from_fragment()
+    end
+
+    defp count(doc, selector), do: doc |> LazyHTML.query(selector) |> Enum.count()
+
+    test "the table carries the id Auto measures" do
+      assert count(render_list(%{}), "table#mb-files") == 1
+    end
+
+    test "hidden folders: a row that brings them, with the full count" do
+      doc = render_list(%{hidden_folders: 40})
+      button = LazyHTML.query(doc, "button#mb-show-all-folders[phx-click=show_all_folders]")
+
+      assert Enum.count(button) == 1
+      assert LazyHTML.text(button) =~ "Show all folders (41)"
+    end
+
+    test "no hidden folders, no such row" do
+      assert count(render_list(%{}), "#mb-show-all-folders") == 0
+      assert count(render_list(%{hidden_folders: 0}), "#mb-show-all-folders") == 0
+    end
+  end
+end
