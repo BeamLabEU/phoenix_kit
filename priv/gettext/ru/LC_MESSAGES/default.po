@@ -3639,7 +3639,7 @@ msgstr "например, thumbnail, medium, 720p"
 #: lib/phoenix_kit_web/components/media_browser/stacks_view.html.heex:99
 #, elixir-autogen, elixir-format
 msgid "files"
-msgstr "файлы"
+msgstr "файлов"
 
 #: lib/phoenix_kit_web/live/settings/authorization.ex:559
 #, elixir-autogen, elixir-format
