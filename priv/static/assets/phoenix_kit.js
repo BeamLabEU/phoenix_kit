@@ -5582,19 +5582,42 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       window.addEventListener("resize", this.onResize);
       // A grid's page also depends on what stands above it. The LiveView names
       // that in `data-fit-key`; a change of it patches this select, so
-      // `updated` below measures again. Nothing else does: a page turn, a
-      // selection or an upload never changes the size under the viewer.
+      // `updated` below measures again. And on its width: a side panel folded
+      // away gives the grid more columns with the window as it was, so the
+      // area the grid scrolls in is watched for a change of WIDTH only.
+      // Nothing else measures: a page turn, a selection or an upload never
+      // changes the size under the viewer.
+      this.watchWidth();
       this.measure();
     },
     updated() {
       // A number picked by hand switches auto off: forget the last push so
       // re-enabling Auto measures afresh instead of assuming nothing moved.
       if (!this.active()) this.lastPushed = null;
+      this.watchWidth();
       this.measure();
+    },
+    // `data-fit="grid"`: observe the grid's scroll area (it may be another
+    // element after the view changed) and measure when its width changes.
+    watchWidth() {
+      if (this.el.dataset.fit !== "grid" || typeof ResizeObserver !== "function") return;
+      const grid = document.getElementById(this.el.dataset.tableId);
+      const box = grid && (scrollBox(grid) || grid.parentElement);
+      if (!box || box === this.widthBox) return;
+      if (this.widthObserver) this.widthObserver.disconnect();
+      this.widthBox = box;
+      this.boxWidth = box.clientWidth;
+      this.widthObserver = new ResizeObserver(() => {
+        if (box.clientWidth === this.boxWidth) return;
+        this.boxWidth = box.clientWidth;
+        this.onResize();
+      });
+      this.widthObserver.observe(box);
     },
     destroyed() {
       clearTimeout(this.resizeTimer);
       window.removeEventListener("resize", this.onResize);
+      if (this.widthObserver) this.widthObserver.disconnect();
     }
   };
 
