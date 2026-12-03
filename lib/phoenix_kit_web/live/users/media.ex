@@ -16,8 +16,9 @@ defmodule PhoenixKitWeb.Live.Users.Media do
 
   "Duplicate" (`MediaBrowser`'s `allow_link`) is off unless the installation
   turns it on with `config :phoenix_kit, media_allow_link: true`, read at
-  runtime. A restricted viewer of a library (below) never gets it: a link into
-  a folder changes that folder.
+  runtime. The page also withholds it from a restricted viewer of a site library
+  (below). That is the page's own rule: `MediaBrowser` lets a restricted viewer
+  link their own file into a folder they see, as it lets them move it there.
 
   ## Libraries
 

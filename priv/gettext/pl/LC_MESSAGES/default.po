@@ -29839,4 +29839,4 @@ msgstr "Dane wprowadzone w tym oknie zostaną utracone."
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex:767
 #, elixir-autogen, elixir-format
 msgid "No folders yet"
-msgstr "Brak folderów"
+msgstr "Nie ma jeszcze folderów"

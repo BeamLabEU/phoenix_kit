@@ -19,7 +19,10 @@ defmodule PhoenixKitWeb.Components.MediaBrowserLinkTest do
   alias PhoenixKit.Modules.Storage.File, as: StorageFile
   alias PhoenixKit.Modules.Storage.FolderLink
   alias PhoenixKit.Modules.Storage.Libraries
+  alias PhoenixKit.Settings
   alias PhoenixKit.Users.Auth
+  alias PhoenixKit.Users.Auth.Scope
+  alias PhoenixKit.Users.{Permissions, Roles}
   alias PhoenixKitWeb.Components.MediaBrowser
 
   @buckets_cache :phoenix_kit_buckets_cache
@@ -64,6 +67,9 @@ defmodule PhoenixKitWeb.Components.MediaBrowserLinkTest do
 
     def handle_info({MediaBrowser, _, _} = msg, socket),
       do: MediaBrowser.handle_parent_info(msg, socket)
+
+    # The host changing its mind while the browser is open.
+    def handle_info({:opts, opts}, socket), do: {:noreply, assign(socket, :opts, opts)}
 
     def handle_info(_msg, socket), do: {:noreply, socket}
   end
@@ -904,6 +910,119 @@ defmodule PhoenixKitWeb.Components.MediaBrowserLinkTest do
       refute browser_assign(view, :show_move_modal)
       assert links(ctx.mine) == []
     end
+
+    # The three refusals below have no flash of their own: they say why only
+    # when they take the dialog away.
+
+    test "the browser turned readonly while the dialog is open", %{conn: conn} = ctx do
+      for {open_event, commit} <- [
+            {"prepare_link_file", "link_selected_to_folder"},
+            {"prepare_move_file", "move_selected_to_folder"}
+          ] do
+        view = open(conn, ctx, %{allow_link: true})
+        hook(view, open_event, %{"file-uuid" => ctx.mine.uuid})
+        host_opts(view, %{allow_link: true, readonly: true})
+        assert browser_assign(view, :show_move_modal)
+
+        log = capture_log(fn -> hook(view, commit, %{"folder-uuid" => ctx.alpha.uuid}) end)
+
+        assert log =~ "#{commit} blocked — component is readonly"
+        refute browser_assign(view, :show_move_modal)
+        assert flash(view) == "That action is not available."
+      end
+
+      assert links(ctx.mine) == []
+      assert home(ctx.mine) == ctx.scope.uuid
+    end
+
+    test "duplicating switched off while the dialog is open", %{conn: conn} = ctx do
+      view = open(conn, ctx, %{allow_link: true})
+      hook(view, "prepare_link_file", %{"file-uuid" => ctx.mine.uuid})
+      host_opts(view, %{allow_link: false})
+      assert browser_assign(view, :show_move_modal)
+
+      log =
+        capture_log(fn ->
+          hook(view, "link_selected_to_folder", %{"folder-uuid" => ctx.alpha.uuid})
+        end)
+
+      assert log =~ "link_selected_to_folder refused — duplicating is off"
+      refute browser_assign(view, :show_move_modal)
+      assert flash(view) == "That action is not available."
+      assert links(ctx.mine) == []
+    end
+
+    test "access to the library removed while the dialog is open", %{conn: conn} = ctx do
+      for {open_event, commit} <- [
+            {"prepare_link_file", "link_selected_to_folder"},
+            {"prepare_move_file", "move_selected_to_folder"}
+          ] do
+        shared = shared_library!(ctx.user)
+        view = open(conn, %{ctx | scope: %{uuid: nil}}, shared.opts)
+        hook(view, open_event, %{"file-uuid" => shared.file.uuid})
+        assert browser_assign(view, :show_move_modal)
+
+        :ok = Libraries.remove_member(shared.owner_scope, shared.library, ctx.user.uuid)
+
+        log = capture_log(fn -> hook(view, commit, %{"folder-uuid" => shared.target.uuid}) end)
+
+        assert log =~ "#{commit} refused — library access was removed"
+        refute browser_assign(view, :show_move_modal)
+        assert flash(view) == "You no longer have access to that library"
+        assert links(shared.file) == []
+        assert home(shared.file) == shared.source.uuid
+      end
+    end
+
+    test "a refusal with no dialog open adds no flash", %{conn: conn} = ctx do
+      shared = shared_library!(ctx.user)
+      view = open(conn, %{ctx | scope: %{uuid: nil}}, shared.opts)
+      :ok = Libraries.remove_member(shared.owner_scope, shared.library, ctx.user.uuid)
+
+      # An event that is no commit, and a commit with no dialog open.
+      for event <- ["toggle_select_mode", "move_selected_to_folder"] do
+        log = capture_log(fn -> hook(view, event, %{"folder-uuid" => shared.target.uuid}) end)
+
+        assert log =~ "#{event} refused — library access was removed"
+        assert flash(view) == ""
+      end
+    end
+  end
+
+  # What the host passes, changed on a mounted browser.
+  defp host_opts(view, opts) do
+    send(view.pid, {:opts, opts})
+    render(view)
+  end
+
+  # Someone else's user library that `member` manages, with a file in one of its
+  # two folders.
+  defp shared_library!(member) do
+    {:ok, _} = Settings.update_boolean_setting("storage_user_libraries_enabled", true)
+    n = System.unique_integer([:positive])
+
+    {:ok, role} = Roles.create_role(%{name: "Link library owners #{n}"})
+    {:ok, _} = Permissions.grant_permission(role.uuid, "storage")
+    {:ok, _} = Permissions.grant_permission(role.uuid, "storage.create_library")
+
+    owner = other_user!()
+    {:ok, _} = Roles.assign_role(owner, role.name)
+    owner_scope = Scope.for_user(Repo.get!(PhoenixKit.Users.Auth.User, owner.uuid))
+
+    {:ok, library} = Libraries.create_user_library(owner_scope, %{"name" => "Shared #{n}"})
+    {:ok, _} = Libraries.add_member(owner_scope, library, member.email, "manager")
+
+    {:ok, source} = Storage.create_folder(%{name: "Source #{n}", library_uuid: library.uuid})
+    {:ok, target} = Storage.create_folder(%{name: "Target #{n}", library_uuid: library.uuid})
+
+    %{
+      library: library,
+      owner_scope: owner_scope,
+      source: source,
+      target: target,
+      file: file!(source, %{library_uuid: library.uuid}),
+      opts: %{allow_link: true, library_uuid: library.uuid}
+    }
   end
 
   describe "the gates a move has" do

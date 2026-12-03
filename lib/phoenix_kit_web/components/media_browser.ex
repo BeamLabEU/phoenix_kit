@@ -3227,7 +3227,8 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
           else: socket
 
       socket = log_refused(socket, event, "library access was removed")
-      {:noreply, close_refused_dialog(socket, event)}
+      reason = gettext("You no longer have access to that library")
+      {:noreply, close_refused_dialog(socket, event, reason)}
     else
       socket = %{socket | private: Map.put(socket.private, :library_access_checked, true)}
       {:noreply, socket} = handle_event(event, params, socket)
@@ -3257,7 +3258,8 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
   def handle_event(event, _params, socket)
       when event in @link_events and
              (not is_map_key(socket.assigns, :allow_link) or socket.assigns.allow_link != true) do
-    {:noreply, socket |> log_refused(event, "duplicating is off") |> close_refused_dialog(event)}
+    socket = log_refused(socket, event, "duplicating is off")
+    {:noreply, close_refused_dialog(socket, event, gettext("That action is not available."))}
   end
 
   def handle_event(event, _params, socket)
@@ -4786,7 +4788,13 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
   def handle_event("move_selected_to_folder", _params, socket)
       when socket.assigns.readonly == true do
     socket = log_readonly_blocked(socket, "move_selected_to_folder")
-    {:noreply, close_refused_dialog(socket, "move_selected_to_folder")}
+
+    {:noreply,
+     close_refused_dialog(
+       socket,
+       "move_selected_to_folder",
+       gettext("That action is not available.")
+     )}
   end
 
   # The drag-and-drop batch drop used to send `folder_uuid` (the move
@@ -4914,7 +4922,13 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
   def handle_event("link_selected_to_folder", _params, socket)
       when socket.assigns.readonly == true do
     socket = log_readonly_blocked(socket, "link_selected_to_folder")
-    {:noreply, close_refused_dialog(socket, "link_selected_to_folder")}
+
+    {:noreply,
+     close_refused_dialog(
+       socket,
+       "link_selected_to_folder",
+       gettext("That action is not available.")
+     )}
   end
 
   # Each selected file gets a link in the folder picked. The target is a live
@@ -8186,11 +8200,20 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
 
   # A refused move or link says why in a flash, which the dialog (in the
   # browser's top layer) would cover: the dialog closes, as on Cancel.
-  defp close_refused_dialog(%{assigns: %{show_move_modal: true}} = socket, event)
-       when event in @move_dialog_events,
-       do: dismiss_move_modal(socket)
+  defp close_refused_dialog(socket, event) do
+    if commits_move_dialog?(socket, event), do: dismiss_move_modal(socket), else: socket
+  end
 
-  defp close_refused_dialog(socket, _event), do: socket
+  # For a refusal that has no flash of its own: `reason` is said only when the
+  # dialog is taken away, which would otherwise look like success.
+  defp close_refused_dialog(socket, event, reason) do
+    if commits_move_dialog?(socket, event),
+      do: socket |> dismiss_move_modal() |> put_flash(:error, reason),
+      else: socket
+  end
+
+  defp commits_move_dialog?(socket, event),
+    do: socket.assigns[:show_move_modal] == true and event in @move_dialog_events
 
   # Clear the transient single-item selection when the dialog came from a
   # kebab-triggered move. Bulk-mode users may want their selection to persist
