@@ -304,18 +304,7 @@ defmodule PhoenixKitWeb.Components.MediaCanvasViewer do
   # tooltip's comment_* fields and the on-shape badges match the table,
   # and patch every in-DOM shape (the canvas is phx-update="ignore";
   # patch-shape is the only road in).
-  def update(%{action: :refresh_annotations} = assigns, socket) do
-    # A comment was written (not deleted): tell the close guard which box was
-    # saved. It clears only what this person had submitted there.
-    socket =
-      case {assigns[:comments_action], socket.assigns[:file]} do
-        {action, %{file_uuid: uuid}} when action in [:created, :updated] ->
-          push_saved(socket, "media-comments-box-" <> uuid)
-
-        _ ->
-          socket
-      end
-
+  def update(%{action: :refresh_annotations}, socket) do
     {:ok, refresh_annotations(socket)}
   end
 
@@ -2808,8 +2797,8 @@ defmodule PhoenixKitWeb.Components.MediaCanvasViewer do
 
   defp viewer_dom_id(_assigns, id), do: id
 
-  # The close guard's "this was saved" (phoenix_kit_admin.js): the DOM id of a
-  # form, or of a box of forms, in this viewer.
+  # The close guard's "this was saved" (phoenix_kit_admin.js): the DOM id of the
+  # one form in this viewer that went through.
   defp push_saved(socket, id, suffix \\ "") do
     Phoenix.LiveView.push_event(socket, "pk:dialog-saved", %{
       id: viewer_dom_id(socket.assigns, id) <> suffix

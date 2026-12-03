@@ -108,23 +108,16 @@ defmodule PhoenixKitWeb.Components.MediaBrowserViewerCloseGuardTest do
     render(view)
   end
 
-  test "a posted or edited comment tells the guard which box was saved" do
+  # Comment activity names no particular form, so it cannot say which draft was
+  # saved: a post or an edit that failed would be forgotten along with the one
+  # that went through. What was posted leaves the page or is emptied by itself.
+  test "comment activity never tells the guard that something was saved" do
     {view, file} = mount_browser()
     open(view, file)
-    box = "media-comments-box-" <> file.uuid
 
-    for action <- [:created, :updated] do
+    for action <- [:created, :updated, :deleted] do
       comments_changed(view, file.uuid, action)
-      assert_push_event(view, "pk:dialog-saved", %{id: ^box})
     end
-  end
-
-  test "a deleted comment, or one on another file, saves nothing" do
-    {view, file} = mount_browser()
-    open(view, file)
-
-    comments_changed(view, file.uuid, :deleted)
-    comments_changed(view, Ecto.UUID.generate(), :created)
 
     refute_push_event(view, "pk:dialog-saved", %{})
   end

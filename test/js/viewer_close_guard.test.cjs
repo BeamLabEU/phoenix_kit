@@ -260,10 +260,10 @@ function browserViewer(p, { prev = true, next = true } = {}) {
   ids.gif = field(p, "input", { type: "text", name: "q", "phx-keyup": "giphy_search" });
   ids.asProject = el("input", { type: "checkbox", name: "post_as_project" });
   ids.asProject.value = "on";
-  ids.composer = el("form", { "phx-submit": "add_comment", "phx-change": "update_comment_draft" },
+  ids.composer = el("form", { id: "composer", "phx-submit": "add_comment", "phx-change": "update_comment_draft" },
     [ids.comment, ids.gif, ids.asProject]);
   ids.editBody = field(p, "textarea", { name: "content" }, "Posted words");
-  ids.editForm = el("form", { "phx-submit": "save_edit" }, [ids.editBody]);
+  ids.editForm = el("form", { id: "edit-form", "phx-submit": "save_edit" }, [ids.editBody]);
   ids.zoom = field(p, "input", { type: "range", name: "zoom" }, "1");
 
   const control = (name, tag = "button", more = {}) => {
@@ -600,8 +600,20 @@ test("rich editor: a saved edit is forgotten", () => {
   rich.look(c.p, c.l);
   edits["a toolbar format"](c.p, c.l, "**Posted words**");
   submit(c.p, c.l.form);
-  savedSignal(c.p, "comments-box");
+  savedSignal(c.p, "edit-form");
   assert.equal(c.p.guard.unsaved(c.viewer), false);
+});
+
+// The toolbar sends no event: only the markdown field it writes says that
+// something changed after the Save.
+test("rich editor: a toolbar edit made after Save is newer than what was saved", () => {
+  const c = editing["media browser"](posted.plain);
+  rich.look(c.p, c.l);
+  edits["a toolbar format"](c.p, c.l, "**Posted words**");
+  submit(c.p, c.l.form);
+  edits["a toolbar format"](c.p, c.l, "*Posted words*");
+  savedSignal(c.p, "edit-form");
+  assert.equal(c.p.guard.unsaved(c.viewer), true);
 });
 
 test("rich comment editor: counts when it holds text or a picture", () => {
@@ -747,41 +759,60 @@ test("a patch of the same file keeps the question and what it guards", () => {
 
 // ── A saved signal clears only what was saved ─────────────────────────────
 
-test("a posted comment leaves an unsaved title asking", () => {
+test("a saved comment edit leaves an unsaved title asking", () => {
   const { v, p } = setup();
   type(p, v.title, "New title");
-  type(p, v.comment, "Nice");
-  submit(p, v.composer);
-  savedSignal(p, "comments-box");
-  v.comment.value = "";
+  type(p, v.editBody, "Posted words, changed");
+  submit(p, v.editForm);
+  savedSignal(p, "edit-form");
+  assert.equal(v.editBody.defaultValue, "Posted words, changed", "the signal was heard");
   assert.equal(p.guard.unsaved(v.viewer), true);
   assert.equal(v.title.defaultValue, "Old title", "not rebaselined");
 });
 
-test("a posted sidebar comment leaves a reply draft in the popover asking", () => {
+test("a saved title leaves a reply draft in the popover asking", () => {
   const { v, p } = setup();
   type(p, v.reply, "Agreed");
-  type(p, v.comment, "Nice");
-  submit(p, v.composer);
-  savedSignal(p, "comments-box");
-  v.comment.value = "";
+  type(p, v.title, "New title");
+  submit(p, v.metaForm);
+  savedSignal(p, "meta-form");
   assert.equal(p.guard.unsaved(v.viewer), true);
 });
 
 test("a signal for a form the person did not submit clears nothing", () => {
   const { v, p } = setup();
-  // Another person's post, relayed to a host that subscribes to the thread.
-  type(p, v.comment, "my draft");
-  savedSignal(p, "comments-box");
+  type(p, v.title, "my draft");
+  savedSignal(p, "meta-form");
   assert.equal(p.guard.unsaved(v.viewer), true);
 });
 
-test("a posted comment is cleared even if the box keeps showing the text", () => {
+// A box around several forms cannot say which of them went through.
+test("a signal naming a box: a failed post, then a saved edit, still asks", () => {
   const { v, p } = setup();
+  type(p, v.comment, "my draft");
+  submit(p, v.composer);
+  // The post failed, so the draft stays. Then another comment's edit saves.
+  type(p, v.editBody, "Posted words, changed");
+  submit(p, v.editForm);
+  v.editForm.remove();
+  savedSignal(p, "comments-box");
+  p.dispatch(v.close, "click");
+  assert.equal(v.close.went, 0);
+  assert.equal(v.ask.modal, true);
+});
+
+test("a signal naming a box: a refused edit, then a posted comment, still asks", () => {
+  const { v, p } = setup();
+  type(p, v.editBody, "Posted words, changed");
+  submit(p, v.editForm);
   type(p, v.comment, "Nice");
   submit(p, v.composer);
+  v.comment.remove();
+  v.composer.append(field(p, "textarea", { name: "comment" }));
   savedSignal(p, "comments-box");
-  assert.equal(p.guard.unsaved(v.viewer), false);
+  p.dispatch(v.close, "click");
+  assert.equal(v.close.went, 0);
+  assert.equal(v.ask.modal, true);
 });
 
 test("typing after the submit is newer than what the signal saved", () => {
@@ -795,13 +826,13 @@ test("typing after the submit is newer than what the signal saved", () => {
 
 test("one submit answers one signal", () => {
   const { v, p } = setup();
-  type(p, v.comment, "first");
-  submit(p, v.composer);
-  savedSignal(p, "comments-box");
+  type(p, v.title, "first");
+  submit(p, v.metaForm);
+  savedSignal(p, "meta-form");
   // Text that arrives with no keystroke (a toolbar's insert).
-  v.comment.value = "second";
-  p.dispatch(v.comment, "change");
-  savedSignal(p, "comments-box");
+  v.title.value = "second";
+  p.dispatch(v.title, "change");
+  savedSignal(p, "meta-form");
   assert.equal(p.guard.unsaved(v.viewer), true);
 });
 
@@ -1271,7 +1302,7 @@ test("lightbox: without the question a second Escape still closes", () => {
 });
 
 // phoenix_kit.js hears the same signal. It acts on the element named and no
-// other, so a comment saved in a viewer cannot disarm a host modal around it.
+// other, so a save in a viewer cannot disarm a host modal around it.
 test("a saved signal naming a box inside a host dialog leaves the host's latch alone", () => {
   const p = boot();
   const box = p.el("div", { id: "comments-box" });
@@ -1440,6 +1471,85 @@ for (const typed of [true, false]) {
     assert.deepEqual(pushed, []);
   });
 }
+
+// A dialog opened before the lightbox, not holding it, is underneath: the
+// key comes from inside the lightbox, so it is the lightbox's.
+test("lightbox over an earlier dialog: with nothing typed an arrow steps", () => {
+  const p = boot();
+  p.root.append(p.el("dialog", { id: "under" })).showModal();
+  const l = lightbox(p);
+  press(p, "ArrowRight", l.viewer);
+  press(p, "ArrowLeft", l.closeButton);
+  assert.deepEqual(l.pushed, [["viewer_keydown", "ArrowRight"], ["viewer_keydown", "ArrowLeft"]]);
+});
+
+test("lightbox over an earlier dialog: with unsaved text an arrow asks; Leave steps", () => {
+  const p = boot();
+  p.root.append(p.el("dialog", { id: "under" })).showModal();
+  const l = lightbox(p);
+  type(p, l.comment, "draft");
+  blur(p);
+  press(p, "ArrowLeft", l.viewer);
+  assert.equal(l.ask.modal, true);
+  assert.deepEqual(l.pushed, []);
+  answer(p, l, "leave");
+  assert.deepEqual(l.pushed, [["viewer_keydown", "ArrowLeft"]]);
+});
+
+// The viewer inside a host <dialog> that is itself stacked over another one,
+// which holds neither: that one is underneath.
+function stacked(p, v) {
+  p.root.append(p.el("dialog", { id: "under" })).showModal();
+  const host = p.root.append(p.el("dialog", { id: "host" }));
+  for (const node of [v.viewer, v.ask]) {
+    node.remove();
+    host.append(node);
+  }
+  host.showModal();
+}
+
+test("in stacked dialogs: with nothing typed an arrow from the viewer steps", () => {
+  const { v, p, pushed } = setup();
+  stacked(p, v);
+  press(p, "ArrowRight", v.close);
+  assert.deepEqual(pushed, [["viewer_keydown", "ArrowRight"]]);
+});
+
+test("in stacked dialogs: with unsaved text an arrow from the viewer asks; Leave steps", () => {
+  const { v, p, pushed } = setup();
+  stacked(p, v);
+  type(p, v.title, "New title");
+  blur(p);
+  press(p, "ArrowRight", v.close);
+  assert.equal(v.ask.modal, true);
+  assert.deepEqual(pushed, []);
+  answer(p, v, "leave");
+  assert.deepEqual(pushed, [["viewer_keydown", "ArrowRight"]]);
+});
+
+test("gallery in stacked dialogs: an arrow from the viewer slides, or asks first", () => {
+  const { v, p } = setup();
+  stacked(p, v);
+  const g = mountGallery(p, v);
+  press(p, "ArrowRight", v.close);
+  assert.deepEqual(g.steps, [1]);
+  type(p, v.title, "New title");
+  blur(p);
+  press(p, "ArrowLeft", v.close);
+  assert.equal(v.ask.modal, true);
+  assert.deepEqual(g.steps, [1]);
+  answer(p, v, "leave");
+  assert.deepEqual(g.steps, [1, -1]);
+});
+
+test("an arrow from a dialog opened inside the viewer is that dialog's, in a host dialog too", () => {
+  const { v, p, pushed } = setup();
+  stacked(p, v);
+  const inner = v.box.append(p.el("dialog", { id: "inner" }));
+  inner.showModal();
+  press(p, "ArrowRight", inner);
+  assert.deepEqual(pushed, []);
+});
 
 // ── What is forgotten, and what stays ─────────────────────────────────────
 

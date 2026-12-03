@@ -936,9 +936,8 @@
   // viewer and takes that part of it off the page, so only what is in there
   // counts. The viewers are not PkDialogs, so the answers are heard here.
   //
-  // `pk:dialog-saved` names a form, or a box of forms, the server saved. It
-  // clears only the forms there that the person submitted and has not typed in
-  // since: the same signal can follow somebody else's comment.
+  // `pk:dialog-saved` names a form the server saved. It clears that form only,
+  // and only if the person submitted it and has not typed in it since.
   //
   // What counts is decided at the moment of leaving, over the fields of a
   // `form[phx-submit]` the person typed into:
@@ -1092,13 +1091,22 @@
       });
     }
 
-    // A modal <dialog> opened over the viewer, not one holding it: the keys
-    // are that dialog's.
+    // A modal <dialog> not holding the viewer: with no more to go by, taken
+    // to be above it.
     function dialogAbove(el) {
       var viewer = viewerOf(el);
       return !!viewer && some(document.querySelectorAll("dialog"), function(d) {
         return isUp(d) && !d.contains(viewer);
       });
+    }
+
+    // Is a key pressed at `target` another dialog's? From inside a dialog the
+    // key is that one's unless it holds the viewer; one opened earlier is
+    // underneath and sends none. Only from outside any (<body>) is it a guess.
+    function keyElsewhere(el, target) {
+      var viewer = viewerOf(el);
+      var owner = target && typeof target.closest === "function" ? target.closest("dialog") : null;
+      return owner ? !!viewer && !owner.contains(viewer) : dialogAbove(el);
     }
 
     // `within` narrows it to one part of the viewer.
@@ -1209,25 +1217,22 @@
       viewer._pkFile = file;
     }
 
-    // The server saved something in `box`: what a submitted form there holds
-    // now is the saved value. The patch does not rewrite a focused field's
-    // default, so it is set here.
-    function saved(box) {
-      var viewer = viewerOf(box);
-      if (!viewer) return;
-      var forms = Array.prototype.slice.call(box.querySelectorAll("form[phx-submit]"));
-      if (box.matches("form[phx-submit]")) forms.push(box);
-      forms.forEach(function(form) {
-        if (!form._pkSubmitted) return;
-        form._pkSubmitted = false;
-        viewer._pkViewerFields = fieldsOf(viewer).filter(function(f) {
-          if (!form.contains(f)) return true;
-          f._pkEdited = false;
-          return false;
-        });
-        Array.prototype.forEach.call(form.querySelectorAll('input[type="text"], textarea'), function(f) {
-          if (f.defaultValue !== f.value) f.defaultValue = f.value;
-        });
+    // The server saved this form: what it holds now is the saved value. The
+    // patch does not rewrite a focused field's default, so it is set here.
+    // The signal names that form. A box around several was never submitted, so
+    // naming one saves nothing: it cannot say which of them went through, and
+    // a failed one would be forgotten with it.
+    function saved(form) {
+      var viewer = viewerOf(form);
+      if (!viewer || !form._pkSubmitted) return;
+      form._pkSubmitted = false;
+      viewer._pkViewerFields = fieldsOf(viewer).filter(function(f) {
+        if (!form.contains(f)) return true;
+        f._pkEdited = false;
+        return false;
+      });
+      Array.prototype.forEach.call(form.querySelectorAll('input[type="text"], textarea'), function(f) {
+        if (f.defaultValue !== f.value) f.defaultValue = f.value;
       });
     }
 
@@ -1262,8 +1267,8 @@
 
     window.addEventListener("phx:pk:dialog-saved", function(e) {
       var id = e.detail && e.detail.id;
-      var box = typeof id === "string" && id ? document.getElementById(id) : null;
-      if (box) saved(box);
+      var form = typeof id === "string" && id ? document.getElementById(id) : null;
+      if (form) saved(form);
     });
 
     ["stay", "leave"].forEach(function(word) {
@@ -1310,6 +1315,7 @@
       answeredJustNow: answeredJustNow,
       menuOpen: menuOpen,
       dialogAbove: dialogAbove,
+      keyElsewhere: keyElsewhere,
       sync: sync
     };
   })();
@@ -1917,8 +1923,8 @@
         // arrows are not for the viewer underneath, which stays on the file
         // the dialog is asking about.
         if (e.key !== "Escape" && (document.querySelector && document.querySelector("[data-removal-state]"))) return;
-        // Nor are they under any other dialog.
-        if (e.key !== "Escape" && guard && guard.dialogAbove(self.el)) return;
+        // Nor when they are another dialog's.
+        if (e.key !== "Escape" && guard && guard.keyElsewhere(self.el, e.target)) return;
         if (e.key === "Escape" && self.el.hasAttribute && self.el.hasAttribute("popover")) {
           if (dialogAbove(self.el)) return;
           // A picker's viewer is the top layer, so Escape closes the viewer
@@ -2099,7 +2105,10 @@
         const guard = window.__pkViewerGuard;
         if (guard && guard.asking(self.el)) return;
         if ((document.querySelector && document.querySelector("[data-removal-state]"))) return;
-        if (guard && guard.dialogAbove(self.el)) return;
+        // From a dialog opened inside the lightbox: that dialog's. One opened
+        // before the lightbox is underneath, and the key never comes from it.
+        const owner = e.target && typeof e.target.closest === "function" ? e.target.closest("dialog") : null;
+        if (owner && owner !== self.el) return;
         const t = document.activeElement;
         if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" ||
                   t.isContentEditable)) return;
@@ -6759,7 +6768,7 @@
       self._onKey = function(e) {
         if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
         var guard = window.__pkViewerGuard;
-        if (guard && (guard.asking(self._modal) || guard.dialogAbove(self._modal))) return;
+        if (guard && (guard.asking(self._modal) || guard.keyElsewhere(self._modal, e.target))) return;
         if ((document.querySelector && document.querySelector("[data-removal-state]"))) return;
         if (e.metaKey || e.ctrlKey || e.altKey) return;
         var t = document.activeElement;

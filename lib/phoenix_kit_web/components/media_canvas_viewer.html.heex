@@ -1060,12 +1060,7 @@
           <%!-- without truncation. The component itself isn't modified.  --%>
           <%= if assigns[:comments] != false and assigns[:authors] != false and
                    comments_enabled?() and @current_user do %>
-            <%!-- The id is what the server names once it saved a comment (the --%>
-            <%!-- viewer's close guard).                                      --%>
-            <div
-              id={viewer_dom_id(assigns, "media-comments-box-" <> f.file_uuid)}
-              class="border-t border-base-300 pt-3 mt-3 leaf-comments-compact"
-            >
+            <div class="border-t border-base-300 pt-3 mt-3 leaf-comments-compact">
               <.live_component
                 module={PhoenixKitComments.Web.CommentsComponent}
                 id={viewer_dom_id(assigns, "media-comments-" <> f.file_uuid)}
