@@ -837,9 +837,8 @@ defmodule PhoenixKitWeb.Components.MediaBrowser.Helpers do
   # instant stand-in's, which has to open at the same kept size. From lg up
   # only: below it the box is a full-screen sheet. `data-important` because the
   # box's own size classes are `!important`. In a portrait window the box hangs
-  # from the top (`data-portrait`): its size is kept apart, and a drag leaves
-  # room for the picture pane under which the details sit (`data-keep`; with the
-  # details collapsed the pane is alone and fills whatever height there is).
+  # from the top (`data-portrait`): its size is kept apart. How low it can go
+  # there is the box's CSS (`min-h-min` while the details are shown).
   def viewer_box_sizing do
     %{
       "data-size-key" => "media-viewer",
@@ -848,8 +847,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowser.Helpers do
       # Tailwind's `lg`, which moves with the browser's font size.
       "data-min-viewport" => "64rem",
       "data-important" => true,
-      "data-portrait" => "top",
-      "data-keep" => "[data-viewer-pane]:not(:only-child)"
+      "data-portrait" => "top"
     }
   end
 

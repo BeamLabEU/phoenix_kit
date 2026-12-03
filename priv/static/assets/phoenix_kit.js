@@ -4585,25 +4585,21 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
   //   data-min-height  pixels, default 240
   //   data-min-viewport        resizing starts here: px (640), or rem as a query
   //   data-important           inline size with priority, over `!important`
-  //   data-portrait="top"      portrait: the box hangs from its top, size kept
-  //                            apart, bottom edge 1:1, pk-resized="tall"
-  //   data-keep                there, a drag leaves this selector + 160px
+  //   data-portrait="top"      portrait: the box hangs from its top (see below)
   //   data-swallow-drag-click  precaution: the click after a drag reaches nobody
   //
   // Fires `pk:resizable-start` before a change and `pk:resizable-change` after.
   //
-  // The box is centred by its dialog, so a drag changes the size by twice
-  // the pointer's travel: the edge under the pointer follows the pointer and
-  // the opposite one mirrors it. The size the person chose lives in inline
-  // styles, which a LiveView patch strips, so `updated()` puts them back. The
-  // server's own initial height is never inline (the component renders it as
-  // a custom property that a class applies from `sm` up), so letting go of
-  // the inline size — a double click, a window below 640px — leaves it as it
-  // was. Below the minimum viewport nothing is applied: there the box is the
-  // component's full-screen sheet. A double click on a grip forgets the size. What is
-  // kept is the size the person saw (clamped to the minimum and the
-  // viewport), and a press that moves less than a few pixels is a click, not
-  // a resize.
+  // The box is centred by its dialog, so a drag changes the size by twice the
+  // pointer's travel: both opposite edges move. Hung from its top
+  // (data-portrait), the bottom edge alone follows the pointer, an axis counts
+  // only once the pointer travels along it, each orientation keeps its own size,
+  // and a set height marks the box pk-resized="tall"; its least height is then
+  // the stylesheet's. The size lives in inline styles, which a LiveView patch
+  // strips, so `updated()` puts them back. The server's own initial height is
+  // never inline, so letting go — a double click on a grip (current orientation
+  // only), a window below the minimum viewport — leaves it as it was. Kept is
+  // what the person saw; a press moving a few pixels is a click.
 
   // Shared with the viewer's stand-in (phoenix_kit_admin.js).
   var PK_RESIZABLE = {
@@ -4637,7 +4633,7 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     bounded: function(el, size) {
       if (!size) return size;
       const margin = PK_RESIZABLE.margin;
-      const above = PK_RESIZABLE.hung(el) ? parseFloat(window.getComputedStyle(el).marginTop) || 0 : margin;
+      const above = PK_RESIZABLE.hung(el) ? Math.round(parseFloat(window.getComputedStyle(el).marginTop)) || 0 : margin;
       const clamp = function(value, min, max) { return Math.max(1, Math.min(max, Math.max(min, value))); };
       const minW = parseInt(el.getAttribute("data-min-width"), 10) || 320;
       const minH = parseInt(el.getAttribute("data-min-height"), 10) || 240;
@@ -4694,11 +4690,8 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
         if (self._drag || !grip || e.button > 0 || !PK_RESIZABLE.wide(el)) return;
         e.preventDefault();
         const rect = el.getBoundingClientRect();
-        const hung = PK_RESIZABLE.hung(el);
-        const keep = hung && el.querySelector(el.getAttribute("data-keep"));
         self._drag = {
-          hung: hung,
-          floor: keep ? keep.offsetHeight + 160 : 0,
+          hung: PK_RESIZABLE.hung(el),
           dir: grip.getAttribute("data-pk-resize"),
           x: e.clientX,
           y: e.clientY,
@@ -4717,8 +4710,13 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
         if (!d || e.pointerId !== d.id) return;
         // Capture lost and the button let go elsewhere: the drag is over.
         if (e.buttons === 0) { self._end(); return; }
+        // The axes this pull changes. Hung: only those travelled along.
+        const farX = Math.abs(e.clientX - d.x) >= self._threshold;
+        const farY = Math.abs(e.clientY - d.y) >= self._threshold;
+        d.ax = d.ax || ((!d.hung || farX) && /[ew]/.test(d.dir));
+        d.ay = d.ay || ((!d.hung || farY) && (d.hung ? /s/ : /[ns]/).test(d.dir));
         if (!d.moved) {
-          if (Math.abs(e.clientX - d.x) < self._threshold && Math.abs(e.clientY - d.y) < self._threshold) return;
+          if (!(farX || farY) || !(d.ax || d.ay)) return;
           d.moved = true;
           self._announce("start");
         }
@@ -4729,12 +4727,10 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
         const travel = (d.hung ? 1 : 2) * (e.clientY - d.y);
         if (d.dir.indexOf("s") !== -1) h = d.h + travel;
         if (d.dir.indexOf("n") !== -1) h = d.h - travel;
-        const horizontal = d.dir.indexOf("e") !== -1 || d.dir.indexOf("w") !== -1;
-        const vertical = d.dir.indexOf("s") !== -1 || (!d.hung && d.dir.indexOf("n") !== -1);
         const size = self._size || {};
         self._size = {
-          w: horizontal ? Math.round(w) : size.w,
-          h: vertical ? Math.round(Math.max(h, d.floor)) : size.h
+          w: d.ax ? Math.round(w) : size.w,
+          h: d.ay ? Math.round(h) : size.h
         };
         self._apply();
         self._announce("change");
@@ -4788,8 +4784,11 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       try { d.grip.releasePointerCapture(d.id); } catch (_e) {}
       document.documentElement.style.userSelect = d.previousUserSelect;
       if (!d.moved) return;
+      // Hung, the content may hold the box taller than the pull (0: removed).
+      if (d.hung && d.ay) this._size.h = Math.round(this.el.getBoundingClientRect().height) || this._size.h;
       this._size = PK_RESIZABLE.bounded(this.el, this._size);
       this._write();
+      this._apply();
     },
     _announce(phase) {
       if (this.el.dispatchEvent) this.el.dispatchEvent(new CustomEvent("pk:resizable-" + phase));

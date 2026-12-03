@@ -45,18 +45,20 @@ defmodule PhoenixKitWeb.Components.MediaBrowserViewerResizeTest do
     "data-min-width" => "640",
     "data-min-height" => "420",
     "data-min-viewport" => "64rem",
-    # In a portrait window the box hangs from its top: its size is kept apart
-    # and a drag leaves room for the picture pane (when it is not alone).
-    "data-portrait" => "top",
-    "data-keep" => "[data-viewer-pane]:not(:only-child)"
+    # In a portrait window the box hangs from its top and its size is kept apart.
+    "data-portrait" => "top"
   }
 
   # What a height of the person's in a portrait window changes inside the box
-  # (`PkResizable` marks it `data-pk-resized="tall"`): the details take the
-  # extra height instead of their 32vh, never less than 10rem; the picture pane
-  # keeps its own height and gives way only when there is no other room.
+  # (`PkResizable` marks it `data-pk-resized="tall"`): the details take what the
+  # picture leaves instead of their 32vh, and never less than 10rem.
   @tall "lg:portrait:[[data-pk-resized=tall]_&]:"
-  @tall_sidebar Enum.map(~w(flex-1 min-h-[10rem] max-h-none), &(@tall <> &1))
+  @tall_sidebar Enum.map(~w(flex-[1_1_10rem] min-h-[10rem] max-h-none), &(@tall <> &1))
+
+  # The picture pane keeps its own height: while the details are shown, the box
+  # is never lower than its content, whatever height was set (with them hidden,
+  # before or after, it is that height).
+  @tall_box "lg:portrait:[&[data-pk-resized=tall]:not(:has([data-alone],[data-viewer-pane]:only-child))]:min-h-min"
 
   defp open_viewer do
     n = System.unique_integer([:positive])
@@ -157,13 +159,42 @@ defmodule PhoenixKitWeb.Components.MediaBrowserViewerResizeTest do
 
     pane = classes(view, "#mb-viewer-box [data-viewer-pane]")
     assert "lg:portrait:flex-none" in pane
-    assert (@tall <> "shrink") in pane
-    # …below its 18rem floor if it must: a kept height as small as the box's
-    # 420px minimum would otherwise push the end of the details out of the box.
-    assert (@tall <> "min-h-0") in pane
+    # It never gives way to a set height: the box does not go that low.
+    refute (@tall <> "shrink") in pane
+    refute (@tall <> "min-h-0") in pane
     # With the details collapsed the pane is alone and takes the whole box.
     assert (@tall <> "only:flex-1") in pane
     assert (@tall <> "only:max-h-none") in pane
+
+    assert @tall_box in classes(view, "#mb-viewer-box")
+  end
+
+  # For that minimum the split has to be as tall as its content: at `h-full` it
+  # measures as nothing and the box goes down to whatever height was set. It
+  # still fills a taller box.
+  test "a tall box's split gives the box a content height to stop at" do
+    view = open_viewer()
+
+    for selector <- [
+          "#mb-viewer-box > [phx-hook='ViewerPaneFit'] > div.flex-col",
+          "#mb-instant-viewer > .modal-box > div"
+        ] do
+      split = classes(view, selector)
+      assert (@tall <> "h-auto") in split, selector
+      assert (@tall <> "flex-auto") in split, selector
+    end
+  end
+
+  test "a portrait box is a column, so the details give way inside its 90vh" do
+    # The picture's 60vh and the details' 32vh are more than the box's cap: in
+    # a block box the end of the details was cut off and could not be scrolled to.
+    view = open_viewer()
+
+    for selector <- ["#mb-viewer-box", "#mb-instant-viewer > .modal-box"] do
+      box = classes(view, selector)
+      assert "lg:portrait:flex" in box, selector
+      assert "lg:portrait:flex-col" in box, selector
+    end
   end
 
   test "the stand-in lays a tall box out the same way" do
@@ -173,9 +204,11 @@ defmodule PhoenixKitWeb.Components.MediaBrowserViewerResizeTest do
     for class <- @tall_sidebar, do: assert(class in sidebar, class)
 
     # Its sidebar is hidden rather than absent, so the hook says "alone".
+    assert @tall_box in classes(view, "#mb-instant-viewer > .modal-box")
+
     column = classes(view, "#mb-instant-viewer > .modal-box > div > div:first-child")
-    assert (@tall <> "shrink") in column
-    assert (@tall <> "min-h-0") in column
+    refute (@tall <> "shrink") in column
+    refute (@tall <> "min-h-0") in column
     assert (@tall <> "data-alone:flex-1") in column
     assert (@tall <> "data-alone:max-h-none") in column
   end

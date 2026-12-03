@@ -260,7 +260,7 @@ test("a size budget keeps the public file public", () => {
   // -> 424 (the viewer resize, ~3.0 KB with its notes: the size helper the hook
   // shares with the media viewer's instant stand-in, PkResizable's opt-ins
   // (minimum viewport, `!important`, a portrait box hung from its top with its
-  // own kept size, the click after a drag) and its resize events. 426 741 B, so
+  // own kept size, the click after a drag) and its resize events. 426 656 B, so
   // 424 KiB = 434 176 B leaves ~7.3 KB).
   assert.ok(publicBytes < 424 * 1024, "phoenix_kit.js is " + publicBytes + " bytes");
   assert.ok(adminBytes > publicBytes / 2, "the admin file is where the weight went");

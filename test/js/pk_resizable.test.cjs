@@ -60,11 +60,19 @@ function page(opts) {
     dataset: {},
     getAttribute: (n) => (n in attrs ? attrs[n] : null),
     contains: (n) => n === el || Object.values(grips).includes(n),
-    getBoundingClientRect: () => ({ width: p.boxW, height: p.boxH }),
+    // A tall box is as high as its inline height says, but never less than
+    // `opts.contentMin` (the stylesheet's min-height); `p.gone`, out of the page.
+    getBoundingClientRect: () => ({
+      width: p.boxW,
+      height: p.gone ? 0 : el.dataset.pkResized === "tall"
+        ? Math.max(o.contentMin || 0, parseFloat(props.height))
+        : p.boxH,
+    }),
     addEventListener: (t, fn) => (p.listeners[t] = fn),
     dispatchEvent: (e) => p.events.push([e.type, props.width]),
-    // The element `data-keep` names, `opts.keep` pixels tall; none without it.
-    querySelector: (sel) => (sel === attrs["data-keep"] && o.keep ? { offsetHeight: o.keep } : null),
+    // The picture pane as it is on screen, squeezed by a set height. The hook
+    // has no business reading it: a minimum taken from it only ever grew.
+    querySelector: () => (o.contentMin ? { offsetHeight: el.getBoundingClientRect().height - 160 } : null),
   };
   p.boxW = o.boxW;
   p.boxH = o.boxH;
@@ -390,7 +398,6 @@ const VIEWER = {
   "data-min-viewport": "64rem",
   "data-important": "",
   "data-portrait": "top",
-  "data-keep": "[data-viewer-pane]:not(:only-child)",
   "data-swallow-drag-click": "",
 };
 
@@ -477,23 +484,108 @@ test("portrait: no taller than the room under the box's top", () => {
   assert.deepStrictEqual(p.kept(":portrait"), { h: 1424 });
 });
 
-test("portrait: a drag stops where the kept element and 160px under it still fit", () => {
-  const p = portrait({ keep: 600 });
+// The least height of a tall box is the stylesheet's (the picture plus the
+// details' minimum): the hook keeps what is on screen, whatever the pull said.
+test("portrait: what is kept is the height on screen, where the content holds the box taller", () => {
+  const p = portrait({ contentMin: 760 });
   p.mount();
   p.drag("s", [500, 900], [500, 100]);
-  assert.strictEqual(p.props.height, "760px");
-
-  const alone = portrait();
-  alone.mount();
-  alone.drag("s", [500, 900], [500, 100]);
-  assert.strictEqual(alone.props.height, "420px", "nothing to keep: the box's own minimum");
+  assert.deepStrictEqual(p.kept(":portrait"), { h: 760 });
+  assert.strictEqual(p.props.height, "760px", "the inline size is what was kept");
 });
 
-test("the kept element is a portrait matter: a landscape drag goes down to the minimum", () => {
-  const p = page({ width: 1500, height: 1100, boxH: 800, keep: 600, attrs: VIEWER });
+test("portrait: no ratchet, a drag down after a drag up shrinks the box again", () => {
+  const p = portrait({ contentMin: 500, storedPortrait: { h: 420 } });
+  p.mount();
+  p.drag("s", [500, 900], [500, 1000]);
+  assert.deepStrictEqual(p.kept(":portrait"), { h: 600 });
+  p.drag("s", [500, 1000], [500, 900]);
+  assert.deepStrictEqual(p.kept(":portrait"), { h: 500 });
+});
+
+test("portrait: a width drag leaves a kept height as it was, whatever is on screen", () => {
+  const p = portrait({ contentMin: 760, storedPortrait: { h: 500 } });
+  p.mount();
+  p.drag("w", [100, 500], [120, 500]);
+  assert.deepStrictEqual(p.kept(":portrait"), { w: 860, h: 500 });
+});
+
+test("a box removed in the middle of a drag keeps the pull, not its zero height", () => {
+  const p = portrait();
+  const cx = p.mount();
+  p.down("s", 500, 900);
+  p.move(500, 1000);
+  p.gone = true;
+  p.hook.destroyed.call(cx);
+  assert.deepStrictEqual(p.kept(":portrait"), { h: 900 });
+});
+
+test("a landscape drag goes down to the box's minimum", () => {
+  const p = page({ width: 1500, height: 1100, boxH: 800, attrs: VIEWER });
   p.mount();
   p.drag("s", [500, 900], [500, 100]);
   assert.strictEqual(p.props.height, "420px");
+});
+
+test("portrait: a vertical pull on a top corner keeps nothing, not even the width", () => {
+  for (const dir of ["nw", "ne"]) {
+    const p = portrait();
+    p.mount();
+    p.drag(dir, [100, 60], [102, 20]);
+    assert.deepStrictEqual(p.props, {}, dir);
+    assert.deepStrictEqual(p.writes, [], dir);
+    assert.deepStrictEqual(p.events, [], dir);
+  }
+});
+
+test("portrait: a sideways wobble on the bottom edge does not pin the height", () => {
+  const p = portrait();
+  p.mount();
+  p.drag("s", [500, 900], [512, 902]);
+  assert.deepStrictEqual(p.props, {});
+  assert.deepStrictEqual(p.writes, []);
+});
+
+test("portrait: a corner takes an axis only once the pointer has travelled along it", () => {
+  const p = portrait();
+  p.mount();
+  p.down("se", 900, 900);
+  p.move(902, 950);
+  assert.strictEqual(p.props.width, undefined, "2px sideways is no width");
+  assert.strictEqual(p.props.height, "850px");
+  p.move(910, 950);
+  assert.strictEqual(p.props.width, "920px");
+  p.move(900, 950);
+  assert.strictEqual(p.props.width, "900px", "and back to where it began");
+  p.up();
+});
+
+test("portrait: the heights kept are whole pixels under a fractional margin", () => {
+  const p = portrait({ marginTop: 61.44 });
+  p.mount();
+  p.drag("s", [500, 900], [500, 2900]);
+  assert.deepStrictEqual(p.kept(":portrait"), { h: 1423 });
+});
+
+test("a window resized without turning, in the middle of a drag, keeps the drag", () => {
+  // Both orientations: the hook has to know which it was mounted in.
+  for (const [width, height] of [[1100, 1500], [1500, 1100]]) {
+    const p = page({ width, height, attrs: VIEWER, boxW: 900, boxH: 700 });
+    p.mount();
+    p.down("e", 900, 300);
+    p.move(950, 300);
+    p.turn(width + 10, height + 10);
+    p.move(960, 300);
+    p.up();
+    assert.strictEqual(p.props.width, "1020px", width + "x" + height);
+    assert.strictEqual(p.writes.length, 1, width + "x" + height);
+  }
+});
+
+test("a square window is portrait, as CSS has it", () => {
+  const p = page({ width: 1200, height: 1200, attrs: VIEWER, stored: { w: 1000 }, storedPortrait: { w: 800 } });
+  p.mount();
+  assert.strictEqual(p.props.width, "800px");
 });
 
 test("turning the window swaps one kept size for the other, whole", () => {
@@ -544,7 +636,7 @@ test("a double click resets the size of the current orientation only", () => {
 });
 
 test("without data-portrait a portrait window is no different: a resizable modal is unchanged", () => {
-  const p = page({ width: 1100, height: 1500, keep: 600 });
+  const p = page({ width: 1100, height: 1500 });
   p.mount();
   p.drag("se", [900, 600], [950, 630]);
   assert.strictEqual(p.props.width, "700px");

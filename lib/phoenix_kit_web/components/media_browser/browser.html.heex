@@ -920,7 +920,7 @@
   >
     <div
       {viewer_box_sizing()}
-      class="modal-box !fixed !inset-0 !w-auto !h-auto !min-w-0 !max-w-none !max-h-none !m-0 !rounded-none lg:!relative lg:!inset-auto lg:!w-[95vw] lg:landscape:!h-[90vh] lg:portrait:!max-h-[90vh] lg:!rounded-2xl lg:!m-auto lg:portrait:!mt-[4vh] lg:portrait:!mb-auto p-0 !overflow-hidden"
+      class="modal-box !fixed !inset-0 !w-auto !h-auto !min-w-0 !max-w-none !max-h-none !m-0 !rounded-none lg:!relative lg:!inset-auto lg:!w-[95vw] lg:landscape:!h-[90vh] lg:portrait:!max-h-[90vh] lg:!rounded-2xl lg:!m-auto lg:portrait:!mt-[4vh] lg:portrait:!mb-auto lg:portrait:flex lg:portrait:flex-col lg:portrait:[&[data-pk-resized=tall]:not(:has([data-alone],[data-viewer-pane]:only-child))]:min-h-min p-0 !overflow-hidden"
     >
       <%!-- Mirror of the real viewer's split: flex-[7] image column,        --%>
       <%!-- flex-[3] info sidebar (open by default). Painting the image over --%>
@@ -933,14 +933,14 @@
       <%!-- the panel along the bottom on a portrait popup, and a stand-in   --%>
       <%!-- that predicted a side split there would hand over with the jump  --%>
       <%!-- it exists to prevent.                                            --%>
-      <div class="flex flex-col lg:landscape:flex-row h-full overflow-hidden">
+      <div class="flex flex-col lg:landscape:flex-row h-full overflow-hidden lg:portrait:[[data-pk-resized=tall]_&]:h-auto lg:portrait:[[data-pk-resized=tall]_&]:flex-auto">
         <%!-- `--pk-pane-aspect` is set by the hook before each open, off the --%>
         <%!-- card's own bitmap (`naturalWidth`/`naturalHeight` — the grid has --%>
         <%!-- already decoded it), because the stacked pane is sized to the    --%>
         <%!-- picture and a stand-in that guessed a different shape would hand --%>
         <%!-- over with the jump it exists to prevent. The 3/2 in the fallback --%>
         <%!-- is only ever seen if the bitmap has no dimensions to give.       --%>
-        <div class="flex-[7] relative flex items-center justify-center bg-base-200 overflow-hidden p-0 lg:landscape:p-2 max-lg:min-h-[40vh] lg:portrait:flex-none lg:portrait:aspect-[var(--pk-pane-aspect,1.5)] lg:portrait:min-h-[18rem] lg:portrait:max-h-[60vh] lg:portrait:[[data-pk-resized=tall]_&]:shrink lg:portrait:[[data-pk-resized=tall]_&]:min-h-0 lg:portrait:[[data-pk-resized=tall]_&]:data-alone:flex-1 lg:portrait:[[data-pk-resized=tall]_&]:data-alone:max-h-none">
+        <div class="flex-[7] relative flex items-center justify-center bg-base-200 overflow-hidden p-0 lg:landscape:p-2 max-lg:min-h-[40vh] lg:portrait:flex-none lg:portrait:aspect-[var(--pk-pane-aspect,1.5)] lg:portrait:min-h-[18rem] lg:portrait:max-h-[60vh] lg:portrait:[[data-pk-resized=tall]_&]:data-alone:flex-1 lg:portrait:[[data-pk-resized=tall]_&]:data-alone:max-h-none">
           <%!-- `w-full h-full`, not `max-w-full`: max-* constrains but never   --%>
           <%!-- scales UP, so a 300px thumbnail sat at 300px in the middle of a --%>
           <%!-- 95vw box — which reads as the viewer having opened wrong rather --%>
@@ -993,7 +993,7 @@
         <%!-- every host's compiled CSS.                                      --%>
         <div
           data-pane="sidebar"
-          class="flex-[3] lg:landscape:min-w-[280px] lg:landscape:max-w-[26rem] lg:portrait:flex-initial lg:portrait:max-h-[32vh] lg:portrait:[[data-pk-resized=tall]_&]:flex-1 lg:portrait:[[data-pk-resized=tall]_&]:min-h-[10rem] lg:portrait:[[data-pk-resized=tall]_&]:max-h-none bg-base-100 p-4 space-y-3"
+          class="flex-[3] lg:landscape:min-w-[280px] lg:landscape:max-w-[26rem] lg:portrait:flex-initial lg:portrait:max-h-[32vh] lg:portrait:[[data-pk-resized=tall]_&]:flex-[1_1_10rem] lg:portrait:[[data-pk-resized=tall]_&]:min-h-[10rem] lg:portrait:[[data-pk-resized=tall]_&]:max-h-none bg-base-100 p-4 space-y-3"
           style="display:none"
         >
           <div class="skeleton h-4" style="width: 70%"></div>
@@ -1110,7 +1110,7 @@
         phx-mounted={JS.ignore_attributes(["style", "data-pk-resized"])}
         data-swallow-drag-click
         {viewer_box_sizing()}
-        class="modal-box !fixed !inset-0 !w-auto !h-auto !min-w-0 !max-w-none !max-h-none !m-0 !rounded-none lg:!relative lg:!inset-auto lg:!w-[95vw] lg:landscape:!h-[90vh] lg:portrait:!max-h-[90vh] lg:!rounded-2xl lg:!m-auto lg:portrait:!mt-[4vh] lg:portrait:!mb-auto p-0 !overflow-hidden"
+        class="modal-box !fixed !inset-0 !w-auto !h-auto !min-w-0 !max-w-none !max-h-none !m-0 !rounded-none lg:!relative lg:!inset-auto lg:!w-[95vw] lg:landscape:!h-[90vh] lg:portrait:!max-h-[90vh] lg:!rounded-2xl lg:!m-auto lg:portrait:!mt-[4vh] lg:portrait:!mb-auto lg:portrait:flex lg:portrait:flex-col lg:portrait:[&[data-pk-resized=tall]:not(:has([data-alone],[data-viewer-pane]:only-child))]:min-h-min p-0 !overflow-hidden"
       >
         <%!-- Per-file content (close button, prev/next chevrons,        --%>
         <%!-- canvas/video/pdf/icon renderer, composer popover, sidebar  --%>

@@ -194,6 +194,18 @@ defmodule PhoenixKitWeb.Components.ViewerSplitOrientationTest do
       end
     end
 
+    test "and is a column, so the panel is the part that gives way under the cap" do
+      # In a block box the split takes its content's height and the cap cuts the
+      # end of the panel off, out of reach of its own scroll.
+      for {name, src} <- [
+            {"stand-in and viewer modal", File.read!(@browser)},
+            {"standalone viewer", File.read!(@media_viewer)}
+          ] do
+        assert src =~ "lg:portrait:flex lg:portrait:flex-col",
+               "#{name}: the portrait box has to be a flex column"
+      end
+    end
+
     test "and sits near the top instead of floating in the middle" do
       # The modal is a centring grid, so a popup shorter than the window lands
       # in the middle of it with as much empty space above as the picture is

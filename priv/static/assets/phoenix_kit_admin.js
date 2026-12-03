@@ -776,48 +776,83 @@
   window.PhoenixKitAdminHooks.ViewerPaneFit = {
     mounted() {
       this._fit();
-      this._followBox();
+      this._keepHome();
     },
-    updated() { this._fit(); },
+    // A patch can resize the pane (the details hidden or shown). The size is
+    // compared, so that other patches leave a slightly zoomed picture alone.
+    beforeUpdate() {
+      this._before = { size: this._paneSize(), home: this._atHome() };
+    },
+    updated() {
+      this._fit();
+      const before = this._before;
+      if (before && before.size !== this._paneSize()) this._rehome(before.home);
+    },
 
-    // In a box the person resizes (PkResizable) Fresco follows its element,
-    // but keeps the scale on a shrink, so a fitted picture would be left cut
-    // off. Which canvases are at their opening view is read before the box
-    // changes; those are homed again after it, and a zoomed-in one is left
-    // alone. Deferred two frames, so a drag's many changes make one refit and
-    // Fresco's ResizeObserver, which emits its `resize` event only when it
-    // finds a size it has not seen, normally runs first. `requestHome()` reads
-    // the size live: the fit itself does not depend on that order.
-    _followBox() {
-      const box = this.el.closest && this.el.closest("[data-size-key]");
-      if (!box) return;
+    _paneSize() {
+      const pane = this.el.querySelector("[data-viewer-pane]");
+      return pane ? pane.offsetWidth + "x" + pane.offsetHeight : "";
+    },
+
+    // Fresco follows its element but keeps the scale on a shrink, so a fitted
+    // picture would be left cut off. Which canvases are at their opening view
+    // is read before the pane changes — a patch, a drag of a resizable box
+    // (PkResizable), the window turning (its `resize` runs before Fresco's
+    // ResizeObserver) — and those are homed again after it; a zoomed-in one is
+    // left alone.
+    _keepHome() {
       const self = this;
+      const portrait = function() { return window.innerHeight >= window.innerWidth; };
+      let turned = portrait();
+      const onResize = function() {
+        if (portrait() === turned) return;
+        turned = !turned;
+        self._rehome(self._atHome());
+      };
+      window.addEventListener("resize", onResize);
+
+      const box = this.el.closest && this.el.closest("[data-size-key]");
       let home = [];
-      let queued = false;
-      const onStart = function() {
-        home = Array.prototype.map.call(
-          self.el.querySelectorAll('[phx-hook="FrescoCanvas"]'),
-          function(c) { return window.Fresco && window.Fresco.viewerFor(c.id); }
-        ).filter(function(h) { return h && h.isAtHome(); });
-      };
-      const onChange = function() {
-        if (queued || !home.length) return;
-        queued = true;
-        window.requestAnimationFrame(function() {
-          window.requestAnimationFrame(function() {
-            queued = false;
-            if (self._box) home.forEach(function(h) { h.requestHome(); });
-          });
-        });
-      };
-      box.addEventListener("pk:resizable-start", onStart);
-      box.addEventListener("pk:resizable-change", onChange);
-      this._box = box;
+      const onStart = function() { home = self._atHome(); };
+      const onChange = function() { self._rehome(home); };
+      if (box) {
+        box.addEventListener("pk:resizable-start", onStart);
+        box.addEventListener("pk:resizable-change", onChange);
+      }
       this._unfollow = function() {
-        box.removeEventListener("pk:resizable-start", onStart);
-        box.removeEventListener("pk:resizable-change", onChange);
-        self._box = null;
+        window.removeEventListener("resize", onResize);
+        if (box) {
+          box.removeEventListener("pk:resizable-start", onStart);
+          box.removeEventListener("pk:resizable-change", onChange);
+        }
+        self._gone = true;
       };
+    },
+
+    // The canvases at their opening view. While a refit is waiting, the ones it
+    // is for: the pane has changed under them and they no longer read as home.
+    _atHome() {
+      if (this._pending) return this._pending;
+      return Array.prototype.map.call(
+        this.el.querySelectorAll('[phx-hook="FrescoCanvas"]'),
+        function(c) { return window.Fresco && window.Fresco.viewerFor(c.id); }
+      ).filter(function(h) { return h && h.isAtHome(); });
+    },
+
+    // Deferred two frames, so a drag's many changes make one refit and Fresco's
+    // ResizeObserver, which emits its `resize` event only when it finds a size
+    // it has not seen, normally runs first. `requestHome()` reads the size
+    // live: the fit itself does not depend on that order.
+    _rehome(home) {
+      if (this._pending || !home.length) return;
+      this._pending = home;
+      const self = this;
+      window.requestAnimationFrame(function() {
+        window.requestAnimationFrame(function() {
+          self._pending = null;
+          if (!self._gone) home.forEach(function(h) { h.requestHome(); });
+        });
+      });
     },
 
     // Is the picture standing on its side? Fresco turns it by transforming
