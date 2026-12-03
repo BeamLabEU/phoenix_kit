@@ -5493,9 +5493,14 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     gridSize() {
       const grid = document.getElementById(this.el.dataset.tableId);
       if (!grid || !grid.lastElementChild) return null;
-      // A file's tile (or row) sets the row height; folders are taken cells.
+      // The tallest file's tile (or row) sets the row height — a long name
+      // wraps a row to two lines, and the page must fit whatever it holds;
+      // folders are taken cells.
       const files = [...grid.children].filter((cell) => cell.dataset.fitTaken === undefined);
-      const tile = files.length ? files[files.length - 1] : grid.lastElementChild;
+      const tileHeight = Math.max(
+        0,
+        ...(files.length ? files : [grid.lastElementChild]).map((cell) => cell.getBoundingClientRect().height)
+      );
       const style = getComputedStyle(grid);
       // Not a CSS grid (a table's body): one column of rows, no gap.
       const isGrid = style.display.indexOf("grid") !== -1;
@@ -5530,7 +5535,7 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
           (parseFloat(barStyle.marginBottom) || 0)
         : 96;
       const available = height - top - below - padBottom - 4;
-      return fitGridSize(columns, available, tile.getBoundingClientRect().height + gap, gap, taken);
+      return fitGridSize(columns, available, tileHeight + gap, gap, taken);
     },
     measure() {
       if (!this.active()) return;
