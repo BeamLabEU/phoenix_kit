@@ -5456,14 +5456,17 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     return fit;
   }
 
-  // Pure: a grid page that ends on a full row — `columns` tiles per row times
-  // the rows of `rowHeight` (a tile plus the row gap) that `available` shows,
-  // at least one row. The last row needs no gap below it, hence `+ gap`.
-  function fitGridSize(columns, available, rowHeight, gap) {
+  // Pure: how many tiles a grid page holds so it fits `available` pixels
+  // without scrolling and ends on a full row. `rowHeight` is a tile plus the
+  // row gap (the last row needs no gap below it, hence `+ gap`). `taken`
+  // cells of the grid already hold something else (folders above the files),
+  // so the files fill the rest of those rows. At least the rest of a row.
+  function fitGridSize(columns, available, rowHeight, gap, taken) {
     const cols = Math.max(1, Math.floor(columns) || 1);
-    if (!(rowHeight > 0)) return cols;
-    const rows = Math.max(1, Math.floor((available + (gap || 0)) / rowHeight));
-    return cols * rows;
+    const used = Math.max(0, Math.floor(taken) || 0);
+    const rows = rowHeight > 0 ? Math.max(1, Math.floor((available + (gap || 0)) / rowHeight)) : 1;
+    const fits = rows * cols - used;
+    return fits >= 1 ? fits : cols - (used % cols);
   }
 
   // The nearest ancestor that scrolls vertically: the box a grid is seen in.
@@ -5480,17 +5483,37 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       return this.el.dataset.auto === "true";
     },
     // `data-fit="grid"`: the element is a CSS grid of tiles. A page is as many
-    // full rows as its scroll area shows, every column filled, pushed as is.
+    // files as fit between the grid's top and the bottom of its scroll area,
+    // leaving room for the footer below the grid (this selector's bar), so
+    // the page needs no scrolling, every row full. Cells marked
+    // `data-fit-taken` hold something else (a folder; "row": a whole row).
     gridSize() {
       const grid = document.getElementById(this.el.dataset.tableId);
       const tile = grid && grid.lastElementChild;
       if (!grid || !tile) return null;
       const style = getComputedStyle(grid);
-      const columns = style.gridTemplateColumns.split(/\s+/).filter(Boolean).length;
+      const columns = style.gridTemplateColumns.split(/\s+/).filter(Boolean).length || 1;
       const gap = parseFloat(style.rowGap) || 0;
+
+      let taken = 0;
+      for (const cell of grid.children) {
+        const mark = cell.dataset.fitTaken;
+        if (mark === "row") taken = Math.ceil(taken / columns) * columns + columns;
+        else if (mark !== undefined) taken += 1;
+      }
+
       const box = scrollBox(grid);
-      const available = box ? box.clientHeight : window.innerHeight;
-      return fitGridSize(columns, available, tile.getBoundingClientRect().height + gap, gap);
+      const boxTop = box ? box.getBoundingClientRect().top : 0;
+      const scrolled = box ? box.scrollTop : window.scrollY;
+      const height = box ? box.clientHeight : window.innerHeight;
+      const padBottom = box ? parseFloat(getComputedStyle(box).paddingBottom) || 0 : 0;
+      const gridRect = grid.getBoundingClientRect();
+      // Where the grid starts with the area scrolled to the top.
+      const top = gridRect.top - boxTop + scrolled;
+      const bar = document.getElementById(this.el.id.replace(/-per-page$/, ""));
+      const below = bar ? Math.max(0, bar.getBoundingClientRect().bottom - gridRect.bottom) : 96;
+      const available = height - top - below - padBottom - 4;
+      return fitGridSize(columns, available, tile.getBoundingClientRect().height + gap, gap, taken);
     },
     measure() {
       if (!this.active()) return;
@@ -5525,6 +5548,14 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
         this.resizeTimer = setTimeout(() => this.measure(), 250);
       };
       window.addEventListener("resize", this.onResize);
+      // A grid's page depends on what stands above it (a folder's header,
+      // its subfolders), which changes with every listing while this select
+      // stays as it was, so its `updated` never runs: watch the view instead.
+      const view = this.el.dataset.fit === "grid" && this.el.closest("[data-phx-component]");
+      if (view && typeof MutationObserver === "function") {
+        this.observer = new MutationObserver(this.onResize);
+        this.observer.observe(view, { childList: true, subtree: true });
+      }
       this.measure();
     },
     updated() {
@@ -5536,6 +5567,7 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     destroyed() {
       clearTimeout(this.resizeTimer);
       window.removeEventListener("resize", this.onResize);
+      if (this.observer) this.observer.disconnect();
     }
   };
 

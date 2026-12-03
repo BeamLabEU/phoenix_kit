@@ -15,6 +15,7 @@
   <% select_folders = @select_mode and @folder_actions %>
   <%= for folder <- if(@file_view == "all" or @subtree_listing, do: [], else: @folders) do %>
     <div
+      data-fit-taken
       data-drop-folder={if not @readonly and (@folder_actions or @allow_move), do: folder.uuid}
       data-drop-color={drop_outline_color(folder.color)}
       data-draggable-folder={if @drag, do: folder.uuid}
@@ -244,6 +245,7 @@
   <button
     :if={(assigns[:hidden_folders] || 0) > 0 and not (@file_view == "all" or @subtree_listing)}
     id={"#{@id}-show-all-folders"}
+    data-fit-taken="row"
     type="button"
     phx-click="show_all_folders"
     phx-target={@myself}

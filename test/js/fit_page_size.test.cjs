@@ -104,3 +104,11 @@ test("a grid page is always at least one full row", () => {
   assert.equal(fitGridSize(5, 800, 0, 12), 5);
   assert.equal(fitGridSize(0, 800, 100, 0), 8);
 });
+
+test("folders above the files take cells: the files fill the rest of the rows", () => {
+  // 4 rows of 5; 7 folders take a row and two cells, 13 files end the 4th row.
+  assert.equal(fitGridSize(5, 640, 160, 12, 7), 13);
+  // Folders alone fill the screen: the files still finish the row they start.
+  assert.equal(fitGridSize(5, 160, 160, 12, 7), 3);
+  assert.equal(fitGridSize(5, 160, 160, 12, 10), 5);
+});
