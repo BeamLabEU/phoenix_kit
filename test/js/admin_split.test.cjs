@@ -257,11 +257,11 @@ test("a size budget keeps the public file public", () => {
   // browser; `<.file_upload>` renders on public pages, and a listener on the
   // document cannot wait for an admin hook to mount. 421 422 B, so 416 KiB =
   // 425 984 B leaves ~4.5 KB).
-  // -> 424 (the viewer resize, ~2.6 KB with its notes: the size helper the hook
+  // -> 424 (the viewer resize, ~2.9 KB with its notes: the size helper the hook
   // shares with the media viewer's instant stand-in, PkResizable's opt-ins
   // (minimum viewport, `!important`, width only in portrait, the click after a
-  // drag) and its resize events. 426 344 B, so 424 KiB = 434 176 B leaves
-  // ~7.6 KB).
+  // drag) and its resize events. 426 656 B, so 424 KiB = 434 176 B leaves
+  // ~7.3 KB).
   assert.ok(publicBytes < 424 * 1024, "phoenix_kit.js is " + publicBytes + " bytes");
   assert.ok(adminBytes > publicBytes / 2, "the admin file is where the weight went");
 });

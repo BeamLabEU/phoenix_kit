@@ -26,7 +26,7 @@ function liftHook() {
   assert.notStrictEqual(hookStart, -1, "could not find the PkResizable hook");
   const end = src.indexOf("\n  };", hookStart) + "\n  };".length;
   return new Function(
-    "window", "document", "setTimeout", "CustomEvent",
+    "window", "document", "setTimeout", "clearTimeout", "CustomEvent",
     "window.PhoenixKitHooks = {};" + src.slice(start, end) +
       "; return { hook: window.PhoenixKitHooks.PkResizable, sizing: PK_RESIZABLE };"
   );
@@ -43,6 +43,7 @@ function page(opts) {
   // it had at that moment; and the timers it sets.
   p.events = [];
   p.timers = [];
+  p.cleared = [];
   p.priorities = {};
   p.winCapture = {};
 
@@ -97,6 +98,7 @@ function page(opts) {
     window,
     { documentElement: { style: rootStyle } },
     (fn) => p.timers.push(fn),
+    (id) => p.cleared.push(id),
     function CustomEvent(type) { this.type = type; }
   );
   p.hook = lifted.hook;
@@ -466,6 +468,27 @@ test("data-swallow-drag-click: the click that follows a drag reaches nobody", ()
 
   p.timers.forEach((fn) => fn());
   assert.strictEqual(p.winCapture.click, undefined, "only that one: the next click is the person's");
+});
+
+test("a real press before the timer has run drops the catcher: its click gets through", () => {
+  // A busy page: the browser serves the queued press ahead of the 0 ms timer.
+  const p = page({ attrs: VIEWER });
+  p.mount();
+  p.drag("e", [900, 300], [950, 300]);
+  assert.ok(p.winCapture.click);
+
+  p.winCapture.pointerdown({});
+  assert.strictEqual(p.winCapture.click, undefined, "nothing is left to eat that press's click");
+  assert.strictEqual(p.winCapture.pointerdown, undefined);
+  assert.deepStrictEqual(p.cleared, [1], "and the timer is cancelled");
+});
+
+test("the timer takes both listeners away when no press comes first", () => {
+  const p = page({ attrs: VIEWER });
+  p.mount();
+  p.drag("e", [900, 300], [950, 300]);
+  p.timers.forEach((fn) => fn());
+  assert.deepStrictEqual(p.winCapture, {});
 });
 
 test("no click is swallowed after a press that did not move, nor for a resizable modal", () => {

@@ -4783,14 +4783,22 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       if (this.el.dispatchEvent) this.el.dispatchEvent(new CustomEvent("pk:resizable-" + phase));
     },
     // The click comes in the same task as the release: stopped on the window in
-    // the capture phase, and the catcher removed by a 0 ms timer.
+    // the capture phase. The catcher is dropped by a 0 ms timer, or by the next
+    // press when that comes first (a busy page serves input before timers).
     _swallowClick() {
       const swallow = function(e) {
         e.stopPropagation();
         e.preventDefault();
       };
+      let timer = null;
+      const drop = function() {
+        window.removeEventListener("click", swallow, true);
+        window.removeEventListener("pointerdown", drop, true);
+        clearTimeout(timer);
+      };
       window.addEventListener("click", swallow, true);
-      setTimeout(function() { window.removeEventListener("click", swallow, true); }, 0);
+      window.addEventListener("pointerdown", drop, true);
+      timer = setTimeout(drop, 0);
     },
     _write() {
       try {

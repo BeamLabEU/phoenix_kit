@@ -99,7 +99,8 @@ defmodule PhoenixKitWeb.Components.MediaBrowserViewerResizeTest do
 
     # The box's size classes are `!important`, so the inline size has to be too.
     assert LazyHTML.attribute(box, "data-important") == [""]
-    # A drag let go over the backdrop must not close the viewer.
+    # The click after a drag is swallowed, as a precaution: the grip holds the
+    # pointer capture, so it should not reach the closing backdrop anyway.
     assert LazyHTML.attribute(box, "data-swallow-drag-click") == [""]
     # A patch (a step to the next file) leaves the hook's inline size and its
     # marker on the box: LiveView ignores exactly these two attributes.
