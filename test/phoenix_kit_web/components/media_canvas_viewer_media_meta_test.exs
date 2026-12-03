@@ -10,6 +10,7 @@ defmodule PhoenixKitWeb.Components.MediaCanvasViewerMediaMetaTest do
 
   use PhoenixKit.DataCase, async: true
 
+  alias Phoenix.LiveView.Utils, as: LiveUtils
   alias PhoenixKit.Modules.Storage
   alias PhoenixKit.Users.Auth
   alias PhoenixKitWeb.Components.MediaCanvasViewer
@@ -92,6 +93,13 @@ defmodule PhoenixKitWeb.Components.MediaCanvasViewerMediaMetaTest do
       assert socket.assigns.media_meta_own == socket.assigns.media_meta
       assert socket.assigns.media_meta_status == :saved
 
+      # The viewer's close guard is told the form is saved, so closing no
+      # longer asks about what was typed into it.
+      assert [["pk:dialog-saved", %{id: "media-meta-form-" <> saved_uuid}]] =
+               LiveUtils.get_push_events(socket)
+
+      assert saved_uuid == file.uuid
+
       row = Storage.get_file(file.uuid)
       assert row.metadata["title"] == "A title"
       assert row.metadata["description"] == "Words."
@@ -142,6 +150,8 @@ defmodule PhoenixKitWeb.Components.MediaCanvasViewerMediaMetaTest do
         MediaCanvasViewer.handle_event("save_media_details", %{"title" => "x"}, socket)
 
       assert socket.assigns.media_meta_status == :error
+      # Nothing was saved, so what was typed stays guarded.
+      assert LiveUtils.get_push_events(socket) == []
     end
 
     test "the viewer honours the contributor's uploader restriction", %{row: file} do
@@ -366,6 +376,7 @@ defmodule PhoenixKitWeb.Components.MediaCanvasViewerMediaMetaUnitTest do
 
   use ExUnit.Case, async: true
 
+  alias Phoenix.LiveView.Utils, as: LiveUtils
   alias PhoenixKitWeb.Components.MediaCanvasViewer
 
   defp socket_with(assigns) do
@@ -376,6 +387,20 @@ defmodule PhoenixKitWeb.Components.MediaCanvasViewerMediaMetaUnitTest do
           assigns
         )
     }
+  end
+
+  test "a posted reply tells the close guard its form was saved" do
+    socket = socket_with(%{file: nil, dom_scope: "pick", replying_annotation_uuid: "a1"})
+
+    {:ok, socket} =
+      MediaCanvasViewer.update(
+        %{action: :annotation_composer_posted, annotation_uuid: "a1"},
+        socket
+      )
+
+    assert LiveUtils.get_push_events(socket) == [
+             ["pk:dialog-saved", %{id: "annotation-composer-a1-pick-form"}]
+           ]
   end
 
   test "the chevron toggles the section" do

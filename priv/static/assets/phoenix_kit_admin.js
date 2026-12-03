@@ -925,6 +925,416 @@
   };
 
   // ---------------------------------------------------------------------------
+  // The media viewer's close guard
+  //
+  // Both viewers (the media browser's and the lightbox) carry
+  // `data-close-guard="ask"` and render core's `<.close_ask>` as
+  // `#<id>-close-ask`. A way out of the viewer — the controls marked
+  // `data-pk-leaves`, Escape, an arrow, a swipe, a gallery slide — asks first
+  // while something the person typed is not saved; "leave" then does exactly
+  // what was stopped. A marked control with `data-pk-drops` stays in the
+  // viewer and takes that part of it off the page, so only what is in there
+  // counts. The viewers are not PkDialogs, so the answers are heard here.
+  //
+  // `pk:dialog-saved` names a form the server saved. It clears that form only,
+  // and only if the person submitted it and has not typed in it since.
+  //
+  // What counts is decided at the moment of leaving, over the fields of a
+  // `form[phx-submit]` the person typed into:
+  //   - a form with `phx-change` is a composer (a comment, a reply): its text
+  //     counts when not blank, whatever draft the server has echoed into it;
+  //   - any other (the file's details, a comment being edited): a field counts
+  //     while it differs from the value the server rendered;
+  //   - in the rich editor a composer's text counts when the surface showing is
+  //     not blank; a posted comment's counts once there was a real edit and
+  //     its markdown differs from what was posted. Its HTML says nothing:
+  //     the caret alone rewrites it.
+  // A composer also counts while a file, a GIF or a recording waits in it.
+  // Drawings and rotation save themselves and are in no such form.
+  // ---------------------------------------------------------------------------
+
+  var VIEWER_GUARD = '[phx-hook="ViewerKeydown"][data-close-guard="ask"], ' +
+    '[phx-hook="MediaViewerDialog"][data-close-guard="ask"]';
+  // One Escape can reach the question and then the viewer under it.
+  var VIEWER_ASK_ECHO_MS = 250;
+  // With no question to show, a second attempt within this goes through.
+  var VIEWER_DISCARD_MS = 4000;
+  // Where the rich editor's text is typed (its menus have fields of their own).
+  var LEAF_SURFACE = "[data-editor-visual], [data-markdown-wrapper], [data-html-wrapper]";
+
+  var viewerGuard = (function() {
+    function viewerOf(el) {
+      return el && typeof el.closest === "function" ? el.closest(VIEWER_GUARD) : null;
+    }
+    function askOf(viewer) {
+      var ask = viewer && viewer.id ? document.getElementById(viewer.id + "-close-ask") : null;
+      return ask && typeof ask.showModal === "function" ? ask : null;
+    }
+    function isUp(dialog) {
+      try { return dialog.matches(":modal"); } catch (_e) { return !!dialog.open; }
+    }
+
+    // phoenix_kit.js guards every `.modal-open` with a latch of its own, set
+    // by the first keystroke. Here the question is the guard, so the latch is
+    // dropped before that file's document listeners hear the leave.
+    function dropClassLatch(viewer) {
+      viewer._pkTouched = false;
+      viewer._pkRefusedAt = 0;
+    }
+
+    function some(list, test) { return Array.prototype.some.call(list, test); }
+
+    function editorBlank(editor) {
+      var source = editor.querySelector("[data-markdown-wrapper]:not(.hidden) textarea") ||
+        editor.querySelector("[data-html-wrapper]:not(.hidden) textarea");
+      if (source) return !source.value.trim();
+      var visual = editor.querySelector("[data-editor-visual]");
+      return !visual || (!visual.textContent.replace(/[\s\u200B\uFEFF]/g, "") &&
+        !visual.querySelector("img, video, table, hr, iframe"));
+    }
+
+    function lines(text) { return String(text).replace(/\r\n/g, "\n"); }
+
+    function changed(field) {
+      var form = field.closest("form[phx-submit]");
+      if (!form) return false;
+      var composer = form.hasAttribute("phx-change");
+      if (field.getAttribute("phx-hook") === "Leaf") {
+        if (composer) return !editorBlank(field);
+        if (!field._pkEdited) return false;
+        // Leaf's markdown, rewritten on every change. The server renders no
+        // such field, so a patch takes it away: then the last one written
+        // counts, and with none ever seen the edit stands.
+        var sync = form.querySelector("input[data-leaf-sync-input]");
+        var markdown = sync ? sync.value : field._pkMarkdown;
+        return markdown === undefined ||
+          lines(markdown) !== lines(field.getAttribute("data-initial-markdown") || "");
+      }
+      if (!field.name || field.disabled) return false;
+      var kind = String(field.type || "").toLowerCase();
+      if (["hidden", "submit", "button", "reset", "search", "file"].indexOf(kind) !== -1) return false;
+      // A search-as-you-type box (the GIF picker's) holds a query, not work.
+      if (field.hasAttribute("phx-keyup") || field.closest("form[role=search]")) return false;
+      var choice = kind === "checkbox" || kind === "radio";
+      // A composer's options ("post as…") are not typed work, and posting
+      // does not put them back.
+      if (composer && (choice || field.tagName === "SELECT")) return false;
+      if (choice) return field.checked !== field.defaultChecked;
+      if (field.tagName === "SELECT") {
+        return Array.prototype.some.call(field.options || [], function(o) { return o.selected !== o.defaultSelected; });
+      }
+      if (composer && kind !== "color" && kind !== "range") return String(field.value).trim() !== "";
+      return lines(field.value) !== lines(field.defaultValue);
+    }
+
+    // The fields still on the page; the rest are let go.
+    function fieldsOf(viewer) {
+      viewer._pkViewerFields = (viewer._pkViewerFields || []).filter(function(f) { return f.isConnected; });
+      return viewer._pkViewerFields;
+    }
+
+    // Leaf's markdown field, if these records are of it being made or set.
+    function writtenField(records) {
+      var found = null;
+      records.forEach(function(record) {
+        some(record.type === "attributes" ? [record.target] : record.addedNodes, function(node) {
+          if (node.hasAttribute && node.hasAttribute("data-leaf-sync-input")) found = node;
+          return false;
+        });
+      });
+      return found;
+    }
+
+    // Most of Leaf's toolbar actions and shortcuts send no event, but each
+    // writes its markdown field. With the focus elsewhere the write is the
+    // flush it does on blur, changed or not: remembered, but no edit.
+    function watchEditor(editor) {
+      var form = editor.closest("form[phx-submit]");
+      if (!form || editor._pkObserver || typeof window.MutationObserver !== "function") return;
+      editor._pkObserver = new window.MutationObserver(function(records) {
+        var written = writtenField(records);
+        if (!written) return;
+        editor._pkMarkdown = written.value;
+        if (!editor.contains(document.activeElement)) return;
+        editor._pkEdited = true;
+        form._pkSubmitted = false;
+        track(editor);
+      });
+      editor._pkObserver.observe(form, { subtree: true, childList: true, attributes: true, attributeFilter: ["value"] });
+    }
+
+    function track(target) {
+      var viewer = viewerOf(target);
+      if (!viewer) return;
+      var editor = target.closest('[phx-hook="Leaf"]');
+      if (editor) watchEditor(editor);
+      var seen = fieldsOf(viewer);
+      if (seen.indexOf(editor || target) === -1) seen.push(editor || target);
+    }
+
+    // Waiting in a composer to be posted with it.
+    function staged(form) {
+      return some(form.querySelectorAll("input[data-phx-active-refs]"), function(input) {
+        return !!input.getAttribute("data-phx-active-refs");
+      }) || !!form.querySelector('[phx-click="remove_giphy"]') ||
+        some(form.querySelectorAll('[data-recorder-state="recording"], [data-recorder-state="preparing"]'),
+          function(state) { return !state.hasAttribute("hidden"); });
+    }
+
+    // A menu or picker showing in the viewer that closes on Escape by itself
+    // (LiveView's window key binding).
+    function menuOpen(el) {
+      var viewer = viewerOf(el);
+      return !!viewer && some(viewer.querySelectorAll("[phx-window-keydown]"), function(menu) {
+        return String(menu.getAttribute("phx-key")).toLowerCase() === "escape" &&
+          (typeof menu.getClientRects !== "function" || menu.getClientRects().length > 0);
+      });
+    }
+
+    // A modal <dialog> not holding the viewer: with no more to go by, taken
+    // to be above it.
+    function dialogAbove(el) {
+      var viewer = viewerOf(el);
+      return !!viewer && some(document.querySelectorAll("dialog"), function(d) {
+        return isUp(d) && !d.contains(viewer);
+      });
+    }
+
+    // Is the dialog holding the viewer the topmost one? The page cannot ask,
+    // but all outside the topmost modal is inert, so any point hits it.
+    function onTop(viewer) {
+      var host = viewer.closest("dialog");
+      if (!host || typeof document.elementFromPoint !== "function") return false;
+      var hit = document.elementFromPoint(window.innerWidth / 2, window.innerHeight / 2);
+      return !!hit && hit.closest("dialog") === host;
+    }
+
+    // Is a key pressed at `target` another dialog's? From inside a dialog the
+    // key is that one's unless it holds the viewer; one opened earlier is
+    // underneath and sends none. From outside any (<body>: the focused control
+    // left the page) it is the topmost one's.
+    function keyElsewhere(el, target) {
+      var viewer = viewerOf(el);
+      var owner = target && typeof target.closest === "function" ? target.closest("dialog") : null;
+      if (owner) return !!viewer && !owner.contains(viewer);
+      return dialogAbove(el) && !onTop(viewer);
+    }
+
+    // `within` narrows it to one part of the viewer.
+    function unsaved(el, within) {
+      var viewer = viewerOf(el);
+      // `_pkLeaving`: the person has just said to leave.
+      if (!viewer || viewer._pkLeaving) return false;
+      // A gallery strip on screen: the leave is already under way.
+      var strip = viewer._pkGallery;
+      if (strip && strip.isShown && strip.isShown()) return false;
+      var part = within || viewer;
+      return fieldsOf(viewer).some(function(field) {
+        return part.contains(field) && changed(field);
+      }) || some(part.querySelectorAll("form[phx-submit][phx-change]"), staged);
+    }
+
+    function asking(el) {
+      var ask = askOf(viewerOf(el));
+      return !!ask && isUp(ask);
+    }
+
+    // The shake of `PkDialog`'s guard (phoenix_kit.js keeps its own private).
+    function nudge(viewer) {
+      var box = viewer.querySelector(".modal-box");
+      if (!box || typeof box.animate !== "function") return;
+      var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      box.animate(still
+        ? [{ opacity: 1 }, { opacity: 0.6 }, { opacity: 1 }]
+        : [{ transform: "translateX(0)" }, { transform: "translateX(-8px)" },
+          { transform: "translateX(8px)" }, { transform: "translateX(0)" }], { duration: 220 });
+    }
+
+    // True when the leave was stopped: the question is up, and `proceed`
+    // waits for its answer.
+    function stop(el, proceed, within) {
+      var viewer = viewerOf(el);
+      var ask = askOf(viewer);
+      if (ask && isUp(ask)) return true;
+      if (!viewer || !unsaved(viewer, within)) return false;
+      if (ask) {
+        try {
+          ask.showModal();
+          viewer._pkPending = { proceed: proceed, file: viewer.getAttribute("data-viewer-file") };
+          return true;
+        } catch (_e) { /* fall through to the shake */ }
+      }
+      // No question to show: refuse once, so the text is not lost unseen.
+      var now = Date.now();
+      if (viewer._pkRefused && now - viewer._pkRefused < VIEWER_DISCARD_MS) {
+        viewer._pkRefused = 0;
+        return false;
+      }
+      viewer._pkRefused = now;
+      nudge(viewer);
+      return true;
+    }
+
+    function answeredJustNow(el) {
+      var viewer = viewerOf(el);
+      return !!viewer && !!viewer._pkStayedAt && Date.now() - viewer._pkStayedAt < VIEWER_ASK_ECHO_MS;
+    }
+
+    // `stop` for an Escape: the one that just said "stay" is spent.
+    function stopEscape(el, proceed) {
+      return answeredJustNow(el) || stop(el, proceed);
+    }
+
+    // As PkDialog's `_closeAsk`: stamped, so the question's own `close`
+    // handler does not answer "stay" a second time.
+    function closeAsk(viewer) {
+      var ask = askOf(viewer);
+      if (!ask || !isUp(ask)) return;
+      if (!ask.open) ask.setAttribute("open", "");
+      ask._pkStackClosePushedAt = Date.now();
+      ask.close();
+    }
+
+    function stay(viewer) {
+      viewer._pkPending = null;
+      viewer._pkStayedAt = Date.now();
+      closeAsk(viewer);
+    }
+
+    function leave(viewer) {
+      var pending = viewer._pkPending;
+      viewer._pkPending = null;
+      closeAsk(viewer);
+      if (!pending || pending.file !== viewer.getAttribute("data-viewer-file")) return;
+      // Not forgotten: a leave that does not happen (a dropped connection)
+      // keeps what was typed guarded.
+      viewer._pkLeaving = true;
+      try { pending.proceed(); } finally { viewer._pkLeaving = false; }
+    }
+
+    // After a mount or a patch. Another file in the same viewer starts clean.
+    function sync(el) {
+      var viewer = viewerOf(el);
+      if (!viewer) return;
+      var file = viewer.getAttribute("data-viewer-file");
+      if (viewer._pkFile === file) return;
+      if (viewer._pkFile !== undefined) {
+        viewer._pkViewerFields = [];
+        viewer._pkPending = null;
+        viewer._pkRefused = 0;
+        closeAsk(viewer);
+        dropClassLatch(viewer);
+      }
+      viewer._pkFile = file;
+    }
+
+    // The server saved this form: what it holds now is the saved value. The
+    // patch does not rewrite a focused field's default, so it is set here.
+    // The signal names that form. A box around several was never submitted, so
+    // naming one saves nothing: it cannot say which of them went through, and
+    // a failed one would be forgotten with it.
+    function saved(form) {
+      var viewer = viewerOf(form);
+      if (!viewer || !form._pkSubmitted) return;
+      form._pkSubmitted = false;
+      viewer._pkViewerFields = fieldsOf(viewer).filter(function(f) {
+        if (!form.contains(f)) return true;
+        f._pkEdited = false;
+        return false;
+      });
+      Array.prototype.forEach.call(form.querySelectorAll('input[type="text"], textarea'), function(f) {
+        if (f.defaultValue !== f.value) f.defaultValue = f.value;
+      });
+    }
+
+    var onTyped = function(e) {
+      var target = e.target;
+      if (!target || typeof target.closest !== "function") return;
+      var editor = target.closest('[phx-hook="Leaf"]');
+      var surface = !!editor && !!target.closest(LEAF_SURFACE);
+      // A script's event is not the person's, a search picker's apart, and
+      // the rich editor's own: it announces its edits with events it makes.
+      if (e.isTrusted === false && !surface && e._pkPickerSynthetic !== true) return;
+      // Typed since the submit: newer than whatever the server saves of it.
+      // (`input` only: Enter and blur raise `change` for text already sent.)
+      if (e.type === "input") {
+        var form = target.closest("form[phx-submit]");
+        if (form) form._pkSubmitted = false;
+        if (surface) editor._pkEdited = true;
+      }
+      track(target);
+    };
+    window.addEventListener("input", onTyped, true);
+    window.addEventListener("change", onTyped, true);
+    window.addEventListener("submit", function(e) {
+      if (viewerOf(e.target)) e.target._pkSubmitted = true;
+    }, true);
+    // The rich editor is watched from the moment it is reached: its toolbar
+    // writes without an input event.
+    window.addEventListener("focusin", function(e) {
+      var t = e.target;
+      if (t && typeof t.closest === "function" && t.closest('[phx-hook="Leaf"]')) track(t);
+    }, true);
+
+    window.addEventListener("phx:pk:dialog-saved", function(e) {
+      var id = e.detail && e.detail.id;
+      var form = typeof id === "string" && id ? document.getElementById(id) : null;
+      if (form) saved(form);
+    });
+
+    ["stay", "leave"].forEach(function(word) {
+      window.addEventListener("pk:close-ask-" + word, function(e) {
+        var viewer = e.target;
+        if (!viewer || typeof viewer.matches !== "function" || !viewer.matches(VIEWER_GUARD)) return;
+        if (word === "stay") stay(viewer); else leave(viewer);
+      }, true);
+    });
+
+    // The marked controls. On window in the capture phase, ahead of the
+    // instant stand-in, the gallery's tabs and LiveView's own click bindings.
+    window.addEventListener("click", function(e) {
+      var control = e.target && typeof e.target.closest === "function" && e.target.closest("[data-pk-leaves]");
+      var viewer = control && viewerOf(control);
+      if (!viewer) return;
+      dropClassLatch(viewer);
+      // A link opened in a new tab or window leaves nothing behind.
+      if (control.tagName === "A" && (e.button || e.metaKey || e.ctrlKey || e.shiftKey)) return;
+      var name = control.getAttribute("data-pk-leaves");
+      var again = function() {
+        var now = control.isConnected ? control : viewer.querySelector('[data-pk-leaves="' + name + '"]');
+        if (now) now.click();
+      };
+      var drops = control.getAttribute("data-pk-drops");
+      var within = drops ? viewer.querySelector(drops) : null;
+      // Nothing there to take off the page (the same control showing it again).
+      if (drops && !within) return;
+      if (!stop(viewer, again, within)) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }, true);
+
+    window.addEventListener("keydown", function(e) {
+      if (e.key !== "Escape") return;
+      Array.prototype.forEach.call(document.querySelectorAll(VIEWER_GUARD), dropClassLatch);
+    }, true);
+
+    return {
+      unsaved: unsaved,
+      asking: asking,
+      stop: stop,
+      stopEscape: stopEscape,
+      answeredJustNow: answeredJustNow,
+      menuOpen: menuOpen,
+      dialogAbove: dialogAbove,
+      keyElsewhere: keyElsewhere,
+      sync: sync
+    };
+  })();
+  window.__pkViewerGuard = viewerGuard;
+
+  // End of the media viewer's close guard
+
+  // ---------------------------------------------------------------------------
   // InstantViewer — put the picture on screen on the click, not on the reply.
   //
   // Opening the viewer is a server round trip: the modal does not exist in the
@@ -1517,12 +1927,17 @@
       }
       self._handler = function(e) {
         if (e.key !== "Escape" && e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+        // The close guard's question is up over this viewer: the keys are its.
+        const guard = window.__pkViewerGuard;
+        if (guard && guard.asking(self.el)) return;
         // The media browser's removal dialog is open over this viewer: the
         // arrows are not for the viewer underneath, which stays on the file
         // the dialog is asking about.
         if (e.key !== "Escape" && (document.querySelector && document.querySelector("[data-removal-state]"))) return;
+        // Nor when they are another dialog's.
+        if (e.key !== "Escape" && guard && guard.keyElsewhere(self.el, e.target)) return;
         if (e.key === "Escape" && self.el.hasAttribute && self.el.hasAttribute("popover")) {
-          if (dialogAbove(self.el)) return;
+          if (guard ? guard.keyElsewhere(self.el, e.target) : dialogAbove(self.el)) return;
           // A picker's viewer is the top layer, so Escape closes the viewer
           // alone. The host <dialog> holding the picker would take the same
           // key as its own close request; cancelling the keydown cancels
@@ -1531,30 +1946,52 @@
           // Any other viewer leaves the key to the page, as it always did.
           e.preventDefault();
         }
+        // An open menu's Escape closes the menu alone, with text to lose.
+        if (e.key === "Escape" && guard && guard.unsaved(self.el) && guard.menuOpen(self.el)) return;
         const t = document.activeElement;
         if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" ||
                   t.isContentEditable === true)) return;
-        // Announce the step so the stand-in can paint the neighbour's
-        // warmed bitmap NOW — blurred, in the final geometry — instead of
-        // the viewer freezing on the current image until the next one's
-        // pixels arrive. src comes off this modal's own data attributes;
-        // empty (edge of the list, a video) means no stand-in, and the
-        // step behaves as before.
-        if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
-          self._direction = e.key === "ArrowLeft" ? "prev" : "next";
-          const d = self.el.dataset || {};
-          const src = e.key === "ArrowLeft" ? d.stepPrevSrc : d.stepNextSrc;
-          const rot = e.key === "ArrowLeft" ? d.stepPrevRot : d.stepNextRot;
-          const asp = e.key === "ArrowLeft" ? d.stepPrevAspect : d.stepNextAspect;
-          if (src) {
-            window.dispatchEvent(new CustomEvent("pk:viewer-step", {
-              detail: { src: src, rotation: rot || "", aspect: asp || "" }
-            }));
+        const key = e.key;
+        const send = function() {
+          // Announce the step so the stand-in can paint the neighbour's
+          // warmed bitmap NOW — blurred, in the final geometry — instead of
+          // the viewer freezing on the current image until the next one's
+          // pixels arrive. src comes off this modal's own data attributes;
+          // empty (edge of the list, a video) means no stand-in, and the
+          // step behaves as before.
+          if (key === "ArrowLeft" || key === "ArrowRight") {
+            self._direction = key === "ArrowLeft" ? "prev" : "next";
+            const d = self.el.dataset || {};
+            const src = key === "ArrowLeft" ? d.stepPrevSrc : d.stepNextSrc;
+            const rot = key === "ArrowLeft" ? d.stepPrevRot : d.stepNextRot;
+            const asp = key === "ArrowLeft" ? d.stepPrevAspect : d.stepNextAspect;
+            if (src) {
+              window.dispatchEvent(new CustomEvent("pk:viewer-step", {
+                detail: { src: src, rotation: rot || "", aspect: asp || "" }
+              }));
+            }
+          }
+          self.pushEventTo(self.el, "viewer_keydown", { key: key });
+        };
+        if (guard && key === "Escape") {
+          // A dialog opened over the viewer takes this Escape; the typed
+          // text under it is not given up for that.
+          if (guard.unsaved(self.el) && guard.keyElsewhere(self.el, e.target)) return;
+          // Stopped here, it goes no further: a window binding around the
+          // viewer would close what holds it, text and all.
+          if (guard.stopEscape(self.el, send)) { e.preventDefault(); e.stopPropagation(); return; }
+        } else if (guard) {
+          // No tab on that side, nowhere to step, nothing to ask about.
+          const side = key === "ArrowLeft" ? "prev" : "next";
+          if (self.el.querySelector('[data-pk-leaves="' + side + '"]') && guard.stop(self.el, send)) {
+            e.preventDefault();
+            return;
           }
         }
-        self.pushEventTo(self.el, "viewer_keydown", { key: e.key });
+        send();
       };
       document.addEventListener("keydown", self._handler);
+      if (window.__pkViewerGuard) window.__pkViewerGuard.sync(self.el);
 
       // The on-screen chevrons step too: the side being stepped towards is the
       // one whose large variant is warmed, whichever way the step was made.
@@ -1580,6 +2017,7 @@
     // stand-in hidden the listener only refreshes its layout prediction.
     updated() {
       if (this._showPopover) this._showPopover();
+      if (window.__pkViewerGuard) window.__pkViewerGuard.sync(this.el);
       window.dispatchEvent(new CustomEvent("pk:viewer-open", { detail: { el: this.el } }));
       // …and the dataset now names the NEW neighbours.
       if (this._warm) this._warm();
@@ -1625,25 +2063,80 @@
         this.el.showModal();
       }
 
-      // Native Escape / programmatic cancel — route to the server so it stays
-      // the single source of truth for whether the viewer is open.
-      self._onCancel = function(e) {
-        e.preventDefault();
+      const close = function() {
         self.pushEventTo(self.el, "viewer_keydown", { key: "Escape" });
+      };
+
+      // Native Escape / programmatic cancel — route to the server so it stays
+      // the single source of truth for whether the viewer is open. Only the
+      // lightbox's own: a dismissed file picker sends a `cancel` that
+      // bubbles, and so does the close guard's question. A request the
+      // browser will not let be refused closes the dialog whatever is done
+      // here, so it is not asked about: the question would open inside a
+      // closed dialog.
+      self._onCancel = function(e) {
+        if (e.target !== self.el) return;
+        e.preventDefault();
+        const guard = window.__pkViewerGuard;
+        if (guard && e.cancelable !== false &&
+            (guard.asking(self.el) || guard.stopEscape(self.el, close))) return;
+        close();
+      };
+
+      // With unsaved text, Escape is answered on keydown and no close request
+      // is made of it: the browser lets a `cancel` be refused only once. On
+      // the document, for a key pressed with the focus on <body>; in the
+      // bubble phase, after a field or list inside that takes the key.
+      self._onEscape = function(e) {
+        if (e.key !== "Escape" || e.isComposing || e.defaultPrevented) return;
+        const guard = window.__pkViewerGuard;
+        if (!guard || guard.asking(self.el)) return;
+        const t = e.target;
+        const owner = t && typeof t.closest === "function" ? t.closest("dialog") : null;
+        if (owner && owner !== self.el) return;
+        // Pressed nowhere (<body>) with another dialog over the lightbox: its key.
+        if (!owner && guard.dialogAbove(self.el)) return;
+        if (!guard.unsaved(self.el) && !guard.answeredJustNow(self.el)) return;
+        e.preventDefault();
+        // An open menu's: no close request, and its window binding hears it.
+        if (guard.menuOpen(self.el)) return;
+        // A field with an Escape binding of its own (a title being renamed)
+        // means that one.
+        const bound = t && t.getAttribute && t.getAttribute("phx-keydown");
+        const boundKey = bound && t.getAttribute("phx-key");
+        if (bound && (!boundKey || boundKey.toLowerCase() === "escape")) return;
+        // Stopped, it goes no further. Let through: the second try where
+        // there is no question to show.
+        if (guard.stopEscape(self.el, close)) e.stopPropagation(); else close();
       };
 
       // Arrow-key navigation; suppressed while focus is in a text field.
       self._onKey = function(e) {
         if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+        const guard = window.__pkViewerGuard;
+        if (guard && guard.asking(self.el)) return;
         if ((document.querySelector && document.querySelector("[data-removal-state]"))) return;
+        // From a dialog opened inside the lightbox: that dialog's. One opened
+        // before the lightbox is underneath, and the key never comes from it.
+        const owner = e.target && typeof e.target.closest === "function" ? e.target.closest("dialog") : null;
+        if (owner && owner !== self.el) return;
         const t = document.activeElement;
         if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" ||
                   t.isContentEditable)) return;
-        self.pushEventTo(self.el, "viewer_keydown", { key: e.key });
+        const key = e.key;
+        const step = function() { self.pushEventTo(self.el, "viewer_keydown", { key: key }); };
+        const side = key === "ArrowLeft" ? "prev" : "next";
+        if (guard && self.el.querySelector('[data-pk-leaves="' + side + '"]') && guard.stop(self.el, step)) {
+          e.preventDefault();
+          return;
+        }
+        step();
       };
 
       this.el.addEventListener("cancel", self._onCancel);
       this.el.addEventListener("keydown", self._onKey);
+      document.addEventListener("keydown", self._onEscape);
+      if (window.__pkViewerGuard) window.__pkViewerGuard.sync(this.el);
     },
     // Re-assert open state after LiveView patches children (e.g. prev/next step).
     // The <dialog> opening tag has only stable attrs so morphdom rarely touches it,
@@ -1651,10 +2144,12 @@
     // two hooks.
     updated() {
       if (!this.el.open && typeof this.el.showModal === "function") this.el.showModal();
+      if (window.__pkViewerGuard) window.__pkViewerGuard.sync(this.el);
     },
     destroyed() {
       if (this._onCancel) this.el.removeEventListener("cancel", this._onCancel);
       if (this._onKey) this.el.removeEventListener("keydown", this._onKey);
+      if (this._onEscape) document.removeEventListener("keydown", this._onEscape);
       if (this.el.open) this.el.close();
     }
   };
@@ -5999,7 +6494,10 @@
         // library may still be loading, or another browser may have a gallery.
         var modal = self._pane.closest('[phx-hook="ViewerKeydown"]');
         if (modal && modal._pkGallery) return;
-        self.pushEventTo(self.el.dataset.target, "step_viewer", { dir: dir });
+        var step = function() { self.pushEventTo(self.el.dataset.target, "step_viewer", { dir: dir }); };
+        var guard = window.__pkViewerGuard;
+        if (guard && guard.stop(self._pane, step)) return;
+        step();
       };
       if (this._pane) this._pane.addEventListener("fresco:swipe", this._onSwipe);
     },
@@ -6029,6 +6527,9 @@
   var GALLERY_HOLD_MAX_MS = 8000; // the viewer never painted: stop covering it
   var GALLERY_SHARP_MAX_MS = 2500; // painted but still blurry: hand over anyway
   var GALLERY_RESEND_MS = 2000;   // no sign of the server following: ask again
+  var GALLERY_ASK_DRAG_PX = 40;   // a refused drag this far sideways asks
+  var GALLERY_ASK_SCROLL = 0.25;  // a refused scroll this much of the width asks (Fresco's GALLERY_WHEEL_COMMIT)
+  var GALLERY_SCROLL_QUIET_MS = 180; // a pause this long starts a new scroll (as Fresco)
 
   // In gallery mode the viewer is for looking at pictures, so the dot grid
   // stays away until the pencil is on — then the person's own grid setting
@@ -6117,10 +6618,17 @@
         getRect: function() { var c = canvasEl(); return c ? c.getBoundingClientRect() : null; },
         getTarget: canvasEl,
         background: background,
-        canStart: function() {
+        canStart: function(e) {
           if (self._modal.querySelector(".etcher-pencil-active, .etcher-actionbar.is-active")) return false;
           var h = handle();
-          return !h || !h.isAtHome || h.isAtHome();
+          if (h && h.isAtHome && !h.isAtHome()) return false;
+          // Unsaved text: the strip does not move until the person has said so.
+          var guard = window.__pkViewerGuard;
+          if (guard && guard.unsaved(self._modal)) {
+            self._guardSlide(e);
+            return false;
+          }
+          return true;
         },
         getCurrentRect: currentRect,
         // The strip is drawn over the whole viewer, controls and all; still
@@ -6207,17 +6715,83 @@
       };
       self._load();
 
+      // Ask the close guard about a slide towards `dir`; on "leave" it slides,
+      // or steps the plain way if the strip cannot. True when it was stopped.
+      self._askSlide = function(dir) {
+        var guard = window.__pkViewerGuard;
+        var side = dir < 0 ? "prev" : "next";
+        if (!guard || !self._modal.querySelector('[data-pk-leaves="' + side + '"]')) return false;
+        return guard.stop(self._modal, function() {
+          if (!self._gallery || !self._gallery.step(dir)) self.pushEventTo(self.el, "step_viewer", { dir: side });
+        });
+      };
+
+      // A refused gesture. A sideways scroll asks once it has gone as far as a
+      // slide would; a press may be a tap, so it asks only once it was let go
+      // well to a side.
+      self._guardSlide = function(e) {
+        self._unwatchDrag();
+        if (!e) return;
+        if (e.type === "wheel") {
+          // Consumed, as the strip would: left alone it can turn into the
+          // browser's own back gesture.
+          if (e.cancelable && e.preventDefault) e.preventDefault();
+          var canvas = canvasEl();
+          var width = (canvas && canvas.getBoundingClientRect().width) || 0;
+          var now = Date.now();
+          if (!self._scroll || now - self._scroll.at > GALLERY_SCROLL_QUIET_MS) self._scroll = { sum: 0 };
+          self._scroll.at = now;
+          self._scroll.sum += e.deltaX * (e.deltaMode === 1 ? 16 : (e.deltaMode === 2 ? width : 1));
+          if (Math.abs(self._scroll.sum) < Math.max(GALLERY_ASK_DRAG_PX, width * GALLERY_ASK_SCROLL)) return;
+          var dir = self._scroll.sum > 0 ? 1 : -1;
+          self._scroll = null;
+          if (!window.__pkViewerGuard.answeredJustNow(self._modal)) self._askSlide(dir);
+          return;
+        }
+        var x = e.clientX, y = e.clientY, id = e.pointerId;
+        var end = function(up) {
+          if (up.pointerId !== id) return;
+          self._unwatchDrag();
+          if (up.type !== "pointerup") return;
+          var dx = up.clientX - x, dy = up.clientY - y;
+          if (Math.abs(dx) >= GALLERY_ASK_DRAG_PX && Math.abs(dx) >= Math.abs(dy) * 1.2) {
+            self._askSlide(dx < 0 ? 1 : -1);
+          }
+        };
+        // A second finger: a pinch, not a slide.
+        var second = function(down) { if (down.pointerId !== id) self._unwatchDrag(); };
+        document.addEventListener("pointerup", end, true);
+        document.addEventListener("pointercancel", end, true);
+        document.addEventListener("pointerdown", second, true);
+        self._drag = { end: end, second: second };
+      };
+      self._unwatchDrag = function() {
+        if (!self._drag) return;
+        document.removeEventListener("pointerup", self._drag.end, true);
+        document.removeEventListener("pointercancel", self._drag.end, true);
+        document.removeEventListener("pointerdown", self._drag.second, true);
+        self._drag = null;
+      };
+
       // Arrow keys and the side tabs: the same slide. Captured on window so
       // the viewer's own step (ViewerKeydown, the tab's phx-click) does not
       // also run; when the strip cannot slide they pass through untouched.
       self._onKey = function(e) {
         if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+        var guard = window.__pkViewerGuard;
+        if (guard && (guard.asking(self._modal) || guard.keyElsewhere(self._modal, e.target))) return;
         if ((document.querySelector && document.querySelector("[data-removal-state]"))) return;
         if (e.metaKey || e.ctrlKey || e.altKey) return;
         var t = document.activeElement;
         if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable === true)) return;
         if (!self._gallery.isShown() && !self.galleryAllowed()) return;
-        if (self._gallery.step(e.key === "ArrowLeft" ? -1 : 1)) {
+        var dir = e.key === "ArrowLeft" ? -1 : 1;
+        if (self._askSlide(dir)) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          return;
+        }
+        if (self._gallery.step(dir)) {
           e.preventDefault();
           e.stopImmediatePropagation();
         }
@@ -6374,6 +6948,7 @@
 
     destroyed() {
       if (this._modal && this._modal._pkGallery === this._gallery) delete this._modal._pkGallery;
+      if (this._unwatchDrag) this._unwatchDrag();
       this._dropFrozenChrome();
       clearTimeout(this._goTimer);
       clearInterval(this._watch);

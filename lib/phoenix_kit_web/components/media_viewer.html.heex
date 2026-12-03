@@ -3,6 +3,8 @@
   class="modal lg:portrait:items-start"
   phx-hook="MediaViewerDialog"
   phx-target={@myself}
+  data-close-guard="ask"
+  data-viewer-file={@current_uuid}
   aria-labelledby={"#{@id}-title"}
 >
   <div class="modal-box !fixed !inset-0 !w-auto !h-auto !min-w-0 !max-w-none !max-h-none !m-0 !rounded-none lg:!relative lg:!inset-auto lg:!w-[95vw] lg:landscape:!h-[90vh] lg:portrait:!max-h-[90vh] lg:!rounded-2xl lg:!m-auto lg:portrait:!mt-[4vh] lg:portrait:!mb-auto lg:portrait:flex lg:portrait:flex-col p-0 !overflow-hidden">
@@ -46,5 +48,15 @@
     <% end %>
   </div>
 
-  <div class="modal-backdrop" phx-click="close_viewer" phx-target={@myself}></div>
+  <div
+    class="modal-backdrop"
+    phx-click="close_viewer"
+    phx-target={@myself}
+    data-pk-leaves="backdrop"
+  >
+  </div>
+  <%!-- The question before typed text is left behind (see the viewer's    --%>
+  <%!-- close guard in phoenix_kit_admin.js). Inside the dialog: a         --%>
+  <%!-- LiveComponent has one root.                                        --%>
+  <PhoenixKitWeb.Components.Core.Modal.close_ask id={@id} />
 </dialog>

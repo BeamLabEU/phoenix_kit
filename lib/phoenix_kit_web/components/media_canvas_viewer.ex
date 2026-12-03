@@ -287,9 +287,15 @@ defmodule PhoenixKitWeb.Components.MediaCanvasViewer do
   end
 
   @impl true
-  def update(%{action: :annotation_composer_posted}, socket) do
+  def update(%{action: :annotation_composer_posted} = assigns, socket) do
     # The reply landed under the master comment — refresh so the sidebar
     # thread, the tooltip preview, and the on-shape badge all pick it up.
+    socket =
+      case assigns[:annotation_uuid] do
+        nil -> socket
+        uuid -> push_saved(socket, "annotation-composer-" <> uuid, "-form")
+      end
+
     {:ok, close_reply_compose(socket)}
   end
 
@@ -778,7 +784,9 @@ defmodule PhoenixKitWeb.Components.MediaCanvasViewer do
        socket
        |> assign_media_meta(row, lang)
        |> assign(:media_meta_status, :saved)
-       |> assign(:media_meta_status_token, token)}
+       |> assign(:media_meta_status_token, token)
+       # The viewer's close guard: what the form holds is saved now.
+       |> push_saved("media-meta-form-" <> uuid)}
     else
       _ -> {:noreply, assign(socket, :media_meta_status, :error)}
     end
@@ -2788,6 +2796,14 @@ defmodule PhoenixKitWeb.Components.MediaCanvasViewer do
     do: id <> "-" <> scope
 
   defp viewer_dom_id(_assigns, id), do: id
+
+  # The close guard's "this was saved" (phoenix_kit_admin.js): the DOM id of the
+  # one form in this viewer that went through.
+  defp push_saved(socket, id, suffix \\ "") do
+    Phoenix.LiveView.push_event(socket, "pk:dialog-saved", %{
+      id: viewer_dom_id(socket.assigns, id) <> suffix
+    })
+  end
 
   # ──────────────────────────────────────────────────────────────
   # Format helpers (duplicated from MediaBrowser — small and stable;
