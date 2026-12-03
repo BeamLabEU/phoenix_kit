@@ -75,6 +75,7 @@ function listeners() {
 }
 
 function page() {
+  const topLayer = [];
   const win = { listeners: listeners() };
   const doc = { listeners: listeners() };
   [win, doc].forEach((t) => {
@@ -179,7 +180,12 @@ function page() {
     click() { this.clicks += 1; return dispatch(this, "click", { isTrusted: false, detail: 0 }); }
     // <dialog>
     get open() { return "open" in this.attrs; }
-    showModal() { this.modal = true; this.attrs.open = ""; this.shown = (this.shown || 0) + 1; }
+    showModal() {
+      this.modal = true;
+      this.attrs.open = "";
+      this.shown = (this.shown || 0) + 1;
+      topLayer.push(this);
+    }
     close() {
       if (!this.open) return;
       this.modal = false;
@@ -192,6 +198,8 @@ function page() {
   doc.activeElement = root;
   doc.body = root;
   doc.documentElement = root;
+  // All outside the last modal opened is inert, so every point hits it.
+  doc.elementFromPoint = () => topLayer.filter((d) => d.modal && d.isConnected).pop() || root;
   doc.querySelectorAll = (s) => root.querySelectorAll(s);
   doc.querySelector = (s) => root.querySelector(s);
   doc.getElementById = (id) => root.querySelectorAll("[id]").find((n) => n.id === id) || null;
@@ -1548,6 +1556,113 @@ test("an arrow from a dialog opened inside the viewer is that dialog's, in a hos
   const inner = v.box.append(p.el("dialog", { id: "inner" }));
   inner.showModal();
   press(p, "ArrowRight", inner);
+  assert.deepEqual(pushed, []);
+});
+
+// The picker renders the same viewer as a popover.
+function stackedViewer({ picker = false } = {}) {
+  const p = boot();
+  const v = browserViewer(p);
+  if (picker) v.viewer.setAttribute("popover", "manual");
+  stacked(p, v);
+  return { p, v, ...mountKeydown(p, v) };
+}
+
+for (const picker of [false, true]) {
+  const which = picker ? "picker viewer" : "viewer";
+
+  test(`${which} in stacked dialogs: Escape with unsaved text asks; Leave closes`, () => {
+    const { v, p, pushed } = stackedViewer({ picker });
+    type(p, v.title, "New title");
+    blur(p);
+    const e = press(p, "Escape", v.close);
+    assert.equal(v.ask.modal, true);
+    assert.equal(e.defaultPrevented, true, "or the host dialog takes it as its close request");
+    assert.deepEqual(pushed, []);
+    answer(p, v, "leave");
+    assert.deepEqual(pushed, [["viewer_keydown", "Escape"]]);
+  });
+
+  test(`${which} in stacked dialogs: Escape from a dialog inside the viewer is that dialog's`, () => {
+    const { v, p, pushed } = stackedViewer({ picker });
+    type(p, v.title, "New title");
+    blur(p);
+    const inner = v.box.append(p.el("dialog", { id: "inner" }));
+    inner.showModal();
+    for (const target of [inner, p.root]) {
+      const e = press(p, "Escape", target);
+      assert.equal(e.defaultPrevented, false);
+    }
+    assert.equal(v.ask.shown, undefined);
+    assert.deepEqual(pushed, []);
+  });
+}
+
+test("picker viewer in stacked dialogs: with nothing typed Escape closes the viewer alone", () => {
+  const { v, p, pushed } = stackedViewer({ picker: true });
+  const e = press(p, "Escape", v.close);
+  assert.equal(e.defaultPrevented, true, "or the host dialog closes with it");
+  assert.deepEqual(pushed, [["viewer_keydown", "Escape"]]);
+});
+
+test("picker viewer in stacked dialogs: Escape typed in a field closes nothing", () => {
+  const { v, p, pushed } = stackedViewer({ picker: true });
+  type(p, v.comment, "draft");
+  const e = press(p, "Escape");
+  assert.equal(e.defaultPrevented, true, "or the host dialog closes over the text");
+  assert.equal(v.ask.shown, undefined);
+  assert.deepEqual(pushed, []);
+});
+
+// The focused control left the page, so the key comes from <body>.
+test("in stacked dialogs: an arrow from <body> steps, or asks first", () => {
+  const { v, p, pushed } = stackedViewer();
+  press(p, "ArrowRight", p.root);
+  assert.deepEqual(pushed, [["viewer_keydown", "ArrowRight"]]);
+  type(p, v.title, "New title");
+  blur(p);
+  press(p, "ArrowLeft", p.root);
+  assert.equal(v.ask.modal, true);
+  answer(p, v, "leave");
+  assert.deepEqual(pushed, [["viewer_keydown", "ArrowRight"], ["viewer_keydown", "ArrowLeft"]]);
+});
+
+test("in stacked dialogs: Escape from <body> with unsaved text asks", () => {
+  const { v, p, pushed } = stackedViewer();
+  type(p, v.title, "New title");
+  blur(p);
+  const e = press(p, "Escape", p.root);
+  assert.equal(v.ask.modal, true);
+  assert.equal(e.defaultPrevented, true);
+  assert.deepEqual(pushed, []);
+});
+
+test("gallery in stacked dialogs: an arrow from <body> slides", () => {
+  const { v, p } = setup();
+  stacked(p, v);
+  const g = mountGallery(p, v);
+  press(p, "ArrowRight", p.root);
+  assert.deepEqual(g.steps, [1]);
+});
+
+test("a dialog opened over the host keeps the keys from <body>, wherever it sits", () => {
+  const { v, p, pushed } = stackedViewer();
+  type(p, v.title, "New title");
+  blur(p);
+  // First in the page, last opened.
+  const over = p.el("dialog", { id: "over" });
+  over.parentElement = p.root;
+  p.root.children.unshift(over);
+  over.showModal();
+  for (const key of ["ArrowRight", "Escape"]) press(p, key, p.root);
+  assert.equal(v.ask.shown, undefined);
+  assert.deepEqual(pushed, []);
+});
+
+test("a dialog opened inside the viewer keeps the arrows from <body>", () => {
+  const { v, p, pushed } = stackedViewer();
+  v.box.append(p.el("dialog", { id: "inner" })).showModal();
+  press(p, "ArrowRight", p.root);
   assert.deepEqual(pushed, []);
 });
 

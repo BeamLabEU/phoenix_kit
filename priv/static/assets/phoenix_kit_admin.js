@@ -1100,13 +1100,24 @@
       });
     }
 
+    // Is the dialog holding the viewer the topmost one? The page cannot ask,
+    // but all outside the topmost modal is inert, so any point hits it.
+    function onTop(viewer) {
+      var host = viewer.closest("dialog");
+      if (!host || typeof document.elementFromPoint !== "function") return false;
+      var hit = document.elementFromPoint(window.innerWidth / 2, window.innerHeight / 2);
+      return !!hit && hit.closest("dialog") === host;
+    }
+
     // Is a key pressed at `target` another dialog's? From inside a dialog the
     // key is that one's unless it holds the viewer; one opened earlier is
-    // underneath and sends none. Only from outside any (<body>) is it a guess.
+    // underneath and sends none. From outside any (<body>: the focused control
+    // left the page) it is the topmost one's.
     function keyElsewhere(el, target) {
       var viewer = viewerOf(el);
       var owner = target && typeof target.closest === "function" ? target.closest("dialog") : null;
-      return owner ? !!viewer && !owner.contains(viewer) : dialogAbove(el);
+      if (owner) return !!viewer && !owner.contains(viewer);
+      return dialogAbove(el) && !onTop(viewer);
     }
 
     // `within` narrows it to one part of the viewer.
@@ -1926,7 +1937,7 @@
         // Nor when they are another dialog's.
         if (e.key !== "Escape" && guard && guard.keyElsewhere(self.el, e.target)) return;
         if (e.key === "Escape" && self.el.hasAttribute && self.el.hasAttribute("popover")) {
-          if (dialogAbove(self.el)) return;
+          if (guard ? guard.keyElsewhere(self.el, e.target) : dialogAbove(self.el)) return;
           // A picker's viewer is the top layer, so Escape closes the viewer
           // alone. The host <dialog> holding the picker would take the same
           // key as its own close request; cancelling the keydown cancels
@@ -1965,7 +1976,7 @@
         if (guard && key === "Escape") {
           // A dialog opened over the viewer takes this Escape; the typed
           // text under it is not given up for that.
-          if (guard.unsaved(self.el) && dialogAbove(self.el)) return;
+          if (guard.unsaved(self.el) && guard.keyElsewhere(self.el, e.target)) return;
           // Stopped here, it goes no further: a window binding around the
           // viewer would close what holds it, text and all.
           if (guard.stopEscape(self.el, send)) { e.preventDefault(); e.stopPropagation(); return; }
