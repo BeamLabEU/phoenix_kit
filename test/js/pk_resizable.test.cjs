@@ -38,6 +38,7 @@ function page(opts) {
   const o = Object.assign({ width: 1280, height: 800, stored: null, attrs: {}, boxW: 600, boxH: 400 }, opts || {});
   const store = {};
   if (o.stored !== null) store["pk:resizable:compose"] = typeof o.stored === "string" ? o.stored : JSON.stringify(o.stored);
+  if (o.storedPortrait) store["pk:resizable:compose:portrait"] = JSON.stringify(o.storedPortrait);
   const p = { store, writes: [], captured: [], released: [], listeners: {}, winListeners: {} };
   // What the hook announces to whatever lives inside the box, with the width
   // it had at that moment; and the timers it sets.
@@ -62,6 +63,8 @@ function page(opts) {
     getBoundingClientRect: () => ({ width: p.boxW, height: p.boxH }),
     addEventListener: (t, fn) => (p.listeners[t] = fn),
     dispatchEvent: (e) => p.events.push([e.type, props.width]),
+    // The element `data-keep` names, `opts.keep` pixels tall; none without it.
+    querySelector: (sel) => (sel === attrs["data-keep"] && o.keep ? { offsetHeight: o.keep } : null),
   };
   p.boxW = o.boxW;
   p.boxH = o.boxH;
@@ -89,6 +92,8 @@ function page(opts) {
     },
     addEventListener: (t, fn, capture) => { (capture ? p.winCapture : p.winListeners)[t] = fn; },
     removeEventListener: (t, fn, capture) => { delete (capture ? p.winCapture : p.winListeners)[t]; },
+    // How far down the window the box hangs.
+    getComputedStyle: () => ({ marginTop: (o.marginTop || 0) + "px" }),
   };
   p.window = window;
   p.el = el;
@@ -117,7 +122,15 @@ function page(opts) {
   p.up = () => p.listeners.pointerup({ pointerId: 1 });
   p.dbl = (dir) => p.listeners.dblclick({ target: target(dir) });
   p.drag = (dir, from, to) => { p.down(dir, from[0], from[1]); p.move(to[0], to[1]); p.up(); };
-  p.kept = () => (p.store["pk:resizable:compose"] ? JSON.parse(p.store["pk:resizable:compose"]) : null);
+  p.kept = (suffix) => {
+    const raw = p.store["pk:resizable:compose" + (suffix || "")];
+    return raw ? JSON.parse(raw) : null;
+  };
+  p.turn = (width, height) => {
+    p.window.innerWidth = width;
+    p.window.innerHeight = height;
+    p.winListeners.resize();
+  };
   return p;
 }
 
@@ -376,7 +389,8 @@ const VIEWER = {
   "data-min-height": "420",
   "data-min-viewport": "64rem",
   "data-important": "",
-  "data-portrait": "width",
+  "data-portrait": "top",
+  "data-keep": "[data-viewer-pane]:not(:only-child)",
   "data-swallow-drag-click": "",
 };
 
@@ -404,26 +418,140 @@ test("data-important: the inline size is set with priority, so !important classe
   assert.deepStrictEqual(Object.values(plain.priorities), ["", "", "", ""], "a resizable modal is unchanged");
 });
 
-test("data-portrait=width: a portrait window takes the width only, the height waits for landscape", () => {
-  const p = page({ width: 1100, height: 1500, attrs: VIEWER, stored: { w: 900, h: 500 } });
+// ── A portrait window: the box hangs from its top edge ────────────────────
+
+const portrait = (extra) => page(Object.assign({ width: 1100, height: 1500, boxW: 900, boxH: 800, attrs: VIEWER }, extra));
+
+test("portrait: the bottom edge moves with the pointer, once: the top edge stays put", () => {
+  const p = portrait();
   p.mount();
-  assert.strictEqual(p.props.width, "900px");
+  p.drag("s", [500, 900], [500, 1100]);
+  assert.strictEqual(p.props.height, "1000px"); // 800 + 200
+  assert.strictEqual(p.props.width, undefined);
+  assert.strictEqual(p.el.dataset.pkResized, "tall", "the content is told the height is the person's");
+
+  p.boxH = 1000;
+  p.drag("s", [500, 1100], [500, 1050]);
+  assert.strictEqual(p.props.height, "950px", "and back");
+});
+
+test("portrait: the w grip resizes the width, kept apart from the landscape size", () => {
+  const p = portrait({ stored: { w: 1000, h: 700 } });
+  p.mount();
+  assert.deepStrictEqual(p.props, {}, "the landscape size is not applied to a portrait window");
+
+  p.drag("w", [100, 500], [120, 500]);
+  assert.strictEqual(p.props.width, "860px"); // centred: both side edges move
   assert.strictEqual(p.props.height, undefined);
-  assert.strictEqual(p.props["max-height"], undefined);
+  assert.strictEqual(p.el.dataset.pkResized, "true", "no height of the person's");
+  assert.deepStrictEqual(p.kept(":portrait"), { w: 860 });
+  assert.deepStrictEqual(p.kept(), { w: 1000, h: 700 }, "the landscape size is untouched");
+});
 
-  p.window.innerWidth = 1500;
-  p.window.innerHeight = 1100;
-  p.winListeners.resize();
-  assert.strictEqual(p.props.height, "500px");
+test("portrait: the bottom corners take both axes, left as right", () => {
+  for (const [dir, to, w] of [["sw", [80, 950], 940], ["se", [80, 950], 860]]) {
+    const p = portrait();
+    p.mount();
+    p.drag(dir, [100, 900], to);
+    assert.strictEqual(p.props.width, w + "px", dir + " width");
+    assert.strictEqual(p.props.height, "850px", dir + " height");
+    assert.deepStrictEqual(p.kept(":portrait"), { w: w, h: 850 }, dir + " kept");
+  }
+});
 
-  p.window.innerWidth = 1100;
-  p.window.innerHeight = 1500;
-  p.winListeners.resize();
-  assert.strictEqual(p.props.height, undefined, "turning the window lets go of the height");
+test("portrait: the top corners take the width only, the n edge nothing", () => {
+  for (const [dir, w] of [["nw", "940px"], ["ne", "860px"], ["n", undefined]]) {
+    const p = portrait();
+    p.mount();
+    p.drag(dir, [100, 60], [80, 20]);
+    assert.strictEqual(p.props.width, w, dir + " width");
+    assert.strictEqual(p.props.height, undefined, dir + " height");
+  }
+});
 
-  p.boxW = 900;
-  p.drag("e", [900, 300], [920, 300]);
-  assert.deepStrictEqual(p.kept(), { w: 940, h: 500 }, "…and a width drag does not forget it");
+test("portrait: no taller than the room under the box's top", () => {
+  const p = portrait({ marginTop: 60 });
+  p.mount();
+  p.drag("s", [500, 900], [500, 2900]);
+  assert.strictEqual(p.props.height, "1424px"); // 1500 - 60 - 16
+  assert.deepStrictEqual(p.kept(":portrait"), { h: 1424 });
+});
+
+test("portrait: a drag stops where the kept element and 160px under it still fit", () => {
+  const p = portrait({ keep: 600 });
+  p.mount();
+  p.drag("s", [500, 900], [500, 100]);
+  assert.strictEqual(p.props.height, "760px");
+
+  const alone = portrait();
+  alone.mount();
+  alone.drag("s", [500, 900], [500, 100]);
+  assert.strictEqual(alone.props.height, "420px", "nothing to keep: the box's own minimum");
+});
+
+test("the kept element is a portrait matter: a landscape drag goes down to the minimum", () => {
+  const p = page({ width: 1500, height: 1100, boxH: 800, keep: 600, attrs: VIEWER });
+  p.mount();
+  p.drag("s", [500, 900], [500, 100]);
+  assert.strictEqual(p.props.height, "420px");
+});
+
+test("turning the window swaps one kept size for the other, whole", () => {
+  const p = page({ width: 1500, height: 1100, attrs: VIEWER, stored: { w: 1200, h: 700 }, storedPortrait: { w: 800, h: 1200 } });
+  p.mount();
+  assert.strictEqual(p.props.width, "1200px");
+  assert.strictEqual(p.props.height, "700px");
+  assert.strictEqual(p.el.dataset.pkResized, "true", "side by side the content is as before");
+
+  p.turn(1100, 1500);
+  assert.strictEqual(p.props.width, "800px");
+  assert.strictEqual(p.props.height, "1200px");
+  assert.strictEqual(p.el.dataset.pkResized, "tall");
+
+  p.turn(1500, 1100);
+  assert.strictEqual(p.props.width, "1200px");
+  assert.strictEqual(p.props.height, "700px");
+});
+
+test("turning to an orientation with nothing kept gives the box back to the server", () => {
+  const p = page({ width: 1500, height: 1100, attrs: VIEWER, stored: { w: 1200, h: 700 } });
+  p.mount();
+  p.turn(1100, 1500);
+  assert.deepStrictEqual(p.props, {});
+  assert.strictEqual(p.el.dataset.pkResized, undefined);
+});
+
+test("a window turned in the middle of a drag drops it: nothing is kept for either orientation", () => {
+  const p = page({ width: 1500, height: 1100, attrs: VIEWER, boxW: 900, boxH: 700 });
+  p.mount();
+  p.down("e", 900, 300);
+  p.move(950, 300);
+  p.turn(1100, 1500);
+  assert.strictEqual(p.root.userSelect, "", "the drag is over");
+  p.move(980, 300);
+  p.up();
+  assert.deepStrictEqual(p.writes, []);
+  assert.deepStrictEqual(p.props, {});
+});
+
+test("a double click resets the size of the current orientation only", () => {
+  const p = portrait({ stored: { w: 1000, h: 700 }, storedPortrait: { w: 800, h: 1200 } });
+  p.mount();
+  p.dbl("s");
+  assert.strictEqual(p.kept(":portrait"), null);
+  assert.deepStrictEqual(p.kept(), { w: 1000, h: 700 });
+  assert.deepStrictEqual(p.props, {});
+});
+
+test("without data-portrait a portrait window is no different: a resizable modal is unchanged", () => {
+  const p = page({ width: 1100, height: 1500, keep: 600 });
+  p.mount();
+  p.drag("se", [900, 600], [950, 630]);
+  assert.strictEqual(p.props.width, "700px");
+  assert.strictEqual(p.props.height, "460px"); // centred: twice the travel
+  assert.strictEqual(p.el.dataset.pkResized, "true");
+  assert.deepStrictEqual(p.kept(), { w: 700, h: 460 });
+  assert.strictEqual(p.kept(":portrait"), null);
 });
 
 test("what is inside the box hears of a resize before the first change and after each one", () => {

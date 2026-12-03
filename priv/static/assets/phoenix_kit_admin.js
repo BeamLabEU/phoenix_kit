@@ -911,6 +911,14 @@
     mounted() {
       const self = this;
       const el = self.el;
+      // The stand-in's sidebar column, shown or hidden. The picture column is
+      // told when it is alone: a tall portrait box (PkResizable) then gives it
+      // everything, as the real viewer's pane, being the only child, takes it.
+      const showSidebar = function(pane, open) {
+        pane.style.display = open ? "" : "none";
+        const column = pane.previousElementSibling;
+        if (column) column.toggleAttribute("data-alone", !open);
+      };
 
       // Hidden until a click, and never left showing: `_hide` is called by the
       // real viewer's arrival, by a click that turns out not to open one, and
@@ -988,7 +996,7 @@
           const open = self._sidebarWasOpen !== undefined
             ? self._sidebarWasOpen
             : el.dataset.sidebarOpen === "true";
-          pane.style.display = open ? "" : "none";
+          showSidebar(pane, open);
           pane.style.visibility = "";
         }
         el.style.backgroundColor = "";
@@ -1196,7 +1204,7 @@
           // mispredicted open the blurry column snaps to the right width
           // now rather than covering the real sidebar until the image
           // loads. visibility (not display) keeps the column's ground.
-          pane.style.display = self._sidebarWasOpen ? "" : "none";
+          showSidebar(pane, self._sidebarWasOpen);
           pane.style.visibility = "hidden";
         }
 

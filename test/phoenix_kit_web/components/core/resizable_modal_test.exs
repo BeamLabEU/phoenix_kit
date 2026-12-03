@@ -226,20 +226,42 @@ defmodule PhoenixKitWeb.Components.Core.ResizableModalTest do
     end
   end
 
-  test "resize_grips: with portrait_width_only only the side grips show in a portrait window" do
+  test "resize_grips: a box hung from its top has no n grip in portrait, and its top corners are width-only" do
     assigns = %{}
 
     classes =
       rendered_to_string(~H"""
-      <.resize_grips breakpoint="lg" portrait_width_only />
+      <.resize_grips breakpoint="lg" portrait_top_anchored />
       """)
       |> grip_classes()
 
-    for dir <- ~w(e w), do: assert("lg:block" in classes[dir])
+    assert map_size(classes) == 8
 
-    for dir <- ~w(n s ne nw se sw) do
-      assert "lg:landscape:block" in classes[dir]
-      refute "lg:block" in classes[dir]
+    assert "lg:landscape:block" in classes["n"]
+    refute "lg:block" in classes["n"]
+
+    for dir <- ~w(s e w ne nw se sw), do: assert("lg:block" in classes[dir], dir)
+
+    # The cursor says what the corner does there: sideways only.
+    for dir <- ~w(ne nw), do: assert("portrait:cursor-ew-resize" in classes[dir], dir)
+
+    for dir <- ~w(n s e w se sw),
+        do: refute("portrait:cursor-ew-resize" in classes[dir], dir)
+  end
+
+  test "resize_grips: without portrait_top_anchored a portrait window changes nothing" do
+    assigns = %{}
+
+    classes =
+      rendered_to_string(~H"""
+      <.resize_grips />
+      """)
+      |> grip_classes()
+
+    assert map_size(classes) == 8
+
+    for {_dir, class} <- classes do
+      refute Enum.any?(class, &String.contains?(&1, "portrait"))
     end
   end
 end

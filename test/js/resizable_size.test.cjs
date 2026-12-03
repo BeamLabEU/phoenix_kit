@@ -17,8 +17,12 @@ function setup(opts) {
   env.load("phoenix_kit.js");
   env.window.innerWidth = o.width;
   env.window.innerHeight = o.height;
-  env.window.localStorage.getItem = (k) =>
-    k === "pk:resizable:media-viewer" && o.stored ? JSON.stringify(o.stored) : null;
+  env.window.localStorage.getItem = (k) => {
+    const size =
+      k === "pk:resizable:media-viewer" ? o.stored : k === "pk:resizable:media-viewer:portrait" ? o.storedPortrait : null;
+    return size ? JSON.stringify(size) : null;
+  };
+  env.window.getComputedStyle = () => ({ marginTop: (o.marginTop || 0) + "px" });
   return env.window.PhoenixKitInternals.resizable;
 }
 
@@ -100,4 +104,24 @@ test("without data-important the properties are plain", () => {
   el.getAttribute = (n) => (n === "data-important" ? null : attrs(n));
   show(resizable, el);
   assert.equal(el.props.width, "800px");
+});
+
+// The stand-in goes through the same two calls as the viewer's own box, so it
+// has to land on the same orientation's size and carry the same mark.
+test("a portrait window reads its own kept size, and marks a height as the person's", () => {
+  const el = box({ "data-portrait": "top" });
+  show(
+    setup({ width: 1100, height: 1500, marginTop: 60, stored: { w: 1000, h: 700 }, storedPortrait: { w: 900, h: 5000 } }),
+    el
+  );
+  assert.equal(el.props.width, "900px !important");
+  assert.equal(el.props.height, "1424px !important"); // 1500 - 60 - 16
+  assert.equal(el.dataset.pkResized, "tall");
+});
+
+test("a landscape window reads the plain key, whatever is kept for portrait", () => {
+  const el = box({ "data-portrait": "top" });
+  show(setup({ stored: { w: 1000 }, storedPortrait: { w: 900, h: 1200 } }), el);
+  assert.deepEqual(el.props, { width: "1000px !important", "max-width": "none !important" });
+  assert.equal(el.dataset.pkResized, "true");
 });

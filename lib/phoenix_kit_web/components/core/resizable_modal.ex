@@ -170,9 +170,11 @@ defmodule PhoenixKitWeb.Components.Core.ResizableModal do
 
   attr :class, :string, default: "z-10", doc: "Where they stack among the box's content."
 
-  attr :portrait_width_only, :boolean,
+  attr :portrait_top_anchored, :boolean,
     default: false,
-    doc: "In a portrait window only the side grips show; pair with `data-portrait=\"width\"`."
+    doc:
+      "In a portrait window the box hangs from its top: no n grip, and the top corners " <>
+        "take the width only. Pair with `data-portrait=\"top\"`."
 
   def resize_grips(assigns) do
     ~H"""
@@ -183,8 +185,9 @@ defmodule PhoenixKitWeb.Components.Core.ResizableModal do
       class={[
         "absolute touch-none select-none",
         @class,
-        grip_display(@breakpoint, @portrait_width_only and dir not in ["e", "w"]),
-        place
+        grip_display(@breakpoint, @portrait_top_anchored and dir == "n"),
+        place,
+        (@portrait_top_anchored and dir in ["ne", "nw"]) && "portrait:cursor-ew-resize"
       ]}
     >
     </div>
