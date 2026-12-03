@@ -5493,9 +5493,9 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     gridSize() {
       const grid = document.getElementById(this.el.dataset.tableId);
       if (!grid || !grid.lastElementChild) return null;
-      // The tallest file's tile (or row) sets the row height — a long name
-      // wraps a row to two lines, and the page must fit whatever it holds;
-      // folders are taken cells.
+      // The tallest file's tile (or row) sets the row height: the list keeps
+      // its rows to one line, so they are alike, and the tallest is the safe
+      // side if one is not.
       const files = [...grid.children].filter((cell) => cell.dataset.fitTaken === undefined);
       const tileHeight = Math.max(
         0,
@@ -5507,11 +5507,16 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       const columns = isGrid ? style.gridTemplateColumns.split(/\s+/).filter(Boolean).length || 1 : 1;
       const gap = isGrid ? parseFloat(style.rowGap) || 0 : 0;
 
+      // Folders: in a grid, cells of the tiles' size; in a table, rows of
+      // their own height, taken off the room as they are.
       let taken = 0;
+      let takenHeight = 0;
       for (const cell of grid.children) {
         const mark = cell.dataset.fitTaken;
-        if (mark === "row") taken = Math.ceil(taken / columns) * columns + columns;
-        else if (mark !== undefined) taken += 1;
+        if (mark === undefined) continue;
+        if (!isGrid) takenHeight += cell.getBoundingClientRect().height;
+        else if (mark === "row") taken = Math.ceil(taken / columns) * columns + columns;
+        else taken += 1;
       }
 
       const box = scrollBox(grid);
@@ -5535,6 +5540,11 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
           (parseFloat(barStyle.marginBottom) || 0)
         : 96;
       const available = height - top - below - padBottom - 4;
+      if (!isGrid) {
+        // Folder rows filling the screen: a screen of files after them.
+        const after = available - takenHeight;
+        return fitGridSize(1, after >= tileHeight ? after : available, tileHeight, 0, 0);
+      }
       return fitGridSize(columns, available, tileHeight + gap, gap, taken);
     },
     measure() {

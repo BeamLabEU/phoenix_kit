@@ -412,11 +412,16 @@
             </div>
           </td>
           <td>
-            <span class="font-medium text-sm break-all">{file.filename}</span>
+            <%!-- One line, cut with an ellipsis (the whole name on hover):
+                 every row of the list is as tall as the next, so Auto's
+                 page fills the screen exactly. --%>
+            <span class="font-medium text-sm break-all line-clamp-1" title={file.filename}>
+              {file.filename}
+            </span>
             <%!-- Mobile-only meta line: the hidden Type/Size/Date
                  columns folded under the filename so the row
                  stays readable without horizontal scroll. --%>
-            <div class="md:hidden flex flex-wrap items-center gap-1.5 text-xs text-base-content/50 mt-0.5">
+            <div class="md:hidden flex flex-nowrap items-center gap-1.5 text-xs text-base-content/50 mt-0.5 whitespace-nowrap overflow-hidden">
               <span>{file_type_label(file)}</span>
               <span>·</span>
               <span>{format_file_size(file.size)}</span>
@@ -426,7 +431,10 @@
           </td>
           <td :if={show_path?} data-col="path" class="hidden lg:table-cell">
             <%= if file.folder_path do %>
-              <span class="text-xs text-base-content/50">
+              <span
+                class="text-xs text-base-content/50 break-all line-clamp-1"
+                title={file.folder_path}
+              >
                 {file.folder_path}
               </span>
             <% else %>
@@ -441,10 +449,10 @@
               {file_type_label(file)}
             </span>
           </td>
-          <td class="hidden md:table-cell text-sm text-base-content/70">
+          <td class="hidden md:table-cell text-sm text-base-content/70 whitespace-nowrap">
             {format_file_size(file.size)}
           </td>
-          <td class="hidden md:table-cell text-sm text-base-content/70">
+          <td class="hidden md:table-cell text-sm text-base-content/70 whitespace-nowrap">
             {PhoenixKit.Utils.Date.short_with_year(file.inserted_at)}
           </td>
           <td :if={@mark}>
