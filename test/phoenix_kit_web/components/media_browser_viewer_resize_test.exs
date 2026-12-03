@@ -41,7 +41,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowserViewerResizeTest do
   end
 
   @sizing %{
-    "data-size-key" => "media-viewer",
+    "data-size-key" => "pk:media-viewer",
     "data-min-width" => "640",
     "data-min-height" => "420",
     "data-min-viewport" => "64rem",
@@ -123,22 +123,35 @@ defmodule PhoenixKitWeb.Components.MediaBrowserViewerResizeTest do
 
   test "eight grips, hidden below lg, under the viewer's own buttons" do
     view = open_viewer()
-    grips = query(view, "#mb-viewer-box > [data-pk-resize]")
+    doc = view |> render() |> LazyHTML.from_fragment()
+    grips = LazyHTML.query(doc, "#mb-viewer-box > [data-pk-resize]")
 
     assert grips |> LazyHTML.attribute("data-pk-resize") |> Enum.sort() ==
              ~w(e n ne nw s se sw w)
 
     for dir <- ~w(e n ne nw s se sw w) do
       [class] =
-        view
-        |> query("#mb-viewer-box > [data-pk-resize='#{dir}']")
+        doc
+        |> LazyHTML.query("#mb-viewer-box > [data-pk-resize='#{dir}']")
         |> LazyHTML.attribute("class")
 
       class = String.split(class)
       assert "hidden" in class
       # A portrait window's box hangs from its top, so only the n edge is gone
       # there.
-      assert if(dir == "n", do: "lg:landscape:block", else: "lg:block") in class, dir
+      if dir == "n" do
+        assert "lg:landscape:block" in class
+        refute "lg:block" in class
+      else
+        assert "lg:block" in class, dir
+      end
+
+      if dir in ~w(ne nw) do
+        assert "portrait:cursor-ew-resize" in class, dir
+      else
+        refute "portrait:cursor-ew-resize" in class, dir
+      end
+
       # Below the side chevrons (z-10) and the close and sidebar buttons (z-30).
       assert "z-[5]" in class
     end
@@ -224,5 +237,29 @@ defmodule PhoenixKitWeb.Components.MediaBrowserViewerResizeTest do
     assert LazyHTML.attribute(box, "data-important") == [""]
     # It is only ever shown, never dragged.
     assert LazyHTML.attribute(box, "phx-hook") == []
+  end
+
+  test "collapsing the details leaves [data-viewer-pane] as the split's only child, and the sidebar clears the east grip" do
+    view = open_viewer()
+
+    assert "lg:[[data-size-key]_&]:mr-1.5" in classes(
+             view,
+             "#mb-viewer-box [data-viewer-sidebar]"
+           )
+
+    assert "lg:[[data-size-key]_&]:mr-1.5" in classes(
+             view,
+             "#mb-instant-viewer [data-pane='sidebar']"
+           )
+
+    assert Enum.empty?(query(view, "#mb-viewer-box [data-viewer-pane]:only-child"))
+    assert Enum.count(query(view, "#mb-viewer-box [data-viewer-sidebar]")) == 1
+
+    view
+    |> element("#mb-viewer-box [data-sidebar-seam-toggle]")
+    |> render_click()
+
+    assert Enum.count(query(view, "#mb-viewer-box [data-viewer-pane]:only-child")) == 1
+    assert Enum.empty?(query(view, "#mb-viewer-box [data-viewer-sidebar]"))
   end
 end

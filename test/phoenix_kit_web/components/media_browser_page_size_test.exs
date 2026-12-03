@@ -174,6 +174,100 @@ defmodule PhoenixKitWeb.Components.MediaBrowserPageSizeTest do
       assert MediaBrowser.fit_key(%{@base | current_page: 7}) == key
       assert MediaBrowser.fit_key(%{@base | selected_files: MapSet.new(["x"])}) == key
     end
+
+    test "switching libraries or toggling hidden folders changes fit_key and does not leak all_folders_shown" do
+      root = Map.put(@base, :current_folder, nil)
+      lib_a = Map.put(root, :library_uuid, "lib-a")
+      lib_b = Map.put(root, :library_uuid, "lib-b")
+      refute MediaBrowser.fit_key(lib_a) == MediaBrowser.fit_key(lib_b)
+
+      many = for i <- 1..55, do: %{uuid: "f#{i}"}
+      exact = for i <- 1..50, do: %{uuid: "f#{i}"}
+
+      refute MediaBrowser.fit_key(%{root | folders: many}) ==
+               MediaBrowser.fit_key(%{root | folders: exact})
+
+      # Expanding >50 folders at library A's root does not expand library B's root.
+      shown_a =
+        Map.merge(root, %{
+          library_uuid: "lib-a",
+          folders: many,
+          all_folders_shown: {:top, "lib-a", nil}
+        })
+
+      shown_b = %{shown_a | library_uuid: "lib-b"}
+      assert length(MediaBrowser.shown_folders(shown_a)) == 55
+      assert length(MediaBrowser.shown_folders(shown_b)) == 50
+    end
+  end
+
+  describe "Embed.build_nav_query/1 per_page validation" do
+    test "omits empty or non-positive per_page values on pages past 1" do
+      alias PhoenixKitWeb.Components.MediaBrowser.Embed
+
+      assert Embed.build_nav_query(%{page: 2, per_page: ""}) == %{"page" => 2}
+      assert Embed.build_nav_query(%{page: 2, per_page: 0}) == %{"page" => 2}
+      assert Embed.build_nav_query(%{page: 2, per_page: -5}) == %{"page" => 2}
+      assert Embed.build_nav_query(%{page: 2, per_page: 20}) == %{"page" => 2, "per_page" => 20}
+    end
+  end
+
+  describe "Albums view stack footer pluralization" do
+    test "uses genitive singular for Russian totals ending in 1 (e.g. 21)" do
+      alias PhoenixKitWeb.Components.MediaBrowser.StacksView
+
+      folder = %{uuid: "f1", name: "Album", color: nil, description: nil, inserted_at: nil}
+
+      file = %{
+        file_uuid: "u1",
+        filename: "pic.jpg",
+        file_type: "image",
+        mime_type: "image/jpeg",
+        size: 100,
+        status: "active",
+        urls: %{},
+        folder_uuid: "f1",
+        rotation: 0,
+        width: 100,
+        height: 100,
+        inserted_at: nil,
+        annotation_count: 0,
+        comment_count: 0,
+        is_linked: false
+      }
+
+      html =
+        Gettext.with_locale(PhoenixKitWeb.Gettext, "ru", fn ->
+          %{
+            all_folders: [folder],
+            allow_link: false,
+            expanded_stacks: MapSet.new(["f1"]),
+            featured: nil,
+            filter_trash: false,
+            folder_actions: false,
+            folders: [folder],
+            hidden_folders: 0,
+            id: "mb",
+            just_opened_stack: nil,
+            mark: nil,
+            myself: %Phoenix.LiveComponent.CID{cid: 1},
+            readonly: true,
+            removal_guarded: false,
+            scope_folder_id: nil,
+            select_mode: false,
+            selected_files: MapSet.new(),
+            stack_files: %{"f1" => [file]},
+            stack_previews: %{"f1" => %{previews: [], count: 21}},
+            stack_totals: %{"f1" => 21},
+            uploaded_files: []
+          }
+          |> StacksView.stacks_view()
+          |> rendered_to_string()
+        end)
+
+      assert html =~ "21 файла"
+      refute html =~ "21 файлов"
+    end
   end
 
   describe "the list view" do

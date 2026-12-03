@@ -761,24 +761,32 @@ test("the markup keeps LiveView's hands off it", () => {
     "the real sidebar carries the marker the hook's memory reads");
 });
 
-test("opens at the size the person gave the viewer, set before it shows", () => {
+test("opens at the size the person gave the viewer, applied after reveal and before rotated-frame measurement", () => {
   // The helper is the public bundle's own (resizable_size.test.cjs pins what it
-  // does); what matters here is that the stand-in asks it about its own box,
-  // while still hidden, on every open.
+  // does); here the stand-in reveals first (so portrait marginTop resolves to
+  // pixels), applies the kept size, and only then measures the rotated frame.
   const { hook, listeners, win } = loadHook();
   const el = fakeEl(true);
-  const calls = [];
+  const events = [];
+  const origRect = el.img.parentNode.getBoundingClientRect;
+  el.img.parentNode.getBoundingClientRect = () => {
+    events.push("rect");
+    return origRect();
+  };
   win.PhoenixKitInternals = {
     resizable: {
       read: (box) => ({ box }),
-      apply: (box, size) => calls.push([box, size.box, el.style.display]),
+      apply: (box, size) => events.push(["apply", box, size.box, el.style.display]),
     },
   };
   hook.mounted.call({ el });
 
-  listeners.document.click.fn(cardClick("/uploads/small/cat.jpg"));
+  listeners.document.click.fn(cardClick("/uploads/small/cat.jpg", "rotate-90"));
   listeners.document.click.fn(cardClick("/uploads/small/dog.jpg"));
 
-  assert.strictEqual(calls.length, 2);
-  assert.deepStrictEqual(calls[0], [el.box, el.box, "none"]);
+  assert.deepStrictEqual(events, [
+    ["apply", el.box, el.box, ""],
+    "rect",
+    ["apply", el.box, el.box, ""],
+  ]);
 });

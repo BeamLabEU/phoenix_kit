@@ -199,6 +199,8 @@ defmodule PhoenixKitWeb.Components.Core.ResizableModalTest do
       """)
       |> grip_classes()
 
+    assert map_size(classes) == 8
+
     for {_dir, class} <- classes do
       assert "hidden" in class
       assert "sm:block" in class

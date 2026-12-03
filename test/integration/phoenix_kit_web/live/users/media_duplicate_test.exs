@@ -218,5 +218,176 @@ defmodule PhoenixKitWeb.Live.Users.MediaDuplicateTest do
       refute page_allow_link(view)
       refute has_element?(view, @menu)
     end
+
+    test "a managed hidden system library stays readonly with no Duplicate",
+         %{conn: conn} = ctx do
+      n = System.unique_integer([:positive])
+
+      {:ok, managed} =
+        Libraries.create_system_library(%{name: "Managed #{n}", slug: "managed-#{n}"},
+          hidden: true,
+          media_listing: :admins,
+          managed: true
+        )
+
+      {:ok, src} =
+        Storage.create_folder(
+          %{name: "MSrc-#{n}", library_uuid: managed.uuid},
+          nil,
+          managed: :owner
+        )
+
+      {:ok, dst} =
+        Storage.create_folder(
+          %{name: "MDst-#{n}", library_uuid: managed.uuid},
+          nil,
+          managed: :owner
+        )
+
+      {:ok, file} =
+        Storage.create_file(%{
+          original_file_name: "m-#{n}.png",
+          file_name: "m-#{n}.png",
+          file_path: "x/m-#{n}.png",
+          mime_type: "image/png",
+          file_type: "image",
+          ext: "png",
+          file_checksum: Ecto.UUID.generate(),
+          user_file_checksum: Ecto.UUID.generate(),
+          size: 1,
+          status: "active",
+          user_uuid: ctx.admin.uuid,
+          folder_uuid: src.uuid,
+          library_uuid: managed.uuid
+        })
+
+      path = Routes.path("/admin/media/library/#{managed.slug}?folder=#{src.uuid}")
+      {:ok, view, _html} = live(log_in_user(conn, ctx.admin), path)
+      assert file_card?(view, file)
+      refute has_element?(view, @menu)
+
+      log =
+        capture_log(fn ->
+          render_click(browser(view), "prepare_link_file", %{"file-uuid" => file.uuid})
+          render_click(browser(view), "link_selected_to_folder", %{"folder-uuid" => dst.uuid})
+        end)
+
+      assert log =~ "blocked — component is readonly"
+      assert links(file) == []
+    end
+
+    test "user libraries honor owner, contributor, viewer roles and restricted-viewer switches",
+         %{conn: conn} do
+      alias PhoenixKit.Settings
+      alias PhoenixKit.Users.Auth.Scope
+
+      {:ok, _} = Settings.update_boolean_setting("storage_user_libraries_enabled", true)
+
+      n = System.unique_integer([:positive])
+      {:ok, creator_role} = Roles.create_role(%{name: "Dup user lib #{n}"})
+      {:ok, _} = Permissions.grant_permission(creator_role.uuid, "media")
+      {:ok, _} = Permissions.grant_permission(creator_role.uuid, "storage")
+      {:ok, _} = Permissions.grant_permission(creator_role.uuid, "storage.create_library")
+
+      owner = user!(creator_role, "lib-owner")
+      contributor = user!(creator_role, "lib-contrib")
+      viewer_user = user!(creator_role, "lib-viewer")
+
+      owner_scope = Scope.for_user(owner)
+      {:ok, lib} = Libraries.create_user_library(owner_scope, %{"name" => "Team #{n}"})
+      {:ok, _} = Libraries.add_member(owner_scope, lib, contributor.email, "contributor")
+      {:ok, _} = Libraries.add_member(owner_scope, lib, viewer_user.email, "viewer")
+
+      {:ok, src} =
+        Storage.create_folder(%{name: "USrc-#{n}", user_uuid: owner.uuid, library_uuid: lib.uuid})
+
+      {:ok, dst} =
+        Storage.create_folder(%{name: "UDst-#{n}", user_uuid: owner.uuid, library_uuid: lib.uuid})
+
+      owner_file =
+        Storage.create_file(%{
+          original_file_name: "owner-#{n}.png",
+          file_name: "owner-#{n}.png",
+          file_path: "x/owner-#{n}.png",
+          mime_type: "image/png",
+          file_type: "image",
+          ext: "png",
+          file_checksum: Ecto.UUID.generate(),
+          user_file_checksum: Ecto.UUID.generate(),
+          size: 1,
+          status: "active",
+          user_uuid: owner.uuid,
+          folder_uuid: src.uuid,
+          library_uuid: lib.uuid
+        })
+        |> elem(1)
+
+      contrib_file =
+        Storage.create_file(%{
+          original_file_name: "contrib-#{n}.png",
+          file_name: "contrib-#{n}.png",
+          file_path: "x/contrib-#{n}.png",
+          mime_type: "image/png",
+          file_type: "image",
+          ext: "png",
+          file_checksum: Ecto.UUID.generate(),
+          user_file_checksum: Ecto.UUID.generate(),
+          size: 1,
+          status: "active",
+          user_uuid: contributor.uuid,
+          folder_uuid: src.uuid,
+          library_uuid: lib.uuid
+        })
+        |> elem(1)
+
+      owner_path = Routes.path("/admin/media/my/#{lib.slug}?folder=#{src.uuid}")
+      shared_path = Routes.path("/admin/media/my/#{lib.uuid}?folder=#{src.uuid}")
+
+      # Owner (who lacks media.view_all!) has no Duplicate on /admin/media, then gets it on their own library.
+      {:ok, owner_view, _html} = live(log_in_user(conn, owner), Routes.path("/admin/media"))
+      refute page_allow_link(owner_view)
+
+      render_patch(owner_view, owner_path)
+      assert page_allow_link(owner_view)
+      assert has_element?(owner_view, @menu <> ~s([phx-value-file-uuid="#{owner_file.uuid}"]))
+
+      render_click(browser(owner_view), "prepare_link_file", %{"file-uuid" => owner_file.uuid})
+      render_click(browser(owner_view), "link_selected_to_folder", %{"folder-uuid" => dst.uuid})
+      assert links(owner_file) == [dst.uuid]
+
+      # Contributor can duplicate their own file, refused on owner's file.
+      {:ok, contrib_view, _html} = live(log_in_user(conn, contributor), shared_path)
+      assert page_allow_link(contrib_view)
+
+      render_click(browser(contrib_view), "prepare_link_file", %{
+        "file-uuid" => contrib_file.uuid
+      })
+
+      render_click(browser(contrib_view), "link_selected_to_folder", %{"folder-uuid" => dst.uuid})
+      assert links(contrib_file) == [dst.uuid]
+
+      log =
+        capture_log(fn ->
+          render_click(browser(contrib_view), "prepare_link_file", %{
+            "file-uuid" => owner_file.uuid
+          })
+        end)
+
+      assert log =~ "prepare_link_file refused"
+
+      # Viewer is readonly: no Duplicate control, forged events blocked.
+      {:ok, viewer_view, _html} = live(log_in_user(conn, viewer_user), shared_path)
+      assert file_card?(viewer_view, owner_file)
+      refute has_element?(viewer_view, @menu)
+
+      log =
+        capture_log(fn ->
+          render_click(browser(viewer_view), "prepare_link_file", %{
+            "file-uuid" => owner_file.uuid
+          })
+        end)
+
+      assert log =~ "blocked — component is readonly"
+    end
   end
 end

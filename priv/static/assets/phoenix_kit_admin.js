@@ -786,7 +786,9 @@
     updated() {
       this._fit();
       const before = this._before;
-      if (before && before.size !== this._paneSize()) this._rehome(before.home);
+      const after = this._paneSize();
+      this._lastSize = after;
+      if (before && before.size !== after) this._rehome(before.home);
     },
 
     _paneSize() {
@@ -797,25 +799,33 @@
     // Fresco follows its element but keeps the scale on a shrink, so a fitted
     // picture would be left cut off. Which canvases are at their opening view
     // is read before the pane changes — a patch, a drag of a resizable box
-    // (PkResizable), the window turning (its `resize` runs before Fresco's
-    // ResizeObserver) — and those are homed again after it; a zoomed-in one is
-    // left alone. A board rides on the same root with no pane: its view is
-    // the person's, so a turn leaves it where it is.
+    // (PkResizable), a window resize that turns or resizes the pane (its
+    // `resize` runs before Fresco's ResizeObserver) — and those are homed
+    // again after it; a zoomed-in one is left alone. A board rides on the same
+    // root with no pane: its view is the person's, so it is left where it is.
     _keepHome() {
       const self = this;
       const portrait = function() { return window.innerHeight >= window.innerWidth; };
       let wasPortrait = portrait();
+      this._lastSize = this._paneSize();
       const onResize = function() {
-        if (portrait() === wasPortrait) return;
-        wasPortrait = !wasPortrait;
-        if (self.el.querySelector("[data-viewer-pane]")) self._rehome(self._atHome());
+        const turned = portrait() !== wasPortrait;
+        wasPortrait = portrait();
+        const size = self._paneSize();
+        if (!size || (!turned && size === self._lastSize)) return;
+        self._lastSize = size;
+        self._rehome(self._atHome());
       };
       window.addEventListener("resize", onResize);
 
-      const box = this.el.closest && this.el.closest("[data-size-key]");
+      const box = this.el.closest &&
+        (this.el.closest('[phx-hook="PkResizable"]') || this.el.closest("[data-size-key]"));
       let home = [];
       const onStart = function() { home = self._atHome(); };
-      const onChange = function() { self._rehome(home); };
+      const onChange = function() {
+        self._lastSize = self._paneSize();
+        self._rehome(home);
+      };
       if (box) {
         box.addEventListener("pk:resizable-start", onStart);
         box.addEventListener("pk:resizable-change", onChange);
@@ -832,8 +842,10 @@
 
     // The canvases at their opening view. While a refit is waiting, the ones it
     // is for: the pane has changed under them and they no longer read as home.
+    // A board has no `[data-viewer-pane]`, so none of these triggers snap it.
     _atHome() {
       if (this._pending) return this._pending;
+      if (!this.el.querySelector("[data-viewer-pane]")) return [];
       return Array.prototype.map.call(
         this.el.querySelectorAll('[phx-hook="FrescoCanvas"]'),
         function(c) { return window.Fresco && window.Fresco.viewerFor(c.id); }
@@ -1027,9 +1039,20 @@
       return lines(field.value) !== lines(field.defaultValue);
     }
 
+    function unwatch(f) {
+      if (f && f._pkObserver) {
+        f._pkObserver.disconnect();
+        f._pkObserver = null;
+      }
+    }
+
     // The fields still on the page; the rest are let go.
     function fieldsOf(viewer) {
-      viewer._pkViewerFields = (viewer._pkViewerFields || []).filter(function(f) { return f.isConnected; });
+      viewer._pkViewerFields = (viewer._pkViewerFields || []).filter(function(f) {
+        if (f.isConnected) return true;
+        unwatch(f);
+        return false;
+      });
       return viewer._pkViewerFields;
     }
 
@@ -1052,6 +1075,7 @@
       var form = editor.closest("form[phx-submit]");
       if (!form || editor._pkObserver || typeof window.MutationObserver !== "function") return;
       editor._pkObserver = new window.MutationObserver(function(records) {
+        if (!editor.isConnected) { unwatch(editor); return; }
         var written = writtenField(records);
         if (!written) return;
         editor._pkMarkdown = written.value;
@@ -1101,11 +1125,21 @@
     }
 
     // Is the dialog holding the viewer the topmost one? The page cannot ask,
-    // but all outside the topmost modal is inert, so any point hits it.
+    // but all outside the topmost modal is inert, so a point inside the viewer
+    // (or the viewport center when unlaid-out) hits it.
     function onTop(viewer) {
       var host = viewer.closest("dialog");
       if (!host || typeof document.elementFromPoint !== "function") return false;
-      var hit = document.elementFromPoint(window.innerWidth / 2, window.innerHeight / 2);
+      var x = window.innerWidth / 2;
+      var y = window.innerHeight / 2;
+      if (typeof viewer.getBoundingClientRect === "function") {
+        var r = viewer.getBoundingClientRect();
+        if (r && r.width > 0 && r.height > 0) {
+          x = Math.max(0, Math.min(window.innerWidth - 1, r.left + r.width / 2));
+          y = Math.max(0, Math.min(window.innerHeight - 1, r.top + r.height / 2));
+        }
+      }
+      var hit = document.elementFromPoint(x, y);
       return !!hit && hit.closest("dialog") === host;
     }
 
@@ -1166,9 +1200,13 @@
       }
       // No question to show: refuse once, so the text is not lost unseen.
       var now = Date.now();
-      if (viewer._pkRefused && now - viewer._pkRefused < VIEWER_DISCARD_MS) {
-        viewer._pkRefused = 0;
-        return false;
+      if (viewer._pkRefused) {
+        var elapsed = now - viewer._pkRefused;
+        if (elapsed < VIEWER_ASK_ECHO_MS) return true;
+        if (elapsed < VIEWER_DISCARD_MS) {
+          viewer._pkRefused = 0;
+          return false;
+        }
       }
       viewer._pkRefused = now;
       nudge(viewer);
@@ -1219,6 +1257,7 @@
       var file = viewer.getAttribute("data-viewer-file");
       if (viewer._pkFile === file) return;
       if (viewer._pkFile !== undefined) {
+        (viewer._pkViewerFields || []).forEach(unwatch);
         viewer._pkViewerFields = [];
         viewer._pkPending = null;
         viewer._pkRefused = 0;
@@ -1226,6 +1265,16 @@
         dropClassLatch(viewer);
       }
       viewer._pkFile = file;
+    }
+
+    function teardown(el) {
+      var viewer = viewerOf(el);
+      if (!viewer) return;
+      (viewer._pkViewerFields || []).forEach(unwatch);
+      viewer._pkViewerFields = [];
+      viewer._pkPending = null;
+      viewer._pkRefused = 0;
+      closeAsk(viewer);
     }
 
     // The server saved this form: what it holds now is the saved value. The
@@ -1240,10 +1289,23 @@
       viewer._pkViewerFields = fieldsOf(viewer).filter(function(f) {
         if (!form.contains(f)) return true;
         f._pkEdited = false;
+        if (f.getAttribute && f.getAttribute("phx-hook") === "Leaf" && typeof f._pkMarkdown === "string") {
+          f.setAttribute("data-initial-markdown", f._pkMarkdown);
+        }
         return false;
       });
-      Array.prototype.forEach.call(form.querySelectorAll('input[type="text"], textarea'), function(f) {
-        if (f.defaultValue !== f.value) f.defaultValue = f.value;
+      Array.prototype.forEach.call(form.querySelectorAll("input, textarea, select"), function(f) {
+        var kind = String(f.type || "").toLowerCase();
+        if (["hidden", "submit", "button", "reset", "file"].indexOf(kind) !== -1) return;
+        if (kind === "checkbox" || kind === "radio") {
+          if (f.defaultChecked !== f.checked) f.defaultChecked = f.checked;
+        } else if (f.tagName === "SELECT") {
+          Array.prototype.forEach.call(f.options || [], function(o) {
+            if (o.defaultSelected !== o.selected) o.defaultSelected = o.selected;
+          });
+        } else if (f.defaultValue !== f.value) {
+          f.defaultValue = f.value;
+        }
       });
     }
 
@@ -1297,11 +1359,14 @@
       var viewer = control && viewerOf(control);
       if (!viewer) return;
       dropClassLatch(viewer);
-      // A link opened in a new tab or window leaves nothing behind.
-      if (control.tagName === "A" && (e.button || e.metaKey || e.ctrlKey || e.shiftKey)) return;
+      // A link opened in a new tab or window (or downloaded via Alt) leaves nothing behind.
+      if (control.tagName === "A" && (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) return;
       var name = control.getAttribute("data-pk-leaves");
       var again = function() {
-        var now = control.isConnected ? control : viewer.querySelector('[data-pk-leaves="' + name + '"]');
+        var now = control.isConnected ? control :
+          Array.prototype.find.call(viewer.querySelectorAll("[data-pk-leaves]"), function(el) {
+            return el.getAttribute("data-pk-leaves") === name;
+          });
         if (now) now.click();
       };
       var drops = control.getAttribute("data-pk-drops");
@@ -1327,7 +1392,8 @@
       menuOpen: menuOpen,
       dialogAbove: dialogAbove,
       keyElsewhere: keyElsewhere,
-      sync: sync
+      sync: sync,
+      teardown: teardown
     };
   })();
   window.__pkViewerGuard = viewerGuard;
@@ -1449,13 +1515,6 @@
         const box = el.querySelector(".modal-box");
         if (box) box.style.backgroundColor = "";
 
-        // The size the person gave the viewer (PkResizable keeps it), on the
-        // stand-in's box too, before it shows — or opening would jump from
-        // the default to it. Read on every open: it may have changed or been
-        // reset since.
-        const resizable = window.PhoenixKitInternals && window.PhoenixKitInternals.resizable;
-        if (resizable && box) resizable.apply(box, resizable.read(box));
-
         shown.setAttribute("src", src);
         shown.className = shown.dataset.baseClass +
           " " + (rotationClass || "");
@@ -1471,17 +1530,18 @@
         // square in the column. The flex centring keeps it centred, and
         // the rotation turns about its own centre.
         //
-        // Shown FIRST, measured second: the stand-in rests at
-        // `display:none`, and a frame inside a hidden element measures
-        // 0 × 0 — so measuring before the reveal skipped the fit on every
-        // open from the grid, which is the case this exists for. The read
-        // forces one layout and nothing paints in between. The box is
-        // cleared before it is measured, so a frame that cannot be
-        // measured falls back to the class-driven size rather than keeping
-        // the previous picture's.
+        // Shown FIRST, sized & measured second: the stand-in rests at
+        // `display:none`, where a frame measures 0 × 0 and `marginTop` on a
+        // portrait box is not resolved to pixels yet. Nothing paints in the
+        // same synchronous turn, so applying the kept size right after reveal
+        // gives `PK_RESIZABLE.bounded` the real margin and `frame` the real
+        // box before the rotated-image fit reads it.
         shown.style.width = "";
         shown.style.height = "";
         el.style.display = "";
+
+        const resizable = window.PhoenixKitInternals && window.PhoenixKitInternals.resizable;
+        if (resizable && box) resizable.apply(box, resizable.read(box));
 
         var quarter = /rotate-(90|270)/.test(rotationClass || "");
         var frame = shown.parentNode;
@@ -1936,14 +1996,17 @@
         if (e.key !== "Escape" && (document.querySelector && document.querySelector("[data-removal-state]"))) return;
         // Nor when they are another dialog's.
         if (e.key !== "Escape" && guard && guard.keyElsewhere(self.el, e.target)) return;
-        if (e.key === "Escape" && self.el.hasAttribute && self.el.hasAttribute("popover")) {
+        if (e.key === "Escape" && (
+          (self.el.hasAttribute && self.el.hasAttribute("popover")) ||
+          (self.el.closest && self.el.closest("dialog"))
+        )) {
           if (guard ? guard.keyElsewhere(self.el, e.target) : dialogAbove(self.el)) return;
-          // A picker's viewer is the top layer, so Escape closes the viewer
-          // alone. The host <dialog> holding the picker would take the same
+          // A viewer in a popover (picker) or inside a host <dialog> owns
+          // Escape while it is open. The host <dialog> would take the same
           // key as its own close request; cancelling the keydown cancels
           // that request (the dialog gets no `cancel`), and so does an
           // Escape typed in a field of the viewer, which closes nothing.
-          // Any other viewer leaves the key to the page, as it always did.
+          // A standalone viewer leaves the key to the page, as it always did.
           e.preventDefault();
         }
         // An open menu's Escape closes the menu alone, with text to lose.
@@ -1974,9 +2037,9 @@
           self.pushEventTo(self.el, "viewer_keydown", { key: key });
         };
         if (guard && key === "Escape") {
-          // A dialog opened over the viewer takes this Escape; the typed
-          // text under it is not given up for that.
-          if (guard.unsaved(self.el) && guard.keyElsewhere(self.el, e.target)) return;
+          // A dialog opened over the viewer takes this Escape, whether or not
+          // anything was typed under it.
+          if (guard.keyElsewhere(self.el, e.target)) return;
           // Stopped here, it goes no further: a window binding around the
           // viewer would close what holds it, text and all.
           if (guard.stopEscape(self.el, send)) { e.preventDefault(); e.stopPropagation(); return; }
@@ -2039,6 +2102,7 @@
         this._cancelWarm();
         this._cancelWarm = null;
       }
+      if (window.__pkViewerGuard) window.__pkViewerGuard.teardown(this.el);
     }
   };
 
@@ -2095,7 +2159,7 @@
         const owner = t && typeof t.closest === "function" ? t.closest("dialog") : null;
         if (owner && owner !== self.el) return;
         // Pressed nowhere (<body>) with another dialog over the lightbox: its key.
-        if (!owner && guard.dialogAbove(self.el)) return;
+        if (!owner && guard.keyElsewhere(self.el, t)) return;
         if (!guard.unsaved(self.el) && !guard.answeredJustNow(self.el)) return;
         e.preventDefault();
         // An open menu's: no close request, and its window binding hears it.
@@ -2133,24 +2197,43 @@
         step();
       };
 
+      this.el._pkRefuseUnsaved = function() {
+        const guard = window.__pkViewerGuard;
+        return !!(guard && (guard.asking(self.el) || guard.stopEscape(self.el, close)));
+      };
+
       this.el.addEventListener("cancel", self._onCancel);
       this.el.addEventListener("keydown", self._onKey);
       document.addEventListener("keydown", self._onEscape);
       if (window.__pkViewerGuard) window.__pkViewerGuard.sync(this.el);
     },
-    // Re-assert open state after LiveView patches children (e.g. prev/next step).
-    // The <dialog> opening tag has only stable attrs so morphdom rarely touches it,
-    // but this guard mirrors PkDialog._sync and removes the asymmetry between the
-    // two hooks.
+    // Re-assert open state after LiveView patches the <dialog> (e.g. a step
+    // updating `data-viewer-file` strips the browser-added `open` attribute).
+    // Check `:modal` first — mirroring PkDialog._sync — so we restore `open`
+    // without calling `showModal()` on an already-modal dialog (which throws
+    // InvalidStateError or re-raises the lightbox above its close-ask dialog).
     updated() {
-      if (!this.el.open && typeof this.el.showModal === "function") this.el.showModal();
       if (window.__pkViewerGuard) window.__pkViewerGuard.sync(this.el);
+      var isModal = false;
+      try { isModal = this.el.matches(":modal"); } catch (_e) { isModal = !!this.el.open; }
+      if (isModal) {
+        if (!this.el.open) this.el.setAttribute("open", "");
+      } else if (typeof this.el.showModal === "function") {
+        this.el.showModal();
+      }
     },
     destroyed() {
       if (this._onCancel) this.el.removeEventListener("cancel", this._onCancel);
       if (this._onKey) this.el.removeEventListener("keydown", this._onKey);
       if (this._onEscape) document.removeEventListener("keydown", this._onEscape);
-      if (this.el.open) this.el.close();
+      delete this.el._pkRefuseUnsaved;
+      if (window.__pkViewerGuard) window.__pkViewerGuard.teardown(this.el);
+      var isModal = false;
+      try { isModal = this.el.matches(":modal"); } catch (_e) { isModal = !!this.el.open; }
+      if (isModal) {
+        if (!this.el.open) this.el.setAttribute("open", "");
+        this.el.close();
+      }
     }
   };
 

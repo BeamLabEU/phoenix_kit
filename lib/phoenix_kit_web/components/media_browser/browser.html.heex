@@ -770,6 +770,7 @@
                  only in a scoped browser, where it is the scope folder. --%>
           <li :if={@move_action != :link or is_binary(@scope_folder_id)}>
             <button
+              type="button"
               phx-click={
                 if @move_action == :link,
                   do: "link_selected_to_folder",
@@ -819,7 +820,13 @@
       <:actions>
         <%!-- Focus starts here, not on the first folder: a stray Enter must
              not move or link anything. --%>
-        <button autofocus phx-click="close_move_modal" phx-target={@myself} class="btn btn-ghost">
+        <button
+          type="button"
+          autofocus
+          phx-click="close_move_modal"
+          phx-target={@myself}
+          class="btn btn-ghost"
+        >
           {gettext("Cancel")}
         </button>
       </:actions>
@@ -1012,7 +1019,7 @@
         <%!-- every host's compiled CSS.                                      --%>
         <div
           data-pane="sidebar"
-          class="flex-[3] lg:landscape:min-w-[280px] lg:landscape:max-w-[26rem] lg:portrait:flex-initial lg:portrait:max-h-[32vh] lg:portrait:[[data-pk-resized=tall]_&]:flex-[1_1_10rem] lg:portrait:[[data-pk-resized=tall]_&]:min-h-[10rem] lg:portrait:[[data-pk-resized=tall]_&]:max-h-none bg-base-100 p-4 space-y-3"
+          class="flex-[3] lg:landscape:min-w-[280px] lg:landscape:max-w-[26rem] lg:[[data-size-key]_&]:mr-1.5 lg:portrait:flex-initial lg:portrait:max-h-[32vh] lg:portrait:[[data-pk-resized=tall]_&]:flex-[1_1_10rem] lg:portrait:[[data-pk-resized=tall]_&]:min-h-[10rem] lg:portrait:[[data-pk-resized=tall]_&]:max-h-none bg-base-100 p-4 space-y-3"
           style="display:none"
         >
           <div class="skeleton h-4" style="width: 70%"></div>

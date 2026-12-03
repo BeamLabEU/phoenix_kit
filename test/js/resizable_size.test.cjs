@@ -19,7 +19,7 @@ function setup(opts) {
   env.window.innerHeight = o.height;
   env.window.localStorage.getItem = (k) => {
     const size =
-      k === "pk:resizable:media-viewer" ? o.stored : k === "pk:resizable:media-viewer:portrait" ? o.storedPortrait : null;
+      k === "pk:resizable:pk:media-viewer" ? o.stored : k === "pk:resizable:pk:media-viewer:portrait" ? o.storedPortrait : null;
     return size ? JSON.stringify(size) : null;
   };
   env.window.getComputedStyle = () => ({ marginTop: (o.marginTop || 0) + "px" });
@@ -29,7 +29,7 @@ function setup(opts) {
 function box(extra) {
   const attrs = Object.assign(
     {
-      "data-size-key": "media-viewer",
+      "data-size-key": "pk:media-viewer",
       "data-min-width": "640",
       "data-min-height": "420",
       "data-min-viewport": "64rem",

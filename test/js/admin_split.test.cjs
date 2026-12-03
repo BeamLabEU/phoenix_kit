@@ -264,8 +264,9 @@ test("a size budget keeps the public file public", () => {
   // -> 428 (the viewer resize, ~3.0 KB with its notes: the size helper the hook
   // shares with the media viewer's instant stand-in, PkResizable's opt-ins
   // (minimum viewport, `!important`, a portrait box hung from its top with its
-  // own kept size, the click after a drag) and its resize events. Together with
-  // Auto pagination that is 433 781 B, so 428 KiB = 438 272 B leaves ~4.5 KB).
+  // own kept size, the click after a drag) and its resize events, plus the
+  // PR #1084-#1087 review fixes. Together with Auto pagination that is
+  // ~435 300 B, so 428 KiB = 438 272 B leaves ~3.0 KB).
   assert.ok(publicBytes < 428 * 1024, "phoenix_kit.js is " + publicBytes + " bytes");
   assert.ok(adminBytes > publicBytes / 2, "the admin file is where the weight went");
 });

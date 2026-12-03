@@ -136,11 +136,18 @@ defmodule PhoenixKitWeb.Live.Users.MediaPageSizeTest do
       assert listed(view) == range(files, 21, 40)
     end
 
-    test "a size picked by hand ignores the URL's", %{conn: conn, user: user} do
+    test "a size picked by hand translates the URL's page by first item", %{
+      conn: conn,
+      user: user
+    } do
       files = files!(user, 60)
       ViewPrefs.put(user.uuid, "media", %{"page_size" => 25})
 
-      assert listed(visit(conn, "?page=2&per_page=10")) == range(files, 26, 50)
+      # Page 2 at 10/page starts at file 11 -> page 1 at 25/page.
+      assert listed(visit(conn, "?page=2&per_page=10")) == range(files, 1, 25)
+      # Page 4 at 10/page starts at file 31 -> page 2 at 25/page.
+      assert listed(visit(conn, "?page=4&per_page=10")) == range(files, 26, 50)
+      # Non-numeric per_page falls back to the viewer's own page 2.
       assert listed(visit(conn, "?page=2&per_page=auto")) == range(files, 26, 50)
     end
 
@@ -156,12 +163,21 @@ defmodule PhoenixKitWeb.Live.Users.MediaPageSizeTest do
       assert listed(visit(conn, "?page=2&per_page[a]=1")) == range(files, 51, 60)
     end
 
-    test "a page past the end shows the last page", %{conn: conn, user: user} do
+    test "a page past the end shows the last page and replaces the URL", %{conn: conn, user: user} do
       files = files!(user, 60)
       view = visit(conn, "?page=99&per_page=25")
 
       assert listed(view) == range(files, 51, 60)
       assert render(view) =~ "Showing 51 to 60 of 60 files"
+      assert query(view) == %{"page" => "3", "per_page" => "25"}
+    end
+
+    test "a page past the end in an empty folder clamps to page 1 and replaces the URL",
+         %{conn: conn} do
+      view = visit(conn, "?page=99&per_page=25")
+
+      assert listed(view) == []
+      assert query(view) == %{}
     end
 
     test "a viewer opened on a later page keeps the size in the URL",
@@ -199,16 +215,38 @@ defmodule PhoenixKitWeb.Live.Users.MediaPageSizeTest do
       assert query(view) == %{"page" => "2", "per_page" => "18"}
     end
 
-    test "a re-measure keeps the open viewer and its ?file=", %{conn: conn, user: user} do
+    test "a re-measure keeps the open viewer anchored on its file and refreshes viewer siblings",
+         %{conn: conn, user: user} do
       files = files!(user, 60)
-      file = Enum.at(files, 10)
-      view = visit(conn, "?page=2&per_page=10&file=#{file.uuid}")
+      # File 18 is late on page 1 at 20/page; shrinking to 10/page should move
+      # to page 2 (files 11..20) instead of pushing file 18 off page 1.
+      file18 = Enum.at(files, 17)
+      file19 = Enum.at(files, 18)
+      view = visit(conn, "?page=1&per_page=20&file=#{file18.uuid}")
       assert has_element?(view, "#media-browser-viewer-modal")
 
-      measure(view, 25)
+      measure(view, 10)
 
-      assert query(view) == %{"file" => file.uuid}
+      assert query(view) == %{"page" => "2", "per_page" => "10", "file" => file18.uuid}
+      assert listed(view) == range(files, 11, 20)
       assert has_element?(view, "#media-browser-viewer-modal")
+
+      # Stepping next uses the refreshed page 2 siblings (reaches file 19).
+      event(view, "#media-browser-viewer-modal", "viewer_keydown", %{"key" => "ArrowRight"})
+      assert query(view) == %{"page" => "2", "per_page" => "10", "file" => file19.uuid}
+    end
+
+    test "invalid change_per_page params do not reset auto_measured", %{conn: conn, user: user} do
+      files = files!(user, 60)
+      view = visit(conn)
+      measure(view, 20)
+
+      # Bogus non-auto event must not clear auto_measured.
+      event(view, "#media-browser", "change_per_page", %{"per_page" => "lots"})
+
+      # Back to an older URL still translates to the screen's measured 20/page.
+      render_patch(view, @media_path <> "?page=4&per_page=10")
+      assert listed(view) == range(files, 21, 40)
     end
 
     test "a size picked by hand lists from page 1, in the URL too", %{conn: conn, user: user} do

@@ -45,6 +45,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowserLinkTest do
     def render(assigns) do
       ~H"""
       <div>
+        <div id="host-flash">{@flash |> Map.values() |> Enum.join(" ")}</div>
         <.live_component
           module={MediaBrowser}
           id="files"
@@ -153,22 +154,14 @@ defmodule PhoenixKitWeb.Components.MediaBrowserLinkTest do
   defp hook(view, event, params \\ %{}),
     do: view |> element("#files") |> render_hook(event, params)
 
-  # The browser's flash (a component's `put_flash` is held in its own assigns).
+  # Read the flash as the host page actually renders it.
   defp flash(view) do
-    {components, _, _} = :sys.get_state(view.pid).components
-
-    components
-    |> Map.values()
-    |> Enum.find_value("", fn
-      {MediaBrowser, _id, assigns, _private, _prints} ->
-        assigns.flash |> Map.values() |> Enum.join(" ")
-
-      {MediaBrowser, assigns, _private, _prints} ->
-        assigns.flash |> Map.values() |> Enum.join(" ")
-
-      _ ->
-        nil
-    end)
+    view
+    |> render()
+    |> LazyHTML.from_fragment()
+    |> LazyHTML.query("#host-flash")
+    |> LazyHTML.text()
+    |> String.trim()
   end
 
   defp other_user! do
@@ -748,6 +741,23 @@ defmodule PhoenixKitWeb.Components.MediaBrowserLinkTest do
       refute has_element?(view, "#files-move-no-folders")
     end
 
+    test "a scoped browser with no subfolders still offers the scope folder and hides the notice",
+         %{conn: conn} = ctx do
+      empty_scope = folder!("EmptyScope")
+      a = file!(empty_scope)
+      view = open(conn, %{ctx | scope: empty_scope}, %{allow_link: true})
+
+      hook(view, "prepare_link_file", %{"file-uuid" => a.uuid})
+
+      assert has_element?(view, "#files-move-modal")
+      refute has_element?(view, "#files-move-no-folders")
+
+      assert has_element?(
+               view,
+               ~s(#files-move-modal button[phx-click="link_selected_to_folder"][phx-value-folder-uuid=""])
+             )
+    end
+
     test "a picker's Move opens it too", %{conn: conn} = ctx do
       a = file!(ctx.scope)
       view = open(conn, ctx, %{picker: true})
@@ -848,17 +858,17 @@ defmodule PhoenixKitWeb.Components.MediaBrowserLinkTest do
     end
 
     test "a contributor's selection holding someone else's file", %{conn: conn} = ctx do
-      view = open(conn, ctx, %{allow_link: true, own_files_only: ctx.user.uuid})
-      # "Select all" names no file, so it is how someone else's gets into a
-      # contributor's selection: a click on it is refused.
-      hook(view, "toggle_select_mode")
-      hook(view, "select_all")
-      assert MapSet.size(browser_assign(view, :selected_files)) == 2
-
       for {open_event, commit} <- [
             {"show_link_modal", "link_selected_to_folder"},
             {"show_move_modal", "move_selected_to_folder"}
           ] do
+        view = open(conn, ctx, %{allow_link: true, own_files_only: ctx.user.uuid})
+        # "Select all" names no file, so it is how someone else's gets into a
+        # contributor's selection: a click on it is refused.
+        hook(view, "toggle_select_mode")
+        hook(view, "select_all")
+        assert MapSet.size(browser_assign(view, :selected_files)) == 2
+
         hook(view, open_event)
         assert browser_assign(view, :show_move_modal)
 
@@ -908,6 +918,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowserLinkTest do
       end)
 
       refute browser_assign(view, :show_move_modal)
+      assert flash(view) == "Folder not found"
       assert links(ctx.mine) == []
     end
 
@@ -950,6 +961,44 @@ defmodule PhoenixKitWeb.Components.MediaBrowserLinkTest do
       refute browser_assign(view, :show_move_modal)
       assert flash(view) == "That action is not available."
       assert links(ctx.mine) == []
+    end
+
+    test "folder_actions switched off while the dialog is open", %{conn: conn} = ctx do
+      for {open_event, commit} <- [
+            {"prepare_link_file", "link_selected_to_folder"},
+            {"prepare_move_file", "move_selected_to_folder"}
+          ] do
+        view = open(conn, ctx, %{allow_link: true})
+        hook(view, open_event, %{"file-uuid" => ctx.mine.uuid})
+        host_opts(view, %{allow_link: true, folder_actions: false})
+        assert browser_assign(view, :show_move_modal)
+
+        log = capture_log(fn -> hook(view, commit, %{"folder-uuid" => ctx.alpha.uuid}) end)
+
+        assert log =~ "#{commit} refused — folder actions are off"
+        refute browser_assign(view, :show_move_modal)
+        assert flash(view) == "That action is not available."
+      end
+
+      assert links(ctx.mine) == []
+      assert home(ctx.mine) == ctx.scope.uuid
+    end
+
+    test "access to the library removed while the dialog is open: Cancel still dismisses it",
+         %{conn: conn} = ctx do
+      shared = shared_library!(ctx.user)
+      view = open(conn, %{ctx | scope: %{uuid: nil}}, shared.opts)
+      hook(view, "prepare_link_file", %{"file-uuid" => shared.file.uuid})
+      assert browser_assign(view, :show_move_modal)
+
+      :ok = Libraries.remove_member(shared.owner_scope, shared.library, ctx.user.uuid)
+
+      hook(view, "close_move_modal")
+
+      refute browser_assign(view, :show_move_modal)
+      refute has_element?(view, "#files-move-modal")
+      assert browser_assign(view, :move_action) == :move
+      assert flash(view) == ""
     end
 
     test "access to the library removed while the dialog is open", %{conn: conn} = ctx do

@@ -3663,6 +3663,8 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
   function guardedInput(dialog, target) {
     if (!dialog || !target || typeof target.closest !== "function") return false;
     if (target.closest("dialog") !== dialog) return false;
+    const ownGuard = target.closest("[data-close-guard]");
+    if (ownGuard && ownGuard !== dialog) return false;
     if (target.type === "search" || target.closest("form[role=search]")) return false;
     return !!target.closest("form[phx-submit]");
   }
@@ -3670,7 +3672,7 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
   // The wider notion behind `data-close-guard="ask"`: an input or change
   // event from ANY field of THIS dialog — in a submittable form, a
   // `phx-change`-only one, or none — except a search field. Not a nested
-  // dialog's fields: that dialog guards itself.
+  // dialog's or viewer's fields: those guard themselves.
   // Whether an input event is the person's doing: the browser's own, or the
   // one a search picker sends for the value a click on its list just chose.
   function byPerson(e) {
@@ -3683,6 +3685,8 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     // reports a typed or picked date with, on its value field.
     if (trusted === false && !(target.dataset && "dateValue" in target.dataset)) return false;
     if (target.closest("dialog") !== dialog) return false;
+    const ownGuard = target.closest("[data-close-guard]");
+    if (ownGuard && ownGuard !== dialog) return false;
     if (target.type === "search" || target.closest("form[role=search]")) return false;
     const tag = target.tagName;
     return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable === true;
@@ -4607,7 +4611,11 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     props: ["width", "max-width", "height", "max-height"],
     wide: function(el) {
       const min = el.getAttribute("data-min-viewport") || "";
-      if (/rem$/.test(min)) return window.matchMedia("(min-width: " + min + ")").matches;
+      if (/rem$/.test(min)) {
+        return typeof window.matchMedia === "function"
+          ? window.matchMedia("(min-width: " + min + ")").matches
+          : window.innerWidth >= parseFloat(min) * 16;
+      }
       return window.innerWidth >= (parseInt(min, 10) || 640);
     },
     hung: function(el) {
@@ -4623,10 +4631,9 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
         const raw = key && window.localStorage.getItem(key);
         const size = raw ? JSON.parse(raw) : null;
         if (!size || typeof size !== "object") return null;
-        return {
-          w: typeof size.w === "number" ? size.w : undefined,
-          h: typeof size.h === "number" ? size.h : undefined
-        };
+        const w = typeof size.w === "number" && isFinite(size.w) && size.w > 0 ? size.w : undefined;
+        const h = typeof size.h === "number" && isFinite(size.h) && size.h > 0 ? size.h : undefined;
+        return w !== undefined || h !== undefined ? { w: w, h: h } : null;
       } catch (_e) { return null; }
     },
     // Within the box's minimum and the viewport less the margin.
@@ -4645,7 +4652,7 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     // Inline styles, removed when nothing is kept or the window is narrow.
     apply: function(el, size) {
       const style = el.style;
-      if (!PK_RESIZABLE.wide(el) || !size) {
+      if (!PK_RESIZABLE.wide(el) || !size || (size.w === undefined && size.h === undefined)) {
         if (el.dataset.pkResized) {
           PK_RESIZABLE.props.forEach(function(p) { style.removeProperty(p); });
           delete el.dataset.pkResized;
@@ -4697,6 +4704,7 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
           y: e.clientY,
           w: rect.width,
           h: rect.height,
+          prevSize: self._size ? { w: self._size.w, h: self._size.h } : null,
           id: e.pointerId,
           grip: grip,
           previousUserSelect: document.documentElement.style.userSelect,
@@ -4742,7 +4750,7 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
         self._end();
       };
       this._onDblClick = function(e) {
-        if (!ownGrip(e)) return;
+        if (!ownGrip(e) || !self._size) return;
         self._announce("start");
         self._size = null;
         self._write();
@@ -4750,13 +4758,16 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
         self._announce("change");
       };
       this._onWindowResize = function() {
-        // Turned: drop a drag, read this side's size.
+        // Turned or narrowed below viewport floor: drop a drag; on turn read this side's size.
         const hung = PK_RESIZABLE.hung(el);
         if (hung !== self._hung) {
           if (self._drag) self._drag.moved = false;
           self._end();
           self._hung = hung;
           self._size = PK_RESIZABLE.read(el);
+        } else if (self._drag && !PK_RESIZABLE.wide(el)) {
+          self._drag.moved = false;
+          self._end();
         }
         self._apply();
       };
@@ -4773,6 +4784,7 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     updated() { this._apply(); },
     destroyed() {
       window.removeEventListener("resize", this._onWindowResize);
+      if (this._dropSwallow) this._dropSwallow();
       this._end();
     },
     // Ends a drag. A press that never moved past the threshold changes and
@@ -4785,26 +4797,43 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       document.documentElement.style.userSelect = d.previousUserSelect;
       if (!d.moved) return;
       // Hung, the content may hold the box taller than the pull (0: removed).
-      if (d.hung && d.ay) this._size.h = Math.round(this.el.getBoundingClientRect().height) || this._size.h;
+      // A pull that changed nothing on screen must not clobber what was kept.
+      if (d.hung && d.ay) {
+        const renderedH = Math.round(this.el.getBoundingClientRect().height);
+        if (renderedH && renderedH === Math.round(d.h)) {
+          this._size.h = d.prevSize ? d.prevSize.h : undefined;
+        } else {
+          this._size.h = renderedH || this._size.h;
+        }
+      }
+      if (this._size && this._size.w === undefined && this._size.h === undefined) this._size = null;
       this._size = PK_RESIZABLE.bounded(this.el, this._size);
-      this._write();
+      const unchanged =
+        (!this._size && !d.prevSize) ||
+        (this._size && d.prevSize && this._size.w === d.prevSize.w && this._size.h === d.prevSize.h);
+      if (!unchanged) this._write();
       this._apply();
     },
     _announce(phase) {
       if (this.el.dispatchEvent) this.el.dispatchEvent(new CustomEvent("pk:resizable-" + phase));
     },
-    // Gone after 0 ms or at the next press (a busy page serves input first).
+    // Gone after the first click, after 0 ms, or at the next press.
     _swallowClick() {
+      if (this._dropSwallow) this._dropSwallow();
+      const self = this;
+      let timer = null;
       const swallow = function(e) {
         e.stopPropagation();
         e.preventDefault();
+        drop();
       };
-      let timer = null;
       const drop = function() {
         window.removeEventListener("click", swallow, true);
         window.removeEventListener("pointerdown", drop, true);
         clearTimeout(timer);
+        if (self._dropSwallow === drop) self._dropSwallow = null;
       };
+      this._dropSwallow = drop;
       window.addEventListener("click", swallow, true);
       window.addEventListener("pointerdown", drop, true);
       timer = setTimeout(drop, 0);
@@ -5499,8 +5528,8 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
   // While `data-auto="true"`, measures what fits and pushes `data-event` when
   // the answer changed: the largest of `data-options` that the rows of the
   // table `data-table-id` allow, or, with `data-fit="grid"`, the tiles or
-  // rows as counted (`gridSize`). It measures on mount, resize, reconnect and
-  // a patch of the select.
+  // rows as counted (`gridSize`). It measures on mount, resize, reconnect,
+  // scroll-area width change, footer growth, and a patch of the select.
   // ---------------------------------------------------------------------------
 
   // Pure: the option that fits `rows` rows, clamped into the option range.
@@ -5586,8 +5615,8 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       const height = box ? Math.min(box.clientHeight, window.innerHeight) : window.innerHeight;
       const padBottom = box ? parseFloat(getComputedStyle(box).paddingBottom) || 0 : 0;
       const gridRect = grid.getBoundingClientRect();
-      // Hidden (a closed tab, display: none): nothing to measure.
-      if (!(height > 0) || !(gridRect.width > 0)) return null;
+      // Hidden (a closed tab, display: none, or unpainted rows): nothing to measure.
+      if (!(height > 0) || !(gridRect.width > 0) || !(tileHeight > 0)) return null;
       // Where the grid starts with the area scrolled to the top.
       const top = grid.dataset.fitScreen === undefined ? gridRect.top - boxTop + scrolled : 0;
       const bar = document.getElementById(this.el.id.replace(/-per-page$/, ""));

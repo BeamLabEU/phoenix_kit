@@ -212,10 +212,11 @@ test("reads a kept size when it is put on the page, and applies it clamped to th
 });
 
 test("a kept size that is not a size is ignored", () => {
-  for (const stored of ["{not json", "null", "5", JSON.stringify({ w: "wide" }), JSON.stringify({ w: "800", h: "500" })]) {
+  for (const stored of ["{not json", "null", "5", "{}", JSON.stringify({ w: 0 }), JSON.stringify({ w: "wide" }), JSON.stringify({ w: "800", h: "500" })]) {
     const p = page({ stored });
     p.mount();
     assert.deepStrictEqual(p.props, {}, String(stored));
+    assert.strictEqual(p.el.dataset.pkResized, undefined, String(stored));
   }
 });
 
@@ -809,3 +810,64 @@ for (const [after, from, to, kept, gone] of [
     assert.strictEqual(copy.props[kept], p.props[kept], "the size the viewer's own box has");
   });
 }
+
+test("portrait: a no-op drag up against the content minimum leaves stored height untouched", () => {
+  // With a smaller stored height held open by tall content (800px on screen):
+  const held = portrait({ boxH: 800, contentMin: 800, storedPortrait: { h: 500 } });
+  held.mount();
+  held.drag("s", [500, 900], [500, 600]);
+  assert.deepStrictEqual(held.kept(":portrait"), { h: 500 });
+  assert.deepStrictEqual(held.writes, []);
+
+  // With nothing stored yet:
+  const fresh = portrait({ boxH: 800, contentMin: 800 });
+  fresh.mount();
+  fresh.drag("s", [500, 900], [500, 600]);
+  assert.strictEqual(fresh.kept(":portrait"), null);
+  assert.strictEqual(fresh.el.dataset.pkResized, undefined);
+  assert.deepStrictEqual(fresh.writes, []);
+});
+
+test("swallowClick drops itself after the first click and on destroyed", () => {
+  const p = page({ attrs: VIEWER });
+  const cx = p.mount();
+  p.drag("e", [900, 300], [950, 300]);
+  assert.strictEqual(typeof p.winCapture.click, "function");
+  let stopped = 0;
+  p.winCapture.click({ stopPropagation() { stopped++; }, preventDefault() {} });
+  assert.strictEqual(stopped, 1);
+  assert.strictEqual(p.winCapture.click, undefined, "dropped immediately after swallowing one click");
+
+  p.drag("e", [950, 300], [980, 300]);
+  assert.strictEqual(typeof p.winCapture.click, "function");
+  p.hook.destroyed.call(cx);
+  assert.strictEqual(p.winCapture.click, undefined, "dropped on destroyed");
+});
+
+test("double-clicking an already unresized grip announces nothing and writes nothing", () => {
+  const p = page();
+  p.mount();
+  p.dbl("e");
+  assert.deepStrictEqual(p.events, []);
+  assert.deepStrictEqual(p.writes, []);
+});
+
+test("narrowing below data-min-viewport cancels an active drag without writing", () => {
+  const p = page({ width: 1280, attrs: VIEWER });
+  p.mount();
+  p.down("e", 900, 300);
+  p.move(950, 300);
+  p.window.innerWidth = 800;
+  p.winListeners.resize();
+  assert.strictEqual(p.root.userSelect, "");
+  assert.deepStrictEqual(p.props, {});
+  assert.deepStrictEqual(p.writes, []);
+});
+
+test("wide() falls back to innerWidth when window.matchMedia is absent", () => {
+  const p = page({ width: 1024, attrs: VIEWER });
+  delete p.window.matchMedia;
+  assert.strictEqual(p.sizing.wide(p.el), true);
+  p.window.innerWidth = 1023;
+  assert.strictEqual(p.sizing.wide(p.el), false);
+});

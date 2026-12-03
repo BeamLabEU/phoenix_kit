@@ -1738,3 +1738,163 @@ test("line endings alone are not a change", () => {
   type(p, v.editBody, "a\nb");
   assert.equal(p.guard.unsaved(v.viewer), false);
 });
+
+// ── Review fixes: stacked lightbox, nested dialogs, lifecycle & hit-test ──
+
+test("lightbox updated(): restores stripped open attr without re-calling showModal and still syncs", () => {
+  const p = boot();
+  const l = lightbox(p);
+  type(p, l.comment, "draft");
+  let showCalls = 0;
+  l.viewer.showModal = () => { showCalls++; throw new Error("InvalidStateError"); };
+  // Simulate LiveView morphdom stripping `open` when `data-viewer-file` changes
+  l.viewer.removeAttribute("open");
+  l.viewer.setAttribute("data-viewer-file", "u2");
+  assert.doesNotThrow(() => l.hook.updated());
+  assert.equal(showCalls, 0, "already :modal — must not call showModal()");
+  assert.equal(l.viewer.hasAttribute("open"), true, "open attribute restored");
+  assert.equal(p.guard.unsaved(l.viewer), false, "guard.sync still ran for the new file");
+});
+
+test("lightbox stacked over an earlier dialog: Escape from <body> still asks", () => {
+  const p = boot();
+  const earlier = p.root.append(p.el("dialog", { id: "earlier" }));
+  earlier.showModal();
+  const l = lightbox(p);
+  type(p, l.comment, "draft");
+  blur(p);
+  const e = press(p, "Escape", p.root);
+  assert.equal(e.defaultPrevented, true);
+  assert.equal(l.ask.modal, true, "lightbox is on top, so Escape from <body> asks");
+  assert.deepEqual(l.pushed, []);
+});
+
+test("non-picker viewer with nothing typed: Escape in an upper dialog does not close the viewer underneath", () => {
+  const { v, p, pushed } = setup();
+  const over = p.root.append(p.el("dialog", { id: "confirm" }));
+  over.showModal();
+  press(p, "Escape", over);
+  press(p, "Escape", p.root);
+  assert.deepEqual(pushed, []);
+});
+
+test("non-picker viewer inside a host dialog: Escape is prevented from leaking to the host", () => {
+  const { v, p, pushed } = stackedViewer({ picker: false });
+  // Untouched: closes the viewer alone, preventing the host dialog's Escape close.
+  const e1 = press(p, "Escape", v.close);
+  assert.equal(e1.defaultPrevented, true);
+  assert.deepEqual(pushed, [["viewer_keydown", "Escape"]]);
+
+  // Focused in a text field with unsaved text: prevents leaking Escape to host.
+  type(p, v.comment, "draft");
+  const e2 = press(p, "Escape", v.comment);
+  assert.equal(e2.defaultPrevented, true);
+  assert.equal(v.ask.shown, undefined);
+  assert.deepEqual(pushed, [["viewer_keydown", "Escape"]]);
+});
+
+test("lightbox exposes _pkRefuseUnsaved for a nested PkDialog host and removes it on destroy", () => {
+  const p = boot();
+  const l = lightbox(p);
+  assert.equal(typeof l.viewer._pkRefuseUnsaved, "function");
+  assert.equal(l.viewer._pkRefuseUnsaved(), false);
+  type(p, l.comment, "draft");
+  assert.equal(l.viewer._pkRefuseUnsaved(), true);
+  assert.equal(l.ask.modal, true);
+  l.hook.destroyed();
+  assert.equal(l.viewer._pkRefuseUnsaved, undefined);
+});
+
+test("saved() re-baselines checkbox, select, and implicit-type input controls", () => {
+  const { v, p } = setup();
+  const cb = v.metaForm.append(p.el("input", { type: "checkbox", name: "featured" }));
+  const sel = v.metaForm.append(p.el("select", { name: "license" }));
+  const optA = { selected: true, defaultSelected: true };
+  const optB = { selected: false, defaultSelected: false };
+  sel.options = [optA, optB];
+  const bare = v.metaForm.append(p.el("input", { name: "credit" }));
+  bare.defaultValue = "old";
+
+  cb.checked = true;
+  p.dispatch(cb, "change");
+  optA.selected = false;
+  optB.selected = true;
+  p.dispatch(sel, "change");
+  type(p, bare, "new");
+
+  submit(p, v.metaForm);
+  savedSignal(p, "meta-form");
+  assert.equal(cb.defaultChecked, true);
+  assert.equal(optB.defaultSelected, true);
+  assert.equal(bare.defaultValue, "new");
+
+  // Reverting back to the pre-save value now counts as unsaved!
+  cb.checked = false;
+  p.dispatch(cb, "change");
+  assert.equal(p.guard.unsaved(v.viewer), true);
+});
+
+test("watchEditor MutationObserver disconnects on editor removal and viewer teardown", () => {
+  const { v, p } = setup();
+  let disconnects = 0;
+  let lastCb = null;
+  p.win.MutationObserver = function(cb) {
+    lastCb = cb;
+    return {
+      observe() {},
+      disconnect() { disconnects++; },
+    };
+  };
+  const editor = v.editForm.append(p.el("div", { "phx-hook": "Leaf", "data-initial-markdown": "hi" }));
+  const visual = editor.append(p.el("div", { "data-editor-visual": "" }));
+  p.dispatch(visual, "focusin");
+  assert.ok(editor._pkObserver);
+
+  // Removing editor and firing observer callback disconnects itself.
+  editor.remove();
+  lastCb([]);
+  assert.equal(disconnects, 1);
+  assert.equal(editor._pkObserver, null);
+
+  // Teardown also disconnects any still-connected editor observers.
+  const editor2 = v.editForm.append(p.el("div", { "phx-hook": "Leaf", "data-initial-markdown": "hi" }));
+  const visual2 = editor2.append(p.el("div", { "data-editor-visual": "" }));
+  p.dispatch(visual2, "focusin");
+  assert.ok(editor2._pkObserver);
+  p.guard.teardown(v.viewer);
+  assert.equal(disconnects, 2);
+  assert.equal(editor2._pkObserver, null);
+});
+
+test("onTop handles null hit, non-dialog hit, and missing elementFromPoint safely", () => {
+  const { v, p } = stackedViewer();
+  p.doc.elementFromPoint = () => null;
+  assert.equal(p.guard.keyElsewhere(v.viewer, p.root), true, "null hit is not on top");
+
+  p.doc.elementFromPoint = () => p.root;
+  assert.equal(p.guard.keyElsewhere(v.viewer, p.root), true, "root/backdrop hit is not on top");
+
+  delete p.doc.elementFromPoint;
+  assert.equal(p.guard.keyElsewhere(v.viewer, p.root), true, "missing elementFromPoint is not on top");
+});
+
+test("no-question fallback ignores rapid duplicate within 250ms and alt-click on link is not intercepted", () => {
+  const { v, p } = setup();
+  v.ask.remove();
+  type(p, v.title, "New title");
+  p.dispatch(v.close, "click");
+  assert.equal(v.close.went, 0);
+  p.clock.now += 100;
+  p.dispatch(v.close, "click");
+  assert.equal(v.close.went, 0, "within 250ms stays refused");
+  p.clock.now += 300;
+  p.dispatch(v.close, "click");
+  assert.equal(v.close.went, 1, "after 250ms second attempt goes through");
+
+  // Alt+click on an <a data-pk-leaves> is not stopped by the guard.
+  const { v: v2, p: p2 } = setup();
+  type(p2, v2.title, "Draft");
+  const e = p2.dispatch(v2.storage, "click", { altKey: true });
+  assert.equal(e.defaultPrevented, false);
+  assert.equal(v2.ask.shown, undefined);
+});

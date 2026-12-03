@@ -291,3 +291,10 @@ test("a footer that shrinks does not, so it cannot go round", (t) => {
   resized(t);
   assert.deepEqual(pushed, ["16"]);
 });
+
+test("zero-height unpainted tiles push nothing instead of jumping to the cap", () => {
+  const { hook, pushed } = page({ tile: 0 });
+  hook.mounted();
+  assert.equal(hook.gridSize(), null);
+  assert.deepEqual(pushed, []);
+});

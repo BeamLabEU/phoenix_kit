@@ -415,6 +415,8 @@ test("a dialog that asks counts any of its own fields, form or no form", () => {
   assert.equal(askInput(d, field("INPUT", { dialog: d }, { type: "search" })), false);
   assert.equal(askInput(d, field("INPUT", { dialog: d, "form[role=search]": {} })), false);
   assert.equal(askInput(d, field("INPUT", { dialog: { id: "inner" } })), false);
+  assert.equal(askInput(d, field("INPUT", { dialog: d, "[data-close-guard]": { id: "viewer" } })), false);
+  assert.equal(askInput(d, field("INPUT", { dialog: d, "[data-close-guard]": d })), true);
   assert.equal(askInput(null, field("INPUT", {})), false);
 });
 

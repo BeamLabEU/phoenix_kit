@@ -116,7 +116,7 @@
           {gettext("Showing %{loaded} of %{total} %{noun}",
             loaded: length(files),
             total: stack_total,
-            noun: gettext("files")
+            noun: pngettext("of a total", "file", "files", stack_total)
           )}
         </p>
         <button

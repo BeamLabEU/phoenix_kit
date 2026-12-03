@@ -17,6 +17,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowserPickerSubtreeTest do
   alias PhoenixKit.Modules.Storage
   alias PhoenixKit.Modules.Storage.File, as: StorageFile
   alias PhoenixKit.Users.Auth
+  alias PhoenixKit.Users.ViewPrefs
   alias PhoenixKitWeb.Components.MediaBrowser
 
   @buckets_cache :phoenix_kit_buckets_cache
@@ -670,7 +671,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowserPickerSubtreeTest do
 
       assert cards(view) == 25
       assert render(view) =~ "Showing 1 to 25 of 51 files"
-      assert PhoenixKit.Users.ViewPrefs.get(ctx.user, "media") == %{"page_size" => 25}
+      assert ViewPrefs.get(ctx.user, "media") == %{"page_size" => 25}
 
       # The next visit opens at it.
       assert open(conn, ctx, %{plain: true}) |> cards() == 25
@@ -679,7 +680,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowserPickerSubtreeTest do
       hook(view, "change_per_page", %{"per_page" => "auto"}, "files")
       hook(view, "change_per_page", %{"per_page" => "15", "auto" => "1"}, "files")
       assert cards(view) == 15
-      assert PhoenixKit.Users.ViewPrefs.get(ctx.user, "media") == %{"page_size" => "auto"}
+      assert ViewPrefs.get(ctx.user, "media") == %{"page_size" => "auto"}
     end
 
     test "Auto measured anew keeps the first file shown on screen", %{conn: conn} = ctx do
@@ -695,7 +696,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowserPickerSubtreeTest do
       assert render(view) =~ "Showing 21 to 40 of 51 files"
 
       # The measured size is the screen's, not saved.
-      assert PhoenixKit.Users.ViewPrefs.get(ctx.user, "media") == %{}
+      assert ViewPrefs.get(ctx.user, "media") == %{}
     end
 
     test "a measure that arrives after a size was picked by hand changes nothing",

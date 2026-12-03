@@ -467,7 +467,7 @@
               <iframe
                 id={viewer_dom_id(assigns, "pk-pdf-" <> f.file_uuid)}
                 src={f.urls["original"]}
-                class="w-full h-full rounded border-0"
+                class="w-full h-full rounded border-0 lg:portrait:[[data-size-key]_&]:pr-1.5"
                 title={f.filename}
               ></iframe>
             <% audio?(f) -> %>
@@ -691,7 +691,7 @@
         <div
           :if={not @viewer_only and not @sidebar_collapsed}
           data-viewer-sidebar
-          class="flex-[3] flex flex-col gap-3 p-4 overflow-y-auto lg:landscape:min-w-[280px] lg:landscape:max-w-[26rem] lg:portrait:flex-initial lg:portrait:max-h-[32vh] lg:portrait:[[data-pk-resized=tall]_&]:flex-[1_1_10rem] lg:portrait:[[data-pk-resized=tall]_&]:min-h-[10rem] lg:portrait:[[data-pk-resized=tall]_&]:max-h-none bg-base-100"
+          class="flex-[3] flex flex-col gap-3 p-4 overflow-y-auto lg:landscape:min-w-[280px] lg:landscape:max-w-[26rem] lg:[[data-size-key]_&]:mr-1.5 lg:portrait:flex-initial lg:portrait:max-h-[32vh] lg:portrait:[[data-pk-resized=tall]_&]:flex-[1_1_10rem] lg:portrait:[[data-pk-resized=tall]_&]:min-h-[10rem] lg:portrait:[[data-pk-resized=tall]_&]:max-h-none bg-base-100"
         >
           <div class="text-xs font-semibold uppercase tracking-wide text-base-content/50 pr-10">
             {gettext("Media details")}

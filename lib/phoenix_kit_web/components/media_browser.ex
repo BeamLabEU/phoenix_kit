@@ -2162,30 +2162,52 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
     if not (changed? or resized?) and nav_matches_current?(socket, params) do
       sync_viewer_from_params(socket, params)
     else
-      apply_nav_listing(socket, params) |> sync_viewer_from_params(params)
+      requested_page = params[:page] || 1
+
+      socket =
+        socket
+        |> apply_nav_listing(params)
+        |> sync_viewer_from_params(params)
+
+      if connected?(socket) and socket.assigns.current_page != requested_page and
+           not (socket.assigns[:filter_trash] || socket.assigns.filter_orphaned) do
+        notify_viewer_nav(socket, replace: true)
+      else
+        socket
+      end
     end
   end
 
-  # The size the URL's page number was counted at (`per_page`, Auto only,
-  # clamped like a measure). Until the client has measured this screen (a
-  # reload, a reconnect) the browser pages at that size. After it the screen's
-  # size stays, and the URL's page becomes the one holding the same first file
-  # (Back to a URL from before a re-measure: the client would not measure
-  # again). Returns whether the size changed.
+  defp parse_url_page_size(size) when is_binary(size) do
+    case Integer.parse(size) do
+      {n, ""} when n > 0 -> min(n, @auto_page_size_max)
+      _ -> nil
+    end
+  end
+
+  defp parse_url_page_size(_), do: nil
+
+  # The size the URL's page number was counted at (`per_page`, clamped like a
+  # measure). Under Auto, until the client has measured this screen (a reload,
+  # a reconnect) the browser pages at that size. After a measure — or when the
+  # viewer has a size picked by hand — the viewer's own size stays, and the
+  # URL's page becomes the one holding the same first file. Returns whether the
+  # size changed.
   defp apply_url_page_size(socket, params) do
     current = socket.assigns.page_size
-    url = next_page_size(%{"per_page" => params[:per_page], "auto" => "1"}, current)
+    url_size = parse_url_page_size(params[:per_page])
 
     cond do
-      socket.assigns.picker or not current.auto or url == current ->
+      socket.assigns.picker or is_nil(url_size) or url_size == current.size ->
         {socket, params, false}
 
-      socket.assigns.auto_measured ->
-        first = ((params[:page] || 1) - 1) * url.size
-        {socket, Map.put(params, :page, div(first, current.size) + 1), false}
+      current.auto and not socket.assigns.auto_measured ->
+        url = %{auto: true, size: url_size}
+        {socket |> assign(:page_size, url) |> assign(:per_page, url_size), params, true}
 
       true ->
-        {socket |> assign(:page_size, url) |> assign(:per_page, url.size), params, true}
+        first = ((params[:page] || 1) - 1) * url_size
+        {socket, Map.put(params, :page, div(first, current.size) + 1), false}
     end
   end
 
@@ -2333,8 +2355,16 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
 
     actual_uuid = current_folder && current_folder.uuid
 
-    {files, total_count} =
-      load_nav_files(
+    extra =
+      list_extra_in(
+        socket,
+        file_view: file_view,
+        filter_orphaned: filter_orphaned,
+        filter_trash: false
+      )
+
+    {page, files, total_count, total_pages} =
+      load_clamped_nav_files(
         scope,
         page,
         per_page,
@@ -2342,12 +2372,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
         actual_uuid,
         filter_orphaned,
         file_view,
-        list_extra_in(
-          socket,
-          file_view: file_view,
-          filter_orphaned: filter_orphaned,
-          filter_trash: false
-        )
+        extra
       )
 
     orphaned_count =
@@ -2400,7 +2425,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
     )
     |> assign(:uploaded_files, files)
     |> assign(:total_count, total_count)
-    |> assign(:total_pages, Pagination.total_pages(total_count, per_page))
+    |> assign(:total_pages, total_pages)
     |> then(
       &if(scoped_fallback?,
         do: put_flash(&1, :info, gettext("Folder not accessible — showing root")),
@@ -2408,16 +2433,51 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
       )
     )
     |> auto_expand_breadcrumbs(breadcrumbs)
-    |> clamp_page()
     |> reset_stacks()
   end
 
-  # A page past the end (an old link, files since removed) is the last page.
-  defp clamp_page(%{assigns: %{uploaded_files: [], current_page: page}} = socket)
-       when page > 1,
-       do: reload_current_page(socket)
+  # A page past the end (an old link, files since removed, or an empty folder)
+  # clamps inline before stacks/trash load — avoiding redundant listing and
+  # stack queries, and clamping empty folders back to page 1.
+  defp load_clamped_nav_files(
+         scope,
+         page,
+         per_page,
+         q,
+         actual_uuid,
+         filter_orphaned,
+         file_view,
+         extra
+       ) do
+    {files, total_count} =
+      load_nav_files(scope, page, per_page, q, actual_uuid, filter_orphaned, file_view, extra)
 
-  defp clamp_page(socket), do: socket
+    total_pages = Pagination.total_pages(total_count, per_page)
+
+    cond do
+      files != [] or page <= 1 ->
+        {page, files, total_count, total_pages}
+
+      total_count > 0 and total_pages != page ->
+        {clamped_files, clamped_total} =
+          load_nav_files(
+            scope,
+            total_pages,
+            per_page,
+            q,
+            actual_uuid,
+            filter_orphaned,
+            file_view,
+            extra
+          )
+
+        {total_pages, clamped_files, clamped_total,
+         Pagination.total_pages(clamped_total, per_page)}
+
+      true ->
+        {1, files, total_count, total_pages}
+    end
+  end
 
   defp resolve_folder(folder_uuid, scope, lib) do
     if folder_uuid in [nil, ""] do
@@ -2577,6 +2637,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
       if(scope_invalid, do: 0, else: Storage.count_orphaned_files(scope, lib_opts(socket)))
     )
     |> assign(:current_folder, nil)
+    |> assign(:all_folders_shown, nil)
     # Seed the header media from the scope folder (effective root) so the
     # scoped-root header shows its customizations even when no initial_params
     # are passed (apply_nav_params doesn't run on mount in that case).
@@ -3336,9 +3397,13 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
           do: socket |> open_viewer(nil) |> notify_viewer_nav(),
           else: socket
 
-      socket = log_refused(socket, event, "library access was removed")
-      reason = gettext("You no longer have access to that library")
-      {:noreply, close_refused_dialog(socket, event, reason)}
+      if event == "close_move_modal" do
+        {:noreply, dismiss_move_modal(socket)}
+      else
+        socket = log_refused(socket, event, "library access was removed")
+        reason = gettext("You no longer have access to that library")
+        {:noreply, close_refused_dialog(socket, event, reason)}
+      end
     else
       socket = %{socket | private: Map.put(socket.private, :library_access_checked, true)}
       {:noreply, socket} = handle_event(event, params, socket)
@@ -3350,7 +3415,8 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
       when event in @folder_action_events and socket.assigns.folder_actions == false and
              not (event in @picker_move_events and is_map_key(socket.assigns, :allow_move) and
                     socket.assigns.allow_move == true) do
-    {:noreply, log_refused(socket, event, "folder actions are off")}
+    socket = log_refused(socket, event, "folder actions are off")
+    {:noreply, close_refused_dialog(socket, event, gettext("That action is not available."))}
   end
 
   def handle_event(event, _params, socket)
@@ -5738,29 +5804,40 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
   # The page-size selector under the files (see `:page_size`): a size picked
   # from the list, Auto, or the client's measure under Auto. A new size lists
   # again from the first page.
+  def handle_event("change_per_page", _params, %{assigns: %{picker: true}} = socket) do
+    {:noreply, socket}
+  end
+
   def handle_event("change_per_page", params, socket) do
     current = socket.assigns.page_size
     wanted = next_page_size(params, current)
-    socket = assign(socket, :auto_measured, params["auto"] == "1")
+
+    valid_measure? =
+      params["auto"] == "1" and current.auto and
+        not is_nil(parse_url_page_size(params["per_page"]))
 
     cond do
-      wanted == current or socket.assigns.picker ->
+      wanted == current ->
+        socket = if valid_measure?, do: assign(socket, :auto_measured, true), else: socket
         {:noreply, socket}
 
       # Auto measured anew (a resize, a turned phone, another folder above
-      # the files): the page that holds the first file now shown, unsaved.
+      # the files): the page that holds the open viewer file (if listed) or the
+      # first file now shown, unsaved and replacing the URL entry.
       wanted.auto and current.auto ->
-        first = (socket.assigns.current_page - 1) * current.size
+        anchor = auto_anchor_index(socket, current.size)
 
         socket
+        |> assign(:auto_measured, true)
         |> assign(:page_size, wanted)
         |> assign(:per_page, wanted.size)
-        |> list_page(div(first, wanted.size) + 1)
+        |> list_page(div(anchor, wanted.size) + 1, replace: true)
         |> then(&{:noreply, &1})
 
       # A size picked by hand, or Auto turned on: saved, from page 1.
       true ->
         socket
+        |> assign(:auto_measured, false)
         |> assign(:page_size, wanted)
         |> assign(:per_page, wanted.size)
         |> persist_page_size(wanted)
@@ -5809,19 +5886,52 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
     end
   end
 
+  defp auto_anchor_index(socket, current_size) do
+    first = (socket.assigns.current_page - 1) * current_size
+
+    case socket.assigns[:viewer_file] do
+      %{file_uuid: uuid} ->
+        case Enum.find_index(socket.assigns.uploaded_files, &(&1.file_uuid == uuid)) do
+          nil -> first
+          idx -> first + idx
+        end
+
+      _ ->
+        first
+    end
+  end
+
   # `page` at the current size, listed here at once, so no frame shows the new
   # size over the old files. A browser whose page lives in its host's URL tells
   # the host as well when the URL changes (past page 1 it carries the size
   # too), keeping the open viewer; the echo then finds the listing as it is.
-  defp list_page(socket, page) do
+  defp list_page(socket, page, opts \\ []) do
     was = socket.assigns.current_page
-    socket = socket |> assign(:current_page, page) |> reload_current_page()
+
+    socket =
+      socket
+      |> assign(:current_page, page)
+      |> reload_current_page()
+      |> refresh_viewer_siblings()
+
     local_only_view? = socket.assigns[:filter_trash] || socket.assigns.filter_orphaned
 
     if local_only_view? or max(was, socket.assigns.current_page) == 1,
       do: socket,
-      else: notify_viewer_nav(socket)
+      else: notify_viewer_nav(socket, opts)
   end
+
+  defp refresh_viewer_siblings(%{assigns: %{viewer_file: %{file_uuid: uuid} = viewer}} = socket) do
+    siblings =
+      case locate_file(socket, uuid) do
+        {_file, list} -> list
+        nil -> [viewer]
+      end
+
+    assign(socket, :viewer_siblings, siblings)
+  end
+
+  defp refresh_viewer_siblings(socket), do: socket
 
   # Under Auto a navigation carries the size its page number is counted at.
   defp with_page_size(%{assigns: %{picker: false, page_size: %{auto: true}}} = socket, nav),
@@ -5928,6 +6038,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
       assigns[:filter_orphaned] && "orphaned",
       inspect(folder_key(assigns)),
       length(shown_folders(assigns)),
+      hidden_folder_count(assigns) > 0,
       assigns[:view_mode] == "stacks" && length(assigns[:expanded_stacks] || [])
     ]
     |> Enum.map_join("|", &to_string(&1 || ""))
@@ -5944,7 +6055,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
   defp folder_key(assigns) do
     case assigns[:current_folder] do
       %{uuid: uuid} -> uuid
-      _ -> {:top, assigns[:scope_folder_id]}
+      _ -> {:top, assigns[:library_uuid], assigns[:scope_folder_id]}
     end
   end
 
@@ -6039,8 +6150,8 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
     end
   end
 
-  # Also `list_page/2`'s navigation: where the browser is, the viewer included.
-  defp notify_viewer_nav(socket) do
+  # Also `list_page/3`'s navigation: where the browser is, the viewer included.
+  defp notify_viewer_nav(socket, opts \\ []) do
     if controlled_mode?(socket) do
       viewer = socket.assigns[:viewer_file]
       emitted = viewer && viewer.file_uuid
@@ -6059,7 +6170,10 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
         file: emitted
       }
 
-      send(self(), {__MODULE__, socket.assigns.id, {:navigate, with_page_size(socket, nav)}})
+      nav = with_page_size(socket, nav)
+      nav = if opts[:replace], do: Map.put(nav, :replace, true), else: nav
+
+      send(self(), {__MODULE__, socket.assigns.id, {:navigate, nav}})
 
       socket
     else
@@ -8470,7 +8584,10 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
   # off — which is also when the kebabs are visible, since we hide them in
   # select_mode.
   defp dismiss_move_modal(socket) do
-    socket = assign(socket, :show_move_modal, false)
+    socket =
+      socket
+      |> assign(:show_move_modal, false)
+      |> assign(:move_action, :move)
 
     if socket.assigns.select_mode do
       socket

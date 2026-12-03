@@ -405,7 +405,7 @@ test("turning the window fits a fitted picture again, and leaves a zoomed one", 
   }
 });
 
-test("turning the window leaves a board's view alone", () => {
+test("turning or resizing a board inside a resizable box leaves the board's view alone", () => {
   // A board renders the same root with no file pane; Fresco's at-home check
   // reads the scale only, so a panned board would read as at home.
   const { r } = mounted(true);
@@ -413,21 +413,33 @@ test("turning the window leaves a board's view alone", () => {
   r.turn(1100, 1500);
   frames(r);
   assert.strictEqual(r.state.homed, 0);
+
+  r.fire("pk:resizable-start");
+  r.fire("pk:resizable-change");
+  frames(r);
+  assert.strictEqual(r.state.homed, 0, "modal resize leaves a board's view alone too");
 });
 
-test("a window resized without turning is left to Fresco; a square one is portrait", () => {
+test("window resize refits when the pane changes size or turns, and leaves an unchanged pane alone", () => {
   const { r } = mounted(true);
+  // Same orientation and unchanged pane (e.g. a kept fixed-size box): no refit.
   r.turn(1400, 1100);
   frames(r);
-  assert.strictEqual(r.state.homed, 0, "still landscape");
+  assert.strictEqual(r.state.homed, 0, "still landscape with same pane size");
+
+  // Same orientation, but the pane itself shrank (window shrink / clamped box): refits.
+  r.dom.pane.offsetWidth = 500;
+  r.turn(1200, 1100);
+  frames(r);
+  assert.strictEqual(r.state.homed, 1, "same-orientation pane shrink refits");
 
   r.turn(1100, 1100);
   frames(r);
-  assert.strictEqual(r.state.homed, 1, "square counts as portrait, as CSS has it");
+  assert.strictEqual(r.state.homed, 2, "square counts as portrait, as CSS has it");
 
   r.turn(1100, 1500);
   frames(r);
-  assert.strictEqual(r.state.homed, 1, "square to tall is no turn");
+  assert.strictEqual(r.state.homed, 2, "square to tall with unchanged pane is no refit");
 });
 
 test("a closed viewer stops listening to the window and drops a queued refit", () => {

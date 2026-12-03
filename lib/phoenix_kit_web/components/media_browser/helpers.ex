@@ -856,7 +856,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowser.Helpers do
   # there is the box's CSS (`min-h-min` while the details are shown).
   def viewer_box_sizing do
     %{
-      "data-size-key" => "media-viewer",
+      "data-size-key" => "pk:media-viewer",
       "data-min-width" => "640",
       "data-min-height" => "420",
       # Tailwind's `lg`, which moves with the browser's font size.

@@ -204,7 +204,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowser.Embed do
 
         base = socket.assigns[:__phoenix_kit_mb_path__] || "/"
         url = if qs == %{}, do: base, else: base <> "?" <> URI.encode_query(qs)
-        {:halt, Phoenix.LiveView.push_patch(socket, to: url)}
+        {:halt, Phoenix.LiveView.push_patch(socket, to: url, replace: nav[:replace] == true)}
 
       _msg, socket ->
         {:cont, socket}
@@ -284,7 +284,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowser.Embed do
     query = Map.put(query, "page", page)
 
     # A URL can carry `?per_page[a]=b`, which `URI.encode_query` raises on.
-    if is_integer(per_page) or is_binary(per_page),
+    if (is_integer(per_page) and per_page > 0) or (is_binary(per_page) and per_page != ""),
       do: Map.put(query, "per_page", per_page),
       else: query
   end
