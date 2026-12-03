@@ -25,6 +25,7 @@ defmodule PhoenixKitWeb.Users.Registration do
   alias PhoenixKitWeb.Users.Auth, as: WebAuth
   alias PhoenixKitWeb.Users.AuthSEO
   alias PhoenixKitWeb.Users.BotCheck
+  alias PhoenixKitWeb.Users.EmailCarry
 
   def mount(params, session, socket) do
     socket = assign(socket, :page_title, gettext("Register"))
@@ -79,9 +80,12 @@ defmodule PhoenixKitWeb.Users.Registration do
       # Organization Name field from the first paint in organization-only mode
       # (the changeset carries no `:action` yet, so its "can't be blank" does
       # not display until the visitor submits).
+      # The email field starts with an address another sign-in page carried
+      # over (`?email=`, see `EmailCarry`), if any.
       changeset =
         Auth.change_user_registration(%User{
-          account_type: default_account_type(account_type_mode)
+          account_type: default_account_type(account_type_mode),
+          email: EmailCarry.from_param(params)
         })
 
       # Extract and store IP address during mount for later use
@@ -431,6 +435,15 @@ defmodule PhoenixKitWeb.Users.Registration do
       )
 
     socket = assign(socket, :email_errors, CoreInput.field_errors(form[:email]))
+
+    # The typed address, for the Magic link and Sign in links (`EmailCarry`):
+    # the form itself is a temporary assign.
+    socket =
+      assign(
+        socket,
+        :carried_email,
+        EmailCarry.carry(Ecto.Changeset.get_field(changeset, :email))
+      )
 
     if changeset.valid? do
       assign(socket, form: form, check_errors: false)

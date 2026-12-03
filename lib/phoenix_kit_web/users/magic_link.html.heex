@@ -87,7 +87,8 @@
   <div class="text-center mt-4 text-sm">
     <span>{gettext("Prefer a password?")}</span>
     <.link
-      navigate={Routes.path("/users/log-in")}
+      id="magic-link-password-sign-in"
+      navigate={EmailCarry.path("/users/log-in", @return_to, @form.params["email"])}
       class="font-semibold text-primary hover:underline"
     >
       {gettext("Sign in with password")}
@@ -97,7 +98,8 @@
   <div class="text-center mt-2 text-sm">
     <span>{gettext("Don't have an account?")}</span>
     <.link
-      navigate={Routes.path("/users/register")}
+      id="magic-link-register"
+      navigate={EmailCarry.path("/users/register", @return_to, @form.params["email"])}
       class="font-semibold text-primary hover:underline"
     >
       {gettext("Create an account")}

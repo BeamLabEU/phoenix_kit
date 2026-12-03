@@ -119,7 +119,8 @@
 
   <div class="space-y-2">
     <.link
-      navigate={Routes.path("/users/register")}
+      id="magic-register-password"
+      navigate={EmailCarry.path("/users/register", nil, @email)}
       class="btn btn-outline w-full"
     >
       <PhoenixKitWeb.Components.Core.Icons.icon_user_add class="w-5 h-5 mr-2" />
@@ -127,7 +128,8 @@
     </.link>
 
     <.link
-      navigate={Routes.path("/users/log-in")}
+      id="magic-register-sign-in"
+      navigate={EmailCarry.path("/users/log-in", nil, @email)}
       class="btn btn-ghost w-full"
     >
       {gettext("Already have an account? Sign in")}

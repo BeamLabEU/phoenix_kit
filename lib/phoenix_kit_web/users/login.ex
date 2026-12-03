@@ -18,6 +18,7 @@ defmodule PhoenixKitWeb.Users.Login do
   alias PhoenixKit.Utils.Routes
   alias PhoenixKitWeb.Users.Auth
   alias PhoenixKitWeb.Users.AuthSEO
+  alias PhoenixKitWeb.Users.EmailCarry
 
   def mount(params, session, socket) do
     socket = assign(socket, :page_title, gettext("Log in"))
@@ -54,9 +55,12 @@ defmodule PhoenixKitWeb.Users.Login do
         passkey_enabled = Passkeys.enabled?()
 
         # Support both old :email flash and new :email_or_username flash for backwards compatibility
+        # Then an address another sign-in page carried over (`?email=`):
+        # see `EmailCarry`.
         email_or_username =
           Phoenix.Flash.get(socket.assigns.flash, :email_or_username) ||
-            Phoenix.Flash.get(socket.assigns.flash, :email)
+            Phoenix.Flash.get(socket.assigns.flash, :email) ||
+            EmailCarry.from_param(params)
 
         form = to_form(%{"email_or_username" => email_or_username}, as: "user")
 
@@ -77,6 +81,9 @@ defmodule PhoenixKitWeb.Users.Login do
             remember_me_available: Auth.remember_me_enabled?(),
             remember_me: Auth.remember_me_default?(),
             return_to: return_to,
+            # What the "Email or Username" field holds, when it is an email
+            # address: the Magic link and Create an account links carry it.
+            carried_email: EmailCarry.carry(email_or_username),
             canonical_url: seo.canonical_url,
             hreflang_links: seo.hreflang_links
           )
@@ -84,6 +91,14 @@ defmodule PhoenixKitWeb.Users.Login do
         {:ok, socket, temporary_assigns: [form: form]}
     end
   end
+
+  # The "Email or Username" field reports its value (that field alone: its own
+  # `phx-change`, so the password never leaves the browser before the POST).
+  def handle_event("email_typed", %{"user" => %{"email_or_username" => value}}, socket) do
+    {:noreply, assign(socket, :carried_email, EmailCarry.carry(value))}
+  end
+
+  def handle_event("email_typed", _params, socket), do: {:noreply, socket}
 
   # ── Passkeys ──────────────────────────────────────────────────────
   #

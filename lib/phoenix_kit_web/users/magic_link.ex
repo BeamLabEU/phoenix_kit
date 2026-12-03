@@ -43,6 +43,7 @@ defmodule PhoenixKitWeb.Users.MagicLink do
   alias PhoenixKit.Utils.Routes
   alias PhoenixKitWeb.Users.Auth
   alias PhoenixKitWeb.Users.BotCheck
+  alias PhoenixKitWeb.Users.EmailCarry
 
   @request_salt "phoenix_kit magic-link request"
   # A handle older than this no longer decrypts; the link itself is long dead.
@@ -83,7 +84,10 @@ defmodule PhoenixKitWeb.Users.MagicLink do
       })
     end
 
-    form = to_form(%{"email" => ""}, as: "magic_link")
+    # An address another sign-in page carried over (`?email=`, see
+    # `EmailCarry`). It stays out of this page's own address: `request_path/3`
+    # builds that from `return_to` and the request handle only.
+    form = to_form(%{"email" => EmailCarry.from_param(params) || ""}, as: "magic_link")
 
     # Carried into the emailed link so a user sent here from a protected
     # page still lands there after clicking it. Sanitized on the way in and

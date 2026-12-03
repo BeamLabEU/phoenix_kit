@@ -17,6 +17,7 @@ defmodule PhoenixKitWeb.Users.MagicLinkRegistrationRequest do
   alias PhoenixKitWeb.Users.Auth
   alias PhoenixKitWeb.Users.AuthSEO
   alias PhoenixKitWeb.Users.BotCheck
+  alias PhoenixKitWeb.Users.EmailCarry
 
   @impl true
   def mount(params, session, socket) do
@@ -39,7 +40,9 @@ defmodule PhoenixKitWeb.Users.MagicLinkRegistrationRequest do
            socket
            |> assign(:page_title, gettext("Register via Magic Link"))
            |> assign(:project_title, project_title)
-           |> assign(:email, "")
+           # An address another sign-up page carried over (`?email=`, see
+           # `EmailCarry`), if any.
+           |> assign(:email, EmailCarry.from_param(params) || "")
            |> assign(:email_suggestion, nil)
            |> assign(:ip_address, IpAddress.extract_from_socket(socket))
            |> assign(:first_owner_claim, Setup.claim_from_socket(socket, nil))
