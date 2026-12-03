@@ -63,7 +63,7 @@ function loadHook() {
     () => {},
     FakeImage
   );
-  return { hook, listeners, timers, fetched, doc };
+  return { hook, listeners, timers, fetched, doc, win };
 }
 
 // `style["--x"] = v` does nothing in a browser — a custom property can only
@@ -92,7 +92,10 @@ function fakeEl(armed, opts) {
     // object and a measurable frame to fit against.
     style: fakeStyle(),
   };
-  const sidebar = { style: fakeStyle() };
+  // The picture column sits right before the sidebar's.
+  const column = { attrs: {} };
+  column.toggleAttribute = (name, on) => (on ? (column.attrs[name] = "") : delete column.attrs[name]);
+  const sidebar = { style: fakeStyle(), previousElementSibling: column };
   const box = { style: fakeStyle() };
   // As a browser answers: a frame inside a `display:none` stand-in measures
   // 0 × 0. A fake that always reports a size passes a hook that measures
@@ -103,6 +106,7 @@ function fakeEl(armed, opts) {
   };
   const root = {
     img,
+    column,
     sidebar,
     box,
     style: fakeStyle(),
@@ -447,12 +451,14 @@ test("the real layout corrects a mispredicted pane before the image lands", () =
   hook.mounted.call({ el });
   listeners.document.click.fn(cardClick("/x.jpg"));
   assert.strictEqual(el.sidebar.style.display, "", "predicted open");
+  assert.deepStrictEqual(el.column.attrs, {});
 
   // The viewer arrives with NO sidebar: the blurry column must widen now,
   // not keep a phantom 30% reserved until the image loads.
   listeners.window["pk:viewer-open"].fn(realViewer(false, { sidebar: false }));
   assert.strictEqual(el.sidebar.style.display, "none",
     "truth beats prediction the moment the real layout exists");
+  assert.deepStrictEqual(el.column.attrs, { "data-alone": "" }, "and the picture column is told it is alone");
 });
 
 test("closing the viewer mid-hold takes the floating blur down with it", () => {
@@ -508,6 +514,21 @@ test("what the last viewer actually showed beats the server's pref", () => {
   assert.strictEqual(el.sidebar.style.display, "none",
     "the last open had no sidebar, so this stand-in predicts none — " +
     "whatever the mount-time pref said");
+});
+
+// A tall portrait box lets a picture column that is alone take the whole of it
+// (`data-alone`), as the viewer's own pane does by being the only child. The
+// stand-in only hides its sidebar column, so it has to say so.
+test("a stand-in with no sidebar says its picture column is alone", () => {
+  const { hook, listeners } = loadHook();
+  const el = fakeEl(true, { sidebarOpen: false });
+  hook.mounted.call({ el });
+  listeners.document.click.fn(cardClick("/a.jpg"));
+  assert.deepStrictEqual(el.column.attrs, { "data-alone": "" });
+
+  listeners.window["pk:viewer-open"].fn(realViewer(true, { sidebar: true }));
+  listeners.document.click.fn(cardClick("/b.jpg"));
+  assert.deepStrictEqual(el.column.attrs, {});
 });
 
 test("the viewer hands over its element, or there is nothing to wait on", () => {
@@ -738,4 +759,26 @@ test("the markup keeps LiveView's hands off it", () => {
   );
   assert.ok(viewerHeex.includes("data-viewer-sidebar"),
     "the real sidebar carries the marker the hook's memory reads");
+});
+
+test("opens at the size the person gave the viewer, set before it shows", () => {
+  // The helper is the public bundle's own (resizable_size.test.cjs pins what it
+  // does); what matters here is that the stand-in asks it about its own box,
+  // while still hidden, on every open.
+  const { hook, listeners, win } = loadHook();
+  const el = fakeEl(true);
+  const calls = [];
+  win.PhoenixKitInternals = {
+    resizable: {
+      read: (box) => ({ box }),
+      apply: (box, size) => calls.push([box, size.box, el.style.display]),
+    },
+  };
+  hook.mounted.call({ el });
+
+  listeners.document.click.fn(cardClick("/uploads/small/cat.jpg"));
+  listeners.document.click.fn(cardClick("/uploads/small/dog.jpg"));
+
+  assert.strictEqual(calls.length, 2);
+  assert.deepStrictEqual(calls[0], [el.box, el.box, "none"]);
 });

@@ -57,7 +57,7 @@
       <%!-- details docked along the bottom, same collapse toggle. Every     --%>
       <%!-- `lg:landscape:` below is part of this one rule — keep them in    --%>
       <%!-- step or the halves disagree about which layout is running.       --%>
-      <div class="flex flex-col lg:landscape:flex-row h-full overflow-hidden">
+      <div class="flex flex-col lg:landscape:flex-row h-full overflow-hidden lg:portrait:[[data-pk-resized=tall]_&]:h-auto lg:portrait:[[data-pk-resized=tall]_&]:flex-auto">
         <%!-- Viewer column (image / video / pdf / icon). Carries the         --%>
         <%!-- EtcherTooltipActions hook: Etcher re-dispatches tooltip action  --%>
         <%!-- buttons as a bubbling `etcher:tooltip-action` DOM event, and    --%>
@@ -85,6 +85,20 @@
         <%!--                                                                  --%>
         <%!-- Side by side is unchanged either way: there the popup's height   --%>
         <%!-- is definite and the pane fills it.                               --%>
+        <%!--                                                                  --%>
+        <%!-- `data-pk-resized=tall` (PkResizable): the person set the height   --%>
+        <%!-- of a portrait popup. The details then take what the picture does  --%>
+        <%!-- not need, instead of their 32vh, from a 10rem basis. While they  --%>
+        <%!-- are shown the box is never lower than its content (`min-h-min` on --%>
+        <%!-- the box), so the picture keeps its height whatever was set — also --%>
+        <%!-- a height set with the details hidden, or for another file. Alone  --%>
+        <%!-- (details collapsed) the pane fills the box at the set height.     --%>
+        <%!--                                                                  --%>
+        <%!-- The portrait box is a flex column so that this split, not the     --%>
+        <%!-- box's clipping, takes the 90vh cap: the details shrink and scroll. --%>
+        <%!-- Under a set height the split is `h-auto flex-auto`: still filling --%>
+        <%!-- the box, but with a content height for `min-h-min` to stop at (at --%>
+        <%!-- `h-full` it measures as nothing).                                 --%>
         <% aspect = pane_aspect(f, @viewer_rotation) %>
         <div
           id={viewer_dom_id(assigns, "pk-annotation-actions-" <> f.file_uuid)}
@@ -94,6 +108,7 @@
           class={[
             "flex-[7] relative flex items-center justify-center bg-base-200 overflow-hidden p-0 lg:landscape:p-2 max-lg:min-h-[40vh]",
             "lg:portrait:flex-none lg:portrait:max-h-[60vh]",
+            "lg:portrait:[[data-pk-resized=tall]_&]:only:flex-1 lg:portrait:[[data-pk-resized=tall]_&]:only:max-h-none",
             if(aspect || f.file_type == "image",
               do: "lg:portrait:aspect-[var(--pk-pane-aspect,1.5)] lg:portrait:min-h-[18rem]",
               else: "lg:portrait:h-[60vh]"
@@ -669,7 +684,7 @@
         <div
           :if={not @viewer_only and not @sidebar_collapsed}
           data-viewer-sidebar
-          class="flex-[3] flex flex-col gap-3 p-4 overflow-y-auto lg:landscape:min-w-[280px] lg:landscape:max-w-[26rem] lg:portrait:flex-initial lg:portrait:max-h-[32vh] bg-base-100"
+          class="flex-[3] flex flex-col gap-3 p-4 overflow-y-auto lg:landscape:min-w-[280px] lg:landscape:max-w-[26rem] lg:portrait:flex-initial lg:portrait:max-h-[32vh] lg:portrait:[[data-pk-resized=tall]_&]:flex-[1_1_10rem] lg:portrait:[[data-pk-resized=tall]_&]:min-h-[10rem] lg:portrait:[[data-pk-resized=tall]_&]:max-h-none bg-base-100"
         >
           <div class="text-xs font-semibold uppercase tracking-wide text-base-content/50 pr-10">
             {gettext("Media details")}

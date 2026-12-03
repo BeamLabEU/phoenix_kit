@@ -20,12 +20,13 @@ const fs = require("fs");
 const path = require("path");
 const assert = require("node:assert");
 const { test } = require("node:test");
+const { createEnv, makeHook } = require("./support/pk_env.cjs");
 
 const SOURCE = path.join(__dirname, "..", "..", "priv", "static", "assets", "phoenix_kit_admin.js");
 const src = fs.readFileSync(SOURCE, "utf8");
 
 // Lift the hook out of the bundle and run it against a stand-in DOM.
-function loadHook(getComputedStyle) {
+function loadHook(getComputedStyle, win) {
   const start = src.indexOf("  window.PhoenixKitAdminHooks.ViewerPaneFit = {");
   assert.notStrictEqual(start, -1, "could not find the ViewerPaneFit hook");
   const end = src.indexOf("\n  };", start) + "\n  };".length;
@@ -45,7 +46,7 @@ function loadHook(getComputedStyle) {
     "window.PhoenixKitAdminHooks = window.PhoenixKitAdminHooks || {};" +
       src.slice(start, end) + "; return window.PhoenixKitAdminHooks.ViewerPaneFit;"
   );
-  const hook = fn({}, getComputedStyle, FakeObserver);
+  const hook = fn(win || { addEventListener() {}, removeEventListener() {} }, getComputedStyle, FakeObserver);
   return { hook, observers };
 }
 
@@ -214,4 +215,252 @@ test("does nothing at all where there is no pane", () => {
   // A board (no file) renders the same root, and the hook rides on it.
   const { hook } = loadHook(() => ({ transform: "none" }));
   assert.doesNotThrow(() => mount(hook, { el: { querySelector: () => null } }));
+});
+
+// ── a box the person resizes ──────────────────────────────────────────────
+
+// The viewer inside PkResizable's box, with one Fresco canvas whose handle
+// says whether it is at its opening view. `frame()` runs one animation frame.
+function resizableDom(atHome) {
+  const dom = fakeDom([1920, 888], "matrix(1, 0, 0, 1, 0, 0)");
+  const listeners = {};
+  const box = {
+    addEventListener: (n, fn) => (listeners[n] = fn),
+    removeEventListener: (n, fn) => { if (listeners[n] === fn) delete listeners[n]; },
+  };
+  const state = { atHome, homed: 0, frames: [] };
+  const handle = { isAtHome: () => state.atHome, requestHome: () => state.homed++ };
+  dom.el.closest = (sel) => (sel === "[data-size-key]" ? box : null);
+  dom.el.querySelectorAll = () => [{ id: "canvas-1" }];
+  const winListeners = {};
+  const win = {
+    innerWidth: 1500,
+    innerHeight: 1100,
+    Fresco: { viewerFor: (id) => (id === "canvas-1" ? handle : null) },
+    requestAnimationFrame: (fn) => state.frames.push(fn),
+    addEventListener: (n, fn) => (winListeners[n] = fn),
+    removeEventListener: (n, fn) => { if (winListeners[n] === fn) delete winListeners[n]; },
+  };
+  const frame = () => state.frames.splice(0).forEach((fn) => fn());
+  const fire = (n) => listeners[n] && listeners[n]({ type: n });
+  dom.pane.offsetWidth = 600;
+  dom.pane.offsetHeight = 900;
+  const turn = (width, height) => {
+    win.innerWidth = width;
+    win.innerHeight = height;
+    if (winListeners.resize) winListeners.resize();
+  };
+  return { dom, win, listeners, winListeners, state, frame, fire, turn };
+}
+
+test("a fitted picture is fitted again after the box changes size", () => {
+  // Fresco follows its element but keeps the scale on a shrink, so a fitted
+  // picture would be left cut off. Deferred, so a drag's many changes make one
+  // refit and Fresco's own observer normally runs first.
+  const r = resizableDom(true);
+  const { hook } = loadHook(cs(r.dom), r.win);
+  mount(hook, r.dom);
+
+  r.fire("pk:resizable-start");
+  r.state.atHome = false; // what a shrink makes of the same scale
+  r.fire("pk:resizable-change");
+  r.fire("pk:resizable-change");
+  r.frame();
+  assert.strictEqual(r.state.homed, 0, "two frames on, not one");
+  r.frame();
+  assert.strictEqual(r.state.homed, 1, "once for the changes of one frame");
+
+  r.fire("pk:resizable-change");
+  r.frame();
+  r.frame();
+  assert.strictEqual(r.state.homed, 2, "…and again for a later one in the same drag");
+});
+
+test("a picture the person zoomed into keeps its zoom", () => {
+  const r = resizableDom(false);
+  const { hook } = loadHook(cs(r.dom), r.win);
+  mount(hook, r.dom);
+
+  r.fire("pk:resizable-start");
+  r.fire("pk:resizable-change");
+  r.frame();
+  r.frame();
+  assert.strictEqual(r.state.homed, 0);
+});
+
+test("lets go of the box when the file's viewer goes", () => {
+  const r = resizableDom(true);
+  const { hook } = loadHook(cs(r.dom), r.win);
+  const cx = mount(hook, r.dom);
+  r.fire("pk:resizable-start");
+  r.fire("pk:resizable-change");
+
+  hook.destroyed.call(cx);
+  assert.deepStrictEqual(r.listeners, {});
+  r.frame();
+  r.frame();
+  assert.strictEqual(r.state.homed, 0, "a refit already queued does nothing");
+});
+
+// ── a pane that changes size under a patch or a turn ──────────────────────
+
+// A LiveView patch that leaves the pane `width` x `height`: the hook is told
+// before the DOM changes and after it, as LiveView does.
+function patch(cx, r, width, height) {
+  cx.beforeUpdate();
+  r.dom.pane.offsetWidth = width;
+  r.dom.pane.offsetHeight = height;
+  cx.updated();
+}
+const frames = (r) => { r.frame(); r.frame(); };
+
+function mounted(atHome) {
+  const r = resizableDom(atHome);
+  const { hook } = loadHook(cs(r.dom), r.win);
+  return { r, cx: mount(hook, r.dom) };
+}
+
+test("hiding and showing the details fits a fitted picture again, each time", () => {
+  // Hiding grows the pane and Fresco raises its scale to the new fit; showing
+  // shrinks it again and Fresco keeps that scale: enlarged and cut off.
+  const { r, cx } = mounted(true);
+
+  patch(cx, r, 600, 1300);
+  r.state.atHome = false; // not what Fresco says before the refit has run
+  r.frame();
+  assert.strictEqual(r.state.homed, 0, "two frames on, not one");
+  r.frame();
+  assert.strictEqual(r.state.homed, 1, "hidden");
+
+  r.state.atHome = true;
+  patch(cx, r, 600, 900);
+  frames(r);
+  assert.strictEqual(r.state.homed, 2, "shown again");
+});
+
+test("a pane that only changes width (side by side) is fitted again too", () => {
+  const { r, cx } = mounted(true);
+  patch(cx, r, 1000, 900);
+  frames(r);
+  assert.strictEqual(r.state.homed, 1);
+});
+
+test("a picture zoomed into keeps its zoom when the details are toggled", () => {
+  const { r, cx } = mounted(false);
+  patch(cx, r, 600, 1300);
+  patch(cx, r, 600, 900);
+  frames(r);
+  assert.strictEqual(r.state.homed, 0);
+});
+
+test("a patch that leaves the pane its size does not snap a slightly zoomed picture back", () => {
+  // A new comment, a label: the viewer is patched all the time, and "at home"
+  // has a tolerance.
+  const { r, cx } = mounted(true);
+  patch(cx, r, 600, 900);
+  frames(r);
+  assert.strictEqual(r.state.homed, 0);
+});
+
+test("a second patch before the refit does not lose it", () => {
+  const { r, cx } = mounted(true);
+  patch(cx, r, 600, 900 - 200);
+  r.state.atHome = false; // what the shrink makes of the same scale
+  patch(cx, r, 600, 700);
+  patch(cx, r, 600, 650);
+  frames(r);
+  assert.strictEqual(r.state.homed, 1);
+});
+
+test("a drag that starts while a refit is waiting still fits that picture", () => {
+  // The picture reads as not at home until the refit has run; a drag read at
+  // that moment would otherwise leave it out of its own refits.
+  const { r, cx } = mounted(true);
+  patch(cx, r, 600, 700);
+  r.state.atHome = false;
+  r.fire("pk:resizable-start");
+  frames(r);
+  assert.strictEqual(r.state.homed, 1, "the toggle's");
+  r.fire("pk:resizable-change");
+  frames(r);
+  assert.strictEqual(r.state.homed, 2, "the drag's");
+});
+
+test("a viewer in no resizable box (the dialog viewer) is fitted again too", () => {
+  const r = resizableDom(true);
+  r.dom.el.closest = () => null;
+  const { hook } = loadHook(cs(r.dom), r.win);
+  const cx = mount(hook, r.dom);
+  patch(cx, r, 600, 1300);
+  frames(r);
+  assert.strictEqual(r.state.homed, 1);
+});
+
+test("turning the window fits a fitted picture again, and leaves a zoomed one", () => {
+  for (const [atHome, homed] of [[true, 1], [false, 0]]) {
+    const { r } = mounted(atHome);
+    r.turn(1100, 1500);
+    frames(r);
+    assert.strictEqual(r.state.homed, homed, "atHome " + atHome);
+  }
+});
+
+test("turning the window leaves a board's view alone", () => {
+  // A board renders the same root with no file pane; Fresco's at-home check
+  // reads the scale only, so a panned board would read as at home.
+  const { r } = mounted(true);
+  r.dom.el.querySelector = () => null;
+  r.turn(1100, 1500);
+  frames(r);
+  assert.strictEqual(r.state.homed, 0);
+});
+
+test("a window resized without turning is left to Fresco; a square one is portrait", () => {
+  const { r } = mounted(true);
+  r.turn(1400, 1100);
+  frames(r);
+  assert.strictEqual(r.state.homed, 0, "still landscape");
+
+  r.turn(1100, 1100);
+  frames(r);
+  assert.strictEqual(r.state.homed, 1, "square counts as portrait, as CSS has it");
+
+  r.turn(1100, 1500);
+  frames(r);
+  assert.strictEqual(r.state.homed, 1, "square to tall is no turn");
+});
+
+test("a closed viewer stops listening to the window and drops a queued refit", () => {
+  const { r, cx } = mounted(true);
+  patch(cx, r, 600, 1300);
+  cx.destroyed();
+  assert.deepStrictEqual(r.winListeners, {});
+  frames(r);
+  assert.strictEqual(r.state.homed, 0);
+});
+
+test("behind its stub the real hook still hears of a patch before it happens", () => {
+  // LiveView calls beforeUpdate on the instance it made from the public file's
+  // stub, which gets the real callbacks only when the admin file is there.
+  const env = createEnv();
+  env.load("phoenix_kit.js");
+  env.load("phoenix_kit_admin.js");
+  const queued = [];
+  let homed = 0;
+  env.window.requestAnimationFrame = (fn) => queued.push(fn);
+  env.window.Fresco = { viewerFor: () => ({ isAtHome: () => true, requestHome: () => homed++ }) };
+  const pane = { offsetWidth: 600, offsetHeight: 900, querySelector: () => null };
+  const root = env.makeEl("div");
+  root.querySelector = () => pane;
+  root.querySelectorAll = () => [{ id: "canvas-1" }];
+  const hook = makeHook(env.window.PhoenixKitHooks.ViewerPaneFit, root);
+  hook.mounted();
+
+  assert.strictEqual(typeof hook.beforeUpdate, "function");
+  hook.beforeUpdate();
+  pane.offsetHeight = 1300;
+  hook.updated();
+  queued.splice(0).forEach((fn) => fn());
+  queued.splice(0).forEach((fn) => fn());
+  assert.strictEqual(homed, 1);
 });

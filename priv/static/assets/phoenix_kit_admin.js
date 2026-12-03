@@ -774,8 +774,87 @@
   // ---------------------------------------------------------------------------
 
   window.PhoenixKitAdminHooks.ViewerPaneFit = {
-    mounted() { this._fit(); },
-    updated() { this._fit(); },
+    mounted() {
+      this._fit();
+      this._keepHome();
+    },
+    // A patch can resize the pane (the details hidden or shown). The size is
+    // compared, so that other patches leave a slightly zoomed picture alone.
+    beforeUpdate() {
+      this._before = { size: this._paneSize(), home: this._atHome() };
+    },
+    updated() {
+      this._fit();
+      const before = this._before;
+      if (before && before.size !== this._paneSize()) this._rehome(before.home);
+    },
+
+    _paneSize() {
+      const pane = this.el.querySelector("[data-viewer-pane]");
+      return pane ? pane.offsetWidth + "x" + pane.offsetHeight : "";
+    },
+
+    // Fresco follows its element but keeps the scale on a shrink, so a fitted
+    // picture would be left cut off. Which canvases are at their opening view
+    // is read before the pane changes — a patch, a drag of a resizable box
+    // (PkResizable), the window turning (its `resize` runs before Fresco's
+    // ResizeObserver) — and those are homed again after it; a zoomed-in one is
+    // left alone. A board rides on the same root with no pane: its view is
+    // the person's, so a turn leaves it where it is.
+    _keepHome() {
+      const self = this;
+      const portrait = function() { return window.innerHeight >= window.innerWidth; };
+      let wasPortrait = portrait();
+      const onResize = function() {
+        if (portrait() === wasPortrait) return;
+        wasPortrait = !wasPortrait;
+        if (self.el.querySelector("[data-viewer-pane]")) self._rehome(self._atHome());
+      };
+      window.addEventListener("resize", onResize);
+
+      const box = this.el.closest && this.el.closest("[data-size-key]");
+      let home = [];
+      const onStart = function() { home = self._atHome(); };
+      const onChange = function() { self._rehome(home); };
+      if (box) {
+        box.addEventListener("pk:resizable-start", onStart);
+        box.addEventListener("pk:resizable-change", onChange);
+      }
+      this._unfollow = function() {
+        window.removeEventListener("resize", onResize);
+        if (box) {
+          box.removeEventListener("pk:resizable-start", onStart);
+          box.removeEventListener("pk:resizable-change", onChange);
+        }
+        self._gone = true;
+      };
+    },
+
+    // The canvases at their opening view. While a refit is waiting, the ones it
+    // is for: the pane has changed under them and they no longer read as home.
+    _atHome() {
+      if (this._pending) return this._pending;
+      return Array.prototype.map.call(
+        this.el.querySelectorAll('[phx-hook="FrescoCanvas"]'),
+        function(c) { return window.Fresco && window.Fresco.viewerFor(c.id); }
+      ).filter(function(h) { return h && h.isAtHome(); });
+    },
+
+    // Deferred two frames, so a drag's many changes make one refit and Fresco's
+    // ResizeObserver, which emits its `resize` event only when it finds a size
+    // it has not seen, normally runs first. `requestHome()` reads the size
+    // live: the fit itself does not depend on that order.
+    _rehome(home) {
+      if (this._pending || !home.length) return;
+      this._pending = home;
+      const self = this;
+      window.requestAnimationFrame(function() {
+        window.requestAnimationFrame(function() {
+          self._pending = null;
+          if (!self._gone) home.forEach(function(h) { h.requestHome(); });
+        });
+      });
+    },
 
     // Is the picture standing on its side? Fresco turns it by transforming
     // the stage, so the answer is in the matrix rather than in a class:
@@ -841,6 +920,7 @@
     destroyed() {
       if (this._img && this._apply) this._img.removeEventListener("load", this._apply);
       if (this._obs) this._obs.disconnect();
+      if (this._unfollow) this._unfollow();
     }
   };
 
@@ -867,6 +947,14 @@
     mounted() {
       const self = this;
       const el = self.el;
+      // The stand-in's sidebar column, shown or hidden. The picture column is
+      // told when it is alone: a tall portrait box (PkResizable) then gives it
+      // everything, as the real viewer's pane, being the only child, takes it.
+      const showSidebar = function(pane, open) {
+        pane.style.display = open ? "" : "none";
+        const column = pane.previousElementSibling;
+        if (column) column.toggleAttribute("data-alone", !open);
+      };
 
       // Hidden until a click, and never left showing: `_hide` is called by the
       // real viewer's arrival, by a click that turns out not to open one, and
@@ -944,12 +1032,19 @@
           const open = self._sidebarWasOpen !== undefined
             ? self._sidebarWasOpen
             : el.dataset.sidebarOpen === "true";
-          pane.style.display = open ? "" : "none";
+          showSidebar(pane, open);
           pane.style.visibility = "";
         }
         el.style.backgroundColor = "";
         const box = el.querySelector(".modal-box");
         if (box) box.style.backgroundColor = "";
+
+        // The size the person gave the viewer (PkResizable keeps it), on the
+        // stand-in's box too, before it shows — or opening would jump from
+        // the default to it. Read on every open: it may have changed or been
+        // reset since.
+        const resizable = window.PhoenixKitInternals && window.PhoenixKitInternals.resizable;
+        if (resizable && box) resizable.apply(box, resizable.read(box));
 
         shown.setAttribute("src", src);
         shown.className = shown.dataset.baseClass +
@@ -1145,7 +1240,7 @@
           // mispredicted open the blurry column snaps to the right width
           // now rather than covering the real sidebar until the image
           // loads. visibility (not display) keeps the column's ground.
-          pane.style.display = self._sidebarWasOpen ? "" : "none";
+          showSidebar(pane, self._sidebarWasOpen);
           pane.style.visibility = "hidden";
         }
 

@@ -4583,34 +4583,115 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
   //   data-size-key    name of the kept size in localStorage
   //   data-min-width   pixels, default 320
   //   data-min-height  pixels, default 240
+  //   data-min-viewport        resizing starts here: px (640), or rem as a query
+  //   data-important           inline size with priority, over `!important`
+  //   data-portrait="top"      portrait: the box hangs from its top (see below)
+  //   data-swallow-drag-click  precaution: the click after a drag reaches nobody
   //
-  // The box is centred by its dialog, so a drag changes the size by twice
-  // the pointer's travel: the edge under the pointer follows the pointer and
-  // the opposite one mirrors it. The size the person chose lives in inline
-  // styles, which a LiveView patch strips, so `updated()` puts them back. The
-  // server's own initial height is never inline (the component renders it as
-  // a custom property that a class applies from `sm` up), so letting go of
-  // the inline size — a double click, a window below 640px — leaves it as it
-  // was. Below 640px nothing is applied: there the box is the component's
-  // full-screen sheet. A double click on a grip forgets the size. What is
-  // kept is the size the person saw (clamped to the minimum and the
-  // viewport), and a press that moves less than a few pixels is a click, not
-  // a resize.
+  // Fires `pk:resizable-start` before a change and `pk:resizable-change` after.
+  //
+  // The box is centred by its dialog, so a drag changes the size by twice the
+  // pointer's travel: both opposite edges move. Hung from its top
+  // (data-portrait), the bottom edge alone follows the pointer, an axis counts
+  // only once the pointer travels along it, each orientation keeps its own size,
+  // and a set height marks the box pk-resized="tall"; its least height is then
+  // the stylesheet's. The size lives in inline styles, which a LiveView patch
+  // strips, so `updated()` puts them back. The server's own initial height is
+  // never inline, so letting go — a double click on a grip (current orientation
+  // only), a window below the minimum viewport — leaves it as it was. Kept is
+  // what the person saw; a press moving a few pixels is a click.
+
+  // Shared with the viewer's stand-in (phoenix_kit_admin.js).
+  var PK_RESIZABLE = {
+    margin: 16,
+    props: ["width", "max-width", "height", "max-height"],
+    wide: function(el) {
+      const min = el.getAttribute("data-min-viewport") || "";
+      if (/rem$/.test(min)) return window.matchMedia("(min-width: " + min + ")").matches;
+      return window.innerWidth >= (parseInt(min, 10) || 640);
+    },
+    hung: function(el) {
+      return el.getAttribute("data-portrait") === "top" && window.innerHeight >= window.innerWidth;
+    },
+    key: function(el) {
+      const key = el.getAttribute("data-size-key");
+      return key ? "pk:resizable:" + key + (PK_RESIZABLE.hung(el) ? ":portrait" : "") : null;
+    },
+    read: function(el) {
+      try {
+        const key = PK_RESIZABLE.key(el);
+        const raw = key && window.localStorage.getItem(key);
+        const size = raw ? JSON.parse(raw) : null;
+        if (!size || typeof size !== "object") return null;
+        return {
+          w: typeof size.w === "number" ? size.w : undefined,
+          h: typeof size.h === "number" ? size.h : undefined
+        };
+      } catch (_e) { return null; }
+    },
+    // Within the box's minimum and the viewport less the margin.
+    bounded: function(el, size) {
+      if (!size) return size;
+      const margin = PK_RESIZABLE.margin;
+      const above = PK_RESIZABLE.hung(el) ? Math.round(parseFloat(window.getComputedStyle(el).marginTop)) || 0 : margin;
+      const clamp = function(value, min, max) { return Math.max(1, Math.min(max, Math.max(min, value))); };
+      const minW = parseInt(el.getAttribute("data-min-width"), 10) || 320;
+      const minH = parseInt(el.getAttribute("data-min-height"), 10) || 240;
+      return {
+        w: size.w !== undefined ? clamp(size.w, minW, window.innerWidth - 2 * margin) : size.w,
+        h: size.h !== undefined ? clamp(size.h, minH, window.innerHeight - above - margin) : size.h
+      };
+    },
+    // Inline styles, removed when nothing is kept or the window is narrow.
+    apply: function(el, size) {
+      const style = el.style;
+      if (!PK_RESIZABLE.wide(el) || !size) {
+        if (el.dataset.pkResized) {
+          PK_RESIZABLE.props.forEach(function(p) { style.removeProperty(p); });
+          delete el.dataset.pkResized;
+        }
+        return;
+      }
+      const shown = PK_RESIZABLE.bounded(el, size);
+      const priority = el.getAttribute("data-important") !== null ? "important" : "";
+      // An absent axis is removed: the stand-in may carry one since reset.
+      const axis = function(name, value) {
+        if (value) {
+          style.setProperty(name, value + "px", priority);
+          style.setProperty("max-" + name, "none", priority);
+        } else {
+          style.removeProperty(name);
+          style.removeProperty("max-" + name);
+        }
+      };
+      axis("width", shown.w);
+      axis("height", shown.h);
+      el.dataset.pkResized = shown.h && PK_RESIZABLE.hung(el) ? "tall" : "true";
+    }
+  };
+
   window.PhoenixKitHooks.PkResizable = {
     mounted() {
       const self = this;
       const el = this.el;
-      this._size = this._read();
+      this._size = PK_RESIZABLE.read(el);
+      this._hung = PK_RESIZABLE.hung(el);
       this._drag = null;
-      this._margin = 16;
       this._threshold = 4;
 
-      this._onDown = function(e) {
+      // Its own grip only: a nested box's bubbles here too.
+      const ownGrip = function(e) {
         const grip = e.target.closest ? e.target.closest("[data-pk-resize]") : null;
-        if (self._drag || !grip || !el.contains(grip) || e.button > 0 || !self._wide()) return;
+        return grip && grip.closest('[phx-hook="PkResizable"]') === el ? grip : null;
+      };
+
+      this._onDown = function(e) {
+        const grip = ownGrip(e);
+        if (self._drag || !grip || e.button > 0 || !PK_RESIZABLE.wide(el)) return;
         e.preventDefault();
         const rect = el.getBoundingClientRect();
         self._drag = {
+          hung: PK_RESIZABLE.hung(el),
           dir: grip.getAttribute("data-pk-resize"),
           x: e.clientX,
           y: e.clientY,
@@ -4629,38 +4710,56 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
         if (!d || e.pointerId !== d.id) return;
         // Capture lost and the button let go elsewhere: the drag is over.
         if (e.buttons === 0) { self._end(); return; }
+        // The axes this pull changes. Hung: only those travelled along.
+        const farX = Math.abs(e.clientX - d.x) >= self._threshold;
+        const farY = Math.abs(e.clientY - d.y) >= self._threshold;
+        d.ax = d.ax || ((!d.hung || farX) && /[ew]/.test(d.dir));
+        d.ay = d.ay || ((!d.hung || farY) && (d.hung ? /s/ : /[ns]/).test(d.dir));
         if (!d.moved) {
-          if (Math.abs(e.clientX - d.x) < self._threshold && Math.abs(e.clientY - d.y) < self._threshold) return;
+          if (!(farX || farY) || !(d.ax || d.ay)) return;
           d.moved = true;
+          self._announce("start");
         }
         let w = d.w;
         let h = d.h;
         if (d.dir.indexOf("e") !== -1) w = d.w + 2 * (e.clientX - d.x);
         if (d.dir.indexOf("w") !== -1) w = d.w - 2 * (e.clientX - d.x);
-        if (d.dir.indexOf("s") !== -1) h = d.h + 2 * (e.clientY - d.y);
-        if (d.dir.indexOf("n") !== -1) h = d.h - 2 * (e.clientY - d.y);
-        const horizontal = d.dir.indexOf("e") !== -1 || d.dir.indexOf("w") !== -1;
-        const vertical = d.dir.indexOf("s") !== -1 || d.dir.indexOf("n") !== -1;
+        const travel = (d.hung ? 1 : 2) * (e.clientY - d.y);
+        if (d.dir.indexOf("s") !== -1) h = d.h + travel;
+        if (d.dir.indexOf("n") !== -1) h = d.h - travel;
         const size = self._size || {};
         self._size = {
-          w: horizontal ? Math.round(w) : size.w,
-          h: vertical ? Math.round(h) : size.h
+          w: d.ax ? Math.round(w) : size.w,
+          h: d.ay ? Math.round(h) : size.h
         };
         self._apply();
+        self._announce("change");
       };
       this._onUp = function(e) {
         const d = self._drag;
         if (!d || e.pointerId !== d.id) return;
+        if (d.moved && el.getAttribute("data-swallow-drag-click") !== null) self._swallowClick();
         self._end();
       };
       this._onDblClick = function(e) {
-        const grip = e.target.closest ? e.target.closest("[data-pk-resize]") : null;
-        if (!grip || !el.contains(grip)) return;
+        if (!ownGrip(e)) return;
+        self._announce("start");
         self._size = null;
         self._write();
         self._apply();
+        self._announce("change");
       };
-      this._onWindowResize = function() { self._apply(); };
+      this._onWindowResize = function() {
+        // Turned: drop a drag, read this side's size.
+        const hung = PK_RESIZABLE.hung(el);
+        if (hung !== self._hung) {
+          if (self._drag) self._drag.moved = false;
+          self._end();
+          self._hung = hung;
+          self._size = PK_RESIZABLE.read(el);
+        }
+        self._apply();
+      };
 
       el.addEventListener("pointerdown", this._onDown);
       el.addEventListener("pointermove", this._onMove);
@@ -4685,47 +4784,34 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       try { d.grip.releasePointerCapture(d.id); } catch (_e) {}
       document.documentElement.style.userSelect = d.previousUserSelect;
       if (!d.moved) return;
-      this._size = this._bounded(this._size);
+      // Hung, the content may hold the box taller than the pull (0: removed).
+      if (d.hung && d.ay) this._size.h = Math.round(this.el.getBoundingClientRect().height) || this._size.h;
+      this._size = PK_RESIZABLE.bounded(this.el, this._size);
       this._write();
+      this._apply();
     },
-    _limits() {
-      const el = this.el;
-      return {
-        minW: parseInt(el.getAttribute("data-min-width"), 10) || 320,
-        minH: parseInt(el.getAttribute("data-min-height"), 10) || 240,
-        maxW: window.innerWidth - 2 * this._margin,
-        maxH: window.innerHeight - 2 * this._margin
+    _announce(phase) {
+      if (this.el.dispatchEvent) this.el.dispatchEvent(new CustomEvent("pk:resizable-" + phase));
+    },
+    // Gone after 0 ms or at the next press (a busy page serves input first).
+    _swallowClick() {
+      const swallow = function(e) {
+        e.stopPropagation();
+        e.preventDefault();
       };
-    },
-    // The size as `_apply` shows it: within the minimum and the viewport.
-    _bounded(size) {
-      if (!size) return size;
-      const l = this._limits();
-      return {
-        w: size.w !== undefined ? this._clamp(size.w, l.minW, l.maxW) : size.w,
-        h: size.h !== undefined ? this._clamp(size.h, l.minH, l.maxH) : size.h
+      let timer = null;
+      const drop = function() {
+        window.removeEventListener("click", swallow, true);
+        window.removeEventListener("pointerdown", drop, true);
+        clearTimeout(timer);
       };
-    },
-    _wide() { return window.innerWidth >= 640; },
-    _key() {
-      const key = this.el.getAttribute("data-size-key");
-      return key ? "pk:resizable:" + key : null;
-    },
-    _read() {
-      try {
-        const key = this._key();
-        const raw = key && window.localStorage.getItem(key);
-        const size = raw ? JSON.parse(raw) : null;
-        if (!size || typeof size !== "object") return null;
-        return {
-          w: typeof size.w === "number" ? size.w : undefined,
-          h: typeof size.h === "number" ? size.h : undefined
-        };
-      } catch (_e) { return null; }
+      window.addEventListener("click", swallow, true);
+      window.addEventListener("pointerdown", drop, true);
+      timer = setTimeout(drop, 0);
     },
     _write() {
       try {
-        const key = this._key();
+        const key = PK_RESIZABLE.key(this.el);
         if (!key) return;
         if (this._size && (this._size.w || this._size.h)) {
           window.localStorage.setItem(key, JSON.stringify(this._size));
@@ -4734,32 +4820,7 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
         }
       } catch (_e) {}
     },
-    _clamp(value, min, max) { return Math.max(1, Math.min(max, Math.max(min, value))); },
-    // The kept size as inline styles, clamped to the minimum and to the
-    // viewport as it is now; with nothing kept (or on a narrow screen) the
-    // styles this hook owns are taken away and the component's own apply.
-    _apply() {
-      const el = this.el;
-      const size = this._size;
-      const props = ["width", "max-width", "height", "max-height"];
-      if (!this._wide() || !size) {
-        if (el.dataset.pkResized) {
-          props.forEach(function(p) { el.style.removeProperty(p); });
-          delete el.dataset.pkResized;
-        }
-        return;
-      }
-      const shown = this._bounded(size);
-      if (shown.w) {
-        el.style.setProperty("width", shown.w + "px");
-        el.style.setProperty("max-width", "none");
-      }
-      if (shown.h) {
-        el.style.setProperty("height", shown.h + "px");
-        el.style.setProperty("max-height", "none");
-      }
-      el.dataset.pkResized = "true";
-    }
+    _apply() { PK_RESIZABLE.apply(this.el, this._size); }
   };
 
   // PkFitHeight — keeps an element that hangs over the page (a menu under a
@@ -6636,7 +6697,8 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     loadChartJs: loadChartJs,
     loadVendored: loadVendored,
     pkLoaders: pkLoaders,
-    sidebarScroll: SIDEBAR_SCROLL
+    sidebarScroll: SIDEBAR_SCROLL,
+    resizable: PK_RESIZABLE
   });
 
 
