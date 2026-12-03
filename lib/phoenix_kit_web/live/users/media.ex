@@ -12,6 +12,13 @@ defmodule PhoenixKitWeb.Live.Users.Media do
   `:initial_params` from the URL in `on_mount`, so this module only owns
   the page-chrome assigns.
 
+  ## Duplicate
+
+  "Duplicate" (`MediaBrowser`'s `allow_link`) is off unless the installation
+  turns it on with `config :phoenix_kit, media_allow_link: true`, read at
+  runtime. A restricted viewer of a library (below) never gets it: a link into
+  a folder changes that folder.
+
   ## Libraries
 
   The page shows one library at a time, and **what it shows depends on who is
@@ -75,6 +82,11 @@ defmodule PhoenixKitWeb.Live.Users.Media do
       |> assign(:role, nil)
       |> assign(:viewer_uuid, nil)
       |> assign(:managed_library, false)
+      |> assign(
+        :media_allow_link,
+        Application.get_env(:phoenix_kit, :media_allow_link, false) == true
+      )
+      |> assign(:allow_link, false)
       |> assign(:can_manage_storage, Scope.can?(scope(socket), "media.manage"))
       |> assign(:selected_annotation, nil)
 
@@ -88,7 +100,7 @@ defmodule PhoenixKitWeb.Live.Users.Media do
 
     case select_library(socket, params) do
       {:ok, socket} ->
-        {:noreply, socket |> assign_header() |> select_annotation(params)}
+        {:noreply, socket |> assign_allow_link() |> assign_header() |> select_annotation(params)}
 
       # A library that is not one the viewer may open is not quietly shown as
       # Media: an upload there would land somewhere the visitor did not ask for.
@@ -178,6 +190,12 @@ defmodule PhoenixKitWeb.Live.Users.Media do
     do: Libraries.media_viewer_uuid(scope, library)
 
   defp site_viewer_uuid(scope, _library), do: restricted_viewer(scope)
+
+  # Follows `viewer_uuid`, which changes with the library on screen.
+  defp assign_allow_link(socket) do
+    %{media_allow_link: on?, viewer_uuid: viewer_uuid} = socket.assigns
+    assign(socket, :allow_link, on? and is_nil(viewer_uuid))
+  end
 
   @doc false
   # Who a site library is restricted to: nobody for an Owner/Admin or a holder of

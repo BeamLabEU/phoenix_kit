@@ -191,7 +191,8 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
     home folder is not linked (the folder would become its home, not hold a
     link), nor is a trashed or system-managed one. The flash counts what was
     linked, what was already there and what was not duplicated. `readonly`
-    and `folder_actions: false` take it away.
+    and `folder_actions: false` take it away. The Media page turns it on with
+    `config :phoenix_kit, media_allow_link: true`.
   - `subtree_toggle` (default `false`; a picker only) — puts an "Include
     subfolders" switch in the picker's bar. Off, the picker lists the folder
     it stands in, as it always did. On, it lists the files of that folder AND
@@ -3122,6 +3123,9 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
   # The actions that work on the selection, not on what their params name.
   @selection_events ~w(delete_selected link_selected_to_folder move_selected_to_folder restore_selected)
 
+  # The events that commit the choice made in the Move / Duplicate dialog.
+  @move_dialog_events ~w(link_selected_to_folder move_selected_to_folder)
+
   # The actions that work on every file of the view at once.
   @every_file_events ~w(empty_trash delete_all_orphaned)
 
@@ -3222,7 +3226,8 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
           do: socket |> open_viewer(nil) |> notify_viewer_nav(),
           else: socket
 
-      {:noreply, log_refused(socket, event, "library access was removed")}
+      socket = log_refused(socket, event, "library access was removed")
+      {:noreply, close_refused_dialog(socket, event)}
     else
       socket = %{socket | private: Map.put(socket.private, :library_access_checked, true)}
       {:noreply, socket} = handle_event(event, params, socket)
@@ -3252,7 +3257,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
   def handle_event(event, _params, socket)
       when event in @link_events and
              (not is_map_key(socket.assigns, :allow_link) or socket.assigns.allow_link != true) do
-    {:noreply, log_refused(socket, event, "duplicating is off")}
+    {:noreply, socket |> log_refused(event, "duplicating is off") |> close_refused_dialog(event)}
   end
 
   def handle_event(event, _params, socket)
@@ -3286,6 +3291,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
           "viewer #{socket.assigns.viewer_uuid} may not see or change"
       )
 
+      socket = close_refused_dialog(socket, event)
       {:noreply, put_flash(socket, :error, gettext("That is not yours"))}
     else
       socket = %{socket | private: Map.put(socket.private, :viewer_checked, true)}
@@ -3322,6 +3328,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
           "#{socket.assigns.own_files_only} did not upload"
       )
 
+      socket = close_refused_dialog(socket, event)
       {:noreply, put_flash(socket, :error, gettext("You can only change files you uploaded"))}
     else
       socket = %{socket | private: Map.put(socket.private, :own_files_checked, true)}
@@ -3346,6 +3353,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
           "folder outside #{shown_library_label(socket.assigns[:library_uuid])}"
       )
 
+      socket = close_refused_dialog(socket, event)
       {:noreply, put_flash(socket, :error, library_refusal(socket.assigns[:library_uuid], event))}
     else
       socket = %{socket | private: Map.put(socket.private, :library_checked, true)}
@@ -4740,25 +4748,8 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
     {:noreply, assign(socket, :move_expanded, expanded)}
   end
 
-  def handle_event("close_move_modal", _params, socket) do
-    # Clear the transient single-item selection when the cancel came from
-    # a kebab-triggered move. Bulk-mode users may want their selection to
-    # persist across a cancel (so they can retry without reselecting), so
-    # only clear when select_mode is off — which is also when the kebabs
-    # are visible, since we hide them in select_mode.
-    socket = assign(socket, :show_move_modal, false)
-
-    socket =
-      if socket.assigns.select_mode do
-        socket
-      else
-        socket
-        |> assign(:selected_files, MapSet.new())
-        |> assign(:selected_folders, MapSet.new())
-      end
-
-    {:noreply, socket}
-  end
+  def handle_event("close_move_modal", _params, socket),
+    do: {:noreply, dismiss_move_modal(socket)}
 
   # Single-file move from kebab — pre-populates the selection with just
   # this file and opens the move modal. Reuses the bulk
@@ -4794,7 +4785,8 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
 
   def handle_event("move_selected_to_folder", _params, socket)
       when socket.assigns.readonly == true do
-    {:noreply, log_readonly_blocked(socket, "move_selected_to_folder")}
+    socket = log_readonly_blocked(socket, "move_selected_to_folder")
+    {:noreply, close_refused_dialog(socket, "move_selected_to_folder")}
   end
 
   # The drag-and-drop batch drop used to send `folder_uuid` (the move
@@ -4921,7 +4913,8 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
 
   def handle_event("link_selected_to_folder", _params, socket)
       when socket.assigns.readonly == true do
-    {:noreply, log_readonly_blocked(socket, "link_selected_to_folder")}
+    socket = log_readonly_blocked(socket, "link_selected_to_folder")
+    {:noreply, close_refused_dialog(socket, "link_selected_to_folder")}
   end
 
   # Each selected file gets a link in the folder picked. The target is a live
@@ -8190,6 +8183,31 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
   end
 
   defp param_uuids(_value, acc), do: acc
+
+  # A refused move or link says why in a flash, which the dialog (in the
+  # browser's top layer) would cover: the dialog closes, as on Cancel.
+  defp close_refused_dialog(%{assigns: %{show_move_modal: true}} = socket, event)
+       when event in @move_dialog_events,
+       do: dismiss_move_modal(socket)
+
+  defp close_refused_dialog(socket, _event), do: socket
+
+  # Clear the transient single-item selection when the dialog came from a
+  # kebab-triggered move. Bulk-mode users may want their selection to persist
+  # (so they can retry without reselecting), so only clear when select_mode is
+  # off — which is also when the kebabs are visible, since we hide them in
+  # select_mode.
+  defp dismiss_move_modal(socket) do
+    socket = assign(socket, :show_move_modal, false)
+
+    if socket.assigns.select_mode do
+      socket
+    else
+      socket
+      |> assign(:selected_files, MapSet.new())
+      |> assign(:selected_folders, MapSet.new())
+    end
+  end
 
   defp log_refused(socket, event, why) do
     Logger.warning("MediaBrowser id=#{socket.assigns.id}: #{event} refused — #{why}")

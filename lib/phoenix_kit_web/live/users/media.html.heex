@@ -28,6 +28,7 @@
       viewer_uuid={@viewer_uuid}
       readonly={readonly?(@role) or @managed_library}
       own_files_only={@viewer_uuid || own_files_only(@role, @phoenix_kit_current_user)}
+      allow_link={@allow_link}
       phoenix_kit_current_user={assigns[:phoenix_kit_current_user]}
       admin={true}
       can_manage_storage={@can_manage_storage}

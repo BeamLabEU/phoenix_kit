@@ -29749,3 +29749,8 @@ msgstr "Ohne Speichern schließen"
 #, elixir-autogen, elixir-format
 msgid "The data entered in this window will be lost."
 msgstr "Die in diesem Fenster eingegebenen Daten gehen verloren."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:767
+#, elixir-autogen, elixir-format
+msgid "No folders yet"
+msgstr "Noch keine Ordner"

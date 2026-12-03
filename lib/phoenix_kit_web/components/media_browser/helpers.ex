@@ -544,6 +544,8 @@ defmodule PhoenixKitWeb.Components.MediaBrowser.Helpers do
   # draggable — long press, Shift-click and box select ride on that — but
   # no folder, tree node or Trash takes a drag move.
   attr :folder_actions, :boolean, default: true
+  # "Duplicate" in the card's menu (see the moduledoc's `:allow_link`).
+  attr :allow_link, :boolean, default: false
 
   def file_card(assigns) do
     ~H"""
@@ -730,6 +732,19 @@ defmodule PhoenixKitWeb.Components.MediaBrowser.Helpers do
           phx-value-file-uuid={@file.file_uuid}
           icon="hero-folder-arrow-down"
           label={gettext("Move")}
+        />
+        <%!-- Duplicate (`allow_link`), as on a grid card: not for a file with
+             no home folder. --%>
+        <.table_row_menu_button
+          :if={
+            not @readonly and @folder_actions and @allow_link and not @filter_trash and
+              not (is_map_key(@file, :folder_uuid) and is_nil(@file.folder_uuid))
+          }
+          phx-click="prepare_link_file"
+          phx-target={@myself}
+          phx-value-file-uuid={@file.file_uuid}
+          icon="hero-document-duplicate"
+          label={gettext("Duplicate")}
         />
         <%!-- Restore (trash view). This menu is the one a trashed file
              actually offers, and it held Move and Delete Permanently and
