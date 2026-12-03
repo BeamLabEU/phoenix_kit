@@ -63,7 +63,7 @@
        than @folders, so stacks render in the order opened
        with the latest on top. --%>
   <%= for folder_uuid <- @expanded_stacks,
-          folder = Enum.find(@folders, &(&1.uuid == folder_uuid)),
+          folder = Enum.find(assigns[:all_folders] || @folders, &(&1.uuid == folder_uuid)),
           folder do %>
     <div
       id={"pk-stack-#{folder.uuid}"}

@@ -646,13 +646,67 @@ defmodule PhoenixKitWeb.Components.MediaBrowserPickerSubtreeTest do
       refute has_element?(view, ~s(#pick button[phx-click="set_page"]))
     end
 
-    test "a browser that is not a picker keeps its own Prev / n / Next", %{conn: conn} = ctx do
+    test "a browser that is not a picker pages with the admin lists' footer",
+         %{conn: conn} = ctx do
       for _ <- 1..51, do: file!(ctx.scope)
       view = open(conn, ctx, %{plain: true})
 
-      assert render(view) =~ "1 / 2"
-      refute has_element?(view, "#files .join button[phx-click=set_page]")
-      assert has_element?(view, ~s(#files button[phx-click="set_page"][phx-value-page="2"]))
+      # Nothing saved: Auto, at 50 until the client has measured the screen.
+      assert has_element?(view, "#files-pagination")
+      assert render(view) =~ "Showing 1 to 50 of 51 files"
+      assert has_element?(view, ~s(#files .join button[phx-click="set_page"][phx-value-page="2"]))
+      assert has_element?(view, ~s(#files-pagination-per-page[data-auto="true"][data-fit="grid"]))
+      assert cards(view) == 50
+    end
+
+    test "a size picked by hand is kept for the viewer and lists from page 1",
+         %{conn: conn} = ctx do
+      for _ <- 1..51, do: file!(ctx.scope)
+      view = open(conn, ctx, %{plain: true})
+      hook(view, "set_page", %{"page" => "2"}, "files")
+      assert cards(view) == 1
+
+      hook(view, "change_per_page", %{"per_page" => "25"}, "files")
+
+      assert cards(view) == 25
+      assert render(view) =~ "Showing 1 to 25 of 51 files"
+      assert PhoenixKit.Users.ViewPrefs.get(ctx.user, "media") == %{"page_size" => 25}
+
+      # The next visit opens at it.
+      assert open(conn, ctx, %{plain: true}) |> cards() == 25
+
+      # Auto picked again is saved as "auto", whatever it measures.
+      hook(view, "change_per_page", %{"per_page" => "auto"}, "files")
+      hook(view, "change_per_page", %{"per_page" => "15", "auto" => "1"}, "files")
+      assert cards(view) == 15
+      assert PhoenixKit.Users.ViewPrefs.get(ctx.user, "media") == %{"page_size" => "auto"}
+    end
+
+    test "Auto measured anew keeps the first file shown on screen", %{conn: conn} = ctx do
+      for _ <- 1..51, do: file!(ctx.scope)
+      view = open(conn, ctx, %{plain: true})
+
+      hook(view, "change_per_page", %{"per_page" => "10", "auto" => "1"}, "files")
+      hook(view, "set_page", %{"page" => "3"}, "files")
+      assert render(view) =~ "Showing 21 to 30 of 51 files"
+
+      # A wider window: 20 a page. File 21 is on page 2 now.
+      hook(view, "change_per_page", %{"per_page" => "20", "auto" => "1"}, "files")
+      assert render(view) =~ "Showing 21 to 40 of 51 files"
+
+      # The measured size is the screen's, not saved.
+      assert PhoenixKit.Users.ViewPrefs.get(ctx.user, "media") == %{}
+    end
+
+    test "a measure that arrives after a size was picked by hand changes nothing",
+         %{conn: conn} = ctx do
+      for _ <- 1..51, do: file!(ctx.scope)
+      view = open(conn, ctx, %{plain: true})
+
+      hook(view, "change_per_page", %{"per_page" => "25"}, "files")
+      hook(view, "change_per_page", %{"per_page" => "10", "auto" => "1"}, "files")
+
+      assert cards(view) == 25
     end
 
     test "per_page is the browser's own outside a picker", %{conn: conn} = ctx do
@@ -873,6 +927,51 @@ defmodule PhoenixKitWeb.Components.MediaBrowserPickerSubtreeTest do
       {files, _} = Storage.list_files_in_scope(nil, subtree: true, per_page: 1000)
       uuids = Enum.map(files, & &1.uuid)
       assert orphan.uuid in uuids and f.outside.uuid in uuids and f.top.uuid in uuids
+    end
+  end
+
+  describe "the folder cap" do
+    test "past 50 subfolders the rest wait behind Show all folders, and select all takes only the shown",
+         %{conn: conn} = ctx do
+      # The scope holds Kitchen and Hall already: 52 in all.
+      for i <- 1..50, do: folder!("Extra #{i}", ctx.scope)
+      view = open(conn, ctx, %{plain: true})
+
+      tiles = fn ->
+        view
+        |> render()
+        |> LazyHTML.from_fragment()
+        |> LazyHTML.query("#files [data-media-grid] [data-drop-folder]")
+        |> Enum.count()
+      end
+
+      assert tiles.() == 50
+      assert view |> element("#files-show-all-folders") |> render() =~ "Show all folders (52)"
+
+      hook(view, "toggle_select_mode", %{}, "files")
+      hook(view, "select_all", %{}, "files")
+
+      assert view
+             |> render()
+             |> LazyHTML.from_fragment()
+             |> LazyHTML.query(~s(#files [data-drop-folder][data-selected="true"]))
+             |> Enum.count() == 50
+
+      hook(view, "toggle_select_mode", %{}, "files")
+
+      view |> element("#files-show-all-folders") |> render_click()
+      assert tiles.() == 52
+      refute has_element?(view, "#files-show-all-folders")
+    end
+
+    test "a folder made where the cap hides some is shown", %{conn: conn} = ctx do
+      for i <- 1..50, do: folder!("Extra #{i}", ctx.scope)
+      view = open(conn, ctx, %{plain: true})
+
+      hook(view, "submit_new_folder", %{"name" => "zzz-last-by-name"}, "files")
+
+      assert render(view) =~ "zzz-last-by-name"
+      refute has_element?(view, "#files-show-all-folders")
     end
   end
 end

@@ -5505,9 +5505,12 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       const box = scrollBox(grid);
       const boxTop = box ? box.getBoundingClientRect().top : 0;
       const scrolled = box ? box.scrollTop : window.scrollY;
-      const height = box ? box.clientHeight : window.innerHeight;
+      // Never taller than the window (a box that grows with its content).
+      const height = box ? Math.min(box.clientHeight, window.innerHeight) : window.innerHeight;
       const padBottom = box ? parseFloat(getComputedStyle(box).paddingBottom) || 0 : 0;
       const gridRect = grid.getBoundingClientRect();
+      // Hidden (a closed tab, display: none): nothing to measure.
+      if (!(height > 0) || !(gridRect.width > 0)) return null;
       // Where the grid starts with the area scrolled to the top.
       const top = gridRect.top - boxTop + scrolled;
       const bar = document.getElementById(this.el.id.replace(/-per-page$/, ""));

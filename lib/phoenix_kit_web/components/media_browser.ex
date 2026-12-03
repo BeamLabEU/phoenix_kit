@@ -561,6 +561,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
   alias PhoenixKit.Users.Auth
   alias PhoenixKit.Users.Auth.Scope
   alias PhoenixKit.Users.Auth.User
+  alias PhoenixKit.Users.ViewPrefs
   alias PhoenixKit.Utils.TreeQuery
   alias PhoenixKit.Utils.UUID, as: UUIDUtils
   alias PhoenixKitWeb.Components.Core.MediaThumbnail
@@ -573,8 +574,9 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
   # after connect.
   @media_view_mode_key "media_view_mode"
 
-  # Files per page outside a picker, persisted the same way (see `:page_size`).
-  @media_page_size_key "media_page_size"
+  # Files per page outside a picker: the viewer's view preference
+  # (`PhoenixKit.Users.ViewPrefs`), field "page_size" — 25, 50, 100 or "auto".
+  @media_prefs_key "media"
 
   # The parent's upload a picker renders and watches (see `setup_uploads/1`).
   @picker_upload :media_picker_files
@@ -956,38 +958,27 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
   @doc false
   def page_sizes, do: @page_sizes
 
-  # The page size a browser starts at: the viewer's saved choice, else Auto
-  # (starting at 50 until the client has measured the screen).
+  # The page size a browser starts at: the viewer's saved choice, else Auto,
+  # starting at 50 until the client has measured the screen. A picker pages by
+  # what its host gives it and reads nothing.
+  defp initial_page_size(%{picker: true}), do: parse_page_size(nil)
+
   defp initial_page_size(assigns) do
-    assigns[:phoenix_kit_current_user]
-    |> case do
-      %{} = user -> Auth.get_user_field(user, @media_page_size_key)
-      _ -> nil
+    case assigns[:phoenix_kit_current_user] do
+      %{uuid: uuid} when is_binary(uuid) ->
+        uuid |> ViewPrefs.get(@media_prefs_key) |> Map.get("page_size") |> parse_page_size()
+
+      _ ->
+        parse_page_size(nil)
     end
-    |> parse_page_size()
   end
 
   @doc false
-  # Saved as "50" or "auto:36" (Auto with the size it last measured, so the
-  # next visit opens at it and the client's first measure changes nothing).
-  def parse_page_size("auto:" <> size) do
-    case Integer.parse(size) do
-      {n, ""} when n > 0 -> %{auto: true, size: min(n, @auto_page_size_max)}
-      _ -> %{auto: true, size: @default_per_page}
-    end
-  end
-
-  def parse_page_size(size) when is_binary(size) do
-    case Integer.parse(size) do
-      {n, ""} when n in @page_sizes -> %{auto: false, size: n}
-      _ -> parse_page_size(nil)
-    end
-  end
-
+  # What is saved: a size from the list, or "auto". The size Auto measures is
+  # the screen's, not the person's, so it is never saved (as with the admin
+  # lists' Auto, `PhoenixKitWeb.PageSize`).
+  def parse_page_size(size) when size in @page_sizes, do: %{auto: false, size: size}
   def parse_page_size(_), do: %{auto: true, size: @default_per_page}
-
-  defp dump_page_size(%{auto: true, size: size}), do: "auto:#{size}"
-  defp dump_page_size(%{size: size}), do: Integer.to_string(size)
 
   @doc false
   # What a `change_per_page` from the page-size selector asks for, given the
@@ -997,16 +988,17 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
   # late and changes nothing; so does anything else.
   def next_page_size(%{"per_page" => "auto"}, current), do: %{current | auto: true}
 
-  def next_page_size(%{"per_page" => size, "auto" => "1"}, %{auto: true} = current) do
-    case Integer.parse(to_string(size)) do
+  def next_page_size(%{"per_page" => size, "auto" => "1"}, %{auto: true} = current)
+      when is_binary(size) do
+    case Integer.parse(size) do
       {n, ""} when n > 0 -> %{auto: true, size: min(n, @auto_page_size_max)}
       _ -> current
     end
   end
 
   def next_page_size(%{"per_page" => size} = params, current)
-      when not is_map_key(params, "auto") do
-    case Integer.parse(to_string(size)) do
+      when is_binary(size) and not is_map_key(params, "auto") do
+    case Integer.parse(size) do
       {n, ""} when n in @page_sizes -> %{auto: false, size: n}
       _ -> current
     end
@@ -3567,11 +3559,12 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
                |> Map.merge(Map.new(lib_opts(socket))),
                scope
              ) do
-          {:ok, _folder} ->
+          {:ok, folder} ->
             {:noreply,
              socket
              |> assign(:new_folder_name, "")
              |> reload_folder_lists()
+             |> reveal_folder(folder)
              |> expand_sidebar_folder(parent_uuid)
              |> force_sidebar_expanded()
              |> put_flash(:info, gettext("Folder \"%{name}\" created", name: name))}
@@ -5701,16 +5694,29 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
     current = socket.assigns.page_size
     wanted = next_page_size(params, current)
 
-    if wanted == current or socket.assigns.picker do
-      {:noreply, socket}
-    else
-      socket =
+    cond do
+      wanted == current or socket.assigns.picker ->
+        {:noreply, socket}
+
+      # Auto measured anew (a resize, a turned phone, another folder above
+      # the files): the page that holds the first file now shown, unsaved.
+      wanted.auto and current.auto ->
+        first = (socket.assigns.current_page - 1) * current.size
+
+        socket
+        |> assign(:page_size, wanted)
+        |> assign(:per_page, wanted.size)
+        |> list_page(div(first, wanted.size) + 1)
+        |> then(&{:noreply, &1})
+
+      # A size picked by hand, or Auto turned on: saved, from page 1.
+      true ->
         socket
         |> assign(:page_size, wanted)
         |> assign(:per_page, wanted.size)
         |> persist_page_size(wanted)
-
-      {:noreply, list_from_first_page(socket)}
+        |> list_page(1)
+        |> then(&{:noreply, &1})
     end
   end
 
@@ -5753,13 +5759,13 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
     end
   end
 
-  # The first page at the current size. A browser whose page lives in its
-  # host's URL goes there (page 1 drops out of the URL); on page 1 already, or
-  # in a view the URL does not carry, it lists again in place.
-  defp list_from_first_page(socket) do
+  # `page` at the current size. A browser whose page lives in its host's URL
+  # goes there when the page changes; on that page already, or in a view the
+  # URL does not carry, it lists again in place.
+  defp list_page(socket, page) do
     local_only_view? = socket.assigns[:filter_trash] || socket.assigns.filter_orphaned
 
-    if controlled_mode?(socket) and not local_only_view? and socket.assigns.current_page != 1 do
+    if controlled_mode?(socket) and not local_only_view? and socket.assigns.current_page != page do
       send(
         self(),
         {__MODULE__, socket.assigns.id,
@@ -5767,22 +5773,26 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
           %{
             folder: current_folder_uuid(socket),
             q: socket.assigns.search_query,
-            page: 1,
+            page: page,
             view: socket.assigns.file_view
           }}}
       )
 
       socket
     else
-      socket |> assign(:current_page, 1) |> reload_current_page()
+      socket |> assign(:current_page, page) |> reload_current_page()
     end
   end
 
-  defp persist_page_size(socket, page_size) do
+  # One field of the viewer's media view preferences, written in place (no
+  # copy of the user rebuilt, no "profile updated" broadcast). A failed write
+  # only means the next visit starts at Auto.
+  defp persist_page_size(socket, %{auto: auto, size: size}) do
     case socket.assigns[:phoenix_kit_current_user] do
-      %{} = user ->
-        updated = persist_user_field(user, @media_page_size_key, dump_page_size(page_size))
-        assign(socket, :phoenix_kit_current_user, updated)
+      %{uuid: uuid} when is_binary(uuid) ->
+        value = if auto, do: "auto", else: size
+        _ = ViewPrefs.put(uuid, @media_prefs_key, %{"page_size" => value})
+        socket
 
       _ ->
         socket
@@ -5850,6 +5860,14 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
   @doc false
   def hidden_folder_count(assigns),
     do: length(assigns[:folders] || []) - length(shown_folders(assigns))
+
+  # A folder just made where the cap hides some: all of them shown, so the
+  # new one is on screen whatever its name sorts to.
+  defp reveal_folder(socket, %{uuid: uuid}) do
+    if Enum.any?(shown_folders(socket.assigns), &(&1.uuid == uuid)),
+      do: socket,
+      else: assign(socket, :all_folders_shown, folder_key(socket.assigns))
+  end
 
   defp folder_key(assigns) do
     case assigns[:current_folder] do
@@ -7264,12 +7282,9 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
   # Persist the preference into a freshly-read `custom_fields` copy so a
   # concurrent change elsewhere isn't clobbered. Returns the updated user (or
   # the original on no-user / error) for the caller to re-assign.
-  defp persist_user_view_mode(user, mode),
-    do: persist_user_field(user, @media_view_mode_key, mode)
-
-  defp persist_user_field(%{uuid: uuid} = user, key, value) when is_binary(uuid) do
+  defp persist_user_view_mode(%{uuid: uuid} = user, mode) when is_binary(uuid) do
     fresh = Auth.get_user(uuid) || user
-    merged = Map.put(fresh.custom_fields || %{}, key, value)
+    merged = Map.put(fresh.custom_fields || %{}, @media_view_mode_key, mode)
 
     # Internal view preference — skip the custom-field-definition registration
     # so it never surfaces in the admin Custom Fields list or the users-table
@@ -7281,7 +7296,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
     end
   end
 
-  defp persist_user_field(user, _key, _value), do: user
+  defp persist_user_view_mode(user, _mode), do: user
 
   # Sidebar tree state (expanded folder uuids + collapsed flag). Persisted in
   # user meta so the first server render already shows the tree open — no

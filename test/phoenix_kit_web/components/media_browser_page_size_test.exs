@@ -2,7 +2,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowserPageSizeTest do
   @moduledoc """
   Outside a picker the media browser pages by the viewer's own size — 25, 50,
   100 or Auto (as many full rows as the screen shows, measured on the client)
-  — kept in user meta as "50" or "auto:36". And a folder with hundreds of
+  — kept in the viewer's view preferences as 50 or "auto". And a folder with hundreds of
   subfolders shows the first `folder_cap/0` of them until "Show all folders".
 
   The pure parts and the list view's markup: no database involved.
@@ -14,18 +14,13 @@ defmodule PhoenixKitWeb.Components.MediaBrowserPageSizeTest do
   alias PhoenixKitWeb.Components.MediaBrowser
   alias PhoenixKitWeb.Components.MediaBrowser.ListView
 
-  describe "parse_page_size/1 (what user meta holds)" do
+  describe "parse_page_size/1 (what the view preference holds)" do
     test "a size from the list" do
-      assert MediaBrowser.parse_page_size("100") == %{auto: false, size: 100}
+      assert MediaBrowser.parse_page_size(100) == %{auto: false, size: 100}
     end
 
-    test "Auto with the size it last measured" do
-      assert MediaBrowser.parse_page_size("auto:36") == %{auto: true, size: 36}
-      assert MediaBrowser.parse_page_size("auto:900") == %{auto: true, size: 200}
-    end
-
-    test "nothing saved, or junk, is Auto starting at 50" do
-      for saved <- [nil, "", "7", "auto:x", "auto:-3", 50] do
+    test "\"auto\", nothing saved, or junk is Auto starting at 50" do
+      for saved <- ["auto", nil, "", 7, "50", "auto:36"] do
         assert MediaBrowser.parse_page_size(saved) == %{auto: true, size: 50}, inspect(saved)
       end
     end
@@ -44,6 +39,8 @@ defmodule PhoenixKitWeb.Components.MediaBrowserPageSizeTest do
       assert MediaBrowser.next_page_size(%{"per_page" => "37"}, @fixed) == @fixed
       assert MediaBrowser.next_page_size(%{"per_page" => "lots"}, @fixed) == @fixed
       assert MediaBrowser.next_page_size(%{}, @fixed) == @fixed
+      assert MediaBrowser.next_page_size(%{"per_page" => %{"x" => 1}}, @fixed) == @fixed
+      assert MediaBrowser.next_page_size(%{"per_page" => 100}, @fixed) == @fixed
     end
 
     test "Auto picked by hand keeps the size until the client measures" do
