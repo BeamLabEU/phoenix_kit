@@ -665,7 +665,7 @@
                 fit_key={MediaBrowser.fit_key(assigns)}
                 table_id={"#{@id}-files"}
                 size_label={gettext("Per page")}
-                noun_plural={gettext("files")}
+                noun_plural={MediaBrowser.files_noun(@total_count, @per_page)}
               />
             </div>
             <%!-- Picker: the way out, under the grid where a dialog's

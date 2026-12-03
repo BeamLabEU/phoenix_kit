@@ -499,9 +499,12 @@ defmodule PhoenixKitWeb.Components.Core.Pagination do
     above; `:grid` a CSS grid of tiles named by `table_id`: its columns times
     the rows of tiles its scroll area shows, pushed as is (not snapped to an
     option), so a page ends on a full row. The LiveView clamps that number.
-  - `fit_key` — with `fit: :grid`, Auto measures again when this changes
-    (and on a resize): name in it whatever above or around the grid changes
-    the room it has, such as the folder shown
+  - `fit_key` — with `fit: :grid`, Auto measures again when this changes:
+    name in it whatever above or around the grid changes the room it has,
+    such as the folder shown. It also measures on a window resize, when the
+    grid's scroll area changes width, when the footer below grows (a
+    `pagination_bar`'s page buttons appearing) and after a reconnect. A grid
+    marked `data-fit-screen` gets a whole screen of tiles wherever it starts
   - `target` — `phx-target` of the form (a LiveComponent's `@myself`)
   - `label` — the label's text (default "Rows per page")
 

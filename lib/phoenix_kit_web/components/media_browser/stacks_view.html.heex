@@ -33,7 +33,7 @@
       class="group flex flex-col items-center gap-2 w-40 focus:outline-none"
     >
       <div class="w-36 h-28 grid place-items-center">
-        <div class="w-32 h-24 rounded-lg border-2 border-base-300 group-hover:border-primary grid place-items-center text-base-content/60 group-hover:text-primary transition-colors">
+        <div class="w-32 h-24 rounded-lg border-2 border-base-300 group-hover:border-primary group-focus-visible:border-primary group-focus-visible:ring-2 group-focus-visible:ring-primary grid place-items-center text-base-content/60 group-hover:text-primary group-focus-visible:text-primary transition-colors">
           <.icon name="hero-ellipsis-horizontal" class="w-8 h-8" />
         </div>
       </div>
@@ -149,8 +149,11 @@
           {gettext("Drop media here to remove it from a folder")}
         </div>
       <% else %>
+        <%!-- With piles above it, Auto gives a whole screen of these
+             wherever they start (`data-fit-screen`). --%>
         <div
           id={"#{@id}-files"}
+          data-fit-screen={@folders != []}
           class="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-3 [transform:translateZ(0)]"
         >
           <%= for file <- @uploaded_files do %>

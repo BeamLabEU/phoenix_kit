@@ -2,8 +2,8 @@ defmodule PhoenixKitWeb.Components.MediaBrowserPageSizeTest do
   @moduledoc """
   Outside a picker the media browser pages by the viewer's own size — 25, 50,
   100 or Auto (as many full rows as the screen shows, measured on the client)
-  — kept in the viewer's view preferences as 50 or "auto". And a folder with hundreds of
-  subfolders shows the first `folder_cap/0` of them until "Show all folders".
+  — kept in the viewer's view preferences as 25, 50, 100 or "auto". And a
+  folder with hundreds of subfolders shows the first `folder_cap/0` of them until "Show all folders".
 
   The pure parts and the list view's markup: no database involved.
   """
@@ -12,6 +12,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowserPageSizeTest do
   import Phoenix.LiveViewTest, only: [rendered_to_string: 1]
 
   alias PhoenixKitWeb.Components.MediaBrowser
+  alias PhoenixKitWeb.Components.MediaBrowser.Embed
   alias PhoenixKitWeb.Components.MediaBrowser.ListView
 
   describe "parse_page_size/1 (what the view preference holds)" do
@@ -60,6 +61,56 @@ defmodule PhoenixKitWeb.Components.MediaBrowserPageSizeTest do
 
     test "a measure that arrives after a size was picked by hand is late" do
       assert MediaBrowser.next_page_size(%{"per_page" => "18", "auto" => "1"}, @fixed) == @fixed
+    end
+  end
+
+  describe "per_page in the URL" do
+    test "it goes beside a page past the first, not beside page 1" do
+      assert Embed.build_nav_query(%{page: 12, per_page: 10}) ==
+               %{"page" => 12, "per_page" => 10}
+
+      assert Embed.build_nav_query(%{page: 1, per_page: 10}) == %{}
+      assert Embed.build_nav_query(%{page: 3}) == %{"page" => 3}
+      # A host handing a parsed `?per_page[a]=1` straight back.
+      assert Embed.build_nav_query(%{page: 3, per_page: %{"a" => "1"}}) == %{"page" => 3}
+    end
+
+    test "and is read back as it came" do
+      assert Embed.parse_nav_params(%{"page" => "12", "per_page" => "10"}).per_page == "10"
+      assert Embed.parse_nav_params(%{}).per_page == nil
+    end
+  end
+
+  describe "files_noun/2 (the footer's word)" do
+    # {total, per_page} -> the noun, in the sentence that total gives.
+    defp noun(locale, total, per_page) do
+      Gettext.with_locale(PhoenixKitWeb.Gettext, locale, fn ->
+        MediaBrowser.files_noun(total, per_page)
+      end)
+    end
+
+    test "the count's plural form, and after \"of\" the case it takes there" do
+      # "Показано 1–21 файл", "Показано 1–50 из 121 файла"
+      assert noun("ru", 21, 50) == "файл"
+      assert noun("ru", 22, 50) == "файла"
+      assert noun("ru", 25, 50) == "файлов"
+      assert noun("ru", 121, 50) == "файла"
+      assert noun("ru", 122, 50) == "файлов"
+
+      assert noun("uk", 21, 50) == "файл"
+      assert noun("uk", 121, 50) == "файлу"
+      assert noun("uk", 125, 50) == "файлів"
+
+      assert noun("pl", 1, 50) == "plik"
+      assert noun("pl", 22, 50) == "pliki"
+      assert noun("pl", 121, 50) == "plików"
+
+      assert noun("et", 1, 50) == "fail"
+      assert noun("de", 1, 50) == "Datei"
+      assert noun("de", 51, 50) == "Dateien"
+      assert noun("en", 1, 50) == "file"
+      assert noun("en", 51, 50) == "files"
+      assert noun("zh", 51, 50) == "文件"
     end
   end
 

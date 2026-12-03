@@ -119,3 +119,175 @@ test("folders that leave less than a row: a screen of files after them", () => {
   // One row shows, 7 folders: the files finish the folders' row.
   assert.equal(fitGridSize(5, 160, 160, 12, 7), 3);
 });
+
+// The hook itself, over a fake page: a scroll area of `height` px holding the
+// grid at `gridTop`, tiles `tile` px high in `columns` columns (no gap), and
+// the footer `bar` px high under it. `pushed` collects what it sends.
+const Hook = window.PhoenixKitHooks.PageSizeAutoFit;
+
+const rect = (box) => () => ({ top: 0, width: 800, height: 0, ...box });
+
+function page(options = {}) {
+  const state = {
+    height: 700, width: 800, gridTop: 60, tile: 100, columns: 4, bar: 50,
+    taken: 0, screen: false, ...options,
+  };
+  const observers = [];
+  const pushed = [];
+  const box = {
+    parentElement: null,
+    scrollTop: 0,
+    get clientHeight() { return state.height; },
+    get clientWidth() { return state.width; },
+    getBoundingClientRect: rect({ top: 0 }),
+    overflow: "auto",
+  };
+  const cell = (taken) => ({
+    dataset: taken ? { fitTaken: "" } : {},
+    getBoundingClientRect: () => ({ height: state.tile }),
+  });
+  const cells = [...Array(state.taken)].map(() => cell(true)).concat(cell(false));
+  const grid = {
+    parentElement: box,
+    dataset: state.screen ? { fitScreen: "" } : {},
+    children: cells,
+    lastElementChild: cells[cells.length - 1],
+    getBoundingClientRect: () => ({ top: state.gridTop, width: state.width }),
+  };
+  const bar = { getBoundingClientRect: () => ({ height: state.bar }) };
+  const byId = { files: grid, pager: bar };
+
+  global.document.getElementById = (id) => byId[id] || null;
+  window.innerHeight = 2000;
+  window.scrollY = 0;
+  global.getComputedStyle = (el) =>
+    el === grid
+      ? { display: "grid", gridTemplateColumns: "1px ".repeat(state.columns).trim(), rowGap: "0px" }
+      : { overflowY: el.overflow || "visible", paddingBottom: "0px", marginTop: "0px", marginBottom: "0px" };
+  global.ResizeObserver = class {
+    constructor(callback) { this.callback = callback; this.targets = []; observers.push(this); }
+    observe(target) { this.targets.push(target); }
+    disconnect() { this.targets = []; }
+  };
+
+  const hook = Object.create(Hook);
+  hook.el = {
+    id: "pager-per-page",
+    dataset: { auto: "true", fit: "grid", tableId: "files", event: "change_per_page" },
+    closest: () => null,
+    getAttribute: () => null,
+  };
+  hook.pushEvent = (_event, payload) => pushed.push(payload.per_page);
+  hook.pushEventTo = (_target, _event, payload) => pushed.push(payload.per_page);
+
+  // The observer fires; the debounced measure follows.
+  const resized = (t) => {
+    observers[observers.length - 1].callback();
+    t.mock.timers.tick(300);
+  };
+  return { hook, state, pushed, observers, box, bar, grid, resized };
+}
+
+// 700 px less the grid's top (60), the footer (50) and 4 px: 586, five rows.
+
+test("the hook measures the grid between its top and the footer", () => {
+  const { hook, pushed } = page();
+  hook.mounted();
+  assert.equal(hook.gridSize(), 20);
+  assert.deepEqual(pushed, ["20"]);
+});
+
+test("folder tiles take cells of the grid", () => {
+  const { hook } = page({ taken: 3 });
+  hook.mounted();
+  assert.equal(hook.gridSize(), 17);
+});
+
+test("Albums under its piles: a screen of tiles, wherever the grid starts", () => {
+  for (const gridTop of [60, 650, 3000]) {
+    const { hook } = page({ screen: true, gridTop });
+    hook.mounted();
+    assert.equal(hook.gridSize(), 24, `grid at ${gridTop}`); // 646 px: six rows
+  }
+  // Without the mark the grid's own top counts: one row is what is left.
+  const { hook } = page({ gridTop: 650 });
+  hook.mounted();
+  assert.equal(hook.gridSize(), 4);
+});
+
+test("a patch of the select measures again, and pushes only a new answer", () => {
+  const { hook, state, pushed } = page();
+  hook.mounted();
+  hook.updated();
+  assert.deepEqual(pushed, ["20"]);
+  state.gridTop = 260; // something now stands above the files
+  hook.updated();
+  assert.deepEqual(pushed, ["20", "12"]);
+});
+
+test("after a reconnect the size is sent again, even the same one", () => {
+  const { hook, pushed } = page();
+  hook.mounted();
+  hook.reconnected();
+  assert.deepEqual(pushed, ["20", "20"]);
+});
+
+test("a table's Auto (an admin list) sends nothing on a reconnect", () => {
+  const { hook, pushed } = page();
+  hook.mounted();
+  delete hook.el.dataset.fit;
+  hook.reconnected();
+  assert.deepEqual(pushed, ["20"]);
+});
+
+test("a number picked by hand stops the measuring until Auto is back", () => {
+  const { hook, pushed } = page();
+  hook.mounted();
+  hook.el.dataset.auto = "false";
+  hook.updated();
+  hook.reconnected();
+  assert.deepEqual(pushed, ["20"]);
+  hook.el.dataset.auto = "true";
+  hook.updated();
+  assert.deepEqual(pushed, ["20", "20"]);
+});
+
+test("the scroll area's width and the footer are observed", () => {
+  const { hook, observers, box, bar } = page();
+  hook.mounted();
+  assert.equal(observers.length, 1);
+  assert.deepEqual(observers[0].targets, [box, bar]);
+});
+
+test("a change of width measures again; of height alone, not", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const { hook, state, pushed, resized } = page();
+  hook.mounted();
+  state.height = 900;
+  resized(t);
+  assert.deepEqual(pushed, ["20"]);
+  state.width = 1000;
+  state.columns = 5;
+  resized(t);
+  assert.deepEqual(pushed, ["20", "35"]);
+});
+
+test("page buttons appearing in the footer measure again", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const { hook, state, pushed, resized } = page();
+  hook.mounted();
+  state.bar = 150; // the buttons, on a line of their own
+  resized(t);
+  assert.deepEqual(pushed, ["20", "16"]);
+});
+
+test("a footer that shrinks does not, so it cannot go round", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const { hook, state, pushed, resized } = page({ bar: 150 });
+  hook.mounted();
+  state.bar = 50;
+  resized(t);
+  state.bar = 150;
+  resized(t);
+  assert.deepEqual(pushed, ["16"]);
+});

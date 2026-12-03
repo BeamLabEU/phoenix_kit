@@ -29841,3 +29841,20 @@ msgstr "На сторінці"
 #, elixir-autogen, elixir-format
 msgid "Show all folders (%{count})"
 msgstr "Показати всі папки (%{count})"
+
+#: lib/phoenix_kit_web/components/media_browser.ex:5908
+#, elixir-autogen, elixir-format
+msgid "file"
+msgid_plural "files"
+msgstr[0] "файл"
+msgstr[1] "файли"
+msgstr[2] "файлів"
+
+#: lib/phoenix_kit_web/components/media_browser.ex:5906
+#, elixir-autogen, elixir-format
+msgctxt "of a total"
+msgid "file"
+msgid_plural "files"
+msgstr[0] "файлу"
+msgstr[1] "файлів"
+msgstr[2] "файлів"

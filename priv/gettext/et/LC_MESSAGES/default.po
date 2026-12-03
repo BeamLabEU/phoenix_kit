@@ -29771,3 +29771,18 @@ msgstr "Lehel"
 #, elixir-autogen, elixir-format
 msgid "Show all folders (%{count})"
 msgstr "Näita kõiki kaustu (%{count})"
+
+#: lib/phoenix_kit_web/components/media_browser.ex:5908
+#, elixir-autogen, elixir-format
+msgid "file"
+msgid_plural "files"
+msgstr[0] "fail"
+msgstr[1] "faili"
+
+#: lib/phoenix_kit_web/components/media_browser.ex:5906
+#, elixir-autogen, elixir-format
+msgctxt "of a total"
+msgid "file"
+msgid_plural "files"
+msgstr[0] "fail"
+msgstr[1] "faili"

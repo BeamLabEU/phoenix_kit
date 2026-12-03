@@ -5435,14 +5435,11 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
 
   // ---------------------------------------------------------------------------
   // PageSizeAutoFit — the "Auto" option of `<.page_size_selector auto_fit>`.
-  // Measures how many rows of the table named in `data-table-id` fit between
-  // the table's top edge and the bottom of the viewport (minus room for the
-  // pagination bar) and pushes `data-event` with the LARGEST option from
-  // `data-options` that fits — so the value always lands inside the LV's
-  // allowlist and the page never needs a scrollbar just for the table.
-  // Active only while `data-auto="true"`; re-measures on resize (debounced)
-  // and after every LV diff, but pushes only when the answer changed, so a
-  // steady viewport costs nothing.
+  // While `data-auto="true"`, measures what fits and pushes `data-event` when
+  // the answer changed: the largest of `data-options` that the rows of the
+  // table `data-table-id` allow, or, with `data-fit="grid"`, the tiles or
+  // rows as counted (`gridSize`). It measures on mount, resize, reconnect and
+  // a patch of the select.
   // ---------------------------------------------------------------------------
 
   // Pure: the option that fits `rows` rows, clamped into the option range.
@@ -5490,6 +5487,8 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     // leaving room for the footer below the grid (this selector's bar), so
     // the page needs no scrolling, every row full. Cells marked
     // `data-fit-taken` hold something else (a folder; "row": a whole row).
+    // `data-fit-screen` (Albums under its piles): one screen, wherever the
+    // grid starts.
     gridSize() {
       const grid = document.getElementById(this.el.dataset.tableId);
       if (!grid || !grid.lastElementChild) return null;
@@ -5529,13 +5528,14 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       // Hidden (a closed tab, display: none): nothing to measure.
       if (!(height > 0) || !(gridRect.width > 0)) return null;
       // Where the grid starts with the area scrolled to the top.
-      const top = gridRect.top - boxTop + scrolled;
+      const top = grid.dataset.fitScreen === undefined ? gridRect.top - boxTop + scrolled : 0;
       const bar = document.getElementById(this.el.id.replace(/-per-page$/, ""));
       // The footer's own height: it may sit at the bottom of a taller area,
       // and the room above it is what the grid can grow into.
       const barStyle = bar && getComputedStyle(bar);
+      if (bar) this.barHeight = bar.getBoundingClientRect().height;
       const below = bar
-        ? bar.getBoundingClientRect().height +
+        ? this.barHeight +
           (parseFloat(barStyle.marginTop) || 0) +
           (parseFloat(barStyle.marginBottom) || 0)
         : 96;
@@ -5585,9 +5585,16 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       // `updated` below measures again. And on its width: a side panel folded
       // away gives the grid more columns with the window as it was, so the
       // area the grid scrolls in is watched for a change of WIDTH only.
-      // Nothing else measures: a page turn, a selection or an upload never
-      // changes the size under the viewer.
+      // The footer growing (its page buttons appear) counts too. Nothing else
+      // measures: a page turn or a selection never changes the size.
       this.watchWidth();
+      this.measure();
+    },
+    // A new server process holds none of the last measure. (A table's size is
+    // in its list's URL, and a push there resets the page.)
+    reconnected() {
+      if (this.el.dataset.fit !== "grid") return;
+      this.lastPushed = null;
       this.measure();
     },
     updated() {
@@ -5598,7 +5605,9 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       this.measure();
     },
     // `data-fit="grid"`: observe the grid's scroll area (it may be another
-    // element after the view changed) and measure when its width changes.
+    // element after the view changed) and the footer; measure when the area's
+    // width changes or the footer is taller than measured. Never when it
+    // shrinks: a smaller page can bring the buttons back, round and round.
     watchWidth() {
       if (this.el.dataset.fit !== "grid" || typeof ResizeObserver !== "function") return;
       const grid = document.getElementById(this.el.dataset.tableId);
@@ -5607,12 +5616,15 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       if (this.widthObserver) this.widthObserver.disconnect();
       this.widthBox = box;
       this.boxWidth = box.clientWidth;
+      const bar = document.getElementById(this.el.id.replace(/-per-page$/, ""));
       this.widthObserver = new ResizeObserver(() => {
-        if (box.clientWidth === this.boxWidth) return;
+        const grown = bar && bar.getBoundingClientRect().height > this.barHeight;
+        if (box.clientWidth === this.boxWidth && !grown) return;
         this.boxWidth = box.clientWidth;
         this.onResize();
       });
       this.widthObserver.observe(box);
+      if (bar) this.widthObserver.observe(bar);
     },
     destroyed() {
       clearTimeout(this.resizeTimer);

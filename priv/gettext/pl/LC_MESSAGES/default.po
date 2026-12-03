@@ -29847,3 +29847,20 @@ msgstr "Na stronę"
 #, elixir-autogen, elixir-format
 msgid "Show all folders (%{count})"
 msgstr "Pokaż wszystkie foldery (%{count})"
+
+#: lib/phoenix_kit_web/components/media_browser.ex:5908
+#, elixir-autogen, elixir-format
+msgid "file"
+msgid_plural "files"
+msgstr[0] "plik"
+msgstr[1] "pliki"
+msgstr[2] "plików"
+
+#: lib/phoenix_kit_web/components/media_browser.ex:5906
+#, elixir-autogen, elixir-format
+msgctxt "of a total"
+msgid "file"
+msgid_plural "files"
+msgstr[0] "pliku"
+msgstr[1] "plików"
+msgstr[2] "plików"
