@@ -5484,18 +5484,23 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     active() {
       return this.el.dataset.auto === "true";
     },
-    // `data-fit="grid"`: the element is a CSS grid of tiles. A page is as many
+    // `data-fit="grid"`: the element is a CSS grid of tiles, or a table's body
+    // (one column of rows). A page is as many
     // files as fit between the grid's top and the bottom of its scroll area,
     // leaving room for the footer below the grid (this selector's bar), so
     // the page needs no scrolling, every row full. Cells marked
     // `data-fit-taken` hold something else (a folder; "row": a whole row).
     gridSize() {
       const grid = document.getElementById(this.el.dataset.tableId);
-      const tile = grid && grid.lastElementChild;
-      if (!grid || !tile) return null;
+      if (!grid || !grid.lastElementChild) return null;
+      // A file's tile (or row) sets the row height; folders are taken cells.
+      const files = [...grid.children].filter((cell) => cell.dataset.fitTaken === undefined);
+      const tile = files.length ? files[files.length - 1] : grid.lastElementChild;
       const style = getComputedStyle(grid);
-      const columns = style.gridTemplateColumns.split(/\s+/).filter(Boolean).length || 1;
-      const gap = parseFloat(style.rowGap) || 0;
+      // Not a CSS grid (a table's body): one column of rows, no gap.
+      const isGrid = style.display.indexOf("grid") !== -1;
+      const columns = isGrid ? style.gridTemplateColumns.split(/\s+/).filter(Boolean).length || 1 : 1;
+      const gap = isGrid ? parseFloat(style.rowGap) || 0 : 0;
 
       let taken = 0;
       for (const cell of grid.children) {
@@ -5560,14 +5565,10 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
         this.resizeTimer = setTimeout(() => this.measure(), 250);
       };
       window.addEventListener("resize", this.onResize);
-      // A grid's page depends on what stands above it (a folder's header,
-      // its subfolders), which changes with every listing while this select
-      // stays as it was, so its `updated` never runs: watch the view instead.
-      const view = this.el.dataset.fit === "grid" && this.el.closest("[data-phx-component]");
-      if (view && typeof MutationObserver === "function") {
-        this.observer = new MutationObserver(this.onResize);
-        this.observer.observe(view, { childList: true, subtree: true });
-      }
+      // A grid's page also depends on what stands above it. The LiveView names
+      // that in `data-fit-key`; a change of it patches this select, so
+      // `updated` below measures again. Nothing else does: a page turn, a
+      // selection or an upload never changes the size under the viewer.
       this.measure();
     },
     updated() {
@@ -5579,7 +5580,6 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     destroyed() {
       clearTimeout(this.resizeTimer);
       window.removeEventListener("resize", this.onResize);
-      if (this.observer) this.observer.disconnect();
     }
   };
 

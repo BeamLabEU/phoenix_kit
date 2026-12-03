@@ -392,8 +392,9 @@ defmodule PhoenixKitWeb.Components.Core.Pagination do
   A view with no URL of its own (a LiveComponent) pages with events instead:
   `on_page` and `target` as for `<.pagination_controls>`, in place of
   `build_url`; the selector's `change_per_page` then goes to `target` too.
-  `ends`, `options`, `fit` and `size_label` pass through to the controls and
-  the selector (see them); `fit` `:grid` makes `table_id` name a CSS grid.
+  `ends`, `options`, `fit`, `fit_key` and `size_label` pass through to the controls and
+  the selector (see them); `fit` `:grid` makes `table_id` name a CSS grid
+  (or a table body: one column of rows).
 
   ## Example
 
@@ -421,6 +422,7 @@ defmodule PhoenixKitWeb.Components.Core.Pagination do
   attr :options, :list, default: nil
   attr :fit, :atom, values: [:rows, :grid], default: :rows
   attr :size_label, :string, default: nil
+  attr :fit_key, :string, default: nil
   attr :table_id, :string, required: true
   attr :auto, :boolean, default: false
   attr :noun_plural, :string, default: nil
@@ -460,6 +462,7 @@ defmodule PhoenixKitWeb.Components.Core.Pagination do
           table_id={@table_id}
           target={@target}
           fit={@fit}
+          fit_key={@fit_key}
           label={@size_label}
         />
       </div>
@@ -496,6 +499,9 @@ defmodule PhoenixKitWeb.Components.Core.Pagination do
     above; `:grid` a CSS grid of tiles named by `table_id`: its columns times
     the rows of tiles its scroll area shows, pushed as is (not snapped to an
     option), so a page ends on a full row. The LiveView clamps that number.
+  - `fit_key` — with `fit: :grid`, Auto measures again when this changes
+    (and on a resize): name in it whatever above or around the grid changes
+    the room it has, such as the folder shown
   - `target` — `phx-target` of the form (a LiveComponent's `@myself`)
   - `label` — the label's text (default "Rows per page")
 
@@ -521,6 +527,7 @@ defmodule PhoenixKitWeb.Components.Core.Pagination do
   attr :auto, :boolean, default: false
   attr :table_id, :string, default: nil
   attr :fit, :atom, values: [:rows, :grid], default: :rows
+  attr :fit_key, :string, default: nil
   attr :target, :any, default: nil
   attr :label, :string, default: nil
 
@@ -561,6 +568,7 @@ defmodule PhoenixKitWeb.Components.Core.Pagination do
         data-options={@auto_fit && Enum.join(@options, ",")}
         data-event={@auto_fit && @on_change}
         data-fit={@auto_fit && @fit == :grid && "grid"}
+        data-fit-key={@auto_fit && @fit == :grid && @fit_key}
       >
         <option :for={size <- @options} value={size} selected={size == @value and not @auto}>
           {size}

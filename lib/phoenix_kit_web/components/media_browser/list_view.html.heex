@@ -4,7 +4,7 @@
      pins to the top of that area while scrolling. --%>
 <% show_path? = assigns[:show_path] != false %>
 <div data-media-list>
-  <table id={"#{@id}-files"} class="table table-sm">
+  <table class="table table-sm">
     <%!-- Sticky column header: stays glued to the top of
          the scroll area. `th`-level sticky (not `thead`) is
          the cross-browser-safe form; each cell needs an
@@ -30,7 +30,9 @@
         <th class="w-10"></th>
       </tr>
     </thead>
-    <tbody>
+    <%!-- The rows Auto measures (one column of them): a folder's row is
+         marked as taken, so the files fill what the screen has left. --%>
+    <tbody id={"#{@id}-files"}>
       <%!--
       All folders rendered below share the same parent
       (children of @current_folder, or of @scope when
@@ -46,10 +48,13 @@
       <%= for folder <- if(@file_view == "all", do: [], else: @folders) do %>
         <%= cond do %>
           <% @editing_folder_description == folder.uuid -> %>
-            <tr style={
-              folder_bg_style(folder.color) ||
-                "background-color: oklch(var(--b2))"
-            }>
+            <tr
+              data-fit-taken
+              style={
+                folder_bg_style(folder.color) ||
+                  "background-color: oklch(var(--b2))"
+              }
+            >
               <%= if @select_mode do %>
                 <td></td>
               <% end %>
@@ -98,10 +103,13 @@
               <td></td>
             </tr>
           <% @renaming_folder == folder.uuid && @renaming_source == "content" -> %>
-            <tr style={
-              folder_bg_style(folder.color) ||
-                "background-color: oklch(var(--b2))"
-            }>
+            <tr
+              data-fit-taken
+              style={
+                folder_bg_style(folder.color) ||
+                  "background-color: oklch(var(--b2))"
+              }
+            >
               <%= if @select_mode do %>
                 <td></td>
               <% end %>
@@ -151,6 +159,7 @@
             </tr>
           <% true -> %>
             <tr
+              data-fit-taken
               phx-click={
                 if @select_mode and @folder_actions,
                   do: "toggle_select_folder",
@@ -335,7 +344,7 @@
         <% end %>
       <% end %>
       <%!-- Past the first folders: a row that brings the rest. --%>
-      <tr :if={(assigns[:hidden_folders] || 0) > 0 and @file_view != "all"}>
+      <tr :if={(assigns[:hidden_folders] || 0) > 0 and @file_view != "all"} data-fit-taken="row">
         <td colspan="99" class="text-center">
           <button
             id={"#{@id}-show-all-folders"}

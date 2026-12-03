@@ -115,6 +115,7 @@ defmodule PhoenixKitWeb.Components.Core.PaginationEndsTest do
         options={[25, 50, 100]}
         auto
         fit={:grid}
+        fit_key="grid|folders|here"
         table_id="files-grid"
         size_label="Per page"
         noun_plural="files"
@@ -146,6 +147,7 @@ defmodule PhoenixKitWeb.Components.Core.PaginationEndsTest do
       assert LazyHTML.attribute(select, "data-fit") == ["grid"]
       assert LazyHTML.attribute(select, "data-table-id") == ["files-grid"]
       assert LazyHTML.attribute(select, "data-auto") == ["true"]
+      assert LazyHTML.attribute(select, "data-fit-key") == ["grid|folders|here"]
 
       values = doc |> LazyHTML.query("option") |> LazyHTML.attribute("value")
       assert values == ~w(25 50 100 auto)

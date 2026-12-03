@@ -97,6 +97,34 @@ defmodule PhoenixKitWeb.Components.MediaBrowserPageSizeTest do
     end
   end
 
+  describe "fit_key/1 (when Auto measures again)" do
+    @base %{
+      view_mode: "grid",
+      file_view: "folders",
+      current_folder: %{uuid: "here"},
+      folders: [%{uuid: "a"}, %{uuid: "b"}],
+      current_page: 1,
+      selected_files: MapSet.new()
+    }
+
+    test "it changes with how the files are drawn and what stands above them" do
+      key = MediaBrowser.fit_key(@base)
+
+      refute MediaBrowser.fit_key(%{@base | view_mode: "list"}) == key
+      refute MediaBrowser.fit_key(%{@base | file_view: "all"}) == key
+      refute MediaBrowser.fit_key(%{@base | current_folder: %{uuid: "there"}}) == key
+      refute MediaBrowser.fit_key(%{@base | folders: [%{uuid: "a"}]}) == key
+      refute MediaBrowser.fit_key(Map.put(@base, :filter_trash, true)) == key
+    end
+
+    test "a page turn or a selection does not change it" do
+      key = MediaBrowser.fit_key(@base)
+
+      assert MediaBrowser.fit_key(%{@base | current_page: 7}) == key
+      assert MediaBrowser.fit_key(%{@base | selected_files: MapSet.new(["x"])}) == key
+    end
+  end
+
   describe "the list view" do
     defp render_list(overrides) do
       %{
@@ -133,8 +161,19 @@ defmodule PhoenixKitWeb.Components.MediaBrowserPageSizeTest do
 
     defp count(doc, selector), do: doc |> LazyHTML.query(selector) |> Enum.count()
 
-    test "the table carries the id Auto measures" do
-      assert count(render_list(%{}), "table#mb-files") == 1
+    test "the table's body carries the id Auto measures, folder rows marked as taken" do
+      doc = render_list(%{})
+
+      assert count(doc, "table tbody#mb-files") == 1
+      assert count(doc, "tbody#mb-files > tr[data-fit-taken]") == 1
+      assert count(doc, "tbody#mb-files > tr") == 1
+    end
+
+    test "the show-all row takes a row of its own" do
+      assert count(
+               render_list(%{hidden_folders: 3}),
+               ~s(tbody#mb-files > tr[data-fit-taken="row"])
+             ) == 1
     end
 
     test "hidden folders: a row that brings them, with the full count" do

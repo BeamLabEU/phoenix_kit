@@ -5861,6 +5861,25 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
   def hidden_folder_count(assigns),
     do: length(assigns[:folders] || []) - length(shown_folders(assigns))
 
+  @doc false
+  # What Auto's page size depends on besides the window: how the files are
+  # drawn and what stands above them (the folder and its header, the folders
+  # shown, the stacks open). The page-size selector measures again when this
+  # changes, and on a resize — never on a page turn, a selection, an upload or
+  # anything else, so a page does not change size under the viewer's hand.
+  def fit_key(assigns) do
+    [
+      assigns[:view_mode],
+      assigns[:file_view],
+      assigns[:filter_trash] && "trash",
+      assigns[:filter_orphaned] && "orphaned",
+      inspect(folder_key(assigns)),
+      length(shown_folders(assigns)),
+      assigns[:view_mode] == "stacks" && length(assigns[:expanded_stacks] || [])
+    ]
+    |> Enum.map_join("|", &to_string(&1 || ""))
+  end
+
   # A folder just made where the cap hides some: all of them shown, so the
   # new one is on screen whatever its name sorts to.
   defp reveal_folder(socket, %{uuid: uuid}) do

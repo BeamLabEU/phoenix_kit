@@ -646,7 +646,9 @@
               </div>
               <%!-- Outside a picker: the admin lists' footer — how many are
                    shown, the pages with the first and last always a press
-                   away, and the page size (Auto: full rows of the screen). --%>
+                   away, and the page size (Auto: the full rows the screen shows,
+                   measured again only when `fit_key` says what is above the
+                   files or how they are drawn changed). --%>
               <.pagination_bar
                 :if={not @picker and @total_count > 0}
                 id={"#{@id}-pagination"}
@@ -659,7 +661,8 @@
                 ends
                 options={MediaBrowser.page_sizes()}
                 auto={@page_size.auto}
-                fit={if @view_mode == "list", do: :rows, else: :grid}
+                fit={:grid}
+                fit_key={MediaBrowser.fit_key(assigns)}
                 table_id={"#{@id}-files"}
                 size_label={gettext("Per page")}
                 noun_plural={gettext("files")}
