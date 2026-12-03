@@ -1047,6 +1047,8 @@
       popover={if @picker, do: "manual"}
       phx-hook="ViewerKeydown"
       phx-target={@myself}
+      data-close-guard="ask"
+      data-viewer-file={f.file_uuid}
       data-neighbors={neighbors_json}
       data-step-prev-src={
         with true <- has_prev,
@@ -1177,7 +1179,13 @@
           portrait_top_anchored
         />
       </div>
-      <div class="modal-backdrop" phx-click="close_viewer" phx-target={@myself}></div>
+      <div
+        class="modal-backdrop"
+        phx-click="close_viewer"
+        phx-target={@myself}
+        data-pk-leaves="backdrop"
+      >
+      </div>
       <%!-- Gallery mode: the Apple Photos way of stepping through pictures  --%>
       <%!-- (Fresco.gallery, the ViewerGallery hook). A window of the        --%>
       <%!-- pictures around this one; the strip slides between them and     --%>
@@ -1196,6 +1204,10 @@
       <%!-- children alone, so a patch of this modal cannot drop it.     --%>
       <div :if={@gallery_mode} id={"#{@id}-gallery-layer"} phx-update="ignore"></div>
     </div>
+    <%!-- The question before typed text is left behind (see the viewer's  --%>
+    <%!-- close guard in phoenix_kit_admin.js). Beside the viewer, so a    --%>
+    <%!-- picker's popover does not hold it.                               --%>
+    <PhoenixKitWeb.Components.Core.Modal.close_ask id={"#{@id}-viewer-modal"} />
   <% end %>
 
   <%!-- ── Image editor ─────────────────────────────────────────────── --%>

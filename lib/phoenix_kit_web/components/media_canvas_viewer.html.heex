@@ -41,6 +41,7 @@
         type="button"
         phx-click="close_viewer"
         phx-target={"##{@parent_id}"}
+        data-pk-leaves="close"
         class="btn btn-ghost btn-sm btn-circle absolute top-3 right-3 z-30 bg-base-100 hover:bg-base-200 shadow-lg ring-1 ring-base-300"
         title={gettext("Close")}
       >
@@ -213,6 +214,7 @@
               phx-click="step_viewer"
               phx-value-dir="prev"
               phx-target={"##{@parent_id}"}
+              data-pk-leaves="prev"
               class="flex items-center justify-center h-16 w-9 lg:h-14 lg:w-7 rounded-r-xl bg-base-100/45 hover:bg-base-100/85 backdrop-blur-sm text-base-content shadow-sm border border-l-0 border-base-content/10 cursor-pointer transition-colors"
               title={gettext("Previous (←)")}
               aria-label={gettext("Previous (←)")}
@@ -226,6 +228,7 @@
               phx-click="step_viewer"
               phx-value-dir="next"
               phx-target={"##{@parent_id}"}
+              data-pk-leaves="next"
               class="flex items-center justify-center h-16 w-9 lg:h-14 lg:w-7 rounded-l-xl bg-base-100/45 hover:bg-base-100/85 backdrop-blur-sm text-base-content shadow-sm border border-r-0 border-base-content/10 cursor-pointer transition-colors"
               title={gettext("Next (→)")}
               aria-label={gettext("Next (→)")}
@@ -722,6 +725,7 @@
               type="button"
               phx-click="edit_image"
               phx-target={@myself}
+              data-pk-leaves="edit"
               class="btn btn-ghost btn-sm gap-2"
             >
               <.icon name="hero-adjustments-horizontal" class="w-4 h-4" /> {gettext("Edit image")}
@@ -778,6 +782,7 @@
             <.link
               :if={@details_path && assigns[:details] != false}
               navigate={@details_path}
+              data-pk-leaves="storage"
               class="btn btn-ghost btn-sm gap-2"
             >
               <.icon name="hero-circle-stack" class="w-4 h-4" /> {gettext("Storage")}

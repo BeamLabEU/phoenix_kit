@@ -778,7 +778,11 @@ defmodule PhoenixKitWeb.Components.MediaCanvasViewer do
        socket
        |> assign_media_meta(row, lang)
        |> assign(:media_meta_status, :saved)
-       |> assign(:media_meta_status_token, token)}
+       |> assign(:media_meta_status_token, token)
+       # The viewer's close guard: what the form holds is saved now.
+       |> Phoenix.LiveView.push_event("pk:dialog-saved", %{
+         id: viewer_dom_id(socket.assigns, "media-meta-form-" <> uuid)
+       })}
     else
       _ -> {:noreply, assign(socket, :media_meta_status, :error)}
     end

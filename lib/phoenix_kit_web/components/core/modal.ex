@@ -244,7 +244,9 @@ defmodule PhoenixKitWeb.Components.Core.Modal do
 
   `<.modal>` and `<.resizable_modal>` render it themselves. Call it only for
   a hand-written `<dialog phx-hook="PkDialog" data-close-guard="ask">`, with
-  that dialog's id, and render it next to that dialog too.
+  that dialog's id, and render it next to that dialog too. The media viewers
+  render it as well and answer its events themselves (the close guard in
+  `phoenix_kit_admin.js`).
 
   It is a `<.confirm_modal>` that stays in the document, closed, until the
   `PkDialog` hook of the guarded dialog opens it, and it never talks to the

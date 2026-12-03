@@ -10,6 +10,7 @@ defmodule PhoenixKitWeb.Components.MediaCanvasViewerMediaMetaTest do
 
   use PhoenixKit.DataCase, async: true
 
+  alias Phoenix.LiveView.Utils, as: LiveUtils
   alias PhoenixKit.Modules.Storage
   alias PhoenixKit.Users.Auth
   alias PhoenixKitWeb.Components.MediaCanvasViewer
@@ -92,6 +93,13 @@ defmodule PhoenixKitWeb.Components.MediaCanvasViewerMediaMetaTest do
       assert socket.assigns.media_meta_own == socket.assigns.media_meta
       assert socket.assigns.media_meta_status == :saved
 
+      # The viewer's close guard is told the form is saved, so closing no
+      # longer asks about what was typed into it.
+      assert [["pk:dialog-saved", %{id: "media-meta-form-" <> saved_uuid}]] =
+               LiveUtils.get_push_events(socket)
+
+      assert saved_uuid == file.uuid
+
       row = Storage.get_file(file.uuid)
       assert row.metadata["title"] == "A title"
       assert row.metadata["description"] == "Words."
@@ -142,6 +150,8 @@ defmodule PhoenixKitWeb.Components.MediaCanvasViewerMediaMetaTest do
         MediaCanvasViewer.handle_event("save_media_details", %{"title" => "x"}, socket)
 
       assert socket.assigns.media_meta_status == :error
+      # Nothing was saved, so what was typed stays guarded.
+      assert LiveUtils.get_push_events(socket) == []
     end
 
     test "the viewer honours the contributor's uploader restriction", %{row: file} do
