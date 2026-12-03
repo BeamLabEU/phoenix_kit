@@ -11,6 +11,9 @@ const { createEnv } = require("./support/pk_env.cjs");
 function setup(opts) {
   const o = Object.assign({ width: 1440, height: 900, stored: null }, opts);
   const env = createEnv();
+  env.window.matchMedia = (query) => ({
+    matches: query === "(min-width: 64rem)" && env.window.innerWidth >= 1024,
+  });
   env.load("phoenix_kit.js");
   env.window.innerWidth = o.width;
   env.window.innerHeight = o.height;
@@ -25,7 +28,7 @@ function box(extra) {
       "data-size-key": "media-viewer",
       "data-min-width": "640",
       "data-min-height": "420",
-      "data-min-viewport": "1024",
+      "data-min-viewport": "64rem",
       "data-important": "",
     },
     extra
@@ -78,6 +81,16 @@ test("a size forgotten since the box last showed it is taken off", () => {
   show(setup({ stored: { w: 800, h: 500 } }), el);
   show(setup(), el);
   assert.deepEqual(el.props, {});
+});
+
+test("an axis the kept size no longer has is taken off", () => {
+  const el = box();
+  show(setup({ stored: { w: 800, h: 500 } }), el);
+  show(setup({ stored: { w: 900 } }), el);
+  assert.deepEqual(el.props, { width: "900px !important", "max-width": "none !important" });
+
+  show(setup({ stored: { h: 600 } }), el);
+  assert.deepEqual(el.props, { height: "600px !important", "max-height": "none !important" });
 });
 
 test("without data-important the properties are plain", () => {

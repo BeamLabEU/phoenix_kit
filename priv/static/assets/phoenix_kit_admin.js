@@ -783,8 +783,11 @@
     // In a box the person resizes (PkResizable) Fresco follows its element,
     // but keeps the scale on a shrink, so a fitted picture would be left cut
     // off. Which canvases are at their opening view is read before the box
-    // changes; those are homed again after it, two frames on, when Fresco's
-    // own ResizeObserver has seen the new size. A zoomed-in one is left alone.
+    // changes; those are homed again after it, and a zoomed-in one is left
+    // alone. Deferred two frames, so a drag's many changes make one refit and
+    // Fresco's ResizeObserver, which emits its `resize` event only when it
+    // finds a size it has not seen, normally runs first. `requestHome()` reads
+    // the size live: the fit itself does not depend on that order.
     _followBox() {
       const box = this.el.closest && this.el.closest("[data-size-key]");
       if (!box) return;

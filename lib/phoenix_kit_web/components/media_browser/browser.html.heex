@@ -1101,8 +1101,9 @@
       <%!-- Resizable by its edges and corners from lg up (PkResizable and --%>
       <%!-- the grips below). The hook's inline size outlives a patch: a    --%>
       <%!-- step's new canvas must not measure the default box first. The   --%>
-      <%!-- click after a drag is swallowed, or letting go over the         --%>
-      <%!-- backdrop would close the viewer.                                --%>
+      <%!-- click after a drag is swallowed as a precaution: the grip holds --%>
+      <%!-- the pointer capture, so it should not reach the backdrop, which --%>
+      <%!-- would close the viewer.                                         --%>
       <div
         id={"#{@id}-viewer-box"}
         phx-hook="PkResizable"

@@ -44,7 +44,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowserViewerResizeTest do
     "data-size-key" => "media-viewer",
     "data-min-width" => "640",
     "data-min-height" => "420",
-    "data-min-viewport" => "1024",
+    "data-min-viewport" => "64rem",
     "data-portrait" => "width"
   }
 
@@ -101,10 +101,11 @@ defmodule PhoenixKitWeb.Components.MediaBrowserViewerResizeTest do
     assert LazyHTML.attribute(box, "data-important") == [""]
     # A drag let go over the backdrop must not close the viewer.
     assert LazyHTML.attribute(box, "data-swallow-drag-click") == [""]
-    # A patch (a step to the next file) leaves the inline size on the box.
+    # A patch (a step to the next file) leaves the hook's inline size and its
+    # marker on the box: LiveView ignores exactly these two attributes.
     [mounted] = LazyHTML.attribute(box, "phx-mounted")
-    assert mounted =~ "ignore_attrs"
-    assert mounted =~ "style"
+    assert [["ignore_attrs", %{"attrs" => ignored}]] = Jason.decode!(mounted)
+    assert Enum.sort(ignored) == ["data-pk-resized", "style"]
   end
 
   test "eight grips, hidden below lg, under the viewer's own buttons" do

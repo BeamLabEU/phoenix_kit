@@ -4583,12 +4583,15 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
   //   data-size-key    name of the kept size in localStorage
   //   data-min-width   pixels, default 320
   //   data-min-height  pixels, default 240
-  //   data-min-viewport        window width the resizing starts at, default 640
+  //   data-min-viewport        window width the resizing starts at, default 640:
+  //                            pixels, or a rem length read as a media query,
+  //                            which is how Tailwind's breakpoints are defined
   //   data-important           inline size with priority, over `!important` classes
   //   data-portrait="width"    a portrait window takes the width only (the box
   //                            there hangs from the top at its content's height)
-  //   data-swallow-drag-click  the click after a drag reaches nobody (it could
-  //                            land on a backdrop that closes the box)
+  //   data-swallow-drag-click  the click after a drag reaches nobody. A
+  //                            precaution: the grip holds the pointer capture,
+  //                            so it should not reach a closing backdrop anyway
   //
   // Before a drag or a reset changes the box it fires `pk:resizable-start` on
   // itself, and `pk:resizable-change` after each change.
@@ -4612,7 +4615,9 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     margin: 16,
     props: ["width", "max-width", "height", "max-height"],
     wide: function(el) {
-      return window.innerWidth >= (parseInt(el.getAttribute("data-min-viewport"), 10) || 640);
+      const min = el.getAttribute("data-min-viewport") || "";
+      if (/rem$/.test(min)) return window.matchMedia("(min-width: " + min + ")").matches;
+      return window.innerWidth >= (parseInt(min, 10) || 640);
     },
     key: function(el) {
       const key = el.getAttribute("data-size-key");
@@ -4656,17 +4661,19 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       const shown = PK_RESIZABLE.bounded(el, size);
       const priority = el.getAttribute("data-important") !== null ? "important" : "";
       const widthOnly = el.getAttribute("data-portrait") === "width" && window.innerHeight >= window.innerWidth;
-      if (shown.w) {
-        style.setProperty("width", shown.w + "px", priority);
-        style.setProperty("max-width", "none", priority);
-      }
-      if (widthOnly) {
-        style.removeProperty("height");
-        style.removeProperty("max-height");
-      } else if (shown.h) {
-        style.setProperty("height", shown.h + "px", priority);
-        style.setProperty("max-height", "none", priority);
-      }
+      // An axis the size does not have is taken off: the element may still
+      // carry it from a size since reset (the stand-in is never replaced).
+      const axis = function(name, value) {
+        if (value) {
+          style.setProperty(name, value + "px", priority);
+          style.setProperty("max-" + name, "none", priority);
+        } else {
+          style.removeProperty(name);
+          style.removeProperty("max-" + name);
+        }
+      };
+      axis("width", shown.w);
+      axis("height", widthOnly ? undefined : shown.h);
       el.dataset.pkResized = "true";
     }
   };
@@ -4679,9 +4686,15 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       this._drag = null;
       this._threshold = 4;
 
-      this._onDown = function(e) {
+      // This box's own grip: one of a resizable box inside it bubbles here too.
+      const ownGrip = function(e) {
         const grip = e.target.closest ? e.target.closest("[data-pk-resize]") : null;
-        if (self._drag || !grip || !el.contains(grip) || e.button > 0 || !PK_RESIZABLE.wide(el)) return;
+        return grip && grip.closest('[phx-hook="PkResizable"]') === el ? grip : null;
+      };
+
+      this._onDown = function(e) {
+        const grip = ownGrip(e);
+        if (self._drag || !grip || e.button > 0 || !PK_RESIZABLE.wide(el)) return;
         e.preventDefault();
         const rect = el.getBoundingClientRect();
         self._drag = {
@@ -4731,8 +4744,7 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
         self._end();
       };
       this._onDblClick = function(e) {
-        const grip = e.target.closest ? e.target.closest("[data-pk-resize]") : null;
-        if (!grip || !el.contains(grip)) return;
+        if (!ownGrip(e)) return;
         self._announce("start");
         self._size = null;
         self._write();
@@ -4770,8 +4782,8 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     _announce(phase) {
       if (this.el.dispatchEvent) this.el.dispatchEvent(new CustomEvent("pk:resizable-" + phase));
     },
-    // The browser sends the click right after the release, in the same task:
-    // caught on the window, ahead of every other listener, then let go.
+    // The click comes in the same task as the release: stopped on the window in
+    // the capture phase, and the catcher removed by a 0 ms timer.
     _swallowClick() {
       const swallow = function(e) {
         e.stopPropagation();

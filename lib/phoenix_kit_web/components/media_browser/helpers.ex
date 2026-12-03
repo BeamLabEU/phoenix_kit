@@ -843,7 +843,8 @@ defmodule PhoenixKitWeb.Components.MediaBrowser.Helpers do
       "data-size-key" => "media-viewer",
       "data-min-width" => "640",
       "data-min-height" => "420",
-      "data-min-viewport" => "1024",
+      # Tailwind's `lg`, which moves with the browser's font size.
+      "data-min-viewport" => "64rem",
       "data-important" => true,
       "data-portrait" => "width"
     }

@@ -27,7 +27,8 @@ function liftHook() {
   const end = src.indexOf("\n  };", hookStart) + "\n  };".length;
   return new Function(
     "window", "document", "setTimeout", "CustomEvent",
-    "window.PhoenixKitHooks = {};" + src.slice(start, end) + "; return window.PhoenixKitHooks.PkResizable;"
+    "window.PhoenixKitHooks = {};" + src.slice(start, end) +
+      "; return { hook: window.PhoenixKitHooks.PkResizable, sizing: PK_RESIZABLE };"
   );
 }
 
@@ -66,6 +67,7 @@ function page(opts) {
   for (const dir of ["n", "s", "e", "w", "ne", "nw", "se", "sw"]) {
     grips[dir] = {
       getAttribute: () => dir,
+      closest: (sel) => (sel === '[phx-hook="PkResizable"]' ? el : null),
       setPointerCapture: (id) => p.captured.push(id),
       releasePointerCapture: (id) => p.released.push(id),
     };
@@ -79,6 +81,11 @@ function page(opts) {
       setItem: (k, v) => { store[k] = v; p.writes.push(v); },
       removeItem: (k) => { delete store[k]; p.writes.push(null); },
     },
+    matchMedia: (query) => {
+      const rem = /^\(min-width: ([\d.]+)rem\)$/.exec(query);
+      assert.ok(rem, "unexpected media query " + query);
+      return { matches: window.innerWidth >= Number(rem[1]) * (o.rootFont || 16) };
+    },
     addEventListener: (t, fn, capture) => { (capture ? p.winCapture : p.winListeners)[t] = fn; },
     removeEventListener: (t, fn, capture) => { delete (capture ? p.winCapture : p.winListeners)[t]; },
   };
@@ -86,12 +93,15 @@ function page(opts) {
   p.el = el;
   p.props = props;
   p.root = rootStyle;
-  p.hook = liftHook()(
+  const lifted = liftHook()(
     window,
     { documentElement: { style: rootStyle } },
     (fn) => p.timers.push(fn),
     function CustomEvent(type) { this.type = type; }
   );
+  p.hook = lifted.hook;
+  p.sizing = lifted.sizing;
+  p.grips = grips;
   p.mount = () => {
     const cx = Object.create(p.hook);
     cx.el = el;
@@ -362,7 +372,7 @@ test("a second press leaves the first drag active and release restores the host 
 const VIEWER = {
   "data-min-width": "640",
   "data-min-height": "420",
-  "data-min-viewport": "1024",
+  "data-min-viewport": "64rem",
   "data-important": "",
   "data-portrait": "width",
   "data-swallow-drag-click": "",
@@ -469,3 +479,90 @@ test("no click is swallowed after a press that did not move, nor for a resizable
   modal.drag("e", [900, 300], [950, 300]);
   assert.strictEqual(modal.winCapture.click, undefined);
 });
+
+test("a plain data-min-viewport is a pixel width", () => {
+  const p = page({ width: 900, attrs: { "data-min-viewport": "1024" }, stored: { w: 800 } });
+  p.mount();
+  assert.deepStrictEqual(p.props, {});
+
+  p.window.innerWidth = 1024;
+  p.winListeners.resize();
+  assert.strictEqual(p.props.width, "800px");
+});
+
+test("a rem data-min-viewport is a media query, so it moves with the browser's font as Tailwind's lg does", () => {
+  const p = page({ width: 1100, rootFont: 20, attrs: VIEWER, stored: { w: 800, h: 500 } });
+  p.mount();
+  assert.deepStrictEqual(p.props, {}, "64rem is 1280px here: still the full-screen sheet");
+
+  p.window.innerWidth = 1280;
+  p.winListeners.resize();
+  assert.strictEqual(p.props.width, "800px");
+});
+
+// ── Boxes inside boxes, and a box that outlives a reset ───────────────────
+
+test("a grip drives and resets its own box only, not one around it", () => {
+  // The media viewer's box inside a host's resizable modal: events bubble
+  // from the inner grip through the outer box, which `contains` it.
+  const outer = page({ stored: { w: 900, h: 600 } });
+  const inner = page();
+  outer.el.contains = () => true;
+  outer.mount();
+  inner.mount();
+
+  const grip = inner.grips.e;
+  const event = (extra) =>
+    Object.assign({ target: { closest: () => grip }, button: 0, clientX: 900, clientY: 300, pointerId: 1, preventDefault() {} }, extra);
+  const bubble = (type, extra) => {
+    inner.listeners[type](event(extra));
+    outer.listeners[type](event(extra));
+  };
+
+  bubble("pointerdown");
+  bubble("pointermove", { clientX: 950, buttons: 1 });
+  bubble("pointerup", { clientX: 950 });
+  assert.strictEqual(inner.props.width, "700px");
+  assert.strictEqual(outer.props.width, "900px", "the box around it did not move");
+  assert.deepStrictEqual(outer.writes, []);
+
+  bubble("dblclick");
+  assert.strictEqual(inner.props.width, undefined, "the double click reset the inner box");
+  assert.strictEqual(outer.props.width, "900px", "…and left the outer one its size");
+  assert.deepStrictEqual(outer.writes, []);
+});
+
+// A second element sized from the same kept size and never replaced: what the
+// media viewer's instant stand-in is to the viewer's box.
+function standIn(p) {
+  const props = {};
+  const el = {
+    props,
+    dataset: {},
+    getAttribute: p.el.getAttribute,
+    style: { setProperty: (k, v) => (props[k] = v), removeProperty: (k) => delete props[k] },
+  };
+  el.open = () => p.sizing.apply(el, p.sizing.read(el));
+  return el;
+}
+
+for (const [after, from, to, kept, gone] of [
+  ["e", [900, 300], [950, 300], "width", "height"],
+  ["s", [0, 400], [0, 440], "height", "width"],
+]) {
+  test("after a reset and a drag of one axis (" + after + "), the stand-in keeps nothing of the other", () => {
+    const p = page();
+    p.mount();
+    const copy = standIn(p);
+
+    p.drag("se", [900, 600], [950, 630]);
+    copy.open();
+    assert.deepStrictEqual(Object.keys(copy.props).sort(), ["height", "max-height", "max-width", "width"]);
+
+    p.dbl("se"); // reset
+    p.drag(after, from, to); // one side only
+    copy.open();
+    assert.deepStrictEqual(Object.keys(copy.props).sort(), [kept, "max-" + kept].sort(), "no stale " + gone);
+    assert.strictEqual(copy.props[kept], p.props[kept], "the size the viewer's own box has");
+  });
+}

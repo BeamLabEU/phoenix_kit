@@ -242,7 +242,8 @@ function resizableDom(atHome) {
 
 test("a fitted picture is fitted again after the box changes size", () => {
   // Fresco follows its element but keeps the scale on a shrink, so a fitted
-  // picture would be left cut off.
+  // picture would be left cut off. Deferred, so a drag's many changes make one
+  // refit and Fresco's own observer normally runs first.
   const r = resizableDom(true);
   const { hook } = loadHook(cs(r.dom), r.win);
   mount(hook, r.dom);
@@ -252,7 +253,7 @@ test("a fitted picture is fitted again after the box changes size", () => {
   r.fire("pk:resizable-change");
   r.fire("pk:resizable-change");
   r.frame();
-  assert.strictEqual(r.state.homed, 0, "after Fresco has measured the new size, not before");
+  assert.strictEqual(r.state.homed, 0, "two frames on, not one");
   r.frame();
   assert.strictEqual(r.state.homed, 1, "once for the changes of one frame");
 
