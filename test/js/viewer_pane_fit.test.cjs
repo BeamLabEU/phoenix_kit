@@ -405,6 +405,16 @@ test("turning the window fits a fitted picture again, and leaves a zoomed one", 
   }
 });
 
+test("turning the window leaves a board's view alone", () => {
+  // A board renders the same root with no file pane; Fresco's at-home check
+  // reads the scale only, so a panned board would read as at home.
+  const { r } = mounted(true);
+  r.dom.el.querySelector = () => null;
+  r.turn(1100, 1500);
+  frames(r);
+  assert.strictEqual(r.state.homed, 0);
+});
+
 test("a window resized without turning is left to Fresco; a square one is portrait", () => {
   const { r } = mounted(true);
   r.turn(1400, 1100);

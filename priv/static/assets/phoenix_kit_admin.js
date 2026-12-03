@@ -799,15 +799,16 @@
     // is read before the pane changes — a patch, a drag of a resizable box
     // (PkResizable), the window turning (its `resize` runs before Fresco's
     // ResizeObserver) — and those are homed again after it; a zoomed-in one is
-    // left alone.
+    // left alone. A board rides on the same root with no pane: its view is
+    // the person's, so a turn leaves it where it is.
     _keepHome() {
       const self = this;
       const portrait = function() { return window.innerHeight >= window.innerWidth; };
-      let turned = portrait();
+      let wasPortrait = portrait();
       const onResize = function() {
-        if (portrait() === turned) return;
-        turned = !turned;
-        self._rehome(self._atHome());
+        if (portrait() === wasPortrait) return;
+        wasPortrait = !wasPortrait;
+        if (self.el.querySelector("[data-viewer-pane]")) self._rehome(self._atHome());
       };
       window.addEventListener("resize", onResize);
 
