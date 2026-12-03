@@ -69,6 +69,21 @@
     </div>
   </div>
 
+  <div :if={@request_notice == :elsewhere} id="magic-link-elsewhere" class="alert alert-info mt-4">
+    <PhoenixKitWeb.Components.Core.Icons.icon_info class="stroke-current shrink-0 h-6 w-6" />
+    <div>
+      <h3 class="font-bold">{gettext("You signed in on another device or browser.")}</h3>
+      <div class="text-xs">
+        {gettext("This page is still signed out. To sign in here as well, request a new link.")}
+      </div>
+    </div>
+  </div>
+
+  <div :if={@request_notice == :expired} id="magic-link-expired" class="alert alert-warning mt-4">
+    <PhoenixKitWeb.Components.Core.Icons.icon_warning class="stroke-current shrink-0 h-6 w-6" />
+    <span>{gettext("The link has expired. Request a new one to sign in.")}</span>
+  </div>
+
   <div class="text-center mt-4 text-sm">
     <span>{gettext("Prefer a password?")}</span>
     <.link

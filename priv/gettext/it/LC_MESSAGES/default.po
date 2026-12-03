@@ -30326,3 +30326,18 @@ msgid "%{names} and %{count} other"
 msgid_plural "%{names} and %{count} others"
 msgstr[0] "%{names} e %{count} altra persona"
 msgstr[1] "%{names} e altre %{count} persone"
+
+#: lib/phoenix_kit_web/users/magic_link.html.heex
+#, elixir-autogen, elixir-format
+msgid "You signed in on another device or browser."
+msgstr "Hai effettuato l'accesso su un altro dispositivo o browser."
+
+#: lib/phoenix_kit_web/users/magic_link.html.heex
+#, elixir-autogen, elixir-format
+msgid "This page is still signed out. To sign in here as well, request a new link."
+msgstr "Questa pagina non ha ancora effettuato l'accesso. Per accedere anche qui, richiedi un nuovo link."
+
+#: lib/phoenix_kit_web/users/magic_link.html.heex
+#, elixir-autogen, elixir-format
+msgid "The link has expired. Request a new one to sign in."
+msgstr "Il link è scaduto. Richiedine uno nuovo per accedere."
