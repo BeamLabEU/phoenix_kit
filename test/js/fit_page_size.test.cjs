@@ -60,7 +60,7 @@ global.localStorage = global.window.localStorage;
 global.MutationObserver = class { observe() {} disconnect() {} };
 global.IntersectionObserver = class { observe() {} disconnect() {} };
 
-const { fitPageSize } = require("../../priv/static/assets/phoenix_kit.js");
+const { fitPageSize, fitGridSize } = require("../../priv/static/assets/phoenix_kit.js");
 
 const OPTIONS = ["10", "25", "50", "100"];
 
@@ -83,4 +83,24 @@ test("degenerate row height falls back to the smallest option", () => {
 test("unsorted or junk options are tolerated", () => {
   assert.equal(fitPageSize(30 * 30, 30, ["50", "10", "x", "25"]), 25);
   assert.equal(fitPageSize(1000, 30, []), null);
+});
+
+// `fitGridSize` — Auto for a grid of tiles (`data-fit="grid"`): every row full.
+
+test("a grid page is the columns times the rows that show", () => {
+  // 8 columns, tiles 148 px + a 12 px gap, a 700 px scroll area: 4 rows.
+  assert.equal(fitGridSize(8, 700, 160, 12), 32);
+  // A phone: 3 columns, 6 rows of 120 + 12 in 780 px.
+  assert.equal(fitGridSize(3, 780, 132, 12), 18);
+});
+
+test("the last row needs no gap below it", () => {
+  // 3 rows of 100 + 10 fit in 320 px once the trailing gap is not counted.
+  assert.equal(fitGridSize(4, 320, 110, 10), 12);
+});
+
+test("a grid page is always at least one full row", () => {
+  assert.equal(fitGridSize(5, 50, 200, 12), 5);
+  assert.equal(fitGridSize(5, 800, 0, 12), 5);
+  assert.equal(fitGridSize(0, 800, 100, 0), 8);
 });

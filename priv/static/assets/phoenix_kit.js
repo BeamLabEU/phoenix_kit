@@ -5456,12 +5456,54 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     return fit;
   }
 
+  // Pure: a grid page that ends on a full row — `columns` tiles per row times
+  // the rows of `rowHeight` (a tile plus the row gap) that `available` shows,
+  // at least one row. The last row needs no gap below it, hence `+ gap`.
+  function fitGridSize(columns, available, rowHeight, gap) {
+    const cols = Math.max(1, Math.floor(columns) || 1);
+    if (!(rowHeight > 0)) return cols;
+    const rows = Math.max(1, Math.floor((available + (gap || 0)) / rowHeight));
+    return cols * rows;
+  }
+
+  // The nearest ancestor that scrolls vertically: the box a grid is seen in.
+  function scrollBox(el) {
+    for (let node = el.parentElement; node; node = node.parentElement) {
+      const overflow = getComputedStyle(node).overflowY;
+      if (overflow === "auto" || overflow === "scroll") return node;
+    }
+    return null;
+  }
+
   window.PhoenixKitHooks.PageSizeAutoFit = {
     active() {
       return this.el.dataset.auto === "true";
     },
+    // `data-fit="grid"`: the element is a CSS grid of tiles. A page is as many
+    // full rows as its scroll area shows, every column filled, pushed as is.
+    gridSize() {
+      const grid = document.getElementById(this.el.dataset.tableId);
+      const tile = grid && grid.lastElementChild;
+      if (!grid || !tile) return null;
+      const style = getComputedStyle(grid);
+      const columns = style.gridTemplateColumns.split(/\s+/).filter(Boolean).length;
+      const gap = parseFloat(style.rowGap) || 0;
+      const box = scrollBox(grid);
+      const available = box ? box.clientHeight : window.innerHeight;
+      return fitGridSize(columns, available, tile.getBoundingClientRect().height + gap, gap);
+    },
     measure() {
       if (!this.active()) return;
+      if (this.el.dataset.fit === "grid") {
+        const size = this.gridSize();
+        if (size === null || String(size) === this.lastPushed) return;
+        this.lastPushed = String(size);
+        pushToOwner(this, this.el, this.el.dataset.event || "change_per_page", {
+          per_page: String(size),
+          auto: "1"
+        });
+        return;
+      }
       const table = document.getElementById(this.el.dataset.tableId);
       const row = table && table.querySelector("tbody tr");
       if (!table || !row) return;
@@ -5499,6 +5541,7 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
 
   if (typeof module === "object" && module.exports) {
     module.exports.fitPageSize = fitPageSize;
+    module.exports.fitGridSize = fitGridSize;
   }
 
 
