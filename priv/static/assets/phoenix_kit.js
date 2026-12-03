@@ -5514,7 +5514,14 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       // Where the grid starts with the area scrolled to the top.
       const top = gridRect.top - boxTop + scrolled;
       const bar = document.getElementById(this.el.id.replace(/-per-page$/, ""));
-      const below = bar ? Math.max(0, bar.getBoundingClientRect().bottom - gridRect.bottom) : 96;
+      // The footer's own height: it may sit at the bottom of a taller area,
+      // and the room above it is what the grid can grow into.
+      const barStyle = bar && getComputedStyle(bar);
+      const below = bar
+        ? bar.getBoundingClientRect().height +
+          (parseFloat(barStyle.marginTop) || 0) +
+          (parseFloat(barStyle.marginBottom) || 0)
+        : 96;
       const available = height - top - below - padBottom - 4;
       return fitGridSize(columns, available, tile.getBoundingClientRect().height + gap, gap, taken);
     },
