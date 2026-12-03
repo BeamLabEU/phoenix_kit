@@ -29792,3 +29792,8 @@ msgctxt "of a total"
 msgid "file"
 msgid_plural "files"
 msgstr[0] "文件"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:767
+#, elixir-autogen, elixir-format
+msgid "No folders yet"
+msgstr "还没有文件夹"

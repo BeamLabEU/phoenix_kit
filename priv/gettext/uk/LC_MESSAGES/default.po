@@ -29858,3 +29858,8 @@ msgid_plural "files"
 msgstr[0] "файлу"
 msgstr[1] "файлів"
 msgstr[2] "файлів"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:767
+#, elixir-autogen, elixir-format
+msgid "No folders yet"
+msgstr "Папок поки немає"

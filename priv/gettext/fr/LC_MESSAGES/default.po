@@ -29776,3 +29776,8 @@ msgid "file"
 msgid_plural "files"
 msgstr[0] "fichier"
 msgstr[1] "fichiers"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:767
+#, elixir-autogen, elixir-format
+msgid "No folders yet"
+msgstr "Aucun dossier pour le moment"

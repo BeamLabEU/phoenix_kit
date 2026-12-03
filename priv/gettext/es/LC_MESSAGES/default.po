@@ -29785,3 +29785,8 @@ msgid "file"
 msgid_plural "files"
 msgstr[0] "archivo"
 msgstr[1] "archivos"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:767
+#, elixir-autogen, elixir-format
+msgid "No folders yet"
+msgstr "Aún no hay carpetas"

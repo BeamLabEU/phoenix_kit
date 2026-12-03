@@ -1,7 +1,8 @@
 <%!-- MediaBrowser LiveComponent template.
      All phx-* events route to the component via phx-target={@myself} on the root div. --%>
 <%!-- Esc exits select mode (same as the toolbar Cancel), only while it's on
-     so the window listener isn't attached otherwise. --%>
+     so the window listener isn't attached otherwise. Not while the Move /
+     Duplicate dialog is open: Esc closes that one and the selection stays. --%>
 <div
   id={@id}
   phx-target={@myself}
@@ -9,7 +10,7 @@
   data-selection-count={
     if @select_mode, do: MapSet.size(@selected_files) + MapSet.size(@selected_folders)
   }
-  phx-window-keydown={@select_mode && "exit_select_mode"}
+  phx-window-keydown={@select_mode && not @show_move_modal && "exit_select_mode"}
   phx-key="Escape"
   data-pick-mode={@picker && to_string(@pick_mode)}
   data-pick-count={@allow_move && length(@picked)}
@@ -580,6 +581,7 @@
                   <%= if @view_mode == "stacks" do %>
                     <MediaBrowser.StacksView.stacks_view
                       all_folders={label_folders(assigns[:folders], @folder_labels)}
+                      allow_link={assigns[:allow_link] == true}
                       expanded_stacks={assigns[:expanded_stacks]}
                       featured={assigns[:featured]}
                       mark={assigns[:mark]}
@@ -710,101 +712,118 @@
       </div>
     </div>
 
-    <%!-- Move to Folder Modal --%>
-    <%= if @show_move_modal do %>
-      <div class="modal modal-open">
-        <div class="modal-box">
-          <h3 class="font-bold text-lg mb-4">
-            <%!--
-              "item" covers both files and folders so the kebab single-item
-              and bulk-mixed selections all read sensibly. Bulk-file-only
-              flows used to say "file(s)" — generalising loses that nuance
-              but gains correctness when folders are in the mix.
-            --%>
-            <%= if @move_action == :link do %>
-              {ngettext(
-                "Duplicate %{count} file to folder",
-                "Duplicate %{count} files to folder",
-                MapSet.size(@selected_files)
-              )}
-            <% else %>
-              {ngettext(
-                "Move %{count} item to folder",
-                "Move %{count} items to folder",
-                MapSet.size(@selected_files) + MapSet.size(@selected_folders)
-              )}
-            <% end %>
-          </h3>
-          <p :if={@move_action == :link} class="text-sm text-base-content/70 mb-3">
-            {gettext(
-              "Nothing is copied: the folder gets a link to the same file. Deleting from that folder removes only the link."
-            )}
-          </p>
-          <%!--
-            Plain <ul> (not daisyUI `menu`, which laid the custom tree rows
-            out horizontally and overflowed the box). Full width, vertical
-            scroll, horizontal clipped — folder names truncate rather than
-            spill past the box edge.
-          --%>
-          <ul class="bg-base-200 rounded-lg max-h-64 w-full overflow-y-auto overflow-x-hidden p-2 space-y-0.5">
-            <%!-- A link needs a folder: "Duplicate" has a top-level target
+    <%!-- Move to Folder Modal (also "Duplicate"). `close_move_modal` reaches
+         this component from Esc and the backdrop too: PkDialog pushes to the
+         component that owns the dialog. Nothing is typed here, so no guard. --%>
+    <.resizable_modal
+      id={"#{@id}-move-modal"}
+      show={@show_move_modal}
+      on_close="close_move_modal"
+      close_guard={nil}
+      max_width="lg"
+      height="70vh"
+    >
+      <:title>
+        <%!--
+          "item" covers both files and folders so the kebab single-item
+          and bulk-mixed selections all read sensibly. Bulk-file-only
+          flows used to say "file(s)" — generalising loses that nuance
+          but gains correctness when folders are in the mix.
+        --%>
+        <%= if @move_action == :link do %>
+          {ngettext(
+            "Duplicate %{count} file to folder",
+            "Duplicate %{count} files to folder",
+            MapSet.size(@selected_files)
+          )}
+        <% else %>
+          {ngettext(
+            "Move %{count} item to folder",
+            "Move %{count} items to folder",
+            MapSet.size(@selected_files) + MapSet.size(@selected_folders)
+          )}
+        <% end %>
+      </:title>
+      <div class="flex flex-col min-h-full">
+        <p :if={@move_action == :link} class="text-sm text-base-content/70 mb-3">
+          {gettext(
+            "Nothing is copied: the folder gets a link to the same file. Deleting from that folder removes only the link."
+          )}
+        </p>
+        <%!--
+          Plain <ul> (not daisyUI `menu`, which laid the custom tree rows
+          out horizontally and overflowed the box). Full width, so a wider
+          dialog gives the names more room; clipped horizontally. It grows to
+          the dialog's height and never shrinks: the dialog's content area is
+          what scrolls.
+        --%>
+        <ul class="grow shrink-0 bg-base-200 rounded-lg w-full overflow-x-hidden p-2 space-y-0.5">
+          <%!-- Only "Duplicate" in an unscoped browser can have nowhere to go. --%>
+          <li
+            :if={@move_action == :link and not is_binary(@scope_folder_id) and @folder_tree == []}
+            id={"#{@id}-move-no-folders"}
+            class="py-6 text-center text-sm text-base-content/60"
+          >
+            {gettext("No folders yet")}
+          </li>
+          <%!-- A link needs a folder: "Duplicate" has a top-level target
                  only in a scoped browser, where it is the scope folder. --%>
-            <li :if={@move_action != :link or is_binary(@scope_folder_id)}>
-              <button
-                phx-click={
-                  if @move_action == :link,
-                    do: "link_selected_to_folder",
-                    else: "move_selected_to_folder"
-                }
-                phx-target={@myself}
-                phx-value-folder-uuid=""
-                class={[
-                  "flex items-center gap-1.5 w-full min-w-0 text-left rounded-lg px-1 py-1 hover:bg-base-300 transition-colors",
-                  @current_folder == nil && "font-semibold"
-                ]}
-              >
-                <.icon name="hero-home" class="w-4 h-4 shrink-0" />
-                <span class="truncate">
-                  {scope_label(@scope_folder_id, @scope_folder_name, @folder_labels)}
-                </span>
-              </button>
-            </li>
-            <%!--
-              Same recursive tree node as the left sidebar
-              (`FolderExplorer.folder_tree_node`) so guide lines / structure
-              stay in sync. Move-mode config: clicking a row selects it as the
-              destination, the chevron drives the modal's own `move_expanded`
-              set, and rename + drag are off. No active highlight (current_folder
-              left nil — you're picking where to move TO).
-            --%>
-            <%= for node <- label_tree(@folder_tree, @folder_labels) do %>
-              <.folder_tree_node
-                node={node}
-                current_folder={nil}
-                expanded_folders={@move_expanded}
-                depth={0}
-                myself={@myself}
-                on_navigate={
-                  if @move_action == :link,
-                    do: "link_selected_to_folder",
-                    else: "move_selected_to_folder"
-                }
-                on_toggle="toggle_move_folder"
-                show_rename={false}
-                enable_drag={false}
-                hover_class="hover:bg-base-300"
-              />
-            <% end %>
-          </ul>
-          <div class="modal-action">
-            <button phx-click="close_move_modal" phx-target={@myself} class="btn btn-ghost">
-              {gettext("Cancel")}
+          <li :if={@move_action != :link or is_binary(@scope_folder_id)}>
+            <button
+              phx-click={
+                if @move_action == :link,
+                  do: "link_selected_to_folder",
+                  else: "move_selected_to_folder"
+              }
+              phx-target={@myself}
+              phx-value-folder-uuid=""
+              class={[
+                "flex items-center gap-1.5 w-full min-w-0 text-left rounded-lg px-1 py-1 hover:bg-base-300 transition-colors",
+                @current_folder == nil && "font-semibold"
+              ]}
+            >
+              <.icon name="hero-home" class="w-4 h-4 shrink-0" />
+              <span class="truncate">
+                {scope_label(@scope_folder_id, @scope_folder_name, @folder_labels)}
+              </span>
             </button>
-          </div>
-        </div>
-        <div class="modal-backdrop" phx-click="close_move_modal" phx-target={@myself}></div>
+          </li>
+          <%!--
+            Same recursive tree node as the left sidebar
+            (`FolderExplorer.folder_tree_node`) so guide lines / structure
+            stay in sync. Move-mode config: clicking a row selects it as the
+            destination, the chevron drives the modal's own `move_expanded`
+            set, and rename + drag are off. No active highlight (current_folder
+            left nil — you're picking where to move TO).
+          --%>
+          <%= for node <- label_tree(@folder_tree, @folder_labels) do %>
+            <.folder_tree_node
+              node={node}
+              current_folder={nil}
+              expanded_folders={@move_expanded}
+              depth={0}
+              myself={@myself}
+              on_navigate={
+                if @move_action == :link,
+                  do: "link_selected_to_folder",
+                  else: "move_selected_to_folder"
+              }
+              on_toggle="toggle_move_folder"
+              show_rename={false}
+              enable_drag={false}
+              hover_class="hover:bg-base-300"
+            />
+          <% end %>
+        </ul>
       </div>
-    <% end %>
+      <:actions>
+        <%!-- Focus starts here, not on the first folder: a stray Enter must
+             not move or link anything. --%>
+        <button autofocus phx-click="close_move_modal" phx-target={@myself} class="btn btn-ghost">
+          {gettext("Cancel")}
+        </button>
+      </:actions>
+    </.resizable_modal>
 
     <%!-- New Folder Modal — name the folder before it's created; Cancel
          (button / backdrop / Esc) adds nothing. The placeholder is the next

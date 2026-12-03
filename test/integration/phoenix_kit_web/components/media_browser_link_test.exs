@@ -18,7 +18,11 @@ defmodule PhoenixKitWeb.Components.MediaBrowserLinkTest do
   alias PhoenixKit.Modules.Storage
   alias PhoenixKit.Modules.Storage.File, as: StorageFile
   alias PhoenixKit.Modules.Storage.FolderLink
+  alias PhoenixKit.Modules.Storage.Libraries
+  alias PhoenixKit.Settings
   alias PhoenixKit.Users.Auth
+  alias PhoenixKit.Users.Auth.Scope
+  alias PhoenixKit.Users.{Permissions, Roles}
   alias PhoenixKitWeb.Components.MediaBrowser
 
   @buckets_cache :phoenix_kit_buckets_cache
@@ -51,6 +55,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowserLinkTest do
           readonly={Map.get(@opts, :readonly, false)}
           own_files_only={@opts[:own_files_only]}
           viewer_uuid={@opts[:viewer_uuid]}
+          library_uuid={@opts[:library_uuid]}
           parent_uploads={@uploads}
           phoenix_kit_current_user={@phoenix_kit_current_user}
         />
@@ -62,6 +67,9 @@ defmodule PhoenixKitWeb.Components.MediaBrowserLinkTest do
 
     def handle_info({MediaBrowser, _, _} = msg, socket),
       do: MediaBrowser.handle_parent_info(msg, socket)
+
+    # The host changing its mind while the browser is open.
+    def handle_info({:opts, opts}, socket), do: {:noreply, assign(socket, :opts, opts)}
 
     def handle_info(_msg, socket), do: {:noreply, socket}
   end
@@ -174,15 +182,28 @@ defmodule PhoenixKitWeb.Components.MediaBrowserLinkTest do
   end
 
   # The view mode is a saved preference of the person (see the readonly suite).
-  defp list_view!(user) do
+  defp list_view!(user), do: view_mode!(user, "list")
+
+  defp view_mode!(user, mode) do
     {:ok, updated} =
       Auth.update_user_custom_fields(
         user,
-        Map.put(user.custom_fields || %{}, "media_view_mode", "list"),
+        Map.put(user.custom_fields || %{}, "media_view_mode", mode),
         ensure_definitions: false
       )
 
     updated
+  end
+
+  # An assign of the browser component, for state no element shows.
+  defp browser_assign(view, key) do
+    {components, _, _} = :sys.get_state(view.pid).components
+
+    Enum.find_value(components, fn
+      {_cid, {MediaBrowser, _id, assigns, _private, _prints}} -> {:ok, assigns[key]}
+      _ -> nil
+    end)
+    |> then(fn {:ok, value} -> value end)
   end
 
   defp home(file), do: Repo.get(StorageFile, file.uuid).folder_uuid
@@ -652,6 +673,356 @@ defmodule PhoenixKitWeb.Components.MediaBrowserLinkTest do
       capture_log(fn -> hook(view, "link_selected_to_folder", %{"folder-uuid" => ""}) end)
       assert links(a) == []
     end
+  end
+
+  describe "the folder dialog" do
+    @dialog ~s(#files dialog#files-move-modal[phx-hook="PkDialog"])
+    @box ~s(#files-move-modal-box[phx-hook="PkResizable"])
+
+    test "is a resizable dialog whose close event closes it", %{conn: conn} = ctx do
+      a = file!(ctx.scope)
+      view = open(conn, ctx, %{allow_link: true})
+
+      refute has_element?(view, "#files-move-modal")
+      hook(view, "prepare_link_file", %{"file-uuid" => a.uuid})
+
+      assert has_element?(view, @dialog <> ~s([data-close-event="close_move_modal"]))
+      # Nothing is typed there: Escape and the backdrop close it at once.
+      refute has_element?(view, "#files-move-modal[data-close-guard]")
+      assert has_element?(view, "#{@dialog} #{@box}")
+      assert has_element?(view, "#files-move-modal-title", "Duplicate 1 file to folder")
+
+      # What PkDialog pushes on Escape and on the backdrop is that event name.
+      hook(view, "close_move_modal")
+      refute has_element?(view, "#files-move-modal")
+    end
+
+    test "Move opens the same dialog, and its Cancel closes it", %{conn: conn} = ctx do
+      a = file!(ctx.scope)
+      view = open(conn, ctx, %{})
+
+      hook(view, "prepare_move_file", %{"file-uuid" => a.uuid})
+
+      assert has_element?(view, @dialog)
+      assert has_element?(view, "#files-move-modal-title", "Move 1 item to folder")
+
+      view |> element(~s(#{@box} button[phx-click="close_move_modal"])) |> render_click()
+      refute has_element?(view, "#files-move-modal")
+    end
+
+    test "starts on Cancel, so a stray Enter picks no folder", %{conn: conn} = ctx do
+      a = file!(ctx.scope)
+      view = open(conn, ctx, %{allow_link: true})
+
+      hook(view, "prepare_link_file", %{"file-uuid" => a.uuid})
+
+      assert has_element?(view, ~s(#{@box} button[autofocus][phx-click="close_move_modal"]))
+    end
+
+    test "says so when there is no folder to duplicate into", %{conn: conn} = ctx do
+      n = System.unique_integer([:positive])
+      {:ok, empty} = Libraries.create_system_library(%{name: "Empty #{n}"})
+      a = file!(nil, %{library_uuid: empty.uuid})
+
+      view =
+        open(conn, %{ctx | scope: %{uuid: nil}}, %{allow_link: true, library_uuid: empty.uuid})
+
+      notice = "#files-move-no-folders"
+
+      hook(view, "prepare_link_file", %{"file-uuid" => a.uuid})
+      assert has_element?(view, notice, "No folders yet")
+
+      # Move has the top level to go to, so there is something to pick.
+      hook(view, "close_move_modal")
+      hook(view, "prepare_move_file", %{"file-uuid" => a.uuid})
+      refute has_element?(view, notice)
+    end
+
+    test "has no such notice when there are folders", %{conn: conn} = ctx do
+      a = file!(ctx.scope)
+      view = open(conn, %{ctx | scope: %{uuid: nil}}, %{allow_link: true})
+
+      hook(view, "prepare_link_file", %{"file-uuid" => a.uuid})
+
+      assert has_element?(view, "#files-move-modal")
+      refute has_element?(view, "#files-move-no-folders")
+    end
+
+    test "a picker's Move opens it too", %{conn: conn} = ctx do
+      a = file!(ctx.scope)
+      view = open(conn, ctx, %{picker: true})
+
+      hook(view, "prepare_move_file", %{"file-uuid" => a.uuid})
+
+      assert has_element?(view, "#{@dialog} #{@box}")
+      assert has_element?(view, ~s(#{@box} [phx-click="move_selected_to_folder"]))
+    end
+
+    test "while it is open Escape is the dialog's, not select mode's", %{conn: conn} = ctx do
+      a = file!(ctx.scope)
+      view = open(conn, ctx, %{allow_link: true})
+      exit_binding = ~s(#files[phx-window-keydown="exit_select_mode"])
+
+      hook(view, "toggle_select_mode")
+      hook(view, "toggle_select", %{"file-uuid" => a.uuid})
+      assert has_element?(view, exit_binding)
+
+      hook(view, "show_link_modal")
+      refute has_element?(view, exit_binding)
+
+      # Closed, the selection is still there and Escape leaves select mode again.
+      hook(view, "close_move_modal")
+      assert has_element?(view, exit_binding)
+      assert has_element?(view, ~s(#files [phx-click="show_link_modal"]))
+    end
+  end
+
+  describe "the stacks view" do
+    defp stack_menu(view, file),
+      do:
+        has_element?(
+          view,
+          ~s(#files [phx-click="prepare_link_file"][phx-value-file-uuid="#{file.uuid}"])
+        )
+
+    defp move_menu?(view, file),
+      do:
+        has_element?(
+          view,
+          ~s(#files [phx-click="prepare_move_file"][phx-value-file-uuid="#{file.uuid}"])
+        )
+
+    test "has Duplicate on an open stack's files and on the loose ones", %{conn: conn} = ctx do
+      loose = file!(ctx.scope)
+      stacked = file!(ctx.alpha)
+      view = open(conn, %{ctx | user: view_mode!(ctx.user, "stacks")}, %{allow_link: true})
+
+      hook(view, "toggle_stack_expand", %{"folder-uuid" => ctx.alpha.uuid})
+      assert has_element?(view, ~s(#files [data-stack-folder="#{ctx.alpha.uuid}"]))
+
+      assert stack_menu(view, loose)
+      assert stack_menu(view, stacked)
+
+      view
+      |> element(
+        ~s(#files [phx-click="prepare_link_file"][phx-value-file-uuid="#{stacked.uuid}"])
+      )
+      |> render_click()
+
+      hook(view, "link_selected_to_folder", %{"folder-uuid" => ctx.beta.uuid})
+      assert links(stacked) == [ctx.beta.uuid]
+    end
+
+    test "has none without allow_link", %{conn: conn} = ctx do
+      loose = file!(ctx.scope)
+      stacked = file!(ctx.alpha)
+      view = open(conn, %{ctx | user: view_mode!(ctx.user, "stacks")}, %{})
+
+      hook(view, "toggle_stack_expand", %{"folder-uuid" => ctx.alpha.uuid})
+
+      # The cards and their menus are there, Duplicate is not.
+      for file <- [loose, stacked] do
+        assert move_menu?(view, file)
+        refute stack_menu(view, file)
+      end
+    end
+
+    test "has none for a file with no home folder", %{conn: conn} = ctx do
+      homeless = file!(nil)
+
+      view =
+        open(conn, %{ctx | user: view_mode!(ctx.user, "stacks"), scope: %{uuid: nil}}, %{
+          allow_link: true
+        })
+
+      assert move_menu?(view, homeless)
+      refute stack_menu(view, homeless)
+    end
+  end
+
+  describe "a refused move or link closes the folder dialog" do
+    # The reason is said in a flash, which a dialog in the top layer covers.
+    setup ctx do
+      other = other_user!()
+      %{mine: file!(ctx.scope), theirs: file!(ctx.scope, %{user_uuid: other.uuid})}
+    end
+
+    test "a contributor's selection holding someone else's file", %{conn: conn} = ctx do
+      view = open(conn, ctx, %{allow_link: true, own_files_only: ctx.user.uuid})
+      # "Select all" names no file, so it is how someone else's gets into a
+      # contributor's selection: a click on it is refused.
+      hook(view, "toggle_select_mode")
+      hook(view, "select_all")
+      assert MapSet.size(browser_assign(view, :selected_files)) == 2
+
+      for {open_event, commit} <- [
+            {"show_link_modal", "link_selected_to_folder"},
+            {"show_move_modal", "move_selected_to_folder"}
+          ] do
+        hook(view, open_event)
+        assert browser_assign(view, :show_move_modal)
+
+        capture_log(fn -> hook(view, commit, %{"folder-uuid" => ctx.alpha.uuid}) end)
+
+        refute browser_assign(view, :show_move_modal)
+        refute has_element?(view, "#files-move-modal")
+        assert flash(view) == "You can only change files you uploaded"
+        # In select mode the selection stays, as after Cancel.
+        assert MapSet.size(browser_assign(view, :selected_files)) == 2
+      end
+
+      assert links(ctx.mine) == []
+      assert links(ctx.theirs) == []
+      assert home(ctx.mine) == ctx.scope.uuid
+    end
+
+    test "a restricted viewer's move into a folder they cannot see", %{conn: conn} = ctx do
+      view = open(conn, ctx, %{viewer_uuid: ctx.user.uuid})
+      hook(view, "prepare_move_file", %{"file-uuid" => ctx.mine.uuid})
+
+      capture_log(fn ->
+        hook(view, "move_selected_to_folder", %{"folder-uuid" => ctx.beta.uuid})
+      end)
+
+      refute browser_assign(view, :show_move_modal)
+      assert flash(view) == "That is not yours"
+      # Opened from a file's menu: the selection it made goes with the dialog.
+      assert MapSet.size(browser_assign(view, :selected_files)) == 0
+      assert home(ctx.mine) == ctx.scope.uuid
+    end
+
+    test "a target in a library the browser does not show", %{conn: conn} = ctx do
+      n = System.unique_integer([:positive])
+
+      {:ok, hidden} =
+        Libraries.create_system_library(%{name: "Hidden #{n}", slug: "hidden-#{n}"}, hidden: true)
+
+      {:ok, foreign} =
+        Storage.create_folder(%{name: "Foreign #{n}", library_uuid: hidden.uuid})
+
+      view = open(conn, ctx, %{allow_link: true})
+      hook(view, "prepare_link_file", %{"file-uuid" => ctx.mine.uuid})
+
+      capture_log(fn ->
+        hook(view, "link_selected_to_folder", %{"folder-uuid" => foreign.uuid})
+      end)
+
+      refute browser_assign(view, :show_move_modal)
+      assert links(ctx.mine) == []
+    end
+
+    # The three refusals below have no flash of their own: they say why only
+    # when they take the dialog away.
+
+    test "the browser turned readonly while the dialog is open", %{conn: conn} = ctx do
+      for {open_event, commit} <- [
+            {"prepare_link_file", "link_selected_to_folder"},
+            {"prepare_move_file", "move_selected_to_folder"}
+          ] do
+        view = open(conn, ctx, %{allow_link: true})
+        hook(view, open_event, %{"file-uuid" => ctx.mine.uuid})
+        host_opts(view, %{allow_link: true, readonly: true})
+        assert browser_assign(view, :show_move_modal)
+
+        log = capture_log(fn -> hook(view, commit, %{"folder-uuid" => ctx.alpha.uuid}) end)
+
+        assert log =~ "#{commit} blocked — component is readonly"
+        refute browser_assign(view, :show_move_modal)
+        assert flash(view) == "That action is not available."
+      end
+
+      assert links(ctx.mine) == []
+      assert home(ctx.mine) == ctx.scope.uuid
+    end
+
+    test "duplicating switched off while the dialog is open", %{conn: conn} = ctx do
+      view = open(conn, ctx, %{allow_link: true})
+      hook(view, "prepare_link_file", %{"file-uuid" => ctx.mine.uuid})
+      host_opts(view, %{allow_link: false})
+      assert browser_assign(view, :show_move_modal)
+
+      log =
+        capture_log(fn ->
+          hook(view, "link_selected_to_folder", %{"folder-uuid" => ctx.alpha.uuid})
+        end)
+
+      assert log =~ "link_selected_to_folder refused — duplicating is off"
+      refute browser_assign(view, :show_move_modal)
+      assert flash(view) == "That action is not available."
+      assert links(ctx.mine) == []
+    end
+
+    test "access to the library removed while the dialog is open", %{conn: conn} = ctx do
+      for {open_event, commit} <- [
+            {"prepare_link_file", "link_selected_to_folder"},
+            {"prepare_move_file", "move_selected_to_folder"}
+          ] do
+        shared = shared_library!(ctx.user)
+        view = open(conn, %{ctx | scope: %{uuid: nil}}, shared.opts)
+        hook(view, open_event, %{"file-uuid" => shared.file.uuid})
+        assert browser_assign(view, :show_move_modal)
+
+        :ok = Libraries.remove_member(shared.owner_scope, shared.library, ctx.user.uuid)
+
+        log = capture_log(fn -> hook(view, commit, %{"folder-uuid" => shared.target.uuid}) end)
+
+        assert log =~ "#{commit} refused — library access was removed"
+        refute browser_assign(view, :show_move_modal)
+        assert flash(view) == "You no longer have access to that library"
+        assert links(shared.file) == []
+        assert home(shared.file) == shared.source.uuid
+      end
+    end
+
+    test "a refusal with no dialog open adds no flash", %{conn: conn} = ctx do
+      shared = shared_library!(ctx.user)
+      view = open(conn, %{ctx | scope: %{uuid: nil}}, shared.opts)
+      :ok = Libraries.remove_member(shared.owner_scope, shared.library, ctx.user.uuid)
+
+      # An event that is no commit, and a commit with no dialog open.
+      for event <- ["toggle_select_mode", "move_selected_to_folder"] do
+        log = capture_log(fn -> hook(view, event, %{"folder-uuid" => shared.target.uuid}) end)
+
+        assert log =~ "#{event} refused — library access was removed"
+        assert flash(view) == ""
+      end
+    end
+  end
+
+  # What the host passes, changed on a mounted browser.
+  defp host_opts(view, opts) do
+    send(view.pid, {:opts, opts})
+    render(view)
+  end
+
+  # Someone else's user library that `member` manages, with a file in one of its
+  # two folders.
+  defp shared_library!(member) do
+    {:ok, _} = Settings.update_boolean_setting("storage_user_libraries_enabled", true)
+    n = System.unique_integer([:positive])
+
+    {:ok, role} = Roles.create_role(%{name: "Link library owners #{n}"})
+    {:ok, _} = Permissions.grant_permission(role.uuid, "storage")
+    {:ok, _} = Permissions.grant_permission(role.uuid, "storage.create_library")
+
+    owner = other_user!()
+    {:ok, _} = Roles.assign_role(owner, role.name)
+    owner_scope = Scope.for_user(Repo.get!(PhoenixKit.Users.Auth.User, owner.uuid))
+
+    {:ok, library} = Libraries.create_user_library(owner_scope, %{"name" => "Shared #{n}"})
+    {:ok, _} = Libraries.add_member(owner_scope, library, member.email, "manager")
+
+    {:ok, source} = Storage.create_folder(%{name: "Source #{n}", library_uuid: library.uuid})
+    {:ok, target} = Storage.create_folder(%{name: "Target #{n}", library_uuid: library.uuid})
+
+    %{
+      library: library,
+      owner_scope: owner_scope,
+      source: source,
+      target: target,
+      file: file!(source, %{library_uuid: library.uuid}),
+      opts: %{allow_link: true, library_uuid: library.uuid}
+    }
   end
 
   describe "the gates a move has" do
