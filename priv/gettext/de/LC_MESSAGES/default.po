@@ -9169,8 +9169,8 @@ msgstr "Sortierung"
 
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:636
 #, elixir-autogen, elixir-format
-msgid "Stacks"
-msgstr "Stapel"
+msgid "Albums"
+msgstr "Alben"
 
 #: lib/phoenix_kit/integrations/providers.ex:916
 #, elixir-autogen, elixir-format
@@ -29749,3 +29749,30 @@ msgstr "Ohne Speichern schließen"
 #, elixir-autogen, elixir-format
 msgid "The data entered in this window will be lost."
 msgstr "Die in diesem Fenster eingegebenen Daten gehen verloren."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:663
+#, elixir-autogen, elixir-format
+msgid "Per page"
+msgstr "Pro Seite"
+
+#: lib/phoenix_kit_web/components/media_browser/grid_view.html.heex:253
+#: lib/phoenix_kit_web/components/media_browser/list_view.html.heex:348
+#: lib/phoenix_kit_web/components/media_browser/stacks_view.html.heex:41
+#, elixir-autogen, elixir-format
+msgid "Show all folders (%{count})"
+msgstr "Alle Ordner anzeigen (%{count})"
+
+#: lib/phoenix_kit_web/components/media_browser.ex:5908
+#, elixir-autogen, elixir-format
+msgid "file"
+msgid_plural "files"
+msgstr[0] "Datei"
+msgstr[1] "Dateien"
+
+#: lib/phoenix_kit_web/components/media_browser.ex:5906
+#, elixir-autogen, elixir-format
+msgctxt "of a total"
+msgid "file"
+msgid_plural "files"
+msgstr[0] "Datei"
+msgstr[1] "Dateien"

@@ -9138,8 +9138,8 @@ msgstr "排序"
 
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:636
 #, elixir-autogen, elixir-format
-msgid "Stacks"
-msgstr "堆叠"
+msgid "Albums"
+msgstr "相册"
 
 #: lib/phoenix_kit/integrations/providers.ex:916
 #, elixir-autogen, elixir-format
@@ -29767,3 +29767,28 @@ msgstr "不保存并关闭"
 #, elixir-autogen, elixir-format
 msgid "The data entered in this window will be lost."
 msgstr "在此窗口中输入的数据将会丢失。"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:663
+#, elixir-autogen, elixir-format
+msgid "Per page"
+msgstr "每页"
+
+#: lib/phoenix_kit_web/components/media_browser/grid_view.html.heex:253
+#: lib/phoenix_kit_web/components/media_browser/list_view.html.heex:348
+#: lib/phoenix_kit_web/components/media_browser/stacks_view.html.heex:41
+#, elixir-autogen, elixir-format
+msgid "Show all folders (%{count})"
+msgstr "显示全部文件夹（%{count}）"
+
+#: lib/phoenix_kit_web/components/media_browser.ex:5908
+#, elixir-autogen, elixir-format
+msgid "file"
+msgid_plural "files"
+msgstr[0] "文件"
+
+#: lib/phoenix_kit_web/components/media_browser.ex:5906
+#, elixir-autogen, elixir-format
+msgctxt "of a total"
+msgid "file"
+msgid_plural "files"
+msgstr[0] "文件"

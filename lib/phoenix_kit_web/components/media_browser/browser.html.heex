@@ -557,7 +557,8 @@
                       filter_trash={assigns[:filter_trash]}
                       folder_actions={assigns[:folder_actions]}
                       folder_description_text={assigns[:folder_description_text]}
-                      folders={label_folders(assigns[:folders], @folder_labels)}
+                      folders={label_folders(MediaBrowser.shown_folders(assigns), @folder_labels)}
+                      hidden_folders={MediaBrowser.hidden_folder_count(assigns)}
                       id={assigns[:id]}
                       myself={assigns[:myself]}
                       pick_mode={assigns[:pick_mode]}
@@ -578,12 +579,14 @@
                   <% end %>
                   <%= if @view_mode == "stacks" do %>
                     <MediaBrowser.StacksView.stacks_view
+                      all_folders={label_folders(assigns[:folders], @folder_labels)}
                       expanded_stacks={assigns[:expanded_stacks]}
                       featured={assigns[:featured]}
                       mark={assigns[:mark]}
                       filter_trash={assigns[:filter_trash]}
                       folder_actions={assigns[:folder_actions]}
-                      folders={label_folders(assigns[:folders], @folder_labels)}
+                      folders={label_folders(MediaBrowser.shown_folders(assigns), @folder_labels)}
+                      hidden_folders={MediaBrowser.hidden_folder_count(assigns)}
                       id={assigns[:id]}
                       just_opened_stack={assigns[:just_opened_stack]}
                       myself={assigns[:myself]}
@@ -609,7 +612,8 @@
                       filter_trash={assigns[:filter_trash]}
                       folder_actions={assigns[:folder_actions]}
                       folder_description_text={assigns[:folder_description_text]}
-                      folders={label_folders(assigns[:folders], @folder_labels)}
+                      folders={label_folders(MediaBrowser.shown_folders(assigns), @folder_labels)}
+                      hidden_folders={MediaBrowser.hidden_folder_count(assigns)}
                       id={assigns[:id]}
                       myself={assigns[:myself]}
                       readonly={assigns[:readonly]}
@@ -629,9 +633,9 @@
                 <% end %>
               </div>
 
-              <%!-- Pagination (event-based; URL sync deferred to Task 3) --%>
-              <%!-- A picker pages with the core page-numbered controls (events,
-                   not links); the browser keeps its own Prev / n of N / Next. --%>
+              <%!-- Pagination (events: the browser has no URL of its own). A
+                   picker pages with the core page-numbered controls; the
+                   browser with the admin lists' footer below. --%>
               <div :if={@picker and @total_count > @per_page} class="flex justify-center mt-4">
                 <.pagination_controls
                   page={@current_page}
@@ -640,33 +644,29 @@
                   target={@myself}
                 />
               </div>
-              <%= if not @picker and @total_count > @per_page do %>
-                <div class="flex justify-center items-center gap-2 mt-4">
-                  <%= if @current_page > 1 do %>
-                    <button
-                      phx-click="set_page"
-                      phx-target={@myself}
-                      phx-value-page={@current_page - 1}
-                      class="btn btn-sm btn-ghost gap-1"
-                    >
-                      <.icon name="hero-chevron-left" class="w-4 h-4" /> {gettext("Prev")}
-                    </button>
-                  <% end %>
-                  <span class="text-sm text-base-content/70">
-                    {@current_page} / {@total_pages}
-                  </span>
-                  <%= if @current_page < @total_pages do %>
-                    <button
-                      phx-click="set_page"
-                      phx-target={@myself}
-                      phx-value-page={@current_page + 1}
-                      class="btn btn-sm btn-ghost gap-1"
-                    >
-                      {gettext("Next")} <.icon name="hero-chevron-right" class="w-4 h-4" />
-                    </button>
-                  <% end %>
-                </div>
-              <% end %>
+              <%!-- Outside a picker: the admin lists' footer — how many are
+                   shown, the pages with the first and last always a press
+                   away, and the page size (Auto: the full rows the screen shows,
+                   measured again only when `fit_key` says what is above the
+                   files or how they are drawn changed). --%>
+              <.pagination_bar
+                :if={not @picker and @total_count > 0}
+                id={"#{@id}-pagination"}
+                page={@current_page}
+                total_pages={@total_pages}
+                total_count={@total_count}
+                per_page={@per_page}
+                on_page="set_page"
+                target={@myself}
+                ends
+                options={MediaBrowser.page_sizes()}
+                auto={@page_size.auto}
+                fit={:grid}
+                fit_key={MediaBrowser.fit_key(assigns)}
+                table_id={"#{@id}-files"}
+                size_label={gettext("Per page")}
+                noun_plural={MediaBrowser.files_noun(@total_count, @per_page)}
+              />
             </div>
             <%!-- Picker: the way out, under the grid where a dialog's
                  buttons are — Confirm hands the pick to the host, Cancel

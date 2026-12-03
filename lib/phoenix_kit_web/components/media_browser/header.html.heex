@@ -649,7 +649,7 @@
       <% display_options = [
         {"grid", gettext("Grid"), "hero-squares-2x2"},
         {"list", gettext("List"), "hero-bars-3-bottom-left"},
-        {"stacks", gettext("Stacks"), "hero-square-3-stack-3d"}
+        {"stacks", gettext("Albums"), "hero-square-3-stack-3d"}
       ] %>
       <% {_current_view, current_view_label, current_view_icon} =
         Enum.find(display_options, fn {v, _, _} -> v == @view_mode end) ||

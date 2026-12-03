@@ -3639,7 +3639,7 @@ msgstr "например, thumbnail, medium, 720p"
 #: lib/phoenix_kit_web/components/media_browser/stacks_view.html.heex:99
 #, elixir-autogen, elixir-format
 msgid "files"
-msgstr "файлы"
+msgstr "файлов"
 
 #: lib/phoenix_kit_web/live/settings/authorization.ex:559
 #, elixir-autogen, elixir-format
@@ -9204,8 +9204,8 @@ msgstr "Сортировка"
 
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:636
 #, elixir-autogen, elixir-format
-msgid "Stacks"
-msgstr "Стопки"
+msgid "Albums"
+msgstr "Альбомы"
 
 #: lib/phoenix_kit/integrations/providers.ex:916
 #, elixir-autogen, elixir-format
@@ -29849,3 +29849,32 @@ msgstr "Закрыть без сохранения"
 #, elixir-autogen, elixir-format
 msgid "The data entered in this window will be lost."
 msgstr "Данные, внесённые в это окно, пропадут."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex:663
+#, elixir-autogen, elixir-format
+msgid "Per page"
+msgstr "На странице"
+
+#: lib/phoenix_kit_web/components/media_browser/grid_view.html.heex:253
+#: lib/phoenix_kit_web/components/media_browser/list_view.html.heex:348
+#: lib/phoenix_kit_web/components/media_browser/stacks_view.html.heex:41
+#, elixir-autogen, elixir-format
+msgid "Show all folders (%{count})"
+msgstr "Показать все папки (%{count})"
+
+#: lib/phoenix_kit_web/components/media_browser.ex:5908
+#, elixir-autogen, elixir-format
+msgid "file"
+msgid_plural "files"
+msgstr[0] "файл"
+msgstr[1] "файла"
+msgstr[2] "файлов"
+
+#: lib/phoenix_kit_web/components/media_browser.ex:5906
+#, elixir-autogen, elixir-format
+msgctxt "of a total"
+msgid "file"
+msgid_plural "files"
+msgstr[0] "файла"
+msgstr[1] "файлов"
+msgstr[2] "файлов"

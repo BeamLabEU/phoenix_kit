@@ -32,12 +32,19 @@ defmodule PhoenixKitWeb.Components.Core.Pagination do
   `phx-target`, a LiveComponent's `@myself`). `build_url` is required unless
   `on_page` is set: with neither, rendering raises an `ArgumentError`.
 
+  With `ends` the first and the last page are always one press away: the
+  buttons run `1 … 6 7 8 … 51` (the current page and its neighbours between
+  the two ends, a gap where pages are left out), and the Prev/Next labels
+  shrink to their arrows on a phone, so the row fits a 390 px screen. Without
+  it the buttons are the current page and two on either side.
+
   ## Attributes
   - `page` - Current page number (required)
   - `total_pages` - Total number of pages (required)
   - `build_url` - Function that takes page number and returns URL (links mode)
   - `on_page` - Event name; set it for buttons instead of links (events mode)
   - `target` - `phx-target` of the events (events mode)
+  - `ends` - Always offer the first and the last page (default `false`)
   - `class` - Additional CSS classes
 
   ## Examples
@@ -53,6 +60,7 @@ defmodule PhoenixKitWeb.Components.Core.Pagination do
         total_pages={@total_pages}
         on_page="set_page"
         target={@myself}
+        ends
       />
   """
   attr :page, :integer, required: true
@@ -60,7 +68,59 @@ defmodule PhoenixKitWeb.Components.Core.Pagination do
   attr :build_url, :any, default: nil
   attr :on_page, :string, default: nil
   attr :target, :any, default: nil
+  attr :ends, :boolean, default: false
   attr :class, :string, default: ""
+
+  # `ends`: page 1 and the last page always shown, the arrows' words only
+  # from `sm` up. Links or event buttons, as in the clauses below.
+  def pagination_controls(%{ends: true, on_page: nil, build_url: nil}) do
+    raise ArgumentError,
+          "pagination_controls needs either build_url (links) or on_page (events)"
+  end
+
+  def pagination_controls(%{ends: true} = assigns) do
+    assigns = assign(assigns, :entries, page_entries(assigns.page, assigns.total_pages, true))
+
+    ~H"""
+    <div :if={@total_pages > 1} class={["join", @class]}>
+      <.page_button
+        :if={@page > 1}
+        page={@page - 1}
+        build_url={@build_url}
+        on_page={@on_page}
+        target={@target}
+        aria-label={gettext("Prev")}
+      >
+        « <span class="hidden sm:inline">{gettext("Prev")}</span>
+      </.page_button>
+      <%= for entry <- @entries do %>
+        <span :if={entry == :gap} class="join-item btn btn-sm btn-disabled px-2" aria-hidden="true">
+          …
+        </span>
+        <.page_button
+          :if={entry != :gap}
+          page={entry}
+          build_url={@build_url}
+          on_page={@on_page}
+          target={@target}
+          active={entry == @page}
+        >
+          {entry}
+        </.page_button>
+      <% end %>
+      <.page_button
+        :if={@page < @total_pages}
+        page={@page + 1}
+        build_url={@build_url}
+        on_page={@on_page}
+        target={@target}
+        aria-label={gettext("Next")}
+      >
+        <span class="hidden sm:inline">{gettext("Next")}</span> »
+      </.page_button>
+    </div>
+    """
+  end
 
   def pagination_controls(%{on_page: on_page} = assigns) when is_binary(on_page) do
     ~H"""
@@ -130,6 +190,44 @@ defmodule PhoenixKitWeb.Components.Core.Pagination do
         </.link>
       <% end %>
     </div>
+    """
+  end
+
+  # One page button of the `ends` clause: an event button or a patch link.
+  attr :page, :integer, required: true
+  attr :build_url, :any, required: true
+  attr :on_page, :string, required: true
+  attr :target, :any, required: true
+  attr :active, :boolean, default: false
+  attr :rest, :global
+  slot :inner_block, required: true
+
+  defp page_button(%{on_page: on_page} = assigns) when is_binary(on_page) do
+    ~H"""
+    <button
+      type="button"
+      phx-click={@on_page}
+      phx-value-page={@page}
+      phx-target={@target}
+      class={["join-item btn btn-sm", @active && "btn-active"]}
+      aria-current={@active && "page"}
+      {@rest}
+    >
+      {render_slot(@inner_block)}
+    </button>
+    """
+  end
+
+  defp page_button(assigns) do
+    ~H"""
+    <.link
+      patch={@build_url.(@page)}
+      class={["join-item btn btn-sm", @active && "btn-active"]}
+      aria-current={@active && "page"}
+      {@rest}
+    >
+      {render_slot(@inner_block)}
+    </.link>
     """
   end
 
@@ -291,6 +389,13 @@ defmodule PhoenixKitWeb.Components.Core.Pagination do
   - `auto` - whether Auto is on (`@auto_fit` from `PageSize.url_params/0`)
   - `noun_plural` - what is counted, already translated ("users")
 
+  A view with no URL of its own (a LiveComponent) pages with events instead:
+  `on_page` and `target` as for `<.pagination_controls>`, in place of
+  `build_url`; the selector's `change_per_page` then goes to `target` too.
+  `ends`, `options`, `fit`, `fit_key` and `size_label` pass through to the controls and
+  the selector (see them); `fit` `:grid` makes `table_id` name a CSS grid
+  (or a table body: one column of rows).
+
   ## Example
 
       <.pagination_bar
@@ -310,13 +415,22 @@ defmodule PhoenixKitWeb.Components.Core.Pagination do
   attr :total_pages, :integer, required: true
   attr :total_count, :integer, required: true
   attr :per_page, :integer, required: true
-  attr :build_url, :any, required: true
+  attr :build_url, :any, default: nil
+  attr :on_page, :string, default: nil
+  attr :target, :any, default: nil
+  attr :ends, :boolean, default: false
+  attr :options, :list, default: nil
+  attr :fit, :atom, values: [:rows, :grid], default: :rows
+  attr :size_label, :string, default: nil
+  attr :fit_key, :string, default: nil
   attr :table_id, :string, required: true
   attr :auto, :boolean, default: false
   attr :noun_plural, :string, default: nil
   attr :class, :string, default: ""
 
   def pagination_bar(assigns) do
+    assigns = assign(assigns, :options, assigns.options || PhoenixKitWeb.PageSize.sizes())
+
     ~H"""
     <div
       :if={@total_count > 0}
@@ -330,15 +444,26 @@ defmodule PhoenixKitWeb.Components.Core.Pagination do
         noun_plural={@noun_plural}
         class="sm:flex-1"
       />
-      <.pagination_controls page={@page} total_pages={@total_pages} build_url={@build_url} />
+      <.pagination_controls
+        page={@page}
+        total_pages={@total_pages}
+        build_url={@build_url}
+        on_page={@on_page}
+        target={@target}
+        ends={@ends}
+      />
       <div class="sm:flex-1 flex sm:justify-end">
         <.page_size_selector
           id={@id <> "-per-page"}
           value={@per_page}
-          options={PhoenixKitWeb.PageSize.sizes()}
+          options={@options}
           auto_fit
           auto={@auto}
           table_id={@table_id}
+          target={@target}
+          fit={@fit}
+          fit_key={@fit_key}
+          label={@size_label}
         />
       </div>
     </div>
@@ -370,6 +495,18 @@ defmodule PhoenixKitWeb.Components.Core.Pagination do
     the largest option that fits (default `false`)
   - `auto` — whether Auto is currently selected (default `false`)
   - `table_id` — DOM id of the table the hook measures; required when `auto_fit`
+  - `fit` — what Auto measures: `:rows` (default) the rows of a table, as
+    above; `:grid` a CSS grid of tiles named by `table_id`: its columns times
+    the rows of tiles its scroll area shows, pushed as is (not snapped to an
+    option), so a page ends on a full row. The LiveView clamps that number.
+  - `fit_key` — with `fit: :grid`, Auto measures again when this changes:
+    name in it whatever above or around the grid changes the room it has,
+    such as the folder shown. It also measures on a window resize, when the
+    grid's scroll area changes width, when the footer below grows (a
+    `pagination_bar`'s page buttons appearing) and after a reconnect. A grid
+    marked `data-fit-screen` gets a whole screen of tiles wherever it starts
+  - `target` — `phx-target` of the form (a LiveComponent's `@myself`)
+  - `label` — the label's text (default "Rows per page")
 
   ## Example
 
@@ -392,6 +529,10 @@ defmodule PhoenixKitWeb.Components.Core.Pagination do
   attr :auto_fit, :boolean, default: false
   attr :auto, :boolean, default: false
   attr :table_id, :string, default: nil
+  attr :fit, :atom, values: [:rows, :grid], default: :rows
+  attr :fit_key, :string, default: nil
+  attr :target, :any, default: nil
+  attr :label, :string, default: nil
 
   def page_size_selector(assigns) do
     if assigns.auto_fit and is_nil(assigns.table_id) do
@@ -399,8 +540,10 @@ defmodule PhoenixKitWeb.Components.Core.Pagination do
             "<.page_size_selector auto_fit> requires `table_id` (the PageSizeAutoFit JS hook measures that table)"
     end
 
+    # Under Auto the value is whatever fits (a grid's columns × rows), so it
+    # does not join the list: Auto is what the select shows.
     options =
-      if assigns.value in assigns.options,
+      if assigns.value in assigns.options or assigns.auto,
         do: assigns.options,
         else: Enum.sort([assigns.value | assigns.options])
 
@@ -408,14 +551,16 @@ defmodule PhoenixKitWeb.Components.Core.Pagination do
       assigns
       |> assign(:options, options)
       |> assign(:id, assigns.id || "pk-page-size-#{assigns.on_change}")
+      |> assign(:label, assigns.label || gettext("Rows per page"))
 
     ~H"""
     <form
       id={"#{@id}-form"}
       phx-change={@on_change}
+      phx-target={@target}
       class={["flex items-center gap-2 text-sm text-base-content/70", @class]}
     >
-      <label for={@id}>{gettext("Rows per page")}</label>
+      <label for={@id}>{@label}</label>
       <select
         id={@id}
         name="per_page"
@@ -425,6 +570,8 @@ defmodule PhoenixKitWeb.Components.Core.Pagination do
         data-table-id={@auto_fit && @table_id}
         data-options={@auto_fit && Enum.join(@options, ",")}
         data-event={@auto_fit && @on_change}
+        data-fit={@auto_fit && @fit == :grid && "grid"}
+        data-fit-key={@auto_fit && @fit == :grid && @fit_key}
       >
         <option :for={size <- @options} value={size} selected={size == @value and not @auto}>
           {size}
@@ -570,6 +717,33 @@ defmodule PhoenixKitWeb.Components.Core.Pagination do
     start_page = max(1, current_page - 2)
     end_page = min(total_pages, current_page + 2)
     start_page..end_page//1
+  end
+
+  # The page buttons, in order: page numbers and `:gap` where pages are left
+  # out. Without `ends` exactly `pagination_range/2`. With `ends` the current
+  # page and one on either side, between page 1 and the last page; a gap of a
+  # single page shows that page instead of an ellipsis.
+  @doc false
+  def page_entries(current_page, total_pages, false),
+    do: Enum.to_list(pagination_range(current_page, total_pages))
+
+  def page_entries(current_page, total_pages, true) do
+    total_pages = max(total_pages, 1)
+    current_page = current_page |> max(1) |> min(total_pages)
+
+    pages =
+      [1, current_page - 1, current_page, current_page + 1, total_pages]
+      |> Enum.filter(&(&1 >= 1 and &1 <= total_pages))
+      |> Enum.uniq()
+      |> Enum.sort()
+
+    pages
+    |> Enum.chunk_every(2, 1)
+    |> Enum.flat_map(fn
+      [a, b] when b - a == 2 -> [a, a + 1]
+      [a, b] when b - a > 2 -> [a, :gap]
+      [a | _] -> [a]
+    end)
   end
 
   # Build URL with query parameters and page number

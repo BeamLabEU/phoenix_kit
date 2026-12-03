@@ -72,7 +72,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowser.Embed do
   ids, sub-tab) is preserved.
 
   Single-browser-per-page is assumed: the query keys (`folder`, `q`,
-  `page`, `orphaned`, `view`, `file`) are not namespaced per component, so two
+  `page`, `per_page`, `orphaned`, `view`, `file`) are not namespaced per component, so two
   url-synced browsers on one page would fight over them. Give only one
   the `url_sync` option in that case. Any OTHER query param in the URL is
   the host's and is kept as it is when the browser navigates (the admin
@@ -219,7 +219,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowser.Embed do
 
   defp keep_view_options(nav, _current), do: nav
 
-  @nav_keys ~w(folder q page orphaned view file type sort shape)
+  @nav_keys ~w(folder q page per_page orphaned view file type sort shape)
 
   # The query params in the URL that are not the browser's own, kept across
   # its navigation so a host's params (a page-level filter, a tab) survive a
@@ -232,14 +232,17 @@ defmodule PhoenixKitWeb.Components.MediaBrowser.Embed do
 
   @doc """
   Parse a LiveView params map into the `nav_params` shape MediaBrowser's
-  controlled mode expects (`folder`, `q`, `page`, `filter_orphaned`,
-  `view`).
+  controlled mode expects (`folder`, `q`, `page`, `per_page`,
+  `filter_orphaned`, `view`, `file`, `type`, `sort`, `shape`).
   """
   def parse_nav_params(params) do
     %{
       folder: params["folder"],
       q: params["q"] || "",
       page: Pagination.parse_page(params["page"]),
+      # The size Auto had measured when `page` was counted. As it came: the
+      # browser clamps it, and ignores it under a size picked by hand.
+      per_page: params["per_page"],
       filter_orphaned: params["orphaned"] == "1",
       view: params["view"],
       # The file open in the modal viewer. In the URL so a refresh lands
@@ -269,12 +272,24 @@ defmodule PhoenixKitWeb.Components.MediaBrowser.Embed do
     %{}
     |> then(&if(folder, do: Map.put(&1, "folder", folder), else: &1))
     |> then(&if(q != "", do: Map.put(&1, "q", q), else: &1))
-    |> then(&if(page > 1, do: Map.put(&1, "page", page), else: &1))
+    |> put_page(page, p[:per_page])
     |> then(&if(filter_orphaned, do: Map.put(&1, "orphaned", "1"), else: &1))
     |> then(&if(view == "all", do: Map.put(&1, "view", "all"), else: &1))
     |> then(&if(file, do: Map.put(&1, "file", file), else: &1))
     |> put_view_options(p)
   end
+
+  # Page 1 starts at the first file whatever the size, so it needs neither key.
+  defp put_page(query, page, per_page) when page > 1 do
+    query = Map.put(query, "page", page)
+
+    # A URL can carry `?per_page[a]=b`, which `URI.encode_query` raises on.
+    if is_integer(per_page) or is_binary(per_page),
+      do: Map.put(query, "per_page", per_page),
+      else: query
+  end
+
+  defp put_page(query, _page, _per_page), do: query
 
   # The toolbar's type, sort and shape, each only when it is not its default.
   @view_option_defaults [type: "all", sort: "newest", shape: "all"]

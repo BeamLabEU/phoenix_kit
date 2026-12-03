@@ -30,7 +30,9 @@
         <th class="w-10"></th>
       </tr>
     </thead>
-    <tbody>
+    <%!-- The rows Auto measures (one column of them): a folder's row is
+         marked as taken, so the files fill what the screen has left. --%>
+    <tbody id={"#{@id}-files"}>
       <%!--
       All folders rendered below share the same parent
       (children of @current_folder, or of @scope when
@@ -46,10 +48,13 @@
       <%= for folder <- if(@file_view == "all", do: [], else: @folders) do %>
         <%= cond do %>
           <% @editing_folder_description == folder.uuid -> %>
-            <tr style={
-              folder_bg_style(folder.color) ||
-                "background-color: oklch(var(--b2))"
-            }>
+            <tr
+              data-fit-taken
+              style={
+                folder_bg_style(folder.color) ||
+                  "background-color: oklch(var(--b2))"
+              }
+            >
               <%= if @select_mode do %>
                 <td></td>
               <% end %>
@@ -98,10 +103,13 @@
               <td></td>
             </tr>
           <% @renaming_folder == folder.uuid && @renaming_source == "content" -> %>
-            <tr style={
-              folder_bg_style(folder.color) ||
-                "background-color: oklch(var(--b2))"
-            }>
+            <tr
+              data-fit-taken
+              style={
+                folder_bg_style(folder.color) ||
+                  "background-color: oklch(var(--b2))"
+              }
+            >
               <%= if @select_mode do %>
                 <td></td>
               <% end %>
@@ -151,6 +159,7 @@
             </tr>
           <% true -> %>
             <tr
+              data-fit-taken
               phx-click={
                 if @select_mode and @folder_actions,
                   do: "toggle_select_folder",
@@ -334,6 +343,21 @@
             </tr>
         <% end %>
       <% end %>
+      <%!-- Past the first folders: a row that brings the rest. --%>
+      <tr :if={(assigns[:hidden_folders] || 0) > 0 and @file_view != "all"} data-fit-taken="row">
+        <td colspan="99" class="text-center">
+          <button
+            id={"#{@id}-show-all-folders"}
+            type="button"
+            phx-click="show_all_folders"
+            phx-target={@myself}
+            class="btn btn-sm btn-ghost gap-2"
+          >
+            <.icon name="hero-folder" class="w-4 h-4" />
+            {gettext("Show all folders (%{count})", count: length(@folders) + @hidden_folders)}
+          </button>
+        </td>
+      </tr>
       <%!-- Files --%>
       <%= for file <- @uploaded_files do %>
         <tr
@@ -388,11 +412,16 @@
             </div>
           </td>
           <td>
-            <span class="font-medium text-sm break-all">{file.filename}</span>
+            <%!-- One line, cut with an ellipsis (the whole name on hover):
+                 every row of the list is as tall as the next, so Auto's
+                 page fills the screen exactly. --%>
+            <span class="font-medium text-sm break-all line-clamp-1" title={file.filename}>
+              {file.filename}
+            </span>
             <%!-- Mobile-only meta line: the hidden Type/Size/Date
                  columns folded under the filename so the row
                  stays readable without horizontal scroll. --%>
-            <div class="md:hidden flex flex-wrap items-center gap-1.5 text-xs text-base-content/50 mt-0.5">
+            <div class="md:hidden flex flex-nowrap items-center gap-1.5 text-xs text-base-content/50 mt-0.5 whitespace-nowrap overflow-hidden">
               <span>{file_type_label(file)}</span>
               <span>·</span>
               <span>{format_file_size(file.size)}</span>
@@ -402,7 +431,10 @@
           </td>
           <td :if={show_path?} data-col="path" class="hidden lg:table-cell">
             <%= if file.folder_path do %>
-              <span class="text-xs text-base-content/50">
+              <span
+                class="text-xs text-base-content/50 break-all line-clamp-1"
+                title={file.folder_path}
+              >
                 {file.folder_path}
               </span>
             <% else %>
@@ -417,10 +449,10 @@
               {file_type_label(file)}
             </span>
           </td>
-          <td class="hidden md:table-cell text-sm text-base-content/70">
+          <td class="hidden md:table-cell text-sm text-base-content/70 whitespace-nowrap">
             {format_file_size(file.size)}
           </td>
-          <td class="hidden md:table-cell text-sm text-base-content/70">
+          <td class="hidden md:table-cell text-sm text-base-content/70 whitespace-nowrap">
             {PhoenixKit.Utils.Date.short_with_year(file.inserted_at)}
           </td>
           <td :if={@mark}>

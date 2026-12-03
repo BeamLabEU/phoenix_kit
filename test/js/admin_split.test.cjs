@@ -257,7 +257,11 @@ test("a size budget keeps the public file public", () => {
   // browser; `<.file_upload>` renders on public pages, and a listener on the
   // document cannot wait for an admin hook to mount. 421 422 B, so 416 KiB =
   // 425 984 B leaves ~4.5 KB).
-  assert.ok(publicBytes < 416 * 1024, "phoenix_kit.js is " + publicBytes + " bytes");
+  // -> 424 (the page-size selector's Auto fitting a grid or a table's rows and
+  // measuring again only when what stands above the rows, or their width,
+  // changes, ~4.2 KB with its notes: `pagination_bar` renders wherever a list
+  // does. 430 854 B, so 424 KiB = 434 176 B leaves ~3.3 KB).
+  assert.ok(publicBytes < 424 * 1024, "phoenix_kit.js is " + publicBytes + " bytes");
   assert.ok(adminBytes > publicBytes / 2, "the admin file is where the weight went");
 });
 

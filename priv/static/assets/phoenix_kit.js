@@ -5435,14 +5435,11 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
 
   // ---------------------------------------------------------------------------
   // PageSizeAutoFit — the "Auto" option of `<.page_size_selector auto_fit>`.
-  // Measures how many rows of the table named in `data-table-id` fit between
-  // the table's top edge and the bottom of the viewport (minus room for the
-  // pagination bar) and pushes `data-event` with the LARGEST option from
-  // `data-options` that fits — so the value always lands inside the LV's
-  // allowlist and the page never needs a scrollbar just for the table.
-  // Active only while `data-auto="true"`; re-measures on resize (debounced)
-  // and after every LV diff, but pushes only when the answer changed, so a
-  // steady viewport costs nothing.
+  // While `data-auto="true"`, measures what fits and pushes `data-event` when
+  // the answer changed: the largest of `data-options` that the rows of the
+  // table `data-table-id` allow, or, with `data-fit="grid"`, the tiles or
+  // rows as counted (`gridSize`). It measures on mount, resize, reconnect and
+  // a patch of the select.
   // ---------------------------------------------------------------------------
 
   // Pure: the option that fits `rows` rows, clamped into the option range.
@@ -5456,12 +5453,112 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     return fit;
   }
 
+  // Pure: how many tiles a grid page holds so it fits `available` pixels
+  // without scrolling and ends on a full row. `rowHeight` is a tile plus the
+  // row gap (the last row needs no gap below it, hence `+ gap`). `taken`
+  // cells of the grid already hold something else (folders above the files),
+  // so the files fill the rest of those rows. When that leaves less than a
+  // row of files (folders fill the screen), no page could fit unscrolled: a
+  // page is then a screen of rows of files, starting where the folders end.
+  function fitGridSize(columns, available, rowHeight, gap, taken) {
+    const cols = Math.max(1, Math.floor(columns) || 1);
+    const used = Math.max(0, Math.floor(taken) || 0);
+    const rows = rowHeight > 0 ? Math.max(1, Math.floor((available + (gap || 0)) / rowHeight)) : 1;
+    const fits = rows * cols - used;
+    return fits >= cols ? fits : rows * cols - (used % cols);
+  }
+
+  // The nearest ancestor that scrolls vertically: the box a grid is seen in.
+  function scrollBox(el) {
+    for (let node = el.parentElement; node; node = node.parentElement) {
+      const overflow = getComputedStyle(node).overflowY;
+      if (overflow === "auto" || overflow === "scroll") return node;
+    }
+    return null;
+  }
+
   window.PhoenixKitHooks.PageSizeAutoFit = {
     active() {
       return this.el.dataset.auto === "true";
     },
+    // `data-fit="grid"`: the element is a CSS grid of tiles, or a table's body
+    // (one column of rows). A page is as many
+    // files as fit between the grid's top and the bottom of its scroll area,
+    // leaving room for the footer below the grid (this selector's bar), so
+    // the page needs no scrolling, every row full. Cells marked
+    // `data-fit-taken` hold something else (a folder; "row": a whole row).
+    // `data-fit-screen` (Albums under its piles): one screen, wherever the
+    // grid starts.
+    gridSize() {
+      const grid = document.getElementById(this.el.dataset.tableId);
+      if (!grid || !grid.lastElementChild) return null;
+      // The tallest file's tile (or row) sets the row height: the list keeps
+      // its rows to one line, so they are alike, and the tallest is the safe
+      // side if one is not.
+      const files = [...grid.children].filter((cell) => cell.dataset.fitTaken === undefined);
+      const tileHeight = Math.max(
+        0,
+        ...(files.length ? files : [grid.lastElementChild]).map((cell) => cell.getBoundingClientRect().height)
+      );
+      const style = getComputedStyle(grid);
+      // Not a CSS grid (a table's body): one column of rows, no gap.
+      const isGrid = style.display.indexOf("grid") !== -1;
+      const columns = isGrid ? style.gridTemplateColumns.split(/\s+/).filter(Boolean).length || 1 : 1;
+      const gap = isGrid ? parseFloat(style.rowGap) || 0 : 0;
+
+      // Folders: in a grid, cells of the tiles' size; in a table, rows of
+      // their own height, taken off the room as they are.
+      let taken = 0;
+      let takenHeight = 0;
+      for (const cell of grid.children) {
+        const mark = cell.dataset.fitTaken;
+        if (mark === undefined) continue;
+        if (!isGrid) takenHeight += cell.getBoundingClientRect().height;
+        else if (mark === "row") taken = Math.ceil(taken / columns) * columns + columns;
+        else taken += 1;
+      }
+
+      const box = scrollBox(grid);
+      const boxTop = box ? box.getBoundingClientRect().top : 0;
+      const scrolled = box ? box.scrollTop : window.scrollY;
+      // Never taller than the window (a box that grows with its content).
+      const height = box ? Math.min(box.clientHeight, window.innerHeight) : window.innerHeight;
+      const padBottom = box ? parseFloat(getComputedStyle(box).paddingBottom) || 0 : 0;
+      const gridRect = grid.getBoundingClientRect();
+      // Hidden (a closed tab, display: none): nothing to measure.
+      if (!(height > 0) || !(gridRect.width > 0)) return null;
+      // Where the grid starts with the area scrolled to the top.
+      const top = grid.dataset.fitScreen === undefined ? gridRect.top - boxTop + scrolled : 0;
+      const bar = document.getElementById(this.el.id.replace(/-per-page$/, ""));
+      // The footer's own height: it may sit at the bottom of a taller area,
+      // and the room above it is what the grid can grow into.
+      const barStyle = bar && getComputedStyle(bar);
+      if (bar) this.barHeight = bar.getBoundingClientRect().height;
+      const below = bar
+        ? this.barHeight +
+          (parseFloat(barStyle.marginTop) || 0) +
+          (parseFloat(barStyle.marginBottom) || 0)
+        : 96;
+      const available = height - top - below - padBottom - 4;
+      if (!isGrid) {
+        // Folder rows filling the screen: a screen of files after them.
+        const after = available - takenHeight;
+        return fitGridSize(1, after >= tileHeight ? after : available, tileHeight, 0, 0);
+      }
+      return fitGridSize(columns, available, tileHeight + gap, gap, taken);
+    },
     measure() {
       if (!this.active()) return;
+      if (this.el.dataset.fit === "grid") {
+        const size = this.gridSize();
+        if (size === null || String(size) === this.lastPushed) return;
+        this.lastPushed = String(size);
+        pushToOwner(this, this.el, this.el.dataset.event || "change_per_page", {
+          per_page: String(size),
+          auto: "1"
+        });
+        return;
+      }
       const table = document.getElementById(this.el.dataset.tableId);
       const row = table && table.querySelector("tbody tr");
       if (!table || !row) return;
@@ -5483,22 +5580,62 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
         this.resizeTimer = setTimeout(() => this.measure(), 250);
       };
       window.addEventListener("resize", this.onResize);
+      // A grid's page also depends on what stands above it. The LiveView names
+      // that in `data-fit-key`; a change of it patches this select, so
+      // `updated` below measures again. And on its width: a side panel folded
+      // away gives the grid more columns with the window as it was, so the
+      // area the grid scrolls in is watched for a change of WIDTH only.
+      // The footer growing (its page buttons appear) counts too. Nothing else
+      // measures: a page turn or a selection never changes the size.
+      this.watchWidth();
+      this.measure();
+    },
+    // A new server process holds none of the last measure. (A table's size is
+    // in its list's URL, and a push there resets the page.)
+    reconnected() {
+      if (this.el.dataset.fit !== "grid") return;
+      this.lastPushed = null;
       this.measure();
     },
     updated() {
       // A number picked by hand switches auto off: forget the last push so
       // re-enabling Auto measures afresh instead of assuming nothing moved.
       if (!this.active()) this.lastPushed = null;
+      this.watchWidth();
       this.measure();
+    },
+    // `data-fit="grid"`: observe the grid's scroll area (it may be another
+    // element after the view changed) and the footer; measure when the area's
+    // width changes or the footer is taller than measured. Never when it
+    // shrinks: a smaller page can bring the buttons back, round and round.
+    watchWidth() {
+      if (this.el.dataset.fit !== "grid" || typeof ResizeObserver !== "function") return;
+      const grid = document.getElementById(this.el.dataset.tableId);
+      const box = grid && (scrollBox(grid) || grid.parentElement);
+      if (!box || box === this.widthBox) return;
+      if (this.widthObserver) this.widthObserver.disconnect();
+      this.widthBox = box;
+      this.boxWidth = box.clientWidth;
+      const bar = document.getElementById(this.el.id.replace(/-per-page$/, ""));
+      this.widthObserver = new ResizeObserver(() => {
+        const grown = bar && bar.getBoundingClientRect().height > this.barHeight;
+        if (box.clientWidth === this.boxWidth && !grown) return;
+        this.boxWidth = box.clientWidth;
+        this.onResize();
+      });
+      this.widthObserver.observe(box);
+      if (bar) this.widthObserver.observe(bar);
     },
     destroyed() {
       clearTimeout(this.resizeTimer);
       window.removeEventListener("resize", this.onResize);
+      if (this.widthObserver) this.widthObserver.disconnect();
     }
   };
 
   if (typeof module === "object" && module.exports) {
     module.exports.fitPageSize = fitPageSize;
+    module.exports.fitGridSize = fitGridSize;
   }
 
 
