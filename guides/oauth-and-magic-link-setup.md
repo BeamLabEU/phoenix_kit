@@ -135,6 +135,16 @@ config :phoenix_kit,
   oauth_base_url: System.get_env("OAUTH_BASE_URL") || "https://example.com"
 ```
 
+## Magic Link Login
+
+The login page links to `{prefix}/users/magic-link`, which mails a sign-in link
+(valid for `magic_link_for_login_expiry_minutes`, default 15). The page that
+asked for the link waits for it: when the link is opened in another tab of the
+same browser, the waiting tab follows to the same destination (`return_to`).
+When it is opened on another device or browser, the waiting tab stays signed
+out and says so. A signed-in visitor who opens or reloads a sign-in page is
+sent to the page's `return_to` (local paths only), not to the front page.
+
 ## Magic Link Registration (V16+)
 
 Magic Link registration provides a two-step passwordless onboarding flow.

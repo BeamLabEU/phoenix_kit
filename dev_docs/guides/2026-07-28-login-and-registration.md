@@ -215,6 +215,46 @@ URL (re-sanitized by `MagicLinkVerify` before it reaches the session), and
 a new sign-in entry point means threading it there too, or the destination dies
 the moment a user switches method.
 
+### A signed-in visitor on a sign-in page
+
+Every sign-in page (log-in, magic-link request, register, magic-link
+registration, QR, reset password) bounces a visitor who is already signed in.
+They go where the page was opened for: its `?return_to=`, then the session's
+`user_return_to`, then the start page / `after_login_path` default. The mount
+passes its `params` and `session` to `Auth.maybe_redirect_authenticated/3`;
+the `:phoenix_kit_redirect_if_*` on_mount hooks and the
+`redirect_if_user_is_authenticated/2` plug read the same two. Each candidate
+goes through `Routes.post_auth_path/2`, so an off-site, control-character or
+sign-in-page `return_to` falls through to the default. Before this, a reload of
+the "check your email" page after signing in elsewhere landed on the site's
+front page instead of where the link went.
+
+### The magic-link page follows the link
+
+The page that asked for a login link (`PhoenixKitWeb.Users.MagicLink`) follows
+along when the link is opened in another tab:
+
+1. Every request gets a request id: the token row's uuid
+   (`MagicLink.request_magic_link/2`), or a random UUIDv7 when no link was made
+   (no account, rate limit, mail failure), so nothing tells the cases apart.
+   The page keeps it in its state and patches it into its address only
+   encrypted (`?request=`, `Phoenix.Token.encrypt/4`, with the time it was
+   issued), so a reload or reconnect subscribes again. Never the token itself.
+2. `MagicLinkVerify` redeems with `MagicLink.redeem_magic_link/1` and, only when
+   `log_in_user/3` really put a new session token (a refused account tells
+   nobody), calls `MagicLink.broadcast_redeemed/2` on that request's topic with
+   the sanitized `return_to`. The PubSub manager is cluster-wide.
+3. The page reloads itself with `&redeemed=1` — a full page load, so the
+   browser's cookie is read. Same browser: the visitor is signed in and the
+   rule above sends them on to `return_to`. Another device or browser: no
+   session exists there and none is made; the page says "You signed in on
+   another device or browser" and offers a new link.
+
+A new request revokes the older links, so only the latest request's page is
+told. The waiting state ends when the link expires
+(`magic_link_for_login_expiry_minutes`), and a handle that does not decrypt is
+ignored. Tests: `test/integration/phoenix_kit_web/users/magic_link_follow_test.exs`.
+
 ## Email confirmation
 
 `require_email_confirmation` (default `"true"`, the historical behavior) gates
