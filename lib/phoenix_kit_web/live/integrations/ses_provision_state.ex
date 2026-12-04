@@ -34,9 +34,12 @@ defmodule PhoenixKitWeb.Live.Integrations.SESProvisionState do
   What this cannot cover: if the LiveView process itself crashes while it handles
   the `provision_ses` event, the crash report prints the event's params, the admin
   secret included (they are plain strings in the channel message). That is why
-  `start/2` does nothing that can fail and `handle_event/3` is a thin clause. The
+  `start/2` does nothing that can fail (and answers an exception it did not expect
+  with a stopped run, not a crash) and `handle_event/3` is a thin clause. The
   param names carry `password`, which Phoenix's default parameter filter covers.
   """
+
+  require Logger
 
   import Phoenix.Component, only: [assign: 3]
   import Phoenix.LiveView, only: [attach_hook: 4, push_patch: 2, start_async: 3]
@@ -97,7 +100,22 @@ defmodule PhoenixKitWeb.Live.Integrations.SESProvisionState do
   @spec start(socket(), map()) :: socket()
   def start(socket, params) do
     admin = AdminCredentials.from_params(params)
+    start_safely(socket, params, admin)
+  end
+
+  # Whatever goes wrong here must not take the LiveView down: its crash report
+  # prints the event's params, the admin secret in them. Only the exception's
+  # module is logged, and the page says the run stopped.
+  defp start_safely(socket, params, admin) do
     start(socket, params, admin)
+  rescue
+    error ->
+      Logger.warning("SES provisioning could not start: #{inspect(error.__struct__)}")
+      put(socket, outcome: {:error, :stopped})
+  catch
+    _kind, _reason ->
+      Logger.warning("SES provisioning could not start")
+      put(socket, outcome: {:error, :stopped})
   end
 
   defp start(%{assigns: %{provision: %{running?: true}}} = socket, _params, _admin), do: socket

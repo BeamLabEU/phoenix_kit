@@ -6,6 +6,8 @@ defmodule PhoenixKitWeb.Live.Integrations.SESProvisionStateTest do
   """
   use ExUnit.Case, async: true
 
+  import ExUnit.CaptureLog
+
   alias PhoenixKit.AWS.AdminCredentials
   alias PhoenixKit.AWS.IssuedKey
   alias PhoenixKit.Test.IamCanned
@@ -56,6 +58,35 @@ defmodule PhoenixKitWeb.Live.Integrations.SESProvisionStateTest do
       assert {:done, %{admin: :unknown, ready?: false}} = state(socket).outcome
       assert socket.assigns.testing == true
       assert_received :do_test_connection
+    end
+  end
+
+  describe "start/2" do
+    test "an exception it did not expect is a stopped run, not a crash, and names nothing" do
+      params = %{
+        "admin_access_key_id" => IamCanned.admin_key_id(),
+        "admin_secret_password" => IamCanned.admin_secret(),
+        "admin_session_token_password" => IamCanned.admin_token()
+      }
+
+      # No region in the assigns: the first check raises a KeyError, whose message
+      # would print the assigns.
+      log =
+        capture_log(fn ->
+          socket = SESProvisionState.start(socket(%{running?: false}), params)
+
+          assert state(socket).running? == false
+          assert state(socket).outcome == {:error, :stopped}
+        end)
+
+      assert log =~ "KeyError"
+
+      for secret <- IamCanned.secrets(), do: refute(log =~ secret)
+    end
+
+    test "ignores a form submitted while a run goes" do
+      socket = socket()
+      assert SESProvisionState.start(socket, %{}) == socket
     end
   end
 
