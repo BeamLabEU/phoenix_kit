@@ -6,7 +6,8 @@ defmodule PhoenixKit.AWS.RequestTest do
   alias PhoenixKit.AWS.SESRegions
   alias PhoenixKit.Test.AwsHttpRecorder
 
-  @credentials [access_key_id: "AKIATESTTESTTESTTEST", secret_access_key: "secret"]
+  @secret "fake-secret-must-not-leak-0123456789"
+  @credentials [access_key_id: "AKIAFAKEFAKEFAKEFAKE", secret_access_key: @secret]
 
   @host_prefix %{ses: "email", sqs: "sqs", sns: "sns", sts: "sts"}
 
@@ -145,6 +146,30 @@ defmodule PhoenixKit.AWS.RequestTest do
       assert config.region == "us-east-1"
     end
 
+    test "an invalid region's error names the region only, never the options" do
+      error =
+        assert_raise ArgumentError, fn ->
+          Request.config(
+            :ses,
+            [
+              {:region, "x.evil.com:8443#"},
+              {:security_token, "fake-token-must-not-leak"} | @credentials
+            ]
+          )
+        end
+
+      assert error.message =~ "x.evil.com:8443#"
+      refute error.message =~ @secret
+      refute error.message =~ "AKIAFAKEFAKEFAKEFAKE"
+      refute error.message =~ "fake-token-must-not-leak"
+    end
+
+    test "an unsupported service is refused without echoing the options" do
+      error = assert_raise ArgumentError, fn -> Request.config(:s3, @credentials) end
+
+      refute error.message =~ @secret
+    end
+
     test "that is not shaped like a region never reaches a hostname" do
       for bad <- ["x.evil.com:8443#", "eu-central-2.evil.com/", "", "EU-CENTRAL-2", "a b-1"] do
         for service <- [:ses, :sqs, :sns, :sts] do
@@ -160,8 +185,8 @@ defmodule PhoenixKit.AWS.RequestTest do
     test "given ones are set exactly, a token only when given" do
       config = Request.config(:ses, [{:region, "eu-central-2"} | @credentials])
 
-      assert config.access_key_id == "AKIATESTTESTTESTTEST"
-      assert config.secret_access_key == "secret"
+      assert config.access_key_id == "AKIAFAKEFAKEFAKEFAKE"
+      assert config.secret_access_key == @secret
       refute Map.get(config, :security_token)
 
       with_token =

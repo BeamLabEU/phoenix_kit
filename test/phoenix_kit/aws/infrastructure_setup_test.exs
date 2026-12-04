@@ -15,12 +15,14 @@ defmodule PhoenixKit.AWS.InfrastructureSetupTest do
   </GetCallerIdentityResponse>
   """
 
+  @secret "fake-secret-must-not-leak-0123456789"
+
   defp run(region) do
     InfrastructureSetup.run(
       project_name: "test",
       region: region,
-      access_key_id: "AKIATESTTESTTESTTEST",
-      secret_access_key: "secret"
+      access_key_id: "AKIAFAKEFAKEFAKEFAKE",
+      secret_access_key: @secret
     )
   end
 
@@ -48,6 +50,8 @@ defmodule PhoenixKit.AWS.InfrastructureSetupTest do
 
     assert {:error, "validation", reason} = run("x.evil.com:8443#")
     assert reason =~ "region"
+    refute reason =~ @secret
+    refute reason =~ "AKIAFAKEFAKEFAKEFAKE"
     refute_received {:aws_http, _, _, _, _}
   end
 end

@@ -7,6 +7,8 @@ defmodule PhoenixKit.Integrations.ValidatorsTest do
   alias PhoenixKit.Integrations.Validators
   alias PhoenixKit.Test.AwsHttpRecorder
 
+  @fake_secret "fake-secret-must-not-leak-0123456789"
+
   describe "aws_ses/1 refuses to guess" do
     test "a blank region is an error, not a silent probe of us-east-1" do
       # ExAws defaults a missing region to us-east-1, so without this guard the
@@ -25,17 +27,25 @@ defmodule PhoenixKit.Integrations.ValidatorsTest do
       AwsHttpRecorder.install()
 
       for bad <- ["x.evil.com:8443#", "eu-central-1.evil.com/", "EU-CENTRAL-1", "a b-1", "   "] do
-        creds = %{"access_key" => "AKIA_T", "secret_key" => "S", "aws_region" => bad}
+        creds = %{
+          "access_key" => "AKIAFAKEFAKEFAKEFAKE",
+          "secret_key" => @fake_secret,
+          "aws_region" => bad
+        }
+
         assert {:error, message} = Validators.aws_ses(creds)
         assert message =~ "Region" or message =~ "region"
       end
 
-      assert {:error, "Invalid region format (expected e.g. eu-central-1)"} =
+      assert {:error, message} =
                Validators.aws_ses(%{
-                 "access_key" => "AKIA_T",
-                 "secret_key" => "S",
+                 "access_key" => "AKIAFAKEFAKEFAKEFAKE",
+                 "secret_key" => @fake_secret,
                  "aws_region" => "x.evil.com:8443#"
                })
+
+      assert message == "Invalid region format (expected e.g. eu-central-1)"
+      refute message =~ @fake_secret
 
       refute_received {:aws_http, _, _, _, _}
     end
@@ -62,8 +72,8 @@ defmodule PhoenixKit.Integrations.ValidatorsTest do
         end)
 
         creds = %{
-          "access_key" => "AKIATESTTESTTESTTEST",
-          "secret_key" => "S",
+          "access_key" => "AKIAFAKEFAKEFAKEFAKE",
+          "secret_key" => @fake_secret,
           "aws_region" => region
         }
 
@@ -84,8 +94,8 @@ defmodule PhoenixKit.Integrations.ValidatorsTest do
       AwsHttpRecorder.install(fn _request -> {200, @quota} end)
 
       creds = %{
-        "access_key" => "AKIATESTTESTTESTTEST",
-        "secret_key" => "S",
+        "access_key" => "AKIAFAKEFAKEFAKEFAKE",
+        "secret_key" => @fake_secret,
         "aws_region" => " eu-central-2\n"
       }
 

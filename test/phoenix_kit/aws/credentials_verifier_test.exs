@@ -5,7 +5,8 @@ defmodule PhoenixKit.AWS.CredentialsVerifierTest do
   alias PhoenixKit.AWS.CredentialsVerifier
   alias PhoenixKit.Test.AwsHttpRecorder
 
-  @access_key "AKIATESTTESTTESTTEST"
+  @access_key "AKIAFAKEFAKEFAKEFAKE"
+  @secret "fake-secret-must-not-leak-0123456789"
 
   @denied """
   <ErrorResponse xmlns="https://sts.amazonaws.com/doc/2011-06-15/">
@@ -20,7 +21,7 @@ defmodule PhoenixKit.AWS.CredentialsVerifierTest do
 
       # Whatever AWS answers, the request got as far as AWS.
       assert {:error, kind, _} =
-               CredentialsVerifier.verify_credentials(@access_key, "secret", region)
+               CredentialsVerifier.verify_credentials(@access_key, @secret, region)
 
       refute kind == :configuration_error
 
@@ -33,8 +34,18 @@ defmodule PhoenixKit.AWS.CredentialsVerifierTest do
     AwsHttpRecorder.install()
 
     assert {:error, :configuration_error, _} =
-             CredentialsVerifier.verify_credentials(@access_key, "secret", "x.evil.com:8443#")
+             CredentialsVerifier.verify_credentials(@access_key, @secret, "x.evil.com:8443#")
 
     refute_received {:aws_http, _, _, _, _}
+  end
+
+  test "the configuration error for a bad region does not carry the credentials" do
+    AwsHttpRecorder.install()
+
+    assert {:error, :configuration_error, message} =
+             CredentialsVerifier.verify_credentials(@access_key, @secret, "x.evil.com:8443#")
+
+    refute message =~ @secret
+    refute message =~ @access_key
   end
 end

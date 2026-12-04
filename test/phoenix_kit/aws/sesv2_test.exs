@@ -5,7 +5,8 @@ defmodule PhoenixKit.AWS.SESv2Test do
   alias PhoenixKit.AWS.SESv2
   alias PhoenixKit.Test.AwsHttpRecorder
 
-  @credentials [access_key_id: "AKIATESTTESTTESTTEST", secret_access_key: "secret"]
+  @secret "fake-secret-must-not-leak-0123456789"
+  @credentials [access_key_id: "AKIAFAKEFAKEFAKEFAKE", secret_access_key: @secret]
 
   for region <- ~w(eu-central-2 ap-southeast-5 il-central-1) do
     test "a configuration set is created through the SES endpoint of #{region}" do

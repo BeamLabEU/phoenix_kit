@@ -71,6 +71,11 @@ defmodule PhoenixKit.AWS.Request do
     end
   end
 
+  # Not a FunctionClauseError: its message would carry `opts`, credentials included.
+  def config(service, _opts) do
+    raise ArgumentError, "unsupported AWS service #{inspect(service)}"
+  end
+
   @doc "`ExAws.Operation.perform/2` with the config from `config/2`."
   @spec request(ExAws.Operation.t(), service(), keyword()) :: {:ok, term()} | {:error, term()}
   def request(operation, service, opts \\ []) do
