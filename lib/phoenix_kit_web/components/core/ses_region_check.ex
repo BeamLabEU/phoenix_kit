@@ -165,7 +165,7 @@ defmodule PhoenixKitWeb.Components.Core.SESRegionCheck do
 
     case length(verified) - length(shown) do
       0 -> Enum.join(shown, ", ")
-      more -> Enum.join(shown, ", ") <> " " <> gettext("+%{count} more", count: more)
+      more -> Enum.join(shown, ", ") <> " " <> ngettext("+%{count} more", "+%{count} more", more)
     end
   end
 

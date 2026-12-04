@@ -1155,7 +1155,6 @@ msgstr "E-mail ou nom d'utilisateur"
 msgid "Enter role name (e.g., Manager, Editor)"
 msgstr "Entrez le nom du rôle (ex. : Gestionnaire, Éditeur)"
 
-#: lib/phoenix_kit_web/components/core/aws_region_select.ex:56
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:33
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:355
 #: lib/phoenix_kit_web/components/core/modal.ex:572
@@ -25057,16 +25056,6 @@ msgstr "%{module} désactivé"
 msgid "%{module} enabled"
 msgstr "%{module} activé"
 
-#: lib/phoenix_kit_web/components/core/aws_region_select.ex:92
-#, elixir-autogen, elixir-format
-msgid "%{region} (currently selected)"
-msgstr "%{region} (actuellement sélectionnée)"
-
-#: lib/phoenix_kit_web/components/core/aws_region_select.ex:51
-#, elixir-autogen, elixir-format
-msgid "AWS Region"
-msgstr "Région AWS"
-
 #: lib/phoenix_kit_web/users/user_form.html.heex:296
 #, elixir-autogen, elixir-format
 msgid "Account Status"
@@ -25656,11 +25645,6 @@ msgstr "Lien :"
 msgid "Live"
 msgstr "En direct"
 
-#: lib/phoenix_kit_web/components/core/aws_region_select.ex:66
-#, elixir-autogen, elixir-format
-msgid "Loading regions..."
-msgstr "Chargement des régions..."
-
 #: lib/phoenix_kit_web/components/core/event_timeline_item.ex:247
 #, elixir-autogen, elixir-format
 msgid "Location:"
@@ -25981,11 +25965,6 @@ msgstr "Rechercher des pays ou des langues..."
 msgid "Search languages…"
 msgstr "Rechercher des langues…"
 
-#: lib/phoenix_kit_web/components/core/aws_region_select.ex:87
-#, elixir-autogen, elixir-format
-msgid "Select a region (optional)"
-msgstr "Sélectionner une région (facultatif)"
-
 #: lib/phoenix_kit_web/users/user_form.html.heex:639
 #, elixir-autogen, elixir-format
 msgid "Select an option"
@@ -26273,7 +26252,7 @@ msgstr "Utilisateur mis à jour avec succès."
 msgid "Valid OAuth Redirect URIs"
 msgstr "URI de redirection OAuth valides"
 
-#: lib/phoenix_kit_web/components/core/aws_region_select.ex:53
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:292
 #, elixir-autogen, elixir-format
 msgid "Verified"
 msgstr "Vérifié"
@@ -26485,31 +26464,6 @@ msgstr "• L'utilisateur peut mettre à jour son profil après sa première con
 #, elixir-autogen, elixir-format
 msgid "• User will be assigned default \"%{role}\" role"
 msgstr "• L'utilisateur se verra attribuer le rôle « %{role} » par défaut"
-
-#: lib/phoenix_kit_web/components/core/aws_region_select.ex:149
-#, elixir-autogen, elixir-format
-msgid "✅ Region verified successfully. Available for AWS services."
-msgstr "✅ Région vérifiée avec succès. Disponible pour les services AWS."
-
-#: lib/phoenix_kit_web/components/core/aws_region_select.ex:151
-#, elixir-autogen, elixir-format
-msgid "❌ Unable to verify region. Please check your credentials."
-msgstr "❌ Impossible de vérifier la région. Veuillez vérifier vos identifiants."
-
-#: lib/phoenix_kit_web/components/core/aws_region_select.ex:162
-#, elixir-autogen, elixir-format
-msgid "💡 Enter region manually (e.g., eu-north-1) or click \"Load regions\" to choose from list."
-msgstr "💡 Saisissez la région manuellement (p. ex. eu-north-1) ou cliquez sur « Charger les régions » pour choisir dans la liste."
-
-#: lib/phoenix_kit_web/components/core/aws_region_select.ex:157
-#, elixir-autogen, elixir-format
-msgid "💡 Region entered manually: %{region}. Click \"Load regions\" to see all options."
-msgstr "💡 Région saisie manuellement : %{region}. Cliquez sur « Charger les régions » pour voir toutes les options."
-
-#: lib/phoenix_kit_web/components/core/aws_region_select.ex:153
-#, elixir-autogen, elixir-format
-msgid "📋 Select from %{count} available regions, or keep your custom region."
-msgstr "📋 Choisissez parmi %{count} régions disponibles, ou conservez votre région personnalisée."
 
 #: lib/phoenix_kit_web/users/user_form.html.heex:49
 #, elixir-autogen, elixir-format
@@ -29781,3 +29735,158 @@ msgstr[1] "fichiers"
 #, elixir-autogen, elixir-format
 msgid "No folders yet"
 msgstr "Aucun dossier pour le moment"
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:116
+#, elixir-autogen, elixir-format
+msgid "%{region} (saved)"
+msgstr "%{region} (enregistrée)"
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:152
+#, elixir-autogen, elixir-format
+msgid "%{status} (probably)"
+msgstr "%{status} (probablement)"
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:156
+#, elixir-autogen, elixir-format
+msgid "Production"
+msgstr "Production"
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:157
+#, elixir-autogen, elixir-format
+msgid "Sandbox"
+msgstr "Bac à sable"
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:159
+#, elixir-autogen, elixir-format
+msgid "Not enabled"
+msgstr "Non activée"
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:161
+#, elixir-autogen, elixir-format
+msgid "No answer"
+msgstr "Pas de réponse"
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:176
+#, elixir-autogen, elixir-format
+msgid "%{max}/day, %{rate}/s"
+msgstr "%{max}/jour, %{rate}/s"
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:193
+#, elixir-autogen, elixir-format
+msgid "Enter the access key ID to check regions."
+msgstr "Saisissez l'ID de clé d'accès pour vérifier les régions."
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:194
+#, elixir-autogen, elixir-format
+msgid "Enter the secret access key to check regions."
+msgstr "Saisissez la clé d'accès secrète pour vérifier les régions."
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:197
+#, elixir-autogen, elixir-format
+msgid "The access key ID differs from the saved one: type the secret too."
+msgstr "L'ID de clé d'accès diffère de celui enregistré : saisissez aussi le secret."
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:200
+#, elixir-autogen, elixir-format
+msgid "AWS does not accept this key. Check the access key ID and the secret."
+msgstr "AWS n'accepte pas cette clé. Vérifiez l'ID de clé d'accès et le secret."
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:203
+#, elixir-autogen, elixir-format
+msgid "Could not reach AWS to check the key. Try again in a moment."
+msgstr "Impossible de joindre AWS pour vérifier la clé. Réessayez dans un instant."
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:205
+#, elixir-autogen, elixir-format
+msgid "The check stopped unexpectedly. Try again in a moment."
+msgstr "La vérification s'est arrêtée de façon inattendue. Réessayez dans un instant."
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:226
+#, elixir-autogen, elixir-format
+msgid "Checking…"
+msgstr "Vérification…"
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:230
+#, elixir-autogen, elixir-format
+msgid "Checking regions…"
+msgstr "Vérification des régions…"
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:385
+#, elixir-autogen, elixir-format
+msgid "Check regions"
+msgstr "Vérifier les régions"
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:250
+#, elixir-autogen, elixir-format
+msgid "Asking AWS about every region. This takes a few seconds."
+msgstr "Interrogation d'AWS sur chaque région. Cela prend quelques secondes."
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:268
+#, elixir-autogen, elixir-format
+msgid "Checked a moment ago. Wait a few seconds before checking again."
+msgstr "Vérifié à l'instant. Patientez quelques secondes avant de vérifier à nouveau."
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:278
+#, elixir-autogen, elixir-format
+msgid "Only one region has production access and a verified domain, so %{region} is selected."
+msgstr "Une seule région a l'accès production et un domaine vérifié ; %{region} est donc sélectionnée."
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:291
+#, elixir-autogen, elixir-format
+msgid "Quota"
+msgstr "Quota"
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:326
+#, elixir-autogen, elixir-format
+msgid "\"Probably\" means the status was read from the send quota only. Update the key's policy (copy it again from the instructions below) to see the exact status and the verified domains."
+msgstr "« Probablement » signifie que le statut a été déduit uniquement du quota d'envoi. Mettez à jour la politique de la clé (copiez-la à nouveau depuis les instructions ci-dessous) pour voir le statut exact et les domaines vérifiés."
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:344
+#, elixir-autogen, elixir-format
+msgid "Request production access"
+msgstr "Demander l'accès production"
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:357
+#, elixir-autogen, elixir-format
+msgid "Open the account dashboard"
+msgstr "Ouvrir le tableau de bord du compte"
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:365
+#, elixir-autogen, elixir-format
+msgid "The region is off for this account, or the key is seconds old."
+msgstr "La région est désactivée pour ce compte, ou la clé a quelques secondes seulement."
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:373
+#, elixir-autogen, elixir-format
+msgid "The key's policy, or an organisation policy, does not allow SES here."
+msgstr "La politique de la clé, ou une politique d'organisation, n'autorise pas SES ici."
+
+#: lib/phoenix_kit/integrations/providers.ex:1149
+#, elixir-autogen, elixir-format
+msgid "Choose a region"
+msgstr "Choisir une région"
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:143
+#, elixir-autogen, elixir-format
+msgid "No answer (AWS busy, try again)"
+msgstr "Pas de réponse (AWS occupé, réessayez)"
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:146
+#, elixir-autogen, elixir-format
+msgid "No answer (AWS error)"
+msgstr "Pas de réponse (erreur AWS)"
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:319
+#, elixir-autogen, elixir-format
+msgid "Some accounts have more identities than are read here (the first %{count} per region): the verified domains shown may be incomplete."
+msgstr "Certains comptes ont plus d'identités que celles lues ici (les %{count} premières par région) : les domaines vérifiés affichés peuvent être incomplets."
+
+#: lib/phoenix_kit_web/live/integrations/ses_region_check_state.ex:75
+#, elixir-autogen, elixir-format
+msgid "Choose a region."
+msgstr "Choisissez une région."
+
+#: lib/phoenix_kit_web/live/integrations/ses_region_check_state.ex:78
+#, elixir-autogen, elixir-format
+msgid "That is not an Amazon SES region. Choose one from the list."
+msgstr "Ce n'est pas une région Amazon SES. Choisissez-en une dans la liste."

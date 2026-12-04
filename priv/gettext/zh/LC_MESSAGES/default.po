@@ -1149,7 +1149,6 @@ msgstr "邮箱或用户名"
 msgid "Enter role name (e.g., Manager, Editor)"
 msgstr "输入角色名称（例如：经理、编辑）"
 
-#: lib/phoenix_kit_web/components/core/aws_region_select.ex:56
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:33
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:355
 #: lib/phoenix_kit_web/components/core/modal.ex:572
@@ -25061,16 +25060,6 @@ msgstr "已禁用 %{module}"
 msgid "%{module} enabled"
 msgstr "已启用 %{module}"
 
-#: lib/phoenix_kit_web/components/core/aws_region_select.ex:92
-#, elixir-autogen, elixir-format
-msgid "%{region} (currently selected)"
-msgstr "%{region}（当前已选）"
-
-#: lib/phoenix_kit_web/components/core/aws_region_select.ex:51
-#, elixir-autogen, elixir-format
-msgid "AWS Region"
-msgstr "AWS 区域"
-
 #: lib/phoenix_kit_web/users/user_form.html.heex:296
 #, elixir-autogen, elixir-format
 msgid "Account Status"
@@ -25660,11 +25649,6 @@ msgstr "链接："
 msgid "Live"
 msgstr "实时"
 
-#: lib/phoenix_kit_web/components/core/aws_region_select.ex:66
-#, elixir-autogen, elixir-format
-msgid "Loading regions..."
-msgstr "正在加载区域..."
-
 #: lib/phoenix_kit_web/components/core/event_timeline_item.ex:247
 #, elixir-autogen, elixir-format
 msgid "Location:"
@@ -25985,11 +25969,6 @@ msgstr "搜索国家或语言..."
 msgid "Search languages…"
 msgstr "搜索语言…"
 
-#: lib/phoenix_kit_web/components/core/aws_region_select.ex:87
-#, elixir-autogen, elixir-format
-msgid "Select a region (optional)"
-msgstr "选择区域（可选）"
-
 #: lib/phoenix_kit_web/users/user_form.html.heex:639
 #, elixir-autogen, elixir-format
 msgid "Select an option"
@@ -26277,7 +26256,7 @@ msgstr "用户更新成功。"
 msgid "Valid OAuth Redirect URIs"
 msgstr "有效的 OAuth 重定向 URI"
 
-#: lib/phoenix_kit_web/components/core/aws_region_select.ex:53
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:292
 #, elixir-autogen, elixir-format
 msgid "Verified"
 msgstr "已验证"
@@ -26489,31 +26468,6 @@ msgstr "• 用户可在首次登录后更新其个人资料"
 #, elixir-autogen, elixir-format
 msgid "• User will be assigned default \"%{role}\" role"
 msgstr "• 将为用户分配默认的“%{role}”角色"
-
-#: lib/phoenix_kit_web/components/core/aws_region_select.ex:149
-#, elixir-autogen, elixir-format
-msgid "✅ Region verified successfully. Available for AWS services."
-msgstr "✅ 区域验证成功。可用于 AWS 服务。"
-
-#: lib/phoenix_kit_web/components/core/aws_region_select.ex:151
-#, elixir-autogen, elixir-format
-msgid "❌ Unable to verify region. Please check your credentials."
-msgstr "❌ 无法验证区域。请检查您的凭据。"
-
-#: lib/phoenix_kit_web/components/core/aws_region_select.ex:162
-#, elixir-autogen, elixir-format
-msgid "💡 Enter region manually (e.g., eu-north-1) or click \"Load regions\" to choose from list."
-msgstr "💡 手动输入区域（例如 eu-north-1），或点击“加载区域”从列表中选择。"
-
-#: lib/phoenix_kit_web/components/core/aws_region_select.ex:157
-#, elixir-autogen, elixir-format
-msgid "💡 Region entered manually: %{region}. Click \"Load regions\" to see all options."
-msgstr "💡 已手动输入区域：%{region}。点击“加载区域”查看所有选项。"
-
-#: lib/phoenix_kit_web/components/core/aws_region_select.ex:153
-#, elixir-autogen, elixir-format
-msgid "📋 Select from %{count} available regions, or keep your custom region."
-msgstr "📋 从 %{count} 个可用区域中选择，或保留您的自定义区域。"
 
 #: lib/phoenix_kit_web/users/user_form.html.heex:49
 #, elixir-autogen, elixir-format
@@ -29797,3 +29751,158 @@ msgstr[0] "文件"
 #, elixir-autogen, elixir-format
 msgid "No folders yet"
 msgstr "还没有文件夹"
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:116
+#, elixir-autogen, elixir-format
+msgid "%{region} (saved)"
+msgstr "%{region}（已保存）"
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:152
+#, elixir-autogen, elixir-format
+msgid "%{status} (probably)"
+msgstr "%{status}（可能）"
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:156
+#, elixir-autogen, elixir-format
+msgid "Production"
+msgstr "生产"
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:157
+#, elixir-autogen, elixir-format
+msgid "Sandbox"
+msgstr "沙盒"
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:159
+#, elixir-autogen, elixir-format
+msgid "Not enabled"
+msgstr "未启用"
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:161
+#, elixir-autogen, elixir-format
+msgid "No answer"
+msgstr "无响应"
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:176
+#, elixir-autogen, elixir-format
+msgid "%{max}/day, %{rate}/s"
+msgstr "%{max}/天，%{rate}/秒"
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:193
+#, elixir-autogen, elixir-format
+msgid "Enter the access key ID to check regions."
+msgstr "请输入访问密钥 ID 以检查区域。"
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:194
+#, elixir-autogen, elixir-format
+msgid "Enter the secret access key to check regions."
+msgstr "请输入秘密访问密钥以检查区域。"
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:197
+#, elixir-autogen, elixir-format
+msgid "The access key ID differs from the saved one: type the secret too."
+msgstr "访问密钥 ID 与已保存的不同：请同时输入密钥。"
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:200
+#, elixir-autogen, elixir-format
+msgid "AWS does not accept this key. Check the access key ID and the secret."
+msgstr "AWS 不接受此密钥。请检查访问密钥 ID 和秘密访问密钥。"
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:203
+#, elixir-autogen, elixir-format
+msgid "Could not reach AWS to check the key. Try again in a moment."
+msgstr "无法连接 AWS 以检查密钥。请稍后重试。"
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:205
+#, elixir-autogen, elixir-format
+msgid "The check stopped unexpectedly. Try again in a moment."
+msgstr "检查意外中断。请稍后重试。"
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:226
+#, elixir-autogen, elixir-format
+msgid "Checking…"
+msgstr "检查中…"
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:230
+#, elixir-autogen, elixir-format
+msgid "Checking regions…"
+msgstr "正在检查区域…"
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:385
+#, elixir-autogen, elixir-format
+msgid "Check regions"
+msgstr "检查区域"
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:250
+#, elixir-autogen, elixir-format
+msgid "Asking AWS about every region. This takes a few seconds."
+msgstr "正在向 AWS 查询每个区域，需要几秒钟。"
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:268
+#, elixir-autogen, elixir-format
+msgid "Checked a moment ago. Wait a few seconds before checking again."
+msgstr "刚刚检查过。请等待几秒钟后再检查。"
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:278
+#, elixir-autogen, elixir-format
+msgid "Only one region has production access and a verified domain, so %{region} is selected."
+msgstr "只有一个区域具有生产权限和已验证的域名，因此已选择 %{region}。"
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:291
+#, elixir-autogen, elixir-format
+msgid "Quota"
+msgstr "配额"
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:326
+#, elixir-autogen, elixir-format
+msgid "\"Probably\" means the status was read from the send quota only. Update the key's policy (copy it again from the instructions below) to see the exact status and the verified domains."
+msgstr "“可能”表示状态仅根据发送配额推断。请更新密钥的策略（从下方说明中重新复制），以查看确切状态和已验证的域名。"
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:344
+#, elixir-autogen, elixir-format
+msgid "Request production access"
+msgstr "申请生产权限"
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:357
+#, elixir-autogen, elixir-format
+msgid "Open the account dashboard"
+msgstr "打开账户控制台"
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:365
+#, elixir-autogen, elixir-format
+msgid "The region is off for this account, or the key is seconds old."
+msgstr "此账户未启用该区域，或密钥仅创建了几秒钟。"
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:373
+#, elixir-autogen, elixir-format
+msgid "The key's policy, or an organisation policy, does not allow SES here."
+msgstr "密钥的策略或组织策略不允许在此使用 SES。"
+
+#: lib/phoenix_kit/integrations/providers.ex:1149
+#, elixir-autogen, elixir-format
+msgid "Choose a region"
+msgstr "选择区域"
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:143
+#, elixir-autogen, elixir-format
+msgid "No answer (AWS busy, try again)"
+msgstr "无响应（AWS 繁忙，请重试）"
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:146
+#, elixir-autogen, elixir-format
+msgid "No answer (AWS error)"
+msgstr "无响应（AWS 错误）"
+
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:319
+#, elixir-autogen, elixir-format
+msgid "Some accounts have more identities than are read here (the first %{count} per region): the verified domains shown may be incomplete."
+msgstr "部分账户的身份数量超过此处读取的上限（每个区域前 %{count} 个）：显示的已验证域名可能不完整。"
+
+#: lib/phoenix_kit_web/live/integrations/ses_region_check_state.ex:75
+#, elixir-autogen, elixir-format
+msgid "Choose a region."
+msgstr "请选择一个区域。"
+
+#: lib/phoenix_kit_web/live/integrations/ses_region_check_state.ex:78
+#, elixir-autogen, elixir-format
+msgid "That is not an Amazon SES region. Choose one from the list."
+msgstr "这不是 Amazon SES 区域。请从列表中选择一个。"
