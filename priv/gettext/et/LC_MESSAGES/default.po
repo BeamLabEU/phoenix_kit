@@ -30180,3 +30180,33 @@ msgstr "Avage see kasutaja, seejärel [Turvamandaadid](https://console.aws.amazo
 #, elixir-autogen, elixir-format
 msgid "Paste its Access Key ID and Secret Access Key below"
 msgstr "Kleepige selle juurdepääsuvõtme ID ja salajane juurdepääsuvõti allpool olevatesse väljadesse"
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:276
+#, elixir-autogen, elixir-format
+msgid "Keep this page open until the result shows."
+msgstr "Hoia see leht avatuna, kuni tulemus ilmub."
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:477
+#, elixir-autogen, elixir-format
+msgid "The temporary admin key can set up only the regions of the SES region list. For this region use the CloudShell script or the console."
+msgstr "Ajutine administraatori võti saab seadistada ainult SES-i piirkondade loendis olevaid piirkondi. Selle piirkonna jaoks kasuta CloudShelli skripti või konsooli."
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:338
+#, elixir-autogen, elixir-format
+msgid "The site did not use it. Delete this root access key in the AWS console."
+msgstr "Sait ei kasutanud seda. Kustuta see juurkasutaja juurdepääsuvõti AWS-i konsoolis."
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:346
+#, elixir-autogen, elixir-format
+msgid "Open the security credentials"
+msgstr "Ava turvaandmed"
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:391
+#, elixir-autogen, elixir-format
+msgid "The temporary credentials expire on their own."
+msgstr "Ajutised volitused aeguvad ise."
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:242
+#, elixir-autogen, elixir-format
+msgid "Open the IAM users"
+msgstr "Ava IAM-i kasutajad"

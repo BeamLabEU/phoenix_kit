@@ -41,6 +41,14 @@ defmodule PhoenixKit.AWS.AdminCredentials do
   def valid?(%__MODULE__{access_key_id: id, secret_access_key: secret}),
     do: id != "" and secret != ""
 
+  @doc """
+  Whether the key is a temporary one (its ID starts with `ASIA`: IAM Identity Center,
+  STS). Such a key expires on its own and `DeleteAccessKey` cannot remove it, so the
+  site neither tries nor claims to.
+  """
+  @spec temporary?(t()) :: boolean()
+  def temporary?(%__MODULE__{access_key_id: id}), do: String.starts_with?(id, "ASIA")
+
   @doc "The pair (and the token, when there is one) as the options `PhoenixKit.AWS.Request` takes."
   @spec to_opts(t()) :: keyword()
   def to_opts(%__MODULE__{} = credentials) do

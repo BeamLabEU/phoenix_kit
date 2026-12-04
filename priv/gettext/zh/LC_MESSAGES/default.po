@@ -30186,3 +30186,33 @@ msgstr "打开该用户，然后进入[安全凭证](https://console.aws.amazon.
 #, elixir-autogen, elixir-format
 msgid "Paste its Access Key ID and Secret Access Key below"
 msgstr "将其访问密钥 ID 和秘密访问密钥粘贴到下方"
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:276
+#, elixir-autogen, elixir-format
+msgid "Keep this page open until the result shows."
+msgstr "在结果显示之前，请保持此页面打开。"
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:477
+#, elixir-autogen, elixir-format
+msgid "The temporary admin key can set up only the regions of the SES region list. For this region use the CloudShell script or the console."
+msgstr "临时管理员密钥只能设置 SES 区域列表中的区域。对于此区域，请使用 CloudShell 脚本或控制台。"
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:338
+#, elixir-autogen, elixir-format
+msgid "The site did not use it. Delete this root access key in the AWS console."
+msgstr "站点没有使用它。请在 AWS 控制台中删除此 root 访问密钥。"
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:346
+#, elixir-autogen, elixir-format
+msgid "Open the security credentials"
+msgstr "打开安全凭证"
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:391
+#, elixir-autogen, elixir-format
+msgid "The temporary credentials expire on their own."
+msgstr "临时凭证会自行过期。"
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:242
+#, elixir-autogen, elixir-format
+msgid "Open the IAM users"
+msgstr "打开 IAM 用户"

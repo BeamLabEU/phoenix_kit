@@ -62,6 +62,31 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
     {uuid, view}
   end
 
+  # Answers like `install/1`, but the first call `gate?` picks stops until the test
+  # sends `:open` to the task that made it: `{:gate, task}` says it is waiting. A
+  # DeleteAccessKey sends `:admin_key_delete_asked` as it arrives.
+  defp install_gate(gate?) do
+    test_pid = self()
+    {:ok, once} = Agent.start_link(fn -> true end)
+
+    AwsHttpRecorder.install(fn request ->
+      if IamCanned.action(request) == "DeleteAccessKey",
+        do: send(test_pid, :admin_key_delete_asked)
+
+      if gate?.(request) and Agent.get_and_update(once, &{&1, false}) do
+        send(test_pid, {:gate, self()})
+        receive do: (:open -> :ok)
+      end
+
+      IamCanned.answer(request)
+    end)
+  end
+
+  # The first call to SES: the task that waits for the new key to work.
+  defp ses_call?(request),
+    do:
+      IamCanned.action(request) == nil and String.contains?(elem(request, 1), "/v2/email/account")
+
   defp choose_region(view, region) do
     view |> element("select#field-aws_region") |> render_change(%{"aws_region" => region})
   end
@@ -137,6 +162,15 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
     state = :sys.get_state(view.pid)
     state = update_in(state.socket.assigns, &Map.drop(&1, without))
     inspect(state, limit: :infinity, printable_limit: :infinity)
+  end
+
+  # Under supervisord the standard output of the node goes to the log file. What the
+  # page process (and the tasks it starts, which inherit this) writes to its group
+  # leader is collected here; `capture_io` of the test process would not hear it.
+  defp divert_io(view) do
+    {:ok, io} = StringIO.open("")
+    Process.group_leader(view.pid, io)
+    io
   end
 
   defp refute_secrets(text, except \\ []) do
@@ -250,6 +284,39 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
       refute has_element?(view, ~s(#{@form} input[name="admin_secret_password"][value]))
     end
 
+    test "asks password managers to keep out, besides autocomplete", %{conn: conn} do
+      view = open_new(conn)
+
+      for field <- ~w(admin-key-id admin-secret admin-token) do
+        assert has_element?(
+                 view,
+                 ~s(#{@form} input#aws-ses-provision-#{field}[data-1p-ignore][data-lpignore="true"])
+               )
+      end
+    end
+
+    test "the connection name box keeps its id when the proposed IAM user name changes",
+         %{conn: conn} do
+      view = open_new(conn)
+      choose_region(view, @region)
+
+      name_box = ~s(#{@form} div[id^="aws-ses-provision-name-"])
+      user_box = ~s(#{@form} div[id^="aws-ses-provision-user-"])
+      [name_before] = attribute_of(view, name_box, "id")
+      [user_before] = attribute_of(view, user_box, "id")
+
+      # The proposed IAM user name follows the name typed for the script.
+      view
+      |> element("form#aws-ses-user-name-form")
+      |> render_change(%{"user_name" => "another-user"})
+
+      # What is typed in the connection name survives (the box is the same element);
+      # the IAM user name takes the new proposal.
+      assert attribute_of(view, name_box, "id") == [name_before]
+      refute attribute_of(view, user_box, "id") == [user_before]
+      assert name_before =~ ~r/\Aaws-ses-provision-name-\d+\z/
+    end
+
     test "the key is deleted afterwards unless the box is cleared", %{conn: conn} do
       view = open_new(conn)
 
@@ -306,6 +373,12 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
 
       assert text_of(view, "#aws-ses-provision-replace") =~ "stays active in AWS"
       assert text_of(view, "#aws-ses-provision-replace") =~ @old_key_id
+
+      # Which IAM user holds the old key is not known: the list of users is the link.
+      assert attribute_of(view, "#aws-ses-provision-users-link", "href") == [
+               "https://console.aws.amazon.com/iam/home#/users"
+             ]
+
       refute has_element?(view, "#{@form} input[name=connection_name]")
       refute render(view) =~ @old_secret
     end
@@ -396,7 +469,6 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
       [after_id] = attribute_of(view, ~s(#{@form} [id^="aws-ses-provision-secrets-"]), "id")
 
       assert before_id != after_id
-      refute has_element?(view, ~s(#{@form} input[name="admin_secret_password"][value]))
     end
 
     test "with the box cleared the admin key is kept, and the page says to delete it now",
@@ -510,6 +582,16 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
       assert has_element?(view, "#aws-ses-provision-error", "root user's key")
       assert actions(requests()) == ["GetCallerIdentity"]
       assert ses_connections() == []
+
+      # The site did not use it, and it is the root key that is to go: not a "temporary
+      # admin key" the form could have made.
+      assert text_of(view, "#aws-ses-provision-root-key") =~ "Delete this root access key"
+
+      assert attribute_of(view, "#aws-ses-provision-root-key-link", "href") == [
+               "https://console.aws.amazon.com/iam/home#/security_credentials"
+             ]
+
+      refute has_element?(view, "#aws-ses-provision-admin-key-warning")
     end
 
     test "a bad admin key", %{view: view} do
@@ -519,6 +601,9 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
 
       assert has_element?(view, "#aws-ses-provision-error", "does not accept this admin key")
       assert ses_connections() == []
+
+      # AWS did not take the key: there is nothing to delete.
+      refute has_element?(view, "#aws-ses-provision-admin-key-warning")
     end
 
     test "someone else's user is not touched", %{view: view} do
@@ -534,6 +619,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
       assert text_of(view, "#aws-ses-provision-error") =~ "not made by PhoenixKit"
       refute "PutUserPolicy" in actions(requests())
       assert ses_connections() == []
+      assert_admin_key_warned(view)
     end
 
     test "two keys: says so and links to that user's keys", %{view: view} do
@@ -549,6 +635,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
              ]
 
       refute "CreateAccessKey" in actions(requests())
+      assert_admin_key_warned(view)
     end
 
     test "a refused action names it", %{view: view} do
@@ -561,6 +648,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
 
       assert text_of(view, "#aws-ses-provision-error") =~ "iam:PutUserPolicy"
       assert ses_connections() == []
+      assert_admin_key_warned(view)
     end
 
     test "a 500 on the key is answered once, nothing is saved and the admin key stays",
@@ -575,6 +663,89 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
       assert ses_connections() == []
       assert has_element?(view, "#aws-ses-provision-error", "AWS answered with an error")
       assert has_element?(view, "#aws-ses-provision-keys-link")
+      assert_admin_key_warned(view)
+    end
+
+    test "a lost connection says so, and the admin key stays", %{view: view} do
+      AwsHttpRecorder.install(fn request ->
+        case IamCanned.action(request) do
+          "PutUserPolicy" -> {:error, :timeout}
+          _ -> IamCanned.answer(request)
+        end
+      end)
+
+      submit(view)
+      settle(view)
+
+      assert has_element?(view, "#aws-ses-provision-error", "Could not reach AWS")
+      assert ses_connections() == []
+      assert_admin_key_warned(view)
+    end
+
+    test "a region outside the SES list is refused before AWS is asked", %{conn: conn} do
+      install()
+      {_uuid, view} = open_saved(conn, "us-gov-west-1")
+
+      submit(view, %{"connection_name" => :drop})
+
+      assert text_of(view, "#aws-ses-provision-error") =~
+               "only the regions of the SES region list"
+
+      refute has_element?(view, "#aws-ses-provision-admin-key-warning")
+      refute provision(view).running?
+      assert requests() == []
+    end
+
+    # A temporary key (ASIA...) expires on its own and cannot be deleted: nothing is
+    # tried, nothing is claimed, and the page does not say "delete it now".
+    test "a temporary admin key is not deleted and not warned about", %{view: view} do
+      install(%{"ListAccessKeys" => {200, IamCanned.keys_xml(2)}})
+
+      submit(view, %{
+        "admin_access_key_id" => "ASIAFAKETEMPKEY00001",
+        "admin_session_token_password" => IamCanned.admin_token()
+      })
+
+      settle(view)
+
+      assert has_element?(view, "#aws-ses-provision-error", "two access keys")
+      refute has_element?(view, "#aws-ses-provision-admin-key-warning")
+    end
+  end
+
+  # The admin key was accepted and the run stopped before the connection was saved:
+  # the key is still active, and the page says so.
+  defp assert_admin_key_warned(view) do
+    assert has_element?(view, "#aws-ses-provision-admin-key-warning.alert-warning")
+
+    assert text_of(view, "#aws-ses-provision-admin-key-warning") =~
+             "Delete the temporary admin key now"
+
+    refute "DeleteAccessKey" in actions(requests())
+  end
+
+  describe "a temporary (ASIA) admin key, run to the end" do
+    for {delete?, label} <- [{"true", "with the box on"}, {"false", "with the box cleared"}] do
+      test "is not deleted #{label}, and the page says it expires on its own", %{conn: conn} do
+        install()
+        view = open_new(conn)
+        choose_region(view, @region)
+
+        submit(view, %{
+          "admin_access_key_id" => "ASIAFAKETEMPKEY00001",
+          "admin_session_token_password" => IamCanned.admin_token(),
+          "delete_admin_key" => unquote(delete?)
+        })
+
+        settle(view)
+
+        refute "DeleteAccessKey" in actions(requests())
+        assert [_connection] = ses_connections()
+        assert has_element?(view, "#aws-ses-provision-done")
+        assert text_of(view, "#aws-ses-provision-admin-expires") =~ "expire on their own"
+        refute has_element?(view, "#aws-ses-provision-admin-deleted")
+        refute has_element?(view, "#aws-ses-provision-admin-key-warning")
+      end
     end
   end
 
@@ -733,6 +904,92 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
     end
   end
 
+  # --- a page that goes away ------------------------------------------------------------
+
+  describe "a run whose page goes away" do
+    test "closing the page while the new key is waited for still deletes the admin key",
+         %{conn: conn} do
+      install_gate(&ses_call?/1)
+      view = open_new(conn)
+      choose_region(view, @region)
+      submit(view)
+      assert_receive {:gate, task}, 10_000
+
+      # The connection is already saved, and the second task holds the admin key.
+      assert [_one] = ses_connections()
+      refute task == view.pid
+
+      # What a closed tab, a reconnect or a crash of the page does to a linked task.
+      # (The test is linked to the page too: it must not go down with it.)
+      Process.flag(:trap_exit, true)
+      ref = Process.monitor(view.pid)
+      Process.exit(view.pid, {:shutdown, :closed})
+      assert_receive {:DOWN, ^ref, :process, _pid, _reason}
+
+      send(task, :open)
+      assert_receive :admin_key_delete_asked, 10_000
+
+      # Nothing else is asked after the deletion: no connection check without a page.
+      calls = actions(requests())
+      assert List.last(calls) == "DeleteAccessKey"
+      assert Enum.count(calls, &(&1 == "DeleteAccessKey")) == 1
+      refute_receive {:aws_http, _method, _url, _headers, _body}, 300
+    end
+
+    test "going Back to a new form during the wait does not crash the page, and no check runs",
+         %{conn: conn} do
+      install_gate(&ses_call?/1)
+      view = open_new(conn)
+      choose_region(view, @region)
+      submit(view)
+      assert_receive {:gate, task}, 10_000
+
+      render_patch(view, @new_path)
+      send(task, :open)
+      settle(view)
+
+      assert_receive :admin_key_delete_asked
+      refute provision(view).running?
+      assert {:done, %{admin: :deleted}} = provision(view).outcome
+      assert assigns(view).uuid == nil
+      refute assigns(view).testing
+
+      # No connection check on a page that shows no connection.
+      assert List.last(actions(requests())) == "DeleteAccessKey"
+      assert [connection] = ses_connections()
+      assert connection.data["access_key"] == IamCanned.new_key_id()
+    end
+
+    test "Back to a new form while the key is made: the saved connection still gets it",
+         %{conn: conn} do
+      install_gate(&(IamCanned.action(&1) == "GetCallerIdentity"))
+      {uuid, view} = open_saved(conn)
+      choose_region(view, @region)
+      submit(view, %{"connection_name" => :drop})
+      assert_receive {:gate, task}, 10_000
+      refute task == view.pid
+
+      render_patch(view, @new_path)
+      send(task, :open)
+      settle(view)
+
+      # The connection the run started on, not the page that is shown now.
+      data = connection(uuid)
+      assert data["access_key"] == IamCanned.new_key_id()
+      assert data["secret_key"] == IamCanned.new_secret()
+      assert data["aws_region"] == @region
+      assert data["name"] == "Shop EU"
+      assert data["custom_note"] == "keep me"
+
+      # The page does not say the save failed, and shows nothing of that connection.
+      assert {:done, %{admin: :deleted}} = provision(view).outcome
+      assert provision(view).copy == nil
+      assert assigns(view).uuid == nil
+      assert assigns(view).data == %{}
+      refute assigns(view).error
+    end
+  end
+
   # --- secrets ---------------------------------------------------------------------------
 
   describe "secrets" do
@@ -755,6 +1012,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
       install()
       view = open_new(conn)
       choose_region(view, @region)
+      io = divert_io(view)
 
       log =
         capture_log([level: :debug], fn ->
@@ -763,6 +1021,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
         end)
 
       refute_secrets(log)
+      refute_secrets(StringIO.flush(io))
       refute_secrets(render(view))
       refute_secrets(everything(view, [:data]))
 
@@ -786,7 +1045,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
       refute_secrets(inspect(entry.metadata))
     end
 
-    test "a crash inside the first task is an unexpected stop, with no secret anywhere",
+    test "a raise inside the HTTP client is an unexpected stop, with no secret anywhere",
          %{conn: conn} do
       AwsHttpRecorder.install(fn {_m, _url, headers, body} = request ->
         if IamCanned.action(request) == "CreateAccessKey",
@@ -796,6 +1055,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
 
       view = open_new(conn)
       choose_region(view, @region)
+      io = divert_io(view)
 
       log =
         capture_log([level: :debug], fn ->
@@ -804,10 +1064,12 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
         end)
 
       refute_secrets(log)
+      refute_secrets(StringIO.flush(io))
       refute_secrets(render(view))
       refute_secrets(everything(view, [:data]))
       assert has_element?(view, "#aws-ses-provision-error", "stopped unexpectedly")
       assert ses_connections() == []
+      assert has_element?(view, "#aws-ses-provision-admin-key-warning")
     end
 
     test "a crash inside the second task still says nothing, and does not claim the admin key deleted",
@@ -823,6 +1085,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
 
       view = open_new(conn)
       choose_region(view, @region)
+      io = divert_io(view)
 
       log =
         capture_log([level: :debug], fn ->
@@ -831,6 +1094,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
         end)
 
       refute_secrets(log)
+      refute_secrets(StringIO.flush(io))
       refute_secrets(render(view))
       refute_secrets(everything(view, [:data]))
 

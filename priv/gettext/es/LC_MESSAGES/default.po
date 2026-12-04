@@ -30179,3 +30179,33 @@ msgstr "Abra ese usuario y después [Credenciales de seguridad](https://console.
 #, elixir-autogen, elixir-format
 msgid "Paste its Access Key ID and Secret Access Key below"
 msgstr "Pegue abajo su ID de clave de acceso y su clave de acceso secreta"
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:276
+#, elixir-autogen, elixir-format
+msgid "Keep this page open until the result shows."
+msgstr "Mantenga abierta esta página hasta que aparezca el resultado."
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:477
+#, elixir-autogen, elixir-format
+msgid "The temporary admin key can set up only the regions of the SES region list. For this region use the CloudShell script or the console."
+msgstr "La clave de administrador temporal solo puede configurar las regiones de la lista de regiones de SES. Para esta región use el script de CloudShell o la consola."
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:338
+#, elixir-autogen, elixir-format
+msgid "The site did not use it. Delete this root access key in the AWS console."
+msgstr "El sitio no la usó. Elimine esta clave de acceso raíz en la consola de AWS."
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:346
+#, elixir-autogen, elixir-format
+msgid "Open the security credentials"
+msgstr "Abrir las credenciales de seguridad"
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:391
+#, elixir-autogen, elixir-format
+msgid "The temporary credentials expire on their own."
+msgstr "Las credenciales temporales caducan por sí solas."
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:242
+#, elixir-autogen, elixir-format
+msgid "Open the IAM users"
+msgstr "Abrir los usuarios de IAM"

@@ -12,8 +12,10 @@ defmodule PhoenixKitWeb.Live.Integrations.SESProvisionState do
       deleted),
     * `:attempt` - a counter in the DOM ids of the admin key fields: each run
       renders them anew, which empties them,
-    * `:pending` - what the run needs after the task: the mode, the connection
-      name, the region, the IAM user name and the checkbox. None of it is secret,
+    * `:pending` - what the run needs after the task: the mode, the connection (its
+      uuid and name), the region, the IAM user name, the checkbox and whether the admin
+      key is a temporary one. Fixed when the run starts, because the page may show
+      another connection by the time the tasks answer. None of it is secret,
     * `:outcome` - what the page says about the last run (see `view/4`),
     * `:copy` - a `PhoenixKit.AWS.IssuedKey`, only when the new key could not be
       saved: the one place a secret is rendered. The next event of the page clears it.
@@ -49,6 +51,7 @@ defmodule PhoenixKitWeb.Live.Integrations.SESProvisionState do
   alias PhoenixKit.AWS.IamProvisioner
   alias PhoenixKit.AWS.IssuedKey
   alias PhoenixKit.AWS.Region
+  alias PhoenixKit.AWS.SESRegions
   alias PhoenixKit.AWS.SetupScript
   alias PhoenixKit.Integrations
   alias PhoenixKit.Utils.Routes
@@ -111,11 +114,11 @@ defmodule PhoenixKitWeb.Live.Integrations.SESProvisionState do
   rescue
     error ->
       Logger.warning("SES provisioning could not start: #{inspect(error.__struct__)}")
-      put(socket, outcome: {:error, :stopped})
+      put(socket, outcome: {:error, :stopped}, pending: nil, copy: nil)
   catch
     _kind, _reason ->
       Logger.warning("SES provisioning could not start")
-      put(socket, outcome: {:error, :stopped})
+      put(socket, outcome: {:error, :stopped}, pending: nil, copy: nil)
   end
 
   defp start(%{assigns: %{provision: %{running?: true}}} = socket, _params, _admin), do: socket
@@ -125,12 +128,16 @@ defmodule PhoenixKitWeb.Live.Integrations.SESProvisionState do
          {:ok, region} <- check_region(socket.assigns.aws_region),
          {:ok, user_name} <- check_user_name(socket, params),
          {:ok, name} <- check_name(socket, params) do
+      # What the run needs later, fixed now: the page may move to another
+      # connection while AWS is asked (`uuid` is the saved connection, nil for a new one).
       pending = %{
         mode: if(socket.assigns.name == nil, do: :new, else: :edit),
+        uuid: socket.assigns[:uuid],
         name: name,
         region: region,
         user_name: user_name,
-        delete_admin_key?: params["delete_admin_key"] == "true"
+        delete_admin_key?: params["delete_admin_key"] == "true",
+        admin_temporary?: AdminCredentials.temporary?(admin)
       }
 
       run(socket, admin, pending)
@@ -167,8 +174,15 @@ defmodule PhoenixKitWeb.Live.Integrations.SESProvisionState do
   defp check_admin(admin),
     do: if(AdminCredentials.valid?(admin), do: :ok, else: {:error, :missing_admin_key})
 
-  defp check_region(region),
-    do: if(Region.valid?(region), do: {:ok, region}, else: {:error, :region_required})
+  # A region outside the SES list (a saved GovCloud or China one) is another partition:
+  # its keys are not the commercial ones this tool asks IAM about.
+  defp check_region(region) do
+    cond do
+      not Region.valid?(region) -> {:error, :region_required}
+      not SESRegions.known?(region) -> {:error, :unsupported_region}
+      true -> {:ok, region}
+    end
+  end
 
   # Blank is the proposed name; a typed one that is not allowed is refused, so the
   # user made is the one that was asked for.
@@ -221,10 +235,12 @@ defmodule PhoenixKitWeb.Live.Integrations.SESProvisionState do
     pending = socket.assigns.provision.pending
 
     case persist(socket, key, pending) do
-      {:ok, socket} ->
+      {:ok, socket, uuid} ->
+        pending = Map.merge(pending, %{uuid: uuid, admin_user: provisioned.admin_user})
+
         socket
+        |> put(stage: :activating, pending: pending)
         |> log(provisioned, true)
-        |> put(stage: :activating, pending: Map.put(pending, :admin_user, provisioned.admin_user))
         |> start_async(:activate_ses, fn -> finish(admin, key, pending) end)
 
       :error ->
@@ -239,6 +255,8 @@ defmodule PhoenixKitWeb.Live.Integrations.SESProvisionState do
     end
   end
 
+  # A new connection is made and, if the page still shows a new form, the page moves
+  # to it. A saved one is the one the run started on, wherever the page is now.
   defp persist(socket, key, %{mode: :new} = pending) do
     attrs = IssuedKey.to_connection_attrs(key, pending.region)
 
@@ -250,15 +268,7 @@ defmodule PhoenixKitWeb.Live.Integrations.SESProvisionState do
            owner: :system
          ) do
       {:ok, %{uuid: uuid, data: data}} ->
-        {:ok,
-         socket
-         |> assign(:name, pending.name)
-         |> assign(:uuid, uuid)
-         |> assign(:data, data)
-         |> assign(:error, nil)
-         |> assign(:form_values, %{})
-         |> SESRegionCheckState.credentials_saved()
-         |> push_patch(to: Routes.path("/admin/settings/integrations/#{uuid}"))}
+        {:ok, show_new(socket, pending.name, uuid, data), uuid}
 
       {:error, _reason} ->
         :error
@@ -273,19 +283,9 @@ defmodule PhoenixKitWeb.Live.Integrations.SESProvisionState do
   defp persist(socket, key, %{mode: :edit} = pending) do
     attrs = IssuedKey.to_connection_attrs(key, pending.region)
 
-    case Integrations.update_connection(
-           socket.assigns.uuid,
-           socket.assigns.name,
-           attrs,
-           Actor.uuid(socket)
-         ) do
+    case Integrations.update_connection(pending.uuid, pending.name, attrs, Actor.uuid(socket)) do
       {:ok, data} ->
-        {:ok,
-         socket
-         |> assign(:data, data)
-         |> assign(:error, nil)
-         |> assign(:form_values, %{})
-         |> SESRegionCheckState.credentials_saved()}
+        {:ok, show_saved(socket, pending.uuid, data), pending.uuid}
 
       {:error, _reason} ->
         :error
@@ -296,19 +296,52 @@ defmodule PhoenixKitWeb.Live.Integrations.SESProvisionState do
     _kind, _reason -> :error
   end
 
+  defp show_new(%{assigns: %{name: nil}} = socket, name, uuid, data) do
+    socket
+    |> assign(:name, name)
+    |> assign(:uuid, uuid)
+    |> assign(:data, data)
+    |> assign(:error, nil)
+    |> assign(:form_values, %{})
+    |> SESRegionCheckState.credentials_saved()
+    |> push_patch(to: Routes.path("/admin/settings/integrations/#{uuid}"))
+  end
+
+  defp show_new(socket, _name, _uuid, _data), do: socket
+
+  defp show_saved(%{assigns: %{uuid: uuid}} = socket, uuid, data) do
+    socket
+    |> assign(:data, data)
+    |> assign(:error, nil)
+    |> assign(:form_values, %{})
+    |> SESRegionCheckState.credentials_saved()
+  end
+
+  defp show_saved(socket, _uuid, _data), do: socket
+
   # The second task: waits until AWS knows the new key, then deletes the admin key
-  # (if asked) with the key itself. Both steps are total.
+  # (if asked) with the key itself. Both steps are total, and both take a bounded time.
+  #
+  # It traps exits. `start_async` links the task to the LiveView, so a closed tab, a
+  # reconnect or a crash of the page would kill it in the wait, and the admin key
+  # (which can do anything in the account) would stay active with nobody told. Trapping
+  # makes the signal a message nobody reads: the task finishes its few seconds of
+  # work, deletes the key and ends. (The first task is not covered: the key it makes
+  # is lost with the page, which the guide says.)
   @doc false
   @spec finish(AdminCredentials.t(), IssuedKey.t(), map()) :: %{ready?: boolean(), admin: atom()}
   def finish(%AdminCredentials{} = admin, %IssuedKey{} = key, pending) do
+    Process.flag(:trap_exit, true)
     ready = IamProvisioner.await_key(IssuedKey.to_key_pair(key), pending.region)
 
-    %{ready?: ready == :ready, admin: delete(admin, pending.delete_admin_key?)}
+    %{ready?: ready == :ready, admin: delete(admin, pending)}
   end
 
-  defp delete(_admin, false), do: :kept
+  # A temporary (ASIA) key expires on its own and cannot be deleted: not tried.
+  defp delete(_admin, %{admin_temporary?: true}), do: :temporary
+  defp delete(_admin, %{delete_admin_key?: false}), do: :kept
 
-  defp delete(admin, true) do
+  defp delete(admin, %{delete_admin_key?: true}) do
     case IamProvisioner.delete_admin_key(admin) do
       :ok -> :deleted
       {:error, :admin_key_not_deleted} -> :delete_failed
@@ -329,14 +362,24 @@ defmodule PhoenixKitWeb.Live.Integrations.SESProvisionState do
     details =
       Map.merge(result, %{user_name: pending.user_name, admin_user: pending[:admin_user]})
 
-    # The normal connection check, now that the key works (or has had its time).
-    send(self(), :do_test_connection)
+    socket = put(socket, running?: false, stage: nil, outcome: {:done, details})
 
-    socket
-    |> put(running?: false, stage: nil, outcome: {:done, details})
-    |> assign(:testing, true)
-    |> assign(:success, nil)
+    if result.ready? and testable?(socket, pending) do
+      # The normal connection check, now that the key works.
+      send(self(), :do_test_connection)
+
+      socket
+      |> assign(:testing, true)
+      |> assign(:success, nil)
+    else
+      socket
+    end
   end
+
+  # The check runs on the connection the page shows, and only if it is the one
+  # the run saved: the page may have moved on (Back, another connection) during the wait.
+  defp testable?(socket, %{uuid: uuid}) when is_binary(uuid), do: socket.assigns[:uuid] == uuid
+  defp testable?(_socket, _pending), do: false
 
   # --- activity log --------------------------------------------------------------------
 
@@ -351,7 +394,7 @@ defmodule PhoenixKitWeb.Live.Integrations.SESProvisionState do
       Actor.opts(socket) ++
         [
           resource_type: "integration",
-          resource_uuid: socket.assigns.uuid,
+          resource_uuid: socket.assigns.provision.pending.uuid,
           metadata: %{
             "provider" => "aws_ses",
             "connection" => socket.assigns.provision.pending.name,

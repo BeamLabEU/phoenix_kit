@@ -22,6 +22,7 @@ defmodule PhoenixKitWeb.Components.Core.SESProvision do
   alias PhoenixKitWeb.Components.Core.IntegrationsUI
 
   @iam_users "https://console.aws.amazon.com/iam/home#/users"
+  @root_credentials "https://console.aws.amazon.com/iam/home#/security_credentials"
 
   # What the admin key needs, for someone who makes a narrower one than
   # IAMFullAccess. `iam:DeleteAccessKey` is only used on the admin key itself.
@@ -57,6 +58,7 @@ defmodule PhoenixKitWeb.Components.Core.SESProvision do
       |> assign(:running?, provision.running?)
       |> assign(:region_ok?, Region.valid?(assigns.region))
       |> assign(:name_key, :erlang.phash2(assigns.user_name))
+      |> assign(:iam_users, @iam_users)
 
     ~H"""
     <div id="aws-ses-provision" class="space-y-3">
@@ -111,6 +113,8 @@ defmodule PhoenixKitWeb.Components.Core.SESProvision do
               <input
                 type="text"
                 id="aws-ses-provision-admin-key-id"
+                data-1p-ignore
+                data-lpignore="true"
                 name="admin_access_key_id"
                 placeholder="AKIA…"
                 autocomplete="off"
@@ -125,6 +129,8 @@ defmodule PhoenixKitWeb.Components.Core.SESProvision do
               <input
                 type="password"
                 id="aws-ses-provision-admin-secret"
+                data-1p-ignore
+                data-lpignore="true"
                 name="admin_secret_password"
                 autocomplete="new-password"
                 spellcheck="false"
@@ -138,6 +144,8 @@ defmodule PhoenixKitWeb.Components.Core.SESProvision do
               <input
                 type="password"
                 id="aws-ses-provision-admin-token"
+                data-1p-ignore
+                data-lpignore="true"
                 name="admin_session_token_password"
                 autocomplete="new-password"
                 spellcheck="false"
@@ -163,8 +171,10 @@ defmodule PhoenixKitWeb.Components.Core.SESProvision do
             </label>
           </div>
 
+          <%!-- The IAM user name follows the name the page proposes; the connection
+               name is typed once and must outlive that. --%>
           <div
-            id={"aws-ses-provision-names-#{@provision.attempt}-#{@name_key}"}
+            id={"aws-ses-provision-user-#{@provision.attempt}-#{@name_key}"}
             phx-update="ignore"
             class="space-y-3"
           >
@@ -184,7 +194,15 @@ defmodule PhoenixKitWeb.Components.Core.SESProvision do
                 class="input input-bordered input-sm w-full font-mono"
               />
             </label>
-            <label :if={!@provision.edit?} class="form-control w-full max-w-md">
+          </div>
+
+          <div
+            :if={!@provision.edit?}
+            id={"aws-ses-provision-name-#{@provision.attempt}"}
+            phx-update="ignore"
+            class="space-y-3"
+          >
+            <label class="form-control w-full max-w-md">
               <span class="label-text text-xs font-medium text-base-content">
                 {gettext("Connection Name")}
               </span>
@@ -214,6 +232,15 @@ defmodule PhoenixKitWeb.Components.Core.SESProvision do
             <span :if={@provision.saved_key_id}>
               {gettext("The current Access Key ID is %{id}.", id: @provision.saved_key_id)}
             </span>
+            <a
+              id="aws-ses-provision-users-link"
+              href={@iam_users}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="link link-primary"
+            >
+              {gettext("Open the IAM users")}
+            </a>
           </p>
 
           <button
@@ -245,6 +272,9 @@ defmodule PhoenixKitWeb.Components.Core.SESProvision do
       >
         <span class="loading loading-spinner loading-xs"></span>
         {running_text(@provision.stage)}
+        <strong id="aws-ses-provision-keep-open">
+          {gettext("Keep this page open until the result shows.")}
+        </strong>
       </p>
 
       <.outcome :if={@provision.outcome} outcome={@provision.outcome} provision={@provision} />
@@ -276,10 +306,18 @@ defmodule PhoenixKitWeb.Components.Core.SESProvision do
   attr :provision, :map, required: true
 
   defp outcome(%{outcome: {:error, code}} = assigns) do
+    pending = assigns.provision.pending
+
     assigns =
       assigns
       |> assign(:code, code)
-      |> assign(:user_name, assigns.provision.pending && assigns.provision.pending.user_name)
+      |> assign(:user_name, pending && pending.user_name)
+      |> assign(:root_credentials, @root_credentials)
+      # No pending: the run never started, nothing was sent to AWS.
+      |> assign(
+        :admin_key_left?,
+        admin_key_left?(code) and not is_nil(pending) and not pending.admin_temporary?
+      )
 
     ~H"""
     <div id="aws-ses-provision-error" class="alert alert-error text-sm" role="alert">
@@ -296,8 +334,21 @@ defmodule PhoenixKitWeb.Components.Core.SESProvision do
         >
           {gettext("Open the user's access keys")}
         </a>
+        <span :if={@code == :root_key} id="aws-ses-provision-root-key">
+          {gettext("The site did not use it. Delete this root access key in the AWS console.")}
+          <a
+            id="aws-ses-provision-root-key-link"
+            href={@root_credentials}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="link link-primary"
+          >
+            {gettext("Open the security credentials")}
+          </a>
+        </span>
       </span>
     </div>
+    <.admin_key_warning :if={@admin_key_left?} admin={:kept} />
     """
   end
 
@@ -314,7 +365,11 @@ defmodule PhoenixKitWeb.Components.Core.SESProvision do
         )}
       </span>
     </div>
-    <.admin_key_warning admin_user={@details.admin_user} admin={:kept} />
+    <.admin_key_warning
+      :if={!@provision.pending.admin_temporary?}
+      admin_user={@details.admin_user}
+      admin={:kept}
+    />
     """
   end
 
@@ -332,10 +387,13 @@ defmodule PhoenixKitWeb.Components.Core.SESProvision do
           {gettext("The temporary key is deleted.")}
           <.delete_user_line admin_user={@details.admin_user} />
         </span>
+        <span :if={@details.admin == :temporary} id="aws-ses-provision-admin-expires">
+          {gettext("The temporary credentials expire on their own.")}
+        </span>
       </span>
     </div>
     <.admin_key_warning
-      :if={@details.admin != :deleted}
+      :if={@details.admin not in [:deleted, :temporary]}
       admin_user={@details.admin_user}
       admin={@details.admin}
     />
@@ -395,6 +453,13 @@ defmodule PhoenixKitWeb.Components.Core.SESProvision do
     """
   end
 
+  # The errors that come after AWS took the admin key: the site did not delete it
+  # (it deletes it only after the connection is saved), and it can still do anything.
+  defp admin_key_left?(code),
+    do:
+      code in [:foreign_user, :two_keys, :unreachable, :stopped, :unexpected] or
+        match?({:access_denied, _}, code) or match?({:aws_error, _}, code)
+
   # The errors after which a key may exist in AWS that the site does not hold.
   defp shows_keys_link?(code),
     do: code in [:two_keys, :unreachable, :stopped, :unexpected] or match?({:aws_error, _}, code)
@@ -405,6 +470,12 @@ defmodule PhoenixKitWeb.Components.Core.SESProvision do
     do: gettext("Enter the admin Access Key ID and the Secret Access Key.")
 
   defp error_text(:region_required, _user), do: gettext("Choose the region first")
+
+  defp error_text(:unsupported_region, _user),
+    do:
+      gettext(
+        "The temporary admin key can set up only the regions of the SES region list. For this region use the CloudShell script or the console."
+      )
 
   defp error_text(:invalid_user_name, _user),
     do:
