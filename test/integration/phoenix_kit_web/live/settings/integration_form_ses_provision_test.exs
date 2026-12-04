@@ -877,6 +877,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
       assert_receive {:blocked, task}, 5_000
 
       assert has_element?(view, "#{@form} fieldset[disabled]")
+      assert text_of(view, "#aws-ses-provision-keep-open") =~ "Keep this page open"
       assert has_element?(view, "#aws-ses-provision-submit[disabled]")
       assert has_element?(view, "#integration-setup-form button[type=submit][disabled]")
 
@@ -901,6 +902,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
       # One run: the provisioning's identity call, then the connection check's.
       assert Enum.count(actions(requests()), &(&1 == "CreateAccessKey")) == 1
       refute has_element?(view, "#{@form} fieldset[disabled]")
+      refute has_element?(view, "#aws-ses-provision-keep-open")
     end
   end
 
