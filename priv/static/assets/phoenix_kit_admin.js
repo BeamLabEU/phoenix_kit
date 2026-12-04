@@ -4907,7 +4907,10 @@
     // This row's OWN menu. `closest` above already picked the innermost row,
     // so a wrapper that belongs to a nested row is that row's business.
     var wrappers = row.querySelectorAll("[data-row-menu-wrapper]");
+    // A menu opened from a value on the row (a status badge, `:trigger`)
+    // is not the row's menu: it says so with `data-row-menu-no-context`.
     for (var i = 0; i < wrappers.length; i++) {
+      if (wrappers[i].hasAttribute && wrappers[i].hasAttribute("data-row-menu-no-context")) continue;
       if (wrappers[i].closest("[data-row-menu-context]") === row) {
         return wrappers[i]._pkRowMenu || null;
       }
@@ -4945,8 +4948,100 @@
     hook._open(fromKeyboard ? undefined : { x: e.clientX, y: e.clientY });
   }
 
+  // Side lists inside a row menu (`table_row_menu_submenu/1`, "Change status
+  // ›"). The list shows on hover by CSS alone; a press on its entry (a tap,
+  // Enter) toggles `data-open` on the entry's <li> and focuses the list's
+  // first item. The row menu closes on ANY click inside it, so that press is
+  // taken here in the capture phase, before the menu's listener and before
+  // LiveView, and goes no further. The list's own items are ordinary menu
+  // items: their click closes the menu and runs as usual.
+  var ROW_MENU_ITEM_SEL = "[role='menuitem'], [role='menuitemradio'], [role='menuitemcheckbox']";
+
+  function rowMenuVisible(el) {
+    return !el.disabled && !!(el.getClientRects && el.getClientRects().length);
+  }
+
+  // The items arrow keys move between: the open side list's when focus is in
+  // one, else the menu's own (never those of a side list inside it).
+  function rowMenuItems(menu, active) {
+    var list = active && active.closest ? active.closest("[data-pk-submenu-list]") : null;
+    var scope = list && menu.contains(list) ? list : menu;
+    // A side list itself may be the scope (its first item, as it opens).
+    var inner = !!(scope.hasAttribute && scope.hasAttribute("data-pk-submenu-list"));
+    return Array.prototype.filter.call(scope.querySelectorAll(ROW_MENU_ITEM_SEL), function (el) {
+      var owner = el.closest ? el.closest("[data-pk-submenu-list]") : null;
+      return (inner ? owner === scope : !owner) && rowMenuVisible(el);
+    });
+  }
+
+  // Which way the list opens: to the right, or to the left when it would
+  // leave the viewport there and fits on the left; upwards from the entry's
+  // bottom when it would run off the bottom. Measured with the list shown
+  // invisibly for a moment (CSSOM style, not a <style>: no nonce needed).
+  function placeSubmenu(item) {
+    var list = item.querySelector("[data-pk-submenu-list]");
+    if (!list || !item.getBoundingClientRect) return;
+    var r = item.getBoundingClientRect();
+    var display = list.style.display;
+    var visibility = list.style.visibility;
+    list.style.visibility = "hidden";
+    list.style.display = "block";
+    var w = list.offsetWidth;
+    var h = list.offsetHeight;
+    list.style.display = display;
+    list.style.visibility = visibility;
+    var vw = window.innerWidth;
+    var vh = window.innerHeight;
+    var flip = r.right + w > vw - 8 && r.left - w >= 8;
+    var up = r.top + h > vh - 8 && r.bottom - h >= 8;
+    if (flip) item.setAttribute("data-flip", ""); else item.removeAttribute("data-flip");
+    if (up) item.setAttribute("data-up", ""); else item.removeAttribute("data-up");
+  }
+
+  function setSubmenuOpen(item, open) {
+    var toggle = item.querySelector("[data-pk-submenu-toggle]");
+    if (open) {
+      placeSubmenu(item);
+      item.setAttribute("data-open", "");
+    } else {
+      item.removeAttribute("data-open");
+    }
+    if (toggle) toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) {
+      var list = item.querySelector("[data-pk-submenu-list]");
+      var first = list && rowMenuItems(list, null)[0];
+      if (first) first.focus({ preventScroll: true });
+    }
+  }
+
+  function closeSubmenus(menu) {
+    var open = menu.querySelectorAll("[data-pk-submenu][data-open]");
+    for (var i = 0; i < open.length; i++) setSubmenuOpen(open[i], false);
+  }
+
+  function onSubmenuClick(e) {
+    var toggle = e.target && e.target.closest ? e.target.closest("[data-pk-submenu-toggle]") : null;
+    if (!toggle) return;
+    e.stopPropagation();
+    e.preventDefault();
+    var item = toggle.closest("[data-pk-submenu]");
+    if (item) setSubmenuOpen(item, !item.hasAttribute("data-open"));
+  }
+
+  // Hover shows the list by CSS; place it as the pointer comes in (or the
+  // keyboard's focus), so it opens on the side it fits.
+  function onSubmenuEnter(e) {
+    var item = e.target && e.target.closest ? e.target.closest("[data-pk-submenu]") : null;
+    if (!item) return;
+    if (e.relatedTarget && item.contains(e.relatedTarget)) return;
+    placeSubmenu(item);
+  }
+
   function ensureRowMenuListener() {
     if (rowMenuListening) return;
+    document.addEventListener("click", onSubmenuClick, true);
+    document.addEventListener("mouseover", onSubmenuEnter);
+    document.addEventListener("focusin", onSubmenuEnter);
     document.addEventListener("contextmenu", onRowContextMenu);
     // Registered here, before any menu opens, so it precedes every menu's own
     // capture-phase outside-click listener.
@@ -5027,6 +5122,26 @@
       };
 
       this._onKeydown = (e) => {
+        // A side list (`table_row_menu_submenu/1`): → on its entry opens it,
+        // ← or Esc inside it goes back to the entry.
+        var active = document.activeElement;
+        var sub = active && active.closest && this.menu.contains(active)
+          ? active.closest("[data-pk-submenu]") : null;
+        if (sub) {
+          var inList = !!active.closest("[data-pk-submenu-list]");
+          if (!inList && e.key === "ArrowRight") {
+            e.preventDefault();
+            setSubmenuOpen(sub, true);
+            return;
+          }
+          if (inList && (e.key === "ArrowLeft" || e.key === "Escape")) {
+            e.preventDefault();
+            setSubmenuOpen(sub, false);
+            var toggle = sub.querySelector("[data-pk-submenu-toggle]");
+            if (toggle) toggle.focus({ preventScroll: true });
+            return;
+          }
+        }
         if (e.key === "Escape") {
           this._close();
           this.trigger.focus();
@@ -5034,7 +5149,7 @@
         // Arrow key navigation inside menu
         if (e.key === "ArrowDown" || e.key === "ArrowUp") {
           e.preventDefault();
-          var items = Array.from(this.menu.querySelectorAll("[role='menuitem']:not([disabled])"));
+          var items = rowMenuItems(this.menu, document.activeElement);
           if (items.length === 0) return;
           var idx = items.indexOf(document.activeElement);
           var next = e.key === "ArrowDown"
@@ -5181,7 +5296,8 @@
 
       // Focus first item for keyboard navigation. `preventScroll`: a focus
       // that scrolled the page would fire the scroll-close just registered.
-      var first = this.menu.querySelector("[role='menuitem']");
+      // A choice menu's current value is disabled and cannot take focus.
+      var first = rowMenuItems(this.menu, null)[0] || this.menu.querySelector("[role='menuitem']");
       if (first) first.focus({ preventScroll: true });
     },
 
@@ -5189,6 +5305,7 @@
       if (!this.isOpen) return;
       if (this.popover && this.menu.matches(":popover-open")) this.menu.hidePopover();
       this.menu.classList.add("hidden");
+      closeSubmenus(this.menu);
       this.isOpen = false;
       if (openRowMenu === this) openRowMenu = null;
       this.trigger.setAttribute("aria-expanded", "false");

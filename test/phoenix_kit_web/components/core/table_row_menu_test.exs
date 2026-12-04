@@ -78,4 +78,138 @@ defmodule PhoenixKitWeb.Components.Core.TableRowMenuTest do
       end
     end
   end
+
+  defp doc(html), do: LazyHTML.from_fragment(html)
+  defp attr(doc, sel, name), do: doc |> LazyHTML.query(sel) |> LazyHTML.attribute(name)
+
+  describe "trigger slot" do
+    test "replaces the ⋮ with the slot, still the hook's trigger button" do
+      assigns = %{}
+
+      d =
+        doc(
+          rendered_to_string(~H"""
+          <.table_row_menu id="s1" label="Change status" trigger_class="extra-y">
+            <:trigger><span class="badge">Published</span></:trigger>
+            <.table_row_menu_choice label="Draft" phx-click="x" />
+          </.table_row_menu>
+          """)
+        )
+
+      [button] = d |> LazyHTML.query("button[data-row-menu-trigger]") |> Enum.to_list()
+      html = LazyHTML.to_html(button)
+      assert html =~ ~s(<span class="badge">Published</span>)
+      refute html =~ "hero-ellipsis-vertical"
+      assert attr(d, "[data-row-menu-trigger]", "aria-haspopup") == ["menu"]
+      assert attr(d, "[data-row-menu-trigger]", "aria-expanded") == ["false"]
+      assert attr(d, "[data-row-menu-trigger]", "title") == ["Change status"]
+      # The badge's own text names the button; the label follows it for screen readers.
+      assert attr(d, "[data-row-menu-trigger]", "aria-label") == []
+
+      assert d |> LazyHTML.query("[data-row-menu-trigger] .sr-only") |> LazyHTML.text() =~
+               "Change status"
+
+      assert hd(attr(d, "[data-row-menu-trigger]", "class")) =~ "extra-y"
+      assert attr(d, "#s1", "phx-hook") == ["RowMenu"]
+      # Not the row's right-click menu: that stays the ⋮ one.
+      assert attr(d, "#s1", "data-row-menu-no-context") == [""]
+      assert d |> LazyHTML.query("#s1-content[data-row-menu-content]") |> Enum.count() == 1
+    end
+
+    test "without it the ⋮ trigger is unchanged" do
+      html = trigger_html([]) |> LazyHTML.to_html()
+      assert html =~ "hero-ellipsis-vertical"
+      assert html =~ ~s(aria-label="Actions")
+      refute html =~ "sr-only"
+
+      assigns = %{}
+
+      plain =
+        rendered_to_string(~H"""
+        <.table_row_menu id="p1"><.table_row_menu_button label="X" /></.table_row_menu>
+        """)
+
+      refute plain =~ "data-row-menu-no-context"
+    end
+  end
+
+  describe "table_row_menu_choice" do
+    defp choice_doc(selected) do
+      assigns = %{selected: selected}
+
+      doc(
+        rendered_to_string(~H"""
+        <.table_row_menu_choice
+          label="Draft"
+          dot_class="bg-warning"
+          selected={@selected}
+          phx-click="change_status"
+          phx-value-status="draft"
+        />
+        """)
+      )
+    end
+
+    test "an unselected choice: radio item, dot, clickable, no tick" do
+      d = choice_doc(false)
+      assert attr(d, "li", "role") == ["none"]
+      assert attr(d, "button", "role") == ["menuitemradio"]
+      assert attr(d, "button", "aria-checked") == ["false"]
+      assert attr(d, "button", "disabled") == []
+      assert attr(d, "button", "phx-click") == ["change_status"]
+      assert attr(d, "button", "phx-value-status") == ["draft"]
+      assert hd(attr(d, "button > span[aria-hidden]", "class")) =~ "bg-warning"
+      assert LazyHTML.text(d) =~ "Draft"
+      refute LazyHTML.to_html(d) =~ "hero-check"
+    end
+
+    test "the selected choice is ticked, checked and disabled" do
+      d = choice_doc(true)
+      assert attr(d, "button", "aria-checked") == ["true"]
+      assert attr(d, "button", "disabled") == [""]
+      assert LazyHTML.to_html(d) =~ "hero-check"
+    end
+
+    test "no dot without dot_class" do
+      assigns = %{}
+      html = rendered_to_string(~H|<.table_row_menu_choice label="A" />|)
+      refute html =~ "rounded-full"
+    end
+  end
+
+  describe "table_row_menu_submenu" do
+    test "an entry that opens a side list holding the items" do
+      assigns = %{}
+
+      d =
+        doc(
+          rendered_to_string(~H"""
+          <.table_row_menu id="m2">
+            <.table_row_menu_submenu label="Change status" icon="hero-arrow-path">
+              <.table_row_menu_choice label="Draft" selected />
+              <.table_row_menu_choice label="Archived" />
+            </.table_row_menu_submenu>
+          </.table_row_menu>
+          """)
+        )
+
+      assert d |> LazyHTML.query("[data-row-menu-content] > li[data-pk-submenu]") |> Enum.count() ==
+               1
+
+      assert attr(d, "[data-pk-submenu-toggle]", "role") == ["menuitem"]
+      assert attr(d, "[data-pk-submenu-toggle]", "aria-haspopup") == ["menu"]
+      assert attr(d, "[data-pk-submenu-toggle]", "aria-expanded") == ["false"]
+      assert d |> LazyHTML.query("[data-pk-submenu-toggle]") |> LazyHTML.text() =~ "Change status"
+      assert attr(d, "[data-pk-submenu-list]", "role") == ["menu"]
+      assert attr(d, "[data-pk-submenu-list]", "aria-label") == ["Change status"]
+      assert hd(attr(d, "[data-pk-submenu-list]", "class")) =~ "hidden"
+
+      assert d |> LazyHTML.query("[data-pk-submenu-list] [role=menuitemradio]") |> Enum.count() ==
+               2
+
+      # The popover's UA `overflow: auto` would clip the side list.
+      assert hd(attr(d, "[data-row-menu-content]", "class")) =~
+               "has-[[data-pk-submenu]]:overflow-visible"
+    end
+  end
 end

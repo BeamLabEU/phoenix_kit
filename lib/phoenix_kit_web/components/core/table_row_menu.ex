@@ -49,6 +49,38 @@ defmodule PhoenixKitWeb.Components.Core.TableRowMenu do
   - `table_row_menu_link/1` — navigation item (`navigate`, `patch`, or `href`)
   - `table_row_menu_button/1` — action item (`phx-click` and other events)
   - `table_row_menu_divider/1` — visual separator between groups
+  - `table_row_menu_submenu/1` — an entry that opens a side list of items
+  - `table_row_menu_choice/1` — one of several values, the current one ticked
+
+  ## A value picker on the row
+
+  A row's field with a few possible values (a status) can be changed from the
+  row's own ⋮ menu, through a side list, and from the value's badge, which
+  opens a small menu of the same choices — the whole row clickable:
+
+      <.table_row_menu id={"status-\#{post.uuid}"} label={gettext("Change status")}>
+        <:trigger><.status_badge status={post.status} /></:trigger>
+        <.table_row_menu_choice
+          :for={s <- ~w(published draft archived)}
+          label={label(s)}
+          dot_class={dot(s)}
+          selected={s == post.status}
+          phx-click="change_status"
+          phx-value-uuid={post.uuid}
+          phx-value-status={s}
+        />
+      </.table_row_menu>
+
+      <.table_row_menu id={"menu-\#{post.uuid}"}>
+        <.table_row_menu_submenu label={gettext("Change status")} icon="hero-arrow-path">
+          <.table_row_menu_choice :for={s <- ...} ... />
+        </.table_row_menu_submenu>
+      </.table_row_menu>
+
+  The side list opens on hover, and a click (a tap, the keyboard's Enter or →)
+  toggles it and focuses its first item; ← or Esc inside it goes back to its
+  entry. It opens to the left when there is no room on the right, and closes
+  with the menu. Dropdown mode only.
 
   ## Example
 
@@ -108,7 +140,14 @@ defmodule PhoenixKitWeb.Components.Core.TableRowMenu do
   ## Slots
 
   * `inner_block` - Menu items (use `table_row_menu_link`, `table_row_menu_button`,
-    `table_row_menu_divider`)
+    `table_row_menu_divider`, `table_row_menu_submenu`, `table_row_menu_choice`)
+  * `trigger` - Optional. What the trigger button shows instead of the ⋮ — a
+    status badge, say, so the value itself opens its menu. It is still the
+    same `<button>`, so placement and closing work as for the ⋮; `label` is
+    kept for screen readers after the slot's own text, and is the tooltip.
+    `trigger_size` does not apply; `trigger_class` is appended. Such a menu
+    is never the one a right-click on a `data-row-menu-context` row opens
+    (`data-row-menu-no-context`): that stays the row's ⋮ menu.
   """
   attr :id, :string, required: true
   attr :label, :string, default: "Actions"
@@ -118,6 +157,7 @@ defmodule PhoenixKitWeb.Components.Core.TableRowMenu do
   attr :trigger_size, :string, default: "xs", values: ["xs", "sm", "md"]
 
   slot :inner_block, required: true
+  slot :trigger
 
   def table_row_menu(%{mode: "inline"} = assigns) do
     ~H"""
@@ -151,9 +191,11 @@ defmodule PhoenixKitWeb.Components.Core.TableRowMenu do
       phx-hook="RowMenu"
       class={["relative inline-block", @class]}
       data-row-menu-wrapper
+      data-row-menu-no-context={@trigger != []}
     >
       <%!-- Trigger button --%>
       <button
+        :if={@trigger == []}
         type="button"
         data-row-menu-trigger
         aria-label={@label}
@@ -162,6 +204,23 @@ defmodule PhoenixKitWeb.Components.Core.TableRowMenu do
         class={[trigger_base_class(@trigger_size), @trigger_class]}
       >
         <.icon name="hero-ellipsis-vertical" class={trigger_icon_class(@trigger_size)} />
+      </button>
+      <%!-- A custom trigger (a badge): its own text is the button's name, the
+           label follows it for screen readers ("Published, Change status"). --%>
+      <button
+        :if={@trigger != []}
+        type="button"
+        data-row-menu-trigger
+        title={@label}
+        aria-expanded="false"
+        aria-haspopup="menu"
+        class={[
+          "inline-flex items-center max-w-full cursor-pointer rounded-box",
+          "focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary",
+          @trigger_class
+        ]}
+      >
+        {render_slot(@trigger)}<span class="sr-only">, {@label}</span>
       </button>
 
       <%!-- Floating menu — hidden by default, positioned via JS hook.
@@ -174,7 +233,7 @@ defmodule PhoenixKitWeb.Components.Core.TableRowMenu do
         id={"#{@id}-content"}
         data-row-menu-content
         role="menu"
-        class="hidden fixed z-[9999] min-w-[10rem] rounded-box bg-base-100 border border-base-200 shadow-xl p-1 focus:outline-none"
+        class="hidden fixed z-[9999] min-w-[10rem] rounded-box bg-base-100 border border-base-200 shadow-xl p-1 focus:outline-none has-[[data-pk-submenu]]:overflow-visible"
         tabindex="-1"
       >
         {render_slot(@inner_block)}
@@ -289,6 +348,131 @@ defmodule PhoenixKitWeb.Components.Core.TableRowMenu do
   def table_row_menu_divider(assigns) do
     ~H"""
     <li role="separator" aria-hidden="true" class="my-1 h-px bg-base-200 mx-1"></li>
+    """
+  end
+
+  # ---------------------------------------------------------------------------
+  # table_row_menu_submenu — an entry with a side list
+  # ---------------------------------------------------------------------------
+
+  @doc """
+  Renders an entry that opens a side list of items ("Change status ›").
+
+  The list opens on hover; a click, Enter or → toggles it and focuses its
+  first enabled item, ← or Esc inside it goes back to the entry. It opens to
+  the right, or to the left when there is no room there, and closes with the
+  menu. The behaviour is a document listener next to the `RowMenu` hook in
+  `phoenix_kit_admin.js`; the markup alone still opens on hover.
+
+  ## Attributes
+
+  * `label` - Entry text (required)
+  * `icon` - Heroicon name shown before the label (optional)
+  * `variant` - Colour of the entry, as for `table_row_menu_button` (optional)
+  * `class` - Extra classes for the side list (optional)
+
+  ## Slots
+
+  * `inner_block` - The side list's items (`table_row_menu_choice`,
+    `table_row_menu_button`, `table_row_menu_link`, `table_row_menu_divider`)
+  """
+  attr :label, :string, required: true
+  attr :icon, :string, default: nil
+  attr :variant, :string, default: "default"
+  attr :class, :string, default: nil
+
+  slot :inner_block, required: true
+
+  def table_row_menu_submenu(assigns) do
+    ~H"""
+    <li role="none" class="relative group/pksub" data-pk-submenu>
+      <button
+        type="button"
+        role="menuitem"
+        aria-haspopup="menu"
+        aria-expanded="false"
+        data-pk-submenu-toggle
+        class={[
+          "flex items-center gap-2 px-3 py-2 rounded-lg text-sm w-full text-left",
+          "hover:bg-base-200 transition-colors cursor-pointer group-data-[open]/pksub:bg-base-200",
+          item_color_class(@variant)
+        ]}
+      >
+        <.icon :if={@icon} name={@icon} class="w-4 h-4 shrink-0 opacity-70" />
+        <span class="flex-1">{@label}</span>
+        <.icon
+          name="hero-chevron-right"
+          class="w-4 h-4 shrink-0 opacity-70 group-data-[flip]/pksub:rotate-180"
+        />
+      </button>
+      <ul
+        role="menu"
+        aria-label={@label}
+        data-pk-submenu-list
+        class={[
+          "hidden absolute left-full top-0 z-10 min-w-[10rem] rounded-box bg-base-100",
+          "border border-base-200 shadow-xl p-1",
+          "group-hover/pksub:block group-has-[:focus-visible]/pksub:block group-data-[open]/pksub:block",
+          "group-data-[flip]/pksub:left-auto group-data-[flip]/pksub:right-full",
+          "group-data-[up]/pksub:top-auto group-data-[up]/pksub:bottom-0",
+          @class
+        ]}
+      >
+        {render_slot(@inner_block)}
+      </ul>
+    </li>
+    """
+  end
+
+  # ---------------------------------------------------------------------------
+  # table_row_menu_choice — one of several values
+  # ---------------------------------------------------------------------------
+
+  @doc """
+  Renders one of several values to choose from (a status), as a
+  `menuitemradio`: a coloured dot, the label, and a ✓ on the current one,
+  which is disabled and `aria-checked="true"`.
+
+  ## Attributes
+
+  * `label` - The value's name (required)
+  * `dot_class` - Classes for the dot, its colour (`"bg-success"`); no dot
+    when nil (optional)
+  * `selected` - The current value (optional, default false)
+  * `disabled` - Disabled although not selected (optional)
+  * `rest` - `phx-click`, `phx-value-*`, `data-confirm`, `id` …
+  """
+  attr :label, :string, required: true
+  attr :dot_class, :any, default: nil
+  attr :selected, :boolean, default: false
+  attr :disabled, :boolean, default: false
+  attr :rest, :global
+
+  def table_row_menu_choice(assigns) do
+    ~H"""
+    <li role="none">
+      <button
+        type="button"
+        role="menuitemradio"
+        aria-checked={to_string(@selected)}
+        disabled={@selected or @disabled}
+        class={[
+          "flex items-center gap-2 px-3 py-2 rounded-lg text-sm w-full text-left text-base-content",
+          "hover:bg-base-200 transition-colors cursor-pointer",
+          "disabled:cursor-default disabled:hover:bg-transparent",
+          if(@disabled and not @selected, do: "disabled:opacity-50")
+        ]}
+        {@rest}
+      >
+        <span
+          :if={@dot_class}
+          class={["inline-block w-2.5 h-2.5 rounded-full shrink-0", @dot_class]}
+          aria-hidden="true"
+        ></span>
+        <span class="flex-1">{@label}</span>
+        <.icon :if={@selected} name="hero-check" class="w-4 h-4 shrink-0 text-primary" />
+      </button>
+    </li>
     """
   end
 
