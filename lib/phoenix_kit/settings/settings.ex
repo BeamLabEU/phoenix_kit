@@ -549,6 +549,22 @@ defmodule PhoenixKit.Settings do
   end
 
   @doc """
+  `get_project_title/0` through the settings cache: the same fallback chain,
+  for code that runs on every render (the admin header, the page title).
+
+  A write on this node drops the cached key, so a change shows on the next
+  render; a write made elsewhere (another node, a console) shows within the
+  cache's TTL.
+  """
+  @spec get_project_title_cached() :: String.t()
+  def get_project_title_cached do
+    case get_setting_cached("project_title") do
+      nil -> PhoenixKit.Config.project_title()
+      value -> value
+    end
+  end
+
+  @doc """
   Resolved site-icon file uuid: the `site_icon_file_uuid` setting, falling
   back to the project logo (`auth_logo_file_uuid`) when unset — the two
   branding images default to each other, so setting either brands both the
@@ -569,13 +585,25 @@ defmodule PhoenixKit.Settings do
   of `get_site_icon_uuid/0`. Returns `""` when neither is set (consumers then
   fall back to the project title text).
 
-  Uncached reads, matching the layout wrappers' existing read strategy (so a
-  logo change shows cluster-wide without a restart).
+  Uncached reads (a logo change shows on every node at once); the admin
+  header reads `get_logo_uuid_cached/0` instead.
   """
   def get_logo_uuid do
     first_present_setting(
       ["auth_logo_file_uuid", "site_icon_file_uuid"],
       &get_setting(&1, "")
+    )
+  end
+
+  @doc """
+  `get_logo_uuid/0` through the settings cache, for the admin header, which
+  renders on every LiveView re-render. A write on this node drops the cached
+  key; a write made elsewhere shows within the cache's TTL.
+  """
+  def get_logo_uuid_cached do
+    first_present_setting(
+      ["auth_logo_file_uuid", "site_icon_file_uuid"],
+      &get_setting_cached(&1, "")
     )
   end
 
