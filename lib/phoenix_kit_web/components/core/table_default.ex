@@ -1133,25 +1133,30 @@ defmodule PhoenixKitWeb.Components.Core.TableDefault do
       phx-target={@target}
       class={["flex items-center gap-2", @class]}
     >
-      <.icon name="hero-magnifying-glass" class="w-4 h-4 text-base-content/50 shrink-0" />
-      <input
-        type="text"
-        name={@name}
-        value={@value}
-        placeholder={@placeholder}
-        phx-change={@on_change}
-        phx-debounce={@debounce}
-        phx-target={@target}
-        class="input input-sm flex-1 min-w-0"
-      />
-      <%!-- Sibling selector: the input (the element LiveView stamps
-           `phx-change-loading` on while the debounced query is in
-           flight) precedes this span, so `.phx-change-loading ~ &`
-           shows the spinner exactly for the round-trip window. --%>
-      <span
-        :if={@loading_indicator}
-        class="hidden [.phx-change-loading~&]:inline-block loading loading-spinner loading-xs shrink-0 text-base-content/50"
-      ></span>
+      <%!-- daisyUI 5's input-with-icon pattern: the field is the label,
+           the magnifier and the spinner sit inside it. --%>
+      <label class="input input-sm flex-1 min-w-0">
+        <.icon name="hero-magnifying-glass" class="w-4 h-4 text-base-content/50 shrink-0" />
+        <input
+          type="text"
+          name={@name}
+          value={@value}
+          placeholder={@placeholder}
+          aria-label={@placeholder}
+          phx-change={@on_change}
+          phx-debounce={@debounce}
+          phx-target={@target}
+          class="grow min-w-0"
+        />
+        <%!-- Sibling selector: the input (the element LiveView stamps
+             `phx-change-loading` on while the debounced query is in
+             flight) precedes this span, so `.phx-change-loading ~ &`
+             shows the spinner exactly for the round-trip window. --%>
+        <span
+          :if={@loading_indicator}
+          class="hidden [.phx-change-loading~&]:inline-block loading loading-spinner loading-xs shrink-0 text-base-content/50"
+        ></span>
+      </label>
     </form>
     """
   end
