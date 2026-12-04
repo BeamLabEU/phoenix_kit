@@ -29911,37 +29911,57 @@ msgstr "Neue Konten starten in der SES-Sandbox (nur verifizierte Empfänger). Da
 msgid "This connection stores the credential. Which connection sends, and the delivery-event pipeline (configuration set, SNS topic, SQS queues), are set in Settings → Emails Transactional. Identities and the sandbox are kept per region: the links open the region chosen above ([SES regions](https://docs.aws.amazon.com/ses/latest/dg/regions.html))."
 msgstr "Diese Verbindung speichert die Zugangsdaten. Welche Verbindung sendet, und die Kette für Zustellereignisse (Configuration Set, SNS-Topic, SQS-Warteschlangen), wird unter Einstellungen → Transaktions-E-Mails festgelegt. Identitäten und die Sandbox gelten pro Region: Die Links öffnen die oben gewählte Region ([SES-Regionen](https://docs.aws.amazon.com/ses/latest/dg/regions.html))."
 
-#: lib/phoenix_kit_web/components/core/integrations_ui.ex:572
+#: lib/phoenix_kit_web/components/core/integrations_ui.ex:820
 #, elixir-autogen, elixir-format
 msgid "IAM user name"
 msgstr "Name des IAM-Benutzers"
 
-#: lib/phoenix_kit_web/components/core/integrations_ui.ex:826
+#: lib/phoenix_kit_web/components/core/integrations_ui.ex:840
 #, elixir-autogen, elixir-format
 msgid "That name is not allowed here: the script uses %{name}."
 msgstr "Dieser Name ist hier nicht erlaubt: Das Skript verwendet %{name}."
 
-#: lib/phoenix_kit_web/components/core/integrations_ui.ex:831
+#: lib/phoenix_kit_web/components/core/integrations_ui.ex:852
 #, elixir-autogen, elixir-format
 msgid "Letters, digits and + = , . @ _ - only, up to 64 characters."
 msgstr "Nur Buchstaben, Ziffern und + = , . @ _ - , höchstens 64 Zeichen."
 
-#: lib/phoenix_kit_web/components/core/integrations_ui.ex:572
+#: lib/phoenix_kit_web/components/core/integrations_ui.ex:857
 #, elixir-autogen, elixir-format
 msgid "Choose the region first"
 msgstr "Wählen Sie zuerst die Region"
 
-#: lib/phoenix_kit_web/components/core/integrations_ui.ex:843
+#: lib/phoenix_kit_web/components/core/integrations_ui.ex:864
 #, elixir-autogen, elixir-format
 msgid "Running the script again is safe: it reuses the user it made and makes a new access key. The earlier key stays active until you delete it in the IAM console."
 msgstr "Das Skript erneut auszuführen ist ungefährlich: Es verwendet den Benutzer weiter, den es angelegt hat, und erzeugt einen neuen Zugriffsschlüssel. Der frühere Schlüssel bleibt aktiv, bis Sie ihn in der IAM-Konsole löschen."
 
-#: lib/phoenix_kit_web/components/core/integrations_ui.ex:848
+#: lib/phoenix_kit_web/components/core/integrations_ui.ex:877
 #, elixir-autogen, elixir-format
 msgid "Running it again also puts the setup policy back over a narrowed running policy."
 msgstr "Bei erneuter Ausführung kommt außerdem die Einrichtungsrichtlinie wieder über eine eingeschränkte Betriebsrichtlinie."
 
-#: lib/phoenix_kit_web/components/core/integrations_ui.ex:854
+#: lib/phoenix_kit_web/components/core/integrations_ui.ex:883
 #, elixir-autogen, elixir-format
 msgid "After Setup Infrastructure has succeeded (Settings → Emails Transactional), run this in CloudShell to replace the setup policy with the running policy:"
 msgstr "Führen Sie nach erfolgreichem Setup Infrastructure (Einstellungen → Transaktions-E-Mails) dies in CloudShell aus, um die Einrichtungsrichtlinie durch die Betriebsrichtlinie zu ersetzen:"
+
+#: lib/phoenix_kit_web/components/core/integrations_ui.ex:869
+#, elixir-autogen, elixir-format
+msgid "If you used another IAM user name before, type it above before running again."
+msgstr "Falls Sie zuvor einen anderen IAM-Benutzernamen verwendet haben, geben Sie ihn oben ein, bevor Sie das Skript erneut ausführen."
+
+#: lib/phoenix_kit_web/components/core/integrations_ui.ex:872
+#, elixir-autogen, elixir-format
+msgid "If AWS says the user does not exist right after creating it, run the script again."
+msgstr "Meldet AWS direkt nach dem Anlegen, dass der Benutzer nicht existiert, führen Sie das Skript erneut aus."
+
+#: lib/phoenix_kit_web/components/core/integrations_ui.ex:962
+#, elixir-autogen, elixir-format
+msgid "No region is chosen yet. Choose the region above and the policy is filled in; until then replace <region> with your AWS region."
+msgstr "Es ist noch keine Region gewählt. Wählen Sie oben die Region, dann wird die Richtlinie ausgefüllt; bis dahin ersetzen Sie <region> durch Ihre AWS-Region."
+
+#: lib/phoenix_kit_web/components/core/integrations_ui.ex:849
+#, elixir-autogen, elixir-format
+msgid "Using %{name}"
+msgstr "Verwendet wird %{name}"

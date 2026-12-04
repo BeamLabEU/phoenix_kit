@@ -122,4 +122,32 @@ defmodule PhoenixKitWeb.Live.Integrations.MyIntegrationFormSesInstructionsTest d
 
     assert ignored.() == before
   end
+
+  test "a connection name typed after the region reaches the server on blur, as its value only",
+       %{conn: conn} do
+    {:ok, view, _html} = live(conn, @new_path)
+    assigns = fn -> :sys.get_state(view.pid).socket.assigns end
+
+    assert has_element?(view, ~s(input#field-name[phx-blur="ses_connection_name_blurred"]))
+
+    view |> element("input#field-name") |> render_blur(%{"value" => "Shop EU"})
+
+    assert assigns.().ses_connection_name == "Shop EU"
+    assert assigns.().new_name == ""
+    assert hd(attribute_of(view, "input#aws-ses-user-name", "value")) =~ ~r/-shop-eu\z/
+
+    render_hook(view, "ses_connection_name_blurred", %{"name" => "x", "secret_key" => "s3cret"})
+    assert assigns.().ses_connection_name == "Shop EU"
+  end
+
+  test "the user name input has the proposed name as placeholder and says which is used when emptied",
+       %{conn: conn} do
+    {:ok, view, _html} = live(conn, @new_path)
+    [proposed] = attribute_of(view, "input#aws-ses-user-name", "value")
+
+    assert attribute_of(view, "input#aws-ses-user-name", "placeholder") == [proposed]
+
+    view |> element(@name_form) |> render_change(%{"user_name" => ""})
+    assert has_element?(view, "#aws-ses-user-name-using", "Using #{proposed}")
+  end
 end

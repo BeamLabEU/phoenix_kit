@@ -9,6 +9,8 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesInstructionsTest do
 
   alias PhoenixKit.AWS.SetupScript
   alias PhoenixKit.Integrations
+  alias PhoenixKit.Test.AwsHttpRecorder
+  alias PhoenixKit.Test.SESCanned
   alias PhoenixKit.Users.Permissions
   alias PhoenixKit.Utils.Routes
 
@@ -390,6 +392,213 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesInstructionsTest do
       refute render(view) =~ @secret
       refute text_of(view, @script) =~ @secret
       refute text_of(view, @script) =~ @key_id
+    end
+  end
+
+  describe "the swap command" do
+    defp seed(name, key_id, region \\ "eu-north-1") do
+      {:ok, %{uuid: uuid}} = Integrations.add_connection("aws_ses", name)
+
+      {:ok, _} =
+        Integrations.save_setup(uuid, %{
+          "access_key" => key_id,
+          "secret_key" => @secret,
+          "aws_region" => region
+        })
+
+      uuid
+    end
+
+    test "on a saved connection finds the user from the saved access key, not from a name",
+         %{conn: conn} do
+      uuid = seed("Shop EU", @key_id)
+      {:ok, view, _html} = live(conn, Routes.path("/admin/settings/integrations/#{uuid}"))
+
+      # The key ID is already in the page (the form shows it), so using it adds
+      # nothing the page did not show; the secret is not there.
+      assert attribute_of(view, ~s(input[name="access_key"]), "value") == [@key_id]
+
+      swap = text_of(view, @swap)
+
+      assert swap =~
+               "USER_NAME=$(aws iam get-access-key-last-used --access-key-id #{@key_id} " <>
+                 "--query UserName --output text) && aws iam put-user-policy"
+
+      assert swap =~ ~s(--user-name "$USER_NAME")
+      refute swap =~ "--user-name \"phoenixkit-ses-"
+      refute render(view) =~ @secret
+
+      # Typing another name for the script does not move the swap: it follows the key.
+      type_user_name(view, "other-name")
+      assert text_of(view, @swap) == swap
+      assert text_of(view, @script) =~ ~s(USER_NAME="other-name")
+    end
+
+    test "on a saved connection whose key ID is not shaped like one names the user",
+         %{conn: conn} do
+      uuid = seed("Shop EU", "not a key; rm -rf ~")
+      {:ok, view, _html} = live(conn, Routes.path("/admin/settings/integrations/#{uuid}"))
+
+      swap = text_of(view, @swap)
+      refute swap =~ "get-access-key-last-used"
+      refute swap =~ "rm -rf"
+      assert swap =~ ~r/--user-name "phoenixkit-ses-.+-shop-eu"/
+    end
+
+    test "on a new connection names the user the script uses", %{conn: conn} do
+      view = open_new(conn)
+      choose_region(view, "eu-north-1")
+      type_user_name(view, "my-user")
+
+      swap = text_of(view, @swap)
+      refute swap =~ "get-access-key-last-used"
+      assert swap =~ ~s(--user-name "my-user")
+    end
+  end
+
+  describe "what is typed survives Create" do
+    test "the IAM user name and the connection name go with the page to the saved connection",
+         %{conn: conn} do
+      AwsHttpRecorder.install(fn request ->
+        SESCanned.answer(request, fn _region -> :sandbox end)
+      end)
+
+      view = open_new(conn)
+
+      view
+      |> element("select#field-aws_region")
+      |> render_change(%{"aws_region" => "eu-west-1", "name" => "Shop EU"})
+
+      type_user_name(view, "my-user")
+
+      view
+      |> element(~s(form[phx-submit="save_form"]))
+      |> render_submit(%{
+        "name" => "Shop EU",
+        "access_key" => @key_id,
+        "secret_key" => @secret,
+        "aws_region" => "eu-west-1"
+      })
+
+      assert_patch(view)
+      assert is_binary(assigns(view).uuid)
+
+      # The same page, now on the saved connection: nothing was forgotten, so a
+      # second run of the script names the user it made.
+      assert assigns(view).ses_user_name == "my-user"
+      assert assigns(view).ses_connection_name == "Shop EU"
+      assert user_name_input(view) == ["my-user"]
+      assert text_of(view, @script) =~ ~s(USER_NAME="my-user")
+    end
+
+    test "an untouched name input leaves the proposed name the one the page had", %{conn: conn} do
+      AwsHttpRecorder.install(fn request ->
+        SESCanned.answer(request, fn _region -> :sandbox end)
+      end)
+
+      view = open_new(conn)
+
+      view
+      |> element("select#field-aws_region")
+      |> render_change(%{"aws_region" => "eu-west-1", "name" => "Shop EU"})
+
+      [before] = user_name_input(view)
+
+      view
+      |> element(~s(form[phx-submit="save_form"]))
+      |> render_submit(%{
+        "name" => "Shop EU",
+        "access_key" => @key_id,
+        "secret_key" => @secret,
+        "aws_region" => "eu-west-1"
+      })
+
+      assert_patch(view)
+      assert user_name_input(view) == [before]
+    end
+  end
+
+  describe "a connection name typed after the region" do
+    test "reaches the server when the input loses focus, as its own value only", %{conn: conn} do
+      view = open_new(conn)
+      choose_region(view, "eu-north-1")
+      [before] = user_name_input(view)
+
+      assert has_element?(view, ~s(input#field-name[phx-blur="ses_connection_name_blurred"]))
+
+      view |> element("input#field-name") |> render_blur(%{"value" => "Shop EU"})
+
+      assert assigns(view).ses_connection_name == "Shop EU"
+      assert assigns(view).new_name == ""
+      [after_blur] = user_name_input(view)
+      assert after_blur =~ ~r/-shop-eu\z/
+      assert after_blur != before
+
+      # The ignored wrapper of the name keeps its id: what is typed is not touched.
+      assert "aws-ses-name-new-new-0" in ids_that_keep_typed_text(view)
+    end
+
+    test "a blur event with other keys reads none of them", %{conn: conn} do
+      view = open_new(conn)
+
+      render_hook(view, "ses_connection_name_blurred", %{
+        "name" => "From a form",
+        "secret_key" => @secret
+      })
+
+      assert assigns(view).ses_connection_name == nil
+
+      refute inspect(:sys.get_state(view.pid), limit: :infinity, printable_limit: :infinity) =~
+               @secret
+    end
+
+    test "a blank value is not remembered, and a saved connection ignores the event",
+         %{conn: conn} do
+      view = open_new(conn)
+      view |> element("input#field-name") |> render_blur(%{"value" => "   "})
+      assert assigns(view).ses_connection_name == nil
+
+      uuid = seed("Saved", @key_id)
+      {:ok, edit, _html} = live(conn, Routes.path("/admin/settings/integrations/#{uuid}"))
+
+      refute has_element?(edit, "input#field-name[phx-blur]")
+      render_hook(edit, "ses_connection_name_blurred", %{"value" => "Other"})
+      assert assigns(edit).ses_connection_name == nil
+    end
+
+    test "other providers' name inputs have no blur event", %{conn: conn} do
+      {:ok, view, _html} = live(conn, @new_path)
+      view |> element(~s(button[phx-value-provider="cloudflare_turnstile"])) |> render_click()
+
+      refute has_element?(view, "input#field-name[phx-blur]")
+    end
+  end
+
+  describe "the user name input shows what is used" do
+    test "the proposed name is its placeholder, and emptying it says which name is used",
+         %{conn: conn} do
+      view = open_new(conn)
+      choose_region(view, "eu-north-1")
+      [proposed] = user_name_input(view)
+
+      assert attribute_of(view, "input#aws-ses-user-name", "placeholder") == [proposed]
+      refute has_element?(view, "#aws-ses-user-name-using")
+
+      type_user_name(view, "")
+      assert has_element?(view, "#aws-ses-user-name-using", "Using #{proposed}")
+    end
+  end
+
+  describe "the policy notice on the by-hand tab" do
+    test "sends the reader to the Region select, not to a save that is not needed", %{conn: conn} do
+      view = open_new(conn)
+      panel = "#integration-setup-instructions-0-way-by_hand-panel"
+
+      assert text_of(view, panel) =~ "Choose the region above"
+      refute text_of(view, panel) =~ "No region is saved"
+
+      choose_region(view, "eu-north-1")
+      refute text_of(view, panel) =~ "Choose the region above"
     end
   end
 end

@@ -21,8 +21,12 @@ defmodule PhoenixKitWeb.Components.Core.SESInstructionsTranslationsTest do
   @replaced [
     "Create an IAM user with the setup policy",
     "Create an IAM user with the sending policy",
+    "In the [IAM console](https://console.aws.amazon.com/iam/home#/users) create a user without console access and add the **setup policy** below to it as an inline policy (Permissions → Add permissions → Create inline policy → JSON)",
+    "In the [IAM console](https://console.aws.amazon.com/iam/home#/users) create a user without console access and add the **sending policy** below to it as an inline policy (Permissions → Add permissions → Create inline policy → JSON)",
     "Create an access key for that user (Security credentials → Create access key) and paste the ID and secret above",
-    "In the [SES console](https://console.aws.amazon.com/ses/home#/identities) verify your domain or sender address — SES refuses to send from unverified identities"
+    "In the [SES console](https://console.aws.amazon.com/ses/home#/identities) verify your domain or sender address — SES refuses to send from unverified identities",
+    "New accounts start in the SES sandbox (verified recipients only) — [request production access](https://docs.aws.amazon.com/ses/latest/dg/request-production-access.html) before real sending",
+    "This connection stores the credential. Which connection sends, and the delivery-event pipeline (configuration set, SNS topic, SQS queues), are set in Settings → Emails Transactional."
   ]
 
   defp read(path), do: File.read!(Path.join(@root, path))
@@ -52,7 +56,13 @@ defmodule PhoenixKitWeb.Components.Core.SESInstructionsTranslationsTest do
       |> read()
       |> between("defp cloudshell_script(assigns)", "defp copy_block(assigns)")
 
-    Enum.uniq(msgids(providers) ++ msgids(panel))
+    # The policies' own notice: the one for pages that have the Region select.
+    notice =
+      "lib/phoenix_kit_web/components/core/integrations_ui.ex"
+      |> read()
+      |> between("def aws_ses_policies(assigns)", "defp policy_document(:setup")
+
+    Enum.uniq(msgids(providers) ++ msgids(panel) ++ msgids(notice))
   end
 
   defp catalogue(path) do
@@ -73,10 +83,13 @@ defmodule PhoenixKitWeb.Components.Core.SESInstructionsTranslationsTest do
   test "the sources have the strings this test is about" do
     ids = source_msgids()
 
-    assert length(ids) >= 19
+    assert length(ids) >= 23
     assert "Choose the region first" in ids
     assert "CloudShell script (recommended)" in ids
     assert "IAM user name" in ids
+    assert "Using %{name}" in ids
+    assert "If you used another IAM user name before, type it above before running again." in ids
+    assert Enum.any?(ids, &String.starts_with?(&1, "No region is chosen yet"))
     assert Enum.any?(ids, &String.contains?(&1, "{console_host}"))
   end
 

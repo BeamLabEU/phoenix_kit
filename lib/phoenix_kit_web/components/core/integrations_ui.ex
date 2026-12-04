@@ -611,6 +611,11 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUI do
 
   attr :user_name, :string, default: "", doc: "what the script's IAM user name input shows"
 
+  attr :user_name_default, :string,
+    default: nil,
+    doc:
+      "the proposed IAM user name: the input's placeholder, and what is used when it is emptied"
+
   attr :user_name_fallback, :string,
     default: nil,
     doc: "the name the script uses because the typed one is not allowed, or `nil`"
@@ -652,6 +657,7 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUI do
             :if={Map.get(section, :policies)}
             policies={section.policies}
             region={@region}
+            choose_region
           />
           <.instruction_ways
             :if={Map.get(section, :ways)}
@@ -663,6 +669,7 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUI do
             script={@script}
             swap={@swap}
             user_name={@user_name}
+            user_name_default={@user_name_default}
             user_name_fallback={@user_name_fallback}
             provision={@provision}
           />
@@ -722,6 +729,7 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUI do
   attr :script, :string, default: nil
   attr :swap, :string, default: nil
   attr :user_name, :string, default: ""
+  attr :user_name_default, :string, default: nil
   attr :user_name_fallback, :string, default: nil
   attr :provision, :any, default: nil
 
@@ -752,6 +760,7 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUI do
             script={@script}
             swap={@swap}
             user_name={@user_name}
+            user_name_default={@user_name_default}
             user_name_fallback={@user_name_fallback}
             provision={@provision}
           />
@@ -759,6 +768,7 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUI do
             :if={Map.get(way, :policies)}
             policies={way.policies}
             region={@region}
+            choose_region
           />
           <.instruction_note :if={Map.get(way, :note)} note={way.note} vars={@vars} />
         </div>
@@ -772,6 +782,7 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUI do
   attr :script, :string, default: nil
   attr :swap, :string, default: nil
   attr :user_name, :string, default: ""
+  attr :user_name_default, :string, default: nil
   attr :user_name_fallback, :string, default: nil
   attr :provision, :any, default: nil
 
@@ -781,6 +792,7 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUI do
       script={@script}
       swap={@swap}
       user_name={@user_name}
+      user_name_default={@user_name_default}
       user_name_fallback={@user_name_fallback}
     />
     """
@@ -796,6 +808,7 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUI do
   attr :script, :string, default: nil
   attr :swap, :string, default: nil
   attr :user_name, :string, default: ""
+  attr :user_name_default, :string, default: nil
   attr :user_name_fallback, :string, default: nil
 
   defp cloudshell_script(assigns) do
@@ -811,6 +824,7 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUI do
             id="aws-ses-user-name"
             name="user_name"
             value={@user_name}
+            placeholder={@user_name_default}
             maxlength="64"
             autocomplete="off"
             spellcheck="false"
@@ -827,6 +841,13 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUI do
             name: @user_name_fallback
           )}
         </p>
+        <p
+          :if={@user_name_default && String.trim(@user_name) == ""}
+          id="aws-ses-user-name-using"
+          class="text-xs text-base-content/60 mt-1"
+        >
+          {gettext("Using %{name}", name: @user_name_default)}
+        </p>
         <p :if={!@user_name_fallback} class="text-xs text-base-content/50 mt-1">
           {gettext("Letters, digits and + = , . @ _ - only, up to 64 characters.")}
         </p>
@@ -842,6 +863,14 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUI do
         <li>
           {gettext(
             "Running the script again is safe: it reuses the user it made and makes a new access key. The earlier key stays active until you delete it in the IAM console."
+          )}
+        </li>
+        <li>
+          {gettext("If you used another IAM user name before, type it above before running again.")}
+        </li>
+        <li>
+          {gettext(
+            "If AWS says the user does not exist right after creating it, run the script again."
           )}
         </li>
         <li :if={@swap}>
@@ -894,6 +923,10 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUI do
   attr :policies, :list, required: true
   attr :region, :string, default: nil
 
+  attr :choose_region, :boolean,
+    default: false,
+    doc: "the page has the Region select: with no region, say to choose it there"
+
   attr :names, :map,
     default: nil,
     doc: "the resource names a finished setup saved (`IamPolicy.names_from_tracking/1`)"
@@ -925,7 +958,12 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUI do
         </summary>
         <div class="px-3 pb-3 space-y-2">
           <p class="text-xs text-base-content/60">{document.hint}</p>
-          <p :if={@region_missing} class="text-xs text-warning">
+          <p :if={@region_missing and @choose_region} class="text-xs text-warning">
+            {gettext(
+              "No region is chosen yet. Choose the region above and the policy is filled in; until then replace <region> with your AWS region."
+            )}
+          </p>
+          <p :if={@region_missing and not @choose_region} class="text-xs text-warning">
             {gettext(
               "No region is saved for this connection yet: replace <region> with your AWS region, or save the connection and copy the policy then."
             )}

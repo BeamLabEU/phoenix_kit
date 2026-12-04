@@ -391,6 +391,14 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
       else: {:noreply, socket}
   end
 
+  # The connection name input lost focus (`phx-blur` of a new Amazon SES form): its
+  # own value only, for the proposed IAM user name.
+  def handle_event("ses_connection_name_blurred", params, socket) do
+    if socket.assigns.selected_provider == "aws_ses",
+      do: {:noreply, SESSetupScriptState.connection_name_blurred(socket, params)},
+      else: {:noreply, socket}
+  end
+
   # The IAM user name input of the CloudShell script (its own `phx-change`).
   def handle_event("ses_user_name_changed", params, socket) do
     if socket.assigns.selected_provider == "aws_ses",

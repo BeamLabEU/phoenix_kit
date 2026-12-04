@@ -154,6 +154,47 @@ defmodule PhoenixKit.AWS.SetupScriptTest do
     end
   end
 
+  describe "default_user_name/2 with names that are not Latin" do
+    test "a part with nothing of [a-z0-9] left is a short hash, not a run of dashes" do
+      names = ["é", "Магазин", "商店", "Μαγαζί", "🙂🙂"]
+
+      parts =
+        for name <- names do
+          user = SetupScript.default_user_name("example.com", name)
+          assert SetupScript.valid_user_name?(user), name
+          assert "phoenixkit-ses-example-com-" <> part = user
+          assert part =~ ~r/\A[0-9a-f]{6}\z/, name
+          part
+        end
+
+      assert length(Enum.uniq(parts)) == length(names)
+
+      # Same text, same hash.
+      assert SetupScript.default_user_name("example.com", "Магазин") ==
+               SetupScript.default_user_name("example.com", "Магазин")
+    end
+
+    test "a part with some Latin letters keeps them, one dash per foreign character" do
+      assert SetupScript.default_user_name("example.com", "Café Zürich") ==
+               "phoenixkit-ses-example-com-caf--z-rich"
+
+      assert SetupScript.default_user_name("example.com", "Shop 商店") ==
+               "phoenixkit-ses-example-com-shop---"
+    end
+
+    test "the host is treated the same way, a blank one is `site`" do
+      assert "phoenixkit-ses-" <> rest = SetupScript.default_user_name("магазин.рф", "main")
+      assert rest =~ ~r/\A[0-9a-f]{6}-main\z/
+
+      assert SetupScript.default_user_name("  ", "main") == "phoenixkit-ses-site-main"
+    end
+
+    test "text that is not valid UTF-8 does not crash the proposal" do
+      user = SetupScript.default_user_name("example.com", <<255, 254, 253>>)
+      assert SetupScript.valid_user_name?(user)
+    end
+  end
+
   describe "running_policy_command/1" do
     test "one line that puts the running policy under the setup policy's name" do
       command =
@@ -166,6 +207,52 @@ defmodule PhoenixKit.AWS.SetupScriptTest do
       [_, document] = Regex.run(~r/--policy-document '(.*)'\z/, command)
       assert JSON.decode!(document) == IamPolicy.running(region: "eu-north-1", names: @names)
       refute document =~ "SetupInfrastructure"
+    end
+
+    test "with the saved access key ID the user is looked up, not guessed from a name" do
+      command =
+        SetupScript.running_policy_command(
+          access_key_id: "AKIAEXAMPLE0123456789",
+          region: "eu-north-1",
+          names: @names
+        )
+
+      refute String.contains?(command, "\n")
+
+      assert command =~
+               "USER_NAME=$(aws iam get-access-key-last-used --access-key-id AKIAEXAMPLE0123456789 " <>
+                 "--query UserName --output text) && aws iam put-user-policy "
+
+      assert command =~ ~s(--user-name "$USER_NAME" --policy-name "phoenixkit-ses-setup")
+      [_, document] = Regex.run(~r/--policy-document '(.*)'\z/, command)
+      assert JSON.decode!(document) == IamPolicy.running(region: "eu-north-1", names: @names)
+    end
+
+    test "an access key ID that is not shaped like one is never put in a command" do
+      for bad <- [
+            "AKIA; rm -rf ~",
+            "akiaexample0123456789",
+            "SHORT",
+            "AKIA$(id)AAAAAAAAAAAA",
+            "",
+            nil
+          ] do
+        refute SetupScript.valid_access_key_id?(bad), inspect(bad)
+
+        command =
+          SetupScript.running_policy_command(
+            access_key_id: bad,
+            user_name: @user,
+            region: "eu-north-1"
+          )
+
+        refute command =~ "get-access-key-last-used"
+        assert command =~ ~s(--user-name "#{@user}")
+
+        assert_raise ArgumentError, fn ->
+          SetupScript.running_policy_command(access_key_id: bad, region: "eu-north-1")
+        end
+      end
     end
 
     test "needs a valid region and user name" do
@@ -190,25 +277,35 @@ defmodule PhoenixKit.AWS.SetupScriptTest do
     @describetag :tmp_dir
     @describetag :bash
 
-    # Answers by environment: STUB_USER (exists), STUB_TAG, STUB_KEYS. Logs each
-    # call (arguments joined by a space) and keeps the policy it was given.
+    # Answers by environment: STUB_USER (yes: exists, denied: AccessDenied),
+    # STUB_TAG, STUB_KEYS, STUB_FAIL_KEY. Logs each call (arguments joined by a
+    # space), the AWS_PAGER it sees and how many bytes it could read from its stdin
+    # (it drains it: a stub that is handed the rest of the script eats it), and
+    # keeps the policy it was given.
     @stub ~S"""
     #!/usr/bin/env bash
+    echo "$(cat | wc -c)" >> "$STUB_DIR/stdin.log"
+    echo "${AWS_PAGER-unset}" >> "$STUB_DIR/pager.log"
     args="$*"
     echo "${args//$'\n'/ }" >> "$STUB_DIR/calls.log"
     case "$1 $2" in
       "iam get-user")
         [ "${STUB_USER:-no}" = "yes" ] && exit 0
+        if [ "${STUB_USER:-no}" = "denied" ]; then echo "An error occurred (AccessDenied)" >&2; exit 254; fi
         echo "An error occurred (NoSuchEntity)" >&2; exit 254 ;;
       "iam list-user-tags") echo "${STUB_TAG:-None}" ;;
-      "iam create-user") ;;
+      "iam get-access-key-last-used") echo "${STUB_OWNER:-owner-user}" ;;
+      "iam create-user")
+        if [ "${STUB_USER:-no}" = "denied" ]; then echo "An error occurred (AccessDenied) when calling CreateUser" >&2; exit 254; fi ;;
       "iam put-user-policy")
         while [ $# -gt 0 ]; do
           if [ "$1" = "--policy-document" ]; then printf '%s' "$2" > "$STUB_DIR/policy.json"; fi
           shift
         done ;;
       "iam list-access-keys") echo "${STUB_KEYS:-0}" ;;
-      "iam create-access-key") printf '%s\t%s\n' "$STUB_KEY_ID" "$STUB_SECRET" ;;
+      "iam create-access-key")
+        if [ -n "${STUB_FAIL_KEY:-}" ]; then echo "An error occurred (LimitExceeded)" >&2; exit 255; fi
+        printf '%s\t%s\n' "$STUB_KEY_ID" "$STUB_SECRET" ;;
       *) echo "unexpected: $*" >&2; exit 99 ;;
     esac
     """
@@ -354,6 +451,96 @@ defmodule PhoenixKit.AWS.SetupScriptTest do
       assert status == 0
       assert output =~ @fake_key_id
       assert "iam create-access-key" in verbs(calls)
+    end
+
+    test "no aws call reads the script: every one is given an empty stdin, and none pages", ctx do
+      {_output, 0, calls} = run(system_script(), ctx)
+
+      # Five calls, each draining its stdin: all of them saw nothing, and the
+      # script went on to its last verb.
+      assert verbs(calls) |> List.last() == "iam create-access-key"
+
+      assert File.read!(Path.join(ctx.dir, "stdin.log")) |> String.split("\n", trim: true) ==
+               List.duplicate("0", length(calls))
+
+      # AWS_PAGER is set, and empty: each call logged an empty line.
+      assert File.read!(Path.join(ctx.dir, "pager.log")) ==
+               String.duplicate("\n", length(calls))
+    end
+
+    test "create-access-key failing inside the pipeline ends the script with no key line", ctx do
+      {output, status, calls} = run(system_script(), ctx, [{"STUB_FAIL_KEY", "1"}])
+
+      assert status != 0
+      refute output =~ "Access Key ID:"
+      refute output =~ @fake_secret
+      assert List.last(verbs(calls)) == "iam create-access-key"
+    end
+
+    test "get-user refused with AccessDenied: stops at create-user's error, no key", ctx do
+      {output, status, calls} = run(system_script(), ctx, [{"STUB_USER", "denied"}])
+
+      assert status != 0
+      assert output =~ "AccessDenied"
+      refute output =~ "Access Key ID:"
+      assert verbs(calls) == ["iam get-user", "iam create-user"]
+    end
+
+    test "an access key count that is not a number stops: no third key from a garbled answer",
+         ctx do
+      for garbled <- ["None", "two", "1.5", "-"] do
+        File.rm(Path.join(ctx.dir, "calls.log"))
+
+        {output, status, calls} =
+          run(system_script(), ctx, [
+            {"STUB_USER", "yes"},
+            {"STUB_TAG", "phoenix_kit"},
+            {"STUB_KEYS", garbled}
+          ])
+
+        assert status == 1, inspect(garbled)
+        refute output =~ "Access Key ID:"
+        refute "iam create-access-key" in verbs(calls)
+      end
+    end
+
+    test "the swap command with a key ID runs: the owner is looked up, then its policy replaced",
+         ctx do
+      command =
+        SetupScript.running_policy_command(
+          access_key_id: "AKIAEXAMPLE0123456789",
+          region: "eu-north-1",
+          names: @names
+        )
+
+      {output, status, calls} = run(command, ctx, [{"STUB_OWNER", "the-owner"}])
+
+      assert {output, status} == {"", 0}
+      assert verbs(calls) == ["iam get-access-key-last-used", "iam put-user-policy"]
+      assert Enum.at(calls, 0) =~ "--access-key-id AKIAEXAMPLE0123456789"
+      assert Enum.at(calls, 1) =~ "--user-name the-owner --policy-name phoenixkit-ses-setup"
+
+      received = ctx.dir |> Path.join("policy.json") |> File.read!() |> JSON.decode!()
+      assert received == IamPolicy.running(region: "eu-north-1", names: @names)
+    end
+
+    test "the swap command stops when the owner cannot be looked up", ctx do
+      command =
+        SetupScript.running_policy_command(
+          access_key_id: "AKIAEXAMPLE0123456789",
+          region: "eu-north-1",
+          names: @names
+        )
+
+      broken =
+        String.replace(File.read!(Path.join(ctx.bin, "aws")), "get-access-key-last-used", "xx")
+
+      File.write!(Path.join(ctx.bin, "aws"), broken)
+
+      {_output, status, calls} = run(command, ctx)
+
+      assert status != 0
+      refute "iam put-user-policy" in verbs(calls)
     end
 
     test "a failing aws call ends the script before a key is made", ctx do

@@ -1,5 +1,7 @@
 bash -s <<'PHOENIXKIT'
 set -euo pipefail
+export AWS_PAGER=""
+aws() { command aws "$@" </dev/null; }
 USER_NAME="phoenixkit-ses-example-com-main"
 POLICY_NAME="phoenixkit-ses-sending"
 if aws iam get-user --user-name "$USER_NAME" >/dev/null 2>&1; then
@@ -32,8 +34,8 @@ aws iam put-user-policy --user-name "$USER_NAME" --policy-name "$POLICY_NAME" \
 }
 POLICY
 )"
-KEYS=$(aws iam list-access-keys --user-name "$USER_NAME" --query 'length(AccessKeyMetadata)')
-if [ "$KEYS" -ge 2 ]; then
+KEYS=$(aws iam list-access-keys --user-name "$USER_NAME" --query 'length(AccessKeyMetadata)' --output text)
+if ! [ "$KEYS" -lt 2 ]; then
   echo "$USER_NAME already has 2 access keys. Delete one: https://console.aws.amazon.com/iam/home#/users/details/$USER_NAME?section=security_credentials"; exit 1
 fi
 aws iam create-access-key --user-name "$USER_NAME" \

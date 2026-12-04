@@ -29921,37 +29921,57 @@ msgstr "Uued kontod alustavad SES-i liivakastis (ainult kinnitatud saajad). [Kon
 msgid "This connection stores the credential. Which connection sends, and the delivery-event pipeline (configuration set, SNS topic, SQS queues), are set in Settings → Emails Transactional. Identities and the sandbox are kept per region: the links open the region chosen above ([SES regions](https://docs.aws.amazon.com/ses/latest/dg/regions.html))."
 msgstr "See ühendus hoiab võtit. See, milline ühendus saadab, ja kohaletoimetamise sündmuste ahel (konfiguratsioonikomplekt, SNS-i teema, SQS-i järjekorrad) määratakse lehel Seaded → Tehingukirjad. Identiteedid ja liivakast on piirkonnapõhised: lingid avavad ülal valitud piirkonna ([SES-i piirkonnad](https://docs.aws.amazon.com/ses/latest/dg/regions.html))."
 
-#: lib/phoenix_kit_web/components/core/integrations_ui.ex:572
+#: lib/phoenix_kit_web/components/core/integrations_ui.ex:820
 #, elixir-autogen, elixir-format
 msgid "IAM user name"
 msgstr "IAM-kasutaja nimi"
 
-#: lib/phoenix_kit_web/components/core/integrations_ui.ex:826
+#: lib/phoenix_kit_web/components/core/integrations_ui.ex:840
 #, elixir-autogen, elixir-format
 msgid "That name is not allowed here: the script uses %{name}."
 msgstr "See nimi pole siin lubatud: skript kasutab nime %{name}."
 
-#: lib/phoenix_kit_web/components/core/integrations_ui.ex:831
+#: lib/phoenix_kit_web/components/core/integrations_ui.ex:852
 #, elixir-autogen, elixir-format
 msgid "Letters, digits and + = , . @ _ - only, up to 64 characters."
 msgstr "Ainult tähed, numbrid ning + = , . @ _ - , kuni 64 märki."
 
-#: lib/phoenix_kit_web/components/core/integrations_ui.ex:572
+#: lib/phoenix_kit_web/components/core/integrations_ui.ex:857
 #, elixir-autogen, elixir-format
 msgid "Choose the region first"
 msgstr "Vali kõigepealt piirkond"
 
-#: lib/phoenix_kit_web/components/core/integrations_ui.ex:843
+#: lib/phoenix_kit_web/components/core/integrations_ui.ex:864
 #, elixir-autogen, elixir-format
 msgid "Running the script again is safe: it reuses the user it made and makes a new access key. The earlier key stays active until you delete it in the IAM console."
 msgstr "Skripti uuesti käivitamine on ohutu: see kasutab uuesti loodud kasutajat ja teeb uue pääsuvõtme. Varasem võti jääb aktiivseks, kuni kustutad selle IAM-konsoolis."
 
-#: lib/phoenix_kit_web/components/core/integrations_ui.ex:848
+#: lib/phoenix_kit_web/components/core/integrations_ui.ex:877
 #, elixir-autogen, elixir-format
 msgid "Running it again also puts the setup policy back over a narrowed running policy."
 msgstr "Uuesti käivitamine paneb ka seadistuspoliitika tagasi kitsendatud tööpoliitika peale."
 
-#: lib/phoenix_kit_web/components/core/integrations_ui.ex:854
+#: lib/phoenix_kit_web/components/core/integrations_ui.ex:883
 #, elixir-autogen, elixir-format
 msgid "After Setup Infrastructure has succeeded (Settings → Emails Transactional), run this in CloudShell to replace the setup policy with the running policy:"
 msgstr "Kui Loo taristu on õnnestunud (Seaded → Tehingukirjad), käivita see CloudShellis, et asendada seadistuspoliitika tööpoliitikaga:"
+
+#: lib/phoenix_kit_web/components/core/integrations_ui.ex:869
+#, elixir-autogen, elixir-format
+msgid "If you used another IAM user name before, type it above before running again."
+msgstr "Kui kasutasid varem teist IAM-kasutaja nime, sisesta see ülal enne uuesti käivitamist."
+
+#: lib/phoenix_kit_web/components/core/integrations_ui.ex:872
+#, elixir-autogen, elixir-format
+msgid "If AWS says the user does not exist right after creating it, run the script again."
+msgstr "Kui AWS ütleb kohe pärast loomist, et kasutajat pole, käivita skript uuesti."
+
+#: lib/phoenix_kit_web/components/core/integrations_ui.ex:962
+#, elixir-autogen, elixir-format
+msgid "No region is chosen yet. Choose the region above and the policy is filled in; until then replace <region> with your AWS region."
+msgstr "Piirkonda pole veel valitud. Vali ülal piirkond ja poliitika täidetakse; seni asenda <region> oma AWS-i piirkonnaga."
+
+#: lib/phoenix_kit_web/components/core/integrations_ui.ex:849
+#, elixir-autogen, elixir-format
+msgid "Using %{name}"
+msgstr "Kasutatakse nime %{name}"

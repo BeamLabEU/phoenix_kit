@@ -9,11 +9,13 @@ defmodule PhoenixKitWeb.Live.Integrations.SESSetupScriptState do
       input, as typed, or `nil` while they have not touched it (the input then
       shows the proposed name). Only `user_name_changed/2` sets it. It is not a
       secret, so it is rendered back, which keeps it through every re-render.
-    * `:ses_connection_name` - the connection name a region change carried on a
-      new connection, for the proposed IAM user name (a new form does not tell
-      the server the name as it is typed).
+    * `:ses_connection_name` - the connection name a new connection's form told the
+      server (a region change carries it, and so does leaving the name input), for
+      the proposed IAM user name: a new form does not tell the server the name as
+      it is typed. Neither assign is reset by `init/1` once set, so both survive
+      the page moving from the new form to the saved connection after Create.
 
-  `instructions_attrs/5` turns them, the region and the scope into the attributes
+  `instructions_attrs/6` turns them, the region and the scope into the attributes
   `IntegrationsUI.setup_instructions/1` takes for the script. The IAM user name
   used is the typed one only when `PhoenixKit.AWS.SetupScript.valid_user_name?/1`
   accepts it, the proposed one otherwise; the script is not made without a valid
@@ -32,13 +34,19 @@ defmodule PhoenixKitWeb.Live.Integrations.SESSetupScriptState do
   # More than any name is worth: a typed value is kept as it is, so it is bounded.
   @max_typed 200
 
-  @doc "Starts the state: nothing typed, no connection name remembered."
+  @doc """
+  Starts the state: nothing typed, no connection name remembered. A form that
+  already has the state keeps it (`handle_params` runs again when Create moves the
+  page to the saved connection, and what the reader typed must go with them).
+  """
   @spec init(socket()) :: socket()
   def init(socket) do
     socket
-    |> assign(:ses_user_name, nil)
-    |> assign(:ses_connection_name, nil)
+    |> keep(:ses_user_name)
+    |> keep(:ses_connection_name)
   end
+
+  defp keep(socket, key), do: assign(socket, key, Map.get(socket.assigns, key))
 
   @doc "The IAM user name input changed. Only `user_name` is read from `params`."
   @spec user_name_changed(socket(), map()) :: socket()
@@ -48,9 +56,10 @@ defmodule PhoenixKitWeb.Live.Integrations.SESSetupScriptState do
   def user_name_changed(socket, _params), do: socket
 
   @doc """
-  The region select changed: on a new connection (no saved name), remember the connection name
-  the event carried (the event is the whole form; nothing else of it is read), so
-  the proposed IAM user name follows it. Only a name is taken, never a blank.
+  The region select changed: on a new connection (no saved name), remember the
+  connection name the event carried (the event is the whole form; nothing else of
+  it is read), so the proposed IAM user name follows it. Only a name is taken,
+  never a blank.
   """
   @spec remember_connection_name(socket(), map()) :: socket()
   def remember_connection_name(%{assigns: %{name: nil}} = socket, %{"name" => name})
@@ -62,6 +71,17 @@ defmodule PhoenixKitWeb.Live.Integrations.SESSetupScriptState do
   end
 
   def remember_connection_name(socket, _params), do: socket
+
+  @doc """
+  The connection name input lost focus on a new connection. The event is the
+  input's own `value` and nothing else (`phx-blur` on an input sends that
+  element's value, not the form), and only that key is read.
+  """
+  @spec connection_name_blurred(socket(), map()) :: socket()
+  def connection_name_blurred(socket, %{"value" => name}),
+    do: remember_connection_name(socket, %{"name" => name})
+
+  def connection_name_blurred(socket, _params), do: socket
 
   @doc """
   The connection name the proposed IAM user name is made from: the saved one, else
@@ -76,7 +96,13 @@ defmodule PhoenixKitWeb.Live.Integrations.SESSetupScriptState do
   The attributes of `setup_instructions/1` for the script of `provider`: the script
   itself (`nil` while a system connection has no valid region), the command that
   swaps the setup policy for the running one (system only), what the name input
-  shows and, when the typed name is not allowed, the name used instead.
+  shows, the proposed name (its placeholder) and, when the typed name is not
+  allowed, the name used instead.
+
+  `saved_key_id` is the Access Key ID the saved connection holds, `nil` on a new
+  one. With it (and a valid region) the swap command finds the IAM user from the
+  key, so it reaches the right user whatever name the script was run with; without
+  it the command names the user the script uses.
 
   Any provider but Amazon SES: no attributes.
   """
@@ -85,22 +111,24 @@ defmodule PhoenixKitWeb.Live.Integrations.SESSetupScriptState do
           :system | :personal,
           String.t() | nil,
           String.t() | nil,
+          String.t() | nil,
           String.t() | nil
         ) :: keyword()
-  def instructions_attrs(%{key: "aws_ses"}, scope, region, connection_name, typed) do
+  def instructions_attrs(%{key: "aws_ses"}, scope, region, connection_name, typed, saved_key_id) do
     default = SetupScript.default_user_name(site_host(), connection_name)
     used = SetupScript.user_name(typed, default)
-    opts = [user_name: used, region: region]
 
     [
-      script: script(scope, opts),
-      swap: if(scope == :system and Region.valid?(region), do: swap(opts)),
+      script: script(scope, user_name: used, region: region),
+      swap: swap(scope, region, used, saved_key_id),
       user_name: typed || default,
+      user_name_default: default,
       user_name_fallback: fallback(typed, used)
     ]
   end
 
-  def instructions_attrs(_provider, _scope, _region, _connection_name, _typed), do: []
+  def instructions_attrs(_provider, _scope, _region, _connection_name, _typed, _saved_key_id),
+    do: []
 
   defp script(:system, opts) do
     if Region.valid?(opts[:region]), do: SetupScript.cloudshell(:system, opts)
@@ -108,7 +136,18 @@ defmodule PhoenixKitWeb.Live.Integrations.SESSetupScriptState do
 
   defp script(:personal, opts), do: SetupScript.cloudshell(:personal, opts)
 
-  defp swap(opts), do: SetupScript.running_policy_command(opts)
+  defp swap(:system, region, used, saved_key_id) do
+    if Region.valid?(region) do
+      who =
+        if SetupScript.valid_access_key_id?(saved_key_id),
+          do: [access_key_id: saved_key_id],
+          else: [user_name: used]
+
+      SetupScript.running_policy_command([region: region] ++ who)
+    end
+  end
+
+  defp swap(:personal, _region, _used, _saved_key_id), do: nil
 
   # The typed name was refused (not blank, not allowed): say which one is used.
   defp fallback(typed, used) when is_binary(typed) do

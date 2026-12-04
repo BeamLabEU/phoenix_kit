@@ -19,13 +19,17 @@ defmodule PhoenixKit.AWS.SetupScript do
 
   The script is run by `bash -s` with its text on stdin, so `set -e` and
   `exit 1` end that child shell and not the CloudShell session, and the message
-  stays on screen. It has no TAB characters (a pasted TAB triggers completion).
+  stays on screen. Its stdin is the script itself, so it defines `aws` as a
+  function that gives every call `/dev/null` as its input (a call that read stdin
+  would swallow the rest of the script) and sets `AWS_PAGER` empty (no pager). It
+  has no TAB characters (a pasted TAB triggers completion).
   """
 
   alias PhoenixKit.AWS.IamPolicy
   alias PhoenixKit.AWS.Region
 
   @user_name_pattern ~r/^[A-Za-z0-9+=,.@_-]{1,64}\z/
+  @access_key_id_pattern ~r/^[A-Z0-9]{16,128}\z/
   @max_user_name 64
   @default_connection "main"
   @default_host "site"
@@ -44,11 +48,20 @@ defmodule PhoenixKit.AWS.SetupScript do
   def valid_user_name?(name) when is_binary(name), do: Regex.match?(@user_name_pattern, name)
   def valid_user_name?(_name), do: false
 
+  @doc "Whether `id` is shaped like an AWS access key ID (what `running_policy_command/1` may put in a command)."
+  @spec valid_access_key_id?(term()) :: boolean()
+  def valid_access_key_id?(id) when is_binary(id), do: Regex.match?(@access_key_id_pattern, id)
+  def valid_access_key_id?(_id), do: false
+
   @doc """
   The name proposed for the IAM user: `phoenixkit-ses-<site host>-<connection name>`,
   lower case, every character outside `[a-z0-9+=,.@_-]` turned into `-` (the dots
   of the host too, for a readable name), cut to 64 characters. One user per
   connection, so two connections of a site do not overwrite each other's policy.
+
+  A part with nothing of `[a-z0-9]` left (a name in Cyrillic or Chinese would be
+  all dashes) is replaced by six characters of the hash of the text, so two such
+  names do not become one. A blank part is `site` (host) or `main` (connection).
 
       iex> PhoenixKit.AWS.SetupScript.default_user_name("example.com", "Main")
       "phoenixkit-ses-example-com-main"
@@ -57,13 +70,28 @@ defmodule PhoenixKit.AWS.SetupScript do
   """
   @spec default_user_name(term(), term()) :: String.t()
   def default_user_name(site_host, connection_name) do
-    host = site_host |> text(@default_host) |> String.replace(".", "-")
+    host = part(site_host, @default_host, &String.replace(&1, ".", "-"))
+    connection = part(connection_name, @default_connection, & &1)
 
-    ["phoenixkit-ses", host, text(connection_name, @default_connection)]
-    |> Enum.map_join("-", &String.downcase/1)
-    |> String.replace(~r/[^a-z0-9+=,.@_-]/, "-")
+    "phoenixkit-ses-#{host}-#{connection}"
     |> String.slice(0, @max_user_name)
   end
+
+  defp part(value, default, prepare) do
+    case text(value, default) do
+      ^default ->
+        default
+
+      text ->
+        cleaned = if String.valid?(text), do: clean(prepare.(text)), else: ""
+        if cleaned =~ ~r/[a-z0-9]/, do: cleaned, else: short_hash(text)
+    end
+  end
+
+  defp clean(text), do: text |> String.downcase() |> String.replace(~r/[^a-z0-9+=,.@_-]/u, "-")
+
+  defp short_hash(text),
+    do: :sha256 |> :crypto.hash(text) |> Base.encode16(case: :lower) |> binary_part(0, 6)
 
   @doc """
   The user name to use: `typed` when it is allowed (surrounding blanks removed),
@@ -102,12 +130,18 @@ defmodule PhoenixKit.AWS.SetupScript do
   The command that replaces the setup policy of the user with the running policy
   (`PhoenixKit.AWS.IamPolicy.running/1`), on one line, to run once Setup
   Infrastructure has succeeded. It writes the same policy name `cloudshell(:system, _)`
-  does, so the setup policy is replaced, not added to. Options: `:user_name`,
-  `:region` and `:names`, as above.
+  does, so the setup policy is replaced, not added to.
+
+  Options: `:region` and `:names` as for `cloudshell/2`, and the user, by either:
+
+    * `:access_key_id` - the connection's saved key (`valid_access_key_id?/1`). The
+      command asks AWS which user owns it (`get-access-key-last-used`), so it
+      reaches the right user whatever name the script was run with. An ID that is
+      not shaped like one is not used.
+    * `:user_name` - the name the script was (or will be) run with.
   """
   @spec running_policy_command(keyword()) :: String.t()
   def running_policy_command(opts) do
-    user_name = fetch_user_name!(opts)
     region = fetch_region!(opts)
 
     document =
@@ -117,8 +151,25 @@ defmodule PhoenixKit.AWS.SetupScript do
       |> String.split("\n")
       |> Enum.map_join(&String.trim/1)
 
-    ~s(aws iam put-user-policy --user-name "#{user_name}" --policy-name "#{policy_name(:system)}" ) <>
+    {lookup, user} = swap_user(opts)
+
+    lookup <>
+      ~s(aws iam put-user-policy --user-name #{user} --policy-name "#{policy_name(:system)}" ) <>
       "--policy-document #{single_quote(document)}"
+  end
+
+  defp swap_user(opts) do
+    key_id = Keyword.get(opts, :access_key_id)
+
+    if valid_access_key_id?(key_id) do
+      lookup =
+        "USER_NAME=$(aws iam get-access-key-last-used --access-key-id #{key_id} " <>
+          "--query UserName --output text) && "
+
+      {lookup, ~s("$USER_NAME")}
+    else
+      {"", ~s("#{fetch_user_name!(opts)}")}
+    end
   end
 
   # --- text -------------------------------------------------------------------
@@ -127,6 +178,8 @@ defmodule PhoenixKit.AWS.SetupScript do
     """
     bash -s <<'PHOENIXKIT'
     set -euo pipefail
+    export AWS_PAGER=""
+    aws() { command aws "$@" </dev/null; }
     USER_NAME="#{user_name}"
     POLICY_NAME="#{policy_name}"
     """ <> head_body()
@@ -152,8 +205,8 @@ defmodule PhoenixKit.AWS.SetupScript do
     ~S"""
     POLICY
     )"
-    KEYS=$(aws iam list-access-keys --user-name "$USER_NAME" --query 'length(AccessKeyMetadata)')
-    if [ "$KEYS" -ge 2 ]; then
+    KEYS=$(aws iam list-access-keys --user-name "$USER_NAME" --query 'length(AccessKeyMetadata)' --output text)
+    if ! [ "$KEYS" -lt 2 ]; then
       echo "$USER_NAME already has 2 access keys. Delete one: https://console.aws.amazon.com/iam/home#/users/details/$USER_NAME?section=security_credentials"; exit 1
     fi
     aws iam create-access-key --user-name "$USER_NAME" \

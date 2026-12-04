@@ -200,6 +200,9 @@
                 value={@name || @new_name}
                 label={gettext("Connection Name")}
                 placeholder={gettext("e.g. Main, Personal, My Company Drive")}
+                phx-blur={
+                  (@provider.key == "aws_ses" and @name == nil) && "ses_connection_name_blurred"
+                }
                 required
               />
             </div>
@@ -474,7 +477,8 @@
           :system,
           @aws_region,
           SESSetupScriptState.connection_name(@name, @new_name, @ses_connection_name),
-          @ses_user_name
+          @ses_user_name,
+          @data["access_key"]
         )}
       />
 

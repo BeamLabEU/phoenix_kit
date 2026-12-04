@@ -89,7 +89,17 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUIInstructionsTest do
         )
 
       assert html =~ "arn:aws:sqs:&lt;region&gt;:*:"
+      # The forms have the Region select: the reader is sent there.
+      assert html =~ "Choose the region above"
+      refute html =~ "No region is saved"
+    end
+
+    test "the policies on their own, with no region select to point at, keep the saved-region advice" do
+      html =
+        render_component(&IntegrationsUI.aws_ses_policies/1, policies: [:setup], region: nil)
+
       assert html =~ "No region is saved"
+      refute html =~ "Choose the region above"
     end
 
     test "the instructions name no permission that nothing calls" do
@@ -350,6 +360,55 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUIInstructionsTest do
 
       refute html =~ "aws-ses-cloudshell"
       refute html =~ ~s(role="tab")
+    end
+  end
+
+  describe "the ways of every provider" do
+    alias PhoenixKit.Integrations.Providers
+
+    test "no two ways kept for a surface share a key (the key makes the tab's DOM id)" do
+      for provider <- Providers.all(), scope <- [:system, :personal] do
+        for %{ways: ways} <- Providers.instructions_for(provider, scope) do
+          keys = Enum.map(ways, & &1.key)
+          assert keys == Enum.uniq(keys), "#{provider.key} #{scope}: #{inspect(keys)}"
+        end
+      end
+    end
+  end
+
+  describe "the user name input" do
+    alias PhoenixKit.Integrations.Providers
+
+    defp name_panel(opts) do
+      (&IntegrationsUI.setup_instructions/1)
+      |> render_component(
+        Keyword.merge(
+          [
+            provider: Providers.get("aws_ses"),
+            scope: :system,
+            region: "eu-north-1",
+            script: "echo"
+          ],
+          opts
+        )
+      )
+      |> LazyHTML.from_fragment()
+    end
+
+    test "has the proposed name as its placeholder" do
+      doc = name_panel(user_name: "mine", user_name_default: "phoenixkit-ses-x-main")
+
+      assert LazyHTML.query(doc, "input#aws-ses-user-name") |> LazyHTML.attribute("placeholder") ==
+               ["phoenixkit-ses-x-main"]
+
+      assert LazyHTML.query(doc, "#aws-ses-user-name-using") |> Enum.count() == 0
+    end
+
+    test "says which name is used when it is emptied" do
+      doc = name_panel(user_name: "  ", user_name_default: "phoenixkit-ses-x-main")
+
+      assert LazyHTML.query(doc, "#aws-ses-user-name-using") |> LazyHTML.text() =~
+               "Using phoenixkit-ses-x-main"
     end
   end
 end
