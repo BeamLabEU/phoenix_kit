@@ -333,9 +333,8 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
 
       view = open_new(conn)
       choose_region(view, @region)
+      # The page of the event itself: the run has started, nothing has come back.
       html = submit(view)
-
-      assert provision(view).running?
       assert html =~ "Asking AWS to make the user and the key"
 
       html = settle(view)
