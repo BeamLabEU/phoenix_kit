@@ -335,7 +335,7 @@ defmodule PhoenixKitWeb.Components.Core.SESProvision do
           {gettext("Open the user's access keys")}
         </a>
         <span :if={@code == :root_key} id="aws-ses-provision-root-key">
-          {gettext("The site did not use it. Delete this root access key in the AWS console.")}
+          {gettext("The site made no change with it. Delete this root access key in the AWS console.")}
           <a
             id="aws-ses-provision-root-key-link"
             href={@root_credentials}

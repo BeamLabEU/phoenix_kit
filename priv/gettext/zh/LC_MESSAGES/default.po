@@ -30199,8 +30199,8 @@ msgstr "临时管理员密钥只能设置 SES 区域列表中的区域。对于�
 
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:338
 #, elixir-autogen, elixir-format
-msgid "The site did not use it. Delete this root access key in the AWS console."
-msgstr "站点没有使用它。请在 AWS 控制台中删除此 root 访问密钥。"
+msgid "The site made no change with it. Delete this root access key in the AWS console."
+msgstr "站点未使用它做任何更改。请在 AWS 控制台中删除此 root 访问密钥。"
 
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:346
 #, elixir-autogen, elixir-format

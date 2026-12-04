@@ -30183,8 +30183,8 @@ msgstr "Der temporäre Admin-Schlüssel kann nur die Regionen der SES-Regionslis
 
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:338
 #, elixir-autogen, elixir-format
-msgid "The site did not use it. Delete this root access key in the AWS console."
-msgstr "Die Website hat ihn nicht verwendet. Löschen Sie diesen Root-Zugriffsschlüssel in der AWS-Konsole."
+msgid "The site made no change with it. Delete this root access key in the AWS console."
+msgstr "Die Website hat damit nichts geändert. Löschen Sie diesen Root-Zugriffsschlüssel in der AWS-Konsole."
 
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:346
 #, elixir-autogen, elixir-format

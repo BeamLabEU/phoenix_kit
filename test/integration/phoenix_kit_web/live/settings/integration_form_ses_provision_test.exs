@@ -583,7 +583,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
       assert actions(requests()) == ["GetCallerIdentity"]
       assert ses_connections() == []
 
-      # The site did not use it, and it is the root key that is to go: not a "temporary
+      # The site made no change with it, and it is the root key that is to go: not a "temporary
       # admin key" the form could have made.
       assert text_of(view, "#aws-ses-provision-root-key") =~ "Delete this root access key"
 

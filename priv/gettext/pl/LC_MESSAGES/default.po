@@ -30271,8 +30271,8 @@ msgstr "Tymczasowy klucz administratora może skonfigurować tylko regiony z lis
 
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:338
 #, elixir-autogen, elixir-format
-msgid "The site did not use it. Delete this root access key in the AWS console."
-msgstr "Witryna go nie użyła. Usuń ten klucz dostępu root w konsoli AWS."
+msgid "The site made no change with it. Delete this root access key in the AWS console."
+msgstr "Witryna nie wprowadziła z jej użyciem żadnych zmian. Usuń ten klucz dostępu root w konsoli AWS."
 
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:346
 #, elixir-autogen, elixir-format

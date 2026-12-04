@@ -30193,8 +30193,8 @@ msgstr "Ajutine administraatori võti saab seadistada ainult SES-i piirkondade l
 
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:338
 #, elixir-autogen, elixir-format
-msgid "The site did not use it. Delete this root access key in the AWS console."
-msgstr "Sait ei kasutanud seda. Kustuta see juurkasutaja juurdepääsuvõti AWS-i konsoolis."
+msgid "The site made no change with it. Delete this root access key in the AWS console."
+msgstr "Sait ei teinud sellega ühtegi muudatust. Kustuta see juurkasutaja juurdepääsuvõti AWS-i konsoolis."
 
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:346
 #, elixir-autogen, elixir-format

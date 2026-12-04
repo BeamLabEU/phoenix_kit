@@ -30183,8 +30183,8 @@ msgstr "La clé d'administrateur temporaire ne peut configurer que les régions 
 
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:338
 #, elixir-autogen, elixir-format
-msgid "The site did not use it. Delete this root access key in the AWS console."
-msgstr "Le site ne l'a pas utilisée. Supprimez cette clé d'accès root dans la console AWS."
+msgid "The site made no change with it. Delete this root access key in the AWS console."
+msgstr "Le site n'a effectué aucune modification avec elle. Supprimez cette clé d'accès root dans la console AWS."
 
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:346
 #, elixir-autogen, elixir-format

@@ -30163,7 +30163,7 @@ msgstr ""
 
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:338
 #, elixir-autogen, elixir-format
-msgid "The site did not use it. Delete this root access key in the AWS console."
+msgid "The site made no change with it. Delete this root access key in the AWS console."
 msgstr ""
 
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:346

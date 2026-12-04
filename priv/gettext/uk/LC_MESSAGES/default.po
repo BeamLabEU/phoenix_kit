@@ -30265,8 +30265,8 @@ msgstr "Тимчасовий ключ адміністратора може на
 
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:338
 #, elixir-autogen, elixir-format
-msgid "The site did not use it. Delete this root access key in the AWS console."
-msgstr "Сайт його не використовував. Видаліть цей ключ доступу root у консолі AWS."
+msgid "The site made no change with it. Delete this root access key in the AWS console."
+msgstr "Сайт не вніс з його допомогою жодних змін. Видаліть цей ключ доступу root у консолі AWS."
 
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:346
 #, elixir-autogen, elixir-format

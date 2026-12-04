@@ -214,10 +214,12 @@ defmodule PhoenixKitWeb.Live.Integrations.SESProvisionStateTest do
       |> Enum.join("\n")
     end
 
-    test "print nothing: no IO, dbg, display or telemetry call" do
+    test "print nothing: no IO, dbg, display, logger-backend or telemetry call" do
       for path <- @sources do
         refute code(path) =~ ~r/\bIO\.(inspect|puts|write|binwrite|warn|binputs)\b/, path
         refute code(path) =~ ~r/\bdbg\(/, path
+        refute code(path) =~ ~r/Kernel\.inspect/, path
+        refute code(path) =~ ~r/:logger\./, path
         refute code(path) =~ ~r/:erlang\.display|:io\.format|:io\.put_chars/, path
         refute code(path) =~ ~r/:telemetry\.execute/, path
       end
@@ -225,26 +227,19 @@ defmodule PhoenixKitWeb.Live.Integrations.SESProvisionStateTest do
 
     # The one place that formats a value is the log line that names an exception's
     # module. A secret held in a struct, a param or an exception's message never goes
-    # through `inspect`.
+    # through `inspect`. Logger calls are counted, so one that spans lines is counted too.
     test "inspect and Logger are used in one place, for the module of an exception" do
       for path <- @sources do
         inspects = Regex.scan(~r/(?<![A-Za-z_.])inspect\([^)]*\)/, code(path))
-        loggers = Regex.scan(~r/Logger\.[a-z_]+\(.*\)/, code(path))
+        loggers = Regex.scan(~r/Logger\.\w+\(/, code(path))
 
-        allowed =
+        {inspects_allowed, loggers_allowed} =
           if path == "lib/phoenix_kit_web/live/integrations/ses_provision_state.ex",
-            do: {
-              [["inspect(error.__struct__)"]],
-              [
-                [
-                  ~S|Logger.warning("SES provisioning could not start: #{inspect(error.__struct__)}")|
-                ],
-                [~S|Logger.warning("SES provisioning could not start")|]
-              ]
-            },
-            else: {[], []}
+            do: {[["inspect(error.__struct__)"]], 2},
+            else: {[], 0}
 
-        assert {inspects, loggers} == allowed, path
+        assert inspects == inspects_allowed, path
+        assert length(loggers) == loggers_allowed, path
       end
     end
   end
