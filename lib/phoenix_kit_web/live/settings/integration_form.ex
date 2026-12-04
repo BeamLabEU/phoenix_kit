@@ -15,7 +15,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
       validation_note_style: 1,
       connection_usage: 1,
       integration_error: 1,
-      aws_ses_policies: 1
+      setup_instructions: 1
     ]
 
   import PhoenixKitWeb.Components.Core.SESRegionCheck,
@@ -877,32 +877,6 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
 
       "http://localhost:4000#{path}"
     end
-  end
-
-  # Simple inline markdown: **bold**, [links](url), `code`, and {variables}
-  defp render_markdown_inline(text, vars) do
-    text
-    |> replace_vars(vars)
-    |> String.replace(~r/`(.+?)`/, "<code class=\"bg-base-300 px-1 rounded text-xs\">\\1</code>")
-    |> String.replace(~r/\*\*(.+?)\*\*/, "<strong>\\1</strong>")
-    |> String.replace(~r/\[(.+?)\]\((.+?)\)/, "<a href=\"\\2\" target=\"_blank\">\\1</a>")
-  end
-
-  defp replace_vars(text, vars) do
-    Enum.reduce(vars, text, fn {key, value}, acc ->
-      # `to_string/1` guards against non-binary `value` reaching
-      # `safe_to_string/1`, which would crash. Current callers pass
-      # strings only (`%{"redirect_uri" => ...}`), but a future
-      # caller stuffing an integer port or atom in shouldn't 500
-      # the instructions panel.
-      escaped =
-        (value || "")
-        |> to_string()
-        |> Phoenix.HTML.html_escape()
-        |> Phoenix.HTML.safe_to_string()
-
-      String.replace(acc, "{#{key}}", escaped)
-    end)
   end
 
   defp has_setup_credentials?(data, provider) do

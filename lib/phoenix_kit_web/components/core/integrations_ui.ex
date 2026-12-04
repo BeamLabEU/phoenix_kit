@@ -577,6 +577,7 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUI do
   during first-time setup. `scope` picks the sections meant for that surface
   (`Providers.instructions_for/2`).
   """
+  attr :id, :string, default: nil
   attr :provider, :map, required: true
   attr :scope, :atom, default: :personal, values: [:system, :personal]
   attr :redirect_uri, :string, default: nil
@@ -593,6 +594,7 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUI do
     ~H"""
     <details
       :if={@sections != []}
+      id={@id}
       class="card bg-base-200/50"
       open={@open}
       phx-mounted={Phoenix.LiveView.JS.ignore_attributes(["open"])}
