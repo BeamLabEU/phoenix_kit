@@ -18,6 +18,9 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
       aws_ses_policies: 1
     ]
 
+  import PhoenixKitWeb.Components.Core.SESRegionCheck,
+    only: [check_button: 1, region_check: 1, region_field: 4, typed_value: 4]
+
   require Logger
 
   alias PhoenixKit.Integrations
@@ -31,6 +34,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
   alias PhoenixKit.Utils.Routes
   alias PhoenixKitWeb.Actor
   alias PhoenixKitWeb.Components.Core.IntegrationsUI
+  alias PhoenixKitWeb.Live.Integrations.SESRegionCheckState
 
   @impl true
   def mount(_params, _session, socket) do
@@ -60,6 +64,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
       |> assign(:oauth_state, nil)
       |> assign(:site_bot, false)
       |> assign(:site_bot_webhook, false)
+      |> SESRegionCheckState.init(%{})
 
     {:ok, socket}
   end
@@ -114,6 +119,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
     |> assign(:error, nil)
     |> assign(:data, %{})
     |> assign(:form_values, Map.take(params, ["source_bucket_uuid"]))
+    |> SESRegionCheckState.init(%{})
   end
 
   defp apply_action(socket, :edit, %{"uuid" => uuid} = params) do
@@ -143,6 +149,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
           # would be rendered as typed — a secret included — on the edit page
           # that Create patches to.
           |> assign(:form_values, IntegrationsUI.source_prefill(data, params))
+          |> SESRegionCheckState.init(data)
 
         # Handle OAuth callback (code in query params).
         # Only process during live WebSocket connection — during dead
@@ -386,6 +393,14 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
     {:noreply, socket}
   end
 
+  # The Amazon SES region select (its own `phx-change`). The event carries the
+  # whole form, the secret included: only `aws_region` is read.
+  def handle_event("aws_region_changed", params, socket) do
+    if socket.assigns.selected_provider == "aws_ses",
+      do: {:noreply, SESRegionCheckState.region_changed(socket, params)},
+      else: {:noreply, socket}
+  end
+
   def handle_event("dismiss", _params, socket) do
     {:noreply, assign(socket, success: nil, error: nil, warning: nil)}
   end
@@ -408,6 +423,14 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
   #   first, then save credentials against the new name
   # - `@name != nil` and posted name matches → just save credentials
   #   (and `apply_save_outcome/2` may auto-test, see save_setup_fields)
+
+  # "Check regions" never saves or renames, in either mode: it only reads what
+  # the typed key may do in each SES region.
+  def handle_event("save_form", %{"_intent" => "probe_regions"} = params, socket) do
+    if socket.assigns.selected_provider == "aws_ses",
+      do: {:noreply, SESRegionCheckState.probe(socket, params)},
+      else: {:noreply, socket}
+  end
 
   def handle_event("save_form", params, socket) do
     cond do
@@ -572,6 +595,9 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
   def handle_info(_msg, socket), do: {:noreply, socket}
 
   @impl true
+  def handle_async(:probe_regions, result, socket),
+    do: {:noreply, SESRegionCheckState.finished(socket, result)}
+
   def handle_async(:save_storage, {:ok, {uuid, result}}, socket) do
     socket = assign(socket, :saving, false)
 

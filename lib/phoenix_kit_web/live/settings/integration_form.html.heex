@@ -264,8 +264,8 @@
               }
             >
               <.setup_field
-                field={field}
-                typed_value={Map.get(@form_values, field.key)}
+                field={region_field(@provider, field, @data, @region_probe)}
+                typed_value={typed_value(@provider, field, @form_values, @aws_region)}
                 saved_value={to_string(saved[field.key] || "")}
               />
             </fieldset>
@@ -327,7 +327,15 @@
                 <.icon :if={!@testing} name="hero-signal" class="w-4 h-4" />
                 {if @testing, do: gettext("Testing..."), else: gettext("Test Connection")}
               </button>
+
+              <.check_button :if={@provider.key == "aws_ses"} probing={@region_probing?} />
             </div>
+
+            <.region_check
+              :if={@provider.key == "aws_ses"}
+              probe={@region_probe}
+              probing={@region_probing?}
+            />
           </div>
         </div>
       </form>
@@ -493,7 +501,7 @@
             <.aws_ses_policies
               :if={Map.get(section, :policies)}
               policies={section.policies}
-              region={@form_values["aws_region"] || @data["aws_region"]}
+              region={@aws_region}
             />
           </div>
         </div>

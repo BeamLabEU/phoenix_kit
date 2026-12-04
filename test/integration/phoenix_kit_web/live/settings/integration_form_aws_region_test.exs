@@ -1,0 +1,493 @@
+defmodule PhoenixKitWeb.Live.Settings.IntegrationFormAwsRegionTest do
+  @moduledoc """
+  The Amazon SES region select and the "Check regions" button on the website-wide
+  connection form. Canned AWS answers reach the form through the recorder: no
+  request leaves the node.
+  """
+
+  # async: false -- the recorder swaps the global ExAws HTTP client.
+  use PhoenixKitWeb.ConnCase, async: false
+
+  import ExUnit.CaptureLog
+
+  alias PhoenixKit.AWS.SESRegions
+  alias PhoenixKit.Integrations
+  alias PhoenixKit.Test.AwsHttpRecorder
+  alias PhoenixKit.Test.SESCanned
+  alias PhoenixKit.Users.Permissions
+  alias PhoenixKit.Utils.Routes
+
+  @new_path Routes.path("/admin/settings/integrations/new")
+  @form ~s(form[phx-submit="save_form"])
+  @key_id "AKIAEXAMPLE123456789"
+  @secret "FakeSecretMustNotLeak-0123456789abcdef"
+
+  setup %{conn: conn} do
+    {user, _token} = create_admin_user()
+
+    admin_role = Roles.get_role_by_name("Admin")
+    {:ok, _} = Permissions.grant_permission(admin_role.uuid, "integrations_system")
+
+    %{conn: log_in_user(conn, user)}
+  end
+
+  defp scenarios(map, default \\ :sandbox) do
+    AwsHttpRecorder.install(fn request ->
+      SESCanned.answer(request, fn region -> Map.get(map, region, default) end)
+    end)
+  end
+
+  defp seed(region, secret \\ @secret, key_id \\ @key_id) do
+    {:ok, %{uuid: uuid}} = Integrations.add_connection("aws_ses", "prod ses")
+
+    {:ok, _} =
+      Integrations.save_setup(uuid, %{
+        "access_key" => key_id,
+        "secret_key" => secret,
+        "aws_region" => region
+      })
+
+    uuid
+  end
+
+  defp saved(uuid) do
+    {:ok, row} = Integrations.get_integration_by_uuid(uuid, :system)
+    row
+  end
+
+  defp open_new(conn) do
+    {:ok, view, _html} = live(conn, @new_path)
+    view |> element(~s(button[phx-value-provider="aws_ses"])) |> render_click()
+    view
+  end
+
+  defp open_edit(conn, uuid) do
+    {:ok, view, _html} = live(conn, Routes.path("/admin/settings/integrations/#{uuid}"))
+    view
+  end
+
+  defp assigns(view), do: :sys.get_state(view.pid).socket.assigns
+
+  defp option_values(view) do
+    view
+    |> render()
+    |> LazyHTML.from_fragment()
+    |> LazyHTML.query("select#field-aws_region option")
+    |> Enum.flat_map(&LazyHTML.attribute(&1, "value"))
+  end
+
+  defp probe_params(overrides \\ %{}) do
+    Map.merge(
+      %{
+        "_intent" => "probe_regions",
+        "name" => "typed name",
+        "access_key" => @key_id,
+        "secret_key" => @secret,
+        "aws_region" => ""
+      },
+      overrides
+    )
+  end
+
+  defp count_requests(count \\ 0) do
+    receive do
+      {:aws_http, _method, _url, _headers, _body} -> count_requests(count + 1)
+    after
+      0 -> count
+    end
+  end
+
+  describe "the region field" do
+    test "is a required select that starts on an empty prompt, never a guess", %{conn: conn} do
+      view = open_new(conn)
+
+      assert has_element?(
+               view,
+               ~s(select#field-aws_region[name="aws_region"][required][phx-change="aws_region_changed"])
+             )
+
+      assert has_element?(view, ~s(select#field-aws_region option[value=""][selected]))
+      refute has_element?(view, ~s(input[name="aws_region"]))
+
+      # The prompt, then every SES region, in the documented order.
+      assert option_values(view) == [""] ++ SESRegions.codes()
+    end
+
+    test "the Check regions button works with the region still empty; Create does not", %{
+      conn: conn
+    } do
+      view = open_new(conn)
+
+      assert has_element?(view, ~s(button#aws-ses-check-regions[name="_intent"][formnovalidate]))
+      # Create keeps the browser's own required-field check.
+      assert has_element?(
+               view,
+               ~s{button[type="submit"]:not([name]):not([formnovalidate])},
+               "Create Connection"
+             )
+    end
+
+    test "a saved region the list lacks stays selectable as '(saved)', and a rename keeps it", %{
+      conn: conn
+    } do
+      scenarios(%{})
+      uuid = seed("us-gov-west-1")
+      view = open_edit(conn, uuid)
+
+      assert has_element?(
+               view,
+               ~s(select#field-aws_region option[value="us-gov-west-1"][selected]),
+               "us-gov-west-1 (saved)"
+             )
+
+      view
+      |> element(@form)
+      |> render_submit(%{
+        "name" => "renamed ses",
+        "access_key" => @key_id,
+        "secret_key" => "",
+        "aws_region" => "us-gov-west-1"
+      })
+
+      row = saved(uuid)
+      assert row.name == "renamed ses"
+      assert row.data["aws_region"] == "us-gov-west-1"
+      assert row.data["secret_key"] == @secret
+    end
+
+    test "a saved region the list has is selected, with no '(saved)' option", %{conn: conn} do
+      view = open_edit(conn, seed("eu-central-2"))
+
+      assert has_element?(
+               view,
+               ~s(select#field-aws_region option[value="eu-central-2"][selected])
+             )
+
+      refute has_element?(view, "select#field-aws_region option", "(saved)")
+    end
+  end
+
+  describe "aws_region_changed" do
+    test "reads only the region: the policies follow it, nothing else is kept", %{conn: conn} do
+      view = open_new(conn)
+
+      html =
+        view
+        |> element("select#field-aws_region")
+        |> render_change(%{
+          "aws_region" => "eu-north-1",
+          "access_key" => @key_id,
+          "secret_key" => @secret,
+          "name" => "typed name"
+        })
+
+      assert assigns(view).aws_region == "eu-north-1"
+      assert assigns(view).form_values == %{}
+      assert assigns(view).new_name == ""
+      refute html =~ @secret
+      refute html =~ @key_id
+      assert has_element?(view, "#aws-ses-policy-setup-json", "arn:aws:sqs:eu-north-1:")
+      assert has_element?(view, ~s(select#field-aws_region option[value="eu-north-1"][selected]))
+    end
+
+    test "a malformed region is refused and the choice stays", %{conn: conn} do
+      view = open_new(conn)
+      view |> element("select#field-aws_region") |> render_change(%{"aws_region" => "eu-west-1"})
+
+      for bad <- ["x.evil.com:8443#", "EU-WEST-1", "eu-west-1\n", "eu west 1", "../../etc", 5] do
+        view |> element("select#field-aws_region") |> render_change(%{"aws_region" => bad})
+        assert assigns(view).aws_region == "eu-west-1"
+      end
+    end
+
+    test "choosing the prompt again empties the choice; an event without a region changes nothing",
+         %{conn: conn} do
+      view = open_new(conn)
+      view |> element("select#field-aws_region") |> render_change(%{"aws_region" => "eu-west-1"})
+
+      render_hook(view, "aws_region_changed", %{"other" => "x"})
+      assert assigns(view).aws_region == "eu-west-1"
+
+      view
+      |> element("select#field-aws_region")
+      |> render_change(%{"aws_region" => "", "secret_key" => @secret, "name" => "typed"})
+
+      assert assigns(view).aws_region == ""
+      assert assigns(view).form_values == %{}
+      assert assigns(view).new_name == ""
+    end
+  end
+
+  describe "Check regions on a new connection" do
+    test "shows each region's status and saves nothing", %{conn: conn} do
+      scenarios(%{
+        "eu-central-1" => :production,
+        "eu-north-1" => :paused,
+        "ap-east-2" => :not_enabled,
+        "af-south-1" => :denied,
+        "me-south-1" => :server_error,
+        "sa-east-1" => :old_policy_production
+      })
+
+      view = open_new(conn)
+      view |> element(@form) |> render_submit(probe_params())
+      html = render_async(view, 5_000)
+
+      assert has_element?(view, "#aws-region-row-eu-central-1", "Production")
+      assert has_element?(view, "#aws-region-row-eu-central-1", "example.com")
+      assert has_element?(view, "#aws-region-row-eu-central-1", "50,000/day, 14/s")
+      assert has_element?(view, "#aws-region-row-eu-north-1", "Paused")
+      assert has_element?(view, "#aws-region-row-eu-north-1 a[href*=\"eu-north-1.console.aws\"]")
+      assert has_element?(view, "#aws-region-row-ap-east-2", "Not enabled")
+      assert has_element?(view, "#aws-region-row-ap-east-2", "seconds old")
+      assert has_element?(view, "#aws-region-row-af-south-1", "Access denied")
+      assert has_element?(view, "#aws-region-row-me-south-1", "No answer")
+      assert has_element?(view, "#aws-region-row-sa-east-1", "Production (probably)")
+      assert has_element?(view, "#aws-ses-region-check-inexact")
+
+      sandbox =
+        ~s(#aws-region-row-us-east-1 a[href="https://us-east-1.console.aws.amazon.com/ses/home?region=us-east-1#/account"])
+
+      assert has_element?(view, "#aws-region-row-us-east-1", "Sandbox")
+      assert has_element?(view, sandbox, "Request production access")
+
+      refute html =~ @secret
+
+      # Nothing was created, renamed or saved, and the typed name is not a row.
+      assert Integrations.list_connections("aws_ses") == []
+      assert assigns(view).uuid == nil
+    end
+
+    test "production regions come first in the select once a check has run", %{conn: conn} do
+      scenarios(%{"sa-east-1" => :production, "ap-south-1" => :production})
+
+      view = open_new(conn)
+      view |> element(@form) |> render_submit(probe_params())
+      render_async(view, 5_000)
+
+      assert ["", "ap-south-1", "sa-east-1" | rest] = option_values(view)
+      assert rest == Enum.reject(SESRegions.codes(), &(&1 in ["ap-south-1", "sa-east-1"]))
+
+      assert has_element?(
+               view,
+               ~s(select#field-aws_region option[value="sa-east-1"]),
+               "South America (São Paulo) · Production · example.com, me@example.net"
+             )
+    end
+
+    test "the one production region with a verified domain is chosen, and it says so", %{
+      conn: conn
+    } do
+      scenarios(%{"eu-west-3" => :production})
+
+      view = open_new(conn)
+      view |> element(@form) |> render_submit(probe_params())
+      render_async(view, 5_000)
+
+      assert assigns(view).aws_region == "eu-west-3"
+      assert has_element?(view, ~s(select#field-aws_region option[value="eu-west-3"][selected]))
+      assert has_element?(view, "#aws-ses-region-check-auto", "eu-west-3")
+    end
+
+    test "nothing is chosen when several regions qualify, or when one was chosen already", %{
+      conn: conn
+    } do
+      scenarios(%{"eu-west-3" => :production, "eu-west-2" => :production})
+      view = open_new(conn)
+      view |> element(@form) |> render_submit(probe_params())
+      render_async(view, 5_000)
+      assert assigns(view).aws_region == ""
+      refute has_element?(view, "#aws-ses-region-check-auto")
+
+      scenarios(%{"eu-west-3" => :production})
+      view = open_new(conn)
+      view |> element("select#field-aws_region") |> render_change(%{"aws_region" => "us-east-2"})
+      view |> element(@form) |> render_submit(probe_params(%{"aws_region" => "us-east-2"}))
+      render_async(view, 5_000)
+      assert assigns(view).aws_region == "us-east-2"
+    end
+
+    test "a key AWS rejects is said so, with one call", %{conn: conn} do
+      AwsHttpRecorder.install(fn _request ->
+        {403,
+         "<ErrorResponse><Error><Type>Sender</Type><Code>InvalidClientTokenId</Code><Message>x</Message></Error></ErrorResponse>"}
+      end)
+
+      view = open_new(conn)
+      view |> element(@form) |> render_submit(probe_params())
+      render_async(view, 5_000)
+
+      assert has_element?(view, "#aws-ses-region-check-error", "does not accept this key")
+      refute has_element?(view, "#aws-ses-region-check-table")
+      assert count_requests() == 1
+      # A rejected key cost one call, so it does not start the cooldown.
+      assert assigns(view).region_probe_ready_at == nil
+    end
+
+    test "a blank key ID or secret asks for it and calls nothing", %{conn: conn} do
+      scenarios(%{})
+      view = open_new(conn)
+
+      view |> element(@form) |> render_submit(probe_params(%{"access_key" => " "}))
+      assert has_element?(view, "#aws-ses-region-check-error", "access key ID")
+
+      view |> element(@form) |> render_submit(probe_params(%{"secret_key" => ""}))
+      assert has_element?(view, "#aws-ses-region-check-error", "secret access key")
+
+      assert count_requests() == 0
+    end
+
+    test "neither the log, the page nor the form's state holds the secret", %{conn: conn} do
+      scenarios(%{"eu-west-3" => :production, "ap-east-2" => :server_error})
+      view = open_new(conn)
+
+      log =
+        capture_log(fn ->
+          view |> element(@form) |> render_submit(probe_params())
+          render_async(view, 5_000)
+        end)
+
+      refute log =~ @secret
+      refute render(view) =~ @secret
+
+      refute inspect(:sys.get_state(view.pid), limit: :infinity, printable_limit: :infinity) =~
+               @secret
+    end
+  end
+
+  describe "Check regions on a saved connection" do
+    test "never saves or renames, whatever the form holds", %{conn: conn} do
+      scenarios(%{})
+      uuid = seed("eu-central-1")
+      before = saved(uuid)
+      view = open_edit(conn, uuid)
+
+      view
+      |> element(@form)
+      |> render_submit(
+        probe_params(%{
+          "name" => "another name",
+          "secret_key" => "",
+          "aws_region" => "eu-north-1"
+        })
+      )
+
+      render_async(view, 5_000)
+
+      after_probe = saved(uuid)
+      assert after_probe.name == before.name
+      assert after_probe.data == before.data
+      assert count_requests() > 0
+      assert length(Integrations.list_connections("aws_ses")) == 1
+    end
+
+    test "a blank secret is the saved one while the key ID is the saved one", %{conn: conn} do
+      scenarios(%{})
+      view = open_edit(conn, seed("eu-central-1"))
+
+      view |> element(@form) |> render_submit(probe_params(%{"secret_key" => ""}))
+      render_async(view, 5_000)
+
+      assert has_element?(view, "#aws-ses-region-check-table")
+      assert count_requests() > 1
+      refute render(view) =~ @secret
+    end
+
+    test "a different key ID with a blank secret asks to type the secret, and calls nothing", %{
+      conn: conn
+    } do
+      scenarios(%{})
+      view = open_edit(conn, seed("eu-central-1"))
+
+      html =
+        view
+        |> element(@form)
+        |> render_submit(
+          probe_params(%{"secret_key" => "", "access_key" => "AKIAOTHEROTHEROTHER12"})
+        )
+
+      assert has_element?(view, "#aws-ses-region-check-error", "type the secret too")
+      refute has_element?(view, "#aws-ses-region-check-table")
+      assert count_requests() == 0
+      refute html =~ @secret
+    end
+
+    test "a typed secret wins over the saved one", %{conn: conn} do
+      scenarios(%{})
+      view = open_edit(conn, seed("eu-central-1"))
+
+      view
+      |> element(@form)
+      |> render_submit(
+        probe_params(%{"secret_key" => "typed-instead", "access_key" => "AKIAOTHEROTHEROTHER12"})
+      )
+
+      render_async(view, 5_000)
+      assert has_element?(view, "#aws-ses-region-check-table")
+    end
+  end
+
+  describe "pressing Check regions again" do
+    test "while one runs, nothing more starts", %{conn: conn} do
+      test_pid = self()
+
+      AwsHttpRecorder.install(fn {_method, url, _headers, _body} = request ->
+        if String.contains?(url, "://sts.") do
+          send(test_pid, {:held, self()})
+
+          receive do
+            :release -> :ok
+          end
+        end
+
+        SESCanned.answer(request, fn _region -> :sandbox end)
+      end)
+
+      view = open_new(conn)
+      view |> element(@form) |> render_submit(probe_params())
+      assert_receive {:held, task}, 2_000
+      assert assigns(view).region_probing?
+      assert has_element?(view, "button#aws-ses-check-regions[disabled]")
+
+      view |> element(@form) |> render_submit(probe_params())
+      refute_receive {:held, _other}, 100
+
+      send(task, :release)
+      render_async(view, 5_000)
+      refute assigns(view).region_probing?
+
+      # One check: one STS call, and one GetAccount per region.
+      assert count_requests() == 1 + 2 * 32
+    end
+
+    test "inside the 30 seconds after one, it only says so; after them it runs again", %{
+      conn: conn
+    } do
+      scenarios(%{})
+      view = open_new(conn)
+
+      view |> element(@form) |> render_submit(probe_params())
+      render_async(view, 5_000)
+      first = count_requests()
+      assert first > 0
+
+      view |> element(@form) |> render_submit(probe_params())
+      assert has_element?(view, "#aws-ses-region-check-cooldown")
+      # The earlier result stays on screen.
+      assert has_element?(view, "#aws-ses-region-check-table")
+      assert count_requests() == 0
+
+      :sys.replace_state(view.pid, fn state ->
+        put_in(
+          state.socket.assigns.region_probe_ready_at,
+          System.monotonic_time(:millisecond) - 1
+        )
+      end)
+
+      view |> element(@form) |> render_submit(probe_params())
+      render_async(view, 5_000)
+      assert count_requests() == first
+      refute has_element?(view, "#aws-ses-region-check-cooldown")
+    end
+  end
+end

@@ -27,6 +27,9 @@ defmodule PhoenixKitWeb.Live.Integrations.MyIntegrationForm do
       integration_error: 1
     ]
 
+  import PhoenixKitWeb.Components.Core.SESRegionCheck,
+    only: [check_button: 1, region_check: 1, region_field: 4, typed_value: 4]
+
   alias PhoenixKit.Integrations
   alias PhoenixKit.Integrations.Providers
   alias PhoenixKit.Integrations.Telegram
@@ -37,6 +40,7 @@ defmodule PhoenixKitWeb.Live.Integrations.MyIntegrationForm do
   alias PhoenixKit.Users.Auth.Scope
   alias PhoenixKit.Utils.Routes
   alias PhoenixKitWeb.Components.Core.IntegrationsUI
+  alias PhoenixKitWeb.Live.Integrations.SESRegionCheckState
 
   @impl true
   def mount(_params, _session, socket) do
@@ -67,7 +71,8 @@ defmodule PhoenixKitWeb.Live.Integrations.MyIntegrationForm do
        # eating input.
        |> assign(:new_name, "")
        |> assign(:form_values, %{})
-       |> assign(:validating, false)}
+       |> assign(:validating, false)
+       |> SESRegionCheckState.init(%{})}
     else
       {:ok,
        socket
@@ -110,6 +115,7 @@ defmodule PhoenixKitWeb.Live.Integrations.MyIntegrationForm do
     |> assign(:data, %{})
     |> assign(:new_name, "")
     |> assign(:form_values, Map.take(params, ["source_bucket_uuid"]))
+    |> SESRegionCheckState.init(%{})
   end
 
   defp apply_action(socket, :edit, %{"uuid" => uuid} = params) do
@@ -127,6 +133,7 @@ defmodule PhoenixKitWeb.Live.Integrations.MyIntegrationForm do
         |> assign(:selected_provider, provider_key)
         |> assign(:provider, Providers.get(provider_key))
         |> assign(:form_values, IntegrationsUI.source_prefill(data, params))
+        |> SESRegionCheckState.init(data)
 
       {:error, _} ->
         socket
@@ -208,6 +215,24 @@ defmodule PhoenixKitWeb.Live.Integrations.MyIntegrationForm do
      push_patch(socket,
        to: IntegrationsUI.picker_path(socket.assigns.url_path, socket.assigns.picker.context, %{})
      )}
+  end
+
+  # "Check regions" never saves or renames, in either mode: it only reads what
+  # the typed key may do in each SES region. First, so no other `save_new` or
+  # `save` clause sees the intent.
+  def handle_event(event, %{"_intent" => "probe_regions"} = params, socket)
+      when event in ["save_new", "save"] do
+    if socket.assigns.selected_provider == "aws_ses",
+      do: {:noreply, SESRegionCheckState.probe(socket, params)},
+      else: {:noreply, socket}
+  end
+
+  # The Amazon SES region select (its own `phx-change`). The event carries the
+  # whole form, the secret included: only `aws_region` is read.
+  def handle_event("aws_region_changed", params, socket) do
+    if socket.assigns.selected_provider == "aws_ses",
+      do: {:noreply, SESRegionCheckState.region_changed(socket, params)},
+      else: {:noreply, socket}
   end
 
   # Pre-save dry-run: probe the provider with the values currently typed, no
@@ -392,6 +417,9 @@ defmodule PhoenixKitWeb.Live.Integrations.MyIntegrationForm do
   end
 
   @impl true
+  def handle_async(:probe_regions, result, socket),
+    do: {:noreply, SESRegionCheckState.finished(socket, result)}
+
   def handle_async(:save_storage, {:ok, {uuid, result}}, socket) do
     socket = assign(socket, :saving, false)
     if socket.assigns.uuid == uuid, do: save_result(socket, result), else: {:noreply, socket}
@@ -762,8 +790,8 @@ defmodule PhoenixKitWeb.Live.Integrations.MyIntegrationForm do
                   }
                 >
                   <.setup_field
-                    field={field}
-                    typed_value={Map.get(@form_values, field.key)}
+                    field={region_field(@provider, field, @data, @region_probe)}
+                    typed_value={typed_value(@provider, field, @form_values, @aws_region)}
                     saved_value={to_string(saved[field.key] || "")}
                   />
                 </fieldset>
@@ -806,7 +834,15 @@ defmodule PhoenixKitWeb.Live.Integrations.MyIntegrationForm do
                     <.icon :if={!@validating} name="hero-signal" class="w-4 h-4" />
                     {if @validating, do: gettext("Testing..."), else: gettext("Test Connection")}
                   </button>
+
+                  <.check_button :if={@provider.key == "aws_ses"} probing={@region_probing?} />
                 </div>
+
+                <.region_check
+                  :if={@provider.key == "aws_ses"}
+                  probe={@region_probe}
+                  probing={@region_probing?}
+                />
               </div>
             </div>
           </form>
@@ -951,7 +987,7 @@ defmodule PhoenixKitWeb.Live.Integrations.MyIntegrationForm do
             provider={@provider}
             scope={:personal}
             open={@live_action == :new}
-            region={@form_values["aws_region"] || @data["aws_region"]}
+            region={@aws_region}
           />
 
           <%!-- Danger Zone (edit mode only). Personal connections have no
