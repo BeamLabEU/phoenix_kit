@@ -1724,12 +1724,22 @@ test("gallery: once destroyed a drag in progress asks nothing", () => {
   assert.equal(v.ask.shown, undefined);
 });
 
-test("while the gallery strip is on screen the leave is already under way", () => {
+test("while the gallery strip is on screen and the slide was sent, the leave is already under way", () => {
+  const { v, p } = setup();
+  type(p, v.title, "New title");
+  v.viewer._pkGallery = { isShown: () => true };
+  v.viewer._pkSlidePending = true; // gallery_go is out; the patch is coming
+  p.dispatch(v.close, "click");
+  assert.equal(v.close.went, 1);
+});
+
+test("a strip on screen but not yet sent still counts what was typed", () => {
   const { v, p } = setup();
   type(p, v.title, "New title");
   v.viewer._pkGallery = { isShown: () => true };
   p.dispatch(v.close, "click");
-  assert.equal(v.close.went, 1);
+  assert.equal(v.close.went, 0, "the close asks first");
+  assert.equal(v.ask.modal, true);
 });
 
 test("line endings alone are not a change", () => {
@@ -1897,4 +1907,53 @@ test("no-question fallback ignores rapid duplicate within 250ms and alt-click on
   const e = p2.dispatch(v2.storage, "click", { altKey: true });
   assert.equal(e.defaultPrevented, false);
   assert.equal(v2.ask.shown, undefined);
+});
+
+// ── This pass: host-dialog handoff, stay echo across files, date input ────
+
+test("the div/popover viewer exposes _pkRefuseUnsaved for a host PkDialog and removes it on destroy", () => {
+  const { v, p, hook } = setup();
+  assert.equal(typeof v.viewer._pkRefuseUnsaved, "function");
+  assert.equal(v.viewer._pkRefuseUnsaved(), false);
+  type(p, v.comment, "draft");
+  assert.equal(v.viewer._pkRefuseUnsaved(), true, "a host closing over it is held");
+  assert.equal(v.ask.modal, true);
+  hook.destroyed();
+  assert.equal(v.viewer._pkRefuseUnsaved, undefined);
+});
+
+test("a 'stay' answered on one file does not swallow the first Escape on the next", () => {
+  const { v, p, hook, pushed } = setup();
+  type(p, v.title, "New title");
+  p.dispatch(v.close, "click");
+  assert.equal(v.ask.modal, true);
+  answer(p, v, "stay");
+  assert.equal(v.ask.modal, false);
+  // The viewer steps to another file; the patch re-renders (the fields are
+  // re-tracked only when typed into again) and updated() syncs.
+  v.viewer.setAttribute("data-viewer-file", "file-2");
+  hook.updated();
+  type(p, v.title, "New title on file 2");
+  blur(p);
+  const e = press(p, "Escape");
+  assert.equal(e.defaultPrevented, true);
+  assert.equal(v.ask.modal, true, "asks again on the new file instead of eating the Escape");
+  assert.deepEqual(pushed, []);
+});
+
+test("a date input's own value event counts though a script dispatches it", () => {
+  const { v, p } = setup();
+  const dateField = p.el("input", { type: "text", name: "details[en][date]", "data-date-value": "" });
+  v.metaForm.append(dateField);
+  dateField.value = "2026-12-03";
+  p.dispatch(dateField, "input", { isTrusted: false });
+  assert.equal(p.guard.unsaved(v.viewer), true);
+  // Any other scripted event still does not.
+  const other = p.el("input", { type: "text", name: "details[en][other]" });
+  v.metaForm.append(other);
+  other.value = "x";
+  p.dispatch(other, "input", { isTrusted: false });
+  other.remove();
+  assert.equal(p.guard.unsaved(v.viewer), true, "only the date field is tracked");
+  assert.equal(v.viewer._pkViewerFields.includes(other), false);
 });

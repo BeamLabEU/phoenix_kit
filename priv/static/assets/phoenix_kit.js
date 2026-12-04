@@ -3770,6 +3770,35 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     module.exports.isDialogOpenInBrowser = isDialogOpenInBrowser;
   }
 
+  // Returns true if the element is up in the browser's top layer: a modal
+  // <dialog>, or a shown popover (the picker viewer's case — a `manual`
+  // popover does NOT make what is under it inert, so a host dialog's
+  // backdrop click can land while it is open).
+  function isUpInTopLayer(el) {
+    if (!el || typeof el.matches !== "function") return false;
+    if (el.tagName === "DIALOG") return isDialogOpenInBrowser(el);
+    try {
+      return el.matches(":popover-open");
+    } catch (_e) {
+      return false;
+    }
+  }
+
+  // The open top-layer descendants of `el`, in DOM order. DOM order stands
+  // in for top-layer order; the shipped stacks nest one child, where the
+  // two agree.
+  function stackedTopLayer(el) {
+    return Array.prototype.filter.call(
+      el.querySelectorAll("dialog, [popover]"),
+      isUpInTopLayer
+    );
+  }
+
+  if (typeof module === "object" && module.exports) {
+    module.exports.isUpInTopLayer = isUpInTopLayer;
+    module.exports.stackedTopLayer = stackedTopLayer;
+  }
+
   // True when a click on a dialog is a click on its backdrop: the press AND
   // the release must both land on the <dialog> element itself. The browser
   // dispatches a click to the nearest common ancestor of the two, so a drag
@@ -4300,14 +4329,13 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
         // child in that window (2026-08-31 external review). DOM order
         // stands in for top-layer order; the shipped stacks nest one
         // child, where the two agree.
-        const stacked = Array.prototype.filter.call(
-          self.el.querySelectorAll("dialog"),
-          isDialogOpenInBrowser
-        );
+        const stacked = stackedTopLayer(self.el);
         if (stacked.length > 0) {
           e.preventDefault();
           const top = stacked[stacked.length - 1];
-          // The child holds unsaved input of its own: its guard decides.
+          // The child holds unsaved input of its own: its guard decides. A
+          // popover child (the picker's viewer) answers through the
+          // `_pkRefuseUnsaved` its ViewerKeydown hook leaves on the element.
           if (top._pkRefuseUnsaved && top._pkRefuseUnsaved()) return;
           // Drive the child's SERVER close directly (its data-close-event
           // to its owning component by CID) and close its element for the
@@ -4326,17 +4354,23 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
           const childPushed =
             top._pkStackClosePushedAt &&
             Date.now() - top._pkStackClosePushedAt < 1000;
-          if (closes && !childPushed) {
-            // Stamped, not flagged: the child's own 'close' handler clears
-            // this, but that handler is exactly what was observed not to
-            // run here — a boolean would then suppress the child's NEXT
-            // genuine close for the life of the element, leaving a dialog
-            // the server never hears about (and re-opens on the next
-            // patch). A stamp self-heals.
-            top._pkStackClosePushedAt = Date.now();
-            pushDialogClose(self, top);
+          if (top.tagName === "DIALOG") {
+            if (closes && !childPushed) {
+              // Stamped, not flagged: the child's own 'close' handler clears
+              // this, but that handler is exactly what was observed not to
+              // run here — a boolean would then suppress the child's NEXT
+              // genuine close for the life of the element, leaving a dialog
+              // the server never hears about (and re-opens on the next
+              // patch). A stamp self-heals.
+              top._pkStackClosePushedAt = Date.now();
+              pushDialogClose(self, top);
+            }
+            top.close();
+          } else if (typeof top.hidePopover === "function") {
+            // A popover child owns its close on the server (its hook pushes
+            // the event); here it is only taken out of the top layer.
+            top.hidePopover();
           }
-          top.close();
           return;
         }
         // Escape on THIS dialog. `cancel` is the only event we can rely on:
@@ -4435,6 +4469,14 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
         self._pressTarget = null;
         self._releaseTarget = null;
         if (!backdropClick(self.el, pressTarget, releaseTarget, e.target) || !self._isCloseable()) return;
+        // A top-layer child of this dialog may hold unsaved input of its
+        // own: a stacked <dialog> (its backdrop click cannot land here —
+        // modal makes the parent inert), or a `manual` popover (the picker
+        // viewer), which leaves the parent clickable. Its guard decides
+        // first, exactly as on the Escape path above.
+        const stacked = stackedTopLayer(self.el);
+        const top = stacked.length > 0 ? stacked[stacked.length - 1] : null;
+        if (top && top._pkRefuseUnsaved && top._pkRefuseUnsaved()) return;
         if (self._refuseUnsaved()) return;
         // Same reason as the Escape path: `close()` is a no-op, and fires no
         // `close` event, on a top-layer dialog whose `open` attribute is gone.
@@ -5653,7 +5695,17 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       const row = table && table.querySelector("tbody tr");
       if (!table || !row) return;
       const reserve = 96; // pagination bar + breathing room below the table
-      const available = window.innerHeight - table.getBoundingClientRect().top - reserve;
+      // The table's top in its scroll area's content space when the table
+      // scrolls inside one (same arithmetic as gridSize above), else its
+      // position in the viewport clamped at the top edge: a page scrolled
+      // past the table's top must not count the room above the fold.
+      const box = scrollBox(table);
+      const tableRect = table.getBoundingClientRect();
+      const top = box
+        ? tableRect.top - box.getBoundingClientRect().top + box.scrollTop
+        : Math.max(0, tableRect.top);
+      const height = box ? Math.min(box.clientHeight, window.innerHeight) : window.innerHeight;
+      const available = height - top - reserve;
       const options = (this.el.dataset.options || "").split(",");
       const size = fitPageSize(available, row.getBoundingClientRect().height, options);
       if (size === null || String(size) === this.lastPushed) return;

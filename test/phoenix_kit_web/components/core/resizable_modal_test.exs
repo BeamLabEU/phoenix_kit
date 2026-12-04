@@ -266,4 +266,63 @@ defmodule PhoenixKitWeb.Components.Core.ResizableModalTest do
       refute Enum.any?(class, &String.contains?(&1, "portrait"))
     end
   end
+
+  test "the box-level PkResizable options are attributes of the component, rendered on the box — not rest on the dialog" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(~H"""
+      <.resizable_modal
+        id="viewer"
+        show={true}
+        on_close="close"
+        min_viewport="64rem"
+        portrait_top
+        important
+        swallow_drag_click
+        grip_breakpoint="lg"
+        data-whatever="host"
+      >
+        body
+      </.resizable_modal>
+      """)
+
+    doc = LazyHTML.from_fragment(html)
+    box = LazyHTML.query(doc, "#viewer-box.modal-box")
+
+    assert LazyHTML.attribute(box, "data-min-viewport") == ["64rem"]
+    assert LazyHTML.attribute(box, "data-portrait") == ["top"]
+    # Presence is what the hook reads (`getAttribute(...) !== null`).
+    assert LazyHTML.attribute(box, "data-important") == [""]
+    assert LazyHTML.attribute(box, "data-swallow-drag-click") == [""]
+
+    # Global rest still lands on the <dialog>, where host-level attributes belong.
+    dialog = LazyHTML.query(doc, "dialog#viewer")
+    assert LazyHTML.attribute(dialog, "data-whatever") == ["host"]
+    assert LazyHTML.attribute(dialog, "data-min-viewport") == []
+    assert LazyHTML.attribute(dialog, "data-portrait") == []
+
+    # The grips follow: hidden below lg, and portrait-top-anchored.
+    classes =
+      html
+      |> grip_classes()
+
+    assert "lg:block" in classes["s"]
+    assert "lg:landscape:block" in classes["n"]
+  end
+
+  test "by default the box carries only the size key and the minimums" do
+    assigns = %{}
+
+    html =
+      rendered_to_string(~H"""
+      <.resizable_modal id="m" show={true} on_close="close">body</.resizable_modal>
+      """)
+
+    box = LazyHTML.from_fragment(html) |> LazyHTML.query("#m-box.modal-box")
+    assert LazyHTML.attribute(box, "data-min-viewport") == []
+    assert LazyHTML.attribute(box, "data-portrait") == []
+    assert LazyHTML.attribute(box, "data-important") == []
+    assert LazyHTML.attribute(box, "data-swallow-drag-click") == []
+  end
 end

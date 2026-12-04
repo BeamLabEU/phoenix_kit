@@ -298,3 +298,61 @@ test("zero-height unpainted tiles push nothing instead of jumping to the cap", (
   assert.equal(hook.gridSize(), null);
   assert.deepEqual(pushed, []);
 });
+
+// A rows-mode page (an admin list's `auto_fit` without `fit: "grid"`): the
+// hook's `tableId` names a table whose first row is `row` px high, at
+// `tableTop` in the viewport (window scroll) or inside a scroll area.
+function rowsPage(options = {}) {
+  const state = { height: 800, tableTop: 100, row: 20, scrollTop: 0, ...options };
+  const pushed = [];
+  const rowEl = { getBoundingClientRect: () => ({ height: state.row }) };
+  const box = state.box === undefined ? null : {
+    parentElement: null,
+    overflow: "auto",
+    scrollTop: state.scrollTop,
+    get clientHeight() { return state.height; },
+    getBoundingClientRect: () => ({ top: 0 }),
+  };
+  const table = {
+    parentElement: box,
+    querySelector: (sel) => (sel === "tbody tr" ? rowEl : null),
+    getBoundingClientRect: () => ({ top: state.tableTop, width: 800 }),
+  };
+  global.document.getElementById = (id) => (id === "files" ? table : null);
+  window.innerHeight = 800;
+  window.scrollY = 0;
+  global.getComputedStyle = (el) => ({ overflowY: (el && el.overflow) || "visible" });
+  const hook = Object.create(Hook);
+  hook.el = {
+    id: "pager-per-page",
+    dataset: { auto: "true", tableId: "files", event: "change_per_page", options: "10,25,50,100" },
+    closest: () => null,
+    getAttribute: () => null,
+  };
+  hook.pushEvent = (_e, p) => pushed.push(p.per_page);
+  hook.pushEventTo = (_t, _e, p) => pushed.push(p.per_page);
+  return { hook, pushed, state };
+}
+
+test("rows mode: the table's top in the viewport counts against the window", () => {
+  const { hook, pushed } = rowsPage({ tableTop: 100, row: 20 });
+  hook.mounted();
+  // 800 - 100 - 96 = 604 px -> 30 rows -> 25
+  assert.deepEqual(pushed, ["25"]);
+});
+
+test("rows mode: a page scrolled past the table's top does not count the room above the fold", () => {
+  const { hook, pushed } = rowsPage({ tableTop: -300, row: 20 });
+  hook.mounted();
+  // top clamps to 0: 800 - 96 = 704 px -> 35 rows -> 25 (not 50)
+  assert.deepEqual(pushed, ["25"]);
+});
+
+test("rows mode: a table inside its own scroll area is measured in the area's content space", () => {
+  // The area is 500 px high, scrolled 200 px down; the table starts 50 px
+  // into its content, so its viewport top is 0 + 50 - 200 = -150.
+  const { hook, pushed } = rowsPage({ height: 500, tableTop: -150, scrollTop: 200, box: true, row: 20 });
+  hook.mounted();
+  // top = -150 - 0 + 200 = 50; height = min(500, 800) = 500 -> 500-50-96 = 354 -> 17 rows -> 10
+  assert.deepEqual(pushed, ["10"]);
+});

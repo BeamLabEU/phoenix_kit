@@ -1159,9 +1159,12 @@
       var viewer = viewerOf(el);
       // `_pkLeaving`: the person has just said to leave.
       if (!viewer || viewer._pkLeaving) return false;
-      // A gallery strip on screen: the leave is already under way.
+      // A gallery strip on screen with the slide already SENT (`gallery_go`
+      // is out): the leave is under way and the incoming patch replaces
+      // this file's fields anyway. A strip merely shown (mid-drag, settling)
+      // still counts the fields, so text typed while it waits is asked about.
       var strip = viewer._pkGallery;
-      if (strip && strip.isShown && strip.isShown()) return false;
+      if (strip && strip.isShown && strip.isShown() && viewer._pkSlidePending) return false;
       var part = within || viewer;
       return fieldsOf(viewer).some(function(field) {
         return part.contains(field) && changed(field);
@@ -1261,6 +1264,10 @@
         viewer._pkViewerFields = [];
         viewer._pkPending = null;
         viewer._pkRefused = 0;
+        // A "stay" answered on the file just left must not swallow the first
+        // Escape on this one, and a slide sent towards the old file is over.
+        viewer._pkStayedAt = 0;
+        viewer._pkSlidePending = false;
         closeAsk(viewer);
         dropClassLatch(viewer);
       }
@@ -1274,6 +1281,8 @@
       viewer._pkViewerFields = [];
       viewer._pkPending = null;
       viewer._pkRefused = 0;
+      viewer._pkStayedAt = 0;
+      viewer._pkSlidePending = false;
       closeAsk(viewer);
     }
 
@@ -1314,9 +1323,13 @@
       if (!target || typeof target.closest !== "function") return;
       var editor = target.closest('[phx-hook="Leaf"]');
       var surface = !!editor && !!target.closest(LEAF_SURFACE);
-      // A script's event is not the person's, a search picker's apart, and
-      // the rich editor's own: it announces its edits with events it makes.
-      if (e.isTrusted === false && !surface && e._pkPickerSynthetic !== true) return;
+      // A script's event is not the person's, a search picker's apart, the
+      // rich editor's own, and `<.date_input>`'s report of a typed or picked
+      // date (it carries `data-date-value` on its value field — the same
+      // exception PkDialog's askInput makes): those announce edits events
+      // they make.
+      if (e.isTrusted === false && !surface && e._pkPickerSynthetic !== true &&
+          !(target.dataset && "dateValue" in target.dataset)) return;
       // Typed since the submit: newer than whatever the server saves of it.
       // (`input` only: Enter and blur raise `change` for text already sent.)
       if (e.type === "input") {
@@ -1765,6 +1778,7 @@
       window.removeEventListener("pk:viewer-step", this._onStep);
       if (this._timer) { clearTimeout(this._timer); this._timer = null; }
       if (this._pillTimer) { clearTimeout(this._pillTimer); this._pillTimer = null; }
+      if (this._closeGrace) { clearTimeout(this._closeGrace); this._closeGrace = null; }
     }
   };
 
@@ -2056,6 +2070,19 @@
       document.addEventListener("keydown", self._handler);
       if (window.__pkViewerGuard) window.__pkViewerGuard.sync(self.el);
 
+      // A host <dialog> (PkDialog) closing over this viewer — its backdrop
+      // click, or a grouped cancel — asks its stacked top-layer children
+      // whether to stay. The lightbox answers through the `_pkRefuseUnsaved`
+      // MediaViewerDialog leaves on its element; this div/popover viewer
+      // answers here, with the same question and the same proceed (the
+      // server's own Escape close).
+      self.el._pkRefuseUnsaved = function() {
+        const guard = window.__pkViewerGuard;
+        return !!(guard && (guard.asking(self.el) || guard.stopEscape(self.el, function() {
+          self.pushEventTo(self.el, "viewer_keydown", { key: "Escape" });
+        })));
+      };
+
       // The on-screen chevrons step too: the side being stepped towards is the
       // one whose large variant is warmed, whichever way the step was made.
       self._onChevron = function(e) {
@@ -2102,6 +2129,7 @@
         this._cancelWarm();
         this._cancelWarm = null;
       }
+      delete this.el._pkRefuseUnsaved;
       if (window.__pkViewerGuard) window.__pkViewerGuard.teardown(this.el);
     }
   };
@@ -6728,6 +6756,9 @@
             var g = self._gallery;
             if (!g || !item || !item.key || g.currentKey() !== item.key) return;
             if (g.isBusy()) { self._goTimer = setTimeout(go, GALLERY_SETTLE_MS); return; }
+            // The leave is under way from here: the guard stops treating the
+            // strip as "close proceeds without asking" (see unsaved()).
+            self._modal._pkSlidePending = true;
             self.pushEventTo(self.el, "gallery_go", { uuid: item.key });
           };
           self._goTimer = setTimeout(go, GALLERY_SETTLE_MS);

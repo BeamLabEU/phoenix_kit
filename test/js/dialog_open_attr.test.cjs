@@ -138,7 +138,7 @@ function mountDialog({ closeable = true, children = [] } = {}) {
     matches: (selector) => selector === ":modal",
     setAttribute: () => {},
     removeAttribute: () => {},
-    querySelectorAll: () => children,
+    querySelectorAll: (selector) => (selector === "dialog, [popover]" ? children : []),
     addEventListener: (name, fn) => { listeners[name] = fn; },
     removeEventListener: () => {},
     close: () => { el.open = false; },
@@ -183,6 +183,7 @@ test("a dialog that is not closeable pushes nothing", () => {
 test("a stacked child relays instead of pushing the parent's close", () => {
   let childClosed = false;
   const child = {
+    tagName: "DIALOG",
     open: true,
     matches: (s) => s === ":modal",
     dataset: { closeEvent: "child_close" },
@@ -202,6 +203,7 @@ test("a child that already pushed its own close is not pushed again by the paren
   // child's handler runs first it pushes and stamps; the parent relaying the
   // same close would double-fire a non-idempotent event (a toggle).
   const child = {
+    tagName: "DIALOG",
     open: true,
     matches: (s) => s === ":modal",
     dataset: { closeEvent: "child_close" },
@@ -216,6 +218,7 @@ test("a child that already pushed its own close is not pushed again by the paren
 
 test("a stale stamp on a child does not swallow its close", () => {
   const child = {
+    tagName: "DIALOG",
     open: true,
     matches: (s) => s === ":modal",
     dataset: { closeEvent: "child_close" },

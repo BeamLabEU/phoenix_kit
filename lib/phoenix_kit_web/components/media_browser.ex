@@ -4927,6 +4927,10 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
     {:noreply, assign(socket, :move_expanded, expanded)}
   end
 
+  def handle_event("toggle_move_folder", _params, socket) do
+    {:noreply, log_refused(socket, "toggle_move_folder", "no folder named")}
+  end
+
   def handle_event("close_move_modal", _params, socket),
     do: {:noreply, dismiss_move_modal(socket)}
 
@@ -5060,12 +5064,19 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
      |> assign(:selected_files, MapSet.new())
      |> assign(:selected_folders, MapSet.new())
      |> assign(:show_move_modal, false)
+     |> assign(:move_action, :move)
      |> put_flash(
        :info,
        ngettext("%{count} item moved", "%{count} items moved", file_count + folder_count)
      )
      |> reload_folder_lists()
      |> reload_current_page()}
+  end
+
+  # A commit event with no folder in it (a hand-fired event, a stale script):
+  # refused and logged rather than a FunctionClauseError crashing the view.
+  def handle_event("move_selected_to_folder", _params, socket) do
+    {:noreply, log_refused(socket, "move_selected_to_folder", "no folder named")}
   end
 
   # "Duplicate" (`allow_link`) from a file's menu: that file alone, as Move
@@ -5149,6 +5160,10 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
       |> put_link_flash(counts)
 
     {:noreply, socket |> reload_folder_lists() |> reload_current_page()}
+  end
+
+  def handle_event("link_selected_to_folder", _params, socket) do
+    {:noreply, log_refused(socket, "link_selected_to_folder", "no folder named")}
   end
 
   def handle_event("delete_selected", _params, socket)

@@ -19,6 +19,10 @@ defmodule PhoenixKitWeb.Components.Core.ResizableModal do
     * below the `sm` breakpoint there is nothing to resize: the grips are
       hidden, a kept size is not applied and — with `fullscreen_on_mobile`
       (the default) — the box fills the screen.
+    * the box-level options the `PkResizable` hook reads (`min_viewport`,
+      `portrait_top`, `important`, `swallow_drag_click`, and the grips'
+      `grip_breakpoint`) are attributes of this component — global rest
+      attributes land on the `<dialog>`, not on the resizable box.
 
   The content area scrolls inside the box; `height` is the box's initial
   height (`nil`, the default, lets the content decide, up to the viewport).
@@ -62,6 +66,33 @@ defmodule PhoenixKitWeb.Components.Core.ResizableModal do
 
   attr :min_width, :integer, default: 320, doc: "Pixels the box cannot be dragged below."
   attr :min_height, :integer, default: 240, doc: "Pixels the box cannot be dragged below."
+
+  attr :min_viewport, :string,
+    default: nil,
+    doc:
+      "Viewport at or above which resizing starts, px or rem as a media query (`640`, `64rem`) — " <>
+        "rendered on the box as `data-min-viewport`, where the `PkResizable` hook reads it. `nil` keeps the `sm` default."
+
+  attr :portrait_top, :boolean,
+    default: false,
+    doc:
+      "In a portrait window the box hangs from its top: no n grip, the top corners take the width only — " <>
+        "rendered on the box as `data-portrait` (`top`) and passed to the grips."
+
+  attr :important, :boolean,
+    default: false,
+    doc:
+      "A size the person chose wins over `!important` classes on the box — rendered on the box as `data-important`."
+
+  attr :swallow_drag_click, :boolean,
+    default: false,
+    doc:
+      "The click right after a drag reaches nobody (a grip never eats it) — rendered on the box as `data-swallow-drag-click`."
+
+  attr :grip_breakpoint, :string,
+    default: "sm",
+    values: ~w(sm lg),
+    doc: "Below it the grips are hidden; match `min_viewport` (`64rem` pairs with `lg`)."
 
   attr :fullscreen_on_mobile, :boolean,
     default: true,
@@ -120,6 +151,10 @@ defmodule PhoenixKitWeb.Components.Core.ResizableModal do
           data-size-key={@id}
           data-min-width={@min_width}
           data-min-height={@min_height}
+          data-min-viewport={@min_viewport}
+          data-portrait={@portrait_top && "top"}
+          data-important={@important}
+          data-swallow-drag-click={@swallow_drag_click}
           class={[
             "modal-box relative flex flex-col overflow-hidden",
             @fullscreen_on_mobile &&
@@ -150,7 +185,7 @@ defmodule PhoenixKitWeb.Components.Core.ResizableModal do
             {render_slot(@actions)}
           </div>
 
-          <.resize_grips />
+          <.resize_grips breakpoint={@grip_breakpoint} portrait_top_anchored={@portrait_top} />
         </div>
       </dialog>
       <.close_ask :if={@close_guard == :ask} id={@id} />

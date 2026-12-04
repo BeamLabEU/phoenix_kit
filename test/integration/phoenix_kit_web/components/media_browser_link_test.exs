@@ -317,6 +317,25 @@ defmodule PhoenixKitWeb.Components.MediaBrowserLinkTest do
 
       assert home(a) == ctx.beta.uuid
       assert links(a) == []
+      # A completed move resets the dialog's action to plain Move, as Cancel does.
+      assert browser_assign(view, :move_action) == :move
+    end
+
+    test "a commit or tree event with no folder named is refused, not a crash",
+         %{conn: conn} = ctx do
+      a = file!(ctx.scope)
+      view = open(conn, ctx, %{allow_link: true})
+      hook(view, "prepare_link_file", %{"file-uuid" => a.uuid})
+      assert browser_assign(view, :show_move_modal)
+
+      for event <- ["toggle_move_folder", "move_selected_to_folder", "link_selected_to_folder"] do
+        assert capture_log(fn -> hook(view, event, %{}) end) =~ "no folder named"
+      end
+
+      # The view is alive and the dialog is still up, untouched.
+      assert browser_assign(view, :show_move_modal)
+      assert links(a) == []
+      assert home(a) == ctx.scope.uuid
     end
 
     test "a second Duplicate into the same folder adds nothing", %{conn: conn} = ctx do

@@ -56,14 +56,15 @@ function loadHook() {
       src.slice(start, end) + "; return window.PhoenixKitAdminHooks.InstantViewer;"
   );
   const timers = [];
+  const cleared = [];
   const hook = fn(
     Object.assign(win, { PhoenixKitAdminHooks: hooks }),
     doc,
     (cb, ms) => { timers.push({ cb, ms }); return timers.length; },
-    () => {},
+    (id) => { cleared.push(id); },
     FakeImage
   );
-  return { hook, listeners, timers, fetched, doc, win };
+  return { hook, listeners, timers, cleared, fetched, doc, win };
 }
 
 // `style["--x"] = v` does nothing in a browser — a custom property can only
@@ -789,4 +790,19 @@ test("opens at the size the person gave the viewer, applied after reveal and bef
     "rect",
     ["apply", el.box, el.box, ""],
   ]);
+});
+
+test("destroyed() clears an armed close-grace timer with the hook", () => {
+  const { hook, listeners, timers, cleared } = loadHook();
+  const el = fakeEl(true);
+  const ctx = { el };
+  hook.mounted.call(ctx);
+  listeners.window["pk:viewer-step"].fn({ detail: { src: "/f/n/small/aa" } });
+  listeners.window["pk:viewer-closed"].fn();
+  const graceId = ctx._closeGrace;
+  assert.ok(graceId, "grace armed by the mid-step close");
+  assert.ok(timers.some((t) => t.ms === 400));
+  hook.destroyed.call(ctx);
+  assert.strictEqual(ctx._closeGrace, null, "the timer is dropped with the hook");
+  assert.ok(cleared.includes(graceId), "clearTimeout ran on it");
 });
