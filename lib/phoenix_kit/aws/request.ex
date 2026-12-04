@@ -115,13 +115,11 @@ defmodule PhoenixKit.AWS.Request do
 
   # The host ExAws resolves, or nil when its table lacks the region (it raises
   # for AWS-shaped regions it lacks and returns nil for the rest).
-  defp ex_aws_host(service, region) when is_binary(region) do
+  defp ex_aws_host(service, region) do
     Defaults.host(service, region)
   rescue
     RuntimeError -> nil
   end
-
-  defp ex_aws_host(_service, _region), do: nil
 
   # A host named by the caller or by `config :ex_aws, <service>` is kept.
   defp host_opts(service, region, opts) do
