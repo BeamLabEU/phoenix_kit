@@ -207,10 +207,10 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUIInstructionsTest do
       refute html =~ "user step"
     end
 
-    test "a way's component that nothing renders yet leaves its panel empty, not broken" do
+    test "a way's component that nothing renders leaves its panel empty, not broken" do
       provider = %{
         instructions: [
-          %{title: "T", ways: [%{key: :later, title: "Later", component: :admin_provision}]}
+          %{title: "T", ways: [%{key: :later, title: "Later", component: :not_built}]}
         ]
       }
 
@@ -223,6 +223,44 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUIInstructionsTest do
 
       assert html =~ "Later"
       refute html =~ "aws-ses-cloudshell"
+      refute html =~ "aws-ses-provision"
+    end
+
+    test "the temporary admin key form needs the state of a form that handles it" do
+      provider = %{
+        instructions: [
+          %{title: "T", ways: [%{key: :admin, title: "Admin", component: :admin_provision}]}
+        ]
+      }
+
+      # A page that has no state for it (the personal form) renders nothing.
+      html =
+        render_component(&IntegrationsUI.setup_instructions/1, provider: provider, scope: :system)
+
+      assert html =~ "Admin"
+      refute html =~ "aws-ses-provision-form"
+
+      provision = %{
+        running?: false,
+        stage: nil,
+        attempt: 0,
+        pending: nil,
+        outcome: nil,
+        copy: nil,
+        edit?: false,
+        saved_key_id: nil,
+        default_connection_name: "Amazon SES"
+      }
+
+      html =
+        render_component(&IntegrationsUI.setup_instructions/1,
+          provider: provider,
+          scope: :system,
+          region: "eu-north-1",
+          provision: provision
+        )
+
+      assert html =~ ~s(id="aws-ses-provision-form")
     end
   end
 

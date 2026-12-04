@@ -56,7 +56,7 @@ defmodule PhoenixKitWeb.Components.Core.SESInstructionsTranslationsTest do
     panel =
       "lib/phoenix_kit_web/components/core/integrations_ui.ex"
       |> read()
-      |> between("defp cloudshell_script(assigns)", "defp copy_block(assigns)")
+      |> between("defp cloudshell_script(assigns)", "def copy_block(assigns)")
 
     # The policies' own notice: the one for pages that have the Region select.
     notice =

@@ -10,6 +10,8 @@ defmodule PhoenixKit.AWS.IssuedKey do
   """
 
   @derive {Inspect, only: [:access_key_id]}
+  alias PhoenixKit.AWS.KeyPair
+
   @enforce_keys [:access_key_id, :secret_access_key]
   defstruct [:access_key_id, :secret_access_key]
 
@@ -26,7 +28,6 @@ defmodule PhoenixKit.AWS.IssuedKey do
   end
 
   @doc "The key as a `PhoenixKit.AWS.KeyPair`."
-  @spec to_key_pair(t()) :: PhoenixKit.AWS.KeyPair.t()
-  def to_key_pair(%__MODULE__{} = key),
-    do: PhoenixKit.AWS.KeyPair.new(key.access_key_id, key.secret_access_key)
+  @spec to_key_pair(t()) :: KeyPair.t()
+  def to_key_pair(%__MODULE__{} = key), do: KeyPair.new(key.access_key_id, key.secret_access_key)
 end

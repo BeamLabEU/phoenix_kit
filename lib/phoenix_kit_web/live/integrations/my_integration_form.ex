@@ -167,6 +167,11 @@ defmodule PhoenixKitWeb.Live.Integrations.MyIntegrationForm do
       when event in ["select_provider", "back_to_providers", "filter_service"],
       do: {:noreply, socket}
 
+  # The temporary admin key form belongs to the website-wide form: a personal
+  # connection never hands the site an admin key, and the event name is the
+  # client's. Nothing is read from the params, so nothing of them is kept.
+  def handle_event("provision_ses", _params, socket), do: {:noreply, socket}
+
   def handle_event("filter_service", %{"service" => service}, socket) do
     picker = socket.assigns.picker
 

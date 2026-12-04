@@ -178,6 +178,8 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormAwsRegionTest do
       |> LazyHTML.from_fragment()
       |> LazyHTML.query(~s([phx-update="ignore"][id^="aws-ses-"]))
       |> Enum.flat_map(&LazyHTML.attribute(&1, "id"))
+      # The temporary admin key form is its own form, with its own wrappers.
+      |> Enum.reject(&String.starts_with?(&1, "aws-ses-provision-"))
       |> Enum.sort()
     end
 

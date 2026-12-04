@@ -23,6 +23,7 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUI do
   alias PhoenixKit.AWS.Region
   alias PhoenixKit.Integrations.Providers
   alias PhoenixKit.Utils.Date, as: UtilsDate
+  alias PhoenixKitWeb.Components.Core.SESProvision
 
   # ── Display helpers ──────────────────────────────────────────────────
 
@@ -584,8 +585,9 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUI do
   A section with `:ways` shows them as tabs, the first open (see
   `Providers.instructions_for/2`). A way's `:component` is rendered here by key:
   `:cloudshell_script` is the CloudShell script of Amazon SES (`script`, with
-  `user_name` in its input and `swap` below it); any other key renders nothing
-  (`:admin_provision`, the form that takes `provision`, is not built yet).
+  `user_name` in its input and `swap` below it) and `:admin_provision` the form of
+  the temporary admin key (`provision`, see `SESProvision`); any other key renders
+  nothing.
 
   Links may use `{console_host}` and `{region_query}`: the console of `region`
   and its query string when `region` is a valid AWS region, the global console
@@ -622,7 +624,8 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUI do
 
   attr :provision, :any,
     default: nil,
-    doc: "the state of the temporary admin key form (a later block; unused yet)"
+    doc:
+      "the state of the temporary admin key form (`SESProvisionState.view/4`), `nil` where the form does not exist"
 
   def setup_instructions(assigns) do
     assigns =
@@ -757,6 +760,7 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUI do
             :if={Map.get(way, :component)}
             component={way.component}
             scope={@scope}
+            region={@region}
             script={@script}
             swap={@swap}
             user_name={@user_name}
@@ -779,6 +783,7 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUI do
 
   attr :component, :atom, required: true
   attr :scope, :atom, required: true
+  attr :region, :string, default: nil
   attr :script, :string, default: nil
   attr :swap, :string, default: nil
   attr :user_name, :string, default: ""
@@ -798,8 +803,20 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUI do
     """
   end
 
-  # The extension point of the ways that need more than text. `:admin_provision`
-  # (the temporary admin key form) is rendered here once it exists.
+  # The form of the temporary admin key exists on the system form only: without
+  # its state (`provision`) there is nothing to render.
+  defp way_component(%{component: :admin_provision, provision: %{}} = assigns) do
+    ~H"""
+    <SESProvision.admin_provision
+      provision={@provision}
+      region={@region}
+      user_name={@user_name}
+      user_name_default={@user_name_default}
+    />
+    """
+  end
+
+  # The extension point of the ways that need more than text.
   defp way_component(assigns) do
     ~H"""
     """
@@ -895,10 +912,11 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUI do
     """
   end
 
+  @doc "A block of text with a Copy button; the copy is made in the browser (`data-pk-copy-from`)."
   attr :id, :string, required: true
   attr :text, :string, required: true
 
-  defp copy_block(assigns) do
+  def copy_block(assigns) do
     ~H"""
     <div class="relative">
       <pre

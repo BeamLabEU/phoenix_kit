@@ -295,7 +295,7 @@
               <button
                 type="submit"
                 class="btn btn-primary"
-                disabled={@saving}
+                disabled={@saving or @provision.running?}
                 phx-disable-with={gettext("Saving…")}
               >
                 {if @name, do: gettext("Save Changes"), else: gettext("Create Connection")}
@@ -328,7 +328,7 @@
                 value="test"
                 formnovalidate
                 class={"btn btn-outline #{if @testing, do: "loading"}"}
-                disabled={@testing or @saving}
+                disabled={@testing or @saving or @provision.running?}
                 phx-disable-with={gettext("Testing…")}
               >
                 <.icon :if={!@testing} name="hero-signal" class="w-4 h-4" />
@@ -472,6 +472,7 @@
         redirect_uri={@redirect_uri}
         open={@name == nil}
         region={@aws_region}
+        provision={SESProvisionState.view(@provision, @name, @data["access_key"], @provider.name)}
         {SESSetupScriptState.instructions_attrs(
           @provider,
           :system,

@@ -1172,8 +1172,8 @@ defmodule PhoenixKit.Integrations.Providers do
       capabilities: [:email_send],
       instructions: [
         # Three routes to a key, as tabs: the script that does it in CloudShell, a
-        # form where the owner hands over a temporary admin key (system scope,
-        # not built yet) and the console by hand. The policies are not written
+        # form where the owner hands over a temporary admin key (system scope
+        # only: `PhoenixKit.AWS.IamProvisioner`) and the console by hand. The policies are not written
         # here: the page renders them from `PhoenixKit.AWS.IamPolicy`
         # (`:policies`, and the script's `:component`), with this site's
         # resource names and the connection's region filled in. The links use
@@ -1194,6 +1194,21 @@ defmodule PhoenixKit.Integrations.Providers do
                 {gettext(
                    "Copy the two lines it prints (Access Key ID and Secret Access Key) into the form above and save"
                  ), nil}
+              ]
+            },
+            %{
+              key: :admin_provision,
+              title: gettext("Temporary admin key"),
+              scopes: [:system],
+              component: :admin_provision,
+              steps: [
+                {gettext(
+                   "In the [IAM console](https://console.aws.amazon.com/iam/home#/users/create) create a user named `phoenixkit-setup-temp` without console access, and attach the AWS managed policy **IAMFullAccess** to it (Set permissions → Attach policies directly)"
+                 ), nil},
+                {gettext(
+                   "Open that user, then [Security credentials](https://console.aws.amazon.com/iam/home#/users/details/phoenixkit-setup-temp?section=security_credentials) → Create access key → **Application running outside AWS**"
+                 ), nil},
+                {gettext("Paste its Access Key ID and Secret Access Key below"), nil}
               ]
             },
             %{

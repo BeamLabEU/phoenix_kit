@@ -1,0 +1,846 @@
+defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
+  @moduledoc """
+  The "Temporary admin key" way of the Amazon SES instructions on the website-wide
+  connection form: the tab, the form, and what a run does (IAM user and key, the
+  connection saved, the admin key deleted) with canned IAM, STS and SES answers
+  through the recorder. Every key and secret here is made up.
+  """
+
+  # async: false -- the recorder swaps the global ExAws HTTP client.
+  use PhoenixKitWeb.ConnCase, async: false
+
+  import ExUnit.CaptureLog
+
+  alias PhoenixKit.Activity.Entry
+  alias PhoenixKit.Integrations
+  alias PhoenixKit.Integrations.Providers
+  alias PhoenixKit.Test.AwsHttpRecorder
+  alias PhoenixKit.Test.IamCanned
+  alias PhoenixKit.Users.Permissions
+  alias PhoenixKit.Utils.Routes
+
+  @new_path Routes.path("/admin/settings/integrations/new")
+  @panel "#integration-setup-instructions"
+  @form "form#aws-ses-provision-form"
+  @region "eu-north-1"
+  @old_key_id "AKIAOLDSAVEDKEY00001"
+  @old_secret "OldSavedSecretMustNotLeak-0123456789"
+
+  setup %{conn: conn} do
+    {user, _token} = create_admin_user()
+
+    admin_role = Roles.get_role_by_name("Admin")
+    {:ok, _} = Permissions.grant_permission(admin_role.uuid, "integrations_system")
+
+    %{conn: log_in_user(conn, user)}
+  end
+
+  # --- helpers -----------------------------------------------------------------------
+
+  defp install(overrides \\ %{}) do
+    AwsHttpRecorder.install(fn request -> IamCanned.answer(request, overrides) end)
+  end
+
+  defp open_new(conn) do
+    {:ok, view, _html} = live(conn, @new_path)
+    view |> element(~s(button[phx-value-provider="aws_ses"])) |> render_click()
+    view
+  end
+
+  defp open_saved(conn, region \\ "eu-west-1") do
+    {:ok, %{uuid: uuid}} = Integrations.add_connection("aws_ses", "Shop EU")
+
+    {:ok, _} =
+      Integrations.save_setup(uuid, %{
+        "access_key" => @old_key_id,
+        "secret_key" => @old_secret,
+        "aws_region" => region,
+        "custom_note" => "keep me"
+      })
+
+    {:ok, view, _html} = live(conn, Routes.path("/admin/settings/integrations/#{uuid}"))
+    {uuid, view}
+  end
+
+  defp choose_region(view, region) do
+    view |> element("select#field-aws_region") |> render_change(%{"aws_region" => region})
+  end
+
+  defp fields(overrides \\ %{}) do
+    Map.merge(
+      %{
+        "admin_access_key_id" => IamCanned.admin_key_id(),
+        "admin_secret_password" => IamCanned.admin_secret(),
+        "admin_session_token_password" => "",
+        "user_name" => "",
+        "connection_name" => "Amazon SES",
+        "delete_admin_key" => "true"
+      },
+      overrides
+    )
+  end
+
+  # An override of `:drop` leaves the field out (a saved connection has no name field).
+  defp submit(view, overrides \\ %{}) do
+    params = overrides |> fields() |> Map.reject(fn {_key, value} -> value == :drop end)
+    view |> form(@form, params) |> render_submit()
+  end
+
+  defp assigns(view), do: :sys.get_state(view.pid).socket.assigns
+
+  defp provision(view), do: assigns(view).provision
+
+  # Waits until the run is over, however many tasks it chains.
+  defp settle(view, rounds \\ 6) do
+    render_async(view, 10_000)
+
+    if rounds > 0 and provision(view).running?,
+      do: settle(view, rounds - 1),
+      else: render(view)
+  end
+
+  defp document(view), do: view |> render() |> LazyHTML.from_fragment()
+
+  defp text_of(view, selector),
+    do: view |> document() |> LazyHTML.query(selector) |> LazyHTML.text()
+
+  defp attribute_of(view, selector, attribute) do
+    view
+    |> document()
+    |> LazyHTML.query(selector)
+    |> Enum.flat_map(&LazyHTML.attribute(&1, attribute))
+  end
+
+  defp requests(acc \\ []) do
+    receive do
+      {:aws_http, method, url, headers, body} -> requests([{method, url, headers, body} | acc])
+    after
+      0 -> Enum.reverse(acc)
+    end
+  end
+
+  defp actions(requests), do: requests |> Enum.map(&IamCanned.action/1) |> Enum.reject(&is_nil/1)
+
+  defp ses_connections do
+    Enum.filter(Integrations.list_connections("aws_ses"), &(&1.data["provider"] == "aws_ses"))
+  end
+
+  defp connection(uuid) do
+    {:ok, %{data: data}} = Integrations.get_integration_by_uuid(uuid, :system)
+    data
+  end
+
+  # The whole process state. `data` is the saved connection (every edit page holds
+  # its decrypted key, to mask it in the form): the new secret is allowed there and
+  # nowhere else, the admin ones nowhere.
+  defp everything(view, without \\ []) do
+    state = :sys.get_state(view.pid)
+    state = update_in(state.socket.assigns, &Map.drop(&1, without))
+    inspect(state, limit: :infinity, printable_limit: :infinity)
+  end
+
+  defp refute_secrets(text, except \\ []) do
+    for secret <- IamCanned.secrets(), secret not in except do
+      refute text =~ secret, "a secret is in the text"
+    end
+  end
+
+  # --- the way ---------------------------------------------------------------------------
+
+  describe "the tab" do
+    test "is the second of three, between CloudShell and by hand", %{conn: conn} do
+      view = open_new(conn)
+
+      assert attribute_of(view, "#{@panel} [role=tab]", "aria-label") == [
+               "CloudShell script (recommended)",
+               "Temporary admin key",
+               "By hand in the console"
+             ]
+
+      assert has_element?(
+               view,
+               "#{@panel} [role=tabpanel]#integration-setup-instructions-0-way-admin_provision-panel"
+             )
+
+      assert has_element?(view, "input#integration-setup-instructions-0-way-cloudshell[checked]")
+
+      assert has_element?(
+               view,
+               ~s(input#integration-setup-instructions-0-way-admin_provision[phx-update="ignore"])
+             )
+    end
+
+    test "walks through the temporary user with deep links, and warns plainly", %{conn: conn} do
+      view = open_new(conn)
+      panel = "#integration-setup-instructions-0-way-admin_provision-panel"
+
+      hrefs = attribute_of(view, "#{panel} a", "href")
+      assert "https://console.aws.amazon.com/iam/home#/users/create" in hrefs
+
+      assert "https://console.aws.amazon.com/iam/home#/users/details/phoenixkit-setup-temp?section=security_credentials" in hrefs
+
+      text = text_of(view, panel)
+      assert text =~ "phoenixkit-setup-temp"
+      assert text =~ "IAMFullAccess"
+
+      assert text_of(view, "#aws-ses-provision-warning") =~ "as strong as an admin key"
+      assert text_of(view, "#aws-ses-provision-warning") =~ "root user"
+    end
+
+    test "lists the permissions of a narrower key, copyable", %{conn: conn} do
+      view = open_new(conn)
+
+      permissions = text_of(view, "#aws-ses-provision-permissions-list")
+
+      for action <- ~w(iam:GetUser iam:ListUserTags iam:CreateUser iam:TagUser iam:PutUserPolicy
+                       iam:ListAccessKeys iam:CreateAccessKey iam:DeleteAccessKey) do
+        assert permissions =~ action
+      end
+
+      assert has_element?(
+               view,
+               ~s(button[data-pk-copy-from="aws-ses-provision-permissions-list"])
+             )
+    end
+
+    test "is not on a form for personal connections, and that form ignores the event" do
+      assert Enum.map(
+               Providers.instructions_for(Providers.get("aws_ses"), :personal),
+               &Map.get(&1, :ways)
+             )
+             |> Enum.reject(&is_nil/1)
+             |> List.flatten()
+             |> Enum.map(& &1.key) == [:cloudshell, :by_hand]
+    end
+  end
+
+  describe "the form" do
+    test "is its own form outside the connection form, with no phx-change", %{conn: conn} do
+      view = open_new(conn)
+
+      assert has_element?(view, @form)
+      assert has_element?(view, ~s(#{@form}[phx-submit="provision_ses"]))
+      refute has_element?(view, "#{@form}[phx-change]")
+      refute has_element?(view, "#integration-setup-form #aws-ses-provision-form")
+      refute has_element?(view, "#aws-ses-provision-form form")
+    end
+
+    test "hides the secrets and names them so Phoenix's parameter filter covers them", %{
+      conn: conn
+    } do
+      view = open_new(conn)
+
+      assert has_element?(view, ~s(#{@form} input[name="admin_access_key_id"][type="text"]))
+
+      assert has_element?(
+               view,
+               ~s(#{@form} input[name="admin_secret_password"][type="password"][autocomplete="new-password"])
+             )
+
+      assert has_element?(
+               view,
+               ~s(#{@form} input[name="admin_session_token_password"][type="password"])
+             )
+
+      for name <- ~w(admin_secret_password admin_session_token_password) do
+        assert name =~ "password"
+      end
+
+      # Nothing is rendered back: no value on the secret fields.
+      refute has_element?(view, ~s(#{@form} input[name="admin_secret_password"][value]))
+    end
+
+    test "the key is deleted afterwards unless the box is cleared", %{conn: conn} do
+      view = open_new(conn)
+
+      assert has_element?(
+               view,
+               ~s(#{@form} input[type="checkbox"][name="delete_admin_key"][checked])
+             )
+
+      assert text_of(view, @form) =~ "Delete this admin key when the setup is done"
+    end
+
+    test "a new connection offers its name and the proposed user name", %{conn: conn} do
+      view = open_new(conn)
+      choose_region(view, @region)
+
+      assert attribute_of(view, "#{@form} input[name=connection_name]", "value") == ["Amazon SES"]
+      [placeholder] = attribute_of(view, "#{@form} input[name=user_name]", "placeholder")
+      assert placeholder =~ ~r/\Aphoenixkit-ses-[a-z0-9-]+-main\z/
+    end
+
+    test "follows the user name typed for the script", %{conn: conn} do
+      view = open_new(conn)
+      choose_region(view, @region)
+
+      view
+      |> element("form#aws-ses-user-name-form")
+      |> render_change(%{"user_name" => "my-ses-user"})
+
+      assert attribute_of(view, "#{@form} input[name=user_name]", "value") == ["my-ses-user"]
+    end
+
+    test "waits for the region: read-only, and the button stays disabled until it is chosen",
+         %{conn: conn} do
+      view = open_new(conn)
+
+      assert has_element?(view, "#aws-ses-provision-no-region")
+      assert has_element?(view, "#aws-ses-provision-submit[disabled]")
+      refute has_element?(view, "#{@form} select")
+
+      choose_region(view, @region)
+
+      refute has_element?(view, "#aws-ses-provision-no-region")
+      refute has_element?(view, "#aws-ses-provision-submit[disabled]")
+      assert text_of(view, "#aws-ses-provision-region") =~ @region
+      refute has_element?(view, "#{@form} input[name=aws_region]")
+    end
+
+    test "a saved connection warns that the key is replaced and asks no connection name",
+         %{conn: conn} do
+      {_uuid, view} = open_saved(conn)
+
+      assert text_of(view, "#aws-ses-provision-replace") =~
+               "replaces the key this connection uses now"
+
+      assert text_of(view, "#aws-ses-provision-replace") =~ "stays active in AWS"
+      assert text_of(view, "#aws-ses-provision-replace") =~ @old_key_id
+      refute has_element?(view, "#{@form} input[name=connection_name]")
+      refute render(view) =~ @old_secret
+    end
+  end
+
+  # --- a run -----------------------------------------------------------------------------
+
+  describe "a new connection" do
+    test "makes the user and key, saves the connection, then deletes the admin key", %{conn: conn} do
+      test_pid = self()
+
+      AwsHttpRecorder.install(fn request ->
+        # The admin key is deleted after the connection is saved, not before.
+        if IamCanned.action(request) == "DeleteAccessKey" do
+          saved? =
+            Enum.any?(ses_connections(), fn c ->
+              c.data["access_key"] == IamCanned.new_key_id()
+            end)
+
+          send(test_pid, {:saved_when_deleting, saved?})
+        end
+
+        IamCanned.answer(request)
+      end)
+
+      view = open_new(conn)
+      choose_region(view, @region)
+      html = submit(view)
+
+      assert provision(view).running?
+      assert html =~ "Asking AWS to make the user and the key"
+
+      html = settle(view)
+      assert_receive {:saved_when_deleting, true}
+
+      # The connection: the key, the secret, the region; named as asked.
+      assert [connection] = ses_connections()
+      assert connection.name == "Amazon SES"
+      data = connection.data
+      assert data["access_key"] == IamCanned.new_key_id()
+      assert data["secret_key"] == IamCanned.new_secret()
+      assert data["aws_region"] == @region
+      assert data["status"] == "connected"
+
+      # The page moved to the saved connection, which shows the placeholder, not the secret.
+      assert_patched(view, Routes.path("/admin/settings/integrations/#{connection.uuid}"))
+      refute html =~ IamCanned.new_secret()
+
+      assert has_element?(view, "#aws-ses-provision-done")
+      assert text_of(view, "#aws-ses-provision-done") =~ "phoenixkit-ses-"
+      assert text_of(view, "#aws-ses-provision-admin-deleted") =~ "The temporary key is deleted."
+      assert text_of(view, "#aws-ses-provision-admin-deleted") =~ "phoenixkit-setup-temp"
+
+      assert "https://console.aws.amazon.com/iam/home#/users/details/phoenixkit-setup-temp?section=security_credentials" in attribute_of(
+               view,
+               "#aws-ses-provision-admin-user-link",
+               "href"
+             )
+
+      refute has_element?(view, "#aws-ses-provision-admin-key-warning")
+      refute has_element?(view, "#aws-ses-provision-copy-box")
+
+      # Order of calls: the key is made, SES is asked for the new key, then the
+      # admin key goes.
+      calls = requests()
+      position = fn matcher -> Enum.find_index(calls, matcher) end
+      created = position.(&(IamCanned.action(&1) == "CreateAccessKey"))
+      asked = position.(&String.contains?(elem(&1, 1), "email.eu-north-1.amazonaws.com"))
+      deleted = position.(&(IamCanned.action(&1) == "DeleteAccessKey"))
+
+      assert created < asked and asked < deleted
+      iam = actions(calls)
+
+      assert Enum.take(iam, 6) ==
+               ~w(GetCallerIdentity GetUser CreateUser PutUserPolicy ListAccessKeys CreateAccessKey)
+
+      assert Enum.count(iam, &(&1 == "DeleteAccessKey")) == 1
+      refute provision(view).running?
+    end
+
+    test "the admin form is cleared by rendering it anew", %{conn: conn} do
+      install()
+      view = open_new(conn)
+      choose_region(view, @region)
+
+      [before_id] = attribute_of(view, ~s(#{@form} [id^="aws-ses-provision-secrets-"]), "id")
+      submit(view)
+      settle(view)
+      [after_id] = attribute_of(view, ~s(#{@form} [id^="aws-ses-provision-secrets-"]), "id")
+
+      assert before_id != after_id
+      refute has_element?(view, ~s(#{@form} input[name="admin_secret_password"][value]))
+    end
+
+    test "with the box cleared the admin key is kept, and the page says to delete it now",
+         %{conn: conn} do
+      install()
+      view = open_new(conn)
+      choose_region(view, @region)
+      submit(view, %{"delete_admin_key" => "false"})
+      settle(view)
+
+      refute "DeleteAccessKey" in actions(requests())
+      assert [_connection] = ses_connections()
+
+      assert text_of(view, "#aws-ses-provision-admin-key-warning") =~
+               "Delete the temporary admin key now"
+
+      assert has_element?(view, "#aws-ses-provision-admin-key-warning.alert-warning")
+      refute has_element?(view, "#aws-ses-provision-admin-deleted")
+    end
+
+    test "a deletion that fails is reported, and the connection stays saved", %{conn: conn} do
+      install(%{"DeleteAccessKey" => IamCanned.error(403, "AccessDenied", "no")})
+      view = open_new(conn)
+      choose_region(view, @region)
+      submit(view)
+      settle(view)
+
+      assert [connection] = ses_connections()
+      assert connection.data["access_key"] == IamCanned.new_key_id()
+
+      warning = text_of(view, "#aws-ses-provision-admin-key-warning")
+      assert warning =~ "Delete the temporary admin key now"
+      assert warning =~ "could not"
+      refute has_element?(view, "#aws-ses-provision-admin-deleted")
+      assert has_element?(view, "#aws-ses-provision-done")
+    end
+
+    test "waits for a key AWS does not know yet, then goes on", %{conn: conn} do
+      {:ok, counter} = Agent.start_link(fn -> 0 end)
+
+      AwsHttpRecorder.install(fn request ->
+        case IamCanned.action(request) do
+          nil ->
+            if String.contains?(elem(request, 1), "/v2/email/account") and
+                 Agent.get_and_update(counter, &{&1, &1 + 1}) == 0,
+               do:
+                 {403, ~s({"message":"bad"}),
+                  [{"x-amzn-ErrorType", "UnrecognizedClientException"}]},
+               else: IamCanned.answer(request)
+
+          _ ->
+            IamCanned.answer(request)
+        end
+      end)
+
+      view = open_new(conn)
+      choose_region(view, @region)
+      submit(view)
+      settle(view)
+
+      refute has_element?(view, "#aws-ses-provision-not-ready")
+      assert has_element?(view, "#aws-ses-provision-admin-deleted")
+    end
+
+    test "a refused name or a blank form starts nothing", %{conn: conn} do
+      install()
+      view = open_new(conn)
+      choose_region(view, @region)
+
+      submit(view, %{"connection_name" => "  "})
+      assert has_element?(view, "#aws-ses-provision-error", "connection name")
+
+      submit(view, %{"user_name" => "bad name!"})
+      assert has_element?(view, "#aws-ses-provision-error", "not allowed")
+
+      submit(view, %{"admin_secret_password" => ""})
+      assert has_element?(view, "#aws-ses-provision-error", "Enter the admin Access Key ID")
+
+      assert requests() == []
+      assert ses_connections() == []
+    end
+
+    test "without a region nothing is asked of AWS", %{conn: conn} do
+      install()
+      view = open_new(conn)
+
+      # The button is disabled; a hand-made submit is refused by the server too.
+      render_hook(view, "provision_ses", fields())
+
+      assert has_element?(view, "#aws-ses-provision-error", "Choose the region first")
+      assert requests() == []
+      refute provision(view).running?
+    end
+  end
+
+  describe "errors" do
+    setup %{conn: conn} do
+      view = open_new(conn)
+      choose_region(view, @region)
+      %{view: view}
+    end
+
+    test "a root key is refused, nothing is made or saved", %{view: view} do
+      install(%{
+        "GetCallerIdentity" => {200, IamCanned.caller_xml("arn:aws:iam::123456789012:root")}
+      })
+
+      submit(view)
+      settle(view)
+
+      assert has_element?(view, "#aws-ses-provision-error", "root user's key")
+      assert actions(requests()) == ["GetCallerIdentity"]
+      assert ses_connections() == []
+    end
+
+    test "a bad admin key", %{view: view} do
+      install(%{"GetCallerIdentity" => IamCanned.error(403, "InvalidClientTokenId", "x")})
+      submit(view)
+      settle(view)
+
+      assert has_element?(view, "#aws-ses-provision-error", "does not accept this admin key")
+      assert ses_connections() == []
+    end
+
+    test "someone else's user is not touched", %{view: view} do
+      install(%{
+        "GetUser" => {200, IamCanned.user_xml("anyone")},
+        "ListUserTags" => {200, IamCanned.tags_xml([])}
+      })
+
+      submit(view, %{"user_name" => "anyone"})
+      settle(view)
+
+      assert text_of(view, "#aws-ses-provision-error") =~ "anyone"
+      assert text_of(view, "#aws-ses-provision-error") =~ "not made by PhoenixKit"
+      refute "PutUserPolicy" in actions(requests())
+      assert ses_connections() == []
+    end
+
+    test "two keys: says so and links to that user's keys", %{view: view} do
+      install(%{"ListAccessKeys" => {200, IamCanned.keys_xml(2)}})
+      submit(view, %{"user_name" => "full-user"})
+      settle(view)
+
+      assert text_of(view, "#aws-ses-provision-error") =~ "full-user"
+      assert text_of(view, "#aws-ses-provision-error") =~ "two access keys"
+
+      assert attribute_of(view, "#aws-ses-provision-keys-link", "href") == [
+               "https://console.aws.amazon.com/iam/home#/users/details/full-user?section=security_credentials"
+             ]
+
+      refute "CreateAccessKey" in actions(requests())
+    end
+
+    test "a refused action names it", %{view: view} do
+      install(%{
+        "PutUserPolicy" => IamCanned.error(403, "AccessDenied", "User: arn is not authorized")
+      })
+
+      submit(view)
+      settle(view)
+
+      assert text_of(view, "#aws-ses-provision-error") =~ "iam:PutUserPolicy"
+      assert ses_connections() == []
+    end
+
+    test "a 500 on the key is answered once, nothing is saved and the admin key stays",
+         %{view: view} do
+      install(%{"CreateAccessKey" => {500, "<Error>boom</Error>"}})
+      submit(view)
+      settle(view)
+
+      iam = actions(requests())
+      assert Enum.count(iam, &(&1 == "CreateAccessKey")) == 1
+      refute "DeleteAccessKey" in iam
+      assert ses_connections() == []
+      assert has_element?(view, "#aws-ses-provision-error", "AWS answered with an error")
+      assert has_element?(view, "#aws-ses-provision-keys-link")
+    end
+  end
+
+  describe "a saved connection" do
+    test "replaces only the key, the secret and the region", %{conn: conn} do
+      install()
+      {uuid, view} = open_saved(conn)
+      choose_region(view, @region)
+      submit(view, %{"connection_name" => :drop})
+      settle(view)
+
+      data = connection(uuid)
+      assert data["access_key"] == IamCanned.new_key_id()
+      assert data["secret_key"] == IamCanned.new_secret()
+      assert data["aws_region"] == @region
+
+      # Nothing else of the connection moved.
+      assert data["name"] == "Shop EU"
+      assert data["provider"] == "aws_ses"
+      assert data["custom_note"] == "keep me"
+
+      assert [_] = Enum.filter(ses_connections(), &(&1.uuid == uuid))
+      assert has_element?(view, "#aws-ses-provision-admin-deleted")
+      refute render(view) =~ IamCanned.new_secret()
+    end
+
+    test "a save that fails shows the key once, keeps the admin key, and clears the box on the next event",
+         %{conn: conn} do
+      {uuid, view} = open_saved(conn)
+
+      # The connection goes while the key is being made: the save has nowhere to go.
+      AwsHttpRecorder.install(fn request ->
+        if IamCanned.action(request) == "CreateAccessKey",
+          do: Integrations.remove_connection(uuid)
+
+        IamCanned.answer(request)
+      end)
+
+      choose_region(view, @region)
+      submit(view, %{"connection_name" => :drop})
+      html = settle(view)
+
+      assert has_element?(view, "#aws-ses-provision-save-failed")
+      assert has_element?(view, "#aws-ses-provision-copy-box")
+      assert text_of(view, "#aws-ses-provision-copy-box") =~ "Copy it now"
+      assert text_of(view, "#aws-ses-provision-copy-text") =~ IamCanned.new_key_id()
+      assert text_of(view, "#aws-ses-provision-copy-text") =~ IamCanned.new_secret()
+
+      # The admin key stays, and the page says so.
+      refute "DeleteAccessKey" in actions(requests())
+      assert has_element?(view, "#aws-ses-provision-admin-key-warning")
+      refute provision(view).running?
+
+      # The new secret is rendered only here, and never the admin's.
+      refute_secrets(html, [IamCanned.new_secret(), URI.encode_www_form(IamCanned.new_secret())])
+
+      # The next event clears the box.
+      assert has_element?(view, "#aws-ses-provision-copy-box")
+      render_click(view, "dismiss", %{})
+
+      refute has_element?(view, "#aws-ses-provision-copy-box")
+      refute render(view) =~ IamCanned.new_secret()
+      refute everything(view) =~ IamCanned.new_secret()
+    end
+  end
+
+  # --- guards ----------------------------------------------------------------------------
+
+  describe "the handler" do
+    test "does nothing for another provider", %{conn: conn} do
+      install()
+      {:ok, view, _html} = live(conn, @new_path)
+      view |> element(~s(button[phx-value-provider="openai"])) |> render_click()
+
+      render_hook(view, "provision_ses", fields())
+
+      refute provision(view).running?
+      assert provision(view).outcome == nil
+      assert requests() == []
+    end
+
+    test "does nothing before a provider is chosen", %{conn: conn} do
+      install()
+      {:ok, view, _html} = live(conn, @new_path)
+
+      render_hook(view, "provision_ses", fields())
+
+      assert requests() == []
+      assert provision(view).outcome == nil
+    end
+
+    test "is not there on the personal form, which ignores the event", %{conn: conn} do
+      install()
+      {:ok, _} = Providers.put_personal_enabled(["aws_ses"])
+      admin_role = Roles.get_role_by_name("Admin")
+      {:ok, _} = Permissions.grant_permission(admin_role.uuid, "integrations")
+      {:ok, view, _html} = live(conn, Routes.path("/profile/settings/integrations/new"))
+      view |> element(~s(button[phx-value-provider="aws_ses"])) |> render_click()
+
+      refute has_element?(view, "#aws-ses-provision-form")
+      refute has_element?(view, "[id*=admin_provision]")
+
+      render_hook(view, "provision_ses", fields())
+
+      assert Process.alive?(view.pid)
+      assert requests() == []
+    end
+  end
+
+  describe "while a run goes" do
+    test "both forms are disabled, and the connection form refuses to save", %{conn: conn} do
+      test_pid = self()
+
+      {:ok, once} = Agent.start_link(fn -> true end)
+
+      AwsHttpRecorder.install(fn request ->
+        if IamCanned.action(request) == "GetCallerIdentity" and
+             Agent.get_and_update(once, &{&1, false}) do
+          send(test_pid, {:blocked, self()})
+          receive do: (:go -> :ok)
+        end
+
+        IamCanned.answer(request)
+      end)
+
+      view = open_new(conn)
+      choose_region(view, @region)
+      submit(view)
+      assert_receive {:blocked, task}, 5_000
+
+      assert has_element?(view, "#{@form} fieldset[disabled]")
+      assert has_element?(view, "#aws-ses-provision-submit[disabled]")
+      assert has_element?(view, "#integration-setup-form button[type=submit][disabled]")
+
+      # A second click, and Create on the connection form, do nothing.
+      submit(view)
+
+      view
+      |> element("#integration-setup-form")
+      |> render_submit(%{
+        "name" => "Duplicate",
+        "access_key" => "AKIAX",
+        "secret_key" => "x",
+        "aws_region" => @region
+      })
+
+      assert ses_connections() == []
+
+      send(task, :go)
+      settle(view)
+
+      assert [_one] = ses_connections()
+      # One run: the provisioning's identity call, then the connection check's.
+      assert Enum.count(actions(requests()), &(&1 == "CreateAccessKey")) == 1
+      refute has_element?(view, "#{@form} fieldset[disabled]")
+    end
+  end
+
+  # --- secrets ---------------------------------------------------------------------------
+
+  describe "secrets" do
+    # LiveView logs the event at debug level: the parameter filter is what is
+    # under test. The console handler stays quiet; `capture_log` hears everything.
+    setup do
+      previous = Logger.level()
+      %{level: console_level} = :logger.get_handler_config(:default) |> elem(1)
+      Logger.configure(level: :debug)
+      :logger.set_handler_config(:default, :level, :emergency)
+
+      on_exit(fn ->
+        Logger.configure(level: previous)
+        :logger.set_handler_config(:default, :level, console_level)
+      end)
+    end
+
+    test "a whole run leaves no secret in the log, the page, the socket, or the activity log",
+         %{conn: conn} do
+      install()
+      view = open_new(conn)
+      choose_region(view, @region)
+
+      log =
+        capture_log([level: :debug], fn ->
+          submit(view, %{"admin_session_token_password" => IamCanned.admin_token()})
+          settle(view)
+        end)
+
+      refute_secrets(log)
+      refute_secrets(render(view))
+      refute_secrets(everything(view, [:data]))
+
+      # LiveView logged the event; the filter hid the secret fields.
+      assert log =~ "provision_ses"
+      assert log =~ ~s("admin_secret_password" => "[FILTERED]")
+      assert log =~ ~s("admin_session_token_password" => "[FILTERED]")
+
+      # The saved secret is in the database, as it must be, and nowhere else.
+      assert [%{data: %{"secret_key" => secret}}] = ses_connections()
+      assert secret == IamCanned.new_secret()
+
+      entries = repo().all(from e in Entry, where: e.action == "integration.ses_key_issued")
+      assert [entry] = entries
+      assert entry.metadata["access_key_id"] == IamCanned.new_key_id()
+      assert entry.metadata["description"] =~ "IAM user phoenixkit-ses-"
+
+      assert entry.metadata["description"] =~
+               "created, access key #{IamCanned.new_key_id()} created"
+
+      refute_secrets(inspect(entry.metadata))
+    end
+
+    test "a crash inside the first task is an unexpected stop, with no secret anywhere",
+         %{conn: conn} do
+      AwsHttpRecorder.install(fn {_m, _url, headers, body} = request ->
+        if IamCanned.action(request) == "CreateAccessKey",
+          do: raise("failed #{inspect(headers)} #{body} #{IamCanned.admin_secret()}"),
+          else: IamCanned.answer(request)
+      end)
+
+      view = open_new(conn)
+      choose_region(view, @region)
+
+      log =
+        capture_log([level: :debug], fn ->
+          submit(view, %{"admin_session_token_password" => IamCanned.admin_token()})
+          settle(view)
+        end)
+
+      refute_secrets(log)
+      refute_secrets(render(view))
+      refute_secrets(everything(view, [:data]))
+      assert has_element?(view, "#aws-ses-provision-error", "stopped unexpectedly")
+      assert ses_connections() == []
+    end
+
+    test "a crash inside the second task still says nothing, and does not claim the admin key deleted",
+         %{conn: conn} do
+      AwsHttpRecorder.install(fn {_m, _url, headers, body} = request ->
+        if IamCanned.action(request) == "DeleteAccessKey",
+          do:
+            raise(
+              "failed #{inspect(headers)} #{body} #{IamCanned.new_secret()} #{IamCanned.admin_secret()}"
+            ),
+          else: IamCanned.answer(request)
+      end)
+
+      view = open_new(conn)
+      choose_region(view, @region)
+
+      log =
+        capture_log([level: :debug], fn ->
+          submit(view, %{"admin_session_token_password" => IamCanned.admin_token()})
+          settle(view)
+        end)
+
+      refute_secrets(log)
+      refute_secrets(render(view))
+      refute_secrets(everything(view, [:data]))
+
+      # The connection is saved; the admin key is reported as not deleted.
+      assert [_] = ses_connections()
+      assert has_element?(view, "#aws-ses-provision-admin-key-warning")
+      refute has_element?(view, "#aws-ses-provision-admin-deleted")
+    end
+  end
+
+  defp repo, do: PhoenixKit.RepoHelper.repo()
+end
