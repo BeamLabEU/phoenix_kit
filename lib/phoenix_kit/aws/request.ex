@@ -16,9 +16,11 @@ defmodule PhoenixKit.AWS.Request do
   Only when it cannot, the config is built for a region ExAws knows and the real
   region is put back: it is the region requests are signed for. The host is then
   `<service>.<region>.amazonaws.com` (`email` for SES). A string host named by
-  the caller, or by `config :ex_aws, <service>`, is kept instead. A host in
-  `config :ex_aws` that is a tuple or a map is resolved by ExAws against the
-  neutral region, as `S3Request` always did.
+  the caller, or by `config :ex_aws, <service>`, is kept instead (a `host` in the
+  common `config :ex_aws` is not read). A tuple host in `config :ex_aws,
+  <service>` is resolved by ExAws against the neutral region, as `S3Request`
+  always did. A map host is not supported for such a region: `config/2` raises
+  `ArgumentError`.
 
   The region is read as ExAws reads it: the options, then
   `config :ex_aws, <service>`, then `config :ex_aws`, then `us-east-1`.
@@ -137,13 +139,14 @@ defmodule PhoenixKit.AWS.Request do
     RuntimeError -> nil
   end
 
-  # A host named by the caller or by `config :ex_aws, <service>` is kept; one that
-  # is a tuple or a map is left to ExAws (see the moduledoc).
+  # A host named by the caller or by `config :ex_aws, <service>` is kept; a tuple
+  # one is left to ExAws (see the moduledoc). ExAws resolves a map host by the
+  # region, and the neutral one is not the real one.
   defp host_opts(service, region, opts) do
-    if Keyword.get(opts, :host) || Application.get_env(:ex_aws, service, [])[:host] do
-      opts
-    else
-      Keyword.put(opts, :host, default_host(service, region))
+    case Keyword.get(opts, :host) || Application.get_env(:ex_aws, service, [])[:host] do
+      nil -> Keyword.put(opts, :host, default_host(service, region))
+      host when is_map(host) -> raise ArgumentError, "a map host is not supported for #{service}"
+      _host -> opts
     end
   end
 

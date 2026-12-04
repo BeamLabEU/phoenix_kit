@@ -143,6 +143,26 @@ defmodule PhoenixKit.AWS.RequestTest do
       assert {config.scheme, config.port} == {"https://", 443}
     end
 
+    test "a tuple host of config :ex_aws, <service> is resolved against the neutral region" do
+      Application.put_env(:ex_aws, :ses, host: {"{region}", "email.{region}.example.test"})
+
+      config = Request.config(:ses, [{:region, "eu-central-2"} | @credentials])
+
+      assert config.host == "email.us-east-1.example.test"
+      assert config.region == "eu-central-2"
+    end
+
+    test "a map host for a region ExAws lacks is refused, naming the service only" do
+      Application.put_env(:ex_aws, :ses, host: %{"eu-central-2" => "email.example.test"})
+
+      error =
+        assert_raise ArgumentError, fn ->
+          Request.config(:ses, [{:region, "eu-central-2"} | @credentials])
+        end
+
+      assert error.message == "a map host is not supported for ses"
+    end
+
     test "other ExAws options pass through" do
       retries = [max_attempts: 2, base_backoff_in_ms: 10, max_backoff_in_ms: 1_000]
       config = Request.config(:ses, [region: "eu-central-2", retries: retries] ++ @credentials)

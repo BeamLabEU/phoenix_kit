@@ -1,8 +1,8 @@
 defmodule PhoenixKit.AWS.SESRegionsTest do
   use ExUnit.Case, async: true
 
+  alias PhoenixKit.AWS.Region
   alias PhoenixKit.AWS.SESRegions
-  alias PhoenixKit.Integrations.Validators
 
   test "lists the 32 regions with an SES endpoint, each once" do
     assert length(SESRegions.list()) == 32
@@ -12,7 +12,7 @@ defmodule PhoenixKit.AWS.SESRegionsTest do
 
   test "every code is shaped like a region and every region has a name" do
     for {code, name} <- SESRegions.list() do
-      assert Validators.valid_aws_region?(code)
+      assert Region.valid?(code)
       assert is_binary(name) and name != ""
     end
   end

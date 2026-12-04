@@ -194,8 +194,10 @@ defmodule PhoenixKit.AWS.InfrastructureSetup do
 
   - `:project_name` - Required. Project name for resource naming
   - `:region` - AWS region (default: "eu-north-1")
-  - `:access_key_id` - AWS access key (falls back to settings/env)
-  - `:secret_access_key` - AWS secret key (falls back to settings/env)
+  - `:access_key_id` - AWS access key. Left out (or `nil`), the stored setting,
+    then the app's `config :phoenix_kit, :aws`, is used; a blank value in either
+    is skipped. A blank value passed here is not skipped: it is refused.
+  - `:secret_access_key` - AWS secret key, resolved the same way
   - `:track_opens_and_clicks` - `true` or `false` sets OPEN and CLICK on the event
     destination, existing or new; left out, an existing one is not touched
 
@@ -221,14 +223,11 @@ defmodule PhoenixKit.AWS.InfrastructureSetup do
     project_name = Keyword.fetch!(opts, :project_name)
     region = trim_region(Keyword.get(opts, :region, AWS.region()))
 
-    # Get AWS credentials
     access_key_id =
-      Keyword.get(opts, :access_key_id) ||
-        Settings.get_setting("aws_access_key_id") || AWS.access_key_id() || nil
+      credential(opts, :access_key_id, "aws_access_key_id", &AWS.access_key_id/0)
 
     secret_access_key =
-      Keyword.get(opts, :secret_access_key) ||
-        Settings.get_setting("aws_secret_access_key") || AWS.secret_access_key() || nil
+      credential(opts, :secret_access_key, "aws_secret_access_key", &AWS.secret_access_key/0)
 
     # Build configuration
     config = %{
@@ -309,6 +308,16 @@ defmodule PhoenixKit.AWS.InfrastructureSetup do
 
   defp trim_region(value) when is_binary(value), do: String.trim(value)
   defp trim_region(value), do: value
+
+  # What the caller passed wins, blank or not: a blank key is refused below, it
+  # does not fall through to ambient credentials. Without one, the stored
+  # setting, then the app's config; a blank value in either is as good as none.
+  defp credential(opts, key, setting, from_config) do
+    case Keyword.fetch(opts, key) do
+      {:ok, value} when not is_nil(value) -> value
+      _ -> Enum.find([Settings.get_setting(setting), from_config.()], &present?/1)
+    end
+  end
 
   # A blank key is no key: it must not fall through to ambient credentials.
   defp validate_credentials(access_key_id, secret_access_key) do
