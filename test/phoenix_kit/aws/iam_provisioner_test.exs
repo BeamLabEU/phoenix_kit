@@ -353,6 +353,36 @@ defmodule PhoenixKit.AWS.IamProvisionerTest do
     end
   end
 
+  describe "ExAws's request log" do
+    test "stays off for these calls, even when the host turned it on" do
+      # `debug_requests: true` makes ExAws log every request's headers (the session
+      # token is one) and body at debug level.
+      previous = Application.fetch_env(:ex_aws, :debug_requests)
+      Application.put_env(:ex_aws, :debug_requests, true)
+
+      on_exit(fn ->
+        case previous do
+          {:ok, value} -> Application.put_env(:ex_aws, :debug_requests, value)
+          :error -> Application.delete_env(:ex_aws, :debug_requests)
+        end
+      end)
+
+      install()
+      level = Logger.level()
+      Logger.configure(level: :debug)
+      on_exit(fn -> Logger.configure(level: level) end)
+
+      log =
+        capture_log([level: :debug], fn ->
+          assert {:ok, _} = IamProvisioner.provision(admin(IamCanned.admin_token()), @opts)
+          assert :ok = IamProvisioner.delete_admin_key(admin(IamCanned.admin_token()))
+        end)
+
+      refute log =~ "ExAws:"
+      refute_secret(log)
+    end
+  end
+
   describe "private telemetry" do
     test "the requests go out under a private event, and ExAws's default one stays silent" do
       parent = self()
