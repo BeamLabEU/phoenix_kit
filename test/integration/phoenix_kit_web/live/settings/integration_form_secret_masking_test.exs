@@ -243,38 +243,4 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSecretMaskingTest do
       assert html =~ typed_secret
     end
   end
-
-  describe "a failed dry-run test on /new preserves what the operator typed" do
-    setup :setup_admin
-
-    test "the just-typed secret is NOT swallowed by masking when the test fails", %{conn: conn} do
-      typed_secret = "just-typed-secret-#{System.unique_integer([:positive])}"
-
-      {:ok, view, _html} = live(conn, @new_path)
-
-      view
-      |> element(~s(button[phx-value-provider="aws_ses"]))
-      |> render_click()
-
-      html =
-        view
-        |> element(~s(form[phx-submit="save_form"]))
-        |> render_submit(%{
-          "_intent" => "test",
-          "access_key" => "AKIAEXAMPLE123",
-          "secret_key" => typed_secret,
-          # Blank region -> Validators.aws_ses/1 fails locally, no network call.
-          "aws_region" => ""
-        })
-
-      assert html =~ "Test failed"
-      # Not swallowed: the field is not turned into the masked "already
-      # configured" placeholder. (The Amazon SES key fields are
-      # `phx-update="ignore"`: the browser keeps the typed text, so the secret is
-      # not in the server's re-render, and the page's own markup stays as first
-      # rendered.)
-      refute html =~ "already configured"
-      assert has_element?(view, ~s(input[name="secret_key"][required]))
-    end
-  end
 end

@@ -217,18 +217,23 @@ defmodule PhoenixKitWeb.Live.Integrations.MyIntegrationFormAwsRegionTest do
     view = open_new(conn)
     before = length(Integrations.list_connections("aws_ses", owner: owner(user)))
 
-    for bad <- ["", "mars-north-1", "x.evil.com:8443#"] do
-      render_submit(
-        element(view, @form),
-        %{
-          "name" => "hand made",
-          "access_key" => @key_id,
-          "secret_key" => @secret,
-          "aws_region" => bad
-        }
-      )
+    for {bad, message} <- [
+          {"", "Choose a region."},
+          {"mars-north-1", "That is not an Amazon SES region. Choose one from the list."},
+          {"x.evil.com:8443#", "That is not an Amazon SES region. Choose one from the list."}
+        ] do
+      html =
+        render_submit(
+          element(view, @form),
+          %{
+            "name" => "hand made",
+            "access_key" => @key_id,
+            "secret_key" => @secret,
+            "aws_region" => bad
+          }
+        )
 
-      assert render(view) =~ "region"
+      assert html =~ message
       assert length(Integrations.list_connections("aws_ses", owner: owner(user))) == before
     end
 

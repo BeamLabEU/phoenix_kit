@@ -282,6 +282,8 @@ defmodule PhoenixKitWeb.Live.Integrations.MyIntegrationForm do
     {:noreply, assign(socket, :validating, true)}
   end
 
+  # Telegram: who the bot messages. "single" locks to your one chat; "multi"
+  # broadcasts to everyone who has started the bot.
   def handle_event("set_mode", %{"mode" => mode}, socket) when mode in ["single", "multi"] do
     case Integrations.save_setup(socket.assigns.uuid, %{"mode" => mode}, socket.assigns.user_uuid,
            owner: owner(socket)
@@ -445,9 +447,6 @@ defmodule PhoenixKitWeb.Live.Integrations.MyIntegrationForm do
       save_result(socket, Integrations.update_connection(uuid, name, attrs, actor, opts))
     end
   end
-
-  # Telegram: who the bot messages. "single" locks to your one chat; "multi"
-  # broadcasts to everyone who has started the bot.
 
   defp save_result(socket, {:ok, data}) do
     {:noreply,

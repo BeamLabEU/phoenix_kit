@@ -26640,6 +26640,7 @@ msgstr "connexion propre"
 msgid "own login · replaces the current one"
 msgstr "connexion propre · remplace l’actuelle"
 
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:168
 #: lib/phoenix_kit_web/live/components/organization_people.ex:330
 #: lib/phoenix_kit_web/live/users/users.ex:890
 #: lib/phoenix_kit_web/live/users/users.html.heex:665

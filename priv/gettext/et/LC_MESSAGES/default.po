@@ -26650,6 +26650,7 @@ msgstr "oma sisselogimine"
 msgid "own login · replaces the current one"
 msgstr "oma sisselogimine · asendab praeguse"
 
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:168
 #: lib/phoenix_kit_web/live/components/organization_people.ex:330
 #: lib/phoenix_kit_web/live/users/users.ex:890
 #: lib/phoenix_kit_web/live/users/users.html.heex:665
@@ -29784,12 +29785,12 @@ msgstr "%{max}/päev, %{rate}/s"
 #: lib/phoenix_kit_web/components/core/ses_region_check.ex:193
 #, elixir-autogen, elixir-format
 msgid "Enter the access key ID to check regions."
-msgstr "Regioonide kontrollimiseks sisesta juurdepääsuvõtme ID."
+msgstr "Piirkondade kontrollimiseks sisesta juurdepääsuvõtme ID."
 
 #: lib/phoenix_kit_web/components/core/ses_region_check.ex:194
 #, elixir-autogen, elixir-format
 msgid "Enter the secret access key to check regions."
-msgstr "Regioonide kontrollimiseks sisesta salajane juurdepääsuvõti."
+msgstr "Piirkondade kontrollimiseks sisesta salajane juurdepääsuvõti."
 
 #: lib/phoenix_kit_web/components/core/ses_region_check.ex:197
 #, elixir-autogen, elixir-format
@@ -29819,17 +29820,17 @@ msgstr "Kontrollin…"
 #: lib/phoenix_kit_web/components/core/ses_region_check.ex:230
 #, elixir-autogen, elixir-format
 msgid "Checking regions…"
-msgstr "Kontrollin regioone…"
+msgstr "Kontrollin piirkondi…"
 
 #: lib/phoenix_kit_web/components/core/ses_region_check.ex:385
 #, elixir-autogen, elixir-format
 msgid "Check regions"
-msgstr "Kontrolli regioone"
+msgstr "Kontrolli piirkondi"
 
 #: lib/phoenix_kit_web/components/core/ses_region_check.ex:250
 #, elixir-autogen, elixir-format
 msgid "Asking AWS about every region. This takes a few seconds."
-msgstr "Küsin AWS-ilt iga regiooni kohta. See võtab mõned sekundid."
+msgstr "Küsin AWS-ilt iga piirkonna kohta. See võtab mõned sekundid."
 
 #: lib/phoenix_kit_web/components/core/ses_region_check.ex:268
 #, elixir-autogen, elixir-format
@@ -29839,7 +29840,7 @@ msgstr "Äsja kontrollitud. Oota enne uut kontrolli mõni sekund."
 #: lib/phoenix_kit_web/components/core/ses_region_check.ex:278
 #, elixir-autogen, elixir-format
 msgid "Only one region has production access and a verified domain, so %{region} is selected."
-msgstr "Ainult ühel regioonil on tootmisjuurdepääs ja kinnitatud domeen, seega on valitud %{region}."
+msgstr "Ainult ühel piirkonnal on tootmisjuurdepääs ja kinnitatud domeen, seega on valitud %{region}."
 
 #: lib/phoenix_kit_web/components/core/ses_region_check.ex:291
 #, elixir-autogen, elixir-format
@@ -29864,7 +29865,7 @@ msgstr "Ava konto armatuurlaud"
 #: lib/phoenix_kit_web/components/core/ses_region_check.ex:365
 #, elixir-autogen, elixir-format
 msgid "The region is off for this account, or the key is seconds old."
-msgstr "Regioon on sellel kontol välja lülitatud või on võti vaid mõne sekundi vanune."
+msgstr "Piirkond on sellel kontol välja lülitatud või on võti vaid mõne sekundi vanune."
 
 #: lib/phoenix_kit_web/components/core/ses_region_check.ex:373
 #, elixir-autogen, elixir-format
@@ -29874,7 +29875,7 @@ msgstr "Võtme poliitika või organisatsiooni poliitika ei luba siin SES-i."
 #: lib/phoenix_kit/integrations/providers.ex:1149
 #, elixir-autogen, elixir-format
 msgid "Choose a region"
-msgstr "Vali regioon"
+msgstr "Vali piirkond"
 
 #: lib/phoenix_kit_web/components/core/ses_region_check.ex:143
 #, elixir-autogen, elixir-format
@@ -29889,14 +29890,14 @@ msgstr "Vastust pole (AWS-i viga)"
 #: lib/phoenix_kit_web/components/core/ses_region_check.ex:319
 #, elixir-autogen, elixir-format
 msgid "Some accounts have more identities than are read here (the first %{count} per region): the verified domains shown may be incomplete."
-msgstr "Mõnel kontol on rohkem identiteete, kui siin loetakse (esimesed %{count} regiooni kohta): kuvatud kinnitatud domeenid võivad olla mittetäielikud."
+msgstr "Mõnel kontol on rohkem identiteete, kui siin loetakse (esimesed %{count} piirkonna kohta): kuvatud kinnitatud domeenid võivad olla mittetäielikud."
 
 #: lib/phoenix_kit_web/live/integrations/ses_region_check_state.ex:75
 #, elixir-autogen, elixir-format
 msgid "Choose a region."
-msgstr "Vali regioon."
+msgstr "Vali piirkond."
 
 #: lib/phoenix_kit_web/live/integrations/ses_region_check_state.ex:78
 #, elixir-autogen, elixir-format
 msgid "That is not an Amazon SES region. Choose one from the list."
-msgstr "See ei ole Amazon SES-i regioon. Vali loendist üks."
+msgstr "See ei ole Amazon SES-i piirkond. Vali loendist üks."

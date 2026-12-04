@@ -26649,6 +26649,7 @@ msgstr "acceso propio"
 msgid "own login · replaces the current one"
 msgstr "acceso propio · sustituye a la actual"
 
+#: lib/phoenix_kit_web/components/core/ses_region_check.ex:168
 #: lib/phoenix_kit_web/live/components/organization_people.ex:330
 #: lib/phoenix_kit_web/live/users/users.ex:890
 #: lib/phoenix_kit_web/live/users/users.html.heex:665
@@ -29783,32 +29784,32 @@ msgstr "%{max}/día, %{rate}/s"
 #: lib/phoenix_kit_web/components/core/ses_region_check.ex:193
 #, elixir-autogen, elixir-format
 msgid "Enter the access key ID to check regions."
-msgstr "Introduce el ID de clave de acceso para comprobar las regiones."
+msgstr "Introduzca el ID de clave de acceso para comprobar las regiones."
 
 #: lib/phoenix_kit_web/components/core/ses_region_check.ex:194
 #, elixir-autogen, elixir-format
 msgid "Enter the secret access key to check regions."
-msgstr "Introduce la clave de acceso secreta para comprobar las regiones."
+msgstr "Introduzca la clave de acceso secreta para comprobar las regiones."
 
 #: lib/phoenix_kit_web/components/core/ses_region_check.ex:197
 #, elixir-autogen, elixir-format
 msgid "The access key ID differs from the saved one: type the secret too."
-msgstr "El ID de clave de acceso difiere del guardado: escribe también el secreto."
+msgstr "El ID de clave de acceso difiere del guardado: escriba también el secreto."
 
 #: lib/phoenix_kit_web/components/core/ses_region_check.ex:200
 #, elixir-autogen, elixir-format
 msgid "AWS does not accept this key. Check the access key ID and the secret."
-msgstr "AWS no acepta esta clave. Comprueba el ID de clave de acceso y el secreto."
+msgstr "AWS no acepta esta clave. Compruebe el ID de clave de acceso y el secreto."
 
 #: lib/phoenix_kit_web/components/core/ses_region_check.ex:203
 #, elixir-autogen, elixir-format
 msgid "Could not reach AWS to check the key. Try again in a moment."
-msgstr "No se pudo contactar con AWS para comprobar la clave. Inténtalo de nuevo en un momento."
+msgstr "No se pudo contactar con AWS para comprobar la clave. Inténtelo de nuevo en un momento."
 
 #: lib/phoenix_kit_web/components/core/ses_region_check.ex:205
 #, elixir-autogen, elixir-format
 msgid "The check stopped unexpectedly. Try again in a moment."
-msgstr "La comprobación se detuvo inesperadamente. Inténtalo de nuevo en un momento."
+msgstr "La comprobación se detuvo inesperadamente. Inténtelo de nuevo en un momento."
 
 #: lib/phoenix_kit_web/components/core/ses_region_check.ex:226
 #, elixir-autogen, elixir-format
@@ -29833,7 +29834,7 @@ msgstr "Consultando a AWS sobre cada región. Tarda unos segundos."
 #: lib/phoenix_kit_web/components/core/ses_region_check.ex:268
 #, elixir-autogen, elixir-format
 msgid "Checked a moment ago. Wait a few seconds before checking again."
-msgstr "Comprobado hace un momento. Espera unos segundos antes de volver a comprobar."
+msgstr "Comprobado hace un momento. Espere unos segundos antes de volver a comprobar."
 
 #: lib/phoenix_kit_web/components/core/ses_region_check.ex:278
 #, elixir-autogen, elixir-format
@@ -29848,7 +29849,7 @@ msgstr "Cuota"
 #: lib/phoenix_kit_web/components/core/ses_region_check.ex:326
 #, elixir-autogen, elixir-format
 msgid "\"Probably\" means the status was read from the send quota only. Update the key's policy (copy it again from the instructions below) to see the exact status and the verified domains."
-msgstr "«Probablemente» significa que el estado se dedujo solo de la cuota de envío. Actualiza la política de la clave (cópiala de nuevo de las instrucciones de abajo) para ver el estado exacto y los dominios verificados."
+msgstr "«Probablemente» significa que el estado se dedujo solo de la cuota de envío. Actualice la política de la clave (cópiela de nuevo de las instrucciones de abajo) para ver el estado exacto y los dominios verificados."
 
 #: lib/phoenix_kit_web/components/core/ses_region_check.ex:344
 #, elixir-autogen, elixir-format
@@ -29873,12 +29874,12 @@ msgstr "La política de la clave, o una política de la organización, no permit
 #: lib/phoenix_kit/integrations/providers.ex:1149
 #, elixir-autogen, elixir-format
 msgid "Choose a region"
-msgstr "Elige una región"
+msgstr "Elija una región"
 
 #: lib/phoenix_kit_web/components/core/ses_region_check.ex:143
 #, elixir-autogen, elixir-format
 msgid "No answer (AWS busy, try again)"
-msgstr "Sin respuesta (AWS ocupado, inténtalo de nuevo)"
+msgstr "Sin respuesta (AWS ocupado, inténtelo de nuevo)"
 
 #: lib/phoenix_kit_web/components/core/ses_region_check.ex:146
 #, elixir-autogen, elixir-format
@@ -29893,9 +29894,9 @@ msgstr "Algunas cuentas tienen más identidades de las que se leen aquí (las pr
 #: lib/phoenix_kit_web/live/integrations/ses_region_check_state.ex:75
 #, elixir-autogen, elixir-format
 msgid "Choose a region."
-msgstr "Elige una región."
+msgstr "Elija una región."
 
 #: lib/phoenix_kit_web/live/integrations/ses_region_check_state.ex:78
 #, elixir-autogen, elixir-format
 msgid "That is not an Amazon SES region. Choose one from the list."
-msgstr "Esa no es una región de Amazon SES. Elige una de la lista."
+msgstr "Esa no es una región de Amazon SES. Elija una de la lista."
