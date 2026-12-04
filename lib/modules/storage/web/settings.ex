@@ -30,6 +30,7 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.Settings do
   alias PhoenixKitWeb.Live.Settings.UrlTabs
 
   @sync_refresh_interval 30_000
+  @bucket_totals_interval 5_000
 
   def mount(_params, _session, socket) do
     # Get current path for navigation
@@ -83,6 +84,8 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.Settings do
       |> assign(:buckets, buckets)
       |> assign(:bucket_connections, bucket_connections())
       |> assign(:bucket_totals, bucket_totals)
+      |> assign(:bucket_totals_scheduled?, false)
+      |> assign(:bucket_totals_timer, nil)
       |> assign(:bucket_usage, %{})
       |> assign(:tile_generation_enabled, tile_generation_enabled)
       |> assign(:focus_crop_in_use, focus_crop_in_use)
@@ -119,6 +122,7 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.Settings do
   # The Buckets tab reads which profiles use each bucket, which the Storage
   # profiles tab (or another admin) changes: it is read whenever the tab opens.
   def handle_params(params, _url, socket) do
+    was_tab = socket.assigns[:active_tab]
     active_tab = UrlTabs.active(params, tabs())
 
     # The Renditions tab names its rendition profile in the URL (`&set=<uuid>`).
@@ -129,7 +133,17 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.Settings do
         storage_profile: params["profile"]
       )
 
-    {:noreply, if(active_tab == "buckets", do: load_bucket_usage(socket), else: socket)}
+    socket =
+      if active_tab == "buckets" do
+        socket = load_bucket_usage(socket)
+        # Switching back from another tab reads fresh totals right away instead
+        # of waiting for the next 30-second tick.
+        if was_tab && was_tab != "buckets", do: reload_bucket_totals(socket), else: socket
+      else
+        socket
+      end
+
+    {:noreply, socket}
   end
 
   defp load_bucket_usage(socket),
@@ -467,10 +481,21 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.Settings do
       reload_sync: true
     )
 
-    {:noreply, socket}
+    {:noreply, schedule_bucket_totals(socket)}
   end
 
+  # Any other storage job moves objects between buckets as well.
+  def handle_info({:job_run, _action, %{kind: "storage." <> _}}, socket),
+    do: {:noreply, schedule_bucket_totals(socket)}
+
   def handle_info({:job_run, _action, _run}, socket), do: {:noreply, socket}
+
+  def handle_info(:refresh_bucket_totals, socket) do
+    socket = assign(socket, bucket_totals_scheduled?: false, bucket_totals_timer: nil)
+
+    {:noreply,
+     if(socket.assigns.active_tab == "buckets", do: reload_bucket_totals(socket), else: socket)}
+  end
 
   # A storage entry reached the Activity log: the History tab shows it, if it is open.
   def handle_info({:activity_logged, entry}, socket) do
@@ -494,6 +519,10 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.Settings do
   # keep those derived states current.
   def handle_info(:refresh_library_sync, socket) do
     Process.send_after(self(), :refresh_library_sync, @sync_refresh_interval)
+
+    # Uploads and deletions change what a bucket holds without any job run.
+    socket =
+      if socket.assigns.active_tab == "buckets", do: reload_bucket_totals(socket), else: socket
 
     if socket.assigns.active_tab == "libraries" do
       send_update(PhoenixKitWeb.Live.Modules.Storage.LibrariesComponent,
@@ -614,12 +643,36 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.Settings do
   defp tool_purpose(:pdf_previews), do: gettext("PDF preview images")
   defp tool_purpose(:pdf_metadata), do: gettext("PDF page count and metadata")
 
+  # A running copy reports progress after every batch; the totals are an
+  # aggregate over the file locations, so they are read at most once per
+  # interval however many batches finish in it.
+  defp schedule_bucket_totals(socket) do
+    if socket.assigns.active_tab == "buckets" and not socket.assigns.bucket_totals_scheduled? do
+      ref = Process.send_after(self(), :refresh_bucket_totals, @bucket_totals_interval)
+      assign(socket, bucket_totals_scheduled?: true, bucket_totals_timer: ref)
+    else
+      socket
+    end
+  end
+
+  defp reload_bucket_totals(socket) do
+    socket
+    |> cancel_bucket_totals_timer()
+    |> assign(:bucket_totals, get_bucket_totals(socket.assigns.buckets))
+  end
+
+  defp cancel_bucket_totals_timer(socket) do
+    if ref = socket.assigns[:bucket_totals_timer], do: Process.cancel_timer(ref)
+    assign(socket, bucket_totals_scheduled?: false, bucket_totals_timer: nil)
+  end
+
   defp reload_settings_data(socket) do
     # Reload buckets
     buckets = Storage.list_buckets()
     bucket_totals = get_bucket_totals(buckets)
 
     socket
+    |> cancel_bucket_totals_timer()
     |> assign(:buckets, buckets)
     |> assign(:bucket_connections, bucket_connections())
     |> assign(:bucket_totals, bucket_totals)

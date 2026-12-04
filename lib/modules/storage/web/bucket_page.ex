@@ -25,6 +25,7 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.BucketPage do
 
   alias PhoenixKit.Activity
   alias PhoenixKit.Activity.Entry
+  alias PhoenixKit.Jobs.Events, as: JobEvents
   alias PhoenixKit.Modules.Storage
   alias PhoenixKit.Modules.Storage.Audit
   alias PhoenixKit.Modules.Storage.BucketCredentials
@@ -42,11 +43,24 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.BucketPage do
 
   @history_per_page 15
 
+  # How long after a storage job reports progress the numbers are read again,
+  # and how often they are read with no job running (uploads, deletions).
+  @refresh_delay 5_000
+  @idle_refresh_interval 30_000
+
   def mount(_params, _session, socket) do
-    if connected?(socket), do: PubSubManager.subscribe(Activity.pubsub_topic())
+    if connected?(socket) do
+      PubSubManager.subscribe(Activity.pubsub_topic())
+      # A running copy moves what this bucket holds: its progress refreshes the page.
+      JobEvents.subscribe()
+      Process.send_after(self(), :idle_refresh, @idle_refresh_interval)
+    end
 
     {:ok,
      socket
+     |> assign(:refresh_state, :idle)
+     |> assign(:refresh_dirty?, false)
+     |> assign(:refresh_timer, nil)
      |> assign(:project_title, Settings.get_project_title())
      |> assign(:current_path, Routes.path("/admin/settings/media"))
      |> assign(:page_title, gettext("Bucket"))
@@ -79,6 +93,8 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.BucketPage do
       nil ->
         {:noreply,
          socket
+         |> cancel_refresh_timer()
+         |> assign(refresh_state: :idle, refresh_dirty?: false)
          |> put_flash(:error, gettext("Bucket not found"))
          |> push_navigate(to: Routes.path("/admin/settings/media"))}
 
@@ -86,6 +102,7 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.BucketPage do
         {:noreply,
          socket
          |> cancel_async(:probe)
+         |> cancel_refresh_timer()
          |> assign(
            probing?: false,
            probe: nil,
@@ -93,7 +110,9 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.BucketPage do
            contents_failed?: false,
            location_health: nil,
            unchecked_instances: nil,
-           free_space_mb: nil
+           free_space_mb: nil,
+           refresh_state: if(connected?(socket), do: :loading, else: :idle),
+           refresh_dirty?: false
          )
          |> assign_bucket(bucket)
          |> assign(:page_title, bucket.name)
@@ -167,24 +186,34 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.BucketPage do
     end
   end
 
-  def handle_event("refresh", _params, socket),
-    do: {:noreply, socket |> load_usage() |> load_history() |> load_log() |> load_async()}
+  def handle_event("refresh", _params, socket) do
+    {:noreply,
+     socket
+     |> cancel_refresh_timer()
+     |> assign(refresh_state: :loading, refresh_dirty?: false)
+     |> load_usage()
+     |> load_history()
+     |> load_log()
+     |> load_async()}
+  end
 
   # ---- async results ----
 
   def handle_async(:contents, {:ok, {contents, health, unchecked, free_mb}}, socket) do
     {:noreply,
-     assign(socket,
+     socket
+     |> assign(
        contents: contents,
        contents_failed?: false,
        location_health: health,
        unchecked_instances: unchecked,
        free_space_mb: free_mb
-     )}
+     )
+     |> finish_refresh()}
   end
 
   def handle_async(:contents, {:exit, _reason}, socket),
-    do: {:noreply, assign(socket, :contents_failed?, true)}
+    do: {:noreply, socket |> assign(:contents_failed?, true) |> finish_refresh()}
 
   def handle_async(:probe, {:ok, {result, ms}}, socket) do
     {:noreply, socket |> assign(probing?: false, probe: probe_result(result, ms)) |> load_log()}
@@ -211,7 +240,61 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.BucketPage do
     end
   end
 
+  def handle_info({:job_run, _action, %{kind: "storage." <> _}}, socket),
+    do: {:noreply, request_refresh(socket)}
+
+  def handle_info(:idle_refresh, socket) do
+    Process.send_after(self(), :idle_refresh, @idle_refresh_interval)
+    {:noreply, request_refresh(socket, 0)}
+  end
+
+  def handle_info(:refresh_contents, %{assigns: %{bucket: nil}} = socket) do
+    {:noreply,
+     socket
+     |> cancel_refresh_timer()
+     |> assign(refresh_state: :idle, refresh_dirty?: false)}
+  end
+
+  def handle_info(:refresh_contents, %{assigns: %{refresh_state: :loading}} = socket),
+    do: {:noreply, assign(socket, :refresh_dirty?, true)}
+
+  def handle_info(:refresh_contents, socket) do
+    {:noreply,
+     socket
+     |> cancel_refresh_timer()
+     |> assign(refresh_state: :loading, refresh_dirty?: false)
+     |> load_log()
+     |> load_async()}
+  end
+
   def handle_info(_message, socket), do: {:noreply, socket}
+
+  # The contents are counted in a task that can take longer than the gap
+  # between two batches of a copy. One read runs at a time: progress that
+  # arrives while scheduled coalesces into that upcoming read; progress that
+  # arrives while loading is remembered and read once the running one is back,
+  # so the page ends on the final numbers without restarting an in-flight read.
+  defp request_refresh(socket, delay \\ @refresh_delay)
+
+  defp request_refresh(%{assigns: %{refresh_state: :idle}} = socket, delay) do
+    ref = Process.send_after(self(), :refresh_contents, delay)
+    assign(socket, refresh_state: :scheduled, refresh_timer: ref)
+  end
+
+  defp request_refresh(%{assigns: %{refresh_state: :scheduled}} = socket, _delay), do: socket
+
+  defp request_refresh(%{assigns: %{refresh_state: :loading}} = socket, _delay),
+    do: assign(socket, :refresh_dirty?, true)
+
+  defp finish_refresh(%{assigns: %{refresh_dirty?: true}} = socket),
+    do: socket |> assign(refresh_state: :idle, refresh_dirty?: false) |> request_refresh()
+
+  defp finish_refresh(socket), do: assign(socket, :refresh_state, :idle)
+
+  defp cancel_refresh_timer(socket) do
+    if ref = socket.assigns[:refresh_timer], do: Process.cancel_timer(ref)
+    assign(socket, :refresh_timer, nil)
+  end
 
   defp handle_bucket_event("toggle", _params, socket, bucket) do
     enabled = !bucket.enabled

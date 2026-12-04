@@ -121,7 +121,10 @@ defmodule PhoenixKit.Integrations.Providers do
   @doc """
   Returns all known providers, including those contributed by external modules.
 
-  Results are cached in `persistent_term` after the first call.
+  Results are cached in `persistent_term` after the first call, one list per
+  language: the names, descriptions and setup instructions are translated
+  when the list is built, so a single list would show every visitor the
+  language of whoever asked first.
   `PhoenixKit.ModuleRegistry` calls `clear_cache/0` for you whenever the
   registered-module set changes (`register/1`, `unregister/1`, `rescan/0`),
   so a module discovered after the cache was warmed still contributes its
@@ -130,14 +133,24 @@ defmodule PhoenixKit.Integrations.Providers do
   """
   @spec all() :: [provider()]
   def all do
-    case :persistent_term.get(@providers_cache_key, :miss) do
-      :miss ->
-        providers = builtin_providers() ++ external_providers()
-        :persistent_term.put(@providers_cache_key, providers)
-        providers
+    cached(@providers_cache_key, fn -> builtin_providers() ++ external_providers() end)
+  end
 
-      cached ->
-        cached
+  # The cached value is a map of locale => result. The key holds both the
+  # kit's own Gettext locale and the global one, because a provider that
+  # another module contributes is translated by that module's backend.
+  defp cached(cache_key, build) do
+    locale = {Gettext.get_locale(PhoenixKitWeb.Gettext), Gettext.get_locale()}
+
+    case :persistent_term.get(cache_key, %{}) do
+      %{^locale => value} ->
+        value
+
+      _ ->
+        value = build.()
+        current = :persistent_term.get(cache_key, %{})
+        :persistent_term.put(cache_key, Map.put(current, locale, value))
+        value
     end
   end
 
@@ -2091,17 +2104,7 @@ defmodule PhoenixKit.Integrations.Providers do
   Returns a map of provider_key => [module_name] showing which modules use each integration.
   """
   @spec used_by_modules() :: %{String.t() => [String.t()]}
-  def used_by_modules do
-    case :persistent_term.get(@used_by_cache_key, :miss) do
-      :miss ->
-        result = compute_used_by_modules()
-        :persistent_term.put(@used_by_cache_key, result)
-        result
-
-      cached ->
-        cached
-    end
-  end
+  def used_by_modules, do: cached(@used_by_cache_key, &compute_used_by_modules/0)
 
   defp compute_used_by_modules do
     ModuleRegistry.all_modules()

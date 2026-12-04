@@ -329,6 +329,45 @@ defmodule PhoenixKit.Integrations.ProvidersTest do
       assert providers1 == providers2
     end
 
+    test "the cache is per language" do
+      previous_kit = Gettext.get_locale(PhoenixKitWeb.Gettext)
+      previous_global = Gettext.get_locale()
+
+      on_exit(fn ->
+        Gettext.put_locale(PhoenixKitWeb.Gettext, previous_kit)
+        Gettext.put_locale(previous_global)
+        Providers.clear_cache()
+      end)
+
+      Providers.clear_cache()
+
+      description = fn ->
+        Enum.find(Providers.all(), &(&1.key == "anthropic")).description
+      end
+
+      # Warm the cache in Russian first: the Estonian reader must not get it.
+      Gettext.put_locale(PhoenixKitWeb.Gettext, "ru")
+      russian = description.()
+
+      Gettext.put_locale(PhoenixKitWeb.Gettext, "et")
+      estonian = description.()
+
+      Gettext.put_locale(PhoenixKitWeb.Gettext, "en")
+      english = description.()
+
+      assert english == "AI model access via Anthropic (Claude Opus, Sonnet and Haiku models)"
+      assert russian =~ "Доступ"
+      assert estonian =~ "Juurdepääs"
+
+      Gettext.put_locale(PhoenixKitWeb.Gettext, "ru")
+      assert description.() == russian
+
+      # Clearing the cache evicts every cached locale cleanly.
+      assert :ok = Providers.clear_cache()
+      Gettext.put_locale(PhoenixKitWeb.Gettext, "et")
+      assert description.() == estonian
+    end
+
     test "safe to call when cache is empty" do
       Providers.clear_cache()
       assert :ok = Providers.clear_cache()

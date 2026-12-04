@@ -227,6 +227,53 @@ defmodule PhoenixKitWeb.Live.BucketPageTest do
       assert has_element?(view, "#bucket-location-health", "Copies stored here")
     end
 
+    test "follows a running storage job without a reload", ctx do
+      location!(ctx.bucket, "original", 1000)
+      view = open(ctx.conn, ctx.bucket)
+      render_async(view)
+      assert has_element?(view, "#bucket-files-count", "1")
+      assert :sys.get_state(view.pid).socket.assigns.refresh_state == :idle
+
+      location!(ctx.bucket, "original", 500)
+      render(view)
+      assert has_element?(view, "#bucket-files-count", "1")
+
+      # Batches of a copy finish: one read is scheduled however many report.
+      send(view.pid, {:job_run, :progress, %{kind: "storage.reconcile"}})
+      send(view.pid, {:job_run, :progress, %{kind: "storage.reconcile"}})
+      assigns = :sys.get_state(view.pid).socket.assigns
+      assert assigns.refresh_state == :scheduled
+      refute assigns.refresh_dirty?
+
+      # Starting the read clears the timer; progress arriving mid-flight marks
+      # dirty so one follow-up refresh is scheduled when the async task finishes.
+      send(view.pid, :refresh_contents)
+      send(view.pid, {:job_run, :progress, %{kind: "storage.reconcile"}})
+      render_async(view)
+      assert has_element?(view, "#bucket-files-count", "2")
+
+      # If progress arrived before the async task finished it scheduled a
+      # follow-up; run it if scheduled so we end cleanly in :idle.
+      if :sys.get_state(view.pid).socket.assigns.refresh_state == :scheduled do
+        send(view.pid, :refresh_contents)
+        render_async(view)
+      end
+
+      assert :sys.get_state(view.pid).socket.assigns.refresh_state == :idle
+
+      # A job of another module changes nothing here.
+      send(view.pid, {:job_run, :progress, %{kind: "emails.send"}})
+      assert :sys.get_state(view.pid).socket.assigns.refresh_state == :idle
+
+      # A manual refresh cancels a pending timer and ends cleanly in :idle.
+      send(view.pid, {:job_run, :progress, %{kind: "storage.reconcile"}})
+      assert :sys.get_state(view.pid).socket.assigns.refresh_state == :scheduled
+      render_click(view, "refresh")
+      render_async(view)
+      assert :sys.get_state(view.pid).socket.assigns.refresh_state == :idle
+      assert is_nil(:sys.get_state(view.pid).socket.assigns.refresh_timer)
+    end
+
     test "names a site library, counts a user's library without naming it", ctx do
       site = location!(ctx.bucket, "original", 300)
       personal = location!(ctx.bucket, "original", 700)

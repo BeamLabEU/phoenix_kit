@@ -9,8 +9,10 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.SettingsTabsTest do
   alias PhoenixKit.Cache
   alias PhoenixKit.Modules.Storage
   alias PhoenixKit.Modules.Storage.BucketLog
+  alias PhoenixKit.Modules.Storage.FileLocation
   alias PhoenixKit.Settings
   alias PhoenixKit.System.Dependencies
+  alias PhoenixKit.Test.Repo
   alias PhoenixKit.Utils.Routes
 
   @media_settings_path Routes.path("/admin/settings/media")
@@ -44,6 +46,90 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.SettingsTabsTest do
     assert tab_visible?(html, "media-tab-buckets")
     refute tab_visible?(html, "media-tab-configuration")
     refute tab_visible?(html, "media-tab-tools")
+  end
+
+  test "the Buckets tab follows a running storage job without a reload", %{conn: conn} do
+    root = Path.join(System.tmp_dir!(), "pk_settings_live_#{System.unique_integer([:positive])}")
+    on_exit(fn -> File.rm_rf(root) end)
+
+    {:ok, bucket} =
+      Storage.create_bucket(%{
+        name: "live-totals",
+        provider: "local",
+        endpoint: root,
+        enabled: true,
+        priority: 0
+      })
+
+    {user, _token} = create_admin_user()
+    {:ok, view, _html} = live(log_in_user(conn, user), @media_settings_path)
+    cell = "#bucket-files-#{bucket.uuid}"
+    before = view |> element(cell) |> render()
+
+    insert_bucket_file!(user, bucket, "a.txt")
+    assert Storage.bucket_totals([bucket.uuid])[to_string(bucket.uuid)].files == 1
+
+    # Nothing told the page yet.
+    assert view |> element(cell) |> render() == before
+
+    # Non-storage jobs do not schedule a totals refresh.
+    send(view.pid, {:job_run, :progress, %{kind: "emails.send"}})
+    refute :sys.get_state(view.pid).socket.assigns.bucket_totals_scheduled?
+
+    # A batch of the copy finished: the totals are read again, once, a moment later.
+    send(view.pid, {:job_run, :progress, %{kind: "storage.reconcile"}})
+    send(view.pid, {:job_run, :progress, %{kind: "storage.reconcile"}})
+    assert :sys.get_state(view.pid).socket.assigns.bucket_totals_scheduled?
+
+    send(view.pid, :refresh_bucket_totals)
+    assert view |> element(cell) |> render() =~ ">1<"
+    refute :sys.get_state(view.pid).socket.assigns.bucket_totals_scheduled?
+
+    # Switching away to another tab and back reloads fresh totals right away.
+    view |> element("a[role=tab][href$=\"tab=tools\"]") |> render_click()
+    insert_bucket_file!(user, bucket, "b.txt")
+    view |> element("a[role=tab]", "Buckets") |> render_click()
+    assert view |> element(cell) |> render() =~ ">2<"
+  end
+
+  defp insert_bucket_file!(user, bucket, name) do
+    n = System.unique_integer([:positive])
+
+    # The rows a finished copy leaves, written directly: where an upload lands
+    # is the profile's choice, not this test's.
+    {:ok, file} =
+      Storage.create_file(%{
+        original_file_name: name,
+        file_name: "#{n}-#{name}",
+        file_path: "live-totals/#{n}-#{name}",
+        mime_type: "text/plain",
+        file_type: "document",
+        ext: "txt",
+        file_checksum: Ecto.UUID.generate(),
+        user_file_checksum: Ecto.UUID.generate(),
+        size: 15,
+        status: "active",
+        user_uuid: user.uuid
+      })
+
+    {:ok, instance} =
+      Storage.create_file_instance(%{
+        variant_name: "original",
+        file_name: "live-totals/#{n}/original.txt",
+        mime_type: "text/plain",
+        ext: "txt",
+        checksum: "c-#{n}",
+        size: 15,
+        processing_status: "completed",
+        file_uuid: file.uuid
+      })
+
+    Repo.insert!(%FileLocation{
+      path: "live-totals/#{n}/original.txt",
+      status: "active",
+      file_instance_uuid: instance.uuid,
+      bucket_uuid: bucket.uuid
+    })
   end
 
   test "a tab is in the URL, so opening it directly (or refreshing) keeps it", %{conn: conn} do

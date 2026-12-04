@@ -215,7 +215,7 @@
                     </.table_default_cell>
                     <% totals = totals_for(@bucket_totals, bucket) %>
                     <.table_default_cell class="text-right tabular-nums">
-                      {totals.files}
+                      <span id={"bucket-files-#{bucket.uuid}"}>{totals.files}</span>
                     </.table_default_cell>
                     <.table_default_cell class="text-right tabular-nums">
                       {totals.objects}
