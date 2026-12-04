@@ -198,16 +198,30 @@ defmodule PhoenixKit.AWS.IamProvisionerTest do
       assert attempts == 1
     end
 
-    test "a lost connection is not repeated either" do
+    test "a connection that times out is not repeated either" do
+      # What an HTTP client reports for a lost connection: ExAws's own retry logic
+      # would repeat it up to the configured attempts (a raise would skip that logic).
       AwsHttpRecorder.install(fn request ->
         case IamCanned.action(request) do
-          "CreateAccessKey" -> raise "connection reset"
+          "CreateAccessKey" -> {:error, :timeout}
           _ -> IamCanned.answer(request)
         end
       end)
 
-      assert {:error, :unexpected} = IamProvisioner.provision(admin(), @opts)
+      assert {:error, :unreachable} = IamProvisioner.provision(admin(), @opts)
       assert Enum.count(actions(requests()), &(&1 == "CreateAccessKey")) == 1
+    end
+
+    test "a read is repeated on a lost connection, so the check above can tell the two apart" do
+      AwsHttpRecorder.install(fn request ->
+        case IamCanned.action(request) do
+          "ListAccessKeys" -> {:error, :timeout}
+          _ -> IamCanned.answer(request)
+        end
+      end)
+
+      assert {:error, :unreachable} = IamProvisioner.provision(admin(), @opts)
+      assert Enum.count(actions(requests()), &(&1 == "ListAccessKeys")) == 2
     end
   end
 

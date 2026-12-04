@@ -4,8 +4,8 @@ defmodule PhoenixKit.Test.AwsHttpRecorder do
   is sent to the test process as `{:aws_http, method, url, headers, body}` and
   answered by the `responder` given to `install/1` (a function of
   `{method, url, headers, body}` returning `{status, body}` or
-  `{status, body, response_headers}`; the default answers 200 with an empty
-  body).
+  `{status, body, response_headers}`, or `{:error, reason}` for a connection that
+  failed, as a client reports it; the default answers 200 with an empty body).
 
   `install/1` sets it as `config :ex_aws, http_client:` and undoes that when the
   test ends, so such a test must not be `async`.
@@ -37,12 +37,15 @@ defmodule PhoenixKit.Test.AwsHttpRecorder do
     %{pid: pid, responder: responder} = Application.fetch_env!(:phoenix_kit, @env_key)
     send(pid, {:aws_http, method, url, headers, body})
 
-    {status, response_body, response_headers} =
-      case responder.({method, url, headers, body}) do
-        {status, response_body} -> {status, response_body, []}
-        {_status, _response_body, _response_headers} = answer -> answer
-      end
+    case responder.({method, url, headers, body}) do
+      {:error, reason} ->
+        {:error, %{reason: reason}}
 
-    {:ok, %{status_code: status, headers: response_headers, body: response_body}}
+      {status, response_body} ->
+        {:ok, %{status_code: status, headers: [], body: response_body}}
+
+      {status, response_body, response_headers} ->
+        {:ok, %{status_code: status, headers: response_headers, body: response_body}}
+    end
   end
 end
