@@ -53,18 +53,24 @@ defmodule PhoenixKitWeb.Components.Core.SESRegionCheck do
   rendered, and the typed key and secret are not rendered back (they must not sit
   in an assign). Pressing "Check regions" or choosing a region would therefore
   blank them. `phx-update="ignore"` keeps the browser's typed text through those
-  re-renders. An ignored element is never patched, so its id carries the mode and
-  the connection: after Create moves the page to the saved connection the
-  fieldset is a different element and neither typed text nor a stale placeholder
-  survives.
+  re-renders. An ignored element is never patched, so its id says when it must be
+  a new element instead: the mode and the connection (Create moves the page to
+  the saved connection) and the generation, which
+  `SESRegionCheckState.credentials_saved/1` raises on every successful save. A
+  saved secret is then shown as the "already configured" placeholder again, not
+  left in the box as typed.
   """
-  @spec credential_attrs(map() | nil, map(), atom(), String.t() | nil) :: keyword()
-  def credential_attrs(%{key: "aws_ses"}, %{key: key}, live_action, uuid)
+  @spec credential_attrs(map() | nil, map(), atom(), String.t() | nil, non_neg_integer()) ::
+          keyword()
+  def credential_attrs(%{key: "aws_ses"}, %{key: key}, live_action, uuid, generation)
       when key in ["access_key", "secret_key"] do
-    [id: "aws-ses-#{key}-#{live_action}-#{uuid || "new"}", "phx-update": "ignore"]
+    [
+      id: "aws-ses-#{key}-#{live_action}-#{uuid || "new"}-#{generation}",
+      "phx-update": "ignore"
+    ]
   end
 
-  def credential_attrs(_provider, _field, _live_action, _uuid), do: []
+  def credential_attrs(_provider, _field, _live_action, _uuid, _generation), do: []
 
   @doc "The region saved in a connection's data, trimmed; `\"\"` when there is none."
   @spec saved_region(map() | nil) :: String.t()

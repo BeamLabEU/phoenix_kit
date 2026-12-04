@@ -186,9 +186,18 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormAwsRegionTest do
     } do
       view = open_new(conn)
 
-      assert ignored_ids(view) == ["aws-ses-access_key-new-new", "aws-ses-secret_key-new-new"]
-      assert has_element?(view, ~s(fieldset#aws-ses-access_key-new-new input[name="access_key"]))
-      assert has_element?(view, ~s(fieldset#aws-ses-secret_key-new-new input[name="secret_key"]))
+      assert ignored_ids(view) == ["aws-ses-access_key-new-new-0", "aws-ses-secret_key-new-new-0"]
+
+      assert has_element?(
+               view,
+               ~s(fieldset#aws-ses-access_key-new-new-0 input[name="access_key"])
+             )
+
+      assert has_element?(
+               view,
+               ~s(fieldset#aws-ses-secret_key-new-new-0 input[name="secret_key"])
+             )
+
       # The region is re-rendered normally: its choice comes from the server.
       refute has_element?(view, ~s(fieldset[phx-update="ignore"] select))
 
@@ -196,8 +205,8 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormAwsRegionTest do
       edit = open_edit(conn, uuid)
 
       assert ignored_ids(edit) == [
-               "aws-ses-access_key-edit-#{uuid}",
-               "aws-ses-secret_key-edit-#{uuid}"
+               "aws-ses-access_key-edit-#{uuid}-0",
+               "aws-ses-secret_key-edit-#{uuid}-0"
              ]
 
       other = open_edit(conn, seed("eu-north-1"))
@@ -208,7 +217,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormAwsRegionTest do
          %{conn: conn} do
       scenarios(%{})
       view = open_new(conn)
-      assert ignored_ids(view) == ["aws-ses-access_key-new-new", "aws-ses-secret_key-new-new"]
+      assert ignored_ids(view) == ["aws-ses-access_key-new-new-0", "aws-ses-secret_key-new-new-0"]
 
       view
       |> element(@form)
@@ -225,13 +234,87 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormAwsRegionTest do
       assert is_binary(uuid)
 
       assert ignored_ids(view) == [
-               "aws-ses-access_key-edit-#{uuid}",
-               "aws-ses-secret_key-edit-#{uuid}"
+               "aws-ses-access_key-edit-#{uuid}-0",
+               "aws-ses-secret_key-edit-#{uuid}-0"
              ]
 
       # The saved secret is masked again, not echoed.
       refute render(view) =~ @secret
       assert render(view) =~ "A secret is already configured"
+    end
+
+    test "a successful save renders the fieldsets anew, so a typed secret gives way to the placeholder",
+         %{conn: conn} do
+      scenarios(%{})
+      uuid = seed("eu-central-1")
+      view = open_edit(conn, uuid)
+      before = ignored_ids(view)
+
+      view
+      |> element(@form)
+      |> render_submit(%{
+        "name" => "prod ses",
+        "access_key" => @key_id,
+        "secret_key" => "a-new-typed-secret",
+        "aws_region" => "eu-central-1"
+      })
+
+      assert saved(uuid).data["secret_key"] == "a-new-typed-secret"
+
+      assert ignored_ids(view) == [
+               "aws-ses-access_key-edit-#{uuid}-1",
+               "aws-ses-secret_key-edit-#{uuid}-1"
+             ]
+
+      assert ignored_ids(view) != before
+
+      html = render(view)
+      refute html =~ "a-new-typed-secret"
+
+      assert has_element?(
+               view,
+               ~s(fieldset#aws-ses-secret_key-edit-#{uuid}-1 input[name="secret_key"][value=""][placeholder^="A secret is already configured"])
+             )
+    end
+
+    test "Check regions, a region change, a Test and a failed save keep the fieldsets", %{
+      conn: conn
+    } do
+      scenarios(%{})
+      uuid = seed("eu-central-1")
+      view = open_edit(conn, uuid)
+      before = ignored_ids(view)
+
+      view |> element(@form) |> render_submit(probe_params(%{"secret_key" => ""}))
+      render_async(view, 5_000)
+      assert ignored_ids(view) == before
+
+      view |> element("select#field-aws_region") |> render_change(%{"aws_region" => "eu-north-1"})
+      assert ignored_ids(view) == before
+
+      view
+      |> element(@form)
+      |> render_submit(%{
+        "_intent" => "probe_regions",
+        "access_key" => "",
+        "secret_key" => ""
+      })
+
+      assert ignored_ids(view) == before
+
+      # A save that fails (no name) keeps what was typed, so does not renew them.
+      view
+      |> element(@form)
+      |> render_submit(%{
+        "name" => " ",
+        "access_key" => @key_id,
+        "secret_key" => "typed-but-refused",
+        "aws_region" => "eu-central-1"
+      })
+
+      assert assigns(view).error
+      assert ignored_ids(view) == before
+      assert saved(uuid).data["secret_key"] == @secret
     end
 
     test "other providers' fields are not ignored", %{conn: conn} do
@@ -261,12 +344,12 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormAwsRegionTest do
       # The browser's own required-field check still guards Save.
       assert has_element?(
                view,
-               ~s(fieldset#aws-ses-access_key-new-new input[name="access_key"][required])
+               ~s(fieldset#aws-ses-access_key-new-new-0 input[name="access_key"][required])
              )
 
       assert has_element?(
                view,
-               ~s(fieldset#aws-ses-secret_key-new-new input[name="secret_key"][required])
+               ~s(fieldset#aws-ses-secret_key-new-new-0 input[name="secret_key"][required])
              )
     end
   end

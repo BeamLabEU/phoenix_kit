@@ -21,7 +21,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
   import PhoenixKitWeb.Components.Core.SESRegionCheck,
     only: [
       check_button: 1,
-      credential_attrs: 4,
+      credential_attrs: 5,
       region_check: 1,
       region_field: 4,
       typed_value: 4
@@ -738,7 +738,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
   end
 
   defp save_setup_result(socket, {:ok, data}) do
-    socket = assign(socket, :name, data["name"])
+    socket = socket |> assign(:name, data["name"]) |> SESRegionCheckState.credentials_saved()
 
     {:noreply,
      socket

@@ -128,14 +128,54 @@ defmodule PhoenixKitWeb.Live.Integrations.MyIntegrationFormAwsRegionTest do
       |> Enum.sort()
     end
 
-    assert ids.(open_new(conn)) == ["aws-ses-access_key-new-new", "aws-ses-secret_key-new-new"]
+    assert ids.(open_new(conn)) == [
+             "aws-ses-access_key-new-new-0",
+             "aws-ses-secret_key-new-new-0"
+           ]
 
     uuid = seed(user, "eu-central-1")
 
     assert ids.(open_edit(conn, uuid)) == [
-             "aws-ses-access_key-edit-#{uuid}",
-             "aws-ses-secret_key-edit-#{uuid}"
+             "aws-ses-access_key-edit-#{uuid}-0",
+             "aws-ses-secret_key-edit-#{uuid}-0"
            ]
+  end
+
+  test "a successful save renews the fieldsets; Check regions does not", %{conn: conn, user: user} do
+    scenarios(%{})
+    uuid = seed(user, "eu-central-1")
+    view = open_edit(conn, uuid)
+
+    ids = fn ->
+      view
+      |> render()
+      |> LazyHTML.from_fragment()
+      |> LazyHTML.query(~s(fieldset[phx-update="ignore"]))
+      |> Enum.flat_map(&LazyHTML.attribute(&1, "id"))
+      |> Enum.sort()
+    end
+
+    before = ids.()
+    view |> element(@form) |> render_submit(probe_params(%{"secret_key" => ""}))
+    render_async(view, 5_000)
+    assert ids.() == before
+
+    view
+    |> element(@form)
+    |> render_submit(%{
+      "name" => "my ses",
+      "access_key" => @key_id,
+      "secret_key" => "a-new-typed-secret",
+      "aws_region" => "eu-central-1"
+    })
+
+    assert ids.() == [
+             "aws-ses-access_key-edit-#{uuid}-1",
+             "aws-ses-secret_key-edit-#{uuid}-1"
+           ]
+
+    refute render(view) =~ "a-new-typed-secret"
+    assert has_element?(view, ~s(input[name="secret_key"][value=""]))
   end
 
   test "choosing a region moves the policies and keeps nothing else", %{conn: conn} do

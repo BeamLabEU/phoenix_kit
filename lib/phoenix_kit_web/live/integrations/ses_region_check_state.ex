@@ -14,6 +14,10 @@ defmodule PhoenixKitWeb.Live.Integrations.SESRegionCheckState do
     * `:region_probe` - `nil`, or the last check: `%{results: [...], error:
       nil | code, notice: nil | :cooldown, auto_selected: nil | region}`.
     * `:region_probing?` - a check is running.
+    * `:credentials_generation` - raised by `credentials_saved/1` on every
+      successful save, so the key and secret fieldsets (kept as typed through
+      every other re-render, see `SESRegionCheck.credential_attrs/5`) become new
+      elements and show the saved state.
     * `:region_probe_ready_at` - monotonic milliseconds before which no new check
       starts (30 seconds after one finished: it makes about 35 calls).
 
@@ -44,7 +48,13 @@ defmodule PhoenixKitWeb.Live.Integrations.SESRegionCheckState do
     |> assign(:region_probe, nil)
     |> assign(:region_probing?, false)
     |> assign(:region_probe_ready_at, nil)
+    |> assign(:credentials_generation, Map.get(socket.assigns, :credentials_generation, 0))
   end
+
+  @doc "A save succeeded: the key and secret fieldsets are rendered anew."
+  @spec credentials_saved(socket()) :: socket()
+  def credentials_saved(socket),
+    do: assign(socket, :credentials_generation, socket.assigns.credentials_generation + 1)
 
   @doc """
   The region select changed. Only `aws_region` is read from `params`: the event
