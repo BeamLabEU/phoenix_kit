@@ -209,7 +209,7 @@ defmodule PhoenixKit.AWS.InfrastructureSetup do
   """
   def run(opts) do
     project_name = Keyword.fetch!(opts, :project_name)
-    region = Keyword.get(opts, :region, AWS.region())
+    region = trim_region(Keyword.get(opts, :region, AWS.region()))
 
     # Get AWS credentials
     access_key_id =
@@ -300,9 +300,12 @@ defmodule PhoenixKit.AWS.InfrastructureSetup do
     end
   end
 
+  defp trim_region(value) when is_binary(value), do: String.trim(value)
+  defp trim_region(value), do: value
+
   # The region goes into every endpoint host (`PhoenixKit.AWS.Request`).
   defp validate_region(region) do
-    if is_binary(region) and Validators.valid_aws_region?(String.trim(region)) do
+    if Validators.valid_aws_region?(region) do
       :ok
     else
       return_error("validation", gettext("Invalid region format (expected e.g. eu-central-1)"))

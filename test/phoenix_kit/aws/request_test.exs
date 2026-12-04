@@ -171,7 +171,14 @@ defmodule PhoenixKit.AWS.RequestTest do
     end
 
     test "that is not shaped like a region never reaches a hostname" do
-      for bad <- ["x.evil.com:8443#", "eu-central-2.evil.com/", "", "EU-CENTRAL-2", "a b-1"] do
+      for bad <- [
+            "x.evil.com:8443#",
+            "eu-central-2.evil.com/",
+            "",
+            "EU-CENTRAL-2",
+            "a b-1",
+            "eu-central-2\n"
+          ] do
         for service <- [:ses, :sqs, :sns, :sts] do
           assert_raise ArgumentError, ~r/not an AWS region/, fn ->
             Request.config(service, [{:region, bad} | @credentials])
@@ -193,6 +200,29 @@ defmodule PhoenixKit.AWS.RequestTest do
         Request.config(:ses, [{:region, "eu-central-2"}, {:security_token, "tok"} | @credentials])
 
       assert with_token.security_token == "tok"
+    end
+
+    test "an app-level session token does not follow explicit keys" do
+      Application.put_env(:ex_aws, :security_token, "app-token")
+
+      for {service, region} <- [ses: "eu-central-1", ses: "eu-central-2", iam: "eu-central-1"] do
+        config = Request.config(service, [{:region, region} | @credentials])
+
+        refute Map.has_key?(config, :security_token)
+      end
+
+      explicit =
+        Request.config(:ses, [{:region, "eu-central-2"}, {:security_token, "tok"} | @credentials])
+
+      assert explicit.security_token == "tok"
+    end
+
+    test "without explicit keys the app-level token stays with the app-level keys" do
+      Application.put_env(:ex_aws, :access_key_id, "from-app-env")
+      Application.put_env(:ex_aws, :secret_access_key, "secret-from-app-env")
+      Application.put_env(:ex_aws, :security_token, "app-token")
+
+      assert Request.config(:ses, region: "eu-central-2").security_token == "app-token"
     end
 
     test "none given: ExAws's own resolution is kept (no nil overrides)" do

@@ -188,9 +188,10 @@ defmodule PhoenixKit.Integrations.Validators do
 
   @doc false
   # Pure, public for tests. The prefix is 2-4 letters (us-east-1 …
-  # eusc-de-east-1), the suffix a small number.
+  # eusc-de-east-1), the suffix a small number. `\z`, not `$`: the latter also
+  # matches before a trailing newline, which would end up in a hostname.
   def valid_aws_region?(region) when is_binary(region) do
-    Regex.match?(~r/^[a-z]{2,4}(-[a-z]+)+-\d{1,2}$/, region)
+    Regex.match?(~r/^[a-z]{2,4}(-[a-z]+)+-\d{1,2}\z/, region)
   end
 
   def valid_aws_region?(_), do: false

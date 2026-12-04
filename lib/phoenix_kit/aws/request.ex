@@ -57,18 +57,22 @@ defmodule PhoenixKit.AWS.Request do
 
     :iam
     |> ExAws.Config.new(Keyword.put(opts, :region, @neutral_region))
-    |> Map.put(:host, Keyword.get(opts, :host, "iam.amazonaws.com"))
+    |> Map.put(:host, Keyword.get(opts, :host) || "iam.amazonaws.com")
+    |> without_app_token(opts)
   end
 
   def config(service, opts) when service in [:ses, :sqs, :sns, :sts] do
     opts = without_blank_credentials(opts)
     region = configured_region(service, opts)
 
-    if ex_aws_host(service, region) do
-      ExAws.Config.new(service, opts)
-    else
-      with_region(service, host_opts(service, region, opts), region)
-    end
+    config =
+      if ex_aws_host(service, region) do
+        ExAws.Config.new(service, opts)
+      else
+        with_region(service, host_opts(service, region, opts), region)
+      end
+
+    without_app_token(config, opts)
   end
 
   # Not a FunctionClauseError: its message would carry `opts`, credentials included.
@@ -86,7 +90,7 @@ defmodule PhoenixKit.AWS.Request do
   The region ExAws would use for `service` and `opts`: the options, then
   `config :ex_aws, <service>`, then `config :ex_aws`, then `us-east-1`.
   """
-  @spec configured_region(atom(), keyword()) :: String.t() | nil
+  @spec configured_region(atom(), keyword()) :: String.t()
   def configured_region(service, opts) do
     settings = Map.new(Application.get_env(:ex_aws, service, []))
 
@@ -142,6 +146,18 @@ defmodule PhoenixKit.AWS.Request do
   # China has its own DNS suffix; the global one does not resolve there.
   defp dns_suffix("cn-" <> _), do: ".amazonaws.com.cn"
   defp dns_suffix(_region), do: ".amazonaws.com"
+
+  # A key pair given here is a long-lived IAM user's: a session token from
+  # `config :ex_aws` belongs to another identity, and ExAws would send it along
+  # (AWS then refuses the request). The key is removed rather than set to nil:
+  # ExAws adds the token header whenever the key is present.
+  defp without_app_token(config, opts) do
+    if opts[:access_key_id] && opts[:secret_access_key] && is_nil(opts[:security_token]) do
+      Map.delete(config, :security_token)
+    else
+      config
+    end
+  end
 
   # An unset credential would override ExAws's own resolution with nil.
   defp without_blank_credentials(opts) do

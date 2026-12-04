@@ -497,7 +497,15 @@ defmodule PhoenixKit.Integrations.ValidatorsTest do
         assert Validators.valid_aws_region?(good), good
       end
 
-      for bad <- ["", "eu central", "EU-CENTRAL-1", "bedrock.evil.example/", "eu-central-", nil] do
+      for bad <- [
+            "",
+            "eu central",
+            "EU-CENTRAL-1",
+            "bedrock.evil.example/",
+            "eu-central-",
+            "eu-central-1\n",
+            nil
+          ] do
         refute Validators.valid_aws_region?(bad), inspect(bad)
       end
     end
