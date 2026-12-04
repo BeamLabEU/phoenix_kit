@@ -718,6 +718,68 @@ defmodule PhoenixKitWeb.Components.LanguageSwitcherTest do
     end
   end
 
+  # ── :item_extra slot ────────────────────────────────────────
+
+  describe ":item_extra slot" do
+    test "renders after each language's item, outside its button, with the code" do
+      assigns = %{langs: publishing_languages()}
+
+      result =
+        html(~H"""
+        <.language_switcher languages={@langs} show_status={true} on_click="pick">
+          <:item_extra :let={lang}>
+            <span data-extra={lang.code}>[{lang.name}]</span>
+          </:item_extra>
+        </.language_switcher>
+        """)
+
+      for code <- ~w(en fr de) do
+        assert result =~ ~s(data-extra="#{code}")
+      end
+
+      # Each extra follows its own button, never inside it.
+      assert result =~ ~r{</button>\s*<span data-extra="en">\[English\]</span>}
+      assert result =~ ~r{</button>\s*<span data-extra="fr">\[French\]</span>}
+      refute result =~ ~r{<button[^>]*>(?:(?!</button>).)*data-extra}s
+    end
+
+    test "sets :code for a string-keyed language and renders nothing when empty" do
+      assigns = %{langs: string_keyed_languages()}
+
+      result =
+        html(~H"""
+        <.language_switcher languages={@langs} show_status={true}>
+          <:item_extra :let={lang}>
+            <i :if={lang.code == "fr"} data-only-fr>{lang.code}</i>
+          </:item_extra>
+        </.language_switcher>
+        """)
+
+      assert result =~ "data-only-fr"
+      assert length(Regex.scan(~r/data-only-fr/, result)) == 1
+    end
+
+    test "passes through a dynamic attribute map (the older-core-safe call)" do
+      assigns = %{langs: two_languages()}
+
+      extra =
+        html(~H"""
+        <.language_switcher languages={@langs} {%{item_extra: []}} />
+        """)
+
+      plain =
+        html(~H"""
+        <.language_switcher languages={@langs} />
+        """)
+
+      assert extra == plain
+    end
+
+    test "language_switcher_slots/0 names the slot" do
+      assert :item_extra in language_switcher_slots()
+    end
+  end
+
   # ── lang_code/1 ─────────────────────────────────────────────
 
   describe "lang_code/1" do

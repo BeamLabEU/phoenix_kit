@@ -164,6 +164,15 @@ defmodule PhoenixKitWeb.Components.LanguageSwitcher do
   attr :id, :string, default: nil
   attr :class, :string, default: ""
 
+  slot :item_extra,
+    doc: """
+    Rendered right after each language's item (beside it, outside its
+    button or link, so it may hold its own interactive content), e.g. the
+    faces of who is editing that language. Takes `:let={lang}`: the
+    language map as given, with `:code` set. Renders nothing for a language
+    whose slot content is empty. Detect it with `language_switcher_slots/0`.
+    """
+
   def language_switcher(assigns) do
     assigns = coerce_attrs(assigns)
     validate_config(assigns)
@@ -207,6 +216,7 @@ defmodule PhoenixKitWeb.Components.LanguageSwitcher do
       |> assign(:use_full_names, use_full_names)
       |> assign(:last_idx, last_idx)
       |> assign(:divider_indices, divider_indices)
+      |> assign(:item_extra, assigns[:item_extra] || [])
 
     ~H"""
     <div
@@ -238,13 +248,37 @@ defmodule PhoenixKitWeb.Components.LanguageSwitcher do
           phx_target={@phx_target}
           variant={@variant}
           size={@size}
-        />
+        /><.item_extra :if={@item_extra != []} slot={@item_extra} lang={lang} />
         <span
           :if={idx in @divider_indices}
           class="w-px h-4 bg-base-content/20 self-center"
         />
       <% end %>
     </div>
+    """
+  end
+
+  @doc """
+  The slots `language_switcher/1` takes, for a caller that may run on an
+  older core: `:item_extra in LanguageSwitcher.language_switcher_slots()`,
+  after `function_exported?(LanguageSwitcher, :language_switcher_slots, 0)`.
+  A slot passed to a core without it is ignored or, written as a slot tag,
+  warns at compile time, so such a caller passes it in a dynamic attribute
+  map (`<.language_switcher languages={...} {%{item_extra: @my_slot}} />`).
+  """
+  @spec language_switcher_slots() :: [atom()]
+  def language_switcher_slots, do: [:item_extra]
+
+  # The `:item_extra` slot of one language. Called with no whitespace
+  # before it, so a switcher without the slot renders as it always did.
+  attr :slot, :list, required: true
+  attr :lang, :map, required: true
+
+  defp item_extra(assigns) do
+    assigns = assign(assigns, :lang, Map.put(assigns.lang, :code, lang_code(assigns.lang)))
+
+    ~H"""
+    {render_slot(@slot, @lang)}
     """
   end
 
