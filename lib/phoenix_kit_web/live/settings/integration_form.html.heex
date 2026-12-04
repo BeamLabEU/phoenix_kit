@@ -469,6 +469,13 @@
         redirect_uri={@redirect_uri}
         open={@name == nil}
         region={@aws_region}
+        {SESSetupScriptState.instructions_attrs(
+          @provider,
+          :system,
+          @aws_region,
+          SESSetupScriptState.connection_name(@name, @new_name, @ses_connection_name),
+          @ses_user_name
+        )}
       />
 
       <%!-- Danger Zone (edit mode only). Consolidates destructive

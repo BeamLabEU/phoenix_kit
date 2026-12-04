@@ -42,6 +42,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
   alias PhoenixKitWeb.Actor
   alias PhoenixKitWeb.Components.Core.IntegrationsUI
   alias PhoenixKitWeb.Live.Integrations.SESRegionCheckState
+  alias PhoenixKitWeb.Live.Integrations.SESSetupScriptState
 
   @impl true
   def mount(_params, _session, socket) do
@@ -72,6 +73,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
       |> assign(:site_bot, false)
       |> assign(:site_bot_webhook, false)
       |> SESRegionCheckState.init(%{})
+      |> SESSetupScriptState.init()
 
     {:ok, socket}
   end
@@ -93,6 +95,12 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
     socket = assign(socket, redirect_uri: redirect_uri, url_path: URI.parse(url).path)
     socket = apply_action(socket, socket.assigns.live_action, params)
     {:noreply, socket}
+  end
+
+  defp region_changed(socket, params) do
+    socket
+    |> SESRegionCheckState.region_changed(params)
+    |> SESSetupScriptState.remember_connection_name(params)
   end
 
   defp apply_action(socket, :new, params) do
@@ -127,6 +135,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
     |> assign(:data, %{})
     |> assign(:form_values, Map.take(params, ["source_bucket_uuid"]))
     |> SESRegionCheckState.init(%{})
+    |> SESSetupScriptState.init()
   end
 
   defp apply_action(socket, :edit, %{"uuid" => uuid} = params) do
@@ -157,6 +166,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
           # that Create patches to.
           |> assign(:form_values, IntegrationsUI.source_prefill(data, params))
           |> SESRegionCheckState.init(data)
+          |> SESSetupScriptState.init()
 
         # Handle OAuth callback (code in query params).
         # Only process during live WebSocket connection — during dead
@@ -377,7 +387,14 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
   # whole form, the secret included: only `aws_region` is read.
   def handle_event("aws_region_changed", params, socket) do
     if socket.assigns.selected_provider == "aws_ses",
-      do: {:noreply, SESRegionCheckState.region_changed(socket, params)},
+      do: {:noreply, region_changed(socket, params)},
+      else: {:noreply, socket}
+  end
+
+  # The IAM user name input of the CloudShell script (its own `phx-change`).
+  def handle_event("ses_user_name_changed", params, socket) do
+    if socket.assigns.selected_provider == "aws_ses",
+      do: {:noreply, SESSetupScriptState.user_name_changed(socket, params)},
       else: {:noreply, socket}
   end
 

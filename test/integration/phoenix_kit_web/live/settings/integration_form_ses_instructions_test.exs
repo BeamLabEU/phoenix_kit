@@ -1,0 +1,395 @@
+defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesInstructionsTest do
+  @moduledoc """
+  The setup instructions of the Amazon SES connection on the website-wide form:
+  the tabs, the CloudShell script that follows the region and the IAM user name,
+  and what the re-renders they cause leave alone. No request leaves the node:
+  the script is text.
+  """
+  use PhoenixKitWeb.ConnCase, async: false
+
+  alias PhoenixKit.AWS.SetupScript
+  alias PhoenixKit.Integrations
+  alias PhoenixKit.Users.Permissions
+  alias PhoenixKit.Utils.Routes
+
+  @new_path Routes.path("/admin/settings/integrations/new")
+  @panel "#integration-setup-instructions"
+  @script "#aws-ses-cloudshell-script"
+  @swap "#aws-ses-cloudshell-swap-command"
+  @name_form "form#aws-ses-user-name-form"
+  @key_id "AKIAEXAMPLE123456789"
+  @secret "FakeSecretMustNotLeak-0123456789abcdef"
+
+  setup %{conn: conn} do
+    {user, _token} = create_admin_user()
+
+    admin_role = Roles.get_role_by_name("Admin")
+    {:ok, _} = Permissions.grant_permission(admin_role.uuid, "integrations_system")
+
+    %{conn: log_in_user(conn, user)}
+  end
+
+  defp open_new(conn) do
+    {:ok, view, _html} = live(conn, @new_path)
+    view |> element(~s(button[phx-value-provider="aws_ses"])) |> render_click()
+    view
+  end
+
+  defp choose_region(view, region) do
+    view |> element("select#field-aws_region") |> render_change(%{"aws_region" => region})
+  end
+
+  defp type_user_name(view, name) do
+    view |> element(@name_form) |> render_change(%{"user_name" => name})
+  end
+
+  defp assigns(view), do: :sys.get_state(view.pid).socket.assigns
+
+  defp document(view), do: view |> render() |> LazyHTML.from_fragment()
+
+  defp text_of(view, selector) do
+    view |> document() |> LazyHTML.query(selector) |> LazyHTML.text()
+  end
+
+  defp attribute_of(view, selector, attribute) do
+    view
+    |> document()
+    |> LazyHTML.query(selector)
+    |> Enum.flat_map(&LazyHTML.attribute(&1, attribute))
+  end
+
+  defp user_name_input(view), do: attribute_of(view, "input#aws-ses-user-name", "value")
+
+  defp ids_that_keep_typed_text(view) do
+    view
+    |> attribute_of(~s([phx-update="ignore"][id]), "id")
+    |> Enum.sort()
+  end
+
+  describe "the tabs" do
+    test "a new connection: CloudShell first, by hand second, nothing else", %{conn: conn} do
+      view = open_new(conn)
+
+      assert attribute_of(view, "#{@panel} [role=tab]", "aria-label") == [
+               "CloudShell script (recommended)",
+               "By hand in the console"
+             ]
+
+      assert has_element?(view, "#{@panel} [role=tablist]")
+
+      assert has_element?(
+               view,
+               "#{@panel} [role=tabpanel]#integration-setup-instructions-0-way-cloudshell-panel"
+             )
+
+      assert has_element?(
+               view,
+               "#{@panel} [role=tabpanel]#integration-setup-instructions-0-way-by_hand-panel"
+             )
+
+      # The first tab is the open one.
+      assert has_element?(view, "input#integration-setup-instructions-0-way-cloudshell[checked]")
+      refute has_element?(view, "input#integration-setup-instructions-0-way-by_hand[checked]")
+
+      # The temporary admin key way is not built yet.
+      refute has_element?(view, "#{@panel} [id*=admin_provision]")
+    end
+
+    test "the choice of a tab is not put back by a re-render", %{conn: conn} do
+      view = open_new(conn)
+
+      # `phx-update="ignore"` on the radios is what keeps the reader's tab through
+      # the re-renders a region change or a name edit cause.
+      for way <- ["cloudshell", "by_hand"] do
+        assert has_element?(
+                 view,
+                 ~s(input#integration-setup-instructions-0-way-#{way}[type=radio][phx-update="ignore"])
+               )
+      end
+
+      before = attribute_of(view, "#{@panel} input[type=radio]", "id")
+      choose_region(view, "eu-north-1")
+      type_user_name(view, "someone")
+      assert attribute_of(view, "#{@panel} input[type=radio]", "id") == before
+    end
+
+    test "the by-hand tab keeps the policies, the key step and the deep links", %{conn: conn} do
+      view = open_new(conn)
+      choose_region(view, "eu-north-1")
+
+      assert has_element?(view, "#aws-ses-policy-setup-json", "arn:aws:sqs:eu-north-1:")
+      assert has_element?(view, "#aws-ses-policy-running-json")
+
+      assert text_of(view, "#{@panel} #integration-setup-instructions-0-way-by_hand-panel") =~
+               "Application running outside AWS"
+
+      hrefs = attribute_of(view, "#{@panel} a", "href")
+      assert "https://console.aws.amazon.com/iam/home#/users/create" in hrefs
+    end
+  end
+
+  describe "links" do
+    test "carry the chosen region", %{conn: conn} do
+      view = open_new(conn)
+      choose_region(view, "eu-north-1")
+
+      hrefs = attribute_of(view, "#{@panel} a", "href")
+
+      assert "https://eu-north-1.console.aws.amazon.com/ses/home?region=eu-north-1#/identities" in hrefs
+
+      assert "https://eu-north-1.console.aws.amazon.com/ses/home?region=eu-north-1#/account" in hrefs
+    end
+
+    test "are the global console's without a region", %{conn: conn} do
+      view = open_new(conn)
+
+      hrefs = attribute_of(view, "#{@panel} a", "href")
+
+      assert "https://console.aws.amazon.com/ses/home#/identities" in hrefs
+      assert "https://console.aws.amazon.com/ses/home#/account" in hrefs
+      refute Enum.any?(hrefs, &String.contains?(&1, "{"))
+    end
+
+    test "open in a new tab without handing over the opener, and the fixed ones are as specified",
+         %{conn: conn} do
+      view = open_new(conn)
+
+      links = view |> document() |> LazyHTML.query("#{@panel} a")
+      assert length(Enum.to_list(links)) >= 6
+
+      for link <- links do
+        assert LazyHTML.attribute(link, "target") == ["_blank"]
+        assert LazyHTML.attribute(link, "rel") == ["noopener noreferrer"]
+      end
+
+      hrefs = attribute_of(view, "#{@panel} a", "href")
+
+      assert "https://us-east-1.console.aws.amazon.com/cloudshell/home?region=us-east-1" in hrefs
+
+      assert "https://docs.aws.amazon.com/ses/latest/dg/creating-identities.html#verify-domain-procedure" in hrefs
+
+      assert "https://docs.aws.amazon.com/ses/latest/dg/request-production-access.html" in hrefs
+      assert "https://docs.aws.amazon.com/ses/latest/dg/regions.html" in hrefs
+    end
+  end
+
+  describe "the CloudShell script" do
+    test "asks for the region first: no script, no swap command", %{conn: conn} do
+      view = open_new(conn)
+
+      assert has_element?(view, "#aws-ses-cloudshell-no-region", "Choose the region first")
+      refute has_element?(view, @script)
+      refute has_element?(view, @swap)
+      refute render(view) =~ "bash -s"
+    end
+
+    test "appears with the region, with the setup policy and the swap command", %{conn: conn} do
+      view = open_new(conn)
+      choose_region(view, "eu-north-1")
+
+      refute has_element?(view, "#aws-ses-cloudshell-no-region")
+
+      script = text_of(view, @script)
+      assert script =~ "bash -s <<'PHOENIXKIT'"
+      assert script =~ ~s(POLICY_NAME="phoenixkit-ses-setup")
+      assert script =~ "arn:aws:sqs:eu-north-1:*:"
+      assert script =~ "SetupInfrastructure"
+
+      swap = text_of(view, @swap)
+      assert swap =~ ~s(--policy-name "phoenixkit-ses-setup")
+      assert swap =~ "ReadDeliveryEvents"
+      refute swap =~ "SetupInfrastructure"
+
+      assert text_of(view, "#aws-ses-cloudshell") =~ "earlier key stays active"
+
+      # Back to the prompt: the script goes again.
+      choose_region(view, "")
+      assert has_element?(view, "#aws-ses-cloudshell-no-region")
+      refute has_element?(view, @script)
+    end
+
+    test "follows the region", %{conn: conn} do
+      view = open_new(conn)
+      choose_region(view, "eu-north-1")
+      choose_region(view, "ap-southeast-2")
+
+      script = text_of(view, @script)
+      assert script =~ "arn:aws:sqs:ap-southeast-2:*:"
+      refute script =~ "eu-north-1"
+    end
+
+    test "proposes a user name of the site and the connection", %{conn: conn} do
+      view = open_new(conn)
+      choose_region(view, "eu-north-1")
+
+      [name] = user_name_input(view)
+      assert name =~ ~r/\Aphoenixkit-ses-[a-z0-9-]+-main\z/
+      assert text_of(view, @script) =~ ~s(USER_NAME="#{name}")
+      assert SetupScript.valid_user_name?(name)
+    end
+
+    test "a saved connection's name is in the proposed user name", %{conn: conn} do
+      {:ok, %{uuid: uuid}} = Integrations.add_connection("aws_ses", "Shop EU")
+
+      {:ok, _} =
+        Integrations.save_setup(uuid, %{
+          "access_key" => @key_id,
+          "secret_key" => @secret,
+          "aws_region" => "eu-north-1"
+        })
+
+      {:ok, view, _html} = live(conn, Routes.path("/admin/settings/integrations/#{uuid}"))
+
+      [name] = user_name_input(view)
+      assert name =~ ~r/\Aphoenixkit-ses-.+-shop-eu\z/
+
+      # The script is there at once (the saved region), and holds no key.
+      script = text_of(view, @script)
+      assert script =~ ~s(USER_NAME="#{name}")
+      refute render(view) =~ @secret
+      refute script =~ @key_id
+
+      # The name can be edited on a saved connection too.
+      type_user_name(view, "edited-user")
+      assert text_of(view, @script) =~ ~s(USER_NAME="edited-user")
+    end
+
+    test "on a new connection the name a region change carried is used, the secret is not kept",
+         %{conn: conn} do
+      view = open_new(conn)
+
+      view
+      |> element("select#field-aws_region")
+      |> render_change(%{
+        "aws_region" => "eu-north-1",
+        "name" => "Shop EU",
+        "access_key" => @key_id,
+        "secret_key" => @secret
+      })
+
+      assert user_name_input(view) |> hd() =~ ~r/-shop-eu\z/
+      assert assigns(view).new_name == ""
+      assert assigns(view).ses_connection_name == "Shop EU"
+      refute render(view) =~ @secret
+
+      refute inspect(:sys.get_state(view.pid), limit: :infinity, printable_limit: :infinity) =~
+               @secret
+    end
+  end
+
+  describe "the IAM user name" do
+    test "an edit changes the script and is shown back", %{conn: conn} do
+      view = open_new(conn)
+      choose_region(view, "eu-north-1")
+
+      type_user_name(view, "my-ses.user@example")
+
+      assert user_name_input(view) == ["my-ses.user@example"]
+      script = text_of(view, @script)
+      assert script =~ ~s(USER_NAME="my-ses.user@example")
+      assert text_of(view, @swap) =~ ~s(--user-name "my-ses.user@example")
+      refute has_element?(view, "#aws-ses-user-name-fallback")
+    end
+
+    test "a name the server would not accept falls back to the proposed one, and says so",
+         %{conn: conn} do
+      view = open_new(conn)
+      choose_region(view, "eu-north-1")
+      [proposed] = user_name_input(view)
+
+      for bad <- ["bad name", ~s(a"; rm -rf ~; "), "$(id)", String.duplicate("a", 65)] do
+        type_user_name(view, bad)
+
+        script = text_of(view, @script)
+        assert script =~ ~s(USER_NAME="#{proposed}")
+        refute script =~ "rm -rf"
+        refute script =~ "$(id)"
+        assert has_element?(view, "#aws-ses-user-name-fallback", proposed)
+        # What was typed stays in the box, to be corrected.
+        assert user_name_input(view) == [String.slice(bad, 0, 200)]
+      end
+    end
+
+    test "an emptied input means the proposed name, with no warning", %{conn: conn} do
+      view = open_new(conn)
+      choose_region(view, "eu-north-1")
+      [proposed] = user_name_input(view)
+
+      type_user_name(view, "")
+
+      assert text_of(view, @script) =~ ~s(USER_NAME="#{proposed}")
+      refute has_element?(view, "#aws-ses-user-name-fallback")
+    end
+
+    test "a typed name survives a region change", %{conn: conn} do
+      view = open_new(conn)
+      choose_region(view, "eu-north-1")
+      type_user_name(view, "my-user")
+
+      choose_region(view, "eu-west-1")
+
+      assert user_name_input(view) == ["my-user"]
+      assert text_of(view, @script) =~ ~s(USER_NAME="my-user")
+      assert text_of(view, @script) =~ "arn:aws:sqs:eu-west-1:"
+    end
+
+    test "an event of another provider, or without a name, changes nothing", %{conn: conn} do
+      view = open_new(conn)
+      choose_region(view, "eu-north-1")
+      type_user_name(view, "my-user")
+
+      render_hook(view, "ses_user_name_changed", %{"other" => "x"})
+      render_hook(view, "ses_user_name_changed", %{"user_name" => 5})
+
+      assert assigns(view).ses_user_name == "my-user"
+    end
+  end
+
+  describe "what the re-renders leave alone" do
+    test "the typed key, secret and connection name stay in their ignored wrappers", %{conn: conn} do
+      view = open_new(conn)
+      before = ids_that_keep_typed_text(view)
+
+      assert "aws-ses-access_key-new-new-0" in before
+      assert "aws-ses-secret_key-new-new-0" in before
+      assert "aws-ses-name-new-new-0" in before
+
+      choose_region(view, "eu-north-1")
+      type_user_name(view, "my-user")
+      type_user_name(view, "another")
+      choose_region(view, "eu-west-1")
+
+      # Same ids: the elements are the same, which is what lets the browser keep
+      # what was typed in them.
+      assert ids_that_keep_typed_text(view) == before
+
+      # The user name form is outside the connection form: typing there is not
+      # the connection form's event, and the form's own inputs are not in it.
+      refute has_element?(view, "#{@name_form} input[name=access_key]")
+      refute has_element?(view, "form#integration-setup-form #aws-ses-user-name")
+    end
+
+    test "no secret reaches the page, the assigns or the log from the script's events",
+         %{conn: conn} do
+      view = open_new(conn)
+
+      log =
+        ExUnit.CaptureLog.capture_log(fn ->
+          view
+          |> element("select#field-aws_region")
+          |> render_change(%{
+            "aws_region" => "eu-north-1",
+            "access_key" => @key_id,
+            "secret_key" => @secret
+          })
+
+          type_user_name(view, "my-user")
+        end)
+
+      refute log =~ @secret
+      refute render(view) =~ @secret
+      refute text_of(view, @script) =~ @secret
+      refute text_of(view, @script) =~ @key_id
+    end
+  end
+end

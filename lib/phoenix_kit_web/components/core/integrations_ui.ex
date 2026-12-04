@@ -20,6 +20,7 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUI do
 
   alias PhoenixKit.AWS.IamPolicy
   alias PhoenixKit.AWS.InfrastructureSetup
+  alias PhoenixKit.AWS.Region
   alias PhoenixKit.Integrations.Providers
   alias PhoenixKit.Utils.Date, as: UtilsDate
 
@@ -101,7 +102,10 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUI do
     |> replace_vars(vars)
     |> String.replace(~r/`(.+?)`/, "<code class=\"bg-base-300 px-1 rounded text-xs\">\\1</code>")
     |> String.replace(~r/\*\*(.+?)\*\*/, "<strong>\\1</strong>")
-    |> String.replace(~r/\[(.+?)\]\((.+?)\)/, "<a href=\"\\2\" target=\"_blank\">\\1</a>")
+    |> String.replace(
+      ~r/\[(.+?)\]\((.+?)\)/,
+      "<a href=\"\\2\" target=\"_blank\" rel=\"noopener noreferrer\">\\1</a>"
+    )
   end
 
   defp replace_vars(text, vars) do
@@ -576,6 +580,16 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUI do
   `open` defaults closed; callers pass `open={@name == nil}` to keep it open
   during first-time setup. `scope` picks the sections meant for that surface
   (`Providers.instructions_for/2`).
+
+  A section with `:ways` shows them as tabs, the first open (see
+  `Providers.instructions_for/2`). A way's `:component` is rendered here by key:
+  `:cloudshell_script` is the CloudShell script of Amazon SES (`script`, with
+  `user_name` in its input and `swap` below it); any other key renders nothing
+  (`:admin_provision`, the form that takes `provision`, is not built yet).
+
+  Links may use `{console_host}` and `{region_query}`: the console of `region`
+  and its query string when `region` is a valid AWS region, the global console
+  and nothing otherwise.
   """
   attr :id, :string, default: nil
   attr :provider, :map, required: true
@@ -585,11 +599,32 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUI do
 
   attr :region, :string,
     default: nil,
-    doc: "the connection's AWS region, for sections with policies"
+    doc: "the connection's AWS region, for sections with policies and links"
+
+  attr :script, :string,
+    default: nil,
+    doc: "the CloudShell script; `nil` shows \"Choose the region first\" in its place"
+
+  attr :swap, :string,
+    default: nil,
+    doc: "the one-line command that swaps the setup policy for the running one, or `nil`"
+
+  attr :user_name, :string, default: "", doc: "what the script's IAM user name input shows"
+
+  attr :user_name_fallback, :string,
+    default: nil,
+    doc: "the name the script uses because the typed one is not allowed, or `nil`"
+
+  attr :provision, :any,
+    default: nil,
+    doc: "the state of the temporary admin key form (a later block; unused yet)"
 
   def setup_instructions(assigns) do
     assigns =
-      assign(assigns, :sections, Providers.instructions_for(assigns.provider, assigns.scope))
+      assigns
+      |> assign(:sections, Providers.instructions_for(assigns.provider, assigns.scope))
+      |> assign(:vars, link_vars(assigns.redirect_uri, assigns.region))
+      |> assign(:prefix, assigns.id || "setup-instructions")
 
     ~H"""
     <details
@@ -611,30 +646,239 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUI do
           <h4 class="font-semibold text-base-content">
             {idx + 1}. {section.title}
           </h4>
-          <p :if={Map.get(section, :note)} class="text-xs text-base-content/50 mt-1 ml-2 mb-2">
-            <span class="[&>strong]:font-semibold [&>strong]:text-base-content/70">
-              {Phoenix.HTML.raw(
-                render_markdown_inline(section.note, %{"redirect_uri" => @redirect_uri || ""})
-              )}
-            </span>
-          </p>
-          <ol class="list-decimal list-inside space-y-1 mt-1 ml-2">
-            <li :for={{text, _detail} <- section.steps}>
-              <span class="[&>a]:link [&>a]:link-primary [&>strong]:font-semibold [&>strong]:text-base-content">
-                {Phoenix.HTML.raw(
-                  render_markdown_inline(text, %{"redirect_uri" => @redirect_uri || ""})
-                )}
-              </span>
-            </li>
-          </ol>
+          <.instruction_note :if={Map.get(section, :note)} note={section.note} vars={@vars} />
+          <.instruction_steps :if={Map.get(section, :steps)} steps={section.steps} vars={@vars} />
           <.aws_ses_policies
             :if={Map.get(section, :policies)}
             policies={section.policies}
             region={@region}
           />
+          <.instruction_ways
+            :if={Map.get(section, :ways)}
+            ways={section.ways}
+            prefix={"#{@prefix}-#{idx}"}
+            vars={@vars}
+            region={@region}
+            scope={@scope}
+            script={@script}
+            swap={@swap}
+            user_name={@user_name}
+            user_name_fallback={@user_name_fallback}
+            provision={@provision}
+          />
         </div>
       </div>
     </details>
+    """
+  end
+
+  # `{console_host}` and `{region_query}` only ever carry a valid region: the
+  # value goes into a hostname.
+  defp link_vars(redirect_uri, region) do
+    %{
+      "redirect_uri" => redirect_uri || "",
+      "console_host" => Region.console_host(region),
+      "region_query" => Region.region_query(region)
+    }
+  end
+
+  attr :note, :string, required: true
+  attr :vars, :map, required: true
+
+  defp instruction_note(assigns) do
+    ~H"""
+    <p class="text-xs text-base-content/50 mt-1 ml-2 mb-2">
+      <span class="[&>a]:link [&>strong]:font-semibold [&>strong]:text-base-content/70">
+        {Phoenix.HTML.raw(render_markdown_inline(@note, @vars))}
+      </span>
+    </p>
+    """
+  end
+
+  attr :steps, :list, required: true
+  attr :vars, :map, required: true
+
+  defp instruction_steps(assigns) do
+    ~H"""
+    <ol class="list-decimal list-inside space-y-1 mt-1 ml-2">
+      <li :for={{text, _detail} <- @steps}>
+        <span class="[&>a]:link [&>a]:link-primary [&>strong]:font-semibold [&>strong]:text-base-content">
+          {Phoenix.HTML.raw(render_markdown_inline(text, @vars))}
+        </span>
+      </li>
+    </ol>
+    """
+  end
+
+  # The ways of a section as daisyUI tabs. The radio inputs are
+  # `phx-update="ignore"`: LiveView would otherwise put the checked tab back to
+  # the first one on every re-render (a region change, a user name edit), and the
+  # reader's choice with it.
+  attr :ways, :list, required: true
+  attr :prefix, :string, required: true
+  attr :vars, :map, required: true
+  attr :region, :string, default: nil
+  attr :scope, :atom, required: true
+  attr :script, :string, default: nil
+  attr :swap, :string, default: nil
+  attr :user_name, :string, default: ""
+  attr :user_name_fallback, :string, default: nil
+  attr :provision, :any, default: nil
+
+  defp instruction_ways(assigns) do
+    ~H"""
+    <div role="tablist" class="tabs tabs-lift mt-2 ml-2">
+      <%= for {way, position} <- Enum.with_index(@ways) do %>
+        <input
+          type="radio"
+          role="tab"
+          id={"#{@prefix}-way-#{way.key}"}
+          name={"#{@prefix}-ways"}
+          class="tab"
+          aria-label={way.title}
+          checked={position == 0}
+          phx-update="ignore"
+        />
+        <div
+          role="tabpanel"
+          id={"#{@prefix}-way-#{way.key}-panel"}
+          class="tab-content bg-base-100 border-base-300 rounded-box p-4 space-y-3"
+        >
+          <.instruction_steps :if={Map.get(way, :steps)} steps={way.steps} vars={@vars} />
+          <.way_component
+            :if={Map.get(way, :component)}
+            component={way.component}
+            scope={@scope}
+            script={@script}
+            swap={@swap}
+            user_name={@user_name}
+            user_name_fallback={@user_name_fallback}
+            provision={@provision}
+          />
+          <.aws_ses_policies
+            :if={Map.get(way, :policies)}
+            policies={way.policies}
+            region={@region}
+          />
+          <.instruction_note :if={Map.get(way, :note)} note={way.note} vars={@vars} />
+        </div>
+      <% end %>
+    </div>
+    """
+  end
+
+  attr :component, :atom, required: true
+  attr :scope, :atom, required: true
+  attr :script, :string, default: nil
+  attr :swap, :string, default: nil
+  attr :user_name, :string, default: ""
+  attr :user_name_fallback, :string, default: nil
+  attr :provision, :any, default: nil
+
+  defp way_component(%{component: :cloudshell_script} = assigns) do
+    ~H"""
+    <.cloudshell_script
+      script={@script}
+      swap={@swap}
+      user_name={@user_name}
+      user_name_fallback={@user_name_fallback}
+    />
+    """
+  end
+
+  # The extension point of the ways that need more than text. `:admin_provision`
+  # (the temporary admin key form) is rendered here once it exists.
+  defp way_component(assigns) do
+    ~H"""
+    """
+  end
+
+  attr :script, :string, default: nil
+  attr :swap, :string, default: nil
+  attr :user_name, :string, default: ""
+  attr :user_name_fallback, :string, default: nil
+
+  defp cloudshell_script(assigns) do
+    ~H"""
+    <div id="aws-ses-cloudshell" class="space-y-3">
+      <form id="aws-ses-user-name-form" phx-change="ses_user_name_changed" data-pk-no-submit>
+        <label class="form-control w-full max-w-md">
+          <span class="label-text text-xs font-medium text-base-content">
+            {gettext("IAM user name")}
+          </span>
+          <input
+            type="text"
+            id="aws-ses-user-name"
+            name="user_name"
+            value={@user_name}
+            maxlength="64"
+            autocomplete="off"
+            spellcheck="false"
+            phx-debounce="300"
+            class="input input-bordered input-sm w-full font-mono"
+          />
+        </label>
+        <p
+          :if={@user_name_fallback}
+          id="aws-ses-user-name-fallback"
+          class="text-xs text-warning mt-1"
+        >
+          {gettext("That name is not allowed here: the script uses %{name}.",
+            name: @user_name_fallback
+          )}
+        </p>
+        <p :if={!@user_name_fallback} class="text-xs text-base-content/50 mt-1">
+          {gettext("Letters, digits and + = , . @ _ - only, up to 64 characters.")}
+        </p>
+      </form>
+
+      <p :if={@script == nil} id="aws-ses-cloudshell-no-region" class="text-sm text-warning">
+        {gettext("Choose the region first")}
+      </p>
+
+      <.copy_block :if={@script} id="aws-ses-cloudshell-script" text={@script} />
+
+      <ul :if={@script} class="list-disc list-inside text-xs text-base-content/60 space-y-1">
+        <li>
+          {gettext(
+            "Running the script again is safe: it reuses the user it made and makes a new access key. The earlier key stays active until you delete it in the IAM console."
+          )}
+        </li>
+        <li :if={@swap}>
+          {gettext("Running it again also puts the setup policy back over a narrowed running policy.")}
+        </li>
+      </ul>
+
+      <div :if={@script && @swap} id="aws-ses-cloudshell-swap" class="space-y-2">
+        <p class="text-xs text-base-content/60">
+          {gettext(
+            "After Setup Infrastructure has succeeded (Settings → Emails Transactional), run this in CloudShell to replace the setup policy with the running policy:"
+          )}
+        </p>
+        <.copy_block id="aws-ses-cloudshell-swap-command" text={@swap} />
+      </div>
+    </div>
+    """
+  end
+
+  attr :id, :string, required: true
+  attr :text, :string, required: true
+
+  defp copy_block(assigns) do
+    ~H"""
+    <div class="relative">
+      <pre
+        id={@id}
+        class="text-xs font-mono bg-base-200 text-base-content rounded p-3 pr-20 overflow-x-auto max-h-96"
+      >{@text}</pre>
+      <button
+        type="button"
+        class="btn btn-xs btn-outline absolute top-2 right-2"
+        data-pk-copy-from={@id}
+      >
+        <.icon name="hero-clipboard" class="w-3 h-3" /> {gettext("Copy")}
+      </button>
+    </div>
     """
   end
 
