@@ -1,0 +1,216 @@
+defmodule PhoenixKit.AWS.RequestTest do
+  # async: false -- some tests change `config :ex_aws`, which is global.
+  use ExUnit.Case, async: false
+
+  alias PhoenixKit.AWS.Request
+  alias PhoenixKit.AWS.SESRegions
+  alias PhoenixKit.Test.AwsHttpRecorder
+
+  @credentials [access_key_id: "AKIATESTTESTTESTTEST", secret_access_key: "secret"]
+
+  @host_prefix %{ses: "email", sqs: "sqs", sns: "sns", sts: "sts"}
+
+  setup do
+    settings = Application.get_all_env(:ex_aws)
+
+    on_exit(fn ->
+      for {key, _value} <- Application.get_all_env(:ex_aws),
+          do: Application.delete_env(:ex_aws, key)
+
+      for {key, value} <- settings, do: Application.put_env(:ex_aws, key, value)
+    end)
+  end
+
+  describe "the bug this module exists for" do
+    test "ExAws alone cannot build a config for regions missing from its table" do
+      assert_raise RuntimeError, ~r/ses not supported in region eu-central-2/, fn ->
+        ExAws.Config.new(:ses, [{:region, "eu-central-2"} | @credentials])
+      end
+
+      assert_raise RuntimeError, ~r/sqs not supported in region ap-southeast-5/, fn ->
+        ExAws.Config.new(:sqs, [{:region, "ap-southeast-5"} | @credentials])
+      end
+
+      # Naming the host does not help: the lookup comes first.
+      assert_raise RuntimeError, ~r/not supported in region/, fn ->
+        ExAws.Config.new(
+          :ses,
+          [{:region, "eu-central-2"}, {:host, "email.eu-central-2.amazonaws.com"} | @credentials]
+        )
+      end
+    end
+
+    test "Request.config/2 builds them" do
+      config = Request.config(:ses, [{:region, "eu-central-2"} | @credentials])
+      assert config.host == "email.eu-central-2.amazonaws.com"
+      assert config.region == "eu-central-2"
+    end
+  end
+
+  describe "config/2 for every SES region" do
+    for region <- SESRegions.codes(), service <- [:ses, :sqs, :sns, :sts] do
+      test "#{service} in #{region}: the regional host, signed for the region" do
+        region = unquote(region)
+        service = unquote(service)
+
+        config = Request.config(service, [{:region, region} | @credentials])
+
+        assert config.region == region
+        assert config.scheme == "https://"
+        assert config.port == 443
+        assert config.host == "#{@host_prefix[service]}.#{region}.amazonaws.com"
+      end
+    end
+
+    for region <- SESRegions.codes() do
+      test "iam in #{region}: the global host, signed for us-east-1" do
+        config = Request.config(:iam, [{:region, unquote(region)} | @credentials])
+
+        assert config.host == "iam.amazonaws.com"
+        assert config.region == "us-east-1"
+      end
+    end
+  end
+
+  describe "config/2 keeps what ExAws resolves itself" do
+    test "the China partition keeps its own DNS suffix" do
+      for service <- [:ses, :sqs, :sns, :sts] do
+        config = Request.config(service, [{:region, "cn-north-1"} | @credentials])
+
+        assert config.host == "#{@host_prefix[service]}.cn-north-1.amazonaws.com.cn"
+        assert config.region == "cn-north-1"
+      end
+    end
+
+    test "a region ExAws knows gets ExAws's own config" do
+      opts = [{:region, "eu-central-1"} | @credentials]
+
+      assert Request.config(:ses, opts) == ExAws.Config.new(:ses, opts)
+    end
+
+    test "an explicit host is applied" do
+      config =
+        Request.config(
+          :ses,
+          [{:region, "eu-central-1"}, {:host, "localhost"}, {:scheme, "http://"}, {:port, 4566}] ++
+            @credentials
+        )
+
+      assert {config.host, config.scheme, config.port} == {"localhost", "http://", 4566}
+    end
+
+    test "an explicit host is applied for a region ExAws lacks, too" do
+      config =
+        Request.config(
+          :ses,
+          [{:region, "eu-central-2"}, {:host, "localhost"}] ++ @credentials
+        )
+
+      assert config.host == "localhost"
+      assert config.region == "eu-central-2"
+    end
+
+    test "other ExAws options pass through" do
+      retries = [max_attempts: 2, base_backoff_in_ms: 10, max_backoff_in_ms: 1_000]
+      config = Request.config(:ses, [region: "eu-central-2", retries: retries] ++ @credentials)
+
+      assert config.retries == retries
+    end
+  end
+
+  describe "region" do
+    test "is read from config :ex_aws when the options do not name one" do
+      Application.put_env(:ex_aws, :region, "eu-central-2")
+
+      config = Request.config(:sqs, @credentials)
+
+      assert config.region == "eu-central-2"
+      assert config.host == "sqs.eu-central-2.amazonaws.com"
+    end
+
+    test "a service's own setting beats the common one" do
+      Application.put_env(:ex_aws, :region, "eu-central-1")
+      Application.put_env(:ex_aws, :sqs, region: "ap-southeast-5")
+
+      assert Request.config(:sqs, @credentials).region == "ap-southeast-5"
+      assert Request.config(:ses, @credentials).region == "eu-central-1"
+    end
+
+    test "app-level region does not change where IAM is signed" do
+      Application.put_env(:ex_aws, :region, "eu-central-2")
+
+      config = Request.config(:iam, @credentials)
+
+      assert config.host == "iam.amazonaws.com"
+      assert config.region == "us-east-1"
+    end
+
+    test "that is not shaped like a region never reaches a hostname" do
+      for bad <- ["x.evil.com:8443#", "eu-central-2.evil.com/", "", "EU-CENTRAL-2", "a b-1"] do
+        for service <- [:ses, :sqs, :sns, :sts] do
+          assert_raise ArgumentError, ~r/not an AWS region/, fn ->
+            Request.config(service, [{:region, bad} | @credentials])
+          end
+        end
+      end
+    end
+  end
+
+  describe "credentials" do
+    test "given ones are set exactly, a token only when given" do
+      config = Request.config(:ses, [{:region, "eu-central-2"} | @credentials])
+
+      assert config.access_key_id == "AKIATESTTESTTESTTEST"
+      assert config.secret_access_key == "secret"
+      refute Map.get(config, :security_token)
+
+      with_token =
+        Request.config(:ses, [{:region, "eu-central-2"}, {:security_token, "tok"} | @credentials])
+
+      assert with_token.security_token == "tok"
+    end
+
+    test "none given: ExAws's own resolution is kept (no nil overrides)" do
+      Application.put_env(:ex_aws, :access_key_id, "from-app-env")
+      Application.put_env(:ex_aws, :secret_access_key, "secret-from-app-env")
+
+      for region <- ["eu-central-1", "eu-central-2"] do
+        config = Request.config(:ses, region: region)
+
+        assert config.access_key_id == "from-app-env"
+        assert config.secret_access_key == "secret-from-app-env"
+      end
+
+      config =
+        Request.config(:ses, region: "eu-central-2", access_key_id: nil, secret_access_key: "")
+
+      assert config.access_key_id == "from-app-env"
+      assert config.secret_access_key == "secret-from-app-env"
+    end
+  end
+
+  describe "request/3" do
+    test "reaches the regional endpoint of a region ExAws lacks, signed for it" do
+      AwsHttpRecorder.install()
+
+      operation = %ExAws.Operation.Query{
+        action: :get_send_quota,
+        path: "/",
+        params: %{"Action" => "GetSendQuota", "Version" => "2010-12-01"},
+        service: :ses,
+        parser: fn response, _action -> response end
+      }
+
+      assert {:ok, %{status_code: 200}} =
+               Request.request(operation, :ses, [{:region, "eu-central-2"} | @credentials])
+
+      assert_received {:aws_http, :post, url, headers, _body}
+      assert url =~ "https://email.eu-central-2.amazonaws.com"
+
+      {_, authorization} =
+        Enum.find(headers, fn {name, _} -> String.downcase(name) == "authorization" end)
+
+      assert authorization =~ "/eu-central-2/ses/aws4_request"
+    end
+  end
+end
