@@ -1,0 +1,42 @@
+bash -s <<'PHOENIXKIT'
+set -euo pipefail
+USER_NAME="phoenixkit-ses-example-com-main"
+POLICY_NAME="phoenixkit-ses-sending"
+if aws iam get-user --user-name "$USER_NAME" >/dev/null 2>&1; then
+  TAG=$(aws iam list-user-tags --user-name "$USER_NAME" \
+    --query "Tags[?Key=='created-by'].Value | [0]" --output text)
+  if [ "$TAG" != "phoenix_kit" ]; then
+    echo "An IAM user $USER_NAME exists and was not made by PhoenixKit. Pick another name."; exit 1
+  fi
+else
+  aws iam create-user --user-name "$USER_NAME" --tags Key=created-by,Value=phoenix_kit >/dev/null
+fi
+aws iam put-user-policy --user-name "$USER_NAME" --policy-name "$POLICY_NAME" \
+  --policy-document "$(cat <<'POLICY'
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "Send",
+      "Effect": "Allow",
+      "Action": [
+        "ses:SendRawEmail",
+        "ses:SendEmail",
+        "ses:GetSendQuota",
+        "ses:GetAccount",
+        "ses:ListEmailIdentities"
+      ],
+      "Resource": "*"
+    }
+  ]
+}
+POLICY
+)"
+KEYS=$(aws iam list-access-keys --user-name "$USER_NAME" --query 'length(AccessKeyMetadata)')
+if [ "$KEYS" -ge 2 ]; then
+  echo "$USER_NAME already has 2 access keys. Delete one: https://console.aws.amazon.com/iam/home#/users/details/$USER_NAME?section=security_credentials"; exit 1
+fi
+aws iam create-access-key --user-name "$USER_NAME" \
+  --query 'AccessKey.[AccessKeyId,SecretAccessKey]' --output text \
+  | awk '{print "Access Key ID:     " $1 "\nSecret Access Key: " $2}'
+PHOENIXKIT

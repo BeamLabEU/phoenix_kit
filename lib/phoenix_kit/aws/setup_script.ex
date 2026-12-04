@@ -1,0 +1,194 @@
+defmodule PhoenixKit.AWS.SetupScript do
+  @moduledoc """
+  The shell script that sets up the IAM user of an Amazon SES connection, to be
+  pasted into AWS CloudShell by the account owner (or an admin).
+
+  `cloudshell/2` makes the script: it creates the IAM user (or reuses the one it
+  made earlier), attaches the policy from `PhoenixKit.AWS.IamPolicy` inline and
+  prints a new access key as two lines to copy into the connection form. The
+  script holds no secret; the key is printed in the user's own CloudShell and
+  nothing on this side ever sees it. `running_policy_command/1` is the one-line
+  command that later replaces the setup policy with the running one.
+
+  Both are pure. Every value that goes into the text is checked first: the user
+  name against `user_name_pattern/0` (no character that means anything to the
+  shell goes through) and the region with `PhoenixKit.AWS.Region.valid?/1`. The
+  policy is quoted by the shell itself (a quoted here-document), so nothing in it
+  is interpreted either; and as JSON it has no line that is only a here-document's
+  delimiter (a newline in a name is written `\\n`).
+
+  The script is run by `bash -s` with its text on stdin, so `set -e` and
+  `exit 1` end that child shell and not the CloudShell session, and the message
+  stays on screen. It has no TAB characters (a pasted TAB triggers completion).
+  """
+
+  alias PhoenixKit.AWS.IamPolicy
+  alias PhoenixKit.AWS.Region
+
+  @user_name_pattern ~r/^[A-Za-z0-9+=,.@_-]{1,64}\z/
+  @max_user_name 64
+  @default_connection "main"
+  @default_host "site"
+
+  @doc "The setup policy name of a system connection and the sending policy name of a personal one."
+  @spec policy_name(:system | :personal) :: String.t()
+  def policy_name(:system), do: "phoenixkit-ses-setup"
+  def policy_name(:personal), do: "phoenixkit-ses-sending"
+
+  @doc "The IAM user names the server accepts (the IAM rule, as a regex)."
+  @spec user_name_pattern() :: Regex.t()
+  def user_name_pattern, do: @user_name_pattern
+
+  @doc "Whether `name` may be the name of the IAM user."
+  @spec valid_user_name?(term()) :: boolean()
+  def valid_user_name?(name) when is_binary(name), do: Regex.match?(@user_name_pattern, name)
+  def valid_user_name?(_name), do: false
+
+  @doc """
+  The name proposed for the IAM user: `phoenixkit-ses-<site host>-<connection name>`,
+  lower case, every character outside `[a-z0-9+=,.@_-]` turned into `-` (the dots
+  of the host too, for a readable name), cut to 64 characters. One user per
+  connection, so two connections of a site do not overwrite each other's policy.
+
+      iex> PhoenixKit.AWS.SetupScript.default_user_name("example.com", "Main")
+      "phoenixkit-ses-example-com-main"
+      iex> PhoenixKit.AWS.SetupScript.default_user_name("", " ")
+      "phoenixkit-ses-site-main"
+  """
+  @spec default_user_name(term(), term()) :: String.t()
+  def default_user_name(site_host, connection_name) do
+    host = site_host |> text(@default_host) |> String.replace(".", "-")
+
+    ["phoenixkit-ses", host, text(connection_name, @default_connection)]
+    |> Enum.map_join("-", &String.downcase/1)
+    |> String.replace(~r/[^a-z0-9+=,.@_-]/, "-")
+    |> String.slice(0, @max_user_name)
+  end
+
+  @doc """
+  The user name to use: `typed` when it is allowed (surrounding blanks removed),
+  `default` otherwise.
+  """
+  @spec user_name(term(), String.t()) :: String.t()
+  def user_name(typed, default) do
+    trimmed = if is_binary(typed), do: String.trim(typed), else: ""
+    if valid_user_name?(trimmed), do: trimmed, else: default
+  end
+
+  @doc """
+  The script for `scope`, as text.
+
+  ## Options
+
+    * `:user_name` - the IAM user (required, `valid_user_name?/1`).
+    * `:region` - the AWS region. Required and valid for `:system`, whose setup
+      policy names regional resources; not used for `:personal`.
+    * `:names` - the resource names a finished setup saved (see
+      `PhoenixKit.AWS.IamPolicy.names_from_tracking/1`), instead of the derived ones.
+
+  Raises `ArgumentError` for a user name or region that does not pass its check:
+  the callers choose the name with `user_name/2` and show no script without a
+  region.
+  """
+  @spec cloudshell(:system | :personal, keyword()) :: String.t()
+  def cloudshell(scope, opts) when scope in [:system, :personal] do
+    user_name = fetch_user_name!(opts)
+    policy = IamPolicy.json(policy(scope, opts))
+
+    head(user_name, policy_name(scope)) <> policy <> "\n" <> tail()
+  end
+
+  @doc """
+  The command that replaces the setup policy of the user with the running policy
+  (`PhoenixKit.AWS.IamPolicy.running/1`), on one line, to run once Setup
+  Infrastructure has succeeded. It writes the same policy name `cloudshell(:system, _)`
+  does, so the setup policy is replaced, not added to. Options: `:user_name`,
+  `:region` and `:names`, as above.
+  """
+  @spec running_policy_command(keyword()) :: String.t()
+  def running_policy_command(opts) do
+    user_name = fetch_user_name!(opts)
+    region = fetch_region!(opts)
+
+    document =
+      [region: region, names: Keyword.get(opts, :names)]
+      |> IamPolicy.running()
+      |> IamPolicy.json()
+      |> String.split("\n")
+      |> Enum.map_join(&String.trim/1)
+
+    ~s(aws iam put-user-policy --user-name "#{user_name}" --policy-name "#{policy_name(:system)}" ) <>
+      "--policy-document #{single_quote(document)}"
+  end
+
+  # --- text -------------------------------------------------------------------
+
+  defp head(user_name, policy_name) do
+    """
+    bash -s <<'PHOENIXKIT'
+    set -euo pipefail
+    USER_NAME="#{user_name}"
+    POLICY_NAME="#{policy_name}"
+    """ <> head_body()
+  end
+
+  defp head_body do
+    ~S"""
+    if aws iam get-user --user-name "$USER_NAME" >/dev/null 2>&1; then
+      TAG=$(aws iam list-user-tags --user-name "$USER_NAME" \
+        --query "Tags[?Key=='created-by'].Value | [0]" --output text)
+      if [ "$TAG" != "phoenix_kit" ]; then
+        echo "An IAM user $USER_NAME exists and was not made by PhoenixKit. Pick another name."; exit 1
+      fi
+    else
+      aws iam create-user --user-name "$USER_NAME" --tags Key=created-by,Value=phoenix_kit >/dev/null
+    fi
+    aws iam put-user-policy --user-name "$USER_NAME" --policy-name "$POLICY_NAME" \
+      --policy-document "$(cat <<'POLICY'
+    """
+  end
+
+  defp tail do
+    ~S"""
+    POLICY
+    )"
+    KEYS=$(aws iam list-access-keys --user-name "$USER_NAME" --query 'length(AccessKeyMetadata)')
+    if [ "$KEYS" -ge 2 ]; then
+      echo "$USER_NAME already has 2 access keys. Delete one: https://console.aws.amazon.com/iam/home#/users/details/$USER_NAME?section=security_credentials"; exit 1
+    fi
+    aws iam create-access-key --user-name "$USER_NAME" \
+      --query 'AccessKey.[AccessKeyId,SecretAccessKey]' --output text \
+      | awk '{print "Access Key ID:     " $1 "\nSecret Access Key: " $2}'
+    PHOENIXKIT
+    """
+  end
+
+  # --- values -------------------------------------------------------------------
+
+  defp policy(:system, opts) do
+    IamPolicy.setup(region: fetch_region!(opts), names: Keyword.get(opts, :names))
+  end
+
+  defp policy(:personal, _opts), do: IamPolicy.sending()
+
+  defp fetch_user_name!(opts) do
+    name = Keyword.get(opts, :user_name)
+    if valid_user_name?(name), do: name, else: raise(ArgumentError, "invalid IAM user name")
+  end
+
+  defp fetch_region!(opts) do
+    region = Keyword.get(opts, :region)
+    if Region.valid?(region), do: region, else: raise(ArgumentError, "invalid AWS region")
+  end
+
+  defp single_quote(text), do: "'" <> String.replace(text, "'", ~S('\'')) <> "'"
+
+  defp text(value, default) when is_binary(value) do
+    case String.trim(value) do
+      "" -> default
+      trimmed -> trimmed
+    end
+  end
+
+  defp text(_value, default), do: default
+end

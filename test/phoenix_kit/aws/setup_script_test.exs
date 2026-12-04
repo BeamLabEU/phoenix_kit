@@ -1,0 +1,378 @@
+defmodule PhoenixKit.AWS.SetupScriptTest do
+  @moduledoc """
+  The CloudShell script: its text (golden files), the checks on what goes into
+  it, and the script itself run by a real `bash` against a stub `aws`.
+
+  The stub is an executable written into a temporary directory that comes first
+  on `PATH`; no real `aws` and no network are involved. It logs every call and
+  answers from environment variables. It reads nothing from stdin, which is the
+  script's own text (`bash -s`).
+  """
+  use ExUnit.Case, async: true
+
+  alias PhoenixKit.AWS.IamPolicy
+  alias PhoenixKit.AWS.SetupScript
+
+  @fixtures Path.expand("../../fixtures/aws", __DIR__)
+  @user "phoenixkit-ses-example-com-main"
+  @names %{
+    queue: "demo-email-queue",
+    dlq: "demo-email-dlq",
+    topic: "demo-email-events",
+    configuration_set: "demo-emailing"
+  }
+  @fake_key_id "AKIASTUBKEY000000001"
+  @fake_secret "stub/Secret+Value0123456789abcdefghijklmnopq"
+
+  defp system_script(overrides \\ []) do
+    SetupScript.cloudshell(
+      :system,
+      Keyword.merge([user_name: @user, region: "eu-north-1", names: @names], overrides)
+    )
+  end
+
+  defp personal_script, do: SetupScript.cloudshell(:personal, user_name: @user)
+
+  describe "the text" do
+    test "system: golden" do
+      assert system_script() == File.read!(Path.join(@fixtures, "cloudshell_system.sh"))
+    end
+
+    test "personal: golden, the sending policy under its own name" do
+      assert personal_script() == File.read!(Path.join(@fixtures, "cloudshell_personal.sh"))
+      assert personal_script() =~ ~s(POLICY_NAME="phoenixkit-ses-sending")
+      assert system_script() =~ ~s(POLICY_NAME="phoenixkit-ses-setup")
+    end
+
+    test "has no TAB character, which a terminal turns into completion" do
+      for script <- [
+            system_script(),
+            personal_script(),
+            SetupScript.running_policy_command(user_name: @user, region: "eu-north-1")
+          ] do
+        refute String.contains?(script, "\t")
+      end
+    end
+
+    test "no command but the here-documents' own `cat` takes input from stdin" do
+      for script <- [system_script(), personal_script()] do
+        refute script =~ ~r/\bread\b/
+        refute script =~ "/dev/tty"
+        refute script =~ "/dev/stdin"
+        assert Regex.scan(~r/\bcat\b/, script) |> length() == 1
+        assert script =~ "cat <<'POLICY'"
+      end
+    end
+
+    test "the policy has no line that could end a here-document early" do
+      hostile = %{
+        queue: "q\nPOLICY\nPHOENIXKIT\nrm -rf ~",
+        dlq: "d'; echo pwned; '",
+        topic: "$(touch /tmp/x)",
+        configuration_set: "`id`"
+      }
+
+      lines = String.split(system_script(names: hostile), "\n")
+
+      assert Enum.count(lines, &(&1 == "POLICY")) == 1
+      assert Enum.count(lines, &(&1 == "PHOENIXKIT")) == 1
+    end
+
+    test "the policy is the document of IamPolicy, the same the copy buttons show" do
+      assert system_script() =~
+               IamPolicy.json(IamPolicy.setup(region: "eu-north-1", names: @names))
+
+      assert personal_script() =~ IamPolicy.json(IamPolicy.sending())
+    end
+  end
+
+  describe "what goes into the text is checked" do
+    test "system needs a valid region; personal needs none" do
+      for bad <- [nil, "", "eu north", "x.evil.com:8443#", "eu-north-1\n", "EU-NORTH-1", 5] do
+        assert_raise ArgumentError, fn -> system_script(region: bad) end
+      end
+
+      assert personal_script() =~ "USER_NAME="
+    end
+
+    test "the user name must be one the server accepts" do
+      for bad <- [
+            nil,
+            "",
+            "a b",
+            "a\"; rm -rf ~; \"",
+            "$(id)",
+            "`id`",
+            "a\nb",
+            "name\n",
+            "x'y",
+            "a\\b",
+            String.duplicate("a", 65)
+          ] do
+        refute SetupScript.valid_user_name?(bad), inspect(bad)
+        assert_raise ArgumentError, fn -> system_script(user_name: bad) end
+        assert_raise ArgumentError, fn -> SetupScript.cloudshell(:personal, user_name: bad) end
+      end
+
+      for good <- [
+            "a",
+            "phoenixkit-ses-example-com-main",
+            "a+b=c,d.e@f_g-h",
+            String.duplicate("A", 64)
+          ] do
+        assert SetupScript.valid_user_name?(good), good
+      end
+    end
+
+    test "user_name/2 falls back to the default for anything else" do
+      default = "phoenixkit-ses-example-com-main"
+
+      assert SetupScript.user_name("  my-user  ", default) == "my-user"
+      assert SetupScript.user_name("a b", default) == default
+      assert SetupScript.user_name("$(id)", default) == default
+      assert SetupScript.user_name("", default) == default
+      assert SetupScript.user_name(nil, default) == default
+    end
+
+    test "default_user_name/2: site host and connection name, cleaned and cut to 64" do
+      assert SetupScript.default_user_name("example.com", "Main") ==
+               "phoenixkit-ses-example-com-main"
+
+      assert SetupScript.default_user_name("Shop.Example.COM", "Amazon SES / EU!") ==
+               "phoenixkit-ses-shop-example-com-amazon-ses---eu-"
+
+      assert SetupScript.default_user_name(nil, nil) == "phoenixkit-ses-site-main"
+
+      long = SetupScript.default_user_name("example.com", String.duplicate("x", 100))
+      assert String.length(long) == 64
+      assert SetupScript.valid_user_name?(long)
+
+      # Whatever the inputs, the name is one the server accepts.
+      for host <- ["", "ü.example", "a b", "x\ny"], name <- ["", "é", "a\"b", "\n"] do
+        assert SetupScript.valid_user_name?(SetupScript.default_user_name(host, name))
+      end
+    end
+  end
+
+  describe "running_policy_command/1" do
+    test "one line that puts the running policy under the setup policy's name" do
+      command =
+        SetupScript.running_policy_command(user_name: @user, region: "eu-north-1", names: @names)
+
+      refute String.contains?(command, "\n")
+      assert command =~ ~s(--user-name "#{@user}")
+      assert command =~ ~s(--policy-name "phoenixkit-ses-setup")
+
+      [_, document] = Regex.run(~r/--policy-document '(.*)'\z/, command)
+      assert JSON.decode!(document) == IamPolicy.running(region: "eu-north-1", names: @names)
+      refute document =~ "SetupInfrastructure"
+    end
+
+    test "needs a valid region and user name" do
+      assert_raise ArgumentError, fn -> SetupScript.running_policy_command(user_name: @user) end
+
+      assert_raise ArgumentError, fn ->
+        SetupScript.running_policy_command(user_name: "a b", region: "eu-north-1")
+      end
+    end
+
+    test "a single quote in a resource name cannot end the quoting" do
+      names = %{@names | queue: "it's"}
+
+      command =
+        SetupScript.running_policy_command(user_name: @user, region: "eu-north-1", names: names)
+
+      assert command =~ ~S(it'\''s)
+    end
+  end
+
+  describe "run by bash with a stub aws" do
+    @describetag :tmp_dir
+    @describetag :bash
+
+    # Answers by environment: STUB_USER (exists), STUB_TAG, STUB_KEYS. Logs each
+    # call (arguments joined by a space) and keeps the policy it was given.
+    @stub ~S"""
+    #!/usr/bin/env bash
+    args="$*"
+    echo "${args//$'\n'/ }" >> "$STUB_DIR/calls.log"
+    case "$1 $2" in
+      "iam get-user")
+        [ "${STUB_USER:-no}" = "yes" ] && exit 0
+        echo "An error occurred (NoSuchEntity)" >&2; exit 254 ;;
+      "iam list-user-tags") echo "${STUB_TAG:-None}" ;;
+      "iam create-user") ;;
+      "iam put-user-policy")
+        while [ $# -gt 0 ]; do
+          if [ "$1" = "--policy-document" ]; then printf '%s' "$2" > "$STUB_DIR/policy.json"; fi
+          shift
+        done ;;
+      "iam list-access-keys") echo "${STUB_KEYS:-0}" ;;
+      "iam create-access-key") printf '%s\t%s\n' "$STUB_KEY_ID" "$STUB_SECRET" ;;
+      *) echo "unexpected: $*" >&2; exit 99 ;;
+    esac
+    """
+
+    setup %{tmp_dir: dir} do
+      bin = Path.join(dir, "bin")
+      File.mkdir_p!(bin)
+      File.write!(Path.join(bin, "aws"), @stub)
+      File.chmod!(Path.join(bin, "aws"), 0o755)
+      %{dir: dir, bin: bin}
+    end
+
+    defp run(script, %{dir: dir, bin: bin}, env \\ []) do
+      file = Path.join(dir, "script.sh")
+      File.write!(file, script)
+
+      {output, status} =
+        System.cmd("bash", ["-c", ~s(exec bash "$1" </dev/null), "bash", file],
+          env:
+            [
+              {"PATH", "#{bin}:/usr/bin:/bin"},
+              {"STUB_DIR", dir},
+              {"STUB_KEY_ID", @fake_key_id},
+              {"STUB_SECRET", @fake_secret}
+            ] ++ env,
+          # the script gets /dev/null as its own stdin: a command that waited
+          # for input would end, not hang
+          stderr_to_stdout: true
+        )
+
+      {output, status, calls(dir)}
+    end
+
+    defp calls(dir) do
+      case File.read(Path.join(dir, "calls.log")) do
+        {:ok, log} -> log |> String.split("\n", trim: true)
+        {:error, _} -> []
+      end
+    end
+
+    defp verbs(calls),
+      do: Enum.map(calls, &(&1 |> String.split(" ") |> Enum.take(2) |> Enum.join(" ")))
+
+    test "a new user: created, tagged, given the policy and a key", ctx do
+      {output, status, calls} = run(system_script(), ctx)
+
+      assert status == 0
+
+      assert output ==
+               "Access Key ID:     #{@fake_key_id}\nSecret Access Key: #{@fake_secret}\n"
+
+      assert verbs(calls) == [
+               "iam get-user",
+               "iam create-user",
+               "iam put-user-policy",
+               "iam list-access-keys",
+               "iam create-access-key"
+             ]
+
+      assert Enum.at(calls, 1) ==
+               "iam create-user --user-name #{@user} --tags Key=created-by,Value=phoenix_kit"
+    end
+
+    test "the policy the stub receives is the setup policy, as JSON", ctx do
+      {_output, 0, _calls} = run(system_script(), ctx)
+
+      received = ctx.dir |> Path.join("policy.json") |> File.read!() |> JSON.decode!()
+      assert received == IamPolicy.setup(region: "eu-north-1", names: @names)
+    end
+
+    test "personal: the sending policy, under the sending name", ctx do
+      {output, status, calls} = run(personal_script(), ctx)
+
+      assert status == 0
+      assert output =~ "Access Key ID:     #{@fake_key_id}"
+
+      assert Enum.any?(calls, &(&1 =~ "--policy-name phoenixkit-ses-sending"))
+
+      received = ctx.dir |> Path.join("policy.json") |> File.read!() |> JSON.decode!()
+      assert received == IamPolicy.sending()
+    end
+
+    test "our own user (tag phoenix_kit): reused, not created again", ctx do
+      {output, status, calls} =
+        run(system_script(), ctx, [{"STUB_USER", "yes"}, {"STUB_TAG", "phoenix_kit"}])
+
+      assert status == 0
+      assert output =~ "Access Key ID:     #{@fake_key_id}"
+
+      assert verbs(calls) == [
+               "iam get-user",
+               "iam list-user-tags",
+               "iam put-user-policy",
+               "iam list-access-keys",
+               "iam create-access-key"
+             ]
+    end
+
+    test "someone else's user: stops with the message, nothing changed, exit 1", ctx do
+      for tag <- ["None", "someone-else", ""] do
+        File.rm(Path.join(ctx.dir, "calls.log"))
+
+        {output, status, calls} =
+          run(system_script(), ctx, [{"STUB_USER", "yes"}, {"STUB_TAG", tag}])
+
+        assert status == 1
+
+        assert output =~
+                 "An IAM user #{@user} exists and was not made by PhoenixKit. Pick another name."
+
+        refute output =~ @fake_secret
+        assert verbs(calls) == ["iam get-user", "iam list-user-tags"]
+      end
+    end
+
+    test "two keys already: stops before making a third, with the link, exit 1", ctx do
+      {output, status, calls} =
+        run(system_script(), ctx, [
+          {"STUB_USER", "yes"},
+          {"STUB_TAG", "phoenix_kit"},
+          {"STUB_KEYS", "2"}
+        ])
+
+      assert status == 1
+
+      assert output =~
+               "#{@user} already has 2 access keys. Delete one: " <>
+                 "https://console.aws.amazon.com/iam/home#/users/details/#{@user}?section=security_credentials"
+
+      refute output =~ @fake_secret
+      refute "iam create-access-key" in verbs(calls)
+      assert List.last(verbs(calls)) == "iam list-access-keys"
+    end
+
+    test "one key already: a second is made", ctx do
+      {output, status, calls} =
+        run(system_script(), ctx, [
+          {"STUB_USER", "yes"},
+          {"STUB_TAG", "phoenix_kit"},
+          {"STUB_KEYS", "1"}
+        ])
+
+      assert status == 0
+      assert output =~ @fake_key_id
+      assert "iam create-access-key" in verbs(calls)
+    end
+
+    test "a failing aws call ends the script before a key is made", ctx do
+      # `set -e`: the put-user-policy call fails (the stub exits 99 for an
+      # unknown verb, so break the stub's put-user-policy branch)
+      broken =
+        String.replace(
+          File.read!(Path.join(ctx.bin, "aws")),
+          ~s("iam put-user-policy"),
+          ~s("iam xx")
+        )
+
+      File.write!(Path.join(ctx.bin, "aws"), broken)
+
+      {output, status, calls} = run(system_script(), ctx)
+
+      assert status != 0
+      refute output =~ @fake_key_id
+      refute "iam create-access-key" in verbs(calls)
+    end
+  end
+end
