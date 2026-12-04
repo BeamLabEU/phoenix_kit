@@ -49,7 +49,9 @@ Infrastructure** has succeeded.
       "Action": [
         "ses:SendRawEmail",
         "ses:SendEmail",
-        "ses:GetSendQuota"
+        "ses:GetSendQuota",
+        "ses:GetAccount",
+        "ses:ListEmailIdentities"
       ],
       "Resource": "*"
     },
@@ -106,7 +108,9 @@ reconfigure nothing.
       "Action": [
         "ses:SendRawEmail",
         "ses:SendEmail",
-        "ses:GetSendQuota"
+        "ses:GetSendQuota",
+        "ses:GetAccount",
+        "ses:ListEmailIdentities"
       ],
       "Resource": "*"
     },
@@ -141,7 +145,9 @@ With no delivery events there is nothing to set up, and the key needs the
       "Action": [
         "ses:SendRawEmail",
         "ses:SendEmail",
-        "ses:GetSendQuota"
+        "ses:GetSendQuota",
+        "ses:GetAccount",
+        "ses:ListEmailIdentities"
       ],
       "Resource": "*"
     }
@@ -173,6 +179,7 @@ With no delivery events there is nothing to set up, and the key needs the
 |---|---|---|
 | Sending | sends the message | `ses:SendRawEmail` |
 | Test Connection | reads the send quota; if refused, the test still passes with a note | `ses:GetSendQuota` |
+| Check regions | reads, in every SES region, whether the account is out of the sandbox, its quota and its verified domains; a key without these two actions gets a "probably" answer from the send quota | `ses:GetAccount`, `ses:ListEmailIdentities` |
 | Test Connection, setup | asks AWS whose key this is | `sts:GetCallerIdentity` (allowed to every key, not in the policy) |
 | Setup | creates the queue and the dead-letter queue, or finds them | `sqs:CreateQueue`, `sqs:GetQueueUrl` |
 | Setup | sets who may send to and read the queues | `sqs:SetQueueAttributes` |
