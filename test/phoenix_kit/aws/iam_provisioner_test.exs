@@ -1,0 +1,460 @@
+defmodule PhoenixKit.AWS.IamProvisionerTest do
+  # async: false -- the recorder swaps the global ExAws HTTP client.
+  use ExUnit.Case, async: false
+
+  import ExUnit.CaptureLog
+
+  alias PhoenixKit.AWS.AdminCredentials
+  alias PhoenixKit.AWS.IamPolicy
+  alias PhoenixKit.AWS.IamProvisioner
+  alias PhoenixKit.AWS.IssuedKey
+  alias PhoenixKit.AWS.KeyPair
+  alias PhoenixKit.Test.AwsHttpRecorder
+  alias PhoenixKit.Test.IamCanned
+
+  @region "eu-north-1"
+  @user "phoenixkit-ses-example-com-main"
+  @opts [region: @region, user_name: @user]
+
+  defp admin(token \\ nil) do
+    %AdminCredentials{
+      access_key_id: IamCanned.admin_key_id(),
+      secret_access_key: IamCanned.admin_secret(),
+      session_token: token
+    }
+  end
+
+  defp install(overrides \\ %{}) do
+    AwsHttpRecorder.install(fn request -> IamCanned.answer(request, overrides) end)
+  end
+
+  # Every request the recorder has seen, oldest first.
+  defp requests(acc \\ []) do
+    receive do
+      {:aws_http, method, url, headers, body} ->
+        requests([{method, url, headers, body} | acc])
+    after
+      0 -> Enum.reverse(acc)
+    end
+  end
+
+  defp actions(requests), do: requests |> Enum.map(&IamCanned.action/1) |> Enum.reject(&is_nil/1)
+
+  defp header(headers, name) do
+    Enum.find_value(headers, fn {key, value} -> if String.downcase(key) == name, do: value end)
+  end
+
+  describe "provision/2: the steps" do
+    test "a new user: identity, user with the tag, policy, key count, one key" do
+      install()
+
+      assert {:ok, %{key: key} = provisioned} = IamProvisioner.provision(admin(), @opts)
+
+      assert provisioned.user_name == @user
+      assert provisioned.user_created? == true
+      assert provisioned.admin_user == "phoenixkit-setup-temp"
+
+      assert key == %IssuedKey{
+               access_key_id: IamCanned.new_key_id(),
+               secret_access_key: IamCanned.new_secret()
+             }
+
+      requests = requests()
+
+      assert actions(requests) ==
+               ~w(GetCallerIdentity GetUser CreateUser PutUserPolicy ListAccessKeys CreateAccessKey)
+
+      create_user = Enum.find(requests, &(IamCanned.action(&1) == "CreateUser"))
+      params = IamCanned.params(create_user)
+      assert params["UserName"] == @user
+      assert params["Tags.member.1.Key"] == "created-by"
+      assert params["Tags.member.1.Value"] == "phoenix_kit"
+
+      create_key = Enum.find(requests, &(IamCanned.action(&1) == "CreateAccessKey"))
+      assert IamCanned.params(create_key)["UserName"] == @user
+    end
+
+    test "the policy is the setup policy of the region, under the name the script uses" do
+      install()
+      {:ok, _} = IamProvisioner.provision(admin(), @opts)
+
+      put = Enum.find(requests(), &(IamCanned.action(&1) == "PutUserPolicy"))
+      params = IamCanned.params(put)
+
+      assert params["PolicyName"] == "phoenixkit-ses-setup"
+      assert params["PolicyDocument"] == IamPolicy.json(IamPolicy.setup(region: @region))
+      assert params["PolicyDocument"] =~ "arn:aws:sqs:#{@region}:"
+    end
+
+    test "IAM is global: signed for us-east-1, sent to iam.amazonaws.com, whatever the region" do
+      install()
+      {:ok, _} = IamProvisioner.provision(admin(), region: "ap-southeast-5", user_name: @user)
+
+      requests = requests()
+      iam = Enum.filter(requests, fn {_m, url, _h, _b} -> url =~ "://iam." end)
+      assert length(iam) == 5
+
+      for {:post, url, headers, _body} <- iam do
+        assert url =~ ~r{^https://iam\.amazonaws\.com}
+        assert header(headers, "authorization") =~ "/us-east-1/iam/aws4_request"
+      end
+
+      sts = Enum.find(requests, fn {_m, url, _h, _b} -> url =~ "://sts." end)
+      assert elem(sts, 1) =~ ~r{^https://sts\.us-east-1\.amazonaws\.com}
+    end
+
+    test "a user PhoenixKit made earlier is reused, not made again" do
+      install(%{
+        "GetUser" => {200, IamCanned.user_xml(@user)},
+        "ListUserTags" =>
+          {200, IamCanned.tags_xml([{"team", "mail"}, {"created-by", "phoenix_kit"}])}
+      })
+
+      assert {:ok, %{user_created?: false}} = IamProvisioner.provision(admin(), @opts)
+
+      assert actions(requests()) ==
+               ~w(GetCallerIdentity GetUser ListUserTags PutUserPolicy ListAccessKeys CreateAccessKey)
+    end
+
+    for {label, tags} <- [
+          {"no tags", []},
+          {"another created-by", [{"created-by", "terraform"}]},
+          {"the value under another key", [{"owner", "phoenix_kit"}]}
+        ] do
+      test "someone else's user (#{label}) stops before anything is changed" do
+        install(%{
+          "GetUser" => {200, IamCanned.user_xml(@user)},
+          "ListUserTags" => {200, IamCanned.tags_xml(unquote(Macro.escape(tags)))}
+        })
+
+        assert {:error, :foreign_user} = IamProvisioner.provision(admin(), @opts)
+
+        assert actions(requests()) == ~w(GetCallerIdentity GetUser ListUserTags)
+      end
+    end
+
+    test "two keys already: stops before a third is made" do
+      install(%{"ListAccessKeys" => {200, IamCanned.keys_xml(2)}})
+
+      assert {:error, :two_keys} = IamProvisioner.provision(admin(), @opts)
+
+      assert List.last(actions(requests())) == "ListAccessKeys"
+    end
+
+    test "one key already is fine" do
+      install(%{"ListAccessKeys" => {200, IamCanned.keys_xml(1)}})
+      assert {:ok, _} = IamProvisioner.provision(admin(), @opts)
+    end
+
+    test "the root user's key is refused after one call" do
+      install(%{
+        "GetCallerIdentity" => {200, IamCanned.caller_xml("arn:aws:iam::123456789012:root")}
+      })
+
+      assert {:error, :root_key} = IamProvisioner.provision(admin(), @opts)
+
+      assert actions(requests()) == ["GetCallerIdentity"]
+    end
+
+    test "the IAM user is read from an ARN with a path; a role session has none" do
+      install(%{
+        "GetCallerIdentity" =>
+          {200, IamCanned.caller_xml("arn:aws:iam::123456789012:user/ops/team/temp-admin")}
+      })
+
+      assert {:ok, %{admin_user: "temp-admin"}} = IamProvisioner.provision(admin(), @opts)
+
+      install(%{
+        "GetCallerIdentity" =>
+          {200, IamCanned.caller_xml("arn:aws:sts::123456789012:assumed-role/Admin/session")}
+      })
+
+      assert {:ok, %{admin_user: nil}} = IamProvisioner.provision(admin(), @opts)
+    end
+
+    test "a session token is sent as a header when there is one, and only then" do
+      install()
+      {:ok, _} = IamProvisioner.provision(admin(IamCanned.admin_token()), @opts)
+
+      for {_m, _url, headers, _b} <- requests() do
+        assert header(headers, "x-amz-security-token") == IamCanned.admin_token()
+      end
+
+      {:ok, _} = IamProvisioner.provision(admin(), @opts)
+
+      for {_m, _url, headers, _b} <- requests() do
+        assert header(headers, "x-amz-security-token") == nil
+      end
+    end
+  end
+
+  describe "provision/2: one attempt at CreateAccessKey" do
+    test "a 500 is answered once and never repeated" do
+      install(%{"CreateAccessKey" => {500, "<Error>boom</Error>"}})
+
+      assert {:error, {:aws_error, "ServerError"}} = IamProvisioner.provision(admin(), @opts)
+
+      attempts = Enum.count(actions(requests()), &(&1 == "CreateAccessKey"))
+      assert attempts == 1
+    end
+
+    test "a lost connection is not repeated either" do
+      AwsHttpRecorder.install(fn request ->
+        case IamCanned.action(request) do
+          "CreateAccessKey" -> raise "connection reset"
+          _ -> IamCanned.answer(request)
+        end
+      end)
+
+      assert {:error, :unexpected} = IamProvisioner.provision(admin(), @opts)
+      assert Enum.count(actions(requests()), &(&1 == "CreateAccessKey")) == 1
+    end
+  end
+
+  describe "provision/2: errors are fixed codes" do
+    for code <- ~w(InvalidClientTokenId SignatureDoesNotMatch ExpiredToken) do
+      test "#{code} on the first call is an invalid admin key" do
+        install(%{
+          "GetCallerIdentity" => IamCanned.error(403, unquote(code), "details with a secret")
+        })
+
+        assert {:error, :invalid_admin_key} = IamProvisioner.provision(admin(), @opts)
+        assert actions(requests()) == ["GetCallerIdentity"]
+      end
+    end
+
+    for {action, label} <- [
+          {"GetUser", "iam:GetUser"},
+          {"CreateUser", "iam:CreateUser"},
+          {"PutUserPolicy", "iam:PutUserPolicy"},
+          {"ListAccessKeys", "iam:ListAccessKeys"},
+          {"CreateAccessKey", "iam:CreateAccessKey"}
+        ] do
+      test "AccessDenied at #{action} names the action" do
+        install(%{
+          unquote(action) => IamCanned.error(403, "AccessDenied", "User: arn:... denied")
+        })
+
+        assert {:error, {:access_denied, unquote(label)}} =
+                 IamProvisioner.provision(admin(), @opts)
+      end
+    end
+
+    test "any other code is passed on as a code, never as a message" do
+      install(%{
+        "PutUserPolicy" => IamCanned.error(409, "LimitExceeded", "Cannot exceed quota")
+      })
+
+      assert {:error, {:aws_error, "LimitExceeded"}} = IamProvisioner.provision(admin(), @opts)
+    end
+
+    test "a body without a code is a plain HttpError, nothing of it is kept" do
+      install(%{"PutUserPolicy" => {400, "<html>secret #{IamCanned.admin_secret()}</html>"}})
+
+      assert {:error, {:aws_error, "HttpError"}} = IamProvisioner.provision(admin(), @opts)
+    end
+
+    test "a key answer that lacks the secret is an unexpected response, not a half key" do
+      install(%{
+        "CreateAccessKey" =>
+          {200,
+           "<CreateAccessKeyResponse><AccessKeyId>AKIAX</AccessKeyId></CreateAccessKeyResponse>"}
+      })
+
+      assert {:error, {:aws_error, "UnexpectedResponse"}} =
+               IamProvisioner.provision(admin(), @opts)
+    end
+
+    test "refuses what it cannot use before any request is made" do
+      install()
+
+      assert {:error, :invalid_region} =
+               IamProvisioner.provision(admin(), region: "nowhere", user_name: @user)
+
+      assert {:error, :invalid_user_name} =
+               IamProvisioner.provision(admin(), region: @region, user_name: "bad name!")
+
+      blank = %AdminCredentials{access_key_id: "", secret_access_key: ""}
+      assert {:error, :invalid_admin_key} = IamProvisioner.provision(blank, @opts)
+
+      assert requests() == []
+    end
+  end
+
+  describe "provision/2 and delete_admin_key/1 are total, and say nothing" do
+    test "a crash inside the HTTP client is {:error, :unexpected}, with no secret in the log" do
+      # The hostile case: the exception text itself holds the headers (the
+      # signature and the session token) and the body.
+      AwsHttpRecorder.install(fn {_method, _url, headers, body} = request ->
+        if IamCanned.action(request) == "CreateAccessKey",
+          do: raise("failed #{inspect(headers)} #{body} #{IamCanned.admin_secret()}"),
+          else: IamCanned.answer(request)
+      end)
+
+      log =
+        capture_log(fn ->
+          assert {:error, :unexpected} =
+                   IamProvisioner.provision(admin(IamCanned.admin_token()), @opts)
+        end)
+
+      refute_secret(log)
+      refute log =~ "AWS4-HMAC-SHA256"
+    end
+
+    test "an exit and a throw are caught too" do
+      for crash <- [fn -> exit(:boom) end, fn -> throw(:boom) end] do
+        AwsHttpRecorder.install(fn request ->
+          if IamCanned.action(request) in ["GetUser", "DeleteAccessKey"],
+            do: crash.(),
+            else: IamCanned.answer(request)
+        end)
+
+        assert {:error, :unexpected} = IamProvisioner.provision(admin(), @opts)
+        assert {:error, :admin_key_not_deleted} = IamProvisioner.delete_admin_key(admin())
+      end
+    end
+
+    test "results and errors print without any secret" do
+      install()
+      {:ok, provisioned} = IamProvisioner.provision(admin(IamCanned.admin_token()), @opts)
+
+      refute_secret(inspect(provisioned))
+      refute_secret(inspect(admin(IamCanned.admin_token())))
+      assert inspect(admin()) =~ IamCanned.admin_key_id()
+      assert inspect(provisioned) =~ IamCanned.new_key_id()
+    end
+
+    test "a crash report of a task holding the structs prints no secret" do
+      # `Last message` and the task's arguments print through `inspect`: the
+      # structs are what keeps the secrets out of them.
+      install()
+      {:ok, provisioned} = IamProvisioner.provision(admin(IamCanned.admin_token()), @opts)
+      admin = admin(IamCanned.admin_token())
+
+      log =
+        capture_log(fn ->
+          Process.flag(:trap_exit, true)
+
+          {:ok, pid} =
+            Task.start_link(fn ->
+              send(self(), {:result, provisioned, admin})
+              raise "task failed with #{inspect({provisioned, admin})}"
+            end)
+
+          receive do
+            {:EXIT, ^pid, _reason} -> :ok
+          after
+            2_000 -> flunk("the task did not stop")
+          end
+        end)
+
+      assert log =~ "task failed"
+      refute_secret(log)
+    end
+  end
+
+  describe "private telemetry" do
+    test "the requests go out under a private event, and ExAws's default one stays silent" do
+      parent = self()
+      handler = "iam-provisioner-test-#{System.unique_integer([:positive])}"
+
+      :telemetry.attach_many(
+        handler,
+        [[:ex_aws, :request, :stop], IamProvisioner.telemetry_event() ++ [:stop]],
+        fn event, _measurements, metadata, _config -> send(parent, {:event, event, metadata}) end,
+        nil
+      )
+
+      on_exit(fn -> :telemetry.detach(handler) end)
+      install()
+
+      {:ok, _} = IamProvisioner.provision(admin(), @opts)
+
+      assert IamProvisioner.telemetry_event() == [:phoenix_kit, :aws, :iam, :request]
+      assert_received {:event, [:phoenix_kit, :aws, :iam, :request, :stop], _}
+      refute_received {:event, [:ex_aws, :request, :stop], _}
+    end
+  end
+
+  describe "delete_admin_key/1" do
+    test "deletes the key that signs the request, naming no user" do
+      install()
+
+      assert :ok = IamProvisioner.delete_admin_key(admin())
+
+      [request] = requests()
+      assert IamCanned.action(request) == "DeleteAccessKey"
+      params = IamCanned.params(request)
+      assert params["AccessKeyId"] == IamCanned.admin_key_id()
+      refute Map.has_key?(params, "UserName")
+
+      {_method, _url, headers, _body} = request
+      assert header(headers, "authorization") =~ "Credential=#{IamCanned.admin_key_id()}/"
+    end
+
+    test "a failure is :admin_key_not_deleted, once" do
+      install(%{"DeleteAccessKey" => {500, "<Error>boom</Error>"}})
+
+      assert {:error, :admin_key_not_deleted} = IamProvisioner.delete_admin_key(admin())
+      assert actions(requests()) == ["DeleteAccessKey"]
+    end
+
+    test "an answer that says no is :admin_key_not_deleted" do
+      install(%{"DeleteAccessKey" => IamCanned.error(403, "AccessDenied", "no")})
+
+      assert {:error, :admin_key_not_deleted} = IamProvisioner.delete_admin_key(admin())
+    end
+  end
+
+  describe "await_key/3" do
+    @keys KeyPair.new(IamCanned.new_key_id(), IamCanned.new_secret())
+
+    test "ready as soon as SES answers" do
+      install()
+      assert :ready = IamProvisioner.await_key(@keys, @region)
+    end
+
+    test "asks again while AWS does not know the key yet" do
+      {:ok, counter} = Agent.start_link(fn -> 0 end)
+
+      AwsHttpRecorder.install(fn request ->
+        case IamCanned.action(request) do
+          nil ->
+            if Agent.get_and_update(counter, &{&1, &1 + 1}) < 2,
+              do:
+                {403, ~s({"message":"bad"}),
+                 [{"x-amzn-ErrorType", "UnrecognizedClientException"}]},
+              else: IamCanned.answer(request)
+
+          _ ->
+            IamCanned.answer(request)
+        end
+      end)
+
+      assert :ready = IamProvisioner.await_key(@keys, @region, delays: [0, 0, 0, 0])
+    end
+
+    test "gives up when the delays run out" do
+      AwsHttpRecorder.install(fn _request ->
+        {403, ~s({"message":"bad"}), [{"x-amzn-ErrorType", "UnrecognizedClientException"}]}
+      end)
+
+      assert :not_ready = IamProvisioner.await_key(@keys, @region, delays: [0, 0])
+    end
+
+    test "waits the delays it is given and no more" do
+      AwsHttpRecorder.install(fn _request ->
+        {403, ~s({"message":"bad"}), [{"x-amzn-ErrorType", "UnrecognizedClientException"}]}
+      end)
+
+      {microseconds, :not_ready} =
+        :timer.tc(fn -> IamProvisioner.await_key(@keys, @region, delays: [30, 30]) end)
+
+      assert microseconds >= 60_000
+    end
+  end
+
+  defp refute_secret(text) do
+    for secret <- IamCanned.secrets(), do: refute(text =~ secret, "a secret is in the text")
+  end
+end
