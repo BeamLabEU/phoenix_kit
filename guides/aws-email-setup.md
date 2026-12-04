@@ -276,8 +276,18 @@ connection of a user's own page never takes an admin key.
 
 A key that can create users with any rights is as strong as an admin key,
 whatever it is called, so it must not outlive the setup. **Never use the root
-user's key**: the site refuses it. The box *Delete this admin key when the setup
-is done* is on by default.
+user's key**: the site refuses it, and the page then tells you to delete that root
+key. The box *Delete this admin key when the setup is done* is on by default. A
+temporary key (its ID starts with `ASIA`, from IAM Identity Center) is never
+deleted by the site, because AWS does not allow it; it expires on its own. The
+temporary admin key sets up only the regions of the SES region list; for any other
+region use the CloudShell script or the console.
+
+**Keep the page open until the result shows**: the new key is made first and the
+connection is saved the moment AWS answers, but a page closed before that loses
+the key (AWS shows the secret once; make a new one by running it again, and delete
+the unused key on the user's page). Once the connection is saved, the site
+deletes the admin key even if the page is closed.
 
 What the site does, in order:
 
@@ -299,10 +309,13 @@ What the site does, in order:
 Afterwards delete the user `phoenixkit-setup-temp`: a user cannot delete itself
 with a key that is already gone, so that last step is yours (the page links to
 it). If you cleared the box, or the site could not delete the key, the page says
-*Delete the temporary admin key now* and links to the user's keys. If the
-connection could not be saved, the page shows the new key once so you can copy
-it: AWS does not show the secret again, and the admin key is kept so you can try
-again.
+*Delete the temporary admin key now* and links to the user's keys. The same
+message shows when the run stopped after AWS took the admin key but before the
+connection was saved (a user that was not made by PhoenixKit, a user with two
+keys, a missing permission, an error from AWS): the admin key is then still active.
+If the connection could not be saved, the page shows the new key once so you can
+copy it: AWS does not show the secret again, and the admin key is kept so you can
+try again.
 
 If you make a narrower key than IAMFullAccess yourself, it needs these
 permissions (the form lists them with a Copy button): `iam:GetUser`,
@@ -312,10 +325,10 @@ itself).
 
 The admin secret reaches the server once, in the form's submit, under a field
 name that contains `password` (Phoenix's default parameter filter hides it), and
-is kept in the structs `PhoenixKit.AWS.AdminCredentials` and
-`PhoenixKit.AWS.IssuedKey`, which print the key ID only. It is not stored, not
-logged and not put in the activity log (that records the user name and the new
-key's ID). One thing no code can cover: if the LiveView process itself crashed
+is kept in the struct `PhoenixKit.AWS.AdminCredentials` (the new key in
+`PhoenixKit.AWS.IssuedKey`), both of which print the key ID only. It is not
+stored, not logged and not put in the activity log (that records the user name and
+the new key's ID). One thing no code can cover: if the LiveView process itself crashed
 while handling the submit, Phoenix's crash report would print that event's
 parameters.
 
