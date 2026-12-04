@@ -167,19 +167,131 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormAwsRegionTest do
     end
   end
 
-  describe "aws_region_changed" do
-    test "reads only the region: the policies follow it, nothing else is kept", %{conn: conn} do
+  describe "the typed key and secret survive the form's re-renders" do
+    # LiveView patches every non-focused input back to what the server rendered,
+    # and the typed key must not be rendered back. `phx-update="ignore"` keeps the
+    # browser's text; whether it does is the browser's to show (checked on the
+    # stand), what is pinned here is the markup that asks for it.
+    defp ignored_ids(view) do
+      view
+      |> render()
+      |> LazyHTML.from_fragment()
+      |> LazyHTML.query(~s(fieldset[phx-update="ignore"]))
+      |> Enum.flat_map(&LazyHTML.attribute(&1, "id"))
+      |> Enum.sort()
+    end
+
+    test "the two credential fieldsets are ignored, with ids of the mode and connection", %{
+      conn: conn
+    } do
+      view = open_new(conn)
+
+      assert ignored_ids(view) == ["aws-ses-access_key-new-new", "aws-ses-secret_key-new-new"]
+      assert has_element?(view, ~s(fieldset#aws-ses-access_key-new-new input[name="access_key"]))
+      assert has_element?(view, ~s(fieldset#aws-ses-secret_key-new-new input[name="secret_key"]))
+      # The region is re-rendered normally: its choice comes from the server.
+      refute has_element?(view, ~s(fieldset[phx-update="ignore"] select))
+
+      uuid = seed("eu-central-1")
+      edit = open_edit(conn, uuid)
+
+      assert ignored_ids(edit) == [
+               "aws-ses-access_key-edit-#{uuid}",
+               "aws-ses-secret_key-edit-#{uuid}"
+             ]
+
+      other = open_edit(conn, seed("eu-north-1"))
+      assert ignored_ids(other) != ignored_ids(edit)
+    end
+
+    test "Create moves the page to the saved connection, and the fieldsets become new elements",
+         %{conn: conn} do
+      scenarios(%{})
+      view = open_new(conn)
+      assert ignored_ids(view) == ["aws-ses-access_key-new-new", "aws-ses-secret_key-new-new"]
+
+      view
+      |> element(@form)
+      |> render_submit(%{
+        "name" => "created",
+        "access_key" => @key_id,
+        "secret_key" => @secret,
+        "aws_region" => "eu-west-1"
+      })
+
+      # Create patches the same LiveView to the edit URL.
+      assert_patch(view)
+      uuid = assigns(view).uuid
+      assert is_binary(uuid)
+
+      assert ignored_ids(view) == [
+               "aws-ses-access_key-edit-#{uuid}",
+               "aws-ses-secret_key-edit-#{uuid}"
+             ]
+
+      # The saved secret is masked again, not echoed.
+      refute render(view) =~ @secret
+      assert render(view) =~ "A secret is already configured"
+    end
+
+    test "other providers' fields are not ignored", %{conn: conn} do
+      {:ok, view, _html} = live(conn, @new_path)
+      view |> element(~s(button[phx-value-provider="smtp"])) |> render_click()
+
+      assert ignored_ids(view) == []
+    end
+
+    test "a Test with a blank key shows its error outside the ignored fieldsets", %{conn: conn} do
       view = open_new(conn)
 
       html =
         view
-        |> element("select#field-aws_region")
-        |> render_change(%{
-          "aws_region" => "eu-north-1",
-          "access_key" => @key_id,
-          "secret_key" => @secret,
-          "name" => "typed name"
+        |> element(@form)
+        |> render_submit(%{
+          "_intent" => "test",
+          "name" => "",
+          "access_key" => "",
+          "secret_key" => "",
+          "aws_region" => "eu-west-1"
         })
+
+      assert html =~ "Test failed"
+      assert has_element?(view, "div.alert-error", "Incomplete credentials")
+      refute has_element?(view, ~s(fieldset[phx-update="ignore"] .alert))
+      # The browser's own required-field check still guards Save.
+      assert has_element?(
+               view,
+               ~s(fieldset#aws-ses-access_key-new-new input[name="access_key"][required])
+             )
+
+      assert has_element?(
+               view,
+               ~s(fieldset#aws-ses-secret_key-new-new input[name="secret_key"][required])
+             )
+    end
+  end
+
+  describe "aws_region_changed" do
+    test "reads only the region: the policies follow it, nothing else is kept", %{conn: conn} do
+      view = open_new(conn)
+
+      log =
+        capture_log(fn ->
+          view
+          |> element("select#field-aws_region")
+          |> render_change(%{
+            "aws_region" => "eu-north-1",
+            "access_key" => @key_id,
+            "secret_key" => @secret,
+            "name" => "typed name"
+          })
+        end)
+
+      html = render(view)
+      refute log =~ @secret
+
+      refute inspect(:sys.get_state(view.pid), limit: :infinity, printable_limit: :infinity) =~
+               @secret
 
       assert assigns(view).aws_region == "eu-north-1"
       assert assigns(view).form_values == %{}

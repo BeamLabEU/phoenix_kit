@@ -259,6 +259,7 @@
                 @live_action == :new or field.key != "service" or
                   not Providers.storage_service_locked?(@provider, @data)
               }
+              {credential_attrs(@provider, field, @live_action, @uuid)}
               disabled={
                 @storage_usage != [] and field.key in ~w(endpoint region account_id jurisdiction)
               }

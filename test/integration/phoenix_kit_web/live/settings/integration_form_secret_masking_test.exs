@@ -154,10 +154,16 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSecretMaskingTest do
         "aws_region" => ""
       }
 
-      # The dry run keeps the typed values on screen, as it should on /new.
-      assert view
-             |> element(~s(form[phx-submit="save_form"]))
-             |> render_submit(Map.put(fields, "_intent", "test")) =~ typed_secret
+      # The dry run keeps the typed values on screen, as it should on /new. The
+      # Amazon SES key and secret fields are `phx-update="ignore"`, so the browser
+      # keeps what was typed itself and the server re-renders nothing into them.
+      html =
+        view
+        |> element(~s(form[phx-submit="save_form"]))
+        |> render_submit(Map.put(fields, "_intent", "test"))
+
+      assert html =~ "Test failed"
+      assert has_element?(view, ~s(fieldset[phx-update="ignore"] input[name="secret_key"]))
 
       view
       |> element(~s(form[phx-submit="save_form"]))
@@ -196,7 +202,13 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSecretMaskingTest do
         })
 
       assert html =~ "Test failed"
-      assert html =~ typed_secret
+      # Not swallowed: the field is not turned into the masked "already
+      # configured" placeholder. (The Amazon SES key fields are
+      # `phx-update="ignore"`: the browser keeps the typed text, so the secret is
+      # not in the server's re-render, and the page's own markup stays as first
+      # rendered.)
+      refute html =~ "already configured"
+      assert has_element?(view, ~s(input[name="secret_key"][required]))
     end
   end
 end

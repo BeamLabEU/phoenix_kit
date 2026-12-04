@@ -28,7 +28,13 @@ defmodule PhoenixKitWeb.Live.Integrations.MyIntegrationForm do
     ]
 
   import PhoenixKitWeb.Components.Core.SESRegionCheck,
-    only: [check_button: 1, region_check: 1, region_field: 4, typed_value: 4]
+    only: [
+      check_button: 1,
+      credential_attrs: 4,
+      region_check: 1,
+      region_field: 4,
+      typed_value: 4
+    ]
 
   alias PhoenixKit.Integrations
   alias PhoenixKit.Integrations.Providers
@@ -785,6 +791,7 @@ defmodule PhoenixKitWeb.Live.Integrations.MyIntegrationForm do
                     @live_action == :new or field.key != "service" or
                       not Providers.storage_service_locked?(@provider, @data)
                   }
+                  {credential_attrs(@provider, field, @live_action, @uuid)}
                   disabled={
                     @storage_usage != [] and field.key in ~w(endpoint region account_id jurisdiction)
                   }

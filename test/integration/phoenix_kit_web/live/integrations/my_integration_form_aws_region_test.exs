@@ -117,6 +117,27 @@ defmodule PhoenixKitWeb.Live.Integrations.MyIntegrationFormAwsRegionTest do
     assert has_element?(view, ~s(button#aws-ses-check-regions[name="_intent"][formnovalidate]))
   end
 
+  test "the credential fieldsets are ignored on re-render, with ids of the mode and connection",
+       %{conn: conn, user: user} do
+    ids = fn view ->
+      view
+      |> render()
+      |> LazyHTML.from_fragment()
+      |> LazyHTML.query(~s(fieldset[phx-update="ignore"]))
+      |> Enum.flat_map(&LazyHTML.attribute(&1, "id"))
+      |> Enum.sort()
+    end
+
+    assert ids.(open_new(conn)) == ["aws-ses-access_key-new-new", "aws-ses-secret_key-new-new"]
+
+    uuid = seed(user, "eu-central-1")
+
+    assert ids.(open_edit(conn, uuid)) == [
+             "aws-ses-access_key-edit-#{uuid}",
+             "aws-ses-secret_key-edit-#{uuid}"
+           ]
+  end
+
   test "choosing a region moves the policies and keeps nothing else", %{conn: conn} do
     view = open_new(conn)
 

@@ -19,7 +19,13 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
     ]
 
   import PhoenixKitWeb.Components.Core.SESRegionCheck,
-    only: [check_button: 1, region_check: 1, region_field: 4, typed_value: 4]
+    only: [
+      check_button: 1,
+      credential_attrs: 4,
+      region_check: 1,
+      region_field: 4,
+      typed_value: 4
+    ]
 
   require Logger
 

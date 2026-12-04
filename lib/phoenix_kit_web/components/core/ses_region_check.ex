@@ -45,6 +45,27 @@ defmodule PhoenixKitWeb.Components.Core.SESRegionCheck do
   def typed_value(%{key: "aws_ses"}, %{key: "aws_region"}, _form_values, region), do: region
   def typed_value(_provider, field, form_values, _region), do: Map.get(form_values, field.key)
 
+  @doc """
+  The attributes of the `<fieldset>` that holds the Access Key ID or the Secret
+  Access Key of an Amazon SES connection form; none for any other field.
+
+  LiveView patches every input that is not focused back to what the server
+  rendered, and the typed key and secret are not rendered back (they must not sit
+  in an assign). Pressing "Check regions" or choosing a region would therefore
+  blank them. `phx-update="ignore"` keeps the browser's typed text through those
+  re-renders. An ignored element is never patched, so its id carries the mode and
+  the connection: after Create moves the page to the saved connection the
+  fieldset is a different element and neither typed text nor a stale placeholder
+  survives.
+  """
+  @spec credential_attrs(map() | nil, map(), atom(), String.t() | nil) :: keyword()
+  def credential_attrs(%{key: "aws_ses"}, %{key: key}, live_action, uuid)
+      when key in ["access_key", "secret_key"] do
+    [id: "aws-ses-#{key}-#{live_action}-#{uuid || "new"}", "phx-update": "ignore"]
+  end
+
+  def credential_attrs(_provider, _field, _live_action, _uuid), do: []
+
   @doc "The region saved in a connection's data, trimmed; `\"\"` when there is none."
   @spec saved_region(map() | nil) :: String.t()
   def saved_region(%{"aws_region" => region}) when is_binary(region), do: String.trim(region)
