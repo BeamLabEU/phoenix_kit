@@ -5,6 +5,7 @@ defmodule PhoenixKit.Integrations.ValidatorsTest do
   import ExUnit.CaptureLog
 
   alias PhoenixKit.Integrations.Validators
+  alias PhoenixKit.Test.AwsHttpRecorder
 
   describe "aws_ses/1 refuses to guess" do
     test "a blank region is an error, not a silent probe of us-east-1" do
@@ -18,6 +19,78 @@ defmodule PhoenixKit.Integrations.ValidatorsTest do
 
     test "missing keys are reported without a network round trip" do
       assert {:error, _} = Validators.aws_ses(%{"aws_region" => "eu-central-1"})
+    end
+
+    test "a region that is not shaped like one never reaches a hostname" do
+      AwsHttpRecorder.install()
+
+      for bad <- ["x.evil.com:8443#", "eu-central-1.evil.com/", "EU-CENTRAL-1", "a b-1", "   "] do
+        creds = %{"access_key" => "AKIA_T", "secret_key" => "S", "aws_region" => bad}
+        assert {:error, message} = Validators.aws_ses(creds)
+        assert message =~ "Region" or message =~ "region"
+      end
+
+      assert {:error, "Invalid region format (expected e.g. eu-central-1)"} =
+               Validators.aws_ses(%{
+                 "access_key" => "AKIA_T",
+                 "secret_key" => "S",
+                 "aws_region" => "x.evil.com:8443#"
+               })
+
+      refute_received {:aws_http, _, _, _, _}
+    end
+  end
+
+  describe "aws_ses/1 in a region ExAws's table lacks" do
+    @quota """
+    <GetSendQuotaResponse xmlns="http://ses.amazonaws.com/doc/2010-12-01/">
+      <GetSendQuotaResult>
+        <Max24HourSend>200.0</Max24HourSend>
+        <SentLast24Hours>3.0</SentLast24Hours>
+        <MaxSendRate>1.0</MaxSendRate>
+      </GetSendQuotaResult>
+    </GetSendQuotaResponse>
+    """
+
+    for region <- ~w(eu-central-2 ap-southeast-5 il-central-1) do
+      test "#{region}: the send-quota check reaches the regional endpoint" do
+        region = unquote(region)
+
+        AwsHttpRecorder.install(fn
+          {_method, "https://email." <> _, _headers, _body} -> {200, @quota}
+          _other -> {403, ""}
+        end)
+
+        creds = %{
+          "access_key" => "AKIATESTTESTTESTTEST",
+          "secret_key" => "S",
+          "aws_region" => region
+        }
+
+        assert {:ok, %{reading: reading}} = Validators.aws_ses(creds)
+        assert reading =~ "Quota"
+
+        assert_received {:aws_http, :post, url, headers, _body}
+        assert String.starts_with?(url, "https://email.#{region}.amazonaws.com")
+
+        {_, authorization} =
+          Enum.find(headers, fn {name, _} -> String.downcase(name) == "authorization" end)
+
+        assert authorization =~ "/#{region}/ses/aws4_request"
+      end
+    end
+
+    test "a region with surrounding whitespace is trimmed" do
+      AwsHttpRecorder.install(fn _request -> {200, @quota} end)
+
+      creds = %{
+        "access_key" => "AKIATESTTESTTESTTEST",
+        "secret_key" => "S",
+        "aws_region" => " eu-central-2\n"
+      }
+
+      assert {:ok, _} = Validators.aws_ses(creds)
+      assert_received {:aws_http, :post, "https://email.eu-central-2.amazonaws.com" <> _, _, _}
     end
   end
 

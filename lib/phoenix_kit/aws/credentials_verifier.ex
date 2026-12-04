@@ -20,6 +20,7 @@ defmodule PhoenixKit.AWS.CredentialsVerifier do
   """
 
   alias ExAws.STS
+  alias PhoenixKit.AWS.Request
 
   @doc """
   Verifies AWS credentials using STS GetCallerIdentity.
@@ -45,7 +46,7 @@ defmodule PhoenixKit.AWS.CredentialsVerifier do
          {:config, {:ok, config}} <-
            {:config, create_config(access_key_id, secret_access_key, region)},
          {:sts_call, {:ok, %{body: body}}} <-
-           {:sts_call, STS.get_caller_identity() |> ExAws.request(config)},
+           {:sts_call, ExAws.Operation.perform(STS.get_caller_identity(), config)},
          {:parse, {:ok, aws_user_id, account_id, arn}} <- {:parse, parse_sts_response(body)} do
       {:ok,
        %{
@@ -90,11 +91,12 @@ defmodule PhoenixKit.AWS.CredentialsVerifier do
   end
 
   defp create_config(access_key_id, secret_access_key, region) do
-    config = [
-      access_key_id: String.trim(access_key_id),
-      secret_access_key: String.trim(secret_access_key),
-      region: String.trim(region)
-    ]
+    config =
+      Request.config(:sts,
+        access_key_id: String.trim(access_key_id),
+        secret_access_key: String.trim(secret_access_key),
+        region: String.trim(region)
+      )
 
     {:ok, config}
   rescue

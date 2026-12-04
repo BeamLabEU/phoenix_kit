@@ -35,6 +35,8 @@ defmodule PhoenixKit.AWS.SESv2 do
 
   require Logger
 
+  alias PhoenixKit.AWS.Request
+
   @dialyzer {:nowarn_function,
              create_configuration_set: 2, create_configuration_set_event_destination: 5}
 
@@ -99,7 +101,7 @@ defmodule PhoenixKit.AWS.SESv2 do
       ]
     }
 
-    case ExAws.request(request, config) do
+    case Request.request(request, :ses, config) do
       {:ok, _} ->
         {:ok, name}
 
@@ -198,7 +200,7 @@ defmodule PhoenixKit.AWS.SESv2 do
       headers: [{"content-type", "application/json"}]
     }
 
-    case destination_result(ExAws.request(create, config)) do
+    case destination_result(Request.request(create, :ses, config)) do
       :exists when is_boolean(choice) ->
         update = %ExAws.Operation.JSON{
           http_method: :put,
@@ -208,7 +210,7 @@ defmodule PhoenixKit.AWS.SESv2 do
           headers: [{"content-type", "application/json"}]
         }
 
-        case destination_result(ExAws.request(update, config)) do
+        case destination_result(Request.request(update, :ses, config)) do
           :exists -> :ok
           result -> result
         end

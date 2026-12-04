@@ -69,8 +69,10 @@ defmodule PhoenixKit.AWS.InfrastructureSetup do
   alias ExAws.SNS
   alias ExAws.SQS
   alias ExAws.STS
+  alias PhoenixKit.AWS.Request
   alias PhoenixKit.AWS.SESv2
   alias PhoenixKit.Config.AWS
+  alias PhoenixKit.Integrations.Validators
   alias PhoenixKit.Settings
 
   @dialyzer {:nowarn_function,
@@ -242,7 +244,8 @@ defmodule PhoenixKit.AWS.InfrastructureSetup do
 
     Logger.info("[AWS Setup] Starting infrastructure setup for project: #{config.project_name}")
 
-    with {:ok, account_id} <- step_1_get_account_id(config),
+    with :ok <- validate_region(region),
+         {:ok, account_id} <- step_1_get_account_id(config),
          {:ok, dlq_url, dlq_arn} <- step_2_create_dlq(config, account_id),
          :ok <- step_3_set_dlq_policy(config, dlq_url, dlq_arn, account_id),
          {:ok, sns_topic_arn} <- step_4_create_sns_topic(config),
@@ -297,12 +300,21 @@ defmodule PhoenixKit.AWS.InfrastructureSetup do
     end
   end
 
+  # The region goes into every endpoint host (`PhoenixKit.AWS.Request`).
+  defp validate_region(region) do
+    if is_binary(region) and Validators.valid_aws_region?(String.trim(region)) do
+      :ok
+    else
+      return_error("validation", gettext("Invalid region format (expected e.g. eu-central-1)"))
+    end
+  end
+
   # Step 1: Get AWS Account ID
   defp step_1_get_account_id(config) do
     Logger.info("[AWS Setup] [1/9] Getting AWS Account ID...")
 
     case STS.get_caller_identity()
-         |> ExAws.request(aws_config(config)) do
+         |> Request.request(:sts, aws_config(config)) do
       {:ok, %{body: body}} ->
         # Handle both sweet_xml parsed (atom keys) and raw XML (string keys) responses
         account_id = body[:account] || body["account"]
@@ -333,7 +345,7 @@ defmodule PhoenixKit.AWS.InfrastructureSetup do
            message_retention_period: Integer.to_string(config.dlq_retention),
            sqs_managed_sse_enabled: "true"
          )
-         |> ExAws.request(aws_config(config)) do
+         |> Request.request(:sqs, aws_config(config)) do
       {:ok, body} ->
         dlq_url = get_queue_url_from_response(body)
         dlq_arn = "arn:aws:sqs:#{config.region}:#{account_id}:#{dlq_name}"
@@ -373,7 +385,7 @@ defmodule PhoenixKit.AWS.InfrastructureSetup do
     policy_json = JSON.encode!(policy)
 
     case SQS.set_queue_attributes(dlq_url, policy: policy_json)
-         |> ExAws.request(aws_config(config)) do
+         |> Request.request(:sqs, aws_config(config)) do
       {:ok, _} ->
         Logger.info("[AWS Setup]   ✓ DLQ Policy set")
         :ok
@@ -390,7 +402,7 @@ defmodule PhoenixKit.AWS.InfrastructureSetup do
     topic_name = config.names.topic
 
     case SNS.create_topic(topic_name)
-         |> ExAws.request(aws_config(config)) do
+         |> Request.request(:sns, aws_config(config)) do
       {:ok, %{body: body}} ->
         # Handle both sweet_xml parsed (atom keys) and raw XML (string keys) responses
         topic_arn = body[:topic_arn] || body["TopicArn"] || body["topic_arn"]
@@ -422,7 +434,7 @@ defmodule PhoenixKit.AWS.InfrastructureSetup do
            redrive_policy: JSON.encode!(redrive_policy),
            sqs_managed_sse_enabled: "true"
          )
-         |> ExAws.request(aws_config(config)) do
+         |> Request.request(:sqs, aws_config(config)) do
       {:ok, body} ->
         queue_url = get_queue_url_from_response(body)
         queue_arn = "arn:aws:sqs:#{config.region}:#{account_id}:#{queue_name}"
@@ -481,7 +493,7 @@ defmodule PhoenixKit.AWS.InfrastructureSetup do
     policy_json = JSON.encode!(policy)
 
     case SQS.set_queue_attributes(queue_url, policy: policy_json)
-         |> ExAws.request(aws_config(config)) do
+         |> Request.request(:sqs, aws_config(config)) do
       {:ok, _} ->
         Logger.info("[AWS Setup]   ✓ Main Queue Policy set")
         :ok
@@ -496,7 +508,7 @@ defmodule PhoenixKit.AWS.InfrastructureSetup do
     Logger.info("[AWS Setup] [7/9] Creating SNS subscription to SQS...")
 
     case SNS.subscribe(sns_topic_arn, "sqs", queue_arn)
-         |> ExAws.request(aws_config(config)) do
+         |> Request.request(:sns, aws_config(config)) do
       {:ok, %{body: body}} ->
         # Handle both sweet_xml parsed (atom keys) and raw XML (string keys) responses
         subscription_arn =
@@ -592,7 +604,7 @@ defmodule PhoenixKit.AWS.InfrastructureSetup do
 
   # Helper: Handle existing queue scenario (idempotent setup)
   defp handle_existing_queue(queue_name, account_id, config, queue_type) do
-    case SQS.get_queue_url(queue_name) |> ExAws.request(aws_config(config)) do
+    case SQS.get_queue_url(queue_name) |> Request.request(:sqs, aws_config(config)) do
       {:ok, body} ->
         queue_url = get_queue_url_from_response(body)
         region = config.region
