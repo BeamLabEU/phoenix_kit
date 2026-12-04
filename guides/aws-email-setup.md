@@ -260,7 +260,9 @@ CloudShell.
 1. Open the [IAM console](https://console.aws.amazon.com/iam/home#/users/create)
    and create a user. It needs no console access.
 2. On the user, choose Permissions → Add permissions → Create inline policy →
-   JSON, and paste the **setup policy**.
+   JSON, paste the **setup policy** and name it `phoenixkit-ses-setup` (the
+   running-policy command above replaces the policy of that name; a policy
+   under another name would stay next to it).
 3. Under Security credentials, create an access key and, when asked for the use
    case, choose **Application running outside AWS**. Copy the access key ID and
    the secret access key: the secret is shown once.

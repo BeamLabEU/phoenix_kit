@@ -885,6 +885,11 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUI do
           )}
         </p>
         <.copy_block id="aws-ses-cloudshell-swap-command" text={@swap} />
+        <p id="aws-ses-cloudshell-swap-note" class="text-xs text-base-content/60">
+          {gettext(
+            "This replaces the inline policy phoenixkit-ses-setup. If you added the setup policy by hand under another name, delete that one in the IAM console."
+          )}
+        </p>
       </div>
     </div>
     """

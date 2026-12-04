@@ -56,12 +56,21 @@ defmodule PhoenixKit.AWS.SetupScript do
   @doc """
   The name proposed for the IAM user: `phoenixkit-ses-<site host>-<connection name>`,
   lower case, every character outside `[a-z0-9+=,.@_-]` turned into `-` (the dots
-  of the host too, for a readable name), cut to 64 characters. One user per
+  of the host too, for a readable name), at most 64 characters. One user per
   connection, so two connections of a site do not overwrite each other's policy.
 
-  A part with nothing of `[a-z0-9]` left (a name in Cyrillic or Chinese would be
-  all dashes) is replaced by six characters of the hash of the text, so two such
-  names do not become one. A blank part is `site` (host) or `main` (connection).
+  Two names must not become one:
+
+    * A part with nothing of `[a-z0-9]` left (a name in Cyrillic or Chinese would be
+      all dashes) is replaced by six characters of the hash of the text.
+    * A connection name with a non-ASCII character keeps its Latin letters and gets
+      `-` and that hash after them (`Shop 商店` and `Shop 日本` differ). A name in
+      ASCII only stays as readable as it is.
+    * When the whole is longer than 64, the host is cut and the connection part is
+      kept. A connection part too long even alone is cut and ends with the hash of
+      the name, and then the host is left out.
+
+  A blank part is `site` (host) or `main` (connection).
 
       iex> PhoenixKit.AWS.SetupScript.default_user_name("example.com", "Main")
       "phoenixkit-ses-example-com-main"
@@ -70,23 +79,56 @@ defmodule PhoenixKit.AWS.SetupScript do
   """
   @spec default_user_name(term(), term()) :: String.t()
   def default_user_name(site_host, connection_name) do
-    host = part(site_host, @default_host, &String.replace(&1, ".", "-"))
-    connection = part(connection_name, @default_connection, & &1)
+    host = part(site_host, @default_host, &String.replace(&1, ".", "-"), false)
+    connection = part(connection_name, @default_connection, & &1, true)
+    source = text(connection_name, @default_connection)
 
-    "phoenixkit-ses-#{host}-#{connection}"
-    |> String.slice(0, @max_user_name)
+    compose(host, connection, source)
   end
 
-  defp part(value, default, prepare) do
-    case text(value, default) do
-      ^default ->
-        default
+  @prefix "phoenixkit-ses-"
 
-      text ->
-        cleaned = if String.valid?(text), do: clean(prepare.(text)), else: ""
-        if cleaned =~ ~r/[a-z0-9]/, do: cleaned, else: short_hash(text)
+  # The connection part is never cut when a host can be: the host takes what is left.
+  defp compose(host, connection, source) do
+    host_room = @max_user_name - byte_size(@prefix) - 1 - byte_size(connection)
+
+    if host_room >= 1 do
+      host = host |> String.slice(0, host_room) |> String.trim_trailing("-")
+      "#{@prefix}#{host}-#{connection}"
+    else
+      @prefix <> fit_connection(connection, source)
     end
   end
+
+  @connection_room @max_user_name - byte_size(@prefix)
+
+  defp fit_connection(connection, source) do
+    if byte_size(connection) <= @connection_room do
+      connection
+    else
+      hash = short_hash(source)
+      String.slice(connection, 0, @connection_room - byte_size(hash) - 1) <> "-" <> hash
+    end
+  end
+
+  defp part(value, default, prepare, hash_foreign?) do
+    case text(value, default) do
+      ^default -> default
+      text -> cleaned_part(text, prepare, hash_foreign?)
+    end
+  end
+
+  defp cleaned_part(text, prepare, hash_foreign?) do
+    cleaned = if String.valid?(text), do: clean(prepare.(text)), else: ""
+
+    cond do
+      not (cleaned =~ ~r/[a-z0-9]/) -> short_hash(text)
+      hash_foreign? and not ascii?(text) -> cleaned <> "-" <> short_hash(text)
+      true -> cleaned
+    end
+  end
+
+  defp ascii?(text), do: String.valid?(text) and text =~ ~r/\A[\x00-\x7F]*\z/
 
   defp clean(text), do: text |> String.downcase() |> String.replace(~r/[^a-z0-9+=,.@_-]/u, "-")
 
@@ -130,9 +172,9 @@ defmodule PhoenixKit.AWS.SetupScript do
   The command that replaces the setup policy of the user with the running policy
   (`PhoenixKit.AWS.IamPolicy.running/1`), on one line, to run once Setup
   Infrastructure has succeeded. It writes the same policy name `cloudshell(:system, _)`
-  does, so the setup policy is replaced, not added to.
-
-  Options: `:region` and `:names` as for `cloudshell/2`, and the user, by either:
+  does, so the setup policy is replaced, not added to (an inline policy added by
+  hand under another name is not touched). It ends by listing the policies the
+  user has left. Options: `:region` and `:names` as for `cloudshell/2`, and the user, by either:
 
     * `:access_key_id` - the connection's saved key (`valid_access_key_id?/1`). The
       command asks AWS which user owns it (`get-access-key-last-used`), so it
@@ -155,16 +197,20 @@ defmodule PhoenixKit.AWS.SetupScript do
 
     lookup <>
       ~s(aws iam put-user-policy --user-name #{user} --policy-name "#{policy_name(:system)}" ) <>
-      "--policy-document #{single_quote(document)}"
+      "--policy-document #{single_quote(document)} && " <>
+      "aws iam list-user-policies --user-name #{user} --query PolicyNames --output text"
   end
 
+  # The lookup answers `None` for a key that belongs to no user; that is not a name.
   defp swap_user(opts) do
     key_id = Keyword.get(opts, :access_key_id)
 
     if valid_access_key_id?(key_id) do
       lookup =
         "USER_NAME=$(aws iam get-access-key-last-used --access-key-id #{key_id} " <>
-          "--query UserName --output text) && "
+          "--query UserName --output text) && " <>
+          ~s({ [ -n "$USER_NAME" ] && [ "$USER_NAME" != None ] || ) <>
+          ~s({ echo "No IAM user found for this access key"; false; }; } && )
 
       {lookup, ~s("$USER_NAME")}
     else
@@ -206,7 +252,8 @@ defmodule PhoenixKit.AWS.SetupScript do
     POLICY
     )"
     KEYS=$(aws iam list-access-keys --user-name "$USER_NAME" --query 'length(AccessKeyMetadata)' --output text)
-    if ! [ "$KEYS" -lt 2 ]; then
+    case "$KEYS" in ''|*[!0-9]*) echo "Could not read the access keys of $USER_NAME"; exit 1;; esac
+    if [ "$KEYS" -ge 2 ]; then
       echo "$USER_NAME already has 2 access keys. Delete one: https://console.aws.amazon.com/iam/home#/users/details/$USER_NAME?section=security_credentials"; exit 1
     fi
     aws iam create-access-key --user-name "$USER_NAME" \

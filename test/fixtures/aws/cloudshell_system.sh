@@ -67,7 +67,8 @@ aws iam put-user-policy --user-name "$USER_NAME" --policy-name "$POLICY_NAME" \
 POLICY
 )"
 KEYS=$(aws iam list-access-keys --user-name "$USER_NAME" --query 'length(AccessKeyMetadata)' --output text)
-if ! [ "$KEYS" -lt 2 ]; then
+case "$KEYS" in ''|*[!0-9]*) echo "Could not read the access keys of $USER_NAME"; exit 1;; esac
+if [ "$KEYS" -ge 2 ]; then
   echo "$USER_NAME already has 2 access keys. Delete one: https://console.aws.amazon.com/iam/home#/users/details/$USER_NAME?section=security_credentials"; exit 1
 fi
 aws iam create-access-key --user-name "$USER_NAME" \

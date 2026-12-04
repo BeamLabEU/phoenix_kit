@@ -23,6 +23,8 @@ defmodule PhoenixKitWeb.Components.Core.SESInstructionsTranslationsTest do
     "Create an IAM user with the sending policy",
     "In the [IAM console](https://console.aws.amazon.com/iam/home#/users) create a user without console access and add the **setup policy** below to it as an inline policy (Permissions → Add permissions → Create inline policy → JSON)",
     "In the [IAM console](https://console.aws.amazon.com/iam/home#/users) create a user without console access and add the **sending policy** below to it as an inline policy (Permissions → Add permissions → Create inline policy → JSON)",
+    "In the [IAM console](https://console.aws.amazon.com/iam/home#/users/create) create a user without console access and add the **setup policy** below to it as an inline policy (Permissions → Add permissions → Create inline policy → JSON)",
+    "In the [IAM console](https://console.aws.amazon.com/iam/home#/users/create) create a user without console access and add the **sending policy** below to it as an inline policy (Permissions → Add permissions → Create inline policy → JSON)",
     "Create an access key for that user (Security credentials → Create access key) and paste the ID and secret above",
     "In the [SES console](https://console.aws.amazon.com/ses/home#/identities) verify your domain or sender address — SES refuses to send from unverified identities",
     "New accounts start in the SES sandbox (verified recipients only) — [request production access](https://docs.aws.amazon.com/ses/latest/dg/request-production-access.html) before real sending",
@@ -88,6 +90,7 @@ defmodule PhoenixKitWeb.Components.Core.SESInstructionsTranslationsTest do
     assert "CloudShell script (recommended)" in ids
     assert "IAM user name" in ids
     assert "Using %{name}" in ids
+    assert Enum.any?(ids, &String.starts_with?(&1, "This replaces the inline policy"))
     assert "If you used another IAM user name before, type it above before running again." in ids
     assert Enum.any?(ids, &String.starts_with?(&1, "No region is chosen yet"))
     assert Enum.any?(ids, &String.contains?(&1, "{console_host}"))

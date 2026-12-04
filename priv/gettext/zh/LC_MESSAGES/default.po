@@ -29899,8 +29899,8 @@ msgstr "在控制台中手动操作"
 
 #: lib/phoenix_kit/integrations/providers.ex:1205
 #, elixir-autogen, elixir-format
-msgid "In the [IAM console](https://console.aws.amazon.com/iam/home#/users/create) create a user without console access and add the **setup policy** below to it as an inline policy (Permissions → Add permissions → Create inline policy → JSON)"
-msgstr "在 [IAM 控制台](https://console.aws.amazon.com/iam/home#/users/create)中创建一个没有控制台访问权限的用户，并将下方的**设置策略**作为内联策略添加给它（Permissions → Add permissions → Create inline policy → JSON）"
+msgid "In the [IAM console](https://console.aws.amazon.com/iam/home#/users/create) create a user without console access and add the **setup policy** below to it as an inline policy named `phoenixkit-ses-setup` (Permissions → Add permissions → Create inline policy → JSON)"
+msgstr "在 [IAM 控制台](https://console.aws.amazon.com/iam/home#/users/create)中创建一个没有控制台访问权限的用户，并将下方的**设置策略**作为内联策略添加给它，命名为 `phoenixkit-ses-setup`（Permissions → Add permissions → Create inline policy → JSON）"
 
 #: lib/phoenix_kit/integrations/providers.ex:1208
 #, elixir-autogen, elixir-format
@@ -29909,8 +29909,8 @@ msgstr "为该用户创建访问密钥（Security credentials → Create access 
 
 #: lib/phoenix_kit/integrations/providers.ex:1226
 #, elixir-autogen, elixir-format
-msgid "In the [IAM console](https://console.aws.amazon.com/iam/home#/users/create) create a user without console access and add the **sending policy** below to it as an inline policy (Permissions → Add permissions → Create inline policy → JSON)"
-msgstr "在 [IAM 控制台](https://console.aws.amazon.com/iam/home#/users/create)中创建一个没有控制台访问权限的用户，并将下方的**发送策略**作为内联策略添加给它（Permissions → Add permissions → Create inline policy → JSON）"
+msgid "In the [IAM console](https://console.aws.amazon.com/iam/home#/users/create) create a user without console access and add the **sending policy** below to it as an inline policy named `phoenixkit-ses-sending` (Permissions → Add permissions → Create inline policy → JSON)"
+msgstr "在 [IAM 控制台](https://console.aws.amazon.com/iam/home#/users/create)中创建一个没有控制台访问权限的用户，并将下方的**发送策略**作为内联策略添加给它，命名为 `phoenixkit-ses-sending`（Permissions → Add permissions → Create inline policy → JSON）"
 
 #: lib/phoenix_kit/integrations/providers.ex:1239
 #, elixir-autogen, elixir-format
@@ -29972,7 +29972,7 @@ msgstr "如果您之前使用过其他 IAM 用户名，请在再次运行之前�
 msgid "If AWS says the user does not exist right after creating it, run the script again."
 msgstr "如果 AWS 在刚创建后提示该用户不存在，请再次运行脚本。"
 
-#: lib/phoenix_kit_web/components/core/integrations_ui.ex:962
+#: lib/phoenix_kit_web/components/core/integrations_ui.ex:967
 #, elixir-autogen, elixir-format
 msgid "No region is chosen yet. Choose the region above and the policy is filled in; until then replace <region> with your AWS region."
 msgstr "尚未选择区域。请在上方选择区域，策略将自动填写；在此之前，请将 <region> 替换为您的 AWS 区域。"
@@ -29981,3 +29981,8 @@ msgstr "尚未选择区域。请在上方选择区域，策略将自动填写；
 #, elixir-autogen, elixir-format
 msgid "Using %{name}"
 msgstr "将使用 %{name}"
+
+#: lib/phoenix_kit_web/components/core/integrations_ui.ex:889
+#, elixir-autogen, elixir-format
+msgid "This replaces the inline policy phoenixkit-ses-setup. If you added the setup policy by hand under another name, delete that one in the IAM console."
+msgstr "这会替换内联策略 phoenixkit-ses-setup。如果您曾手动以其他名称添加过设置策略，请在 IAM 控制台中删除它。"

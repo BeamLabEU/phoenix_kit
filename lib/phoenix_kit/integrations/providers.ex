@@ -1203,7 +1203,7 @@ defmodule PhoenixKit.Integrations.Providers do
               policies: [:setup, :running],
               steps: [
                 {gettext(
-                   "In the [IAM console](https://console.aws.amazon.com/iam/home#/users/create) create a user without console access and add the **setup policy** below to it as an inline policy (Permissions → Add permissions → Create inline policy → JSON)"
+                   "In the [IAM console](https://console.aws.amazon.com/iam/home#/users/create) create a user without console access and add the **setup policy** below to it as an inline policy named `phoenixkit-ses-setup` (Permissions → Add permissions → Create inline policy → JSON)"
                  ), nil},
                 {gettext(
                    "Create an access key for that user (Security credentials → Create access key → **Application running outside AWS**) and paste the ID and secret above"
@@ -1224,7 +1224,7 @@ defmodule PhoenixKit.Integrations.Providers do
               policies: [:sending],
               steps: [
                 {gettext(
-                   "In the [IAM console](https://console.aws.amazon.com/iam/home#/users/create) create a user without console access and add the **sending policy** below to it as an inline policy (Permissions → Add permissions → Create inline policy → JSON)"
+                   "In the [IAM console](https://console.aws.amazon.com/iam/home#/users/create) create a user without console access and add the **sending policy** below to it as an inline policy named `phoenixkit-ses-sending` (Permissions → Add permissions → Create inline policy → JSON)"
                  ), nil},
                 {gettext(
                    "Create an access key for that user (Security credentials → Create access key → **Application running outside AWS**) and paste the ID and secret above"

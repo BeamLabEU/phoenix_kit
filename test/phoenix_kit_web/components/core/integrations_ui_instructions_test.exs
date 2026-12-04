@@ -293,6 +293,7 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUIInstructionsTest do
   end
 
   describe "the script of Amazon SES" do
+    alias PhoenixKit.AWS.SetupScript
     alias PhoenixKit.Integrations.Providers
 
     defp render_ses(opts) do
@@ -329,6 +330,10 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUIInstructionsTest do
       assert html =~ ~s(data-pk-copy-from="aws-ses-cloudshell-script")
       assert html =~ ~s(data-pk-copy-from="aws-ses-cloudshell-swap-command")
 
+      # Under the command: what it replaces, and what to do with a policy by hand.
+      assert LazyHTML.query(doc, "#aws-ses-cloudshell-swap-note") |> LazyHTML.text() =~
+               "This replaces the inline policy phoenixkit-ses-setup."
+
       assert LazyHTML.query(doc, "input#aws-ses-user-name") |> LazyHTML.attribute("value") == [
                "my-user"
              ]
@@ -341,6 +346,34 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUIInstructionsTest do
 
       refute html =~ "<script>alert(1)</script>"
       assert html =~ "&lt;script&gt;alert(1)&lt;/script&gt;"
+    end
+
+    test "no swap, no note about it" do
+      refute render_ses(region: "eu-north-1", script: "echo hello", swap: nil) =~
+               "aws-ses-cloudshell-swap-note"
+    end
+
+    test "the by-hand steps name the inline policy, the name the swap replaces" do
+      system = render_ses(scope: :system, region: "eu-north-1")
+      personal = render_ses(scope: :personal)
+
+      assert system =~ "inline policy named <code"
+      assert system =~ "phoenixkit-ses-setup"
+      assert personal =~ "phoenixkit-ses-sending"
+
+      for provider <- [Providers.get("aws_ses")],
+          {scope, name} <- [
+            system: SetupScript.policy_name(:system),
+            personal: SetupScript.policy_name(:personal)
+          ] do
+        by_hand =
+          provider
+          |> Providers.instructions_for(scope)
+          |> Enum.flat_map(&Map.get(&1, :ways, []))
+          |> Enum.find(&(&1.key == :by_hand))
+
+        assert Enum.any?(by_hand.steps, fn {step, _} -> step =~ "named `#{name}`" end)
+      end
     end
 
     test "a personal connection has CloudShell and by hand, no swap" do

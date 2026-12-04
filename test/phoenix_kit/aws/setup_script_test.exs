@@ -56,7 +56,7 @@ defmodule PhoenixKit.AWS.SetupScriptTest do
 
     test "no command but the here-documents' own `cat` takes input from stdin" do
       for script <- [system_script(), personal_script()] do
-        refute script =~ ~r/\bread\b/
+        refute script =~ ~r/(^|[;&|(]\s*)read\b/m
         refute script =~ "/dev/tty"
         refute script =~ "/dev/stdin"
         assert Regex.scan(~r/\bcat\b/, script) |> length() == 1
@@ -175,11 +175,25 @@ defmodule PhoenixKit.AWS.SetupScriptTest do
     end
 
     test "a part with some Latin letters keeps them, one dash per foreign character" do
-      assert SetupScript.default_user_name("example.com", "Café Zürich") ==
-               "phoenixkit-ses-example-com-caf--z-rich"
+      assert "phoenixkit-ses-example-com-caf--z-rich-" <> hash =
+               SetupScript.default_user_name("example.com", "Café Zürich")
 
-      assert SetupScript.default_user_name("example.com", "Shop 商店") ==
-               "phoenixkit-ses-example-com-shop---"
+      assert hash =~ ~r/\A[0-9a-f]{6}\z/
+    end
+
+    test "names that differ only in the foreign characters stay different" do
+      shop = SetupScript.default_user_name("example.com", "Shop 商店")
+      other = SetupScript.default_user_name("example.com", "Shop 日本")
+
+      assert "phoenixkit-ses-example-com-shop--" <> _ = shop
+      assert shop != other
+      assert SetupScript.valid_user_name?(shop)
+      assert shop == SetupScript.default_user_name("example.com", "Shop 商店")
+    end
+
+    test "an ASCII name is not given a hash" do
+      assert SetupScript.default_user_name("example.com", "Shop EU") ==
+               "phoenixkit-ses-example-com-shop-eu"
     end
 
     test "the host is treated the same way, a blank one is `site`" do
@@ -195,6 +209,38 @@ defmodule PhoenixKit.AWS.SetupScriptTest do
     end
   end
 
+  describe "default_user_name/2 for a long host" do
+    @long_host "a-very-long-site-name-for-the-shop.example-company.com"
+
+    test "cuts the host and keeps the connection part: two connections, two users" do
+      main = SetupScript.default_user_name(@long_host, "Main")
+      marketing = SetupScript.default_user_name(@long_host, "Marketing")
+
+      assert main != marketing
+      assert String.ends_with?(main, "-main")
+      assert String.ends_with?(marketing, "-marketing")
+      assert byte_size(main) <= 64 and byte_size(marketing) <= 64
+      assert String.starts_with?(main, "phoenixkit-ses-a-very-long-site-name")
+      assert SetupScript.valid_user_name?(main) and SetupScript.valid_user_name?(marketing)
+    end
+
+    test "a host that fits is not cut" do
+      assert SetupScript.default_user_name("example.com", "Main") ==
+               "phoenixkit-ses-example-com-main"
+    end
+
+    test "a connection name too long even alone ends with its hash, and the host goes" do
+      one = SetupScript.default_user_name("example.com", String.duplicate("x", 60) <> "1")
+      two = SetupScript.default_user_name("example.com", String.duplicate("x", 60) <> "2")
+
+      assert one != two
+      assert byte_size(one) == 64
+      assert SetupScript.valid_user_name?(one)
+      assert one =~ ~r/-[0-9a-f]{6}\z/
+      refute one =~ "example"
+    end
+  end
+
   describe "running_policy_command/1" do
     test "one line that puts the running policy under the setup policy's name" do
       command =
@@ -204,9 +250,17 @@ defmodule PhoenixKit.AWS.SetupScriptTest do
       assert command =~ ~s(--user-name "#{@user}")
       assert command =~ ~s(--policy-name "phoenixkit-ses-setup")
 
-      [_, document] = Regex.run(~r/--policy-document '(.*)'\z/, command)
+      [_, document] =
+        Regex.run(~r/--policy-document '(.*)' && aws iam list-user-policies/, command)
+
       assert JSON.decode!(document) == IamPolicy.running(region: "eu-north-1", names: @names)
       refute document =~ "SetupInfrastructure"
+
+      # It ends by showing what the user has left.
+      assert String.ends_with?(
+               command,
+               ~s( && aws iam list-user-policies --user-name "#{@user}" --query PolicyNames --output text)
+             )
     end
 
     test "with the saved access key ID the user is looked up, not guessed from a name" do
@@ -221,10 +275,22 @@ defmodule PhoenixKit.AWS.SetupScriptTest do
 
       assert command =~
                "USER_NAME=$(aws iam get-access-key-last-used --access-key-id AKIAEXAMPLE0123456789 " <>
-                 "--query UserName --output text) && aws iam put-user-policy "
+                 "--query UserName --output text) && "
+
+      # `None` (a key that belongs to no user) and an empty answer stop before the put.
+      assert command =~ ~s([ -n "$USER_NAME" ] && [ "$USER_NAME" != None ] || )
+
+      assert command =~
+               ~s(echo "No IAM user found for this access key"; false; }; } && aws iam put-user-policy )
+
+      assert command =~
+               ~s( && aws iam list-user-policies --user-name "$USER_NAME" --query PolicyNames --output text)
 
       assert command =~ ~s(--user-name "$USER_NAME" --policy-name "phoenixkit-ses-setup")
-      [_, document] = Regex.run(~r/--policy-document '(.*)'\z/, command)
+
+      [_, document] =
+        Regex.run(~r/--policy-document '(.*)' && aws iam list-user-policies/, command)
+
       assert JSON.decode!(document) == IamPolicy.running(region: "eu-north-1", names: @names)
     end
 
@@ -294,6 +360,7 @@ defmodule PhoenixKit.AWS.SetupScriptTest do
         if [ "${STUB_USER:-no}" = "denied" ]; then echo "An error occurred (AccessDenied)" >&2; exit 254; fi
         echo "An error occurred (NoSuchEntity)" >&2; exit 254 ;;
       "iam list-user-tags") echo "${STUB_TAG:-None}" ;;
+      "iam list-user-policies") echo "phoenixkit-ses-setup" ;;
       "iam get-access-key-last-used") echo "${STUB_OWNER:-owner-user}" ;;
       "iam create-user")
         if [ "${STUB_USER:-no}" = "denied" ]; then echo "An error occurred (AccessDenied) when calling CreateUser" >&2; exit 254; fi ;;
@@ -515,13 +582,60 @@ defmodule PhoenixKit.AWS.SetupScriptTest do
 
       {output, status, calls} = run(command, ctx, [{"STUB_OWNER", "the-owner"}])
 
-      assert {output, status} == {"", 0}
-      assert verbs(calls) == ["iam get-access-key-last-used", "iam put-user-policy"]
+      # It ends by listing what the user has left.
+      assert {output, status} == {"phoenixkit-ses-setup\n", 0}
+
+      assert verbs(calls) == [
+               "iam get-access-key-last-used",
+               "iam put-user-policy",
+               "iam list-user-policies"
+             ]
+
       assert Enum.at(calls, 0) =~ "--access-key-id AKIAEXAMPLE0123456789"
       assert Enum.at(calls, 1) =~ "--user-name the-owner --policy-name phoenixkit-ses-setup"
+      assert Enum.at(calls, 2) =~ "--user-name the-owner --query PolicyNames"
 
       received = ctx.dir |> Path.join("policy.json") |> File.read!() |> JSON.decode!()
       assert received == IamPolicy.running(region: "eu-north-1", names: @names)
+    end
+
+    test "the swap command stops with a message when the key belongs to no user (None)", ctx do
+      command =
+        SetupScript.running_policy_command(
+          access_key_id: "AKIAEXAMPLE0123456789",
+          region: "eu-north-1",
+          names: @names
+        )
+
+      {output, status, calls} = run(command, ctx, [{"STUB_OWNER", "None"}])
+
+      assert status != 0
+      assert output =~ "No IAM user found for this access key"
+      assert verbs(calls) == ["iam get-access-key-last-used"]
+    end
+
+    test "the swap command with a user name also ends by listing the policies", ctx do
+      command =
+        SetupScript.running_policy_command(user_name: "mine", region: "eu-north-1", names: @names)
+
+      {output, status, calls} = run(command, ctx)
+
+      assert {output, status} == {"phoenixkit-ses-setup\n", 0}
+      assert verbs(calls) == ["iam put-user-policy", "iam list-user-policies"]
+    end
+
+    test "a count that cannot be read says so, not that the user has two keys", ctx do
+      {output, status, _calls} =
+        run(system_script(), ctx, [
+          {"STUB_USER", "yes"},
+          {"STUB_TAG", "phoenix_kit"},
+          {"STUB_KEYS", "None"}
+        ])
+
+      assert status == 1
+      assert output =~ "Could not read the access keys of #{@user}"
+      refute output =~ "already has 2"
+      refute output =~ "integer expression"
     end
 
     test "the swap command stops when the owner cannot be looked up", ctx do

@@ -29893,8 +29893,8 @@ msgstr "Käsitsi konsoolis"
 
 #: lib/phoenix_kit/integrations/providers.ex:1205
 #, elixir-autogen, elixir-format
-msgid "In the [IAM console](https://console.aws.amazon.com/iam/home#/users/create) create a user without console access and add the **setup policy** below to it as an inline policy (Permissions → Add permissions → Create inline policy → JSON)"
-msgstr "Loo [IAM-konsoolis](https://console.aws.amazon.com/iam/home#/users/create) kasutaja ilma konsoolile ligipääsuta ja lisa talle allpool olev **seadistuspoliitika** tekstisisese poliitikana (Permissions → Add permissions → Create inline policy → JSON)"
+msgid "In the [IAM console](https://console.aws.amazon.com/iam/home#/users/create) create a user without console access and add the **setup policy** below to it as an inline policy named `phoenixkit-ses-setup` (Permissions → Add permissions → Create inline policy → JSON)"
+msgstr "Loo [IAM-konsoolis](https://console.aws.amazon.com/iam/home#/users/create) kasutaja ilma konsoolile ligipääsuta ja lisa talle allpool olev **seadistuspoliitika** tekstisisese poliitikana nimega `phoenixkit-ses-setup` (Permissions → Add permissions → Create inline policy → JSON)"
 
 #: lib/phoenix_kit/integrations/providers.ex:1208
 #, elixir-autogen, elixir-format
@@ -29903,8 +29903,8 @@ msgstr "Loo sellele kasutajale pääsuvõti (Security credentials → Create acc
 
 #: lib/phoenix_kit/integrations/providers.ex:1226
 #, elixir-autogen, elixir-format
-msgid "In the [IAM console](https://console.aws.amazon.com/iam/home#/users/create) create a user without console access and add the **sending policy** below to it as an inline policy (Permissions → Add permissions → Create inline policy → JSON)"
-msgstr "Loo [IAM-konsoolis](https://console.aws.amazon.com/iam/home#/users/create) kasutaja ilma konsoolile ligipääsuta ja lisa talle allpool olev **saatmispoliitika** tekstisisese poliitikana (Permissions → Add permissions → Create inline policy → JSON)"
+msgid "In the [IAM console](https://console.aws.amazon.com/iam/home#/users/create) create a user without console access and add the **sending policy** below to it as an inline policy named `phoenixkit-ses-sending` (Permissions → Add permissions → Create inline policy → JSON)"
+msgstr "Loo [IAM-konsoolis](https://console.aws.amazon.com/iam/home#/users/create) kasutaja ilma konsoolile ligipääsuta ja lisa talle allpool olev **saatmispoliitika** tekstisisese poliitikana nimega `phoenixkit-ses-sending` (Permissions → Add permissions → Create inline policy → JSON)"
 
 #: lib/phoenix_kit/integrations/providers.ex:1239
 #, elixir-autogen, elixir-format
@@ -29966,7 +29966,7 @@ msgstr "Kui kasutasid varem teist IAM-kasutaja nime, sisesta see ülal enne uues
 msgid "If AWS says the user does not exist right after creating it, run the script again."
 msgstr "Kui AWS ütleb kohe pärast loomist, et kasutajat pole, käivita skript uuesti."
 
-#: lib/phoenix_kit_web/components/core/integrations_ui.ex:962
+#: lib/phoenix_kit_web/components/core/integrations_ui.ex:967
 #, elixir-autogen, elixir-format
 msgid "No region is chosen yet. Choose the region above and the policy is filled in; until then replace <region> with your AWS region."
 msgstr "Piirkonda pole veel valitud. Vali ülal piirkond ja poliitika täidetakse; seni asenda <region> oma AWS-i piirkonnaga."
@@ -29975,3 +29975,8 @@ msgstr "Piirkonda pole veel valitud. Vali ülal piirkond ja poliitika täidetaks
 #, elixir-autogen, elixir-format
 msgid "Using %{name}"
 msgstr "Kasutatakse nime %{name}"
+
+#: lib/phoenix_kit_web/components/core/integrations_ui.ex:889
+#, elixir-autogen, elixir-format
+msgid "This replaces the inline policy phoenixkit-ses-setup. If you added the setup policy by hand under another name, delete that one in the IAM console."
+msgstr "See asendab tekstisisese poliitika phoenixkit-ses-setup. Kui lisasid seadistuspoliitika käsitsi mõne teise nimega, kustuta see IAM-konsoolis."

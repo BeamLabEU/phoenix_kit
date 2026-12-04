@@ -29883,8 +29883,8 @@ msgstr "À la main dans la console"
 
 #: lib/phoenix_kit/integrations/providers.ex:1205
 #, elixir-autogen, elixir-format
-msgid "In the [IAM console](https://console.aws.amazon.com/iam/home#/users/create) create a user without console access and add the **setup policy** below to it as an inline policy (Permissions → Add permissions → Create inline policy → JSON)"
-msgstr "Dans la [console IAM](https://console.aws.amazon.com/iam/home#/users/create), créez un utilisateur sans accès à la console et ajoutez-lui la **politique de mise en place** ci-dessous comme politique en ligne (Permissions → Add permissions → Create inline policy → JSON)"
+msgid "In the [IAM console](https://console.aws.amazon.com/iam/home#/users/create) create a user without console access and add the **setup policy** below to it as an inline policy named `phoenixkit-ses-setup` (Permissions → Add permissions → Create inline policy → JSON)"
+msgstr "Dans la [console IAM](https://console.aws.amazon.com/iam/home#/users/create), créez un utilisateur sans accès à la console et ajoutez-lui la **politique de mise en place** ci-dessous comme politique en ligne nommée `phoenixkit-ses-setup` (Permissions → Add permissions → Create inline policy → JSON)"
 
 #: lib/phoenix_kit/integrations/providers.ex:1208
 #, elixir-autogen, elixir-format
@@ -29893,8 +29893,8 @@ msgstr "Créez une clé d'accès pour cet utilisateur (Security credentials → 
 
 #: lib/phoenix_kit/integrations/providers.ex:1226
 #, elixir-autogen, elixir-format
-msgid "In the [IAM console](https://console.aws.amazon.com/iam/home#/users/create) create a user without console access and add the **sending policy** below to it as an inline policy (Permissions → Add permissions → Create inline policy → JSON)"
-msgstr "Dans la [console IAM](https://console.aws.amazon.com/iam/home#/users/create), créez un utilisateur sans accès à la console et ajoutez-lui la **politique d'envoi** ci-dessous comme politique en ligne (Permissions → Add permissions → Create inline policy → JSON)"
+msgid "In the [IAM console](https://console.aws.amazon.com/iam/home#/users/create) create a user without console access and add the **sending policy** below to it as an inline policy named `phoenixkit-ses-sending` (Permissions → Add permissions → Create inline policy → JSON)"
+msgstr "Dans la [console IAM](https://console.aws.amazon.com/iam/home#/users/create), créez un utilisateur sans accès à la console et ajoutez-lui la **politique d'envoi** ci-dessous comme politique en ligne nommée `phoenixkit-ses-sending` (Permissions → Add permissions → Create inline policy → JSON)"
 
 #: lib/phoenix_kit/integrations/providers.ex:1239
 #, elixir-autogen, elixir-format
@@ -29956,7 +29956,7 @@ msgstr "Si vous avez utilisé un autre nom d'utilisateur IAM auparavant, saisiss
 msgid "If AWS says the user does not exist right after creating it, run the script again."
 msgstr "Si AWS indique que l'utilisateur n'existe pas juste après sa création, relancez le script."
 
-#: lib/phoenix_kit_web/components/core/integrations_ui.ex:962
+#: lib/phoenix_kit_web/components/core/integrations_ui.ex:967
 #, elixir-autogen, elixir-format
 msgid "No region is chosen yet. Choose the region above and the policy is filled in; until then replace <region> with your AWS region."
 msgstr "Aucune région n'est encore choisie. Choisissez la région ci-dessus et la politique sera remplie ; d'ici là, remplacez <region> par votre région AWS."
@@ -29965,3 +29965,8 @@ msgstr "Aucune région n'est encore choisie. Choisissez la région ci-dessus et 
 #, elixir-autogen, elixir-format
 msgid "Using %{name}"
 msgstr "Utilisation de %{name}"
+
+#: lib/phoenix_kit_web/components/core/integrations_ui.ex:889
+#, elixir-autogen, elixir-format
+msgid "This replaces the inline policy phoenixkit-ses-setup. If you added the setup policy by hand under another name, delete that one in the IAM console."
+msgstr "Cela remplace la politique en ligne phoenixkit-ses-setup. Si vous avez ajouté la politique de mise en place à la main sous un autre nom, supprimez-la dans la console IAM."

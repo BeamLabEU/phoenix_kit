@@ -422,7 +422,15 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesInstructionsTest do
 
       assert swap =~
                "USER_NAME=$(aws iam get-access-key-last-used --access-key-id #{@key_id} " <>
-                 "--query UserName --output text) && aws iam put-user-policy"
+                 "--query UserName --output text) && "
+
+      assert swap =~ ~s([ "$USER_NAME" != None ])
+      assert swap =~ "&& aws iam put-user-policy"
+
+      assert String.ends_with?(
+               swap,
+               ~s(--user-name "$USER_NAME" --query PolicyNames --output text)
+             )
 
       assert swap =~ ~s(--user-name "$USER_NAME")
       refute swap =~ "--user-name \"phoenixkit-ses-"
