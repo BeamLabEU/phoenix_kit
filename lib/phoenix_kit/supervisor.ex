@@ -4,6 +4,7 @@ defmodule PhoenixKit.Supervisor do
   """
   use Supervisor
 
+  alias PhoenixKit.API.Approvals.MenuCache, as: ApprovalsMenuCache
   alias PhoenixKit.API.OAuth.Cimd
   alias PhoenixKit.API.OAuth.RequestLog
   alias PhoenixKit.Modules.Languages
@@ -126,6 +127,14 @@ defmodule PhoenixKit.Supervisor do
         id: :api_keys_cache
       ),
       PhoenixKit.API.Keys.Cache,
+      # What the admin menu shows about approvals (the entry, the per-viewer count),
+      # read on every render of an admin page; emptied on every node by any approval
+      # change (`PhoenixKit.API.Approvals.MenuCache`), and the TTL bounds the rest.
+      Supervisor.child_spec(
+        {PhoenixKit.Cache, name: ApprovalsMenuCache.cache_name(), ttl: ApprovalsMenuCache.ttl()},
+        id: :api_approvals_menu_cache
+      ),
+      ApprovalsMenuCache,
       # Dashboard tab registry for user dashboard navigation.
       # Starts after settings_cache so module enabled? checks hit cache rather than DB.
       PhoenixKit.Dashboard.Registry,

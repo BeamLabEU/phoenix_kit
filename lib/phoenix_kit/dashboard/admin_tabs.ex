@@ -12,6 +12,7 @@ defmodule PhoenixKit.Dashboard.AdminTabs do
   require Logger
 
   alias PhoenixKit.API.Approvals
+  alias PhoenixKit.API.Approvals.MenuCache
   alias PhoenixKit.API.LogSafe
   alias PhoenixKit.Dashboard.{Badge, Group, ScopeBadges, SettingsCatalog, Tab}
   alias PhoenixKit.ModuleRegistry
@@ -315,7 +316,8 @@ defmodule PhoenixKit.Dashboard.AdminTabs do
   end
 
   defp approvals_badge(scope) do
-    Badge.count(Approvals.pending_count(scope), color: :warning, max: 99)
+    count = MenuCache.pending_count(scope, fn -> Approvals.pending_count(scope) end)
+    Badge.count(count, color: :warning, max: 99)
   rescue
     error ->
       Logger.warning("[AdminTabs] approvals badge failed: #{LogSafe.exception_label(error)}")
@@ -576,12 +578,13 @@ defmodule PhoenixKit.Dashboard.AdminTabs do
   @doc """
   Visibility function for the Approvals tab: on while the site uses approvals
   (`PhoenixKit.API.Approvals.in_use?/0`), so a site where no key asks for one has no
-  empty entry in the menu. A failed read shows the tab: the `api` permission still
+  empty entry in the menu. Read through `PhoenixKit.API.Approvals.MenuCache`, as is the
+  badge: the menu is drawn on every render of an admin page. A failed read shows the tab: the `api` permission still
   gates it, and a pending approval must not drop out of sight.
   """
   @spec approvals_visible?(map() | nil) :: boolean()
   def approvals_visible?(_scope) do
-    Approvals.in_use?()
+    MenuCache.in_use?(&Approvals.in_use?/0)
   rescue
     error ->
       Logger.warning("[AdminTabs] approvals_visible?/1 failed: #{LogSafe.exception_label(error)}")
