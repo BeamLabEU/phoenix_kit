@@ -118,6 +118,12 @@ use PhoenixKitWeb.Components.MediaBrowser.Embed
 
 **URL sync (shareable folder deep links):** `use …Embed, url_sync: true` puts folder/search/page/per_page/view/file in the URL via lifecycle hooks (`attach_hook`, **not** injected clauses) — composes with a host LV that has its own `handle_params`/`handle_info`. Reference: `lib/phoenix_kit_web/live/users/media.ex`.
 
+## MediaSelectorModal Component
+
+The pop-up file picker (grid, search, type filter, upload) a form opens for one slot or a gallery: `lib/phoenix_kit_web/live/components/media_selector_modal.ex`. Its moduledoc is the reference: every attr and the required host wiring (`handle_info({:media_selected, uuids}, …)`, or `notify:` for a LiveComponent consumer).
+
+**Pick by ID:** the header's ⋮ → "Enter a media ID…" opens a small form that takes a file's uuid and picks it as a click on its tile would (`:single` confirms at once, `:multiple` adds to the selection). Only a file the grid could list is taken (scope, owner, live, and the type when `lock_file_type`); an unknown or out-of-reach uuid answers "No file with that ID". So a form needs no raw "media ID" text field of its own. `allow_id_entry={false}` removes the option.
+
 ## FeaturedImage Component
 
 One entity's "main image" (order/product image, logo, avatar): a thumbnail, an always-visible Change/Remove menu and the whole media-picker protocol — `lib/phoenix_kit_web/components/featured_image.ex`. Reach for it instead of hand-writing the pencil/×/picker trio; the moduledoc has every attr and the host wiring.
