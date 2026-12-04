@@ -52,9 +52,11 @@ defmodule PhoenixKit.API.Approvals.MenuCache do
   @doc "The pending approvals `scope` may decide, from the cache or from `loader`."
   @spec pending_count(Scope.t(), (-> non_neg_integer())) :: non_neg_integer()
   def pending_count(%Scope{} = scope, loader) when is_function(loader, 0) do
+    # The roles and permissions themselves, not a hash of them: two sets that
+    # hashed alike would share a count one of them may not decide.
     key =
-      {:pending, Scope.user_uuid(scope),
-       :erlang.phash2({scope.cached_roles, scope.cached_permissions})}
+      {:pending, Scope.user_uuid(scope), canonical(scope.cached_roles),
+       canonical(scope.cached_permissions)}
 
     PhoenixKit.Cache.remember(@cache, key, loader)
   end
@@ -79,4 +81,8 @@ defmodule PhoenixKit.API.Approvals.MenuCache do
   end
 
   def handle_info(_message, state), do: {:noreply, state}
+
+  defp canonical(value) when is_list(value), do: Enum.sort(value)
+  defp canonical(%MapSet{} = value), do: value |> MapSet.to_list() |> Enum.sort()
+  defp canonical(value), do: value
 end
