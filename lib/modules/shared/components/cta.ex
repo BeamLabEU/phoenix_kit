@@ -47,7 +47,13 @@ defmodule PhoenixKit.Modules.Shared.Components.CTA do
 
   def render(assigns) do
     attributes = assigns.attributes
-    action = Map.get(attributes, "action", "")
+    # Only text is a destination: anything else (a stray map or boolean
+    # from hand-written markup) would crash the page or link to itself.
+    action =
+      case Map.get(attributes, "action") do
+        action when is_binary(action) -> String.trim(action)
+        _other -> ""
+      end
 
     assigns =
       assigns
@@ -62,7 +68,14 @@ defmodule PhoenixKit.Modules.Shared.Components.CTA do
     ~H"""
     <%= if @style == "banner" do %>
       <div
-        class="my-6 rounded-box bg-primary/10 px-6 py-5 flex flex-col sm:flex-row items-center justify-center sm:justify-between gap-4 text-center sm:text-left"
+        class={
+          [
+            "my-6 rounded-box bg-primary/10 px-6 py-5 flex flex-col sm:flex-row items-center justify-center gap-4 text-center",
+            # With a title the two sit at either end; a lone button stays
+            # centred rather than flush left.
+            @title && "sm:justify-between sm:text-left"
+          ]
+        }
         data-cta-style="banner"
       >
         <p :if={@title} class="m-0 text-lg sm:text-xl font-semibold text-base-content">
@@ -95,13 +108,15 @@ defmodule PhoenixKit.Modules.Shared.Components.CTA do
     """
   end
 
+  # Case and surrounding spaces are forgiven ("Primary " is primary); an
+  # empty value counts as not given, so `primary="true"` still applies.
   defp style(attributes) do
-    case Map.get(attributes, "style") do
+    case normalize(Map.get(attributes, "style")) do
       style when style in @styles ->
         style
 
       nil ->
-        if Map.get(attributes, "primary", "false") == "true", do: "primary", else: "outline"
+        if normalize(Map.get(attributes, "primary")) == "true", do: "primary", else: "outline"
 
       _unknown ->
         "outline"
@@ -109,11 +124,20 @@ defmodule PhoenixKit.Modules.Shared.Components.CTA do
   end
 
   defp size(attributes) do
-    case Map.get(attributes, "size") do
+    case normalize(Map.get(attributes, "size")) do
       size when size in @sizes -> size
       _ -> "md"
     end
   end
+
+  defp normalize(value) when is_binary(value) do
+    case value |> String.trim() |> String.downcase() do
+      "" -> nil
+      normalized -> normalized
+    end
+  end
+
+  defp normalize(_value), do: nil
 
   defp blank_to_nil(value) when is_binary(value) do
     if String.trim(value) == "", do: nil, else: value

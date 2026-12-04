@@ -169,8 +169,9 @@ defmodule PhoenixKitWeb.Components.LanguageSwitcher do
     Rendered right after each language's item (beside it, outside its
     button or link, so it may hold its own interactive content), e.g. the
     faces of who is editing that language. Takes `:let={lang}`: the
-    language map as given, with `:code` set. Renders nothing for a language
-    whose slot content is empty. Detect it with `language_switcher_slots/0`.
+    language map as given, with `:code` set. The slot is rendered for every
+    language; render nothing inside it (e.g. with `:if`) to leave a language
+    bare. Detect it with `language_switcher_slots/0`.
     """
 
   def language_switcher(assigns) do
@@ -261,7 +262,8 @@ defmodule PhoenixKitWeb.Components.LanguageSwitcher do
   @doc """
   The slots `language_switcher/1` takes, for a caller that may run on an
   older core: `:item_extra in LanguageSwitcher.language_switcher_slots()`,
-  after `function_exported?(LanguageSwitcher, :language_switcher_slots, 0)`.
+  after `Code.ensure_loaded?(LanguageSwitcher)` and
+  `function_exported?(LanguageSwitcher, :language_switcher_slots, 0)`.
   A slot passed to a core without it is ignored or, written as a slot tag,
   warns at compile time, so such a caller passes it in a dynamic attribute
   map (`<.language_switcher languages={...} {%{item_extra: @my_slot}} />`).

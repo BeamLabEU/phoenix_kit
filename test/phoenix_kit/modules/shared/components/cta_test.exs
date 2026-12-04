@@ -130,4 +130,30 @@ defmodule PhoenixKit.Modules.Shared.Components.CTATest do
     assert CTA.styles() == ~w(outline primary secondary accent soft link banner)
     assert CTA.sizes() == ~w(sm md lg)
   end
+
+  describe "forgiving input (review)" do
+    test "case and spaces are forgiven in style and size" do
+      html = cta(%{"style" => " Primary ", "size" => "LG"})
+      assert html =~ ~s(data-cta-style="primary")
+      assert "btn-lg" in button_class(html)
+    end
+
+    test "an empty style counts as not given, so primary=\"true\" still applies" do
+      assert cta(%{"style" => "", "primary" => "true"}) =~ ~s(data-cta-style="primary")
+      assert cta(%{"style" => "  ", "primary" => "TRUE"}) =~ ~s(data-cta-style="primary")
+    end
+
+    test "an action that is not text renders no link instead of crashing" do
+      for action <- [%{url: "/x"}, true, 5, nil] do
+        html = cta(%{"action" => action})
+        refute html =~ "href="
+      end
+    end
+
+    test "a banner without a title keeps its button centred" do
+      html = cta(%{"style" => "banner"})
+      refute html =~ "sm:justify-between"
+      assert cta(%{"style" => "banner", "title" => "Ready?"}) =~ "sm:justify-between"
+    end
+  end
 end
