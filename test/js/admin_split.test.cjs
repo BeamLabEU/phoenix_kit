@@ -268,8 +268,11 @@ test("a size budget keeps the public file public", () => {
   // PR #1084-#1087 review fixes. Together with Auto pagination that is
   // ~435 300 B, so 428 KiB = 438 272 B leaves ~3.0 KB).
   // The later review rounds used that up: 438 148 B with Auto's low-grid
-  // fallback, ~0.1 KB left. The next addition to the public file decides here.
-  assert.ok(publicBytes < 428 * 1024, "phoenix_kit.js is " + publicBytes + " bytes");
+  // fallback, ~0.1 KB left.
+  // -> 429 (`data-pk-keep-escape`, ~0.5 KB: Escape in the media picker's
+  // "Enter a media ID" field closes that form, not the dialog. 429 KiB =
+  // 439 296 B leaves ~0.6 KB).
+  assert.ok(publicBytes < 429 * 1024, "phoenix_kit.js is " + publicBytes + " bytes");
   assert.ok(adminBytes > publicBytes / 2, "the admin file is where the weight went");
 });
 
