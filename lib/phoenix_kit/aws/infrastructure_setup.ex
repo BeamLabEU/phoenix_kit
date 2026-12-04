@@ -224,10 +224,20 @@ defmodule PhoenixKit.AWS.InfrastructureSetup do
     region = trim_region(Keyword.get(opts, :region, AWS.region()))
 
     access_key_id =
-      credential(opts, :access_key_id, "aws_access_key_id", &AWS.access_key_id/0)
+      credential(
+        opts,
+        :access_key_id,
+        fn -> Settings.get_setting("aws_access_key_id") end,
+        &AWS.access_key_id/0
+      )
 
     secret_access_key =
-      credential(opts, :secret_access_key, "aws_secret_access_key", &AWS.secret_access_key/0)
+      credential(
+        opts,
+        :secret_access_key,
+        fn -> Settings.get_setting("aws_secret_access_key") end,
+        &AWS.secret_access_key/0
+      )
 
     # Build configuration
     config = %{
@@ -312,10 +322,12 @@ defmodule PhoenixKit.AWS.InfrastructureSetup do
   # What the caller passed wins, blank or not: a blank key is refused below, it
   # does not fall through to ambient credentials. Without one, the stored
   # setting, then the app's config; a blank value in either is as good as none.
-  defp credential(opts, key, setting, from_config) do
+  # The setting is read through a function so that its key stays a literal at the
+  # `Settings.get_setting/1` call, where the secret-key perimeter scan looks.
+  defp credential(opts, key, stored, from_config) do
     case Keyword.fetch(opts, key) do
       {:ok, value} when not is_nil(value) -> value
-      _ -> Enum.find([Settings.get_setting(setting), from_config.()], &present?/1)
+      _ -> Enum.find([stored.(), from_config.()], &present?/1)
     end
   end
 
