@@ -176,7 +176,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormAwsRegionTest do
       view
       |> render()
       |> LazyHTML.from_fragment()
-      |> LazyHTML.query(~s(fieldset[phx-update="ignore"]))
+      |> LazyHTML.query(~s([phx-update="ignore"][id^="aws-ses-"]))
       |> Enum.flat_map(&LazyHTML.attribute(&1, "id"))
       |> Enum.sort()
     end
@@ -186,7 +186,11 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormAwsRegionTest do
     } do
       view = open_new(conn)
 
-      assert ignored_ids(view) == ["aws-ses-access_key-new-new-0", "aws-ses-secret_key-new-new-0"]
+      assert ignored_ids(view) == [
+               "aws-ses-access_key-new-new-0",
+               "aws-ses-name-new-new-0",
+               "aws-ses-secret_key-new-new-0"
+             ]
 
       assert has_element?(
                view,
@@ -206,6 +210,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormAwsRegionTest do
 
       assert ignored_ids(edit) == [
                "aws-ses-access_key-edit-#{uuid}-0",
+               "aws-ses-name-edit-#{uuid}-0",
                "aws-ses-secret_key-edit-#{uuid}-0"
              ]
 
@@ -217,7 +222,12 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormAwsRegionTest do
          %{conn: conn} do
       scenarios(%{})
       view = open_new(conn)
-      assert ignored_ids(view) == ["aws-ses-access_key-new-new-0", "aws-ses-secret_key-new-new-0"]
+
+      assert ignored_ids(view) == [
+               "aws-ses-access_key-new-new-0",
+               "aws-ses-name-new-new-0",
+               "aws-ses-secret_key-new-new-0"
+             ]
 
       view
       |> element(@form)
@@ -235,6 +245,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormAwsRegionTest do
 
       assert ignored_ids(view) == [
                "aws-ses-access_key-edit-#{uuid}-0",
+               "aws-ses-name-edit-#{uuid}-0",
                "aws-ses-secret_key-edit-#{uuid}-0"
              ]
 
@@ -263,6 +274,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormAwsRegionTest do
 
       assert ignored_ids(view) == [
                "aws-ses-access_key-edit-#{uuid}-1",
+               "aws-ses-name-edit-#{uuid}-1",
                "aws-ses-secret_key-edit-#{uuid}-1"
              ]
 
@@ -351,6 +363,137 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormAwsRegionTest do
                view,
                ~s(fieldset#aws-ses-secret_key-new-new-0 input[name="secret_key"][required])
              )
+    end
+  end
+
+  describe "the Connection Name is ignored too, so a rename is not reverted by a re-render" do
+    test "the name input sits in the ignored wrapper; other providers have none", %{conn: conn} do
+      view = open_new(conn)
+
+      assert has_element?(
+               view,
+               ~s(div#aws-ses-name-new-new-0[phx-update="ignore"] input#field-name[name="name"])
+             )
+
+      {:ok, smtp, _html} = live(conn, @new_path)
+      smtp |> element(~s(button[phx-value-provider="smtp"])) |> render_click()
+      refute has_element?(smtp, ~s(div[id^="aws-ses-name"]))
+      assert has_element?(smtp, "input#field-name")
+    end
+
+    test "a save renews the name wrapper; Check regions and a region change do not", %{
+      conn: conn
+    } do
+      scenarios(%{})
+      uuid = seed("eu-central-1")
+      view = open_edit(conn, uuid)
+      assert has_element?(view, ~s(div#aws-ses-name-edit-#{uuid}-0[phx-update="ignore"]))
+
+      view |> element(@form) |> render_submit(probe_params(%{"secret_key" => ""}))
+      render_async(view, 5_000)
+      view |> element("select#field-aws_region") |> render_change(%{"aws_region" => "eu-north-1"})
+      assert has_element?(view, ~s(div#aws-ses-name-edit-#{uuid}-0))
+
+      view
+      |> element(@form)
+      |> render_submit(%{
+        "name" => "renamed ses",
+        "access_key" => @key_id,
+        "secret_key" => "",
+        "aws_region" => "eu-north-1"
+      })
+
+      assert saved(uuid).name == "renamed ses"
+      assert has_element?(view, ~s(div#aws-ses-name-edit-#{uuid}-1[phx-update="ignore"]))
+      refute has_element?(view, ~s(div#aws-ses-name-edit-#{uuid}-0))
+    end
+  end
+
+  describe "a save is held to a region of the list" do
+    defp connection_count, do: length(Integrations.list_connections("aws_ses"))
+
+    test "Create refuses an empty, unknown or malformed region and saves nothing", %{conn: conn} do
+      view = open_new(conn)
+      before = connection_count()
+
+      for bad <- ["", "  ", "mars-north-1", "us-gov-west-1", "x.evil.com:8443#", nil] do
+        params = %{"name" => "hand made", "access_key" => @key_id, "secret_key" => @secret}
+        params = if bad, do: Map.put(params, "aws_region", bad), else: params
+
+        view |> element(@form) |> render_submit(params)
+
+        assert has_element?(view, "div.alert-error")
+        refute has_element?(view, ~s([phx-update="ignore"] .alert))
+        assert assigns(view).uuid == nil
+        assert connection_count() == before
+      end
+    end
+
+    test "Create accepts a region of the list", %{conn: conn} do
+      scenarios(%{})
+      view = open_new(conn)
+
+      view
+      |> element(@form)
+      |> render_submit(%{
+        "name" => "listed",
+        "access_key" => @key_id,
+        "secret_key" => @secret,
+        "aws_region" => "ap-southeast-5"
+      })
+
+      assert is_binary(assigns(view).uuid)
+      assert saved(assigns(view).uuid).data["aws_region"] == "ap-southeast-5"
+    end
+
+    test "Save refuses an unknown region, with no rename either; the saved region survives a rename",
+         %{conn: conn} do
+      scenarios(%{})
+      uuid = seed("eu-central-1")
+      view = open_edit(conn, uuid)
+
+      view
+      |> element(@form)
+      |> render_submit(%{
+        "name" => "should not rename",
+        "access_key" => @key_id,
+        "secret_key" => "",
+        "aws_region" => "mars-north-1"
+      })
+
+      assert has_element?(view, "div.alert-error")
+      row = saved(uuid)
+      assert row.name == "prod ses"
+      assert row.data["aws_region"] == "eu-central-1"
+
+      legacy = seed("us-gov-west-1")
+      view = open_edit(conn, legacy)
+
+      view
+      |> element(@form)
+      |> render_submit(%{
+        "name" => "legacy renamed",
+        "access_key" => @key_id,
+        "secret_key" => "",
+        "aws_region" => "us-gov-west-1"
+      })
+
+      refute has_element?(view, "div.alert-error")
+      assert saved(legacy).name == "legacy renamed"
+      assert saved(legacy).data["aws_region"] == "us-gov-west-1"
+
+      # Another region than the saved and the listed ones is refused even then.
+      view
+      |> element(@form)
+      |> render_submit(%{
+        "name" => "legacy renamed again",
+        "access_key" => @key_id,
+        "secret_key" => "",
+        "aws_region" => "us-gov-east-1"
+      })
+
+      assert has_element?(view, "div.alert-error")
+      assert saved(legacy).name == "legacy renamed"
     end
   end
 
@@ -482,6 +625,36 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormAwsRegionTest do
       assert assigns(view).aws_region == "eu-west-3"
       assert has_element?(view, ~s(select#field-aws_region option[value="eu-west-3"][selected]))
       assert has_element?(view, "#aws-ses-region-check-auto", "eu-west-3")
+    end
+
+    test "a lone production region with no verified identity is not chosen", %{conn: conn} do
+      scenarios(%{"eu-west-3" => :production_no_identities})
+
+      view = open_new(conn)
+      view |> element(@form) |> render_submit(probe_params())
+      render_async(view, 5_000)
+
+      assert has_element?(view, "#aws-ses-region-check-table")
+      assert assigns(view).aws_region == ""
+      refute has_element?(view, "#aws-ses-region-check-auto")
+    end
+
+    test "a list of identities cut at the page limit says so; a whole one does not", %{conn: conn} do
+      scenarios(%{"eu-west-3" => :production_many_identities})
+
+      view = open_new(conn)
+      view |> element(@form) |> render_submit(probe_params())
+      render_async(view, 5_000)
+
+      assert has_element?(view, "#aws-ses-region-check-truncated", "first 5000")
+
+      scenarios(%{"eu-west-3" => :production})
+      view = open_new(conn)
+      view |> element(@form) |> render_submit(probe_params())
+      render_async(view, 5_000)
+
+      assert has_element?(view, "#aws-ses-region-check-table")
+      refute has_element?(view, "#aws-ses-region-check-truncated")
     end
 
     test "nothing is chosen when several regions qualify, or when one was chosen already", %{
@@ -683,6 +856,53 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormAwsRegionTest do
       render_async(view, 5_000)
       assert count_requests() == first
       refute has_element?(view, "#aws-ses-region-check-cooldown")
+    end
+
+    test "a patch to the same page (handle_params) neither drops a running check nor its cooldown",
+         %{conn: conn} do
+      test_pid = self()
+
+      AwsHttpRecorder.install(fn {_method, url, _headers, _body} = request ->
+        if String.contains?(url, "://sts.") do
+          send(test_pid, {:held, self()})
+
+          receive do
+            :release -> :ok
+          end
+        end
+
+        SESCanned.answer(request, fn _region -> :sandbox end)
+      end)
+
+      uuid = seed("eu-central-1")
+      path = Routes.path("/admin/settings/integrations/#{uuid}")
+      view = open_edit(conn, uuid)
+
+      view |> element(@form) |> render_submit(probe_params(%{"secret_key" => ""}))
+      assert_receive {:held, task}, 2_000
+      assert assigns(view).region_probing?
+
+      render_patch(view, path)
+      assert assigns(view).region_probing?
+      assert has_element?(view, "button#aws-ses-check-regions[disabled]")
+
+      # Still one check: the press after the patch starts nothing.
+      view |> element(@form) |> render_submit(probe_params(%{"secret_key" => ""}))
+      refute_receive {:held, _other}, 100
+
+      send(task, :release)
+      render_async(view, 5_000)
+      refute assigns(view).region_probing?
+      ready_at = assigns(view).region_probe_ready_at
+      assert is_integer(ready_at)
+      _ = count_requests()
+
+      render_patch(view, path)
+      assert assigns(view).region_probe_ready_at == ready_at
+
+      view |> element(@form) |> render_submit(probe_params(%{"secret_key" => ""}))
+      assert has_element?(view, "#aws-ses-region-check-cooldown")
+      assert count_requests() == 0
     end
   end
 end

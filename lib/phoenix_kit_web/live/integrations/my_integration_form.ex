@@ -31,6 +31,7 @@ defmodule PhoenixKitWeb.Live.Integrations.MyIntegrationForm do
     only: [
       check_button: 1,
       credential_attrs: 5,
+      name_attrs: 4,
       region_check: 1,
       region_field: 4,
       typed_value: 4
@@ -267,55 +268,12 @@ defmodule PhoenixKitWeb.Live.Integrations.MyIntegrationForm do
     {:noreply, put_flash(socket, flash_kind, flash_msg)}
   end
 
-  # Create: birth the row owned by this user, then persist the setup fields.
-  def handle_event("save_new", params, socket) do
-    provider_key = socket.assigns.selected_provider
-    name = String.trim(params["name"] || "")
-
-    case Integrations.add_configured_connection(
-           provider_key,
-           name,
-           setup_attrs(params, socket.assigns.provider),
-           socket.assigns.user_uuid,
-           owner: owner(socket)
-         ) do
-      {:ok, %{uuid: uuid}} ->
-        {:noreply,
-         socket
-         |> put_flash(:info, gettext("Integration added"))
-         |> push_navigate(to: Routes.path("/profile/settings/integrations/#{uuid}"))}
-
-      {:error, :empty_name} ->
-        {:noreply, put_flash(socket, :error, gettext("Please enter a name"))}
-
-      {:error, :invalid_cdn_source} ->
-        {:noreply, put_flash(socket, :error, integration_error(:invalid_cdn_source))}
-
-      {:error, :scope_not_allowed} ->
-        {:noreply, put_flash(socket, :error, gettext("This provider can't be added here"))}
-
-      {:error, _} ->
-        {:noreply, put_flash(socket, :error, gettext("Could not add integration"))}
-    end
-  end
-
-  # The name and setup are committed together after validation.
-  def handle_event("save", params, socket) do
-    name = String.trim(params["name"] || "")
-    uuid = socket.assigns.uuid
-    attrs = Providers.setup_edit_attrs(socket.assigns.provider, socket.assigns.data, params)
-    actor = socket.assigns.user_uuid
-    opts = [owner: owner(socket)]
-
-    if socket.assigns.provider.key == "object_storage" and socket.assigns.storage_usage != [] do
-      {:noreply,
-       socket
-       |> assign(:saving, true)
-       |> start_async(:save_storage, fn ->
-         {uuid, Integrations.update_connection(uuid, name, attrs, actor, opts)}
-       end)}
-    else
-      save_result(socket, Integrations.update_connection(uuid, name, attrs, actor, opts))
+  # A save is held to the Amazon SES region guard (a hand-made submit can skip
+  # the select's `required`); a test run above saves nothing.
+  def handle_event(event, params, socket) when event in ["save_new", "save"] do
+    case SESRegionCheckState.region_error(socket, params) do
+      nil -> save_event(event, params, socket)
+      message -> {:noreply, put_flash(socket, :error, message)}
     end
   end
 
@@ -324,8 +282,6 @@ defmodule PhoenixKitWeb.Live.Integrations.MyIntegrationForm do
     {:noreply, assign(socket, :validating, true)}
   end
 
-  # Telegram: who the bot messages. "single" locks to your one chat; "multi"
-  # broadcasts to everyone who has started the bot.
   def handle_event("set_mode", %{"mode" => mode}, socket) when mode in ["single", "multi"] do
     case Integrations.save_setup(socket.assigns.uuid, %{"mode" => mode}, socket.assigns.user_uuid,
            owner: owner(socket)
@@ -437,6 +393,61 @@ defmodule PhoenixKitWeb.Live.Integrations.MyIntegrationForm do
      |> assign(:saving, false)
      |> put_flash(:error, gettext("Saving stopped unexpectedly. Refresh before trying again."))}
   end
+
+  # Create: birth the row owned by this user, then persist the setup fields.
+  defp save_event("save_new", params, socket) do
+    provider_key = socket.assigns.selected_provider
+    name = String.trim(params["name"] || "")
+
+    case Integrations.add_configured_connection(
+           provider_key,
+           name,
+           setup_attrs(params, socket.assigns.provider),
+           socket.assigns.user_uuid,
+           owner: owner(socket)
+         ) do
+      {:ok, %{uuid: uuid}} ->
+        {:noreply,
+         socket
+         |> put_flash(:info, gettext("Integration added"))
+         |> push_navigate(to: Routes.path("/profile/settings/integrations/#{uuid}"))}
+
+      {:error, :empty_name} ->
+        {:noreply, put_flash(socket, :error, gettext("Please enter a name"))}
+
+      {:error, :invalid_cdn_source} ->
+        {:noreply, put_flash(socket, :error, integration_error(:invalid_cdn_source))}
+
+      {:error, :scope_not_allowed} ->
+        {:noreply, put_flash(socket, :error, gettext("This provider can't be added here"))}
+
+      {:error, _} ->
+        {:noreply, put_flash(socket, :error, gettext("Could not add integration"))}
+    end
+  end
+
+  # The name and setup are committed together after validation.
+  defp save_event("save", params, socket) do
+    name = String.trim(params["name"] || "")
+    uuid = socket.assigns.uuid
+    attrs = Providers.setup_edit_attrs(socket.assigns.provider, socket.assigns.data, params)
+    actor = socket.assigns.user_uuid
+    opts = [owner: owner(socket)]
+
+    if socket.assigns.provider.key == "object_storage" and socket.assigns.storage_usage != [] do
+      {:noreply,
+       socket
+       |> assign(:saving, true)
+       |> start_async(:save_storage, fn ->
+         {uuid, Integrations.update_connection(uuid, name, attrs, actor, opts)}
+       end)}
+    else
+      save_result(socket, Integrations.update_connection(uuid, name, attrs, actor, opts))
+    end
+  end
+
+  # Telegram: who the bot messages. "single" locks to your one chat; "multi"
+  # broadcasts to everyone who has started the bot.
 
   defp save_result(socket, {:ok, data}) do
     {:noreply,
@@ -744,7 +755,10 @@ defmodule PhoenixKitWeb.Live.Integrations.MyIntegrationForm do
               <div class="card-body py-4 space-y-4">
                 <%!-- Connection name — editable in both modes; the edit save
                      renames when it changes. --%>
-                <div class="fieldset">
+                <div
+                  class="fieldset"
+                  {name_attrs(@provider, @live_action, @uuid, @credentials_generation)}
+                >
                   <label class="label" for="field-name">
                     <span class="fieldset-legend">{gettext("Connection Name")}</span>
                   </label>

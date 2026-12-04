@@ -20,6 +20,7 @@ defmodule PhoenixKitWeb.Components.Core.SESRegionCheck do
 
   import PhoenixKitWeb.Components.Core.Icon, only: [icon: 1]
 
+  alias PhoenixKit.AWS.SESAccount
   alias PhoenixKit.AWS.SESRegionProbe
   alias PhoenixKit.AWS.SESRegions
   alias PhoenixKit.Utils.Number
@@ -72,6 +73,23 @@ defmodule PhoenixKitWeb.Components.Core.SESRegionCheck do
 
   def credential_attrs(_provider, _field, _live_action, _uuid, _generation), do: []
 
+  @doc """
+  The attributes of the `<div>` around the Connection Name input of an Amazon SES
+  form; none for any other provider. The same reason and the same id rule as
+  `credential_attrs/5`: a typed name is not rendered back, so a re-render by
+  Check regions or by a region change would reset it (a rename in an edit form
+  would revert). A successful save renews it, so it shows the saved name.
+  """
+  @spec name_attrs(map() | nil, atom(), String.t() | nil, non_neg_integer()) :: keyword()
+  def name_attrs(%{key: "aws_ses"}, live_action, uuid, generation) do
+    [
+      id: "aws-ses-name-#{live_action}-#{uuid || "new"}-#{generation}",
+      "phx-update": "ignore"
+    ]
+  end
+
+  def name_attrs(_provider, _live_action, _uuid, _generation), do: []
+
   @doc "The region saved in a connection's data, trimmed; `\"\"` when there is none."
   @spec saved_region(map() | nil) :: String.t()
   def saved_region(%{"aws_region" => region}) when is_binary(region), do: String.trim(region)
@@ -121,6 +139,12 @@ defmodule PhoenixKitWeb.Components.Core.SESRegionCheck do
 
   @doc "The status of a probe result as a word, \"(probably)\" when it was inferred."
   @spec status_label(SESRegionProbe.result()) :: String.t()
+  def status_label(%{status: :no_answer, error: :throttled}),
+    do: gettext("No answer (AWS busy, try again)")
+
+  def status_label(%{status: :no_answer, error: {:aws, _code}}),
+    do: gettext("No answer (AWS error)")
+
   def status_label(%{status: status, account: account}) do
     label = status_text(status)
 
@@ -213,8 +237,12 @@ defmodule PhoenixKitWeb.Components.Core.SESRegionCheck do
   attr :probing, :boolean, default: false
 
   def region_check(assigns) do
+    results = probe_results(assigns.probe)
+
     assigns =
-      assign(assigns, :inexact?, Enum.any?(probe_results(assigns.probe), &inexact?/1))
+      assigns
+      |> assign(:inexact?, Enum.any?(results, &inexact?/1))
+      |> assign(:truncated?, Enum.any?(results, &truncated?/1))
 
     ~H"""
     <div id="aws-ses-region-check" class="space-y-3" aria-live="polite">
@@ -283,6 +311,17 @@ defmodule PhoenixKitWeb.Components.Core.SESRegionCheck do
         </table>
       </div>
 
+      <p
+        :if={@truncated?}
+        id="aws-ses-region-check-truncated"
+        class="text-xs text-base-content/60"
+      >
+        {gettext(
+          "Some accounts have more identities than are read here (the first %{count} per region): the verified domains shown may be incomplete.",
+          count: SESAccount.max_identities()
+        )}
+      </p>
+
       <p :if={@inexact?} id="aws-ses-region-check-inexact" class="text-xs text-base-content/60">
         {gettext(
           "\"Probably\" means the status was read from the send quota only. Update the key's policy (copy it again from the instructions below) to see the exact status and the verified domains."
@@ -337,6 +376,9 @@ defmodule PhoenixKitWeb.Components.Core.SESRegionCheck do
   end
 
   defp explanation(assigns), do: ~H""
+
+  defp truncated?(%{account: %{verified_truncated?: true}}), do: true
+  defp truncated?(_result), do: false
 
   defp inexact?(%{account: %{exact?: false}}), do: true
   defp inexact?(_result), do: false

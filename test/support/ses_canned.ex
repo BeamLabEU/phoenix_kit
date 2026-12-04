@@ -5,7 +5,9 @@ defmodule PhoenixKit.Test.SESCanned do
 
   `answer/2` takes the request and a function from the region to a *scenario*
   (`:production`, `:sandbox`, `:paused`, `:old_policy_production`,
-  `:old_policy_sandbox`, `:old_policy_denied`, `:denied`, `:not_enabled`,
+  `:old_policy_sandbox`, `:old_policy_denied`, `:denied`, `:not_enabled`, `:throttled`,
+  `:production_no_identities` (production, nothing verified), `:production_many_identities`
+  (production, every page of identities has a next one),
   `:server_error`, or `:hang` to block until the task is killed) and answers the
   way AWS does: STS in `us-east-1`, SES v2 `GetAccount` and
   `ListEmailIdentities`, SES v1 `GetSendQuota`.
@@ -56,6 +58,12 @@ defmodule PhoenixKit.Test.SESCanned do
        [{"x-amzn-ErrorType", "UnrecognizedClientException"}]}
 
   defp respond(_operation, :denied), do: denied()
+
+  defp respond(_operation, :throttled),
+    do:
+      {429, ~s({"message":"Too many requests"}),
+       [{"x-amzn-ErrorType", "TooManyRequestsException"}]}
+
   defp respond(:account, :old_policy_denied), do: denied()
   defp respond(:identities, :old_policy_denied), do: denied()
   defp respond(:account, :old_policy_production), do: denied()
@@ -66,6 +74,22 @@ defmodule PhoenixKit.Test.SESCanned do
   defp respond(:quota, :old_policy_denied), do: denied_xml()
   defp respond(:quota, :old_policy_production), do: {200, quota_xml(50_000.0, 14.0, 3.0)}
   defp respond(:quota, :old_policy_sandbox), do: {200, quota_xml(200.0, 1.0, 0.0)}
+
+  defp respond(:account, scenario)
+       when scenario in [:production_no_identities, :production_many_identities],
+       do: {200, account_json(true, true, "HEALTHY", 50_000.0, 14.0)}
+
+  defp respond(:identities, :production_no_identities), do: {200, ~s({"EmailIdentities":[]})}
+
+  defp respond(:identities, :production_many_identities),
+    do:
+      {200,
+       JSON.encode!(%{
+         "EmailIdentities" => [
+           %{"IdentityName" => "many.example.com", "VerificationStatus" => "SUCCESS"}
+         ],
+         "NextToken" => "more"
+       })}
 
   defp respond(:account, :production),
     do: {200, account_json(true, true, "HEALTHY", 50_000.0, 14.0)}

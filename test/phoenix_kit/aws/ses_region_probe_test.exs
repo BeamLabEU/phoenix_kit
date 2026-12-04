@@ -73,6 +73,19 @@ defmodule PhoenixKit.AWS.SESRegionProbeTest do
       assert by_region["af-south-1"].account == nil
     end
 
+    test "a region with no answer carries why: throttled, an AWS error code, or unreachable" do
+      install(%{"eu-west-2" => :throttled, "me-south-1" => :server_error, "us-east-1" => :hang})
+
+      assert {:ok, results} = SESRegionProbe.run(@keys, timeout: 300)
+      by_region = Map.new(results, &{&1.region, &1})
+
+      assert %{status: :no_answer, error: :throttled, account: nil} = by_region["eu-west-2"]
+      assert %{status: :no_answer, error: :unreachable} = by_region["us-east-1"]
+      assert %{status: :no_answer, error: error} = by_region["me-south-1"]
+      assert error in [:unreachable, :unexpected_response]
+      assert %{error: nil} = by_region["eu-central-1"]
+    end
+
     test "production regions come first, the rest keep the list's order" do
       install(%{"sa-east-1" => :sandbox, "us-west-2" => :sandbox, "mx-central-1" => :production})
 

@@ -28,12 +28,15 @@ defmodule PhoenixKitWeb.Live.Integrations.SESRegionCheckState do
   and statuses.
   """
 
+  use Gettext, backend: PhoenixKitWeb.Gettext
+
   import Phoenix.Component, only: [assign: 3]
   import Phoenix.LiveView, only: [start_async: 3]
 
   alias PhoenixKit.AWS.KeyPair
   alias PhoenixKit.AWS.Region
   alias PhoenixKit.AWS.SESRegionProbe
+  alias PhoenixKit.AWS.SESRegions
   alias PhoenixKitWeb.Components.Core.SESRegionCheck
 
   @cooldown_ms 30_000
@@ -46,10 +49,37 @@ defmodule PhoenixKitWeb.Live.Integrations.SESRegionCheckState do
     socket
     |> assign(:aws_region, SESRegionCheck.saved_region(data))
     |> assign(:region_probe, nil)
-    |> assign(:region_probing?, false)
-    |> assign(:region_probe_ready_at, nil)
-    |> assign(:credentials_generation, Map.get(socket.assigns, :credentials_generation, 0))
+    |> keep(:region_probing?, false)
+    |> keep(:region_probe_ready_at, nil)
+    |> keep(:credentials_generation, 0)
   end
+
+  # `init/2` runs on every `handle_params`; a check that is running, the cooldown
+  # and the generation of the fieldsets are not the page's to reset.
+  defp keep(socket, key, default), do: assign(socket, key, Map.get(socket.assigns, key, default))
+
+  @doc """
+  Why a Create or Save of an Amazon SES connection must be refused for its region,
+  as a message, or `nil` when it may go on. The browser's `required` select is the
+  first guard; this one holds against a hand-made submit. A region is saved only
+  when it is in the SES list or is the one the connection already has (a saved
+  region the list lacks survives a rename).
+
+  Any other provider: `nil`.
+  """
+  @spec region_error(socket(), map()) :: String.t() | nil
+  def region_error(%{assigns: %{selected_provider: "aws_ses", data: data}}, params) do
+    region = text(Map.get(params, "aws_region"))
+
+    cond do
+      region == "" -> gettext("Choose a region.")
+      SESRegions.known?(region) -> nil
+      region == SESRegionCheck.saved_region(data) -> nil
+      true -> gettext("That is not an Amazon SES region. Choose one from the list.")
+    end
+  end
+
+  def region_error(_socket, _params), do: nil
 
   @doc "A save succeeded: the key and secret fieldsets are rendered anew."
   @spec credentials_saved(socket()) :: socket()

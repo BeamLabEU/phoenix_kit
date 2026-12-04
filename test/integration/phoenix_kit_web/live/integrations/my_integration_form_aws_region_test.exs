@@ -123,13 +123,14 @@ defmodule PhoenixKitWeb.Live.Integrations.MyIntegrationFormAwsRegionTest do
       view
       |> render()
       |> LazyHTML.from_fragment()
-      |> LazyHTML.query(~s(fieldset[phx-update="ignore"]))
+      |> LazyHTML.query(~s([phx-update="ignore"][id^="aws-ses-"]))
       |> Enum.flat_map(&LazyHTML.attribute(&1, "id"))
       |> Enum.sort()
     end
 
     assert ids.(open_new(conn)) == [
              "aws-ses-access_key-new-new-0",
+             "aws-ses-name-new-new-0",
              "aws-ses-secret_key-new-new-0"
            ]
 
@@ -137,6 +138,7 @@ defmodule PhoenixKitWeb.Live.Integrations.MyIntegrationFormAwsRegionTest do
 
     assert ids.(open_edit(conn, uuid)) == [
              "aws-ses-access_key-edit-#{uuid}-0",
+             "aws-ses-name-edit-#{uuid}-0",
              "aws-ses-secret_key-edit-#{uuid}-0"
            ]
   end
@@ -150,7 +152,7 @@ defmodule PhoenixKitWeb.Live.Integrations.MyIntegrationFormAwsRegionTest do
       view
       |> render()
       |> LazyHTML.from_fragment()
-      |> LazyHTML.query(~s(fieldset[phx-update="ignore"]))
+      |> LazyHTML.query(~s([phx-update="ignore"][id^="aws-ses-"]))
       |> Enum.flat_map(&LazyHTML.attribute(&1, "id"))
       |> Enum.sort()
     end
@@ -171,11 +173,91 @@ defmodule PhoenixKitWeb.Live.Integrations.MyIntegrationFormAwsRegionTest do
 
     assert ids.() == [
              "aws-ses-access_key-edit-#{uuid}-1",
+             "aws-ses-name-edit-#{uuid}-1",
              "aws-ses-secret_key-edit-#{uuid}-1"
            ]
 
     refute render(view) =~ "a-new-typed-secret"
     assert has_element?(view, ~s(input[name="secret_key"][value=""]))
+  end
+
+  test "the Connection Name is ignored too: wrapper id of mode, connection and generation",
+       %{conn: conn, user: user} do
+    view = open_new(conn)
+
+    assert has_element?(
+             view,
+             ~s(div#aws-ses-name-new-new-0[phx-update="ignore"] input#field-name[name="name"])
+           )
+
+    scenarios(%{})
+    uuid = seed(user, "eu-central-1")
+    view = open_edit(conn, uuid)
+    assert has_element?(view, ~s(div#aws-ses-name-edit-#{uuid}-0[phx-update="ignore"]))
+
+    view |> element(@form) |> render_submit(probe_params(%{"secret_key" => ""}))
+    render_async(view, 5_000)
+    assert has_element?(view, ~s(div#aws-ses-name-edit-#{uuid}-0))
+
+    view
+    |> element(@form)
+    |> render_submit(%{
+      "name" => "renamed",
+      "access_key" => @key_id,
+      "secret_key" => "",
+      "aws_region" => "eu-central-1"
+    })
+
+    assert saved(user, uuid).name == "renamed"
+    assert has_element?(view, ~s(div#aws-ses-name-edit-#{uuid}-1[phx-update="ignore"]))
+  end
+
+  test "Create refuses a region that is empty, unknown or malformed; the saved one survives Save",
+       %{conn: conn, user: user} do
+    view = open_new(conn)
+    before = length(Integrations.list_connections("aws_ses", owner: owner(user)))
+
+    for bad <- ["", "mars-north-1", "x.evil.com:8443#"] do
+      render_submit(
+        element(view, @form),
+        %{
+          "name" => "hand made",
+          "access_key" => @key_id,
+          "secret_key" => @secret,
+          "aws_region" => bad
+        }
+      )
+
+      assert render(view) =~ "region"
+      assert length(Integrations.list_connections("aws_ses", owner: owner(user))) == before
+    end
+
+    scenarios(%{})
+    legacy = seed(user, "us-gov-west-1")
+    edit = open_edit(conn, legacy)
+
+    edit
+    |> element(@form)
+    |> render_submit(%{
+      "name" => "legacy renamed",
+      "access_key" => @key_id,
+      "secret_key" => "",
+      "aws_region" => "us-gov-west-1"
+    })
+
+    assert saved(user, legacy).name == "legacy renamed"
+
+    edit
+    |> element(@form)
+    |> render_submit(%{
+      "name" => "should not rename",
+      "access_key" => @key_id,
+      "secret_key" => "",
+      "aws_region" => "mars-north-1"
+    })
+
+    assert saved(user, legacy).name == "legacy renamed"
+    assert saved(user, legacy).data["aws_region"] == "us-gov-west-1"
   end
 
   test "choosing a region moves the policies and keeps nothing else", %{conn: conn} do

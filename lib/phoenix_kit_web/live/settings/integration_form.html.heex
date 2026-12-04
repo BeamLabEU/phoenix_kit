@@ -189,7 +189,10 @@
                  modes. New mode: empty placeholder; edit mode:
                  current name pre-filled. Backend's `save_form`
                  detects rename via params["name"] vs @name. --%>
-            <div class="fieldset">
+            <div
+              class="fieldset"
+              {name_attrs(@provider, @live_action, @uuid, @credentials_generation)}
+            >
               <.input
                 type="text"
                 id="field-name"

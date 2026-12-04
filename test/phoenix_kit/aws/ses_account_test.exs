@@ -38,6 +38,7 @@ defmodule PhoenixKit.AWS.SESAccountTest do
                max_rate: 14.0,
                sent_24h: 3.0,
                verified: ["example.com", "me@example.net"],
+               verified_truncated?: false,
                exact?: true
              }
 
@@ -60,6 +61,109 @@ defmodule PhoenixKit.AWS.SESAccountTest do
     end
   end
 
+  describe "get/2 reads the identities page by page" do
+    defp identity_page(names, next) do
+      body = %{
+        "EmailIdentities" =>
+          Enum.map(names, &%{"IdentityName" => &1, "VerificationStatus" => "SUCCESS"})
+      }
+
+      JSON.encode!(if next, do: Map.put(body, "NextToken", next), else: body)
+    end
+
+    defp install_pages(pages) do
+      AwsHttpRecorder.install(fn {_method, url, _headers, _body} = request ->
+        if String.contains?(url, "/v2/email/identities") do
+          token =
+            url |> URI.parse() |> Map.get(:query) |> URI.decode_query() |> Map.get("NextToken")
+
+          {200, pages.(token)}
+        else
+          SESCanned.answer(request, fn _region -> :production end)
+        end
+      end)
+    end
+
+    test "follows NextToken to the last page, asking for the token it was given" do
+      install_pages(fn
+        nil -> identity_page(["a.example.com"], "token-1")
+        "token-1" -> identity_page(["b.example.com"], "token-2")
+        "token-2" -> identity_page(["c.example.com"], nil)
+      end)
+
+      assert {:ok, %{verified: ["a.example.com", "b.example.com", "c.example.com"]} = account} =
+               SESAccount.get(@keys, "eu-west-1")
+
+      assert account.verified_truncated? == false
+
+      assert Enum.filter(requested_urls(), &String.contains?(&1, "identities")) == [
+               "https://email.eu-west-1.amazonaws.com/v2/email/identities?PageSize=1000",
+               "https://email.eu-west-1.amazonaws.com/v2/email/identities?NextToken=token-1&PageSize=1000",
+               "https://email.eu-west-1.amazonaws.com/v2/email/identities?NextToken=token-2&PageSize=1000"
+             ]
+    end
+
+    test "stops after five pages and says the list is cut" do
+      install_pages(fn token ->
+        n = if token, do: String.to_integer(token) + 1, else: 1
+        identity_page(["page#{n}.example.com"], Integer.to_string(n))
+      end)
+
+      assert {:ok, account} = SESAccount.get(@keys, "eu-west-1")
+      assert account.verified_truncated? == true
+      assert length(account.verified) == 5
+      assert Enum.count(requested_urls(), &String.contains?(&1, "identities")) == 5
+    end
+
+    test "a failure on a later page is the account's failure, not a short list" do
+      AwsHttpRecorder.install(fn {_method, url, _headers, _body} = request ->
+        cond do
+          String.contains?(url, "NextToken=token-1") ->
+            {500, ~s({"message":"boom"})}
+
+          String.contains?(url, "/v2/email/identities") ->
+            {200, identity_page(["a.example.com"], "token-1")}
+
+          true ->
+            SESCanned.answer(request, fn _region -> :production end)
+        end
+      end)
+
+      assert {:error, _code} = SESAccount.get(@keys, "eu-west-1")
+    end
+  end
+
+  describe "get/2 and the sending state" do
+    test "a field AWS leaves out is not a pause; only an explicit false is" do
+      body = fn extra ->
+        JSON.encode!(
+          Map.merge(
+            %{
+              "ProductionAccessEnabled" => true,
+              "EnforcementStatus" => "HEALTHY",
+              "SendQuota" => %{"Max24HourSend" => 50_000.0, "MaxSendRate" => 14.0}
+            },
+            extra
+          )
+        )
+      end
+
+      for {extra, expected} <- [
+            {%{}, true},
+            {%{"SendingEnabled" => true}, true},
+            {%{"SendingEnabled" => false}, false}
+          ] do
+        AwsHttpRecorder.install(fn {_method, url, _headers, _body} = request ->
+          if String.contains?(url, "/v2/email/account"),
+            do: {200, body.(extra)},
+            else: SESCanned.answer(request, fn _region -> :production end)
+        end)
+
+        assert {:ok, %{sending_enabled?: ^expected}} = SESAccount.get(@keys, "eu-west-1")
+      end
+    end
+  end
+
   describe "get/2 with a key from before the two read actions" do
     test "falls back to the send quota and says the answer is a guess: production" do
       install(:old_policy_production)
@@ -74,6 +178,7 @@ defmodule PhoenixKit.AWS.SESAccountTest do
                max_rate: 14.0,
                sent_24h: 3.0,
                verified: [],
+               verified_truncated?: false,
                exact?: false
              }
 

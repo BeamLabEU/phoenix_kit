@@ -9,9 +9,12 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSecretMaskingTest do
   "non-secret fields keep working" at once.
   """
 
-  use PhoenixKitWeb.ConnCase, async: true
+  # async: false -- the Create below makes a real region check, answered by the
+  # recorder that swaps the global ExAws HTTP client.
+  use PhoenixKitWeb.ConnCase, async: false
 
   alias PhoenixKit.Integrations
+  alias PhoenixKit.Test.AwsHttpRecorder
   alias PhoenixKit.Users.Permissions
   alias PhoenixKit.Users.Roles
   alias PhoenixKit.Utils.Routes
@@ -140,6 +143,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSecretMaskingTest do
 
     test "the edit page Create lands on does not echo the secret typed on /new", %{conn: conn} do
       typed_secret = "typed-then-saved-#{System.unique_integer([:positive])}"
+      AwsHttpRecorder.install()
 
       {:ok, view, _html} = live(conn, @new_path)
 
@@ -167,7 +171,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSecretMaskingTest do
 
       view
       |> element(~s(form[phx-submit="save_form"]))
-      |> render_submit(Map.put(fields, "name", "typed ses"))
+      |> render_submit(Map.merge(fields, %{"name" => "typed ses", "aws_region" => "eu-west-1"}))
 
       path = assert_patch(view)
       assert path =~ "/admin/settings/integrations/"
@@ -175,6 +179,68 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSecretMaskingTest do
       html = render(view)
       assert html =~ "A secret is already configured — leave blank to keep the current value"
       refute html =~ typed_secret
+    end
+  end
+
+  describe "a password field that is not ignored (SMTP) still echoes and then masks" do
+    setup :setup_admin
+
+    # Amazon SES leaves its key fields to the browser (`phx-update="ignore"`), so
+    # these two tests run on a provider whose fields the server renders: they are
+    # the ones that fail when `setup_field_value/1` stops echoing a typed secret
+    # or stops masking a saved one.
+    defp open_smtp(conn) do
+      {:ok, view, _html} = live(conn, @new_path)
+      view |> element(~s(button[phx-value-provider="smtp"])) |> render_click()
+      view
+    end
+
+    defp smtp_fields(secret) do
+      %{
+        "host" => "",
+        "port" => "587",
+        "username" => "mailer",
+        "password" => secret
+      }
+    end
+
+    test "a dry-run test keeps the typed secret on screen, and Create masks it again",
+         %{conn: conn} do
+      typed_secret = "typed-smtp-#{System.unique_integer([:positive])}"
+      view = open_smtp(conn)
+      form = element(view, ~s(form[phx-submit="save_form"]))
+
+      html = render_submit(form, Map.put(smtp_fields(typed_secret), "_intent", "test"))
+
+      assert html =~ "Test failed"
+      assert has_element?(view, ~s(input[name="password"][value="#{typed_secret}"]))
+      refute html =~ "already configured"
+
+      render_submit(
+        form,
+        smtp_fields(typed_secret)
+        |> Map.merge(%{"name" => "typed smtp", "host" => "127.0.0.1", "port" => "1"})
+      )
+
+      assert_patch(view)
+
+      html = render(view)
+      assert html =~ "A secret is already configured — leave blank to keep the current value"
+      refute html =~ typed_secret
+      assert has_element?(view, ~s(input[name="password"][value=""]))
+    end
+
+    test "the just-typed secret is not swallowed by masking when the test fails", %{conn: conn} do
+      typed_secret = "just-typed-smtp-#{System.unique_integer([:positive])}"
+      view = open_smtp(conn)
+
+      html =
+        view
+        |> element(~s(form[phx-submit="save_form"]))
+        |> render_submit(Map.put(smtp_fields(typed_secret), "_intent", "test"))
+
+      assert html =~ "Test failed"
+      assert html =~ typed_secret
     end
   end
 

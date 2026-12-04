@@ -8,8 +8,9 @@ defmodule PhoenixKit.AWS.SESRegionProbe do
   `PhoenixKit.AWS.SESRegions`, eight at a time, each given eight seconds.
 
   The answer is one result per region, as `%{region: code, status: status,
-  account: account}`, production regions first and the rest in the list's order.
-  `account` is the `SESAccount` map, or `nil` when there is none. A status is
+  account: account, error: error}`, production regions first and the rest in the
+  list's order. `account` is the `SESAccount` map, or `nil` when there is none;
+  `error` is the `SESAccount` error code when there is no account, else `nil`. A status is
 
     * `:production` - out of the sandbox
     * `:sandbox` - production access is off
@@ -44,7 +45,8 @@ defmodule PhoenixKit.AWS.SESRegionProbe do
   @type result :: %{
           region: String.t(),
           status: status(),
-          account: SESAccount.t() | nil
+          account: SESAccount.t() | nil,
+          error: SESAccount.error() | nil
         }
 
   @doc """
@@ -129,16 +131,19 @@ defmodule PhoenixKit.AWS.SESRegionProbe do
 
   defp probe_region(keys, region) do
     answer = SESAccount.get(keys, region)
-    %{region: region, status: status(answer), account: account(answer)}
+    %{region: region, status: status(answer), account: account(answer), error: error(answer)}
   end
 
   defp account({:ok, account}), do: account
   defp account({:error, _code}), do: nil
 
+  defp error({:ok, _account}), do: nil
+  defp error({:error, code}), do: code
+
   defp to_result({:ok, result}), do: result
 
   defp to_result({:exit, {region, _reason}}),
-    do: %{region: region, status: :no_answer, account: nil}
+    do: %{region: region, status: :no_answer, account: nil, error: :unreachable}
 
   defp rank(:production), do: 0
   defp rank(_status), do: 1

@@ -4,11 +4,12 @@ defmodule PhoenixKit.AWS.SESAccount do
 
   `get/2` asks the SES v2 API for `GetAccount` (production access, whether
   sending is enabled, the enforcement status, the quota) and for
-  `ListEmailIdentities` (the identities that are verified). It answers
+  `ListEmailIdentities` (the identities that are verified, read up to five pages
+  of a thousand; if there are more, `verified_truncated?` is true). It answers
 
       {:ok, %{production?: true, sending_enabled?: true, enforcement: "HEALTHY",
               max_24h: 50000.0, max_rate: 14.0, sent_24h: 3.0,
-              verified: ["example.com"], exact?: true}}
+              verified: ["example.com"], verified_truncated?: false, exact?: true}}
 
   A key whose policy predates `ses:GetAccount` and `ses:ListEmailIdentities` is
   refused on them. `get/2` then reads `GetSendQuota`, which every sending key
@@ -39,8 +40,10 @@ defmodule PhoenixKit.AWS.SESAccount do
   # What SES gives a new account in the sandbox.
   @sandbox_quota {200.0, 1.0}
 
-  # The identities of one page; an account with more shows the first thousand.
+  # Identities are read a page at a time, up to this many pages; an account with
+  # more is marked `verified_truncated?: true`.
   @identity_page_size 1_000
+  @identity_max_pages 5
 
   @type error ::
           :access_denied
@@ -60,16 +63,21 @@ defmodule PhoenixKit.AWS.SESAccount do
           max_rate: number(),
           sent_24h: number(),
           verified: [String.t()],
+          verified_truncated?: boolean(),
           exact?: boolean()
         }
+
+  @doc "The most identities read per region (`verified_truncated?` beyond it)."
+  @spec max_identities() :: pos_integer()
+  def max_identities, do: @identity_page_size * @identity_max_pages
 
   @doc "The account in `region`, read with `keys`. See the moduledoc."
   @spec get(KeyPair.t(), String.t()) :: {:ok, t()} | {:error, error()}
   def get(%KeyPair{} = keys, region) do
     if Region.valid?(region) do
       with {:ok, account} <- request(keys, region, get_account()),
-           {:ok, identities} <- request(keys, region, list_identities()) do
-        build(account, identities)
+           {:ok, identities, truncated?} <- fetch_identities(keys, region) do
+        build(account, identities, truncated?)
       else
         {:error, :access_denied} -> from_send_quota(keys, region)
         {:error, _reason} = error -> error
@@ -103,12 +111,16 @@ defmodule PhoenixKit.AWS.SESAccount do
     %ExAws.Operation.JSON{http_method: :get, service: :ses, path: "/v2/email/account", data: ""}
   end
 
-  defp list_identities do
+  defp list_identities(token) do
+    params =
+      %{"PageSize" => @identity_page_size}
+      |> then(&if token, do: Map.put(&1, "NextToken", token), else: &1)
+
     %ExAws.Operation.JSON{
       http_method: :get,
       service: :ses,
       path: "/v2/email/identities",
-      params: %{"PageSize" => @identity_page_size},
+      params: params,
       data: ""
     }
   end
@@ -121,6 +133,25 @@ defmodule PhoenixKit.AWS.SESAccount do
       service: :ses,
       parser: fn response, _action -> response end
     }
+  end
+
+  # The verified identities, a page at a time; `truncated?` when pages remain.
+  defp fetch_identities(keys, region), do: fetch_identities(keys, region, nil, 1, [])
+
+  defp fetch_identities(keys, region, token, page, acc) do
+    with {:ok, body} <- request(keys, region, list_identities(token)) do
+      acc = acc ++ verified(body)
+
+      case body do
+        %{"NextToken" => next} when is_binary(next) and next != "" ->
+          if page < @identity_max_pages,
+            do: fetch_identities(keys, region, next, page + 1, acc),
+            else: {:ok, acc, true}
+
+        _ ->
+          {:ok, acc, false}
+      end
+    end
   end
 
   defp request(keys, region, operation) do
@@ -146,21 +177,24 @@ defmodule PhoenixKit.AWS.SESAccount do
 
   # --- answers ----------------------------------------------------------------
 
-  defp build(%{"SendQuota" => %{} = quota} = account, %{} = identities) do
+  defp build(%{"SendQuota" => %{} = quota} = account, identities, truncated?)
+       when is_list(identities) do
     {:ok,
      %{
        production?: account["ProductionAccessEnabled"] == true,
-       sending_enabled?: account["SendingEnabled"] == true,
+       # A missing field is not "paused": only an explicit false is.
+       sending_enabled?: account["SendingEnabled"] != false,
        enforcement: string_or_nil(account["EnforcementStatus"]),
        max_24h: number(quota["Max24HourSend"]),
        max_rate: number(quota["MaxSendRate"]),
        sent_24h: number(quota["SentLast24Hours"]),
-       verified: verified(identities),
+       verified: identities,
+       verified_truncated?: truncated?,
        exact?: true
      }}
   end
 
-  defp build(_account, _identities), do: {:error, :unexpected_response}
+  defp build(_account, _identities, _truncated?), do: {:error, :unexpected_response}
 
   defp verified(%{"EmailIdentities" => identities}) when is_list(identities) do
     for %{"VerificationStatus" => "SUCCESS", "IdentityName" => name} <- identities,
@@ -182,6 +216,7 @@ defmodule PhoenixKit.AWS.SESAccount do
          max_rate: rate,
          sent_24h: sent,
          verified: [],
+         verified_truncated?: false,
          exact?: false
        }}
     else
