@@ -187,14 +187,8 @@ defmodule PhoenixKit.Integrations.Validators do
   end
 
   @doc false
-  # Pure, public for tests. The prefix is 2-4 letters (us-east-1 …
-  # eusc-de-east-1), the suffix a small number. `\z`, not `$`: the latter also
-  # matches before a trailing newline, which would end up in a hostname.
-  def valid_aws_region?(region) when is_binary(region) do
-    Regex.match?(~r/^[a-z]{2,4}(-[a-z]+)+-\d{1,2}\z/, region)
-  end
-
-  def valid_aws_region?(_), do: false
+  # Public for tests; the shape check itself is `PhoenixKit.AWS.Region.valid?/1`.
+  defdelegate valid_aws_region?(region), to: PhoenixKit.AWS.Region, as: :valid?
 
   defp request_bedrock_models(region, api_key) do
     # retry: false — the outer Probe deadline is the only clock here; Req's
@@ -453,7 +447,6 @@ defmodule PhoenixKit.Integrations.Validators do
 
     operation
     |> Request.request(
-      :ses,
       access_key_id: data["access_key"],
       secret_access_key: data["secret_key"],
       region: region,

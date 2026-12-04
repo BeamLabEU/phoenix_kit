@@ -62,14 +62,21 @@ defmodule PhoenixKit.Integrations.ValidatorsTest do
     </GetSendQuotaResponse>
     """
 
+    @denied """
+    <ErrorResponse xmlns="https://sts.amazonaws.com/doc/2011-06-15/">
+      <Error><Type>Sender</Type><Code>InvalidClientTokenId</Code><Message>no</Message></Error>
+    </ErrorResponse>
+    """
+
+    # The account lookup that follows the quota check gets a refusal STS can parse.
+    defp answer({_method, "https://email." <> _, _headers, _body}), do: {200, @quota}
+    defp answer(_request), do: {403, @denied}
+
     for region <- ~w(eu-central-2 ap-southeast-5 il-central-1) do
       test "#{region}: the send-quota check reaches the regional endpoint" do
         region = unquote(region)
 
-        AwsHttpRecorder.install(fn
-          {_method, "https://email." <> _, _headers, _body} -> {200, @quota}
-          _other -> {403, ""}
-        end)
+        AwsHttpRecorder.install(&answer/1)
 
         creds = %{
           "access_key" => "AKIAFAKEFAKEFAKEFAKE",
@@ -91,7 +98,7 @@ defmodule PhoenixKit.Integrations.ValidatorsTest do
     end
 
     test "a region with surrounding whitespace is trimmed" do
-      AwsHttpRecorder.install(fn _request -> {200, @quota} end)
+      AwsHttpRecorder.install(&answer/1)
 
       creds = %{
         "access_key" => "AKIAFAKEFAKEFAKEFAKE",

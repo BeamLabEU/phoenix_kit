@@ -35,6 +35,8 @@ defmodule PhoenixKit.AWS.CredentialsVerifier do
 
     - `{:ok, %{access_key_id: string, aws_user_id: string, account_id: string, arn: string}}` on success
     - `{:error, :invalid_credentials}` for format issues
+    - `{:error, :configuration_error, message}` when the region is not shaped like
+      an AWS region (`PhoenixKit.AWS.Region.valid?/1`); no request is made
     - `{:error, :authentication_failed}` for invalid credentials
     - `{:error, :network_error}` for connectivity issues
     - `{:error, rate_limited}` for AWS rate limiting

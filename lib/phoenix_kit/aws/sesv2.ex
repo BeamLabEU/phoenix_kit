@@ -77,6 +77,10 @@ defmodule PhoenixKit.AWS.SESv2 do
     - `{:ok, name}` - Configuration set created or already exists
     - `{:error, reason}` - Failed to create configuration set
 
+  Raises `ArgumentError` when `:region` is not shaped like an AWS region
+  (`PhoenixKit.AWS.Region.valid?/1`), before any request. The error names the
+  region only.
+
   ## Examples
 
       iex> config = [access_key_id: "AKIA...", secret_access_key: "...", region: "eu-north-1"]
@@ -101,7 +105,7 @@ defmodule PhoenixKit.AWS.SESv2 do
       ]
     }
 
-    case Request.request(request, :ses, config) do
+    case Request.request(request, config) do
       {:ok, _} ->
         {:ok, name}
 
@@ -169,6 +173,10 @@ defmodule PhoenixKit.AWS.SESv2 do
     - `:ok` - the destination exists as asked
     - `{:error, reason}` - Failed to create or update it
 
+  Raises `ArgumentError` when `:region` is not shaped like an AWS region
+  (`PhoenixKit.AWS.Region.valid?/1`), before any request. The error names the
+  region only.
+
   ## Examples
 
       iex> topic_arn = "arn:aws:sns:eu-north-1:123456:myapp-email-events"
@@ -200,7 +208,7 @@ defmodule PhoenixKit.AWS.SESv2 do
       headers: [{"content-type", "application/json"}]
     }
 
-    case destination_result(Request.request(create, :ses, config)) do
+    case destination_result(Request.request(create, config)) do
       :exists when is_boolean(choice) ->
         update = %ExAws.Operation.JSON{
           http_method: :put,
@@ -210,7 +218,7 @@ defmodule PhoenixKit.AWS.SESv2 do
           headers: [{"content-type", "application/json"}]
         }
 
-        case destination_result(Request.request(update, :ses, config)) do
+        case destination_result(Request.request(update, config)) do
           :exists -> :ok
           result -> result
         end

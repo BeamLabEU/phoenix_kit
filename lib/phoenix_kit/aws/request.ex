@@ -15,26 +15,33 @@ defmodule PhoenixKit.AWS.Request do
   (that keeps what it knows, such as the `.amazonaws.com.cn` suffix of China).
   Only when it cannot, the config is built for a region ExAws knows and the real
   region is put back: it is the region requests are signed for. The host is then
-  `<service>.<region>.amazonaws.com` (`email` for SES), unless the caller or
-  `config :ex_aws, <service>` names one.
+  `<service>.<region>.amazonaws.com` (`email` for SES). A string host named by
+  the caller, or by `config :ex_aws, <service>`, is kept instead. A host in
+  `config :ex_aws` that is a tuple or a map is resolved by ExAws against the
+  neutral region, as `S3Request` always did.
 
   The region is read as ExAws reads it: the options, then
-  `config :ex_aws, <service>`, then `config :ex_aws`, then `us-east-1`. A host
-  built here is never built from a region that fails
-  `PhoenixKit.Integrations.Validators.valid_aws_region?/1`: `config/2` raises
-  `ArgumentError` instead (as it raised for such regions before), so callers
-  that take the region from a person check it first and give their own message.
+  `config :ex_aws, <service>`, then `config :ex_aws`, then `us-east-1`.
 
-  IAM is global: its host is always `iam.amazonaws.com` and requests are signed
-  for `us-east-1`, whatever region the app configures.
+  A host is never built from a region that fails `PhoenixKit.AWS.Region.valid?/1`.
+  `config/2` and `request/2` raise `ArgumentError`, naming the region only, when
+  they would have to. This differs from before: ExAws raised a `RuntimeError` for
+  an AWS-shaped region it lacks, and for any other shape it yielded no host, so
+  the request failed with an error tuple. Callers that take the region from a
+  person check it first and give their own message.
+
+  IAM is global: its host is `iam.amazonaws.com` (unless `:host` is given) and
+  requests are signed for `us-east-1`, whatever region the app configures.
 
   Credentials (`:access_key_id`, `:secret_access_key`, `:security_token`) are set
-  only when given. Without them nothing is set and ExAws resolves them as it
-  always does (environment, instance role).
+  only when given (`nil` counts as not given; a blank string is passed on as it
+  is and AWS refuses it). Without them nothing is set and ExAws resolves them as
+  it always does (environment, instance role). A session token from
+  `config :ex_aws` is not sent with explicit keys that come without one.
   """
 
   alias ExAws.Config.Defaults
-  alias PhoenixKit.Integrations.Validators
+  alias PhoenixKit.AWS.Region
 
   # Any region ExAws resolves for every service here; only used to build the
   # defaults the real region then replaces.
@@ -53,7 +60,7 @@ defmodule PhoenixKit.AWS.Request do
   """
   @spec config(service(), keyword()) :: map()
   def config(:iam, opts) do
-    opts = without_blank_credentials(opts)
+    opts = without_nil_credentials(opts)
 
     :iam
     |> ExAws.Config.new(Keyword.put(opts, :region, @neutral_region))
@@ -62,7 +69,7 @@ defmodule PhoenixKit.AWS.Request do
   end
 
   def config(service, opts) when service in [:ses, :sqs, :sns, :sts] do
-    opts = without_blank_credentials(opts)
+    opts = without_nil_credentials(opts)
     region = configured_region(service, opts)
 
     config =
@@ -80,10 +87,15 @@ defmodule PhoenixKit.AWS.Request do
     raise ArgumentError, "unsupported AWS service #{inspect(service)}"
   end
 
-  @doc "`ExAws.Operation.perform/2` with the config from `config/2`."
-  @spec request(ExAws.Operation.t(), service(), keyword()) :: {:ok, term()} | {:error, term()}
-  def request(operation, service, opts \\ []) do
-    ExAws.Operation.perform(operation, config(service, opts))
+  @doc """
+  `ExAws.Operation.perform/2` with the config from `config/2`, for the service
+  the operation belongs to, so the two cannot disagree.
+
+  Raises `ArgumentError`, naming the service only, when it is not one of ours.
+  """
+  @spec request(ExAws.Operation.t(), keyword()) :: {:ok, term()} | {:error, term()}
+  def request(operation, opts \\ []) do
+    ExAws.Operation.perform(operation, config(Map.get(operation, :service), opts))
   end
 
   @doc """
@@ -113,15 +125,20 @@ defmodule PhoenixKit.AWS.Request do
     |> Map.put(:region, region)
   end
 
-  # The host ExAws resolves, or nil when its table lacks the region (it raises
-  # for AWS-shaped regions it lacks and returns nil for the rest).
+  # The host ExAws resolves, or nil when its table lacks the region. This leans
+  # on `ExAws.Config.Defaults.host/2`, which is not documented API: checked on
+  # ExAws 2.8.3, it raises a RuntimeError for an AWS-shaped region its table lacks
+  # and returns nil for any other shape. The tests that pin those gaps
+  # (request_test.exs, "the bug this module exists for") fail when ExAws closes
+  # them: delete or adjust them then, and this clause with them.
   defp ex_aws_host(service, region) do
     Defaults.host(service, region)
   rescue
     RuntimeError -> nil
   end
 
-  # A host named by the caller or by `config :ex_aws, <service>` is kept.
+  # A host named by the caller or by `config :ex_aws, <service>` is kept; one that
+  # is a tuple or a map is left to ExAws (see the moduledoc).
   defp host_opts(service, region, opts) do
     if Keyword.get(opts, :host) || Application.get_env(:ex_aws, service, [])[:host] do
       opts
@@ -131,7 +148,7 @@ defmodule PhoenixKit.AWS.Request do
   end
 
   defp default_host(service, region) do
-    if Validators.valid_aws_region?(region) do
+    if Region.valid?(region) do
       "#{host_prefix(service)}.#{region}#{dns_suffix(region)}"
     else
       raise ArgumentError, "#{inspect(region)} is not an AWS region"
@@ -157,8 +174,10 @@ defmodule PhoenixKit.AWS.Request do
     end
   end
 
-  # An unset credential would override ExAws's own resolution with nil.
-  defp without_blank_credentials(opts) do
-    Enum.reject(opts, fn {key, value} -> key in @credential_keys and value in [nil, ""] end)
+  # An unset credential would override ExAws's own resolution with nil. A blank
+  # one is not unset: falling back to ambient credentials for it would sign a
+  # request with a key the caller never named.
+  defp without_nil_credentials(opts) do
+    Enum.reject(opts, fn {key, value} -> key in @credential_keys and is_nil(value) end)
   end
 end
