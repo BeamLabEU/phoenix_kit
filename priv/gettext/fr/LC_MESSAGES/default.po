@@ -30341,3 +30341,53 @@ msgstr "Cette page est toujours déconnectée. Pour vous connecter ici aussi, de
 #, elixir-autogen, elixir-format
 msgid "The link has expired. Request a new one to sign in."
 msgstr "Le lien a expiré. Demandez-en un nouveau pour vous connecter."
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "More options"
+msgstr "Plus d’options"
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Enter a media ID…"
+msgstr "Saisir un ID de média…"
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Media ID"
+msgstr "ID du média"
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Use"
+msgstr "Utiliser"
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex
+#, elixir-autogen, elixir-format
+msgid "Enter a media ID."
+msgstr "Saisissez un ID de média."
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex
+#, elixir-autogen, elixir-format
+msgid "That is not a valid media ID."
+msgstr "Ce n’est pas un ID de média valide."
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex
+#, elixir-autogen, elixir-format
+msgid "No file with that ID"
+msgstr "Aucun fichier avec cet ID"
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex
+#, elixir-autogen, elixir-format
+msgid "That file is not an image."
+msgstr "Ce fichier n’est pas une image."
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex
+#, elixir-autogen, elixir-format
+msgid "That file is not a video."
+msgstr "Ce fichier n’est pas une vidéo."
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex
+#, elixir-autogen, elixir-format
+msgid "That file is not an audio file."
+msgstr "Ce fichier n’est pas un fichier audio."

@@ -30351,3 +30351,53 @@ msgstr "See leht on endiselt välja logitud. Et ka siin sisse logida, tellige uu
 #, elixir-autogen, elixir-format
 msgid "The link has expired. Request a new one to sign in."
 msgstr "Link on aegunud. Sisselogimiseks tellige uus."
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "More options"
+msgstr "Rohkem valikuid"
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Enter a media ID…"
+msgstr "Sisesta meedia ID…"
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Media ID"
+msgstr "Meedia ID"
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Use"
+msgstr "Kasuta"
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex
+#, elixir-autogen, elixir-format
+msgid "Enter a media ID."
+msgstr "Sisesta meedia ID."
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex
+#, elixir-autogen, elixir-format
+msgid "That is not a valid media ID."
+msgstr "See ei ole kehtiv meedia ID."
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex
+#, elixir-autogen, elixir-format
+msgid "No file with that ID"
+msgstr "Selle ID-ga faili pole"
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex
+#, elixir-autogen, elixir-format
+msgid "That file is not an image."
+msgstr "See fail ei ole pilt."
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex
+#, elixir-autogen, elixir-format
+msgid "That file is not a video."
+msgstr "See fail ei ole video."
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex
+#, elixir-autogen, elixir-format
+msgid "That file is not an audio file."
+msgstr "See fail ei ole helifail."

@@ -56,7 +56,23 @@
               <% end %>
             </p>
           </div>
-          <div class="flex gap-2 sm:shrink-0">
+          <div class="flex items-center gap-2 sm:shrink-0">
+            <%!-- Rarely needed tools live behind a ⋮, out of the way of the
+                 grid: today only "Enter a media ID…". --%>
+            <.table_row_menu
+              :if={@allow_id_entry and @browse}
+              id={"#{@id}-more-menu"}
+              label={gettext("More options")}
+              trigger_size="sm"
+              class="order-last"
+            >
+              <.table_row_menu_button
+                phx-click="open_id_entry"
+                phx-target={@myself}
+                icon="hero-finger-print"
+                label={gettext("Enter a media ID…")}
+              />
+            </.table_row_menu>
             <button
               type="button"
               phx-click="close_modal"
@@ -76,6 +92,61 @@
             </button>
           </div>
         </div>
+        <%!-- Pick a file by its uuid. Esc in the field closes this form, not
+             the whole picker (data-pk-keep-escape keeps the key from the
+             dialog; the field's own phx-keydown handles it). --%>
+        <form
+          :if={@id_entry_open}
+          id={"#{@id}-id-entry-form"}
+          phx-submit="submit_id_entry"
+          phx-target={@myself}
+          class="mt-3 flex flex-col gap-1"
+        >
+          <label for={"#{@id}-id-entry-input"} class="text-sm font-medium">
+            {gettext("Media ID")}
+          </label>
+          <div class="flex flex-wrap items-center gap-2">
+            <input
+              type="text"
+              id={"#{@id}-id-entry-input"}
+              name="media_id[id]"
+              value={@id_entry_value}
+              placeholder="00000000-0000-0000-0000-000000000000"
+              autocomplete="off"
+              spellcheck="false"
+              class={[
+                "input input-sm input-bordered font-mono flex-1 min-w-0 sm:max-w-md",
+                @id_entry_error && "input-error"
+              ]}
+              aria-invalid={to_string(@id_entry_error != nil)}
+              aria-describedby={@id_entry_error && "#{@id}-id-entry-error"}
+              phx-mounted={Phoenix.LiveView.JS.focus()}
+              phx-keydown="close_id_entry"
+              phx-key="Escape"
+              phx-target={@myself}
+              data-pk-keep-escape
+            />
+            <button type="submit" class="btn btn-primary btn-sm">
+              {gettext("Use")}
+            </button>
+            <button
+              type="button"
+              phx-click="close_id_entry"
+              phx-target={@myself}
+              class="btn btn-ghost btn-sm"
+            >
+              {gettext("Cancel")}
+            </button>
+          </div>
+          <p
+            :if={@id_entry_error}
+            id={"#{@id}-id-entry-error"}
+            role="alert"
+            class="text-sm text-error"
+          >
+            {@id_entry_error}
+          </p>
+        </form>
       </header>
       <%!-- Scrollable Content Area --%>
       <div class="flex-1 overflow-y-auto px-3 py-3 sm:px-6 sm:py-4 space-y-4">
