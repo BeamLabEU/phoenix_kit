@@ -16,19 +16,34 @@ defmodule PhoenixKitWeb.Live.AdminChromeQueryBudgetTest do
   started here, as core's
   supervisor starts them in production; the rest of the suite runs without
   them.
+
+  The approvals entry of the menu and its badge are drawn only while a key
+  asks for approvals (`Approvals.in_use?/0`); the `:approvals` tests make that
+  true, with a pending approval, so their reads (through
+  `Approvals.MenuCache`) are inside the budget too.
   """
   use PhoenixKitWeb.ConnCase, async: false
 
+  alias PhoenixKit.API.Approvals
   alias PhoenixKit.API.Approvals.MenuCache
   alias PhoenixKit.Settings
+  alias PhoenixKit.Test.ApiFlowHarness
   alias PhoenixKit.Users.Auth
+  alias PhoenixKit.Users.Auth.Scope
   alias PhoenixKit.Utils.Routes
 
   @event [:phoenix_kit, :test, :repo, :query]
 
-  setup %{conn: conn} do
-    start_supervised!({PhoenixKit.Cache.Registry, []})
-    start_supervised!({PhoenixKit.Cache, name: :settings})
+  setup %{conn: conn} = context do
+    # The API flow harness starts the cache registry itself.
+    if context[:approvals],
+      do: ApiFlowHarness.setup_flow(),
+      else: start_supervised!({PhoenixKit.Cache.Registry, []})
+
+    # Its own child id: the API harness starts another `PhoenixKit.Cache`.
+    start_supervised!(
+      Supervisor.child_spec({PhoenixKit.Cache, name: :settings}, id: :settings_cache)
+    )
 
     start_supervised!(
       Supervisor.child_spec({PhoenixKit.Cache, name: MenuCache.cache_name()},
@@ -119,6 +134,35 @@ defmodule PhoenixKitWeb.Live.AdminChromeQueryBudgetTest do
       html = render_click(view, "bump", %{})
       assert html =~ "Chrome Probe Renamed"
       refute html =~ "Chrome Probe Title"
+    end
+  end
+
+  describe "with approvals in use" do
+    @path "/admin/__test/admin-render-probe"
+
+    @tag :approvals
+    test "the approvals entry and its badge re-render without a query", %{conn: conn} do
+      # A key that needs approval, and one approval waiting for a decision.
+      agent = ApiFlowHarness.agent()
+
+      {:ok, _row, :created} =
+        ApiFlowHarness.queue(agent, "flowkit.delete_items", %{"ids" => ["a"]})
+
+      assert Approvals.in_use?()
+      owner = Auth.get_user_by_email("seed-owner@phoenixkit.test")
+      assert Approvals.pending_count(Scope.for_user(owner)) == 1
+
+      {:ok, view, _html} = live(conn, Routes.path(@path))
+      render_click(view, "bump", %{})
+
+      # The chrome draws the entry, with its count, on every render below.
+      approvals = ~s(a[href="#{Routes.path("/admin/approvals")}"])
+      assert has_element?(view, approvals)
+      assert view |> element(approvals) |> render() =~ ~r/>\s*1\s*</
+
+      queries = bump_queries(view, 5)
+      assert render(view) =~ "count 6"
+      assert queries == [], "5 re-renders ran #{length(queries)} queries:\n#{summary(queries)}"
     end
   end
 end
