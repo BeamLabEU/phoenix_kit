@@ -163,11 +163,23 @@ defmodule PhoenixKitWeb.Components.Core.TableRowMenuTest do
       refute LazyHTML.to_html(d) =~ "hero-check"
     end
 
-    test "the selected choice is ticked, checked and disabled" do
+    test "the selected choice is ticked and checked, focusable but inert" do
       d = choice_doc(true)
       assert attr(d, "button", "aria-checked") == ["true"]
-      assert attr(d, "button", "disabled") == [""]
+      # Not `disabled`: arrow keys and screen readers must still reach the
+      # current value. aria-disabled says it does nothing, and nothing is sent.
+      assert attr(d, "button", "disabled") == []
+      assert attr(d, "button", "aria-disabled") == ["true"]
+      assert attr(d, "button", "phx-click") == []
+      assert attr(d, "button", "phx-value-status") == []
       assert LazyHTML.to_html(d) =~ "hero-check"
+    end
+
+    test "a choice disabled without being selected stays disabled" do
+      assigns = %{}
+      d = doc(rendered_to_string(~H|<.table_row_menu_choice label="A" disabled phx-click="x" />|))
+      assert attr(d, "button", "disabled") == [""]
+      assert attr(d, "button", "aria-disabled") == []
     end
 
     test "no dot without dot_class" do
@@ -206,6 +218,17 @@ defmodule PhoenixKitWeb.Components.Core.TableRowMenuTest do
 
       assert d |> LazyHTML.query("[data-pk-submenu-list] [role=menuitemradio]") |> Enum.count() ==
                2
+
+      # Shown by hover or by `data-open` (the script's state), never by focus
+      # alone: a focused entry whose list was closed with Esc/← stays closed.
+      list_class = hd(attr(d, "[data-pk-submenu-list]", "class"))
+      assert list_class =~ "group-hover/pksub:block"
+      assert list_class =~ "group-data-[open]/pksub:block"
+      refute list_class =~ "focus"
+      # Logical sides, so a right-to-left page opens it on the left.
+      assert list_class =~ "start-full"
+      refute list_class =~ "left-full"
+      assert list_class =~ "group-data-[flip]/pksub:end-full"
 
       # The popover's UA `overflow: auto` would clip the side list.
       assert hd(attr(d, "[data-row-menu-content]", "class")) =~

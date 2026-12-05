@@ -359,9 +359,11 @@ defmodule PhoenixKitWeb.Components.Core.TableRowMenu do
   Renders an entry that opens a side list of items ("Change status ›").
 
   The list opens on hover; a click, Enter or → toggles it and focuses its
-  first enabled item, ← or Esc inside it goes back to the entry. It opens to
-  the right, or to the left when there is no room there, and closes with the
-  menu. The behaviour is a document listener next to the `RowMenu` hook in
+  first item, ← or Esc inside it goes back to the entry (with the list
+  closed: focus on the entry alone never opens it). It opens on the inline
+  end side (the right, the left on a `dir="rtl"` page, where ← and → swap),
+  or on the other side when there is no room there, and closes with the
+  menu. Opening one side list closes any other. The behaviour is a document listener next to the `RowMenu` hook in
   `phoenix_kit_admin.js`; the markup alone still opens on hover.
 
   ## Attributes
@@ -402,7 +404,7 @@ defmodule PhoenixKitWeb.Components.Core.TableRowMenu do
         <span class="flex-1">{@label}</span>
         <.icon
           name="hero-chevron-right"
-          class="w-4 h-4 shrink-0 opacity-70 group-data-[flip]/pksub:rotate-180"
+          class="w-4 h-4 shrink-0 opacity-70 rtl:-scale-x-100 group-data-[flip]/pksub:rotate-180"
         />
       </button>
       <ul
@@ -410,10 +412,10 @@ defmodule PhoenixKitWeb.Components.Core.TableRowMenu do
         aria-label={@label}
         data-pk-submenu-list
         class={[
-          "hidden absolute left-full top-0 z-10 min-w-[10rem] rounded-box bg-base-100",
+          "hidden absolute start-full top-0 z-10 min-w-[10rem] rounded-box bg-base-100",
           "border border-base-200 shadow-xl p-1",
-          "group-hover/pksub:block group-has-[:focus-visible]/pksub:block group-data-[open]/pksub:block",
-          "group-data-[flip]/pksub:left-auto group-data-[flip]/pksub:right-full",
+          "group-hover/pksub:block group-data-[open]/pksub:block",
+          "group-data-[flip]/pksub:start-auto group-data-[flip]/pksub:end-full",
           "group-data-[up]/pksub:top-auto group-data-[up]/pksub:bottom-0",
           @class
         ]}
@@ -431,7 +433,10 @@ defmodule PhoenixKitWeb.Components.Core.TableRowMenu do
   @doc """
   Renders one of several values to choose from (a status), as a
   `menuitemradio`: a coloured dot, the label, and a ✓ on the current one,
-  which is disabled and `aria-checked="true"`.
+  which is `aria-checked="true"` and `aria-disabled="true"`. The current one
+  stays focusable (not `disabled`), so arrow keys and screen readers reach
+  the value in force; it is rendered without its `phx-*` bindings and
+  `data-confirm`, and a click on it does nothing.
 
   ## Attributes
 
@@ -455,14 +460,15 @@ defmodule PhoenixKitWeb.Components.Core.TableRowMenu do
         type="button"
         role="menuitemradio"
         aria-checked={to_string(@selected)}
-        disabled={@selected or @disabled}
+        aria-disabled={@selected && "true"}
+        disabled={@disabled and not @selected}
         class={[
           "flex items-center gap-2 px-3 py-2 rounded-lg text-sm w-full text-left text-base-content",
           "hover:bg-base-200 transition-colors cursor-pointer",
-          "disabled:cursor-default disabled:hover:bg-transparent",
-          if(@disabled and not @selected, do: "disabled:opacity-50")
+          "disabled:cursor-default disabled:hover:bg-transparent disabled:opacity-50",
+          "aria-disabled:cursor-default aria-disabled:hover:bg-transparent"
         ]}
-        {@rest}
+        {choice_rest(@rest, @selected)}
       >
         <span
           :if={@dot_class}
@@ -479,6 +485,18 @@ defmodule PhoenixKitWeb.Components.Core.TableRowMenu do
   # ---------------------------------------------------------------------------
   # Private helpers
   # ---------------------------------------------------------------------------
+
+  # The current value does nothing: its event bindings are left off.
+  defp choice_rest(rest, false), do: rest
+
+  defp choice_rest(rest, true) do
+    rest
+    |> Enum.reject(fn {k, _} ->
+      k = to_string(k)
+      String.starts_with?(k, "phx-") or k == "data-confirm"
+    end)
+    |> Map.new()
+  end
 
   # Whole literal class strings, never one built by interpolating the size:
   # Tailwind's scanner only emits classes it can read verbatim in the source.

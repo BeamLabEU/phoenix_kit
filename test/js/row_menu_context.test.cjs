@@ -471,7 +471,8 @@ test("a patch while open keeps keyboard focus on the item in the same slot", () 
   const focused = [];
   const item = (name) => ({ focus: () => focused.push(name) });
   let items = [item("old-edit"), item("old-retry"), item("old-delete")];
-  menu.querySelectorAll = (sel) => (sel === "[role='menuitem']" ? items : []);
+  // Every kind of item counts (a choice is a menuitemradio).
+  menu.querySelectorAll = (sel) => (sel.includes("[role='menuitemradio']") ? items : []);
   global.document.activeElement = items[2];
 
   // "Retry" is gone, so the third slot no longer exists: focus the last one.

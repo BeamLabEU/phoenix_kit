@@ -44,12 +44,28 @@ class El {
     children.forEach((c) => this.append(c));
   }
   append(c) {
+    if (c.parentNode && c.parentNode.children) {
+      c.parentNode.children = c.parentNode.children.filter((x) => x !== c);
+    }
     c.parentNode = this;
     this.children.push(c);
     return c;
   }
   appendChild(c) {
     return this.append(c);
+  }
+  replaceChildren(...nodes) {
+    this.children.forEach((c) => (c.parentNode = null));
+    this.children = [];
+    nodes.forEach((n) => this.append(n));
+  }
+  remove() {
+    if (!this.parentNode) return;
+    this.parentNode.children = this.parentNode.children.filter((c) => c !== this);
+    this.parentNode = null;
+  }
+  get childNodes() {
+    return this.children;
   }
   matches(sel) {
     if (sel === ":popover-open") return false;
@@ -152,11 +168,23 @@ const RowMenu = global.window.PhoenixKitAdminHooks.RowMenu;
 // --- fixtures -------------------------------------------------------------
 
 // A row menu: "Edit", then "Change status ›" with three choices, the first
-// of which is the current one (disabled).
-function mountMenu() {
+// of which is the current one (focusable, aria-disabled).
+function buildSub() {
+  const toggle = new El({ role: "menuitem", "data-pk-submenu-toggle": "", "aria-expanded": "false" });
+  const published = new El({ role: "menuitemradio", "aria-checked": "true", "aria-disabled": "true" });
+  const draft = new El({ role: "menuitemradio", "aria-checked": "false" });
+  const list = new El({ role: "menu", "data-pk-submenu-list": "" }, [
+    new El({ role: "none" }, [published]),
+    new El({ role: "none" }, [draft]),
+  ]);
+  const sub = new El({ role: "none", "data-pk-submenu": "" }, [toggle, list]);
+  return { sub, toggle, list, published, draft };
+}
+
+function mountMenu(wrapperAttrs = {}) {
   const edit = new El({ role: "menuitem" });
   const toggle = new El({ role: "menuitem", "data-pk-submenu-toggle": "", "aria-expanded": "false" });
-  const published = new El({ role: "menuitemradio", "aria-checked": "true", disabled: "" });
+  const published = new El({ role: "menuitemradio", "aria-checked": "true", "aria-disabled": "true" });
   const draft = new El({ role: "menuitemradio", "aria-checked": "false" });
   const archived = new El({ role: "menuitemradio", "aria-checked": "false" });
   const list = new El({ role: "menu", "data-pk-submenu-list": "" }, [
@@ -170,13 +198,13 @@ function mountMenu() {
     sub,
   ]);
   const trigger = new El({ "data-row-menu-trigger": "" });
-  const wrapper = new El({ "data-row-menu-wrapper": "" }, [trigger, menu]);
+  const wrapper = new El(Object.assign({ "data-row-menu-wrapper": "" }, wrapperAttrs), [trigger, menu]);
   global.document.body.append(wrapper);
 
   const hook = Object.create(RowMenu);
   hook.el = wrapper;
   hook.mounted();
-  return { hook, menu, sub, toggle, list, edit, published, draft, archived };
+  return { hook, menu, sub, toggle, list, edit, published, draft, archived, wrapper };
 }
 
 function click(target) {
@@ -220,14 +248,14 @@ test("one capture-phase click listener for every row menu on the page", () => {
   assert.equal(count(), before);
 });
 
-test("a press on the entry opens the list, focuses its first enabled item, and goes no further", () => {
-  const { sub, toggle, draft } = mountMenu();
+test("a press on the entry opens the list, focuses its first item, and goes no further", () => {
+  const { sub, toggle, published } = mountMenu();
   const e = click(toggle);
   assert.equal(e.stopped, true, "the row menu's own click (which closes it) never sees the press");
   assert.equal(e.prevented, true);
   assert.ok(sub.hasAttribute("data-open"));
   assert.equal(toggle.getAttribute("aria-expanded"), "true");
-  assert.equal(focused, draft, "the current (disabled) choice is skipped");
+  assert.equal(focused, published, "the current choice is reachable (aria-disabled, not disabled)");
 
   click(toggle);
   assert.ok(!sub.hasAttribute("data-open"), "a second press closes it");
@@ -282,12 +310,12 @@ test("hovering the entry places the list before CSS shows it", () => {
 });
 
 test("→ on the entry opens the list; ← goes back to the entry", () => {
-  const { hook, sub, toggle, draft } = mountMenu();
+  const { hook, sub, toggle, published } = mountMenu();
   hook.isOpen = true;
   toggle.focus();
   assert.equal(key(hook, "ArrowRight").prevented, true);
   assert.ok(sub.hasAttribute("data-open"));
-  assert.equal(focused, draft);
+  assert.equal(focused, published);
 
   key(hook, "ArrowLeft");
   assert.ok(!sub.hasAttribute("data-open"));
@@ -305,15 +333,108 @@ test("Esc inside the list closes the list only", () => {
   hook._close();
 });
 
-test("arrow keys stay inside the open list and skip the current choice", () => {
-  const { hook, toggle, draft, archived } = mountMenu();
+test("arrow keys stay inside the open list and reach the current choice", () => {
+  const { hook, toggle, published, draft, archived } = mountMenu();
   hook.isOpen = true;
   click(toggle);
+  assert.equal(focused, published);
+  key(hook, "ArrowDown");
   assert.equal(focused, draft);
   key(hook, "ArrowDown");
   assert.equal(focused, archived);
   key(hook, "ArrowDown");
-  assert.equal(focused, draft, "wraps within the list");
+  assert.equal(focused, published, "wraps within the list");
+});
+
+test("a click on the current (aria-disabled) choice does nothing and keeps the menu open", () => {
+  const { hook, published } = mountMenu();
+  hook._open();
+  const e = click(published);
+  assert.equal(e.stopped, true);
+  assert.equal(e.prevented, true);
+  assert.equal(hook.isOpen, true);
+  hook._close();
+});
+
+test("Esc or ← leaves the list closed with focus on its entry (focus alone never reopens it)", () => {
+  const { hook, sub, toggle } = mountMenu();
+  hook._open();
+  click(toggle);
+  key(hook, "Escape");
+  docListeners.focusin.forEach((l) => l.fn({ type: "focusin", target: toggle, relatedTarget: null }));
+  assert.ok(!sub.hasAttribute("data-open"));
+  assert.equal(toggle.getAttribute("aria-expanded"), "false");
+  hook._close();
+});
+
+test("focus that Tabs into a list shown by hover marks it open", () => {
+  const { sub, draft } = mountMenu();
+  docListeners.focusin.forEach((l) => l.fn({ type: "focusin", target: draft, relatedTarget: null }));
+  assert.ok(sub.hasAttribute("data-open"));
+});
+
+test("opening one side list closes the other", () => {
+  const { hook, menu, sub, toggle } = mountMenu();
+  const second = buildSub();
+  menu.append(second.sub);
+  hook._open();
+  click(toggle);
+  assert.ok(sub.hasAttribute("data-open"));
+  click(second.toggle);
+  assert.ok(second.sub.hasAttribute("data-open"));
+  assert.ok(!sub.hasAttribute("data-open"), "the first closes");
+  assert.equal(toggle.getAttribute("aria-expanded"), "false");
+
+  // Hovering the first entry closes the second, which a press left open.
+  docListeners.mouseover.forEach((l) => l.fn({ type: "mouseover", target: toggle, relatedTarget: null }));
+  assert.ok(!second.sub.hasAttribute("data-open"));
+  hook._close();
+});
+
+test("a patch while a side list is open keeps it open and focus on the same choice", () => {
+  const { hook, wrapper, menu, toggle, draft } = mountMenu();
+  hook._open();
+  // Portaled out of the row while open (this small DOM keeps it in place).
+  global.document.body.append(menu);
+  click(toggle);
+  key(hook, "ArrowDown");
+  assert.equal(focused, draft);
+
+  // The server's copy of the menu, rendered closed.
+  const fresh = buildSub();
+  const archived = new El({ role: "menuitemradio", "aria-checked": "false" });
+  fresh.list.append(new El({ role: "none" }, [archived]));
+  const dup = new El({ "data-row-menu-content": "", role: "menu" }, [
+    new El({ role: "none" }, [new El({ role: "menuitem" })]),
+    fresh.sub,
+  ]);
+  wrapper.append(dup);
+  hook.updated();
+
+  assert.ok(fresh.sub.hasAttribute("data-open"), "the list the user is in stays open");
+  assert.equal(fresh.toggle.getAttribute("aria-expanded"), "true");
+  assert.equal(focused, fresh.draft, "a menuitemradio gets its focus back");
+  hook._close();
+});
+
+test("right-to-left: ← opens the list, → goes back, and it opens on the left", () => {
+  const { hook, sub, toggle, published } = mountMenu({ dir: "rtl" });
+  hook.isOpen = true;
+  toggle.focus();
+  assert.equal(key(hook, "ArrowRight").prevented, false, "→ is not 'in' on an RTL page");
+  assert.ok(!sub.hasAttribute("data-open"));
+  key(hook, "ArrowLeft");
+  assert.ok(sub.hasAttribute("data-open"));
+  assert.equal(focused, published);
+  assert.ok(!sub.hasAttribute("data-flip"), "room on the left: the natural side");
+  key(hook, "ArrowRight");
+  assert.ok(!sub.hasAttribute("data-open"));
+  assert.equal(focused, toggle);
+
+  // No room on the left: flips to the right.
+  sub.rect = { top: 100, bottom: 130, left: 40, right: 200 };
+  key(hook, "ArrowLeft");
+  assert.ok(sub.hasAttribute("data-flip"));
 });
 
 test("arrow keys in the menu itself skip the side list's items", () => {
