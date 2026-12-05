@@ -1,4 +1,11 @@
-## Unreleased
+## 3.11.0 - 2026-12-05
+
+No migration. On upgrade: publish or update `phoenix_kit_emails` to the release that sends its
+SQS polling through `PhoenixKit.AWS.Request` (BeamLabEU/phoenix_kit_emails#64) together with this
+one, because an SES connection can now be saved in regions where ExAws has no SQS endpoint and an
+older emails poller raises there. `mix deps.update leaf fresco etcher tessera` now moves those
+libraries on their own; their requirements are open to the end of 0.x. A link to
+`/admin/settings` now opens the Settings overview, not General.
 
 ### Added
 
@@ -18,6 +25,64 @@
   on any page whose `page_section_path` is `/admin/settings`, a module's included; a page sets
   nothing for it.
 
+- **Amazon SES works in every SES region (#1088).** SES, SQS, SNS and STS requests go through the
+  new `PhoenixKit.AWS.Request` (`config/2`, `request/2` for `:ses`, `:sqs`, `:sns`, `:sts` and
+  `:iam`), which builds the endpoint and signing region itself when ExAws's own table lacks the
+  region (Zurich, Osaka, Jakarta, Malaysia, Calgary, Spain, Israel, Mexico and others), keeps
+  ExAws's config where it has one (China keeps `.amazonaws.com.cn`), picks the IAM endpoint by
+  partition, and keeps a typed key pair even on a host with an instance role. The connection
+  check and Setup Infrastructure worked in none of those regions before. `PhoenixKit.AWS.SESRegions`
+  lists the regions with the SES API; `config :phoenix_kit, :ses_extra_regions` adds the host's own.
+- **The SES region is picked from a list and checked with the key (#1089).** The `aws_region` of
+  an Amazon SES connection is a required select (a saved region not in the list is offered as
+  "<code> (saved)"), checked on the server at Create and Save. **Check regions** tries the typed
+  key in every region and shows production, sandbox, paused, under review, not enabled, denied or
+  no answer, with the verified domains; one check at a time per person, and it never saves.
+  `PhoenixKit.AWS.SESAccount`, `SESRegionProbe` and `KeyPair` read an account in any region. The
+  SES policies gain `ses:GetAccount` and `ses:ListEmailIdentities`.
+- **SES setup instructions as tabs, starting from the region (#1090).** Both connection forms
+  render `IntegrationsUI.setup_instructions/1`; an instruction section may carry `ways:` instead
+  of `steps:` (shown as daisyUI radio tabs, filtered by scope in `Providers.instructions_for/2`).
+  The first way is an AWS CloudShell script (`PhoenixKit.AWS.SetupScript`) that creates the IAM
+  user with exactly the policy the module needs; the other is the console by hand.
+- **One-click SES setup with a temporary admin key (#1091), system connections only.** Paste a
+  temporary key that can manage IAM (an `ASIA…` key takes its session token), press one button,
+  and the site creates the IAM user, its policy and its access key, saves the connection and
+  deletes the admin key (`PhoenixKit.AWS.IAMProvisioner`). A root key and a key outside the
+  commercial partition are refused, and the admin secret is kept out of the log.
+- **Duplicate in the media browser (#1079, #1086):** a link to the same file in another folder,
+  nothing copied. `MediaBrowser` takes `allow_link` (default `false`; never in a picker); the
+  Media page offers it with `config :phoenix_kit, media_allow_link: true`, except to a viewer
+  limited to their own files. The Move / Duplicate dialog is a `<.resizable_modal>` with an empty
+  state, focus on Cancel, and an error flash when a move or link is refused while it is open.
+- **The media browser has the admin lists' footer and a page size that fits the screen (#1084).**
+  25, 50, 100 or Auto, kept per person (`"media"."page_size"` in the view preferences; the
+  measured Auto size is never saved, it rides in the URL as `per_page` so a reload shows the same
+  files). `pagination_bar` gains `ends` (first and last page) and an events mode for a
+  LiveComponent.
+- **The media viewer window resizes by its edges and corners (#1085)** from a 64rem viewport, its
+  size kept per browser and per orientation; a double click on a grip resets it. `PkResizable`
+  gains the opt-in attributes it needs.
+- **Leaving a dialog with unsaved data can ask first (#1080).** `<.modal close_guard={:ask}>` (and
+  `<.resizable_modal>`) answers Escape or a backdrop click on unsaved data with "Stay" / "Close
+  without saving"; the default stays `:confirm`. `<.close_ask>` is public for a hand-written
+  `PkDialog`, and `<.confirm_modal>` gains `keep_in_dom`, `actions_class`, `on_confirm` /
+  `on_cancel` for a browser-only confirm. The media viewers use it (#1087): unsaved details, a
+  comment draft or a staged file asks before close, the arrows, swipe, "Edit image" and the
+  folds; a successful save no longer warns.
+- **Paste to upload.** Files on the clipboard (a screenshot, a copied picture, files copied in the
+  file manager) upload with Ctrl+V wherever they could be dropped: any `phx-drop-target` and the
+  media browser's listing. With a dialog open only a zone inside it takes the paste; a paste into
+  an editor or a text field stays there.
+- **Cron entries written for a switched-off module are marked (#1076).** `mix phoenix_kit.update`
+  and `install` still add them, now with a comment line above naming the worker and saying the
+  job is expected to do nothing until the module is enabled, and the task output lists them.
+- `PhoenixKitWeb.CSP.stamp_styles/2` puts the page's style nonce on the `<style>` elements of an
+  HTML document shown in an `<iframe srcdoc>` (#1072).
+- **The bucket pages follow running jobs.** The Buckets tab of Media settings and a bucket's own
+  page read their totals and contents again while a storage job runs (debounced) and every 30
+  seconds otherwise.
+
 ### Changed
 
 - **The General settings page moved to `/admin/settings/general`.** A link to one of its tabs at
@@ -25,6 +90,55 @@
   opens the overview for everyone who sees it, instead of the first settings page they may open;
   the overview is gated by the same rule that shows the entry. `Auth.settings_landing_path/1`,
   which sent a visitor refused General to another settings page, is gone with the case it handled.
+- **Leaf, Fresco, Etcher and Tessera are open to the end of 0.x (#1077, #1083):** leaf
+  `>= 0.13.7 and < 1.0.0` (older lines still admitted), fresco `>= 0.17.1`, tessera `>= 0.3.13`,
+  etcher `>= 0.29.4`, each `< 1.0.0`. A new release reaches a host through `mix deps.update`
+  alone; the floors still move by hand when a fix must reach every host.
+- **Membership of an organization through `users.organization_uuid` is authorized (#1078).**
+  `Auth.set_organization/3`, `remove_from_organization/2`, `change_account_type/3` (when it writes
+  or drops the tie), `Invitations.create_invitation/4` and `PersonOrganizations.attach/4`,
+  `detach/4` and the new `remove_member/3` (drops only that company's tie) take `actor:`, the
+  session's `ManagedOrganizations.Actor`, and require an Owner or Admin acting for themselves;
+  the admin pages pass it. Before, the `users` permission alone was enough. A member invitation
+  needs an Owner or Admin as inviter when it is made and when it is accepted; acceptance takes a
+  confirmed address (or, where confirmation is off, an account older than the invitation or one
+  holding its token) and re-reads the invitee and invitation under lock. The admin user form no
+  longer changes the editor's own email.
+- **Tailwind's `hover:` works on an iPad with a trackpad or a mouse (#1082).** The stylesheet the
+  `:phoenix_kit_css_sources` compiler writes redefines the variant on `(any-hover: hover)`, for
+  the host's whole stylesheet; phones still get no hover. `config :phoenix_kit,
+  css_hover_variant: false` keeps Tailwind's own.
+- The sitemap shown in a browser (the HTML sitemap and the four XSL styles) links CSS files served
+  from `priv/static/assets` instead of inline styles, so a nonce Content-Security-Policy no longer
+  strips them (#1073).
+- `Integrations.Providers.all/0` and `used_by_modules/0` are cached per language, so a provider's
+  name and instructions are no longer shown in the language of whoever asked first.
+
+### Removed
+
+- **`<.aws_region_select>`** (`PhoenixKitWeb.Components.Core.AWSRegionSelect`): unused in core and
+  in the modules since the SES connection's region became a select of the provider (#1089).
+- The opt-in CDN fallback of the vendored libraries (`config :phoenix_kit, library_cdn_fallback:`)
+  (#1077). The setting is ignored, with a warning.
+
+### Fixed
+
+- E-mail previews (Email preview, Notification messages) keep their `<style>` under a nonce
+  Content-Security-Policy (#1072), and the audio waveform keeps its shadow-root style
+  (`cspNonce`, #1075).
+- The account menu's language submenu accepts a press with an iPad trackpad in Safari (#1081).
+- A failed settings read no longer marks an enabled module's cron entry as switched off.
+- An OAuth client whose name is written with combining marks gets its connection again under
+  Ecto 3.15, which counts `validate_length/3` in code points by default: an API key's name is
+  counted in characters as a person counts them on every Ecto version.
+- The modal's Escape handling for inline LiveView edits, uncast uuids in the media browser's
+  selection, and a dead-end flash after a refused invitation cancel.
+
+### i18n
+
+- New strings are in all nine catalogues: the Settings overview and its section switcher, the SES
+  region select, Check regions, the setup tabs and the temporary admin key, Duplicate and the
+  folder dialog, the media browser footer and page size, and the close-guard question.
 
 ## 3.10.0 - 2026-11-28
 

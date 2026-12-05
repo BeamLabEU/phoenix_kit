@@ -305,7 +305,10 @@ defmodule PhoenixKit.API.Keys do
       :expires_at
     ])
     |> Ecto.Changeset.validate_required([:name])
-    |> Ecto.Changeset.validate_length(:name, max: @max_name_length)
+    # Characters as a person counts them, as `Clients.cut_name/2` cuts an OAuth client's name
+    # (the column's 160 code points are its limit, not this one's). Spelled out: Ecto 3.15
+    # counts code points by default, 3.14 graphemes, and a host may resolve either.
+    |> Ecto.Changeset.validate_length(:name, max: @max_name_length, count: :graphemes)
     |> drop_nil_changes([:scopes, :allowed_ips, :requires_approval])
     |> normalize_scopes()
     |> normalize_allowed_ips()
