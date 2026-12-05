@@ -81,21 +81,27 @@ and all of `test/phoenix_kit_web/components`: 2100 tests and 14 doctests, 0 fail
   `phoenix_kit_open_graph` use `MediaBrowser.Embed`, which carries `per_page` and `replace`.
 - **The first 50 folders.** A selection, Select all and the box select see only the folders shown.
   A new folder that the cap would hide brings them all.
-- **Translations.** No fuzzy entry in any of the ten catalogues. "Per page", "Show all folders",
-  "Albums" and the `of a total` plural are translated in all nine languages.
+- **Translations.** "Per page", "Show all folders", "Albums" and the `of a total` plural are
+  translated in all nine languages.
 
-## Seen on the way, not from this PR
+## Seen on the way, not from this PR (fixed in a follow-up commit)
 
-`mix gettext.extract --check-up-to-date` fails at this head. A fresh extract differs from the
-committed templates in three ways, none of them this PR's strings:
+`mix gettext.extract --check-up-to-date` failed at this head. A fresh extract and merge differed
+from the committed catalogues in these ways, none of them this PR's strings:
 
 - the source line numbers, throughout;
-- `"files"` is still in `default.pot`; the Gemini round (`de974cc75`) removed its last use in
+- `"files"` was still in the catalogues; the Gemini round (`de974cc75`) removed its last use in
   the Albums view;
-- two strings added on 2026-11-26 are in no catalogue and so show in English in every language:
-  "This browser could not save the edited photo. Upload the original, or remove it."
-  (`file_upload.ex`, `d2521e919`) and "This site has no owner yet, so sign-up is closed. …"
-  (`auth.ex`, `magic_link_registration_request.ex`, `6364fe9e9`).
+- four strings were in no catalogue and so showed in English in every language: "This browser
+  could not save the edited photo. Upload the original, or remove it." (`file_upload.ex`,
+  `d2521e919`), "This site has no owner yet, so sign-up is closed. …" in both domains
+  (`auth.ex`, `magic_link_registration_request.ex`, `6364fe9e9`) and "Registration could not be
+  completed. Please try again." (`auth.ex`);
+- the four language-switcher strings of Settings → Authorization were translated in de, fr and
+  ru only;
+- "You are signed in as %{email}." carried a `fuzzy` flag in every catalogue. Its translations
+  were right; only the flag was stale.
 
-Not fixed here: it needs the extract and merge round trip and eighteen translations, which is a
-change of its own.
+All of it is fixed after this review: the round trip was run, the strings were translated by
+hand in the nine languages, and the flags were cleared. A second merge changes nothing and the
+check passes.

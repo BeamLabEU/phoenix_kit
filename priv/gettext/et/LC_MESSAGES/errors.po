@@ -121,100 +121,110 @@ msgstr "peab olema suurem või võrdne %{number}"
 msgid "must be equal to %{number}"
 msgstr "peab olema võrdne %{number}"
 
-#: lib/phoenix_kit/users/auth/user.ex:480
-#: lib/phoenix_kit/users/auth/user.ex:671
+#: lib/phoenix_kit/users/auth/user.ex:483
+#: lib/phoenix_kit/users/auth/user.ex:674
 #, elixir-autogen, elixir-format
 msgid "cannot be changed for a managed organization"
 msgstr "ei saa hallatava organisatsiooni puhul muuta"
 
-#: lib/phoenix_kit/users/auth/user.ex:763
+#: lib/phoenix_kit/users/auth/user.ex:766
 #, elixir-autogen, elixir-format
 msgid "cannot reference self"
 msgstr "ei saa viidata iseendale"
 
-#: lib/phoenix_kit/users/auth/user.ex:448
+#: lib/phoenix_kit/users/auth/user.ex:451
 #, elixir-autogen, elixir-format
 msgid "did not change"
 msgstr "ei muutunud"
 
-#: lib/phoenix_kit/users/auth/user.ex:468
+#: lib/phoenix_kit/users/auth/user.ex:471
 #, elixir-autogen, elixir-format
 msgid "does not match password"
 msgstr "ei ühti parooliga"
 
-#: lib/phoenix_kit/users/auth/user.ex:568
+#: lib/phoenix_kit/users/auth/user.ex:571
 #, elixir-autogen, elixir-format
 msgid "is not valid"
 msgstr "ei ole kehtiv"
 
-#: lib/phoenix_kit/users/auth/user.ex:1247
+#: lib/phoenix_kit/users/auth/user.ex:1358
 #, elixir-autogen, elixir-format
 msgid "must be a timezone identifier"
 msgstr "peab olema ajavööndi identifikaator"
 
-#: lib/phoenix_kit/users/auth/user.ex:1265
+#: lib/phoenix_kit/users/auth/user.ex:1376
 #, elixir-autogen, elixir-format
 msgid "must be a timezone identifier like Europe/Warsaw"
 msgstr "peab olema ajavööndi identifikaator, näiteks Europe/Warsaw"
 
-#: lib/phoenix_kit/users/auth/user.ex:1199
+#: lib/phoenix_kit/users/auth/user.ex:1310
 #, elixir-autogen, elixir-format
 msgid "must be a valid country code"
 msgstr "peab olema kehtiv riigikood"
 
-#: lib/phoenix_kit/users/auth/user.ex:300
+#: lib/phoenix_kit/users/auth/user.ex:303
 #, elixir-autogen, elixir-format
 msgid "must be a valid email address"
 msgstr "peab olema kehtiv e-posti aadress"
 
-#: lib/phoenix_kit/users/auth/user.ex:700
-#: lib/phoenix_kit/users/auth/user.ex:1289
+#: lib/phoenix_kit/users/auth/user.ex:703
+#: lib/phoenix_kit/users/auth/user.ex:1400
 #, elixir-autogen, elixir-format
 msgid "must be a valid map"
 msgstr "peab olema kehtiv map"
 
-#: lib/phoenix_kit/users/auth/user.ex:581
+#: lib/phoenix_kit/users/auth/user.ex:584
 #, elixir-autogen, elixir-format
 msgid "must be different from current password"
 msgstr "peab erinema praegusest paroolist"
 
-#: lib/phoenix_kit/users/auth/user.ex:389
+#: lib/phoenix_kit/users/auth/user.ex:392
 #, elixir-autogen, elixir-format
 msgid "must contain at least one digit"
 msgstr "peab sisaldama vähemalt ühte numbrit"
 
-#: lib/phoenix_kit/users/auth/user.ex:380
+#: lib/phoenix_kit/users/auth/user.ex:383
 #, elixir-autogen, elixir-format
 msgid "must contain at least one lowercase character"
 msgstr "peab sisaldama vähemalt ühte väiketähte"
 
-#: lib/phoenix_kit/users/auth/user.ex:371
+#: lib/phoenix_kit/users/auth/user.ex:374
 #, elixir-autogen, elixir-format
 msgid "must contain at least one uppercase character"
 msgstr "peab sisaldama vähemalt ühte suurtähte"
 
-#: lib/phoenix_kit/users/auth/user.ex:254
-#: lib/phoenix_kit/users/auth/user.ex:314
+#: lib/phoenix_kit/users/auth/user.ex:257
+#: lib/phoenix_kit/users/auth/user.ex:317
 #, elixir-autogen, elixir-format
 msgid "must have the @ sign and no spaces"
 msgstr "peab sisaldama @-märki ja mitte sisaldama tühikuid"
 
-#: lib/phoenix_kit/users/auth/user.ex:1012
+#: lib/phoenix_kit/users/auth/user.ex:1015
 #, elixir-autogen, elixir-format
 msgid "must start with a letter and contain only letters, numbers, and underscores"
 msgstr "peab algama tähega ja sisaldama ainult tähti, numbreid ja alakriipse"
 
-#: lib/phoenix_kit/users/auth.ex:518
+#: lib/phoenix_kit/users/auth.ex:536
 #, elixir-autogen, elixir-format
 msgid "This email domain cannot receive mail. Please check the address."
 msgstr "See e-posti domeen ei saa kirju vastu võtta. Palun kontrollige aadressi."
 
-#: lib/phoenix_kit/users/auth.ex:529
+#: lib/phoenix_kit/users/auth.ex:547
 #, elixir-autogen, elixir-format
 msgid "Too many registration attempts. Please try again later."
 msgstr "Liiga palju registreerimiskatseid. Palun proovige hiljem uuesti."
 
-#: lib/phoenix_kit/users/auth.ex:2216
+#: lib/phoenix_kit/users/auth.ex:2417
 #, elixir-autogen, elixir-format
 msgid "The API keys and connections of this account could not be ended, so the password was not changed. Please try again."
 msgstr "Selle konto API-võtmeid ja ühendusi ei õnnestunud lõpetada, seetõttu parooli ei muudetud. Palun proovige uuesti."
+
+#: lib/phoenix_kit/users/auth.ex:715
+#, elixir-autogen, elixir-format
+msgid "Registration could not be completed. Please try again."
+msgstr "Registreerimist ei õnnestunud lõpule viia. Palun proovige uuesti."
+
+#: lib/phoenix_kit/users/auth.ex:555
+#, elixir-autogen, elixir-format
+msgid "This site has no owner yet, so sign-up is closed. Its operator creates the owner with the setup link printed in the server log, or with mix phoenix_kit.create_owner."
+msgstr "Sellel saidil pole veel omanikku, seega on registreerimine suletud. Saidi haldaja loob omaniku serveri logisse väljastatud seadistuslingi abil või käsuga mix phoenix_kit.create_owner."

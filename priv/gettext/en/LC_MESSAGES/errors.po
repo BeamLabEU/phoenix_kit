@@ -111,100 +111,110 @@ msgstr ""
 msgid "must be equal to %{number}"
 msgstr ""
 
-#: lib/phoenix_kit/users/auth/user.ex:480
-#: lib/phoenix_kit/users/auth/user.ex:671
+#: lib/phoenix_kit/users/auth/user.ex:483
+#: lib/phoenix_kit/users/auth/user.ex:674
 #, elixir-autogen, elixir-format
 msgid "cannot be changed for a managed organization"
 msgstr ""
 
-#: lib/phoenix_kit/users/auth/user.ex:763
+#: lib/phoenix_kit/users/auth/user.ex:766
 #, elixir-autogen, elixir-format
 msgid "cannot reference self"
 msgstr ""
 
-#: lib/phoenix_kit/users/auth/user.ex:448
+#: lib/phoenix_kit/users/auth/user.ex:451
 #, elixir-autogen, elixir-format
 msgid "did not change"
 msgstr ""
 
-#: lib/phoenix_kit/users/auth/user.ex:468
+#: lib/phoenix_kit/users/auth/user.ex:471
 #, elixir-autogen, elixir-format
 msgid "does not match password"
 msgstr ""
 
-#: lib/phoenix_kit/users/auth/user.ex:568
+#: lib/phoenix_kit/users/auth/user.ex:571
 #, elixir-autogen, elixir-format
 msgid "is not valid"
 msgstr ""
 
-#: lib/phoenix_kit/users/auth/user.ex:1247
+#: lib/phoenix_kit/users/auth/user.ex:1358
 #, elixir-autogen, elixir-format
 msgid "must be a timezone identifier"
 msgstr ""
 
-#: lib/phoenix_kit/users/auth/user.ex:1265
+#: lib/phoenix_kit/users/auth/user.ex:1376
 #, elixir-autogen, elixir-format
 msgid "must be a timezone identifier like Europe/Warsaw"
 msgstr ""
 
-#: lib/phoenix_kit/users/auth/user.ex:1199
+#: lib/phoenix_kit/users/auth/user.ex:1310
 #, elixir-autogen, elixir-format
 msgid "must be a valid country code"
 msgstr ""
 
-#: lib/phoenix_kit/users/auth/user.ex:300
+#: lib/phoenix_kit/users/auth/user.ex:303
 #, elixir-autogen, elixir-format
 msgid "must be a valid email address"
 msgstr ""
 
-#: lib/phoenix_kit/users/auth/user.ex:700
-#: lib/phoenix_kit/users/auth/user.ex:1289
+#: lib/phoenix_kit/users/auth/user.ex:703
+#: lib/phoenix_kit/users/auth/user.ex:1400
 #, elixir-autogen, elixir-format
 msgid "must be a valid map"
 msgstr ""
 
-#: lib/phoenix_kit/users/auth/user.ex:581
+#: lib/phoenix_kit/users/auth/user.ex:584
 #, elixir-autogen, elixir-format
 msgid "must be different from current password"
 msgstr ""
 
-#: lib/phoenix_kit/users/auth/user.ex:389
+#: lib/phoenix_kit/users/auth/user.ex:392
 #, elixir-autogen, elixir-format
 msgid "must contain at least one digit"
 msgstr ""
 
-#: lib/phoenix_kit/users/auth/user.ex:380
+#: lib/phoenix_kit/users/auth/user.ex:383
 #, elixir-autogen, elixir-format
 msgid "must contain at least one lowercase character"
 msgstr ""
 
-#: lib/phoenix_kit/users/auth/user.ex:371
+#: lib/phoenix_kit/users/auth/user.ex:374
 #, elixir-autogen, elixir-format
 msgid "must contain at least one uppercase character"
 msgstr ""
 
-#: lib/phoenix_kit/users/auth/user.ex:254
-#: lib/phoenix_kit/users/auth/user.ex:314
+#: lib/phoenix_kit/users/auth/user.ex:257
+#: lib/phoenix_kit/users/auth/user.ex:317
 #, elixir-autogen, elixir-format
 msgid "must have the @ sign and no spaces"
 msgstr ""
 
-#: lib/phoenix_kit/users/auth/user.ex:1012
+#: lib/phoenix_kit/users/auth/user.ex:1015
 #, elixir-autogen, elixir-format
 msgid "must start with a letter and contain only letters, numbers, and underscores"
 msgstr ""
 
-#: lib/phoenix_kit/users/auth.ex:518
+#: lib/phoenix_kit/users/auth.ex:536
 #, elixir-autogen, elixir-format
 msgid "This email domain cannot receive mail. Please check the address."
 msgstr ""
 
-#: lib/phoenix_kit/users/auth.ex:529
+#: lib/phoenix_kit/users/auth.ex:547
 #, elixir-autogen, elixir-format
 msgid "Too many registration attempts. Please try again later."
 msgstr ""
 
-#: lib/phoenix_kit/users/auth.ex:2216
+#: lib/phoenix_kit/users/auth.ex:2417
 #, elixir-autogen, elixir-format
 msgid "The API keys and connections of this account could not be ended, so the password was not changed. Please try again."
+msgstr ""
+
+#: lib/phoenix_kit/users/auth.ex:715
+#, elixir-autogen, elixir-format
+msgid "Registration could not be completed. Please try again."
+msgstr ""
+
+#: lib/phoenix_kit/users/auth.ex:555
+#, elixir-autogen, elixir-format
+msgid "This site has no owner yet, so sign-up is closed. Its operator creates the owner with the setup link printed in the server log, or with mix phoenix_kit.create_owner."
 msgstr ""

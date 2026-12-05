@@ -107,9 +107,10 @@ browser, and never run against real AWS: what AWS answers was canned.
 - **For the CHANGELOG entry:** `PhoenixKitWeb.Components.Core.AWSRegionSelect` and its import are
   removed, which breaks a host that calls `<.aws_region_select>`. No caller in core or in the
   sibling packages.
-- **`mix gettext.extract --check-up-to-date`** fails in the PR's worktree. It fails the same way
-  on the current tree without the PR (stale line numbers and two older strings; see the #1084
-  review), so it is not this PR's doing. Run the round trip when it lands.
+- **`mix gettext.extract --check-up-to-date`** fails in the PR's worktree. At review time it
+  failed the same way on `main` without the PR (stale line numbers and older strings; see the
+  #1084 review), so it was not this PR's doing. `main` is clean again since; run the round trip
+  when this lands.
 
 ## Checked, fine
 

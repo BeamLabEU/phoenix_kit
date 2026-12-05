@@ -11,37 +11,37 @@ msgstr ""
 "Language: en\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: lib/phoenix_kit/users/invitations.ex:377
+#: lib/phoenix_kit/users/invitations.ex:517
 #, elixir-autogen, elixir-format
 msgid "A pending invitation already exists for this email"
 msgstr ""
 
-#: lib/phoenix_kit/users/invitations.ex:363
+#: lib/phoenix_kit/users/invitations.ex:503
 #, elixir-autogen, elixir-format
 msgid "This user already belongs to an organization"
 msgstr ""
 
-#: lib/phoenix_kit/users/auth.ex:1471
+#: lib/phoenix_kit/users/auth.ex:1672
 #, elixir-autogen, elixir-format
 msgid "cannot change to person while organization has members"
 msgstr ""
 
-#: lib/phoenix_kit/users/auth.ex:1451
+#: lib/phoenix_kit/users/auth.ex:1652
 #, elixir-autogen, elixir-format
 msgid "cannot reference self"
 msgstr ""
 
-#: lib/phoenix_kit/users/auth.ex:1459
+#: lib/phoenix_kit/users/auth.ex:1660
 #, elixir-autogen, elixir-format
 msgid "only person accounts can join an organization"
 msgstr ""
 
-#: lib/phoenix_kit/users/auth.ex:1446
+#: lib/phoenix_kit/users/auth.ex:1647
 #, elixir-autogen, elixir-format
 msgid "organization not found"
 msgstr ""
 
-#: lib/phoenix_kit/users/auth.ex:1445
+#: lib/phoenix_kit/users/auth.ex:1646
 #, elixir-autogen, elixir-format
 msgid "target user is not an organization"
 msgstr ""
