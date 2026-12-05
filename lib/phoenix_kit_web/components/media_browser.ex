@@ -594,6 +594,10 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
   # render fully collapsed and then jump to its open positions.
   @media_expanded_folders_key "media_expanded_folders"
   @media_sidebar_collapsed_key "media_sidebar_collapsed"
+  @media_sidebar_width_key "media_sidebar_width"
+  # What the folder pane's edge can be dragged to (px); the grip in
+  # `FolderExplorer` carries the same bounds.
+  @sidebar_width_range 160..560
 
   # ──────────────────────────────────────────────────────────────
   # Lifecycle
@@ -2663,6 +2667,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
         load_user_sidebar_collapsed(socket.assigns[:phoenix_kit_current_user])
     )
     |> assign(:sidebar_rev, 0)
+    |> assign(:sidebar_width, load_sidebar_width(socket))
     |> assign(
       :expanded_folders,
       if(socket.assigns.picker,
@@ -4232,6 +4237,13 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
 
   def handle_event("toggle_sidebar", _params, socket) do
     socket = assign(socket, :sidebar_collapsed, !socket.assigns.sidebar_collapsed)
+    {:noreply, persist_tree_state(socket)}
+  end
+
+  # The folder pane's edge was dragged (or double-clicked: "0", back to the
+  # default). A view preference like the collapse, kept with it.
+  def handle_event("set_sidebar_width", params, socket) do
+    socket = assign(socket, :sidebar_width, sidebar_width(params["width"]))
     {:noreply, persist_tree_state(socket)}
   end
 
@@ -7523,11 +7535,39 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
     end
   end
 
+  defp put_or_drop(map, key, nil), do: Map.delete(map, key)
+  defp put_or_drop(map, key, value), do: Map.put(map, key, value)
+
   defp load_user_sidebar_collapsed(%{} = user) do
     Auth.get_user_field(user, @media_sidebar_collapsed_key) == true
   end
 
   defp load_user_sidebar_collapsed(_), do: false
+
+  # A picker's pane is not one to drag, and reads no saved width.
+  defp load_sidebar_width(%{assigns: %{picker: true}}), do: nil
+
+  defp load_sidebar_width(%{assigns: %{phoenix_kit_current_user: %{} = user}}) do
+    sidebar_width(Auth.get_user_field(user, @media_sidebar_width_key))
+  end
+
+  defp load_sidebar_width(_socket), do: nil
+
+  # A width the pane may have, or nil for the default. Anything else (a
+  # forged value, "0" from a double click) is the default; one outside the
+  # range is brought into it.
+  defp sidebar_width(value) when is_integer(value) and value > 0 do
+    value |> max(@sidebar_width_range.first) |> min(@sidebar_width_range.last)
+  end
+
+  defp sidebar_width(value) when is_binary(value) do
+    case Integer.parse(value) do
+      {int, ""} -> sidebar_width(int)
+      _ -> nil
+    end
+  end
+
+  defp sidebar_width(_), do: nil
 
   # Write the current tree state into the user's custom_fields and re-assign the
   # updated user, mirroring `persist_user_view_mode/2`. We re-read the user fresh
@@ -7549,6 +7589,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
             MapSet.to_list(socket.assigns.expanded_folders)
           )
           |> Map.put(@media_sidebar_collapsed_key, socket.assigns.sidebar_collapsed)
+          |> put_or_drop(@media_sidebar_width_key, socket.assigns[:sidebar_width])
 
         # Internal sidebar state — not an admin-managed custom field.
         case Auth.update_user_custom_fields(fresh, merged, ensure_definitions: false) do

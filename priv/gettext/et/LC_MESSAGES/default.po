@@ -6281,6 +6281,11 @@ msgstr "Tühjenda"
 msgid "Collapse sidebar"
 msgstr "Sulge külgriba"
 
+#: lib/phoenix_kit_web/components/folder_explorer.ex
+#, elixir-autogen, elixir-format
+msgid "Drag to resize, double-click to reset"
+msgstr "Laiuse muutmiseks lohista, topeltklõps taastab"
+
 #: lib/phoenix_kit_web/components/media_browser/grid_view.html.heex:170
 #: lib/phoenix_kit_web/components/media_browser/list_view.html.heex:284
 #, elixir-autogen, elixir-format

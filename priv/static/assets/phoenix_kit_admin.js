@@ -1451,6 +1451,9 @@
       self._hide = function() {
         self._stepping = false;
         el.style.display = "none";
+        // Only open while it shows (see the markup): a hidden `.modal-open`
+        // still counts as an open dialog to daisyUI's page rules.
+        el.classList.remove("modal-open");
         const img = el.querySelector("img");
         if (img) {
           img.removeAttribute("src");
@@ -1551,6 +1554,7 @@
         // box before the rotated-image fit reads it.
         shown.style.width = "";
         shown.style.height = "";
+        el.classList.add("modal-open");
         el.style.display = "";
 
         const resizable = window.PhoenixKitInternals && window.PhoenixKitInternals.resizable;
@@ -5722,6 +5726,64 @@
     window.addEventListener("pointercancel", onCancel, true);
     window.addEventListener("keydown", onKey, true);
   }
+
+  // The folder pane's edge, dragged to set its width (`FolderExplorer`,
+  // `resizable`). The grip (`data-pk-pane-grip`) is the pane's child; the
+  // width in hand is `--pk-pane-w` on the wrapper (`data-pk-pane`, whose
+  // `style` LiveView is told to leave alone), which the pane's own width
+  // reads. On release the grip's `data-save` (a `JS.push`) tells the server,
+  // which keeps it and renders it from then on; a double click sends 0, "the
+  // default again". On the document, like the box select: the grip is one
+  // element among a tree's worth of rows that have nothing to do with it.
+  function savePaneWidth(grip, width) {
+    var js = grip.getAttribute("data-save");
+    var socket = window.liveSocket;
+    if (!js || !socket || typeof socket.execJS !== "function") return;
+    grip.setAttribute("phx-value-width", String(width));
+    socket.execJS(grip, js);
+  }
+
+  document.addEventListener("pointerdown", function(e) {
+    var grip = e.target && e.target.closest && e.target.closest("[data-pk-pane-grip]");
+    if (!grip || (e.button != null && e.button !== 0)) return;
+    var pane = grip.parentElement;
+    var holder = grip.closest("[data-pk-pane]");
+    if (!pane || !holder) return;
+    e.preventDefault();
+    var min = parseInt(grip.getAttribute("data-min"), 10) || 160;
+    var max = Math.min(parseInt(grip.getAttribute("data-max"), 10) || 560, Math.round(window.innerWidth / 2));
+    var startX = e.clientX;
+    var startW = Math.round(pane.getBoundingClientRect().width);
+    var width = startW;
+    function onMove(ev) {
+      var w = Math.round(Math.max(min, Math.min(max, startW + ev.clientX - startX)));
+      if (w === width) return;
+      width = w;
+      holder.style.setProperty("--pk-pane-w", w + "px");
+    }
+    function onEnd(ev) {
+      window.removeEventListener("pointermove", onMove, true);
+      window.removeEventListener("pointerup", onEnd, true);
+      window.removeEventListener("pointercancel", onEnd, true);
+      if (width === startW) return;
+      if (ev.type === "pointercancel") {
+        holder.style.removeProperty("--pk-pane-w");
+        return;
+      }
+      savePaneWidth(grip, width);
+    }
+    window.addEventListener("pointermove", onMove, true);
+    window.addEventListener("pointerup", onEnd, true);
+    window.addEventListener("pointercancel", onEnd, true);
+  }, true);
+
+  document.addEventListener("dblclick", function(e) {
+    var grip = e.target && e.target.closest && e.target.closest("[data-pk-pane-grip]");
+    var holder = grip && grip.closest("[data-pk-pane]");
+    if (!holder) return;
+    holder.style.removeProperty("--pk-pane-w");
+    savePaneWidth(grip, 0);
+  }, true);
 
   document.addEventListener("pointerdown", function(e) {
     var root = e.target && e.target.closest && e.target.closest('[phx-hook="MediaDragDrop"]');

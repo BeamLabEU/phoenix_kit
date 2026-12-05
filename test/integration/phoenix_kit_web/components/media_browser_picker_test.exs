@@ -668,12 +668,16 @@ defmodule PhoenixKitWeb.Components.MediaBrowserPickerTest do
 
       hook(view, "toggle_folder_expand", %{"folder-uuid" => sub.uuid})
       hook(view, "toggle_sidebar")
+      hook(view, "set_sidebar_width", %{"width" => "300"})
       capture_log(fn -> hook(view, "set_view_mode", %{"mode" => "stacks"}) end)
 
       fields = Auth.get_user(ctx.user.uuid).custom_fields || %{}
       refute Map.has_key?(fields, "media_view_mode")
       refute Map.has_key?(fields, "media_expanded_folders")
       refute Map.has_key?(fields, "media_sidebar_collapsed")
+      refute Map.has_key?(fields, "media_sidebar_width")
+      # Nor is its pane's edge one to drag.
+      refute has_element?(view, "#pick [data-pk-pane-grip]")
     end
 
     test "no bulk-select controls, no box select; a tile click opens no viewer",

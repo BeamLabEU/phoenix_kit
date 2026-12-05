@@ -146,10 +146,44 @@
          longer paint over the mobile drawer/navbar. Modals live outside this
          card and are unaffected. --%>
     <div class={["card bg-base-100 shadow-xl isolate", @fill_height && "flex-1 min-h-0"]}>
+      <%!-- Filling the page, the card has no gutter of its own: the page
+           around it is already the admin's, and a second ring of padding left
+           an empty strip beside the admin menu, between the folders and the
+           files, and down the right. The folder pane and the files column pad
+           themselves instead (`flush` below). --%>
       <div class={[
-        "card-body p-2 sm:p-4 flex flex-row gap-0 overflow-hidden",
-        if(@fill_height, do: "flex-1 min-h-0", else: "h-[72vh] max-h-[48rem] min-h-[24rem]")
+        "card-body flex flex-row gap-0 overflow-hidden",
+        if(@fill_height,
+          do: "p-0 flex-1 min-h-0",
+          else: "p-2 sm:p-4 h-[72vh] max-h-[48rem] min-h-[24rem]"
+        )
       ]}>
+        <%!-- Where the button that opens the collapsed folder pane goes. In a
+             folder there is a breadcrumb row and it heads that; with no
+             banner the title is always shown and it stands in front of
+             that. Both cost no room of their own, so the closed pane keeps
+             no strip. A scope folder's own banner at its top has neither (its
+             title can be switched off), and keeps the strip. --%>
+        <% reopen_at =
+          cond do
+            assigns[:current_folder] ->
+              :breadcrumb
+
+            is_nil(
+              header_folder_target(
+                nil,
+                assigns[:file_view],
+                assigns[:filter_orphaned],
+                assigns[:search_query],
+                assigns[:filter_trash],
+                assigns[:scope_folder]
+              )
+            ) ->
+              :title
+
+            true ->
+              :strip
+          end %>
         <%!-- Folder Sidebar --%>
         <%!-- A picker's tree has no drag moves (a card's click is a pick);
              without folder actions it has no create / rename / Trash. --%>
@@ -168,6 +202,10 @@
           file_view={@file_view}
           sidebar_collapsed={@sidebar_collapsed}
           sidebar_rev={@sidebar_rev}
+          collapsed_strip={reopen_at == :strip}
+          resizable={not @picker}
+          width={assigns[:sidebar_width] || 240}
+          flush={@fill_height}
           trash_count={@trash_count}
           show_create={not @readonly and @folder_actions}
           show_rename={not @readonly and @folder_actions}
@@ -177,7 +215,7 @@
         />
 
         <%!-- Main content area --%>
-        <div class="flex-1 min-w-0 min-h-0 flex flex-col">
+        <div class={["flex-1 min-w-0 min-h-0 flex flex-col", @fill_height && "pt-3"]}>
           <%!-- Hidden upload input for folder drag-drop (always in DOM when in a folder) --%>
           <%= if not @readonly && @has_buckets && !@show_upload && assigns[:parent_uploads] do %>
             <form
@@ -208,8 +246,19 @@
             <%!-- data-box-area: a press on empty space here draws a box
                  that selects the cards it touches (MediaDragDrop). Not in a
                  picker: its pick is an ordered list, made by clicks. --%>
+            <%!-- Filling the page: 8px either side, as the folder pane has, so
+                 the pane's divider sits evenly between the two, and NO reserved
+                 gutter. Reserved, it stood empty beside the page's own (the
+                 root reserves one too): two scrollbar widths of nothing down
+                 the right of a page that otherwise runs edge to edge. The price
+                 is the one the note above describes: where scrollbars take
+                 room, the column reflows by a scrollbar's width when one comes
+                 or goes between folders. Embedded, the gutter stays. --%>
             <div
-              class="px-2 pb-2 min-h-0 flex-1 flex flex-col overflow-auto [scrollbar-gutter:stable]"
+              class={[
+                "px-2 pb-2 min-h-0 flex-1 flex flex-col overflow-auto",
+                !@fill_height && "[scrollbar-gutter:stable]"
+              ]}
               data-box-area={not @readonly and not @picker}
               id={if @has_buckets, do: dom_id(assigns, "folder-drop-upload")}
               phx-hook={if @has_buckets and not @readonly, do: "FolderDropUpload"}
@@ -347,6 +396,13 @@
                 :if={@current_folder}
                 class="breadcrumbs text-sm mb-3 !py-0 min-h-[1.5rem] flex items-center"
               >
+                <.reopen_button
+                  id={dom_id(assigns, "media-browser-sidebar")}
+                  sidebar_rev={@sidebar_rev}
+                  sidebar_collapsed={@sidebar_collapsed}
+                  myself={@myself}
+                  place="crumb"
+                />
                 <ul>
                   <li>
                     <button
@@ -397,6 +453,10 @@
                    would disagree with the scope folder's metadata. See
                    `header_folder_target/6`. --%>
               <MediaBrowser.Header.header
+                fill_height={@fill_height}
+                sidebar_dom_id={dom_id(assigns, "media-browser-sidebar")}
+                sidebar_rev={@sidebar_rev}
+                sidebar_collapsed={@sidebar_collapsed}
                 allow_link={assigns[:allow_link] == true}
                 current_folder={label_folder(assigns[:current_folder], @folder_labels)}
                 editing_folder_header={assigns[:editing_folder_header]}
@@ -928,6 +988,12 @@
   <%!-- viewer actually showed (data-viewer-sidebar), which also covers the  --%>
   <%!-- user toggling the sidebar mid-session — this attribute would not,    --%>
   <%!-- because the assign never refreshes on a toggle.                      --%>
+  <%!--                                                                       --%>
+  <%!-- No `modal-open` here: the hook adds it while the stand-in shows and   --%>
+  <%!-- takes it off again. Carried while hidden, it had daisyUI treat the    --%>
+  <%!-- page as having a dialog open for as long as the browser was on it:    --%>
+  <%!-- the root was scroll-locked and its scrollbar gutter painted dark, a   --%>
+  <%!-- grey strip down the right of the media page.                          --%>
   <div
     id={"#{@id}-instant-viewer"}
     phx-hook="InstantViewer"
@@ -940,7 +1006,7 @@
         )
       )
     }
-    class="modal modal-open lg:portrait:items-start"
+    class="modal lg:portrait:items-start"
     style="display:none; z-index: 1000; pointer-events: none; transition: none"
     aria-hidden="true"
   >

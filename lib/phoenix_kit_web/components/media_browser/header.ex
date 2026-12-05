@@ -9,7 +9,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowser.Header do
   import PhoenixKitWeb.Components.MediaBrowser.Helpers
 
   import PhoenixKitWeb.Components.FolderExplorer,
-    only: [folder_color_hex: 1]
+    only: [folder_color_hex: 1, reopen_button: 1]
 
   alias Phoenix.LiveView.JS
 

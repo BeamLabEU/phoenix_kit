@@ -28,6 +28,13 @@
 <% show_creation_info = show_creator || show_date || show_file_count %>
 <% show_description = header_folder && header_folder.header_show_description %>
 <% ids = %{picker: @picker, id: @id} %>
+<%!-- Filling the page and not in a folder (top level, all files, trash,
+     a search): there is no banner to speak of, only a title and the
+     toolbar, so they sit flat on the page and line up with the files'
+     left and right edges. Inside the faint neutral box they stood 16px
+     in from the cards, which read as a stray gap either side. A folder
+     keeps its banner. --%>
+<% plain_header = assigns[:fill_height] == true and is_nil(header_folder) %>
 <%!-- `relative z-30` lifts the whole header above the file area
      below (same scroll container, later in the DOM), so the
      toolbar dropdowns open *over* the sticky table header
@@ -60,13 +67,18 @@
         style={"background-image: linear-gradient(160deg, #{hero_hex}59 0%, #{hero_hex}1a 55%, transparent 100%);"}
       >
       </div>
+    <% plain_header -> %>
+      <%!-- nothing behind it --%>
     <% true -> %>
       <div class="absolute inset-0 rounded-xl bg-gradient-to-br from-base-200 to-base-300"></div>
   <% end %>
 
   <%!-- Bottom fade to the page background for the clean,
        faded-out look and readable overlaid text. --%>
-  <div class="absolute inset-0 rounded-xl bg-gradient-to-t from-base-100 via-base-100/60 to-transparent">
+  <div
+    :if={!plain_header}
+    class="absolute inset-0 rounded-xl bg-gradient-to-t from-base-100 via-base-100/60 to-transparent"
+  >
   </div>
 
   <%!-- Action(s), top-right. `z-20` keeps it above the content
@@ -359,7 +371,10 @@
          a blank line ("crazy top padding"). --%>
   <%!-- Content (title / description / meta / toolbar) over the
        faded bottom area. The toolbar is folded in below. --%>
-  <div class="relative z-10 p-3 sm:p-4 flex flex-col gap-1">
+  <div class={[
+    "relative z-10 flex flex-col gap-1",
+    if(plain_header, do: "px-0 pt-0 pb-1", else: "p-3 sm:p-4")
+  ]}>
     <% small_header = header_folder && header_folder.header_size == "small" %>
     <%!-- Logo + text. On a SMALL header the logo sits to the LEFT
          of the title/description (so it can be larger despite the
@@ -390,6 +405,16 @@
       <div class="flex flex-col gap-0.5 min-w-0">
         <%= if show_title do %>
           <h2 class="text-lg sm:text-2xl font-bold text-base-content break-words leading-tight">
+            <%!-- Opens the collapsed folder pane again (see `reopen_at` in
+                 the browser template): here whenever there is no banner. --%>
+            <.reopen_button
+              :if={is_nil(header_folder) and assigns[:sidebar_dom_id]}
+              id={@sidebar_dom_id}
+              sidebar_rev={@sidebar_rev}
+              sidebar_collapsed={@sidebar_collapsed}
+              myself={@myself}
+              place="title"
+            />
             <%= cond do %>
               <% @filter_trash -> %>
                 {gettext("Trash")}

@@ -697,6 +697,71 @@ defmodule PhoenixKitWeb.Components.MediaBrowserTest do
   # Box select — a box drawn over the cards selects what it touches
   # ---------------------------------------------------------------------------
 
+  describe "the folder pane" do
+    test "collapsed, it keeps no strip: the button that opens it heads the title or the breadcrumb",
+         %{conn: conn} do
+      {user, _token} = create_admin_user()
+      folder = create_folder!()
+      conn = log_in_user(conn, user)
+
+      {:ok, view, _html} = live(conn, @media_path)
+      browser = element(view, "#media-browser")
+
+      # Open: the button is there, hidden, so the chevron can swap it in
+      # without waiting for the server.
+      assert has_element?(view, "h2 #media-browser-sidebar-reopen-title-0.hidden")
+      refute has_element?(view, "#media-browser-sidebar-collapsed-0 button")
+
+      render_hook(browser, "toggle_sidebar")
+      assert has_element?(view, "h2 #media-browser-sidebar-reopen-title-0:not(.hidden)")
+      refute has_element?(view, "#media-browser-sidebar-collapsed-0.w-10")
+
+      # In a folder the title may be switched off; the breadcrumb row is always there.
+      {:ok, view, _html} = live(conn, @media_path <> "?folder=#{folder.uuid}")
+
+      assert has_element?(
+               view,
+               "nav.breadcrumbs #media-browser-sidebar-reopen-crumb-0:not(.hidden)"
+             )
+
+      refute has_element?(view, "h2 [data-folders-reopen]")
+    end
+
+    test "its width is the viewer's to set, within bounds, and kept", %{conn: conn} do
+      {user, _token} = create_admin_user()
+      conn = log_in_user(conn, user)
+
+      {:ok, view, html} = live(conn, @media_path)
+      browser = element(view, "#media-browser")
+      assert html =~ "width: var(--pk-pane-w, 240px)"
+      assert has_element?(view, "#media-browser-sidebar[data-pk-pane] [data-pk-pane-grip]")
+
+      assert render_hook(browser, "set_sidebar_width", %{"width" => "312"}) =~
+               "width: var(--pk-pane-w, 312px)"
+
+      assert Auth.get_user(user.uuid).custom_fields["media_sidebar_width"] == 312
+
+      # Kept for the next visit.
+      {:ok, view, html} = live(conn, @media_path)
+      browser = element(view, "#media-browser")
+      assert html =~ "width: var(--pk-pane-w, 312px)"
+
+      # Out of range is brought in; anything that is no width is the default again.
+      assert render_hook(browser, "set_sidebar_width", %{"width" => "9000"}) =~
+               "--pk-pane-w, 560px"
+
+      assert render_hook(browser, "set_sidebar_width", %{"width" => "3"}) =~ "--pk-pane-w, 160px"
+
+      for forged <- ["0", "-40", "12px", "1e3", ""] do
+        assert render_hook(browser, "set_sidebar_width", %{"width" => forged}) =~
+                 "--pk-pane-w, 240px"
+      end
+
+      assert render_hook(browser, "set_sidebar_width", %{}) =~ "--pk-pane-w, 240px"
+      refute Map.has_key?(Auth.get_user(user.uuid).custom_fields, "media_sidebar_width")
+    end
+  end
+
   describe "box select" do
     test "selects what the box touched, on screen only; the modifier adds", %{conn: conn} do
       {user, _token} = create_admin_user()

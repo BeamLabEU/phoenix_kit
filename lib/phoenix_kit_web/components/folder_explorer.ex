@@ -196,6 +196,35 @@ defmodule PhoenixKitWeb.Components.FolderExplorer do
       "With `enable_drag` off, still emit `data-drop-folder` (the top level and every " <>
         "folder take a drop) but not the draggable folders nor the Trash drop."
 
+  attr :resizable, :boolean,
+    default: false,
+    doc: """
+    Lets the person drag the pane's right edge to set its width (a double
+    click puts it back). The consumer keeps the width: it handles the
+    `set_sidebar_width` event (`%{"width" => px}`, `"0"` for "back to the
+    default"), sent to `myself`, and passes what it kept as `width`.
+    """
+
+  attr :width, :integer, default: 240, doc: "The pane's width in pixels."
+
+  attr :collapsed_strip, :boolean,
+    default: true,
+    doc: """
+    Whether the collapsed pane keeps a narrow strip with the button that opens
+    it again. A consumer with a better place for that button (a title row, a
+    breadcrumb) renders `reopen_button/1` there and passes `false`: the closed
+    pane then takes no room at all.
+    """
+
+  attr :flush, :boolean,
+    default: false,
+    doc: """
+    The pane sits flush in a container that has no padding of its own (the
+    full-page media browser): it pads itself, narrowly, and its right border
+    runs the container's whole height. Otherwise the container's padding is
+    relied on and the pane only keeps clear of what follows it.
+    """
+
   attr :class, :any,
     default: "hidden lg:block",
     doc:
@@ -229,13 +258,26 @@ defmodule PhoenixKitWeb.Components.FolderExplorer do
          assign (and the persisted preference) catch up, and its re-render
          then agrees with what the client already shows. The container takes
          no width of its own: whichever pane is visible sizes it. --%>
-    <div id={@id} class={[@class, "shrink-0 h-full min-h-0"]}>
+    <%!-- `data-pk-pane` + ignored `style`: while the pane's edge is dragged
+         (phoenix_kit_admin.js) the width in hand is a custom property on this
+         wrapper, which a patch must not take away mid-drag. --%>
+    <div
+      id={@id}
+      class={[@class, "shrink-0 h-full min-h-0"]}
+      data-pk-pane={@resizable}
+      phx-mounted={@resizable && JS.ignore_attributes(["style"])}
+    >
       <%!-- Collapsed strip --%>
       <div
         id={"#{@id}-collapsed-#{@sidebar_rev}"}
-        class={["w-10", !@sidebar_collapsed && "hidden"]}
+        class={[
+          @collapsed_strip && "w-10",
+          @collapsed_strip && @flush && "pt-2 pl-1",
+          !@sidebar_collapsed && "hidden"
+        ]}
       >
         <button
+          :if={@collapsed_strip}
           phx-click={toggle_sidebar_js(@id, @sidebar_rev, @myself)}
           class="btn btn-ghost btn-sm w-full"
           title={gettext("Show folders")}
@@ -250,9 +292,26 @@ defmodule PhoenixKitWeb.Components.FolderExplorer do
         class={["h-full min-h-0", @sidebar_collapsed && "hidden"]}
       >
         <div
-          class="h-full min-h-0 flex flex-col border-r border-base-200 pr-3 mr-3 overflow-hidden"
-          style="width: 240px; max-width: 240px;"
+          class={[
+            "relative h-full min-h-0 flex flex-col border-r border-base-200 overflow-hidden",
+            if(@flush, do: "px-2 pt-3 pb-2", else: "pr-3 mr-3")
+          ]}
+          style={"width: var(--pk-pane-w, #{@width}px); max-width: var(--pk-pane-w, #{@width}px);"}
         >
+          <%!-- The edge to drag. On top of the border, inside the pane (it
+               clips), wide enough to catch and narrow enough to stay out of
+               the rows' way. --%>
+          <div
+            :if={@resizable}
+            data-pk-pane-grip
+            data-min="160"
+            data-max="560"
+            data-save={pane_width_js(@myself)}
+            title={gettext("Drag to resize, double-click to reset")}
+            aria-hidden="true"
+            class="absolute inset-y-0 right-0 z-10 w-1.5 cursor-col-resize touch-none select-none hover:bg-primary/30 active:bg-primary/50 transition-colors"
+          >
+          </div>
           <div class="flex items-center justify-between mb-3">
             <h3 class="font-semibold text-sm text-base-content/70 uppercase tracking-wider">
               {gettext("Folders")}
@@ -385,14 +444,57 @@ defmodule PhoenixKitWeb.Components.FolderExplorer do
     """
   end
 
+  defp pane_width_js(nil), do: JS.push("set_sidebar_width")
+  defp pane_width_js(myself), do: JS.push("set_sidebar_width", target: myself)
+
+  attr :id, :string, required: true, doc: "The explorer's `id`."
+  attr :sidebar_rev, :integer, required: true, doc: "The explorer's `sidebar_rev`."
+  attr :sidebar_collapsed, :boolean, required: true
+  attr :myself, :any, default: nil, doc: "The explorer's `myself`."
+  attr :place, :string, required: true, doc: "Tells two buttons of one explorer apart."
+  attr :class, :any, default: nil
+
+  @doc """
+  The button that opens a collapsed explorer again, for a consumer that passes
+  `collapsed_strip={false}` and puts it where it costs no room of its own (in
+  front of a title, at the head of a breadcrumb).
+
+  Shown only while the pane is collapsed, and only where the pane exists at all
+  (it is desktop-only by default; pass the matching `class` when the explorer's
+  own `class` lowers the breakpoint). It is swapped client-side with the panes,
+  like the explorer's own chevrons, so it appears and goes in the same instant.
+  """
+  def reopen_button(assigns) do
+    ~H"""
+    <span class={@class || "hidden lg:inline-flex"}>
+      <button
+        type="button"
+        id={"#{@id}-reopen-#{@place}-#{@sidebar_rev}"}
+        data-folders-reopen={"#{@id}-#{@sidebar_rev}"}
+        phx-click={toggle_sidebar_js(@id, @sidebar_rev, @myself)}
+        class={[
+          "btn btn-ghost btn-xs btn-square mr-1.5 align-middle font-normal",
+          !@sidebar_collapsed && "hidden"
+        ]}
+        title={gettext("Show folders")}
+        aria-label={gettext("Show folders")}
+      >
+        <.icon name="hero-chevron-double-right" class="w-4 h-4" />
+      </button>
+    </span>
+    """
+  end
+
   # The optimistic half of the sidebar toggle: swap the two panes in the
   # DOM this instant, then tell the server — which flips the assign,
-  # persists the preference, and re-renders to the same picture.
+  # persists the preference, and re-renders to the same picture. A
+  # `reopen_button/1` placed elsewhere on the page is swapped with them.
   defp toggle_sidebar_js(id, rev, myself) do
     js =
       %JS{}
       |> JS.toggle_class("hidden", to: "##{id}-collapsed-#{rev}")
       |> JS.toggle_class("hidden", to: "##{id}-expanded-#{rev}")
+      |> JS.toggle_class("hidden", to: "[data-folders-reopen='#{id}-#{rev}']")
 
     if myself,
       do: JS.push(js, "toggle_sidebar", target: myself),
