@@ -640,7 +640,7 @@ defmodule PhoenixKitWeb.Components.Core.TableDefaultTest do
     test "the magnifier and the spinner sit inside the field" do
       html =
         Phoenix.LiveViewTest.render_component(
-          &PhoenixKitWeb.Components.Core.TableDefault.search_toolbar/1,
+          &search_toolbar/1,
           value: "",
           placeholder: "Filter posts…"
         )
