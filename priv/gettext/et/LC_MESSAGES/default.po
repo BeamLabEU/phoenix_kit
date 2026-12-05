@@ -30401,3 +30401,8 @@ msgstr "See fail ei ole video."
 #, elixir-autogen, elixir-format
 msgid "That file is not an audio file."
 msgstr "See fail ei ole helifail."
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex
+#, elixir-autogen, elixir-format
+msgid "That file is not the right type."
+msgstr "See fail ei ole õiget tüüpi."

@@ -30480,3 +30480,8 @@ msgstr "Ten plik nie jest filmem."
 #, elixir-autogen, elixir-format
 msgid "That file is not an audio file."
 msgstr "Ten plik nie jest plikiem audio."
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex
+#, elixir-autogen, elixir-format
+msgid "That file is not the right type."
+msgstr "Ten plik ma nieprawidłowy typ."

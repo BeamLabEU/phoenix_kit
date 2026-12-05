@@ -443,8 +443,15 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
 
   def handle_event("submit_id_entry", params, socket) do
     if id_entry_available?(socket.assigns) do
-      raw = get_in(params, ["media_id", "id"])
-      {:noreply, enter_media_id(socket, if(is_binary(raw), do: raw, else: ""))}
+      # Matched, not get_in/2: a forged `media_id` that is not a map must be
+      # refused like an empty field, not crash the picker.
+      raw =
+        case params do
+          %{"media_id" => %{"id" => raw}} when is_binary(raw) -> raw
+          _ -> ""
+        end
+
+      {:noreply, enter_media_id(socket, raw)}
     else
       {:noreply, socket}
     end
@@ -613,7 +620,7 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
   end
 
   defp id_entry_available?(assigns),
-    do: assigns[:allow_id_entry] != false and assigns[:browse] != false
+    do: assigns[:allow_id_entry] == true and assigns[:browse] != false
 
   defp reset_id_entry(socket) do
     socket
@@ -694,6 +701,7 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
   defp wrong_type_error(:image), do: gettext("That file is not an image.")
   defp wrong_type_error(:video), do: gettext("That file is not a video.")
   defp wrong_type_error(:audio), do: gettext("That file is not an audio file.")
+  defp wrong_type_error(_type), do: gettext("That file is not the right type.")
 
   defp confirm_selection(socket) do
     selected_uuids = socket.assigns.selected_uuids

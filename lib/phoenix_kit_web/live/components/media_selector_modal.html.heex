@@ -60,7 +60,7 @@
             <%!-- Rarely needed tools live behind a ⋮, out of the way of the
                  grid: today only "Enter a media ID…". --%>
             <.table_row_menu
-              :if={@allow_id_entry and @browse}
+              :if={@allow_id_entry == true and @browse}
               id={"#{@id}-more-menu"}
               label={gettext("More options")}
               trigger_size="sm"
@@ -126,7 +126,7 @@
               phx-target={@myself}
               data-pk-keep-escape
             />
-            <button type="submit" class="btn btn-primary btn-sm">
+            <button type="submit" class="btn btn-primary btn-sm" phx-disable-with={gettext("Use")}>
               {gettext("Use")}
             </button>
             <button

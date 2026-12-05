@@ -307,4 +307,20 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorIdEntryTest do
     render_hook(target, "submit_id_entry", %{"media_id" => %{"id" => inside.uuid}})
     refute_receive {:picked, _}, 100
   end
+
+  test "a forged submit whose media_id is not a map is refused, not a crash",
+       %{conn: conn, scope: scope} do
+    {:ok, view, _html} = open(conn, scope)
+    reveal(view)
+
+    target = with_target(view, "#media-selector-modal-backdrop-picker")
+
+    for media_id <- ["x", ["a"], 5, nil] do
+      render_hook(target, "submit_id_entry", %{"media_id" => media_id})
+      assert Process.alive?(view.pid)
+      assert error_text(view) =~ "Enter a media ID."
+    end
+
+    refute_receive {:picked, _}, 100
+  end
 end

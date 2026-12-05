@@ -30494,3 +30494,8 @@ msgstr "Этот файл не видео."
 #, elixir-autogen, elixir-format
 msgid "That file is not an audio file."
 msgstr "Этот файл не аудиофайл."
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex
+#, elixir-autogen, elixir-format
+msgid "That file is not the right type."
+msgstr "Этот файл неподходящего типа."
