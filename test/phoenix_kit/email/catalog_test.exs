@@ -538,7 +538,7 @@ defmodule PhoenixKit.Email.CatalogTest do
            # built in the recipient's locale, as the send builds it
            "security_url" =>
              RecipientLocale.in_locale("de", fn ->
-               Routes.base_url() <> Routes.user_settings_path()
+               Routes.base_url() <> Routes.user_settings_path(tab: "security")
              end)
          }, &CoreTemplates.failed_login_alert_defaults/0}
       ]
@@ -580,7 +580,7 @@ defmodule PhoenixKit.Email.CatalogTest do
             "location" => "Unknown",
             "browser_os" => "Firefox on Linux",
             "failed_attempts" => "",
-            "security_url" => Routes.base_url() <> Routes.user_settings_path()
+            "security_url" => Routes.base_url() <> Routes.user_settings_path(tab: "sessions")
           },
           &CoreTemplates.new_login_alert_defaults/0
         )

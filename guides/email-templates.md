@@ -179,7 +179,10 @@ French, Italian, Polish and Russian. Every email also sees `{{logo_url}}` and
 
 `failed_attempts` is a sentence ending in a blank line, or empty when there
 were none; `location` already says "(approximate)". `security_url` is the
-account settings page. `notification` has no translated copy: its
+tab of the account settings page where the reader acts on the alert: Sessions
+for `new_login_alert` (end a session that is not theirs), Security for the
+others (change the password, remove a passkey); the settings page itself when
+`user_settings_path` points at a page of the host's. `notification` has no translated copy: its
 `subject` (the notification's title, or the start of its text), `text` and
 `url` (empty when the notification has no link) arrive already in the
 reader's language; its default is `text`, `{{text}}` and then `{{url}}`.

@@ -311,7 +311,7 @@ defmodule PhoenixKit.Users.Auth.UserNotifier do
           # The one email that reaches a genuinely compromised account was, until
           # now, the one with no way to act on it: it said "change your password
           # immediately" and gave the reader nothing to click.
-          "security_url" => Routes.base_url() <> Routes.user_settings_path()
+          "security_url" => Routes.base_url() <> Routes.user_settings_path(tab: "sessions")
         }
       end)
 
@@ -345,7 +345,7 @@ defmodule PhoenixKit.Users.Auth.UserNotifier do
           "user_email" => User.delivery_email(user),
           "attempt_count" => Integer.to_string(attrs.count),
           "window_hours" => Integer.to_string(attrs.window_hours),
-          "security_url" => Routes.base_url() <> Routes.user_settings_path()
+          "security_url" => Routes.base_url() <> Routes.user_settings_path(tab: "security")
         }
       end)
 
@@ -396,7 +396,7 @@ defmodule PhoenixKit.Users.Auth.UserNotifier do
           "time" => login_time(user, attrs.at),
           "browser_os" =>
             (attrs[:browser_os] in [nil, ""] && gettext("Unknown")) || attrs.browser_os,
-          "security_url" => Routes.base_url() <> Routes.user_settings_path()
+          "security_url" => Routes.base_url() <> Routes.user_settings_path(tab: "security")
         }
       end)
 
@@ -428,7 +428,7 @@ defmodule PhoenixKit.Users.Auth.UserNotifier do
           "time" => login_time(user, DateTime.utc_now() |> DateTime.truncate(:second)),
           "removed_by" =>
             if(attrs.by_owner?, do: gettext("You"), else: gettext("An administrator")),
-          "security_url" => Routes.base_url() <> Routes.user_settings_path()
+          "security_url" => Routes.base_url() <> Routes.user_settings_path(tab: "security")
         }
       end)
 

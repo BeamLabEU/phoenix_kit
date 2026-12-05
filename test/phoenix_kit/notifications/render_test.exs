@@ -91,6 +91,22 @@ defmodule PhoenixKit.Notifications.RenderTest do
       assert view.text == "Your account was added to another sign-in session."
     end
 
+    test "both open the Sessions tab, where the session can be ended" do
+      for action <- ~w(session.impersonated session.account_added) do
+        assert Render.render(notif(action), "en").link ==
+                 Routes.user_settings_path(locale: "en", tab: "sessions"),
+               action
+      end
+
+      assert Routes.user_settings_path(locale: "en", tab: "sessions") =~
+               ~r{/profile/settings/sessions$}
+    end
+
+    test "a passkey removed by an administrator opens the Security tab" do
+      assert Render.render(notif("user.passkey_removed"), "en").link ==
+               Routes.user_settings_path(locale: "en", tab: "security")
+    end
+
     test "both are claimed by a preference type, so they can be muted" do
       # An action no type claims is fail-open and therefore unmuteable — it
       # never appears in the preferences UI for the user to switch off.

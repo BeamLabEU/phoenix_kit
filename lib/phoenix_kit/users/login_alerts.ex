@@ -434,14 +434,15 @@ defmodule PhoenixKit.Users.LoginAlerts do
   # activity is self-actor (actor == target), so the activity→notification
   # hook correctly skips it — this is the sanctioned standalone path for an
   # app-driven self-notice, filtered through the recipient's "security"
-  # type preference (fail-open). Links to the Active Sessions section.
+  # type preference (fail-open). Links to the Sessions tab, where the reader
+  # sees every signed-in device and can end the one that is not theirs.
   defp notify_in_app(user, attrs) do
     if Code.ensure_loaded?(Notifications) do
       Notifications.create(%{
         recipient_uuid: user.uuid,
         type: "security",
         icon: "hero-shield-exclamation",
-        link: Routes.user_settings_path(),
+        link: Routes.user_settings_path(tab: "sessions"),
         text: new_login_text(attrs)
       })
     end

@@ -443,11 +443,23 @@ defmodule PhoenixKit.Notifications.Render do
     user.email_changed user.email_confirmed user.email_unconfirmed user.avatar_changed
     user.avatar_crop_changed user.profile_updated user.note_created user.note_deleted user.timezone_mismatch
     organization.manager_added organization.manager_changed organization.manager_removed
-    user.passkey_removed
   )
+
+  # Security notices open the tab where the reader acts on them: someone else
+  # in the account → the list of sessions, where it can be ended; a passkey
+  # gone → the passkeys, next to the password.
+  @session_actions ~w(session.impersonated session.account_added)
 
   defp link_for(%_{action: action}, locale) when action in @account_actions do
     Routes.user_settings_path(locale: locale)
+  end
+
+  defp link_for(%_{action: action}, locale) when action in @session_actions do
+    Routes.user_settings_path(locale: locale, tab: "sessions")
+  end
+
+  defp link_for(%_{action: "user.passkey_removed"}, locale) do
+    Routes.user_settings_path(locale: locale, tab: "security")
   end
 
   # No default deep-link target for module-owned actions (user.followed, post.*,

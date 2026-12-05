@@ -141,6 +141,13 @@ libraries on their own; their requirements are open to the end of 0.x. A link to
   160 code points on every Ecto version.
 - The modal's Escape handling for inline LiveView edits, uncast uuids in the media browser's
   selection, and a dead-end flash after a refused invitation cancel.
+- A security notice opens the tab where the reader acts on it, not the first tab of the account
+  settings page: a new sign-in (bell and email), an administrator signing in for support and an
+  account added to another sign-in session open **Sessions**, where a session that is not theirs
+  can be ended; a passkey added or removed and repeated failed sign-ins open **Security**. The
+  link comes from the new `tab:` option of `Routes.user_settings_path/1`, which a host's
+  `user_settings_path` override ignores (the link then opens that page). Customised email
+  templates keep working: the variable is still `security_url`.
 
 ### i18n
 

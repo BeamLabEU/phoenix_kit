@@ -50,6 +50,14 @@ defmodule PhoenixKit.Utils.UserSettingsPathTest do
                Routes.path("/profile/settings", locale: "ru")
     end
 
+    test ":tab opens that tab of core's page, with the locale threaded through" do
+      assert Routes.user_settings_path(tab: "sessions") ==
+               Routes.path("/profile/settings/sessions")
+
+      assert Routes.user_settings_path(locale: "ru", tab: "sessions") ==
+               Routes.path("/profile/settings/sessions", locale: "ru")
+    end
+
     test "an empty setting counts as unset, not as a path" do
       put_setting("user_settings_path", "")
 
@@ -74,6 +82,19 @@ defmodule PhoenixKit.Utils.UserSettingsPathTest do
       put_setting("user_settings_path", "/account")
 
       assert Routes.user_settings_path(locale: "et") == "/et/account"
+    end
+
+    test ":tab is ignored: core cannot know how the host's page is divided" do
+      put_setting("user_settings_path", "/account")
+
+      assert Routes.user_settings_path(locale: "et", tab: "sessions") == "/et/account"
+    end
+
+    test "a refused override falls back to the tab of core's page" do
+      put_setting("user_settings_path", "//evil.example.com")
+
+      assert Routes.user_settings_path(tab: "sessions") ==
+               Routes.path("/profile/settings/sessions")
     end
   end
 

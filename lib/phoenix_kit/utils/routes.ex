@@ -791,23 +791,34 @@ defmodule PhoenixKit.Utils.Routes do
 
     * `:locale` — locale segment for the built-in path, as `path/2` takes it.
       Applied to an override too, via `localize_served_path/2`.
+    * `:tab` — a tab of core's page (`"sessions"`, `"security"`), for a link
+      that should land where the reader acts on it (a sign-in notice opens the
+      list of sessions). Ignored under an override: core cannot know how the
+      host's page is divided, so the link goes to that page itself. A tab the
+      reader is not offered falls back to the first tab on the page.
 
   ## Examples
 
       iex> PhoenixKit.Utils.Routes.user_settings_path()
       "/phoenix_kit/profile/settings"
 
+      iex> PhoenixKit.Utils.Routes.user_settings_path(tab: "sessions")
+      "/phoenix_kit/profile/settings/sessions"
+
   """
   @spec user_settings_path(keyword()) :: String.t()
   def user_settings_path(opts \\ []) do
+    {tab, opts} = Keyword.pop(opts, :tab)
+    builtin = if is_binary(tab), do: "/profile/settings/" <> tab, else: "/profile/settings"
+
     case setting_candidate("user_settings_path") do
       nil ->
-        path("/profile/settings", opts)
+        path(builtin, opts)
 
       value ->
         if usable_candidate?(value),
           do: localize_served_path(value, opts),
-          else: path("/profile/settings", opts)
+          else: path(builtin, opts)
     end
   end
 

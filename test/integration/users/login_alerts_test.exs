@@ -3,10 +3,12 @@ defmodule PhoenixKit.Integration.Users.LoginAlertsTest do
 
   import Swoosh.TestAssertions
 
+  alias PhoenixKit.Notifications.Notification
   alias PhoenixKit.Settings
   alias PhoenixKit.Users.Auth
   alias PhoenixKit.Users.Auth.KnownDevice
   alias PhoenixKit.Users.LoginAlerts
+  alias PhoenixKit.Utils.Routes
 
   defp unique_email, do: "login_alert_#{System.unique_integer([:positive])}@example.com"
 
@@ -76,6 +78,27 @@ defmodule PhoenixKit.Integration.Users.LoginAlertsTest do
       assert %Plug.Conn{} = LoginAlerts.check(user, conn_with_ua(@firefox_linux))
 
       assert_email_sent(fn email -> assert email.subject =~ "New login" end)
+    end
+
+    # The reader acts on a sign-in notice by ending the session that is not
+    # theirs, so both the bell entry and the email open the Sessions tab, not
+    # the first tab of the settings page.
+    test "the in-app notice and the email open the Sessions tab" do
+      user = create_user()
+
+      assert %Plug.Conn{} = LoginAlerts.check(user, conn_with_ua(@chrome_mac))
+      assert %Plug.Conn{} = LoginAlerts.check(user, conn_with_ua(@firefox_linux))
+
+      sessions = Routes.user_settings_path(tab: "sessions")
+      assert sessions =~ ~r{/profile/settings/sessions$}
+
+      assert [%{metadata: %{"notification_link" => ^sessions}}] =
+               Repo.all(
+                 from n in Notification,
+                   where: n.recipient_uuid == ^user.uuid
+               )
+
+      assert_email_sent(fn email -> assert email.text_body =~ ~r/#{Regex.escape(sessions)}$/m end)
     end
 
     test "the alert says the device or location is new and qualifies the location" do

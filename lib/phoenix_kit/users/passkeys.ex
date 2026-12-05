@@ -518,7 +518,7 @@ defmodule PhoenixKit.Users.Passkeys do
       recipient_uuid: user.uuid,
       type: "security",
       icon: "hero-finger-print",
-      link: Routes.user_settings_path(),
+      link: Routes.user_settings_path(tab: "security"),
       text: text
     })
   rescue

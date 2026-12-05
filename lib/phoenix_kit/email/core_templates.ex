@@ -150,7 +150,7 @@ defmodule PhoenixKit.Email.CoreTemplates do
             "location" => location_line("Tallinn, Estonia"),
             "browser_os" => "Firefox on Linux",
             "failed_attempts" => failed_attempts_note(2),
-            "security_url" => Routes.base_url() <> Routes.user_settings_path()
+            "security_url" => Routes.base_url() <> Routes.user_settings_path(tab: "sessions")
           }
         end
       },
@@ -164,7 +164,7 @@ defmodule PhoenixKit.Email.CoreTemplates do
             "user_email" => @sample_email,
             "attempt_count" => "12",
             "window_hours" => "1",
-            "security_url" => Routes.base_url() <> Routes.user_settings_path()
+            "security_url" => Routes.base_url() <> Routes.user_settings_path(tab: "security")
           }
         end
       },
@@ -179,7 +179,7 @@ defmodule PhoenixKit.Email.CoreTemplates do
             "passkey_name" => "Safari on iOS",
             "time" => Calendar.strftime(DateTime.utc_now(), "%Y-%m-%d %H:%M UTC"),
             "browser_os" => "Safari on iOS",
-            "security_url" => Routes.base_url() <> Routes.user_settings_path()
+            "security_url" => Routes.base_url() <> Routes.user_settings_path(tab: "security")
           }
         end
       },
@@ -194,7 +194,7 @@ defmodule PhoenixKit.Email.CoreTemplates do
             "passkey_name" => "Safari on iOS",
             "time" => Calendar.strftime(DateTime.utc_now(), "%Y-%m-%d %H:%M UTC"),
             "removed_by" => gettext("You"),
-            "security_url" => Routes.base_url() <> Routes.user_settings_path()
+            "security_url" => Routes.base_url() <> Routes.user_settings_path(tab: "security")
           }
         end
       },
