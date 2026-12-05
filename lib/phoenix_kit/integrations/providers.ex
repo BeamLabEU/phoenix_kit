@@ -1149,13 +1149,18 @@ defmodule PhoenixKit.Integrations.Providers do
           help: nil,
           options: nil
         },
+        # A choice, never a guess: the forms fill `options` (the SES regions, plus
+        # the saved one) and move `aws_region_changed` when it changes, so the
+        # setup instructions follow the region.
         %{
           key: "aws_region",
           label: gettext("Region"),
-          type: :text,
+          type: :select,
           required: true,
-          placeholder: "eu-central-1",
+          placeholder: nil,
           help: nil,
+          prompt: gettext("Choose a region"),
+          on_change: "aws_region_changed",
           options: nil
         }
       ],

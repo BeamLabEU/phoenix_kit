@@ -46,7 +46,18 @@ defmodule PhoenixKit.AWS.IamPolicy do
   # SendEmail is not called: it is what the SES v2 API sends with, kept so a
   # move to it breaks no installed key. GetSendQuota takes no resource and a
   # send is authorised against the sending identity, hence "*".
-  @send_actions ["ses:SendRawEmail", "ses:SendEmail", "ses:GetSendQuota"]
+  #
+  # GetAccount and ListEmailIdentities are read-only and account-level: the
+  # "Check regions" button (`PhoenixKit.AWS.SESAccount`) reads the production
+  # status, the quota and the verified domains with them. A key without them
+  # still works; the check then falls back to GetSendQuota and says "probably".
+  @send_actions [
+    "ses:SendRawEmail",
+    "ses:SendEmail",
+    "ses:GetSendQuota",
+    "ses:GetAccount",
+    "ses:ListEmailIdentities"
+  ]
 
   # The poller of `phoenix_kit_emails` (`SQSPollingJob`, `Emails`): it
   # receives from the queue and the dead-letter queue and deletes what it has

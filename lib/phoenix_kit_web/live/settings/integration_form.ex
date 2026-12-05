@@ -18,6 +18,16 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
       aws_ses_policies: 1
     ]
 
+  import PhoenixKitWeb.Components.Core.SESRegionCheck,
+    only: [
+      check_button: 1,
+      credential_attrs: 5,
+      name_attrs: 4,
+      region_check: 1,
+      region_field: 4,
+      typed_value: 4
+    ]
+
   require Logger
 
   alias PhoenixKit.Integrations
@@ -31,6 +41,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
   alias PhoenixKit.Utils.Routes
   alias PhoenixKitWeb.Actor
   alias PhoenixKitWeb.Components.Core.IntegrationsUI
+  alias PhoenixKitWeb.Live.Integrations.SESRegionCheckState
 
   @impl true
   def mount(_params, _session, socket) do
@@ -60,6 +71,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
       |> assign(:oauth_state, nil)
       |> assign(:site_bot, false)
       |> assign(:site_bot_webhook, false)
+      |> SESRegionCheckState.init(%{})
 
     {:ok, socket}
   end
@@ -114,6 +126,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
     |> assign(:error, nil)
     |> assign(:data, %{})
     |> assign(:form_values, Map.take(params, ["source_bucket_uuid"]))
+    |> SESRegionCheckState.init(%{})
   end
 
   defp apply_action(socket, :edit, %{"uuid" => uuid} = params) do
@@ -143,6 +156,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
           # would be rendered as typed — a secret included — on the edit page
           # that Create patches to.
           |> assign(:form_values, IntegrationsUI.source_prefill(data, params))
+          |> SESRegionCheckState.init(data)
 
         # Handle OAuth callback (code in query params).
         # Only process during live WebSocket connection — during dead
@@ -262,36 +276,9 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
   # ---------------------------------------------------------------------------
 
   def handle_event("create_connection", %{"name" => name} = params, socket) do
-    provider_key = socket.assigns.selected_provider
-    name = String.trim(name)
-
-    case Integrations.add_configured_connection(
-           provider_key,
-           name,
-           extract_setup_attrs(provider_key, params),
-           Actor.uuid(socket),
-           owner: :system
-         ) do
-      {:ok, %{uuid: uuid, data: data}} ->
-        {:noreply,
-         socket
-         |> assign(name: name, uuid: uuid, data: data, error: nil)
-         |> push_patch(to: Routes.path("/admin/settings/integrations/#{uuid}"))
-         |> apply_save_outcome(data)}
-
-      {:error, :empty_name} ->
-        {:noreply,
-         socket
-         |> assign(:new_name, name)
-         |> assign(:form_values, extract_setup_attrs(provider_key, params))
-         |> assign(:error, gettext("Please enter a connection name."))}
-
-      {:error, reason} ->
-        {:noreply,
-         socket
-         |> assign(:new_name, name)
-         |> assign(:form_values, extract_setup_attrs(provider_key, params))
-         |> assign(:error, integration_error(reason))}
+    case SESRegionCheckState.region_error(socket, params) do
+      nil -> create_connection(name, params, socket)
+      message -> {:noreply, assign(socket, :error, message)}
     end
   end
 
@@ -386,6 +373,14 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
     {:noreply, socket}
   end
 
+  # The Amazon SES region select (its own `phx-change`). The event may carry the
+  # whole form, the secret included: only `aws_region` is read.
+  def handle_event("aws_region_changed", params, socket) do
+    if socket.assigns.selected_provider == "aws_ses",
+      do: {:noreply, SESRegionCheckState.region_changed(socket, params)},
+      else: {:noreply, socket}
+  end
+
   def handle_event("dismiss", _params, socket) do
     {:noreply, assign(socket, success: nil, error: nil, warning: nil)}
   end
@@ -395,8 +390,11 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
   # ---------------------------------------------------------------------------
   #
   # Dispatches based on current state and the optional `_intent`
-  # flag (set by the Test Connection submit button):
+  # flag (set by the Test Connection or Check regions submit button):
   #
+  # - `_intent: "probe_regions"` (Amazon SES, either mode) → read what
+  #   the typed key may do in each region; never saves or renames.
+  #   First, so no other clause sees the intent.
   # - `@name == nil` + `_intent: "test"` → /new flow, transient
   #   validation against the inputted credentials WITHOUT
   #   persisting. Lets the operator dry-run a key before committing
@@ -408,6 +406,12 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
   #   first, then save credentials against the new name
   # - `@name != nil` and posted name matches → just save credentials
   #   (and `apply_save_outcome/2` may auto-test, see save_setup_fields)
+
+  def handle_event("save_form", %{"_intent" => "probe_regions"} = params, socket) do
+    if socket.assigns.selected_provider == "aws_ses",
+      do: {:noreply, SESRegionCheckState.probe(socket, params)},
+      else: {:noreply, socket}
+  end
 
   def handle_event("save_form", params, socket) do
     cond do
@@ -572,6 +576,9 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
   def handle_info(_msg, socket), do: {:noreply, socket}
 
   @impl true
+  def handle_async(:probe_regions, result, socket),
+    do: {:noreply, SESRegionCheckState.finished(socket, result)}
+
   def handle_async(:save_storage, {:ok, {uuid, result}}, socket) do
     socket = assign(socket, :saving, false)
 
@@ -590,6 +597,40 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
   # ---------------------------------------------------------------------------
   # Private
   # ---------------------------------------------------------------------------
+
+  defp create_connection(name, params, socket) do
+    provider_key = socket.assigns.selected_provider
+    name = String.trim(name)
+
+    case Integrations.add_configured_connection(
+           provider_key,
+           name,
+           extract_setup_attrs(provider_key, params),
+           Actor.uuid(socket),
+           owner: :system
+         ) do
+      {:ok, %{uuid: uuid, data: data}} ->
+        {:noreply,
+         socket
+         |> assign(name: name, uuid: uuid, data: data, error: nil)
+         |> push_patch(to: Routes.path("/admin/settings/integrations/#{uuid}"))
+         |> apply_save_outcome(data)}
+
+      {:error, :empty_name} ->
+        {:noreply,
+         socket
+         |> assign(:new_name, name)
+         |> assign(:form_values, kept_after_failed_create(provider_key, params))
+         |> assign(:error, gettext("Please enter a connection name."))}
+
+      {:error, reason} ->
+        {:noreply,
+         socket
+         |> assign(:new_name, name)
+         |> assign(:form_values, kept_after_failed_create(provider_key, params))
+         |> assign(:error, integration_error(reason))}
+    end
+  end
 
   defp handle_oauth_callback(uuid, code, state, socket) do
     clean_path = Routes.path("/admin/settings/integrations/#{uuid}")
@@ -689,6 +730,13 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
   end
 
   defp save_setup_fields(uuid, provider_key, params, socket) do
+    case SESRegionCheckState.region_error(socket, params) do
+      nil -> do_save_setup_fields(uuid, provider_key, params, socket)
+      message -> {:noreply, assign(socket, :error, message)}
+    end
+  end
+
+  defp do_save_setup_fields(uuid, provider_key, params, socket) do
     attrs = Providers.setup_edit_attrs(Providers.get(provider_key), socket.assigns.data, params)
     actor = Actor.uuid(socket)
     name = String.trim(params["name"] || socket.assigns.name)
@@ -706,7 +754,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
   end
 
   defp save_setup_result(socket, {:ok, data}) do
-    socket = assign(socket, :name, data["name"])
+    socket = socket |> assign(:name, data["name"]) |> SESRegionCheckState.credentials_saved()
 
     {:noreply,
      socket
@@ -759,6 +807,20 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
   defp extract_setup_attrs(provider_key, params) do
     Providers.setup_attrs(Providers.get(provider_key), params)
   end
+
+  # What a failed Create keeps for the re-render. The Amazon SES inputs sit in
+  # `phx-update="ignore"` wrappers and keep the browser's own text, so a typed
+  # secret has no reason to sit in the LiveView state; every other provider
+  # still gets its typed values back.
+  defp kept_after_failed_create("aws_ses" = provider_key, params) do
+    secret_keys =
+      for %{type: :password, key: key} <- Providers.get(provider_key).setup_fields, do: key
+
+    provider_key |> extract_setup_attrs(params) |> Map.drop(secret_keys)
+  end
+
+  defp kept_after_failed_create(provider_key, params),
+    do: extract_setup_attrs(provider_key, params)
 
   # Linking reads the bot's updates, which Telegram refuses on a bot with a
   # webhook — say so while the admin is looking, not when a user's link

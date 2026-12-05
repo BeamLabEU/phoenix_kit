@@ -43,8 +43,11 @@ defmodule PhoenixKit.AWS.IamPolicyTest do
       end
     end
 
-    test "grants no List or Describe action: nothing calls one" do
-      actions = IamPolicy.setup(@opts)["Statement"] |> Enum.flat_map(& &1["Action"])
+    test "grants no List or Describe action beyond the one the region check reads" do
+      actions =
+        IamPolicy.setup(@opts)["Statement"]
+        |> Enum.flat_map(& &1["Action"])
+        |> Enum.reject(&(&1 == "ses:ListEmailIdentities"))
 
       refute Enum.any?(actions, &(&1 =~ ~r/:(List|Describe|DeleteQueue|DeleteTopic)/))
       refute Enum.any?(actions, &String.ends_with?(&1, "*"))
@@ -80,6 +83,20 @@ defmodule PhoenixKit.AWS.IamPolicyTest do
       assert "ses:SendRawEmail" in send["Action"]
       assert "ses:SendEmail" in send["Action"]
       assert "ses:GetSendQuota" in send["Action"]
+    end
+
+    test "the send statement carries the two read-only actions of the region check" do
+      for policy <- [
+            IamPolicy.setup(@opts),
+            IamPolicy.running(@opts),
+            IamPolicy.sending()
+          ] do
+        send = statement(policy, "Send")
+
+        assert "ses:GetAccount" in send["Action"]
+        assert "ses:ListEmailIdentities" in send["Action"]
+        assert send["Resource"] == "*"
+      end
     end
   end
 
@@ -179,7 +196,9 @@ defmodule PhoenixKit.AWS.IamPolicyTest do
                    "Action": [
                      "ses:SendRawEmail",
                      "ses:SendEmail",
-                     "ses:GetSendQuota"
+                     "ses:GetSendQuota",
+                     "ses:GetAccount",
+                     "ses:ListEmailIdentities"
                    ],
                    "Resource": "*"
                  }

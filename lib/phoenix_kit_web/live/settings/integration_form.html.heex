@@ -189,7 +189,10 @@
                  modes. New mode: empty placeholder; edit mode:
                  current name pre-filled. Backend's `save_form`
                  detects rename via params["name"] vs @name. --%>
-            <div class="fieldset">
+            <div
+              class="fieldset"
+              {name_attrs(@provider, @live_action, @uuid, @credentials_generation)}
+            >
               <.input
                 type="text"
                 id="field-name"
@@ -259,13 +262,14 @@
                 @live_action == :new or field.key != "service" or
                   not Providers.storage_service_locked?(@provider, @data)
               }
+              {credential_attrs(@provider, field, @live_action, @uuid, @credentials_generation)}
               disabled={
                 @storage_usage != [] and field.key in ~w(endpoint region account_id jurisdiction)
               }
             >
               <.setup_field
-                field={field}
-                typed_value={Map.get(@form_values, field.key)}
+                field={region_field(@provider, field, @data, @region_probe)}
+                typed_value={typed_value(@provider, field, @form_values, @aws_region)}
                 saved_value={to_string(saved[field.key] || "")}
               />
             </fieldset>
@@ -327,7 +331,15 @@
                 <.icon :if={!@testing} name="hero-signal" class="w-4 h-4" />
                 {if @testing, do: gettext("Testing..."), else: gettext("Test Connection")}
               </button>
+
+              <.check_button :if={@provider.key == "aws_ses"} probing={@region_probing?} />
             </div>
+
+            <.region_check
+              :if={@provider.key == "aws_ses"}
+              probe={@region_probe}
+              probing={@region_probing?}
+            />
           </div>
         </div>
       </form>
@@ -493,7 +505,7 @@
             <.aws_ses_policies
               :if={Map.get(section, :policies)}
               policies={section.policies}
-              region={@form_values["aws_region"] || @data["aws_region"]}
+              region={@aws_region}
             />
           </div>
         </div>
