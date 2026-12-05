@@ -238,6 +238,23 @@ defmodule PhoenixKit.API.KeysTest do
 
       assert %{name: [_ | _]} = errors_on(cs)
 
+      # Combining marks within both limits (80 graphemes, 160 code points) succeed,
+      # while staying under 100 graphemes but past the column's 160 code points is a
+      # changeset error rather than a Postgrex truncation crash.
+      assert {:ok, key, _token} =
+               Keys.create_key(ctx.owner, ctx.owner_scope, %{
+                 name: String.duplicate("a\u0301", 80)
+               })
+
+      assert String.length(key.name) == 80
+
+      assert {:error, cs} =
+               Keys.create_key(ctx.owner, ctx.owner_scope, %{
+                 name: String.duplicate("a\u0301", 90)
+               })
+
+      assert %{name: [_ | _]} = errors_on(cs)
+
       assert {:error, cs} =
                Keys.create_key(ctx.owner, ctx.owner_scope, %{
                  name: "Bad ips",

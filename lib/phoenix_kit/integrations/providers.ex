@@ -117,6 +117,7 @@ defmodule PhoenixKit.Integrations.Providers do
 
   @providers_cache_key {__MODULE__, :all}
   @used_by_cache_key {__MODULE__, :used_by}
+  @cache_generation_key {__MODULE__, :generation}
 
   @doc """
   Returns all known providers, including those contributed by external modules.
@@ -136,20 +137,32 @@ defmodule PhoenixKit.Integrations.Providers do
     cached(@providers_cache_key, fn -> builtin_providers() ++ external_providers() end)
   end
 
-  # The cached value is a map of locale => result. The key holds both the
-  # kit's own Gettext locale and the global one, because a provider that
-  # another module contributes is translated by that module's backend.
+  # The cached value is `{generation, %{locale => result}}`. The key holds both
+  # the kit's own Gettext locale and the global one, because a provider that
+  # another module contributes is translated by that module's backend. Checking
+  # the generation before storing ensures a concurrent `clear_cache/0` during
+  # `build.()` cannot be undone by a stale write.
   defp cached(cache_key, build) do
     locale = {Gettext.get_locale(PhoenixKitWeb.Gettext), Gettext.get_locale()}
+    gen = :persistent_term.get(@cache_generation_key, 0)
 
-    case :persistent_term.get(cache_key, %{}) do
-      %{^locale => value} ->
+    case :persistent_term.get(cache_key, nil) do
+      {^gen, %{^locale => value}} ->
         value
 
       _ ->
         value = build.()
-        current = :persistent_term.get(cache_key, %{})
-        :persistent_term.put(cache_key, Map.put(current, locale, value))
+
+        if :persistent_term.get(@cache_generation_key, 0) == gen do
+          current =
+            case :persistent_term.get(cache_key, nil) do
+              {^gen, map} when is_map(map) -> map
+              _ -> %{}
+            end
+
+          :persistent_term.put(cache_key, {gen, Map.put(current, locale, value)})
+        end
+
         value
     end
   end
@@ -2157,6 +2170,7 @@ defmodule PhoenixKit.Integrations.Providers do
   """
   @spec clear_cache() :: :ok
   def clear_cache do
+    :persistent_term.put(@cache_generation_key, System.unique_integer([:monotonic, :positive]))
     :persistent_term.erase(@providers_cache_key)
     :persistent_term.erase(@used_by_cache_key)
     :ok

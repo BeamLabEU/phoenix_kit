@@ -96,10 +96,11 @@ libraries on their own; their requirements are open to the end of 0.x. A link to
   alone; the floors still move by hand when a fix must reach every host.
 - **Membership of an organization through `users.organization_uuid` is authorized (#1078).**
   `Auth.set_organization/3`, `remove_from_organization/2`, `change_account_type/3` (when it writes
-  or drops the tie), `Invitations.create_invitation/4` and `PersonOrganizations.attach/4`,
-  `detach/4` and the new `remove_member/3` (drops only that company's tie) take `actor:`, the
-  session's `ManagedOrganizations.Actor`, and require an Owner or Admin acting for themselves;
-  the admin pages pass it. Before, the `users` permission alone was enough. A member invitation
+  or drops the tie) and `Invitations.create_invitation/4` take `actor:` in `opts`, while
+  `PersonOrganizations.attach/4`, `detach/4` and the new `remove_member/3` (drops only that
+  company's tie) take `actor` as their first argument — the session's
+  `ManagedOrganizations.Actor`, requiring an Owner or Admin acting for themselves; the admin pages
+  pass it. Before, the `users` permission alone was enough. A member invitation
   needs an Owner or Admin as inviter when it is made and when it is accepted; acceptance takes a
   confirmed address (or, where confirmation is off, an account older than the invitation or one
   holding its token) and re-reads the invitee and invitation under lock. The admin user form no
@@ -130,7 +131,8 @@ libraries on their own; their requirements are open to the end of 0.x. A link to
 - A failed settings read no longer marks an enabled module's cron entry as switched off.
 - An OAuth client whose name is written with combining marks gets its connection again under
   Ecto 3.15, which counts `validate_length/3` in code points by default: an API key's name is
-  counted in characters as a person counts them on every Ecto version.
+  counted in characters as a person counts them (up to 100 graphemes) and bounded by the column's
+  160 code points on every Ecto version.
 - The modal's Escape handling for inline LiveView edits, uncast uuids in the media browser's
   selection, and a dead-end flash after a refused invitation cancel.
 

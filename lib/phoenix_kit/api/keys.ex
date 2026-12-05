@@ -146,6 +146,8 @@ defmodule PhoenixKit.API.Keys do
   # wrong secret take the same time.
   @unknown_key_hash :crypto.hash(:sha256, "phoenix_kit_api_unknown_key")
   @max_name_length 100
+  # `phoenix_kit_api_keys.name` is `varchar(160)` (counted in code points by PostgreSQL).
+  @max_name_codepoints 160
   # Either one lets a person keep personal keys (and lets those keys work).
   @personal_rights ["api_personal_keys", "api"]
   # Every entry is parsed again on each request that presents the key.
@@ -305,10 +307,12 @@ defmodule PhoenixKit.API.Keys do
       :expires_at
     ])
     |> Ecto.Changeset.validate_required([:name])
-    # Characters as a person counts them, as `Clients.cut_name/2` cuts an OAuth client's name
-    # (the column's 160 code points are its limit, not this one's). Spelled out: Ecto 3.15
-    # counts code points by default, 3.14 graphemes, and a host may resolve either.
+    # Characters as a person counts them, as `Clients.cut_name/2` cuts an OAuth client's name,
+    # plus the column's 160-codepoint limit so non-OAuth callers get a changeset error instead
+    # of a database truncation error. Spelled out: Ecto 3.15 counts code points by default,
+    # 3.14 graphemes, and a host may resolve either.
     |> Ecto.Changeset.validate_length(:name, max: @max_name_length, count: :graphemes)
+    |> Ecto.Changeset.validate_length(:name, max: @max_name_codepoints, count: :codepoints)
     |> drop_nil_changes([:scopes, :allowed_ips, :requires_approval])
     |> normalize_scopes()
     |> normalize_allowed_ips()
