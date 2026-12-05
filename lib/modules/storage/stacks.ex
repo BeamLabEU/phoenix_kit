@@ -230,38 +230,62 @@ defmodule PhoenixKit.Modules.Storage.Stacks do
   """
   @spec reorder(String.t(), [String.t()], Scope.t() | nil) ::
           {:ok, FileStack.t()} | {:error, reason()}
-  def reorder(stack_uuid, file_uuids, scope) when is_list(file_uuids) do
+  def reorder(stack_uuid, file_uuids, scope) do
     repo().transaction(fn ->
-      with %FileStack{} <- get(stack_uuid) || {:error, :not_found},
-           files = members_for_update(stack_uuid),
+      with %FileStack{} = stack <- get(stack_uuid) || {:error, :not_found},
+           [_ | _] = files <- members_for_update(stack.uuid),
            :ok <- check_edit(files, scope),
-           {:ok, ordered} <- new_order(files, Enum.map(file_uuids, &to_string/1)) do
-        ordered
-        |> Enum.with_index(1)
-        |> Enum.reject(fn {file, position} -> file.stack_position == position end)
-        |> Enum.each(fn {file, position} ->
-          from(f in StorageFile, where: f.uuid == ^file.uuid)
-          |> repo().update_all(set: [stack_position: position])
-        end)
+           {:ok, ordered} <- new_order(files, file_uuids) do
+        changes =
+          ordered
+          |> Enum.with_index()
+          |> Enum.reject(fn {file, position} -> file.stack_position == position end)
 
-        {touch(stack_uuid), Enum.map(files, & &1.uuid)}
+        if changes == [] do
+          {stack, []}
+        else
+          Enum.each(changes, fn {file, position} ->
+            from(f in StorageFile, where: f.uuid == ^file.uuid)
+            |> repo().update_all(set: [stack_position: position])
+          end)
+
+          {touch(stack.uuid), Enum.map(files, & &1.uuid)}
+        end
       else
+        [] -> repo().rollback(:not_found)
         {:error, reason} -> repo().rollback(reason)
       end
     end)
     |> announce()
   end
 
-  defp new_order(files, uuids) do
-    by_uuid = Map.new(files, &{to_string(&1.uuid), &1})
+  defp new_order(files, file_uuids) when is_list(file_uuids) and file_uuids != [] do
+    by_uuid = Map.new(files, &{&1.uuid, &1})
 
-    if uuids != [] and length(Enum.uniq(uuids)) == length(uuids) and
-         Enum.all?(uuids, &Map.has_key?(by_uuid, &1)) do
+    with {:ok, uuids} <- cast_uuids(file_uuids),
+         listed_set = MapSet.new(uuids),
+         true <- MapSet.size(listed_set) == length(uuids),
+         true <- Enum.all?(uuids, &Map.has_key?(by_uuid, &1)) do
       listed = Enum.map(uuids, &by_uuid[&1])
-      rest = Enum.reject(files, &(to_string(&1.uuid) in uuids))
+      rest = Enum.reject(files, &MapSet.member?(listed_set, &1.uuid))
       {:ok, listed ++ rest}
     else
-      {:error, :bad_order}
+      _ -> {:error, :bad_order}
+    end
+  end
+
+  defp new_order(_files, _file_uuids), do: {:error, :bad_order}
+
+  defp cast_uuids(values) do
+    Enum.reduce_while(values, {:ok, []}, fn value, {:ok, acc} ->
+      case Ecto.UUID.cast(value) do
+        {:ok, uuid} -> {:cont, {:ok, [uuid | acc]}}
+        :error -> {:halt, :error}
+      end
+    end)
+    |> case do
+      {:ok, reversed} -> {:ok, Enum.reverse(reversed)}
+      :error -> :error
     end
   end
 

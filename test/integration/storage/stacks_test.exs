@@ -267,18 +267,49 @@ defmodule PhoenixKit.Modules.Storage.StacksTest do
 
     test "reordering puts the files in the order given; a short list keeps the rest after", ctx do
       [p1, p2, p3] = ctx.files
+      outside = file!(ctx.owner, ctx.library, "outside.jpg")
 
       assert {:ok, %FileStack{}} =
                Stacks.reorder(ctx.stack.uuid, [p2.uuid, p3.uuid, p1.uuid], scope(ctx.owner))
 
       assert order_of(ctx.stack) == ["p2.jpg", "p3.jpg", "p1.jpg"]
+      # 0-based positions, matching `create/4` / `place/2`.
+      assert Enum.map([p2, p3, p1], &reload(&1).stack_position) == [0, 1, 2]
       assert_receive {:phoenix_kit_files_changed, uuids}
       assert length(uuids) == 3
 
       assert {:ok, _} = Stacks.reorder(ctx.stack.uuid, [p1.uuid], scope(ctx.owner))
       assert order_of(ctx.stack) == ["p1.jpg", "p2.jpg", "p3.jpg"]
+      assert_receive {:phoenix_kit_files_changed, _}
 
-      for bad <- [[p1.uuid, p1.uuid], [Ecto.UUID.generate()], []] do
+      # Already in that order (0-based): nothing changes, nothing is announced.
+      assert {:ok, _} =
+               Stacks.reorder(ctx.stack.uuid, [p1.uuid, p2.uuid, p3.uuid], scope(ctx.owner))
+
+      refute_receive {:phoenix_kit_files_changed, _}, 50
+
+      # Uppercase UUIDs normalize like the other stack functions.
+      assert {:ok, _} =
+               Stacks.reorder(
+                 ctx.stack.uuid,
+                 [String.upcase(p3.uuid), String.upcase(p1.uuid)],
+                 scope(ctx.owner)
+               )
+
+      assert order_of(ctx.stack) == ["p3.jpg", "p1.jpg", "p2.jpg"]
+      assert_receive {:phoenix_kit_files_changed, _}
+
+      for bad <- [
+            [p1.uuid, p1.uuid],
+            [p1.uuid, String.upcase(p1.uuid)],
+            [Ecto.UUID.generate()],
+            [outside.uuid],
+            ["nonsense"],
+            [nil],
+            [%{}],
+            [],
+            nil
+          ] do
         assert {:error, :bad_order} = Stacks.reorder(ctx.stack.uuid, bad, scope(ctx.owner))
       end
 
@@ -288,7 +319,21 @@ defmodule PhoenixKit.Modules.Storage.StacksTest do
       assert {:error, :not_found} =
                Stacks.reorder(Ecto.UUID.generate(), [p3.uuid], scope(ctx.owner))
 
-      assert order_of(ctx.stack) == ["p1.jpg", "p2.jpg", "p3.jpg"]
+      assert {:error, :not_found} = Stacks.reorder(nil, [p3.uuid], scope(ctx.owner))
+
+      # An empty stack row (e.g. concurrently dissolved) answers :not_found.
+      {:ok, empty_stack} =
+        %FileStack{}
+        |> FileStack.changeset(%{
+          library_uuid: ctx.library.uuid,
+          created_by_uuid: ctx.owner.uuid
+        })
+        |> Repo.insert()
+
+      assert {:error, :not_found} =
+               Stacks.reorder(empty_stack.uuid, [p3.uuid], scope(ctx.owner))
+
+      assert order_of(ctx.stack) == ["p3.jpg", "p1.jpg", "p2.jpg"]
     end
 
     test "unstacking leaves the files where they are and forgets the text", ctx do
