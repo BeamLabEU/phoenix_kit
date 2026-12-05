@@ -30240,18 +30240,28 @@ msgstr "У пользователя IAM %{name} уже есть два ключ�
 
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:453
 #, elixir-autogen, elixir-format
-msgid "AWS answered with an error (%{code}). Nothing was saved. If it made a key before the error, the key is on the user's page."
-msgstr "AWS ответил ошибкой (%{code}). Ничего не сохранено. Если до ошибки был создан ключ, он находится на странице пользователя."
+msgid "AWS answered with an error (%{code}). Nothing was saved. If it made a key before the error, delete that key on the user's page: nobody holds its secret."
+msgstr "AWS ответил ошибкой (%{code}). Ничего не сохранено. Если до ошибки был создан ключ, удалите его на странице пользователя: его секрет никому не известен."
 
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:460
 #, elixir-autogen, elixir-format
-msgid "Could not reach AWS. Nothing was saved. If it made a key before the connection broke, the key is on the user's page."
-msgstr "Не удалось связаться с AWS. Ничего не сохранено. Если до обрыва связи был создан ключ, он находится на странице пользователя."
+msgid "Could not reach AWS. Nothing was saved. If it made a key before the connection broke, delete that key on the user's page: nobody holds its secret."
+msgstr "Не удалось связаться с AWS. Ничего не сохранено. Если до обрыва связи был создан ключ, удалите его на странице пользователя: его секрет никому не известен."
 
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:466
 #, elixir-autogen, elixir-format
-msgid "The setup stopped unexpectedly. Nothing was saved. If AWS made a key before it stopped, the key is on the user's page."
-msgstr "Настройка неожиданно остановилась. Ничего не сохранено. Если AWS создал ключ до остановки, он находится на странице пользователя."
+msgid "The setup stopped unexpectedly. Nothing was saved. If AWS made a key before it stopped, delete that key on the user's page: nobody holds its secret."
+msgstr "Настройка неожиданно остановилась. Ничего не сохранено. Если AWS создал ключ до остановки, удалите его на странице пользователя: его секрет никому не известен."
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:285
+#, elixir-autogen, elixir-format
+msgid "If this page closes first, nothing is saved. The site then tries to delete the new key and, if the box is checked, the admin key. Check the user's access keys afterwards."
+msgstr "Если эту страницу закрыть раньше, ничего не сохранится. Сайт попытается удалить новый ключ и, если флажок отмечен, ключ администратора. После этого проверьте ключи доступа пользователя."
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:217
+#, elixir-autogen, elixir-format
+msgid "A run also puts the setup policy back over a narrowed running policy on that IAM user."
+msgstr "Запуск также возвращает политику настройки поверх суженной рабочей политики этого пользователя IAM."
 
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:3
 #, elixir-autogen, elixir-format

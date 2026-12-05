@@ -498,6 +498,202 @@ defmodule PhoenixKit.AWS.IamProvisionerTest do
     end
   end
 
+  describe "a transport error never carries the answer" do
+    # hackney 4 answers `{:error, {:closed, partial_body}}` when the server cuts a
+    # body short; ExAws logs that reason at warning level, whatever the options say.
+    defp cut_short(action) do
+      AwsHttpRecorder.install(fn request ->
+        if IamCanned.action(request) == action,
+          do: {:error, {:closed, IamCanned.new_key_xml()}},
+          else: IamCanned.answer(request)
+      end)
+    end
+
+    defp watch_telemetry do
+      parent = self()
+      handler = "iam-provisioner-sanitize-#{System.unique_integer([:positive])}"
+
+      :telemetry.attach(
+        handler,
+        IamProvisioner.telemetry_event() ++ [:stop],
+        fn _event, _measurements, metadata, _config -> send(parent, {:telemetry, metadata}) end,
+        nil
+      )
+
+      on_exit(fn -> :telemetry.detach(handler) end)
+    end
+
+    defp telemetry_metadata(acc \\ []) do
+      receive do
+        {:telemetry, metadata} -> telemetry_metadata([metadata | acc])
+      after
+        0 -> Enum.reverse(acc)
+      end
+    end
+
+    test "a CreateAccessKey answer cut short leaves the new secret out of the log and the event" do
+      cut_short("CreateAccessKey")
+      watch_telemetry()
+
+      log =
+        capture_log([level: :warning], fn ->
+          assert {:error, :unreachable} = IamProvisioner.provision(admin(), @opts)
+        end)
+
+      refute_secret(log)
+      refute_secret(inspect(telemetry_metadata(), limit: :infinity, printable_limit: :infinity))
+      assert Enum.count(actions(requests()), &(&1 == "CreateAccessKey")) == 1
+    end
+
+    test "the same for a read, and for the admin key's own deletion" do
+      cut_short("ListAccessKeys")
+
+      log =
+        capture_log([level: :warning], fn ->
+          assert {:error, :unreachable} = IamProvisioner.provision(admin(), @opts)
+        end)
+
+      refute_secret(log)
+
+      cut_short("DeleteAccessKey")
+
+      log =
+        capture_log([level: :warning], fn ->
+          assert {:error, :admin_key_not_deleted} = IamProvisioner.delete_admin_key(admin())
+        end)
+
+      refute_secret(log)
+    end
+
+    test "a plain reason such as a timeout is still logged and still means unreachable" do
+      AwsHttpRecorder.install(fn request ->
+        if IamCanned.action(request) == "CreateAccessKey",
+          do: {:error, :timeout},
+          else: IamCanned.answer(request)
+      end)
+
+      log =
+        capture_log([level: :warning], fn ->
+          assert {:error, :unreachable} = IamProvisioner.provision(admin(), @opts)
+        end)
+
+      assert log =~ ":timeout"
+    end
+  end
+
+  describe "PhoenixKit.AWS.SanitizingHttpClient" do
+    alias PhoenixKit.AWS.SanitizingHttpClient
+
+    test "passes an answer on as the configured client gave it" do
+      install()
+
+      assert {:ok, %{status_code: 200}} =
+               SanitizingHttpClient.request(:post, "https://iam.amazonaws.com/", "", [], [])
+
+      assert_received {:aws_http, :post, "https://iam.amazonaws.com/", [], ""}
+    end
+
+    test "keeps an atom reason and replaces any other" do
+      for {reason, kept} <- [
+            {:timeout, :timeout},
+            {:econnrefused, :econnrefused},
+            {{:closed, "partial body"}, :transport_error},
+            {{:tls_alert, {:handshake_failure, "text"}}, :transport_error},
+            {"a string", :transport_error},
+            {%{body: "x"}, :transport_error}
+          ] do
+        AwsHttpRecorder.install(fn _request -> {:error, reason} end)
+
+        assert {:error, %{reason: ^kept}} =
+                 SanitizingHttpClient.request(:post, "https://iam.amazonaws.com/", "", [], [])
+      end
+    end
+  end
+
+  describe "provision/2: a user made a moment ago" do
+    defp put_policy_answers(first) do
+      {:ok, counter} = Agent.start_link(fn -> 0 end)
+
+      AwsHttpRecorder.install(fn request ->
+        if IamCanned.action(request) == "PutUserPolicy",
+          do: first.(Agent.get_and_update(counter, &{&1, &1 + 1})),
+          else: IamCanned.answer(request)
+      end)
+    end
+
+    @no_such_user IamCanned.error(404, "NoSuchEntity", "The user cannot be found.")
+
+    test "PutUserPolicy answering NoSuchEntity is asked again" do
+      put_policy_answers(fn
+        0 -> @no_such_user
+        1 -> @no_such_user
+        _ -> {200, IamCanned.empty_xml("PutUserPolicy")}
+      end)
+
+      assert {:ok, _} = IamProvisioner.provision(admin(), @opts ++ [policy_retry_delay: 0])
+
+      assert Enum.count(actions(requests()), &(&1 == "PutUserPolicy")) == 3
+    end
+
+    test "it gives up after two more tries, with the code" do
+      put_policy_answers(fn _ -> @no_such_user end)
+
+      assert {:error, {:aws_error, "NoSuchEntity"}} =
+               IamProvisioner.provision(admin(), @opts ++ [policy_retry_delay: 0])
+
+      calls = actions(requests())
+      assert Enum.count(calls, &(&1 == "PutUserPolicy")) == 3
+      refute "CreateAccessKey" in calls
+    end
+
+    test "a user that was already there is not waited for" do
+      install(%{
+        "GetUser" => {200, IamCanned.user_xml(@user)},
+        "PutUserPolicy" => @no_such_user
+      })
+
+      assert {:error, {:aws_error, "NoSuchEntity"}} =
+               IamProvisioner.provision(admin(), @opts ++ [policy_retry_delay: 0])
+
+      assert Enum.count(actions(requests()), &(&1 == "PutUserPolicy")) == 1
+    end
+
+    test "another error is not repeated" do
+      install(%{"PutUserPolicy" => IamCanned.error(403, "AccessDenied", "no")})
+
+      assert {:error, {:access_denied, "iam:PutUserPolicy"}} =
+               IamProvisioner.provision(admin(), @opts ++ [policy_retry_delay: 0])
+
+      assert Enum.count(actions(requests()), &(&1 == "PutUserPolicy")) == 1
+    end
+  end
+
+  describe "delete_issued_key/3" do
+    test "deletes the key of the user with the admin key, once" do
+      install()
+      key = %IssuedKey{access_key_id: IamCanned.new_key_id(), secret_access_key: "unused"}
+
+      assert :ok = IamProvisioner.delete_issued_key(admin(), key, @user)
+
+      [request] = requests()
+      params = IamCanned.params(request)
+      assert IamCanned.action(request) == "DeleteAccessKey"
+      assert params["UserName"] == @user
+      assert params["AccessKeyId"] == IamCanned.new_key_id()
+
+      {_method, _url, headers, _body} = request
+      assert header(headers, "authorization") =~ "Credential=#{IamCanned.admin_key_id()}/"
+    end
+
+    test "a failure is :key_not_deleted and is not repeated" do
+      install(%{"DeleteAccessKey" => {500, "<Error>boom</Error>"}})
+      key = %IssuedKey{access_key_id: IamCanned.new_key_id(), secret_access_key: "unused"}
+
+      assert {:error, :key_not_deleted} = IamProvisioner.delete_issued_key(admin(), key, @user)
+      assert actions(requests()) == ["DeleteAccessKey"]
+    end
+  end
+
   defp refute_secret(text) do
     for secret <- IamCanned.secrets(), do: refute(text =~ secret, "a secret is in the text")
   end

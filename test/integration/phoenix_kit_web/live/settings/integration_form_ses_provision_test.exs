@@ -164,6 +164,20 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
     inspect(state, limit: :infinity, printable_limit: :infinity)
   end
 
+  # `inspect/2` honours the `Inspect` derives of the key structs, which print the key
+  # ID only: a struct left in an assign would pass that check. The raw term does not
+  # hide anything, so the secrets are searched for in its binary form, as the strings
+  # they are.
+  defp refute_raw_secrets(view, without \\ []) do
+    state = :sys.get_state(view.pid)
+    state = update_in(state.socket.assigns, &Map.drop(&1, without))
+    binary = :erlang.term_to_binary(state)
+
+    for secret <- [IamCanned.admin_secret(), IamCanned.admin_token(), IamCanned.new_secret()] do
+      assert :binary.match(binary, secret) == :nomatch, "a secret is in the socket's state"
+    end
+  end
+
   # Under supervisord the standard output of the node goes to the log file. What the
   # page process (and the tasks it starts, which inherit this) writes to its group
   # leader is collected here; `capture_io` of the test process would not hear it.
@@ -276,10 +290,6 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
                ~s(#{@form} input[name="admin_session_token_password"][type="password"])
              )
 
-      for name <- ~w(admin_secret_password admin_session_token_password) do
-        assert name =~ "password"
-      end
-
       # Nothing is rendered back: no value on the secret fields.
       refute has_element?(view, ~s(#{@form} input[name="admin_secret_password"][value]))
     end
@@ -372,6 +382,10 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
                "replaces the key this connection uses now"
 
       assert text_of(view, "#aws-ses-provision-replace") =~ "stays active in AWS"
+
+      assert text_of(view, "#aws-ses-provision-replace") =~
+               "puts the setup policy back over a narrowed running policy"
+
       assert text_of(view, "#aws-ses-provision-replace") =~ @old_key_id
 
       # Which IAM user holds the old key is not known: the list of users is the link.
@@ -802,6 +816,11 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
       # The new secret is rendered only here, and never the admin's.
       refute_secrets(html, [IamCanned.new_secret(), URI.encode_www_form(IamCanned.new_secret())])
 
+      # The box holds the struct, whose `inspect` hides the secret: the raw term shows it
+      # (so the raw search below can tell something).
+      raw = :erlang.term_to_binary(:sys.get_state(view.pid))
+      assert :binary.match(raw, IamCanned.new_secret()) != :nomatch
+
       # The next event clears the box.
       assert has_element?(view, "#aws-ses-provision-copy-box")
       render_click(view, "dismiss", %{})
@@ -809,6 +828,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
       refute has_element?(view, "#aws-ses-provision-copy-box")
       refute render(view) =~ IamCanned.new_secret()
       refute everything(view) =~ IamCanned.new_secret()
+      refute_raw_secrets(view)
     end
   end
 
@@ -878,6 +898,10 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
 
       assert has_element?(view, "#{@form} fieldset[disabled]")
       assert text_of(view, "#aws-ses-provision-keep-open") =~ "Keep this page open"
+
+      # While the key is made, a closed page ends the run without saving; once the
+      # connection is saved the note is no longer true, and it is gone.
+      assert text_of(view, "#aws-ses-provision-closed-note") =~ "tries to delete the new key"
       assert has_element?(view, "#aws-ses-provision-submit[disabled]")
       assert has_element?(view, "#integration-setup-form button[type=submit][disabled]")
 
@@ -903,6 +927,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
       assert Enum.count(actions(requests()), &(&1 == "CreateAccessKey")) == 1
       refute has_element?(view, "#{@form} fieldset[disabled]")
       refute has_element?(view, "#aws-ses-provision-keep-open")
+      refute has_element?(view, "#aws-ses-provision-closed-note")
     end
   end
 
@@ -938,6 +963,67 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
       refute_receive {:aws_http, _method, _url, _headers, _body}, 300
     end
 
+    # The page dies while AWS is asked for the user and the key. The first task is
+    # not waiting for anything the page could still use: it ends the run itself.
+    defp close_page_during_first_task(conn, fields \\ %{}) do
+      install_gate(&(IamCanned.action(&1) == "GetCallerIdentity"))
+      view = open_new(conn)
+      choose_region(view, @region)
+      io = divert_io(view)
+
+      log =
+        capture_log([level: :debug], fn ->
+          submit(view, fields)
+          assert_receive {:gate, task}, 10_000
+          refute task == view.pid
+
+          Process.flag(:trap_exit, true)
+          page = Process.monitor(view.pid)
+          Process.exit(view.pid, {:shutdown, :closed})
+          assert_receive {:DOWN, ^page, :process, _pid, _reason}
+
+          task_ref = Process.monitor(task)
+          send(task, :open)
+          assert_receive {:DOWN, ^task_ref, :process, ^task, _reason}, 10_000
+        end)
+
+      refute_secrets(log)
+      refute_secrets(StringIO.flush(io))
+      requests()
+    end
+
+    test "closing the page while the key is made deletes that key, then the admin key",
+         %{conn: conn} do
+      requests = close_page_during_first_task(conn)
+
+      deletions = Enum.filter(requests, &(IamCanned.action(&1) == "DeleteAccessKey"))
+      assert [{_, _, new_headers, _} = new_key, admin_key] = deletions
+
+      # The new key, named with its user and signed by the admin key ...
+      params = IamCanned.params(new_key)
+      assert params["AccessKeyId"] == IamCanned.new_key_id()
+      assert params["UserName"] =~ "phoenixkit-ses-"
+
+      assert Enum.any?(new_headers, fn {_k, v} ->
+               v =~ "Credential=#{IamCanned.admin_key_id()}/"
+             end)
+
+      # ... then the admin key itself, naming no user. Nothing else follows.
+      assert IamCanned.params(admin_key)["AccessKeyId"] == IamCanned.admin_key_id()
+      refute Map.has_key?(IamCanned.params(admin_key), "UserName")
+      assert List.last(requests) == admin_key
+      assert ses_connections() == []
+    end
+
+    test "with the box cleared, only the new key is deleted", %{conn: conn} do
+      requests = close_page_during_first_task(conn, %{"delete_admin_key" => "false"})
+
+      deletions = Enum.filter(requests, &(IamCanned.action(&1) == "DeleteAccessKey"))
+      assert [only] = deletions
+      assert IamCanned.params(only)["AccessKeyId"] == IamCanned.new_key_id()
+      assert ses_connections() == []
+    end
+
     test "going Back to a new form during the wait does not crash the page, and no check runs",
          %{conn: conn} do
       install_gate(&ses_call?/1)
@@ -945,6 +1031,10 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
       choose_region(view, @region)
       submit(view)
       assert_receive {:gate, task}, 10_000
+
+      # The connection is saved: the page may close now, so the note says nothing of it.
+      assert has_element?(view, "#aws-ses-provision-keep-open")
+      refute has_element?(view, "#aws-ses-provision-closed-note")
 
       render_patch(view, @new_path)
       send(task, :open)
@@ -1026,6 +1116,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
       refute_secrets(StringIO.flush(io))
       refute_secrets(render(view))
       refute_secrets(everything(view, [:data]))
+      refute_raw_secrets(view, [:data])
 
       # LiveView logged the event; the filter hid the secret fields.
       assert log =~ "provision_ses"
@@ -1069,6 +1160,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
       refute_secrets(StringIO.flush(io))
       refute_secrets(render(view))
       refute_secrets(everything(view, [:data]))
+      refute_raw_secrets(view, [:data])
       assert has_element?(view, "#aws-ses-provision-error", "stopped unexpectedly")
       assert ses_connections() == []
       assert has_element?(view, "#aws-ses-provision-admin-key-warning")
@@ -1099,6 +1191,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
       refute_secrets(StringIO.flush(io))
       refute_secrets(render(view))
       refute_secrets(everything(view, [:data]))
+      refute_raw_secrets(view, [:data])
 
       # The connection is saved; the admin key is reported as not deleted.
       assert [_] = ses_connections()

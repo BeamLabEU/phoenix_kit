@@ -13,7 +13,8 @@ defmodule PhoenixKit.AWS.IamProvisioner do
     2. IAM `GetUser`: absent, `CreateUser` with the tag `created-by=phoenix_kit`;
        present, `ListUserTags`, and without that tag it stops (`:foreign_user`).
     3. `PutUserPolicy`: the setup policy of the region (`PhoenixKit.AWS.IamPolicy`),
-       named as the script names it.
+       named as the script names it. On a user made a moment before, IAM may answer
+       `NoSuchEntity` for a while, so it is asked again, twice at most.
     4. `ListAccessKeys`: two keys already stops (`:two_keys`).
     5. `CreateAccessKey`, **one attempt**: ExAws retries a 5xx up to ten times by
        default, and a retry of a call whose answer was lost would make a second
@@ -28,13 +29,16 @@ defmodule PhoenixKit.AWS.IamProvisioner do
 
   ## What does not leave
 
-  No AWS response, request or exception is ever inspected, logged or put in an
-  error: a code is read out of the body and checked against a pattern, and that is
-  all that comes back. Both public functions are total: whatever raises, exits or
-  throws inside becomes `{:error, :unexpected}` without the term. Requests go out
-  with ExAws's request log (`debug_requests`) off and under a private telemetry
-  event, so a host's handler of ExAws's default event never receives an IAM
-  response body (the new secret is in one).
+  This module inspects and logs no AWS response, request or exception, and puts
+  none in an error: a code is read out of the body and checked against a pattern,
+  and that is all that comes back. Both public functions are total: whatever raises,
+  exits or throws inside becomes `{:error, :unexpected}` without the term. Requests
+  go out with ExAws's request log (`debug_requests`) off, under a private telemetry
+  event (so a host's handler of ExAws's default event never receives an IAM response
+  body, and the new secret is in one), and through
+  `PhoenixKit.AWS.SanitizingHttpClient`: ExAws logs the reason of a transport error
+  at warning level whatever the options say, and an HTTP client may put a cut-short
+  answer in it. That module keeps an atom reason and nothing else.
   """
 
   alias PhoenixKit.AWS.AdminCredentials
@@ -43,6 +47,7 @@ defmodule PhoenixKit.AWS.IamProvisioner do
   alias PhoenixKit.AWS.KeyPair
   alias PhoenixKit.AWS.Region
   alias PhoenixKit.AWS.Request
+  alias PhoenixKit.AWS.SanitizingHttpClient
   alias PhoenixKit.AWS.SESAccount
   alias PhoenixKit.AWS.SetupScript
 
@@ -59,6 +64,11 @@ defmodule PhoenixKit.AWS.IamProvisioner do
   @read_retries [max_attempts: 2, base_backoff_in_ms: 10, max_backoff_in_ms: 1_000]
   @one_attempt [max_attempts: 1, base_backoff_in_ms: 10, max_backoff_in_ms: 1_000]
   @http_opts [recv_timeout: 10_000, connect_timeout: 5_000]
+
+  # IAM is eventually consistent: a user made a moment ago may be unknown to the
+  # next call for a second or two.
+  @policy_retries 2
+  @policy_retry_delay 1_000
 
   # What AWS answers for a key it does not know, or no longer knows.
   @invalid_key_codes ~w(InvalidClientTokenId InvalidAccessKeyId SignatureDoesNotMatch
@@ -98,8 +108,10 @@ defmodule PhoenixKit.AWS.IamProvisioner do
   Makes the user and the key (see the moduledoc).
 
   Options: `:region` (valid, the setup policy names resources in it), `:user_name`
-  (valid, `PhoenixKit.AWS.SetupScript.valid_user_name?/1`) and `:names` (the
-  resource names a finished setup saved, as for `PhoenixKit.AWS.IamPolicy`).
+  (valid, `PhoenixKit.AWS.SetupScript.valid_user_name?/1`), `:names` (the
+  resource names a finished setup saved, as for `PhoenixKit.AWS.IamPolicy`) and
+  `:policy_retry_delay` (milliseconds between the tries of `PutUserPolicy` on a
+  user just made, default 1000).
   """
   @spec provision(AdminCredentials.t(), keyword()) :: {:ok, provisioned()} | {:error, error()}
   def provision(%AdminCredentials{} = admin, opts) do
@@ -135,6 +147,28 @@ defmodule PhoenixKit.AWS.IamProvisioner do
     _error -> {:error, :admin_key_not_deleted}
   catch
     _kind, _reason -> {:error, :admin_key_not_deleted}
+  end
+
+  @doc """
+  Deletes the key `provision/2` made, signed by the admin key (`iam:DeleteAccessKey`
+  with the user's name). For a run whose page went away before the key could be
+  saved: nobody holds its secret. `{:error, :key_not_deleted}` for any failure; it
+  is not tried again.
+  """
+  @spec delete_issued_key(AdminCredentials.t(), IssuedKey.t(), String.t()) ::
+          :ok | {:error, :key_not_deleted}
+  def delete_issued_key(%AdminCredentials{} = admin, %IssuedKey{} = key, user_name) do
+    operation =
+      iam(:delete_access_key, %{"UserName" => user_name, "AccessKeyId" => key.access_key_id})
+
+    case call(admin, operation, @one_attempt, "iam:DeleteAccessKey") do
+      {:ok, _body} -> :ok
+      {:error, _code} -> {:error, :key_not_deleted}
+    end
+  rescue
+    _error -> {:error, :key_not_deleted}
+  catch
+    _kind, _reason -> {:error, :key_not_deleted}
   end
 
   @doc """
@@ -174,7 +208,7 @@ defmodule PhoenixKit.AWS.IamProvisioner do
   defp run(admin, region, user_name, opts) do
     with {:ok, admin_user} <- caller(admin),
          {:ok, created?} <- ensure_user(admin, user_name),
-         :ok <- put_policy(admin, user_name, region, opts),
+         :ok <- put_policy(admin, user_name, region, created?, opts),
          :ok <- check_key_count(admin, user_name),
          {:ok, key} <- create_key(admin, user_name) do
       {:ok, %{key: key, user_name: user_name, user_created?: created?, admin_user: admin_user}}
@@ -234,7 +268,7 @@ defmodule PhoenixKit.AWS.IamProvisioner do
     with {:ok, _body} <- call(admin, operation, @one_attempt, "iam:CreateUser"), do: {:ok, true}
   end
 
-  defp put_policy(admin, user_name, region, opts) do
+  defp put_policy(admin, user_name, region, created?, opts) do
     document = IamPolicy.json(IamPolicy.setup(region: region, names: Keyword.get(opts, :names)))
 
     operation =
@@ -244,7 +278,24 @@ defmodule PhoenixKit.AWS.IamProvisioner do
         "PolicyDocument" => document
       })
 
-    with {:ok, _body} <- call(admin, operation, @read_retries, "iam:PutUserPolicy"), do: :ok
+    tries = if created?, do: @policy_retries, else: 0
+    delay = Keyword.get(opts, :policy_retry_delay, @policy_retry_delay)
+
+    put_user_policy(admin, operation, tries, delay)
+  end
+
+  defp put_user_policy(admin, operation, tries, delay) do
+    case call(admin, operation, @read_retries, "iam:PutUserPolicy") do
+      {:ok, _body} ->
+        :ok
+
+      {:error, {:aws_error, "NoSuchEntity"}} when tries > 0 ->
+        Process.sleep(delay)
+        put_user_policy(admin, operation, tries - 1, delay)
+
+      {:error, _code} = error ->
+        error
+    end
   end
 
   defp check_key_count(admin, user_name) do
@@ -293,6 +344,7 @@ defmodule PhoenixKit.AWS.IamProvisioner do
           region: "us-east-1",
           retries: retries,
           http_opts: @http_opts,
+          http_client: SanitizingHttpClient,
           telemetry_event: @telemetry_event,
           debug_requests: false
         ]

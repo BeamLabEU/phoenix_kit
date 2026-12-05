@@ -30148,18 +30148,28 @@ msgstr "IAM-kasutajal %{name} on juba kaks juurdepääsuvõtit. Kustutage üks n
 
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:453
 #, elixir-autogen, elixir-format
-msgid "AWS answered with an error (%{code}). Nothing was saved. If it made a key before the error, the key is on the user's page."
-msgstr "AWS vastas veaga (%{code}). Midagi ei salvestatud. Kui enne viga loodi võti, on see kasutaja lehel."
+msgid "AWS answered with an error (%{code}). Nothing was saved. If it made a key before the error, delete that key on the user's page: nobody holds its secret."
+msgstr "AWS vastas veaga (%{code}). Midagi ei salvestatud. Kui enne viga loodi võti, kustutage see kasutaja lehel: keegi ei tea selle salajast osa."
 
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:460
 #, elixir-autogen, elixir-format
-msgid "Could not reach AWS. Nothing was saved. If it made a key before the connection broke, the key is on the user's page."
-msgstr "AWS-iga ei õnnestunud ühendust luua. Midagi ei salvestatud. Kui enne ühenduse katkemist loodi võti, on see kasutaja lehel."
+msgid "Could not reach AWS. Nothing was saved. If it made a key before the connection broke, delete that key on the user's page: nobody holds its secret."
+msgstr "AWS-iga ei õnnestunud ühendust luua. Midagi ei salvestatud. Kui enne ühenduse katkemist loodi võti, kustutage see kasutaja lehel: keegi ei tea selle salajast osa."
 
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:466
 #, elixir-autogen, elixir-format
-msgid "The setup stopped unexpectedly. Nothing was saved. If AWS made a key before it stopped, the key is on the user's page."
-msgstr "Seadistus peatus ootamatult. Midagi ei salvestatud. Kui AWS lõi enne peatumist võtme, on see kasutaja lehel."
+msgid "The setup stopped unexpectedly. Nothing was saved. If AWS made a key before it stopped, delete that key on the user's page: nobody holds its secret."
+msgstr "Seadistus peatus ootamatult. Midagi ei salvestatud. Kui AWS lõi enne peatumist võtme, kustutage see kasutaja lehel: keegi ei tea selle salajast osa."
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:285
+#, elixir-autogen, elixir-format
+msgid "If this page closes first, nothing is saved. The site then tries to delete the new key and, if the box is checked, the admin key. Check the user's access keys afterwards."
+msgstr "Kui see leht suletakse enne, ei salvestata midagi. Sait proovib siis kustutada uue võtme ja, kui ruut on märgitud, ka administraatori võtme. Kontrollige pärast kasutaja juurdepääsuvõtmeid."
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:217
+#, elixir-autogen, elixir-format
+msgid "A run also puts the setup policy back over a narrowed running policy on that IAM user."
+msgstr "Käivitus paneb ka seadistuspoliitika tagasi selle IAM-kasutaja kitsendatud tööpoliitika peale."
 
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:3
 #, elixir-autogen, elixir-format

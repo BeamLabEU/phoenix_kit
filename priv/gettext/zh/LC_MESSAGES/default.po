@@ -30154,18 +30154,28 @@ msgstr "IAM 用户 %{name} 已有两个访问密钥。请删除其中一个，�
 
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:453
 #, elixir-autogen, elixir-format
-msgid "AWS answered with an error (%{code}). Nothing was saved. If it made a key before the error, the key is on the user's page."
-msgstr "AWS 返回了错误（%{code}）。未保存任何内容。如果在出错前已创建密钥，它会出现在该用户的页面上。"
+msgid "AWS answered with an error (%{code}). Nothing was saved. If it made a key before the error, delete that key on the user's page: nobody holds its secret."
+msgstr "AWS 返回了错误（%{code}）。未保存任何内容。如果在出错前已创建密钥，请在该用户的页面上删除它：没有人持有它的密钥。"
 
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:460
 #, elixir-autogen, elixir-format
-msgid "Could not reach AWS. Nothing was saved. If it made a key before the connection broke, the key is on the user's page."
-msgstr "无法连接到 AWS。未保存任何内容。如果在连接中断前已创建密钥，它会出现在该用户的页面上。"
+msgid "Could not reach AWS. Nothing was saved. If it made a key before the connection broke, delete that key on the user's page: nobody holds its secret."
+msgstr "无法连接到 AWS。未保存任何内容。如果在连接中断前已创建密钥，请在该用户的页面上删除它：没有人持有它的密钥。"
 
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:466
 #, elixir-autogen, elixir-format
-msgid "The setup stopped unexpectedly. Nothing was saved. If AWS made a key before it stopped, the key is on the user's page."
-msgstr "设置意外中断。未保存任何内容。如果 AWS 在中断前已创建密钥，它会出现在该用户的页面上。"
+msgid "The setup stopped unexpectedly. Nothing was saved. If AWS made a key before it stopped, delete that key on the user's page: nobody holds its secret."
+msgstr "设置意外中断。未保存任何内容。如果 AWS 在中断前已创建密钥，请在该用户的页面上删除它：没有人持有它的密钥。"
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:285
+#, elixir-autogen, elixir-format
+msgid "If this page closes first, nothing is saved. The site then tries to delete the new key and, if the box is checked, the admin key. Check the user's access keys afterwards."
+msgstr "如果此页面提前关闭，则不会保存任何内容。站点随后会尝试删除新密钥，并在勾选了该复选框时删除管理员密钥。之后请检查该用户的访问密钥。"
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:217
+#, elixir-autogen, elixir-format
+msgid "A run also puts the setup policy back over a narrowed running policy on that IAM user."
+msgstr "运行一次还会把设置策略重新覆盖到该 IAM 用户已收窄的运行策略之上。"
 
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:3
 #, elixir-autogen, elixir-format

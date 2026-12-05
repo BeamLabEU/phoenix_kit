@@ -199,9 +199,14 @@ defmodule PhoenixKitWeb.Live.Integrations.SESProvisionStateTest do
       lib/phoenix_kit/aws/admin_credentials.ex
       lib/phoenix_kit/aws/issued_key.ex
       lib/phoenix_kit/aws/iam_provisioner.ex
+      lib/phoenix_kit/aws/sanitizing_http_client.ex
       lib/phoenix_kit_web/live/integrations/ses_provision_state.ex
       lib/phoenix_kit_web/components/core/ses_provision.ex
     )
+
+    # The page process also handles the event that carries the admin secret in its
+    # params; it must write nothing either (supervisord logs stdout and stderr).
+    @printing_sources @sources ++ ["lib/phoenix_kit_web/live/settings/integration_form.ex"]
 
     # Code only: no comment lines, no @doc/@moduledoc text.
     defp code(path) do
@@ -214,13 +219,14 @@ defmodule PhoenixKitWeb.Live.Integrations.SESProvisionStateTest do
       |> Enum.join("\n")
     end
 
-    test "print nothing: no IO, dbg, display, logger-backend or telemetry call" do
-      for path <- @sources do
+    test "print nothing: no IO, dbg, display, stderr, logger-backend or telemetry call" do
+      for path <- @printing_sources do
         refute code(path) =~ ~r/\bIO\.(inspect|puts|write|binwrite|warn|binputs)\b/, path
         refute code(path) =~ ~r/\bdbg\(/, path
         refute code(path) =~ ~r/Kernel\.inspect/, path
         refute code(path) =~ ~r/:logger\./, path
         refute code(path) =~ ~r/:erlang\.display|:io\.format|:io\.put_chars/, path
+        refute code(path) =~ ~r/:standard_error/, path
         refute code(path) =~ ~r/:telemetry\.execute/, path
       end
     end

@@ -30138,18 +30138,28 @@ msgstr "Der IAM-Benutzer %{name} hat bereits zwei Zugriffsschlüssel. Löschen S
 
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:453
 #, elixir-autogen, elixir-format
-msgid "AWS answered with an error (%{code}). Nothing was saved. If it made a key before the error, the key is on the user's page."
-msgstr "AWS hat mit einem Fehler geantwortet (%{code}). Es wurde nichts gespeichert. Falls vor dem Fehler ein Schlüssel angelegt wurde, finden Sie ihn auf der Seite des Benutzers."
+msgid "AWS answered with an error (%{code}). Nothing was saved. If it made a key before the error, delete that key on the user's page: nobody holds its secret."
+msgstr "AWS hat mit einem Fehler geantwortet (%{code}). Es wurde nichts gespeichert. Falls vor dem Fehler ein Schlüssel angelegt wurde, löschen Sie ihn auf der Seite des Benutzers: Niemand kennt sein Geheimnis."
 
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:460
 #, elixir-autogen, elixir-format
-msgid "Could not reach AWS. Nothing was saved. If it made a key before the connection broke, the key is on the user's page."
-msgstr "AWS ist nicht erreichbar. Es wurde nichts gespeichert. Falls vor dem Verbindungsabbruch ein Schlüssel angelegt wurde, finden Sie ihn auf der Seite des Benutzers."
+msgid "Could not reach AWS. Nothing was saved. If it made a key before the connection broke, delete that key on the user's page: nobody holds its secret."
+msgstr "AWS ist nicht erreichbar. Es wurde nichts gespeichert. Falls vor dem Verbindungsabbruch ein Schlüssel angelegt wurde, löschen Sie ihn auf der Seite des Benutzers: Niemand kennt sein Geheimnis."
 
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:466
 #, elixir-autogen, elixir-format
-msgid "The setup stopped unexpectedly. Nothing was saved. If AWS made a key before it stopped, the key is on the user's page."
-msgstr "Die Einrichtung wurde unerwartet abgebrochen. Es wurde nichts gespeichert. Falls AWS vor dem Abbruch einen Schlüssel angelegt hat, finden Sie ihn auf der Seite des Benutzers."
+msgid "The setup stopped unexpectedly. Nothing was saved. If AWS made a key before it stopped, delete that key on the user's page: nobody holds its secret."
+msgstr "Die Einrichtung wurde unerwartet abgebrochen. Es wurde nichts gespeichert. Falls AWS vor dem Abbruch einen Schlüssel angelegt hat, löschen Sie ihn auf der Seite des Benutzers: Niemand kennt sein Geheimnis."
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:285
+#, elixir-autogen, elixir-format
+msgid "If this page closes first, nothing is saved. The site then tries to delete the new key and, if the box is checked, the admin key. Check the user's access keys afterwards."
+msgstr "Wird diese Seite vorher geschlossen, wird nichts gespeichert. Die Website versucht dann, den neuen Schlüssel und, falls das Kästchen angekreuzt ist, den Admin-Schlüssel zu löschen. Prüfen Sie danach die Zugriffsschlüssel des Benutzers."
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:217
+#, elixir-autogen, elixir-format
+msgid "A run also puts the setup policy back over a narrowed running policy on that IAM user."
+msgstr "Ein Durchlauf legt außerdem die Einrichtungsrichtlinie wieder über eine eingeschränkte Betriebsrichtlinie dieses IAM-Benutzers."
 
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:3
 #, elixir-autogen, elixir-format

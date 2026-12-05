@@ -232,6 +232,9 @@ defmodule PhoenixKitWeb.Components.Core.SESProvision do
             <span :if={@provision.saved_key_id}>
               {gettext("The current Access Key ID is %{id}.", id: @provision.saved_key_id)}
             </span>
+            {gettext(
+              "A run also puts the setup policy back over a narrowed running policy on that IAM user."
+            )}
             <a
               id="aws-ses-provision-users-link"
               href={@iam_users}
@@ -275,6 +278,11 @@ defmodule PhoenixKitWeb.Components.Core.SESProvision do
         <strong id="aws-ses-provision-keep-open">
           {gettext("Keep this page open until the result shows.")}
         </strong>
+        <span :if={@provision.stage == :provisioning} id="aws-ses-provision-closed-note">
+          {gettext(
+            "If this page closes first, nothing is saved. The site then tries to delete the new key and, if the box is checked, the admin key. Check the user's access keys afterwards."
+          )}
+        </span>
       </p>
 
       <.outcome :if={@provision.outcome} outcome={@provision.outcome} provision={@provision} />
@@ -521,19 +529,19 @@ defmodule PhoenixKitWeb.Components.Core.SESProvision do
   defp error_text({:aws_error, code}, _user),
     do:
       gettext(
-        "AWS answered with an error (%{code}). Nothing was saved. If it made a key before the error, the key is on the user's page.",
+        "AWS answered with an error (%{code}). Nothing was saved. If it made a key before the error, delete that key on the user's page: nobody holds its secret.",
         code: code
       )
 
   defp error_text(:unreachable, _user),
     do:
       gettext(
-        "Could not reach AWS. Nothing was saved. If it made a key before the connection broke, the key is on the user's page."
+        "Could not reach AWS. Nothing was saved. If it made a key before the connection broke, delete that key on the user's page: nobody holds its secret."
       )
 
   defp error_text(_other, _user),
     do:
       gettext(
-        "The setup stopped unexpectedly. Nothing was saved. If AWS made a key before it stopped, the key is on the user's page."
+        "The setup stopped unexpectedly. Nothing was saved. If AWS made a key before it stopped, delete that key on the user's page: nobody holds its secret."
       )
 end

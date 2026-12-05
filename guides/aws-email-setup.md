@@ -284,10 +284,14 @@ temporary admin key sets up only the regions of the SES region list; for any oth
 region use the CloudShell script or the console.
 
 **Keep the page open until the result shows**: the new key is made first and the
-connection is saved the moment AWS answers, but a page closed before that loses
-the key (AWS shows the secret once; make a new one by running it again, and delete
-the unused key on the user's page). Once the connection is saved, the site
-deletes the admin key even if the page is closed.
+connection is saved the moment AWS answers. If the page closes before that (a
+closed tab, a reconnect), nothing is saved: the site finishes its calls, then
+deletes the key it made (AWS shows the secret once, so nobody could use it) and,
+if the box is on, the admin key. It cannot do that when the page closes in the
+very instant AWS answers, or when the server restarts: the new key and the admin
+key then stay active, so delete both on the user's pages (the user's *Security
+credentials*). Once the connection is saved, the site deletes the admin key even
+if the page is closed.
 
 What the site does, in order:
 
@@ -296,12 +300,16 @@ What the site does, in order:
 2. Creates the IAM user (tagged `created-by=phoenix_kit`) or reuses one it made
    earlier; stops if a user of that name exists and was not made by PhoenixKit.
 3. Sets the **setup policy** of the region on it, as the inline policy
-   `phoenixkit-ses-setup`.
+   `phoenixkit-ses-setup` (on a user it just made, IAM may need a moment to know
+   it: the site asks again, twice at most).
 4. Stops if the user already has two access keys, with a link to delete one.
 5. Makes **one** access key (it is never retried: a second attempt could make a
    second key) and saves it in the connection straight away. A new connection is
    created; on a saved one only the access key, the secret and the region are
-   replaced, and the old key stays active in AWS until you delete it.
+   replaced, and the old key stays active in AWS until you delete it. When you
+   edit a connection, the proposed user is usually the one it already uses: the
+   run puts the setup policy back over a running policy you narrowed to, as the
+   script does, so narrow it again afterwards (step 7).
 6. Waits up to 15 seconds for AWS to accept the new key (a new key takes seconds
    to spread), then deletes the admin key, signed by the admin key itself, and
    tests the connection.

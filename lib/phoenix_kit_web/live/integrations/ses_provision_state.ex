@@ -149,6 +149,7 @@ defmodule PhoenixKitWeb.Live.Integrations.SESProvisionState do
   defp run(socket, admin, pending) do
     opts = [region: pending.region, user_name: pending.user_name]
     provision = socket.assigns.provision
+    page = self()
 
     socket
     |> assign(:provision, %{
@@ -160,15 +161,50 @@ defmodule PhoenixKitWeb.Live.Integrations.SESProvisionState do
         outcome: nil,
         copy: nil
     })
-    |> start_async(:provision_ses, fn -> provision_task(admin, opts) end)
+    |> start_async(:provision_ses, fn -> provision_task(admin, opts, pending, page) end)
   end
 
   # The task returns the admin credentials with the key: see the moduledoc.
-  defp provision_task(admin, opts) do
+  #
+  # It traps exits. `start_async` links the task to the page, so a closed tab, a
+  # reconnect or a crash of the page would kill it with AWS possibly having made the
+  # key already, and the admin key (which can do anything in the account) would stay
+  # active. Trapping makes that signal a message: the task finishes its calls, and
+  # if the page is gone by then it deletes the key it made, and the admin key if the
+  # run was to, with nobody to tell. Every call is a single try or two with a timeout,
+  # so this ends in about two minutes. (A page that dies in the instant between the
+  # check and the answer reaching it is not covered: the key is lost, see the guide.)
+  defp provision_task(admin, opts, pending, page) do
+    Process.flag(:trap_exit, true)
+
     case IamProvisioner.provision(admin, opts) do
-      {:ok, provisioned} -> {:ok, provisioned, admin}
-      {:error, _code} = error -> error
+      {:ok, provisioned} ->
+        if page_gone?(page) do
+          abandon(admin, provisioned, pending)
+          {:error, :stopped}
+        else
+          {:ok, provisioned, admin}
+        end
+
+      {:error, _code} = error ->
+        error
     end
+  end
+
+  defp page_gone?(page) do
+    receive do
+      {:EXIT, ^page, _reason} -> true
+    after
+      0 -> not Process.alive?(page)
+    end
+  end
+
+  # Nobody holds the new secret: the key is deleted, then the admin key as the run
+  # was to. Neither answer is read: there is nobody to show it to.
+  defp abandon(admin, provisioned, pending) do
+    _ = IamProvisioner.delete_issued_key(admin, provisioned.key, provisioned.user_name)
+    _ = delete(admin, pending)
+    :ok
   end
 
   defp check_admin(admin),
@@ -326,8 +362,7 @@ defmodule PhoenixKitWeb.Live.Integrations.SESProvisionState do
   # reconnect or a crash of the page would kill it in the wait, and the admin key
   # (which can do anything in the account) would stay active with nobody told. Trapping
   # makes the signal a message nobody reads: the task finishes its few seconds of
-  # work, deletes the key and ends. (The first task is not covered: the key it makes
-  # is lost with the page, which the guide says.)
+  # work, deletes the key and ends. (The first task does the same: `provision_task/4`.)
   @doc false
   @spec finish(AdminCredentials.t(), IssuedKey.t(), map()) :: %{ready?: boolean(), admin: atom()}
   def finish(%AdminCredentials{} = admin, %IssuedKey{} = key, pending) do

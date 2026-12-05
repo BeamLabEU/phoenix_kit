@@ -30147,18 +30147,28 @@ msgstr "El usuario de IAM %{name} ya tiene dos claves de acceso. Elimine una de 
 
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:453
 #, elixir-autogen, elixir-format
-msgid "AWS answered with an error (%{code}). Nothing was saved. If it made a key before the error, the key is on the user's page."
-msgstr "AWS respondió con un error (%{code}). No se guardó nada. Si se creó una clave antes del error, está en la página del usuario."
+msgid "AWS answered with an error (%{code}). Nothing was saved. If it made a key before the error, delete that key on the user's page: nobody holds its secret."
+msgstr "AWS respondió con un error (%{code}). No se guardó nada. Si se creó una clave antes del error, elimínela en la página del usuario: nadie conoce su secreto."
 
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:460
 #, elixir-autogen, elixir-format
-msgid "Could not reach AWS. Nothing was saved. If it made a key before the connection broke, the key is on the user's page."
-msgstr "No se pudo contactar con AWS. No se guardó nada. Si se creó una clave antes de que se cortara la conexión, está en la página del usuario."
+msgid "Could not reach AWS. Nothing was saved. If it made a key before the connection broke, delete that key on the user's page: nobody holds its secret."
+msgstr "No se pudo contactar con AWS. No se guardó nada. Si se creó una clave antes de que se cortara la conexión, elimínela en la página del usuario: nadie conoce su secreto."
 
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:466
 #, elixir-autogen, elixir-format
-msgid "The setup stopped unexpectedly. Nothing was saved. If AWS made a key before it stopped, the key is on the user's page."
-msgstr "La configuración se detuvo de forma inesperada. No se guardó nada. Si AWS creó una clave antes de detenerse, está en la página del usuario."
+msgid "The setup stopped unexpectedly. Nothing was saved. If AWS made a key before it stopped, delete that key on the user's page: nobody holds its secret."
+msgstr "La configuración se detuvo de forma inesperada. No se guardó nada. Si AWS creó una clave antes de detenerse, elimínela en la página del usuario: nadie conoce su secreto."
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:285
+#, elixir-autogen, elixir-format
+msgid "If this page closes first, nothing is saved. The site then tries to delete the new key and, if the box is checked, the admin key. Check the user's access keys afterwards."
+msgstr "Si esta página se cierra antes, no se guarda nada. El sitio intenta entonces eliminar la clave nueva y, si la casilla está marcada, la clave de administrador. Después, revise las claves de acceso del usuario."
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:217
+#, elixir-autogen, elixir-format
+msgid "A run also puts the setup policy back over a narrowed running policy on that IAM user."
+msgstr "Una ejecución también vuelve a poner la política de configuración sobre una política de funcionamiento restringida de ese usuario de IAM."
 
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:3
 #, elixir-autogen, elixir-format
