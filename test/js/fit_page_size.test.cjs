@@ -210,9 +210,38 @@ test("Albums under its piles: a screen of tiles, wherever the grid starts", () =
     assert.equal(hook.gridSize(), 24, `grid at ${gridTop}`); // 646 px: six rows
   }
   // Without the mark the grid's own top counts: one row is what is left.
-  const { hook } = page({ gridTop: 650 });
+  const { hook } = page({ gridTop: 540 });
   hook.mounted();
   assert.equal(hook.gridSize(), 4);
+});
+
+// 700 px less the footer (50) and 4 px: 646, six rows of 100.
+
+test("a grid that starts where no row of files shows gets a screen of them", () => {
+  // At 620 the first row would end under the footer, at 3000 it is far below
+  // the area: no page fits unscrolled, so a page is one screen of rows.
+  for (const gridTop of [620, 3000]) {
+    const { hook } = page({ gridTop });
+    hook.mounted();
+    assert.equal(hook.gridSize(), 24, `grid at ${gridTop}`);
+  }
+});
+
+test("a list that starts low is a screen of rows, not one file a page", () => {
+  // The list view's Auto measures a table body: one column of 50 px rows.
+  const { hook, grid } = page({ gridTop: 620, tile: 50 });
+  const computed = global.getComputedStyle;
+  global.getComputedStyle = (el) => (el === grid ? { display: "table-row-group" } : computed(el));
+  hook.mounted();
+  assert.equal(hook.gridSize(), 12);
+  global.getComputedStyle = computed;
+});
+
+test("folders are still counted when the grid starts low", () => {
+  // A screen is 24 cells; 3 folders take three of them.
+  const { hook } = page({ gridTop: 620, taken: 3 });
+  hook.mounted();
+  assert.equal(hook.gridSize(), 21);
 });
 
 test("a patch of the select measures again, and pushes only a new answer", () => {

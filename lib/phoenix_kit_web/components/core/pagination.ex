@@ -504,7 +504,8 @@ defmodule PhoenixKitWeb.Components.Core.Pagination do
     such as the folder shown. It also measures on a window resize, when the
     grid's scroll area changes width, when the footer below grows (a
     `pagination_bar`'s page buttons appearing) and after a reconnect. A grid
-    marked `data-fit-screen` gets a whole screen of tiles wherever it starts
+    marked `data-fit-screen` gets a whole screen of tiles wherever it starts,
+    and so does one whose top leaves no room for a single row of them
   - `target` — `phx-target` of the form (a LiveComponent's `@myself`)
   - `label` — the label's text (default "Rows per page")
 

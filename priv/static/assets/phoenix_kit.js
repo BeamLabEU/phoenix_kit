@@ -5671,7 +5671,10 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
           (parseFloat(barStyle.marginTop) || 0) +
           (parseFloat(barStyle.marginBottom) || 0)
         : 96;
-      const available = height - top - below - padBottom - 4;
+      // Less than a row left under the grid's top (a tall header, a short
+      // window): no page fits unscrolled, so a page is a screen of rows.
+      const room = height - below - padBottom - 4;
+      const available = room - top >= tileHeight ? room - top : room;
       if (!isGrid) {
         // Folder rows filling the screen: a screen of files after them.
         const after = available - takenHeight;
