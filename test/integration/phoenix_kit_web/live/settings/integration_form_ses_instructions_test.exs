@@ -65,6 +65,8 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesInstructionsTest do
   defp ids_that_keep_typed_text(view) do
     view
     |> attribute_of(~s([phx-update="ignore"][id]), "id")
+    # The temporary admin key form is its own form, with its own wrappers.
+    |> Enum.reject(&String.starts_with?(&1, "aws-ses-provision-"))
     |> Enum.sort()
   end
 
@@ -81,11 +83,13 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesInstructionsTest do
   end
 
   describe "the tabs" do
-    test "a new connection: CloudShell first, by hand second, nothing else", %{conn: conn} do
+    test "a new connection: CloudShell first, the temporary admin key second, by hand third",
+         %{conn: conn} do
       view = open_new(conn)
 
       assert attribute_of(view, "#{@panel} input[type=radio]", "aria-label") == [
                "CloudShell script (recommended)",
+               "Temporary admin key",
                "By hand in the console"
              ]
 
@@ -97,25 +101,26 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesInstructionsTest do
 
       assert attribute_of(view, "#{@panel} [role=tabpanel]", "aria-labelledby") == [
                "integration-setup-instructions-0-way-cloudshell",
+               "integration-setup-instructions-0-way-admin_provision",
                "integration-setup-instructions-0-way-by_hand"
              ]
 
-      assert has_element?(
-               view,
-               "#{@panel} [role=tabpanel]#integration-setup-instructions-0-way-cloudshell-panel"
-             )
-
-      assert has_element?(
-               view,
-               "#{@panel} [role=tabpanel]#integration-setup-instructions-0-way-by_hand-panel"
-             )
+      for way <- ["cloudshell", "admin_provision", "by_hand"] do
+        assert has_element?(
+                 view,
+                 "#{@panel} [role=tabpanel]#integration-setup-instructions-0-way-#{way}-panel"
+               )
+      end
 
       # The first tab is the open one.
       assert has_element?(view, "input#integration-setup-instructions-0-way-cloudshell[checked]")
-      refute has_element?(view, "input#integration-setup-instructions-0-way-by_hand[checked]")
 
-      # The temporary admin key way is not built yet.
-      refute has_element?(view, "#{@panel} [id*=admin_provision]")
+      refute has_element?(
+               view,
+               "input#integration-setup-instructions-0-way-admin_provision[checked]"
+             )
+
+      refute has_element?(view, "input#integration-setup-instructions-0-way-by_hand[checked]")
     end
 
     test "the choice of a tab is not put back by a re-render", %{conn: conn} do
@@ -123,7 +128,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesInstructionsTest do
 
       # `phx-update="ignore"` on the radios is what keeps the reader's tab through
       # the re-renders a region change or a name edit cause.
-      for way <- ["cloudshell", "by_hand"] do
+      for way <- ["cloudshell", "admin_provision", "by_hand"] do
         assert has_element?(
                  view,
                  ~s(input#integration-setup-instructions-0-way-#{way}[type=radio][phx-update="ignore"])

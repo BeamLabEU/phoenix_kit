@@ -29956,3 +29956,243 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "The queue names in the policy come from the project title as it is now: it assumes the title has not changed since Setup Infrastructure."
 msgstr ""
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:69
+#, elixir-autogen, elixir-format
+msgid "A key that can create users with any rights is as strong as an admin key, whatever it is called. It must not outlive this setup: the box below deletes it as soon as the connection is saved. Never use the root user's key: it is refused."
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:80
+#, elixir-autogen, elixir-format
+msgid "Permissions of a narrower key"
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:85
+#, elixir-autogen, elixir-format
+msgid "If you make a narrower key than IAMFullAccess yourself, it needs these permissions. DeleteAccessKey is used on the admin key itself and on the key a run made."
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:109
+#, elixir-autogen, elixir-format
+msgid "Admin Access Key ID"
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:123
+#, elixir-autogen, elixir-format
+msgid "Admin Secret Access Key"
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:136
+#, elixir-autogen, elixir-format
+msgid "Session token (optional)"
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:147
+#, elixir-autogen, elixir-format
+msgid "Only for temporary keys that start with ASIA (IAM Identity Center)."
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:161
+#, elixir-autogen, elixir-format
+msgid "Delete this admin key when the setup is done"
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:212
+#, elixir-autogen, elixir-format
+msgid "This replaces the key this connection uses now. The old key stays active in AWS until you delete it."
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:215
+#, elixir-autogen, elixir-format
+msgid "The current Access Key ID is %{id}."
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:224
+#, elixir-autogen, elixir-format
+msgid "Setting up…"
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:226
+#, elixir-autogen, elixir-format
+msgid "Set up with this key"
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:259
+#, elixir-autogen, elixir-format
+msgid "Copy it now: AWS will not show the secret again."
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:271
+#, elixir-autogen, elixir-format
+msgid "The connection is saved. Waiting for AWS to accept the new key…"
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:273
+#, elixir-autogen, elixir-format
+msgid "Asking AWS to make the user and the key…"
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:297
+#, elixir-autogen, elixir-format
+msgid "Open the user's access keys"
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:312
+#, elixir-autogen, elixir-format
+msgid "The IAM user %{name} and its access key were made, but the connection could not be saved. The temporary admin key was not deleted, so you can try again."
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:328
+#, elixir-autogen, elixir-format
+msgid "The connection now uses a new access key of the IAM user %{name}."
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:332
+#, elixir-autogen, elixir-format
+msgid "The temporary key is deleted."
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:344
+#, elixir-autogen, elixir-format
+msgid "AWS does not accept the new key yet. This can take a minute: press Test Connection then."
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:355
+#, elixir-autogen, elixir-format
+msgid "Delete the user %{name} too."
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:297
+#, elixir-autogen, elixir-format
+msgid "Open the user"
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:366
+#, elixir-autogen, elixir-format
+msgid "Delete the IAM user the admin key belonged to too."
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:379
+#, elixir-autogen, elixir-format
+msgid "Delete the temporary admin key now: it can still do anything in your AWS account."
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:381
+#, elixir-autogen, elixir-format
+msgid "The site tried to delete it and could not."
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:383
+#, elixir-autogen, elixir-format
+msgid "It is not known whether it was deleted."
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:405
+#, elixir-autogen, elixir-format
+msgid "Enter the admin Access Key ID and the Secret Access Key."
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:412
+#, elixir-autogen, elixir-format
+msgid "That IAM user name is not allowed. Use letters, digits and + = , . @ _ - only, up to 64 characters, starting with a letter or digit."
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:420
+#, elixir-autogen, elixir-format
+msgid "AWS does not accept this admin key. Check the Access Key ID, the secret and, for a temporary key, the session token."
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:426
+#, elixir-autogen, elixir-format
+msgid "This is the root user's key. Use the key of a temporary IAM user, not the root user's."
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:432
+#, elixir-autogen, elixir-format
+msgid "The admin key is not allowed to call %{action}. Give its user IAMFullAccess, or the permissions listed above."
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:439
+#, elixir-autogen, elixir-format
+msgid "An IAM user named %{name} exists and was not made by PhoenixKit. Choose another IAM user name."
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:446
+#, elixir-autogen, elixir-format
+msgid "The IAM user %{name} already has two access keys. Delete one of them, then try again."
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:453
+#, elixir-autogen, elixir-format
+msgid "AWS answered with an error (%{code}). Nothing was saved. If it made a key before the error, delete that key on the user's page: nobody holds its secret."
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:460
+#, elixir-autogen, elixir-format
+msgid "Could not reach AWS. Nothing was saved. If it made a key before the connection broke, delete that key on the user's page: nobody holds its secret."
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:466
+#, elixir-autogen, elixir-format
+msgid "The setup stopped unexpectedly. Nothing was saved. If AWS made a key before it stopped, delete that key on the user's page: nobody holds its secret."
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:285
+#, elixir-autogen, elixir-format
+msgid "If this page closes first, nothing is saved. The site then tries to delete the new key and, if the box is checked, the admin key. Check the user's access keys afterwards."
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:217
+#, elixir-autogen, elixir-format
+msgid "A run also puts the setup policy back over a narrowed running policy on that IAM user."
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:3
+#, elixir-autogen, elixir-format
+msgid "Temporary admin key"
+msgstr ""
+
+#: lib/phoenix_kit/integrations/providers.ex:1206
+#, elixir-autogen, elixir-format
+msgid "In the [IAM console](https://console.aws.amazon.com/iam/home#/users/create) create a user named `phoenixkit-setup-temp` without console access, and attach the AWS managed policy **IAMFullAccess** to it (Set permissions → Attach policies directly)"
+msgstr ""
+
+#: lib/phoenix_kit/integrations/providers.ex:1209
+#, elixir-autogen, elixir-format
+msgid "Open that user, then [Security credentials](https://console.aws.amazon.com/iam/home#/users/details/phoenixkit-setup-temp?section=security_credentials) → Create access key → **Application running outside AWS**"
+msgstr ""
+
+#: lib/phoenix_kit/integrations/providers.ex:1211
+#, elixir-autogen, elixir-format
+msgid "Paste its Access Key ID and Secret Access Key below"
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:276
+#, elixir-autogen, elixir-format
+msgid "Keep this page open until the result shows."
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:477
+#, elixir-autogen, elixir-format
+msgid "The temporary admin key can set up only the regions of the SES region list. For this region use the CloudShell script or the console."
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:338
+#, elixir-autogen, elixir-format
+msgid "The site made no change with it. Delete this root access key in the AWS console."
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:346
+#, elixir-autogen, elixir-format
+msgid "Open the security credentials"
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:391
+#, elixir-autogen, elixir-format
+msgid "The temporary credentials expire on their own."
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:242
+#, elixir-autogen, elixir-format
+msgid "Open the IAM users"
+msgstr ""

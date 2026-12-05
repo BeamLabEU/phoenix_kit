@@ -12,8 +12,8 @@ Sending is part of PhoenixKit itself. Delivery events are the job of the
    **Amazon SES** connection: the Region select is at the top of the form,
    the first thing to fill).
 2. Get an access key for an IAM user that has the **setup policy**: with the
-   CloudShell script the connection form gives you (recommended), or by hand in
-   the IAM console.
+   CloudShell script the connection form gives you (recommended), with a
+   temporary admin key the site uses once, or by hand in the IAM console.
 3. Paste the access key into the connection form and save.
 4. Verify your sender in SES.
 5. In Settings → Emails Transactional, choose the connection for sending.
@@ -218,7 +218,7 @@ answers.
 
 ### 2. Get an access key
 
-Two ways. They end the same: an IAM user made for this site, holding the setup
+Three ways. They end the same: an IAM user made for this site, holding the setup
 policy, and an access key for it.
 
 #### The CloudShell script (recommended)
@@ -263,6 +263,95 @@ one-line command that replaces the setup policy with the running policy in
 CloudShell. The queue names in that policy come from the project title as it is
 now, so run the command only if the title has not changed since Setup
 Infrastructure.
+
+#### A temporary admin key
+
+The same user, policy and key, made by the site instead of by you in CloudShell.
+You give the site an admin key for the few seconds it needs, and it deletes that
+key afterwards. This way is on the website-wide connection form only: a
+connection of a user's own page never takes an admin key.
+
+1. In the [IAM console](https://console.aws.amazon.com/iam/home#/users/create)
+   create a user named `phoenixkit-setup-temp` without console access and attach
+   the AWS managed policy **IAMFullAccess** to it (Set permissions → Attach
+   policies directly).
+2. Open that user, then
+   [Security credentials](https://console.aws.amazon.com/iam/home#/users/details/phoenixkit-setup-temp?section=security_credentials)
+   → Create access key → **Application running outside AWS**.
+3. In the form, under Setup Instructions → Temporary admin key, paste the access
+   key ID and the secret (and the session token, only for a temporary `ASIA…` key
+   from IAM Identity Center), check the IAM user name and press **Set up with
+   this key**. The region is the one chosen above.
+
+A key that can create users with any rights is as strong as an admin key,
+whatever it is called, so it must not outlive the setup. **Never use the root
+user's key**: the site refuses it, and the page then tells you to delete that root
+key. The box *Delete this admin key when the setup is done* is on by default. A
+temporary key (its ID starts with `ASIA`, from IAM Identity Center) is never
+deleted by the site, because AWS does not allow it; it expires on its own. The
+temporary admin key sets up only the regions of the SES region list; for any other
+region use the CloudShell script or the console.
+
+**Keep the page open until the result shows**: the new key is made first and the
+connection is saved the moment AWS answers. If the page closes before that (a
+closed tab, a reconnect), nothing is saved: the site finishes its calls, then
+deletes the key it made, if it made one (AWS shows the secret once, so nobody
+could use it), and, if the box is on, the admin key. The admin key is also deleted
+when the run stops with an error after AWS accepted it (a user that is not
+PhoenixKit's, a user with two keys, a missing permission, an error from AWS, no
+answer); a key AWS refuses, and a root key, are not touched. The site cannot do
+this when the page closes in the very instant AWS answers, or when the server
+restarts: the new key and the admin key then stay active, so delete both on the
+user's pages (the user's *Security credentials*). Once the connection is saved, the site deletes the admin key even
+if the page is closed.
+
+What the site does, in order:
+
+1. Asks AWS who the key belongs to; stops if AWS does not accept it or if it is the
+   root user's.
+2. Creates the IAM user (tagged `created-by=phoenix_kit`) or reuses one it made
+   earlier; stops if a user of that name exists and was not made by PhoenixKit.
+3. Sets the **setup policy** of the region on it, as the inline policy
+   `phoenixkit-ses-setup` (on a user it just made, IAM may need a moment to know
+   it: the site asks again, twice at most).
+4. Stops if the user already has two access keys, with a link to delete one.
+5. Makes **one** access key (it is never retried: a second attempt could make a
+   second key) and saves it in the connection straight away. A new connection is
+   created; on a saved one only the access key, the secret and the region are
+   replaced, and the old key stays active in AWS until you delete it. When you
+   edit a connection, the proposed user is usually the one it already uses: the
+   run puts the setup policy back over a running policy you narrowed to, as the
+   script does, so narrow it again afterwards (step 7).
+6. Waits up to 15 seconds for AWS to accept the new key (a new key takes seconds
+   to spread), then deletes the admin key, signed by the admin key itself, and
+   tests the connection.
+
+Afterwards delete the user `phoenixkit-setup-temp`: a user cannot delete itself
+with a key that is already gone, so that last step is yours (the page links to
+it). If you cleared the box, or the site could not delete the key, the page says
+*Delete the temporary admin key now* and links to the user's keys. The same
+message shows when the run stopped after AWS took the admin key but before the
+connection was saved (a user that was not made by PhoenixKit, a user with two
+keys, a missing permission, an error from AWS): the admin key is then still active.
+If the connection could not be saved, the page shows the new key once so you can
+copy it: AWS does not show the secret again, and the admin key is kept so you can
+try again.
+
+If you make a narrower key than IAMFullAccess yourself, it needs these
+permissions (the form lists them with a Copy button): `iam:GetUser`,
+`iam:ListUserTags`, `iam:CreateUser`, `iam:TagUser`, `iam:PutUserPolicy`,
+`iam:ListAccessKeys`, `iam:CreateAccessKey` and `iam:DeleteAccessKey` (on the admin
+key itself and on the key a run made, which the site deletes when the page closed
+before it could be saved).
+
+The admin secret reaches the server once, in the form's submit, under a field
+name that contains `password` (Phoenix's default parameter filter hides it), and
+is kept in the struct `PhoenixKit.AWS.AdminCredentials` (the new key in
+`PhoenixKit.AWS.IssuedKey`), both of which print the key ID only. It is not
+stored, not logged and not put in the activity log (that records the user name and
+the new key's ID). One thing no code can cover: if the LiveView process itself crashed
+while handling the submit, Phoenix's crash report would print that event's
+parameters.
 
 #### By hand in the console
 

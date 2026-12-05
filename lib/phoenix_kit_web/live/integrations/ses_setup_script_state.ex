@@ -117,7 +117,7 @@ defmodule PhoenixKitWeb.Live.Integrations.SESSetupScriptState do
           String.t() | nil
         ) :: keyword()
   def instructions_attrs(%{key: "aws_ses"}, scope, region, connection_name, typed, saved_key_id) do
-    default = SetupScript.default_user_name(site_host(), connection_name)
+    default = default_user_name(connection_name)
     used = SetupScript.user_name(typed, default)
     names = names(scope)
 
@@ -133,6 +133,11 @@ defmodule PhoenixKitWeb.Live.Integrations.SESSetupScriptState do
 
   def instructions_attrs(_provider, _scope, _region, _connection_name, _typed, _saved_key_id),
     do: []
+
+  @doc "The IAM user name proposed for a connection called `connection_name` on this site."
+  @spec default_user_name(String.t() | nil) :: String.t()
+  def default_user_name(connection_name),
+    do: SetupScript.default_user_name(site_host(), connection_name)
 
   # The names the setup policy gives the resources, read once for the panel: the
   # script, the swap command and the policies under the tabs all take them, and

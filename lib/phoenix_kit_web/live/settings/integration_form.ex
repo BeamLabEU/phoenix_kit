@@ -41,6 +41,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
   alias PhoenixKit.Utils.Routes
   alias PhoenixKitWeb.Actor
   alias PhoenixKitWeb.Components.Core.IntegrationsUI
+  alias PhoenixKitWeb.Live.Integrations.SESProvisionState
   alias PhoenixKitWeb.Live.Integrations.SESRegionCheckState
   alias PhoenixKitWeb.Live.Integrations.SESSetupScriptState
 
@@ -74,6 +75,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
       |> assign(:site_bot_webhook, false)
       |> SESRegionCheckState.init(%{})
       |> SESSetupScriptState.init()
+      |> SESProvisionState.attach()
 
     {:ok, socket}
   end
@@ -242,6 +244,19 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
       when event in ["select_provider", "back_to_providers", "filter_service"],
       do: {:noreply, socket}
 
+  # The temporary admin key form is running: the connection form is disabled in
+  # the page, and a hand-made event does nothing either (a second Create would
+  # make a duplicate connection).
+  def handle_event(event, _params, %{assigns: %{provision: %{running?: true}}} = socket)
+      when event in [
+             "save_form",
+             "create_connection",
+             "save_setup",
+             "rename_connection",
+             "delete_connection"
+           ],
+      do: {:noreply, socket}
+
   def handle_event("filter_service", %{"service" => service}, socket) do
     picker = socket.assigns.picker
 
@@ -405,6 +420,15 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
       do: {:noreply, SESSetupScriptState.user_name_changed(socket, params)},
       else: {:noreply, socket}
   end
+
+  # The temporary admin key form of the Amazon SES instructions. The event name
+  # is the client's: the provider and the scope are checked here, and the params
+  # (the admin secret is in them) go straight to the state module, which turns
+  # them into a struct on its first line. Nothing else happens in this clause.
+  def handle_event("provision_ses", params, %{assigns: %{selected_provider: "aws_ses"}} = socket),
+    do: {:noreply, SESProvisionState.start(socket, params)}
+
+  def handle_event("provision_ses", _params, socket), do: {:noreply, socket}
 
   def handle_event("dismiss", _params, socket) do
     {:noreply, assign(socket, success: nil, error: nil, warning: nil)}
@@ -603,6 +627,12 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
   @impl true
   def handle_async(:probe_regions, result, socket),
     do: {:noreply, SESRegionCheckState.finished(socket, result)}
+
+  def handle_async(:provision_ses, result, socket),
+    do: {:noreply, SESProvisionState.provisioned(socket, result)}
+
+  def handle_async(:activate_ses, result, socket),
+    do: {:noreply, SESProvisionState.activated(socket, result)}
 
   def handle_async(:save_storage, {:ok, {uuid, result}}, socket) do
     socket = assign(socket, :saving, false)
