@@ -168,6 +168,7 @@ defmodule PhoenixKitWeb.Components.AdminNav do
   Uses the shared theme_controller component with all themes.
   """
   attr(:mobile, :boolean, default: false)
+  attr(:class, :any, default: nil, doc: "classes of the switcher's wrapper")
 
   def admin_theme_controller(assigns) do
     ~H"""
@@ -177,6 +178,7 @@ defmodule PhoenixKitWeb.Components.AdminNav do
     <.theme_controller
       themes={PhoenixKit.Config.get(:dashboard_themes, :all)}
       id="admin-theme-dropdown"
+      class={@class}
     />
     """
   end
@@ -202,6 +204,11 @@ defmodule PhoenixKitWeb.Components.AdminNav do
   attr(:multi_session_allowed?, :boolean, default: false)
   attr(:admin_edit_url, :string, default: nil)
   attr(:admin_edit_label, :string, default: nil)
+
+  attr(:theme_menu, :boolean,
+    default: false,
+    doc: "adds a Theme entry (`sm:hidden`): the admin header hides its theme switcher on phones"
+  )
 
   def admin_user_dropdown(assigns) do
     user = Scope.user(assigns.scope)
@@ -299,6 +306,15 @@ defmodule PhoenixKitWeb.Components.AdminNav do
             current_locale={@current_locale}
             switch={:event}
             divider={@show_language_divider}
+          />
+
+          <%!-- The header's theme switcher, on phones, where the header
+               keeps its room for the breadcrumb trail. --%>
+          <PhoenixKitWeb.Components.Core.ThemeController.theme_menu_item
+            :if={@theme_menu}
+            themes={PhoenixKit.Config.get(:dashboard_themes, :all)}
+            id="pk-admin-menu-theme"
+            class="sm:hidden"
           />
 
           <PhoenixKitWeb.Components.Core.OrganizationSwitcher.organization_switcher

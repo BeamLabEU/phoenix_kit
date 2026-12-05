@@ -194,6 +194,71 @@ defmodule PhoenixKitWeb.Components.Core.ThemeControllerTest do
     end
   end
 
+  describe "theme_menu_item/1: the theme choices as an entry of an open menu" do
+    defp render_menu_item(themes, extra \\ []) do
+      render_component(
+        &ThemeController.theme_menu_item/1,
+        Keyword.merge([themes: themes, id: "m"], extra)
+      )
+    end
+
+    test "a collapsible entry headed Theme, every choice a button inside it" do
+      doc =
+        ["system", "phoenix-light", "nord"]
+        |> render_menu_item(class: "sm:hidden")
+        |> LazyHTML.from_fragment()
+
+      assert LazyHTML.attribute(LazyHTML.query(doc, "li"), "class") |> hd() == "sm:hidden"
+      assert LazyHTML.query(doc, "li > details#m > summary") |> Enum.count() == 1
+      assert LazyHTML.text(LazyHTML.query(doc, "summary")) =~ "Theme"
+
+      # A LiveView patch of the menu must not fold it while it is being used.
+      assert [mounted] = LazyHTML.attribute(LazyHTML.query(doc, "details#m"), "phx-mounted")
+      assert mounted =~ "ignore_attrs"
+      assert mounted =~ "open"
+
+      buttons = LazyHTML.query(doc, "details#m ul button")
+      assert Enum.count(buttons) == 3
+
+      for theme <- ["system", "phoenix-light", "nord"] do
+        button = LazyHTML.query(doc, ~s(button[data-phx-theme="#{theme}"]))
+        assert LazyHTML.attribute(button, "data-theme-target") == [theme]
+        [click] = LazyHTML.attribute(button, "phx-click")
+        assert click =~ "phx:set-theme"
+        assert click =~ theme
+      end
+    end
+
+    test "the chosen one is marked from aria-pressed, which the theme script keeps" do
+      # The script stamps aria-pressed on "inline-option" buttons from the
+      # SAVED choice; LiveView is told to leave it alone, and the look follows
+      # it in CSS, so no patch of the menu can wipe the mark.
+      html = render_menu_item(["system", "phoenix-light", "nord"])
+
+      assert length(String.split(html, ~s(data-theme-role="inline-option"))) == 4
+      assert length(String.split(html, ~s(aria-pressed="false"))) == 4
+      assert html =~ "ignore_attrs"
+      assert html =~ "phoenix_kit:theme-sync"
+      assert html =~ "aria-pressed:ring-2"
+      assert html =~ "group-aria-pressed:opacity-100"
+      # The theme in effect is named beside the heading, kept by the script.
+      assert html =~ ~s(id="m-current")
+      assert html =~ "data-theme-current-label"
+      assert html =~ ~s(phx-update="ignore")
+    end
+
+    test "each choice shows the same swatch as the header dropdown" do
+      html = render_menu_item(["system", "nord"])
+
+      assert html =~ ~s(data-theme="nord")
+      assert html =~ "bg-primary"
+    end
+
+    test "no themes, no entry" do
+      assert render_menu_item([]) |> String.trim() == ""
+    end
+  end
+
   describe "mode: :inline" do
     defp render_inline(themes) do
       render_component(&ThemeController.theme_controller/1,

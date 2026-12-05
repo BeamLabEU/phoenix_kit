@@ -364,6 +364,44 @@ defmodule PhoenixKitWeb.Components.LayoutWrapperAdminHeaderTest do
     assert operator =~ "Admin Panel"
   end
 
+  describe "on phones the theme moves from the header into the account menu" do
+    # Below `sm` the header's room goes to the breadcrumb trail. Desktop keeps
+    # the header switcher; the menu entry is `sm:hidden`.
+    test "the header switcher is hidden below sm" do
+      doc = owner_scope() |> admin_shell() |> LazyHTML.from_fragment()
+
+      [wrapper] =
+        doc
+        |> LazyHTML.query("div:has(> div[data-theme-dropdown] > details#admin-theme-dropdown)")
+        |> LazyHTML.attribute("class")
+
+      assert "max-sm:hidden" in String.split(wrapper)
+    end
+
+    test "the account menu carries a Theme entry, shown only below sm" do
+      doc = owner_scope() |> admin_shell() |> LazyHTML.from_fragment()
+
+      entry =
+        LazyHTML.query(doc, "#pk-admin-account-menu > li:has(> details#pk-admin-menu-theme)")
+
+      assert LazyHTML.attribute(entry, "class") == ["sm:hidden"]
+
+      # The same choices as the header switcher.
+      header =
+        doc
+        |> LazyHTML.query(~s(#admin-theme-dropdown button[data-phx-theme]))
+        |> LazyHTML.attribute("data-phx-theme")
+
+      menu =
+        doc
+        |> LazyHTML.query(~s(#pk-admin-menu-theme button[data-phx-theme]))
+        |> LazyHTML.attribute("data-phx-theme")
+
+      assert menu != []
+      assert menu == header
+    end
+  end
+
   describe "the sidebar compact toggle" do
     # Compact mode is entirely client-side: `localStorage` + a `data-pk-sidebar`
     # stamp on <html>, with CSS doing the hiding. So what the server owes is

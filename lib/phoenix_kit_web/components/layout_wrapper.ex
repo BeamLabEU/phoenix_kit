@@ -1366,7 +1366,9 @@ defmodule PhoenixKitWeb.Components.LayoutWrapper do
                   <PhoenixKitWeb.Components.Core.WebsiteAccessBadges.website_access_badges current_locale={
                     assigns[:current_locale_base]
                   } />
-                  <.admin_theme_controller mobile={true} />
+                  <%!-- From `sm` up; on phones the account menu carries it,
+                       and the header's room goes to the breadcrumb trail. --%>
+                  <.admin_theme_controller mobile={true} class="max-sm:hidden" />
                   <%!-- Notifications bell — a sticky nested LiveView, shown only
                        when the socket is threaded through, the module is enabled,
                        and there's a logged-in user. Sticky + a stable id so the
@@ -1417,6 +1419,7 @@ defmodule PhoenixKitWeb.Components.LayoutWrapper do
                     multi_session_allowed?={@phoenix_kit_multi_session_allowed?}
                     admin_edit_url={@admin_edit_url}
                     admin_edit_label={@admin_edit_label}
+                    theme_menu={true}
                   />
                 </div>
               </div>
