@@ -244,7 +244,9 @@ the address bar.
 ### A signed-in visitor on a sign-in page
 
 Every sign-in page (log-in, magic-link request, register, magic-link
-registration, QR, reset password) bounces a visitor who is already signed in.
+registration, QR, forgot password — `/users/reset-password`, where a reset
+link is requested — and reset password — `/users/reset-password/:token`)
+bounces a visitor who is already signed in.
 They go where the page was opened for: its `?return_to=`, then the session's
 `user_return_to`, then the start page / `after_login_path` default. The mount
 passes its `params` and `session` to `Auth.maybe_redirect_authenticated/3`;
