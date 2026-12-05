@@ -461,10 +461,6 @@
            collapse by default to save vertical space. In /new mode
            keep it open so the operator following the steps doesn't
            have to expand it first. --%>
-      <%!-- `open` is the reader's from the first render on: every patch of
-           this page (a field edit on a provider with dynamic setup) would
-           otherwise put the attribute back to what the server rendered and
-           fold or unfold the section under them. --%>
       <.setup_instructions
         id="integration-setup-instructions"
         provider={@provider}

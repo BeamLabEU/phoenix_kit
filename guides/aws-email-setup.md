@@ -9,15 +9,17 @@ Sending is part of PhoenixKit itself. Delivery events are the job of the
 ## The short version
 
 1. Choose the region of the connection (Settings → Integrations → add an
-   **Amazon SES** connection: the Region select is the first thing to fill).
+   **Amazon SES** connection: the Region select is at the top of the form,
+   the first thing to fill).
 2. Get an access key for an IAM user that has the **setup policy**: with the
    CloudShell script the connection form gives you (recommended), or by hand in
    the IAM console.
 3. Paste the access key into the connection form and save.
 4. Verify your sender in SES.
-5. In Settings → Emails Transactional, add the connection as an Amazon SES/SQS
-   account and press **Setup Infrastructure**.
-6. Replace the setup policy with the **running policy**.
+5. In Settings → Emails Transactional, choose the connection for sending.
+6. In the same place, add the connection as an Amazon SES/SQS account and press
+   **Setup Infrastructure**.
+7. Replace the setup policy with the **running policy**.
 
 The policies below are the only ones the key needs. The connection form in
 Settings → Integrations shows the same two, with your site's names and region
@@ -234,16 +236,19 @@ What the script does, in order:
 
 - stops if an IAM user of that name exists and was not made by PhoenixKit (it
   carries the tag `created-by=phoenix_kit`), and says so;
-- otherwise creates the user, or reuses the one it made earlier;
+- otherwise creates the user and waits until IAM shows it, or reuses the one it
+  made earlier;
+- stops if the user already has two access keys, with a link to delete one
+  (nothing has been changed by then);
 - sets the **setup policy** on it as an inline policy named
   `phoenixkit-ses-setup` (a connection of a user's own page gets the sending
   policy, `phoenixkit-ses-sending`);
-- stops if the user already has two access keys, with a link to delete one;
 - creates an access key and prints it.
 
 The IAM user is named `phoenixkit-ses-<site host>-<connection name>`, one per
 connection, so two connections of a site do not overwrite each other's policy.
-The name can be edited above the script. The script holds no secret: the key is
+The name can be edited above the script (letters, digits and `+ = , . @ _ -`,
+up to 64 characters, starting with a letter or digit). The script holds no secret: the key is
 created and printed in your own CloudShell, and the site never sees it until you
 paste it into the form.
 
@@ -253,7 +258,9 @@ policy goes back over a running policy you narrowed to.
 
 Once Setup Infrastructure has succeeded (step 6), the form also gives the
 one-line command that replaces the setup policy with the running policy in
-CloudShell.
+CloudShell. The queue names in that policy come from the project title as it is
+now, so run the command only if the title has not changed since Setup
+Infrastructure.
 
 #### By hand in the console
 
@@ -269,7 +276,7 @@ CloudShell.
 
 ### 3. Save the connection
 
-1. Enter the access key ID and the secret access key in the form, next to the
+1. Enter the access key ID and the secret access key in the form, below the
    region.
 2. Press **Test Connection**. It checks the key against SES and shows the AWS
    account it belongs to.

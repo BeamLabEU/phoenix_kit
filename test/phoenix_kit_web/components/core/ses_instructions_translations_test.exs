@@ -19,6 +19,7 @@ defmodule PhoenixKitWeb.Components.Core.SESInstructionsTranslationsTest do
   @root Path.expand("../../../..", __DIR__)
 
   @replaced [
+    "Letters, digits and + = , . @ _ - only, up to 64 characters.",
     "Create an IAM user with the setup policy",
     "Create an IAM user with the sending policy",
     "In the [IAM console](https://console.aws.amazon.com/iam/home#/users) create a user without console access and add the **setup policy** below to it as an inline policy (Permissions → Add permissions → Create inline policy → JSON)",

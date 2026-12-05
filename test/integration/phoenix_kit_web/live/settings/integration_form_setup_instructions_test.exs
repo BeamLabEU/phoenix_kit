@@ -31,6 +31,17 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSetupInstructionsTest do
     assert has_element?(view, @panel, "Cloudflare dashboard")
   end
 
+  test "a step with {redirect_uri} gets the address of this page, not the placeholder", %{
+    conn: conn
+  } do
+    {:ok, view, _html} = live(conn, Routes.path("/admin/settings/integrations/new"))
+    view |> element(~s(button[phx-value-provider="google"])) |> render_click()
+
+    assert has_element?(view, @panel, "Authorized redirect URIs")
+    assert has_element?(view, "#{@panel} code", "/admin/settings/integrations/new")
+    refute has_element?(view, @panel, "{redirect_uri}")
+  end
+
   test "a saved connection folds them", %{conn: conn} do
     {:ok, %{uuid: uuid}} = Integrations.add_connection("cloudflare_turnstile", "site widget")
 
