@@ -17,6 +17,37 @@ defmodule PhoenixKit.AWS.IamPolicyTest do
 
   defp statement(policy, sid), do: Enum.find(policy["Statement"], &(&1["Sid"] == sid))
 
+  describe "the partition" do
+    # A policy that names `arn:aws:` resources matches nothing in GovCloud or China.
+    test "the ARNs are the region's partition's" do
+      for {region, partition} <- [
+            {"eu-north-1", "aws"},
+            {"us-gov-west-1", "aws-us-gov"},
+            {"cn-north-1", "aws-cn"}
+          ] do
+        names = InfrastructureSetup.resource_names("Fotki")
+        opts = [project: "Fotki", region: region]
+
+        for policy <- [IamPolicy.setup(opts), IamPolicy.running(opts)],
+            %{"Resource" => resources} <- policy["Statement"],
+            resource <- List.wrap(resources),
+            resource != "*" do
+          assert String.starts_with?(resource, "arn:#{partition}:"), resource
+        end
+
+        assert "arn:#{partition}:sqs:#{region}:*:#{names.queue}" in statement(
+                 IamPolicy.setup(opts),
+                 "SetupInfrastructure"
+               )["Resource"]
+      end
+    end
+
+    test "no region chosen yet: the placeholder stays in the commercial partition" do
+      resources = statement(IamPolicy.setup(project: "Fotki"), "SetupInfrastructure")["Resource"]
+      assert Enum.all?(resources, &String.starts_with?(&1, "arn:aws:"))
+    end
+  end
+
   describe "setup/1" do
     test "grants every action the infrastructure setup declares" do
       granted = statement(IamPolicy.setup(@opts), "SetupInfrastructure")["Action"]

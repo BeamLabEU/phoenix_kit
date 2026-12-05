@@ -47,5 +47,10 @@ defmodule PhoenixKit.AWS.CredentialsVerifierTest do
 
     refute message =~ @secret
     refute message =~ @access_key
+
+    # Said once, as a sentence: it used to be an inspected exception inside an
+    # inspected string.
+    assert message ==
+             ~s(Failed to create AWS configuration: "x.evil.com:8443#" is not an AWS region)
   end
 end

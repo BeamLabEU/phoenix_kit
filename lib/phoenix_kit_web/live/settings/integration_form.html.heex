@@ -468,7 +468,15 @@
         redirect_uri={@redirect_uri}
         open={@name == nil}
         region={@aws_region}
-        provision={SESProvisionState.view(@provision, @name, @data["access_key"], @provider.name)}
+        provision={
+          SESProvisionState.view(
+            @provision,
+            @name,
+            @data["access_key"],
+            @provider.name,
+            SESSetupScriptState.connection_name(nil, @new_name, @ses_connection_name)
+          )
+        }
         {SESSetupScriptState.instructions_attrs(
           @provider,
           :system,

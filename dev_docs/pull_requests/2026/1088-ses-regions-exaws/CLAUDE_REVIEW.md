@@ -1,6 +1,6 @@
 # PR #1088 — Make SES, SQS, SNS and STS requests work in every SES region (Zurich, Malaysia and others)
 
-**Author:** timujinne · **State:** open · **Reviewed:** 2026-12-05 at `f5d479417` (base `259161663`)
+**Author:** timujinne · **State:** merged as `6e2b01355` · **Reviewed:** 2026-12-05 at `f5d479417` (base `259161663`)
 
 **Verdict:** the central claim holds: every one of the 32 listed regions gets the right host and
 signing region for SES, SQS, SNS and STS. One thing should be fixed before the merge: on a host
@@ -17,6 +17,27 @@ test/modules/storage/providers/s3_request_test.exs
 test/phoenix_kit/integrations/key_store_s3_test.exs`: 356 tests and 4 doctests, 0 failures.
 Dialyzer, `mix precommit` and the full suite were not run here. Nothing was checked against real
 AWS.
+
+## After the merge
+
+The PR was merged as it stood and the findings were then fixed on `main`, with tests, in the
+commit that carries this section. What was done with each:
+
+| Finding | Outcome |
+|---|---|
+| 1. Instance-role host signs typed keys with the role's pair | **Fixed.** `Request.with_caller_keys/2` puts the caller's pair back after ExAws has resolved the config, and drops the token only then. A test stubs the metadata service and fails without the fix. |
+| 2. IAM clause wrong outside the `aws` partition | **Fixed.** `config(:iam, _)` picks the endpoint and signing region by partition (`iam.amazonaws.com` / `us-east-1`, `iam.us-gov.amazonaws.com` / `us-gov-west-1`, `iam.cn-north-1.amazonaws.com.cn` / `cn-north-1`) and honours a string `config :ex_aws, :iam, host:`. #1091 now calls it. |
+| 3. A `nil` key falls back to the server's credentials | **Left as it is.** It is the module's documented contract, tests pin it, core's callers check the pair before they call, and phoenix_kit_emails#64 was written against it. Changing it belongs with that package, not in a follow-up here. |
+| 4. A tuple host for a region ExAws lacks became the `us-east-1` host | **Fixed.** A `{stub, template}` host is filled with the real region, a map host is read at the real region, and a region that is not shaped like one is refused before it reaches a hostname. |
+| 5. Order of the two merges | **Still open, and it is now a release-order rule:** publish phoenix_kit_emails#64 before the core release that carries these four PRs, or the emails poller raises in the regions ExAws lacks. |
+| 6. `CredentialsVerifier` message | **Fixed** (`Exception.message/1`; another exception shows its module only). |
+| 6. `SESRegions` and regions it lacks | **Fixed** with `config :phoenix_kit, :ses_extra_regions` (see the #1089 review, finding 1). |
+| 6. Fallback host suffix, the tripwire test | Left: no regression, and the tripwire is deliberate. |
+
+The gate and the full suite for the tree with the fixes are in the #1091 review ("Verification").
+
+One thing from the review itself: a reviewing agent sent one real `GetCallerIdentity` request with
+a made-up key ID while reading this PR (AWS answered 403; no real key or data was involved).
 
 ## Findings
 

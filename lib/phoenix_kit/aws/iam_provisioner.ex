@@ -119,7 +119,9 @@ defmodule PhoenixKit.AWS.IamProvisioner do
     user_name = Keyword.get(opts, :user_name)
 
     cond do
-      not Region.valid?(region) -> {:error, :invalid_region}
+      # IAM and STS are asked in the commercial partition, and the caller's ARN
+      # is read as one of it: a GovCloud or China region is not served here.
+      not Region.commercial?(region) -> {:error, :invalid_region}
       not SetupScript.valid_user_name?(user_name) -> {:error, :invalid_user_name}
       not AdminCredentials.valid?(admin) -> {:error, :invalid_admin_key}
       true -> run(admin, region, user_name, opts)

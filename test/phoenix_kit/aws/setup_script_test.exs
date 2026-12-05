@@ -276,15 +276,26 @@ defmodule PhoenixKit.AWS.SetupScriptTest do
       assert command =~ ~s(--policy-name "phoenixkit-ses-setup")
 
       [_, document] =
-        Regex.run(~r/--policy-document '(.*)' && aws iam list-user-policies/, command)
+        Regex.run(
+          ~r/--policy-document '(.*)' && echo "Inline policies:" && aws iam list-user-policies/,
+          command
+        )
 
       assert JSON.decode!(document) == IamPolicy.running(region: "eu-north-1", names: @names)
       refute document =~ "SetupInfrastructure"
 
-      # It ends by showing what the user has left.
+      # It ends by showing what the user has left: the inline policies, and what
+      # else gives the key rights (a managed policy attached by hand, a group).
+      assert command =~
+               ~s( && aws iam list-user-policies --user-name "#{@user}" --query PolicyNames --output text && )
+
+      assert command =~
+               ~s(aws iam list-attached-user-policies --user-name "#{@user}" ) <>
+                 ~s(--query 'AttachedPolicies[].PolicyName' --output text && )
+
       assert String.ends_with?(
                command,
-               ~s( && aws iam list-user-policies --user-name "#{@user}" --query PolicyNames --output text)
+               ~s(aws iam list-groups-for-user --user-name "#{@user}" --query 'Groups[].GroupName' --output text)
              )
     end
 
@@ -309,12 +320,18 @@ defmodule PhoenixKit.AWS.SetupScriptTest do
                ~s(echo "No IAM user found for this access key"; false; }; } && aws iam put-user-policy )
 
       assert command =~
-               ~s( && aws iam list-user-policies --user-name "$USER_NAME" --query PolicyNames --output text)
+               ~s( && aws iam list-user-policies --user-name "$USER_NAME" --query PolicyNames --output text && )
+
+      assert command =~ ~s(aws iam list-attached-user-policies --user-name "$USER_NAME" )
+      assert command =~ ~s(aws iam list-groups-for-user --user-name "$USER_NAME" )
 
       assert command =~ ~s(--user-name "$USER_NAME" --policy-name "phoenixkit-ses-setup")
 
       [_, document] =
-        Regex.run(~r/--policy-document '(.*)' && aws iam list-user-policies/, command)
+        Regex.run(
+          ~r/--policy-document '(.*)' && echo "Inline policies:" && aws iam list-user-policies/,
+          command
+        )
 
       assert JSON.decode!(document) == IamPolicy.running(region: "eu-north-1", names: @names)
     end
@@ -387,6 +404,8 @@ defmodule PhoenixKit.AWS.SetupScriptTest do
       "iam wait") ;;
       "iam list-user-tags") echo "${STUB_TAG:-None}" ;;
       "iam list-user-policies") echo "phoenixkit-ses-setup" ;;
+      "iam list-attached-user-policies") echo "${STUB_ATTACHED:-}" ;;
+      "iam list-groups-for-user") echo "${STUB_GROUPS:-}" ;;
       "iam get-access-key-last-used") echo "${STUB_OWNER:-owner-user}" ;;
       "iam create-user")
         if [ "${STUB_USER:-no}" = "denied" ]; then echo "An error occurred (AccessDenied) when calling CreateUser" >&2; exit 254; fi ;;
@@ -631,13 +650,19 @@ defmodule PhoenixKit.AWS.SetupScriptTest do
       {output, status, calls} = run(command, ctx, [{"STUB_OWNER", "the-owner"}])
 
       # It ends by listing what the user has left.
-      assert {output, status} == {"phoenixkit-ses-setup\n", 0}
+      assert status == 0
+      assert output =~ "Inline policies:\nphoenixkit-ses-setup\n"
 
       assert verbs(calls) == [
                "iam get-access-key-last-used",
                "iam put-user-policy",
-               "iam list-user-policies"
+               "iam list-user-policies",
+               "iam list-attached-user-policies",
+               "iam list-groups-for-user"
              ]
+
+      assert Enum.at(calls, 3) =~ "--user-name the-owner --query AttachedPolicies[].PolicyName"
+      assert Enum.at(calls, 4) =~ "--user-name the-owner --query Groups[].GroupName"
 
       assert Enum.at(calls, 0) =~ "--access-key-id AKIAEXAMPLE0123456789"
       assert Enum.at(calls, 1) =~ "--user-name the-owner --policy-name phoenixkit-ses-setup"
@@ -668,8 +693,29 @@ defmodule PhoenixKit.AWS.SetupScriptTest do
 
       {output, status, calls} = run(command, ctx)
 
-      assert {output, status} == {"phoenixkit-ses-setup\n", 0}
-      assert verbs(calls) == ["iam put-user-policy", "iam list-user-policies"]
+      assert status == 0
+      assert output =~ "Inline policies:\nphoenixkit-ses-setup\n"
+
+      assert verbs(calls) == [
+               "iam put-user-policy",
+               "iam list-user-policies",
+               "iam list-attached-user-policies",
+               "iam list-groups-for-user"
+             ]
+    end
+
+    # A hand-made user: the inline policy is narrowed, the key is not.
+    test "a managed policy or a group the user also has is shown after the swap", ctx do
+      command =
+        SetupScript.running_policy_command(user_name: "mine", region: "eu-north-1", names: @names)
+
+      {output, 0, _calls} =
+        run(command, ctx, [{"STUB_ATTACHED", "AmazonSESFullAccess"}, {"STUB_GROUPS", "admins"}])
+
+      assert output ==
+               "Inline policies:\nphoenixkit-ses-setup\n" <>
+                 "Attached policies and groups, which still apply:\n" <>
+                 "AmazonSESFullAccess\nadmins\n"
     end
 
     test "a count that cannot be read says so, not that the user has two keys", ctx do

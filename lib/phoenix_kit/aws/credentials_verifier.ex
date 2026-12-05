@@ -63,7 +63,7 @@ defmodule PhoenixKit.AWS.CredentialsVerifier do
          "Invalid credential format. Access key should be 20 characters, secret key should not be empty."}
 
       {:config, {:error, reason}} ->
-        {:error, :configuration_error, "Failed to create AWS configuration: #{inspect(reason)}"}
+        {:error, :configuration_error, "Failed to create AWS configuration: #{reason}"}
 
       {:sts_call, {:error, %{status_code: 403}}} ->
         {:error, :authentication_failed,
@@ -102,8 +102,10 @@ defmodule PhoenixKit.AWS.CredentialsVerifier do
 
     {:ok, config}
   rescue
-    e ->
-      {:error, "Failed to create config: #{inspect(e)}"}
+    # `Request.config/2` raises an ArgumentError that names the region only.
+    # Anything else is named by its module: a message is not ours to vouch for.
+    e in ArgumentError -> {:error, Exception.message(e)}
+    e -> {:error, inspect(e.__struct__)}
   end
 
   # Handle already parsed map response from ExAws (modern behavior)

@@ -391,7 +391,10 @@ defmodule PhoenixKit.AWS.InfrastructureSetup do
          |> Request.request(aws_config(config)) do
       {:ok, body} ->
         dlq_url = get_queue_url_from_response(body)
-        dlq_arn = "arn:aws:sqs:#{config.region}:#{account_id}:#{dlq_name}"
+
+        dlq_arn =
+          "arn:#{Region.partition(config.region)}:sqs:#{config.region}:#{account_id}:#{dlq_name}"
+
         Logger.info("[AWS Setup]   ✓ DLQ Created")
         Logger.info("[AWS Setup]     URL: #{dlq_url}")
         Logger.info("[AWS Setup]     ARN: #{dlq_arn}")
@@ -417,7 +420,7 @@ defmodule PhoenixKit.AWS.InfrastructureSetup do
           "Sid" => "__owner_statement",
           "Effect" => "Allow",
           "Principal" => %{
-            "AWS" => "arn:aws:iam::#{account_id}:root"
+            "AWS" => "arn:#{Region.partition(config.region)}:iam::#{account_id}:root"
           },
           "Action" => "SQS:*",
           "Resource" => dlq_arn
@@ -480,7 +483,10 @@ defmodule PhoenixKit.AWS.InfrastructureSetup do
          |> Request.request(aws_config(config)) do
       {:ok, body} ->
         queue_url = get_queue_url_from_response(body)
-        queue_arn = "arn:aws:sqs:#{config.region}:#{account_id}:#{queue_name}"
+
+        queue_arn =
+          "arn:#{Region.partition(config.region)}:sqs:#{config.region}:#{account_id}:#{queue_name}"
+
         Logger.info("[AWS Setup]   ✓ Main Queue Created")
         Logger.info("[AWS Setup]     URL: #{queue_url}")
         Logger.info("[AWS Setup]     ARN: #{queue_arn}")
@@ -520,7 +526,7 @@ defmodule PhoenixKit.AWS.InfrastructureSetup do
           "Sid" => "AllowAccountAccess",
           "Effect" => "Allow",
           "Principal" => %{
-            "AWS" => "arn:aws:iam::#{account_id}:root"
+            "AWS" => "arn:#{Region.partition(config.region)}:iam::#{account_id}:root"
           },
           "Action" => [
             "SQS:ReceiveMessage",
@@ -651,7 +657,7 @@ defmodule PhoenixKit.AWS.InfrastructureSetup do
       {:ok, body} ->
         queue_url = get_queue_url_from_response(body)
         region = config.region
-        queue_arn = "arn:aws:sqs:#{region}:#{account_id}:#{queue_name}"
+        queue_arn = "arn:#{Region.partition(region)}:sqs:#{region}:#{account_id}:#{queue_name}"
         Logger.info("[AWS Setup]   ✓ #{queue_type} Found (already exists)")
         Logger.info("[AWS Setup]     URL: #{queue_url}")
         {:ok, queue_url, queue_arn}

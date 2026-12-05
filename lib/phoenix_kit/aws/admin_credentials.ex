@@ -10,6 +10,8 @@ defmodule PhoenixKit.AWS.AdminCredentials do
   form; never in an assign, a log line, an error term or a telemetry event.
   """
 
+  alias PhoenixKit.AWS.SetupScript
+
   @derive {Inspect, only: [:access_key_id]}
   @enforce_keys [:access_key_id, :secret_access_key]
   defstruct [:access_key_id, :secret_access_key, :session_token]
@@ -28,7 +30,7 @@ defmodule PhoenixKit.AWS.AdminCredentials do
   @spec from_params(map()) :: t()
   def from_params(params) when is_map(params) do
     %__MODULE__{
-      access_key_id: text(params["admin_access_key_id"]),
+      access_key_id: params["admin_access_key_id"] |> text() |> key_id_or_blank(),
       secret_access_key: text(params["admin_secret_password"]),
       session_token: params["admin_session_token_password"] |> text() |> blank_to_nil()
     }
@@ -36,10 +38,18 @@ defmodule PhoenixKit.AWS.AdminCredentials do
 
   def from_params(_params), do: %__MODULE__{access_key_id: "", secret_access_key: ""}
 
-  @doc "Whether both the key ID and the secret are there."
+  defp key_id_or_blank(id), do: if(SetupScript.valid_access_key_id?(id), do: id, else: "")
+
+  @doc """
+  Whether the key ID is shaped like one and the secret is there.
+
+  The ID is the one field `inspect/1` shows and the one parameter of the form the
+  log filter does not cover, so a secret pasted into the wrong box must not get
+  further than this: `from_params/1` drops an ID that is not shaped like one.
+  """
   @spec valid?(t()) :: boolean()
   def valid?(%__MODULE__{access_key_id: id, secret_access_key: secret}),
-    do: id != "" and secret != ""
+    do: SetupScript.valid_access_key_id?(id) and secret != ""
 
   @doc """
   Whether the key is a temporary one (its ID starts with `ASIA`: IAM Identity Center,

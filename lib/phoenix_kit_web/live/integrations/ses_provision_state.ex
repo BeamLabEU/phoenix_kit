@@ -79,6 +79,16 @@ defmodule PhoenixKitWeb.Live.Integrations.SESProvisionState do
     %{running?: false, stage: nil, attempt: 0, pending: nil, outcome: nil, copy: nil}
   end
 
+  @doc """
+  The reader went back to the list of providers: what the last run said belongs to
+  the form they left. A run that is going is not touched (its answer still comes).
+  """
+  @spec reset(socket()) :: socket()
+  def reset(%{assigns: %{provision: %{running?: false}}} = socket),
+    do: put(socket, outcome: nil, copy: nil, pending: nil)
+
+  def reset(socket), do: socket
+
   defp clear_copy_on_event(_event, _params, %{assigns: %{provision: %{copy: nil}}} = socket),
     do: {:cont, socket}
 
@@ -126,8 +136,16 @@ defmodule PhoenixKitWeb.Live.Integrations.SESProvisionState do
   defp start(socket, params, admin) do
     with :ok <- check_admin(admin),
          {:ok, region} <- check_region(socket.assigns.aws_region),
-         {:ok, user_name} <- check_user_name(socket, params),
+         {:ok, typed_user} <- check_user_name(socket, params),
          {:ok, name} <- check_name(socket, params) do
+      # One IAM user per connection: a name nobody chose is made from the name the
+      # connection gets, which on a new form is this form's own field. Two
+      # connections sharing a user would overwrite each other's policy.
+      user_name =
+        if typed_user == :proposed,
+          do: SESSetupScriptState.default_user_name(name),
+          else: typed_user
+
       # What the run needs later, fixed now: the page may move to another
       # connection while AWS is asked (`uuid` is the saved connection, nil for a new one).
       pending = %{
@@ -221,32 +239,56 @@ defmodule PhoenixKitWeb.Live.Integrations.SESProvisionState do
   defp check_admin(admin),
     do: if(AdminCredentials.valid?(admin), do: :ok, else: {:error, :missing_admin_key})
 
-  # A region outside the SES list (a saved GovCloud or China one) is another partition:
-  # its keys are not the commercial ones this tool asks IAM about.
+  # A GovCloud or China region is another partition: its keys are not the
+  # commercial ones this tool asks IAM about. Said by the region itself, not by
+  # the list, which a host may extend (`config :phoenix_kit, :ses_extra_regions`).
   defp check_region(region) do
     cond do
       not Region.valid?(region) -> {:error, :region_required}
+      not Region.commercial?(region) -> {:error, :unsupported_region}
       not SESRegions.known?(region) -> {:error, :unsupported_region}
       true -> {:ok, region}
     end
   end
 
-  # Blank is the proposed name; a typed one that is not allowed is refused, so the
-  # user made is the one that was asked for.
+  # Blank, or the page's own proposal left as it was, is `:proposed`: the name is
+  # then made from the connection's name (see `start/3`). A typed one that is not
+  # allowed is refused, so the user made is the one that was asked for.
   defp check_user_name(socket, params) do
     typed = text(params["user_name"])
 
     cond do
-      typed == "" -> {:ok, default_user_name(socket)}
+      typed == "" -> {:ok, :proposed}
+      untouched_proposal?(socket, typed) -> {:ok, :proposed}
       SetupScript.valid_user_name?(typed) -> {:ok, typed}
       true -> {:error, :invalid_user_name}
     end
   end
 
-  defp default_user_name(%{assigns: assigns}) do
-    assigns.name
-    |> SESSetupScriptState.connection_name(assigns.new_name, assigns[:ses_connection_name])
-    |> SESSetupScriptState.default_user_name()
+  # The input comes prefilled with the proposal. It counts as the person's own
+  # only when they typed a name for the script, or changed what was offered.
+  defp untouched_proposal?(%{assigns: assigns}, typed) do
+    text(assigns[:ses_user_name]) == "" and
+      typed ==
+        proposed_user_name(assigns.name, typed_connection_name(assigns), provider_name(assigns))
+  end
+
+  defp typed_connection_name(assigns),
+    do:
+      SESSetupScriptState.connection_name(nil, assigns[:new_name], assigns[:ses_connection_name])
+
+  defp provider_name(%{provider: %{name: name}}), do: name
+  defp provider_name(_assigns), do: nil
+
+  # The name a new connection is offered: the one typed so far in either form,
+  # else the provider's.
+  defp offered_connection_name(typed_name, provider_name),
+    do: Enum.find([typed_name, provider_name], &(text(&1) != "")) || ""
+
+  defp proposed_user_name(name, typed_name, provider_name) do
+    SESSetupScriptState.default_user_name(
+      if(is_binary(name), do: name, else: offered_connection_name(typed_name, provider_name))
+    )
   end
 
   # A saved connection keeps its name; a new one is named in the form.
@@ -366,8 +408,11 @@ defmodule PhoenixKitWeb.Live.Integrations.SESProvisionState do
 
   defp show_saved(socket, _uuid, _data), do: socket
 
-  # The second task: waits until AWS knows the new key, then deletes the admin key
-  # (if asked) with the key itself. Both steps are total, and both take a bounded time.
+  # The second task: deletes the admin key (if asked) with the key itself, then
+  # waits until AWS knows the new key. Both steps are total, and both take a bounded
+  # time. The deletion comes first: the connection is saved and nothing in the wait
+  # needs the admin key, so it does not stay active through up to a minute of it (a
+  # deploy or a restart in that wait would have left it active with nobody told).
   #
   # It traps exits. `start_async` links the task to the LiveView, so a closed tab, a
   # reconnect or a crash of the page would kill it in the wait, and the admin key
@@ -378,9 +423,10 @@ defmodule PhoenixKitWeb.Live.Integrations.SESProvisionState do
   @spec finish(AdminCredentials.t(), IssuedKey.t(), map()) :: %{ready?: boolean(), admin: atom()}
   def finish(%AdminCredentials{} = admin, %IssuedKey{} = key, pending) do
     Process.flag(:trap_exit, true)
+    deleted = delete(admin, pending)
     ready = IamProvisioner.await_key(IssuedKey.to_key_pair(key), pending.region)
 
-    %{ready?: ready == :ready, admin: delete(admin, pending)}
+    %{ready?: ready == :ready, admin: deleted}
   end
 
   # A temporary (ASIA) key expires on its own and cannot be deleted: not tried.
@@ -462,14 +508,21 @@ defmodule PhoenixKitWeb.Live.Integrations.SESProvisionState do
   @doc """
   What the component renders: the state, with what the page knows around it: whether
   the connection is saved (`edit?`), the saved key's ID and the provider's name (the
-  connection name offered in a new form).
+  connection name offered in a new form) and the name typed so far for a new
+  connection (`typed_name`, in the connection form or in this one).
+
+  `user_name_default` is the IAM user name proposed here: made from the saved name,
+  or from the name the new connection is offered. `start/2` makes the same name
+  from the connection name that is actually submitted.
   """
-  @spec view(map(), String.t() | nil, String.t() | nil, String.t() | nil) :: map()
-  def view(provision, name, saved_key_id, provider_name) do
+  @spec view(map(), String.t() | nil, String.t() | nil, String.t() | nil, String.t() | nil) ::
+          map()
+  def view(provision, name, saved_key_id, provider_name, typed_name \\ nil) do
     Map.merge(provision, %{
       edit?: is_binary(name),
       saved_key_id: saved_key_id,
-      default_connection_name: provider_name || ""
+      default_connection_name: offered_connection_name(typed_name, provider_name),
+      user_name_default: proposed_user_name(name, typed_name, provider_name)
     })
   end
 

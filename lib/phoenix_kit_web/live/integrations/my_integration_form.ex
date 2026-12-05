@@ -226,7 +226,10 @@ defmodule PhoenixKitWeb.Live.Integrations.MyIntegrationForm do
 
     socket =
       if socket.assigns.live_action == :new and is_binary(params["name"]),
-        do: assign(socket, :new_name, params["name"]),
+        do:
+          socket
+          |> assign(:new_name, params["name"])
+          |> SESSetupScriptState.remember_connection_name(params),
         else: socket
 
     {:noreply, socket}
@@ -234,7 +237,9 @@ defmodule PhoenixKitWeb.Live.Integrations.MyIntegrationForm do
 
   def handle_event("back_to_providers", _params, socket) do
     {:noreply,
-     push_patch(socket,
+     socket
+     |> SESSetupScriptState.reset()
+     |> push_patch(
        to: IntegrationsUI.picker_path(socket.assigns.url_path, socket.assigns.picker.context, %{})
      )}
   end
@@ -282,7 +287,8 @@ defmodule PhoenixKitWeb.Live.Integrations.MyIntegrationForm do
     socket =
       socket
       |> assign(:new_name, String.trim(params["name"] || ""))
-      |> assign(:form_values, attrs)
+      |> SESSetupScriptState.remember_connection_name(params)
+      |> assign(:form_values, kept_after_test(socket.assigns.provider, attrs))
 
     {flash_kind, flash_msg} =
       case Integrations.validate_credentials(provider_key, attrs, owner: owner(socket)) do
@@ -728,6 +734,15 @@ defmodule PhoenixKitWeb.Live.Integrations.MyIntegrationForm do
   # Only the provider's declared setup-field keys are persisted, and a blank
   # is dropped for `:password` fields only (see `Providers.setup_attrs/2`).
   defp setup_attrs(params, provider), do: Providers.setup_attrs(provider, params)
+
+  # What a Test on /new keeps for the re-render. The Amazon SES key and secret
+  # inputs keep the browser's own text (`phx-update="ignore"`), so the typed
+  # secret has no reason to stay in the LiveView state; every other provider
+  # gets its typed values back.
+  defp kept_after_test(%{key: "aws_ses", setup_fields: fields}, attrs),
+    do: Map.drop(attrs, for(%{type: :password, key: key} <- fields, do: key))
+
+  defp kept_after_test(_provider, attrs), do: attrs
 
   @impl true
   def render(assigns) do

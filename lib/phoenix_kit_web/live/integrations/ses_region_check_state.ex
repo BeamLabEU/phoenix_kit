@@ -12,7 +12,7 @@ defmodule PhoenixKitWeb.Live.Integrations.SESRegionCheckState do
       depends on the region: the policies shown, the links, and later the setup
       script.
     * `:region_probe` - `nil`, or the last check: `%{results: [...], error:
-      nil | code, notice: nil | :cooldown, auto_selected: nil | region}`.
+      nil | code, notice: nil | :cooldown | :limit, auto_selected: nil | region}`.
     * `:region_probing?` - a check is running.
     * `:credentials_generation` - raised by `credentials_saved/1` on every
       successful save, so the key and secret fieldsets (kept as typed through
@@ -21,6 +21,10 @@ defmodule PhoenixKitWeb.Live.Integrations.SESRegionCheckState do
     * `:region_probe_ready_at` - monotonic milliseconds before which no new check
       starts (30 seconds after one finished: it makes 65 requests, one to STS and two
       to each of the 32 regions).
+
+  The cooldown lives in this page's process, so a reload or a second tab would
+  start another check at once. `PhoenixKit.Users.RateLimiter` therefore counts
+  every check that reaches AWS per person, a refused key included.
 
   The check uses the key typed in the form, which reaches the server only when
   the button is pressed. In an edit form a blank secret means the saved one, but
@@ -38,6 +42,8 @@ defmodule PhoenixKitWeb.Live.Integrations.SESRegionCheckState do
   alias PhoenixKit.AWS.Region
   alias PhoenixKit.AWS.SESRegionProbe
   alias PhoenixKit.AWS.SESRegions
+  alias PhoenixKit.Users.RateLimiter
+  alias PhoenixKitWeb.Actor
   alias PhoenixKitWeb.Components.Core.SESRegionCheck
 
   @cooldown_ms 30_000
@@ -133,9 +139,19 @@ defmodule PhoenixKitWeb.Live.Integrations.SESRegionCheckState do
 
       true ->
         case key_pair(params, socket.assigns.data) do
-          {:ok, keys} -> start(socket, keys)
+          {:ok, keys} -> start_within_limit(socket, keys)
           {:error, reason} -> assign(socket, :region_probe, %{empty_probe() | error: reason})
         end
+    end
+  end
+
+  defp start_within_limit(socket, keys) do
+    case RateLimiter.check_aws_region_check_rate_limit(Actor.uuid(socket)) do
+      :ok ->
+        start(socket, keys)
+
+      {:error, :rate_limit_exceeded} ->
+        assign(socket, :region_probe, %{empty_probe() | notice: :limit})
     end
   end
 

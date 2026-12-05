@@ -289,8 +289,10 @@ user's key**: the site refuses it, and the page then tells you to delete that ro
 key. The box *Delete this admin key when the setup is done* is on by default. A
 temporary key (its ID starts with `ASIA`, from IAM Identity Center) is never
 deleted by the site, because AWS does not allow it; it expires on its own. The
-temporary admin key sets up only the regions of the SES region list; for any other
-region use the CloudShell script or the console.
+temporary admin key sets up only the regions of the SES region list, and only
+regions of the commercial AWS partition (not GovCloud or China, even when the
+host added one to the list); for any other region use the CloudShell script or
+the console.
 
 **Keep the page open until the result shows**: the new key is made first and the
 connection is saved the moment AWS answers. If the page closes before that (a
@@ -318,13 +320,18 @@ What the site does, in order:
 5. Makes **one** access key (it is never retried: a second attempt could make a
    second key) and saves it in the connection straight away. A new connection is
    created; on a saved one only the access key, the secret and the region are
-   replaced, and the old key stays active in AWS until you delete it. When you
+   replaced, and the old key stays active in AWS until you delete it. The user is
+   named after the connection (leave *IAM user name* empty), so two connections
+   get two users and neither overwrites the other's policy. When you
    edit a connection, the proposed user is usually the one it already uses: the
    run puts the setup policy back over a running policy you narrowed to, as the
    script does, so narrow it again afterwards (step 7).
-6. Waits up to 15 seconds for AWS to accept the new key (a new key takes seconds
-   to spread), then deletes the admin key, signed by the admin key itself, and
-   tests the connection.
+6. Deletes the admin key, signed by the admin key itself, as soon as the
+   connection is saved. Then waits up to 15 seconds for AWS to accept the new key
+   (a new key takes seconds to spread) and tests the connection.
+7. The saved key holds the setup policy. After Setup Infrastructure has
+   succeeded, narrow it: the tab then shows the same command the CloudShell tab
+   does.
 
 Afterwards delete the user `phoenixkit-setup-temp`: a user cannot delete itself
 with a key that is already gone, so that last step is yours (the page links to
@@ -382,17 +389,42 @@ quota and its verified domains. If exactly one region is in production and has
 a verified domain, it is chosen for you. A status can be:
 
 - **Production**, **Sandbox** or **Paused**: what SES says about the account
-  there.
+  there. Paused means sending is switched off or AWS has shut the account down.
+  An account AWS has put under review still sends: it is shown as Production
+  with a link to the account dashboard, where AWS says why.
 - **Not enabled**: the region is an opt-in region that is switched off for the
   account, or the key is only seconds old.
-- **Access denied**: the key may not read SES in that region, or an
-  organisation policy blocks the region.
+- **Access denied**: the key may not read the SES account in that region (its
+  policy, or an organisation policy). Sending may still work: the sending
+  policy alone does not allow these reads.
 - **No answer**: a timeout or a busy AWS; press the button again after a
   moment.
 
 A status marked **(probably)** was read from the send quota alone, because the
 key's policy has no `ses:GetAccount` yet. Copy the policy above again to see the
-exact status and the verified domains.
+exact status and the verified domains. *Not readable with this key* in the
+domains column means the key may read the account but not list its identities.
+
+The check makes 65 requests to AWS, so a person may run it ten times in ten
+minutes (`config :phoenix_kit, PhoenixKit.Users.RateLimiter,
+aws_region_check_limit:` and `aws_region_check_window_ms:`).
+
+**A region the list lacks.** The list is the one AWS published when this release
+was made. If you send from a region AWS opened later, name it in the host's
+config and it is offered, checked and accepted like the others:
+
+```elixir
+config :phoenix_kit, :ses_extra_regions, [
+  {"eu-north-2", "Europe (Example)"},
+  "us-gov-west-1"
+]
+```
+
+An entry is `{code, name}` or a bare code; it is read at runtime. A region of
+another partition (GovCloud, China) can be added this way too: the connection
+sends, the policies and the CloudShell script are written with that partition's
+ARNs, and Setup Infrastructure builds them the same way. The console links of the
+form and the temporary admin key are for the commercial partition only.
 
 ### 4. Verify your sender
 

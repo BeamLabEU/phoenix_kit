@@ -1,6 +1,6 @@
 # PR #1089 — SES connection: choose the region from a list and check where the key can send
 
-**Author:** timujinne · **State:** open, stacked on #1088 · **Reviewed:** 2026-12-05 at `66fcf7cdd` (the PR's own part: `f5d479417..66fcf7cdd`)
+**Author:** timujinne · **State:** merged as `45b733dff` · **Reviewed:** 2026-12-05 at `66fcf7cdd` (the PR's own part: `f5d479417..66fcf7cdd`)
 
 **Verdict:** the region check is careful about the things that can hurt: the saved secret is read
 owner-scoped, the probe never takes a region from the request, a forged save is refused and no
@@ -17,6 +17,33 @@ three integration files on a scratch database built by the whole migration chain
 failures; the neighbouring integrations tests and `csp_inline_tags_test.exs`: 252 tests, 0
 failures. Dialyzer, `mix precommit` and the full suite were not run here. Not looked at in a
 browser, and never run against real AWS: what AWS answers was canned.
+
+## After the merge
+
+The PR was merged as it stood and the findings were then fixed on `main`, with tests, in the
+commit that carries this section.
+
+| Finding | Outcome |
+|---|---|
+| 1. No connection in a region the list lacks | **Fixed** by making the list extendable: `config :phoenix_kit, :ses_extra_regions` (entries `{code, name}` or a bare code, read at runtime, checked with `Region.valid?/1`). The select, Check regions, the save guard and the setup script all follow `SESRegions`, so the three PRs' forms did not have to change. What depends on the partition asks `Region.partition/1` (the policy ARNs, Setup Infrastructure) or `Region.commercial?/1` (the temporary admin key of #1091, which stays refused outside the commercial partition). The console links are still the commercial ones. |
+| 2. An account under review shown as "Paused" | **Fixed.** Paused is `SendingEnabled: false` or `SHUTDOWN`. `PROBATION` keeps its status and gets a link "Under review by AWS: open the account dashboard". |
+| 3. `GetAccount`'s answer dropped when only identities are denied | **Fixed.** The account's own answer is kept, with `verified: []` and the new `verified_read?: false`; the table then says "Not readable with this key" instead of showing no domains. |
+| 4. The limits lived in one LiveView process | **Fixed.** `RateLimiter.check_aws_region_check_rate_limit/1`, per person, ten checks in ten minutes by default (`aws_region_check_limit`, `aws_region_check_window_ms`), counted before anything is sent, a refused key included. |
+| 5. The dry-run Test kept the typed secret | **Fixed** in both forms, with an assertion on the LiveView state (the page cannot show it, see the finding). |
+| 6. "does not allow SES here" for a send-only key | **Fixed.** "This key may not read the SES account here (its policy, or an organisation policy). Sending may still work." |
+| 7. Nitpicks | Left. The CHANGELOG note about `<.aws_region_select>` is still owed at release. |
+
+**A test that could not fail, found while fixing.** The three "no secret in the log" tests of
+this PR captured the log with a plain `capture_log/1`. The suite logs at warning and LiveView
+logs events at debug, so the capture was empty whatever the events carried. They now use
+`PhoenixKit.Test.HostDebugLog.capture/1` (debug level, with the parameter filter
+`PhoenixKit.boot/1` installs, which the test application never runs) and assert that the event
+is in the log with `"secret_key" => "[FILTERED]"` before refuting the secret. The result stands:
+the secret is filtered on a host that boots the kit.
+
+The four new strings are translated in the nine locales.
+
+The gate and the full suite for the tree with the fixes are in the #1091 review ("Verification").
 
 ## Findings
 

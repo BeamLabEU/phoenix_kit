@@ -9,7 +9,29 @@ defmodule PhoenixKit.AWS.SESRegions do
 
   The names are AWS's proper names for the regions, shown as they are, not
   translated.
+
+  ## Regions the list lacks
+
+  The list is as old as this release. A host that sends from a region AWS opened
+  later, or from GovCloud, names it in its config and it is offered, checked and
+  accepted like the others:
+
+      config :phoenix_kit, :ses_extra_regions, [
+        {"us-gov-west-1", "AWS GovCloud (US-West)"},
+        "eu-north-2"
+      ]
+
+  An entry is `{code, name}` or a bare code. It is read at runtime, so
+  `runtime.exs` works. An entry whose code fails `PhoenixKit.AWS.Region.valid?/1`
+  is ignored: a region goes into a hostname.
+
+  Being in the list says a connection may be saved and checked there. It does not
+  say the region is in the commercial partition: what depends on that asks
+  `PhoenixKit.AWS.Region.partition/1` or `commercial?/1` (the ARNs of the
+  policies, the temporary admin key, which is refused outside it).
   """
+
+  alias PhoenixKit.AWS.Region
 
   @regions [
     {"us-east-1", "US East (N. Virginia)"},
@@ -48,19 +70,42 @@ defmodule PhoenixKit.AWS.SESRegions do
 
   @names Map.new(@regions)
 
-  @doc "The regions as `{code, name}`, in AWS's documentation order."
+  @doc """
+  The regions as `{code, name}`: the United States first, then by code, then the
+  host's own (`config :phoenix_kit, :ses_extra_regions`, see the moduledoc).
+  """
   @spec list() :: [{String.t(), String.t()}]
-  def list, do: @regions
+  def list, do: @regions ++ extra()
 
   @doc "The region codes."
   @spec codes() :: [String.t()]
-  def codes, do: Enum.map(@regions, &elem(&1, 0))
+  def codes, do: Enum.map(list(), &elem(&1, 0))
 
   @doc "The name of a region, or `nil` when it is not in the list."
   @spec name(term()) :: String.t() | nil
-  def name(code), do: Map.get(@names, code)
+  def name(code) do
+    case Map.fetch(@names, code) do
+      {:ok, name} -> name
+      :error -> extra() |> List.keyfind(code, 0, {code, nil}) |> elem(1)
+    end
+  end
 
   @doc "Whether `code` is a region in the list."
   @spec known?(term()) :: boolean()
-  def known?(code), do: Map.has_key?(@names, code)
+  def known?(code), do: Map.has_key?(@names, code) or List.keymember?(extra(), code, 0)
+
+  defp extra do
+    :phoenix_kit
+    |> Application.get_env(:ses_extra_regions, [])
+    |> List.wrap()
+    |> Enum.flat_map(&extra_entry/1)
+    |> Enum.reject(fn {code, _name} -> Map.has_key?(@names, code) end)
+    |> Enum.uniq_by(&elem(&1, 0))
+  end
+
+  defp extra_entry({code, name}) when is_binary(code) and is_binary(name),
+    do: if(Region.valid?(code), do: [{code, name}], else: [])
+
+  defp extra_entry(code) when is_binary(code), do: extra_entry({code, code})
+  defp extra_entry(_other), do: []
 end

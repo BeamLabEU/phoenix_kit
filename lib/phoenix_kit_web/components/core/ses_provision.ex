@@ -46,7 +46,38 @@ defmodule PhoenixKitWeb.Components.Core.SESProvision do
       else: @iam_users
   end
 
-  attr :provision, :map, required: true, doc: "`SESProvisionState.view/4`"
+  # The IAM user name the form shows. A name typed for the script is taken over.
+  # Without one, a saved connection shows the proposal made from its name; a new
+  # one shows an empty input with the proposal as its placeholder, because the
+  # name is made from the connection name that is submitted (`SESProvisionState`),
+  # and that field sits in this form and may still change. The box of the
+  # connection name is a new element when the name it offers changes (a name
+  # typed in the connection form), and only then.
+  defp assign_user_name(assigns) do
+    provision = assigns.provision
+    proposed = Map.get(provision, :user_name_default) || assigns.user_name_default
+    typed = assigns.user_name
+
+    typed? =
+      is_binary(typed) and String.trim(typed) != "" and typed != assigns.user_name_default
+
+    shown =
+      cond do
+        typed? -> typed
+        provision.edit? -> proposed
+        true -> nil
+      end
+
+    assigns
+    |> assign(:proposed_user_name, proposed)
+    |> assign(:shown_user_name, shown)
+    # The box is a new element when what it offers changes: the placeholder sits
+    # inside it, and an ignored box is never patched.
+    |> assign(:name_key, :erlang.phash2({shown, proposed}))
+    |> assign(:connection_key, :erlang.phash2(Map.get(provision, :default_connection_name)))
+  end
+
+  attr :provision, :map, required: true, doc: "`SESProvisionState.view/5`"
   attr :region, :string, default: nil
   attr :user_name, :string, default: ""
   attr :user_name_default, :string, default: nil
@@ -58,7 +89,7 @@ defmodule PhoenixKitWeb.Components.Core.SESProvision do
       assigns
       |> assign(:running?, provision.running?)
       |> assign(:region_ok?, Region.valid?(assigns.region))
-      |> assign(:name_key, :erlang.phash2(assigns.user_name))
+      |> assign_user_name()
       |> assign(:iam_users, @iam_users)
 
     ~H"""
@@ -107,8 +138,8 @@ defmodule PhoenixKitWeb.Components.Core.SESProvision do
             phx-update="ignore"
             class="space-y-3"
           >
-            <label class="form-control w-full max-w-md">
-              <span class="label-text text-xs font-medium text-base-content">
+            <label class="flex flex-col gap-1 w-full max-w-md">
+              <span class="text-xs font-medium text-base-content">
                 {gettext("Admin Access Key ID")}
               </span>
               <input
@@ -120,11 +151,11 @@ defmodule PhoenixKitWeb.Components.Core.SESProvision do
                 placeholder="AKIA…"
                 autocomplete="off"
                 spellcheck="false"
-                class="input input-bordered input-sm w-full font-mono"
+                class="input input-sm w-full font-mono"
               />
             </label>
-            <label class="form-control w-full max-w-md">
-              <span class="label-text text-xs font-medium text-base-content">
+            <label class="flex flex-col gap-1 w-full max-w-md">
+              <span class="text-xs font-medium text-base-content">
                 {gettext("Admin Secret Access Key")}
               </span>
               <input
@@ -135,11 +166,11 @@ defmodule PhoenixKitWeb.Components.Core.SESProvision do
                 name="admin_secret_password"
                 autocomplete="new-password"
                 spellcheck="false"
-                class="input input-bordered input-sm w-full font-mono"
+                class="input input-sm w-full font-mono"
               />
             </label>
-            <label class="form-control w-full max-w-md">
-              <span class="label-text text-xs font-medium text-base-content">
+            <label class="flex flex-col gap-1 w-full max-w-md">
+              <span class="text-xs font-medium text-base-content">
                 {gettext("Session token (optional)")}
               </span>
               <input
@@ -150,7 +181,7 @@ defmodule PhoenixKitWeb.Components.Core.SESProvision do
                 name="admin_session_token_password"
                 autocomplete="new-password"
                 spellcheck="false"
-                class="input input-bordered input-sm w-full font-mono"
+                class="input input-sm w-full font-mono"
               />
               <span class="text-xs text-base-content/50 mt-1">
                 {gettext("Only for temporary keys that start with ASIA (IAM Identity Center).")}
@@ -179,32 +210,32 @@ defmodule PhoenixKitWeb.Components.Core.SESProvision do
             phx-update="ignore"
             class="space-y-3"
           >
-            <label class="form-control w-full max-w-md">
-              <span class="label-text text-xs font-medium text-base-content">
+            <label class="flex flex-col gap-1 w-full max-w-md">
+              <span class="text-xs font-medium text-base-content">
                 {gettext("IAM user name")}
               </span>
               <input
                 type="text"
                 id="aws-ses-provision-user-name"
                 name="user_name"
-                value={@user_name}
-                placeholder={@user_name_default}
+                value={@shown_user_name}
+                placeholder={@proposed_user_name}
                 maxlength="64"
                 autocomplete="off"
                 spellcheck="false"
-                class="input input-bordered input-sm w-full font-mono"
+                class="input input-sm w-full font-mono"
               />
             </label>
           </div>
 
           <div
             :if={!@provision.edit?}
-            id={"aws-ses-provision-name-#{@provision.attempt}"}
+            id={"aws-ses-provision-name-#{@provision.attempt}-#{@connection_key}"}
             phx-update="ignore"
             class="space-y-3"
           >
-            <label class="form-control w-full max-w-md">
-              <span class="label-text text-xs font-medium text-base-content">
+            <label class="flex flex-col gap-1 w-full max-w-md">
+              <span class="text-xs font-medium text-base-content">
                 {gettext("Connection Name")}
               </span>
               <input
@@ -213,7 +244,7 @@ defmodule PhoenixKitWeb.Components.Core.SESProvision do
                 name="connection_name"
                 value={@provision.default_connection_name}
                 autocomplete="off"
-                class="input input-bordered input-sm w-full"
+                class="input input-sm w-full"
               />
             </label>
           </div>

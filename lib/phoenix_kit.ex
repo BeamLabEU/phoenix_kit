@@ -283,19 +283,24 @@ defmodule PhoenixKit do
   # `apikey`, `api-key`, `authorization`, `bearer` ...) are added from their one
   # definition: a request carrying one is refused with 400 token_in_url, but
   # Phoenix logs its query string at :debug before the plug runs.
+  @doc false
+  # The filter `boot/1` installs. Public for the tests that capture a host's
+  # debug log (`PhoenixKit.Test.HostDebugLog`): the test application never boots.
+  @spec hardened_filter_parameters() :: [String.t()]
+  def hardened_filter_parameters do
+    Enum.uniq(
+      ~w(password token secret api_key idempotency_key) ++
+        Auth.credential_params() ++ Settings.restricted_setting_keys()
+    )
+  end
+
   defp harden_filter_parameters do
     case Application.get_env(:phoenix, :filter_parameters, ["password"]) do
       {:keep, _} = keep_mode ->
         keep_mode
 
       _other ->
-        filter =
-          Enum.uniq(
-            ~w(password token secret api_key idempotency_key) ++
-              Auth.credential_params() ++ Settings.restricted_setting_keys()
-          )
-
-        Application.put_env(:phoenix, :filter_parameters, filter)
+        Application.put_env(:phoenix, :filter_parameters, hardened_filter_parameters())
     end
   rescue
     error ->

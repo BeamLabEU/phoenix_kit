@@ -44,6 +44,22 @@ defmodule PhoenixKit.AWS.IamProvisionerTest do
     Enum.find_value(headers, fn {key, value} -> if String.downcase(key) == name, do: value end)
   end
 
+  describe "provision/2: the partition" do
+    # IAM and STS are asked in the commercial partition and the caller's ARN is
+    # read as one of it: a region of another partition is refused before any call,
+    # whether or not the host added it to the SES list.
+    test "a GovCloud, China or other closed-partition region is refused with no request" do
+      install()
+
+      for region <- ~w(us-gov-west-1 cn-north-1 eusc-de-east-1 us-iso-east-1) do
+        assert IamProvisioner.provision(admin(), region: region, user_name: @user) ==
+                 {:error, :invalid_region}
+      end
+
+      assert requests() == []
+    end
+  end
+
   describe "provision/2: the steps" do
     test "a new user: identity, user with the tag, policy, key count, one key" do
       install()

@@ -9,13 +9,18 @@ defmodule PhoenixKit.AWS.SESAccount do
 
       {:ok, %{production?: true, sending_enabled?: true, enforcement: "HEALTHY",
               max_24h: 50000.0, max_rate: 14.0, sent_24h: 3.0,
-              verified: ["example.com"], verified_truncated?: false, exact?: true}}
+              verified: ["example.com"], verified_truncated?: false,
+              verified_read?: true, exact?: true}}
+
+  A key that may read the account but not list its identities gets the account's
+  own answer with `verified: []` and `verified_read?: false`: an empty list then
+  means "not read", not "none".
 
   A key whose policy predates `ses:GetAccount` and `ses:ListEmailIdentities` is
   refused on them. `get/2` then reads `GetSendQuota`, which every sending key
   has, and infers the rest from its shape: a quota of 200 a day at 1 a second is
   the sandbox. That answer says `exact?: false`, leaves `sending_enabled?` and
-  `enforcement` as `nil` and `verified` empty.
+  `enforcement` as `nil` and `verified` empty (`verified_read?: false`).
 
   The failure is a code, never a sentence: `:access_denied`, `:invalid_token`
   (AWS does not know the key in this region), `:throttled`, `:unreachable`
@@ -66,6 +71,7 @@ defmodule PhoenixKit.AWS.SESAccount do
           sent_24h: number(),
           verified: [String.t()],
           verified_truncated?: boolean(),
+          verified_read?: boolean(),
           exact?: boolean()
         }
 
@@ -77,10 +83,8 @@ defmodule PhoenixKit.AWS.SESAccount do
   @spec get(KeyPair.t(), String.t()) :: {:ok, t()} | {:error, error()}
   def get(%KeyPair{} = keys, region) do
     if Region.valid?(region) do
-      with {:ok, account} <- request(keys, region, get_account()),
-           {:ok, identities, truncated?} <- fetch_identities(keys, region) do
-        build(account, identities, truncated?)
-      else
+      case request(keys, region, get_account()) do
+        {:ok, account} -> with_identities(account, keys, region)
         {:error, :access_denied} -> from_send_quota(keys, region)
         {:error, _reason} = error -> error
       end
@@ -179,7 +183,19 @@ defmodule PhoenixKit.AWS.SESAccount do
 
   # --- answers ----------------------------------------------------------------
 
-  defp build(%{"SendQuota" => %{} = quota} = account, identities, truncated?)
+  # The account was read. A key that may not list identities still gets the
+  # account's own answer (production, paused, enforcement), without the domains:
+  # falling back to the quota here would turn a paused account into "production,
+  # probably".
+  defp with_identities(account, keys, region) do
+    case fetch_identities(keys, region) do
+      {:ok, identities, truncated?} -> build(account, identities, truncated?, true)
+      {:error, :access_denied} -> build(account, [], false, false)
+      {:error, _reason} = error -> error
+    end
+  end
+
+  defp build(%{"SendQuota" => %{} = quota} = account, identities, truncated?, read?)
        when is_list(identities) do
     {:ok,
      %{
@@ -192,11 +208,12 @@ defmodule PhoenixKit.AWS.SESAccount do
        sent_24h: number(quota["SentLast24Hours"]),
        verified: identities,
        verified_truncated?: truncated?,
+       verified_read?: read?,
        exact?: true
      }}
   end
 
-  defp build(_account, _identities, _truncated?), do: {:error, :unexpected_response}
+  defp build(_account, _identities, _truncated?, _read?), do: {:error, :unexpected_response}
 
   defp verified(%{"EmailIdentities" => identities}) when is_list(identities) do
     for %{"VerificationStatus" => "SUCCESS", "IdentityName" => name} <- identities,
@@ -219,6 +236,7 @@ defmodule PhoenixKit.AWS.SESAccount do
          sent_24h: sent,
          verified: [],
          verified_truncated?: false,
+         verified_read?: false,
          exact?: false
        }}
     else

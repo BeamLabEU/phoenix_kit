@@ -115,6 +115,17 @@ defmodule PhoenixKit.Test.SESCanned do
   defp respond(:account, :under_review),
     do: {200, account_json(true, true, "PROBATION", 50_000.0, 14.0)}
 
+  # A key that may read the account but not list its identities.
+  defp respond(:account, :no_identity_list),
+    do: {200, account_json(true, true, "HEALTHY", 50_000.0, 14.0)}
+
+  defp respond(:account, :no_identity_list_shutdown),
+    do: {200, account_json(true, true, "SHUTDOWN", 50_000.0, 14.0)}
+
+  defp respond(:identities, scenario)
+       when scenario in [:no_identity_list, :no_identity_list_shutdown],
+       do: denied()
+
   defp respond(:identities, _scenario), do: {200, identities_json()}
   defp respond(_operation, _scenario), do: {200, "{}"}
 

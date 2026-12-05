@@ -143,24 +143,54 @@ defmodule PhoenixKit.AWS.RequestTest do
       assert {config.scheme, config.port} == {"https://", 443}
     end
 
-    test "a tuple host of config :ex_aws, <service> is resolved against the neutral region" do
+    # A region template names the real region's endpoint, not the neutral
+    # region's: it was "email.us-east-1.example.test" signed for eu-central-2.
+    test "a tuple host is filled in with the real region, from the app config or the options" do
       Application.put_env(:ex_aws, :ses, host: {"{region}", "email.{region}.example.test"})
 
       config = Request.config(:ses, [{:region, "eu-central-2"} | @credentials])
 
-      assert config.host == "email.us-east-1.example.test"
+      assert config.host == "email.eu-central-2.example.test"
+      assert config.region == "eu-central-2"
+
+      Application.delete_env(:ex_aws, :ses)
+
+      from_opts =
+        Request.config(:sqs, [
+          {:region, "ap-southeast-5"},
+          {:host, {"$region", "sqs.$region.example.test"}} | @credentials
+        ])
+
+      assert from_opts.host == "sqs.ap-southeast-5.example.test"
+      assert from_opts.region == "ap-southeast-5"
+    end
+
+    test "a tuple host is never filled in with a malformed region" do
+      Application.put_env(:ex_aws, :ses, host: {"{region}", "email.{region}.example.test"})
+
+      assert_raise ArgumentError, ~s("evil.example.com/x" is not an AWS region), fn ->
+        Request.config(:ses, [{:region, "evil.example.com/x"} | @credentials])
+      end
+    end
+
+    test "a map host is read at the real region" do
+      Application.put_env(:ex_aws, :ses, host: %{"eu-central-2" => "email.example.test"})
+
+      config = Request.config(:ses, [{:region, "eu-central-2"} | @credentials])
+
+      assert config.host == "email.example.test"
       assert config.region == "eu-central-2"
     end
 
-    test "a map host for a region ExAws lacks is refused, naming the service only" do
-      Application.put_env(:ex_aws, :ses, host: %{"eu-central-2" => "email.example.test"})
+    test "a map host with no entry for the region is refused, naming the service only" do
+      Application.put_env(:ex_aws, :ses, host: %{"eu-west-1" => "email.example.test"})
 
       error =
         assert_raise ArgumentError, fn ->
           Request.config(:ses, [{:region, "eu-central-2"} | @credentials])
         end
 
-      assert error.message == "a map host is not supported for ses"
+      assert error.message == "the map host of ses has no entry for the region"
     end
 
     test "other ExAws options pass through" do
@@ -196,6 +226,34 @@ defmodule PhoenixKit.AWS.RequestTest do
 
       assert config.host == "iam.amazonaws.com"
       assert config.region == "us-east-1"
+    end
+
+    test "IAM has its own endpoint and signing region in GovCloud and China" do
+      for {region, host, signing} <- [
+            {"us-gov-west-1", "iam.us-gov.amazonaws.com", "us-gov-west-1"},
+            {"us-gov-east-1", "iam.us-gov.amazonaws.com", "us-gov-west-1"},
+            {"cn-north-1", "iam.cn-north-1.amazonaws.com.cn", "cn-north-1"},
+            {"cn-northwest-1", "iam.cn-north-1.amazonaws.com.cn", "cn-north-1"}
+          ] do
+        config = Request.config(:iam, [{:region, region} | @credentials])
+
+        assert {region, config.host, config.region} == {region, host, signing}
+      end
+    end
+
+    test "IAM keeps a string host of config :ex_aws, :iam and refuses another kind" do
+      Application.put_env(:ex_aws, :iam, host: "localhost", scheme: "http://", port: 4566)
+
+      config = Request.config(:iam, @credentials)
+
+      assert {config.host, config.scheme, config.port} == {"localhost", "http://", 4566}
+
+      error =
+        assert_raise ArgumentError, fn ->
+          Request.config(:iam, [{:host, {"$region", "iam.$region.example.test"}} | @credentials])
+        end
+
+      assert error.message == "only a string host is supported for iam"
     end
 
     test "an invalid region's error names the region only, never the options" do
@@ -267,6 +325,62 @@ defmodule PhoenixKit.AWS.RequestTest do
         Request.config(:ses, [{:region, "eu-central-2"}, {:security_token, "tok"} | @credentials])
 
       assert explicit.security_token == "tok"
+    end
+
+    # ExAws's README prescribes this config for a host with an instance role.
+    # ExAws resolves the token entry to the role's key id, secret and token and
+    # merges all three over the caller's pair: the request was signed with the
+    # role's temporary pair and no token, which AWS always refuses.
+    test "explicit keys are the ones signed with on a host configured for an instance role" do
+      expires = DateTime.utc_now() |> DateTime.add(3600) |> DateTime.to_iso8601()
+
+      role =
+        Jason.encode!(%{
+          "AccessKeyId" => "ASIAROLEROLEROLEROLE",
+          "SecretAccessKey" => "role-secret",
+          "Token" => "role-session-token",
+          "Expiration" => expires
+        })
+
+      AwsHttpRecorder.install(fn
+        {:get, "http://169.254.169.254/latest/meta-data/iam/security-credentials/", _, _} ->
+          {200, "the-role"}
+
+        {:get, "http://169.254.169.254/latest/meta-data/iam/security-credentials/the-role", _, _} ->
+          {200, role}
+
+        _other ->
+          {200, ""}
+      end)
+
+      # The role's credentials are cached by ExAws for the node: drop them.
+      on_exit(fn ->
+        Supervisor.terminate_child(ExAws.Supervisor, ExAws.Config.AuthCache)
+        Supervisor.restart_child(ExAws.Supervisor, ExAws.Config.AuthCache)
+      end)
+
+      Application.put_env(:ex_aws, :access_key_id, [{:system, "PK_NO_SUCH_VAR"}, :instance_role])
+
+      Application.put_env(:ex_aws, :secret_access_key, [
+        {:system, "PK_NO_SUCH_VAR"},
+        :instance_role
+      ])
+
+      Application.put_env(:ex_aws, :security_token, [{:system, "PK_NO_SUCH_VAR"}, :instance_role])
+
+      for {service, region} <- [ses: "eu-west-1", ses: "eu-central-2", iam: "eu-west-1"] do
+        config = Request.config(service, [{:region, region} | @credentials])
+
+        assert config.access_key_id == "AKIAFAKEFAKEFAKEFAKE"
+        assert config.secret_access_key == @secret
+        refute Map.has_key?(config, :security_token)
+      end
+
+      # With no keys given the role is used, whole.
+      ambient = Request.config(:ses, region: "eu-central-2")
+
+      assert ambient.access_key_id == "ASIAROLEROLEROLEROLE"
+      assert ambient.security_token == "role-session-token"
     end
 
     test "without explicit keys the app-level token stays with the app-level keys" do

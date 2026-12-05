@@ -6,6 +6,7 @@ defmodule PhoenixKit.AWS.SESAccountTest do
 
   alias PhoenixKit.AWS.KeyPair
   alias PhoenixKit.AWS.SESAccount
+  alias PhoenixKit.AWS.SESRegionProbe
   alias PhoenixKit.Test.AwsHttpRecorder
   alias PhoenixKit.Test.SESCanned
 
@@ -39,6 +40,7 @@ defmodule PhoenixKit.AWS.SESAccountTest do
                sent_24h: 3.0,
                verified: ["example.com", "me@example.net"],
                verified_truncated?: false,
+               verified_read?: true,
                exact?: true
              }
 
@@ -164,6 +166,44 @@ defmodule PhoenixKit.AWS.SESAccountTest do
     end
   end
 
+  # The account was read, so its answer stands: falling back to the quota here
+  # gave "production, probably" for an account AWS had shut down.
+  describe "get/2 with a key that may read the account but not list identities" do
+    test "keeps the account's exact answer, without the domains" do
+      install(:no_identity_list)
+
+      assert {:ok, account} = SESAccount.get(@keys, "eu-west-1")
+
+      assert account == %{
+               production?: true,
+               sending_enabled?: true,
+               enforcement: "HEALTHY",
+               max_24h: 50_000.0,
+               max_rate: 14.0,
+               sent_24h: 3.0,
+               verified: [],
+               verified_truncated?: false,
+               verified_read?: false,
+               exact?: true
+             }
+
+      # The quota fallback is not asked.
+      assert requested_urls() == [
+               "https://email.eu-west-1.amazonaws.com/v2/email/account",
+               "https://email.eu-west-1.amazonaws.com/v2/email/identities?PageSize=1000"
+             ]
+    end
+
+    test "a shut-down account stays shut down" do
+      install(:no_identity_list_shutdown)
+
+      assert {:ok, %{enforcement: "SHUTDOWN", exact?: true} = account} =
+               SESAccount.get(@keys, "eu-west-1")
+
+      assert SESRegionProbe.status({:ok, account}) == :paused
+    end
+  end
+
   describe "get/2 with a key from before the two read actions" do
     test "falls back to the send quota and says the answer is a guess: production" do
       install(:old_policy_production)
@@ -179,6 +219,7 @@ defmodule PhoenixKit.AWS.SESAccountTest do
                sent_24h: 3.0,
                verified: [],
                verified_truncated?: false,
+               verified_read?: false,
                exact?: false
              }
 

@@ -17,10 +17,9 @@ defmodule PhoenixKit.AWS.Request do
   region is put back: it is the region requests are signed for. The host is then
   `<service>.<region>.amazonaws.com` (`email` for SES). A string host named by
   the caller, or by `config :ex_aws, <service>`, is kept instead (a `host` in the
-  common `config :ex_aws` is not read). A tuple host in `config :ex_aws,
-  <service>` is resolved by ExAws against the neutral region, as `S3Request`
-  always did. A map host is not supported for such a region: `config/2` raises
-  `ArgumentError`.
+  common `config :ex_aws` is not read). A tuple host (`{"$region", "sqs.$region.example"}`)
+  is filled in with the real region, and a map host is read at the real region;
+  a map with no entry for it raises `ArgumentError`.
 
   The region is read as ExAws reads it: the options, then
   `config :ex_aws, <service>`, then `config :ex_aws`, then `us-east-1`.
@@ -32,14 +31,19 @@ defmodule PhoenixKit.AWS.Request do
   the request failed with an error tuple. Callers that take the region from a
   person check it first and give their own message.
 
-  IAM is global: its host is `iam.amazonaws.com` (unless `:host` is given) and
-  requests are signed for `us-east-1`, whatever region the app configures.
+  IAM has one endpoint per partition, whatever region of it is configured:
+  `iam.amazonaws.com` signed for `us-east-1`, `iam.us-gov.amazonaws.com` signed
+  for `us-gov-west-1` in GovCloud, `iam.cn-north-1.amazonaws.com.cn` signed for
+  `cn-north-1` in China. The partition is read from the region (the options,
+  then the app's). A string host named by the caller or by `config :ex_aws,
+  :iam` is kept; another kind of host raises `ArgumentError`.
 
   Credentials (`:access_key_id`, `:secret_access_key`, `:security_token`) are set
   only when given (`nil` counts as not given; a blank string is passed on as it
   is and AWS refuses it). Without them nothing is set and ExAws resolves them as
-  it always does (environment, instance role). A session token from
-  `config :ex_aws` is not sent with explicit keys that come without one.
+  it always does (environment, instance role). A key pair given here is the one
+  the request is signed with: a session token from `config :ex_aws` is not sent
+  with it, and an instance role named there does not replace it.
   """
 
   alias ExAws.Config.Defaults
@@ -63,11 +67,13 @@ defmodule PhoenixKit.AWS.Request do
   @spec config(service(), keyword()) :: map()
   def config(:iam, opts) do
     opts = without_nil_credentials(opts)
+    {host, signing_region} = iam_endpoint(configured_region(:iam, opts))
 
     :iam
     |> ExAws.Config.new(Keyword.put(opts, :region, @neutral_region))
-    |> Map.put(:host, Keyword.get(opts, :host) || "iam.amazonaws.com")
-    |> without_app_token(opts)
+    |> Map.put(:region, signing_region)
+    |> Map.put(:host, iam_host(opts) || host)
+    |> with_caller_keys(opts)
   end
 
   def config(service, opts) when service in [:ses, :sqs, :sns, :sts] do
@@ -81,7 +87,7 @@ defmodule PhoenixKit.AWS.Request do
         with_region(service, host_opts(service, region, opts), region)
       end
 
-    without_app_token(config, opts)
+    with_caller_keys(config, opts)
   end
 
   # Not a FunctionClauseError: its message would carry `opts`, credentials included.
@@ -139,22 +145,52 @@ defmodule PhoenixKit.AWS.Request do
     RuntimeError -> nil
   end
 
-  # A host named by the caller or by `config :ex_aws, <service>` is kept; a tuple
-  # one is left to ExAws (see the moduledoc). ExAws resolves a map host by the
-  # region, and the neutral one is not the real one.
+  # A string host named by the caller or by `config :ex_aws, <service>` is kept.
+  # ExAws would resolve a tuple or a map host by the region the config is built
+  # for, and that is the neutral one, not the real one: a region template would
+  # name us-east-1's endpoint, signed for another region. So both are resolved
+  # here, with the real region.
   defp host_opts(service, region, opts) do
     case Keyword.get(opts, :host) || Application.get_env(:ex_aws, service, [])[:host] do
-      nil -> Keyword.put(opts, :host, default_host(service, region))
-      host when is_map(host) -> raise ArgumentError, "a map host is not supported for #{service}"
-      _host -> opts
+      nil ->
+        Keyword.put(opts, :host, default_host(service, region))
+
+      {stub, template} when is_binary(stub) and is_binary(template) ->
+        Keyword.put(opts, :host, String.replace(template, stub, checked_region!(region)))
+
+      %{} = hosts ->
+        case Map.get(hosts, region) do
+          host when is_binary(host) ->
+            Keyword.put(opts, :host, host)
+
+          _missing ->
+            raise ArgumentError, "the map host of #{service} has no entry for the region"
+        end
+
+      _host ->
+        opts
     end
   end
 
-  defp default_host(service, region) do
-    if Region.valid?(region) do
-      "#{host_prefix(service)}.#{region}#{dns_suffix(region)}"
-    else
-      raise ArgumentError, "#{inspect(region)} is not an AWS region"
+  defp default_host(service, region),
+    do: "#{host_prefix(service)}.#{checked_region!(region)}#{dns_suffix(region)}"
+
+  defp checked_region!(region) do
+    if Region.valid?(region),
+      do: region,
+      else: raise(ArgumentError, "#{inspect(region)} is not an AWS region")
+  end
+
+  # IAM's endpoint and the region its requests are signed for, by partition.
+  defp iam_endpoint("cn-" <> _), do: {"iam.cn-north-1.amazonaws.com.cn", "cn-north-1"}
+  defp iam_endpoint("us-gov-" <> _), do: {"iam.us-gov.amazonaws.com", "us-gov-west-1"}
+  defp iam_endpoint(_region), do: {"iam.amazonaws.com", @neutral_region}
+
+  defp iam_host(opts) do
+    case Keyword.get(opts, :host) || Application.get_env(:ex_aws, :iam, [])[:host] do
+      nil -> nil
+      host when is_binary(host) -> host
+      _other -> raise ArgumentError, "only a string host is supported for iam"
     end
   end
 
@@ -169,11 +205,21 @@ defmodule PhoenixKit.AWS.Request do
   # `config :ex_aws` belongs to another identity, and ExAws would send it along
   # (AWS then refuses the request). The key is removed rather than set to nil:
   # ExAws adds the token header whenever the key is present.
-  defp without_app_token(config, opts) do
-    if opts[:access_key_id] && opts[:secret_access_key] && is_nil(opts[:security_token]) do
-      Map.delete(config, :security_token)
-    else
-      config
+  #
+  # The pair itself is put back too. With `security_token: [..., :instance_role]`
+  # in `config :ex_aws` (what ExAws's README prescribes for a host with an
+  # instance role) ExAws resolves that entry to the role's key id, secret and
+  # token and merges all three over the caller's pair: without this the request
+  # would be signed with the role's temporary pair and no token.
+  defp with_caller_keys(config, opts) do
+    case {opts[:access_key_id], opts[:secret_access_key], opts[:security_token]} do
+      {id, secret, nil} when is_binary(id) and is_binary(secret) ->
+        config
+        |> Map.delete(:security_token)
+        |> Map.merge(%{access_key_id: id, secret_access_key: secret})
+
+      _pair_with_a_token_or_no_pair ->
+        config
     end
   end
 

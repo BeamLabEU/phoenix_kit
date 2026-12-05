@@ -291,7 +291,10 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
 
   def handle_event("back_to_providers", _params, socket) do
     {:noreply,
-     push_patch(socket,
+     socket
+     |> SESSetupScriptState.reset()
+     |> SESProvisionState.reset()
+     |> push_patch(
        to: IntegrationsUI.picker_path(socket.assigns.url_path, socket.assigns.picker.context, %{})
      )}
   end
@@ -392,7 +395,10 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
 
     socket =
       if socket.assigns.name == nil and is_binary(params["name"]),
-        do: assign(socket, :new_name, params["name"]),
+        do:
+          socket
+          |> assign(:new_name, params["name"])
+          |> SESSetupScriptState.remember_connection_name(params),
         else: socket
 
     {:noreply, socket}
@@ -675,6 +681,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
         {:noreply,
          socket
          |> assign(:new_name, name)
+         |> SESSetupScriptState.remember_connection_name(params)
          |> assign(:form_values, kept_after_failed_create(provider_key, params))
          |> assign(:error, gettext("Please enter a connection name."))}
 
@@ -682,6 +689,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
         {:noreply,
          socket
          |> assign(:new_name, name)
+         |> SESSetupScriptState.remember_connection_name(params)
          |> assign(:form_values, kept_after_failed_create(provider_key, params))
          |> assign(:error, integration_error(reason))}
     end
@@ -739,10 +747,13 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
     attrs = extract_setup_attrs(provider_key, params)
     name = String.trim(params["name"] || "")
 
+    # The values are kept for the re-render, the Amazon SES secret excepted: its
+    # input keeps the browser's own text (see `kept_after_failed_create/2`).
     socket =
       socket
       |> assign(:new_name, name)
-      |> assign(:form_values, attrs)
+      |> SESSetupScriptState.remember_connection_name(params)
+      |> assign(:form_values, kept_after_failed_create(provider_key, params))
 
     case Integrations.validate_credentials(provider_key, attrs) do
       :ok ->
@@ -863,7 +874,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
     Providers.setup_attrs(Providers.get(provider_key), params)
   end
 
-  # What a failed Create keeps for the re-render. The Amazon SES inputs sit in
+  # What a failed Create, or a Test on /new, keeps for the re-render. The Amazon SES inputs sit in
   # `phx-update="ignore"` wrappers and keep the browser's own text, so a typed
   # secret has no reason to sit in the LiveView state; every other provider
   # still gets its typed values back.

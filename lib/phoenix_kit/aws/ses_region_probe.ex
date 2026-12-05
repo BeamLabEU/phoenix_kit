@@ -14,7 +14,8 @@ defmodule PhoenixKit.AWS.SESRegionProbe do
 
     * `:production` - out of the sandbox
     * `:sandbox` - production access is off
-    * `:paused` - sending is disabled or the enforcement status is not `HEALTHY`
+    * `:paused` - sending is disabled or the enforcement status is `SHUTDOWN`
+      (an account under review, `PROBATION`, still sends: it keeps its status)
     * `:not_enabled` - AWS does not know the key in the region, once STS has
       accepted it: an opt-in region that is off for the account, or a key so new
       that IAM has not spread it yet
@@ -103,11 +104,11 @@ defmodule PhoenixKit.AWS.SESRegionProbe do
 
   # --- internals ----------------------------------------------------------------
 
+  # `EnforcementStatus` is HEALTHY, PROBATION or SHUTDOWN. Under PROBATION the
+  # account is under review and still sends; only SHUTDOWN, or sending switched
+  # off, is paused.
   defp paused?(%{sending_enabled?: false}), do: true
-
-  defp paused?(%{enforcement: enforcement}) when is_binary(enforcement),
-    do: enforcement != "HEALTHY"
-
+  defp paused?(%{enforcement: "SHUTDOWN"}), do: true
   defp paused?(_account), do: false
 
   defp verify_key(keys, signature_retry) do

@@ -8,12 +8,11 @@ defmodule PhoenixKitWeb.Live.Integrations.MyIntegrationFormAwsRegionTest do
   # async: false -- the recorder swaps the global ExAws HTTP client.
   use PhoenixKitWeb.ConnCase, async: false
 
-  import ExUnit.CaptureLog
-
   alias PhoenixKit.AWS.SESRegions
   alias PhoenixKit.Integrations
   alias PhoenixKit.Integrations.Providers
   alias PhoenixKit.Test.AwsHttpRecorder
+  alias PhoenixKit.Test.HostDebugLog
   alias PhoenixKit.Test.SESCanned
   alias PhoenixKit.Users.Permissions
   alias PhoenixKit.Utils.Routes
@@ -310,16 +309,41 @@ defmodule PhoenixKitWeb.Live.Integrations.MyIntegrationFormAwsRegionTest do
       assert count_requests() == 0
     end
 
+    test "a Test on /new does not keep the typed secret in the LiveView state", %{
+      conn: conn,
+      user: user
+    } do
+      scenarios(%{})
+      view = open_new(conn)
+
+      view
+      |> element(@form)
+      |> render_submit(
+        probe_params(%{"_intent" => "test", "name" => "", "aws_region" => "eu-central-1"})
+      )
+
+      assert Integrations.list_connections("aws_ses", owner: owner(user)) == []
+
+      refute inspect(:sys.get_state(view.pid), limit: :infinity, printable_limit: :infinity) =~
+               @secret
+
+      refute Map.has_key?(assigns(view).form_values, "secret_key")
+      assert assigns(view).form_values["access_key"] == @key_id
+    end
+
     test "neither the log, the page nor the state holds the secret", %{conn: conn} do
       scenarios(%{"ap-east-2" => :server_error})
       view = open_new(conn)
 
       log =
-        capture_log(fn ->
+        HostDebugLog.capture(fn ->
           view |> element(@form) |> render_submit(probe_params())
           render_async(view, 5_000)
         end)
 
+      # The submit was logged with its parameters, the secret filtered.
+      assert log =~ ~s("_intent" => "probe_regions")
+      assert log =~ ~s("secret_key" => "[FILTERED]")
       refute log =~ @secret
       refute render(view) =~ @secret
 

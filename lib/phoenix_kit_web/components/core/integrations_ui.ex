@@ -823,6 +823,13 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUI do
       user_name={@user_name}
       user_name_default={@user_name_default}
     />
+    <%!-- The key this tab saved holds the setup policy, as the script's does: the
+         same command narrows it, shown once a run has finished. --%>
+    <.swap_command
+      :if={@swap && match?({:done, _}, @provision.outcome)}
+      id="aws-ses-provision-swap"
+      swap={@swap}
+    />
     """
   end
 
@@ -842,8 +849,8 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUI do
     ~H"""
     <div id="aws-ses-cloudshell" class="space-y-3">
       <form id="aws-ses-user-name-form" phx-change="ses_user_name_changed" data-pk-no-submit>
-        <label class="form-control w-full max-w-md">
-          <span class="label-text text-xs font-medium text-base-content">
+        <label class="flex flex-col gap-1 w-full max-w-md">
+          <span class="text-xs font-medium text-base-content">
             {gettext("IAM user name")}
           </span>
           <input
@@ -856,7 +863,7 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUI do
             autocomplete="off"
             spellcheck="false"
             phx-debounce="300"
-            class="input input-bordered input-sm w-full font-mono"
+            class="input input-sm w-full font-mono"
           />
         </label>
         <p
@@ -907,22 +914,33 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUI do
         </li>
       </ul>
 
-      <div :if={@script && @swap} id="aws-ses-cloudshell-swap" class="space-y-2">
-        <p class="text-xs text-base-content/60">
-          {gettext(
-            "After Setup Infrastructure has succeeded (Settings → Emails Transactional), run this in CloudShell to replace the setup policy with the running policy:"
-          )}
-        </p>
-        <.copy_block id="aws-ses-cloudshell-swap-command" text={@swap} />
-        <p id="aws-ses-cloudshell-swap-note" class="text-xs text-base-content/60">
-          {gettext(
-            "This replaces the inline policy phoenixkit-ses-setup. If you added the setup policy by hand under another name, delete that one in the IAM console."
-          )}
-          {gettext(
-            "The queue names in the policy come from the project title as it is now: it assumes the title has not changed since Setup Infrastructure."
-          )}
-        </p>
-      </div>
+      <.swap_command :if={@script && @swap} id="aws-ses-cloudshell-swap" swap={@swap} />
+    </div>
+    """
+  end
+
+  # The command that narrows a key from the setup policy to the running one. The
+  # script's tab and the temporary admin key's tab both leave such a key behind.
+  attr :id, :string, required: true
+  attr :swap, :string, required: true
+
+  defp swap_command(assigns) do
+    ~H"""
+    <div id={@id} class="space-y-2">
+      <p class="text-xs text-base-content/60">
+        {gettext(
+          "After Setup Infrastructure has succeeded (Settings → Emails Transactional), run this in CloudShell to replace the setup policy with the running policy:"
+        )}
+      </p>
+      <.copy_block id={"#{@id}-command"} text={@swap} />
+      <p id={"#{@id}-note"} class="text-xs text-base-content/60">
+        {gettext(
+          "This replaces the inline policy phoenixkit-ses-setup. If you added the setup policy by hand under another name, delete that one in the IAM console."
+        )}
+        {gettext(
+          "The queue names in the policy come from the project title as it is now: it assumes the title has not changed since Setup Infrastructure."
+        )}
+      </p>
     </div>
     """
   end

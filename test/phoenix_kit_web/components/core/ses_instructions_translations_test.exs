@@ -83,6 +83,10 @@ defmodule PhoenixKitWeb.Components.Core.SESInstructionsTranslationsTest do
   defp link_targets(text), do: scan(~r/\]\(([^)]+)\)/, text)
   defp bold_marks(text), do: text |> String.split("**") |> length()
 
+  # The names of the inline policies are what the reader types or looks for in
+  # the IAM console: identifiers, spelled inside translatable sentences.
+  defp policy_names(text), do: scan(~r/phoenixkit-ses-[a-z]+/, text)
+
   test "the sources have the strings this test is about" do
     ids = source_msgids()
 
@@ -95,6 +99,10 @@ defmodule PhoenixKitWeb.Components.Core.SESInstructionsTranslationsTest do
     assert "If you used another IAM user name before, type it above before running again." in ids
     assert Enum.any?(ids, &String.starts_with?(&1, "No region is chosen yet"))
     assert Enum.any?(ids, &String.contains?(&1, "{console_host}"))
+
+    # The by-hand steps and the note under the swap command name the policies.
+    assert ids |> Enum.flat_map(&policy_names/1) |> Enum.uniq() |> Enum.sort() ==
+             ["phoenixkit-ses-sending", "phoenixkit-ses-setup"]
   end
 
   test "every string is in the template" do
@@ -145,6 +153,9 @@ defmodule PhoenixKitWeb.Components.Core.SESInstructionsTranslationsTest do
 
                   bold_marks(msgstr) != bold_marks(msgid) ->
                     ["bold marks: #{msgid}" | problems]
+
+                  policy_names(msgstr) != policy_names(msgid) ->
+                    ["policy names: #{msgid}" | problems]
 
                   true ->
                     problems

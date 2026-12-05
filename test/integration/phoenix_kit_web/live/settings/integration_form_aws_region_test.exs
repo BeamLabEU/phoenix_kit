@@ -8,11 +8,10 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormAwsRegionTest do
   # async: false -- the recorder swaps the global ExAws HTTP client.
   use PhoenixKitWeb.ConnCase, async: false
 
-  import ExUnit.CaptureLog
-
   alias PhoenixKit.AWS.SESRegions
   alias PhoenixKit.Integrations
   alias PhoenixKit.Test.AwsHttpRecorder
+  alias PhoenixKit.Test.HostDebugLog
   alias PhoenixKit.Test.SESCanned
   alias PhoenixKit.Users.Permissions
   alias PhoenixKit.Utils.Routes
@@ -353,6 +352,28 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormAwsRegionTest do
       assert assigns(view).form_values["access_key"] == @key_id
     end
 
+    # `render/1` honours `phx-update="ignore"`, so it cannot see a secret echoed
+    # into the key fieldsets: the state is what is asserted.
+    test "a Test on /new does not keep the typed secret in the LiveView state", %{conn: conn} do
+      scenarios(%{})
+      view = open_new(conn)
+
+      view
+      |> element(@form)
+      |> render_submit(
+        probe_params(%{"_intent" => "test", "name" => "", "aws_region" => "eu-central-1"})
+      )
+
+      assert count_requests() > 0
+      assert assigns(view).uuid == nil
+
+      refute inspect(:sys.get_state(view.pid), limit: :infinity, printable_limit: :infinity) =~
+               @secret
+
+      refute Map.has_key?(assigns(view).form_values, "secret_key")
+      assert assigns(view).form_values["access_key"] == @key_id
+    end
+
     test "other providers' fields are not ignored", %{conn: conn} do
       {:ok, view, _html} = live(conn, @new_path)
       view |> element(~s(button[phx-value-provider="smtp"])) |> render_click()
@@ -470,6 +491,33 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormAwsRegionTest do
       assert saved(assigns(view).uuid).data["aws_region"] == "ap-southeast-5"
     end
 
+    # The list is as old as the release: a host on GovCloud, or in a region AWS
+    # opened since, names it in its config and creates the connection.
+    test "Create accepts a region the host added to the list, and offers it", %{conn: conn} do
+      Application.put_env(:phoenix_kit, :ses_extra_regions, [
+        {"us-gov-west-1", "AWS GovCloud (US-West)"}
+      ])
+
+      on_exit(fn -> Application.delete_env(:phoenix_kit, :ses_extra_regions) end)
+
+      scenarios(%{})
+      view = open_new(conn)
+
+      assert has_element?(view, ~s(select#field-aws_region option[value="us-gov-west-1"]))
+
+      view
+      |> element(@form)
+      |> render_submit(%{
+        "name" => "govcloud",
+        "access_key" => @key_id,
+        "secret_key" => @secret,
+        "aws_region" => "us-gov-west-1"
+      })
+
+      assert is_binary(assigns(view).uuid)
+      assert saved(assigns(view).uuid).data["aws_region"] == "us-gov-west-1"
+    end
+
     test "Save refuses an unknown region, with no rename either; the saved region survives a rename",
          %{conn: conn} do
       scenarios(%{})
@@ -549,7 +597,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormAwsRegionTest do
       view = open_new(conn)
 
       log =
-        capture_log(fn ->
+        HostDebugLog.capture(fn ->
           view
           |> element("select#field-aws_region")
           |> render_change(%{
@@ -561,6 +609,8 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormAwsRegionTest do
         end)
 
       html = render(view)
+      assert log =~ "aws_region_changed"
+      assert log =~ ~s("secret_key" => "[FILTERED]")
       refute log =~ @secret
 
       refute inspect(:sys.get_state(view.pid), limit: :infinity, printable_limit: :infinity) =~
@@ -784,11 +834,14 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormAwsRegionTest do
       view = open_new(conn)
 
       log =
-        capture_log(fn ->
+        HostDebugLog.capture(fn ->
           view |> element(@form) |> render_submit(probe_params())
           render_async(view, 5_000)
         end)
 
+      # The submit was logged with its parameters, the secret filtered.
+      assert log =~ ~s("_intent" => "probe_regions")
+      assert log =~ ~s("secret_key" => "[FILTERED]")
       refute log =~ @secret
       refute render(view) =~ @secret
 
@@ -930,6 +983,41 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormAwsRegionTest do
       render_async(view, 5_000)
       assert count_requests() == first
       refute has_element?(view, "#aws-ses-region-check-cooldown")
+    end
+
+    # The cooldown is the page's own: a reload would start another 65 requests
+    # at once, and a refused key never set it. The limiter counts per person.
+    test "checks are limited per person across pages, a refused key included", %{conn: conn} do
+      previous = Application.get_env(:phoenix_kit, PhoenixKit.Users.RateLimiter)
+      Application.put_env(:phoenix_kit, PhoenixKit.Users.RateLimiter, aws_region_check_limit: 2)
+
+      on_exit(fn ->
+        if previous,
+          do: Application.put_env(:phoenix_kit, PhoenixKit.Users.RateLimiter, previous),
+          else: Application.delete_env(:phoenix_kit, PhoenixKit.Users.RateLimiter)
+      end)
+
+      # AWS refuses the key: one STS call, and no cooldown on the page.
+      AwsHttpRecorder.install(fn _request ->
+        {403, ~s(<ErrorResponse><Error><Code>InvalidClientTokenId</Code></Error></ErrorResponse>)}
+      end)
+
+      for _ <- 1..2 do
+        view = open_new(conn)
+        view |> element(@form) |> render_submit(probe_params())
+        render_async(view, 5_000)
+        refute has_element?(view, "#aws-ses-region-check-limit")
+      end
+
+      assert count_requests() > 0
+
+      # A fresh page of the same person: refused before anything is sent.
+      view = open_new(conn)
+      view |> element(@form) |> render_submit(probe_params())
+
+      assert has_element?(view, "#aws-ses-region-check-limit", "Too many checks")
+      refute assigns(view).region_probing?
+      assert count_requests() == 0
     end
 
     test "a patch to the same page (handle_params) neither drops a running check nor its cooldown",

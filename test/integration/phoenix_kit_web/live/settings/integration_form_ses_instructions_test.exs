@@ -10,6 +10,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesInstructionsTest do
   alias PhoenixKit.AWS.SetupScript
   alias PhoenixKit.Integrations
   alias PhoenixKit.Test.AwsHttpRecorder
+  alias PhoenixKit.Test.HostDebugLog
   alias PhoenixKit.Test.SESCanned
   alias PhoenixKit.Users.Permissions
   alias PhoenixKit.Utils.Routes
@@ -123,11 +124,13 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesInstructionsTest do
       refute has_element?(view, "input#integration-setup-instructions-0-way-by_hand[checked]")
     end
 
-    test "the choice of a tab is not put back by a re-render", %{conn: conn} do
+    # What this can see: the radios are marked `phx-update="ignore"` and keep their
+    # ids, which is what stops a patch from re-checking the first one. That a
+    # checked radio then survives a patch is the browser's (morphdom skips an
+    # ignored element), and no test here runs one.
+    test "the tab radios are kept out of the patches a re-render sends", %{conn: conn} do
       view = open_new(conn)
 
-      # `phx-update="ignore"` on the radios is what keeps the reader's tab through
-      # the re-renders a region change or a name edit cause.
       for way <- ["cloudshell", "admin_provision", "by_hand"] do
         assert has_element?(
                  view,
@@ -401,8 +404,10 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesInstructionsTest do
          %{conn: conn} do
       view = open_new(conn)
 
+      # A plain `capture_log/1` is empty here whatever the event carried: see
+      # `PhoenixKit.Test.HostDebugLog`.
       log =
-        ExUnit.CaptureLog.capture_log(fn ->
+        HostDebugLog.capture(fn ->
           view
           |> element("select#field-aws_region")
           |> render_change(%{
@@ -414,6 +419,11 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesInstructionsTest do
           type_user_name(view, "my-user")
         end)
 
+      # The events were logged with their parameters, the secret's name among
+      # them, so this is a log the secret could have been in.
+      assert log =~ "ses_user_name_changed"
+      assert log =~ "aws_region_changed"
+      assert log =~ ~s("secret_key" => "[FILTERED]")
       refute log =~ @secret
       refute render(view) =~ @secret
       refute text_of(view, @script) =~ @secret
@@ -453,9 +463,12 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesInstructionsTest do
       assert swap =~ ~s([ "$USER_NAME" != None ])
       assert swap =~ "&& aws iam put-user-policy"
 
+      assert swap =~ ~s(--user-name "$USER_NAME" --query PolicyNames --output text && )
+
+      # What else gives the key rights is listed too (a hand-made user).
       assert String.ends_with?(
                swap,
-               ~s(--user-name "$USER_NAME" --query PolicyNames --output text)
+               ~s(aws iam list-groups-for-user --user-name "$USER_NAME" --query 'Groups[].GroupName' --output text)
              )
 
       assert swap =~ ~s(--user-name "$USER_NAME")
@@ -570,6 +583,55 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesInstructionsTest do
 
       # The ignored wrapper of the name keeps its id: what is typed is not touched.
       assert "aws-ses-name-new-new-0" in ids_that_keep_typed_text(view)
+    end
+
+    # Test Connection and a refused Create put the typed name into the form's own
+    # copy, which no later blur writes: the proposal has to follow the last name.
+    test "a rename after Test Connection still reaches the proposed user name", %{conn: conn} do
+      AwsHttpRecorder.install(fn request ->
+        SESCanned.answer(request, fn _region -> :sandbox end)
+      end)
+
+      view = open_new(conn)
+      choose_region(view, "eu-north-1")
+
+      view
+      |> element("form#integration-setup-form")
+      |> render_submit(%{
+        "_intent" => "test",
+        "name" => "First",
+        "access_key" => @key_id,
+        "secret_key" => @secret,
+        "aws_region" => "eu-north-1"
+      })
+
+      assert [first] = user_name_input(view)
+      assert first =~ ~r/-first\z/
+
+      view |> element("input#field-name") |> render_blur(%{"value" => "Second"})
+
+      assert [second] = user_name_input(view)
+      assert second =~ ~r/-second\z/
+      assert text_of(view, @script) =~ ~s(USER_NAME="#{second}")
+    end
+
+    test "going back to the providers forgets the names: the next form starts empty", %{
+      conn: conn
+    } do
+      view = open_new(conn)
+      choose_region(view, "eu-north-1")
+      view |> element("input#field-name") |> render_blur(%{"value" => "Shop EU"})
+      type_user_name(view, "my-user")
+
+      render_hook(view, "back_to_providers", %{})
+      view |> element(~s(button[phx-value-provider="aws_ses"])) |> render_click()
+      choose_region(view, "eu-north-1")
+
+      assert assigns(view).ses_connection_name == nil
+      assert assigns(view).ses_user_name == nil
+      assert [proposed] = attribute_of(view, "input#aws-ses-user-name", "placeholder")
+      refute proposed =~ "shop-eu"
+      assert text_of(view, @script) =~ ~s(USER_NAME="#{proposed}")
     end
 
     test "a blur event with other keys reads none of them", %{conn: conn} do

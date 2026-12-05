@@ -194,6 +194,10 @@ defmodule PhoenixKitWeb.Components.Core.SESRegionCheck do
     end
   end
 
+  # The account answered, but the key may not list its identities.
+  defp domains_label(%{account: %{verified_read?: false, exact?: true}}),
+    do: gettext("Not readable with this key")
+
   defp domains_label(_result), do: nil
 
   defp quota_label(%{account: %{max_24h: max, max_rate: rate}}) do
@@ -293,6 +297,14 @@ defmodule PhoenixKitWeb.Components.Core.SESRegionCheck do
         {gettext("Checked a moment ago. Wait a few seconds before checking again.")}
       </p>
 
+      <p
+        :if={@probe && @probe.notice == :limit}
+        id="aws-ses-region-check-limit"
+        class="text-sm text-base-content/70"
+      >
+        {gettext("Too many checks. Try again in a few minutes.")}
+      </p>
+
       <div
         :if={@probe && @probe.auto_selected}
         id="aws-ses-region-check-auto"
@@ -358,6 +370,21 @@ defmodule PhoenixKitWeb.Components.Core.SESRegionCheck do
 
   attr :result, :map, required: true
 
+  # Under review (PROBATION): the account still sends, and its page says why.
+  defp explanation(%{result: %{status: status, account: %{enforcement: "PROBATION"}}} = assigns)
+       when status in [:production, :sandbox] do
+    ~H"""
+    <a
+      href={account_url(@result.region)}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="link link-warning ml-2"
+    >
+      {gettext("Under review by AWS: open the account dashboard")}
+    </a>
+    """
+  end
+
   defp explanation(%{result: %{status: :sandbox}} = assigns) do
     ~H"""
     <a
@@ -395,7 +422,9 @@ defmodule PhoenixKitWeb.Components.Core.SESRegionCheck do
   defp explanation(%{result: %{status: :denied}} = assigns) do
     ~H"""
     <span class="text-base-content/60 ml-2">
-      {gettext("The key's policy, or an organisation policy, does not allow SES here.")}
+      {gettext(
+        "This key may not read the SES account here (its policy, or an organisation policy). Sending may still work."
+      )}
     </span>
     """
   end

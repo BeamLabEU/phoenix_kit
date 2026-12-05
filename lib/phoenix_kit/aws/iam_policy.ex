@@ -38,6 +38,7 @@ defmodule PhoenixKit.AWS.IamPolicy do
   """
 
   alias PhoenixKit.AWS.InfrastructureSetup
+  alias PhoenixKit.AWS.Region
 
   @region_placeholder "<region>"
 
@@ -157,12 +158,14 @@ defmodule PhoenixKit.AWS.IamPolicy do
   defp arns(opts) do
     region = region(Keyword.get(opts, :region))
     names = names(opts)
+    # `aws` everywhere but GovCloud, China and the other closed partitions.
+    arn = "arn:#{Region.partition(region)}"
 
     %{
-      configuration_set: "arn:aws:ses:#{region}:*:configuration-set/#{names.configuration_set}",
-      topic: "arn:aws:sns:#{region}:*:#{names.topic}",
-      queue: "arn:aws:sqs:#{region}:*:#{names.queue}",
-      dlq: "arn:aws:sqs:#{region}:*:#{names.dlq}"
+      configuration_set: "#{arn}:ses:#{region}:*:configuration-set/#{names.configuration_set}",
+      topic: "#{arn}:sns:#{region}:*:#{names.topic}",
+      queue: "#{arn}:sqs:#{region}:*:#{names.queue}",
+      dlq: "#{arn}:sqs:#{region}:*:#{names.dlq}"
     }
   end
 

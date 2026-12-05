@@ -27,6 +27,30 @@ defmodule PhoenixKit.AWS.RegionTest do
     end
   end
 
+  test "partition/1 and commercial?/1" do
+    for region <- ~w(us-east-1 eu-central-2 ap-southeast-5 il-central-1 mx-central-1) do
+      assert Region.partition(region) == "aws"
+      assert Region.commercial?(region)
+    end
+
+    for {region, partition} <- [
+          {"us-gov-east-1", "aws-us-gov"},
+          {"cn-northwest-1", "aws-cn"},
+          {"eusc-de-east-1", "aws-eusc"},
+          {"us-iso-east-1", "aws-iso"},
+          {"us-isob-east-1", "aws-iso-b"}
+        ] do
+      assert Region.partition(region) == partition
+      refute Region.commercial?(region)
+    end
+
+    # Not a region at all: no partition of its own, and never commercial.
+    for bad <- ["", nil, 5, "REGION", "x.evil.com/", "eu-north-1\n"] do
+      assert Region.partition(bad) == "aws"
+      refute Region.commercial?(bad)
+    end
+  end
+
   test "Validators.valid_aws_region?/1 is the same check" do
     for region <- ["eu-central-2", "eu-central-2\n", "", nil] do
       assert Validators.valid_aws_region?(region) == Region.valid?(region)

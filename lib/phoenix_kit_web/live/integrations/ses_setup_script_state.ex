@@ -49,6 +49,18 @@ defmodule PhoenixKitWeb.Live.Integrations.SESSetupScriptState do
 
   defp keep(socket, key), do: assign(socket, key, Map.get(socket.assigns, key))
 
+  @doc """
+  Forgets what was typed: the reader went back to the list of providers, and the
+  next form starts empty, so its script must not propose a name made from the
+  one typed before.
+  """
+  @spec reset(socket()) :: socket()
+  def reset(socket) do
+    socket
+    |> assign(:ses_user_name, nil)
+    |> assign(:ses_connection_name, nil)
+  end
+
   @doc "The IAM user name input changed. Only `user_name` is read from `params`."
   @spec user_name_changed(socket(), map()) :: socket()
   def user_name_changed(socket, %{"user_name" => typed}) when is_binary(typed),
@@ -86,11 +98,17 @@ defmodule PhoenixKitWeb.Live.Integrations.SESSetupScriptState do
 
   @doc """
   The connection name the proposed IAM user name is made from: the saved one, else
-  the typed one the server knows, else the one a region change carried.
+  the last one remembered (a blur, a region change, a Test or a refused Create all
+  remember it), else the typed one the form holds.
+
+  The remembered one comes first: the form's own copy is written only by Test and
+  a refused Create, so after either of them a rename would otherwise never reach
+  the proposal, and the saved page would then propose another name than the one
+  the script was run with.
   """
   @spec connection_name(String.t() | nil, String.t() | nil, String.t() | nil) :: String.t() | nil
   def connection_name(saved, new, remembered) do
-    Enum.find([saved, new, remembered], &(is_binary(&1) and String.trim(&1) != ""))
+    Enum.find([saved, remembered, new], &(is_binary(&1) and String.trim(&1) != ""))
   end
 
   @doc """

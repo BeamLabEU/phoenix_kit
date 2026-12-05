@@ -57,7 +57,8 @@ defmodule PhoenixKit.AWS.SESRegionProbeTest do
       assert statuses["us-east-1"] == :production
       assert statuses["eu-central-1"] == :sandbox
       assert statuses["eu-north-1"] == :paused
-      assert statuses["eu-west-3"] == :paused
+      # Under review (PROBATION) still sends: production, not paused.
+      assert statuses["eu-west-3"] == :production
       assert statuses["ap-east-2"] == :not_enabled
       assert statuses["af-south-1"] == :denied
       assert statuses["me-south-1"] == :no_answer

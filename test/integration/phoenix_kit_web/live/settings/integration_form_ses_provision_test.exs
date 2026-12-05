@@ -324,7 +324,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
       # the IAM user name takes the new proposal.
       assert attribute_of(view, name_box, "id") == [name_before]
       refute attribute_of(view, user_box, "id") == [user_before]
-      assert name_before =~ ~r/\Aaws-ses-provision-name-\d+\z/
+      assert name_before =~ ~r/\Aaws-ses-provision-name-\d+-\d+\z/
     end
 
     test "the key is deleted afterwards unless the box is cleared", %{conn: conn} do
@@ -343,8 +343,24 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
       choose_region(view, @region)
 
       assert attribute_of(view, "#{@form} input[name=connection_name]", "value") == ["Amazon SES"]
+
+      # The proposal is made from the name this form offers, not from the script's
+      # `main`: it is the user a run with these defaults makes, and the one the saved
+      # page proposes afterwards. The input itself is empty: the name follows the
+      # connection name that is submitted.
       [placeholder] = attribute_of(view, "#{@form} input[name=user_name]", "placeholder")
-      assert placeholder =~ ~r/\Aphoenixkit-ses-[a-z0-9-]+-main\z/
+      assert placeholder =~ ~r/\Aphoenixkit-ses-[a-z0-9-]+-amazon-ses\z/
+      assert attribute_of(view, "#{@form} input[name=user_name]", "value") == []
+    end
+
+    test "a name typed in the connection form is the one offered here", %{conn: conn} do
+      view = open_new(conn)
+      choose_region(view, @region)
+      view |> element("input#field-name") |> render_blur(%{"value" => "Shop EU"})
+
+      assert attribute_of(view, "#{@form} input[name=connection_name]", "value") == ["Shop EU"]
+      [placeholder] = attribute_of(view, "#{@form} input[name=user_name]", "placeholder")
+      assert placeholder =~ ~r/-shop-eu\z/
     end
 
     test "follows the user name typed for the script", %{conn: conn} do
@@ -442,6 +458,12 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
 
       assert has_element?(view, "#aws-ses-provision-done")
       assert text_of(view, "#aws-ses-provision-done") =~ "phoenixkit-ses-"
+
+      # The key this tab saved holds the setup policy, as the script's does: the
+      # command that narrows it is shown here too, finding the user by the new key.
+      assert text_of(view, "#aws-ses-provision-swap-command") =~
+               "get-access-key-last-used --access-key-id #{IamCanned.new_key_id()} "
+
       assert text_of(view, "#aws-ses-provision-admin-deleted") =~ "The temporary key is deleted."
       assert text_of(view, "#aws-ses-provision-admin-deleted") =~ "phoenixkit-setup-temp"
 
@@ -454,15 +476,23 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
       refute has_element?(view, "#aws-ses-provision-admin-key-warning")
       refute has_element?(view, "#aws-ses-provision-copy-box")
 
-      # Order of calls: the key is made, SES is asked for the new key, then the
-      # admin key goes.
+      # Order of calls: the key is made, the admin key goes (the connection is
+      # saved by then, see `:saved_when_deleting`), and only then is SES asked for
+      # the new key: the admin key does not stay active through that wait.
       calls = requests()
       position = fn matcher -> Enum.find_index(calls, matcher) end
       created = position.(&(IamCanned.action(&1) == "CreateAccessKey"))
       asked = position.(&String.contains?(elem(&1, 1), "email.eu-north-1.amazonaws.com"))
       deleted = position.(&(IamCanned.action(&1) == "DeleteAccessKey"))
 
-      assert created < asked and asked < deleted
+      assert created < deleted and deleted < asked
+
+      # The user is named after the connection, not after the script's `main`.
+      get_user = Enum.find(calls, &(IamCanned.action(&1) == "GetUser"))
+
+      assert IamCanned.params(get_user)["UserName"] =~
+               ~r/\Aphoenixkit-ses-[a-z0-9-]+-amazon-ses\z/
+
       iam = actions(calls)
 
       assert Enum.take(iam, 6) ==
@@ -710,6 +740,84 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
       assert requests() == []
     end
 
+    # The list can be extended by the host; the partition cannot. IAM and STS are
+    # asked in the commercial partition, so a GovCloud region is refused by what
+    # it is, whether or not the list holds it.
+    test "a GovCloud region the host added to the list is still refused", %{conn: conn} do
+      Application.put_env(:phoenix_kit, :ses_extra_regions, [
+        {"us-gov-west-1", "AWS GovCloud (US-West)"}
+      ])
+
+      on_exit(fn -> Application.delete_env(:phoenix_kit, :ses_extra_regions) end)
+
+      install()
+      {_uuid, view} = open_saved(conn, "us-gov-west-1")
+
+      submit(view, %{"connection_name" => :drop})
+
+      assert has_element?(view, "#aws-ses-provision-error")
+      refute provision(view).running?
+      assert requests() == []
+    end
+
+    # One IAM user per connection: a second connection made with the defaults of
+    # this form, under another name, must not take the first one's user (its policy
+    # would be replaced with the second region's).
+    test "two connection names give two IAM users", %{conn: conn} do
+      for {name, suffix} <- [{"Shop EU", "shop-eu"}, {"Shop US", "shop-us"}] do
+        install()
+        view = open_new(conn)
+        choose_region(view, @region)
+        submit(view, %{"connection_name" => name})
+        settle(view)
+
+        get_user = Enum.find(requests(), &(IamCanned.action(&1) == "GetUser"))
+        assert IamCanned.params(get_user)["UserName"] =~ ~r/-#{suffix}\z/
+      end
+    end
+
+    test "a user name typed in this form is the one used, whatever the connection is called",
+         %{conn: conn} do
+      install()
+      view = open_new(conn)
+      choose_region(view, @region)
+      submit(view, %{"connection_name" => "Shop EU", "user_name" => "my-own-user"})
+      settle(view)
+
+      get_user = Enum.find(requests(), &(IamCanned.action(&1) == "GetUser"))
+      assert IamCanned.params(get_user)["UserName"] == "my-own-user"
+    end
+
+    test "an Access Key ID that is not shaped like one is refused before AWS is asked", %{
+      conn: conn
+    } do
+      install()
+      view = open_new(conn)
+      choose_region(view, @region)
+
+      # The secret pasted into the ID box.
+      submit(view, %{"admin_access_key_id" => IamCanned.admin_secret()})
+
+      assert text_of(view, "#aws-ses-provision-error") =~ "Enter the admin Access Key ID"
+      refute provision(view).running?
+      assert requests() == []
+      refute_raw_secrets(view)
+    end
+
+    test "going back to the providers forgets what the last run said", %{conn: conn} do
+      install()
+      view = open_new(conn)
+      choose_region(view, @region)
+      submit(view, %{"admin_access_key_id" => ""})
+      assert has_element?(view, "#aws-ses-provision-error")
+
+      render_hook(view, "back_to_providers", %{})
+      view |> element(~s(button[phx-value-provider="aws_ses"])) |> render_click()
+
+      refute has_element?(view, "#aws-ses-provision-error")
+      assert provision(view).outcome == nil
+    end
+
     # A temporary key (ASIA...) expires on its own and cannot be deleted: nothing is
     # tried, nothing is claimed, and the page does not say "delete it now".
     test "a temporary admin key is not deleted and not warned about", %{view: view} do
@@ -934,7 +1042,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
   # --- a page that goes away ------------------------------------------------------------
 
   describe "a run whose page goes away" do
-    test "closing the page while the new key is waited for still deletes the admin key",
+    test "the admin key is already deleted when the wait for the new key begins, page or no page",
          %{conn: conn} do
       install_gate(&ses_call?/1)
       view = open_new(conn)
@@ -942,9 +1050,11 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
       submit(view)
       assert_receive {:gate, task}, 10_000
 
-      # The connection is already saved, and the second task holds the admin key.
+      # The connection is already saved, and the admin key is gone before SES is
+      # asked anything: a restart during the wait leaves no admin key behind.
       assert [_one] = ses_connections()
       refute task == view.pid
+      assert_received :admin_key_delete_asked
 
       # What a closed tab, a reconnect or a crash of the page does to a linked task.
       # (The test is linked to the page too: it must not go down with it.)
@@ -953,10 +1063,12 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
       Process.exit(view.pid, {:shutdown, :closed})
       assert_receive {:DOWN, ^ref, :process, _pid, _reason}
 
+      task_ref = Process.monitor(task)
       send(task, :open)
-      assert_receive :admin_key_delete_asked, 10_000
+      assert_receive {:DOWN, ^task_ref, :process, _pid, _reason}, 10_000
 
-      # Nothing else is asked after the deletion: no connection check without a page.
+      # The task finished its wait on its own. The admin key was asked to go once,
+      # and nothing is asked after the task: no connection check without a page.
       calls = actions(requests())
       assert List.last(calls) == "DeleteAccessKey"
       assert Enum.count(calls, &(&1 == "DeleteAccessKey")) == 1

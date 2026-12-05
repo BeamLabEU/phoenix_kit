@@ -207,7 +207,12 @@ defmodule PhoenixKit.Users.RateLimiter do
     # resource; this caps how many distinct invented uuids one client can
     # spam into the activity feed / admin queue.
     access_request_limit: 10,
-    access_request_window_ms: 600_000
+    access_request_window_ms: 600_000,
+    # "Check regions" on an Amazon SES connection form: 10 per 10 minutes per
+    # ACCOUNT. One check is up to 65 requests to AWS from this server, and the
+    # form's own cooldown is per page, so a reload would get around it.
+    aws_region_check_limit: 10,
+    aws_region_check_window_ms: 600_000
   ]
 
   @doc """
@@ -815,6 +820,25 @@ defmodule PhoenixKit.Users.RateLimiter do
       config[:organization_enter_limit]
     )
   end
+
+  @doc """
+  Limits the Amazon SES "Check regions" sweep per acting account, whatever key
+  is typed and whether or not AWS accepts it. Without an account there is
+  nothing to key on and nothing is limited: the forms require one.
+  """
+  @spec check_aws_region_check_rate_limit(String.t() | nil) ::
+          :ok | {:error, :rate_limit_exceeded}
+  def check_aws_region_check_rate_limit(user_uuid) when is_binary(user_uuid) do
+    config = get_config()
+
+    check_rate_limit(
+      "aws:region_check:#{user_uuid}",
+      config[:aws_region_check_window_ms],
+      config[:aws_region_check_limit]
+    )
+  end
+
+  def check_aws_region_check_rate_limit(_no_account), do: :ok
 
   @doc """
   Resets rate limit for a specific action and identifier.

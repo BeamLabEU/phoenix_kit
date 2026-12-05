@@ -138,15 +138,33 @@ defmodule PhoenixKitWeb.Live.Integrations.SESProvisionStateTest do
   end
 
   describe "the form's credentials" do
+    # The ID is what `inspect/1` shows and the one parameter the log filter does
+    # not cover: a secret pasted into the wrong box must not be kept as an ID.
+    test "an Access Key ID that is not shaped like one is dropped, and the pair is not valid" do
+      secret = "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
+
+      for id <- [secret, "AKIA1", "akiaexampleadmin0001", "AKIA EXAMPLE ADMIN 01", "x.evil/"] do
+        credentials =
+          AdminCredentials.from_params(%{
+            "admin_access_key_id" => id,
+            "admin_secret_password" => "s3cret"
+          })
+
+        refute AdminCredentials.valid?(credentials)
+        assert credentials.access_key_id == ""
+        refute inspect(credentials) =~ "wJalrXUtnFEMI"
+      end
+    end
+
     test "are trimmed, a blank token is none, and anything but text is blank" do
       credentials =
         AdminCredentials.from_params(%{
-          "admin_access_key_id" => "  AKIA1  ",
+          "admin_access_key_id" => "  AKIAEXAMPLEADMIN0001  ",
           "admin_secret_password" => " s3cret ",
           "admin_session_token_password" => "   "
         })
 
-      assert credentials.access_key_id == "AKIA1"
+      assert credentials.access_key_id == "AKIAEXAMPLEADMIN0001"
       assert credentials.secret_access_key == "s3cret"
       assert credentials.session_token == nil
       assert AdminCredentials.valid?(credentials)

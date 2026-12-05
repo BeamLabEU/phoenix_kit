@@ -18,6 +18,38 @@ defmodule PhoenixKit.AWS.Region do
 
   def valid?(_region), do: false
 
+  @doc """
+  The AWS partition `region` is in, as an ARN spells it. Anything that is not
+  shaped like a region of another partition is `"aws"`, the placeholder a policy
+  shows before a region is chosen included.
+
+      iex> PhoenixKit.AWS.Region.partition("eu-north-1")
+      "aws"
+      iex> PhoenixKit.AWS.Region.partition("us-gov-west-1")
+      "aws-us-gov"
+      iex> PhoenixKit.AWS.Region.partition("cn-north-1")
+      "aws-cn"
+      iex> PhoenixKit.AWS.Region.partition("eusc-de-east-1")
+      "aws-eusc"
+  """
+  @spec partition(term()) :: String.t()
+  def partition("us-gov-" <> _rest), do: "aws-us-gov"
+  def partition("cn-" <> _rest), do: "aws-cn"
+  def partition("eusc-" <> _rest), do: "aws-eusc"
+  def partition("us-isob-" <> _rest), do: "aws-iso-b"
+  def partition("us-isof-" <> _rest), do: "aws-iso-f"
+  def partition("eu-isoe-" <> _rest), do: "aws-iso-e"
+  def partition("us-iso-" <> _rest), do: "aws-iso"
+  def partition(_region), do: "aws"
+
+  @doc """
+  Whether `region` is a valid region of the commercial partition. The tools that
+  ask the commercial IAM and STS (`PhoenixKit.AWS.IamProvisioner`) work there
+  only: a key of GovCloud or China is another account in another partition.
+  """
+  @spec commercial?(term()) :: boolean()
+  def commercial?(region), do: valid?(region) and partition(region) == "aws"
+
   @default_console_host "console.aws.amazon.com"
 
   @doc """

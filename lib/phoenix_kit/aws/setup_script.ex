@@ -177,8 +177,11 @@ defmodule PhoenixKit.AWS.SetupScript do
   (`PhoenixKit.AWS.IamPolicy.running/1`), on one line, to run once Setup
   Infrastructure has succeeded. It writes the same policy name `cloudshell(:system, _)`
   does, so the setup policy is replaced, not added to (an inline policy added by
-  hand under another name is not touched). It ends by listing the policies the
-  user has left. Options: `:region` and `:names` as for `cloudshell/2`, and the user, by either:
+  hand under another name is not touched). It ends by listing what the user has
+  left: its inline policies, and then the attached managed policies and the
+  groups, because the key is as narrow as all of them together (a hand-made user
+  with `AmazonSESFullAccess` attached is not narrowed by this command, and the
+  inline list alone would not show it). Options: `:region` and `:names` as for `cloudshell/2`, and the user, by either:
 
     * `:access_key_id` - the connection's saved key (`valid_access_key_id?/1`). The
       command asks AWS which user owns it (`get-access-key-last-used`), so it
@@ -202,7 +205,12 @@ defmodule PhoenixKit.AWS.SetupScript do
     lookup <>
       ~s(aws iam put-user-policy --user-name #{user} --policy-name "#{policy_name(:system)}" ) <>
       "--policy-document #{single_quote(document)} && " <>
-      "aws iam list-user-policies --user-name #{user} --query PolicyNames --output text"
+      ~s(echo "Inline policies:" && ) <>
+      "aws iam list-user-policies --user-name #{user} --query PolicyNames --output text && " <>
+      ~s(echo "Attached policies and groups, which still apply:" && ) <>
+      "aws iam list-attached-user-policies --user-name #{user} " <>
+      "--query 'AttachedPolicies[].PolicyName' --output text && " <>
+      "aws iam list-groups-for-user --user-name #{user} --query 'Groups[].GroupName' --output text"
   end
 
   # The lookup answers `None` for a key that belongs to no user; that is not a name.
