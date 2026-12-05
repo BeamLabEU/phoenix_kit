@@ -56,6 +56,12 @@ defmodule PhoenixKitWeb.Users.EmailCarryTest do
       assert EmailCarry.carry("a\u0000b@example.com") == nil
       assert EmailCarry.carry(<<0xFF, "@example.com">>) == nil
       assert EmailCarry.carry(String.duplicate("a", 150) <> "@example.com") == nil
+      # Refused by its byte size before it is walked.
+      assert EmailCarry.carry(String.duplicate("a", 1_000_000) <> "@example.com") == nil
+      # Multi-byte characters within the length still pass.
+      assert EmailCarry.carry("ä" <> String.duplicate("é", 100) <> "@example.com") ==
+               "ä" <> String.duplicate("é", 100) <> "@example.com"
+
       assert EmailCarry.carry(nil) == nil
       assert EmailCarry.from_param(%{"email" => ["max@example.com"]}) == nil
     end

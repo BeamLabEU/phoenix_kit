@@ -120,8 +120,12 @@ defmodule PhoenixKitWeb.Users.EmailCarry do
 
   defp drop_hook(_params, _uri, socket), do: {:cont, socket}
 
+  # `byte_size/1` first: constant time, and a string of more than four bytes
+  # per allowed character cannot be short enough, so a huge parameter is
+  # refused before `String.length/1` walks it.
   defp email?(value) do
-    String.length(value) <= @max_length and String.valid?(value) and
+    byte_size(value) <= @max_length * 4 and String.valid?(value) and
+      String.length(value) <= @max_length and
       not String.match?(value, ~r/[[:cntrl:]]/u) and
       String.match?(value, ~r/\A[^\s@]+@[^\s@]+\.[^\s@]+\z/u)
   end
