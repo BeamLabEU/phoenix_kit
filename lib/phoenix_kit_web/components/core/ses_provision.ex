@@ -25,7 +25,8 @@ defmodule PhoenixKitWeb.Components.Core.SESProvision do
   @root_credentials "https://console.aws.amazon.com/iam/home#/security_credentials"
 
   # What the admin key needs, for someone who makes a narrower one than
-  # IAMFullAccess. `iam:DeleteAccessKey` is only used on the admin key itself.
+  # IAMFullAccess. `iam:DeleteAccessKey` is used on the admin key itself
+  # and, when the page closed before the key was saved, on the key a run made.
   @permissions ~w(iam:GetUser iam:ListUserTags iam:CreateUser iam:TagUser
     iam:PutUserPolicy iam:ListAccessKeys iam:CreateAccessKey iam:DeleteAccessKey)
 
@@ -84,7 +85,7 @@ defmodule PhoenixKitWeb.Components.Core.SESProvision do
         <div class="px-3 pb-3 space-y-2">
           <p class="text-xs text-base-content/60">
             {gettext(
-              "If you make a narrower key than IAMFullAccess yourself, it needs these permissions. DeleteAccessKey is used on the admin key itself."
+              "If you make a narrower key than IAMFullAccess yourself, it needs these permissions. DeleteAccessKey is used on the admin key itself and on the key a run made."
             )}
           </p>
           <IntegrationsUI.copy_block
@@ -488,7 +489,7 @@ defmodule PhoenixKitWeb.Components.Core.SESProvision do
   defp error_text(:invalid_user_name, _user),
     do:
       gettext(
-        "That IAM user name is not allowed. Use letters, digits and + = , . @ _ - only, up to 64 characters."
+        "That IAM user name is not allowed. Use letters, digits and + = , . @ _ - only, up to 64 characters, starting with a letter or digit."
       )
 
   defp error_text(:empty_name, _user), do: gettext("Please enter a connection name.")

@@ -29989,8 +29989,8 @@ msgstr "Droits d'une clé plus restreinte"
 
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:85
 #, elixir-autogen, elixir-format
-msgid "If you make a narrower key than IAMFullAccess yourself, it needs these permissions. DeleteAccessKey is used on the admin key itself."
-msgstr "Si vous créez vous-même une clé plus restreinte que IAMFullAccess, elle a besoin de ces droits. DeleteAccessKey est utilisé sur la clé d'administrateur elle-même."
+msgid "If you make a narrower key than IAMFullAccess yourself, it needs these permissions. DeleteAccessKey is used on the admin key itself and on the key a run made."
+msgstr "Si vous créez vous-même une clé plus restreinte que IAMFullAccess, elle a besoin de ces droits. DeleteAccessKey est utilisé sur la clé d'administrateur elle-même et sur la clé qu'une exécution a créée."
 
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:109
 #, elixir-autogen, elixir-format
@@ -30114,8 +30114,8 @@ msgstr "Saisissez l'ID de clé d'accès et la clé d'accès secrète de l'admini
 
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:412
 #, elixir-autogen, elixir-format
-msgid "That IAM user name is not allowed. Use letters, digits and + = , . @ _ - only, up to 64 characters."
-msgstr "Ce nom d'utilisateur IAM n'est pas autorisé. Utilisez uniquement des lettres, des chiffres et + = , . @ _ - (64 caractères au maximum)."
+msgid "That IAM user name is not allowed. Use letters, digits and + = , . @ _ - only, up to 64 characters, starting with a letter or digit."
+msgstr "Ce nom d'utilisateur IAM n'est pas autorisé. Utilisez uniquement des lettres, des chiffres et + = , . @ _ - (64 caractères au maximum), le premier étant une lettre ou un chiffre."
 
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:420
 #, elixir-autogen, elixir-format

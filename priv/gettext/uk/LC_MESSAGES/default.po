@@ -30071,8 +30071,8 @@ msgstr "Права вужчого ключа"
 
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:85
 #, elixir-autogen, elixir-format
-msgid "If you make a narrower key than IAMFullAccess yourself, it needs these permissions. DeleteAccessKey is used on the admin key itself."
-msgstr "Якщо ви самі створюєте ключ із вужчими правами, ніж IAMFullAccess, йому потрібні ці права. DeleteAccessKey застосовується до самого ключа адміністратора."
+msgid "If you make a narrower key than IAMFullAccess yourself, it needs these permissions. DeleteAccessKey is used on the admin key itself and on the key a run made."
+msgstr "Якщо ви самі створюєте ключ із вужчими правами, ніж IAMFullAccess, йому потрібні ці права. DeleteAccessKey застосовується до самого ключа адміністратора та до ключа, створеного запуском."
 
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:109
 #, elixir-autogen, elixir-format
@@ -30196,8 +30196,8 @@ msgstr "Введіть Access Key ID та Secret Access Key адміністра
 
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:412
 #, elixir-autogen, elixir-format
-msgid "That IAM user name is not allowed. Use letters, digits and + = , . @ _ - only, up to 64 characters."
-msgstr "Це ім'я користувача IAM недопустиме. Використовуйте лише літери, цифри та символи + = , . @ _ - (до 64 символів)."
+msgid "That IAM user name is not allowed. Use letters, digits and + = , . @ _ - only, up to 64 characters, starting with a letter or digit."
+msgstr "Це ім'я користувача IAM недопустиме. Використовуйте лише літери, цифри та символи + = , . @ _ - (до 64 символів); перший символ — літера або цифра."
 
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:420
 #, elixir-autogen, elixir-format

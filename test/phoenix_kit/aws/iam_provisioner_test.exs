@@ -593,6 +593,53 @@ defmodule PhoenixKit.AWS.IamProvisionerTest do
       assert_received {:aws_http, :post, "https://iam.amazonaws.com/", [], ""}
     end
 
+    test "rebuilds the error: a client's extra keys do not come through" do
+      install_client(PhoenixKit.AWS.IamProvisionerTest.ExtraKeysClient)
+
+      assert {:error, error} =
+               SanitizingHttpClient.request(:post, "https://iam.amazonaws.com/", "", [], [])
+
+      assert error == %{reason: :timeout}
+    end
+
+    test "uses the client given as :delegate, and never itself" do
+      install()
+
+      assert {:ok, %{status_code: 200}} =
+               SanitizingHttpClient.request(:post, "https://iam.amazonaws.com/", "", [],
+                 delegate: AwsHttpRecorder
+               )
+
+      # A host that named this module as the client: the application's own client
+      # (here the recorder) is used instead of a loop.
+      assert {:ok, %{status_code: 200}} =
+               SanitizingHttpClient.request(:post, "https://iam.amazonaws.com/", "", [],
+                 delegate: SanitizingHttpClient
+               )
+    end
+
+    test "the client set for the service wins over the global one" do
+      previous =
+        for key <- [:iam, :sts], into: %{}, do: {key, Application.fetch_env(:ex_aws, key)}
+
+      on_exit(fn ->
+        for {key, value} <- previous do
+          case value do
+            {:ok, v} -> Application.put_env(:ex_aws, key, v)
+            :error -> Application.delete_env(:ex_aws, key)
+          end
+        end
+      end)
+
+      # `install/1` restores the global client afterwards; this one is broken on purpose.
+      install()
+      install_client(PhoenixKit.AWS.IamProvisionerTest.BrokenClient)
+      Application.put_env(:ex_aws, :iam, http_client: AwsHttpRecorder)
+      Application.put_env(:ex_aws, :sts, http_client: AwsHttpRecorder)
+
+      assert {:ok, %{key: _}} = IamProvisioner.provision(admin(), @opts)
+    end
+
     test "keeps an atom reason and replaces any other" do
       for {reason, kept} <- [
             {:timeout, :timeout},
@@ -694,7 +741,37 @@ defmodule PhoenixKit.AWS.IamProvisionerTest do
     end
   end
 
+  # Sets the global ExAws client for the test and puts the previous one back at its end.
+  defp install_client(client) do
+    previous = Application.fetch_env(:ex_aws, :http_client)
+    Application.put_env(:ex_aws, :http_client, client)
+
+    on_exit(fn ->
+      case previous do
+        {:ok, value} -> Application.put_env(:ex_aws, :http_client, value)
+        :error -> Application.delete_env(:ex_aws, :http_client)
+      end
+    end)
+  end
+
   defp refute_secret(text) do
     for secret <- IamCanned.secrets(), do: refute(text =~ secret, "a secret is in the text")
   end
+end
+
+defmodule PhoenixKit.AWS.IamProvisionerTest.ExtraKeysClient do
+  @moduledoc false
+  @behaviour ExAws.Request.HttpClient
+
+  @impl true
+  def request(_method, _url, _body, _headers, _http_opts),
+    do: {:error, %{reason: :timeout, response: "a body that must not travel"}}
+end
+
+defmodule PhoenixKit.AWS.IamProvisionerTest.BrokenClient do
+  @moduledoc false
+  @behaviour ExAws.Request.HttpClient
+
+  @impl true
+  def request(_method, _url, _body, _headers, _http_opts), do: raise("the global client")
 end

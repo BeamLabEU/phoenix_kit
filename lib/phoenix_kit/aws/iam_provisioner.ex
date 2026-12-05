@@ -343,7 +343,7 @@ defmodule PhoenixKit.AWS.IamProvisioner do
         [
           region: "us-east-1",
           retries: retries,
-          http_opts: @http_opts,
+          http_opts: [delegate: delegate(operation.service)] ++ @http_opts,
           http_client: SanitizingHttpClient,
           telemetry_event: @telemetry_event,
           debug_requests: false
@@ -355,6 +355,10 @@ defmodule PhoenixKit.AWS.IamProvisioner do
       {:error, reason} -> {:error, error(reason, action)}
     end
   end
+
+  # The client ExAws would use for the service (its own `http_client`, else the
+  # common one), which the sanitizing client hands the request to.
+  defp delegate(service), do: ExAws.Config.build_base(service)[:http_client]
 
   defp error({:http_error, status, _response}, _action) when is_integer(status) and status >= 500,
     do: {:aws_error, "ServerError"}

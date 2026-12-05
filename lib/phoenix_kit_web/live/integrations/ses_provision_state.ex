@@ -171,9 +171,11 @@ defmodule PhoenixKitWeb.Live.Integrations.SESProvisionState do
   # key already, and the admin key (which can do anything in the account) would stay
   # active. Trapping makes that signal a message: the task finishes its calls, and
   # if the page is gone by then it deletes the key it made, and the admin key if the
-  # run was to, with nobody to tell. Every call is a single try or two with a timeout,
-  # so this ends in about two minutes. (A page that dies in the instant between the
-  # check and the answer reaching it is not covered: the key is lost, see the guide.)
+  # run was to, with nobody to tell. The same when the run fails after AWS took the
+  # admin key: the page would have said to delete it. Every call is a single try or
+  # two with a timeout (up to 15 s each), so this ends in a few minutes at worst.
+  # (A page that dies in the instant between the check and the answer reaching it
+  # is not covered: the key is lost, see the guide.)
   defp provision_task(admin, opts, pending, page) do
     Process.flag(:trap_exit, true)
 
@@ -186,10 +188,19 @@ defmodule PhoenixKitWeb.Live.Integrations.SESProvisionState do
           {:ok, provisioned, admin}
         end
 
-      {:error, _code} = error ->
+      {:error, code} = error ->
+        if admin_key_active?(code) and page_gone?(page), do: delete(admin, pending)
         error
     end
   end
+
+  # The errors after which AWS accepted the admin key and the site did not touch it
+  # (the page then says "delete it now"). A key AWS refuses is not an active key,
+  # and a root key is never deleted by the site.
+  defp admin_key_active?(code),
+    do:
+      code in [:foreign_user, :two_keys, :unreachable] or match?({:access_denied, _}, code) or
+        match?({:aws_error, _}, code)
 
   defp page_gone?(page) do
     receive do

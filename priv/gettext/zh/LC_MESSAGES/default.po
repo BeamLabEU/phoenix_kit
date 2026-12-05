@@ -30005,8 +30005,8 @@ msgstr "权限更窄的密钥所需的权限"
 
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:85
 #, elixir-autogen, elixir-format
-msgid "If you make a narrower key than IAMFullAccess yourself, it needs these permissions. DeleteAccessKey is used on the admin key itself."
-msgstr "如果您自己创建比 IAMFullAccess 权限更窄的密钥，则需要这些权限。DeleteAccessKey 用于删除管理员密钥本身。"
+msgid "If you make a narrower key than IAMFullAccess yourself, it needs these permissions. DeleteAccessKey is used on the admin key itself and on the key a run made."
+msgstr "如果您自己创建比 IAMFullAccess 权限更窄的密钥，则需要这些权限。DeleteAccessKey 用于删除管理员密钥本身，以及某次运行所创建的密钥。"
 
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:109
 #, elixir-autogen, elixir-format
@@ -30130,8 +30130,8 @@ msgstr "请输入管理员的访问密钥 ID 和秘密访问密钥。"
 
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:412
 #, elixir-autogen, elixir-format
-msgid "That IAM user name is not allowed. Use letters, digits and + = , . @ _ - only, up to 64 characters."
-msgstr "该 IAM 用户名不被允许。只能使用字母、数字以及 + = , . @ _ -，最多 64 个字符。"
+msgid "That IAM user name is not allowed. Use letters, digits and + = , . @ _ - only, up to 64 characters, starting with a letter or digit."
+msgstr "该 IAM 用户名不被允许。只能使用字母、数字以及 + = , . @ _ -（最多 64 个字符）；首字符必须是字母或数字。"
 
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:420
 #, elixir-autogen, elixir-format

@@ -65,7 +65,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
   # Answers like `install/1`, but the first call `gate?` picks stops until the test
   # sends `:open` to the task that made it: `{:gate, task}` says it is waiting. A
   # DeleteAccessKey sends `:admin_key_delete_asked` as it arrives.
-  defp install_gate(gate?) do
+  defp install_gate(gate?, overrides \\ %{}) do
     test_pid = self()
     {:ok, once} = Agent.start_link(fn -> true end)
 
@@ -78,7 +78,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
         receive do: (:open -> :ok)
       end
 
-      IamCanned.answer(request)
+      IamCanned.answer(request, overrides)
     end)
   end
 
@@ -965,8 +965,8 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
 
     # The page dies while AWS is asked for the user and the key. The first task is
     # not waiting for anything the page could still use: it ends the run itself.
-    defp close_page_during_first_task(conn, fields \\ %{}) do
-      install_gate(&(IamCanned.action(&1) == "GetCallerIdentity"))
+    defp close_page_during_first_task(conn, fields \\ %{}, overrides \\ %{}) do
+      install_gate(&(IamCanned.action(&1) == "GetCallerIdentity"), overrides)
       view = open_new(conn)
       choose_region(view, @region)
       io = divert_io(view)
@@ -1013,6 +1013,57 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
       refute Map.has_key?(IamCanned.params(admin_key), "UserName")
       assert List.last(requests) == admin_key
       assert ses_connections() == []
+    end
+
+    # The run stopped after AWS took the admin key, and the page that would have said
+    # "delete it now" is gone: the task deletes the admin key itself.
+    for {label, overrides} <- [
+          {"someone else's user",
+           %{
+             "GetUser" => {200, IamCanned.user_xml("x")},
+             "ListUserTags" => {200, IamCanned.tags_xml([])}
+           }},
+          {"two keys already", %{"ListAccessKeys" => {200, IamCanned.keys_xml(2)}}},
+          {"a refused action", %{"PutUserPolicy" => IamCanned.error(403, "AccessDenied", "no")}},
+          {"an AWS error", %{"PutUserPolicy" => IamCanned.error(409, "LimitExceeded", "quota")}},
+          {"a lost connection", %{"ListAccessKeys" => {:error, :timeout}}}
+        ] do
+      test "a run that fails with #{label} after the page closed still deletes the admin key",
+           %{conn: conn} do
+        requests = close_page_during_first_task(conn, %{}, unquote(Macro.escape(overrides)))
+
+        deletions = Enum.filter(requests, &(IamCanned.action(&1) == "DeleteAccessKey"))
+        assert [admin_key] = deletions
+        assert IamCanned.params(admin_key)["AccessKeyId"] == IamCanned.admin_key_id()
+        refute Map.has_key?(IamCanned.params(admin_key), "UserName")
+        assert ses_connections() == []
+      end
+    end
+
+    test "such a failure with the box cleared deletes nothing", %{conn: conn} do
+      requests =
+        close_page_during_first_task(
+          conn,
+          %{"delete_admin_key" => "false"},
+          %{"ListAccessKeys" => {200, IamCanned.keys_xml(2)}}
+        )
+
+      refute "DeleteAccessKey" in actions(requests)
+    end
+
+    # A key AWS refuses is not an active admin key, and a root key is never deleted
+    # by the site (the page says to delete it by hand).
+    for {label, overrides} <- [
+          {"a bad admin key",
+           %{"GetCallerIdentity" => IamCanned.error(403, "InvalidClientTokenId", "x")}},
+          {"a root key",
+           %{"GetCallerIdentity" => {200, IamCanned.caller_xml("arn:aws:iam::123456789012:root")}}}
+        ] do
+      test "#{label} with the page gone deletes nothing", %{conn: conn} do
+        requests = close_page_during_first_task(conn, %{}, unquote(Macro.escape(overrides)))
+
+        refute "DeleteAccessKey" in actions(requests)
+      end
     end
 
     test "with the box cleared, only the new key is deleted", %{conn: conn} do

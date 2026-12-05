@@ -295,11 +295,14 @@ region use the CloudShell script or the console.
 **Keep the page open until the result shows**: the new key is made first and the
 connection is saved the moment AWS answers. If the page closes before that (a
 closed tab, a reconnect), nothing is saved: the site finishes its calls, then
-deletes the key it made (AWS shows the secret once, so nobody could use it) and,
-if the box is on, the admin key. It cannot do that when the page closes in the
-very instant AWS answers, or when the server restarts: the new key and the admin
-key then stay active, so delete both on the user's pages (the user's *Security
-credentials*). Once the connection is saved, the site deletes the admin key even
+deletes the key it made, if it made one (AWS shows the secret once, so nobody
+could use it), and, if the box is on, the admin key. The admin key is also deleted
+when the run stops with an error after AWS accepted it (a user that is not
+PhoenixKit's, a user with two keys, a missing permission, an error from AWS, no
+answer); a key AWS refuses, and a root key, are not touched. The site cannot do
+this when the page closes in the very instant AWS answers, or when the server
+restarts: the new key and the admin key then stay active, so delete both on the
+user's pages (the user's *Security credentials*). Once the connection is saved, the site deletes the admin key even
 if the page is closed.
 
 What the site does, in order:
@@ -337,8 +340,9 @@ try again.
 If you make a narrower key than IAMFullAccess yourself, it needs these
 permissions (the form lists them with a Copy button): `iam:GetUser`,
 `iam:ListUserTags`, `iam:CreateUser`, `iam:TagUser`, `iam:PutUserPolicy`,
-`iam:ListAccessKeys`, `iam:CreateAccessKey` and `iam:DeleteAccessKey` (on the key
-itself).
+`iam:ListAccessKeys`, `iam:CreateAccessKey` and `iam:DeleteAccessKey` (on the admin
+key itself and on the key a run made, which the site deletes when the page closed
+before it could be saved).
 
 The admin secret reaches the server once, in the form's submit, under a field
 name that contains `password` (Phoenix's default parameter filter hides it), and

@@ -29999,8 +29999,8 @@ msgstr "Kitsama võtme õigused"
 
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:85
 #, elixir-autogen, elixir-format
-msgid "If you make a narrower key than IAMFullAccess yourself, it needs these permissions. DeleteAccessKey is used on the admin key itself."
-msgstr "Kui teete ise IAMFullAccessist kitsama võtme, vajab see neid õigusi. DeleteAccessKey'd kasutatakse administraatori võtme enda peal."
+msgid "If you make a narrower key than IAMFullAccess yourself, it needs these permissions. DeleteAccessKey is used on the admin key itself and on the key a run made."
+msgstr "Kui teete ise IAMFullAccessist kitsama võtme, vajab see neid õigusi. DeleteAccessKey'd kasutatakse administraatori võtme enda peal ja võtme peal, mille käivitus lõi."
 
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:109
 #, elixir-autogen, elixir-format
@@ -30124,8 +30124,8 @@ msgstr "Sisestage administraatori juurdepääsuvõtme ID ja salajane juurdepää
 
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:412
 #, elixir-autogen, elixir-format
-msgid "That IAM user name is not allowed. Use letters, digits and + = , . @ _ - only, up to 64 characters."
-msgstr "See IAM-kasutaja nimi ei ole lubatud. Kasutage ainult tähti, numbreid ja märke + = , . @ _ - (kuni 64 märki)."
+msgid "That IAM user name is not allowed. Use letters, digits and + = , . @ _ - only, up to 64 characters, starting with a letter or digit."
+msgstr "See IAM-kasutaja nimi ei ole lubatud. Kasutage ainult tähti, numbreid ja märke + = , . @ _ - (kuni 64 märki); esimene märk on täht või number."
 
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:420
 #, elixir-autogen, elixir-format
