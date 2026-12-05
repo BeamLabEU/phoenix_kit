@@ -488,6 +488,209 @@ defmodule PhoenixKitWeb.Components.Core.UserInfo do
     """
   end
 
+  @doc """
+  Several people as a small overlapping stack of faces, "+N" for the rest:
+  who is assigned, who is editing, who reviewed. THE look for a group of
+  people; a single person in text is `person_chip/1`.
+
+  * Spans only (fits in a `<p>`), no JS of its own, no inline handlers.
+  * A face is the person's picture by the rule of every face (`user_avatar/1`:
+    uploaded with its crop, the OAuth provider's, Gravatar), else their
+    initials on the user's gradient. A person without an account
+    (`user: nil`) shows the initials of `name` on a neutral circle.
+  * `people` takes users (`%User{}` or a map of a user's fields) and
+    `%{user: user | nil, name: name | nil, uuid: uuid | nil}` entries,
+    mixed. `name` wins over the user's display name; `uuid` defaults to the
+    user's.
+  * People with the same `uuid` count once (the first entry wins); entries
+    without a uuid are kept as given.
+  * The first `max` people are shown. "+N" counts the rest
+    (`length(people) - max`). `extra`, when given, replaces that count: it
+    is the whole "+N", the number of people not drawn as a face. Use it when
+    the list is already trimmed (pass at most `max` people, or the ones past
+    `max` are neither drawn nor counted); `extra={0}` never shows a "+N".
+  * `tooltip` puts the names in a native `title` ("Anna, Ben and 2
+    others"); the same text is the group's accessible name either way.
+    Faces without a name count among the others; when nobody shown has a
+    name it reads "3 people".
+  * `drawer` adds `data-people="uuid,…"` (every person given, not only the
+    faces shown), so a click, Enter or Space opens the side drawer with each
+    person's card (`phoenix_kit.js`). Off by default.
+  * Gravatar (an email hash) only for a `scope` with the users permission,
+    like `person_chip/1`; `gravatar` true/false overrides that.
+
+  Modules that must also run on an older core feature-detect it:
+  `function_exported?(PhoenixKitWeb.Components.Core.UserInfo, :user_avatar_group, 1)`
+  (after `Code.ensure_loaded?/1`).
+
+  ## Examples
+
+      <.user_avatar_group people={@editors} scope={@phoenix_kit_current_scope} />
+      <.user_avatar_group people={@assignees} max={3} size="sm" drawer />
+      <.user_avatar_group people={Enum.take(@editors, 4)} extra={@editor_count - 4} />
+  """
+  attr :people, :list, required: true, doc: "users and/or `%{user:, name:, uuid:}` maps"
+  attr :max, :integer, default: 4, doc: "faces shown at most"
+
+  attr :extra, :integer,
+    default: nil,
+    doc: "the whole \"+N\" when the caller trimmed the list; nil counts the people past `max`"
+
+  attr :size, :string, default: "xs", values: ~w(xs sm md)
+  attr :scope, :any, default: nil, doc: "viewer scope for email-derived pictures"
+  attr :gravatar, :boolean, default: nil, doc: "overrides the scope's Gravatar gate"
+  attr :tooltip, :boolean, default: true, doc: "the names in a native `title`"
+  attr :drawer, :boolean, default: false, doc: "a click opens every person's card"
+  attr :class, :any, default: nil
+  attr :rest, :global
+
+  def user_avatar_group(assigns) do
+    people =
+      assigns.people
+      |> List.wrap()
+      |> Enum.map(&group_person/1)
+      |> Enum.reject(&is_nil/1)
+      |> uniq_people()
+
+    limit = max(assigns.max, 0)
+    shown = Enum.take(people, limit)
+    extra = max(assigns.extra || length(people) - limit, 0)
+
+    gravatar? =
+      if is_nil(assigns.gravatar),
+        do: Scope.has_module_access?(assigns.scope, "users"),
+        else: assigns.gravatar
+
+    label = group_label(shown, extra)
+    uuids = people |> Enum.map(& &1.uuid) |> Enum.filter(&present?/1)
+    drawer? = assigns.drawer and uuids != []
+
+    assigns =
+      assign(assigns,
+        faces: Enum.map(shown, &group_face(&1, assigns.size, gravatar?)),
+        extra_count: extra,
+        label: label,
+        people_attr: drawer? && Enum.join(uuids, ","),
+        drawer?: drawer?,
+        size_classes: size_classes(assigns.size),
+        overlap: group_overlap(assigns.size)
+      )
+
+    ~H"""
+    <span
+      :if={@faces != [] or @extra_count > 0}
+      class={[
+        "pk-avatar-group inline-flex items-center shrink-0 align-middle",
+        @overlap,
+        @drawer? && "cursor-pointer",
+        @class
+      ]}
+      title={@tooltip && @label}
+      aria-label={@label}
+      role={if @drawer?, do: "button", else: "img"}
+      tabindex={@drawer? && "0"}
+      data-people={@people_attr}
+      {@rest}
+    ><span
+      :for={face <- @faces}
+      aria-hidden="true"
+      class={[
+        "relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full",
+        "ring-2 ring-base-100 font-bold leading-none",
+        face.user? && ["bg-gradient-to-br text-white", face.gradient],
+        !face.user? && "bg-base-300 text-base-content/70",
+        @size_classes
+      ]}
+    ><span>{face.initials}</span><img
+      :if={face.url}
+      src={face.url}
+      alt=""
+      style={face.style}
+      class={unless face.style, do: "absolute inset-0 h-full w-full object-cover"}
+      data-pk-img-error="remove"
+    /></span><span
+      :if={@extra_count > 0}
+      aria-hidden="true"
+      class={[
+        "inline-flex shrink-0 items-center justify-center rounded-full",
+        "bg-base-200 text-base-content/70 ring-2 ring-base-100 font-medium leading-none",
+        @size_classes
+      ]}
+    >+{@extra_count}</span></span>
+    """
+  end
+
+  # One entry of `people`, whatever its shape: %{user:, name:, uuid:}.
+  defp group_person(%User{} = user),
+    do: %{user: user, name: User.display_name(user), uuid: user.uuid}
+
+  defp group_person(%{user: user} = entry) when is_map(user) or is_nil(user) do
+    name = Map.get(entry, :name)
+    name = if present?(name), do: name, else: user_name(user)
+    uuid = Map.get(entry, :uuid) || (is_map(user) && Map.get(user, :uuid)) || nil
+    %{user: user, name: name, uuid: uuid}
+  end
+
+  defp group_person(%{} = user),
+    do: %{user: user, name: user_name(user), uuid: Map.get(user, :uuid)}
+
+  defp group_person(_), do: nil
+
+  defp group_face(%{user: nil, name: name}, _size, _gravatar?) do
+    %{user?: false, url: nil, style: nil, gradient: nil, initials: blank_to(initials(name), "?")}
+  end
+
+  defp group_face(%{user: user, name: name}, size, gravatar?) do
+    %{url: url, crop: crop} = picture(user, size, gravatar?)
+
+    %{
+      user?: true,
+      url: url,
+      style: crop && AvatarCrop.img_style(crop),
+      gradient: gradient_for_email(get_email(user)),
+      initials: initials_for(name, user)
+    }
+  end
+
+  # One face per uuid (the first entry wins); entries without a uuid stay.
+  defp uniq_people(people) do
+    {kept, _seen} =
+      Enum.reduce(people, {[], MapSet.new()}, fn person, {kept, seen} ->
+        cond do
+          not present?(person.uuid) -> {[person | kept], seen}
+          MapSet.member?(seen, person.uuid) -> {kept, seen}
+          true -> {[person | kept], MapSet.put(seen, person.uuid)}
+        end
+      end)
+
+    Enum.reverse(kept)
+  end
+
+  # The group's accessible name (and title): the shown faces' names, the
+  # unnamed faces and the hidden "+N" counted together as "others". Never
+  # empty: with no name at all it is "3 people".
+  defp group_label(shown, extra) do
+    names = shown |> Enum.map(& &1.name) |> Enum.filter(&present?/1)
+    others = length(shown) - length(names) + extra
+
+    cond do
+      names == [] ->
+        ngettext("%{count} person", "%{count} people", others)
+
+      others == 0 ->
+        Enum.join(names, ", ")
+
+      true ->
+        ngettext("%{names} and %{count} other", "%{names} and %{count} others", others,
+          names: Enum.join(names, ", ")
+        )
+    end
+  end
+
+  defp group_overlap("sm"), do: "-space-x-2"
+  defp group_overlap("md"), do: "-space-x-2.5"
+  defp group_overlap(_), do: "-space-x-1.5"
+
   defp person_name(%User{} = user), do: User.display_name(user)
   defp person_name(%{} = person), do: user_name(person)
   defp person_name(_), do: ""

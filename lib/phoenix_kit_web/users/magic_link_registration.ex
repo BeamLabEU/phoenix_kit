@@ -15,8 +15,8 @@ defmodule PhoenixKitWeb.Users.MagicLinkRegistration do
   alias PhoenixKitWeb.Users.BotCheck
 
   @impl true
-  def mount(%{"token" => token}, _session, socket) do
-    case WebAuth.maybe_redirect_authenticated(socket) do
+  def mount(%{"token" => token} = params, session, socket) do
+    case WebAuth.maybe_redirect_authenticated(socket, params, session) do
       {:redirect, socket} ->
         {:ok, socket}
 

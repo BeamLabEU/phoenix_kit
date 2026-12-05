@@ -44,4 +44,18 @@ defmodule PhoenixKit.Integration.Notifications.UpsertKillSwitchTest do
     assert {:ok, %Notifications.Notification{}} =
              Notifications.upsert_inapp(user.uuid, "k", %{text: "posted"})
   end
+
+  test "the menu's shown?/0 reads the same off values as enabled?/0" do
+    Settings.update_boolean_setting("notifications_enabled", false)
+    refute Notifications.enabled?()
+    refute Notifications.shown?()
+
+    # A boolean `false` (a console or seed write) is off for both, not only
+    # the stored string.
+    PhoenixKit.Cache.put(:settings, "notifications_enabled", false)
+    refute Notifications.shown?()
+
+    Settings.update_boolean_setting("notifications_enabled", true)
+    assert Notifications.shown?()
+  end
 end

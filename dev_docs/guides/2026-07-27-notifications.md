@@ -16,7 +16,8 @@ Kill switch: `notifications_enabled` setting (default `"true"`).
 - `recent_for_user(user_uuid, limit \\ 10)`, `count_unread(user_uuid)`
 - `mark_seen` / `mark_all_seen` / `dismiss` / `dismiss_all` (all `(user_uuid, ...)`)
 - `get_notification(user_uuid, uuid)` — recipient-scoped
-- `enabled?/0`, `retention_days/0`, `prune/1`
+- `enabled?/0`, `shown?/0`, `retention_days/0`, `prune/1`
+- ⚠️ **`enabled?/0` vs `shown?/0`** — both read the `notifications_enabled` switch. `enabled?/0` reads the database every time: it is the kill switch, immediate and cluster-wide, and everything that creates, fans out or sends a notification asks it. `shown?/0` reads through the node-local settings cache and is for display only (the bell, the menu entries in the admin chrome, which render on every keystroke of an editor): a change on this node shows on the next render, one on another node within the cache's TTL. Never gate a write on `shown?/0`, never put `enabled?/0` in a render path.
 
 **PubSub topic:** `PhoenixKit.Notifications.Events.topic_for_user(user_uuid)` (`"phoenix_kit:notifications:<uuid>"`). Events: `{:notification_created, n}`, `{:notification_seen, n}`, `{:notification_dismissed, n}`, `{:notifications_bulk_updated, :seen | :dismissed}`.
 

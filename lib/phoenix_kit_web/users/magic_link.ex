@@ -9,6 +9,48 @@ defmodule PhoenixKitWeb.Users.MagicLink do
 
   The magic link verification is handled by the controller, this LiveView
   handles the email input and confirmation flow.
+
+  ## Following the link from another tab
+
+  The page waiting for the link follows along when the link is opened
+  elsewhere. Every request (a real one or not: the page must not tell whether
+  the address has an account) gets a request id — the stored token row's
+  uuid, or a random one of the same kind — which the page keeps in its state
+  and puts in its address only encrypted (`?request=`, `Phoenix.Token.encrypt/4`),
+  so a reload or reconnect subscribes again. `PhoenixKitWeb.Users.MagicLinkVerify`
+  broadcasts `{:magic_link_redeemed, return_to}` on that request's topic
+  (`PhoenixKit.Users.MagicLink.request_topic/1`) when the link signs someone
+  in. The page then reloads itself (a full page load, so the browser's cookie
+  is read) with a new handle that the server marks "used" (only the server can
+  mint one; a `&redeemed=1` in the address means nothing):
+
+  - opened in this browser: the visitor is signed in now, and
+    `Auth.maybe_redirect_authenticated/3` sends them to the page's
+    `return_to`, where the link went too;
+  - not signed in on that first look: the other tab's response (with its
+    `Set-Cookie`) may simply not have landed yet, so the page waits
+    a moment (1.5 s) and reloads once more;
+  - still not signed in: the link was opened on another device or browser.
+    This browser has no session, and gets none — the page says so and offers
+    a new link.
+
+  A newer request revokes the older links, so only the latest request is ever
+  told. The waiting state ends when the link expires.
+
+  ### A tab that was away
+
+  A tab disconnected while the link was used (a phone put the browser in the
+  background) misses the message. The waiting notice carries the
+  `MagicLinkWait` hook (`phoenix_kit.js`), which reloads the page once when
+  the LiveView reconnects: a full page load sends this browser's cookies, so
+  a link opened in this browser signs the tab in and sends it on, as above.
+  A link opened on another device leaves the tab waiting until the link
+  expires. That is deliberate: the page never asks the database whether its
+  request was used. The handle is in the address bar (history, a shared
+  screenshot), and "was this link used?" answered to whoever holds it would
+  tell them the address has an account — the oracle the same-for-everyone
+  request exists to avoid. The broadcast tells only the page that was
+  listening, at the moment it happened.
   """
   use PhoenixKitWeb, :live_view
 
@@ -21,10 +63,18 @@ defmodule PhoenixKitWeb.Users.MagicLink do
   alias PhoenixKit.Utils.Routes
   alias PhoenixKitWeb.Users.Auth
   alias PhoenixKitWeb.Users.BotCheck
+  alias PhoenixKitWeb.Users.EmailCarry
+
+  @request_salt "phoenix_kit magic-link request"
+  # The second look after a "used" message found no session yet: the other
+  # tab's Set-Cookie may land a moment after the broadcast.
+  @recheck_ms 1_500
+  # A handle older than this no longer decrypts; the link itself is long dead.
+  @request_handle_max_age 86_400
 
   @impl true
   def mount(params, session, socket) do
-    case Auth.maybe_redirect_authenticated(socket) do
+    case Auth.maybe_redirect_authenticated(socket, params, session) do
       {:redirect, socket} ->
         {:ok, socket}
 
@@ -57,7 +107,10 @@ defmodule PhoenixKitWeb.Users.MagicLink do
       })
     end
 
-    form = to_form(%{"email" => ""}, as: "magic_link")
+    # An address another sign-in page carried over (`?email=`, see
+    # `EmailCarry`). It stays out of this page's own address: `request_path/3`
+    # builds that from `return_to` and the request handle only.
+    form = to_form(%{"email" => EmailCarry.from_param(params) || ""}, as: "magic_link")
 
     # Carried into the emailed link so a user sent here from a protected
     # page still lands there after clicking it. Sanitized on the way in and
@@ -72,9 +125,132 @@ defmodule PhoenixKitWeb.Users.MagicLink do
      |> assign(:loading, false)
      |> assign(:error, nil)
      |> assign(:return_to, return_to)
+     |> assign(:request_id, nil)
+     |> assign(:request_handle, nil)
+     |> assign(:request_issued_at, nil)
+     |> assign(:request_notice, nil)
      # Connect info is readable during mount and nowhere else, so the address
      # the per-IP bucket needs at submit time has to be captured here.
-     |> assign(:ip_address, IpAddress.client_address_from_socket(socket))}
+     |> assign(:ip_address, IpAddress.client_address_from_socket(socket))
+     |> EmailCarry.drop_from_address()
+     |> resume_request(params)}
+  end
+
+  # A request this page made before a reload or reconnect (`?request=`). Only
+  # a handle this server encrypted is honoured; anything else is ignored and
+  # the page shows the plain form.
+  defp resume_request(socket, %{"request" => handle}) when is_binary(handle) do
+    case decrypt_request(socket, handle) do
+      # The link was used and this page reloaded twice to pick up the
+      # session, but this browser has none: it was opened on another device
+      # or browser. Nothing more to wait for.
+      {:ok, _request_id, _issued_at, 2} ->
+        assign(socket, :request_notice, :elsewhere)
+
+      # The first reload after the link was used found no session. Look once
+      # more in a moment: the tab that opened the link may not have its
+      # cookie yet.
+      {:ok, request_id, issued_at, 1} ->
+        recheck_after_redeem(socket, request_id, issued_at)
+
+      {:ok, request_id, issued_at, _waiting} ->
+        if seconds_left(issued_at) <= 0,
+          do: assign(socket, :request_notice, :expired),
+          else: wait_for_request(socket, request_id, handle, issued_at)
+
+      :error ->
+        socket
+    end
+  end
+
+  defp resume_request(socket, _params), do: socket
+
+  defp recheck_after_redeem(socket, request_id, issued_at) do
+    if connected?(socket),
+      do: Process.send_after(self(), {:magic_link_recheck, request_id}, @recheck_ms)
+
+    socket
+    |> assign(:sent, true)
+    |> assign(:request_id, request_id)
+    |> assign(:request_issued_at, issued_at)
+    |> assign(:request_notice, nil)
+  end
+
+  # Show "check your email" and listen for the link to be used, until it
+  # expires. Subscribing only on the connected mount: the dead render has no
+  # process to keep.
+  defp wait_for_request(socket, request_id, handle, issued_at) do
+    if connected?(socket) do
+      if socket.assigns.request_id && socket.assigns.request_id != request_id,
+        do: MagicLink.unsubscribe_request(socket.assigns.request_id)
+
+      MagicLink.subscribe_request(request_id)
+
+      # Never negative: a link lifetime of 0 (or less) or a clock that jumped
+      # since the handle was minted would raise in `send_after/3`.
+      Process.send_after(
+        self(),
+        {:magic_link_request_expired, request_id},
+        max(seconds_left(issued_at), 0) * 1000
+      )
+    end
+
+    socket
+    |> assign(:sent, true)
+    |> assign(:request_id, request_id)
+    |> assign(:request_handle, handle)
+    |> assign(:request_issued_at, issued_at)
+    |> assign(:request_notice, nil)
+  end
+
+  # `stage`: nil while waiting; 1 and 2 are the first and second look after
+  # the link was used. Only this server mints a handle, so only a real "used"
+  # message leads to the "signed in elsewhere" notice.
+  defp encrypt_request(socket, request_id, issued_at, stage \\ nil) do
+    payload = %{"r" => request_id, "at" => issued_at}
+    payload = if stage, do: Map.put(payload, "s", stage), else: payload
+    Phoenix.Token.encrypt(socket, @request_salt, payload)
+  end
+
+  defp decrypt_request(socket, handle) do
+    case Phoenix.Token.decrypt(socket, @request_salt, handle, max_age: @request_handle_max_age) do
+      {:ok, %{"r" => request_id, "at" => issued_at} = payload}
+      when is_binary(request_id) and is_integer(issued_at) ->
+        stage = if payload["s"] in [1, 2], do: payload["s"]
+        {:ok, request_id, issued_at, stage}
+
+      _ ->
+        :error
+    end
+  end
+
+  defp seconds_left(issued_at) do
+    issued_at + MagicLink.expiry_minutes() * 60 - System.system_time(:second)
+  end
+
+  # This page's own address (its locale segment and prefix as served) with a
+  # new query. `page_path` is the path the page was reached at
+  # (`handle_params/3`), so a patch or reload never changes the language.
+  defp request_path(socket, return_to, extra) do
+    base =
+      case socket.assigns[:page_path] do
+        path when is_binary(path) -> if Routes.local_path?(path), do: path
+        _ -> nil
+      end || Routes.path("/users/magic-link")
+
+    query =
+      [{"return_to", if(Routes.local_path?(return_to), do: return_to)} | extra]
+      |> Enum.reject(fn {_key, value} -> is_nil(value) end)
+
+    case query do
+      [] -> base
+      query -> base <> "?" <> URI.encode_query(query)
+    end
+  end
+
+  @impl true
+  def handle_params(_params, uri, socket) do
+    {:noreply, assign(socket, :page_path, URI.parse(uri).path)}
   end
 
   @impl true
@@ -111,33 +287,30 @@ defmodule PhoenixKitWeb.Users.MagicLink do
     end
   end
 
+  # Same sentence and the same request handle whatever the outcome: a
+  # distinct "sent!" message for registered addresses turned this page into
+  # an account-existence oracle despite the rate limit. The request id of an
+  # address with no link is a random UUIDv7, like a real token row's, and
+  # the handle is encrypted, so the address bar tells nothing either.
   @impl true
   def handle_async(:send_magic_link, {:ok, result}, socket) do
-    case result do
-      # Same sentence on both branches: a distinct "sent!" message for
-      # registered addresses turned this page into an account-existence
-      # oracle despite the rate limit.
-      {:ok, _user} ->
-        {:noreply,
-         socket
-         |> assign(:sent, true)
-         |> assign(:loading, false)
-         |> put_flash(
-           :info,
-           gettext("If that email address exists, a magic link has been sent.")
-         )}
+    request_id =
+      case result do
+        {:ok, _user, request_id} -> request_id
+        _no_link -> UUIDv7.generate()
+      end
 
-      {:error, _} ->
-        # For security, we don't reveal whether the email exists or not
-        {:noreply,
-         socket
-         |> assign(:sent, true)
-         |> assign(:loading, false)
-         |> put_flash(
-           :info,
-           gettext("If that email address exists, a magic link has been sent.")
-         )}
-    end
+    issued_at = System.system_time(:second)
+    handle = encrypt_request(socket, request_id, issued_at)
+
+    {:noreply,
+     socket
+     |> assign(:loading, false)
+     |> wait_for_request(request_id, handle, issued_at)
+     |> put_flash(:info, gettext("If that email address exists, a magic link has been sent."))
+     # Into the address, so a reload or a reconnect keeps waiting. A patch:
+     # same LiveView, no remount.
+     |> push_patch(to: request_path(socket, socket.assigns.return_to, [{"request", handle}]))}
   end
 
   @impl true
@@ -148,10 +321,65 @@ defmodule PhoenixKitWeb.Users.MagicLink do
      |> assign(:error, gettext("Failed to send magic link. Please try again."))}
   end
 
+  # The link was used. Reload this page — a full page load, so the browser's
+  # cookie is read: signed in here, the mount sends the visitor on to
+  # `return_to`; not signed in here (the link was opened on another device or
+  # browser), the page says so. This page gets no session from the message.
+  @impl true
+  def handle_info({:magic_link_redeemed, return_to}, socket) do
+    if socket.assigns.request_id, do: MagicLink.unsubscribe_request(socket.assigns.request_id)
+
+    return_to = if Routes.local_path?(return_to), do: return_to, else: socket.assigns.return_to
+    %{request_id: request_id, request_issued_at: issued_at} = socket.assigns
+
+    {:noreply,
+     redirect(socket,
+       to:
+         request_path(socket, return_to, [
+           {"request", encrypt_request(socket, request_id, issued_at, 1)}
+         ])
+     )}
+  end
+
+  # The second look (see `recheck_after_redeem/3`): reload once more; a
+  # session that arrived meanwhile sends the visitor on, else the page says
+  # the link was opened elsewhere.
+  def handle_info({:magic_link_recheck, request_id}, socket) do
+    if socket.assigns.request_id == request_id do
+      %{request_issued_at: issued_at, return_to: return_to} = socket.assigns
+
+      {:noreply,
+       redirect(socket,
+         to:
+           request_path(socket, return_to, [
+             {"request", encrypt_request(socket, request_id, issued_at, 2)}
+           ])
+       )}
+    else
+      {:noreply, socket}
+    end
+  end
+
+  def handle_info({:magic_link_request_expired, request_id}, socket) do
+    if socket.assigns.request_id == request_id do
+      MagicLink.unsubscribe_request(request_id)
+
+      {:noreply,
+       socket
+       |> assign(:sent, false)
+       |> assign(:request_id, nil)
+       |> assign(:request_notice, :expired)}
+    else
+      {:noreply, socket}
+    end
+  end
+
+  def handle_info(_msg, socket), do: {:noreply, socket}
+
   # Send magic link email to user and handle response
   # The text and the link in one language: the person's saved one, else the
   # page's they asked from.
-  defp send_magic_link_email_to_user(user, token, return_to, page_locale) do
+  defp send_magic_link_email_to_user(user, token, request_id, return_to, page_locale) do
     locale = RecipientLocale.for_mail(user, page_locale)
 
     magic_link_url =
@@ -159,7 +387,7 @@ defmodule PhoenixKitWeb.Users.MagicLink do
         Routes.return_to_query(return_to)
 
     case Mailer.send_magic_link_email(user, magic_link_url, locale: locale) do
-      {:ok, _} -> {:ok, user}
+      {:ok, _} -> {:ok, user, request_id}
       {:error, reason} -> {:error, reason}
     end
   end
@@ -170,9 +398,9 @@ defmodule PhoenixKitWeb.Users.MagicLink do
     page_locale = socket.assigns[:current_locale]
 
     Phoenix.LiveView.start_async(socket, :send_magic_link, fn ->
-      case MagicLink.generate_magic_link(email, ip_address) do
-        {:ok, user, token} ->
-          send_magic_link_email_to_user(user, token, return_to, page_locale)
+      case MagicLink.request_magic_link(email, ip_address) do
+        {:ok, user, token, request_id} ->
+          send_magic_link_email_to_user(user, token, request_id, return_to, page_locale)
 
         {:error, :user_not_found} ->
           # For security, we simulate the same delay as successful case

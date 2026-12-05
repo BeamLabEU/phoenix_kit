@@ -110,11 +110,23 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
       page) or `:full` (the whole viewport, up to 10 columns, 60 files a
       page) for pickers where many images are chosen from.
     * `per_page` — files per page; defaults by `size`.
+    * `allow_id_entry` — `true` (default) puts "Enter a media ID…" in the
+      header's ⋮ menu: a small form that takes a file's uuid (pasted from
+      the Media page, say) and picks it as a click on its tile would — in
+      `:single` mode it confirms at once (the host gets `{:media_selected,
+      [uuid]}` / the `notify` update), in `:multiple` mode it joins the
+      selection. Only a file the grid could list is taken: the same scope
+      (`user_uuid`, `scope_folder_id`, live, not system-managed, no private
+      library) and, with `lock_file_type`, the same type. Anything else
+      answers "No file with that ID", whether it does not exist or is out of
+      the picker's reach. `false` removes the menu entry (the event is refused
+      too). An upload-only picker (`browse: false`) never offers it.
   """
   use PhoenixKitWeb, :live_component
 
   require Logger
 
+  alias Phoenix.LiveView.JS
   alias PhoenixKit.Modules.Storage
   alias PhoenixKit.Modules.Storage.{File, FileInstance, Folder, FolderLink, Libraries, URLSigner}
   alias PhoenixKit.Users.Auth
@@ -182,6 +194,11 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
       # Force the search/filter row even over a tiny library — see
       # show_search_bar?/1 for when it hides on its own.
       |> assign_new(:always_show_search, fn -> false end)
+      # "Enter a media ID…" in the header's ⋮ menu — see the moduledoc.
+      |> assign_new(:allow_id_entry, fn -> true end)
+      |> assign_new(:id_entry_open, fn -> false end)
+      |> assign_new(:id_entry_error, fn -> nil end)
+      |> assign_new(:id_entry_value, fn -> "" end)
       |> assign_new(:search_query, fn -> "" end)
       |> assign_new(:current_page, fn -> 1 end)
       |> assign_new(:per_page, fn -> default_per_page(assigns[:size]) end)
@@ -211,6 +228,7 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
             )
           )
           |> assign(:limit_hit, false)
+          |> reset_id_entry()
 
         # Modal already open and has selection state - preserve it
         is_list(previous_selected_uuids) ->
@@ -413,6 +431,33 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
     end
   end
 
+  # "Enter a media ID…": the ⋮ menu reveals the form, Cancel / Esc hides it.
+  def handle_event("open_id_entry", _params, socket) do
+    if id_entry_available?(socket.assigns),
+      do: {:noreply, socket |> reset_id_entry() |> assign(:id_entry_open, true)},
+      else: {:noreply, socket}
+  end
+
+  def handle_event("close_id_entry", _params, socket) do
+    {:noreply, reset_id_entry(socket)}
+  end
+
+  def handle_event("submit_id_entry", params, socket) do
+    if id_entry_available?(socket.assigns) do
+      # Matched, not get_in/2: a forged `media_id` that is not a map must be
+      # refused like an empty field, not crash the picker.
+      raw =
+        case params do
+          %{"media_id" => %{"id" => raw}} when is_binary(raw) -> raw
+          _ -> ""
+        end
+
+      {:noreply, enter_media_id(socket, raw)}
+    else
+      {:noreply, socket}
+    end
+  end
+
   def handle_event("close_modal", _params, socket) do
     case socket.assigns[:notify] do
       {module, id} ->
@@ -550,6 +595,16 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
   defp selectable?(%{assigns: %{browse: false}}, _file_uuid), do: false
 
   defp selectable?(socket, file_uuid) do
+    visible_file?(
+      socket,
+      file_uuid,
+      if(socket.assigns[:lock_file_type], do: socket.assigns.file_type_filter, else: :all)
+    )
+  end
+
+  # Whether the grid could list this file under the given type filter — the
+  # same scopes as `load_files/2`, whatever page or search is showing.
+  defp visible_file?(socket, file_uuid, type) do
     case Ecto.UUID.cast(file_uuid) do
       {:ok, uuid} when byte_size(file_uuid) == 36 ->
         from(f in File, where: f.uuid == ^uuid)
@@ -557,15 +612,105 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
         |> Libraries.exclude_user_libraries()
         |> scope_files_by_user(socket.assigns[:user_uuid])
         |> scope_files_by_folder(socket.assigns[:scope_folder_id])
-        |> scope_files_by_type(
-          if socket.assigns[:lock_file_type], do: socket.assigns.file_type_filter, else: :all
-        )
+        |> scope_files_by_type(type)
         |> PhoenixKit.Config.get_repo().exists?()
 
       _ ->
         false
     end
   end
+
+  # Closes the "Enter a media ID" form and puts focus back on the ⋮ that
+  # opened it: the form (and the focused field in it) is about to go.
+  defp close_id_entry_js(id, myself) do
+    "close_id_entry"
+    |> JS.push(target: myself)
+    |> JS.focus(to: "##{id}-more-menu [data-row-menu-trigger]")
+  end
+
+  defp id_entry_available?(assigns),
+    do: assigns[:allow_id_entry] == true and assigns[:browse] != false
+
+  defp reset_id_entry(socket) do
+    socket
+    |> assign(:id_entry_open, false)
+    |> assign(:id_entry_error, nil)
+    |> assign(:id_entry_value, "")
+  end
+
+  # A typed or pasted uuid picks its file exactly as a click on its tile
+  # would — in :single mode that is the click plus Confirm (the host gets
+  # what Confirm sends), in :multiple mode the file joins the selection.
+  defp enter_media_id(socket, raw) do
+    value = String.trim(raw)
+    socket = assign(socket, :id_entry_value, value)
+
+    with {:ok, uuid} <- parse_media_id(value),
+         :ok <- check_entered_file(socket, uuid) do
+      pick_entered_file(socket, uuid)
+    else
+      {:error, message} -> assign(socket, :id_entry_error, message)
+    end
+  end
+
+  defp parse_media_id(""), do: {:error, gettext("Enter a media ID.")}
+
+  defp parse_media_id(value) do
+    case Ecto.UUID.cast(value) do
+      {:ok, uuid} when byte_size(value) == 36 -> {:ok, uuid}
+      _ -> {:error, gettext("That is not a valid media ID.")}
+    end
+  end
+
+  # Unknown and out-of-reach read the same, so the form can't be used to
+  # probe for files the picker would not list. Only a file the picker could
+  # list but for its locked type says why: the user can see that one exists.
+  defp check_entered_file(socket, uuid) do
+    locked_type = if socket.assigns[:lock_file_type], do: socket.assigns.file_type_filter
+
+    cond do
+      selectable?(socket, uuid) ->
+        :ok
+
+      locked_type not in [nil, :all] and visible_file?(socket, uuid, :all) ->
+        {:error, wrong_type_error(locked_type)}
+
+      true ->
+        {:error, gettext("No file with that ID")}
+    end
+  end
+
+  defp pick_entered_file(%{assigns: %{mode: :single}} = socket, uuid) do
+    socket
+    |> reset_id_entry()
+    |> assign(:selected_uuids, [uuid])
+    |> confirm_selection()
+  end
+
+  defp pick_entered_file(socket, uuid) do
+    cond do
+      uuid in socket.assigns.selected_uuids ->
+        reset_id_entry(socket)
+
+      selection_at_cap?(socket.assigns.selected_uuids, socket.assigns.max_select) ->
+        socket
+        |> assign(:limit_hit, true)
+        |> assign(
+          :id_entry_error,
+          gettext("Maximum %{count} files", count: socket.assigns.max_select)
+        )
+
+      true ->
+        socket
+        |> reset_id_entry()
+        |> toggle(uuid)
+    end
+  end
+
+  defp wrong_type_error(:image), do: gettext("That file is not an image.")
+  defp wrong_type_error(:video), do: gettext("That file is not a video.")
+  defp wrong_type_error(:audio), do: gettext("That file is not an audio file.")
+  defp wrong_type_error(_type), do: gettext("That file is not the right type.")
 
   defp confirm_selection(socket) do
     selected_uuids = socket.assigns.selected_uuids

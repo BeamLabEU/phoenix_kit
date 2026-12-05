@@ -61,6 +61,7 @@ defmodule PhoenixKitWeb.Router do
       # layout draws its chrome — see AdminEditProbeLive's moduledoc.
       live "/phoenix_kit/admin/__test/admin-edit-probe", AdminEditProbeLive
       live "/phoenix_kit/admin/__test/admin-layout-probe", AdminLayoutProbeLive
+      live "/phoenix_kit/admin/__test/admin-render-probe", AdminRenderProbeLive
     end
   end
 

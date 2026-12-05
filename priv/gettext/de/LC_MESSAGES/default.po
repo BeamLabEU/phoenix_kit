@@ -24519,6 +24519,7 @@ msgstr "Für diese Bibliothek ist kein Speicherplatz mehr frei."
 msgid "Show password"
 msgstr "Passwort anzeigen"
 
+#: lib/phoenix_kit_web/components/core/user_info.ex:678
 #: lib/phoenix_kit_web/live/users/relationship_types.ex:159
 #, elixir-autogen, elixir-format
 msgid "%{count} person"
@@ -30318,3 +30319,80 @@ msgstr "Versuchen Sie ein anderes Wort oder wählen Sie unten einen Bereich."
 #, elixir-autogen, elixir-format
 msgid "What do you want to change?"
 msgstr "Was möchten Sie ändern?"
+
+#: lib/phoenix_kit_web/components/core/user_info.ex:684
+#, elixir-autogen, elixir-format
+msgid "%{names} and %{count} other"
+msgid_plural "%{names} and %{count} others"
+msgstr[0] "%{names} und %{count} weitere Person"
+msgstr[1] "%{names} und %{count} weitere Personen"
+
+#: lib/phoenix_kit_web/users/magic_link.html.heex
+#, elixir-autogen, elixir-format
+msgid "You signed in on another device or browser."
+msgstr "Sie haben sich auf einem anderen Gerät oder in einem anderen Browser angemeldet."
+
+#: lib/phoenix_kit_web/users/magic_link.html.heex
+#, elixir-autogen, elixir-format
+msgid "This page is still signed out. To sign in here as well, request a new link."
+msgstr "Diese Seite ist weiterhin abgemeldet. Um sich auch hier anzumelden, fordern Sie einen neuen Link an."
+
+#: lib/phoenix_kit_web/users/magic_link.html.heex
+#, elixir-autogen, elixir-format
+msgid "The link has expired. Request a new one to sign in."
+msgstr "Der Link ist abgelaufen. Fordern Sie einen neuen an, um sich anzumelden."
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "More options"
+msgstr "Weitere Optionen"
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Enter a media ID…"
+msgstr "Medien-ID eingeben…"
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Media ID"
+msgstr "Medien-ID"
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Use"
+msgstr "Verwenden"
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex
+#, elixir-autogen, elixir-format
+msgid "Enter a media ID."
+msgstr "Geben Sie eine Medien-ID ein."
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex
+#, elixir-autogen, elixir-format
+msgid "That is not a valid media ID."
+msgstr "Das ist keine gültige Medien-ID."
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex
+#, elixir-autogen, elixir-format
+msgid "No file with that ID"
+msgstr "Keine Datei mit dieser ID"
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex
+#, elixir-autogen, elixir-format
+msgid "That file is not an image."
+msgstr "Diese Datei ist kein Bild."
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex
+#, elixir-autogen, elixir-format
+msgid "That file is not a video."
+msgstr "Diese Datei ist kein Video."
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex
+#, elixir-autogen, elixir-format
+msgid "That file is not an audio file."
+msgstr "Diese Datei ist keine Audiodatei."
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex
+#, elixir-autogen, elixir-format
+msgid "That file is not the right type."
+msgstr "Diese Datei hat nicht den richtigen Typ."

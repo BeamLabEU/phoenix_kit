@@ -35,7 +35,8 @@
   }>
     <.link
       :if={@magic_link_registration_enabled}
-      navigate={Routes.path("/users/register/magic-link") <> Routes.return_to_query(@return_to)}
+      id="register-magic-link"
+      navigate={EmailCarry.path("/users/register/magic-link", @return_to, @carried_email)}
       class="btn btn-outline w-full gap-2"
     >
       <PhoenixKitWeb.Components.Core.Icons.icon_email class="w-5 h-5" />
@@ -259,7 +260,8 @@
   <div class="text-center mt-3 text-sm">
     <span>{gettext("Already have an account?")}</span>
     <.link
-      navigate={Routes.path("/users/log-in") <> Routes.return_to_query(@return_to)}
+      id="register-sign-in"
+      navigate={EmailCarry.path("/users/log-in", @return_to, @carried_email)}
       class="font-semibold text-primary hover:underline"
     >
       {gettext("Sign in")}

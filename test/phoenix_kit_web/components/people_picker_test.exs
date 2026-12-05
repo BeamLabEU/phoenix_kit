@@ -20,7 +20,12 @@ defmodule PhoenixKitWeb.Components.PeoplePickerTest do
 
     @people for n <- 1..12,
                 do: %{kind: "person", uuid: "p#{n}", label: "Person #{n}", sublabel: "p#{n}@x"}
-    @teams [%{kind: "team", uuid: "t1", label: "Kitchen", icon: "hero-user-group"}]
+    # The team's members, drawn as a stack: four, of which the row shows three.
+    @faces for n <- 1..4,
+               do: %{uuid: "f#{n}", first_name: "Face", last_name: "No#{n}", custom_fields: %{}}
+    @teams [
+      %{kind: "team", uuid: "t1", label: "Kitchen", icon: "hero-user-group", faces: @faces}
+    ]
 
     # p1 also sits under the team as a member row, with its own id.
     @team_members [
@@ -151,6 +156,17 @@ defmodule PhoenixKitWeb.Components.PeoplePickerTest do
     assert keys(view) == "person:p2,team:t1"
     assert has_element?(view, "#pp-chip-person-p2", "Person 2")
     assert has_element?(view, ~s(input[type="hidden"][name="thing[people][]"][value="team:t1"]))
+  end
+
+  test "a team row shows three of its members' faces, and no +N", %{conn: conn} do
+    {:ok, view, _html} = open(conn)
+    focus(view)
+
+    html = view |> element(~s([data-pick="team:t1"])) |> render()
+    assert html =~ "pk-avatar-group"
+    assert length(Regex.scan(~r/>FN</, html)) == 3
+    refute html =~ "+1"
+    refute html =~ ~s(title="Face)
   end
 
   test "with can_remove, a chip can be taken off but nobody added", %{conn: conn} do

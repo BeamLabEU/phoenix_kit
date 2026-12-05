@@ -24525,6 +24525,7 @@ msgstr "此库已没有可用的存储空间。"
 msgid "Show password"
 msgstr "显示密码"
 
+#: lib/phoenix_kit_web/components/core/user_info.ex:678
 #: lib/phoenix_kit_web/live/users/relationship_types.ex:159
 #, elixir-autogen, elixir-format
 msgid "%{count} person"
@@ -30334,3 +30335,79 @@ msgstr "请尝试其他词语，或从下方选择一个分类。"
 #, elixir-autogen, elixir-format
 msgid "What do you want to change?"
 msgstr "您想更改什么？"
+
+#: lib/phoenix_kit_web/components/core/user_info.ex:684
+#, elixir-autogen, elixir-format
+msgid "%{names} and %{count} other"
+msgid_plural "%{names} and %{count} others"
+msgstr[0] "%{names} 以及另外 %{count} 人"
+
+#: lib/phoenix_kit_web/users/magic_link.html.heex
+#, elixir-autogen, elixir-format
+msgid "You signed in on another device or browser."
+msgstr "您已在其他设备或浏览器上登录。"
+
+#: lib/phoenix_kit_web/users/magic_link.html.heex
+#, elixir-autogen, elixir-format
+msgid "This page is still signed out. To sign in here as well, request a new link."
+msgstr "此页面仍处于未登录状态。如需在此处也登录，请重新获取链接。"
+
+#: lib/phoenix_kit_web/users/magic_link.html.heex
+#, elixir-autogen, elixir-format
+msgid "The link has expired. Request a new one to sign in."
+msgstr "链接已过期。请重新获取链接以登录。"
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "More options"
+msgstr "更多选项"
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Enter a media ID…"
+msgstr "输入媒体 ID…"
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Media ID"
+msgstr "媒体 ID"
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Use"
+msgstr "使用"
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex
+#, elixir-autogen, elixir-format
+msgid "Enter a media ID."
+msgstr "请输入媒体 ID。"
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex
+#, elixir-autogen, elixir-format
+msgid "That is not a valid media ID."
+msgstr "这不是有效的媒体 ID。"
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex
+#, elixir-autogen, elixir-format
+msgid "No file with that ID"
+msgstr "没有该 ID 的文件"
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex
+#, elixir-autogen, elixir-format
+msgid "That file is not an image."
+msgstr "该文件不是图片。"
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex
+#, elixir-autogen, elixir-format
+msgid "That file is not a video."
+msgstr "该文件不是视频。"
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex
+#, elixir-autogen, elixir-format
+msgid "That file is not an audio file."
+msgstr "该文件不是音频文件。"
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex
+#, elixir-autogen, elixir-format
+msgid "That file is not the right type."
+msgstr "该文件类型不正确。"

@@ -24,7 +24,8 @@ defmodule PhoenixKit.WebsiteAccess.Environment do
   def read do
     mix_env = mix_env()
     hostname = hostname()
-    site_url = Settings.get_setting("site_url", "") |> String.trim()
+    # Cached: the admin header reads this on every render.
+    site_url = (Settings.get_setting_cached("site_url", "") || "") |> String.trim()
 
     reasons =
       Enum.reject(

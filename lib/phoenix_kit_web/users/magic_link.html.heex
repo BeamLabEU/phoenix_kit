@@ -59,7 +59,14 @@
     </fieldset>
   </.form>
 
-  <div :if={@sent} class="alert alert-success mt-4">
+  <%!-- `MagicLinkWait`: reloads the page once when the LiveView reconnects,
+       so a tab that was away when the link was used picks up its session. --%>
+  <div
+    :if={@sent}
+    id="magic-link-waiting"
+    phx-hook="MagicLinkWait"
+    class="alert alert-success mt-4"
+  >
     <PhoenixKitWeb.Components.Core.Icons.icon_check_circle_filled class="stroke-current shrink-0 h-6 w-6" />
     <div>
       <h3 class="font-bold">{gettext("Magic link sent!")}</h3>
@@ -69,10 +76,26 @@
     </div>
   </div>
 
+  <div :if={@request_notice == :elsewhere} id="magic-link-elsewhere" class="alert alert-info mt-4">
+    <PhoenixKitWeb.Components.Core.Icons.icon_info class="stroke-current shrink-0 h-6 w-6" />
+    <div>
+      <h3 class="font-bold">{gettext("You signed in on another device or browser.")}</h3>
+      <div class="text-xs">
+        {gettext("This page is still signed out. To sign in here as well, request a new link.")}
+      </div>
+    </div>
+  </div>
+
+  <div :if={@request_notice == :expired} id="magic-link-expired" class="alert alert-warning mt-4">
+    <PhoenixKitWeb.Components.Core.Icons.icon_warning class="stroke-current shrink-0 h-6 w-6" />
+    <span>{gettext("The link has expired. Request a new one to sign in.")}</span>
+  </div>
+
   <div class="text-center mt-4 text-sm">
     <span>{gettext("Prefer a password?")}</span>
     <.link
-      navigate={Routes.path("/users/log-in")}
+      id="magic-link-password-sign-in"
+      navigate={EmailCarry.path("/users/log-in", @return_to, @form.params["email"])}
       class="font-semibold text-primary hover:underline"
     >
       {gettext("Sign in with password")}
@@ -82,7 +105,8 @@
   <div class="text-center mt-2 text-sm">
     <span>{gettext("Don't have an account?")}</span>
     <.link
-      navigate={Routes.path("/users/register")}
+      id="magic-link-register"
+      navigate={EmailCarry.path("/users/register", @return_to, @form.params["email"])}
       class="font-semibold text-primary hover:underline"
     >
       {gettext("Create an account")}

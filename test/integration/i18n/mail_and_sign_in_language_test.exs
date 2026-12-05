@@ -138,9 +138,13 @@ defmodule PhoenixKit.Integration.I18n.MailAndSignInLanguageTest do
       |> form("form", %{"magic_link" => %{"email" => user.email}})
       |> render_submit()
 
-      render_async(view)
+      # The send renders and delivers a mail: 100 ms is too tight on a busy box.
+      render_async(view, 5_000)
 
       assert_email_sent(fn email -> assert email.text_body =~ "/de/users/magic-link/" end)
+
+      # The page waits for the link at its own, German address.
+      assert assert_patch(view) =~ ~r{/de/users/magic-link\?.*request=}
     end
 
     test "Routes.url/2 builds a link in the language it is given" do

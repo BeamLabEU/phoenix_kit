@@ -24613,6 +24613,7 @@ msgstr "Для этой библиотеки не осталось места в
 msgid "Show password"
 msgstr "Показать пароль"
 
+#: lib/phoenix_kit_web/components/core/user_info.ex:678
 #: lib/phoenix_kit_web/live/users/relationship_types.ex:159
 #, elixir-autogen, elixir-format
 msgid "%{count} person"
@@ -30420,3 +30421,81 @@ msgstr "Попробуйте другое слово или выберите р�
 #, elixir-autogen, elixir-format
 msgid "What do you want to change?"
 msgstr "Что вы хотите изменить?"
+
+#: lib/phoenix_kit_web/components/core/user_info.ex:684
+#, elixir-autogen, elixir-format
+msgid "%{names} and %{count} other"
+msgid_plural "%{names} and %{count} others"
+msgstr[0] "%{names} и ещё %{count} человек"
+msgstr[1] "%{names} и ещё %{count} человека"
+msgstr[2] "%{names} и ещё %{count} человек"
+
+#: lib/phoenix_kit_web/users/magic_link.html.heex
+#, elixir-autogen, elixir-format
+msgid "You signed in on another device or browser."
+msgstr "Вы вошли на другом устройстве или в другом браузере."
+
+#: lib/phoenix_kit_web/users/magic_link.html.heex
+#, elixir-autogen, elixir-format
+msgid "This page is still signed out. To sign in here as well, request a new link."
+msgstr "На этой странице вы по-прежнему не вошли. Чтобы войти и здесь, запросите новую ссылку."
+
+#: lib/phoenix_kit_web/users/magic_link.html.heex
+#, elixir-autogen, elixir-format
+msgid "The link has expired. Request a new one to sign in."
+msgstr "Срок действия ссылки истёк. Запросите новую, чтобы войти."
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "More options"
+msgstr "Другие действия"
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Enter a media ID…"
+msgstr "Ввести ID медиафайла…"
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Media ID"
+msgstr "ID медиафайла"
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex
+#, elixir-autogen, elixir-format
+msgid "Use"
+msgstr "Выбрать"
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex
+#, elixir-autogen, elixir-format
+msgid "Enter a media ID."
+msgstr "Введите ID медиафайла."
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex
+#, elixir-autogen, elixir-format
+msgid "That is not a valid media ID."
+msgstr "Это не похоже на ID медиафайла."
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex
+#, elixir-autogen, elixir-format
+msgid "No file with that ID"
+msgstr "Файла с таким ID нет"
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex
+#, elixir-autogen, elixir-format
+msgid "That file is not an image."
+msgstr "Этот файл не изображение."
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex
+#, elixir-autogen, elixir-format
+msgid "That file is not a video."
+msgstr "Этот файл не видео."
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex
+#, elixir-autogen, elixir-format
+msgid "That file is not an audio file."
+msgstr "Этот файл не аудиофайл."
+
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex
+#, elixir-autogen, elixir-format
+msgid "That file is not the right type."
+msgstr "Этот файл неподходящего типа."

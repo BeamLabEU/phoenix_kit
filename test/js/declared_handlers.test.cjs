@@ -76,7 +76,7 @@ Object.defineProperty(global, "navigator", {
 const {
   sweepBrokenImages, onConsentClick,
   copyTextFor, onImageError, zeroFocus, zeroBlur, zeroEnter, filterLanguages, previewMark,
-  onDeclaredClick,
+  onDeclaredClick, onDeclaredKeydown,
 } = require("../../priv/static/assets/phoenix_kit.js");
 
 function el(attrs, extra) {
@@ -412,4 +412,32 @@ test("consent script replacement skips the hidden nonce attribute and copies scr
   assert.equal(replaced[0].next.nonce, "page-nonce-123");
   assert.equal("nonce" in replaced[0].next.attrs, false);
   assert.equal(replaced[1].next.nonce, "");
+});
+
+// --- keep-escape ------------------------------------------------------------
+
+function keydown(key, target) {
+  const e = { key, target, prevented: false, stopped: false };
+  e.preventDefault = () => { e.prevented = true; };
+  e.stopPropagation = () => { e.stopped = true; };
+  onDeclaredKeydown(e);
+  return e;
+}
+
+test("Escape in a data-pk-keep-escape field is kept from the dialog, not stopped", () => {
+  const e = keydown("Escape", el({ "data-pk-keep-escape": "" }));
+  // Prevented: no close request reaches the <dialog> around it.
+  assert.equal(e.prevented, true);
+  // Not stopped: the field's own phx-keydown still hears it.
+  assert.equal(e.stopped, false);
+});
+
+test("Escape anywhere else is left to the browser", () => {
+  assert.equal(keydown("Escape", el({})).prevented, false);
+  assert.equal(keydown("Escape", el({ "data-pk-no-enter": "" })).prevented, false);
+});
+
+test("Enter keeps its old meaning in the same listener", () => {
+  assert.equal(keydown("Enter", el({ "data-pk-no-enter": "" })).prevented, true);
+  assert.equal(keydown("Enter", el({ "data-pk-keep-escape": "" })).prevented, false);
 });

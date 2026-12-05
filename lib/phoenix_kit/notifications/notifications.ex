@@ -956,7 +956,7 @@ defmodule PhoenixKit.Notifications do
         priority: 640,
         level: :admin,
         personal: true,
-        visible: fn _scope -> __MODULE__.enabled?() end,
+        visible: fn _scope -> __MODULE__.shown?() end,
         match: :prefix,
         group: :admin_modules,
         subtab_display: :when_active,
@@ -974,7 +974,7 @@ defmodule PhoenixKit.Notifications do
         priority: 641,
         level: :admin,
         personal: true,
-        visible: fn _scope -> __MODULE__.enabled?() end,
+        visible: fn _scope -> __MODULE__.shown?() end,
         parent: :admin_notifications,
         match: {:regex, ~r{^/admin/notifications$}},
         gettext_backend: PhoenixKitWeb.Gettext
@@ -987,7 +987,7 @@ defmodule PhoenixKit.Notifications do
         priority: 642,
         level: :admin,
         personal: true,
-        visible: fn _scope -> __MODULE__.enabled?() end,
+        visible: fn _scope -> __MODULE__.shown?() end,
         parent: :admin_notifications,
         match: :prefix,
         gettext_backend: PhoenixKitWeb.Gettext
@@ -1019,15 +1019,34 @@ defmodule PhoenixKit.Notifications do
   @impl PhoenixKit.Module
   def enabled? do
     # Deliberately the uncached read: this is the kill-switch, and the
-    # `:settings` cache is node-local with no cross-node invalidation or TTL
-    # (see PhoenixKit.Cache) — a cached read would let a disable on one node
-    # go unseen on others until restart. An always-fresh read keeps the
-    # switch cluster-wide and immediate.
+    # `:settings` cache is node-local (no cross-node invalidation, only a
+    # TTL) — a cached read would let a disable on one node go unseen on
+    # others for minutes. An always-fresh read keeps the switch cluster-wide
+    # and immediate. Display code (the bell, the menu) reads `shown?/0`.
     case Settings.get_setting("notifications_enabled", "true") do
       "false" -> false
       false -> false
       _ -> true
     end
+  rescue
+    _ -> true
+  end
+
+  @doc """
+  Whether to SHOW notifications (the bell, the menu entries): the
+  `notifications_enabled` switch read through the settings cache.
+
+  The admin chrome asks this on every render, and a page re-renders on every
+  event (an editor on every keystroke), so the fresh read of `enabled?/0` cost
+  a query per entry per render. A switch on this node drops the cached key and
+  shows on the next render; one made on another node shows within the cache's
+  TTL. Everything that creates or sends a notification keeps asking
+  `enabled?/0`, which stays the immediate, cluster-wide kill switch.
+  """
+  @spec shown?() :: boolean()
+  def shown? do
+    # The same off values as `enabled?/0`, a stored boolean included.
+    Settings.get_setting_cached("notifications_enabled", "true") not in ["false", false]
   rescue
     _ -> true
   end

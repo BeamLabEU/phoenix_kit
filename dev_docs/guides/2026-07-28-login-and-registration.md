@@ -215,6 +215,88 @@ URL (re-sanitized by `MagicLinkVerify` before it reaches the session), and
 a new sign-in entry point means threading it there too, or the destination dies
 the moment a user switches method.
 
+### Carrying the typed email address
+
+Someone who typed their address and then switches method keeps it:
+`PhoenixKitWeb.Users.EmailCarry` puts it next to `return_to` as `?email=` on
+the links login ↔ magic link, login ↔ register, register ↔ magic-link
+registration, and the page reached fills its field from it. The login page
+learns what was typed from a `phx-change` on the "Email or Username" input
+alone (LiveView then sends that field only, never the password; the form stays
+a plain POST). Only a value that looks like an email address travels and is
+accepted (trimmed, at most 160 characters, no control characters, a dotted
+domain); a username is not carried. The magic-link page never puts it into its
+own `?request=` address. The query string is not in `Plug.Logger`'s or
+`Phoenix.Logger`'s request line, but the debug-level `Parameters:` line of a
+mount shows it, as it already shows the address of a login POST.
+
+Once read, the address leaves the address bar: each of the four pages calls
+`EmailCarry.drop_from_address/1` in its mount, a `handle_params` hook that on
+the connected mount patches the page to the same URL without `email`
+(`push_patch` with `replace: true`), so it does not stay in the browser's
+history, its address-bar suggestions or a later link's `Referer`. Nothing
+happens on the dead render (a patch there is a redirect that would lose the
+address). What this cannot undo: the first request already went out with the
+address in its URL, so a reverse proxy, CDN or load balancer that logs whole
+URLs with query strings has it, and a page used without JavaScript keeps it in
+the address bar.
+
+### A signed-in visitor on a sign-in page
+
+Every sign-in page (log-in, magic-link request, register, magic-link
+registration, QR, forgot password — `/users/reset-password`, where a reset
+link is requested — and reset password — `/users/reset-password/:token`)
+bounces a visitor who is already signed in.
+They go where the page was opened for: its `?return_to=`, then the session's
+`user_return_to`, then the start page / `after_login_path` default. The mount
+passes its `params` and `session` to `Auth.maybe_redirect_authenticated/3`;
+the `:phoenix_kit_redirect_if_*` on_mount hooks and the
+`redirect_if_user_is_authenticated/2` plug read the same two. Each candidate
+goes through `Routes.post_auth_path/2`, so an off-site, control-character or
+sign-in-page `return_to` falls through to the default. Before this, a reload of
+the "check your email" page after signing in elsewhere landed on the site's
+front page instead of where the link went.
+
+### The magic-link page follows the link
+
+The page that asked for a login link (`PhoenixKitWeb.Users.MagicLink`) follows
+along when the link is opened in another tab:
+
+1. Every request gets a request id: the token row's uuid
+   (`MagicLink.request_magic_link/2`), or a random UUIDv7 when no link was made
+   (no account, rate limit, mail failure), so nothing tells the cases apart.
+   The page keeps it in its state and patches it into its address only
+   encrypted (`?request=`, `Phoenix.Token.encrypt/4`, with the time it was
+   issued), so a reload or reconnect subscribes again. Never the token itself.
+2. `MagicLinkVerify` redeems with `MagicLink.redeem_magic_link/1` and, only when
+   `log_in_user/3` really put a new session token (a refused account tells
+   nobody), calls `MagicLink.broadcast_redeemed/2` on that request's topic with
+   the sanitized `return_to`. The PubSub manager is cluster-wide.
+3. The page reloads itself — a full page load, so the browser's cookie is
+   read — with a new handle that the server marks "used" (stage 1; only the
+   server mints one, so no flag typed into the address can claim it). Same
+   browser: the visitor is signed in and the rule above sends them on to
+   `return_to`. No session yet: the other tab's `Set-Cookie` may not have
+   landed, so the page waits 1.5 s and reloads once more (stage 2). Still no
+   session: the link was opened on another device or browser; none is made
+   here, and the page says "You signed in on another device or browser" and
+   offers a new link.
+4. A tab that was disconnected when the link was used (a phone put the
+   browser in the background) missed the message. Its waiting notice carries
+   the public `MagicLinkWait` hook, which reloads the page once when the
+   LiveView reconnects: the full page load carries any session cookie the
+   link set in this browser. A link opened on another device leaves such a
+   tab waiting until the link expires. Deliberately: the page never asks the
+   database whether its request was used, because the handle sits in the
+   address bar (history, screenshots) and "was it used?" answered to whoever
+   holds it would tell them the address has an account.
+
+A new request revokes the older links, so only the latest request's page is
+told. The waiting state ends when the link expires
+(`magic_link_for_login_expiry_minutes`; a lifetime of 0 or less, or a clock
+that jumped, ends it at once instead of crashing), and a handle that does not
+decrypt is ignored. Tests: `test/integration/phoenix_kit_web/users/magic_link_follow_test.exs`.
+
 ## Email confirmation
 
 `require_email_confirmation` (default `"true"`, the historical behavior) gates

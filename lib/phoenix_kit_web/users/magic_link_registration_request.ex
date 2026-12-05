@@ -17,10 +17,11 @@ defmodule PhoenixKitWeb.Users.MagicLinkRegistrationRequest do
   alias PhoenixKitWeb.Users.Auth
   alias PhoenixKitWeb.Users.AuthSEO
   alias PhoenixKitWeb.Users.BotCheck
+  alias PhoenixKitWeb.Users.EmailCarry
 
   @impl true
-  def mount(_params, _session, socket) do
-    case Auth.maybe_redirect_authenticated(socket) do
+  def mount(params, session, socket) do
+    case Auth.maybe_redirect_authenticated(socket, params, session) do
       {:redirect, socket} ->
         {:ok, socket}
 
@@ -39,7 +40,15 @@ defmodule PhoenixKitWeb.Users.MagicLinkRegistrationRequest do
            socket
            |> assign(:page_title, gettext("Register via Magic Link"))
            |> assign(:project_title, project_title)
-           |> assign(:email, "")
+           # An address another sign-up page carried over (`?email=`, see
+           # `EmailCarry`), if any.
+           |> assign(:email, EmailCarry.from_param(params) || "")
+           # Where the visitor was headed; the links to the sibling pages
+           # keep it, as theirs do.
+           |> assign(
+             :return_to,
+             if(Routes.local_path?(params["return_to"]), do: params["return_to"])
+           )
            |> assign(:email_suggestion, nil)
            |> assign(:ip_address, IpAddress.extract_from_socket(socket))
            |> assign(:first_owner_claim, Setup.claim_from_socket(socket, nil))
@@ -47,7 +56,8 @@ defmodule PhoenixKitWeb.Users.MagicLinkRegistrationRequest do
            |> assign(:error_message, nil)
            |> assign(:loading, false)
            |> assign(:canonical_url, seo.canonical_url)
-           |> assign(:hreflang_links, seo.hreflang_links)}
+           |> assign(:hreflang_links, seo.hreflang_links)
+           |> EmailCarry.drop_from_address()}
         else
           socket =
             socket

@@ -1981,6 +1981,25 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
   };
 
   // ---------------------------------------------------------------------------
+  // MagicLinkWait Hook
+  // ---------------------------------------------------------------------------
+  //
+  // The magic-link page's waiting notice (`PhoenixKitWeb.Users.MagicLink`).
+  // A tab disconnected when the link was used missed the message; on
+  // reconnect it reloads once, a full page load carrying any session cookie
+  // the link set in this browser.
+  // ---------------------------------------------------------------------------
+
+  window.PhoenixKitHooks.MagicLinkWait = {
+    mounted() {},
+    reconnected() {
+      if (this._reloading) return;
+      this._reloading = true;
+      window.location.reload();
+    }
+  };
+
+  // ---------------------------------------------------------------------------
   // TimezoneDetector Hook
   // ---------------------------------------------------------------------------
   //
@@ -2596,6 +2615,8 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
   //                                shows the .image-error-placeholder next to it
   //   data-pk-no-submit            a <form> that is never submitted
   //   data-pk-no-enter             Enter in this field does nothing
+  //   data-pk-keep-escape          Escape in this field does not close the
+  //                                <dialog> around it
   //   data-pk-zero-clear           <.decimal_input>: a zero clears on focus
   //   data-pk-language-filter      the language switcher's search field
   //   data-pc-track / -step / -jump   <.preview_card>'s carousel
@@ -2738,6 +2759,18 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     }
   }
 
+  // A prevented Escape keydown makes no close request, so the <dialog> stays
+  // open; not stopped, so the field's phx-keydown still hears it.
+  function onDeclaredKeydown(e) {
+    if (e.key === "Escape") {
+      if (pkHas(e.target, "data-pk-keep-escape")) e.preventDefault();
+      return;
+    }
+    if (e.key !== "Enter") return;
+    if (pkHas(e.target, "data-pk-zero-clear")) zeroEnter(e.target);
+    if (pkHas(e.target, "data-pk-no-enter")) e.preventDefault();
+  }
+
   // An image that failed before this file ran (a deferred or late-loaded
   // bundle) never fires its error again: look once the document is parsed.
   function sweepBrokenImages() {
@@ -2759,6 +2792,7 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     module.exports.filterLanguages = filterLanguages;
     module.exports.previewMark = previewMark;
     module.exports.onDeclaredClick = onDeclaredClick;
+    module.exports.onDeclaredKeydown = onDeclaredKeydown;
     module.exports.sweepBrokenImages = sweepBrokenImages;
   }
 
@@ -2772,11 +2806,7 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     if (pkHas(e.target, "data-pk-no-submit")) e.preventDefault();
   }, true);
 
-  document.addEventListener("keydown", function(e) {
-    if (e.key !== "Enter") return;
-    if (pkHas(e.target, "data-pk-zero-clear")) zeroEnter(e.target);
-    if (pkHas(e.target, "data-pk-no-enter")) e.preventDefault();
-  }, true);
+  document.addEventListener("keydown", onDeclaredKeydown, true);
 
   document.addEventListener("focus", function(e) {
     if (pkHas(e.target, "data-pk-zero-clear")) zeroFocus(e.target);

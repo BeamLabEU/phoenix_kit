@@ -206,6 +206,22 @@ test("a right-click on a row opens that row's own menu at the pointer", () => {
   hook._close();
 });
 
+test("a value's own menu (a status badge's) is skipped: the right-click opens the row's ⋮ menu", () => {
+  // Two menus in one row: the badge's (`:trigger`, flagged no-context)
+  // comes first in the DOM, the ⋮ menu second.
+  const badge = mountMenu("menu-badge");
+  const kebab = mountMenu("menu-kebab");
+  badge.wrapper.hasAttribute = (n) => n === "data-row-menu-no-context";
+  badge.wrapper.closest = () => kebab.row;
+  kebab.row.querySelectorAll = (sel) =>
+    sel === "[data-row-menu-wrapper]" ? [badge.wrapper, kebab.wrapper] : [];
+
+  fireContextMenu(contextEvent("menu-kebab", 50, 60));
+  assert.equal(badge.hook.isOpen, false);
+  assert.equal(kebab.hook.isOpen, true);
+  kebab.hook._close();
+});
+
 test("the pointer position is the shared rule, flips and all", () => {
   const { hook, menu } = mountMenu("menu-flip");
 
@@ -455,7 +471,8 @@ test("a patch while open keeps keyboard focus on the item in the same slot", () 
   const focused = [];
   const item = (name) => ({ focus: () => focused.push(name) });
   let items = [item("old-edit"), item("old-retry"), item("old-delete")];
-  menu.querySelectorAll = () => items;
+  // Every kind of item counts (a choice is a menuitemradio).
+  menu.querySelectorAll = (sel) => (sel.includes("[role='menuitemradio']") ? items : []);
   global.document.activeElement = items[2];
 
   // "Retry" is gone, so the third slot no longer exists: focus the last one.

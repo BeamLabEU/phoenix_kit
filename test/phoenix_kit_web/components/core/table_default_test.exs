@@ -635,4 +635,21 @@ defmodule PhoenixKitWeb.Components.Core.TableDefaultTest do
       end
     end
   end
+
+  describe "search_toolbar/1 icon" do
+    test "the magnifier and the spinner sit inside the field" do
+      html =
+        Phoenix.LiveViewTest.render_component(
+          &search_toolbar/1,
+          value: "",
+          placeholder: "Filter posts…"
+        )
+
+      [_, field] = Regex.run(~r{<label class="input input-sm[^"]*">(.*?)</label>}s, html)
+      assert field =~ "hero-magnifying-glass"
+      assert field =~ ~s(name="search")
+      assert field =~ "loading-spinner"
+      assert html =~ ~s(aria-label="Filter posts…")
+    end
+  end
 end

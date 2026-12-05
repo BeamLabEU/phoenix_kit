@@ -869,7 +869,9 @@ defmodule PhoenixKitWeb.Components.LayoutWrapper do
       # compares against `[]`.
       action: assigns[:action] || [],
       phoenix_kit_current_scope: assigns[:phoenix_kit_current_scope],
-      project_title: assigns[:project_title] || PhoenixKit.Settings.get_project_title(),
+      # Cache-backed reads, like the two below: the chrome re-renders with
+      # every render of the page inside it (an editor: every keystroke).
+      project_title: assigns[:project_title] || PhoenixKit.Settings.get_project_title_cached(),
       # Operator switch for the "Admin Panel" chip beside the project name.
       # A cache-backed read: this renders on every admin page.
       #
@@ -921,7 +923,7 @@ defmodule PhoenixKitWeb.Components.LayoutWrapper do
         (assigns[:phoenix_kit_current_scope] &&
            assigns[:phoenix_kit_current_scope].multi_session_allowed?) || false,
       auth_logo_url:
-        case PhoenixKit.Settings.get_logo_uuid() do
+        case PhoenixKit.Settings.get_logo_uuid_cached() do
           uuid when is_binary(uuid) and uuid != "" -> URLSigner.signed_url(uuid, "medium")
           _ -> nil
         end
@@ -1286,7 +1288,7 @@ defmodule PhoenixKitWeb.Components.LayoutWrapper do
                       session: PhoenixKitWeb.CSP.nested_session(widget.session)
                     )}
                   <% end %>
-                  <%= if @socket && bell_user && PhoenixKit.Notifications.enabled?() do %>
+                  <%= if @socket && bell_user && PhoenixKit.Notifications.shown?() do %>
                     {Phoenix.Component.live_render(@socket, PhoenixKitWeb.Live.NotificationsBell,
                       id: bell_id(assigns[:current_locale_base]),
                       sticky: true,
@@ -1605,7 +1607,7 @@ defmodule PhoenixKitWeb.Components.LayoutWrapper do
         <.live_title default={
           if(default_tab != "",
             do: default_tab,
-            else: "#{assigns[:project_title] || PhoenixKit.Settings.get_project_title()} Admin"
+            else: "#{assigns[:project_title] || PhoenixKit.Settings.get_project_title_cached()} Admin"
           )
         }>
           {assigns[:page_title] || "Admin"}

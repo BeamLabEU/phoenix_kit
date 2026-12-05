@@ -737,14 +737,40 @@ defmodule PhoenixKitWeb.Users.Auth do
 
   Returns `{:redirect, redirected_socket}` if authenticated (caller should halt),
   or `:cont` if not authenticated (caller should proceed with normal mount).
+
+  Pass the mount's `params` and `session`: a signed-in visitor who lands on
+  (or refreshes) a sign-in page goes where that page was opened for — its
+  `?return_to=`, then the session's `user_return_to`, the same precedence as
+  `log_in_user/3` — and only then to the start page / `after_login_path`
+  default. Each candidate is resolved by `Routes.post_auth_path/2`, so only a
+  local path that is not itself a sign-in page is ever used.
   """
-  def maybe_redirect_authenticated(socket) do
+  def maybe_redirect_authenticated(socket, params \\ %{}, session \\ %{}) do
     if Scope.authenticated?(socket.assigns[:phoenix_kit_current_scope]) do
-      {:redirect, Phoenix.LiveView.redirect(socket, to: signed_in_path(socket))}
+      {:redirect,
+       Phoenix.LiveView.redirect(socket,
+         to: signed_in_path(socket, return_to_candidates(params, session))
+       )}
     else
       :cont
     end
   end
+
+  # Where a sign-in page was opened for: its `?return_to=` and the session's
+  # `user_return_to`. Unvalidated here on purpose: `signed_in_path/2` hands
+  # them to `Routes.post_auth_path/2`, the one guard.
+  defp return_to_candidates(params, session) do
+    [map_value(params, "return_to"), map_value(session, "user_return_to")]
+  end
+
+  defp map_value(map, key) when is_map(map) do
+    case Map.get(map, key) do
+      value when is_binary(value) -> value
+      _ -> nil
+    end
+  end
+
+  defp map_value(_other, _key), do: nil
 
   @doc """
   Handles mounting and authenticating the phoenix_kit_current_user in LiveViews.
@@ -953,21 +979,27 @@ defmodule PhoenixKitWeb.Users.Auth do
     require_scope(:authenticated, socket, socket.assigns.phoenix_kit_current_scope)
   end
 
-  defp mount_hook(:phoenix_kit_redirect_if_user_is_authenticated, _params, session, socket) do
+  defp mount_hook(:phoenix_kit_redirect_if_user_is_authenticated, params, session, socket) do
     socket = mount_phoenix_kit_current_user(socket, session)
 
     if socket.assigns.phoenix_kit_current_user do
-      {:halt, Phoenix.LiveView.redirect(socket, to: signed_in_path(socket))}
+      {:halt,
+       Phoenix.LiveView.redirect(socket,
+         to: signed_in_path(socket, return_to_candidates(params, session))
+       )}
     else
       {:cont, socket}
     end
   end
 
-  defp mount_hook(:phoenix_kit_redirect_if_authenticated_scope, _params, session, socket) do
+  defp mount_hook(:phoenix_kit_redirect_if_authenticated_scope, params, session, socket) do
     socket = mount_phoenix_kit_current_scope(socket, session)
 
     if Scope.authenticated?(socket.assigns.phoenix_kit_current_scope) do
-      {:halt, Phoenix.LiveView.redirect(socket, to: signed_in_path(socket))}
+      {:halt,
+       Phoenix.LiveView.redirect(socket,
+         to: signed_in_path(socket, return_to_candidates(params, session))
+       )}
     else
       socket = attach_locale_hook(socket)
       {:cont, socket}
@@ -3234,11 +3266,22 @@ defmodule PhoenixKitWeb.Users.Auth do
 
   @doc """
   Used for routes that require the user to not be authenticated.
+
+  A signed-in visitor goes where the page was opened for (`?return_to=`, then
+  the session's `user_return_to`), resolved by `Routes.post_auth_path/2`, else
+  to the usual signed-in landing.
   """
   def redirect_if_user_is_authenticated(conn, _opts) do
     if conn.assigns[:phoenix_kit_current_user] do
+      conn = fetch_query_params(conn)
+
+      candidates =
+        return_to_candidates(conn.query_params, %{
+          "user_return_to" => get_session(conn, :user_return_to)
+        })
+
       conn
-      |> redirect(to: signed_in_path(conn))
+      |> redirect(to: signed_in_path(conn, candidates))
       |> halt()
     else
       conn
@@ -3589,8 +3632,13 @@ defmodule PhoenixKitWeb.Users.Auth do
   # `safe_destination/2`: its anonymous terminal is `/users/log-in`, whose
   # on_mount hooks bounce an authenticated visitor right back through here, so
   # a blind `"/"` here would undo the guarantee one hop later.
-  defp signed_in_path(source) do
-    Routes.post_auth_path(start_page_candidates(source.assigns[:phoenix_kit_current_user]),
+  #
+  # `return_to` candidates (where the page was opened for) go before the start
+  # page, as in `log_in_user/3`: the page the person was actually trying to
+  # reach beats a standing preference.
+  defp signed_in_path(source, return_to_candidates) do
+    Routes.post_auth_path(
+      return_to_candidates ++ start_page_candidates(source.assigns[:phoenix_kit_current_user]),
       context: source,
       scope: source_scope(source)
     )

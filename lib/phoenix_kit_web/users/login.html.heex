@@ -28,7 +28,8 @@
     </div>
     <.link
       :if={@magic_link_enabled}
-      navigate={Routes.path("/users/magic-link") <> Routes.return_to_query(@return_to)}
+      id="login-magic-link"
+      navigate={EmailCarry.path("/users/magic-link", @return_to, @carried_email)}
       class="btn btn-outline w-full gap-2"
     >
       <PhoenixKitWeb.Components.Core.Icons.icon_email class="w-5 h-5" />
@@ -68,6 +69,8 @@
         value={@form.params["email_or_username"] || ""}
         autocomplete={if @passkey_enabled, do: "username webauthn", else: "username"}
         required
+        phx-change="email_typed"
+        phx-debounce="300"
       >
         <:icon>
           <PhoenixKitWeb.Components.Core.Icons.icon_user_profile class="h-[1em] w-[1em] opacity-50" />
@@ -128,7 +131,8 @@
     <div class="text-center mt-3 text-sm">
       <span>{gettext("New to %{project_title}?", project_title: @project_title)}</span>
       <.link
-        navigate={Routes.path("/users/register") <> Routes.return_to_query(@return_to)}
+        id="login-register"
+        navigate={EmailCarry.path("/users/register", @return_to, @carried_email)}
         class="font-semibold text-primary hover:underline"
       >
         {gettext("Create an account")}

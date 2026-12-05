@@ -45,7 +45,7 @@ const PUBLIC = `LibraryLoadNotice CookieConsent FlashAutoDismiss TimezoneOffset 
   MaintenanceCountdown PkShiftEnter PkUrlMirror PhoenixKitUrlState PkCheckboxIndeterminate PkDateInput
   PkChartCrosshair ViewportPopover Leaf FrescoViewer FrescoCanvas TesseraLayer EtcherLayer
   MentionInput UploadStats UploadGuard PkUploadEdit FormDraft AudioRecorder PasskeySignIn PasskeyRegister Turnstile PkFitHeight
-  PkResizable`.split(/\s+/);
+  PkResizable MagicLinkWait`.split(/\s+/);
 
 const ADMIN = `SortableGrid MediaImageZoom MarkdownEditor InstantViewer ViewerKeydown ViewerPaneFit
   MediaViewerDialog PkHashHighlight BulkSelectScope TableLocalSearch AdminSidebarScroll PkDialogDraft
@@ -79,7 +79,7 @@ const plain = (v) => JSON.parse(JSON.stringify(v));
 // ── The inventory ──────────────────────────────────────────────────────────
 
 test("the two lists are disjoint and together are the 82 hooks the bundle has", () => {
-  assert.equal(PUBLIC.length, 42);
+  assert.equal(PUBLIC.length, 43);
   assert.equal(ADMIN.length, 42);
   assert.deepEqual(PUBLIC.filter((n) => ADMIN.includes(n)), []);
 });
@@ -268,8 +268,14 @@ test("a size budget keeps the public file public", () => {
   // PR #1084-#1087 review fixes. Together with Auto pagination that is
   // ~435 300 B, so 428 KiB = 438 272 B leaves ~3.0 KB).
   // The later review rounds used that up: 438 148 B with Auto's low-grid
-  // fallback, ~0.1 KB left. The next addition to the public file decides here.
-  assert.ok(publicBytes < 428 * 1024, "phoenix_kit.js is " + publicBytes + " bytes");
+  // fallback, ~0.1 KB left.
+  // -> 429 (`data-pk-keep-escape`, ~0.5 KB: Escape in the media picker's
+  // "Enter a media ID" field closes that form, not the dialog. 429 KiB =
+  // 439 296 B leaves ~0.6 KB).
+  // -> 430 (MagicLinkWait, ~0.6 KB with its notes: the magic-link sign-in
+  // page reloads once on reconnect to pick up a session set while it was
+  // away; a public page. 430 KiB = 440 320 B leaves ~0.9 KB).
+  assert.ok(publicBytes < 430 * 1024, "phoenix_kit.js is " + publicBytes + " bytes");
   assert.ok(adminBytes > publicBytes / 2, "the admin file is where the weight went");
 });
 

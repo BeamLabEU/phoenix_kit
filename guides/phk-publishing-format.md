@@ -67,7 +67,9 @@ This means you can drop components alongside text:
 ```markdown
 You can mix **bold text** and inline components:
 
-<CTA primary="true" action="/signup">Start Free Trial</CTA>
+<CTA style="primary" action="/signup">Start Free Trial</CTA>
+
+<CTA style="banner" title="Ready to try it?" action="/signup">Start Free Trial</CTA>
 
 - Bullet one
 - Bullet two
@@ -81,7 +83,7 @@ You can mix **bold text** and inline components:
 | `<Hero variant="split-image|centered|minimal"> … </Hero>` | A layout block that can wrap `<Headline>`, `<Subheadline>`, `<CTA />`, `<Image />`. Use sparingly inside Markdown (usually near the top). |
 | `<Headline>…</Headline>` | Renders a hero-style heading. |
 | `<Subheadline>…</Subheadline>` | Medium-sized supporting text. |
-| `<CTA primary="true|false" action="/path-or-anchor">Label</CTA>` | Button styled by the admin theme. |
+| `<CTA style="…" size="…" action="/path-or-anchor">Label</CTA>` | Button styled by the site theme. `style`: `outline` (default), `primary`, `secondary`, `accent`, `soft`, `link` (looks like a link) or `banner` (a full-width rounded panel with an optional `title="…"` heading line and a primary button); an unknown value is `outline`. `size`: `sm`, `md` (default) or `lg`. `primary="true"` is the older spelling of `style="primary"` (`style` wins). An empty or `#` `action` renders a button that goes nowhere. The values are listed by `CTA.styles/0` and `CTA.sizes/0`. |
 | `<Video …>Caption</Video>` | Responsive YouTube embeds. Provide either `video_id="dQw4w9WgXcQ"` or a `url="https://youtu.be/dQw4w9WgXcQ"`. Optional attributes: `autoplay`, `muted`, `controls`, `loop`, `start` (seconds), and `ratio` (`16:9`, `4:3`, `1:1`, `21:9`). Use the component body (or `caption="..."` when self-closing) to show a caption. |
 
 Additional components can be introduced by adding Phoenix components under `lib/modules/publishing/components/` and registering them in the PageBuilder renderer.
