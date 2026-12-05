@@ -259,16 +259,30 @@ along when the link is opened in another tab:
    `log_in_user/3` really put a new session token (a refused account tells
    nobody), calls `MagicLink.broadcast_redeemed/2` on that request's topic with
    the sanitized `return_to`. The PubSub manager is cluster-wide.
-3. The page reloads itself with `&redeemed=1` — a full page load, so the
-   browser's cookie is read. Same browser: the visitor is signed in and the
-   rule above sends them on to `return_to`. Another device or browser: no
-   session exists there and none is made; the page says "You signed in on
-   another device or browser" and offers a new link.
+3. The page reloads itself — a full page load, so the browser's cookie is
+   read — with a new handle that the server marks "used" (stage 1; only the
+   server mints one, so no flag typed into the address can claim it). Same
+   browser: the visitor is signed in and the rule above sends them on to
+   `return_to`. No session yet: the other tab's `Set-Cookie` may not have
+   landed, so the page waits 1.5 s and reloads once more (stage 2). Still no
+   session: the link was opened on another device or browser; none is made
+   here, and the page says "You signed in on another device or browser" and
+   offers a new link.
+4. A tab that was disconnected when the link was used (a phone put the
+   browser in the background) missed the message. Its waiting notice carries
+   the public `MagicLinkWait` hook, which reloads the page once when the
+   LiveView reconnects: the full page load carries any session cookie the
+   link set in this browser. A link opened on another device leaves such a
+   tab waiting until the link expires. Deliberately: the page never asks the
+   database whether its request was used, because the handle sits in the
+   address bar (history, screenshots) and "was it used?" answered to whoever
+   holds it would tell them the address has an account.
 
 A new request revokes the older links, so only the latest request's page is
 told. The waiting state ends when the link expires
-(`magic_link_for_login_expiry_minutes`), and a handle that does not decrypt is
-ignored. Tests: `test/integration/phoenix_kit_web/users/magic_link_follow_test.exs`.
+(`magic_link_for_login_expiry_minutes`; a lifetime of 0 or less, or a clock
+that jumped, ends it at once instead of crashing), and a handle that does not
+decrypt is ignored. Tests: `test/integration/phoenix_kit_web/users/magic_link_follow_test.exs`.
 
 ## Email confirmation
 

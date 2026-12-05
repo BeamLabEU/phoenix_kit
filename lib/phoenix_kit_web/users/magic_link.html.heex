@@ -59,7 +59,14 @@
     </fieldset>
   </.form>
 
-  <div :if={@sent} class="alert alert-success mt-4">
+  <%!-- `MagicLinkWait`: reloads the page once when the LiveView reconnects,
+       so a tab that was away when the link was used picks up its session. --%>
+  <div
+    :if={@sent}
+    id="magic-link-waiting"
+    phx-hook="MagicLinkWait"
+    class="alert alert-success mt-4"
+  >
     <PhoenixKitWeb.Components.Core.Icons.icon_check_circle_filled class="stroke-current shrink-0 h-6 w-6" />
     <div>
       <h3 class="font-bold">{gettext("Magic link sent!")}</h3>

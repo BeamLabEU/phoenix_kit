@@ -96,6 +96,22 @@ defmodule PhoenixKitWeb.Users.MagicLinkFollowTest do
     Phoenix.Token.encrypt(@endpoint, @request_salt, %{"r" => request_id, "at" => issued_at})
   end
 
+  defp stage(path) do
+    {:ok, payload} = Phoenix.Token.decrypt(@endpoint, @request_salt, query(path)["request"])
+    payload["s"]
+  end
+
+  # The page's second look after the link was used (the timer it sets on the
+  # first): sent by hand rather than waited for.
+  defp recheck(lv, path) do
+    {:ok, %{"r" => request_id}} =
+      Phoenix.Token.decrypt(@endpoint, @request_salt, query(path)["request"])
+
+    send(lv.pid, {:magic_link_recheck, request_id})
+    {to, _flash} = assert_redirect(lv)
+    to
+  end
+
   describe "the waiting tab follows the link" do
     test "opened in the same browser: the tab lands on return_to with that browser's session",
          %{conn: conn} do
@@ -112,11 +128,14 @@ defmodule PhoenixKitWeb.Users.MagicLinkFollowTest do
       tab_b = get(fresh_conn(), emailed_link_path(user.email))
       assert redirected_to(tab_b) == "/checkout"
 
-      # Tab A is told and reloads itself, as a full page load.
+      # Tab A is told and reloads itself, as a full page load, with a handle
+      # the server marked "used" (no `redeemed` flag anyone could type).
       {to, _flash} = assert_redirect(lv)
 
-      assert %{"return_to" => "/checkout", "request" => ^handle, "redeemed" => "1"} =
-               query(to)
+      assert %{"return_to" => "/checkout", "request" => used} = query(to)
+      refute used == handle
+      refute Map.has_key?(query(to), "redeemed")
+      assert stage(to) == 1
 
       # Same browser = the session cookie tab B received. The reload sends
       # the visitor on to return_to.
@@ -133,14 +152,90 @@ defmodule PhoenixKitWeb.Users.MagicLinkFollowTest do
       _other_device = get(fresh_conn(), emailed_link_path(user.email))
       {to, _flash} = assert_redirect(lv)
 
-      # This browser never got a cookie: the reload renders the page, signed out.
-      tab_a = get(conn, to)
+      # This browser never got a cookie. The first look does not conclude yet:
+      # the other tab's cookie may still be on its way.
+      {:ok, first_look, html} = live(conn, to)
+      refute html =~ "You signed in on another device or browser."
+      assert html =~ "Magic link sent!"
+
+      # The second look, a moment later, still finds no session.
+      again = recheck(first_look, to)
+      assert %{"return_to" => "/checkout"} = query(again)
+      assert stage(again) == 2
+
+      tab_a = get(conn, again)
       assert html_response(tab_a, 200) =~ "You signed in on another device or browser."
       refute get_session(tab_a, :user_token)
 
-      {:ok, _lv, html} = live(conn, to)
+      {:ok, _lv, html} = live(conn, again)
       assert html =~ "You signed in on another device or browser."
       refute html =~ "Magic link sent!"
+    end
+
+    test "the second look sets its own timer, and a cookie that landed by then wins",
+         %{conn: conn} do
+      user = confirmed_user()
+      {:ok, lv, _html} = live(conn, magic_link_page("/checkout"))
+      request_link(lv, user.email)
+
+      # The other tab's response is "slow": its cookie is not in this browser
+      # when the waiting tab first reloads.
+      tab_b = get(fresh_conn(), emailed_link_path(user.email))
+      {to, _flash} = assert_redirect(lv)
+      {:ok, first_look, _html} = live(conn, to)
+
+      # The timer fires on its own (1.5 s).
+      {again, _flash} = assert_redirect(first_look, 3_000)
+      assert stage(again) == 2
+
+      # By now the cookie has landed: the reload signs the tab in and sends it on.
+      same_browser = tab_b |> recycle() |> with_peer(unique_ip())
+      assert {:error, {:redirect, %{to: "/checkout"}}} = live(same_browser, again)
+    end
+
+    test "a tab that was away (reconnected) reloads on its own and picks up the session",
+         %{conn: conn} do
+      user = confirmed_user()
+      {:ok, lv, _html} = live(conn, magic_link_page("/checkout"))
+      patched = request_link(lv, user.email)
+
+      # The waiting notice carries the hook that reloads it after a reconnect.
+      assert has_element?(lv, "#magic-link-waiting[phx-hook=MagicLinkWait]")
+
+      # The link is used while the tab is disconnected (its message is lost;
+      # this test does not wait for it).
+      tab_b = get(fresh_conn(), emailed_link_path(user.email))
+
+      # Back, the hook reloads the page at its own address: the browser's
+      # cookie signs it in.
+      same_browser = tab_b |> recycle() |> with_peer(unique_ip())
+      assert {:error, {:redirect, %{to: "/checkout"}}} = live(same_browser, patched)
+    end
+
+    test "a reloaded handle with &redeemed=1 typed into it still waits", %{conn: conn} do
+      path =
+        magic_link_page(nil) <>
+          "?request=" <>
+          handle(Ecto.UUID.generate(), System.system_time(:second)) <> "&redeemed=1"
+
+      {:ok, _lv, html} = live(conn, path)
+      assert html =~ "Magic link sent!"
+      refute html =~ "You signed in on another device or browser."
+    end
+
+    test "a link lifetime of 0 or less does not crash the page", %{conn: conn} do
+      previous = Application.get_env(:phoenix_kit, :magic_link_for_login_expiry_minutes)
+      Application.put_env(:phoenix_kit, :magic_link_for_login_expiry_minutes, -1)
+
+      on_exit(fn ->
+        if previous,
+          do: Application.put_env(:phoenix_kit, :magic_link_for_login_expiry_minutes, previous),
+          else: Application.delete_env(:phoenix_kit, :magic_link_for_login_expiry_minutes)
+      end)
+
+      {:ok, lv, _html} = live(conn, magic_link_page(nil))
+      request_link(lv, confirmed_user().email)
+      assert render(lv) =~ "The link has expired."
     end
 
     test "a reloaded tab waits again for its request", %{conn: conn} do
@@ -154,7 +249,7 @@ defmodule PhoenixKitWeb.Users.MagicLinkFollowTest do
 
       _ = get(fresh_conn(), emailed_link_path(user.email))
       {to, _flash} = assert_redirect(reloaded)
-      assert %{"redeemed" => "1"} = query(to)
+      assert stage(to) == 1
     end
 
     test "only the matching request is told", %{conn: conn} do

@@ -1981,6 +1981,25 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
   };
 
   // ---------------------------------------------------------------------------
+  // MagicLinkWait Hook
+  // ---------------------------------------------------------------------------
+  //
+  // The magic-link page's waiting notice (`PhoenixKitWeb.Users.MagicLink`).
+  // A tab disconnected when the link was used missed the message; on
+  // reconnect it reloads once, a full page load carrying any session cookie
+  // the link set in this browser.
+  // ---------------------------------------------------------------------------
+
+  window.PhoenixKitHooks.MagicLinkWait = {
+    mounted() {},
+    reconnected() {
+      if (this._reloading) return;
+      this._reloading = true;
+      window.location.reload();
+    }
+  };
+
+  // ---------------------------------------------------------------------------
   // TimezoneDetector Hook
   // ---------------------------------------------------------------------------
   //
