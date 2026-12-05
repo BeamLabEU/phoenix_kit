@@ -102,6 +102,14 @@ defmodule PhoenixKitWeb.Components.MediaViewerCloseGuardTest do
       assert LazyHTML.attribute(dialog, "phx-hook") == ["MediaViewerDialog"]
     end
 
+    test "names its close event, for a host dialog that relays a grouped cancel to it" do
+      dialog = query(lightbox(), "dialog#lb")
+
+      # PkDialog closes a stacked child it cannot tell the server about
+      # without the event, and the hook's `updated()` then re-opens it.
+      assert LazyHTML.attribute(dialog, "data-close-event") == ["close_viewer"]
+    end
+
     test "the backdrop is a way out" do
       assert lightbox() |> query(".modal-backdrop[data-pk-leaves=backdrop]") |> Enum.count() == 1
     end

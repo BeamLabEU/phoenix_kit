@@ -3,6 +3,7 @@
   class="modal lg:portrait:items-start"
   phx-hook="MediaViewerDialog"
   phx-target={@myself}
+  data-close-event="close_viewer"
   data-close-guard="ask"
   data-viewer-file={@current_uuid}
   aria-labelledby={"#{@id}-title"}

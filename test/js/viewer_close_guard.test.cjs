@@ -1191,6 +1191,25 @@ test("lightbox, nothing typed: Escape and arrows as before", () => {
   assert.deepEqual(l.pushed, [["viewer_keydown", "Escape"], ["viewer_keydown", "ArrowLeft"]]);
 });
 
+test("lightbox: its own cancel stamps the close, so a host dialog hearing the same grouped cancel does not push it again", () => {
+  const p = boot();
+  const l = lightbox(p);
+  l.cancel();
+  assert.deepEqual(l.pushed, [["viewer_keydown", "Escape"]]);
+  assert.ok(l.viewer._pkStackClosePushedAt, "stamped for the host PkDialog");
+});
+
+test("lightbox: a cancel that brings the question up closes nothing and stamps nothing", () => {
+  const p = boot();
+  const l = lightbox(p);
+  type(p, l.comment, "draft");
+  blur(p);
+  l.cancel();
+  assert.equal(l.ask.modal, true);
+  assert.deepEqual(l.pushed, []);
+  assert.ok(!l.viewer._pkStackClosePushedAt, "a host dialog must still be able to relay the close");
+});
+
 test("lightbox: Escape from the comment box asks; Leave closes", () => {
   const p = boot();
   const l = lightbox(p);

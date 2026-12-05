@@ -23,6 +23,16 @@ defmodule PhoenixKitWeb.Components.MediaBrowser.RemovalModalTest do
     render_component(&RemovalModal.removal_modal/1, id: "mb", myself: "mb", pending: pending)
   end
 
+  test "names its close event and token, for a host dialog that relays a close request to it" do
+    modal =
+      :trash |> render_modal(0) |> LazyHTML.from_fragment() |> LazyHTML.query("#mb-removal-modal")
+
+    # Without them a host PkDialog only hides the popover, and the next patch
+    # shows it again.
+    assert LazyHTML.attribute(modal, "data-close-event") == ["removal_cancel"]
+    assert LazyHTML.attribute(modal, "phx-value-token") == ["test-token"]
+  end
+
   for kind <- [:trash, :delete] do
     test "#{kind}: folder contents do not turn a folder-only action into a mixed selection" do
       html = render_modal(unquote(kind), 0)

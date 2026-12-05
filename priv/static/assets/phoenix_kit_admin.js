@@ -2176,6 +2176,10 @@
         const guard = window.__pkViewerGuard;
         if (guard && e.cancelable !== false &&
             (guard.asking(self.el) || guard.stopEscape(self.el, close))) return;
+        // A host PkDialog this lightbox opened inside may hear the same
+        // grouped cancel after us: the stamp tells it the close has gone out,
+        // so it does not push `data-close-event` a second time.
+        self.el._pkStackClosePushedAt = Date.now();
         close();
       };
 

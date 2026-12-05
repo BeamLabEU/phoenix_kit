@@ -5,7 +5,9 @@ defmodule PhoenixKitWeb.Components.MediaBrowser.RemovalModal do
   # being removed. A server dialog — the browser holds the pending action in
   # its assigns — drawn in the top layer (`popover`) so that it sits above an
   # open viewer, and closed by Escape (the `RemovalModal` hook) without
-  # closing what is under it.
+  # closing what is under it. `data-close-event` + `phx-value-token`: a host
+  # PkDialog that relays a close request to it (a grouped cancel) pushes
+  # `removal_cancel`, or the hook's `updated()` would show it again.
   use PhoenixKitWeb, :html
 
   attr :id, :string, required: true
@@ -31,6 +33,8 @@ defmodule PhoenixKitWeb.Components.MediaBrowser.RemovalModal do
       aria-labelledby={"#{@id}-removal-title"}
       phx-hook="RemovalModal"
       phx-target={@myself}
+      data-close-event="removal_cancel"
+      phx-value-token={@pending.token}
       data-removal-state={@state}
       data-token={@pending.token}
     >
