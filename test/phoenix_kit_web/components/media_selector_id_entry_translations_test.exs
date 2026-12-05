@@ -21,7 +21,8 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorIdEntryTranslationsTest do
     "No file with that ID",
     "That file is not an image.",
     "That file is not a video.",
-    "That file is not an audio file."
+    "That file is not an audio file.",
+    "That file is not the right type."
   ]
   @locales ~w(de es et fr it pl ru uk zh)
   @root Path.expand("../../..", __DIR__)

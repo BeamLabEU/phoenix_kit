@@ -278,7 +278,7 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorIdEntryTest do
 
     reveal(view)
     enter(view, "nope")
-    view |> element(~s(#{@form} button[phx-click="close_id_entry"])) |> render_click()
+    view |> element("#picker-id-entry-cancel") |> render_click()
     refute has_element?(view, @form)
 
     # Reopened, it starts clean.
@@ -291,6 +291,29 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorIdEntryTest do
     refute_receive :closed, 100
     refute_receive {:picked, _}, 50
     assert has_element?(view, ~s(button[phx-click="confirm_selection"]))
+  end
+
+  test "Esc and Cancel give focus back to the ⋮ that opened the form",
+       %{conn: conn, scope: scope} do
+    {:ok, view, _html} = open(conn, scope)
+    reveal(view)
+
+    trigger = "#picker-more-menu [data-row-menu-trigger]"
+    assert has_element?(view, trigger)
+
+    html = render(view)
+
+    for selector <- ["#picker-id-entry-input", "#picker-id-entry-cancel"] do
+      [js] =
+        html
+        |> LazyHTML.from_document()
+        |> LazyHTML.query(selector)
+        |> LazyHTML.attribute(if(selector =~ "input", do: "phx-keydown", else: "phx-click"))
+
+      commands = Jason.decode!(js)
+      assert ["push", %{"event" => "close_id_entry"}] = Enum.at(commands, 0)
+      assert ["focus", %{"to" => ^trigger}] = Enum.at(commands, 1)
+    end
   end
 
   test "allow_id_entry={false} hides the option and refuses its events",

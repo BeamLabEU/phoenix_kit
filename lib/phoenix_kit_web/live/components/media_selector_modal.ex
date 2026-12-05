@@ -126,6 +126,7 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
 
   require Logger
 
+  alias Phoenix.LiveView.JS
   alias PhoenixKit.Modules.Storage
   alias PhoenixKit.Modules.Storage.{File, FileInstance, Folder, FolderLink, Libraries, URLSigner}
   alias PhoenixKit.Users.Auth
@@ -617,6 +618,14 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
       _ ->
         false
     end
+  end
+
+  # Closes the "Enter a media ID" form and puts focus back on the ⋮ that
+  # opened it: the form (and the focused field in it) is about to go.
+  defp close_id_entry_js(id, myself) do
+    "close_id_entry"
+    |> JS.push(target: myself)
+    |> JS.focus(to: "##{id}-more-menu [data-row-menu-trigger]")
   end
 
   defp id_entry_available?(assigns),

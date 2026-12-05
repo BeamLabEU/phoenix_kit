@@ -94,7 +94,8 @@
         </div>
         <%!-- Pick a file by its uuid. Esc in the field closes this form, not
              the whole picker (data-pk-keep-escape keeps the key from the
-             dialog; the field's own phx-keydown handles it). --%>
+             dialog; the field's own phx-keydown handles it). Esc and Cancel
+             give focus back to the ⋮ that opened the form. --%>
         <form
           :if={@id_entry_open}
           id={"#{@id}-id-entry-form"}
@@ -121,9 +122,8 @@
               aria-invalid={to_string(@id_entry_error != nil)}
               aria-describedby={@id_entry_error && "#{@id}-id-entry-error"}
               phx-mounted={Phoenix.LiveView.JS.focus()}
-              phx-keydown="close_id_entry"
+              phx-keydown={close_id_entry_js(@id, @myself)}
               phx-key="Escape"
-              phx-target={@myself}
               data-pk-keep-escape
             />
             <button type="submit" class="btn btn-primary btn-sm" phx-disable-with={gettext("Use")}>
@@ -131,8 +131,8 @@
             </button>
             <button
               type="button"
-              phx-click="close_id_entry"
-              phx-target={@myself}
+              id={"#{@id}-id-entry-cancel"}
+              phx-click={close_id_entry_js(@id, @myself)}
               class="btn btn-ghost btn-sm"
             >
               {gettext("Cancel")}
