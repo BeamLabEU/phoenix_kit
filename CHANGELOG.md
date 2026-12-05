@@ -4,7 +4,8 @@ No migration. On upgrade: update `phoenix_kit_emails` to 0.10.2 or later togethe
 release (`mix deps.update phoenix_kit phoenix_kit_emails`). It sends its SQS polling through
 `PhoenixKit.AWS.Request`, and an SES connection can now be saved in regions where ExAws has no SQS
 endpoint, where an older emails poller raises. `mix deps.update leaf fresco etcher tessera` now moves those
-libraries on their own; their requirements are open to the end of 0.x. A link to
+libraries on their own; their requirements are open to the end of 0.x. Leaf now needs 0.14 or later:
+a host locked on an older Leaf updates it together with this release (`mix deps.update leaf`). A link to
 `/admin/settings` now opens the Settings overview, not General.
 
 ### Added
@@ -97,7 +98,7 @@ libraries on their own; their requirements are open to the end of 0.x. A link to
   the overview is gated by the same rule that shows the entry. `Auth.settings_landing_path/1`,
   which sent a visitor refused General to another settings page, is gone with the case it handled.
 - **Leaf, Fresco, Etcher and Tessera are open to the end of 0.x (#1077, #1083):** leaf
-  `>= 0.13.7 and < 1.0.0` (older lines still admitted), fresco `>= 0.17.1`, tessera `>= 0.3.13`,
+  `~> 0.14` (0.14.0 and later; the 0.4–0.13 lines are no longer admitted), fresco `>= 0.17.1`, tessera `>= 0.3.13`,
   etcher `>= 0.29.4`, each `< 1.0.0`. A new release reaches a host through `mix deps.update`
   alone; the floors still move by hand when a fix must reach every host.
 - **Membership of an organization through `users.organization_uuid` is authorized (#1078).**

@@ -197,23 +197,15 @@ defmodule PhoenixKit.MixProject do
       # phoenix_kit.js looks up `window.LeafHooks.Leaf` (the browser half is
       # the host's own copy of the installed package, see
       # `PhoenixKit.Install.ViewerLibraries`), and core's markup passes the
-      # documented attributes. 0.9 added tag previews and `media_url`; 0.10
-      # sanitizes what it renders; 0.11 `notify` and `autofocus`; 0.12
-      # `mentions`; 0.13 the minimal input (`chrome: :minimal`).
+      # documented attributes.
       #
-      # The FLOOR still moves by hand, when a fix must reach every host: a host
-      # with an older Leaf locked keeps it through `mix deps.update phoenix_kit`
-      # otherwise. Within 0.13 it is 0.13.7: Bold/Italic toggle off again in
-      # hybrid mode (and keep the selection), footnotes and reference-style
-      # links survive visual/hybrid unchanged, fullscreen survives a LiveView
-      # patch, and `mark_saved` can name the text that was saved (0.13.6 was
-      # never published). Below it: 0.13.5, the stylesheet leaf.js adds
-      # carries the page's CSP nonce; 0.13.3, Telegram Desktop pastes keep
-      # their lists. The older lines stay admitted, each with a PATCH segment
-      # (`~> 0.5` would mean `< 1.0.0` and swallow the rest), so a host locked
-      # on one is not forced up by a core update.
-      {:leaf,
-       "~> 0.4.1 or ~> 0.5.0 or ~> 0.6.0 or ~> 0.7.0 or ~> 0.8.0 or ~> 0.9.0 or ~> 0.10.0 or ~> 0.11.0 or ~> 0.12.0 or >= 0.13.7 and < 1.0.0"},
+      # `~> 0.14` is `>= 0.14.0 and < 1.0.0` (two segments lock only the
+      # major). The FLOOR moves by hand, when a fix must reach every host: a
+      # host with an older Leaf locked keeps it through
+      # `mix deps.update phoenix_kit` otherwise. Never write it with three
+      # segments (`~> 0.14.1` would stop at 0.15.0); for a patch floor use
+      # `">= 0.14.N and < 1.0.0"`.
+      {:leaf, "~> 0.14"},
 
       # Markdown → HTML (comrak). Declared here in core so every module shares
       # one resolved version instead of each pulling its own and risking
