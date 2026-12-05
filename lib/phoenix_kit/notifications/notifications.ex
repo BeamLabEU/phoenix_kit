@@ -1045,7 +1045,8 @@ defmodule PhoenixKit.Notifications do
   """
   @spec shown?() :: boolean()
   def shown? do
-    Settings.get_setting_cached("notifications_enabled", "true") != "false"
+    # The same off values as `enabled?/0`, a stored boolean included.
+    Settings.get_setting_cached("notifications_enabled", "true") not in ["false", false]
   rescue
     _ -> true
   end
