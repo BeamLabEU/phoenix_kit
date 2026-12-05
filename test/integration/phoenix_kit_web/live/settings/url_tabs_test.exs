@@ -15,7 +15,7 @@ defmodule PhoenixKitWeb.Live.Settings.UrlTabsTest do
 
   # {page, a tab that is not the default}
   @pages [
-    {"/admin/settings", "datetime"},
+    {"/admin/settings/general", "datetime"},
     {"/admin/settings/users", "sessions"},
     {"/admin/settings/authorization", "methods"},
     {"/admin/settings/organization", "bank"},

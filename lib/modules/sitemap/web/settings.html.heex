@@ -526,7 +526,11 @@
                       readonly
                     />
                     <.link
-                      navigate={Routes.path("/admin/settings", locale: @current_locale)}
+                      navigate={
+                        Routes.path("/admin/settings/general?tab=address",
+                          locale: @current_locale
+                        )
+                      }
                       class="btn btn-outline btn-sm"
                       title={gettext("Edit in Settings")}
                     >

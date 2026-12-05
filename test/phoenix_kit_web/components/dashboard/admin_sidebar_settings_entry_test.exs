@@ -1,17 +1,18 @@
-defmodule PhoenixKitWeb.Components.Dashboard.AdminSidebarSettingsRedirectTest do
+defmodule PhoenixKitWeb.Components.Dashboard.AdminSidebarSettingsEntryTest do
   @moduledoc """
-  Unit tests for issue #842: the Settings sidebar entry must land the
-  visitor on a subtab they can actually open.
+  Where the Settings sidebar entry leads (issue #842).
 
   `AdminTabs.settings_visible?/1` shows the Settings entry to any scope
-  holding the core `"settings"` permission, `"media"`,
-  `"integrations_system"`, OR any feature module's settings-subtab
+  holding the core `"settings"` permission, `"media.manage"`,
+  `"integrations_system"`, `"api"`, OR any feature module's settings-subtab
   permission — `PhoenixKit.Modules.Sitemap` is a real, already-registered
-  example, contributing a subtab under `:admin_settings` gated on
-  `"sitemap"` (`lib/modules/sitemap/sitemap.ex`). Until this fix the entry's
-  link pointed unconditionally at `/admin/settings` (General), gated on
-  `"settings"` alone — a role holding only `"sitemap"` saw the entry, clicked
-  it, and bounced.
+  example, contributing a subtab under `:admin_settings` gated on `"sitemap"`
+  (`lib/modules/sitemap/sitemap.ex`). The entry used to lead to General, gated
+  on `"settings"` alone, so a role holding only `"sitemap"` saw the entry,
+  clicked it, and bounced; then it led to the first subtab the viewer could
+  open. It now leads to the Settings overview for everyone, which lists the
+  sections a viewer can open and is gated by `settings_visible?/1` itself
+  (`PhoenixKit.Dashboard.AdminSettingsEntryTest`).
 
   DB-free, following the pattern in `AdminSidebarReachabilityTest`: scopes are
   literal `%Scope{}` structs, and the tab set is `AdminTabs.settings_tabs/0`
@@ -64,7 +65,7 @@ defmodule PhoenixKitWeb.Components.Dashboard.AdminSidebarSettingsRedirectTest do
     )
   end
 
-  defp render_settings_entry(scope, current_path \\ "/admin/nowhere", extra_tabs \\ []) do
+  defp render_settings_entry(scope, current_path, extra_tabs \\ []) do
     tabs = visible_settings_tabs(scope, extra_tabs) |> TabHelpers.add_active_state(current_path)
     parent = Enum.find(tabs, &(&1.id == :admin_settings))
 
@@ -98,11 +99,12 @@ defmodule PhoenixKitWeb.Components.Dashboard.AdminSidebarSettingsRedirectTest do
       assert AdminTabs.settings_visible?(scope(["sitemap"]))
     end
 
-    test "its link points at the module's subtab, not bare /admin/settings" do
-      html = render_settings_entry(scope(["sitemap"]))
+    test "its link points at the overview, and its own subtab is listed under it" do
+      html = render_settings_entry(scope(["sitemap"]), "/admin/settings")
 
+      assert parent_href(html) =~ ~r{/admin/settings$}
       assert href_exact?(html, "/admin/settings/sitemap")
-      refute href_exact?(html, "/admin/settings")
+      refute href_exact?(html, "/admin/settings/general")
     end
   end
 
@@ -119,47 +121,36 @@ defmodule PhoenixKitWeb.Components.Dashboard.AdminSidebarSettingsRedirectTest do
   end
 
   describe "a role holding the core settings permission" do
-    test "the link still points at General — no regression" do
-      html = render_settings_entry(scope(["settings"]))
-
-      assert href_exact?(html, "/admin/settings")
-    end
-  end
-
-  describe "a role holding settings plus extra module permissions" do
-    test "General (lowest priority) still wins the redirect" do
-      html = render_settings_entry(scope(["settings", "sitemap", "media"]))
-
-      assert href_exact?(html, "/admin/settings")
-    end
-
-    test "a module subtab with a priority below General does not hijack a settings holder's link" do
-      html =
-        render_settings_entry(scope(["settings", "bookings"]), "/admin/nowhere", [
-          low_priority_module_subtab()
-        ])
+    test "the link points at the overview, General is a subtab under it" do
+      html = render_settings_entry(scope(["settings"]), "/admin/settings")
 
       assert parent_href(html) =~ ~r{/admin/settings$}
+      assert href_exact?(html, "/admin/settings/general")
     end
 
-    test "the same low-priority module subtab is the target when General is out of reach" do
-      # `sitemap` keeps the parent entry visible (`settings_visible?/1` reads
-      # module keys from the ModuleRegistry, which knows sitemap but not this
-      # synthetic subtab); the redirect itself is decided among the reachable
-      # subtabs, where bookings (650) sorts before sitemap (931).
-      html =
-        render_settings_entry(scope(["bookings", "sitemap"]), "/admin/nowhere", [
-          low_priority_module_subtab()
-        ])
+    test "the entry is lit on the overview only, not on a section's page" do
+      on_overview = render_settings_entry(scope(["settings"]), "/admin/settings")
+      on_general = render_settings_entry(scope(["settings"]), "/admin/settings/general")
 
-      assert parent_href(html) =~ ~r{/admin/settings/bookings$}
+      assert on_overview =~ ~r{<a href="[^"]*/admin/settings"[^>]*aria-current="page"}
+      refute on_general =~ ~r{<a href="[^"]*/admin/settings"[^>]*aria-current="page"}
+      assert on_general =~ ~r{<a href="[^"]*/admin/settings/general"[^>]*aria-current="page"}
     end
   end
 
-  # Review of #851: the sidebar was the only way into Settings that got the
-  # fix. The rule now lives in one place, and the admin gate uses it to send a
-  # visitor refused General (a section header, a bookmark, a typed URL) to the
-  # subtab the sidebar would have linked.
+  describe "a module subtab that sorts before General" do
+    test "does not take the entry's link from anyone" do
+      for keys <- [["settings", "bookings"], ["bookings", "sitemap"]] do
+        html =
+          render_settings_entry(scope(keys), "/admin/nowhere", [low_priority_module_subtab()])
+
+        assert parent_href(html) =~ ~r{/admin/settings$}, inspect(keys)
+      end
+    end
+  end
+
+  # The rule other parents flagged `redirect_to_first_subtab` still follow
+  # (Settings no longer is one).
   describe "TabHelpers.redirect_target/2 — the one rule" do
     defp subtab(path, priority),
       do: %Tab{id: String.to_atom(path), path: path, priority: priority}
@@ -178,24 +169,6 @@ defmodule PhoenixKitWeb.Components.Dashboard.AdminSidebarSettingsRedirectTest do
 
     test "no subtab, no target" do
       assert TabHelpers.redirect_target(%{path: "/admin/settings"}, []) == nil
-    end
-  end
-
-  describe "Auth.settings_landing_path/1 — where the gate sends a visitor refused General" do
-    alias PhoenixKitWeb.Users.Auth
-
-    test "a sitemap-only visitor goes to the Sitemap settings" do
-      assert Auth.settings_landing_path(visible_settings_tabs(scope(["sitemap"]))) ==
-               "/admin/settings/sitemap"
-    end
-
-    test "a settings holder is never redirected — General is theirs, and the gate refusing it must not loop" do
-      assert Auth.settings_landing_path(visible_settings_tabs(scope(["settings", "sitemap"]))) ==
-               nil
-    end
-
-    test "a visitor with no settings subtab is left to the ordinary refusal" do
-      assert Auth.settings_landing_path(visible_settings_tabs(scope(["users"]))) == nil
     end
   end
 end

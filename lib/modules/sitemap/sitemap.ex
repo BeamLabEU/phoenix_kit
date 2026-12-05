@@ -901,7 +901,27 @@ defmodule PhoenixKit.Modules.Sitemap do
         level: :admin,
         parent: :admin_settings,
         permission: "sitemap",
-        gettext_backend: PhoenixKitWeb.Gettext
+        gettext_backend: PhoenixKitWeb.Gettext,
+        # What the Settings overview shows and finds for this page
+        # (`PhoenixKit.Dashboard.SettingsCatalog`).
+        metadata: %{
+          description: "Configure sitemap generation and scheduling",
+          keywords: "seo xml search engine",
+          search: [
+            %{
+              label: "Sources",
+              tab: "sources",
+              items: ["Router Discovery", "Module Sitemaps", "Static Pages"]
+            },
+            %{
+              label: "Configuration",
+              tab: "configuration",
+              items: ["Browser Display Styling", "Scheduled Generation"]
+            },
+            %{label: "Quick Actions", tab: "actions"},
+            %{label: "Advanced", tab: "advanced", items: ["Custom URLs"]}
+          ]
+        }
       )
     ]
   end

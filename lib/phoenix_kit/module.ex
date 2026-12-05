@@ -82,7 +82,9 @@ defmodule PhoenixKit.Module do
     with expensive config should override this with a cached implementation.
   - `permission_metadata/0` - Permission key, label, icon, description (default: `nil`)
   - `admin_tabs/0` - Admin navigation tabs (default: `[]`)
-  - `settings_tabs/0` - Settings subtabs (default: `[]`)
+  - `settings_tabs/0` - Settings subtabs (default: `[]`). Each is a section of the Settings
+    overview (`/admin/settings`) and of its search; a tab's `metadata` says what the page
+    changes (`PhoenixKit.Dashboard.SettingsCatalog`)
   - `user_dashboard_tabs/0` - User-facing dashboard tabs (default: `[]`)
   - `children/0` - Supervisor child specs (default: `[]`)
   - `route_module/0` - Module providing route macros (default: `nil`)

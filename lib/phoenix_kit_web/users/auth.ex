@@ -58,9 +58,8 @@ defmodule PhoenixKitWeb.Users.Auth do
   alias Phoenix.LiveView
   alias PhoenixKit.Admin.Events
   alias PhoenixKit.Admin.Presence
-  alias PhoenixKit.Dashboard.Registry, as: TabRegistry
+  alias PhoenixKit.Dashboard.AdminTabs
   alias PhoenixKit.Dashboard.Tab
-  alias PhoenixKit.Dashboard.TabHelpers
   alias PhoenixKit.ModuleRegistry
   alias PhoenixKit.Modules.Crawlers
   alias PhoenixKit.Modules.Languages
@@ -83,7 +82,6 @@ defmodule PhoenixKitWeb.Users.Auth do
   alias PhoenixKit.Utils.SessionFingerprint
   alias PhoenixKit.Utils.UserAgent
   alias PhoenixKit.WebsiteAccess.{AllowedAddresses, Gate}
-  alias PhoenixKitWeb.Components.Dashboard.AdminSidebar
   alias PhoenixKitWeb.Plugs.WebsiteAccess, as: AccessPlug
   alias PhoenixKitWeb.Users.MultiSession
 
@@ -2342,6 +2340,9 @@ defmodule PhoenixKitWeb.Users.Auth do
   2. **Personal admin views** — the views in `@personal_admin_views` (your own
      notification inbox / preferences) show a user their OWN data rather than
      granting an administrative capability, so branch 1 is the whole gate.
+     The Settings overview (`/admin/settings`) is named the same way: it lists
+     the settings sections a viewer can open, so it is open to whoever is shown
+     the Settings entry (`PhoenixKit.Dashboard.AdminTabs.settings_visible?/1`).
   3. **Mapped view** — `permission_key_for_admin_view/2` resolved a key:
      * the module behind the key must be enabled
        (`PhoenixKit.Users.Permissions.feature_enabled?/1`) — a disabled module
@@ -2398,6 +2399,9 @@ defmodule PhoenixKitWeb.Users.Auth do
       personal_admin_view?(view_module) ->
         true
 
+      settings_overview_view?(view_module) ->
+        AdminTabs.settings_visible?(scope)
+
       true ->
         admin_view_permission_check(
           scope,
@@ -2409,12 +2413,32 @@ defmodule PhoenixKitWeb.Users.Auth do
   # Enforces module-level permission checks for admin views.
   # Extracted from on_mount(:phoenix_kit_ensure_admin) to reduce complexity.
   defp enforce_admin_view_permission(socket, scope) do
-    if personal_admin_view?(socket.view) do
-      {:cont, socket}
-    else
-      enforce_mapped_admin_view_permission(socket, scope)
+    cond do
+      personal_admin_view?(socket.view) ->
+        {:cont, socket}
+
+      settings_overview_view?(socket.view) ->
+        if AdminTabs.settings_visible?(scope),
+          do: {:cont, socket},
+          else: deny_admin_access(socket, scope)
+
+      true ->
+        enforce_mapped_admin_view_permission(socket, scope)
     end
   end
+
+  # The Settings overview (`/admin/settings`) lists the settings sections a
+  # viewer can open, so no single permission key opens it: it is open to
+  # whoever is shown the Settings entry of the menu
+  # (`AdminTabs.settings_visible?/1`), and a menu entry and its destination
+  # cannot disagree. Each section's own page keeps its own key.
+  #
+  # Like the personal views it has to be named: left out of
+  # `@admin_view_permissions` it would be unmapped, which only a full-access
+  # scope passes.
+  @settings_overview_view PhoenixKitWeb.Live.Settings.Overview
+
+  defp settings_overview_view?(view), do: view == @settings_overview_view
 
   # Admin-chrome views showing a user their OWN data rather than granting an
   # administrative capability. Reaching admin chrome at all already requires
@@ -2498,46 +2522,7 @@ defmodule PhoenixKitWeb.Users.Auth do
         deny_module_disabled(socket, key)
 
       {:denied, _reason} ->
-        case settings_landing_redirect(socket, scope) do
-          nil -> deny_admin_access(socket, scope)
-          path -> {:halt, LiveView.redirect(socket, to: Routes.path(path))}
-        end
-    end
-  end
-
-  # Settings → General (`/admin/settings`) is gated on `"settings"` alone, but
-  # the Settings entry is shown to anyone holding any settings subtab's key
-  # (`AdminTabs.settings_visible?/1`). The sidebar already links such a
-  # visitor to a subtab they can open (#851); every OTHER way here — a
-  # settings page's section header, the Sitemap page's button, a bookmark, a
-  # typed URL — still landed on General and was refused. Send them where the
-  # sidebar would, instead of refusing, and without an error: nothing they
-  # asked for was withheld.
-  defp settings_landing_redirect(
-         %{view: PhoenixKitWeb.Live.Settings, assigns: %{live_action: :index}},
-         scope
-       ) do
-    TabRegistry.get_admin_tabs(scope: scope)
-    |> AdminSidebar.reachable_tabs(scope)
-    |> settings_landing_path()
-  end
-
-  defp settings_landing_redirect(_socket, _scope), do: nil
-
-  @settings_landing "/admin/settings"
-
-  @doc false
-  # Where a visitor refused General should go, from the admin tabs they can
-  # reach: the first settings subtab, by the same rule the sidebar follows
-  # (`TabHelpers.redirect_target/2`). `nil` when there is none — or when that
-  # rule names General itself, which the gate has just refused: redirecting
-  # there would loop.
-  def settings_landing_path(reachable_tabs) do
-    subtabs = TabHelpers.get_subtabs_for(:admin_settings, reachable_tabs)
-
-    case TabHelpers.redirect_target(%{path: @settings_landing}, subtabs) do
-      @settings_landing -> nil
-      path -> path
+        deny_admin_access(socket, scope)
     end
   end
 

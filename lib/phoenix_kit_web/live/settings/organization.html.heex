@@ -574,7 +574,9 @@
             </h2>
             <.link
               navigate={
-                PhoenixKit.Utils.Routes.path("/admin/settings", locale: @current_locale_base)
+                PhoenixKit.Utils.Routes.path("/admin/settings/general?tab=address",
+                  locale: @current_locale_base
+                )
               }
               class="btn btn-sm btn-primary"
             >

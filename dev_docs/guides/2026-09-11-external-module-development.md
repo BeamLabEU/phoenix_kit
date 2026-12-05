@@ -73,6 +73,25 @@ Routes auto-discovered at compile time via `ModuleDiscovery` beam scanning. The 
 1. **Single page** — set `live_view: {Module.Web.IndexLive, :index}` on a tab in `admin_tabs/0` or `settings_tabs/0`. Route auto-generated; dynamic segments (`"hello-world/:id/edit"`) are spliced verbatim, and hidden CRUD pages are tabs with `visible: false`. Tab-only modules: calendar, comments, dashboards, db, locations, posts, staff, user_connections.
 2. **Multi-page** — implement `route_module/0` returning a module with `admin_routes/0` and `admin_locale_routes/0` (admin LiveViews, both variants with distinct `:as`), plus `generate/1` / `public_routes/1` for controllers, forwards and public pages. Route-module-only: ai, entities, publishing, newsletters. Most other modules mix the two (tabs for the admin pages, a route module for public/controller routes); never put `live_view:` on a tab AND declare the same path in the route module.
 
+**Settings tabs and the Settings overview** — a tab from `settings_tabs/0` is a section of Settings: it is in the sidebar, on the overview at `/admin/settings`, in the ▾ of every settings page's header, and found by the overview's search by its label. Nothing more is needed, and the section is described by the `description` of the module's `permission_metadata/0`. To be found by what the page *changes*, say it in the tab's `metadata` (plain data, so it compiles on any core; an older core ignores it):
+
+```elixir
+Tab.new!(
+  id: :admin_settings_bookings, label: "Bookings", path: "bookings",
+  parent: :admin_settings, permission: "bookings", gettext_backend: MyModule.Gettext,
+  metadata: %{
+    description: "Opening hours, slots and reminders",   # one sentence on the overview
+    keywords: "calendar appointments",                   # matched, never shown, not translated
+    search: [
+      %{label: "Opening hours", tab: "hours", items: ["Time zone", "Closed days"]},
+      %{label: "Reminders", path: "bookings/reminders", keywords: "sms email"}
+    ]
+  }
+)
+```
+
+A group is usually a tab of the page: `tab:` is the id the page reads from `?tab=`, `path:` a page of its own (relative to `/admin/settings`, like the tab's path), neither opens the section. Labels, items and the description are msgids of the tab's `gettext_backend`; use the strings the page already shows, so they are translated already. Reference: `PhoenixKit.Dashboard.SettingsCatalog`. Give the settings page `page_section: "Settings"` with `page_section_path: Routes.path("/admin/settings")`, and on a page under it the section as the first crumb, so the header's ▾ lands on the section's name. `general` is core's own path under Settings.
+
 **Profile settings tabs** — `profile_settings_tabs/0` returns maps (`id`, `label`, `icon`, `after`, `permission`, `visible`, `live_view`; reference: `PhoenixKit.ProfileSettingsTab`) that add a tab to `/profile/settings/<id>`. With `live_view:` core routes the page in its authenticated session, both URL shapes, before its own `/profile/settings/:tab`; the page renders `ProfileSettingsTabs.profile_tabs/1` with `active` set to its id. The route exists while the module is disabled, so the page checks `enabled?/0` itself. A host declares the same maps in `config :phoenix_kit, :profile_settings_tabs`.
 
 Only one `live_view:` per path (core deduplicates, first wins — avoid). Fallback for failed auto-discovery:

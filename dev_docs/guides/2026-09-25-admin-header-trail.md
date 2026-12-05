@@ -57,10 +57,36 @@ and the toolbar. A page only says *where it is*, through four assigns:
 | Edit (`…/:uuid/edit`) | `CRM` | `[Contacts, <record>]` (the record crumb links to its page, or is text when the list is its only page) | `Edit` |
 | Nested record (`/admin/catalogue/:c/…/items/:i`) | `Catalogues` | `[<catalogue>, <category>, …]` | the item's name |
 | Module settings (`/admin/settings/crm`) | `Settings` | `[]` | `CRM` |
+| A page under a settings section (`/admin/settings/crm/stages/new`) | `Settings` | `[CRM, …]` | `New stage` |
+| Settings overview (`/admin/settings`) | — | `[]` | `Settings` |
 
 A module whose landing page is itself a list (`/admin/posts` is the posts
 list) treats it as the landing page: title `Posts`, no section; the pages
 under it carry `Posts` as the section.
+
+## Settings pages: the ▾ comes by itself
+
+`/admin/settings` is the Settings overview: every settings section the viewer
+can open, and a search across what they change. `Settings` as a section links
+there, so every settings page already leads back to it.
+
+On a settings page the bar also puts a ▾ on the level right under `Settings`
+(the one that names the section) listing the other sections, each a link:
+
+    Admin Panel / Settings / Users ▾
+    Admin Panel / Settings / Media ▾ / Buckets / Main
+
+A page does nothing for it. The bar adds it when `page_section_path` is
+`/admin/settings` and `current_path` is a section the viewer can open
+(`PhoenixKitWeb.Live.Settings.Sections.with_switcher/1`): on the first crumb
+when the page has crumbs, on the title otherwise. That is why rule 3 matters
+here: a page under a section whose first crumb is not the section gets the ▾
+on the wrong word. A switcher the page sets on that level itself is kept.
+
+The sections are the subtabs of the Settings menu entry, so a module's
+settings page is in the list, on the overview and in its search as soon as
+the module declares the tab; what the overview says about it is the tab's
+`metadata` (`PhoenixKit.Dashboard.SettingsCatalog`).
 
 ## Where the assigns are set
 

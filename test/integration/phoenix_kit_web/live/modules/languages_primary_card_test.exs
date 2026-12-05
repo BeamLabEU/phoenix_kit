@@ -15,7 +15,7 @@ defmodule PhoenixKitWeb.Live.Modules.LanguagesPrimaryCardTest do
   alias PhoenixKit.Utils.Routes
 
   @languages_path Routes.path("/admin/settings/languages")
-  @general_path Routes.path("/admin/settings")
+  @general_path Routes.path("/admin/settings/general")
 
   setup %{conn: conn} do
     Settings.update_setting("languages_enabled", "false")

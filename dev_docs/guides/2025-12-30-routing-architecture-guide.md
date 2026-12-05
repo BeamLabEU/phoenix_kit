@@ -338,7 +338,8 @@ live_session :admin do
   # Core routes (rarely change)
   live "/admin", Live.Dashboard, :index
   live "/admin/users", Live.Users.Users, :index
-  live "/admin/settings", Live.Settings, :index
+  live "/admin/settings", Live.Settings.Overview, :index
+  live "/admin/settings/general", Live.Settings, :index
 
   # Small modules via macros
   ai_routes()

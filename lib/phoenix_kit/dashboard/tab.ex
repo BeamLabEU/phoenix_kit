@@ -258,7 +258,9 @@ defmodule PhoenixKit.Dashboard.Tab do
   - `:external` - Whether this links to an external site (default: false)
   - `:new_tab` - Whether to open in a new tab (default: false)
   - `:attention` - Attention animation: :pulse, :bounce, :shake, :glow (optional)
-  - `:metadata` - Custom metadata map for advanced use cases (default: %{})
+  - `:metadata` - Custom metadata map for advanced use cases (default: %{}). On a settings
+    subtab, `:description`, `:keywords` and `:search` say what the Settings overview shows and
+    finds for the page: `PhoenixKit.Dashboard.SettingsCatalog`
 
   ## Examples
 

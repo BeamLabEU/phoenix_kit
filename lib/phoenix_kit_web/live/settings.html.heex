@@ -48,7 +48,7 @@
           <.nav_tabs
             active_tab={@active_tab}
             variant={:border}
-            tabs={UrlTabs.patch_links(tabs(), "/admin/settings")}
+            tabs={UrlTabs.patch_links(tabs(), "/admin/settings/general")}
           />
 
           <div class={if @active_tab != "identity", do: "hidden"}>

@@ -21,7 +21,7 @@ defmodule PhoenixKitWeb.Live.SettingsResetTest do
     {admin, _token} = create_admin_user()
     conn = log_in_user(conn, admin)
 
-    {:ok, lv, _html} = live(conn, Routes.path("/admin/settings"))
+    {:ok, lv, _html} = live(conn, Routes.path("/admin/settings/general"))
 
     lv |> element("button[phx-click=reset_to_defaults]") |> render_click()
 

@@ -837,7 +837,10 @@ defmodule PhoenixKitWeb.Integration do
       # The user's own storage libraries (V203), for holders of "storage".
       live "/admin/libraries", Live.Users.Libraries, :index
       live "/admin/libraries/:library_id", Live.Users.Libraries, :show
-      live "/admin/settings", Live.Settings, :index
+      # The overview: every settings section the viewer can open, and a search
+      # across them. General used to be served here.
+      live "/admin/settings", Live.Settings.Overview, :index
+      live "/admin/settings/general", Live.Settings, :index
       live "/admin/settings/users", Live.Settings.Users, :index
       live "/admin/settings/authorization", Live.Settings.Authorization, :index
       live "/admin/settings/website-access", Live.Settings.WebsiteAccess, :index

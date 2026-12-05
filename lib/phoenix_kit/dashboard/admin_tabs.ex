@@ -13,7 +13,7 @@ defmodule PhoenixKit.Dashboard.AdminTabs do
 
   alias PhoenixKit.API.Approvals
   alias PhoenixKit.API.LogSafe
-  alias PhoenixKit.Dashboard.{Badge, Group, ScopeBadges, Tab}
+  alias PhoenixKit.Dashboard.{Badge, Group, ScopeBadges, SettingsCatalog, Tab}
   alias PhoenixKit.ModuleRegistry
   alias PhoenixKit.Modules.Storage.Libraries
   alias PhoenixKit.Settings
@@ -384,6 +384,11 @@ defmodule PhoenixKit.Dashboard.AdminTabs do
 
   Core settings (General, Organization, Users, Media) are hardcoded here.
   Feature module settings subtabs are collected from the ModuleRegistry.
+
+  The Settings entry opens the overview (`/admin/settings`), which lists these
+  subtabs and searches them; General is a subtab like the others, at
+  `/admin/settings/general`. What the overview shows and finds for a core
+  subtab is in `PhoenixKit.Dashboard.SettingsCatalog`.
   """
   @spec settings_tabs() :: [Tab.t()]
   def settings_tabs do
@@ -404,7 +409,6 @@ defmodule PhoenixKit.Dashboard.AdminTabs do
           match: :exact,
           group: :admin_system,
           subtab_display: :when_active,
-          redirect_to_first_subtab: true,
           highlight_with_subtabs: false,
           visible: &__MODULE__.settings_visible?/1,
           gettext_backend: PhoenixKitWeb.Gettext
@@ -418,11 +422,10 @@ defmodule PhoenixKit.Dashboard.AdminTabs do
         :admin_settings_general,
         gettext_noop("General"),
         "hero-cog-6-tooth",
-        "",
+        "general",
         911,
         :admin_settings,
-        "settings",
-        match: :exact
+        "settings"
       ),
       admin_subtab(
         :admin_settings_authorization,
@@ -542,7 +545,10 @@ defmodule PhoenixKit.Dashboard.AdminTabs do
       }
     ]
 
-    [settings_parent | Enum.map(subtabs, &Tab.resolve_path(&1, :settings))]
+    [
+      settings_parent
+      | Enum.map(subtabs, &(&1 |> Tab.resolve_path(:settings) |> SettingsCatalog.put_metadata()))
+    ]
   end
 
   @doc """

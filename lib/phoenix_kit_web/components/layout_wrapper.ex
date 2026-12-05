@@ -58,6 +58,7 @@ defmodule PhoenixKitWeb.Components.LayoutWrapper do
   alias PhoenixKit.Utils.Routes
   alias PhoenixKit.WebsiteAccess
   alias PhoenixKitWeb.Components.Core.AdminLabel
+  alias PhoenixKitWeb.Live.Settings.Sections, as: SettingsSections
   alias PhoenixKitWeb.Users.Auth
 
   @doc """
@@ -107,7 +108,7 @@ defmodule PhoenixKitWeb.Components.LayoutWrapper do
   attr :page_title_switcher, :map,
     default: nil,
     doc:
-      "A switcher on the page title itself: a ▾ beside it opening a searchable list of the other things on this level — GitHub's repository switcher. Same shape as a crumb's `:switcher` (`%{title:, items: [%{label:, navigate: | patch:, current:}], search_placeholder:}`); see `PhoenixKitWeb.Components.Core.CrumbSwitcher`."
+      "A switcher on the page title itself: a ▾ beside it opening a searchable list of the other things on this level — GitHub's repository switcher. Same shape as a crumb's `:switcher` (`%{title:, items: [%{label:, navigate: | patch:, current:}], search_placeholder:}`); see `PhoenixKitWeb.Components.Core.CrumbSwitcher`. A settings page (`page_section_path` is `/admin/settings`) needs none: the bar adds the switcher of the settings sections to the level under Settings by itself (`PhoenixKitWeb.Live.Settings.Sections.with_switcher/1`)."
 
   attr :page_action, :map,
     default: nil,
@@ -832,6 +833,10 @@ defmodule PhoenixKitWeb.Components.LayoutWrapper do
   # complexity ceiling — it is a plain projection of the caller's assigns onto
   # the keys the admin chrome template reads.
   defp admin_template_assigns(assigns, original_inner_block) do
+    # On a settings page the level under "Settings" gets a ▾ listing the other
+    # settings sections; any other page keeps what it passed.
+    {page_crumbs, page_title_switcher} = SettingsSections.with_switcher(assigns)
+
     %{
       # The page toolbar slot (see `slot :toolbar`); `nil` for callers
       # that pass none, compared against `[]` in the render.
@@ -854,8 +859,8 @@ defmodule PhoenixKitWeb.Components.LayoutWrapper do
       page_subtitle: assigns[:page_subtitle],
       page_section: assigns[:page_section],
       page_section_path: assigns[:page_section_path],
-      page_crumbs: assigns[:page_crumbs] || [],
-      page_title_switcher: assigns[:page_title_switcher],
+      page_crumbs: page_crumbs,
+      page_title_switcher: page_title_switcher,
       page_action: assigns[:page_action],
       admin_edit_url: assigns[:admin_edit_url],
       admin_edit_label: assigns[:admin_edit_label],

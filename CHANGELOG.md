@@ -1,3 +1,31 @@
+## Unreleased
+
+### Added
+
+- **Settings opens on an overview with a search.** `/admin/settings` now lists every settings
+  section the viewer can open, each with a sentence and links to its tabs, and a search across
+  what the sections change: typing "time zone", "smtp" or "passkeys" shows where it is set and
+  links to that tab. The search works in the language of the page and by the English name, the
+  query is kept in the URL (`?q=`), and Enter opens the first result. The sections are the
+  subtabs of the Settings menu entry, so a module's or the host's settings page is listed and
+  found as soon as its tab exists, grouped under "Modules"; a module is described by the
+  `description` of its `permission_metadata/0`, and a tab says what its page changes in its
+  `metadata` (`description`, `keywords`, `search`; reference `PhoenixKit.Dashboard.SettingsCatalog`,
+  guide: external module development, "Settings tabs and the Settings overview").
+
+- **Every settings page has a ▾ in the header to jump to another settings section.** The admin
+  header adds it beside the section's name (`Settings / Users ▾`, `Settings / Media ▾ / Buckets`)
+  on any page whose `page_section_path` is `/admin/settings`, a module's included; a page sets
+  nothing for it.
+
+### Changed
+
+- **The General settings page moved to `/admin/settings/general`.** A link to one of its tabs at
+  the old address (`/admin/settings?tab=datetime`) is sent on. The Settings entry of the sidebar
+  opens the overview for everyone who sees it, instead of the first settings page they may open;
+  the overview is gated by the same rule that shows the entry. `Auth.settings_landing_path/1`,
+  which sent a visitor refused General to another settings page, is gone with the case it handled.
+
 ## 3.10.0 - 2026-11-28
 
 Two migrations, V237 (a watermark on variant sets) and V238 (a per-key API rate limit):

@@ -313,7 +313,22 @@ defmodule PhoenixKit.Modules.Crawlers do
         level: :admin,
         parent: :admin_settings,
         permission: "crawlers",
-        gettext_backend: PhoenixKitWeb.Gettext
+        gettext_backend: PhoenixKitWeb.Gettext,
+        # What the Settings overview shows and finds for this page
+        # (`PhoenixKit.Dashboard.SettingsCatalog`).
+        metadata: %{
+          description:
+            "Decide who may read this site — indexing directives, per-bot access, and what crawlers and AI assistants are told.",
+          keywords: "seo bots robots noindex search engine google ai llm",
+          search: [
+            %{label: "Robots Directive", tab: "robots", keywords: "noindex nofollow"},
+            %{label: "Bot Access", tab: "bots"},
+            %{label: "robots.txt", tab: "robots_txt"},
+            %{label: "llms.txt", tab: "llms_txt"},
+            %{label: "Verification", tab: "verification", items: ["Search engine verification"]},
+            %{label: "Enforcement", tab: "enforcement"}
+          ]
+        }
       )
     ]
   end

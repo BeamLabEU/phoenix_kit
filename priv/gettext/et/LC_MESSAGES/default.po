@@ -55,7 +55,7 @@ msgstr "Süsteemi teave"
 ## Navigation menu items
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:143
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:158
-#: lib/phoenix_kit/dashboard/admin_tabs.ex:447
+#: lib/phoenix_kit/dashboard/admin_tabs.ex:450
 #: lib/phoenix_kit/users/permissions.ex:758
 #: lib/phoenix_kit_web/components/core/dashboard_overview.ex:108
 #: lib/phoenix_kit_web/live/settings/users.ex:52
@@ -790,7 +790,7 @@ msgstr "Linn on kohustuslik"
 msgid "Click any check or cross icon to toggle a permission for that role. The Owner role always has full access and cannot be modified. You cannot edit permissions for your own role or for roles with higher authority. You can only grant or revoke permissions that your own role has."
 msgstr "Klõpsa mis tahes linnukese või risti ikoonil, et lülitada selle rolli õigust. Omaniku rollil on alati täielik juurdepääs ja seda ei saa muuta. Sa ei saa muuta oma rolli ega kõrgema volitusega rollide õigusi. Sa saad anda või tühistada ainult neid õigusi, mis sinu rollil on."
 
-#: lib/modules/sitemap/web/settings.html.heex:845
+#: lib/modules/sitemap/web/settings.html.heex:849
 #: lib/modules/storage/web/libraries_component.ex:326
 #: lib/phoenix_kit/mentions/live.ex:276
 #: lib/phoenix_kit_web/components/account_menu.ex:569
@@ -1131,7 +1131,7 @@ msgstr "Muuda märkust"
 msgid "Edit Role"
 msgstr "Muuda rolli"
 
-#: lib/phoenix_kit_web/live/settings/organization.html.heex:582
+#: lib/phoenix_kit_web/live/settings/organization.html.heex:584
 #, elixir-autogen, elixir-format
 msgid "Edit in General"
 msgstr "Muuda üldistes seadetes"
@@ -1536,7 +1536,7 @@ msgstr "Autentimata"
 #: lib/phoenix_kit_web/live/settings/email_sending.ex:498
 #: lib/phoenix_kit_web/live/settings/email_sending.html.heex:254
 #: lib/phoenix_kit_web/live/settings/integrations.ex:296
-#: lib/phoenix_kit_web/live/settings/organization.html.heex:600
+#: lib/phoenix_kit_web/live/settings/organization.html.heex:602
 #, elixir-autogen, elixir-format
 msgid "Not configured"
 msgstr "Konfigureerimata"
@@ -2023,7 +2023,7 @@ msgstr "Vali, millistele lõikudele ja moodulitele see roll pääseb juurde. Sa 
 #: lib/modules/storage/web/libraries_component.ex:624
 #: lib/modules/storage/web/library_page.html.heex:6
 #: lib/modules/storage/web/settings.html.heex:6
-#: lib/phoenix_kit/dashboard/admin_tabs.ex:399
+#: lib/phoenix_kit/dashboard/admin_tabs.ex:404
 #: lib/phoenix_kit/users/permissions.ex:760
 #: lib/phoenix_kit_web/components/admin_nav.ex:285
 #: lib/phoenix_kit_web/components/layouts/root.html.heex:116
@@ -2043,6 +2043,8 @@ msgstr "Vali, millistele lõikudele ja moodulitele see roll pääseb juurde. Sa 
 #: lib/phoenix_kit_web/live/settings/integrations.ex:42
 #: lib/phoenix_kit_web/live/settings/notification_messages.ex:59
 #: lib/phoenix_kit_web/live/settings/organization.ex:51
+#: lib/phoenix_kit_web/live/settings/overview.ex:34
+#: lib/phoenix_kit_web/live/settings/sections.ex:356
 #: lib/phoenix_kit_web/live/settings/send_profile_form.ex:22
 #: lib/phoenix_kit_web/live/settings/send_profiles.ex:33
 #: lib/phoenix_kit_web/live/settings/users.ex:57
@@ -2054,7 +2056,7 @@ msgstr "Vali, millistele lõikudele ja moodulitele see roll pääseb juurde. Sa 
 msgid "Settings"
 msgstr "Seaded"
 
-#: lib/phoenix_kit_web/live/settings/organization.html.heex:612
+#: lib/phoenix_kit_web/live/settings/organization.html.heex:614
 #, elixir-autogen, elixir-format
 msgid "Shared across modules"
 msgstr "Jagatud moodulite vahel"
@@ -2278,7 +2280,7 @@ msgstr "Uuenda rolli"
 msgid "Used in legal documents and invoices"
 msgstr "Kasutatakse juriidilistes dokumentides ja arvetel"
 
-#: lib/phoenix_kit_web/live/settings/organization.html.heex:586
+#: lib/phoenix_kit_web/live/settings/organization.html.heex:588
 #, elixir-autogen, elixir-format
 msgid "Used in legal documents and sitemap generation"
 msgstr "Kasutatakse juriidilistes dokumentides ja saidikava genereerimisel"
@@ -2529,7 +2531,7 @@ msgid "Provider"
 msgstr "Teenusepakkuja"
 
 #: lib/modules/sitemap/web/settings.ex:91
-#: lib/modules/sitemap/web/settings.html.heex:621
+#: lib/modules/sitemap/web/settings.html.heex:625
 #, elixir-autogen, elixir-format
 msgid "Quick Actions"
 msgstr "Kiiraktsioonid"
@@ -3975,7 +3977,7 @@ msgstr "Klõpsa **Loo võti**"
 msgid "Click **Save**, then **Connect Account**"
 msgstr "Klõpsa **Salvesta**, seejärel **Ühenda konto**"
 
-#: lib/phoenix_kit_web/live/settings/organization.html.heex:614
+#: lib/phoenix_kit_web/live/settings/organization.html.heex:616
 #, elixir-autogen, elixir-format
 msgid "Company info, tax settings, and bank details are shared across Legal, Billing, and Shop modules."
 msgstr "Ettevõtte teave, maksuseaded ja pangaandmed jagatud Juriidilise, Arvelduse ja Poe moodulitega."
@@ -4380,7 +4382,7 @@ msgstr "Seisund"
 msgid "Integration deleted"
 msgstr "Integratsioon kustutatud"
 
-#: lib/phoenix_kit/dashboard/admin_tabs.ex:499
+#: lib/phoenix_kit/dashboard/admin_tabs.ex:502
 #: lib/phoenix_kit_web/components/profile_settings_tabs.ex:353
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1940
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:10
@@ -4797,7 +4799,7 @@ msgstr "OpenRouter"
 msgid "Org"
 msgstr "Org"
 
-#: lib/phoenix_kit/dashboard/admin_tabs.ex:438
+#: lib/phoenix_kit/dashboard/admin_tabs.ex:441
 #: lib/phoenix_kit_web/live/settings/organization.ex:46
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:62
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:230
@@ -5589,7 +5591,7 @@ msgstr "Ainult päised"
 msgid "Jobs"
 msgstr "Tööd"
 
-#: lib/phoenix_kit/dashboard/admin_tabs.ex:522
+#: lib/phoenix_kit/dashboard/admin_tabs.ex:525
 #: lib/phoenix_kit/users/permissions.ex:765
 #: lib/phoenix_kit_web/live/modules/languages.ex:53
 #, elixir-autogen, elixir-format
@@ -5621,6 +5623,7 @@ msgstr "Moodulite haldamine"
 #: lib/phoenix_kit/users/permissions.ex:761
 #: lib/phoenix_kit_web/live/modules.html.heex:5
 #: lib/phoenix_kit_web/live/settings/api.html.heex:87
+#: lib/phoenix_kit_web/live/settings/overview.ex:223
 #, elixir-autogen, elixir-format
 msgid "Modules"
 msgstr "Moodulid"
@@ -5689,7 +5692,7 @@ msgstr "nõuab, et"
 #: lib/modules/storage/web/settings.ex:82
 #: lib/modules/storage/web/settings.html.heex:5
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:266
-#: lib/phoenix_kit/dashboard/admin_tabs.ex:531
+#: lib/phoenix_kit/dashboard/admin_tabs.ex:534
 #: lib/phoenix_kit/users/permissions.ex:759
 #: lib/phoenix_kit_web/components/profile_settings_tabs.ex:355
 #: lib/phoenix_kit_web/live/users/media.ex:73
@@ -6073,113 +6076,113 @@ msgstr "Lisa staatilisse saidikaardi"
 msgid "Configuration"
 msgstr "Seadistus"
 
-#: lib/modules/sitemap/web/settings.html.heex:531
+#: lib/modules/sitemap/web/settings.html.heex:535
 #, elixir-autogen
 msgid "Edit in Settings"
 msgstr "Muuda seadetes"
 
-#: lib/modules/sitemap/web/settings.html.heex:541
+#: lib/modules/sitemap/web/settings.html.heex:545
 #, elixir-autogen
 msgid "Browser Display Styling"
 msgstr "Brauseri kuvamise stiil"
 
-#: lib/modules/sitemap/web/settings.html.heex:543
+#: lib/modules/sitemap/web/settings.html.heex:547
 #, elixir-autogen
 msgid "Style XML with XSL for beautiful browser display"
 msgstr "Stiili XML XSL-iga brauseri kauniks kuvamiseks"
 
-#: lib/modules/sitemap/web/settings.html.heex:557
+#: lib/modules/sitemap/web/settings.html.heex:561
 #, elixir-autogen
 msgid "Display Style"
 msgstr "Kuvamisstiil"
 
-#: lib/modules/sitemap/web/settings.html.heex:566
+#: lib/modules/sitemap/web/settings.html.heex:570
 #, elixir-autogen
 msgid "Table (Clean table layout)"
 msgstr "Tabel (puhas tabelivaade)"
 
-#: lib/modules/sitemap/web/settings.html.heex:567
+#: lib/modules/sitemap/web/settings.html.heex:571
 #, elixir-autogen
 msgid "Minimal (Simple list)"
 msgstr "Minimaalne (lihtne loend)"
 
-#: lib/modules/sitemap/web/settings.html.heex:580
+#: lib/modules/sitemap/web/settings.html.heex:584
 #, elixir-autogen
 msgid "Scheduled Generation"
 msgstr "Ajastatud genereerimine"
 
-#: lib/modules/sitemap/web/settings.html.heex:595
+#: lib/modules/sitemap/web/settings.html.heex:599
 #, elixir-autogen
 msgid "Regenerate every"
 msgstr "Genereeri uuesti iga"
 
-#: lib/modules/sitemap/web/settings.html.heex:601
+#: lib/modules/sitemap/web/settings.html.heex:605
 #, elixir-autogen
 msgid "1 hour"
 msgstr "1 tund"
 
-#: lib/modules/sitemap/web/settings.html.heex:602
+#: lib/modules/sitemap/web/settings.html.heex:606
 #, elixir-autogen
 msgid "6 hours"
 msgstr "6 tundi"
 
-#: lib/modules/sitemap/web/settings.html.heex:603
+#: lib/modules/sitemap/web/settings.html.heex:607
 #, elixir-autogen
 msgid "12 hours"
 msgstr "12 tundi"
 
-#: lib/modules/sitemap/web/settings.html.heex:604
+#: lib/modules/sitemap/web/settings.html.heex:608
 #, elixir-autogen
 msgid "24 hours"
 msgstr "24 tundi"
 
-#: lib/modules/sitemap/web/settings.html.heex:605
+#: lib/modules/sitemap/web/settings.html.heex:609
 #, elixir-autogen
 msgid "48 hours"
 msgstr "48 tundi"
 
-#: lib/modules/sitemap/web/settings.html.heex:606
+#: lib/modules/sitemap/web/settings.html.heex:610
 #: lib/phoenix_kit_web/live/notifications/settings.ex:593
 #, elixir-autogen
 msgid "Weekly"
 msgstr "Iga nädal"
 
-#: lib/modules/sitemap/web/settings.html.heex:626
+#: lib/modules/sitemap/web/settings.html.heex:630
 #, elixir-autogen
 msgid "Preview Sitemap Source"
 msgstr "Eelvaade saidikaardi lähtekood"
 
-#: lib/modules/sitemap/web/settings.html.heex:632
+#: lib/modules/sitemap/web/settings.html.heex:636
 #, elixir-autogen
 msgid "Clear All Sitemaps"
 msgstr "Kustuta kõik saidikaardid"
 
-#: lib/modules/sitemap/web/settings.html.heex:642
+#: lib/modules/sitemap/web/settings.html.heex:646
 #, elixir-autogen
 msgid "Generated sitemap files:"
 msgstr "Genereeritud saidikaardi failid:"
 
-#: lib/modules/sitemap/web/settings.html.heex:650
+#: lib/modules/sitemap/web/settings.html.heex:654
 #, elixir-autogen
 msgid "sitemap.xml (index)"
 msgstr "sitemap.xml (indeks)"
 
-#: lib/modules/sitemap/web/settings.html.heex:682
+#: lib/modules/sitemap/web/settings.html.heex:686
 #, elixir-autogen
 msgid "/sitemap.xml contains all URLs in a single <urlset>"
 msgstr "/sitemap.xml sisaldab kõiki URL-e ühes <urlset>"
 
-#: lib/modules/sitemap/web/settings.html.heex:684
+#: lib/modules/sitemap/web/settings.html.heex:688
 #, elixir-autogen
 msgid "/sitemap.xml is a sitemapindex referencing per-module sitemap files"
 msgstr "/sitemap.xml on saidikaardi indeks, mis viitab moodulite saidikaardi failidele"
 
-#: lib/modules/sitemap/web/settings.html.heex:825
+#: lib/modules/sitemap/web/settings.html.heex:829
 #, elixir-autogen
 msgid "Sitemap Source"
 msgstr "Saidikaardi lähtekood"
 
-#: lib/modules/sitemap/web/settings.html.heex:841
+#: lib/modules/sitemap/web/settings.html.heex:845
 #, elixir-autogen
 msgid "Open in Browser"
 msgstr "Ava brauseris"
@@ -7823,7 +7826,7 @@ msgstr "Väärtus"
 msgid "View details"
 msgstr "Vaata üksikasju"
 
-#: lib/phoenix_kit/dashboard/admin_tabs.ex:429
+#: lib/phoenix_kit/dashboard/admin_tabs.ex:432
 #: lib/phoenix_kit_web/live/settings/authorization.ex:60
 #, elixir-autogen, elixir-format
 msgid "Authorization"
@@ -8055,7 +8058,7 @@ msgstr "Kasutaja seosed"
 msgid "User connections module for PhoenixKit — follows, mutual connections, and blocking"
 msgstr "Kasutaja seoste moodul PhoenixKitile — jälgimised, vastastikused seosed ja blokeerimised"
 
-#: lib/phoenix_kit/dashboard/admin_tabs.ex:419
+#: lib/phoenix_kit/dashboard/admin_tabs.ex:423
 #: lib/phoenix_kit_web/live/components/library_preferences.ex:66
 #: lib/phoenix_kit_web/live/components/library_preferences.ex:244
 #: lib/phoenix_kit_web/live/settings.ex:67
@@ -9449,7 +9452,7 @@ msgid "optional"
 msgstr "valikuline"
 
 #: lib/modules/sitemap/web/settings.ex:92
-#: lib/modules/sitemap/web/settings.html.heex:709
+#: lib/modules/sitemap/web/settings.html.heex:713
 #, elixir-autogen, elixir-format
 msgid "Advanced"
 msgstr "Täpsemad"
@@ -9493,7 +9496,7 @@ msgstr "Praegu kasutatakse projekti logo."
 msgid "Currently using the site icon."
 msgstr "Praegu kasutatakse saidi ikooni."
 
-#: lib/modules/sitemap/web/settings.html.heex:771
+#: lib/modules/sitemap/web/settings.html.heex:775
 #, elixir-autogen, elixir-format
 msgid "Custom URLs"
 msgstr "Kohandatud URL-id"
@@ -9509,12 +9512,12 @@ msgstr "Näide:"
 msgid "Features"
 msgstr "Funktsioonid"
 
-#: lib/modules/sitemap/web/settings.html.heex:774
+#: lib/modules/sitemap/web/settings.html.heex:778
 #, elixir-autogen, elixir-format
 msgid "JSON array of extra static URL entries (path, priority, changefreq, title, category)."
 msgstr "JSON-massiiv täiendavatest staatilistest URL-kirjetest (path, priority, changefreq, title, category)."
 
-#: lib/modules/sitemap/web/settings.html.heex:798
+#: lib/modules/sitemap/web/settings.html.heex:802
 #, elixir-autogen, elixir-format
 msgid "JSON array of route configurations (plug or path, priority, changefreq, title, category). Replaces the built-in defaults entirely when saved — an empty list removes the homepage entry too."
 msgstr "JSON-massiiv marsruutide seadistustest (plug või path, priority, changefreq, title, category). Salvestamisel asendab sisseehitatud vaikeväärtused täielikult — tühi loend eemaldab ka avalehe kirje."
@@ -9524,7 +9527,7 @@ msgstr "JSON-massiiv marsruutide seadistustest (plug või path, priority, change
 msgid "Logo displayed across the application. Falls back to the site icon, then the project title text."
 msgstr "Logo kuvatakse kogu rakenduses. Kui puudub, kasutatakse saidi ikooni, seejärel projekti pealkirja teksti."
 
-#: lib/modules/sitemap/web/settings.html.heex:712
+#: lib/modules/sitemap/web/settings.html.heex:716
 #, elixir-autogen, elixir-format
 msgid "Low-level Router Discovery and static-page settings. Most sites won't need these — they were previously only reachable by editing the database directly."
 msgstr "Marsruutide avastamise ja staatiliste lehtede madalatasemelised seaded. Enamik saite neid ei vaja — varem sai neid muuta ainult otse andmebaasis."
@@ -9534,12 +9537,12 @@ msgstr "Marsruutide avastamise ja staatiliste lehtede madalatasemelised seaded. 
 msgid "Mobile background preview"
 msgstr "Mobiili tausta eelvaade"
 
-#: lib/modules/sitemap/web/settings.html.heex:751
+#: lib/modules/sitemap/web/settings.html.heex:755
 #, elixir-autogen, elixir-format
 msgid "One pipeline name per line. Added on top of the built-in defaults:"
 msgstr "Üks pipeline'i nimi rea kohta. Lisatakse sisseehitatud vaikeväärtustele:"
 
-#: lib/modules/sitemap/web/settings.html.heex:748
+#: lib/modules/sitemap/web/settings.html.heex:752
 #, elixir-autogen, elixir-format
 msgid "Protected Pipelines"
 msgstr "Kaitstud pipeline'id"
@@ -9559,27 +9562,27 @@ msgstr "Saaja"
 msgid "Reset ALL settings to their defaults? Your title, logo, formats and feature toggles will be replaced. This cannot be undone."
 msgstr "Kas lähtestada KÕIK seaded vaikeväärtustele? Sinu pealkiri, logo, vormingud ja funktsioonide lülitid asendatakse. Seda ei saa tagasi võtta."
 
-#: lib/modules/sitemap/web/settings.html.heex:722
+#: lib/modules/sitemap/web/settings.html.heex:726
 #, elixir-autogen, elixir-format
 msgid "Router Discovery: Exclude Patterns"
 msgstr "Marsruutide tuvastamine: väljajätmise mustrid"
 
-#: lib/modules/sitemap/web/settings.html.heex:788
+#: lib/modules/sitemap/web/settings.html.heex:792
 #, elixir-autogen, elixir-format
 msgid "Save Custom URLs"
 msgstr "Salvesta kohandatud URL-id"
 
-#: lib/modules/sitemap/web/settings.html.heex:741
+#: lib/modules/sitemap/web/settings.html.heex:745
 #, elixir-autogen, elixir-format
 msgid "Save Exclude Patterns"
 msgstr "Salvesta väljajätmise mustrid"
 
-#: lib/modules/sitemap/web/settings.html.heex:764
+#: lib/modules/sitemap/web/settings.html.heex:768
 #, elixir-autogen, elixir-format
 msgid "Save Protected Pipelines"
 msgstr "Salvesta kaitstud pipeline'id"
 
-#: lib/modules/sitemap/web/settings.html.heex:812
+#: lib/modules/sitemap/web/settings.html.heex:816
 #, elixir-autogen, elixir-format
 msgid "Save Static Routes"
 msgstr "Salvesta staatilised marsruudid"
@@ -9620,7 +9623,7 @@ msgstr "Saidi ikooni eelvaade"
 msgid "Square, at least 512×512 pixels."
 msgstr "Ruudukujuline, vähemalt 512×512 pikslit."
 
-#: lib/modules/sitemap/web/settings.html.heex:795
+#: lib/modules/sitemap/web/settings.html.heex:799
 #, elixir-autogen, elixir-format
 msgid "Static Routes"
 msgstr "Staatilised marsruudid"
@@ -11590,7 +11593,7 @@ msgstr "Sisesta oma soovituskood"
 msgid "Log out"
 msgstr "Logi välja"
 
-#: lib/modules/sitemap/web/settings.html.heex:726
+#: lib/modules/sitemap/web/settings.html.heex:730
 #, elixir-autogen, elixir-format
 msgid "One regular expression per line. Added on top of the built-in defaults, which always apply:"
 msgstr "Üks regulaaravaldis rea kohta. Lisandub sisseehitatud vaikeväärtustele, mis kehtivad alati:"
@@ -11601,7 +11604,7 @@ msgstr "Üks regulaaravaldis rea kohta. Lisandub sisseehitatud vaikeväärtustel
 msgid "Referral code"
 msgstr "Soovituskood"
 
-#: lib/modules/sitemap/web/settings.html.heex:689
+#: lib/modules/sitemap/web/settings.html.heex:693
 #, elixir-autogen, elixir-format
 msgid "Served at the site root as well as under the PhoenixKit prefix, because that is where crawlers look. A priv/static/sitemap.xml file would be served instead of this one."
 msgstr "Serveeritakse nii saidi juurkaustast kui ka PhoenixKiti eesliite alt, sest otsingurobotid vaatavad sealt. Fail priv/static/sitemap.xml serveeritaks selle asemel."
@@ -11629,7 +11632,7 @@ msgstr "See sait on ainult kutsetega. Jätkamiseks sisesta sulle antud kood."
 msgid "Welcome! Your referral code has been accepted."
 msgstr "Tere tulemast! Sinu soovituskood on vastu võetud."
 
-#: lib/modules/sitemap/web/settings.html.heex:698
+#: lib/modules/sitemap/web/settings.html.heex:702
 #, elixir-autogen, elixir-format
 msgid "has the robots.txt line that points crawlers here."
 msgstr "sisaldab robots.txt rida, mis suunab otsingurobotid siia."
@@ -11834,7 +11837,7 @@ msgstr "Päringut ei õnnestunud saata."
 msgid "Could not update the mailbox setting"
 msgstr "Postkasti seadet ei saanud uuendada"
 
-#: lib/modules/sitemap/web/settings.html.heex:696
+#: lib/modules/sitemap/web/settings.html.heex:700
 #, elixir-autogen, elixir-format
 msgid "Crawler settings"
 msgstr "Roomajate seaded"
@@ -12472,7 +12475,7 @@ msgstr "Vigane kontekst"
 msgid "Invalid email format"
 msgstr "Vigane e-posti vorming"
 
-#: lib/phoenix_kit_web/users/auth.ex:183
+#: lib/phoenix_kit_web/users/auth.ex:181
 #: lib/phoenix_kit_web/users/session.ex:142
 #, elixir-autogen, elixir-format
 msgid "Invalid email/username or password"
@@ -12703,69 +12706,69 @@ msgstr "Tere tulemast tagasi!"
 msgid "Your account is currently inactive. Please contact the team if you believe this is an error."
 msgstr "Teie konto on hetkel mitteaktiivne. Kui arvate, et tegemist on veaga, võtke ühendust meeskonnaga."
 
-#: lib/phoenix_kit_web/users/auth.ex:2612
+#: lib/phoenix_kit_web/users/auth.ex:2597
 #, elixir-autogen, elixir-format
 msgid "%{label} module is not enabled"
 msgstr "%{label} moodul ei ole lubatud"
 
-#: lib/phoenix_kit_web/users/auth.ex:3352
+#: lib/phoenix_kit_web/users/auth.ex:3337
 #, elixir-autogen, elixir-format
 msgid "Enter your referral code to continue."
 msgstr "Jätkamiseks sisestage oma soovituskood."
 
-#: lib/phoenix_kit_web/users/auth.ex:3348
+#: lib/phoenix_kit_web/users/auth.ex:3333
 #, elixir-autogen, elixir-format
 msgid "Please confirm your email before accessing the application."
 msgstr "Palun kinnitage oma e-post enne rakenduse kasutamist."
 
-#: lib/phoenix_kit_web/users/auth.ex:173
+#: lib/phoenix_kit_web/users/auth.ex:171
 #, elixir-autogen, elixir-format
 msgid "This account is not active. Contact an administrator."
 msgstr "See konto ei ole aktiivne. Võtke ühendust administraatoriga."
 
 #: lib/phoenix_kit_web/live/settings/notification_messages.ex:71
 #: lib/phoenix_kit_web/live/settings/security_gate.ex:38
-#: lib/phoenix_kit_web/users/auth.ex:1138
-#: lib/phoenix_kit_web/users/auth.ex:2633
-#: lib/phoenix_kit_web/users/auth.ex:3504
+#: lib/phoenix_kit_web/users/auth.ex:1136
+#: lib/phoenix_kit_web/users/auth.ex:2618
+#: lib/phoenix_kit_web/users/auth.ex:3489
 #, elixir-autogen, elixir-format
 msgid "You do not have permission to access this section."
 msgstr "Teil ei ole õigust seda jaotist vaadata."
 
-#: lib/phoenix_kit_web/users/auth.ex:1113
-#: lib/phoenix_kit_web/users/auth.ex:1278
-#: lib/phoenix_kit_web/users/auth.ex:3453
-#: lib/phoenix_kit_web/users/auth.ex:3489
+#: lib/phoenix_kit_web/users/auth.ex:1111
+#: lib/phoenix_kit_web/users/auth.ex:1276
+#: lib/phoenix_kit_web/users/auth.ex:3438
+#: lib/phoenix_kit_web/users/auth.ex:3474
 #, elixir-autogen, elixir-format
 msgid "You do not have the required permission to access this page."
 msgstr "Teil ei ole selle lehe vaatamiseks vajalikku õigust."
 
-#: lib/phoenix_kit_web/users/auth.ex:2107
+#: lib/phoenix_kit_web/users/auth.ex:2105
 #, elixir-autogen, elixir-format
 msgid "You must be an admin to access this page."
 msgstr "Selle lehe vaatamiseks peate olema administraator."
 
-#: lib/phoenix_kit_web/users/auth.ex:1074
-#: lib/phoenix_kit_web/users/auth.ex:3416
+#: lib/phoenix_kit_web/users/auth.ex:1072
+#: lib/phoenix_kit_web/users/auth.ex:3401
 #, elixir-autogen, elixir-format
 msgid "You must be an owner to access this page."
 msgstr "Selle lehe vaatamiseks peate olema omanik."
 
-#: lib/phoenix_kit_web/users/auth.ex:3532
+#: lib/phoenix_kit_web/users/auth.ex:3517
 #, elixir-autogen, elixir-format
 msgid "You must have the %{role_name} role to access this page."
 msgstr "Selle lehe vaatamiseks on vajalik %{role_name} roll."
 
-#: lib/phoenix_kit_web/users/auth.ex:1303
-#: lib/phoenix_kit_web/users/auth.ex:3273
-#: lib/phoenix_kit_web/users/auth.ex:3310
-#: lib/phoenix_kit_web/users/auth.ex:3460
+#: lib/phoenix_kit_web/users/auth.ex:1301
+#: lib/phoenix_kit_web/users/auth.ex:3258
+#: lib/phoenix_kit_web/users/auth.ex:3295
+#: lib/phoenix_kit_web/users/auth.ex:3445
 #: lib/phoenix_kit_web/users/session.ex:307
 #, elixir-autogen, elixir-format
 msgid "You must log in to access this page."
 msgstr "Selle lehe vaatamiseks peate sisse logima."
 
-#: lib/phoenix_kit_web/users/auth.ex:2110
+#: lib/phoenix_kit_web/users/auth.ex:2108
 #, elixir-autogen, elixir-format
 msgid "You no longer have permission to access this section."
 msgstr "Teil ei ole enam õigust seda jaotist vaadata."
@@ -13093,20 +13096,20 @@ msgstr "viimase tunni jooksul"
 msgid "in the last week"
 msgstr "viimase nädala jooksul"
 
-#: lib/phoenix_kit_web/components/layout_wrapper.ex:1411
+#: lib/phoenix_kit_web/components/layout_wrapper.ex:1416
 #: lib/phoenix_kit_web/components/tree_picker.ex:382
 #, elixir-autogen, elixir-format
 msgid "Collapse"
 msgstr "Ahenda"
 
-#: lib/phoenix_kit_web/components/layout_wrapper.ex:1402
-#: lib/phoenix_kit_web/components/layout_wrapper.ex:1403
-#: lib/phoenix_kit_web/components/layout_wrapper.ex:1405
+#: lib/phoenix_kit_web/components/layout_wrapper.ex:1407
+#: lib/phoenix_kit_web/components/layout_wrapper.ex:1408
+#: lib/phoenix_kit_web/components/layout_wrapper.ex:1410
 #, elixir-autogen, elixir-format
 msgid "Collapse the menu to icons"
 msgstr "Ahenda menüü ikoonideks"
 
-#: lib/phoenix_kit_web/components/layout_wrapper.ex:1404
+#: lib/phoenix_kit_web/components/layout_wrapper.ex:1409
 #, elixir-autogen, elixir-format
 msgid "Expand the menu"
 msgstr "Laienda menüü"
@@ -13466,7 +13469,7 @@ msgstr "Sisestatud"
 msgid "Visitors asking for a public URL are sent to the same path on the production site. Logged-in users and admin paths are never redirected. Everyone, or only search-engine crawlers."
 msgstr "Avalikku URL-i küsivad külastajad saadetakse tootmissaidi samale teele. Sisselogitud kasutajaid ja administraatoriteid ei suunata kunagi ümber. Kõik või ainult otsingumootorite roomikud."
 
-#: lib/phoenix_kit/dashboard/admin_tabs.ex:456
+#: lib/phoenix_kit/dashboard/admin_tabs.ex:459
 #: lib/phoenix_kit_web/live/settings/website_access.ex:56
 #, elixir-autogen, elixir-format
 msgid "Website access"
@@ -14241,7 +14244,7 @@ msgstr "Bucketid"
 msgid "OG"
 msgstr "OG"
 
-#: lib/phoenix_kit/dashboard/admin_tabs.ex:483
+#: lib/phoenix_kit/dashboard/admin_tabs.ex:486
 #: lib/phoenix_kit_web/live/settings/email_sending.html.heex:365
 #: lib/phoenix_kit_web/live/settings/send_profile_form.ex:25
 #: lib/phoenix_kit_web/live/settings/send_profiles.ex:26
@@ -14249,7 +14252,7 @@ msgstr "OG"
 msgid "Emails Bulk"
 msgstr "Massmeilid"
 
-#: lib/phoenix_kit/dashboard/admin_tabs.ex:465
+#: lib/phoenix_kit/dashboard/admin_tabs.ex:468
 #: lib/phoenix_kit_web/live/settings/email_preview.ex:52
 #: lib/phoenix_kit_web/live/settings/email_sending.ex:66
 #, elixir-autogen, elixir-format
@@ -14454,7 +14457,7 @@ msgstr "Halduse avaleht"
 msgid "There are no custom roles yet."
 msgstr "Kohandatud rolle veel pole."
 
-#: lib/phoenix_kit_web/users/auth.ex:2104
+#: lib/phoenix_kit_web/users/auth.ex:2102
 #, elixir-autogen, elixir-format
 msgid "This page is not available in the role you switched to."
 msgstr "See leht pole rollis, millele vahetasite, saadaval."
@@ -20433,7 +20436,7 @@ msgstr "Lubatud aadressid (valikuline)"
 msgid "A new key is created with the same owner, scopes and limits. The old key keeps working for the grace period, then stops."
 msgstr "Luuakse uus võti sama omaniku, ulatuste ja piirangutega. Vana võti töötab üleminekuaja jooksul edasi ja lõpetab siis töö."
 
-#: lib/phoenix_kit/dashboard/admin_tabs.ex:511
+#: lib/phoenix_kit/dashboard/admin_tabs.ex:514
 #: lib/phoenix_kit_web/live/settings/api.ex:164
 #, elixir-autogen, elixir-format
 msgid "API"
@@ -28943,7 +28946,7 @@ msgstr "Uste paigaldamist (ACME-12) saab alustada"
 msgid "No preview."
 msgstr "Eelvaadet pole."
 
-#: lib/phoenix_kit/dashboard/admin_tabs.ex:474
+#: lib/phoenix_kit/dashboard/admin_tabs.ex:477
 #: lib/phoenix_kit_web/live/settings/notification_messages.ex:54
 #, elixir-autogen, elixir-format
 msgid "Notification messages"
@@ -30295,3 +30298,33 @@ msgstr "Liiga palju kontrolle. Proovi mõne minuti pärast uuesti."
 #, elixir-autogen, elixir-format
 msgid "Under review by AWS: open the account dashboard"
 msgstr "AWS-i ülevaatusel: ava konto armatuurlaud"
+
+#: lib/phoenix_kit_web/live/settings/overview.ex:35
+#, elixir-autogen, elixir-format
+msgid "Every settings section, and a search across them"
+msgstr "Kõik seadete jaotised ja otsing nende seast"
+
+#: lib/phoenix_kit_web/live/settings/overview.ex:198
+#, elixir-autogen, elixir-format
+msgid "No setting matches your search"
+msgstr "Teie otsingule ei vasta ükski seade"
+
+#: lib/phoenix_kit_web/live/settings/overview.ex:120
+#, elixir-autogen, elixir-format
+msgid "Search settings"
+msgstr "Otsi seadetest"
+
+#: lib/phoenix_kit_web/live/settings/overview.ex:206
+#, elixir-autogen, elixir-format
+msgid "There is no settings section you can open"
+msgstr "Pole ühtegi seadete jaotist, mida saaksite avada"
+
+#: lib/phoenix_kit_web/live/settings/overview.ex:199
+#, elixir-autogen, elixir-format
+msgid "Try another word, or pick a section below."
+msgstr "Proovige mõnda teist sõna või valige allpool jaotis."
+
+#: lib/phoenix_kit_web/live/settings/overview.ex:119
+#, elixir-autogen, elixir-format
+msgid "What do you want to change?"
+msgstr "Mida soovite muuta?"

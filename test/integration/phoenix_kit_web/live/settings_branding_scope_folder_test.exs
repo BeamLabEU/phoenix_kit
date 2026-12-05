@@ -10,7 +10,7 @@ defmodule PhoenixKitWeb.Live.SettingsBrandingScopeFolderTest do
   alias PhoenixKit.Modules.Storage
   alias PhoenixKit.Utils.Routes
 
-  @path Routes.path("/admin/settings")
+  @path Routes.path("/admin/settings/general")
 
   # `mount/3` runs in the LiveView's own process, not the test process, so
   # the hook's answer has to travel through something process-independent

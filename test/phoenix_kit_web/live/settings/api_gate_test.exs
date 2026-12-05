@@ -60,6 +60,6 @@ defmodule PhoenixKitWeb.Live.Settings.ApiGateTest do
     assert has_element?(view, "#api-settings-page")
 
     # `api` does not open the General settings page, which needs `settings`.
-    assert refused?(live(log_in_user(conn, user), Routes.path("/admin/settings")))
+    assert refused?(live(log_in_user(conn, user), Routes.path("/admin/settings/general")))
   end
 end

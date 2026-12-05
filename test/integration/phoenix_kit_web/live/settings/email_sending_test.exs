@@ -226,7 +226,7 @@ defmodule PhoenixKitWeb.Live.Settings.EmailSendingTest do
 
       assert has_element?(view, "#email-branding-panel #email-accent-color-form")
       assert has_element?(view, ~s(#email-accent-color-swatch[style*="#18181b"]))
-      assert has_element?(view, ~s(#email-logo-settings-link[href$="/admin/settings"]))
+      assert has_element?(view, ~s(#email-logo-settings-link[href$="/admin/settings/general"]))
 
       assert has_element?(
                view,

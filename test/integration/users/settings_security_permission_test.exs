@@ -122,7 +122,7 @@ defmodule PhoenixKit.Integration.Users.SettingsSecurityPermissionTest do
       end
 
       assert {:ok, _view, _html} =
-               live(log_in_user(conn, user_with(plain)), Routes.path("/admin/settings"))
+               live(log_in_user(conn, user_with(plain)), Routes.path("/admin/settings/general"))
     end
 
     test "a write event is refused to a scope without settings.security, on both pages", %{
@@ -178,7 +178,7 @@ defmodule PhoenixKit.Integration.Users.SettingsSecurityPermissionTest do
     test "an internal flag or an unknown key in a save is ignored", %{conn: conn} do
       {:ok, _} = Settings.update_setting(@flag, "true")
       user = user_with(role!(["settings"]))
-      {:ok, view, _} = live(log_in_user(conn, user), Routes.path("/admin/settings"))
+      {:ok, view, _} = live(log_in_user(conn, user), Routes.path("/admin/settings/general"))
 
       render_submit(view, "save_settings", %{
         "settings" =>
@@ -284,7 +284,7 @@ defmodule PhoenixKit.Integration.Users.SettingsSecurityPermissionTest do
 
     test "the General page cannot change them through its hidden fields", %{conn: conn} do
       user = user_with(role!(["settings"]))
-      {:ok, view, _} = live(log_in_user(conn, user), Routes.path("/admin/settings"))
+      {:ok, view, _} = live(log_in_user(conn, user), Routes.path("/admin/settings/general"))
 
       render_submit(view, "save_settings", %{
         "settings" => %{

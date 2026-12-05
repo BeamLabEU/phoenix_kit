@@ -553,6 +553,7 @@ defmodule PhoenixKitWeb.Users.AuthTest do
             PhoenixKitWeb.Live.Modules,
             PhoenixKitWeb.Live.Notifications.Inbox,
             PhoenixKitWeb.Live.Settings,
+            PhoenixKitWeb.Live.Settings.Overview,
             nil
           ] do
         refute Auth.landing_view?(other)

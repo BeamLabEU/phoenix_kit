@@ -480,8 +480,8 @@ defmodule PhoenixKitWeb.Components.Dashboard.AdminSidebar do
   end
 
   # The rule (landing subtab first, else the first reachable by priority)
-  # lives in `TabHelpers.redirect_target/2`, shared with the user sidebar and
-  # the admin gate so the three cannot drift apart again.
+  # lives in `TabHelpers.redirect_target/2`, shared with the user sidebar so
+  # the two cannot drift apart again.
   defp maybe_redirect_to_first_subtab(%{redirect_to_first_subtab: true} = tab, subtabs) do
     case TabHelpers.redirect_target(tab, subtabs) do
       nil -> tab
