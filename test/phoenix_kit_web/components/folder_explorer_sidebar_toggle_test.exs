@@ -66,17 +66,27 @@ defmodule PhoenixKitWeb.Components.FolderExplorerSidebarToggleTest do
              "expected both chevrons to carry the optimistic toggle (collapsed: #{collapsed})"
 
       for payload <- toggles do
-        decoded = payload |> String.replace("&quot;", "\"") |> Jason.decode!()
+        decoded =
+          payload
+          |> String.replace("&quot;", "\"")
+          |> String.replace("&#39;", "'")
+          |> Jason.decode!()
+
         ops = Enum.map(decoded, &List.first/1)
 
-        assert ops == ["toggle_class", "toggle_class", "push"],
-               "chevron must flip both panes before the push, got: #{inspect(ops)}"
+        assert ops == ["toggle_class", "toggle_class", "toggle_class", "push"],
+               "chevron must flip both panes (and a button placed elsewhere) before the push, got: #{inspect(ops)}"
 
         targets =
           for ["toggle_class", %{"names" => ["hidden"], "to" => to}] <- decoded, do: to
 
-        assert Enum.sort(targets) == ["#fx-collapsed-0", "#fx-expanded-0"]
-        assert [_, _, ["push", %{"event" => "toggle_sidebar"}]] = decoded
+        assert Enum.sort(targets) == [
+                 "#fx-collapsed-0",
+                 "#fx-expanded-0",
+                 "[data-folders-reopen='fx-0']"
+               ]
+
+        assert [_, _, _, ["push", %{"event" => "toggle_sidebar"}]] = decoded
       end
     end
   end
@@ -100,6 +110,55 @@ defmodule PhoenixKitWeb.Components.FolderExplorerSidebarToggleTest do
 
     assert [_, payload] = Regex.run(~r/phx-click="(\[[^"]*toggle_sidebar[^"]*\])"/, html)
     decoded = payload |> String.replace("&quot;", "\"") |> Jason.decode!()
-    assert [_, _, ["push", %{"event" => "toggle_sidebar", "target" => 7}]] = decoded
+    assert [_, _, _, ["push", %{"event" => "toggle_sidebar", "target" => 7}]] = decoded
+  end
+
+  # The collapsed pane used to be a 40px strip holding one button. A consumer
+  # with a row to put that button in passes `collapsed_strip={false}` and
+  # renders `reopen_button/1` there: the closed pane then takes no room.
+  test "without its strip the collapsed pane is empty and has no width" do
+    html = render_explorer(%{sidebar_collapsed: true, collapsed_strip: false})
+
+    assert [strip] = Regex.run(~r/<div\s+id="fx-collapsed-0"[^>]*>/, html)
+    refute strip =~ "w-10"
+    refute html =~ "Show folders"
+    # …and with it (the default), as before.
+    assert render_explorer(%{sidebar_collapsed: true}) =~ "Show folders"
+  end
+
+  test "the button placed elsewhere is swapped with the panes and carries the same toggle" do
+    render_button = fn collapsed ->
+      render_component(&FolderExplorer.reopen_button/1, %{
+        id: "fx",
+        sidebar_rev: 2,
+        sidebar_collapsed: collapsed,
+        myself: nil,
+        place: "title"
+      })
+    end
+
+    shown = render_button.(true)
+    assert shown =~ ~s(id="fx-reopen-title-2")
+    assert shown =~ ~s(data-folders-reopen="fx-2")
+    assert shown =~ "toggle_sidebar"
+    assert [button] = Regex.run(~r/<button[^>]*>/, shown)
+    refute button =~ ~r/class="[^"]*\bhidden\b/
+
+    assert [button] = Regex.run(~r/<button[^>]*>/, render_button.(false))
+    assert button =~ ~r/class="[^"]*\bhidden\b/, "in the DOM while the pane is open, hidden"
+  end
+
+  test "resizable: an edge to drag, the kept width, and a wrapper the drag can write to" do
+    plain = render_explorer(%{sidebar_collapsed: false})
+    refute plain =~ "data-pk-pane-grip"
+    assert plain =~ "width: var(--pk-pane-w, 240px)"
+
+    html = render_explorer(%{sidebar_collapsed: false, resizable: true, width: 312})
+    assert html =~ "width: var(--pk-pane-w, 312px); max-width: var(--pk-pane-w, 312px);"
+    assert [grip] = Regex.run(~r/<div[^>]*data-pk-pane-grip[^>]*>/, html)
+    assert grip =~ "set_sidebar_width"
+    assert [wrapper] = Regex.run(~r/<div\s+id="fx"[^>]*>/, html)
+    assert wrapper =~ "data-pk-pane"
+    assert wrapper =~ "ignore_attrs"
   end
 end

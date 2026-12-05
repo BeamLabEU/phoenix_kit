@@ -1370,7 +1370,13 @@ defmodule PhoenixKitWeb.Components.LayoutWrapper do
                    width flips ±15px (classic scrollbars) when a modal's page scroll
                    lock changes ambient scroll state, shifting the whole content pane.
                    Scoped to lg (the drawer-open column mode); the mobile overlay
-                   drawer needs no gutter. --%>
+                   drawer needs no gutter.
+
+                   The menu's right border and shadow are drawn by this scroll container at lg,
+                   not by the <aside> inside it: the reserved gutter is then part of
+                   the menu, where its scrollbar appears, instead of an empty strip
+                   between the menu's border and the page (plain to see on a page
+                   that runs edge to edge, like Media). --%>
               <%!-- id + hook: AdminSidebarScroll keeps the menu's scroll
                    position across navigations (a live redirect replaces
                    this whole container; cross-live_session navigation is
@@ -1384,10 +1390,10 @@ defmodule PhoenixKitWeb.Components.LayoutWrapper do
                 :if={@show_admin_nav}
                 id="pk-admin-sidebar"
                 phx-hook="AdminSidebarScroll"
-                class="drawer-side lg:[scrollbar-gutter:stable]"
+                class="drawer-side lg:[scrollbar-gutter:stable] lg:bg-base-100 lg:shadow-lg lg:border-r lg:border-base-300"
               >
                 <label for="admin-mobile-menu" class="drawer-overlay lg:hidden"></label>
-                <aside class="pk-sidebar min-h-full w-64 bg-base-100 shadow-lg border-r border-base-300 flex flex-col pt-16">
+                <aside class="pk-sidebar min-h-full w-64 bg-base-100 shadow-lg lg:shadow-none border-r lg:border-r-0 border-base-300 flex flex-col pt-16">
                   <%!-- Navigation (fills available space) --%>
                   <div class="px-4 py-6 flex-1">
                     <.admin_sidebar

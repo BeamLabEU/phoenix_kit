@@ -23,7 +23,8 @@ defmodule PhoenixKitWeb.Components.MediaBrowser.View do
   import PhoenixKitWeb.Components.FolderExplorer,
     only: [
       folder_explorer: 1,
-      folder_tree_node: 1
+      folder_tree_node: 1,
+      reopen_button: 1
     ]
 
   import PhoenixKitWeb.Components.MediaBrowser.Helpers

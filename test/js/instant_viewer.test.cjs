@@ -111,6 +111,13 @@ function fakeEl(armed, opts) {
     sidebar,
     box,
     style: fakeStyle(),
+    // As the markup has it: `modal`, and `modal-open` only while showing.
+    classes: new Set(["modal"]),
+    classList: {
+      add: (c) => root.classes.add(c),
+      remove: (c) => root.classes.delete(c),
+      contains: (c) => root.classes.has(c),
+    },
     dataset: {
       armed: String(armed),
       sidebarOpen: String((opts && opts.sidebarOpen) ?? true),
@@ -148,11 +155,25 @@ test("shows the card's own bitmap on the click", () => {
   hook.mounted.call({ el });
 
   assert.strictEqual(el.style.display, "none", "hidden until something is clicked");
+  // A hidden `.modal-open` still counts as an open dialog to daisyUI's page
+  // rules (`:root:has(.modal-open)`): the page was scroll-locked and its
+  // scrollbar gutter painted dark for as long as the media browser was on it.
+  assert.ok(!el.classList.contains("modal-open"), "and not an open modal while hidden");
 
   listeners.document.click.fn(cardClick("/uploads/small/cat.jpg"));
   assert.strictEqual(el.style.display, "", "shown on the click, not on the reply");
+  assert.ok(el.classList.contains("modal-open"), "an open modal for as long as it shows");
   assert.strictEqual(el.img.attrs.src, "/uploads/small/cat.jpg",
     "…with the very bitmap the grid already has, so there is nothing to fetch");
+
+  el.classList.add("modal-open");
+  hook.mounted.call({ el });
+  assert.ok(!el.classList.contains("modal-open"), "closed again whenever it is hidden");
+
+  const heex = mediaBrowserSource(".html.heex");
+  const tag = heex.slice(heex.indexOf('phx-hook="InstantViewer"'));
+  assert.ok(/class="modal lg:portrait:items-start"\s+style="display:none;/.test(tag.slice(0, 900)),
+    "the markup does not carry modal-open either");
 });
 
 test("predicts the pane's shape from the card's own bitmap", () => {
