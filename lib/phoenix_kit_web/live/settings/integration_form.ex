@@ -373,7 +373,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
     {:noreply, socket}
   end
 
-  # The Amazon SES region select (its own `phx-change`). The event carries the
+  # The Amazon SES region select (its own `phx-change`). The event may carry the
   # whole form, the secret included: only `aws_region` is read.
   def handle_event("aws_region_changed", params, socket) do
     if socket.assigns.selected_provider == "aws_ses",
@@ -385,21 +385,16 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
     {:noreply, assign(socket, success: nil, error: nil, warning: nil)}
   end
 
-  # "Check regions" never saves or renames, in either mode: it only reads what
-  # the typed key may do in each SES region.
-  def handle_event("save_form", %{"_intent" => "probe_regions"} = params, socket) do
-    if socket.assigns.selected_provider == "aws_ses",
-      do: {:noreply, SESRegionCheckState.probe(socket, params)},
-      else: {:noreply, socket}
-  end
-
   # ---------------------------------------------------------------------------
   # Events — Unified form save (top-of-page Save button)
   # ---------------------------------------------------------------------------
   #
   # Dispatches based on current state and the optional `_intent`
-  # flag (set by the Test Connection submit button):
+  # flag (set by the Test Connection or Check regions submit button):
   #
+  # - `_intent: "probe_regions"` (Amazon SES, either mode) → read what
+  #   the typed key may do in each region; never saves or renames.
+  #   First, so no other clause sees the intent.
   # - `@name == nil` + `_intent: "test"` → /new flow, transient
   #   validation against the inputted credentials WITHOUT
   #   persisting. Lets the operator dry-run a key before committing
@@ -411,6 +406,12 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
   #   first, then save credentials against the new name
   # - `@name != nil` and posted name matches → just save credentials
   #   (and `apply_save_outcome/2` may auto-test, see save_setup_fields)
+
+  def handle_event("save_form", %{"_intent" => "probe_regions"} = params, socket) do
+    if socket.assigns.selected_provider == "aws_ses",
+      do: {:noreply, SESRegionCheckState.probe(socket, params)},
+      else: {:noreply, socket}
+  end
 
   def handle_event("save_form", params, socket) do
     cond do
@@ -619,14 +620,14 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
         {:noreply,
          socket
          |> assign(:new_name, name)
-         |> assign(:form_values, extract_setup_attrs(provider_key, params))
+         |> assign(:form_values, kept_after_failed_create(provider_key, params))
          |> assign(:error, gettext("Please enter a connection name."))}
 
       {:error, reason} ->
         {:noreply,
          socket
          |> assign(:new_name, name)
-         |> assign(:form_values, extract_setup_attrs(provider_key, params))
+         |> assign(:form_values, kept_after_failed_create(provider_key, params))
          |> assign(:error, integration_error(reason))}
     end
   end
@@ -806,6 +807,20 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
   defp extract_setup_attrs(provider_key, params) do
     Providers.setup_attrs(Providers.get(provider_key), params)
   end
+
+  # What a failed Create keeps for the re-render. The Amazon SES inputs sit in
+  # `phx-update="ignore"` wrappers and keep the browser's own text, so a typed
+  # secret has no reason to sit in the LiveView state; every other provider
+  # still gets its typed values back.
+  defp kept_after_failed_create("aws_ses" = provider_key, params) do
+    secret_keys =
+      for %{type: :password, key: key} <- Providers.get(provider_key).setup_fields, do: key
+
+    provider_key |> extract_setup_attrs(params) |> Map.drop(secret_keys)
+  end
+
+  defp kept_after_failed_create(provider_key, params),
+    do: extract_setup_attrs(provider_key, params)
 
   # Linking reads the bot's updates, which Telegram refuses on a bot with a
   # webhook — say so while the admin is looking, not when a user's link

@@ -168,10 +168,12 @@ With no delivery events there is nothing to set up, and the key needs the
 - **`ses:SendEmail` is not used today.** Mail is sent with `SendRawEmail`. The
   other action is in the policy so that a later move to the newer SES API
   breaks no key.
-- **No List or Describe permission is needed.** Older instructions asked for
-  `sqs:ListQueues`, `sns:ListTopics`, `ses:ListConfigurationSets` and
+- **Almost no List or Describe permission is needed.** Older instructions asked
+  for `sqs:ListQueues`, `sns:ListTopics`, `ses:ListConfigurationSets` and
   `ec2:DescribeRegions`, or for `ses:*`, `sqs:*` and `sns:*`. Nothing calls
-  them; you can remove them.
+  them; you can remove them. The two exceptions are in the policies on
+  purpose: `ses:ListEmailIdentities` and `ses:GetAccount` are read-only and are
+  used only by **Check regions**.
 
 ### What each permission is for
 
@@ -212,9 +214,31 @@ The resources the setup creates:
 
 1. In the admin, open Settings → Integrations and add an **Amazon SES**
    connection.
-2. Enter the access key ID, the secret access key and the region.
+2. Enter the access key ID and the secret access key, and choose the region
+   from the list. If you do not know where the account can send, press
+   **Check regions** first (see below).
 3. Press **Test Connection**. It checks the key against SES and shows the AWS
    account it belongs to.
+
+**The region list and Check regions.** The region is a list of the regions
+that have the SES API, with nothing chosen at first. **Check regions** tries
+the typed key in every one of them, without saving anything, and shows for each
+region whether the account is in production or in the sandbox, its sending
+quota and its verified domains. If exactly one region is in production and has
+a verified domain, it is chosen for you. A status can be:
+
+- **Production**, **Sandbox** or **Paused**: what SES says about the account
+  there.
+- **Not enabled**: the region is an opt-in region that is switched off for the
+  account, or the key is only seconds old.
+- **Access denied**: the key may not read SES in that region, or an
+  organisation policy blocks the region.
+- **No answer**: a timeout or a busy AWS; press the button again after a
+  moment.
+
+A status marked **(probably)** was read from the send quota alone, because the
+key's policy has no `ses:GetAccount` yet. Copy the policy above again to see the
+exact status and the verified domains.
 
 ### 3. Verify your sender
 
@@ -295,6 +319,13 @@ is wrong, or the key was deleted or deactivated in IAM.
 **"Credentials are valid, but not authorised for GetSendQuota".** The key
 works but has no `ses:GetSendQuota`. Sending is unaffected; add the action if
 you want the quota shown.
+
+**Check regions shows "(probably)" or "Access denied".** "(probably)" means the
+key's policy has no `ses:GetAccount` or `ses:ListEmailIdentities`; attach the
+current policy from this guide and press the button again. "Access denied" in
+a region means the key may not read SES there at all (not even
+`ses:GetSendQuota`) or an organisation policy blocks the region. Sending is
+unaffected either way.
 
 **The setup fails with AccessDenied or "not authorized to perform".** The key
 lacks an action of the setup policy; AWS names it in the message. Attach the

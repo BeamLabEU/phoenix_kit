@@ -19,8 +19,10 @@ defmodule PhoenixKit.AWS.SESAccount do
 
   The failure is a code, never a sentence: `:access_denied`, `:invalid_token`
   (AWS does not know the key in this region), `:throttled`, `:unreachable`
-  (timeout, network, a 5xx), `:unexpected_response` or `{:aws, code}`. The
-  caller words it. Nothing here sleeps.
+  (timeout, network, a 5xx), `:bad_signature` (AWS rejected the signature),
+  `:invalid_region` (the region is not a well-formed region code),
+  `:unexpected_response` or `{:aws, code}`. The caller words it. Nothing here
+  sleeps.
 
   Requests go through `PhoenixKit.AWS.Request`, so every SES region works. The
   retry and timeout options are the connection check's (`Validators.aws_ses/1`):
@@ -166,12 +168,12 @@ defmodule PhoenixKit.AWS.SESAccount do
   rescue
     # Only the exception's module is logged: its message could carry the request.
     error ->
-      Logger.warning("SES account check failed: #{inspect(error.__struct__)}")
+      Logger.debug("SES account check failed: #{inspect(error.__struct__)}")
       {:error, :unreachable}
   catch
     # hackney reaches its pool through GenServer.call, which exits.
     :exit, _reason ->
-      Logger.warning("SES account check exited")
+      Logger.debug("SES account check exited")
       {:error, :unreachable}
   end
 
