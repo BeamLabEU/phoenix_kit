@@ -625,16 +625,22 @@ test("a backdrop click asks an open popover child's guard before the host closes
 test("a cancel relayed to a popover child asks its guard, else hides the popover and keeps the host", () => {
   const { el, pushed } = guarded({ closeGuard: "confirm" });
   const pop = popoverChild(el, true);
+  pop.dataset.closeEvent = "close_viewer";
+  pop.closest = () => ({
+    hasAttribute: (name) => name === "data-phx-component",
+    getAttribute: () => "42",
+  });
   pop.shown = true;
   el.showModal();
   let prevented = 0;
   el.fire("cancel", { target: el, cancelable: true, preventDefault: () => { prevented += 1; } });
   assert.equal(prevented, 1);
   assert.equal(pop.hides, 0, "a refusal stops the relay");
+  assert.deepEqual(pushed, []);
   assert.equal(el.closes, 0);
   pop._pkRefuseUnsaved = () => false;
   el.fire("cancel", { target: el, cancelable: true, preventDefault: () => {} });
   assert.equal(pop.hides, 1, "the popover leaves the top layer");
   assert.equal(el.closes, 0, "the host stays open — the child was the close");
-  assert.deepEqual(pushed, [], "a popover's close is its hook's own event, not this dialog's");
+  assert.deepEqual(pushed, [["close_viewer", {}, 42]], "the child component closes its viewer");
 });

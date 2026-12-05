@@ -240,8 +240,8 @@ defmodule PhoenixKitWeb.Components.MediaBrowser.Embed do
       folder: params["folder"],
       q: params["q"] || "",
       page: Pagination.parse_page(params["page"]),
-      # The size Auto had measured when `page` was counted. As it came: the
-      # browser clamps it, and ignores it under a size picked by hand.
+      # The size at which the URL counted pages. With a fixed page size,
+      # the browser translates the page number to keep its first file in view.
       per_page: params["per_page"],
       filter_orphaned: params["orphaned"] == "1",
       view: params["view"],

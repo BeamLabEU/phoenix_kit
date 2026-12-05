@@ -247,6 +247,17 @@ test("a press that barely moves is a click: nothing is fixed, nothing is kept", 
   p.up();
 });
 
+test("moving along a single edge leaves its responsive size alone", () => {
+  for (const [dir, end] of [["e", [901, 320]], ["s", [920, 301]]]) {
+    const p = page();
+    p.mount();
+    p.drag(dir, [900, 300], end);
+    assert.deepStrictEqual(p.props, {});
+    assert.deepStrictEqual(p.writes, []);
+    assert.deepStrictEqual(p.events, []);
+  }
+});
+
 test("the page's text selection is off during a drag and back after it", () => {
   const p = page();
   p.mount();

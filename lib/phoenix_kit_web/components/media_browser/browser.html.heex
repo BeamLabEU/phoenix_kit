@@ -1071,6 +1071,7 @@
       id={"#{@id}-viewer-modal"}
       class="modal modal-open lg:portrait:items-start"
       popover={if @picker, do: "manual"}
+      data-close-event={@picker && "close_viewer"}
       phx-hook="ViewerKeydown"
       phx-target={@myself}
       data-close-guard="ask"

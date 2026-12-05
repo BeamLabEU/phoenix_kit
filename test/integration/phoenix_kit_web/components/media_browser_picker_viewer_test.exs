@@ -648,6 +648,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowserPickerViewerTest do
       eye(view, a)
 
       assert has_element?(view, ~s(#slot-modal #pick-viewer-modal[popover="manual"]))
+      assert has_element?(view, ~s(#pick-viewer-modal[data-close-event="close_viewer"]))
       assert has_element?(view, ~s(#pick-viewer-modal[phx-hook="ViewerKeydown"]))
     end
 

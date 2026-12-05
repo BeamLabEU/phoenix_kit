@@ -4367,8 +4367,8 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
             }
             top.close();
           } else if (typeof top.hidePopover === "function") {
-            // A popover child owns its close on the server (its hook pushes
-            // the event); here it is only taken out of the top layer.
+            // A server-owned popover would be shown again by its next patch.
+            pushDialogClose(self, top);
             top.hidePopover();
           }
           return;
@@ -4766,7 +4766,7 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
         d.ax = d.ax || ((!d.hung || farX) && /[ew]/.test(d.dir));
         d.ay = d.ay || ((!d.hung || farY) && (d.hung ? /s/ : /[ns]/).test(d.dir));
         if (!d.moved) {
-          if (!(farX || farY) || !(d.ax || d.ay)) return;
+          if (!(d.ax && farX) && !(d.ay && farY)) return;
           d.moved = true;
           self._announce("start");
         }
