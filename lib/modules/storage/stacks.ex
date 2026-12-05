@@ -236,27 +236,33 @@ defmodule PhoenixKit.Modules.Storage.Stacks do
            [_ | _] = files <- members_for_update(stack.uuid),
            :ok <- check_edit(files, scope),
            {:ok, ordered} <- new_order(files, file_uuids) do
-        changes =
-          ordered
-          |> Enum.with_index()
-          |> Enum.reject(fn {file, position} -> file.stack_position == position end)
-
-        if changes == [] do
-          {stack, []}
-        else
-          Enum.each(changes, fn {file, position} ->
-            from(f in StorageFile, where: f.uuid == ^file.uuid)
-            |> repo().update_all(set: [stack_position: position])
-          end)
-
-          {touch(stack.uuid), Enum.map(files, & &1.uuid)}
-        end
+        write_order(stack, ordered)
       else
         [] -> repo().rollback(:not_found)
         {:error, reason} -> repo().rollback(reason)
       end
     end)
     |> announce()
+  end
+
+  # Writes the 0-based positions of `ordered` that change; an order already in place writes
+  # and announces nothing.
+  defp write_order(stack, ordered) do
+    changes =
+      ordered
+      |> Enum.with_index()
+      |> Enum.reject(fn {file, position} -> file.stack_position == position end)
+
+    if changes == [] do
+      {stack, []}
+    else
+      Enum.each(changes, fn {file, position} ->
+        from(f in StorageFile, where: f.uuid == ^file.uuid)
+        |> repo().update_all(set: [stack_position: position])
+      end)
+
+      {touch(stack.uuid), Enum.map(ordered, & &1.uuid)}
+    end
   end
 
   defp new_order(files, file_uuids) when is_list(file_uuids) and file_uuids != [] do
