@@ -5204,6 +5204,7 @@
           }
           if (inList && (e.key === outKey || e.key === "Escape")) {
             e.preventDefault();
+            if (e.key === "Escape" && e.stopPropagation) e.stopPropagation();
             setSubmenuOpen(sub, false);
             var toggle = sub.querySelector("[data-pk-submenu-toggle]");
             if (toggle) toggle.focus({ preventScroll: true });
@@ -5211,6 +5212,11 @@
           }
         }
         if (e.key === "Escape") {
+          // Consume Escape so closing the menu does not also cancel a
+          // surrounding modal <dialog> or trigger a window-level Escape
+          // handler (such as exiting select mode).
+          e.preventDefault();
+          if (e.stopPropagation) e.stopPropagation();
           this._close();
           this.trigger.focus();
         }
@@ -5276,10 +5282,11 @@
           dup.remove();
           var freshSubs = this.menu.querySelectorAll("[data-pk-submenu]");
           for (var si = 0; si < freshSubs.length && si < kept.length; si++) {
-            if (!kept[si].open) continue;
+            // Preserve placement even for hover-opened submenus (no data-open)
+            // so a patch never flips a hovered side list off-screen.
             if (kept[si].flip) freshSubs[si].setAttribute("data-flip", "");
             if (kept[si].up) freshSubs[si].setAttribute("data-up", "");
-            markSubmenu(freshSubs[si], true);
+            if (kept[si].open) markSubmenu(freshSubs[si], true);
           }
           if (idx >= 0) {
             var items = this.menu.querySelectorAll(sel);
@@ -5949,24 +5956,39 @@
     var holder = grip.closest("[data-pk-pane]");
     if (!pane || !holder) return;
     e.preventDefault();
+    var pointerId = e.pointerId;
+    var captured = false;
+    if (pointerId != null && typeof grip.setPointerCapture === "function") {
+      try {
+        grip.setPointerCapture(pointerId);
+        captured = true;
+      } catch (_e) { /* synthetic or detached pointer */ }
+    }
     var min = parseInt(grip.getAttribute("data-min"), 10) || 160;
     var max = Math.min(parseInt(grip.getAttribute("data-max"), 10) || 560, Math.round(window.innerWidth / 2));
     var startX = e.clientX;
     var startW = Math.round(pane.getBoundingClientRect().width);
+    var prev = holder.style.getPropertyValue ? holder.style.getPropertyValue("--pk-pane-w") : "";
     var width = startW;
     function onMove(ev) {
+      if (pointerId != null && ev.pointerId != null && ev.pointerId !== pointerId) return;
       var w = Math.round(Math.max(min, Math.min(max, startW + ev.clientX - startX)));
       if (w === width) return;
       width = w;
       holder.style.setProperty("--pk-pane-w", w + "px");
     }
     function onEnd(ev) {
+      if (pointerId != null && ev.pointerId != null && ev.pointerId !== pointerId) return;
       window.removeEventListener("pointermove", onMove, true);
       window.removeEventListener("pointerup", onEnd, true);
       window.removeEventListener("pointercancel", onEnd, true);
+      if (captured && typeof grip.releasePointerCapture === "function") {
+        try { grip.releasePointerCapture(pointerId); } catch (_e) { /* already released */ }
+      }
       if (width === startW) return;
       if (ev.type === "pointercancel") {
-        holder.style.removeProperty("--pk-pane-w");
+        if (prev) holder.style.setProperty("--pk-pane-w", prev);
+        else holder.style.removeProperty("--pk-pane-w");
         return;
       }
       savePaneWidth(grip, width);

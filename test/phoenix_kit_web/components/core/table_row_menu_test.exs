@@ -175,11 +175,20 @@ defmodule PhoenixKitWeb.Components.Core.TableRowMenuTest do
       assert LazyHTML.to_html(d) =~ "hero-check"
     end
 
-    test "a choice disabled without being selected stays disabled" do
+    test "a choice disabled without being selected stays disabled and strips live bindings" do
       assigns = %{}
-      d = doc(rendered_to_string(~H|<.table_row_menu_choice label="A" disabled phx-click="x" />|))
+
+      d =
+        doc(
+          rendered_to_string(
+            ~H|<.table_row_menu_choice label="A" disabled phx-click="x" data-confirm="Sure?" />|
+          )
+        )
+
       assert attr(d, "button", "disabled") == [""]
       assert attr(d, "button", "aria-disabled") == []
+      assert attr(d, "button", "phx-click") == []
+      assert attr(d, "button", "data-confirm") == []
     end
 
     test "no dot without dot_class" do

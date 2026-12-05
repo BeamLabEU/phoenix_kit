@@ -676,8 +676,9 @@ defmodule PhoenixKitWeb.Components.MediaBrowserPickerTest do
       refute Map.has_key?(fields, "media_expanded_folders")
       refute Map.has_key?(fields, "media_sidebar_collapsed")
       refute Map.has_key?(fields, "media_sidebar_width")
-      # Nor is its pane's edge one to drag.
+      # Nor is its pane's edge one to drag, nor does a forged event resize it in memory.
       refute has_element?(view, "#pick [data-pk-pane-grip]")
+      assert render(view) =~ "width: var(--pk-pane-w, 240px)"
     end
 
     test "no bulk-select controls, no box select; a tile click opens no viewer",

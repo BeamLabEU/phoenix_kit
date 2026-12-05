@@ -231,7 +231,13 @@ function click(target) {
 }
 
 function key(hook, k) {
-  const e = { key: k, prevented: false, preventDefault() { this.prevented = true; } };
+  const e = {
+    key: k,
+    prevented: false,
+    stopped: false,
+    preventDefault() { this.prevented = true; },
+    stopPropagation() { this.stopped = true; },
+  };
   hook._onKeydown(e);
   return e;
 }
@@ -471,5 +477,47 @@ test("opening a menu whose first item is a disabled choice focuses the first ena
   hook.mounted();
   hook._open();
   assert.equal(focused, other);
+  hook._close();
+});
+
+test("Escape on the menu or its side list prevents default and stops propagation", () => {
+  const { hook, sub, toggle } = mountMenu();
+  hook._open();
+  click(toggle);
+
+  // Inside the side list: closes only the list and does not leak Escape to a
+  // surrounding <dialog> or phx-window-keydown handler.
+  const subEsc = key(hook, "Escape");
+  assert.equal(subEsc.prevented, true);
+  assert.equal(subEsc.stopped, true);
+  assert.ok(!sub.hasAttribute("data-open"));
+  assert.equal(hook.isOpen, true);
+
+  // On the menu itself: closes the menu and still consumes Escape.
+  const menuEsc = key(hook, "Escape");
+  assert.equal(menuEsc.prevented, true);
+  assert.equal(menuEsc.stopped, true);
+  assert.equal(hook.isOpen, false);
+});
+
+test("a patch while a side list is hovered keeps its flip and up placement", () => {
+  const { hook, wrapper, menu, sub } = mountMenu();
+  hook._open();
+  global.document.body.append(menu);
+  // Placed by hover (not clicked open): data-flip and data-up, no data-open.
+  sub.setAttribute("data-flip", "");
+  sub.setAttribute("data-up", "");
+
+  const fresh = buildSub();
+  const dup = new El({ "data-row-menu-content": "", role: "menu" }, [
+    new El({ role: "none" }, [new El({ role: "menuitem" })]),
+    fresh.sub,
+  ]);
+  wrapper.append(dup);
+  hook.updated();
+
+  assert.ok(!fresh.sub.hasAttribute("data-open"), "stays hover-only, not forced open");
+  assert.ok(fresh.sub.hasAttribute("data-flip"), "flip placement survives the patch");
+  assert.ok(fresh.sub.hasAttribute("data-up"), "upward placement survives the patch");
   hook._close();
 });

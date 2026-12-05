@@ -466,7 +466,7 @@ defmodule PhoenixKitWeb.Components.FolderExplorer do
   """
   def reopen_button(assigns) do
     ~H"""
-    <span class={@class || "hidden lg:inline-flex"}>
+    <span class={@class || "hidden lg:contents"}>
       <button
         type="button"
         id={"#{@id}-reopen-#{@place}-#{@sidebar_rev}"}

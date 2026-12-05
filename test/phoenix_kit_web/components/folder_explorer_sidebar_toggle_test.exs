@@ -146,6 +146,7 @@ defmodule PhoenixKitWeb.Components.FolderExplorerSidebarToggleTest do
 
     assert [button] = Regex.run(~r/<button[^>]*>/, render_button.(false))
     assert button =~ ~r/class="[^"]*\bhidden\b/, "in the DOM while the pane is open, hidden"
+    assert shown =~ ~s(class="hidden lg:contents")
   end
 
   test "resizable: an edge to drag, the kept width, and a wrapper the drag can write to" do

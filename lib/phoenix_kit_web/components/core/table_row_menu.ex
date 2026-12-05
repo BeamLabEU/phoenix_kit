@@ -468,7 +468,7 @@ defmodule PhoenixKitWeb.Components.Core.TableRowMenu do
           "disabled:cursor-default disabled:hover:bg-transparent disabled:opacity-50",
           "aria-disabled:cursor-default aria-disabled:hover:bg-transparent"
         ]}
-        {choice_rest(@rest, @selected)}
+        {choice_rest(@rest, @selected or @disabled)}
       >
         <span
           :if={@dot_class}

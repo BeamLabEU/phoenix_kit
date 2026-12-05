@@ -332,13 +332,16 @@ defmodule PhoenixKitWeb.Users.MagicLink do
     return_to = if Routes.local_path?(return_to), do: return_to, else: socket.assigns.return_to
     %{request_id: request_id, request_issued_at: issued_at} = socket.assigns
 
-    {:noreply,
-     redirect(socket,
-       to:
-         request_path(socket, return_to, [
-           {"request", encrypt_request(socket, request_id, issued_at, 1)}
-         ])
-     )}
+    # Only mint the stage-1 handle when the request is still live on the socket:
+    # if expiry cleared `request_id` just as the broadcast arrived, reloading
+    # without a handle still picks up this browser's session without putting an
+    # undecryptable `?request=` token in the URL.
+    extra =
+      if is_binary(request_id) and is_integer(issued_at),
+        do: [{"request", encrypt_request(socket, request_id, issued_at, 1)}],
+        else: []
+
+    {:noreply, redirect(socket, to: request_path(socket, return_to, extra))}
   end
 
   # The second look (see `recheck_after_redeem/3`): reload once more; a

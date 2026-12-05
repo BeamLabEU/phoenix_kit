@@ -311,5 +311,14 @@ defmodule PhoenixKitWeb.Users.EmailCarryTest do
       html = html_response(conn, 200)
       assert field_value(html, "#user_email_or_username") == "max@example.com"
     end
+
+    test "a non-local double-slash path with ?email= does not crash LiveView", %{conn: conn} do
+      url =
+        "http://www.example.com/" <> Routes.path("/users/log-in") <> "?email=max%40example.com"
+
+      {:ok, view, html} = live(conn, url)
+      assert field_value(html, "#user_email_or_username") == "max@example.com"
+      refute_patched(view)
+    end
   end
 end

@@ -31,12 +31,16 @@ function page(opts) {
   const props = {};
   const holder = {
     style: {
+      getPropertyValue: (k) => props[k] || "",
       setProperty: (k, v) => { props[k] = v; },
       removeProperty: (k) => { delete props[k]; },
     },
   };
   const pane = { getBoundingClientRect: () => ({ width: opts.startWidth || 240 }) };
   const grip = env.makeEl("div");
+  const captures = { set: [], released: [] };
+  grip.setPointerCapture = (id) => captures.set.push(id);
+  grip.releasePointerCapture = (id) => captures.released.push(id);
   grip.setAttribute("data-min", "160");
   grip.setAttribute("data-max", "560");
   grip.setAttribute("data-save", SAVE);
@@ -45,15 +49,15 @@ function page(opts) {
   const elsewhere = { closest: () => null };
 
   const ev = (type, extra) => Object.assign({
-    type, button: 0, clientX: 300, pointerType: "mouse",
+    type, button: 0, pointerId: 1, clientX: 300, pointerType: "mouse",
     preventDefault() { this.defaultPrevented = true; },
   }, extra);
 
   return {
-    env, grip, props, execs, elsewhere,
+    env, grip, props, execs, elsewhere, captures,
     press: (target, extra) => { const e = ev("pointerdown", Object.assign({ target }, extra)); env.fireDocument("pointerdown", e); return e; },
-    move: (clientX) => env.window.dispatchEvent(ev("pointermove", { clientX })),
-    release: (type, clientX) => env.window.dispatchEvent(ev(type || "pointerup", { clientX: clientX == null ? 300 : clientX })),
+    move: (clientX, extra) => env.window.dispatchEvent(ev("pointermove", Object.assign({ clientX }, extra))),
+    release: (type, clientX, extra) => env.window.dispatchEvent(ev(type || "pointerup", Object.assign({ clientX: clientX == null ? 300 : clientX }, extra))),
     dblclick: (target) => env.fireDocument("dblclick", ev("dblclick", { target })),
   };
 }
@@ -132,4 +136,27 @@ test("without a LiveSocket the drag still resizes and saves nothing, without an 
   p.release("pointerup", 350);
   assert.equal(p.props["--pk-pane-w"], "290px");
   assert.deepEqual(p.env.errors, []);
+});
+
+test("captures the active pointer, ignores other pointers, and restores prior width on cancel", () => {
+  const p = page({ startWidth: 320 });
+  p.props["--pk-pane-w"] = "320px";
+
+  p.press(p.grip, { pointerId: 7 });
+  assert.deepEqual(p.captures.set, [7]);
+
+  // A second pointer moving or lifting does not move or end this drag.
+  p.move(500, { pointerId: 8 });
+  assert.equal(p.props["--pk-pane-w"], "320px");
+  p.release("pointerup", 500, { pointerId: 8 });
+  assert.deepEqual(p.execs, []);
+  assert.deepEqual(p.captures.released, []);
+
+  // The active pointer moves, then cancels: restores the prior custom property.
+  p.move(400, { pointerId: 7 });
+  assert.equal(p.props["--pk-pane-w"], "420px");
+  p.release("pointercancel", 400, { pointerId: 7 });
+  assert.equal(p.props["--pk-pane-w"], "320px");
+  assert.deepEqual(p.execs, []);
+  assert.deepEqual(p.captures.released, [7]);
 });

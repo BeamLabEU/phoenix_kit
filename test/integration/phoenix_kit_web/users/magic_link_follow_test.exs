@@ -341,6 +341,24 @@ defmodule PhoenixKitWeb.Users.MagicLinkFollowTest do
       refute html =~ "Magic link sent!"
     end
 
+    test "a redeemed message arriving right after expiry redirects without a broken request handle",
+         %{conn: conn} do
+      request_id = Ecto.UUID.generate()
+
+      path =
+        magic_link_page("/checkout") <>
+          "&request=" <> handle(request_id, System.system_time(:second))
+
+      {:ok, lv, _html} = live(conn, path)
+      send(lv.pid, {:magic_link_request_expired, request_id})
+      _ = render(lv)
+
+      send(lv.pid, {:magic_link_redeemed, "/checkout"})
+      {to, _flash} = assert_redirect(lv)
+      assert query(to) == %{"return_to" => "/checkout"}
+      refute Map.has_key?(query(to), "request")
+    end
+
     test "a forged or foreign handle is ignored", %{conn: conn} do
       {:ok, _lv, html} = live(conn, magic_link_page(nil) <> "?request=forged&redeemed=1")
       refute html =~ "Magic link sent!"

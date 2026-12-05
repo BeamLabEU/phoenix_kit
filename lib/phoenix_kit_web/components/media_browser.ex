@@ -4241,7 +4241,11 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
   end
 
   # The folder pane's edge was dragged (or double-clicked: "0", back to the
-  # default). A view preference like the collapse, kept with it.
+  # default). A view preference like the collapse, kept with it. A picker's
+  # pane is not resizable, so ignore any forged event.
+  def handle_event("set_sidebar_width", _params, %{assigns: %{picker: true}} = socket),
+    do: {:noreply, socket}
+
   def handle_event("set_sidebar_width", params, socket) do
     socket = assign(socket, :sidebar_width, sidebar_width(params["width"]))
     {:noreply, persist_tree_state(socket)}

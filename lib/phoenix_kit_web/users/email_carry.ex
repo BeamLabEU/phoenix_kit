@@ -101,21 +101,29 @@ defmodule PhoenixKitWeb.Users.EmailCarry do
   defp drop_hook(%{@param => _} = _params, uri, socket) do
     %URI{path: path, query: query} = URI.parse(uri)
 
-    rest =
-      (query || "")
-      |> URI.query_decoder()
-      # `email[]=` and `email[x]=` arrive as the same parameter.
-      |> Enum.reject(fn {key, _value} ->
-        key == @param or String.starts_with?(key, @param <> "[")
-      end)
+    # A double-slash request path (e.g. `//users/log-in?email=…`) still routes
+    # here because Plug strips empty segments, while `URI.parse/1` keeps the
+    # leading `//`. LiveView's `push_patch/2` rejects non-local paths with an
+    # ArgumentError, so only patch when the parsed path is local.
+    if Routes.local_path?(path) do
+      rest =
+        (query || "")
+        |> URI.query_decoder()
+        # `email[]=` and `email[x]=` arrive as the same parameter.
+        |> Enum.reject(fn {key, _value} ->
+          key == @param or String.starts_with?(key, @param <> "[")
+        end)
 
-    to =
-      case rest do
-        [] -> path
-        rest -> path <> "?" <> URI.encode_query(rest)
-      end
+      to =
+        case rest do
+          [] -> path
+          rest -> path <> "?" <> URI.encode_query(rest)
+        end
 
-    {:cont, Phoenix.LiveView.push_patch(socket, to: to, replace: true)}
+      {:cont, Phoenix.LiveView.push_patch(socket, to: to, replace: true)}
+    else
+      {:cont, socket}
+    end
   end
 
   defp drop_hook(_params, _uri, socket), do: {:cont, socket}
