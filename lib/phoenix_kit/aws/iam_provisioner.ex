@@ -357,8 +357,18 @@ defmodule PhoenixKit.AWS.IamProvisioner do
   end
 
   # The client ExAws would use for the service (its own `http_client`, else the
-  # common one), which the sanitizing client hands the request to.
-  defp delegate(service), do: ExAws.Config.build_base(service)[:http_client]
+  # common one), which the sanitizing client hands the request to. Read from the
+  # application environment, not through `ExAws.Config`: that resolves the region
+  # too, and raises for a region ExAws does not list.
+  defp delegate(service) do
+    service_client(Application.get_env(:ex_aws, service)) ||
+      Application.get_env(:ex_aws, :http_client)
+  end
+
+  defp service_client(settings) when is_list(settings) or is_map(settings),
+    do: settings |> Map.new() |> Map.get(:http_client)
+
+  defp service_client(_settings), do: nil
 
   defp error({:http_error, status, _response}, _action) when is_integer(status) and status >= 500,
     do: {:aws_error, "ServerError"}

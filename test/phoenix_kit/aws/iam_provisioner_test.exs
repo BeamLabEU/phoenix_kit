@@ -640,6 +640,31 @@ defmodule PhoenixKit.AWS.IamProvisionerTest do
       assert {:ok, %{key: _}} = IamProvisioner.provision(admin(), @opts)
     end
 
+    # The client lookup must not depend on the region: ExAws resolves a region it does
+    # not list (eu-south-2, ap-southeast-5 ...) by raising, and a raise here is
+    # {:error, :unexpected} for every run.
+    for {label, key} <- [{"common", nil}, {"STS", :sts}] do
+      test "a #{label} region ExAws does not list does not stop the run" do
+        key = unquote(key)
+        env_key = key || :region
+        previous = Application.fetch_env(:ex_aws, env_key)
+        install()
+
+        value = if key, do: [region: "ap-southeast-5"], else: "eu-south-2"
+
+        Application.put_env(:ex_aws, env_key, value)
+
+        on_exit(fn ->
+          case previous do
+            {:ok, v} -> Application.put_env(:ex_aws, env_key, v)
+            :error -> Application.delete_env(:ex_aws, env_key)
+          end
+        end)
+
+        assert {:ok, %{key: _}} = IamProvisioner.provision(admin(), @opts)
+      end
+    end
+
     test "keeps an atom reason and replaces any other" do
       for {reason, kept} <- [
             {:timeout, :timeout},
