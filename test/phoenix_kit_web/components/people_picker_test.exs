@@ -352,6 +352,9 @@ defmodule PhoenixKitWeb.Components.PeoplePickerTest do
   end
 
   test "is exported for modules" do
+    # Loaded first: `function_exported?/3` is false for a module not loaded
+    # yet, which made this depend on which test ran before it.
+    assert Code.ensure_loaded?(PeoplePicker)
     assert function_exported?(PeoplePicker, :render, 1)
   end
 end

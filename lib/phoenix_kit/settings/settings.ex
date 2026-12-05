@@ -600,6 +600,7 @@ defmodule PhoenixKit.Settings do
   renders on every LiveView re-render. A write on this node drops the cached
   key; a write made elsewhere shows within the cache's TTL.
   """
+  @spec get_logo_uuid_cached() :: String.t()
   def get_logo_uuid_cached do
     first_present_setting(
       ["auth_logo_file_uuid", "site_icon_file_uuid"],

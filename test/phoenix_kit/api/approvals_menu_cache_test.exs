@@ -29,6 +29,11 @@ defmodule PhoenixKit.API.Approvals.MenuCacheTest do
     :ok
   end
 
+  defp settle_cache do
+    _ = PhoenixKit.Cache.stats(MenuCache.cache_name())
+    :ok
+  end
+
   defp counting_loader(value) do
     counter = :counters.new(1, [])
 
@@ -70,6 +75,28 @@ defmodule PhoenixKit.API.Approvals.MenuCacheTest do
     assert calls.() == 2
   end
 
+  test "Approvals.broadcast/1 empties this node's cache before its caller reads again" do
+    # Without the listener: what is checked is the clear `broadcast/1` makes
+    # itself, from the process that changed the approval, ordered before that
+    # process's next read.
+    stop_supervised!(MenuCache)
+    {loader, calls} = counting_loader(true)
+
+    assert MenuCache.in_use?(loader)
+    settle_cache()
+
+    assert :ok = Approvals.broadcast("0190a8a0-0000-7000-8000-000000000000")
+    assert MenuCache.in_use?(loader)
+    assert calls.() == 2
+  end
+
+  test "clear/0 does nothing, quietly, when the cache is not running" do
+    stop_supervised!(:menu_cache)
+
+    log = ExUnit.CaptureLog.capture_log(fn -> assert MenuCache.clear() == :ok end)
+    refute log =~ "api_approvals_menu"
+  end
+
   test "a count is kept per viewer and per set of permissions" do
     {loader, calls} = counting_loader(3)
     a = scope("0190a8a0-0000-7000-8000-00000000000a", MapSet.new(["api"]))
@@ -108,6 +135,7 @@ defmodule PhoenixKit.API.Approvals.MenuCacheTest do
 
     assert opts[:name] == MenuCache.cache_name()
     assert opts[:ttl] == MenuCache.ttl()
+    assert opts[:max_size] == MenuCache.max_size()
     assert position.(PhoenixKit.PubSub.Manager) < position.(:api_approvals_menu_cache)
     assert position.(:api_approvals_menu_cache) < position.(MenuCache)
   end

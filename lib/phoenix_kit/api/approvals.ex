@@ -41,6 +41,7 @@ defmodule PhoenixKit.API.Approvals do
 
   alias PhoenixKit.Activity
   alias PhoenixKit.API.Actor
+  alias PhoenixKit.API.Approvals.MenuCache
   alias PhoenixKit.API.Approvals.Notifier
   alias PhoenixKit.API.Config
   alias PhoenixKit.API.Confirm
@@ -229,6 +230,10 @@ defmodule PhoenixKit.API.Approvals do
   @doc false
   @spec broadcast(String.t() | :expired) :: :ok
   def broadcast(approval_uuid) do
+    # This node's menu cache first, from this process: its next render (the
+    # approvals page that just decided one) then reads past the old count
+    # instead of racing the listener that the broadcast wakes.
+    MenuCache.clear()
     PubSub.broadcast(@topic, {:api_approval_changed, approval_uuid})
     :ok
   rescue

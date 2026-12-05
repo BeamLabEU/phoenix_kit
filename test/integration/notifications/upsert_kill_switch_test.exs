@@ -9,7 +9,8 @@ defmodule PhoenixKit.Integration.Notifications.UpsertKillSwitchTest do
 
   `async: false` because the switch is a global setting; the sandbox rolls
   the write back, and `enabled?/0` reads uncached, so no cache priming or
-  cleanup is needed (same pattern as `FanOutTest`).
+  cleanup is needed (same pattern as `FanOutTest`). The `shown?/0` test
+  starts its own settings cache, which `shown?/0` reads through.
   """
   use PhoenixKit.DataCase, async: false
 
@@ -46,6 +47,12 @@ defmodule PhoenixKit.Integration.Notifications.UpsertKillSwitchTest do
   end
 
   test "the menu's shown?/0 reads the same off values as enabled?/0" do
+    # `shown?/0` reads through the settings cache, which `DataCase` does not
+    # start: without it every read below falls through to the database and
+    # the boolean `false` put into the cache is never seen.
+    start_supervised!({PhoenixKit.Cache.Registry, []})
+    start_supervised!({PhoenixKit.Cache, name: :settings})
+
     Settings.update_boolean_setting("notifications_enabled", false)
     refute Notifications.enabled?()
     refute Notifications.shown?()
@@ -53,6 +60,7 @@ defmodule PhoenixKit.Integration.Notifications.UpsertKillSwitchTest do
     # A boolean `false` (a console or seed write) is off for both, not only
     # the stored string.
     PhoenixKit.Cache.put(:settings, "notifications_enabled", false)
+    assert PhoenixKit.Cache.get(:settings, "notifications_enabled", :missing) == false
     refute Notifications.shown?()
 
     Settings.update_boolean_setting("notifications_enabled", true)

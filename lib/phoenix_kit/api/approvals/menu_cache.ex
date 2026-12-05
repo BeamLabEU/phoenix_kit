@@ -31,6 +31,11 @@ defmodule PhoenixKit.API.Approvals.MenuCache do
 
   @cache :api_approvals_menu
   @ttl :timer.seconds(30)
+  # One entry per viewer and set of roles and permissions. Nothing sweeps an
+  # expired entry (it goes when its key is read again or the cache is
+  # emptied), so a site with approvals that rarely change keeps every old
+  # scope's entry; this caps them.
+  @max_size 5_000
 
   @doc "The name of the `PhoenixKit.Cache` instance."
   @spec cache_name() :: atom()
@@ -39,6 +44,10 @@ defmodule PhoenixKit.API.Approvals.MenuCache do
   @doc "How long an entry lives when no broadcast drops it first, in milliseconds."
   @spec ttl() :: pos_integer()
   def ttl, do: @ttl
+
+  @doc "The most entries the cache holds before it evicts some."
+  @spec max_size() :: pos_integer()
+  def max_size, do: @max_size
 
   @doc false
   def start_link(opts \\ []), do: GenServer.start_link(__MODULE__, opts, name: __MODULE__)
@@ -61,11 +70,25 @@ defmodule PhoenixKit.API.Approvals.MenuCache do
     PhoenixKit.Cache.remember(@cache, key, loader)
   end
 
-  @doc "Empties the cache on this node. Never raises."
+  @doc """
+  Empties the cache on this node. Never raises, and does nothing (quietly)
+  when the cache is not running.
+
+  `PhoenixKit.API.Approvals.broadcast/1` calls it before it broadcasts, so the
+  process that changed an approval reads an empty cache on its very next
+  render (the clear and that read are messages from one process to the cache,
+  so they arrive in order); the listener below empties the other nodes.
+  """
   @spec clear() :: :ok
   def clear do
-    PhoenixKit.Cache.clear(@cache)
+    if running?(), do: PhoenixKit.Cache.clear(@cache)
     :ok
+  end
+
+  defp running? do
+    PhoenixKit.Cache.Registry.cache_exists?(@cache)
+  rescue
+    _ -> false
   end
 
   @impl GenServer

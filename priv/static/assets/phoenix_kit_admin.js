@@ -5096,13 +5096,15 @@
 
   function ensureRowMenuListener() {
     if (rowMenuListening) return;
+    document.addEventListener("contextmenu", onRowContextMenu);
+    // Registered here, before any menu opens, so it precedes every menu's own
+    // capture-phase outside-click listener — and before the side-list toggle
+    // below: a long-press release that lands on a "Change status ›" entry is
+    // swallowed, not taken for a press that opens the side list.
+    document.addEventListener("click", onRowDocClick, true);
     document.addEventListener("click", onSubmenuClick, true);
     document.addEventListener("mouseover", onSubmenuEnter);
     document.addEventListener("focusin", onSubmenuEnter);
-    document.addEventListener("contextmenu", onRowContextMenu);
-    // Registered here, before any menu opens, so it precedes every menu's own
-    // capture-phase outside-click listener.
-    document.addEventListener("click", onRowDocClick, true);
     document.addEventListener("pointerdown", onRowPointerDown, { capture: true, passive: true });
     rowMenuListening = true;
   }

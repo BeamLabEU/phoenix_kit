@@ -369,6 +369,47 @@ test("after a touch long-press, the release click is swallowed", () => {
   hook._close();
 });
 
+// Dispatches like a browser on one node: listeners run in the order they
+// were added, and `stopImmediatePropagation()` stops the rest.
+function fireDocStopping(type, event) {
+  for (const fn of docListeners[type] || []) {
+    fn(event);
+    if (event.stoppedImmediate) break;
+  }
+  return event;
+}
+
+test("a long-press release landing on a side-list entry is swallowed, not taken as a press", () => {
+  // The finger lifts over "Change status ›" in the menu that just opened
+  // under it. The side-list toggle listener must not see that click: it
+  // would open the list and move focus into it.
+  const { hook } = mountMenu("row-touch-sub");
+  fireDoc("pointerdown", { pointerType: "touch" });
+  fireContextMenu(contextEvent("row-touch-sub"));
+  assert.equal(hook.isOpen, true);
+
+  let submenuSaw = false;
+  const toggle = {
+    closest: (sel) => {
+      if (sel === "[data-pk-submenu]") submenuSaw = true;
+      return null;
+    },
+  };
+
+  const release = clickEvent();
+  release.stopPropagation = () => {
+    submenuSaw = true;
+  };
+  release.target = {
+    closest: (sel) => (sel === "[data-pk-submenu-toggle]" ? toggle : null),
+  };
+
+  fireDocStopping("click", release);
+  assert.equal(release.stoppedImmediate, true);
+  assert.equal(submenuSaw, false, "the side-list toggle ran before the swallow");
+  hook._close();
+});
+
 test("a mouse right-click arms no swallow", () => {
   const { hook } = mountMenu("row-mouse");
   fireDoc("pointerdown", { pointerType: "mouse" });

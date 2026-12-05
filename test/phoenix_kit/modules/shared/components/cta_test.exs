@@ -203,5 +203,10 @@ defmodule PhoenixKit.Modules.Shared.Components.CTATest do
         refute cta(%{"style" => "banner", "action" => action}) =~ "href="
       end
     end
+
+    test "an action that is not valid UTF-8 is no link, not a crash" do
+      assert CTA.safe_action(<<"/path", 0xFF>>) == nil
+      refute cta(%{"action" => <<"https://example.com/", 0xC3>>}) =~ "href="
+    end
   end
 end

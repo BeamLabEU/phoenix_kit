@@ -27,7 +27,7 @@ msgstr "L'autenticazione OAuth non è disponibile. Installa le dipendenze richie
 msgid "OAuth authentication is not configured. Please contact your administrator."
 msgstr "L'autenticazione OAuth non è configurata. Contatta l'amministratore."
 
-#: lib/phoenix_kit/dashboard/admin_tabs.ex:130
+#: lib/phoenix_kit/dashboard/admin_tabs.ex:131
 #: lib/phoenix_kit/users/permissions.ex:757
 #: lib/phoenix_kit_web/components/core/admin_label.ex:64
 #: lib/phoenix_kit_web/live/dashboard.ex:90
@@ -52,9 +52,9 @@ msgstr "Statistiche della piattaforma"
 msgid "System Information"
 msgstr "Informazioni di sistema"
 
-#: lib/phoenix_kit/dashboard/admin_tabs.ex:143
-#: lib/phoenix_kit/dashboard/admin_tabs.ex:158
-#: lib/phoenix_kit/dashboard/admin_tabs.ex:450
+#: lib/phoenix_kit/dashboard/admin_tabs.ex:144
+#: lib/phoenix_kit/dashboard/admin_tabs.ex:159
+#: lib/phoenix_kit/dashboard/admin_tabs.ex:452
 #: lib/phoenix_kit/users/permissions.ex:758
 #: lib/phoenix_kit_web/components/core/dashboard_overview.ex:108
 #: lib/phoenix_kit_web/live/settings/users.ex:52
@@ -75,7 +75,7 @@ msgstr "Utenti"
 msgid "User management"
 msgstr "Gestione utenti"
 
-#: lib/phoenix_kit/dashboard/admin_tabs.ex:194
+#: lib/phoenix_kit/dashboard/admin_tabs.ex:195
 #: lib/phoenix_kit/users/table_columns.ex:333
 #: lib/phoenix_kit_web/components/core/dashboard_overview.ex:126
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1327
@@ -92,7 +92,7 @@ msgstr "Ruoli"
 msgid "Role management"
 msgstr "Gestione ruoli"
 
-#: lib/phoenix_kit/dashboard/admin_tabs.ex:185
+#: lib/phoenix_kit/dashboard/admin_tabs.ex:186
 #: lib/phoenix_kit_web/components/core/dashboard_overview.ex:144
 #: lib/phoenix_kit_web/components/profile_settings_tabs.ex:351
 #: lib/phoenix_kit_web/live/settings/authorization.ex:103
@@ -139,7 +139,7 @@ msgstr "Crea un nuovo account"
 #: lib/phoenix_kit_web/users/confirmation_instructions.html.heex:53
 #: lib/phoenix_kit_web/users/forgot_password.html.heex:15
 #: lib/phoenix_kit_web/users/magic_link.html.heex:30
-#: lib/phoenix_kit_web/users/registration.html.heex:88
+#: lib/phoenix_kit_web/users/registration.html.heex:89
 #: lib/phoenix_kit_web/users/user_form.html.heex:99
 #: lib/phoenix_kit_web/users/user_form.html.heex:784
 #: lib/phoenix_kit_web/users/user_form.html.heex:864
@@ -373,7 +373,7 @@ msgstr "Livello di accesso standard"
 msgid "Role System"
 msgstr "Sistema dei ruoli"
 
-#: lib/phoenix_kit/integrations/providers.ex:1596
+#: lib/phoenix_kit/integrations/providers.ex:1609
 #: lib/phoenix_kit_web/components/core/dashboard_overview.ex:484
 #, elixir-autogen
 msgid "Authentication"
@@ -448,17 +448,17 @@ msgstr "chiudi"
 msgid "%{granted} of %{total} manageable permissions granted"
 msgstr "%{granted} di %{total} permessi gestibili concessi"
 
-#: lib/phoenix_kit_web/components/language_switcher.ex:824
+#: lib/phoenix_kit_web/components/language_switcher.ex:872
 #, elixir-autogen, elixir-format
 msgid "%{language} (Archived)"
 msgstr "%{language} (archiviato)"
 
-#: lib/phoenix_kit_web/components/language_switcher.ex:820
+#: lib/phoenix_kit_web/components/language_switcher.ex:868
 #, elixir-autogen, elixir-format
 msgid "%{language} (Draft)"
 msgstr "%{language} (bozza)"
 
-#: lib/phoenix_kit_web/components/language_switcher.ex:816
+#: lib/phoenix_kit_web/components/language_switcher.ex:864
 #, elixir-autogen, elixir-format
 msgid "%{language} (Published)"
 msgstr "%{language} (pubblicato)"
@@ -510,7 +510,7 @@ msgstr "Accesso negato"
 
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:321
 #: lib/phoenix_kit_web/users/magic_link_registration.html.heex:31
-#: lib/phoenix_kit_web/users/registration.html.heex:82
+#: lib/phoenix_kit_web/users/registration.html.heex:83
 #, elixir-autogen, elixir-format
 msgid "Account Information"
 msgstr "Informazioni sull'account"
@@ -567,8 +567,8 @@ msgstr "Azioni"
 msgid "Add"
 msgstr "Aggiungi"
 
-#: lib/phoenix_kit_web/components/language_switcher.ex:807
-#: lib/phoenix_kit_web/components/language_switcher.ex:812
+#: lib/phoenix_kit_web/components/language_switcher.ex:855
+#: lib/phoenix_kit_web/components/language_switcher.ex:860
 #, elixir-autogen, elixir-format
 msgid "Add %{language} translation"
 msgstr "Aggiungi la traduzione in %{language}"
@@ -611,7 +611,7 @@ msgstr "Indirizzo importato dall'organizzazione"
 msgid "All available roles"
 msgstr "Tutti i ruoli disponibili"
 
-#: lib/phoenix_kit_web/components/language_switcher.ex:831
+#: lib/phoenix_kit_web/components/language_switcher.ex:879
 #: lib/phoenix_kit_web/live/users/relationship_types.ex:154
 #, elixir-autogen, elixir-format
 msgid "Archived"
@@ -697,7 +697,8 @@ msgstr "Elenco puntato"
 #: lib/phoenix_kit_web/live/components/library_activity.ex:457
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1867
 #: lib/phoenix_kit_web/live/components/library_settings.ex:2313
-#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:66
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:82
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:138
 #: lib/phoenix_kit_web/live/components/organization_managers.ex:868
 #: lib/phoenix_kit_web/live/components/organization_people.ex:281
 #: lib/phoenix_kit_web/live/components/organization_people.ex:301
@@ -846,7 +847,7 @@ msgstr "Configura"
 #: lib/phoenix_kit_web/components/core/modal.ex:441
 #: lib/phoenix_kit_web/components/core/modal.ex:442
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex:707
-#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:75
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:91
 #: lib/phoenix_kit_web/live/users/user_details.ex:369
 #: lib/phoenix_kit_web/live/users/users.ex:405
 #, elixir-autogen, elixir-format
@@ -932,8 +933,8 @@ msgid "Create Role"
 msgstr "Crea ruolo"
 
 #: lib/phoenix_kit_web/users/forgot_password.html.heex:43
-#: lib/phoenix_kit_web/users/login.html.heex:134
-#: lib/phoenix_kit_web/users/magic_link.html.heex:88
+#: lib/phoenix_kit_web/users/login.html.heex:138
+#: lib/phoenix_kit_web/users/magic_link.html.heex:112
 #, elixir-autogen, elixir-format
 msgid "Create an account"
 msgstr "Crea un account"
@@ -1086,7 +1087,7 @@ msgstr "Disattivato"
 msgid "Do you want to continue?"
 msgstr "Vuoi continuare?"
 
-#: lib/phoenix_kit_web/components/language_switcher.ex:830
+#: lib/phoenix_kit_web/components/language_switcher.ex:878
 #, elixir-autogen, elixir-format
 msgid "Draft"
 msgstr "Bozza"
@@ -1149,7 +1150,7 @@ msgstr "Email modificata con successo."
 msgid "Email imported from General Settings"
 msgstr "Email importata dalle impostazioni generali"
 
-#: lib/phoenix_kit_web/users/login.html.heex:62
+#: lib/phoenix_kit_web/users/login.html.heex:63
 #, elixir-autogen, elixir-format
 msgid "Email or Username"
 msgstr "Email o nome utente"
@@ -1286,7 +1287,7 @@ msgstr "Seguiti"
 
 #: lib/phoenix_kit_web/users/forgot_password.ex:17
 #: lib/phoenix_kit_web/users/forgot_password.html.heex:8
-#: lib/phoenix_kit_web/users/login.html.heex:110
+#: lib/phoenix_kit_web/users/login.html.heex:113
 #, elixir-autogen, elixir-format
 msgid "Forgot your password?"
 msgstr "Password dimenticata?"
@@ -1380,10 +1381,10 @@ msgstr "Le funzioni interattive dell'editor richiedono JavaScript"
 msgid "Italic"
 msgstr "Corsivo"
 
-#: lib/phoenix_kit_web/users/login.html.heex:101
+#: lib/phoenix_kit_web/users/login.html.heex:104
 #: lib/phoenix_kit_web/users/magic_link_registration.html.heex:153
 #: lib/phoenix_kit_web/users/qr_login.html.heex:39
-#: lib/phoenix_kit_web/users/registration.html.heex:240
+#: lib/phoenix_kit_web/users/registration.html.heex:241
 #, elixir-autogen, elixir-format
 msgid "Keep me logged in"
 msgstr "Ricordami"
@@ -1424,19 +1425,19 @@ msgstr "Interruzione di riga"
 #: lib/phoenix_kit_web/users/confirmation.html.heex:33
 #: lib/phoenix_kit_web/users/confirmation_instructions.html.heex:142
 #: lib/phoenix_kit_web/users/forgot_password.html.heex:33
-#: lib/phoenix_kit_web/users/login.ex:23
-#: lib/phoenix_kit_web/users/login.html.heex:121
+#: lib/phoenix_kit_web/users/login.ex:24
+#: lib/phoenix_kit_web/users/login.html.heex:124
 #: lib/phoenix_kit_web/users/reset_password.html.heex:58
 #, elixir-autogen, elixir-format
 msgid "Log in"
 msgstr "Accedi"
 
-#: lib/phoenix_kit_web/users/login.html.heex:118
+#: lib/phoenix_kit_web/users/login.html.heex:121
 #, elixir-autogen, elixir-format
 msgid "Logging in..."
 msgstr "Accesso in corso…"
 
-#: lib/phoenix_kit_web/users/login.html.heex:59
+#: lib/phoenix_kit_web/users/login.html.heex:60
 #, elixir-autogen, elixir-format
 msgid "Login with Password"
 msgstr "Accedi con la password"
@@ -1470,7 +1471,7 @@ msgstr "Modulo"
 msgid "Must be unique, 1-50 characters."
 msgstr "Deve essere univoco, da 1 a 50 caratteri."
 
-#: lib/phoenix_kit_web/users/login.html.heex:129
+#: lib/phoenix_kit_web/users/login.html.heex:132
 #, elixir-autogen, elixir-format
 msgid "New to %{project_title}?"
 msgstr "Nuovo su %{project_title}?"
@@ -1642,14 +1643,14 @@ msgstr "Pagina generata con successo"
 msgid "Page published successfully"
 msgstr "Pagina pubblicata con successo"
 
-#: lib/phoenix_kit/integrations/providers.ex:1561
+#: lib/phoenix_kit/integrations/providers.ex:1574
 #: lib/phoenix_kit_web/components/account_menu.ex:531
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1442
 #: lib/phoenix_kit_web/live/settings/users.ex:477
 #: lib/phoenix_kit_web/live/settings/website_access.html.heex:69
-#: lib/phoenix_kit_web/users/login.html.heex:78
+#: lib/phoenix_kit_web/users/login.html.heex:81
 #: lib/phoenix_kit_web/users/magic_link_registration.html.heex:48
-#: lib/phoenix_kit_web/users/registration.html.heex:215
+#: lib/phoenix_kit_web/users/registration.html.heex:216
 #: lib/phoenix_kit_web/users/user_form.html.heex:134
 #, elixir-autogen, elixir-format
 msgid "Password"
@@ -1670,7 +1671,7 @@ msgstr "In attesa"
 msgid "Permission denied"
 msgstr "Permesso negato"
 
-#: lib/phoenix_kit/dashboard/admin_tabs.ex:213
+#: lib/phoenix_kit/dashboard/admin_tabs.ex:214
 #: lib/phoenix_kit_web/live/users/permissions_matrix.ex:29
 #: lib/phoenix_kit_web/live/users/permissions_matrix.html.heex:5
 #: lib/phoenix_kit_web/live/users/roles.html.heex:186
@@ -1707,7 +1708,7 @@ msgstr "Codice postale"
 
 #: lib/modules/storage/web/profiles_component.ex:309
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:136
-#: lib/phoenix_kit_web/components/language_switcher.ex:432
+#: lib/phoenix_kit_web/components/language_switcher.ex:480
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1721
 #: lib/phoenix_kit_web/live/settings/organization.html.heex:359
 #, elixir-autogen, elixir-format
@@ -1752,7 +1753,7 @@ msgstr "Ruoli principali protetti"
 msgid "Provider not found"
 msgstr "Provider non trovato"
 
-#: lib/phoenix_kit_web/components/language_switcher.ex:829
+#: lib/phoenix_kit_web/components/language_switcher.ex:877
 #, elixir-autogen, elixir-format
 msgid "Published"
 msgstr "Pubblicato"
@@ -2020,7 +2021,7 @@ msgstr "Seleziona a quali sezioni e moduli può accedere questo ruolo. Puoi conc
 #: lib/modules/storage/web/libraries_component.ex:624
 #: lib/modules/storage/web/library_page.html.heex:6
 #: lib/modules/storage/web/settings.html.heex:6
-#: lib/phoenix_kit/dashboard/admin_tabs.ex:404
+#: lib/phoenix_kit/dashboard/admin_tabs.ex:406
 #: lib/phoenix_kit/users/permissions.ex:760
 #: lib/phoenix_kit_web/components/admin_nav.ex:285
 #: lib/phoenix_kit_web/components/layouts/root.html.heex:116
@@ -2059,7 +2060,7 @@ msgid "Shared across modules"
 msgstr "Condiviso tra i moduli"
 
 #: lib/phoenix_kit_web/controllers/push_open_controller.ex:219
-#: lib/phoenix_kit_web/users/registration.html.heex:265
+#: lib/phoenix_kit_web/users/registration.html.heex:267
 #, elixir-autogen, elixir-format
 msgid "Sign in"
 msgstr "Accedi"
@@ -2238,7 +2239,7 @@ msgstr "Non confermato"
 #: lib/phoenix_kit/users/auth/user_notifier.ex:497
 #: lib/phoenix_kit_web/comments_gettext_manifest.ex:64
 #: lib/phoenix_kit_web/components/core/time_display.ex:180
-#: lib/phoenix_kit_web/components/language_switcher.ex:832
+#: lib/phoenix_kit_web/components/language_switcher.ex:880
 #: lib/phoenix_kit_web/live/components/library_activity.ex:287
 #: lib/phoenix_kit_web/live/users/live_sessions.html.heex:108
 #: lib/phoenix_kit_web/live/users/live_sessions.html.heex:249
@@ -2297,12 +2298,12 @@ msgstr "Utente non trovato"
 msgid "User-defined roles"
 msgstr "Ruoli definiti dall'utente"
 
-#: lib/phoenix_kit/integrations/providers.ex:1549
+#: lib/phoenix_kit/integrations/providers.ex:1562
 #: lib/phoenix_kit/users/table_columns.ex:320
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1114
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:251
 #: lib/phoenix_kit_web/users/magic_link_registration.html.heex:36
-#: lib/phoenix_kit_web/users/registration.html.heex:127
+#: lib/phoenix_kit_web/users/registration.html.heex:128
 #: lib/phoenix_kit_web/users/user_form.html.heex:118
 #, elixir-autogen, elixir-format
 msgid "Username"
@@ -2610,7 +2611,7 @@ msgstr "giorni"
 msgid "#1a1a2e or linear-gradient(135deg, #667eea, #764ba2)"
 msgstr "#1a1a2e oppure linear-gradient(135deg, #667eea, #764ba2)"
 
-#: lib/phoenix_kit_web/components/language_switcher.ex:799
+#: lib/phoenix_kit_web/components/language_switcher.ex:847
 #, elixir-autogen, elixir-format
 msgid "%{language} (Unknown language)"
 msgstr "%{language} (lingua sconosciuta)"
@@ -2650,8 +2651,8 @@ msgstr "4. Fai clic su «Verifica credenziali» per controllare la configurazion
 #: lib/phoenix_kit/integrations/object_storage_services.ex:253
 #: lib/phoenix_kit/integrations/object_storage_services.ex:305
 #: lib/phoenix_kit/integrations/object_storage_services.ex:370
-#: lib/phoenix_kit/integrations/providers.ex:1168
-#: lib/phoenix_kit/integrations/providers.ex:1440
+#: lib/phoenix_kit/integrations/providers.ex:1181
+#: lib/phoenix_kit/integrations/providers.ex:1453
 #, elixir-autogen, elixir-format
 msgid "Access Key ID"
 msgstr "ID chiave di accesso"
@@ -2811,7 +2812,7 @@ msgstr "Le modifiche verranno salvate immediatamente"
 msgid "Click"
 msgstr "Fai clic"
 
-#: lib/phoenix_kit/integrations/providers.ex:370
+#: lib/phoenix_kit/integrations/providers.ex:383
 #: lib/phoenix_kit/users/oauth_config.ex:274
 #: lib/phoenix_kit/users/oauth_config.ex:280
 #: lib/phoenix_kit_web/components/core/oauth_provider.ex:114
@@ -2824,8 +2825,8 @@ msgstr "Fai clic"
 msgid "Client ID"
 msgstr "ID client"
 
-#: lib/phoenix_kit/integrations/providers.ex:379
-#: lib/phoenix_kit/integrations/providers.ex:1917
+#: lib/phoenix_kit/integrations/providers.ex:392
+#: lib/phoenix_kit/integrations/providers.ex:1930
 #: lib/phoenix_kit/users/oauth_config.ex:275
 #: lib/phoenix_kit/users/oauth_config.ex:281
 #: lib/phoenix_kit_web/components/core/oauth_provider.ex:122
@@ -2960,7 +2961,7 @@ msgstr "Abilita OAuth (interruttore principale)"
 
 #: lib/modules/storage/web/bucket_form.html.heex:303
 #: lib/phoenix_kit/integrations/object_storage_services.ex:348
-#: lib/phoenix_kit/integrations/providers.ex:1470
+#: lib/phoenix_kit/integrations/providers.ex:1483
 #, elixir-autogen, elixir-format
 msgid "Endpoint"
 msgstr "Endpoint"
@@ -3370,8 +3371,8 @@ msgstr "Ai motori di ricerca viene indicato di ignorare questo ambiente. Rimuovi
 #: lib/phoenix_kit/integrations/object_storage_services.ex:257
 #: lib/phoenix_kit/integrations/object_storage_services.ex:309
 #: lib/phoenix_kit/integrations/object_storage_services.ex:371
-#: lib/phoenix_kit/integrations/providers.ex:1177
-#: lib/phoenix_kit/integrations/providers.ex:1449
+#: lib/phoenix_kit/integrations/providers.ex:1190
+#: lib/phoenix_kit/integrations/providers.ex:1462
 #, elixir-autogen, elixir-format
 msgid "Secret Access Key"
 msgstr "Chiave di accesso segreta"
@@ -3389,7 +3390,7 @@ msgstr "Avviso di sicurezza: predefinito inattivo"
 msgid "Select"
 msgstr "Seleziona"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:306
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:324
 #: lib/phoenix_kit_web/live/settings.html.heex:157
 #: lib/phoenix_kit_web/live/settings/authorization.html.heex:131
 #: lib/phoenix_kit_web/live/settings/authorization.html.heex:197
@@ -3771,7 +3772,7 @@ msgstr "Termini di servizio"
 msgid "Used for personalized advertising and measuring ad effectiveness."
 msgstr "Utilizzati per pubblicità personalizzata e per misurarne l'efficacia."
 
-#: lib/phoenix_kit_web/components/language_switcher.ex:805
+#: lib/phoenix_kit_web/components/language_switcher.ex:853
 #, elixir-autogen, elixir-format
 msgid "%{language} (Disabled — %{status})"
 msgstr "%{language} (disattivato — %{status})"
@@ -3781,7 +3782,7 @@ msgstr "%{language} (disattivato — %{status})"
 msgid "1-100, higher = better quality. 80-90 recommended."
 msgstr "Da 1 a 100, più alto = qualità migliore. Consigliato 80-90."
 
-#: lib/phoenix_kit/integrations/providers.ex:628
+#: lib/phoenix_kit/integrations/providers.ex:641
 #, elixir-autogen, elixir-format
 msgid "AI model access via OpenRouter (100+ models)"
 msgstr "Accesso ai modelli di IA tramite OpenRouter (oltre 100 modelli)"
@@ -3791,17 +3792,17 @@ msgstr "Accesso ai modelli di IA tramite OpenRouter (oltre 100 modelli)"
 msgid "API Credentials"
 msgstr "Credenziali API"
 
-#: lib/phoenix_kit/integrations/providers.ex:487
-#: lib/phoenix_kit/integrations/providers.ex:573
-#: lib/phoenix_kit/integrations/providers.ex:642
-#: lib/phoenix_kit/integrations/providers.ex:700
-#: lib/phoenix_kit/integrations/providers.ex:763
-#: lib/phoenix_kit/integrations/providers.ex:826
-#: lib/phoenix_kit/integrations/providers.ex:898
-#: lib/phoenix_kit/integrations/providers.ex:965
-#: lib/phoenix_kit/integrations/providers.ex:1346
-#: lib/phoenix_kit/integrations/providers.ex:1670
-#: lib/phoenix_kit/integrations/providers.ex:1847
+#: lib/phoenix_kit/integrations/providers.ex:500
+#: lib/phoenix_kit/integrations/providers.ex:586
+#: lib/phoenix_kit/integrations/providers.ex:655
+#: lib/phoenix_kit/integrations/providers.ex:713
+#: lib/phoenix_kit/integrations/providers.ex:776
+#: lib/phoenix_kit/integrations/providers.ex:839
+#: lib/phoenix_kit/integrations/providers.ex:911
+#: lib/phoenix_kit/integrations/providers.ex:978
+#: lib/phoenix_kit/integrations/providers.ex:1359
+#: lib/phoenix_kit/integrations/providers.ex:1683
+#: lib/phoenix_kit/integrations/providers.ex:1860
 #, elixir-autogen, elixir-format
 msgid "API Key"
 msgstr "Chiave API"
@@ -3825,7 +3826,7 @@ msgid "Account"
 msgstr "Account"
 
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:227
-#: lib/phoenix_kit_web/users/registration.html.heex:174
+#: lib/phoenix_kit_web/users/registration.html.heex:175
 #: lib/phoenix_kit_web/users/user_form.html.heex:145
 #, elixir-autogen, elixir-format
 msgid "Account Type"
@@ -3847,7 +3848,7 @@ msgstr "Account disconnesso"
 msgid "Add Integration"
 msgstr "Aggiungi integrazione"
 
-#: lib/phoenix_kit/integrations/providers.ex:671
+#: lib/phoenix_kit/integrations/providers.ex:684
 #, elixir-autogen, elixir-format
 msgid "Add credits (optional)"
 msgstr "Aggiungi crediti (opzionale)"
@@ -3877,7 +3878,7 @@ msgstr "Tutto integro"
 msgid "Alternative Formats"
 msgstr "Formati alternativi"
 
-#: lib/phoenix_kit/integrations/providers.ex:440
+#: lib/phoenix_kit/integrations/providers.ex:453
 #, elixir-autogen, elixir-format
 msgid "Application type: **Web application** (do not select \"Desktop app\" — it won't support redirect URIs)"
 msgstr "Tipo di applicazione: **applicazione web** (non selezionare «app desktop» — non supporta gli URI di reindirizzamento)"
@@ -3955,19 +3956,19 @@ msgstr "Scegli un altro servizio"
 msgid "Choose a service to connect"
 msgstr "Scegli un servizio da collegare"
 
-#: lib/phoenix_kit/integrations/providers.ex:439
+#: lib/phoenix_kit/integrations/providers.ex:452
 #, elixir-autogen, elixir-format
 msgid "Click **Create Credentials → OAuth client ID**"
 msgstr "Fai clic su **Crea credenziali → ID client OAuth**"
 
-#: lib/phoenix_kit/integrations/providers.ex:610
-#: lib/phoenix_kit/integrations/providers.ex:665
+#: lib/phoenix_kit/integrations/providers.ex:623
+#: lib/phoenix_kit/integrations/providers.ex:678
 #, elixir-autogen, elixir-format
 msgid "Click **Create Key**"
 msgstr "Fai clic su **Crea chiave**"
 
-#: lib/phoenix_kit/integrations/providers.ex:450
-#: lib/phoenix_kit/integrations/providers.ex:1996
+#: lib/phoenix_kit/integrations/providers.ex:463
+#: lib/phoenix_kit/integrations/providers.ex:2009
 #, elixir-autogen, elixir-format
 msgid "Click **Save**, then **Connect Account**"
 msgstr "Fai clic su **Salva**, poi su **Collega account**"
@@ -4007,8 +4008,8 @@ msgstr "Collega l'account %{provider}"
 msgid "Connect Account"
 msgstr "Collega account"
 
-#: lib/phoenix_kit/integrations/providers.ex:448
-#: lib/phoenix_kit/integrations/providers.ex:1994
+#: lib/phoenix_kit/integrations/providers.ex:461
+#: lib/phoenix_kit/integrations/providers.ex:2007
 #, elixir-autogen, elixir-format
 msgid "Connect and authorize"
 msgstr "Collega e autorizza"
@@ -4072,13 +4073,13 @@ msgstr "Connessione rimossa"
 msgid "Connection verified"
 msgstr "Connessione verificata"
 
-#: lib/phoenix_kit/integrations/providers.ex:444
+#: lib/phoenix_kit/integrations/providers.ex:457
 #, elixir-autogen, elixir-format
 msgid "Copy the **Client ID** and **Client Secret** into the form above"
 msgstr "Copia l'**ID client** e il **secret client** nel modulo qui sopra"
 
-#: lib/phoenix_kit/integrations/providers.ex:667
-#: lib/phoenix_kit/integrations/providers.ex:935
+#: lib/phoenix_kit/integrations/providers.ex:680
+#: lib/phoenix_kit/integrations/providers.ex:948
 #, elixir-autogen, elixir-format
 msgid "Copy the key and paste it into the form above"
 msgstr "Copia la chiave e incollala nel modulo qui sopra"
@@ -4089,34 +4090,34 @@ msgstr "Copia la chiave e incollala nel modulo qui sopra"
 msgid "Could not reach the service"
 msgstr "Impossibile raggiungere il servizio"
 
-#: lib/phoenix_kit/integrations/providers.ex:390
+#: lib/phoenix_kit/integrations/providers.ex:403
 #, elixir-autogen, elixir-format
 msgid "Create a Google Cloud project"
 msgstr "Crea un progetto Google Cloud"
 
-#: lib/phoenix_kit/integrations/providers.ex:393
+#: lib/phoenix_kit/integrations/providers.ex:406
 #, elixir-autogen, elixir-format
 msgid "Create a new project or select an existing one"
 msgstr "Crea un nuovo progetto o selezionane uno esistente"
 
-#: lib/phoenix_kit/integrations/providers.ex:523
-#: lib/phoenix_kit/integrations/providers.ex:607
-#: lib/phoenix_kit/integrations/providers.ex:663
-#: lib/phoenix_kit/integrations/providers.ex:733
-#: lib/phoenix_kit/integrations/providers.ex:793
-#: lib/phoenix_kit/integrations/providers.ex:859
-#: lib/phoenix_kit/integrations/providers.ex:930
-#: lib/phoenix_kit/integrations/providers.ex:982
+#: lib/phoenix_kit/integrations/providers.ex:536
+#: lib/phoenix_kit/integrations/providers.ex:620
+#: lib/phoenix_kit/integrations/providers.ex:676
+#: lib/phoenix_kit/integrations/providers.ex:746
+#: lib/phoenix_kit/integrations/providers.ex:806
+#: lib/phoenix_kit/integrations/providers.ex:872
+#: lib/phoenix_kit/integrations/providers.ex:943
+#: lib/phoenix_kit/integrations/providers.ex:995
 #, elixir-autogen, elixir-format
 msgid "Create an API key"
 msgstr "Crea una chiave API"
 
-#: lib/phoenix_kit/integrations/providers.ex:434
+#: lib/phoenix_kit/integrations/providers.ex:447
 #, elixir-autogen, elixir-format
 msgid "Create an OAuth Client"
 msgstr "Crea un client OAuth"
 
-#: lib/phoenix_kit/integrations/providers.ex:656
+#: lib/phoenix_kit/integrations/providers.ex:669
 #, elixir-autogen, elixir-format
 msgid "Create an OpenRouter account"
 msgstr "Crea un account OpenRouter"
@@ -4170,7 +4171,7 @@ msgstr "Disconnettere?"
 msgid "Disconnected"
 msgstr "Disconnesso"
 
-#: lib/phoenix_kit/integrations/providers.ex:408
+#: lib/phoenix_kit/integrations/providers.ex:421
 #, elixir-autogen, elixir-format
 msgid "Drive API handles file listing, creation, copying, and PDF export. Docs API is used for reading document content and substituting template variables."
 msgstr "L'API Drive gestisce l'elenco, la creazione, la copia e l'esportazione in PDF dei file. L'API Docs viene usata per leggere il contenuto dei documenti e sostituire le variabili dei modelli."
@@ -4200,7 +4201,7 @@ msgstr "Attiva bucket"
 msgid "Enable organization accounts"
 msgstr "Attiva gli account organizzazione"
 
-#: lib/phoenix_kit/integrations/providers.ex:397
+#: lib/phoenix_kit/integrations/providers.ex:410
 #, elixir-autogen, elixir-format
 msgid "Enable required APIs"
 msgstr "Attiva le API necessarie"
@@ -4279,12 +4280,12 @@ msgstr "Impossibile aggiornare l'avatar"
 msgid "File"
 msgstr "File"
 
-#: lib/phoenix_kit/integrations/providers.ex:374
+#: lib/phoenix_kit/integrations/providers.ex:387
 #, elixir-autogen, elixir-format
 msgid "From Google Cloud Console → APIs & Services → Credentials"
 msgstr "Dalla Google Cloud Console → API e servizi → Credenziali"
 
-#: lib/phoenix_kit/integrations/providers.ex:646
+#: lib/phoenix_kit/integrations/providers.ex:659
 #, elixir-autogen, elixir-format
 msgid "From openrouter.ai/keys"
 msgstr "Da openrouter.ai/keys"
@@ -4294,73 +4295,73 @@ msgstr "Da openrouter.ai/keys"
 msgid "Generate additional format variants alongside the primary format. Modern formats like WebP and AVIF offer better compression."
 msgstr "Genera varianti di formato aggiuntive oltre al formato principale. I formati moderni come WebP e AVIF offrono una compressione migliore."
 
-#: lib/phoenix_kit/integrations/providers.ex:611
-#: lib/phoenix_kit/integrations/providers.ex:666
+#: lib/phoenix_kit/integrations/providers.ex:624
+#: lib/phoenix_kit/integrations/providers.ex:679
 #, elixir-autogen, elixir-format
 msgid "Give it a name (e.g., your app name)"
 msgstr "Dagli un nome (es. il nome della tua app)"
 
-#: lib/phoenix_kit/integrations/providers.ex:403
+#: lib/phoenix_kit/integrations/providers.ex:416
 #, elixir-autogen, elixir-format
 msgid "Go back to the Library and search for **Google Docs API**, click it, then click **Enable**"
 msgstr "Torna alla Libreria, cerca **Google Docs API**, fai clic su di essa e poi su **Abilita**"
 
-#: lib/phoenix_kit/integrations/providers.ex:436
+#: lib/phoenix_kit/integrations/providers.ex:449
 #, elixir-autogen, elixir-format
 msgid "Go to [APIs & Services → Credentials](https://console.cloud.google.com/apis/credentials)"
 msgstr "Vai a [API e servizi → Credenziali](https://console.cloud.google.com/apis/credentials)"
 
-#: lib/phoenix_kit/integrations/providers.ex:399
+#: lib/phoenix_kit/integrations/providers.ex:412
 #, elixir-autogen, elixir-format
 msgid "Go to [APIs & Services → Library](https://console.cloud.google.com/apis/library)"
 msgstr "Vai a [API e servizi → Libreria](https://console.cloud.google.com/apis/library)"
 
-#: lib/phoenix_kit/integrations/providers.ex:418
+#: lib/phoenix_kit/integrations/providers.ex:431
 #, elixir-autogen, elixir-format
 msgid "Go to [Audience](https://console.cloud.google.com/auth/audience) — set user type to **External** (or Internal for Google Workspace)"
 msgstr "Vai a [Pubblico](https://console.cloud.google.com/auth/audience) — imposta il tipo di utente su **Esterno** (o Interno per Google Workspace)"
 
-#: lib/phoenix_kit/integrations/providers.ex:415
+#: lib/phoenix_kit/integrations/providers.ex:428
 #, elixir-autogen, elixir-format
 msgid "Go to [Branding](https://console.cloud.google.com/auth/branding) in the sidebar — fill in the **App name** and **User support email**, then save"
 msgstr "Vai a [Branding](https://console.cloud.google.com/auth/branding) nella barra laterale — compila **Nome app** ed **Email di supporto**, poi salva"
 
-#: lib/phoenix_kit/integrations/providers.ex:674
+#: lib/phoenix_kit/integrations/providers.ex:687
 #, elixir-autogen, elixir-format
 msgid "Go to [Credits](https://openrouter.ai/credits) to add funds"
 msgstr "Vai a [Credits](https://openrouter.ai/credits) per aggiungere fondi"
 
-#: lib/phoenix_kit/integrations/providers.ex:424
+#: lib/phoenix_kit/integrations/providers.ex:437
 #, elixir-autogen, elixir-format
 msgid "Go to [Data Access](https://console.cloud.google.com/auth/scopes) — click **Add or Remove Scopes** and add the Drive and Docs scopes. This step may not be required — the app requests the needed scopes at connect time regardless."
 msgstr "Vai a [Accesso ai dati](https://console.cloud.google.com/auth/scopes) — fai clic su **Aggiungi o rimuovi ambiti** e aggiungi gli ambiti Drive e Docs. Questo passaggio potrebbe non essere necessario: l'app richiede comunque gli ambiti necessari al momento del collegamento."
 
-#: lib/phoenix_kit/integrations/providers.ex:658
+#: lib/phoenix_kit/integrations/providers.ex:671
 #, elixir-autogen, elixir-format
 msgid "Go to [openrouter.ai](https://openrouter.ai) and sign up or log in"
 msgstr "Vai su [openrouter.ai](https://openrouter.ai) e registrati o accedi"
 
-#: lib/phoenix_kit/integrations/providers.ex:392
+#: lib/phoenix_kit/integrations/providers.ex:405
 #, elixir-autogen, elixir-format
 msgid "Go to the [Google Cloud Console](https://console.cloud.google.com)"
 msgstr "Vai alla [Google Cloud Console](https://console.cloud.google.com)"
 
-#: lib/phoenix_kit/integrations/providers.ex:355
+#: lib/phoenix_kit/integrations/providers.ex:368
 #, elixir-autogen, elixir-format
 msgid "Google"
 msgstr "Google"
 
-#: lib/phoenix_kit/integrations/providers.ex:356
+#: lib/phoenix_kit/integrations/providers.ex:369
 #, elixir-autogen, elixir-format
 msgid "Google Docs, Drive, Calendar, Sheets, Gmail"
 msgstr "Google Documenti, Drive, Calendar, Fogli, Gmail"
 
-#: lib/phoenix_kit/integrations/providers.ex:451
+#: lib/phoenix_kit/integrations/providers.ex:464
 #, elixir-autogen, elixir-format
 msgid "Google will show an \"unverified app\" warning — click **Advanced → Go to (app name)** to proceed"
 msgstr "Google mostrerà un avviso «app non verificata» — fai clic su **Avanzate → Vai a (nome app)** per procedere"
 
-#: lib/phoenix_kit/integrations/providers.ex:454
+#: lib/phoenix_kit/integrations/providers.ex:467
 #, elixir-autogen, elixir-format
 msgid "Grant access to Google Docs and Google Drive"
 msgstr "Concedi l'accesso a Google Documenti e Google Drive"
@@ -4377,7 +4378,7 @@ msgstr "Integrità"
 msgid "Integration deleted"
 msgstr "Integrazione eliminata"
 
-#: lib/phoenix_kit/dashboard/admin_tabs.ex:502
+#: lib/phoenix_kit/dashboard/admin_tabs.ex:504
 #: lib/phoenix_kit_web/components/profile_settings_tabs.ex:353
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1940
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:10
@@ -4681,12 +4682,12 @@ msgstr "Membri"
 msgid "Missing"
 msgstr "Mancanti"
 
-#: lib/phoenix_kit/integrations/providers.ex:659
+#: lib/phoenix_kit/integrations/providers.ex:672
 #, elixir-autogen, elixir-format
 msgid "Navigate to [Keys](https://openrouter.ai/keys)"
 msgstr "Vai a [Keys](https://openrouter.ai/keys)"
 
-#: lib/phoenix_kit/integrations/providers.ex:429
+#: lib/phoenix_kit/integrations/providers.ex:442
 #, elixir-autogen, elixir-format
 msgid "Navigate to the OAuth section using the search bar or the hamburger menu: search for \"OAuth\", or go to the sidebar: **APIs & Services → OAuth consent screen**. This opens a different section with its own sidebar."
 msgstr "Vai alla sezione OAuth usando la barra di ricerca o il menu hamburger: cerca «OAuth», oppure vai nella barra laterale: **API e servizi → Schermata consenso OAuth**. Si aprirà una sezione diversa con una propria barra laterale."
@@ -4784,7 +4785,7 @@ msgstr "Solo i bucket attivi ricevono nuovi caricamenti"
 msgid "Only width is used, height is calculated automatically"
 msgstr "Viene usata solo la larghezza, l'altezza è calcolata automaticamente"
 
-#: lib/phoenix_kit/integrations/providers.ex:627
+#: lib/phoenix_kit/integrations/providers.ex:640
 #, elixir-autogen, elixir-format
 msgid "OpenRouter"
 msgstr "OpenRouter"
@@ -4794,13 +4795,13 @@ msgstr "OpenRouter"
 msgid "Org"
 msgstr "Org."
 
-#: lib/phoenix_kit/dashboard/admin_tabs.ex:441
+#: lib/phoenix_kit/dashboard/admin_tabs.ex:443
 #: lib/phoenix_kit_web/live/settings/organization.ex:46
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:62
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:230
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:264
 #: lib/phoenix_kit_web/live/users/users.html.heex:223
-#: lib/phoenix_kit_web/users/registration.html.heex:191
+#: lib/phoenix_kit_web/users/registration.html.heex:192
 #: lib/phoenix_kit_web/users/user_form.html.heex:166
 #, elixir-autogen, elixir-format
 msgid "Organization"
@@ -4815,7 +4816,7 @@ msgstr "Membri dell'organizzazione"
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1094
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:218
 #: lib/phoenix_kit_web/users/magic_link_registration.html.heex:71
-#: lib/phoenix_kit_web/users/registration.html.heex:203
+#: lib/phoenix_kit_web/users/registration.html.heex:204
 #: lib/phoenix_kit_web/users/user_form.html.heex:177
 #, elixir-autogen, elixir-format
 msgid "Organization Name"
@@ -4834,7 +4835,7 @@ msgstr "Posta in arrivo per utente basata sul feed delle attività"
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:63
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:231
 #: lib/phoenix_kit_web/live/users/users.html.heex:222
-#: lib/phoenix_kit_web/users/registration.html.heex:185
+#: lib/phoenix_kit_web/users/registration.html.heex:186
 #: lib/phoenix_kit_web/users/user_form.html.heex:156
 #, elixir-autogen, elixir-format
 msgid "Personal"
@@ -4909,7 +4910,7 @@ msgstr "Salva le impostazioni fiscali"
 msgid "Save preferences"
 msgstr "Salva le preferenze"
 
-#: lib/phoenix_kit/integrations/providers.ex:402
+#: lib/phoenix_kit/integrations/providers.ex:415
 #, elixir-autogen, elixir-format
 msgid "Search for **Google Drive API**, click it, then click **Enable**"
 msgstr "Cerca **Google Drive API**, fai clic su di essa e poi su **Abilita**"
@@ -4931,7 +4932,7 @@ msgstr "Seleziona un utente da aggiungere…"
 
 #: lib/modules/storage/web/bucket_page.html.heex:70
 #: lib/phoenix_kit/integrations/object_storage_services.ex:195
-#: lib/phoenix_kit/integrations/providers.ex:1431
+#: lib/phoenix_kit/integrations/providers.ex:1444
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:288
 #: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:827
 #: lib/phoenix_kit_web/live/integrations/my_integrations.ex:229
@@ -4949,7 +4950,7 @@ msgstr "Servizio"
 msgid "Service error %{status}"
 msgstr "Errore del servizio %{status}"
 
-#: lib/phoenix_kit/integrations/providers.ex:413
+#: lib/phoenix_kit/integrations/providers.ex:426
 #, elixir-autogen, elixir-format
 msgid "Set up OAuth consent"
 msgstr "Configura il consenso OAuth"
@@ -4959,7 +4960,7 @@ msgstr "Configura il consenso OAuth"
 msgid "Size Configuration"
 msgstr "Configurazione delle dimensioni"
 
-#: lib/phoenix_kit/integrations/providers.ex:673
+#: lib/phoenix_kit/integrations/providers.ex:686
 #, elixir-autogen, elixir-format
 msgid "Some models are free, but most require credits"
 msgstr "Alcuni modelli sono gratuiti, ma la maggior parte richiede crediti"
@@ -4979,7 +4980,7 @@ msgstr "Passaggio 1"
 msgid "Step 2"
 msgstr "Passaggio 2"
 
-#: lib/phoenix_kit/integrations/providers.ex:421
+#: lib/phoenix_kit/integrations/providers.ex:434
 #, elixir-autogen, elixir-format
 msgid "Still on Audience — while the app is in **Testing** status, add the Google account you will connect as a **Test user** (this must be the same account whose Drive will store your files)"
 msgstr "Sempre in Pubblico — finché l'app è in stato **Test**, aggiungi l'account Google che collegherai come **utente di test** (deve essere lo stesso account il cui Drive conserverà i tuoi file)"
@@ -5051,7 +5052,7 @@ msgstr "Questo invito non è più valido."
 msgid "Total Files"
 msgstr "File totali"
 
-#: lib/phoenix_kit/integrations/providers.ex:443
+#: lib/phoenix_kit/integrations/providers.ex:456
 #, elixir-autogen, elixir-format
 msgid "Under **Authorized redirect URIs**, add: `{redirect_uri}`"
 msgstr "In **URI di reindirizzamento autorizzati**, aggiungi: `{redirect_uri}`"
@@ -5100,8 +5101,8 @@ msgstr "Ti sei unito all'organizzazione!"
 msgid "You need to create at least one media bucket before files can be uploaded."
 msgstr "Devi creare almeno un bucket multimediale prima di poter caricare file."
 
-#: lib/phoenix_kit/integrations/providers.ex:455
-#: lib/phoenix_kit/integrations/providers.ex:2000
+#: lib/phoenix_kit/integrations/providers.ex:468
+#: lib/phoenix_kit/integrations/providers.ex:2013
 #, elixir-autogen, elixir-format
 msgid "You'll be redirected back here once connected"
 msgstr "Verrai reindirizzato qui una volta collegato"
@@ -5169,41 +5170,41 @@ msgstr "1 ora fa"
 msgid "1 minute ago"
 msgstr "1 minuto fa"
 
-#: lib/phoenix_kit/integrations/providers.ex:749
+#: lib/phoenix_kit/integrations/providers.ex:762
 #, elixir-autogen, elixir-format
 msgid "AI model access via DeepSeek (deepseek-chat, deepseek-reasoner)"
 msgstr "Accesso ai modelli di IA tramite DeepSeek (deepseek-chat, deepseek-reasoner)"
 
-#: lib/phoenix_kit/integrations/providers.ex:686
+#: lib/phoenix_kit/integrations/providers.ex:699
 #, elixir-autogen, elixir-format
 msgid "AI model access via Mistral AI (Mistral Large, Codestral, Pixtral)"
 msgstr "Accesso ai modelli di IA tramite Mistral AI (Mistral Large, Codestral, Pixtral)"
 
-#: lib/phoenix_kit/integrations/providers.ex:1966
+#: lib/phoenix_kit/integrations/providers.ex:1979
 #, elixir-autogen, elixir-format
 msgid "Add a client secret"
 msgstr "Aggiungi un secret client"
 
-#: lib/phoenix_kit/integrations/providers.ex:720
+#: lib/phoenix_kit/integrations/providers.ex:733
 #, elixir-autogen, elixir-format
 msgid "Add a payment method (required)"
 msgstr "Aggiungi un metodo di pagamento (obbligatorio)"
 
-#: lib/phoenix_kit/integrations/providers.ex:512
-#: lib/phoenix_kit/integrations/providers.ex:592
-#: lib/phoenix_kit/integrations/providers.ex:782
-#: lib/phoenix_kit/integrations/providers.ex:851
-#: lib/phoenix_kit/integrations/providers.ex:915
+#: lib/phoenix_kit/integrations/providers.ex:525
+#: lib/phoenix_kit/integrations/providers.ex:605
+#: lib/phoenix_kit/integrations/providers.ex:795
+#: lib/phoenix_kit/integrations/providers.ex:864
+#: lib/phoenix_kit/integrations/providers.ex:928
 #, elixir-autogen, elixir-format
 msgid "Add credits"
 msgstr "Aggiungi crediti"
 
-#: lib/phoenix_kit/integrations/providers.ex:1981
+#: lib/phoenix_kit/integrations/providers.ex:1994
 #, elixir-autogen, elixir-format
 msgid "Add the permissions your integration needs: `User.Read` is included by default; add `Mail.Read`, `Files.Read.All`, `Calendars.Read`, etc. as required"
 msgstr "Aggiungi i permessi necessari alla tua integrazione: `User.Read` è incluso per impostazione predefinita; aggiungi `Mail.Read`, `Files.Read.All`, `Calendars.Read` ecc. secondo necessità"
 
-#: lib/phoenix_kit/integrations/providers.ex:1908
+#: lib/phoenix_kit/integrations/providers.ex:1921
 #, elixir-autogen, elixir-format
 msgid "Application (client) ID"
 msgstr "ID applicazione (client)"
@@ -5213,28 +5214,28 @@ msgstr "ID applicazione (client)"
 msgid "Clears the OAuth tokens. Credentials and the connection itself stay so you can reconnect with one click."
 msgstr "Cancella i token OAuth. Le credenziali e la connessione stessa rimangono, così puoi ricollegarti con un clic."
 
-#: lib/phoenix_kit/integrations/providers.ex:796
-#: lib/phoenix_kit/integrations/providers.ex:862
+#: lib/phoenix_kit/integrations/providers.ex:809
+#: lib/phoenix_kit/integrations/providers.ex:875
 #, elixir-autogen, elixir-format
 msgid "Click **Create API key**, give it a name"
 msgstr "Fai clic su **Crea chiave API** e dagli un nome"
 
-#: lib/phoenix_kit/integrations/providers.ex:736
+#: lib/phoenix_kit/integrations/providers.ex:749
 #, elixir-autogen, elixir-format
 msgid "Click **Create new key**, give it a name, set an expiry if desired"
 msgstr "Fai clic su **Crea nuova chiave**, dagli un nome e imposta una scadenza se desideri"
 
-#: lib/phoenix_kit/integrations/providers.ex:1953
+#: lib/phoenix_kit/integrations/providers.ex:1966
 #, elixir-autogen, elixir-format
 msgid "Click **New registration**, give the app a name"
 msgstr "Fai clic su **Nuova registrazione** e dai un nome all'app"
 
-#: lib/phoenix_kit/integrations/providers.ex:1958
+#: lib/phoenix_kit/integrations/providers.ex:1971
 #, elixir-autogen, elixir-format
 msgid "Click **Register**"
 msgstr "Fai clic su **Registra**"
 
-#: lib/phoenix_kit/integrations/providers.ex:1976
+#: lib/phoenix_kit/integrations/providers.ex:1989
 #, elixir-autogen, elixir-format
 msgid "Configure API permissions"
 msgstr "Configura i permessi API"
@@ -5254,17 +5255,17 @@ msgstr "Il nome della connessione non può essere vuoto."
 msgid "Connection renamed"
 msgstr "Connessione rinominata"
 
-#: lib/phoenix_kit/integrations/providers.ex:1970
+#: lib/phoenix_kit/integrations/providers.ex:1983
 #, elixir-autogen, elixir-format
 msgid "Copy the **Value** column (not the Secret ID) into the form above — the value is shown ONCE and disappears on page refresh"
 msgstr "Copia la colonna **Valore** (non il Secret ID) nel modulo qui sopra — il valore è mostrato UNA SOLA volta e scompare al ricaricamento della pagina"
 
-#: lib/phoenix_kit/integrations/providers.ex:527
-#: lib/phoenix_kit/integrations/providers.ex:615
-#: lib/phoenix_kit/integrations/providers.ex:737
-#: lib/phoenix_kit/integrations/providers.ex:797
-#: lib/phoenix_kit/integrations/providers.ex:863
-#: lib/phoenix_kit/integrations/providers.ex:987
+#: lib/phoenix_kit/integrations/providers.ex:540
+#: lib/phoenix_kit/integrations/providers.ex:628
+#: lib/phoenix_kit/integrations/providers.ex:750
+#: lib/phoenix_kit/integrations/providers.ex:810
+#: lib/phoenix_kit/integrations/providers.ex:876
+#: lib/phoenix_kit/integrations/providers.ex:1000
 #, elixir-autogen, elixir-format
 msgid "Copy the key (shown once) and paste it into the form above"
 msgstr "Copia la chiave (mostrata una sola volta) e incollala nel modulo qui sopra"
@@ -5275,12 +5276,12 @@ msgstr "Copia la chiave (mostrata una sola volta) e incollala nel modulo qui sop
 msgid "Create Connection"
 msgstr "Crea connessione"
 
-#: lib/phoenix_kit/integrations/providers.ex:774
+#: lib/phoenix_kit/integrations/providers.ex:787
 #, elixir-autogen, elixir-format
 msgid "Create a DeepSeek account"
 msgstr "Crea un account DeepSeek"
 
-#: lib/phoenix_kit/integrations/providers.ex:711
+#: lib/phoenix_kit/integrations/providers.ex:724
 #, elixir-autogen, elixir-format
 msgid "Create a Mistral account"
 msgstr "Crea un account Mistral"
@@ -5291,12 +5292,12 @@ msgstr "Crea un account Mistral"
 msgid "Danger Zone"
 msgstr "Zona a rischio"
 
-#: lib/phoenix_kit/integrations/providers.ex:748
+#: lib/phoenix_kit/integrations/providers.ex:761
 #, elixir-autogen, elixir-format
 msgid "DeepSeek"
 msgstr "DeepSeek"
 
-#: lib/phoenix_kit/integrations/providers.ex:787
+#: lib/phoenix_kit/integrations/providers.ex:800
 #, elixir-autogen, elixir-format
 msgid "DeepSeek requires a positive balance before you can call the chat or reasoner endpoints, even on cheap models"
 msgstr "DeepSeek richiede un saldo positivo prima di poter chiamare gli endpoint chat o reasoner, anche con modelli economici"
@@ -5324,82 +5325,82 @@ msgstr "Trascina per riordinare"
 msgid "Failed to rename connection."
 msgstr "Impossibile rinominare la connessione."
 
-#: lib/phoenix_kit/integrations/providers.ex:725
+#: lib/phoenix_kit/integrations/providers.ex:738
 #, elixir-autogen, elixir-format
 msgid "Free models still require a billing-enabled workspace"
 msgstr "Anche i modelli gratuiti richiedono un workspace con fatturazione attiva"
 
-#: lib/phoenix_kit/integrations/providers.ex:1912
+#: lib/phoenix_kit/integrations/providers.ex:1925
 #, elixir-autogen, elixir-format
 msgid "From Azure Portal → App registrations → your app → Overview"
 msgstr "Dal portale Azure → Registrazioni app → la tua app → Panoramica"
 
-#: lib/phoenix_kit/integrations/providers.ex:704
+#: lib/phoenix_kit/integrations/providers.ex:717
 #, elixir-autogen, elixir-format
 msgid "From console.mistral.ai/api-keys"
 msgstr "Da console.mistral.ai/api-keys"
 
-#: lib/phoenix_kit/integrations/providers.ex:767
+#: lib/phoenix_kit/integrations/providers.ex:780
 #, elixir-autogen, elixir-format
 msgid "From platform.deepseek.com/api_keys"
 msgstr "Da platform.deepseek.com/api_keys"
 
-#: lib/phoenix_kit/integrations/providers.ex:1922
+#: lib/phoenix_kit/integrations/providers.ex:1935
 #, elixir-autogen, elixir-format
 msgid "From your app → Certificates & secrets → New client secret. Copy the *Value*, not the Secret ID."
 msgstr "Dalla tua app → Certificati e segreti → Nuovo secret client. Copia il *Valore*, non il Secret ID."
 
-#: lib/phoenix_kit/integrations/providers.ex:1978
+#: lib/phoenix_kit/integrations/providers.ex:1991
 #, elixir-autogen, elixir-format
 msgid "Go to **API permissions → Add a permission → Microsoft Graph → Delegated permissions**"
 msgstr "Vai a **Autorizzazioni API → Aggiungi un'autorizzazione → Microsoft Graph → Autorizzazioni delegate**"
 
-#: lib/phoenix_kit/integrations/providers.ex:1968
+#: lib/phoenix_kit/integrations/providers.ex:1981
 #, elixir-autogen, elixir-format
 msgid "Go to **Certificates & secrets → New client secret**"
 msgstr "Vai a **Certificati e segreti → Nuovo secret client**"
 
-#: lib/phoenix_kit/integrations/providers.ex:735
+#: lib/phoenix_kit/integrations/providers.ex:748
 #, elixir-autogen, elixir-format
 msgid "Go to [API Keys](https://console.mistral.ai/api-keys)"
 msgstr "Vai a [API Keys](https://console.mistral.ai/api-keys)"
 
-#: lib/phoenix_kit/integrations/providers.ex:795
+#: lib/phoenix_kit/integrations/providers.ex:808
 #, elixir-autogen, elixir-format
 msgid "Go to [API Keys](https://platform.deepseek.com/api_keys)"
 msgstr "Vai a [API Keys](https://platform.deepseek.com/api_keys)"
 
-#: lib/phoenix_kit/integrations/providers.ex:784
+#: lib/phoenix_kit/integrations/providers.ex:797
 #, elixir-autogen, elixir-format
 msgid "Go to [Top up](https://platform.deepseek.com/top_up) and add at least the minimum amount"
 msgstr "Vai a [Top up](https://platform.deepseek.com/top_up) e aggiungi almeno l'importo minimo"
 
-#: lib/phoenix_kit/integrations/providers.ex:722
+#: lib/phoenix_kit/integrations/providers.ex:735
 #, elixir-autogen, elixir-format
 msgid "Go to [Workspace → Billing](https://console.mistral.ai/billing/plans) and choose **Experiment** (pay-as-you-go) or a paid tier"
 msgstr "Vai a [Workspace → Billing](https://console.mistral.ai/billing/plans) e scegli **Experiment** (pagamento a consumo) o un piano a pagamento"
 
-#: lib/phoenix_kit/integrations/providers.ex:713
+#: lib/phoenix_kit/integrations/providers.ex:726
 #, elixir-autogen, elixir-format
 msgid "Go to [console.mistral.ai](https://console.mistral.ai) and sign up or log in"
 msgstr "Vai su [console.mistral.ai](https://console.mistral.ai) e registrati o accedi"
 
-#: lib/phoenix_kit/integrations/providers.ex:776
+#: lib/phoenix_kit/integrations/providers.ex:789
 #, elixir-autogen, elixir-format
 msgid "Go to [platform.deepseek.com](https://platform.deepseek.com) and sign up or log in"
 msgstr "Vai su [platform.deepseek.com](https://platform.deepseek.com) e registrati o accedi"
 
-#: lib/phoenix_kit/integrations/providers.ex:1950
+#: lib/phoenix_kit/integrations/providers.ex:1963
 #, elixir-autogen, elixir-format
 msgid "Go to the [Azure Portal](https://portal.azure.com) and search for **App registrations**"
 msgstr "Vai al [portale Azure](https://portal.azure.com) e cerca **Registrazioni app**"
 
-#: lib/phoenix_kit/integrations/providers.ex:1961
+#: lib/phoenix_kit/integrations/providers.ex:1974
 #, elixir-autogen, elixir-format
 msgid "If you picked a single-tenant audience, fill in **Tenant ID** above with your Directory (tenant) ID GUID — leaving it as `common` only works for multi-tenant + personal apps."
 msgstr "Se hai scelto un pubblico single-tenant, inserisci sopra in **Tenant ID** il GUID dell'ID directory (tenant) — lasciarlo su `common` funziona solo per app multi-tenant e personali."
 
-#: lib/phoenix_kit/integrations/providers.ex:1984
+#: lib/phoenix_kit/integrations/providers.ex:1997
 #, elixir-autogen, elixir-format
 msgid "If your tenant requires admin consent, click **Grant admin consent for <tenant>** before the connect flow will work"
 msgstr "Se il tuo tenant richiede il consenso dell'amministratore, fai clic su **Concedi consenso amministratore per <tenant>** prima che il flusso di collegamento funzioni"
@@ -5416,32 +5417,32 @@ msgstr "Integrazione non trovata"
 msgid "Last tested"
 msgstr "Ultimo test"
 
-#: lib/phoenix_kit/integrations/providers.ex:1934
+#: lib/phoenix_kit/integrations/providers.ex:1947
 #, elixir-autogen, elixir-format
 msgid "Leave as `common` for multi-tenant + personal accounts. For single-tenant apps, paste your Directory (tenant) ID GUID. Use `consumers` for personal-only or `organizations` for any work-or-school account."
 msgstr "Lascia `common` per account multi-tenant e personali. Per app single-tenant, incolla il GUID dell'ID directory (tenant). Usa `consumers` solo per account personali oppure `organizations` per qualsiasi account aziendale o scolastico."
 
-#: lib/phoenix_kit/integrations/providers.ex:1879
+#: lib/phoenix_kit/integrations/providers.ex:1892
 #, elixir-autogen, elixir-format
 msgid "Microsoft 365"
 msgstr "Microsoft 365"
 
-#: lib/phoenix_kit/integrations/providers.ex:1880
+#: lib/phoenix_kit/integrations/providers.ex:1893
 #, elixir-autogen, elixir-format
 msgid "Microsoft Graph — Outlook, OneDrive, Teams, Calendar, SharePoint"
 msgstr "Microsoft Graph — Outlook, OneDrive, Teams, Calendario, SharePoint"
 
-#: lib/phoenix_kit/integrations/providers.ex:1997
+#: lib/phoenix_kit/integrations/providers.ex:2010
 #, elixir-autogen, elixir-format
 msgid "Microsoft will show the consent screen — click **Accept** to grant the requested permissions"
 msgstr "Microsoft mostrerà la schermata di consenso — fai clic su **Accetta** per concedere i permessi richiesti"
 
-#: lib/phoenix_kit/integrations/providers.ex:685
+#: lib/phoenix_kit/integrations/providers.ex:698
 #, elixir-autogen, elixir-format
 msgid "Mistral"
 msgstr "Mistral"
 
-#: lib/phoenix_kit/integrations/providers.ex:728
+#: lib/phoenix_kit/integrations/providers.ex:741
 #, elixir-autogen, elixir-format
 msgid "Mistral does not offer credits without billing setup; this is a hard requirement before keys can be created."
 msgstr "Mistral non offre crediti senza configurare la fatturazione; è un requisito obbligatorio prima di poter creare le chiavi."
@@ -5452,7 +5453,7 @@ msgstr "Mistral non offre crediti senza configurare la fatturazione; è un requi
 msgid "Permanently delete this connection? This cannot be undone."
 msgstr "Eliminare definitivamente questa connessione? L'azione non può essere annullata."
 
-#: lib/phoenix_kit/integrations/providers.ex:1948
+#: lib/phoenix_kit/integrations/providers.ex:1961
 #, elixir-autogen, elixir-format
 msgid "Register an application in Microsoft Entra ID (Azure AD)"
 msgstr "Registra un'applicazione in Microsoft Entra ID (Azure AD)"
@@ -5470,32 +5471,32 @@ msgstr "Rimuove definitivamente l'integrazione. Ogni modulo collegato a questa c
 msgid "Search..."
 msgstr "Cerca…"
 
-#: lib/phoenix_kit/integrations/providers.ex:1969
+#: lib/phoenix_kit/integrations/providers.ex:1982
 #, elixir-autogen, elixir-format
 msgid "Set an expiration (24 months is common; renew before it lapses)"
 msgstr "Imposta una scadenza (24 mesi è comune; rinnovala prima che scada)"
 
-#: lib/phoenix_kit/integrations/providers.ex:1929
+#: lib/phoenix_kit/integrations/providers.ex:1942
 #, elixir-autogen, elixir-format
 msgid "Tenant ID"
 msgstr "ID tenant"
 
-#: lib/phoenix_kit/integrations/providers.ex:1989
+#: lib/phoenix_kit/integrations/providers.ex:2002
 #, elixir-autogen, elixir-format
 msgid "The `default_scopes` in the provider definition request `openid email profile offline_access User.Read` — extra scopes can be added per-connect by passing `extra_scopes` to `authorization_url/5`."
 msgstr "I `default_scopes` nella definizione del provider richiedono `openid email profile offline_access User.Read` — è possibile aggiungere ambiti extra per singolo collegamento passando `extra_scopes` a `authorization_url/5`."
 
-#: lib/phoenix_kit/integrations/providers.ex:1957
+#: lib/phoenix_kit/integrations/providers.ex:1970
 #, elixir-autogen, elixir-format
 msgid "Under **Redirect URI**, choose **Web** and enter: `{redirect_uri}`"
 msgstr "In **URI di reindirizzamento**, scegli **Web** e inserisci: `{redirect_uri}`"
 
-#: lib/phoenix_kit/integrations/providers.ex:1954
+#: lib/phoenix_kit/integrations/providers.ex:1967
 #, elixir-autogen, elixir-format
 msgid "Under **Supported account types**, choose the audience: *Personal Microsoft accounts only*, *Accounts in any organizational directory*, or *Accounts in this organizational directory only* depending on who should sign in"
 msgstr "In **Tipi di account supportati**, scegli il pubblico: *Solo account Microsoft personali*, *Account in qualsiasi directory organizzativa* oppure *Solo account in questa directory organizzativa*, in base a chi deve accedere"
 
-#: lib/phoenix_kit/integrations/providers.ex:716
+#: lib/phoenix_kit/integrations/providers.ex:729
 #, elixir-autogen, elixir-format
 msgid "You may need to verify your phone number before creating API keys"
 msgstr "Potrebbe essere necessario verificare il numero di telefono prima di creare le chiavi API"
@@ -5579,14 +5580,14 @@ msgstr "Genera sitemap XML per i motori di ricerca con visualizzazione formattat
 msgid "Headers Only"
 msgstr "Solo intestazioni"
 
-#: lib/phoenix_kit/dashboard/admin_tabs.ex:253
+#: lib/phoenix_kit/dashboard/admin_tabs.ex:254
 #: lib/phoenix_kit/users/permissions.ex:762
 #: lib/phoenix_kit_web/live/modules/jobs/index.html.heex:5
 #, elixir-autogen, elixir-format
 msgid "Jobs"
 msgstr "Job"
 
-#: lib/phoenix_kit/dashboard/admin_tabs.ex:525
+#: lib/phoenix_kit/dashboard/admin_tabs.ex:527
 #: lib/phoenix_kit/users/permissions.ex:765
 #: lib/phoenix_kit_web/live/modules/languages.ex:53
 #, elixir-autogen, elixir-format
@@ -5614,7 +5615,7 @@ msgstr "Messaggio"
 msgid "Module Management"
 msgstr "Gestione dei moduli"
 
-#: lib/phoenix_kit/dashboard/admin_tabs.ex:338
+#: lib/phoenix_kit/dashboard/admin_tabs.ex:340
 #: lib/phoenix_kit/users/permissions.ex:761
 #: lib/phoenix_kit_web/live/modules.html.heex:5
 #: lib/phoenix_kit_web/live/settings/api.html.heex:87
@@ -5686,8 +5687,8 @@ msgstr "richiede il"
 #: lib/modules/storage/web/library_page.html.heex:9
 #: lib/modules/storage/web/settings.ex:82
 #: lib/modules/storage/web/settings.html.heex:5
-#: lib/phoenix_kit/dashboard/admin_tabs.ex:266
-#: lib/phoenix_kit/dashboard/admin_tabs.ex:534
+#: lib/phoenix_kit/dashboard/admin_tabs.ex:267
+#: lib/phoenix_kit/dashboard/admin_tabs.ex:536
 #: lib/phoenix_kit/users/permissions.ex:759
 #: lib/phoenix_kit_web/components/profile_settings_tabs.ex:355
 #: lib/phoenix_kit_web/live/users/media.ex:73
@@ -6216,7 +6217,7 @@ msgstr "Aggiungi media"
 
 #: lib/phoenix_kit_web/components/folder_explorer.ex:294
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:399
-#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:234
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:305
 #: lib/phoenix_kit_web/live/users/media_selector.html.heex:110
 #, elixir-autogen, elixir-format
 msgid "All Files"
@@ -6283,7 +6284,7 @@ msgid "Color"
 msgstr "Colore"
 
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex:133
-#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:96
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:167
 #, elixir-autogen, elixir-format
 msgid "Configure Storage Buckets"
 msgstr "Configura i bucket di archiviazione"
@@ -6458,7 +6459,7 @@ msgid "Next (→)"
 msgstr "Avanti (→)"
 
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex:127
-#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:87
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:158
 #, elixir-autogen, elixir-format
 msgid "No Storage Buckets Configured"
 msgstr "Nessun bucket di archiviazione configurato"
@@ -6600,7 +6601,7 @@ msgid "Upload Media Files"
 msgstr "Carica file multimediali"
 
 #: lib/phoenix_kit_web/components/media_browser.ex:8099
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:652
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:797
 #, elixir-autogen, elixir-format
 msgid "Upload failed: No storage buckets configured. Please configure at least one storage bucket before uploading files."
 msgstr "Caricamento non riuscito: nessun bucket di archiviazione configurato. Configura almeno un bucket prima di caricare file."
@@ -6643,7 +6644,7 @@ msgstr[1] "%{count} non riusciti"
 #: lib/phoenix_kit_web/components/media_browser/removal_modal.ex:187
 #: lib/phoenix_kit_web/live/components/library_activity.ex:81
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1088
-#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:297
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:368
 #, elixir-autogen, elixir-format
 msgid "%{count} file"
 msgid_plural "%{count} files"
@@ -7218,31 +7219,31 @@ msgstr "senza titolo"
 msgid "Cancel upload"
 msgstr "Annulla il caricamento"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:351
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:369
 #: lib/phoenix_kit_web/live/users/media_selector.ex:482
 #, elixir-autogen, elixir-format
 msgid "Click on an image to select it"
 msgstr "Fai clic su un'immagine per selezionarla"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:170
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:241
 #, elixir-autogen, elixir-format
 msgid "Configure storage buckets to enable uploads"
 msgstr "Configura i bucket di archiviazione per abilitare i caricamenti"
 
 #: lib/phoenix_kit_web/components/core/file_upload.ex:205
 #: lib/phoenix_kit_web/components/core/upload_manager.ex:169
-#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:131
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:202
 #, elixir-autogen, elixir-format
 msgid "Drag files here or click to browse"
 msgstr "Trascina i file qui oppure fai clic per sfogliare"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:235
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:306
 #: lib/phoenix_kit_web/live/users/media_selector.html.heex:111
 #, elixir-autogen, elixir-format
 msgid "Images Only"
 msgstr "Solo immagini"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:363
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:381
 #: lib/phoenix_kit_web/live/users/media_selector.html.heex:50
 #, elixir-autogen, elixir-format
 msgid "Images, videos, or documents"
@@ -7278,33 +7279,33 @@ msgstr "Anteprima"
 msgid "Previous"
 msgstr "Precedente"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:204
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:275
 #: lib/phoenix_kit_web/live/users/media_selector.html.heex:91
 #, elixir-autogen, elixir-format
 msgid "Search by filename..."
 msgstr "Cerca per nome file…"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:312
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:316
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:330
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:334
 #: lib/phoenix_kit_web/live/users/media_selector.ex:88
 #, elixir-autogen, elixir-format
 msgid "Select Media"
 msgstr "Seleziona media"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:355
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:373
 #: lib/phoenix_kit_web/live/users/media_selector.ex:484
 #: lib/phoenix_kit_web/live/users/media_selector.ex:487
 #, elixir-autogen, elixir-format
 msgid "Select one or more images"
 msgstr "Seleziona una o più immagini"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:109
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:180
 #: lib/phoenix_kit_web/live/users/media_selector.html.heex:33
 #, elixir-autogen, elixir-format
 msgid "Upload New Files"
 msgstr "Carica nuovi file"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:167
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:238
 #, elixir-autogen, elixir-format
 msgid "Upload disabled"
 msgstr "Caricamento disattivato"
@@ -7314,13 +7315,13 @@ msgstr "Caricamento disattivato"
 msgid "Upload files using the area above or adjust your search filters"
 msgstr "Carica i file usando l'area qui sopra oppure modifica i filtri di ricerca"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:236
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:307
 #: lib/phoenix_kit_web/live/users/media_selector.html.heex:112
 #, elixir-autogen, elixir-format
 msgid "Videos Only"
 msgstr "Solo video"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:89
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:160
 #, elixir-autogen, elixir-format
 msgid "You need to configure at least one storage bucket before you can upload files."
 msgstr "Devi configurare almeno un bucket di archiviazione prima di poter caricare file."
@@ -7372,17 +7373,17 @@ msgstr "Se attivo, la lingua principale perde il segmento della lingua in ogni U
 msgid "Account Confirmation"
 msgstr "Conferma dell'account"
 
-#: lib/phoenix_kit_web/users/registration.html.heex:260
+#: lib/phoenix_kit_web/users/registration.html.heex:261
 #, elixir-autogen, elixir-format
 msgid "Already have an account?"
 msgstr "Hai già un account?"
 
-#: lib/phoenix_kit_web/users/magic_link_registration_request.html.heex:133
+#: lib/phoenix_kit_web/users/magic_link_registration_request.html.heex:135
 #, elixir-autogen, elixir-format
 msgid "Already have an account? Sign in"
 msgstr "Hai già un account? Accedi"
 
-#: lib/phoenix_kit_web/users/magic_link.html.heex:67
+#: lib/phoenix_kit_web/users/magic_link.html.heex:74
 #, elixir-autogen, elixir-format
 msgid "Check your email for a secure login link. The link will expire in 15 minutes."
 msgstr "Controlla la tua email per il link di accesso sicuro. Il link scadrà tra 15 minuti."
@@ -7434,7 +7435,7 @@ msgstr "Conferma la nuova password"
 msgid "Confirming..."
 msgstr "Conferma in corso…"
 
-#: lib/phoenix_kit_web/users/registration.html.heex:250
+#: lib/phoenix_kit_web/users/registration.html.heex:251
 #, elixir-autogen, elixir-format
 msgid "Create account"
 msgstr "Crea account"
@@ -7445,7 +7446,7 @@ msgid "Didn't receive the email?"
 msgstr "Non hai ricevuto l'email?"
 
 #: lib/phoenix_kit_web/users/forgot_password.html.heex:38
-#: lib/phoenix_kit_web/users/magic_link.html.heex:83
+#: lib/phoenix_kit_web/users/magic_link.html.heex:106
 #, elixir-autogen, elixir-format
 msgid "Don't have an account?"
 msgstr "Non hai un account?"
@@ -7481,13 +7482,13 @@ msgstr "Inserisci la tua email per ricevere un link di accesso sicuro"
 msgid "Magic Link Authentication"
 msgstr "Autenticazione con Magic Link"
 
-#: lib/phoenix_kit_web/users/magic_link.ex:69
+#: lib/phoenix_kit_web/users/magic_link.ex:122
 #: lib/phoenix_kit_web/users/magic_link.html.heex:8
 #, elixir-autogen, elixir-format
 msgid "Magic Link Login"
 msgstr "Accesso con Magic Link"
 
-#: lib/phoenix_kit_web/users/magic_link.html.heex:65
+#: lib/phoenix_kit_web/users/magic_link.html.heex:72
 #, elixir-autogen, elixir-format
 msgid "Magic link sent!"
 msgstr "Magic Link inviato!"
@@ -7523,32 +7524,32 @@ msgstr "Altre opzioni"
 msgid "Passwordless Registration"
 msgstr "Registrazione senza password"
 
-#: lib/phoenix_kit_web/users/magic_link.html.heex:73
+#: lib/phoenix_kit_web/users/magic_link.html.heex:95
 #, elixir-autogen, elixir-format
 msgid "Prefer a password?"
 msgstr "Preferisci una password?"
 
 #: lib/phoenix_kit_web/users/magic_link_registration.html.heex:122
-#: lib/phoenix_kit_web/users/registration.html.heex:141
+#: lib/phoenix_kit_web/users/registration.html.heex:142
 #, elixir-autogen, elixir-format
 msgid "Referral Code"
 msgstr "Codice di invito"
 
 #: lib/phoenix_kit_web/users/confirmation.html.heex:26
 #: lib/phoenix_kit_web/users/confirmation_instructions.html.heex:135
-#: lib/phoenix_kit_web/users/registration.ex:30
+#: lib/phoenix_kit_web/users/registration.ex:31
 #: lib/phoenix_kit_web/users/reset_password.html.heex:51
 #, elixir-autogen, elixir-format
 msgid "Register"
 msgstr "Registrati"
 
-#: lib/phoenix_kit_web/users/magic_link_registration_request.ex:40
+#: lib/phoenix_kit_web/users/magic_link_registration_request.ex:41
 #: lib/phoenix_kit_web/users/magic_link_registration_request.html.heex:7
 #, elixir-autogen, elixir-format
 msgid "Register via Magic Link"
 msgstr "Registrati con Magic Link"
 
-#: lib/phoenix_kit_web/users/magic_link_registration_request.html.heex:126
+#: lib/phoenix_kit_web/users/magic_link_registration_request.html.heex:127
 #, elixir-autogen, elixir-format
 msgid "Register with Password"
 msgstr "Registrati con una password"
@@ -7609,7 +7610,7 @@ msgstr "Invio del Magic Link…"
 msgid "Sending..."
 msgstr "Invio…"
 
-#: lib/phoenix_kit_web/users/magic_link.html.heex:78
+#: lib/phoenix_kit_web/users/magic_link.html.heex:101
 #, elixir-autogen, elixir-format
 msgid "Sign in with password"
 msgstr "Accedi con la password"
@@ -7663,7 +7664,7 @@ msgid_plural "%{count} activities"
 msgstr[0] "%{count} attività"
 msgstr[1] "%{count} attività"
 
-#: lib/phoenix_kit/dashboard/admin_tabs.ex:223
+#: lib/phoenix_kit/dashboard/admin_tabs.ex:224
 #: lib/phoenix_kit_web/live/activity/index.ex:54
 #: lib/phoenix_kit_web/live/activity/index.html.heex:5
 #: lib/phoenix_kit_web/live/activity/index.html.heex:315
@@ -7821,7 +7822,7 @@ msgstr "Valore"
 msgid "View details"
 msgstr "Visualizza i dettagli"
 
-#: lib/phoenix_kit/dashboard/admin_tabs.ex:432
+#: lib/phoenix_kit/dashboard/admin_tabs.ex:434
 #: lib/phoenix_kit_web/live/settings/authorization.ex:60
 #, elixir-autogen, elixir-format
 msgid "Authorization"
@@ -8053,7 +8054,7 @@ msgstr "Connessioni tra utenti"
 msgid "User connections module for PhoenixKit — follows, mutual connections, and blocking"
 msgstr "Modulo connessioni tra utenti per PhoenixKit — follow, connessioni reciproche e blocco"
 
-#: lib/phoenix_kit/dashboard/admin_tabs.ex:423
+#: lib/phoenix_kit/dashboard/admin_tabs.ex:425
 #: lib/phoenix_kit_web/live/components/library_preferences.ex:66
 #: lib/phoenix_kit_web/live/components/library_preferences.ex:244
 #: lib/phoenix_kit_web/live/settings.ex:67
@@ -8301,7 +8302,7 @@ msgstr "Operazione di revoca non valida"
 msgid "LIVE"
 msgstr "LIVE"
 
-#: lib/phoenix_kit/dashboard/admin_tabs.ex:176
+#: lib/phoenix_kit/dashboard/admin_tabs.ex:177
 #: lib/phoenix_kit_web/live/users/live_sessions.ex:75
 #: lib/phoenix_kit_web/live/users/live_sessions.html.heex:5
 #, elixir-autogen, elixir-format
@@ -8321,7 +8322,7 @@ msgstr "Monitora e gestisci le sessioni utente attive"
 #: lib/modules/sitemap/web/settings.ex:680
 #: lib/modules/sitemap/web/settings.ex:695
 #: lib/modules/storage/web/bucket_page.html.heex:379
-#: lib/phoenix_kit/integrations/providers.ex:1607
+#: lib/phoenix_kit/integrations/providers.ex:1620
 #: lib/phoenix_kit/utils/date.ex:338
 #: lib/phoenix_kit/utils/date.ex:490
 #: lib/phoenix_kit/utils/date.ex:579
@@ -8634,34 +8635,34 @@ msgstr "Passato a %{email}."
 msgid "When on, any signed-in user can add other accounts (with their password) and switch between them from the user menu."
 msgstr "Se attivo, qualsiasi utente connesso può aggiungere altri account (con la relativa password) e passare da uno all'altro dal menu utente."
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:354
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:372
 #, elixir-autogen, elixir-format
 msgid "Click on a file to select it"
 msgstr "Fai clic su un file per selezionarlo"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:352
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:370
 #, elixir-autogen, elixir-format
 msgid "Click on a video to select it"
 msgstr "Fai clic su un video per selezionarlo"
 
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:669
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:360
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:378
 #, elixir-autogen, elixir-format
 msgid "Images"
 msgstr "Immagini"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:358
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:376
 #, elixir-autogen, elixir-format
 msgid "Select one or more files"
 msgstr "Seleziona uno o più file"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:356
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:374
 #, elixir-autogen, elixir-format
 msgid "Select one or more videos"
 msgstr "Seleziona uno o più video"
 
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:670
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:361
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:379
 #, elixir-autogen, elixir-format
 msgid "Videos"
 msgstr "Video"
@@ -8687,19 +8688,19 @@ msgid "Manage available languages for your application"
 msgstr "Gestisci le lingue disponibili per la tua applicazione"
 
 #: lib/phoenix_kit_web/components/media_browser.ex:1832
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:380
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:398
 #, elixir-autogen, elixir-format
 msgid "Only image files can be added here."
 msgstr "Qui è possibile aggiungere solo file immagine."
 
 #: lib/phoenix_kit_web/components/media_browser.ex:1833
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:381
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:399
 #, elixir-autogen, elixir-format
 msgid "Only video files can be added here."
 msgstr "Qui è possibile aggiungere solo file video."
 
 #: lib/phoenix_kit_web/components/media_browser.ex:1835
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:383
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:401
 #, elixir-autogen, elixir-format
 msgid "Only the allowed file types can be added here."
 msgstr "Qui è possibile aggiungere solo i tipi di file consentiti."
@@ -8709,7 +8710,7 @@ msgstr "Qui è possibile aggiungere solo i tipi di file consentiti."
 msgid "View background job status and history"
 msgstr "Visualizza stato e cronologia dei job in background"
 
-#: lib/phoenix_kit/integrations/providers.ex:467
+#: lib/phoenix_kit/integrations/providers.ex:480
 #, elixir-autogen, elixir-format
 msgid "AI models via OpenAI (GPT, embeddings, images, audio)"
 msgstr "Modelli di IA tramite OpenAI (GPT, embedding, immagini, audio)"
@@ -8800,12 +8801,12 @@ msgstr "Cambia"
 msgid "Choose"
 msgstr "Scegli"
 
-#: lib/phoenix_kit/integrations/providers.ex:986
+#: lib/phoenix_kit/integrations/providers.ex:999
 #, elixir-autogen, elixir-format
 msgid "Click **Create API Key**, give it a name"
 msgstr "Fai clic su **Crea chiave API** e dagli un nome"
 
-#: lib/phoenix_kit/integrations/providers.ex:526
+#: lib/phoenix_kit/integrations/providers.ex:539
 #, elixir-autogen, elixir-format
 msgid "Click **Create new secret key**, give it a name"
 msgstr "Fai clic su **Create new secret key** e dagli un nome"
@@ -8816,12 +8817,12 @@ msgstr "Fai clic su **Create new secret key** e dagli un nome"
 msgid "Close search"
 msgstr "Chiudi la ricerca"
 
-#: lib/phoenix_kit/integrations/providers.ex:976
+#: lib/phoenix_kit/integrations/providers.ex:989
 #, elixir-autogen, elixir-format
 msgid "Create an ElevenLabs account"
 msgstr "Crea un account ElevenLabs"
 
-#: lib/phoenix_kit/integrations/providers.ex:504
+#: lib/phoenix_kit/integrations/providers.ex:517
 #, elixir-autogen, elixir-format
 msgid "Create an OpenAI account"
 msgstr "Crea un account OpenAI"
@@ -8879,7 +8880,7 @@ msgstr "Modifica la descrizione"
 msgid "Edit header"
 msgstr "Modifica l'intestazione"
 
-#: lib/phoenix_kit/integrations/providers.ex:946
+#: lib/phoenix_kit/integrations/providers.ex:959
 #, elixir-autogen, elixir-format
 msgid "ElevenLabs"
 msgstr "ElevenLabs"
@@ -8940,37 +8941,37 @@ msgstr "Il nome della cartella non può essere vuoto"
 msgid "Forgot password"
 msgstr "Password dimenticata"
 
-#: lib/phoenix_kit/integrations/providers.ex:969
+#: lib/phoenix_kit/integrations/providers.ex:982
 #, elixir-autogen, elixir-format
 msgid "From elevenlabs.io → Settings → API Keys"
 msgstr "Da elevenlabs.io → Impostazioni → API Keys"
 
-#: lib/phoenix_kit/integrations/providers.ex:491
+#: lib/phoenix_kit/integrations/providers.ex:504
 #, elixir-autogen, elixir-format
 msgid "From platform.openai.com/api-keys"
 msgstr "Da platform.openai.com/api-keys"
 
-#: lib/phoenix_kit/integrations/providers.ex:525
+#: lib/phoenix_kit/integrations/providers.ex:538
 #, elixir-autogen, elixir-format
 msgid "Go to [API Keys](https://platform.openai.com/api-keys)"
 msgstr "Vai a [API Keys](https://platform.openai.com/api-keys)"
 
-#: lib/phoenix_kit/integrations/providers.ex:514
+#: lib/phoenix_kit/integrations/providers.ex:527
 #, elixir-autogen, elixir-format
 msgid "Go to [Billing](https://platform.openai.com/account/billing/overview) and add a payment method or credits"
 msgstr "Vai a [Billing](https://platform.openai.com/account/billing/overview) e aggiungi un metodo di pagamento o dei crediti"
 
-#: lib/phoenix_kit/integrations/providers.ex:984
+#: lib/phoenix_kit/integrations/providers.ex:997
 #, elixir-autogen, elixir-format
 msgid "Go to [Settings → API Keys](https://elevenlabs.io/app/settings/api-keys)"
 msgstr "Vai a [Settings → API Keys](https://elevenlabs.io/app/settings/api-keys)"
 
-#: lib/phoenix_kit/integrations/providers.ex:978
+#: lib/phoenix_kit/integrations/providers.ex:991
 #, elixir-autogen, elixir-format
 msgid "Go to [elevenlabs.io](https://elevenlabs.io) and sign up or log in"
 msgstr "Vai su [elevenlabs.io](https://elevenlabs.io) e registrati o accedi"
 
-#: lib/phoenix_kit/integrations/providers.ex:506
+#: lib/phoenix_kit/integrations/providers.ex:519
 #, elixir-autogen, elixir-format
 msgid "Go to [platform.openai.com](https://platform.openai.com) and sign up or log in"
 msgstr "Vai su [platform.openai.com](https://platform.openai.com) e registrati o accedi"
@@ -8999,7 +9000,7 @@ msgstr "Titolo %{level}"
 msgid "Icon"
 msgstr "Icona"
 
-#: lib/phoenix_kit/integrations/providers.ex:530
+#: lib/phoenix_kit/integrations/providers.ex:543
 #, elixir-autogen, elixir-format
 msgid "If your account belongs to multiple organizations, keys are scoped to the org selected when the key was created."
 msgstr "Se il tuo account appartiene a più organizzazioni, le chiavi sono limitate all'organizzazione selezionata al momento della creazione."
@@ -9034,8 +9035,8 @@ msgstr "Elenco"
 
 #: lib/phoenix_kit_web/components/user_dashboard_nav.ex:415
 #: lib/phoenix_kit_web/live/settings/authorization.ex:416
-#: lib/phoenix_kit_web/users/login.html.heex:35
-#: lib/phoenix_kit_web/users/registration.html.heex:42
+#: lib/phoenix_kit_web/users/login.html.heex:36
+#: lib/phoenix_kit_web/users/registration.html.heex:43
 #, elixir-autogen, elixir-format
 msgid "Magic link"
 msgstr "Magic Link"
@@ -9097,12 +9098,12 @@ msgstr "Non connesso"
 msgid "Oldest first"
 msgstr "Prima i più vecchi"
 
-#: lib/phoenix_kit/integrations/providers.ex:466
+#: lib/phoenix_kit/integrations/providers.ex:479
 #, elixir-autogen, elixir-format
 msgid "OpenAI"
 msgstr "OpenAI"
 
-#: lib/phoenix_kit/integrations/providers.ex:517
+#: lib/phoenix_kit/integrations/providers.ex:530
 #, elixir-autogen, elixir-format
 msgid "OpenAI requires a positive balance before the API will return completions, even on cheaper models"
 msgstr "OpenAI richiede un saldo positivo prima che l'API restituisca completion, anche con modelli più economici"
@@ -9184,12 +9185,12 @@ msgstr "Ordina"
 msgid "Albums"
 msgstr "Album"
 
-#: lib/phoenix_kit/integrations/providers.ex:947
+#: lib/phoenix_kit/integrations/providers.ex:960
 #, elixir-autogen, elixir-format
 msgid "Text-to-speech and voice generation via ElevenLabs"
 msgstr "Sintesi vocale e generazione di voci tramite ElevenLabs"
 
-#: lib/phoenix_kit/integrations/providers.ex:990
+#: lib/phoenix_kit/integrations/providers.ex:1003
 #, elixir-autogen, elixir-format
 msgid "The free tier includes a monthly character quota; paid plans raise the quota and unlock commercial use and additional voices."
 msgstr "Il piano gratuito include una quota mensile di caratteri; i piani a pagamento aumentano la quota e sbloccano l'uso commerciale e voci aggiuntive."
@@ -10003,27 +10004,27 @@ msgstr "Oppure aggiungi con"
 msgid "Too many attempts. Please try again shortly."
 msgstr "Troppi tentativi. Riprova a breve."
 
-#: lib/phoenix_kit/integrations/providers.ex:809
+#: lib/phoenix_kit/integrations/providers.ex:822
 #, elixir-autogen, elixir-format
 msgid "AI model access via xAI (Grok models)"
 msgstr "Accesso ai modelli di IA tramite xAI (modelli Grok)"
 
-#: lib/phoenix_kit/integrations/providers.ex:1139
+#: lib/phoenix_kit/integrations/providers.ex:1152
 #, elixir-autogen, elixir-format
 msgid "AWS Simple Email Service (SMTP credentials via SES API)"
 msgstr "AWS Simple Email Service (credenziali SMTP tramite API SES)"
 
-#: lib/phoenix_kit/integrations/providers.ex:1138
+#: lib/phoenix_kit/integrations/providers.ex:1151
 #, elixir-autogen, elixir-format
 msgid "Amazon SES"
 msgstr "Amazon SES"
 
-#: lib/phoenix_kit/integrations/providers.ex:1655
+#: lib/phoenix_kit/integrations/providers.ex:1668
 #, elixir-autogen, elixir-format
 msgid "Brevo API"
 msgstr "API Brevo"
 
-#: lib/phoenix_kit/integrations/providers.ex:845
+#: lib/phoenix_kit/integrations/providers.ex:858
 #, elixir-autogen, elixir-format
 msgid "Create an xAI account"
 msgstr "Crea un account xAI"
@@ -10033,37 +10034,37 @@ msgstr "Crea un account xAI"
 msgid "Email users when their account is signed in from a new device"
 msgstr "Invia un'email agli utenti quando il loro account accede da un nuovo dispositivo"
 
-#: lib/phoenix_kit/integrations/providers.ex:1566
+#: lib/phoenix_kit/integrations/providers.ex:1579
 #, elixir-autogen, elixir-format
 msgid "For Brevo: the SMTP key starting with xsmtpsib- (SMTP & API → SMTP tab) — not the API key (xkeysib-)."
 msgstr "Per Brevo: la chiave SMTP che inizia con xsmtpsib- (SMTP & API → scheda SMTP), non la chiave API (xkeysib-)."
 
-#: lib/phoenix_kit/integrations/providers.ex:1554
+#: lib/phoenix_kit/integrations/providers.ex:1567
 #, elixir-autogen, elixir-format
 msgid "For Brevo: your account's SMTP login, shown as <subaccount>@smtp-brevo.com under SMTP & API → SMTP."
 msgstr "Per Brevo: il nome utente SMTP del tuo account, mostrato come <subaccount>@smtp-brevo.com in SMTP & API → SMTP."
 
-#: lib/phoenix_kit/integrations/providers.ex:1675
+#: lib/phoenix_kit/integrations/providers.ex:1688
 #, elixir-autogen, elixir-format
 msgid "From Brevo → SMTP & API → API Keys. Starts with xkeysib- — not the SMTP key (xsmtpsib-)."
 msgstr "Da Brevo → SMTP & API → API Keys. Inizia con xkeysib-, non la chiave SMTP (xsmtpsib-)."
 
-#: lib/phoenix_kit/integrations/providers.ex:830
+#: lib/phoenix_kit/integrations/providers.ex:843
 #, elixir-autogen, elixir-format
 msgid "From console.x.ai/team/default/api-keys"
 msgstr "Da console.x.ai/team/default/api-keys"
 
-#: lib/phoenix_kit/integrations/providers.ex:861
+#: lib/phoenix_kit/integrations/providers.ex:874
 #, elixir-autogen, elixir-format
 msgid "Go to [API Keys](https://console.x.ai/team/default/api-keys)"
 msgstr "Vai a [API Keys](https://console.x.ai/team/default/api-keys)"
 
-#: lib/phoenix_kit/integrations/providers.ex:847
+#: lib/phoenix_kit/integrations/providers.ex:860
 #, elixir-autogen, elixir-format
 msgid "Go to [accounts.x.ai](https://accounts.x.ai) and sign up or log in"
 msgstr "Vai su [accounts.x.ai](https://accounts.x.ai) e registrati o accedi"
 
-#: lib/phoenix_kit/integrations/providers.ex:853
+#: lib/phoenix_kit/integrations/providers.ex:866
 #, elixir-autogen, elixir-format
 msgid "Go to [console.x.ai](https://console.x.ai) → Billing and add credits"
 msgstr "Vai a [console.x.ai](https://console.x.ai) → Billing e aggiungi crediti"
@@ -10073,7 +10074,7 @@ msgstr "Vai a [console.x.ai](https://console.x.ai) → Billing e aggiungi credit
 msgid "Login Notifications"
 msgstr "Notifiche di accesso"
 
-#: lib/phoenix_kit/integrations/providers.ex:1532
+#: lib/phoenix_kit/integrations/providers.ex:1545
 #, elixir-autogen, elixir-format
 msgid "Port"
 msgstr "Porta"
@@ -10084,41 +10085,41 @@ msgstr "Porta"
 #: lib/phoenix_kit/integrations/object_storage_services.ex:316
 #: lib/phoenix_kit/integrations/object_storage_services.ex:329
 #: lib/phoenix_kit/integrations/object_storage_services.ex:360
-#: lib/phoenix_kit/integrations/providers.ex:1032
-#: lib/phoenix_kit/integrations/providers.ex:1152
-#: lib/phoenix_kit/integrations/providers.ex:1458
+#: lib/phoenix_kit/integrations/providers.ex:1045
+#: lib/phoenix_kit/integrations/providers.ex:1165
+#: lib/phoenix_kit/integrations/providers.ex:1471
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:253
 #: lib/phoenix_kit_web/components/core/ses_region_check.ex:326
 #, elixir-autogen, elixir-format
 msgid "Region"
 msgstr "Regione"
 
-#: lib/phoenix_kit/integrations/providers.ex:1509
+#: lib/phoenix_kit/integrations/providers.ex:1522
 #, elixir-autogen, elixir-format
 msgid "SMTP"
 msgstr "SMTP"
 
-#: lib/phoenix_kit/integrations/providers.ex:1523
+#: lib/phoenix_kit/integrations/providers.ex:1536
 #, elixir-autogen, elixir-format
 msgid "SMTP Host"
 msgstr "Host SMTP"
 
-#: lib/phoenix_kit/integrations/providers.ex:1656
+#: lib/phoenix_kit/integrations/providers.ex:1669
 #, elixir-autogen, elixir-format
 msgid "Send email via the Brevo transactional email API"
 msgstr "Invia email tramite l'API per email transazionali di Brevo"
 
-#: lib/phoenix_kit/integrations/providers.ex:1511
+#: lib/phoenix_kit/integrations/providers.ex:1524
 #, elixir-autogen, elixir-format
 msgid "Universal SMTP relay — works with any vendor (Brevo, Mailgun, SendGrid, a self-hosted mail server, etc). Add one named connection per relay/account."
 msgstr "Relay SMTP universale — funziona con qualsiasi fornitore (Brevo, Mailgun, SendGrid, un server di posta autogestito, ecc.). Aggiungi una connessione con nome per ogni relay o account."
 
-#: lib/phoenix_kit/integrations/providers.ex:808
+#: lib/phoenix_kit/integrations/providers.ex:821
 #, elixir-autogen, elixir-format
 msgid "xAI"
 msgstr "xAI"
 
-#: lib/phoenix_kit/integrations/providers.ex:855
+#: lib/phoenix_kit/integrations/providers.ex:868
 #, elixir-autogen, elixir-format
 msgid "xAI requires a funded account before the API will return completions"
 msgstr "xAI richiede un account con credito prima che l'API restituisca completion"
@@ -10283,6 +10284,7 @@ msgstr "Caricamento non riuscito. Verifica che sia configurato almeno un bucket 
 msgid "%{count} of %{max} selected"
 msgstr "%{count} di %{max} selezionati"
 
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:700
 #: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:54
 #, elixir-autogen, elixir-format
 msgid "Maximum %{count} files"
@@ -10434,7 +10436,7 @@ msgstr "Tutta la posta di sistema in uscita — autenticazione, notifiche — pa
 msgid "Allow \"Keep me logged in\" (persistent sessions)"
 msgstr "Consenti «Ricordami» (sessioni persistenti)"
 
-#: lib/phoenix_kit/integrations/providers.ex:1606
+#: lib/phoenix_kit/integrations/providers.ex:1619
 #, elixir-autogen, elixir-format
 msgid "Always"
 msgstr "Sempre"
@@ -10449,12 +10451,12 @@ msgstr "Non è possibile usare un account proprietario."
 msgid "Applies site-wide wherever the rich-text editor is rendered (posts, comments). Users can still switch modes inside the editor."
 msgstr "Si applica in tutto il sito dove viene mostrato l'editor di testo formattato (post, commenti). Gli utenti possono comunque cambiare modalità nell'editor."
 
-#: lib/phoenix_kit/integrations/providers.ex:1587
+#: lib/phoenix_kit/integrations/providers.ex:1600
 #, elixir-autogen, elixir-format
 msgid "Auto (from port)"
 msgstr "Automatico (in base alla porta)"
 
-#: lib/phoenix_kit/integrations/providers.ex:1583
+#: lib/phoenix_kit/integrations/providers.ex:1596
 #, elixir-autogen, elixir-format
 msgid "Auto follows the port: 465 means implicit TLS, anything else STARTTLS (required when a login is set). Choose explicitly for a relay that ignores that convention."
 msgstr "«Automatico» segue la porta: 465 significa TLS implicito, qualsiasi altra STARTTLS (obbligatorio se è impostato un nome utente). Scegli manualmente per un relay che ignora questa convenzione."
@@ -10469,12 +10471,12 @@ msgstr "Raggruppa i tipi ad alto volume in riepiloghi periodici — imposta una 
 msgid "Best,\nThe Team"
 msgstr "Cordiali saluti,\nil team"
 
-#: lib/phoenix_kit/integrations/providers.ex:1704
+#: lib/phoenix_kit/integrations/providers.ex:1717
 #, elixir-autogen, elixir-format
 msgid "Bot Token"
 msgstr "Token del bot"
 
-#: lib/phoenix_kit/integrations/providers.ex:1724
+#: lib/phoenix_kit/integrations/providers.ex:1737
 #, elixir-autogen, elixir-format
 msgid "BotFather replies with an HTTP API token like `123456789:ABCdef...` — copy it"
 msgstr "BotFather risponde con un token API HTTP tipo `123456789:ABCdef...` — copialo"
@@ -10484,7 +10486,7 @@ msgstr "BotFather risponde con un token API HTTP tipo `123456789:ABCdef...` — 
 msgid "Brevo error %{status}"
 msgstr "Errore Brevo %{status}"
 
-#: lib/phoenix_kit/integrations/providers.ex:1627
+#: lib/phoenix_kit/integrations/providers.ex:1640
 #, elixir-autogen, elixir-format
 msgid "CA certificate (PEM)"
 msgstr "Certificato CA (PEM)"
@@ -10494,7 +10496,7 @@ msgstr "Certificato CA (PEM)"
 msgid "Cannot delete send profile"
 msgstr "Impossibile eliminare il profilo di invio"
 
-#: lib/phoenix_kit/integrations/providers.ex:1612
+#: lib/phoenix_kit/integrations/providers.ex:1625
 #, elixir-autogen, elixir-format
 msgid "Certificate verification"
 msgstr "Verifica del certificato"
@@ -10552,7 +10554,7 @@ msgstr "La connessione funziona"
 msgid "Content Editor"
 msgstr "Editor dei contenuti"
 
-#: lib/phoenix_kit/integrations/providers.ex:1722
+#: lib/phoenix_kit/integrations/providers.ex:1735
 #, elixir-autogen, elixir-format
 msgid "Copy the bot token"
 msgstr "Copia il token del bot"
@@ -10631,7 +10633,7 @@ msgstr "Impossibile aggiornare le impostazioni di aggregazione."
 msgid "Could not update default send integration"
 msgstr "Impossibile aggiornare l'integrazione di invio predefinita"
 
-#: lib/phoenix_kit/integrations/providers.ex:1715
+#: lib/phoenix_kit/integrations/providers.ex:1728
 #, elixir-autogen, elixir-format
 msgid "Create a bot with BotFather"
 msgstr "Crea un bot con BotFather"
@@ -10711,7 +10713,7 @@ msgstr "I profili disattivati non vengono mai usati per l'invio, nemmeno come pr
 msgid "Dismiss"
 msgstr "Ignora"
 
-#: lib/phoenix_kit/integrations/providers.ex:1622
+#: lib/phoenix_kit/integrations/providers.ex:1635
 #, elixir-autogen, elixir-format
 msgid "Do not verify"
 msgstr "Non verificare"
@@ -10746,7 +10748,7 @@ msgstr "Email confermata. Benvenuto!"
 msgid "Email-capable integrations"
 msgstr "Integrazioni con supporto email"
 
-#: lib/phoenix_kit/integrations/providers.ex:1578
+#: lib/phoenix_kit/integrations/providers.ex:1591
 #, elixir-autogen, elixir-format
 msgid "Encryption"
 msgstr "Crittografia"
@@ -10766,7 +10768,7 @@ msgstr "Ogni 12 ore"
 msgid "Everyone who starts the bot"
 msgstr "Tutti coloro che avviano il bot"
 
-#: lib/phoenix_kit/integrations/providers.ex:1632
+#: lib/phoenix_kit/integrations/providers.ex:1645
 #, elixir-autogen, elixir-format
 msgid "For a private or self-signed relay certificate. Replaces the system CA store for this connection only."
 msgstr "Per un certificato di relay privato o autofirmato. Sostituisce l'archivio CA di sistema solo per questa connessione."
@@ -10777,7 +10779,7 @@ msgstr "Per un certificato di relay privato o autofirmato. Sostituisce l'archivi
 msgid "From"
 msgstr "Mittente"
 
-#: lib/phoenix_kit/integrations/providers.ex:1708
+#: lib/phoenix_kit/integrations/providers.ex:1721
 #, elixir-autogen, elixir-format
 msgid "From @BotFather → /newbot (or /token for an existing bot)"
 msgstr "Da @BotFather → /newbot (o /token per un bot esistente)"
@@ -10804,7 +10806,7 @@ msgstr "Accesso completo"
 msgid "Hourly"
 msgstr "Ogni ora"
 
-#: lib/phoenix_kit/integrations/providers.ex:1605
+#: lib/phoenix_kit/integrations/providers.ex:1618
 #, elixir-autogen, elixir-format
 msgid "If offered (default)"
 msgstr "Se offerto (predefinito)"
@@ -10814,7 +10816,7 @@ msgstr "Se offerto (predefinito)"
 msgid "Immediate"
 msgstr "Immediato"
 
-#: lib/phoenix_kit/integrations/providers.ex:1588
+#: lib/phoenix_kit/integrations/providers.ex:1601
 #, elixir-autogen, elixir-format
 msgid "Implicit TLS / SMTPS"
 msgstr "TLS implicito / SMTPS"
@@ -10893,7 +10895,7 @@ msgstr "Timeout non valido: %{value}"
 msgid "Leave a field blank to fall back to the application config or built-in default."
 msgstr "Lascia un campo vuoto per usare la configurazione dell'applicazione o il valore predefinito integrato."
 
-#: lib/phoenix_kit/integrations/providers.ex:1643
+#: lib/phoenix_kit/integrations/providers.ex:1656
 #, elixir-autogen, elixir-format
 msgid "Leave blank for the gen_smtp default."
 msgstr "Lascia vuoto per il valore predefinito di gen_smtp."
@@ -11005,7 +11007,7 @@ msgstr "Nessun certificato CA di sistema trovato, quindi il certificato del rela
 msgid "No unread notifications"
 msgstr "Nessuna notifica non letta"
 
-#: lib/phoenix_kit/integrations/providers.ex:1591
+#: lib/phoenix_kit/integrations/providers.ex:1604
 #, elixir-autogen, elixir-format
 msgid "None — plaintext"
 msgstr "Nessuna — non cifrato"
@@ -11040,12 +11042,12 @@ msgstr "ID numerico di un mittente Brevo verificato. Lascia vuoto per inviare da
 msgid "Only me"
 msgstr "Solo io"
 
-#: lib/phoenix_kit/integrations/providers.ex:1717
+#: lib/phoenix_kit/integrations/providers.ex:1730
 #, elixir-autogen, elixir-format
 msgid "Open [@BotFather](https://t.me/BotFather) in Telegram"
 msgstr "Apri [@BotFather](https://t.me/BotFather) in Telegram"
 
-#: lib/phoenix_kit/integrations/providers.ex:1727
+#: lib/phoenix_kit/integrations/providers.ex:1740
 #, elixir-autogen, elixir-format
 msgid "Paste the token into the form above and press **Test Connection**"
 msgstr "Incolla il token nel modulo qui sopra e premi **Verifica la connessione**"
@@ -11169,12 +11171,12 @@ msgstr "SMTP non ha impostazioni del provider per profilo — relay, porta e TLS
 msgid "SMTP server rejected the connection"
 msgstr "Il server SMTP ha rifiutato la connessione"
 
-#: lib/phoenix_kit/integrations/providers.ex:1590
+#: lib/phoenix_kit/integrations/providers.ex:1603
 #, elixir-autogen, elixir-format
 msgid "STARTTLS — if offered"
 msgstr "STARTTLS — se offerto"
 
-#: lib/phoenix_kit/integrations/providers.ex:1589
+#: lib/phoenix_kit/integrations/providers.ex:1602
 #, elixir-autogen, elixir-format
 msgid "STARTTLS — required"
 msgstr "STARTTLS — obbligatorio"
@@ -11196,12 +11198,12 @@ msgstr "Salva l'identità del mittente"
 msgid "Select an integration..."
 msgstr "Seleziona un'integrazione…"
 
-#: lib/phoenix_kit/integrations/providers.ex:1718
+#: lib/phoenix_kit/integrations/providers.ex:1731
 #, elixir-autogen, elixir-format
 msgid "Send **/newbot** and follow the prompts to name your bot"
 msgstr "Invia **/newbot** e segui le istruzioni per dare un nome al tuo bot"
 
-#: lib/phoenix_kit/integrations/providers.ex:1693
+#: lib/phoenix_kit/integrations/providers.ex:1706
 #, elixir-autogen, elixir-format
 msgid "Send messages and notifications via your own Telegram bot"
 msgstr "Invia messaggi e notifiche tramite il tuo bot Telegram"
@@ -11288,7 +11290,7 @@ msgstr "Handshake TLS non riuscito"
 msgid "Tags"
 msgstr "Tag"
 
-#: lib/phoenix_kit/integrations/providers.ex:1692
+#: lib/phoenix_kit/integrations/providers.ex:1705
 #: lib/phoenix_kit/notifications/channels/telegram.ex:62
 #: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:341
 #: lib/phoenix_kit_web/live/settings/notification_messages.ex:428
@@ -11363,7 +11365,7 @@ msgstr "Questo profilo di invio verrà eliminato definitivamente."
 msgid "This sender address cannot be logged"
 msgstr "Questo indirizzo del mittente non può essere registrato"
 
-#: lib/phoenix_kit/integrations/providers.ex:1639
+#: lib/phoenix_kit/integrations/providers.ex:1652
 #, elixir-autogen, elixir-format
 msgid "Timeout (seconds)"
 msgstr "Timeout (secondi)"
@@ -11374,7 +11376,7 @@ msgstr "Timeout (secondi)"
 msgid "Transport"
 msgstr "Trasporto"
 
-#: lib/phoenix_kit/integrations/providers.ex:1617
+#: lib/phoenix_kit/integrations/providers.ex:1630
 #, elixir-autogen, elixir-format
 msgid "Turning verification off means the login travels to whoever answers, including an impostor. Use a CA certificate below instead whenever you can."
 msgstr "Disattivare la verifica significa che le credenziali vanno a chiunque risponda, incluso un impostore. Quando possibile, usa invece un certificato CA qui sotto."
@@ -11404,7 +11406,7 @@ msgstr "Usato quando qui sotto non è selezionata alcuna integrazione transazion
 msgid "User not found."
 msgstr "Utente non trovato."
 
-#: lib/phoenix_kit/integrations/providers.ex:1621
+#: lib/phoenix_kit/integrations/providers.ex:1634
 #, elixir-autogen, elixir-format
 msgid "Verify (default)"
 msgstr "Verifica (predefinito)"
@@ -11414,7 +11416,7 @@ msgstr "Verifica (predefinito)"
 msgid "Where a freshly registered account lands. Empty = after-login path."
 msgstr "Dove arriva un account appena registrato. Vuoto = percorso dopo l'accesso."
 
-#: lib/phoenix_kit/integrations/providers.ex:1601
+#: lib/phoenix_kit/integrations/providers.ex:1614
 #, elixir-autogen, elixir-format
 msgid "Whether to send the login at all. “If offered” follows the relay; “Never” is for relays that authenticate by IP."
 msgstr "Se inviare o no le credenziali. «Se offerto» segue il relay; «Mai» è per i relay che autenticano tramite IP."
@@ -11511,28 +11513,28 @@ msgstr "illimitato"
 msgid "warning"
 msgstr "avviso"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:237
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:308
 #, elixir-autogen, elixir-format
 msgid "Audio Only"
 msgstr "Solo audio"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:362
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:380
 #, elixir-autogen, elixir-format
 msgid "Audio files"
 msgstr "File audio"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:353
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:371
 #, elixir-autogen, elixir-format
 msgid "Click on an audio file to select it"
 msgstr "Fai clic su un file audio per selezionarlo"
 
 #: lib/phoenix_kit_web/components/media_browser.ex:1834
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:382
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:400
 #, elixir-autogen, elixir-format
 msgid "Only audio files can be added here."
 msgstr "Qui è possibile aggiungere solo file audio."
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:357
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:375
 #, elixir-autogen, elixir-format
 msgid "Select one or more audio files"
 msgstr "Seleziona uno o più file audio"
@@ -11722,12 +11724,12 @@ msgstr "Non hai il permesso di gestire le credenziali di questo utente"
 msgid "AI Discovery"
 msgstr "Individuabilità dall'IA"
 
-#: lib/phoenix_kit/integrations/providers.ex:1010
+#: lib/phoenix_kit/integrations/providers.ex:1023
 #, elixir-autogen, elixir-format
 msgid "AWS Bedrock LLMs via a Bedrock API key (OpenAI-compatible endpoint: gpt-oss models; the rest via native Converse)"
 msgstr "LLM di AWS Bedrock tramite una chiave API Bedrock (endpoint compatibile con OpenAI: modelli gpt-oss; gli altri tramite Converse nativo)"
 
-#: lib/phoenix_kit/integrations/providers.ex:1027
+#: lib/phoenix_kit/integrations/providers.ex:1040
 #, elixir-autogen, elixir-format
 msgid "AWS console → Amazon Bedrock → API keys (long-term key)"
 msgstr "Console AWS → Amazon Bedrock → API keys (chiave a lungo termine)"
@@ -11752,7 +11754,7 @@ msgstr "Solo a titolo indicativo: chiunque può inviare qualsiasi User-Agent, qu
 msgid "Allowed"
 msgstr "Consentito"
 
-#: lib/phoenix_kit/integrations/providers.ex:1008
+#: lib/phoenix_kit/integrations/providers.ex:1021
 #, elixir-autogen, elixir-format
 msgid "Amazon Bedrock"
 msgstr "Amazon Bedrock"
@@ -11767,7 +11769,7 @@ msgstr "Rispondi 403 alle richieste il cui User-Agent corrisponde a un gruppo bl
 msgid "Auth mail carries single-use tokens, and /dev/mailbox has no authentication — anyone who can reach this server can read them. Only for closed environments."
 msgstr "Le e-mail di autenticazione contengono token monouso e /dev/mailbox non ha alcuna autenticazione: chiunque riesca a raggiungere questo server può leggerli. Solo per ambienti chiusi."
 
-#: lib/phoenix_kit/integrations/providers.ex:1023
+#: lib/phoenix_kit/integrations/providers.ex:1036
 #, elixir-autogen, elixir-format
 msgid "Bedrock API key"
 msgstr "Chiave API Bedrock"
@@ -11803,12 +11805,12 @@ msgstr "Per impostazione predefinita una menzione mostra ciò che nomina anche a
 msgid "Control how search engines and AI bots crawl and index this site"
 msgstr "Controlla come i motori di ricerca e i bot di IA scansionano e indicizzano questo sito"
 
-#: lib/phoenix_kit/integrations/providers.ex:1051
+#: lib/phoenix_kit/integrations/providers.ex:1064
 #, elixir-autogen, elixir-format
 msgid "Copy the key (shown once, `ABSK…`) and paste it into the form above"
 msgstr "Copia la chiave (mostrata una sola volta, `ABSK…`) e incollala nel modulo qui sopra"
 
-#: lib/phoenix_kit/integrations/providers.ex:1127
+#: lib/phoenix_kit/integrations/providers.ex:1140
 #, elixir-autogen, elixir-format
 msgid "Copy the token and paste it into the form above"
 msgstr "Copia il token e incollalo nel modulo qui sopra"
@@ -11844,12 +11846,12 @@ msgstr "Crawler"
 msgid "Crawlers module is disabled. Enable it from the Modules page to configure settings."
 msgstr "Il modulo Crawler è disattivato. Attivalo dalla pagina Moduli per configurare le impostazioni."
 
-#: lib/phoenix_kit/integrations/providers.ex:1043
+#: lib/phoenix_kit/integrations/providers.ex:1056
 #, elixir-autogen, elixir-format
 msgid "Create a Bedrock API key"
 msgstr "Crea una chiave API Bedrock"
 
-#: lib/phoenix_kit/integrations/providers.ex:1119
+#: lib/phoenix_kit/integrations/providers.ex:1132
 #, elixir-autogen, elixir-format
 msgid "Create a token"
 msgstr "Crea un token"
@@ -11864,7 +11866,7 @@ msgstr "Decidi chi può leggere questo sito: direttive di indicizzazione, access
 msgid "Deliver development mail to /dev/mailbox"
 msgstr "Recapita la posta di sviluppo in /dev/mailbox"
 
-#: lib/phoenix_kit/integrations/providers.ex:1059
+#: lib/phoenix_kit/integrations/providers.ex:1072
 #, elixir-autogen, elixir-format
 msgid "Enable model access"
 msgstr "Abilita l'accesso ai modelli"
@@ -11885,17 +11887,17 @@ msgstr "Applicazione"
 msgid "Failed to update crawler settings"
 msgstr "Impossibile aggiornare le impostazioni dei crawler"
 
-#: lib/phoenix_kit/integrations/providers.ex:1092
+#: lib/phoenix_kit/integrations/providers.ex:1105
 #, elixir-autogen, elixir-format
 msgid "GitHub"
 msgstr "GitHub"
 
-#: lib/phoenix_kit/integrations/providers.ex:1094
+#: lib/phoenix_kit/integrations/providers.ex:1107
 #, elixir-autogen, elixir-format
 msgid "GitHub API token — org statistics, repositories (read-only is enough)"
 msgstr "Token API GitHub — statistiche dell'organizzazione, repository (è sufficiente la sola lettura)"
 
-#: lib/phoenix_kit/integrations/providers.ex:1121
+#: lib/phoenix_kit/integrations/providers.ex:1134
 #, elixir-autogen, elixir-format
 msgid "Go to [Fine-grained tokens](https://github.com/settings/personal-access-tokens) and click **Generate new token**"
 msgstr "Vai su [Fine-grained tokens](https://github.com/settings/personal-access-tokens) e fai clic su **Generate new token**"
@@ -11910,12 +11912,12 @@ msgstr "Raggruppati in base al motivo per cui visitano il sito. Bloccare un grup
 msgid "Hide titles of records the reader can't open"
 msgstr "Nascondi i titoli dei record che chi legge non può aprire"
 
-#: lib/phoenix_kit/integrations/providers.ex:1061
+#: lib/phoenix_kit/integrations/providers.ex:1074
 #, elixir-autogen, elixir-format
 msgid "In [Bedrock → Model access](https://console.aws.amazon.com/bedrock/home#/modelaccess) enable the models you plan to call — a key with no enabled models validates but cannot complete"
 msgstr "In [Bedrock → Model access](https://console.aws.amazon.com/bedrock/home#/modelaccess) abilita i modelli che intendi chiamare: una chiave senza modelli abilitati viene validata ma non può completare"
 
-#: lib/phoenix_kit/integrations/providers.ex:1075
+#: lib/phoenix_kit/integrations/providers.ex:1088
 #, elixir-autogen, elixir-format
 msgid "In the AI module, create an endpoint pointing at this connection with a `gpt-oss` model and a base URL in the SAME region as this key"
 msgstr "Nel modulo IA, crea un endpoint che punti a questa connessione con un modello `gpt-oss` e un URL di base nella STESSA regione di questa chiave"
@@ -11987,7 +11989,7 @@ msgstr "Non mostrato in questa pagina"
 msgid "Note (optional)"
 msgstr "Nota (facoltativa)"
 
-#: lib/phoenix_kit/integrations/providers.ex:1045
+#: lib/phoenix_kit/integrations/providers.ex:1058
 #, elixir-autogen, elixir-format
 msgid "Open the [Bedrock console → API keys](https://console.aws.amazon.com/bedrock/home#/api-keys) and generate a **long-term** key (docs: [Bedrock API keys](https://docs.aws.amazon.com/bedrock/latest/userguide/api-keys.html))"
 msgstr "Apri la [console Bedrock → API keys](https://console.aws.amazon.com/bedrock/home#/api-keys) e genera una chiave a **lungo termine** (documentazione: [Bedrock API keys](https://docs.aws.amazon.com/bedrock/latest/userguide/api-keys.html))"
@@ -11997,7 +11999,7 @@ msgstr "Apri la [console Bedrock → API keys](https://console.aws.amazon.com/be
 msgid "Optional markdown: a summary paragraph, key links, docs pointers…"
 msgstr "Markdown facoltativo: un paragrafo di sintesi, link principali, rimandi alla documentazione…"
 
-#: lib/phoenix_kit/integrations/providers.ex:1048
+#: lib/phoenix_kit/integrations/providers.ex:1061
 #, elixir-autogen, elixir-format
 msgid "Or attach one to an existing IAM user: [IAM console](https://console.aws.amazon.com/iam/home#/users) → user → Security credentials → Bedrock API keys"
 msgstr "Oppure collegane una a un utente IAM esistente: [console IAM](https://console.aws.amazon.com/iam/home#/users) → utente → Security credentials → Bedrock API keys"
@@ -12007,7 +12009,7 @@ msgstr "Oppure collegane una a un utente IAM esistente: [console IAM](https://co
 msgid "Paste the verification content Google Search Console or Bing Webmaster Tools gives you — the meta tags are added to every layout head. Pasting the whole <meta> tag also works; the content value is extracted."
 msgstr "Incolla il contenuto di verifica fornito da Google Search Console o Bing Webmaster Tools: i meta tag vengono aggiunti nell'head di ogni layout. Funziona anche incollare l'intero tag <meta>; il valore di content viene estratto."
 
-#: lib/phoenix_kit/integrations/providers.ex:1108
+#: lib/phoenix_kit/integrations/providers.ex:1121
 #, elixir-autogen, elixir-format
 msgid "Personal access token"
 msgstr "Token di accesso personale"
@@ -12017,7 +12019,7 @@ msgstr "Token di accesso personale"
 msgid "PhoenixKit does not serve this file — it is yours, served from priv/static before any route is consulted. This is the complete file your toggles above describe: paste it into priv/static/robots.txt."
 msgstr "PhoenixKit non serve questo file: è tuo e viene servito da priv/static prima che venga consultata qualsiasi route. Questo è il file completo descritto dalle opzioni qui sopra: incollalo in priv/static/robots.txt."
 
-#: lib/phoenix_kit/integrations/providers.ex:1064
+#: lib/phoenix_kit/integrations/providers.ex:1077
 #, elixir-autogen, elixir-format
 msgid "Pick the region where access was granted; the AI endpoint's base URL must use the same region"
 msgstr "Scegli la regione in cui è stato concesso l'accesso; l'URL di base dell'endpoint IA deve usare la stessa regione"
@@ -12027,7 +12029,7 @@ msgstr "Scegli la regione in cui è stato concesso l'accesso; l'URL di base dell
 msgid "Preview of the served file:"
 msgstr "Anteprima del file servito:"
 
-#: lib/phoenix_kit/integrations/providers.ex:1124
+#: lib/phoenix_kit/integrations/providers.ex:1137
 #, elixir-autogen, elixir-format
 msgid "Repository access: **Public repositories (read-only)** — no extra permissions needed for public-org statistics"
 msgstr "Accesso ai repository: **Public repositories (read-only)** — nessun permesso aggiuntivo serve per le statistiche delle organizzazioni pubbliche"
@@ -12058,12 +12060,12 @@ msgstr "Invio in corso…"
 msgid "Sign in to request access."
 msgstr "Accedi per richiedere l'accesso."
 
-#: lib/phoenix_kit/integrations/providers.ex:1072
+#: lib/phoenix_kit/integrations/providers.ex:1085
 #, elixir-autogen, elixir-format
 msgid "The OpenAI-compatible endpoint (`…/openai/v1`) currently serves only the `openai.gpt-oss-*` models — Anthropic and the other Bedrock models answer on the native Converse API with the same key"
 msgstr "L'endpoint compatibile con OpenAI (`…/openai/v1`) attualmente serve solo i modelli `openai.gpt-oss-*`: Anthropic e gli altri modelli Bedrock rispondono sull'API Converse nativa con la stessa chiave"
 
-#: lib/phoenix_kit/integrations/providers.ex:1054
+#: lib/phoenix_kit/integrations/providers.ex:1067
 #, elixir-autogen, elixir-format
 msgid "The key's IAM identity must allow the `bedrock:CallWithBearerToken` action — without it every Bearer call answers 403 even when invoke permissions are in place."
 msgstr "L'identità IAM della chiave deve consentire l'azione `bedrock:CallWithBearerToken`: senza di essa ogni chiamata Bearer risponde 403 anche quando i permessi di invocazione sono presenti."
@@ -12095,7 +12097,7 @@ msgstr "Digita @ per menzionare qualcuno, # per collegare un record."
 msgid "Unread · %{day}"
 msgstr "Non letti · %{day}"
 
-#: lib/phoenix_kit/integrations/providers.ex:1070
+#: lib/phoenix_kit/integrations/providers.ex:1083
 #, elixir-autogen, elixir-format
 msgid "Use it from the AI module"
 msgstr "Usala dal modulo IA"
@@ -12113,7 +12115,7 @@ msgstr "Verifica"
 msgid "Verification tags saved."
 msgstr "Tag di verifica salvati."
 
-#: lib/phoenix_kit/integrations/providers.ex:1265
+#: lib/phoenix_kit/integrations/providers.ex:1278
 #, elixir-autogen, elixir-format
 msgid "Verify a sender in SES"
 msgstr "Verifica un mittente in SES"
@@ -12148,7 +12150,7 @@ msgstr "Non hai accesso a questo elemento (%{kind}). Chiedilo a chi lo gestisce,
 msgid "You don't have access — click to request it"
 msgstr "Non hai accesso: fai clic per richiederlo"
 
-#: lib/phoenix_kit/integrations/providers.ex:1112
+#: lib/phoenix_kit/integrations/providers.ex:1125
 #, elixir-autogen, elixir-format
 msgid "github.com/settings/personal-access-tokens — fine-grained, read-only"
 msgstr "github.com/settings/personal-access-tokens — granulare, sola lettura"
@@ -12173,33 +12175,33 @@ msgstr "elemento privato"
 msgid "while this module is enabled. The heading comes from your project title; everything below it is yours."
 msgstr "finché questo modulo è attivo. L'intestazione proviene dal titolo del tuo progetto; tutto ciò che sta sotto è tuo."
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:214
-#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:265
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:285
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:336
 #, elixir-autogen, elixir-format
 msgid "Clear search"
 msgstr "Cancella ricerca"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:342
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:360
 #, elixir-autogen, elixir-format
 msgid "No audio files yet"
 msgstr "Ancora nessun file audio"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:340
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:358
 #, elixir-autogen, elixir-format
 msgid "No images yet"
 msgstr "Ancora nessuna immagine"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:343
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:361
 #, elixir-autogen, elixir-format
 msgid "No media files yet"
 msgstr "Ancora nessun file multimediale"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:257
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:328
 #, elixir-autogen, elixir-format
 msgid "No results for “%{query}”"
 msgstr "Nessun risultato per “%{query}”"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:341
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:359
 #, elixir-autogen, elixir-format
 msgid "No videos yet"
 msgstr "Ancora nessun video"
@@ -12210,8 +12212,8 @@ msgstr "Ancora nessun video"
 msgid "Processing on server…"
 msgstr "Elaborazione sul server…"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:308
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:311
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:326
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:329
 #, elixir-autogen, elixir-format
 msgid "Select Audio"
 msgstr "Seleziona audio"
@@ -12232,7 +12234,7 @@ msgstr "Seleziona immagine di sfondo"
 msgid "Select Cover Image"
 msgstr "Seleziona immagine di copertina"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:309
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:327
 #, elixir-autogen, elixir-format
 msgid "Select Images"
 msgstr "Seleziona immagini"
@@ -12249,17 +12251,17 @@ msgstr "Seleziona logo"
 msgid "Select Site Icon"
 msgstr "Seleziona icona del sito"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:307
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:325
 #, elixir-autogen, elixir-format
 msgid "Select Video"
 msgstr "Seleziona video"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:310
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:328
 #, elixir-autogen, elixir-format
 msgid "Select Videos"
 msgstr "Seleziona video"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:276
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:347
 #, elixir-autogen, elixir-format
 msgid "Upload your first one using the area above"
 msgstr "Carica il primo usando l'area qui sopra"
@@ -12440,8 +12442,7 @@ msgstr "Escluso"
 msgid "Follows noindex"
 msgstr "Segue noindex"
 
-#: lib/phoenix_kit_web/users/magic_link.ex:127
-#: lib/phoenix_kit_web/users/magic_link.ex:138
+#: lib/phoenix_kit_web/users/magic_link.ex:310
 #, elixir-autogen, elixir-format
 msgid "If that email address exists, a magic link has been sent."
 msgstr "Se quell'indirizzo e-mail esiste, è stato inviato un Magic Link."
@@ -12461,7 +12462,7 @@ msgstr "Se la tua e-mail è nel nostro sistema, riceverai a breve le istruzioni 
 msgid "Invalid context"
 msgstr "Contesto non valido"
 
-#: lib/phoenix_kit_web/users/magic_link_registration_request.ex:172
+#: lib/phoenix_kit_web/users/magic_link_registration_request.ex:182
 #, elixir-autogen, elixir-format
 msgid "Invalid email format"
 msgstr "Formato e-mail non valido"
@@ -12504,7 +12505,7 @@ msgstr "Disconnesso da tutti gli account."
 msgid "Logged out successfully."
 msgstr "Disconnessione avvenuta con successo."
 
-#: lib/phoenix_kit_web/users/magic_link_verify.ex:63
+#: lib/phoenix_kit_web/users/magic_link_verify.ex:69
 #, elixir-autogen, elixir-format
 msgid "Magic link is invalid or has expired. Please request a new one."
 msgstr "Il Magic Link non è valido o è scaduto. Richiedine uno nuovo."
@@ -12514,7 +12515,7 @@ msgstr "Il Magic Link non è valido o è scaduto. Richiedine uno nuovo."
 msgid "Magic link registration is currently disabled."
 msgstr "La registrazione tramite Magic Link è attualmente disattivata."
 
-#: lib/phoenix_kit_web/users/magic_link.ex:41
+#: lib/phoenix_kit_web/users/magic_link.ex:91
 #: lib/phoenix_kit_web/users/magic_link_verify.ex:33
 #, elixir-autogen, elixir-format
 msgid "Magic link sign-in is currently disabled."
@@ -12531,7 +12532,7 @@ msgstr "Numero massimo di account raggiunto."
 msgid "Multi-account switching is not available."
 msgstr "Il passaggio tra più account non è disponibile."
 
-#: lib/phoenix_kit/integrations/providers.ex:1463
+#: lib/phoenix_kit/integrations/providers.ex:1476
 #, elixir-autogen, elixir-format
 msgid "Not every S3-compatible provider needs one — leave blank if the endpoint doesn't require it."
 msgstr "Non tutti i provider compatibili con S3 ne hanno bisogno: lascia vuoto se l'endpoint non la richiede."
@@ -12551,7 +12552,7 @@ msgstr "Il provider OAuth «%{provider}» è attualmente disattivato."
 msgid "OAuth provider '%{provider}' is not configured. Please contact your administrator."
 msgstr "Il provider OAuth «%{provider}» non è configurato. Contatta l'amministratore."
 
-#: lib/phoenix_kit/integrations/providers.ex:1414
+#: lib/phoenix_kit/integrations/providers.ex:1427
 #, elixir-autogen, elixir-format
 msgid "Object Storage (S3-compatible)"
 msgstr "Object storage (compatibile con S3)"
@@ -12567,7 +12568,7 @@ msgid "Password updated successfully!"
 msgstr "Password aggiornata con successo!"
 
 #: lib/phoenix_kit_web/users/magic_link_registration.ex:37
-#: lib/phoenix_kit_web/users/registration.ex:202
+#: lib/phoenix_kit_web/users/registration.ex:207
 #, elixir-autogen, elixir-format
 msgid "Registration is currently disabled."
 msgstr "La registrazione è attualmente disattivata."
@@ -12583,13 +12584,13 @@ msgstr "Il link di registrazione non è valido o è scaduto."
 msgid "Registration link is invalid or has expired. Please request a new one."
 msgstr "Il link di registrazione non è valido o è scaduto. Richiedine uno nuovo."
 
-#: lib/phoenix_kit_web/users/magic_link_registration_request.ex:154
-#: lib/phoenix_kit_web/users/magic_link_registration_request.ex:165
+#: lib/phoenix_kit_web/users/magic_link_registration_request.ex:164
+#: lib/phoenix_kit_web/users/magic_link_registration_request.ex:175
 #, elixir-autogen, elixir-format
 msgid "Registration link sent! Check your email."
 msgstr "Link di registrazione inviato! Controlla la tua e-mail."
 
-#: lib/phoenix_kit/integrations/providers.ex:1475
+#: lib/phoenix_kit/integrations/providers.ex:1488
 #, elixir-autogen, elixir-format
 msgid "Required for Cloudflare R2, Backblaze B2, Tigris, and self-hosted S3-compatible storage. Leave blank for AWS S3."
 msgstr "Necessario per Cloudflare R2, Backblaze B2, Tigris e per lo storage compatibile con S3 self-hosted. Lascia vuoto per AWS S3."
@@ -12599,7 +12600,7 @@ msgstr "Necessario per Cloudflare R2, Backblaze B2, Tigris e per lo storage comp
 msgid "Reset password link is invalid or it has expired."
 msgstr "Il link per reimpostare la password non è valido o è scaduto."
 
-#: lib/phoenix_kit/integrations/providers.ex:1416
+#: lib/phoenix_kit/integrations/providers.ex:1429
 #, elixir-autogen, elixir-format
 msgid "S3-compatible object storage — AWS S3, Cloudflare R2, Backblaze B2, Tigris, or a self-hosted endpoint"
 msgstr "Object storage compatibile con S3 — AWS S3, Cloudflare R2, Backblaze B2, Tigris o un endpoint self-hosted"
@@ -12609,7 +12610,7 @@ msgstr "Object storage compatibile con S3 — AWS S3, Cloudflare R2, Backblaze B
 msgid "Sitemap Exemption"
 msgstr "Esclusione dalla sitemap"
 
-#: lib/phoenix_kit_web/users/magic_link_registration_request.ex:216
+#: lib/phoenix_kit_web/users/magic_link_registration_request.ex:226
 #, elixir-autogen, elixir-format
 msgid "Something went wrong"
 msgstr "Qualcosa è andato storto"
@@ -12624,7 +12625,7 @@ msgstr "Errore di archiviazione: %{code}"
 msgid "Storage service is busy — try again in a moment"
 msgstr "Il servizio di archiviazione è occupato: riprova tra un momento"
 
-#: lib/phoenix_kit_web/users/magic_link_verify.ex:56
+#: lib/phoenix_kit_web/users/magic_link_verify.ex:59
 #, elixir-autogen, elixir-format
 msgid "Successfully logged in with magic link!"
 msgstr "Accesso effettuato con il Magic Link!"
@@ -12650,7 +12651,7 @@ msgstr "Quell'account non è attivo."
 msgid "That email is already registered. Please log in instead."
 msgstr "Quell'indirizzo e-mail è già registrato. Accedi invece di registrarti."
 
-#: lib/phoenix_kit_web/users/magic_link_registration_request.ex:188
+#: lib/phoenix_kit_web/users/magic_link_registration_request.ex:198
 #, elixir-autogen, elixir-format
 msgid "Too many attempts"
 msgstr "Troppi tentativi"
@@ -12676,13 +12677,13 @@ msgstr "Il link di conferma non è valido o è scaduto."
 msgid "User confirmed successfully."
 msgstr "Utente confermato con successo."
 
-#: lib/phoenix_kit_web/users/magic_link_registration_request.ex:92
+#: lib/phoenix_kit_web/users/magic_link_registration_request.ex:102
 #, elixir-autogen, elixir-format
 msgid "User registration is currently disabled."
 msgstr "La registrazione degli utenti è attualmente disattivata."
 
-#: lib/phoenix_kit_web/users/magic_link_registration_request.ex:56
-#: lib/phoenix_kit_web/users/registration.ex:137
+#: lib/phoenix_kit_web/users/magic_link_registration_request.ex:66
+#: lib/phoenix_kit_web/users/registration.ex:142
 #, elixir-autogen, elixir-format
 msgid "User registration is currently disabled. Please contact an administrator."
 msgstr "La registrazione degli utenti è attualmente disattivata. Contatta un amministratore."
@@ -12697,17 +12698,17 @@ msgstr "Bentornato!"
 msgid "Your account is currently inactive. Please contact the team if you believe this is an error."
 msgstr "Il tuo account è attualmente inattivo. Contatta il team se ritieni che si tratti di un errore."
 
-#: lib/phoenix_kit_web/users/auth.ex:2597
+#: lib/phoenix_kit_web/users/auth.ex:2629
 #, elixir-autogen, elixir-format
 msgid "%{label} module is not enabled"
 msgstr "Il modulo %{label} non è attivo"
 
-#: lib/phoenix_kit_web/users/auth.ex:3337
+#: lib/phoenix_kit_web/users/auth.ex:3380
 #, elixir-autogen, elixir-format
 msgid "Enter your referral code to continue."
 msgstr "Inserisci il tuo codice di invito per continuare."
 
-#: lib/phoenix_kit_web/users/auth.ex:3333
+#: lib/phoenix_kit_web/users/auth.ex:3376
 #, elixir-autogen, elixir-format
 msgid "Please confirm your email before accessing the application."
 msgstr "Conferma la tua e-mail prima di accedere all'applicazione."
@@ -12719,72 +12720,72 @@ msgstr "Questo account non è attivo. Contatta un amministratore."
 
 #: lib/phoenix_kit_web/live/settings/notification_messages.ex:71
 #: lib/phoenix_kit_web/live/settings/security_gate.ex:38
-#: lib/phoenix_kit_web/users/auth.ex:1136
-#: lib/phoenix_kit_web/users/auth.ex:2618
-#: lib/phoenix_kit_web/users/auth.ex:3489
+#: lib/phoenix_kit_web/users/auth.ex:1168
+#: lib/phoenix_kit_web/users/auth.ex:2650
+#: lib/phoenix_kit_web/users/auth.ex:3532
 #, elixir-autogen, elixir-format
 msgid "You do not have permission to access this section."
 msgstr "Non hai i permessi per accedere a questa sezione."
 
-#: lib/phoenix_kit_web/users/auth.ex:1111
-#: lib/phoenix_kit_web/users/auth.ex:1276
-#: lib/phoenix_kit_web/users/auth.ex:3438
-#: lib/phoenix_kit_web/users/auth.ex:3474
+#: lib/phoenix_kit_web/users/auth.ex:1143
+#: lib/phoenix_kit_web/users/auth.ex:1308
+#: lib/phoenix_kit_web/users/auth.ex:3481
+#: lib/phoenix_kit_web/users/auth.ex:3517
 #, elixir-autogen, elixir-format
 msgid "You do not have the required permission to access this page."
 msgstr "Non hai il permesso richiesto per accedere a questa pagina."
 
-#: lib/phoenix_kit_web/users/auth.ex:2105
+#: lib/phoenix_kit_web/users/auth.ex:2137
 #, elixir-autogen, elixir-format
 msgid "You must be an admin to access this page."
 msgstr "Devi essere un amministratore per accedere a questa pagina."
 
-#: lib/phoenix_kit_web/users/auth.ex:1072
-#: lib/phoenix_kit_web/users/auth.ex:3401
+#: lib/phoenix_kit_web/users/auth.ex:1104
+#: lib/phoenix_kit_web/users/auth.ex:3444
 #, elixir-autogen, elixir-format
 msgid "You must be an owner to access this page."
 msgstr "Devi essere un proprietario per accedere a questa pagina."
 
-#: lib/phoenix_kit_web/users/auth.ex:3517
+#: lib/phoenix_kit_web/users/auth.ex:3560
 #, elixir-autogen, elixir-format
 msgid "You must have the %{role_name} role to access this page."
 msgstr "Devi avere il ruolo %{role_name} per accedere a questa pagina."
 
-#: lib/phoenix_kit_web/users/auth.ex:1301
-#: lib/phoenix_kit_web/users/auth.ex:3258
-#: lib/phoenix_kit_web/users/auth.ex:3295
-#: lib/phoenix_kit_web/users/auth.ex:3445
+#: lib/phoenix_kit_web/users/auth.ex:1333
+#: lib/phoenix_kit_web/users/auth.ex:3301
+#: lib/phoenix_kit_web/users/auth.ex:3338
+#: lib/phoenix_kit_web/users/auth.ex:3488
 #: lib/phoenix_kit_web/users/session.ex:307
 #, elixir-autogen, elixir-format
 msgid "You must log in to access this page."
 msgstr "Devi accedere per aprire questa pagina."
 
-#: lib/phoenix_kit_web/users/auth.ex:2108
+#: lib/phoenix_kit_web/users/auth.ex:2140
 #, elixir-autogen, elixir-format
 msgid "You no longer have permission to access this section."
 msgstr "Non hai più i permessi per accedere a questa sezione."
 
-#: lib/phoenix_kit_web/users/magic_link.ex:148
+#: lib/phoenix_kit_web/users/magic_link.ex:321
 #, elixir-autogen, elixir-format
 msgid "Failed to send magic link. Please try again."
 msgstr "Impossibile disconnettere il provider. Riprova."
 
-#: lib/phoenix_kit_web/users/magic_link_registration_request.ex:215
+#: lib/phoenix_kit_web/users/magic_link_registration_request.ex:225
 #, elixir-autogen, elixir-format
 msgid "Failed to send registration link. Please try again."
 msgstr "Impossibile rifiutare l'invito. Riprova."
 
-#: lib/phoenix_kit_web/users/magic_link.ex:110
+#: lib/phoenix_kit_web/users/magic_link.ex:286
 #, elixir-autogen, elixir-format
 msgid "Please enter a valid email address"
 msgstr "Inserisci un nome"
 
-#: lib/phoenix_kit_web/users/magic_link_registration_request.ex:171
+#: lib/phoenix_kit_web/users/magic_link_registration_request.ex:181
 #, elixir-autogen, elixir-format
 msgid "Please enter a valid email address."
 msgstr "Inserisci un nome"
 
-#: lib/phoenix_kit_web/users/magic_link_registration_request.ex:187
+#: lib/phoenix_kit_web/users/magic_link_registration_request.ex:197
 #, elixir-autogen, elixir-format
 msgid "Too many registration attempts. Please try again later."
 msgstr "Troppi tentativi di registrazione. Riprova più tardi."
@@ -13087,20 +13088,20 @@ msgstr "nell'ultima ora"
 msgid "in the last week"
 msgstr "nell'ultima settimana"
 
-#: lib/phoenix_kit_web/components/layout_wrapper.ex:1416
+#: lib/phoenix_kit_web/components/layout_wrapper.ex:1418
 #: lib/phoenix_kit_web/components/tree_picker.ex:382
 #, elixir-autogen, elixir-format
 msgid "Collapse"
 msgstr "Riduci"
 
-#: lib/phoenix_kit_web/components/layout_wrapper.ex:1407
-#: lib/phoenix_kit_web/components/layout_wrapper.ex:1408
+#: lib/phoenix_kit_web/components/layout_wrapper.ex:1409
 #: lib/phoenix_kit_web/components/layout_wrapper.ex:1410
+#: lib/phoenix_kit_web/components/layout_wrapper.ex:1412
 #, elixir-autogen, elixir-format
 msgid "Collapse the menu to icons"
 msgstr "Riduci il menu alle icone"
 
-#: lib/phoenix_kit_web/components/layout_wrapper.ex:1409
+#: lib/phoenix_kit_web/components/layout_wrapper.ex:1411
 #, elixir-autogen, elixir-format
 msgid "Expand the menu"
 msgstr "Espandi il menu"
@@ -13460,7 +13461,7 @@ msgstr "Digitato"
 msgid "Visitors asking for a public URL are sent to the same path on the production site. Logged-in users and admin paths are never redirected. Everyone, or only search-engine crawlers."
 msgstr "I visitatori che chiedono un URL pubblico vengono mandati allo stesso percorso sul sito di produzione. Utenti connessi e percorsi di amministrazione non vengono mai reindirizzati. Tutti, oppure solo i crawler dei motori di ricerca."
 
-#: lib/phoenix_kit/dashboard/admin_tabs.ex:459
+#: lib/phoenix_kit/dashboard/admin_tabs.ex:461
 #: lib/phoenix_kit_web/live/settings/website_access.ex:56
 #, elixir-autogen, elixir-format
 msgid "Website access"
@@ -14235,7 +14236,7 @@ msgstr "Bucket"
 msgid "OG"
 msgstr "OG"
 
-#: lib/phoenix_kit/dashboard/admin_tabs.ex:486
+#: lib/phoenix_kit/dashboard/admin_tabs.ex:488
 #: lib/phoenix_kit_web/live/settings/email_sending.html.heex:365
 #: lib/phoenix_kit_web/live/settings/send_profile_form.ex:25
 #: lib/phoenix_kit_web/live/settings/send_profiles.ex:26
@@ -14243,7 +14244,7 @@ msgstr "OG"
 msgid "Emails Bulk"
 msgstr "Email in blocco"
 
-#: lib/phoenix_kit/dashboard/admin_tabs.ex:468
+#: lib/phoenix_kit/dashboard/admin_tabs.ex:470
 #: lib/phoenix_kit_web/live/settings/email_preview.ex:52
 #: lib/phoenix_kit_web/live/settings/email_sending.ex:66
 #, elixir-autogen, elixir-format
@@ -14448,7 +14449,7 @@ msgstr "La home dell'amministrazione"
 msgid "There are no custom roles yet."
 msgstr "Non ci sono ancora ruoli personalizzati."
 
-#: lib/phoenix_kit_web/users/auth.ex:2102
+#: lib/phoenix_kit_web/users/auth.ex:2134
 #, elixir-autogen, elixir-format
 msgid "This page is not available in the role you switched to."
 msgstr "Questa pagina non è disponibile nel ruolo che hai scelto."
@@ -14908,12 +14909,12 @@ msgstr "Larghezza %"
 msgid "You can't edit this image."
 msgstr "Non puoi modificare questa immagine."
 
-#: lib/phoenix_kit/integrations/providers.ex:1789
+#: lib/phoenix_kit/integrations/providers.ex:1802
 #, elixir-autogen, elixir-format
 msgid "API login"
 msgstr "Login API"
 
-#: lib/phoenix_kit/integrations/providers.ex:1798
+#: lib/phoenix_kit/integrations/providers.ex:1811
 #, elixir-autogen, elixir-format
 msgid "API password"
 msgstr "Password API"
@@ -14928,7 +14929,7 @@ msgstr "Saldo: $%{amount}"
 msgid "Balance: $%{amount} — add funds before running searches"
 msgstr "Saldo: $%{amount} — aggiungi fondi prima di eseguire ricerche"
 
-#: lib/phoenix_kit/integrations/providers.ex:1863
+#: lib/phoenix_kit/integrations/providers.ex:1876
 #, elixir-autogen, elixir-format
 msgid "Copy the key from [API Key](https://serpapi.com/manage-api-key) and paste it into the form above"
 msgstr "Copia la chiave da [API Key](https://serpapi.com/manage-api-key) e incollala nel modulo qui sopra"
@@ -14943,12 +14944,12 @@ msgstr "Impossibile raggiungere DataForSEO"
 msgid "Could not reach SerpApi"
 msgstr "Impossibile raggiungere SerpApi"
 
-#: lib/phoenix_kit/integrations/providers.ex:1812
+#: lib/phoenix_kit/integrations/providers.ex:1825
 #, elixir-autogen, elixir-format
 msgid "Create an account at [DataForSEO](https://app.dataforseo.com/register) — new accounts start with a small trial balance"
 msgstr "Crea un account su [DataForSEO](https://app.dataforseo.com/register) — i nuovi account partono con un piccolo saldo di prova"
 
-#: lib/phoenix_kit/integrations/providers.ex:1779
+#: lib/phoenix_kit/integrations/providers.ex:1792
 #, elixir-autogen, elixir-format
 msgid "DataForSEO"
 msgstr "DataForSEO"
@@ -14973,17 +14974,17 @@ msgstr "Errore DataForSEO %{status}"
 msgid "DataForSEO has paused this account — contact their support"
 msgstr "DataForSEO ha sospeso questo account — contatta il loro supporto"
 
-#: lib/phoenix_kit/integrations/providers.ex:1803
+#: lib/phoenix_kit/integrations/providers.ex:1816
 #, elixir-autogen, elixir-format
 msgid "From app.dataforseo.com → API Access. Not the password you sign in with."
 msgstr "Da app.dataforseo.com → API Access. Non è la password con cui accedi."
 
-#: lib/phoenix_kit/integrations/providers.ex:1858
+#: lib/phoenix_kit/integrations/providers.ex:1871
 #, elixir-autogen, elixir-format
 msgid "Get your API key"
 msgstr "Ottieni la tua chiave API"
 
-#: lib/phoenix_kit/integrations/providers.ex:1810
+#: lib/phoenix_kit/integrations/providers.ex:1823
 #, elixir-autogen, elixir-format
 msgid "Get your API login and password"
 msgstr "Ottieni login e password API"
@@ -14998,27 +14999,27 @@ msgstr "Chiave API non valida"
 msgid "Invalid API login or password — use the API password from the API Access page, not the one you sign in with"
 msgstr "Login o password API non validi — usa la password API della pagina API Access, non quella con cui accedi"
 
-#: lib/phoenix_kit/integrations/providers.ex:1815
+#: lib/phoenix_kit/integrations/providers.ex:1828
 #, elixir-autogen, elixir-format
 msgid "Open [API Access](https://app.dataforseo.com/api-access): the API login is your account e-mail, and the API password is shown there"
 msgstr "Apri [API Access](https://app.dataforseo.com/api-access): il login API è l'e-mail del tuo account e la password API è mostrata lì"
 
-#: lib/phoenix_kit/integrations/providers.ex:1821
+#: lib/phoenix_kit/integrations/providers.ex:1834
 #, elixir-autogen, elixir-format
 msgid "Paste both into the form above and press **Test Connection**"
 msgstr "Incolla entrambi nel modulo qui sopra e premi **Verifica la connessione**"
 
-#: lib/phoenix_kit/integrations/providers.ex:1839
+#: lib/phoenix_kit/integrations/providers.ex:1852
 #, elixir-autogen, elixir-format
 msgid "Search engine results — a monthly plan of searches"
 msgstr "Risultati dei motori di ricerca — un piano mensile di ricerche"
 
-#: lib/phoenix_kit/integrations/providers.ex:1781
+#: lib/phoenix_kit/integrations/providers.ex:1794
 #, elixir-autogen, elixir-format
 msgid "Search engine results, keyword and SEO data — pay as you go per request"
 msgstr "Risultati dei motori di ricerca, dati su parole chiave e SEO — pagamento a richiesta"
 
-#: lib/phoenix_kit/integrations/providers.ex:1838
+#: lib/phoenix_kit/integrations/providers.ex:1851
 #, elixir-autogen, elixir-format
 msgid "SerpApi"
 msgstr "SerpApi"
@@ -15038,22 +15039,22 @@ msgstr "Errore SerpApi %{status}: %{message}"
 msgid "SerpApi error: %{message}"
 msgstr "Errore SerpApi: %{message}"
 
-#: lib/phoenix_kit/integrations/providers.ex:1860
+#: lib/phoenix_kit/integrations/providers.ex:1873
 #, elixir-autogen, elixir-format
 msgid "Sign up at [SerpApi](https://serpapi.com) — the free plan includes a number of searches each month"
 msgstr "Registrati su [SerpApi](https://serpapi.com) — il piano gratuito include un certo numero di ricerche al mese"
 
-#: lib/phoenix_kit/integrations/providers.ex:1824
+#: lib/phoenix_kit/integrations/providers.ex:1837
 #, elixir-autogen, elixir-format
 msgid "Test Connection is free and shows the account balance. Every search is paid from that balance, so top it up on app.dataforseo.com before it runs out."
 msgstr "«Verifica la connessione» è gratuita e mostra il saldo dell'account. Ogni ricerca viene pagata da quel saldo, quindi ricaricalo su app.dataforseo.com prima che finisca."
 
-#: lib/phoenix_kit/integrations/providers.ex:1818
+#: lib/phoenix_kit/integrations/providers.ex:1831
 #, elixir-autogen, elixir-format
 msgid "The API password is generated for you and differs from your sign-in password. After the first day it is no longer shown — use **Send by e-mail** on the same page to get it"
 msgstr "La password API viene generata per te ed è diversa dalla password con cui accedi. Dopo il primo giorno non viene più mostrata — usa **Send by e-mail** nella stessa pagina per riceverla"
 
-#: lib/phoenix_kit/integrations/providers.ex:1793
+#: lib/phoenix_kit/integrations/providers.ex:1806
 #, elixir-autogen, elixir-format
 msgid "The e-mail address of your DataForSEO account"
 msgstr "L'indirizzo e-mail del tuo account DataForSEO"
@@ -15086,12 +15087,12 @@ msgstr "Risposta inattesa da DataForSEO"
 msgid "Unexpected answer from SerpApi"
 msgstr "Risposta inattesa da SerpApi"
 
-#: lib/phoenix_kit/integrations/providers.ex:1851
+#: lib/phoenix_kit/integrations/providers.ex:1864
 #, elixir-autogen, elixir-format
 msgid "From serpapi.com/manage-api-key"
 msgstr "Da serpapi.com/manage-api-key"
 
-#: lib/phoenix_kit/integrations/providers.ex:1868
+#: lib/phoenix_kit/integrations/providers.ex:1881
 #, elixir-autogen, elixir-format
 msgid "Test Connection does not use up a search. It shows your plan and how many searches are left."
 msgstr "«Verifica la connessione» non consuma ricerche. Mostra il tuo piano e quante ricerche restano."
@@ -15121,7 +15122,7 @@ msgstr "Questo account DataForSEO ha raggiunto il limite di spesa giornaliero �
 msgid "Too many requests to DataForSEO at once — try again shortly"
 msgstr "Troppe richieste simultanee a DataForSEO — riprova tra poco"
 
-#: lib/phoenix_kit/integrations/providers.ex:1742
+#: lib/phoenix_kit/integrations/providers.ex:1755
 #, elixir-autogen, elixir-format
 msgid "A chat id you already know can be typed into **Link a chat by ID**"
 msgstr "Un ID chat che conosci già può essere inserito in **Collega una chat tramite ID**"
@@ -15169,7 +15170,7 @@ msgstr "Messaggio diretto"
 msgid "Filled in automatically when the user signs in with Google."
 msgstr "Compilato automaticamente quando l'utente accede con Google."
 
-#: lib/phoenix_kit/integrations/providers.ex:1739
+#: lib/phoenix_kit/integrations/providers.ex:1752
 #, elixir-autogen, elixir-format
 msgid "For a group: add the bot to the group, send **/start@yourbotname** there, then press **Test Connection** — a bot cannot read ordinary group messages, only commands addressed to it"
 msgstr "Per un gruppo: aggiungi il bot al gruppo, invia lì **/start@yourbotname**, poi premi **Verifica la connessione** — un bot non può leggere i normali messaggi di gruppo, solo i comandi rivolti a lui"
@@ -15198,7 +15199,7 @@ msgstr "Come collegare una chat"
 msgid "Link"
 msgstr "Collega"
 
-#: lib/phoenix_kit/integrations/providers.ex:1734
+#: lib/phoenix_kit/integrations/providers.ex:1747
 #, elixir-autogen, elixir-format
 msgid "Link the chats the bot will message"
 msgstr "Collega le chat a cui il bot scriverà"
@@ -15223,7 +15224,7 @@ msgstr "Non è un ID chat — è previsto un numero come -1001234567890 oppure @
 msgid "Or link a chat by ID"
 msgstr "Oppure collega una chat tramite ID"
 
-#: lib/phoenix_kit/integrations/providers.ex:1737
+#: lib/phoenix_kit/integrations/providers.ex:1750
 #, elixir-autogen, elixir-format
 msgid "Send **/start** to your bot in Telegram, then press **Test Connection**"
 msgstr "Invia **/start** al tuo bot in Telegram, poi premi **Verifica la connessione**"
@@ -15709,7 +15710,7 @@ msgstr "Libreria non trovata"
 #: lib/modules/storage/web/profiles_component.ex:617
 #: lib/modules/storage/web/settings.ex:162
 #: lib/modules/storage/web/settings.html.heex:452
-#: lib/phoenix_kit/dashboard/admin_tabs.ex:280
+#: lib/phoenix_kit/dashboard/admin_tabs.ex:281
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1257
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1286
 #: lib/phoenix_kit_web/live/users/libraries.ex:45
@@ -16406,7 +16407,7 @@ msgid_plural "lowered the Default profile to %{count} copies"
 msgstr[0] "profilo Predefinito ridotto a %{count} copia"
 msgstr[1] "profilo Predefinito ridotto a %{count} copie"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:306
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:377
 #, elixir-autogen, elixir-format
 msgid "continued"
 msgstr "continua"
@@ -17148,7 +17149,7 @@ msgid "Access Key"
 msgstr "Chiave di accesso"
 
 #: lib/phoenix_kit/integrations/object_storage_services.ex:228
-#: lib/phoenix_kit/integrations/providers.ex:1484
+#: lib/phoenix_kit/integrations/providers.ex:1497
 #, elixir-autogen, elixir-format
 msgid "Account ID"
 msgstr "ID account"
@@ -17209,7 +17210,7 @@ msgid "From console.tigris.dev → Access Keys. The endpoint is t3.storage.dev."
 msgstr "Da console.tigris.dev → Access Keys. L'endpoint è t3.storage.dev."
 
 #: lib/phoenix_kit/integrations/object_storage_services.ex:240
-#: lib/phoenix_kit/integrations/providers.ex:1493
+#: lib/phoenix_kit/integrations/providers.ex:1506
 #, elixir-autogen, elixir-format
 msgid "Jurisdiction"
 msgstr "Giurisdizione"
@@ -20427,7 +20428,7 @@ msgstr "Indirizzi consentiti (facoltativo)"
 msgid "A new key is created with the same owner, scopes and limits. The old key keeps working for the grace period, then stops."
 msgstr "Viene creata una nuova chiave con lo stesso proprietario, gli stessi ambiti e gli stessi limiti. La vecchia chiave continua a funzionare per il periodo di tolleranza, poi smette."
 
-#: lib/phoenix_kit/dashboard/admin_tabs.ex:514
+#: lib/phoenix_kit/dashboard/admin_tabs.ex:516
 #: lib/phoenix_kit_web/live/settings/api.ex:164
 #, elixir-autogen, elixir-format
 msgid "API"
@@ -21144,7 +21145,7 @@ msgstr "Lo zoom profondo è bloccato mentre ne rifacciamo il funzionamento."
 msgid "We are redoing how deep zoom works, so this switch is locked for now."
 msgstr "Stiamo rifacendo il funzionamento dello zoom profondo, quindi questo interruttore è bloccato per ora."
 
-#: lib/phoenix_kit/dashboard/admin_tabs.ex:239
+#: lib/phoenix_kit/dashboard/admin_tabs.ex:240
 #: lib/phoenix_kit_web/live/approvals.ex:61
 #, elixir-autogen, elixir-format
 msgid "Approvals"
@@ -21838,52 +21839,52 @@ msgstr "Catalogo API"
 msgid "This site"
 msgstr "Questo sito"
 
-#: lib/phoenix_kit/integrations/providers.ex:556
+#: lib/phoenix_kit/integrations/providers.ex:569
 #, elixir-autogen, elixir-format
 msgid "Anthropic"
 msgstr "Anthropic"
 
-#: lib/phoenix_kit/integrations/providers.ex:558
+#: lib/phoenix_kit/integrations/providers.ex:571
 #, elixir-autogen, elixir-format
 msgid "AI model access via Anthropic (Claude Opus, Sonnet and Haiku models)"
 msgstr "Accesso ai modelli di IA tramite Anthropic (modelli Claude Opus, Sonnet e Haiku)"
 
-#: lib/phoenix_kit/integrations/providers.ex:577
+#: lib/phoenix_kit/integrations/providers.ex:590
 #, elixir-autogen, elixir-format
 msgid "From platform.claude.com/settings/keys"
 msgstr "Da platform.claude.com/settings/keys"
 
-#: lib/phoenix_kit/integrations/providers.ex:584
+#: lib/phoenix_kit/integrations/providers.ex:597
 #, elixir-autogen, elixir-format
 msgid "Create an Anthropic account"
 msgstr "Crea un account Anthropic"
 
-#: lib/phoenix_kit/integrations/providers.ex:586
+#: lib/phoenix_kit/integrations/providers.ex:599
 #, elixir-autogen, elixir-format
 msgid "Go to [platform.claude.com](https://platform.claude.com) and sign up or log in"
 msgstr "Vai su [platform.claude.com](https://platform.claude.com) e registrati o accedi"
 
-#: lib/phoenix_kit/integrations/providers.ex:594
+#: lib/phoenix_kit/integrations/providers.ex:607
 #, elixir-autogen, elixir-format
 msgid "Go to [Billing](https://platform.claude.com/settings/billing) and add a payment method or buy credits"
 msgstr "Vai a [Billing](https://platform.claude.com/settings/billing) e aggiungi un metodo di pagamento o acquista dei crediti"
 
-#: lib/phoenix_kit/integrations/providers.ex:597
+#: lib/phoenix_kit/integrations/providers.ex:610
 #, elixir-autogen, elixir-format
 msgid "Anthropic requires a positive credit balance before the API will answer requests"
 msgstr "Anthropic richiede un saldo di crediti positivo prima che l'API risponda alle richieste"
 
-#: lib/phoenix_kit/integrations/providers.ex:602
+#: lib/phoenix_kit/integrations/providers.ex:615
 #, elixir-autogen, elixir-format
 msgid "API credits are billed separately from a Claude.ai subscription — a Pro or Max plan does not include them."
 msgstr "I crediti API vengono fatturati separatamente da un abbonamento a Claude.ai: un piano Pro o Max non li include."
 
-#: lib/phoenix_kit/integrations/providers.ex:609
+#: lib/phoenix_kit/integrations/providers.ex:622
 #, elixir-autogen, elixir-format
 msgid "Go to [API Keys](https://platform.claude.com/settings/keys)"
 msgstr "Vai a [API Keys](https://platform.claude.com/settings/keys)"
 
-#: lib/phoenix_kit/integrations/providers.ex:612
+#: lib/phoenix_kit/integrations/providers.ex:625
 #, elixir-autogen, elixir-format
 msgid "Scope the key to a single workspace (for example Default) — a key without one is refused"
 msgstr "Limita la chiave a un solo workspace (ad esempio Default): una chiave senza workspace viene rifiutata"
@@ -22010,47 +22011,47 @@ msgstr "Le date seguono il paese di ciascuna persona. Questo vale per chi non ha
 msgid "Dates are written the way this country does. When empty, the company's country, the sign-up country and then the site default are used."
 msgstr "Le date sono scritte come in questo paese. Se vuoto, si usano il paese dell'azienda, il paese di registrazione e poi quello predefinito del sito."
 
-#: lib/phoenix_kit/integrations/providers.ex:883
+#: lib/phoenix_kit/integrations/providers.ex:896
 #, elixir-autogen, elixir-format
 msgid "Z.ai"
 msgstr "Z.ai"
 
-#: lib/phoenix_kit/integrations/providers.ex:884
+#: lib/phoenix_kit/integrations/providers.ex:897
 #, elixir-autogen, elixir-format
 msgid "AI model access via Z.ai (GLM models)"
 msgstr "Accesso ai modelli di IA tramite Z.ai (modelli GLM)"
 
-#: lib/phoenix_kit/integrations/providers.ex:902
+#: lib/phoenix_kit/integrations/providers.ex:915
 #, elixir-autogen, elixir-format
 msgid "From z.ai/manage-apikey/apikey-list"
 msgstr "Da z.ai/manage-apikey/apikey-list"
 
-#: lib/phoenix_kit/integrations/providers.ex:909
+#: lib/phoenix_kit/integrations/providers.ex:922
 #, elixir-autogen, elixir-format
 msgid "Create a Z.ai account"
 msgstr "Crea un account Z.ai"
 
-#: lib/phoenix_kit/integrations/providers.ex:911
+#: lib/phoenix_kit/integrations/providers.ex:924
 #, elixir-autogen, elixir-format
 msgid "Go to [z.ai/model-api](https://z.ai/model-api) and sign up or log in"
 msgstr "Vai su [z.ai/model-api](https://z.ai/model-api) e registrati o accedi"
 
-#: lib/phoenix_kit/integrations/providers.ex:917
+#: lib/phoenix_kit/integrations/providers.ex:930
 #, elixir-autogen, elixir-format
 msgid "Go to [Billing](https://z.ai/manage-apikey/billing) and top up your balance"
 msgstr "Vai a [Billing](https://z.ai/manage-apikey/billing) e ricarica il saldo"
 
-#: lib/phoenix_kit/integrations/providers.ex:920
+#: lib/phoenix_kit/integrations/providers.ex:933
 #, elixir-autogen, elixir-format
 msgid "The API bills the account balance — without credit Z.ai refuses requests with code 1113 (insufficient balance)"
 msgstr "L'API viene addebitata sul saldo dell'account: senza credito Z.ai rifiuta le richieste con il codice 1113 (saldo insufficiente)"
 
-#: lib/phoenix_kit/integrations/providers.ex:925
+#: lib/phoenix_kit/integrations/providers.ex:938
 #, elixir-autogen, elixir-format
 msgid "An existing key of an account that has had a GLM Coding Plan (a Compatible key, created before 16 October 2026) is billed on this API from the account balance or usage bundles, not from the plan quota."
 msgstr "Una chiave esistente di un account che ha avuto un GLM Coding Plan (una chiave Compatible, creata prima del 16 ottobre 2026) viene addebitata in questa API sul saldo dell'account o sui pacchetti di utilizzo, non sulla quota del piano."
 
-#: lib/phoenix_kit/integrations/providers.ex:932
+#: lib/phoenix_kit/integrations/providers.ex:945
 #, elixir-autogen, elixir-format
 msgid "Go to [API Keys](https://z.ai/manage-apikey/apikey-list) and create a key under **Standard API Key**"
 msgstr "Vai a [API Keys](https://z.ai/manage-apikey/apikey-list) e crea una chiave in **Standard API Key**"
@@ -23557,7 +23558,7 @@ msgstr "Per un tipo che lasci deselezionato non viene inviato nulla a Telegram."
 msgid "Notifications you pick below arrive in your Telegram chat, and this chat may read your data through the site's bot."
 msgstr "Le notifiche che scegli qui sotto arrivano nella tua chat Telegram e questa chat può leggere i tuoi dati tramite il bot del sito."
 
-#: lib/phoenix_kit/integrations/providers.ex:1748
+#: lib/phoenix_kit/integrations/providers.ex:1761
 #, elixir-autogen, elixir-format
 msgid "Notify your users in Telegram"
 msgstr "Invia notifiche ai tuoi utenti in Telegram"
@@ -24130,7 +24131,7 @@ msgstr "Questo link è scaduto o è già stato usato. Apri le impostazioni delle
 msgid "This operation is no longer available, or you no longer have access to its library."
 msgstr "Questa operazione non è più disponibile oppure non hai più accesso alla sua libreria."
 
-#: lib/phoenix_kit/integrations/providers.ex:1751
+#: lib/phoenix_kit/integrations/providers.ex:1764
 #, elixir-autogen, elixir-format
 msgid "Tick **Deliver user notifications through this bot** below. Each user then links their own chat under **Profile → Notifications** with one tap — no token to copy"
 msgstr "Spunta qui sotto **Recapita le notifiche degli utenti tramite questo bot**. Ogni utente collega poi la propria chat in **Profilo → Notifiche** con un tocco — nessun token da copiare"
@@ -24167,7 +24168,7 @@ msgstr "Si aggiorna automaticamente"
 msgid "Updating storage"
 msgstr "Aggiornamento dell'archiviazione"
 
-#: lib/phoenix_kit/integrations/providers.ex:1757
+#: lib/phoenix_kit/integrations/providers.ex:1770
 #, elixir-autogen, elixir-format
 msgid "Use a bot only this website uses: linking reads and clears the bot's incoming messages, so a second program reading the same bot would miss them"
 msgstr "Usa un bot usato solo da questo sito: il collegamento legge e cancella i messaggi in arrivo del bot, quindi un secondo programma che legge lo stesso bot li perderebbe"
@@ -24270,7 +24271,7 @@ msgstr "Chi può vederla"
 msgid "Who can view this library?"
 msgstr "Chi può vedere questa libreria?"
 
-#: lib/phoenix_kit/integrations/providers.ex:1754
+#: lib/phoenix_kit/integrations/providers.ex:1767
 #, elixir-autogen, elixir-format
 msgid "Without the tick this connection is **not used for user notifications**; code that sends through it must name the chat itself"
 msgstr "Senza la spunta questa connessione **non viene usata per le notifiche degli utenti**; il codice che invia tramite essa deve indicare la chat da sé"
@@ -24793,7 +24794,7 @@ msgstr "Persona rimossa"
 msgid "Relationship type not found"
 msgstr "Tipo di relazione non trovato"
 
-#: lib/phoenix_kit/dashboard/admin_tabs.ex:203
+#: lib/phoenix_kit/dashboard/admin_tabs.ex:204
 #: lib/phoenix_kit_web/live/users/relationship_type_form.ex:43
 #: lib/phoenix_kit_web/live/users/relationship_types.ex:21
 #, elixir-autogen, elixir-format
@@ -25749,8 +25750,8 @@ msgstr "Nessuna lingua trovata"
 msgid "No results found"
 msgstr "Nessun risultato trovato"
 
-#: lib/phoenix_kit_web/components/core/user_info.ex:590
-#: lib/phoenix_kit_web/components/core/user_info.ex:592
+#: lib/phoenix_kit_web/components/core/user_info.ex:793
+#: lib/phoenix_kit_web/components/core/user_info.ex:795
 #, elixir-autogen, elixir-format
 msgid "No role"
 msgstr "Nessun ruolo"
@@ -27086,7 +27087,7 @@ msgstr "Accesso effettuato con una passkey."
 msgid "That passkey could not be added. Try again, or use another device."
 msgstr "Impossibile aggiungere la passkey. Riprova o usa un altro dispositivo."
 
-#: lib/phoenix_kit_web/users/login.ex:145
+#: lib/phoenix_kit_web/users/login.ex:160
 #, elixir-autogen, elixir-format
 msgid "That passkey did not work. Try again, or sign in another way."
 msgstr "La passkey non ha funzionato. Riprova o accedi in un altro modo."
@@ -27111,7 +27112,7 @@ msgstr "Questo accesso con passkey è scaduto. Riprova."
 msgid "To add a passkey, sign out and sign in again, then come back here within %{minutes} minutes. This keeps someone who finds your device unlocked from adding a passkey of their own."
 msgstr "Per aggiungere una passkey, esci e accedi di nuovo, poi torna qui entro %{minutes} minuti. Così chi trova il tuo dispositivo sbloccato non può aggiungere una passkey propria."
 
-#: lib/phoenix_kit_web/users/login.ex:130
+#: lib/phoenix_kit_web/users/login.ex:145
 #, elixir-autogen, elixir-format
 msgid "Too many attempts. Wait a minute and try again."
 msgstr "Troppi tentativi. Attendi un minuto e riprova."
@@ -27432,12 +27433,12 @@ msgstr "Attendi il completamento della verifica, poi riprova. Se non la vedi, ri
 msgid "Save Turnstile settings"
 msgstr "Salva impostazioni Turnstile"
 
-#: lib/phoenix_kit/integrations/providers.ex:1316
+#: lib/phoenix_kit/integrations/providers.ex:1329
 #, elixir-autogen, elixir-format
 msgid "Secret key"
 msgstr "Chiave segreta"
 
-#: lib/phoenix_kit/integrations/providers.ex:1307
+#: lib/phoenix_kit/integrations/providers.ex:1320
 #, elixir-autogen, elixir-format
 msgid "Site key"
 msgstr "Chiave del sito"
@@ -27463,7 +27464,7 @@ msgid "Check the email address at sign-up"
 msgstr "Controlla l'indirizzo email alla registrazione"
 
 #: lib/phoenix_kit_web/users/magic_link_registration_request.html.heex:69
-#: lib/phoenix_kit_web/users/registration.html.heex:111
+#: lib/phoenix_kit_web/users/registration.html.heex:112
 #, elixir-autogen, elixir-format
 msgid "Did you mean"
 msgstr "Intendevi"
@@ -27478,7 +27479,7 @@ msgstr "Controllo dell'indirizzo email"
 msgid "Email address check saved."
 msgstr "Controllo dell'indirizzo email salvato."
 
-#: lib/phoenix_kit_web/users/magic_link_registration_request.ex:180
+#: lib/phoenix_kit_web/users/magic_link_registration_request.ex:190
 #, elixir-autogen, elixir-format
 msgid "Email domain cannot receive mail"
 msgstr "Il dominio dell'email non può ricevere posta"
@@ -27508,7 +27509,7 @@ msgstr "Disattivato nella configurazione dell'applicazione; questa impostazione 
 msgid "The email address check could not be saved."
 msgstr "Impossibile salvare il controllo dell'indirizzo email."
 
-#: lib/phoenix_kit_web/users/magic_link_registration_request.ex:179
+#: lib/phoenix_kit_web/users/magic_link_registration_request.ex:189
 #, elixir-autogen, elixir-format
 msgid "This email domain cannot receive mail. Please check the address."
 msgstr "Questo dominio email non può ricevere posta. Controlla l'indirizzo."
@@ -27553,12 +27554,12 @@ msgstr "Policy di configurazione"
 msgid "The key lacks a permission of the setup policy. Attach the setup policy to the key (it is shown with the Amazon SES connection in Settings → Integrations) and run the setup again: it is safe to repeat."
 msgstr "Alla chiave manca un permesso della policy di configurazione. Allega la policy di configurazione alla chiave (è mostrata con la connessione Amazon SES in Impostazioni → Integrazioni) ed esegui di nuovo la configurazione: si può ripetere senza rischi."
 
-#: lib/phoenix_kit/integrations/providers.ex:1244
+#: lib/phoenix_kit/integrations/providers.ex:1257
 #, elixir-autogen, elixir-format
 msgid "The key needs nothing beyond these two policies. A site that only sends, with no delivery events, needs just the `Send` statement. Running the setup again later needs the setup policy again; it is safe to repeat."
 msgstr "Alla chiave non serve nient'altro oltre a queste due policy. Un sito che invia soltanto, senza eventi di consegna, ha bisogno solo dell'istruzione `Send`. Per eseguire di nuovo la configurazione in seguito serve ancora la policy di configurazione; si può ripetere senza rischi."
 
-#: lib/phoenix_kit/integrations/providers.ex:1239
+#: lib/phoenix_kit/integrations/providers.ex:1252
 #, elixir-autogen, elixir-format
 msgid "Delivery events (delivered, bounced, complained) are set up in Settings → Emails Transactional: add this connection as an Amazon SES/SQS account and press **Setup Infrastructure**. Once it has succeeded, replace the setup policy with the **running policy** below"
 msgstr "Gli eventi di consegna (consegnato, respinto, reclamo) si configurano in Impostazioni → Email transazionali: aggiungi questa connessione come account Amazon SES/SQS e premi **Setup Infrastructure**. Quando l'operazione è riuscita, sostituisci la policy di configurazione con la **policy di esercizio** qui sotto"
@@ -28632,7 +28633,7 @@ msgstr "Ricevi questo perché «Commenti» è attivo."
 msgid "You signed in from a new phone in Tallinn."
 msgstr "Hai effettuato l’accesso da un nuovo telefono a Tallinn."
 
-#: lib/phoenix_kit_web/users/login.html.heex:43
+#: lib/phoenix_kit_web/users/login.html.heex:44
 #, elixir-autogen, elixir-format
 msgid "QR code"
 msgstr "Codice QR"
@@ -28642,12 +28643,12 @@ msgstr "Codice QR"
 msgid "or"
 msgstr "o"
 
-#: lib/phoenix_kit/integrations/providers.ex:1350
+#: lib/phoenix_kit/integrations/providers.ex:1363
 #, elixir-autogen, elixir-format
 msgid "Use the bunny.net account API key."
 msgstr "Usa la chiave API dell’account bunny.net."
 
-#: lib/phoenix_kit/integrations/providers.ex:1355
+#: lib/phoenix_kit/integrations/providers.ex:1368
 #, elixir-autogen, elixir-format
 msgid "Pull zone ID"
 msgstr "ID della pull zone"
@@ -28688,47 +28689,47 @@ msgstr "Richiede controlli di accesso sulla CDN"
 msgid "Signed-in only"
 msgstr "Solo utenti autenticati"
 
-#: lib/phoenix_kit/integrations/providers.ex:1333
+#: lib/phoenix_kit/integrations/providers.ex:1346
 #, elixir-autogen, elixir-format
 msgid "CDN, storage, video streaming and edge computing. This connection manages a CDN pull zone."
 msgstr "CDN, archiviazione, streaming video ed edge computing. Questa connessione gestisce una pull zone della CDN."
 
-#: lib/phoenix_kit/integrations/providers.ex:1369
+#: lib/phoenix_kit/integrations/providers.ex:1382
 #, elixir-autogen, elixir-format
 msgid "Choose a pull zone and origin"
 msgstr "Scegli una pull zone e un'origine"
 
-#: lib/phoenix_kit/integrations/providers.ex:1371
+#: lib/phoenix_kit/integrations/providers.ex:1384
 #, elixir-autogen, elixir-format
 msgid "Open the [Bunny dashboard](https://dash.bunny.net) and choose + Add → Add Pull Zone, or open an existing zone dedicated to this project."
 msgstr "Apri la [dashboard di Bunny](https://dash.bunny.net) e scegli + Add → Add Pull Zone, oppure apri una zona esistente dedicata a questo progetto."
 
-#: lib/phoenix_kit/integrations/providers.ex:1374
+#: lib/phoenix_kit/integrations/providers.ex:1387
 #, elixir-autogen, elixir-format
 msgid "Choose a unique name using letters and numbers, such as myprojectdevthumbs. The name becomes the first part of the b-cdn.net hostname."
 msgstr "Scegli un nome univoco fatto di lettere e numeri, ad esempio myprojectdevthumbs. Il nome diventa la prima parte del nome host b-cdn.net."
 
-#: lib/phoenix_kit/integrations/providers.ex:1377
+#: lib/phoenix_kit/integrations/providers.ex:1390
 #, elixir-autogen, elixir-format
 msgid "For Amazon S3, Backblaze B2 or another S3-compatible service, choose Origin URL. Find the HTTPS download URL of a test thumbnail in your own bucket. Remove the filename and any signed query, keeping the bucket and delivery folder. For a private origin, configure read access for Bunny separately. For Bunny Storage, choose Storage Zone."
 msgstr "Per Amazon S3, Backblaze B2 o un altro servizio compatibile con S3, scegli Origin URL. Trova l'URL di download HTTPS di una miniatura di prova nel tuo bucket. Togli il nome del file e qualsiasi query firmata, mantenendo il bucket e la cartella di distribuzione. Per un'origine privata, configura a parte l'accesso in lettura per Bunny. Per Bunny Storage, scegli Storage Zone."
 
-#: lib/phoenix_kit/integrations/providers.ex:1380
+#: lib/phoenix_kit/integrations/providers.ex:1393
 #, elixir-autogen, elixir-format
 msgid "Leave the host header at its default, choose Standard for thumbnails, and create the pull zone. See the [pull zone quickstart](https://bunny.net/docs/cdn/quickstart)."
 msgstr "Lascia l'intestazione host al valore predefinito, scegli Standard per le miniature e crea la pull zone. Vedi la [guida rapida delle pull zone](https://bunny.net/docs/cdn/quickstart)."
 
-#: lib/phoenix_kit/integrations/providers.ex:1388
+#: lib/phoenix_kit/integrations/providers.ex:1401
 #, elixir-autogen, elixir-format
 msgid "Connect the pull zone"
 msgstr "Collega la pull zone"
 
-#: lib/phoenix_kit/integrations/providers.ex:1390
+#: lib/phoenix_kit/integrations/providers.ex:1403
 #, elixir-autogen, elixir-format
 msgid "Open the pull zone in the dashboard and copy its numeric ID into Pull zone ID. Name the connection after the bucket it serves so you can recognize it in the storage plan."
 msgstr "Apri la pull zone nella dashboard e copia il suo ID numerico in ID della pull zone. Dai alla connessione il nome del bucket che serve, così la riconosci nel piano di archiviazione."
 
-#: lib/phoenix_kit/integrations/providers.ex:1393
+#: lib/phoenix_kit/integrations/providers.ex:1406
 #, elixir-autogen, elixir-format
 msgid "Enter the API key from your [Bunny account settings](https://dash.bunny.net/account) here. Test Connection checks access to the pull zone. After saving, choose Verify saved bucket mapping to check origin access, caching and purge."
 msgstr "Inserisci qui la chiave API dalle [impostazioni del tuo account Bunny](https://dash.bunny.net/account). «Verifica la connessione» controlla l'accesso alla pull zone. Dopo il salvataggio, scegli «Verifica l'associazione del bucket salvata» per controllare l'accesso all'origine, la cache e la purga."
@@ -28937,7 +28938,7 @@ msgstr "Montare le porte (ACME-12) può iniziare"
 msgid "No preview."
 msgstr "Nessuna anteprima."
 
-#: lib/phoenix_kit/dashboard/admin_tabs.ex:477
+#: lib/phoenix_kit/dashboard/admin_tabs.ex:479
 #: lib/phoenix_kit_web/live/settings/notification_messages.ex:54
 #, elixir-autogen, elixir-format
 msgid "Notification messages"
@@ -29356,12 +29357,12 @@ msgstr "Cloudflare non è riuscito a verificare la chiave segreta."
 msgid "Cloudflare rejected the secret key."
 msgstr "Cloudflare ha rifiutato la chiave segreta."
 
-#: lib/phoenix_kit/integrations/providers.ex:1296
+#: lib/phoenix_kit/integrations/providers.ex:1309
 #, elixir-autogen, elixir-format
 msgid "Create a Turnstile widget"
 msgstr "Crea un widget Turnstile"
 
-#: lib/phoenix_kit/integrations/providers.ex:1298
+#: lib/phoenix_kit/integrations/providers.ex:1311
 #, elixir-autogen, elixir-format
 msgid "In the Cloudflare dashboard, open Turnstile and add a widget for your website’s hostname. Copy its site key and secret key here."
 msgstr "Nella dashboard di Cloudflare, apri Turnstile e aggiungi un widget per il nome host del tuo sito web. Copia qui la sua chiave del sito e la sua chiave segreta."
@@ -29371,7 +29372,7 @@ msgstr "Nella dashboard di Cloudflare, apri Turnstile e aggiungi un widget per i
 msgid "Object Storage"
 msgstr "Archiviazione a oggetti"
 
-#: lib/phoenix_kit/integrations/providers.ex:1287
+#: lib/phoenix_kit/integrations/providers.ex:1300
 #, elixir-autogen, elixir-format
 msgid "Verify visitors submitting forms on your website."
 msgstr "Verifica i visitatori che inviano moduli sul tuo sito web."
@@ -29655,17 +29656,17 @@ msgstr "Vuoto usa il limite condiviso. Un numero lo sostituisce per questa chiav
 msgid "Rate limit of this key"
 msgstr "Limite di frequenza di questa chiave"
 
-#: lib/phoenix_kit_web/users/registration.ex:160
+#: lib/phoenix_kit_web/users/registration.ex:165
 #, elixir-autogen, elixir-format
 msgid "This site already has an owner. The setup link is no longer needed."
 msgstr "Questo sito ha già un proprietario. Il link di configurazione non è più necessario."
 
-#: lib/phoenix_kit_web/users/registration.ex:167
+#: lib/phoenix_kit_web/users/registration.ex:172
 #, elixir-autogen, elixir-format
 msgid "Setup link accepted: the account you register here becomes the site's owner."
 msgstr "Link di configurazione accettato: l'account che registri qui diventerà il proprietario del sito."
 
-#: lib/phoenix_kit_web/users/registration.ex:174
+#: lib/phoenix_kit_web/users/registration.ex:179
 #, elixir-autogen, elixir-format
 msgid "This setup link is not valid. Use the most recent link from the server log."
 msgstr "Questo link di configurazione non è valido. Usa il link più recente dal log del server."
@@ -29859,7 +29860,7 @@ msgstr "Apri la dashboard dell'account"
 msgid "The region is off for this account, or the key is seconds old."
 msgstr "La regione è disattivata per questo account, oppure la chiave ha solo pochi secondi."
 
-#: lib/phoenix_kit/integrations/providers.ex:1157
+#: lib/phoenix_kit/integrations/providers.ex:1170
 #, elixir-autogen, elixir-format
 msgid "Choose a region"
 msgstr "Scegli una regione"
@@ -29889,64 +29890,64 @@ msgstr "Scegli una regione."
 msgid "That is not an Amazon SES region. Choose one from the list."
 msgstr "Questa non è una regione Amazon SES. Scegline una dall'elenco."
 
-#: lib/phoenix_kit/integrations/providers.ex:1196
+#: lib/phoenix_kit/integrations/providers.ex:1209
 #, elixir-autogen, elixir-format
 msgid "Create an IAM user and an access key"
 msgstr "Crea un utente IAM e una chiave di accesso"
 
-#: lib/phoenix_kit/integrations/providers.ex:1200
+#: lib/phoenix_kit/integrations/providers.ex:1213
 #, elixir-autogen, elixir-format
 msgid "CloudShell script (recommended)"
 msgstr "Script CloudShell (consigliato)"
 
-#: lib/phoenix_kit/integrations/providers.ex:1203
+#: lib/phoenix_kit/integrations/providers.ex:1216
 #, elixir-autogen, elixir-format
 msgid "Open [AWS CloudShell](https://us-east-1.console.aws.amazon.com/cloudshell/home?region=us-east-1) while signed in to AWS as the account owner or an administrator. It is a terminal in your browser: nothing to install"
 msgstr "Apri [AWS CloudShell](https://us-east-1.console.aws.amazon.com/cloudshell/home?region=us-east-1) con l'accesso ad AWS effettuato come proprietario dell'account o amministratore. È un terminale nel browser: non c'è nulla da installare"
 
-#: lib/phoenix_kit/integrations/providers.ex:1206
+#: lib/phoenix_kit/integrations/providers.ex:1219
 #, elixir-autogen, elixir-format
 msgid "Copy the script below, paste it into CloudShell and press Enter"
 msgstr "Copia lo script qui sotto, incollalo in CloudShell e premi Invio"
 
-#: lib/phoenix_kit/integrations/providers.ex:1207
+#: lib/phoenix_kit/integrations/providers.ex:1220
 #, elixir-autogen, elixir-format
 msgid "Copy the two lines it prints (Access Key ID and Secret Access Key) into the form above and save"
 msgstr "Copia nel modulo qui sopra le due righe che stampa (Access Key ID e Secret Access Key) e salva"
 
-#: lib/phoenix_kit/integrations/providers.ex:1229
-#: lib/phoenix_kit/integrations/providers.ex:1250
+#: lib/phoenix_kit/integrations/providers.ex:1242
+#: lib/phoenix_kit/integrations/providers.ex:1263
 #, elixir-autogen, elixir-format
 msgid "By hand in the console"
 msgstr "A mano nella console"
 
-#: lib/phoenix_kit/integrations/providers.ex:1233
+#: lib/phoenix_kit/integrations/providers.ex:1246
 #, elixir-autogen, elixir-format
 msgid "In the [IAM console](https://console.aws.amazon.com/iam/home#/users/create) create a user without console access and add the **setup policy** below to it as an inline policy named `phoenixkit-ses-setup` (Permissions → Add permissions → Create inline policy → JSON)"
 msgstr "Nella [console IAM](https://console.aws.amazon.com/iam/home#/users/create) crea un utente senza accesso alla console e aggiungigli la **policy di configurazione** qui sotto come policy inline chiamata `phoenixkit-ses-setup` (Permissions → Add permissions → Create inline policy → JSON)"
 
-#: lib/phoenix_kit/integrations/providers.ex:1236
-#: lib/phoenix_kit/integrations/providers.ex:1257
+#: lib/phoenix_kit/integrations/providers.ex:1249
+#: lib/phoenix_kit/integrations/providers.ex:1270
 #, elixir-autogen, elixir-format
 msgid "Create an access key for that user (Security credentials → Create access key → **Application running outside AWS**) and paste the ID and secret above"
 msgstr "Crea una chiave di accesso per quell'utente (Security credentials → Create access key → **Application running outside AWS**) e incolla ID e secret qui sopra"
 
-#: lib/phoenix_kit/integrations/providers.ex:1254
+#: lib/phoenix_kit/integrations/providers.ex:1267
 #, elixir-autogen, elixir-format
 msgid "In the [IAM console](https://console.aws.amazon.com/iam/home#/users/create) create a user without console access and add the **sending policy** below to it as an inline policy named `phoenixkit-ses-sending` (Permissions → Add permissions → Create inline policy → JSON)"
 msgstr "Nella [console IAM](https://console.aws.amazon.com/iam/home#/users/create) crea un utente senza accesso alla console e aggiungigli la **policy di invio** qui sotto come policy inline chiamata `phoenixkit-ses-sending` (Permissions → Add permissions → Create inline policy → JSON)"
 
-#: lib/phoenix_kit/integrations/providers.ex:1267
+#: lib/phoenix_kit/integrations/providers.ex:1280
 #, elixir-autogen, elixir-format
 msgid "In the [SES console](https://{console_host}/ses/home{region_query}#/identities) verify your domain or sender address ([how to verify a domain](https://docs.aws.amazon.com/ses/latest/dg/creating-identities.html#verify-domain-procedure)): SES refuses to send from unverified identities"
 msgstr "Nella [console SES](https://{console_host}/ses/home{region_query}#/identities) verifica il tuo dominio o indirizzo mittente ([come verificare un dominio](https://docs.aws.amazon.com/ses/latest/dg/creating-identities.html#verify-domain-procedure)): SES rifiuta di inviare da identità non verificate"
 
-#: lib/phoenix_kit/integrations/providers.ex:1270
+#: lib/phoenix_kit/integrations/providers.ex:1283
 #, elixir-autogen, elixir-format
 msgid "New accounts start in the SES sandbox (verified recipients only). The [account dashboard](https://{console_host}/ses/home{region_query}#/account) shows which one you are in; [request production access](https://docs.aws.amazon.com/ses/latest/dg/request-production-access.html) before real sending"
 msgstr "I nuovi account partono nella sandbox di SES (solo destinatari verificati). La [dashboard dell'account](https://{console_host}/ses/home{region_query}#/account) mostra in quale ti trovi; [richiedi l'accesso in produzione](https://docs.aws.amazon.com/ses/latest/dg/request-production-access.html) prima di inviare davvero"
 
-#: lib/phoenix_kit/integrations/providers.ex:1275
+#: lib/phoenix_kit/integrations/providers.ex:1288
 #, elixir-autogen, elixir-format
 msgid "This connection stores the credential. Which connection sends, and the delivery-event pipeline (configuration set, SNS topic, SQS queues), are set in Settings → Emails Transactional. Identities and the sandbox are kept per region: the links open the region chosen above ([SES regions](https://docs.aws.amazon.com/ses/latest/dg/regions.html))."
 msgstr "Questa connessione conserva la credenziale. Quale connessione invia, e la catena degli eventi di consegna (set di configurazione, topic SNS, code SQS), si impostano in Impostazioni → Email transazionali. Le identità e la sandbox sono per regione: i link aprono la regione scelta qui sopra ([regioni SES](https://docs.aws.amazon.com/ses/latest/dg/regions.html))."
@@ -30210,22 +30211,22 @@ msgstr "Se questa pagina si chiude prima, non viene salvato nulla. Il sito prova
 msgid "A run also puts the setup policy back over a narrowed running policy on that IAM user."
 msgstr "Un'esecuzione rimette anche la policy di configurazione sopra una policy di esercizio ristretta di quell'utente IAM."
 
-#: lib/phoenix_kit/integrations/providers.ex:1214
+#: lib/phoenix_kit/integrations/providers.ex:1227
 #, elixir-autogen, elixir-format
 msgid "Temporary admin key"
 msgstr "Chiave di amministratore temporanea"
 
-#: lib/phoenix_kit/integrations/providers.ex:1218
+#: lib/phoenix_kit/integrations/providers.ex:1231
 #, elixir-autogen, elixir-format
 msgid "In the [IAM console](https://console.aws.amazon.com/iam/home#/users/create) create a user named `phoenixkit-setup-temp` without console access, and attach the AWS managed policy **IAMFullAccess** to it (Set permissions → Attach policies directly)"
 msgstr "Nella [console IAM](https://console.aws.amazon.com/iam/home#/users/create) crea un utente chiamato `phoenixkit-setup-temp` senza accesso alla console e collega ad esso la policy gestita da AWS **IAMFullAccess** (Imposta le autorizzazioni → Collega direttamente le policy)"
 
-#: lib/phoenix_kit/integrations/providers.ex:1221
+#: lib/phoenix_kit/integrations/providers.ex:1234
 #, elixir-autogen, elixir-format
 msgid "Open that user, then [Security credentials](https://console.aws.amazon.com/iam/home#/users/details/phoenixkit-setup-temp?section=security_credentials) → Create access key → **Application running outside AWS**"
 msgstr "Apri quell'utente, poi [Credenziali di sicurezza](https://console.aws.amazon.com/iam/home#/users/details/phoenixkit-setup-temp?section=security_credentials) → Crea chiave di accesso → **Applicazione in esecuzione al di fuori di AWS**"
 
-#: lib/phoenix_kit/integrations/providers.ex:1224
+#: lib/phoenix_kit/integrations/providers.ex:1237
 #, elixir-autogen, elixir-format
 msgid "Paste its Access Key ID and Secret Access Key below"
 msgstr "Incolla qui sotto il suo ID chiave di accesso e la sua chiave di accesso segreta"
@@ -30265,7 +30266,7 @@ msgstr "Apri gli utenti IAM"
 msgid "This browser could not save the edited photo. Upload the original, or remove it."
 msgstr "Questo browser non è riuscito a salvare la foto modificata. Carica l’originale oppure rimuovila."
 
-#: lib/phoenix_kit_web/users/magic_link_registration_request.ex:100
+#: lib/phoenix_kit_web/users/magic_link_registration_request.ex:110
 #, elixir-autogen, elixir-format
 msgid "This site has no owner yet, so sign-up is closed. Its operator creates the owner with the setup link printed in the server log, or with mix phoenix_kit.create_owner."
 msgstr "Questo sito non ha ancora un proprietario, quindi la registrazione è chiusa. Il suo gestore crea il proprietario con il link di configurazione stampato nel log del server, oppure con mix phoenix_kit.create_owner."
@@ -30327,72 +30328,73 @@ msgid_plural "%{names} and %{count} others"
 msgstr[0] "%{names} e %{count} altra persona"
 msgstr[1] "%{names} e altre %{count} persone"
 
-#: lib/phoenix_kit_web/users/magic_link.html.heex
+#: lib/phoenix_kit_web/users/magic_link.html.heex:82
 #, elixir-autogen, elixir-format
 msgid "You signed in on another device or browser."
 msgstr "Hai effettuato l'accesso su un altro dispositivo o browser."
 
-#: lib/phoenix_kit_web/users/magic_link.html.heex
+#: lib/phoenix_kit_web/users/magic_link.html.heex:84
 #, elixir-autogen, elixir-format
 msgid "This page is still signed out. To sign in here as well, request a new link."
 msgstr "Questa pagina non ha ancora effettuato l'accesso. Per accedere anche qui, richiedi un nuovo link."
 
-#: lib/phoenix_kit_web/users/magic_link.html.heex
+#: lib/phoenix_kit_web/users/magic_link.html.heex:91
 #, elixir-autogen, elixir-format
 msgid "The link has expired. Request a new one to sign in."
 msgstr "Il link è scaduto. Richiedine uno nuovo per accedere."
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:65
 #, elixir-autogen, elixir-format
 msgid "More options"
 msgstr "Altre opzioni"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:73
 #, elixir-autogen, elixir-format
 msgid "Enter a media ID…"
 msgstr "Inserisci un ID media…"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:107
 #, elixir-autogen, elixir-format
 msgid "Media ID"
 msgstr "ID media"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:129
+#: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:130
 #, elixir-autogen, elixir-format
 msgid "Use"
 msgstr "Usa"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:656
 #, elixir-autogen, elixir-format
 msgid "Enter a media ID."
 msgstr "Inserisci un ID media."
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:661
 #, elixir-autogen, elixir-format
 msgid "That is not a valid media ID."
 msgstr "Questo non è un ID media valido."
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:679
 #, elixir-autogen, elixir-format
 msgid "No file with that ID"
 msgstr "Nessun file con questo ID"
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:710
 #, elixir-autogen, elixir-format
 msgid "That file is not an image."
 msgstr "Questo file non è un’immagine."
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:711
 #, elixir-autogen, elixir-format
 msgid "That file is not a video."
 msgstr "Questo file non è un video."
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:712
 #, elixir-autogen, elixir-format
 msgid "That file is not an audio file."
 msgstr "Questo file non è un file audio."
 
-#: lib/phoenix_kit_web/live/components/media_selector_modal.ex
+#: lib/phoenix_kit_web/live/components/media_selector_modal.ex:713
 #, elixir-autogen, elixir-format
 msgid "That file is not the right type."
 msgstr "Questo file non è del tipo corretto."

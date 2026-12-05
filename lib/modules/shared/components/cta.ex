@@ -123,10 +123,17 @@ defmodule PhoenixKit.Modules.Shared.Components.CTA do
   references are decoded (`&#106;`, `&#x6A;`, `&colon;`, `&Tab;` …, with or
   without the `;`), and ASCII whitespace and control characters are dropped
   (browsers strip a leading run and tab/CR/LF anywhere). The value returned
-  is the action as given; HEEx escapes it.
+  is the action as given; HEEx escapes it. A value that is not valid UTF-8
+  (only file-backed markup can hold one) is no link.
   """
   @spec safe_action(String.t()) :: String.t() | nil
   def safe_action(action) when is_binary(action) do
+    if String.valid?(action), do: judge_action(action)
+  end
+
+  def safe_action(_action), do: nil
+
+  defp judge_action(action) do
     normalized =
       action
       |> decode_char_refs()
@@ -145,8 +152,6 @@ defmodule PhoenixKit.Modules.Shared.Components.CTA do
         nil
     end
   end
-
-  def safe_action(_action), do: nil
 
   # The character references a browser decodes in an attribute value. Named
   # ones only for the characters that matter to a scheme (the colon, the

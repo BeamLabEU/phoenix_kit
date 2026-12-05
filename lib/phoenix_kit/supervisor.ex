@@ -131,7 +131,10 @@ defmodule PhoenixKit.Supervisor do
       # read on every render of an admin page; emptied on every node by any approval
       # change (`PhoenixKit.API.Approvals.MenuCache`), and the TTL bounds the rest.
       Supervisor.child_spec(
-        {PhoenixKit.Cache, name: ApprovalsMenuCache.cache_name(), ttl: ApprovalsMenuCache.ttl()},
+        {PhoenixKit.Cache,
+         name: ApprovalsMenuCache.cache_name(),
+         ttl: ApprovalsMenuCache.ttl(),
+         max_size: ApprovalsMenuCache.max_size()},
         id: :api_approvals_menu_cache
       ),
       ApprovalsMenuCache,
