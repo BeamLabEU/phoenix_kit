@@ -6394,7 +6394,8 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     "ContextMenu",
     "AvatarCrop",
     "PkPush",
-    "ImageEditor"
+    "ImageEditor",
+    "PkNotificationsCount"
   ];
 
   // No cap on attempts, unlike the viewer libraries: the early start and the

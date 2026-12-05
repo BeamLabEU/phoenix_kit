@@ -4096,6 +4096,55 @@
   }
 
   // ---------------------------------------------------------------------------
+  // PkNotificationsCount Hook
+  // ---------------------------------------------------------------------------
+  //
+  // The notifications bell's unread count, shown somewhere the bell does not
+  // render: on phones the admin header hides the bell and shows the count on
+  // the account avatar and in the account menu (PhoenixKitWeb.Components.
+  // AdminNav.admin_user_dropdown, `notifications_menu`). The bell is a nested
+  // LiveView of its own, so its count reaches these elements of the page's
+  // view two ways:
+  //   * on mount (a page load, a navigation that rebuilt the menu) the hook
+  //     reads `data-pk-notifications-unread`, which the bell keeps on its root;
+  //   * on a change the bell pushes `pk-notifications-count`, which LiveView
+  //     dispatches on window as `phx:pk-notifications-count`.
+  // The element carries phx-update="ignore", so a patch of the menu keeps the
+  // text and the `hidden` attribute written here. Zero hides it; past 99 it
+  // reads "99+", like the bell's own badge.
+  // ---------------------------------------------------------------------------
+
+  function notificationsCountText(count) {
+    return count > 99 ? "99+" : String(count);
+  }
+
+  window.PhoenixKitAdminHooks.PkNotificationsCount = {
+    mounted() {
+      var self = this;
+      this._onCount = function(e) {
+        var count = e && e.detail ? Number(e.detail.count) : NaN;
+        self.show(count);
+      };
+      window.addEventListener("phx:pk-notifications-count", this._onCount);
+      var source = document.querySelector("[data-pk-notifications-unread]");
+      this.show(source ? Number(source.getAttribute("data-pk-notifications-unread")) : 0);
+    },
+    destroyed() {
+      window.removeEventListener("phx:pk-notifications-count", this._onCount);
+    },
+    show(count) {
+      if (!(count >= 0)) return;
+      if (count > 0) {
+        this.el.textContent = notificationsCountText(count);
+        this.el.removeAttribute("hidden");
+      } else {
+        this.el.textContent = "";
+        this.el.setAttribute("hidden", "");
+      }
+    }
+  };
+
+  // ---------------------------------------------------------------------------
   // CrumbSwitcher Hook
   // ---------------------------------------------------------------------------
   //

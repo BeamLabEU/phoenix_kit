@@ -52,7 +52,8 @@ const ADMIN = `SortableGrid MediaImageZoom MarkdownEditor InstantViewer ViewerKe
   AnnotationBurn EtcherTooltipActions AnnotationComposerPosition ListFilter TreePickerSearch CrumbSwitcher
   TableFit TableCardView RowMenu RowMenuAuto EmailCharts IntegrationPickerSearch MediaDragDrop EtcherReset
   ViewerSwipe ViewerGallery ViewerHiresLoading UploadResume UploadManager FolderDropUpload RemovalModal StackMemory StackExpand
-  WaveformPlayer SearchPicker ContextMenu AvatarCrop ImageEditor NavTabsOverflow PkPush`.split(/\s+/);
+  WaveformPlayer SearchPicker ContextMenu AvatarCrop ImageEditor NavTabsOverflow PkPush
+  PkNotificationsCount`.split(/\s+/);
 
 const ADMIN_FILE = path.join(ASSETS, "phoenix_kit_admin.js");
 const PUBLIC_FILE = path.join(ASSETS, "phoenix_kit.js");
@@ -78,9 +79,9 @@ const plain = (v) => JSON.parse(JSON.stringify(v));
 
 // ── The inventory ──────────────────────────────────────────────────────────
 
-test("the two lists are disjoint and together are the 82 hooks the bundle has", () => {
+test("the two lists are disjoint and together are the 86 hooks the bundles have", () => {
   assert.equal(PUBLIC.length, 43);
-  assert.equal(ADMIN.length, 42);
+  assert.equal(ADMIN.length, 43);
   assert.deepEqual(PUBLIC.filter((n) => ADMIN.includes(n)), []);
 });
 

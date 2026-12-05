@@ -1387,16 +1387,28 @@ defmodule PhoenixKitWeb.Components.LayoutWrapper do
                       session: PhoenixKitWeb.CSP.nested_session(widget.session)
                     )}
                   <% end %>
-                  <%= if @socket && bell_user && PhoenixKit.Notifications.shown?() do %>
+                  <%!-- On phones, for a recipient who can open the inbox, the
+                       bell gives its room to the breadcrumb: it is hidden (its
+                       root, and its container so that no empty flex item adds a
+                       gap where the host does not make it `display: contents`),
+                       its count
+                       shows on the account avatar and in the account menu's
+                       Notifications row (`notifications_menu` below). Someone the
+                       inbox turns away keeps the bell, the one place their
+                       notifications are listed. --%>
+                  <% bell_shown? = @socket && bell_user && PhoenixKit.Notifications.shown?() %>
+                  <%= if bell_shown? do %>
                     {Phoenix.Component.live_render(@socket, PhoenixKitWeb.Live.NotificationsBell,
                       id: bell_id(assigns[:current_locale_base]),
+                      container: {:div, class: @can_open_inbox && "max-sm:hidden"},
                       sticky: true,
                       session:
                         PhoenixKitWeb.CSP.nested_session(%{
                           "user_uuid" => bell_user.uuid,
                           "locale" => assigns[:current_locale_base],
                           "dialect" => assigns[:current_locale],
-                          "can_open_inbox" => @can_open_inbox
+                          "can_open_inbox" => @can_open_inbox,
+                          "hide_on_phones" => @can_open_inbox
                         })
                     )}
                   <% end %>
@@ -1420,6 +1432,7 @@ defmodule PhoenixKitWeb.Components.LayoutWrapper do
                     admin_edit_url={@admin_edit_url}
                     admin_edit_label={@admin_edit_label}
                     theme_menu={true}
+                    notifications_menu={!!bell_shown? and @can_open_inbox}
                   />
                 </div>
               </div>

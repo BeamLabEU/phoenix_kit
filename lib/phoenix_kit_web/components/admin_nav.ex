@@ -210,6 +210,16 @@ defmodule PhoenixKitWeb.Components.AdminNav do
     doc: "adds a Theme entry (`sm:hidden`): the admin header hides its theme switcher on phones"
   )
 
+  attr(:notifications_menu, :boolean,
+    default: false,
+    doc: """
+    on phones (`sm:hidden`), the unread count as a badge on the avatar and a
+    Notifications row to the inbox: for the admin header, which hides the bell
+    there. Both follow the bell (`NotificationsBell`) through the
+    `PkNotificationsCount` hook, so pass it only where the bell is rendered.
+    """
+  )
+
   def admin_user_dropdown(assigns) do
     user = Scope.user(assigns.scope)
 
@@ -238,8 +248,26 @@ defmodule PhoenixKitWeb.Components.AdminNav do
         <div
           tabindex="0"
           role="button"
-          class="cursor-pointer hover:opacity-80 transition-opacity"
+          class={
+            if @notifications_menu,
+              do: "cursor-pointer hover:opacity-80 transition-opacity indicator",
+              else: "cursor-pointer hover:opacity-80 transition-opacity"
+          }
         >
+          <%!-- The bell's unread count, on phones where the bell is hidden.
+               Filled and kept by the PkNotificationsCount hook; `ignore` keeps
+               a patch of this menu from emptying it. The Notifications row
+               says it in words. --%>
+          <span
+            :if={@notifications_menu}
+            id="pk-admin-avatar-notifications"
+            phx-hook="PkNotificationsCount"
+            phx-update="ignore"
+            data-pk-notifications-count
+            hidden
+            aria-hidden="true"
+            class="indicator-item badge badge-xs badge-primary sm:hidden"
+          ></span>
           <PhoenixKitWeb.Components.Core.UserInfo.user_avatar
             user={@user}
             size="md"
@@ -290,6 +318,26 @@ defmodule PhoenixKitWeb.Components.AdminNav do
             >
               <PhoenixKitWeb.Components.Core.Icons.icon_settings class="w-4 h-4" />
               <span>{gettext("Settings")}</span>
+            </.link>
+          </li>
+
+          <%!-- The bell's place on phones, where the header hides it. After
+               Settings: the menu opens with Edit, then Settings. --%>
+          <li :if={@notifications_menu} class="sm:hidden">
+            <.link
+              navigate={Routes.locale_aware_path(assigns, "/admin/notifications")}
+              class="flex items-center gap-3"
+            >
+              <.icon name="hero-bell" class="w-4 h-4" />
+              <span class="flex-1">{gettext("Notifications")}</span>
+              <span
+                id="pk-admin-menu-notifications-count"
+                phx-hook="PkNotificationsCount"
+                phx-update="ignore"
+                data-pk-notifications-count
+                hidden
+                class="badge badge-sm badge-primary"
+              ></span>
             </.link>
           </li>
 

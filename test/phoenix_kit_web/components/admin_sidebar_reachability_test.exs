@@ -277,7 +277,8 @@ defmodule PhoenixKitWeb.Components.Dashboard.AdminSidebarReachabilityTest do
         unread_count: 0,
         recent: [],
         default_link: nil,
-        can_open_inbox: can_open_inbox?
+        can_open_inbox: can_open_inbox?,
+        hide_on_phones: false
       }
       |> NotificationsBell.render()
       |> rendered_to_string()
