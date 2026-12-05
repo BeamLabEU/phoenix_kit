@@ -208,9 +208,12 @@ defmodule PhoenixKitWeb.Users.EmailCarryTest do
       {:ok, magic, html} = live(conn, link)
       assert field_value(html, "#email") == "max@example.com"
 
+      # Both ways back keep where the visitor was headed.
       back = href(magic, "#magic-register-password")
-      assert query(back) == %{"email" => "max@example.com"}
-      assert query(href(magic, "#magic-register-sign-in")) == %{"email" => "max@example.com"}
+      assert query(back) == %{"email" => "max@example.com", "return_to" => "/shop"}
+
+      assert query(href(magic, "#magic-register-sign-in")) ==
+               %{"email" => "max@example.com", "return_to" => "/shop"}
 
       {:ok, _register, html} = live(conn, back)
       assert field_value(html, "#user_email") == "max@example.com"
@@ -224,6 +227,19 @@ defmodule PhoenixKitWeb.Users.EmailCarryTest do
       |> render_change()
 
       assert query(href(view, "#magic-register-password")) == %{"email" => "max@example.com"}
+    end
+
+    test "the magic-link sign-up keeps a local return_to only", %{conn: conn} do
+      {:ok, view, _html} =
+        live(conn, Routes.path("/users/register/magic-link") <> "?return_to=%2Forders%2F7")
+
+      assert query(href(view, "#magic-register-password")) == %{"return_to" => "/orders/7"}
+      assert query(href(view, "#magic-register-sign-in")) == %{"return_to" => "/orders/7"}
+
+      {:ok, view, _html} =
+        live(conn, Routes.path("/users/register/magic-link") <> "?return_to=%2F%2Fevil.example")
+
+      assert query(href(view, "#magic-register-password")) == %{}
     end
 
     test "a username-like value typed on the sign-up form is not carried", %{conn: conn} do

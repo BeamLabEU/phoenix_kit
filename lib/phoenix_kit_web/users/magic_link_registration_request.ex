@@ -43,6 +43,12 @@ defmodule PhoenixKitWeb.Users.MagicLinkRegistrationRequest do
            # An address another sign-up page carried over (`?email=`, see
            # `EmailCarry`), if any.
            |> assign(:email, EmailCarry.from_param(params) || "")
+           # Where the visitor was headed; the links to the sibling pages
+           # keep it, as theirs do.
+           |> assign(
+             :return_to,
+             if(Routes.local_path?(params["return_to"]), do: params["return_to"])
+           )
            |> assign(:email_suggestion, nil)
            |> assign(:ip_address, IpAddress.extract_from_socket(socket))
            |> assign(:first_owner_claim, Setup.claim_from_socket(socket, nil))
