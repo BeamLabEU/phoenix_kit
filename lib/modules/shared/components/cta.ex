@@ -9,7 +9,10 @@ defmodule PhoenixKit.Modules.Shared.Components.CTA do
   Attributes (all strings, as they come from the markup):
 
   - `action` — where the button goes. Empty or `"#"`: no link, the button
-    does nothing.
+    does nothing. A relative path, an `#anchor`, `http(s):`, `mailto:` and
+    `tel:` are links; any other scheme (`javascript:`, `data:`, `vbscript:`
+    …, however it is spelled: case, spaces, control characters or HTML
+    character references inside it) renders no link. See `safe_action/1`.
   - `style` — `"outline"` (the default), `"primary"`, `"secondary"`,
     `"accent"`, `"soft"`, `"link"` (looks like a link) or `"banner"` (a
     full-width rounded panel holding `title` and a primary button). An
@@ -63,7 +66,7 @@ defmodule PhoenixKit.Modules.Shared.Components.CTA do
       # "#" is not a destination — it is a link to the top of the page. A CTA
       # with nothing to point at should look like a button and do nothing, not
       # silently scroll the reader away from what they were reading.
-      |> assign(:action, if(action in ["", "#"], do: nil, else: action))
+      |> assign(:action, if(action in ["", "#"], do: nil, else: safe_action(action)))
 
     ~H"""
     <%= if @style == "banner" do %>
@@ -107,6 +110,76 @@ defmodule PhoenixKit.Modules.Shared.Components.CTA do
     <% end %>
     """
   end
+
+  @allowed_schemes ~w(http https mailto tel)
+
+  @doc """
+  The action as a link destination, or `nil` when it is not one the
+  component may link to.
+
+  Allowed: a relative reference (a path, `?query`, `#anchor`, `//host`) and
+  the schemes `http`, `https`, `mailto` and `tel`. The scheme is judged the
+  way a browser would read it after the markup is decoded: HTML character
+  references are decoded (`&#106;`, `&#x6A;`, `&colon;`, `&Tab;` …, with or
+  without the `;`), and ASCII whitespace and control characters are dropped
+  (browsers strip a leading run and tab/CR/LF anywhere). The value returned
+  is the action as given; HEEx escapes it.
+  """
+  @spec safe_action(String.t()) :: String.t() | nil
+  def safe_action(action) when is_binary(action) do
+    normalized =
+      action
+      |> decode_char_refs()
+      |> String.replace(~r/[\x00-\x20\x7F]/u, "")
+      |> String.downcase()
+
+    case Regex.run(~r/^([a-z][a-z0-9+.\-]*):/, normalized) do
+      # No scheme: a relative reference.
+      nil ->
+        action
+
+      [_, scheme] when scheme in @allowed_schemes ->
+        action
+
+      _other ->
+        nil
+    end
+  end
+
+  def safe_action(_action), do: nil
+
+  # The character references a browser decodes in an attribute value. Named
+  # ones only for the characters that matter to a scheme (the colon, the
+  # whitespace browsers strip); an unknown name stays as written.
+  @named_refs %{
+    "colon" => ":",
+    "tab" => "\t",
+    "newline" => "\n",
+    "nbsp" => " ",
+    "amp" => "&"
+  }
+
+  defp decode_char_refs(value) do
+    value
+    |> then(
+      &Regex.replace(~r/&#x([0-9a-f]+);?/iu, &1, fn _, hex ->
+        codepoint(String.to_integer(hex, 16))
+      end)
+    )
+    |> then(
+      &Regex.replace(~r/&#([0-9]+);?/u, &1, fn _, dec -> codepoint(String.to_integer(dec)) end)
+    )
+    |> then(
+      &Regex.replace(~r/&([a-z]+);?/iu, &1, fn whole, name ->
+        Map.get(@named_refs, String.downcase(name), whole)
+      end)
+    )
+  end
+
+  # A reference to no valid character decodes to U+FFFD, as in a browser;
+  # its exact value does not matter here, only that it is not a letter.
+  defp codepoint(n) when n in 0..0x10FFFF and n not in 0xD800..0xDFFF, do: <<n::utf8>>
+  defp codepoint(_n), do: "\uFFFD"
 
   # Case and surrounding spaces are forgiven ("Primary " is primary); an
   # empty value counts as not given, so `primary="true"` still applies.

@@ -156,4 +156,52 @@ defmodule PhoenixKit.Modules.Shared.Components.CTATest do
       assert cta(%{"style" => "banner", "title" => "Ready?"}) =~ "sm:justify-between"
     end
   end
+
+  describe "the action's scheme" do
+    test "relative paths, anchors, http(s), mailto and tel are links" do
+      for action <- [
+            "/signup",
+            "signup",
+            "./pricing",
+            "../up",
+            "?plan=pro",
+            "#pricing",
+            "https://example.com/x",
+            "HTTP://example.com",
+            "//example.com/x",
+            "mailto:hi@example.com",
+            "tel:+3725551234",
+            "/path/with:colon"
+          ] do
+        assert cta(%{"action" => action}) =~ "href=", "expected a link for #{inspect(action)}"
+        assert cta(%{"style" => "banner", "action" => action}) =~ "href="
+      end
+    end
+
+    test "any other scheme, however it is spelled, renders no link" do
+      for action <- [
+            "javascript:alert(1)",
+            "JavaScript:alert(1)",
+            " javascript:alert(1)",
+            "java\tscript:alert(1)",
+            "java\nscript:alert(1)",
+            "\u0000javascript:alert(1)",
+            "\u0001javascript:alert(1)",
+            "javascript\u0000:alert(1)",
+            "&#106;avascript:alert(1)",
+            "&#x6A;avascript:alert(1)",
+            "&#0000106avascript:alert(1)",
+            "javascript&colon;alert(1)",
+            "java&Tab;script:alert(1)",
+            "java&NewLine;script:alert(1)",
+            "data:text/html,<script>alert(1)</script>",
+            "vbscript:msgbox(1)",
+            "file:///etc/passwd",
+            "blob:https://example.com/x"
+          ] do
+        refute cta(%{"action" => action}) =~ "href=", "expected no link for #{inspect(action)}"
+        refute cta(%{"style" => "banner", "action" => action}) =~ "href="
+      end
+    end
+  end
 end
