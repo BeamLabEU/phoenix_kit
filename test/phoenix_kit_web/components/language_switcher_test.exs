@@ -1,3 +1,22 @@
+defmodule PhoenixKitWeb.Components.LanguageSwitcherTest.SlotPassThrough do
+  @moduledoc false
+  # A module's own component that takes a slot and hands it to the switcher in
+  # a dynamic attribute map, the older-core-safe call: the slot list is built
+  # by HEEx exactly as in a real caller.
+  use Phoenix.Component
+  import PhoenixKitWeb.Components.LanguageSwitcher
+
+  attr :langs, :list, required: true
+  attr :variant, :atom, default: :inline
+  slot :extra
+
+  def pass_through(assigns) do
+    ~H"""
+    <.language_switcher languages={@langs} variant={@variant} on_click="pick" {%{item_extra: @extra}} />
+    """
+  end
+end
+
 defmodule PhoenixKitWeb.Components.LanguageSwitcherTest do
   use ExUnit.Case, async: true
 
@@ -759,7 +778,21 @@ defmodule PhoenixKitWeb.Components.LanguageSwitcherTest do
       assert length(Regex.scan(~r/data-only-fr/, result)) == 1
     end
 
-    test "passes through a dynamic attribute map (the older-core-safe call)" do
+    test "a non-empty slot passed through a dynamic attribute map renders" do
+      assigns = %{langs: two_languages()}
+
+      result =
+        html(~H"""
+        <PhoenixKitWeb.Components.LanguageSwitcherTest.SlotPassThrough.pass_through langs={@langs}>
+          <:extra :let={lang}><span data-extra={lang.code}>{lang.name}</span></:extra>
+        </PhoenixKitWeb.Components.LanguageSwitcherTest.SlotPassThrough.pass_through>
+        """)
+
+      assert result =~ ~r{</button>\s*<span data-extra="en-US">English \(US\)</span>}
+      assert result =~ ~r{</button>\s*<span data-extra="es">Spanish</span>}
+    end
+
+    test "an empty slot list through a dynamic attribute map changes nothing" do
       assigns = %{langs: two_languages()}
 
       extra =
@@ -773,6 +806,54 @@ defmodule PhoenixKitWeb.Components.LanguageSwitcherTest do
         """)
 
       assert extra == plain
+    end
+
+    test ":tabs with extras is a group of toggle buttons, not a tablist holding other content" do
+      assigns = %{langs: two_languages()}
+
+      result =
+        html(~H"""
+        <.language_switcher languages={@langs} variant={:tabs} on_click="pick">
+          <:item_extra :let={lang}><button type="button" data-extra={lang.code}>x</button></:item_extra>
+        </.language_switcher>
+        """)
+
+      # A tablist may own tabs only; the extras are interactive, so the
+      # switcher is a plain group of aria-pressed buttons when they are there.
+      refute result =~ ~s(role="tablist")
+      refute result =~ ~s(role="tab")
+      assert result =~ ~s(role="group")
+      assert length(Regex.scan(~r/aria-pressed=/, result)) == 2
+      assert result =~ ~s(data-extra="es")
+    end
+
+    test ":tabs without extras is the same tablist as before" do
+      assigns = %{langs: two_languages()}
+
+      result =
+        html(~H"""
+        <.language_switcher languages={@langs} variant={:tabs} on_click="pick" />
+        """)
+
+      assert result =~ ~s(role="tablist")
+      assert length(Regex.scan(~r/role="tab"/, result)) == 2
+      refute result =~ ~s(role="group")
+
+      for variant <- [:tabs, :pills, :inline] do
+        assigns = %{langs: two_languages(), variant: variant}
+
+        plain =
+          html(~H"""
+          <.language_switcher languages={@langs} variant={@variant} on_click="pick" />
+          """)
+
+        empty =
+          html(~H"""
+          <.language_switcher languages={@langs} variant={@variant} on_click="pick" {%{item_extra: []}} />
+          """)
+
+        assert plain == empty
+      end
     end
 
     test "language_switcher_slots/0 names the slot" do

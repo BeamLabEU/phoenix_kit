@@ -171,7 +171,10 @@ defmodule PhoenixKitWeb.Components.LanguageSwitcher do
     faces of who is editing that language. Takes `:let={lang}`: the
     language map as given, with `:code` set. The slot is rendered for every
     language; render nothing inside it (e.g. with `:if`) to leave a language
-    bare. Detect it with `language_switcher_slots/0`.
+    bare. Detect it with `language_switcher_slots/0`. With the `:tabs`
+    variant the bar is then a `role="group"` of `aria-pressed` buttons
+    instead of a `tablist` (a tablist may own tabs only, and the extras may
+    be interactive); without the slot it stays a tablist.
     """
 
   def language_switcher(assigns) do
@@ -218,12 +221,15 @@ defmodule PhoenixKitWeb.Components.LanguageSwitcher do
       |> assign(:last_idx, last_idx)
       |> assign(:divider_indices, divider_indices)
       |> assign(:item_extra, assigns[:item_extra] || [])
+      # A tablist may own nothing but tabs: with extras beside the items the
+      # `:tabs` bar is a group of toggle buttons (they carry `aria-pressed`).
+      |> assign(:tab_roles, assigns.variant == :tabs and (assigns[:item_extra] || []) == [])
 
     ~H"""
     <div
       :if={show_switcher?(@filtered_languages, @variant)}
       id={@id}
-      role={if @variant == :tabs, do: "tablist"}
+      role={container_role(@variant, @tab_roles)}
       class={switcher_container_class(@variant, @size, @class)}
     >
       <%= for {lang, idx} <- Enum.with_index(@filtered_languages) do %>
@@ -248,6 +254,7 @@ defmodule PhoenixKitWeb.Components.LanguageSwitcher do
           on_click_js={@on_click_js}
           phx_target={@phx_target}
           variant={@variant}
+          tab_role={@tab_roles}
           size={@size}
         /><.item_extra :if={@item_extra != []} slot={@item_extra} lang={lang} />
         <span
@@ -284,6 +291,10 @@ defmodule PhoenixKitWeb.Components.LanguageSwitcher do
     """
   end
 
+  defp container_role(:tabs, true), do: "tablist"
+  defp container_role(:tabs, false), do: "group"
+  defp container_role(_variant, _tab_roles), do: nil
+
   # ── Item rendering ─────────────────────────────────────────────
 
   attr :lang, :map, required: true
@@ -298,6 +309,7 @@ defmodule PhoenixKitWeb.Components.LanguageSwitcher do
   attr :on_click_js, :any, default: nil
   attr :phx_target, :any, default: nil
   attr :variant, :atom, default: :inline
+  attr :tab_role, :boolean, default: false
   attr :size, :atom, default: :sm
 
   defp switcher_item(assigns) do
@@ -328,7 +340,7 @@ defmodule PhoenixKitWeb.Components.LanguageSwitcher do
     <%= if @on_click_js || @on_click do %>
       <button
         type="button"
-        role={if @variant == :tabs, do: "tab"}
+        role={if @tab_role, do: "tab"}
         phx-click={@resolved_click_js || @on_click}
         phx-value-language={unless @on_click_js, do: @code}
         phx-value-uuid={unless @on_click_js, do: @uuid}
