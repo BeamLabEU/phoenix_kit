@@ -29,6 +29,7 @@ defmodule PhoenixKit.Integrations.Validators do
   require Logger
 
   alias PhoenixKit.AWS.CredentialsVerifier
+  alias PhoenixKit.AWS.Request
   alias PhoenixKit.Integrations.Probe
   alias PhoenixKit.Integrations.Telegram
   alias PhoenixKit.Mailer.SmtpEndpointPolicy
@@ -74,15 +75,18 @@ defmodule PhoenixKit.Integrations.Validators do
   credentials are real. Built as a raw `ExAws.Operation.Query`, so it needs no
   `ex_aws_ses` dependency.
 
-  The endpoint host is passed explicitly rather than left to ExAws, whose region
-  resolution is a hard-coded prefix allowlist (`~r/^(us|eu|af|ap|sa|ca|me)-.../`)
-  that silently yields *no host at all* for newer regions such as `il-central-1`
-  — while the send path (`Swoosh.Adapters.AmazonSES`) simply interpolates the
-  region and works. Validate and send must resolve the same endpoint.
+  The request goes through `PhoenixKit.AWS.Request`, not `ExAws.request/2`
+  alone: ExAws resolves the host from the region in its own table *before* an
+  explicit `:host` applies, so it raises for SES regions it lacks (`eu-central-2`,
+  `ap-southeast-5`) and yields *no host at all* for newer ones such as
+  `il-central-1` — while the send path (`Swoosh.Adapters.AmazonSES`) simply
+  interpolates the region and works. Validate and send must resolve the same
+  endpoint. The region is checked for its shape first, as Bedrock's is, since it
+  ends up in a hostname.
   """
   @spec aws_ses(map()) :: verdict()
   def aws_ses(data) do
-    region = data["aws_region"]
+    region = String.trim(data["aws_region"] || "")
 
     cond do
       blank?(data["access_key"]) or blank?(data["secret_key"]) ->
@@ -93,6 +97,10 @@ defmodule PhoenixKit.Integrations.Validators do
       # the same blank region and raises.
       blank?(region) ->
         {:error, gettext("Region is required")}
+
+      # A malformed region would send the probe to a non-AWS hostname.
+      not valid_aws_region?(region) ->
+        {:error, gettext("Invalid region format (expected e.g. eu-central-1)")}
 
       true ->
         # The send-quota probe stays the AUTH VERDICT — its transient-
@@ -179,13 +187,8 @@ defmodule PhoenixKit.Integrations.Validators do
   end
 
   @doc false
-  # Pure, public for tests. The prefix is 2-4 letters (us-east-1 …
-  # eusc-de-east-1), the suffix a small number.
-  def valid_aws_region?(region) when is_binary(region) do
-    Regex.match?(~r/^[a-z]{2,4}(-[a-z]+)+-\d{1,2}$/, region)
-  end
-
-  def valid_aws_region?(_), do: false
+  # Public for tests; the shape check itself is `PhoenixKit.AWS.Region.valid?/1`.
+  defdelegate valid_aws_region?(region), to: PhoenixKit.AWS.Region, as: :valid?
 
   defp request_bedrock_models(region, api_key) do
     # retry: false — the outer Probe deadline is the only clock here; Req's
@@ -443,11 +446,10 @@ defmodule PhoenixKit.Integrations.Validators do
     }
 
     operation
-    |> ExAws.request(
+    |> Request.request(
       access_key_id: data["access_key"],
       secret_access_key: data["secret_key"],
       region: region,
-      host: "email.#{region}.amazonaws.com",
       # ExAws retries transport errors ten times with backoff by default; an
       # unreachable endpoint would block for minutes. Two attempts survives a
       # single blip (SES throttles GetSendQuota aggressively) and still stays
@@ -713,8 +715,8 @@ defmodule PhoenixKit.Integrations.Validators do
     # (confirmed: `il-central-1` and `mx-central-1` both resolve to `nil`),
     # which builds a bare "https:/" request URL and fails as :nxdomain —
     # correct credentials in those regions would read as "could not reach
-    # the storage endpoint". Same trap `aws_ses`'s `send_quota_request/2`
-    # dodges above by building the SES host itself instead of trusting ExAws.
+    # the storage endpoint". `PhoenixKit.AWS.Request` handles the same trap for
+    # SES, which `aws_ses/1` goes through.
     # ExAws's resolver DOES get the China partition right, though (`.cn`
     # suffix) — `object_storage_default_host/1` below keeps that one case.
     #
