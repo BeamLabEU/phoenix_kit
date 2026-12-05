@@ -331,6 +331,28 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormAwsRegionTest do
       assert saved(uuid).data["secret_key"] == @secret
     end
 
+    test "a failed Create keeps no typed secret in the form's state", %{conn: conn} do
+      view = open_new(conn)
+
+      view
+      |> element(@form)
+      |> render_submit(%{
+        "name" => " ",
+        "access_key" => @key_id,
+        "secret_key" => @secret,
+        "aws_region" => "eu-central-1"
+      })
+
+      assert has_element?(view, "div.alert-error")
+      assert assigns(view).uuid == nil
+
+      refute inspect(:sys.get_state(view.pid), limit: :infinity, printable_limit: :infinity) =~
+               @secret
+
+      # What else was typed is still kept, for the page that patches back.
+      assert assigns(view).form_values["access_key"] == @key_id
+    end
+
     test "other providers' fields are not ignored", %{conn: conn} do
       {:ok, view, _html} = live(conn, @new_path)
       view |> element(~s(button[phx-value-provider="smtp"])) |> render_click()
@@ -499,6 +521,29 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormAwsRegionTest do
     end
   end
 
+  describe "Test connection on a saved connection" do
+    # In the edit form the button saves (and then tests), so it is held to the
+    # region guard like Save. Only the dry run on /new is exempt.
+    test "with an unknown region is refused and the saved region stays", %{conn: conn} do
+      scenarios(%{})
+      uuid = seed("eu-central-1")
+      view = open_edit(conn, uuid)
+
+      view
+      |> element(@form)
+      |> render_submit(%{
+        "_intent" => "test",
+        "name" => "prod ses",
+        "access_key" => @key_id,
+        "secret_key" => "",
+        "aws_region" => "not-a-region-1"
+      })
+
+      assert has_element?(view, "div.alert-error", "not an Amazon SES region")
+      assert saved(uuid).data["aws_region"] == "eu-central-1"
+    end
+  end
+
   describe "aws_region_changed" do
     test "reads only the region: the policies follow it, nothing else is kept", %{conn: conn} do
       view = open_new(conn)
@@ -657,6 +702,33 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormAwsRegionTest do
 
       assert has_element?(view, "#aws-ses-region-check-table")
       refute has_element?(view, "#aws-ses-region-check-truncated")
+    end
+
+    test "only the first domains and their count are kept in the form's state", %{conn: conn} do
+      scenarios(%{"eu-west-3" => :production_six_domains})
+
+      view = open_new(conn)
+      view |> element(@form) |> render_submit(probe_params())
+      render_async(view, 5_000)
+
+      account =
+        Enum.find_value(assigns(view).region_probe.results, fn
+          %{region: "eu-west-3", account: account} -> account
+          _other -> nil
+        end)
+
+      assert account.verified == ["d1.example.com", "d2.example.com", "d3.example.com"]
+      assert account.verified_count == 6
+
+      # The row reads as it did with the whole list, and the one region with a
+      # verified domain is still chosen.
+      assert has_element?(
+               view,
+               ~s(select#field-aws_region option[value="eu-west-3"]),
+               "d1.example.com, d2.example.com, d3.example.com +3 more"
+             )
+
+      assert assigns(view).aws_region == "eu-west-3"
     end
 
     test "nothing is chosen when several regions qualify, or when one was chosen already", %{

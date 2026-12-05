@@ -48,7 +48,7 @@ defmodule PhoenixKitWeb.Live.Integrations.MyIntegrationFormSesInstructionsTest d
   } do
     {:ok, view, _html} = live(conn, @new_path)
 
-    assert attribute_of(view, "#{@panel} [role=tab]", "aria-label") == [
+    assert attribute_of(view, "#{@panel} input[type=radio]", "aria-label") == [
              "CloudShell script (recommended)",
              "By hand in the console"
            ]
@@ -56,6 +56,16 @@ defmodule PhoenixKitWeb.Live.Integrations.MyIntegrationFormSesInstructionsTest d
     assert has_element?(view, "#aws-ses-policy-sending-json")
     refute has_element?(view, "#aws-ses-policy-setup-json")
     refute render(view) =~ "SetupInfrastructure"
+  end
+
+  test "the Region select comes before the key and the secret", %{conn: conn} do
+    {:ok, view, _html} = live(conn, @new_path)
+
+    assert attribute_of(
+             view,
+             "#field-access_key, #field-secret_key, #field-aws_region",
+             "id"
+           ) == ["field-aws_region", "field-access_key", "field-secret_key"]
   end
 
   test "the script is there without a region: the sending policy, its own policy name, no swap",

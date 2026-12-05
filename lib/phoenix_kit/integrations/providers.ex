@@ -1131,6 +1131,20 @@ defmodule PhoenixKit.Integrations.Providers do
       # PhoenixKit.Integrations.Validators.
       validation: %{strategy: :aws_ses},
       setup_fields: [
+        # A choice, never a guess: the forms fill `options` (the SES regions, plus
+        # the saved one) and move `aws_region_changed` when it changes, so the
+        # setup instructions follow the region.
+        %{
+          key: "aws_region",
+          label: gettext("Region"),
+          type: :select,
+          required: true,
+          placeholder: nil,
+          help: nil,
+          prompt: gettext("Choose a region"),
+          on_change: "aws_region_changed",
+          options: nil
+        },
         # Field key is `access_key`, NOT `access_key_id` — the human-facing
         # label still says "Access Key ID". The credential-detection gate
         # (`has_credentials?/1` in integrations.ex) now requires EVERY field a
@@ -1152,20 +1166,6 @@ defmodule PhoenixKit.Integrations.Providers do
           required: true,
           placeholder: "...",
           help: nil,
-          options: nil
-        },
-        # A choice, never a guess: the forms fill `options` (the SES regions, plus
-        # the saved one) and move `aws_region_changed` when it changes, so the
-        # setup instructions follow the region.
-        %{
-          key: "aws_region",
-          label: gettext("Region"),
-          type: :select,
-          required: true,
-          placeholder: nil,
-          help: nil,
-          prompt: gettext("Choose a region"),
-          on_change: "aws_region_changed",
           options: nil
         }
       ],

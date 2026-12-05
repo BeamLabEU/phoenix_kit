@@ -7,7 +7,8 @@ defmodule PhoenixKit.Test.SESCanned do
   (`:production`, `:sandbox`, `:paused`, `:old_policy_production`,
   `:old_policy_sandbox`, `:old_policy_denied`, `:denied`, `:not_enabled`, `:throttled`,
   `:production_no_identities` (production, nothing verified), `:production_many_identities`
-  (production, every page of identities has a next one),
+  (production, every page of identities has a next one), `:production_six_domains` (production,
+  six verified domains),
   `:server_error`, or `:hang` to block until the task is killed) and answers the
   way AWS does: STS in `us-east-1`, SES v2 `GetAccount` and
   `ListEmailIdentities`, SES v1 `GetSendQuota`.
@@ -76,10 +77,24 @@ defmodule PhoenixKit.Test.SESCanned do
   defp respond(:quota, :old_policy_sandbox), do: {200, quota_xml(200.0, 1.0, 0.0)}
 
   defp respond(:account, scenario)
-       when scenario in [:production_no_identities, :production_many_identities],
+       when scenario in [
+              :production_no_identities,
+              :production_many_identities,
+              :production_six_domains
+            ],
        do: {200, account_json(true, true, "HEALTHY", 50_000.0, 14.0)}
 
   defp respond(:identities, :production_no_identities), do: {200, ~s({"EmailIdentities":[]})}
+
+  defp respond(:identities, :production_six_domains),
+    do:
+      {200,
+       JSON.encode!(%{
+         "EmailIdentities" =>
+           for n <- 1..6 do
+             %{"IdentityName" => "d#{n}.example.com", "VerificationStatus" => "SUCCESS"}
+           end
+       })}
 
   defp respond(:identities, :production_many_identities),
     do:

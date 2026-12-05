@@ -12,6 +12,12 @@ if aws iam get-user --user-name "$USER_NAME" >/dev/null 2>&1; then
   fi
 else
   aws iam create-user --user-name "$USER_NAME" --tags Key=created-by,Value=phoenix_kit >/dev/null
+  aws iam wait user-exists --user-name "$USER_NAME"
+fi
+KEYS=$(aws iam list-access-keys --user-name "$USER_NAME" --query 'length(AccessKeyMetadata)' --output text)
+case "$KEYS" in ''|*[!0-9]*) echo "Could not read the access keys of $USER_NAME"; exit 1;; esac
+if [ "$KEYS" -ge 2 ]; then
+  echo "$USER_NAME already has 2 access keys. Delete one: https://console.aws.amazon.com/iam/home#/users/details/$USER_NAME?section=security_credentials"; exit 1
 fi
 aws iam put-user-policy --user-name "$USER_NAME" --policy-name "$POLICY_NAME" \
   --policy-document "$(cat <<'POLICY'
@@ -66,11 +72,6 @@ aws iam put-user-policy --user-name "$USER_NAME" --policy-name "$POLICY_NAME" \
 }
 POLICY
 )"
-KEYS=$(aws iam list-access-keys --user-name "$USER_NAME" --query 'length(AccessKeyMetadata)' --output text)
-case "$KEYS" in ''|*[!0-9]*) echo "Could not read the access keys of $USER_NAME"; exit 1;; esac
-if [ "$KEYS" -ge 2 ]; then
-  echo "$USER_NAME already has 2 access keys. Delete one: https://console.aws.amazon.com/iam/home#/users/details/$USER_NAME?section=security_credentials"; exit 1
-fi
 aws iam create-access-key --user-name "$USER_NAME" \
   --query 'AccessKey.[AccessKeyId,SecretAccessKey]' --output text \
   | awk '{print "Access Key ID:     " $1 "\nSecret Access Key: " $2}'

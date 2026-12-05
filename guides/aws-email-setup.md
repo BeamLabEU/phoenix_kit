@@ -9,15 +9,17 @@ Sending is part of PhoenixKit itself. Delivery events are the job of the
 ## The short version
 
 1. Choose the region of the connection (Settings → Integrations → add an
-   **Amazon SES** connection: the Region select is the first thing to fill).
+   **Amazon SES** connection: the Region select is at the top of the form,
+   the first thing to fill).
 2. Get an access key for an IAM user that has the **setup policy**: with the
    CloudShell script the connection form gives you (recommended), with a
    temporary admin key the site uses once, or by hand in the IAM console.
 3. Paste the access key into the connection form and save.
 4. Verify your sender in SES.
-5. In Settings → Emails Transactional, add the connection as an Amazon SES/SQS
-   account and press **Setup Infrastructure**.
-6. Replace the setup policy with the **running policy**.
+5. In Settings → Emails Transactional, choose the connection for sending.
+6. In the same place, add the connection as an Amazon SES/SQS account and press
+   **Setup Infrastructure**.
+7. Replace the setup policy with the **running policy**.
 
 The policies below are the only ones the key needs. The connection form in
 Settings → Integrations shows the same two, with your site's names and region
@@ -171,10 +173,12 @@ With no delivery events there is nothing to set up, and the key needs the
 - **`ses:SendEmail` is not used today.** Mail is sent with `SendRawEmail`. The
   other action is in the policy so that a later move to the newer SES API
   breaks no key.
-- **No List or Describe permission is needed.** Older instructions asked for
-  `sqs:ListQueues`, `sns:ListTopics`, `ses:ListConfigurationSets` and
+- **Almost no List or Describe permission is needed.** Older instructions asked
+  for `sqs:ListQueues`, `sns:ListTopics`, `ses:ListConfigurationSets` and
   `ec2:DescribeRegions`, or for `ses:*`, `sqs:*` and `sns:*`. Nothing calls
-  them; you can remove them.
+  them; you can remove them. The two exceptions are in the policies on
+  purpose: `ses:ListEmailIdentities` and `ses:GetAccount` are read-only and are
+  used only by **Check regions**.
 
 ### What each permission is for
 
@@ -234,16 +238,19 @@ What the script does, in order:
 
 - stops if an IAM user of that name exists and was not made by PhoenixKit (it
   carries the tag `created-by=phoenix_kit`), and says so;
-- otherwise creates the user, or reuses the one it made earlier;
+- otherwise creates the user and waits until IAM shows it, or reuses the one it
+  made earlier;
+- stops if the user already has two access keys, with a link to delete one
+  (nothing has been changed by then);
 - sets the **setup policy** on it as an inline policy named
   `phoenixkit-ses-setup` (a connection of a user's own page gets the sending
   policy, `phoenixkit-ses-sending`);
-- stops if the user already has two access keys, with a link to delete one;
 - creates an access key and prints it.
 
 The IAM user is named `phoenixkit-ses-<site host>-<connection name>`, one per
 connection, so two connections of a site do not overwrite each other's policy.
-The name can be edited above the script. The script holds no secret: the key is
+The name can be edited above the script (letters, digits and `+ = , . @ _ -`,
+up to 64 characters, starting with a letter or digit). The script holds no secret: the key is
 created and printed in your own CloudShell, and the site never sees it until you
 paste it into the form.
 
@@ -253,7 +260,9 @@ policy goes back over a running policy you narrowed to.
 
 Once Setup Infrastructure has succeeded (step 6), the form also gives the
 one-line command that replaces the setup policy with the running policy in
-CloudShell.
+CloudShell. The queue names in that policy come from the project title as it is
+now, so run the command only if the title has not changed since Setup
+Infrastructure.
 
 #### A temporary admin key
 
@@ -354,11 +363,32 @@ parameters.
 
 ### 3. Save the connection
 
-1. Enter the access key ID and the secret access key in the form, next to the
-   region.
+1. Enter the access key ID and the secret access key in the form, below the
+   region. If you do not know where the account can send, press **Check
+   regions** (see below) and change the region.
 2. Press **Test Connection**. It checks the key against SES and shows the AWS
    account it belongs to.
 3. Save.
+
+**The region list and Check regions.** The region is a list of the regions
+that have the SES API, with nothing chosen at first. **Check regions** tries
+the typed key in every one of them, without saving anything, and shows for each
+region whether the account is in production or in the sandbox, its sending
+quota and its verified domains. If exactly one region is in production and has
+a verified domain, it is chosen for you. A status can be:
+
+- **Production**, **Sandbox** or **Paused**: what SES says about the account
+  there.
+- **Not enabled**: the region is an opt-in region that is switched off for the
+  account, or the key is only seconds old.
+- **Access denied**: the key may not read SES in that region, or an
+  organisation policy blocks the region.
+- **No answer**: a timeout or a busy AWS; press the button again after a
+  moment.
+
+A status marked **(probably)** was read from the send quota alone, because the
+key's policy has no `ses:GetAccount` yet. Copy the policy above again to see the
+exact status and the verified domains.
 
 ### 4. Verify your sender
 
@@ -444,6 +474,13 @@ is wrong, or the key was deleted or deactivated in IAM.
 **"Credentials are valid, but not authorised for GetSendQuota".** The key
 works but has no `ses:GetSendQuota`. Sending is unaffected; add the action if
 you want the quota shown.
+
+**Check regions shows "(probably)" or "Access denied".** "(probably)" means the
+key's policy has no `ses:GetAccount` or `ses:ListEmailIdentities`; attach the
+current policy from this guide and press the button again. "Access denied" in
+a region means the key may not read SES there at all (not even
+`ses:GetSendQuota`) or an organisation policy blocks the region. Sending is
+unaffected either way.
 
 **The setup fails with AccessDenied or "not authorized to perform".** The key
 lacks an action of the setup policy; AWS names it in the message. Attach the

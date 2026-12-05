@@ -605,7 +605,8 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUI do
 
   attr :script, :string,
     default: nil,
-    doc: "the CloudShell script; `nil` shows \"Choose the region first\" in its place"
+    doc:
+      "the CloudShell script; `nil` is the \"no region yet\" state and shows \"Choose the region first\" in its place, so every caller that renders an Amazon SES panel passes it (`SESSetupScriptState.instructions_attrs/6`)"
 
   attr :swap, :string,
     default: nil,
@@ -621,6 +622,11 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUI do
   attr :user_name_fallback, :string,
     default: nil,
     doc: "the name the script uses because the typed one is not allowed, or `nil`"
+
+  attr :names, :map,
+    default: nil,
+    doc:
+      "the resource names the policies are built with (`IamPolicy.names_from_tracking/1` or `InfrastructureSetup.resource_names/1`); `nil` derives them from the project title on every render"
 
   attr :provision, :any,
     default: nil,
@@ -660,6 +666,7 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUI do
             :if={Map.get(section, :policies)}
             policies={section.policies}
             region={@region}
+            names={@names}
             choose_region
           />
           <.instruction_ways
@@ -668,6 +675,7 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUI do
             prefix={"#{@prefix}-#{idx}"}
             vars={@vars}
             region={@region}
+            names={@names}
             scope={@scope}
             script={@script}
             swap={@swap}
@@ -728,6 +736,7 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUI do
   attr :prefix, :string, required: true
   attr :vars, :map, required: true
   attr :region, :string, default: nil
+  attr :names, :map, default: nil
   attr :scope, :atom, required: true
   attr :script, :string, default: nil
   attr :swap, :string, default: nil
@@ -742,7 +751,6 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUI do
       <%= for {way, position} <- Enum.with_index(@ways) do %>
         <input
           type="radio"
-          role="tab"
           id={"#{@prefix}-way-#{way.key}"}
           name={"#{@prefix}-ways"}
           class="tab"
@@ -752,6 +760,7 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUI do
         />
         <div
           role="tabpanel"
+          aria-labelledby={"#{@prefix}-way-#{way.key}"}
           id={"#{@prefix}-way-#{way.key}-panel"}
           class="tab-content bg-base-100 border-base-300 rounded-box p-4 space-y-3"
         >
@@ -772,6 +781,7 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUI do
             :if={Map.get(way, :policies)}
             policies={way.policies}
             region={@region}
+            names={@names}
             choose_region
           />
           <.instruction_note :if={Map.get(way, :note)} note={way.note} vars={@vars} />
@@ -866,7 +876,9 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUI do
           {gettext("Using %{name}", name: @user_name_default)}
         </p>
         <p :if={!@user_name_fallback} class="text-xs text-base-content/50 mt-1">
-          {gettext("Letters, digits and + = , . @ _ - only, up to 64 characters.")}
+          {gettext(
+            "Letters, digits and + = , . @ _ - only, up to 64 characters, starting with a letter or digit."
+          )}
         </p>
       </form>
 
@@ -905,6 +917,9 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUI do
         <p id="aws-ses-cloudshell-swap-note" class="text-xs text-base-content/60">
           {gettext(
             "This replaces the inline policy phoenixkit-ses-setup. If you added the setup policy by hand under another name, delete that one in the IAM console."
+          )}
+          {gettext(
+            "The queue names in the policy come from the project title as it is now: it assumes the title has not changed since Setup Infrastructure."
           )}
         </p>
       </div>
@@ -958,7 +973,9 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUI do
 
   def aws_ses_policies(assigns) do
     region = if is_binary(assigns.region), do: String.trim(assigns.region), else: ""
-    opts = [project: InfrastructureSetup.project_name(), region: region, names: assigns.names]
+
+    opts =
+      [region: region, names: assigns.names] ++ project_opt(assigns.names, assigns.policies)
 
     documents =
       for kind <- assigns.policies, document = policy_document(kind, opts), do: document
@@ -1008,6 +1025,16 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUI do
       </details>
     </div>
     """
+  end
+
+  # The project title is read (once) only when no names were given and a policy
+  # needs them (the sending policy names no resource).
+  defp project_opt(%{}, _policies), do: []
+
+  defp project_opt(_names, policies) do
+    if Enum.any?(policies, &(&1 in [:setup, :running])),
+      do: [project: InfrastructureSetup.project_name()],
+      else: []
   end
 
   defp policy_document(:setup, opts) do

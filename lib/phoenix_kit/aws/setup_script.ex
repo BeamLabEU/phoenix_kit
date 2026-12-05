@@ -28,7 +28,7 @@ defmodule PhoenixKit.AWS.SetupScript do
   alias PhoenixKit.AWS.IamPolicy
   alias PhoenixKit.AWS.Region
 
-  @user_name_pattern ~r/^[A-Za-z0-9+=,.@_-]{1,64}\z/
+  @user_name_pattern ~r/^[A-Za-z0-9][A-Za-z0-9+=,.@_-]{0,63}\z/
   @access_key_id_pattern ~r/^[A-Z0-9]{16,128}\z/
   @max_user_name 64
   @default_connection "main"
@@ -39,7 +39,11 @@ defmodule PhoenixKit.AWS.SetupScript do
   def policy_name(:system), do: "phoenixkit-ses-setup"
   def policy_name(:personal), do: "phoenixkit-ses-sending"
 
-  @doc "The IAM user names the server accepts (the IAM rule, as a regex)."
+  @doc """
+  The IAM user names the server accepts: the IAM rule (`[A-Za-z0-9+=,.@_-]`, up to 64
+  characters) and a letter or digit first, so the AWS CLI never reads a name as an
+  option. As a regex.
+  """
   @spec user_name_pattern() :: Regex.t()
   def user_name_pattern, do: @user_name_pattern
 
@@ -241,6 +245,12 @@ defmodule PhoenixKit.AWS.SetupScript do
       fi
     else
       aws iam create-user --user-name "$USER_NAME" --tags Key=created-by,Value=phoenix_kit >/dev/null
+      aws iam wait user-exists --user-name "$USER_NAME"
+    fi
+    KEYS=$(aws iam list-access-keys --user-name "$USER_NAME" --query 'length(AccessKeyMetadata)' --output text)
+    case "$KEYS" in ''|*[!0-9]*) echo "Could not read the access keys of $USER_NAME"; exit 1;; esac
+    if [ "$KEYS" -ge 2 ]; then
+      echo "$USER_NAME already has 2 access keys. Delete one: https://console.aws.amazon.com/iam/home#/users/details/$USER_NAME?section=security_credentials"; exit 1
     fi
     aws iam put-user-policy --user-name "$USER_NAME" --policy-name "$POLICY_NAME" \
       --policy-document "$(cat <<'POLICY'
@@ -251,11 +261,6 @@ defmodule PhoenixKit.AWS.SetupScript do
     ~S"""
     POLICY
     )"
-    KEYS=$(aws iam list-access-keys --user-name "$USER_NAME" --query 'length(AccessKeyMetadata)' --output text)
-    case "$KEYS" in ''|*[!0-9]*) echo "Could not read the access keys of $USER_NAME"; exit 1;; esac
-    if [ "$KEYS" -ge 2 ]; then
-      echo "$USER_NAME already has 2 access keys. Delete one: https://console.aws.amazon.com/iam/home#/users/details/$USER_NAME?section=security_credentials"; exit 1
-    fi
     aws iam create-access-key --user-name "$USER_NAME" \
       --query 'AccessKey.[AccessKeyId,SecretAccessKey]' --output text \
       | awk '{print "Access Key ID:     " $1 "\nSecret Access Key: " $2}'

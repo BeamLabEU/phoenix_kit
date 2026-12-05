@@ -29812,7 +29812,7 @@ msgstr ""
 msgid "The key's policy, or an organisation policy, does not allow SES here."
 msgstr ""
 
-#: lib/phoenix_kit/integrations/providers.ex:1149
+#: lib/phoenix_kit/integrations/providers.ex:1144
 #, elixir-autogen, elixir-format
 msgid "Choose a region"
 msgstr ""
@@ -29868,6 +29868,7 @@ msgid "Copy the two lines it prints (Access Key ID and Secret Access Key) into t
 msgstr ""
 
 #: lib/phoenix_kit/integrations/providers.ex:1201
+#: lib/phoenix_kit/integrations/providers.ex:1222
 #, elixir-autogen, elixir-format
 msgid "By hand in the console"
 msgstr ""
@@ -29902,64 +29903,69 @@ msgstr ""
 msgid "This connection stores the credential. Which connection sends, and the delivery-event pipeline (configuration set, SNS topic, SQS queues), are set in Settings → Emails Transactional. Identities and the sandbox are kept per region: the links open the region chosen above ([SES regions](https://docs.aws.amazon.com/ses/latest/dg/regions.html))."
 msgstr ""
 
-#: lib/phoenix_kit_web/components/core/integrations_ui.ex:820
+#: lib/phoenix_kit_web/components/core/integrations_ui.ex:830
 #, elixir-autogen, elixir-format
 msgid "IAM user name"
 msgstr ""
 
-#: lib/phoenix_kit_web/components/core/integrations_ui.ex:840
+#: lib/phoenix_kit_web/components/core/integrations_ui.ex:850
 #, elixir-autogen, elixir-format
 msgid "That name is not allowed here: the script uses %{name}."
 msgstr ""
 
-#: lib/phoenix_kit_web/components/core/integrations_ui.ex:852
+#: lib/phoenix_kit_web/components/core/integrations_ui.ex:862
 #, elixir-autogen, elixir-format
-msgid "Letters, digits and + = , . @ _ - only, up to 64 characters."
-msgstr ""
-
-#: lib/phoenix_kit_web/components/core/integrations_ui.ex:857
-#, elixir-autogen, elixir-format
-msgid "Choose the region first"
-msgstr ""
-
-#: lib/phoenix_kit_web/components/core/integrations_ui.ex:864
-#, elixir-autogen, elixir-format
-msgid "Running the script again is safe: it reuses the user it made and makes a new access key. The earlier key stays active until you delete it in the IAM console."
-msgstr ""
-
-#: lib/phoenix_kit_web/components/core/integrations_ui.ex:877
-#, elixir-autogen, elixir-format
-msgid "Running it again also puts the setup policy back over a narrowed running policy."
-msgstr ""
-
-#: lib/phoenix_kit_web/components/core/integrations_ui.ex:883
-#, elixir-autogen, elixir-format
-msgid "After Setup Infrastructure has succeeded (Settings → Emails Transactional), run this in CloudShell to replace the setup policy with the running policy:"
+msgid "Letters, digits and + = , . @ _ - only, up to 64 characters, starting with a letter or digit."
 msgstr ""
 
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:869
 #, elixir-autogen, elixir-format
-msgid "If you used another IAM user name before, type it above before running again."
+msgid "Choose the region first"
 msgstr ""
 
-#: lib/phoenix_kit_web/components/core/integrations_ui.ex:872
+#: lib/phoenix_kit_web/components/core/integrations_ui.ex:876
 #, elixir-autogen, elixir-format
-msgid "If AWS says the user does not exist right after creating it, run the script again."
-msgstr ""
-
-#: lib/phoenix_kit_web/components/core/integrations_ui.ex:967
-#, elixir-autogen, elixir-format
-msgid "No region is chosen yet. Choose the region above and the policy is filled in; until then replace <region> with your AWS region."
-msgstr ""
-
-#: lib/phoenix_kit_web/components/core/integrations_ui.ex:849
-#, elixir-autogen, elixir-format
-msgid "Using %{name}"
+msgid "Running the script again is safe: it reuses the user it made and makes a new access key. The earlier key stays active until you delete it in the IAM console."
 msgstr ""
 
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:889
 #, elixir-autogen, elixir-format
+msgid "Running it again also puts the setup policy back over a narrowed running policy."
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/integrations_ui.ex:895
+#, elixir-autogen, elixir-format
+msgid "After Setup Infrastructure has succeeded (Settings → Emails Transactional), run this in CloudShell to replace the setup policy with the running policy:"
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/integrations_ui.ex:881
+#, elixir-autogen, elixir-format
+msgid "If you used another IAM user name before, type it above before running again."
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/integrations_ui.ex:884
+#, elixir-autogen, elixir-format
+msgid "If AWS says the user does not exist right after creating it, run the script again."
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/integrations_ui.ex:984
+#, elixir-autogen, elixir-format
+msgid "No region is chosen yet. Choose the region above and the policy is filled in; until then replace <region> with your AWS region."
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/integrations_ui.ex:859
+#, elixir-autogen, elixir-format
+msgid "Using %{name}"
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/integrations_ui.ex:901
+#, elixir-autogen, elixir-format
 msgid "This replaces the inline policy phoenixkit-ses-setup. If you added the setup policy by hand under another name, delete that one in the IAM console."
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/integrations_ui.ex:904
+#, elixir-autogen, elixir-format
+msgid "The queue names in the policy come from the project title as it is now: it assumes the title has not changed since Setup Infrastructure."
 msgstr ""
 
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:69

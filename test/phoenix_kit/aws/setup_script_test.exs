@@ -107,7 +107,13 @@ defmodule PhoenixKit.AWS.SetupScriptTest do
             "name\n",
             "x'y",
             "a\\b",
-            String.duplicate("a", 65)
+            String.duplicate("a", 65),
+            # the AWS CLI would read these as options, not as a value
+            "-x",
+            "--debug",
+            "+a",
+            "@a",
+            ".a"
           ] do
         refute SetupScript.valid_user_name?(bad), inspect(bad)
         assert_raise ArgumentError, fn -> system_script(user_name: bad) end
@@ -118,6 +124,7 @@ defmodule PhoenixKit.AWS.SetupScriptTest do
             "a",
             "phoenixkit-ses-example-com-main",
             "a+b=c,d.e@f_g-h",
+            "7-up",
             String.duplicate("A", 64)
           ] do
         assert SetupScript.valid_user_name?(good), good
@@ -130,6 +137,7 @@ defmodule PhoenixKit.AWS.SetupScriptTest do
       assert SetupScript.user_name("  my-user  ", default) == "my-user"
       assert SetupScript.user_name("a b", default) == default
       assert SetupScript.user_name("$(id)", default) == default
+      assert SetupScript.user_name("--debug", default) == default
       assert SetupScript.user_name("", default) == default
       assert SetupScript.user_name(nil, default) == default
     end
@@ -148,7 +156,7 @@ defmodule PhoenixKit.AWS.SetupScriptTest do
       assert SetupScript.valid_user_name?(long)
 
       # Whatever the inputs, the name is one the server accepts.
-      for host <- ["", "ü.example", "a b", "x\ny"], name <- ["", "é", "a\"b", "\n"] do
+      for host <- ["", "\u{FC}.example", "a b", "x\ny"], name <- ["", "\u{E9}", "a\"b", "\n"] do
         assert SetupScript.valid_user_name?(SetupScript.default_user_name(host, name))
       end
     end
@@ -156,7 +164,13 @@ defmodule PhoenixKit.AWS.SetupScriptTest do
 
   describe "default_user_name/2 with names that are not Latin" do
     test "a part with nothing of [a-z0-9] left is a short hash, not a run of dashes" do
-      names = ["é", "Магазин", "商店", "Μαγαζί", "🙂🙂"]
+      names = [
+        "\u{E9}",
+        "\u{41C}\u{430}\u{433}\u{430}\u{437}\u{438}\u{43D}",
+        "\u{5546}\u{5E97}",
+        "\u{39C}\u{3B1}\u{3B3}\u{3B1}\u{3B6}\u{3AF}",
+        "\u{1F642}\u{1F642}"
+      ]
 
       parts =
         for name <- names do
@@ -170,25 +184,31 @@ defmodule PhoenixKit.AWS.SetupScriptTest do
       assert length(Enum.uniq(parts)) == length(names)
 
       # Same text, same hash.
-      assert SetupScript.default_user_name("example.com", "Магазин") ==
-               SetupScript.default_user_name("example.com", "Магазин")
+      assert SetupScript.default_user_name(
+               "example.com",
+               "\u{41C}\u{430}\u{433}\u{430}\u{437}\u{438}\u{43D}"
+             ) ==
+               SetupScript.default_user_name(
+                 "example.com",
+                 "\u{41C}\u{430}\u{433}\u{430}\u{437}\u{438}\u{43D}"
+               )
     end
 
     test "a part with some Latin letters keeps them, one dash per foreign character" do
       assert "phoenixkit-ses-example-com-caf--z-rich-" <> hash =
-               SetupScript.default_user_name("example.com", "Café Zürich")
+               SetupScript.default_user_name("example.com", "Caf\u{E9} Z\u{FC}rich")
 
       assert hash =~ ~r/\A[0-9a-f]{6}\z/
     end
 
     test "names that differ only in the foreign characters stay different" do
-      shop = SetupScript.default_user_name("example.com", "Shop 商店")
-      other = SetupScript.default_user_name("example.com", "Shop 日本")
+      shop = SetupScript.default_user_name("example.com", "Shop \u{5546}\u{5E97}")
+      other = SetupScript.default_user_name("example.com", "Shop \u{65E5}\u{672C}")
 
       assert "phoenixkit-ses-example-com-shop--" <> _ = shop
       assert shop != other
       assert SetupScript.valid_user_name?(shop)
-      assert shop == SetupScript.default_user_name("example.com", "Shop 商店")
+      assert shop == SetupScript.default_user_name("example.com", "Shop \u{5546}\u{5E97}")
     end
 
     test "an ASCII name is not given a hash" do
@@ -197,7 +217,12 @@ defmodule PhoenixKit.AWS.SetupScriptTest do
     end
 
     test "the host is treated the same way, a blank one is `site`" do
-      assert "phoenixkit-ses-" <> rest = SetupScript.default_user_name("магазин.рф", "main")
+      assert "phoenixkit-ses-" <> rest =
+               SetupScript.default_user_name(
+                 "\u{43C}\u{430}\u{433}\u{430}\u{437}\u{438}\u{43D}.\u{440}\u{444}",
+                 "main"
+               )
+
       assert rest =~ ~r/\A[0-9a-f]{6}-main\z/
 
       assert SetupScript.default_user_name("  ", "main") == "phoenixkit-ses-site-main"
@@ -359,6 +384,7 @@ defmodule PhoenixKit.AWS.SetupScriptTest do
         [ "${STUB_USER:-no}" = "yes" ] && exit 0
         if [ "${STUB_USER:-no}" = "denied" ]; then echo "An error occurred (AccessDenied)" >&2; exit 254; fi
         echo "An error occurred (NoSuchEntity)" >&2; exit 254 ;;
+      "iam wait") ;;
       "iam list-user-tags") echo "${STUB_TAG:-None}" ;;
       "iam list-user-policies") echo "phoenixkit-ses-setup" ;;
       "iam get-access-key-last-used") echo "${STUB_OWNER:-owner-user}" ;;
@@ -427,13 +453,32 @@ defmodule PhoenixKit.AWS.SetupScriptTest do
       assert verbs(calls) == [
                "iam get-user",
                "iam create-user",
-               "iam put-user-policy",
+               "iam wait",
                "iam list-access-keys",
+               "iam put-user-policy",
                "iam create-access-key"
              ]
 
       assert Enum.at(calls, 1) ==
                "iam create-user --user-name #{@user} --tags Key=created-by,Value=phoenix_kit"
+
+      # IAM answers a new user's next call as if it did not exist yet, now and then:
+      # the script waits for it before it puts a policy on it.
+      assert Enum.at(calls, 2) == "iam wait user-exists --user-name #{@user}"
+    end
+
+    test "a user that never shows up (the waiter fails) stops the script before the policy",
+         ctx do
+      broken =
+        String.replace(File.read!(Path.join(ctx.bin, "aws")), ~s("iam wait"), ~s("iam xx"))
+
+      File.write!(Path.join(ctx.bin, "aws"), broken)
+
+      {output, status, calls} = run(system_script(), ctx)
+
+      assert status != 0
+      refute output =~ "Access Key ID:"
+      assert List.last(verbs(calls)) == "iam wait"
     end
 
     test "the policy the stub receives is the setup policy, as JSON", ctx do
@@ -465,8 +510,8 @@ defmodule PhoenixKit.AWS.SetupScriptTest do
       assert verbs(calls) == [
                "iam get-user",
                "iam list-user-tags",
-               "iam put-user-policy",
                "iam list-access-keys",
+               "iam put-user-policy",
                "iam create-access-key"
              ]
     end
@@ -503,6 +548,8 @@ defmodule PhoenixKit.AWS.SetupScriptTest do
                  "https://console.aws.amazon.com/iam/home#/users/details/#{@user}?section=security_credentials"
 
       refute output =~ @fake_secret
+      # A refused run changes nothing: the policy on the user is left as it was.
+      refute "iam put-user-policy" in verbs(calls)
       refute "iam create-access-key" in verbs(calls)
       assert List.last(verbs(calls)) == "iam list-access-keys"
     end
@@ -523,7 +570,7 @@ defmodule PhoenixKit.AWS.SetupScriptTest do
     test "no aws call reads the script: every one is given an empty stdin, and none pages", ctx do
       {_output, 0, calls} = run(system_script(), ctx)
 
-      # Five calls, each draining its stdin: all of them saw nothing, and the
+      # Every call drains its stdin: all of them saw nothing, and the
       # script went on to its last verb.
       assert verbs(calls) |> List.last() == "iam create-access-key"
 
@@ -567,6 +614,7 @@ defmodule PhoenixKit.AWS.SetupScriptTest do
 
         assert status == 1, inspect(garbled)
         refute output =~ "Access Key ID:"
+        refute "iam put-user-policy" in verbs(calls)
         refute "iam create-access-key" in verbs(calls)
       end
     end
@@ -625,7 +673,7 @@ defmodule PhoenixKit.AWS.SetupScriptTest do
     end
 
     test "a count that cannot be read says so, not that the user has two keys", ctx do
-      {output, status, _calls} =
+      {output, status, calls} =
         run(system_script(), ctx, [
           {"STUB_USER", "yes"},
           {"STUB_TAG", "phoenix_kit"},
@@ -636,6 +684,7 @@ defmodule PhoenixKit.AWS.SetupScriptTest do
       assert output =~ "Could not read the access keys of #{@user}"
       refute output =~ "already has 2"
       refute output =~ "integer expression"
+      refute "iam put-user-policy" in verbs(calls)
     end
 
     test "the swap command stops when the owner cannot be looked up", ctx do

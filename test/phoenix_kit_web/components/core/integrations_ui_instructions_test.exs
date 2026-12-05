@@ -196,9 +196,17 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUIInstructionsTest do
       doc = LazyHTML.from_fragment(html)
 
       assert doc
-             |> LazyHTML.query(~s(input[role=tab]))
+             |> LazyHTML.query(~s(input[type=radio]))
              |> Enum.flat_map(&LazyHTML.attribute(&1, "aria-label")) ==
                ["First way", "Admin way", "X", "Y"]
+
+      # The radios keep their own role; each panel is named by its radio.
+      assert LazyHTML.query(doc, "input[role]") |> Enum.count() == 0
+
+      assert doc
+             |> LazyHTML.query(~s([role=tabpanel]))
+             |> Enum.flat_map(&LazyHTML.attribute(&1, "aria-labelledby")) ==
+               ["panel-0-way-first", "panel-0-way-admin", "panel-1-way-x", "panel-2-way-y"]
 
       assert LazyHTML.query(doc, "input#panel-0-way-first[checked]") |> Enum.count() == 1
       assert LazyHTML.query(doc, "input#panel-0-way-admin[checked]") |> Enum.count() == 0
@@ -379,6 +387,34 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUIInstructionsTest do
       refute html =~ "Choose the region first"
     end
 
+    test "the swap command says it assumes the project title has not changed" do
+      html = render_ses(region: "eu-north-1", script: "echo hello", swap: "echo swap")
+
+      assert html
+             |> LazyHTML.from_fragment()
+             |> LazyHTML.query("#aws-ses-cloudshell-swap-note")
+             |> LazyHTML.text() =~ "has not changed since Setup Infrastructure"
+    end
+
+    test "the names given are the ones of every policy on the panel: setup, running and by hand" do
+      names = %{
+        queue: "given-email-queue",
+        dlq: "given-email-dlq",
+        topic: "given-email-events",
+        configuration_set: "given-emailing"
+      }
+
+      html = render_ses(region: "eu-north-1", script: "echo hello", names: names)
+
+      doc = LazyHTML.from_fragment(html)
+
+      for kind <- ["setup", "running"] do
+        text = doc |> LazyHTML.query("#aws-ses-policy-#{kind}-json") |> LazyHTML.text()
+        assert text =~ "arn:aws:sqs:eu-north-1:*:given-email-queue", kind
+        assert text =~ "arn:aws:sqs:eu-north-1:*:given-email-dlq", kind
+      end
+    end
+
     test "the script is shown as text: markup in it is escaped" do
       html = render_ses(region: "eu-north-1", script: "<script>alert(1)</script>")
 
@@ -430,7 +466,7 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUIInstructionsTest do
         )
 
       refute html =~ "aws-ses-cloudshell"
-      refute html =~ ~s(role="tab")
+      refute html =~ ~s(type="radio")
     end
   end
 

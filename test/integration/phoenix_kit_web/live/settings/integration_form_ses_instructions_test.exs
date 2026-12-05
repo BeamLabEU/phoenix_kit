@@ -70,18 +70,40 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesInstructionsTest do
     |> Enum.sort()
   end
 
+  describe "the form fields" do
+    test "the Region select comes before the key and the secret", %{conn: conn} do
+      view = open_new(conn)
+
+      assert attribute_of(
+               view,
+               "#field-access_key, #field-secret_key, #field-aws_region",
+               "id"
+             ) == ["field-aws_region", "field-access_key", "field-secret_key"]
+    end
+  end
+
   describe "the tabs" do
     test "a new connection: CloudShell first, the temporary admin key second, by hand third",
          %{conn: conn} do
       view = open_new(conn)
 
-      assert attribute_of(view, "#{@panel} [role=tab]", "aria-label") == [
+      assert attribute_of(view, "#{@panel} input[type=radio]", "aria-label") == [
                "CloudShell script (recommended)",
                "Temporary admin key",
                "By hand in the console"
              ]
 
       assert has_element?(view, "#{@panel} [role=tablist]")
+
+      # The radios keep their own role (and so their checked state); the panels
+      # are named by their radio.
+      refute has_element?(view, "#{@panel} input[role]")
+
+      assert attribute_of(view, "#{@panel} [role=tabpanel]", "aria-labelledby") == [
+               "integration-setup-instructions-0-way-cloudshell",
+               "integration-setup-instructions-0-way-admin_provision",
+               "integration-setup-instructions-0-way-by_hand"
+             ]
 
       for way <- ["cloudshell", "admin_provision", "by_hand"] do
         assert has_element?(

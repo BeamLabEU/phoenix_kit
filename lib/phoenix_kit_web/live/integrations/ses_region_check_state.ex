@@ -19,7 +19,8 @@ defmodule PhoenixKitWeb.Live.Integrations.SESRegionCheckState do
       every other re-render, see `SESRegionCheck.credential_attrs/5`) become new
       elements and show the saved state.
     * `:region_probe_ready_at` - monotonic milliseconds before which no new check
-      starts (30 seconds after one finished: it makes about 35 calls).
+      starts (30 seconds after one finished: it makes 65 requests, one to STS and two
+      to each of the 32 regions).
 
   The check uses the key typed in the form, which reaches the server only when
   the button is pressed. In an edit form a blank secret means the saved one, but
@@ -88,7 +89,7 @@ defmodule PhoenixKitWeb.Live.Integrations.SESRegionCheckState do
 
   @doc """
   The region select changed. Only `aws_region` is read from `params`: the event
-  carries the whole form, secret included, and nothing else of it is kept.
+  may carry the whole form, secret included, and nothing else of it is kept.
 
   A malformed region is refused and the choice stays as it was. The choice of
   the empty prompt, and of the connection's own saved region (which may be one
@@ -148,6 +149,7 @@ defmodule PhoenixKitWeb.Live.Integrations.SESRegionCheckState do
   @doc "Takes the result of the `:probe_regions` async task."
   @spec finished(socket(), {:ok, term()} | {:exit, term()}) :: socket()
   def finished(socket, {:ok, {:ok, results}}) when is_list(results) do
+    results = SESRegionCheck.compact_results(results)
     {socket, auto_selected} = auto_select(socket, results)
 
     socket

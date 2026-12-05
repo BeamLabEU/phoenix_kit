@@ -199,7 +199,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
     test "is the second of three, between CloudShell and by hand", %{conn: conn} do
       view = open_new(conn)
 
-      assert attribute_of(view, "#{@panel} [role=tab]", "aria-label") == [
+      assert attribute_of(view, "#{@panel} input[type=radio]", "aria-label") == [
                "CloudShell script (recommended)",
                "Temporary admin key",
                "By hand in the console"
