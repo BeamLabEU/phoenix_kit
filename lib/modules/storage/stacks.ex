@@ -39,6 +39,7 @@ defmodule PhoenixKit.Modules.Storage.Stacks do
           | :not_stackable
           | :mixed_libraries
           | :forbidden
+          | :bad_order
           | Ecto.Changeset.t()
 
   @doc "The fewest files a stack has."
@@ -217,6 +218,51 @@ defmodule PhoenixKit.Modules.Storage.Stacks do
       end
     end)
     |> announce()
+  end
+
+  @doc """
+  Puts a stack's files in the order of `file_uuids`; the first is the cover. The list may
+  leave files out (ones the person does not see, trashed ones): they keep their order and
+  go after the listed ones. Every uuid listed must be a file of this stack, once.
+
+  Returns `{:ok, stack}`, or `{:error, reason}`: `:not_found` (no such stack),
+  `:bad_order` (a uuid not in the stack, or one given twice), `:forbidden`.
+  """
+  @spec reorder(String.t(), [String.t()], Scope.t() | nil) ::
+          {:ok, FileStack.t()} | {:error, reason()}
+  def reorder(stack_uuid, file_uuids, scope) when is_list(file_uuids) do
+    repo().transaction(fn ->
+      with %FileStack{} <- get(stack_uuid) || {:error, :not_found},
+           files = members_for_update(stack_uuid),
+           :ok <- check_edit(files, scope),
+           {:ok, ordered} <- new_order(files, Enum.map(file_uuids, &to_string/1)) do
+        ordered
+        |> Enum.with_index(1)
+        |> Enum.reject(fn {file, position} -> file.stack_position == position end)
+        |> Enum.each(fn {file, position} ->
+          from(f in StorageFile, where: f.uuid == ^file.uuid)
+          |> repo().update_all(set: [stack_position: position])
+        end)
+
+        {touch(stack_uuid), Enum.map(files, & &1.uuid)}
+      else
+        {:error, reason} -> repo().rollback(reason)
+      end
+    end)
+    |> announce()
+  end
+
+  defp new_order(files, uuids) do
+    by_uuid = Map.new(files, &{to_string(&1.uuid), &1})
+
+    if uuids != [] and length(Enum.uniq(uuids)) == length(uuids) and
+         Enum.all?(uuids, &Map.has_key?(by_uuid, &1)) do
+      listed = Enum.map(uuids, &by_uuid[&1])
+      rest = Enum.reject(files, &(to_string(&1.uuid) in uuids))
+      {:ok, listed ++ rest}
+    else
+      {:error, :bad_order}
+    end
   end
 
   @doc """

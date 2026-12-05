@@ -265,6 +265,32 @@ defmodule PhoenixKit.Modules.Storage.StacksTest do
       assert order_of(ctx.stack) == ["p3.jpg", "p1.jpg", "p2.jpg"]
     end
 
+    test "reordering puts the files in the order given; a short list keeps the rest after", ctx do
+      [p1, p2, p3] = ctx.files
+
+      assert {:ok, %FileStack{}} =
+               Stacks.reorder(ctx.stack.uuid, [p2.uuid, p3.uuid, p1.uuid], scope(ctx.owner))
+
+      assert order_of(ctx.stack) == ["p2.jpg", "p3.jpg", "p1.jpg"]
+      assert_receive {:phoenix_kit_files_changed, uuids}
+      assert length(uuids) == 3
+
+      assert {:ok, _} = Stacks.reorder(ctx.stack.uuid, [p1.uuid], scope(ctx.owner))
+      assert order_of(ctx.stack) == ["p1.jpg", "p2.jpg", "p3.jpg"]
+
+      for bad <- [[p1.uuid, p1.uuid], [Ecto.UUID.generate()], []] do
+        assert {:error, :bad_order} = Stacks.reorder(ctx.stack.uuid, bad, scope(ctx.owner))
+      end
+
+      assert {:error, :forbidden} =
+               Stacks.reorder(ctx.stack.uuid, [p3.uuid], scope(user!(nil)))
+
+      assert {:error, :not_found} =
+               Stacks.reorder(Ecto.UUID.generate(), [p3.uuid], scope(ctx.owner))
+
+      assert order_of(ctx.stack) == ["p1.jpg", "p2.jpg", "p3.jpg"]
+    end
+
     test "unstacking leaves the files where they are and forgets the text", ctx do
       assert {:ok, uuids} = Stacks.unstack(ctx.stack.uuid, scope(ctx.owner))
       assert length(uuids) == 3

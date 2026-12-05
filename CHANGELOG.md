@@ -82,6 +82,12 @@ libraries on their own; their requirements are open to the end of 0.x. A link to
 - **The bucket pages follow running jobs.** The Buckets tab of Media settings and a bucket's own
   page read their totals and contents again while a storage job runs (debounced) and every 30
   seconds otherwise.
+- **A stack's files can be put in any order.** `Stacks.reorder/3` takes the stack and its file
+  uuids in the new order; the first becomes the cover. Files the list leaves out (ones the caller
+  does not see, trashed ones) keep their order after the listed ones. It checks that the caller may
+  edit every file of the stack, refuses a uuid that is not in the stack or one given twice
+  (`:bad_order`), and announces the change on `phoenix_kit:media:file_changes` like the other
+  stack functions.
 
 ### Changed
 
