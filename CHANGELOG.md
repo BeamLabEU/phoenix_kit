@@ -1,9 +1,9 @@
 ## 3.11.0 - 2026-12-05
 
-No migration. On upgrade: publish or update `phoenix_kit_emails` to the release that sends its
-SQS polling through `PhoenixKit.AWS.Request` (BeamLabEU/phoenix_kit_emails#64) together with this
-one, because an SES connection can now be saved in regions where ExAws has no SQS endpoint and an
-older emails poller raises there. `mix deps.update leaf fresco etcher tessera` now moves those
+No migration. On upgrade: update `phoenix_kit_emails` to 0.10.2 or later together with this
+release (`mix deps.update phoenix_kit phoenix_kit_emails`). It sends its SQS polling through
+`PhoenixKit.AWS.Request`, and an SES connection can now be saved in regions where ExAws has no SQS
+endpoint, where an older emails poller raises. `mix deps.update leaf fresco etcher tessera` now moves those
 libraries on their own; their requirements are open to the end of 0.x. A link to
 `/admin/settings` now opens the Settings overview, not General.
 

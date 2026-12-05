@@ -98,3 +98,10 @@ lock or a generation counter for an event this rare.
   but unpublished (Hex has 0.10.1). It reaches core's `AWS.Request` by feature detection, so it can
   ship first. Publish it before, or together with, this release: core now lets an SES connection
   be saved in regions where ExAws has no SQS endpoint, and the released poller raises there.
+
+  **Done:** `phoenix_kit_emails` 0.10.2 was published on 2026-12-05 with #64. It requires core
+  `>= 3.10.0 and < 4.0.0` and reaches `PhoenixKit.AWS.Request` by feature detection
+  (`Code.ensure_loaded?` + `function_exported?(…, :config, 2)`), falling back to
+  `ExAws.request/2` on 3.10.0. The core functions it calls (`config/2`, `configured_region/2`,
+  `PhoenixKit.AWS.Region.valid?/1`) are public in 3.11.0, and all five call sites are SQS
+  operations, a service `config/2` accepts. The CHANGELOG's upgrade note names 0.10.2.
