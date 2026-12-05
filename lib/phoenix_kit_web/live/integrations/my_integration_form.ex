@@ -244,7 +244,7 @@ defmodule PhoenixKitWeb.Live.Integrations.MyIntegrationForm do
       else: {:noreply, socket}
   end
 
-  # The Amazon SES region select (its own `phx-change`). The event carries the
+  # The Amazon SES region select (its own `phx-change`). The event may carry the
   # whole form, the secret included: only `aws_region` is read.
   def handle_event("aws_region_changed", params, socket) do
     if socket.assigns.selected_provider == "aws_ses",

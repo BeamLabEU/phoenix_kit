@@ -123,6 +123,56 @@ defmodule PhoenixKit.AWS.SESRegionProbeTest do
       refute_received {:aws_http, _, _, _, _}
     end
 
+    test "a rejected signature at STS is asked once more before the key is called bad" do
+      bad_signature =
+        {403,
+         "<ErrorResponse><Error><Type>Sender</Type><Code>SignatureDoesNotMatch</Code><Message>x</Message></Error></ErrorResponse>"}
+
+      sts_calls = :counters.new(1, [])
+
+      # AWS answers a correct request with a rejected signature for a moment
+      # after a wrong secret was tried: the first STS call fails, the second works.
+      AwsHttpRecorder.install(fn {_method, url, _headers, _body} = request ->
+        if url =~ "://sts." and :counters.get(sts_calls, 1) == 0 do
+          :counters.add(sts_calls, 1, 1)
+          bad_signature
+        else
+          SESCanned.answer(request, fn _region -> :production end)
+        end
+      end)
+
+      assert {:ok, results} = SESRegionProbe.run(@keys, signature_retry_ms: 0)
+      assert length(results) == length(SESRegions.codes())
+      assert :counters.get(sts_calls, 1) == 1
+    end
+
+    test "a signature rejected twice is a bad key, after exactly two STS calls" do
+      AwsHttpRecorder.install(fn {_method, url, _headers, _body} ->
+        assert url =~ "://sts.us-east-1.amazonaws.com"
+
+        {403,
+         "<ErrorResponse><Error><Type>Sender</Type><Code>SignatureDoesNotMatch</Code><Message>x</Message></Error></ErrorResponse>"}
+      end)
+
+      assert {:error, :invalid_credentials} = SESRegionProbe.run(@keys, signature_retry_ms: 0)
+
+      assert_received {:aws_http, :post, "https://sts.us-east-1.amazonaws.com" <> _, _, _}
+      assert_received {:aws_http, :post, "https://sts.us-east-1.amazonaws.com" <> _, _, _}
+      refute_received {:aws_http, _, _, _, _}
+    end
+
+    test "an unknown key ID is not asked twice" do
+      AwsHttpRecorder.install(fn _request ->
+        {403,
+         "<ErrorResponse><Error><Type>Sender</Type><Code>InvalidClientTokenId</Code><Message>x</Message></Error></ErrorResponse>"}
+      end)
+
+      assert {:error, :invalid_credentials} = SESRegionProbe.run(@keys, signature_retry_ms: 0)
+
+      assert_received {:aws_http, :post, "https://sts.us-east-1.amazonaws.com" <> _, _, _}
+      refute_received {:aws_http, _, _, _, _}
+    end
+
     test "STS failing for another reason is unavailable, not a verdict on the key" do
       AwsHttpRecorder.install(fn _request -> {500, "<Error/>"} end)
       assert {:error, :unavailable} = SESRegionProbe.run(@keys)

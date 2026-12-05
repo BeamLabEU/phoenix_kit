@@ -25,6 +25,31 @@ defmodule PhoenixKitWeb.Components.Core.SESRegionCheck do
   alias PhoenixKit.AWS.SESRegions
   alias PhoenixKit.Utils.Number
 
+  # How many verified domains a region's row names; the rest is a count.
+  @shown_identities 3
+
+  @doc """
+  The results of a check, cut down to what the page shows of them: the first
+  few verified identities of each region and their total (`verified_count`).
+  An account can hold thousands of identities per region, and the result lives
+  in the form's assigns. Whether a region has any stays readable from the list.
+  """
+  @spec compact_results([SESRegionProbe.result()]) :: [map()]
+  def compact_results(results), do: Enum.map(results, &compact_result/1)
+
+  defp compact_result(%{account: %{verified: verified} = account} = result)
+       when is_list(verified) do
+    account =
+      Map.merge(account, %{
+        verified: Enum.take(verified, @shown_identities),
+        verified_count: length(verified)
+      })
+
+    %{result | account: account}
+  end
+
+  defp compact_result(result), do: result
+
   @doc """
   The field to render for `field` of `provider`.
 
@@ -160,10 +185,10 @@ defmodule PhoenixKitWeb.Components.Core.SESRegionCheck do
   defp status_text(:denied), do: gettext("Access denied")
   defp status_text(:no_answer), do: gettext("No answer")
 
-  defp domains_label(%{account: %{verified: [_ | _] = verified}}) do
-    shown = Enum.take(verified, 3)
+  defp domains_label(%{account: %{verified: [_ | _] = verified} = account}) do
+    shown = Enum.take(verified, @shown_identities)
 
-    case length(verified) - length(shown) do
+    case Map.get(account, :verified_count, length(verified)) - length(shown) do
       0 -> Enum.join(shown, ", ")
       more -> Enum.join(shown, ", ") <> " " <> ngettext("+%{count} more", "+%{count} more", more)
     end

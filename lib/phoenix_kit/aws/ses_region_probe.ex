@@ -38,6 +38,12 @@ defmodule PhoenixKit.AWS.SESRegionProbe do
   @max_concurrency 8
   @timeout 8_000
 
+  # AWS may answer a correct request with `SignatureDoesNotMatch` for a moment
+  # after it rejected a bad signature from the same key (see
+  # `Validators.request_send_quota/3`), which is the "fix the secret and press
+  # again" flow. One more try, after this wait, before calling the key bad.
+  @signature_retry_ms 1_000
+
   @retries [max_attempts: 2, base_backoff_in_ms: 10, max_backoff_in_ms: 1_000]
   @http_opts [recv_timeout: 5_000, connect_timeout: 5_000]
 
@@ -55,14 +61,17 @@ defmodule PhoenixKit.AWS.SESRegionProbe do
   Answers `{:error, :invalid_credentials}` when AWS rejects the key,
   `{:error, :unavailable}` when STS could not be asked or did not answer.
 
-  Option `:timeout` is the time each region gets, in milliseconds.
+  Options: `:timeout` is the time each region gets, and `:signature_retry_ms`
+  the wait before STS is asked again after a rejected signature, both in
+  milliseconds.
   """
   @spec run(KeyPair.t(), keyword()) ::
           {:ok, [result()]} | {:error, :invalid_credentials | :unavailable}
   def run(%KeyPair{} = keys, opts \\ []) do
     timeout = Keyword.get(opts, :timeout, @timeout)
+    signature_retry = Keyword.get(opts, :signature_retry_ms, @signature_retry_ms)
 
-    with :ok <- verify_key(keys) do
+    with :ok <- verify_key(keys, signature_retry) do
       results =
         SESRegions.codes()
         |> Task.async_stream(&probe_region(keys, &1),
@@ -101,10 +110,28 @@ defmodule PhoenixKit.AWS.SESRegionProbe do
 
   defp paused?(_account), do: false
 
-  defp verify_key(keys) do
+  defp verify_key(keys, signature_retry) do
     opts =
       KeyPair.to_opts(keys) ++ [region: "us-east-1", retries: @retries, http_opts: @http_opts]
 
+    case request(STS.get_caller_identity(), opts) do
+      {:ok, _response} ->
+        :ok
+
+      {:error, :bad_signature} ->
+        Process.sleep(signature_retry)
+        confirm_key(opts)
+
+      {:error, :invalid_token} ->
+        {:error, :invalid_credentials}
+
+      {:error, _other} ->
+        {:error, :unavailable}
+    end
+  end
+
+  # The second STS call: a bad signature twice is a bad key.
+  defp confirm_key(opts) do
     case request(STS.get_caller_identity(), opts) do
       {:ok, _response} ->
         :ok
