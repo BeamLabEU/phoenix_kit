@@ -373,11 +373,11 @@
       
       <div class="flex flex-col gap-3 w-full ">
   <div class="relative w-full" data-theme-dropdown>
-    <details class="dropdown dropdown-end dropdown-bottom" id="admin-theme-dropdown">
+    <details class="dropdown dropdown-end dropdown-bottom" id="admin-theme-dropdown" phx-click-away="[[&quot;remove_attr&quot;,{&quot;to&quot;:&quot;#admin-theme-dropdown&quot;,&quot;attr&quot;:&quot;open&quot;}]]">
       <summary class="btn btn-sm btn-ghost btn-circle">
         <span class="hero-swatch w-5 h-5"></span>
       </summary>
-      <ul class="dropdown-content w-72 min-w-0 rounded-box border border-base-200 bg-base-100 p-2 shadow-xl z-[60] mt-2 max-h-[80vh] overflow-y-auto overflow-x-hidden list-none space-y-1" tabindex="0" phx-click-away="[[&quot;remove_attr&quot;,{&quot;to&quot;:&quot;#admin-theme-dropdown&quot;,&quot;attr&quot;:&quot;open&quot;}]]">
+      <ul class="dropdown-content w-72 min-w-0 rounded-box border border-base-200 bg-base-100 p-2 shadow-xl z-[60] mt-2 max-h-[80vh] overflow-y-auto overflow-x-hidden list-none space-y-1" tabindex="0">
         
           <li class="w-full">
             <button type="button" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;system&quot;}}]]" data-phx-theme="system" data-tip="system" data-theme-target="system" data-theme-role="dropdown-option" role="option" aria-pressed="false" class="w-full group flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition hover:bg-base-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer">

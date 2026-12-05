@@ -235,14 +235,21 @@ defmodule PhoenixKitWeb.Components.Core.ThemeController do
     ~H"""
     <div class={["flex flex-col gap-3 w-full", @class]} {@rest}>
       <div class="relative w-full" data-theme-dropdown>
-        <details class="dropdown dropdown-end dropdown-bottom" id={@id}>
+        <%!-- Click-away on the <details>, not on its list: a click on the
+             <summary> is inside, so the summary's own toggle closes the menu.
+             On the list it counted as "away", click-away removed `open`, and
+             the native toggle opened it again. --%>
+        <details
+          class="dropdown dropdown-end dropdown-bottom"
+          id={@id}
+          phx-click-away={JS.remove_attribute("open", to: "##{@id}")}
+        >
           <summary class="btn btn-sm btn-ghost btn-circle">
             <.icon name="hero-swatch" class="w-5 h-5" />
           </summary>
           <ul
             class="dropdown-content w-72 min-w-0 rounded-box border border-base-200 bg-base-100 p-2 shadow-xl z-[60] mt-2 max-h-[80vh] overflow-y-auto overflow-x-hidden list-none space-y-1"
             tabindex="0"
-            phx-click-away={JS.remove_attribute("open", to: "##{@id}")}
           >
             <%= for theme <- @dropdown_themes do %>
               <li class="w-full">

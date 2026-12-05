@@ -173,6 +173,27 @@ defmodule PhoenixKitWeb.Components.Core.ThemeControllerTest do
     end
   end
 
+  describe "the dropdown closes on a second click of its button" do
+    test "click-away is bound to the <details>, so a click on its <summary> is not away" do
+      # Bound to the <ul> it was: the click on <summary> counted as "away",
+      # click-away removed `open`, and the summary's native toggle opened it
+      # again — a second click on the button never closed the menu.
+      doc =
+        ["phoenix-light", "nord", "dracula"]
+        |> render_picker()
+        |> LazyHTML.from_fragment()
+
+      details = LazyHTML.query(doc, "details#t")
+      assert [away] = LazyHTML.attribute(details, "phx-click-away")
+      assert away =~ "remove_attr"
+      assert away =~ "open"
+
+      assert LazyHTML.attribute(LazyHTML.query(doc, "details#t > ul"), "phx-click-away") == []
+      # The native toggle still opens and closes it (mouse, Enter, Space).
+      assert LazyHTML.query(doc, "details#t > summary") |> Enum.count() == 1
+    end
+  end
+
   describe "mode: :inline" do
     defp render_inline(themes) do
       render_component(&ThemeController.theme_controller/1,
