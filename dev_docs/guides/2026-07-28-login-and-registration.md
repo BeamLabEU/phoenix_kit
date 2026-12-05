@@ -230,6 +230,17 @@ own `?request=` address. The query string is not in `Plug.Logger`'s or
 `Phoenix.Logger`'s request line, but the debug-level `Parameters:` line of a
 mount shows it, as it already shows the address of a login POST.
 
+Once read, the address leaves the address bar: each of the four pages calls
+`EmailCarry.drop_from_address/1` in its mount, a `handle_params` hook that on
+the connected mount patches the page to the same URL without `email`
+(`push_patch` with `replace: true`), so it does not stay in the browser's
+history, its address-bar suggestions or a later link's `Referer`. Nothing
+happens on the dead render (a patch there is a redirect that would lose the
+address). What this cannot undo: the first request already went out with the
+address in its URL, so a reverse proxy, CDN or load balancer that logs whole
+URLs with query strings has it, and a page used without JavaScript keeps it in
+the address bar.
+
 ### A signed-in visitor on a sign-in page
 
 Every sign-in page (log-in, magic-link request, register, magic-link

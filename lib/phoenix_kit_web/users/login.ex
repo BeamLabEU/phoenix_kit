@@ -88,7 +88,7 @@ defmodule PhoenixKitWeb.Users.Login do
             hreflang_links: seo.hreflang_links
           )
 
-        {:ok, socket, temporary_assigns: [form: form]}
+        {:ok, EmailCarry.drop_from_address(socket), temporary_assigns: [form: form]}
     end
   end
 

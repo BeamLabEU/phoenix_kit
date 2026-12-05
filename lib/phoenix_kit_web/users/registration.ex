@@ -131,6 +131,7 @@ defmodule PhoenixKitWeb.Users.Registration do
         |> assign(remember_me_available: WebAuth.remember_me_enabled?())
         |> assign(remember_me: WebAuth.remember_me_default?())
         |> assign_form(changeset)
+        |> EmailCarry.drop_from_address()
 
       {:ok, socket, temporary_assigns: [form: nil]}
     else

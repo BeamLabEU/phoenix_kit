@@ -132,6 +132,7 @@ defmodule PhoenixKitWeb.Users.MagicLink do
      # Connect info is readable during mount and nowhere else, so the address
      # the per-IP bucket needs at submit time has to be captured here.
      |> assign(:ip_address, IpAddress.client_address_from_socket(socket))
+     |> EmailCarry.drop_from_address()
      |> resume_request(params)}
   end
 

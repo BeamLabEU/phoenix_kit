@@ -252,4 +252,58 @@ defmodule PhoenixKitWeb.Users.EmailCarryTest do
       assert query(href(view, "#register-magic-link")) == %{}
     end
   end
+
+  describe "the address leaves the address bar once read" do
+    for {page, field} <- [
+          {"/users/log-in", "#user_email_or_username"},
+          {"/users/magic-link", "#magic_link_email"},
+          {"/users/register", "#user_email"},
+          {"/users/register/magic-link", "#email"}
+        ] do
+      test "#{page} patches ?email= away, keeping the rest and the filled field", %{conn: conn} do
+        path = Routes.path(unquote(page))
+
+        with_email = path <> "?email=max%40example.com&return_to=%2Fshop"
+        {:ok, view, html} = live(conn, with_email)
+        assert field_value(html, unquote(field)) == "max@example.com"
+
+        # The connected mount patches the address in its join reply, which
+        # the test client applies without telling the test; the same
+        # `handle_params` hook runs on a patch, where it can be observed.
+        render_patch(view, with_email)
+        assert_patch(view, path <> "?return_to=%2Fshop")
+        assert field_value(render(view), unquote(field)) == "max@example.com"
+      end
+    end
+
+    test "with nothing else in the query the bare path stays", %{conn: conn} do
+      path = Routes.path("/users/log-in")
+      {:ok, view, _html} = live(conn, path)
+      render_patch(view, path <> "?email=max%40example.com")
+      assert_patch(view, path)
+    end
+
+    test "email[]= is taken away too (no patch loop)", %{conn: conn} do
+      path = Routes.path("/users/magic-link")
+      {:ok, view, _html} = live(conn, path)
+      render_patch(view, path <> "?email[]=a@b.co&return_to=%2Fshop")
+      assert_patch(view, path <> "?return_to=%2Fshop")
+    end
+
+    test "a page without ?email= is not patched", %{conn: conn} do
+      path = Routes.path("/users/log-in")
+      {:ok, view, _html} = live(conn, path)
+      render_patch(view, path <> "?return_to=%2Fshop")
+      # The test's own patch, and nothing after it.
+      assert_patch(view, path <> "?return_to=%2Fshop")
+      refute_patched(view)
+    end
+
+    test "the dead render keeps the parameter (no redirect before the field is filled)",
+         %{conn: conn} do
+      conn = get(conn, Routes.path("/users/log-in") <> "?email=max%40example.com")
+      html = html_response(conn, 200)
+      assert field_value(html, "#user_email_or_username") == "max@example.com"
+    end
+  end
 end

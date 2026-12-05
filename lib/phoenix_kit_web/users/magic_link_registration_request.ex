@@ -56,7 +56,8 @@ defmodule PhoenixKitWeb.Users.MagicLinkRegistrationRequest do
            |> assign(:error_message, nil)
            |> assign(:loading, false)
            |> assign(:canonical_url, seo.canonical_url)
-           |> assign(:hreflang_links, seo.hreflang_links)}
+           |> assign(:hreflang_links, seo.hreflang_links)
+           |> EmailCarry.drop_from_address()}
         else
           socket =
             socket

@@ -20,6 +20,15 @@ defmodule PhoenixKitWeb.Users.EmailCarry do
   logs the method and the path only, so it does not reach the request log.
   It is never put into the magic-link page's own `?request=` address, which
   deliberately leaves the address out.
+
+  Once the page has read it, the address leaves the address bar
+  (`drop_from_address/1`): as soon as the LiveView connects it patches its own
+  URL without `email`, replacing the history entry, so the address does not
+  stay in the browser's history, its address-bar suggestions, or the
+  `Referer` of a later link. The first request has already gone out with it,
+  so a proxy or CDN in front of the site that logs whole URLs (query strings
+  included) still has it; a page rendered without JavaScript keeps it in the
+  address bar.
   """
 
   alias PhoenixKit.Utils.Routes
@@ -71,6 +80,45 @@ defmodule PhoenixKitWeb.Users.EmailCarry do
       query -> Routes.path(url_path) <> "?" <> URI.encode_query(query)
     end
   end
+
+  @doc """
+  Removes `?email=` from the page's address once it has been read: attaches a
+  `handle_params` hook that, on the connected mount, patches the page to the
+  same URL without the parameter (`push_patch` with `replace: true`, so the
+  history entry is rewritten, not added). Nothing on the dead render: a patch
+  there would be a redirect, a second request that loses the address before
+  the field is filled. Call it from the `mount/3` that reads `from_param/1`.
+  """
+  @spec drop_from_address(Phoenix.LiveView.Socket.t()) :: Phoenix.LiveView.Socket.t()
+  def drop_from_address(socket) do
+    if Phoenix.LiveView.connected?(socket) do
+      Phoenix.LiveView.attach_hook(socket, :pk_email_carry_drop, :handle_params, &drop_hook/3)
+    else
+      socket
+    end
+  end
+
+  defp drop_hook(%{@param => _} = _params, uri, socket) do
+    %URI{path: path, query: query} = URI.parse(uri)
+
+    rest =
+      (query || "")
+      |> URI.query_decoder()
+      # `email[]=` and `email[x]=` arrive as the same parameter.
+      |> Enum.reject(fn {key, _value} ->
+        key == @param or String.starts_with?(key, @param <> "[")
+      end)
+
+    to =
+      case rest do
+        [] -> path
+        rest -> path <> "?" <> URI.encode_query(rest)
+      end
+
+    {:cont, Phoenix.LiveView.push_patch(socket, to: to, replace: true)}
+  end
+
+  defp drop_hook(_params, _uri, socket), do: {:cont, socket}
 
   defp email?(value) do
     String.length(value) <= @max_length and String.valid?(value) and
