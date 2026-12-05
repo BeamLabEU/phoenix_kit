@@ -15,7 +15,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
       validation_note_style: 1,
       connection_usage: 1,
       integration_error: 1,
-      aws_ses_policies: 1
+      setup_instructions: 1
     ]
 
   import PhoenixKitWeb.Components.Core.SESRegionCheck,
@@ -42,6 +42,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
   alias PhoenixKitWeb.Actor
   alias PhoenixKitWeb.Components.Core.IntegrationsUI
   alias PhoenixKitWeb.Live.Integrations.SESRegionCheckState
+  alias PhoenixKitWeb.Live.Integrations.SESSetupScriptState
 
   @impl true
   def mount(_params, _session, socket) do
@@ -72,6 +73,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
       |> assign(:site_bot, false)
       |> assign(:site_bot_webhook, false)
       |> SESRegionCheckState.init(%{})
+      |> SESSetupScriptState.init()
 
     {:ok, socket}
   end
@@ -93,6 +95,12 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
     socket = assign(socket, redirect_uri: redirect_uri, url_path: URI.parse(url).path)
     socket = apply_action(socket, socket.assigns.live_action, params)
     {:noreply, socket}
+  end
+
+  defp region_changed(socket, params) do
+    socket
+    |> SESRegionCheckState.region_changed(params)
+    |> SESSetupScriptState.remember_connection_name(params)
   end
 
   defp apply_action(socket, :new, params) do
@@ -127,6 +135,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
     |> assign(:data, %{})
     |> assign(:form_values, Map.take(params, ["source_bucket_uuid"]))
     |> SESRegionCheckState.init(%{})
+    |> SESSetupScriptState.init()
   end
 
   defp apply_action(socket, :edit, %{"uuid" => uuid} = params) do
@@ -157,6 +166,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
           # that Create patches to.
           |> assign(:form_values, IntegrationsUI.source_prefill(data, params))
           |> SESRegionCheckState.init(data)
+          |> SESSetupScriptState.init()
 
         # Handle OAuth callback (code in query params).
         # Only process during live WebSocket connection — during dead
@@ -377,7 +387,22 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
   # whole form, the secret included: only `aws_region` is read.
   def handle_event("aws_region_changed", params, socket) do
     if socket.assigns.selected_provider == "aws_ses",
-      do: {:noreply, SESRegionCheckState.region_changed(socket, params)},
+      do: {:noreply, region_changed(socket, params)},
+      else: {:noreply, socket}
+  end
+
+  # The connection name input lost focus (`phx-blur` of a new Amazon SES form): its
+  # own value only, for the proposed IAM user name.
+  def handle_event("ses_connection_name_blurred", params, socket) do
+    if socket.assigns.selected_provider == "aws_ses",
+      do: {:noreply, SESSetupScriptState.connection_name_blurred(socket, params)},
+      else: {:noreply, socket}
+  end
+
+  # The IAM user name input of the CloudShell script (its own `phx-change`).
+  def handle_event("ses_user_name_changed", params, socket) do
+    if socket.assigns.selected_provider == "aws_ses",
+      do: {:noreply, SESSetupScriptState.user_name_changed(socket, params)},
       else: {:noreply, socket}
   end
 
@@ -892,32 +917,6 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
 
       "http://localhost:4000#{path}"
     end
-  end
-
-  # Simple inline markdown: **bold**, [links](url), `code`, and {variables}
-  defp render_markdown_inline(text, vars) do
-    text
-    |> replace_vars(vars)
-    |> String.replace(~r/`(.+?)`/, "<code class=\"bg-base-300 px-1 rounded text-xs\">\\1</code>")
-    |> String.replace(~r/\*\*(.+?)\*\*/, "<strong>\\1</strong>")
-    |> String.replace(~r/\[(.+?)\]\((.+?)\)/, "<a href=\"\\2\" target=\"_blank\">\\1</a>")
-  end
-
-  defp replace_vars(text, vars) do
-    Enum.reduce(vars, text, fn {key, value}, acc ->
-      # `to_string/1` guards against non-binary `value` reaching
-      # `safe_to_string/1`, which would crash. Current callers pass
-      # strings only (`%{"redirect_uri" => ...}`), but a future
-      # caller stuffing an integer port or atom in shouldn't 500
-      # the instructions panel.
-      escaped =
-        (value || "")
-        |> to_string()
-        |> Phoenix.HTML.html_escape()
-        |> Phoenix.HTML.safe_to_string()
-
-      String.replace(acc, "{#{key}}", escaped)
-    end)
   end
 
   defp has_setup_credentials?(data, provider) do

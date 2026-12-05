@@ -180,13 +180,31 @@ defmodule PhoenixKit.Integrations.Providers do
   only there: a step the other form cannot carry out reads as a promise it
   breaks (the website Telegram form used to say "send /start, then press
   Test", which links nothing there).
+
+  A section may carry `:ways` instead of `:steps`: the different routes to the
+  same result, shown as tabs. A way is `%{key, title, scopes, steps, policies,
+  note, component}` (all but `key` and `title` optional) and is kept or dropped
+  by its own `:scopes` like a section; a section left with no way is dropped.
+  `:component` names a part the instructions component renders itself.
   """
   @spec instructions_for(map(), :system | :personal) :: [map()]
   def instructions_for(provider, scope) when scope in [:system, :personal] do
     provider
     |> Map.get(:instructions, [])
-    |> Enum.filter(&(scope in (Map.get(&1, :scopes) || [:system, :personal])))
+    |> Enum.filter(&in_scope?(&1, scope))
+    |> Enum.flat_map(&keep_ways(&1, scope))
   end
+
+  defp in_scope?(entry, scope), do: scope in (Map.get(entry, :scopes) || [:system, :personal])
+
+  defp keep_ways(%{ways: ways} = section, scope) when is_list(ways) do
+    case Enum.filter(ways, &in_scope?(&1, scope)) do
+      [] -> []
+      kept -> [%{section | ways: kept}]
+    end
+  end
+
+  defp keep_ways(section, _scope), do: [section]
 
   @doc """
   Returns all providers (built-in + external) that declare the given capability.
@@ -1126,6 +1144,20 @@ defmodule PhoenixKit.Integrations.Providers do
       # PhoenixKit.Integrations.Validators.
       validation: %{strategy: :aws_ses},
       setup_fields: [
+        # A choice, never a guess: the forms fill `options` (the SES regions, plus
+        # the saved one) and move `aws_region_changed` when it changes, so the
+        # setup instructions follow the region.
+        %{
+          key: "aws_region",
+          label: gettext("Region"),
+          type: :select,
+          required: true,
+          placeholder: nil,
+          help: nil,
+          prompt: gettext("Choose a region"),
+          on_change: "aws_region_changed",
+          options: nil
+        },
         # Field key is `access_key`, NOT `access_key_id` — the human-facing
         # label still says "Access Key ID". The credential-detection gate
         # (`has_credentials?/1` in integrations.ex) now requires EVERY field a
@@ -1148,73 +1180,85 @@ defmodule PhoenixKit.Integrations.Providers do
           placeholder: "...",
           help: nil,
           options: nil
-        },
-        # A choice, never a guess: the forms fill `options` (the SES regions, plus
-        # the saved one) and move `aws_region_changed` when it changes, so the
-        # setup instructions follow the region.
-        %{
-          key: "aws_region",
-          label: gettext("Region"),
-          type: :select,
-          required: true,
-          placeholder: nil,
-          help: nil,
-          prompt: gettext("Choose a region"),
-          on_change: "aws_region_changed",
-          options: nil
         }
       ],
       capabilities: [:email_send],
       instructions: [
-        # The policies themselves are not written here: the form renders them
-        # from `PhoenixKit.AWS.IamPolicy` (`:policies` below), with this
-        # site's resource names and the connection's region filled in.
+        # Three routes to a key, as tabs: the script that does it in CloudShell, a
+        # form where the owner hands over a temporary admin key (system scope,
+        # not built yet) and the console by hand. The policies are not written
+        # here: the page renders them from `PhoenixKit.AWS.IamPolicy`
+        # (`:policies`, and the script's `:component`), with this site's
+        # resource names and the connection's region filled in. The links use
+        # `{console_host}` and `{region_query}`, which the page fills in only for
+        # a valid region.
         %{
-          scopes: [:system],
-          title: gettext("Create an IAM user with the setup policy"),
-          policies: [:setup, :running],
-          steps: [
-            {gettext(
-               "In the [IAM console](https://console.aws.amazon.com/iam/home#/users) create a user without console access and add the **setup policy** below to it as an inline policy (Permissions → Add permissions → Create inline policy → JSON)"
-             ), nil},
-            {gettext(
-               "Create an access key for that user (Security credentials → Create access key) and paste the ID and secret above"
-             ), nil},
-            {gettext(
-               "Delivery events (delivered, bounced, complained) are set up in Settings → Emails Transactional: add this connection as an Amazon SES/SQS account and press **Setup Infrastructure**. Once it has succeeded, replace the setup policy with the **running policy** below"
-             ), nil}
-          ],
-          note:
-            gettext(
-              "The key needs nothing beyond these two policies. A site that only sends, with no delivery events, needs just the `Send` statement. Running the setup again later needs the setup policy again; it is safe to repeat."
-            )
-        },
-        %{
-          scopes: [:personal],
-          title: gettext("Create an IAM user with the sending policy"),
-          policies: [:sending],
-          steps: [
-            {gettext(
-               "In the [IAM console](https://console.aws.amazon.com/iam/home#/users) create a user without console access and add the **sending policy** below to it as an inline policy (Permissions → Add permissions → Create inline policy → JSON)"
-             ), nil},
-            {gettext(
-               "Create an access key for that user (Security credentials → Create access key) and paste the ID and secret above"
-             ), nil}
+          title: gettext("Create an IAM user and an access key"),
+          ways: [
+            %{
+              key: :cloudshell,
+              title: gettext("CloudShell script (recommended)"),
+              component: :cloudshell_script,
+              steps: [
+                {gettext(
+                   "Open [AWS CloudShell](https://us-east-1.console.aws.amazon.com/cloudshell/home?region=us-east-1) while signed in to AWS as the account owner or an administrator. It is a terminal in your browser: nothing to install"
+                 ), nil},
+                {gettext("Copy the script below, paste it into CloudShell and press Enter"), nil},
+                {gettext(
+                   "Copy the two lines it prints (Access Key ID and Secret Access Key) into the form above and save"
+                 ), nil}
+              ]
+            },
+            %{
+              key: :by_hand,
+              title: gettext("By hand in the console"),
+              scopes: [:system],
+              policies: [:setup, :running],
+              steps: [
+                {gettext(
+                   "In the [IAM console](https://console.aws.amazon.com/iam/home#/users/create) create a user without console access and add the **setup policy** below to it as an inline policy named `phoenixkit-ses-setup` (Permissions → Add permissions → Create inline policy → JSON)"
+                 ), nil},
+                {gettext(
+                   "Create an access key for that user (Security credentials → Create access key → **Application running outside AWS**) and paste the ID and secret above"
+                 ), nil},
+                {gettext(
+                   "Delivery events (delivered, bounced, complained) are set up in Settings → Emails Transactional: add this connection as an Amazon SES/SQS account and press **Setup Infrastructure**. Once it has succeeded, replace the setup policy with the **running policy** below"
+                 ), nil}
+              ],
+              note:
+                gettext(
+                  "The key needs nothing beyond these two policies. A site that only sends, with no delivery events, needs just the `Send` statement. Running the setup again later needs the setup policy again; it is safe to repeat."
+                )
+            },
+            %{
+              key: :by_hand,
+              title: gettext("By hand in the console"),
+              scopes: [:personal],
+              policies: [:sending],
+              steps: [
+                {gettext(
+                   "In the [IAM console](https://console.aws.amazon.com/iam/home#/users/create) create a user without console access and add the **sending policy** below to it as an inline policy named `phoenixkit-ses-sending` (Permissions → Add permissions → Create inline policy → JSON)"
+                 ), nil},
+                {gettext(
+                   "Create an access key for that user (Security credentials → Create access key → **Application running outside AWS**) and paste the ID and secret above"
+                 ), nil}
+              ]
+            }
           ]
         },
         %{
           title: gettext("Verify a sender in SES"),
           steps: [
             {gettext(
-               "In the [SES console](https://console.aws.amazon.com/ses/home#/identities) verify your domain or sender address — SES refuses to send from unverified identities"
+               "In the [SES console](https://{console_host}/ses/home{region_query}#/identities) verify your domain or sender address ([how to verify a domain](https://docs.aws.amazon.com/ses/latest/dg/creating-identities.html#verify-domain-procedure)): SES refuses to send from unverified identities"
              ), nil},
             {gettext(
-               "New accounts start in the SES sandbox (verified recipients only) — [request production access](https://docs.aws.amazon.com/ses/latest/dg/request-production-access.html) before real sending"
+               "New accounts start in the SES sandbox (verified recipients only). The [account dashboard](https://{console_host}/ses/home{region_query}#/account) shows which one you are in; [request production access](https://docs.aws.amazon.com/ses/latest/dg/request-production-access.html) before real sending"
              ), nil}
           ],
           note:
             gettext(
-              "This connection stores the credential. Which connection sends, and the delivery-event pipeline (configuration set, SNS topic, SQS queues), are set in Settings → Emails Transactional."
+              "This connection stores the credential. Which connection sends, and the delivery-event pipeline (configuration set, SNS topic, SQS queues), are set in Settings → Emails Transactional. Identities and the sandbox are kept per region: the links open the region chosen above ([SES regions](https://docs.aws.amazon.com/ses/latest/dg/regions.html))."
             )
         }
       ]

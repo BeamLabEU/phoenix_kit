@@ -8,13 +8,18 @@ Sending is part of PhoenixKit itself. Delivery events are the job of the
 
 ## The short version
 
-1. Create an IAM user and give it the **setup policy**.
-2. Create an access key for it and save it as an **Amazon SES** connection in
-   Settings → Integrations.
-3. Verify your sender in SES.
-4. In Settings → Emails Transactional, add the connection as an Amazon SES/SQS
-   account and press **Setup Infrastructure**.
-5. Replace the setup policy with the **running policy**.
+1. Choose the region of the connection (Settings → Integrations → add an
+   **Amazon SES** connection: the Region select is at the top of the form,
+   the first thing to fill).
+2. Get an access key for an IAM user that has the **setup policy**: with the
+   CloudShell script the connection form gives you (recommended), or by hand in
+   the IAM console.
+3. Paste the access key into the connection form and save.
+4. Verify your sender in SES.
+5. In Settings → Emails Transactional, choose the connection for sending.
+6. In the same place, add the connection as an Amazon SES/SQS account and press
+   **Setup Infrastructure**.
+7. Replace the setup policy with the **running policy**.
 
 The policies below are the only ones the key needs. The connection form in
 Settings → Integrations shows the same two, with your site's names and region
@@ -201,24 +206,84 @@ The resources the setup creates:
 
 ## Step by step
 
-### 1. Create the IAM user
+### 1. Choose the region
 
-1. Open the [IAM console](https://console.aws.amazon.com/iam/home#/users) and
-   create a user. It needs no console access.
+In Settings → Integrations add an **Amazon SES** connection and choose the
+region first. Mail is sent from one region, and SES keeps the verified
+identities and the sandbox state per region: the region decides the policy in
+the script, the links of the instructions and where the key will send. Not sure
+which region has your verified domain or production access? Paste a key later
+and press **Check regions**: it shows, for that key, every region where SES
+answers.
+
+### 2. Get an access key
+
+Two ways. They end the same: an IAM user made for this site, holding the setup
+policy, and an access key for it.
+
+#### The CloudShell script (recommended)
+
+The connection form shows the script, made for your region and site, under
+Setup Instructions → CloudShell script (it appears once the region is chosen).
+It needs no copying of policies and no clicking through the IAM console.
+
+1. Open [AWS CloudShell](https://us-east-1.console.aws.amazon.com/cloudshell/home?region=us-east-1)
+   while signed in to AWS as the account owner or an administrator. It is a
+   terminal in the browser; nothing is installed.
+2. Copy the script from the form, paste it into CloudShell and press Enter.
+3. Copy the two lines it prints (`Access Key ID` and `Secret Access Key`) into
+   the form and save. The secret is shown once.
+
+What the script does, in order:
+
+- stops if an IAM user of that name exists and was not made by PhoenixKit (it
+  carries the tag `created-by=phoenix_kit`), and says so;
+- otherwise creates the user and waits until IAM shows it, or reuses the one it
+  made earlier;
+- stops if the user already has two access keys, with a link to delete one
+  (nothing has been changed by then);
+- sets the **setup policy** on it as an inline policy named
+  `phoenixkit-ses-setup` (a connection of a user's own page gets the sending
+  policy, `phoenixkit-ses-sending`);
+- creates an access key and prints it.
+
+The IAM user is named `phoenixkit-ses-<site host>-<connection name>`, one per
+connection, so two connections of a site do not overwrite each other's policy.
+The name can be edited above the script (letters, digits and `+ = , . @ _ -`,
+up to 64 characters, starting with a letter or digit). The script holds no secret: the key is
+created and printed in your own CloudShell, and the site never sees it until you
+paste it into the form.
+
+Running the script again is safe: it reuses the user and makes a new key. The
+earlier key stays active until you delete it in the IAM console, and the setup
+policy goes back over a running policy you narrowed to.
+
+Once Setup Infrastructure has succeeded (step 6), the form also gives the
+one-line command that replaces the setup policy with the running policy in
+CloudShell. The queue names in that policy come from the project title as it is
+now, so run the command only if the title has not changed since Setup
+Infrastructure.
+
+#### By hand in the console
+
+1. Open the [IAM console](https://console.aws.amazon.com/iam/home#/users/create)
+   and create a user. It needs no console access.
 2. On the user, choose Permissions → Add permissions → Create inline policy →
-   JSON, and paste the **setup policy**.
-3. Under Security credentials, create an access key. Copy the access key ID
-   and the secret access key: the secret is shown once.
+   JSON, paste the **setup policy** and name it `phoenixkit-ses-setup` (the
+   running-policy command above replaces the policy of that name; a policy
+   under another name would stay next to it).
+3. Under Security credentials, create an access key and, when asked for the use
+   case, choose **Application running outside AWS**. Copy the access key ID and
+   the secret access key: the secret is shown once.
 
-### 2. Save the connection
+### 3. Save the connection
 
-1. In the admin, open Settings → Integrations and add an **Amazon SES**
-   connection.
-2. Enter the access key ID and the secret access key, and choose the region
-   from the list. If you do not know where the account can send, press
-   **Check regions** first (see below).
-3. Press **Test Connection**. It checks the key against SES and shows the AWS
+1. Enter the access key ID and the secret access key in the form, below the
+   region. If you do not know where the account can send, press **Check
+   regions** (see below) and change the region.
+2. Press **Test Connection**. It checks the key against SES and shows the AWS
    account it belongs to.
+3. Save.
 
 **The region list and Check regions.** The region is a list of the regions
 that have the SES API, with nothing chosen at first. **Check regions** tries
@@ -240,22 +305,26 @@ A status marked **(probably)** was read from the send quota alone, because the
 key's policy has no `ses:GetAccount` yet. Copy the policy above again to see the
 exact status and the verified domains.
 
-### 3. Verify your sender
+### 4. Verify your sender
 
 1. In the [SES console](https://console.aws.amazon.com/ses/home#/identities)
-   verify your domain or your sender address. SES refuses mail from an
-   identity that is not verified.
+   (the form's link opens the region you chose) verify your domain or your
+   sender address; see
+   [how to verify a domain](https://docs.aws.amazon.com/ses/latest/dg/creating-identities.html#verify-domain-procedure).
+   SES refuses mail from an identity that is not verified.
 2. A new account starts in the SES sandbox and can send to verified
-   recipients only.
+   recipients only. The account dashboard (`…/ses/home#/account`) shows which
+   one you are in.
    [Request production access](https://docs.aws.amazon.com/ses/latest/dg/request-production-access.html)
-   before real sending.
+   before real sending. Identities and the sandbox are kept per region:
+   [SES regions](https://docs.aws.amazon.com/ses/latest/dg/regions.html).
 
-### 4. Choose the connection for sending
+### 5. Choose the connection for sending
 
 In Settings → Emails Transactional, select the Amazon SES connection as the one the
 site sends with, and send a test email.
 
-### 5. Set up delivery events
+### 6. Set up delivery events
 
 This step needs the `phoenix_kit_emails` module.
 
@@ -267,10 +336,11 @@ This step needs the `phoenix_kit_emails` module.
    connection's region, and saves their names.
 4. Turn polling on.
 
-### 6. Narrow the key
+### 7. Narrow the key
 
-In the IAM console, replace the setup policy on the user with the **running
-policy**. Polling and sending go on working.
+Replace the setup policy on the user with the **running policy**: with the
+one-line command the form gives under the CloudShell script, or by hand in the
+IAM console. Polling and sending go on working.
 
 ## Open and click tracking
 

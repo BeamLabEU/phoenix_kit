@@ -48,6 +48,7 @@ defmodule PhoenixKitWeb.Live.Integrations.MyIntegrationForm do
   alias PhoenixKit.Utils.Routes
   alias PhoenixKitWeb.Components.Core.IntegrationsUI
   alias PhoenixKitWeb.Live.Integrations.SESRegionCheckState
+  alias PhoenixKitWeb.Live.Integrations.SESSetupScriptState
 
   @impl true
   def mount(_params, _session, socket) do
@@ -79,7 +80,8 @@ defmodule PhoenixKitWeb.Live.Integrations.MyIntegrationForm do
        |> assign(:new_name, "")
        |> assign(:form_values, %{})
        |> assign(:validating, false)
-       |> SESRegionCheckState.init(%{})}
+       |> SESRegionCheckState.init(%{})
+       |> SESSetupScriptState.init()}
     else
       {:ok,
        socket
@@ -94,6 +96,12 @@ defmodule PhoenixKitWeb.Live.Integrations.MyIntegrationForm do
      socket
      |> assign(:url_path, URI.parse(url).path)
      |> apply_action(socket.assigns.live_action, params)}
+  end
+
+  defp region_changed(socket, params) do
+    socket
+    |> SESRegionCheckState.region_changed(params)
+    |> SESSetupScriptState.remember_connection_name(params)
   end
 
   defp apply_action(socket, :new, params) do
@@ -123,6 +131,7 @@ defmodule PhoenixKitWeb.Live.Integrations.MyIntegrationForm do
     |> assign(:new_name, "")
     |> assign(:form_values, Map.take(params, ["source_bucket_uuid"]))
     |> SESRegionCheckState.init(%{})
+    |> SESSetupScriptState.init()
   end
 
   defp apply_action(socket, :edit, %{"uuid" => uuid} = params) do
@@ -141,6 +150,7 @@ defmodule PhoenixKitWeb.Live.Integrations.MyIntegrationForm do
         |> assign(:provider, Providers.get(provider_key))
         |> assign(:form_values, IntegrationsUI.source_prefill(data, params))
         |> SESRegionCheckState.init(data)
+        |> SESSetupScriptState.init()
 
       {:error, _} ->
         socket
@@ -238,7 +248,22 @@ defmodule PhoenixKitWeb.Live.Integrations.MyIntegrationForm do
   # whole form, the secret included: only `aws_region` is read.
   def handle_event("aws_region_changed", params, socket) do
     if socket.assigns.selected_provider == "aws_ses",
-      do: {:noreply, SESRegionCheckState.region_changed(socket, params)},
+      do: {:noreply, region_changed(socket, params)},
+      else: {:noreply, socket}
+  end
+
+  # The connection name input lost focus (`phx-blur` of a new Amazon SES form): its
+  # own value only, for the proposed IAM user name.
+  def handle_event("ses_connection_name_blurred", params, socket) do
+    if socket.assigns.selected_provider == "aws_ses",
+      do: {:noreply, SESSetupScriptState.connection_name_blurred(socket, params)},
+      else: {:noreply, socket}
+  end
+
+  # The IAM user name input of the CloudShell script (its own `phx-change`).
+  def handle_event("ses_user_name_changed", params, socket) do
+    if socket.assigns.selected_provider == "aws_ses",
+      do: {:noreply, SESSetupScriptState.user_name_changed(socket, params)},
       else: {:noreply, socket}
   end
 
@@ -768,6 +793,9 @@ defmodule PhoenixKitWeb.Live.Integrations.MyIntegrationForm do
                     value={@name || @new_name}
                     class="input w-full"
                     placeholder={gettext("e.g. My personal key")}
+                    phx-blur={
+                      (@provider.key == "aws_ses" and @name == nil) && "ses_connection_name_blurred"
+                    }
                     required
                   />
                 </div>
@@ -1009,6 +1037,14 @@ defmodule PhoenixKitWeb.Live.Integrations.MyIntegrationForm do
             scope={:personal}
             open={@live_action == :new}
             region={@aws_region}
+            {SESSetupScriptState.instructions_attrs(
+              @provider,
+              :personal,
+              @aws_region,
+              SESSetupScriptState.connection_name(@name, @new_name, @ses_connection_name),
+              @ses_user_name,
+              @data["access_key"]
+            )}
           />
 
           <%!-- Danger Zone (edit mode only). Personal connections have no

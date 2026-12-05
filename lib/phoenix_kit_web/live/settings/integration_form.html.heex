@@ -200,6 +200,9 @@
                 value={@name || @new_name}
                 label={gettext("Connection Name")}
                 placeholder={gettext("e.g. Main, Personal, My Company Drive")}
+                phx-blur={
+                  (@provider.key == "aws_ses" and @name == nil) && "ses_connection_name_blurred"
+                }
                 required
               />
             </div>
@@ -458,58 +461,22 @@
            collapse by default to save vertical space. In /new mode
            keep it open so the operator following the steps doesn't
            have to expand it first. --%>
-      <%!-- `open` is the reader's from the first render on: every patch of
-           this page (a field edit on a provider with dynamic setup) would
-           otherwise put the attribute back to what the server rendered and
-           fold or unfold the section under them. --%>
-      <details
-        :if={Providers.instructions_for(@provider, :system) != []}
+      <.setup_instructions
         id="integration-setup-instructions"
-        phx-mounted={Phoenix.LiveView.JS.ignore_attributes(["open"])}
-        class="card bg-base-200/50"
+        provider={@provider}
+        scope={:system}
+        redirect_uri={@redirect_uri}
         open={@name == nil}
-      >
-        <summary class="card-body cursor-pointer flex-row items-center gap-2 select-none">
-          <.icon name="hero-book-open" class="w-4 h-4" />
-          <h3 class="font-semibold text-base-content text-base">
-            {gettext("Setup Instructions")}
-          </h3>
-          <.icon name="hero-chevron-down" class="w-4 h-4 ml-auto text-base-content/40" />
-        </summary>
-        <div class="card-body pt-0 text-sm text-base-content/70 space-y-4">
-          <div :for={
-            {section, idx} <- Enum.with_index(Providers.instructions_for(@provider, :system))
-          }>
-            <h4 class="font-semibold text-base-content">
-              {idx + 1}. {section.title}
-            </h4>
-            <p
-              :if={Map.get(section, :note)}
-              class="text-xs text-base-content/50 mt-1 ml-2 mb-2"
-            >
-              <span class="[&>strong]:font-semibold [&>strong]:text-base-content/70">
-                {Phoenix.HTML.raw(
-                  render_markdown_inline(section.note, %{"redirect_uri" => @redirect_uri || ""})
-                )}
-              </span>
-            </p>
-            <ol class="list-decimal list-inside space-y-1 mt-1 ml-2">
-              <li :for={{text, _detail} <- section.steps}>
-                <span class="[&>a]:link [&>a]:link-primary [&>strong]:font-semibold [&>strong]:text-base-content">
-                  {Phoenix.HTML.raw(
-                    render_markdown_inline(text, %{"redirect_uri" => @redirect_uri || ""})
-                  )}
-                </span>
-              </li>
-            </ol>
-            <.aws_ses_policies
-              :if={Map.get(section, :policies)}
-              policies={section.policies}
-              region={@aws_region}
-            />
-          </div>
-        </div>
-      </details>
+        region={@aws_region}
+        {SESSetupScriptState.instructions_attrs(
+          @provider,
+          :system,
+          @aws_region,
+          SESSetupScriptState.connection_name(@name, @new_name, @ses_connection_name),
+          @ses_user_name,
+          @data["access_key"]
+        )}
+      />
 
       <%!-- Danger Zone (edit mode only). Consolidates destructive
            actions so the operator doesn't have to navigate back to

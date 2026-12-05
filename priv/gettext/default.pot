@@ -11834,12 +11834,6 @@ msgstr ""
 msgid "Create a token"
 msgstr ""
 
-#: lib/phoenix_kit/integrations/providers.ex:1162
-#: lib/phoenix_kit/integrations/providers.ex:1182
-#, elixir-autogen, elixir-format
-msgid "Create an access key for that user (Security credentials → Create access key) and paste the ID and secret above"
-msgstr ""
-
 #: lib/phoenix_kit_web/live/settings/crawlers.ex:41
 #, elixir-autogen, elixir-format
 msgid "Decide who may read this site — indexing directives, per-bot access, and what crawlers and AI assistants are told."
@@ -11906,11 +11900,6 @@ msgstr ""
 msgid "In the AI module, create an endpoint pointing at this connection with a `gpt-oss` model and a base URL in the SAME region as this key"
 msgstr ""
 
-#: lib/phoenix_kit/integrations/providers.ex:1190
-#, elixir-autogen, elixir-format
-msgid "In the [SES console](https://console.aws.amazon.com/ses/home#/identities) verify your domain or sender address — SES refuses to send from unverified identities"
-msgstr ""
-
 #: lib/phoenix_kit/integrations/validators.ex:174
 #, elixir-autogen, elixir-format
 msgid "Invalid region format (expected e.g. eu-central-1)"
@@ -11949,11 +11938,6 @@ msgstr ""
 #: lib/phoenix_kit/integrations/validators.ex:239
 #, elixir-autogen, elixir-format
 msgid "Model catalog in %{region}: %{count} (grants are configured separately)"
-msgstr ""
-
-#: lib/phoenix_kit/integrations/providers.ex:1193
-#, elixir-autogen, elixir-format
-msgid "New accounts start in the SES sandbox (verified recipients only) — [request production access](https://docs.aws.amazon.com/ses/latest/dg/request-production-access.html) before real sending"
 msgstr ""
 
 #: lib/phoenix_kit_web/users/qr_login_confirm.html.heex:29
@@ -27492,26 +27476,6 @@ msgstr ""
 msgid "Attach this before Setup Infrastructure. It sends, creates the queues, the topic and the configuration set, and reads the queues."
 msgstr ""
 
-#: lib/phoenix_kit/integrations/providers.ex:1176
-#, elixir-autogen, elixir-format
-msgid "Create an IAM user with the sending policy"
-msgstr ""
-
-#: lib/phoenix_kit/integrations/providers.ex:1156
-#, elixir-autogen, elixir-format
-msgid "Create an IAM user with the setup policy"
-msgstr ""
-
-#: lib/phoenix_kit/integrations/providers.ex:1179
-#, elixir-autogen, elixir-format
-msgid "In the [IAM console](https://console.aws.amazon.com/iam/home#/users) create a user without console access and add the **sending policy** below to it as an inline policy (Permissions → Add permissions → Create inline policy → JSON)"
-msgstr ""
-
-#: lib/phoenix_kit/integrations/providers.ex:1159
-#, elixir-autogen, elixir-format
-msgid "In the [IAM console](https://console.aws.amazon.com/iam/home#/users) create a user without console access and add the **setup policy** below to it as an inline policy (Permissions → Add permissions → Create inline policy → JSON)"
-msgstr ""
-
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:683
 #, elixir-autogen, elixir-format
 msgid "No region is saved for this connection yet: replace <region> with your AWS region, or save the connection and copy the policy then."
@@ -27550,11 +27514,6 @@ msgstr ""
 #: lib/phoenix_kit/integrations/providers.ex:1165
 #, elixir-autogen, elixir-format
 msgid "Delivery events (delivered, bounced, complained) are set up in Settings → Emails Transactional: add this connection as an Amazon SES/SQS account and press **Setup Infrastructure**. Once it has succeeded, replace the setup policy with the **running policy** below"
-msgstr ""
-
-#: lib/phoenix_kit/integrations/providers.ex:1198
-#, elixir-autogen, elixir-format
-msgid "This connection stores the credential. Which connection sends, and the delivery-event pipeline (configuration set, SNS topic, SQS queues), are set in Settings → Emails Transactional."
 msgstr ""
 
 #: lib/phoenix_kit_web/components/core/turnstile_widget.ex:42
@@ -29853,7 +29812,7 @@ msgstr ""
 msgid "The key's policy, or an organisation policy, does not allow SES here."
 msgstr ""
 
-#: lib/phoenix_kit/integrations/providers.ex:1149
+#: lib/phoenix_kit/integrations/providers.ex:1144
 #, elixir-autogen, elixir-format
 msgid "Choose a region"
 msgstr ""
@@ -29881,4 +29840,130 @@ msgstr ""
 #: lib/phoenix_kit_web/live/integrations/ses_region_check_state.ex:78
 #, elixir-autogen, elixir-format
 msgid "That is not an Amazon SES region. Choose one from the list."
+msgstr ""
+
+#: lib/phoenix_kit/integrations/providers.ex:1183
+#, elixir-autogen, elixir-format
+msgid "Create an IAM user and an access key"
+msgstr ""
+
+#: lib/phoenix_kit/integrations/providers.ex:1187
+#, elixir-autogen, elixir-format
+msgid "CloudShell script (recommended)"
+msgstr ""
+
+#: lib/phoenix_kit/integrations/providers.ex:1190
+#, elixir-autogen, elixir-format
+msgid "Open [AWS CloudShell](https://us-east-1.console.aws.amazon.com/cloudshell/home?region=us-east-1) while signed in to AWS as the account owner or an administrator. It is a terminal in your browser: nothing to install"
+msgstr ""
+
+#: lib/phoenix_kit/integrations/providers.ex:1193
+#, elixir-autogen, elixir-format
+msgid "Copy the script below, paste it into CloudShell and press Enter"
+msgstr ""
+
+#: lib/phoenix_kit/integrations/providers.ex:1194
+#, elixir-autogen, elixir-format
+msgid "Copy the two lines it prints (Access Key ID and Secret Access Key) into the form above and save"
+msgstr ""
+
+#: lib/phoenix_kit/integrations/providers.ex:1201
+#: lib/phoenix_kit/integrations/providers.ex:1222
+#, elixir-autogen, elixir-format
+msgid "By hand in the console"
+msgstr ""
+
+#: lib/phoenix_kit/integrations/providers.ex:1205
+#, elixir-autogen, elixir-format
+msgid "In the [IAM console](https://console.aws.amazon.com/iam/home#/users/create) create a user without console access and add the **setup policy** below to it as an inline policy named `phoenixkit-ses-setup` (Permissions → Add permissions → Create inline policy → JSON)"
+msgstr ""
+
+#: lib/phoenix_kit/integrations/providers.ex:1208
+#, elixir-autogen, elixir-format
+msgid "Create an access key for that user (Security credentials → Create access key → **Application running outside AWS**) and paste the ID and secret above"
+msgstr ""
+
+#: lib/phoenix_kit/integrations/providers.ex:1226
+#, elixir-autogen, elixir-format
+msgid "In the [IAM console](https://console.aws.amazon.com/iam/home#/users/create) create a user without console access and add the **sending policy** below to it as an inline policy named `phoenixkit-ses-sending` (Permissions → Add permissions → Create inline policy → JSON)"
+msgstr ""
+
+#: lib/phoenix_kit/integrations/providers.ex:1239
+#, elixir-autogen, elixir-format
+msgid "In the [SES console](https://{console_host}/ses/home{region_query}#/identities) verify your domain or sender address ([how to verify a domain](https://docs.aws.amazon.com/ses/latest/dg/creating-identities.html#verify-domain-procedure)): SES refuses to send from unverified identities"
+msgstr ""
+
+#: lib/phoenix_kit/integrations/providers.ex:1242
+#, elixir-autogen, elixir-format
+msgid "New accounts start in the SES sandbox (verified recipients only). The [account dashboard](https://{console_host}/ses/home{region_query}#/account) shows which one you are in; [request production access](https://docs.aws.amazon.com/ses/latest/dg/request-production-access.html) before real sending"
+msgstr ""
+
+#: lib/phoenix_kit/integrations/providers.ex:1247
+#, elixir-autogen, elixir-format
+msgid "This connection stores the credential. Which connection sends, and the delivery-event pipeline (configuration set, SNS topic, SQS queues), are set in Settings → Emails Transactional. Identities and the sandbox are kept per region: the links open the region chosen above ([SES regions](https://docs.aws.amazon.com/ses/latest/dg/regions.html))."
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/integrations_ui.ex:830
+#, elixir-autogen, elixir-format
+msgid "IAM user name"
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/integrations_ui.ex:850
+#, elixir-autogen, elixir-format
+msgid "That name is not allowed here: the script uses %{name}."
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/integrations_ui.ex:862
+#, elixir-autogen, elixir-format
+msgid "Letters, digits and + = , . @ _ - only, up to 64 characters, starting with a letter or digit."
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/integrations_ui.ex:869
+#, elixir-autogen, elixir-format
+msgid "Choose the region first"
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/integrations_ui.ex:876
+#, elixir-autogen, elixir-format
+msgid "Running the script again is safe: it reuses the user it made and makes a new access key. The earlier key stays active until you delete it in the IAM console."
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/integrations_ui.ex:889
+#, elixir-autogen, elixir-format
+msgid "Running it again also puts the setup policy back over a narrowed running policy."
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/integrations_ui.ex:895
+#, elixir-autogen, elixir-format
+msgid "After Setup Infrastructure has succeeded (Settings → Emails Transactional), run this in CloudShell to replace the setup policy with the running policy:"
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/integrations_ui.ex:881
+#, elixir-autogen, elixir-format
+msgid "If you used another IAM user name before, type it above before running again."
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/integrations_ui.ex:884
+#, elixir-autogen, elixir-format
+msgid "If AWS says the user does not exist right after creating it, run the script again."
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/integrations_ui.ex:984
+#, elixir-autogen, elixir-format
+msgid "No region is chosen yet. Choose the region above and the policy is filled in; until then replace <region> with your AWS region."
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/integrations_ui.ex:859
+#, elixir-autogen, elixir-format
+msgid "Using %{name}"
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/integrations_ui.ex:901
+#, elixir-autogen, elixir-format
+msgid "This replaces the inline policy phoenixkit-ses-setup. If you added the setup policy by hand under another name, delete that one in the IAM console."
+msgstr ""
+
+#: lib/phoenix_kit_web/components/core/integrations_ui.ex:904
+#, elixir-autogen, elixir-format
+msgid "The queue names in the policy come from the project title as it is now: it assumes the title has not changed since Setup Infrastructure."
 msgstr ""
