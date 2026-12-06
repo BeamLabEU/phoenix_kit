@@ -1,4 +1,4 @@
-## 3.11.0 - 2026-12-05
+## 3.11.0 - 2026-12-06
 
 No migration. On upgrade: update `phoenix_kit_emails` to 0.10.2 or later together with this
 release (`mix deps.update phoenix_kit phoenix_kit_emails`). It sends its SQS polling through
