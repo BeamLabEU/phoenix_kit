@@ -1087,6 +1087,12 @@
       this.scope.addEventListener("input", this.onPick, true);
       this.scope.addEventListener("change", this.onPick, true);
 
+      // A drop on this upload's drop zone. Taken on the way back up (not on
+      // the way down), so a hook nearer the zone that edits files first
+      // (PkUploadEdit) still gets them and hands them on through the input.
+      this.onDrop = function(e) { self._onDrop(e); };
+      this.scope.addEventListener("drop", this.onDrop);
+
       this.onClick = function(e) { self._onClick(e); };
       this.el.addEventListener("click", this.onClick);
 
@@ -1129,6 +1135,7 @@
       if (this.observer) this.observer.disconnect();
       this.scope.removeEventListener("input", this.onPick, true);
       this.scope.removeEventListener("change", this.onPick, true);
+      this.scope.removeEventListener("drop", this.onDrop);
       this.el.removeEventListener("click", this.onClick);
       window.removeEventListener("beforeunload", this.onUnload);
     },
@@ -1167,6 +1174,29 @@
         if (!files.length) return;
       }
 
+      this._take(files);
+    },
+
+    // A drop on the drop zone of this upload. LiveView keeps the files of a
+    // drop on a `multiple` input to itself and leaves the input empty, so the
+    // `input` event that follows carries nothing `_onPick` could take, and
+    // the drop was lost. The files are taken here instead, before LiveView
+    // sees the drop; a drop anywhere else is not this manager's.
+    _onDrop: function(e) {
+      var target = e.target;
+      var zone = target && target.closest && target.closest("[phx-drop-target],[data-phx-drop-target]");
+      if (!zone) return;
+      var ref = zone.getAttribute("phx-drop-target") || zone.getAttribute("data-phx-drop-target");
+      if (ref !== this._ref()) return;
+      var files = e.dataTransfer && e.dataTransfer.files ? Array.prototype.slice.call(e.dataTransfer.files) : [];
+      if (!files.length) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (zone.classList) zone.classList.remove("phx-drop-target-active");
+      this._take(files);
+    },
+
+    _take: function(files) {
       this.leftovers = withoutPicked(this.leftovers, files);
       this.queue.add(files);
       this.sync();

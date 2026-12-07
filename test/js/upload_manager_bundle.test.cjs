@@ -106,7 +106,7 @@ test("the stub starts the real hook on LiveView's own instance, and a resumable 
     assert.strictEqual(hook.queue.cap, 3, "the hook mounted on the instance LiveView made");
     assert.strictEqual(hook.queue.resumable, true);
     assert.strictEqual(typeof hook.liveSocket.uploaders.PkChunked, "function", "the chunked uploader is registered with the page's LiveSocket");
-    assert.deepStrictEqual(wrapper.listeners.map((l) => l.join(":")).sort(), ["change:true", "input:true"]);
+    assert.deepStrictEqual(wrapper.listeners.map((l) => l.join(":")).sort(), ["change:true", "drop:false", "input:true"]);
     assert.strictEqual(env.window.PhoenixKitAdminHooks.UploadManager, env.window.PhoenixKitUploadManager.hook);
     assert.deepStrictEqual(Array.from(env.errors), []);
     assert.deepStrictEqual(Array.from(env.warnings), []);
