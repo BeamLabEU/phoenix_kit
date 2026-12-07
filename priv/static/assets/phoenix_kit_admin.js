@@ -11022,6 +11022,12 @@
       // `change` a chooser fires after `input` passes too, once the input is
       // cleared; LiveView skips entries it already has.
       if (!files.length) return;
+      // The `change` a chooser fires after `input` finds a single-file input
+      // holding the very files this hook has just fed back (LiveView empties a
+      // `multiple` one, not this): they are queued already, and LiveView skips
+      // the twin of its feed. A new pick of the same file is new File objects.
+      var fed = this.fed || [];
+      if (files.every(function(f) { return fed.indexOf(f) !== -1; })) return;
       e.stopImmediatePropagation();
       try { input.value = ""; } catch (_e) { /* a read-only input is not ours to clear */ }
 
@@ -11171,6 +11177,7 @@
       var queue = this.queue;
       items.forEach(function(it) { dt.items.add(queue.fileToFeed(it)); });
       input.files = dt.files;
+      this.fed = Array.prototype.slice.call(input.files);
       var ev = new Event("input", { bubbles: true });
       ev.__pkUploadManagerFeed = true;
       input.dispatchEvent(ev);
