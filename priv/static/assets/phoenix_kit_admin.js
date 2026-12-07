@@ -11177,7 +11177,7 @@
       var queue = this.queue;
       items.forEach(function(it) { dt.items.add(queue.fileToFeed(it)); });
       input.files = dt.files;
-      this.fed = Array.prototype.slice.call(input.files || []);
+      this.fed = Array.prototype.slice.call(input.files);
       var ev = new Event("input", { bubbles: true });
       ev.__pkUploadManagerFeed = true;
       input.dispatchEvent(ev);
