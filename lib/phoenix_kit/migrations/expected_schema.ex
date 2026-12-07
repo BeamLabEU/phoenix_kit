@@ -202,6 +202,11 @@ defmodule PhoenixKit.Migrations.ExpectedSchema do
   # access to; the real-database integration suite re-ran clean against a DB
   # migrated through V196, which is the property s7/s8 exist to prove.
   #
+  # V240 (2026-12-07, PhoenixKit Console links) adds a generated overlay, `ExpectedSchema.V240`
+  # (dev_docs/squash/generate_v240_manifest.exs: the catalog diff V239 -> V240 in a scratch
+  # schema), merged after `V239`: the table `phoenix_kit_console_agent_links`. No seed rows.
+  # Kept honest by `PhoenixKit.Migrations.Postgres.V240Test`. `chain_hash` restamped.
+  #
   # V239 (2026-12-10, session last used) adds a generated overlay, `ExpectedSchema.V239`
   # (dev_docs/squash/generate_v239_manifest.exs: the catalog diff V238 -> V239 in a scratch
   # schema), merged after `V238`: the column `phoenix_kit_users_tokens.last_used_at`. Its
@@ -750,12 +755,14 @@ defmodule PhoenixKit.Migrations.ExpectedSchema do
   alias PhoenixKit.Migrations.ExpectedSchema.V237
   alias PhoenixKit.Migrations.ExpectedSchema.V238
   alias PhoenixKit.Migrations.ExpectedSchema.V239
+  alias PhoenixKit.Migrations.ExpectedSchema.V240
   alias PhoenixKit.Migrations.Postgres.Helpers
 
   @schema_token "__SCHEMA__"
   @name_marker_exempt "__PK_NAME_EXEMPT__"
   @name_marker_always "__PK_NAME_ALWAYS__"
   @chain_hash "fc5c0038c3f324fb846ee6dc19d20f8f53f8f80dc47ef3357183df0e3aa3e997"
+  @chain_hash "aaca00a504465a835d2937c1d803879230cb2a6b45c39a95cbef580952b6d074"
 
   def objects(prefix) do
     prefix = normalize_prefix!(prefix)
@@ -775,6 +782,7 @@ defmodule PhoenixKit.Migrations.ExpectedSchema do
     |> V237.merge()
     |> V238.merge()
     |> V239.merge()
+    |> V240.merge()
     |> Enum.reject(&module_owned_object?/1)
     |> Enum.map(&materialize_object(&1, prefix))
   end
@@ -844,6 +852,7 @@ defmodule PhoenixKit.Migrations.ExpectedSchema do
       |> V237.merge()
       |> V238.merge()
       |> V239.merge()
+      |> V240.merge()
 
     for %{class: :table, check: {:catalog, %{name: name}}} <- objects,
         into: MapSet.new(),

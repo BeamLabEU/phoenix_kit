@@ -857,6 +857,10 @@ defmodule PhoenixKitWeb.Integration do
       live "/admin/settings/api/approvals", Live.Settings.ApiApprovals, :index
       live "/admin/settings/api/guide", Live.Settings.ApiGuide, :index
 
+      # PhoenixKit Console: link this site to a console (gated by "settings.security").
+      live "/admin/settings/console", Live.Settings.Console, :index
+      live "/admin/settings/console/callback", Live.Settings.Console, :callback
+
       # The approvals queue of API keys: a menu entry of its own (gated by "api", shown while
       # the site uses approvals); the old Settings path above redirects here.
       live "/admin/approvals", Live.Approvals, :index

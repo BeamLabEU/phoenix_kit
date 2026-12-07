@@ -1,0 +1,395 @@
+defmodule PhoenixKit.ConsoleAgent do
+  @moduledoc """
+  The site side of PhoenixKit Console: links this site to a console (phoenixkit.eu by
+  default, or any site running the `phoenix_kit_console` module) and reports to it.
+
+  Off until an admin connects a console on Settings → Console. By default a linked site
+  sends a heartbeat only; everything else it shares is switched on per item, per link.
+
+  ## Linking
+
+  1. `start_linking/3` creates an `enrolling` link with a fresh Ed25519 key pair and a
+     single-use state, bound to the admin, and returns the console URL to send them to.
+  2. The admin approves on the console, which redirects back to the callback with a code.
+     `complete_linking/3` checks the state against the admin and exchanges the code with a
+     request signed by the site's key. The link is now `awaiting_confirmation`.
+  3. The admin compares the console, organisation and key fingerprint and calls
+     `confirm_linking/2`: the first check-in (presenting no token) activates the link.
+
+  ## Check-ins
+
+  `PhoenixKit.ConsoleAgent.CheckIn` runs them; `PhoenixKit.ConsoleAgent.CheckInWorker`
+  schedules them, one job per active link, and the watchdog cron re-inserts a lost one.
+
+  A link is never deleted by the agent itself. A console that revokes the link pauses it;
+  an admin forgets it (`forget/2`).
+  """
+
+  import Ecto.Query
+
+  alias PhoenixKit.ConsoleAgent.{CheckIn, CheckInWorker, Client, Crypto, Link}
+  alias PhoenixKit.Integrations.Encryption
+  alias PhoenixKit.RepoHelper
+  alias PhoenixKit.Settings
+  alias PhoenixKit.Utils.Routes
+
+  require Logger
+
+  @default_console_url "https://phoenixkit.eu"
+  @linking_ttl_seconds 15 * 60
+  @protocol_version 1
+
+  @doc "The protocol version this agent speaks."
+  @spec protocol_version() :: pos_integer()
+  def protocol_version, do: @protocol_version
+
+  @doc """
+  The console offered by default: `config :phoenix_kit, :console_url` or
+  `#{@default_console_url}`.
+  """
+  @spec default_console_url() :: String.t()
+  def default_console_url,
+    do: Application.get_env(:phoenix_kit, :console_url, @default_console_url)
+
+  @doc "Every link, newest first."
+  @spec list_links() :: [Link.t()]
+  def list_links, do: repo().all(from(l in Link, order_by: [desc: l.inserted_at]))
+
+  @doc "A link by uuid, or nil."
+  @spec get_link(String.t()) :: Link.t() | nil
+  def get_link(uuid) do
+    case Ecto.UUID.cast(uuid) do
+      {:ok, uuid} -> repo().get(Link, uuid)
+      :error -> nil
+    end
+  end
+
+  @doc """
+  The link the settings page shows: the newest one past enrolling, else the newest enrolling
+  one. The v1 page shows one link; the table allows several.
+  """
+  @spec current_link() :: Link.t() | nil
+  def current_link do
+    links = list_links()
+    Enum.find(links, &(&1.status != "enrolling")) || List.first(links)
+  end
+
+  @doc """
+  The origin of a console URL typed by an admin: `https://host[:port]`, no path. Plain http
+  is accepted only for `localhost`/loopback, or when `config :phoenix_kit,
+  :console_allow_http` is true (development consoles).
+  """
+  @spec normalize_console_url(String.t()) :: {:ok, String.t()} | {:error, :invalid_url}
+  def normalize_console_url(url) when is_binary(url) do
+    url = String.trim(url)
+    url = if String.contains?(url, "://"), do: url, else: "https://" <> url
+
+    case URI.parse(url) do
+      %URI{scheme: scheme, host: host, port: port}
+      when scheme in ["http", "https"] and is_binary(host) and host != "" ->
+        if scheme == "https" or http_allowed?(host),
+          do: {:ok, origin(scheme, String.downcase(host), port)},
+          else: {:error, :invalid_url}
+
+      _ ->
+        {:error, :invalid_url}
+    end
+  end
+
+  def normalize_console_url(_), do: {:error, :invalid_url}
+
+  defp http_allowed?(host),
+    do:
+      host in ["localhost", "127.0.0.1", "::1"] or
+        Application.get_env(:phoenix_kit, :console_allow_http, false) == true
+
+  defp origin("https", host, 443), do: "https://" <> host
+  defp origin("http", host, 80), do: "http://" <> host
+  defp origin(scheme, host, nil), do: scheme <> "://" <> host
+  defp origin(scheme, host, port), do: "#{scheme}://#{host}:#{port}"
+
+  @doc "This site's public origin, as it reports itself to a console."
+  @spec site_url() :: String.t()
+  def site_url, do: Routes.base_url()
+
+  @doc "The URL the console sends the admin back to."
+  @spec callback_url() :: String.t()
+  def callback_url, do: Routes.url("/admin/settings/console/callback")
+
+  @doc """
+  Starts linking to `console_url` for the admin `user`.
+
+  Replaces any earlier unfinished enrolment, creates the link with a new key pair, and
+  returns `{:ok, link, url}`: the console page to send the admin to.
+  """
+  @spec start_linking(String.t(), %{uuid: String.t()}, keyword()) ::
+          {:ok, Link.t(), String.t()} | {:error, term()}
+  def start_linking(console_url, %{uuid: user_uuid}, opts \\ []) do
+    with {:ok, console} <- normalize_console_url(console_url) do
+      {public, private} = Crypto.generate_key_pair()
+      state = Crypto.random_token()
+      now = now()
+
+      attrs = %{
+        console_url: console,
+        status: "enrolling",
+        public_key: Crypto.encode(public),
+        key_id: Crypto.key_id(public),
+        private_key: Encryption.encrypt_value(Crypto.encode(private)),
+        state_hash: Crypto.hash(state),
+        state_expires_at: DateTime.add(now, @linking_ttl_seconds),
+        linking_user_uuid: user_uuid,
+        bound_url: Keyword.get_lazy(opts, :site_url, &site_url/0)
+      }
+
+      result =
+        repo().transaction(fn ->
+          repo().delete_all(from(l in Link, where: l.status == "enrolling"))
+          repo().insert!(struct(Link, attrs))
+        end)
+
+      with {:ok, link} <- result do
+        params = %{
+          "v" => @protocol_version,
+          "public_key" => link.public_key,
+          "site_url" => link.bound_url,
+          "name" => Keyword.get_lazy(opts, :name, &site_name/0),
+          "callback" => Keyword.get_lazy(opts, :callback, &callback_url/0),
+          "state" => state
+        }
+
+        {:ok, link, console <> "/console/link?" <> URI.encode_query(params)}
+      end
+    end
+  end
+
+  @doc """
+  Finishes the console's redirect: checks that `state` belongs to an enrolment started by
+  `user` and not expired, then exchanges `code` with the console. The link becomes
+  `awaiting_confirmation`, holding the console's ids, name, organisation and public key.
+  """
+  @spec complete_linking(String.t(), String.t(), %{uuid: String.t()}, keyword()) ::
+          {:ok, Link.t()} | {:error, term()}
+  def complete_linking(state, code, user, opts \\ [])
+
+  def complete_linking(state, code, %{uuid: user_uuid}, opts)
+      when is_binary(state) and is_binary(code) do
+    link = repo().get_by(Link, state_hash: Crypto.hash(state), status: "enrolling")
+
+    cond do
+      is_nil(link) ->
+        {:error, :unknown_state}
+
+      link.linking_user_uuid != user_uuid ->
+        {:error, :other_user}
+
+      DateTime.compare(link.state_expires_at, now()) == :lt ->
+        {:error, :expired}
+
+      true ->
+        exchange(link, code, opts)
+    end
+  end
+
+  def complete_linking(_state, _code, _user, _opts), do: {:error, :unknown_state}
+
+  defp exchange(link, code, opts) do
+    body = %{
+      "protocol_version" => @protocol_version,
+      "code" => code,
+      "public_key" => link.public_key,
+      "site_url" => link.bound_url,
+      "callback" => Keyword.get_lazy(opts, :callback, &callback_url/0)
+    }
+
+    with {:ok, private} <- private_key(link),
+         {:ok, reply} <-
+           Client.post(link.console_url, "/console/api/v1/link/exchange", "link_exchange", body,
+             link_id: "",
+             public_key: decode!(link.public_key),
+             private_key: private
+           ),
+         {:ok, fields} <- exchange_fields(reply) do
+      link
+      |> Ecto.Changeset.change(
+        Map.merge(fields, %{status: "awaiting_confirmation", state_hash: nil})
+      )
+      |> repo().update()
+    end
+  end
+
+  defp exchange_fields(
+         %{
+           "status" => "ok",
+           "site_id" => site_id,
+           "link_id" => link_id,
+           "console_public_key" => console_key
+         } = reply
+       )
+       when is_binary(site_id) and is_binary(link_id) do
+    case Crypto.decode_public_key(console_key) do
+      {:ok, key} ->
+        {:ok,
+         %{
+           console_site_id: String.slice(site_id, 0, 64),
+           console_link_id: String.slice(link_id, 0, 64),
+           console_public_key: console_key,
+           console_key_id: Crypto.key_id(key),
+           console_name: text(reply["console_name"]),
+           org_name: text(reply["org_name"])
+         }}
+
+      :error ->
+        {:error, :bad_reply}
+    end
+  end
+
+  defp exchange_fields(%{"status" => "error", "reason" => reason}) when is_binary(reason),
+    do: {:error, {:console_refused, String.slice(reason, 0, 64)}}
+
+  defp exchange_fields(_), do: {:error, :bad_reply}
+
+  defp text(value) when is_binary(value), do: String.slice(value, 0, 200)
+  defp text(_), do: nil
+
+  @doc """
+  The admin confirmed the console, organisation and fingerprint: runs the first check-in,
+  which activates the link on both sides, and schedules the next ones.
+  """
+  @spec confirm_linking(Link.t(), keyword()) :: {:ok, Link.t()} | {:error, term()}
+  def confirm_linking(link, opts \\ [])
+
+  def confirm_linking(%Link{status: "awaiting_confirmation"} = link, opts) do
+    {:ok, link} =
+      link
+      |> Ecto.Changeset.change(status: "active", next_due_at: now())
+      |> repo().update()
+
+    case CheckIn.run(link, opts) do
+      {:ok, link} ->
+        CheckInWorker.schedule(link)
+        {:ok, link}
+
+      {:error, reason} ->
+        link
+        |> Ecto.Changeset.change(status: "awaiting_confirmation")
+        |> repo().update()
+
+        {:error, reason}
+    end
+  end
+
+  def confirm_linking(%Link{}, _opts), do: {:error, :not_awaiting_confirmation}
+
+  @doc "Stops check-ins without forgetting anything (`resume/1` starts them again)."
+  @spec pause(Link.t(), String.t()) :: {:ok, Link.t()} | {:error, term()}
+  def pause(%Link{} = link, reason \\ "paused_by_admin") do
+    link
+    |> Ecto.Changeset.change(status: "paused", last_reply_status: reason)
+    |> repo().update()
+  end
+
+  @doc "Starts check-ins again on a paused link."
+  @spec resume(Link.t()) :: {:ok, Link.t()} | {:error, term()}
+  def resume(%Link{status: "paused"} = link) do
+    with {:ok, link} <-
+           link
+           |> Ecto.Changeset.change(status: "active", next_due_at: now(), failures: 0)
+           |> repo().update() do
+      CheckInWorker.schedule(link)
+      {:ok, link}
+    end
+  end
+
+  def resume(%Link{}), do: {:error, :not_paused}
+
+  @doc """
+  Forgets a link: tells the console (best effort, signed) and deletes the row with its key.
+  The console marks the site unlinked; if it can't be told, it sees the check-ins stop.
+  """
+  @spec forget(Link.t(), keyword()) :: :ok
+  def forget(%Link{} = link, opts \\ []) do
+    if link.status in ["active", "paused"] and link.console_link_id do
+      _ = notify_unlink(link, opts)
+    end
+
+    repo().delete_all(from(l in Link, where: l.uuid == ^link.uuid))
+    :ok
+  end
+
+  defp notify_unlink(link, opts) do
+    with {:ok, private} <- private_key(link) do
+      Client.post(
+        link.console_url,
+        "/console/api/v1/unlink",
+        "unlink",
+        %{"protocol_version" => @protocol_version},
+        Keyword.merge(opts,
+          link_id: link.console_link_id,
+          public_key: decode!(link.public_key),
+          private_key: private
+        )
+      )
+    end
+  rescue
+    e ->
+      Logger.warning("PhoenixKit.ConsoleAgent: unlink notice failed: #{inspect(e.__struct__)}")
+      {:error, :failed}
+  end
+
+  @doc """
+  The link's private key. `{:error, :key_unreadable}` when it can't be decrypted: the
+  encryption key changed, or this database came from another environment.
+  """
+  @spec private_key(Link.t()) :: {:ok, binary()} | {:error, :key_unreadable}
+  def private_key(%Link{private_key: stored}) do
+    with {:ok, encoded} when is_binary(encoded) <- Encryption.decrypt_value(stored),
+         {:ok, key} when byte_size(key) == 32 <- Crypto.decode(encoded) do
+      {:ok, key}
+    else
+      _ -> {:error, :key_unreadable}
+    end
+  end
+
+  @doc "The fingerprint of this site's key on a link."
+  @spec fingerprint(Link.t()) :: String.t() | nil
+  def fingerprint(%Link{public_key: key}), do: key_fingerprint(key)
+
+  @doc "The fingerprint of the console's key on a link."
+  @spec console_fingerprint(Link.t()) :: String.t() | nil
+  def console_fingerprint(%Link{console_public_key: key}), do: key_fingerprint(key)
+
+  defp key_fingerprint(key) do
+    case Crypto.decode_public_key(key) do
+      {:ok, key} -> Crypto.fingerprint(key)
+      :error -> nil
+    end
+  end
+
+  @doc """
+  The URL the site currently believes it lives at differs from the one it was linked with
+  (`bound_url`). Shown on the settings page; check-ins keep reporting `bound_url`.
+  """
+  @spec moved?(Link.t()) :: boolean()
+  def moved?(%Link{bound_url: bound}), do: bound != site_url()
+
+  @doc "The site's name as reported to a console: the project title."
+  @spec site_name() :: String.t()
+  def site_name do
+    Settings.get_project_title()
+  rescue
+    _ -> "PhoenixKit site"
+  end
+
+  @doc false
+  def decode!(encoded) do
+    {:ok, bin} = Crypto.decode(encoded)
+    bin
+  end
+
+  @doc false
+  def repo, do: RepoHelper.repo()
+
+  @doc false
+  def now, do: DateTime.utc_now() |> DateTime.truncate(:second)
+end

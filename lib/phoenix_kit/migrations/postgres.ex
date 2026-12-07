@@ -7,7 +7,14 @@ defmodule PhoenixKit.Migrations.Postgres do
 
   ## Migration Versions
 
-  ### V239 - When a session was last used ⚡ LATEST
+  ### V240 - Links to PhoenixKit Console ⚡ LATEST
+
+  One table for `PhoenixKit.ConsoleAgent`: `phoenix_kit_console_agent_links`, one row per console
+  this site is linked to: the console's origin, ids and public key, this site's own Ed25519 key
+  pair (the private key encrypted), the linking state, the chain token and the check-in schedule.
+  Additive, no backfill.
+
+  ### V239 - When a session was last used
 
   `phoenix_kit_users_tokens.last_used_at` (timestamptz, nullable): moved forward at most about once a day while
   a session is used, so a session expires after 60 days without use instead of 60 days after sign-in
@@ -1135,7 +1142,7 @@ defmodule PhoenixKit.Migrations.Postgres do
   alias PhoenixKit.Migrations.Repair.Environment
 
   @initial_version 135
-  @current_version 239
+  @current_version 240
 
   # Core 3.0 no longer creates or changes any module's table (plan
   # `dev_docs/plans/2026-10-25-module-table-ownership.md`, step 8): V135..V225

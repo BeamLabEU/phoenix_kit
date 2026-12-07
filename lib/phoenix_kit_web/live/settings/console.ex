@@ -1,0 +1,576 @@
+defmodule PhoenixKitWeb.Live.Settings.Console do
+  @moduledoc """
+  Settings → Console: links this site to a PhoenixKit Console (phoenixkit.eu by default,
+  or any site running the console module) and shows how its check-ins are going.
+
+  Gated by `settings.security` (`SecurityGate`, on mount and every event): linking decides
+  what leaves the site. See `PhoenixKit.ConsoleAgent` for the flow.
+
+  `/admin/settings/console/callback` is where the console sends the admin back after
+  approving; it finishes the exchange (connected render only, the code is single use) and
+  patches back to the page.
+  """
+  use PhoenixKitWeb, :live_view
+  use Gettext, backend: PhoenixKitWeb.Gettext
+
+  alias PhoenixKit.ConsoleAgent
+  alias PhoenixKit.ConsoleAgent.{CheckIn, Items}
+  alias PhoenixKit.Settings
+  alias PhoenixKit.Utils.Date, as: DateUtils
+  alias PhoenixKit.Utils.Routes
+  alias PhoenixKitWeb.Actor
+  alias PhoenixKitWeb.Live.Settings.SecurityGate
+
+  @refresh_ms 10_000
+
+  def mount(params, session, socket) do
+    if SecurityGate.allowed?(socket),
+      do: do_mount(params, session, SecurityGate.attach(socket)),
+      else: {:ok, SecurityGate.refuse(socket)}
+  end
+
+  defp do_mount(_params, _session, socket) do
+    if connected?(socket), do: Process.send_after(self(), :refresh, @refresh_ms)
+
+    socket =
+      socket
+      |> assign(:page_title, gettext("Console"))
+      |> assign(
+        :page_subtitle,
+        gettext("Link this site to a PhoenixKit Console to see it with your other sites.")
+      )
+      |> assign(:page_section, gettext("Settings"))
+      |> assign(:page_section_path, Routes.path("/admin/settings"))
+      |> assign(:project_title, Settings.get_project_title())
+      |> assign(
+        :current_path,
+        Routes.path("/admin/settings/console", locale: socket.assigns.current_locale_base)
+      )
+      |> assign(:console_url, ConsoleAgent.default_console_url())
+      |> assign(:busy, false)
+      |> assign(:preview, nil)
+      |> assign_link()
+
+    {:ok, socket}
+  end
+
+  def handle_params(params, _url, %{assigns: %{live_action: :callback}} = socket) do
+    if connected?(socket),
+      do: {:noreply, finish_callback(socket, params)},
+      else: {:noreply, socket}
+  end
+
+  def handle_params(_params, _url, socket), do: {:noreply, socket}
+
+  defp finish_callback(socket, %{"error" => _}) do
+    socket
+    |> put_flash(:error, gettext("The console did not approve the link."))
+    |> push_patch(to: Routes.path("/admin/settings/console"))
+  end
+
+  defp finish_callback(socket, %{"state" => state, "code" => code})
+       when is_binary(state) and is_binary(code) do
+    case ConsoleAgent.complete_linking(state, code, %{uuid: Actor.uuid(socket)}) do
+      {:ok, _link} ->
+        socket
+        |> put_flash(:info, gettext("Check the details below, then confirm the link."))
+        |> assign_link()
+        |> push_patch(to: Routes.path("/admin/settings/console"))
+
+      {:error, reason} ->
+        socket
+        |> put_flash(:error, error_text(reason))
+        |> assign_link()
+        |> push_patch(to: Routes.path("/admin/settings/console"))
+    end
+  end
+
+  defp finish_callback(socket, _params),
+    do: push_patch(socket, to: Routes.path("/admin/settings/console"))
+
+  def handle_event("connect", %{"console_url" => url}, socket) do
+    case ConsoleAgent.start_linking(url, %{uuid: Actor.uuid(socket)}) do
+      {:ok, _link, redirect_url} ->
+        {:noreply, redirect(socket, external: redirect_url)}
+
+      {:error, :invalid_url} ->
+        {:noreply,
+         socket
+         |> assign(:console_url, url)
+         |> put_flash(:error, gettext("Enter the console's address, starting with https://."))}
+
+      {:error, _} ->
+        {:noreply, put_flash(socket, :error, gettext("Could not start linking."))}
+    end
+  end
+
+  def handle_event("confirm", _params, socket) do
+    with_link(socket, fn link ->
+      case ConsoleAgent.confirm_linking(link) do
+        {:ok, _} -> {:info, gettext("Linked. This site now checks in with the console.")}
+        {:error, reason} -> {:error, error_text(reason)}
+      end
+    end)
+  end
+
+  def handle_event("decline", _params, socket) do
+    with_link(socket, fn link ->
+      :ok = ConsoleAgent.forget(link)
+      {:info, gettext("Linking cancelled.")}
+    end)
+  end
+
+  def handle_event("forget", _params, socket) do
+    with_link(socket, fn link ->
+      :ok = ConsoleAgent.forget(link)
+      {:info, gettext("This site is no longer linked to the console.")}
+    end)
+  end
+
+  def handle_event("pause", _params, socket) do
+    with_link(socket, fn link ->
+      {:ok, _} = ConsoleAgent.pause(link)
+      {:info, gettext("Check-ins paused.")}
+    end)
+  end
+
+  def handle_event("resume", _params, socket) do
+    with_link(socket, fn link ->
+      case ConsoleAgent.resume(link) do
+        {:ok, _} -> {:info, gettext("Check-ins resumed.")}
+        {:error, _} -> {:error, gettext("This link can't be resumed.")}
+      end
+    end)
+  end
+
+  def handle_event("check_now", _params, socket) do
+    with_link(socket, fn link ->
+      case CheckIn.run(link) do
+        {:ok, _} -> {:info, gettext("Checked in.")}
+        {:error, reason} -> {:error, error_text(reason)}
+      end
+    end)
+  end
+
+  def handle_event("toggle_item", %{"key" => key} = params, socket) do
+    on? = params["value"] in ["on", "true"]
+
+    with_link(socket, fn link ->
+      case Items.set_enabled(link, key, on?) do
+        {:ok, _} -> {:info, if(on?, do: gettext("Shared."), else: gettext("No longer shared."))}
+        {:error, _} -> {:error, gettext("That item can't be shared.")}
+      end
+    end)
+    |> then(fn {:noreply, socket} -> {:noreply, assign(socket, :preview, nil)} end)
+  end
+
+  def handle_event("preview", _params, socket) do
+    case ConsoleAgent.current_link() do
+      nil ->
+        {:noreply, socket}
+
+      link ->
+        json = link |> Items.preview() |> Jason.encode!(pretty: true)
+        {:noreply, assign(socket, :preview, json)}
+    end
+  end
+
+  def handle_event("close_preview", _params, socket),
+    do: {:noreply, assign(socket, :preview, nil)}
+
+  def handle_info(:refresh, socket) do
+    Process.send_after(self(), :refresh, @refresh_ms)
+    {:noreply, assign_link(socket)}
+  end
+
+  # Re-reads the link the event is about (the page may be stale) and reports.
+  defp with_link(socket, fun) do
+    case ConsoleAgent.current_link() do
+      nil ->
+        {:noreply, assign_link(socket)}
+
+      link ->
+        socket =
+          case fun.(link) do
+            {:info, msg} -> put_flash(socket, :info, msg)
+            {:error, msg} -> put_flash(socket, :error, msg)
+          end
+
+        {:noreply, assign_link(socket)}
+    end
+  end
+
+  defp assign_link(socket) do
+    link = ConsoleAgent.current_link()
+
+    socket
+    |> assign(:link, link)
+    |> assign(:key_readable, link && match?({:ok, _}, ConsoleAgent.private_key(link)))
+    |> assign(:moved, link && link.status == "active" && ConsoleAgent.moved?(link))
+    |> assign(:items, items_for(link))
+  end
+
+  defp items_for(%{status: status} = link) when status in ["active", "paused"] do
+    enabled = Items.enabled_keys(link)
+
+    Items.declared()
+    |> Enum.map(&Map.put(&1, :on, &1.key in enabled))
+    |> Enum.group_by(& &1.source)
+    |> Enum.sort_by(fn {source, _} -> if source == "core", do: "", else: source end)
+  end
+
+  defp items_for(_link), do: []
+
+  defp kind_label(:stat), do: gettext("number")
+  defp kind_label(:status), do: gettext("status")
+  defp kind_label(:key_values), do: gettext("list")
+  defp kind_label(:series), do: gettext("chart")
+  defp kind_label(:table), do: gettext("table")
+
+  defp every_label(:check_in), do: gettext("every check-in")
+  defp every_label(:hourly), do: gettext("hourly")
+  defp every_label(:daily), do: gettext("daily")
+
+  defp source_label("core"), do: "PhoenixKit"
+  defp source_label(key), do: key
+
+  defp error_text(:unknown_state),
+    do: gettext("This linking request is unknown or already used. Start again.")
+
+  defp error_text(:other_user),
+    do: gettext("This linking request was started by another admin.")
+
+  defp error_text(:expired), do: gettext("This linking request expired. Start again.")
+  defp error_text(:key_unreadable), do: key_unreadable_text()
+  defp error_text(:revoked), do: gettext("The console revoked this link.")
+  defp error_text(:forked), do: forked_text()
+  defp error_text(:quarantined), do: quarantined_text()
+
+  defp error_text({:console_refused, reason}),
+    do: gettext("The console refused: %{reason}", reason: reason)
+
+  defp error_text({:refused, reason}),
+    do: gettext("The console refused: %{reason}", reason: reason)
+
+  defp error_text({:transport, _}), do: gettext("The console could not be reached.")
+
+  defp error_text({:http_status, status}),
+    do: gettext("The console answered with HTTP %{status}.", status: status)
+
+  defp error_text(_), do: gettext("Something went wrong talking to the console.")
+
+  defp key_unreadable_text,
+    do:
+      gettext(
+        "This site's console key can't be read: the encryption key changed, or this database came from another environment. Restore the key, or forget the link and link again."
+      )
+
+  defp forked_text,
+    do:
+      gettext(
+        "The console saw another copy of this site (a database copied to another server) check in with this link. Nothing more is sent until the console's owner decides which copy to keep."
+      )
+
+  defp quarantined_text,
+    do:
+      gettext(
+        "The console saw this site come back with an older state, as after a restore from backup. The console's owner has to confirm it before it counts again."
+      )
+
+  defp link_badge(assigns) do
+    ~H"""
+    <span class={["badge", badge_class(@link)]}>{status_label(@link)}</span>
+    """
+  end
+
+  defp badge_class(%{status: "active", last_reply_status: "ok"}), do: "badge-success"
+  defp badge_class(%{status: "active", last_reply_status: nil}), do: "badge-info"
+  defp badge_class(%{status: "active"}), do: "badge-warning"
+  defp badge_class(%{status: "paused"}), do: "badge-ghost"
+  defp badge_class(_), do: "badge-info"
+
+  defp status_label(%{status: "active", last_reply_status: "ok"}), do: gettext("Connected")
+
+  defp status_label(%{status: "active", last_reply_status: "forked"}),
+    do: gettext("Copy detected")
+
+  defp status_label(%{status: "active", last_reply_status: "quarantined"}),
+    do: gettext("Awaiting the owner")
+
+  defp status_label(%{status: "active", last_reply_status: "error"}), do: gettext("Not reaching")
+  defp status_label(%{status: "active"}), do: gettext("Starting")
+  defp status_label(%{status: "paused", last_reply_status: "revoked"}), do: gettext("Revoked")
+  defp status_label(%{status: "paused"}), do: gettext("Paused")
+  defp status_label(%{status: "awaiting_confirmation"}), do: gettext("Waiting for you")
+  defp status_label(_), do: gettext("Linking")
+
+  defp when_text(nil), do: "—"
+  defp when_text(%DateTime{} = dt), do: DateUtils.format_datetime_with_user_format(dt)
+
+  def render(assigns) do
+    ~H"""
+    <PhoenixKitWeb.Components.LayoutWrapper.app_layout
+      flash={@flash}
+      phoenix_kit_current_scope={assigns[:phoenix_kit_current_scope]}
+      current_host={assigns[:url_host]}
+      page_title={@page_title}
+      page_subtitle={@page_subtitle}
+      page_section={@page_section}
+      page_section_path={@page_section_path}
+      current_path={@current_path}
+      project_title={@project_title}
+    >
+      <div class="flex flex-col gap-6 px-4 py-6 max-w-3xl">
+        <%= cond do %>
+          <% is_nil(@link) or @link.status == "enrolling" -> %>
+            <div class="card bg-base-100 border border-base-300" id="console-connect">
+              <div class="card-body gap-4">
+                <h2 class="card-title">{gettext("Connect to a console")}</h2>
+                <p class="text-sm text-base-content/70">
+                  {gettext(
+                    "A console shows this site next to your other PhoenixKit sites. When linked, this site sends only a heartbeat: that it is up, its address and its PhoenixKit version. Anything more you switch on here, item by item."
+                  )}
+                </p>
+                <form id="console-connect-form" phx-submit="connect" class="flex flex-col gap-3">
+                  <label class="form-control">
+                    <span class="label-text mb-1">{gettext("Console address")}</span>
+                    <input
+                      type="text"
+                      name="console_url"
+                      value={@console_url}
+                      class="input input-bordered w-full"
+                      autocomplete="off"
+                      spellcheck="false"
+                    />
+                  </label>
+                  <p class="text-xs text-base-content/60">
+                    {gettext(
+                      "phoenixkit.eu is the default. Anyone can run their own console: enter its address instead."
+                    )}
+                  </p>
+                  <div>
+                    <button type="submit" class="btn btn-primary">
+                      <.icon name="hero-link" class="w-4 h-4" /> {gettext("Connect")}
+                    </button>
+                  </div>
+                </form>
+                <p :if={@link} class="text-xs text-base-content/60">
+                  {gettext(
+                    "A linking request to %{console} is open. Connect again to start over.",
+                    console: @link.console_url
+                  )}
+                </p>
+              </div>
+            </div>
+          <% @link.status == "awaiting_confirmation" -> %>
+            <div class="card bg-base-100 border border-warning" id="console-confirm">
+              <div class="card-body gap-4">
+                <h2 class="card-title">{gettext("Confirm the link")}</h2>
+                <p class="text-sm text-base-content/70">
+                  {gettext(
+                    "Check that this is the console and organisation you meant. The key fingerprint is shown on the console's site page too."
+                  )}
+                </p>
+                <dl class="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2 text-sm">
+                  <dt class="text-base-content/60">{gettext("Console")}</dt>
+                  <dd class="font-medium break-all">
+                    {@link.console_name || @link.console_url}
+                    <span class="text-base-content/60">({@link.console_url})</span>
+                  </dd>
+                  <dt class="text-base-content/60">{gettext("Organisation")}</dt>
+                  <dd>{@link.org_name || "—"}</dd>
+                  <dt class="text-base-content/60">{gettext("Console key")}</dt>
+                  <dd class="font-mono text-xs break-all">
+                    {ConsoleAgent.console_fingerprint(@link)}
+                  </dd>
+                  <dt class="text-base-content/60">{gettext("This site's key")}</dt>
+                  <dd class="font-mono text-xs break-all">{ConsoleAgent.fingerprint(@link)}</dd>
+                </dl>
+                <div class="flex gap-2">
+                  <button type="button" phx-click="confirm" class="btn btn-primary">
+                    {gettext("Confirm and link")}
+                  </button>
+                  <button type="button" phx-click="decline" class="btn btn-ghost">
+                    {gettext("Cancel")}
+                  </button>
+                </div>
+              </div>
+            </div>
+          <% true -> %>
+            <div class="card bg-base-100 border border-base-300" id="console-linked">
+              <div class="card-body gap-4">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <h2 class="card-title">
+                    {@link.console_name || @link.console_url}
+                  </h2>
+                  <.link_badge link={@link} />
+                </div>
+
+                <div :if={!@key_readable} class="alert alert-error text-sm">
+                  {key_unreadable_text()}
+                </div>
+                <div :if={@link.last_reply_status == "forked"} class="alert alert-warning text-sm">
+                  {forked_text()}
+                </div>
+                <div
+                  :if={@link.last_reply_status == "quarantined"}
+                  class="alert alert-warning text-sm"
+                >
+                  {quarantined_text()}
+                </div>
+                <div :if={@link.last_reply_status == "revoked"} class="alert alert-warning text-sm">
+                  {gettext(
+                    "The console revoked this link. Its key is kept here until you forget the link."
+                  )}
+                </div>
+                <div :if={@moved} class="alert alert-info text-sm">
+                  {gettext(
+                    "This site now answers at %{now}, but was linked as %{bound}. Check-ins keep reporting the linked address; to link the new address, forget the link and connect again.",
+                    now: ConsoleAgent.site_url(),
+                    bound: @link.bound_url
+                  )}
+                </div>
+
+                <dl class="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2 text-sm">
+                  <dt class="text-base-content/60">{gettext("Console")}</dt>
+                  <dd class="break-all">{@link.console_url}</dd>
+                  <dt class="text-base-content/60">{gettext("Organisation")}</dt>
+                  <dd>{@link.org_name || "—"}</dd>
+                  <dt class="text-base-content/60">{gettext("Linked as")}</dt>
+                  <dd class="break-all">{@link.bound_url}</dd>
+                  <dt class="text-base-content/60">{gettext("Last check-in")}</dt>
+                  <dd>{when_text(@link.last_check_in_at)}</dd>
+                  <dt class="text-base-content/60">{gettext("Last success")}</dt>
+                  <dd>{when_text(@link.last_success_at)}</dd>
+                  <dt :if={@link.status == "active"} class="text-base-content/60">
+                    {gettext("Next check-in")}
+                  </dt>
+                  <dd :if={@link.status == "active"}>{when_text(@link.next_due_at)}</dd>
+                  <dt :if={@link.last_error} class="text-base-content/60">
+                    {gettext("Last error")}
+                  </dt>
+                  <dd :if={@link.last_error} class="text-error">{@link.last_error}</dd>
+                  <dt class="text-base-content/60">{gettext("Console key")}</dt>
+                  <dd class="font-mono text-xs break-all">
+                    {ConsoleAgent.console_fingerprint(@link)}
+                  </dd>
+                  <dt class="text-base-content/60">{gettext("This site's key")}</dt>
+                  <dd class="font-mono text-xs break-all">{ConsoleAgent.fingerprint(@link)}</dd>
+                </dl>
+
+                <p class="text-xs text-base-content/60">
+                  {gettext(
+                    "Always shared with this console: a heartbeat (that the site is up, its address, its name and its PhoenixKit version)."
+                  )}
+                </p>
+
+                <div class="flex gap-2 flex-wrap">
+                  <button
+                    :if={@link.status == "active"}
+                    type="button"
+                    phx-click="check_now"
+                    class="btn btn-sm"
+                  >
+                    <.icon name="hero-arrow-path" class="w-4 h-4" /> {gettext("Check in now")}
+                  </button>
+                  <button
+                    :if={@link.status == "active"}
+                    type="button"
+                    phx-click="pause"
+                    class="btn btn-sm btn-ghost"
+                  >
+                    {gettext("Pause")}
+                  </button>
+                  <button
+                    :if={@link.status == "paused" and @link.last_reply_status != "revoked"}
+                    type="button"
+                    phx-click="resume"
+                    class="btn btn-sm"
+                  >
+                    {gettext("Resume")}
+                  </button>
+                  <button
+                    type="button"
+                    phx-click="forget"
+                    data-confirm={
+                      gettext(
+                        "Forget this link? The site stops reporting and its key is deleted. Linking again creates a new key."
+                      )
+                    }
+                    class="btn btn-sm btn-error btn-outline"
+                  >
+                    {gettext("Forget link")}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card bg-base-100 border border-base-300" id="console-items">
+              <div class="card-body gap-4">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <h2 class="card-title">{gettext("What this site shares")}</h2>
+                  <button type="button" phx-click="preview" class="btn btn-sm btn-ghost">
+                    <.icon name="hero-eye" class="w-4 h-4" /> {gettext("Preview")}
+                  </button>
+                </div>
+                <p class="text-sm text-base-content/70">
+                  {gettext(
+                    "Everything here is off until you switch it on. Switching an item off tells the console to delete what it holds of it."
+                  )}
+                </p>
+
+                <div :for={{source, items} <- @items} class="flex flex-col gap-2">
+                  <h3 class="text-xs font-semibold uppercase tracking-wide text-base-content/60">
+                    {source_label(source)}
+                  </h3>
+                  <label
+                    :for={item <- items}
+                    class="flex items-start gap-3 rounded-box border border-base-300 p-3 cursor-pointer"
+                    id={"console-item-" <> String.replace(item.key, ".", "-")}
+                  >
+                    <input
+                      type="checkbox"
+                      class="toggle toggle-sm mt-0.5"
+                      checked={item.on}
+                      phx-click="toggle_item"
+                      phx-value-key={item.key}
+                      phx-value-value={if(item.on, do: "off", else: "on")}
+                    />
+                    <span class="flex flex-col gap-0.5">
+                      <span class="font-medium">{item.title}</span>
+                      <span :if={item.description} class="text-xs text-base-content/60">
+                        {item.description}
+                      </span>
+                      <span class="flex gap-1 flex-wrap mt-1">
+                        <span class="badge badge-ghost badge-xs">{kind_label(item.kind)}</span>
+                        <span class="badge badge-ghost badge-xs">{every_label(item.every)}</span>
+                        <span :if={item.sensitivity == :business} class="badge badge-info badge-xs">
+                          {gettext("business data")}
+                        </span>
+                        <span :if={item.personal_data} class="badge badge-warning badge-xs">
+                          {gettext("personal data")}
+                        </span>
+                      </span>
+                    </span>
+                  </label>
+                </div>
+
+                <div :if={@preview} id="console-preview" class="flex flex-col gap-2">
+                  <div class="flex items-center justify-between">
+                    <span class="text-sm font-medium">
+                      {gettext("Sent at the next check-in, besides the heartbeat:")}
+                    </span>
+                    <button type="button" phx-click="close_preview" class="btn btn-xs btn-ghost">
+                      {gettext("Close")}
+                    </button>
+                  </div>
+                  <pre class="bg-base-200 rounded-box p-3 text-xs overflow-x-auto max-h-96">{@preview}</pre>
+                </div>
+              </div>
+            </div>
+        <% end %>
+      </div>
+    </PhoenixKitWeb.Components.LayoutWrapper.app_layout>
+    """
+  end
+end
