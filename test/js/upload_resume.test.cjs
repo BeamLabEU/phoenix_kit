@@ -706,3 +706,88 @@ test("a second reconnect reports what is still held back, with what is live", as
   await settle();
   assert.deepStrictEqual(h.pushed[0].payload.items.map((i) => i.key).sort(), ["held.png|5|7", "live.png|5|7"]);
 });
+
+// ---------------------------------------------------------------------------
+// Another upload inside the browser's root (the cover-image picker, a
+// MediaSelectorModal with an upload of its own) is not this browser's.
+// ---------------------------------------------------------------------------
+
+// The hook mounted with its upload's ref, on a root that records listeners.
+function mountedWithRef(ref) {
+  const h = runHook({});
+  const listeners = {};
+  h.ctx.el.dataset.uploadRef = ref;
+  h.ctx.el.parentElement = {
+    addEventListener: (type, fn) => { listeners[type] = fn; },
+    removeEventListener() {},
+  };
+  h.ctx.mounted();
+  const stashed = [];
+  h.ctx._stash = (files) => stashed.push(files.map((f) => f.name));
+  return { h, listeners, stashed };
+}
+
+function fileInput(ref, names) {
+  return {
+    tagName: "INPUT", type: "file",
+    hasAttribute: (a) => a === "data-phx-upload-ref",
+    getAttribute: (a) => (a === "data-phx-upload-ref" ? ref : null),
+    files: names.map((name) => ({ name, size: 1, lastModified: 1 })),
+  };
+}
+
+test("only files picked into the browser's own upload are stashed", () => {
+  const { listeners, stashed } = mountedWithRef("phx-own");
+  listeners.input({ target: fileInput("phx-cover", ["cover.png"]) });
+  listeners.change({ target: fileInput("phx-cover", ["cover.png"]) });
+  assert.deepStrictEqual(stashed, [], "the cover picker's pick is not this browser's leftover");
+  listeners.input({ target: fileInput("phx-own", ["mine.png"]) });
+  assert.deepStrictEqual(stashed, [["mine.png"]]);
+
+  // A hook rendered without a ref (an older template) keeps taking any upload.
+  const old = mountedWithRef("");
+  old.listeners.input({ target: fileInput("phx-cover", ["cover.png"]) });
+  assert.deepStrictEqual(old.stashed, [["cover.png"]]);
+});
+
+test("another upload manager's batch and cancel events are not this stash's", () => {
+  const { h, listeners } = mountedWithRef("phx-own");
+  const forgot = [];
+  const looked = [];
+  h.ctx._forget = (keys) => forgot.push(keys);
+  h.ctx._reportLeftovers = (mine) => looked.push(mine);
+  const from = (ref) => ({ dataset: { uploadRef: ref } });
+
+  listeners["pk-upload:cancelled"]({ target: from("phx-cover"), detail: { keys: ["k"] } });
+  listeners["pk-upload:batch-complete"]({ target: from("phx-cover") });
+  assert.deepStrictEqual(forgot, []);
+  assert.deepStrictEqual(looked, []);
+
+  listeners["pk-upload:cancelled"]({ target: from("phx-own"), detail: { keys: ["k"] } });
+  listeners["pk-upload:batch-complete"]({ target: from("phx-own") });
+  assert.deepStrictEqual(forgot, [["k"]]);
+  assert.deepStrictEqual(looked, [false, true]);
+});
+
+test("a resume feeds the browser's own upload input, never another one in the root", async () => {
+  await withBrowser(async () => {
+    const h = runHook({});
+    h.ctx.el.dataset.uploadRef = "phx-own";
+    const own = { events: [], dispatchEvent(ev) { this.events.push(ev); }, files: null };
+    const cover = { events: [], dispatchEvent(ev) { this.events.push(ev); }, files: null };
+    const asked = [];
+    h.ctx._root = {
+      // The cover picker's input comes first for any selector but the ref's.
+      querySelector: (sel) => { asked.push(sel); return sel.includes('"phx-own"') ? own : cover; },
+      addEventListener() {}, removeEventListener() {},
+    };
+    h.store.rows.push(leftover(h, "a.png|5|7"));
+
+    h.ctx._resume(["a.png|5|7"], true);
+    await settle();
+
+    assert.deepStrictEqual(asked, ['input[type=file][data-phx-upload-ref="phx-own"]']);
+    assert.deepStrictEqual(own.files.map((f) => f.name), ["a.png"]);
+    assert.deepStrictEqual(cover.events, []);
+  });
+});

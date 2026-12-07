@@ -7623,6 +7623,7 @@
         var input = e.target;
         if (!input || input.tagName !== "INPUT" || input.type !== "file") return;
         if (!input.hasAttribute("data-phx-upload-ref")) return;
+        if (!self._ownRef(input.getAttribute("data-phx-upload-ref"))) return;
         if (!input.files || !input.files.length) return;
         self._stash(Array.prototype.slice.call(input.files));
       };
@@ -7631,7 +7632,8 @@
 
       // A batch ending frees room under the upload's limit: leftovers the
       // server held back are asked about again.
-      this._onBatch = function() {
+      this._onBatch = function(e) {
+        if (!self._ownRef(self._managerRef(e))) return;
         self._reportLeftovers(false);
         self._reportLeftovers(true, true);
       };
@@ -7639,6 +7641,7 @@
 
       // A file the person cancelled in the upload manager is not a leftover.
       this._onCancelled = function(e) {
+        if (!self._ownRef(self._managerRef(e))) return;
         var keys = e && e.detail && e.detail.keys;
         if (keys && keys.length) self._forget(keys);
       };
@@ -7713,6 +7716,24 @@
     _mine(p) {
       var named = p && p.browser;
       return this._picker ? named === this._browser : !named;
+    },
+
+    // Whether an upload ref is this browser's own upload (`data-upload-ref`
+    // on the hook). Another upload rendered inside the browser's root, such
+    // as the cover-image picker (MediaSelectorModal, which keeps its own
+    // leftovers), is not: its picks are not stashed here, its manager's
+    // batch and cancel events are not this stash's, and a resume never feeds
+    // into its input. Read each time, because the ref is new after a
+    // reconnect. With no ref on the hook, every upload in the root counts.
+    _ownRef(ref) {
+      var own = this.el.dataset.uploadRef;
+      return !own || ref === own;
+    },
+
+    // The upload ref of the upload manager a `pk-upload:*` event came from.
+    _managerRef(e) {
+      var el = e && e.target;
+      return (el && el.dataset && el.dataset.uploadRef) || null;
     },
 
     // The scope a file was picked under — what the server's acknowledgement of
@@ -7897,9 +7918,14 @@
           if (row.gone) item.gone = true;
           return item;
         });
-        // `<id>-folder-drop-upload-form` in a picker, which carries its id.
-        var input = found.length && (self._root.querySelector('form[id$="folder-drop-upload-form"] input[type=file]') ||
-                    self._root.querySelector("input[type=file][data-phx-upload-ref]"));
+        // The input of this browser's own upload; without a ref on the hook,
+        // `<id>-folder-drop-upload-form` in a picker (which carries its id),
+        // then the first upload input in the root.
+        var own = self.el.dataset.uploadRef;
+        var input = found.length && (own
+          ? self._root.querySelector('input[type=file][data-phx-upload-ref="' + own + '"]')
+          : (self._root.querySelector('form[id$="folder-drop-upload-form"] input[type=file]') ||
+             self._root.querySelector("input[type=file][data-phx-upload-ref]")));
         if (found.length && (!input || typeof DataTransfer === "undefined")) {
           if (auto) manual = manual.concat(self._manualItems(found));
         } else if (found.length) {

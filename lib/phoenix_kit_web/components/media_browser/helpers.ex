@@ -41,6 +41,18 @@ defmodule PhoenixKitWeb.Components.MediaBrowser.Helpers do
   def upload_stash_user(%{phoenix_kit_current_user: %{uuid: uuid}}), do: to_string(uuid)
   def upload_stash_user(_assigns), do: ""
 
+  # The ref of the browser's own upload, for the UploadResume hook: files
+  # picked into another upload rendered inside the browser (the cover-image
+  # picker's) are not stashed as this browser's. `nil` without an upload.
+  def browser_upload_ref(%{parent_uploads: %{} = uploads, upload_name: name}) do
+    case uploads do
+      %{^name => %{ref: ref}} -> ref
+      _ -> nil
+    end
+  end
+
+  def browser_upload_ref(_assigns), do: nil
+
   # The in-flight file plus everything still queued, as upload entries for the
   # template's "Processing on server…" rows.
   def processing_upload_entries(assigns) do

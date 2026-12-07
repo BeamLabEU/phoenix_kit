@@ -20,13 +20,16 @@
        the server says it has the bytes, so a transfer cut short by a refresh,
        a closed tab or a dropped connection can be resumed instead of lost.
        Reports leftovers as `upload_resume_available`. Its parent — this
-       root — is the scope whose file inputs it watches. --%>
+       root — is the scope it watches, and only for this browser's own
+       upload (`data-upload-ref`): the cover-image picker rendered inside it
+       has an upload of its own. --%>
   <div
     :if={not @readonly and @has_buckets}
     id={@id <> "-upload-resume"}
     phx-hook="UploadResume"
     phx-target={@myself}
     data-user={upload_stash_user(assigns)}
+    data-upload-ref={browser_upload_ref(assigns)}
     data-browser={@picker && @id}
     data-picker={@picker && "true"}
     class="hidden"

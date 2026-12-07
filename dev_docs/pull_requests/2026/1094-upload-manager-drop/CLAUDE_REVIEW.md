@@ -89,3 +89,22 @@ the extra event for a regression.
 The PR body names two limits. Files that LiveView receives past the queue get no resume stash.
 A chooser pick under both the editor and the manager could end "Not accepted". No core page
 combines the two, so they are left as is and recorded here.
+
+### 4. BUG - MEDIUM — the cover picker's picks went into the media browser's resume stash (pre-existing; fixed)
+
+The author's own review on this PR noted it, outside the PR's scope. The browser's
+`UploadResume` hook listens on the browser root and stashed files picked into *any* LiveView
+upload input there. The cover-image picker is a `MediaSelectorModal` rendered inside that
+root, with an upload of its own, so a cover pick was stashed as the browser's file. After a
+cut transfer, the browser could offer to resume it into the open folder. The manager's
+`pk-upload:batch-complete` / `pk-upload:cancelled` events from the modal also reached the
+stash. The resume feed fell back to the first upload input in the root, and that could be
+the modal's.
+
+Fixed in the follow-up commit. The hook carries its upload's ref (`data-upload-ref`, from
+`Helpers.browser_upload_ref/1`) and acts only on that upload: picks (by the input's
+`data-phx-upload-ref`), manager events (by the manager element's `data-upload-ref`), and the
+input a resume feeds. The ref is read at event time, because it changes after a reconnect. A
+hook rendered without a ref keeps the old behaviour. Tests: three in
+`upload_resume.test.cjs` (each fails with its guard removed) and three in
+`media_browser_upload_resume_test.exs`.

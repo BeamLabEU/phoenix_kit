@@ -334,4 +334,36 @@ defmodule PhoenixKitWeb.Components.MediaBrowserUploadResumeTest do
     assert pushed(socket) == []
     assert problems(socket) == []
   end
+
+  describe "the hook's upload ref" do
+    # The hook stashes only files picked into this ref's input: the cover-image
+    # picker rendered inside the browser has an upload of its own.
+    alias PhoenixKitWeb.Components.MediaBrowser.Helpers
+
+    test "is the ref of the browser's own upload" do
+      uploads = %{media_files: %{ref: "phx-own"}, media_picker_files: %{ref: "phx-pick"}}
+
+      assert Helpers.browser_upload_ref(%{parent_uploads: uploads, upload_name: :media_files}) ==
+               "phx-own"
+
+      assert Helpers.browser_upload_ref(%{
+               parent_uploads: uploads,
+               upload_name: :media_picker_files
+             }) == "phx-pick"
+    end
+
+    test "is nil without the upload, so the attribute is left out" do
+      assert Helpers.browser_upload_ref(%{parent_uploads: %{}, upload_name: :media_files}) == nil
+      assert Helpers.browser_upload_ref(%{parent_uploads: nil, upload_name: :media_files}) == nil
+      assert Helpers.browser_upload_ref(%{}) == nil
+    end
+
+    test "is rendered on the UploadResume hook" do
+      template =
+        File.read!("lib/phoenix_kit_web/components/media_browser/browser.html.heex")
+
+      assert template =~
+               ~r/phx-hook="UploadResume"[^>]*data-upload-ref=\{browser_upload_ref\(assigns\)\}/s
+    end
+  end
 end
