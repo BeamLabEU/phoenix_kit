@@ -36,7 +36,7 @@
           <.live_file_input upload={@uploads.media_files} class="hidden" id="file-upload-input" />
           <label
             for="file-upload-input"
-            class="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-base-300 rounded-lg cursor-pointer hover:bg-base-200 transition-colors"
+            class="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-base-300 rounded-lg cursor-pointer hover:bg-base-200 transition-colors [&.phx-drop-target-active]:border-primary [&.phx-drop-target-active]:bg-primary/10"
             phx-drop-target={@uploads.media_files.ref}
           >
             <div class="flex flex-col items-center justify-center pt-5 pb-6">
