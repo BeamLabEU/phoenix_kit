@@ -275,6 +275,30 @@ test("a drop on the drop zone is taken before LiveView tracks it", () => {
   assert.deepEqual(uploads, [["photos", [pdf]]]);
 });
 
+test("in a browser the empty drop is a DragEvent whose DataTransfer holds no files", () => {
+  const saved = [global.DragEvent, global.DataTransfer];
+  global.DataTransfer = function () { this.files = []; };
+  global.DragEvent = function (type, init) {
+    this.type = type; this.bubbles = !!init.bubbles; this.dataTransfer = init.dataTransfer;
+  };
+  try {
+    const { fire } = fakeHook();
+    const sent = [];
+    const zone = { dispatchEvent: (ev) => sent.push(ev) };
+    fire("drop", {
+      target: { closest: () => zone },
+      dataTransfer: { files: [{ name: "a.pdf", type: "application/pdf" }] },
+      preventDefault: noop, stopPropagation: noop,
+    });
+    assert.equal(sent.length, 1);
+    assert.ok(sent[0] instanceof global.DragEvent);
+    assert.ok(sent[0].bubbles);
+    assert.deepEqual(sent[0].dataTransfer.files, []);
+  } finally {
+    [global.DragEvent, global.DataTransfer] = saved;
+  }
+});
+
 // ── The editor dialog, against a fake DOM ───────────────────────────────
 
 const images = [];
