@@ -41,13 +41,13 @@ previous =
   apply(PhoenixKit.Migrations.ExpectedSchemaSnapshot, :raw_objects, [])
   |> Map.new(&{&1.id, &1})
 
-defmodule PhoenixKit.Squash.V240Before do
+defmodule PhoenixKit.Squash.V239Before do
   use Ecto.Migration
   @disable_ddl_transaction true
-  def up, do: PhoenixKit.Migrations.Postgres.up(prefix: prefix(), version: 239)
+  def up, do: PhoenixKit.Migrations.Postgres.up(prefix: prefix(), version: 238)
 end
 
-defmodule PhoenixKit.Squash.V240After do
+defmodule PhoenixKit.Squash.V239After do
   use Ecto.Migration
   @disable_ddl_transaction true
   def up, do: PhoenixKit.Migrations.Postgres.V240.up(%{prefix: prefix()})
@@ -68,13 +68,13 @@ Postgres.Helpers.validate_prefix!(schema)
 repo.query!("CREATE SCHEMA #{schema}", [], log: false)
 
 try do
-  :ok = Ecto.Migrator.up(repo, 1, PhoenixKit.Squash.V240Before, prefix: schema, log: false)
+  :ok = Ecto.Migrator.up(repo, 1, PhoenixKit.Squash.V239Before, prefix: schema, log: false)
   before = Catalog.snapshot(repo, schema)
-  :ok = Ecto.Migrator.up(repo, 2, PhoenixKit.Squash.V240After, prefix: schema, log: false)
+  :ok = Ecto.Migrator.up(repo, 2, PhoenixKit.Squash.V239After, prefix: schema, log: false)
   after_snapshot = Catalog.snapshot(repo, schema)
 
   changes =
-    [{239, before}, {240, after_snapshot}]
+    [{238, before}, {240, after_snapshot}]
     |> Differ.history()
     |> Differ.catalog(after_snapshot)
     |> Map.fetch!(:objects)

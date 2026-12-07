@@ -28,7 +28,8 @@ defmodule PhoenixKit.ConsoleAgent.CheckIn do
   import Ecto.Query
 
   alias PhoenixKit.ConsoleAgent
-  alias PhoenixKit.ConsoleAgent.{Client, Crypto, Items, Link}
+  alias PhoenixKit.ConsoleAgent.{Client, Crypto, Items, Link, Live}
+  alias PhoenixKit.Utils.Routes
 
   @min_delay 30
   @max_delay 3_600
@@ -107,7 +108,12 @@ defmodule PhoenixKit.ConsoleAgent.CheckIn do
       "protocol_version" => ConsoleAgent.protocol_version(),
       "presented" => link.chain_current || "",
       "next" => link.chain_next,
-      "capabilities" => %{"items" => 1, "kinds" => Enum.map(Items.kinds(), &Atom.to_string/1)},
+      "capabilities" => %{
+        "items" => 1,
+        "kinds" => Enum.map(Items.kinds(), &Atom.to_string/1),
+        "live" => 1,
+        "wake_path" => Routes.path("/console/wake")
+      },
       "site" => %{
         "url" => link.bound_url,
         "name" => ConsoleAgent.site_name(),
@@ -140,8 +146,12 @@ defmodule PhoenixKit.ConsoleAgent.CheckIn do
         dynamic([l], l.chain_next == ^next)
       )
       |> tap(fn
-        {:ok, link} -> Items.after_ack(link, body, reply)
-        _ -> :ok
+        {:ok, link} ->
+          Items.after_ack(link, body, reply)
+          after_live(link, reply)
+
+        _ ->
+          :ok
       end)
     else
       record_failure(link, "no_ack")
@@ -223,5 +233,26 @@ defmodule PhoenixKit.ConsoleAgent.CheckIn do
   defp describe({:transport, name}), do: "transport: #{name}"
   defp describe({:http_status, status}), do: "http #{status}"
   defp describe(reason) when is_atom(reason), do: Atom.to_string(reason)
-  defp describe(_), do: "error"
+
+  # Live view, from an acknowledged reply: `go_live` (the console could not wake this site,
+  # someone is looking), "Always stay connected", and the console's suggestion to turn that
+  # on (kept in the settings for the page to show; only the site admin turns it on).
+  defp after_live(link, reply) do
+    directives = if is_map(reply["directives"]), do: reply["directives"], else: %{}
+    suggests? = directives["suggest_always_connected"] == true
+    settings = link.settings || %{}
+
+    if suggests? != (settings["console_suggests_always"] == true) do
+      Items.update_settings(link.uuid, &Map.put(&1, "console_suggests_always", suggests?))
+    end
+
+    case reply["go_live"] do
+      ttl when is_integer(ttl) and ttl > 0 -> Live.ensure_connected(link, ttl)
+      _ -> if Live.always_connected?(link), do: Live.ensure_connected(link)
+    end
+
+    :ok
+  rescue
+    _ -> :ok
+  end
 end

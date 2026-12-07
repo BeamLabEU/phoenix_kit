@@ -1,0 +1,248 @@
+defmodule PhoenixKit.ConsoleAgent.LiveClient do
+  @moduledoc """
+  One live socket from this site to its console (see `PhoenixKit.ConsoleAgent.Live`).
+
+  * Before connecting it takes the link's live lease; without it the process ends
+    (`:ignore`): another node of the site already holds the socket.
+  * The upgrade request is signed like every other request (`Envelope`, type `"live"`,
+    `GET /console/api/v1/live?fence=N`, the signed body being `"fence=N"`), over TLS with
+    the peer verified.
+  * The console says when to send: `{"type":"stream","ttl":s}` (someone is looking; send
+    for `s` seconds) and `{"type":"idle"}`. While streaming the client sends
+    `{"type":"values","values":{…}}` every 5 s, collected in a task so a slow item
+    never holds the socket.
+  * It renews the lease every 5 s and closes the socket when it loses it. Without
+    "Always stay connected" it disconnects a minute after the last stream ends, and it
+    does not reconnect unless a stream is still wanted.
+  """
+
+  use WebSockex
+
+  require Logger
+
+  alias PhoenixKit.ConsoleAgent
+  alias PhoenixKit.ConsoleAgent.{Crypto, Envelope, Link, Live}
+
+  @tick_ms 5_000
+  @idle_grace_seconds 60
+  @max_frame_bytes 256 * 1024
+  @path "/console/api/v1/live"
+
+  @doc false
+  def child_spec(opts) do
+    %{
+      id: {__MODULE__, Keyword.fetch!(opts, :link).uuid},
+      start: {__MODULE__, :start_link, [opts]},
+      restart: :temporary
+    }
+  end
+
+  @doc false
+  def start_link(opts) do
+    %Link{} = link = Keyword.fetch!(opts, :link)
+    owner = "#{node()}/#{System.unique_integer([:positive])}"
+
+    with {:ok, fence} <- Live.take_lease(link.uuid, owner),
+         {:ok, private} <- private_key(link),
+         {:ok, public} <- Crypto.decode(link.public_key) do
+      state = %{
+        link_uuid: link.uuid,
+        owner: owner,
+        fence: fence,
+        stream_until: until(Keyword.get(opts, :stream_ttl)),
+        idle_since: now(),
+        always?: Live.always_connected?(link),
+        collecting?: false,
+        ticking?: false,
+        reconnects: 0
+      }
+
+      {url, headers} = request(link, fence, public, private)
+
+      case WebSockex.start_link(url, __MODULE__, state,
+             name: Live.via(link.uuid),
+             async: true,
+             handle_initial_conn_failure: true,
+             extra_headers: headers,
+             ssl_options: ssl_options(url),
+             socket_connect_timeout: 5_000,
+             socket_recv_timeout: 10_000
+           ) do
+        {:ok, pid} ->
+          {:ok, pid}
+
+        {:error, reason} ->
+          Live.release_lease(link.uuid, owner, fence)
+          {:error, reason}
+      end
+    else
+      :taken -> :ignore
+      {:error, reason} -> {:error, reason}
+      :error -> {:error, :bad_key}
+    end
+  end
+
+  # The upgrade request: its URL and signed headers.
+  defp request(link, fence, public, private) do
+    base = String.replace_prefix(link.console_url, "https://", "wss://")
+    url = base <> @path <> "?fence=#{fence}"
+
+    headers =
+      Envelope.sign_headers(
+        type: "live",
+        method: "GET",
+        url: link.console_url <> @path,
+        link_id: link.console_link_id,
+        public_key: public,
+        private_key: private,
+        body: "fence=#{fence}"
+      )
+      |> Enum.reject(fn {name, _} -> name == "content-type" end)
+
+    {url, headers}
+  end
+
+  defp private_key(link) do
+    case ConsoleAgent.private_key(link) do
+      {:ok, key} -> {:ok, key}
+      _ -> {:error, :key_unreadable}
+    end
+  end
+
+  defp ssl_options(url) do
+    host = URI.parse(url).host |> to_charlist()
+
+    [
+      verify: :verify_peer,
+      cacerts: :public_key.cacerts_get(),
+      server_name_indication: host,
+      customize_hostname_check: [match_fun: :public_key.pkix_verify_hostname_match_fun(:https)],
+      depth: 4
+    ] ++ Application.get_env(:phoenix_kit, :console_agent_live_ssl_options, [])
+  end
+
+  @impl true
+  def handle_connect(_conn, state) do
+    unless state.ticking?, do: schedule_tick()
+    {:ok, %{state | reconnects: 0, ticking?: true}}
+  end
+
+  @impl true
+  def handle_frame({:text, raw}, state) when byte_size(raw) <= @max_frame_bytes do
+    case Jason.decode(raw) do
+      {:ok, %{"type" => "stream", "ttl" => ttl}} when is_integer(ttl) and ttl > 0 ->
+        start_streaming(%{state | stream_until: until(ttl)})
+
+      {:ok, %{"type" => "idle"}} ->
+        {:ok, %{state | stream_until: nil, idle_since: now()}}
+
+      _ ->
+        {:ok, state}
+    end
+  end
+
+  def handle_frame(_frame, state), do: {:ok, state}
+
+  @impl true
+  def handle_info({:stream, ttl}, state), do: start_streaming(%{state | stream_until: until(ttl)})
+
+  def handle_info(:tick, state) do
+    schedule_tick()
+
+    with :ok <- Live.renew_lease(state.link_uuid, state.owner, state.fence),
+         false <- done?(state) do
+      maybe_collect(state)
+    else
+      :lost -> {:close, {4001, "lease lost"}, %{state | always?: false, stream_until: nil}}
+      true -> {:close, %{state | always?: false, stream_until: nil}}
+    end
+  end
+
+  def handle_info({:values, values}, state) do
+    state = %{state | collecting?: false}
+
+    if streaming?(state) and values != %{} do
+      {:reply, {:text, Jason.encode!(%{"type" => "values", "values" => values})}, state}
+    else
+      {:ok, state}
+    end
+  end
+
+  def handle_info(:stop, state), do: {:close, %{state | always?: false, stream_until: nil}}
+
+  def handle_info(_msg, state), do: {:ok, state}
+
+  @impl true
+  def handle_disconnect(%{reason: reason}, state) do
+    attempts = state.reconnects + 1
+
+    cond do
+      remote_refused?(reason) ->
+        {:ok, state}
+
+      (state.always? or streaming?(state)) and attempts <= 5 ->
+        Process.sleep(min(1_000 * attempts * attempts, 15_000))
+        {:reconnect, %{state | reconnects: attempts}}
+
+      true ->
+        {:ok, state}
+    end
+  end
+
+  @impl true
+  def terminate(_reason, state) do
+    Live.release_lease(state.link_uuid, state.owner, state.fence)
+    :ok
+  end
+
+  # A close code in 4000-4099 is the console saying "don't come back" (superseded,
+  # unknown link, revoked).
+  defp remote_refused?({:remote, code, _}) when is_integer(code) and code in 4000..4099,
+    do: true
+
+  defp remote_refused?(_reason), do: false
+
+  defp start_streaming(state), do: maybe_collect(state)
+
+  # Collects in a task; its answer arrives as `{:values, map}`.
+  defp maybe_collect(%{collecting?: false} = state) do
+    if streaming?(state) do
+      parent = self()
+      uuid = state.link_uuid
+
+      Task.start(fn ->
+        values =
+          case ConsoleAgent.get_link(uuid) do
+            %Link{status: "active"} = link -> Live.values(link)
+            _ -> %{}
+          end
+
+        send(parent, {:values, values})
+      end)
+
+      {:ok, %{state | collecting?: true}}
+    else
+      {:ok, state}
+    end
+  end
+
+  defp maybe_collect(state), do: {:ok, state}
+
+  defp streaming?(%{stream_until: until}) when is_integer(until), do: until > now()
+  defp streaming?(_state), do: false
+
+  # Not always connected, no stream for a while: time to go.
+  defp done?(%{always?: true}), do: false
+
+  defp done?(state) do
+    not streaming?(state) and
+      now() - max(state.idle_since, state.stream_until || 0) > @idle_grace_seconds
+  end
+
+  defp until(ttl) when is_integer(ttl) and ttl > 0, do: now() + ttl
+  defp until(_ttl), do: nil
+
+  defp schedule_tick, do: Process.send_after(self(), :tick, @tick_ms)
+
+  defp now, do: System.system_time(:second)
+end

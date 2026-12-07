@@ -23,6 +23,8 @@ defmodule PhoenixKit.Migrations.Postgres.V240 do
       `last_error`
     * `settings` (jsonb): what this site shares with this console, per item; live view
       options
+    * live view: `live_lease_until`, `live_owner`, `live_fence` (which node of the site holds
+      the one live socket to the console, and the fencing token it connected with)
 
   `status`: `enrolling` → `awaiting_confirmation` → `active`; `paused` (revoked by the
   console, or stopped by an admin) keeps the key: the site never deletes it on its own.
@@ -85,6 +87,9 @@ defmodule PhoenixKit.Migrations.Postgres.V240 do
         last_reply_status varchar(32),
         last_error text,
         settings jsonb NOT NULL DEFAULT '{}'::jsonb,
+        live_lease_until timestamp(0) without time zone,
+        live_owner varchar(160),
+        live_fence bigint NOT NULL DEFAULT 0,
         inserted_at timestamp(0) without time zone NOT NULL DEFAULT now(),
         updated_at timestamp(0) without time zone NOT NULL DEFAULT now()
       )

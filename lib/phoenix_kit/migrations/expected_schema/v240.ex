@@ -18,8 +18,8 @@ defmodule PhoenixKit.Migrations.ExpectedSchema.V240 do
         create: "CREATE TABLE IF NOT EXISTS __SCHEMA__.phoenix_kit_console_agent_links ()",
         since: 240,
         class: :table,
-        revisions: [{240, %{}}],
         presence: :required,
+        revisions: [{240, %{}}],
         backfill: nil
       },
       %{
@@ -36,8 +36,8 @@ defmodule PhoenixKit.Migrations.ExpectedSchema.V240 do
           "ALTER TABLE __SCHEMA__.phoenix_kit_console_agent_links ADD COLUMN IF NOT EXISTS \"bound_url\" text",
         since: 240,
         class: :column,
-        revisions: [{240, %{default: nil, type: "text", pos: 16, not_null: true}}],
         presence: :required,
+        revisions: [{240, %{default: nil, type: "text", pos: 16, not_null: true}}],
         backfill: nil
       },
       %{
@@ -54,8 +54,8 @@ defmodule PhoenixKit.Migrations.ExpectedSchema.V240 do
           "ALTER TABLE __SCHEMA__.phoenix_kit_console_agent_links ADD COLUMN IF NOT EXISTS \"chain_current\" text",
         since: 240,
         class: :column,
-        revisions: [{240, %{default: nil, type: "text", pos: 17, not_null: false}}],
         presence: :required,
+        revisions: [{240, %{default: nil, type: "text", pos: 17, not_null: false}}],
         backfill: nil
       },
       %{
@@ -72,8 +72,8 @@ defmodule PhoenixKit.Migrations.ExpectedSchema.V240 do
           "ALTER TABLE __SCHEMA__.phoenix_kit_console_agent_links ADD COLUMN IF NOT EXISTS \"chain_next\" text",
         since: 240,
         class: :column,
-        revisions: [{240, %{default: nil, type: "text", pos: 18, not_null: false}}],
         presence: :required,
+        revisions: [{240, %{default: nil, type: "text", pos: 18, not_null: false}}],
         backfill: nil
       },
       %{
@@ -90,10 +90,10 @@ defmodule PhoenixKit.Migrations.ExpectedSchema.V240 do
           "ALTER TABLE __SCHEMA__.phoenix_kit_console_agent_links ADD COLUMN IF NOT EXISTS \"console_key_id\" character varying(32)",
         since: 240,
         class: :column,
+        presence: :required,
         revisions: [
           {240, %{default: nil, type: "character varying(32)", pos: 9, not_null: false}}
         ],
-        presence: :required,
         backfill: nil
       },
       %{
@@ -110,10 +110,10 @@ defmodule PhoenixKit.Migrations.ExpectedSchema.V240 do
           "ALTER TABLE __SCHEMA__.phoenix_kit_console_agent_links ADD COLUMN IF NOT EXISTS \"console_link_id\" character varying(64)",
         since: 240,
         class: :column,
+        presence: :required,
         revisions: [
           {240, %{default: nil, type: "character varying(64)", pos: 7, not_null: false}}
         ],
-        presence: :required,
         backfill: nil
       },
       %{
@@ -130,8 +130,8 @@ defmodule PhoenixKit.Migrations.ExpectedSchema.V240 do
           "ALTER TABLE __SCHEMA__.phoenix_kit_console_agent_links ADD COLUMN IF NOT EXISTS \"console_name\" text",
         since: 240,
         class: :column,
-        revisions: [{240, %{default: nil, type: "text", pos: 4, not_null: false}}],
         presence: :required,
+        revisions: [{240, %{default: nil, type: "text", pos: 4, not_null: false}}],
         backfill: nil
       },
       %{
@@ -148,8 +148,8 @@ defmodule PhoenixKit.Migrations.ExpectedSchema.V240 do
           "ALTER TABLE __SCHEMA__.phoenix_kit_console_agent_links ADD COLUMN IF NOT EXISTS \"console_public_key\" text",
         since: 240,
         class: :column,
-        revisions: [{240, %{default: nil, type: "text", pos: 8, not_null: false}}],
         presence: :required,
+        revisions: [{240, %{default: nil, type: "text", pos: 8, not_null: false}}],
         backfill: nil
       },
       %{
@@ -166,10 +166,10 @@ defmodule PhoenixKit.Migrations.ExpectedSchema.V240 do
           "ALTER TABLE __SCHEMA__.phoenix_kit_console_agent_links ADD COLUMN IF NOT EXISTS \"console_site_id\" character varying(64)",
         since: 240,
         class: :column,
+        presence: :required,
         revisions: [
           {240, %{default: nil, type: "character varying(64)", pos: 6, not_null: false}}
         ],
-        presence: :required,
         backfill: nil
       },
       %{
@@ -186,8 +186,8 @@ defmodule PhoenixKit.Migrations.ExpectedSchema.V240 do
           "ALTER TABLE __SCHEMA__.phoenix_kit_console_agent_links ADD COLUMN IF NOT EXISTS \"console_url\" text",
         since: 240,
         class: :column,
-        revisions: [{240, %{default: nil, type: "text", pos: 2, not_null: true}}],
         presence: :required,
+        revisions: [{240, %{default: nil, type: "text", pos: 2, not_null: true}}],
         backfill: nil
       },
       %{
@@ -204,10 +204,10 @@ defmodule PhoenixKit.Migrations.ExpectedSchema.V240 do
           "ALTER TABLE __SCHEMA__.phoenix_kit_console_agent_links ADD COLUMN IF NOT EXISTS \"failures\" integer DEFAULT 0 NOT NULL",
         since: 240,
         class: :column,
+        presence: :required,
         revisions: [
           {240, %{default: "0", type: "integer", pos: 21, not_null: true}}
         ],
-        presence: :required,
         backfill: :default
       },
       %{
@@ -224,16 +224,16 @@ defmodule PhoenixKit.Migrations.ExpectedSchema.V240 do
           "ALTER TABLE __SCHEMA__.phoenix_kit_console_agent_links ADD COLUMN IF NOT EXISTS \"inserted_at\" timestamp(0) without time zone DEFAULT now() NOT NULL",
         since: 240,
         class: :column,
+        presence: :required,
         revisions: [
           {240,
            %{
              default: "now()",
              type: "timestamp(0) without time zone",
-             pos: 27,
+             pos: 30,
              not_null: true
            }}
         ],
-        presence: :required,
         backfill: :default
       },
       %{
@@ -250,10 +250,10 @@ defmodule PhoenixKit.Migrations.ExpectedSchema.V240 do
           "ALTER TABLE __SCHEMA__.phoenix_kit_console_agent_links ADD COLUMN IF NOT EXISTS \"key_id\" character varying(32)",
         since: 240,
         class: :column,
+        presence: :required,
         revisions: [
           {240, %{default: nil, type: "character varying(32)", pos: 11, not_null: true}}
         ],
-        presence: :required,
         backfill: nil
       },
       %{
@@ -270,6 +270,7 @@ defmodule PhoenixKit.Migrations.ExpectedSchema.V240 do
           "ALTER TABLE __SCHEMA__.phoenix_kit_console_agent_links ADD COLUMN IF NOT EXISTS \"last_check_in_at\" timestamp(0) without time zone",
         since: 240,
         class: :column,
+        presence: :required,
         revisions: [
           {240,
            %{
@@ -279,7 +280,6 @@ defmodule PhoenixKit.Migrations.ExpectedSchema.V240 do
              not_null: false
            }}
         ],
-        presence: :required,
         backfill: nil
       },
       %{
@@ -296,8 +296,8 @@ defmodule PhoenixKit.Migrations.ExpectedSchema.V240 do
           "ALTER TABLE __SCHEMA__.phoenix_kit_console_agent_links ADD COLUMN IF NOT EXISTS \"last_error\" text",
         since: 240,
         class: :column,
-        revisions: [{240, %{default: nil, type: "text", pos: 25, not_null: false}}],
         presence: :required,
+        revisions: [{240, %{default: nil, type: "text", pos: 25, not_null: false}}],
         backfill: nil
       },
       %{
@@ -314,10 +314,10 @@ defmodule PhoenixKit.Migrations.ExpectedSchema.V240 do
           "ALTER TABLE __SCHEMA__.phoenix_kit_console_agent_links ADD COLUMN IF NOT EXISTS \"last_reply_status\" character varying(32)",
         since: 240,
         class: :column,
+        presence: :required,
         revisions: [
           {240, %{default: nil, type: "character varying(32)", pos: 24, not_null: false}}
         ],
-        presence: :required,
         backfill: nil
       },
       %{
@@ -334,6 +334,7 @@ defmodule PhoenixKit.Migrations.ExpectedSchema.V240 do
           "ALTER TABLE __SCHEMA__.phoenix_kit_console_agent_links ADD COLUMN IF NOT EXISTS \"last_success_at\" timestamp(0) without time zone",
         since: 240,
         class: :column,
+        presence: :required,
         revisions: [
           {240,
            %{
@@ -343,7 +344,6 @@ defmodule PhoenixKit.Migrations.ExpectedSchema.V240 do
              not_null: false
            }}
         ],
-        presence: :required,
         backfill: nil
       },
       %{
@@ -360,6 +360,7 @@ defmodule PhoenixKit.Migrations.ExpectedSchema.V240 do
           "ALTER TABLE __SCHEMA__.phoenix_kit_console_agent_links ADD COLUMN IF NOT EXISTS \"lease_until\" timestamp(0) without time zone",
         since: 240,
         class: :column,
+        presence: :required,
         revisions: [
           {240,
            %{
@@ -369,7 +370,6 @@ defmodule PhoenixKit.Migrations.ExpectedSchema.V240 do
              not_null: false
            }}
         ],
-        presence: :required,
         backfill: nil
       },
       %{
@@ -386,8 +386,72 @@ defmodule PhoenixKit.Migrations.ExpectedSchema.V240 do
           "ALTER TABLE __SCHEMA__.phoenix_kit_console_agent_links ADD COLUMN IF NOT EXISTS \"linking_user_uuid\" uuid",
         since: 240,
         class: :column,
-        revisions: [{240, %{default: nil, type: "uuid", pos: 15, not_null: false}}],
         presence: :required,
+        revisions: [{240, %{default: nil, type: "uuid", pos: 15, not_null: false}}],
+        backfill: nil
+      },
+      %{
+        id: "column:phoenix_kit_console_agent_links.live_fence",
+        owner: :core,
+        check:
+          {:catalog,
+           %{
+             table: "phoenix_kit_console_agent_links",
+             column: "live_fence",
+             kind: :column
+           }},
+        create:
+          "ALTER TABLE __SCHEMA__.phoenix_kit_console_agent_links ADD COLUMN IF NOT EXISTS \"live_fence\" bigint DEFAULT 0 NOT NULL",
+        since: 240,
+        class: :column,
+        presence: :required,
+        revisions: [{240, %{default: "0", type: "bigint", pos: 29, not_null: true}}],
+        backfill: :default
+      },
+      %{
+        id: "column:phoenix_kit_console_agent_links.live_lease_until",
+        owner: :core,
+        check:
+          {:catalog,
+           %{
+             table: "phoenix_kit_console_agent_links",
+             column: "live_lease_until",
+             kind: :column
+           }},
+        create:
+          "ALTER TABLE __SCHEMA__.phoenix_kit_console_agent_links ADD COLUMN IF NOT EXISTS \"live_lease_until\" timestamp(0) without time zone",
+        since: 240,
+        class: :column,
+        presence: :required,
+        revisions: [
+          {240,
+           %{
+             default: nil,
+             type: "timestamp(0) without time zone",
+             pos: 27,
+             not_null: false
+           }}
+        ],
+        backfill: nil
+      },
+      %{
+        id: "column:phoenix_kit_console_agent_links.live_owner",
+        owner: :core,
+        check:
+          {:catalog,
+           %{
+             table: "phoenix_kit_console_agent_links",
+             column: "live_owner",
+             kind: :column
+           }},
+        create:
+          "ALTER TABLE __SCHEMA__.phoenix_kit_console_agent_links ADD COLUMN IF NOT EXISTS \"live_owner\" character varying(160)",
+        since: 240,
+        class: :column,
+        presence: :required,
+        revisions: [
+          {240, %{default: nil, type: "character varying(160)", pos: 28, not_null: false}}
+        ],
         backfill: nil
       },
       %{
@@ -404,6 +468,7 @@ defmodule PhoenixKit.Migrations.ExpectedSchema.V240 do
           "ALTER TABLE __SCHEMA__.phoenix_kit_console_agent_links ADD COLUMN IF NOT EXISTS \"next_due_at\" timestamp(0) without time zone",
         since: 240,
         class: :column,
+        presence: :required,
         revisions: [
           {240,
            %{
@@ -413,7 +478,6 @@ defmodule PhoenixKit.Migrations.ExpectedSchema.V240 do
              not_null: false
            }}
         ],
-        presence: :required,
         backfill: nil
       },
       %{
@@ -430,8 +494,8 @@ defmodule PhoenixKit.Migrations.ExpectedSchema.V240 do
           "ALTER TABLE __SCHEMA__.phoenix_kit_console_agent_links ADD COLUMN IF NOT EXISTS \"org_name\" text",
         since: 240,
         class: :column,
-        revisions: [{240, %{default: nil, type: "text", pos: 5, not_null: false}}],
         presence: :required,
+        revisions: [{240, %{default: nil, type: "text", pos: 5, not_null: false}}],
         backfill: nil
       },
       %{
@@ -448,8 +512,8 @@ defmodule PhoenixKit.Migrations.ExpectedSchema.V240 do
           "ALTER TABLE __SCHEMA__.phoenix_kit_console_agent_links ADD COLUMN IF NOT EXISTS \"private_key\" text",
         since: 240,
         class: :column,
-        revisions: [{240, %{default: nil, type: "text", pos: 12, not_null: true}}],
         presence: :required,
+        revisions: [{240, %{default: nil, type: "text", pos: 12, not_null: true}}],
         backfill: nil
       },
       %{
@@ -466,8 +530,8 @@ defmodule PhoenixKit.Migrations.ExpectedSchema.V240 do
           "ALTER TABLE __SCHEMA__.phoenix_kit_console_agent_links ADD COLUMN IF NOT EXISTS \"public_key\" text",
         since: 240,
         class: :column,
-        revisions: [{240, %{default: nil, type: "text", pos: 10, not_null: true}}],
         presence: :required,
+        revisions: [{240, %{default: nil, type: "text", pos: 10, not_null: true}}],
         backfill: nil
       },
       %{
@@ -484,10 +548,10 @@ defmodule PhoenixKit.Migrations.ExpectedSchema.V240 do
           "ALTER TABLE __SCHEMA__.phoenix_kit_console_agent_links ADD COLUMN IF NOT EXISTS \"settings\" jsonb DEFAULT '{}'::jsonb NOT NULL",
         since: 240,
         class: :column,
+        presence: :required,
         revisions: [
           {240, %{default: "'{}'::jsonb", type: "jsonb", pos: 26, not_null: true}}
         ],
-        presence: :required,
         backfill: :default
       },
       %{
@@ -504,6 +568,7 @@ defmodule PhoenixKit.Migrations.ExpectedSchema.V240 do
           "ALTER TABLE __SCHEMA__.phoenix_kit_console_agent_links ADD COLUMN IF NOT EXISTS \"state_expires_at\" timestamp(0) without time zone",
         since: 240,
         class: :column,
+        presence: :required,
         revisions: [
           {240,
            %{
@@ -513,7 +578,6 @@ defmodule PhoenixKit.Migrations.ExpectedSchema.V240 do
              not_null: false
            }}
         ],
-        presence: :required,
         backfill: nil
       },
       %{
@@ -530,10 +594,10 @@ defmodule PhoenixKit.Migrations.ExpectedSchema.V240 do
           "ALTER TABLE __SCHEMA__.phoenix_kit_console_agent_links ADD COLUMN IF NOT EXISTS \"state_hash\" character varying(64)",
         since: 240,
         class: :column,
+        presence: :required,
         revisions: [
           {240, %{default: nil, type: "character varying(64)", pos: 13, not_null: false}}
         ],
-        presence: :required,
         backfill: nil
       },
       %{
@@ -550,6 +614,7 @@ defmodule PhoenixKit.Migrations.ExpectedSchema.V240 do
           "ALTER TABLE __SCHEMA__.phoenix_kit_console_agent_links ADD COLUMN IF NOT EXISTS \"status\" character varying(32) DEFAULT 'enrolling'::character varying NOT NULL",
         since: 240,
         class: :column,
+        presence: :required,
         revisions: [
           {240,
            %{
@@ -559,7 +624,6 @@ defmodule PhoenixKit.Migrations.ExpectedSchema.V240 do
              not_null: true
            }}
         ],
-        presence: :required,
         backfill: :default
       },
       %{
@@ -576,16 +640,16 @@ defmodule PhoenixKit.Migrations.ExpectedSchema.V240 do
           "ALTER TABLE __SCHEMA__.phoenix_kit_console_agent_links ADD COLUMN IF NOT EXISTS \"updated_at\" timestamp(0) without time zone DEFAULT now() NOT NULL",
         since: 240,
         class: :column,
+        presence: :required,
         revisions: [
           {240,
            %{
              default: "now()",
              type: "timestamp(0) without time zone",
-             pos: 28,
+             pos: 31,
              not_null: true
            }}
         ],
-        presence: :required,
         backfill: :default
       },
       %{
@@ -597,6 +661,7 @@ defmodule PhoenixKit.Migrations.ExpectedSchema.V240 do
           "ALTER TABLE __SCHEMA__.phoenix_kit_console_agent_links ADD COLUMN IF NOT EXISTS \"uuid\" uuid DEFAULT __SCHEMA__.uuid_generate_v7() NOT NULL",
         since: 240,
         class: :column,
+        presence: :required,
         revisions: [
           {240,
            %{
@@ -606,7 +671,6 @@ defmodule PhoenixKit.Migrations.ExpectedSchema.V240 do
              not_null: true
            }}
         ],
-        presence: :required,
         backfill: :default
       },
       %{
@@ -623,6 +687,7 @@ defmodule PhoenixKit.Migrations.ExpectedSchema.V240 do
           "CREATE UNIQUE INDEX IF NOT EXISTS phoenix_kit_console_agent_links_console_link_id_index ON __SCHEMA__.phoenix_kit_console_agent_links USING btree (console_link_id) WHERE (console_link_id IS NOT NULL)",
         since: 240,
         class: :index,
+        presence: :required,
         revisions: [
           {240,
            %{
@@ -637,7 +702,6 @@ defmodule PhoenixKit.Migrations.ExpectedSchema.V240 do
              name_template: nil
            }}
         ],
-        presence: :required,
         backfill: nil
       },
       %{
@@ -654,6 +718,7 @@ defmodule PhoenixKit.Migrations.ExpectedSchema.V240 do
           "CREATE UNIQUE INDEX IF NOT EXISTS phoenix_kit_console_agent_links_state_hash_index ON __SCHEMA__.phoenix_kit_console_agent_links USING btree (state_hash) WHERE (state_hash IS NOT NULL)",
         since: 240,
         class: :index,
+        presence: :required,
         revisions: [
           {240,
            %{
@@ -668,7 +733,6 @@ defmodule PhoenixKit.Migrations.ExpectedSchema.V240 do
              name_template: nil
            }}
         ],
-        presence: :required,
         backfill: nil
       },
       %{
@@ -685,6 +749,7 @@ defmodule PhoenixKit.Migrations.ExpectedSchema.V240 do
           "CREATE INDEX IF NOT EXISTS phoenix_kit_console_agent_links_status_index ON __SCHEMA__.phoenix_kit_console_agent_links USING btree (status)",
         since: 240,
         class: :index,
+        presence: :required,
         revisions: [
           {240,
            %{
@@ -699,7 +764,6 @@ defmodule PhoenixKit.Migrations.ExpectedSchema.V240 do
              name_template: nil
            }}
         ],
-        presence: :required,
         backfill: nil
       },
       %{
@@ -716,20 +780,20 @@ defmodule PhoenixKit.Migrations.ExpectedSchema.V240 do
           "DO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1\n    FROM pg_constraint c\n    JOIN pg_class t ON t.oid = c.conrelid\n    JOIN pg_namespace n ON n.oid = t.relnamespace\n    WHERE c.conname = 'phoenix_kit_console_agent_links_pkey'\n      AND t.relname = 'phoenix_kit_console_agent_links'\n      AND n.nspname = '__SCHEMA__'\n  ) THEN\n    ALTER TABLE __SCHEMA__.phoenix_kit_console_agent_links ADD CONSTRAINT phoenix_kit_console_agent_links_pkey PRIMARY KEY (uuid);\n  END IF;\nEND\n$$",
         since: 240,
         class: :constraint,
+        presence: :required,
         revisions: [
           {240,
            %{
              type: "p",
              columns: ["uuid"],
+             on_delete: nil,
+             on_update: nil,
              definition: "PRIMARY KEY (uuid)",
              name_template: nil,
              foreign_table: nil,
-             foreign_columns: nil,
-             on_delete: nil,
-             on_update: nil
+             foreign_columns: nil
            }}
         ],
-        presence: :required,
         backfill: nil
       },
       %{
@@ -747,21 +811,21 @@ defmodule PhoenixKit.Migrations.ExpectedSchema.V240 do
           "DO $$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1\n    FROM pg_constraint c\n    JOIN pg_class t ON t.oid = c.conrelid\n    JOIN pg_namespace n ON n.oid = t.relnamespace\n    WHERE c.conname = 'phoenix_kit_console_agent_links_linking_user_uuid_fkey'\n      AND t.relname = 'phoenix_kit_console_agent_links'\n      AND n.nspname = '__SCHEMA__'\n  ) THEN\n    ALTER TABLE __SCHEMA__.phoenix_kit_console_agent_links ADD CONSTRAINT phoenix_kit_console_agent_links_linking_user_uuid_fkey FOREIGN KEY (linking_user_uuid) REFERENCES __SCHEMA__.phoenix_kit_users(uuid) ON DELETE SET NULL;\n  END IF;\nEND\n$$",
         since: 240,
         class: :constraint,
+        presence: :required,
         revisions: [
           {240,
            %{
              type: "f",
              columns: ["linking_user_uuid"],
+             on_delete: "n",
+             on_update: "a",
              definition:
                "FOREIGN KEY (linking_user_uuid) REFERENCES __SCHEMA__.phoenix_kit_users(uuid) ON DELETE SET NULL",
              name_template: nil,
              foreign_table: "phoenix_kit_users",
-             foreign_columns: ["uuid"],
-             on_delete: "n",
-             on_update: "a"
+             foreign_columns: ["uuid"]
            }}
         ],
-        presence: :required,
         backfill: nil
       }
     ]

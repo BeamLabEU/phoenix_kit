@@ -14,7 +14,7 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
   use Gettext, backend: PhoenixKitWeb.Gettext
 
   alias PhoenixKit.ConsoleAgent
-  alias PhoenixKit.ConsoleAgent.{CheckInWorker, Items}
+  alias PhoenixKit.ConsoleAgent.{CheckInWorker, Items, Live}
   alias PhoenixKit.Integrations.Encryption
   alias PhoenixKit.Settings
   alias PhoenixKit.Utils.Date, as: DateUtils
@@ -156,6 +156,24 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
     end)
   end
 
+  def handle_event("toggle_always", params, socket) do
+    on? = params["value"] in ["on", "true"]
+
+    with_link(socket, fn link ->
+      case Live.set_always_connected(link, on?) do
+        {:ok, _} ->
+          {:info,
+           if(on?,
+             do: gettext("This site now keeps a connection to the console open."),
+             else: gettext("The connection opens only while someone is looking.")
+           )}
+
+        {:error, _} ->
+          {:error, gettext("That didn't work. Try again.")}
+      end
+    end)
+  end
+
   def handle_event("toggle_item", %{"key" => key} = params, socket) do
     on? = params["value"] in ["on", "true"]
 
@@ -289,6 +307,11 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
     """
   end
 
+  defp live_now?(%{live_lease_until: %DateTime{} = until}),
+    do: DateTime.compare(until, DateTime.utc_now()) == :gt
+
+  defp live_now?(_link), do: false
+
   defp badge_class(%{status: "active", last_reply_status: "ok"}), do: "badge-success"
   defp badge_class(%{status: "active", last_reply_status: nil}), do: "badge-info"
   defp badge_class(%{status: "active"}), do: "badge-warning"
@@ -306,6 +329,7 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
   defp status_label(%{status: "active", last_reply_status: "error"}), do: gettext("Not reaching")
   defp status_label(%{status: "active"}), do: gettext("Starting")
   defp status_label(%{status: "paused", last_reply_status: "revoked"}), do: gettext("Revoked")
+
   defp status_label(%{status: "paused"}), do: gettext("Paused")
   defp status_label(%{status: "awaiting_confirmation"}), do: gettext("Waiting for you")
   defp status_label(_), do: gettext("Linking")
@@ -474,6 +498,51 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
                     "Always shared with this console: a heartbeat (that the site is up, its address, its name and its PhoenixKit version)."
                   )}
                 </p>
+
+                <div
+                  :if={@link.status == "active"}
+                  class="flex flex-col gap-2 border-t border-base-300 pt-3"
+                  id="console-live"
+                >
+                  <div class="flex items-center gap-2 text-sm">
+                    <span class="font-medium">{gettext("Live view")}</span>
+                    <span :if={live_now?(@link)} class="badge badge-success badge-sm">
+                      {gettext("Connected")}
+                    </span>
+                    <span :if={not live_now?(@link)} class="badge badge-ghost badge-sm">
+                      {gettext("Not connected")}
+                    </span>
+                  </div>
+                  <p class="text-xs text-base-content/60">
+                    {gettext(
+                      "While someone looks at this site in the console, it sends the items it shares at every check-in every few seconds, over a connection it opens itself. Nothing else travels on it."
+                    )}
+                  </p>
+                  <div
+                    :if={Map.get(@link.settings || %{}, "console_suggests_always") == true}
+                    class="alert alert-info text-sm"
+                    id="console-live-suggestion"
+                  >
+                    <.icon name="hero-information-circle" class="w-5 h-5" />
+                    <span>
+                      {gettext(
+                        "The console can't reach this site to start live view (a firewall, a private network or a password in front of it). Keeping a connection open makes live view work; it costs one idle connection."
+                      )}
+                    </span>
+                  </div>
+                  <form phx-change="toggle_always" id="console-always-form">
+                    <label class="label cursor-pointer justify-start gap-3">
+                      <input
+                        type="checkbox"
+                        name="value"
+                        value="on"
+                        class="toggle toggle-sm"
+                        checked={Live.always_connected?(@link)}
+                      />
+                      <span class="label-text">{gettext("Always stay connected")}</span>
+                    </label>
+                  </form>
+                </div>
 
                 <div class="flex gap-2 flex-wrap">
                   <button

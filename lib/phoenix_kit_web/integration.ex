@@ -579,6 +579,14 @@ defmodule PhoenixKitWeb.Integration do
         post "/push/resubscribe", PushController, :resubscribe
       end
 
+      # PhoenixKit Console's wake-up call: a signed POST from the linked console asking this
+      # site to open its live socket now. No accepts: the body is application/octet-stream.
+      scope unquote(url_prefix), PhoenixKitWeb do
+        pipe_through [:phoenix_kit_api_v1]
+
+        post "/console/wake", ConsoleWakeController, :wake
+      end
+
       # Push notifications' service worker and web app manifest. Not JSON, so
       # no `accepts`: `:phoenix_kit_api` answers a strict
       # `Accept: text/javascript` (or `application/manifest+json`) with a 406.

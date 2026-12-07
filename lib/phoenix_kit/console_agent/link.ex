@@ -41,6 +41,9 @@ defmodule PhoenixKit.ConsoleAgent.Link do
     field :last_reply_status, :string
     field :last_error, :string
     field :settings, :map, default: %{}
+    field :live_lease_until, :utc_datetime
+    field :live_owner, :string
+    field :live_fence, :integer, default: 0
 
     timestamps(type: :utc_datetime)
   end

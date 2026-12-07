@@ -34,6 +34,9 @@ CREATE TABLE __SCHEMA__.phoenix_kit_console_agent_links (
     last_reply_status character varying(32),
     last_error text,
     settings jsonb DEFAULT '{}'::jsonb NOT NULL,
+    live_lease_until timestamp(0) without time zone,
+    live_owner character varying(160),
+    live_fence bigint DEFAULT 0 NOT NULL,
     inserted_at timestamp(0) without time zone DEFAULT now() NOT NULL,
     updated_at timestamp(0) without time zone DEFAULT now() NOT NULL
 );

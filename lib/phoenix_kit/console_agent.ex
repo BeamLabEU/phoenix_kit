@@ -27,7 +27,7 @@ defmodule PhoenixKit.ConsoleAgent do
 
   import Ecto.Query
 
-  alias PhoenixKit.ConsoleAgent.{CheckIn, CheckInWorker, Client, Crypto, Link}
+  alias PhoenixKit.ConsoleAgent.{CheckIn, CheckInWorker, Client, Crypto, Link, Live}
   alias PhoenixKit.Integrations.Encryption
   alias PhoenixKit.RepoHelper
   alias PhoenixKit.Settings
@@ -306,6 +306,8 @@ defmodule PhoenixKit.ConsoleAgent do
   def pause(link, reason \\ "paused_by_admin")
 
   def pause(%Link{status: "active"} = link, reason) do
+    Live.disconnect(link.uuid)
+
     link
     |> Ecto.Changeset.change(status: "paused", last_reply_status: reason)
     |> repo().update()
@@ -334,6 +336,8 @@ defmodule PhoenixKit.ConsoleAgent do
   """
   @spec forget(Link.t(), keyword()) :: :ok
   def forget(%Link{} = link, opts \\ []) do
+    Live.disconnect(link.uuid)
+
     if link.status in ["active", "paused"] and link.console_link_id do
       _ = notify_unlink(link, opts)
     end

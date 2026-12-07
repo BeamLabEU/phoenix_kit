@@ -761,8 +761,7 @@ defmodule PhoenixKit.Migrations.ExpectedSchema do
   @schema_token "__SCHEMA__"
   @name_marker_exempt "__PK_NAME_EXEMPT__"
   @name_marker_always "__PK_NAME_ALWAYS__"
-  @chain_hash "fc5c0038c3f324fb846ee6dc19d20f8f53f8f80dc47ef3357183df0e3aa3e997"
-  @chain_hash "aaca00a504465a835d2937c1d803879230cb2a6b45c39a95cbef580952b6d074"
+  @chain_hash "9019596eaa36820175bc51a9e638e2f5bf68b9d30e0b424b0aca91c4c180711a"
 
   def objects(prefix) do
     prefix = normalize_prefix!(prefix)

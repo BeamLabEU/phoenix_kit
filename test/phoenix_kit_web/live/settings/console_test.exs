@@ -3,7 +3,7 @@ defmodule PhoenixKitWeb.Live.Settings.ConsoleTest do
   use PhoenixKitWeb.ConnCase, async: false
 
   alias PhoenixKit.ConsoleAgent
-  alias PhoenixKit.ConsoleAgent.{Crypto, Link}
+  alias PhoenixKit.ConsoleAgent.{Crypto, Items, Link, Live}
   alias PhoenixKit.Users.Auth
 
   @page "/phoenix_kit/admin/settings/console"
@@ -96,6 +96,41 @@ defmodule PhoenixKitWeb.Live.Settings.ConsoleTest do
 
     view |> element("#console-linked button", "Forget link") |> render_click()
     assert ConsoleAgent.list_links() == []
+  end
+
+  defmodule NoClient do
+    @moduledoc false
+    def child_spec(_opts), do: %{id: __MODULE__, start: {__MODULE__, :start_link, []}}
+    def start_link, do: :ignore
+  end
+
+  test "live view: status, and the \"Always stay connected\" switch", %{conn: conn, user: user} do
+    Application.put_env(:phoenix_kit, :console_agent_live_client, NoClient)
+    on_exit(fn -> Application.delete_env(:phoenix_kit, :console_agent_live_client) end)
+
+    {:ok, _link, url} = ConsoleAgent.start_linking("https://console.example", user)
+    state = url |> URI.parse() |> Map.fetch!(:query) |> URI.decode_query() |> Map.fetch!("state")
+    {:ok, link} = ConsoleAgent.complete_linking(state, "the-code", user)
+    {:ok, link} = ConsoleAgent.confirm_linking(link)
+
+    {:ok, view, html} = live(conn, @page)
+    assert html =~ "Not connected"
+    refute html =~ "console-live-suggestion"
+
+    view |> form("#console-always-form", %{"value" => "on"}) |> render_change()
+    assert Live.always_connected?(ConsoleAgent.get_link(link.uuid))
+
+    # Unchecked, a browser sends no value at all.
+    render_change(view, "toggle_always", %{})
+    refute Live.always_connected?(ConsoleAgent.get_link(link.uuid))
+
+    Items.update_settings(
+      link.uuid,
+      &Map.put(&1, "console_suggests_always", true)
+    )
+
+    {:ok, _view, html} = live(conn, @page)
+    assert html =~ "console-live-suggestion"
   end
 
   test "a denied callback says so and links nothing", %{conn: conn, user: user} do

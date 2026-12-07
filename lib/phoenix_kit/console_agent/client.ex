@@ -103,5 +103,4 @@ defmodule PhoenixKit.ConsoleAgent.Client do
 
   defp error_name(%{reason: reason}) when is_atom(reason), do: reason
   defp error_name(%{__struct__: mod}), do: mod |> Module.split() |> List.last()
-  defp error_name(_), do: :unknown
 end
