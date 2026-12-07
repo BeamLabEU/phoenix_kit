@@ -115,6 +115,7 @@ defmodule PhoenixKit.ConsoleAgent.Live do
       end)
 
     case result do
+      # A running client (here or on another node) reads the setting at its next tick.
       {:ok, %Link{} = link} ->
         if on?, do: ensure_connected(link), else: disconnect(uuid)
         {:ok, link}
@@ -162,6 +163,28 @@ defmodule PhoenixKit.ConsoleAgent.Live do
       )
 
     if count == 1, do: :ok, else: :lost
+  end
+
+  @doc """
+  A new fence for the holder's next connection attempt (a reconnect): `{:ok, fence}`, or
+  `:lost` when the lease is no longer theirs.
+  """
+  @spec bump_fence(String.t(), String.t(), integer()) :: {:ok, integer()} | :lost
+  def bump_fence(link_uuid, owner, fence) do
+    until = DateTime.add(ConsoleAgent.now(), @lease_seconds)
+
+    {count, rows} =
+      ConsoleAgent.repo().update_all(
+        from(l in Link,
+          where: l.uuid == ^link_uuid and l.status == "active",
+          where: l.live_owner == ^owner and l.live_fence == ^fence,
+          select: l.live_fence
+        ),
+        set: [live_lease_until: until],
+        inc: [live_fence: 1]
+      )
+
+    if count == 1, do: {:ok, hd(rows)}, else: :lost
   end
 
   @doc "Gives a lease back (a clean stop), so another node may take it at once."

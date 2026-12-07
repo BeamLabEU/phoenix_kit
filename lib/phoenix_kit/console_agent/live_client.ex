@@ -11,6 +11,16 @@ defmodule PhoenixKit.ConsoleAgent.LiveClient do
     for `s` seconds) and `{"type":"idle"}`. While streaming the client sends
     `{"type":"values","values":{…}}` every 5 s, collected in a task so a slow item
     never holds the socket.
+  * Every connection attempt, the first and each reconnect, takes a new fence and a fresh
+    signature (a nonce is single use on the console), so a reconnect is never refused as a
+    replay and the console can tell an old socket from a new one.
+  * `stream` frames set a deadline (at most 300 s) but never collect more often than every
+    5 s; values are filtered again, after collection, by what is switched on at that moment.
+  * When nothing else went out for 20 s it sends a ping, so the console knows an idle
+    socket is alive (and its 60 s timeout does not close it).
+  * Each tick re-reads the link: "Always stay connected" switched on or off on any node
+    of the site takes effect within 5 s.
+  * A collection that crashes sends nothing; one that hangs is given up after 30 s.
   * It renews the lease every 5 s and closes the socket when it loses it. Without
     "Always stay connected" it disconnects a minute after the last stream ends, and it
     does not reconnect unless a stream is still wanted.
@@ -21,9 +31,11 @@ defmodule PhoenixKit.ConsoleAgent.LiveClient do
   require Logger
 
   alias PhoenixKit.ConsoleAgent
-  alias PhoenixKit.ConsoleAgent.{Crypto, Envelope, Link, Live}
+  alias PhoenixKit.ConsoleAgent.{Crypto, Envelope, Items, Link, Live}
 
   @tick_ms 5_000
+  @max_stream_ttl 300
+  @ping_ms 20_000
   @idle_grace_seconds 60
   @max_frame_bytes 256 * 1024
   @path "/console/api/v1/live"
@@ -53,20 +65,20 @@ defmodule PhoenixKit.ConsoleAgent.LiveClient do
         idle_since: now(),
         always?: Live.always_connected?(link),
         collecting?: false,
+        last_collect: nil,
+        last_sent: System.monotonic_time(:millisecond),
         ticking?: false,
         reconnects: 0
       }
 
-      {url, headers} = request(link, fence, public, private)
+      {url, conn_opts} = conn_options(link, fence, public, private)
 
-      case WebSockex.start_link(url, __MODULE__, state,
-             name: Live.via(link.uuid),
-             async: true,
-             handle_initial_conn_failure: true,
-             extra_headers: headers,
-             ssl_options: ssl_options(url),
-             socket_connect_timeout: 5_000,
-             socket_recv_timeout: 10_000
+      case WebSockex.start_link(
+             url,
+             __MODULE__,
+             state,
+             [name: Live.via(link.uuid), async: true, handle_initial_conn_failure: true] ++
+               conn_opts
            ) do
         {:ok, pid} ->
           {:ok, pid}
@@ -79,6 +91,32 @@ defmodule PhoenixKit.ConsoleAgent.LiveClient do
       :taken -> :ignore
       {:error, reason} -> {:error, reason}
       :error -> {:error, :bad_key}
+    end
+  end
+
+  # The options of one connection attempt: URL, signed headers, TLS.
+  defp conn_options(link, fence, public, private) do
+    {url, headers} = request(link, fence, public, private)
+
+    {url,
+     [
+       extra_headers: headers,
+       ssl_options: ssl_options(url),
+       socket_connect_timeout: 5_000,
+       socket_recv_timeout: 10_000
+     ]}
+  end
+
+  # A new connection for a reconnect: a new fence and a fresh signature.
+  defp fresh_conn(state) do
+    with %Link{status: "active"} = link <- ConsoleAgent.get_link(state.link_uuid),
+         {:ok, fence} <- Live.bump_fence(state.link_uuid, state.owner, state.fence),
+         {:ok, private} <- private_key(link),
+         {:ok, public} <- Crypto.decode(link.public_key) do
+      {url, opts} = conn_options(link, fence, public, private)
+      {:ok, WebSockex.Conn.new(url, opts), %{state | fence: fence}}
+    else
+      _ -> :error
     end
   end
 
@@ -131,7 +169,7 @@ defmodule PhoenixKit.ConsoleAgent.LiveClient do
   def handle_frame({:text, raw}, state) when byte_size(raw) <= @max_frame_bytes do
     case Jason.decode(raw) do
       {:ok, %{"type" => "stream", "ttl" => ttl}} when is_integer(ttl) and ttl > 0 ->
-        start_streaming(%{state | stream_until: until(ttl)})
+        start_streaming(%{state | stream_until: until(min(ttl, @max_stream_ttl))})
 
       {:ok, %{"type" => "idle"}} ->
         {:ok, %{state | stream_until: nil, idle_since: now()}}
@@ -144,25 +182,32 @@ defmodule PhoenixKit.ConsoleAgent.LiveClient do
   def handle_frame(_frame, state), do: {:ok, state}
 
   @impl true
-  def handle_info({:stream, ttl}, state), do: start_streaming(%{state | stream_until: until(ttl)})
+  def handle_info({:stream, ttl}, state),
+    do: start_streaming(%{state | stream_until: until(min(ttl, @max_stream_ttl))})
 
   def handle_info(:tick, state) do
     schedule_tick()
 
     with :ok <- Live.renew_lease(state.link_uuid, state.owner, state.fence),
+         %Link{status: "active"} = link <- ConsoleAgent.get_link(state.link_uuid),
+         state = %{state | always?: Live.always_connected?(link)} |> unstick(),
          false <- done?(state) do
-      maybe_collect(state)
+      state |> maybe_collect() |> maybe_ping()
     else
       :lost -> {:close, {4001, "lease lost"}, %{state | always?: false, stream_until: nil}}
-      true -> {:close, %{state | always?: false, stream_until: nil}}
+      _ -> {:close, %{state | always?: false, stream_until: nil}}
     end
+  rescue
+    # A database hiccup: try again at the next tick (the lease outlives one).
+    _ -> {:ok, state}
   end
 
   def handle_info({:values, values}, state) do
     state = %{state | collecting?: false}
 
     if streaming?(state) and values != %{} do
-      {:reply, {:text, Jason.encode!(%{"type" => "values", "values" => values})}, state}
+      message = Jason.encode!(%{"type" => "values", "values" => values})
+      {:reply, {:text, message}, %{state | last_sent: System.monotonic_time(:millisecond)}}
     else
       {:ok, state}
     end
@@ -181,8 +226,9 @@ defmodule PhoenixKit.ConsoleAgent.LiveClient do
         {:ok, state}
 
       (state.always? or streaming?(state)) and attempts <= 5 ->
-        Process.sleep(min(1_000 * attempts * attempts, 15_000))
-        {:reconnect, %{state | reconnects: attempts}}
+        # Short enough that the 20 s lease survives the wait (the reconnect renews it).
+        Process.sleep(min(1_000 * attempts * attempts, 10_000))
+        reconnect(%{state | reconnects: attempts})
 
       true ->
         {:ok, state}
@@ -195,12 +241,27 @@ defmodule PhoenixKit.ConsoleAgent.LiveClient do
     :ok
   end
 
+  defp reconnect(state) do
+    case fresh_conn(state) do
+      {:ok, conn, state} -> {:reconnect, conn, state}
+      :error -> {:ok, state}
+    end
+  end
+
   # A close code in 4000-4099 is the console saying "don't come back" (superseded,
   # unknown link, revoked).
   defp remote_refused?({:remote, code, _}) when is_integer(code) and code in 4000..4099,
     do: true
 
   defp remote_refused?(_reason), do: false
+
+  # A stream frame or message: collect now unless a collection ran in the last 5 s (the
+  # tick collects on its own schedule).
+  defp start_streaming(%{last_collect: last} = state) when is_integer(last) do
+    if System.monotonic_time(:millisecond) - last < @tick_ms,
+      do: {:ok, state},
+      else: maybe_collect(state)
+  end
 
   defp start_streaming(state), do: maybe_collect(state)
 
@@ -212,21 +273,54 @@ defmodule PhoenixKit.ConsoleAgent.LiveClient do
 
       Task.start(fn ->
         values =
-          case ConsoleAgent.get_link(uuid) do
-            %Link{status: "active"} = link -> Live.values(link)
+          try do
+            collect(uuid)
+          rescue
             _ -> %{}
+          catch
+            _, _ -> %{}
           end
 
         send(parent, {:values, values})
       end)
 
-      {:ok, %{state | collecting?: true}}
+      {:ok, %{state | collecting?: true, last_collect: System.monotonic_time(:millisecond)}}
     else
       {:ok, state}
     end
   end
 
   defp maybe_collect(state), do: {:ok, state}
+
+  # Collected, then filtered again by what is switched on now: an item switched off (or a
+  # link paused) while its collector ran is not sent.
+  defp collect(uuid) do
+    with %Link{status: "active"} = link <- ConsoleAgent.get_link(uuid),
+         values = Live.values(link),
+         %Link{status: "active"} = now <- ConsoleAgent.get_link(uuid) do
+      Map.take(values, Items.enabled_keys(now))
+    else
+      _ -> %{}
+    end
+  end
+
+  # A collection that never answered (hung) is given up after 30 s.
+  defp unstick(%{collecting?: true, last_collect: last} = state) when is_integer(last) do
+    if System.monotonic_time(:millisecond) - last > 30_000,
+      do: %{state | collecting?: false},
+      else: state
+  end
+
+  defp unstick(state), do: state
+
+  # `maybe_collect/1` answered `{:ok, state}`; ping when nothing went out for 20 s.
+  defp maybe_ping({:ok, state}) do
+    now = System.monotonic_time(:millisecond)
+
+    if now - state.last_sent >= @ping_ms,
+      do: {:reply, :ping, %{state | last_sent: now}},
+      else: {:ok, state}
+  end
 
   defp streaming?(%{stream_until: until}) when is_integer(until), do: until > now()
   defp streaming?(_state), do: false

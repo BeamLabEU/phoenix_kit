@@ -224,8 +224,47 @@ defmodule PhoenixKit.Integration.ConsoleAgentLiveTest do
           body: body
         )
 
-      Enum.reduce(headers, build_conn(), fn {k, v}, conn -> put_req_header(conn, k, v) end)
+      peer = Keyword.get(opts, :peer, {203, 0, 113, :rand.uniform(250)})
+
+      Enum.reduce(headers, %{build_conn() | remote_ip: peer}, fn {k, v}, conn ->
+        put_req_header(conn, k, v)
+      end)
       |> post(url, body)
+    end
+
+    defp replay(conn, peer) do
+      headers = Enum.filter(conn.req_headers, fn {k, _} -> String.starts_with?(k, "x-pkc-") end)
+
+      Enum.reduce(headers, %{build_conn() | remote_ip: peer}, fn {k, v}, c ->
+        put_req_header(c, k, v)
+      end)
+      |> put_req_header("content-type", "application/octet-stream")
+      |> post(Routes.path("/console/wake"), ~s({"ttl":120}))
+    end
+
+    test "a captured wake played again starts nothing", %{link: link} = ctx do
+      first = wake(link, ctx.console_priv, ctx.console_pub)
+      assert_receive {:started, 120, _}
+      stop_client(link)
+
+      again = replay(first, {203, 0, 113, 7})
+      assert again.status == 202
+      refute_receive {:started, _, _}
+    end
+
+    test "more than 30 a minute from one network: the rest are ignored", %{link: link} = ctx do
+      peer = {198, 51, 100, 9}
+
+      for _ <- 1..30 do
+        build_conn()
+        |> Map.put(:remote_ip, peer)
+        |> put_req_header("content-type", "application/octet-stream")
+        |> post(Routes.path("/console/wake"), "")
+      end
+
+      conn = wake(link, ctx.console_priv, ctx.console_pub, peer: peer)
+      assert conn.status == 202
+      refute_receive {:started, _, _}
     end
 
     test "signed by the console: the site connects and streams", %{link: link} = ctx do
@@ -298,6 +337,8 @@ defmodule PhoenixKit.Integration.ConsoleAgentLiveTest do
           idle_since: System.system_time(:second),
           always?: false,
           collecting?: true,
+          last_collect: nil,
+          last_sent: System.monotonic_time(:millisecond),
           ticking?: true,
           reconnects: 0
         },
@@ -316,6 +357,24 @@ defmodule PhoenixKit.Integration.ConsoleAgentLiveTest do
 
       assert {:ok, ^state} = LiveClient.handle_frame({:text, "not json"}, state)
       assert {:ok, ^state} = LiveClient.handle_frame({:binary, <<1, 2>>}, state)
+    end
+
+    test "a stream frame's ttl is capped at 300 s" do
+      {:ok, state} =
+        LiveClient.handle_frame(
+          {:text, ~s({"type":"stream","ttl":999999999})},
+          client_state(%{collecting?: true})
+        )
+
+      assert state.stream_until <= System.system_time(:second) + 300
+    end
+
+    test "stream frames never collect more often than every 5 s" do
+      recent =
+        client_state(%{collecting?: false, last_collect: System.monotonic_time(:millisecond)})
+
+      {:ok, state} = LiveClient.handle_frame({:text, ~s({"type":"stream","ttl":30})}, recent)
+      refute state.collecting?
     end
 
     test "values are sent only while streaming, and never empty" do
