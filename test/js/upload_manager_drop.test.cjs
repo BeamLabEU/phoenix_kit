@@ -1,7 +1,8 @@
 // A drop on the upload manager's drop zone. LiveView keeps the files of a drop
 // on a `multiple` input to itself and leaves the input empty, so the `input`
-// event that follows carries nothing for the manager to take: the manager
-// takes the files off the drop itself, and only a drop on its own zone.
+// event that follows carried nothing for the manager to take and the drop was
+// lost. The manager stops a drop on its own zone before LiveView tracks it and
+// puts the files in the input, so they take the same path as a pick.
 //
 //   node --test test/js/upload_manager_drop.test.cjs
 
@@ -14,16 +15,19 @@ const SOURCE = path.join(
   __dirname, "..", "..", "priv", "static", "assets", "phoenix_kit_upload_manager.js"
 );
 
+function Event(type, init) { this.type = type; this.bubbles = !!(init && init.bubbles); }
+
 function load() {
   const window = { PhoenixKitHooks: {} };
-  new Function("window", "document", fs.readFileSync(SOURCE, "utf8"))(window, {});
-  return { Hook: window.PhoenixKitHooks.UploadManager, UploadQueue: window.PhoenixKitUploadManager.UploadQueue };
+  const document = { querySelector: () => sandbox.input };
+  const sandbox = { input: null };
+  new Function("window", "document", "Event", fs.readFileSync(SOURCE, "utf8"))(window, document, Event);
+  return { Hook: window.PhoenixKitHooks.UploadManager, UploadQueue: window.PhoenixKitUploadManager.UploadQueue, sandbox };
 }
 
-const { Hook, UploadQueue } = load();
-// The key the manager files a picked or remembered file under (name, size, date).
-const fileKey = (f) => [f.name, f.size, f.lastModified].join("|");
+const { Hook, UploadQueue, sandbox } = load();
 const file = (name, size = 10, lastModified = 1) => ({ name, size, lastModified });
+const fileKey = (f) => [f.name, f.size, f.lastModified].join("|");
 
 function manager({ ref = "phx-ref" } = {}) {
   const ctx = Object.create(Hook);
@@ -35,16 +39,33 @@ function manager({ ref = "phx-ref" } = {}) {
   return ctx;
 }
 
-// A drop zone carrying `attr` = `ref`, and an element inside it the drop lands on.
-function zone(ref, attr = "phx-drop-target") {
-  const classes = new Set(["phx-drop-target-active"]);
-  const z = {
-    classes,
-    classList: { remove: (c) => classes.delete(c) },
-    getAttribute: (n) => (n === attr ? ref : null)
+// The upload's file input. What it dispatches is handed to the manager's pick
+// handler, as the capture listener on the scope would.
+function fileInput(ctx, { disabled = false, ref = "phx-ref" } = {}) {
+  const input = {
+    nodeType: 1, tagName: "INPUT", type: "file", files: [], value: "", disabled, dispatched: [],
+    getAttribute: (n) => (n === "data-phx-upload-ref" ? ref : null),
+    dispatchEvent(ev) {
+      this.dispatched.push(ev.type);
+      const e = Object.assign(ev, { target: this, stopped: false, stopImmediatePropagation() { this.stopped = true; } });
+      ctx._onPick(e);
+      return !e.stopped;
+    }
   };
-  const inner = { closest: (sel) => (sel.includes(attr) ? z : null) };
-  return { z, inner };
+  sandbox.input = input;
+  return input;
+}
+
+// A drop zone carrying `attr` = `ref`, a label inside it, and a text node in the label.
+function zone(ref, attr = "phx-drop-target") {
+  const z = {
+    nodeType: 1, dispatched: [],
+    getAttribute: (n) => (n === attr ? ref : null),
+    dispatchEvent(ev) { this.dispatched.push([ev.type, ev.bubbles, ev.dataTransfer]); return true; }
+  };
+  const label = { nodeType: 1, closest: (sel) => (sel.includes(attr) ? z : null) };
+  const text = { nodeType: 3, parentElement: label };
+  return { z, label, text };
 }
 
 function drop(ctx, target, files) {
@@ -54,60 +75,97 @@ function drop(ctx, target, files) {
     prevented: false,
     stopped: false,
     preventDefault() { this.prevented = true; },
-    stopPropagation() { this.stopped = true; }
+    stopImmediatePropagation() { this.stopped = true; }
   };
   ctx._onDrop(ev);
   return ev;
 }
 
-test("files dropped on the manager's own zone are queued, and LiveView does not see the drop", () => {
+test("files dropped on the manager's own zone go into its input and are queued like a pick", () => {
   const ctx = manager();
-  const { z, inner } = zone("phx-ref");
-  const ev = drop(ctx, inner, [file("a.png"), file("b.png")]);
-  assert.deepStrictEqual(ctx.queue.items.map((i) => i.file.name), ["a.png", "b.png"]);
+  const input = fileInput(ctx);
+  const { z, label } = zone("phx-ref");
+  const files = [file("a.png"), file("b.png")];
+  const ev = drop(ctx, label, files);
   assert.ok(ev.prevented, "the browser does not open the file");
   assert.ok(ev.stopped, "LiveView's own drop handler does not track the files a second time");
-  assert.strictEqual(ctx.synced, 1);
-  assert.ok(!z.classes.has("phx-drop-target-active"), "the zone no longer looks like a drop is on it");
+  assert.deepStrictEqual(input.dispatched, ["input"], "the files arrive through the input, as a pick's do");
+  assert.deepStrictEqual(ctx.queue.items.map((i) => i.file.name), ["a.png", "b.png"]);
+  assert.strictEqual(input.value, "", "the pick handler cleared the input");
+});
+
+test("LiveView gets an empty drop on the zone, to end the drag and take off its highlight", () => {
+  const ctx = manager();
+  fileInput(ctx);
+  const { z, label } = zone("phx-ref");
+  drop(ctx, label, [file("a.png")]);
+  assert.deepStrictEqual(z.dispatched, [["drop", true, undefined]]);
+  // That drop comes back to this handler on its way up, and is left alone.
+  const again = drop(ctx, label, undefined);
+  assert.ok(!again.prevented && !again.stopped);
+  assert.strictEqual(ctx.queue.items.length, 1);
+});
+
+test("a drop whose target is a text node in the zone is the zone's", () => {
+  const ctx = manager();
+  fileInput(ctx);
+  const { text } = zone("phx-ref");
+  drop(ctx, text, [file("a.png")]);
+  assert.strictEqual(ctx.queue.items.length, 1);
 });
 
 test("a zone marked with data-phx-drop-target is the manager's too", () => {
   const ctx = manager();
-  const { inner } = zone("phx-ref", "data-phx-drop-target");
-  drop(ctx, inner, [file("a.png")]);
+  fileInput(ctx);
+  const { label } = zone("phx-ref", "data-phx-drop-target");
+  drop(ctx, label, [file("a.png")]);
   assert.strictEqual(ctx.queue.items.length, 1);
 });
 
-test("a drop on another upload's zone is left alone", () => {
+test("a drop on another upload's zone, outside any zone or without files is left alone", () => {
   const ctx = manager();
-  const { inner } = zone("phx-other");
-  const ev = drop(ctx, inner, [file("a.png")]);
-  assert.strictEqual(ctx.queue.items.length, 0);
-  assert.ok(!ev.prevented && !ev.stopped, "LiveView handles it as before");
-});
-
-test("a drop outside any zone is left alone", () => {
-  const ctx = manager();
-  const ev = drop(ctx, { closest: () => null }, [file("a.png")]);
-  assert.strictEqual(ctx.queue.items.length, 0);
-  assert.ok(!ev.prevented && !ev.stopped);
-});
-
-test("a drop without files (text, a link) is left alone", () => {
-  const ctx = manager();
-  const { inner } = zone("phx-ref");
-  for (const files of [[], undefined]) {
-    const ev = drop(ctx, inner, files);
-    assert.ok(!ev.prevented && !ev.stopped);
+  const input = fileInput(ctx);
+  const cases = [
+    [zone("phx-other").label, [file("a.png")]],
+    [{ nodeType: 1, closest: () => null }, [file("a.png")]],
+    [zone("phx-ref").label, []],
+    [zone("phx-ref").label, undefined]
+  ];
+  for (const [target, files] of cases) {
+    const ev = drop(ctx, target, files);
+    assert.ok(!ev.prevented && !ev.stopped, "LiveView handles it as before");
   }
+  assert.deepStrictEqual(input.dispatched, []);
+  assert.strictEqual(ctx.queue.items.length, 0);
+});
+
+test("a drop on a disabled input, or with no input on the page, is left alone", () => {
+  const ctx = manager();
+  const input = fileInput(ctx, { disabled: true });
+  const { label } = zone("phx-ref");
+  let ev = drop(ctx, label, [file("a.png")]);
+  assert.ok(!ev.prevented && !ev.stopped);
+  sandbox.input = null;
+  ev = drop(ctx, label, [file("a.png")]);
+  assert.ok(!ev.prevented && !ev.stopped);
+  assert.deepStrictEqual(input.dispatched, []);
+  assert.strictEqual(ctx.queue.items.length, 0);
+});
+
+test("an input event with no files is left to LiveView, which may hold files handed past the input", () => {
+  const ctx = manager();
+  const input = fileInput(ctx);
+  const ev = { type: "input", target: input, stopped: false, stopImmediatePropagation() { this.stopped = true; } };
+  ctx._onPick(ev);
+  assert.ok(!ev.stopped, "LiveView's phx-change still runs and uploads what it tracked");
   assert.strictEqual(ctx.queue.items.length, 0);
 });
 
 test("a dropped file that was remembered as unfinished is no longer offered back", () => {
   const ctx = manager();
-  const key = (f) => fileKey(f);
-  ctx.leftovers = [{ name: "a.png", key: key(file("a.png")) }, { name: "b.png", key: key(file("b.png")) }];
-  const { inner } = zone("phx-ref");
-  drop(ctx, inner, [file("a.png")]);
+  fileInput(ctx);
+  ctx.leftovers = [{ name: "a.png", key: fileKey(file("a.png")) }, { name: "b.png", key: fileKey(file("b.png")) }];
+  const { label } = zone("phx-ref");
+  drop(ctx, label, [file("a.png")]);
   assert.deepStrictEqual(ctx.leftovers.map((f) => f.name), ["b.png"]);
 });

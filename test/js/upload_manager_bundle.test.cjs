@@ -80,6 +80,11 @@ test("the public bundle holds the hook's name and none of its code", () => {
 function panel(env) {
   const wrapper = env.makeEl("div");
   wrapper.addEventListener = function (type, fn, capture) { (this.listeners = this.listeners || []).push([type, !!capture]); };
+  // As in a browser, a listener goes only with the flag it was added with.
+  wrapper.removeEventListener = function (type, fn, capture) {
+    const i = (this.listeners || []).findIndex((l) => l[0] === type && l[1] === !!capture);
+    if (i >= 0) this.listeners.splice(i, 1);
+  };
   const el = env.makeEl("div");
   Object.assign(el.dataset, {
     uploadRef: "phx-F1", uploadName: "photos", entries: "photos-entries",
@@ -113,6 +118,7 @@ test("the stub starts the real hook on LiveView's own instance, and a resumable 
   } finally {
     hook.destroyed();
   }
+  assert.deepStrictEqual(wrapper.listeners, [], "unmounting takes every listener off the scope");
 });
 
 test("a page that ran the standalone file after building LiveSocket still gets the hook from the stub", async () => {

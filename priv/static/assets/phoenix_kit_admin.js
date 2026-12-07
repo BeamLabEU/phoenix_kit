@@ -10933,8 +10933,8 @@
       this.scope.addEventListener("change", this.onPick, true);
 
       // A drop on this upload's drop zone. Taken on the way back up (not on
-      // the way down), so a hook nearer the zone that edits files first
-      // (PkUploadEdit) still gets them and hands them on through the input.
+      // the way down), so a hook nearer the zone that takes the files first
+      // (PkUploadEdit) still gets them.
       this.onDrop = function(e) { self._onDrop(e); };
       this.scope.addEventListener("drop", this.onDrop);
 
@@ -11006,8 +11006,11 @@
       if (e.__pkUploadManagerFeed) return;
 
       var files = input.files ? Array.prototype.slice.call(input.files) : [];
-      e.stopImmediatePropagation();
+      // An input with no files is left to LiveView: it is where LiveView
+      // keeps files it was handed past the input (`this.upload()` from a hook
+      // into a `multiple` input), and taking the event would lose them.
       if (!files.length) return;
+      e.stopImmediatePropagation();
       try { input.value = ""; } catch (_e) { /* a read-only input is not ours to clear */ }
 
       // Files handed back by the stash (UploadResume) after a lost transfer:
@@ -11024,21 +11027,32 @@
 
     // A drop on the drop zone of this upload. LiveView keeps the files of a
     // drop on a `multiple` input to itself and leaves the input empty, so the
-    // `input` event that follows carries nothing `_onPick` could take, and
-    // the drop was lost. The files are taken here instead, before LiveView
-    // sees the drop; a drop anywhere else is not this manager's.
+    // `input` event that follows carried nothing `_onPick` could take, and
+    // the drop was lost. The drop is stopped before LiveView tracks it and
+    // its files are put in the input, the way a pick puts them there, so
+    // they take the pick's path (UploadResume's stash included). A drop
+    // anywhere else, or on a disabled input, is not this manager's.
     _onDrop: function(e) {
       var target = e.target;
+      if (target && target.nodeType !== 1) target = target.parentElement;
       var zone = target && target.closest && target.closest("[phx-drop-target],[data-phx-drop-target]");
       if (!zone) return;
       var ref = zone.getAttribute("phx-drop-target") || zone.getAttribute("data-phx-drop-target");
       if (ref !== this._ref()) return;
-      var files = e.dataTransfer && e.dataTransfer.files ? Array.prototype.slice.call(e.dataTransfer.files) : [];
-      if (!files.length) return;
+      var input = this._input();
+      if (!input || input.disabled) return;
+      var files = e.dataTransfer && e.dataTransfer.files;
+      if (!files || !files.length) return;
       e.preventDefault();
-      e.stopPropagation();
-      if (zone.classList) zone.classList.remove("phx-drop-target-active");
-      this._take(files);
+      e.stopImmediatePropagation();
+      // LiveView ends a drag on its window drop: it forgets the zone's drag
+      // depth and takes off the highlight it added. A drop without data
+      // lets it do that and nothing else (it tracks no files from it).
+      try {
+        zone.dispatchEvent(new Event("drop", { bubbles: true }));
+      } catch (_e) { /* no Event constructor: the highlight stays */ }
+      input.files = files;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
     },
 
     _take: function(files) {

@@ -68,7 +68,8 @@ defmodule PhoenixKitWeb.Components.Core.UploadManager do
       input: `"self"` (this component's own wrapper, the default when it
       renders the drop zone), `"parent"` (the element the component is placed
       in, the default without a drop zone: for a page whose own input sits
-      beside it) or a CSS selector
+      beside it) or a CSS selector. The upload's `phx-drop-target` zone must
+      sit inside it too: a drop on a zone outside it is not seen
     * `cancel_event`, `cancel_target` — see above
     * `notify_event`, `notify_target` — an event pushed to the LiveView (or the
       target) when a batch ends, with `done`, `failed`, `cancelled`, `skipped`,
