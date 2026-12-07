@@ -526,7 +526,7 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
                     <.icon name="hero-information-circle" class="w-5 h-5" />
                     <span>
                       {gettext(
-                        "The console can't reach this site to start live view (a firewall, a private network or a password in front of it). Keeping a connection open makes live view work; it costs one idle connection."
+                        "The console can't start live view on this site by itself: this site's address isn't https, or the console's wake-up calls don't reach it (a firewall, a private network or a password in front of it). Keeping a connection open makes live view work; it costs one idle connection."
                       )}
                     </span>
                   </div>
