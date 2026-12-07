@@ -754,7 +754,6 @@
     });
   }
 
-  // Remembered files, less the ones that have just been picked again.
   // A bubbling drop that carries no files. DataTransfer cannot be made in
   // every browser; a plain Event then stands in (no dataTransfer at all).
   function emptyDrop() {
@@ -765,6 +764,7 @@
     }
   }
 
+  // Remembered files, less the ones that have just been picked again.
   function withoutPicked(remembered, files) {
     var picked = {};
     for (var i = 0; i < files.length; i++) picked[fileKey(files[i])] = true;

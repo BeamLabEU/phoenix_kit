@@ -16,12 +16,16 @@ const SOURCE = path.join(
 );
 
 function Event(type, init) { this.type = type; this.bubbles = !!(init && init.bubbles); }
+// As in a browser: a DataTransfer made by script holds no files.
+function DataTransfer() { this.files = []; }
+function DragEvent(type, init) { Event.call(this, type, init); this.dataTransfer = init && init.dataTransfer; }
 
-function load() {
+function load({ withDataTransfer = true } = {}) {
   const window = { PhoenixKitHooks: {} };
   const document = { querySelector: () => sandbox.input };
   const sandbox = { input: null };
-  new Function("window", "document", "Event", fs.readFileSync(SOURCE, "utf8"))(window, document, Event);
+  const DT = withDataTransfer ? DataTransfer : function () { throw new TypeError("Illegal constructor"); };
+  new Function("window", "document", "Event", "DragEvent", "DataTransfer", fs.readFileSync(SOURCE, "utf8"))(window, document, Event, DragEvent, DT);
   return { Hook: window.PhoenixKitHooks.UploadManager, UploadQueue: window.PhoenixKitUploadManager.UploadQueue, sandbox };
 }
 
@@ -99,7 +103,10 @@ test("LiveView gets an empty drop on the zone, to end the drag and take off its 
   fileInput(ctx);
   const { z, label } = zone("phx-ref");
   drop(ctx, label, [file("a.png")]);
-  assert.deepStrictEqual(z.dispatched, [["drop", true, undefined]]);
+  assert.strictEqual(z.dispatched.length, 1);
+  const [type, bubbles, dt] = z.dispatched[0];
+  assert.deepStrictEqual([type, bubbles], ["drop", true], "it bubbles up to LiveView's window handler");
+  assert.ok(dt && dt.files.length === 0, "a DragEvent whose DataTransfer holds no files");
   // That drop comes back to this handler on its way up, and is left alone.
   const again = drop(ctx, label, undefined);
   assert.ok(!again.prevented && !again.stopped);
@@ -168,4 +175,19 @@ test("a dropped file that was remembered as unfinished is no longer offered back
   const { label } = zone("phx-ref");
   drop(ctx, label, [file("a.png")]);
   assert.deepStrictEqual(ctx.leftovers.map((f) => f.name), ["b.png"]);
+});
+
+test("where a DataTransfer cannot be made, a plain bubbling drop stands in", () => {
+  const { Hook: H, UploadQueue: Q, sandbox: sb } = load({ withDataTransfer: false });
+  const ctx = Object.create(H);
+  ctx.el = { dataset: { uploadRef: "phx-ref" } };
+  ctx.queue = new Q({ cap: 2, resumable: false });
+  ctx.leftovers = [];
+  ctx.sync = () => {};
+  const input = fileInput(ctx);
+  sb.input = input;
+  const { z, label } = zone("phx-ref");
+  drop(ctx, label, [file("a.png")]);
+  assert.deepStrictEqual(z.dispatched, [["drop", true, undefined]]);
+  assert.strictEqual(ctx.queue.items.length, 1);
 });
