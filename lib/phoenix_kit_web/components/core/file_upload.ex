@@ -193,7 +193,7 @@ defmodule PhoenixKitWeb.Components.Core.FileUpload do
     <.edit_wrapper upload={@upload} enabled={@edit_images}>
       <%!-- Drag and Drop Zone --%>
       <div
-        class="border-2 border-dashed border-base-300 rounded-lg p-8 text-center transition-colors cursor-pointer hover:border-primary hover:bg-primary/5"
+        class="border-2 border-dashed border-base-300 rounded-lg p-8 text-center transition-colors cursor-pointer hover:border-primary hover:bg-primary/5 [&.phx-drop-target-active]:border-primary [&.phx-drop-target-active]:bg-primary/10"
         phx-drop-target={@upload.ref}
         id={"drop-zone-" <> @upload.ref}
       >
