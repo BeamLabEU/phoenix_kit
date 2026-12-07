@@ -187,11 +187,31 @@ defmodule PhoenixKit.ConsoleAgent do
         {:error, :expired}
 
       true ->
-        exchange(link, code, opts)
+        case claim_state(link) do
+          :ok -> exchange(%{link | state_hash: nil}, code, opts)
+          error -> error
+        end
     end
   end
 
   def complete_linking(_state, _code, _user, _opts), do: {:error, :unknown_state}
+
+  # The state is single use: cleared before the exchange, by a statement only one of two
+  # concurrent callbacks wins (the other gets :unknown_state). A failed exchange leaves the
+  # row without a state; connecting again starts over.
+  defp claim_state(link) do
+    case repo().update_all(
+           from(l in Link,
+             where:
+               l.uuid == ^link.uuid and l.state_hash == ^link.state_hash and
+                 l.status == "enrolling"
+           ),
+           set: [state_hash: nil, updated_at: now()]
+         ) do
+      {1, _} -> :ok
+      _ -> {:error, :unknown_state}
+    end
+  end
 
   defp exchange(link, code, opts) do
     body = %{
@@ -283,11 +303,16 @@ defmodule PhoenixKit.ConsoleAgent do
 
   @doc "Stops check-ins without forgetting anything (`resume/1` starts them again)."
   @spec pause(Link.t(), String.t()) :: {:ok, Link.t()} | {:error, term()}
-  def pause(%Link{} = link, reason \\ "paused_by_admin") do
+  def pause(link, reason \\ "paused_by_admin")
+
+  def pause(%Link{status: "active"} = link, reason) do
     link
     |> Ecto.Changeset.change(status: "paused", last_reply_status: reason)
     |> repo().update()
   end
+
+  # Only a link that checks in can be paused; an enrolling one is another admin's linking.
+  def pause(%Link{}, _reason), do: {:error, :not_active}
 
   @doc "Starts check-ins again on a paused link."
   @spec resume(Link.t()) :: {:ok, Link.t()} | {:error, term()}

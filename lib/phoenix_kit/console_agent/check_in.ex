@@ -25,6 +25,8 @@ defmodule PhoenixKit.ConsoleAgent.CheckIn do
     pauses a link.
   """
 
+  import Ecto.Query
+
   alias PhoenixKit.ConsoleAgent
   alias PhoenixKit.ConsoleAgent.{Client, Crypto, Items, Link}
 
@@ -71,14 +73,32 @@ defmodule PhoenixKit.ConsoleAgent.CheckIn do
     {:error, :key_unreadable}
   end
 
-  # The successor is stored before it is sent, so a lost reply resends the same pair.
-  defp commit_next(%Link{chain_next: next} = link) when is_binary(next) and next != "",
-    do: {:ok, link}
-
+  # The successor is stored before it is sent, so a lost reply resends the same pair. Set
+  # only where none is committed yet, then read back: two runs at once (they shouldn't: the
+  # worker and "Check in now" share the lease) still send the same pair, never two
+  # successors of one token, which the console would rightly call a fork.
   defp commit_next(link) do
-    link
-    |> Ecto.Changeset.change(chain_next: Crypto.random_token())
-    |> ConsoleAgent.repo().update()
+    ConsoleAgent.repo().update_all(
+      from(l in Link, where: l.uuid == ^link.uuid and is_nil(l.chain_next)),
+      set: [chain_next: Crypto.random_token()]
+    )
+
+    case ConsoleAgent.repo().get(Link, link.uuid) do
+      %Link{status: "active", chain_next: next} = fresh when is_binary(next) -> {:ok, fresh}
+      _ -> {:error, :not_active}
+    end
+  end
+
+  # Writes by uuid: a row deleted meanwhile (the link was forgotten) is no crash.
+  defp write(link, changes, extra_where \\ nil) do
+    changes = Keyword.put(changes, :updated_at, ConsoleAgent.now())
+    query = from(l in Link, where: l.uuid == ^link.uuid)
+    query = if extra_where, do: where(query, ^extra_where), else: query
+
+    case ConsoleAgent.repo().update_all(query, set: changes) do
+      {1, _} -> {:ok, ConsoleAgent.repo().get(Link, link.uuid) || link}
+      _ -> {:error, :gone}
+    end
   end
 
   @doc false
@@ -102,18 +122,23 @@ defmodule PhoenixKit.ConsoleAgent.CheckIn do
     if acknowledged?(reply, body["next"]) do
       delay = clamp(reply["next_delay"])
 
+      next = body["next"]
+
+      # Only while the token sent is still the committed one.
       link
-      |> Ecto.Changeset.change(
-        chain_current: body["next"],
-        chain_next: nil,
-        failures: 0,
-        last_check_in_at: ConsoleAgent.now(),
-        last_success_at: ConsoleAgent.now(),
-        last_reply_status: "ok",
-        last_error: nil,
-        next_due_at: DateTime.add(ConsoleAgent.now(), delay)
+      |> write(
+        [
+          chain_current: next,
+          chain_next: nil,
+          failures: 0,
+          last_check_in_at: ConsoleAgent.now(),
+          last_success_at: ConsoleAgent.now(),
+          last_reply_status: "ok",
+          last_error: nil,
+          next_due_at: DateTime.add(ConsoleAgent.now(), delay)
+        ],
+        dynamic([l], l.chain_next == ^next)
       )
-      |> ConsoleAgent.repo().update()
       |> tap(fn
         {:ok, link} -> Items.after_ack(link, body, reply)
         _ -> :ok
@@ -125,28 +150,24 @@ defmodule PhoenixKit.ConsoleAgent.CheckIn do
   end
 
   defp handle(link, {:ok, %{"status" => "revoked"}}, _body) do
-    link
-    |> Ecto.Changeset.change(
+    write(link,
       status: "paused",
       last_reply_status: "revoked",
       last_check_in_at: ConsoleAgent.now(),
       last_error: nil
     )
-    |> ConsoleAgent.repo().update()
 
     {:error, :revoked}
   end
 
   defp handle(link, {:ok, %{"status" => verdict} = reply}, _body)
        when verdict in ["forked", "quarantined"] do
-    link
-    |> Ecto.Changeset.change(
+    write(link,
       last_reply_status: verdict,
       last_check_in_at: ConsoleAgent.now(),
       last_error: nil,
       next_due_at: DateTime.add(ConsoleAgent.now(), clamp(reply["next_delay"] || 300))
     )
-    |> ConsoleAgent.repo().update()
 
     {:error, if(verdict == "forked", do: :forked, else: :quarantined)}
   end
@@ -178,15 +199,13 @@ defmodule PhoenixKit.ConsoleAgent.CheckIn do
   def record_failure(link, error) do
     failures = (link.failures || 0) + 1
 
-    link
-    |> Ecto.Changeset.change(
+    write(link,
       failures: failures,
       last_check_in_at: ConsoleAgent.now(),
       last_error: error,
       last_reply_status: "error",
       next_due_at: DateTime.add(ConsoleAgent.now(), backoff(failures))
     )
-    |> ConsoleAgent.repo().update()
   end
 
   @doc "The wait after `failures` failures in a row: 30 s doubling to 5 min, with jitter."

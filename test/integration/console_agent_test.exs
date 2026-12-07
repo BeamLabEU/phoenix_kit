@@ -485,5 +485,98 @@ defmodule PhoenixKit.Integration.ConsoleAgentTest do
     end
   end
 
+  describe "panel review fixes (2026-12-07)" do
+    test "a repeated signed header is refused" do
+      {pub, priv} = Crypto.generate_key_pair()
+
+      headers =
+        Envelope.sign_headers(
+          type: "link_exchange",
+          method: "POST",
+          url: "https://console.example/x",
+          link_id: "",
+          public_key: pub,
+          private_key: priv,
+          body: "{}"
+        )
+
+      conn =
+        Enum.reduce(headers, Plug.Test.conn(:post, "https://console.example/x", "{}"), fn {k, v},
+                                                                                          c ->
+          Plug.Conn.put_req_header(c, k, v)
+        end)
+
+      conn = %{conn | req_headers: conn.req_headers ++ [{"x-pkc-link", "other"}]}
+      assert Envelope.read(conn) == {:error, :missing_headers}
+    end
+
+    test "a linking state is single use even when two callbacks race", %{user: user} do
+      {:ok, _link, url} =
+        ConsoleAgent.start_linking(@console, user, site_url: "https://site.example", name: "Site")
+
+      q = url |> URI.parse() |> Map.fetch!(:query) |> URI.decode_query()
+
+      results =
+        1..2
+        |> Enum.map(fn _ ->
+          Task.async(fn -> ConsoleAgent.complete_linking(q["state"], "the-code", user) end)
+        end)
+        |> Enum.map(&Task.await/1)
+
+      assert Enum.count(results, &match?({:ok, _}, &1)) == 1
+      assert {:error, :unknown_state} in results
+    end
+
+    test "Check in now waits for a running check-in instead of racing it", %{
+      state: state,
+      user: user
+    } do
+      link = linked!(state, user)
+      assert %Link{} = CheckInWorker.take_lease(link.uuid, due: false)
+      assert CheckInWorker.run_now(link) == {:error, :busy}
+
+      repo().update_all(from(l in Link, where: l.uuid == ^link.uuid), set: [lease_until: nil])
+      assert {:ok, _} = CheckInWorker.run_now(link)
+      assert repo().get!(Link, link.uuid).lease_until == nil
+    end
+
+    test "a stale struct can't commit a second successor of the same token", %{
+      state: state,
+      user: user
+    } do
+      link = linked!(state, user)
+      stale = repo().get!(Link, link.uuid)
+
+      repo().update_all(from(l in Link, where: l.uuid == ^link.uuid),
+        set: [chain_next: "committed-token-xyz"]
+      )
+
+      reply_next(state, 502, "bad gateway")
+      {:error, _} = CheckIn.run(%{stale | chain_next: nil})
+      [_ | _] = reqs = requests(state)
+      assert List.last(reqs).body["next"] == "committed-token-xyz"
+    end
+
+    test "the watchdog restarts a link whose lease died mid-way", %{state: state, user: user} do
+      link = linked!(state, user)
+      long_ago = DateTime.add(DateTime.utc_now(), -3_600) |> DateTime.truncate(:second)
+      soon = DateTime.add(DateTime.utc_now(), 600) |> DateTime.truncate(:second)
+
+      repo().update_all(from(l in Link, where: l.uuid == ^link.uuid),
+        set: [lease_until: long_ago, next_due_at: soon]
+      )
+
+      :ok = WatchdogWorker.perform(%Oban.Job{})
+      assert repo().get!(Link, link.uuid).lease_until == nil
+    end
+
+    test "pausing an enrolling link is refused", %{user: user} do
+      {:ok, link, _url} =
+        ConsoleAgent.start_linking(@console, user, site_url: "https://site.example", name: "Site")
+
+      assert ConsoleAgent.pause(link) == {:error, :not_active}
+    end
+  end
+
   defp repo, do: PhoenixKit.RepoHelper.repo()
 end

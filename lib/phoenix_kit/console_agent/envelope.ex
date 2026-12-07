@@ -99,9 +99,16 @@ defmodule PhoenixKit.ConsoleAgent.Envelope do
   def read(%Plug.Conn{} = conn) do
     values = Map.new(@headers, fn {k, h} -> {k, conn |> Plug.Conn.get_req_header(h) |> one()} end)
 
-    if Enum.any?([:type, :key, :ts, :nonce, :signature], &(values[&1] in [nil, ""])),
-      do: {:error, :missing_headers},
-      else: {:ok, %{values | link: values.link || ""}}
+    cond do
+      Enum.any?(Map.values(values), &(&1 == :repeated)) ->
+        {:error, :missing_headers}
+
+      Enum.any?([:type, :key, :ts, :nonce, :signature], &(values[&1] in [nil, ""])) ->
+        {:error, :missing_headers}
+
+      true ->
+        {:ok, %{values | link: values.link || ""}}
+    end
   end
 
   @doc """
@@ -158,8 +165,11 @@ defmodule PhoenixKit.ConsoleAgent.Envelope do
     )
   end
 
+  # A header sent twice is refused, not read as absent: an absent link id means "", which a
+  # repeated one must not turn into.
+  defp one([]), do: nil
   defp one([value]), do: value
-  defp one(_), do: nil
+  defp one(_), do: :repeated
 
   defp check(true, _reason), do: :ok
   defp check(false, reason), do: {:error, reason}

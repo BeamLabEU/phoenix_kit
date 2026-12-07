@@ -12,6 +12,13 @@ defmodule PhoenixKit.Integration.ConsoleAgentItemsTest do
     def slow, do: Process.sleep(10_000)
     def boom, do: raise("no")
     def odd, do: {:not, :a, :number}
+
+    def killed do
+      spawn_link(fn -> exit(:boom) end)
+      Process.sleep(1_000)
+    end
+
+    def odd_table, do: %{columns: ["Page"], rows: [["/", %{nested: 1}]]}
   end
 
   setup do
@@ -174,5 +181,49 @@ defmodule PhoenixKit.Integration.ConsoleAgentItemsTest do
     assert %{"kind" => "status"} = preview["items"]["core.migrations"]
     assert [%{"key" => "core.migrations"}] = preview["manifest"]
     assert ConsoleAgent.current_link().uuid == link.uuid
+  end
+
+  test "a collector killed by a linked process, or with a value its kind can't encode, fails only itself" do
+    items =
+      [
+        %{key: "x.killed", kind: :stat, title: "K", collect: {Slow, :killed}},
+        %{key: "x.table", kind: :table, title: "T", collect: {Slow, :odd_table}},
+        %{key: "x.fine", kind: :stat, title: "F", collect: {Slow, :odd}}
+      ]
+      |> Enum.flat_map(&Items.normalize(&1, "x"))
+
+    results = items |> Items.collect_all(2_000) |> Map.new()
+    assert results["x.killed"]["error"] == "crashed"
+    assert results["x.table"]["error"] =~ "invalid value"
+    assert Map.has_key?(results, "x.fine")
+    assert Process.alive?(self())
+  end
+
+  test "a tombstone survives a lost reply, and an item switched on again is sent at once",
+       %{link: link, sent: sent} do
+    {:ok, _} = Items.set_enabled(link, "core.users", true)
+    {:ok, _} = CheckIn.run(reload(link))
+
+    # Switched off; the check-in carrying the tombstone loses its reply.
+    {:ok, _} = Items.set_enabled(reload(link), "core.users", false)
+
+    lost = fn conn ->
+      {:ok, body, conn} = Plug.Conn.read_body(conn)
+      Agent.update(sent, &(&1 ++ [Jason.decode!(body)]))
+      Plug.Conn.send_resp(conn, 502, "bad gateway")
+    end
+
+    {:error, _} = CheckIn.run(reload(link), req_options: [plug: lost])
+    {:ok, _} = CheckIn.run(reload(link))
+
+    [_, lost_one, retried] = sent(sent)
+    assert lost_one["items"] == %{"core.users" => %{"tombstone" => true}}
+    assert retried["items"] == %{"core.users" => %{"tombstone" => true}}
+    assert reload(link).settings["off"] == []
+
+    # On again: hourly, but sent at the next check-in.
+    {:ok, _} = Items.set_enabled(reload(link), "core.users", true)
+    {:ok, _} = CheckIn.run(reload(link))
+    assert %{"kind" => "stat"} = List.last(sent(sent))["items"]["core.users"]
   end
 end

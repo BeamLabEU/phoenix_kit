@@ -6,7 +6,8 @@ defmodule PhoenixKit.ConsoleAgent.CheckInWorker do
     `retryable` (not `executing`, so a running job can insert its own successor).
   * **One check-in at a time, on any number of nodes.** The worker first takes a lease on
     the link row in one conditional `UPDATE` (active, not leased, due), so a duplicate job
-    finds nothing to do. The lease (60 s) outlives any check-in (5 s receive timeout).
+    finds nothing to do. "Check in now" (`run_now/1`) takes the same lease. The lease (60 s)
+    outlives any check-in: 5 s to connect, 5 s to receive, at most 15 s of collecting.
   * **The link row is the schedule.** `next_due_at` is set by every check-in; the job only
     follows it. A job that runs early (or a duplicate) reschedules itself for the row's time.
   * `max_attempts: 1`: a failed check-in is not an Oban retry; the check-in records the
@@ -67,8 +68,28 @@ defmodule PhoenixKit.ConsoleAgent.CheckInWorker do
 
   def perform(_job), do: :ok
 
+  @doc """
+  A check-in now, out of schedule (the settings page's button): takes the lease like the job
+  does, sends every enabled item, then releases and reschedules. `{:error, :busy}` while
+  another check-in of the link is running.
+  """
+  @spec run_now(Link.t()) :: {:ok, Link.t()} | {:error, term()}
+  def run_now(%Link{uuid: uuid}) do
+    case take_lease(uuid, due: false) do
+      %Link{} = link ->
+        try do
+          CheckIn.run(link, force: true)
+        after
+          release_and_reschedule(uuid)
+        end
+
+      nil ->
+        {:error, :busy}
+    end
+  end
+
   @doc false
-  def take_lease(uuid) do
+  def take_lease(uuid, opts \\ []) do
     now = ConsoleAgent.now()
     until = DateTime.add(now, @lease_seconds)
     due_by = DateTime.add(now, 2)
@@ -77,9 +98,13 @@ defmodule PhoenixKit.ConsoleAgent.CheckInWorker do
       from(l in Link,
         where: l.uuid == ^uuid and l.status == "active",
         where: is_nil(l.lease_until) or l.lease_until < ^now,
-        where: is_nil(l.next_due_at) or l.next_due_at <= ^due_by,
         select: l
       )
+
+    query =
+      if Keyword.get(opts, :due, true),
+        do: where(query, [l], is_nil(l.next_due_at) or l.next_due_at <= ^due_by),
+        else: query
 
     case ConsoleAgent.repo().update_all(query, set: [lease_until: until]) do
       {1, [link]} -> %{link | lease_until: until}
@@ -104,9 +129,8 @@ defmodule PhoenixKit.ConsoleAgent.CheckInWorker do
     now = ConsoleAgent.now()
 
     case ConsoleAgent.repo().get(Link, uuid) do
-      %Link{status: "active", lease_until: lease} = link
-      when is_nil(lease) or lease < now ->
-        schedule(link)
+      %Link{status: "active", lease_until: lease} = link ->
+        if is_nil(lease) or DateTime.compare(lease, now) == :lt, do: schedule(link), else: :ok
 
       _ ->
         :ok

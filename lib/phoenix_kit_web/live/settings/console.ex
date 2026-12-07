@@ -14,7 +14,7 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
   use Gettext, backend: PhoenixKitWeb.Gettext
 
   alias PhoenixKit.ConsoleAgent
-  alias PhoenixKit.ConsoleAgent.{CheckIn, Items}
+  alias PhoenixKit.ConsoleAgent.{CheckInWorker, Items}
   alias PhoenixKit.Settings
   alias PhoenixKit.Utils.Date, as: DateUtils
   alias PhoenixKit.Utils.Routes
@@ -39,6 +39,7 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
         :page_subtitle,
         gettext("Link this site to a PhoenixKit Console to see it with your other sites.")
       )
+      |> assign(:encrypted?, PhoenixKit.Integrations.Encryption.enabled?())
       |> assign(:page_section, gettext("Settings"))
       |> assign(:page_section_path, Routes.path("/admin/settings"))
       |> assign(:project_title, Settings.get_project_title())
@@ -129,8 +130,10 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
 
   def handle_event("pause", _params, socket) do
     with_link(socket, fn link ->
-      {:ok, _} = ConsoleAgent.pause(link)
-      {:info, gettext("Check-ins paused.")}
+      case ConsoleAgent.pause(link) do
+        {:ok, _} -> {:info, gettext("Check-ins paused.")}
+        {:error, _} -> {:error, gettext("Only a link that checks in can be paused.")}
+      end
     end)
   end
 
@@ -145,7 +148,7 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
 
   def handle_event("check_now", _params, socket) do
     with_link(socket, fn link ->
-      case CheckIn.run(link, force: true) do
+      case CheckInWorker.run_now(link) do
         {:ok, _} -> {:info, gettext("Checked in.")}
         {:error, reason} -> {:error, error_text(reason)}
       end
@@ -243,6 +246,8 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
   defp error_text(:expired), do: gettext("This linking request expired. Start again.")
   defp error_text(:key_unreadable), do: key_unreadable_text()
   defp error_text(:revoked), do: gettext("The console revoked this link.")
+  defp error_text(:busy), do: gettext("A check-in is running right now. Try again in a moment.")
+  defp error_text(:gone), do: gettext("This link was changed meanwhile. Reload the page.")
   defp error_text(:forked), do: forked_text()
   defp error_text(:quarantined), do: quarantined_text()
 
@@ -326,6 +331,11 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
             <div class="card bg-base-100 border border-base-300" id="console-connect">
               <div class="card-body gap-4">
                 <h2 class="card-title">{gettext("Connect to a console")}</h2>
+                <div :if={!@encrypted?} class="alert alert-warning text-sm" id="console-plaintext">
+                  {gettext(
+                    "Encryption is off on this site, so the key this site signs with is stored in the database as it is: anyone with a copy of the database can act as this site towards the console. Turn encryption on first (see Integrations)."
+                  )}
+                </div>
                 <p class="text-sm text-base-content/70">
                   {gettext(
                     "A console shows this site next to your other PhoenixKit sites. When linked, this site sends only a heartbeat: that it is up, its address and its PhoenixKit version. Anything more you switch on here, item by item."

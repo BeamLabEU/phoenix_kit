@@ -6,7 +6,9 @@ defmodule PhoenixKit.ConsoleAgent.Items do
   ## Declaring
 
   Core declares its own (`PhoenixKit.ConsoleAgent.CoreItems`); a module declares its own
-  with the optional `console_items/0` callback of `PhoenixKit.Module`, returning maps:
+  with an optional `console_items/0` function in its `PhoenixKit.Module` (found with
+  `function_exported?/3`, so a module can define it and still support older cores), returning
+  maps:
 
       %{
         key: "web_analytics.visitors",    # "<module key>.<name>", unique
@@ -83,23 +85,33 @@ defmodule PhoenixKit.ConsoleAgent.Items do
 
     modules =
       ModuleRegistry.enabled_modules()
-      |> Enum.flat_map(fn mod ->
-        if function_exported?(mod, :console_items, 0) do
-          source = safe_key(mod)
-
-          mod.console_items()
-          |> List.wrap()
-          |> Enum.flat_map(&normalize(&1, source))
-          |> Enum.filter(&String.starts_with?(&1.key, source <> "."))
-        else
-          []
-        end
-      end)
+      |> Enum.flat_map(&module_items/1)
 
     Enum.uniq_by(core ++ modules, & &1.key)
   rescue
     e ->
       Logger.warning("ConsoleAgent.Items: declaring failed: #{inspect(e.__struct__)}")
+      []
+  end
+
+  # One module's items; a module that raises, or has no usable key, declares nothing (the
+  # others and core are unaffected).
+  defp module_items(mod) do
+    with true <- function_exported?(mod, :console_items, 0),
+         source when is_binary(source) and source != "" <- safe_key(mod) do
+      mod.console_items()
+      |> List.wrap()
+      |> Enum.flat_map(&normalize(&1, source))
+      |> Enum.filter(&String.starts_with?(&1.key, source <> "."))
+    else
+      _ -> []
+    end
+  rescue
+    e ->
+      Logger.warning(
+        "ConsoleAgent.Items: #{inspect(mod)} failed declaring its items: #{inspect(e.__struct__)}"
+      )
+
       []
   end
 
@@ -134,8 +146,10 @@ defmodule PhoenixKit.ConsoleAgent.Items do
   end
 
   def normalize(other, source) do
+    key = if is_map(other), do: Map.get(other, :key)
+
     Logger.warning(
-      "ConsoleAgent.Items: #{source} declares an item that isn't valid: #{inspect(Map.get(other, :key))}"
+      "ConsoleAgent.Items: #{source} declares an item that isn't valid: #{inspect(key)}"
     )
 
     []
@@ -154,6 +168,10 @@ defmodule PhoenixKit.ConsoleAgent.Items do
   @doc """
   Switches an item on or off for a link. Only declared keys can be switched on; switching
   off works for any key (a module that went away).
+
+  Switching off queues a tombstone (`settings["off"]`) that stays until a check-in carrying
+  it is acknowledged, so a lost reply doesn't lose it. Switching on forgets when the item was
+  last sent, so the next check-in sends it whatever its `every`.
   """
   @spec set_enabled(Link.t(), String.t(), boolean()) :: {:ok, Link.t()} | {:error, term()}
   def set_enabled(%Link{uuid: uuid}, key, on?) when is_binary(key) and is_boolean(on?) do
@@ -162,8 +180,18 @@ defmodule PhoenixKit.ConsoleAgent.Items do
     else
       update_settings(uuid, fn settings ->
         items = Map.get(settings, "items", %{})
-        items = if on?, do: Map.put(items, key, true), else: Map.delete(items, key)
-        Map.put(settings, "items", items)
+        off = Map.get(settings, "off", [])
+
+        if on? do
+          settings
+          |> Map.put("items", Map.put(items, key, true))
+          |> Map.put("off", List.delete(off, key))
+          |> Map.update("sent", %{}, &Map.delete(&1, key))
+        else
+          settings
+          |> Map.put("items", Map.delete(items, key))
+          |> Map.put("off", Enum.uniq([key | off]))
+        end
       end)
     end
   end
@@ -209,8 +237,10 @@ defmodule PhoenixKit.ConsoleAgent.Items do
 
     collected = due |> collect_all() |> Map.new()
 
+    off = Map.get(link.settings || %{}, "off", [])
+
     tombstones =
-      for key <- Map.keys(sent), key not in enabled, into: %{} do
+      for key <- Enum.uniq(Map.keys(sent) ++ off), key not in enabled, into: %{} do
         {key, %{"tombstone" => true}}
       end
 
@@ -236,7 +266,11 @@ defmodule PhoenixKit.ConsoleAgent.Items do
     started = System.monotonic_time(:millisecond)
 
     items
-    |> Enum.map(fn item -> {item, Task.async(fn -> run_collector(item) end)} end)
+    # Not linked to the caller: a collector whose process is killed, or that takes a linked
+    # process down with it, fails its own item and nothing else.
+    |> Enum.map(fn item ->
+      {item, Task.Supervisor.async_nolink(task_supervisor(), fn -> run_collector(item) end)}
+    end)
     |> Enum.map(fn {item, task} ->
       limit = timeout || Map.get(item, :timeout, @timeout)
       left = max(limit - (System.monotonic_time(:millisecond) - started), 0)
@@ -248,8 +282,33 @@ defmodule PhoenixKit.ConsoleAgent.Items do
           nil -> {:error, "timeout"}
         end
 
-      {item.key, encode(item, result)}
+      {item.key, safe_encode(item, result)}
     end)
+  end
+
+  defp task_supervisor do
+    if Process.whereis(PhoenixKit.TaskSupervisor),
+      do: PhoenixKit.TaskSupervisor,
+      else: start_fallback_supervisor()
+  end
+
+  # Tests and tasks that run without PhoenixKit's supervision tree.
+  defp start_fallback_supervisor do
+    case Task.Supervisor.start_link(name: __MODULE__.TaskSupervisor) do
+      {:ok, pid} ->
+        Process.unlink(pid)
+        pid
+
+      {:error, {:already_started, pid}} ->
+        pid
+    end
+  end
+
+  # A collector's value that its kind can't encode is that item's error, not a crash.
+  defp safe_encode(item, result) do
+    encode(item, result)
+  rescue
+    e -> encode(item, {:error, "invalid value (#{inspect(e.__struct__)})"})
   end
 
   # Runs in its own process: a raise becomes an error value, not a crash of the task.
@@ -419,7 +478,10 @@ defmodule PhoenixKit.ConsoleAgent.Items do
             {key, _}, acc -> Map.put(acc, key, now)
           end)
 
-        settings = Map.put(settings, "sent", sent)
+        delivered = for {key, %{"tombstone" => true}} <- items, do: key
+        off = Map.get(settings, "off", []) -- delivered
+
+        settings = settings |> Map.put("sent", sent) |> Map.put("off", off)
 
         case reply do
           %{"manifest_ack" => hash} when is_binary(hash) ->
