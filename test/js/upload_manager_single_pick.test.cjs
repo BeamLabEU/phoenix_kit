@@ -93,7 +93,7 @@ test("a single-file input: picking the same file again is a new pick", () => {
   const input = fileInput(ctx);
   choose(input, [file("a.txt")]);
   ctx.queue.items[0].state = "done";
-  // LiveView clears the input once the entry is done; only then does the
+  // LiveView clears the input once the entry is consumed or cancelled; only then does the
   // chooser deliver the same file again (as new File objects).
   input.files = [];
   choose(input, [file("a.txt")]);
@@ -104,9 +104,9 @@ test("a single-file input: picking the same file again is a new pick", () => {
 test("an event holding a fed file and a new one is taken", () => {
   const ctx = manager();
   const input = fileInput(ctx, { multiple: true });
-  choose(input, [file("a.txt")]);
-  const fed = ctx.fed[0];
-  input.files = [fed, file("b.txt")];
+  const a = file("a.txt");
+  choose(input, [a]);
+  input.files = [a, file("b.txt")];
   input.dispatchEvent(new Event("input", { bubbles: true }));
 
   assert.deepStrictEqual(ctx.queue.items.map((it) => it.name), ["a.txt", "a.txt", "b.txt"]);
