@@ -80,6 +80,11 @@ test("the public bundle holds the hook's name and none of its code", () => {
 function panel(env) {
   const wrapper = env.makeEl("div");
   wrapper.addEventListener = function (type, fn, capture) { (this.listeners = this.listeners || []).push([type, !!capture]); };
+  // As in a browser, a listener goes only with the flag it was added with.
+  wrapper.removeEventListener = function (type, fn, capture) {
+    const i = (this.listeners || []).findIndex((l) => l[0] === type && l[1] === !!capture);
+    if (i >= 0) this.listeners.splice(i, 1);
+  };
   const el = env.makeEl("div");
   Object.assign(el.dataset, {
     uploadRef: "phx-F1", uploadName: "photos", entries: "photos-entries",
@@ -106,13 +111,14 @@ test("the stub starts the real hook on LiveView's own instance, and a resumable 
     assert.strictEqual(hook.queue.cap, 3, "the hook mounted on the instance LiveView made");
     assert.strictEqual(hook.queue.resumable, true);
     assert.strictEqual(typeof hook.liveSocket.uploaders.PkChunked, "function", "the chunked uploader is registered with the page's LiveSocket");
-    assert.deepStrictEqual(wrapper.listeners.map((l) => l.join(":")).sort(), ["change:true", "input:true"]);
+    assert.deepStrictEqual(wrapper.listeners.map((l) => l.join(":")).sort(), ["change:true", "drop:false", "input:true"]);
     assert.strictEqual(env.window.PhoenixKitAdminHooks.UploadManager, env.window.PhoenixKitUploadManager.hook);
     assert.deepStrictEqual(Array.from(env.errors), []);
     assert.deepStrictEqual(Array.from(env.warnings), []);
   } finally {
     hook.destroyed();
   }
+  assert.deepStrictEqual(wrapper.listeners, [], "unmounting takes every listener off the scope");
 });
 
 test("a page that ran the standalone file after building LiveSocket still gets the hook from the stub", async () => {

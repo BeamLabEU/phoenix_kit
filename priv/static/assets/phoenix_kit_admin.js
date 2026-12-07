@@ -10599,6 +10599,16 @@
     });
   }
 
+  // A bubbling drop that carries no files. DataTransfer cannot be made in
+  // every browser; a plain Event then stands in (no dataTransfer at all).
+  function emptyDrop() {
+    try {
+      return new DragEvent("drop", { bubbles: true, dataTransfer: new DataTransfer() });
+    } catch (_e) {
+      return new Event("drop", { bubbles: true });
+    }
+  }
+
   // Remembered files, less the ones that have just been picked again.
   function withoutPicked(remembered, files) {
     var picked = {};
@@ -10932,6 +10942,12 @@
       this.scope.addEventListener("input", this.onPick, true);
       this.scope.addEventListener("change", this.onPick, true);
 
+      // A drop on this upload's drop zone. Taken on the way back up (not on
+      // the way down), so a hook nearer the zone that takes the files first
+      // (PkUploadEdit) still gets them.
+      this.onDrop = function(e) { self._onDrop(e); };
+      this.scope.addEventListener("drop", this.onDrop);
+
       this.onClick = function(e) { self._onClick(e); };
       this.el.addEventListener("click", this.onClick);
 
@@ -10974,6 +10990,7 @@
       if (this.observer) this.observer.disconnect();
       this.scope.removeEventListener("input", this.onPick, true);
       this.scope.removeEventListener("change", this.onPick, true);
+      this.scope.removeEventListener("drop", this.onDrop);
       this.el.removeEventListener("click", this.onClick);
       window.removeEventListener("beforeunload", this.onUnload);
     },
@@ -10999,8 +11016,13 @@
       if (e.__pkUploadManagerFeed) return;
 
       var files = input.files ? Array.prototype.slice.call(input.files) : [];
-      e.stopImmediatePropagation();
+      // An input with no files is left to LiveView: it is where LiveView
+      // keeps files it was handed past the input (`this.upload()` from a hook
+      // into a `multiple` input), and taking the event would lose them. The
+      // `change` a chooser fires after `input` passes too, once the input is
+      // cleared; LiveView skips entries it already has.
       if (!files.length) return;
+      e.stopImmediatePropagation();
       try { input.value = ""; } catch (_e) { /* a read-only input is not ours to clear */ }
 
       // Files handed back by the stash (UploadResume) after a lost transfer:
@@ -11012,6 +11034,39 @@
         if (!files.length) return;
       }
 
+      this._take(files);
+    },
+
+    // A drop on the drop zone of this upload. LiveView keeps the files of a
+    // drop on a `multiple` input to itself and leaves the input empty, so the
+    // `input` event that follows carried nothing `_onPick` could take, and
+    // the drop was lost. The drop is stopped before LiveView tracks it and
+    // its files are put in the input, the way a pick puts them there, so
+    // they take the pick's path (UploadResume's stash included). A drop
+    // anywhere else, or on a disabled input, is not this manager's.
+    _onDrop: function(e) {
+      var target = e.target;
+      if (target && target.nodeType !== 1) target = target.parentElement;
+      var zone = target && target.closest && target.closest("[phx-drop-target],[data-phx-drop-target]");
+      if (!zone) return;
+      var ref = zone.getAttribute("phx-drop-target") || zone.getAttribute("data-phx-drop-target");
+      if (ref !== this._ref()) return;
+      var input = this._input();
+      if (!input || input.disabled) return;
+      var files = e.dataTransfer && e.dataTransfer.files;
+      if (!files || !files.length) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      // LiveView ends a drag on its window drop: it forgets the zone's drag
+      // depth and takes off the highlight it added. A drop with no files
+      // lets it do that and nothing else (it tracks no files from it), and
+      // a drop listener on the way up that reads its files finds none.
+      zone.dispatchEvent(emptyDrop());
+      input.files = files;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    },
+
+    _take: function(files) {
       this.leftovers = withoutPicked(this.leftovers, files);
       this.queue.add(files);
       this.sync();
