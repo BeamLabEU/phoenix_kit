@@ -234,7 +234,7 @@ test("several files on a single-file input all reach LiveView, unedited, for its
   let edited = 0;
   hook._edit = () => { edited++; };
   fire("drop", {
-    target: { closest: () => ({ classList: { remove: noop } }) },
+    target: { closest: () => ({ dispatchEvent: noop }) },
     dataTransfer: { files: [a, b] },
     preventDefault: noop, stopPropagation: noop,
   });
@@ -249,8 +249,15 @@ test("several files on a single-file input all reach LiveView, unedited, for its
 test("a drop on the drop zone is taken before LiveView tracks it", () => {
   const { uploads, fire } = fakeHook();
   const pdf = { name: "a.pdf", type: "application/pdf" };
-  const removed = [];
-  const zone = { classList: { remove: (c) => removed.push(c) } };
+  const sent = [];
+  // The empty drop reaches the hook's own listener on its way up; it has no
+  // preventDefault/stopPropagation here, so stopping it would throw.
+  const zone = {
+    dispatchEvent: (ev) => {
+      sent.push(ev);
+      fire("drop", { type: ev.type, target: { closest: () => zone }, dataTransfer: ev.dataTransfer });
+    },
+  };
   let prevented = 0;
   fire("drop", {
     target: { closest: () => zone },
@@ -259,7 +266,12 @@ test("a drop on the drop zone is taken before LiveView tracks it", () => {
     stopPropagation: () => prevented++,
   });
   assert.equal(prevented, 2);
-  assert.deepEqual(removed, ["phx-drop-target-active"]);
+  // LiveView gets a drop with no files on the zone, which ends its drag
+  // (depth and highlight) the usual way; the hook lets that one pass.
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].type, "drop");
+  assert.ok(sent[0].bubbles);
+  assert.ok(!sent[0].dataTransfer || sent[0].dataTransfer.files.length === 0);
   assert.deepEqual(uploads, [["photos", [pdf]]]);
 });
 

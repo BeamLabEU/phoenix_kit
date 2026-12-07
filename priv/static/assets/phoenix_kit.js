@@ -9770,7 +9770,18 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
         if (!zone || !files || !files.length) return;
         e.preventDefault();
         e.stopPropagation();
-        zone.classList.remove("phx-drop-target-active");
+        // LiveView ends a drag on its window drop: it forgets the zone's drag
+        // depth and takes off the highlight it added (a class it would put
+        // back on the next patch if it were only removed here). A drop with
+        // no files lets it do that and nothing else; this listener lets it
+        // pass, having no files to take.
+        var empty;
+        try {
+          empty = new DragEvent("drop", { bubbles: true, dataTransfer: new DataTransfer() });
+        } catch (_) {
+          empty = new Event("drop", { bubbles: true });
+        }
+        zone.dispatchEvent(empty);
         self._take(Array.prototype.slice.call(files));
       };
 
