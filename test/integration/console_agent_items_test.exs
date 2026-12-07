@@ -127,6 +127,21 @@ defmodule PhoenixKit.Integration.ConsoleAgentItemsTest do
     assert results["x.odd"]["error"] == "invalid value"
   end
 
+  test "an item may take longer when it says so, up to 15 s" do
+    [slow] =
+      Items.normalize(
+        %{key: "x.s", kind: :stat, title: "S", collect: {Slow, :odd}, timeout: 60_000},
+        "x"
+      )
+
+    assert slow.timeout == 15_000
+    [plain] = Items.normalize(%{key: "x.p", kind: :stat, title: "P", collect: {Slow, :odd}}, "x")
+    assert plain.timeout == 3_000
+
+    migrations = Enum.find(Items.declared(), &(&1.key == "core.migrations"))
+    assert migrations.timeout == 10_000
+  end
+
   test "values are shaped by kind" do
     [stat] = Items.normalize(%{key: "x.s", kind: :stat, title: "S", collect: {Slow, :odd}}, "x")
 

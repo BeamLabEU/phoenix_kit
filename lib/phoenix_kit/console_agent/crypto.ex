@@ -38,14 +38,18 @@ defmodule PhoenixKit.ConsoleAgent.Crypto do
   def key_id(public_key) when byte_size(public_key) == 32,
     do: :crypto.hash(:sha256, public_key) |> binary_part(0, 16) |> encode()
 
-  @doc "A fingerprint for people: the key id in groups of four, `AbCd-EfGh-…`."
+  @doc """
+  A fingerprint for people to compare: the first 10 bytes of the key's SHA-256 in upper-case
+  hex, groups of four (`1A2B 3C4D …`). Hex, because base64url carries `-` and `_` of its own.
+  """
   @spec fingerprint(public_key()) :: String.t()
   def fingerprint(public_key) do
-    public_key
-    |> key_id()
+    :crypto.hash(:sha256, public_key)
+    |> binary_part(0, 10)
+    |> Base.encode16()
     |> String.graphemes()
     |> Enum.chunk_every(4)
-    |> Enum.map_join("-", &Enum.join/1)
+    |> Enum.map_join(" ", &Enum.join/1)
   end
 
   @doc "A random token of `bytes` bytes (default 32), base64url."

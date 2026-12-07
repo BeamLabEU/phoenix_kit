@@ -145,7 +145,7 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
 
   def handle_event("check_now", _params, socket) do
     with_link(socket, fn link ->
-      case CheckIn.run(link) do
+      case CheckIn.run(link, force: true) do
         {:ok, _} -> {:info, gettext("Checked in.")}
         {:error, reason} -> {:error, error_text(reason)}
       end
@@ -305,7 +305,7 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
   defp status_label(_), do: gettext("Linking")
 
   defp when_text(nil), do: "—"
-  defp when_text(%DateTime{} = dt), do: DateUtils.format_datetime_with_user_format(dt)
+  defp when_text(%DateTime{} = dt), do: DateUtils.format_datetime_full_with_user_format(dt)
 
   def render(assigns) do
     ~H"""

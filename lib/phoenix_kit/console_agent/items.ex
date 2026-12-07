@@ -31,7 +31,9 @@ defmodule PhoenixKit.ConsoleAgent.Items do
     * `:table` — `%{columns: ["Page", "Views"], rows: [["/", 12], …]}`, at most 50 rows
 
   Any item may add `attention: :ok | :warning | :error`; a collector that fails or takes
-  longer than #{3} s sends `attention: error` for that item, never failing the check-in.
+  longer than its time sends `attention: error` for that item, never failing the check-in.
+  The time is 3 s, or the item's `timeout:` in milliseconds (at most 15 s) for a collector
+  known to be slow (best on an `hourly` or `daily` item).
 
   ## On the wire
 
@@ -52,6 +54,7 @@ defmodule PhoenixKit.ConsoleAgent.Items do
   @kinds [:stat, :status, :key_values, :series, :table]
   @every %{check_in: 0, hourly: 3_600, daily: 86_400}
   @timeout 3_000
+  @max_timeout 15_000
   @max_rows 50
   @max_points 400
 
@@ -124,6 +127,7 @@ defmodule PhoenixKit.ConsoleAgent.Items do
         collect: {m, f},
         unit: Map.get(item, :unit),
         measure: if(Map.get(item, :measure) == :counter, do: :counter, else: :gauge),
+        timeout: timeout(Map.get(item, :timeout)),
         source: source
       }
     ]
@@ -218,18 +222,27 @@ defmodule PhoenixKit.ConsoleAgent.Items do
 
   defp due?(_item, _last, _now), do: true
 
+  defp timeout(ms) when is_integer(ms) and ms > 0, do: min(ms, @max_timeout)
+  defp timeout(_), do: @timeout
+
   @doc false
-  # Collects `items` concurrently, each with its own timeout: `[{key, encoded}]`.
-  def collect_all(items, timeout \\ @timeout)
+  # Collects `items` concurrently, each given its own time from the start (`timeout`
+  # overrides every item's, for tests): `[{key, encoded}]`.
+  def collect_all(items, timeout \\ nil)
 
   def collect_all([], _timeout), do: []
 
   def collect_all(items, timeout) do
+    started = System.monotonic_time(:millisecond)
+
     items
     |> Enum.map(fn item -> {item, Task.async(fn -> run_collector(item) end)} end)
     |> Enum.map(fn {item, task} ->
+      limit = timeout || Map.get(item, :timeout, @timeout)
+      left = max(limit - (System.monotonic_time(:millisecond) - started), 0)
+
       result =
-        case Task.yield(task, timeout) || Task.shutdown(task, :brutal_kill) do
+        case Task.yield(task, left) || Task.shutdown(task, :brutal_kill) do
           {:ok, value} -> value
           {:exit, _} -> {:error, "crashed"}
           nil -> {:error, "timeout"}

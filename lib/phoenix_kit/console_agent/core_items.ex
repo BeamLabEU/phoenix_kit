@@ -32,6 +32,8 @@ defmodule PhoenixKit.ConsoleAgent.CoreItems do
         description: "Whether core's and the modules' tables are up to date",
         every: :hourly,
         sensitivity: :ops,
+        # Reads every module's version table: about 1.5 s on a site with 24 modules.
+        timeout: 10_000,
         collect: {__MODULE__, :migrations}
       },
       %{
