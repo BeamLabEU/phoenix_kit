@@ -53,6 +53,9 @@ defmodule PhoenixKit.Dashboard.SettingsCatalogTest do
       lib/phoenix_kit_web/live/settings/api.ex
       lib/phoenix_kit_web/live/settings/api.html.heex
     ),
+    admin_settings_console: ~w(
+      lib/phoenix_kit_web/live/settings/console.ex
+    ),
     admin_settings_languages: ~w(
       lib/phoenix_kit_web/live/modules/languages.ex
       lib/phoenix_kit_web/live/modules/languages.html.heex

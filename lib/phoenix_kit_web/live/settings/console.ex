@@ -15,6 +15,7 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
 
   alias PhoenixKit.ConsoleAgent
   alias PhoenixKit.ConsoleAgent.{CheckInWorker, Items}
+  alias PhoenixKit.Integrations.Encryption
   alias PhoenixKit.Settings
   alias PhoenixKit.Utils.Date, as: DateUtils
   alias PhoenixKit.Utils.Routes
@@ -39,7 +40,7 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
         :page_subtitle,
         gettext("Link this site to a PhoenixKit Console to see it with your other sites.")
       )
-      |> assign(:encrypted?, PhoenixKit.Integrations.Encryption.enabled?())
+      |> assign(:encrypted?, Encryption.enabled?())
       |> assign(:page_section, gettext("Settings"))
       |> assign(:page_section_path, Routes.path("/admin/settings"))
       |> assign(:project_title, Settings.get_project_title())
