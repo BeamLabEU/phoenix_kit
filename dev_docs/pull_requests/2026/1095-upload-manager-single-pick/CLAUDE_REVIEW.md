@@ -6,6 +6,9 @@
 LiveView 1.2.15 and holds. Removing the skip, or recording an empty feed, fails a behavioural
 test. Two small points are left on record.
 
+**Rebased later** onto #1094's follow-up commits (head `45d294cce`). `git range-diff` shows its
+three commits unchanged, and the rebased head was merged so GitHub can close the PR.
+
 **Run on the merged tree:** `node --test test/js/*.test.cjs`: 1417 pass. `mix precommit` passes.
 
 ## What was checked and holds

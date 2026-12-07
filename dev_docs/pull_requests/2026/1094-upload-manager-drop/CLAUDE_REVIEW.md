@@ -45,6 +45,26 @@ present, `transport_cache` passes too). `mix precommit` passes.
   `upload_manager_bundle.test.cjs` enforces it and now also checks that unmount removes every
   listener with the flag it was added with.
 
+## Follow-up commits (pushed after the first review, merged 2026-12-07)
+
+Three commits landed on the branch after the review above (head `46fc1735d`); #1095 was
+rebased onto them, its own three commits unchanged (`git range-diff`). Reviewed, sound:
+
+- **`838a4ab4a`: the zones light up during a drag.** `file_upload`, the manager's own zone and both
+  media selector zones get `[&.phx-drop-target-active]:border-primary` and `:bg-primary/10`. That
+  is the class LiveView adds and removes through its JS commands, so the highlight survives
+  patches, and the empty drop above takes it off. The host's Tailwind scans core's templates, so
+  the arbitrary variant is generated like any other class.
+- **`49225bd10` / `46fc1735d`: the photo editor ends the drag the same way.** `PkUploadEdit`
+  stops the real drop on the way down (capture, `stopPropagation`), so LiveView never saw it, and
+  the hand-made `classList.remove` would come back on the next patch. It now dispatches an empty
+  drop on the zone instead, as the manager does. That empty drop passes the editor's own capture
+  listener ("no files"), passes a manager above it, and reaches LiveView's window handler, which
+  clears the drag depth and the class. The fallback is guarded (`e.dataTransfer && ...`), and
+  the test pins both the `DragEvent` branch and the re-entry through the hook's own listener.
+
+**Run on the merged tree:** `mix precommit` passes; JS 1418 pass.
+
 ## Findings
 
 ### 1. NITPICK — the plain-`Event` fallback has no `dataTransfer` (left)
