@@ -10600,6 +10600,16 @@
   }
 
   // Remembered files, less the ones that have just been picked again.
+  // A bubbling drop that carries no files. DataTransfer cannot be made in
+  // every browser; a plain Event then stands in (no dataTransfer at all).
+  function emptyDrop() {
+    try {
+      return new DragEvent("drop", { bubbles: true, dataTransfer: new DataTransfer() });
+    } catch (_e) {
+      return new Event("drop", { bubbles: true });
+    }
+  }
+
   function withoutPicked(remembered, files) {
     var picked = {};
     for (var i = 0; i < files.length; i++) picked[fileKey(files[i])] = true;
@@ -11008,7 +11018,9 @@
       var files = input.files ? Array.prototype.slice.call(input.files) : [];
       // An input with no files is left to LiveView: it is where LiveView
       // keeps files it was handed past the input (`this.upload()` from a hook
-      // into a `multiple` input), and taking the event would lose them.
+      // into a `multiple` input), and taking the event would lose them. The
+      // `change` a chooser fires after `input` passes too, once the input is
+      // cleared; LiveView skips entries it already has.
       if (!files.length) return;
       e.stopImmediatePropagation();
       try { input.value = ""; } catch (_e) { /* a read-only input is not ours to clear */ }
@@ -11046,11 +11058,10 @@
       e.preventDefault();
       e.stopImmediatePropagation();
       // LiveView ends a drag on its window drop: it forgets the zone's drag
-      // depth and takes off the highlight it added. A drop without data
-      // lets it do that and nothing else (it tracks no files from it).
-      try {
-        zone.dispatchEvent(new Event("drop", { bubbles: true }));
-      } catch (_e) { /* no Event constructor: the highlight stays */ }
+      // depth and takes off the highlight it added. A drop with no files
+      // lets it do that and nothing else (it tracks no files from it), and
+      // a drop listener on the way up that reads its files finds none.
+      zone.dispatchEvent(emptyDrop());
       input.files = files;
       input.dispatchEvent(new Event("input", { bubbles: true }));
     },

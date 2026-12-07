@@ -84,7 +84,7 @@ function drop(ctx, target, files) {
 test("files dropped on the manager's own zone go into its input and are queued like a pick", () => {
   const ctx = manager();
   const input = fileInput(ctx);
-  const { z, label } = zone("phx-ref");
+  const { label } = zone("phx-ref");
   const files = [file("a.png"), file("b.png")];
   const ev = drop(ctx, label, files);
   assert.ok(ev.prevented, "the browser does not open the file");
