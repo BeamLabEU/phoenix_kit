@@ -1,8 +1,8 @@
-defmodule PhoenixKit.Console.Boot do
+defmodule PhoenixKit.CLI.Boot do
   @moduledoc false
   # The Repo-only boot of `mix phoenix_kit.settings` / `mix phoenix_kit.modules`: the host's
   # code and config are loaded, its application is NOT started (no endpoint, no Oban, no
-  # pollers or bots), and only what the console functions need runs: the database drivers,
+  # pollers or bots), and only what the command-line functions need runs: the database drivers,
   # the host's repo with a pool of two, the kit's PubSub, cache registry, settings cache and
   # module registry.
 
@@ -42,5 +42,5 @@ defmodule PhoenixKit.Console.Boot do
   defp started(:ignore), do: :ok
 
   defp started(other),
-    do: Mix.raise("PhoenixKit: could not start what the console needs: #{inspect(other)}")
+    do: Mix.raise("PhoenixKit: could not start what the command line needs: #{inspect(other)}")
 end

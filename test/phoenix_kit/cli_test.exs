@@ -1,6 +1,6 @@
-defmodule PhoenixKit.ConsoleTest do
+defmodule PhoenixKit.CLITest do
   @moduledoc """
-  `PhoenixKit.Console` and the two mix tasks over it (`mix phoenix_kit.settings`,
+  `PhoenixKit.CLI` and the two mix tasks over it (`mix phoenix_kit.settings`,
   `mix phoenix_kit.modules`): known keys only, the settings form's validation, a history
   entry with source "console", secrets never printed, modules switched through their own
   `enable_system/0`, and `--yes` in prod.
@@ -10,7 +10,7 @@ defmodule PhoenixKit.ConsoleTest do
   alias Mix.Tasks.PhoenixKit.Modules, as: ModulesTask
   alias Mix.Tasks.PhoenixKit.Settings, as: SettingsTask
   alias PhoenixKit.Activity.Entry
-  alias PhoenixKit.Console
+  alias PhoenixKit.CLI
   alias PhoenixKit.ModuleRegistry
   alias PhoenixKit.Settings
 
@@ -66,7 +66,7 @@ defmodule PhoenixKit.ConsoleTest do
   describe "settings" do
     test "list holds the form keys only, with secrets masked" do
       Settings.update_setting("oauth_github_client_secret", "very-secret-value")
-      rows = Console.settings_list()
+      rows = CLI.settings_list()
       keys = Enum.map(rows, & &1.key)
 
       assert Enum.sort(keys) == Enum.sort(Settings.form_setting_keys())
@@ -76,13 +76,13 @@ defmodule PhoenixKit.ConsoleTest do
 
     test "get answers a known key and refuses an unknown one" do
       Settings.update_setting("project_title", "Console Shop")
-      assert Console.settings_get("project_title") == {:ok, "Console Shop"}
-      assert Console.settings_get("no_such_key") == {:error, :unknown_key}
-      assert Console.settings_get("api_admin_enabled") == {:error, :unknown_key}
+      assert CLI.settings_get("project_title") == {:ok, "Console Shop"}
+      assert CLI.settings_get("no_such_key") == {:error, :unknown_key}
+      assert CLI.settings_get("api_admin_enabled") == {:error, :unknown_key}
     end
 
     test "set writes through the form's validation and records source console" do
-      assert {:ok, "From the console"} = Console.settings_set("project_title", "From the console")
+      assert {:ok, "From the console"} = CLI.settings_set("project_title", "From the console")
       assert Settings.get_setting("project_title") == "From the console"
 
       [entry | _] = Settings.history("project_title")
@@ -91,31 +91,31 @@ defmodule PhoenixKit.ConsoleTest do
 
     test "set refuses a value the form refuses, and writes nothing" do
       Settings.update_setting("project_title", "Kept")
-      assert {:error, %Ecto.Changeset{}} = Console.settings_set("project_title", "")
+      assert {:error, %Ecto.Changeset{}} = CLI.settings_set("project_title", "")
       assert Settings.get_setting("project_title") == "Kept"
     end
 
     test "set refuses an unknown key" do
-      assert Console.settings_set("api_admin_enabled", "true") == {:error, :unknown_key}
+      assert CLI.settings_set("api_admin_enabled", "true") == {:error, :unknown_key}
     end
   end
 
   describe "modules" do
     test "list shows each registered module with its state" do
       assert %{name: "Console test module", enabled: false} =
-               Enum.find(Console.modules_list(), &(&1.key == "console_test_switchable"))
+               Enum.find(CLI.modules_list(), &(&1.key == "console_test_switchable"))
     end
 
     test "enable and disable go through the module's own functions and are logged" do
-      assert Console.module_enable("console_test_switchable") == {:ok, :enabled}
+      assert CLI.module_enable("console_test_switchable") == {:ok, :enabled}
       assert_received :enabled_called
       assert Switchable.enabled?()
 
       # Already on: nothing is called again.
-      assert Console.module_enable("console_test_switchable") == {:ok, :enabled}
+      assert CLI.module_enable("console_test_switchable") == {:ok, :enabled}
       refute_received :enabled_called
 
-      assert Console.module_disable("console_test_switchable") == {:ok, :disabled}
+      assert CLI.module_disable("console_test_switchable") == {:ok, :disabled}
       refute Switchable.enabled?()
 
       actions =
@@ -132,8 +132,25 @@ defmodule PhoenixKit.ConsoleTest do
     end
 
     test "an unknown key and a module's own refusal come back as errors" do
-      assert Console.module_enable("no_such_module") == {:error, :unknown_module}
-      assert Console.module_enable("console_test_refusing") == {:error, :publishing_required}
+      assert CLI.module_enable("no_such_module") == {:error, :unknown_module}
+      assert CLI.module_enable("console_test_refusing") == {:error, :publishing_required}
+    end
+  end
+
+  describe "deprecated PhoenixKit.Console" do
+    # The module comes from `Code.ensure_loaded/1`, so the compiler can't see which module is
+    # called: a direct call to a @deprecated function warns at compile time. Loading it first
+    # also matters for `function_exported?/3`, which doesn't load modules.
+    test "delegates every function to PhoenixKit.CLI" do
+      {:module, deprecated} = Code.ensure_loaded(PhoenixKit.Console)
+
+      for {name, arity} <- PhoenixKit.CLI.__info__(:functions) do
+        assert function_exported?(deprecated, name, arity),
+               "PhoenixKit.Console.#{name}/#{arity} is missing"
+      end
+
+      assert deprecated.settings_get("no_such_key") == {:error, :unknown_key}
+      assert deprecated.known_setting?("project_title")
     end
   end
 

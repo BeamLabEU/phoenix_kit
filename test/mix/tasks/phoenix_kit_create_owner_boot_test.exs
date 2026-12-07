@@ -1,7 +1,7 @@
 defmodule Mix.Tasks.PhoenixKit.CreateOwnerBootTest do
   @moduledoc """
   `mix phoenix_kit.create_owner` starts the repo-only console boot
-  (`PhoenixKit.Console.Boot`), not `app.start`: the host's whole tree (Oban
+  (`PhoenixKit.CLI.Boot`), not `app.start`: the host's whole tree (Oban
   queues, pollers, bots) used to start next to the running app just to
   create one account.
   """

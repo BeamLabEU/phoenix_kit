@@ -1,7 +1,7 @@
 defmodule Mix.Tasks.PhoenixKit.Modules do
   @moduledoc """
-  Lists PhoenixKit modules and switches them on and off from the console, the way the
-  admin Modules page does (`PhoenixKit.Console`).
+  Lists PhoenixKit modules and switches them on and off from the command line, the way the
+  admin Modules page does (`PhoenixKit.CLI`).
 
       $ mix phoenix_kit.modules list
       $ mix phoenix_kit.modules enable crawlers
@@ -16,9 +16,9 @@ defmodule Mix.Tasks.PhoenixKit.Modules do
   It starts the host's repo (pool of two) and the few kit processes the switch needs, not
   the host application: no endpoint, Oban, pollers or bots. A running node sees the change
   when its cached value expires or it restarts. In a release (no `mix`), call
-  `PhoenixKit.Console` inside the running node instead, which takes effect at once:
+  `PhoenixKit.CLI` inside the running node instead, which takes effect at once:
 
-      $ bin/my_app rpc 'PhoenixKit.Console.module_enable("crawlers") |> IO.inspect()'
+      $ bin/my_app rpc 'PhoenixKit.CLI.module_enable("crawlers") |> IO.inspect()'
 
   Each switch is a permanent `module.enabled` / `module.disabled` activity entry (mode
   `"console"`). Exits 0 on success, 1 on any refusal or error.
@@ -26,8 +26,8 @@ defmodule Mix.Tasks.PhoenixKit.Modules do
 
   use Mix.Task
 
-  alias PhoenixKit.Console
-  alias PhoenixKit.Console.Boot
+  alias PhoenixKit.CLI
+  alias PhoenixKit.CLI.Boot
 
   @shortdoc "Lists PhoenixKit modules and enables or disables one"
 
@@ -77,15 +77,15 @@ defmodule Mix.Tasks.PhoenixKit.Modules do
   # The work after the boot; separate so the tests run it against the sandboxed repo.
   @spec execute(tuple() | atom()) :: :ok
   def execute(:list) do
-    for %{key: key, name: name, enabled: enabled} <- Console.modules_list() do
+    for %{key: key, name: name, enabled: enabled} <- CLI.modules_list() do
       Mix.shell().info("#{if enabled, do: "on ", else: "off"}  #{key}  (#{name})")
     end
 
     :ok
   end
 
-  def execute({:enable, key}), do: report(key, Console.module_enable(key))
-  def execute({:disable, key}), do: report(key, Console.module_disable(key))
+  def execute({:enable, key}), do: report(key, CLI.module_enable(key))
+  def execute({:disable, key}), do: report(key, CLI.module_disable(key))
 
   defp report(key, {:ok, state}), do: Mix.shell().info("#{key}: #{state}")
 
