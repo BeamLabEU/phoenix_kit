@@ -29,5 +29,36 @@ defmodule PhoenixKitWeb.Components.Core.BadgeTest do
       html = render_component(&Badge.status_badge/1, status: "ending", label: "Ending")
       assert html =~ "badge-warning"
     end
+
+    test "color replaces the colour mapped from the status" do
+      html =
+        render_component(&Badge.status_badge/1,
+          status: "in_progress",
+          label: "In production",
+          color: "badge-accent"
+        )
+
+      assert html =~ "badge-accent"
+      refute html =~ "badge-info"
+      assert html =~ "In production"
+    end
+
+    test "color of nil keeps the mapping, also for a status it does not know" do
+      assert render_component(&Badge.status_badge/1, status: "active", color: nil) =~
+               "badge-success"
+
+      assert render_component(&Badge.status_badge/1, status: "measuring") =~ "badge-ghost"
+    end
+
+    test "wraps and grows by default; wrap false keeps one line at the badge's height" do
+      html = render_component(&Badge.status_badge/1, status: "in_progress")
+      assert html =~ "h-auto"
+      refute html =~ "whitespace-nowrap"
+
+      html = render_component(&Badge.status_badge/1, status: "in_progress", wrap: false)
+      assert html =~ "badge-sm"
+      assert html =~ "whitespace-nowrap"
+      refute html =~ "h-auto"
+    end
   end
 end
