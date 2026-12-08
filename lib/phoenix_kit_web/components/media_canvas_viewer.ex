@@ -2834,6 +2834,12 @@ defmodule PhoenixKitWeb.Components.MediaCanvasViewer do
   defp format_file_size(nil), do: ""
   defp format_file_size(bytes), do: Format.bytes(bytes, base: 1000, decimals: 2)
 
+  # The picture of a PDF's first page, the largest the variant generator made.
+  defp pdf_preview_url(%{urls: %{} = urls}),
+    do: urls["large"] || urls["medium"] || urls["small"] || urls["thumbnail"]
+
+  defp pdf_preview_url(_file), do: nil
+
   defp file_icon("image"), do: "hero-photo"
   defp file_icon("video"), do: "hero-play-circle"
   defp file_icon("audio"), do: "hero-musical-note"

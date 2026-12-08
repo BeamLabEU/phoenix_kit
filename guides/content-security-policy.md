@@ -244,6 +244,7 @@ A policy that starts from `default-src 'self'` also has to allow what these feat
 | Upload previews, the image editor, avatars cropped in the browser | `img-src 'self' blob: data:` (and `media-src blob:` for recorded audio) |
 | Files served straight from a bucket or CDN | that origin in `img-src` / `media-src` |
 | Gravatar avatars | `img-src https://www.gravatar.com` |
+| The pages of a PDF in the media viewer on iPhone and iPad (the vendored PDF.js, which runs a worker and reads the file itself) | `worker-src 'self'`, and `connect-src` for the origin the file is served from when that is a bucket or CDN |
 | The OAuth consent form, which answers with a redirect to the client | the clients' redirect origins in `form-action`, or no `form-action` |
 
 ## What was checked in a browser

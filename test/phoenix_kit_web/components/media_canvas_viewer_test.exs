@@ -121,6 +121,67 @@ defmodule PhoenixKitWeb.Components.MediaCanvasViewerTest do
       assert iframe =~ ~s(src="/file/x/original/y")
       refute iframe =~ "sandbox"
     end
+
+    # iOS and iPadOS WebKit draws a framed PDF as a picture of its first page.
+    test "a browser that cannot scroll a framed pdf gets its pages drawn in the pane" do
+      html =
+        pdf_assigns() |> MediaCanvasViewer.render() |> Phoenix.LiveViewTest.rendered_to_string()
+
+      assert [iframe] = Regex.run(~r/<iframe[^>]*id="pk-pdf-#{@file_uuid}"[^>]*>/, html)
+      assert iframe =~ ~s(loading="lazy")
+      assert iframe =~ "supports-[-webkit-touch-callout:none]:hidden"
+
+      assert [pages] = Regex.run(~r/<div[^>]*id="pk-pdf-pages-#{@file_uuid}"[^>]*>/, html),
+             "no pages container rendered"
+
+      assert pages =~ ~s(phx-hook="PdfPages")
+      # The pages are the hook's: a patch must not take them out.
+      assert pages =~ ~s(phx-update="ignore")
+      assert pages =~ ~s(data-pdf-url="/file/x/original/y")
+      # Hidden wherever the frame works.
+      assert pages =~ ~s(class="hidden supports-[-webkit-touch-callout:none]:block)
+
+      for part <- ~w(data-pdf-scroll data-pdf-list data-pdf-loading data-pdf-counter) do
+        assert html =~ part, "the hook's #{part} is missing"
+      end
+    end
+
+    defp pdf_fallback(html) do
+      assert [fallback] = Regex.run(~r/<div[^>]*data-pdf-fallback.*?<\/a>/s, html),
+             "no fallback rendered"
+
+      fallback
+    end
+
+    test "pages that cannot be drawn leave the preview and a link that opens the file" do
+      assigns =
+        Map.update!(pdf_assigns(), :file, fn file ->
+          put_in(file.urls["medium"], "/file/x/medium/z")
+        end)
+
+      fallback =
+        assigns
+        |> MediaCanvasViewer.render()
+        |> Phoenix.LiveViewTest.rendered_to_string()
+        |> pdf_fallback()
+
+      # Out of sight until the hook gives up.
+      assert fallback =~ ~s(class="hidden absolute)
+      assert fallback =~ ~s(<img src="/file/x/medium/z")
+      assert fallback =~ ~r/<a href="\/file\/x\/original\/y" target="_blank" rel="noopener"/
+      assert fallback =~ "Open PDF"
+    end
+
+    test "the fallback of a pdf with no preview shows an icon, not a broken picture" do
+      fallback =
+        pdf_assigns()
+        |> MediaCanvasViewer.render()
+        |> Phoenix.LiveViewTest.rendered_to_string()
+        |> pdf_fallback()
+
+      refute fallback =~ "<img"
+      assert fallback =~ "hero-document-text"
+    end
   end
 
   describe "build_comment_decorations/2" do

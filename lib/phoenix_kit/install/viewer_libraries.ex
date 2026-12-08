@@ -18,7 +18,7 @@ defmodule PhoenixKit.Install.ViewerLibraries do
       (`:code.priv_dir/1`), versioned by the consumer's loaded application
       version — not core's lockfile, which can resolve a different minor
       than the host does.
-    * SortableJS, Panzoom, wavesurfer, Cally and Chart.js (npm-only) ship inside
+    * SortableJS, Panzoom, wavesurfer, Cally, Chart.js and PDF.js (npm-only) ship inside
       core, each at an exact version with its checksum, licence and provenance
       README (`priv/static/assets/vendor_libs/`).
     * The content hash is in the name because a path dependency can change
@@ -122,6 +122,24 @@ defmodule PhoenixKit.Install.ViewerLibraries do
       source: {:phoenix_kit, "static/assets/vendor_libs/cally/cally.js"},
       version: "0.9.2",
       sha256: "4dcba6a3b8ec63b66ff2fbfc6cf47b7dee1eb4896eac89fe7487d82e28e15870"
+    },
+    # PDF.js, for the media viewer's `PdfPages` hook: the pages of a PDF drawn
+    # inline where the browser's own viewer shows one page of a framed PDF
+    # (iOS and iPadOS). Two ES modules — the library (loaded with import())
+    # and its worker, which the library starts from the URL it is given, so
+    # each has its own entry and its own hashed name. The "legacy" builds:
+    # they run on the iOS versions still in use.
+    %{
+      name: "pdfjs",
+      source: {:phoenix_kit, "static/assets/vendor_libs/pdfjs/pdf.min.mjs"},
+      version: "6.5.438",
+      sha256: "522ad2c83bc8a0010e7f0cc60d0892b77c8d2bf2c9702dc12288311d94270f42"
+    },
+    %{
+      name: "pdfjs_worker",
+      source: {:phoenix_kit, "static/assets/vendor_libs/pdfjs/pdf.worker.min.mjs"},
+      version: "6.5.438",
+      sha256: "b4c8353ded0d88d2e2009574a29eb4e0c3ff7e942ecdf51ef5f71566a9667f31"
     }
   ]
 

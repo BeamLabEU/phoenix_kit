@@ -6390,6 +6390,7 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     "StackMemory",
     "StackExpand",
     "WaveformPlayer",
+    "PdfPages",
     "SearchPicker",
     "ContextMenu",
     "AvatarCrop",

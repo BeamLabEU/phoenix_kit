@@ -35,7 +35,7 @@ defmodule PhoenixKit.Install.ViewerLibrariesTest do
     facts = ViewerLibraries.vendor!(root)
 
     assert Enum.sort(Map.keys(facts)) ==
-             ~w(cally chartjs etcher fresco leaf panzoom sortable tessera wavesurfer)
+             ~w(cally chartjs etcher fresco leaf panzoom pdfjs pdfjs_worker sortable tessera wavesurfer)
 
     assert facts["cally"].file =~ ~r/\Acally-0\.9\.2-[0-9a-f]{8}\.js\z/
     assert facts["panzoom"].file =~ ~r/\Apanzoom-4\.6\.0-[0-9a-f]{8}\.js\z/
@@ -93,7 +93,7 @@ defmodule PhoenixKit.Install.ViewerLibrariesTest do
     committed = for %{sha256: _} = lib <- ViewerLibraries.libraries(), do: lib
 
     assert committed |> Enum.map(& &1.name) |> Enum.sort() ==
-             ~w(cally chartjs panzoom sortable wavesurfer)
+             ~w(cally chartjs panzoom pdfjs pdfjs_worker sortable wavesurfer)
 
     for %{name: name, sha256: expected, source: {:phoenix_kit, path}} <- committed do
       full = Path.join(to_string(:code.priv_dir(:phoenix_kit)), path)
@@ -124,6 +124,26 @@ defmodule PhoenixKit.Install.ViewerLibrariesTest do
 
       refute js =~ "new Worker("
     end
+  end
+
+  # PDF.js is two files: the library, and the worker it starts from the URL the
+  # `PdfPages` hook gives it. Neither may reach for a file beside itself, and the
+  # library has to take that URL the way the hook sets it.
+  test "pdf.js and its worker import nothing beside them, and the worker's URL is a setting" do
+    for name <- ~w(pdfjs pdfjs_worker) do
+      %{source: {:phoenix_kit, path}} = Enum.find(ViewerLibraries.libraries(), &(&1.name == name))
+      js = File.read!(Path.join(to_string(:code.priv_dir(:phoenix_kit)), path))
+
+      refute js =~ ~r/(from|import)\s*\(?\s*['"]\.{1,2}\//,
+             "#{name}: a relative import would 404 beside the copied file"
+    end
+
+    %{source: {:phoenix_kit, path}} =
+      Enum.find(ViewerLibraries.libraries(), &(&1.name == "pdfjs"))
+
+    js = File.read!(Path.join(to_string(:code.priv_dir(:phoenix_kit)), path))
+    assert js =~ "GlobalWorkerOptions"
+    assert js =~ "workerSrc"
   end
 
   # The waveform hook hands it the page's style nonce; an upgrade that dropped the option would
