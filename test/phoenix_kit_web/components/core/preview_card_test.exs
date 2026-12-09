@@ -95,10 +95,13 @@ defmodule PhoenixKitWeb.Components.Core.PreviewCardTest do
       refute html =~ "data-pc-step"
     end
 
-    test "files continue the same swipe track after the photos, PDF iframe hidden below sm" do
+    # iOS and iPadOS WebKit draws a PDF in an <iframe> as a picture of its
+    # first page, and the whole document in an <object>.
+    test "files continue the same swipe track after the photos, PDF object hidden below sm" do
       html = render_card(%{files: files()})
 
-      assert html =~ "<iframe"
+      assert html =~ ~r/<object[^>]*type="application\/pdf"/
+      refute html =~ "<iframe", "a framed PDF is one page on an iPad"
       assert html =~ ~s(class="w-full h-[50vh] hidden sm:block")
       assert html =~ "notes.txt"
       assert html =~ "pdf"
