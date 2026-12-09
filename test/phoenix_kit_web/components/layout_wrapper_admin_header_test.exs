@@ -777,14 +777,15 @@ defmodule PhoenixKitWeb.Components.LayoutWrapperAdminHeaderTest do
         section_path: Keyword.get(opts, :section_path),
         crumbs: Keyword.get(opts, :crumbs, []),
         title_switcher: Keyword.get(opts, :title_switcher),
-        scope: owner_scope()
+        current_path: Keyword.get(opts, :current_path, "/admin"),
+        scope: Keyword.get_lazy(opts, :scope, &owner_scope/0)
       }
 
       ~H"""
       <LayoutWrapper.app_layout
         flash={%{}}
         socket={nil}
-        current_path="/admin"
+        current_path={@current_path}
         page_title={@title}
         page_section={@section}
         page_section_path={@section_path}
@@ -854,6 +855,56 @@ defmodule PhoenixKitWeb.Components.LayoutWrapperAdminHeaderTest do
       classes = attr_of(doc, "#pk-header-crumbs > span:first-child", "class")
 
       assert classes =~ "max-sm:hidden"
+    end
+
+    test "a visitor with no admin drawer keeps the \"…\" home link and its separator on a phone" do
+      doc = phone_header(scope: plain_user_scope())
+
+      [ellipsis] = Floki.find(doc, "a[title=Acme]")
+      refute ellipsis |> Floki.attribute("class") |> hd() =~ "max-sm:hidden"
+      assert Floki.attribute(ellipsis, "href") == ["/"]
+
+      refute attr_of(doc, "#pk-header-crumbs > span:first-child", "class") =~ "max-sm:hidden"
+    end
+
+    test "the logo link carries the parent's label as its title and name" do
+      doc = phone_header(crumbs: [%{label: "Plumbing", path: "/admin/catalogue/c1"}])
+
+      assert attr_of(doc, "#pk-header-logo-link", "title") == "Plumbing"
+      assert attr_of(doc, "#pk-header-logo-link", "aria-label") == "Plumbing"
+    end
+
+    test "a path crumb is a navigate link on the logo" do
+      doc = phone_header(crumbs: [%{label: "Plumbing", path: "/admin/catalogue/c1"}])
+
+      assert attr_of(doc, "#pk-header-logo-link", "href") == "/admin/catalogue/c1"
+      assert attr_of(doc, "#pk-header-logo-link", "data-phx-link") == "redirect"
+    end
+
+    test "a crumb with both patch and path links to the patch" do
+      doc =
+        phone_header(
+          crumbs: [%{label: "Plumbing", patch: "/admin/catalogue/p", path: "/admin/catalogue/n"}]
+        )
+
+      assert attr_of(doc, "#pk-header-logo-link", "href") == "/admin/catalogue/p"
+      assert attr_of(doc, "#pk-header-logo-link", "data-phx-link") == "patch"
+    end
+
+    test "a crumb that points at the page being viewed is skipped" do
+      doc =
+        phone_header(
+          section: "Catalogues",
+          section_path: "/admin/catalogue",
+          crumbs: [
+            %{label: "Plumbing", path: "/admin/catalogue/c1"},
+            %{label: "Pipes", path: "/admin/catalogue/c1/pipes"}
+          ],
+          current_path: "/admin/catalogue/c1/pipes"
+        )
+
+      assert attr_of(doc, "#pk-header-logo-link", "href") == "/admin/catalogue/c1"
+      assert attr_of(doc, "#pk-header-logo-link", "aria-label") == "Plumbing"
     end
 
     test "the desktop logo stays a plain image, hidden on a phone only" do
@@ -964,7 +1015,9 @@ defmodule PhoenixKitWeb.Components.LayoutWrapperAdminHeaderTest do
       assert class =~ "lg:hidden"
       refute class =~ "max-sm:hidden"
 
-      refute attr_of(doc, "#pk-header-crumbs > span:first-child", "class") =~ "hidden"
+      # The separator's class carries no stray trailing space either.
+      assert attr_of(doc, "#pk-header-crumbs > span:first-child", "class") ==
+               "text-base-content/30 shrink-0"
 
       last = doc |> Floki.find("#pk-header-crumbs > span.items-center") |> List.last()
       assert last |> Floki.attribute("class") |> hd() =~ "flex"
