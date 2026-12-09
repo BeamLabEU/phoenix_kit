@@ -9,7 +9,6 @@ defmodule PhoenixKitWeb.Live.Users.MediaStorageTest do
   alias PhoenixKit.Modules.Storage
   alias PhoenixKit.Modules.Storage.File, as: StorageFile
   alias PhoenixKit.Modules.Storage.Libraries
-  alias PhoenixKit.System.Dependencies
   alias PhoenixKit.Utils.Routes
 
   setup %{conn: conn} do
@@ -57,40 +56,62 @@ defmodule PhoenixKitWeb.Live.Users.MediaStorageTest do
     file
   end
 
-  defp pdf!(user) do
-    image!(user,
-      original_file_name: "manual.pdf",
-      file_name: "manual.pdf",
-      mime_type: "application/pdf",
-      file_type: "document",
-      ext: "pdf",
-      width: nil,
-      height: nil
+  defp pdf!(user, attrs \\ []) do
+    image!(
+      user,
+      Keyword.merge(
+        [
+          original_file_name: "manual.pdf",
+          file_name: "manual.pdf",
+          mime_type: "application/pdf",
+          file_type: "document",
+          ext: "pdf",
+          width: nil,
+          height: nil
+        ],
+        attrs
+      )
     )
   end
 
+  defp preview!(file, name \\ "thumbnail", status \\ "completed") do
+    Repo.insert!(%Storage.FileInstance{
+      file_uuid: file.uuid,
+      variant_name: name,
+      file_name: "#{name}.jpg",
+      mime_type: "image/jpeg",
+      ext: "jpg",
+      checksum: "sha256:#{name}-#{file.uuid}",
+      size: 512,
+      width: 150,
+      height: 150,
+      processing_status: status
+    })
+  end
+
   # Poppler is found through PATH, so the host's real state is replaced by a
-  # PATH that holds either nothing or a `pdftoppm` that answers `-v`. The
-  # dependency check caches its answer, so the cache is emptied on both sides.
+  # PATH that holds either nothing or a `pdftoppm` that answers `-v`. Returns
+  # the directory, so a test can "install" Poppler later with `install_poppler/1`.
   defp with_poppler(state) when state in [:missing, :present] do
     dir = Path.join(System.tmp_dir!(), "pk_poppler_#{System.unique_integer([:positive])}")
     File.mkdir_p!(dir)
-
-    if state == :present do
-      script = Path.join(dir, "pdftoppm")
-      File.write!(script, "#!/bin/sh\necho 'pdftoppm version 24.02.0'\n")
-      File.chmod!(script, 0o755)
-    end
+    if state == :present, do: install_poppler(dir)
 
     path = System.get_env("PATH")
     System.put_env("PATH", dir)
-    Dependencies.clear_cache()
 
     on_exit(fn ->
       System.put_env("PATH", path)
-      Dependencies.clear_cache()
       File.rm_rf(dir)
     end)
+
+    dir
+  end
+
+  defp install_poppler(dir) do
+    script = Path.join(dir, "pdftoppm")
+    File.write!(script, "#!/bin/sh\necho 'pdftoppm version 24.02.0'\n")
+    File.chmod!(script, 0o755)
   end
 
   defp storage_path(file), do: Routes.path("/admin/media/#{file.uuid}/storage")
@@ -268,35 +289,92 @@ defmodule PhoenixKitWeb.Live.Users.MediaStorageTest do
   end
 
   describe "PDF previews without Poppler" do
-    test "a PDF warns that its previews need Poppler when the host lacks it", %{
-      conn: conn,
-      user: user
-    } do
+    test "a PDF with no previews on a host without Poppler says so", %{conn: conn, user: user} do
       with_poppler(:missing)
       {:ok, view, _html} = live(conn, storage_path(pdf!(user)))
 
       assert has_element?(view, "#poppler-missing", "pdftoppm")
       assert has_element?(view, "#poppler-missing", "poppler-utils")
+      refute has_element?(view, "#poppler-missing", "Regenerate all")
     end
 
-    test "a PDF shows no warning when Poppler is installed", %{conn: conn, user: user} do
+    test "a PDF that has a preview is not checked, so there is no warning", %{
+      conn: conn,
+      user: user
+    } do
+      with_poppler(:missing)
+      file = pdf!(user)
+      preview!(file)
+      {:ok, view, _html} = live(conn, storage_path(file))
+
+      refute has_element?(view, "#poppler-missing")
+    end
+
+    test "a preview that is not completed does not count", %{conn: conn, user: user} do
+      with_poppler(:missing)
+      file = pdf!(user)
+      preview!(file, "thumbnail", "failed")
+      {:ok, view, _html} = live(conn, storage_path(file))
+
+      assert has_element?(view, "#poppler-missing")
+    end
+
+    test "a PDF with no previews shows no warning when Poppler is installed", %{
+      conn: conn,
+      user: user
+    } do
       with_poppler(:present)
       {:ok, view, _html} = live(conn, storage_path(pdf!(user)))
 
       refute has_element?(view, "#poppler-missing")
     end
 
-    test "an image shows no warning, whether or not Poppler is installed", %{
+    test "the warning is gone on the next visit once Poppler is installed", %{
       conn: conn,
       user: user
     } do
+      dir = with_poppler(:missing)
+      file = pdf!(user)
+      {:ok, view, _html} = live(conn, storage_path(file))
+      assert has_element?(view, "#poppler-missing")
+
+      install_poppler(dir)
+      {:ok, view, _html} = live(conn, storage_path(file))
+
+      refute has_element?(view, "#poppler-missing")
+    end
+
+    test "an image shows no warning", %{conn: conn, user: user} do
       with_poppler(:missing)
       {:ok, view, _html} = live(conn, storage_path(image!(user)))
 
       refute has_element?(view, "#poppler-missing")
     end
 
-    test "Regenerate on a PDF without Poppler says Poppler is the reason", %{
+    test "someone who cannot change the file is not shown the warning", %{
+      conn: conn,
+      user: user
+    } do
+      with_poppler(:missing)
+      n = System.unique_integer([:positive])
+
+      {:ok, library} =
+        Libraries.create_system_library(
+          %{"name" => "Managed #{n}", "slug" => "managed-#{n}"},
+          hidden: true,
+          media_listing: :admins,
+          managed: true
+        )
+
+      file = pdf!(user, library_uuid: library.uuid)
+      {:ok, view, _html} = live(conn, storage_path(file))
+
+      # The managed library is the reason nobody changes the file from here.
+      refute has_element?(view, "button[phx-click=regenerate_all]")
+      refute has_element?(view, "#poppler-missing")
+    end
+
+    test "Regenerate on a PDF without Poppler says Poppler is the likely reason", %{
       conn: conn,
       user: user
     } do
