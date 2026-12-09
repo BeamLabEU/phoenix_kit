@@ -901,7 +901,7 @@
 
     return sum.then(function(h) {
       if (h) headers["x-chunk-sha256"] = h;
-      if (self.paused || self.stopped || self.cancelledByLiveView()) throw { aborted: true };
+      if (self.paused || self.stopped) throw { aborted: true };
       self.inflight = 0;
       return self.request("PATCH", headers, blob);
     }).then(function(r) {

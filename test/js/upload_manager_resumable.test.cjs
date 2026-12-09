@@ -446,6 +446,27 @@ test("LiveView 1.1 (no onCancel): a cancelled entry stops the job but leaves the
   assert.strictEqual(chunked.info(entry.ref), null, "the job let go of the entry");
 });
 
+test("LiveView 1.1 (no onCancel): a chunk that lands after the cancel reports no progress", async () => {
+  const data = bytes(262144);
+  const server = makeServer(data.length);
+  const { ChunkJob } = setup(server);
+  const entry = makeLegacyEntry(data, server);
+  const job = new ChunkJob(entry);
+  const running = job.run();
+  await until(() => server.held >= 65536);
+
+  let release;
+  server.hold = new Promise((r) => (release = r));
+  await until(() => job.xhr && job.xhr.method === "PATCH");
+  entry.cancelled = true;
+  const reportsAtCancel = entry.pct.length;
+  release();
+  await running;
+
+  assert.strictEqual(entry.pct.length, reportsAtCancel, "LiveView hears nothing more about a cancelled entry");
+  assert.ok(server.held < data.length, "and no further chunk is sent");
+});
+
 test("LiveView 1.1 (no onCancel): a paused job that LiveView cancels lets go too", async () => {
   const data = bytes(262144);
   const server = makeServer(data.length);
