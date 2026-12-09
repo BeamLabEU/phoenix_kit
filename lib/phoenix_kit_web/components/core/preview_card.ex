@@ -175,7 +175,9 @@ defmodule PhoenixKitWeb.Components.Core.PreviewCard do
                  inside it is what a browser with no PDF viewer shows instead.
                  Only from `sm` up: an inline PDF swallows the swipe gesture,
                  stranding the carousel. Small screens get the file tile; the
-                 strip and Open still work. --%>
+                 strip and Open still work. That tile is the `sm:hidden` block
+                 below, not the one inside the object: a hidden object hides
+                 its inside too, so a PDF carries the tile twice. --%>
             <object
               :if={file.pdf?}
               data={URLSigner.signed_url(file.uuid, "original")}
