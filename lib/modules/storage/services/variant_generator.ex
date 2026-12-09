@@ -29,6 +29,7 @@ defmodule PhoenixKit.Modules.Storage.VariantGenerator do
   import Ecto.Query, only: [from: 2]
 
   alias PhoenixKit.Modules.Storage
+  alias PhoenixKit.Modules.Storage.BoundCommand
   alias PhoenixKit.Modules.Storage.CameraRaw
   alias PhoenixKit.Modules.Storage.Dimension
   alias PhoenixKit.Modules.Storage.DrawnSource
@@ -42,6 +43,7 @@ defmodule PhoenixKit.Modules.Storage.VariantGenerator do
   alias PhoenixKit.Modules.Storage.PdfProcessor
   alias PhoenixKit.Modules.Storage.ProbeCache
   alias PhoenixKit.Modules.Storage.Shape
+  alias PhoenixKit.Modules.Storage.TempFiles
   alias PhoenixKit.Modules.Storage.VariantSets
   alias PhoenixKit.Modules.Storage.VideoHdrPoster
   alias PhoenixKit.Modules.Storage.VideoSource
@@ -66,6 +68,9 @@ defmodule PhoenixKit.Modules.Storage.VariantGenerator do
     disk (for a drawn type, the picture drawn from it) and the storage key it was read
     from. Every size is made from it, so the original is not fetched again per size.
     The caller keeps the file and removes it afterwards.
+  - `:await_timeout` - how long the sizes, made in parallel, are waited for
+    (default 10 minutes; `ProcessFileJob` passes `:infinity`, its own timeout
+    bounds the run).
   - `:on_early` - a zero-arity function called once, when the small still sizes
     (`early_size?/1`) are stored and bigger ones or video renditions are still being
     made: the file can be shown from then on. Not called when there is nothing left to
@@ -853,6 +858,7 @@ defmodule PhoenixKit.Modules.Storage.VariantGenerator do
   defp make_variants(file, dimensions, opts) do
     expanded = expand_dimensions_with_alternatives(dimensions)
     probes = ProbeCache.current()
+    temp_dir = TempFiles.current()
 
     # A copy the caller already holds is used for every size. Otherwise a picture that
     # has to be drawn (a raw file's development can take seconds and most of a
@@ -881,13 +887,14 @@ defmodule PhoenixKit.Modules.Storage.VariantGenerator do
         |> Enum.map(fn {dim, vname, fmt} ->
           Task.async(fn ->
             ProbeCache.adopt(probes)
+            TempFiles.adopt(temp_dir)
             result = do_generate_variant(file, dim, vname, fmt, "", shared)
             if early_size?(file, dim, fmt), do: early_done.(result)
             result
           end)
         end)
         # Video transcoding can take several minutes for large files
-        |> Task.await_many(:timer.minutes(10))
+        |> Task.await_many(Keyword.get(opts, :await_timeout, :timer.minutes(10)))
       after
         cleanup_temp_files(owned)
       end
@@ -1241,7 +1248,9 @@ defmodule PhoenixKit.Modules.Storage.VariantGenerator do
   end
 
   defp run_ffmpeg(args, output_path) do
-    case System.cmd("ffmpeg", args, stderr_to_stdout: true) do
+    # Killed with this process: a job killed at its timeout left FFmpeg
+    # transcoding into a temp file for as long as it took.
+    case BoundCommand.cmd("ffmpeg", args, stderr_to_stdout: true) do
       {output, 0} ->
         # FFmpeg succeeded - dimensions are enforced by the scale filter. It
         # can also succeed having written nothing (a frame asked for past the
@@ -1414,15 +1423,7 @@ defmodule PhoenixKit.Modules.Storage.VariantGenerator do
     end
   end
 
-  defp generate_temp_prefix do
-    temp_dir = System.tmp_dir!()
-    random_name = :crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower)
-    Path.join(temp_dir, "phoenix_kit_pdf_#{random_name}")
-  end
+  defp generate_temp_prefix, do: TempFiles.path("phoenix_kit_pdf")
 
-  defp generate_temp_path(extension) do
-    temp_dir = System.tmp_dir!()
-    random_name = :crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower)
-    Path.join(temp_dir, "phoenix_kit_variant_#{random_name}.#{extension}")
-  end
+  defp generate_temp_path(extension), do: TempFiles.path("phoenix_kit_variant", ".#{extension}")
 end

@@ -2,6 +2,27 @@
 
 ### Fixed
 
+- **A processing job killed at its timeout no longer leaves its files in the temp dir.** Every
+  temp file was removed in an `after`, which does not run when Oban kills a job, so each killed
+  attempt of `ProcessFileJob` left the downloaded original and its partial renditions in
+  `System.tmp_dir!()`, and the retry downloaded a fresh copy (one host collected 6.6 GB). An
+  attempt now writes into its own directory under `System.tmp_dir!()/phoenix_kit/`, removed when
+  Oban reports the killed run and emptied by the next attempt, and a sweep on every node (at boot
+  and hourly, `config :phoenix_kit, :temp_file_max_age`, default 3 hours) removes what is left,
+  including the `phoenix_kit_<hex>` files earlier releases left directly in the temp dir. A file
+  whose last attempt was killed is now marked `"failed"` instead of staying `"processing"`.
+
+- **FFmpeg stops when its job is killed.** It ignores `SIGPIPE`, so a killed job's transcode
+  kept running to the end. FFmpeg and ffprobe now run under `Storage.BoundCommand`, which kills
+  the program when the process that started it dies.
+
+- **Large videos get the time to be transcoded.** `ProcessFileJob`'s timeout was a fixed
+  5 minutes, and the sizes of one run had a fixed 10-minute wait of their own, so a large video
+  was given up on after three attempts with no renditions. The timeout now grows with a video's
+  size (5 minutes plus 60 per GiB, at most 6 hours) and can be set with
+  `config :phoenix_kit, :file_processing_timeout` (`base:`, `video_per_gb:`, `max:`, or one
+  value in milliseconds, or `:infinity`); the sizes are waited for as long as the job runs.
+
 - **A PDF in the media viewer shows all its pages on iPhone and iPad.** The viewer showed a PDF in
   an `<iframe>`, which WebKit on iOS and iPadOS (Safari, and every other browser there) draws as a
   picture of the first page: no scrolling and no second page. It is now an `<object>`, which those

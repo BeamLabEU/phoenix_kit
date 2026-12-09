@@ -20,6 +20,34 @@ defmodule PhoenixKit.Modules.Storage.ProcessFileJob do
   dimension added to the kit, a replaced original, a run that failed to write
   an instance — must be able to enqueue again instead of being silently
   swallowed until the period lapses.
+
+  ## Temp files of a killed run
+
+  Each attempt writes its temp files (the downloaded original, the renditions)
+  into a directory of its own (`TempFiles.with_job_dir/2`), and its external
+  programs run through `BoundCommand`. A run that returns or raises removes them
+  in its `after`; one that is killed (its timeout, a linked process's exit) runs
+  no `after`, so `attach_telemetry/0` removes the directory when Oban reports
+  the failure, the next attempt empties it when it starts, and
+  `TempFiles.Sweeper` catches what a node that went down left. FFmpeg dies with
+  the job rather than finishing a transcode nobody will collect.
+
+  ## Timeout
+
+  `timeout/1` grows with the size of a video, whose renditions are transcoded
+  in this run (`config :phoenix_kit, :file_processing_timeout`):
+
+      # the defaults
+      config :phoenix_kit, :file_processing_timeout,
+        base: :timer.minutes(5),
+        video_per_gb: :timer.minutes(60),
+        max: :timer.hours(6)
+
+      # or one value for every file, in milliseconds, or :infinity
+      config :phoenix_kit, :file_processing_timeout, :timer.minutes(30)
+
+  A file that is not a video gets `base`. A video gets `base` plus
+  `video_per_gb` for each GiB, at most `max`.
   """
   # Computed from the *installed* Oban so the list stays valid across versions:
   # `:suspended` exists in some releases and not others, and naming a state the
@@ -36,6 +64,7 @@ defmodule PhoenixKit.Modules.Storage.ProcessFileJob do
   require Logger
 
   alias PhoenixKit.Modules.Storage
+  alias PhoenixKit.Modules.Storage.BoundCommand
   alias PhoenixKit.Modules.Storage.CameraRaw
   alias PhoenixKit.Modules.Storage.CaptureDate
   alias PhoenixKit.Modules.Storage.DrawnSource
@@ -45,6 +74,7 @@ defmodule PhoenixKit.Modules.Storage.ProcessFileJob do
   alias PhoenixKit.Modules.Storage.ManualLocation
   alias PhoenixKit.Modules.Storage.PdfProcessor
   alias PhoenixKit.Modules.Storage.ProbeCache
+  alias PhoenixKit.Modules.Storage.TempFiles
   alias PhoenixKit.Modules.Storage.VariantGenerator
 
   @doc """
@@ -60,7 +90,7 @@ defmodule PhoenixKit.Modules.Storage.ProcessFileJob do
   """
   @impl Oban.Worker
   def perform(%Oban.Job{args: %{"file_uuid" => file_uuid}} = job) do
-    run(job)
+    TempFiles.with_job_dir(job_dir_name(job), fn -> run(job) end)
   rescue
     error ->
       mark_failed_on_last_attempt(job, file_uuid)
@@ -204,8 +234,101 @@ defmodule PhoenixKit.Modules.Storage.ProcessFileJob do
 
   defp mark_failed_on_last_attempt(_job, _file_uuid), do: :ok
 
+  # One directory per job, kept across its attempts, so the next attempt and
+  # the telemetry handler find what a killed one left.
+  defp job_dir_name(%Oban.Job{id: id}) when is_integer(id), do: "process-file-#{id}"
+  # A job run outside a queue (`Oban.Testing.perform_job/3`, inline mode) has no id:
+  # a directory of its own per run.
+  defp job_dir_name(_job), do: "process-file-local-#{System.unique_integer([:positive])}"
+
+  @telemetry_handler "phoenix-kit-process-file-killed"
+
+  @doc false
+  # A run killed at its timeout, or by an exit from a linked process, runs
+  # neither its `after` nor the rescue in `perform/1`: its temp files stay, and
+  # on the last attempt the file stays "processing" for good. Oban reports
+  # every failure here, from a process of its own, once the run is dead.
+  # Attached once at application start.
+  def attach_telemetry do
+    case :telemetry.attach(
+           @telemetry_handler,
+           [:oban, :job, :exception],
+           &__MODULE__.handle_oban_exception/4,
+           nil
+         ) do
+      :ok -> :ok
+      {:error, :already_exists} -> :ok
+    end
+  end
+
+  @doc false
+  def handle_oban_exception(_event, _measurements, meta, _config) do
+    with %{job: %Oban.Job{args: %{"file_uuid" => uuid}} = job} <- meta,
+         true <- job.worker == inspect(__MODULE__) do
+      TempFiles.remove_orphaned(job_dir_name(job))
+      if Map.get(meta, :state) == :discard, do: mark_failed_on_last_attempt(job, uuid)
+    end
+
+    :ok
+  rescue
+    # A handler that raises is detached by `:telemetry`, for good.
+    error ->
+      Logger.warning("ProcessFileJob: telemetry cleanup failed: #{Exception.message(error)}")
+      :ok
+  end
+
+  @default_timeout [
+    base: :timer.minutes(5),
+    video_per_gb: :timer.minutes(60),
+    max: :timer.hours(6)
+  ]
+
   @impl Oban.Worker
-  def timeout(_job), do: :timer.minutes(5)
+  def timeout(%Oban.Job{args: args}) do
+    case Application.get_env(:phoenix_kit, :file_processing_timeout, []) do
+      :infinity -> :infinity
+      ms when is_integer(ms) and ms > 0 -> ms
+      opts when is_list(opts) -> scaled_timeout(args["file_uuid"], opts)
+      _ -> scaled_timeout(args["file_uuid"], [])
+    end
+  end
+
+  @doc false
+  # The timeout for a file of `type` and `size` bytes under `opts`.
+  def timeout_for(type, size, opts) do
+    opts = Keyword.merge(@default_timeout, opts)
+
+    case {type, size} do
+      {"video", size} when is_integer(size) and size > 0 ->
+        min(opts[:base] + div(size * opts[:video_per_gb], 1024 * 1024 * 1024), opts[:max])
+
+      _ ->
+        opts[:base]
+    end
+  end
+
+  defp scaled_timeout(file_uuid, opts) do
+    {type, size} =
+      case is_binary(file_uuid) and Ecto.UUID.cast(file_uuid) do
+        {:ok, uuid} ->
+          PhoenixKit.RepoHelper.repo().one(
+            from(f in PhoenixKit.Modules.Storage.File,
+              where: f.uuid == ^uuid,
+              select: {f.file_type, f.size}
+            )
+          ) || {nil, nil}
+
+        _ ->
+          {nil, nil}
+      end
+
+    timeout_for(type, size, opts)
+  rescue
+    # The database is not reachable: the run will fail on it anyway.
+    _ -> timeout_for(nil, nil, opts)
+  catch
+    :exit, _ -> timeout_for(nil, nil, opts)
+  end
 
   defp process_file(%PhoenixKit.Modules.Storage.File{} = file) do
     case file.file_type do
@@ -323,7 +446,13 @@ defmodule PhoenixKit.Modules.Storage.ProcessFileJob do
   # is told as soon as the small stills are stored: a photo or a video shows in a grid
   # then, while its large size or its video renditions are still being made.
   defp variant_opts(file, source) do
-    [source: source, on_early: fn -> Storage.broadcast_file_processed(file.uuid) end]
+    # No wait of its own on the sizes: this job's timeout bounds the run, and a
+    # transcode that outlasted the generator's fixed wait failed the whole job.
+    [
+      source: source,
+      on_early: fn -> Storage.broadcast_file_processed(file.uuid) end,
+      await_timeout: :infinity
+    ]
   end
 
   defp generate_and_log_variants(file, source) do
@@ -525,7 +654,7 @@ defmodule PhoenixKit.Modules.Storage.ProcessFileJob do
   end
 
   defp extract_video_metadata(file_path) do
-    case System.cmd("ffprobe", [
+    case BoundCommand.cmd("ffprobe", [
            "-v",
            "error",
            "-select_streams",

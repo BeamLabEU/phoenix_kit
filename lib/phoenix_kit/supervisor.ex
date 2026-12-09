@@ -9,6 +9,7 @@ defmodule PhoenixKit.Supervisor do
   alias PhoenixKit.API.OAuth.RequestLog
   alias PhoenixKit.Modules.Languages
   alias PhoenixKit.Modules.Storage.BucketLog
+  alias PhoenixKit.Modules.Storage.TempFiles
 
   alias PhoenixKit.Modules.Storage.Workers.{
     ChecksumBackfillJob,
@@ -138,6 +139,11 @@ defmodule PhoenixKit.Supervisor do
         id: :api_approvals_menu_cache
       ),
       ApprovalsMenuCache,
+      # Storage processing's temp files: who owns each job's temp directory on
+      # this node, and the hourly sweep of what killed jobs left behind
+      # (`PhoenixKit.Modules.Storage.TempFiles`). Per node: the temp dir is.
+      {Registry, keys: :unique, name: TempFiles.registry()},
+      TempFiles.Sweeper,
       # Dashboard tab registry for user dashboard navigation.
       # Starts after settings_cache so module enabled? checks hit cache rather than DB.
       PhoenixKit.Dashboard.Registry,

@@ -11,6 +11,7 @@ defmodule PhoenixKit.Application do
   require Logger
 
   alias PhoenixKit.Modules.Storage.ApplyImageEditJob
+  alias PhoenixKit.Modules.Storage.ProcessFileJob
   alias PhoenixKit.Modules.Storage.Providers.Local
 
   @impl true
@@ -18,6 +19,7 @@ defmodule PhoenixKit.Application do
     check_installation()
     Local.remember_start_dir()
     ApplyImageEditJob.attach_telemetry()
+    ProcessFileJob.attach_telemetry()
     PhoenixKitWeb.Gettext.warm_catalog()
 
     # PhoenixKit.Supervisor is started by the parent app in its tree.

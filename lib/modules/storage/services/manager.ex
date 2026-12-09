@@ -30,6 +30,7 @@ defmodule PhoenixKit.Modules.Storage.Manager do
   alias PhoenixKit.Modules.Storage.Profiles
   alias PhoenixKit.Modules.Storage.ProviderRegistry
   alias PhoenixKit.Modules.Storage.Providers.Local
+  alias PhoenixKit.Modules.Storage.TempFiles
   alias PhoenixKit.Utils.Date, as: UtilsDate
 
   # Cache TTL for bucket list (5 minutes)
@@ -841,11 +842,8 @@ defmodule PhoenixKit.Modules.Storage.Manager do
     Path.join([prefix, subdir, "#{base_name}_#{random_suffix}#{extension}"])
   end
 
-  defp generate_temp_path do
-    temp_dir = System.tmp_dir!()
-    random_name = :crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower)
-    Path.join(temp_dir, "phoenix_kit_#{random_name}")
-  end
+  # In the running job's temp directory, when there is one (`TempFiles`).
+  defp generate_temp_path, do: TempFiles.path("phoenix_kit")
 
   @doc false
   # The extension a processing temp copy of `file_path` should carry.

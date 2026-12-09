@@ -37,6 +37,7 @@ defmodule PhoenixKit.Modules.Storage.HeifHdr do
   alias PhoenixKit.Modules.Storage.HdrResize
   alias PhoenixKit.Modules.Storage.HeifBoxes
   alias PhoenixKit.Modules.Storage.ImageProcessor
+  alias PhoenixKit.Modules.Storage.TempFiles
 
   # The gain map is detail the eye does not see, but its precision is brightness.
   @gain_map_quality 90
@@ -446,9 +447,6 @@ defmodule PhoenixKit.Modules.Storage.HeifHdr do
   defp num(x), do: :erlang.float_to_binary(x * 1.0, decimals: 6)
 
   defp temp_dir do
-    Path.join(
-      System.tmp_dir!(),
-      "pk_heif_hdr_#{System.unique_integer([:positive])}_#{:erlang.phash2(make_ref())}"
-    )
+    TempFiles.path("pk_heif_hdr")
   end
 end

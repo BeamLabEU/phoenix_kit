@@ -53,6 +53,7 @@ defmodule PhoenixKit.Modules.Storage.HdrSynth do
   alias PhoenixKit.Modules.Storage.HdrResize
   alias PhoenixKit.Modules.Storage.HeifHdr
   alias PhoenixKit.Modules.Storage.ImageProcessor
+  alias PhoenixKit.Modules.Storage.TempFiles
 
   @xmp "http://ns.adobe.com/xap/1.0/\0"
 
@@ -437,9 +438,6 @@ defmodule PhoenixKit.Modules.Storage.HdrSynth do
   end
 
   defp temp_dir do
-    Path.join(
-      System.tmp_dir!(),
-      "pk_hdr_synth_#{System.unique_integer([:positive])}_#{:erlang.phash2(make_ref())}"
-    )
+    TempFiles.path("pk_hdr_synth")
   end
 end

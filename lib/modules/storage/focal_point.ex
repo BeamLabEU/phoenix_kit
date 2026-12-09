@@ -38,6 +38,7 @@ defmodule PhoenixKit.Modules.Storage.FocalPoint do
   alias PhoenixKit.Modules.Storage.File, as: StorageFile
   alias PhoenixKit.Modules.Storage.FileInstance
   alias PhoenixKit.Modules.Storage.ImageProcessor
+  alias PhoenixKit.Modules.Storage.TempFiles
   alias PhoenixKit.Modules.Storage.VariantGenerator
   alias PhoenixKit.Modules.Storage.VariantSets
   alias PhoenixKit.RepoHelper
@@ -365,10 +366,7 @@ defmodule PhoenixKit.Modules.Storage.FocalPoint do
   end
 
   defp preview_path do
-    Path.join(
-      System.tmp_dir!(),
-      "phoenix_kit_focal_#{Base.encode16(:crypto.strong_rand_bytes(6), case: :lower)}.jpg"
-    )
+    TempFiles.path("phoenix_kit_focal", ".jpg")
   end
 
   # The caller removes `preview` once the task is done or killed.

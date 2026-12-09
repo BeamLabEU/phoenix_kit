@@ -137,6 +137,7 @@ defmodule PhoenixKit.Modules.Storage do
   alias PhoenixKit.Modules.Storage.Sniff
   alias PhoenixKit.Modules.Storage.Stacks
   alias PhoenixKit.Modules.Storage.StorageProfile
+  alias PhoenixKit.Modules.Storage.TempFiles
   # NOTE: Temporary helper for Publishing component system.
   # The dedicated storage/media APIs under development should replace this fallback once available.
   alias PhoenixKit.Modules.Storage.URLSigner
@@ -9201,11 +9202,8 @@ defmodule PhoenixKit.Modules.Storage do
     create_file_locations(file_instance_uuid, bucket_uuids, file_path)
   end
 
-  defp generate_temp_path do
-    temp_dir = System.tmp_dir!()
-    random_name = :crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower)
-    Path.join(temp_dir, "phoenix_kit_#{random_name}")
-  end
+  # In the running job's temp directory, when there is one (`TempFiles`).
+  defp generate_temp_path, do: TempFiles.path("phoenix_kit")
 
   defp create_file_locations(file_instance_uuid, bucket_uuids, file_path) do
     results =

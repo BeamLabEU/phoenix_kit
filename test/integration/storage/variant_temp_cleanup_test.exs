@@ -80,6 +80,7 @@ defmodule PhoenixKit.Modules.Storage.VariantTempCleanupTest do
     }
 
     assert {:error, _reason} = VariantGenerator.generate_variant(file, dimension)
-    assert File.ls!(work_dir) == []
+    # The temp root (`TempFiles.root/0`) stays; no file is left in it.
+    assert work_dir |> Path.join("**") |> Path.wildcard() |> Enum.filter(&File.regular?/1) == []
   end
 end

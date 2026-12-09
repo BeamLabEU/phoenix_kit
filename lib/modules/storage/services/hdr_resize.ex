@@ -31,6 +31,7 @@ defmodule PhoenixKit.Modules.Storage.HdrResize do
 
   alias PhoenixKit.Modules.Storage.HdrXmp
   alias PhoenixKit.Modules.Storage.ImageProcessor
+  alias PhoenixKit.Modules.Storage.TempFiles
 
   # The gain map is detail the eye does not see, but its precision is brightness.
   @gain_map_quality 90
@@ -386,10 +387,7 @@ defmodule PhoenixKit.Modules.Storage.HdrResize do
   end
 
   defp temp(ext) do
-    Path.join(
-      System.tmp_dir!(),
-      "pk_hdr_#{System.unique_integer([:positive])}_#{:erlang.phash2(make_ref())}#{ext}"
-    )
+    TempFiles.path("pk_hdr", ext)
   end
 
   # ── reassembly ────────────────────────────────────────────────

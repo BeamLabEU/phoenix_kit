@@ -848,6 +848,34 @@ HEIF, AVIF, TIFF, BMP), MP4, WebM, QuickTime and PDF, and its size cap is the
 endpoint's `Plug.Parsers` multipart `:length` still bounds the request body before the
 controller sees it.
 
+## Temp files and killed processing jobs
+
+Processing writes its temp files (the downloaded original, renditions, a developed raw file,
+a PDF page) through `PhoenixKit.Modules.Storage.TempFiles.path/2`, under
+`System.tmp_dir!()/phoenix_kit/`. A `ProcessFileJob` attempt gets a directory of its own,
+`phoenix_kit/jobs/process-file-<job id>/`, emptied when the attempt starts and removed when it
+ends. Each step still removes its own files in an `after`, but an `after` does not run when
+Oban kills a job at its timeout, so:
+
+- `ProcessFileJob.attach_telemetry/0` removes the directory when Oban reports the killed run,
+  and on the last attempt marks a still-`"processing"` file `"failed"`;
+- the next attempt empties the directory before it downloads the original again;
+- `TempFiles.Sweeper` (a child of `PhoenixKit.Supervisor`, one per node, since the temp dir is
+  the machine's) sweeps 30 s after boot and every hour: an unowned job directory and a loose
+  file or directory in `phoenix_kit/` unchanged for `config :phoenix_kit, :temp_file_max_age`
+  (ms, default 3 hours), and the `phoenix_kit_<16 hex>`, `phoenix_kit_variant_<16 hex>` and
+  `phoenix_kit_pdf_<16 hex>` files older releases left directly in the temp dir. Nothing else
+  in the temp dir is touched.
+
+FFmpeg and ffprobe run through `PhoenixKit.Modules.Storage.BoundCommand`, which kills the
+program when the calling process dies: FFmpeg ignores `SIGPIPE` and otherwise finished a
+killed job's transcode, holding the CPU and its output file.
+
+`ProcessFileJob`'s timeout grows with the size of a video (`config :phoenix_kit,
+:file_processing_timeout`, default `[base: 5 min, video_per_gb: 60 min, max: 6 h]`, or one
+value in ms, or `:infinity`); a non-video file gets `base`. The sizes of one run are made in
+parallel and waited for without a limit of their own, so the job's timeout is the only one.
+
 ## Storing a file from a URL
 
 `Storage.store_from_url(url, user_uuid: …)` downloads a URL and stores it

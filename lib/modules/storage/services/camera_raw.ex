@@ -31,7 +31,7 @@ defmodule PhoenixKit.Modules.Storage.CameraRaw do
   EXIF's own tag names, so `Exif` and `CaptureDate` take them as they are.
   """
 
-  alias PhoenixKit.Modules.Storage.{ImageProcessor, RawPreview, Sniff}
+  alias PhoenixKit.Modules.Storage.{ImageProcessor, RawPreview, Sniff, TempFiles}
 
   @mimes %{
     "dng" => "image/x-adobe-dng",
@@ -151,7 +151,7 @@ defmodule PhoenixKit.Modules.Storage.CameraRaw do
   defp orient(nil), do: []
   defp orient(orientation), do: ["-orient", RawPreview.magick_orient(orientation)]
 
-  defp temp, do: Path.join(System.tmp_dir!(), "phoenix_kit_raw_#{token()}.jpg")
+  defp temp, do: TempFiles.path("phoenix_kit_raw", ".jpg")
 
   @doc """
   What libraw reads of the raw file at `path`, as EXIF tags (`DateTimeOriginal`,
@@ -249,6 +249,4 @@ defmodule PhoenixKit.Modules.Storage.CameraRaw do
 
   defp format(n) when n == trunc(n), do: Integer.to_string(trunc(n))
   defp format(n), do: n |> Float.round(2) |> Float.to_string()
-
-  defp token, do: :crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower)
 end

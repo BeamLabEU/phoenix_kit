@@ -21,7 +21,7 @@ defmodule PhoenixKit.Modules.Storage.SvgRaster do
   every rendition.
   """
 
-  alias PhoenixKit.Modules.Storage.{ImageProcessor, Sniff}
+  alias PhoenixKit.Modules.Storage.{ImageProcessor, Sniff, TempFiles}
 
   @mime "image/svg+xml"
   @long_side 4096
@@ -41,7 +41,7 @@ defmodule PhoenixKit.Modules.Storage.SvgRaster do
   def to_png(svg_path, long_side \\ @long_side) do
     dir = private_dir()
     source = Path.join(dir, "image.svg")
-    png = Path.join(System.tmp_dir!(), "phoenix_kit_svg_#{token()}.png")
+    png = TempFiles.path("phoenix_kit_svg", ".png")
 
     try do
       with {:ok, %{format: :svg}} <- Sniff.sniff(svg_path),
@@ -112,11 +112,9 @@ defmodule PhoenixKit.Modules.Storage.SvgRaster do
   end
 
   defp private_dir do
-    dir = Path.join(System.tmp_dir!(), "phoenix_kit_svg_#{token()}")
+    dir = TempFiles.path("phoenix_kit_svg")
     File.mkdir_p!(dir)
     File.chmod!(dir, 0o700)
     dir
   end
-
-  defp token, do: :crypto.strong_rand_bytes(8) |> Base.encode16(case: :lower)
 end
