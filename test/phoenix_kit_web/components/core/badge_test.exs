@@ -50,6 +50,30 @@ defmodule PhoenixKitWeb.Components.Core.BadgeTest do
       assert render_component(&Badge.status_badge/1, status: "measuring") =~ "badge-ghost"
     end
 
+    test "an empty color keeps the mapping too; several classes pass through" do
+      assert render_component(&Badge.status_badge/1, status: "active", color: "") =~
+               ~s(class="badge badge-success badge-sm h-auto ")
+
+      assert render_component(&Badge.status_badge/1,
+               status: "active",
+               color: "badge-soft badge-primary"
+             ) =~ ~s(class="badge badge-soft badge-primary badge-sm h-auto ")
+    end
+
+    test "every size: the default class list is the one before `wrap`, and wrap false swaps h-auto for nowrap" do
+      for size <- [:xs, :sm, :md, :lg] do
+        assert render_component(&Badge.status_badge/1, status: "in_progress", size: size) =~
+                 ~s(class="badge badge-info badge-#{size} h-auto ")
+
+        assert render_component(&Badge.status_badge/1,
+                 status: "in_progress",
+                 size: size,
+                 wrap: false,
+                 class: "ml-2"
+               ) =~ ~s(class="badge badge-info badge-#{size} whitespace-nowrap ml-2")
+      end
+    end
+
     test "wraps and grows by default; wrap false keeps one line at the badge's height" do
       html = render_component(&Badge.status_badge/1, status: "in_progress")
       assert html =~ "h-auto"
