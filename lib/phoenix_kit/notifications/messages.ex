@@ -177,19 +177,26 @@ defmodule PhoenixKit.Notifications.Messages do
 
   def default_parts("telegram", _locale), do: %{"text" => telegram_default()}
 
-  def default_parts(channel, locale) do
-    case shown_spec(channel) do
-      {module, %{parts: parts}} -> module |> Channels.message_defaults(locale) |> Map.take(parts)
-      nil -> %{}
-    end
-  end
+  def default_parts(channel, locale), do: spec_defaults(shown_spec(channel), locale)
+
+  defp spec_defaults({module, %{parts: parts}}, locale),
+    do: module |> Channels.message_defaults(locale) |> Map.take(parts)
+
+  defp spec_defaults(nil, _locale), do: %{}
 
   @doc "A hash of the default a wording is written against."
   @spec default_hash(String.t(), String.t() | nil) :: String.t()
   def default_hash(channel, locale) do
-    channel
-    |> default_parts(locale)
-    |> with_labels(channel, locale)
+    # The channel's spec is resolved once for the whole hash.
+    spec = shown_spec(channel)
+
+    parts =
+      if is_map_key(@parts, channel),
+        do: default_parts(channel, locale),
+        else: spec_defaults(spec, locale)
+
+    parts
+    |> with_labels(spec, locale)
     |> Enum.sort()
     |> :erlang.term_to_binary()
     |> then(&:crypto.hash(:sha256, &1))
@@ -200,8 +207,13 @@ defmodule PhoenixKit.Notifications.Messages do
   # The labels the default puts in ("Open", "Change") are translated, so
   # a changed translation is a changed default too (codex, 2026-11-20). A
   # channel that gives its own defaults carries its own translations.
-  defp with_labels(parts, channel, locale) do
-    if shown_spec(channel) do
+  #
+  # Which of the two a module's channel gets follows whether its spec can be
+  # read now: while its module is disabled or `message_spec/0` fails, the
+  # labels are added and the hash differs, so a wording saved against the
+  # channel's own defaults shows "the default changed" once the spec is back.
+  defp with_labels(parts, spec, locale) do
+    if spec do
       parts
     else
       labels = RecipientLocale.in_locale(locale, fn -> [gettext("Open"), gettext("Change")] end)

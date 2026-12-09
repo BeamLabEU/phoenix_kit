@@ -27,7 +27,9 @@ defmodule PhoenixKit.Notifications.Channels do
   break a settings page for the channels that work. Routing asks `target?/3`
   instead, which keeps a failing channel of an enabled module as a target; the
   delivery worker asks the channel itself, so that a failure of the moment is
-  retried rather than discarded.
+  retried rather than discarded. The warnings of the registry itself (a
+  duplicate key, a `notification_channels/0` that fails) are throttled the
+  same way.
   """
 
   require Logger
@@ -65,10 +67,7 @@ defmodule PhoenixKit.Notifications.Channels do
 
         key ->
           if MapSet.member?(seen, key) do
-            Logger.warning(
-              "[Notifications.Channels] duplicate channel key #{inspect(key)} from #{inspect(mod)} ignored"
-            )
-
+            warn_duplicate(mod, key)
             {acc, seen}
           else
             {[mod | acc], MapSet.put(seen, key)}
@@ -77,6 +76,12 @@ defmodule PhoenixKit.Notifications.Channels do
     end)
     |> elem(0)
     |> Enum.reverse()
+  end
+
+  defp warn_duplicate(mod, key) do
+    warn_throttled({mod, :duplicate_key}, fn ->
+      "[Notifications.Channels] duplicate channel key #{inspect(key)} from #{inspect(mod)} ignored"
+    end)
   end
 
   @doc "The channel module for `key`, or `nil`."
@@ -109,9 +114,9 @@ defmodule PhoenixKit.Notifications.Channels do
           mod.notification_channels() |> List.wrap()
         rescue
           e ->
-            Logger.warning(
+            warn_throttled({mod, :notification_channels}, fn ->
               "[Notifications.Channels] #{inspect(mod)}.notification_channels/0 failed: #{Exception.message(e)}"
-            )
+            end)
 
             []
         end
@@ -156,18 +161,29 @@ defmodule PhoenixKit.Notifications.Channels do
   Oban retries it, so a failure of the moment loses nothing, while the
   recipient's in-app row and other channels are not lost to it. By design, an
   enabled channel that fails every time costs `max_attempts` failed jobs per
-  delivery. The channel of a disabled module that fails is dropped.
+  delivery. The channel of a disabled module that fails is dropped. A module's
+  channel that does not have `configured?/2` at all is not set up for anyone:
+  it is not a target.
   """
   @spec target?(module(), String.t() | nil, map()) :: boolean()
   def target?(channel, user_uuid, config) when channel in @core_channels,
     do: if(channel.configured?(user_uuid, config), do: true, else: false)
 
   def target?(channel, user_uuid, config) do
-    case call(channel, :configured?, [user_uuid, config], :failed) do
-      :failed -> channel in shown()
-      configured -> if configured, do: true, else: false
+    if Code.ensure_loaded?(channel) and function_exported?(channel, :configured?, 2) do
+      case call(channel, :configured?, [user_uuid, config], :failed) do
+        :failed -> channel in shown()
+        configured -> if configured, do: true, else: false
+      end
+    else
+      false
     end
   end
+
+  @doc false
+  # A channel core ships, which is asked directly rather than through `call/4`.
+  @spec core?(module()) :: boolean()
+  def core?(channel), do: channel in @core_channels
 
   @doc "Where the user connects the channel, or nil."
   @spec connect_path(module()) :: String.t() | nil
@@ -262,27 +278,47 @@ defmodule PhoenixKit.Notifications.Channels do
   end
 
   # A channel is asked per recipient and per page view: one warning per
-  # channel and call a minute, not one per ask.
+  # channel and call a minute, not one per ask. The time of the last warning
+  # lives in an `:atomics` cell that is created once per key and kept in
+  # `:persistent_term` — updating an existing persistent term would make the
+  # VM scan every process, and the cell is claimed with a compare-and-swap, so
+  # that of two racing callers only one logs.
   @warn_every_ms 60_000
 
   defp warn_throttled(what, message) do
-    key = {__MODULE__, :warned, what}
     now = System.monotonic_time(:millisecond)
-    last = :persistent_term.get(key, nil)
+    cell = warn_cell(what, now)
+    last = :atomics.get(cell, 1)
 
-    if is_nil(last) or now - last >= @warn_every_ms do
-      :persistent_term.put(key, now)
+    if now - last >= @warn_every_ms and :atomics.compare_exchange(cell, 1, last, now) == :ok do
       Logger.warning(message.())
     end
 
     :ok
   end
 
+  defp warn_cell(what, now) do
+    key = {__MODULE__, :warned, what}
+
+    case :persistent_term.get(key, nil) do
+      nil ->
+        cell = :atomics.new(1, signed: true)
+        :atomics.put(cell, 1, now - @warn_every_ms)
+        :persistent_term.put(key, cell)
+        cell
+
+      cell ->
+        cell
+    end
+  end
+
   @doc false
-  # For tests: forget which warnings were given.
+  # For tests: forget which warnings were given (every cell is due again).
   def reset_warnings do
-    for {{__MODULE__, :warned, _} = key, _} <- :persistent_term.get(),
-        do: :persistent_term.erase(key)
+    now = System.monotonic_time(:millisecond)
+
+    for {{__MODULE__, :warned, _}, cell} <- :persistent_term.get(),
+        do: :atomics.put(cell, 1, now - @warn_every_ms)
 
     :ok
   end

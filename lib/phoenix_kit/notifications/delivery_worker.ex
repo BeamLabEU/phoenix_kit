@@ -15,6 +15,11 @@ defmodule PhoenixKit.Notifications.DeliveryWorker do
         # or
         "notification_uuid" => "<uuid>"}  # standalone (renders from the row)
 
+  `build/1` also stamps the source's uuid on the job as `"source_uuid"`; the
+  envelope handed to the channel carries it as `source_uuid` (a job queued
+  without it falls back to the `activity_uuid` / `notification_uuid` arg), so a
+  channel can deduplicate a delivery that is retried.
+
   ## Retry / failure policy
 
   The channel returns a permanent/transient verdict:

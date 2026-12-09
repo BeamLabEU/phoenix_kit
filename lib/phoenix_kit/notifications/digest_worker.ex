@@ -14,6 +14,15 @@ defmodule PhoenixKit.Notifications.DigestWorker do
   Only activity-driven types aggregate — standalone notifications are always
   immediate. Immediate cadences never reach here (they enqueue `DeliveryWorker`
   at creation time).
+
+  The envelope's `source_uuid` is a key derived from the recipient, the type,
+  the cadence and the start of the cadence window the job was inserted in
+  (`digest_source_uuid/4`): one window's digest for one recipient and type has
+  one key however many times the job runs, so a channel that deduplicates on
+  it sends the digest once.
+
+  A channel of a module that fails does not cost the user's other channels or
+  types their digest: each channel and type is delivered under its own guard.
   """
 
   use Oban.Worker, queue: :notifications, max_attempts: 3
@@ -84,10 +93,19 @@ defmodule PhoenixKit.Notifications.DigestWorker do
     end
   end
 
-  defp deliverable_channel?(nil, _config, _uuid), do: false
+  # A core channel is asked as it always was (a failure reaches the per-user
+  # guard); a module's channel through the guarded call, so that one that
+  # fails is "not configured" for this sweep and the user's other channels
+  # still go out.
+  @doc false
+  def deliverable_channel?(nil, _config, _uuid), do: false
 
-  defp deliverable_channel?(channel, config, uuid),
-    do: ChannelConfig.enabled?(config) and channel.configured?(uuid, config)
+  def deliverable_channel?(channel, config, uuid) do
+    ChannelConfig.enabled?(config) and
+      if Channels.core?(channel),
+        do: channel.configured?(uuid, config),
+        else: Channels.configured?(channel, uuid, config)
+  end
 
   # In-app digest: for each type the user wants in-app (routing lives in
   # `notification_preferences`) that's on this cadence, post ONE summary inbox
@@ -137,14 +155,34 @@ defmodule PhoenixKit.Notifications.DigestWorker do
     if count > 0 do
       envelope = digest_envelope(user, type_key, count, cadence, window)
 
-      case RecipientLocale.in_locale(envelope.content_locale, fn ->
-             channel.deliver(envelope, config)
-           end) do
+      case deliver_guarded(channel, envelope, config) do
         :ok -> :ok
         # A failed digest just waits for the next window — no retry state to keep.
         other -> Logger.info("[DigestWorker] #{channel.key()} digest deferred: #{inspect(other)}")
       end
     end
+  end
+
+  # One channel's delivery of one type: a raise, an exit or a throw is the
+  # channel's own failure — logged, and the user's other channels and types go
+  # on. Returns what `deliver/2` returns, or `{:failed, detail}`.
+  @doc false
+  def deliver_guarded(channel, envelope, config) do
+    RecipientLocale.in_locale(envelope.content_locale, fn ->
+      channel.deliver(envelope, config)
+    end)
+  rescue
+    e -> deliver_failed(channel, envelope, Exception.message(e))
+  catch
+    kind, reason -> deliver_failed(channel, envelope, "#{kind}: #{inspect(reason)}")
+  end
+
+  defp deliver_failed(channel, envelope, detail) do
+    Logger.warning(
+      "[DigestWorker] #{inspect(channel)} failed to deliver a digest to #{envelope.recipient_uuid}: #{detail}"
+    )
+
+    {:failed, detail}
   end
 
   # --- Data -----------------------------------------------------------------
@@ -200,11 +238,14 @@ defmodule PhoenixKit.Notifications.DigestWorker do
     |> Enum.find_value([], fn {key, actions} -> if key == type_key, do: actions end)
   end
 
-  # The cadence window the job stands for: its `scheduled_at` truncated to the
-  # cadence. Not "now": a retry runs later than the first attempt, and the
-  # envelope's `source_uuid` must be the same on both.
-  defp job_window(job, cadence) do
-    at = job.scheduled_at || job.inserted_at || UtilsDate.utc_now()
+  # The cadence window the job stands for: its `inserted_at` truncated to the
+  # cadence. Not "now", and not `scheduled_at`: Oban rewrites `scheduled_at`
+  # on every retry, snooze and manual retry, so only `inserted_at` is the same
+  # on every attempt, and the envelope's `source_uuid` must be.
+  # `scheduled_at` is the fallback for a job that was never inserted.
+  @doc false
+  def job_window(job, cadence) do
+    at = job.inserted_at || job.scheduled_at || UtilsDate.utc_now()
     window_start(at, cadence)
   end
 

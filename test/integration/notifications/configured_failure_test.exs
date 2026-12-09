@@ -2,7 +2,8 @@ defmodule PhoenixKit.Integration.Notifications.ConfiguredFailureTest do
   @moduledoc """
   A channel whose `configured?/2` fails when a delivery job asks: the job
   fails, so Oban retries it — it is not discarded as "not configured". The
-  digest sweep keeps its per-user guard.
+  digest sweep keeps its per-user guard, and a channel that fails there costs
+  the same user none of their other channels.
   """
 
   use PhoenixKit.DataCase, async: false
@@ -15,6 +16,7 @@ defmodule PhoenixKit.Integration.Notifications.ConfiguredFailureTest do
   alias PhoenixKit.Notifications.DigestWorker
   alias PhoenixKit.Settings
   alias PhoenixKit.Test.ChannelsModule
+  alias PhoenixKit.Test.DeliverRaisingChannel
   alias PhoenixKit.Test.RaisingChannel
   alias PhoenixKit.Test.SpecChannel
   alias PhoenixKit.Users.Auth
@@ -25,7 +27,7 @@ defmodule PhoenixKit.Integration.Notifications.ConfiguredFailureTest do
     ModuleRegistry.register(ChannelsModule)
 
     Application.put_env(:phoenix_kit, :test_channels_module,
-      channels: [RaisingChannel, SpecChannel]
+      channels: [RaisingChannel, DeliverRaisingChannel, SpecChannel]
     )
 
     Application.put_env(:phoenix_kit, :spec_channel_listener, self())
@@ -98,23 +100,50 @@ defmodule PhoenixKit.Integration.Notifications.ConfiguredFailureTest do
     assert_raise RuntimeError, "configured? failed", fn -> DeliveryWorker.perform(job) end
   end
 
-  test "the digest sweep guards each user: a failing channel is logged by the worker and spares the rest" do
+  defp run_digest do
+    capture_log(fn ->
+      assert :ok =
+               DigestWorker.perform(%Oban.Job{
+                 args: %{"cadence" => "hourly"},
+                 inserted_at: DateTime.utc_now(),
+                 scheduled_at: DateTime.utc_now()
+               })
+    end)
+  end
+
+  test "a channel that fails in configured?/2 is not deliverable in the digest and spares the rest" do
     failing = routed_user(["raising"], "hourly")
     working = routed_user(["spec"], "hourly")
     reply_entry(failing)
     reply_entry(working)
 
-    log =
-      capture_log(fn ->
-        assert :ok =
-                 DigestWorker.perform(%Oban.Job{
-                   args: %{"cadence" => "hourly"},
-                   scheduled_at: DateTime.utc_now()
-                 })
-      end)
+    log = run_digest()
 
-    assert log =~ "[DigestWorker] user #{failing.uuid} failed"
+    assert log =~ "RaisingChannel.configured?/2 failed"
     assert_received {:spec_delivered, %{recipient_uuid: recipient}}
     assert recipient == working.uuid
+    refute_received {:spec_delivered, _}
+  end
+
+  test "the same user's healthy channel is delivered after a channel that fails in configured?/2" do
+    user = routed_user(["raising", "spec"], "hourly")
+    reply_entry(user)
+
+    run_digest()
+
+    assert_received {:spec_delivered, %{recipient_uuid: recipient}}
+    assert recipient == user.uuid
+  end
+
+  test "the same user's healthy channel is delivered after a channel that fails in deliver/2" do
+    # A small map is walked in key order: "deliver_raising" comes before "spec".
+    user = routed_user(["deliver_raising", "spec"], "hourly")
+    reply_entry(user)
+
+    log = run_digest()
+
+    assert log =~ "DeliverRaisingChannel failed to deliver a digest to #{user.uuid}"
+    assert_received {:spec_delivered, %{recipient_uuid: recipient}}
+    assert recipient == user.uuid
   end
 end

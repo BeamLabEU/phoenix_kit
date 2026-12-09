@@ -2,7 +2,8 @@ defmodule PhoenixKit.Integration.Notifications.SourceUuidTest do
   @moduledoc """
   The envelope carries `source_uuid`, a channel's idempotency key: the
   activity's or notification's uuid for a single delivery, a key derived from
-  the digest job's `scheduled_at` for a digest, the same on a retry.
+  the window the digest job was inserted in for a digest, the same on every
+  retry (Oban rewrites `scheduled_at` on a retry; `inserted_at` stays).
   """
 
   use PhoenixKit.DataCase, async: false
@@ -74,8 +75,12 @@ defmodule PhoenixKit.Integration.Notifications.SourceUuidTest do
     entry
   end
 
-  defp digest_job(cadence, scheduled_at),
-    do: %Oban.Job{args: %{"cadence" => cadence}, scheduled_at: scheduled_at}
+  defp digest_job(cadence, inserted_at, scheduled_at \\ nil),
+    do: %Oban.Job{
+      args: %{"cadence" => cadence},
+      inserted_at: inserted_at,
+      scheduled_at: scheduled_at || inserted_at
+    }
 
   test "an activity-driven delivery carries the activity's uuid" do
     actor = register!("src-actor")
@@ -142,8 +147,12 @@ defmodule PhoenixKit.Integration.Notifications.SourceUuidTest do
       assert_received {:spec_delivered, one}
       assert one.recipient_uuid == user.uuid
 
-      assert :ok = DigestWorker.perform(digest_job("hourly", retried))
+      assert :ok = DigestWorker.perform(digest_job("hourly", first, retried))
       assert_received {:spec_delivered, again}
+
+      # The retry that Oban reschedules over the next hour is still the first window's digest.
+      assert :ok = DigestWorker.perform(digest_job("hourly", first, next_hour))
+      assert_received {:spec_delivered, rescheduled}
 
       assert :ok = DigestWorker.perform(digest_job("hourly", next_hour))
       assert_received {:spec_delivered, later}
@@ -151,6 +160,7 @@ defmodule PhoenixKit.Integration.Notifications.SourceUuidTest do
       assert is_binary(one.source_uuid)
       assert {:ok, _} = Ecto.UUID.cast(one.source_uuid)
       assert again.source_uuid == one.source_uuid
+      assert rescheduled.source_uuid == one.source_uuid
       assert later.source_uuid != one.source_uuid
     end
 

@@ -47,9 +47,9 @@ defmodule PhoenixKit.Notifications.Channel do
   `:notification_uuid` are for logging/idempotency, not display.
   `:source_uuid` is the channel's idempotency key: the uuid of the activity or
   notification the delivery job was made for, and for a digest a key derived
-  from the recipient, the type, the cadence and the digest job's scheduled
-  time truncated to the cadence (the same on a retry of that job while the
-  retry stays in that window). `:notification_uuid` is nil for an
+  from the recipient, the type, the cadence and the start of the cadence
+  window the digest job was inserted in (the same on every retry of that job,
+  however late it runs). `:notification_uuid` is nil for an
   activity-driven or digest envelope; `:source_uuid` is not.
   `:reason` is the line that sent it ("You get this because “Projects ›
   Comments” is on.") and `:reason_url` the absolute link where the
@@ -105,6 +105,12 @@ defmodule PhoenixKit.Notifications.Channel do
   Whether `user_uuid` is fully set up to receive on this channel with `config`
   (e.g. a connection is selected AND a chat_id has been linked). The router
   checks this before enqueuing a delivery.
+
+  Keep it from raising: a raise here fails every delivery job for the channel
+  (the worker asks again, so Oban retries it up to the worker's
+  `max_attempts` — 5 — before discarding it), costing `max_attempts` failed
+  jobs per delivery. Answer `false` when the user is not set up, or cannot be
+  told.
   """
   @callback configured?(user_uuid :: String.t(), config()) :: boolean()
 
@@ -113,6 +119,11 @@ defmodule PhoenixKit.Notifications.Channel do
   worker (async), so a blocking network call here is fine. MUST resolve any
   credential owner-scoped to `envelope.recipient_uuid` — never trust an owner
   stored in `config`.
+
+  Only `{:error, {:permanent, _}}` stops the channel for the user (it is
+  soft-disabled in their config). A transient error and a raise are retried,
+  and a channel that fails every time is not switched off: it keeps costing
+  failed jobs.
   """
   @callback deliver(envelope(), config()) :: result()
 
@@ -163,6 +174,14 @@ defmodule PhoenixKit.Notifications.Channel do
   A plain-text preview of the message built from `parts` (`%{part => template}`,
   what the operator has typed over the defaults) and a sample envelope.
   Optional.
+
+  It runs in the Messages page's own process on every change the operator
+  makes, so it must be fast and free of side effects (no network, no writes).
+  `parts` is untrusted text typed in the browser and may be longer than the
+  limits: the limits are enforced when a wording is saved, not here. The
+  sample envelope is a stand-in for a real send: its `recipient_uuid` and
+  `type_key` are `nil` (and so are its `notification_uuid` and `source_uuid`),
+  the rest carries sample values.
   """
   @callback message_preview(
               parts :: %{optional(String.t()) => String.t()},
@@ -173,6 +192,10 @@ defmodule PhoenixKit.Notifications.Channel do
   @doc """
   One line shown under the editor (an SMS channel: how many characters and
   segments), recomputed as the operator types; nil for none. Optional.
+
+  Like `c:message_preview/3` it runs in the page's process on every change,
+  so it must be fast and free of side effects, and `parts` is untrusted text
+  that may be longer than the limits.
   """
   @callback message_note(
               parts :: %{optional(String.t()) => String.t()},
