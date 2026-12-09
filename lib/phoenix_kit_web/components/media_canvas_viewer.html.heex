@@ -457,81 +457,34 @@
                 {gettext("Your browser does not support the video tag.")}
               </video>
             <% f.mime_type == "application/pdf" -> %>
-              <%!-- No `sandbox` here: Chrome refuses to run its built-in PDF
-               viewer inside any sandboxed frame (no token set re-enables it) and
-               shows an error page instead. The file route serves the original
-               with its stored type and nosniff, and HTML/SVG never inline, so
-               non-PDF bytes end in a viewer error, not in a page. Trade-off, as
-               with opening the file URL directly: a link inside the PDF can
-               navigate the top page. --%>
-              <%!-- WebKit on iOS and iPadOS (Safari, and every other browser
-               there) draws a PDF in a frame as a picture of its first page:
-               no scrolling, no second page, no sign that there is one. Those
-               browsers get the pages drawn by PDF.js instead (the `PdfPages`
-               hook), in the same pane; every other browser keeps the frame
-               and never fetches the library.
+              <%!-- An <object>, not an <iframe>: WebKit on iOS and iPadOS
+               (Safari, and every other browser there) draws a PDF in a frame as
+               a picture of its first page — no scrolling, no second page — but
+               shows the whole document, scrollable, in an <object> or <embed>.
+               Desktop browsers put their PDF viewer in either. Checked on an
+               iPad with a bare test page, 2026-12-08; `#page=`, viewer
+               parameters and a linearized file made no difference to the frame.
 
-               Told apart in CSS, not by user agent: an iPad says it is a Mac.
-               `-webkit-touch-callout` exists in iOS WebKit only, and the hook
-               asks the same question before it loads anything. The frame is
-               `loading="lazy"` so that, hidden there, it does not fetch the
-               file a second time. A host whose Tailwind build drops the
-               variant keeps the frame alone, which is what every browser had
-               before.
+               An <object> cannot be sandboxed, which is as it has to be: Chrome
+               refuses to run its built-in PDF viewer inside any sandboxed frame.
+               The file route serves the original with its stored type and
+               nosniff, and HTML/SVG never inline, so non-PDF bytes end in a
+               viewer error, not in a page. Trade-off, as with opening the file
+               URL directly: a link inside the PDF can navigate the top page.
 
-               `phx-update="ignore"`: the pages are the hook's. Its parts are
-               shown and hidden by the hook (`hidden`, and `flex` on the last),
-               which holds because the server leaves them alone. If the library
-               or the file cannot be loaded, the last part takes over: the
-               file's preview and a link that opens it in a tab of its own. --%>
-              <iframe
+               What is inside the element is what a browser with no PDF viewer
+               shows in its place. --%>
+              <object
                 id={viewer_dom_id(assigns, "pk-pdf-" <> f.file_uuid)}
-                src={f.urls["original"]}
-                loading="lazy"
-                class="w-full h-full rounded border-0 lg:portrait:[[data-size-key]_&]:pr-1.5 supports-[-webkit-touch-callout:none]:hidden"
+                data={f.urls["original"]}
+                type="application/pdf"
+                class="block w-full h-full rounded border-0 lg:portrait:[[data-size-key]_&]:pr-1.5"
                 title={f.filename}
-              ></iframe>
-              <div
-                id={viewer_dom_id(assigns, "pk-pdf-pages-" <> f.file_uuid)}
-                phx-hook="PdfPages"
-                phx-update="ignore"
-                data-pdf-url={f.urls["original"]}
-                class="hidden supports-[-webkit-touch-callout:none]:block relative w-full h-full"
               >
-                <div
-                  data-pdf-scroll
-                  class="w-full h-full overflow-y-auto overscroll-contain rounded bg-base-300"
-                >
-                  <div data-pdf-list class="flex flex-col items-center gap-2 p-2"></div>
-                </div>
-                <div
-                  data-pdf-loading
-                  class="absolute inset-0 flex items-center justify-center pointer-events-none"
-                >
-                  <span class="loading loading-spinner loading-lg text-base-content/50"></span>
-                </div>
-                <div
-                  data-pdf-counter
-                  class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-neutral/80 px-3 py-1 text-xs tabular-nums text-neutral-content pointer-events-none"
-                >
-                </div>
-                <div
-                  data-pdf-fallback
-                  class="hidden absolute inset-0 flex-col items-center justify-center gap-4 p-6 text-center"
-                >
-                  <img
-                    :if={pdf_preview_url(f)}
-                    src={pdf_preview_url(f)}
-                    alt=""
-                    class="max-h-[60%] max-w-full rounded shadow-md ring-1 ring-base-300"
-                  />
-                  <.icon
-                    :if={!pdf_preview_url(f)}
-                    name="hero-document-text"
-                    class="w-24 h-24 text-base-content/40"
-                  />
+                <div class="flex h-full w-full flex-col items-center justify-center gap-4 p-6 text-center">
+                  <.icon name="hero-document-text" class="w-24 h-24 text-base-content/40" />
                   <p class="max-w-sm text-sm text-base-content/70">
-                    {gettext("The pages of this PDF could not be shown here.")}
+                    {gettext("This browser cannot show the PDF here.")}
                   </p>
                   <a
                     href={f.urls["original"]}
@@ -543,7 +496,7 @@
                     {gettext("Open PDF")}
                   </a>
                 </div>
-              </div>
+              </object>
             <% audio?(f) -> %>
               <%!-- WaveformPlayer lazy-loads WaveSurfer (only when an audio file is
                open) and renders an interactive waveform driven by a single
