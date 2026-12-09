@@ -2379,11 +2379,6 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
         extra
       )
 
-    orphaned_count =
-      if filter_orphaned,
-        do: total_count,
-        else: Storage.count_orphaned_files(scope, lib_opts(socket))
-
     socket
     |> assign(:current_folder, current_folder)
     # Seed header media for the folder whose hero shows here. The scope folder
@@ -2419,7 +2414,6 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
     |> assign(:filter_orphaned, filter_orphaned)
     |> assign(:filter_trash, false)
     |> assign(:file_view, file_view)
-    |> assign(:orphaned_count, orphaned_count)
     # Badge counts the trash of the folder being navigated to (its subtree),
     # matching the scope the Trash view will use — read from the local
     # `current_folder`, since the pre-pipe socket still holds the old one.
@@ -2636,10 +2630,6 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
     |> assign(:filter_trash, false)
     |> assign(:trash_count, full_trash_count(scope_folder_id(socket), lib_opts(socket)))
     |> assign(:file_view, nil)
-    |> assign(
-      :orphaned_count,
-      if(scope_invalid, do: 0, else: Storage.count_orphaned_files(scope, lib_opts(socket)))
-    )
     |> assign(:current_folder, nil)
     |> assign(:all_folders_shown, nil)
     # Seed the header media from the scope folder (effective root) so the
@@ -5666,19 +5656,13 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
           )
         end
 
-      orphaned_count =
-        if filter_orphaned,
-          do: total_count,
-          else: Storage.count_orphaned_files(scope_folder_id(socket), lib_opts(socket))
-
       {:noreply,
        socket
        |> assign(:filter_orphaned, filter_orphaned)
        |> assign(:uploaded_files, files)
        |> assign(:current_page, 1)
        |> assign(:total_pages, Pagination.total_pages(total_count, per_page))
-       |> assign(:total_count, total_count)
-       |> assign(:orphaned_count, orphaned_count)}
+       |> assign(:total_count, total_count)}
     end
   end
 
