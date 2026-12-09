@@ -10772,7 +10772,7 @@
 
     return sum.then(function(h) {
       if (h) headers["x-chunk-sha256"] = h;
-      if (self.paused || self.stopped) throw { aborted: true };
+      if (self.paused || self.stopped || self.cancelledByLiveView()) throw { aborted: true };
       self.inflight = 0;
       return self.request("PATCH", headers, blob);
     }).then(function(r) {
@@ -10791,7 +10791,7 @@
   };
 
   ChunkJob.prototype.report = function() {
-    if (!this.size || this.stopped) return;
+    if (!this.size || this.stopped || this.cancelledByLiveView()) return;
     var sent = Math.min(this.size, this.offset + this.inflight);
     // 100 is the server's to hear, once the last chunk is acknowledged.
     this.entry.progress(Math.min(99, Math.floor(sent / this.size * 100)));
@@ -10802,7 +10802,23 @@
     var self = this;
     if (!this.paused || this.stopped) return Promise.resolve();
     this.status = "paused";
-    return new Promise(function(resolve) { self.waiters.push(resolve); });
+    return new Promise(function(resolve) {
+      self.waiters.push(resolve);
+      self.watchCancel();
+    });
+  };
+
+  // LiveView 1.1.x does not call back on a cancel (see cancelledByLiveView), so
+  // a paused job, which sends nothing and so never asks, looks every second.
+  ChunkJob.prototype.watchCancel = function() {
+    var self = this;
+    if (this.watching || typeof this.entry.onCancel === "function") return;
+    this.watching = true;
+    (function look() {
+      if (self.stopped || !self.waiters.length) { self.watching = false; return; }
+      if (self.cancelledByLiveView()) { self.watching = false; self.stop(); return; }
+      setTimeout(look, 1000);
+    })();
   };
 
   ChunkJob.prototype.wake = function() {

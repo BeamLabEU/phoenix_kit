@@ -446,6 +446,36 @@ test("LiveView 1.1 (no onCancel): a cancelled entry stops the job but leaves the
   assert.strictEqual(chunked.info(entry.ref), null, "the job let go of the entry");
 });
 
+test("LiveView 1.1 (no onCancel): a paused job that LiveView cancels lets go too", async () => {
+  const data = bytes(262144);
+  const server = makeServer(data.length);
+  const { ChunkJob, chunked } = setup(server);
+  const entry = makeLegacyEntry(data, server);
+  const job = new ChunkJob(entry);
+  const running = job.run();
+  await until(() => server.held >= 65536);
+  job.pause();
+  await until(() => job.status === "paused" && job.waiters.length === 1);
+
+  entry.cancelled = true;
+  await running;
+  assert.strictEqual(chunked.info(entry.ref), null, "the job let go of the entry");
+  assert.notStrictEqual(server.deleted, true, "the partial file stays");
+  assert.ok(!entry.pct.includes(100));
+});
+
+test("LiveView 1.2 (onCancel): isCancelled is not asked; only the callback cancels", async () => {
+  const data = bytes(200000);
+  const server = makeServer(data.length);
+  const { ChunkJob } = setup(server);
+  const entry = makeEntry(data, server);
+  entry.isCancelled = () => { throw new Error("asked isCancelled"); };
+  await new ChunkJob(entry).run();
+
+  assert.ok(server.body.equals(data), "every byte arrived");
+  assert.strictEqual(entry.pct[entry.pct.length - 1], 100);
+});
+
 test("the manager can ask how a job is doing", async () => {
   const data = bytes(262144);
   const server = makeServer(data.length, { held: 65536 });
