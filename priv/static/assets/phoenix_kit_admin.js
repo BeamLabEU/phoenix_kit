@@ -10874,13 +10874,16 @@
     return sleep(delay);
   };
 
-  // LiveView 1.2.10+ calls back when it cancels an entry (a reload, a
-  // navigation, `cancel_upload`). 1.1.x has no `onCancel` and only answers
-  // `isCancelled()`, so there the job asks before every request instead.
+  // LiveView 1.2.10+ calls back when it cancels an entry (`cancel_upload`, or
+  // its view going away on a navigation). 1.1.x has no `onCancel`, so there the
+  // job asks before every request instead: `isCancelled()` for `cancel_upload`,
+  // and the view's `destroyed` flag for a navigation, because 1.1 destroys a
+  // view without cancelling its uploads (1.2.10 added both together).
   ChunkJob.prototype.cancelledByLiveView = function() {
     var entry = this.entry;
-    return typeof entry.onCancel !== "function" &&
-      typeof entry.isCancelled === "function" && entry.isCancelled() === true;
+    if (typeof entry.onCancel === "function") return false;
+    if (typeof entry.isCancelled === "function" && entry.isCancelled() === true) return true;
+    return !!(entry.view && entry.view.destroyed === true);
   };
 
   ChunkJob.prototype.run = async function() {
@@ -10916,7 +10919,7 @@
       }
     }
 
-    if (finished && !this.stopped) {
+    if (finished && !this.stopped && !this.cancelledByLiveView()) {
       this.entry.progress(100);
       this.stop();
     }

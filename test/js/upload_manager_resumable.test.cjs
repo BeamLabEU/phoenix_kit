@@ -150,7 +150,8 @@ function makeServer(size, { held = 0, token = "tok" } = {}) {
     log: [],
     failNext: 0,       // network errors to inject on PATCH
     status: null,      // force a status on PATCH
-    hold: null         // a promise a PATCH waits on before answering
+    hold: null,        // a promise a PATCH waits on before answering
+    holdGet: null      // the same, for a GET
   };
 }
 
@@ -168,6 +169,7 @@ function makeXHR(server) {
       this.pending = true;
       Promise.resolve().then(async () => {
         if (this.method === "PATCH" && server.hold) await server.hold;
+        if (this.method === "GET" && server.holdGet) await server.holdGet;
         if (!this.pending) return;
         this.pending = false;
         const entry = { method: this.method, offset: this.headers["upload-offset"], token: this.headers["x-upload-token"], sha: this.headers["x-chunk-sha256"], length: body ? body.size : 0 };
@@ -483,6 +485,63 @@ test("LiveView 1.1 (no onCancel): a paused job that LiveView cancels lets go too
   assert.strictEqual(chunked.info(entry.ref), null, "the job let go of the entry");
   assert.notStrictEqual(server.deleted, true, "the partial file stays");
   assert.ok(!entry.pct.includes(100));
+});
+
+// 1.1 destroys a view on a live navigation without cancelling its uploads
+// (1.2.10 added that together with `onCancel`), so `isCancelled()` stays false
+// and the job would send the rest of the file for a page that is gone. The
+// entry's view says it was destroyed; that is the 1.1 navigation signal.
+test("LiveView 1.1 (no onCancel): a navigation (the view destroyed) stops the job but leaves the partial file", async () => {
+  const data = bytes(262144);
+  const server = makeServer(data.length);
+  const { ChunkJob, chunked } = setup(server);
+  const entry = makeLegacyEntry(data, server);
+  entry.view = { destroyed: false };
+  const running = new ChunkJob(entry).run();
+  await until(() => server.held >= 65536);
+
+  entry.view.destroyed = true;
+  await running;
+  assert.ok(server.held < data.length, "no more is sent once the page is gone");
+  assert.ok(!entry.pct.includes(100));
+  assert.notStrictEqual(server.deleted, true, "the partial file stays for a later resume");
+  assert.strictEqual(chunked.info(entry.ref), null, "the job let go of the entry");
+});
+
+test("LiveView 1.1 (no onCancel): a paused job lets go when its view is destroyed", async () => {
+  const data = bytes(262144);
+  const server = makeServer(data.length);
+  const { ChunkJob, chunked } = setup(server);
+  const entry = makeLegacyEntry(data, server);
+  entry.view = { destroyed: false };
+  const job = new ChunkJob(entry);
+  const running = job.run();
+  await until(() => server.held >= 65536);
+  job.pause();
+  await until(() => job.status === "paused" && job.waiters.length === 1);
+
+  entry.view.destroyed = true;
+  await running;
+  assert.strictEqual(chunked.info(entry.ref), null, "the job let go of the entry");
+  assert.notStrictEqual(server.deleted, true);
+});
+
+test("LiveView 1.1 (no onCancel): a file the server already holds whole is not reported done after a cancel", async () => {
+  const data = bytes(131072);
+  const server = makeServer(data.length, { held: data.length });
+  server.body = Buffer.from(data);
+  const { ChunkJob } = setup(server);
+  const entry = makeLegacyEntry(data, server);
+  let release;
+  server.holdGet = new Promise((r) => (release = r));
+  const job = new ChunkJob(entry);
+  const running = job.run();
+  await until(() => job.xhr && job.xhr.method === "GET");
+
+  entry.cancelled = true;
+  release();
+  await running;
+  assert.ok(!entry.pct.includes(100), "LiveView is not told 100 for an entry it cancelled");
 });
 
 test("LiveView 1.2 (onCancel): isCancelled is not asked; only the callback cancels", async () => {
