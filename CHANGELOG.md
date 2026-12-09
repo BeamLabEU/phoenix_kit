@@ -1,3 +1,13 @@
+## Unreleased
+
+### Fixed
+
+- **A PDF in the media viewer shows all its pages on iPhone and iPad.** The viewer showed a PDF in
+  an `<iframe>`, which WebKit on iOS and iPadOS (Safari, and every other browser there) draws as a
+  picture of the first page: no scrolling and no second page. It is now an `<object>`, which those
+  browsers scroll through like a desktop browser does. A browser with no PDF viewer gets a note and
+  an "Open PDF" link in its place.
+
 ## 3.11.0 - 2026-12-06
 
 No migration. On upgrade: update `phoenix_kit_emails` to 0.10.2 or later together with this

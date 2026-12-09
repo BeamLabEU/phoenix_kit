@@ -457,19 +457,46 @@
                 {gettext("Your browser does not support the video tag.")}
               </video>
             <% f.mime_type == "application/pdf" -> %>
-              <%!-- No `sandbox` here: Chrome refuses to run its built-in PDF
-               viewer inside any sandboxed frame (no token set re-enables it) and
-               shows an error page instead. The file route serves the original
-               with its stored type and nosniff, and HTML/SVG never inline, so
-               non-PDF bytes end in a viewer error, not in a page. Trade-off, as
-               with opening the file URL directly: a link inside the PDF can
-               navigate the top page. --%>
-              <iframe
+              <%!-- An <object>, not an <iframe>: WebKit on iOS and iPadOS
+               (Safari, and every other browser there) draws a PDF in a frame as
+               a picture of its first page — no scrolling, no second page — but
+               shows the whole document, scrollable, in an <object> or <embed>.
+               Desktop browsers put their PDF viewer in either. Checked on an
+               iPad with a bare test page, 2026-12-08; `#page=`, viewer
+               parameters and a linearized file made no difference to the frame.
+
+               An <object> cannot be sandboxed, which is as it has to be: Chrome
+               refuses to run its built-in PDF viewer inside any sandboxed frame.
+               The file route serves the original with its stored type and
+               nosniff, and HTML/SVG never inline, so non-PDF bytes end in a
+               viewer error, not in a page. Trade-off, as with opening the file
+               URL directly: a link inside the PDF can navigate the top page.
+
+               What is inside the element is what a browser with no PDF viewer
+               shows in its place. --%>
+              <object
                 id={viewer_dom_id(assigns, "pk-pdf-" <> f.file_uuid)}
-                src={f.urls["original"]}
-                class="w-full h-full rounded border-0 lg:portrait:[[data-size-key]_&]:pr-1.5"
+                data={f.urls["original"]}
+                type="application/pdf"
+                class="block w-full h-full rounded border-0 lg:portrait:[[data-size-key]_&]:pr-1.5"
                 title={f.filename}
-              ></iframe>
+              >
+                <div class="flex h-full w-full flex-col items-center justify-center gap-4 p-6 text-center">
+                  <.icon name="hero-document-text" class="w-24 h-24 text-base-content/40" />
+                  <p class="max-w-sm text-sm text-base-content/70">
+                    {gettext("This browser cannot show the PDF here.")}
+                  </p>
+                  <a
+                    href={f.urls["original"]}
+                    target="_blank"
+                    rel="noopener"
+                    class="btn btn-primary"
+                  >
+                    <.icon name="hero-arrow-top-right-on-square" class="w-4 h-4" />
+                    {gettext("Open PDF")}
+                  </a>
+                </div>
+              </object>
             <% audio?(f) -> %>
               <%!-- WaveformPlayer lazy-loads WaveSurfer (only when an audio file is
                open) and renders an interactive waveform driven by a single

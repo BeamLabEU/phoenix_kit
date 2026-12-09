@@ -111,15 +111,28 @@ defmodule PhoenixKitWeb.Components.MediaCanvasViewerTest do
       end)
     end
 
-    test "pdf iframe is not sandboxed" do
+    # iOS and iPadOS WebKit draws a PDF in an <iframe> as a picture of its
+    # first page, and the whole document in an <object>.
+    test "a pdf is shown in an <object>, which every browser scrolls" do
       html =
         pdf_assigns() |> MediaCanvasViewer.render() |> Phoenix.LiveViewTest.rendered_to_string()
 
-      assert [iframe] = Regex.run(~r/<iframe[^>]*id="pk-pdf-#{@file_uuid}"[^>]*>/, html),
-             "no PDF iframe rendered"
+      assert [object] = Regex.run(~r/<object[^>]*id="pk-pdf-#{@file_uuid}"[^>]*>/, html),
+             "no PDF object rendered"
 
-      assert iframe =~ ~s(src="/file/x/original/y")
-      refute iframe =~ "sandbox"
+      assert object =~ ~s(data="/file/x/original/y")
+      assert object =~ ~s(type="application/pdf")
+      refute html =~ "<iframe", "a framed PDF is one page on an iPad"
+      refute html =~ "sandbox"
+    end
+
+    test "a browser with no pdf viewer gets a link that opens the file" do
+      html =
+        pdf_assigns() |> MediaCanvasViewer.render() |> Phoenix.LiveViewTest.rendered_to_string()
+
+      assert [inside] = Regex.run(~r/<object[^>]*id="pk-pdf-#{@file_uuid}".*?<\/object>/s, html)
+      assert inside =~ ~r/<a href="\/file\/x\/original\/y" target="_blank" rel="noopener"/
+      assert inside =~ "Open PDF"
     end
   end
 
