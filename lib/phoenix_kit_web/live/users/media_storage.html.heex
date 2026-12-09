@@ -300,6 +300,15 @@
             </div>
           </div>
 
+          <div
+            :if={@poppler_missing?}
+            id="poppler-missing"
+            class="alert alert-warning text-sm mb-2"
+          >
+            <.icon name="hero-exclamation-triangle" class="w-5 h-5 shrink-0" />
+            <span>{poppler_hint()}</span>
+          </div>
+
           <div class="overflow-x-auto">
             <table class="table table-sm">
               <thead>

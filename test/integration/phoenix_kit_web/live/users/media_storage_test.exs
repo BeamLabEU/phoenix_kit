@@ -9,6 +9,7 @@ defmodule PhoenixKitWeb.Live.Users.MediaStorageTest do
   alias PhoenixKit.Modules.Storage
   alias PhoenixKit.Modules.Storage.File, as: StorageFile
   alias PhoenixKit.Modules.Storage.Libraries
+  alias PhoenixKit.System.Dependencies
   alias PhoenixKit.Utils.Routes
 
   setup %{conn: conn} do
@@ -54,6 +55,42 @@ defmodule PhoenixKitWeb.Live.Users.MediaStorageTest do
     })
 
     file
+  end
+
+  defp pdf!(user) do
+    image!(user,
+      original_file_name: "manual.pdf",
+      file_name: "manual.pdf",
+      mime_type: "application/pdf",
+      file_type: "document",
+      ext: "pdf",
+      width: nil,
+      height: nil
+    )
+  end
+
+  # Poppler is found through PATH, so the host's real state is replaced by a
+  # PATH that holds either nothing or a `pdftoppm` that answers `-v`. The
+  # dependency check caches its answer, so the cache is emptied on both sides.
+  defp with_poppler(state) when state in [:missing, :present] do
+    dir = Path.join(System.tmp_dir!(), "pk_poppler_#{System.unique_integer([:positive])}")
+    File.mkdir_p!(dir)
+
+    if state == :present do
+      script = Path.join(dir, "pdftoppm")
+      File.write!(script, "#!/bin/sh\necho 'pdftoppm version 24.02.0'\n")
+      File.chmod!(script, 0o755)
+    end
+
+    path = System.get_env("PATH")
+    System.put_env("PATH", dir)
+    Dependencies.clear_cache()
+
+    on_exit(fn ->
+      System.put_env("PATH", path)
+      Dependencies.clear_cache()
+      File.rm_rf(dir)
+    end)
   end
 
   defp storage_path(file), do: Routes.path("/admin/media/#{file.uuid}/storage")
@@ -227,6 +264,63 @@ defmodule PhoenixKitWeb.Live.Users.MediaStorageTest do
 
       # Within a group the problem comes before what is fine.
       assert [%{result: {:mismatch, _, _}}, %{result: :ok}] = hd(groups).rows
+    end
+  end
+
+  describe "PDF previews without Poppler" do
+    test "a PDF warns that its previews need Poppler when the host lacks it", %{
+      conn: conn,
+      user: user
+    } do
+      with_poppler(:missing)
+      {:ok, view, _html} = live(conn, storage_path(pdf!(user)))
+
+      assert has_element?(view, "#poppler-missing", "pdftoppm")
+      assert has_element?(view, "#poppler-missing", "poppler-utils")
+    end
+
+    test "a PDF shows no warning when Poppler is installed", %{conn: conn, user: user} do
+      with_poppler(:present)
+      {:ok, view, _html} = live(conn, storage_path(pdf!(user)))
+
+      refute has_element?(view, "#poppler-missing")
+    end
+
+    test "an image shows no warning, whether or not Poppler is installed", %{
+      conn: conn,
+      user: user
+    } do
+      with_poppler(:missing)
+      {:ok, view, _html} = live(conn, storage_path(image!(user)))
+
+      refute has_element?(view, "#poppler-missing")
+    end
+
+    test "Regenerate on a PDF without Poppler says Poppler is the reason", %{
+      conn: conn,
+      user: user
+    } do
+      with_poppler(:missing)
+      {:ok, view, _html} = live(conn, storage_path(pdf!(user)))
+
+      view |> element("button[phx-click=regenerate_all]") |> render_click()
+      render_async(view, 10_000)
+
+      assert has_element?(view, "#flash-error", "Poppler")
+      refute has_element?(view, "#flash-error", "could not be regenerated")
+    end
+
+    test "Regenerate on an image that fails keeps the generic message", %{
+      conn: conn,
+      user: user
+    } do
+      with_poppler(:missing)
+      {:ok, view, _html} = live(conn, storage_path(image!(user)))
+
+      view |> element("button[phx-click=regenerate_all]") |> render_click()
+      render_async(view, 10_000)
+
+      assert has_element?(view, "#flash-error", "could not be regenerated")
     end
   end
 

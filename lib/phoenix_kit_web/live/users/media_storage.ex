@@ -37,6 +37,7 @@ defmodule PhoenixKitWeb.Live.Users.MediaStorage do
   alias PhoenixKit.Modules.Storage.VariantGenerator
   alias PhoenixKit.Modules.Storage.VariantSets
   alias PhoenixKit.Settings
+  alias PhoenixKit.System.Dependencies
   alias PhoenixKit.Users.Auth.Scope
   alias PhoenixKit.Users.Auth.User
   alias PhoenixKit.Utils.Date, as: UtilsDate
@@ -117,6 +118,7 @@ defmodule PhoenixKitWeb.Live.Users.MediaStorage do
       rows: [],
       repair_log: nil,
       problems: [],
+      poppler_missing?: false,
       backup: nil,
       can_manage: false,
       header_title: gettext("Storage"),
@@ -135,6 +137,7 @@ defmodule PhoenixKitWeb.Live.Users.MediaStorage do
     |> assign(:file, file)
     |> assign(:rows, rows)
     |> assign(:problems, FileReport.problems(rows))
+    |> assign(:poppler_missing?, poppler_missing?(file))
     |> assign(:uploader, uploader_name(file.user_uuid))
     |> assign(:repair_log, RepairLog.list(file_uuid: file.uuid, per_page: 10))
     |> assign(:placement, placement(file, rows))
@@ -382,6 +385,10 @@ defmodule PhoenixKitWeb.Live.Users.MediaStorage do
   defp handle_storage_event("regenerate_all", _params, socket) do
     file = socket.assigns.file
 
+    # Poppler may have been installed since the last (cached) check, which is
+    # what this press is for.
+    if pdf?(file), do: Dependencies.clear_cache()
+
     {:noreply,
      socket
      |> assign(:working, :regenerate)
@@ -481,7 +488,7 @@ defmodule PhoenixKitWeb.Live.Users.MediaStorage do
            )}
 
         _ ->
-          {:error, gettext("The renditions could not be regenerated.")}
+          {:error, regenerate_error(socket.assigns.file)}
       end
 
     {:noreply, finish(socket, flash)}
@@ -494,6 +501,27 @@ defmodule PhoenixKitWeb.Live.Users.MediaStorage do
      socket
      |> assign(:working, nil)
      |> put_flash(:error, gettext("That did not finish. Try again."))}
+  end
+
+  # The generator only reports that every size failed, not why. A PDF's sizes
+  # all fail the same way when Poppler is missing, so that is checked here.
+  defp regenerate_error(file) do
+    if poppler_missing?(file),
+      do: poppler_hint(),
+      else: gettext("The renditions could not be regenerated.")
+  end
+
+  # PDF previews are drawn by Poppler's `pdftoppm`; without it no size is made.
+  defp poppler_missing?(file),
+    do: pdf?(file) and match?({:error, _}, Dependencies.check_poppler_cached())
+
+  defp pdf?(file), do: file.mime_type == "application/pdf"
+
+  @doc false
+  def poppler_hint do
+    gettext(
+      "PDF previews need Poppler (pdftoppm) on the server. Install it (Debian/Ubuntu: poppler-utils), then press Regenerate all."
+    )
   end
 
   defp finish(socket, {kind, message}) do
