@@ -6,8 +6,10 @@ and its header bar draws one breadcrumb:
     Project · Admin Panel / page_section / crumb / crumb / page_title · page_subtitle
 
 The bar owns the separators, the truncation on narrow screens (the trail
-drops from the left, the last crumb and the title survive), the ▾ switchers
-and the toolbar. A page only says *where it is*, through four assigns:
+drops from the left, the last crumb and the title survive; below `sm` the
+crumbs give way altogether so the title can take two lines, and the logo
+becomes the link to the nearest crumb that has one), the ▾ switchers and the
+toolbar. A page only says *where it is*, through four assigns:
 
 | Assign | What it is | Example |
 |---|---|---|
