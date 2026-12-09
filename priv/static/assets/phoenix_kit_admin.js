@@ -10858,13 +10858,25 @@
     return sleep(delay);
   };
 
+  // LiveView 1.2.10+ calls back when it cancels an entry (a reload, a
+  // navigation, `cancel_upload`). 1.1.x has no `onCancel` and only answers
+  // `isCancelled()`, so there the job asks before every request instead.
+  ChunkJob.prototype.cancelledByLiveView = function() {
+    var entry = this.entry;
+    return typeof entry.onCancel !== "function" &&
+      typeof entry.isCancelled === "function" && entry.isCancelled() === true;
+  };
+
   ChunkJob.prototype.run = async function() {
     var self = this;
-    this.entry.onCancel(function() { self.stop(); });
+    if (typeof this.entry.onCancel === "function") {
+      this.entry.onCancel(function() { self.stop(); });
+    }
     var finished = false;
 
     while (!this.stopped) {
       await this.gate();
+      if (this.cancelledByLiveView()) this.stop();
       if (this.stopped) break;
       try {
         if (!this.synced) {
