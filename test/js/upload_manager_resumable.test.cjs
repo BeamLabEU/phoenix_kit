@@ -406,6 +406,97 @@ test("LiveView cancelling the entry stops the job but leaves the partial file", 
   assert.notStrictEqual(server.deleted, true, "a reload or navigation must not throw the bytes away");
 });
 
+// LiveView 1.1.x (which the package still accepts) has no `UploadEntry#onCancel`;
+// it came in 1.2.10. Calling it threw inside the async `run`, so the job sent no
+// request and the file sat at 0% for good. A 1.1 entry says it was cancelled only
+// through `isCancelled()`.
+function makeLegacyEntry(bytes, server) {
+  const entry = makeEntry(bytes, server);
+  delete entry.onCancel;
+  entry.cancelled = false;
+  entry.isCancelled = function() { return this.cancelled; };
+  return entry;
+}
+
+test("LiveView 1.1 (no onCancel): the file is still sent, whole", async () => {
+  const data = bytes(200000);
+  const server = makeServer(data.length);
+  const { ChunkJob } = setup(server);
+  const entry = makeLegacyEntry(data, server);
+  await new ChunkJob(entry).run();
+
+  assert.ok(server.body.equals(data), "every byte arrived, in order");
+  assert.strictEqual(entry.pct[entry.pct.length - 1], 100);
+  assert.strictEqual(entry.err, null);
+});
+
+test("LiveView 1.1 (no onCancel): a cancelled entry stops the job but leaves the partial file", async () => {
+  const data = bytes(262144);
+  const server = makeServer(data.length);
+  const { ChunkJob, chunked } = setup(server);
+  const entry = makeLegacyEntry(data, server);
+  const running = new ChunkJob(entry).run();
+  await until(() => server.held >= 65536);
+
+  entry.cancelled = true;
+  await running;
+  assert.ok(server.held < data.length, "no more is sent");
+  assert.ok(!entry.pct.includes(100));
+  assert.notStrictEqual(server.deleted, true, "a reload or navigation must not throw the bytes away");
+  assert.strictEqual(chunked.info(entry.ref), null, "the job let go of the entry");
+});
+
+test("LiveView 1.1 (no onCancel): a chunk that lands after the cancel reports no progress", async () => {
+  const data = bytes(262144);
+  const server = makeServer(data.length);
+  const { ChunkJob } = setup(server);
+  const entry = makeLegacyEntry(data, server);
+  const job = new ChunkJob(entry);
+  const running = job.run();
+  await until(() => server.held >= 65536);
+
+  let release;
+  server.hold = new Promise((r) => (release = r));
+  await until(() => job.xhr && job.xhr.method === "PATCH");
+  entry.cancelled = true;
+  const reportsAtCancel = entry.pct.length;
+  release();
+  await running;
+
+  assert.strictEqual(entry.pct.length, reportsAtCancel, "LiveView hears nothing more about a cancelled entry");
+  assert.ok(server.held < data.length, "and no further chunk is sent");
+});
+
+test("LiveView 1.1 (no onCancel): a paused job that LiveView cancels lets go too", async () => {
+  const data = bytes(262144);
+  const server = makeServer(data.length);
+  const { ChunkJob, chunked } = setup(server);
+  const entry = makeLegacyEntry(data, server);
+  const job = new ChunkJob(entry);
+  const running = job.run();
+  await until(() => server.held >= 65536);
+  job.pause();
+  await until(() => job.status === "paused" && job.waiters.length === 1);
+
+  entry.cancelled = true;
+  await running;
+  assert.strictEqual(chunked.info(entry.ref), null, "the job let go of the entry");
+  assert.notStrictEqual(server.deleted, true, "the partial file stays");
+  assert.ok(!entry.pct.includes(100));
+});
+
+test("LiveView 1.2 (onCancel): isCancelled is not asked; only the callback cancels", async () => {
+  const data = bytes(200000);
+  const server = makeServer(data.length);
+  const { ChunkJob } = setup(server);
+  const entry = makeEntry(data, server);
+  entry.isCancelled = () => { throw new Error("asked isCancelled"); };
+  await new ChunkJob(entry).run();
+
+  assert.ok(server.body.equals(data), "every byte arrived");
+  assert.strictEqual(entry.pct[entry.pct.length - 1], 100);
+});
+
 test("the manager can ask how a job is doing", async () => {
   const data = bytes(262144);
   const server = makeServer(data.length, { held: 65536 });
