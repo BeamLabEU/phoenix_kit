@@ -161,6 +161,12 @@ defmodule PhoenixKit.Notifications.Channel do
   offered and the longest each part may be. Optional — a channel without it
   has no editable wording and no tab on the Messages page. A spec that does not
   have this shape counts as none.
+
+  Saving is the page's; sending stays the channel's. In `c:deliver/2` it reads
+  the saved wording with
+  `PhoenixKit.Notifications.Messages.for_message(envelope.type_key, key(), envelope.content_locale)`
+  — only the parts someone changed, so it lays them over its own
+  `c:message_defaults/1`.
   """
   @callback message_spec() :: message_spec()
 

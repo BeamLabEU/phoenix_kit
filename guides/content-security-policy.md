@@ -242,7 +242,8 @@ A policy that starts from `default-src 'self'` also has to allow what these feat
 | LiveView's socket | `connect-src 'self'` covers `wss:` of the same origin in current browsers; older ones need the `wss://` origin spelled out |
 | Cloudflare Turnstile on the public auth forms | `script-src` and `frame-src https://challenges.cloudflare.com` |
 | Upload previews, the image editor, avatars cropped in the browser | `img-src 'self' blob: data:` (and `media-src blob:` for recorded audio) |
-| Files served straight from a bucket or CDN | that origin in `img-src` / `media-src` |
+| PDFs in the media viewer and the preview card (an `<object>`, so iPhone and iPad show every page) | `object-src 'self'`, which `default-src 'self'` covers; a policy with `object-src 'none'` leaves only the "Open" link |
+| Files served straight from a bucket or CDN | that origin in `img-src` / `media-src` (and `object-src` for PDFs) |
 | Gravatar avatars | `img-src https://www.gravatar.com` |
 | The OAuth consent form, which answers with a redirect to the client | the clients' redirect origins in `form-action`, or no `form-action` |
 

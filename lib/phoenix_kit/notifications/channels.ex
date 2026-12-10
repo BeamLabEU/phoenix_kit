@@ -11,9 +11,11 @@ defmodule PhoenixKit.Notifications.Channels do
 
   `shown/0` is `list/0` narrowed the way `PhoenixKit.Notifications.Types.shown/0`
   narrows types: core's channels and those of the modules that are **enabled**.
-  Routing and delivery work off `list/0` (a disabled module's channel stops
-  itself through `configured?/2`); what a person is shown — the settings
-  matrix, the Messages page — works off `shown/0`.
+  What a person is shown — the settings matrix, the Messages page — works off
+  `shown/0`, and so does what is sent: routing (`target?/3`), the delivery
+  worker and the digest sweep never send through the channel of a disabled
+  module. Hidden from the person, it would otherwise keep sending where they
+  can no longer switch it off.
 
   Every entry is a module implementing `PhoenixKit.Notifications.Channel`.
 
@@ -161,18 +163,19 @@ defmodule PhoenixKit.Notifications.Channels do
   Oban retries it, so a failure of the moment loses nothing, while the
   recipient's in-app row and other channels are not lost to it. By design, an
   enabled channel that fails every time costs `max_attempts` failed jobs per
-  delivery. The channel of a disabled module that fails is dropped. A module's
-  channel that does not have `configured?/2` at all is not set up for anyone:
-  it is not a target.
+  delivery. The channel of a disabled module is never a target, and is not
+  asked. A module's channel that does not have `configured?/2` at all is not
+  set up for anyone: it is not a target.
   """
   @spec target?(module(), String.t() | nil, map()) :: boolean()
   def target?(channel, user_uuid, config) when channel in @core_channels,
     do: if(channel.configured?(user_uuid, config), do: true, else: false)
 
   def target?(channel, user_uuid, config) do
-    if Code.ensure_loaded?(channel) and function_exported?(channel, :configured?, 2) do
+    if Code.ensure_loaded?(channel) and function_exported?(channel, :configured?, 2) and
+         channel in shown() do
       case call(channel, :configured?, [user_uuid, config], :failed) do
-        :failed -> channel in shown()
+        :failed -> true
         configured -> if configured, do: true, else: false
       end
     else

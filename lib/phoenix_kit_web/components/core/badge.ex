@@ -209,7 +209,9 @@ defmodule PhoenixKitWeb.Components.Core.Badge do
     status name. `nil` (default) derives it from `status` ("in_review" →
     "In review")
   - `color` - A daisyUI badge colour class (`"badge-info"`, `"badge-soft badge-primary"`)
-    used instead of the colour mapped from `status`. For statuses defined by
+    used instead of the colour mapped from `status`. A bare colour name
+    (`"info"`, `"primary"`, … as `stat_card`'s `color` takes) is read as its
+    badge class. For statuses defined by
     the host application (a workflow configured in its settings, say) whose
     colours are stored with them: the mapping below cannot know them. `nil`
     (default) or `""` keeps the mapping. The class is the host's own: Tailwind
@@ -275,10 +277,25 @@ defmodule PhoenixKitWeb.Components.Core.Badge do
   defp status_class("error"), do: "badge-error"
   defp status_class(_), do: "badge-ghost"
 
+  # A bare daisyUI colour name, as `stat_card`'s `color` takes it, is its badge
+  # class: `color="info"` would otherwise be a class that colours nothing.
+  # Written out in full for Tailwind.
+  @named_badge_colors %{
+    "neutral" => "badge-neutral",
+    "primary" => "badge-primary",
+    "secondary" => "badge-secondary",
+    "accent" => "badge-accent",
+    "info" => "badge-info",
+    "success" => "badge-success",
+    "warning" => "badge-warning",
+    "error" => "badge-error",
+    "ghost" => "badge-ghost"
+  }
+
   # The caller's own colour class, or the one mapped from the status when it
   # gave none (`""` counts as none: an unset colour often arrives that way).
   defp color_class(color, status) when color in [nil, ""], do: status_class(status)
-  defp color_class(color, _status), do: color
+  defp color_class(color, _status), do: Map.get(@named_badge_colors, color, color)
 
   # Size classes — h-auto allows badge to expand when text wraps on mobile
   defp size_class(:xs), do: "badge-xs h-auto"

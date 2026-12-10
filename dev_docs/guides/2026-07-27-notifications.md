@@ -137,7 +137,10 @@ are computed + enqueued independently, so "Telegram on, inbox off" works with
   `scheduled_at` on every retry, `inserted_at` it never touches — so it is the
   same on every retry).
   Optional `message_spec/0`, `message_defaults/1`, `message_preview/3` and
-  `message_note/2` make the channel's wording editable on the Messages page;
+  `message_note/2` make the channel's wording editable on the Messages page
+  (at send time the channel reads what was saved with
+  `Messages.for_message(envelope.type_key, key(), envelope.content_locale)`,
+  the parts changed, part by part, over its own `message_defaults/1`);
   the last two run in the page's process on every change, with untrusted text
   that may exceed the limits, so they must be fast and side-effect free (the
   sample envelope has `recipient_uuid: nil` and `type_key: nil`).
@@ -145,7 +148,10 @@ are computed + enqueued independently, so "Telegram on, inbox off" works with
   only `{:error, {:permanent, _}}` from `deliver/2` stops a channel.
 - **`Channels`** registry: core `[Email, Telegram, Push]` + modules' optional
   `notification_channels/0` (same merge as `Types`); `list/0` counts every
-  module, `shown/0` only enabled ones (settings matrix, Messages page). Calls
+  module, `shown/0` only enabled ones (settings matrix, Messages page, and
+  what is sent: routing, the delivery worker and the digest never use the
+  channel of a disabled module, which its user could no longer see or switch
+  off). Calls
   into a channel for display go through `Channels.label/1`, `configured?/3`, …
   which never raise (a failure logs a warning and answers false/nil); routing
   keeps a failing channel of an enabled module as a target, and the delivery

@@ -84,7 +84,8 @@ defmodule PhoenixKit.Notifications.DigestWorker do
     do: digest_inapp(user, config, cadence, since)
 
   defp digest_config(channel_key, config, user, cadence, since, window) do
-    channel = Channels.get(channel_key)
+    # Among the shown channels only: a disabled module sends nothing.
+    channel = Channels.get_shown(channel_key)
 
     if deliverable_channel?(channel, config, user.uuid) do
       for type_key <- cadenced_types(config, cadence) do

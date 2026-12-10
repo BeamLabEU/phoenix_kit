@@ -14,6 +14,7 @@ defmodule PhoenixKit.Integration.Notifications.ConfiguredFailureTest do
   alias PhoenixKit.Notifications.Channels
   alias PhoenixKit.Notifications.DeliveryWorker
   alias PhoenixKit.Notifications.DigestWorker
+  alias PhoenixKit.Notifications.Routing
   alias PhoenixKit.Settings
   alias PhoenixKit.Test.ChannelsModule
   alias PhoenixKit.Test.DeliverRaisingChannel
@@ -101,6 +102,10 @@ defmodule PhoenixKit.Integration.Notifications.ConfiguredFailureTest do
   end
 
   defp run_digest do
+    # Logging the activity already routed it through the failing channel, and
+    # that warning took the minute's slot: the digest's own would be throttled.
+    Channels.reset_warnings()
+
     capture_log(fn ->
       assert :ok =
                DigestWorker.perform(%Oban.Job{
@@ -145,5 +150,63 @@ defmodule PhoenixKit.Integration.Notifications.ConfiguredFailureTest do
     assert log =~ "DeliverRaisingChannel failed to deliver a digest to #{user.uuid}"
     assert_received {:spec_delivered, %{recipient_uuid: recipient}}
     assert recipient == user.uuid
+  end
+
+  defp channels_routed(user) do
+    user
+    |> Routing.targets_for_type("comments.replies")
+    |> Enum.map(&elem(&1, 0))
+  end
+
+  describe "the channel of a disabled module" do
+    # The settings no longer show it, so its user could not switch it off.
+    setup do
+      Application.put_env(:phoenix_kit, :test_channels_module,
+        enabled: false,
+        channels: [SpecChannel]
+      )
+
+      :ok
+    end
+
+    test "is not routed to" do
+      user = routed_user(["spec"], "immediate")
+
+      refute SpecChannel in channels_routed(user)
+
+      Application.put_env(:phoenix_kit, :test_channels_module, channels: [SpecChannel])
+      assert SpecChannel in channels_routed(user)
+    end
+
+    test "gets no digest" do
+      user = routed_user(["spec"], "hourly")
+      reply_entry(user)
+
+      run_digest()
+
+      refute_received {:spec_delivered, _}
+    end
+
+    test "a delivery job queued before the module was switched off is discarded" do
+      user = routed_user(["spec"], "immediate")
+      entry = reply_entry(user)
+
+      changeset =
+        DeliveryWorker.build(%{
+          "activity_uuid" => entry.uuid,
+          "recipient_uuid" => user.uuid,
+          "type_key" => "comments.replies",
+          "channel" => "spec"
+        })
+
+      job = %Oban.Job{args: Ecto.Changeset.get_field(changeset, :args)}
+
+      assert :ok = DeliveryWorker.perform(job)
+      refute_received {:spec_delivered, _}
+
+      Application.put_env(:phoenix_kit, :test_channels_module, channels: [SpecChannel])
+      assert :ok = DeliveryWorker.perform(job)
+      assert_received {:spec_delivered, _}
+    end
   end
 end

@@ -9,6 +9,7 @@ defmodule PhoenixKit.Integration.Notifications.MessagesChannelSpecTest do
   use PhoenixKit.DataCase, async: false
 
   alias PhoenixKit.ModuleRegistry
+  alias PhoenixKit.Notifications.Channels
   alias PhoenixKit.Notifications.Messages
   alias PhoenixKit.Test.ChannelsModule
   alias PhoenixKit.Test.RaisingChannel
@@ -17,7 +18,7 @@ defmodule PhoenixKit.Integration.Notifications.MessagesChannelSpecTest do
   alias PhoenixKit.Users.Auth.User
 
   setup do
-    PhoenixKit.Notifications.Channels.reset_warnings()
+    Channels.reset_warnings()
     ModuleRegistry.register(ChannelsModule)
 
     Application.put_env(:phoenix_kit, :test_channels_module,

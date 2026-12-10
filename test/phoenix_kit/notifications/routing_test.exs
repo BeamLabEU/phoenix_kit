@@ -5,6 +5,7 @@ defmodule PhoenixKit.Notifications.RoutingTest do
 
   alias PhoenixKit.ModuleRegistry
   alias PhoenixKit.Notifications
+  alias PhoenixKit.Notifications.Channels
   alias PhoenixKit.Notifications.Routing
   alias PhoenixKit.Settings
   alias PhoenixKit.Test.ChannelsModule
@@ -34,7 +35,7 @@ defmodule PhoenixKit.Notifications.RoutingTest do
   end
 
   setup do
-    PhoenixKit.Notifications.Channels.reset_warnings()
+    Channels.reset_warnings()
     :ok
   end
 

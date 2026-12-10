@@ -60,6 +60,14 @@ defmodule PhoenixKitWeb.Components.Core.BadgeTest do
              ) =~ ~s(class="badge badge-soft badge-primary badge-sm h-auto ")
     end
 
+    test "a bare colour name is read as its badge class, as stat_card's color takes it" do
+      assert render_component(&Badge.status_badge/1, status: "active", color: "info") =~
+               ~s(class="badge badge-info badge-sm h-auto ")
+
+      assert render_component(&Badge.status_badge/1, status: "active", color: "neutral") =~
+               ~s(class="badge badge-neutral badge-sm h-auto ")
+    end
+
     test "every size: the default class list is the one before `wrap`, and wrap false swaps h-auto for nowrap" do
       for size <- [:xs, :sm, :md, :lg] do
         assert render_component(&Badge.status_badge/1, status: "in_progress", size: size) =~

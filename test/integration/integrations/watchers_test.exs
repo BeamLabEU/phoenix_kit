@@ -15,7 +15,6 @@ defmodule PhoenixKit.Integration.Integrations.WatchersTest do
   alias PhoenixKit.Integrations.Watchers
   alias PhoenixKit.ModuleRegistry
   alias PhoenixKit.Notifications
-  alias PhoenixKit.Notifications.ChannelConfig
   alias PhoenixKit.Notifications.Prefs
   alias PhoenixKit.Settings
   alias PhoenixKit.Settings.History
@@ -29,18 +28,22 @@ defmodule PhoenixKit.Integration.Integrations.WatchersTest do
   @stub __MODULE__.TokenEndpoint
   @api_url "https://api.example.com/files"
 
-  # A delivery channel whose first question exits, whoever it is about, as a
-  # call to a dead process would; `Notifications.create/1` does not rescue that.
-  # A module of its own contributes it.
+  # A delivery channel of a module whose key, once armed, exits on the next ask,
+  # as a call to a dead process would. The channel registry rescues a raise
+  # there, not an exit, and neither does `Notifications.create/1`, so the
+  # telling that walks the registry first fails before its row is written.
+  # (Its `configured?/2` cannot be the trigger: routing asks a module's channel
+  # through `Channels.target?/3`, which survives an exit.)
   defmodule DeadChannel do
-    def key, do: "dead_channel"
-
-    def configured?(_user_uuid, _config) do
-      if Process.put(__MODULE__, :asked), do: false, else: exit(:noproc)
+    def key do
+      if Process.delete(__MODULE__) == :armed, do: exit(:noproc), else: "dead_channel"
     end
+
+    def configured?(_user_uuid, _config), do: false
   end
 
   defmodule DeadChannelModule do
+    def enabled?, do: true
     def notification_channels, do: [DeadChannel]
   end
 
@@ -66,6 +69,18 @@ defmodule PhoenixKit.Integration.Integrations.WatchersTest do
         email: "watcher_#{unique}@example.com",
         password: "TestPassword123!"
       })
+
+    Repo.get!(Auth.User, user.uuid)
+  end
+
+  # Someone who may be chosen and is told: an Admin, with `integrations_system`
+  # granted to Admin. A chosen person without it is passed over.
+  defp watcher do
+    user = user()
+    {:ok, _} = Roles.assign_role(user, "Admin")
+
+    {:ok, _} =
+      Permissions.grant_permission(Roles.get_role_by_name("Admin").uuid, "integrations_system")
 
     Repo.get!(Auth.User, user.uuid)
   end
@@ -123,17 +138,10 @@ defmodule PhoenixKit.Integration.Integrations.WatchersTest do
   end
 
   # Of these watchers, whichever is told first cannot be: no order is assumed.
-  defp first_telling_fails(users) do
+  defp first_telling_fails(_users) do
     :ok = ModuleRegistry.register(DeadChannelModule)
     on_exit(fn -> ModuleRegistry.unregister(DeadChannelModule) end)
-
-    for user <- users do
-      {:ok, _} =
-        ChannelConfig.put(user, DeadChannel.key(), %{
-          "enabled" => true,
-          "types" => %{"integrations" => true}
-        })
-    end
+    Process.put(DeadChannel, :armed)
   end
 
   defp notice_counts(users), do: users |> Enum.map(&length(notices(&1))) |> Enum.sort()
@@ -567,7 +575,7 @@ defmodule PhoenixKit.Integration.Integrations.WatchersTest do
     end
 
     test "while every watcher has this kind switched off", %{uuid: uuid} do
-      watcher = user()
+      watcher = watcher()
       {:ok, muted} = Prefs.update(watcher, %{"integrations" => false})
       {:ok, _} = Watchers.put([watcher.uuid])
       fail_refresh(uuid)
@@ -605,7 +613,7 @@ defmodule PhoenixKit.Integration.Integrations.WatchersTest do
     end
 
     test "the chosen watchers instead of the Owners", %{owner: owner, uuid: uuid} do
-      watcher = user()
+      watcher = watcher()
       {:ok, _} = Watchers.put([watcher.uuid])
 
       fail_refresh(uuid)
@@ -615,8 +623,8 @@ defmodule PhoenixKit.Integration.Integrations.WatchersTest do
     end
 
     test "a watcher who switched this kind of notification off is skipped", %{uuid: uuid} do
-      muted = user()
-      listening = user()
+      muted = watcher()
+      listening = watcher()
       {:ok, _} = Prefs.update(muted, %{"integrations" => false})
       {:ok, _} = Watchers.put([muted.uuid, listening.uuid])
 
@@ -627,7 +635,7 @@ defmodule PhoenixKit.Integration.Integrations.WatchersTest do
     end
 
     test "the Owners when every chosen watcher is deactivated", %{owner: owner, uuid: uuid} do
-      watcher = user()
+      watcher = watcher()
       {:ok, _} = Watchers.put([watcher.uuid])
       {:ok, _} = Auth.update_user_status(watcher, %{"is_active" => false})
 
@@ -637,8 +645,23 @@ defmodule PhoenixKit.Integration.Integrations.WatchersTest do
       assert notices(watcher) == []
     end
 
+    test "the Owners when the chosen watcher may no longer manage integrations", %{
+      owner: owner,
+      uuid: uuid
+    } do
+      # Chosen while allowed; the notice would link to a page they cannot open.
+      nobody = user()
+      {:ok, _} = Watchers.put([nobody.uuid])
+
+      fail_refresh(uuid)
+
+      assert [_] = notices(owner)
+      assert notices(nobody) == []
+      assert Watchers.chosen_recipients() == []
+    end
+
     test "the others when telling one of them fails", %{uuid: uuid} do
-      watchers = [user(), user(), user()]
+      watchers = [watcher(), watcher(), watcher()]
       {:ok, _} = Watchers.put(Enum.map(watchers, & &1.uuid))
       first_telling_fails(watchers)
 
@@ -659,7 +682,7 @@ defmodule PhoenixKit.Integration.Integrations.WatchersTest do
     end
 
     test "only those who were told are counted", %{uuid: uuid} do
-      watchers = [user(), user(), user()]
+      watchers = [watcher(), watcher(), watcher()]
       {:ok, _} = Watchers.put(Enum.map(watchers, & &1.uuid))
       first_telling_fails(watchers)
 
@@ -669,8 +692,8 @@ defmodule PhoenixKit.Integration.Integrations.WatchersTest do
     end
 
     test "each in their own language", %{uuid: uuid} do
-      english = user()
-      estonian = user()
+      english = watcher()
+      estonian = watcher()
       {:ok, estonian} = Auth.update_user_locale_preference(estonian, "et")
       {:ok, _} = Watchers.put([english.uuid, estonian.uuid])
 

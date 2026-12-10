@@ -91,12 +91,36 @@ defmodule PhoenixKit.Integrations.Watchers do
     end)
   end
 
-  @doc "The users who are told: the active chosen watchers, else every active Owner."
+  @doc "The users who are told: `chosen_recipients/0`, else every active Owner."
   @spec recipients() :: [Auth.User.t()]
   def recipients do
-    case chosen() |> Auth.get_users_by_uuids() |> Enum.filter(& &1.is_active) do
+    case chosen_recipients() do
       [] -> Enum.filter(owners(), & &1.is_active)
       users -> users
+    end
+  end
+
+  @doc """
+  The chosen watchers who are told: those still active and still an Owner or
+  a holder of `integrations_system`. Someone who lost both since they were
+  chosen could not open the connection the notice links to, so they are
+  passed over as an inactive one is.
+  """
+  @spec chosen_recipients() :: [Auth.User.t()]
+  def chosen_recipients do
+    case chosen() do
+      [] ->
+        []
+
+      chosen ->
+        allowed =
+          MapSet.new(
+            Enum.map(owners(), & &1.uuid) ++ Permissions.users_with_permission(@permission)
+          )
+
+        chosen
+        |> Auth.get_users_by_uuids()
+        |> Enum.filter(&(&1.is_active and MapSet.member?(allowed, &1.uuid)))
     end
   end
 

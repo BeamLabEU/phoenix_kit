@@ -246,7 +246,7 @@ defmodule PhoenixKitWeb.Live.Settings.Integrations do
 
     chosen = Watchers.chosen()
     # As `Watchers.recipients/0` has it: then the Owners are told instead.
-    inactive? = chosen != [] and not Enum.any?(candidates, &(&1.is_active and &1.uuid in chosen))
+    inactive? = chosen != [] and Watchers.chosen_recipients() == []
 
     assign(socket,
       watchers: chosen,

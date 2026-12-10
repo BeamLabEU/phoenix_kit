@@ -164,6 +164,13 @@ defmodule PhoenixKit.Notifications.ChannelsTest do
       capture_log(fn -> refute Channels.target?(RaisingChannel, "u", %{}) end)
     end
 
+    test "the channel of a disabled module is no target, however it answers" do
+      # Hidden from the settings, it could not be switched off there.
+      configure(enabled: false, channels: [SpecChannel])
+
+      refute Channels.target?(SpecChannel, "u", %{})
+    end
+
     test "one that answers is believed" do
       configure(enabled: true, channels: [SpecChannel])
 

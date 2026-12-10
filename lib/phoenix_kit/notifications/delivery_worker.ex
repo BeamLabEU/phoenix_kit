@@ -137,8 +137,10 @@ defmodule PhoenixKit.Notifications.DeliveryWorker do
 
   # --- Loading + rendering ---------------------------------------------------
 
+  # Among the shown channels only: a job queued before the channel's module was
+  # switched off is discarded, not sent.
   defp fetch_channel(key) do
-    case Channels.get(key) do
+    case Channels.get_shown(key) do
       nil -> :error
       mod -> {:ok, mod}
     end
