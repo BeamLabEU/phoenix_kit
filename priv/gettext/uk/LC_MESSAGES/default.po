@@ -848,6 +848,12 @@ msgstr "Налаштувати"
 msgid "Confirm"
 msgstr "Підтвердити"
 
+#: lib/phoenix_kit_web/components/core/confirm_button.ex
+#: lib/phoenix_kit_web/components/core/table_row_menu.ex
+#, elixir-autogen, elixir-format
+msgid "Confirm?"
+msgstr "Підтвердити?"
+
 #: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:794
 #: lib/phoenix_kit_web/live/settings/integrations.ex:66
 #: lib/phoenix_kit_web/live/users/user_details.ex:180

@@ -210,6 +210,9 @@ defmodule PhoenixKitWeb do
       import PhoenixKitWeb.Components.Core.FormActions
       import PhoenixKitWeb.Components.Core.BulkActionsBar
       import PhoenixKitWeb.Components.Core.AdminEditLink
+
+      import PhoenixKitWeb.Components.Core.ConfirmButton,
+        only: [confirm_button: 1, confirm_attrs: 1, confirm_attrs: 2]
     end
   end
 

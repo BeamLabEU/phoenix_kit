@@ -103,13 +103,18 @@ defmodule PhoenixKitWeb.Components.Core.TableRowMenu do
           icon="hero-trash"
           label={gettext("Delete")}
           variant="error"
+          confirm={gettext("Delete this user?")}
         />
       </.table_row_menu>
   """
 
   use Phoenix.Component
+  use Gettext, backend: PhoenixKitWeb.Gettext
 
   import PhoenixKitWeb.Components.Core.Icon, only: [icon: 1]
+
+  alias Phoenix.LiveView.JS
+  alias PhoenixKitWeb.Components.Core.ConfirmButton
 
   # ---------------------------------------------------------------------------
   # table_row_menu — wrapper
@@ -272,9 +277,19 @@ defmodule PhoenixKitWeb.Components.Core.TableRowMenu do
   attr :icon, :string, default: nil
   attr :label, :string, required: true
   attr :variant, :string, default: "default"
+
+  attr :confirm, :string,
+    default: nil,
+    doc: "Ask first, in the kit's own dialog: the question. As `table_row_menu_button/1`'s."
+
   attr :rest, :global, include: ~w(target rel method csrf_token data-confirm)
 
   def table_row_menu_link(assigns) do
+    assigns =
+      assigns
+      |> assign_new(:confirm, fn -> nil end)
+      |> then(&assign(&1, :asks, confirm_rest(Map.put(&1, :two_step, false))))
+
     ~H"""
     <li role="none">
       <.link
@@ -287,6 +302,7 @@ defmodule PhoenixKitWeb.Components.Core.TableRowMenu do
           "hover:bg-base-200 transition-colors cursor-pointer",
           item_color_class(@variant)
         ]}
+        {@asks}
         {@rest}
       >
         <.icon :if={@icon} name={@icon} class="w-4 h-4 shrink-0 opacity-70" />
@@ -309,15 +325,39 @@ defmodule PhoenixKitWeb.Components.Core.TableRowMenu do
   * `label` - Item label text (required)
   * `variant` - Color variant: "default", "primary", "secondary", "info", "success",
     "warning", "error" (optional, default: "default")
-  * `rest` - Additional HTML attributes (phx-click, phx-value-*, data-confirm, etc.)
+  * `confirm` - Ask first, in the kit's own dialog: the question
+    ("Delete this user?"). The dialog's confirm button says `label`, red for
+    `variant="error"`. For an irreversible action. (optional)
+  * `two_step` - Ask by a second click instead: the item turns into a red
+    `confirm_label` ("Confirm?") and fires on the next click. For a
+    reversible one (Move to trash). (optional, default false)
+  * `confirm_label` - What an armed `two_step` item says (optional)
+  * `rest` - Additional HTML attributes (phx-click, phx-value-*, etc.)
+
+  Put a destructive item last, after a `table_row_menu_divider/1`.
   """
   attr :icon, :string, default: nil
   attr :label, :string, required: true
   attr :variant, :string, default: "default"
   attr :disabled, :boolean, default: false
+  attr :confirm, :string, default: nil
+  attr :two_step, :boolean, default: false
+  attr :confirm_label, :string, default: nil
   attr :rest, :global
 
   def table_row_menu_button(assigns) do
+    # `context_menu_button/1` renders through here with its own attrs.
+    assigns =
+      assigns
+      |> assign_new(:confirm, fn -> nil end)
+      |> assign_new(:two_step, fn -> false end)
+      |> assign_new(:confirm_label, fn -> nil end)
+
+    assigns =
+      assigns
+      |> assign(:asks, confirm_rest(assigns))
+      |> assign(:armed_text, assigns.confirm_label || gettext("Confirm?"))
+
     ~H"""
     <li role="none">
       <button
@@ -327,16 +367,44 @@ defmodule PhoenixKitWeb.Components.Core.TableRowMenu do
         class={[
           "flex items-center gap-2 px-3 py-2 rounded-lg text-sm w-full text-left",
           "hover:bg-base-200 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed",
-          item_color_class(@variant)
+          item_color_class(@variant),
+          @two_step &&
+            "group/pk2s data-[pk-armed]:bg-error data-[pk-armed]:text-error-content"
         ]}
+        {@asks}
         {@rest}
       >
         <.icon :if={@icon} name={@icon} class="w-4 h-4 shrink-0 opacity-70" />
-        <span>{@label}</span>
+        <span :if={!@two_step}>{@label}</span>
+        <span :if={@two_step} class="inline-grid">
+          <span class="col-start-1 row-start-1 group-data-[pk-armed]/pk2s:invisible">{@label}</span>
+          <span
+            data-pk-two-step-armed
+            class="col-start-1 row-start-1 invisible group-data-[pk-armed]/pk2s:visible"
+          >
+            {@armed_text}
+          </span>
+        </span>
       </button>
     </li>
     """
   end
+
+  defp confirm_rest(%{two_step: true} = assigns) do
+    %{
+      "data-pk-two-step" => "#{assigns.confirm_label || gettext("Confirm?")} #{assigns.label}",
+      "phx-mounted" => JS.ignore_attributes(["data-pk-armed"])
+    }
+  end
+
+  defp confirm_rest(%{confirm: message} = assigns) when is_binary(message) do
+    ConfirmButton.confirm_attrs(message,
+      label: assigns.label,
+      danger: assigns.variant == "error"
+    )
+  end
+
+  defp confirm_rest(_assigns), do: %{}
 
   # ---------------------------------------------------------------------------
   # table_row_menu_divider — separator
