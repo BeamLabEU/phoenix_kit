@@ -26,6 +26,14 @@ defmodule PhoenixKitWeb.Components.Core.Accordion do
   so the reader stays put. It keys off `class="collapse"` on the `<details>`,
   which this component always emits.
 
+  Closing animates too. daisyUI only animates the opening of a `<details>`:
+  removing `open` drops the content at once (Chrome even keeps it painted over
+  what follows for a moment). `data-pk-animate-close`, which this component
+  emits, has the animated close in `priv/static/assets/phoenix_kit.js` shrink
+  the section to its summary first and remove `open` after (any
+  `<details class="collapse">` can opt in with the attribute). Under
+  `prefers-reduced-motion`, or when `open` is set from code, it closes natively.
+
   ## Look
 
   By default the section is drawn like core's own cards: `bg-base-100` with a
@@ -62,6 +70,7 @@ defmodule PhoenixKitWeb.Components.Core.Accordion do
     <details
       id={@id}
       open={@open}
+      data-pk-animate-close
       data-change-region={@cue && @id}
       phx-mounted={JS.ignore_attributes(cue_owned_attributes(@cue))}
       class={["collapse collapse-arrow border border-base-300 bg-base-100 shadow-sm", @class]}

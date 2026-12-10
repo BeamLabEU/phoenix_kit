@@ -29,4 +29,10 @@ defmodule PhoenixKitWeb.Components.Core.AccordionTest do
     html = render_accordion(class: "bg-base-200 border-0")
     assert html =~ "shadow-sm bg-base-200 border-0\""
   end
+
+  test "opts into the animated close (phoenix_kit.js), keeping `open` client-owned" do
+    html = render_accordion([])
+    assert html =~ ~r/<details[^>]*\sdata-pk-animate-close[\s>]/
+    assert html =~ "ignore_attrs"
+  end
 end
