@@ -112,6 +112,7 @@ defmodule PhoenixKit.Modules.Languages do
   @config_key "languages_config"
   @default_language_no_prefix_key "default_language_no_prefix"
   @enabled_key "languages_enabled"
+  @always_show_region_key "languages_always_show_region"
   @module_name "languages"
 
   # Available languages are sourced from BeamLabCountries.Languages
@@ -903,6 +904,158 @@ defmodule PhoenixKit.Modules.Languages do
     get_enabled_languages()
     |> Enum.map(& &1.code)
   end
+
+  ## --- Display names ---
+
+  @doc """
+  The name to show a person for a language: `"English"` while it is the only
+  enabled variant of its language, `"English (United States)"` once another
+  variant of it (`en-GB`) is enabled too, so the two can be told apart.
+
+  Every menu, switcher and label that shows an enabled language goes through
+  this function (or `native_display_name/2`). A language's own code, its URL
+  segment, `hreflang` and stored values never change. The list of every
+  available language an admin picks from keeps the full name (`lang.name`).
+
+  `lang_or_code` is a `%Language{}`, a map with `:code`/`"code"` and
+  `:name`/`"name"` (`:native`/`"native"`), or a code. A code is looked up among
+  the configured languages, then the predefined ones. A language whose code has
+  no region (`"fr"`, `"ja"`) keeps its name as it is.
+
+  The variants are counted among the enabled languages (a cached settings
+  read, no query); with the multi-language switch off there are none, so the
+  site's one language shows without its region. The `languages_always_show_region`
+  setting (`always_show_region?/0`, Settings → Languages) turns the collapsing off.
+
+  Options:
+
+    * `:native` — the language's name in itself (`"Deutsch"`, `"Deutsch (Österreich)"`)
+      instead of its English one; `native_display_name/2` is the shorthand
+    * `:alongside` — other languages shown in the same list. Their variants
+      count too, so a list holding `en-US` and `en-GB` keeps both regions even
+      when only one of them is enabled
+    * `:always_show_region` — overrides the setting
+
+  ## Examples
+
+      # en-US is the only English enabled
+      iex> PhoenixKit.Modules.Languages.display_name("en-US")
+      "English"
+
+      # en-US and en-GB enabled
+      iex> PhoenixKit.Modules.Languages.display_name("en-US")
+      "English (United States)"
+  """
+  @spec display_name(Language.t() | map() | String.t() | nil, keyword()) :: String.t() | nil
+  def display_name(lang_or_code, opts \\ [])
+
+  def display_name(nil, _opts), do: nil
+
+  def display_name(code, opts) when is_binary(code) do
+    display_name(language_for_display(code), opts)
+  end
+
+  def display_name(lang, opts) when is_map(lang) do
+    code = lang_field(lang, :code)
+    full = full_display_name(lang, code, Keyword.get(opts, :native, false))
+
+    if is_binary(code) and is_binary(full) and collapse_region?(code, opts) do
+      strip_region(full)
+    else
+      full
+    end
+  end
+
+  @doc """
+  The name a language calls itself, by the rule of `display_name/2`:
+  `"Deutsch"` while `de-DE` is the only German enabled,
+  `"Deutsch (Deutschland)"` beside `de-AT`. Falls back to the English name
+  when the language has no known native one. Takes the options of
+  `display_name/2`.
+  """
+  @spec native_display_name(Language.t() | map() | String.t() | nil, keyword()) ::
+          String.t() | nil
+  def native_display_name(lang_or_code, opts \\ []),
+    do: display_name(lang_or_code, Keyword.put(opts, :native, true))
+
+  @doc """
+  Whether language names always carry their region (the
+  `languages_always_show_region` setting, default `false`). Off, the region is
+  shown only when two variants of a language are enabled. A cached read.
+  """
+  @spec always_show_region?() :: boolean()
+  def always_show_region? do
+    Settings.get_boolean_setting(@always_show_region_key, false)
+  end
+
+  @doc """
+  Saves the `languages_always_show_region` setting.
+  """
+  @spec set_always_show_region(boolean()) ::
+          {:ok, PhoenixKit.Settings.Setting.t()} | {:error, Ecto.Changeset.t()}
+  def set_always_show_region(value) when is_boolean(value) do
+    Settings.update_boolean_setting(@always_show_region_key, value)
+  end
+
+  @doc "The storage key of `always_show_region?/0`."
+  @spec always_show_region_key() :: String.t()
+  def always_show_region_key, do: @always_show_region_key
+
+  # The configured entry when there is one (it holds the name the site chose),
+  # else the predefined one, else a bare code.
+  defp language_for_display(code) do
+    Enum.find(get_languages(), &(&1.code == code)) || get_predefined_language(code) ||
+      %{code: code}
+  end
+
+  defp full_display_name(lang, code, native?) do
+    predefined = if is_binary(code), do: get_available_language_by_code(code)
+    name = lang_field(lang, :name) || (predefined && predefined.name) || code
+
+    if native? do
+      lang_field(lang, :native) || (predefined && predefined.native) || name
+    else
+      name
+    end
+  end
+
+  defp collapse_region?(code, opts) do
+    always? = Keyword.get_lazy(opts, :always_show_region, &always_show_region?/0)
+    base = DialectMapper.extract_base(code)
+
+    cond do
+      always? -> false
+      # No region in the code: its name has none to drop.
+      String.downcase(code) == base -> false
+      true -> variants_of(base, [code | List.wrap(Keyword.get(opts, :alongside, []))]) <= 1
+    end
+  end
+
+  # How many distinct codes share `base`: the enabled ones, the language itself
+  # and those listed alongside it.
+  defp variants_of(base, alongside) do
+    (get_enabled_languages() ++ alongside)
+    |> Enum.map(&display_code/1)
+    |> Enum.filter(&(is_binary(&1) and DialectMapper.extract_base(&1) == base))
+    |> Enum.uniq()
+    |> length()
+  end
+
+  defp display_code(code) when is_binary(code), do: code
+  defp display_code(lang) when is_map(lang), do: lang_field(lang, :code)
+  defp display_code(_), do: nil
+
+  # "English (United States)" -> "English", "Deutsch (Österreich)" -> "Deutsch";
+  # full-width brackets too. A name that is all bracket keeps itself.
+  defp strip_region(name) do
+    case name |> String.split(["(", "（"], parts: 2) |> hd() |> String.trim() do
+      "" -> name
+      short -> short
+    end
+  end
+
+  defp lang_field(lang, key) when is_struct(lang), do: Map.get(lang, key)
+  defp lang_field(lang, key), do: Map.get(lang, key) || Map.get(lang, Atom.to_string(key))
 
   @doc """
   Gets enabled language codes for locale-based routing.
