@@ -477,13 +477,13 @@
             </div>
 
             <div class="modal-action">
+              <button type="button" class="btn btn-ghost" phx-click="hide_bank_account_form">
+                {gettext("Cancel")}
+              </button>
               <button type="submit" class="btn btn-primary">
                 {if @editing_bank_account,
                   do: gettext("Save Changes"),
                   else: gettext("Add Account")}
-              </button>
-              <button type="button" class="btn" phx-click="hide_bank_account_form">
-                {gettext("Cancel")}
               </button>
             </div>
           </.form>

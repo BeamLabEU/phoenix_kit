@@ -126,9 +126,6 @@
               phx-key="Escape"
               data-pk-keep-escape
             />
-            <button type="submit" class="btn btn-primary btn-sm" phx-disable-with={gettext("Use")}>
-              {gettext("Use")}
-            </button>
             <button
               type="button"
               id={"#{@id}-id-entry-cancel"}
@@ -136,6 +133,9 @@
               class="btn btn-ghost btn-sm"
             >
               {gettext("Cancel")}
+            </button>
+            <button type="submit" class="btn btn-primary btn-sm" phx-disable-with={gettext("Use")}>
+              {gettext("Use")}
             </button>
           </div>
           <p
