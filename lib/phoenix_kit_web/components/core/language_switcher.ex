@@ -598,7 +598,7 @@ defmodule PhoenixKitWeb.Components.Core.LanguageSwitcher do
         %{
           "base_code" => base,
           "dialect" => dialect,
-          "name" => lang.name || dialect || "Unknown",
+          "name" => Languages.display_name(lang, alongside: languages_config) || "Unknown",
           "flag" => flag
         }
       end)
@@ -725,7 +725,7 @@ defmodule PhoenixKitWeb.Components.Core.LanguageSwitcher do
         %{
           "base_code" => base,
           "dialect" => dialect,
-          "name" => lang.name || dialect || "Unknown",
+          "name" => Languages.display_name(lang, alongside: languages_config) || "Unknown",
           "flag" => flag
         }
       end)
@@ -792,8 +792,9 @@ defmodule PhoenixKitWeb.Components.Core.LanguageSwitcher do
   language, nothing styled.
 
   The data is `PhoenixKit.I18n.language_links/2`
-  (`%{code, locale, base, hreflang, name, native_name, flag, url, current?,
-  primary?}`). Pass it as `links`, or let the component build it from `url`
+  (`%{code, locale, base, hreflang, name, native_name, label, native_label,
+  flag, url, current?, primary?}`; `label`/`native_label` are the names to
+  show, see `PhoenixKit.Modules.Languages.display_name/2`). Pass it as `links`, or let the component build it from `url`
   (the host's URL builder) or `strategy` plus the current page. The kit does
   not guess a host URL: without `links`, `url` or `strategy` it raises. A
   `strategy` rebuilds the current page, so it needs `context` or
@@ -803,7 +804,7 @@ defmodule PhoenixKitWeb.Components.Core.LanguageSwitcher do
       <.language_switcher_items :let={link} url={&localized_product_url(&1, @product)}
         current_locale={@current_locale} class="flex gap-3">
         <a href={link.url} hreflang={link.hreflang} aria-current={link.current? && "true"}>
-          {link.native_name || link.name}
+          {link.native_label}
         </a>
       </.language_switcher_items>
 
@@ -845,7 +846,7 @@ defmodule PhoenixKitWeb.Components.Core.LanguageSwitcher do
               lang={link.hreflang}
               aria-current={if(link.current?, do: "true")}
             >
-              {link.native_name || link.name}
+              {link[:native_label] || link.native_name || link.name}
             </a>
         <% end %>
       <% end %>
@@ -1029,16 +1030,10 @@ defmodule PhoenixKitWeb.Components.Core.LanguageSwitcher do
       # America still gets the country qualifier in both groups).
       continent_groups_data = Languages.get_enabled_languages_by_continent()
 
-      global_counts =
-        continent_groups_data
-        |> Enum.flat_map(fn {_continent, langs} -> langs end)
-        |> Enum.uniq_by(&lang_code_for_counts/1)
-        |> DialectMapper.group_dialects_by_base()
-
       groups =
         continent_groups_data
         |> Enum.map(fn {continent, langs} ->
-          {continent, langs_to_dialect_maps(langs, global_counts)}
+          {continent, langs_to_dialect_maps(langs)}
         end)
         |> Enum.reject(fn {_, langs} -> langs == [] end)
 
@@ -1050,15 +1045,11 @@ defmodule PhoenixKitWeb.Components.Core.LanguageSwitcher do
     _ -> {false, []}
   end
 
-  defp lang_code_for_counts(lang) when is_struct(lang), do: lang.code
-  defp lang_code_for_counts(lang) when is_map(lang), do: lang[:code] || lang["code"]
-  defp lang_code_for_counts(_), do: nil
-
   # Transforms Language structs/maps from grouped continent data into
-  # dialect maps. `counts` is the GLOBAL sibling count across all
-  # enabled languages — never per-continent — so the dedup rule
-  # behaves identically to the flat dropdown.
-  defp langs_to_dialect_maps(langs, counts) do
+  # dialect maps. The names count variants across ALL enabled languages
+  # (`Languages.display_name/2`) — never per continent — so a language
+  # reads the same in every group and in the flat dropdown.
+  defp langs_to_dialect_maps(langs) do
     langs
     |> Enum.map(fn lang ->
       code = if is_struct(lang), do: lang.code, else: lang[:code]
@@ -1068,7 +1059,8 @@ defmodule PhoenixKitWeb.Components.Core.LanguageSwitcher do
         %{
           "base_code" => base,
           "dialect" => code,
-          "name" => display_name_for(lang, base, counts),
+          "name" => Languages.display_name(lang),
+          "native" => Languages.native_display_name(lang),
           "flag" => get_language_flag(code)
         }
       end
@@ -1079,70 +1071,44 @@ defmodule PhoenixKitWeb.Components.Core.LanguageSwitcher do
 
   # Transforms language config into dialect maps for display.
   #
-  # When only one dialect of a given base language is configured, the
-  # displayed `name` strips the country qualifier and falls back to
-  # the canonical base-language name (e.g. "English", "Estonian") —
-  # the parenthetical implies a choice that doesn't exist when no
-  # sibling dialect is enabled. Multiple dialects of the same base
-  # language keep their full configured name so the user can tell
-  # them apart.
+  # Names go through `Languages.display_name/2`: a language that is the
+  # only enabled (or listed) variant of its language shows without its
+  # region ("English"); two variants keep theirs so the user can tell
+  # them apart; the `languages_always_show_region` setting keeps every
+  # region.
   defp build_dialect_list(languages_config) do
     configured =
       languages_config
       |> Enum.reject(&is_nil/1)
       |> Enum.filter(&is_map/1)
 
-    counts = DialectMapper.group_dialects_by_base(configured)
-
     configured
     |> Enum.map(fn lang ->
-      dialect = lang.code
+      dialect = lang_code(lang)
       base = DialectMapper.extract_base(dialect)
 
       %{
         "base_code" => base,
         "dialect" => dialect,
-        "name" => display_name_for(lang, base, counts),
-        "native" => get_native_name(dialect),
+        "name" => Languages.display_name(lang, alongside: configured) || String.upcase(base),
+        "native" => Languages.native_display_name(lang, alongside: configured),
         "flag" => get_language_flag(dialect)
       }
     end)
     |> Enum.filter(fn lang ->
       base_code = lang["base_code"]
-      is_binary(base_code) and base_code != ""
+      is_binary(lang["dialect"]) and is_binary(base_code) and base_code != ""
     end)
     |> Enum.sort_by(& &1["name"])
   end
 
-  # Picks the displayed name for a single language entry: bare
-  # language name (derived from the configured `:name` by stripping
-  # the country qualifier) when this is the only dialect of its base,
-  # full `:name` otherwise. Falls back to `String.upcase(base)` when
-  # the entry has no name. Mirrors the pre-`d1c2d577` convention.
-  #
-  # `base` is always a binary at the call site
-  # (`DialectMapper.extract_base/1` clauses cover `nil` / `""` / binary
-  # and all return a binary), so the no-binary-base branch is
-  # unreachable — keeping it would just confuse dialyzer.
-  defp display_name_for(lang, base, counts) when is_binary(base) do
-    full = get_in_lang(lang, :name) || get_in_lang(lang, "name")
-
-    cond do
-      Map.get(counts, base, 0) > 1 -> full || get_in_lang(lang, :code) || base
-      is_binary(full) -> extract_base_language_name(full)
-      true -> String.upcase(base)
-    end
-  end
-
   @doc """
   Strips the country / region qualifier from a configured language
-  name. Used to render bare base-language labels when only one
-  dialect of the base is enabled.
-
-  Public because the admin top-bar dropdown
-  (`PhoenixKitWeb.Components.AdminNav`) and the user dashboard nav
-  (`PhoenixKitWeb.Components.UserDashboardNav`) both call into it via
-  `dedupe_names/1` so all language menus share one rule.
+  name, unconditionally. To show a language, use
+  `PhoenixKit.Modules.Languages.display_name/2` instead: it drops the
+  region only when no other variant of the language is enabled, and
+  follows the `languages_always_show_region` setting. Kept for callers
+  outside core.
 
   ## Examples
 
@@ -1163,45 +1129,27 @@ defmodule PhoenixKitWeb.Components.Core.LanguageSwitcher do
   end
 
   @doc """
-  Overrides each language entry's `:name` (or `"name"`) with the
-  bare base-language label when only one dialect of that base is
-  configured. Multi-dialect bases keep their full configured name so
-  users can tell them apart.
+  Replaces each language entry's `:name` (or `"name"`) with the name to
+  show it by, `PhoenixKit.Modules.Languages.display_name/2`: without the
+  region while it is the only variant of its language among the enabled
+  languages and the list, with it otherwise (or always, with the
+  `languages_always_show_region` setting on).
 
   Accepts a list of language entries shaped as atom-keyed maps,
   string-keyed maps, or `%PhoenixKit.Modules.Languages.Language{}`
   structs. Returns the list in the same shape with the relevant
-  `:name`/`"name"` key replaced.
-
-  Used by the admin top-bar dropdown and the user dashboard nav to
-  inherit the frontend switcher's dedup rule without duplicating the
-  logic. Internal frontend-switcher code paths
-  (`build_dialect_list/1`, `langs_to_dialect_maps/2`) compute names
-  inline because they emit a new result map per entry; this helper
-  is the entry point for callers that already have a list of entries
-  and just need their names normalized.
+  `:name`/`"name"` key replaced. Entries without a code are kept as
+  they are.
   """
   def dedupe_names(languages) when is_list(languages) do
-    counts = DialectMapper.group_dialects_by_base(languages)
-    Enum.map(languages, &dedupe_one_name(&1, counts))
+    Enum.map(languages, fn lang ->
+      if is_map(lang) and is_binary(lang_code(lang)) do
+        put_lang_name(lang, Languages.display_name(lang, alongside: languages))
+      else
+        lang
+      end
+    end)
   end
-
-  defp dedupe_one_name(lang, counts) do
-    with code when is_binary(code) <- lang_code(lang),
-         base <- DialectMapper.extract_base(code),
-         true <- Map.get(counts, base, 0) <= 1 do
-      full = get_in_lang(lang, :name) || get_in_lang(lang, "name")
-      put_lang_name(lang, bare_name(full, base))
-    else
-      _ -> lang
-    end
-  end
-
-  # `base` is always a binary at the call site (see
-  # `display_name_for/3` for the same rationale), so we only need
-  # two clauses.
-  defp bare_name(full, _base) when is_binary(full), do: extract_base_language_name(full)
-  defp bare_name(_full, base) when is_binary(base), do: String.upcase(base)
 
   defp lang_code(%{code: code}) when is_binary(code), do: code
   defp lang_code(%{"code" => code}) when is_binary(code), do: code
@@ -1219,23 +1167,11 @@ defmodule PhoenixKitWeb.Components.Core.LanguageSwitcher do
     end
   end
 
-  defp get_in_lang(lang, key) when is_struct(lang) and is_atom(key), do: Map.get(lang, key)
-  defp get_in_lang(lang, key) when is_map(lang), do: Map.get(lang, key)
-  defp get_in_lang(_, _), do: nil
-
   # Helper function to get language flag emoji
   defp get_language_flag(code) when is_binary(code) do
     case Languages.get_predefined_language(code) do
       %{flag: flag} -> flag
       nil -> "🌐"
-    end
-  end
-
-  # Helper function to get native language name
-  defp get_native_name(code) when is_binary(code) do
-    case Languages.get_predefined_language(code) do
-      %{native: native} -> native
-      nil -> nil
     end
   end
 

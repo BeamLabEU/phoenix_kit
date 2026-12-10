@@ -117,4 +117,21 @@ defmodule PhoenixKit.Modules.Languages.DisplayNameTest do
     assert Languages.display_name(%{code: "fil-PH", name: "Filipino (Philippines)"}) == "Filipino"
     assert Languages.display_name(nil) == nil
   end
+
+  test "the multilang form tabs follow the rule" do
+    enable(["en-US", "de-DE"])
+
+    assert ["English", "German"] =
+             PhoenixKit.Utils.Multilang.build_language_tabs() |> Enum.map(& &1.name)
+
+    enable(["en-US", "de-DE", "en-GB"])
+
+    assert ["English (United States)", "German", "English (United Kingdom)"] =
+             PhoenixKit.Utils.Multilang.build_language_tabs() |> Enum.map(& &1.name)
+
+    always_show_region(true)
+
+    assert ["English (United States)", "German (Germany)", "English (United Kingdom)"] =
+             PhoenixKit.Utils.Multilang.build_language_tabs() |> Enum.map(& &1.name)
+  end
 end

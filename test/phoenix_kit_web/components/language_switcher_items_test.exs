@@ -72,6 +72,18 @@ defmodule PhoenixKitWeb.Components.LanguageSwitcherItemsTest do
     refute html =~ ~s(href="/et/products")
   end
 
+  test "the plain links show a sole variant without its region" do
+    assigns = %{url: &builder/1}
+
+    html =
+      rendered_to_string(~H"""
+      <LanguageSwitcher.language_switcher_items url={@url} current_locale="et" />
+      """)
+
+    assert html =~ ~r{hreflang="en"[^>]*>\s*English\s*</a>}
+    refute html =~ "English (US)"
+  end
+
   test "strategy: :path builds from the current path" do
     assigns = %{}
 

@@ -35,6 +35,16 @@ defmodule PhoenixKit.I18nTest do
       assert is_binary(et.native_name)
     end
 
+    test "a sole variant's labels drop its region, the full names stay" do
+      [en, _et, _ru] = I18n.languages()
+
+      assert en.native_name == "English (US)"
+      assert en.native_label == "English"
+
+      [link | _] = I18n.language_links(nil, url: &product_url/1, current: "en")
+      assert link.native_label == "English"
+    end
+
     test "resolve_segment/1: served, another spelling, unknown" do
       assert {:ok, %{code: "et"}} = I18n.resolve_segment("et")
       assert {:redirect, %{code: "et"}} = I18n.resolve_segment("ET")
@@ -229,6 +239,11 @@ defmodule PhoenixKit.I18nTest do
                I18n.find_language("en-gb")
 
       assert {:redirect, %{code: "en-gb"}} = I18n.resolve_segment("en-GB")
+    end
+
+    test "sibling dialects keep their regions in the labels" do
+      assert [%{native_label: "English (US)"}, %{native_label: "English (UK)"}] =
+               I18n.languages()
     end
   end
 

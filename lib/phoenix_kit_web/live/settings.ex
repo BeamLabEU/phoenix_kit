@@ -89,12 +89,7 @@ defmodule PhoenixKitWeb.Live.Settings do
   end
 
   defp primary_language_name do
-    code = Languages.primary_language_code()
-
-    case Languages.get_predefined_language(code) do
-      %{name: name} when is_binary(name) -> name
-      _ -> code
-    end
+    Languages.display_name(Languages.primary_language_code())
   end
 
   # The tab lives in the URL (`?tab=sessions`); see `UrlTabs`.

@@ -292,13 +292,13 @@ defmodule PhoenixKitWeb.Components.Core.LanguageSwitcherTest do
       # Single dialect → strip qualifier
       input = [
         %{code: "de-DE", name: "German (Germany)", flag: "🇩🇪"},
-        %{code: "zh", name: "Chinese (Simplified)", flag: "🇨🇳"},
+        %{code: "zh-CN", name: "Chinese (Simplified)", flag: "🇨🇳"},
         %{code: "lv", name: "Latvian", flag: "🇱🇻"}
       ]
 
       assert [
                %{code: "de-DE", name: "German", flag: "🇩🇪"},
-               %{code: "zh", name: "Chinese", flag: "🇨🇳"},
+               %{code: "zh-CN", name: "Chinese", flag: "🇨🇳"},
                %{code: "lv", name: "Latvian", flag: "🇱🇻"}
              ] = LanguageSwitcher.dedupe_names(input)
 
@@ -314,6 +314,64 @@ defmodule PhoenixKitWeb.Components.Core.LanguageSwitcherTest do
                %{code: "en-GB", name: "English (United Kingdom)"},
                %{code: "de-DE", name: "German"}
              ] = LanguageSwitcher.dedupe_names(multi)
+    end
+
+    test "native names drop the region of a sole variant and keep it beside a sibling" do
+      assigns = %{
+        languages: [
+          %{code: "de-DE", name: "German (Germany)"},
+          %{code: "es-MX", name: "Spanish (Mexico)"},
+          %{code: "es-ES", name: "Spanish (Spain)"}
+        ]
+      }
+
+      html =
+        rendered_to_string(~H"""
+        <LanguageSwitcher.language_switcher_dropdown
+          current_locale="de-DE"
+          languages={@languages}
+          current_path="/p"
+          show_native_names={true}
+        />
+        """)
+
+      assert html =~ "Deutsch"
+      refute html =~ "Deutsch (Deutschland)"
+      assert html =~ "Español (México)"
+      assert html =~ "Español (España)"
+    end
+
+    test "the always-show-region setting keeps every region" do
+      PhoenixKit.Cache.put(:settings, "languages_always_show_region", "true")
+
+      assigns = %{
+        languages: [
+          %{code: "en-US", name: "English (United States)"},
+          %{code: "fr-FR", name: "French (France)"}
+        ]
+      }
+
+      html =
+        rendered_to_string(~H"""
+        <LanguageSwitcher.language_switcher_dropdown
+          current_locale="en"
+          languages={@languages}
+          current_path="/p"
+        />
+        """)
+
+      assert html =~ "English (United States)"
+      assert html =~ "French (France)"
+
+      assert [%{name: "English (United States)"}] =
+               LanguageSwitcher.dedupe_names([%{code: "en-US", name: "English (United States)"}])
+    end
+
+    test "dedupe_names/1 counts the enabled languages, not only the list" do
+      LanguageSettings.put_languages(["en-US", "en-GB"])
+
+      assert [%{name: "English (United States)"}] =
+               LanguageSwitcher.dedupe_names([%{code: "en-US", name: "English (United States)"}])
     end
 
     test "dedupe_names/1 supports string-keyed maps" do

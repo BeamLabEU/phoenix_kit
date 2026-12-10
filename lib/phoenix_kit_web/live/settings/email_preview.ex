@@ -113,8 +113,11 @@ defmodule PhoenixKitWeb.Live.Settings.EmailPreview do
 
   defp language_label(code) do
     case Languages.get_language(code) do
-      %{name: name} when is_binary(name) -> "#{name} (#{code})"
-      _ -> code
+      %{name: name} = language when is_binary(name) ->
+        "#{Languages.display_name(language)} (#{code})"
+
+      _ ->
+        code
     end
   rescue
     _ -> code
