@@ -7029,6 +7029,118 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
 })();
 
 // ---------------------------------------------------------------------------
+// Animated close: <details data-pk-animate-close> (core's <.accordion>).
+// daisyUI 5 animates a collapse OPENING, but removing `open` drops the content
+// at once (Firefox and Safari can't interpolate to `height: auto`; Chrome keeps
+// it painted for 0.2s over what follows, then snaps). So a summary click on an
+// OPEN one is prevented and the <details> itself shrinks to its summary with
+// the content fading (0.2s, daisyUI's), clipped so nothing overlaps; then
+// `open` goes with transitions off, so daisyUI's own close can't replay it.
+// Web Animations, not inline styles: a LiveView patch mid-close can't drop
+// them. Keyboard toggles arrive as the same click. Reduced motion, a click
+// someone else prevented, a click on a control inside the summary and
+// `el.open = false` keep the native behaviour. A click mid-close reopens.
+(function() {
+  if (typeof window !== "undefined" && window.__pkBundleLoads > 1) return;
+  if (typeof window === "undefined" || typeof document === "undefined") return;
+
+  var ATTR = "data-pk-animate-close";
+  var CLOSING = "data-pk-closing";
+  var MS = 200;
+
+  // Unlayered, so it beats daisyUI's layers: the arrow turns at the start
+  // (daisyUI's closed transform), and nothing transitions when `open` goes.
+  var CSS =
+    "details[" + CLOSING + "].collapse-arrow>.collapse-title:after{transform:translateY(-100%) rotate(45deg)}" +
+    "details[" + CLOSING + "],details[" + CLOSING + "]>:not(summary){transition:none!important}";
+  // Its own rule: a browser without ::details-content drops the whole rule.
+  var CSS_CONTENT = "details[" + CLOSING + "]::details-content{transition:none!important}";
+
+  function ensureStyle() {
+    if (document.getElementById("pk-animate-close-style")) return;
+    var style = document.createElement("style");
+    style.id = "pk-animate-close-style";
+    if (window.PhoenixKitInternals && window.PhoenixKitInternals.adoptStyle) {
+      window.PhoenixKitInternals.adoptStyle(style);
+    }
+    style.textContent = CSS + CSS_CONTENT;
+    document.head.appendChild(style);
+  }
+
+  function reducedMotion() {
+    return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+
+  // Border-box height of the closed <details>: its summary plus its own edges.
+  function closedHeight(details, summary) {
+    var cs = window.getComputedStyle(details);
+    var edges = (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.borderBottomWidth) || 0);
+    if (cs.boxSizing === "content-box") return summary.offsetHeight;
+    return summary.offsetHeight + edges + (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+  }
+
+  function finish(details, run) {
+    if (details.__pkClosing !== run) return;
+    details.__pkClosing = null;
+    details.setAttribute(CLOSING, ""); // again, in case a patch dropped it
+    details.open = false;
+    void details.offsetHeight; // the closed state lands while transitions are off
+    run.forEach(function(a) { a.cancel(); });
+    window.requestAnimationFrame(function() {
+      if (!details.__pkClosing) details.removeAttribute(CLOSING);
+    });
+  }
+
+  function cancel(details) {
+    var run = details.__pkClosing;
+    details.__pkClosing = null;
+    run.forEach(function(a) { a.cancel(); });
+    details.removeAttribute(CLOSING);
+  }
+
+  function onAnimatedCloseClick(e) {
+    if (e.defaultPrevented) return;
+    var summary = e.target && e.target.closest ? e.target.closest("summary") : null;
+    var details = summary && summary.parentElement;
+    if (!details || details.tagName !== "DETAILS" || !details.hasAttribute(ATTR)) return;
+    if (details.querySelector("summary") !== summary) return;
+    if (e.target !== summary && e.target.closest("a,button,input,select,textarea,label")) return;
+
+    if (details.__pkClosing) {
+      e.preventDefault();
+      cancel(details);
+      return;
+    }
+    if (!details.open || reducedMotion() || typeof details.animate !== "function") return;
+
+    e.preventDefault();
+    ensureStyle();
+    details.setAttribute(CLOSING, "");
+
+    var from = details.getBoundingClientRect().height;
+    var to = closedHeight(details, summary);
+    var timing = { duration: MS, easing: "ease" };
+    var run = [
+      details.animate(
+        [{ height: from + "px", overflow: "hidden" }, { height: to + "px", overflow: "hidden" }],
+        timing
+      )
+    ];
+    Array.prototype.forEach.call(details.children, function(child) {
+      if (child !== summary) run.push(child.animate([{ opacity: 1 }, { opacity: 0 }], timing));
+    });
+    details.__pkClosing = run;
+    run[0].onfinish = function() { finish(details, run); };
+  }
+
+  if (typeof module === "object" && module.exports) {
+    module.exports.onAnimatedCloseClick = onAnimatedCloseClick;
+  }
+
+  document.addEventListener("click", onAnimatedCloseClick);
+})();
+
+// ---------------------------------------------------------------------------
 // Change cue — "that choice changed something you can't see".
 // Server side: PhoenixKitWeb.Components.Core.ChangeCue.push/3, whose
 // moduledoc is the reference. This is the client half.

@@ -279,7 +279,11 @@ test("a size budget keeps the public file public", () => {
   // -> 431 (`data-pk-menu-button`, ~0.6 KB: Enter or Space on the admin
   // account menu's focus-based trigger moves into the menu, the way to Theme
   // and Notifications on phones. 431 KiB = 441 344 B leaves ~0.8 KB).
-  assert.ok(publicBytes < 431 * 1024, "phoenix_kit.js is " + publicBytes + " bytes");
+  // -> 436 (`data-pk-animate-close`, ~4.9 KB with its notes: core's accordion
+  // and any `<details class="collapse">` that opts in shrinks shut instead of
+  // snapping, which daisyUI does not animate; accordions render on public
+  // pages. 436 KiB = 446 464 B leaves ~1.1 KB).
+  assert.ok(publicBytes < 436 * 1024, "phoenix_kit.js is " + publicBytes + " bytes");
   assert.ok(adminBytes > publicBytes / 2, "the admin file is where the weight went");
 });
 
