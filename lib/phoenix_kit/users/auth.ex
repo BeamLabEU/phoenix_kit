@@ -81,6 +81,8 @@ defmodule PhoenixKit.Users.Auth do
   alias PhoenixKit.Modules.Storage.Libraries
   alias PhoenixKit.Users.Auth.{User, UserNotifier, UserToken}
 
+  require PhoenixKit.Users.Auth.SessionValidity, as: SessionValidity
+
   alias PhoenixKit.Users.{
     CustomFields,
     EmailDomain,
@@ -1722,9 +1724,6 @@ defmodule PhoenixKit.Users.Auth do
     Repo.one(query, log: false)
   end
 
-  # Define session validity for query
-  @session_validity_in_days 60
-
   @doc """
   Gets the user token record for the given session token.
 
@@ -1742,9 +1741,63 @@ defmodule PhoenixKit.Users.Auth do
   def get_session_token_record(token) do
     from(t in UserToken,
       where: t.token == ^token and t.context == "session",
-      where: t.inserted_at > ago(@session_validity_in_days, "day")
+      where: SessionValidity.alive?(t)
     )
     |> Repo.one(log: false)
+  end
+
+  @doc """
+  Records that the sessions of `tokens` (raw session tokens) are in use, so they expire 60 days
+  after their last use rather than after their sign-in (`SessionValidity`).
+
+  One conditional `UPDATE`: it sets `last_used_at` to now on each named session row, and on the
+  person's session an acting (organization) session among them is bound to, but only where the
+  row is still alive (an expired session is never revived) and was last written at least a day
+  ago (`SessionValidity.touch_due?/1`), so a busy session costs one write a day. Returns
+  `{:ok, refreshed}` with the raw tokens of the rows it wrote (an acting session's person row
+  included), or `:error` when the database could not be reached: the refresh is best effort,
+  and a caller serving a request goes on either way.
+  """
+  @spec touch_session_tokens([binary() | nil]) :: {:ok, [binary()]} | :error
+  def touch_session_tokens(tokens) when is_list(tokens) do
+    case tokens |> Enum.filter(&is_binary/1) |> Enum.uniq() do
+      [] -> {:ok, []}
+      tokens -> do_touch_session_tokens(tokens)
+    end
+  end
+
+  defp do_touch_session_tokens(tokens) do
+    now = DateTime.truncate(DateTime.utc_now(), :second)
+
+    acting_roots =
+      from(c in UserToken,
+        where: c.context == "session" and c.token in ^tokens,
+        where: not is_nil(c.acting_session_uuid),
+        select: c.acting_session_uuid
+      )
+
+    query =
+      from(t in UserToken,
+        where: t.context == "session",
+        where: t.token in ^tokens or t.uuid in subquery(acting_roots),
+        where: SessionValidity.alive?(t),
+        where: SessionValidity.touch_due?(t),
+        select: t.token
+      )
+
+    {_count, refreshed} = Repo.update_all(query, [set: [last_used_at: now]], log: false)
+    {:ok, refreshed}
+  rescue
+    error ->
+      Logger.warning(
+        "[PhoenixKit] session last-used refresh failed: #{inspect(error.__struct__)}"
+      )
+
+      :error
+  catch
+    :exit, _ ->
+      Logger.warning("[PhoenixKit] session last-used refresh failed: database unavailable")
+      :error
   end
 
   @doc """
@@ -3523,8 +3576,8 @@ defmodule PhoenixKit.Users.Auth do
       {:ok, updated_user} ->
         # Deactivation must REVOKE, not merely deny. Every gate that reads a
         # session runs `ensure_active_user/1`, so a deactivated user is bounced
-        # from ordinary pages — but the token row itself survives for its full
-        # 60-day life, and any entry point that resolves a token without that
+        # from ordinary pages — but the token row itself survives for as long
+        # as it is used, and any entry point that resolves a token without that
         # filter still sees a live user behind it. Deleting the tokens here
         # makes "deactivate" mean what an operator cutting off a departing or
         # compromised account believes it means, and removes the standing

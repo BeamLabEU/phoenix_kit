@@ -33,12 +33,12 @@ defmodule PhoenixKit.Users.Sessions do
   alias PhoenixKit.Users.ActiveRole
   alias PhoenixKit.Users.Auth
   alias PhoenixKit.Users.Auth.{KnownDevice, User, UserToken}
+
+  require PhoenixKit.Users.Auth.SessionValidity, as: SessionValidity
   alias PhoenixKit.Users.Sessions.Revocation
   alias PhoenixKit.Utils.Date, as: UtilsDate
   alias PhoenixKit.Utils.IpAddress
   alias PhoenixKit.Utils.TimeZone
-
-  @session_validity_in_days 60
 
   @doc """
   Lists all currently active sessions with user information.
@@ -84,7 +84,8 @@ defmodule PhoenixKit.Users.Sessions do
         active_role_uuid: token.active_role_uuid,
         organization_manager_uuid: token.organization_manager_uuid,
         created_at: token.inserted_at,
-        expires_at: fragment("? + interval '60 days'", token.inserted_at)
+        last_used_at: token.last_used_at,
+        expires_at: SessionValidity.expires_at(token)
       },
       order_by: [desc: token.inserted_at]
     )
@@ -150,7 +151,8 @@ defmodule PhoenixKit.Users.Sessions do
         active_role_uuid: token.active_role_uuid,
         organization_manager_uuid: token.organization_manager_uuid,
         created_at: token.inserted_at,
-        expires_at: fragment("? + interval '60 days'", token.inserted_at)
+        last_used_at: token.last_used_at,
+        expires_at: SessionValidity.expires_at(token)
       })
       |> order_by([token], desc: token.inserted_at)
       |> limit(^per_page)
@@ -219,7 +221,7 @@ defmodule PhoenixKit.Users.Sessions do
     from(token in UserToken,
       where: token.context == "session",
       where: token.user_uuid == ^user_uuid,
-      where: token.inserted_at > ago(@session_validity_in_days, "day"),
+      where: SessionValidity.alive?(token),
       join: user in User,
       on: token.user_uuid == user.uuid,
       select: %{
@@ -240,7 +242,8 @@ defmodule PhoenixKit.Users.Sessions do
         active_role_uuid: token.active_role_uuid,
         organization_manager_uuid: token.organization_manager_uuid,
         created_at: token.inserted_at,
-        expires_at: fragment("? + interval '60 days'", token.inserted_at)
+        last_used_at: token.last_used_at,
+        expires_at: SessionValidity.expires_at(token)
       },
       order_by: [desc: token.inserted_at]
     )
@@ -271,7 +274,7 @@ defmodule PhoenixKit.Users.Sessions do
     from(token in UserToken,
       where: token.context == "session",
       where: token.user_uuid == ^user_uuid,
-      where: token.inserted_at > ago(@session_validity_in_days, "day"),
+      where: SessionValidity.alive?(token),
       select: %{
         token_uuid: token.uuid,
         user_uuid: token.user_uuid,
@@ -281,7 +284,8 @@ defmodule PhoenixKit.Users.Sessions do
         os: token.os,
         active_role_uuid: token.active_role_uuid,
         organization_manager_uuid: token.organization_manager_uuid,
-        created_at: token.inserted_at
+        created_at: token.inserted_at,
+        last_used_at: token.last_used_at
       },
       order_by: [desc: token.inserted_at]
     )
@@ -299,8 +303,9 @@ defmodule PhoenixKit.Users.Sessions do
         os: s.os || (device && device.os),
         # Location stays known-device-only (recorded when new-login alerts run).
         location: device && device.location,
-        last_active: (device && device.last_seen_at) || s.created_at,
+        last_active: last_active(s, device),
         created_at: s.created_at,
+        last_used_at: s.last_used_at || s.created_at,
         # The role this session acts as (`PhoenixKit.Users.ActiveRole`), nil
         # when not narrowed.
         active_role_uuid: s.active_role_uuid,
@@ -327,9 +332,7 @@ defmodule PhoenixKit.Users.Sessions do
           root.user_uuid == ^person_uuid,
       where: org.managed_by_members and org.is_active,
       where: grant.organization_uuid == org.uuid and grant.user_uuid == ^person_uuid,
-      where:
-        root.inserted_at > ago(@session_validity_in_days, "day") and
-          child.inserted_at > ago(@session_validity_in_days, "day"),
+      where: SessionValidity.alive?(root) and SessionValidity.alive?(child),
       select: %{
         parent: root.uuid,
         token_uuid: child.uuid,
@@ -409,7 +412,7 @@ defmodule PhoenixKit.Users.Sessions do
     from(token in UserToken,
       where: token.uuid == ^token_uuid,
       where: token.context == "session",
-      where: token.inserted_at > ago(@session_validity_in_days, "day"),
+      where: SessionValidity.alive?(token),
       join: user in User,
       on: token.user_uuid == user.uuid,
       select: %{
@@ -428,7 +431,8 @@ defmodule PhoenixKit.Users.Sessions do
         active_role_uuid: token.active_role_uuid,
         organization_manager_uuid: token.organization_manager_uuid,
         created_at: token.inserted_at,
-        expires_at: fragment("? + interval '60 days'", token.inserted_at)
+        last_used_at: token.last_used_at,
+        expires_at: SessionValidity.expires_at(token)
       }
     )
     |> Repo.one()
@@ -645,7 +649,7 @@ defmodule PhoenixKit.Users.Sessions do
   def count_active_sessions do
     from(token in UserToken,
       where: token.context == "session",
-      where: token.inserted_at > ago(@session_validity_in_days, "day"),
+      where: SessionValidity.alive?(token),
       select: count(token.uuid)
     )
     |> Repo.one()
@@ -657,10 +661,10 @@ defmodule PhoenixKit.Users.Sessions do
   # counts with — a report that disagreed with the card above it would be worse
   # than no link.
   defp scope_condition(:active),
-    do: dynamic([token], token.inserted_at > ago(@session_validity_in_days, "day"))
+    do: dynamic([token], SessionValidity.alive?(token))
 
   defp scope_condition(:expired),
-    do: dynamic([token], token.inserted_at <= ago(@session_validity_in_days, "day"))
+    do: dynamic([token], SessionValidity.expired?(token))
 
   defp scope_condition(:today) do
     today_start = today_start()
@@ -701,7 +705,7 @@ defmodule PhoenixKit.Users.Sessions do
     active_query =
       from(token in UserToken,
         where: token.context == "session",
-        where: token.inserted_at > ago(@session_validity_in_days, "day")
+        where: SessionValidity.alive?(token)
       )
 
     total_active = Repo.aggregate(active_query, :count, :uuid)
@@ -731,7 +735,7 @@ defmodule PhoenixKit.Users.Sessions do
     expired_sessions =
       from(token in UserToken,
         where: token.context == "session",
-        where: token.inserted_at <= ago(@session_validity_in_days, "day"),
+        where: SessionValidity.expired?(token),
         select: count(token.uuid)
       )
       |> Repo.one()
@@ -809,9 +813,11 @@ defmodule PhoenixKit.Users.Sessions do
       organization_manager_uuid: Map.get(session_data, :organization_manager_uuid),
       active_role: nil,
       created_at: session_data.created_at,
+      last_used_at: session_data.last_used_at || session_data.created_at,
       expires_at: session_data.expires_at,
       age_in_days: calculate_age_in_days(session_data.created_at),
-      is_expired: session_expired?(session_data.created_at)
+      is_expired:
+        SessionValidity.expired_record?(session_data.last_used_at, session_data.created_at)
     }
   end
 
@@ -923,7 +929,11 @@ defmodule PhoenixKit.Users.Sessions do
     DateTime.diff(UtilsDate.utc_now(), created_at, :day)
   end
 
-  defp session_expired?(created_at) do
-    DateTime.diff(UtilsDate.utc_now(), created_at, :day) >= @session_validity_in_days
+  # The later of the session's own last use and its device's last sighting (login alerts);
+  # the session's sign-in when neither is known.
+  defp last_active(session, device) do
+    [session.last_used_at, device && device.last_seen_at]
+    |> Enum.filter(&match?(%DateTime{}, &1))
+    |> Enum.max(DateTime, fn -> session.created_at end)
   end
 end

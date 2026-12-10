@@ -61,12 +61,13 @@ defmodule PhoenixKit.Handoff do
   session it was minted from (`source_session_uuid`), and `redeem/4` looks that session up: it must
   still exist and be unexpired, or the redeem fails. The session the target signs in is built from
   it (`PhoenixKitWeb.Users.Auth.log_in_user/4`, `:inherit_session`): it has the **same
-  `inserted_at`**, so every rule that reads a session's age (the passkey freshness window, the 60
-  days a session lives, the sessions list) sees the sign-in that really happened, and the same
-  acting role. A guest's row has no session and is exempt. The look-up is repeated by the
-  controller right before it signs the visitor in, after the modules' apply hooks, and once more
-  right after the new session is written (`keep_handed_session/2`), which deletes it when the
-  source session went in between.
+  `inserted_at`**, so every rule that reads a session's age (the passkey freshness window, the
+  sessions list) sees the sign-in that really happened, the **same `last_used_at`**, so it starts
+  from the source's idle time rather than a fresh 60 days (a session expires 60 days after its
+  last use, `PhoenixKit.Users.Auth.SessionValidity`), and the same acting role. A guest's row has
+  no session and is exempt. The look-up is repeated by the controller right before it signs the
+  visitor in, after the modules' apply hooks, and once more right after the new session is
+  written (`keep_handed_session/2`), which deletes it when the source session went in between.
   """
 
   import Ecto.Query
@@ -111,7 +112,7 @@ defmodule PhoenixKit.Handoff do
   @max_to_length 2048
   @cookie_option_keys [:max_age, :http_only, :same_site, :secure, :sign, :encrypt, :path]
   @same_site_values ["Lax", "Strict", "None"]
-  @source_session_keys [:user_uuid, :inserted_at, :active_role_uuid]
+  @source_session_keys [:user_uuid, :inserted_at, :last_used_at, :active_role_uuid]
   @proof_index :phoenix_kit_handoff_tokens_source_proof_hash_index
   @source_cookie "pk_handoff_src"
   @nonce_cookie "pk_handoff_nonce"
@@ -630,8 +631,8 @@ defmodule PhoenixKit.Handoff do
   A row for an account then needs the session it was minted from (`:source_session_uuid`) to be
   alive: `Auth.get_live_session/2` finds it (it exists, is unexpired, is that account's), and what
   `log_in_user/4` needs of it to take its age and acting role over is returned in the row's virtual
-  `:source_session`: a map of `:user_uuid`, `:inserted_at` and `:active_role_uuid`, never the
-  session token. Without a live session the redeem is `:error` (the token stays spent). A guest's
+  `:source_session`: a map of `:user_uuid`, `:inserted_at`, `:last_used_at` and
+  `:active_role_uuid`, never the session token. Without a live session the redeem is `:error` (the token stays spent). A guest's
   row has no session and gets `source_session: nil`.
 
   `{:ok, token_row}` or `:error`, which says nothing about why.

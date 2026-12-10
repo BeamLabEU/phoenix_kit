@@ -1,5 +1,49 @@
 ## Unreleased
 
+One migration, V239 (when a session was last used): `mix phoenix_kit.update` runs it. Nothing
+else to do on upgrade; sessions that expired before it stay expired.
+
+### Changed
+
+- **A session now expires after 60 days without use, not 60 days after sign-in.** A session
+  lived exactly 60 days from sign-in however often it was used, so someone active every day was
+  signed out on day 60 to the second: the open tab went on working, and the next page load
+  showed them signed out with no message. V239 adds `phoenix_kit_users_tokens.last_used_at`
+  (backfilled from `inserted_at` for session rows, so an expired session stays expired), and
+  every expiry check reads it: the session lookups, the organization (acting) session's check
+  of the person's session it is bound to, the cross-domain handoff, and the lists, counts and
+  "Expires" dates of the sessions pages. The period is defined once,
+  `PhoenixKit.Users.Auth.SessionValidity` (60 days, no absolute cap, not a setting: the expiry
+  is computed when a row is read, so changing the period would revive expired sessions or end
+  live ones at once). `inserted_at` keeps meaning "when the person signed in": the passkey
+  freshness window, the age a handoff inherits and the "Created" date still read it.
+  - **Renewed on use, at most once a day.** `Auth.touch_session_tokens/1` is one conditional
+    `UPDATE` that moves `last_used_at` only on a session that is still alive (an expired one is
+    never revived) and was last written a day or more ago. An HTTP request calls it where the
+    session is resolved: `PhoenixKitWeb.Plugs.Integration`, which every host has in its
+    `:browser` pipeline (so a host's own pages renew without the fetch plugs), and the
+    `fetch_phoenix_kit_current_user` / `fetch_phoenix_kit_current_scope` plugs. A marker in the
+    session (`pk_session_used`) spares every other request of the day the query. A connected
+    LiveView mount renews too, since a long-open tab makes no HTTP requests. Best effort: a
+    failed refresh serves the request; a request refused by strict session fingerprinting
+    renews nothing.
+  - **What a use renews.** The active account's session and the root of the browser's account
+    stack (the sign-in the remember-me cookie and the accounts mirror are bound to); an acting
+    (organization) session renews the person's session it is bound to in the same statement.
+    The other accounts of a stack are not renewed: one nobody switches to expires 60 days after
+    its last use.
+  - **The remember-me cookie follows the session.** The request that renews re-issues the
+    remember-me cookie, and the accounts mirror cookie with it, with a fresh 60 days, but only
+    when the browser already holds the cookie, only while `remember_me_enabled` is on, and only
+    for a remembered session that is part of this browser's sign-in and still alive. A
+    session-only sign-in never gets one.
+  - **A handoff continues the idle clock too.** The session it signs in takes the source
+    session's `last_used_at` as well as its `inserted_at` (`:inherit_session`), so handing a
+    session over never hands out a fresh 60 days.
+  - **The sessions admin page shows "Last used"**, and "Expires" is 60 days after it. The
+    "Active sessions" list of a person's own settings shows the session's last use, or the
+    device's last sighting when that is later.
+
 ### Fixed
 
 - **A processing job killed at its timeout no longer leaves its files in the temp dir.** Every

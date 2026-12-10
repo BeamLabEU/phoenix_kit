@@ -15,6 +15,8 @@ defmodule PhoenixKit.Users.ManagedOrganizations.Sessions do
   alias PhoenixKit.Users.Sessions.Revocation
   alias PhoenixKit.Utils.UUID, as: UUIDUtils
 
+  require PhoenixKit.Users.Auth.SessionValidity, as: SessionValidity
+
   @typedoc """
   Why entering was refused: organization accounts are off, the session to enter from is
   gone or its email is not confirmed while that is required, too many entries, the person has no link to it (a company that does not exist
@@ -103,7 +105,7 @@ defmodule PhoenixKit.Users.ManagedOrganizations.Sessions do
         where:
           t.acting_session_uuid == ^root.uuid and t.user_uuid == ^org.uuid and
             t.organization_manager_uuid == ^grant.uuid and t.context == "session",
-        where: t.inserted_at > ago(60, "day"),
+        where: SessionValidity.alive?(t),
         order_by: [desc: t.inserted_at],
         limit: 1
       ),

@@ -67,7 +67,7 @@ defmodule PhoenixKitWeb.Users.Auth do
   alias PhoenixKit.Modules.Maintenance
   alias PhoenixKit.Notifications.Push
   alias PhoenixKit.Users.Auth
-  alias PhoenixKit.Users.Auth.{Scope, User}
+  alias PhoenixKit.Users.Auth.{Scope, SessionValidity, User}
   alias PhoenixKit.Users.FormatCountry
   alias PhoenixKit.Users.LoginAlerts
   alias PhoenixKit.Users.Permissions
@@ -85,10 +85,14 @@ defmodule PhoenixKitWeb.Users.Auth do
   alias PhoenixKitWeb.Plugs.WebsiteAccess, as: AccessPlug
   alias PhoenixKitWeb.Users.MultiSession
 
-  # Make the remember me cookie valid for 60 days.
-  # If you want bump or reduce this value, also change
-  # the token expiry itself in UserToken.
-  @max_age 60 * 60 * 24 * 60
+  # The remember-me cookie lives as long as an unused session does
+  # (`SessionValidity`, 60 days), and is re-issued with that lifetime when the
+  # session is renewed (`renew_session_use/1`), so a session in use keeps it.
+  @max_age PhoenixKit.Users.Auth.SessionValidity.seconds()
+  # The session key that says when this browser last renewed its session, and for
+  # which token: `[unix_seconds, :erlang.phash2(token)]`. Saves a database round
+  # trip on every request; the `UPDATE` itself is the real throttle.
+  @session_use_key :pk_session_used
   @remember_me_cookie "_phoenix_kit_web_user_remember_me"
   @remember_me_options [
     sign: true,
@@ -135,10 +139,11 @@ defmodule PhoenixKitWeb.Users.Auth do
       saved language (default `true`). A caller whose destination was already chosen for the
       host it lands on (`PhoenixKit.Handoff`) passes `false`.
     * `:inherit_session` - what the session this sign-in CONTINUES lends (default `nil`: a new
-      sign-in): a map with its `:user_uuid`, `:inserted_at` and `:active_role_uuid`. The new
-      session takes its `inserted_at` and acting role when it is this account's and not dated in
-      the future (`PhoenixKit.Users.Auth.UserToken.build_session_token/2`), so a session of any
-      age stays that old, however many domains it is carried through. Only `PhoenixKit.Handoff`
+      sign-in): a map with its `:user_uuid`, `:inserted_at`, `:last_used_at` and
+      `:active_role_uuid`. The new session takes its `inserted_at`, last use and acting role when
+      it is this account's and not dated in the future
+      (`PhoenixKit.Users.Auth.UserToken.build_session_token/2`), so a session of any age stays
+      that old, and gets no fresh 60 days, however many domains it is carried through. Only `PhoenixKit.Handoff`
       passes it, with a session it has just found alive.
   """
   def log_in_user(conn, user, params \\ %{}, opts \\ [])
@@ -341,7 +346,9 @@ defmodule PhoenixKitWeb.Users.Auth do
   end
 
   @doc """
-  Lifetime of a persistent session, in seconds.
+  Lifetime of a persistent session, in seconds: how long an unused session lives
+  (`PhoenixKit.Users.Auth.SessionValidity.seconds/0`). The remember-me cookie is
+  re-issued with it while the session is used.
 
   Exposed so `PhoenixKitWeb.Users.MultiSession`'s durable stack cookie expires
   with the remember-me cookie it hangs off instead of carrying a second copy of
@@ -659,9 +666,12 @@ defmodule PhoenixKitWeb.Users.Auth do
 
   @doc """
   Rebuilds the session from the remember-me cookie, when the session has no
-  user token and the cookie is present. Otherwise returns `conn` untouched.
+  user token and the cookie is present, and renews a session in use (moves its
+  `last_used_at` forward, about once a day, and re-issues the remember-me cookie
+  with a fresh lifetime; see `renew_session_use/1`). Otherwise returns `conn`
+  untouched.
 
-  The same rebuild `fetch_phoenix_kit_current_scope/2` and
+  The same rebuild and renewal `fetch_phoenix_kit_current_scope/2` and
   `fetch_phoenix_kit_current_user/2` do, without fetching the user. It exists
   for `PhoenixKitWeb.Plugs.Integration`, which every host has in its
   `:browser` pipeline: a host that runs the fetch plugs only on guarded routes
@@ -670,14 +680,14 @@ defmodule PhoenixKitWeb.Users.Auth do
   whenever the OS stops the app), until a kit page happened to restore it.
 
   Cheap when there is nothing to do: no cookie is verified unless the
-  remember-me cookie is actually there, and a conn whose session was never
-  fetched is passed through.
+  remember-me cookie is actually there, a session renewed in the last day
+  costs no query, and a conn whose session was never fetched is passed through.
   """
   @spec restore_remembered_session(Plug.Conn.t()) :: Plug.Conn.t()
   def restore_remembered_session(conn) do
     cond do
       not session_fetched?(conn) -> conn
-      get_session(conn, :user_token) -> conn
+      get_session(conn, :user_token) -> renew_session_use(conn)
       not Map.has_key?(fetch_cookies(conn).req_cookies, @remember_me_cookie) -> conn
       true -> conn |> ensure_user_token() |> elem(1)
     end
@@ -685,7 +695,87 @@ defmodule PhoenixKitWeb.Users.Auth do
 
   defp session_fetched?(conn), do: Map.has_key?(conn.private, :plug_session)
 
+  # A session expires after 60 days WITHOUT USE (`SessionValidity`), so a request
+  # that uses one records it: `Auth.touch_session_tokens/1` moves `last_used_at`
+  # forward on the tokens the session uses (`MultiSession.tokens_in_use/1`: the
+  # active account and the stack's root; an acting session's person session
+  # comes with it). At most once a day per browser and token (the session marker
+  # below), and the `UPDATE` writes a row at most once a day and never one that
+  # has expired.
+  #
+  # The same request re-issues the remember-me cookie, and the accounts mirror
+  # hanging off it, with a fresh lifetime, so a cookie does not run out under a
+  # session that is still in use. Only when this browser already holds the
+  # cookie, only while remember-me is on, and only for a remembered token that
+  # is part of this session and still alive: a session-only sign-in never gets
+  # one.
+  #
+  # Best effort: a failed refresh serves the request as it is. A request whose
+  # session fingerprint is refused (strict mode) renews nothing.
+  defp renew_session_use(conn) do
+    token = get_session(conn, :user_token)
+
+    if is_binary(token) and session_use_due?(get_session(conn), token) do
+      case check_fingerprint_once(conn, token) do
+        {conn, true} -> do_renew_session_use(conn, token)
+        {conn, false} -> conn
+      end
+    else
+      conn
+    end
+  end
+
+  defp do_renew_session_use(conn, token) do
+    tokens = conn |> get_session() |> MultiSession.tokens_in_use()
+
+    case Auth.touch_session_tokens(tokens) do
+      {:ok, refreshed} ->
+        conn
+        |> put_session(@session_use_key, [System.system_time(:second), :erlang.phash2(token)])
+        |> reissue_remember_me(tokens, refreshed)
+
+      :error ->
+        conn
+    end
+  end
+
+  defp reissue_remember_me(conn, tokens, refreshed) do
+    remembered = if remember_me_enabled?(), do: remembered_token(conn)
+
+    if is_binary(remembered) and remembered in tokens and
+         (remembered in refreshed or Auth.get_session_token_record(remembered) != nil) do
+      conn
+      |> put_resp_cookie(@remember_me_cookie, remembered, @remember_me_options)
+      |> MultiSession.renew_persisted_accounts(remembered)
+    else
+      conn
+    end
+  end
+
+  # Whether the session `session` (string keys) has to record a use of `token`:
+  # its marker is missing, names another token, or is a day old (or from the
+  # future).
+  defp session_use_due?(session, token) do
+    case session[Atom.to_string(@session_use_key)] do
+      [at, hash] when is_integer(at) and is_integer(hash) ->
+        age = System.system_time(:second) - at
+
+        hash != :erlang.phash2(token) or age < 0 or
+          age >= SessionValidity.touch_interval_seconds()
+
+      _ ->
+        true
+    end
+  end
+
+  # Resolves the session's token (rebuilding the session from the remember-me
+  # cookie when it has none), then renews the session it found.
   defp ensure_user_token(conn) do
+    {token, conn} = resolve_user_token(conn)
+    {token, renew_session_use(conn)}
+  end
+
+  defp resolve_user_token(conn) do
     if get_session(conn, :user_token) do
       conn = MultiSession.recover_organization(conn)
       {get_session(conn, :user_token), conn}
@@ -1658,7 +1748,32 @@ defmodule PhoenixKitWeb.Users.Auth do
 
     # Dates follow the viewer's country, as strings follow their language.
     FormatCountry.put_viewer(socket.assigns.phoenix_kit_current_user)
-    socket
+    maybe_renew_live_session(socket, session)
+  end
+
+  # A LiveView tab can stay open for days without an HTTP request, so the
+  # connected mount records a use of its session too (`renew_session_use/1`
+  # does it for HTTP). It cannot write the session marker or a cookie, so it
+  # reads the marker the last HTTP request left and, when that is due, leaves
+  # the throttle to the `UPDATE`. Once per LiveView process.
+  defp maybe_renew_live_session(
+         %{assigns: %{phoenix_kit_session_renewed?: true}} = socket,
+         _session
+       ),
+       do: socket
+
+  defp maybe_renew_live_session(socket, session) do
+    token = session["user_token"]
+
+    if LiveView.connected?(socket) and is_binary(token) and
+         not is_nil(socket.assigns.phoenix_kit_current_user) do
+      if session_use_due?(session, token),
+        do: Auth.touch_session_tokens(MultiSession.tokens_in_use(session))
+
+      Phoenix.Component.assign(socket, :phoenix_kit_session_renewed?, true)
+    else
+      socket
+    end
   end
 
   # Guarded like the locale, scope-refresh and timezone hooks: LiveView raises

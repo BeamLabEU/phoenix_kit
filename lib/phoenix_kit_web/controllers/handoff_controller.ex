@@ -364,7 +364,7 @@ defmodule PhoenixKitWeb.HandoffController do
   # language does not turn `/x` into `/<saved>/x` there.
   #
   # `inherit_session`: this is the same sign-in continued, so the new session has the source
-  # session's age (`PhoenixKit.Handoff`, "The session it continues").
+  # session's age and last use (`PhoenixKit.Handoff`, "The session it continues").
   defp land(conn, nil, to, _source_session), do: redirect(conn, to: to)
 
   defp land(conn, user, to, source_session) do

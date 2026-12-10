@@ -338,7 +338,8 @@ kit's rules read from a session:
 
 | Inherited | Why it matters |
 |---|---|
-| **`inserted_at`**: the new token has the source token's, not "now" | Every rule that reads a session's age sees the real sign-in. A session that is 59 days old is still 59 days old on the target and expires at the same moment as the source (the 60 days a session lives). **Handing a session over, any number of times, never lengthens its life.** The 15-minute window in which a passkey may be added (`PhoenixKit.Users.Passkeys.check_may_add/2`) is the same on both: a session that is stale on the source is stale on the target, and a fresh one is fresh on the target until it stops being fresh on the source. A rule of your own that reads `phoenix_kit_users_tokens.inserted_at` gets the same for free. |
+| **`inserted_at`**: the new token has the source token's, not "now" | Every rule that reads a session's age sees the real sign-in. The 15-minute window in which a passkey may be added (`PhoenixKit.Users.Passkeys.check_may_add/2`) is the same on both: a session that is stale on the source is stale on the target, and a fresh one is fresh on the target until it stops being fresh on the source. A rule of your own that reads `phoenix_kit_users_tokens.inserted_at` gets the same for free. |
+| **`last_used_at`**: the new token has the source token's last use, not "now" | A session expires 60 days after its last use (`PhoenixKit.Users.Auth.SessionValidity`), so the target starts from the source's idle time. **Handing a session over, any number of times, never hands out a fresh 60 days**: from then on each session lives as long as it is used, like any other. |
 | **`active_role_uuid`**: the role the session acts as (`PhoenixKit.Users.ActiveRole`) | A session an Admin narrowed to "Seller" stays narrowed on the target, instead of falling back to the default (widest) role. |
 
 Not inherited, because it describes the browser that opens the target session, not

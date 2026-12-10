@@ -64,6 +64,33 @@ and the value the user sees would disagree with what `phx-trigger-action` POSTs.
 > **un-disabled** hidden `value="false"` input, so a disabled box still submits
 > `false` and silently rewrites the stored setting on save.
 
+### How long a session lives
+
+A session expires after **60 days without use**, not 60 days after sign-in
+(V239, `PhoenixKit.Users.Auth.SessionValidity`, the one definition). Each
+session row has `inserted_at` (the sign-in; never moves) and `last_used_at`
+(moved by `Auth.touch_session_tokens/1`); every expiry check reads
+`coalesce(last_used_at, inserted_at)` through the module's query macros.
+
+- **Who renews.** `PhoenixKitWeb.Plugs.Integration` (a host's own pages), the
+  fetch plugs, and the connected LiveView mount. HTTP keeps a marker in the
+  session (`pk_session_used`: time + token hash), so a browser asks the database
+  at most once a day; the `UPDATE` is conditional on the row being alive and a
+  day old, so it never revives an expired session and writes a row at most once
+  a day. A failure serves the request anyway.
+- **What a use renews.** The active token and the stack's root
+  (`MultiSession.tokens_in_use/1`), plus an acting session's person session.
+  Other accounts in the stack age out 60 days after their last use.
+- **Cookies.** The renewing HTTP request re-issues the remember-me cookie and the
+  accounts mirror with a fresh 60 days, only when the browser sent the
+  remember-me cookie, `remember_me_enabled` is on, and the remembered token is
+  in this session and alive. Never created for a session-only sign-in.
+- **No absolute cap, no setting.** The expiry is computed at read time, so
+  changing the period would revive expired sessions or end live ones at once.
+- **What still reads `inserted_at`:** the passkey freshness window (15 minutes
+  from the real sign-in, however recently used), the handoff's inherited age, and
+  "Created" in the sessions lists.
+
 ## What the signup page may create
 
 Two settings, and the second only exists while the first is on.

@@ -311,6 +311,22 @@ defmodule PhoenixKitWeb.Users.MultiSession do
   end
 
   @doc """
+  The session tokens a request with this session uses, and so keeps alive
+  (`PhoenixKit.Users.Auth.touch_session_tokens/1`): the active account's and the
+  stack's root (the original sign-in, which the remember-me cookie and the
+  accounts mirror are bound to). The other accounts of the stack are not used by
+  the request and are not renewed: one nobody switches to expires 60 days after
+  its last use. An acting (organization) session renews the person's session it
+  is bound to in the same statement.
+  """
+  @spec tokens_in_use(map()) :: [binary()]
+  def tokens_in_use(session) when is_map(session) do
+    [session["user_token"] | Enum.take(stack_tokens(session), 1)]
+    |> Enum.filter(&is_binary/1)
+    |> Enum.uniq()
+  end
+
+  @doc """
   True when the session's active account is **borrowed**: neither the root of its stack (the
   original login) nor an account the user added themselves (`:pk_own_tokens`, see "Own and
   borrowed accounts").
@@ -1149,6 +1165,19 @@ defmodule PhoenixKitWeb.Users.MultiSession do
       root ->
         {tokens, _organization, _active} = read_state(conn, root)
         write_persisted(conn, root, tokens, nil, nil)
+    end
+  end
+
+  @doc """
+  Re-issues the durable mirror bound to `root` unchanged, with a fresh lifetime, so it lasts
+  as long as the remember-me cookie that was just re-issued with it. Nothing to re-issue (no
+  mirror, or one bound to another root) leaves `conn` as it is.
+  """
+  @spec renew_persisted_accounts(Plug.Conn.t(), binary()) :: Plug.Conn.t()
+  def renew_persisted_accounts(conn, root) when is_binary(root) do
+    case read_state(conn, root) do
+      {[], nil, _active} -> conn
+      {tokens, organization, active} -> write_persisted(conn, root, tokens, organization, active)
     end
   end
 

@@ -1768,19 +1768,27 @@ defmodule PhoenixKitWeb.HandoffControllerTest do
       session
     end
 
+    # Signed in `seconds` ago, and not used since.
     defp age(token, seconds) do
       at = DateTime.add(DateTime.utc_now(), -seconds, :second) |> DateTime.truncate(:second)
-      Repo.update_all(from(t in UserToken, where: t.token == ^token), set: [inserted_at: at])
+
+      Repo.update_all(from(t in UserToken, where: t.token == ^token),
+        set: [inserted_at: at, last_used_at: at]
+      )
+
       at
     end
 
-    # Time passing: every session of the account gets `seconds` older.
+    # Time passing without use: every session of the account gets `seconds` older, its last use
+    # included.
     defp pass_time(user, seconds) do
       Repo.update_all(
         from(t in UserToken, where: t.user_uuid == ^user.uuid and t.context == "session"),
         set: [
           inserted_at:
-            dynamic([t], fragment("? - make_interval(secs => ?)", t.inserted_at, ^seconds))
+            dynamic([t], fragment("? - make_interval(secs => ?)", t.inserted_at, ^seconds)),
+          last_used_at:
+            dynamic([t], fragment("? - make_interval(secs => ?)", t.last_used_at, ^seconds))
         ]
       )
     end
@@ -1830,7 +1838,7 @@ defmodule PhoenixKitWeb.HandoffControllerTest do
       assert {:error, :stale_session} = may_add_passkey(user, target)
     end
 
-    test "the new session expires when the one it continues would have, not 60 days from now" do
+    test "the new session has the last use of the one it continues, and expires with it unused" do
       user = user!()
       almost = 60 * 86_400 - 300
       session = aged_session(user, almost)
@@ -1842,8 +1850,13 @@ defmodule PhoenixKitWeb.HandoffControllerTest do
       target = get_session(redeem, :user_token)
       assert Auth.get_user_by_session_token(target)
 
-      # Ten minutes later the source is over its 60 days: so is the target.
-      pass_time(user, 600)
+      # The handoff does not hand out a fresh 60 days: the target's idle clock is the source's
+      # (the source's own use on the way out included), and its sign-in is the source's.
+      assert session_row(target).last_used_at == session_row(source).last_used_at
+      assert session_row(target).inserted_at == session_row(source).inserted_at
+
+      # Sixty days on without use, both are over.
+      pass_time(user, 60 * 86_400)
       refute Auth.get_user_by_session_token(source)
       refute Auth.get_user_by_session_token(target)
     end

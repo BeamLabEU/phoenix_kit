@@ -32,6 +32,33 @@ defmodule PhoenixKit.Users.Auth.UserTokenInheritTest do
     assert row.active_role_uuid == inherited.active_role_uuid
   end
 
+  test "a session lends its last use too, so the handoff gives no fresh 60 days" do
+    user = KeyTestSupport.register_user!()
+    used = DateTime.add(DateTime.utc_now(), -600, :second) |> DateTime.truncate(:second)
+    inherited = source(user, %{last_used_at: used})
+
+    {_token, row} = UserToken.build_session_token(user, inherit_session: inherited)
+
+    assert row.inserted_at == inherited.inserted_at
+    assert row.last_used_at == used
+  end
+
+  test "a last use that is missing, before the sign-in or in the future is the sign-in" do
+    user = KeyTestSupport.register_user!()
+    inherited = source(user)
+    future = DateTime.add(DateTime.utc_now(), 86_400, :second) |> DateTime.truncate(:second)
+    before = DateTime.add(inherited.inserted_at, -60, :second)
+
+    for last_used_at <- [nil, future, before, "x"] do
+      {_token, row} =
+        UserToken.build_session_token(user,
+          inherit_session: Map.put(inherited, :last_used_at, last_used_at)
+        )
+
+      assert row.last_used_at == inherited.inserted_at
+    end
+  end
+
   test "a session of another account lends nothing" do
     user = KeyTestSupport.register_user!()
     other = KeyTestSupport.register_user!()
@@ -40,6 +67,8 @@ defmodule PhoenixKit.Users.Auth.UserTokenInheritTest do
 
     assert is_nil(row.inserted_at)
     assert is_nil(row.active_role_uuid)
+    # A fresh session's last use is now.
+    assert DateTime.diff(DateTime.utc_now(), row.last_used_at) in 0..5
   end
 
   test "a session from the future lends nothing" do

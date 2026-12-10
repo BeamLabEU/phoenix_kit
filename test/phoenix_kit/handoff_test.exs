@@ -69,9 +69,14 @@ defmodule PhoenixKit.HandoffTest do
     %{user_uuid: user.uuid, source_session_uuid: uuid}
   end
 
+  # A session signed in `seconds` ago and not used since.
   defp age_session(uuid, seconds) do
     at = DateTime.add(DateTime.utc_now(), -seconds, :second) |> DateTime.truncate(:second)
-    Repo.update_all(from(t in UserToken, where: t.uuid == ^uuid), set: [inserted_at: at])
+
+    Repo.update_all(from(t in UserToken, where: t.uuid == ^uuid),
+      set: [inserted_at: at, last_used_at: at]
+    )
+
     at
   end
 
@@ -270,7 +275,13 @@ defmodule PhoenixKit.HandoffTest do
       assert {:ok, %Token{source_session: source}} = Handoff.redeem(token, @host, nonce)
 
       # Only what the new session takes over (and whose it is): no struct, no session token.
-      assert source == %{user_uuid: user.uuid, inserted_at: aged, active_role_uuid: role}
+      assert source == %{
+               user_uuid: user.uuid,
+               inserted_at: aged,
+               last_used_at: aged,
+               active_role_uuid: role
+             }
+
       refute is_struct(source)
       refute Map.has_key?(source, :token)
     end

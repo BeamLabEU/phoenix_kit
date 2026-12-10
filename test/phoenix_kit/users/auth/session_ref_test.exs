@@ -67,7 +67,7 @@ defmodule PhoenixKit.Users.Auth.SessionRefTest do
         DateTime.utc_now() |> DateTime.add(-61, :day) |> DateTime.truncate(:second)
 
       Repo.update_all(from(t in UserToken, where: t.uuid == ^uuid),
-        set: [inserted_at: sixty_one_days_ago]
+        set: [inserted_at: sixty_one_days_ago, last_used_at: sixty_one_days_ago]
       )
 
       assert {:error, :session_gone} = SessionRef.scope_for_session(uuid, user.uuid)

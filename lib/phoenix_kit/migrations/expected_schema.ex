@@ -202,6 +202,12 @@ defmodule PhoenixKit.Migrations.ExpectedSchema do
   # access to; the real-database integration suite re-ran clean against a DB
   # migrated through V196, which is the property s7/s8 exist to prove.
   #
+  # V239 (2026-12-10, session last used) adds a generated overlay, `ExpectedSchema.V239`
+  # (dev_docs/squash/generate_v239_manifest.exs: the catalog diff V238 -> V239 in a scratch
+  # schema), merged after `V238`: the column `phoenix_kit_users_tokens.last_used_at`. Its
+  # backfill (session rows copy `inserted_at`) is data, not catalog. Kept honest by
+  # `PhoenixKit.Migrations.Postgres.V239Test`. `chain_hash` restamped.
+  #
   # V238 (2026-11-26, API key rate limit) adds a generated overlay, `ExpectedSchema.V238`
   # (dev_docs/squash/generate_v238_manifest.exs: the catalog diff V237 -> V238 in a scratch
   # schema), merged after `V237`: the column `phoenix_kit_api_keys.rate_limit_per_minute` and
@@ -743,12 +749,13 @@ defmodule PhoenixKit.Migrations.ExpectedSchema do
   alias PhoenixKit.Migrations.ExpectedSchema.V236
   alias PhoenixKit.Migrations.ExpectedSchema.V237
   alias PhoenixKit.Migrations.ExpectedSchema.V238
+  alias PhoenixKit.Migrations.ExpectedSchema.V239
   alias PhoenixKit.Migrations.Postgres.Helpers
 
   @schema_token "__SCHEMA__"
   @name_marker_exempt "__PK_NAME_EXEMPT__"
   @name_marker_always "__PK_NAME_ALWAYS__"
-  @chain_hash "3df61b1846e082a0aa011d63a92501f5bf61f480549aa85b7fbe3e412b697bde"
+  @chain_hash "fc5c0038c3f324fb846ee6dc19d20f8f53f8f80dc47ef3357183df0e3aa3e997"
 
   def objects(prefix) do
     prefix = normalize_prefix!(prefix)
@@ -767,6 +774,7 @@ defmodule PhoenixKit.Migrations.ExpectedSchema do
     |> V236.merge()
     |> V237.merge()
     |> V238.merge()
+    |> V239.merge()
     |> Enum.reject(&module_owned_object?/1)
     |> Enum.map(&materialize_object(&1, prefix))
   end
@@ -835,6 +843,7 @@ defmodule PhoenixKit.Migrations.ExpectedSchema do
       |> V236.merge()
       |> V237.merge()
       |> V238.merge()
+      |> V239.merge()
 
     for %{class: :table, check: {:catalog, %{name: name}}} <- objects,
         into: MapSet.new(),

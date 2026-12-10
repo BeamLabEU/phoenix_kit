@@ -420,6 +420,8 @@ defmodule PhoenixKitWeb.Users.SessionMultiTest do
             |> Auth.get_session_token_record()
             |> Ecto.Changeset.change(
               inserted_at:
+                DateTime.utc_now() |> DateTime.add(-61, :day) |> DateTime.truncate(:second),
+              last_used_at:
                 DateTime.utc_now() |> DateTime.add(-61, :day) |> DateTime.truncate(:second)
             )
             |> Repo.update!()

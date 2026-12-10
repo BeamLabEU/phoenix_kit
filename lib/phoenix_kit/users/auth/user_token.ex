@@ -6,7 +6,8 @@ defmodule PhoenixKit.Users.Auth.UserToken do
 
   ## Token Types
 
-  - **Session tokens**: For maintaining user sessions (60 days validity)
+  - **Session tokens**: For maintaining user sessions (valid until 60 days without use,
+    `PhoenixKit.Users.Auth.SessionValidity`)
   - **Email confirmation tokens**: For account verification (7 days validity)
   - **Password reset tokens**: For secure password recovery (1 hour validity)
   - **Email change tokens**: For confirming new email addresses (7 days validity)
@@ -23,6 +24,8 @@ defmodule PhoenixKit.Users.Auth.UserToken do
   use Ecto.Schema
   use PhoenixKit.SchemaPrefix
   import Ecto.Query
+  require PhoenixKit.Users.Auth.SessionValidity, as: SessionValidity
+
   alias PhoenixKit.Users.Auth.User
   alias PhoenixKit.Users.Auth.UserToken
   alias PhoenixKit.Users.OrganizationManager
@@ -37,7 +40,6 @@ defmodule PhoenixKit.Users.Auth.UserToken do
   @reset_password_validity_in_hours 1
   @confirm_validity_in_days 7
   @change_email_validity_in_days 7
-  @session_validity_in_days 60
   # Magic links expire in 15 minutes for security (actual verification in MagicLink module)
   @magic_link_validity_in_minutes 15
 
@@ -56,6 +58,9 @@ defmodule PhoenixKit.Users.Auth.UserToken do
     field :active_role_uuid, UUIDv7
     field :acting_session_uuid, UUIDv7
     field :organization_manager_uuid, UUIDv7
+    # When the session was last used (V239), moved forward at most about once a day; every
+    # session expiry check reads it (`SessionValidity`). `inserted_at` stays the sign-in.
+    field :last_used_at, :utc_datetime
 
     belongs_to :user, PhoenixKit.Users.Auth.User,
       foreign_key: :user_uuid,
@@ -95,12 +100,14 @@ defmodule PhoenixKit.Users.Auth.UserToken do
     * `:fingerprint` - A `%SessionFingerprint{}` struct with `:ip_address` and `:user_agent_hash` fields
     * `:browser` / `:os` - readable device name (e.g. `"Safari"` / `"iOS"`) for the sessions UI
     * `:inherit_session` - what a session this one CONTINUES lends (a cross-domain handoff,
-      `PhoenixKit.Handoff`): a map with its `:user_uuid`, `:inserted_at` and `:active_role_uuid`.
-      The new token takes the `inserted_at` and the `active_role_uuid`, so every rule that reads a
-      session's age or acting role sees the original sign-in's. The session must be the same
-      account's and must not be dated later than now; anything else (another account's, a future
-      one, no map at all) is ignored and the token is a normal new one, as it is without the option
-      (every other caller): the age of now, the default role.
+      `PhoenixKit.Handoff`): a map with its `:user_uuid`, `:inserted_at`, `:last_used_at` and
+      `:active_role_uuid`. The new token takes the `inserted_at`, the `last_used_at` and the
+      `active_role_uuid`, so every rule that reads a session's age, idle time or acting role sees
+      the original's. The session must be the same account's and must not be dated later than now;
+      anything else (another account's, a future one, no map at all) is ignored and the token is a
+      normal new one, as it is without the option (every other caller): the age of now, the
+      default role. A `:last_used_at` that is missing, in the future or before the `inserted_at`
+      is taken as the `inserted_at`.
 
   ## Examples
 
@@ -116,13 +123,16 @@ defmodule PhoenixKit.Users.Auth.UserToken do
     token = :crypto.strong_rand_bytes(@rand_size)
     fingerprint = Keyword.get(opts, :fingerprint)
     {ip_address, user_agent_hash} = extract_fingerprint_attrs(fingerprint)
-    {inserted_at, active_role_uuid} = inherited(Keyword.get(opts, :inherit_session), user.uuid)
+
+    {inserted_at, last_used_at, active_role_uuid} =
+      inherited(Keyword.get(opts, :inherit_session), user.uuid)
 
     user_token = %UserToken{
       token: token,
       context: "session",
       user_uuid: user.uuid,
       inserted_at: inserted_at,
+      last_used_at: last_used_at || DateTime.truncate(DateTime.utc_now(), :second),
       active_role_uuid: active_role_uuid,
       ip_address: ip_address,
       user_agent_hash: user_agent_hash,
@@ -135,19 +145,34 @@ defmodule PhoenixKit.Users.Auth.UserToken do
     {token, user_token}
   end
 
-  # `nil` for `inserted_at` is what the schema's timestamps fill with now. A session that is not
-  # this account's, or is dated in the future, lends nothing: the sign-in is a normal one.
+  # `nil` for `inserted_at` is what the schema's timestamps fill with now (and `nil` for
+  # `last_used_at` is now). A session that is not this account's, or is dated in the future,
+  # lends nothing: the sign-in is a normal one.
   defp inherited(
          %{user_uuid: user_uuid, inserted_at: %DateTime{} = inserted_at} = session,
          user_uuid
        )
        when not is_nil(user_uuid) do
-    if DateTime.compare(inserted_at, DateTime.utc_now()) == :gt,
-      do: {nil, nil},
-      else: {inserted_at, Map.get(session, :active_role_uuid)}
+    now = DateTime.utc_now()
+
+    if DateTime.compare(inserted_at, now) == :gt,
+      do: {nil, nil, nil},
+      else:
+        {inserted_at, inherited_last_used(Map.get(session, :last_used_at), inserted_at, now),
+         Map.get(session, :active_role_uuid)}
   end
 
-  defp inherited(_none, _user_uuid), do: {nil, nil}
+  defp inherited(_none, _user_uuid), do: {nil, nil, nil}
+
+  # The source's last use, kept between its sign-in and now; anything else is its sign-in.
+  defp inherited_last_used(%DateTime{} = last_used_at, inserted_at, now) do
+    if DateTime.compare(last_used_at, inserted_at) == :lt or
+         DateTime.compare(last_used_at, now) == :gt,
+       do: inserted_at,
+       else: last_used_at
+  end
+
+  defp inherited_last_used(_missing, inserted_at, _now), do: inserted_at
 
   defp extract_fingerprint_attrs(%SessionFingerprint{} = fp) do
     {fp.ip_address, fp.user_agent_hash}
@@ -165,7 +190,7 @@ defmodule PhoenixKit.Users.Auth.UserToken do
   The query returns the user found by the token, if any.
 
   The token is valid if it matches the value in the database and it has
-  not expired (after @session_validity_in_days).
+  not expired (60 days without use, `PhoenixKit.Users.Auth.SessionValidity`).
   """
   def verify_session_token_query(token) do
     {:ok, session_user_query(by_token_and_context_query(token, "session"))}
@@ -185,8 +210,8 @@ defmodule PhoenixKit.Users.Auth.UserToken do
 
   @doc """
   The query for the session `token_uuid` of the account `user_uuid`, when it is a live one: a
-  plain `"session"` row (no acting organization) that has not expired, by the same 60 days
-  `verify_session_token_query/1` applies. What `PhoenixKit.Handoff` looks up at redeem, to give the
+  plain `"session"` row (no acting organization) that has not expired, by the same rule
+  `verify_session_token_query/1` applies (`SessionValidity.alive?/1`). What `PhoenixKit.Handoff` looks up at redeem, to give the
   session it signs in the age and the acting role of the one it continues.
 
   `token_uuid` and `user_uuid` must be valid UUIDs; the caller checks them.
@@ -196,7 +221,7 @@ defmodule PhoenixKit.Users.Auth.UserToken do
       where: token.uuid == ^token_uuid and token.user_uuid == ^user_uuid,
       where: token.context == "session",
       where: is_nil(token.acting_session_uuid) and is_nil(token.organization_manager_uuid),
-      where: token.inserted_at > ago(@session_validity_in_days, "day")
+      where: SessionValidity.alive?(token)
   end
 
   # `active_role_uuid` rides along on the user's virtual field: the two session
@@ -216,7 +241,7 @@ defmodule PhoenixKit.Users.Auth.UserToken do
       on:
         manager.uuid == token.organization_manager_uuid and
           manager.organization_uuid == user.uuid and manager.user_uuid == person.uuid,
-      where: token.inserted_at > ago(@session_validity_in_days, "day"),
+      where: SessionValidity.alive?(token),
       # A service user (`api_only`) has no web session, whatever a token row says: this
       # query is how every plug, LiveView mount and multi-account read resolves a
       # session, so a token minted before the flag was set, or by a door nobody guarded,
@@ -259,7 +284,7 @@ defmodule PhoenixKit.Users.Auth.UserToken do
     dynamic(
       [_token, _user, root, person],
       root.context == "session" and
-        root.inserted_at > ago(@session_validity_in_days, "day") and
+        SessionValidity.alive?(root) and
         is_nil(root.acting_session_uuid) and is_nil(root.organization_manager_uuid) and
         person.is_active == true and person.account_type == "person" and
         person.api_only == false and person.managed_by_members == false

@@ -50,7 +50,7 @@ defmodule PhoenixKit.Users.ManagedOrganizationSessionTest do
   test "expired and non-session parents are refused" do
     s = Fixtures.acting_session()
     old = DateTime.utc_now() |> DateTime.add(-61 * 86_400, :second) |> DateTime.truncate(:second)
-    s.root |> Ecto.Changeset.change(inserted_at: old) |> Repo.update!()
+    s.root |> Ecto.Changeset.change(inserted_at: old, last_used_at: old) |> Repo.update!()
     assert Auth.get_user_by_session_token(s.token) == nil
 
     s.root |> Ecto.Changeset.change(context: "reset_password") |> Repo.update!()

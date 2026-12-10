@@ -7,7 +7,14 @@ defmodule PhoenixKit.Migrations.Postgres do
 
   ## Migration Versions
 
-  ### V238 - A rate limit of its own on an API key ⚡ LATEST
+  ### V239 - When a session was last used ⚡ LATEST
+
+  `phoenix_kit_users_tokens.last_used_at` (timestamptz, nullable): moved forward at most about once a day while
+  a session is used, so a session expires after 60 days without use instead of 60 days after sign-in
+  (`PhoenixKit.Users.Auth.SessionValidity`). Backfilled from `inserted_at` for session rows, which leaves every
+  expired session expired. `inserted_at` keeps meaning "when the person authenticated".
+
+  ### V238 - A rate limit of its own on an API key
 
   `phoenix_kit_api_keys.rate_limit_per_minute` (integer, nullable, `> 0`): a key's own limit in cost units a
   minute (`PhoenixKit.API.RateLimit`). NULL is the shared limit, so every existing key is unchanged; a set value
@@ -1128,7 +1135,7 @@ defmodule PhoenixKit.Migrations.Postgres do
   alias PhoenixKit.Migrations.Repair.Environment
 
   @initial_version 135
-  @current_version 238
+  @current_version 239
 
   # Core 3.0 no longer creates or changes any module's table (plan
   # `dev_docs/plans/2026-10-25-module-table-ownership.md`, step 8): V135..V225

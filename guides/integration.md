@@ -422,6 +422,13 @@ which the installer adds to your `:browser` pipeline, rebuilds the session from
 it on every page whenever the session has no signed-in user, so your own pages
 see the visitor as signed in too.
 
+A session expires after 60 days **without use**, not 60 days after sign-in
+(`PhoenixKit.Users.Auth.SessionValidity`). The same plug records the use on your
+own pages, about once a day per browser, and re-issues the remember-me cookie
+with a fresh 60 days when the browser holds one, so someone who keeps using the
+site stays signed in. The kit's fetch plugs and LiveView mounts do the same; you
+add nothing for it.
+
 The session cookie itself is yours. A stock `mix phx.new` endpoint gives it no
 `max_age`, so the browser treats it as a session cookie, and a phone drops it
 whenever the OS stops the web app. The rebuild covers for that, but you can give

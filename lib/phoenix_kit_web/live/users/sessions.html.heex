@@ -251,6 +251,11 @@
             },
             %{label: gettext("Age"), value: "#{session.age_in_days} #{gettext("days")}"},
             %{
+              label: gettext("Last used"),
+              value:
+                "#{UtilsDate.format_date_with_user_format(session.last_used_at)} #{UtilsDate.format_time_with_user_format(session.last_used_at)}"
+            },
+            %{
               label: gettext("Expires"),
               value:
                 "#{UtilsDate.format_date_with_user_format(session.expires_at)} #{UtilsDate.format_time_with_user_format(session.expires_at)}"
@@ -353,6 +358,7 @@
           <.table_default_header_cell>{gettext("Status")}</.table_default_header_cell>
           <.table_default_header_cell>{gettext("Created")}</.table_default_header_cell>
           <.table_default_header_cell>{gettext("Age")}</.table_default_header_cell>
+          <.table_default_header_cell>{gettext("Last used")}</.table_default_header_cell>
           <.table_default_header_cell>{gettext("Expires")}</.table_default_header_cell>
           <.table_default_header_cell>{gettext("Actions")}</.table_default_header_cell>
         </.table_default_row>
@@ -417,6 +423,16 @@
               <%!-- Age --%>
               <.table_default_cell>
                 <.age_badge days={session.age_in_days} class="badge-sm h-auto" />
+              </.table_default_cell>
+
+              <%!-- Last used: a session expires 60 days after it (`SessionValidity`) --%>
+              <.table_default_cell class="text-sm">
+                <div class="flex flex-col gap-1">
+                  <div>{UtilsDate.format_date_with_user_format(session.last_used_at)}</div>
+                  <div class="text-xs text-base-content/70">
+                    {UtilsDate.format_time_with_user_format(session.last_used_at)}
+                  </div>
+                </div>
               </.table_default_cell>
 
               <%!-- Expires --%>
