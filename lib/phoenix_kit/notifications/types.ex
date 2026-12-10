@@ -393,6 +393,19 @@ defmodule PhoenixKit.Notifications.Types do
         # Asked again at delivery: a queued email or push to someone who lost
         # access in between carries the line, not the quote.
         visible: {PhoenixKit.Mentions, :still_visible?}
+      },
+      # Posted straight to the watchers (`PhoenixKit.Integrations.Watchers`),
+      # so it owns no activity action.
+      %{
+        key: "integrations",
+        label: gettext_noop("Connections stopped working"),
+        description:
+          gettext_noop(
+            "A connection made by signing in to an account (Google and the like) stopped working and needs to be connected again. It is noticed at the first request that is refused."
+          ),
+        example: gettext_noop("The connection “Google Drive” stopped working."),
+        actions: [],
+        default: true
       }
     ]
   end

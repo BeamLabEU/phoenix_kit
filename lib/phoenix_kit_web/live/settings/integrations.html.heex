@@ -304,6 +304,69 @@
           {gettext("Add Integration")}
         </.pk_link>
       </.empty_state>
+
+      <div id="integration-alert-watchers" class="card bg-base-100 shadow-sm mt-6">
+        <div class="card-body gap-3">
+          <h2 class="card-title text-lg">
+            <.icon name="hero-bell-alert" class="w-5 h-5" />
+            {gettext("Who is told when a connection stops working")}
+          </h2>
+          <p class="text-sm text-base-content/70">
+            {gettext(
+              "This covers connections made by signing in to an account (Google and the like). The notification comes at the first request that is refused, unless the person switched this kind off in their notification settings. Owners and people with the System Integrations permission can be chosen."
+            )}
+          </p>
+          <p :if={@watchers == []} id="integration-alert-watchers-none" class="text-sm">
+            {gettext("Nobody chosen: every Owner is told")}
+          </p>
+          <p
+            :if={@watchers_all_inactive?}
+            id="integration-alert-watchers-inactive"
+            class="text-sm"
+          >
+            {gettext("None of the chosen people is active: every active Owner is told")}
+          </p>
+
+          <form
+            id="integration-alert-watchers-form"
+            phx-submit="save_alert_watchers"
+            class="flex flex-col gap-3"
+          >
+            <%!-- Sent even when nothing is ticked, so "nobody" can be saved. --%>
+            <input type="hidden" name="watchers[uuids][]" value="" />
+            <fieldset class="flex flex-col gap-3">
+              <legend class="sr-only">
+                {gettext("Who is told when a connection stops working")}
+              </legend>
+              <label
+                :for={candidate <- @watcher_candidates}
+                class="flex items-center gap-3 cursor-pointer text-sm"
+              >
+                <input
+                  type="checkbox"
+                  id={"integration-alert-watcher-#{candidate.uuid}"}
+                  name="watchers[uuids][]"
+                  value={candidate.uuid}
+                  checked={candidate.uuid in @watchers}
+                  class="checkbox checkbox-sm"
+                />
+                <span class="break-all">{candidate.email}</span>
+                <span
+                  :if={!candidate.is_active}
+                  id={"integration-alert-watcher-#{candidate.uuid}-inactive"}
+                  class="shrink-0 text-base-content/60"
+                >
+                  {"(" <> gettext("inactive") <> ")"}
+                </span>
+              </label>
+            </fieldset>
+
+            <div>
+              <button type="submit" class="btn btn-primary btn-sm">{gettext("Save")}</button>
+            </div>
+          </form>
+        </div>
+      </div>
     </div>
 
     <%!-- Personal tab: which services users may connect on their own. --%>

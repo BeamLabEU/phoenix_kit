@@ -21,6 +21,7 @@ defmodule PhoenixKitWeb.Live.Settings.Integrations do
   alias PhoenixKit.Integrations.Encryption
   alias PhoenixKit.Integrations.Events
   alias PhoenixKit.Integrations.Providers
+  alias PhoenixKit.Integrations.Watchers
   alias PhoenixKit.Modules.Storage
   alias PhoenixKit.Settings
   alias PhoenixKit.Utils.Routes
@@ -46,6 +47,7 @@ defmodule PhoenixKitWeb.Live.Settings.Integrations do
       |> load_encryption_report()
       |> load_connections()
       |> assign_personal_providers()
+      |> assign_watchers()
       |> assign(:validating, nil)
 
     {:ok, socket}
@@ -96,6 +98,29 @@ defmodule PhoenixKitWeb.Live.Settings.Integrations do
         {:noreply, put_flash(socket, :error, gettext("Personal integrations could not be saved"))}
     end
   end
+
+  # Who is told when a connection stops working. Only people the page offered;
+  # the blank value is the form's empty choice.
+  def handle_event("save_alert_watchers", %{"watchers" => %{"uuids" => uuids}}, socket)
+      when is_list(uuids) do
+    # Read now, not at mount: someone may have been deactivated or deleted since.
+    offered = MapSet.new(Watchers.candidates(), & &1.uuid)
+    chosen = Enum.reject(uuids, &(&1 == ""))
+
+    with true <- Enum.all?(chosen, &MapSet.member?(offered, &1)),
+         {:ok, _setting} <-
+           Watchers.put(chosen, actor_uuid: Actor.uuid(socket), source: "settings") do
+      {:noreply,
+       socket
+       |> assign_watchers()
+       |> put_flash(:info, gettext("Who is told was saved"))}
+    else
+      _refused -> {:noreply, refuse_watchers(socket)}
+    end
+  end
+
+  def handle_event("save_alert_watchers", _params, socket),
+    do: {:noreply, refuse_watchers(socket)}
 
   def handle_event("validate_connection", %{"uuid" => uuid}, socket) do
     send(self(), {:do_validate, uuid})
@@ -208,6 +233,26 @@ defmodule PhoenixKitWeb.Live.Settings.Integrations do
       end)
 
     assign(socket, :personal_providers, rows)
+  end
+
+  defp refuse_watchers(socket) do
+    socket
+    |> assign_watchers()
+    |> put_flash(:error, gettext("Nothing was saved. Reload the page and choose again."))
+  end
+
+  defp assign_watchers(socket) do
+    candidates = Enum.map(Watchers.candidates(), &Map.take(&1, [:uuid, :email, :is_active]))
+
+    chosen = Watchers.chosen()
+    # As `Watchers.recipients/0` has it: then the Owners are told instead.
+    inactive? = chosen != [] and not Enum.any?(candidates, &(&1.is_active and &1.uuid in chosen))
+
+    assign(socket,
+      watchers: chosen,
+      watchers_all_inactive?: inactive?,
+      watcher_candidates: candidates
+    )
   end
 
   # Dependencies disable removal in the UI and are enforced by the context.

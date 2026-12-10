@@ -76,6 +76,7 @@ defmodule PhoenixKit.Users.Auth do
   alias PhoenixKit.API.Keys, as: ApiKeys
   alias PhoenixKit.API.Keys.Cache, as: ApiKeysCache
   alias PhoenixKit.Integrations.Telegram.Linking
+  alias PhoenixKit.Integrations.Watchers, as: IntegrationWatchers
   alias PhoenixKit.Modules.Storage
   alias PhoenixKit.Modules.Storage.Libraries
   alias PhoenixKit.Users.Auth.{User, UserNotifier, UserToken}
@@ -4153,8 +4154,29 @@ defmodule PhoenixKit.Users.Auth do
         metadata: %{"deleted_email" => user.email, "actor_role" => "admin"}
       })
 
+      forget_integration_watcher(user.uuid)
+
       {:ok, result}
     end
+  end
+
+  # A deleted user stays in no list of people to tell. After the delete's
+  # transaction, so that a failure here cannot undo it; a uuid left behind
+  # matches no user and is skipped when the watchers are read.
+  defp forget_integration_watcher(user_uuid) do
+    case IntegrationWatchers.remove(user_uuid) do
+      {:ok, _} -> :ok
+      {:error, _} -> log_watcher_left(user_uuid)
+    end
+  rescue
+    _ -> log_watcher_left(user_uuid)
+  catch
+    _kind, _reason -> log_watcher_left(user_uuid)
+  end
+
+  defp log_watcher_left(user_uuid) do
+    Logger.warning("[Auth] deleted user #{user_uuid} is still an integration alert watcher")
+    :ok
   end
 
   @doc """
