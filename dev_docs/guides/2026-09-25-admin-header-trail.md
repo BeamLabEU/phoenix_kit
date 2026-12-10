@@ -5,9 +5,13 @@ and its header bar draws one breadcrumb:
 
     Project · Admin Panel / page_section / crumb / crumb / page_title · page_subtitle
 
-The bar owns the separators, the truncation on narrow screens (the trail
-drops from the left, the last crumb and the title survive), the ▾ switchers
-and the toolbar. A page only says *where it is*, through four assigns:
+The bar owns the separators, the truncation on narrow screens, the ▾
+switchers and the toolbar. The trail drops from the left on a narrow screen.
+Below `sm`, on a site with a logo, the crumbs give way so the title can take
+two lines, and the logo links to the nearest crumb that has a link (the last
+crumb stays only when it carries a switcher; the "…" link stays when the page
+has no admin drawer). On a site without a logo the last crumb and the "…"
+stay. A page only says *where it is*, through four assigns:
 
 | Assign | What it is | Example |
 |---|---|---|

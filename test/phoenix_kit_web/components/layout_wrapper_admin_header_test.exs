@@ -753,4 +753,275 @@ defmodule PhoenixKitWeb.Components.LayoutWrapperAdminHeaderTest do
       assert html =~ "Everything about the dashboard"
     end
   end
+
+  describe "the header on a phone (below sm)" do
+    # Below `sm` the leading crumbs and the "…" step aside so the page title
+    # can be read in full: the logo is the way up (to the parent crumb), and
+    # the title takes a smaller font on up to two lines inside the fixed-height
+    # bar. These tests pin the markup that CSS then acts on — nothing here can
+    # see the rendered result.
+
+    @logo_uuid "0193a5e4-0000-7000-8000-0000000000a1"
+
+    defp with_logo(_context) do
+      LanguageSettings.start_cache!()
+      Cache.put(:settings, "auth_logo_file_uuid", @logo_uuid)
+      on_exit(fn -> Cache.invalidate(:settings, "auth_logo_file_uuid") end)
+      :ok
+    end
+
+    defp phone_header(opts \\ []) do
+      assigns = %{
+        title: Keyword.get(opts, :title, "Copper"),
+        section: Keyword.get(opts, :section),
+        section_path: Keyword.get(opts, :section_path),
+        crumbs: Keyword.get(opts, :crumbs, []),
+        title_switcher: Keyword.get(opts, :title_switcher),
+        current_path: Keyword.get(opts, :current_path, "/admin"),
+        scope: Keyword.get_lazy(opts, :scope, &owner_scope/0)
+      }
+
+      ~H"""
+      <LayoutWrapper.app_layout
+        flash={%{}}
+        socket={nil}
+        current_path={@current_path}
+        page_title={@title}
+        page_section={@section}
+        page_section_path={@section_path}
+        page_crumbs={@crumbs}
+        page_title_switcher={@title_switcher}
+        project_title="Acme"
+        phoenix_kit_current_scope={@scope}
+      >
+        <span id="pk-test-body">body</span>
+      </LayoutWrapper.app_layout>
+      """
+      |> rendered_to_string()
+      |> Floki.parse_document!()
+    end
+
+    defp attr_of(doc, selector, name) do
+      doc |> Floki.find(selector) |> Floki.attribute(name) |> List.first()
+    end
+
+    defp title_classes(doc), do: attr_of(doc, "#pk-header-title", "class")
+
+    @crumbs [
+      %{label: "Plumbing", path: "/admin/catalogue/c1"},
+      %{label: "Unlinked"}
+    ]
+
+    test "the page title is small and wraps onto two lines on a phone, one truncated line from sm up" do
+      classes = title_classes(phone_header())
+
+      # Phone-only overrides, stacked on the unchanged desktop classes.
+      for class <- ~w(max-sm:text-xs max-sm:leading-tight max-sm:whitespace-normal
+                      max-sm:line-clamp-2 max-sm:break-words) do
+        assert classes =~ class
+      end
+
+      # Desktop keeps its single truncated line.
+      assert classes =~ "truncate"
+      assert classes =~ "font-semibold"
+      refute classes =~ ~r/(^|\s)(text-xs|line-clamp-2)(\s|$)/
+    end
+
+    test "the header bar keeps its fixed height — the title cannot make it grow" do
+      doc = phone_header()
+      [{"div", attrs, _}] = Floki.find(doc, "header > div")
+      classes = attrs |> Map.new() |> Map.fetch!("class")
+
+      assert classes =~ "h-16"
+      refute classes =~ "min-h"
+    end
+  end
+
+  describe "the header on a phone, with a logo" do
+    setup :with_logo
+
+    test "the \"…\" crumb is gone on a phone but stays for sm..lg, where the title link is hidden" do
+      doc = phone_header()
+      [ellipsis] = Floki.find(doc, "a[title=Acme]")
+
+      class = ellipsis |> Floki.attribute("class") |> List.first()
+      assert class =~ "max-sm:hidden"
+      assert class =~ "lg:hidden"
+      assert Floki.text(ellipsis) =~ "…"
+    end
+
+    test "the separator before the title goes with it on a phone" do
+      doc = phone_header()
+      classes = attr_of(doc, "#pk-header-crumbs > span:first-child", "class")
+
+      assert classes =~ "max-sm:hidden"
+    end
+
+    test "a visitor with no admin drawer keeps the \"…\" home link and its separator on a phone" do
+      doc = phone_header(scope: plain_user_scope())
+
+      [ellipsis] = Floki.find(doc, "a[title=Acme]")
+      refute ellipsis |> Floki.attribute("class") |> hd() =~ "max-sm:hidden"
+      assert Floki.attribute(ellipsis, "href") == ["/"]
+
+      refute attr_of(doc, "#pk-header-crumbs > span:first-child", "class") =~ "max-sm:hidden"
+    end
+
+    test "the logo link carries the parent's label as its title and name" do
+      doc = phone_header(crumbs: [%{label: "Plumbing", path: "/admin/catalogue/c1"}])
+
+      assert attr_of(doc, "#pk-header-logo-link", "title") == "Plumbing"
+      assert attr_of(doc, "#pk-header-logo-link", "aria-label") == "Plumbing"
+    end
+
+    test "a path crumb is a navigate link on the logo" do
+      doc = phone_header(crumbs: [%{label: "Plumbing", path: "/admin/catalogue/c1"}])
+
+      assert attr_of(doc, "#pk-header-logo-link", "href") == "/admin/catalogue/c1"
+      assert attr_of(doc, "#pk-header-logo-link", "data-phx-link") == "redirect"
+    end
+
+    test "a crumb with both patch and path links to the patch" do
+      doc =
+        phone_header(
+          crumbs: [%{label: "Plumbing", patch: "/admin/catalogue/p", path: "/admin/catalogue/n"}]
+        )
+
+      assert attr_of(doc, "#pk-header-logo-link", "href") == "/admin/catalogue/p"
+      assert attr_of(doc, "#pk-header-logo-link", "data-phx-link") == "patch"
+    end
+
+    test "a crumb that points at the page being viewed is skipped" do
+      doc =
+        phone_header(
+          section: "Catalogues",
+          section_path: "/admin/catalogue",
+          crumbs: [
+            %{label: "Plumbing", path: "/admin/catalogue/c1"},
+            %{label: "Pipes", path: "/admin/catalogue/c1/pipes"}
+          ],
+          current_path: "/admin/catalogue/c1/pipes"
+        )
+
+      assert attr_of(doc, "#pk-header-logo-link", "href") == "/admin/catalogue/c1"
+      assert attr_of(doc, "#pk-header-logo-link", "aria-label") == "Plumbing"
+    end
+
+    test "the desktop logo stays a plain image, hidden on a phone only" do
+      doc = phone_header()
+      [img] = Floki.find(doc, "#pk-header-logo")
+
+      assert Floki.attribute(img, "class") == [
+               "max-sm:hidden h-8 w-8 object-contain rounded-lg"
+             ]
+
+      # Not wrapped in a link: its desktop behaviour is unchanged.
+      assert Floki.find(doc, "a #pk-header-logo") == []
+    end
+
+    test "the phone logo is a link to the nearest linked crumb above the page" do
+      doc =
+        phone_header(section: "Catalogues", section_path: "/admin/catalogue", crumbs: @crumbs)
+
+      [link] = Floki.find(doc, "#pk-header-logo-link")
+
+      # "Unlinked" has no path, so the last crumb WITH a link wins.
+      assert Floki.attribute(link, "href") == ["/admin/catalogue/c1"]
+      assert Floki.attribute(link, "aria-label") == ["Plumbing"]
+      assert Floki.attribute(link, "class") |> hd() =~ "sm:hidden"
+      assert Floki.find(link, "img") != []
+    end
+
+    test "with only a section, the logo goes to the section" do
+      doc = phone_header(section: "Catalogues", section_path: "/admin/catalogue")
+
+      assert attr_of(doc, "#pk-header-logo-link", "href") == "/admin/catalogue"
+    end
+
+    test "a patch crumb is a same-LiveView link on the logo too" do
+      doc =
+        phone_header(
+          section: "Catalogues",
+          section_path: "/admin/catalogue",
+          crumbs: [%{label: "Plumbing", patch: "/admin/catalogue/c1"}]
+        )
+
+      assert attr_of(doc, "#pk-header-logo-link", "href") == "/admin/catalogue/c1"
+      assert attr_of(doc, "#pk-header-logo-link", "data-phx-link") == "patch"
+    end
+
+    test "with no parent the logo keeps the home target the other header links use" do
+      for opts <- [[], [section: "Catalogues"], [crumbs: [%{label: "Unlinked"}]]] do
+        doc = phone_header(opts)
+
+        assert attr_of(doc, "#pk-header-logo-link", "href") == "/"
+        assert attr_of(doc, "#pk-header-logo-link", "aria-label") == nil
+      end
+    end
+
+    test "the parent crumb steps aside on a phone — the logo is the way up" do
+      doc =
+        phone_header(section: "Catalogues", section_path: "/admin/catalogue", crumbs: @crumbs)
+
+      crumbs = Floki.find(doc, "#pk-header-crumbs > span.items-center")
+
+      assert length(crumbs) == 3
+
+      for crumb <- crumbs do
+        assert Floki.attribute(crumb, "class") |> hd() =~ "hidden sm:flex"
+      end
+    end
+
+    test "a last crumb that carries a switcher stays visible on a phone, so the switch is reachable" do
+      crumbs = [
+        %{
+          label: "Plumbing",
+          path: "/admin/catalogue/c1",
+          switcher: %{
+            title: "Switch catalogue",
+            items: [%{label: "Plumbing", navigate: "/admin/catalogue/c1", current: true}]
+          }
+        }
+      ]
+
+      doc =
+        phone_header(section: "Catalogues", section_path: "/admin/catalogue", crumbs: crumbs)
+
+      [last] = Floki.find(doc, "#pk-header-crumbs > span.items-center:nth-of-type(3)")
+      class = last |> Floki.attribute("class") |> hd()
+
+      assert class =~ "flex"
+      refute class =~ "hidden"
+    end
+
+    test "a page without a title has a logo link home and no crumbs" do
+      doc = phone_header(title: nil)
+
+      assert attr_of(doc, "#pk-header-logo-link", "href") == "/"
+      assert Floki.find(doc, "#pk-header-crumbs") == []
+    end
+  end
+
+  describe "the header on a phone, without a logo" do
+    test "the header keeps its old phone behaviour: the \"…\" link home and the last crumb stay" do
+      doc =
+        phone_header(section: "Catalogues", section_path: "/admin/catalogue", crumbs: @crumbs)
+
+      assert Floki.find(doc, "#pk-header-logo-link") == []
+      assert Floki.find(doc, "#pk-header-logo") == []
+
+      [ellipsis] = Floki.find(doc, "a[title=Acme]")
+      class = ellipsis |> Floki.attribute("class") |> hd()
+      assert class =~ "lg:hidden"
+      refute class =~ "max-sm:hidden"
+
+      # The separator's class carries no stray trailing space either.
+      assert attr_of(doc, "#pk-header-crumbs > span:first-child", "class") ==
+               "text-base-content/30 shrink-0"
+
+      last = doc |> Floki.find("#pk-header-crumbs > span.items-center") |> List.last()
+      assert last |> Floki.attribute("class") |> hd() =~ "flex"
+      refute last |> Floki.attribute("class") |> hd() =~ "hidden"
+    end
+  end
 end

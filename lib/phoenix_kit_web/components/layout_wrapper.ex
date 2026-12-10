@@ -93,7 +93,7 @@ defmodule PhoenixKitWeb.Components.LayoutWrapper do
   attr :page_section, :string,
     default: nil,
     doc:
-      "Optional breadcrumb segment rendered between \"Admin Panel\" and `page_title` (e.g. \"Users\" on a user detail page). Desktop only — collapses along with the rest of the breadcrumb prefix on mobile."
+      "Optional breadcrumb segment rendered between \"Admin Panel\" and `page_title` (e.g. \"Users\" on a user detail page). Desktop only — collapses along with the rest of the breadcrumb prefix below `sm`, where the logo links to the nearest linked crumb above the page instead."
 
   attr :page_section_path, :string,
     default: nil,
@@ -103,7 +103,7 @@ defmodule PhoenixKitWeb.Components.LayoutWrapper do
   attr :page_crumbs, :list,
     default: [],
     doc:
-      "Extra breadcrumb crumbs rendered between `page_section` and `page_title`, for pages nested deeper than one level (e.g. catalogue / category drill trails): `[%{label: \"Plumbing\", path: \"/…\"}]`. `path` is a `push_navigate` target; `patch` is a `push_patch` target for same-LiveView drill trails. Both are optional — omitted renders plain text. A crumb may also carry a `:switcher` (see `page_title_switcher`): a ▾ beside it lists the other things on that crumb's level. The last crumb stays visible below `sm` (the trail truncates from the left); earlier crumbs collapse with the section."
+      "Extra breadcrumb crumbs rendered between `page_section` and `page_title`, for pages nested deeper than one level (e.g. catalogue / category drill trails): `[%{label: \"Plumbing\", path: \"/…\"}]`. `path` is a `push_navigate` target; `patch` is a `push_patch` target for same-LiveView drill trails. Both are optional — omitted renders plain text. A crumb may also carry a `:switcher` (see `page_title_switcher`): a ▾ beside it lists the other things on that crumb's level. Below `sm` every crumb collapses with the section so the page title can be read in full (the logo links to the nearest crumb with a link, i.e. the parent page); the exception is a crumb carrying a `:switcher`, which stays visible when it is the last one. A site with no logo keeps the old phone trail (the last crumb stays)."
 
   attr :page_title_switcher, :map,
     default: nil,
@@ -828,14 +828,59 @@ defmodule PhoenixKitWeb.Components.LayoutWrapper do
   defp socket_host(%{host_uri: %URI{host: host}}) when is_binary(host), do: host
   defp socket_host(_socket), do: nil
 
+  # Link attributes of the logo on a phone: the nearest crumb above the page that
+  # has a link (the page's parent), else the site's home. The trail below `sm`
+  # shows no crumbs, so the logo is the way up. A crumb that points at the page
+  # being viewed is no way up and is skipped. Returned as the attribute list
+  # `<.link {...}>` takes, with the parent's label as the accessible name.
+  defp logo_link_attrs(page_title, section, section_path, crumbs, home_path, current_path) do
+    parent =
+      if page_title do
+        section_crumb =
+          if section && section_path, do: [%{label: section, path: section_path}], else: []
+
+        (section_crumb ++ crumbs)
+        |> Enum.reverse()
+        |> Enum.find(&linked_elsewhere?(&1, current_path))
+      end
+
+    case parent do
+      %{patch: patch} = crumb when is_binary(patch) -> parent_link(:patch, patch, crumb.label)
+      %{path: path} = crumb when is_binary(path) -> parent_link(:navigate, path, crumb.label)
+      _ -> [href: home_path]
+    end
+  end
+
+  defp linked_elsewhere?(crumb, current_path) do
+    target = crumb[:patch] || crumb[:path]
+    target != nil and target != current_path
+  end
+
+  defp parent_link(kind, path, label),
+    do: [{kind, path}, {:title, label}, {:"aria-label", label}]
+
+  # Visibility of a page_crumb: earlier crumbs collapse below `sm`; so does the
+  # last one when the logo is the way up (a switcher on it keeps it, or the
+  # ▾ would be out of reach on a phone). Without a logo the old trail stays.
+  defp crumb_visibility(last?, crumb, logo?) do
+    cond do
+      !last? -> "hidden sm:flex shrink-0"
+      !logo? or crumb[:switcher] -> "flex"
+      true -> "hidden sm:flex"
+    end
+  end
+
   # Wrap inner_block with admin navigation if needed
   # Extracted so `wrap_inner_block_with_admin_nav_if_needed/1` stays under the
   # complexity ceiling — it is a plain projection of the caller's assigns onto
   # the keys the admin chrome template reads.
   defp admin_template_assigns(assigns, original_inner_block) do
+    home_path = Routes.locale_aware_home_path(assigns, assigns[:socket])
     # On a settings page the level under "Settings" gets a ▾ listing the other
     # settings sections; any other page keeps what it passed.
     {page_crumbs, page_title_switcher} = SettingsSections.with_switcher(assigns)
+    auth_logo_url = auth_logo_url()
+    show_admin_nav = Scope.can_access_admin_area?(assigns[:phoenix_kit_current_scope])
 
     %{
       # The page toolbar slot (see `slot :toolbar`); `nil` for callers
@@ -851,7 +896,7 @@ defmodule PhoenixKitWeb.Components.LayoutWrapper do
       # template as `locale_aware_home_path(assigns, @socket)` it probed the
       # router twice per render, and handing `assigns` to a function in HEEx
       # turns change tracking off for the expression.
-      home_path: Routes.locale_aware_home_path(assigns, assigns[:socket]),
+      home_path: home_path,
       phoenix_kit_current_user: assigns[:phoenix_kit_current_user],
       current_path: assigns[:current_path],
       current_host: assigns[:current_host] || socket_host(assigns[:socket]),
@@ -861,6 +906,15 @@ defmodule PhoenixKitWeb.Components.LayoutWrapper do
       page_section_path: assigns[:page_section_path],
       page_crumbs: page_crumbs,
       page_title_switcher: page_title_switcher,
+      logo_link:
+        logo_link_attrs(
+          assigns[:page_title],
+          assigns[:page_section],
+          assigns[:page_section_path],
+          page_crumbs,
+          home_path,
+          assigns[:current_path]
+        ),
       page_action: assigns[:page_action],
       admin_edit_url: assigns[:admin_edit_url],
       admin_edit_label: assigns[:admin_edit_label],
@@ -902,7 +956,12 @@ defmodule PhoenixKitWeb.Components.LayoutWrapper do
       # header (theme, language, their own account menu, sign-out) and no
       # navigation. `AdminSidebar` applies the same gate to its own entries —
       # this one collapses the chrome around them.
-      show_admin_nav: Scope.can_access_admin_area?(assigns[:phoenix_kit_current_scope]),
+      show_admin_nav: show_admin_nav,
+      # A site logo is set: below `sm` it is the way up and the crumbs give way.
+      logo?: auth_logo_url != nil,
+      # Below `sm` the "…" home link and the "/" after it give way to the logo —
+      # unless the visitor has no admin drawer, when "…" is the only way home.
+      phone_logo_nav?: auth_logo_url != nil and show_admin_nav,
       # The bell's "View all" footer points at `/admin/notifications`. Reading
       # your own inbox is personal, not administrative — that is exactly what
       # `@personal_admin_views` says — but the page still lives under `/admin`,
@@ -922,12 +981,15 @@ defmodule PhoenixKitWeb.Components.LayoutWrapper do
       phoenix_kit_multi_session_allowed?:
         (assigns[:phoenix_kit_current_scope] &&
            assigns[:phoenix_kit_current_scope].multi_session_allowed?) || false,
-      auth_logo_url:
-        case PhoenixKit.Settings.get_logo_uuid_cached() do
-          uuid when is_binary(uuid) and uuid != "" -> URLSigner.signed_url(uuid, "medium")
-          _ -> nil
-        end
+      auth_logo_url: auth_logo_url
     }
+  end
+
+  defp auth_logo_url do
+    case PhoenixKit.Settings.get_logo_uuid_cached() do
+      uuid when is_binary(uuid) and uuid != "" -> URLSigner.signed_url(uuid, "medium")
+      _ -> nil
+    end
   end
 
   # A non-admin kit page (profile settings, the user dashboard's pages) inside
@@ -1075,8 +1137,27 @@ defmodule PhoenixKitWeb.Components.LayoutWrapper do
                   </label>
 
                   <%!-- Logo --%>
+                  <%!-- Below sm the logo is the way up: a link to the parent
+                       page (or home). From sm up it is the plain image it
+                       always was — two nodes, so the desktop one stays inert. --%>
                   <%= if @auth_logo_url do %>
-                    <img src={@auth_logo_url} alt={@project_title} class="h-8 w-8 object-contain rounded-lg" />
+                    <.link
+                      id="pk-header-logo-link"
+                      class="sm:hidden shrink-0"
+                      {@logo_link}
+                    >
+                      <img
+                        src={@auth_logo_url}
+                        alt={@project_title}
+                        class="h-8 w-8 object-contain rounded-lg"
+                      />
+                    </.link>
+                    <img
+                      id="pk-header-logo"
+                      src={@auth_logo_url}
+                      alt={@project_title}
+                      class="max-sm:hidden h-8 w-8 object-contain rounded-lg"
+                    />
                   <% end %>
 
                   <%!-- Project title and Admin label grouped together --%>
@@ -1111,9 +1192,11 @@ defmodule PhoenixKitWeb.Components.LayoutWrapper do
                          from the LEFT so the tail of the trail survives: below
                          lg the site name + "Admin Panel" give way to a "…" that
                          still links home (the burger appears at lg too, so this
-                         is where width runs out); below sm the section and all
-                         but the LAST page_crumb go too, leaving
-                         "… / parent / page".
+                         is where width runs out). Below sm, on a site with a
+                         logo, the "…" goes too — the logo is the way up and the
+                         crumbs give way (see `crumb_visibility/3`) — unless the
+                         visitor has no admin drawer, when "…" is the only link
+                         home and stays.
 
                          Dropped entirely for a visitor with no admin rights.
                          `/admin` is the landing EVERY authenticated user can
@@ -1142,15 +1225,24 @@ defmodule PhoenixKitWeb.Components.LayoutWrapper do
                       :if={@page_title}
                       href={@home_path}
                       title={@project_title}
-                      class="lg:hidden font-bold text-base-content/50 hover:text-base-content transition-opacity shrink-0"
+                      class={[
+                        "lg:hidden font-bold text-base-content/50 hover:text-base-content transition-opacity shrink-0",
+                        @phone_logo_nav? && "max-sm:hidden"
+                      ]}
                     >
                       …
                     </.link>
                     <%!-- Current page breadcrumb: " / Page Title · subtitle".
                          Pushed in via page_title / page_subtitle so pages can
                          drop their own in-content header and reclaim the space. --%>
-                    <span :if={@page_title} class="flex items-center gap-1.5 min-w-0">
-                      <span class="text-base-content/30 shrink-0">/</span>
+                    <span :if={@page_title} id="pk-header-crumbs" class="flex items-center gap-1.5 min-w-0">
+                      <%!-- Goes with the "…" below sm (a plain string, not a
+                           class list, so no trailing space lands in the markup). --%>
+                      <span class={
+                        if @phone_logo_nav?,
+                          do: "text-base-content/30 shrink-0 max-sm:hidden",
+                          else: "text-base-content/30 shrink-0"
+                      }>/</span>
                       <span
                         :if={@page_section}
                         class="hidden sm:flex items-center gap-1.5 shrink-0"
@@ -1168,18 +1260,16 @@ defmodule PhoenixKitWeb.Components.LayoutWrapper do
                         <span class="text-base-content/30">/</span>
                       </span>
                       <%!-- Deeper crumbs (page_crumbs): between the section and
-                           the page title, for drill-down pages. The LAST crumb
-                           (the page's parent) stays visible below sm — the
-                           trail truncates from the left, not all at once.
+                           the page title, for drill-down pages. Below sm they
+                           collapse as `crumb_visibility/3` says: all of them on
+                           a site with a logo (the logo links to the parent), all
+                           but the LAST without one.
                            `patch` is same-LiveView; `path` is navigate. --%>
                       <span
                         :for={{crumb, idx} <- Enum.with_index(@page_crumbs)}
                         class={[
                           "items-center gap-1.5 min-w-0",
-                          if(idx == length(@page_crumbs) - 1,
-                            do: "flex",
-                            else: "hidden sm:flex shrink-0"
-                          )
+                          crumb_visibility(idx == length(@page_crumbs) - 1, crumb, @logo?)
                         ]}
                       >
                         <.link
@@ -1209,7 +1299,14 @@ defmodule PhoenixKitWeb.Components.LayoutWrapper do
                         />
                         <span class="text-base-content/30">/</span>
                       </span>
-                      <span class="font-semibold text-base-content truncate min-w-0">{@page_title}</span>
+                      <%!-- Below sm the title is small and may take two lines
+                           (clamped, ellipsis only past the second) — the bar is
+                           a fixed h-16, so the extra line never moves anything.
+                           From sm up it is the single truncated line as before. --%>
+                      <span
+                        id="pk-header-title"
+                        class="font-semibold text-base-content truncate min-w-0 max-sm:text-xs max-sm:leading-tight max-sm:whitespace-normal max-sm:line-clamp-2 max-sm:break-words"
+                      >{@page_title}</span>
                       <.crumb_switcher
                         :if={@page_title_switcher}
                         id="pk-title-switcher"
