@@ -41,6 +41,11 @@ defmodule PhoenixKitWeb.Live.Modules.LanguagesPrimaryCardTest do
       assert has_element?(view, "#primary-language-select option[value='en-US'][selected]")
       assert has_element?(view, "#single-language-urls")
       refute has_element?(view, "#default-language-no-prefix-toggle")
+      refute has_element?(view, "#always-show-region-toggle")
+
+      # Every predefined language is offered here: full names, regions included.
+      assert view |> element("#primary-language-select option[value='en-US']") |> render() =~
+               "English (United States)"
     end
 
     test "picking a language makes it the primary one", %{conn: conn} do
@@ -89,6 +94,44 @@ defmodule PhoenixKitWeb.Live.Modules.LanguagesPrimaryCardTest do
       assert Languages.default_language_no_prefix?() == not before
     end
 
+    test "an enabled language shows without its region; the catalogue keeps it", %{conn: conn} do
+      {:ok, view, _html} = live(conn, @languages_path)
+
+      assert view |> element("#primary-language-select option[value='en-US']") |> render() =~
+               ~r/>\s*English\s*</
+
+      # The list an admin enables languages from names every variant in full.
+      assert render(view) =~ "(English (United States))"
+      refute has_element?(view, "#always-show-region-toggle[checked]")
+    end
+
+    test "a second English brings the regions back", %{conn: conn} do
+      {:ok, _} = Languages.add_language("en-GB")
+      {:ok, view, _html} = live(conn, @languages_path)
+
+      assert view |> element("#primary-language-select option[value='en-US']") |> render() =~
+               "English (United States)"
+
+      assert view |> element("#primary-language-select option[value='et']") |> render() =~
+               "Estonian"
+    end
+
+    test "the always-show-region toggle saves and shows every region", %{conn: conn} do
+      on_exit(fn -> Languages.set_always_show_region(false) end)
+      {:ok, view, _html} = live(conn, @languages_path)
+
+      view |> element("#always-show-region-toggle") |> render_click()
+
+      assert Languages.always_show_region?()
+      assert has_element?(view, "#always-show-region-toggle[checked]")
+
+      assert view |> element("#primary-language-select option[value='en-US']") |> render() =~
+               "English (United States)"
+
+      view |> element("#always-show-region-toggle") |> render_click()
+      refute Languages.always_show_region?()
+    end
+
     test "picking a language moves the default", %{conn: conn} do
       {:ok, view, _html} = live(conn, @languages_path)
 
@@ -133,6 +176,12 @@ defmodule PhoenixKitWeb.Live.Modules.LanguagesPrimaryCardTest do
     {:ok, view, _html} = live(conn, @general_path)
 
     assert view |> element("#primary-language-link") |> render() =~ "Ukrainian"
+
+    {:ok, _} = Languages.set_primary_language("en-US")
+    {:ok, view, _html} = live(conn, @general_path)
+    html = view |> element("#primary-language-link") |> render()
+    assert html =~ "English"
+    refute html =~ "United States"
 
     assert has_element?(
              view,

@@ -30499,3 +30499,18 @@ msgstr "未保存任何内容。请刷新页面后重新选择。"
 #, elixir-autogen, elixir-format
 msgid "Untitled"
 msgstr "无标题"
+
+#: lib/phoenix_kit_web/live/modules/languages.html.heex
+#, elixir-autogen, elixir-format
+msgid "Always show the language region"
+msgstr "始终显示语言地区"
+
+#: lib/phoenix_kit_web/live/modules/languages.html.heex
+#, elixir-autogen, elixir-format
+msgid "When off, a language is shown without its region while it is the only variant of that language enabled (English, not English (United States)); with two variants enabled both keep their regions. When on, every language name shows its region."
+msgstr "关闭时，若某语言是唯一启用的该语言变体，则不显示其地区（显示“英语”，而不是“英语（美国）”）；启用两个变体时，两者都保留地区。开启时，每个语言名称都显示其地区。"
+
+#: lib/phoenix_kit_web/live/modules/languages.ex
+#, elixir-autogen, elixir-format
+msgid "Failed to update the language name setting"
+msgstr "无法更新语言名称设置"

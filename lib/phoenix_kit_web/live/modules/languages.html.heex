@@ -100,6 +100,31 @@
           />
         </div>
 
+        <div
+          :if={@ml_enabled}
+          class="flex items-center justify-between gap-4 p-4 bg-base-200 rounded-lg mt-4"
+        >
+          <div class="flex items-center gap-3">
+            <.icon name="hero-globe-alt" class="w-5 h-5 text-base-content/70" />
+            <div>
+              <p class="font-medium">{gettext("Always show the language region")}</p>
+              <p class="text-xs text-base-content/60">
+                {gettext(
+                  "When off, a language is shown without its region while it is the only variant of that language enabled (English, not English (United States)); with two variants enabled both keep their regions. When on, every language name shows its region."
+                )}
+              </p>
+            </div>
+          </div>
+          <input
+            id="always-show-region-toggle"
+            type="checkbox"
+            class="toggle toggle-primary shrink-0"
+            checked={@always_show_region}
+            phx-click="toggle_always_show_region"
+            aria-label={gettext("Always show the language region")}
+          />
+        </div>
+
         <p
           :if={not @ml_enabled}
           id="single-language-urls"
@@ -183,7 +208,7 @@
                       else: "badge-primary"
                     )
                   ]}>
-                    {lang.name}
+                    {Languages.display_name(lang)}
                   </div>
                 </:item>
               </.draggable_list>
@@ -204,7 +229,7 @@
                       ]}
                       title={lang.code}
                     >
-                      {lang.name}
+                      {Languages.display_name(lang)}
                     </div>
                     <ul
                       tabindex="0"

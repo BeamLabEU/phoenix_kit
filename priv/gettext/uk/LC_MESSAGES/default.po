@@ -30567,3 +30567,18 @@ msgstr "Нічого не збережено. Оновіть сторінку т
 #, elixir-autogen, elixir-format
 msgid "Untitled"
 msgstr "Без назви"
+
+#: lib/phoenix_kit_web/live/modules/languages.html.heex
+#, elixir-autogen, elixir-format
+msgid "Always show the language region"
+msgstr "Завжди показувати регіон мови"
+
+#: lib/phoenix_kit_web/live/modules/languages.html.heex
+#, elixir-autogen, elixir-format
+msgid "When off, a language is shown without its region while it is the only variant of that language enabled (English, not English (United States)); with two variants enabled both keep their regions. When on, every language name shows its region."
+msgstr "Коли вимкнено, мова показується без регіону, доки вона — єдиний увімкнений варіант цієї мови (англійська, а не англійська (США)); якщо увімкнено два варіанти, обидва зберігають регіон. Коли увімкнено, кожна назва мови показує свій регіон."
+
+#: lib/phoenix_kit_web/live/modules/languages.ex
+#, elixir-autogen, elixir-format
+msgid "Failed to update the language name setting"
+msgstr "Не вдалося оновити налаштування назв мов"

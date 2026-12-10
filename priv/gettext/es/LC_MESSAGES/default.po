@@ -30493,3 +30493,18 @@ msgstr "No se ha guardado nada. Recarga la página y vuelve a elegir."
 #, elixir-autogen, elixir-format
 msgid "Untitled"
 msgstr "Sin título"
+
+#: lib/phoenix_kit_web/live/modules/languages.html.heex
+#, elixir-autogen, elixir-format
+msgid "Always show the language region"
+msgstr "Mostrar siempre la región del idioma"
+
+#: lib/phoenix_kit_web/live/modules/languages.html.heex
+#, elixir-autogen, elixir-format
+msgid "When off, a language is shown without its region while it is the only variant of that language enabled (English, not English (United States)); with two variants enabled both keep their regions. When on, every language name shows its region."
+msgstr "Desactivado, un idioma se muestra sin su región mientras sea la única variante de ese idioma activada (Inglés, no Inglés (Estados Unidos)); con dos variantes activadas, ambas conservan su región. Activado, cada nombre de idioma muestra su región."
+
+#: lib/phoenix_kit_web/live/modules/languages.ex
+#, elixir-autogen, elixir-format
+msgid "Failed to update the language name setting"
+msgstr "No se pudo actualizar el ajuste de nombres de idioma"

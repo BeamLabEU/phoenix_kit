@@ -30494,3 +30494,18 @@ msgstr "Midagi ei salvestatud. Laadi leht uuesti ja vali uuesti."
 #, elixir-autogen, elixir-format
 msgid "Untitled"
 msgstr "Pealkirjata"
+
+#: lib/phoenix_kit_web/live/modules/languages.html.heex
+#, elixir-autogen, elixir-format
+msgid "Always show the language region"
+msgstr "Näita alati keele piirkonda"
+
+#: lib/phoenix_kit_web/live/modules/languages.html.heex
+#, elixir-autogen, elixir-format
+msgid "When off, a language is shown without its region while it is the only variant of that language enabled (English, not English (United States)); with two variants enabled both keep their regions. When on, every language name shows its region."
+msgstr "Väljas olles näidatakse keelt ilma piirkonnata, kuni see on selle keele ainus lubatud variant (inglise, mitte inglise (Ameerika Ühendriigid)); kui lubatud on kaks varianti, jääb mõlemale piirkond. Sees olles näitab iga keele nimi oma piirkonda."
+
+#: lib/phoenix_kit_web/live/modules/languages.ex
+#, elixir-autogen, elixir-format
+msgid "Failed to update the language name setting"
+msgstr "Keelenimede seadet ei õnnestunud uuendada"

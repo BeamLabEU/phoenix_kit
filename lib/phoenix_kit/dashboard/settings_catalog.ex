@@ -289,6 +289,7 @@ defmodule PhoenixKit.Dashboard.SettingsCatalog do
             "Multiple languages",
             "Primary language",
             "Primary language without prefix",
+            %{label: "Always show the language region", keywords: "dialect variant country"},
             "Available Languages"
           ]
         },
