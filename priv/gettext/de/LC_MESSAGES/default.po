@@ -11480,6 +11480,7 @@ msgstr "Fehler"
 
 #: lib/phoenix_kit_web/components/core/status_dot.ex:101
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1194
+#: lib/phoenix_kit_web/live/settings/integrations.html.heex:359
 #, elixir-autogen, elixir-format
 msgid "inactive"
 msgstr "inaktiv"
@@ -30425,3 +30426,54 @@ msgstr "PDF öffnen"
 #, elixir-autogen, elixir-format
 msgid "This browser cannot show the PDF here."
 msgstr "Dieser Browser kann die PDF-Datei hier nicht anzeigen."
+
+#: lib/phoenix_kit/notifications/types.ex:401
+#, elixir-autogen, elixir-format
+msgid "Connections stopped working"
+msgstr "Ausgefallene Verbindungen"
+
+#: lib/phoenix_kit/notifications/types.ex:404
+#, elixir-autogen, elixir-format
+msgid "A connection made by signing in to an account (Google and the like) stopped working and needs to be connected again. It is noticed at the first request that is refused."
+msgstr "Eine über die Anmeldung bei einem Konto (Google u. Ä.) eingerichtete Verbindung funktioniert nicht mehr und muss neu hergestellt werden. Bemerkt wird das bei der ersten abgelehnten Anfrage."
+
+#: lib/phoenix_kit/notifications/types.ex:406
+#, elixir-autogen, elixir-format
+msgid "The connection “Google Drive” stopped working."
+msgstr "Die Verbindung „Google Drive“ funktioniert nicht mehr."
+
+#: lib/phoenix_kit/integrations/watchers.ex:169
+#, elixir-autogen, elixir-format
+msgid "The connection “%{name}” stopped working. Connect it again."
+msgstr "Die Verbindung „%{name}“ funktioniert nicht mehr. Stellen Sie sie neu her."
+
+#: lib/phoenix_kit_web/live/settings/integrations.html.heex:312
+#: lib/phoenix_kit_web/live/settings/integrations.html.heex:339
+#, elixir-autogen, elixir-format
+msgid "Who is told when a connection stops working"
+msgstr "Wer benachrichtigt wird, wenn eine Verbindung ausfällt"
+
+#: lib/phoenix_kit_web/live/settings/integrations.html.heex:315
+#, elixir-autogen, elixir-format
+msgid "This covers connections made by signing in to an account (Google and the like). The notification comes at the first request that is refused, unless the person switched this kind off in their notification settings. Owners and people with the System Integrations permission can be chosen."
+msgstr "Das betrifft Verbindungen, die durch Anmeldung bei einem Konto (Google u. Ä.) hergestellt wurden. Die Benachrichtigung kommt bei der ersten abgelehnten Anfrage, sofern die Person diese Art nicht in ihren Benachrichtigungseinstellungen abgeschaltet hat. Wählbar sind Eigentümer und Personen mit der Berechtigung „Systemintegrationen“."
+
+#: lib/phoenix_kit_web/live/settings/integrations.html.heex:320
+#, elixir-autogen, elixir-format
+msgid "Nobody chosen: every Owner is told"
+msgstr "Niemand ausgewählt: alle Eigentümer werden benachrichtigt"
+
+#: lib/phoenix_kit_web/live/settings/integrations.html.heex:327
+#, elixir-autogen, elixir-format
+msgid "None of the chosen people is active: every active Owner is told"
+msgstr "Keine der ausgewählten Personen ist aktiv: alle aktiven Eigentümer werden benachrichtigt"
+
+#: lib/phoenix_kit_web/live/settings/integrations.ex:116
+#, elixir-autogen, elixir-format
+msgid "Who is told was saved"
+msgstr "Empfänger gespeichert"
+
+#: lib/phoenix_kit_web/live/settings/integrations.ex:241
+#, elixir-autogen, elixir-format
+msgid "Nothing was saved. Reload the page and choose again."
+msgstr "Nichts wurde gespeichert. Laden Sie die Seite neu und wählen Sie erneut."

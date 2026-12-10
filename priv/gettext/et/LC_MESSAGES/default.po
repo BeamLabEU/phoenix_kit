@@ -11489,6 +11489,7 @@ msgstr "viga"
 
 #: lib/phoenix_kit_web/components/core/status_dot.ex:101
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1194
+#: lib/phoenix_kit_web/live/settings/integrations.html.heex:359
 #, elixir-autogen, elixir-format
 msgid "inactive"
 msgstr "mitteaktiivne"
@@ -30435,3 +30436,54 @@ msgstr "Ava PDF"
 #, elixir-autogen, elixir-format
 msgid "This browser cannot show the PDF here."
 msgstr "See brauser ei saa PDF-i siin kuvada."
+
+#: lib/phoenix_kit/notifications/types.ex:401
+#, elixir-autogen, elixir-format
+msgid "Connections stopped working"
+msgstr "Katkenud ühendused"
+
+#: lib/phoenix_kit/notifications/types.ex:404
+#, elixir-autogen, elixir-format
+msgid "A connection made by signing in to an account (Google and the like) stopped working and needs to be connected again. It is noticed at the first request that is refused."
+msgstr "Kontole sisselogimisega loodud ühendus (Google jms) lakkas töötamast ja tuleb uuesti luua. See selgub esimese tagasi lükatud päringu juures."
+
+#: lib/phoenix_kit/notifications/types.ex:406
+#, elixir-autogen, elixir-format
+msgid "The connection “Google Drive” stopped working."
+msgstr "Ühendus „Google Drive“ lakkas töötamast."
+
+#: lib/phoenix_kit/integrations/watchers.ex:169
+#, elixir-autogen, elixir-format
+msgid "The connection “%{name}” stopped working. Connect it again."
+msgstr "Ühendus „%{name}“ lakkas töötamast. Loo see uuesti."
+
+#: lib/phoenix_kit_web/live/settings/integrations.html.heex:312
+#: lib/phoenix_kit_web/live/settings/integrations.html.heex:339
+#, elixir-autogen, elixir-format
+msgid "Who is told when a connection stops working"
+msgstr "Keda teavitatakse, kui ühendus lakkab töötamast"
+
+#: lib/phoenix_kit_web/live/settings/integrations.html.heex:315
+#, elixir-autogen, elixir-format
+msgid "This covers connections made by signing in to an account (Google and the like). The notification comes at the first request that is refused, unless the person switched this kind off in their notification settings. Owners and people with the System Integrations permission can be chosen."
+msgstr "See puudutab kontole sisselogimisega loodud ühendusi (Google jms). Teavitus tuleb esimese tagasi lükatud päringu juures, kui inimene pole seda liiki oma teavituste seadetes välja lülitanud. Valida saab omanikke ja õigusega „Süsteemi integratsioonid“ inimesi."
+
+#: lib/phoenix_kit_web/live/settings/integrations.html.heex:320
+#, elixir-autogen, elixir-format
+msgid "Nobody chosen: every Owner is told"
+msgstr "Kedagi pole valitud: teavitatakse kõiki omanikke"
+
+#: lib/phoenix_kit_web/live/settings/integrations.html.heex:327
+#, elixir-autogen, elixir-format
+msgid "None of the chosen people is active: every active Owner is told"
+msgstr "Ükski valitud inimene pole aktiivne: teavitatakse kõiki aktiivseid omanikke"
+
+#: lib/phoenix_kit_web/live/settings/integrations.ex:116
+#, elixir-autogen, elixir-format
+msgid "Who is told was saved"
+msgstr "Teavitatavad salvestatud"
+
+#: lib/phoenix_kit_web/live/settings/integrations.ex:241
+#, elixir-autogen, elixir-format
+msgid "Nothing was saved. Reload the page and choose again."
+msgstr "Midagi ei salvestatud. Laadi leht uuesti ja vali uuesti."

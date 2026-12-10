@@ -78,15 +78,20 @@ defmodule PhoenixKit.Integrations do
   alias PhoenixKit.Integrations.Probe
   alias PhoenixKit.Integrations.Providers
   alias PhoenixKit.Integrations.Validators
+  alias PhoenixKit.Integrations.Watchers
   alias PhoenixKit.Modules.Storage
   alias PhoenixKit.Modules.Storage.CDNSource
   alias PhoenixKit.Modules.Storage.IntegrationCredentials
+  alias PhoenixKit.Notifications
   alias PhoenixKit.Settings
   alias PhoenixKit.Settings.Queries
   alias PhoenixKit.Settings.Setting
 
   @settings_module "integrations"
   @http_timeout 15_000
+  # When the watchers were told the connection stopped working; gone once it
+  # works again (`Watchers.untold?/1`).
+  @alert_sent_at "alert_sent_at"
 
   @typedoc """
   Owner scope for a connection:
@@ -501,6 +506,7 @@ defmodule PhoenixKit.Integrations do
       updated =
         data
         |> Map.merge(token_data)
+        |> Map.delete(@alert_sent_at)
         |> Map.put("status", "connected")
         |> Map.put("connected_at", DateTime.utc_now() |> DateTime.to_iso8601())
         |> Map.put(
@@ -542,6 +548,8 @@ defmodule PhoenixKit.Integrations do
   """
   @spec refresh_access_token(String.t()) :: {:ok, String.t()} | {:error, term()}
   def refresh_access_token(uuid) when is_binary(uuid) do
+    resolved = resolve_uuid(uuid)
+
     result =
       with {:ok,
             %{
@@ -550,8 +558,7 @@ defmodule PhoenixKit.Integrations do
               setting: setting,
               data: data,
               undecryptable_fields: undecryptable_fields
-            }} <-
-             resolve_uuid(uuid),
+            }} <- resolved,
            {:ok, provider} <- fetch_provider(base_provider),
            {:ok, new_token, updated_fields} <-
              OAuth.refresh_access_token(provider.oauth_config, data),
@@ -559,7 +566,11 @@ defmodule PhoenixKit.Integrations do
            # refresh token, returning `{:ok, token}` here would leave the
            # now-burned old refresh token in the row.
            {:ok, _} <-
-             save_integration(setting, Map.merge(data, updated_fields), undecryptable_fields) do
+             save_integration(
+               setting,
+               data |> Map.merge(updated_fields) |> Map.delete(@alert_sent_at),
+               undecryptable_fields
+             ) do
         log_activity("integration.token_refreshed", base_provider, name, %{}, "auto", nil, uuid)
 
         {:ok, new_token}
@@ -571,10 +582,14 @@ defmodule PhoenixKit.Integrations do
         result
 
       {:error, reason} ->
-        record_refresh_failure(uuid, reason)
+        record_refresh_failure(uuid, reason, sent_refresh_token(resolved))
         result
     end
   end
+
+  # What an attempt on the row as `resolve_uuid/2` read it sends to the provider.
+  defp sent_refresh_token({:ok, %{data: data}}), do: data["refresh_token"]
+  defp sent_refresh_token(_unresolved), do: nil
 
   @doc """
   Disconnect a connection (remove tokens, keep setup credentials).
@@ -655,6 +670,17 @@ defmodule PhoenixKit.Integrations do
   For bot token providers: returns credentials for the caller to use directly.
 
   `opts` are passed through to `Req.request/1`.
+
+  A 401 on a website OAuth connection that has signed in but holds no refresh
+  token to renew with is final: the connection is marked `error` and the
+  integration watchers are told (`PhoenixKit.Integrations.Watchers`). That
+  call answers `{:error, :unauthorized}`.
+
+  Later calls send the request as before while the stored access token can
+  still be read. After an encryption key change it cannot: they answer
+  `{:error, :not_configured}` without sending anything, and the telling is not
+  retried for that breakage — if the first one reached nobody, no later request
+  tries again.
 
   ## Security — `url` must come from a trusted source
 
@@ -1598,9 +1624,11 @@ defmodule PhoenixKit.Integrations do
   def record_validation(uuid, result, opts \\ []) when is_binary(uuid) do
     ConnectionLock.run(uuid, fn ->
       do_record_validation(uuid, result, opts)
+      :ok
     end)
   end
 
+  # `:not_saved` when there is no such connection or its row refused the write.
   defp do_record_validation(uuid, result, opts) do
     {new_status, validation_text} = validation_fields(result)
 
@@ -1634,14 +1662,15 @@ defmodule PhoenixKit.Integrations do
         # successes (SES quota / Brevo credits / scoped-credential
         # notes) are successful connections too — the credentials
         # provably worked — so they bump the timestamp the same way.
-        update =
+        # A success also ends whatever the watchers were told about.
+        {update, kept} =
           if result == :ok or match?({:ok, _}, result) do
-            Map.put(base_update, "connected_at", now_iso)
+            {Map.put(base_update, "connected_at", now_iso), Map.delete(data, @alert_sent_at)}
           else
-            base_update
+            {base_update, data}
           end
 
-        updated = Map.merge(data, update)
+        updated = Map.merge(kept, update)
 
         case save_integration(setting, updated, undecryptable_fields) do
           {:ok, _} ->
@@ -1651,13 +1680,13 @@ defmodule PhoenixKit.Integrations do
             :ok
 
           _ ->
-            :ok
+            :not_saved
         end
 
       {:error, _} ->
         Logger.debug("[Integrations] record_validation skipped — uuid #{inspect(uuid)} not found")
 
-        :ok
+        :not_saved
     end
   end
 
@@ -1697,11 +1726,22 @@ defmodule PhoenixKit.Integrations do
     do: "Token refresh failed (HTTP #{status})"
 
   defp format_validation_reason(:token_refresh_failed), do: "Token refresh failed"
+  defp format_validation_reason(:no_refresh_token), do: "No refresh token"
   defp format_validation_reason(reason), do: inspect(reason)
 
-  defp record_refresh_failure(uuid, reason) do
+  # `sent_token` is the refresh token the refused attempt sent, nil if it had none.
+  defp record_refresh_failure(uuid, reason, sent_token) do
     reason_text = format_validation_reason(reason)
-    record_validation(uuid, {:error, reason_text})
+
+    saved =
+      ConnectionLock.run(uuid, fn -> do_record_validation(uuid, {:error, reason_text}, []) end)
+
+    # In a transaction of its own: a refused status save leaves the one above
+    # unfit for any further query.
+    # With notifications off nothing can be told, so the row is not claimed.
+    claim =
+      if saved == :ok and Watchers.definitive?(reason) and Notifications.enabled?(),
+        do: claim_alert(uuid, sent_token)
 
     case resolve_uuid(uuid) do
       {:ok, %{provider: provider, name: name}} ->
@@ -1715,9 +1755,64 @@ defmodule PhoenixKit.Integrations do
           uuid
         )
 
+        if claim, do: tell_watchers(uuid, provider, name, claim), else: :ok
+
       _ ->
         :ok
     end
+  end
+
+  # Stamps the connection for the one caller that is to tell the watchers, and
+  # answers the stamp. nil when there is nothing to say: it is not a sign-in
+  # (OAuth) connection, they were told, it has worked again, or another refresh
+  # token is stored by now than the refused one (a concurrent refresh rotated
+  # it). That last holds when the winner saved its new token first; a refusal
+  # handled before the save may still tell once. Also nil when the stamp cannot
+  # be stored, which beats telling on every retry.
+  defp claim_alert(uuid, sent_token) do
+    stamp = DateTime.utc_now() |> DateTime.to_iso8601()
+
+    claimed =
+      ConnectionLock.run(uuid, fn ->
+        with {:ok,
+              %{
+                setting: setting,
+                data: %{"status" => "error", "auth_type" => "oauth2"} = data,
+                undecryptable_fields: undecryptable_fields
+              }} <- resolve_uuid(uuid),
+             true <- Watchers.untold?(data),
+             true <- to_string(data["refresh_token"]) == to_string(sent_token),
+             stamped = Map.put(data, @alert_sent_at, stamp),
+             {:ok, _} <- save_integration(setting, stamped, undecryptable_fields) do
+          :claimed
+        end
+      end)
+
+    if claimed == :claimed, do: stamp
+  end
+
+  # Outside the lock: a failed insert must not undo the stored status. When no
+  # notification came of it, nobody was told and the claim is given back.
+  defp tell_watchers(uuid, provider, name, stamp) do
+    case Watchers.notify_broken(uuid, provider, name) do
+      0 -> release_alert(uuid, stamp)
+      _told -> :ok
+    end
+  end
+
+  defp release_alert(uuid, stamp) do
+    ConnectionLock.run(uuid, fn ->
+      with {:ok,
+            %{
+              setting: setting,
+              data: %{@alert_sent_at => ^stamp} = data,
+              undecryptable_fields: undecryptable_fields
+            }} <- resolve_uuid(uuid) do
+        save_integration(setting, Map.delete(data, @alert_sent_at), undecryptable_fields)
+      end
+    end)
+
+    :ok
   end
 
   defp maybe_record_recovery(uuid) do
@@ -2085,8 +2180,34 @@ defmodule PhoenixKit.Integrations do
       end
     else
       Logger.warning("[Integrations] 401 for #{uuid} but no refresh_token available")
+      if data["auth_type"] == "oauth2", do: record_no_refresh_token(uuid, data)
       {:error, :unauthorized}
     end
+  end
+
+  # The service refused the access token and there is nothing to renew it with.
+  # Only for a connection that has worked: one set up and never signed in stays
+  # as it is. `key` may be "provider:name", as `authenticated_request/4` takes.
+  defp record_no_refresh_token(key, data) do
+    with true <- Watchers.worked?(data),
+         {:ok, uuid} <- connection_uuid(key) do
+      record_refresh_failure(uuid, :no_refresh_token, nil)
+    else
+      _ -> :ok
+    end
+  rescue
+    error -> log_unrecorded(key, inspect(error.__struct__))
+  catch
+    kind, _reason -> log_unrecorded(key, to_string(kind))
+  end
+
+  # The class of the failure only: its message may quote the row.
+  defp log_unrecorded(key, class) do
+    Logger.warning("[Integrations] the refusal for #{key} could not be recorded (#{class})")
+  end
+
+  defp connection_uuid(key) do
+    if uuid?(key), do: {:ok, key}, else: find_uuid_by_provider_name(key, owner: :system)
   end
 
   # ---------------------------------------------------------------------------
