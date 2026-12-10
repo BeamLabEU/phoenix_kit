@@ -208,6 +208,18 @@ defmodule PhoenixKitWeb.Components.Core.Badge do
   - `label` - Text to render instead of the derived label, e.g. a translated
     status name. `nil` (default) derives it from `status` ("in_review" →
     "In review")
+  - `color` - A daisyUI badge colour class (`"badge-info"`, `"badge-soft badge-primary"`)
+    used instead of the colour mapped from `status`. For statuses defined by
+    the host application (a workflow configured in its settings, say) whose
+    colours are stored with them: the mapping below cannot know them. `nil`
+    (default) or `""` keeps the mapping. The class is the host's own: Tailwind
+    only generates a class it finds written out in the sources it scans, so a
+    class that exists only as a stored value must also appear literally
+    somewhere in the host's code (or in its safelist)
+  - `wrap` - `true` (default) lets a long label wrap and the badge grow with
+    it. `false` keeps the label on one line at the badge's own height — for
+    table cells, where a narrow column would otherwise break a two-word status
+    in two
   - `size` - Badge size (default: :sm)
   - `class` - Additional CSS classes
 
@@ -217,15 +229,18 @@ defmodule PhoenixKitWeb.Components.Core.Badge do
       <.status_badge status="deleted" size={:xs} />
       <.status_badge status="discontinued" class="ml-2" />
       <.status_badge status="active" label={gettext("Active")} />
+      <.status_badge status={order.status} label={status.name} color={status.badge_class} wrap={false} />
   """
   attr :status, :string, required: true
   attr :label, :string, default: nil
+  attr :color, :string, default: nil
+  attr :wrap, :boolean, default: true
   attr :size, :atom, default: :sm, values: [:xs, :sm, :md, :lg]
   attr :class, :string, default: ""
 
   def status_badge(assigns) do
     ~H"""
-    <span class={["badge", status_class(@status), size_class(@size), @class]}>
+    <span class={["badge", color_class(@color, @status), size_class(@size, @wrap), @class]}>
       {@label || status_label(@status)}
     </span>
     """
@@ -260,9 +275,24 @@ defmodule PhoenixKitWeb.Components.Core.Badge do
   defp status_class("error"), do: "badge-error"
   defp status_class(_), do: "badge-ghost"
 
+  # The caller's own colour class, or the one mapped from the status when it
+  # gave none (`""` counts as none: an unset colour often arrives that way).
+  defp color_class(color, status) when color in [nil, ""], do: status_class(status)
+  defp color_class(color, _status), do: color
+
   # Size classes — h-auto allows badge to expand when text wraps on mobile
   defp size_class(:xs), do: "badge-xs h-auto"
   defp size_class(:sm), do: "badge-sm h-auto"
   defp size_class(:md), do: "badge-md h-auto"
   defp size_class(:lg), do: "badge-lg h-auto"
+
+  # `status_badge`'s `wrap`-aware variant; the other badges stay on size_class/1.
+  # Not wrapping is one line at the badge's own height: no h-auto. Each class
+  # is written out in full — Tailwind does not see a name put together at run
+  # time.
+  defp size_class(:xs, false), do: "badge-xs whitespace-nowrap"
+  defp size_class(:sm, false), do: "badge-sm whitespace-nowrap"
+  defp size_class(:md, false), do: "badge-md whitespace-nowrap"
+  defp size_class(:lg, false), do: "badge-lg whitespace-nowrap"
+  defp size_class(size, _wrap), do: size_class(size)
 end
