@@ -25,6 +25,7 @@ defmodule PhoenixKitWeb.Users.UserForm do
   alias PhoenixKit.Utils.Routes
   alias PhoenixKitWeb.Live.Components.AvatarEditor
   alias PhoenixKitWeb.Live.Components.PersonOrganizations
+  alias PhoenixKitWeb.PageHeading
   alias PhoenixKitWeb.Users.ManageNotice
 
   def mount(params, session, socket) do
@@ -122,10 +123,12 @@ defmodule PhoenixKitWeb.Users.UserForm do
   end
 
   # :new keeps the generic "Create User" title (no record to name yet); :edit
-  # names the record being edited so the layout breadcrumb reads
-  # "Users / Edit <name>" instead of the context-free "Users / Edit User".
+  # names the record: the tab reads "Edit <name>", the header "Users / <name>",
+  # the name linking back to the user's page.
   defp maybe_set_edit_page_title(%{assigns: %{mode: :edit, user: user}} = socket) do
-    assign(socket, :page_title, gettext("Edit %{name}", name: user_display_name(user)))
+    PageHeading.assign_edit(socket, user_display_name(user),
+      path: Routes.path("/admin/users/view/#{user.uuid}")
+    )
   end
 
   defp maybe_set_edit_page_title(socket), do: socket

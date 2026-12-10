@@ -9809,7 +9809,7 @@ msgstr "Відхилити"
 msgid "Device"
 msgstr "Пристрій"
 
-#: lib/phoenix_kit_web/users/user_form.ex:128
+#: lib/phoenix_kit_web/page_heading.ex:39
 #, elixir-autogen, elixir-format
 msgid "Edit %{name}"
 msgstr "Редагувати: %{name}"
@@ -30561,3 +30561,9 @@ msgstr "Список отримувачів збережено"
 #, elixir-autogen, elixir-format
 msgid "Nothing was saved. Reload the page and choose again."
 msgstr "Нічого не збережено. Оновіть сторінку та виберіть знову."
+
+#: lib/phoenix_kit_web/page_heading.ex:51
+#: lib/phoenix_kit_web/page_heading.ex:56
+#, elixir-autogen, elixir-format
+msgid "Untitled"
+msgstr "Без назви"

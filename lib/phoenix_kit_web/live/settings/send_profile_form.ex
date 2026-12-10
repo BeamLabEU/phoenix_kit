@@ -14,6 +14,7 @@ defmodule PhoenixKitWeb.Live.Settings.SendProfileForm do
   alias PhoenixKit.Integrations
   alias PhoenixKit.Settings
   alias PhoenixKit.Utils.Routes
+  alias PhoenixKitWeb.PageHeading
 
   def mount(_params, _session, socket) do
     socket =
@@ -36,7 +37,7 @@ defmodule PhoenixKitWeb.Live.Settings.SendProfileForm do
 
     {:noreply,
      socket
-     |> assign(:page_title, gettext("Edit send profile: %{name}", name: send_profile.name))
+     |> PageHeading.assign_edit(send_profile.name)
      |> assign(:page_subtitle, gettext("Edit send profile settings"))
      |> assign(:send_profile, send_profile)
      |> assign_form(SendProfile.changeset(send_profile, %{}))}
@@ -52,6 +53,7 @@ defmodule PhoenixKitWeb.Live.Settings.SendProfileForm do
     {:noreply,
      socket
      |> assign(:page_title, gettext("New send profile"))
+     |> assign(:page_heading, nil)
      |> assign(:page_subtitle, gettext("Create a new send profile"))
      |> assign(:send_profile, nil)
      |> assign_form(SendProfile.changeset(%SendProfile{}, %{}))}

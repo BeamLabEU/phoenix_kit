@@ -44,6 +44,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
   alias PhoenixKitWeb.Live.Integrations.SESProvisionState
   alias PhoenixKitWeb.Live.Integrations.SESRegionCheckState
   alias PhoenixKitWeb.Live.Integrations.SESSetupScriptState
+  alias PhoenixKitWeb.PageHeading
 
   @impl true
   def mount(_params, _session, socket) do
@@ -126,6 +127,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
     |> assign(:picker, picker)
     |> assign(:providers, picker.providers)
     |> assign(:page_title, gettext("Add Integration"))
+    |> assign(:page_heading, nil)
     |> assign(:selected_provider, provider && provider.key)
     |> assign(:provider, provider)
     |> assign(:name, nil)
@@ -150,10 +152,10 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
 
         socket =
           socket
-          |> assign(:page_title, gettext("Edit Integration"))
           |> assign(:selected_provider, provider_key)
           |> assign(:provider, provider)
           |> assign(:name, name)
+          |> assign_edit_titles()
           |> assign(:uuid, uuid)
           |> assign(:storage_usage, Integrations.usage(uuid, owner: :system))
           |> assign(
@@ -212,6 +214,19 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
     socket
     |> put_flash(:error, gettext("Invalid integration URL"))
     |> push_navigate(to: Routes.path("/admin/settings/integrations"))
+  end
+
+  # The connection as the list names it: the service, and the connection's own
+  # name beside it unless it is the unnamed "default" one. Called again after a
+  # rename or a save, which can change the name.
+  defp assign_edit_titles(socket) do
+    PageHeading.assign_edit(socket, connection_label(socket.assigns))
+  end
+
+  defp connection_label(%{provider: provider, name: name, selected_provider: provider_key}) do
+    service = (provider && provider.name) || provider_key
+
+    if name in [nil, "", "default"], do: service, else: "#{service} · #{name}"
   end
 
   # Dependencies disable removal in the UI and are enforced by the context.
@@ -539,6 +554,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
         socket =
           socket
           |> assign(:name, new_name)
+          |> assign_edit_titles()
           |> assign(:data, data)
           |> assign(:success, gettext("Connection renamed"))
           |> assign(:error, nil)
@@ -820,7 +836,11 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
   end
 
   defp save_setup_result(socket, {:ok, data}) do
-    socket = socket |> assign(:name, data["name"]) |> SESRegionCheckState.credentials_saved()
+    socket =
+      socket
+      |> assign(:name, data["name"])
+      |> assign_edit_titles()
+      |> SESRegionCheckState.credentials_saved()
 
     {:noreply,
      socket

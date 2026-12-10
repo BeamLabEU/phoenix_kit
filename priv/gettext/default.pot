@@ -9790,7 +9790,7 @@ msgstr ""
 msgid "Device"
 msgstr ""
 
-#: lib/phoenix_kit_web/users/user_form.ex:128
+#: lib/phoenix_kit_web/page_heading.ex:39
 #, elixir-autogen, elixir-format
 msgid "Edit %{name}"
 msgstr ""
@@ -30468,4 +30468,10 @@ msgstr ""
 #: lib/phoenix_kit_web/live/settings/integrations.ex:241
 #, elixir-autogen, elixir-format
 msgid "Nothing was saved. Reload the page and choose again."
+msgstr ""
+
+#: lib/phoenix_kit_web/page_heading.ex:51
+#: lib/phoenix_kit_web/page_heading.ex:56
+#, elixir-autogen, elixir-format
+msgid "Untitled"
 msgstr ""

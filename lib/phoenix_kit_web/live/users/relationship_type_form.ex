@@ -15,6 +15,7 @@ defmodule PhoenixKitWeb.Live.Users.RelationshipTypeForm do
   alias PhoenixKit.Users.RelationshipTypes
   alias PhoenixKit.Utils.Routes
   alias PhoenixKitWeb.Actor
+  alias PhoenixKitWeb.PageHeading
 
   @translatable_fields ["name", "inverse_name"]
   @acting %{"from_kind" => "person", "to_kind" => "organization", "can_act" => "true"}
@@ -36,7 +37,6 @@ defmodule PhoenixKitWeb.Live.Users.RelationshipTypeForm do
          socket
          |> assign(
            type: type,
-           page_title: page_title(socket.assigns.live_action),
            page_section: gettext("Users"),
            page_section_path: Routes.path("/admin/users"),
            page_crumbs: [
@@ -44,6 +44,7 @@ defmodule PhoenixKitWeb.Live.Users.RelationshipTypeForm do
            ],
            derived_key: nil
          )
+         |> assign_titles(socket.assigns.live_action, type)
          |> assign_changeset(RelationshipTypes.change_type(type, starting_attrs(type)))}
     end
   end
@@ -54,8 +55,13 @@ defmodule PhoenixKitWeb.Live.Users.RelationshipTypeForm do
   defp starting_attrs(%RelationshipType{uuid: nil}), do: @acting
   defp starting_attrs(_type), do: %{}
 
-  defp page_title(:new), do: gettext("New relationship type")
-  defp page_title(:edit), do: gettext("Edit relationship type")
+  # A new type has no name yet; an edited one is named in the tab ("Edit
+  # Manager") and stands alone in the header.
+  defp assign_titles(socket, :new, _type),
+    do: assign(socket, page_title: gettext("New relationship type"), page_heading: nil)
+
+  defp assign_titles(socket, :edit, type),
+    do: PageHeading.assign_edit(socket, RelationshipTypes.name(type))
 
   defp index_path, do: Routes.path("/admin/users/relationship-types")
 
@@ -153,6 +159,8 @@ defmodule PhoenixKitWeb.Live.Users.RelationshipTypeForm do
       flash={@flash}
       phoenix_kit_current_scope={@phoenix_kit_current_scope}
       page_title={@page_title}
+      page_heading={assigns[:page_heading]}
+      page_heading_path={assigns[:page_heading_path]}
       page_section={@page_section}
       page_section_path={@page_section_path}
       page_crumbs={@page_crumbs}

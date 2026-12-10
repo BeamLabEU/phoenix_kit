@@ -25,6 +25,7 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.BucketForm do
   alias PhoenixKitWeb.Actor
   alias PhoenixKitWeb.Components.Core.Input
   alias PhoenixKitWeb.Live.Modules.Storage.BucketUsage
+  alias PhoenixKitWeb.PageHeading
 
   @cloud_providers ~w(s3 b2 r2 hetzner tigris)
 
@@ -70,7 +71,7 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.BucketForm do
        socket
        |> assign(:mode, mode)
        |> assign(:bucket_uuid, bucket_uuid)
-       |> assign(:page_title, page_title(mode))
+       |> assign_titles(bucket)
        |> assign(:bucket, bucket)
        |> assign(:usage, bucket_usage(bucket))
        |> assign(:profiles, if(mode == :new, do: Profiles.list_profiles(), else: []))
@@ -573,8 +574,16 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.BucketForm do
 
   defp profile_label(%{name: name}), do: name
 
-  defp page_title(:new), do: gettext("Add Storage Bucket")
-  defp page_title(:edit), do: gettext("Edit Storage Bucket")
+  # A new bucket has no name yet; an edited one is named in the tab ("Edit
+  # Backups") and in the header, where the name links to the bucket's page.
+  defp assign_titles(socket, nil),
+    do: assign(socket, page_title: gettext("Add Storage Bucket"), page_heading: nil)
+
+  defp assign_titles(socket, bucket) do
+    PageHeading.assign_edit(socket, bucket.name,
+      path: Routes.path("/admin/settings/media/buckets/#{bucket.uuid}")
+    )
+  end
 
   # A field's errors wait until the person has touched it (see
   # `PhoenixKitWeb.Components.Core.Input.field_errors/1`).

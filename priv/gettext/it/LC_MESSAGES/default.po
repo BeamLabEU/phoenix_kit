@@ -9790,7 +9790,7 @@ msgstr "Rifiuta"
 msgid "Device"
 msgstr "Dispositivo"
 
-#: lib/phoenix_kit_web/users/user_form.ex:128
+#: lib/phoenix_kit_web/page_heading.ex:39
 #, elixir-autogen, elixir-format
 msgid "Edit %{name}"
 msgstr "Modifica %{name}"
@@ -30478,3 +30478,9 @@ msgstr "Destinatari degli avvisi salvati"
 #, elixir-autogen, elixir-format
 msgid "Nothing was saved. Reload the page and choose again."
 msgstr "Non è stato salvato nulla. Ricarica la pagina e scegli di nuovo."
+
+#: lib/phoenix_kit_web/page_heading.ex:51
+#: lib/phoenix_kit_web/page_heading.ex:56
+#, elixir-autogen, elixir-format
+msgid "Untitled"
+msgstr "Senza titolo"

@@ -9797,7 +9797,7 @@ msgstr "Keeldu"
 msgid "Device"
 msgstr "Seade"
 
-#: lib/phoenix_kit_web/users/user_form.ex:128
+#: lib/phoenix_kit_web/page_heading.ex:39
 #, elixir-autogen, elixir-format
 msgid "Edit %{name}"
 msgstr "Muuda %{name}"
@@ -30488,3 +30488,9 @@ msgstr "Teavitatavad salvestatud"
 #, elixir-autogen, elixir-format
 msgid "Nothing was saved. Reload the page and choose again."
 msgstr "Midagi ei salvestatud. Laadi leht uuesti ja vali uuesti."
+
+#: lib/phoenix_kit_web/page_heading.ex:51
+#: lib/phoenix_kit_web/page_heading.ex:56
+#, elixir-autogen, elixir-format
+msgid "Untitled"
+msgstr "Pealkirjata"

@@ -9825,7 +9825,7 @@ msgstr "Отклонить"
 msgid "Device"
 msgstr "Устройство"
 
-#: lib/phoenix_kit_web/users/user_form.ex:128
+#: lib/phoenix_kit_web/page_heading.ex:39
 #, elixir-autogen, elixir-format
 msgid "Edit %{name}"
 msgstr "Изменить %{name}"
@@ -30581,3 +30581,9 @@ msgstr "Список получателей сохранён"
 #, elixir-autogen, elixir-format
 msgid "Nothing was saved. Reload the page and choose again."
 msgstr "Ничего не сохранено. Обновите страницу и выберите снова."
+
+#: lib/phoenix_kit_web/page_heading.ex:51
+#: lib/phoenix_kit_web/page_heading.ex:56
+#, elixir-autogen, elixir-format
+msgid "Untitled"
+msgstr "Без названия"

@@ -9790,7 +9790,7 @@ msgstr "Refuser"
 msgid "Device"
 msgstr "Appareil"
 
-#: lib/phoenix_kit_web/users/user_form.ex:128
+#: lib/phoenix_kit_web/page_heading.ex:39
 #, elixir-autogen, elixir-format
 msgid "Edit %{name}"
 msgstr "Modifier %{name}"
@@ -30478,3 +30478,9 @@ msgstr "Les personnes à prévenir ont été enregistrées"
 #, elixir-autogen, elixir-format
 msgid "Nothing was saved. Reload the page and choose again."
 msgstr "Rien n’a été enregistré. Rechargez la page et choisissez à nouveau."
+
+#: lib/phoenix_kit_web/page_heading.ex:51
+#: lib/phoenix_kit_web/page_heading.ex:56
+#, elixir-autogen, elixir-format
+msgid "Untitled"
+msgstr "Sans titre"

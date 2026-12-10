@@ -9759,7 +9759,7 @@ msgstr "拒绝"
 msgid "Device"
 msgstr "设备"
 
-#: lib/phoenix_kit_web/users/user_form.ex:128
+#: lib/phoenix_kit_web/page_heading.ex:39
 #, elixir-autogen, elixir-format
 msgid "Edit %{name}"
 msgstr "编辑 %{name}"
@@ -30493,3 +30493,9 @@ msgstr "通知对象已保存"
 #, elixir-autogen, elixir-format
 msgid "Nothing was saved. Reload the page and choose again."
 msgstr "未保存任何内容。请刷新页面后重新选择。"
+
+#: lib/phoenix_kit_web/page_heading.ex:51
+#: lib/phoenix_kit_web/page_heading.ex:56
+#, elixir-autogen, elixir-format
+msgid "Untitled"
+msgstr "无标题"

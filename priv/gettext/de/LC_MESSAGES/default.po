@@ -9790,7 +9790,7 @@ msgstr "Ablehnen"
 msgid "Device"
 msgstr "Gerät"
 
-#: lib/phoenix_kit_web/users/user_form.ex:128
+#: lib/phoenix_kit_web/page_heading.ex:39
 #, elixir-autogen, elixir-format
 msgid "Edit %{name}"
 msgstr "%{name} bearbeiten"
@@ -30478,3 +30478,9 @@ msgstr "Empfänger gespeichert"
 #, elixir-autogen, elixir-format
 msgid "Nothing was saved. Reload the page and choose again."
 msgstr "Nichts wurde gespeichert. Laden Sie die Seite neu und wählen Sie erneut."
+
+#: lib/phoenix_kit_web/page_heading.ex:51
+#: lib/phoenix_kit_web/page_heading.ex:56
+#, elixir-autogen, elixir-format
+msgid "Untitled"
+msgstr "Ohne Titel"
