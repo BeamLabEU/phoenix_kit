@@ -7141,6 +7141,249 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
 })();
 
 // ---------------------------------------------------------------------------
+// In-app confirmations (guide: "Buttons and confirmations" in
+// dev_docs/guides/2026-09-11-core-components.md).
+//
+// 1. `data-confirm="message"` (and its alias `data-pk-confirm`) on anything
+//    clickable asks in the kit's own dialog instead of the browser's box.
+//    Window capture, so it runs before LiveView's phx-click, LiveView links,
+//    phoenix_html's data-method / data-confirm and a form's submit. The click
+//    is stopped; on "confirm" the same element is clicked again and let
+//    through, so whatever it does (phx-click with its phx-value-*, a link, a
+//    submit, data-method) happens exactly as before. phoenix_html would ask
+//    again on that second click: its `phoenix.link.click` is stopped on the
+//    document for an element that carries `data-confirm`. Options:
+//    data-pk-confirm-title (the message then goes under it), -label (the
+//    confirm button), -cancel, -danger (red; also when the trigger is red).
+//    `<html data-pk-native-confirm>` leaves plain data-confirm to the browser.
+// 2. `data-pk-two-step` (core's `<.confirm_button>`): the first click arms
+//    it (`data-pk-armed`, CSS shows the confirm label in red), a second one
+//    at least 350 ms later, and not a double-click's second, lets the click
+//    through. Escape, focus or a press elsewhere, or the timeout
+//    (`data-pk-two-step-timeout`, 3000 ms) disarm.
+//    The attribute's value is announced through a polite live region.
+(function() {
+  if (typeof window !== "undefined" && window.__pkBundleLoads > 1) return;
+  if (typeof window === "undefined" || typeof document === "undefined") return;
+
+  // [Cancel, Confirm] in the kit's languages; a test keeps them equal to
+  // the .po files. The trigger's own data-pk-confirm-cancel/-label win.
+  var WORDS = {
+    en: ["Cancel", "Confirm"], de: ["Abbrechen", "Bestätigen"],
+    es: ["Cancelar", "Confirmar"], et: ["Tühista", "Kinnita"],
+    fr: ["Annuler", "Confirmer"], it: ["Annulla", "Conferma"],
+    pl: ["Anuluj", "Potwierdź"], ru: ["Отмена", "Подтвердить"],
+    uk: ["Скасувати", "Підтвердити"], zh: ["取消", "确认"]
+  };
+  var ARM_DELAY = 350;
+
+  function words(el) {
+    var host = (el.closest && el.closest("[lang]")) || document.documentElement;
+    var lang = String((host && host.getAttribute("lang")) || "en").toLowerCase().split(/[-_]/)[0];
+    return WORDS[lang] || WORDS.en;
+  }
+
+  function message(el) {
+    var m = el.getAttribute("data-pk-confirm");
+    if (m) return m;
+    var root = document.documentElement;
+    if (root && root.hasAttribute && root.hasAttribute("data-pk-native-confirm")) return null;
+    return el.getAttribute("data-confirm");
+  }
+
+  function danger(el) {
+    if (el.hasAttribute("data-pk-confirm-danger")) return el.getAttribute("data-pk-confirm-danger") !== "false";
+    return /(^|\s)(btn-error|text-error|link-error)(\s|$)/.test(el.getAttribute("class") || "");
+  }
+
+  function node(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text) n.textContent = text;
+    return n;
+  }
+
+  // The element to give focus back to: the trigger, or the ⋮ of the row
+  // menu it sat in (the menu closed when the dialog opened).
+  function returnTarget(el) {
+    if (!el.isConnected) return null;
+    var menu = el.closest("[data-row-menu-content]");
+    if (menu && menu.id) {
+      var wrap = document.getElementById(menu.id.replace(/-content$/, ""));
+      var trigger = wrap && wrap.querySelector("[data-row-menu-trigger]");
+      if (trigger) return trigger;
+    }
+    return el;
+  }
+
+  var passing = null;
+  var asking = null;
+
+  function fire(el) {
+    var target = el.isConnected ? el : (el.id && document.getElementById(el.id));
+    if (!target) return;
+    passing = target;
+    try { target.click(); } finally { passing = null; }
+  }
+
+  function ask(el, text) {
+    if (asking) return;
+    var w = words(el);
+    var title = el.getAttribute("data-pk-confirm-title");
+    var red = danger(el);
+    // Menus holding the trigger close (RowMenu / ContextMenu listen).
+    el.dispatchEvent(new CustomEvent("pk:confirm-open", { bubbles: true }));
+
+    var dialog = node("dialog", "modal");
+    dialog.setAttribute("role", "dialog");
+    dialog.setAttribute("aria-modal", "true");
+    dialog.setAttribute("aria-labelledby", "pk-confirm-title");
+    dialog.setAttribute("data-pk-confirm-dialog", "");
+    var box = node("div", "modal-box flex flex-col max-w-md");
+    var h = node("h3", "font-bold text-lg mb-4 flex items-center gap-2 flex-shrink-0");
+    h.id = "pk-confirm-title";
+    if (red) {
+      var icon = node("span", "hero-exclamation-triangle w-5 h-5 text-error flex-shrink-0");
+      icon.setAttribute("aria-hidden", "true");
+      h.appendChild(icon);
+    }
+    h.appendChild(node("span", null, title || text));
+    box.appendChild(h);
+    if (title) box.appendChild(node("p", "text-sm text-base-content", text));
+    var actions = node("div", "modal-action flex-shrink-0 mt-4 flex-wrap");
+    var cancel = node("button", "btn btn-ghost", el.getAttribute("data-pk-confirm-cancel") || w[0]);
+    var ok = node("button", red ? "btn btn-error" : "btn btn-primary", el.getAttribute("data-pk-confirm-label") || w[1]);
+    cancel.type = "button";
+    ok.type = "button";
+    cancel.setAttribute("data-pk-confirm-cancel", "");
+    ok.setAttribute("data-pk-confirm-ok", "");
+    actions.appendChild(cancel);
+    actions.appendChild(ok);
+    box.appendChild(actions);
+    dialog.appendChild(box);
+
+    asking = dialog;
+    function done(yes) {
+      if (asking !== dialog) return;
+      asking = null;
+      if (dialog.open) dialog.close();
+      dialog.remove();
+      var back = returnTarget(el);
+      if (back && back.focus) back.focus({ preventScroll: true });
+      if (yes) fire(el);
+    }
+    cancel.addEventListener("click", function() { done(false); });
+    ok.addEventListener("click", function() { done(true); });
+    // Escape: ours alone, not a phx-window-keydown or a dialog beneath.
+    dialog.addEventListener("keydown", function(e) {
+      if (e.key !== "Escape" || e.isComposing) return;
+      e.preventDefault();
+      e.stopPropagation();
+      done(false);
+    });
+    dialog.addEventListener("cancel", function(e) { e.preventDefault(); done(false); });
+    dialog.addEventListener("click", function(e) { if (e.target === dialog) done(false); });
+
+    document.body.appendChild(dialog);
+    dialog.showModal();
+    cancel.focus();
+  }
+
+  // ── two-step ────────────────────────────────────────────────────────────
+  var armed = null;
+  var live = null;
+
+  function announce(text) {
+    if (!live || !live.isConnected) {
+      live = node("div", "sr-only");
+      live.setAttribute("aria-live", "polite");
+      live.setAttribute("data-pk-two-step-live", "");
+      document.body.appendChild(live);
+    }
+    live.textContent = text || "";
+  }
+
+  function disarm() {
+    if (!armed) return;
+    clearTimeout(armed.timer);
+    armed.el.removeAttribute("data-pk-armed");
+    armed = null;
+    announce("");
+  }
+
+  function arm(el) {
+    disarm();
+    var ms = parseInt(el.getAttribute("data-pk-two-step-timeout"), 10) || 3000;
+    el.setAttribute("data-pk-armed", "");
+    armed = { el: el, at: Date.now(), timer: setTimeout(disarm, ms) };
+    var label = el.querySelector("[data-pk-two-step-armed]");
+    announce(el.getAttribute("data-pk-two-step") || (label && label.textContent.trim()));
+  }
+
+  function stop(e) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }
+
+  function onConfirmClick(e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var step = t.closest("[data-pk-two-step]");
+    if (step && !step.disabled) {
+      if (armed && armed.el === step && step.hasAttribute("data-pk-armed")) {
+        if (e.detail > 1 || Date.now() - armed.at < ARM_DELAY) return stop(e);
+        disarm();
+        return;
+      }
+      stop(e);
+      // The second click of a double-click never arms (nor fires).
+      if (!(e.detail > 1)) arm(step);
+      return;
+    }
+    var el = t.closest("[data-pk-confirm],[data-confirm]");
+    if (!el || el === passing || el.tagName === "FORM") return;
+    var text = message(el);
+    if (!text) return;
+    stop(e);
+    ask(el, text);
+  }
+
+  // phoenix_html's own ask, on the click this file let through.
+  function onLinkClick(e) {
+    var t = e.target;
+    if (t && t.hasAttribute && t.hasAttribute("data-confirm") && message(t)) e.stopPropagation();
+  }
+
+  // A held Enter repeats the click: only its first press counts.
+  function onTwoStepKeydown(e) {
+    if (!armed) return;
+    if (e.key === "Escape") {
+      stop(e);
+      disarm();
+    } else if (e.repeat && e.key === "Enter" && armed.el.contains(e.target)) {
+      e.preventDefault();
+    }
+  }
+
+  function onTwoStepAway(e) {
+    if (!armed) return;
+    var to = e.type === "focusout" ? e.relatedTarget : e.target;
+    if (e.type === "focusout" && !armed.el.contains(e.target)) return;
+    if (!to || !armed.el.contains(to)) disarm();
+  }
+
+  window.addEventListener("click", onConfirmClick, true);
+  document.addEventListener("phoenix.link.click", onLinkClick);
+  document.addEventListener("keydown", onTwoStepKeydown, true);
+  document.addEventListener("focusout", onTwoStepAway);
+  document.addEventListener("pointerdown", onTwoStepAway, true);
+
+  if (typeof module === "object" && module.exports) {
+    module.exports.pkConfirmWords = WORDS;
+  }
+})();
+
+// ---------------------------------------------------------------------------
 // Change cue — "that choice changed something you can't see".
 // Server side: PhoenixKitWeb.Components.Core.ChangeCue.push/3, whose
 // moduledoc is the reference. This is the client half.

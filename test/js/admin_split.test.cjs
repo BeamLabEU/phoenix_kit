@@ -283,7 +283,12 @@ test("a size budget keeps the public file public", () => {
   // and any `<details class="collapse">` that opts in shrinks shut instead of
   // snapping, which daisyUI does not animate; accordions render on public
   // pages. 436 KiB = 446 464 B leaves ~1.1 KB).
-  assert.ok(publicBytes < 436 * 1024, "phoenix_kit.js is " + publicBytes + " bytes");
+  // -> 446 (in-app confirmations, ~9.6 KB with their notes: every `data-confirm`
+  // asks in the kit's own dialog instead of the browser's box, a window capture
+  // listener ahead of LiveView and phoenix_html, and the two-step button
+  // `data-pk-two-step` of `<.confirm_button>`; both render on public pages.
+  // 455 003 B, so 446 KiB = 456 704 B leaves ~1.7 KB).
+  assert.ok(publicBytes < 446 * 1024, "phoenix_kit.js is " + publicBytes + " bytes");
   assert.ok(adminBytes > publicBytes / 2, "the admin file is where the weight went");
 });
 
