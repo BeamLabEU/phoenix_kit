@@ -112,6 +112,13 @@ Since 2026-11-25:
 - **Forgetting a deleted record's words.** `PhoenixKit.Mentions.forget_source(source_type, source_uuid)` removes `"quote"` and `"preview"` from every `mention.created` activity for a mention IN that record (the activity carries `mention_source_type` / `mention_source_uuid`) or ABOUT it (the activity's resource). The ping and its link stay. A module calls it when it deletes the record (the comments module, on a comment's deletion; feature-detect it with `function_exported?/3`). Activities written before 2026-11-25 carry no mention source and are found only by their resource.
 - **Kept rows.** A re-save keeps the row of a mention still in the text, so a claim racing it still lands; a failed activity write gives the claim back so a later save can try again.
 
+**Broken connections** are a core type too, `"integrations"`, on by default. It
+owns no activity action: `PhoenixKit.Integrations.Watchers` sends it with
+`Notifications.create/1` (`type: "integrations"`), in each watcher's language, to
+the watchers chosen on Settings → Integrations (else every active Owner). A
+watcher can mute it or route it to an external channel like any other type. When
+it is sent: the integrations guide.
+
 ## Delivery channels (external destinations)
 
 Pluggable per-user routing of notifications to **external** destinations

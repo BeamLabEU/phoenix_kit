@@ -147,19 +147,21 @@ defmodule PhoenixKit.Integrations.Watchers do
   @doc """
   Tells the watchers that the connection `uuid` stopped working, and answers how
   many notifications came of it: 0 with notifications off, every watcher muted
-  or nobody to tell. Never raises: it runs on the token refresh path, which a
-  notification must not affect.
+  or nobody to tell. A watcher the telling fails for is logged and not counted;
+  the others are still told. Never raises: it runs on the token refresh path,
+  which a notification must not affect.
   """
   @spec notify_broken(String.t(), String.t(), String.t() | nil) :: non_neg_integer()
   def notify_broken(uuid, provider_key, name) do
-    Enum.count(
-      recipients(),
-      &match?({:ok, %Notification{}}, tell(&1, uuid, provider_key, name))
-    )
+    Enum.count(recipients(), &told?(&1, uuid, provider_key, name))
   rescue
-    error -> log_failure(inspect(error.__struct__))
+    error ->
+      log_failure("the watchers", inspect(error.__struct__))
+      0
   catch
-    kind, _reason -> log_failure(to_string(kind))
+    kind, _reason ->
+      log_failure("the watchers", to_string(kind))
+      0
   end
 
   @doc false
@@ -179,6 +181,19 @@ defmodule PhoenixKit.Integrations.Watchers do
       %{name: provider_name} -> provider_name
       nil -> provider_key
     end
+  end
+
+  # Guarded one by one: a failure for one watcher must not cost the rest theirs.
+  defp told?(user, uuid, provider_key, name) do
+    match?({:ok, %Notification{}}, tell(user, uuid, provider_key, name))
+  rescue
+    error ->
+      log_failure("a watcher", inspect(error.__struct__))
+      false
+  catch
+    kind, _reason ->
+      log_failure("a watcher", to_string(kind))
+      false
   end
 
   # The refresh runs in a process with no locale of the reader's, so each
@@ -207,8 +222,8 @@ defmodule PhoenixKit.Integrations.Watchers do
 
   defp stored_uuids(_value), do: []
 
-  defp log_failure(class) do
-    Logger.warning("[Integrations.Watchers] the watchers could not be told (#{class})")
-    0
+  # The class of the failure only: its message may name a person or the row.
+  defp log_failure(whom, class) do
+    Logger.warning("[Integrations.Watchers] #{whom} could not be told (#{class})")
   end
 end

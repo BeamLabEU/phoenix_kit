@@ -9,9 +9,13 @@ defmodule PhoenixKit.Integration.Integrations.WatchersTest do
 
   use PhoenixKit.DataCase, async: false
 
+  import ExUnit.CaptureLog
+
   alias PhoenixKit.Integrations
   alias PhoenixKit.Integrations.Watchers
+  alias PhoenixKit.ModuleRegistry
   alias PhoenixKit.Notifications
+  alias PhoenixKit.Notifications.ChannelConfig
   alias PhoenixKit.Notifications.Prefs
   alias PhoenixKit.Settings
   alias PhoenixKit.Settings.History
@@ -24,6 +28,21 @@ defmodule PhoenixKit.Integration.Integrations.WatchersTest do
 
   @stub __MODULE__.TokenEndpoint
   @api_url "https://api.example.com/files"
+
+  # A delivery channel whose first question exits, whoever it is about, as a
+  # call to a dead process would; `Notifications.create/1` does not rescue that.
+  # A module of its own contributes it.
+  defmodule DeadChannel do
+    def key, do: "dead_channel"
+
+    def configured?(_user_uuid, _config) do
+      if Process.put(__MODULE__, :asked), do: false, else: exit(:noproc)
+    end
+  end
+
+  defmodule DeadChannelModule do
+    def notification_channels, do: [DeadChannel]
+  end
 
   setup :demote_seed_owner
 
@@ -103,6 +122,22 @@ defmodule PhoenixKit.Integration.Integrations.WatchersTest do
     end)
   end
 
+  # Of these watchers, whichever is told first cannot be: no order is assumed.
+  defp first_telling_fails(users) do
+    :ok = ModuleRegistry.register(DeadChannelModule)
+    on_exit(fn -> ModuleRegistry.unregister(DeadChannelModule) end)
+
+    for user <- users do
+      {:ok, _} =
+        ChannelConfig.put(user, DeadChannel.key(), %{
+          "enabled" => true,
+          "types" => %{"integrations" => true}
+        })
+    end
+  end
+
+  defp notice_counts(users), do: users |> Enum.map(&length(notices(&1))) |> Enum.sort()
+
   # By default the provider refuses the refresh token for good.
   defp fail_refresh(uuid, how \\ :revoked) do
     token_endpoint(how)
@@ -135,7 +170,8 @@ defmodule PhoenixKit.Integration.Integrations.WatchersTest do
   defp request(key), do: Integrations.authenticated_request(key, :get, @api_url)
 
   # While this refresh waits for its answer, another one succeeds and is given a
-  # new refresh token; this one, sent with the old token, is then refused.
+  # new refresh token; this one, sent with the old token, is then refused. The
+  # winner has saved by then: the other order is not covered, and may tell once.
   defp rotated_while_asked(uuid) do
     Req.Test.stub(@stub, fn conn ->
       Req.Test.stub(
@@ -377,6 +413,17 @@ defmodule PhoenixKit.Integration.Integrations.WatchersTest do
       assert {:ok, _, 0} = DateTime.from_iso8601(alert_sent_at(uuid))
     end
 
+    test "an API key connection has no sign-in to lose, so tells nobody", %{owner: owner} do
+      {:ok, %{uuid: uuid}} = Integrations.add_connection("openrouter", "Key")
+      {:ok, _} = Integrations.save_setup(uuid, %{"api_key" => "sk-test"})
+      :ok = Integrations.record_validation(uuid, :ok)
+
+      assert {:error, :no_refresh_token} = Integrations.refresh_access_token(uuid)
+
+      assert notices(owner) == []
+      assert alert_sent_at(uuid) == nil
+    end
+
     test "a connection that was never connected tells nobody", %{owner: owner} do
       {:ok, %{uuid: uuid}} = Integrations.add_connection("google", "Never connected")
 
@@ -588,6 +635,37 @@ defmodule PhoenixKit.Integration.Integrations.WatchersTest do
 
       assert [_] = notices(owner)
       assert notices(watcher) == []
+    end
+
+    test "the others when telling one of them fails", %{uuid: uuid} do
+      watchers = [user(), user(), user()]
+      {:ok, _} = Watchers.put(Enum.map(watchers, & &1.uuid))
+      first_telling_fails(watchers)
+
+      log = capture_log(fn -> fail_refresh(uuid) end)
+
+      assert notice_counts(watchers) == [0, 1, 1]
+      assert alert_sent_at(uuid)
+
+      assert [warning] =
+               log |> String.split("\n") |> Enum.filter(&(&1 =~ "[Integrations.Watchers]"))
+
+      assert warning =~ "a watcher could not be told"
+      for watcher <- watchers, do: refute(warning =~ watcher.email)
+      refute warning =~ "Google Drive"
+
+      fail_refresh(uuid)
+      assert notice_counts(watchers) == [0, 1, 1]
+    end
+
+    test "only those who were told are counted", %{uuid: uuid} do
+      watchers = [user(), user(), user()]
+      {:ok, _} = Watchers.put(Enum.map(watchers, & &1.uuid))
+      first_telling_fails(watchers)
+
+      capture_log(fn ->
+        assert Watchers.notify_broken(uuid, "google", "Google Drive") == 2
+      end)
     end
 
     test "each in their own language", %{uuid: uuid} do

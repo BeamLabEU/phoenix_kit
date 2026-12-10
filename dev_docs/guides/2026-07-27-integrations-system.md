@@ -75,6 +75,16 @@ The Authorization switch applies only to auth forms.
 
 **Bunny CDN** (`bunny_cdn`, `:cdn_delivery`, system and personal). Add one named connection per pull zone with its numeric ID and the bunny.net account API key. For private S3 origins, open Security → S3 Authentication on the pull zone, enable AWS S3 Authentication, and enter the storage provider’s read credentials and bucket signing region. Test Connection uses the separate Bunny account API key to read the zone from Bunny's management API. The site administrator can offer Bunny in Personal integrations. A server-side consumer selects the connection UUID and supplies either `:system` or `{:user, owner_uuid}` to `PhoenixKit.Integrations.BunnyCDN.public_base_url/2` and `purge/3`. Resolve the delivery hostname once per batch of authorized public objects. Purge takes an unescaped object key on that hostname. A successful connection check verifies read access to that zone. The admin and personal forms map the zone to one enabled bucket belonging to the same owner. The source verifier compares the origin, reads a random temporary file through the edge, deletes the source, purges the URL and checks withdrawal. Rendition authorization belongs to the consuming feature. [Bunny management API](https://bunny.net/docs/api-reference/core/openapi.json)
 
+**Broken sign-in alerts:** when a website-wide OAuth connection stops working
+for good (the provider answers the token refresh with 400 or 401, or there is no
+refresh token), `PhoenixKit.Integrations.Watchers` sends one notification of the
+type `integrations` per breakage. The recipients are the
+`integration_alert_watchers` setting (`%{"uuids" => [...]}`), chosen on
+Settings → Integrations; with nobody chosen, or nobody chosen still active,
+every active Owner. The connection's `alert_sent_at` records the telling and is
+dropped when it works again. Other auth types are not watched, and nothing
+checks connections on a schedule.
+
 **Events (PubSub):** topic `"phoenix_kit:integrations"`. Events: `integration_setup_saved`, `integration_connected`, `integration_disconnected`, `integration_validated`, `integration_connection_added/removed/renamed`.
 
 **Module callbacks:** `required_integrations/0` (declare needed providers), `integration_providers/0` (contribute custom providers).

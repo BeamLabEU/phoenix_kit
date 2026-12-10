@@ -673,8 +673,14 @@ defmodule PhoenixKit.Integrations do
 
   A 401 on a website OAuth connection that has signed in but holds no refresh
   token to renew with is final: the connection is marked `error` and the
-  integration watchers are told (`PhoenixKit.Integrations.Watchers`). The
-  answer stays `{:error, :unauthorized}`.
+  integration watchers are told (`PhoenixKit.Integrations.Watchers`). That
+  call answers `{:error, :unauthorized}`.
+
+  Later calls send the request as before while the stored access token can
+  still be read. After an encryption key change it cannot: they answer
+  `{:error, :not_configured}` without sending anything, and the telling is not
+  retried for that breakage — if the first one reached nobody, no later request
+  tries again.
 
   ## Security — `url` must come from a trusted source
 
@@ -1757,10 +1763,12 @@ defmodule PhoenixKit.Integrations do
   end
 
   # Stamps the connection for the one caller that is to tell the watchers, and
-  # answers the stamp. nil when there is nothing to say: they were told, it has
-  # worked again, or another refresh token is stored by now than the refused one
-  # (a concurrent refresh rotated it). Also nil when the stamp cannot be stored,
-  # which beats telling on every retry.
+  # answers the stamp. nil when there is nothing to say: it is not a sign-in
+  # (OAuth) connection, they were told, it has worked again, or another refresh
+  # token is stored by now than the refused one (a concurrent refresh rotated
+  # it). That last holds when the winner saved its new token first; a refusal
+  # handled before the save may still tell once. Also nil when the stamp cannot
+  # be stored, which beats telling on every retry.
   defp claim_alert(uuid, sent_token) do
     stamp = DateTime.utc_now() |> DateTime.to_iso8601()
 
@@ -1769,7 +1777,7 @@ defmodule PhoenixKit.Integrations do
         with {:ok,
               %{
                 setting: setting,
-                data: %{"status" => "error"} = data,
+                data: %{"status" => "error", "auth_type" => "oauth2"} = data,
                 undecryptable_fields: undecryptable_fields
               }} <- resolve_uuid(uuid),
              true <- Watchers.untold?(data),
