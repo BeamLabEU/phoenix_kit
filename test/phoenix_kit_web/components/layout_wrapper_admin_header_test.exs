@@ -402,6 +402,24 @@ defmodule PhoenixKitWeb.Components.LayoutWrapperAdminHeaderTest do
     end
   end
 
+  describe "the account menu's trigger" do
+    # On phones it is the only way to Theme and Notifications. A focus-based
+    # daisyUI dropdown: a tap focuses the trigger (a <div>, since Safari does
+    # not focus a tapped <button>) and the menu shows; Enter or Space moves
+    # into the menu (`data-pk-menu-button`, phoenix_kit.js).
+    test "is a focusable button that Enter and Space open" do
+      doc = owner_scope() |> admin_shell() |> LazyHTML.from_fragment()
+
+      trigger =
+        LazyHTML.query(doc, ".dropdown:has(> #pk-admin-account-menu) > [data-pk-menu-button]")
+
+      assert LazyHTML.attribute(trigger, "role") == ["button"]
+      assert LazyHTML.attribute(trigger, "tabindex") == ["0"]
+      assert LazyHTML.attribute(trigger, "aria-haspopup") == ["menu"]
+      assert LazyHTML.attribute(trigger, "aria-controls") == ["pk-admin-account-menu"]
+    end
+  end
+
   describe "the sidebar compact toggle" do
     # Compact mode is entirely client-side: `localStorage` + a `data-pk-sidebar`
     # stamp on <html>, with CSS doing the hiding. So what the server owes is

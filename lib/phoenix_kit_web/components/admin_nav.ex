@@ -244,10 +244,17 @@ defmodule PhoenixKitWeb.Components.AdminNav do
     ~H"""
     <%= if @scope && PhoenixKit.Users.Auth.Scope.authenticated?(@scope) do %>
       <div class="dropdown dropdown-end">
-        <%!-- User Avatar Button --%>
+        <%!-- User Avatar Button. A <div>, not a <button>: Safari does not
+             focus a tapped button, and this focus-based dropdown shows its
+             menu while focus is inside. Enter or Space moves into the menu
+             (`data-pk-menu-button`, phoenix_kit.js). --%>
         <div
           tabindex="0"
           role="button"
+          aria-haspopup="menu"
+          aria-controls="pk-admin-account-menu"
+          aria-label={gettext("Account menu")}
+          data-pk-menu-button
           class={
             if @notifications_menu,
               do: "cursor-pointer hover:opacity-80 transition-opacity indicator",

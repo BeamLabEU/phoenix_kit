@@ -276,7 +276,10 @@ test("a size budget keeps the public file public", () => {
   // -> 430 (MagicLinkWait, ~0.6 KB with its notes: the magic-link sign-in
   // page reloads once on reconnect to pick up a session set while it was
   // away; a public page. 430 KiB = 440 320 B leaves ~0.9 KB).
-  assert.ok(publicBytes < 430 * 1024, "phoenix_kit.js is " + publicBytes + " bytes");
+  // -> 431 (`data-pk-menu-button`, ~0.6 KB: Enter or Space on the admin
+  // account menu's focus-based trigger moves into the menu, the way to Theme
+  // and Notifications on phones. 431 KiB = 441 344 B leaves ~0.8 KB).
+  assert.ok(publicBytes < 431 * 1024, "phoenix_kit.js is " + publicBytes + " bytes");
   assert.ok(adminBytes > publicBytes / 2, "the admin file is where the weight went");
 });
 

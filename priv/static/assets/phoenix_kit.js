@@ -2762,6 +2762,15 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
   // A prevented Escape keydown makes no close request, so the <dialog> stays
   // open; not stopped, so the field's phx-keydown still hears it.
   function onDeclaredKeydown(e) {
+    // A focus-based dropdown's <div role="button"> trigger: Enter/Space move into its menu.
+    if ((e.key === "Enter" || e.key === " ") && pkHas(e.target, "data-pk-menu-button")) {
+      var item = menuButtonFirstItem(e.target);
+      if (item) {
+        e.preventDefault();
+        item.focus();
+      }
+      return;
+    }
     if (e.key === "Escape") {
       if (pkHas(e.target, "data-pk-keep-escape")) e.preventDefault();
       return;
@@ -2769,6 +2778,12 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     if (e.key !== "Enter") return;
     if (pkHas(e.target, "data-pk-zero-clear")) zeroEnter(e.target);
     if (pkHas(e.target, "data-pk-no-enter")) e.preventDefault();
+  }
+
+  function menuButtonFirstItem(trigger) {
+    var box = trigger.parentElement;
+    var menu = box && box.querySelector(".dropdown-content");
+    return menu && menu.querySelector("a[href], button:not([disabled]), summary, [tabindex='0']");
   }
 
   // An image that failed before this file ran (a deferred or late-loaded
