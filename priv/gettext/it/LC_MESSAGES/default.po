@@ -26646,11 +26646,6 @@ msgstr "Gli account organizzazione sono disattivati in Impostazioni → Utenti."
 msgid "Remove from %{name}"
 msgstr "Rimuovi da %{name}"
 
-#: lib/phoenix_kit_web/live/components/person_organizations.ex:272
-#, elixir-autogen, elixir-format
-msgid "Remove from %{name}?"
-msgstr "Rimuovere da %{name}?"
-
 #: lib/phoenix_kit_web/live/components/person_organizations.ex:104
 #, elixir-autogen, elixir-format
 msgid "Removed from %{name}."
@@ -26752,11 +26747,6 @@ msgstr "Solo un Owner o un Admin può fare modifiche qui."
 #, elixir-autogen, elixir-format
 msgid "Open Modules"
 msgstr "Apri Moduli"
-
-#: lib/phoenix_kit_web/live/components/organization_people.ex:284
-#, elixir-autogen, elixir-format
-msgid "Remove %{name}?"
-msgstr "Rimuovere %{name}?"
 
 #: lib/phoenix_kit_web/users/manage_notice.ex:46
 #, elixir-autogen, elixir-format

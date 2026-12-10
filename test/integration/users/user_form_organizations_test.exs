@@ -57,7 +57,6 @@ defmodule PhoenixKit.Integration.Users.UserFormOrganizationsTest do
     assert has_element?(view, "#{@row}-org-#{own.uuid}", "Member")
 
     view |> element("#{@row}-remove-#{own.uuid}") |> render_click()
-    view |> element("#{@row}-detach-#{own.uuid}") |> render_click()
 
     assert Repo.get!(AuthCtx.User, person.uuid).organization_uuid == nil
     refute has_element?(view, "#{@row}-org-#{own.uuid}")
@@ -102,7 +101,6 @@ defmodule PhoenixKit.Integration.Users.UserFormOrganizationsTest do
     view = edit(admin, person)
 
     view |> element("#{@row}-remove-#{own.uuid}") |> render_click()
-    view |> element("#{@row}-detach-#{own.uuid}") |> render_click()
 
     view
     |> form("#user_form", %{"user" => %{"first_name" => "Anna"}})

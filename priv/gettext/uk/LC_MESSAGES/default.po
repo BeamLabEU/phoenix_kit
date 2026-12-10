@@ -26722,11 +26722,6 @@ msgstr "Облікові записи організацій вимкнено в
 msgid "Remove from %{name}"
 msgstr "Прибрати з %{name}"
 
-#: lib/phoenix_kit_web/live/components/person_organizations.ex:272
-#, elixir-autogen, elixir-format
-msgid "Remove from %{name}?"
-msgstr "Прибрати з %{name}?"
-
 #: lib/phoenix_kit_web/live/components/person_organizations.ex:104
 #, elixir-autogen, elixir-format
 msgid "Removed from %{name}."
@@ -26829,11 +26824,6 @@ msgstr "Лише Owner або Admin може вносити тут зміни."
 #, elixir-autogen, elixir-format
 msgid "Open Modules"
 msgstr "Відкрити модулі"
-
-#: lib/phoenix_kit_web/live/components/organization_people.ex:284
-#, elixir-autogen, elixir-format
-msgid "Remove %{name}?"
-msgstr "Видалити %{name}?"
 
 #: lib/phoenix_kit_web/users/manage_notice.ex:46
 #, elixir-autogen, elixir-format

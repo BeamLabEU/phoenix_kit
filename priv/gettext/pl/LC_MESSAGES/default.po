@@ -26728,11 +26728,6 @@ msgstr "Konta organizacji są wyłączone w Ustawienia → Użytkownicy."
 msgid "Remove from %{name}"
 msgstr "Usuń z %{name}"
 
-#: lib/phoenix_kit_web/live/components/person_organizations.ex:272
-#, elixir-autogen, elixir-format
-msgid "Remove from %{name}?"
-msgstr "Usunąć z %{name}?"
-
 #: lib/phoenix_kit_web/live/components/person_organizations.ex:104
 #, elixir-autogen, elixir-format
 msgid "Removed from %{name}."
@@ -26835,11 +26830,6 @@ msgstr "Tylko Owner lub Admin może tu wprowadzać zmiany."
 #, elixir-autogen, elixir-format
 msgid "Open Modules"
 msgstr "Otwórz moduły"
-
-#: lib/phoenix_kit_web/live/components/organization_people.ex:284
-#, elixir-autogen, elixir-format
-msgid "Remove %{name}?"
-msgstr "Usunąć: %{name}?"
 
 #: lib/phoenix_kit_web/users/manage_notice.ex:46
 #, elixir-autogen, elixir-format
