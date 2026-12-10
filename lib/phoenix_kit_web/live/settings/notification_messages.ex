@@ -1,19 +1,23 @@
 defmodule PhoenixKitWeb.Live.Settings.NotificationMessages do
   @moduledoc """
   Settings → Notification messages (`/admin/settings/notification-messages`):
-  the wording of notification emails and Telegram messages, per notification
-  type and language (item 20 of the boss's fourth Projects list, decided
+  the wording of notification emails and Telegram messages, and of the messages
+  of any other channel that describes its own (`Channel.message_spec/0`: SMS,
+  say), per notification type and language (item 20 of the boss's fourth Projects list, decided
   with Max on 2026-11-20). The store and its rules are
   `PhoenixKit.Notifications.Messages`.
 
   On the left, "Every notification" and each type with its sub-types. On the
   right, for the chosen type, channel and language:
 
-    * the parts — the email's subject and body (Markdown), or the Telegram
-      text — starting from what the reader gets today when nothing is saved;
+    * the parts — the email's subject and body (Markdown), the Telegram
+      text, or the parts the channel names — starting from what the reader
+      gets today when nothing is saved;
     * the variables the channel offers;
     * a live preview with sample values, through the same resolution a real
-      send uses (the email in an `<iframe srcdoc>` with an empty sandbox);
+      send uses (the email in an `<iframe srcdoc>` with an empty sandbox; a
+      module's channel gives its own plain text), and the channel's one-line
+      note when it has one;
     * Save, and "Reset to default", which deletes the saved wording;
     * a notice when the default changed since the wording was saved;
     * which languages have their own wording.
@@ -34,6 +38,7 @@ defmodule PhoenixKitWeb.Live.Settings.NotificationMessages do
   alias PhoenixKit.Email.Content
   alias PhoenixKit.Email.CoreTemplates
   alias PhoenixKit.Modules.Languages
+  alias PhoenixKit.Notifications.Channels
   alias PhoenixKit.Notifications.Channels.Telegram
   alias PhoenixKit.Notifications.Messages
   alias PhoenixKit.Notifications.Push
@@ -45,6 +50,9 @@ defmodule PhoenixKitWeb.Live.Settings.NotificationMessages do
 
   @base_path "/admin/settings/notification-messages"
 
+  # The channels whose wording core itself knows; the others describe theirs.
+  @builtin_channels ~w(email telegram)
+
   @impl true
   def mount(_params, _session, socket) do
     if Messages.may_edit?(socket.assigns[:phoenix_kit_current_scope]) do
@@ -52,10 +60,7 @@ defmodule PhoenixKitWeb.Live.Settings.NotificationMessages do
        socket
        |> attach_hook(:notification_messages_gate, :handle_event, &gate/3)
        |> assign(:page_title, gettext("Notification messages"))
-       |> assign(
-         :page_subtitle,
-         gettext("The wording of notification emails and Telegram messages, in each language")
-       )
+       |> assign(:page_subtitle, page_subtitle())
        |> assign(:page_section, gettext("Settings"))
        |> assign(:page_section_path, Routes.path("/admin/settings"))
        |> assign(:page_crumbs, [])
@@ -73,6 +78,14 @@ defmodule PhoenixKitWeb.Live.Settings.NotificationMessages do
     end
   end
 
+  defp builtin?(channel), do: channel in @builtin_channels
+
+  defp page_subtitle do
+    if Messages.channels() -- @builtin_channels == [],
+      do: gettext("The wording of notification emails and Telegram messages, in each language"),
+      else: gettext("The wording of notification messages, in each language")
+  end
+
   # Every event asks again, against the scope as it is now (core swaps it in
   # place when grants change).
   defp gate(_event, _params, socket) do
@@ -85,14 +98,15 @@ defmodule PhoenixKitWeb.Live.Settings.NotificationMessages do
   @impl true
   def handle_params(params, _url, socket) do
     type = pick(params["type"], Enum.map(socket.assigns.types, & &1.key), Messages.all_types())
-    channel = pick(params["channel"], Messages.channels(), "email")
+    channels = channel_options()
+    channel = pick(params["channel"], Enum.map(channels, &elem(&1, 0)), "email")
 
     locale =
       pick(params["lang"], Enum.map(socket.assigns.locales, &elem(&1, 0)), first_locale(socket))
 
     {:noreply,
      socket
-     |> assign(type: type, channel: channel, locale: locale, notice: nil)
+     |> assign(type: type, channel: channel, channels: channels, locale: locale, notice: nil)
      |> load()}
   end
 
@@ -110,9 +124,10 @@ defmodule PhoenixKitWeb.Live.Settings.NotificationMessages do
     entry = Messages.entry(type, channel, locale)
     inherited = Messages.for_message(type, channel, locale, inherited_only: true)
     defaults = Messages.default_parts(channel, locale)
+    parts = Messages.parts(channel)
 
     {fields, sources} =
-      Messages.parts(channel)
+      parts
       |> Enum.map(fn part ->
         cond do
           own?(entry, part) -> {{part, entry[part]}, {part, :own}}
@@ -125,6 +140,9 @@ defmodule PhoenixKitWeb.Live.Settings.NotificationMessages do
     fields = Map.new(fields)
 
     socket
+    |> assign(:parts, parts)
+    |> assign(:variables, Messages.variables(channel))
+    |> assign(:limits, Map.new(parts, &{&1, Messages.limit(channel, &1)}))
     |> assign(:inherited, inherited)
     |> assign(:entry, entry)
     |> assign(:fields, fields)
@@ -339,9 +357,11 @@ defmodule PhoenixKitWeb.Live.Settings.NotificationMessages do
         overrides: overrides
       )
 
-    assign(socket, :preview, %{subject: content.subject, html: content.html, text: content.text})
+    socket
+    |> assign(:preview, %{subject: content.subject, html: content.html, text: content.text})
+    |> assign(:note, nil)
   rescue
-    _ -> assign(socket, :preview, nil)
+    _ -> socket |> assign(:preview, nil) |> assign(:note, nil)
   end
 
   defp assign_preview(%{assigns: %{channel: "telegram"}} = socket) do
@@ -358,10 +378,48 @@ defmodule PhoenixKitWeb.Live.Settings.NotificationMessages do
 
     text = Telegram.render_body(envelope, preview_overrides(socket), false)
 
-    assign(socket, :preview, %{text: text, button: values["action_label"]})
+    socket
+    |> assign(:preview, %{text: text, button: values["action_label"]})
+    |> assign(:note, nil)
   end
 
-  defp assign_preview(socket), do: assign(socket, :preview, nil)
+  # A channel a module contributes: its own plain-text preview and note, of
+  # the wording as the editor holds it (the defaults under what was typed).
+  defp assign_preview(%{assigns: %{channel: channel, locale: locale}} = socket) do
+    with module when not is_nil(module) <- Channels.get_shown(channel),
+         parts = Map.merge(socket.assigns.defaults, preview_overrides(socket)),
+         text when is_binary(text) <-
+           Channels.message_preview(module, parts, sample_envelope(locale), locale) do
+      socket
+      |> assign(:preview, %{text: text})
+      |> assign(:note, Channels.message_note(module, parts, locale))
+    else
+      _ -> socket |> assign(:preview, nil) |> assign(:note, nil)
+    end
+  end
+
+  # What a send hands a channel, with sample values.
+  defp sample_envelope(locale) do
+    values = sample_values(locale)
+
+    %{
+      recipient_uuid: nil,
+      type_key: nil,
+      notification_uuid: nil,
+      source_uuid: nil,
+      locale: locale,
+      content_locale: locale,
+      icon: "hero-bell",
+      visible: true,
+      title: values["title"],
+      text: values["text"],
+      quote: values["quote"],
+      url: values["url"],
+      action_label: values["action_label"],
+      reason: values["reason"],
+      reason_url: values["settings_url"]
+    }
+  end
 
   # One notice, in the editor's language, standing in for any type.
   defp sample_values(locale) do
@@ -424,14 +482,23 @@ defmodule PhoenixKitWeb.Live.Settings.NotificationMessages do
       Routes.path(@base_path) <>
         "?" <> URI.encode_query(%{"type" => type, "channel" => channel, "lang" => lang})
 
+  # The tabs: `{key, label}`, e-mail and Telegram first.
+  defp channel_options, do: for(key <- Messages.channels(), do: {key, channel_label(key)})
+
   defp channel_label("email"), do: gettext("Email")
   defp channel_label("telegram"), do: gettext("Telegram")
-  defp channel_label(other), do: other
+
+  defp channel_label(other) do
+    case Channels.get_shown(other) do
+      nil -> other
+      module -> Channels.label(module)
+    end
+  end
 
   defp part_label("subject"), do: gettext("Subject")
   defp part_label("markdown"), do: gettext("Body (Markdown)")
   defp part_label("text"), do: gettext("Text")
-  defp part_label(other), do: other
+  defp part_label(other), do: other |> String.replace("_", " ") |> String.capitalize()
 
   defp variable_help("subject"), do: gettext("the title, or the start of the line")
   defp variable_help("title"), do: gettext("the short title, when the module gives one")
@@ -488,14 +555,14 @@ defmodule PhoenixKitWeb.Live.Settings.NotificationMessages do
             <h2 class="text-lg font-semibold">{type_label(@types, @type)}</h2>
             <div role="tablist" class="tabs tabs-box tabs-sm">
               <.link
-                :for={channel <- Messages.channels()}
+                :for={{channel, label} <- @channels}
                 role="tab"
                 id={"notification-messages-channel-#{channel}"}
                 patch={messages_path(@type, channel, @locale)}
                 class={["tab", channel == @channel && "tab-active"]}
                 aria-selected={to_string(channel == @channel)}
               >
-                {channel_label(channel)}
+                {label}
               </.link>
             </div>
             <form id="notification-messages-lang" phx-change="select" class="ml-auto">
@@ -602,7 +669,7 @@ defmodule PhoenixKitWeb.Live.Settings.NotificationMessages do
             >
               <div class="card-body gap-3">
                 <input type="hidden" name="version" value={(@entry && @entry["version"]) || 0} />
-                <%= for part <- Messages.parts(@channel) do %>
+                <%= for part <- @parts do %>
                   <label class="form-control w-full" for={"notification-messages-#{part}"}>
                     <span class="label-text font-medium">{part_label(part)}</span>
                     <%= if part == "subject" do %>
@@ -611,7 +678,7 @@ defmodule PhoenixKitWeb.Live.Settings.NotificationMessages do
                         type="text"
                         name={"message[#{part}]"}
                         value={@fields[part]}
-                        maxlength="200"
+                        maxlength={@limits[part]}
                         class="input input-sm w-full"
                       />
                     <% else %>
@@ -619,6 +686,7 @@ defmodule PhoenixKitWeb.Live.Settings.NotificationMessages do
                         id={"notification-messages-#{part}"}
                         name={"message[#{part}]"}
                         rows="10"
+                        maxlength={!builtin?(@channel) && @limits[part]}
                         class="textarea textarea-sm w-full font-mono"
                       >{@fields[part]}</textarea>
                     <% end %>
@@ -632,18 +700,24 @@ defmodule PhoenixKitWeb.Live.Settings.NotificationMessages do
                 <div class="text-xs text-base-content/70">
                   <p class="font-medium mb-1">{gettext("Variables")}</p>
                   <ul id="notification-messages-variables" class="grid gap-0.5">
-                    <li :for={name <- Messages.variables(@channel)}>
+                    <li :for={name <- @variables}>
                       <code>{"{{#{name}}}"}</code> — {variable_help(name)}
                     </li>
                   </ul>
                   <p class="mt-2">
-                    <%= if @channel == "email" do %>
-                      {gettext(
-                        "Values are shown as written, never as Markdown. The site's logo and colours, the button and the setting line's link stay as they are."
-                      )}
-                    <% else %>
-                      {gettext("Plain text. The “Open” button under the message stays as it is.")}
+                    <%= cond do %>
+                      <% @channel == "email" -> %>
+                        {gettext(
+                          "Values are shown as written, never as Markdown. The site's logo and colours, the button and the setting line's link stay as they are."
+                        )}
+                      <% @channel == "telegram" -> %>
+                        {gettext("Plain text. The “Open” button under the message stays as it is.")}
+                      <% true -> %>
+                        {gettext("Plain text. Values are shown as written.")}
                     <% end %>
+                  </p>
+                  <p :if={@note} id="notification-messages-note" class="mt-2 font-medium">
+                    {@note}
                   </p>
                 </div>
 
@@ -691,6 +765,13 @@ defmodule PhoenixKitWeb.Live.Settings.NotificationMessages do
                       <summary class="cursor-pointer">{gettext("Text version")}</summary>
                       <pre id="notification-messages-preview-text" class="whitespace-pre-wrap">{@preview.text}</pre>
                     </details>
+                  <% !builtin?(@channel) -> %>
+                    <div class="rounded-box bg-base-200 p-3 max-w-md">
+                      <pre
+                        id="notification-messages-preview-text"
+                        class="whitespace-pre-wrap text-sm font-sans"
+                      >{@preview.text}</pre>
+                    </div>
                   <% true -> %>
                     <div class="rounded-box bg-base-200 p-3 max-w-md">
                       <pre

@@ -9,7 +9,11 @@ defmodule PhoenixKit.Notifications.Messages do
   Per notification type and channel, in one language at a time:
 
     * **email**: the `subject` (one line) and the body, as `markdown`;
-    * **telegram**: the `text` (plain).
+    * **telegram**: the `text` (plain);
+    * any other channel that describes its wording
+      (`PhoenixKit.Notifications.Channel.message_spec/0`): the parts, variables
+      and limits it names, and the defaults it gives
+      (`message_defaults/1`). A channel without a spec has no editable wording.
 
   The layout and branding (Settings → branding), the email's button and the
   Telegram button stay the renderer's: an edit can never remove the way to
@@ -63,6 +67,7 @@ defmodule PhoenixKit.Notifications.Messages do
 
   alias PhoenixKit.Activity
   alias PhoenixKit.Email.CoreTemplates
+  alias PhoenixKit.Notifications.Channels
   alias PhoenixKit.Notifications.Types
   alias PhoenixKit.RepoHelper
   alias PhoenixKit.Settings
@@ -75,9 +80,14 @@ defmodule PhoenixKit.Notifications.Messages do
   @prefix "notification_message:"
   @all "*"
 
+  # E-mail and Telegram are core's own and keep their tables; any other shown
+  # channel describes itself (`Channels.message_spec/1`).
   @parts %{"email" => ~w(subject markdown), "telegram" => ~w(text)}
 
-  @limits %{"subject" => 200, "markdown" => 10_000, "text" => 3_500}
+  @limits %{
+    "email" => %{"subject" => 200, "markdown" => 10_000},
+    "telegram" => %{"text" => 3_500}
+  }
 
   @variables %{
     "email" =>
@@ -85,17 +95,65 @@ defmodule PhoenixKit.Notifications.Messages do
     "telegram" => ~w(title text quote url reason settings_url)
   }
 
-  @doc "The channels whose wording can be changed."
+  @doc """
+  The channels whose wording can be changed: e-mail and Telegram, then every
+  other shown channel with a `message_spec/0`, in the channels' order.
+  """
   @spec channels() :: [String.t()]
-  def channels, do: Map.keys(@parts) |> Enum.sort()
+  def channels do
+    external =
+      for channel <- Channels.shown(),
+          key = channel.key(),
+          not is_map_key(@parts, key),
+          Channels.message_spec(channel) != nil,
+          do: key
+
+    (Map.keys(@parts) |> Enum.sort()) ++ external
+  end
 
   @doc "The parts of a channel's message an operator writes."
   @spec parts(String.t()) :: [String.t()]
-  def parts(channel), do: Map.get(@parts, channel, [])
+  def parts(channel), do: field(@parts, channel, :parts, [])
 
   @doc "The variables a channel's message offers, in the order the editor lists them."
   @spec variables(String.t()) :: [String.t()]
-  def variables(channel), do: Map.get(@variables, channel, [])
+  def variables(channel), do: field(@variables, channel, :variables, [])
+
+  @doc """
+  The longest a part of a channel's message may be, in characters; nil for a
+  part the channel does not have. Limits are per channel: Telegram's `text` and
+  another channel's `text` are not the same limit.
+  """
+  @spec limit(String.t(), String.t()) :: pos_integer() | nil
+  def limit(channel, part), do: field(@limits, channel, :limits, %{})[part]
+
+  # What e-mail and Telegram have in `table`, or what the channel's own spec
+  # says in `key`, or `default`.
+  defp field(table, channel, key, default) do
+    case table do
+      %{^channel => value} ->
+        value
+
+      _ ->
+        case shown_spec(channel) do
+          {_module, spec} -> Map.fetch!(spec, key)
+          nil -> default
+        end
+    end
+  end
+
+  # `{module, spec}` of a shown channel that is not e-mail or Telegram and
+  # describes its wording, or nil.
+  defp shown_spec(channel) when is_binary(channel) and not is_map_key(@parts, channel) do
+    with module when not is_nil(module) <- Channels.get_shown(channel),
+         %{} = spec <- Channels.message_spec(module) do
+      {module, spec}
+    else
+      _ -> nil
+    end
+  end
+
+  defp shown_spec(_channel), do: nil
 
   @doc "The key standing for every notification type."
   def all_types, do: @all
@@ -118,23 +176,49 @@ defmodule PhoenixKit.Notifications.Messages do
   end
 
   def default_parts("telegram", _locale), do: %{"text" => telegram_default()}
-  def default_parts(_channel, _locale), do: %{}
+
+  def default_parts(channel, locale), do: spec_defaults(shown_spec(channel), locale)
+
+  defp spec_defaults({module, %{parts: parts}}, locale),
+    do: module |> Channels.message_defaults(locale) |> Map.take(parts)
+
+  defp spec_defaults(nil, _locale), do: %{}
 
   @doc "A hash of the default a wording is written against."
   @spec default_hash(String.t(), String.t() | nil) :: String.t()
   def default_hash(channel, locale) do
-    # The labels the default puts in ("Open", "Change") are translated, so
-    # a changed translation is a changed default too (codex, 2026-11-20).
-    labels = RecipientLocale.in_locale(locale, fn -> [gettext("Open"), gettext("Change")] end)
+    # The channel's spec is resolved once for the whole hash.
+    spec = shown_spec(channel)
 
-    channel
-    |> default_parts(locale)
-    |> Map.put("labels", labels)
+    parts =
+      if is_map_key(@parts, channel),
+        do: default_parts(channel, locale),
+        else: spec_defaults(spec, locale)
+
+    parts
+    |> with_labels(spec, locale)
     |> Enum.sort()
     |> :erlang.term_to_binary()
     |> then(&:crypto.hash(:sha256, &1))
     |> Base.encode16(case: :lower)
     |> binary_part(0, 16)
+  end
+
+  # The labels the default puts in ("Open", "Change") are translated, so
+  # a changed translation is a changed default too (codex, 2026-11-20). A
+  # channel that gives its own defaults carries its own translations.
+  #
+  # Which of the two a module's channel gets follows whether its spec can be
+  # read now: while its module is disabled or `message_spec/0` fails, the
+  # labels are added and the hash differs, so a wording saved against the
+  # channel's own defaults shows "the default changed" once the spec is back.
+  defp with_labels(parts, spec, locale) do
+    if spec do
+      parts
+    else
+      labels = RecipientLocale.in_locale(locale, fn -> [gettext("Open"), gettext("Change")] end)
+      Map.put(parts, "labels", labels)
+    end
   end
 
   # ── Reading ───────────────────────────────────────────────────────────
@@ -346,8 +430,11 @@ defmodule PhoenixKit.Notifications.Messages do
 
   defp known_type(_), do: {:error, :unknown_type}
 
-  defp known_channel(channel),
-    do: if(Map.has_key?(@parts, channel), do: :ok, else: {:error, :unknown_channel})
+  defp known_channel(channel) do
+    if is_map_key(@parts, channel) or shown_spec(channel) != nil,
+      do: :ok,
+      else: {:error, :unknown_channel}
+  end
 
   defp good_locale(locale) when is_binary(locale) do
     if Regex.match?(~r/\A[a-z]{2,3}(?:[-_][A-Za-z0-9]{2,8})*\z/, locale),
@@ -376,23 +463,26 @@ defmodule PhoenixKit.Notifications.Messages do
   defp to_int(_), do: -1
 
   defp clean_parts(channel, parts) do
+    # One resolution of the channel for the whole check: its parts, limits and
+    # variables always belong together.
+    %{parts: part_names, variables: known, limits: limits} = snapshot(channel)
+
     cleaned =
-      for part <- parts(channel), into: %{} do
-        value = parts[part] || parts[String.to_existing_atom(part)]
-        {part, clean_value(part, value)}
+      for part <- part_names, into: %{} do
+        {part, clean_value(part, parts[part] || parts[existing_atom(part)])}
       end
 
     cond do
       Enum.all?(cleaned, fn {_k, v} -> v == "" end) ->
         {:error, :empty}
 
-      (too_long = Enum.find(cleaned, &too_long?/1)) != nil ->
+      (too_long = Enum.find(cleaned, &too_long?(limits, &1))) != nil ->
         {:error, {:too_long, elem(too_long, 0)}}
 
       Enum.any?(cleaned, fn {_k, v} -> String.contains?(v, "{{{") end) ->
         {:error, :raw_html}
 
-      (unknown = unknown_variables(channel, cleaned)) != [] ->
+      (unknown = unknown_in(known, cleaned)) != [] ->
         {:error, {:unknown_variables, unknown}}
 
       true ->
@@ -408,16 +498,39 @@ defmodule PhoenixKit.Notifications.Messages do
 
   defp clean_value(_part, _value), do: ""
 
-  defp too_long?({part, value}), do: String.length(value) > Map.fetch!(@limits, part)
+  # A part with no limit is refused: the check fails closed.
+  defp too_long?(limits, {part, value}) do
+    limit = limits[part]
+    is_nil(limit) or String.length(value) > limit
+  end
+
+  defp snapshot(channel) when is_map_key(@parts, channel),
+    do: %{parts: @parts[channel], variables: @variables[channel], limits: @limits[channel]}
+
+  defp snapshot(channel) do
+    case shown_spec(channel) do
+      {_module, spec} -> spec
+      nil -> %{parts: [], variables: [], limits: %{}}
+    end
+  end
+
+  # A part's atom key, when the atom exists: a part name from a channel's spec
+  # is not made into an atom.
+  defp existing_atom(part) do
+    String.to_existing_atom(part)
+  rescue
+    ArgumentError -> nil
+  end
 
   @doc "The `{{names}}` a text uses that the channel does not offer."
   @spec unknown_variables(String.t(), map() | String.t()) :: [String.t()]
   def unknown_variables(channel, text) when is_binary(text),
     do: unknown_variables(channel, %{"x" => text})
 
-  def unknown_variables(channel, parts) when is_map(parts) do
-    known = variables(channel)
+  def unknown_variables(channel, parts) when is_map(parts),
+    do: unknown_in(variables(channel), parts)
 
+  defp unknown_in(known, parts) do
     parts
     |> Map.values()
     |> Enum.flat_map(&Regex.scan(~r/\{\{\s*([^{}\s]+)\s*\}\}/, &1, capture: :all_but_first))

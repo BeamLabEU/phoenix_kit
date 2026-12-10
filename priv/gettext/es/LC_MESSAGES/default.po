@@ -28985,7 +28985,12 @@ msgstr "Texto propio en: %{languages}. Los demás usan el predeterminado."
 msgid "Plain text. The “Open” button under the message stays as it is."
 msgstr "Texto sin formato. El botón «Abrir» bajo el mensaje se mantiene."
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:670
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:716
+#, elixir-autogen, elixir-format
+msgid "Plain text. Values are shown as written."
+msgstr "Texto sin formato. Los valores se muestran tal cual."
+
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:666
 #, elixir-autogen, elixir-format
 msgid "Preview, with sample values"
 msgstr "Vista previa, con valores de ejemplo"
@@ -29020,7 +29025,12 @@ msgstr "El predeterminado actual"
 msgid "The wording of notification emails and Telegram messages, in each language"
 msgstr "El texto de los correos de notificación y los mensajes de Telegram, en cada idioma"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:298
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:86
+#, elixir-autogen, elixir-format
+msgid "The wording of notification messages, in each language"
+msgstr "El texto de los mensajes de notificación, en cada idioma"
+
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:294
 #, elixir-autogen, elixir-format
 msgid "Three braces insert raw HTML; use two: {{text}}."
 msgstr "Tres llaves insertan HTML sin escapar; usa dos: {{text}}."

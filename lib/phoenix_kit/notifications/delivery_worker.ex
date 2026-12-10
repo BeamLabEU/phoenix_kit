@@ -15,6 +15,11 @@ defmodule PhoenixKit.Notifications.DeliveryWorker do
         # or
         "notification_uuid" => "<uuid>"}  # standalone (renders from the row)
 
+  `build/1` also stamps the source's uuid on the job as `"source_uuid"`; the
+  envelope handed to the channel carries it as `source_uuid` (a job queued
+  without it falls back to the `activity_uuid` / `notification_uuid` arg), so a
+  channel can deduplicate a delivery that is retried.
+
   ## Retry / failure policy
 
   The channel returns a permanent/transient verdict:
@@ -81,7 +86,7 @@ defmodule PhoenixKit.Notifications.DeliveryWorker do
       locale = RecipientLocale.for_rendering(user)
 
       RecipientLocale.in_locale(locale, fn ->
-        envelope = build_envelope(notification, user, recipient, type_key, locale)
+        envelope = build_envelope(notification, user, recipient, type_key, locale, args)
         handle(channel.deliver(envelope, config), user, channel_key)
       end)
     else
@@ -183,7 +188,7 @@ defmodule PhoenixKit.Notifications.DeliveryWorker do
 
   defp load_source(_), do: :error
 
-  defp build_envelope(notification, user, recipient, type_key, locale) do
+  defp build_envelope(notification, user, recipient, type_key, locale, args) do
     rendered = Render.render(notification, locale)
     why = Render.reason(notification, user, locale)
     # Asked when the job runs: a reader who lost access since gets the line
@@ -196,6 +201,7 @@ defmodule PhoenixKit.Notifications.DeliveryWorker do
       recipient_uuid: recipient,
       type_key: type_key,
       notification_uuid: Map.get(notification, :uuid),
+      source_uuid: source_uuid(args),
       locale: RecipientLocale.base(user),
       content_locale: locale,
       icon: rendered.icon,
@@ -209,6 +215,11 @@ defmodule PhoenixKit.Notifications.DeliveryWorker do
       visible: visible
     }
   end
+
+  # The uuid `build/1` stamped on the job: the activity's, or the standalone
+  # notification's.
+  defp source_uuid(args),
+    do: args["source_uuid"] || args["activity_uuid"] || args["notification_uuid"]
 
   # The quote's writer as the reader sees them: their display name, else the
   # name the module stored.

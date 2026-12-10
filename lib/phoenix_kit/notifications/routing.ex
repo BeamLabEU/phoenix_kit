@@ -8,7 +8,8 @@ defmodule PhoenixKit.Notifications.Routing do
   hasn't explicitly opted a channel into, is NOT delivered externally. A channel
   is a target only when, for that specific type, the user has it `enabled`, has
   opted the type in (`types[type_key] == true`), and the channel reports
-  `configured?/2`.
+  `configured?/2` (`Channels.target?/3`: a module's channel that fails when
+  asked stays a target, and the delivery job asks it again).
   """
 
   alias PhoenixKit.Notifications.ChannelConfig
@@ -44,7 +45,7 @@ defmodule PhoenixKit.Notifications.Routing do
         config = Map.get(configs, channel.key(), %{}),
         ChannelConfig.enabled?(config),
         ChannelConfig.type_enabled?(config, type_key),
-        channel.configured?(user_uuid(user), config) do
+        Channels.target?(channel, user_uuid(user), config) do
       {channel, config}
     end
   end

@@ -45,6 +45,12 @@ defmodule PhoenixKit.Notifications.Channel do
   `:url` is absolute (or `nil`). `:title` is set for channels that have a
   subject line (email); text-only channels ignore it. `:type_key` /
   `:notification_uuid` are for logging/idempotency, not display.
+  `:source_uuid` is the channel's idempotency key: the uuid of the activity or
+  notification the delivery job was made for, and for a digest a key derived
+  from the recipient, the type, the cadence and the start of the cadence
+  window the digest job was inserted in (the same on every retry of that job,
+  however late it runs). `:notification_uuid` is nil for an
+  activity-driven or digest envelope; `:source_uuid` is not.
   `:reason` is the line that sent it ("You get this because “Projects ›
   Comments” is on.") and `:reason_url` the absolute link where the
   recipient changes it — both optional (nil when no line owns the
@@ -60,6 +66,7 @@ defmodule PhoenixKit.Notifications.Channel do
           optional(:reason) => String.t() | nil,
           optional(:quote) => String.t() | nil,
           optional(:reason_url) => String.t() | nil,
+          optional(:source_uuid) => String.t() | nil,
           recipient_uuid: String.t(),
           type_key: String.t() | nil,
           notification_uuid: String.t() | nil,
@@ -98,6 +105,12 @@ defmodule PhoenixKit.Notifications.Channel do
   Whether `user_uuid` is fully set up to receive on this channel with `config`
   (e.g. a connection is selected AND a chat_id has been linked). The router
   checks this before enqueuing a delivery.
+
+  Keep it from raising: a raise here fails every delivery job for the channel
+  (the worker asks again, so Oban retries it up to the worker's
+  `max_attempts` — 5 — before discarding it), costing `max_attempts` failed
+  jobs per delivery. Answer `false` when the user is not set up, or cannot be
+  told.
   """
   @callback configured?(user_uuid :: String.t(), config()) :: boolean()
 
@@ -106,6 +119,11 @@ defmodule PhoenixKit.Notifications.Channel do
   worker (async), so a blocking network call here is fine. MUST resolve any
   credential owner-scoped to `envelope.recipient_uuid` — never trust an owner
   stored in `config`.
+
+  Only `{:error, {:permanent, _}}` stops the channel for the user (it is
+  soft-disabled in their config). A transient error and a raise are retried,
+  and a channel that fails every time is not switched off: it keeps costing
+  failed jobs.
   """
   @callback deliver(envelope(), config()) :: result()
 
@@ -125,5 +143,72 @@ defmodule PhoenixKit.Notifications.Channel do
   """
   @callback connect_path() :: String.t() | nil
 
-  @optional_callbacks [validate_config: 1, connect_path: 0]
+  @typedoc """
+  What a channel lets an operator write (Settings → Notifications → Messages).
+
+  `parts` are the editable pieces of the message (lower-case names made of
+  letters, digits and `_`), `variables` the `{{names}}` the wording may use, and
+  `limits` the longest each part may be, in characters.
+  """
+  @type message_spec :: %{
+          parts: [String.t()],
+          variables: [String.t()],
+          limits: %{optional(String.t()) => pos_integer()}
+        }
+
+  @doc """
+  The parts an operator may write for this channel's message, the variables
+  offered and the longest each part may be. Optional — a channel without it
+  has no editable wording and no tab on the Messages page. A spec that does not
+  have this shape counts as none.
+  """
+  @callback message_spec() :: message_spec()
+
+  @doc """
+  The wording the editor starts from in `locale`, as `%{part => template}`,
+  when nothing was saved. Optional.
+  """
+  @callback message_defaults(locale :: String.t() | nil) :: %{optional(String.t()) => String.t()}
+
+  @doc """
+  A plain-text preview of the message built from `parts` (`%{part => template}`,
+  what the operator has typed over the defaults) and a sample envelope.
+  Optional.
+
+  It runs in the Messages page's own process on every change the operator
+  makes, so it must be fast and free of side effects (no network, no writes).
+  `parts` is untrusted text typed in the browser and may be longer than the
+  limits: the limits are enforced when a wording is saved, not here. The
+  sample envelope is a stand-in for a real send: its `recipient_uuid` and
+  `type_key` are `nil` (and so are its `notification_uuid` and `source_uuid`),
+  the rest carries sample values.
+  """
+  @callback message_preview(
+              parts :: %{optional(String.t()) => String.t()},
+              sample_envelope :: map(),
+              locale :: String.t() | nil
+            ) :: String.t()
+
+  @doc """
+  One line shown under the editor (an SMS channel: how many characters and
+  segments), recomputed as the operator types; nil for none. Optional.
+
+  Like `c:message_preview/3` it runs in the page's process on every change,
+  so it must be fast and free of side effects, and `parts` is untrusted text
+  that may be longer than the limits.
+  """
+  @callback message_note(
+              parts :: %{optional(String.t()) => String.t()},
+              locale :: String.t() | nil
+            ) ::
+              String.t() | nil
+
+  @optional_callbacks [
+    validate_config: 1,
+    connect_path: 0,
+    message_spec: 0,
+    message_defaults: 1,
+    message_preview: 3,
+    message_note: 2
+  ]
 end
