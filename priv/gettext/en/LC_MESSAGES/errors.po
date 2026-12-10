@@ -194,27 +194,27 @@ msgstr ""
 msgid "must start with a letter and contain only letters, numbers, and underscores"
 msgstr ""
 
-#: lib/phoenix_kit/users/auth.ex:536
+#: lib/phoenix_kit/users/auth.ex:537
 #, elixir-autogen, elixir-format
 msgid "This email domain cannot receive mail. Please check the address."
 msgstr ""
 
-#: lib/phoenix_kit/users/auth.ex:547
+#: lib/phoenix_kit/users/auth.ex:548
 #, elixir-autogen, elixir-format
 msgid "Too many registration attempts. Please try again later."
 msgstr ""
 
-#: lib/phoenix_kit/users/auth.ex:2417
+#: lib/phoenix_kit/users/auth.ex:2418
 #, elixir-autogen, elixir-format
 msgid "The API keys and connections of this account could not be ended, so the password was not changed. Please try again."
 msgstr ""
 
-#: lib/phoenix_kit/users/auth.ex:715
+#: lib/phoenix_kit/users/auth.ex:716
 #, elixir-autogen, elixir-format
 msgid "Registration could not be completed. Please try again."
 msgstr ""
 
-#: lib/phoenix_kit/users/auth.ex:555
+#: lib/phoenix_kit/users/auth.ex:556
 #, elixir-autogen, elixir-format
 msgid "This site has no owner yet, so sign-up is closed. Its operator creates the owner with the setup link printed in the server log, or with mix phoenix_kit.create_owner."
 msgstr ""

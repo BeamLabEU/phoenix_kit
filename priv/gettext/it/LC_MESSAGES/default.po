@@ -131,7 +131,7 @@ msgstr "Crea un nuovo account"
 #: lib/phoenix_kit/notifications/channels/email.ex:43
 #: lib/phoenix_kit_web/components/core/dashboard_overview.ex:200
 #: lib/phoenix_kit_web/live/components/library_settings.ex:2646
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:427
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:488
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:233
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:708
 #: lib/phoenix_kit_web/live/users/users.html.heex:328
@@ -498,7 +498,7 @@ msgstr "Informazioni sui permessi"
 msgid "Accept All"
 msgstr "Accetta tutti"
 
-#: lib/phoenix_kit/integrations/integrations.ex:1477
+#: lib/phoenix_kit/integrations/integrations.ex:1503
 #: lib/phoenix_kit/integrations/validators.ex:899
 #: lib/phoenix_kit_web/components/core/ses_region_check.ex:185
 #: lib/phoenix_kit_web/live/activity/index.ex:72
@@ -717,7 +717,7 @@ msgstr "Elenco puntato"
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1454
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1707
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:170
-#: lib/phoenix_kit_web/live/notifications/settings.ex:581
+#: lib/phoenix_kit_web/live/notifications/settings.ex:580
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1005
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1124
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1228
@@ -855,7 +855,7 @@ msgid "Confirm"
 msgstr "Conferma"
 
 #: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:794
-#: lib/phoenix_kit_web/live/settings/integrations.ex:64
+#: lib/phoenix_kit_web/live/settings/integrations.ex:66
 #: lib/phoenix_kit_web/live/users/user_details.ex:180
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:478
 #, elixir-autogen, elixir-format
@@ -1165,7 +1165,7 @@ msgstr "Inserisci il nome del ruolo (es. Manager, Editor)"
 #: lib/phoenix_kit_web/components/core/modal.ex:680
 #: lib/phoenix_kit_web/live/settings/email_sending.ex:497
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:82
-#: lib/phoenix_kit_web/live/settings/integrations.ex:295
+#: lib/phoenix_kit_web/live/settings/integrations.ex:340
 #, elixir-autogen, elixir-format
 msgid "Error"
 msgstr "Errore"
@@ -1231,7 +1231,7 @@ msgid "Failed to save frameworks"
 msgstr "Impossibile salvare i framework"
 
 #: lib/phoenix_kit_web/legal_gettext_manifest.ex:69
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:269
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:287
 #, elixir-autogen, elixir-format
 msgid "Failed to save settings"
 msgstr "Impossibile salvare le impostazioni"
@@ -1261,8 +1261,8 @@ msgstr "Moduli funzionali"
 #: lib/modules/storage/web/library_page.html.heex:166
 #: lib/modules/storage/web/settings.html.heex:124
 #: lib/modules/storage/web/settings.html.heex:149
-#: lib/phoenix_kit/users/auth.ex:4021
-#: lib/phoenix_kit_web/components/core/preview_card.ex:284
+#: lib/phoenix_kit/users/auth.ex:4022
+#: lib/phoenix_kit_web/components/core/preview_card.ex:294
 #: lib/phoenix_kit_web/live/users/libraries.html.heex:104
 #, elixir-autogen, elixir-format
 msgid "Files"
@@ -1526,14 +1526,14 @@ msgstr "Noindex/nofollow attivato. I motori di ricerca non indicizzeranno questo
 msgid "Not authenticated"
 msgstr "Non autenticato"
 
-#: lib/phoenix_kit/integrations/integrations.ex:1151
-#: lib/phoenix_kit/integrations/integrations.ex:1158
-#: lib/phoenix_kit/integrations/integrations.ex:1555
-#: lib/phoenix_kit/integrations/integrations.ex:1559
+#: lib/phoenix_kit/integrations/integrations.ex:1177
+#: lib/phoenix_kit/integrations/integrations.ex:1184
+#: lib/phoenix_kit/integrations/integrations.ex:1581
+#: lib/phoenix_kit/integrations/integrations.ex:1585
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:36
 #: lib/phoenix_kit_web/live/settings/email_sending.ex:498
 #: lib/phoenix_kit_web/live/settings/email_sending.html.heex:254
-#: lib/phoenix_kit_web/live/settings/integrations.ex:296
+#: lib/phoenix_kit_web/live/settings/integrations.ex:341
 #: lib/phoenix_kit_web/live/settings/organization.html.heex:602
 #, elixir-autogen, elixir-format
 msgid "Not configured"
@@ -1585,9 +1585,9 @@ msgstr "Solo il proprietario può modificare i permessi di amministratore"
 #: lib/phoenix_kit/email/core_templates.ex:246
 #: lib/phoenix_kit/notifications/channels/email.ex:140
 #: lib/phoenix_kit/notifications/channels/telegram.ex:215
-#: lib/phoenix_kit/notifications/messages.ex:128
-#: lib/phoenix_kit_web/components/core/preview_card.ex:305
-#: lib/phoenix_kit_web/components/core/preview_card.ex:339
+#: lib/phoenix_kit/notifications/messages.ex:219
+#: lib/phoenix_kit_web/components/core/preview_card.ex:315
+#: lib/phoenix_kit_web/components/core/preview_card.ex:349
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1414
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1518
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1589
@@ -1941,13 +1941,14 @@ msgstr "SWIFT/BIC"
 #: lib/phoenix_kit_web/live/components/push_notifications_card.ex:271
 #: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:437
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1673
-#: lib/phoenix_kit_web/live/notifications/settings.ex:583
+#: lib/phoenix_kit_web/live/notifications/settings.ex:582
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1127
 #: lib/phoenix_kit_web/live/settings/crawlers.html.heex:256
 #: lib/phoenix_kit_web/live/settings/crawlers.html.heex:306
-#: lib/phoenix_kit_web/live/settings/integrations.html.heex:356
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:591
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:662
+#: lib/phoenix_kit_web/live/settings/integrations.html.heex:365
+#: lib/phoenix_kit_web/live/settings/integrations.html.heex:419
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:658
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:736
 #: lib/phoenix_kit_web/live/settings/website_access.html.heex:143
 #: lib/phoenix_kit_web/live/settings/website_access.html.heex:316
 #: lib/phoenix_kit_web/live/settings/website_access.html.heex:375
@@ -1985,7 +1986,7 @@ msgstr "Salva preferenze"
 #: lib/phoenix_kit_web/components/core/save_button.ex:64
 #: lib/phoenix_kit_web/components/media_canvas_viewer.html.heex:886
 #: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:494
-#: lib/phoenix_kit_web/live/notifications/settings.ex:301
+#: lib/phoenix_kit_web/live/notifications/settings.ex:297
 #: lib/phoenix_kit_web/live/settings/integration_form.ex:870
 #, elixir-autogen, elixir-format
 msgid "Saved"
@@ -2038,8 +2039,8 @@ msgstr "Seleziona a quali sezioni e moduli può accedere questo ruolo. Puoi conc
 #: lib/phoenix_kit_web/live/settings/email_preview.ex:48
 #: lib/phoenix_kit_web/live/settings/email_sending.ex:73
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:6
-#: lib/phoenix_kit_web/live/settings/integrations.ex:42
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:59
+#: lib/phoenix_kit_web/live/settings/integrations.ex:43
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:64
 #: lib/phoenix_kit_web/live/settings/organization.ex:51
 #: lib/phoenix_kit_web/live/settings/overview.ex:34
 #: lib/phoenix_kit_web/live/settings/sections.ex:356
@@ -3619,7 +3620,7 @@ msgstr "Il tuo secret client OAuth Google"
 
 #: lib/phoenix_kit_web/live/settings/authorization.html.heex:605
 #: lib/phoenix_kit_web/live/settings/authorization.html.heex:708
-#: lib/phoenix_kit_web/live/settings/integrations.ex:271
+#: lib/phoenix_kit_web/live/settings/integrations.ex:316
 #, elixir-autogen, elixir-format
 msgid "and"
 msgstr "e"
@@ -4014,7 +4015,7 @@ msgstr "Collega account"
 msgid "Connect and authorize"
 msgstr "Collega e autorizza"
 
-#: lib/phoenix_kit_web/live/settings/integrations.ex:40
+#: lib/phoenix_kit_web/live/settings/integrations.ex:41
 #, elixir-autogen, elixir-format
 msgid "Connect external services for use across modules"
 msgstr "Collega servizi esterni per usarli in tutti i moduli"
@@ -4030,7 +4031,7 @@ msgstr "Collega servizi esterni per usarli in tutti i moduli"
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:77
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:131
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:421
-#: lib/phoenix_kit_web/live/settings/integrations.ex:292
+#: lib/phoenix_kit_web/live/settings/integrations.ex:337
 #: lib/phoenix_kit_web/live/users/live_sessions.html.heex:111
 #: lib/phoenix_kit_web/live/users/live_sessions.html.heex:191
 #: lib/phoenix_kit_web/oauth/pages.ex:269
@@ -4058,7 +4059,7 @@ msgstr "Connessione non riuscita"
 
 #: lib/phoenix_kit_web/live/integrations/my_integrations.ex:88
 #: lib/phoenix_kit_web/live/settings/integration_form.ex:520
-#: lib/phoenix_kit_web/live/settings/integrations.ex:110
+#: lib/phoenix_kit_web/live/settings/integrations.ex:135
 #, elixir-autogen, elixir-format
 msgid "Connection removed"
 msgstr "Connessione rimossa"
@@ -4067,8 +4068,8 @@ msgstr "Connessione rimossa"
 #: lib/phoenix_kit_web/live/settings/integration_form.ex:589
 #: lib/phoenix_kit_web/live/settings/integration_form.ex:762
 #: lib/phoenix_kit_web/live/settings/integration_form.ex:771
-#: lib/phoenix_kit_web/live/settings/integrations.ex:576
-#: lib/phoenix_kit_web/live/settings/integrations.ex:577
+#: lib/phoenix_kit_web/live/settings/integrations.ex:621
+#: lib/phoenix_kit_web/live/settings/integrations.ex:622
 #, elixir-autogen, elixir-format
 msgid "Connection verified"
 msgstr "Connessione verificata"
@@ -4084,7 +4085,7 @@ msgstr "Copia l'**ID client** e il **secret client** nel modulo qui sopra"
 msgid "Copy the key and paste it into the form above"
 msgstr "Copia la chiave e incollala nel modulo qui sopra"
 
-#: lib/phoenix_kit/integrations/integrations.ex:1479
+#: lib/phoenix_kit/integrations/integrations.ex:1505
 #: lib/phoenix_kit/integrations/probe.ex:134
 #, elixir-autogen, elixir-format
 msgid "Could not reach the service"
@@ -4166,7 +4167,7 @@ msgid "Disconnect?"
 msgstr "Disconnettere?"
 
 #: lib/phoenix_kit_web/live/integrations/my_integrations.ex:72
-#: lib/phoenix_kit_web/live/settings/integrations.ex:78
+#: lib/phoenix_kit_web/live/settings/integrations.ex:80
 #, elixir-autogen, elixir-format
 msgid "Disconnected"
 msgstr "Disconnesso"
@@ -4382,13 +4383,13 @@ msgstr "Integrazione eliminata"
 #: lib/phoenix_kit_web/components/profile_settings_tabs.ex:353
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1940
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:10
-#: lib/phoenix_kit_web/live/settings/integrations.ex:37
+#: lib/phoenix_kit_web/live/settings/integrations.ex:38
 #: lib/phoenix_kit_web/live/users/permissions_matrix.html.heex:86
 #, elixir-autogen, elixir-format
 msgid "Integrations"
 msgstr "Integrazioni"
 
-#: lib/phoenix_kit/integrations/integrations.ex:1476
+#: lib/phoenix_kit/integrations/integrations.ex:1502
 #: lib/phoenix_kit/integrations/validators.ex:210
 #: lib/phoenix_kit/integrations/validators.ex:396
 #: lib/phoenix_kit/integrations/validators.ex:430
@@ -4697,13 +4698,13 @@ msgstr "Vai alla sezione OAuth usando la barra di ricerca o il menu hamburger: c
 msgid "No Media Buckets Configured"
 msgstr "Nessun bucket multimediale configurato"
 
-#: lib/phoenix_kit/integrations/integrations.ex:1334
+#: lib/phoenix_kit/integrations/integrations.ex:1360
 #, elixir-autogen, elixir-format
 msgid "No access token"
 msgstr "Nessun token di accesso"
 
-#: lib/phoenix_kit/integrations/integrations.ex:1316
-#: lib/phoenix_kit/integrations/integrations.ex:1375
+#: lib/phoenix_kit/integrations/integrations.ex:1342
+#: lib/phoenix_kit/integrations/integrations.ex:1401
 #: lib/phoenix_kit/integrations/validators.ex:175
 #: lib/phoenix_kit/integrations/validators.ex:822
 #: lib/phoenix_kit/integrations/validators.ex:1041
@@ -4744,7 +4745,7 @@ msgstr "Nessun invito in attesa"
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:362
 #: lib/phoenix_kit_web/live/settings/email_sending.ex:496
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:84
-#: lib/phoenix_kit_web/live/settings/integrations.ex:294
+#: lib/phoenix_kit_web/live/settings/integrations.ex:339
 #, elixir-autogen, elixir-format
 msgid "Not connected"
 msgstr "Non collegato"
@@ -4754,7 +4755,7 @@ msgstr "Non collegato"
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:358
 #: lib/phoenix_kit_web/live/settings/email_sending.ex:495
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:80
-#: lib/phoenix_kit_web/live/settings/integrations.ex:293
+#: lib/phoenix_kit_web/live/settings/integrations.ex:338
 #, elixir-autogen, elixir-format
 msgid "Not tested"
 msgstr "Non testato"
@@ -4945,7 +4946,7 @@ msgstr "Seleziona un utente da aggiungere…"
 msgid "Service"
 msgstr "Servizio"
 
-#: lib/phoenix_kit/integrations/integrations.ex:1478
+#: lib/phoenix_kit/integrations/integrations.ex:1504
 #, elixir-autogen, elixir-format
 msgid "Service error %{status}"
 msgstr "Errore del servizio %{status}"
@@ -5010,7 +5011,7 @@ msgstr "Verifica la connessione"
 
 #: lib/phoenix_kit_web/live/settings/integration_form.ex:608
 #: lib/phoenix_kit_web/live/settings/integration_form.ex:788
-#: lib/phoenix_kit_web/live/settings/integrations.ex:572
+#: lib/phoenix_kit_web/live/settings/integrations.ex:617
 #, elixir-autogen, elixir-format
 msgid "Test failed"
 msgstr "Test non riuscito"
@@ -5032,7 +5033,7 @@ msgstr "Test in corso…"
 msgid "The selected integration no longer exists. Please choose a different one."
 msgstr "L'integrazione selezionata non esiste più. Scegline un'altra."
 
-#: lib/phoenix_kit_web/live/settings/integrations.ex:217
+#: lib/phoenix_kit_web/live/settings/integrations.ex:262
 #, elixir-autogen, elixir-format
 msgid "This integration may be in use by other parts of the system. Remove it permanently?"
 msgstr "Questa integrazione potrebbe essere in uso da altre parti del sistema. Rimuoverla definitivamente?"
@@ -5057,9 +5058,9 @@ msgstr "File totali"
 msgid "Under **Authorized redirect URIs**, add: `{redirect_uri}`"
 msgstr "In **URI di reindirizzamento autorizzati**, aggiungi: `{redirect_uri}`"
 
-#: lib/phoenix_kit/integrations/integrations.ex:1150
-#: lib/phoenix_kit/integrations/integrations.ex:1270
-#: lib/phoenix_kit/integrations/integrations.ex:1550
+#: lib/phoenix_kit/integrations/integrations.ex:1176
+#: lib/phoenix_kit/integrations/integrations.ex:1296
+#: lib/phoenix_kit/integrations/integrations.ex:1576
 #, elixir-autogen, elixir-format
 msgid "Unknown provider"
 msgstr "Provider sconosciuto"
@@ -5069,9 +5070,9 @@ msgstr "Provider sconosciuto"
 msgid "Use the dropdown above to add members"
 msgstr "Usa il menu a tendina qui sopra per aggiungere membri"
 
-#: lib/phoenix_kit/integrations/integrations.ex:1239
-#: lib/phoenix_kit/integrations/integrations.ex:1283
-#: lib/phoenix_kit/integrations/integrations.ex:1432
+#: lib/phoenix_kit/integrations/integrations.ex:1265
+#: lib/phoenix_kit/integrations/integrations.ex:1309
+#: lib/phoenix_kit/integrations/integrations.ex:1458
 #, elixir-autogen, elixir-format
 msgid "Validation failed unexpectedly"
 msgstr "La convalida è fallita in modo inatteso"
@@ -5532,7 +5533,7 @@ msgstr "Contenuto salvato"
 
 #: lib/phoenix_kit/notifications/types.ex:336
 #: lib/phoenix_kit/notifications/types.ex:360
-#: lib/phoenix_kit/users/auth.ex:4008
+#: lib/phoenix_kit/users/auth.ex:4009
 #: lib/phoenix_kit_web/components/media_canvas_viewer.html.heex:1098
 #: lib/phoenix_kit_web/live/modules.ex:200
 #: lib/phoenix_kit_web/live/users/user_details.ex:188
@@ -5948,7 +5949,7 @@ msgstr "Entità"
 #: lib/modules/sitemap/web/settings.html.heex:136
 #: lib/modules/sitemap/web/settings.html.heex:316
 #: lib/phoenix_kit/notifications/types.ex:320
-#: lib/phoenix_kit/users/auth.ex:4006
+#: lib/phoenix_kit/users/auth.ex:4007
 #: lib/phoenix_kit_web/live/modules.ex:212
 #, elixir-autogen
 msgid "Posts"
@@ -6138,7 +6139,7 @@ msgid "48 hours"
 msgstr "48 ore"
 
 #: lib/modules/sitemap/web/settings.html.heex:610
-#: lib/phoenix_kit_web/live/notifications/settings.ex:593
+#: lib/phoenix_kit_web/live/notifications/settings.ex:592
 #, elixir-autogen
 msgid "Weekly"
 msgstr "Settimanale"
@@ -6183,15 +6184,15 @@ msgstr "Sorgente della sitemap"
 msgid "Open in Browser"
 msgstr "Apri nel browser"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:5629
+#: lib/phoenix_kit_web/components/media_browser.ex:5619
 #, elixir-autogen, elixir-format
 msgid "%{count} file permanently deleted"
 msgid_plural "%{count} files permanently deleted"
 msgstr[0] "%{count} file eliminato definitivamente"
 msgstr[1] "%{count} file eliminati definitivamente"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:5086
-#: lib/phoenix_kit_web/components/media_browser.ex:6628
+#: lib/phoenix_kit_web/components/media_browser.ex:5076
+#: lib/phoenix_kit_web/components/media_browser.ex:6612
 #, elixir-autogen, elixir-format
 msgid "%{count} item moved"
 msgid_plural "%{count} items moved"
@@ -6228,36 +6229,36 @@ msgstr "Tutti i file"
 msgid "All file types supported"
 msgstr "Tutti i tipi di file sono supportati"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8163
+#: lib/phoenix_kit_web/components/media_browser.ex:8147
 #, elixir-autogen, elixir-format
 msgid "Already have %{count} duplicate file. No new files were added."
 msgid_plural "Already have %{count} duplicate files. No new files were added."
 msgstr[0] "C'è già %{count} file duplicato. Nessun nuovo file è stato aggiunto."
 msgstr[1] "Ci sono già %{count} file duplicati. Nessun nuovo file è stato aggiunto."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:4587
+#: lib/phoenix_kit_web/components/media_browser.ex:4577
 #, elixir-autogen, elixir-format
 msgid "Cannot change folder outside the allowed scope"
 msgstr "Impossibile modificare la cartella fuori dall'ambito consentito"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3696
+#: lib/phoenix_kit_web/components/media_browser.ex:3686
 #, elixir-autogen, elixir-format
 msgid "Cannot create folder outside the allowed scope"
 msgstr "Impossibile creare una cartella fuori dall'ambito consentito"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3753
+#: lib/phoenix_kit_web/components/media_browser.ex:3743
 #, elixir-autogen, elixir-format
 msgid "Cannot delete folder outside the allowed scope"
 msgstr "Impossibile eliminare la cartella fuori dall'ambito consentito"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3858
-#: lib/phoenix_kit_web/components/media_browser.ex:3932
-#: lib/phoenix_kit_web/components/media_browser.ex:6591
+#: lib/phoenix_kit_web/components/media_browser.ex:3848
+#: lib/phoenix_kit_web/components/media_browser.ex:3922
+#: lib/phoenix_kit_web/components/media_browser.ex:6575
 #, elixir-autogen, elixir-format
 msgid "Cannot move file outside the allowed scope"
 msgstr "Impossibile spostare il file fuori dall'ambito consentito"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:4310
+#: lib/phoenix_kit_web/components/media_browser.ex:4300
 #, elixir-autogen, elixir-format
 msgid "Cannot rename folder outside the allowed scope"
 msgstr "Impossibile rinominare la cartella fuori dall'ambito consentito"
@@ -6336,45 +6337,45 @@ msgstr "Trascina i file qui oppure fai clic su «Aggiungi media» per caricarli"
 msgid "Empty Trash"
 msgstr "Svuota il cestino"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:4590
+#: lib/phoenix_kit_web/components/media_browser.ex:4580
 #, elixir-autogen, elixir-format
 msgid "Failed to change color"
 msgstr "Impossibile cambiare il colore"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3699
+#: lib/phoenix_kit_web/components/media_browser.ex:3689
 #, elixir-autogen, elixir-format
 msgid "Failed to create folder"
 msgstr "Impossibile creare la cartella"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3861
-#: lib/phoenix_kit_web/components/media_browser.ex:6593
-#: lib/phoenix_kit_web/components/media_browser.ex:7140
+#: lib/phoenix_kit_web/components/media_browser.ex:3851
+#: lib/phoenix_kit_web/components/media_browser.ex:6577
+#: lib/phoenix_kit_web/components/media_browser.ex:7124
 #: lib/phoenix_kit_web/components/media_gallery.ex:657
 #, elixir-autogen, elixir-format
 msgid "Failed to move file"
 msgstr "Impossibile spostare il file"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:4313
+#: lib/phoenix_kit_web/components/media_browser.ex:4303
 #, elixir-autogen, elixir-format
 msgid "Failed to rename folder"
 msgstr "Impossibile rinominare la cartella"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3809
-#: lib/phoenix_kit_web/components/media_browser.ex:3854
+#: lib/phoenix_kit_web/components/media_browser.ex:3799
+#: lib/phoenix_kit_web/components/media_browser.ex:3844
 #, elixir-autogen, elixir-format
 msgid "File moved"
 msgstr "File spostato"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:2435
+#: lib/phoenix_kit_web/components/media_browser.ex:2429
 #, elixir-autogen, elixir-format
 msgid "Folder not accessible — showing root"
 msgstr "Cartella non accessibile — viene mostrata la radice"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3784
-#: lib/phoenix_kit_web/components/media_browser.ex:3885
-#: lib/phoenix_kit_web/components/media_browser.ex:3962
-#: lib/phoenix_kit_web/components/media_browser.ex:6592
-#: lib/phoenix_kit_web/components/media_browser.ex:8601
+#: lib/phoenix_kit_web/components/media_browser.ex:3774
+#: lib/phoenix_kit_web/components/media_browser.ex:3875
+#: lib/phoenix_kit_web/components/media_browser.ex:3952
+#: lib/phoenix_kit_web/components/media_browser.ex:6576
+#: lib/phoenix_kit_web/components/media_browser.ex:8585
 #, elixir-autogen, elixir-format
 msgid "Folder not found"
 msgstr "Cartella non trovata"
@@ -6448,7 +6449,7 @@ msgstr "Nuova cartella"
 #: lib/phoenix_kit_web/components/core/pagination.ex:158
 #: lib/phoenix_kit_web/components/core/pagination.ex:189
 #: lib/phoenix_kit_web/components/core/pagination.ex:365
-#: lib/phoenix_kit_web/components/core/preview_card.ex:210
+#: lib/phoenix_kit_web/components/core/preview_card.ex:220
 #: lib/phoenix_kit_web/live/components/library_activity.ex:539
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1989
 #: lib/phoenix_kit_web/live/modules/jobs/index.html.heex:148
@@ -6555,7 +6556,7 @@ msgstr "Seleziona tutto"
 msgid "Show folders"
 msgstr "Mostra le cartelle"
 
-#: lib/phoenix_kit_web/components/core/preview_card.ex:241
+#: lib/phoenix_kit_web/components/core/preview_card.ex:251
 #, elixir-autogen, elixir-format
 msgid "Show image %{number}"
 msgstr "Mostra l'immagine %{number}"
@@ -6607,18 +6608,18 @@ msgstr "Carica media"
 msgid "Upload Media Files"
 msgstr "Carica file multimediali"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8144
+#: lib/phoenix_kit_web/components/media_browser.ex:8128
 #: lib/phoenix_kit_web/live/components/media_selector_modal.ex:797
 #, elixir-autogen, elixir-format
 msgid "Upload failed: No storage buckets configured. Please configure at least one storage bucket before uploading files."
 msgstr "Caricamento non riuscito: nessun bucket di archiviazione configurato. Configura almeno un bucket prima di caricare file."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8130
+#: lib/phoenix_kit_web/components/media_browser.ex:8114
 #, elixir-autogen, elixir-format
 msgid "Upload processed"
 msgstr "Caricamento elaborato"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8172
+#: lib/phoenix_kit_web/components/media_browser.ex:8156
 #, elixir-autogen, elixir-format
 msgid "Upload successful! %{count} new file processed"
 msgid_plural "Upload successful! %{count} new files processed"
@@ -6635,7 +6636,7 @@ msgstr "Caricato:"
 msgid "Your browser does not support the video tag."
 msgstr "Il tuo browser non supporta l'elemento video."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8151
+#: lib/phoenix_kit_web/components/media_browser.ex:8135
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:325
 #, elixir-autogen, elixir-format
 msgid "%{count} failed"
@@ -6658,14 +6659,14 @@ msgid_plural "%{count} files"
 msgstr[0] "%{count} file"
 msgstr[1] "%{count} file"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8150
+#: lib/phoenix_kit_web/components/media_browser.ex:8134
 #, elixir-autogen, elixir-format
 msgid "%{count} file uploaded"
 msgid_plural "%{count} files uploaded"
 msgstr[0] "%{count} file caricato"
 msgstr[1] "%{count} file caricati"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8183
+#: lib/phoenix_kit_web/components/media_browser.ex:8167
 #, elixir-autogen, elixir-format
 msgid "%{count} file was already uploaded"
 msgid_plural "%{count} files were already uploaded"
@@ -6681,7 +6682,7 @@ msgid_plural "%{count} folders"
 msgstr[0] "%{count} cartella"
 msgstr[1] "%{count} cartelle"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8180
+#: lib/phoenix_kit_web/components/media_browser.ex:8164
 #, elixir-autogen, elixir-format
 msgid "%{count} new file added"
 msgid_plural "%{count} new files added"
@@ -6694,12 +6695,12 @@ msgstr[1] "%{count} nuovi file aggiunti"
 msgid "FILE"
 msgstr "FILE"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8154
+#: lib/phoenix_kit_web/components/media_browser.ex:8138
 #, elixir-autogen, elixir-format
 msgid "Partially successful: %{uploaded}, %{failed} due to missing storage buckets."
 msgstr "Parzialmente riuscito: %{uploaded}, %{failed} per mancanza di bucket di archiviazione."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8190
+#: lib/phoenix_kit_web/components/media_browser.ex:8174
 #, elixir-autogen, elixir-format
 msgid "Upload successful! %{added}. %{duplicates}."
 msgstr "Caricamento riuscito! %{added}. %{duplicates}."
@@ -6928,7 +6929,7 @@ msgstr "Rispondi"
 msgid "Are you sure you want to delete this comment?"
 msgstr "Vuoi davvero eliminare questo commento?"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:5605
+#: lib/phoenix_kit_web/components/media_browser.ex:5595
 #, elixir-autogen, elixir-format
 msgid "%{count} item restored"
 msgid_plural "%{count} items restored"
@@ -6955,24 +6956,24 @@ msgstr "Gli allegati sono disattivati"
 msgid "Auth failed"
 msgstr "Autenticazione non riuscita"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8682
+#: lib/phoenix_kit_web/components/media_browser.ex:8666
 #, elixir-autogen, elixir-format
 msgid "Cannot create folders in the all-files view"
 msgstr "Non è possibile creare cartelle nella vista di tutti i file"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8679
+#: lib/phoenix_kit_web/components/media_browser.ex:8663
 #, elixir-autogen, elixir-format
 msgid "Cannot create folders in trash"
 msgstr "Non è possibile creare cartelle nel cestino"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3902
+#: lib/phoenix_kit_web/components/media_browser.ex:3892
 #, elixir-autogen, elixir-format
 msgid "Cannot move a folder into its own descendant"
 msgstr "Non è possibile spostare una cartella in una sua sottocartella"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3898
-#: lib/phoenix_kit_web/components/media_browser.ex:3966
-#: lib/phoenix_kit_web/components/media_browser.ex:3979
+#: lib/phoenix_kit_web/components/media_browser.ex:3888
+#: lib/phoenix_kit_web/components/media_browser.ex:3956
+#: lib/phoenix_kit_web/components/media_browser.ex:3969
 #, elixir-autogen, elixir-format
 msgid "Cannot move folder outside the allowed scope"
 msgstr "Impossibile spostare la cartella fuori dall'ambito consentito"
@@ -7001,12 +7002,12 @@ msgstr "Eliminazione…"
 msgid "Disconnecting…"
 msgstr "Disconnessione…"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3905
+#: lib/phoenix_kit_web/components/media_browser.ex:3895
 #, elixir-autogen, elixir-format
 msgid "Failed to move folder"
 msgstr "Impossibile spostare la cartella"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3982
+#: lib/phoenix_kit_web/components/media_browser.ex:3972
 #, elixir-autogen, elixir-format
 msgid "Failed to move folder to trash"
 msgstr "Impossibile spostare la cartella nel cestino"
@@ -7016,25 +7017,25 @@ msgstr "Impossibile spostare la cartella nel cestino"
 msgid "File / Image"
 msgstr "File / immagine"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7138
+#: lib/phoenix_kit_web/components/media_browser.ex:7122
 #, elixir-autogen, elixir-format
 msgid "File moved to trash"
 msgstr "File spostato nel cestino"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7139
+#: lib/phoenix_kit_web/components/media_browser.ex:7123
 #, elixir-autogen, elixir-format
 msgid "File removed from this folder"
 msgstr "File rimosso da questa cartella"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3928
-#: lib/phoenix_kit_web/components/media_browser.ex:8602
+#: lib/phoenix_kit_web/components/media_browser.ex:3918
+#: lib/phoenix_kit_web/components/media_browser.ex:8586
 #: lib/phoenix_kit_web/components/media_viewer.html.heex:47
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:664
 #, elixir-autogen, elixir-format
 msgid "File not found"
 msgstr "File non trovato"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7127
+#: lib/phoenix_kit_web/components/media_browser.ex:7111
 #, elixir-autogen, elixir-format
 msgid "File permanently deleted"
 msgstr "File eliminato definitivamente"
@@ -7055,23 +7056,23 @@ msgstr "Tipo di file non consentito"
 msgid "Folder"
 msgstr "Cartella"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3692
+#: lib/phoenix_kit_web/components/media_browser.ex:3682
 #, elixir-autogen, elixir-format
 msgid "Folder \"%{name}\" created"
 msgstr "Cartella «%{name}» creata"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3892
+#: lib/phoenix_kit_web/components/media_browser.ex:3882
 #, elixir-autogen, elixir-format
 msgid "Folder moved"
 msgstr "Cartella spostata"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3743
-#: lib/phoenix_kit_web/components/media_browser.ex:3973
+#: lib/phoenix_kit_web/components/media_browser.ex:3733
+#: lib/phoenix_kit_web/components/media_browser.ex:3963
 #, elixir-autogen, elixir-format
 msgid "Folder moved to trash"
 msgstr "Cartella spostata nel cestino"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3742
+#: lib/phoenix_kit_web/components/media_browser.ex:3732
 #, elixir-autogen, elixir-format
 msgid "Folder permanently deleted"
 msgstr "Cartella eliminata definitivamente"
@@ -7109,24 +7110,24 @@ msgstr[1] "Duplica %{count} file nella cartella"
 msgid "Nothing is copied: the folder gets a link to the same file. Deleting from that folder removes only the link."
 msgstr "Non viene copiato nulla: la cartella riceve un collegamento allo stesso file. L'eliminazione da quella cartella rimuove solo il collegamento."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7333
+#: lib/phoenix_kit_web/components/media_browser.ex:7317
 #, elixir-autogen, elixir-format
 msgid "%{count} file duplicated as a link"
 msgid_plural "%{count} files duplicated as links"
 msgstr[0] "%{count} file duplicato come collegamento"
 msgstr[1] "%{count} file duplicati come collegamenti"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7338
+#: lib/phoenix_kit_web/components/media_browser.ex:7322
 #, elixir-autogen, elixir-format
 msgid "already in that folder: %{count}"
 msgstr "già in quella cartella: %{count}"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7339
+#: lib/phoenix_kit_web/components/media_browser.ex:7323
 #, elixir-autogen, elixir-format
 msgid "not duplicated: %{count}"
 msgstr "non duplicati: %{count}"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7344
+#: lib/phoenix_kit_web/components/media_browser.ex:7328
 #, elixir-autogen, elixir-format
 msgid "Nothing was duplicated"
 msgstr "Nulla è stato duplicato"
@@ -7214,7 +7215,7 @@ msgstr "Scrivi una nota su questa annotazione…"
 msgid "e.g. Main, Personal, My Company Drive"
 msgstr "es. Principale, Personale, Drive aziendale"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8690
+#: lib/phoenix_kit_web/components/media_browser.ex:8674
 #, elixir-autogen, elixir-format
 msgid "untitled"
 msgstr "senza titolo"
@@ -7266,7 +7267,7 @@ msgstr "Nessun file multimediale trovato"
 #: lib/phoenix_kit_web/components/media_gallery.html.heex:58
 #: lib/phoenix_kit_web/components/media_gallery.html.heex:59
 #: lib/phoenix_kit_web/live/settings/email_sending.html.heex:218
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:668
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:742
 #: lib/phoenix_kit_web/live/settings/website_access.html.heex:383
 #, elixir-autogen, elixir-format
 msgid "Preview"
@@ -7277,7 +7278,7 @@ msgstr "Anteprima"
 #: lib/modules/storage/web/history_component.ex:278
 #: lib/modules/storage/web/library_page.html.heex:389
 #: lib/phoenix_kit_web/components/core/date_nav.ex:121
-#: lib/phoenix_kit_web/components/core/preview_card.ex:201
+#: lib/phoenix_kit_web/components/core/preview_card.ex:211
 #: lib/phoenix_kit_web/live/components/library_activity.ex:530
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1977
 #: lib/phoenix_kit_web/live/modules/jobs/index.html.heex:137
@@ -7802,8 +7803,8 @@ msgstr "Persone"
 #: lib/phoenix_kit_web/live/activity/show.html.heex:112
 #: lib/phoenix_kit_web/live/settings/email_preview.ex:162
 #: lib/phoenix_kit_web/live/settings/email_preview.html.heex:76
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:431
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:676
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:498
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:750
 #, elixir-autogen, elixir-format
 msgid "Subject"
 msgstr "Oggetto"
@@ -8786,19 +8787,19 @@ msgstr "Incorpora le forme delle annotazioni di Etcher (rettangoli, tratti di ev
 msgid "Browse files no longer attached to any record (orphaned media) so you can review or delete them."
 msgstr "Sfoglia i file non più collegati ad alcun record (media orfani) per esaminarli o eliminarli."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:4398
-#: lib/phoenix_kit_web/components/media_browser.ex:7479
+#: lib/phoenix_kit_web/components/media_browser.ex:4388
+#: lib/phoenix_kit_web/components/media_browser.ex:7463
 #, elixir-autogen, elixir-format
 msgid "Cannot edit a folder outside the allowed scope"
 msgstr "Impossibile modificare una cartella fuori dall'ambito consentito"
 
 #: lib/phoenix_kit/email/core_templates.ex:247
 #: lib/phoenix_kit/notifications/channels/email.ex:148
-#: lib/phoenix_kit/notifications/messages.ex:128
+#: lib/phoenix_kit/notifications/messages.ex:219
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:260
 #: lib/phoenix_kit_web/components/tree_picker.ex:253
 #: lib/phoenix_kit_web/live/notifications/inbox.ex:370
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:378
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:436
 #, elixir-autogen, elixir-format
 msgid "Change"
 msgstr "Cambia"
@@ -8907,12 +8908,12 @@ msgstr "Tutto il resto"
 msgid "Exit selection"
 msgstr "Esci dalla selezione"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:4402
+#: lib/phoenix_kit_web/components/media_browser.ex:4392
 #, elixir-autogen, elixir-format
 msgid "Failed to save folder description"
 msgstr "Impossibile salvare la descrizione della cartella"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7482
+#: lib/phoenix_kit_web/components/media_browser.ex:7466
 #, elixir-autogen, elixir-format
 msgid "Failed to save folder header"
 msgstr "Impossibile salvare l'intestazione della cartella"
@@ -8938,7 +8939,7 @@ msgstr "Trova i file orfani"
 msgid "Folder name"
 msgstr "Nome della cartella"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:4557
+#: lib/phoenix_kit_web/components/media_browser.ex:4547
 #, elixir-autogen, elixir-format
 msgid "Folder name can't be blank"
 msgstr "Il nome della cartella non può essere vuoto"
@@ -9015,7 +9016,7 @@ msgstr "Se il tuo account appartiene a più organizzazioni, le chiavi sono limit
 #: lib/phoenix_kit_web/components/account_menu.ex:290
 #: lib/phoenix_kit_web/components/core/file_details_fields.ex:61
 #: lib/phoenix_kit_web/live/settings/email_preview.html.heex:48
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:502
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:569
 #: lib/phoenix_kit_web/oauth/pages.ex:408
 #, elixir-autogen, elixir-format
 msgid "Language"
@@ -9083,7 +9084,7 @@ msgstr "Nessuno sfondo"
 msgid "No description — add one"
 msgstr "Nessuna descrizione — aggiungine una"
 
-#: lib/phoenix_kit_web/components/core/preview_card.ex:227
+#: lib/phoenix_kit_web/components/core/preview_card.ex:237
 #: lib/phoenix_kit_web/components/media_browser/helpers.ex:191
 #: lib/phoenix_kit_web/components/media_browser/stacks_view.html.heex:86
 #, elixir-autogen, elixir-format
@@ -10422,8 +10423,8 @@ msgstr "Percorso dopo l'accesso"
 msgid "After-registration path"
 msgstr "Percorso dopo la registrazione"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:358
-#: lib/phoenix_kit_web/live/notifications/settings.ex:461
+#: lib/phoenix_kit_web/live/notifications/settings.ex:354
+#: lib/phoenix_kit_web/live/notifications/settings.ex:457
 #, elixir-autogen, elixir-format
 msgid "Aggregation"
 msgstr "Aggregazione"
@@ -10468,7 +10469,7 @@ msgstr "Automatico (in base alla porta)"
 msgid "Auto follows the port: 465 means implicit TLS, anything else STARTTLS (required when a login is set). Choose explicitly for a relay that ignores that convention."
 msgstr "«Automatico» segue la porta: 465 significa TLS implicito, qualsiasi altra STARTTLS (obbligatorio se è impostato un nome utente). Scegli manualmente per un relay che ignora questa convenzione."
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:561
+#: lib/phoenix_kit_web/live/notifications/settings.ex:560
 #, elixir-autogen, elixir-format
 msgid "Batch high-volume types into periodic summaries — set a cadence per delivery mode."
 msgstr "Raggruppa i tipi ad alto volume in riepiloghi periodici — imposta una frequenza per ogni modalità di consegna."
@@ -10513,7 +10514,7 @@ msgstr "Verifica del certificato"
 msgid "Check it by default (users can still untick it)"
 msgstr "Selezionalo per impostazione predefinita (gli utenti possono deselezionarlo)"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:277
+#: lib/phoenix_kit_web/live/notifications/settings.ex:273
 #, elixir-autogen, elixir-format
 msgid "Choose which notifications you receive, and where"
 msgstr "Scegli quali notifiche ricevere e dove"
@@ -10595,7 +10596,7 @@ msgstr "Impossibile raggiungere Telegram"
 msgid "Could not reach the SMTP server"
 msgstr "Impossibile raggiungere il server SMTP"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:5330
+#: lib/phoenix_kit_web/components/media_browser.ex:5320
 #, elixir-autogen, elixir-format
 msgid "Could not rotate the image."
 msgstr "Impossibile ruotare l'immagine."
@@ -10675,7 +10676,7 @@ msgstr "Le credenziali sono valide ma non autorizzate per GetSendQuota — l'inv
 msgid "Currently effective:"
 msgstr "Attualmente in vigore:"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:592
+#: lib/phoenix_kit_web/live/notifications/settings.ex:591
 #, elixir-autogen, elixir-format
 msgid "Daily"
 msgstr "Giornaliero"
@@ -10765,7 +10766,7 @@ msgstr "Crittografia"
 msgid "Enter a recipient email address"
 msgstr "Inserisci l'indirizzo email di un destinatario"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:591
+#: lib/phoenix_kit_web/live/notifications/settings.ex:590
 #, elixir-autogen, elixir-format
 msgid "Every 12 hours"
 msgstr "Ogni 12 ore"
@@ -10808,7 +10809,7 @@ msgstr "Nome del mittente"
 msgid "Full Access"
 msgstr "Accesso completo"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:590
+#: lib/phoenix_kit_web/live/notifications/settings.ex:589
 #, elixir-autogen, elixir-format
 msgid "Hourly"
 msgstr "Ogni ora"
@@ -10818,7 +10819,7 @@ msgstr "Ogni ora"
 msgid "If offered (default)"
 msgstr "Se offerto (predefinito)"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:589
+#: lib/phoenix_kit_web/live/notifications/settings.ex:588
 #, elixir-autogen, elixir-format
 msgid "Immediate"
 msgstr "Immediato"
@@ -10828,8 +10829,8 @@ msgstr "Immediato"
 msgid "Implicit TLS / SMTPS"
 msgstr "TLS implicito / SMTPS"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:315
-#: lib/phoenix_kit_web/live/notifications/settings.ex:556
+#: lib/phoenix_kit_web/live/notifications/settings.ex:311
+#: lib/phoenix_kit_web/live/notifications/settings.ex:553
 #, elixir-autogen, elixir-format
 msgid "In-app"
 msgstr "Nell'app"
@@ -10963,7 +10964,7 @@ msgid "My Notifications"
 msgstr "Le mie notifiche"
 
 #: lib/phoenix_kit_web/live/notifications/settings.ex:50
-#: lib/phoenix_kit_web/live/notifications/settings.ex:276
+#: lib/phoenix_kit_web/live/notifications/settings.ex:272
 #, elixir-autogen, elixir-format
 msgid "My Settings"
 msgstr "Le mie impostazioni"
@@ -11300,7 +11301,7 @@ msgstr "Tag"
 #: lib/phoenix_kit/integrations/providers.ex:1705
 #: lib/phoenix_kit/notifications/channels/telegram.ex:62
 #: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:341
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:428
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:489
 #, elixir-autogen, elixir-format
 msgid "Telegram"
 msgstr "Telegram"
@@ -12313,42 +12314,42 @@ msgstr "Mostrate"
 msgid "Reply to this annotation"
 msgstr "Rispondi a questa annotazione"
 
-#: lib/phoenix_kit_web/live/settings/integrations.ex:344
+#: lib/phoenix_kit_web/live/settings/integrations.ex:389
 #, elixir-autogen, elixir-format
 msgid "Credentials are protected only by a shared application secret"
 msgstr "Le credenziali sono protette solo da un segreto dell'applicazione condiviso"
 
-#: lib/phoenix_kit_web/live/settings/integrations.ex:347
+#: lib/phoenix_kit_web/live/settings/integrations.ex:392
 #, elixir-autogen, elixir-format
 msgid "Credentials are stored in plain text"
 msgstr "Le credenziali sono memorizzate in chiaro"
 
-#: lib/phoenix_kit_web/live/settings/integrations.ex:350
+#: lib/phoenix_kit_web/live/settings/integrations.ex:395
 #, elixir-autogen, elixir-format
 msgid "Encryption is turned off for integration credentials"
 msgstr "La crittografia è disattivata per le credenziali di integrazione"
 
-#: lib/phoenix_kit_web/live/settings/integrations.ex:478
+#: lib/phoenix_kit_web/live/settings/integrations.ex:523
 #, elixir-autogen, elixir-format
 msgid "No dedicated encryption key is configured, so credentials below fall back to a key derived from secret_key_base — a secret shared with session signing and CSRF tokens. Anyone who can read secret_key_base can decrypt every credential here. Run mix phoenix_kit.integrations.rotate_key to fix this."
 msgstr "Non è configurata alcuna chiave di crittografia dedicata, quindi le credenziali sottostanti ricadono su una chiave derivata da secret_key_base — un segreto condiviso con la firma di sessione e i token CSRF. Chiunque possa leggere secret_key_base può decrittografare qui ogni credenziale. Esegui mix phoenix_kit.integrations.rotate_key per risolvere il problema."
 
-#: lib/phoenix_kit_web/live/settings/integrations.ex:487
+#: lib/phoenix_kit_web/live/settings/integrations.ex:532
 #, elixir-autogen, elixir-format
 msgid "No encryption key could be resolved. New and existing credentials below are stored as plain text in the database."
 msgstr "Non è stato possibile determinare alcuna chiave di crittografia. Le credenziali nuove ed esistenti sottostanti sono memorizzate in chiaro nel database."
 
-#: lib/phoenix_kit_web/live/settings/integrations.ex:494
+#: lib/phoenix_kit_web/live/settings/integrations.ex:539
 #, elixir-autogen, elixir-format
 msgid "integration_encryption_enabled is set to false. Credentials below are stored as plain text in the database."
 msgstr "integration_encryption_enabled è impostato su false. Le credenziali sottostanti sono memorizzate in chiaro nel database."
 
-#: lib/phoenix_kit_web/live/settings/integrations.ex:357
+#: lib/phoenix_kit_web/live/settings/integrations.ex:402
 #, elixir-autogen, elixir-format
 msgid "Integration credential encryption needs attention"
 msgstr "La crittografia delle credenziali di integrazione richiede attenzione"
 
-#: lib/phoenix_kit_web/live/settings/integrations.ex:502
+#: lib/phoenix_kit_web/live/settings/integrations.ex:547
 #, elixir-autogen, elixir-format
 msgid "The current encryption status could not be described by this admin page — it may be newer than what this page recognizes. Check PhoenixKit.Integrations.Encryption.status/0 directly."
 msgstr "Lo stato di crittografia attuale non ha potuto essere descritto da questa pagina di amministrazione — potrebbe essere più recente di quanto questa pagina riconosca. Controllare direttamente PhoenixKit.Integrations.Encryption.status/0."
@@ -12726,7 +12727,7 @@ msgstr "Conferma la tua e-mail prima di accedere all'applicazione."
 msgid "This account is not active. Contact an administrator."
 msgstr "Questo account non è attivo. Contatta un amministratore."
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:71
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:76
 #: lib/phoenix_kit_web/live/settings/security_gate.ex:38
 #: lib/phoenix_kit_web/users/auth.ex:1168
 #: lib/phoenix_kit_web/users/auth.ex:2650
@@ -12803,32 +12804,32 @@ msgstr "Troppi tentativi di registrazione. Riprova più tardi."
 msgid "%{enabled} of %{total} notification types enabled"
 msgstr "%{enabled} di %{total} tipi di notifica attivi"
 
-#: lib/phoenix_kit_web/live/settings/integrations.ex:461
+#: lib/phoenix_kit_web/live/settings/integrations.ex:506
 #, elixir-autogen, elixir-format
 msgid "A dedicated encryption key is configured but was rejected as too short, and no other key resolves — credentials below are being written in plain text. Replace it with a longer secret and restart; rotation cannot help while no key is active."
 msgstr "È configurata una chiave di crittografia dedicata, ma è stata rifiutata perché troppo corta e nessun'altra chiave viene risolta: le credenziali qui sotto vengono scritte in chiaro. Sostituiscila con un secret più lungo e riavvia; la rotazione non serve finché non è attiva alcuna chiave."
 
-#: lib/phoenix_kit_web/live/settings/integrations.ex:469
+#: lib/phoenix_kit_web/live/settings/integrations.ex:514
 #, elixir-autogen, elixir-format
 msgid "A dedicated encryption key is configured but was rejected as too short, so a weaker key is in use. This is not the same as having none configured. Replace it with a longer secret — while a rejected key is set, the key store is not consulted at all, so repairing or filling the store changes nothing."
 msgstr "È configurata una chiave di crittografia dedicata, ma è stata rifiutata perché troppo corta, quindi è in uso una chiave più debole. Non è la stessa cosa che non averne configurata alcuna. Sostituiscila con un secret più lungo: finché è impostata una chiave rifiutata, il key store non viene mai consultato, quindi ripararlo o riempirlo non cambia nulla."
 
-#: lib/phoenix_kit_web/live/settings/integrations.ex:406
+#: lib/phoenix_kit_web/live/settings/integrations.ex:451
 #, elixir-autogen, elixir-format
 msgid "A key store is configured and holds a secret at %{location}, but no encryption key resolves at all — credentials below are being written in plain text. Do NOT run mix phoenix_kit.integrations.rotate_key: it refuses while no key is active. Check what the store holds — if it is a real key from an earlier rotation, wire it in as integrations_encryption_key and restart."
 msgstr "È configurato un key store che contiene un secret in %{location}, ma non viene risolta alcuna chiave di crittografia: le credenziali qui sotto vengono scritte in chiaro. NON eseguire mix phoenix_kit.integrations.rotate_key: rifiuta di procedere finché non è attiva alcuna chiave. Controlla cosa contiene il key store — se è una chiave reale di una rotazione precedente, impostala come integrations_encryption_key e riavvia."
 
-#: lib/phoenix_kit_web/live/settings/integrations.ex:421
+#: lib/phoenix_kit_web/live/settings/integrations.ex:466
 #, elixir-autogen, elixir-format
 msgid "A key store is configured but holds a secret that is not the key in use, so encryption fell back to a weaker key. %{location} is most plausibly already holding a dedicated secret from a rotation this app has not restarted to pick up yet. Do NOT run mix phoenix_kit.integrations.rotate_key before checking: if that is the case, restart instead of rotating again, since rotating replaces it with no copy kept."
 msgstr "È configurato un key store che però contiene un secret diverso dalla chiave in uso, quindi la crittografia è ricaduta su una chiave più debole. Molto probabilmente %{location} contiene già un secret dedicato di una rotazione che questa applicazione non ha ancora recepito perché non è stata riavviata. NON eseguire mix phoenix_kit.integrations.rotate_key prima di verificarlo: se è così, riavvia invece di ruotare di nuovo, perché la rotazione lo sostituisce senza conservarne copia."
 
-#: lib/phoenix_kit_web/live/settings/integrations.ex:386
+#: lib/phoenix_kit_web/live/settings/integrations.ex:431
 #, elixir-autogen, elixir-format
 msgid "A key store is configured but its secret could not be read, and no other key resolves either — credentials below are being written in plain text. Do NOT run mix phoenix_kit.integrations.rotate_key: the stored key may be the one existing credentials are encrypted under. Repair the store first; repairing it later will not make anything written in the meantime readable."
 msgstr "È configurato un key store, ma non è stato possibile leggerne il secret e non viene risolta nemmeno un'altra chiave: le credenziali qui sotto vengono scritte in chiaro. NON eseguire mix phoenix_kit.integrations.rotate_key: la chiave memorizzata potrebbe essere quella con cui sono cifrate le credenziali esistenti. Ripara prima il key store; ripararlo dopo non renderà leggibile ciò che nel frattempo è stato scritto."
 
-#: lib/phoenix_kit_web/live/settings/integrations.ex:396
+#: lib/phoenix_kit_web/live/settings/integrations.ex:441
 #, elixir-autogen, elixir-format
 msgid "A key store is configured but its secret could not be read, so encryption fell back to a weaker key. Values written under the stored key will not decrypt. Do NOT run mix phoenix_kit.integrations.rotate_key: the stored key may be the one they are encrypted under. Repair the store first; repairing it later will not make anything written in the meantime readable."
 msgstr "È configurato un key store, ma non è stato possibile leggerne il secret, quindi la crittografia è ricaduta su una chiave più debole. I valori scritti con la chiave memorizzata non saranno decifrabili. NON eseguire mix phoenix_kit.integrations.rotate_key: la chiave memorizzata potrebbe essere quella con cui sono cifrati. Ripara prima il key store; ripararlo dopo non renderà leggibile ciò che nel frattempo è stato scritto."
@@ -12848,12 +12849,12 @@ msgstr "Rilevato dal browser: %{zone}"
 msgid "Check your timezone"
 msgstr "Controlla il tuo fuso orario"
 
-#: lib/phoenix_kit_web/live/settings/integrations.ex:376
+#: lib/phoenix_kit_web/live/settings/integrations.ex:421
 #, elixir-autogen, elixir-format
 msgid "Encryption is working — the key in use comes from configuration. The configured key store holds a different secret, so it is not a copy of that key: restoring from it would produce a key that decrypts nothing stored here. Do not rotate before you know what the stored secret is for — a rotation replaces it in every configured store and keeps no copy."
 msgstr "La crittografia funziona: la chiave in uso proviene dalla configurazione. Il key store configurato contiene un secret diverso, quindi non è una copia di quella chiave: ripristinarlo produrrebbe una chiave che non decifra nulla di quanto è memorizzato qui. Non ruotare prima di sapere a cosa serve il secret memorizzato — una rotazione lo sostituisce in ogni store configurato e non ne conserva copia."
 
-#: lib/phoenix_kit_web/live/settings/integrations.ex:367
+#: lib/phoenix_kit_web/live/settings/integrations.ex:412
 #, elixir-autogen, elixir-format
 msgid "Encryption itself is working — the key in use comes from configuration. The configured key store cannot be read, so nothing confirms that key is saved anywhere. Do not rotate until the store reads back: the rotation pre-flight only checks that the store can be written, so it will not stop for this."
 msgstr "La crittografia in sé funziona: la chiave in uso proviene dalla configurazione. Il key store configurato non può essere letto, quindi nulla conferma che quella chiave sia salvata da qualche parte. Non ruotare finché il key store non torna leggibile: il controllo preliminare della rotazione verifica solo che vi si possa scrivere, perciò non si fermerà per questo."
@@ -12863,22 +12864,22 @@ msgstr "La crittografia in sé funziona: la chiave in uso proviene dalla configu
 msgid "Encryption key fingerprint:"
 msgstr "Impronta della chiave di crittografia:"
 
-#: lib/phoenix_kit_web/live/settings/integrations.ex:543
+#: lib/phoenix_kit_web/live/settings/integrations.ex:588
 #, elixir-autogen, elixir-format
 msgid "FALLBACK key — the configured key store could not be read"
 msgstr "Chiave DI RIPIEGO — non è stato possibile leggere il key store configurato"
 
-#: lib/phoenix_kit_web/live/settings/integrations.ex:546
+#: lib/phoenix_kit_web/live/settings/integrations.ex:591
 #, elixir-autogen, elixir-format
 msgid "FALLBACK key — the configured key store holds a different secret"
 msgstr "Chiave DI RIPIEGO — il key store configurato contiene un secret diverso"
 
-#: lib/phoenix_kit_web/live/settings/integrations.ex:552
+#: lib/phoenix_kit_web/live/settings/integrations.ex:597
 #, elixir-autogen, elixir-format
 msgid "FALLBACK key — the configured key was rejected as too short"
 msgstr "Chiave DI RIPIEGO — la chiave configurata è stata rifiutata perché troppo corta"
 
-#: lib/phoenix_kit_web/live/settings/integrations.ex:549
+#: lib/phoenix_kit_web/live/settings/integrations.ex:594
 #, elixir-autogen, elixir-format
 msgid "FALLBACK key — the secret in the key store was rejected as too short"
 msgstr "Chiave DI RIPIEGO — il secret nel key store è stato rifiutato perché troppo corto"
@@ -12938,12 +12939,12 @@ msgstr "Nottambulo"
 #: lib/phoenix_kit_web/live/integrations/my_integrations.ex:431
 #: lib/phoenix_kit_web/live/settings/integration_form.ex:601
 #: lib/phoenix_kit_web/live/settings/integration_form.ex:781
-#: lib/phoenix_kit_web/live/settings/integrations.ex:568
+#: lib/phoenix_kit_web/live/settings/integrations.ex:613
 #, elixir-autogen, elixir-format
 msgid "Not tested — this provider has no connection check"
 msgstr "Non testato — questo provider non ha un controllo della connessione"
 
-#: lib/phoenix_kit/integrations/integrations.ex:1671
+#: lib/phoenix_kit/integrations/integrations.ex:1700
 #, elixir-autogen, elixir-format
 msgid "Not verified — this provider has no connection check"
 msgstr "Non verificato — questo provider non ha un controllo della connessione"
@@ -12961,42 +12962,42 @@ msgstr "Impostazioni del profilo"
 msgid "Rise and shine"
 msgstr "Sveglia, si comincia"
 
-#: lib/phoenix_kit_web/live/settings/integrations.ex:323
+#: lib/phoenix_kit_web/live/settings/integrations.ex:368
 #, elixir-autogen, elixir-format
 msgid "The configured encryption key store cannot be read"
 msgstr "Il key store di crittografia configurato non può essere letto"
 
-#: lib/phoenix_kit_web/live/settings/integrations.ex:341
+#: lib/phoenix_kit_web/live/settings/integrations.ex:386
 #, elixir-autogen, elixir-format
 msgid "The configured encryption key was rejected as too short"
 msgstr "La chiave di crittografia configurata è stata rifiutata perché troppo corta"
 
-#: lib/phoenix_kit_web/live/settings/integrations.ex:331
+#: lib/phoenix_kit_web/live/settings/integrations.ex:376
 #, elixir-autogen, elixir-format
 msgid "The configured key store holds a different secret"
 msgstr "Il key store configurato contiene un secret diverso"
 
-#: lib/phoenix_kit_web/live/settings/integrations.ex:317
+#: lib/phoenix_kit_web/live/settings/integrations.ex:362
 #, elixir-autogen, elixir-format
 msgid "The encryption key is fine, but its key store cannot be read"
 msgstr "La chiave di crittografia va bene, ma il suo key store non può essere letto"
 
-#: lib/phoenix_kit_web/live/settings/integrations.ex:320
+#: lib/phoenix_kit_web/live/settings/integrations.ex:365
 #, elixir-autogen, elixir-format
 msgid "The key store holds a different secret from the key in use"
 msgstr "Il key store contiene un secret diverso dalla chiave in uso"
 
-#: lib/phoenix_kit_web/live/settings/integrations.ex:440
+#: lib/phoenix_kit_web/live/settings/integrations.ex:485
 #, elixir-autogen, elixir-format
 msgid "The secret in the key store (%{location}) was rejected as shorter than the minimum, and no other key resolves — credentials below are being written in plain text. No integrations_encryption_key is set, so the store is where the key is read from: put a longer secret there and restart."
 msgstr "Il secret nel key store (%{location}) è stato rifiutato perché più corto del minimo e non viene risolta alcuna altra chiave: le credenziali qui sotto vengono scritte in chiaro. Non è impostato alcun integrations_encryption_key, quindi la chiave viene letta dal key store: inseriscici un secret più lungo e riavvia."
 
-#: lib/phoenix_kit_web/live/settings/integrations.ex:452
+#: lib/phoenix_kit_web/live/settings/integrations.ex:497
 #, elixir-autogen, elixir-format
 msgid "The secret in the key store (%{location}) was rejected as shorter than the minimum, so a weaker key is in use. No integrations_encryption_key is set, so the store is where the key is read from: put a longer secret there and restart."
 msgstr "Il secret nel key store (%{location}) è stato rifiutato perché più corto del minimo, quindi è in uso una chiave più debole. Non è impostato alcun integrations_encryption_key, quindi la chiave viene letta dal key store: inseriscici un secret più lungo e riavvia."
 
-#: lib/phoenix_kit_web/live/settings/integrations.ex:338
+#: lib/phoenix_kit_web/live/settings/integrations.ex:383
 #, elixir-autogen, elixir-format
 msgid "The secret in the key store was rejected as too short"
 msgstr "Il secret nel key store è stato rifiutato perché troppo corto"
@@ -13046,70 +13047,70 @@ msgstr "Il tuo browser indica %{zone}. Non hai impostato un fuso orario, quindi 
 msgid "another site showing this same fingerprint and the same key state is using the same key"
 msgstr "un altro sito che mostra questa stessa impronta e lo stesso stato della chiave sta usando la stessa chiave"
 
-#: lib/phoenix_kit_web/live/settings/integrations.ex:532
+#: lib/phoenix_kit_web/live/settings/integrations.ex:577
 #, elixir-autogen, elixir-format
 msgid "dedicated key"
 msgstr "chiave dedicata"
 
-#: lib/phoenix_kit_web/live/settings/integrations.ex:537
+#: lib/phoenix_kit_web/live/settings/integrations.ex:582
 #, elixir-autogen, elixir-format
 msgid "dedicated key — its key store could not be read"
 msgstr "chiave dedicata — non è stato possibile leggere il suo key store"
 
-#: lib/phoenix_kit_web/live/settings/integrations.ex:540
+#: lib/phoenix_kit_web/live/settings/integrations.ex:585
 #, elixir-autogen, elixir-format
 msgid "dedicated key — the key store holds a different secret"
 msgstr "chiave dedicata — il key store contiene un secret diverso"
 
-#: lib/phoenix_kit_web/live/settings/integrations.ex:555
+#: lib/phoenix_kit_web/live/settings/integrations.ex:600
 #, elixir-autogen, elixir-format
 msgid "derived from secret_key_base"
 msgstr "derivata da secret_key_base"
 
-#: lib/phoenix_kit_web/live/settings/integrations.ex:557
+#: lib/phoenix_kit_web/live/settings/integrations.ex:602
 #, elixir-autogen, elixir-format
 msgid "unrecognised key state"
 msgstr "stato della chiave non riconosciuto"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:253
+#: lib/phoenix_kit/notifications/digest_worker.ex:327
 #, elixir-autogen, elixir-format
 msgid "You have %{count} new %{label} %{period}."
 msgstr "Hai %{count} nuove %{label} %{period}."
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:264
+#: lib/phoenix_kit/notifications/digest_worker.ex:338
 #, elixir-autogen, elixir-format
 msgid "in the last 12 hours"
 msgstr "nelle ultime 12 ore"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:267
+#: lib/phoenix_kit/notifications/digest_worker.ex:341
 #, elixir-autogen, elixir-format
 msgid "in the last day"
 msgstr "nell'ultimo giorno"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:261
+#: lib/phoenix_kit/notifications/digest_worker.ex:335
 #, elixir-autogen, elixir-format
 msgid "in the last hour"
 msgstr "nell'ultima ora"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:270
+#: lib/phoenix_kit/notifications/digest_worker.ex:344
 #, elixir-autogen, elixir-format
 msgid "in the last week"
 msgstr "nell'ultima settimana"
 
-#: lib/phoenix_kit_web/components/layout_wrapper.ex:1424
+#: lib/phoenix_kit_web/components/layout_wrapper.ex:1521
 #: lib/phoenix_kit_web/components/tree_picker.ex:382
 #, elixir-autogen, elixir-format
 msgid "Collapse"
 msgstr "Riduci"
 
-#: lib/phoenix_kit_web/components/layout_wrapper.ex:1415
-#: lib/phoenix_kit_web/components/layout_wrapper.ex:1416
-#: lib/phoenix_kit_web/components/layout_wrapper.ex:1418
+#: lib/phoenix_kit_web/components/layout_wrapper.ex:1512
+#: lib/phoenix_kit_web/components/layout_wrapper.ex:1513
+#: lib/phoenix_kit_web/components/layout_wrapper.ex:1515
 #, elixir-autogen, elixir-format
 msgid "Collapse the menu to icons"
 msgstr "Riduci il menu alle icone"
 
-#: lib/phoenix_kit_web/components/layout_wrapper.ex:1417
+#: lib/phoenix_kit_web/components/layout_wrapper.ex:1514
 #, elixir-autogen, elixir-format
 msgid "Expand the menu"
 msgstr "Espandi il menu"
@@ -14309,27 +14310,27 @@ msgstr "Inviato"
 msgid "We sent a confirmation link to %{email}."
 msgstr "Abbiamo inviato un link di conferma a %{email}."
 
-#: lib/phoenix_kit/users/auth.ex:4001
+#: lib/phoenix_kit/users/auth.ex:4002
 #, elixir-autogen, elixir-format
 msgid "Admin notes"
 msgstr "Note dell'amministratore"
 
-#: lib/phoenix_kit/users/auth.ex:3998
+#: lib/phoenix_kit/users/auth.ex:3999
 #, elixir-autogen, elixir-format
 msgid "Billing profiles"
 msgstr "Profili di fatturazione"
 
-#: lib/phoenix_kit/users/auth.ex:4019
+#: lib/phoenix_kit/users/auth.ex:4020
 #, elixir-autogen, elixir-format
 msgid "Email logs"
 msgstr "Log delle email"
 
-#: lib/phoenix_kit/users/auth.ex:3997
+#: lib/phoenix_kit/users/auth.ex:3998
 #, elixir-autogen, elixir-format
 msgid "OAuth connections"
 msgstr "Connessioni OAuth"
 
-#: lib/phoenix_kit/users/auth.ex:4004
+#: lib/phoenix_kit/users/auth.ex:4005
 #, elixir-autogen, elixir-format
 msgid "Orders"
 msgstr "Ordini"
@@ -14345,22 +14346,22 @@ msgstr "Elimina definitivamente"
 msgid "Permanently Delete User"
 msgstr "Elimina definitivamente l'utente"
 
-#: lib/phoenix_kit/users/auth.ex:3996
+#: lib/phoenix_kit/users/auth.ex:3997
 #, elixir-autogen, elixir-format
 msgid "Role assignments"
 msgstr "Assegnazioni dei ruoli"
 
-#: lib/phoenix_kit/users/auth.ex:3995
+#: lib/phoenix_kit/users/auth.ex:3996
 #, elixir-autogen, elixir-format
 msgid "Session and other tokens"
 msgstr "Token di sessione e altri token"
 
-#: lib/phoenix_kit/users/auth.ex:4000
+#: lib/phoenix_kit/users/auth.ex:4001
 #, elixir-autogen, elixir-format
 msgid "Shopping carts"
 msgstr "Carrelli"
 
-#: lib/phoenix_kit/users/auth.ex:4017
+#: lib/phoenix_kit/users/auth.ex:4018
 #, elixir-autogen, elixir-format
 msgid "Support tickets"
 msgstr "Ticket di assistenza"
@@ -14424,8 +14425,8 @@ msgstr "Consenti agli utenti con più ruoli di agire con un solo ruolo alla volt
 
 #: lib/phoenix_kit_web/live/components/push_notifications_card.ex:158
 #: lib/phoenix_kit_web/live/components/user_settings.ex:624
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:208
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:265
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:226
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:283
 #, elixir-autogen, elixir-format
 msgid "Saved."
 msgstr "Salvato."
@@ -15503,7 +15504,7 @@ msgstr "Impostazioni di annotazione reimpostate."
 msgid "Annotation tools"
 msgstr "Strumenti di annotazione"
 
-#: lib/phoenix_kit/integrations/integrations.ex:1529
+#: lib/phoenix_kit/integrations/integrations.ex:1555
 #, elixir-autogen, elixir-format
 msgid "Could not read the current figures"
 msgstr "Impossibile leggere i valori attuali"
@@ -15739,7 +15740,7 @@ msgstr "Libreria rinominata in \"%{name}\""
 msgid "Only an empty library can be deleted."
 msgstr "Si può eliminare solo una libreria vuota."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8083
+#: lib/phoenix_kit_web/components/media_browser.ex:8067
 #, elixir-autogen, elixir-format
 msgid "%{count} file is already in another library, so it was not added here."
 msgid_plural "%{count} files are already in another library, so they were not added here."
@@ -15908,7 +15909,7 @@ msgstr "Sicurezza"
 msgid "Shared with me"
 msgstr "Condivise con me"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8605
+#: lib/phoenix_kit_web/components/media_browser.ex:8589
 #, elixir-autogen, elixir-format
 msgid "That is not in this library"
 msgstr "Questo non fa parte di questa libreria"
@@ -16009,7 +16010,7 @@ msgstr "Non puoi spostare questa libreria nel cestino"
 msgid "Other users' libraries"
 msgstr "Librerie di altri utenti"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:5698
+#: lib/phoenix_kit_web/components/media_browser.ex:5682
 #, elixir-autogen, elixir-format
 msgid "%{count} orphaned file will be moved to the trash"
 msgid_plural "%{count} orphaned files will be moved to the trash"
@@ -16056,7 +16057,7 @@ msgstr "Libreria «%{name}» ripristinata"
 msgid "The library could not be restored"
 msgstr "Impossibile ripristinare la libreria"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3515
+#: lib/phoenix_kit_web/components/media_browser.ex:3505
 #, elixir-autogen, elixir-format
 msgid "You can only change files you uploaded"
 msgstr "Puoi modificare solo i file che hai caricato"
@@ -16177,7 +16178,7 @@ msgstr "Ordine di servizio"
 msgid "Showing the first %{count} of %{total}."
 msgstr "Visualizzati i primi %{count} di %{total}."
 
-#: lib/modules/storage/storage.ex:5435
+#: lib/modules/storage/storage.ex:5436
 #: lib/modules/storage/web/libraries_component.ex:412
 #: lib/modules/storage/web/libraries_component.ex:547
 #: lib/modules/storage/web/library_page.html.heex:207
@@ -16278,23 +16279,23 @@ msgstr "In attesa di"
 msgid "standard"
 msgstr "standard"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:5538
-#: lib/phoenix_kit_web/components/media_browser.ex:5541
+#: lib/phoenix_kit_web/components/media_browser.ex:5528
+#: lib/phoenix_kit_web/components/media_browser.ex:5531
 #, elixir-autogen, elixir-format
 msgid "Failed to restore file"
 msgstr "Impossibile ripristinare il file"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:5561
+#: lib/phoenix_kit_web/components/media_browser.ex:5551
 #, elixir-autogen, elixir-format
 msgid "Failed to restore folder"
 msgstr "Impossibile ripristinare la cartella"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:5532
+#: lib/phoenix_kit_web/components/media_browser.ex:5522
 #, elixir-autogen, elixir-format
 msgid "File restored"
 msgstr "File ripristinato"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:5557
+#: lib/phoenix_kit_web/components/media_browser.ex:5547
 #, elixir-autogen, elixir-format
 msgid "Folder restored"
 msgstr "Cartella ripristinata"
@@ -16420,8 +16421,8 @@ msgstr[1] "profilo Predefinito ridotto a %{count} copie"
 msgid "continued"
 msgstr "continua"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:5388
-#: lib/phoenix_kit_web/components/media_browser.ex:7136
+#: lib/phoenix_kit_web/components/media_browser.ex:5378
+#: lib/phoenix_kit_web/components/media_browser.ex:7120
 #, elixir-autogen, elixir-format
 msgid "Failed to remove file"
 msgstr "Impossibile rimuovere il file"
@@ -16703,7 +16704,7 @@ msgstr "Le mie"
 msgid "Site"
 msgstr "Sito"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3478
+#: lib/phoenix_kit_web/components/media_browser.ex:3468
 #, elixir-autogen, elixir-format
 msgid "That is not yours"
 msgstr "Non è tuo"
@@ -16713,28 +16714,28 @@ msgstr "Non è tuo"
 msgid "Enable multiple sessions"
 msgstr "Attiva più sessioni"
 
-#: lib/phoenix_kit_web/live/settings/integrations.html.heex:348
+#: lib/phoenix_kit_web/live/settings/integrations.html.heex:411
 #, elixir-autogen, elixir-format
 msgid "Offered anyway while users may keep a library on their own bucket (Settings → Media → Libraries)."
 msgstr "Offerto comunque finché gli utenti possono tenere una libreria nel proprio bucket (Impostazioni → Media → Librerie)."
 
-#: lib/phoenix_kit_web/live/settings/integrations.ex:68
-#: lib/phoenix_kit_web/live/settings/integrations.html.heex:316
+#: lib/phoenix_kit_web/live/settings/integrations.ex:70
+#: lib/phoenix_kit_web/live/settings/integrations.html.heex:379
 #, elixir-autogen, elixir-format
 msgid "Personal integrations"
 msgstr "Integrazioni personali"
 
-#: lib/phoenix_kit_web/live/settings/integrations.ex:96
+#: lib/phoenix_kit_web/live/settings/integrations.ex:98
 #, elixir-autogen, elixir-format
 msgid "Personal integrations could not be saved"
 msgstr "Impossibile salvare le integrazioni personali"
 
-#: lib/phoenix_kit_web/live/settings/integrations.ex:93
+#: lib/phoenix_kit_web/live/settings/integrations.ex:95
 #, elixir-autogen, elixir-format
 msgid "Personal integrations saved"
 msgstr "Integrazioni personali salvate"
 
-#: lib/phoenix_kit_web/live/settings/integrations.html.heex:319
+#: lib/phoenix_kit_web/live/settings/integrations.html.heex:382
 #, elixir-autogen, elixir-format
 msgid "Users who hold the Integrations permission can connect these services with their own accounts, under My Integrations in their profile. Only services that support personal use are listed."
 msgstr "Gli utenti con il permesso Integrazioni possono collegare questi servizi con i propri account, in «Le mie integrazioni» nel loro profilo. Sono elencati solo i servizi che supportano l'uso personale."
@@ -16918,7 +16919,7 @@ msgid "HTML body"
 msgstr "Corpo HTML"
 
 #: lib/phoenix_kit_web/live/settings/email_preview.html.heex:91
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:687
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:761
 #, elixir-autogen, elixir-format
 msgid "HTML version of the email"
 msgstr "Versione HTML dell'email"
@@ -17100,7 +17101,7 @@ msgstr "Origine"
 
 #: lib/modules/storage/web/renditions_component.ex:520
 #: lib/phoenix_kit_web/live/settings/email_preview.html.heex:101
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:433
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:500
 #, elixir-autogen, elixir-format
 msgid "Text"
 msgstr "Testo"
@@ -19260,12 +19261,12 @@ msgstr "Scarta tutto"
 msgid "Discard every file in this list? They will not be uploaded."
 msgstr "Scartare tutti i file di questo elenco? Non verranno caricati."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:2873
+#: lib/phoenix_kit_web/components/media_browser.ex:2863
 #, elixir-autogen, elixir-format
 msgid "Larger than the %{mb} MB upload limit."
 msgstr "Supera il limite di caricamento di %{mb} MB."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7914
+#: lib/phoenix_kit_web/components/media_browser.ex:7898
 #, elixir-autogen, elixir-format
 msgid "No storage is set up to receive files."
 msgstr "Nessuno spazio di archiviazione è configurato per ricevere file."
@@ -19281,17 +19282,17 @@ msgid "Saving was interrupted before it finished — the page was closed or refr
 msgstr "Il salvataggio è stato interrotto prima di terminare: la pagina è stata chiusa o ricaricata."
 
 #: lib/phoenix_kit_web/components/media_browser.ex:1393
-#: lib/phoenix_kit_web/components/media_browser.ex:7926
+#: lib/phoenix_kit_web/components/media_browser.ex:7910
 #, elixir-autogen, elixir-format
 msgid "The server could not save it."
 msgstr "Il server non è riuscito a salvarlo."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7920
+#: lib/phoenix_kit_web/components/media_browser.ex:7904
 #, elixir-autogen, elixir-format
 msgid "The server ran into an error while saving it."
 msgstr "Il server ha riscontrato un errore durante il salvataggio."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:2887
+#: lib/phoenix_kit_web/components/media_browser.ex:2877
 #, elixir-autogen, elixir-format
 msgid "The upload could not start."
 msgstr "Non è stato possibile avviare il caricamento."
@@ -19311,17 +19312,17 @@ msgstr "Il caricamento si è interrotto e il file era troppo grande per conserva
 msgid "The upload was cut short, and the browser no longer has a copy of the file. Add it again."
 msgstr "Il caricamento si è interrotto e il browser non ha più una copia del file. Aggiungilo di nuovo."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7923
+#: lib/phoenix_kit_web/components/media_browser.ex:7907
 #, elixir-autogen, elixir-format
 msgid "The uploaded file went missing on the server before it could be saved."
 msgstr "Il file caricato è scomparso dal server prima di poter essere salvato."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:2878
+#: lib/phoenix_kit_web/components/media_browser.ex:2868
 #, elixir-autogen, elixir-format
 msgid "This type of file is not accepted here."
 msgstr "Questo tipo di file non è accettato qui."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:2881
+#: lib/phoenix_kit_web/components/media_browser.ex:2871
 #, elixir-autogen, elixir-format
 msgid "Up to %{count} files upload at once, so this one was not sent. Add it again."
 msgstr "Si possono caricare fino a %{count} file alla volta, quindi questo non è stato inviato. Aggiungilo di nuovo."
@@ -20684,10 +20685,10 @@ msgstr "Interruttori"
 msgid "Switches and keys for the API that outside programs and AI agents use."
 msgstr "Interruttori e chiavi per l'API usata da programmi esterni e agenti IA."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3424
-#: lib/phoenix_kit_web/components/media_browser.ex:3443
-#: lib/phoenix_kit_web/components/media_browser.ex:4993
-#: lib/phoenix_kit_web/components/media_browser.ex:5134
+#: lib/phoenix_kit_web/components/media_browser.ex:3414
+#: lib/phoenix_kit_web/components/media_browser.ex:3433
+#: lib/phoenix_kit_web/components/media_browser.ex:4983
+#: lib/phoenix_kit_web/components/media_browser.ex:5124
 #: lib/phoenix_kit_web/live/approvals.ex:122
 #: lib/phoenix_kit_web/live/components/connected_apps.ex:170
 #: lib/phoenix_kit_web/live/components/pending_approvals.ex:148
@@ -22079,7 +22080,7 @@ msgstr "Chiavi e utenti di servizio"
 msgid "Approvals and limits"
 msgstr "Approvazioni e limiti"
 
-#: lib/phoenix_kit/integrations/integrations.ex:1470
+#: lib/phoenix_kit/integrations/integrations.ex:1496
 #, elixir-autogen, elixir-format
 msgid "The connection check gave an unexpected answer"
 msgstr "Il controllo della connessione ha dato una risposta inattesa"
@@ -22723,7 +22724,7 @@ msgstr "La data di scadenza può essere al più tardi il %{date}."
 msgid "Wait for the uploads to finish"
 msgstr "Attendi il termine dei caricamenti"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3223
+#: lib/phoenix_kit_web/components/media_browser.ex:3213
 #, elixir-autogen, elixir-format
 msgid "No open media browser could receive this upload."
 msgstr "Nessun browser multimediale aperto ha potuto ricevere questo caricamento."
@@ -22741,18 +22742,18 @@ msgstr[1] "Massimo %{count} file"
 msgid "Deselect"
 msgstr "Deseleziona"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:6747
+#: lib/phoenix_kit_web/components/media_browser.ex:6731
 #, elixir-autogen, elixir-format
 msgid "There is nothing left to remove."
 msgstr "Non c'è più nulla da rimuovere."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:6830
+#: lib/phoenix_kit_web/components/media_browser.ex:6814
 #: lib/phoenix_kit_web/components/media_gallery.ex:606
 #, elixir-autogen, elixir-format
 msgid "The files changed. Check the list and confirm again."
 msgstr "I file sono cambiati. Controlla l'elenco e conferma di nuovo."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:6883
+#: lib/phoenix_kit_web/components/media_browser.ex:6867
 #, elixir-autogen, elixir-format
 msgid "%{deleted} deleted, %{kept} kept: in use"
 msgstr "%{deleted} eliminati, %{kept} mantenuti: in uso"
@@ -22829,50 +22830,50 @@ msgid_plural "Delete %{count} files for good?"
 msgstr[0] "Eliminare definitivamente %{count} file?"
 msgstr[1] "Eliminare definitivamente %{count} file?"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8453
+#: lib/phoenix_kit_web/components/media_browser.ex:8437
 #, elixir-autogen, elixir-format
 msgid "%{count} item permanently deleted"
 msgid_plural "%{count} items permanently deleted"
 msgstr[0] "%{count} elemento eliminato definitivamente"
 msgstr[1] "%{count} elementi eliminati definitivamente"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8456
+#: lib/phoenix_kit_web/components/media_browser.ex:8440
 #, elixir-autogen, elixir-format
 msgid "%{count} item moved to trash"
 msgid_plural "%{count} items moved to trash"
 msgstr[0] "%{count} elemento spostato nel cestino"
 msgstr[1] "%{count} elementi spostati nel cestino"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8433
+#: lib/phoenix_kit_web/components/media_browser.ex:8417
 #, elixir-autogen, elixir-format
 msgid "%{count} item is in use by something else and was kept."
 msgid_plural "%{count} items are in use by something else and were kept."
 msgstr[0] "%{count} elemento è in uso altrove ed è stato mantenuto."
 msgstr[1] "%{count} elementi sono in uso altrove e sono stati mantenuti."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8441
+#: lib/phoenix_kit_web/components/media_browser.ex:8425
 #, elixir-autogen, elixir-format
 msgid "%{count} item could not be removed."
 msgid_plural "%{count} items could not be removed."
 msgstr[0] "Impossibile rimuovere %{count} elemento."
 msgstr[1] "Impossibile rimuovere %{count} elementi."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7132
+#: lib/phoenix_kit_web/components/media_browser.ex:7116
 #, elixir-autogen, elixir-format
 msgid "This file is in use by something else (a comment, for instance), so it can't be deleted."
 msgstr "Questo file è in uso altrove (in un commento, ad esempio), quindi non può essere eliminato."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3766
+#: lib/phoenix_kit_web/components/media_browser.ex:3756
 #, elixir-autogen, elixir-format
 msgid "Some files in this folder are in use by something else, so they and their folders were kept."
 msgstr "Alcuni file in questa cartella sono in uso altrove, quindi file e relative cartelle sono stati mantenuti."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3778
+#: lib/phoenix_kit_web/components/media_browser.ex:3768
 #, elixir-autogen, elixir-format
 msgid "Could not delete the folder. Nothing was removed."
 msgstr "Impossibile eliminare la cartella. Non è stato rimosso nulla."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3779
+#: lib/phoenix_kit_web/components/media_browser.ex:3769
 #, elixir-autogen, elixir-format
 msgid "Could not move the folder to the trash. Nothing was moved."
 msgstr "Impossibile spostare la cartella nel cestino. Non è stato spostato nulla."
@@ -22942,7 +22943,7 @@ msgstr "Caricamenti in elaborazione: %{count}"
 #: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:710
 #: lib/phoenix_kit_web/live/integrations/my_integrations.ex:178
 #: lib/phoenix_kit_web/live/settings/integration_form.ex:222
-#: lib/phoenix_kit_web/live/settings/integrations.ex:222
+#: lib/phoenix_kit_web/live/settings/integrations.ex:267
 #, elixir-autogen, elixir-format
 msgid "%{count} storage bucket uses this connection and prevents its removal."
 msgid_plural "%{count} storage buckets use this connection and prevent its removal."
@@ -24099,7 +24100,7 @@ msgstr "Questo bot ha un webhook impostato, quindi Telegram non passerà i suoi 
 msgid "This connection is used by storage. Create another integration to change its destination."
 msgstr "Questa connessione è usata dall'archiviazione. Crea un'altra integrazione per cambiarne la destinazione."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8459
+#: lib/phoenix_kit_web/components/media_browser.ex:8443
 #, elixir-autogen, elixir-format
 msgid "This folder belongs to a module and can't be deleted here."
 msgstr "Questa cartella appartiene a un modulo e non può essere eliminata qui."
@@ -24309,7 +24310,7 @@ msgstr "Hai raggiunto il numero di librerie che puoi possedere (%{limit})."
 msgid "You may not change this library's storage"
 msgstr "Non puoi modificare l'archiviazione di questa libreria"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3409
+#: lib/phoenix_kit_web/components/media_browser.ex:3399
 #: lib/phoenix_kit_web/live/users/libraries.ex:178
 #, elixir-autogen, elixir-format
 msgid "You no longer have access to that library"
@@ -24406,13 +24407,13 @@ msgstr "Invia i file in parti che il server conserva. Un caricamento in pausa ri
 msgid "Unfinished uploads"
 msgstr "Caricamenti non completati"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:3803
-#: lib/phoenix_kit_web/components/media_browser.ex:6641
+#: lib/phoenix_kit_web/components/media_browser.ex:3793
+#: lib/phoenix_kit_web/components/media_browser.ex:6625
 #, elixir-autogen, elixir-format
 msgid "Nothing to move"
 msgstr "Niente da spostare"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:6632
+#: lib/phoenix_kit_web/components/media_browser.ex:6616
 #, elixir-autogen, elixir-format
 msgid "%{moved} of %{total} items moved"
 msgstr "%{moved} su %{total} elementi spostati"
@@ -24511,14 +24512,14 @@ msgstr "Impossibile inviare la registrazione. Riprova."
 msgid "The recording is too long."
 msgstr "La registrazione è troppo lunga."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:8091
+#: lib/phoenix_kit_web/components/media_browser.ex:8075
 #, elixir-autogen, elixir-format
 msgid "%{count} file was not stored: there is no storage left for this library."
 msgid_plural "%{count} files were not stored: there is no storage left for this library."
 msgstr[0] "%{count} file non è stato salvato: non c'è più spazio di archiviazione per questa libreria."
 msgstr[1] "%{count} file non sono stati salvati: non c'è più spazio di archiviazione per questa libreria."
 
-#: lib/phoenix_kit_web/components/media_browser.ex:7917
+#: lib/phoenix_kit_web/components/media_browser.ex:7901
 #, elixir-autogen, elixir-format
 msgid "There is no storage left for this library."
 msgstr "Non c'è più spazio di archiviazione per questa libreria."
@@ -26826,7 +26827,7 @@ msgstr "Questa sessione è terminata. Accedi di nuovo per agire per conto di un'
 msgid "Administrator with elevated privileges"
 msgstr "Amministratore con privilegi elevati"
 
-#: lib/modules/storage/storage.ex:5443
+#: lib/modules/storage/storage.ex:5444
 #, elixir-autogen, elixir-format
 msgid "Create libraries"
 msgstr "Creare librerie"
@@ -26841,7 +26842,7 @@ msgstr "DB"
 msgid "Full Access (Superadmin)"
 msgstr "Accesso completo (superamministratore)"
 
-#: lib/modules/storage/storage.ex:5454
+#: lib/modules/storage/storage.ex:5455
 #, elixir-autogen, elixir-format
 msgid "Make libraries public"
 msgstr "Rendere pubbliche le librerie"
@@ -26881,7 +26882,7 @@ msgstr "Integrazioni di sistema"
 msgid "System owner with full access"
 msgstr "Proprietario del sistema con accesso completo"
 
-#: lib/modules/storage/storage.ex:5448
+#: lib/modules/storage/storage.ex:5449
 #, elixir-autogen, elixir-format
 msgid "Use their own storage"
 msgstr "Usare il proprio storage"
@@ -28528,8 +28529,8 @@ msgstr "Con l'impostazione «Un cambio di password termina le chiavi personali e
 msgid "Only an Owner can change this."
 msgstr "Solo un Owner può modificarlo."
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:372
-#: lib/phoenix_kit_web/live/notifications/settings.ex:423
+#: lib/phoenix_kit_web/live/notifications/settings.ex:368
+#: lib/phoenix_kit_web/live/notifications/settings.ex:419
 #, elixir-autogen, elixir-format
 msgid "%{line} in the inbox"
 msgstr "%{line} nella posta in arrivo"
@@ -28564,24 +28565,24 @@ msgstr "Anna ha risposto al tuo commento."
 msgid "Browse more"
 msgstr "Mostra altri"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:333
+#: lib/phoenix_kit_web/live/notifications/settings.ex:329
 #, elixir-autogen, elixir-format
 msgid "Connect"
 msgstr "Collega"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:502
-#: lib/phoenix_kit_web/live/notifications/settings.ex:503
+#: lib/phoenix_kit_web/live/notifications/settings.ex:498
+#: lib/phoenix_kit_web/live/notifications/settings.ex:499
 #, elixir-autogen, elixir-format
 msgid "Connect %{channel} first"
 msgstr "Collega prima %{channel}"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:310
+#: lib/phoenix_kit_web/live/notifications/settings.ex:306
 #, elixir-autogen, elixir-format
 msgid "Could not save — the switches show what is stored."
 msgstr "Impossibile salvare: gli interruttori mostrano ciò che è salvato."
 
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1763
-#: lib/phoenix_kit_web/live/notifications/settings.ex:486
+#: lib/phoenix_kit_web/live/notifications/settings.ex:482
 #, elixir-autogen, elixir-format
 msgid "For example: %{example}"
 msgstr "Per esempio: %{example}"
@@ -28894,65 +28895,65 @@ msgstr "Scartare le modifiche non salvate?"
 msgid "When buckets or copy counts change, files are copied or moved in the background. Follow progress on the Health tab."
 msgstr "Quando cambiano i bucket o il numero di copie, i file vengono copiati o spostati in background. Puoi seguire l’avanzamento nella scheda «Integrità»."
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:370
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:371
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:428
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:429
 #, elixir-autogen, elixir-format
 msgid "ACME-12 can be started"
 msgstr "ACME-12 può iniziare"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:373
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:431
 #, elixir-autogen, elixir-format
 msgid "Anna: Please measure wall A again before you start."
 msgstr "Anna: Per favore misura di nuovo la parete A prima di iniziare."
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:280
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:298
 #, elixir-autogen, elixir-format
 msgid "Back to the default."
 msgstr "Tornato al predefinito."
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:432
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:499
 #, elixir-autogen, elixir-format
 msgid "Body (Markdown)"
 msgstr "Corpo (Markdown)"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:310
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:328
 #, elixir-autogen, elixir-format
 msgid "Could not save the message."
 msgstr "Impossibile salvare il messaggio."
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:656
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:730
 #, elixir-autogen, elixir-format
 msgid "Delete this wording and use the default again?"
 msgstr "Eliminare questo testo e usare di nuovo quello predefinito?"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:512
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:579
 #, elixir-autogen, elixir-format
 msgid "Every language uses the default."
 msgstr "Tutte le lingue usano il predefinito."
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:386
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:397
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:444
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:455
 #, elixir-autogen, elixir-format
 msgid "Every notification"
 msgstr "Tutte le notifiche"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:372
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:430
 #, elixir-autogen, elixir-format
 msgid "Fit the doors (ACME-12) can be started"
 msgstr "Montare le porte (ACME-12) può iniziare"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:673
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:747
 #, elixir-autogen, elixir-format
 msgid "No preview."
 msgstr "Nessuna anteprima."
 
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:479
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:54
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:62
 #, elixir-autogen, elixir-format
 msgid "Notification messages"
 msgstr "Messaggi di notifica"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:471
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:538
 #, elixir-autogen, elixir-format
 msgid "Notification types"
 msgstr "Tipi di notifica"
@@ -28962,17 +28963,17 @@ msgstr "Tipi di notifica"
 msgid "Notification wording"
 msgstr "Testo delle notifiche"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:375
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:433
 #, elixir-autogen, elixir-format
 msgid "Open task"
 msgstr "Apri attività"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:514
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:581
 #, elixir-autogen, elixir-format
 msgid "Own wording in: %{languages}. The others use the default."
 msgstr "Testo proprio in: %{languages}. Le altre usano il predefinito."
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:645
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:714
 #, elixir-autogen, elixir-format
 msgid "Plain text. The “Open” button under the message stays as it is."
 msgstr "Testo semplice. Il pulsante «Apri» sotto il messaggio resta com’è."
@@ -28982,37 +28983,37 @@ msgstr "Testo semplice. Il pulsante «Apri» sotto il messaggio resta com’è."
 msgid "Plain text. Values are shown as written."
 msgstr "Testo semplice. I valori vengono mostrati così come sono."
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:666
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:744
 #, elixir-autogen, elixir-format
 msgid "Preview, with sample values"
 msgstr "Anteprima, con valori di esempio"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:659
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:733
 #, elixir-autogen, elixir-format
 msgid "Reset to default"
 msgstr "Ripristina predefinito"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:295
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:313
 #, elixir-autogen, elixir-format
 msgid "Someone else saved this message meanwhile. Reload the page to see their version."
 msgstr "Qualcun altro ha salvato questo messaggio nel frattempo. Ricarica la pagina per vedere la sua versione."
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:691
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:765
 #, elixir-autogen, elixir-format
 msgid "Text version"
 msgstr "Versione testo"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:535
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:602
 #, elixir-autogen, elixir-format
 msgid "The default changed since this wording was saved. Compare it with the default below, then save again or reset."
 msgstr "Il predefinito è cambiato da quando questo testo è stato salvato. Confrontalo con il predefinito qui sotto, poi salva di nuovo o ripristina."
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:627
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:695
 #, elixir-autogen, elixir-format
 msgid "The default now"
 msgstr "Il predefinito attuale"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:57
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:85
 #, elixir-autogen, elixir-format
 msgid "The wording of notification emails and Telegram messages, in each language"
 msgstr "Il testo delle email di notifica e dei messaggi Telegram, in ogni lingua"
@@ -29022,113 +29023,113 @@ msgstr "Il testo delle email di notifica e dei messaggi Telegram, in ogni lingua
 msgid "The wording of notification messages, in each language"
 msgstr "Il testo dei messaggi di notifica, in ogni lingua"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:294
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:316
 #, elixir-autogen, elixir-format
 msgid "Three braces insert raw HTML; use two: {{text}}."
 msgstr "Tre parentesi graffe inseriscono HTML grezzo; usane due: {{text}}."
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:305
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:323
 #, elixir-autogen, elixir-format
 msgid "Unknown variables: %{names}. Use those listed beside the editor."
 msgstr "Variabili sconosciute: %{names}. Usa quelle elencate accanto all’editor."
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:641
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:710
 #, elixir-autogen, elixir-format
 msgid "Values are shown as written, never as Markdown. The site's logo and colours, the button and the setting line's link stay as they are."
 msgstr "I valori sono mostrati come scritti, mai come Markdown. Logo e colori del sito, il pulsante e il link della riga delle impostazioni restano come sono."
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:633
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:701
 #, elixir-autogen, elixir-format
 msgid "Variables"
 msgstr "Variabili"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:519
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:586
 #, elixir-autogen, elixir-format
 msgid "Without its own wording, this type uses “Every notification”'s."
 msgstr "Senza un testo proprio, questo tipo usa quello di «Tutte le notifiche»."
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:297
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:315
 #, elixir-autogen, elixir-format
 msgid "Write something, or reset to the default."
 msgstr "Scrivi qualcosa o ripristina il predefinito."
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:376
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:434
 #, elixir-autogen, elixir-format
 msgid "You get this because “A task of yours can be started” is on."
 msgstr "Ricevi questo perché «Una tua attività può iniziare» è attivo."
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:82
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:309
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:95
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:327
 #, elixir-autogen, elixir-format
 msgid "You may not change notification wording."
 msgstr "Non puoi modificare il testo delle notifiche."
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:441
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:508
 #, elixir-autogen, elixir-format
 msgid "the button's label"
 msgstr "l’etichetta del pulsante"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:439
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:506
 #, elixir-autogen, elixir-format
 msgid "the comment it carries, with its writer"
 msgstr "il commento che porta, con il suo autore"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:440
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:507
 #, elixir-autogen, elixir-format
 msgid "the link to what it is about"
 msgstr "il link a ciò di cui si tratta"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:438
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:505
 #, elixir-autogen, elixir-format
 msgid "the notification's line"
 msgstr "la riga della notifica"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:437
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:504
 #, elixir-autogen, elixir-format
 msgid "the short title, when the module gives one"
 msgstr "il titolo breve, quando il modulo ne fornisce uno"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:446
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:513
 #, elixir-autogen, elixir-format
 msgid "the site's accent colour"
 msgstr "il colore d’accento del sito"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:445
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:512
 #, elixir-autogen, elixir-format
 msgid "the site's logo"
 msgstr "il logo del sito"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:436
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:503
 #, elixir-autogen, elixir-format
 msgid "the title, or the start of the line"
 msgstr "il titolo, o l’inizio della riga"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:443
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:510
 #, elixir-autogen, elixir-format
 msgid "where the reader changes that setting"
 msgstr "dove il lettore cambia questa impostazione"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:442
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:509
 #, elixir-autogen, elixir-format
 msgid "which setting sent it"
 msgstr "quale impostazione l’ha inviata"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:301
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:319
 #, elixir-autogen, elixir-format
 msgid "“%{part}” is too long."
 msgstr "«%{part}» è troppo lungo."
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:444
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:511
 #, elixir-autogen, elixir-format
 msgid "“Change”"
 msgstr "«Modifica»"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:211
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:229
 #, elixir-autogen, elixir-format
 msgid "Nothing changed."
 msgstr "Nessuna modifica."
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:528
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:595
 #, elixir-autogen, elixir-format
 msgid "Some of this is inherited, not this type's own. Leave it as it is to keep inheriting; what you change here becomes this type's own."
 msgstr "Parte di questo è ereditato, non proprio di questo tipo. Lascialo com’è per continuare a ereditare; ciò che modifichi qui diventa proprio di questo tipo."
@@ -29167,7 +29168,7 @@ msgstr "Torna alle impostazioni delle notifiche"
 msgid "Browser notifications are off on this site."
 msgstr "Le notifiche del browser sono disattivate su questo sito."
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:551
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:618
 #, elixir-autogen, elixir-format
 msgid "Browser push notifications"
 msgstr "Notifiche push del browser"
@@ -29187,7 +29188,7 @@ msgstr "Dispositivi"
 msgid "Get notifications on this iPhone"
 msgstr "Ricevi le notifiche su questo iPhone"
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:579
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:646
 #, elixir-autogen, elixir-format
 msgid "Group notifications that arrive within"
 msgstr "Raggruppa le notifiche che arrivano entro"
@@ -29269,7 +29270,7 @@ msgstr "Attive in questo browser."
 msgid "Open %{name} from the Home Screen and turn on notifications in its settings."
 msgstr "Apri %{name} dalla schermata Home e attiva le notifiche nelle sue impostazioni."
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:561
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:628
 #, elixir-autogen, elixir-format
 msgid "People can turn on notifications in their browser"
 msgstr "Le persone possono attivare le notifiche nel proprio browser"
@@ -29284,7 +29285,7 @@ msgstr "Rimuovi prima un dispositivo: il limite è stato raggiunto."
 msgid "Removed."
 msgstr "Rimosso."
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:573
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:640
 #, elixir-autogen, elixir-format
 msgid "Show what happened on a locked screen (otherwise only “New notification” or “3 notifications pending”)"
 msgstr "Mostra cosa è successo sulla schermata di blocco (altrimenti solo «Nuova notifica» o «3 notifiche in attesa»)"
@@ -29345,7 +29346,7 @@ msgstr "Stai usando %{current}."
 msgid "iPhone and iPad show a website's notifications only once it is on the Home Screen."
 msgstr "iPhone e iPad mostrano le notifiche di un sito web solo quando è nella schermata Home."
 
-#: lib/phoenix_kit_web/live/settings/notification_messages.ex:588
+#: lib/phoenix_kit_web/live/settings/notification_messages.ex:655
 #, elixir-autogen, elixir-format
 msgid "seconds into one"
 msgstr "secondi in una sola"
@@ -29737,14 +29738,14 @@ msgstr "Per pagina"
 msgid "Show all folders (%{count})"
 msgstr "Mostra tutte le cartelle (%{count})"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:6056
+#: lib/phoenix_kit_web/components/media_browser.ex:6040
 #, elixir-autogen, elixir-format
 msgid "file"
 msgid_plural "files"
 msgstr[0] "file"
 msgstr[1] "file"
 
-#: lib/phoenix_kit_web/components/media_browser.ex:6054
+#: lib/phoenix_kit_web/components/media_browser.ex:6038
 #: lib/phoenix_kit_web/components/media_browser/stacks_view.html.heex:119
 #, elixir-autogen, elixir-format
 msgctxt "of a total"
@@ -30432,7 +30433,7 @@ msgstr "Questo browser non può mostrare qui il PDF."
 msgid "Connections stopped working"
 msgstr "Connessioni che non funzionano più"
 
-#: lib/phoenix_kit/notifications/types.ex:404
+#: lib/phoenix_kit/notifications/types.ex:403
 #, elixir-autogen, elixir-format
 msgid "A connection made by signing in to an account (Google and the like) stopped working and needs to be connected again. It is noticed at the first request that is refused."
 msgstr "Una connessione creata accedendo a un account (Google e simili) ha smesso di funzionare e va collegata di nuovo. Lo si rileva alla prima richiesta rifiutata."
@@ -30442,7 +30443,7 @@ msgstr "Una connessione creata accedendo a un account (Google e simili) ha smess
 msgid "The connection “Google Drive” stopped working."
 msgstr "La connessione «Google Drive» ha smesso di funzionare."
 
-#: lib/phoenix_kit/integrations/watchers.ex:169
+#: lib/phoenix_kit/integrations/watchers.ex:195
 #, elixir-autogen, elixir-format
 msgid "The connection “%{name}” stopped working. Connect it again."
 msgstr "La connessione «%{name}» ha smesso di funzionare. Collegala di nuovo."

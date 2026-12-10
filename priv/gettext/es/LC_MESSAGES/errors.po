@@ -194,27 +194,27 @@ msgstr "debe tener el signo @ y no contener espacios"
 msgid "must start with a letter and contain only letters, numbers, and underscores"
 msgstr "debe empezar por una letra y contener solo letras, números y guiones bajos"
 
-#: lib/phoenix_kit/users/auth.ex:536
+#: lib/phoenix_kit/users/auth.ex:537
 #, elixir-autogen, elixir-format
 msgid "This email domain cannot receive mail. Please check the address."
 msgstr "Este dominio de correo no puede recibir correo. Compruebe la dirección."
 
-#: lib/phoenix_kit/users/auth.ex:547
+#: lib/phoenix_kit/users/auth.ex:548
 #, elixir-autogen, elixir-format
 msgid "Too many registration attempts. Please try again later."
 msgstr "Demasiados intentos de registro. Inténtelo de nuevo más tarde."
 
-#: lib/phoenix_kit/users/auth.ex:2417
+#: lib/phoenix_kit/users/auth.ex:2418
 #, elixir-autogen, elixir-format
 msgid "The API keys and connections of this account could not be ended, so the password was not changed. Please try again."
 msgstr "No se pudieron terminar las claves de API y las conexiones de esta cuenta, por lo que no se cambió la contraseña. Inténtelo de nuevo."
 
-#: lib/phoenix_kit/users/auth.ex:715
+#: lib/phoenix_kit/users/auth.ex:716
 #, elixir-autogen, elixir-format
 msgid "Registration could not be completed. Please try again."
 msgstr "No se pudo completar el registro. Inténtelo de nuevo."
 
-#: lib/phoenix_kit/users/auth.ex:555
+#: lib/phoenix_kit/users/auth.ex:556
 #, elixir-autogen, elixir-format
 msgid "This site has no owner yet, so sign-up is closed. Its operator creates the owner with the setup link printed in the server log, or with mix phoenix_kit.create_owner."
 msgstr "Este sitio aún no tiene propietario, por lo que el registro de cuentas está cerrado. Su operador crea el propietario con el enlace de configuración que aparece en el registro del servidor, o con mix phoenix_kit.create_owner."
