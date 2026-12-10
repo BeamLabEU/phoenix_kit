@@ -169,16 +169,26 @@ defmodule PhoenixKitWeb.Components.Core.PreviewCard do
             />
           </div>
           <div :for={file <- @files} class="carousel-item w-full justify-center items-center">
-            <%!-- Inline PDF only from `sm` up: iOS Safari renders iframe
-                 PDFs as a broken single page AND the iframe swallows the
-                 swipe gesture, stranding the carousel. Small screens get
-                 the file tile; the strip and Open still work. --%>
-            <iframe
+            <%!-- An <object>, not an <iframe>, as in the media viewer: WebKit
+                 on iOS and iPadOS draws a PDF in a frame as a picture of its
+                 first page, and the whole document in an <object>. What is
+                 inside it is what a browser with no PDF viewer shows instead.
+                 Only from `sm` up: an inline PDF swallows the swipe gesture,
+                 stranding the carousel. Small screens get the file tile; the
+                 strip and Open still work. That tile is the `sm:hidden` block
+                 below, not the one inside the object: a hidden object hides
+                 its inside too, so a PDF carries the tile twice. --%>
+            <object
               :if={file.pdf?}
-              src={URLSigner.signed_url(file.uuid, "original")}
+              data={URLSigner.signed_url(file.uuid, "original")}
+              type="application/pdf"
               title={file.name}
               class="w-full h-[50vh] hidden sm:block"
-            ></iframe>
+            >
+              <div class="w-full h-full flex flex-col items-center justify-center gap-3">
+                <.file_slide_tile file={file} />
+              </div>
+            </object>
             <div
               :if={!file.pdf?}
               class="w-full h-[50vh] flex flex-col items-center justify-center gap-3"

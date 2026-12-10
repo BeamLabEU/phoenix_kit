@@ -95,11 +95,28 @@ defmodule PhoenixKitWeb.Components.Core.PreviewCardTest do
       refute html =~ "data-pc-step"
     end
 
-    test "files continue the same swipe track after the photos, PDF iframe hidden below sm" do
+    # iOS and iPadOS WebKit draws a PDF in an <iframe> as a picture of its
+    # first page, and the whole document in an <object>.
+    test "files continue the same swipe track after the photos, PDF object hidden below sm" do
       html = render_card(%{files: files()})
 
-      assert html =~ "<iframe"
+      assert html =~ ~r/<object[^>]*type="application\/pdf"/
+      refute html =~ "<iframe", "a framed PDF is one page on an iPad"
       assert html =~ ~s(class="w-full h-[50vh] hidden sm:block")
+
+      # The file goes in `data` (an <object> has no `src`), and what is inside
+      # the object is the file's tile: what a browser with no PDF viewer shows.
+      [object] = Regex.run(~r/<object[^>]*>.*?<\/object>/s, html)
+      assert object =~ ~r{<object[^>]*data="[^"]*/file/pdf-1/original/}
+      refute object =~ ~r/<object[^>]*\ssrc=/
+      assert object =~ "spec-sheet.pdf"
+      assert object =~ ~r{<a[^>]*href="[^"]*/file/pdf-1/original/}
+
+      # Below sm the object is not displayed, its inside included, so the PDF
+      # has a second tile of its own there.
+      [after_object] = Regex.run(~r/<\/object>.*/s, html, capture: :first)
+      assert after_object =~ ~r/sm:hidden[^>]*>.*?spec-sheet\.pdf/s
+
       assert html =~ "notes.txt"
       assert html =~ "pdf"
       assert html =~ "txt"
