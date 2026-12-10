@@ -19,6 +19,99 @@ landmine warnings are kept in the root `AGENTS.md` ("Admin UI Components").
 - **Form layout** — `<.form_section title icon>` is one card per group of fields (`:subtitle` and `:actions` slots); `title` is optional, for a page whose only card needs no heading. Inside one card, sub-groups take `<.section_header icon title>`, not a hand-drawn divider. The footer is `<.form_actions submit_label …>`: Cancel comes from exactly one of the `:cancel` slot, `cancel_click` (+ `cancel_target` inside a LiveComponent) or `cancel_to`, in that precedence; `submitting_label` is the `phx-disable-with` text (default "Saving…"). All three live in `Core.FormSection` / `Core.FormActions`.
 - **Page header action** — the layout's `page_action` map (`%{icon:, label:, navigate:}`) is a navigation chip after the breadcrumb title; add `show_label: true` to write the label beside the icon on `sm` and up (the circle stays on phones). Navigation only — anything interactive goes in `page_toolbar`.
 
+## Buttons and confirmations
+
+One convention for every page of the kit and its modules (approved by the
+product owner, 2026-12). Core's own pages follow it; a module adopts it as it
+touches a page.
+
+**Order and placement**
+
+1. **Dialogs and form footers** are right-aligned: Cancel (`btn-ghost`) on the
+   **left**, the primary or confirm button **rightmost**. A destructive confirm
+   is `btn-error`, rightmost, and says what it does ("Move to trash", "Delete
+   forever"), never "OK". `<.confirm_modal>` and `<.form_actions>` already do
+   this.
+2. **Delete inside an edit form** sits at the far left of the footer
+   (`mr-auto`, an outline error button) or in a Danger zone card, away from
+   Save.
+3. **Left-aligned action rows** (cards, inline toolbars): primary first,
+   destructive last and set apart (`ml-auto` to the far right, an icon, the
+   error tint). Page-header actions: the primary one rightmost. **Row ⋮
+   menus** (`<.table_row_menu>`): the destructive item last, after a
+   `<.table_row_menu_divider />`.
+4. **Inline Save/Cancel rows** (a rename field): Cancel, then Save, the same
+   pair order as a dialog.
+
+**Asking first**
+
+5. **No browser `confirm()`.** It freezes the page and looks foreign. A plain
+   `data-confirm="Delete this?"` already asks in the kit's own dialog (see
+   below), so existing call sites need no change; new code says what the
+   dialog's button does with `confirm_attrs/2`.
+6. **Reversible destructive action in a dense row or card** (Move to trash,
+   Remove from list, Detach): the two-step `<.confirm_button>`, no dialog.
+   **Irreversible or wide** (Delete forever, Revoke all, Empty trash): a
+   dialog, through `confirm_attrs/2` or `<.confirm_modal>`.
+
+**`<.confirm_button>`** (`PhoenixKitWeb.Components.Core.ConfirmButton`,
+imported by `use PhoenixKitWeb`): the first click (or Enter/Space) arms it,
+it turns red and says `confirm_label` ("Confirm?") for `timeout` ms (3000); a
+second click at least 350 ms later fires its `phx-click` with its
+`phx-value-*` and `phx-target`. The second click of a double-click, a held
+Enter, Escape, focus or a press elsewhere and the timeout never fire it. It
+keeps its width (both labels share one grid cell; an icon-only button shows
+the confirm label as an overlay), a polite live region announces it, and
+the armed state is client-side only (`data-pk-armed`, kept through LiveView
+patches by `JS.ignore_attributes/1`).
+
+    <.confirm_button phx-click="trash" phx-value-uuid={f.uuid}
+      icon="hero-trash" label={gettext("Move to trash")} />
+    <.confirm_button phx-click="detach" phx-value-uuid={p.uuid} phx-target={@myself}
+      icon="hero-x-mark" icon_only label={gettext("Remove %{name}", name: n)} size="xs" />
+
+Attributes: `label` (required; the accessible name when `icon_only`),
+`icon`, `icon_only`, `confirm_label`, `variant` (as `<.button>`'s, default
+`ghost`; armed is always red), `size` (default `sm`), `timeout`, `type`,
+`class`, and the rest (`phx-*`, `id`, `disabled`, `form`, `name`, `value`).
+
+**`confirm_attrs(message, opts)`**: the attributes that make any clickable
+element ask in the kit's dialog — `data-confirm` plus the dialog's words.
+`message` is the question and the dialog's title; `title:` puts a title
+above it instead, `label:` names the confirm button (default "Confirm"),
+`danger: true` makes it red with a warning icon (a red trigger, `btn-error`
+/ `text-error`, is red without it).
+
+    <.button variant="error" phx-click="delete" phx-value-uuid={@post.uuid}
+      {confirm_attrs(gettext("Delete this post?"), label: gettext("Delete forever"))}>
+
+**Row menus**: `<.table_row_menu_button confirm={gettext("Delete this user?")}>`
+asks in the dialog (its button says the item's `label`, red for
+`variant="error"`); `two_step` makes the item itself the two-step button
+(`confirm_label` to reword it). `<.table_row_menu_link confirm=…>` and the
+`Core.ContextMenu` items take the same.
+
+**How `data-confirm` becomes the kit's dialog**: `phoenix_kit.js` listens for
+clicks on `window` in the capture phase, before LiveView (`phx-click` and
+links, window bubble listeners), `phoenix_html` (`data-method`, its own
+`data-confirm`) and a form's submit. A click on an element with
+`data-confirm` or `data-pk-confirm` (or inside one) is stopped and the
+dialog is built on the fly (`dialog.modal` with `confirm_modal`'s classes,
+`showModal()`, Cancel focused). Cancel, Escape and the backdrop abort and
+give focus back to the trigger (to the ⋮ when it sat in a row menu, which
+closes on `pk:confirm-open`). Confirm clicks the same element again and lets
+that click through, so the action is exactly the one the element always had;
+`phoenix_html`'s `phoenix.link.click` for it is stopped on the document, so
+the browser is not asked a second time. A trigger re-rendered while the
+dialog was open is found again by its `id`. Default button words follow the
+page's `lang` (a table kept equal to the `.po` files by
+`test/js/confirm.test.cjs`); the trigger's `data-pk-confirm-label` /
+`-cancel` / `-title` / `-danger` win. `<html data-pk-native-confirm>` hands
+plain `data-confirm` back to the browser for a host that wants it
+(`data-pk-confirm` still asks in-app). A page that does not load
+`phoenix_kit.js` keeps `phoenix_html`'s browser box — which is why
+`data-confirm` is the attribute to write, not `data-pk-confirm`.
+
 ## Core List-UI Components
 
 The canonical toolkit for admin list views — DnD reorder, bulk-select, sort, strategy reorder, load-more pagination. All live in `lib/phoenix_kit_web/components/core/`. Reference call sites: `phoenix_kit_projects`' `projects_live.ex` / `tasks_live.ex` / `templates_live.ex`.
