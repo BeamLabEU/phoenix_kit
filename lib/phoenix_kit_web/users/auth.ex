@@ -1289,6 +1289,7 @@ defmodule PhoenixKitWeb.Users.Auth do
   defp prepare_admin_mount(socket, true, force_layout?) do
     socket
     |> attach_locale_hook()
+    |> attach_page_heading_reset()
     |> maybe_subscribe_to_module_events()
     |> maybe_apply_plugin_layout(force_layout?)
   end
@@ -1296,7 +1297,41 @@ defmodule PhoenixKitWeb.Users.Auth do
   defp prepare_admin_mount(socket, false, force_layout?) do
     socket
     |> attach_locale_hook()
+    |> attach_page_heading_reset()
     |> maybe_apply_plugin_layout(force_layout?)
+  end
+
+  # `page_heading` (and its `page_heading_path`) is the header's per-record
+  # title — an edit page shows the record's name there. A LiveView that sets
+  # it for one live action and not another would carry it across a
+  # `push_patch` into a page it does not describe, so every `handle_params`
+  # after the first clears it before the page's own `handle_params` runs (an
+  # on_mount hook runs first); a page that wants it sets it again there. The
+  # first call is the initial render's, which keeps what `mount/3` set.
+  # Guarded like the other hooks: LiveView raises on a second attach of one id.
+  defp attach_page_heading_reset(%{private: %{phoenix_kit_page_heading_reset: _}} = socket),
+    do: socket
+
+  defp attach_page_heading_reset(socket) do
+    socket
+    |> Phoenix.LiveView.put_private(:phoenix_kit_page_heading_reset, :first)
+    |> attach_hook(:phoenix_kit_page_heading_reset, :handle_params, &reset_page_heading/3)
+  end
+
+  defp reset_page_heading(_params, _uri, socket) do
+    case socket.private[:phoenix_kit_page_heading_reset] do
+      :first ->
+        {:cont, Phoenix.LiveView.put_private(socket, :phoenix_kit_page_heading_reset, :seen)}
+
+      _seen ->
+        {:cont, clear_page_heading(socket)}
+    end
+  end
+
+  defp clear_page_heading(socket) do
+    Enum.reduce([:page_heading, :page_heading_path], socket, fn key, acc ->
+      if acc.assigns[key] == nil, do: acc, else: Phoenix.Component.assign(acc, key, nil)
+    end)
   end
 
   # The admin-area rejection: authenticated, past the account gate, but holding

@@ -88,6 +88,17 @@ defmodule PhoenixKitWeb.Components.LayoutWrapper do
   attr :phoenix_kit_current_scope, :any, default: nil
   attr :phoenix_kit_current_user, :any, default: nil
   attr :page_title, :string, default: nil
+
+  attr :page_heading, :string,
+    default: nil,
+    doc:
+      "What the header bar shows as the page's title when it should differ from the tab's `page_title` — an edit page titles its tab \"Edit Copper\" and shows just \"Copper\" in the bar. `nil` or `\"\"` shows `page_title`, as before. When shown and different from `page_title`, the visible text is `aria-hidden` and `page_title` is read out instead (`sr-only`), so the \"Edit\" cue still reaches a screen reader. Core's admin `on_mount` clears it on every `handle_params` after the first (a `push_patch` within the LiveView), so a page sets it in `handle_params`. Guide: `dev_docs/guides/2026-09-25-admin-header-trail.md`."
+
+  attr :page_heading_path, :string,
+    default: nil,
+    doc:
+      "Makes a shown `page_heading` a `navigate` link (same look as the title) — on an edit page, the record's own page, which the trail no longer links once the record crumb is gone. Ignored without a `page_heading`; `nil` or `\"\"` leaves plain text. Cleared with `page_heading` on a patch."
+
   attr :page_subtitle, :string, default: nil
 
   attr :page_section, :string,
@@ -879,6 +890,10 @@ defmodule PhoenixKitWeb.Components.LayoutWrapper do
     # On a settings page the level under "Settings" gets a ▾ listing the other
     # settings sections; any other page keeps what it passed.
     {page_crumbs, page_title_switcher} = SettingsSections.with_switcher(assigns)
+    page_heading = present(assigns[:page_heading])
+    # A page with only a heading still gets the trail; the heading then IS
+    # the title, so nothing is hidden from a screen reader.
+    page_title = assigns[:page_title] || page_heading
     auth_logo_url = auth_logo_url()
     show_admin_nav = Scope.can_access_admin_area?(assigns[:phoenix_kit_current_scope])
 
@@ -900,7 +915,11 @@ defmodule PhoenixKitWeb.Components.LayoutWrapper do
       phoenix_kit_current_user: assigns[:phoenix_kit_current_user],
       current_path: assigns[:current_path],
       current_host: assigns[:current_host] || socket_host(assigns[:socket]),
-      page_title: assigns[:page_title],
+      page_title: page_title,
+      # Shown in place of the title only when it says something else; `nil`
+      # renders the title exactly as before.
+      page_heading: if(page_heading != page_title, do: page_heading),
+      page_heading_path: page_heading && present(assigns[:page_heading_path]),
       page_subtitle: assigns[:page_subtitle],
       page_section: assigns[:page_section],
       page_section_path: assigns[:page_section_path],
@@ -908,7 +927,7 @@ defmodule PhoenixKitWeb.Components.LayoutWrapper do
       page_title_switcher: page_title_switcher,
       logo_link:
         logo_link_attrs(
-          assigns[:page_title],
+          page_title,
           assigns[:page_section],
           assigns[:page_section_path],
           page_crumbs,
@@ -984,6 +1003,10 @@ defmodule PhoenixKitWeb.Components.LayoutWrapper do
       auth_logo_url: auth_logo_url
     }
   end
+
+  # "" is as good as unset: `"" || fallback` is "" in Elixir.
+  defp present(value) when is_binary(value) and value != "", do: value
+  defp present(_value), do: nil
 
   defp auth_logo_url do
     case PhoenixKit.Settings.get_logo_uuid_cached() do
@@ -1304,9 +1327,33 @@ defmodule PhoenixKitWeb.Components.LayoutWrapper do
                            a fixed h-16, so the extra line never moves anything.
                            From sm up it is the single truncated line as before. --%>
                       <span
+                        :if={is_nil(@page_heading)}
                         id="pk-header-title"
                         class="font-semibold text-base-content truncate min-w-0 max-sm:text-xs max-sm:leading-tight max-sm:whitespace-normal max-sm:line-clamp-2 max-sm:break-words"
                       >{@page_title}</span>
+                      <%!-- `page_heading`: the bar shows it (an edit page: the
+                           record's name) while the tab keeps `page_title`
+                           ("Edit …"). The visible text is hidden from screen
+                           readers and the title read out in its place, so the
+                           mode is still announced. `page_heading_path` makes
+                           it a link to the record's own page: one focusable
+                           link named by the title (`aria-label`), not an
+                           aria-hidden link that keyboard focus would still
+                           reach, beside an invisible second one. --%>
+                      <.link
+                        :if={@page_heading && @page_heading_path}
+                        id="pk-header-title"
+                        navigate={@page_heading_path}
+                        aria-label={@page_title}
+                        class="font-semibold text-base-content hover:underline truncate min-w-0 max-sm:text-xs max-sm:leading-tight max-sm:whitespace-normal max-sm:line-clamp-2 max-sm:break-words"
+                      >{@page_heading}</.link>
+                      <span
+                        :if={@page_heading && !@page_heading_path}
+                        id="pk-header-title"
+                        aria-hidden="true"
+                        class="font-semibold text-base-content truncate min-w-0 max-sm:text-xs max-sm:leading-tight max-sm:whitespace-normal max-sm:line-clamp-2 max-sm:break-words"
+                      >{@page_heading}</span>
+                      <span :if={@page_heading && !@page_heading_path} class="sr-only">{@page_title}</span>
                       <.crumb_switcher
                         :if={@page_title_switcher}
                         id="pk-title-switcher"
