@@ -343,6 +343,9 @@ test("a toggle to closed mid-close, or on a <details> not closing, changes nothi
   assert.equal(acc.animations[0].cancelled, false);
   acc.animations[0].onfinish();
   assert.equal(acc.details.open, false);
+  // Already closed: no toggle of its own is on the way, so none is expected
+  // (an expected one would swallow the next patch's toggle).
+  assert.ok(!acc.details.__pkOwnToggle);
 
   const idle = accordion();
   onAnimatedCloseToggle({ target: idle.details });

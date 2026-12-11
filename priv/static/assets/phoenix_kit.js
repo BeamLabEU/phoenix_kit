@@ -7677,8 +7677,11 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     if (details.__pkClosing !== run) return;
     details.__pkClosing = null;
     details.setAttribute(CLOSING, ""); // again, in case a patch dropped it
-    details.__pkOwnToggle = true;
-    details.open = false;
+    if (details.open) {
+      // Our own `toggle` is on its way (none when a patch already closed it).
+      details.__pkOwnToggle = true;
+      details.open = false;
+    }
     void details.offsetHeight; // the closed state lands while transitions are off
     run.forEach(function(a) { a.cancel(); });
     window.requestAnimationFrame(function() {
