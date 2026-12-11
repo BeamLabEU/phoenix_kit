@@ -875,7 +875,7 @@ defmodule PhoenixKitWeb.Components.LayoutWrapper do
   # ▾ would be out of reach on a phone). Without a logo the old trail stays.
   defp crumb_visibility(last?, crumb, logo?) do
     cond do
-      !last? -> "hidden sm:flex shrink-0"
+      !last? -> "hidden sm:flex max-w-48"
       !logo? or crumb[:switcher] -> "flex"
       true -> "hidden sm:flex"
     end
@@ -1320,7 +1320,7 @@ defmodule PhoenixKitWeb.Components.LayoutWrapper do
                           id={"pk-crumb-switcher-#{idx}"}
                           switcher={crumb.switcher}
                         />
-                        <span class="text-base-content/30">/</span>
+                        <span class="text-base-content/30 shrink-0">/</span>
                       </span>
                       <%!-- Below sm the title is small and may take two lines
                            (clamped, ellipsis only past the second) — the bar is
