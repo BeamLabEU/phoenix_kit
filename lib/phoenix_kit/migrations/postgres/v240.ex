@@ -110,7 +110,7 @@ defmodule PhoenixKit.Migrations.Postgres.V240 do
     [
       "SET lock_timeout = '5000ms'",
       "DROP TABLE IF EXISTS #{p}phoenix_kit_console_agent_links",
-      "COMMENT ON TABLE #{p}phoenix_kit IS '240'",
+      "COMMENT ON TABLE #{p}phoenix_kit IS '239'",
       "RESET lock_timeout"
     ]
   end
