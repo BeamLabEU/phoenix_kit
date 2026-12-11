@@ -529,6 +529,26 @@ test("the first write sets the used cookie the server answers at logout", async 
   assert.equal(off.readCookie(s.p.document, "pk_offline_used"), mark, "set once, not on every write");
 });
 
+test("the used cookie is renewed by every write, and set again by a read that finds entries", async () => {
+  // Safari drops a script's cookie after 7 days; without it a logout wipes nothing.
+  const s = storePage();
+  const written = [];
+  const set = s.p.cookies.set;
+  s.p.cookies.set = (str) => { written.push(str); set(str); };
+  await s.api.store("pub").put("k", 1);
+  written.length = 0;
+  await s.api.store("pub").put("k", 2);
+  assert.ok(written.some((c) => c.startsWith("pk_offline_used=") && c.includes("max-age=31536000")), "renewed");
+
+  s.p.cookies.set("pk_offline_used=; max-age=0");
+  // A page loaded after it was dropped, over the same database.
+  const later = storePage({ backend: s.backend });
+  assert.deepEqual(await later.api.store("empty").list(), []);
+  assert.equal(off.readCookie(later.p.document, "pk_offline_used"), null, "nothing kept, nothing said");
+  assert.deepEqual((await later.api.store("pub").list()).map((e) => e.value), [2]);
+  assert.notEqual(off.readCookie(later.p.document, "pk_offline_used"), null);
+});
+
 test("a stale page stays refused after someone else's first write sets a new used mark", async () => {
   const s = storePage();
   const box = s.api.store("pub");

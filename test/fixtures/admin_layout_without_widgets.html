@@ -1240,7 +1240,7 @@
       </li>
 
       <li class="sm:hidden">
-  <details id="pk-admin-menu-theme" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;open&quot;]}]]">
+  <details id="pk-admin-menu-theme" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;open&quot;]}],[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phoenix_kit:theme-sync&quot;}]]">
     <summary class="flex items-center gap-3">
       <span class="hero-swatch w-4 h-4"></span>
       <span class="flex-1">Theme</span>
@@ -1248,7 +1248,7 @@
     </summary>
     <ul role="group" aria-label="Theme">
       <li>
-        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}],[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phoenix_kit:theme-sync&quot;}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;system&quot;}}]]" data-phx-theme="system" data-theme-target="system" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
+        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;system&quot;}}]]" data-phx-theme="system" data-theme-target="system" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
           
     <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-base-200 bg-base-100 shadow-sm">
       <svg class="size-4 opacity-90" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1264,7 +1264,7 @@
 </svg>
         </button>
       </li><li>
-        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}],[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phoenix_kit:theme-sync&quot;}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;phoenix-light&quot;}}]]" data-phx-theme="phoenix-light" data-theme-target="phoenix-light" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
+        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;phoenix-light&quot;}}]]" data-phx-theme="phoenix-light" data-theme-target="phoenix-light" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
           
     <div data-theme="phoenix-light" class="grid h-8 w-8 shrink-0 grid-cols-2 gap-0.5 rounded-md border border-base-200 bg-base-100 p-0.5 shadow-sm">
       <div class="rounded-full bg-base-content"></div>
@@ -1279,7 +1279,7 @@
 </svg>
         </button>
       </li><li>
-        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}],[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phoenix_kit:theme-sync&quot;}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;phoenix-dark&quot;}}]]" data-phx-theme="phoenix-dark" data-theme-target="phoenix-dark" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
+        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;phoenix-dark&quot;}}]]" data-phx-theme="phoenix-dark" data-theme-target="phoenix-dark" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
           
     <div data-theme="phoenix-dark" class="grid h-8 w-8 shrink-0 grid-cols-2 gap-0.5 rounded-md border border-base-200 bg-base-100 p-0.5 shadow-sm">
       <div class="rounded-full bg-base-content"></div>
@@ -1294,7 +1294,7 @@
 </svg>
         </button>
       </li><li>
-        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}],[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phoenix_kit:theme-sync&quot;}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;light&quot;}}]]" data-phx-theme="light" data-theme-target="light" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
+        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;light&quot;}}]]" data-phx-theme="light" data-theme-target="light" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
           
     <div data-theme="light" class="grid h-8 w-8 shrink-0 grid-cols-2 gap-0.5 rounded-md border border-base-200 bg-base-100 p-0.5 shadow-sm">
       <div class="rounded-full bg-base-content"></div>
@@ -1309,7 +1309,7 @@
 </svg>
         </button>
       </li><li>
-        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}],[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phoenix_kit:theme-sync&quot;}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;dark&quot;}}]]" data-phx-theme="dark" data-theme-target="dark" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
+        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;dark&quot;}}]]" data-phx-theme="dark" data-theme-target="dark" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
           
     <div data-theme="dark" class="grid h-8 w-8 shrink-0 grid-cols-2 gap-0.5 rounded-md border border-base-200 bg-base-100 p-0.5 shadow-sm">
       <div class="rounded-full bg-base-content"></div>
@@ -1324,7 +1324,7 @@
 </svg>
         </button>
       </li><li>
-        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}],[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phoenix_kit:theme-sync&quot;}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;cupcake&quot;}}]]" data-phx-theme="cupcake" data-theme-target="cupcake" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
+        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;cupcake&quot;}}]]" data-phx-theme="cupcake" data-theme-target="cupcake" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
           
     <div data-theme="cupcake" class="grid h-8 w-8 shrink-0 grid-cols-2 gap-0.5 rounded-md border border-base-200 bg-base-100 p-0.5 shadow-sm">
       <div class="rounded-full bg-base-content"></div>
@@ -1339,7 +1339,7 @@
 </svg>
         </button>
       </li><li>
-        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}],[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phoenix_kit:theme-sync&quot;}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;bumblebee&quot;}}]]" data-phx-theme="bumblebee" data-theme-target="bumblebee" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
+        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;bumblebee&quot;}}]]" data-phx-theme="bumblebee" data-theme-target="bumblebee" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
           
     <div data-theme="bumblebee" class="grid h-8 w-8 shrink-0 grid-cols-2 gap-0.5 rounded-md border border-base-200 bg-base-100 p-0.5 shadow-sm">
       <div class="rounded-full bg-base-content"></div>
@@ -1354,7 +1354,7 @@
 </svg>
         </button>
       </li><li>
-        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}],[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phoenix_kit:theme-sync&quot;}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;emerald&quot;}}]]" data-phx-theme="emerald" data-theme-target="emerald" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
+        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;emerald&quot;}}]]" data-phx-theme="emerald" data-theme-target="emerald" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
           
     <div data-theme="emerald" class="grid h-8 w-8 shrink-0 grid-cols-2 gap-0.5 rounded-md border border-base-200 bg-base-100 p-0.5 shadow-sm">
       <div class="rounded-full bg-base-content"></div>
@@ -1369,7 +1369,7 @@
 </svg>
         </button>
       </li><li>
-        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}],[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phoenix_kit:theme-sync&quot;}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;corporate&quot;}}]]" data-phx-theme="corporate" data-theme-target="corporate" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
+        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;corporate&quot;}}]]" data-phx-theme="corporate" data-theme-target="corporate" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
           
     <div data-theme="corporate" class="grid h-8 w-8 shrink-0 grid-cols-2 gap-0.5 rounded-md border border-base-200 bg-base-100 p-0.5 shadow-sm">
       <div class="rounded-full bg-base-content"></div>
@@ -1384,7 +1384,7 @@
 </svg>
         </button>
       </li><li>
-        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}],[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phoenix_kit:theme-sync&quot;}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;synthwave&quot;}}]]" data-phx-theme="synthwave" data-theme-target="synthwave" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
+        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;synthwave&quot;}}]]" data-phx-theme="synthwave" data-theme-target="synthwave" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
           
     <div data-theme="synthwave" class="grid h-8 w-8 shrink-0 grid-cols-2 gap-0.5 rounded-md border border-base-200 bg-base-100 p-0.5 shadow-sm">
       <div class="rounded-full bg-base-content"></div>
@@ -1399,7 +1399,7 @@
 </svg>
         </button>
       </li><li>
-        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}],[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phoenix_kit:theme-sync&quot;}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;retro&quot;}}]]" data-phx-theme="retro" data-theme-target="retro" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
+        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;retro&quot;}}]]" data-phx-theme="retro" data-theme-target="retro" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
           
     <div data-theme="retro" class="grid h-8 w-8 shrink-0 grid-cols-2 gap-0.5 rounded-md border border-base-200 bg-base-100 p-0.5 shadow-sm">
       <div class="rounded-full bg-base-content"></div>
@@ -1414,7 +1414,7 @@
 </svg>
         </button>
       </li><li>
-        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}],[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phoenix_kit:theme-sync&quot;}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;cyberpunk&quot;}}]]" data-phx-theme="cyberpunk" data-theme-target="cyberpunk" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
+        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;cyberpunk&quot;}}]]" data-phx-theme="cyberpunk" data-theme-target="cyberpunk" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
           
     <div data-theme="cyberpunk" class="grid h-8 w-8 shrink-0 grid-cols-2 gap-0.5 rounded-md border border-base-200 bg-base-100 p-0.5 shadow-sm">
       <div class="rounded-full bg-base-content"></div>
@@ -1429,7 +1429,7 @@
 </svg>
         </button>
       </li><li>
-        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}],[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phoenix_kit:theme-sync&quot;}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;valentine&quot;}}]]" data-phx-theme="valentine" data-theme-target="valentine" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
+        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;valentine&quot;}}]]" data-phx-theme="valentine" data-theme-target="valentine" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
           
     <div data-theme="valentine" class="grid h-8 w-8 shrink-0 grid-cols-2 gap-0.5 rounded-md border border-base-200 bg-base-100 p-0.5 shadow-sm">
       <div class="rounded-full bg-base-content"></div>
@@ -1444,7 +1444,7 @@
 </svg>
         </button>
       </li><li>
-        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}],[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phoenix_kit:theme-sync&quot;}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;halloween&quot;}}]]" data-phx-theme="halloween" data-theme-target="halloween" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
+        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;halloween&quot;}}]]" data-phx-theme="halloween" data-theme-target="halloween" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
           
     <div data-theme="halloween" class="grid h-8 w-8 shrink-0 grid-cols-2 gap-0.5 rounded-md border border-base-200 bg-base-100 p-0.5 shadow-sm">
       <div class="rounded-full bg-base-content"></div>
@@ -1459,7 +1459,7 @@
 </svg>
         </button>
       </li><li>
-        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}],[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phoenix_kit:theme-sync&quot;}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;garden&quot;}}]]" data-phx-theme="garden" data-theme-target="garden" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
+        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;garden&quot;}}]]" data-phx-theme="garden" data-theme-target="garden" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
           
     <div data-theme="garden" class="grid h-8 w-8 shrink-0 grid-cols-2 gap-0.5 rounded-md border border-base-200 bg-base-100 p-0.5 shadow-sm">
       <div class="rounded-full bg-base-content"></div>
@@ -1474,7 +1474,7 @@
 </svg>
         </button>
       </li><li>
-        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}],[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phoenix_kit:theme-sync&quot;}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;forest&quot;}}]]" data-phx-theme="forest" data-theme-target="forest" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
+        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;forest&quot;}}]]" data-phx-theme="forest" data-theme-target="forest" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
           
     <div data-theme="forest" class="grid h-8 w-8 shrink-0 grid-cols-2 gap-0.5 rounded-md border border-base-200 bg-base-100 p-0.5 shadow-sm">
       <div class="rounded-full bg-base-content"></div>
@@ -1489,7 +1489,7 @@
 </svg>
         </button>
       </li><li>
-        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}],[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phoenix_kit:theme-sync&quot;}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;aqua&quot;}}]]" data-phx-theme="aqua" data-theme-target="aqua" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
+        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;aqua&quot;}}]]" data-phx-theme="aqua" data-theme-target="aqua" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
           
     <div data-theme="aqua" class="grid h-8 w-8 shrink-0 grid-cols-2 gap-0.5 rounded-md border border-base-200 bg-base-100 p-0.5 shadow-sm">
       <div class="rounded-full bg-base-content"></div>
@@ -1504,7 +1504,7 @@
 </svg>
         </button>
       </li><li>
-        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}],[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phoenix_kit:theme-sync&quot;}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;lofi&quot;}}]]" data-phx-theme="lofi" data-theme-target="lofi" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
+        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;lofi&quot;}}]]" data-phx-theme="lofi" data-theme-target="lofi" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
           
     <div data-theme="lofi" class="grid h-8 w-8 shrink-0 grid-cols-2 gap-0.5 rounded-md border border-base-200 bg-base-100 p-0.5 shadow-sm">
       <div class="rounded-full bg-base-content"></div>
@@ -1519,7 +1519,7 @@
 </svg>
         </button>
       </li><li>
-        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}],[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phoenix_kit:theme-sync&quot;}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;pastel&quot;}}]]" data-phx-theme="pastel" data-theme-target="pastel" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
+        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;pastel&quot;}}]]" data-phx-theme="pastel" data-theme-target="pastel" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
           
     <div data-theme="pastel" class="grid h-8 w-8 shrink-0 grid-cols-2 gap-0.5 rounded-md border border-base-200 bg-base-100 p-0.5 shadow-sm">
       <div class="rounded-full bg-base-content"></div>
@@ -1534,7 +1534,7 @@
 </svg>
         </button>
       </li><li>
-        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}],[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phoenix_kit:theme-sync&quot;}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;fantasy&quot;}}]]" data-phx-theme="fantasy" data-theme-target="fantasy" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
+        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;fantasy&quot;}}]]" data-phx-theme="fantasy" data-theme-target="fantasy" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
           
     <div data-theme="fantasy" class="grid h-8 w-8 shrink-0 grid-cols-2 gap-0.5 rounded-md border border-base-200 bg-base-100 p-0.5 shadow-sm">
       <div class="rounded-full bg-base-content"></div>
@@ -1549,7 +1549,7 @@
 </svg>
         </button>
       </li><li>
-        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}],[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phoenix_kit:theme-sync&quot;}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;wireframe&quot;}}]]" data-phx-theme="wireframe" data-theme-target="wireframe" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
+        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;wireframe&quot;}}]]" data-phx-theme="wireframe" data-theme-target="wireframe" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
           
     <div data-theme="wireframe" class="grid h-8 w-8 shrink-0 grid-cols-2 gap-0.5 rounded-md border border-base-200 bg-base-100 p-0.5 shadow-sm">
       <div class="rounded-full bg-base-content"></div>
@@ -1564,7 +1564,7 @@
 </svg>
         </button>
       </li><li>
-        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}],[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phoenix_kit:theme-sync&quot;}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;black&quot;}}]]" data-phx-theme="black" data-theme-target="black" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
+        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;black&quot;}}]]" data-phx-theme="black" data-theme-target="black" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
           
     <div data-theme="black" class="grid h-8 w-8 shrink-0 grid-cols-2 gap-0.5 rounded-md border border-base-200 bg-base-100 p-0.5 shadow-sm">
       <div class="rounded-full bg-base-content"></div>
@@ -1579,7 +1579,7 @@
 </svg>
         </button>
       </li><li>
-        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}],[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phoenix_kit:theme-sync&quot;}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;luxury&quot;}}]]" data-phx-theme="luxury" data-theme-target="luxury" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
+        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;luxury&quot;}}]]" data-phx-theme="luxury" data-theme-target="luxury" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
           
     <div data-theme="luxury" class="grid h-8 w-8 shrink-0 grid-cols-2 gap-0.5 rounded-md border border-base-200 bg-base-100 p-0.5 shadow-sm">
       <div class="rounded-full bg-base-content"></div>
@@ -1594,7 +1594,7 @@
 </svg>
         </button>
       </li><li>
-        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}],[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phoenix_kit:theme-sync&quot;}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;dracula&quot;}}]]" data-phx-theme="dracula" data-theme-target="dracula" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
+        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;dracula&quot;}}]]" data-phx-theme="dracula" data-theme-target="dracula" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
           
     <div data-theme="dracula" class="grid h-8 w-8 shrink-0 grid-cols-2 gap-0.5 rounded-md border border-base-200 bg-base-100 p-0.5 shadow-sm">
       <div class="rounded-full bg-base-content"></div>
@@ -1609,7 +1609,7 @@
 </svg>
         </button>
       </li><li>
-        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}],[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phoenix_kit:theme-sync&quot;}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;cmyk&quot;}}]]" data-phx-theme="cmyk" data-theme-target="cmyk" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
+        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;cmyk&quot;}}]]" data-phx-theme="cmyk" data-theme-target="cmyk" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
           
     <div data-theme="cmyk" class="grid h-8 w-8 shrink-0 grid-cols-2 gap-0.5 rounded-md border border-base-200 bg-base-100 p-0.5 shadow-sm">
       <div class="rounded-full bg-base-content"></div>
@@ -1624,7 +1624,7 @@
 </svg>
         </button>
       </li><li>
-        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}],[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phoenix_kit:theme-sync&quot;}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;autumn&quot;}}]]" data-phx-theme="autumn" data-theme-target="autumn" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
+        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;autumn&quot;}}]]" data-phx-theme="autumn" data-theme-target="autumn" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
           
     <div data-theme="autumn" class="grid h-8 w-8 shrink-0 grid-cols-2 gap-0.5 rounded-md border border-base-200 bg-base-100 p-0.5 shadow-sm">
       <div class="rounded-full bg-base-content"></div>
@@ -1639,7 +1639,7 @@
 </svg>
         </button>
       </li><li>
-        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}],[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phoenix_kit:theme-sync&quot;}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;business&quot;}}]]" data-phx-theme="business" data-theme-target="business" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
+        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;business&quot;}}]]" data-phx-theme="business" data-theme-target="business" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
           
     <div data-theme="business" class="grid h-8 w-8 shrink-0 grid-cols-2 gap-0.5 rounded-md border border-base-200 bg-base-100 p-0.5 shadow-sm">
       <div class="rounded-full bg-base-content"></div>
@@ -1654,7 +1654,7 @@
 </svg>
         </button>
       </li><li>
-        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}],[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phoenix_kit:theme-sync&quot;}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;acid&quot;}}]]" data-phx-theme="acid" data-theme-target="acid" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
+        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;acid&quot;}}]]" data-phx-theme="acid" data-theme-target="acid" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
           
     <div data-theme="acid" class="grid h-8 w-8 shrink-0 grid-cols-2 gap-0.5 rounded-md border border-base-200 bg-base-100 p-0.5 shadow-sm">
       <div class="rounded-full bg-base-content"></div>
@@ -1669,7 +1669,7 @@
 </svg>
         </button>
       </li><li>
-        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}],[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phoenix_kit:theme-sync&quot;}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;lemonade&quot;}}]]" data-phx-theme="lemonade" data-theme-target="lemonade" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
+        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;lemonade&quot;}}]]" data-phx-theme="lemonade" data-theme-target="lemonade" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
           
     <div data-theme="lemonade" class="grid h-8 w-8 shrink-0 grid-cols-2 gap-0.5 rounded-md border border-base-200 bg-base-100 p-0.5 shadow-sm">
       <div class="rounded-full bg-base-content"></div>
@@ -1684,7 +1684,7 @@
 </svg>
         </button>
       </li><li>
-        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}],[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phoenix_kit:theme-sync&quot;}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;night&quot;}}]]" data-phx-theme="night" data-theme-target="night" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
+        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;night&quot;}}]]" data-phx-theme="night" data-theme-target="night" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
           
     <div data-theme="night" class="grid h-8 w-8 shrink-0 grid-cols-2 gap-0.5 rounded-md border border-base-200 bg-base-100 p-0.5 shadow-sm">
       <div class="rounded-full bg-base-content"></div>
@@ -1699,7 +1699,7 @@
 </svg>
         </button>
       </li><li>
-        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}],[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phoenix_kit:theme-sync&quot;}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;coffee&quot;}}]]" data-phx-theme="coffee" data-theme-target="coffee" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
+        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;coffee&quot;}}]]" data-phx-theme="coffee" data-theme-target="coffee" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
           
     <div data-theme="coffee" class="grid h-8 w-8 shrink-0 grid-cols-2 gap-0.5 rounded-md border border-base-200 bg-base-100 p-0.5 shadow-sm">
       <div class="rounded-full bg-base-content"></div>
@@ -1714,7 +1714,7 @@
 </svg>
         </button>
       </li><li>
-        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}],[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phoenix_kit:theme-sync&quot;}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;winter&quot;}}]]" data-phx-theme="winter" data-theme-target="winter" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
+        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;winter&quot;}}]]" data-phx-theme="winter" data-theme-target="winter" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
           
     <div data-theme="winter" class="grid h-8 w-8 shrink-0 grid-cols-2 gap-0.5 rounded-md border border-base-200 bg-base-100 p-0.5 shadow-sm">
       <div class="rounded-full bg-base-content"></div>
@@ -1729,7 +1729,7 @@
 </svg>
         </button>
       </li><li>
-        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}],[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phoenix_kit:theme-sync&quot;}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;dim&quot;}}]]" data-phx-theme="dim" data-theme-target="dim" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
+        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;dim&quot;}}]]" data-phx-theme="dim" data-theme-target="dim" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
           
     <div data-theme="dim" class="grid h-8 w-8 shrink-0 grid-cols-2 gap-0.5 rounded-md border border-base-200 bg-base-100 p-0.5 shadow-sm">
       <div class="rounded-full bg-base-content"></div>
@@ -1744,7 +1744,7 @@
 </svg>
         </button>
       </li><li>
-        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}],[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phoenix_kit:theme-sync&quot;}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;nord&quot;}}]]" data-phx-theme="nord" data-theme-target="nord" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
+        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;nord&quot;}}]]" data-phx-theme="nord" data-theme-target="nord" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
           
     <div data-theme="nord" class="grid h-8 w-8 shrink-0 grid-cols-2 gap-0.5 rounded-md border border-base-200 bg-base-100 p-0.5 shadow-sm">
       <div class="rounded-full bg-base-content"></div>
@@ -1759,7 +1759,7 @@
 </svg>
         </button>
       </li><li>
-        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}],[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phoenix_kit:theme-sync&quot;}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;sunset&quot;}}]]" data-phx-theme="sunset" data-theme-target="sunset" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
+        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;sunset&quot;}}]]" data-phx-theme="sunset" data-theme-target="sunset" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
           
     <div data-theme="sunset" class="grid h-8 w-8 shrink-0 grid-cols-2 gap-0.5 rounded-md border border-base-200 bg-base-100 p-0.5 shadow-sm">
       <div class="rounded-full bg-base-content"></div>
@@ -1774,7 +1774,7 @@
 </svg>
         </button>
       </li><li>
-        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}],[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phoenix_kit:theme-sync&quot;}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;caramellatte&quot;}}]]" data-phx-theme="caramellatte" data-theme-target="caramellatte" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
+        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;caramellatte&quot;}}]]" data-phx-theme="caramellatte" data-theme-target="caramellatte" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
           
     <div data-theme="caramellatte" class="grid h-8 w-8 shrink-0 grid-cols-2 gap-0.5 rounded-md border border-base-200 bg-base-100 p-0.5 shadow-sm">
       <div class="rounded-full bg-base-content"></div>
@@ -1789,7 +1789,7 @@
 </svg>
         </button>
       </li><li>
-        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}],[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phoenix_kit:theme-sync&quot;}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;abyss&quot;}}]]" data-phx-theme="abyss" data-theme-target="abyss" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
+        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;abyss&quot;}}]]" data-phx-theme="abyss" data-theme-target="abyss" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
           
     <div data-theme="abyss" class="grid h-8 w-8 shrink-0 grid-cols-2 gap-0.5 rounded-md border border-base-200 bg-base-100 p-0.5 shadow-sm">
       <div class="rounded-full bg-base-content"></div>
@@ -1804,7 +1804,7 @@
 </svg>
         </button>
       </li><li>
-        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}],[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phoenix_kit:theme-sync&quot;}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;silk&quot;}}]]" data-phx-theme="silk" data-theme-target="silk" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
+        <button type="button" aria-pressed="false" phx-mounted="[[&quot;ignore_attrs&quot;,{&quot;attrs&quot;:[&quot;aria-pressed&quot;]}]]" phx-click="[[&quot;dispatch&quot;,{&quot;event&quot;:&quot;phx:set-theme&quot;,&quot;detail&quot;:{&quot;theme&quot;:&quot;silk&quot;}}]]" data-phx-theme="silk" data-theme-target="silk" data-theme-role="inline-option" class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70">
           
     <div data-theme="silk" class="grid h-8 w-8 shrink-0 grid-cols-2 gap-0.5 rounded-md border border-base-200 bg-base-100 p-0.5 shadow-sm">
       <div class="rounded-full bg-base-content"></div>

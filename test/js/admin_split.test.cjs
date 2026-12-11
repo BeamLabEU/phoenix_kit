@@ -306,8 +306,8 @@ test("a size budget keeps the public file public", () => {
   // -> 492 (the offline foundation, ~19 KB with its notes: window.PhoenixKitOffline,
   // the connection status, the `data-pk-unsent-guard` leave-page guard and the
   // IndexedDB outbox, all opt-in; generic groundwork any page may use, the guard
-  // delegated on the document like the declarative handlers. 501 536 B, so
-  // 492 KiB = 503 808 B leaves ~2.2 KB).
+  // delegated on the document like the declarative handlers. 502 165 B, so
+  // 492 KiB = 503 808 B leaves ~1.6 KB).
   assert.ok(publicBytes < 492 * 1024, "phoenix_kit.js is " + publicBytes + " bytes");
   assert.ok(adminBytes > publicBytes / 2, "the admin file is where the weight went");
 });

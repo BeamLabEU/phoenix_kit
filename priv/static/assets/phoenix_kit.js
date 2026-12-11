@@ -7938,7 +7938,12 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       done(false);
     });
     dialog.addEventListener("cancel", function(e) { e.preventDefault(); done(false); });
-    dialog.addEventListener("click", function(e) { if (e.target === dialog) done(false); });
+    // A click in here is not one "away" from what is around the trigger:
+    // LiveView's phx-click-away (on window) would close the panel beneath.
+    dialog.addEventListener("click", function(e) {
+      e.stopPropagation();
+      if (e.target === dialog) done(false);
+    });
 
     document.body.appendChild(dialog);
     dialog.showModal();
@@ -8023,10 +8028,12 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     ask(el, text, actor, tab);
   }
 
-  // phoenix_html's own ask, on the click this file let through.
+  // phoenix_html's own ask, on the click this file let through. Not a
+  // <form>'s: this file does not ask for one, so the browser must.
   function onLinkClick(e) {
     var t = e.target;
-    if (t && t.hasAttribute && t.hasAttribute("data-confirm") && message(t)) e.stopPropagation();
+    if (!t || !t.hasAttribute || t.tagName === "FORM") return;
+    if (t.hasAttribute("data-confirm") && message(t)) e.stopPropagation();
   }
 
   // A held Enter repeats the click: only its first press counts.
@@ -11905,10 +11912,22 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
         return { key: rec.key, value: JSON.parse(rec.value), at: rec.at, user: rec.user, namespace: rec.ns };
       }
 
+      // Says "this browser has an outbox" to the next logout. Set anew on
+      // every write, and on a read that finds entries: Safari keeps a cookie
+      // a script set for 7 days at most, whatever its max-age, and without
+      // it a logout would wipe nothing.
+      function mark() {
+        var cur = readCookie(doc, USED);
+        if (cur === null) cur = ownerTag(user) + "." + String(now()) + Math.random().toString(36).slice(2, 10);
+        writeCookie(win, USED, cur, 31536000);
+        usedValue = cur;
+      }
+
       function live() {
         return backend.byPart(part).then(function (list) {
           var keep = [], drops = [];
           list.forEach(function (r) { (expired(r) ? drops : keep).push(r); });
+          if (keep.length && !refusal(user)) mark();
           return Promise.all(drops.map(function (r) { return backend.del(r.id); })).then(function () {
             return keep.sort(function (a, b) { return a.at - b.at; });
           });
@@ -11932,12 +11951,7 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
             if (!has && list.length >= marker.maxEntries) return failure("full");
             var late = refusal(user);
             if (late) return failure(late);
-            var cur = readCookie(doc, USED);
-            if (cur === null) {
-              cur = ownerTag(user) + "." + String(now()) + Math.random().toString(36).slice(2, 10);
-              writeCookie(win, USED, cur, 31536000);
-            }
-            usedValue = cur;
+            mark();
             return backend.put({ id: id, part: part, user: user, ns: ns, key: String(key), value: json, at: now() })
               .then(function () { return true; });
           });

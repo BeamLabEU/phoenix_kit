@@ -118,7 +118,12 @@ defmodule PhoenixKitWeb.Components.Core.ThemeController do
 
     ~H"""
     <li :if={@menu_themes != []} class={@class}>
-      <details id={@id} phx-mounted={JS.ignore_attributes(["open"])}>
+      <%!-- One sync for the whole list: it restamps every picker on the page,
+           and this menu is on every admin page with up to ~35 themes. --%>
+      <details
+        id={@id}
+        phx-mounted={JS.ignore_attributes(["open"]) |> JS.dispatch("phoenix_kit:theme-sync")}
+      >
         <summary class="flex items-center gap-3">
           <.icon name="hero-swatch" class="w-4 h-4" />
           <span class="flex-1">{gettext("Theme")}</span>
@@ -134,9 +139,7 @@ defmodule PhoenixKitWeb.Components.Core.ThemeController do
             <button
               type="button"
               aria-pressed="false"
-              phx-mounted={
-                JS.ignore_attributes(["aria-pressed"]) |> JS.dispatch("phoenix_kit:theme-sync")
-              }
+              phx-mounted={JS.ignore_attributes(["aria-pressed"])}
               phx-click={JS.dispatch("phx:set-theme", detail: %{theme: theme.value})}
               data-phx-theme={theme.value}
               data-theme-target={theme.value}

@@ -238,7 +238,8 @@ defmodule PhoenixKitWeb.Components.Core.ThemeControllerTest do
       assert length(String.split(html, ~s(data-theme-role="inline-option"))) == 4
       assert length(String.split(html, ~s(aria-pressed="false"))) == 4
       assert html =~ "ignore_attrs"
-      assert html =~ "phoenix_kit:theme-sync"
+      # Once for the list, not once per theme: each sync restamps every picker.
+      assert length(String.split(html, "phoenix_kit:theme-sync")) == 2
       assert html =~ "aria-pressed:ring-2"
       assert html =~ "group-aria-pressed:opacity-100"
       # The theme in effect is named beside the heading, kept by the script.

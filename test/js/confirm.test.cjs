@@ -141,6 +141,34 @@ test("an Escape in the dialog does not reach a window keydown binding", () => {
   assert.deepEqual(seen, []);
 });
 
+test("a click in the dialog is not one away from what is around the trigger", () => {
+  reset();
+  const btn = body.appendChild(el("button", { type: "button", "phx-click": "delete", "data-confirm": "Sure?" }));
+  const heard = [];
+  // LiveView's phx-click-away is a window bubble listener.
+  const away = (e) => heard.push(e.target);
+  window.addEventListener("click", away);
+  btn.click();
+  dialog().querySelector("h3").click();
+  assert.ok(dialog(), "the question stays");
+  cancelBtn().click();
+  assert.deepEqual(heard, []);
+
+  btn.click();
+  okBtn().click();
+  assert.deepEqual(heard, [btn], "only the confirmed click of the trigger itself");
+  window.removeEventListener("click", away);
+});
+
+test("a data-confirm on a <form> is still asked, by the browser", () => {
+  reset();
+  const form = body.appendChild(el("form", { "data-confirm": "Send it?" }));
+  const btn = form.appendChild(el("button", { type: "submit" }));
+  btn.click();
+  assert.equal(dialog(), null);
+  assert.deepEqual(nativeAsked, ["Send it?"]);
+});
+
 test("a link navigates, a submit button submits, a data-method link posts — after confirm", () => {
   reset();
   const a = body.appendChild(el("a", { href: "/x", "data-confirm": "Leave?" }));
