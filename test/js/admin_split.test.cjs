@@ -36,7 +36,7 @@ test.after(() => {
 // the opt-in overflow menu of `<.nav_tabs>`, admin until a page outside the admin area opts in; `Turnstile`, the
 // Cloudflare bot check of the sign-up, magic-link, confirmation and password-reset forms; `PkFitHeight`, the
 // max-height of an overlay, and `PkResizable`, the grips of `<.resizable_modal>`, both generic primitives any page
-// can use). A hook
+// can use; `PkDateTimeInput`, `<.datetime_input>` / `<.time_input>`, a form primitive). A hook
 // that is neither listed as public nor as admin has been lost; one that is
 // listed twice has been classified twice.
 const PUBLIC = `LibraryLoadNotice CookieConsent FlashAutoDismiss TimezoneOffset TimezoneDetector
@@ -45,7 +45,7 @@ const PUBLIC = `LibraryLoadNotice CookieConsent FlashAutoDismiss TimezoneOffset 
   MaintenanceCountdown PkShiftEnter PkUrlMirror PhoenixKitUrlState PkCheckboxIndeterminate PkDateInput
   PkChartCrosshair ViewportPopover Leaf FrescoViewer FrescoCanvas TesseraLayer EtcherLayer
   MentionInput UploadStats UploadGuard PkUploadEdit FormDraft AudioRecorder PasskeySignIn PasskeyRegister Turnstile PkFitHeight
-  PkResizable MagicLinkWait`.split(/\s+/);
+  PkResizable MagicLinkWait PkDateTimeInput`.split(/\s+/);
 
 const ADMIN = `SortableGrid MediaImageZoom MarkdownEditor InstantViewer ViewerKeydown ViewerPaneFit
   MediaViewerDialog PkHashHighlight BulkSelectScope TableLocalSearch AdminSidebarScroll PkDialogDraft
@@ -79,8 +79,8 @@ const plain = (v) => JSON.parse(JSON.stringify(v));
 
 // ── The inventory ──────────────────────────────────────────────────────────
 
-test("the two lists are disjoint and together are the 86 hooks the bundles have", () => {
-  assert.equal(PUBLIC.length, 43);
+test("the two lists are disjoint and together are the 87 hooks the bundles have", () => {
+  assert.equal(PUBLIC.length, 44);
   assert.equal(ADMIN.length, 43);
   assert.deepEqual(PUBLIC.filter((n) => ADMIN.includes(n)), []);
 });
@@ -295,7 +295,12 @@ test("a size budget keeps the public file public", () => {
   // a trigger a patch hid, the two-step armed state survives a patch, and a
   // patch re-opening an accordion mid-close wins. 458 768 B, so 450 KiB =
   // 460 800 B leaves ~2.0 KB).
-  assert.ok(publicBytes < 450 * 1024, "phoenix_kit.js is " + publicBytes + " bytes");
+  // -> 470 (PkDateTimeInput, ~20.7 KB with its notes: the hook behind
+  // `<.datetime_input>` / `<.time_input>`, form primitives any page can render
+  // (a public booking form, a controller page): the clock parser, the
+  // site-zone/browser-zone arithmetic of the notice, the list of times and
+  // the live clock. 479 462 B, so 470 KiB = 481 280 B leaves ~1.8 KB).
+  assert.ok(publicBytes < 470 * 1024, "phoenix_kit.js is " + publicBytes + " bytes");
   assert.ok(adminBytes > publicBytes / 2, "the admin file is where the weight went");
 });
 

@@ -676,9 +676,21 @@ defmodule PhoenixKit.Utils.Date do
 
   defp in_site_zone(value), do: value
 
+  @doc """
+  The site time zone (Settings → `time_zone`): an IANA id (`"Europe/Tallinn"`)
+  or a pre-IANA offset in hours (`"0"`, `"2"`, `"-5"`, `"5.5"`), `"0"` when
+  nothing is set. Ready for `PhoenixKit.Utils.TimeZone.shift/2` and
+  `from_wall/2`, and the zone `<.datetime_input>` edits in.
+  """
+  @spec site_time_zone() :: String.t()
   # Cached, unlike the two format keys: a list renders one formatted instant
   # per row, and the zone is read for each of them on top of the format.
-  defp site_time_zone, do: Settings.get_setting_cached("time_zone", "0")
+  def site_time_zone do
+    case Settings.get_setting_cached("time_zone", "0") do
+      zone when is_binary(zone) and zone != "" -> zone
+      _ -> "0"
+    end
+  end
 
   # A `NaiveDateTime` is UTC here, as in every other function of this module;
   # a `Date`, a `Time` or anything else has no instant to move and is returned
@@ -988,6 +1000,15 @@ defmodule PhoenixKit.Utils.Date do
   end
 
   @doc """
+  `parse_datetime_local/2` in the site time zone (`site_time_zone/0`): what
+  `<.datetime_input>` submits (`"YYYY-MM-DDTHH:MM"`, the wall clock in the
+  site zone) as the UTC `DateTime` to store.
+  """
+  @spec parse_datetime_local(String.t() | nil) ::
+          {:ok, DateTime.t()} | {:error, :empty | :invalid_format}
+  def parse_datetime_local(str), do: parse_datetime_local(str, site_time_zone())
+
+  @doc """
   Parses a datetime-local input value (assumed to be in `tz_offset` timezone)
   and returns the equivalent UTC `DateTime`.
 
@@ -1034,6 +1055,14 @@ defmodule PhoenixKit.Utils.Date do
       _ -> NaiveDateTime.from_iso8601(str)
     end
   end
+
+  @doc """
+  `format_datetime_local/2` in the site time zone (`site_time_zone/0`): a
+  stored UTC `DateTime` as the `"YYYY-MM-DDTHH:MM"` wall clock
+  `<.datetime_input>` shows. `""` for `nil`.
+  """
+  @spec format_datetime_local(DateTime.t() | nil) :: String.t()
+  def format_datetime_local(dt), do: format_datetime_local(dt, site_time_zone())
 
   @doc """
   Formats a UTC `DateTime` as a `datetime-local`-compatible string,

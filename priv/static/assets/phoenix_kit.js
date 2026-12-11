@@ -29,6 +29,7 @@
  *   - FlashAutoDismiss ........ Auto-dismiss flash messages with progress bar
  *   - PkDialog, PkDialogTrigger  Modal dialogs and their openers
  *   - PkDateInput ............. Date field with a calendar popup
+ *   - PkDateTimeInput ......... Date-and-time / time field in the site zone, with the zone notice
  *   - LanguageSwitcherSearch / LanguageSwitcherPosition
  *   - TimezoneDetector / TimezoneOffset, TimeAgo, ResetSelect, PopupLink,
  *     CopyToClipboard, FadeOut, PreserveScroll, InfiniteScroll, PageSizeAutoFit,
@@ -3653,6 +3654,537 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       else this.markValid();
       this.toggleClear();
       this.setExpanded(this.popupOpen());
+    }
+  };
+
+  // ---------------------------------------------------------------------------
+  // PkDateTimeInput — the hook behind `<.datetime_input>` / `<.time_input>`
+  // (core/datetime_input.ex): a `<.date_input>` and a time text in the site's
+  // formats compose the wall clock (in the site zone) into the real
+  // `datetime-local` / `time` input carrying the caller's name; a notice says
+  // the time in the browser's zone when that differs. The moduledoc has the
+  // contract. Pure helpers exported for test/js/datetime_input.test.cjs.
+  // ---------------------------------------------------------------------------
+
+  // Typed time → "HH:MM", "" for empty, null when it is not a time: 17:30,
+  // 17.30, 17h30, 1730, 930, 17, 5:30 pm, 5pm, 5:30 p.m.
+  function parseClock(text) {
+    var s = String(text == null ? "" : text).trim().toLowerCase();
+    if (s === "") return "";
+    var m = /^([0-9]{1,2})(?:\s*[:.h]?\s*([0-9]{2}))?\s*(?:([ap])\.?\s*m?\.?)?$/.exec(s);
+    if (!m) return null;
+    var h = parseInt(m[1], 10);
+    var mi = m[2] ? parseInt(m[2], 10) : 0;
+    if (mi > 59) return null;
+    if (m[3]) {
+      if (h < 1 || h > 12) return null;
+      h = (h % 12) + (m[3] === "p" ? 12 : 0);
+    } else if (h > 23) return null;
+    return pad2(h) + ":" + pad2(mi);
+  }
+
+  // "HH:MM" as the server's format_time/2 writes it ("h:i A" → "05:30 PM").
+  function formatClock(hhmm, format) {
+    var m = /^(\d{2}):(\d{2})/.exec(String(hhmm || ""));
+    if (!m) return "";
+    if (format !== "h:i A") return m[1] + ":" + m[2];
+    var h = +m[1];
+    return pad2(h % 12 || 12) + ":" + m[2] + (h < 12 ? " AM" : " PM");
+  }
+
+  var zoneFormats = {};
+
+  // Minutes east of UTC of `spec` ({zone: IANA} or {offset: minutes}) at the
+  // instant `ms`; null when the browser cannot resolve the zone.
+  function zoneOffset(spec, ms) {
+    if (spec.offset != null && spec.offset !== "") return +spec.offset;
+    var fmt = zoneFormats[spec.zone];
+    try {
+      if (!fmt) {
+        fmt = zoneFormats[spec.zone] = new Intl.DateTimeFormat("en-US", {
+          timeZone: spec.zone, hourCycle: "h23", year: "numeric", month: "numeric",
+          day: "numeric", hour: "numeric", minute: "numeric", second: "numeric"
+        });
+      }
+      var p = {};
+      fmt.formatToParts(new Date(ms)).forEach(function(x) { p[x.type] = +x.value; });
+      var wall = Date.UTC(p.year, p.month - 1, p.day, p.hour % 24, p.minute, p.second);
+      return Math.round((wall - Math.floor(ms / 1000) * 1000) / 60000);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  // "YYYY-MM-DDTHH:MM" read as a wall clock in `spec` → UTC ms, null if it
+  // cannot be read. Like TimeZone.from_wall/2: a time that happens twice is
+  // the first, one the clocks skip is the instant they jump to.
+  function wallToUtc(wall, spec) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(String(wall || ""));
+    if (!m) return null;
+    var w = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
+    var H = 12 * 3600000;
+    var a = zoneOffset(spec, w - H);
+    var b = zoneOffset(spec, w + H);
+    if (a == null || b == null) return null;
+    var hits = [a, b].map(function(o) { return w - o * 60000; })
+      .filter(function(u) { return zoneOffset(spec, u) === (w - u) / 60000; })
+      .sort(function(x, y) { return x - y; });
+    if (hits.length) return hits[0];
+    // The gap: the transition lies between the two readings; find its minute.
+    var lo = w - Math.max(a, b) * 60000;
+    var hi = w - Math.min(a, b) * 60000;
+    var first = zoneOffset(spec, lo);
+    while (hi - lo > 60000) {
+      var mid = lo + Math.floor((hi - lo) / 120000) * 60000;
+      if (zoneOffset(spec, mid) === first) lo = mid;
+      else hi = mid;
+    }
+    return hi;
+  }
+
+  // The instant to judge, the browser's zone and whether its offset differs
+  // from the site's there: {differs, at, zone}. `wall` "" judges `now`.
+  function zoneDifference(wall, spec, browserZone, now) {
+    if (!browserZone) return null;
+    var at = wall ? wallToUtc(wall, spec) : now;
+    if (at == null) return null;
+    var site = zoneOffset(spec, at);
+    var mine = zoneOffset({ zone: browserZone }, at);
+    if (site == null || mine == null) return null;
+    return { differs: site !== mine, at: at, zone: browserZone };
+  }
+
+  function browserZone() {
+    try {
+      return Intl.DateTimeFormat().resolvedOptions().timeZone || null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  // The notice's text, or "" when there is nothing to say. `d` is the hook
+  // element's dataset; `wall` the composed value ("" when none).
+  function zoneNoticeText(d, wall, zone, now) {
+    var diff = zoneDifference(wall, zoneSpec(d), zone, now);
+    if (!diff || !diff.differs) return "";
+    var where = zone.replace(/_/g, " ");
+    var part;
+    if (wall) {
+      var when;
+      try {
+        when = new Intl.DateTimeFormat(d.locale || "en", {
+          weekday: "short", day: "numeric", month: "short", hour: "2-digit",
+          minute: "2-digit", hour12: d.timeFormat === "h:i A", timeZone: zone
+        }).format(new Date(diff.at));
+      } catch (_) {
+        return "";
+      }
+      part = (d.noticeValue || "").replace("{time}", when).replace("{zone}", where);
+    } else {
+      part = (d.noticeEmpty || "").replace("{zone}", where);
+    }
+    return (d.noticePrefix || "") + " " + part;
+  }
+
+  if (typeof module === "object" && module.exports) {
+    module.exports.parseClock = parseClock;
+    module.exports.formatClock = formatClock;
+    module.exports.zoneOffset = zoneOffset;
+    module.exports.wallToUtc = wallToUtc;
+    module.exports.zoneDifference = zoneDifference;
+    module.exports.zoneNoticeText = zoneNoticeText;
+  }
+
+  // "HH:MM" of the instant `ms` on the wall clock of `spec`.
+  function zoneClock(spec, ms) {
+    var off = zoneOffset(spec, ms);
+    if (off == null) return "";
+    var d = new Date(ms + off * 60000);
+    return pad2(d.getUTCHours()) + ":" + pad2(d.getUTCMinutes());
+  }
+
+  function zoneSpec(d) {
+    return d.zone ? { zone: d.zone } : { offset: d.offset || 0 };
+  }
+
+  if (typeof module === "object" && module.exports) module.exports.zoneClock = zoneClock;
+
+  window.PhoenixKitHooks.PkDateTimeInput = {
+    mounted() {
+      var self = this;
+      this.rejected = null;
+      this.zone = browserZone();
+      this.serverAttr = this.valueEl().getAttribute("value");
+      this.lastDate = this.dateValue();
+      this.enhance(true);
+      this.onEvent = function(e) { self.handle(e); };
+      ["input", "change", "click", "focusin", "focusout", "keydown"].forEach(function(type) {
+        self.el.addEventListener(type, self.onEvent);
+      });
+      var v = this.valueEl();
+      var t = this.timeEl();
+      // The browser sanitises a value its input cannot hold to "": that is
+      // the server's text echoed, not a pick.
+      var shape = this.isTime() ? /^\d{2}:\d{2}(:\d{2})?$/ : /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/;
+      var given = shape.test(v.defaultValue || "") ? v.defaultValue : "";
+      if (v.value !== given && !(v.validity && v.validity.badInput)) {
+        // Picked in the native input before the socket connected.
+        this.syncFromValue();
+        this.send(v.value);
+      } else if (t.value !== t.defaultValue && document.activeElement !== t) {
+        this.compose();
+      } else if (t.value.trim() !== "" && parseClock(t.value) === null) {
+        this.reject("format");
+      }
+      this.refresh();
+    },
+
+    updated() {
+      var v = this.valueEl();
+      var t = this.timeEl();
+      if (!v || !t) return;
+      var attr = v.getAttribute("value");
+      var moved = attr !== this.serverAttr && (attr || "") !== this.sent;
+      this.serverAttr = attr;
+      if (moved) {
+        this.rejected = null;
+        if (document.activeElement !== t) this.syncFromValue();
+      } else if (this.rejected && document.activeElement !== t) {
+        t.value = this.rejected.text;
+      }
+      this.refresh();
+    },
+
+    destroyed() {
+      this.gone = true;
+      clearTimeout(this.clock);
+      this.closeList(false);
+    },
+
+    valueEl() { return this.el.querySelector("[data-dt-value]"); },
+    timeEl() { return this.el.querySelector("[data-dt-time]"); },
+    dateValueEl() { return this.el.querySelector("[data-date-value]"); },
+    dateTextEl() { return this.el.querySelector("[data-date-text]"); },
+    listEl() { return this.el.querySelector("[data-dt-list]"); },
+    isTime() { return this.el.dataset.kind === "time"; },
+    dateValue() {
+      var dv = this.dateValueEl();
+      return dv ? dv.value : "";
+    },
+
+    // As enhanced: the site-format parts show, the native input is the
+    // invisible value element. A patch puts the server's markup back, and
+    // the attribute is sticky through `this.js()`.
+    enhance(atMount) {
+      var v = this.valueEl();
+      if (!v || this.degraded) return;
+      this.el.setAttribute("data-enhanced", "");
+      if (atMount) {
+        var parts = this.el.querySelector("[data-dt-parts]");
+        var css = parts && typeof window.getComputedStyle === "function" ? window.getComputedStyle(parts) : null;
+        if (css && css.display === "none") {
+          this.el.removeAttribute("data-enhanced");
+          this.degraded = true;
+          if (typeof console !== "undefined") console.warn("PkDateTimeInput: the stylesheet lacks the group-data-[enhanced] utilities; rebuild the CSS.");
+          return;
+        }
+        if (typeof this.js === "function") this.js().setAttribute(this.el, "data-enhanced", "");
+        if (document.activeElement === v) this.focusPart();
+      }
+      v.setAttribute("tabindex", "-1");
+      v.setAttribute("aria-hidden", "true");
+    },
+
+    focusPart() {
+      var d = this.dateTextEl();
+      (d && !this.dateValue() ? d : this.timeEl()).focus();
+    },
+
+    handle(e) {
+      if (this.degraded) return;
+      var target = e.target;
+      var t = this.timeEl();
+      var list = this.listEl();
+
+      if (e.type === "keydown" && this.listOpen() && list.contains(target)) return this.onListKey(e);
+      if (e.type === "keydown" && e.key === "Escape" && this.listOpen()) {
+        // Only the list closes: not a dialog around the field.
+        e.preventDefault();
+        e.stopPropagation();
+        return this.closeList(true);
+      }
+      if (e.type === "focusout" && this.listOpen() && e.relatedTarget && !this.el.contains(e.relatedTarget)) this.closeList(false);
+
+      if (e.type === "click" && target.closest) {
+        var option = target.closest("[data-dt-option]");
+        if (option && list && list.contains(option)) return this.pickTime(option.getAttribute("data-dt-option"));
+        if (target.closest("[data-dt-open]")) return this.listOpen() ? this.closeList(true) : this.openList();
+      }
+
+      if (target === this.valueEl()) {
+        // `required` sends the focus here: the person types in the parts.
+        if (e.type === "focusin") this.focusPart();
+        else if ((e.type === "input" || e.type === "change") && !this.sending) this.syncFromValue();
+        return;
+      }
+      if (target === this.dateValueEl()) {
+        if (e.type === "input" || e.type === "change") {
+          e.stopPropagation();
+          if (!this.syncing) this.onDate();
+        }
+        return;
+      }
+      if (target !== t) return;
+      if (e.type === "input" || e.type === "change") {
+        // The time text never talks to LiveView; the notice follows it.
+        e.stopPropagation();
+        var clock = parseClock(t.value);
+        if (clock) this.notice(this.wall(clock));
+      } else if (e.type === "focusout") {
+        if (!(e.relatedTarget && list && list.contains(e.relatedTarget))) this.compose();
+      } else if (e.type === "keydown" && e.key === "Enter" && !e.isComposing) {
+        var ok = this.compose();
+        var form = this.valueEl().form;
+        if (!ok || !form || !form.hasAttribute("phx-submit")) e.preventDefault();
+      } else if (e.type === "keydown" && e.key === "ArrowDown" && e.altKey) {
+        e.preventDefault();
+        this.openList();
+      }
+    },
+
+    // The date part committed. Emptied: the whole field is empty again (the
+    // time too, so `empty_text` and the clock show). Picked in the calendar
+    // with no time yet: the list of times opens for the time.
+    onDate() {
+      var date = this.dateValue();
+      var t = this.timeEl();
+      var hadTime = t.value.trim() !== "";
+      var popup = this.el.querySelector("[data-popup]");
+      var fromCalendar = false;
+      try { fromCalendar = !!popup && popup.matches(":popover-open"); } catch (_) { /* no popover */ }
+      if (!date && this.lastDate) {
+        t.value = "";
+        this.rejected = null;
+      }
+      this.lastDate = date;
+      this.compose();
+      var self = this;
+      if (date && !hadTime && fromCalendar) setTimeout(function() { if (!self.gone) self.openList(); }, 0);
+    },
+
+    // The value the parts make with `clock` as the time ("" when none).
+    wall(clock) {
+      if (this.isTime()) return clock;
+      var date = this.dateValue();
+      return date && clock ? date + "T" + clock : "";
+    },
+
+    defaultTime() {
+      var d = this.el.dataset.defaultTime || "00:00";
+      return d === "now" ? zoneClock(zoneSpec(this.el.dataset), Date.now()) || "00:00" : d;
+    },
+
+    // Read the parts and hand the value to the form. False for a rejection.
+    compose() {
+      var t = this.timeEl();
+      var d = this.el.dataset;
+      var clock = parseClock(t.value);
+      if (clock === null) return this.reject("format");
+      if (!this.isTime() && this.dateValue() && clock === "") clock = this.defaultTime();
+      var value = this.wall(clock);
+      if (value && ((d.min && value < d.min) || (d.max && value > d.max))) return this.reject("range");
+      this.rejected = null;
+      if (clock) t.value = formatClock(clock, d.timeFormat);
+      this.markValid();
+      if (value !== this.valueEl().value) this.send(value);
+      this.notice(value);
+      return true;
+    },
+
+    pickTime(hhmm) {
+      this.timeEl().value = formatClock(hhmm, this.el.dataset.timeFormat);
+      this.closeList(true);
+      this.compose();
+    },
+
+    send(value) {
+      var v = this.valueEl();
+      v.value = value;
+      this.sent = value;
+      this.sending = true;
+      try {
+        v.dispatchEvent(new Event("input", { bubbles: true }));
+      } finally {
+        this.sending = false;
+      }
+    },
+
+    // The value element moved (the server, a native pick): show it.
+    syncFromValue() {
+      var v = this.valueEl().value || "";
+      var clock = this.isTime() ? v : v.slice(11, 16);
+      this.timeEl().value = formatClock(clock, this.el.dataset.timeFormat);
+      var dv = this.dateValueEl();
+      if (dv && dv.value !== v.slice(0, 10)) {
+        dv.value = v.slice(0, 10);
+        this.syncing = true;
+        try {
+          dv.dispatchEvent(new Event("input", { bubbles: true }));
+        } finally {
+          this.syncing = false;
+        }
+      }
+      this.lastDate = this.dateValue();
+      this.markValid();
+      this.notice(v);
+    },
+
+    reject(kind) {
+      var t = this.timeEl();
+      var d = this.el.dataset;
+      this.rejected = { text: t.value, message: (kind === "range" && d.rangeMessage) || d.expected || "" };
+      this.markInvalid();
+      return false;
+    },
+
+    markInvalid() {
+      var t = this.timeEl();
+      t.classList.add("input-error");
+      t.setAttribute("aria-invalid", "true");
+      if (t.setCustomValidity) t.setCustomValidity(this.rejected.message);
+      var hint = this.el.querySelector("[data-dt-hint]");
+      if (hint) hint.textContent = this.rejected.message;
+    },
+
+    markValid() {
+      var t = this.timeEl();
+      if (t.setCustomValidity) t.setCustomValidity("");
+      var hint = this.el.querySelector("[data-dt-hint]");
+      if (hint) hint.textContent = "";
+      if (!t.hasAttribute("data-has-errors")) {
+        t.removeAttribute("aria-invalid");
+        t.classList.remove("input-error");
+      }
+    },
+
+    notice(wall) {
+      var el = this.el.querySelector("[data-dt-notice]");
+      if (!el) return;
+      var d = this.el.dataset;
+      var text = "";
+      if (d.notice === "true") {
+        // A time of day is judged on the anchor day.
+        if (this.isTime() && wall) wall = (d.date || "") + "T" + wall;
+        text = zoneNoticeText(d, wall, this.zone, Date.now());
+      }
+      if (el.textContent !== text) el.textContent = text;
+    },
+
+    // `live_clock`: the empty time part shows the time now in the zone,
+    // moved on at each minute (after `empty_text` in a time_input).
+    tick() {
+      var self = this;
+      var d = this.el.dataset;
+      if (d.liveClock !== "true" || this.gone) return;
+      var t = this.timeEl();
+      var now = Date.now();
+      var shown = formatClock(zoneClock(zoneSpec(d), now), d.timeFormat);
+      var lead = this.isTime() ? d.emptyText : "";
+      t.setAttribute("placeholder", lead ? lead + " · " + shown : shown);
+      this.clock = setTimeout(function() { self.tick(); }, 60000 - (now % 60000) + 50);
+    },
+
+    listOpen() {
+      var list = this.listEl();
+      try {
+        return !!list && list.matches(":popover-open");
+      } catch (_) {
+        return false;
+      }
+    },
+
+    // The list of times under the time part, scrolled to the time shown (or
+    // the next one after it) with that option focused.
+    openList() {
+      var self = this;
+      var list = this.listEl();
+      if (!list || typeof list.showPopover !== "function" || this.listOpen()) return;
+      list.showPopover();
+      var spot = popupPlacement(this.timeEl().getBoundingClientRect(),
+        { width: list.offsetWidth, height: list.offsetHeight },
+        { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight });
+      list.style.top = spot.top + "px";
+      list.style.left = spot.left + "px";
+      var now = parseClock(this.timeEl().value) || zoneClock(zoneSpec(this.el.dataset), Date.now());
+      var options = list.querySelectorAll("[data-dt-option]");
+      var at = options[0];
+      for (var i = 0; i < options.length; i++) {
+        var hhmm = options[i].getAttribute("data-dt-option");
+        options[i].setAttribute("aria-selected", hhmm === now ? "true" : "false");
+        if (hhmm <= now) at = options[i];
+      }
+      if (at) {
+        list.scrollTop = at.offsetTop - list.clientHeight / 2;
+        at.focus();
+      }
+      this.setListExpanded(true);
+      this.listClosers = [
+        [document, "pointerdown", function(e) {
+          var t = e.target;
+          if (list.contains(t) || (self.el.contains(t) && t.closest && t.closest("[data-dt-open]"))) return;
+          self.closeList(false);
+        }, true],
+        [window, "resize", function() { self.closeList(false); }, false]
+      ];
+      var dialog = this.el.closest && this.el.closest("dialog");
+      if (dialog) this.listClosers.push([dialog, "close", function() { self.closeList(false); }, false]);
+      this.listClosers.forEach(function(c) { c[0].addEventListener(c[1], c[2], c[3]); });
+    },
+
+    closeList(refocus) {
+      if (this.listClosers) {
+        this.listClosers.forEach(function(c) { c[0].removeEventListener(c[1], c[2], c[3]); });
+        this.listClosers = null;
+      }
+      var list = this.listEl();
+      if (list && this.listOpen()) {
+        try { list.hidePopover(); } catch (_) { /* closed */ }
+      }
+      this.setListExpanded(false);
+      if (refocus) this.timeEl().focus();
+    },
+
+    setListExpanded(open) {
+      var btn = this.el.querySelector("[data-dt-open]");
+      if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
+    },
+
+    // ↑/↓ move between the times, Home/End to the ends, Tab leaves.
+    onListKey(e) {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        return this.closeList(true);
+      }
+      var options = Array.prototype.slice.call(this.listEl().querySelectorAll("[data-dt-option]"));
+      var i = options.indexOf(e.target);
+      var next = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: options.length - 1 }[e.key];
+      if (next == null) return;
+      e.preventDefault();
+      var o = options[Math.max(0, Math.min(options.length - 1, next))];
+      if (o) o.focus();
+    },
+
+    refresh() {
+      if (!this.timeEl()) return;
+      this.enhance(false);
+      if (this.rejected) this.markInvalid();
+      var clock = parseClock(this.timeEl().value);
+      this.notice(this.rejected ? this.valueEl().value : this.wall(clock || ""));
+      if (this.el.dataset.liveClock === "true" && !this.gone) {
+        clearTimeout(this.clock);
+        this.tick();
+      }
     }
   };
 

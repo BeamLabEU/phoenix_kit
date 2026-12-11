@@ -30495,3 +30495,53 @@ msgstr "Wenn aus, wird eine Sprache ohne ihre Region angezeigt, solange sie die 
 #, elixir-autogen, elixir-format
 msgid "Failed to update the language name setting"
 msgstr "Die Einstellung für Sprachnamen konnte nicht aktualisiert werden"
+
+#: lib/phoenix_kit_web/components/core/datetime_input.ex:571
+#, elixir-autogen, elixir-format
+msgid "Choose a time"
+msgstr "Uhrzeit wählen"
+
+#: lib/phoenix_kit_web/components/core/datetime_input.ex:400
+#, elixir-autogen, elixir-format
+msgid "Expected a time like %{example}"
+msgstr "Erwartet wird eine Uhrzeit wie %{example}"
+
+#: lib/phoenix_kit_web/components/core/datetime_input.ex:795
+#, elixir-autogen, elixir-format
+msgid "Pick a time at or after %{min}"
+msgstr "Bitte eine Uhrzeit ab %{min} wählen"
+
+#: lib/phoenix_kit_web/components/core/datetime_input.ex:798
+#, elixir-autogen, elixir-format
+msgid "Pick a time at or before %{max}"
+msgstr "Bitte eine Uhrzeit bis %{max} wählen"
+
+#: lib/phoenix_kit_web/components/core/datetime_input.ex:792
+#, elixir-autogen, elixir-format
+msgid "Pick a time between %{min} and %{max}"
+msgstr "Bitte eine Uhrzeit zwischen %{min} und %{max} wählen"
+
+#: lib/phoenix_kit_web/components/core/datetime_input.ex:850
+#, elixir-autogen, elixir-format
+msgid "Site time (%{zone})."
+msgstr "Zeit der Website (%{zone})."
+
+#: lib/phoenix_kit_web/components/core/datetime_input.ex:384
+#, elixir-autogen, elixir-format
+msgid "Time for %{name}"
+msgstr "Uhrzeit für %{name}"
+
+#: lib/phoenix_kit_web/components/core/datetime_input.ex:851
+#, elixir-autogen, elixir-format
+msgid "Time in %{zone}."
+msgstr "Zeit in %{zone}."
+
+#: lib/phoenix_kit_web/components/core/datetime_input.ex:856
+#, elixir-autogen, elixir-format
+msgid "You are in %{zone}."
+msgstr "Sie befinden sich in %{zone}."
+
+#: lib/phoenix_kit_web/components/core/datetime_input.ex:855
+#, elixir-autogen, elixir-format
+msgid "Your time: %{time} (%{zone})."
+msgstr "Ihre Zeit: %{time} (%{zone})."
