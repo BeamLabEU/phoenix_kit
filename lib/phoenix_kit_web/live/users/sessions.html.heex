@@ -334,7 +334,7 @@
             phx-value-user_uuid={session.user_uuid}
             icon="hero-exclamation-triangle"
             label={gettext("Revoke all")}
-            variant="warning"
+            variant="error"
           />
           <.table_row_menu_divider />
           <.table_row_menu_button
@@ -342,7 +342,7 @@
             phx-value-token_uuid={session.token_uuid}
             icon="hero-x-mark"
             label={gettext("Revoke")}
-            variant="error"
+            variant="warning"
           />
         </.table_row_menu>
       </:card_actions>
@@ -441,7 +441,7 @@
                     phx-value-user_uuid={session.user_uuid}
                     icon="hero-exclamation-triangle"
                     label={gettext("Revoke all")}
-                    variant="warning"
+                    variant="error"
                   />
                   <.table_row_menu_divider />
                   <.table_row_menu_button
@@ -449,7 +449,7 @@
                     phx-value-token_uuid={session.token_uuid}
                     icon="hero-x-mark"
                     label={gettext("Revoke")}
-                    variant="error"
+                    variant="warning"
                   />
                 </.table_row_menu>
               </.table_default_cell>
