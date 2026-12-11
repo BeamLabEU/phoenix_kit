@@ -99,11 +99,19 @@ links, window bubble listeners), `phoenix_html` (`data-method`, its own
 dialog is built on the fly (`dialog.modal` with `confirm_modal`'s classes,
 `showModal()`, Cancel focused). Cancel, Escape and the backdrop abort and
 give focus back to the trigger (to the ⋮ when it sat in a row menu, which
-closes on `pk:confirm-open`). Confirm clicks the same element again and lets
-that click through, so the action is exactly the one the element always had;
-`phoenix_html`'s `phoenix.link.click` for it is stopped on the document, so
-the browser is not asked a second time. A trigger re-rendered while the
-dialog was open is found again by its `id`. Default button words follow the
+closes on `pk:confirm-open`; to the `<summary>` or nearest visible focusable
+ancestor when a patch hid it). Confirm clicks the element that was clicked
+again (the closest link, button or `phx-click` inside the `data-confirm`
+one, so a wrapper works) and lets that click through, so the action is
+exactly the one the element always had; `phoenix_html`'s
+`phoenix.link.click` for it is stopped on the document, so the browser is
+not asked a second time. A middle or Ctrl/Meta/Shift click on a link asks
+too, then opens it in a new tab. A trigger re-rendered while the dialog was
+open is found again by its `id`; if a patch changed what it does (its
+`phx-click`, `phx-value-*`, `href`, `data-confirm` …) Confirm runs nothing.
+With `<html data-pk-native-confirm>` the bulk-select hook asks through
+`confirm()` itself (it prevents the click, so `phoenix_html` would not).
+Default button words follow the
 page's `lang` (a table kept equal to the `.po` files by
 `test/js/confirm.test.cjs`); the trigger's `data-pk-confirm-label` /
 `-cancel` / `-title` / `-danger` win. `<html data-pk-native-confirm>` hands

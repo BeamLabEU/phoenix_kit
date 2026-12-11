@@ -2340,7 +2340,10 @@
   //                                         with `data-confirm="..."` to ask
   //                                         first, in the kit's own dialog
   //                                         (phoenix_kit.js; this hook only
-  //                                         hears the confirmed click).
+  //                                         hears the confirmed click), or
+  //                                         with the browser's confirm() on a
+  //                                         `<html data-pk-native-confirm>`
+  //                                         page (asked here).
   //
   //   data-bulk-clear                       on a button: pure client-side
   //                                         clear (uncheck all + reset).
@@ -2547,7 +2550,13 @@
 
       // A `data-confirm` on the button was already asked, in the kit's own
       // dialog, by phoenix_kit.js (a window capture listener that runs
-      // before this one): this click is the confirmed one.
+      // before this one): this click is the confirmed one. Except on a page
+      // that opted out (`<html data-pk-native-confirm>`): a plain
+      // data-confirm is the browser's there, and phoenix_html skips its ask
+      // on this prevented click, so ask here or nothing would.
+      const native = btn.dataset.confirm && !btn.dataset.pkConfirm &&
+        document.documentElement.hasAttribute("data-pk-native-confirm");
+      if (native && !window.confirm(btn.dataset.confirm)) return;
 
       // If the button is paired with a kept-in-DOM dialog, open it
       // locally BEFORE pushing the event. The server still gets the
