@@ -121,6 +121,19 @@ plain `data-confirm` back to the browser for a host that wants it
 `phoenix_kit.js` keeps `phoenix_html`'s browser box — which is why
 `data-confirm` is the attribute to write, not `data-pk-confirm`.
 
+## Offline status and the unsent-work guard
+
+Opt-in groundwork, used by no core page yet (guide:
+`dev_docs/guides/2026-12-11-offline-foundation.md`). A
+`data-pk-connection-watch` element makes `<html>` carry
+`data-pk-connection="online|offline|reconnecting"` (style a status badge
+with CSS alone; `pk:connection` event for JS). `data-pk-unsent-guard` on a
+form's wrapper asks the browser's leave-page question after an edit made
+with the connection down, until it has been back `data-pk-unsent-settle-ms`
+(3000, or `"manual"` + a `pk:unsent-clear` event). The browser outbox
+(`window.PhoenixKitOffline.store(ns)`) needs `config :phoenix_kit, :offline,
+enabled: true` and `<OfflineMarker.offline_marker scope={…} />` on the page.
+
 ## Core List-UI Components
 
 The canonical toolkit for admin list views — DnD reorder, bulk-select, sort, strategy reorder, load-more pagination. All live in `lib/phoenix_kit_web/components/core/`. Reference call sites: `phoenix_kit_projects`' `projects_live.ex` / `tasks_live.ex` / `templates_live.ex`.
