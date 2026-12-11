@@ -132,7 +132,7 @@ defmodule PhoenixKitWeb.Components.Core.ConfirmButton do
       <span
         :if={@icon_only && @icon}
         data-pk-two-step-armed
-        class="absolute inset-y-0 end-0 z-10 hidden group-data-[pk-armed]/pk2s:inline-flex items-center px-3 rounded-[inherit] bg-error text-error-content whitespace-nowrap"
+        class="absolute -inset-y-px -end-px z-10 hidden group-data-[pk-armed]/pk2s:inline-flex items-center px-3 rounded-[inherit] bg-error text-error-content whitespace-nowrap"
       >
         {@armed_text}
       </span>
