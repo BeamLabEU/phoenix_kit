@@ -1183,13 +1183,25 @@ defmodule PhoenixKit.Utils.TimeZone do
       end
     else
       case parse_offset(value) do
-        {:ok, hours} -> DateTime.add(datetime, round(hours * 3600), :second)
+        {:ok, hours} -> datetime |> to_utc() |> DateTime.add(round(hours * 3600), :second)
         :error -> datetime
       end
     end
   end
 
   def shift(datetime, _value), do: datetime
+
+  # `DateTime.add/3` on a non-UTC value asks the default time zone database,
+  # which knows only UTC unless the host configured another: take the
+  # instant to UTC through ours first.
+  defp to_utc(%DateTime{time_zone: "Etc/UTC"} = datetime), do: datetime
+
+  defp to_utc(datetime) do
+    case DateTime.shift_zone(datetime, "Etc/UTC", @database) do
+      {:ok, utc} -> utc
+      {:error, _reason} -> datetime
+    end
+  end
 
   @doc """
   Reads a wall-clock `NaiveDateTime` as local time in `value`, returning UTC.
