@@ -175,27 +175,27 @@ msgstr "必须包含 @ 符号且不含空格"
 msgid "must start with a letter and contain only letters, numbers, and underscores"
 msgstr "必须以字母开头，且只能包含字母、数字和下划线"
 
-#: lib/phoenix_kit/users/auth.ex:537
+#: lib/phoenix_kit/users/auth.ex:539
 #, elixir-autogen, elixir-format
 msgid "This email domain cannot receive mail. Please check the address."
 msgstr "此邮箱域名无法接收邮件。请检查地址。"
 
-#: lib/phoenix_kit/users/auth.ex:548
+#: lib/phoenix_kit/users/auth.ex:550
 #, elixir-autogen, elixir-format
 msgid "Too many registration attempts. Please try again later."
 msgstr "注册尝试次数过多。请稍后再试。"
 
-#: lib/phoenix_kit/users/auth.ex:2418
+#: lib/phoenix_kit/users/auth.ex:2471
 #, elixir-autogen, elixir-format
 msgid "The API keys and connections of this account could not be ended, so the password was not changed. Please try again."
 msgstr "无法终止此账户的 API 密钥和连接，因此密码未更改。请重试。"
 
-#: lib/phoenix_kit/users/auth.ex:716
+#: lib/phoenix_kit/users/auth.ex:718
 #, elixir-autogen, elixir-format
 msgid "Registration could not be completed. Please try again."
 msgstr "无法完成注册。请重试。"
 
-#: lib/phoenix_kit/users/auth.ex:556
+#: lib/phoenix_kit/users/auth.ex:558
 #, elixir-autogen, elixir-format
 msgid "This site has no owner yet, so sign-up is closed. Its operator creates the owner with the setup link printed in the server log, or with mix phoenix_kit.create_owner."
 msgstr "此网站尚无所有者，因此注册已关闭。网站运营者可使用服务器日志中打印的设置链接，或通过 mix phoenix_kit.create_owner 创建所有者。"
