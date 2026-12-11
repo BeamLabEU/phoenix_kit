@@ -1,6 +1,6 @@
 # PR #1107 — Update leaf to 0.15.0
 
-**Author:** alexdont · **State:** open (head `ad9a7e25a`, base `808e84555`) · **Reviewed:** 2026-12-11 against main `888c5bfb6`
+**Author:** alexdont · **State:** merged 2026-12-11 (`4bc83805c`; head `ad9a7e25a`, base `808e84555`) · **Reviewed:** 2026-12-11 against main `888c5bfb6`
 
 **Verdict:** safe to merge. The requirement change is right. The comment it rewrites now
 states a contract 0.15 itself does not keep (finding 1). 0.15 also changes what every module's
@@ -55,7 +55,9 @@ requirement comment:
 > controls (`slash_menu={false}`, `table_controls={false}` turn them off) and made the HTML tab
 > opt-in (`html_mode={true}`).
 
-Not changed here: the PR is open on the author's branch.
+**Fixed** after the merge: the requirement comment now says 0.x releases rename or remove nothing
+core uses, that a release can still change what an editor shows (read its CHANGELOG for the
+modules' sake), and names the 0.15 changes with the attributes that undo them.
 
 ### 2. IMPROVEMENT - MEDIUM — the modules' editors change on the next deps update (for the module packages)
 

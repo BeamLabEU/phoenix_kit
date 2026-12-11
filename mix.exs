@@ -189,12 +189,15 @@ defmodule PhoenixKit.MixProject do
       # governs every host.
       #
       # OPEN TO THE END OF 0.x, on purpose: a new Leaf reaches a host through
-      # `mix deps.update leaf`, with no core release in between. Leaf keeps
-      # every 0.x release additive — nothing core uses is renamed or removed,
-      # and a feature that comes on by default has an attribute to turn it
-      # off (0.15: the slash menu and the table controls) — and a breaking
-      # change goes out as 1.0.0, which this requirement does not admit and
-      # which needs a read of core's use of it. What core relies on is small:
+      # `mix deps.update leaf`, with no core release in between. Leaf's 0.x
+      # releases rename or remove nothing core uses, and a breaking change
+      # goes out as 1.0.0, which this requirement does not admit and which
+      # needs a read of core's use of it. A 0.x release can still change what
+      # an editor shows, so read its CHANGELOG for the modules' sake (they
+      # render the editors): 0.15 turned on the slash menu and the table
+      # controls (`slash_menu={false}`, `table_controls={false}` turn them
+      # off) and made the HTML tab opt-in (`html_mode={true}`, or
+      # `mode={:html}`). What core relies on is small:
       # phoenix_kit.js looks up `window.LeafHooks.Leaf` (the browser half is
       # the host's own copy of the installed package, see
       # `PhoenixKit.Install.ViewerLibraries`), and core's markup passes the
