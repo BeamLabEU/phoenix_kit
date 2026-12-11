@@ -86,7 +86,8 @@ defmodule PhoenixKit.Integration.ConsoleAgentReportTest do
           last_sent: 0,
           ticking?: false,
           reconnects: 0,
-          queries: 0
+          queries: 0,
+          pending: %{}
         },
         extra
       )
@@ -100,7 +101,10 @@ defmodule PhoenixKit.Integration.ConsoleAgentReportTest do
       assert_receive {:answer, "q1", {:error, _}}, 2_000
 
       assert {:reply, {:text, json}, %{queries: 0}} =
-               LiveClient.handle_info({:answer, "q1", {:ok, %{"n" => 1}}}, state(%{queries: 1}))
+               LiveClient.handle_info(
+                 {:answer, "q1", {:ok, %{"n" => 1}}},
+                 state(%{queries: 1, pending: %{make_ref() => "q1"}})
+               )
 
       assert Jason.decode!(json) == %{"type" => "answer", "id" => "q1", "data" => %{"n" => 1}}
 
@@ -108,6 +112,19 @@ defmodule PhoenixKit.Integration.ConsoleAgentReportTest do
                LiveClient.handle_info({:answer, "q2", {:error, :timeout}}, state(%{queries: 1}))
 
       assert Jason.decode!(json)["error"] == "timeout"
+    end
+
+    test "a question whose process dies without answering frees its place and fails" do
+      ref = make_ref()
+      st = state(%{queries: 2, pending: %{ref => "q9", make_ref() => "q8"}})
+
+      assert {:reply, {:text, json}, %{queries: 1}} =
+               LiveClient.handle_info({:DOWN, ref, :process, self(), :killed}, st)
+
+      assert Jason.decode!(json) == %{"type" => "answer", "id" => "q9", "error" => "failed"}
+
+      assert {:ok, ^st} =
+               LiveClient.handle_info({:DOWN, make_ref(), :process, self(), :normal}, st)
     end
 
     test "at most two at a time; a bad question is refused" do

@@ -73,7 +73,8 @@ defmodule PhoenixKit.ConsoleAgent.LiveClient do
         last_sent: System.monotonic_time(:millisecond),
         ticking?: false,
         reconnects: 0,
-        queries: 0
+        queries: 0,
+        pending: %{}
       }
 
       {url, conn_opts} = conn_options(link, fence, public, private)
@@ -223,7 +224,10 @@ defmodule PhoenixKit.ConsoleAgent.LiveClient do
   end
 
   def handle_info({:answer, id, result}, state) do
-    state = %{state | queries: max(state.queries - 1, 0), idle_since: now()}
+    pending = Map.reject(state[:pending] || %{}, fn {_ref, pid_id} -> pid_id == id end)
+
+    state =
+      %{state | queries: map_size(pending), idle_since: now()} |> Map.put(:pending, pending)
 
     message =
       case result do
@@ -233,6 +237,20 @@ defmodule PhoenixKit.ConsoleAgent.LiveClient do
 
     {:reply, {:text, Jason.encode!(message)},
      %{state | last_sent: System.monotonic_time(:millisecond)}}
+  end
+
+  # A question's process ended: normally after answering (already forgotten); otherwise it
+  # died first, and the console is told it failed.
+  def handle_info({:DOWN, ref, :process, _pid, _reason}, state) do
+    case Map.pop(state[:pending] || %{}, ref) do
+      {nil, _pending} ->
+        {:ok, state}
+
+      {id, pending} ->
+        message = %{"type" => "answer", "id" => id, "error" => "failed"}
+        state = %{state | queries: map_size(pending)} |> Map.put(:pending, pending)
+        {:reply, {:text, Jason.encode!(message)}, state}
+    end
   end
 
   def handle_info(:stop, state), do: {:close, %{state | always?: false, stream_until: nil}}
@@ -285,27 +303,30 @@ defmodule PhoenixKit.ConsoleAgent.LiveClient do
     {:reply, {:text, Jason.encode!(message)}, state}
   end
 
+  # Monitored, so one that dies without answering still frees its place (`:DOWN`).
   defp start_query(state, id, key, params) when is_map(params) do
     parent = self()
     uuid = state.link_uuid
 
-    Task.start(fn ->
-      result =
-        try do
-          case ConsoleAgent.get_link(uuid) do
-            %Link{status: "active"} = link -> Items.answer(link, key, params)
-            _ -> {:error, :not_shared}
+    {_pid, ref} =
+      spawn_monitor(fn ->
+        result =
+          try do
+            case ConsoleAgent.get_link(uuid) do
+              %Link{status: "active"} = link -> Items.answer(link, key, params)
+              _ -> {:error, :not_shared}
+            end
+          rescue
+            _ -> {:error, :failed}
+          catch
+            _, _ -> {:error, :failed}
           end
-        rescue
-          _ -> {:error, :failed}
-        catch
-          _, _ -> {:error, :failed}
-        end
 
-      send(parent, {:answer, id, result})
-    end)
+        send(parent, {:answer, id, result})
+      end)
 
-    {:ok, %{state | queries: state.queries + 1, idle_since: now()}}
+    pending = Map.put(state[:pending] || %{}, ref, id)
+    {:ok, %{state | queries: map_size(pending), idle_since: now()} |> Map.put(:pending, pending)}
   end
 
   defp start_query(state, id, _key, _params) do
