@@ -300,7 +300,10 @@ test("a size budget keeps the public file public", () => {
   // (a public booking form, a controller page): the clock parser, the
   // site-zone/browser-zone arithmetic of the notice, the list of times and
   // the live clock. 479 462 B, so 470 KiB = 481 280 B leaves ~1.8 KB).
-  assert.ok(publicBytes < 470 * 1024, "phoenix_kit.js is " + publicBytes + " bytes");
+  // -> 472 (accordions animate opening too, not only closing, ~2.2 KB with
+  // its notes: Firefox and Safari snapped them open; `<.accordion>` renders on
+  // any page. 481 669 B, so 472 KiB = 483 328 B leaves ~1.6 KB).
+  assert.ok(publicBytes < 472 * 1024, "phoenix_kit.js is " + publicBytes + " bytes");
   assert.ok(adminBytes > publicBytes / 2, "the admin file is where the weight went");
 });
 

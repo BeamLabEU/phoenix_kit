@@ -7561,33 +7561,39 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
 })();
 
 // ---------------------------------------------------------------------------
-// Animated close: <details data-pk-animate-close> (core's <.accordion>).
-// daisyUI 5 animates a collapse OPENING, but removing `open` drops the content
-// at once (Firefox and Safari can't interpolate to `height: auto`; Chrome keeps
-// it painted for 0.2s over what follows, then snaps). So a summary click on an
-// OPEN one is prevented and the <details> itself shrinks to its summary with
-// the content fading (0.2s, daisyUI's), clipped so nothing overlaps; then
-// `open` goes with transitions off, so daisyUI's own close can't replay it.
-// Web Animations, not inline styles: a LiveView patch mid-close can't drop
-// them. Keyboard toggles arrive as the same click. Reduced motion, a click
-// someone else prevented, a click on a control inside the summary and
-// `el.open = false` keep the native behaviour. A click mid-close reopens, and
-// so does a patch that re-opens it (its `toggle` arrives with `open` set).
+// Animated open and close: <details data-pk-animate-close> (core's
+// <.accordion>; the name predates the opening, and stays). daisyUI 5 animates
+// a collapse opening only where `::details-content` can interpolate to
+// `height: auto` (Chrome): Firefox and Safari snap it open, and every browser
+// drops the content at once on close (Chrome keeps it painted for 0.2s over
+// what follows, then snaps). So a summary click is prevented and the
+// <details> itself grows from its summary to its full height (`open` set
+// first) or shrinks to its summary (`open` removed after), clipped, with the
+// content fading (0.2s ease, daisyUI's), under `data-pk-opening` /
+// `data-pk-closing`, which turn transitions off so daisyUI's own animation
+// can't play on top in Chrome. Web Animations, not inline styles: a LiveView
+// patch mid-run can't drop them. Keyboard toggles arrive as the same click.
+// Reduced motion, a click someone else prevented, a click on a control inside
+// the summary and `el.open = …` keep the native behaviour. A click mid-run
+// reverses it from the height it has reached; a patch that toggles `open`
+// mid-run wins (its `toggle` arrives against the run's direction).
 (function() {
   if (typeof window !== "undefined" && window.__pkBundleLoads > 1) return;
   if (typeof window === "undefined" || typeof document === "undefined") return;
 
   var ATTR = "data-pk-animate-close";
   var CLOSING = "data-pk-closing";
+  var OPENING = "data-pk-opening";
   var MS = 200;
 
-  // Unlayered, so it beats daisyUI's layers: the arrow turns at the start
-  // (daisyUI's closed transform), and nothing transitions when `open` goes.
+  // Unlayered, so it beats daisyUI's layers: closing, the arrow turns at the
+  // start (daisyUI's closed transform); nothing transitions while either runs.
+  var RUN = "details[" + CLOSING + "],details[" + OPENING + "]";
   var CSS =
     "details[" + CLOSING + "].collapse-arrow>.collapse-title:after{transform:translateY(-100%) rotate(45deg)}" +
-    "details[" + CLOSING + "],details[" + CLOSING + "]>:not(summary){transition:none!important}";
+    RUN + ",details[" + CLOSING + "]>:not(summary),details[" + OPENING + "]>:not(summary){transition:none!important}";
   // Its own rule: a browser without ::details-content drops the whole rule.
-  var CSS_CONTENT = "details[" + CLOSING + "]::details-content{transition:none!important}";
+  var CSS_CONTENT = "details[" + CLOSING + "]::details-content,details[" + OPENING + "]::details-content{transition:none!important}";
 
   function ensureStyle() {
     if (document.getElementById("pk-animate-close-style")) return;
@@ -7612,10 +7618,58 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     return summary.offsetHeight + edges + (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
   }
 
-  function finish(details, run) {
+  // One run: the <details> from `from` to `to` px, the content fading.
+  function animate(details, summary, from, to, fade) {
+    var timing = { duration: MS, easing: "ease" };
+    var run = [
+      details.animate(
+        [{ height: from + "px", overflow: "hidden" }, { height: to + "px", overflow: "hidden" }],
+        timing
+      )
+    ];
+    Array.prototype.forEach.call(details.children, function(child) {
+      if (child !== summary) run.push(child.animate([{ opacity: fade[0] }, { opacity: fade[1] }], timing));
+    });
+    return run;
+  }
+
+  // Stops the run in progress where it is; answers the height it had reached.
+  function halt(details) {
+    var height = details.getBoundingClientRect().height;
+    var run = details.__pkClosing || details.__pkOpening;
+    details.__pkClosing = null;
+    details.__pkOpening = null;
+    if (run) run.forEach(function(a) { a.cancel(); });
+    details.removeAttribute(CLOSING);
+    details.removeAttribute(OPENING);
+    return height;
+  }
+
+  function startClose(details, summary, from) {
+    details.setAttribute(CLOSING, "");
+    var run = animate(details, summary, from, closedHeight(details, summary), [1, 0]);
+    details.__pkClosing = run;
+    run[0].onfinish = function() { finishClose(details, run); };
+  }
+
+  function startOpen(details, summary, from) {
+    details.setAttribute(OPENING, "");
+    if (!details.open) {
+      // Our own `toggle` is on its way: not a patch.
+      details.__pkOwnToggle = true;
+      details.open = true;
+    }
+    // Open with transitions off: this is its full height.
+    var run = animate(details, summary, from, details.getBoundingClientRect().height, [0, 1]);
+    details.__pkOpening = run;
+    run[0].onfinish = function() { finishOpen(details, run); };
+  }
+
+  function finishClose(details, run) {
     if (details.__pkClosing !== run) return;
     details.__pkClosing = null;
     details.setAttribute(CLOSING, ""); // again, in case a patch dropped it
+    details.__pkOwnToggle = true;
     details.open = false;
     void details.offsetHeight; // the closed state lands while transitions are off
     run.forEach(function(a) { a.cancel(); });
@@ -7624,11 +7678,13 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     });
   }
 
-  function cancel(details) {
-    var run = details.__pkClosing;
-    details.__pkClosing = null;
+  function finishOpen(details, run) {
+    if (details.__pkOpening !== run) return;
+    details.__pkOpening = null;
     run.forEach(function(a) { a.cancel(); });
-    details.removeAttribute(CLOSING);
+    window.requestAnimationFrame(function() {
+      if (!details.__pkOpening) details.removeAttribute(OPENING);
+    });
   }
 
   function onAnimatedCloseClick(e) {
@@ -7639,38 +7695,35 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     if (details.querySelector("summary") !== summary) return;
     if (e.target !== summary && e.target.closest("a,button,input,select,textarea,label")) return;
 
+    // Mid-run: back the other way, from where it is.
     if (details.__pkClosing) {
       e.preventDefault();
-      cancel(details);
+      startOpen(details, summary, halt(details));
       return;
     }
-    if (!details.open || reducedMotion() || typeof details.animate !== "function") return;
+    if (details.__pkOpening) {
+      e.preventDefault();
+      startClose(details, summary, halt(details));
+      return;
+    }
+    if (reducedMotion() || typeof details.animate !== "function") return;
 
     e.preventDefault();
     ensureStyle();
-    details.setAttribute(CLOSING, "");
-
-    var from = details.getBoundingClientRect().height;
-    var to = closedHeight(details, summary);
-    var timing = { duration: MS, easing: "ease" };
-    var run = [
-      details.animate(
-        [{ height: from + "px", overflow: "hidden" }, { height: to + "px", overflow: "hidden" }],
-        timing
-      )
-    ];
-    Array.prototype.forEach.call(details.children, function(child) {
-      if (child !== summary) run.push(child.animate([{ opacity: 1 }, { opacity: 0 }], timing));
-    });
-    details.__pkClosing = run;
-    run[0].onfinish = function() { finish(details, run); };
+    if (details.open) startClose(details, summary, details.getBoundingClientRect().height);
+    else startOpen(details, summary, closedHeight(details, summary));
   }
 
-  // Our own close sets `open` only after the run, so a toggle to open while
-  // one runs came from elsewhere (a server patch): the close is called off.
+  // A toggle against the run's direction came from elsewhere (a server
+  // patch, `el.open = …`): the run is called off and that state stays.
   function onAnimatedCloseToggle(e) {
     var details = e.target;
-    if (details && details.__pkClosing && details.open) cancel(details);
+    if (!details) return;
+    if (details.__pkOwnToggle) {
+      details.__pkOwnToggle = false;
+      return;
+    }
+    if ((details.__pkClosing && details.open) || (details.__pkOpening && !details.open)) halt(details);
   }
 
   if (typeof module === "object" && module.exports) {

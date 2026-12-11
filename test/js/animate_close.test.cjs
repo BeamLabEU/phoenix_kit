@@ -1,8 +1,9 @@
 "use strict";
 
-// The animated close of <details data-pk-animate-close> (core's <.accordion>)
-// in priv/static/assets/phoenix_kit.js: a summary click on an OPEN one is
-// prevented, the <details> shrinks to its summary, and `open` goes after.
+// The animated open and close of <details data-pk-animate-close> (core's
+// <.accordion>) in priv/static/assets/phoenix_kit.js: a summary click is
+// prevented; an OPEN one shrinks to its summary and `open` goes after, a
+// closed one gets `open` and grows from its summary to its full height.
 // The DOM is stubbed; a real-browser run is in the handler's notes.
 //
 // Run: mix test.js
@@ -198,14 +199,98 @@ test("a click while it closes reopens it: nothing finishes behind the reader's b
 
   shrink.onfinish(); // a late finish of the cancelled run changes nothing
   assert.equal(acc.details.open, true);
+  assert.ok(acc.attrs.has("data-pk-opening"), "it grows back instead of snapping");
 });
 
-test("opening is left to daisyUI", () => {
+test("opening a closed one: open at once, the <details> grows from its summary", () => {
   const acc = accordion({ open: false });
   const e = click(acc.summary);
   onAnimatedCloseClick(e);
+
+  assert.equal(e.defaultPrevented, true, "the native toggle (daisyUI's own opening) is held back");
+  assert.equal(acc.details.open, true, "open first, so the content can be measured and shown");
+  assert.ok(acc.attrs.has("data-pk-opening"), "transitions off: daisyUI's opening can't play on top");
+
+  const [grow, fade] = acc.animations;
+  assert.deepEqual(grow.keyframes.map((k) => k.height), ["54px", "270px"], "from the summary to the full height");
+  assert.ok(grow.keyframes.every((k) => k.overflow === "hidden"));
+  assert.equal(grow.timing.duration, 200);
+  assert.equal(grow.timing.easing, "ease");
+  assert.deepEqual(fade.keyframes.map((k) => k.opacity), [0, 1]);
+
+  // Our own `toggle` arrives: not a patch, the run goes on.
+  onAnimatedCloseToggle({ target: acc.details });
+  assert.equal(grow.cancelled, false);
+
+  grow.onfinish();
+  assert.ok(acc.animations.every((a) => a.cancelled), "the held frames are let go");
+  assert.equal(acc.attrs.has("data-pk-opening"), false);
+  assert.equal(acc.details.open, true);
+});
+
+test("prefers-reduced-motion opens natively", () => {
+  reduce = true;
+  const acc = accordion({ open: false });
+  const e = click(acc.summary);
+  onAnimatedCloseClick(e);
+  reduce = false;
   assert.equal(e.defaultPrevented, false);
   assert.equal(acc.animations.length, 0);
+  assert.equal(acc.details.open, false, "left to the browser");
+});
+
+test("a click mid-open reverses it: it closes from the height it reached", () => {
+  const acc = accordion({ open: false });
+  onAnimatedCloseClick(click(acc.summary));
+  onAnimatedCloseToggle({ target: acc.details }); // our own toggle
+  const grow = acc.animations[0];
+
+  acc.details.getBoundingClientRect = () => ({ height: 120 }); // part-way
+  const again = click(acc.summary);
+  onAnimatedCloseClick(again);
+
+  assert.equal(again.defaultPrevented, true);
+  assert.ok(grow.cancelled);
+  assert.equal(acc.attrs.has("data-pk-opening"), false);
+  assert.ok(acc.attrs.has("data-pk-closing"));
+  const shrink = acc.animations[2];
+  assert.deepEqual(shrink.keyframes.map((k) => k.height), ["120px", "54px"]);
+  grow.onfinish(); // a late finish of the cancelled run changes nothing
+  assert.ok(acc.attrs.has("data-pk-closing"));
+  shrink.onfinish();
+  assert.equal(acc.details.open, false);
+});
+
+test("a click mid-close reverses it: it opens again from the height it reached", () => {
+  const acc = accordion();
+  onAnimatedCloseClick(click(acc.summary));
+  const shrink = acc.animations[0];
+  const again = click(acc.summary);
+  // Read first where the close got to (150), then, cancelled, the full height.
+  const measured = [];
+  acc.details.getBoundingClientRect = () => { measured.push(1); return { height: measured.length === 1 ? 150 : 270 }; };
+  onAnimatedCloseClick(again);
+
+  assert.ok(shrink.cancelled);
+  assert.equal(acc.details.open, true);
+  const grow = acc.animations[2];
+  assert.deepEqual(grow.keyframes.map((k) => k.height), ["150px", "270px"]);
+  assert.deepEqual(acc.animations[3].keyframes.map((k) => k.opacity), [0, 1]);
+});
+
+test("a patch that closes it mid-open wins: the run stops, it stays closed", () => {
+  const acc = accordion({ open: false });
+  onAnimatedCloseClick(click(acc.summary));
+  onAnimatedCloseToggle({ target: acc.details }); // our own toggle
+  const grow = acc.animations[0];
+
+  acc.details.open = false; // the server rendered it closed
+  onAnimatedCloseToggle({ target: acc.details });
+
+  assert.ok(grow.cancelled);
+  assert.equal(acc.attrs.has("data-pk-opening"), false);
+  grow.onfinish();
+  assert.equal(acc.details.open, false);
 });
 
 test("without the attribute, a <details> keeps the native toggle", () => {
