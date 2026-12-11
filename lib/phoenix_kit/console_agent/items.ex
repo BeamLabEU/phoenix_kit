@@ -31,6 +31,12 @@ defmodule PhoenixKit.ConsoleAgent.Items do
     * `:series` — `%{points: [{unix_or_date, number}], window: "7d"}`; the console replaces
       the whole window each time
     * `:table` — `%{columns: ["Page", "Views"], rows: [["/", 12], …]}`, at most 50 rows
+    * `:report` — not collected at all: a report the console asks for while someone looks at
+      it (over the live socket), with parameters such as a period. It declares
+      `query: {Mod, :fun}` (called with the console's params map, answering a JSON-able
+      map) instead of `collect`, and a `renderer: "module.name"` the console draws it with
+      (`answer/3`). A console without that renderer says so; the answer is the site's to
+      give or refuse like any item: off until switched on.
 
   Any item may add `attention: :ok | :warning | :error`; a collector that fails or takes
   longer than its time sends `attention: error` for that item, never failing the check-in.
@@ -53,12 +59,14 @@ defmodule PhoenixKit.ConsoleAgent.Items do
 
   require Logger
 
-  @kinds [:stat, :status, :key_values, :series, :table]
+  @kinds [:stat, :status, :key_values, :series, :table, :report]
   @every %{check_in: 0, hourly: 3_600, daily: 86_400}
   @timeout 3_000
   @max_timeout 15_000
   @max_rows 50
   @max_points 400
+  @report_timeout 15_000
+  @max_answer_bytes 200 * 1024
 
   @type item :: %{
           key: String.t(),
@@ -122,8 +130,31 @@ defmodule PhoenixKit.ConsoleAgent.Items do
   end
 
   @doc false
+  def normalize(%{key: key, kind: :report, title: title, query: {m, f}} = item, source)
+      when is_binary(key) and is_binary(title) and is_atom(m) and is_atom(f) do
+    [
+      %{
+        key: key,
+        kind: :report,
+        title: title,
+        description: Map.get(item, :description),
+        every: :check_in,
+        sensitivity: if(Map.get(item, :sensitivity) == :business, do: :business, else: :ops),
+        personal_data: Map.get(item, :personal_data) == true,
+        collect: nil,
+        query: {m, f},
+        renderer: if(is_binary(Map.get(item, :renderer)), do: item.renderer),
+        unit: nil,
+        measure: :gauge,
+        timeout: report_timeout(Map.get(item, :timeout)),
+        source: source
+      }
+    ]
+  end
+
   def normalize(%{key: key, kind: kind, title: title, collect: {m, f}} = item, source)
-      when is_binary(key) and kind in @kinds and is_binary(title) and is_atom(m) and
+      when is_binary(key) and kind in @kinds and kind != :report and is_binary(title) and
+             is_atom(m) and
              is_atom(f) do
     every = if Map.get(item, :every) in Map.keys(@every), do: item.every, else: :check_in
 
@@ -232,6 +263,7 @@ defmodule PhoenixKit.ConsoleAgent.Items do
       for key <- enabled,
           item = declared[key],
           item != nil,
+          item.kind != :report,
           force? or due?(item, sent[key], now),
           do: item
 
@@ -257,7 +289,7 @@ defmodule PhoenixKit.ConsoleAgent.Items do
 
   @doc false
   # Collects `items` concurrently, each given its own time from the start (`timeout`
-  # overrides every item's, for tests): `[{key, encoded}]`.
+  # overrides every item's, for tests): `[{key, encoded}]`. Reports are never collected.
   def collect_all(items, timeout \\ nil)
 
   def collect_all([], _timeout), do: []
@@ -266,6 +298,7 @@ defmodule PhoenixKit.ConsoleAgent.Items do
     started = System.monotonic_time(:millisecond)
 
     items
+    |> Enum.reject(&(&1.kind == :report))
     # Not linked to the caller: a collector whose process is killed, or that takes a linked
     # process down with it, fails its own item and nothing else.
     |> Enum.map(fn item ->
@@ -412,6 +445,62 @@ defmodule PhoenixKit.ConsoleAgent.Items do
   defp text(v) when is_atom(v), do: Atom.to_string(v)
   defp text(v), do: v |> to_string() |> String.slice(0, 300)
 
+  @doc """
+  Answers the console's question to the `:report` item `key` with `params`: `{:ok, map}`,
+  or `{:error, reason}` when the item isn't a report switched on for `link` (`:not_shared`),
+  its query fails or takes longer than 15 s (`:failed`, `:timeout`), or the answer isn't
+  JSON or is larger than 200 KB (`:too_large`, `:invalid`). Params are the console's: a
+  query must treat them as untrusted input.
+  """
+  @spec answer(Link.t(), String.t(), map(), [map()] | nil) :: {:ok, map()} | {:error, atom()}
+  def answer(link, key, params, items \\ nil)
+
+  def answer(%Link{} = link, key, params, items) when is_binary(key) and is_map(params) do
+    with true <- key in enabled_keys(link),
+         %{kind: :report, query: {m, f}} = item <-
+           Enum.find(items || declared(), &(&1.key == key)) do
+      task = Task.async(fn -> safe_query(m, f, params) end)
+
+      case Task.yield(task, item.timeout) || Task.shutdown(task, :brutal_kill) do
+        {:ok, {:ok, %{} = data}} -> check_size(data)
+        {:ok, _} -> {:error, :failed}
+        nil -> {:error, :timeout}
+      end
+    else
+      _ -> {:error, :not_shared}
+    end
+  end
+
+  def answer(_link, _key, _params, _items), do: {:error, :not_shared}
+
+  defp report_timeout(ms) when is_integer(ms) and ms > 0, do: min(ms, @report_timeout)
+  defp report_timeout(_ms), do: @report_timeout
+
+  defp safe_query(m, f, params) do
+    case apply(m, f, [params]) do
+      %{} = data -> {:ok, data}
+      {:ok, %{} = data} -> {:ok, data}
+      _ -> :error
+    end
+  rescue
+    e ->
+      Logger.warning(
+        "ConsoleAgent.Items: report #{inspect(m)}.#{f} failed: #{inspect(e.__struct__)}"
+      )
+
+      :error
+  catch
+    _, _ -> :error
+  end
+
+  defp check_size(data) do
+    case Jason.encode(data) do
+      {:ok, json} when byte_size(json) <= @max_answer_bytes -> {:ok, data}
+      {:ok, _} -> {:error, :too_large}
+      _ -> {:error, :invalid}
+    end
+  end
+
   @doc "The manifest of the items enabled on `link`: what a console needs to render them."
   @spec manifest(Link.t()) :: [map()]
   def manifest(%Link{} = link) do
@@ -432,6 +521,7 @@ defmodule PhoenixKit.ConsoleAgent.Items do
         "personal_data" => item.personal_data,
         "source" => item.source
       }
+      |> then(fn m -> if item[:renderer], do: Map.put(m, "renderer", item.renderer), else: m end)
     end)
     |> Enum.sort_by(& &1["key"])
   end

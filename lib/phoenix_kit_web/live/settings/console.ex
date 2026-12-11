@@ -248,6 +248,8 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
   defp kind_label(:key_values), do: gettext("list")
   defp kind_label(:series), do: gettext("chart")
   defp kind_label(:table), do: gettext("table")
+  defp kind_label(:report), do: gettext("report, on request")
+  defp kind_label(_kind), do: gettext("other")
 
   defp every_label(:check_in), do: gettext("every check-in")
   defp every_label(:hourly), do: gettext("hourly")
@@ -623,7 +625,9 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
                       </span>
                       <span class="flex gap-1 flex-wrap mt-1">
                         <span class="badge badge-ghost badge-xs">{kind_label(item.kind)}</span>
-                        <span class="badge badge-ghost badge-xs">{every_label(item.every)}</span>
+                        <span :if={item.kind != :report} class="badge badge-ghost badge-xs">{every_label(
+                          item.every
+                        )}</span>
                         <span :if={item.sensitivity == :business} class="badge badge-info badge-xs">
                           {gettext("business data")}
                         </span>

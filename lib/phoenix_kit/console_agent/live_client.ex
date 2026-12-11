@@ -16,6 +16,10 @@ defmodule PhoenixKit.ConsoleAgent.LiveClient do
     replay and the console can tell an old socket from a new one.
   * `stream` frames set a deadline (at most 300 s) but never collect more often than every
     5 s; values are filtered again, after collection, by what is switched on at that moment.
+  * `{"type":"query","id":id,"key":key,"params":{…}}` asks a `:report` item a question
+    (`Items.answer/3`: only an item switched on here, at most 15 s, at most 200 KB). It is
+    answered in a task, `{"type":"answer","id":id,"data":{…}}` or `"error":reason`, two at
+    most at a time (a third is answered `"busy"`).
   * When nothing else went out for 20 s it sends a ping, so the console knows an idle
     socket is alive (and its 60 s timeout does not close it).
   * Each tick re-reads the link: "Always stay connected" switched on or off on any node
@@ -68,7 +72,8 @@ defmodule PhoenixKit.ConsoleAgent.LiveClient do
         last_collect: nil,
         last_sent: System.monotonic_time(:millisecond),
         ticking?: false,
-        reconnects: 0
+        reconnects: 0,
+        queries: 0
       }
 
       {url, conn_opts} = conn_options(link, fence, public, private)
@@ -174,6 +179,10 @@ defmodule PhoenixKit.ConsoleAgent.LiveClient do
       {:ok, %{"type" => "idle"}} ->
         {:ok, %{state | stream_until: nil, idle_since: now()}}
 
+      {:ok, %{"type" => "query", "id" => id, "key" => key} = query}
+      when is_binary(id) and byte_size(id) <= 64 and is_binary(key) ->
+        start_query(state, id, key, Map.get(query, "params") || %{})
+
       _ ->
         {:ok, state}
     end
@@ -211,6 +220,19 @@ defmodule PhoenixKit.ConsoleAgent.LiveClient do
     else
       {:ok, state}
     end
+  end
+
+  def handle_info({:answer, id, result}, state) do
+    state = %{state | queries: max(state.queries - 1, 0), idle_since: now()}
+
+    message =
+      case result do
+        {:ok, data} -> %{"type" => "answer", "id" => id, "data" => data}
+        {:error, reason} -> %{"type" => "answer", "id" => id, "error" => to_string(reason)}
+      end
+
+    {:reply, {:text, Jason.encode!(message)},
+     %{state | last_sent: System.monotonic_time(:millisecond)}}
   end
 
   def handle_info(:stop, state), do: {:close, %{state | always?: false, stream_until: nil}}
@@ -254,6 +276,42 @@ defmodule PhoenixKit.ConsoleAgent.LiveClient do
     do: true
 
   defp remote_refused?(_reason), do: false
+
+  @max_queries 2
+
+  # A question for a report: answered in a task (`{:answer, id, result}`), two at a time.
+  defp start_query(%{queries: n} = state, id, _key, _params) when n >= @max_queries do
+    message = %{"type" => "answer", "id" => id, "error" => "busy"}
+    {:reply, {:text, Jason.encode!(message)}, state}
+  end
+
+  defp start_query(state, id, key, params) when is_map(params) do
+    parent = self()
+    uuid = state.link_uuid
+
+    Task.start(fn ->
+      result =
+        try do
+          case ConsoleAgent.get_link(uuid) do
+            %Link{status: "active"} = link -> Items.answer(link, key, params)
+            _ -> {:error, :not_shared}
+          end
+        rescue
+          _ -> {:error, :failed}
+        catch
+          _, _ -> {:error, :failed}
+        end
+
+      send(parent, {:answer, id, result})
+    end)
+
+    {:ok, %{state | queries: state.queries + 1, idle_since: now()}}
+  end
+
+  defp start_query(state, id, _key, _params) do
+    message = %{"type" => "answer", "id" => id, "error" => "invalid"}
+    {:reply, {:text, Jason.encode!(message)}, state}
+  end
 
   # A stream frame or message: collect now unless a collection ran in the last 5 s (the
   # tick collects on its own schedule).

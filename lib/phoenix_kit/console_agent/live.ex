@@ -211,7 +211,7 @@ defmodule PhoenixKit.ConsoleAgent.Live do
     enabled = Items.enabled_keys(link)
 
     Items.declared()
-    |> Enum.filter(&(&1.key in enabled and &1.every == :check_in))
+    |> Enum.filter(&(&1.key in enabled and &1.every == :check_in and &1.kind != :report))
     |> Items.collect_all()
     |> Map.new()
   end
