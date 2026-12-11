@@ -679,7 +679,7 @@ defmodule PhoenixKit.Utils.Date do
   @doc """
   The site time zone (Settings → `time_zone`): an IANA id (`"Europe/Tallinn"`)
   or a pre-IANA offset in hours (`"0"`, `"2"`, `"-5"`, `"5.5"`), `"0"` when
-  nothing is set. Ready for `PhoenixKit.Utils.TimeZone.shift/2` and
+  nothing (or nothing usable) is set. Ready for `PhoenixKit.Utils.TimeZone.shift/2` and
   `from_wall/2`, and the zone `<.datetime_input>` edits in.
   """
   @spec site_time_zone() :: String.t()
@@ -687,7 +687,9 @@ defmodule PhoenixKit.Utils.Date do
   # per row, and the zone is read for each of them on top of the format.
   def site_time_zone do
     case Settings.get_setting_cached("time_zone", "0") do
-      zone when is_binary(zone) and zone != "" -> zone
+      # A value that is neither (`update_setting/2` does not check; the admin
+      # form does) is UTC both ways: shown and parsed alike.
+      zone when is_binary(zone) and zone != "" -> if TimeZone.valid?(zone), do: zone, else: "0"
       _ -> "0"
     end
   end

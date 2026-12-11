@@ -66,4 +66,13 @@ defmodule PhoenixKitWeb.Components.Core.DatetimeInputSiteZoneTest do
     assert UtilsDate.format_datetime_local(~U[2026-12-01 06:00:00Z]) ==
              "2026-12-01T08:00"
   end
+
+  test "a stored zone that is neither an IANA id nor an offset reads as UTC on both sides" do
+    # Settings.update_setting/2 does not validate; the admin form does.
+    # Shown as UTC and parsed as UTC, not shown as UTC and refused on save.
+    put("time_zone", "+5:45")
+    assert UtilsDate.site_time_zone() == "0"
+    assert dt(~U[2026-07-01 06:00:00Z]) =~ ~s(value="2026-07-01T06:00")
+    assert {:ok, ~U[2026-07-01 06:00:00Z]} = UtilsDate.parse_datetime_local("2026-07-01T06:00")
+  end
 end
