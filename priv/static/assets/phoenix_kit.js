@@ -3671,6 +3671,8 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
   function parseClock(text) {
     var s = String(text == null ? "" : text).trim().toLowerCase();
     if (s === "") return "";
+    // Seconds (17:30:00, as a pasted server value has them) are dropped.
+    s = s.replace(/^([0-9]{1,2}:[0-9]{2}):[0-5][0-9](?=\s*(?:[ap]|$))/, "$1");
     var m = /^([0-9]{1,2})(?:\s*[:.h]?\s*([0-9]{2}))?\s*(?:([ap])\.?\s*m?\.?)?$/.exec(s);
     if (!m) return null;
     var h = parseInt(m[1], 10);
@@ -4073,9 +4075,15 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       var d = this.el.dataset;
       var text = "";
       if (d.notice === "true") {
-        // A time of day is judged on the anchor day.
+        // A time of day is judged on the anchor day; an empty one at the
+        // anchor day's current site time.
+        var now = Date.now();
         if (this.isTime() && wall) wall = (d.date || "") + "T" + wall;
-        text = zoneNoticeText(d, wall, this.zone, Date.now());
+        else if (this.isTime() && d.date) {
+          var at = wallToUtc(d.date + "T" + zoneClock(zoneSpec(d), now), zoneSpec(d));
+          if (at != null) now = at;
+        }
+        text = zoneNoticeText(d, wall, this.zone, now);
       }
       if (el.textContent !== text) el.textContent = text;
     },

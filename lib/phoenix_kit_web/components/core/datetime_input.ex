@@ -78,12 +78,13 @@ defmodule PhoenixKitWeb.Components.Core.DatetimeInput do
   date commits like `date_input` (blur, Enter, a day picked in the
   calendar, ✕); the time commits on blur, Enter, or a time picked from the
   list. A commit reads the time (`17:30`, `17.30`, `1730`, `930`, `17`,
-  `5:30 pm`, `5pm`, `5:30 p.m.`), writes it back in the site format and,
-  when the composed value changed, sets the value element and fires `input`
-  on it, so the form's `phx-change` runs at once with `_target` = the
-  caller's `name` (a caller can relabel its button live: "Publish now" →
-  "Schedule for 19 Dec, 08:18"). A date with an empty time takes
-  `default_time` (`"HH:MM"`, or `"now"`: the current time in `zone`).
+  `5:30 pm`, `5pm`, `5:30 p.m.`; seconds are dropped), writes it back in
+  the site format and, when the composed value changed, sets the value
+  element and fires `input` on it, so the form's `phx-change` runs at once
+  with `_target` = the caller's `name` (a caller can relabel its button
+  live: "Publish now" → "Schedule for 19 Dec, 08:18"). A date with an
+  empty time takes `default_time` (`"HH:MM"`, or `"now"`: the current
+  time in `zone`).
   Text that is not a time, or a value outside `min`/`max`, leaves the value
   unchanged and marks the time field (`input-error`, `aria-invalid`,
   `setCustomValidity`, the message in a `role="status"` hint). `required`

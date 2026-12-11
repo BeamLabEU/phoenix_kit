@@ -75,6 +75,8 @@ test("typed times read in every shape the moduledoc lists", () => {
     "17:30": "17:30", "17.30": "17:30", "17h30": "17:30", "1730": "17:30", "930": "09:30",
     "17": "17:00", "0": "00:00", "5:30 pm": "17:30", "5pm": "17:00", "5:30 p.m.": "17:30",
     "12am": "00:00", "12 PM": "12:00", " 7:05 ": "07:05", "05:30 PM": "17:30",
+    // seconds, as a pasted server value carries them, are dropped
+    "17:30:00": "17:30", "17:30:59": "17:30", "5:30:15 pm": "17:30",
   };
   for (const [text, want] of Object.entries(cases)) assert.equal(parseClock(text), want, text);
 });
@@ -82,7 +84,7 @@ test("typed times read in every shape the moduledoc lists", () => {
 test("empty is empty, nonsense and impossible times are null", () => {
   assert.equal(parseClock(""), "");
   assert.equal(parseClock("  "), "");
-  for (const bad of ["24:00", "17:60", "13pm", "0am", "noon", "1:2", "17:30:00x", "１７"]) {
+  for (const bad of ["24:00", "17:60", "13pm", "0am", "noon", "1:2", "17:30:00x", "17:30:60", "17.30:00", "１７"]) {
     assert.equal(parseClock(bad), null, bad);
   }
 });
@@ -366,6 +368,18 @@ test("time_input: HH:MM is the value; the notice reads it on the anchor date", (
   h.timeEl.value = "";
   h.hook.handle(stopEvent("focusout", h.timeEl));
   assert.deepEqual(h.events[1], ["input", ""]);
+});
+
+test("time_input: an empty field's notice is judged on the anchor date, not today", () => {
+  // UTC and London agree in winter and differ by an hour on 1 July.
+  const h = makeHook({ kind: "time", dataset: { date: "2026-07-01", zone: "Etc/UTC" } });
+  h.hook.zone = "Europe/London";
+  h.hook.notice("");
+  assert.match(h.notice.textContent, /You are in Europe\/London\./);
+  const winter = makeHook({ kind: "time", dataset: { date: "2026-12-01", zone: "Etc/UTC" } });
+  winter.hook.zone = "Europe/London";
+  winter.hook.notice("");
+  assert.equal(winter.notice.textContent, "");
 });
 
 test("live_clock ticks the time placeholder (after empty_text in a time_input)", () => {
