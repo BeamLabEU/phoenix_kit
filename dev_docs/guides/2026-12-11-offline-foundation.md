@@ -86,7 +86,7 @@ elements.
    config :phoenix_kit, :offline,
      enabled: true,
      max_entries: 500,           # per namespace, per person
-     max_entry_bytes: 1_000_000, # one entry as JSON text
+     max_entry_bytes: 1_000_000, # one entry as JSON text, UTF-8 bytes
      max_age_days: 30            # older entries are dropped when read
    ```
 
@@ -139,7 +139,9 @@ it with `pk_offline_wipe` (`PhoenixKit.Offline.after_logout/1`); the next page
 that loads `phoenix_kit.js` deletes the whole outbox database, every person
 and namespace, and only then drops the cookie. A logout therefore loses
 unsent entries: a module that queues work should tell the person before
-they sign out. A session ended elsewhere (revoked, expired) wipes nothing;
+they sign out. The mark carries a short tag of its writer, so a tab that
+was open before anything was written refuses (`signed_out`) once another
+person wrote: it must not write for the person it was rendered for. A session ended elsewhere (revoked, expired) wipes nothing;
 the data stays partitioned until the next logout on the device.
 
 ## Not there yet

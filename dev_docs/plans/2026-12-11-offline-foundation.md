@@ -109,7 +109,7 @@ boring parts; each module keeps its own data semantics.
 - (b) Intercept clicks on logout links: misses `GET /users/log-out` from a
   bookmark, another tab, a host's own form, and the navigation kills the
   async delete.
-- (c) Cookie handshake. The store sets `pk_offline_used=<random mark>` (path `/`,
+- (c) Cookie handshake. The store sets `pk_offline_used=<owner tag>.<random mark>` (path `/`,
   `SameSite=Lax`, not HttpOnly; nothing secret) the first time it writes.
   `UserAuth.log_out_user/1` sees it and answers with `pk_offline_wipe=1`
   (30 days) and an expired `pk_offline_used`. `phoenix_kit.js` checks for
@@ -233,6 +233,18 @@ done:
   after the wipe. Already in the build: `versionchange` closes, cookie kept
   until success. Folded in: the used mark is a random value, so a stale tab
   is refused even after another person's first write sets a new one.
+  Final review (codex): a tab that never saw a mark adopted any mark it
+  found, so a stale tab of A could still write under A after B's first
+  write. The mark now starts with a short tag of its writer (FNV-1a of the
+  uuid, not secret); such a tab refuses a mark tagged for another person
+  (`signed_out`). Also from that round: the size cap counts UTF-8 bytes,
+  a wipe in progress refuses the store, and a page with no IndexedDB keeps
+  the wipe cookie instead of dropping it with nothing deleted. Accepted, not
+  changed: the caps are checked outside one transaction (two tabs can each
+  write the last free entry), an edit before the first LiveView join is not
+  guarded, the `anon` partition is shared by every signed-out visitor of the
+  device (opt-in; signed-out data only), and a logout racing another tab's
+  first write sends no wipe.
 - **Cookie path (both, 3):** checked: `Path=/` is explicit on both cookies,
   the wipe cookie is not HttpOnly, `Secure` follows the request scheme.
 - **Stale identity (both, 4):** a tab keeps the marker it rendered with.

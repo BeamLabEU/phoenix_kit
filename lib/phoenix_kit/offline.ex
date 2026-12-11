@@ -32,7 +32,7 @@ defmodule PhoenixKit.Offline do
         enabled: true,
         # caps of the browser outbox (defaults shown)
         max_entries: 500,          # per namespace, per person
-        max_entry_bytes: 1_000_000, # one entry, as JSON
+        max_entry_bytes: 1_000_000, # one entry, as JSON (UTF-8 bytes)
         max_age_days: 30            # older entries are dropped when read
 
   `available?/0` is this switch. On, a page that renders

@@ -538,13 +538,65 @@ test("a stale page stays refused after someone else's first write sets a new use
   await assert.rejects(box.put("k2", 2), (e) => e.reason === "signed_out");
 });
 
-test("a page opened before any write adopts the mark another tab set", async () => {
+test("a page opened before any write adopts the mark another tab of the same person set", async () => {
   const s = storePage();
-  s.p.cookies.set("pk_offline_used=other-tab");
+  const mark = off.ownerTag("user-a") + ".other-tab";
+  s.p.cookies.set("pk_offline_used=" + mark);
   const box = s.api.store("pub");
   await box.put("k", 1);
-  assert.equal(off.readCookie(s.p.document, "pk_offline_used"), "other-tab");
+  assert.equal(off.readCookie(s.p.document, "pk_offline_used"), mark);
   assert.equal((await box.list()).length, 1);
+});
+
+test("the used mark names its writer: a page opened before any write is refused once another person wrote", async () => {
+  const s = storePage({ user: "user-a" });
+  const box = s.api.store("pub");
+  s.p.cookies.set("pk_offline_used=" + off.ownerTag("user-b") + ".b-tab");
+  await assert.rejects(box.put("k", 1), (e) => e.reason === "signed_out");
+  await assert.rejects(box.list(), (e) => e.reason === "signed_out");
+  await assert.rejects(box.get("k"), (e) => e.reason === "signed_out");
+});
+
+test("the first write tags the used mark with its writer", async () => {
+  const s = storePage({ user: "user-a" });
+  await s.api.store("pub").put("k", 1);
+  const mark = off.readCookie(s.p.document, "pk_offline_used");
+  assert.equal(mark.split(".")[0], off.ownerTag("user-a"));
+  assert.notEqual(off.ownerTag("user-a"), off.ownerTag("user-b"));
+});
+
+test("an untagged used mark (an older bundle's) is adopted as before", async () => {
+  const s = storePage();
+  s.p.cookies.set("pk_offline_used=1700000000000abcdefgh");
+  await s.api.store("pub").put("k", 1);
+  assert.equal(off.readCookie(s.p.document, "pk_offline_used"), "1700000000000abcdefgh");
+});
+
+test("the size cap counts UTF-8 bytes, not characters", async () => {
+  const s = storePage({ maxBytes: 20 });
+  const box = s.api.store("pub");
+  // "\"" + 10 × é + "\"": 12 characters, 22 bytes
+  await assert.rejects(box.put("k", "\u00e9".repeat(10)), (e) => e.reason === "too_large");
+  // 2 + 6 × é (12 B) + an astral character (4 B) = 18 bytes
+  await box.put("k", "\u00e9".repeat(6) + "\u{1F600}");
+  assert.equal(off.utf8Length("a\u00e9\u20ac\u{1F600}"), 1 + 2 + 3 + 4);
+});
+
+test("a wipe in progress refuses the store until it is done", async () => {
+  const s = storePage();
+  const box = s.api.store("pub");
+  await box.put("k", 1);
+  const done = s.api.wipe();
+  await assert.rejects(box.put("k2", 2), (e) => e.reason === "wiped");
+  await done;
+  assert.equal(s.backend.m.size, 0);
+});
+
+test("a wipe with no IndexedDB to delete keeps the wipe cookie", async () => {
+  const p = makePage({ cookie: "pk_offline_wipe=1" });
+  const api = off.create(p.window, {});
+  await api.wipe();
+  assert.equal(off.readCookie(p.document, "pk_offline_wipe"), "1");
 });
 
 test("a page loaded with the wipe cookie drops the database, then the cookie; nothing opens before", async () => {

@@ -10536,6 +10536,31 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
     return n > 0 ? n : dflt;
   }
 
+  // The size cap is in bytes: a JSON string's UTF-8 length.
+  function utf8Length(str) {
+    var n = 0;
+    for (var i = 0; i < str.length; i++) {
+      var c = str.charCodeAt(i);
+      if (c < 0x80) n += 1;
+      else if (c < 0x800) n += 2;
+      else if (c >= 0xd800 && c <= 0xdbff && i + 1 < str.length) { n += 4; i++; }
+      else n += 3;
+    }
+    return n;
+  }
+
+  // A short tag of the person (FNV-1a; not secret, the uuid is in the page)
+  // that leads the used mark, so a page that never saw a mark can tell
+  // whether the one it finds was set by its own person.
+  function ownerTag(user) {
+    var h = 0x811c9dc5;
+    for (var i = 0; i < user.length; i++) {
+      h ^= user.charCodeAt(i);
+      h = Math.imul(h, 0x01000193);
+    }
+    return (h >>> 0).toString(36);
+  }
+
   // The marker's person and caps, or null.
   function readMarker(doc) {
     var m = doc && doc.querySelector ? doc.querySelector("[data-pk-offline]") : null;
@@ -10780,7 +10805,9 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
       try { idb = win.indexedDB; } catch (_) { idb = null; }
       wiping = (backend && backend.close ? backend.close() : Promise.resolve()).then(function () {
         if (opts.backend !== undefined) return backend && backend.drop ? backend.drop() : undefined;
-        if (!idb) return undefined;
+        // Nothing to delete now does not mean nothing is kept: the cookie
+        // stays for a page that can reach the database.
+        if (!idb) throw new Error("no IndexedDB");
         return new Promise(function (resolve, reject) {
           var req = idb.deleteDatabase(DB_NAME);
           req.onsuccess = function () { resolve(); };
@@ -10794,10 +10821,14 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
     }
 
     // An open page whose outbox was used, after a logout elsewhere dropped
-    // the used cookie, must not write for the person who left.
-    function refusal() {
-      if (wipePending()) return "wiped";
-      if (usedValue !== null && readCookie(doc, USED) !== usedValue) return "signed_out";
+    // the used cookie, must not write for the person who left. A page that
+    // never saw a mark refuses one another person's first write set (the
+    // mark's tag; an untagged mark, from an older bundle, is adopted).
+    function refusal(user) {
+      if (wiping || wipePending()) return "wiped";
+      var cur = readCookie(doc, USED);
+      if (usedValue !== null && cur !== usedValue) return "signed_out";
+      if (usedValue === null && cur !== null && user && cur.indexOf(".") !== -1 && cur.split(".")[0] !== ownerTag(user)) return "signed_out";
       return null;
     }
 
@@ -10818,7 +10849,7 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
 
       function guard() {
         if (!available) return "unavailable";
-        return refusal();
+        return refusal(user);
       }
 
       function expired(rec) { return now() - rec.at > marker.maxAgeMs; }
@@ -10847,15 +10878,16 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
           var json;
           try { json = JSON.stringify(value); } catch (_) { return failure("invalid"); }
           if (json === undefined) return failure("invalid");
-          if (json.length > marker.maxBytes) return failure("too_large");
+          if (utf8Length(json) > marker.maxBytes) return failure("too_large");
           var id = part + SEP + String(key);
           return live().then(function (list) {
             var has = list.some(function (x) { return x.id === id; });
             if (!has && list.length >= marker.maxEntries) return failure("full");
-            if (refusal()) return failure(refusal());
+            var late = refusal(user);
+            if (late) return failure(late);
             var cur = readCookie(doc, USED);
             if (cur === null) {
-              cur = String(now()) + Math.random().toString(36).slice(2, 10);
+              cur = ownerTag(user) + "." + String(now()) + Math.random().toString(36).slice(2, 10);
               writeCookie(win, USED, cur, 31536000);
             }
             usedValue = cur;
@@ -10913,7 +10945,8 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
   if (typeof module === "object" && module.exports) {
     module.exports.offline = {
       create: create, lvState: lvState, connectionState: connectionState,
-      settleMs: settleMs, readCookie: readCookie, readMarker: readMarker
+      settleMs: settleMs, readCookie: readCookie, readMarker: readMarker,
+      utf8Length: utf8Length, ownerTag: ownerTag
     };
   }
 })();
