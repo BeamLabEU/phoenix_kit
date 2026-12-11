@@ -190,8 +190,9 @@ defmodule PhoenixKit.MixProject do
       #
       # OPEN TO THE END OF 0.x, on purpose: a new Leaf reaches a host through
       # `mix deps.update leaf`, with no core release in between. Leaf keeps
-      # every 0.x release additive — new attributes and commands are off by
-      # default, and nothing core uses is renamed or removed — and a breaking
+      # every 0.x release additive — nothing core uses is renamed or removed,
+      # and a feature that comes on by default has an attribute to turn it
+      # off (0.15: the slash menu and the table controls) — and a breaking
       # change goes out as 1.0.0, which this requirement does not admit and
       # which needs a read of core's use of it. What core relies on is small:
       # phoenix_kit.js looks up `window.LeafHooks.Leaf` (the browser half is
@@ -199,13 +200,13 @@ defmodule PhoenixKit.MixProject do
       # `PhoenixKit.Install.ViewerLibraries`), and core's markup passes the
       # documented attributes.
       #
-      # `~> 0.14` is `>= 0.14.0 and < 1.0.0` (two segments lock only the
+      # `~> 0.15` is `>= 0.15.0 and < 1.0.0` (two segments lock only the
       # major). The FLOOR moves by hand, when a fix must reach every host: a
       # host with an older Leaf locked keeps it through
       # `mix deps.update phoenix_kit` otherwise. Never write it with three
-      # segments (`~> 0.14.1` would stop at 0.15.0); for a patch floor use
-      # `">= 0.14.N and < 1.0.0"`.
-      {:leaf, "~> 0.14"},
+      # segments (`~> 0.15.1` would stop at 0.16.0); for a patch floor use
+      # `">= 0.15.N and < 1.0.0"`.
+      {:leaf, "~> 0.15"},
 
       # Markdown → HTML (comrak). Declared here in core so every module shares
       # one resolved version instead of each pulling its own and risking
