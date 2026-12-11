@@ -17,7 +17,8 @@ const { createDom } = require("./support/mini_dom.cjs");
 
 const noop = () => {};
 const dom = createDom();
-const { window, document, body, el, key, pointerdown, log } = dom;
+const { window, document, body, el, key, pointerdown, auxclick, log } = dom;
+const opened = [];
 
 const storage = { getItem: () => null, setItem: noop, removeItem: noop, key: () => null, length: 0 };
 Object.assign(window, {
@@ -31,6 +32,7 @@ Object.assign(window, {
   setTimeout,
   clearTimeout,
   requestAnimationFrame: (fn) => fn(),
+  open: (...args) => { opened.push(args); },
 });
 document.readyState = "complete";
 document.createTextNode = (t) => ({ textContent: t });
@@ -77,6 +79,7 @@ function reset() {
   pushed.length = 0;
   nativeAsked.length = 0;
   log.length = 0;
+  opened.length = 0;
   body.children.slice().forEach((c) => c.remove());
   document.documentElement.removeAttribute("lang");
   document.documentElement.removeAttribute("data-pk-native-confirm");
@@ -251,12 +254,117 @@ test("inside a row menu: the menu is told to close, focus returns to its ⋮", (
 
 test("a trigger replaced while the dialog was open is found again by id", () => {
   reset();
-  const btn = body.appendChild(el("button", { id: "b1", "phx-click": "go", "data-confirm": "x" }));
+  const btn = body.appendChild(el("button", { id: "b1", "phx-click": "go", "phx-value-id": "1", "data-confirm": "x" }));
   btn.click();
   btn.remove();
-  body.appendChild(el("button", { id: "b1", "phx-click": "go-fresh", "data-confirm": "x" }));
+  const fresh = body.appendChild(el("button", { id: "b1", "phx-click": "go", "phx-value-id": "1", "data-confirm": "x" }));
   okBtn().click();
-  assert.deepEqual(pushed.map((p) => p.event), ["go-fresh"]);
+  assert.deepEqual(pushed, [{ event: "go", values: { id: "1" } }]);
+  assert.equal(document.activeElement, fresh, "focus goes to the new node");
+});
+
+test("a trigger patched to do something else while the dialog was open does nothing", () => {
+  reset();
+  const btn = body.appendChild(el("button", { id: "b2", "phx-click": "delete", "phx-value-uuid": "u1", "data-confirm": "Delete u1?" }));
+  btn.click();
+  btn.setAttribute("phx-value-uuid", "u2"); // the row under it changed
+  okBtn().click();
+  assert.deepEqual(pushed, [], "never runs an action the person did not confirm");
+
+  btn.click();
+  btn.remove();
+  body.appendChild(el("button", { id: "b2", "phx-click": "archive", "phx-value-uuid": "u2", "data-confirm": "Delete u2?" }));
+  okBtn().click();
+  assert.deepEqual(pushed, []);
+
+  const a = body.appendChild(el("a", { href: "/x/1", "data-confirm": "Leave?" }));
+  a.click();
+  a.setAttribute("href", "/x/2");
+  okBtn().click();
+  assert.deepEqual(log, []);
+});
+
+test("data-confirm on a wrapper: confirm runs the button that was clicked", () => {
+  reset();
+  const wrap = body.appendChild(el("div", { "data-confirm": "Delete?" }));
+  const del = wrap.appendChild(el("button", { type: "button", "phx-click": "delete", "phx-value-id": "3" }));
+  const icon = del.appendChild(el("span", { class: "hero-trash" }));
+  icon.click();
+  assert.ok(dialog());
+  assert.deepEqual(pushed, []);
+  okBtn().click();
+  assert.deepEqual(pushed, [{ event: "delete", values: { id: "3" } }]);
+  assert.equal(document.activeElement, del, "focus back on the button clicked");
+
+  const plain = wrap.appendChild(el("span", {}, "text"));
+  let wrapClicks = 0;
+  wrap.addEventListener("click", () => wrapClicks++);
+  plain.click();
+  okBtn().click();
+  assert.equal(wrapClicks, 1, "a click on no control replays on the wrapper");
+});
+
+test("a middle click on a data-confirm link asks, then opens a new tab", () => {
+  reset();
+  const a = body.appendChild(el("a", { href: "/admin/x", "data-confirm": "Open?" }));
+  const e = auxclick(a);
+  assert.equal(e.defaultPrevented, true, "no tab opens before the answer");
+  assert.deepEqual(log, []);
+  assert.ok(dialog());
+  okBtn().click();
+  assert.deepEqual(opened, [["/admin/x", "_blank", "noopener"]]);
+  assert.deepEqual(log, [], "the current tab stays");
+
+  auxclick(a);
+  cancelBtn().click();
+  assert.equal(opened.length, 1);
+
+  const right = auxclick(a, { button: 2 });
+  assert.equal(right.defaultPrevented, false, "a right button is not ours");
+  assert.equal(dialog(), null);
+});
+
+test("Ctrl/Meta/Shift-click on a data-confirm link opens it the way asked after confirm", () => {
+  reset();
+  const a = body.appendChild(el("a", { href: "/y", "data-confirm": "Open?" }));
+  for (const mod of ["ctrlKey", "metaKey", "shiftKey"]) {
+    opened.length = 0;
+    a.click({ [mod]: true });
+    assert.deepEqual(log, [], mod + ": nothing before the answer");
+    okBtn().click();
+    assert.deepEqual(opened, [["/y", "_blank", "noopener"]], mod);
+    assert.deepEqual(log, [], mod + ": not in the current tab");
+  }
+  // A data-method link or a "#" link has nothing to open in a tab: replayed.
+  const m = body.appendChild(el("a", { href: "#", "data-method": "delete", "data-to": "/s/1", "data-confirm": "Sign out?" }));
+  opened.length = 0;
+  m.click({ ctrlKey: true });
+  okBtn().click();
+  assert.deepEqual(opened, []);
+  assert.deepEqual(log, ["delete /s/1"]);
+});
+
+test("focus returns to the summary when a patch closed the <details> holding the trigger", () => {
+  reset();
+  const details = body.appendChild(el("details"));
+  details.open = true;
+  const summary = details.appendChild(el("summary", {}, "More"));
+  const btn = details.appendChild(el("div")).appendChild(el("button", { "phx-click": "go", "data-confirm": "Go?" }));
+  btn.click();
+  details.open = false; // a patch closed it under the dialog
+  cancelBtn().click();
+  assert.equal(document.activeElement, summary);
+});
+
+test("focus returns to a visible focusable ancestor of a hidden trigger", () => {
+  reset();
+  const card = body.appendChild(el("div", { tabindex: "-1" }));
+  const box = card.appendChild(el("div"));
+  const btn = box.appendChild(el("button", { "data-confirm": "Go?" }));
+  btn.click();
+  box.hidden = true;
+  cancelBtn().click();
+  assert.equal(document.activeElement, card);
 });
 
 test("the default words match the .po translations of Cancel and Confirm", () => {
@@ -392,4 +500,36 @@ test("the click that arms closes no menu around it", () => {
   b.click();
   assert.equal(menuClicks, 0);
   assert.equal(liveText(), "Confirm?", "falls back to the armed label's text");
+});
+
+test("a patch that strips data-pk-armed does not make the second click re-arm", async () => {
+  reset();
+  const b = twoStep({ id: "ts1" });
+  b.focus();
+  b.click({ detail: 0 });
+  b.removeAttribute("data-pk-armed"); // a patch without JS.ignore_attributes
+  await sleep(380);
+  b.click({ detail: 0 });
+  assert.equal(pushed.length, 1, "the second Enter fires");
+});
+
+test("a two-step button re-created under the same id keeps its armed state", async () => {
+  reset();
+  const b = twoStep({ id: "ts2" });
+  b.click({ detail: 1 });
+  b.remove();
+  const fresh = twoStep({ id: "ts2" });
+  assert.equal(fresh.hasAttribute("data-pk-armed"), false);
+  await sleep(380);
+  fresh.click({ detail: 1 });
+  assert.deepEqual(pushed, [{ event: "trash", values: { uuid: "u9" } }]);
+});
+
+test("a middle click on a two-step link neither opens it nor arms", () => {
+  reset();
+  const a = body.appendChild(el("a", { href: "/z", "data-pk-two-step": "Sure?" }));
+  const e = auxclick(a);
+  assert.equal(e.defaultPrevented, true);
+  assert.equal(a.hasAttribute("data-pk-armed"), false);
+  assert.deepEqual(log, []);
 });

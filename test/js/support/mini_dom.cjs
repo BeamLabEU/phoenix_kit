@@ -42,6 +42,10 @@ function createDom() {
       this.key = init.key;
       this.repeat = !!init.repeat;
       this.relatedTarget = init.relatedTarget || null;
+      this.button = init.button || 0;
+      this.ctrlKey = !!init.ctrlKey;
+      this.metaKey = !!init.metaKey;
+      this.shiftKey = !!init.shiftKey;
       this.defaultPrevented = false;
       this._stop = false;
       this._stopNow = false;
@@ -125,6 +129,7 @@ function createDom() {
     setAttribute(k, v) { this.attributes.set(k, String(v)); }
     removeAttribute(k) { this.attributes.delete(k); }
     hasAttribute(k) { return this.attributes.has(k); }
+    getAttributeNames() { return [...this.attributes.keys()]; }
     appendChild(c) { if (c.parentNode) c.remove(); c.parentNode = this; this.children.push(c); return c; }
     remove() {
       if (!this.parentNode) return;
@@ -148,7 +153,15 @@ function createDom() {
       return out;
     }
     querySelector(sel) { return this.querySelectorAll(sel)[0] || null; }
-    getClientRects() { return this.hidden ? [] : [{}]; }
+    // Nothing renders under `hidden` or inside a closed <details> but its summary.
+    getClientRects() {
+      for (let n = this; n instanceof Element; n = n.parentNode) {
+        if (n.hidden) return [];
+        const p = n.parentNode;
+        if (p instanceof Element && p.tagName === "DETAILS" && !p.open && n.tagName !== "SUMMARY") return [];
+      }
+      return [{}];
+    }
     focus() {
       if (activeElement === this) return;
       const prev = activeElement;
@@ -172,9 +185,13 @@ function createDom() {
       topLayer = topLayer.filter((d) => d !== this);
       this.dispatchEvent(new Event("close"));
     }
+    // A link: a plain click navigates; a middle click (auxclick, button 1) or
+    // a Ctrl/Meta/Shift click opens a new tab.
     _default(e) {
+      const href = this.tagName === "A" && this.getAttribute("href");
+      if (e.type === "auxclick" && e.button === 1 && href) log.push("newtab " + href);
       if (e.type !== "click") return;
-      if (this.tagName === "A" && this.getAttribute("href")) log.push("navigate " + this.getAttribute("href"));
+      if (href) log.push((e.ctrlKey || e.metaKey || e.shiftKey ? "newtab " : "navigate ") + href);
       if (this.tagName === "BUTTON" && this.type === "submit") {
         const form = this.closest("form");
         if (form) log.push("submit " + (form.id || "form"));
@@ -207,11 +224,17 @@ function createDom() {
     return e;
   }
 
+  function auxclick(target, init) {
+    const e = new Event("auxclick", Object.assign({ bubbles: true, button: 1 }, init || {}));
+    target.dispatchEvent(e);
+    return e;
+  }
+
   function pointerdown(target) {
     target.dispatchEvent(new Event("pointerdown", { bubbles: true }));
   }
 
-  return { window, document, body: document.body, el, key, pointerdown, log, Event, CustomEvent, topLayer: () => topLayer };
+  return { window, document, body: document.body, el, key, pointerdown, auxclick, log, Event, CustomEvent, topLayer: () => topLayer };
 }
 
 module.exports = { createDom };

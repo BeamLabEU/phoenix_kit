@@ -288,7 +288,14 @@ test("a size budget keeps the public file public", () => {
   // listener ahead of LiveView and phoenix_html, and the two-step button
   // `data-pk-two-step` of `<.confirm_button>`; both render on public pages.
   // 455 003 B, so 446 KiB = 456 704 B leaves ~1.7 KB).
-  assert.ok(publicBytes < 446 * 1024, "phoenix_kit.js is " + publicBytes + " bytes");
+  // -> 450 (review fixes to those, ~3.8 KB with their notes: a middle or
+  // Ctrl/Meta/Shift click on a data-confirm link opens a new tab after
+  // confirm, a data-confirm wrapper replays on the button clicked, a patch
+  // that changes the action under the dialog cancels it, focus returns past
+  // a trigger a patch hid, the two-step armed state survives a patch, and a
+  // patch re-opening an accordion mid-close wins. 458 768 B, so 450 KiB =
+  // 460 800 B leaves ~2.0 KB).
+  assert.ok(publicBytes < 450 * 1024, "phoenix_kit.js is " + publicBytes + " bytes");
   assert.ok(adminBytes > publicBytes / 2, "the admin file is where the weight went");
 });
 

@@ -7159,11 +7159,16 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
 //    clickable asks in the kit's own dialog instead of the browser's box.
 //    Window capture, so it runs before LiveView's phx-click, LiveView links,
 //    phoenix_html's data-method / data-confirm and a form's submit. The click
-//    is stopped; on "confirm" the same element is clicked again and let
-//    through, so whatever it does (phx-click with its phx-value-*, a link, a
-//    submit, data-method) happens exactly as before. phoenix_html would ask
-//    again on that second click: its `phoenix.link.click` is stopped on the
-//    document for an element that carries `data-confirm`. Options:
+//    is stopped; on "confirm" the element clicked (the closest link, button
+//    or phx-click inside the data-confirm one, so a wrapper works too) is
+//    clicked again and let through, so whatever it does (phx-click with its
+//    phx-value-*, a link, a submit, data-method) happens exactly as before.
+//    If a patch changed what it would do while the dialog was open (its
+//    phx-click, phx-value-*, href, data-confirm…), nothing runs. A middle or
+//    Ctrl/Meta/Shift click on a link opens it in a new tab after confirm.
+//    phoenix_html would ask again on that second click: its
+//    `phoenix.link.click` is stopped on the document for an element that
+//    carries `data-confirm`. Options:
 //    data-pk-confirm-title (the message then goes under it), -label (the
 //    confirm button), -cancel, -danger (red; also when the trigger is red).
 //    `<html data-pk-native-confirm>` leaves plain data-confirm to the browser.
@@ -7214,30 +7219,73 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     return n;
   }
 
+  var CONFIRM = "[data-pk-confirm],[data-confirm]";
+  var ACTOR = 'a,button,[phx-click],input[type="submit"],input[type="button"]';
+  var FOCUSABLE = "a[href],button,input,select,textarea,summary,[tabindex]";
+  // The attributes that decide what a click does.
+  var DECIDES = /^(phx-click|phx-target|phx-value-.+|href|data-to|data-method|data-confirm|data-pk-confirm|name|value|form|formaction)$/;
+
+  // The node now in the page: itself, or what a patch put under its id.
+  function current(n) {
+    return n.isConnected ? n : (n.id && document.getElementById(n.id)) || null;
+  }
+
+  function signature(n) {
+    return n.getAttributeNames().filter(function(k) { return DECIDES.test(k); }).sort()
+      .map(function(k) { return k + "=" + n.getAttribute(k); }).join("\n");
+  }
+
+  function shown(n) {
+    return !n.getClientRects || n.getClientRects().length > 0;
+  }
+
   // The element to give focus back to: the trigger, or the ⋮ of the row
-  // menu it sat in (the menu closed when the dialog opened).
+  // menu it sat in (the menu closed when the dialog opened). A trigger a
+  // patch hid (a <details> closed under the dialog) hands over to that
+  // summary or the nearest visible focusable ancestor, not to <body>.
   function returnTarget(el) {
-    if (!el.isConnected) return null;
-    var menu = el.closest("[data-row-menu-content]");
+    var n = current(el);
+    if (!n) return null;
+    var menu = n.closest("[data-row-menu-content]");
     if (menu && menu.id) {
       var wrap = document.getElementById(menu.id.replace(/-content$/, ""));
       var trigger = wrap && wrap.querySelector("[data-row-menu-trigger]");
       if (trigger) return trigger;
     }
-    return el;
+    if (shown(n)) return n;
+    for (var p = n.parentElement; p && p !== document.body; p = p.parentElement) {
+      if (p.tagName === "DETAILS" && !p.open) {
+        var summary = p.querySelector("summary");
+        if (summary && shown(summary)) return summary;
+      }
+      if (p.matches(FOCUSABLE) && shown(p)) return p;
+    }
+    return null;
+  }
+
+  // A middle or Ctrl/Meta/Shift click on a real link: the person asked for a
+  // new tab, which a replayed plain click would not give.
+  function newTab(e, a) {
+    if (a.tagName !== "A" || a.hasAttribute("data-method")) return false;
+    var href = a.getAttribute("href");
+    if (!href || /^(#|javascript:)/i.test(href)) return false;
+    return e.type === "auxclick" || e.ctrlKey || e.metaKey || e.shiftKey;
   }
 
   var passing = null;
   var asking = null;
 
-  function fire(el) {
-    var target = el.isConnected ? el : (el.id && document.getElementById(el.id));
-    if (!target) return;
-    passing = target;
+  // Runs the confirmed click, unless a patch made it a different action.
+  function fire(actor, sig, tab) {
+    var target = current(actor);
+    var el = target && target.closest(CONFIRM);
+    if (!el || signature(el) + "\n\n" + signature(target) !== sig) return;
+    if (tab) return window.open(target.getAttribute("href"), "_blank", "noopener");
+    passing = el;
     try { target.click(); } finally { passing = null; }
   }
 
-  function ask(el, text) {
+  function ask(el, text, actor, tab) {
     if (asking) return;
     var w = words(el);
     var title = el.getAttribute("data-pk-confirm-title");
@@ -7274,14 +7322,15 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     dialog.appendChild(box);
 
     asking = dialog;
+    var sig = signature(el) + "\n\n" + signature(actor);
     function done(yes) {
       if (asking !== dialog) return;
       asking = null;
       if (dialog.open) dialog.close();
       dialog.remove();
-      var back = returnTarget(el);
+      var back = returnTarget(actor);
       if (back && back.focus) back.focus({ preventScroll: true });
-      if (yes) fire(el);
+      if (yes) fire(actor, sig, tab);
     }
     cancel.addEventListener("click", function() { done(false); });
     ok.addEventListener("click", function() { done(true); });
@@ -7331,17 +7380,32 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     announce(el.getAttribute("data-pk-two-step") || (label && label.textContent.trim()));
   }
 
+  // Armed even when a patch stripped `data-pk-armed` or re-created the
+  // button under the same id: the second press must fire, not re-arm.
+  function isArmed(step) {
+    if (!armed) return false;
+    if (armed.el !== step) {
+      if (armed.el.isConnected || !step.id || armed.el.id !== step.id) return false;
+      armed.el = step;
+    }
+    if (!step.hasAttribute("data-pk-armed")) step.setAttribute("data-pk-armed", "");
+    return true;
+  }
+
   function stop(e) {
     e.preventDefault();
     e.stopImmediatePropagation();
   }
 
+  // click, and auxclick for a middle click (a link opens in a new tab on it).
   function onConfirmClick(e) {
     var t = e.target;
     if (!t || !t.closest) return;
+    if (e.type === "auxclick" && e.button !== 1) return;
     var step = t.closest("[data-pk-two-step]");
     if (step && !step.disabled) {
-      if (armed && armed.el === step && step.hasAttribute("data-pk-armed")) {
+      if (e.type === "auxclick") return stop(e);
+      if (isArmed(step)) {
         if (e.detail > 1 || Date.now() - armed.at < ARM_DELAY) return stop(e);
         disarm();
         return;
@@ -7351,12 +7415,16 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       if (!(e.detail > 1)) arm(step);
       return;
     }
-    var el = t.closest("[data-pk-confirm],[data-confirm]");
+    var el = t.closest(CONFIRM);
     if (!el || el === passing || el.tagName === "FORM") return;
     var text = message(el);
     if (!text) return;
+    var actor = t.closest(ACTOR);
+    if (!actor || !el.contains(actor)) actor = el;
+    var tab = newTab(e, actor);
+    if (e.type === "auxclick" && !tab) return;
     stop(e);
-    ask(el, text);
+    ask(el, text, actor, tab);
   }
 
   // phoenix_html's own ask, on the click this file let through.
@@ -7384,6 +7452,7 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
   }
 
   window.addEventListener("click", onConfirmClick, true);
+  window.addEventListener("auxclick", onConfirmClick, true);
   document.addEventListener("phoenix.link.click", onLinkClick);
   document.addEventListener("keydown", onTwoStepKeydown, true);
   document.addEventListener("focusout", onTwoStepAway);
