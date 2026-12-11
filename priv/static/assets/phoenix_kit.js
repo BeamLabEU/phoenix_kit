@@ -10457,3 +10457,463 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
     }
   };
 })();
+
+// ============================================================================
+// OFFLINE FOUNDATION: window.PhoenixKitOffline (PhoenixKit.Offline; guide
+// dev_docs/guides/2026-12-11-offline-foundation.md, design in dev_docs/plans).
+// Groundwork for modules, all opt-in; nothing in core uses it yet.
+//
+//   connection    <html data-pk-connection="online|offline|reconnecting"> and a
+//                 window "pk:connection" event {state, previous}, from the page
+//                 having a [data-pk-connection-watch] or [data-pk-unsent-guard]
+//                 (or connection.watch()). Read from navigator.onLine and the
+//                 classes LiveView 1.2 puts on the main view (phx-connected,
+//                 phx-loading, phx-error, phx-client-error, phx-server-error).
+//   unsent guard  [data-pk-unsent-guard]: edited inside while not online →
+//                 data-pk-unsent on it ("pk:unsent" {dirty}) and the browser's
+//                 leave-page prompt; cleared data-pk-unsent-settle-ms (3000;
+//                 "manual" = never by itself) after the connection is back, or
+//                 by a "pk:unsent-clear" event dispatched on/in the element.
+//                 An edit in the last 30 s before the connection is seen lost
+//                 counts too (a dead socket shows only at the next heartbeat).
+//   store(ns)     IndexedDB outbox per person, from the OfflineMarker
+//                 ([data-pk-offline]) the page renders; wiped on the next page
+//                 after a logout (cookie pk_offline_wipe). No IndexedDB or no
+//                 marker: available false, reads empty, writes rejected.
+// ============================================================================
+(function () {
+  if (typeof window !== "undefined" && window.__pkBundleLoads > 1) return;
+  if (typeof window === "undefined") return;
+
+  var JOIN_WAIT_MS = 10000;  // a view joining (or navigating) longer than this is "reconnecting"
+  var SETTLE_MS = 3000;      // LiveView's form recovery resends on rejoin; give it time
+  var LOOKBACK_MS = 30000;   // a socket can be dead this long (LiveView's heartbeat) before it shows
+  var DB_NAME = "pk-offline";
+  var USED = "pk_offline_used", WIPE = "pk_offline_wipe";
+  var SEP = "\u0001";
+
+  // ── Pure helpers (exported for test/js/offline.test.cjs) ───────────────
+
+  // One LiveView element's classes → "online" | "reconnecting" | "pending".
+  function lvState(el) {
+    if (!el || !el.classList) return null;
+    var c = el.classList;
+    if (c.contains("phx-connected")) return "online";
+    if (c.contains("phx-error") || c.contains("phx-client-error") || c.contains("phx-server-error")) return "reconnecting";
+    return "pending";
+  }
+
+  // A page with no LiveView (lv null) follows the browser alone.
+  function connectionState(browserOnline, lv, waitedOut) {
+    if (browserOnline === false) return "offline";
+    if (lv === "reconnecting" || (lv === "pending" && waitedOut)) return "reconnecting";
+    return "online";
+  }
+
+  function settleMs(el) {
+    var v = el && el.getAttribute ? el.getAttribute("data-pk-unsent-settle-ms") : null;
+    if (v === "manual") return -1;
+    var n = parseInt(v, 10);
+    return isNaN(n) || n < 0 ? SETTLE_MS : n;
+  }
+
+  function readCookie(doc, name) {
+    var parts = String((doc && doc.cookie) || "").split(";");
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i].replace(/^\s+/, "");
+      if (p.indexOf(name + "=") === 0) return p.slice(name.length + 1);
+    }
+    return null;
+  }
+
+  function writeCookie(win, name, value, maxAge) {
+    var secure = win.location && win.location.protocol === "https:" ? "; Secure" : "";
+    win.document.cookie = name + "=" + value + "; path=/; max-age=" + maxAge + "; SameSite=Lax" + secure;
+  }
+
+  function positive(v, dflt) {
+    var n = parseInt(v, 10);
+    return n > 0 ? n : dflt;
+  }
+
+  // The marker's person and caps, or null.
+  function readMarker(doc) {
+    var m = doc && doc.querySelector ? doc.querySelector("[data-pk-offline]") : null;
+    var user = m && m.getAttribute("data-pk-offline-user");
+    if (!user) return null;
+    return {
+      user: user,
+      maxEntries: positive(m.getAttribute("data-pk-offline-max-entries"), 500),
+      maxBytes: positive(m.getAttribute("data-pk-offline-max-bytes"), 1000000),
+      maxAgeMs: positive(m.getAttribute("data-pk-offline-max-age-days"), 30) * 86400000
+    };
+  }
+
+  // ── IndexedDB backend: get/put/del/byPart, one object store ────────────
+
+  function idbBackend(win) {
+    var idb;
+    try { idb = win.indexedDB; } catch (_) { idb = null; }
+    if (!idb) return null;
+    var dbp = null;
+    function open() {
+      if (dbp) return dbp;
+      dbp = new Promise(function (resolve, reject) {
+        var req = idb.open(DB_NAME, 1);
+        req.onupgradeneeded = function () {
+          var os = req.result.createObjectStore("entries", { keyPath: "id" });
+          os.createIndex("part", "part", { unique: false });
+        };
+        req.onsuccess = function () {
+          var d = req.result;
+          // A logout in another tab deletes the database: let go of it.
+          d.onversionchange = function () { try { d.close(); } catch (_) {} dbp = null; };
+          resolve(d);
+        };
+        req.onerror = function () { reject(req.error); };
+      });
+      dbp.catch(function () { dbp = null; });
+      return dbp;
+    }
+    function run(mode, fn) {
+      return open().then(function (d) {
+        return new Promise(function (resolve, reject) {
+          var tx = d.transaction("entries", mode), out;
+          var req = fn(tx.objectStore("entries"));
+          req.onsuccess = function () { out = req.result; };
+          tx.oncomplete = function () { resolve(out); };
+          tx.onerror = tx.onabort = function () { reject(tx.error || req.error); };
+        });
+      });
+    }
+    return {
+      get: function (id) { return run("readonly", function (s) { return s.get(id); }); },
+      put: function (rec) { return run("readwrite", function (s) { return s.put(rec); }); },
+      del: function (id) { return run("readwrite", function (s) { return s["delete"](id); }); },
+      byPart: function (part) {
+        return run("readonly", function (s) { return s.index("part").getAll(part); }).then(function (l) { return l || []; });
+      },
+      close: function () {
+        var p = dbp;
+        dbp = null;
+        return p ? p.then(function (d) { try { d.close(); } catch (_) {} }, function () {}) : Promise.resolve();
+      }
+    };
+  }
+
+  // ── The whole thing, built on one window (tests build their own) ───────
+
+  function create(win, opts) {
+    opts = opts || {};
+    var doc = win.document;
+    var api = {};
+    var backend = opts.backend !== undefined ? opts.backend : idbBackend(win);
+    var now = opts.now || function () { return Date.now(); };
+
+    // connection
+    var watching = false, state = null, root = null, observer = null, waitTimer = null, waitedOut = false;
+
+    function findRoot() {
+      return doc.querySelector("[data-phx-main]") || doc.querySelector("[data-phx-session]");
+    }
+
+    function bindRoot() {
+      var r = findRoot();
+      if (r === root) return;
+      root = r;
+      if (observer) observer.disconnect();
+      if (root && typeof win.MutationObserver === "function") {
+        observer = observer || new win.MutationObserver(compute);
+        observer.observe(root, { attributes: true, attributeFilter: ["class"] });
+      }
+    }
+
+    function compute() {
+      if (root && root.isConnected === false) bindRoot();
+      var lv = lvState(root);
+      if (lv === "pending") {
+        if (!waitTimer && !waitedOut) waitTimer = win.setTimeout(function () { waitTimer = null; waitedOut = true; compute(); }, JOIN_WAIT_MS);
+      } else {
+        if (waitTimer) { win.clearTimeout(waitTimer); waitTimer = null; }
+        waitedOut = false;
+      }
+      var nav = win.navigator;
+      var next = connectionState(nav ? nav.onLine : true, lv, waitedOut);
+      if (next === state) return;
+      var previous = state;
+      state = next;
+      doc.documentElement.setAttribute("data-pk-connection", next);
+      guardsOnState(next);
+      if (typeof win.CustomEvent === "function") {
+        win.dispatchEvent(new win.CustomEvent("pk:connection", { detail: { state: next, previous: previous } }));
+      }
+    }
+
+    function rebind() { bindRoot(); compute(); }
+
+    function watch() {
+      if (!watching) {
+        watching = true;
+        win.addEventListener("online", compute);
+        win.addEventListener("offline", compute);
+        win.addEventListener("phx:page-loading-start", rebind);
+        win.addEventListener("phx:page-loading-stop", rebind);
+        bindRoot();
+        compute();
+      }
+      return state;
+    }
+
+    function maybeWatch() {
+      if (!watching && doc.querySelector("[data-pk-connection-watch],[data-pk-unsent-guard]")) watch();
+    }
+
+    api.connection = {
+      watch: watch,
+      state: function () { return watching ? state : watch(); }
+    };
+
+    // unsent guard
+    var dirty = []; // [{el, timer}]
+    var unloadOn = false;
+
+    function find(el) {
+      for (var i = 0; i < dirty.length; i++) if (dirty[i].el === el) return i;
+      return -1;
+    }
+
+    function announce(el, isDirty) {
+      if (typeof win.CustomEvent === "function" && el.dispatchEvent) {
+        el.dispatchEvent(new win.CustomEvent("pk:unsent", { bubbles: true, detail: { dirty: isDirty } }));
+      }
+    }
+
+    function onBeforeUnload(e) {
+      dirty = dirty.filter(function (d) { return d.el.isConnected !== false; });
+      if (!dirty.length) return;
+      e.preventDefault();
+      e.returnValue = "";
+    }
+
+    function syncUnload() {
+      if (dirty.length && !unloadOn) { win.addEventListener("beforeunload", onBeforeUnload); unloadOn = true; }
+      if (!dirty.length && unloadOn) { win.removeEventListener("beforeunload", onBeforeUnload); unloadOn = false; }
+    }
+
+    function markDirty(el) {
+      var i = find(el);
+      if (i !== -1) {
+        if (dirty[i].timer) { win.clearTimeout(dirty[i].timer); dirty[i].timer = null; }
+        return;
+      }
+      dirty.push({ el: el, timer: null });
+      el.setAttribute("data-pk-unsent", "");
+      syncUnload();
+      announce(el, true);
+    }
+
+    function clearDirty(el) {
+      var i = find(el);
+      if (i === -1) return;
+      if (dirty[i].timer) win.clearTimeout(dirty[i].timer);
+      dirty.splice(i, 1);
+      el.removeAttribute("data-pk-unsent");
+      syncUnload();
+      announce(el, false);
+    }
+
+    var recent = []; // [{el, at}] guards edited while online, for the lookback
+
+    function guardsOnState(s) {
+      if (s !== "online") {
+        var t = now();
+        recent.forEach(function (r) { if (t - r.at <= LOOKBACK_MS && r.el.isConnected !== false) markDirty(r.el); });
+        recent = [];
+      }
+      dirty.forEach(function (d) {
+        if (s !== "online") {
+          if (d.timer) { win.clearTimeout(d.timer); d.timer = null; }
+          return;
+        }
+        var ms = settleMs(d.el);
+        if (ms < 0 || d.timer) return;
+        d.timer = win.setTimeout(function () { d.timer = null; if (state === "online") clearDirty(d.el); }, ms);
+      });
+    }
+
+    function guardOf(t) {
+      return t && t.closest ? t.closest("[data-pk-unsent-guard]") : null;
+    }
+
+    function onEdit(e) {
+      var g = guardOf(e.target);
+      if (!g) return;
+      watch();
+      if (state !== "online") return markDirty(g);
+      for (var i = 0; i < recent.length; i++) if (recent[i].el === g) { recent[i].at = now(); return; }
+      recent.push({ el: g, at: now() });
+    }
+
+    function onClearEvent(e) {
+      var g = guardOf(e.target);
+      if (g) clearDirty(g);
+    }
+
+    api.unsent = {
+      dirty: function () { return dirty.map(function (d) { return d.el; }); },
+      clear: clearDirty
+    };
+
+    // store
+    var wiping = null;
+    // The used cookie's value as this page last saw it: a logout drops it, and
+    // a later first write (another person, another tab) sets a new one.
+    var usedValue = readCookie(doc, USED);
+
+    function wipePending() { return readCookie(doc, WIPE) !== null; }
+
+    // Deletes the database; the wipe cookie goes only once that is done, so
+    // a delete held up by another tab is tried again on the next page.
+    function wipe() {
+      if (wiping) return wiping;
+      var idb;
+      try { idb = win.indexedDB; } catch (_) { idb = null; }
+      wiping = (backend && backend.close ? backend.close() : Promise.resolve()).then(function () {
+        if (opts.backend !== undefined) return backend && backend.drop ? backend.drop() : undefined;
+        if (!idb) return undefined;
+        return new Promise(function (resolve, reject) {
+          var req = idb.deleteDatabase(DB_NAME);
+          req.onsuccess = function () { resolve(); };
+          req.onerror = function () { reject(req.error); };
+        });
+      }).then(function () {
+        writeCookie(win, WIPE, "", 0);
+        usedValue = null;
+      }).then(function () { wiping = null; }, function () { wiping = null; });
+      return wiping;
+    }
+
+    // An open page whose outbox was used, after a logout elsewhere dropped
+    // the used cookie, must not write for the person who left.
+    function refusal() {
+      if (wipePending()) return "wiped";
+      if (usedValue !== null && readCookie(doc, USED) !== usedValue) return "signed_out";
+      return null;
+    }
+
+    function failure(reason) {
+      var err = new Error("PhoenixKitOffline: " + reason);
+      err.reason = reason;
+      return Promise.reject(err);
+    }
+
+    function store(ns, sopts) {
+      sopts = sopts || {};
+      var marker = readMarker(doc);
+      var okNs = typeof ns === "string" && ns.length > 0 && ns.length <= 100 && ns.indexOf(SEP) === -1;
+      var okUser = marker && (marker.user !== "anon" || sopts.anonymous === true);
+      var available = !!(backend && okNs && okUser);
+      var user = available ? marker.user : null;
+      var part = available ? user + SEP + ns : null;
+
+      function guard() {
+        if (!available) return "unavailable";
+        return refusal();
+      }
+
+      function expired(rec) { return now() - rec.at > marker.maxAgeMs; }
+
+      function view(rec) {
+        return { key: rec.key, value: JSON.parse(rec.value), at: rec.at, user: rec.user, namespace: rec.ns };
+      }
+
+      function live() {
+        return backend.byPart(part).then(function (list) {
+          var keep = [], drops = [];
+          list.forEach(function (r) { (expired(r) ? drops : keep).push(r); });
+          return Promise.all(drops.map(function (r) { return backend.del(r.id); })).then(function () {
+            return keep.sort(function (a, b) { return a.at - b.at; });
+          });
+        });
+      }
+
+      return {
+        available: available,
+        user: user,
+        namespace: ns,
+        put: function (key, value) {
+          var r = guard();
+          if (r) return failure(r);
+          var json;
+          try { json = JSON.stringify(value); } catch (_) { return failure("invalid"); }
+          if (json === undefined) return failure("invalid");
+          if (json.length > marker.maxBytes) return failure("too_large");
+          var id = part + SEP + String(key);
+          return live().then(function (list) {
+            var has = list.some(function (x) { return x.id === id; });
+            if (!has && list.length >= marker.maxEntries) return failure("full");
+            if (refusal()) return failure(refusal());
+            var cur = readCookie(doc, USED);
+            if (cur === null) {
+              cur = String(now()) + Math.random().toString(36).slice(2, 10);
+              writeCookie(win, USED, cur, 31536000);
+            }
+            usedValue = cur;
+            return backend.put({ id: id, part: part, user: user, ns: ns, key: String(key), value: json, at: now() })
+              .then(function () { return true; });
+          });
+        },
+        get: function (key) {
+          var r = guard();
+          if (r) return r === "unavailable" ? Promise.resolve(null) : failure(r);
+          var id = part + SEP + String(key);
+          return backend.get(id).then(function (rec) {
+            if (!rec) return null;
+            if (expired(rec)) return backend.del(id).then(function () { return null; });
+            return view(rec);
+          });
+        },
+        list: function () {
+          var r = guard();
+          if (r) return r === "unavailable" ? Promise.resolve([]) : failure(r);
+          return live().then(function (l) { return l.map(view); });
+        },
+        remove: function (key) {
+          var r = guard();
+          if (r) return r === "unavailable" ? Promise.resolve(false) : failure(r);
+          return backend.del(part + SEP + String(key)).then(function () { return true; });
+        },
+        clear: function () {
+          var r = guard();
+          if (r) return r === "unavailable" ? Promise.resolve(0) : failure(r);
+          return backend.byPart(part).then(function (l) {
+            return Promise.all(l.map(function (x) { return backend.del(x.id); })).then(function () { return l.length; });
+          });
+        }
+      };
+    }
+
+    api.store = store;
+    api.wipe = wipe;
+
+    // boot
+    if (wipePending()) wipe();
+    doc.addEventListener("input", onEdit, true);
+    doc.addEventListener("beforeinput", onEdit, true);
+    doc.addEventListener("pk:unsent-clear", onClearEvent, true);
+    win.addEventListener("phx:page-loading-stop", maybeWatch);
+    if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", maybeWatch);
+    else maybeWatch();
+
+    return api;
+  }
+
+  window.PhoenixKitOffline = create(window);
+
+  if (typeof module === "object" && module.exports) {
+    module.exports.offline = {
+      create: create, lvState: lvState, connectionState: connectionState,
+      settleMs: settleMs, readCookie: readCookie, readMarker: readMarker
+    };
+  }
+})();

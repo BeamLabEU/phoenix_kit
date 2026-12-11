@@ -275,7 +275,12 @@ test("a size budget keeps the public file public", () => {
   // -> 430 (MagicLinkWait, ~0.6 KB with its notes: the magic-link sign-in
   // page reloads once on reconnect to pick up a session set while it was
   // away; a public page. 430 KiB = 440 320 B leaves ~0.9 KB).
-  assert.ok(publicBytes < 430 * 1024, "phoenix_kit.js is " + publicBytes + " bytes");
+  // -> 450 (the offline foundation, ~19 KB with its notes: window.PhoenixKitOffline,
+  // the connection status, the `data-pk-unsent-guard` leave-page guard and the
+  // IndexedDB outbox, all opt-in; generic groundwork any page may use, the guard
+  // delegated on the document like the declarative handlers. 459 244 B, so
+  // 450 KiB = 460 800 B leaves ~1.5 KB).
+  assert.ok(publicBytes < 450 * 1024, "phoenix_kit.js is " + publicBytes + " bytes");
   assert.ok(adminBytes > publicBytes / 2, "the admin file is where the weight went");
 });
 

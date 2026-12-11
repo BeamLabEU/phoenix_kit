@@ -1,0 +1,578 @@
+"use strict";
+
+// Unit tests for the offline foundation in priv/static/assets/phoenix_kit.js
+// (window.PhoenixKitOffline): the connection status, the unsent-work guard
+// and the outbox store, each on a fake page built here, the store over an
+// injected memory backend instead of IndexedDB.
+//
+// Run: mix test.js
+const test = require("node:test");
+const assert = require("node:assert/strict");
+
+const noop = () => {};
+
+// ── A fake page ─────────────────────────────────────────────────────────────
+
+function cookieJar() {
+  const jar = new Map();
+  return {
+    jar,
+    get() { return Array.from(jar, ([k, v]) => k + "=" + v).join("; "); },
+    set(str) {
+      const [pair, ...attrs] = String(str).split(";");
+      const i = pair.indexOf("=");
+      const name = pair.slice(0, i).trim();
+      const value = pair.slice(i + 1).trim();
+      const gone = attrs.some((a) => /^\s*max-age=0\s*$/i.test(a));
+      if (gone) jar.delete(name); else jar.set(name, value);
+    },
+  };
+}
+
+function makePage(opts) {
+  opts = opts || {};
+  const timers = [];
+  let clock = 0;
+  const observers = [];
+  const all = [];
+  const winListeners = {};
+  const docListeners = {};
+  const cookies = cookieJar();
+  if (opts.cookie) opts.cookie.split(";").forEach((c) => cookies.set(c));
+
+  function el(attrs, parent) {
+    const classes = new Set();
+    const e = {
+      attrs: Object.assign({}, attrs || {}),
+      parent: parent || null,
+      isConnected: true,
+      events: [],
+      classList: {
+        contains: (c) => classes.has(c),
+        add: (...cs) => { cs.forEach((c) => classes.add(c)); notify(e); },
+        remove: (...cs) => { cs.forEach((c) => classes.delete(c)); notify(e); },
+      },
+      getAttribute(k) { return k in this.attrs ? this.attrs[k] : null; },
+      setAttribute(k, v) { this.attrs[k] = String(v); },
+      removeAttribute(k) { delete this.attrs[k]; },
+      hasAttribute(k) { return k in this.attrs; },
+      closest(sel) {
+        const name = sel.replace(/^\[|\]$/g, "");
+        for (let n = this; n; n = n.parent) if (n.hasAttribute(name)) return n;
+        return null;
+      },
+      dispatchEvent(ev) { this.events.push(ev); return true; },
+    };
+    all.push(e);
+    return e;
+  }
+
+  function notify(target) {
+    observers.forEach((o) => { if (o.target === target) o.cb([{ target }]); });
+  }
+
+  const html = el({});
+  const document = {
+    documentElement: html,
+    readyState: "complete",
+    get cookie() { return cookies.get(); },
+    set cookie(v) { cookies.set(v); },
+    querySelector(sel) {
+      const names = sel.split(",").map((s) => s.trim().replace(/^\[|\]$/g, ""));
+      return all.find((e) => e.isConnected && e !== html && names.some((n) => e.hasAttribute(n))) || null;
+    },
+    addEventListener(n, fn, capture) { (docListeners[n] = docListeners[n] || []).push({ fn, capture: !!capture }); },
+    removeEventListener(n, fn) { docListeners[n] = (docListeners[n] || []).filter((l) => l.fn !== fn); },
+  };
+
+  class CustomEvent {
+    constructor(type, init) { this.type = type; this.detail = init && init.detail; }
+  }
+
+  class MutationObserver {
+    constructor(cb) { this.cb = cb; this.target = null; observers.push(this); }
+    observe(t) { this.target = t; }
+    disconnect() { this.target = null; }
+  }
+
+  const window = {
+    document,
+    navigator: { onLine: opts.onLine !== false },
+    location: { protocol: "http:" },
+    CustomEvent,
+    MutationObserver,
+    addEventListener(n, fn) { (winListeners[n] = winListeners[n] || []).push(fn); },
+    removeEventListener(n, fn) { winListeners[n] = (winListeners[n] || []).filter((f) => f !== fn); },
+    dispatchEvent(ev) { (winListeners[ev.type] || []).slice().forEach((f) => f(ev)); return true; },
+    setTimeout(fn, ms) { const t = { fn, at: clock + ms, id: timers.length + 1 }; timers.push(t); return t.id; },
+    clearTimeout(id) { const i = timers.findIndex((t) => t.id === id); if (i !== -1) timers.splice(i, 1); },
+  };
+
+  function advance(ms) {
+    const until = clock + ms;
+    for (;;) {
+      timers.sort((a, b) => a.at - b.at);
+      const t = timers[0];
+      if (!t || t.at > until) break;
+      timers.shift();
+      clock = t.at;
+      t.fn();
+    }
+    clock = until;
+  }
+
+  function fireDoc(type, target) {
+    const ev = { type, target };
+    (docListeners[type] || []).slice().forEach((l) => l.fn(ev));
+  }
+
+  function fireWin(type, ev) { window.dispatchEvent(Object.assign({ type }, ev || {})); }
+
+  return { window, document, html, el, advance, fireDoc, fireWin, winListeners, docListeners, cookies, now: () => clock };
+}
+
+function memoryBackend() {
+  const m = new Map();
+  return {
+    m,
+    dropped: 0,
+    get: (id) => Promise.resolve(m.has(id) ? Object.assign({}, m.get(id)) : undefined),
+    put: (rec) => { m.set(rec.id, Object.assign({}, rec)); return Promise.resolve(); },
+    del: (id) => { m.delete(id); return Promise.resolve(); },
+    byPart: (part) => Promise.resolve(Array.from(m.values()).filter((r) => r.part === part).map((r) => Object.assign({}, r))),
+    close: () => Promise.resolve(),
+    drop() { this.dropped++; m.clear(); return Promise.resolve(); },
+  };
+}
+
+// The bundle needs a window to load (the stubs of form_draft.test.cjs); the
+// tests build their own pages.
+function stubElement() {
+  return {
+    style: {}, dataset: {},
+    classList: { add: noop, remove: noop, toggle: noop, contains: () => false },
+    setAttribute: noop, getAttribute: () => null, removeAttribute: noop,
+    appendChild: noop, remove: noop, addEventListener: noop, removeEventListener: noop,
+    querySelector: () => null, querySelectorAll: () => [],
+  };
+}
+const memStorage = { getItem: () => null, setItem: noop, removeItem: noop };
+global.document = {
+  documentElement: stubElement(), head: stubElement(), body: stubElement(),
+  createElement: stubElement, createTextNode: () => ({}),
+  getElementById: () => null, querySelector: () => null, querySelectorAll: () => [],
+  addEventListener: noop, removeEventListener: noop, cookie: "",
+};
+global.window = {
+  addEventListener: noop, removeEventListener: noop,
+  matchMedia: () => ({ matches: false, addEventListener: noop, removeEventListener: noop }),
+  localStorage: memStorage, sessionStorage: memStorage,
+  location: { href: "http://localhost/", pathname: "/", reload: noop },
+  navigator: { userAgent: "node" }, document: global.document, setTimeout, clearTimeout,
+};
+global.localStorage = memStorage;
+global.sessionStorage = memStorage;
+const off = require("../../priv/static/assets/phoenix_kit.js").offline;
+
+test("the bundle installs window.PhoenixKitOffline", () => {
+  assert.equal(typeof global.window.PhoenixKitOffline.store, "function");
+  assert.equal(typeof global.window.PhoenixKitOffline.connection.watch, "function");
+});
+
+// ── Connection ──────────────────────────────────────────────────────────────
+
+test("lvState reads LiveView's classes", () => {
+  const p = makePage();
+  const e = p.el({});
+  assert.equal(off.lvState(null), null);
+  assert.equal(off.lvState(e), "pending");
+  e.classList.add("phx-loading");
+  assert.equal(off.lvState(e), "pending");
+  e.classList.add("phx-error", "phx-client-error");
+  assert.equal(off.lvState(e), "reconnecting");
+  e.classList.remove("phx-error", "phx-client-error", "phx-loading");
+  e.classList.add("phx-server-error");
+  assert.equal(off.lvState(e), "reconnecting");
+  e.classList.remove("phx-server-error");
+  e.classList.add("phx-connected");
+  assert.equal(off.lvState(e), "online");
+});
+
+test("connectionState: the browser's offline wins, a page with no LiveView follows the browser", () => {
+  assert.equal(off.connectionState(false, "online", false), "offline");
+  assert.equal(off.connectionState(true, null, true), "online");
+  assert.equal(off.connectionState(true, "online", false), "online");
+  assert.equal(off.connectionState(true, "reconnecting", false), "reconnecting");
+  assert.equal(off.connectionState(true, "pending", false), "online");
+  assert.equal(off.connectionState(true, "pending", true), "reconnecting");
+});
+
+test("the class names it reads are the ones LiveView sets", () => {
+  const src = require("fs").readFileSync(require("path").join(__dirname, "..", "..", "deps", "phoenix_live_view", "priv", "static", "phoenix_live_view.js"), "utf8");
+  ["phx-connected", "phx-loading", "phx-error", "phx-client-error", "phx-server-error"].forEach((c) => {
+    assert.ok(src.includes('"' + c + '"'), c);
+  });
+});
+
+test("a page that does not opt in gets no attribute and no connection listeners", () => {
+  const p = makePage();
+  const root = p.el({ "data-phx-main": "" });
+  root.classList.add("phx-connected");
+  off.create(p.window, { backend: null });
+  assert.equal(p.html.getAttribute("data-pk-connection"), null);
+  assert.equal(p.winListeners.online, undefined);
+  assert.equal(p.winListeners.beforeunload, undefined);
+});
+
+test("opted in: online, reconnecting when the socket drops, offline when the browser says so", () => {
+  const p = makePage();
+  const root = p.el({ "data-phx-main": "" });
+  p.el({ "data-pk-connection-watch": "" });
+  root.classList.add("phx-connected");
+  const events = [];
+  p.window.addEventListener("pk:connection", (e) => events.push(e.detail));
+  off.create(p.window, { backend: null });
+  assert.equal(p.html.getAttribute("data-pk-connection"), "online");
+
+  root.classList.remove("phx-connected");
+  root.classList.add("phx-loading", "phx-error", "phx-client-error");
+  assert.equal(p.html.getAttribute("data-pk-connection"), "reconnecting");
+
+  p.window.navigator.onLine = false;
+  p.fireWin("offline");
+  assert.equal(p.html.getAttribute("data-pk-connection"), "offline");
+
+  p.window.navigator.onLine = true;
+  p.fireWin("online");
+  root.classList.remove("phx-loading", "phx-error", "phx-client-error");
+  root.classList.add("phx-connected");
+  assert.equal(p.html.getAttribute("data-pk-connection"), "online");
+  assert.deepEqual(events.map((d) => d.state), ["online", "reconnecting", "offline", "reconnecting", "online"]);
+  assert.equal(events[1].previous, "online");
+});
+
+test("a controller page (no LiveView) stays online however long it is open", () => {
+  const p = makePage();
+  p.el({ "data-pk-connection-watch": "" });
+  const api = off.create(p.window, { backend: null });
+  p.advance(60000);
+  assert.equal(api.connection.state(), "online");
+});
+
+test("a view that never joins reads as reconnecting after the wait, online once it joins", () => {
+  const p = makePage();
+  const root = p.el({ "data-phx-session": "x" });
+  root.classList.add("phx-loading");
+  p.el({ "data-pk-connection-watch": "" });
+  const api = off.create(p.window, { backend: null });
+  assert.equal(api.connection.state(), "online");
+  p.advance(9999);
+  assert.equal(api.connection.state(), "online");
+  p.advance(1);
+  assert.equal(api.connection.state(), "reconnecting");
+  root.classList.remove("phx-loading");
+  root.classList.add("phx-connected");
+  assert.equal(api.connection.state(), "online");
+});
+
+test("a live navigation's new main view is followed", () => {
+  const p = makePage();
+  const first = p.el({ "data-phx-main": "" });
+  first.classList.add("phx-connected");
+  const api = off.create(p.window, { backend: null });
+  api.connection.watch();
+  first.isConnected = false;
+  const second = p.el({ "data-phx-main": "" });
+  second.classList.add("phx-connected");
+  p.fireWin("phx:page-loading-stop");
+  second.classList.remove("phx-connected");
+  second.classList.add("phx-error", "phx-client-error");
+  assert.equal(api.connection.state(), "reconnecting");
+});
+
+test("an opt-in that arrives with a live navigation starts the watch", () => {
+  const p = makePage();
+  const root = p.el({ "data-phx-main": "" });
+  root.classList.add("phx-connected");
+  off.create(p.window, { backend: null });
+  assert.equal(p.html.getAttribute("data-pk-connection"), null);
+  p.el({ "data-pk-connection-watch": "" });
+  p.fireWin("phx:page-loading-stop");
+  assert.equal(p.html.getAttribute("data-pk-connection"), "online");
+});
+
+// ── Unsent-work guard ───────────────────────────────────────────────────────
+
+function guardedPage(attrs) {
+  const p = makePage();
+  const root = p.el({ "data-phx-main": "" });
+  root.classList.add("phx-connected");
+  const guard = p.el(Object.assign({ "data-pk-unsent-guard": "" }, attrs || {}));
+  const input = p.el({}, guard);
+  const api = off.create(p.window, { backend: null, now: p.now });
+  const drop = () => { root.classList.remove("phx-connected"); root.classList.add("phx-loading", "phx-error", "phx-client-error"); };
+  const back = () => { root.classList.remove("phx-loading", "phx-error", "phx-client-error"); root.classList.add("phx-connected"); };
+  const unload = () => {
+    let prevented = false;
+    const ev = { type: "beforeunload", preventDefault() { prevented = true; }, returnValue: undefined };
+    (p.winListeners.beforeunload || []).forEach((f) => f(ev));
+    return prevented;
+  };
+  return { p, root, guard, input, api, drop, back, unload };
+}
+
+test("an edit while online marks nothing", () => {
+  const g = guardedPage();
+  g.p.fireDoc("input", g.input);
+  assert.equal(g.guard.hasAttribute("data-pk-unsent"), false);
+  assert.equal(g.unload(), false);
+  assert.equal((g.p.winListeners.beforeunload || []).length, 0);
+});
+
+test("an edit with the socket down asks before leaving, until the connection has settled", () => {
+  const g = guardedPage();
+  g.drop();
+  g.p.fireDoc("beforeinput", g.input);
+  assert.equal(g.guard.hasAttribute("data-pk-unsent"), true);
+  assert.deepEqual(g.guard.events.map((e) => [e.type, e.detail.dirty]), [["pk:unsent", true]]);
+  assert.equal(g.unload(), true);
+
+  g.back();
+  g.p.advance(2999);
+  assert.equal(g.unload(), true);
+  g.p.advance(1);
+  assert.equal(g.guard.hasAttribute("data-pk-unsent"), false);
+  assert.equal(g.unload(), false);
+  assert.equal((g.p.winListeners.beforeunload || []).length, 0, "the listener goes with the last dirty element");
+  assert.deepEqual(g.guard.events.map((e) => e.detail.dirty), [true, false]);
+});
+
+test("dropping again before it settles keeps it dirty", () => {
+  const g = guardedPage();
+  g.drop();
+  g.p.fireDoc("input", g.input);
+  g.back();
+  g.p.advance(2000);
+  g.drop();
+  g.p.advance(5000);
+  assert.equal(g.guard.hasAttribute("data-pk-unsent"), true);
+  g.back();
+  g.p.advance(3000);
+  assert.equal(g.guard.hasAttribute("data-pk-unsent"), false);
+});
+
+test("data-pk-unsent-settle-ms sets the wait; manual waits for pk:unsent-clear", () => {
+  const g = guardedPage({ "data-pk-unsent-settle-ms": "500" });
+  g.drop();
+  g.p.fireDoc("input", g.input);
+  g.back();
+  g.p.advance(500);
+  assert.equal(g.guard.hasAttribute("data-pk-unsent"), false);
+
+  const m = guardedPage({ "data-pk-unsent-settle-ms": "manual" });
+  m.drop();
+  m.p.fireDoc("input", m.input);
+  m.back();
+  m.p.advance(600000);
+  assert.equal(m.guard.hasAttribute("data-pk-unsent"), true);
+  m.p.fireDoc("pk:unsent-clear", m.input);
+  assert.equal(m.guard.hasAttribute("data-pk-unsent"), false);
+  assert.equal(m.unload(), false);
+});
+
+test("settleMs reads the attribute", () => {
+  const p = makePage();
+  assert.equal(off.settleMs(p.el({})), 3000);
+  assert.equal(off.settleMs(p.el({ "data-pk-unsent-settle-ms": "0" })), 0);
+  assert.equal(off.settleMs(p.el({ "data-pk-unsent-settle-ms": "junk" })), 3000);
+  assert.equal(off.settleMs(p.el({ "data-pk-unsent-settle-ms": "manual" })), -1);
+});
+
+test("an edit outside any guard does nothing, offline or not", () => {
+  const p = makePage({ onLine: false });
+  const input = p.el({});
+  off.create(p.window, { backend: null });
+  p.fireDoc("input", input);
+  assert.equal(p.winListeners.beforeunload, undefined);
+  assert.equal(p.html.getAttribute("data-pk-connection"), null);
+});
+
+test("an edit made just before the socket is seen dead counts; an older one does not", () => {
+  const g = guardedPage();
+  g.p.fireDoc("input", g.input);
+  g.p.advance(29000);
+  g.drop();
+  assert.equal(g.guard.hasAttribute("data-pk-unsent"), true, "typed while the dead socket still read connected");
+
+  const old = guardedPage();
+  old.p.fireDoc("input", old.input);
+  old.p.advance(31000);
+  old.drop();
+  assert.equal(old.guard.hasAttribute("data-pk-unsent"), false);
+});
+
+test("a guarded element LiveView removed no longer holds the page", () => {
+  const g = guardedPage();
+  g.drop();
+  g.p.fireDoc("input", g.input);
+  g.guard.isConnected = false;
+  assert.equal(g.unload(), false);
+});
+
+// ── Store ───────────────────────────────────────────────────────────────────
+
+function storePage(opts) {
+  opts = opts || {};
+  const p = makePage({ cookie: opts.cookie });
+  if (opts.user !== null) {
+    p.el(Object.assign({
+      "data-pk-offline": "",
+      "data-pk-offline-user": opts.user || "user-a",
+      "data-pk-offline-max-entries": String(opts.maxEntries || 3),
+      "data-pk-offline-max-bytes": String(opts.maxBytes || 100),
+      "data-pk-offline-max-age-days": "1",
+    }));
+  }
+  let t = 1000;
+  const backend = opts.backend === undefined ? memoryBackend() : opts.backend;
+  const api = off.create(p.window, { backend, now: () => t });
+  return { p, api, backend, tick: (ms) => { t += ms; } };
+}
+
+test("readMarker reads the person and the caps", () => {
+  const p = makePage();
+  assert.equal(off.readMarker(p.document), null);
+  p.el({ "data-pk-offline": "", "data-pk-offline-user": "u1", "data-pk-offline-max-entries": "7" });
+  assert.deepEqual(off.readMarker(p.document), { user: "u1", maxEntries: 7, maxBytes: 1000000, maxAgeMs: 30 * 86400000 });
+});
+
+test("unavailable without a marker, without IndexedDB, for a bad namespace, or anon without opting in", async () => {
+  const cases = [
+    storePage({ user: null }).api.store("pub"),
+    storePage({ backend: null }).api.store("pub"),
+    storePage().api.store(""),
+    storePage().api.store("a\u0001b"),
+    storePage({ user: "anon" }).api.store("pub"),
+  ];
+  for (const s of cases) {
+    assert.equal(s.available, false);
+    assert.deepEqual(await s.list(), []);
+    assert.equal(await s.get("k"), null);
+    await assert.rejects(s.put("k", 1), (e) => e.reason === "unavailable");
+  }
+  assert.equal(storePage({ user: "anon" }).api.store("pub", { anonymous: true }).available, true);
+});
+
+test("put, get, list in write order, remove, clear", async () => {
+  const s = storePage();
+  const box = s.api.store("publishing");
+  assert.equal(box.available, true);
+  assert.equal(box.user, "user-a");
+  await box.put("b", { title: "B" });
+  s.tick(1);
+  await box.put("a", [1, 2]);
+  assert.deepEqual((await box.get("b")).value, { title: "B" });
+  assert.deepEqual((await box.list()).map((e) => [e.key, e.user, e.namespace]), [["b", "user-a", "publishing"], ["a", "user-a", "publishing"]]);
+  assert.equal(await box.remove("b"), true);
+  assert.deepEqual((await box.list()).map((e) => e.key), ["a"]);
+  assert.equal(await box.clear(), 1);
+  assert.deepEqual(await box.list(), []);
+});
+
+test("a person reads only their own partition, a namespace only its own", async () => {
+  const backend = memoryBackend();
+  const a = storePage({ user: "user-a", backend });
+  const b = storePage({ user: "user-b", backend });
+  await a.api.store("pub").put("k", "from a");
+  await a.api.store("other").put("k", "other ns");
+  assert.equal(await b.api.store("pub").get("k"), null);
+  assert.deepEqual(await b.api.store("pub").list(), []);
+  assert.equal(await b.api.store("pub").clear(), 0);
+  assert.equal((await a.api.store("pub").get("k")).value, "from a");
+  assert.equal((await a.api.store("pub").list()).length, 1);
+});
+
+test("caps: too large, full (replacing a kept key still works), unserialisable", async () => {
+  const s = storePage({ maxEntries: 2, maxBytes: 20 });
+  const box = s.api.store("pub");
+  await assert.rejects(box.put("big", "x".repeat(30)), (e) => e.reason === "too_large");
+  await box.put("1", 1);
+  await box.put("2", 2);
+  await assert.rejects(box.put("3", 3), (e) => e.reason === "full");
+  await box.put("2", 22);
+  assert.equal((await box.get("2")).value, 22);
+  const cyclic = {};
+  cyclic.self = cyclic;
+  await assert.rejects(box.put("c", cyclic), (e) => e.reason === "invalid");
+  await assert.rejects(box.put("u", undefined), (e) => e.reason === "invalid");
+});
+
+test("entries older than the age cap are dropped when read", async () => {
+  const s = storePage();
+  const box = s.api.store("pub");
+  await box.put("old", 1);
+  s.tick(86400000 + 1);
+  await box.put("new", 2);
+  assert.deepEqual((await box.list()).map((e) => e.key), ["new"]);
+  assert.equal(s.backend.m.size, 1, "the old one is deleted, not only hidden");
+  s.tick(86400000 + 1);
+  assert.equal(await box.get("new"), null);
+});
+
+test("the first write sets the used cookie the server answers at logout", async () => {
+  const s = storePage();
+  assert.equal(off.readCookie(s.p.document, "pk_offline_used"), null);
+  await s.api.store("pub").put("k", 1);
+  const mark = off.readCookie(s.p.document, "pk_offline_used");
+  assert.ok(mark && mark.length > 4);
+  await s.api.store("pub").put("k2", 1);
+  assert.equal(off.readCookie(s.p.document, "pk_offline_used"), mark, "set once, not on every write");
+});
+
+test("a stale page stays refused after someone else's first write sets a new used mark", async () => {
+  const s = storePage();
+  const box = s.api.store("pub");
+  await box.put("k", 1);
+  s.p.cookies.set("pk_offline_used=; max-age=0");
+  s.p.cookies.set("pk_offline_used=someone-else");
+  await assert.rejects(box.put("k2", 2), (e) => e.reason === "signed_out");
+});
+
+test("a page opened before any write adopts the mark another tab set", async () => {
+  const s = storePage();
+  s.p.cookies.set("pk_offline_used=other-tab");
+  const box = s.api.store("pub");
+  await box.put("k", 1);
+  assert.equal(off.readCookie(s.p.document, "pk_offline_used"), "other-tab");
+  assert.equal((await box.list()).length, 1);
+});
+
+test("a page loaded with the wipe cookie drops the database, then the cookie; nothing opens before", async () => {
+  const backend = memoryBackend();
+  await backend.put({ id: "x", part: "user-a\u0001pub", user: "user-a", ns: "pub", key: "x", value: "1", at: 1000 });
+  const s = storePage({ backend, cookie: "pk_offline_wipe=1" });
+  const box = s.api.store("pub");
+  const early = [box.put("k", 1), box.list()];
+  for (const p of early) await assert.rejects(p, (e) => e.reason === "wiped");
+  await new Promise((r) => setImmediate(r));
+  assert.equal(backend.dropped, 1);
+  assert.equal(backend.m.size, 0);
+  assert.equal(off.readCookie(s.p.document, "pk_offline_wipe"), null);
+  await box.put("k", 1);
+  assert.equal((await box.list()).length, 1);
+});
+
+test("a page whose outbox was used stops writing once a logout elsewhere dropped the used cookie", async () => {
+  const s = storePage();
+  const box = s.api.store("pub");
+  await box.put("k", 1);
+  s.p.cookies.set("pk_offline_used=; max-age=0");
+  await assert.rejects(box.put("k2", 2), (e) => e.reason === "signed_out");
+  await assert.rejects(box.list(), (e) => e.reason === "signed_out");
+});
+
+test("readCookie finds a cookie among others", () => {
+  assert.equal(off.readCookie({ cookie: "a=1; pk_offline_wipe=1; b=2" }, "pk_offline_wipe"), "1");
+  assert.equal(off.readCookie({ cookie: "xpk_offline_wipe=1" }, "pk_offline_wipe"), null);
+  assert.equal(off.readCookie({ cookie: "" }, "a"), null);
+});
