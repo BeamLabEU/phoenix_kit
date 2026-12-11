@@ -19,6 +19,19 @@ landmine warnings are kept in the root `AGENTS.md` ("Admin UI Components").
 - **Form layout** — `<.form_section title icon>` is one card per group of fields (`:subtitle` and `:actions` slots); `title` is optional, for a page whose only card needs no heading. Inside one card, sub-groups take `<.section_header icon title>`, not a hand-drawn divider. The footer is `<.form_actions submit_label …>`: Cancel comes from exactly one of the `:cancel` slot, `cancel_click` (+ `cancel_target` inside a LiveComponent) or `cancel_to`, in that precedence; `submitting_label` is the `phx-disable-with` text (default "Saving…"). All three live in `Core.FormSection` / `Core.FormActions`.
 - **Page header action** — the layout's `page_action` map (`%{icon:, label:, navigate:}`) is a navigation chip after the breadcrumb title; add `show_label: true` to write the label beside the icon on `sm` and up (the circle stays on phones). Navigation only — anything interactive goes in `page_toolbar`.
 
+## Offline status and the unsent-work guard
+
+Opt-in groundwork, used by no core page yet (guide:
+`dev_docs/guides/2026-12-11-offline-foundation.md`). A
+`data-pk-connection-watch` element makes `<html>` carry
+`data-pk-connection="online|offline|reconnecting"` (style a status badge
+with CSS alone; `pk:connection` event for JS). `data-pk-unsent-guard` on a
+form's wrapper asks the browser's leave-page question after an edit made
+with the connection down, until it has been back `data-pk-unsent-settle-ms`
+(3000, or `"manual"` + a `pk:unsent-clear` event). The browser outbox
+(`window.PhoenixKitOffline.store(ns)`) needs `config :phoenix_kit, :offline,
+enabled: true` and `<OfflineMarker.offline_marker scope={…} />` on the page.
+
 ## Core List-UI Components
 
 The canonical toolkit for admin list views — DnD reorder, bulk-select, sort, strategy reorder, load-more pagination. All live in `lib/phoenix_kit_web/components/core/`. Reference call sites: `phoenix_kit_projects`' `projects_live.ex` / `tasks_live.ex` / `templates_live.ex`.
