@@ -303,8 +303,23 @@ defmodule PhoenixKit.ConsoleAgent.LiveClient do
     {:reply, {:text, Jason.encode!(message)}, state}
   end
 
+  # An id already being answered is refused, so ids can't be reused to get past the limit.
   # Monitored, so one that dies without answering still frees its place (`:DOWN`).
   defp start_query(state, id, key, params) when is_map(params) do
+    if id in Map.values(state[:pending] || %{}) do
+      message = %{"type" => "answer", "id" => id, "error" => "busy"}
+      {:reply, {:text, Jason.encode!(message)}, state}
+    else
+      run_query(state, id, key, params)
+    end
+  end
+
+  defp start_query(state, id, _key, _params) do
+    message = %{"type" => "answer", "id" => id, "error" => "invalid"}
+    {:reply, {:text, Jason.encode!(message)}, state}
+  end
+
+  defp run_query(state, id, key, params) do
     parent = self()
     uuid = state.link_uuid
 
@@ -327,11 +342,6 @@ defmodule PhoenixKit.ConsoleAgent.LiveClient do
 
     pending = Map.put(state[:pending] || %{}, ref, id)
     {:ok, %{state | queries: map_size(pending), idle_since: now()} |> Map.put(:pending, pending)}
-  end
-
-  defp start_query(state, id, _key, _params) do
-    message = %{"type" => "answer", "id" => id, "error" => "invalid"}
-    {:reply, {:text, Jason.encode!(message)}, state}
   end
 
   # A stream frame or message: collect now unless a collection ran in the last 5 s (the

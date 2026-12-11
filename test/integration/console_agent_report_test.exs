@@ -139,6 +139,16 @@ defmodule PhoenixKit.Integration.ConsoleAgentReportTest do
       assert {:reply, {:text, json}, _} = LiveClient.handle_frame(frame(bad), state())
       assert Jason.decode!(json)["error"] == "invalid"
 
+      same = %{"type" => "query", "id" => "dup", "key" => "x.ok", "params" => %{}}
+
+      assert {:reply, {:text, json}, %{queries: 1}} =
+               LiveClient.handle_frame(
+                 frame(same),
+                 state(%{queries: 1, pending: %{make_ref() => "dup"}})
+               )
+
+      assert Jason.decode!(json)["error"] == "busy"
+
       long_id = %{"type" => "query", "id" => String.duplicate("i", 65), "key" => "x"}
       assert {:ok, %{queries: 0}} = LiveClient.handle_frame(frame(long_id), state())
     end
