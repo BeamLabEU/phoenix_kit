@@ -77,7 +77,7 @@ global.window = {
 global.localStorage = storage;
 global.sessionStorage = storage;
 
-const { onAnimatedCloseClick } = require("../../priv/static/assets/phoenix_kit.js");
+const { onAnimatedCloseClick, onAnimatedCloseToggle } = require("../../priv/static/assets/phoenix_kit.js");
 
 function fakeAnimation(keyframes, timing) {
   return {
@@ -231,4 +231,35 @@ test("a control inside the summary, a click already prevented, or no Web Animati
   const e2 = click(old.summary);
   onAnimatedCloseClick(e2);
   assert.equal(e2.defaultPrevented, false);
+});
+
+test("a patch that re-opens it mid-close wins: the finish does not close it", () => {
+  const acc = accordion();
+  onAnimatedCloseClick(click(acc.summary));
+  const shrink = acc.animations[0];
+
+  // The server closes and re-opens it (or only re-opens it): a `toggle` event
+  // arrives while the close still runs, with the <details> open.
+  acc.details.open = false;
+  acc.details.open = true;
+  onAnimatedCloseToggle({ target: acc.details });
+
+  assert.ok(shrink.cancelled, "the close is called off");
+  assert.equal(acc.attrs.has("data-pk-closing"), false);
+  shrink.onfinish();
+  assert.equal(acc.details.open, true);
+});
+
+test("a toggle to closed mid-close, or on a <details> not closing, changes nothing", () => {
+  const acc = accordion();
+  onAnimatedCloseClick(click(acc.summary));
+  acc.details.open = false; // a patch closed it: the close only finishes early
+  onAnimatedCloseToggle({ target: acc.details });
+  assert.equal(acc.animations[0].cancelled, false);
+  acc.animations[0].onfinish();
+  assert.equal(acc.details.open, false);
+
+  const idle = accordion();
+  onAnimatedCloseToggle({ target: idle.details });
+  assert.equal(idle.details.open, true);
 });

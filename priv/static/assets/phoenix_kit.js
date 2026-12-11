@@ -7039,7 +7039,8 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
 // Web Animations, not inline styles: a LiveView patch mid-close can't drop
 // them. Keyboard toggles arrive as the same click. Reduced motion, a click
 // someone else prevented, a click on a control inside the summary and
-// `el.open = false` keep the native behaviour. A click mid-close reopens.
+// `el.open = false` keep the native behaviour. A click mid-close reopens, and
+// so does a patch that re-opens it (its `toggle` arrives with `open` set).
 (function() {
   if (typeof window !== "undefined" && window.__pkBundleLoads > 1) return;
   if (typeof window === "undefined" || typeof document === "undefined") return;
@@ -7133,11 +7134,21 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     run[0].onfinish = function() { finish(details, run); };
   }
 
+  // Our own close sets `open` only after the run, so a toggle to open while
+  // one runs came from elsewhere (a server patch): the close is called off.
+  function onAnimatedCloseToggle(e) {
+    var details = e.target;
+    if (details && details.__pkClosing && details.open) cancel(details);
+  }
+
   if (typeof module === "object" && module.exports) {
     module.exports.onAnimatedCloseClick = onAnimatedCloseClick;
+    module.exports.onAnimatedCloseToggle = onAnimatedCloseToggle;
   }
 
   document.addEventListener("click", onAnimatedCloseClick);
+  // `toggle` doesn't bubble: capture.
+  document.addEventListener("toggle", onAnimatedCloseToggle, true);
 })();
 
 // ---------------------------------------------------------------------------
