@@ -496,6 +496,9 @@ defmodule PhoenixKitWeb.Users.Auth do
     |> renew_session()
     |> delete_resp_cookie(@remember_me_cookie)
     |> MultiSession.forget_persisted_accounts()
+    # Wipes the browser outbox on the next page, only if this browser ever
+    # wrote to it (`PhoenixKit.Offline.after_logout/1`).
+    |> PhoenixKit.Offline.after_logout()
     |> redirect(to: Routes.safe_destination(conn, scope: nil))
   end
 

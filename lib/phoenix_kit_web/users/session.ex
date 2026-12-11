@@ -171,6 +171,8 @@ defmodule PhoenixKitWeb.Users.Session do
         # `conn.assigns[:phoenix_kit_current_user]`, which still describes the
         # account that was logged out.
         |> put_flash(:info, gettext("Logged out. Now signed in as %{email}.", email: user.email))
+        # The account that left may have kept work in the browser outbox.
+        |> PhoenixKit.Offline.after_logout()
         |> redirect(to: Routes.safe_destination(conn, scope: Scope.for_user(user)))
 
       {:full, conn} ->
