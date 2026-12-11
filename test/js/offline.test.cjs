@@ -580,6 +580,9 @@ test("the size cap counts UTF-8 bytes, not characters", async () => {
   // 2 + 6 × é (12 B) + an astral character (4 B) = 18 bytes
   await box.put("k", "\u00e9".repeat(6) + "\u{1F600}");
   assert.equal(off.utf8Length("a\u00e9\u20ac\u{1F600}"), 1 + 2 + 3 + 4);
+  // a lone surrogate is one replacement character (3 bytes)
+  assert.equal(off.utf8Length("\ud800\u00e9"), 3 + 2);
+  assert.equal(off.utf8Length("\ud800"), 3);
 });
 
 test("a wipe in progress refuses the store until it is done", async () => {
