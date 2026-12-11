@@ -29,6 +29,7 @@
  *   - FlashAutoDismiss ........ Auto-dismiss flash messages with progress bar
  *   - PkDialog, PkDialogTrigger  Modal dialogs and their openers
  *   - PkDateInput ............. Date field with a calendar popup
+ *   - PkDateTimeInput ......... Date-and-time / time field in the site zone, with the zone notice
  *   - LanguageSwitcherSearch / LanguageSwitcherPosition
  *   - TimezoneDetector / TimezoneOffset, TimeAgo, ResetSelect, PopupLink,
  *     CopyToClipboard, FadeOut, PreserveScroll, InfiniteScroll, PageSizeAutoFit,
@@ -2762,6 +2763,15 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
   // A prevented Escape keydown makes no close request, so the <dialog> stays
   // open; not stopped, so the field's phx-keydown still hears it.
   function onDeclaredKeydown(e) {
+    // A focus-based dropdown's <div role="button"> trigger: Enter/Space move into its menu.
+    if ((e.key === "Enter" || e.key === " ") && pkHas(e.target, "data-pk-menu-button")) {
+      var item = menuButtonFirstItem(e.target);
+      if (item) {
+        e.preventDefault();
+        item.focus();
+      }
+      return;
+    }
     if (e.key === "Escape") {
       if (pkHas(e.target, "data-pk-keep-escape")) e.preventDefault();
       return;
@@ -2769,6 +2779,12 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     if (e.key !== "Enter") return;
     if (pkHas(e.target, "data-pk-zero-clear")) zeroEnter(e.target);
     if (pkHas(e.target, "data-pk-no-enter")) e.preventDefault();
+  }
+
+  function menuButtonFirstItem(trigger) {
+    var box = trigger.parentElement;
+    var menu = box && box.querySelector(".dropdown-content");
+    return menu && menu.querySelector("a[href], button:not([disabled]), summary, [tabindex='0']");
   }
 
   // An image that failed before this file ran (a deferred or late-loaded
@@ -3638,6 +3654,545 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       else this.markValid();
       this.toggleClear();
       this.setExpanded(this.popupOpen());
+    }
+  };
+
+  // ---------------------------------------------------------------------------
+  // PkDateTimeInput — the hook behind `<.datetime_input>` / `<.time_input>`
+  // (core/datetime_input.ex): a `<.date_input>` and a time text in the site's
+  // formats compose the wall clock (in the site zone) into the real
+  // `datetime-local` / `time` input carrying the caller's name; a notice says
+  // the time in the browser's zone when that differs. The moduledoc has the
+  // contract. Pure helpers exported for test/js/datetime_input.test.cjs.
+  // ---------------------------------------------------------------------------
+
+  // Typed time → "HH:MM", "" for empty, null when it is not a time: 17:30,
+  // 17.30, 17h30, 1730, 930, 17, 5:30 pm, 5pm, 5:30 p.m.
+  function parseClock(text) {
+    var s = String(text == null ? "" : text).trim().toLowerCase();
+    if (s === "") return "";
+    // Seconds (17:30:00, as a pasted server value has them) are dropped.
+    s = s.replace(/^([0-9]{1,2}:[0-9]{2}):[0-5][0-9](?=\s*(?:[ap]|$))/, "$1");
+    var m = /^([0-9]{1,2})(?:\s*[:.h]?\s*([0-9]{2}))?\s*(?:([ap])\.?\s*m?\.?)?$/.exec(s);
+    if (!m) return null;
+    var h = parseInt(m[1], 10);
+    var mi = m[2] ? parseInt(m[2], 10) : 0;
+    if (mi > 59) return null;
+    if (m[3]) {
+      if (h < 1 || h > 12) return null;
+      h = (h % 12) + (m[3] === "p" ? 12 : 0);
+    } else if (h > 23) return null;
+    return pad2(h) + ":" + pad2(mi);
+  }
+
+  // "HH:MM" as the server's format_time/2 writes it ("h:i A" → "05:30 PM").
+  function formatClock(hhmm, format) {
+    var m = /^(\d{2}):(\d{2})/.exec(String(hhmm || ""));
+    if (!m) return "";
+    if (format !== "h:i A") return m[1] + ":" + m[2];
+    var h = +m[1];
+    return pad2(h % 12 || 12) + ":" + m[2] + (h < 12 ? " AM" : " PM");
+  }
+
+  var zoneFormats = {};
+
+  // Minutes east of UTC of `spec` ({zone: IANA} or {offset: minutes}) at the
+  // instant `ms`; null when the browser cannot resolve the zone.
+  function zoneOffset(spec, ms) {
+    if (spec.offset != null && spec.offset !== "") return +spec.offset;
+    var fmt = zoneFormats[spec.zone];
+    try {
+      if (!fmt) {
+        fmt = zoneFormats[spec.zone] = new Intl.DateTimeFormat("en-US", {
+          timeZone: spec.zone, hourCycle: "h23", year: "numeric", month: "numeric",
+          day: "numeric", hour: "numeric", minute: "numeric", second: "numeric"
+        });
+      }
+      var p = {};
+      fmt.formatToParts(new Date(ms)).forEach(function(x) { p[x.type] = +x.value; });
+      var wall = Date.UTC(p.year, p.month - 1, p.day, p.hour % 24, p.minute, p.second);
+      return Math.round((wall - Math.floor(ms / 1000) * 1000) / 60000);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  // "YYYY-MM-DDTHH:MM" read as a wall clock in `spec` → UTC ms, null if it
+  // cannot be read. Like TimeZone.from_wall/2: a time that happens twice is
+  // the first, one the clocks skip is the instant they jump to.
+  function wallToUtc(wall, spec) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(String(wall || ""));
+    if (!m) return null;
+    var w = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
+    var H = 12 * 3600000;
+    var a = zoneOffset(spec, w - H);
+    var b = zoneOffset(spec, w + H);
+    if (a == null || b == null) return null;
+    var hits = [a, b].map(function(o) { return w - o * 60000; })
+      .filter(function(u) { return zoneOffset(spec, u) === (w - u) / 60000; })
+      .sort(function(x, y) { return x - y; });
+    if (hits.length) return hits[0];
+    // The gap: the transition lies between the two readings; find its minute.
+    var lo = w - Math.max(a, b) * 60000;
+    var hi = w - Math.min(a, b) * 60000;
+    var first = zoneOffset(spec, lo);
+    while (hi - lo > 60000) {
+      var mid = lo + Math.floor((hi - lo) / 120000) * 60000;
+      if (zoneOffset(spec, mid) === first) lo = mid;
+      else hi = mid;
+    }
+    return hi;
+  }
+
+  // The instant to judge, the browser's zone and whether its offset differs
+  // from the site's there: {differs, at, zone}. `wall` "" judges `now`.
+  function zoneDifference(wall, spec, browserZone, now) {
+    if (!browserZone) return null;
+    var at = wall ? wallToUtc(wall, spec) : now;
+    if (at == null) return null;
+    var site = zoneOffset(spec, at);
+    var mine = zoneOffset({ zone: browserZone }, at);
+    if (site == null || mine == null) return null;
+    return { differs: site !== mine, at: at, zone: browserZone };
+  }
+
+  function browserZone() {
+    try {
+      return Intl.DateTimeFormat().resolvedOptions().timeZone || null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  // The notice's text, or "" when there is nothing to say. `d` is the hook
+  // element's dataset; `wall` the composed value ("" when none).
+  function zoneNoticeText(d, wall, zone, now) {
+    var diff = zoneDifference(wall, zoneSpec(d), zone, now);
+    if (!diff || !diff.differs) return "";
+    var where = zone.replace(/_/g, " ");
+    var part;
+    if (wall) {
+      var when;
+      try {
+        when = new Intl.DateTimeFormat(d.locale || "en", {
+          weekday: "short", day: "numeric", month: "short", hour: "2-digit",
+          minute: "2-digit", hour12: d.timeFormat === "h:i A", timeZone: zone
+        }).format(new Date(diff.at));
+      } catch (_) {
+        return "";
+      }
+      part = (d.noticeValue || "").replace("{time}", when).replace("{zone}", where);
+    } else {
+      part = (d.noticeEmpty || "").replace("{zone}", where);
+    }
+    return (d.noticePrefix || "") + " " + part;
+  }
+
+  if (typeof module === "object" && module.exports) {
+    module.exports.parseClock = parseClock;
+    module.exports.formatClock = formatClock;
+    module.exports.zoneOffset = zoneOffset;
+    module.exports.wallToUtc = wallToUtc;
+    module.exports.zoneDifference = zoneDifference;
+    module.exports.zoneNoticeText = zoneNoticeText;
+  }
+
+  // "HH:MM" of the instant `ms` on the wall clock of `spec`.
+  function zoneClock(spec, ms) {
+    var off = zoneOffset(spec, ms);
+    if (off == null) return "";
+    var d = new Date(ms + off * 60000);
+    return pad2(d.getUTCHours()) + ":" + pad2(d.getUTCMinutes());
+  }
+
+  function zoneSpec(d) {
+    return d.zone ? { zone: d.zone } : { offset: d.offset || 0 };
+  }
+
+  if (typeof module === "object" && module.exports) module.exports.zoneClock = zoneClock;
+
+  window.PhoenixKitHooks.PkDateTimeInput = {
+    mounted() {
+      var self = this;
+      this.rejected = null;
+      this.zone = browserZone();
+      this.serverAttr = this.valueEl().getAttribute("value");
+      this.lastDate = this.dateValue();
+      this.enhance(true);
+      this.onEvent = function(e) { self.handle(e); };
+      ["input", "change", "click", "focusin", "focusout", "keydown"].forEach(function(type) {
+        self.el.addEventListener(type, self.onEvent);
+      });
+      var v = this.valueEl();
+      var t = this.timeEl();
+      // The browser sanitises a value its input cannot hold to "": that is
+      // the server's text echoed, not a pick.
+      var shape = this.isTime() ? /^\d{2}:\d{2}(:\d{2})?$/ : /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/;
+      var given = shape.test(v.defaultValue || "") ? v.defaultValue : "";
+      if (v.value !== given && !(v.validity && v.validity.badInput)) {
+        // Picked in the native input before the socket connected.
+        this.syncFromValue();
+        this.send(v.value);
+      } else if (t.value !== t.defaultValue && document.activeElement !== t) {
+        this.compose();
+      } else if (t.value.trim() !== "" && parseClock(t.value) === null) {
+        this.reject("format");
+      }
+      this.refresh();
+    },
+
+    updated() {
+      var v = this.valueEl();
+      var t = this.timeEl();
+      if (!v || !t) return;
+      var attr = v.getAttribute("value");
+      var moved = attr !== this.serverAttr && (attr || "") !== this.sent;
+      this.serverAttr = attr;
+      if (moved) {
+        this.rejected = null;
+        if (document.activeElement !== t) this.syncFromValue();
+      } else if (this.rejected && document.activeElement !== t) {
+        t.value = this.rejected.text;
+      }
+      this.refresh();
+    },
+
+    destroyed() {
+      this.gone = true;
+      clearTimeout(this.clock);
+      this.closeList(false);
+    },
+
+    valueEl() { return this.el.querySelector("[data-dt-value]"); },
+    timeEl() { return this.el.querySelector("[data-dt-time]"); },
+    dateValueEl() { return this.el.querySelector("[data-date-value]"); },
+    dateTextEl() { return this.el.querySelector("[data-date-text]"); },
+    listEl() { return this.el.querySelector("[data-dt-list]"); },
+    isTime() { return this.el.dataset.kind === "time"; },
+    dateValue() {
+      var dv = this.dateValueEl();
+      return dv ? dv.value : "";
+    },
+
+    // As enhanced: the site-format parts show, the native input is the
+    // invisible value element. A patch puts the server's markup back, and
+    // the attribute is sticky through `this.js()`.
+    enhance(atMount) {
+      var v = this.valueEl();
+      if (!v || this.degraded) return;
+      this.el.setAttribute("data-enhanced", "");
+      if (atMount) {
+        var parts = this.el.querySelector("[data-dt-parts]");
+        var css = parts && typeof window.getComputedStyle === "function" ? window.getComputedStyle(parts) : null;
+        if (css && css.display === "none") {
+          this.el.removeAttribute("data-enhanced");
+          this.degraded = true;
+          if (typeof console !== "undefined") console.warn("PkDateTimeInput: the stylesheet lacks the group-data-[enhanced] utilities; rebuild the CSS.");
+          return;
+        }
+        if (typeof this.js === "function") this.js().setAttribute(this.el, "data-enhanced", "");
+        if (document.activeElement === v) this.focusPart();
+      }
+      v.setAttribute("tabindex", "-1");
+      v.setAttribute("aria-hidden", "true");
+    },
+
+    focusPart() {
+      var d = this.dateTextEl();
+      (d && !this.dateValue() ? d : this.timeEl()).focus();
+    },
+
+    handle(e) {
+      if (this.degraded) return;
+      var target = e.target;
+      var t = this.timeEl();
+      var list = this.listEl();
+
+      if (e.type === "keydown" && this.listOpen() && list.contains(target)) return this.onListKey(e);
+      if (e.type === "keydown" && e.key === "Escape" && this.listOpen()) {
+        // Only the list closes: not a dialog around the field.
+        e.preventDefault();
+        e.stopPropagation();
+        return this.closeList(true);
+      }
+      if (e.type === "focusout" && this.listOpen() && e.relatedTarget && !this.el.contains(e.relatedTarget)) this.closeList(false);
+
+      if (e.type === "click" && target.closest) {
+        var option = target.closest("[data-dt-option]");
+        if (option && list && list.contains(option)) return this.pickTime(option.getAttribute("data-dt-option"));
+        if (target.closest("[data-dt-open]")) return this.listOpen() ? this.closeList(true) : this.openList();
+      }
+
+      if (target === this.valueEl()) {
+        // `required` sends the focus here: the person types in the parts.
+        if (e.type === "focusin") this.focusPart();
+        else if ((e.type === "input" || e.type === "change") && !this.sending) this.syncFromValue();
+        return;
+      }
+      if (target === this.dateValueEl()) {
+        if (e.type === "input" || e.type === "change") {
+          e.stopPropagation();
+          if (!this.syncing) this.onDate();
+        }
+        return;
+      }
+      if (target !== t) return;
+      if (e.type === "input" || e.type === "change") {
+        // The time text never talks to LiveView; the notice follows it.
+        e.stopPropagation();
+        var clock = parseClock(t.value);
+        if (clock) this.notice(this.wall(clock));
+      } else if (e.type === "focusout") {
+        if (!(e.relatedTarget && list && list.contains(e.relatedTarget))) this.compose();
+      } else if (e.type === "keydown" && e.key === "Enter" && !e.isComposing) {
+        var ok = this.compose();
+        var form = this.valueEl().form;
+        if (!ok || !form || !form.hasAttribute("phx-submit")) e.preventDefault();
+      } else if (e.type === "keydown" && e.key === "ArrowDown" && e.altKey) {
+        e.preventDefault();
+        this.openList();
+      }
+    },
+
+    // The date part committed. Emptied: the whole field is empty again (the
+    // time too, so `empty_text` and the clock show). Picked in the calendar
+    // with no time yet: the list of times opens for the time.
+    onDate() {
+      var date = this.dateValue();
+      var t = this.timeEl();
+      var hadTime = t.value.trim() !== "";
+      var popup = this.el.querySelector("[data-popup]");
+      var fromCalendar = false;
+      try { fromCalendar = !!popup && popup.matches(":popover-open"); } catch (_) { /* no popover */ }
+      if (!date && this.lastDate) {
+        t.value = "";
+        this.rejected = null;
+      }
+      this.lastDate = date;
+      this.compose();
+      var self = this;
+      if (date && !hadTime && fromCalendar) setTimeout(function() { if (!self.gone) self.openList(); }, 0);
+    },
+
+    // The value the parts make with `clock` as the time ("" when none).
+    wall(clock) {
+      if (this.isTime()) return clock;
+      var date = this.dateValue();
+      return date && clock ? date + "T" + clock : "";
+    },
+
+    defaultTime() {
+      var d = this.el.dataset.defaultTime || "00:00";
+      return d === "now" ? zoneClock(zoneSpec(this.el.dataset), Date.now()) || "00:00" : d;
+    },
+
+    // Read the parts and hand the value to the form. False for a rejection.
+    compose() {
+      var t = this.timeEl();
+      var d = this.el.dataset;
+      var clock = parseClock(t.value);
+      if (clock === null) return this.reject("format");
+      if (!this.isTime() && this.dateValue() && clock === "") clock = this.defaultTime();
+      var value = this.wall(clock);
+      if (value && ((d.min && value < d.min) || (d.max && value > d.max))) return this.reject("range");
+      this.rejected = null;
+      if (clock) t.value = formatClock(clock, d.timeFormat);
+      this.markValid();
+      if (value !== this.valueEl().value) this.send(value);
+      this.notice(value);
+      return true;
+    },
+
+    pickTime(hhmm) {
+      this.timeEl().value = formatClock(hhmm, this.el.dataset.timeFormat);
+      this.closeList(true);
+      this.compose();
+    },
+
+    send(value) {
+      var v = this.valueEl();
+      v.value = value;
+      this.sent = value;
+      this.sending = true;
+      try {
+        v.dispatchEvent(new Event("input", { bubbles: true }));
+      } finally {
+        this.sending = false;
+      }
+    },
+
+    // The value element moved (the server, a native pick): show it.
+    syncFromValue() {
+      var v = this.valueEl().value || "";
+      var clock = this.isTime() ? v : v.slice(11, 16);
+      this.timeEl().value = formatClock(clock, this.el.dataset.timeFormat);
+      var dv = this.dateValueEl();
+      if (dv && dv.value !== v.slice(0, 10)) {
+        dv.value = v.slice(0, 10);
+        this.syncing = true;
+        try {
+          dv.dispatchEvent(new Event("input", { bubbles: true }));
+        } finally {
+          this.syncing = false;
+        }
+      }
+      this.lastDate = this.dateValue();
+      this.markValid();
+      this.notice(v);
+    },
+
+    reject(kind) {
+      var t = this.timeEl();
+      var d = this.el.dataset;
+      this.rejected = { text: t.value, message: (kind === "range" && d.rangeMessage) || d.expected || "" };
+      this.markInvalid();
+      return false;
+    },
+
+    markInvalid() {
+      var t = this.timeEl();
+      t.classList.add("input-error");
+      t.setAttribute("aria-invalid", "true");
+      if (t.setCustomValidity) t.setCustomValidity(this.rejected.message);
+      var hint = this.el.querySelector("[data-dt-hint]");
+      if (hint) hint.textContent = this.rejected.message;
+    },
+
+    markValid() {
+      var t = this.timeEl();
+      if (t.setCustomValidity) t.setCustomValidity("");
+      var hint = this.el.querySelector("[data-dt-hint]");
+      if (hint) hint.textContent = "";
+      if (!t.hasAttribute("data-has-errors")) {
+        t.removeAttribute("aria-invalid");
+        t.classList.remove("input-error");
+      }
+    },
+
+    notice(wall) {
+      var el = this.el.querySelector("[data-dt-notice]");
+      if (!el) return;
+      var d = this.el.dataset;
+      var text = "";
+      if (d.notice === "true") {
+        // A time of day is judged on the anchor day; an empty one at the
+        // anchor day's current site time.
+        var now = Date.now();
+        if (this.isTime() && wall) wall = (d.date || "") + "T" + wall;
+        else if (this.isTime() && d.date) {
+          var at = wallToUtc(d.date + "T" + zoneClock(zoneSpec(d), now), zoneSpec(d));
+          if (at != null) now = at;
+        }
+        text = zoneNoticeText(d, wall, this.zone, now);
+      }
+      if (el.textContent !== text) el.textContent = text;
+    },
+
+    // `live_clock`: the empty time part shows the time now in the zone,
+    // moved on at each minute (after `empty_text` in a time_input).
+    tick() {
+      var self = this;
+      var d = this.el.dataset;
+      if (d.liveClock !== "true" || this.gone) return;
+      var t = this.timeEl();
+      var now = Date.now();
+      var shown = formatClock(zoneClock(zoneSpec(d), now), d.timeFormat);
+      var lead = this.isTime() ? d.emptyText : "";
+      t.setAttribute("placeholder", lead ? lead + " · " + shown : shown);
+      this.clock = setTimeout(function() { self.tick(); }, 60000 - (now % 60000) + 50);
+    },
+
+    listOpen() {
+      var list = this.listEl();
+      try {
+        return !!list && list.matches(":popover-open");
+      } catch (_) {
+        return false;
+      }
+    },
+
+    // The list of times under the time part, scrolled to the time shown (or
+    // the next one after it) with that option focused.
+    openList() {
+      var self = this;
+      var list = this.listEl();
+      if (!list || typeof list.showPopover !== "function" || this.listOpen()) return;
+      list.showPopover();
+      var spot = popupPlacement(this.timeEl().getBoundingClientRect(),
+        { width: list.offsetWidth, height: list.offsetHeight },
+        { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight });
+      list.style.top = spot.top + "px";
+      list.style.left = spot.left + "px";
+      var now = parseClock(this.timeEl().value) || zoneClock(zoneSpec(this.el.dataset), Date.now());
+      var options = list.querySelectorAll("[data-dt-option]");
+      var at = options[0];
+      for (var i = 0; i < options.length; i++) {
+        var hhmm = options[i].getAttribute("data-dt-option");
+        options[i].setAttribute("aria-selected", hhmm === now ? "true" : "false");
+        if (hhmm <= now) at = options[i];
+      }
+      if (at) {
+        list.scrollTop = at.offsetTop - list.clientHeight / 2;
+        at.focus();
+      }
+      this.setListExpanded(true);
+      this.listClosers = [
+        [document, "pointerdown", function(e) {
+          var t = e.target;
+          if (list.contains(t) || (self.el.contains(t) && t.closest && t.closest("[data-dt-open]"))) return;
+          self.closeList(false);
+        }, true],
+        [window, "resize", function() { self.closeList(false); }, false]
+      ];
+      var dialog = this.el.closest && this.el.closest("dialog");
+      if (dialog) this.listClosers.push([dialog, "close", function() { self.closeList(false); }, false]);
+      this.listClosers.forEach(function(c) { c[0].addEventListener(c[1], c[2], c[3]); });
+    },
+
+    closeList(refocus) {
+      if (this.listClosers) {
+        this.listClosers.forEach(function(c) { c[0].removeEventListener(c[1], c[2], c[3]); });
+        this.listClosers = null;
+      }
+      var list = this.listEl();
+      if (list && this.listOpen()) {
+        try { list.hidePopover(); } catch (_) { /* closed */ }
+      }
+      this.setListExpanded(false);
+      if (refocus) this.timeEl().focus();
+    },
+
+    setListExpanded(open) {
+      var btn = this.el.querySelector("[data-dt-open]");
+      if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
+    },
+
+    // ↑/↓ move between the times, Home/End to the ends, Tab leaves.
+    onListKey(e) {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        return this.closeList(true);
+      }
+      var options = Array.prototype.slice.call(this.listEl().querySelectorAll("[data-dt-option]"));
+      var i = options.indexOf(e.target);
+      var next = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: options.length - 1 }[e.key];
+      if (next == null) return;
+      e.preventDefault();
+      var o = options[Math.max(0, Math.min(options.length - 1, next))];
+      if (o) o.focus();
+    },
+
+    refresh() {
+      if (!this.timeEl()) return;
+      this.enhance(false);
+      if (this.rejected) this.markInvalid();
+      var clock = parseClock(this.timeEl().value);
+      this.notice(this.rejected ? this.valueEl().value : this.wall(clock || ""));
+      if (this.el.dataset.liveClock === "true" && !this.gone) {
+        clearTimeout(this.clock);
+        this.tick();
+      }
     }
   };
 
@@ -6394,7 +6949,8 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     "ContextMenu",
     "AvatarCrop",
     "PkPush",
-    "ImageEditor"
+    "ImageEditor",
+    "PkNotificationsCount"
   ];
 
   // No cap on attempts, unlike the viewer libraries: the early start and the
@@ -7010,6 +7566,497 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
   window.addEventListener("phx:page-loading-stop", function() {
     if (spacer && scrollTopNow() <= 0) releaseSpacer();
   });
+})();
+
+// ---------------------------------------------------------------------------
+// Animated open and close: <details data-pk-animate-close> (core's
+// <.accordion>; the name predates the opening, and stays). daisyUI 5 animates
+// a collapse opening only where `::details-content` can interpolate to
+// `height: auto` (Chrome): Firefox and Safari snap it open, and every browser
+// drops the content at once on close (Chrome keeps it painted for 0.2s over
+// what follows, then snaps). So a summary click is prevented and the
+// <details> itself grows from its summary to its full height (`open` set
+// first) or shrinks to its summary (`open` removed after), clipped, with the
+// content fading (0.2s ease, daisyUI's), under `data-pk-opening` /
+// `data-pk-closing`, which turn transitions off so daisyUI's own animation
+// can't play on top in Chrome. Web Animations, not inline styles: a LiveView
+// patch mid-run can't drop them. Keyboard toggles arrive as the same click.
+// Reduced motion, a click someone else prevented, a click on a control inside
+// the summary and `el.open = …` keep the native behaviour. A click mid-run
+// reverses it from the height it has reached; a patch that toggles `open`
+// mid-run wins (its `toggle` arrives against the run's direction).
+(function() {
+  if (typeof window !== "undefined" && window.__pkBundleLoads > 1) return;
+  if (typeof window === "undefined" || typeof document === "undefined") return;
+
+  var ATTR = "data-pk-animate-close";
+  var CLOSING = "data-pk-closing";
+  var OPENING = "data-pk-opening";
+  var MS = 200;
+
+  // Unlayered, so it beats daisyUI's layers: closing, the arrow turns at the
+  // start (daisyUI's closed transform); nothing transitions while either runs.
+  var RUN = "details[" + CLOSING + "],details[" + OPENING + "]";
+  var CSS =
+    "details[" + CLOSING + "].collapse-arrow>.collapse-title:after{transform:translateY(-100%) rotate(45deg)}" +
+    RUN + ",details[" + CLOSING + "]>:not(summary),details[" + OPENING + "]>:not(summary){transition:none!important}";
+  // Its own rule: a browser without ::details-content drops the whole rule.
+  var CSS_CONTENT = "details[" + CLOSING + "]::details-content,details[" + OPENING + "]::details-content{transition:none!important}";
+
+  function ensureStyle() {
+    if (document.getElementById("pk-animate-close-style")) return;
+    var style = document.createElement("style");
+    style.id = "pk-animate-close-style";
+    if (window.PhoenixKitInternals && window.PhoenixKitInternals.adoptStyle) {
+      window.PhoenixKitInternals.adoptStyle(style);
+    }
+    style.textContent = CSS + CSS_CONTENT;
+    document.head.appendChild(style);
+  }
+
+  function reducedMotion() {
+    return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+
+  // Border-box height of the closed <details>: its summary plus its own edges.
+  function closedHeight(details, summary) {
+    var cs = window.getComputedStyle(details);
+    var edges = (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.borderBottomWidth) || 0);
+    if (cs.boxSizing === "content-box") return summary.offsetHeight;
+    return summary.offsetHeight + edges + (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+  }
+
+  // One run: the <details> from `from` to `to` px, the content fading.
+  function animate(details, summary, from, to, fade) {
+    var timing = { duration: MS, easing: "ease" };
+    var run = [
+      details.animate(
+        [{ height: from + "px", overflow: "hidden" }, { height: to + "px", overflow: "hidden" }],
+        timing
+      )
+    ];
+    Array.prototype.forEach.call(details.children, function(child) {
+      if (child !== summary) run.push(child.animate([{ opacity: fade[0] }, { opacity: fade[1] }], timing));
+    });
+    return run;
+  }
+
+  // Stops the run in progress where it is; answers the height it had reached.
+  function halt(details) {
+    var height = details.getBoundingClientRect().height;
+    var run = details.__pkClosing || details.__pkOpening;
+    details.__pkClosing = null;
+    details.__pkOpening = null;
+    if (run) run.forEach(function(a) { a.cancel(); });
+    details.removeAttribute(CLOSING);
+    details.removeAttribute(OPENING);
+    return height;
+  }
+
+  function startClose(details, summary, from) {
+    details.setAttribute(CLOSING, "");
+    var run = animate(details, summary, from, closedHeight(details, summary), [1, 0]);
+    details.__pkClosing = run;
+    run[0].onfinish = function() { finishClose(details, run); };
+  }
+
+  function startOpen(details, summary, from) {
+    details.setAttribute(OPENING, "");
+    if (!details.open) {
+      // Our own `toggle` is on its way: not a patch.
+      details.__pkOwnToggle = true;
+      details.open = true;
+    }
+    // Open with transitions off: this is its full height.
+    var run = animate(details, summary, from, details.getBoundingClientRect().height, [0, 1]);
+    details.__pkOpening = run;
+    run[0].onfinish = function() { finishOpen(details, run); };
+  }
+
+  function finishClose(details, run) {
+    if (details.__pkClosing !== run) return;
+    details.__pkClosing = null;
+    details.setAttribute(CLOSING, ""); // again, in case a patch dropped it
+    if (details.open) {
+      // Our own `toggle` is on its way (none when a patch already closed it).
+      details.__pkOwnToggle = true;
+      details.open = false;
+    }
+    void details.offsetHeight; // the closed state lands while transitions are off
+    run.forEach(function(a) { a.cancel(); });
+    window.requestAnimationFrame(function() {
+      if (!details.__pkClosing) details.removeAttribute(CLOSING);
+    });
+  }
+
+  function finishOpen(details, run) {
+    if (details.__pkOpening !== run) return;
+    details.__pkOpening = null;
+    run.forEach(function(a) { a.cancel(); });
+    window.requestAnimationFrame(function() {
+      if (!details.__pkOpening) details.removeAttribute(OPENING);
+    });
+  }
+
+  function onAnimatedCloseClick(e) {
+    if (e.defaultPrevented) return;
+    var summary = e.target && e.target.closest ? e.target.closest("summary") : null;
+    var details = summary && summary.parentElement;
+    if (!details || details.tagName !== "DETAILS" || !details.hasAttribute(ATTR)) return;
+    if (details.querySelector("summary") !== summary) return;
+    if (e.target !== summary && e.target.closest("a,button,input,select,textarea,label")) return;
+
+    // Mid-run: back the other way, from where it is.
+    if (details.__pkClosing) {
+      e.preventDefault();
+      startOpen(details, summary, halt(details));
+      return;
+    }
+    if (details.__pkOpening) {
+      e.preventDefault();
+      startClose(details, summary, halt(details));
+      return;
+    }
+    if (reducedMotion() || typeof details.animate !== "function") return;
+
+    e.preventDefault();
+    ensureStyle();
+    if (details.open) startClose(details, summary, details.getBoundingClientRect().height);
+    else startOpen(details, summary, closedHeight(details, summary));
+  }
+
+  // A toggle against the run's direction came from elsewhere (a server
+  // patch, `el.open = …`): the run is called off and that state stays.
+  function onAnimatedCloseToggle(e) {
+    var details = e.target;
+    if (!details) return;
+    if (details.__pkOwnToggle) {
+      details.__pkOwnToggle = false;
+      return;
+    }
+    if ((details.__pkClosing && details.open) || (details.__pkOpening && !details.open)) halt(details);
+  }
+
+  if (typeof module === "object" && module.exports) {
+    module.exports.onAnimatedCloseClick = onAnimatedCloseClick;
+    module.exports.onAnimatedCloseToggle = onAnimatedCloseToggle;
+  }
+
+  document.addEventListener("click", onAnimatedCloseClick);
+  // `toggle` doesn't bubble: capture.
+  document.addEventListener("toggle", onAnimatedCloseToggle, true);
+})();
+
+// ---------------------------------------------------------------------------
+// In-app confirmations (guide: "Buttons and confirmations" in
+// dev_docs/guides/2026-09-11-core-components.md).
+//
+// 1. `data-confirm="message"` (and its alias `data-pk-confirm`) on anything
+//    clickable asks in the kit's own dialog instead of the browser's box.
+//    Window capture, so it runs before LiveView's phx-click, LiveView links,
+//    phoenix_html's data-method / data-confirm and a form's submit. The click
+//    is stopped; on "confirm" the element clicked (the closest link, button
+//    or phx-click inside the data-confirm one, so a wrapper works too) is
+//    clicked again and let through, so whatever it does (phx-click with its
+//    phx-value-*, a link, a submit, data-method) happens exactly as before.
+//    If a patch changed what it would do while the dialog was open (its
+//    phx-click, phx-value-*, href, data-confirm…), nothing runs. A middle or
+//    Ctrl/Meta/Shift click on a link opens it in a new tab after confirm.
+//    phoenix_html would ask again on that second click: its
+//    `phoenix.link.click` is stopped on the document for an element that
+//    carries `data-confirm`. Options:
+//    data-pk-confirm-title (the message then goes under it), -label (the
+//    confirm button), -cancel, -danger (red; also when the trigger is red).
+//    `<html data-pk-native-confirm>` leaves plain data-confirm to the browser.
+// 2. `data-pk-two-step` (core's `<.confirm_button>`): the first click arms
+//    it (`data-pk-armed`, CSS shows the confirm label in red), a second one
+//    at least 350 ms later, and not a double-click's second, lets the click
+//    through. Escape, focus or a press elsewhere, or the timeout
+//    (`data-pk-two-step-timeout`, 3000 ms) disarm.
+//    The attribute's value is announced through a polite live region.
+(function() {
+  if (typeof window !== "undefined" && window.__pkBundleLoads > 1) return;
+  if (typeof window === "undefined" || typeof document === "undefined") return;
+
+  // [Cancel, Confirm] in the kit's languages; a test keeps them equal to
+  // the .po files. The trigger's own data-pk-confirm-cancel/-label win.
+  var WORDS = {
+    en: ["Cancel", "Confirm"], de: ["Abbrechen", "Bestätigen"],
+    es: ["Cancelar", "Confirmar"], et: ["Tühista", "Kinnita"],
+    fr: ["Annuler", "Confirmer"], it: ["Annulla", "Conferma"],
+    pl: ["Anuluj", "Potwierdź"], ru: ["Отмена", "Подтвердить"],
+    uk: ["Скасувати", "Підтвердити"], zh: ["取消", "确认"]
+  };
+  var ARM_DELAY = 350;
+
+  function words(el) {
+    var host = (el.closest && el.closest("[lang]")) || document.documentElement;
+    var lang = String((host && host.getAttribute("lang")) || "en").toLowerCase().split(/[-_]/)[0];
+    return WORDS[lang] || WORDS.en;
+  }
+
+  function message(el) {
+    var m = el.getAttribute("data-pk-confirm");
+    if (m) return m;
+    var root = document.documentElement;
+    if (root && root.hasAttribute && root.hasAttribute("data-pk-native-confirm")) return null;
+    return el.getAttribute("data-confirm");
+  }
+
+  function danger(el) {
+    if (el.hasAttribute("data-pk-confirm-danger")) return el.getAttribute("data-pk-confirm-danger") !== "false";
+    return /(^|\s)(btn-error|text-error|link-error)(\s|$)/.test(el.getAttribute("class") || "");
+  }
+
+  function node(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text) n.textContent = text;
+    return n;
+  }
+
+  var CONFIRM = "[data-pk-confirm],[data-confirm]";
+  var ACTOR = 'a,button,[phx-click],input[type="submit"],input[type="button"]';
+  var FOCUSABLE = "a[href],button,input,select,textarea,summary,[tabindex]";
+  // The attributes that decide what a click does.
+  var DECIDES = /^(phx-click|phx-target|phx-value-.+|href|data-to|data-method|data-confirm|data-pk-confirm|name|value|form|formaction)$/;
+
+  // The node now in the page: itself, or what a patch put under its id.
+  function current(n) {
+    return n.isConnected ? n : (n.id && document.getElementById(n.id)) || null;
+  }
+
+  function signature(n) {
+    return n.getAttributeNames().filter(function(k) { return DECIDES.test(k); }).sort()
+      .map(function(k) { return k + "=" + n.getAttribute(k); }).join("\n");
+  }
+
+  function shown(n) {
+    return !n.getClientRects || n.getClientRects().length > 0;
+  }
+
+  // The element to give focus back to: the trigger, or the ⋮ of the row
+  // menu it sat in (the menu closed when the dialog opened). A trigger a
+  // patch hid (a <details> closed under the dialog) hands over to that
+  // summary or the nearest visible focusable ancestor, not to <body>.
+  function returnTarget(el) {
+    var n = current(el);
+    if (!n) return null;
+    var menu = n.closest("[data-row-menu-content]");
+    if (menu && menu.id) {
+      var wrap = document.getElementById(menu.id.replace(/-content$/, ""));
+      var trigger = wrap && wrap.querySelector("[data-row-menu-trigger]");
+      if (trigger) return trigger;
+    }
+    if (shown(n)) return n;
+    for (var p = n.parentElement; p && p !== document.body; p = p.parentElement) {
+      if (p.tagName === "DETAILS" && !p.open) {
+        var summary = p.querySelector("summary");
+        if (summary && shown(summary)) return summary;
+      }
+      if (p.matches(FOCUSABLE) && shown(p)) return p;
+    }
+    return null;
+  }
+
+  // A middle or Ctrl/Meta/Shift click on a real link: the person asked for a
+  // new tab, which a replayed plain click would not give.
+  function newTab(e, a) {
+    if (a.tagName !== "A" || a.hasAttribute("data-method")) return false;
+    var href = a.getAttribute("href");
+    if (!href || /^(#|javascript:)/i.test(href)) return false;
+    return e.type === "auxclick" || e.ctrlKey || e.metaKey || e.shiftKey;
+  }
+
+  var passing = null;
+  var asking = null;
+
+  // Runs the confirmed click, unless a patch made it a different action.
+  function fire(actor, sig, tab) {
+    var target = current(actor);
+    var el = target && target.closest(CONFIRM);
+    if (!el || signature(el) + "\n\n" + signature(target) !== sig) return;
+    if (tab) return window.open(target.getAttribute("href"), "_blank", "noopener");
+    passing = el;
+    try { target.click(); } finally { passing = null; }
+  }
+
+  function ask(el, text, actor, tab) {
+    if (asking) return;
+    var w = words(el);
+    var title = el.getAttribute("data-pk-confirm-title");
+    var red = danger(el);
+    // Menus holding the trigger close (RowMenu / ContextMenu listen).
+    el.dispatchEvent(new CustomEvent("pk:confirm-open", { bubbles: true }));
+
+    var dialog = node("dialog", "modal");
+    dialog.setAttribute("role", "dialog");
+    dialog.setAttribute("aria-modal", "true");
+    dialog.setAttribute("aria-labelledby", "pk-confirm-title");
+    dialog.setAttribute("data-pk-confirm-dialog", "");
+    var box = node("div", "modal-box flex flex-col max-w-md");
+    var h = node("h3", "font-bold text-lg mb-4 flex items-center gap-2 flex-shrink-0");
+    h.id = "pk-confirm-title";
+    if (red) {
+      var icon = node("span", "hero-exclamation-triangle w-5 h-5 text-error flex-shrink-0");
+      icon.setAttribute("aria-hidden", "true");
+      h.appendChild(icon);
+    }
+    h.appendChild(node("span", null, title || text));
+    box.appendChild(h);
+    if (title) box.appendChild(node("p", "text-sm text-base-content", text));
+    var actions = node("div", "modal-action flex-shrink-0 mt-4 flex-wrap");
+    var cancel = node("button", "btn btn-ghost", el.getAttribute("data-pk-confirm-cancel") || w[0]);
+    var ok = node("button", red ? "btn btn-error" : "btn btn-primary", el.getAttribute("data-pk-confirm-label") || w[1]);
+    cancel.type = "button";
+    ok.type = "button";
+    cancel.setAttribute("data-pk-confirm-cancel", "");
+    ok.setAttribute("data-pk-confirm-ok", "");
+    actions.appendChild(cancel);
+    actions.appendChild(ok);
+    box.appendChild(actions);
+    dialog.appendChild(box);
+
+    asking = dialog;
+    var sig = signature(el) + "\n\n" + signature(actor);
+    function done(yes) {
+      if (asking !== dialog) return;
+      asking = null;
+      if (dialog.open) dialog.close();
+      dialog.remove();
+      var back = returnTarget(actor);
+      if (back && back.focus) back.focus({ preventScroll: true });
+      if (yes) fire(actor, sig, tab);
+    }
+    cancel.addEventListener("click", function() { done(false); });
+    ok.addEventListener("click", function() { done(true); });
+    // Escape: ours alone, not a phx-window-keydown or a dialog beneath.
+    dialog.addEventListener("keydown", function(e) {
+      if (e.key !== "Escape" || e.isComposing) return;
+      e.preventDefault();
+      e.stopPropagation();
+      done(false);
+    });
+    dialog.addEventListener("cancel", function(e) { e.preventDefault(); done(false); });
+    dialog.addEventListener("click", function(e) { if (e.target === dialog) done(false); });
+
+    document.body.appendChild(dialog);
+    dialog.showModal();
+    cancel.focus();
+  }
+
+  // ── two-step ────────────────────────────────────────────────────────────
+  var armed = null;
+  var live = null;
+
+  function announce(text) {
+    if (!live || !live.isConnected) {
+      live = node("div", "sr-only");
+      live.setAttribute("aria-live", "polite");
+      live.setAttribute("data-pk-two-step-live", "");
+      document.body.appendChild(live);
+    }
+    live.textContent = text || "";
+  }
+
+  function disarm() {
+    if (!armed) return;
+    clearTimeout(armed.timer);
+    armed.el.removeAttribute("data-pk-armed");
+    armed = null;
+    announce("");
+  }
+
+  function arm(el) {
+    disarm();
+    var ms = parseInt(el.getAttribute("data-pk-two-step-timeout"), 10) || 3000;
+    el.setAttribute("data-pk-armed", "");
+    armed = { el: el, at: Date.now(), timer: setTimeout(disarm, ms) };
+    var label = el.querySelector("[data-pk-two-step-armed]");
+    announce(el.getAttribute("data-pk-two-step") || (label && label.textContent.trim()));
+  }
+
+  // Armed even when a patch stripped `data-pk-armed` or re-created the
+  // button under the same id: the second press must fire, not re-arm.
+  function isArmed(step) {
+    if (!armed) return false;
+    if (armed.el !== step) {
+      if (armed.el.isConnected || !step.id || armed.el.id !== step.id) return false;
+      armed.el = step;
+    }
+    if (!step.hasAttribute("data-pk-armed")) step.setAttribute("data-pk-armed", "");
+    return true;
+  }
+
+  function stop(e) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }
+
+  // click, and auxclick for a middle click (a link opens in a new tab on it).
+  function onConfirmClick(e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (e.type === "auxclick" && e.button !== 1) return;
+    var step = t.closest("[data-pk-two-step]");
+    if (step && !step.disabled) {
+      if (e.type === "auxclick") return stop(e);
+      if (isArmed(step)) {
+        if (e.detail > 1 || Date.now() - armed.at < ARM_DELAY) return stop(e);
+        disarm();
+        return;
+      }
+      stop(e);
+      // The second click of a double-click never arms (nor fires).
+      if (!(e.detail > 1)) arm(step);
+      return;
+    }
+    var el = t.closest(CONFIRM);
+    if (!el || el === passing || el.tagName === "FORM") return;
+    var text = message(el);
+    if (!text) return;
+    var actor = t.closest(ACTOR);
+    if (!actor || !el.contains(actor)) actor = el;
+    var tab = newTab(e, actor);
+    if (e.type === "auxclick" && !tab) return;
+    stop(e);
+    ask(el, text, actor, tab);
+  }
+
+  // phoenix_html's own ask, on the click this file let through.
+  function onLinkClick(e) {
+    var t = e.target;
+    if (t && t.hasAttribute && t.hasAttribute("data-confirm") && message(t)) e.stopPropagation();
+  }
+
+  // A held Enter repeats the click: only its first press counts.
+  function onTwoStepKeydown(e) {
+    if (!armed) return;
+    if (e.key === "Escape") {
+      stop(e);
+      disarm();
+    } else if (e.repeat && e.key === "Enter" && armed.el.contains(e.target)) {
+      e.preventDefault();
+    }
+  }
+
+  function onTwoStepAway(e) {
+    if (!armed) return;
+    var to = e.type === "focusout" ? e.relatedTarget : e.target;
+    if (e.type === "focusout" && !armed.el.contains(e.target)) return;
+    if (!to || !armed.el.contains(to)) disarm();
+  }
+
+  window.addEventListener("click", onConfirmClick, true);
+  window.addEventListener("auxclick", onConfirmClick, true);
+  document.addEventListener("phoenix.link.click", onLinkClick);
+  document.addEventListener("keydown", onTwoStepKeydown, true);
+  document.addEventListener("focusout", onTwoStepAway);
+  document.addEventListener("pointerdown", onTwoStepAway, true);
+
+  if (typeof module === "object" && module.exports) {
+    module.exports.pkConfirmWords = WORDS;
+  }
 })();
 
 // ---------------------------------------------------------------------------

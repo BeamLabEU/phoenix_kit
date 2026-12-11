@@ -2337,19 +2337,13 @@
   //   data-bulk-action="<lv-event>"         on a button: clicking pushes
   //                                         <lv-event> to the LV with
   //                                         `{ uuids: [...] }` payload. Pair
-  //                                         with `data-confirm="..."` for a
-  //                                         native confirm() prompt before
-  //                                         the event fires (cancelling
-  //                                         stops the click here — the
-  //                                         event is never pushed). This
-  //                                         hook always calls preventDefault
-  //                                         on the click, which would
-  //                                         otherwise make phoenix_html's
-  //                                         own data-confirm handling never
-  //                                         run (it bails out early when
-  //                                         the event is already
-  //                                         defaultPrevented), so this hook
-  //                                         handles data-confirm itself.
+  //                                         with `data-confirm="..."` to ask
+  //                                         first, in the kit's own dialog
+  //                                         (phoenix_kit.js; this hook only
+  //                                         hears the confirmed click), or
+  //                                         with the browser's confirm() on a
+  //                                         `<html data-pk-native-confirm>`
+  //                                         page (asked here).
   //
   //   data-bulk-clear                       on a button: pure client-side
   //                                         clear (uncheck all + reset).
@@ -2554,14 +2548,15 @@
       const event = btn.dataset.bulkAction;
       if (!event) return;
 
-      // Honor `data-confirm` ourselves: this handler already called
-      // `e.preventDefault()` above, and phoenix_html's own window-level
-      // click listener bails out early via `if (e.defaultPrevented) return;`
-      // — so a button carrying both `data-confirm` and `data-bulk-action`
-      // would otherwise never show the native confirm dialog and the
-      // action would fire immediately with no prompt.
-      const confirmMessage = btn.dataset.confirm;
-      if (confirmMessage && !window.confirm(confirmMessage)) return;
+      // A `data-confirm` on the button was already asked, in the kit's own
+      // dialog, by phoenix_kit.js (a window capture listener that runs
+      // before this one): this click is the confirmed one. Except on a page
+      // that opted out (`<html data-pk-native-confirm>`): a plain
+      // data-confirm is the browser's there, and phoenix_html skips its ask
+      // on this prevented click, so ask here or nothing would.
+      const native = btn.dataset.confirm && !btn.dataset.pkConfirm &&
+        document.documentElement.hasAttribute("data-pk-native-confirm");
+      if (native && !window.confirm(btn.dataset.confirm)) return;
 
       // If the button is paired with a kept-in-DOM dialog, open it
       // locally BEFORE pushing the event. The server still gets the
@@ -4096,6 +4091,55 @@
   }
 
   // ---------------------------------------------------------------------------
+  // PkNotificationsCount Hook
+  // ---------------------------------------------------------------------------
+  //
+  // The notifications bell's unread count, shown somewhere the bell does not
+  // render: on phones the admin header hides the bell and shows the count on
+  // the account avatar and in the account menu (PhoenixKitWeb.Components.
+  // AdminNav.admin_user_dropdown, `notifications_menu`). The bell is a nested
+  // LiveView of its own, so its count reaches these elements of the page's
+  // view two ways:
+  //   * on mount (a page load, a navigation that rebuilt the menu) the hook
+  //     reads `data-pk-notifications-unread`, which the bell keeps on its root;
+  //   * on a change the bell pushes `pk-notifications-count`, which LiveView
+  //     dispatches on window as `phx:pk-notifications-count`.
+  // The element carries phx-update="ignore", so a patch of the menu keeps the
+  // text and the `hidden` attribute written here. Zero hides it; past 99 it
+  // reads "99+", like the bell's own badge.
+  // ---------------------------------------------------------------------------
+
+  function notificationsCountText(count) {
+    return count > 99 ? "99+" : String(count);
+  }
+
+  window.PhoenixKitAdminHooks.PkNotificationsCount = {
+    mounted() {
+      var self = this;
+      this._onCount = function(e) {
+        var count = e && e.detail ? Number(e.detail.count) : NaN;
+        self.show(count);
+      };
+      window.addEventListener("phx:pk-notifications-count", this._onCount);
+      var source = document.querySelector("[data-pk-notifications-unread]");
+      this.show(source ? Number(source.getAttribute("data-pk-notifications-unread")) : 0);
+    },
+    destroyed() {
+      window.removeEventListener("phx:pk-notifications-count", this._onCount);
+    },
+    show(count) {
+      if (!(count >= 0)) return;
+      if (count > 0) {
+        this.el.textContent = notificationsCountText(count);
+        this.el.removeAttribute("hidden");
+      } else {
+        this.el.textContent = "";
+        this.el.setAttribute("hidden", "");
+      }
+    }
+  };
+
+  // ---------------------------------------------------------------------------
   // CrumbSwitcher Hook
   // ---------------------------------------------------------------------------
   //
@@ -5250,6 +5294,8 @@
 
       this.trigger.addEventListener("click", this._onTriggerClick);
       this.menu.addEventListener("click", this._onMenuClick);
+      // An item's in-app confirmation (`data-confirm`) is about to open.
+      this.menu.addEventListener("pk:confirm-open", this._onMenuClick);
 
       // How a right-click on the row finds this hook. A property, not an
       // attribute — see `rowMenuFor`.
@@ -5429,6 +5475,7 @@
       this._close();
       this.trigger.removeEventListener("click", this._onTriggerClick);
       this.menu.removeEventListener("click", this._onMenuClick);
+      this.menu.removeEventListener("pk:confirm-open", this._onMenuClick);
       // A row patched away mid-selection leaves its wrapper behind in some
       // paths; drop the back-reference so a stale hook is never reopened.
       if (this.el._pkRowMenu === this) this.el._pkRowMenu = null;
@@ -9147,6 +9194,8 @@
 
       this._onMenuClick = () => { this._close(); };
       this.menuEl.addEventListener("click", this._onMenuClick);
+      // An item's in-app confirmation (`data-confirm`) is about to open.
+      this.menuEl.addEventListener("pk:confirm-open", this._onMenuClick);
 
       menus.push(this);
       install();
@@ -9170,6 +9219,7 @@
       this._close();
       if (this.menuEl && this._onMenuClick) {
         this.menuEl.removeEventListener("click", this._onMenuClick);
+        this.menuEl.removeEventListener("pk:confirm-open", this._onMenuClick);
       }
       var i = menus.indexOf(this);
       if (i !== -1) menus.splice(i, 1);

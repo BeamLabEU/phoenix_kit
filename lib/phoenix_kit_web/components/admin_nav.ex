@@ -168,6 +168,7 @@ defmodule PhoenixKitWeb.Components.AdminNav do
   Uses the shared theme_controller component with all themes.
   """
   attr(:mobile, :boolean, default: false)
+  attr(:class, :any, default: nil, doc: "classes of the switcher's wrapper")
 
   def admin_theme_controller(assigns) do
     ~H"""
@@ -177,6 +178,7 @@ defmodule PhoenixKitWeb.Components.AdminNav do
     <.theme_controller
       themes={PhoenixKit.Config.get(:dashboard_themes, :all)}
       id="admin-theme-dropdown"
+      class={@class}
     />
     """
   end
@@ -203,6 +205,21 @@ defmodule PhoenixKitWeb.Components.AdminNav do
   attr(:admin_edit_url, :string, default: nil)
   attr(:admin_edit_label, :string, default: nil)
 
+  attr(:theme_menu, :boolean,
+    default: false,
+    doc: "adds a Theme entry (`sm:hidden`): the admin header hides its theme switcher on phones"
+  )
+
+  attr(:notifications_menu, :boolean,
+    default: false,
+    doc: """
+    on phones (`sm:hidden`), the unread count as a badge on the avatar and a
+    Notifications row to the inbox: for the admin header, which hides the bell
+    there. Both follow the bell (`NotificationsBell`) through the
+    `PkNotificationsCount` hook, so pass it only where the bell is rendered.
+    """
+  )
+
   def admin_user_dropdown(assigns) do
     user = Scope.user(assigns.scope)
 
@@ -227,12 +244,37 @@ defmodule PhoenixKitWeb.Components.AdminNav do
     ~H"""
     <%= if @scope && PhoenixKit.Users.Auth.Scope.authenticated?(@scope) do %>
       <div class="dropdown dropdown-end">
-        <%!-- User Avatar Button --%>
+        <%!-- User Avatar Button. A <div>, not a <button>: Safari does not
+             focus a tapped button, and this focus-based dropdown shows its
+             menu while focus is inside. Enter or Space moves into the menu
+             (`data-pk-menu-button`, phoenix_kit.js). --%>
         <div
           tabindex="0"
           role="button"
-          class="cursor-pointer hover:opacity-80 transition-opacity"
+          aria-haspopup="menu"
+          aria-controls="pk-admin-account-menu"
+          aria-label={gettext("Account menu")}
+          data-pk-menu-button
+          class={
+            if @notifications_menu,
+              do: "cursor-pointer hover:opacity-80 transition-opacity indicator",
+              else: "cursor-pointer hover:opacity-80 transition-opacity"
+          }
         >
+          <%!-- The bell's unread count, on phones where the bell is hidden.
+               Filled and kept by the PkNotificationsCount hook; `ignore` keeps
+               a patch of this menu from emptying it. The Notifications row
+               says it in words. --%>
+          <span
+            :if={@notifications_menu}
+            id="pk-admin-avatar-notifications"
+            phx-hook="PkNotificationsCount"
+            phx-update="ignore"
+            data-pk-notifications-count
+            hidden
+            aria-hidden="true"
+            class="indicator-item badge badge-xs badge-primary sm:hidden"
+          ></span>
           <PhoenixKitWeb.Components.Core.UserInfo.user_avatar
             user={@user}
             size="md"
@@ -286,6 +328,26 @@ defmodule PhoenixKitWeb.Components.AdminNav do
             </.link>
           </li>
 
+          <%!-- The bell's place on phones, where the header hides it. After
+               Settings: the menu opens with Edit, then Settings. --%>
+          <li :if={@notifications_menu} class="sm:hidden">
+            <.link
+              navigate={Routes.locale_aware_path(assigns, "/admin/notifications")}
+              class="flex items-center gap-3"
+            >
+              <.icon name="hero-bell" class="w-4 h-4" />
+              <span class="flex-1">{gettext("Notifications")}</span>
+              <span
+                id="pk-admin-menu-notifications-count"
+                phx-hook="PkNotificationsCount"
+                phx-update="ignore"
+                data-pk-notifications-count
+                hidden
+                class="badge badge-sm badge-primary"
+              ></span>
+            </.link>
+          </li>
+
           <%!-- Module tabs registered with `user_menu:` (My Orders, My Cart). --%>
           <PhoenixKitWeb.Components.UserDashboardNav.user_menu_tab_links
             scope={@scope}
@@ -299,6 +361,15 @@ defmodule PhoenixKitWeb.Components.AdminNav do
             current_locale={@current_locale}
             switch={:event}
             divider={@show_language_divider}
+          />
+
+          <%!-- The header's theme switcher, on phones, where the header
+               keeps its room for the breadcrumb trail. --%>
+          <PhoenixKitWeb.Components.Core.ThemeController.theme_menu_item
+            :if={@theme_menu}
+            themes={PhoenixKit.Config.get(:dashboard_themes, :all)}
+            id="pk-admin-menu-theme"
+            class="sm:hidden"
           />
 
           <PhoenixKitWeb.Components.Core.OrganizationSwitcher.organization_switcher

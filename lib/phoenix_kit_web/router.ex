@@ -62,6 +62,7 @@ defmodule PhoenixKitWeb.Router do
       live "/phoenix_kit/admin/__test/admin-edit-probe", AdminEditProbeLive
       live "/phoenix_kit/admin/__test/admin-layout-probe", AdminLayoutProbeLive
       live "/phoenix_kit/admin/__test/admin-render-probe", AdminRenderProbeLive
+      live "/phoenix_kit/admin/__test/page-heading-probe", PageHeadingProbeLive
     end
   end
 

@@ -153,7 +153,9 @@ read `@page` for its own purpose. It receives:
 
 - the content: `@inner_content` and the `inner_block` slot (use either);
 - `flash`, `current_path`, `current_host`, `current_locale`,
-  `content_language`, `page_title`, `page_subtitle`, `page_section`,
+  `content_language`, `page_title`, `page_heading`, `page_heading_path`
+  (an edit page's record name for a header, and the page it links to; `nil`
+  elsewhere), `page_subtitle`, `page_section`,
   `page_section_path`, `page_crumbs`, `page_title_switcher`, `page_action`,
   `project_title`, `crawlers_no_index`, `admin_edit_url`, `admin_edit_label`,
   `socket` (when the page passed one);

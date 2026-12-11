@@ -228,3 +228,42 @@ test("anyScopeClaims ignores a scope that never published a count", () => {
   registry.scopes = [{ dataset: { bulkSwap: "#toolbar" } }];
   assert.equal(anyScopeClaims("#toolbar"), false);
 });
+
+// `<html data-pk-native-confirm>` leaves a plain data-confirm to the browser,
+// but this hook's preventDefault makes phoenix_html skip its window.confirm:
+// the hook asks itself, or bulk actions would run with no prompt at all.
+test("an opted-out page still asks natively before a bulk action", () => {
+  const pushedEvents = [];
+  const hook = {
+    el: {},
+    selected: new Set(["u1"]),
+    pushEventTo: (_el, ev, payload) => pushedEvents.push([ev, payload]),
+  };
+  const btn = { dataset: { bulkAction: "bulk_delete", confirm: "Delete 1?" } };
+  const e = { preventDefault: noop };
+  const asked = [];
+  let answer = false;
+  global.window.confirm = (m) => { asked.push(m); return answer; };
+  global.document.documentElement.hasAttribute = (n) => n === "data-pk-native-confirm";
+  try {
+    BulkSelectScope._onActionClick.call(hook, e, btn);
+    assert.deepEqual(asked, ["Delete 1?"]);
+    assert.deepEqual(pushedEvents, [], "cancelled: nothing pushed");
+    answer = true;
+    BulkSelectScope._onActionClick.call(hook, e, btn);
+    assert.deepEqual(pushedEvents, [["bulk_delete", { uuids: ["u1"] }]]);
+
+    // data-pk-confirm still asks in-app (phoenix_kit.js): no second, native ask.
+    asked.length = 0;
+    BulkSelectScope._onActionClick.call(hook, e, { dataset: { bulkAction: "x", confirm: "a", pkConfirm: "b" } });
+    assert.deepEqual(asked, []);
+
+    // Not opted out: phoenix_kit.js already asked in the kit's dialog.
+    global.document.documentElement.hasAttribute = () => false;
+    BulkSelectScope._onActionClick.call(hook, e, btn);
+    assert.deepEqual(asked, []);
+  } finally {
+    delete global.window.confirm;
+    delete global.document.documentElement.hasAttribute;
+  }
+});

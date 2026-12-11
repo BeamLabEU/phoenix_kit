@@ -837,12 +837,12 @@
             label={gettext("Allow managed organizations to have no active managers")}
           />
           <div class="modal-action">
+            <button type="button" class="btn btn-ghost" phx-click="hide_delete_modal">
+              {gettext("Cancel")}
+            </button>
             <button type="submit" class="btn btn-error">
               <.icon name="hero-trash" class="w-4 h-4 mr-2" />
               {gettext("Permanently Delete")}
-            </button>
-            <button type="button" class="btn btn-outline" phx-click="hide_delete_modal">
-              {gettext("Cancel")}
             </button>
           </div>
         </form>
@@ -924,11 +924,11 @@
           <% end %>
 
           <div class="modal-action">
+            <button type="button" phx-click="hide_role_management" class="btn btn-ghost">
+              {gettext("Cancel")}
+            </button>
             <button type="submit" class="btn btn-primary">
               {gettext("Update Roles")}
-            </button>
-            <button type="button" phx-click="hide_role_management" class="btn btn-outline">
-              {gettext("Cancel")}
             </button>
           </div>
         </form>

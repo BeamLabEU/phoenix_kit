@@ -188,6 +188,15 @@ defmodule PhoenixKit.Utils.TimeZoneTest do
       assert TimeZone.shift(@summer, "9.5") == DateTime.add(@summer, 34_200, :second)
     end
 
+    test "a DateTime in another zone is shifted from its instant, without a global tz database" do
+      # DateTime.add/3 on a non-UTC value asks the default UTC-only database
+      # and raised; <.datetime_input> renders values shifted this way.
+      tallinn = DateTime.shift_zone!(@summer, "Europe/Tallinn", TimeZone.database())
+
+      assert TimeZone.shift(tallinn, "2") == DateTime.add(@summer, 2 * 3600, :second)
+      assert TimeZone.shift(tallinn, "5.5") == DateTime.add(@summer, 19_800, :second)
+    end
+
     test "legacy values are recognised as such, so the UI can offer a real zone" do
       for value <- ["2", "-5", "+3", "5.5"] do
         assert TimeZone.legacy_offset?(value)

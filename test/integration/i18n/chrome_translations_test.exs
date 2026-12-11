@@ -98,6 +98,30 @@ defmodule PhoenixKit.Integration.I18n.ChromeTranslationsTest do
         refute html =~ ">German<"
       end
     end
+
+    test "a sole variant shows without its region, siblings and the setting keep it",
+         %{scope: scope} do
+      assigns = %{scope: scope}
+
+      render = fn ->
+        rendered_to_string(~H"""
+        <AdminNav.admin_user_dropdown scope={@scope} current_path="/admin" current_locale="en-US" />
+        """)
+      end
+
+      html = render.()
+      assert html =~ ~r/<span lang="en-US"[^>]*>English<\/span>/
+
+      {:ok, _} = Languages.add_language("de-AT")
+      html = render.()
+      assert html =~ ~r/<span lang="de-DE"[^>]*>Deutsch \(Deutschland\)<\/span>/
+      assert html =~ ~r/<span lang="de-AT"[^>]*>Deutsch \(Österreich\)<\/span>/
+      assert html =~ ~r/<span lang="en-US"[^>]*>English<\/span>/
+
+      {:ok, _} = Languages.set_always_show_region(true)
+      html = render.()
+      assert html =~ ~r/<span lang="en-US"[^>]*>English \(US\)<\/span>/
+    end
   end
 
   describe "the notifications bell" do

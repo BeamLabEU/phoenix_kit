@@ -284,7 +284,6 @@ defmodule PhoenixKitWeb.Live.Components.Passkeys do
                 class="input input-sm grow"
                 aria-label={gettext("Passkey name")}
               />
-              <button type="submit" class="btn btn-primary btn-sm">{gettext("Save")}</button>
               <button
                 type="button"
                 class="btn btn-ghost btn-sm"
@@ -293,6 +292,7 @@ defmodule PhoenixKitWeb.Live.Components.Passkeys do
               >
                 {gettext("Cancel")}
               </button>
+              <button type="submit" class="btn btn-primary btn-sm">{gettext("Save")}</button>
             </.form>
           <% else %>
             <div class="flex flex-wrap items-start justify-between gap-2">
@@ -349,19 +349,19 @@ defmodule PhoenixKitWeb.Live.Components.Passkeys do
               </span>
               <button
                 type="button"
-                class="btn btn-error btn-xs"
-                phx-click="confirm_remove"
-                phx-target={@myself}
-              >
-                {gettext("Remove")}
-              </button>
-              <button
-                type="button"
                 class="btn btn-ghost btn-xs"
                 phx-click="cancel_remove"
                 phx-target={@myself}
               >
                 {gettext("Cancel")}
+              </button>
+              <button
+                type="button"
+                class="btn btn-error btn-xs"
+                phx-click="confirm_remove"
+                phx-target={@myself}
+              >
+                {gettext("Remove")}
               </button>
             </div>
           <% end %>

@@ -90,6 +90,95 @@ defmodule PhoenixKitWeb.Components.Core.ThemeController do
     end
   end
 
+  @doc """
+  The theme choices as one entry of a menu that is already open: an `<li>` holding a
+  `<details>` headed "Theme" (with the chosen theme's name beside it), every choice a
+  button inside it with the same swatch as the header dropdown. For a daisyUI `menu`,
+  such as the admin account menu on phones, where a dropdown would open a menu inside
+  a menu. Renders nothing for an empty theme list.
+
+  Each button dispatches `phx:set-theme` like the other shapes. The chosen one is
+  marked from `aria-pressed`, which the theme script stamps from the saved choice
+  (`data-theme-role="inline-option"`, the same rule as the `:inline` row) and which
+  LiveView is told to leave alone, so a patch of the menu neither unmarks it nor
+  folds the entry.
+
+  ## Attributes
+
+  - `themes` - as for `theme_controller/1`
+  - `id` - id of the `<details>`; the label beside the heading is `<id>-current`
+  - `class` - classes of the `<li>` (e.g. `"sm:hidden"`)
+  """
+  attr :themes, :any, default: :all
+  attr :id, :string, required: true
+  attr :class, :any, default: nil
+
+  def theme_menu_item(assigns) do
+    assigns = assign(assigns, :menu_themes, ThemeConfig.dropdown_themes(assigns.themes))
+
+    ~H"""
+    <li :if={@menu_themes != []} class={@class}>
+      <details id={@id} phx-mounted={JS.ignore_attributes(["open"])}>
+        <summary class="flex items-center gap-3">
+          <.icon name="hero-swatch" class="w-4 h-4" />
+          <span class="flex-1">{gettext("Theme")}</span>
+          <span
+            id={"#{@id}-current"}
+            phx-update="ignore"
+            data-theme-current-label
+            class="max-w-[8rem] truncate text-xs text-base-content/60"
+          ></span>
+        </summary>
+        <ul role="group" aria-label={gettext("Theme")}>
+          <li :for={theme <- @menu_themes}>
+            <button
+              type="button"
+              aria-pressed="false"
+              phx-mounted={
+                JS.ignore_attributes(["aria-pressed"]) |> JS.dispatch("phoenix_kit:theme-sync")
+              }
+              phx-click={JS.dispatch("phx:set-theme", detail: %{theme: theme.value})}
+              data-phx-theme={theme.value}
+              data-theme-target={theme.value}
+              data-theme-role="inline-option"
+              class="group flex items-center gap-3 aria-pressed:bg-base-200 aria-pressed:ring-2 aria-pressed:ring-primary/70"
+            >
+              <.theme_swatch theme={theme} />
+              <span class="flex-1 text-left truncate">{theme.label}</span>
+              <.icon_check class="size-4 shrink-0 text-primary opacity-0 group-aria-pressed:opacity-100" />
+            </button>
+          </li>
+        </ul>
+      </details>
+    </li>
+    """
+  end
+
+  # The small preview of a theme: the system icon, or four dots in the theme's
+  # own colours. Shared by the dropdown and the menu entry.
+  attr :theme, :map, required: true
+
+  defp theme_swatch(assigns) do
+    ~H"""
+    <%= case @theme.type do %>
+      <% :system -> %>
+        <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-base-200 bg-base-100 shadow-sm">
+          <.icon_system class="size-4 opacity-90" />
+        </div>
+      <% :theme -> %>
+        <div
+          data-theme={@theme.preview_theme}
+          class="grid h-8 w-8 shrink-0 grid-cols-2 gap-0.5 rounded-md border border-base-200 bg-base-100 p-0.5 shadow-sm"
+        >
+          <div class="rounded-full bg-base-content"></div>
+          <div class="rounded-full bg-primary"></div>
+          <div class="rounded-full bg-secondary"></div>
+          <div class="rounded-full bg-accent"></div>
+        </div>
+    <% end %>
+    """
+  end
+
   # ONE persistent button, not one-per-theme. The first version rendered a
   # button per theme and hid the active one — which removed the element the
   # keyboard user had just focused, dropping focus to <body> on every
@@ -235,14 +324,21 @@ defmodule PhoenixKitWeb.Components.Core.ThemeController do
     ~H"""
     <div class={["flex flex-col gap-3 w-full", @class]} {@rest}>
       <div class="relative w-full" data-theme-dropdown>
-        <details class="dropdown dropdown-end dropdown-bottom" id={@id}>
+        <%!-- Click-away on the <details>, not on its list: a click on the
+             <summary> is inside, so the summary's own toggle closes the menu.
+             On the list it counted as "away", click-away removed `open`, and
+             the native toggle opened it again. --%>
+        <details
+          class="dropdown dropdown-end dropdown-bottom"
+          id={@id}
+          phx-click-away={JS.remove_attribute("open", to: "##{@id}")}
+        >
           <summary class="btn btn-sm btn-ghost btn-circle">
             <.icon name="hero-swatch" class="w-5 h-5" />
           </summary>
           <ul
             class="dropdown-content w-72 min-w-0 rounded-box border border-base-200 bg-base-100 p-2 shadow-xl z-[60] mt-2 max-h-[80vh] overflow-y-auto overflow-x-hidden list-none space-y-1"
             tabindex="0"
-            phx-click-away={JS.remove_attribute("open", to: "##{@id}")}
           >
             <%= for theme <- @dropdown_themes do %>
               <li class="w-full">
@@ -257,22 +353,7 @@ defmodule PhoenixKitWeb.Components.Core.ThemeController do
                   aria-pressed="false"
                   class="w-full group flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition hover:bg-base-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
                 >
-                  <%= case theme.type do %>
-                    <% :system -> %>
-                      <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-base-200 bg-base-100 shadow-sm">
-                        <.icon_system class="size-4 opacity-90" />
-                      </div>
-                    <% :theme -> %>
-                      <div
-                        data-theme={theme.preview_theme}
-                        class="grid h-8 w-8 shrink-0 grid-cols-2 gap-0.5 rounded-md border border-base-200 bg-base-100 p-0.5 shadow-sm"
-                      >
-                        <div class="rounded-full bg-base-content"></div>
-                        <div class="rounded-full bg-primary"></div>
-                        <div class="rounded-full bg-secondary"></div>
-                        <div class="rounded-full bg-accent"></div>
-                      </div>
-                  <% end %>
+                  <.theme_swatch theme={theme} />
                   <span class="flex-1 text-left font-medium text-base-content truncate">
                     {theme.label}
                   </span>

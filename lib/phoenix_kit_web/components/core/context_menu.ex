@@ -209,6 +209,9 @@ defmodule PhoenixKitWeb.Components.Core.ContextMenu do
   attr :icon, :string, default: nil
   attr :label, :string, required: true
   attr :variant, :string, default: "default"
+  attr :confirm, :string, default: nil, doc: "As `table_row_menu_button/1`'s."
+  attr :two_step, :boolean, default: false, doc: "As `table_row_menu_button/1`'s."
+  attr :confirm_label, :string, default: nil
   attr :rest, :global
 
   def context_menu_button(assigns), do: TableRowMenu.table_row_menu_button(assigns)
@@ -226,6 +229,7 @@ defmodule PhoenixKitWeb.Components.Core.ContextMenu do
   attr :icon, :string, default: nil
   attr :label, :string, required: true
   attr :variant, :string, default: "default"
+  attr :confirm, :string, default: nil, doc: "As `table_row_menu_link/1`'s."
   attr :rest, :global, include: ~w(target rel method csrf_token data-confirm)
 
   def context_menu_link(assigns), do: TableRowMenu.table_row_menu_link(assigns)

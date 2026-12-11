@@ -441,3 +441,36 @@ test("Enter keeps its old meaning in the same listener", () => {
   assert.equal(keydown("Enter", el({ "data-pk-no-enter": "" })).prevented, true);
   assert.equal(keydown("Enter", el({ "data-pk-keep-escape": "" })).prevented, false);
 });
+
+// --- menu button --------------------------------------------------------------
+
+// A focus-based daisyUI dropdown shows its menu while focus is inside it; the
+// trigger (data-pk-menu-button) moves the focus into the menu on Enter/Space.
+function menuButton(items) {
+  let focused = null;
+  const first = items ? { focus: () => { focused = "first"; } } : null;
+  const menu = { querySelector: () => first };
+  const box = { querySelector: (q) => (q === ".dropdown-content" ? menu : null) };
+  const trigger = el({ "data-pk-menu-button": "" }, { parentElement: box });
+  return { trigger, focused: () => focused };
+}
+
+test("Enter or Space on a menu button moves into its menu", () => {
+  for (const key of ["Enter", " "]) {
+    const m = menuButton(true);
+    const e = keydown(key, m.trigger);
+    assert.equal(m.focused(), "first", JSON.stringify(key));
+    // Space would scroll the page; Enter must not reach a form.
+    assert.equal(e.prevented, true);
+  }
+});
+
+test("other keys, or a menu with nothing to focus, are left alone", () => {
+  const m = menuButton(true);
+  assert.equal(keydown("a", m.trigger).prevented, false);
+  assert.equal(keydown("Tab", m.trigger).prevented, false);
+  assert.equal(m.focused(), null);
+
+  assert.equal(keydown("Enter", menuButton(false).trigger).prevented, false);
+  assert.equal(keydown(" ", el({})).prevented, false);
+});

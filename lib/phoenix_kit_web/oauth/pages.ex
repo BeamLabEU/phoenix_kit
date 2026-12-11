@@ -52,6 +52,7 @@ defmodule PhoenixKitWeb.OAuth.Pages do
   label{cursor:pointer}
   select{font:inherit;padding:.3rem;border:1px solid #bbb;border-radius:.3rem}
   .actions{display:flex;gap:.75rem;margin-top:1.25rem}
+  .actions.end{justify-content:flex-end}
   button{font:inherit;padding:.6rem 1rem;border:0;border-radius:.4rem;cursor:pointer;background:#222;color:#fff}
   button.deny,button.secondary,a.button{background:#e5e5e5;color:#222}
   a.button{font:inherit;padding:.6rem 1rem;border-radius:.4rem;text-decoration:none}
@@ -329,9 +330,9 @@ defmodule PhoenixKitWeb.OAuth.Pages do
         <input type="hidden" name="_csrf_token" value={@csrf_token} />
         <input type="hidden" name="grant" value={@grant.uuid} />
         <input type="hidden" name="confirm" value="yes" />
-        <div class="actions">
-          <button type="submit" id="disconnect-confirm">{gettext("Yes, disconnect")}</button>
+        <div class="actions end">
           <a href={@back} id="disconnect-cancel" class="button deny">{gettext("Cancel")}</a>
+          <button type="submit" id="disconnect-confirm">{gettext("Yes, disconnect")}</button>
         </div>
       </form>
     </.shell>

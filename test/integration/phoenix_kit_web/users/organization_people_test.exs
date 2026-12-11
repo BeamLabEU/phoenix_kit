@@ -183,16 +183,16 @@ defmodule PhoenixKitWeb.Users.OrganizationPeopleTest do
   end
 
   describe "detaching" do
-    test "× asks once, then removes", %{admin: admin, org: org} do
+    test "× is a two-step button that removes", %{admin: admin, org: org} do
       F.manager(org, F.person())
       ann = named(%{email: "ann@example.com"})
       F.manager(org, ann)
       view = open(admin, org)
 
+      # The first click only arms it, in the browser (`data-pk-two-step`);
+      # the event reaches the server on the confirming one.
+      assert has_element?(view, "#{@row}-remove-#{ann.uuid}[data-pk-two-step]")
       view |> element("#{@row}-remove-#{ann.uuid}") |> render_click()
-      assert has_element?(view, "#{@row}-person-#{ann.uuid}", "Remove Ann Lee?")
-
-      view |> element("#{@row}-detach-#{ann.uuid}") |> render_click()
 
       refute Repo.get_by(OrganizationManager, organization_uuid: org.uuid, user_uuid: ann.uuid)
       refute has_element?(view, "#{@row}-person-#{ann.uuid}")
@@ -204,7 +204,6 @@ defmodule PhoenixKitWeb.Users.OrganizationPeopleTest do
       view = open(admin, org)
 
       view |> element("#{@row}-remove-#{ann.uuid}") |> render_click()
-      view |> element("#{@row}-detach-#{ann.uuid}") |> render_click()
 
       assert has_element?(view, "#{@row}-person-#{ann.uuid}", "nobody could manage")
       assert Repo.get_by(OrganizationManager, organization_uuid: org.uuid, user_uuid: ann.uuid)

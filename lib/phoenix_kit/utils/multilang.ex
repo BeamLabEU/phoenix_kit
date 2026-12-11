@@ -497,8 +497,9 @@ defmodule PhoenixKit.Utils.Multilang do
 
   `name` drops the country qualifier when only one dialect of its base
   language is enabled ("German (Germany)" → "German"); enabling a sibling
-  dialect (en-US + en-GB) brings the qualifier back. Same rule as the
-  navigation dropdowns — see `PhoenixKitWeb.Components.Core.LanguageSwitcher.dedupe_names/1`.
+  dialect (en-US + en-GB) brings the qualifier back, and so does the
+  `languages_always_show_region` setting. Same rule as every language menu:
+  `PhoenixKit.Modules.Languages.display_name/2`.
   """
   @spec build_language_tabs() :: [map()]
   def build_language_tabs do

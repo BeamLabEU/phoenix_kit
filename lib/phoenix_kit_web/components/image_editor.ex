@@ -1044,16 +1044,16 @@ defmodule PhoenixKitWeb.Components.ImageEditor do
                   <div class="flex gap-2">
                     <button
                       type="button"
-                      phx-click="revert"
-                      phx-target={@myself}
-                      class="btn btn-xs btn-warning"
-                    >{gettext("Restore original")}</button>
-                    <button
-                      type="button"
                       phx-click="cancel_confirm"
                       phx-target={@myself}
                       class="btn btn-xs btn-ghost"
                     >{gettext("Cancel")}</button>
+                    <button
+                      type="button"
+                      phx-click="revert"
+                      phx-target={@myself}
+                      class="btn btn-xs btn-warning"
+                    >{gettext("Restore original")}</button>
                   </div>
                 </div>
 
@@ -1068,16 +1068,16 @@ defmodule PhoenixKitWeb.Components.ImageEditor do
                   <div class="flex gap-2">
                     <button
                       type="button"
-                      phx-click="delete_unedited"
-                      phx-target={@myself}
-                      class="btn btn-xs btn-error"
-                    >{gettext("Delete for good")}</button>
-                    <button
-                      type="button"
                       phx-click="cancel_confirm"
                       phx-target={@myself}
                       class="btn btn-xs btn-ghost"
                     >{gettext("Cancel")}</button>
+                    <button
+                      type="button"
+                      phx-click="delete_unedited"
+                      phx-target={@myself}
+                      class="btn btn-xs btn-error"
+                    >{gettext("Delete for good")}</button>
                   </div>
                 </div>
               </div>

@@ -163,6 +163,17 @@
                   label={gettext("Edit")}
                   variant="primary"
                 />
+              <% end %>
+              <%= if @can_manage_permissions && !MapSet.member?(@uneditable_role_uuids, to_string(role.uuid)) do %>
+                <.table_row_menu_button
+                  phx-click="show_permissions_editor"
+                  phx-value-role_uuid={role.uuid}
+                  icon="hero-key"
+                  label={gettext("Permissions")}
+                  variant="secondary"
+                />
+              <% end %>
+              <%= if !role.is_system_role do %>
                 <.table_row_menu_divider />
                 <.table_row_menu_button
                   phx-click="request_delete_role"
@@ -176,16 +187,6 @@
                 <li class="px-3 py-2 text-xs text-base-content/50 italic select-none">
                   {gettext("Protected")}
                 </li>
-              <% end %>
-              <%= if @can_manage_permissions && !MapSet.member?(@uneditable_role_uuids, to_string(role.uuid)) do %>
-                <.table_row_menu_divider />
-                <.table_row_menu_button
-                  phx-click="show_permissions_editor"
-                  phx-value-role_uuid={role.uuid}
-                  icon="hero-key"
-                  label={gettext("Permissions")}
-                  variant="secondary"
-                />
               <% end %>
             </.table_row_menu>
           </:card_actions>
@@ -274,6 +275,17 @@
                         label={gettext("Edit")}
                         variant="primary"
                       />
+                    <% end %>
+                    <%= if @can_manage_permissions && !MapSet.member?(@uneditable_role_uuids, to_string(role.uuid)) do %>
+                      <.table_row_menu_button
+                        phx-click="show_permissions_editor"
+                        phx-value-role_uuid={role.uuid}
+                        icon="hero-key"
+                        label={gettext("Permissions")}
+                        variant="secondary"
+                      />
+                    <% end %>
+                    <%= if !role.is_system_role do %>
                       <.table_row_menu_divider />
                       <.table_row_menu_button
                         phx-click="request_delete_role"
@@ -287,16 +299,6 @@
                       <li class="px-3 py-2 text-xs text-base-content/50 italic select-none">
                         {gettext("Protected")}
                       </li>
-                    <% end %>
-                    <%= if @can_manage_permissions && !MapSet.member?(@uneditable_role_uuids, to_string(role.uuid)) do %>
-                      <.table_row_menu_divider />
-                      <.table_row_menu_button
-                        phx-click="show_permissions_editor"
-                        phx-value-role_uuid={role.uuid}
-                        icon="hero-key"
-                        label={gettext("Permissions")}
-                        variant="secondary"
-                      />
                     <% end %>
                   </.table_row_menu>
                 </.table_default_cell>

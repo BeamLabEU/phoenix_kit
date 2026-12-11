@@ -24,7 +24,11 @@ defmodule PhoenixKit.I18n do
       (`"et-EE"` or `"et"`, as configured; `"en-GB"`)
     * `:base` — the base language code (`"et"`, `"en"`)
     * `:hreflang` — the value for an `hreflang` attribute (`"et"`, `"en-GB"`)
-    * `:name`, `:native_name`, `:flag` — for display
+    * `:name`, `:native_name`, `:flag` — the language's full names and flag
+    * `:label`, `:native_label` — the names to show: without the region while
+      the language is the only enabled variant of its language ("English"),
+      with it beside a sibling ("English (United Kingdom)"); see
+      `PhoenixKit.Modules.Languages.display_name/2`
     * `:primary?` — the site's primary language
     * `:prefixless?` — served without a segment (the primary language, when
       the site serves it prefixless; always the case on a single-language
@@ -73,6 +77,8 @@ defmodule PhoenixKit.I18n do
           hreflang: String.t(),
           name: String.t(),
           native_name: String.t() | nil,
+          label: String.t(),
+          native_label: String.t(),
           flag: String.t() | nil,
           primary?: boolean(),
           prefixless?: boolean()
@@ -85,6 +91,8 @@ defmodule PhoenixKit.I18n do
           hreflang: String.t(),
           name: String.t(),
           native_name: String.t() | nil,
+          label: String.t(),
+          native_label: String.t(),
           flag: String.t() | nil,
           primary?: boolean(),
           current?: boolean(),
@@ -288,8 +296,8 @@ defmodule PhoenixKit.I18n do
 
   @doc """
   Everything a language switcher needs, without markup: one entry per served
-  language, `[%{code, locale, base, hreflang, name, native_name, flag, url,
-  current?, primary?}]`, in configured order.
+  language, `[%{code, locale, base, hreflang, name, native_name, label,
+  native_label, flag, url, current?, primary?}]`, in configured order.
 
   Options: the URL builder (see the moduledoc), `hide_current: true` to leave
   out the current language, `:current` to name the current language instead of
@@ -462,14 +470,19 @@ defmodule PhoenixKit.I18n do
     predefined = locale |> Languages.get_predefined_language() |> plain_map()
     primary? = segment == primary_segment
     base = DialectMapper.extract_base(locale)
+    name = (stored && stored.name) || predefined[:name] || locale
+    native_name = (stored && stored.native) || predefined[:native]
+    names = %{code: locale, name: name, native: native_name}
 
     %{
       code: segment,
       locale: locale,
       base: base,
       hreflang: if(String.contains?(segment, "-"), do: locale, else: segment),
-      name: (stored && stored.name) || predefined[:name] || locale,
-      native_name: (stored && stored.native) || predefined[:native],
+      name: name,
+      native_name: native_name,
+      label: Languages.display_name(names),
+      native_label: Languages.native_display_name(names),
       flag: (stored && stored.flag) || predefined[:flag],
       primary?: primary?,
       prefixless?: primary? and prefixless?

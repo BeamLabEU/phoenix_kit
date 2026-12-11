@@ -76,8 +76,8 @@ defmodule PhoenixKitWeb.Components.AccountMenu do
 
   @doc """
   The languages a menu offers: each enabled language with its `:label` (its
-  own name, without the region when it is the only dialect of its language
-  enabled), `:flag`, `:base`, `:active?`, `:handoff` and `:page_path`. Fewer
+  own name, `Languages.native_display_name/2`: without the region when it is
+  the only dialect of its language enabled), `:flag`, `:base`, `:active?`, `:handoff` and `:page_path`. Fewer
   than two means there is nothing to switch between, and the menus show no
   section.
 
@@ -119,8 +119,6 @@ defmodule PhoenixKitWeb.Components.AccountMenu do
       |> Enum.map(&describe/1)
       |> Enum.reject(&is_nil/1)
 
-    per_base = DialectMapper.group_dialects_by_base(languages)
-
     locale = current_locale || Gettext.get_locale(PhoenixKitWeb.Gettext)
     base = DialectMapper.extract_base(locale)
 
@@ -135,7 +133,7 @@ defmodule PhoenixKitWeb.Components.AccountMenu do
       target = Map.get(handoff, language.code)
 
       language
-      |> Map.put(:label, label(language, Map.get(per_base, language.base, 0)))
+      |> Map.put(:label, Languages.native_display_name(language))
       |> Map.put(:active?, language == active)
       |> Map.put(:handoff, target && target.kind)
       |> Map.put(
@@ -221,26 +219,6 @@ defmodule PhoenixKitWeb.Components.AccountMenu do
         native: Map.get(predefined, :native),
         flag: Map.get(predefined, :flag) || "🌐"
       }
-    end
-  end
-
-  # The language's own name. With one dialect of a language enabled the region
-  # adds nothing ("Deutsch", not "Deutsch (Deutschland)"); with two it tells
-  # them apart. A language with no known native name keeps its English one.
-  defp label(%{native: native} = language, dialects) when is_binary(native) and native != "" do
-    if dialects > 1, do: native, else: bare(native, language.name)
-  end
-
-  defp label(language, dialects) do
-    if dialects > 1,
-      do: language.name,
-      else: LanguageSwitcher.extract_base_language_name(language.name)
-  end
-
-  defp bare(native, name) do
-    case LanguageSwitcher.extract_base_language_name(native) do
-      "" -> LanguageSwitcher.extract_base_language_name(name)
-      short -> short
     end
   end
 

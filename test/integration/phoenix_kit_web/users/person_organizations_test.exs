@@ -141,18 +141,17 @@ defmodule PhoenixKitWeb.Users.PersonOrganizationsTest do
            ) == 1
   end
 
-  test "× asks once, then detaches", %{admin: admin, person: person} do
+  test "× detaches on its confirming click", %{admin: admin, person: person} do
     oak = F.organization(%{organization_name: "Oak Trading"})
     other_manager = F.person()
     F.manager(oak, other_manager)
     F.manager(oak, person)
     view = open_page(admin, person)
 
+    # A two-step button: the browser asks for the second click, the server
+    # hears only the confirming one.
+    assert has_element?(view, "#{@row}-remove-#{oak.uuid}[data-pk-two-step]")
     view |> element("#{@row}-remove-#{oak.uuid}") |> render_click()
-    assert has_element?(view, "#{@row}-org-#{oak.uuid}", "Remove from Oak Trading?")
-    assert links(person) != []
-
-    view |> element("#{@row}-detach-#{oak.uuid}") |> render_click()
 
     assert links(person) == []
     refute has_element?(view, "#{@row}-org-#{oak.uuid}")
@@ -165,7 +164,6 @@ defmodule PhoenixKitWeb.Users.PersonOrganizationsTest do
     view = open_page(admin, person)
 
     view |> element("#{@row}-remove-#{oak.uuid}") |> render_click()
-    view |> element("#{@row}-detach-#{oak.uuid}") |> render_click()
 
     assert has_element?(view, "#{@row}-org-#{oak.uuid}", "would have no manager")
     assert Repo.get_by(OrganizationManager, organization_uuid: oak.uuid, user_uuid: person.uuid)
@@ -181,7 +179,6 @@ defmodule PhoenixKitWeb.Users.PersonOrganizationsTest do
     view = open_page(admin, person)
 
     view |> element("#{@row}-remove-#{own.uuid}") |> render_click()
-    view |> element("#{@row}-detach-#{own.uuid}") |> render_click()
 
     assert reload(person).organization_uuid == nil
   end

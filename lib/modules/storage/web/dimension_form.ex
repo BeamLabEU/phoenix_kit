@@ -15,6 +15,7 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.DimensionForm do
   alias PhoenixKitWeb.Actor
   alias PhoenixKitWeb.Components.Core.Input
   alias PhoenixKitWeb.Live.Modules.Storage.RenditionsComponent
+  alias PhoenixKitWeb.PageHeading
 
   def mount(params, _session, socket) do
     dimension_uuid = params["id"]
@@ -158,7 +159,7 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.DimensionForm do
     socket
     |> assign(:changeset, changeset)
     |> assign(:dimension_type, dimension_type)
-    |> assign(:page_title, gettext("Edit rendition"))
+    |> PageHeading.assign_edit(dimension.name)
     |> assign(:form_action, gettext("Update rendition"))
     |> assign_format_fields(changeset)
   end

@@ -42,6 +42,8 @@ defmodule PhoenixKitWeb.Components.LayoutWrapperHostAssignsTest do
                       :phoenix_kit_current_scope,
                       :phoenix_kit_current_user,
                       :page_title,
+                      :page_heading,
+                      :page_heading_path,
                       :page_subtitle,
                       :page_section,
                       :page_section_path,

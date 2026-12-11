@@ -243,22 +243,16 @@ defmodule PhoenixKitWeb.OAuth.Language do
     end
   end
 
-  # The names the languages call themselves.
+  # The names the languages call themselves, without the region while a
+  # language is the only enabled variant of its language.
   defp names do
     Map.new(Languages.get_enabled_languages(), fn language ->
-      {language.code, language.native || native(language.code) || language.name}
+      {language.code, Languages.native_display_name(language)}
     end)
   rescue
     _ -> %{}
   catch
     :exit, _ -> %{}
-  end
-
-  defp native(code) do
-    case Languages.get_predefined_language(code) do
-      %{native: native} -> native
-      _ -> nil
-    end
   end
 
   defp href(path, query, code) do

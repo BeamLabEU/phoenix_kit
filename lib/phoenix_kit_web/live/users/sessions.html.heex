@@ -335,17 +335,18 @@
           label={gettext("Session actions")}
         >
           <.table_row_menu_button
-            phx-click="show_revoke_session"
-            phx-value-token_uuid={session.token_uuid}
-            icon="hero-x-mark"
-            label={gettext("Revoke")}
-            variant="error"
-          />
-          <.table_row_menu_button
             phx-click="show_revoke_user_sessions"
             phx-value-user_uuid={session.user_uuid}
             icon="hero-exclamation-triangle"
             label={gettext("Revoke all")}
+            variant="error"
+          />
+          <.table_row_menu_divider />
+          <.table_row_menu_button
+            phx-click="show_revoke_session"
+            phx-value-token_uuid={session.token_uuid}
+            icon="hero-x-mark"
+            label={gettext("Revoke")}
             variant="warning"
           />
         </.table_row_menu>
@@ -452,17 +453,18 @@
                   label={gettext("Session actions")}
                 >
                   <.table_row_menu_button
-                    phx-click="show_revoke_session"
-                    phx-value-token_uuid={session.token_uuid}
-                    icon="hero-x-mark"
-                    label={gettext("Revoke")}
-                    variant="error"
-                  />
-                  <.table_row_menu_button
                     phx-click="show_revoke_user_sessions"
                     phx-value-user_uuid={session.user_uuid}
                     icon="hero-exclamation-triangle"
                     label={gettext("Revoke all")}
+                    variant="error"
+                  />
+                  <.table_row_menu_divider />
+                  <.table_row_menu_button
+                    phx-click="show_revoke_session"
+                    phx-value-token_uuid={session.token_uuid}
+                    icon="hero-x-mark"
+                    label={gettext("Revoke")}
                     variant="warning"
                   />
                 </.table_row_menu>

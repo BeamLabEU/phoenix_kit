@@ -396,10 +396,10 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.LibrariesComponent do
                 )
               }
             />
-            <button type="submit" class="btn btn-sm btn-primary">{gettext("Create")}</button>
             <button type="button" class="btn btn-sm btn-ghost" phx-click="cancel" phx-target={@myself}>
               {gettext("Cancel")}
             </button>
+            <button type="submit" class="btn btn-sm btn-primary">{gettext("Create")}</button>
           </form>
 
           <div class="overflow-x-auto">

@@ -82,11 +82,11 @@
             <% end %>
 
             <div class="modal-action">
+              <button type="button" phx-click="hide_role_management" class="btn btn-ghost">
+                {gettext("Cancel")}
+              </button>
               <button type="submit" class="btn btn-primary">
                 {gettext("Update Roles")}
-              </button>
-              <button type="button" phx-click="hide_role_management" class="btn btn-outline">
-                {gettext("Cancel")}
               </button>
             </div>
           </form>

@@ -36,7 +36,7 @@ test.after(() => {
 // the opt-in overflow menu of `<.nav_tabs>`, admin until a page outside the admin area opts in; `Turnstile`, the
 // Cloudflare bot check of the sign-up, magic-link, confirmation and password-reset forms; `PkFitHeight`, the
 // max-height of an overlay, and `PkResizable`, the grips of `<.resizable_modal>`, both generic primitives any page
-// can use). A hook
+// can use; `PkDateTimeInput`, `<.datetime_input>` / `<.time_input>`, a form primitive). A hook
 // that is neither listed as public nor as admin has been lost; one that is
 // listed twice has been classified twice.
 const PUBLIC = `LibraryLoadNotice CookieConsent FlashAutoDismiss TimezoneOffset TimezoneDetector
@@ -45,14 +45,15 @@ const PUBLIC = `LibraryLoadNotice CookieConsent FlashAutoDismiss TimezoneOffset 
   MaintenanceCountdown PkShiftEnter PkUrlMirror PhoenixKitUrlState PkCheckboxIndeterminate PkDateInput
   PkChartCrosshair ViewportPopover Leaf FrescoViewer FrescoCanvas TesseraLayer EtcherLayer
   MentionInput UploadStats UploadGuard PkUploadEdit FormDraft AudioRecorder PasskeySignIn PasskeyRegister Turnstile PkFitHeight
-  PkResizable MagicLinkWait`.split(/\s+/);
+  PkResizable MagicLinkWait PkDateTimeInput`.split(/\s+/);
 
 const ADMIN = `SortableGrid MediaImageZoom MarkdownEditor InstantViewer ViewerKeydown ViewerPaneFit
   MediaViewerDialog PkHashHighlight BulkSelectScope TableLocalSearch AdminSidebarScroll PkDialogDraft
   AnnotationBurn EtcherTooltipActions AnnotationComposerPosition ListFilter TreePickerSearch CrumbSwitcher
   TableFit TableCardView RowMenu RowMenuAuto EmailCharts IntegrationPickerSearch MediaDragDrop EtcherReset
   ViewerSwipe ViewerGallery ViewerHiresLoading UploadResume UploadManager FolderDropUpload RemovalModal StackMemory StackExpand
-  WaveformPlayer SearchPicker ContextMenu AvatarCrop ImageEditor NavTabsOverflow PkPush`.split(/\s+/);
+  WaveformPlayer SearchPicker ContextMenu AvatarCrop ImageEditor NavTabsOverflow PkPush
+  PkNotificationsCount`.split(/\s+/);
 
 const ADMIN_FILE = path.join(ASSETS, "phoenix_kit_admin.js");
 const PUBLIC_FILE = path.join(ASSETS, "phoenix_kit.js");
@@ -78,9 +79,9 @@ const plain = (v) => JSON.parse(JSON.stringify(v));
 
 // ── The inventory ──────────────────────────────────────────────────────────
 
-test("the two lists are disjoint and together are the 82 hooks the bundle has", () => {
-  assert.equal(PUBLIC.length, 43);
-  assert.equal(ADMIN.length, 42);
+test("the two lists are disjoint and together are the 87 hooks the bundles have", () => {
+  assert.equal(PUBLIC.length, 44);
+  assert.equal(ADMIN.length, 43);
   assert.deepEqual(PUBLIC.filter((n) => ADMIN.includes(n)), []);
 });
 
@@ -275,7 +276,34 @@ test("a size budget keeps the public file public", () => {
   // -> 430 (MagicLinkWait, ~0.6 KB with its notes: the magic-link sign-in
   // page reloads once on reconnect to pick up a session set while it was
   // away; a public page. 430 KiB = 440 320 B leaves ~0.9 KB).
-  assert.ok(publicBytes < 430 * 1024, "phoenix_kit.js is " + publicBytes + " bytes");
+  // -> 431 (`data-pk-menu-button`, ~0.6 KB: Enter or Space on the admin
+  // account menu's focus-based trigger moves into the menu, the way to Theme
+  // and Notifications on phones. 431 KiB = 441 344 B leaves ~0.8 KB).
+  // -> 436 (`data-pk-animate-close`, ~4.9 KB with its notes: core's accordion
+  // and any `<details class="collapse">` that opts in shrinks shut instead of
+  // snapping, which daisyUI does not animate; accordions render on public
+  // pages. 436 KiB = 446 464 B leaves ~1.1 KB).
+  // -> 446 (in-app confirmations, ~9.6 KB with their notes: every `data-confirm`
+  // asks in the kit's own dialog instead of the browser's box, a window capture
+  // listener ahead of LiveView and phoenix_html, and the two-step button
+  // `data-pk-two-step` of `<.confirm_button>`; both render on public pages.
+  // 455 003 B, so 446 KiB = 456 704 B leaves ~1.7 KB).
+  // -> 450 (review fixes to those, ~3.8 KB with their notes: a middle or
+  // Ctrl/Meta/Shift click on a data-confirm link opens a new tab after
+  // confirm, a data-confirm wrapper replays on the button clicked, a patch
+  // that changes the action under the dialog cancels it, focus returns past
+  // a trigger a patch hid, the two-step armed state survives a patch, and a
+  // patch re-opening an accordion mid-close wins. 458 768 B, so 450 KiB =
+  // 460 800 B leaves ~2.0 KB).
+  // -> 470 (PkDateTimeInput, ~20.7 KB with its notes: the hook behind
+  // `<.datetime_input>` / `<.time_input>`, form primitives any page can render
+  // (a public booking form, a controller page): the clock parser, the
+  // site-zone/browser-zone arithmetic of the notice, the list of times and
+  // the live clock. 479 462 B, so 470 KiB = 481 280 B leaves ~1.8 KB).
+  // -> 472 (accordions animate opening too, not only closing, ~2.2 KB with
+  // its notes: Firefox and Safari snapped them open; `<.accordion>` renders on
+  // any page. 481 669 B, so 472 KiB = 483 328 B leaves ~1.6 KB).
+  assert.ok(publicBytes < 472 * 1024, "phoenix_kit.js is " + publicBytes + " bytes");
   assert.ok(adminBytes > publicBytes / 2, "the admin file is where the weight went");
 });
 

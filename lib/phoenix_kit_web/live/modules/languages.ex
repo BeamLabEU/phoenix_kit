@@ -75,6 +75,7 @@ defmodule PhoenixKitWeb.Live.Modules.Languages do
       |> assign(:switcher_show_native_names, false)
       # Site-wide URL behavior — primary-language locale-segment toggle.
       |> assign(:default_language_no_prefix, Languages.default_language_no_prefix?())
+      |> assign(:always_show_region, Languages.always_show_region?())
       |> assign_primary_language()
 
     {:ok, socket}
@@ -84,7 +85,7 @@ defmodule PhoenixKitWeb.Live.Modules.Languages do
     {:noreply, socket}
   end
 
-  @configuration_events ~w(toggle_language_availability set_default reorder_languages toggle_default_language_no_prefix)
+  @configuration_events ~w(toggle_language_availability set_default reorder_languages toggle_default_language_no_prefix toggle_always_show_region)
 
   def handle_event(event, params, socket) do
     # An already-open page can outlive another admin turning the switch off.
@@ -112,6 +113,17 @@ defmodule PhoenixKitWeb.Live.Modules.Languages do
 
       {:error, _changeset} ->
         {:noreply, put_flash(socket, :error, gettext("Failed to update URL behavior setting"))}
+    end
+  end
+
+  defp handle_language_event("toggle_always_show_region", _params, socket) do
+    case Languages.set_always_show_region(!socket.assigns.always_show_region) do
+      {:ok, _} ->
+        {:noreply, reload_display_languages(socket)}
+
+      {:error, _changeset} ->
+        {:noreply,
+         put_flash(socket, :error, gettext("Failed to update the language name setting"))}
     end
   end
 
@@ -189,7 +201,9 @@ defmodule PhoenixKitWeb.Live.Modules.Languages do
           |> reload_display_languages()
           |> put_flash(
             :info,
-            gettext("%{language} set as default language", language: language.name)
+            gettext("%{language} set as default language",
+              language: Languages.display_name(language)
+            )
           )
 
         {:noreply, socket}
@@ -271,7 +285,7 @@ defmodule PhoenixKitWeb.Live.Modules.Languages do
 
     options =
       if Languages.enabled?() do
-        Enum.map(Languages.get_enabled_languages(), &{&1.name, &1.code})
+        Enum.map(Languages.get_enabled_languages(), &{Languages.display_name(&1), &1.code})
       else
         Languages.get_available_languages()
         |> Enum.map(&{&1.name, &1.code})
@@ -305,6 +319,7 @@ defmodule PhoenixKitWeb.Live.Modules.Languages do
     socket
     |> assign(:ml_enabled, enabled)
     |> assign(:default_language_no_prefix, Languages.default_language_no_prefix?())
+    |> assign(:always_show_region, Languages.always_show_region?())
     |> assign_primary_language()
     |> assign(:languages, display_languages)
     |> assign(:grouped_languages, grouped_languages)

@@ -72,9 +72,6 @@
               phx-debounce="300"
             >{@folder_description_text}</textarea>
             <div class="flex items-center justify-center gap-1 mt-1">
-              <button type="submit" class="btn btn-xs btn-primary">
-                {gettext("Save")}
-              </button>
               <button
                 type="button"
                 phx-click="cancel_edit_folder_description"
@@ -82,6 +79,9 @@
                 class="btn btn-xs btn-ghost"
               >
                 {gettext("Cancel")}
+              </button>
+              <button type="submit" class="btn btn-xs btn-primary">
+                {gettext("Save")}
               </button>
             </div>
           </form>

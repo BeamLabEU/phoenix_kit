@@ -1008,11 +1008,11 @@
 
                   <%!-- Modal Actions --%>
                   <div class="modal-action">
+                    <button type="button" class="btn btn-ghost" phx-click="hide_field_form">
+                      {gettext("Cancel")}
+                    </button>
                     <button type="submit" class="btn btn-primary">
                       {if @editing_field, do: gettext("Update Field"), else: gettext("Add Field")}
-                    </button>
-                    <button type="button" class="btn" phx-click="hide_field_form">
-                      {gettext("Cancel")}
                     </button>
                   </div>
                 </.form>

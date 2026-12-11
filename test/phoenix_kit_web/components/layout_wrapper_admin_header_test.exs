@@ -121,7 +121,8 @@ defmodule PhoenixKitWeb.Components.LayoutWrapperAdminHeaderTest do
     # The LAST crumb survives below sm (trail truncates from the left);
     # earlier crumbs collapse with the rest of the prefix.
     assert html =~ "items-center gap-1.5 min-w-0 flex"
-    assert html =~ "hidden sm:flex shrink-0"
+    assert html =~ "hidden sm:flex max-w-48"
+    refute html =~ "hidden sm:flex shrink-0"
     # Order: section before crumbs before title — checked inside the top
     # bar's breadcrumb (anchored past "Admin Panel"; the drawer markup
     # earlier in the document also mentions the page title).
@@ -362,6 +363,62 @@ defmodule PhoenixKitWeb.Components.LayoutWrapperAdminHeaderTest do
 
     assert operator =~ ~s(id="pk-admin-sidebar")
     assert operator =~ "Admin Panel"
+  end
+
+  describe "on phones the theme moves from the header into the account menu" do
+    # Below `sm` the header's room goes to the breadcrumb trail. Desktop keeps
+    # the header switcher; the menu entry is `sm:hidden`.
+    test "the header switcher is hidden below sm" do
+      doc = owner_scope() |> admin_shell() |> LazyHTML.from_fragment()
+
+      [wrapper] =
+        doc
+        |> LazyHTML.query("div:has(> div[data-theme-dropdown] > details#admin-theme-dropdown)")
+        |> LazyHTML.attribute("class")
+
+      assert "max-sm:hidden" in String.split(wrapper)
+    end
+
+    test "the account menu carries a Theme entry, shown only below sm" do
+      doc = owner_scope() |> admin_shell() |> LazyHTML.from_fragment()
+
+      entry =
+        LazyHTML.query(doc, "#pk-admin-account-menu > li:has(> details#pk-admin-menu-theme)")
+
+      assert LazyHTML.attribute(entry, "class") == ["sm:hidden"]
+
+      # The same choices as the header switcher.
+      header =
+        doc
+        |> LazyHTML.query(~s(#admin-theme-dropdown button[data-phx-theme]))
+        |> LazyHTML.attribute("data-phx-theme")
+
+      menu =
+        doc
+        |> LazyHTML.query(~s(#pk-admin-menu-theme button[data-phx-theme]))
+        |> LazyHTML.attribute("data-phx-theme")
+
+      assert menu != []
+      assert menu == header
+    end
+  end
+
+  describe "the account menu's trigger" do
+    # On phones it is the only way to Theme and Notifications. A focus-based
+    # daisyUI dropdown: a tap focuses the trigger (a <div>, since Safari does
+    # not focus a tapped <button>) and the menu shows; Enter or Space moves
+    # into the menu (`data-pk-menu-button`, phoenix_kit.js).
+    test "is a focusable button that Enter and Space open" do
+      doc = owner_scope() |> admin_shell() |> LazyHTML.from_fragment()
+
+      trigger =
+        LazyHTML.query(doc, ".dropdown:has(> #pk-admin-account-menu) > [data-pk-menu-button]")
+
+      assert LazyHTML.attribute(trigger, "role") == ["button"]
+      assert LazyHTML.attribute(trigger, "tabindex") == ["0"]
+      assert LazyHTML.attribute(trigger, "aria-haspopup") == ["menu"]
+      assert LazyHTML.attribute(trigger, "aria-controls") == ["pk-admin-account-menu"]
+    end
   end
 
   describe "the sidebar compact toggle" do

@@ -837,6 +837,7 @@
         </div>
 
         <div class="modal-action">
+          <button class="btn btn-ghost" phx-click="close_preview">{gettext("Close")}</button>
           <.link
             href={Routes.path("/sitemap.xml", locale: :none)}
             target="_blank"
@@ -846,7 +847,6 @@
               "Open in Browser"
             )}
           </.link>
-          <button class="btn" phx-click="close_preview">{gettext("Close")}</button>
         </div>
       </div>
       <div class="modal-backdrop" phx-click="close_preview"></div>

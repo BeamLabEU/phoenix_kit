@@ -20,6 +20,7 @@ defmodule PhoenixKitWeb.OAuth.LanguageTest do
 
   alias PhoenixKit.API.KeyTestSupport
   alias PhoenixKit.API.OAuth.Grants
+  alias PhoenixKit.Modules.Languages
   alias PhoenixKit.Settings
   alias PhoenixKit.Test.Repo
   alias PhoenixKit.Users.Auth
@@ -65,6 +66,26 @@ defmodule PhoenixKitWeb.OAuth.LanguageTest do
       ])
 
     KeyTestSupport.put_setting("languages_enabled", "true")
+
+    KeyTestSupport.write_setting(fn ->
+      Settings.update_json_setting("languages_config", %{"languages" => languages})
+    end)
+  end
+
+  # The languages as an admin enables them: the predefined names, no native one stored.
+  defp configure_predefined(codes) do
+    languages =
+      codes
+      |> Enum.with_index()
+      |> Enum.map(fn {code, index} ->
+        %{
+          "code" => code,
+          "name" => Languages.get_predefined_language(code).name,
+          "is_default" => index == 0,
+          "is_enabled" => true,
+          "position" => index
+        }
+      end)
 
     KeyTestSupport.write_setting(fn ->
       Settings.update_json_setting("languages_config", %{"languages" => languages})
@@ -300,6 +321,28 @@ defmodule PhoenixKitWeb.OAuth.LanguageTest do
   end
 
   describe "the switcher" do
+    test "a sole variant is named without its region, two variants keep theirs", %{
+      user: user,
+      client: client,
+      challenge: challenge
+    } do
+      id = request_id(client, challenge)
+
+      name = fn code ->
+        page = consent(browser(user), id, "lang=et")
+        [text] = doc(page) |> Floki.find("#language-#{code}") |> Enum.map(&Floki.text/1)
+        String.trim(text)
+      end
+
+      configure_predefined(~w(et en-US))
+      assert name.("en-US") == "English"
+      assert name.("et") == "Eesti"
+
+      configure_predefined(~w(et en-US en-GB))
+      assert name.("en-US") == "English (US)"
+      assert name.("en-GB") == "English (UK)"
+    end
+
     test "the consent page links every enabled language, the current one is marked", %{
       user: user,
       client: client,

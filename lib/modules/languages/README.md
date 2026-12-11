@@ -176,6 +176,26 @@ lang.countries  #=> ["Australia", "Canada", "United States", ...]
 
 See `PhoenixKit.Modules.Languages.Language` for the full struct definition.
 
+## Display Names
+
+Show an enabled language with `Languages.display_name/2` (English name) or
+`Languages.native_display_name/2` (its own name), never `lang.name` /
+`lang.native`. While a language is the only enabled variant of its language the
+region is dropped ("English", "Deutsch"); with two variants enabled (en-US and
+en-GB) both keep it ("English (United States)", "English (UK)"). A code with no
+region ("fr", "ja") keeps its name. The setting `languages_always_show_region`
+(Settings → Languages, "Always show the language region", default off;
+`always_show_region?/0`) keeps every region. Variants are counted among the
+enabled languages (cached settings reads, no query); `alongside:` adds a list's
+own languages to the count. `PhoenixKit.I18n` maps carry the results as
+`:label` / `:native_label`. The list of every available language on the
+Languages page keeps full names: there they tell the variants apart.
+
+```elixir
+Languages.display_name("en-US")         #=> "English"  (en-GB not enabled)
+Languages.native_display_name("de-AT")  #=> "Deutsch (Österreich)"  (de-DE enabled too)
+```
+
 ## Continent Grouping
 
 When more than 7 languages are enabled, the language switcher automatically shows a two-step interface:

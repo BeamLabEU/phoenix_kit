@@ -9,6 +9,10 @@ defmodule PhoenixKitWeb.Live.NotificationsBell do
   `{:notification_dismissed, _}` / `{:notifications_bulk_updated, _}`,
   refreshing the badge count and dropdown contents on each event.
 
+  On phones the layout hides it (when the recipient can open the inbox) and
+  shows its count on the account avatar and in the account menu instead; see
+  `push_count/2`.
+
   Not routable on its own — mount expects `user_uuid` in the nested session.
   """
   use Phoenix.LiveView, layout: false
@@ -47,6 +51,11 @@ defmodule PhoenixKitWeb.Live.NotificationsBell do
      # — the bell is a nested LiveView with no scope of its own. Fails CLOSED so
      # an embedding that doesn't thread it never offers a rejecting link.
      |> assign(:can_open_inbox, session["can_open_inbox"] == true)
+     # Below `sm` the admin header shows the count on the account avatar and
+     # in the account menu instead (`LayoutWrapper`). On the root, not only on
+     # the container: Phoenix 1.8 hosts give `[data-phx-session]` containers
+     # `display: contents` in unlayered CSS, which beats a utility class there.
+     |> assign(:hide_on_phones, session["hide_on_phones"] == true)
      |> refresh()}
   end
 
@@ -118,7 +127,10 @@ defmodule PhoenixKitWeb.Live.NotificationsBell do
 
   def render(assigns) do
     ~H"""
-    <div class="dropdown dropdown-end">
+    <div
+      class={["dropdown dropdown-end", @hide_on_phones && "max-sm:hidden"]}
+      data-pk-notifications-unread={@unread_count}
+    >
       <label tabindex="0" class="btn btn-ghost btn-circle" title={gettext("Notifications")}>
         <div class="indicator">
           <.icon name="hero-bell" class="w-5 h-5" />
@@ -217,11 +229,27 @@ defmodule PhoenixKitWeb.Live.NotificationsBell do
 
   defp refresh(socket) do
     user_uuid = socket.assigns.user_uuid
+    unread_count = Notifications.count_unread(user_uuid)
 
     socket
-    |> assign(:unread_count, Notifications.count_unread(user_uuid))
+    |> push_count(unread_count)
+    |> assign(:unread_count, unread_count)
     |> assign(:recent, Notifications.recent_for_user(user_uuid, 10))
     |> assign(:default_link, default_link(socket.assigns[:locale]))
+  end
+
+  # The count also shows outside this view: on phones the layout hides the bell
+  # and shows the count on the account avatar and in the account menu. Those
+  # elements belong to the page's LiveView, so they follow this view through the
+  # `PkNotificationsCount` hook: it reads `data-pk-notifications-unread` when it
+  # mounts (after a navigation, say) and this event (`phx:pk-notifications-count`
+  # on `window`) whenever the count changes.
+  defp push_count(socket, count) do
+    if connected?(socket) and socket.assigns[:unread_count] != count do
+      push_event(socket, "pk-notifications-count", %{count: count})
+    else
+      socket
+    end
   end
 
   # Catch-all destination for notifications without a link of their own, from

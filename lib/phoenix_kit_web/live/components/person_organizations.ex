@@ -1,7 +1,7 @@
 defmodule PhoenixKitWeb.Live.Components.PersonOrganizations do
   @moduledoc """
   A person's companies on the admin's user page, changed in place: each one a
-  chip (× detaches, after a one-click confirm), "+ Add" opens a search that
+  chip (× detaches on a second click, `<.confirm_button>`), "+ Add" opens a search that
   attaches on Enter, and a name nobody has yet creates the company and makes
   the person its manager. Built on `PhoenixKit.Users.PersonOrganizations`,
   which goes through the core functions that check the actor.
@@ -85,10 +85,6 @@ defmodule PhoenixKitWeb.Live.Components.PersonOrganizations do
 
   def handle_event("create", _params, socket), do: create(socket, socket.assigns.term)
 
-  def handle_event("confirm_detach", %{"uuid" => uuid}, socket) do
-    {:noreply, assign(socket, confirming: uuid, last_manager: nil)}
-  end
-
   def handle_event("cancel_detach", _params, socket) do
     {:noreply, assign(socket, confirming: nil, last_manager: nil)}
   end
@@ -104,7 +100,7 @@ defmodule PhoenixKitWeb.Live.Components.PersonOrganizations do
          |> changed(gettext("Removed from %{name}.", name: entry_name(socket, uuid)))}
 
       {:error, :cannot_remove_last_active_manager} ->
-        {:noreply, assign(socket, last_manager: uuid)}
+        {:noreply, assign(socket, confirming: uuid, last_manager: uuid)}
 
       {:error, reason} ->
         {:noreply, socket |> assign(confirming: nil) |> put_flash(:error, error_text(reason))}
@@ -250,6 +246,14 @@ defmodule PhoenixKitWeb.Live.Components.PersonOrganizations do
                 </span>
                 <button
                   type="button"
+                  phx-click="cancel_detach"
+                  phx-target={@myself}
+                  class="btn btn-ghost btn-xs"
+                >
+                  {gettext("Cancel")}
+                </button>
+                <button
+                  type="button"
                   id={"#{@id}-detach-anyway-#{uuid}"}
                   phx-click="detach"
                   phx-value-uuid={uuid}
@@ -258,36 +262,6 @@ defmodule PhoenixKitWeb.Live.Components.PersonOrganizations do
                   class="btn btn-error btn-xs"
                 >
                   {gettext("Remove anyway")}
-                </button>
-                <button
-                  type="button"
-                  phx-click="cancel_detach"
-                  phx-target={@myself}
-                  class="btn btn-ghost btn-xs"
-                >
-                  {gettext("Cancel")}
-                </button>
-              <% @confirming == uuid -> %>
-                <span>
-                  {gettext("Remove from %{name}?", name: PersonOrganizations.name(entry.organization))}
-                </span>
-                <button
-                  type="button"
-                  id={"#{@id}-detach-#{uuid}"}
-                  phx-click="detach"
-                  phx-value-uuid={uuid}
-                  phx-target={@myself}
-                  class="btn btn-error btn-xs"
-                >
-                  {gettext("Remove")}
-                </button>
-                <button
-                  type="button"
-                  phx-click="cancel_detach"
-                  phx-target={@myself}
-                  class="btn btn-ghost btn-xs"
-                >
-                  {gettext("Cancel")}
                 </button>
               <% true -> %>
                 <.pk_link
@@ -302,20 +276,20 @@ defmodule PhoenixKitWeb.Live.Components.PersonOrganizations do
                 >
                   · {part}
                 </span>
-                <button
+                <.confirm_button
                   :if={@can_edit}
-                  type="button"
                   id={"#{@id}-remove-#{uuid}"}
-                  phx-click="confirm_detach"
+                  phx-click="detach"
                   phx-value-uuid={uuid}
                   phx-target={@myself}
-                  class="ml-0.5 rounded-full p-0.5 opacity-60 hover:opacity-100 hover:bg-base-200"
-                  aria-label={
+                  icon="hero-x-mark"
+                  icon_only
+                  label={
                     gettext("Remove from %{name}", name: PersonOrganizations.name(entry.organization))
                   }
-                >
-                  <.icon name="hero-x-mark" class="w-3 h-3" />
-                </button>
+                  size="xs"
+                  class="btn-circle ml-0.5 h-5 min-h-0 w-5"
+                />
             <% end %>
           </span>
         <% end %>
