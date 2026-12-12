@@ -50,7 +50,7 @@ defmodule PhoenixKitWeb.Live.Notifications.Settings do
      |> assign(:page_title, gettext("My Settings"))
      |> assign(:project_title, Settings.get_project_title())
      |> assign(:url_path, Routes.path("/admin/notifications/settings"))
-     |> assign(:types, Types.shown())
+     |> assign(:types, Types.shown(socket.assigns[:phoenix_kit_current_scope]))
      |> assign(:channels, Channels.shown())
      |> assign(:modal, nil)
      |> assign(:saved_at, nil)
@@ -66,10 +66,11 @@ defmodule PhoenixKitWeb.Live.Notifications.Settings do
   def handle_event(event, params, socket) when event in ["form_changed", "save"] do
     user = socket.assigns.user
     params = only_target(params)
+    keys = Types.pref_keys(socket.assigns.types)
 
     with {:ok, user} <-
-           save_in_app(user, params["notification_prefs"] || %{}, socket.assigns.prefs),
-         {:ok, user} <- save_channel_types(user, params["notification_channel"] || %{}) do
+           save_in_app(user, params["notification_prefs"] || %{}, keys),
+         {:ok, user} <- save_channel_types(user, params["notification_channel"] || %{}, keys) do
       {:noreply,
        socket
        |> assign_user(user)
@@ -100,7 +101,7 @@ defmodule PhoenixKitWeb.Live.Notifications.Settings do
       |> Enum.reduce_while({:ok, user}, fn {channel_key, leaf_map}, {:ok, u} ->
         cadences =
           leaf_map
-          |> known_type_params()
+          |> known_type_params(Types.pref_keys(socket.assigns.types))
           |> Map.new(fn {leaf, c} -> {leaf, sanitize_cadence(c)} end)
 
         case ChannelConfig.update(u, channel_key, fn config ->
@@ -144,9 +145,9 @@ defmodule PhoenixKitWeb.Live.Notifications.Settings do
   # Only the keys posted, merged over what is stored now (`Prefs.merge/2`
   # reads the user's current preferences): a key this page did not post is
   # never written from its own, possibly older, copy.
-  defp save_in_app(user, raw, _stored) do
+  defp save_in_app(user, raw, keys) do
     prefs =
-      for key <- Types.all_pref_keys(),
+      for key <- keys,
           value = Map.get(raw, key),
           value in ["true", "false"],
           into: %{},
@@ -155,14 +156,14 @@ defmodule PhoenixKitWeb.Live.Notifications.Settings do
     if prefs == %{}, do: {:ok, user}, else: Prefs.merge(Auth.get_user(user.uuid) || user, prefs)
   end
 
-  defp save_channel_types(user, channel_params) do
+  defp save_channel_types(user, channel_params, keys) do
     channel_params
     |> known_channel_params(Channels.keys())
     |> Enum.reduce_while({:ok, user}, fn {channel_key, cfg}, {:ok, acc_user} ->
       new_types =
         case is_map(cfg) && cfg["types"] do
           %{} = types ->
-            types |> known_type_params() |> Map.new(fn {k, v} -> {k, v == "true"} end)
+            types |> known_type_params(keys) |> Map.new(fn {k, v} -> {k, v == "true"} end)
 
           _ ->
             %{}
@@ -187,10 +188,9 @@ defmodule PhoenixKitWeb.Live.Notifications.Settings do
 
   defp known_channel_params(_params, _allowed), do: %{}
 
-  defp known_type_params(params) when is_map(params),
-    do: Map.take(params, Types.all_pref_keys())
+  defp known_type_params(params, keys) when is_map(params), do: Map.take(params, keys)
 
-  defp known_type_params(_params), do: %{}
+  defp known_type_params(_params, _keys), do: %{}
 
   # Cadence is set per delivery MODE: the synthetic in-app inbox plus every
   # registered channel (mirrors `aggregate_body/1`'s `@modes`).

@@ -48,6 +48,10 @@ defmodule PhoenixKit.Notifications.Types do
   only — no quoted comment, which may have been written when they still
   could (codex, 2026-11-19). Without one, a notification goes out whole.
 
+  `preference_permission` (optional, on a base type) limits its personal
+  settings to people with that permission. The type stays registered and
+  keeps its saved preferences. The sender still decides who receives it.
+
   `example` (optional, on a type and on each sub-type) is one concrete case
   the line covers, shown under its description on the settings page, so a
   reader can tell which line sent a given notification ("Fit the doors" is
@@ -69,6 +73,8 @@ defmodule PhoenixKit.Notifications.Types do
   require Logger
 
   alias PhoenixKit.ModuleRegistry
+  alias PhoenixKit.Users.Auth.Scope
+  alias PhoenixKit.Users.Auth.User
 
   @type sub_type :: %{
           optional(:example) => String.t(),
@@ -81,6 +87,7 @@ defmodule PhoenixKit.Notifications.Types do
 
   @type t :: %{
           optional(:example) => String.t(),
+          optional(:preference_permission) => String.t(),
           optional(:visible) => {module(), atom()},
           key: String.t(),
           label: String.t(),
@@ -96,7 +103,7 @@ defmodule PhoenixKit.Notifications.Types do
   Every registered module counts, enabled or not: this list decides which
   preference an action belongs to and which keys a save may write, and a
   disabled module's stored preferences must survive it. For what a person is
-  shown, use `shown/0`.
+  shown, use `shown/1`.
   """
   @spec list() :: [t()]
   def list, do: build(ModuleRegistry.all_modules())
@@ -107,6 +114,19 @@ defmodule PhoenixKit.Notifications.Types do
   """
   @spec shown() :: [t()]
   def shown, do: build(ModuleRegistry.enabled_modules())
+
+  @doc "Personal preferences for a component that only has the user."
+  @spec shown_for_user(User.t()) :: [t()]
+  def shown_for_user(user), do: shown(Scope.for_user(user))
+
+  @doc "Enabled preference types for an account scope. Without a scope, only unrestricted types appear."
+  @spec shown(struct() | nil) :: [t()]
+  def shown(scope) do
+    Enum.filter(shown(), fn
+      %{preference_permission: key} -> Scope.has_module_access?(scope, key)
+      _ -> true
+    end)
+  end
 
   defp build(modules) do
     core = normalize_all(core_types())
@@ -186,8 +206,12 @@ defmodule PhoenixKit.Notifications.Types do
   stable order. Used to sanitize saves and to build the pause-all set.
   """
   @spec all_pref_keys() :: [String.t()]
-  def all_pref_keys do
-    list()
+  def all_pref_keys, do: pref_keys(list())
+
+  @doc "Preference keys of the given types, including their sub-types."
+  @spec pref_keys([t()]) :: [String.t()]
+  def pref_keys(types) do
+    types
     |> Enum.flat_map(fn t -> [t.key | Enum.map(t.sub_types, & &1.key)] end)
     |> Enum.uniq()
   end
@@ -398,6 +422,7 @@ defmodule PhoenixKit.Notifications.Types do
       # so it owns no activity action.
       %{
         key: "integrations",
+        preference_permission: "integrations_system",
         label: gettext_noop("Connections stopped working"),
         description:
           gettext_noop(
@@ -425,13 +450,17 @@ defmodule PhoenixKit.Notifications.Types do
   end
 
   defp safe_collect(mod) do
-    mod.notification_types()
+    List.wrap(mod.notification_types())
   rescue
     e ->
       Logger.warning(
         "[Notifications.Types] #{inspect(mod)}.notification_types/0 failed: #{Exception.message(e)}"
       )
 
+      []
+  catch
+    kind, _reason ->
+      Logger.warning("[Notifications.Types] #{inspect(mod)}.notification_types/0 failed: #{kind}")
       []
   end
 

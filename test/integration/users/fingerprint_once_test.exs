@@ -1,6 +1,6 @@
 defmodule PhoenixKit.Integration.Users.FingerprintOnceTest do
   @moduledoc """
-  The session fingerprint is verified at most once per request, and its
+  The session fingerprint is verified at most once per token per request, and its
   label matches the sessions UI.
 
   The shipped `:phoenix_kit_admin_only` pipeline runs BOTH fetch plugs
@@ -44,7 +44,7 @@ defmodule PhoenixKit.Integration.Users.FingerprintOnceTest do
       conn =
         token
         |> conn_with_token()
-        |> Plug.Conn.put_private(:phoenix_kit_fingerprint_valid, false)
+        |> Plug.Conn.put_private(:phoenix_kit_fingerprint_valid, {token, false})
 
       conn = AuthPlugs.fetch_phoenix_kit_current_user(conn, [])
       assert conn.assigns.phoenix_kit_current_user == nil
@@ -53,12 +53,25 @@ defmodule PhoenixKit.Integration.Users.FingerprintOnceTest do
       assert conn.assigns.phoenix_kit_current_scope.user == nil
     end
 
+    test "a verdict from before a change of active account does not carry over" do
+      {user, token} = user_and_token()
+
+      conn =
+        token
+        |> conn_with_token()
+        |> Plug.Conn.put_private(:phoenix_kit_fingerprint_valid, {"previous", false})
+        |> AuthPlugs.fetch_phoenix_kit_current_scope([])
+
+      assert conn.assigns.phoenix_kit_current_scope.user.uuid == user.uuid
+      assert conn.private[:phoenix_kit_fingerprint_valid] == {token, true}
+    end
+
     test "the first plug caches its verdict for the second" do
       {user, token} = user_and_token()
 
       conn = AuthPlugs.fetch_phoenix_kit_current_user(conn_with_token(token), [])
 
-      assert conn.private[:phoenix_kit_fingerprint_valid] == true
+      assert conn.private[:phoenix_kit_fingerprint_valid] == {token, true}
       assert conn.assigns.phoenix_kit_current_user.uuid == user.uuid
 
       conn = AuthPlugs.fetch_phoenix_kit_current_scope(conn, [])

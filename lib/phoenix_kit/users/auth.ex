@@ -1772,7 +1772,7 @@ defmodule PhoenixKit.Users.Auth do
     acting_roots =
       from(c in UserToken,
         where: c.context == "session" and c.token in ^tokens,
-        where: not is_nil(c.acting_session_uuid),
+        where: not is_nil(c.acting_session_uuid) and SessionValidity.alive?(c),
         select: c.acting_session_uuid
       )
 

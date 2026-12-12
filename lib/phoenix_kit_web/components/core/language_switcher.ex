@@ -584,29 +584,7 @@ defmodule PhoenixKitWeb.Components.Core.LanguageSwitcher do
     # Ensure we always have a list, even if nil is returned
     languages_config = assigns.languages || Languages.get_enabled_languages() || []
 
-    # Transform to include both base code (for URLs) and dialect (for preference)
-    # Filter out any nil entries or entries with nil/empty base_code to prevent routing errors
-    all_dialects =
-      languages_config
-      |> Enum.reject(&is_nil/1)
-      |> Enum.filter(&is_map/1)
-      |> Enum.map(fn lang ->
-        dialect = lang.code
-        base = DialectMapper.extract_base(dialect)
-        flag = get_language_flag(dialect)
-
-        %{
-          "base_code" => base,
-          "dialect" => dialect,
-          "name" => Languages.display_name(lang, alongside: languages_config) || "Unknown",
-          "flag" => flag
-        }
-      end)
-      |> Enum.filter(fn lang ->
-        base_code = lang["base_code"]
-        is_binary(base_code) and base_code != ""
-      end)
-      |> Enum.sort_by(& &1["name"])
+    all_dialects = build_dialect_list(languages_config)
 
     # Extract base code from current locale for matching
     current_base = DialectMapper.extract_base(locale)
@@ -711,29 +689,7 @@ defmodule PhoenixKitWeb.Components.Core.LanguageSwitcher do
     # Ensure we always have a list, even if nil is returned
     languages_config = assigns.languages || Languages.get_enabled_languages() || []
 
-    # Transform to include both base code (for URLs) and dialect (for preference)
-    # Filter out any nil entries or entries with nil/empty base_code to prevent routing errors
-    all_dialects =
-      languages_config
-      |> Enum.reject(&is_nil/1)
-      |> Enum.filter(&is_map/1)
-      |> Enum.map(fn lang ->
-        dialect = lang.code
-        base = DialectMapper.extract_base(dialect)
-        flag = get_language_flag(dialect)
-
-        %{
-          "base_code" => base,
-          "dialect" => dialect,
-          "name" => Languages.display_name(lang, alongside: languages_config) || "Unknown",
-          "flag" => flag
-        }
-      end)
-      |> Enum.filter(fn lang ->
-        base_code = lang["base_code"]
-        is_binary(base_code) and base_code != ""
-      end)
-      |> Enum.sort_by(& &1["name"])
+    all_dialects = build_dialect_list(languages_config)
 
     # Extract base code from current locale for matching
     current_base = DialectMapper.extract_base(locale)
@@ -1024,49 +980,28 @@ defmodule PhoenixKitWeb.Components.Core.LanguageSwitcher do
   # Falls back to flat list if grouping fails or produces no results.
   defp maybe_build_continent_groups(assigns, filtered_languages) do
     if assigns.group_by_continent and length(filtered_languages) > assigns.continent_threshold do
-      # Count siblings globally before slicing by continent so dedup
-      # decisions stay consistent across continent groups (a base
-      # language with one dialect in Europe + another in North
-      # America still gets the country qualifier in both groups).
-      continent_groups_data = Languages.get_enabled_languages_by_continent()
+      # Group the caller's filtered entries, preserving site-specific names
+      # and hide_current. Unknown regions fall back to the complete flat list.
+      by_code = Map.new(filtered_languages, &{&1["dialect"], &1})
 
       groups =
-        continent_groups_data
+        Languages.get_enabled_languages_by_continent()
         |> Enum.map(fn {continent, langs} ->
-          {continent, langs_to_dialect_maps(langs)}
+          codes = Enum.map(langs, &lang_code/1)
+          {continent, by_code |> Map.take(codes) |> Map.values() |> Enum.sort_by(& &1["name"])}
         end)
         |> Enum.reject(fn {_, langs} -> langs == [] end)
 
-      if groups != [], do: {true, groups}, else: {false, []}
+      covered = for {_, langs} <- groups, lang <- langs, into: MapSet.new(), do: lang["dialect"]
+
+      if groups != [] and MapSet.size(covered) == map_size(by_code),
+        do: {true, groups},
+        else: {false, []}
     else
       {false, []}
     end
   rescue
     _ -> {false, []}
-  end
-
-  # Transforms Language structs/maps from grouped continent data into
-  # dialect maps. The names count variants across ALL enabled languages
-  # (`Languages.display_name/2`) — never per continent — so a language
-  # reads the same in every group and in the flat dropdown.
-  defp langs_to_dialect_maps(langs) do
-    langs
-    |> Enum.map(fn lang ->
-      code = if is_struct(lang), do: lang.code, else: lang[:code]
-      base = DialectMapper.extract_base(code)
-
-      if is_binary(code) do
-        %{
-          "base_code" => base,
-          "dialect" => code,
-          "name" => Languages.display_name(lang),
-          "native" => Languages.native_display_name(lang),
-          "flag" => get_language_flag(code)
-        }
-      end
-    end)
-    |> Enum.reject(&is_nil/1)
-    |> Enum.sort_by(& &1["name"])
   end
 
   # Transforms language config into dialect maps for display.
@@ -1077,10 +1012,7 @@ defmodule PhoenixKitWeb.Components.Core.LanguageSwitcher do
   # them apart; the `languages_always_show_region` setting keeps every
   # region.
   defp build_dialect_list(languages_config) do
-    configured =
-      languages_config
-      |> Enum.reject(&is_nil/1)
-      |> Enum.filter(&is_map/1)
+    configured = Enum.filter(languages_config, &(lang_code(&1) not in [nil, ""]))
 
     configured
     |> Enum.map(fn lang ->
@@ -1095,10 +1027,7 @@ defmodule PhoenixKitWeb.Components.Core.LanguageSwitcher do
         "flag" => get_language_flag(dialect)
       }
     end)
-    |> Enum.filter(fn lang ->
-      base_code = lang["base_code"]
-      is_binary(lang["dialect"]) and is_binary(base_code) and base_code != ""
-    end)
+    |> Enum.reject(&(&1["base_code"] in [nil, ""]))
     |> Enum.sort_by(& &1["name"])
   end
 

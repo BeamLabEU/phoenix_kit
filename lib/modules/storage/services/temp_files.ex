@@ -51,7 +51,16 @@ defmodule PhoenixKit.Modules.Storage.TempFiles do
 
   @doc "The directory of the job called `name`."
   @spec job_dir(String.t()) :: Path.t()
-  def job_dir(name), do: Path.join([root(), "jobs", name])
+  def job_dir(name) do
+    if not is_binary(name) or name in ["", ".", ".."] or
+         String.contains?(name, ["/", "\\", <<0>>]) do
+      raise ArgumentError, "expected a single job directory name"
+    end
+
+    Path.join(jobs_dir(), name)
+  end
+
+  defp jobs_dir, do: Path.join(root(), "jobs")
 
   @doc """
   A new path for a temp file: `<dir>/<prefix>_<random><ext>`, in the current
@@ -88,13 +97,15 @@ defmodule PhoenixKit.Modules.Storage.TempFiles do
   """
   @spec with_job_dir(String.t(), (-> result)) :: result when result: var
   def with_job_dir(name, fun) when is_function(fun, 0) do
-    name = if register(name), do: name, else: claim_unique(name)
+    ensure_root()
+    ensure_directory!(jobs_dir())
     dir = job_dir(name)
+    {name, dir} = if register(name), do: {name, dir}, else: claim_unique(name)
     previous = current()
 
     try do
-      File.rm_rf(dir)
-      File.mkdir_p!(dir)
+      File.rm_rf!(dir)
+      File.mkdir!(dir)
       Process.put(@key, dir)
       fun.()
     after
@@ -110,7 +121,7 @@ defmodule PhoenixKit.Modules.Storage.TempFiles do
   """
   @spec remove_orphaned(String.t()) :: :ok
   def remove_orphaned(name) do
-    if not owned?(name), do: File.rm_rf(job_dir(name))
+    if real_dir?(root()) and real_dir?(jobs_dir()), do: remove_job(name, :any_age)
     :ok
   rescue
     _ -> :ok
@@ -129,7 +140,8 @@ defmodule PhoenixKit.Modules.Storage.TempFiles do
     now = Keyword.get_lazy(opts, :now, fn -> System.os_time(:second) end)
     cutoff = now - div(max_age, 1000)
 
-    removed = sweep_jobs(cutoff) + sweep_root(cutoff) + sweep_legacy(cutoff)
+    current = if real_dir?(root()), do: sweep_jobs(cutoff) + sweep_root(cutoff), else: 0
+    removed = current + sweep_legacy(cutoff)
 
     if removed > 0,
       do: Logger.info("Storage temp files: removed #{removed} left behind by killed jobs")
@@ -150,15 +162,35 @@ defmodule PhoenixKit.Modules.Storage.TempFiles do
   end
 
   defp sweep_jobs(cutoff) do
-    jobs = Path.join(root(), "jobs")
+    if real_dir?(jobs_dir()) do
+      Enum.sum_by(ls(jobs_dir()), &remove_job(&1, cutoff))
+    else
+      0
+    end
+  end
 
-    for name <- ls(jobs),
-        not owned?(name),
-        newest_mtime(Path.join(jobs, name)) < cutoff,
-        reduce: 0 do
-      count ->
-        File.rm_rf(Path.join(jobs, name))
-        count + 1
+  # Claim the same registry key as the worker for the whole check and removal.
+  # A retry that starts during a slow directory walk gets its own directory.
+  defp remove_job(name, cutoff) do
+    dir = job_dir(name)
+
+    if Process.whereis(@registry) && register(name) do
+      try do
+        remove_directory(dir, cutoff)
+      after
+        unregister(name)
+      end
+    else
+      0
+    end
+  end
+
+  defp remove_directory(path, cutoff) do
+    with true <- cutoff == :any_age or newest_mtime(path) < cutoff,
+         {:ok, [_ | _]} <- File.rm_rf(path) do
+      1
+    else
+      _ -> 0
     end
   end
 
@@ -178,12 +210,7 @@ defmodule PhoenixKit.Modules.Storage.TempFiles do
         remove(path)
 
       {:ok, %File.Stat{type: :directory}} ->
-        if newest_mtime(path) < cutoff do
-          File.rm_rf(path)
-          1
-        else
-          0
-        end
+        remove_directory(path, cutoff)
 
       _ ->
         0
@@ -243,19 +270,16 @@ defmodule PhoenixKit.Modules.Storage.TempFiles do
     end
   end
 
-  defp ensure_root do
-    root = root()
-    File.mkdir_p!(root)
-    root
-  end
+  # lstat the parents too. A link at either level would redirect every
+  # recursive removal below it outside our temporary workspace.
+  defp real_dir?(path), do: match?({:ok, %{type: :directory}}, File.lstat(path))
 
-  # A process on this node runs the job. Without the registry (a test that
-  # starts no supervisor) nobody is known to own it, and the job's own
-  # `after` still removes it.
-  defp owned?(name) do
-    Registry.lookup(@registry, name) != []
-  rescue
-    ArgumentError -> true
+  defp ensure_root, do: ensure_directory!(root())
+
+  defp ensure_directory!(path) do
+    File.mkdir_p!(path)
+    unless real_dir?(path), do: raise(ArgumentError, "expected a temporary directory at #{path}")
+    path
   end
 
   defp register(name) do
@@ -270,7 +294,7 @@ defmodule PhoenixKit.Modules.Storage.TempFiles do
   defp claim_unique(name) do
     unique = "#{name}-#{token()}"
     register(unique)
-    unique
+    {unique, job_dir(unique)}
   end
 
   defp unregister(name) do

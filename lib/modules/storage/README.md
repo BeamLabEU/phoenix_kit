@@ -853,7 +853,7 @@ controller sees it.
 Processing writes its temp files (the downloaded original, renditions, a developed raw file,
 a PDF page) through `PhoenixKit.Modules.Storage.TempFiles.path/2`, under
 `System.tmp_dir!()/phoenix_kit/`. A `ProcessFileJob` attempt gets a directory of its own,
-`phoenix_kit/jobs/process-file-<job id>/`, emptied when the attempt starts and removed when it
+`phoenix_kit/jobs/process-file-<job id>-<file uuid>/`, emptied when the attempt starts and removed when it
 ends. Each step still removes its own files in an `after`, but an `after` does not run when
 Oban kills a job at its timeout, so:
 

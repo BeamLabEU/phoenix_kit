@@ -221,7 +221,9 @@ defmodule PhoenixKitWeb.Live.Users.TelegramNotificationsCardTest do
 
     test "saving the types stores exactly what was ticked", %{conn: conn, user: user} do
       {:ok, view, _html} = live(conn, @path)
-      [first | _] = types_list = Types.list()
+      [first | _] = types_list = Types.shown_for_user(user)
+      refute has_element?(view, "input[name='telegram_types[integrations]']")
+      previous = config(user)["types"]["integrations"]
 
       # The form posts what it shows, so a type the first link switched on stays
       # on unless the test unticks it.
@@ -237,7 +239,8 @@ defmodule PhoenixKitWeb.Live.Users.TelegramNotificationsCardTest do
       types = config(user)["types"]
       assert types[first.key] == true
 
-      for {key, value} <- types, key != first.key, do: assert(value == false)
+      assert types["integrations"] == previous
+      for key <- Map.keys(ticked), key != first.key, do: assert(types[key] == false)
     end
 
     test "a link to a bot that is no longer the site's is not shown as connected", %{

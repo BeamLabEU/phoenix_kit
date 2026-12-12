@@ -10822,7 +10822,7 @@
 
     return sum.then(function(h) {
       if (h) headers["x-chunk-sha256"] = h;
-      if (self.paused || self.stopped) throw { aborted: true };
+      if (self.paused || self.stopped || self.cancelledByLiveView()) throw { aborted: true };
       self.inflight = 0;
       return self.request("PATCH", headers, blob);
     }).then(function(r) {
@@ -10895,7 +10895,7 @@
     this.stopped = true;
     if (this.xhr) this.xhr.abort();
     this.wake();
-    delete jobs[this.entry.ref];
+    if (jobs[this.entry.ref] === this) delete jobs[this.entry.ref];
   };
 
   // Given up on for good: the server's partial file goes too.
@@ -10951,6 +10951,7 @@
         if (!this.synced) {
           this.status = "starting";
           await this.sync();
+          if (this.stopped || this.cancelledByLiveView()) return this.stop();
           this.report();
         }
         if (this.offset >= this.size && (this.size > 0 || this.sentEmpty)) { finished = true; break; }
@@ -10959,6 +10960,7 @@
         this.failures = 0;
         this.report();
       } catch (err) {
+        if (this.stopped || this.cancelledByLiveView()) return this.stop();
         if (err && err.aborted) { this.synced = false; continue; }
         if (err && err.fatal) { this.fail(err.fatal); return; }
         this.synced = false;
@@ -10969,10 +10971,8 @@
       }
     }
 
-    if (finished && !this.stopped && !this.cancelledByLiveView()) {
-      this.entry.progress(100);
-      this.stop();
-    }
+    if (finished && !this.stopped && !this.cancelledByLiveView()) this.entry.progress(100);
+    this.stop();
   };
 
   ChunkJob.prototype.fail = function(reason) {
@@ -11133,8 +11133,8 @@
       // holding the very files this hook has just fed back (LiveView empties a
       // `multiple` one, not this): they are queued already, and LiveView skips
       // the twin of its feed. A new pick of the same file is new File objects.
-      var fed = this.fed || [];
-      if (files.every(function(f) { return fed.indexOf(f) !== -1; })) return;
+      var fed = this.fed;
+      if (fed && files.every(function(f) { return fed.has(f); })) return;
       e.stopImmediatePropagation();
       try { input.value = ""; } catch (_e) { /* a read-only input is not ours to clear */ }
 
@@ -11284,7 +11284,8 @@
       var queue = this.queue;
       items.forEach(function(it) { dt.items.add(queue.fileToFeed(it)); });
       input.files = dt.files;
-      this.fed = Array.prototype.slice.call(input.files);
+      // Keep identity only. A finished upload may be the last pick on this page.
+      this.fed = new WeakSet(Array.prototype.slice.call(input.files));
       var ev = new Event("input", { bubbles: true });
       ev.__pkUploadManagerFeed = true;
       input.dispatchEvent(ev);

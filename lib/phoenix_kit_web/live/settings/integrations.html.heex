@@ -350,7 +350,7 @@
                   checked={candidate.uuid in @watchers}
                   class="checkbox checkbox-sm"
                 />
-                <span class="break-all">{candidate.email}</span>
+                <span class="break-all">{candidate.label}</span>
                 <span
                   :if={!candidate.is_active}
                   id={"integration-alert-watcher-#{candidate.uuid}-inactive"}

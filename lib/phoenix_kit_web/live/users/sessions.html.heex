@@ -218,7 +218,7 @@
           <% end %>
 
           <div class="modal-action">
-            <button type="button" phx-click="hide_revoke_modal" class="btn btn-outline">
+            <button type="button" phx-click="hide_revoke_modal" class="btn btn-ghost">
               {gettext("Cancel")}
             </button>
             <button type="button" phx-click="confirm_revoke_session" class="btn btn-error">
@@ -335,19 +335,19 @@
           label={gettext("Session actions")}
         >
           <.table_row_menu_button
-            phx-click="show_revoke_user_sessions"
-            phx-value-user_uuid={session.user_uuid}
-            icon="hero-exclamation-triangle"
-            label={gettext("Revoke all")}
-            variant="error"
-          />
-          <.table_row_menu_divider />
-          <.table_row_menu_button
             phx-click="show_revoke_session"
             phx-value-token_uuid={session.token_uuid}
             icon="hero-x-mark"
             label={gettext("Revoke")}
             variant="warning"
+          />
+          <.table_row_menu_divider />
+          <.table_row_menu_button
+            phx-click="show_revoke_user_sessions"
+            phx-value-user_uuid={session.user_uuid}
+            icon="hero-exclamation-triangle"
+            label={gettext("Revoke all")}
+            variant="error"
           />
         </.table_row_menu>
       </:card_actions>
@@ -453,19 +453,19 @@
                   label={gettext("Session actions")}
                 >
                   <.table_row_menu_button
-                    phx-click="show_revoke_user_sessions"
-                    phx-value-user_uuid={session.user_uuid}
-                    icon="hero-exclamation-triangle"
-                    label={gettext("Revoke all")}
-                    variant="error"
-                  />
-                  <.table_row_menu_divider />
-                  <.table_row_menu_button
                     phx-click="show_revoke_session"
                     phx-value-token_uuid={session.token_uuid}
                     icon="hero-x-mark"
                     label={gettext("Revoke")}
                     variant="warning"
+                  />
+                  <.table_row_menu_divider />
+                  <.table_row_menu_button
+                    phx-click="show_revoke_user_sessions"
+                    phx-value-user_uuid={session.user_uuid}
+                    icon="hero-exclamation-triangle"
+                    label={gettext("Revoke all")}
+                    variant="error"
                   />
                 </.table_row_menu>
               </.table_default_cell>

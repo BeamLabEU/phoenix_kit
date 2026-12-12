@@ -136,10 +136,12 @@ function memoryBackend() {
   return {
     m,
     dropped: 0,
-    get: (id) => Promise.resolve(m.has(id) ? Object.assign({}, m.get(id)) : undefined),
-    put: (rec) => { m.set(rec.id, Object.assign({}, rec)); return Promise.resolve(); },
-    del: (id) => { m.delete(id); return Promise.resolve(); },
-    byPart: (part) => Promise.resolve(Array.from(m.values()).filter((r) => r.part === part).map((r) => Object.assign({}, r))),
+    async entry(id, change) { return change(m.get(id), this); },
+    async partition(part, change) {
+      return change(Array.from(m.values()).filter((r) => r.part === part), this);
+    },
+    put(rec) { m.set(rec.id, rec); },
+    delete(id) { m.delete(id); },
     close: () => Promise.resolve(),
     drop() { this.dropped++; m.clear(); return Promise.resolve(); },
   };
@@ -411,6 +413,24 @@ test("an edit made just before the socket is seen dead counts; an older one does
   assert.equal(old.guard.hasAttribute("data-pk-unsent"), false);
 });
 
+test("an acknowledged edit is forgotten even if the socket drops immediately", () => {
+  const g = guardedPage();
+  g.p.fireDoc("input", g.input);
+  g.p.fireDoc("pk:unsent-clear", g.input);
+  g.drop();
+  assert.equal(g.unload(), false);
+});
+
+test("navigation drops detached guards and their unload listeners", () => {
+  const g = guardedPage();
+  g.drop();
+  g.p.fireDoc("input", g.input);
+  g.guard.isConnected = false;
+  g.p.fireWin("phx:page-loading-stop");
+  assert.equal(g.p.winListeners.beforeunload.length, 0);
+  assert.deepEqual(g.api.unsent.dirty(), []);
+});
+
 test("a guarded element LiveView removed no longer holds the page", () => {
   const g = guardedPage();
   g.drop();
@@ -424,6 +444,7 @@ test("a guarded element LiveView removed no longer holds the page", () => {
 function storePage(opts) {
   opts = opts || {};
   const p = makePage({ cookie: opts.cookie });
+  p.window.localStorage = opts.storage;
   if (opts.user !== null) {
     p.el(Object.assign({
       "data-pk-offline": "",
@@ -505,6 +526,35 @@ test("caps: too large, full (replacing a kept key still works), unserialisable",
   cyclic.self = cyclic;
   await assert.rejects(box.put("c", cyclic), (e) => e.reason === "invalid");
   await assert.rejects(box.put("u", undefined), (e) => e.reason === "invalid");
+});
+
+test("simultaneous writes respect the cap, including across tabs", async () => {
+  const a = storePage({ maxEntries: 1 });
+  const b = storePage({ maxEntries: 1, backend: a.backend });
+  const writes = await Promise.allSettled([a.api.store("pub").put("a", 1), b.api.store("pub").put("b", 2)]);
+  assert.equal(writes.filter((w) => w.status === "fulfilled").length, 1);
+  assert.equal(writes.find((w) => w.status === "rejected").reason.reason, "full");
+  assert.equal(a.backend.m.size, 1);
+});
+
+test("reading a single kept entry restores the logout mark", async () => {
+  const a = storePage();
+  await a.api.store("pub").put("a", 1);
+  const b = storePage({ backend: a.backend });
+  assert.equal((await b.api.store("pub").get("a")).value, 1);
+  assert.ok(off.readCookie(b.p.document, "pk_offline_used"));
+});
+
+test("a logout during a pending read prevents returning data or restoring the mark", async () => {
+  const a = storePage();
+  const box = a.api.store("pub");
+  await box.put("a", 1);
+  const entry = a.backend.entry.bind(a.backend);
+  a.backend.entry = async (...args) => { await Promise.resolve(); return entry(...args); };
+  const pending = box.get("a");
+  a.p.cookies.set("pk_offline_used=; max-age=0");
+  await assert.rejects(pending, (err) => err.reason === "signed_out");
+  assert.equal(off.readCookie(a.p.document, "pk_offline_used"), null);
 });
 
 test("entries older than the age cap are dropped when read", async () => {
@@ -635,6 +685,18 @@ test("a page loaded with the wipe cookie drops the database, then the cookie; no
   assert.equal(off.readCookie(s.p.document, "pk_offline_wipe"), null);
   await box.put("k", 1);
   assert.equal((await box.list()).length, 1);
+});
+
+test("a tab opened before the first write still detects a completed wipe in another tab", async () => {
+  const values = new Map();
+  const storage = { getItem: k => values.get(k) ?? null, setItem: (k, v) => values.set(k, v) };
+  const backend = memoryBackend();
+  const idle = storePage({ backend, storage }).api.store("pub");
+  const active = storePage({ backend, storage }).api;
+  await active.store("pub").put("k", 1);
+  await active.wipe();
+  await assert.rejects(idle.put("late", 2), e => e.reason === "signed_out");
+  await storePage({ backend, storage }).api.store("pub").put("new", 3);
 });
 
 test("a page whose outbox was used stops writing once a logout elsewhere dropped the used cookie", async () => {

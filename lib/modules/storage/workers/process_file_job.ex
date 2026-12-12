@@ -236,7 +236,10 @@ defmodule PhoenixKit.Modules.Storage.ProcessFileJob do
 
   # One directory per job, kept across its attempts, so the next attempt and
   # the telemetry handler find what a killed one left.
-  defp job_dir_name(%Oban.Job{id: id}) when is_integer(id), do: "process-file-#{id}"
+  # Separate installations sharing a temp directory can have identical Oban ids.
+  defp job_dir_name(%Oban.Job{id: id, args: %{"file_uuid" => uuid}}) when is_integer(id),
+    do: "process-file-#{id}-#{uuid}"
+
   # A job run outside a queue (`Oban.Testing.perform_job/3`, inline mode) has no id:
   # a directory of its own per run.
   defp job_dir_name(_job), do: "process-file-local-#{System.unique_integer([:positive])}"
@@ -274,6 +277,10 @@ defmodule PhoenixKit.Modules.Storage.ProcessFileJob do
     # A handler that raises is detached by `:telemetry`, for good.
     error ->
       Logger.warning("ProcessFileJob: telemetry cleanup failed: #{Exception.message(error)}")
+      :ok
+  catch
+    :exit, _ ->
+      Logger.warning("ProcessFileJob: database unavailable during telemetry cleanup")
       :ok
   end
 

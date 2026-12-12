@@ -138,7 +138,7 @@ defmodule PhoenixKit.Integrations.Watchers do
     |> Enum.uniq()
     |> Auth.get_users_by_uuids()
     |> Enum.filter(&(&1.is_active or &1.uuid in chosen))
-    |> Enum.sort_by(&{&1.email, &1.uuid})
+    |> Enum.sort_by(&{Auth.User.delivery_email(&1), &1.uuid})
   end
 
   @doc """

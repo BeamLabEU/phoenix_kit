@@ -3724,7 +3724,8 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(String(wall || ""));
     if (!m) return null;
     var w = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
-    var H = 12 * 3600000;
+    // The local transition can be over 12 hours from the same clock in UTC.
+    var H = 24 * 3600000;
     var a = zoneOffset(spec, w - H);
     var b = zoneOffset(spec, w + H);
     if (a == null || b == null) return null;
@@ -7819,7 +7820,7 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
   var ACTOR = 'a,button,[phx-click],input[type="submit"],input[type="button"]';
   var FOCUSABLE = "a[href],button,input,select,textarea,summary,[tabindex]";
   // The attributes that decide what a click does.
-  var DECIDES = /^(phx-click|phx-target|phx-value-.+|href|data-to|data-method|data-confirm|data-pk-confirm|name|value|form|formaction)$/;
+  var DECIDES = /^(phx-click|phx-target|phx-value-.+|href|data-to|data-method|data-confirm|data-pk-confirm|data-pk-two-step|name|value|form|formaction)$/;
 
   // The node now in the page: itself, or what a patch put under its id.
   function current(n) {
@@ -7976,15 +7977,15 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     disarm();
     var ms = parseInt(el.getAttribute("data-pk-two-step-timeout"), 10) || 3000;
     el.setAttribute("data-pk-armed", "");
-    armed = { el: el, at: Date.now(), timer: setTimeout(disarm, ms) };
+    armed = { el: el, sig: signature(el), at: Date.now(), timer: setTimeout(disarm, ms) };
     var label = el.querySelector("[data-pk-two-step-armed]");
     announce(el.getAttribute("data-pk-two-step") || (label && label.textContent.trim()));
   }
 
-  // Armed even when a patch stripped `data-pk-armed` or re-created the
-  // button under the same id: the second press must fire, not re-arm.
+  // A patch may replace the button, but changing its action or target
+  // requires a fresh confirmation even when the id stays the same.
   function isArmed(step) {
-    if (!armed) return false;
+    if (!armed || armed.sig !== signature(step)) return false;
     if (armed.el !== step) {
       if (armed.el.isConnected || !step.id || armed.el.id !== step.id) return false;
       armed.el = step;
@@ -11628,7 +11629,7 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
     };
   }
 
-  // ── IndexedDB backend: get/put/del/byPart, one object store ────────────
+  // ── IndexedDB backend ─────────────────────────────────────────────────
 
   function idbBackend(win) {
     var idb;
@@ -11654,23 +11655,27 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
       dbp.catch(function () { dbp = null; });
       return dbp;
     }
-    function run(mode, fn) {
+    // Read and change in the same transaction, including across tabs. An
+    // expired entry must not be deleted after another writer replaced it.
+    function run(read, change) {
       return open().then(function (d) {
         return new Promise(function (resolve, reject) {
-          var tx = d.transaction("entries", mode), out;
-          var req = fn(tx.objectStore("entries"));
-          req.onsuccess = function () { out = req.result; };
+          var tx = d.transaction("entries", "readwrite"), out;
+          var store = tx.objectStore("entries");
+          var req = read(store);
+          req.onsuccess = function () {
+            try { out = change(req.result, store); }
+            catch (err) { tx.abort(); reject(err); }
+          };
           tx.oncomplete = function () { resolve(out); };
-          tx.onerror = tx.onabort = function () { reject(tx.error || req.error); };
+          tx.onabort = function () { reject(tx.error); };
         });
       });
     }
     return {
-      get: function (id) { return run("readonly", function (s) { return s.get(id); }); },
-      put: function (rec) { return run("readwrite", function (s) { return s.put(rec); }); },
-      del: function (id) { return run("readwrite", function (s) { return s["delete"](id); }); },
-      byPart: function (part) {
-        return run("readonly", function (s) { return s.index("part").getAll(part); }).then(function (l) { return l || []; });
+      entry: function (id, change) { return run(function (s) { return s.get(id); }, change); },
+      partition: function (part, change) {
+        return run(function (s) { return s.index("part").getAll(part); }, change);
       },
       close: function () {
         var p = dbp;
@@ -11728,7 +11733,7 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
       }
     }
 
-    function rebind() { bindRoot(); compute(); }
+    function rebind() { pruneGuards(); bindRoot(); compute(); }
 
     function watch() {
       if (!watching) {
@@ -11767,8 +11772,18 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
       }
     }
 
+    function pruneGuards() {
+      recent = recent.filter(function (r) { return r.el.isConnected !== false && now() - r.at <= LOOKBACK_MS; });
+      dirty = dirty.filter(function (d) {
+        if (d.el.isConnected !== false) return true;
+        if (d.timer) win.clearTimeout(d.timer);
+        return false;
+      });
+      syncUnload();
+    }
+
     function onBeforeUnload(e) {
-      dirty = dirty.filter(function (d) { return d.el.isConnected !== false; });
+      pruneGuards();
       if (!dirty.length) return;
       e.preventDefault();
       e.returnValue = "";
@@ -11792,6 +11807,7 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
     }
 
     function clearDirty(el) {
+      recent = recent.filter(function (r) { return r.el !== el; });
       var i = find(el);
       if (i === -1) return;
       if (dirty[i].timer) win.clearTimeout(dirty[i].timer);
@@ -11839,7 +11855,7 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
     }
 
     api.unsent = {
-      dirty: function () { return dirty.map(function (d) { return d.el; }); },
+      dirty: function () { pruneGuards(); return dirty.map(function (d) { return d.el; }); },
       clear: clearDirty
     };
 
@@ -11848,6 +11864,12 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
     // The used cookie's value as this page last saw it: a logout drops it, and
     // a later first write (another person, another tab) sets a new one.
     var usedValue = readCookie(doc, USED);
+    // A tab opened before the first write can miss both setting and clearing
+    // USED. Remember a wipe across tabs without keeping any account details.
+    function lastWipe() {
+      try { return win.localStorage.getItem(WIPE); } catch (_) { return null; }
+    }
+    var seenWipe = lastWipe();
 
     function wipePending() { return readCookie(doc, WIPE) !== null; }
 
@@ -11868,6 +11890,8 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
           req.onerror = function () { reject(req.error); };
         });
       }).then(function () {
+        try { win.localStorage.setItem(WIPE, String(now()) + Math.random()); } catch (_) {}
+        seenWipe = lastWipe();
         writeCookie(win, WIPE, "", 0);
         usedValue = null;
       }).then(function () { wiping = null; }, function () { wiping = null; });
@@ -11880,17 +11904,20 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
     // mark's tag; an untagged mark, from an older bundle, is adopted).
     function refusal(user) {
       if (wiping || wipePending()) return "wiped";
+      if (lastWipe() !== seenWipe) return "signed_out";
       var cur = readCookie(doc, USED);
       if (usedValue !== null && cur !== usedValue) return "signed_out";
       if (usedValue === null && cur !== null && user && cur.indexOf(".") !== -1 && cur.split(".")[0] !== ownerTag(user)) return "signed_out";
       return null;
     }
 
-    function failure(reason) {
+    function refusalError(reason) {
       var err = new Error("PhoenixKitOffline: " + reason);
       err.reason = reason;
-      return Promise.reject(err);
+      return err;
     }
+
+    function failure(reason) { return Promise.reject(refusalError(reason)); }
 
     function store(ns, sopts) {
       sopts = sopts || {};
@@ -11923,14 +11950,18 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
         usedValue = cur;
       }
 
-      function live() {
-        return backend.byPart(part).then(function (list) {
-          var keep = [], drops = [];
-          list.forEach(function (r) { (expired(r) ? drops : keep).push(r); });
-          if (keep.length && !refusal(user)) mark();
-          return Promise.all(drops.map(function (r) { return backend.del(r.id); })).then(function () {
-            return keep.sort(function (a, b) { return a.at - b.at; });
-          });
+      // A logout may have happened while opening or waiting for the transaction.
+      function check() {
+        var reason = refusal(user);
+        if (reason) throw refusalError(reason);
+      }
+
+      function live(list, store) {
+        check();
+        return list.filter(function (rec) {
+          if (!expired(rec)) return true;
+          store["delete"](rec.id);
+          return false;
         });
       }
 
@@ -11946,41 +11977,49 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
           if (json === undefined) return failure("invalid");
           if (utf8Length(json) > marker.maxBytes) return failure("too_large");
           var id = part + SEP + String(key);
-          return live().then(function (list) {
+          return backend.partition(part, function (rows, store) {
+            var list = live(rows, store);
             var has = list.some(function (x) { return x.id === id; });
-            if (!has && list.length >= marker.maxEntries) return failure("full");
-            var late = refusal(user);
-            if (late) return failure(late);
+            if (!has && list.length >= marker.maxEntries) throw refusalError("full");
             mark();
-            return backend.put({ id: id, part: part, user: user, ns: ns, key: String(key), value: json, at: now() })
-              .then(function () { return true; });
+            store.put({ id: id, part: part, user: user, ns: ns, key: String(key), value: json, at: now() });
+            return true;
           });
         },
         get: function (key) {
           var r = guard();
           if (r) return r === "unavailable" ? Promise.resolve(null) : failure(r);
           var id = part + SEP + String(key);
-          return backend.get(id).then(function (rec) {
+          return backend.entry(id, function (rec, store) {
+            check();
             if (!rec) return null;
-            if (expired(rec)) return backend.del(id).then(function () { return null; });
+            if (expired(rec)) { store["delete"](id); return null; }
+            mark();
             return view(rec);
           });
         },
         list: function () {
           var r = guard();
           if (r) return r === "unavailable" ? Promise.resolve([]) : failure(r);
-          return live().then(function (l) { return l.map(view); });
+          return backend.partition(part, function (rows, store) {
+            var list = live(rows, store);
+            if (list.length) mark();
+            return list.sort(function (a, b) { return a.at - b.at; }).map(view);
+          });
         },
         remove: function (key) {
           var r = guard();
           if (r) return r === "unavailable" ? Promise.resolve(false) : failure(r);
-          return backend.del(part + SEP + String(key)).then(function () { return true; });
+          var id = part + SEP + String(key);
+          return backend.entry(id, function (_, store) { check(); store["delete"](id); return true; });
         },
         clear: function () {
           var r = guard();
           if (r) return r === "unavailable" ? Promise.resolve(0) : failure(r);
-          return backend.byPart(part).then(function (l) {
-            return Promise.all(l.map(function (x) { return backend.del(x.id); })).then(function () { return l.length; });
+          return backend.partition(part, function (list, store) {
+            check();
+            list.forEach(function (rec) { store["delete"](rec.id); });
+            return list.length;
           });
         }
       };

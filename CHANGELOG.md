@@ -1,9 +1,42 @@
-## Unreleased
+## 3.12.0 - Unreleased
 
-One migration, V239 (when a session was last used): `mix phoenix_kit.update` runs it. Nothing
-else to do on upgrade; sessions that expired before it stay expired.
+Run `mix phoenix_kit.update` for V239, which records when a session was last used.
+Previously expired sessions stay expired. Update Leaf alongside PhoenixKit with
+`mix deps.update phoenix_kit leaf` if the host has a version below 0.15 locked.
+
+### Added
+
+- **Connection alerts (#1104).** Choose watchers under Settings → Integrations. When a
+  website OAuth connection can no longer refresh its token, the first failed request
+  alerts the watchers in their own languages. Active Owners receive the alert if no
+  eligible watchers remain. Reconnecting allows a new alert. Only people with access
+  to website integrations see the alert preference.
+- **Module notification channels (#1103).** Modules can supply editable message templates,
+  previews and limits. Settings and delivery follow the enabled modules. Immediate
+  and digest deliveries include a stable `source_uuid` for deduplication.
+- **Date and time inputs (#1105).** `Core.DatetimeInput` provides `datetime_input` and
+  `time_input` in the site’s formats and time zone. The date and time field shows the
+  equivalent local time when the browser has a different offset.
+- **Offline support for module authors (#1106).** Pages can opt into connection status and
+  a warning before leaving with unsent work. The optional IndexedDB outbox partitions work
+  by user and namespace and requests a wipe on logout. Modules control replay.
+- **Action confirmations (#1105).** Use `confirm_button` for a two-step action or
+  `confirm_attrs/2` to customize the confirmation dialog. Plain `data-confirm` now opens
+  the kit’s dialog. Hosts with their own confirmation handler can put
+  `data-pk-native-confirm` on `<html>` to avoid asking twice.
 
 ### Changed
+
+- **Leaf 0.15 (#1107)** enables the slash menu and table controls by default. Editors
+  that need the HTML tab can set `html_mode={true}`.
+- **Admin navigation (#1102, #1105).** Phone headers fit two lines of title text and the
+  logo links to the parent page when available. Edit pages show the record name in the
+  header and keep the edit action in the browser tab. Session menus put Revoke all last.
+- **Language names (#1105)** omit the region for a single variant by default. The
+  Languages settings can keep regions visible. Grouped switchers respect the requested
+  languages, custom labels and hidden selection.
+- **Shared components (#1101, #1105).** Status badges accept a custom color and a
+  single-line option. Accordions animate both opening and closing.
 
 - **A session now expires after 60 days without use, not 60 days after sign-in.** A session
   lived exactly 60 days from sign-in however often it was used, so someone active every day was
@@ -45,6 +78,28 @@ else to do on upgrade; sessions that expired before it stay expired.
     device's last sighting when that is later.
 
 ### Fixed
+
+- **Two-step actions.** Changing a button’s action or target between clicks now
+  requires a fresh confirmation, even when LiveView keeps the same element ID.
+- **Uploads (#1094, #1095, #1097).** Drop zones queue files, single-file picks queue once,
+  and LiveView 1.1 resumable uploads stop on cancellation or navigation, including during
+  the initial offset check and chunk hashing. Cover picks stay out of the media browser’s
+  resume list. Opening the browser skips an unused orphan count (#1099).
+- **Concurrent OAuth requests.** A late response cannot overwrite a disconnect, mark
+  replaced credentials as broken or issue a stale alert. A request by connection name
+  uses the same connection for its retry. Trying to refresh a disconnected account
+  or an API key leaves its status intact.
+- **Notification delivery.** A module that exits while listing its channels or identifying
+  one no longer prevents other channels or the inbox from receiving a notification.
+  Saving Telegram preferences preserves hidden choices.
+- **Offline edits.** Acknowledged edits stay cleared after a connection loss. Outbox
+  writes enforce the entry limit across tabs, and expiry cleanup preserves newer edits.
+  When local storage is available, even an idle tab detects a completed logout wipe.
+- **Session renewal.** An expired organization token cannot extend its manager’s session.
+  A request that changes accounts checks the new account’s fingerprint separately.
+- **Media processing.** Temporary job directories include the file UUID so installations
+  sharing a temporary directory can use the same job numbers. Cleanup skips linked parent
+  directories and reserves the job directory while removing it.
 
 - **A processing job killed at its timeout no longer leaves its files in the temp dir.** Every
   temp file was removed in an `after`, which does not run when Oban kills a job, so each killed

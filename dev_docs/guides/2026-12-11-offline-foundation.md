@@ -141,8 +141,11 @@ and namespace, and only then drops the cookie. A logout therefore loses
 unsent entries: a module that queues work should tell the person before
 they sign out. The mark carries a short tag of its writer, so a tab that
 was open before anything was written refuses (`signed_out`) once another
-person wrote: it must not write for the person it was rendered for. A session ended elsewhere (revoked, expired) wipes nothing;
-the data stays partitioned until the next logout on the device.
+person wrote. If local storage is available, a completed wipe also changes
+`localStorage["pk_offline_wipe"]`. This value contains no account details.
+It tells an idle tab that missed both cookie changes to refuse further writes
+until reloaded. If a session is revoked or expires elsewhere, the data stays
+partitioned until the next logout on the device.
 
 ## Not there yet
 

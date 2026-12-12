@@ -30,6 +30,55 @@ defmodule PhoenixKitWeb.Components.Core.LanguageSwitcherTest do
     ]
   end
 
+  test "all switcher variants skip missing codes and accept string keys" do
+    assigns = %{languages: [%{}, nil, %{code: ""}, %{"code" => "fr", "name" => "French"}]}
+
+    html =
+      rendered_to_string(~H"""
+      <LanguageSwitcher.language_switcher_dropdown
+        current_locale="en"
+        languages={@languages}
+        current_path="/en/page"
+      />
+      <LanguageSwitcher.language_switcher_buttons
+        current_locale="en"
+        languages={@languages}
+        current_path="/en/page"
+      />
+      <LanguageSwitcher.language_switcher_inline
+        current_locale="en"
+        languages={@languages}
+        current_path="/en/page"
+      />
+      """)
+
+    assert length(Regex.scan(~r{href="/phoenix_kit/fr/page"}, html)) == 3
+  end
+
+  test "continent groups honor a restricted list, custom names and hide_current" do
+    LanguageSettings.put_languages(["en-US", "fr-FR", "de-DE", "es-ES"])
+
+    assigns = %{
+      languages: [%{code: "en-US"}, %{code: "fr-FR", name: "Custom French"}, %{code: "de-DE"}]
+    }
+
+    html =
+      rendered_to_string(~H"""
+      <LanguageSwitcher.language_switcher_dropdown
+        current_locale="en-US"
+        languages={@languages}
+        current_path="/en/page"
+        hide_current
+        group_by_continent
+        continent_threshold={1}
+      />
+      """)
+
+    assert html =~ "Custom French"
+    refute html =~ ~s(href="/phoenix_kit/es/page")
+    refute html =~ ~s(href="/phoenix_kit/en/page")
+  end
+
   describe "per_translation_urls — atom-keyed list (publishing's shape)" do
     test "uses the publishing URL when the language's base code matches" do
       assigns = %{

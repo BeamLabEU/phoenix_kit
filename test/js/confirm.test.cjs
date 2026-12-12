@@ -541,6 +541,20 @@ test("a patch that strips data-pk-armed does not make the second click re-arm", 
   assert.equal(pushed.length, 1, "the second Enter fires");
 });
 
+test("a patch that changes the target needs a fresh confirmation", async () => {
+  reset();
+  const b = twoStep({ id: "ts-changed" });
+  b.click({ detail: 1 });
+  b.setAttribute("phx-value-uuid", "other");
+  await sleep(380);
+  b.click({ detail: 1 });
+  assert.deepEqual(pushed, []);
+  assert.equal(b.hasAttribute("data-pk-armed"), true);
+  await sleep(380);
+  b.click({ detail: 1 });
+  assert.deepEqual(pushed, [{ event: "trash", values: { uuid: "other" } }]);
+});
+
 test("a two-step button re-created under the same id keeps its armed state", async () => {
   reset();
   const b = twoStep({ id: "ts2" });

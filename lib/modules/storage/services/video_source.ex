@@ -25,6 +25,8 @@ defmodule PhoenixKit.Modules.Storage.VideoSource do
   the file, so a rendition is still attempted exactly as before.
   """
 
+  alias PhoenixKit.Modules.Storage.BoundCommand
+
   @hlg "arib-std-b67"
   @hdr_transfers [@hlg, "smpte2084"]
 
@@ -66,7 +68,7 @@ defmodule PhoenixKit.Modules.Storage.VideoSource do
       path
     ]
 
-    case System.cmd("ffprobe", args) do
+    case BoundCommand.cmd("ffprobe", args) do
       {output, 0} -> parse(output)
       {_output, _status} -> unknown()
     end

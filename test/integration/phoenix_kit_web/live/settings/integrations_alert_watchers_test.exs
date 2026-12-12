@@ -7,6 +7,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationsAlertWatchersTest do
   use PhoenixKitWeb.ConnCase, async: false
 
   alias PhoenixKit.Integrations.Watchers
+  alias PhoenixKit.Test.ManagedOrganizationFixtures
   alias PhoenixKit.Users.Auth
   alias PhoenixKit.Users.Permissions
   alias PhoenixKit.Utils.Routes
@@ -51,6 +52,22 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationsAlertWatchersTest do
 
     assert Watchers.chosen() == []
     assert has_element?(view, "#integration-alert-watchers-none")
+  end
+
+  test "shows the contact address or name for a chosen managed organization", %{conn: conn} do
+    org = ManagedOrganizationFixtures.organization()
+
+    other =
+      ManagedOrganizationFixtures.organization(%{contact_email: nil, organization_name: "Delta"})
+
+    {:ok, _} = Watchers.put([org.uuid, other.uuid])
+
+    {:ok, view, html} = live(conn, @list_path)
+
+    assert has_element?(view, "#integration-alert-watchers-form", org.contact_email)
+    assert has_element?(view, "#integration-alert-watchers-form", other.organization_name)
+    refute html =~ org.email
+    refute html =~ other.email
   end
 
   test "marks a chosen person who is no longer active", %{conn: conn, user: user} do

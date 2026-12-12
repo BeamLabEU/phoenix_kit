@@ -73,6 +73,7 @@ defmodule PhoenixKitWeb.Live.Components.TelegramNotificationsCard do
     socket =
       socket
       |> assign(assigns)
+      |> assign_new(:notification_types, fn %{user: user} -> Types.shown_for_user(user) end)
       |> assign_new(:link, fn -> nil end)
       |> assign_new(:message, fn -> nil end)
       |> assign_new(:polling, fn -> false end)
@@ -229,10 +230,13 @@ defmodule PhoenixKitWeb.Live.Components.TelegramNotificationsCard do
 
   def handle_event("save_types", params, socket) do
     submitted = params["telegram_types"] || %{}
-    keys = all_type_keys()
+    keys = Types.pref_keys(socket.assigns.notification_types)
     types = Map.new(keys, &{&1, submitted[&1] == "true"})
 
-    case ChannelConfig.update(socket.assigns.user, @channel, &Map.put(&1, "types", types)) do
+    # Disabled modules and permission changes can hide previously saved choices.
+    case ChannelConfig.update(socket.assigns.user, @channel, fn config ->
+           Map.update(config, "types", types, &Map.merge(&1, types))
+         end) do
       {:ok, _} ->
         {:noreply,
          socket |> assign(:message, {:info, gettext("Telegram preferences saved.")}) |> refresh()}
@@ -323,10 +327,6 @@ defmodule PhoenixKitWeb.Live.Components.TelegramNotificationsCard do
 
   # --- Render ---------------------------------------------------------------
 
-  defp all_type_keys do
-    Enum.flat_map(Types.list(), fn type -> [type.key | Enum.map(type.sub_types, & &1.key)] end)
-  end
-
   defp type_on?(config, key), do: ChannelConfig.type_enabled?(config, key)
 
   @impl true
@@ -416,7 +416,7 @@ defmodule PhoenixKitWeb.Live.Components.TelegramNotificationsCard do
               <p class="text-xs text-base-content/60">
                 {gettext("Nothing is sent to Telegram for a type you leave unchecked.")}
               </p>
-              <%= for type <- Types.shown() do %>
+              <%= for type <- @notification_types do %>
                 <.checkbox
                   name={"telegram_types[#{type.key}]"}
                   checked={type_on?(@config, type.key)}

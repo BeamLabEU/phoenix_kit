@@ -41,6 +41,7 @@ defmodule PhoenixKitWeb.Live.Components.PushNotificationsCard do
     socket =
       socket
       |> assign(assigns)
+      |> assign_new(:notification_types, fn %{user: user} -> Types.shown_for_user(user) end)
       |> assign_new(:browser_state, fn -> "unknown" end)
       |> assign_new(:this_hash, fn -> nil end)
       |> assign_new(:message, fn -> nil end)
@@ -145,7 +146,7 @@ defmodule PhoenixKitWeb.Live.Components.PushNotificationsCard do
     if allowed?(socket.assigns) and Push.enabled?() and Push.any_device?(user.uuid) do
       changes =
         submitted
-        |> Map.take(Types.all_pref_keys())
+        |> Map.take(Types.pref_keys(socket.assigns.notification_types))
         |> Map.new(fn {key, value} -> {key, value == "true"} end)
 
       case ChannelConfig.update(user, "push", fn config ->
@@ -259,7 +260,7 @@ defmodule PhoenixKitWeb.Live.Components.PushNotificationsCard do
           phx-target={@myself}
           class="space-y-2"
         >
-          <div :for={type <- Types.shown()}>
+          <div :for={type <- @notification_types}>
             <.checkbox
               :for={item <- [type | type.sub_types]}
               name={"types[#{item.key}]"}

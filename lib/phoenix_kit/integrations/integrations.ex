@@ -548,48 +548,67 @@ defmodule PhoenixKit.Integrations do
   """
   @spec refresh_access_token(String.t()) :: {:ok, String.t()} | {:error, term()}
   def refresh_access_token(uuid) when is_binary(uuid) do
-    resolved = resolve_uuid(uuid)
+    with {:ok, %{provider: key, data: data}} <- resolve_uuid(uuid),
+         {:ok, provider} <- fetch_provider(key) do
+      case OAuth.refresh_access_token(provider.oauth_config, data) do
+        {:ok, new_token, fields} ->
+          save_refresh(uuid, data, fields, new_token)
 
-    result =
-      with {:ok,
-            %{
-              provider: base_provider,
-              name: name,
-              setting: setting,
-              data: data,
-              undecryptable_fields: undecryptable_fields
-            }} <- resolved,
-           {:ok, provider} <- fetch_provider(base_provider),
-           {:ok, new_token, updated_fields} <-
-             OAuth.refresh_access_token(provider.oauth_config, data),
-           # A failed persist must be an error: for IdPs that rotate the
-           # refresh token, returning `{:ok, token}` here would leave the
-           # now-burned old refresh token in the row.
-           {:ok, _} <-
-             save_integration(
-               setting,
-               data |> Map.merge(updated_fields) |> Map.delete(@alert_sent_at),
-               undecryptable_fields
-             ) do
-        log_activity("integration.token_refreshed", base_provider, name, %{}, "auto", nil, uuid)
+        {:error, :no_refresh_token} = error ->
+          record_no_refresh_token(uuid, data)
+          error
 
-        {:ok, new_token}
+        {:error, reason} = error ->
+          record_refresh_failure(uuid, reason, data)
+          error
       end
-
-    case result do
-      {:ok, _token} ->
-        maybe_record_recovery(uuid)
-        result
-
-      {:error, reason} ->
-        record_refresh_failure(uuid, reason, sent_refresh_token(resolved))
-        result
     end
   end
 
-  # What an attempt on the row as `resolve_uuid/2` read it sends to the provider.
-  defp sent_refresh_token({:ok, %{data: data}}), do: data["refresh_token"]
-  defp sent_refresh_token(_unresolved), do: nil
+  # Do not hold the row lock over HTTP. A late reply belongs to the credentials
+  # sent, even when a provider rotates only the access token. Merge into the
+  # current row so a rename or another unrelated edit survives the request.
+  defp same_credentials?(current, sent) do
+    Enum.all?(~w(client_id client_secret refresh_token access_token), fn key ->
+      current[key] == sent[key]
+    end)
+  end
+
+  defp save_refresh(uuid, sent, fields, new_token) do
+    result =
+      ConnectionLock.run(uuid, fn ->
+        with {:ok, row} <- resolve_uuid(uuid),
+             true <- same_credentials?(row.data, sent) || {:error, :connection_changed},
+             updated = row.data |> Map.merge(fields) |> Map.delete(@alert_sent_at),
+             {:ok, _} <- persist_refresh(row, updated) do
+          {:ok, row}
+        end
+      end)
+
+    with {:ok, row} <- result do
+      log_activity("integration.token_refreshed", row.provider, row.name, %{}, "auto", nil, uuid)
+
+      if row.data["status"] == "error" do
+        Events.broadcast_validated(row.provider, :ok, owner_of(row.data))
+        log_activity("integration.auto_recovered", row.provider, row.name, %{}, "auto", nil, uuid)
+      end
+
+      {:ok, new_token}
+    end
+  end
+
+  # Persist the new token and recovery together. Never return a token whose
+  # rotated refresh token could not be saved.
+  defp persist_refresh(row, updated) do
+    data =
+      if row.data["status"] == "error" do
+        validated_data(updated, :ok)
+      else
+        updated
+      end
+
+    save_integration(row.setting, data, row.undecryptable_fields)
+  end
 
   @doc """
   Disconnect a connection (remove tokens, keep setup credentials).
@@ -701,8 +720,11 @@ defmodule PhoenixKit.Integrations do
   """
   @spec authenticated_request(String.t(), atom(), String.t(), keyword()) ::
           {:ok, Req.Response.t()} | {:error, term()}
-  def authenticated_request(uuid, method, url, opts \\ []) when is_binary(uuid) do
-    with {:ok, data} <- get_credentials(uuid) do
+  def authenticated_request(key, method, url, opts \\ []) when is_binary(key) do
+    # Pin a legacy provider:name to its row before sending the request. A
+    # concurrent rename must not redirect a retry to a different connection.
+    with {:ok, uuid} <- connection_uuid(key),
+         {:ok, data} <- get_credentials(uuid) do
       token = resolve_bearer_token(data)
       opts = put_auth_header(opts, token)
 
@@ -1628,65 +1650,46 @@ defmodule PhoenixKit.Integrations do
     end)
   end
 
-  # `:not_saved` when there is no such connection or its row refused the write.
   defp do_record_validation(uuid, result, opts) do
-    {new_status, validation_text} = validation_fields(result)
-
     case resolve_uuid(uuid, Keyword.get(opts, :owner, :system)) do
-      {:ok,
-       %{
-         provider: base_provider,
-         setting: setting,
-         data: data,
-         undecryptable_fields: undecryptable_fields
-       }} ->
-        status_changed =
-          data["status"] != new_status or data["validation_status"] != validation_text
+      {:ok, row} -> save_validation(row, result)
+      {:error, _} -> :not_saved
+    end
+  end
 
-        now_iso = DateTime.utc_now() |> DateTime.to_iso8601()
+  defp save_validation(row, result) do
+    updated = validated_data(row.data, result)
 
-        base_update = %{
-          "status" => new_status,
-          "last_validated_at" => now_iso,
-          "validation_status" => validation_text
-        }
+    case save_integration(row.setting, updated, row.undecryptable_fields) do
+      {:ok, _} ->
+        if row.data["status"] != updated["status"] or
+             row.data["validation_status"] != updated["validation_status"],
+           do: Events.broadcast_validated(row.provider, result, owner_of(row.data))
 
-        # `connected_at` tracks the LAST successful connection — it's
-        # the timestamp the form's "Connected N ago" line reads from,
-        # so the user expects it to bump on every successful re-test
-        # (a stuck "Connected 35 minutes ago" after a fresh `:ok`
-        # reads as "didn't update even though it connected"). This
-        # also matches the OAuth `exchange_code/4` path, which
-        # always overwrites `connected_at` on a successful token
-        # exchange — keeping the two paths consistent. `{:ok, note}`
-        # successes (SES quota / Brevo credits / scoped-credential
-        # notes) are successful connections too — the credentials
-        # provably worked — so they bump the timestamp the same way.
-        # A success also ends whatever the watchers were told about.
-        {update, kept} =
-          if result == :ok or match?({:ok, _}, result) do
-            {Map.put(base_update, "connected_at", now_iso), Map.delete(data, @alert_sent_at)}
-          else
-            {base_update, data}
-          end
+        :ok
 
-        updated = Map.merge(kept, update)
-
-        case save_integration(setting, updated, undecryptable_fields) do
-          {:ok, _} ->
-            if status_changed,
-              do: Events.broadcast_validated(base_provider, result, owner_of(data))
-
-            :ok
-
-          _ ->
-            :not_saved
-        end
-
-      {:error, _} ->
-        Logger.debug("[Integrations] record_validation skipped — uuid #{inspect(uuid)} not found")
-
+      _ ->
         :not_saved
+    end
+  end
+
+  defp validated_data(data, result) do
+    {status, text} = validation_fields(result)
+    now = DateTime.utc_now() |> DateTime.to_iso8601()
+
+    updated =
+      Map.merge(data, %{
+        "status" => status,
+        "last_validated_at" => now,
+        "validation_status" => text
+      })
+
+    # The form shows the last successful connection, including a successful
+    # re-test with a note. A success also ends the current watcher alert.
+    if status == "connected" do
+      updated |> Map.put("connected_at", now) |> Map.delete(@alert_sent_at)
+    else
+      updated
     end
   end
 
@@ -1729,19 +1732,23 @@ defmodule PhoenixKit.Integrations do
   defp format_validation_reason(:no_refresh_token), do: "No refresh token"
   defp format_validation_reason(reason), do: inspect(reason)
 
-  # `sent_token` is the refresh token the refused attempt sent, nil if it had none.
-  defp record_refresh_failure(uuid, reason, sent_token) do
+  defp record_refresh_failure(uuid, reason, sent) do
     reason_text = format_validation_reason(reason)
 
     saved =
-      ConnectionLock.run(uuid, fn -> do_record_validation(uuid, {:error, reason_text}, []) end)
+      ConnectionLock.run(uuid, fn ->
+        with {:ok, row} <- resolve_uuid(uuid),
+             true <- same_credentials?(row.data, sent) do
+          save_validation(row, {:error, reason_text})
+        end
+      end)
 
     # In a transaction of its own: a refused status save leaves the one above
     # unfit for any further query.
     # With notifications off nothing can be told, so the row is not claimed.
     claim =
       if saved == :ok and Watchers.definitive?(reason) and Notifications.enabled?(),
-        do: claim_alert(uuid, sent_token)
+        do: claim_alert(uuid, sent)
 
     case resolve_uuid(uuid) do
       {:ok, %{provider: provider, name: name}} ->
@@ -1769,7 +1776,7 @@ defmodule PhoenixKit.Integrations do
   # it). That last holds when the winner saved its new token first; a refusal
   # handled before the save may still tell once. Also nil when the stamp cannot
   # be stored, which beats telling on every retry.
-  defp claim_alert(uuid, sent_token) do
+  defp claim_alert(uuid, sent) do
     stamp = DateTime.utc_now() |> DateTime.to_iso8601()
 
     claimed =
@@ -1781,7 +1788,7 @@ defmodule PhoenixKit.Integrations do
                 undecryptable_fields: undecryptable_fields
               }} <- resolve_uuid(uuid),
              true <- Watchers.untold?(data),
-             true <- to_string(data["refresh_token"]) == to_string(sent_token),
+             true <- same_credentials?(data, sent),
              stamped = Map.put(data, @alert_sent_at, stamp),
              {:ok, _} <- save_integration(setting, stamped, undecryptable_fields) do
           :claimed
@@ -1813,17 +1820,6 @@ defmodule PhoenixKit.Integrations do
     end)
 
     :ok
-  end
-
-  defp maybe_record_recovery(uuid) do
-    case resolve_uuid(uuid) do
-      {:ok, %{provider: provider, name: name, data: %{"status" => "error"}}} ->
-        record_validation(uuid, :ok)
-        log_activity("integration.auto_recovered", provider, name, %{}, "auto", nil, uuid)
-
-      _ ->
-        :ok
-    end
   end
 
   # ---------------------------------------------------------------------------
@@ -2170,35 +2166,29 @@ defmodule PhoenixKit.Integrations do
          data["refresh_token"] != "" do
       case refresh_access_token(uuid) do
         {:ok, new_token} ->
-          opts = put_auth_header(opts, new_token)
-          do_request(method, url, opts)
+          do_request(method, url, put_auth_header(opts, new_token))
 
-        {:error, reason} ->
-          Logger.warning("[Integrations] Token refresh failed for #{uuid}: #{inspect(reason)}")
+        {:error, _reason} ->
+          Logger.warning("[Integrations] Token refresh failed for #{uuid}")
 
           {:error, :token_refresh_failed}
       end
     else
       Logger.warning("[Integrations] 401 for #{uuid} but no refresh_token available")
-      if data["auth_type"] == "oauth2", do: record_no_refresh_token(uuid, data)
+      record_no_refresh_token(uuid, data)
       {:error, :unauthorized}
     end
   end
 
-  # The service refused the access token and there is nothing to renew it with.
-  # Only for a connection that has worked: one set up and never signed in stays
-  # as it is. `key` may be "provider:name", as `authenticated_request/4` takes.
-  defp record_no_refresh_token(key, data) do
-    with true <- Watchers.worked?(data),
-         {:ok, uuid} <- connection_uuid(key) do
-      record_refresh_failure(uuid, :no_refresh_token, nil)
-    else
-      _ -> :ok
-    end
+  # A missing refresh token is only an error for a previously working OAuth
+  # connection. A disconnected account or an API key has nothing to renew.
+  defp record_no_refresh_token(uuid, data) do
+    if data["auth_type"] == "oauth2" and Watchers.worked?(data),
+      do: record_refresh_failure(uuid, :no_refresh_token, data)
   rescue
-    error -> log_unrecorded(key, inspect(error.__struct__))
+    error -> log_unrecorded(uuid, inspect(error.__struct__))
   catch
-    kind, _reason -> log_unrecorded(key, to_string(kind))
+    kind, _reason -> log_unrecorded(uuid, to_string(kind))
   end
 
   # The class of the failure only: its message may quote the row.
@@ -2207,7 +2197,14 @@ defmodule PhoenixKit.Integrations do
   end
 
   defp connection_uuid(key) do
-    if uuid?(key), do: {:ok, key}, else: find_uuid_by_provider_name(key, owner: :system)
+    if uuid?(key) do
+      {:ok, key}
+    else
+      case find_uuid_by_provider_name(key, owner: :system) do
+        {:ok, uuid} -> {:ok, uuid}
+        _ -> {:error, :not_configured}
+      end
+    end
   end
 
   # ---------------------------------------------------------------------------

@@ -28,12 +28,7 @@ defmodule PhoenixKit.Integration.Integrations.WatchersTest do
   @stub __MODULE__.TokenEndpoint
   @api_url "https://api.example.com/files"
 
-  # A delivery channel of a module whose key, once armed, exits on the next ask,
-  # as a call to a dead process would. The channel registry rescues a raise
-  # there, not an exit, and neither does `Notifications.create/1`, so the
-  # telling that walks the registry first fails before its row is written.
-  # (Its `configured?/2` cannot be the trigger: routing asks a module's channel
-  # through `Channels.target?/3`, which survives an exit.)
+  # Failure during channel discovery must not cost anyone an inbox row.
   defmodule DeadChannel do
     def key do
       if Process.delete(__MODULE__) == :armed, do: exit(:noproc), else: "dead_channel"
@@ -137,8 +132,7 @@ defmodule PhoenixKit.Integration.Integrations.WatchersTest do
     end)
   end
 
-  # Of these watchers, whichever is told first cannot be: no order is assumed.
-  defp first_telling_fails(_users) do
+  defp fail_channel_lookup_once do
     :ok = ModuleRegistry.register(DeadChannelModule)
     on_exit(fn -> ModuleRegistry.unregister(DeadChannelModule) end)
     Process.put(DeadChannel, :armed)
@@ -285,6 +279,7 @@ defmodule PhoenixKit.Integration.Integrations.WatchersTest do
       assert {:error, :no_refresh_token} = Integrations.refresh_access_token(uuid)
       assert {:error, :no_refresh_token} = Integrations.refresh_access_token(uuid)
 
+      assert status(uuid) == "disconnected"
       assert notices(owner) == []
     end
 
@@ -428,6 +423,7 @@ defmodule PhoenixKit.Integration.Integrations.WatchersTest do
 
       assert {:error, :no_refresh_token} = Integrations.refresh_access_token(uuid)
 
+      assert status(uuid) == "connected"
       assert notices(owner) == []
       assert alert_sent_at(uuid) == nil
     end
@@ -525,11 +521,60 @@ defmodule PhoenixKit.Integration.Integrations.WatchersTest do
       rotated_while_asked(uuid)
 
       assert {:error, {:refresh_failed, 400}} = Integrations.refresh_access_token(uuid)
+      assert status(uuid) == "connected"
       assert notices(owner) == []
       assert alert_sent_at(uuid) == nil
 
       fail_refresh(uuid)
       assert [_] = notices(owner)
+    end
+
+    test "a refresh keeps a rename made while waiting for the provider", %{uuid: uuid} do
+      Req.Test.stub(@stub, fn conn ->
+        {:ok, _} = Integrations.rename_connection(uuid, "Renamed")
+        Req.Test.json(conn, %{"access_token" => "fresh"})
+      end)
+
+      assert {:ok, "fresh"} = Integrations.refresh_access_token(uuid)
+      assert stored(uuid)["name"] == "Renamed"
+    end
+
+    test "a late success cannot reconnect a disconnected account", %{uuid: uuid} do
+      Req.Test.stub(@stub, fn conn ->
+        :ok = Integrations.disconnect(uuid)
+        Req.Test.json(conn, %{"access_token" => "late"})
+      end)
+
+      assert {:error, :connection_changed} = Integrations.refresh_access_token(uuid)
+      assert status(uuid) == "disconnected"
+      refute stored(uuid)["access_token"]
+    end
+
+    test "a late 401 without a refresh token cannot invalidate new credentials", %{owner: owner} do
+      uuid = without_refresh_token("Reconnected")
+
+      Req.Test.stub(@stub, fn conn ->
+        {:ok, _} = Integrations.save_setup(uuid, %{"access_token" => "replaced"})
+        :ok = Integrations.record_validation(uuid, :ok)
+        conn |> Plug.Conn.put_status(401) |> Req.Test.json(%{})
+      end)
+
+      assert {:error, :unauthorized} = request(uuid)
+      assert status(uuid) == "connected"
+      assert notices(owner) == []
+    end
+
+    test "a request by provider and name refreshes the same connection", %{uuid: uuid} do
+      Req.Test.stub(@stub, fn conn ->
+        case Plug.Conn.get_req_header(conn, "authorization") do
+          ["Bearer old-token"] -> conn |> Plug.Conn.put_status(401) |> Req.Test.json(%{})
+          ["Bearer new-token"] -> Req.Test.json(conn, %{"ok" => true})
+          _ -> Req.Test.json(conn, %{"access_token" => "new-token"})
+        end
+      end)
+
+      assert {:ok, %{body: %{"ok" => true}}} = request("google:Google Drive")
+      assert status(uuid) == "connected"
     end
 
     test "when its status cannot be stored: the refresh answers as ever", %{
@@ -660,35 +705,27 @@ defmodule PhoenixKit.Integration.Integrations.WatchersTest do
       assert Watchers.chosen_recipients() == []
     end
 
-    test "the others when telling one of them fails", %{uuid: uuid} do
+    test "a channel key lookup exiting does not cost a watcher their notice", %{uuid: uuid} do
       watchers = [watcher(), watcher(), watcher()]
       {:ok, _} = Watchers.put(Enum.map(watchers, & &1.uuid))
-      first_telling_fails(watchers)
+      fail_channel_lookup_once()
 
       log = capture_log(fn -> fail_refresh(uuid) end)
-
-      assert notice_counts(watchers) == [0, 1, 1]
+      assert log =~ "DeadChannel.key/0 failed"
+      assert notice_counts(watchers) == [1, 1, 1]
       assert alert_sent_at(uuid)
 
-      assert [warning] =
-               log |> String.split("\n") |> Enum.filter(&(&1 =~ "[Integrations.Watchers]"))
-
-      assert warning =~ "a watcher could not be told"
-      for watcher <- watchers, do: refute(warning =~ watcher.email)
-      refute warning =~ "Google Drive"
-
       fail_refresh(uuid)
-      assert notice_counts(watchers) == [0, 1, 1]
+      assert notice_counts(watchers) == [1, 1, 1]
     end
 
     test "only those who were told are counted", %{uuid: uuid} do
-      watchers = [watcher(), watcher(), watcher()]
+      [muted | _] = watchers = [watcher(), watcher(), watcher()]
+      {:ok, _} = Prefs.update(muted, %{"integrations" => false})
       {:ok, _} = Watchers.put(Enum.map(watchers, & &1.uuid))
-      first_telling_fails(watchers)
 
-      capture_log(fn ->
-        assert Watchers.notify_broken(uuid, "google", "Google Drive") == 2
-      end)
+      assert Watchers.notify_broken(uuid, "google", "Google Drive") == 2
+      assert notice_counts(watchers) == [0, 1, 1]
     end
 
     test "each in their own language", %{uuid: uuid} do

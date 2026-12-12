@@ -102,30 +102,10 @@ defmodule PhoenixKit.Notifications.Channels do
   @spec keys() :: [String.t()]
   def keys, do: Enum.map(list(), & &1.key())
 
-  # Collect `notification_channels/0` from every registered module, rescue-guarded
-  # per module so one bad callback can't take down the whole registry.
+  # Discovery needs the same protection as display and delivery. A module
+  # looking up its channels in a process that has stopped can exit here.
   defp external_channels(modules) do
-    modules
-    |> Enum.flat_map(fn mod ->
-      # `Code.ensure_loaded?/1` first — `function_exported?/3` answers false for
-      # a module that simply hasn't been loaded yet (the norm under a release's
-      # lazy loading), which would silently drop that module's channels. Mirrors
-      # `PhoenixKit.Notifications.Types.external_types/0`.
-      if Code.ensure_loaded?(mod) and function_exported?(mod, :notification_channels, 0) do
-        try do
-          mod.notification_channels() |> List.wrap()
-        rescue
-          e ->
-            warn_throttled({mod, :notification_channels}, fn ->
-              "[Notifications.Channels] #{inspect(mod)}.notification_channels/0 failed: #{Exception.message(e)}"
-            end)
-
-            []
-        end
-      else
-        []
-      end
-    end)
+    Enum.flat_map(modules, fn mod -> List.wrap(call(mod, :notification_channels, [], [])) end)
   end
 
   # ── Calls into a channel (never raise) ────────────────────────────────
@@ -350,14 +330,12 @@ defmodule PhoenixKit.Notifications.Channels do
   defp pos_integer?(n), do: is_integer(n) and n > 0
 
   # A channel module must load and answer key/0 with a binary, or it's skipped.
-  defp safe_key(mod) do
-    if Code.ensure_loaded?(mod) and function_exported?(mod, :key, 0) do
-      case mod.key() do
-        key when is_binary(key) and key != "" -> key
-        _ -> nil
-      end
+  defp safe_key(mod) when is_atom(mod) do
+    case call(mod, :key, [], nil) do
+      key when is_binary(key) and key != "" -> key
+      _ -> nil
     end
-  rescue
-    _ -> nil
   end
+
+  defp safe_key(_), do: nil
 end

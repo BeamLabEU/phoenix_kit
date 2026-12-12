@@ -134,6 +134,12 @@ test("a repeated hour is its first occurrence", () => {
   assert.equal(wallToUtc("2026-10-25T03:30", { zone: "Europe/Tallinn" }), utc("2026-10-25T00:30:00Z"));
 });
 
+test("the first repeated hour and spring gap work east of UTC+12", () => {
+  const auckland = { zone: "Pacific/Auckland" };
+  assert.equal(wallToUtc("2026-04-05T02:30", auckland), utc("2026-04-04T13:30:00Z"));
+  assert.equal(wallToUtc("2026-09-27T02:30", auckland), utc("2026-09-26T14:00:00Z"));
+});
+
 test("the difference is judged at the entered instant", () => {
   // London and Lisbon agree all year; London and Tallinn never do.
   assert.equal(zoneDifference("2026-07-01T12:00", { zone: "Europe/London" }, "Europe/Lisbon", 0).differs, false);

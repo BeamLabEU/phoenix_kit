@@ -263,7 +263,9 @@ defmodule PhoenixKitWeb.Live.Components.UserSettings do
       |> assign_new(:show_email_form, fn -> false end)
       |> assign_new(:show_password_form, fn -> false end)
       |> assign_new(:show_notification_prefs, fn -> false end)
-      |> assign_new(:notification_types, fn -> NotificationTypes.shown() end)
+      |> assign_new(:notification_types, fn ->
+        if :notifications in sections, do: NotificationTypes.shown_for_user(user), else: []
+      end)
       |> assign_new(:notification_prefs, fn -> NotificationPrefs.get(user) end)
       |> assign_new(:notification_success_message, fn -> nil end)
       |> assign_new(:current_session_token, fn -> assigns[:current_session_token] end)
@@ -1782,6 +1784,7 @@ defmodule PhoenixKitWeb.Live.Components.UserSettings do
               module={PhoenixKitWeb.Live.Components.TelegramNotificationsCard}
               id="telegram-notifications-card"
               user={@user}
+              notification_types={@notification_types}
               impersonated={@api_keys_impersonated}
             />
 
@@ -1791,6 +1794,7 @@ defmodule PhoenixKitWeb.Live.Components.UserSettings do
               module={PhoenixKitWeb.Live.Components.PushNotificationsCard}
               id="push-notifications-card"
               user={@user}
+              notification_types={@notification_types}
               impersonated={@api_keys_impersonated}
             />
           </div>

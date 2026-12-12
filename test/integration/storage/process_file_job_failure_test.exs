@@ -126,8 +126,10 @@ defmodule PhoenixKit.Modules.Storage.ProcessFileJobFailureTest do
       ProcessFileJob.handle_oban_exception([:oban, :job, :exception], %{}, meta, nil)
     end
 
-    defp leftover! do
-      path = Path.join(TempFiles.job_dir("process-file-4242"), "phoenix_kit_original.mp4")
+    defp leftover!(file) do
+      path =
+        Path.join(TempFiles.job_dir("process-file-4242-#{file.uuid}"), "phoenix_kit_original.mp4")
+
       File.mkdir_p!(Path.dirname(path))
       File.write!(path, "711 MB, once")
       path
@@ -135,7 +137,7 @@ defmodule PhoenixKit.Modules.Storage.ProcessFileJobFailureTest do
 
     test "its temp directory is removed, and the file left processing for the retry" do
       file = file!()
-      path = leftover!()
+      path = leftover!(file)
 
       assert report_killed(file, 1, :failure) == :ok
 
@@ -145,16 +147,23 @@ defmodule PhoenixKit.Modules.Storage.ProcessFileJobFailureTest do
 
     test "the last attempt marks the file failed, which its rescue never got to" do
       file = file!()
-      leftover!()
+      leftover!(file)
 
       report_killed(file, 3, :discard)
 
       assert status(file) == "failed"
     end
 
+    test "the same job number in another installation leaves our attempt alone" do
+      file = file!()
+      path = leftover!(file)
+      assert :ok = report_killed(file!(), 1, :failure)
+      assert File.exists?(path)
+    end
+
     test "another worker's failure is not this job's" do
       file = file!()
-      path = leftover!()
+      path = leftover!(file)
 
       meta = %{
         job: %Oban.Job{

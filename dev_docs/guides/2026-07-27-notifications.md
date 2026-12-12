@@ -41,7 +41,12 @@ def notification_types do
 end
 ```
 
-`Types.list/0` merges core + modules; toggle appears automatically.
+`Types.list/0` includes core and module types. Use `Types.shown(scope)` for a
+person’s settings. It omits disabled modules and checks the optional
+`preference_permission` key of each base type. For example, connection alerts
+use `preference_permission: "integrations_system"`. The sender still checks
+who may receive the alert. Merge only the displayed preferences on save so
+that a hidden choice survives a module or role change.
 
 A type (and each sub-type) may also carry `example:` — one concrete case it
 covers, shown under its description on My Settings ("For example: “Fit the

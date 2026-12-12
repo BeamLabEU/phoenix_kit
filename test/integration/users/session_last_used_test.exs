@@ -159,6 +159,16 @@ defmodule PhoenixKit.Users.SessionLastUsedTest do
       assert Auth.get_user_by_session_token(s.token).uuid == s.organization.uuid
     end
 
+    test "an expired acting session cannot renew the person's session" do
+      s = Fixtures.acting_session()
+      set!(s.root_token, inserted_at: days_ago(62), last_used_at: days_ago(59))
+      set!(s.token, inserted_at: days_ago(61), last_used_at: days_ago(61))
+
+      assert {:ok, []} = Auth.touch_session_tokens([s.token])
+      pass_time!(s.root_token, 2 * 86_400)
+      refute alive?(s.root_token)
+    end
+
     test "an acting session dies with an unused person's session" do
       s = Fixtures.acting_session()
       set!(s.root_token, last_used_at: days_ago(61), inserted_at: days_ago(61))

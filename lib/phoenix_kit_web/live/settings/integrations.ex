@@ -24,6 +24,7 @@ defmodule PhoenixKitWeb.Live.Settings.Integrations do
   alias PhoenixKit.Integrations.Watchers
   alias PhoenixKit.Modules.Storage
   alias PhoenixKit.Settings
+  alias PhoenixKit.Users.Auth.User
   alias PhoenixKit.Utils.Routes
   alias PhoenixKitWeb.Actor
   alias PhoenixKitWeb.Live.Settings.UrlTabs
@@ -242,7 +243,11 @@ defmodule PhoenixKitWeb.Live.Settings.Integrations do
   end
 
   defp assign_watchers(socket) do
-    candidates = Enum.map(Watchers.candidates(), &Map.take(&1, [:uuid, :email, :is_active]))
+    candidates =
+      Enum.map(Watchers.candidates(), fn user ->
+        label = User.delivery_email(user) || User.full_name(user) || user.uuid
+        %{uuid: user.uuid, label: label, is_active: user.is_active}
+      end)
 
     chosen = Watchers.chosen()
     # As `Watchers.recipients/0` has it: then the Owners are told instead.

@@ -4,6 +4,17 @@ defmodule PhoenixKit.Notifications.TypesTest do
   use ExUnit.Case, async: true
 
   alias PhoenixKit.Notifications.Types
+  alias PhoenixKit.Users.Auth.Scope
+
+  test "connection alerts appear only for viewers who can manage site integrations" do
+    member = %Scope{cached_permissions: MapSet.new()}
+    manager = %Scope{cached_permissions: MapSet.new(["integrations_system"])}
+
+    refute "integrations" in Types.pref_keys(Types.shown(member))
+    assert "integrations" in Types.pref_keys(Types.shown(manager))
+    assert "integrations" in Types.all_pref_keys()
+    assert "comments.replies" in Types.pref_keys(Types.shown(member))
+  end
 
   describe "list/0 normalizes core types with sub-types" do
     test "types carry a sub_types list (composed dotted keys) and posts/comments are split" do

@@ -526,22 +526,42 @@ test("LiveView 1.1 (no onCancel): a paused job lets go when its view is destroye
   assert.notStrictEqual(server.deleted, true);
 });
 
-test("LiveView 1.1 (no onCancel): a file the server already holds whole is not reported done after a cancel", async () => {
-  const data = bytes(131072);
-  const server = makeServer(data.length, { held: data.length });
-  server.body = Buffer.from(data);
-  const { ChunkJob } = setup(server);
-  const entry = makeLegacyEntry(data, server);
-  let release;
-  server.holdGet = new Promise((r) => (release = r));
-  const job = new ChunkJob(entry);
-  const running = job.run();
-  await until(() => job.xhr && job.xhr.method === "GET");
+for (const state of ["whole", "partial", "unauthorized"]) {
+  test("LiveView 1.1: cancelling during the offset check releases the job (" + state + ")", async () => {
+    const data = bytes(131072);
+    const held = state === "whole" ? data.length : 65536;
+    const server = makeServer(data.length, { held });
+    const { ChunkJob, chunked } = setup(server);
+    const entry = makeLegacyEntry(data, server);
+    let release;
+    server.holdGet = new Promise((r) => (release = r));
+    const job = new ChunkJob(entry);
+    const running = job.run();
+    await until(() => job.xhr && job.xhr.method === "GET");
 
-  entry.cancelled = true;
-  release();
-  await running;
-  assert.ok(!entry.pct.includes(100), "LiveView is not told 100 for an entry it cancelled");
+    entry.cancelled = true;
+    if (state === "unauthorized") server.token = "expired";
+    release();
+    await running;
+    assert.deepStrictEqual(server.log.map((r) => r.method), ["GET"]);
+    assert.deepStrictEqual(entry.pct, []);
+    assert.strictEqual(entry.err, null);
+    assert.strictEqual(chunked.info(entry.ref), null);
+  });
+}
+
+test("LiveView 1.1: a cancellation while hashing a chunk prevents sending it", async () => {
+  const data = bytes(65536);
+  const server = makeServer(data.length);
+  const entry = makeLegacyEntry(data, server);
+  const crypto = { subtle: { digest: async () => {
+    entry.cancelled = true;
+    return new ArrayBuffer(32);
+  } } };
+  const { ChunkJob, chunked } = setup(server, { window: { crypto } });
+  await new ChunkJob(entry).run();
+  assert.deepStrictEqual(server.log.map((r) => r.method), ["GET"]);
+  assert.strictEqual(chunked.info(entry.ref), null);
 });
 
 test("LiveView 1.2 (onCancel): isCancelled is not asked; only the callback cancels", async () => {

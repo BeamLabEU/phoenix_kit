@@ -42,7 +42,7 @@ defmodule PhoenixKit.Modules.Storage.CaptureDate do
   stronger source, and a manual date never.
   """
 
-  alias PhoenixKit.Modules.Storage.{CameraRaw, ImageProcessor, ProbeCache, Sniff}
+  alias PhoenixKit.Modules.Storage.{BoundCommand, CameraRaw, ImageProcessor, ProbeCache, Sniff}
 
   @typedoc "Where a capture date came from. See the moduledoc."
   @type source :: String.t()
@@ -261,7 +261,7 @@ defmodule PhoenixKit.Modules.Storage.CaptureDate do
       path
     ]
 
-    case System.cmd("ffprobe", args, stderr_to_stdout: true) do
+    case BoundCommand.cmd("ffprobe", args, stderr_to_stdout: true) do
       {output, 0} -> parse_ffprobe_tags(output)
       {_output, _status} -> %{}
     end

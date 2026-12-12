@@ -589,9 +589,10 @@ defmodule PhoenixKitWeb.Users.Auth do
     assign(conn, :phoenix_kit_current_user, active_user)
   end
 
-  # Verify the session fingerprint at most ONCE per request, whatever the
-  # pipeline shape. The shipped `:phoenix_kit_admin_only` pipeline runs BOTH
-  # fetch plugs, and each used to verify independently — so every mismatch
+  # Verify the fingerprint once per token per request. Organization recovery
+  # can change the token between the Integration plug and the fetch plugs.
+  # The `:phoenix_kit_admin_only` pipeline runs both fetch plugs.
+  # Each used to verify independently, so every mismatch
   # was checked twice and `verify_fingerprint/4` logged its line twice. The
   # first verification's result is cached on the conn and reused.
   #
@@ -604,13 +605,15 @@ defmodule PhoenixKitWeb.Users.Auth do
 
   defp check_fingerprint_once(conn, user_token) do
     case conn.private[:phoenix_kit_fingerprint_valid] do
-      nil ->
+      {^user_token, valid?} ->
+        {conn, valid?}
+
+      _ ->
         result = Auth.verify_session_fingerprint(conn, user_token)
         valid? = fingerprint_allows_access?(result)
-        {Plug.Conn.put_private(conn, :phoenix_kit_fingerprint_valid, valid?), valid?}
 
-      valid? ->
-        {conn, valid?}
+        {Plug.Conn.put_private(conn, :phoenix_kit_fingerprint_valid, {user_token, valid?}),
+         valid?}
     end
   end
 
@@ -726,6 +729,16 @@ defmodule PhoenixKitWeb.Users.Auth do
     else
       conn
     end
+  rescue
+    # The fingerprint and remembered-token lookups can fail independently of
+    # the UPDATE. Keep the original conn so a fetch plug still verifies access.
+    error ->
+      Logger.warning("[PhoenixKit] session renewal failed: #{inspect(error.__struct__)}")
+      conn
+  catch
+    :exit, _ ->
+      Logger.warning("[PhoenixKit] session renewal failed: database unavailable")
+      conn
   end
 
   defp do_renew_session_use(conn, token) do

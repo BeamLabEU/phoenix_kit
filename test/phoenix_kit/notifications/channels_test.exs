@@ -24,6 +24,20 @@ defmodule PhoenixKit.Notifications.ChannelsTest do
 
   defp configure(opts), do: Application.put_env(:phoenix_kit, :test_channels_module, opts)
 
+  defmodule OfflineModule do
+    def enabled?, do: true
+    def notification_channels, do: exit(:noproc)
+  end
+
+  test "a module that exits during discovery cannot hide the remaining channels" do
+    ModuleRegistry.register(OfflineModule)
+    on_exit(fn -> ModuleRegistry.unregister(OfflineModule) end)
+    configure(channels: [SpecChannel])
+
+    assert capture_log(fn -> assert SpecChannel in Channels.shown() end) =~
+             "OfflineModule.notification_channels/0 failed"
+  end
+
   describe "list/0 and shown/0" do
     test "a disabled module's channel is listed but not shown" do
       configure(enabled: false, channels: [SpecChannel])

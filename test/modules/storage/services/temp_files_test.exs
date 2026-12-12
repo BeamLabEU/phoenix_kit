@@ -112,6 +112,28 @@ defmodule PhoenixKit.Modules.Storage.TempFilesTest do
     refute File.exists?(TempFiles.job_dir("job-5"))
   end
 
+  test "a job name must be a single path component" do
+    for name <- ["", ".", "..", "nested/job", "../other", "nested\\job"] do
+      assert_raise ArgumentError, fn -> TempFiles.job_dir(name) end
+    end
+  end
+
+  test "cleanup never follows a linked temp root or jobs directory", %{tmp: tmp} do
+    other = Path.join(tmp, "elsewhere")
+    file = other |> Path.join("job-1/original") |> write!() |> age!(5)
+    age!(Path.dirname(file), 5)
+
+    for link <- [TempFiles.root(), Path.join(TempFiles.root(), "jobs")] do
+      File.mkdir_p!(Path.dirname(link))
+      File.ln_s!(other, link)
+      assert TempFiles.sweep() == 0
+      TempFiles.remove_orphaned("job-1")
+      assert_raise ArgumentError, fn -> TempFiles.with_job_dir("job-1", fn -> :ok end) end
+      assert File.exists?(file)
+      File.rm!(link)
+    end
+  end
+
   test "the sweep removes old leftovers and nothing else", %{tmp: tmp} do
     root = TempFiles.root()
 
@@ -159,14 +181,17 @@ defmodule PhoenixKit.Modules.Storage.TempFilesTest do
   test "the sweep leaves a job directory a live process owns, however old" do
     test = self()
 
-    spawn_link(fn ->
-      TempFiles.with_job_dir("process-file-9", fn ->
-        TempFiles.current() |> Path.join("a") |> write!() |> age!(10)
-        age!(TempFiles.current(), 10)
-        send(test, :ready)
-        Process.sleep(:infinity)
-      end)
-    end)
+    start_supervised!(
+      {Task,
+       fn ->
+         TempFiles.with_job_dir("process-file-9", fn ->
+           TempFiles.current() |> Path.join("a") |> write!() |> age!(10)
+           age!(TempFiles.current(), 10)
+           send(test, :ready)
+           Process.sleep(:infinity)
+         end)
+       end}
+    )
 
     assert_receive :ready
     assert TempFiles.sweep(max_age: :timer.hours(3)) == 0

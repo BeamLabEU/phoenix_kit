@@ -34,6 +34,7 @@ defmodule PhoenixKit.Modules.Storage.HeifHdr do
 
   require Logger
 
+  alias PhoenixKit.Modules.Storage.BoundCommand
   alias PhoenixKit.Modules.Storage.HdrResize
   alias PhoenixKit.Modules.Storage.HeifBoxes
   alias PhoenixKit.Modules.Storage.ImageProcessor
@@ -80,7 +81,7 @@ defmodule PhoenixKit.Modules.Storage.HeifHdr do
 
   defp detect_ffmpeg do
     if System.find_executable("ffmpeg") && System.find_executable("ffprobe") do
-      case System.cmd("ffmpeg", ["-version"], stderr_to_stdout: true) do
+      case BoundCommand.cmd("ffmpeg", ["-version"], stderr_to_stdout: true) do
         {output, 0} -> version_ok?(output)
         _ -> false
       end
@@ -335,7 +336,7 @@ defmodule PhoenixKit.Modules.Storage.HeifHdr do
   defp run(command, args) do
     case System.find_executable("timeout") do
       nil ->
-        System.cmd(command, args, stderr_to_stdout: true)
+        BoundCommand.cmd(command, args, stderr_to_stdout: true)
 
       timeout ->
         System.cmd(timeout, ["#{@timeout_seconds}", command | args], stderr_to_stdout: true)
