@@ -289,10 +289,20 @@ defmodule PhoenixKit.ConsoleAgent.Items do
   defp due?(_item, _last, _now), do: true
 
   @doc false
-  # When this node started, in Unix seconds.
+  # When this node started, in Unix seconds. Worked out once and kept: computed afresh, the
+  # two clocks it reads can round a second apart, and an item sent just after start would
+  # then look older than the start and be sent again.
   def started_at do
-    {uptime_ms, _} = :erlang.statistics(:wall_clock)
-    System.system_time(:second) - div(uptime_ms, 1000)
+    case :persistent_term.get({__MODULE__, :started_at}, nil) do
+      nil ->
+        {uptime_ms, _} = :erlang.statistics(:wall_clock)
+        at = System.system_time(:second) - div(uptime_ms, 1000)
+        :persistent_term.put({__MODULE__, :started_at}, at)
+        at
+
+      at ->
+        at
+    end
   end
 
   defp timeout(ms) when is_integer(ms) and ms > 0, do: min(ms, @max_timeout)

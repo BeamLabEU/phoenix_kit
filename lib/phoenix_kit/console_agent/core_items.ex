@@ -7,10 +7,10 @@ defmodule PhoenixKit.ConsoleAgent.CoreItems do
 
   import Ecto.Query
 
+  alias PhoenixKit.Email.Branding
   alias PhoenixKit.Jobs.ObanStore
   alias PhoenixKit.Migrations.Modules, as: ModuleMigrations
   alias PhoenixKit.Migrations.Postgres, as: CoreMigrations
-  alias PhoenixKit.Email.Branding
   alias PhoenixKit.ModuleRegistry
   alias PhoenixKit.Settings
 
