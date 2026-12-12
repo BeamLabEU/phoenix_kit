@@ -92,12 +92,13 @@ defmodule PhoenixKit.Integration.ConsoleAgentItemsTest do
     assert [%{"key" => "core.users", "sensitivity" => "business"}, %{"key" => "core.versions"}] =
              first["manifest"]
 
-    # Acknowledged: the manifest is not sent again, and hourly items aren't due yet.
+    # Acknowledged: the manifest is not sent again, and the hourly versions aren't due yet
+    # (users, a check-in item, is sent every time).
     {:ok, _} = CheckIn.run(reload(link))
     [_, second] = sent(sent)
     refute Map.has_key?(second, "manifest")
     assert second["manifest_hash"] == first["manifest_hash"]
-    assert second["items"] == %{}
+    assert Map.keys(second["items"]) == ["core.users"]
   end
 
   test "switching off sends one tombstone, then nothing", %{link: link, sent: sent} do
@@ -110,6 +111,23 @@ defmodule PhoenixKit.Integration.ConsoleAgentItemsTest do
     [_, tomb, after_tomb] = sent(sent)
     assert tomb["items"] == %{"core.failed_jobs" => %{"tombstone" => true}}
     assert after_tomb["items"] == %{}
+  end
+
+  test "an hourly item is due again after a restart, and not before an hour otherwise" do
+    started = Items.started_at()
+    now = System.system_time(:second)
+    assert started <= now
+
+    settings = fn sent ->
+      %{"items" => %{"core.versions" => true}, "sent" => %{"core.versions" => sent}}
+    end
+
+    assert Map.has_key?(
+             Items.collect_for(%Link{settings: settings.(started - 10)}),
+             "core.versions"
+           )
+
+    refute Map.has_key?(Items.collect_for(%Link{settings: settings.(now)}), "core.versions")
   end
 
   test "an unknown key can't be switched on", %{link: link} do

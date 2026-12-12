@@ -41,7 +41,9 @@ defmodule PhoenixKit.ConsoleAgent.Items do
   Any item may add `attention: :ok | :warning | :error`; a collector that fails or takes
   longer than its time sends `attention: error` for that item, never failing the check-in.
   The time is 3 s, or the item's `timeout:` in milliseconds (at most 15 s) for a collector
-  known to be slow (best on an `hourly` or `daily` item).
+  known to be slow (best on an `hourly` or `daily` item). An `hourly` or `daily` item is
+  also sent on the first check-in after the site starts, since a restart is usually a
+  deploy, when versions and migrations change.
 
   ## On the wire
 
@@ -279,10 +281,19 @@ defmodule PhoenixKit.ConsoleAgent.Items do
     Map.merge(tombstones, collected)
   end
 
+  # An item last sent before this node started is due again: a restart is usually a deploy,
+  # which is when versions and migrations change.
   defp due?(%{every: every}, last, now) when is_integer(last),
-    do: now - last >= Map.fetch!(@every, every) - 5
+    do: last < started_at() or now - last >= Map.fetch!(@every, every) - 5
 
   defp due?(_item, _last, _now), do: true
+
+  @doc false
+  # When this node started, in Unix seconds.
+  def started_at do
+    {uptime_ms, _} = :erlang.statistics(:wall_clock)
+    System.system_time(:second) - div(uptime_ms, 1000)
+  end
 
   defp timeout(ms) when is_integer(ms) and ms > 0, do: min(ms, @max_timeout)
   defp timeout(_), do: @timeout

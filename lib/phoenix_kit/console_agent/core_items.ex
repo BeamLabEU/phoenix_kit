@@ -61,7 +61,7 @@ defmodule PhoenixKit.ConsoleAgent.CoreItems do
         kind: :stat,
         title: "Users",
         description: "How many user accounts the site has (a total, no names)",
-        every: :hourly,
+        every: :check_in,
         sensitivity: :business,
         unit: "users",
         measure: :gauge,
