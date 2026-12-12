@@ -130,6 +130,14 @@ defmodule PhoenixKit.Integration.ConsoleAgentItemsTest do
     refute Map.has_key?(Items.collect_for(%Link{settings: settings.(now)}), "core.versions")
   end
 
+  test "the site details encode as named pairs" do
+    [item] = Enum.filter(Items.declared(), &(&1.key == "core.site"))
+    [{"core.site", encoded}] = Items.collect_all([item])
+    assert encoded["attention"] == "ok"
+    keys = Enum.map(encoded["data"]["pairs"], &hd/1)
+    assert keys == ["name", "url", "logo_url", "time_zone", "registration"]
+  end
+
   test "an unknown key can't be switched on", %{link: link} do
     assert Items.set_enabled(link, "evil.thing", true) == {:error, :unknown_item}
   end

@@ -10,12 +10,23 @@ defmodule PhoenixKit.ConsoleAgent.CoreItems do
   alias PhoenixKit.Jobs.ObanStore
   alias PhoenixKit.Migrations.Modules, as: ModuleMigrations
   alias PhoenixKit.Migrations.Postgres, as: CoreMigrations
+  alias PhoenixKit.Email.Branding
   alias PhoenixKit.ModuleRegistry
+  alias PhoenixKit.Settings
 
   @doc "Core's item declarations."
   @spec items() :: [map()]
   def items do
     [
+      %{
+        key: "core.site",
+        kind: :key_values,
+        title: "Site details",
+        description: "The site's name, logo, address, time zone and whether sign-up is open",
+        sensitivity: :ops,
+        every: :check_in,
+        collect: {__MODULE__, :site}
+      },
       %{
         key: "core.versions",
         kind: :key_values,
@@ -131,6 +142,38 @@ defmodule PhoenixKit.ConsoleAgent.CoreItems do
         {:ok, "Up to date (core V#{installed})"}
     end
   end
+
+  @doc """
+  The site's own details, as `{key, value}` pairs a console lays out as a header:
+  `name`, `url`, `logo_url` (an absolute, permanent link to the project logo, or `""`),
+  `time_zone` (an offset such as `UTC+2`) and `registration` (`open` or `closed`).
+  """
+  def site do
+    offset = Settings.get_setting_cached("time_zone", "0")
+
+    %{
+      pairs: [
+        {"name", Settings.get_project_title_cached()},
+        {"url", Settings.get_setting_cached("site_url", "") || ""},
+        {"logo_url", Branding.logo_url()},
+        {"time_zone", time_zone(offset)},
+        {"registration",
+         if(Settings.get_boolean_setting("allow_registration", true), do: "open", else: "closed")}
+      ]
+    }
+  end
+
+  defp time_zone(offset) do
+    case Float.parse(to_string(offset)) do
+      {n, _} when n == 0 -> "UTC"
+      {n, _} when n > 0 -> "UTC+" <> trim(n)
+      {n, _} -> "UTC" <> trim(n)
+      :error -> to_string(offset)
+    end
+  end
+
+  defp trim(n) when n == trunc(n), do: Integer.to_string(trunc(n))
+  defp trim(n), do: Float.to_string(n)
 
   @doc false
   def failed_jobs do
