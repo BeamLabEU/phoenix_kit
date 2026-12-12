@@ -240,8 +240,10 @@ defmodule PhoenixKit.Modules.Storage.ProcessFileJob do
   defp job_dir_name(%Oban.Job{id: id, args: %{"file_uuid" => uuid}}) when is_integer(id),
     do: "process-file-#{id}-#{uuid}"
 
-  # A job run outside a queue (`Oban.Testing.perform_job/3`, inline mode) has no id:
-  # a directory of its own per run.
+  # A hand-built `%Oban.Job{}` with no integer id. `perform_job/3` and a queued
+  # job both have one, so they keep one directory across attempts and the
+  # telemetry handler can name it. This fallback is a new name on every call,
+  # so that handler cannot find the directory; the sweeper removes it.
   defp job_dir_name(_job), do: "process-file-local-#{System.unique_integer([:positive])}"
 
   @telemetry_handler "phoenix-kit-process-file-killed"

@@ -225,6 +225,19 @@ defmodule PhoenixKit.Utils.TimeZoneTest do
   end
 
   describe "valid?/1" do
+    test "an unusable stored zone is offered as UTC" do
+      assert TimeZone.usable("+5:45") == "0"
+      assert TimeZone.usable("Mars/Olympus") == "0"
+      assert TimeZone.usable(nil) == "0"
+      assert TimeZone.usable("") == "0"
+      assert TimeZone.usable("Europe/Warsaw") == "Europe/Warsaw"
+      assert TimeZone.usable("5.5") == "5.5"
+
+      values = TimeZone.options(selected: TimeZone.usable("+5:45")) |> Enum.map(&elem(&1, 1))
+      assert "0" in values
+      refute "+5:45" in values
+    end
+
     test "accepts identifiers, legacy offsets and blank" do
       assert TimeZone.valid?("Europe/Warsaw")
       assert TimeZone.valid?("5.5")
@@ -283,7 +296,7 @@ defmodule PhoenixKit.Utils.TimeZoneTest do
     end
 
     test "no profile value — nil, blank, a map without the column, no user, nil — is the site setting" do
-      site = PhoenixKit.Settings.get_setting("time_zone", "0")
+      site = PhoenixKit.Settings.get_setting("time_zone", "0") |> TimeZone.usable()
       assert TimeZone.for_viewer(%{user_timezone: nil}) == site
       assert TimeZone.for_viewer(%{user_timezone: ""}) == site
       assert TimeZone.for_viewer(%{uuid: "partial"}) == site

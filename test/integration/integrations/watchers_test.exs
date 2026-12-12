@@ -564,6 +564,47 @@ defmodule PhoenixKit.Integration.Integrations.WatchersTest do
       assert notices(owner) == []
     end
 
+    test "two refreshes of one expired token both answer with the stored token", %{uuid: uuid} do
+      # Both were sent the same credentials and the provider answered both.
+      # The one that saves second finds the first one's token in the row.
+      Req.Test.stub(@stub, fn conn ->
+        Req.Test.stub(@stub, &Req.Test.json(&1, %{"access_token" => "first"}))
+        {:ok, "first"} = Integrations.refresh_access_token(uuid)
+        Req.Test.json(conn, %{"access_token" => "second"})
+      end)
+
+      assert {:ok, "first"} = Integrations.refresh_access_token(uuid)
+      assert stored(uuid)["access_token"] == "first"
+      assert status(uuid) == "connected"
+    end
+
+    test "a request whose refresh lost to another one is still sent", %{uuid: uuid} do
+      asked = :counters.new(1, [])
+
+      Req.Test.stub(@stub, fn conn ->
+        case Plug.Conn.get_req_header(conn, "authorization") do
+          ["Bearer first"] ->
+            Req.Test.json(conn, %{"ok" => true})
+
+          ["Bearer " <> _] ->
+            conn |> Plug.Conn.put_status(401) |> Req.Test.json(%{})
+
+          _ ->
+            :counters.add(asked, 1, 1)
+
+            if :counters.get(asked, 1) == 1 do
+              {:ok, "first"} = Integrations.refresh_access_token(uuid)
+              Req.Test.json(conn, %{"access_token" => "second"})
+            else
+              Req.Test.json(conn, %{"access_token" => "first"})
+            end
+        end
+      end)
+
+      assert {:ok, %{status: 200, body: %{"ok" => true}}} = request(uuid)
+      assert stored(uuid)["access_token"] == "first"
+    end
+
     test "a request by provider and name refreshes the same connection", %{uuid: uuid} do
       Req.Test.stub(@stub, fn conn ->
         case Plug.Conn.get_req_header(conn, "authorization") do

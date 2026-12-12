@@ -39,6 +39,17 @@ defmodule PhoenixKit.Notifications.RoutingTest do
     :ok
   end
 
+  defmodule ShadowSpec do
+    def key, do: "spec"
+    def configured?(_user_uuid, _config), do: true
+  end
+
+  defmodule LaterSpecModule do
+    def module_key, do: "later_spec"
+    def enabled?, do: true
+    def notification_channels, do: [PhoenixKit.Test.SpecChannel]
+  end
+
   test "a channel that raises in configured?/2 costs the other channels nothing" do
     user = %{
       uuid: "00000000-0000-7000-8000-000000000001",
@@ -54,6 +65,32 @@ defmodule PhoenixKit.Notifications.RoutingTest do
       end)
 
     assert log =~ "RaisingChannel"
+  end
+
+  test "an enabled module still delivers a key a disabled module claimed first" do
+    # `list/0` keeps the earlier disabled module. `shown/0` never sees it, so
+    # the later enabled module owns the key a person can switch. Immediate
+    # delivery has to ask that module.
+    Application.put_env(:phoenix_kit, :test_channels_module,
+      enabled: false,
+      channels: [ShadowSpec]
+    )
+
+    ModuleRegistry.register(LaterSpecModule)
+    on_exit(fn -> ModuleRegistry.unregister(LaterSpecModule) end)
+
+    user = %{
+      uuid: "00000000-0000-7000-8000-000000000002",
+      custom_fields: config_for(~w(spec), "comments")
+    }
+
+    capture_log(fn ->
+      assert ShadowSpec in Channels.list()
+      refute SpecChannel in Channels.list()
+    end)
+
+    assert SpecChannel in Channels.shown()
+    assert [{SpecChannel, _}] = Routing.targets_for_type(user, "comments")
   end
 
   test "the in-app row is still created for a user routed to a failing channel" do

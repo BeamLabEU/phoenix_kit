@@ -19,6 +19,7 @@ defmodule PhoenixKitWeb.Live.Settings.Users do
   alias PhoenixKit.Users.Role
   alias PhoenixKit.Users.Roles
   alias PhoenixKit.Utils.Routes
+  alias PhoenixKit.Utils.TimeZone
   alias PhoenixKitWeb.Actor
   alias PhoenixKitWeb.Components.ProfileSettingsTabs
   alias PhoenixKitWeb.Live.Settings.UrlTabs
@@ -40,6 +41,7 @@ defmodule PhoenixKitWeb.Live.Settings.Users do
     merged_settings =
       Map.merge(defaults, current_settings)
       |> Map.take(Settings.public_setting_keys())
+      |> TimeZone.coerce_site_zone()
 
     # Load custom fields
     field_definitions = CustomFields.list_field_definitions()

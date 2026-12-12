@@ -46,6 +46,7 @@ function createDom() {
       this.ctrlKey = !!init.ctrlKey;
       this.metaKey = !!init.metaKey;
       this.shiftKey = !!init.shiftKey;
+      this.altKey = !!init.altKey;
       this.defaultPrevented = false;
       this._stop = false;
       this._stopNow = false;
@@ -234,7 +235,16 @@ function createDom() {
     target.dispatchEvent(new Event("pointerdown", { bubbles: true }));
   }
 
-  return { window, document, body: document.body, el, key, pointerdown, auxclick, log, Event, CustomEvent, topLayer: () => topLayer };
+  // A detached node has no ancestors, so its events never reach document.
+  // A browser still delivers the focusout from a node removed while focused.
+  function bubble(target, type, init) {
+    const e = new Event(type, Object.assign({ bubbles: true }, init || {}));
+    e.target = target;
+    document._fire(e, "bubble");
+    return e;
+  }
+
+  return { window, document, body: document.body, el, key, pointerdown, auxclick, bubble, log, Event, CustomEvent, topLayer: () => topLayer };
 }
 
 module.exports = { createDom };

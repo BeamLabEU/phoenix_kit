@@ -36,28 +36,24 @@ defmodule PhoenixKitWeb.Live.Settings do
     current_settings = Settings.list_public_settings()
     defaults = Settings.get_defaults()
 
-    # The saved site timezone has to be one of the offered options, or the
-    # <select> renders with its FIRST option selected and the next save of this
-    # form silently rewrites the site's timezone. Every installation that
-    # predates named timezones stores an offset like "0", which is no longer a
-    # row on its own, so it is added as one.
-    saved_time_zone =
-      Map.get(current_settings, "time_zone") || Settings.get_setting("time_zone", "0")
+    # Merge defaults with current settings to ensure all keys exist, then
+    # take only the public keys again — defaults still lists the restricted
+    # ones (with their harmless placeholder values), and the merge must not
+    # reintroduce them. An unusable zone becomes "0" before the select is
+    # built: a value that matches no option submits the first row
+    # (Pacific/Midway) on the next save. A legacy offset such as "0" is not a
+    # row on its own, so `options/1` adds it.
+    merged_settings =
+      Map.merge(defaults, current_settings)
+      |> Map.take(Settings.public_setting_keys())
+      |> TimeZone.coerce_site_zone()
 
     setting_options =
       Map.put(
         Settings.get_setting_options(),
         "time_zone",
-        TimeZone.options(selected: saved_time_zone)
+        TimeZone.options(selected: merged_settings["time_zone"])
       )
-
-    # Merge defaults with current settings to ensure all keys exist, then
-    # take only the public keys again — defaults still lists the restricted
-    # ones (with their harmless placeholder values), and the merge must not
-    # reintroduce them.
-    merged_settings =
-      Map.merge(defaults, current_settings)
-      |> Map.take(Settings.public_setting_keys())
 
     # Create form changeset
     changeset = Settings.change_settings(merged_settings)

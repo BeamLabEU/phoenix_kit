@@ -26,7 +26,14 @@ defmodule PhoenixKit.Modules.Storage.TempFiles.Sweeper do
   @impl true
   def handle_info(:sweep, %{task: nil} = state) do
     Process.send_after(self(), :sweep, state.interval)
-    {:noreply, %{state | task: Task.async(fn -> TempFiles.sweep() end)}}
+    # Not linked: a sweep that exits must not take this process with it.
+    # The :DOWN below is what clears `task` so the next hour can run.
+    task =
+      if Process.whereis(PhoenixKit.TaskSupervisor) do
+        Task.Supervisor.async_nolink(PhoenixKit.TaskSupervisor, fn -> TempFiles.sweep() end)
+      end
+
+    {:noreply, %{state | task: task}}
   end
 
   def handle_info(:sweep, state) do

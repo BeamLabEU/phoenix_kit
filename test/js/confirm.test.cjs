@@ -17,7 +17,7 @@ const { createDom } = require("./support/mini_dom.cjs");
 
 const noop = () => {};
 const dom = createDom();
-const { window, document, body, el, key, pointerdown, auxclick, log } = dom;
+const { window, document, body, el, key, pointerdown, auxclick, bubble, log } = dom;
 const opened = [];
 
 const storage = { getItem: () => null, setItem: noop, removeItem: noop, key: () => null, length: 0 };
@@ -372,6 +372,62 @@ test("Ctrl/Meta/Shift-click on a data-confirm link opens it the way asked after 
   assert.deepEqual(log, ["delete /s/1"]);
 });
 
+test("Alt-click on a data-confirm link is left to the browser", () => {
+  reset();
+  const a = body.appendChild(el("a", { href: "/y", "data-confirm": "Open?" }));
+  a.click({ altKey: true });
+  assert.equal(dialog(), null);
+  assert.deepEqual(log, ["navigate /y"]);
+  assert.deepEqual(opened, []);
+
+  const method = body.appendChild(el("a", { href: "#", "data-method": "delete", "data-to": "/s/1", "data-confirm": "Sign out?" }));
+  method.click({ altKey: true });
+  assert.ok(dialog(), "a data-method link has no browser alt action");
+  cancelBtn().click();
+
+  const btn = body.appendChild(el("button", { type: "button", "phx-click": "go", "data-confirm": "Go?" }));
+  btn.click({ altKey: true });
+  assert.ok(dialog(), "Alt is not a way past a button");
+  cancelBtn().click();
+  assert.deepEqual(pushed, []);
+});
+
+test("Alt-click still asks where the click does more than the browser's save", async () => {
+  reset();
+  // LiveView runs a phx-click whatever the modifier.
+  const act = body.appendChild(el("a", { href: "/items/1", "phx-click": "delete", "data-confirm": "Delete it?" }));
+  act.click({ altKey: true });
+  assert.ok(dialog(), "an anchor with a phx-click");
+  cancelBtn().click();
+
+  // LiveView navigates on an Alt+click of its own links.
+  const live = body.appendChild(el("a", { href: "/admin/x", "data-phx-link": "redirect", "data-phx-link-state": "push", "data-confirm": "Leave?" }));
+  live.click({ altKey: true });
+  assert.ok(dialog(), "a LiveView link");
+  cancelBtn().click();
+
+  const row = body.appendChild(el("a", { href: "/row/1" }));
+  const inner = row.appendChild(el("button", { type: "button", "phx-click": "delete", "data-confirm": "Delete?" }));
+  inner.click({ altKey: true });
+  assert.ok(dialog(), "a button inside a link");
+  cancelBtn().click();
+
+  const wrap = body.appendChild(el("div", { "phx-click": "pick" }));
+  const within = wrap.appendChild(el("a", { href: "/y", "data-confirm": "Open?" }));
+  within.click({ altKey: true });
+  assert.ok(dialog(), "a link inside a phx-click");
+  cancelBtn().click();
+
+  assert.deepEqual(pushed, []);
+  assert.deepEqual(log, []);
+
+  const step = body.appendChild(el("a", { href: "/z", "phx-click": "trash", "data-pk-two-step": "Sure?" }));
+  step.click({ altKey: true, detail: 1 });
+  assert.equal(step.hasAttribute("data-pk-armed"), true, "a two-step link arms, it does not fire");
+  assert.deepEqual(pushed, []);
+  assert.deepEqual(log, []);
+});
+
 test("focus returns to the summary when a patch closed the <details> holding the trigger", () => {
   reset();
   const details = body.appendChild(el("details"));
@@ -565,6 +621,48 @@ test("a two-step button re-created under the same id keeps its armed state", asy
   await sleep(380);
   fresh.click({ detail: 1 });
   assert.deepEqual(pushed, [{ event: "trash", values: { uuid: "u9" } }]);
+});
+
+test("a mouse press on a replaced two-step button still confirms", async () => {
+  reset();
+  const b = twoStep({ id: "ts-mouse" });
+  b.click({ detail: 1 });
+  b.remove();
+  const fresh = twoStep({ id: "ts-mouse" });
+  await sleep(380);
+  pointerdown(fresh);
+  assert.equal(fresh.hasAttribute("data-pk-armed"), true, "the press adopts the replacement");
+  fresh.click({ detail: 1 });
+  assert.deepEqual(pushed, [{ event: "trash", values: { uuid: "u9" } }]);
+});
+
+test("focus moving onto a replaced two-step button keeps it armed", async () => {
+  reset();
+  const b = twoStep({ id: "ts-focus" });
+  b.focus();
+  b.click({ detail: 1 });
+  b.remove();
+  const fresh = twoStep({ id: "ts-focus" });
+  bubble(b, "focusout", { relatedTarget: fresh });
+  assert.equal(fresh.hasAttribute("data-pk-armed"), true);
+  await sleep(380);
+  pointerdown(fresh);
+  fresh.click({ detail: 1 });
+  assert.deepEqual(pushed, [{ event: "trash", values: { uuid: "u9" } }]);
+});
+
+test("a press elsewhere disarms a replaced two-step button", () => {
+  reset();
+  const b = twoStep({ id: "ts-away" });
+  b.click({ detail: 1 });
+  b.remove();
+  const fresh = twoStep({ id: "ts-away" });
+  const other = body.appendChild(el("button"));
+  pointerdown(other);
+  assert.equal(fresh.hasAttribute("data-pk-armed"), false);
+  fresh.click({ detail: 1 });
+  assert.deepEqual(pushed, [], "the press away started the confirmation over");
+  assert.equal(fresh.hasAttribute("data-pk-armed"), true);
 });
 
 test("a middle click on a two-step link neither opens it nor arms", () => {

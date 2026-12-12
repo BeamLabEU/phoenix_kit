@@ -574,26 +574,70 @@ defmodule PhoenixKit.Integrations do
     end)
   end
 
+  # Another refresh of the same expired token saved first: two requests were
+  # refused at once and the provider answered both. The row holds the winner's
+  # token with the refresh token that came with it, so this reply is dropped
+  # and its caller gets the stored token. A disconnect leaves no token.
+  defp renewed_meanwhile?(current, sent) do
+    current["status"] == "connected" and present?(current["access_token"]) and
+      current["access_token"] != sent["access_token"] and
+      current["client_id"] == sent["client_id"] and
+      current["client_secret"] == sent["client_secret"]
+  end
+
   defp save_refresh(uuid, sent, fields, new_token) do
     result =
       ConnectionLock.run(uuid, fn ->
-        with {:ok, row} <- resolve_uuid(uuid),
-             true <- same_credentials?(row.data, sent) || {:error, :connection_changed},
-             updated = row.data |> Map.merge(fields) |> Map.delete(@alert_sent_at),
-             {:ok, _} <- persist_refresh(row, updated) do
-          {:ok, row}
-        end
+        with {:ok, row} <- resolve_uuid(uuid), do: store_refresh(row, sent, fields)
       end)
 
-    with {:ok, row} <- result do
-      log_activity("integration.token_refreshed", row.provider, row.name, %{}, "auto", nil, uuid)
+    case result do
+      {:ok, row} ->
+        log_activity(
+          "integration.token_refreshed",
+          row.provider,
+          row.name,
+          %{},
+          "auto",
+          nil,
+          uuid
+        )
 
-      if row.data["status"] == "error" do
-        Events.broadcast_validated(row.provider, :ok, owner_of(row.data))
-        log_activity("integration.auto_recovered", row.provider, row.name, %{}, "auto", nil, uuid)
-      end
+        if row.data["status"] == "error" do
+          Events.broadcast_validated(row.provider, :ok, owner_of(row.data))
 
-      {:ok, new_token}
+          log_activity(
+            "integration.auto_recovered",
+            row.provider,
+            row.name,
+            %{},
+            "auto",
+            nil,
+            uuid
+          )
+        end
+
+        {:ok, new_token}
+
+      {:renewed, stored_token} ->
+        {:ok, stored_token}
+
+      error ->
+        error
+    end
+  end
+
+  defp store_refresh(row, sent, fields) do
+    cond do
+      same_credentials?(row.data, sent) ->
+        updated = row.data |> Map.merge(fields) |> Map.delete(@alert_sent_at)
+        with {:ok, _} <- persist_refresh(row, updated), do: {:ok, row}
+
+      renewed_meanwhile?(row.data, sent) ->
+        {:renewed, row.data["access_token"]}
+
+      true ->
+        {:error, :connection_changed}
     end
   end
 

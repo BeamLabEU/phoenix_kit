@@ -17,6 +17,7 @@ defmodule PhoenixKitWeb.Live.Settings.Authorization do
   alias PhoenixKit.Users.Turnstile
   alias PhoenixKit.Utils.CssValue
   alias PhoenixKit.Utils.Routes
+  alias PhoenixKit.Utils.TimeZone
   alias PhoenixKitWeb.Actor
   alias PhoenixKitWeb.Live.Settings.SecurityGate
   alias PhoenixKitWeb.Live.Settings.UrlTabs
@@ -51,7 +52,10 @@ defmodule PhoenixKitWeb.Live.Settings.Authorization do
 
     # Keep legacy Turnstile credentials out of the page assigns.
     merged_settings =
-      defaults |> Map.merge(current_settings) |> Map.delete("turnstile_secret_key")
+      defaults
+      |> Map.merge(current_settings)
+      |> Map.delete("turnstile_secret_key")
+      |> TimeZone.coerce_site_zone()
 
     changeset = Settings.change_settings(merged_settings)
 

@@ -686,12 +686,9 @@ defmodule PhoenixKit.Utils.Date do
   # Cached, unlike the two format keys: a list renders one formatted instant
   # per row, and the zone is read for each of them on top of the format.
   def site_time_zone do
-    case Settings.get_setting_cached("time_zone", "0") do
-      # A value that is neither (`update_setting/2` does not check; the admin
-      # form does) is UTC both ways: shown and parsed alike.
-      zone when is_binary(zone) and zone != "" -> if TimeZone.valid?(zone), do: zone, else: "0"
-      _ -> "0"
-    end
+    # `update_setting/2` does not check the zone. An unusable value is UTC
+    # both ways — shown and parsed — and the settings form submits that too.
+    Settings.get_setting_cached("time_zone", "0") |> TimeZone.usable()
   end
 
   # A `NaiveDateTime` is UTC here, as in every other function of this module;

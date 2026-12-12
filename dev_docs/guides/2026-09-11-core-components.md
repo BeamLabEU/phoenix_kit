@@ -107,7 +107,9 @@ one, so a wrapper works) and lets that click through, so the action is
 exactly the one the element always had; `phoenix_html`'s
 `phoenix.link.click` for it is stopped on the document, so the browser is
 not asked a second time. A middle or Ctrl/Meta/Shift click on a link asks
-too, then opens it in a new tab. A trigger re-rendered while the dialog was
+too, then opens it in a new tab. Alt+click on a plain link (no `phx-click`
+on or around it, not a LiveView link, no `data-method`) is the browser's save
+gesture and is left alone; anywhere else it asks. A trigger re-rendered while the dialog was
 open is found again by its `id`; if a patch changed what it does (its
 `phx-click`, `phx-value-*`, `href`, `data-confirm` …) Confirm runs nothing.
 With `<html data-pk-native-confirm>` the bulk-select hook asks through

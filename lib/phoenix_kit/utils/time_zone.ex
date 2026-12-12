@@ -1164,6 +1164,28 @@ defmodule PhoenixKit.Utils.TimeZone do
   def valid?(value), do: identifier?(value) or legacy_offset?(value)
 
   @doc """
+  A stored zone a page can use.
+
+  The value itself when it is an identifier or a legacy offset, and `"0"`
+  (UTC) for blank or anything else. `Date.site_time_zone/0`, `for_viewer/1`
+  and the settings forms share this, so an unusable value stays UTC on the
+  `<select>` too: a select whose value matches no option submits its first
+  option, and the next save would replace the site zone with that.
+  """
+  @spec usable(term()) :: String.t()
+  def usable(value) when is_binary(value) and value != "" do
+    if valid?(value), do: value, else: "0"
+  end
+
+  def usable(_value), do: "0"
+
+  @doc false
+  @spec coerce_site_zone(map()) :: map()
+  def coerce_site_zone(settings) when is_map(settings) do
+    Map.update(settings, "time_zone", "0", &usable/1)
+  end
+
+  @doc """
   Moves `datetime` into the zone named by `value`.
 
   An identifier goes through `DateTime.shift_zone/3`, so DST is applied for the
@@ -1360,7 +1382,7 @@ defmodule PhoenixKit.Utils.TimeZone do
 
   # `Settings.get_setting/2` already answers the default when the database
   # is unreachable, so nothing here needs rescuing.
-  defp site_zone, do: PhoenixKit.Settings.get_setting("time_zone", "0")
+  defp site_zone, do: PhoenixKit.Settings.get_setting("time_zone", "0") |> usable()
 
   @doc """
   The UTC instant at which `date` begins in `value` — the lower bound of a

@@ -9,13 +9,14 @@ defmodule PhoenixKit.Notifications.Channels do
   `key/0` collides with a core (or already-seen) key is dropped with a warning,
   so core always wins.
 
-  `shown/0` is `list/0` narrowed the way `PhoenixKit.Notifications.Types.shown/0`
-  narrows types: core's channels and those of the modules that are **enabled**.
-  What a person is shown — the settings matrix, the Messages page — works off
-  `shown/0`, and so does what is sent: routing (`target?/3`), the delivery
-  worker and the digest sweep never send through the channel of a disabled
-  module. Hidden from the person, it would otherwise keep sending where they
-  can no longer switch it off.
+  `shown/0` is built the same way from core and the modules that are
+  **enabled** only. It is not `list/0` with the disabled modules taken out:
+  a key a disabled module claimed first is still offered here by a later
+  enabled module. The settings matrix, the Messages page, routing, the
+  delivery worker and the digest sweep all use `shown/0`, so the channel a
+  person can switch is the one that sends. A disabled module's channel is
+  never a target. Hidden from the person, it would otherwise keep sending
+  where they can no longer switch it off.
 
   Every entry is a module implementing `PhoenixKit.Notifications.Channel`.
 
@@ -54,8 +55,10 @@ defmodule PhoenixKit.Notifications.Channels do
   def list, do: build(ModuleRegistry.all_modules())
 
   @doc """
-  The channels to show a person: core's and those of the modules that are
-  enabled. Same order and duplicate rule as `list/0`.
+  The channels to show a person, and to send through: core's and those of
+  the modules that are enabled. Same first-claim rule as `list/0`, over that
+  smaller set, so a disabled module that claimed a key does not hide an
+  enabled module's channel.
   """
   @spec shown() :: [module()]
   def shown, do: build(ModuleRegistry.enabled_modules())

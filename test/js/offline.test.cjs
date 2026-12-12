@@ -399,6 +399,33 @@ test("an edit outside any guard does nothing, offline or not", () => {
   assert.equal(p.html.getAttribute("data-pk-connection"), null);
 });
 
+test("an edit while a reconnect is settling still warns if the socket drops again", () => {
+  const g = guardedPage();
+  g.drop();
+  g.p.fireDoc("input", g.input);
+  g.back();
+  g.p.advance(1000);
+  g.p.fireDoc("input", g.input);
+  g.p.advance(2000);
+  assert.equal(g.guard.hasAttribute("data-pk-unsent"), false, "the settle wait ended");
+  g.drop();
+  assert.equal(g.guard.hasAttribute("data-pk-unsent"), true);
+  assert.equal(g.unload(), true);
+});
+
+test("an acknowledgement during the settle wait forgets that edit", () => {
+  const g = guardedPage();
+  g.drop();
+  g.p.fireDoc("input", g.input);
+  g.back();
+  g.p.advance(1000);
+  g.p.fireDoc("input", g.input);
+  g.p.fireDoc("pk:unsent-clear", g.input);
+  g.p.advance(2000);
+  g.drop();
+  assert.equal(g.unload(), false);
+});
+
 test("an edit made just before the socket is seen dead counts; an older one does not", () => {
   const g = guardedPage();
   g.p.fireDoc("input", g.input);
@@ -511,6 +538,92 @@ test("a person reads only their own partition, a namespace only its own", async 
   assert.equal(await b.api.store("pub").clear(), 0);
   assert.equal((await a.api.store("pub").get("k")).value, "from a");
   assert.equal((await a.api.store("pub").list()).length, 1);
+});
+
+// The memory backend never aborts a transaction. Real IndexedDB fires
+// onabort synchronously from abort(), and that error has no .reason — the
+// refusal (full, signed out, wiped) has to win.
+function fakeIndexedDB() {
+  const records = new Map();
+  function later(result) {
+    const req = { result: undefined, error: null };
+    queueMicrotask(() => {
+      req.result = result;
+      if (req.onsuccess) req.onsuccess({ target: req });
+    });
+    return req;
+  }
+  function objectStore() {
+    return {
+      get(id) { return later(records.has(id) ? records.get(id) : undefined); },
+      put(rec) { records.set(rec.id, rec); return later(rec.id); },
+      delete(id) { records.delete(id); return later(undefined); },
+      index() {
+        return {
+          getAll(part) {
+            return later(Array.from(records.values()).filter((rec) => rec.part === part));
+          },
+        };
+      },
+    };
+  }
+  return {
+    records,
+    open() {
+      const req = { result: null, error: null };
+      const db = {
+        close() {},
+        createObjectStore() { return { createIndex() {} }; },
+        transaction() {
+          let aborted = false;
+          const tx = {
+            error: null,
+            objectStore,
+            abort() {
+              aborted = true;
+              const err = new Error("AbortError");
+              err.name = "AbortError";
+              tx.error = err;
+              if (tx.onabort) tx.onabort();
+            },
+          };
+          queueMicrotask(() => {
+            queueMicrotask(() => {
+              if (!aborted && tx.oncomplete) tx.oncomplete();
+            });
+          });
+          return tx;
+        },
+      };
+      queueMicrotask(() => {
+        req.result = db;
+        if (req.onupgradeneeded) req.onupgradeneeded();
+        if (req.onsuccess) req.onsuccess();
+      });
+      return req;
+    },
+  };
+}
+
+test("an IndexedDB abort keeps the refusal reason", async () => {
+  const idb = fakeIndexedDB();
+  const p = makePage();
+  p.window.indexedDB = idb;
+  p.window.localStorage = { getItem: () => null, setItem: noop, removeItem: noop };
+  p.el({
+    "data-pk-offline": "",
+    "data-pk-offline-user": "user-a",
+    "data-pk-offline-max-entries": "1",
+    "data-pk-offline-max-bytes": "100",
+    "data-pk-offline-max-age-days": "1",
+  });
+  const box = off.create(p.window, { now: () => 1000 }).store("pub");
+  await box.put("kept", 1);
+  await assert.rejects(box.put("extra", 2), (e) => e && e.reason === "full");
+  assert.equal(idb.records.size, 1);
+  p.cookies.set("pk_offline_used=; max-age=0");
+  await assert.rejects(box.put("kept", 3), (e) => e && e.reason === "signed_out");
+  assert.equal(idb.records.size, 1);
 });
 
 test("caps: too large, full (replacing a kept key still works), unserialisable", async () => {

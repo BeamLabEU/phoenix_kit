@@ -308,7 +308,12 @@ test("a size budget keeps the public file public", () => {
   // IndexedDB outbox, all opt-in; generic groundwork any page may use, the guard
   // delegated on the document like the declarative handlers. 502 165 B, so
   // 492 KiB = 503 808 B leaves ~1.6 KB).
-  assert.ok(publicBytes < 492 * 1024, "phoenix_kit.js is " + publicBytes + " bytes");
+  // -> 496 (review fixes to the confirmations and the offline foundation,
+  // ~2.9 KB with their notes: a press or focus on a two-step button a patch
+  // replaced adopts it, Alt+click on a plain link is left to the browser, an
+  // aborted IndexedDB write keeps the refusal's reason, and the settle timer
+  // keeps the lookback. 506 393 B, so 496 KiB = 507 904 B leaves ~1.5 KB).
+  assert.ok(publicBytes < 496 * 1024, "phoenix_kit.js is " + publicBytes + " bytes");
   assert.ok(adminBytes > publicBytes / 2, "the admin file is where the weight went");
 });
 

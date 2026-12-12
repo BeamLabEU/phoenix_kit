@@ -41,7 +41,10 @@ defmodule PhoenixKit.Notifications.Routing do
   def targets_for_type(user, type_key) when is_binary(type_key) do
     configs = ChannelConfig.all_for(user)
 
-    for channel <- Channels.list(),
+    # `shown/0`, not `list/0`. A disabled module can win a key in `list/0`,
+    # and `target?/3` then drops that module. The enabled module that owns
+    # the same key among the channels a person can switch would never be asked.
+    for channel <- Channels.shown(),
         config = Map.get(configs, channel.key(), %{}),
         ChannelConfig.enabled?(config),
         ChannelConfig.type_enabled?(config, type_key),

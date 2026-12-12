@@ -7763,6 +7763,8 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
 //    If a patch changed what it would do while the dialog was open (its
 //    phx-click, phx-value-*, href, data-confirm…), nothing runs. A middle or
 //    Ctrl/Meta/Shift click on a link opens it in a new tab after confirm.
+//    Alt+click on a plain link (no phx-click, not a LiveView link) is the
+//    browser's own save gesture and is left alone.
 //    phoenix_html would ask again on that second click: its
 //    `phoenix.link.click` is stopped on the document for an element that
 //    carries `data-confirm`. Options:
@@ -7867,6 +7869,19 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     var href = a.getAttribute("href");
     if (!href || /^(#|javascript:)/i.test(href)) return false;
     return e.type === "auxclick" || e.ctrlKey || e.metaKey || e.shiftKey;
+  }
+
+  // Alt+click on a plain link saves or downloads it, and a replayed click()
+  // cannot carry Alt, so that gesture is left to the browser. Only where the
+  // browser's own action is all the click does: a LiveView link navigates on
+  // an Alt+click and a phx-click runs on it, so those ask as ever, and so
+  // does a button inside a link. Alt is not a way past the dialog.
+  function altSave(e, a) {
+    if (!e.altKey || e.type === "auxclick") return false;
+    if (a.tagName !== "A" || a.hasAttribute("data-method") || a.hasAttribute("data-phx-link")) return false;
+    if (a.closest("[phx-click]")) return false;
+    var href = a.getAttribute("href");
+    return !!href && !/^(#|javascript:)/i.test(href);
   }
 
   var passing = null;
@@ -8023,6 +8038,7 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     if (!text) return;
     var actor = t.closest(ACTOR);
     if (!actor || !el.contains(actor)) actor = el;
+    if (altSave(e, actor)) return;
     var tab = newTab(e, actor);
     if (e.type === "auxclick" && !tab) return;
     stop(e);
@@ -8048,11 +8064,36 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     }
   }
 
+  function stepOf(node) {
+    return node && node.closest ? node.closest("[data-pk-two-step]") : null;
+  }
+
+  // A patch may replace the button under the same id. The press or the focus
+  // that lands on that replacement is still this confirmation; a press
+  // anywhere else disarms. pointerdown runs before click, so this has to
+  // adopt the new node or the second click only arms it again.
+  function adoptStep(step) {
+    if (!armed || !step || !step.hasAttribute || !step.hasAttribute("data-pk-two-step")) return false;
+    if (armed.el === step || armed.el.contains(step)) return true;
+    if (armed.sig !== signature(step)) return false;
+    if (armed.el.isConnected || !step.id || armed.el.id !== step.id) return false;
+    armed.el = step;
+    if (!step.hasAttribute("data-pk-armed")) step.setAttribute("data-pk-armed", "");
+    return true;
+  }
+
   function onTwoStepAway(e) {
     if (!armed) return;
-    var to = e.type === "focusout" ? e.relatedTarget : e.target;
-    if (e.type === "focusout" && !armed.el.contains(e.target)) return;
-    if (!to || !armed.el.contains(to)) disarm();
+    if (e.type === "focusout") {
+      if (!armed.el.contains(e.target)) return;
+      if (adoptStep(stepOf(e.relatedTarget))) return;
+      var lost = !e.relatedTarget || e.relatedTarget.isConnected === false;
+      if (lost && !armed.el.isConnected && armed.el.id && adoptStep(document.getElementById(armed.el.id))) return;
+      disarm();
+      return;
+    }
+    if (adoptStep(stepOf(e.target))) return;
+    disarm();
   }
 
   window.addEventListener("click", onConfirmClick, true);
@@ -11657,18 +11698,33 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
     }
     // Read and change in the same transaction, including across tabs. An
     // expired entry must not be deleted after another writer replaced it.
+    // A refusal thrown by the change (full, signed out, wiped) is the
+    // rejection: abort() fires onabort before it returns, and that error
+    // carries no reason.
     function run(read, change) {
       return open().then(function (d) {
         return new Promise(function (resolve, reject) {
-          var tx = d.transaction("entries", "readwrite"), out;
+          var tx = d.transaction("entries", "readwrite"), out, settled = false;
+          function finish(fn, value) {
+            if (settled) return;
+            settled = true;
+            fn(value);
+          }
           var store = tx.objectStore("entries");
           var req = read(store);
           req.onsuccess = function () {
             try { out = change(req.result, store); }
-            catch (err) { tx.abort(); reject(err); }
+            catch (err) {
+              finish(reject, err);
+              try { tx.abort(); } catch (_) {}
+            }
           };
-          tx.oncomplete = function () { resolve(out); };
-          tx.onabort = function () { reject(tx.error); };
+          req.onerror = function (ev) {
+            if (ev && ev.preventDefault) ev.preventDefault();
+            finish(reject, req.error);
+          };
+          tx.oncomplete = function () { finish(resolve, out); };
+          tx.onabort = function () { finish(reject, tx.error); };
         });
       });
     }
@@ -11806,8 +11862,11 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
       announce(el, true);
     }
 
-    function clearDirty(el) {
-      recent = recent.filter(function (r) { return r.el !== el; });
+    // Drops the leave-page mark. The settle timer uses this alone: keystrokes
+    // during that wait stay in the lookback, so a socket that dies again
+    // inside the heartbeat window still warns. An acknowledgement forgets
+    // the lookback too (clearDirty).
+    function releaseDirty(el) {
       var i = find(el);
       if (i === -1) return;
       if (dirty[i].timer) win.clearTimeout(dirty[i].timer);
@@ -11815,6 +11874,11 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
       el.removeAttribute("data-pk-unsent");
       syncUnload();
       announce(el, false);
+    }
+
+    function clearDirty(el) {
+      recent = recent.filter(function (r) { return r.el !== el; });
+      releaseDirty(el);
     }
 
     var recent = []; // [{el, at}] guards edited while online, for the lookback
@@ -11832,7 +11896,7 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
         }
         var ms = settleMs(d.el);
         if (ms < 0 || d.timer) return;
-        d.timer = win.setTimeout(function () { d.timer = null; if (state === "online") clearDirty(d.el); }, ms);
+        d.timer = win.setTimeout(function () { d.timer = null; if (state === "online") releaseDirty(d.el); }, ms);
       });
     }
 

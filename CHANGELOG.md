@@ -1,4 +1,4 @@
-## 3.12.0 - Unreleased
+## 3.12.0 - 2026-12-12
 
 Run `mix phoenix_kit.update` for V239, which records when a session was last used.
 Previously expired sessions stay expired. Update Leaf alongside PhoenixKit with
@@ -88,13 +88,25 @@ Previously expired sessions stay expired. Update Leaf alongside PhoenixKit with
 - **Concurrent OAuth requests.** A late response cannot overwrite a disconnect, mark
   replaced credentials as broken or issue a stale alert. A request by connection name
   uses the same connection for its retry. Trying to refresh a disconnected account
-  or an API key leaves its status intact.
+  or an API key leaves its status intact. Two requests that renew the same expired
+  token at once both go through: the one that saves second uses the stored token.
 - **Notification delivery.** A module that exits while listing its channels or identifying
   one no longer prevents other channels or the inbox from receiving a notification.
-  Saving Telegram preferences preserves hidden choices.
+  Saving Telegram preferences preserves hidden choices. Immediate delivery uses the
+  channel an enabled module shows in settings, even when a disabled module registered
+  the same key first.
 - **Offline edits.** Acknowledged edits stay cleared after a connection loss. Outbox
   writes enforce the entry limit across tabs, and expiry cleanup preserves newer edits.
   When local storage is available, even an idle tab detects a completed logout wipe.
+  A browser that aborts an IndexedDB write (the outbox is full, or a logout or wipe
+  landed mid-write) reports that reason. Typing while a reconnect is settling still
+  warns on leave if the connection drops again within 30 seconds.
+- **Confirmations.** A mouse click confirms a two-step button LiveView replaced under
+  the same id. Alt-click on a plain confirmation link keeps the browser's own save
+  action. A LiveView link, a `phx-click` and a two-step link still ask.
+- **Time zone.** A stored site zone that is neither a named zone nor a legacy offset
+  stays UTC on General, Users and Authorization settings. Saving one of those pages
+  no longer replaces it with the first zone in the list.
 - **Session renewal.** An expired organization token cannot extend its manager’s session.
   A request that changes accounts checks the new account’s fingerprint separately.
 - **Media processing.** Temporary job directories include the file UUID so installations
