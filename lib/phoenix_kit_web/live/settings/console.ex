@@ -50,7 +50,6 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
       )
       |> assign(:console_url, ConsoleAgent.default_console_url())
       |> assign(:busy, false)
-      |> assign(:preview, nil)
       |> assign_link()
 
     {:ok, socket}
@@ -183,22 +182,7 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
         {:error, _} -> {:error, gettext("That item can't be shared.")}
       end
     end)
-    |> then(fn {:noreply, socket} -> {:noreply, assign(socket, :preview, nil)} end)
   end
-
-  def handle_event("preview", _params, socket) do
-    case ConsoleAgent.current_link() do
-      nil ->
-        {:noreply, socket}
-
-      link ->
-        json = link |> Items.preview() |> Jason.encode!(pretty: true)
-        {:noreply, assign(socket, :preview, json)}
-    end
-  end
-
-  def handle_event("close_preview", _params, socket),
-    do: {:noreply, assign(socket, :preview, nil)}
 
   def handle_info(:refresh, socket) do
     Process.send_after(self(), :refresh, @refresh_ms)
@@ -615,11 +599,6 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
                 icon="hero-share"
                 body_class="gap-4"
               >
-                <:actions>
-                  <button type="button" phx-click="preview" class="btn btn-sm btn-ghost">
-                    <.icon name="hero-eye" class="w-4 h-4" /> {gettext("Preview")}
-                  </button>
-                </:actions>
                 <p class="text-sm text-base-content/70">
                   {gettext(
                     "Everything here is off until you switch it on. Switching an item off tells the console to delete what it holds of it."
@@ -644,12 +623,6 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
                           <span :if={item.kind != :report} class="badge badge-ghost badge-xs">
                             {every_label(item.every)}
                           </span>
-                          <span
-                            :if={item.sensitivity == :business}
-                            class="badge badge-info badge-soft badge-xs"
-                          >
-                            {gettext("business data")}
-                          </span>
                           <span :if={item.personal_data} class="badge badge-warning badge-xs">
                             {gettext("personal data")}
                           </span>
@@ -665,18 +638,6 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
                       />
                     </label>
                   </div>
-                </div>
-
-                <div :if={@preview} id="console-preview" class="flex flex-col gap-2">
-                  <div class="flex items-center justify-between">
-                    <span class="text-sm font-medium">
-                      {gettext("Sent at the next check-in, besides the heartbeat:")}
-                    </span>
-                    <button type="button" phx-click="close_preview" class="btn btn-xs btn-ghost">
-                      {gettext("Close")}
-                    </button>
-                  </div>
-                  <pre class="bg-base-200 rounded-box p-3 text-xs overflow-x-auto max-h-96">{@preview}</pre>
                 </div>
               </.form_section>
           <% end %>
