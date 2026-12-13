@@ -256,7 +256,21 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
   defp every_label(:daily), do: gettext("daily")
 
   defp source_label("core"), do: "PhoenixKit"
-  defp source_label(key), do: key
+
+  # A module's own name ("Web Analytics"), not its key ("web_analytics").
+  defp source_label(key) do
+    case PhoenixKit.ModuleRegistry.get_by_key(key) do
+      mod when is_atom(mod) and not is_nil(mod) ->
+        if function_exported?(mod, :module_name, 0), do: mod.module_name(), else: humanize(key)
+
+      _ ->
+        humanize(key)
+    end
+  rescue
+    _ -> humanize(key)
+  end
+
+  defp humanize(key), do: key |> String.replace("_", " ") |> String.capitalize()
 
   defp error_text(:unknown_state),
     do: gettext("This linking request is unknown or already used. Start again.")
@@ -352,12 +366,16 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
       current_path={@current_path}
       project_title={@project_title}
     >
-      <div class="flex flex-col gap-6 px-4 py-6 max-w-3xl">
-        <%= cond do %>
-          <% is_nil(@link) or @link.status == "enrolling" -> %>
-            <div class="card bg-base-100 border border-base-300" id="console-connect">
-              <div class="card-body gap-4">
-                <h2 class="card-title">{gettext("Connect to a console")}</h2>
+      <div class="container flex flex-col mx-auto px-4 py-6">
+        <div class="w-full max-w-3xl mx-auto flex flex-col gap-6">
+          <%= cond do %>
+            <% is_nil(@link) or @link.status == "enrolling" -> %>
+              <.form_section
+                id="console-connect"
+                title={gettext("Connect to a console")}
+                icon="hero-link"
+                body_class="gap-4"
+              >
                 <div :if={!@encrypted?} class="alert alert-warning text-sm" id="console-plaintext">
                   {gettext(
                     "Encryption is off on this site, so the key this site signs with is stored in the database as it is: anyone with a copy of the database can act as this site towards the console. Turn encryption on first (see Integrations)."
@@ -397,12 +415,15 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
                     console: @link.console_url
                   )}
                 </p>
-              </div>
-            </div>
-          <% @link.status == "awaiting_confirmation" -> %>
-            <div class="card bg-base-100 border border-warning" id="console-confirm">
-              <div class="card-body gap-4">
-                <h2 class="card-title">{gettext("Confirm the link")}</h2>
+              </.form_section>
+            <% @link.status == "awaiting_confirmation" -> %>
+              <.form_section
+                id="console-confirm"
+                title={gettext("Confirm the link")}
+                icon="hero-shield-check"
+                class="border border-warning"
+                body_class="gap-4"
+              >
                 <p class="text-sm text-base-content/70">
                   {gettext(
                     "Check that this is the console and organisation you meant. The key fingerprint is shown on the console's site page too."
@@ -431,17 +452,16 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
                     {gettext("Cancel")}
                   </button>
                 </div>
-              </div>
-            </div>
-          <% true -> %>
-            <div class="card bg-base-100 border border-base-300" id="console-linked">
-              <div class="card-body gap-4">
-                <div class="flex items-center justify-between gap-2 flex-wrap">
-                  <h2 class="card-title">
-                    {@link.console_name || @link.console_url}
-                  </h2>
-                  <.link_badge link={@link} />
-                </div>
+              </.form_section>
+            <% true -> %>
+              <.form_section
+                id="console-linked"
+                title={@link.console_name || @link.console_url}
+                icon="hero-signal"
+                body_class="gap-4"
+                wrap_actions
+              >
+                <:actions><.link_badge link={@link} /></:actions>
 
                 <div :if={!@key_readable} class="alert alert-error text-sm">
                   {key_unreadable_text()}
@@ -538,7 +558,7 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
                         type="checkbox"
                         name="value"
                         value="on"
-                        class="toggle toggle-sm"
+                        class="toggle toggle-primary toggle-sm"
                         checked={Live.always_connected?(@link)}
                       />
                       <span class="label-text">{gettext("Always stay connected")}</span>
@@ -574,27 +594,32 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
                   <button
                     type="button"
                     phx-click="forget"
-                    data-confirm={
+                    {confirm_attrs(
                       gettext(
-                        "Forget this link? The site stops reporting and its key is deleted. Linking again creates a new key."
-                      )
-                    }
-                    class="btn btn-sm btn-error btn-outline"
+                        "The site stops reporting and its key is deleted. Linking again creates a new key."
+                      ),
+                      title: gettext("Forget this link?"),
+                      label: gettext("Forget link"),
+                      danger: true
+                    )}
+                    class="btn btn-sm btn-error btn-outline ml-auto"
                   >
                     {gettext("Forget link")}
                   </button>
                 </div>
-              </div>
-            </div>
+              </.form_section>
 
-            <div class="card bg-base-100 border border-base-300" id="console-items">
-              <div class="card-body gap-4">
-                <div class="flex items-center justify-between gap-2 flex-wrap">
-                  <h2 class="card-title">{gettext("What this site shares")}</h2>
+              <.form_section
+                id="console-items"
+                title={gettext("What this site shares")}
+                icon="hero-share"
+                body_class="gap-4"
+              >
+                <:actions>
                   <button type="button" phx-click="preview" class="btn btn-sm btn-ghost">
                     <.icon name="hero-eye" class="w-4 h-4" /> {gettext("Preview")}
                   </button>
-                </div>
+                </:actions>
                 <p class="text-sm text-base-content/70">
                   {gettext(
                     "Everything here is off until you switch it on. Switching an item off tells the console to delete what it holds of it."
@@ -602,41 +627,44 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
                 </p>
 
                 <div :for={{source, items} <- @items} class="flex flex-col gap-2">
-                  <h3 class="text-xs font-semibold uppercase tracking-wide text-base-content/60">
-                    {source_label(source)}
-                  </h3>
-                  <label
-                    :for={item <- items}
-                    class="flex items-start gap-3 rounded-box border border-base-300 p-3 cursor-pointer"
-                    id={"console-item-" <> String.replace(item.key, ".", "-")}
-                  >
-                    <input
-                      type="checkbox"
-                      class="toggle toggle-sm mt-0.5"
-                      checked={item.on}
-                      phx-click="toggle_item"
-                      phx-value-key={item.key}
-                      phx-value-value={if(item.on, do: "off", else: "on")}
-                    />
-                    <span class="flex flex-col gap-0.5">
-                      <span class="font-medium">{item.title}</span>
-                      <span :if={item.description} class="text-xs text-base-content/60">
-                        {item.description}
-                      </span>
-                      <span class="flex gap-1 flex-wrap mt-1">
-                        <span class="badge badge-ghost badge-xs">{kind_label(item.kind)}</span>
-                        <span :if={item.kind != :report} class="badge badge-ghost badge-xs">{every_label(
-                          item.every
-                        )}</span>
-                        <span :if={item.sensitivity == :business} class="badge badge-info badge-xs">
-                          {gettext("business data")}
+                  <h3 class="text-sm font-semibold">{source_label(source)}</h3>
+                  <div class="rounded-box border border-base-300 divide-y divide-base-200">
+                    <label
+                      :for={item <- items}
+                      class="flex items-center gap-4 px-4 py-3 cursor-pointer hover:bg-base-200/40"
+                      id={"console-item-" <> String.replace(item.key, ".", "-")}
+                    >
+                      <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+                        <span class="text-sm font-medium">{item.title}</span>
+                        <span :if={item.description} class="text-xs text-base-content/60">
+                          {item.description}
                         </span>
-                        <span :if={item.personal_data} class="badge badge-warning badge-xs">
-                          {gettext("personal data")}
+                        <span class="flex gap-1 flex-wrap mt-1">
+                          <span class="badge badge-ghost badge-xs">{kind_label(item.kind)}</span>
+                          <span :if={item.kind != :report} class="badge badge-ghost badge-xs">
+                            {every_label(item.every)}
+                          </span>
+                          <span
+                            :if={item.sensitivity == :business}
+                            class="badge badge-info badge-soft badge-xs"
+                          >
+                            {gettext("business data")}
+                          </span>
+                          <span :if={item.personal_data} class="badge badge-warning badge-xs">
+                            {gettext("personal data")}
+                          </span>
                         </span>
                       </span>
-                    </span>
-                  </label>
+                      <input
+                        type="checkbox"
+                        class="toggle toggle-primary toggle-sm shrink-0"
+                        checked={item.on}
+                        phx-click="toggle_item"
+                        phx-value-key={item.key}
+                        phx-value-value={if(item.on, do: "off", else: "on")}
+                      />
+                    </label>
+                  </div>
                 </div>
 
                 <div :if={@preview} id="console-preview" class="flex flex-col gap-2">
@@ -650,9 +678,9 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
                   </div>
                   <pre class="bg-base-200 rounded-box p-3 text-xs overflow-x-auto max-h-96">{@preview}</pre>
                 </div>
-              </div>
-            </div>
-        <% end %>
+              </.form_section>
+          <% end %>
+        </div>
       </div>
     </PhoenixKitWeb.Components.LayoutWrapper.app_layout>
     """
