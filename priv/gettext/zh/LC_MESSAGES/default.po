@@ -18006,6 +18006,7 @@ msgstr "个人存储配置"
 #: lib/modules/storage/web/bucket_page.html.heex:99
 #: lib/phoenix_kit_web/live/components/library_preferences.ex:66
 #: lib/phoenix_kit_web/live/components/library_preferences.ex:277
+#: lib/phoenix_kit_web/live/settings/api.html.heex:24
 #, elixir-autogen, elixir-format
 msgid "Access"
 msgstr "访问"
@@ -20666,16 +20667,6 @@ msgstr "AI 助手和其他程序无需密钥即可使用网站提供的内容。
 msgid "Some of the chosen scopes are not available to that owner."
 msgstr "所选范围中有些对该所有者不可用。"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:24
-#, elixir-autogen, elixir-format
-msgid "Switches"
-msgstr "开关"
-
-#: lib/phoenix_kit_web/live/settings/api.ex:171
-#, elixir-autogen, elixir-format
-msgid "Switches and keys for the API that outside programs and AI agents use."
-msgstr "供外部程序和 AI 代理使用的 API 的开关和密钥。"
-
 #: lib/phoenix_kit_web/components/media_browser.ex:3414
 #: lib/phoenix_kit_web/components/media_browser.ex:3433
 #: lib/phoenix_kit_web/components/media_browser.ex:4983
@@ -21473,11 +21464,6 @@ msgstr "请选择 %{max} 或之前的日期"
 msgid "API guide"
 msgstr "API 指南"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:15
-#, elixir-autogen, elixir-format
-msgid "Open the switches"
-msgstr "打开开关"
-
 #: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:54
 #, elixir-autogen, elixir-format
 msgid "Endpoints"
@@ -22027,11 +22013,6 @@ msgstr "曾订阅过 GLM Coding Plan 的账户中已有的密钥（2026 年 10 �
 #, elixir-autogen, elixir-format
 msgid "Go to [API Keys](https://z.ai/manage-apikey/apikey-list) and create a key under **Standard API Key**"
 msgstr "前往 [API Keys](https://z.ai/manage-apikey/apikey-list)，在 **Standard API Key** 下创建密钥"
-
-#: lib/phoenix_kit_web/live/settings/api.ex:222
-#, elixir-autogen, elixir-format
-msgid "Switches and modules"
-msgstr "开关与模块"
 
 #: lib/phoenix_kit_web/live/settings/api.ex:223
 #, elixir-autogen, elixir-format
@@ -22660,11 +22641,6 @@ msgstr "所有者可以在密钥列表中看到个人密钥。所有者可以撤
 #, elixir-autogen, elixir-format
 msgid "Someone who signs in as a person directly, not as a second account in the same session, with that person's own password, for example after an administrator reset it, can make a key as that person."
 msgstr "如果有人直接以某用户身份登录（而不是在同一会话中作为第二个账户），并使用该用户自己的密码（例如管理员重置之后），则可以以该用户的身份创建密钥。"
-
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:471
-#, elixir-autogen, elixir-format
-msgid "A person never has more live personal keys than the limit set under “Switches and modules”, a key in the grace period of a rotation included. At the limit, a key can only be rotated with a grace period of 0, which stops the old key at once."
-msgstr "每个用户的有效个人密钥数量不会超过“开关与模块”下设置的上限，处于轮换宽限期的密钥也计算在内。达到上限时，只能以 0 的宽限期轮换密钥，这会使旧密钥立即失效。"
 
 #: lib/phoenix_kit_web/live/settings/api.html.heex:427
 #, elixir-autogen, elixir-format
@@ -30621,3 +30597,23 @@ msgstr "工具名称形如 system.get_identity：带下划线的小写单词，�
 #, elixir-autogen, elixir-format
 msgid "What the key is for, for example Nightly export"
 msgstr "密钥的用途，例如夜间导出"
+
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:471
+#, elixir-autogen, elixir-format
+msgid "A person never has more live personal keys than the limit set under “Access and modules”, a key in the grace period of a rotation included. At the limit, a key can only be rotated with a grace period of 0, which stops the old key at once."
+msgstr "每个用户的有效个人密钥数量不会超过“访问与模块”下设置的上限，处于轮换宽限期的密钥也计算在内。达到上限时，只能以 0 的宽限期轮换密钥，这会使旧密钥立即失效。"
+
+#: lib/phoenix_kit_web/live/settings/api.ex:222
+#, elixir-autogen, elixir-format
+msgid "Access and modules"
+msgstr "访问与模块"
+
+#: lib/phoenix_kit_web/live/settings/api.ex:171
+#, elixir-autogen, elixir-format
+msgid "Access, keys and limits for the API that outside programs and AI agents use."
+msgstr "供外部程序和 AI 代理使用的 API 的访问、密钥和限制。"
+
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:15
+#, elixir-autogen, elixir-format
+msgid "Open the access settings"
+msgstr "打开访问设置"

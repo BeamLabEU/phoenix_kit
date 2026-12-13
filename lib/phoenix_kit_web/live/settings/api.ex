@@ -168,7 +168,7 @@ defmodule PhoenixKitWeb.Live.Settings.Api do
       |> assign(:page_title, gettext("API"))
       |> assign(
         :page_subtitle,
-        gettext("Switches and keys for the API that outside programs and AI agents use.")
+        gettext("Access, keys and limits for the API that outside programs and AI agents use.")
       )
       |> assign(:page_section, gettext("Settings"))
       |> assign(:page_section_path, Routes.path("/admin/settings"))
@@ -219,7 +219,7 @@ defmodule PhoenixKitWeb.Live.Settings.Api do
 
   defp tabs do
     [
-      %{id: "access", label: gettext("Switches and modules"), icon: "hero-power"},
+      %{id: "access", label: gettext("Access and modules"), icon: "hero-power"},
       %{id: "keys", label: gettext("Keys and service users"), icon: "hero-key"},
       %{id: "approvals", label: gettext("Approvals and limits"), icon: "hero-shield-check"},
       %{id: "oauth", label: gettext("Sign-in (OAuth)"), icon: "hero-link"},

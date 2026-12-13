@@ -18123,6 +18123,7 @@ msgstr "Личный профиль хранения"
 #: lib/modules/storage/web/bucket_page.html.heex:99
 #: lib/phoenix_kit_web/live/components/library_preferences.ex:66
 #: lib/phoenix_kit_web/live/components/library_preferences.ex:277
+#: lib/phoenix_kit_web/live/settings/api.html.heex:24
 #, elixir-autogen, elixir-format
 msgid "Access"
 msgstr "Доступ"
@@ -20726,16 +20727,6 @@ msgstr "ИИ-помощники и другие программы пользу�
 msgid "Some of the chosen scopes are not available to that owner."
 msgstr "Некоторые из выбранных областей доступа недоступны этому владельцу."
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:24
-#, elixir-autogen, elixir-format
-msgid "Switches"
-msgstr "Переключатели"
-
-#: lib/phoenix_kit_web/live/settings/api.ex:171
-#, elixir-autogen, elixir-format
-msgid "Switches and keys for the API that outside programs and AI agents use."
-msgstr "Переключатели и ключи для API, которым пользуются внешние программы и ИИ-агенты."
-
 #: lib/phoenix_kit_web/components/media_browser.ex:3414
 #: lib/phoenix_kit_web/components/media_browser.ex:3433
 #: lib/phoenix_kit_web/components/media_browser.ex:4983
@@ -21533,11 +21524,6 @@ msgstr "Выберите дату не позже %{max}"
 msgid "API guide"
 msgstr "Руководство по API"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:15
-#, elixir-autogen, elixir-format
-msgid "Open the switches"
-msgstr "Открыть переключатели"
-
 #: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:54
 #, elixir-autogen, elixir-format
 msgid "Endpoints"
@@ -22095,11 +22081,6 @@ msgstr "Существующий ключ аккаунта, у которого 
 #, elixir-autogen, elixir-format
 msgid "Go to [API Keys](https://z.ai/manage-apikey/apikey-list) and create a key under **Standard API Key**"
 msgstr "Перейдите в [API Keys](https://z.ai/manage-apikey/apikey-list) и создайте ключ в разделе **Standard API Key**"
-
-#: lib/phoenix_kit_web/live/settings/api.ex:222
-#, elixir-autogen, elixir-format
-msgid "Switches and modules"
-msgstr "Переключатели и модули"
 
 #: lib/phoenix_kit_web/live/settings/api.ex:223
 #, elixir-autogen, elixir-format
@@ -22719,11 +22700,6 @@ msgstr "Owner видит личные ключи в списке ключей. �
 #, elixir-autogen, elixir-format
 msgid "Someone who signs in as a person directly, not as a second account in the same session, with that person's own password, for example after an administrator reset it, can make a key as that person."
 msgstr "Тот, кто входит напрямую как этот человек, а не как вторая учётная запись в той же сессии, с его собственным паролем, например после сброса пароля администратором, может создать ключ от его имени."
-
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:471
-#, elixir-autogen, elixir-format
-msgid "A person never has more live personal keys than the limit set under “Switches and modules”, a key in the grace period of a rotation included. At the limit, a key can only be rotated with a grace period of 0, which stops the old key at once."
-msgstr "У человека никогда не бывает больше действующих личных ключей, чем задано в разделе «Переключатели и модули», считая ключ в переходном периоде замены. На пределе ключ можно заменить только с переходным периодом 0, при котором старый ключ перестаёт работать сразу."
 
 #: lib/phoenix_kit_web/live/settings/api.html.heex:427
 #, elixir-autogen, elixir-format
@@ -30709,3 +30685,23 @@ msgstr "Имена инструментов выглядят так: system.get_
 #, elixir-autogen, elixir-format
 msgid "What the key is for, for example Nightly export"
 msgstr "Для чего ключ, например «Ночной экспорт»"
+
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:471
+#, elixir-autogen, elixir-format
+msgid "A person never has more live personal keys than the limit set under “Access and modules”, a key in the grace period of a rotation included. At the limit, a key can only be rotated with a grace period of 0, which stops the old key at once."
+msgstr "У человека никогда не бывает больше действующих личных ключей, чем задано в разделе «Доступ и модули», считая ключ в переходном периоде замены. На пределе ключ можно заменить только с переходным периодом 0, при котором старый ключ перестаёт работать сразу."
+
+#: lib/phoenix_kit_web/live/settings/api.ex:222
+#, elixir-autogen, elixir-format
+msgid "Access and modules"
+msgstr "Доступ и модули"
+
+#: lib/phoenix_kit_web/live/settings/api.ex:171
+#, elixir-autogen, elixir-format
+msgid "Access, keys and limits for the API that outside programs and AI agents use."
+msgstr "Доступ, ключи и лимиты для API, которым пользуются внешние программы и ИИ-агенты."
+
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:15
+#, elixir-autogen, elixir-format
+msgid "Open the access settings"
+msgstr "Открыть настройки доступа"

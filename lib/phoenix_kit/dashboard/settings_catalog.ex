@@ -265,11 +265,11 @@ defmodule PhoenixKit.Dashboard.SettingsCatalog do
       ]
     },
     admin_settings_api: %{
-      description: "Switches and keys for the API that outside programs and AI agents use.",
+      description: "Access, keys and limits for the API that outside programs and AI agents use.",
       keywords: "mcp rest token bearer agent",
       search: [
         %{
-          label: "Switches and modules",
+          label: "Access and modules",
           tab: "access",
           items: [
             "Private API (with a key)",

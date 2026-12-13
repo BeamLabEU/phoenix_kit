@@ -18060,6 +18060,7 @@ msgstr "Ein persönliches Speicherprofil"
 #: lib/modules/storage/web/bucket_page.html.heex:99
 #: lib/phoenix_kit_web/live/components/library_preferences.ex:66
 #: lib/phoenix_kit_web/live/components/library_preferences.ex:277
+#: lib/phoenix_kit_web/live/settings/api.html.heex:24
 #, elixir-autogen, elixir-format
 msgid "Access"
 msgstr "Zugriff"
@@ -20651,16 +20652,6 @@ msgstr "KI-Assistenten und andere Programme nutzen das Angebot der Website, ohne
 msgid "Some of the chosen scopes are not available to that owner."
 msgstr "Einige der gewählten Berechtigungsbereiche stehen diesem Eigentümer nicht zur Verfügung."
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:24
-#, elixir-autogen, elixir-format
-msgid "Switches"
-msgstr "Schalter"
-
-#: lib/phoenix_kit_web/live/settings/api.ex:171
-#, elixir-autogen, elixir-format
-msgid "Switches and keys for the API that outside programs and AI agents use."
-msgstr "Schalter und Schlüssel für die API, die externe Programme und KI-Agenten nutzen."
-
 #: lib/phoenix_kit_web/components/media_browser.ex:3414
 #: lib/phoenix_kit_web/components/media_browser.ex:3433
 #: lib/phoenix_kit_web/components/media_browser.ex:4983
@@ -21458,11 +21449,6 @@ msgstr "Bitte ein Datum bis %{max} wählen"
 msgid "API guide"
 msgstr "API-Leitfaden"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:15
-#, elixir-autogen, elixir-format
-msgid "Open the switches"
-msgstr "Schalter öffnen"
-
 #: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:54
 #, elixir-autogen, elixir-format
 msgid "Endpoints"
@@ -22016,11 +22002,6 @@ msgstr "Ein bestehender Schlüssel eines Kontos, das einen GLM Coding Plan hatte
 #, elixir-autogen, elixir-format
 msgid "Go to [API Keys](https://z.ai/manage-apikey/apikey-list) and create a key under **Standard API Key**"
 msgstr "Gehen Sie zu [API Keys](https://z.ai/manage-apikey/apikey-list) und erstellen Sie einen Schlüssel unter **Standard API Key**"
-
-#: lib/phoenix_kit_web/live/settings/api.ex:222
-#, elixir-autogen, elixir-format
-msgid "Switches and modules"
-msgstr "Schalter und Module"
 
 #: lib/phoenix_kit_web/live/settings/api.ex:223
 #, elixir-autogen, elixir-format
@@ -22640,11 +22621,6 @@ msgstr "Der Owner sieht persönliche Schlüssel in der Schlüsselliste. Er kann 
 #, elixir-autogen, elixir-format
 msgid "Someone who signs in as a person directly, not as a second account in the same session, with that person's own password, for example after an administrator reset it, can make a key as that person."
 msgstr "Wer sich direkt als eine Person anmeldet, nicht als zweites Konto in derselben Sitzung, und deren eigenes Passwort kennt, zum Beispiel nach einem Zurücksetzen durch einen Administrator, kann einen Schlüssel als diese Person erstellen."
-
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:471
-#, elixir-autogen, elixir-format
-msgid "A person never has more live personal keys than the limit set under “Switches and modules”, a key in the grace period of a rotation included. At the limit, a key can only be rotated with a grace period of 0, which stops the old key at once."
-msgstr "Eine Person hat nie mehr aktive persönliche Schlüssel als die unter „Schalter und Module“ festgelegte Grenze, ein Schlüssel in der Übergangszeit einer Rotation eingeschlossen. An der Grenze lässt sich ein Schlüssel nur mit einer Übergangszeit von 0 rotieren, wodurch der alte Schlüssel sofort endet."
 
 #: lib/phoenix_kit_web/live/settings/api.html.heex:427
 #, elixir-autogen, elixir-format
@@ -30606,3 +30582,23 @@ msgstr "Werkzeugnamen sehen so aus: system.get_identity, also Kleinbuchstaben mi
 #, elixir-autogen, elixir-format
 msgid "What the key is for, for example Nightly export"
 msgstr "Wofür der Schlüssel ist, zum Beispiel Nächtlicher Export"
+
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:471
+#, elixir-autogen, elixir-format
+msgid "A person never has more live personal keys than the limit set under “Access and modules”, a key in the grace period of a rotation included. At the limit, a key can only be rotated with a grace period of 0, which stops the old key at once."
+msgstr "Eine Person hat nie mehr aktive persönliche Schlüssel als die unter „Zugriff und Module“ festgelegte Grenze, ein Schlüssel in der Übergangszeit einer Rotation eingeschlossen. An der Grenze lässt sich ein Schlüssel nur mit einer Übergangszeit von 0 rotieren, wodurch der alte Schlüssel sofort endet."
+
+#: lib/phoenix_kit_web/live/settings/api.ex:222
+#, elixir-autogen, elixir-format
+msgid "Access and modules"
+msgstr "Zugriff und Module"
+
+#: lib/phoenix_kit_web/live/settings/api.ex:171
+#, elixir-autogen, elixir-format
+msgid "Access, keys and limits for the API that outside programs and AI agents use."
+msgstr "Zugriff, Schlüssel und Grenzen für die API, die externe Programme und KI-Agenten nutzen."
+
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:15
+#, elixir-autogen, elixir-format
+msgid "Open the access settings"
+msgstr "Zugriffseinstellungen öffnen"

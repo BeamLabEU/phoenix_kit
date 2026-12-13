@@ -13,7 +13,8 @@
 
 - **Settings → API wording.** "Admin API" is now "Private API (with a key)" and the public
   side "Public API (without a key)": "admin" here never meant the admin area, whose path
-  a host can rename. Each switch shows the address it opens. The description no longer
+  a host can rename. The section is titled "Access" and its tab "Access and modules"
+  (both said "Switches"). Each switch shows the address it opens. The description no longer
   speaks of a catalogue, prices and stock, and the examples on the page name no module.
   Settings, addresses and code keep their names (`api_admin_enabled`, `/api/admin/v1`).
 
