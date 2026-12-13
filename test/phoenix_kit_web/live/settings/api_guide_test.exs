@@ -84,11 +84,27 @@ defmodule PhoenixKitWeb.Live.Settings.ApiGuideTest do
 
       assert has_element?(view, ~s(#guide-status-admin[data-enabled="true"]))
       assert has_element?(view, ~s(#guide-status-public[data-enabled="false"]))
+      assert has_element?(view, ~s(#guide-status-mcp[data-enabled="true"]))
+      # MCP is on, so the client snippets carry no warning.
+      refute has_element?(view, "#guide-mcp-off")
 
       assert has_element?(
                view,
                ~s(#guide-switches-link[href="#{Routes.path("/admin/settings/api")}"])
              )
+    end
+  end
+
+  describe "while MCP is switched off" do
+    test "the status says so and the client snippets carry a warning", %{conn: conn} do
+      ApiHarness.switch(:admin, true)
+      KeyTestSupport.put_setting("api_mcp_enabled", "false")
+
+      {:ok, view, _html} = live(conn, @path)
+
+      assert has_element?(view, ~s(#guide-status-mcp[data-enabled="false"]))
+      assert has_element?(view, ~s(#guide-status-admin[data-enabled="true"]))
+      assert has_element?(view, "#guide-connect #guide-mcp-off")
     end
   end
 

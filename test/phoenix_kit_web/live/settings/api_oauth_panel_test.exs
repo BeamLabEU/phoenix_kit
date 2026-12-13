@@ -128,6 +128,8 @@ defmodule PhoenixKitWeb.Live.Settings.ApiOauthPanelTest do
       switch("api_admin_enabled", true)
       {:ok, view, _html} = live(conn, @path)
       refute has_element?(view, "#api-oauth-warning-admin_api_off")
+      # MCP is on until someone switches it off.
+      refute has_element?(view, "#api-oauth-warning-mcp_off")
     end
   end
 
@@ -135,7 +137,27 @@ defmodule PhoenixKitWeb.Live.Settings.ApiOauthPanelTest do
     test "OAuth cannot be switched on while the admin API is off", %{conn: conn, admin: admin} do
       {:ok, view, _html} = live(conn, @path)
 
-      assert fire(view, "set_oauth", %{"state" => "on"}) =~ "Switch the admin API on first."
+      assert fire(view, "set_oauth", %{"state" => "on"}) =~
+               "Switch the private API and MCP on first."
+
+      refute Config.oauth_enabled?()
+      refute "api_oauth_enabled" in changed_settings(admin)
+    end
+
+    test "OAuth cannot be switched on while MCP is off: it exists for the MCP endpoint only", %{
+      conn: conn,
+      admin: admin
+    } do
+      switch("api_admin_enabled", true)
+      switch("api_mcp_enabled", false)
+      {:ok, view, _html} = live(conn, @path)
+
+      assert has_element?(view, "#api-oauth-warning-mcp_off")
+      refute has_element?(view, "#api-oauth-warning-admin_api_off")
+
+      assert fire(view, "set_oauth", %{"state" => "on"}) =~
+               "Switch the private API and MCP on first."
+
       refute Config.oauth_enabled?()
       refute "api_oauth_enabled" in changed_settings(admin)
     end
@@ -176,7 +198,8 @@ defmodule PhoenixKitWeb.Live.Settings.ApiOauthPanelTest do
       {:ok, view, _html} = live(conn, @path)
       before = view |> element("#api-oauth-switches") |> render() |> row_ids()
 
-      assert fire(view, "set_oauth", %{"state" => "on"}) =~ "Switch the admin API on first."
+      assert fire(view, "set_oauth", %{"state" => "on"}) =~
+               "Switch the private API and MCP on first."
 
       refute view |> element("#api-oauth-switches") |> render() |> row_ids() == before
     end

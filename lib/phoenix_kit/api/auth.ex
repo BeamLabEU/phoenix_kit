@@ -16,8 +16,9 @@ defmodule PhoenixKit.API.Auth do
        reused there) and it matches `\\A[A-Za-z0-9_=+/-]+\\z`; any other id,
        and no id at all, gets a fresh random one. The id goes into
        problem bodies and log lines, so nothing else is let through;
-    2. answers `404` when the audience's switch is off
-       (`PhoenixKit.API.Config.admin_enabled?/0`, `public_enabled?/0`; a
+    2. answers `404` when the endpoint is switched off
+       (`PhoenixKit.API.Config.endpoint_enabled?/2`: the audience's switch, and the
+       MCP switch as well for a transport that passes `transport: :mcp`; a
        settings read error counts as off), and, for the public audience, while
        the website password gate is on and the client's address is not on the
        gate's allow-list. Nothing else is done for such a request: no database
@@ -125,6 +126,7 @@ defmodule PhoenixKit.API.Auth do
   def credential_name?(_name), do: false
 
   @audiences [:admin, :public]
+  @transports [:rest, :mcp]
   @credential_prefixes ["pk_", "pkoa_", "pkor_"]
 
   @impl Plug
@@ -137,6 +139,7 @@ defmodule PhoenixKit.API.Auth do
     end
 
     [audience: audience]
+    |> put_option(opts, :transport, &transport!/1)
     |> put_option(opts, :before_auth, &before_auth!/1)
     |> put_option(opts, :oauth, &oauth!/1)
   end
@@ -156,6 +159,14 @@ defmodule PhoenixKit.API.Auth do
           "PhoenixKit.API.Auth :before_auth must be {module, function}, got: #{inspect(other)}"
   end
 
+  # `:rest` when not given: REST and OpenAPI follow the audience's switch alone.
+  defp transport!(transport) when transport in @transports, do: transport
+
+  defp transport!(other) do
+    raise ArgumentError,
+          "PhoenixKit.API.Auth :transport must be :rest or :mcp, got: #{inspect(other)}"
+  end
+
   defp oauth!(value) when is_boolean(value), do: value
 
   defp oauth!(other) do
@@ -169,9 +180,14 @@ defmodule PhoenixKit.API.Auth do
     conn = assign_request_id(conn)
 
     cond do
-      not api_enabled?(audience) -> Problem.send(conn, :not_found, "", %{})
-      gated?(conn, audience) -> Problem.send(conn, :not_found, "", %{})
-      true -> screen(conn, audience, opts)
+      not Config.endpoint_enabled?(audience, Keyword.get(opts, :transport, :rest)) ->
+        Problem.send(conn, :not_found, "", %{})
+
+      gated?(conn, audience) ->
+        Problem.send(conn, :not_found, "", %{})
+
+      true ->
+        screen(conn, audience, opts)
     end
   end
 
@@ -212,9 +228,6 @@ defmodule PhoenixKit.API.Auth do
   defp credential_value?(value) do
     value |> String.trim() |> String.downcase() |> String.starts_with?(@credential_prefixes)
   end
-
-  defp api_enabled?(:admin), do: Config.admin_enabled?()
-  defp api_enabled?(:public), do: Config.public_enabled?()
 
   # The caller's pre-authentication check. It runs after everything that
   # answers without work (switch, gate, credential in the URL) and before any

@@ -271,7 +271,12 @@ defmodule PhoenixKit.Dashboard.SettingsCatalog do
         %{
           label: "Switches and modules",
           tab: "access",
-          items: ["Admin API", "Public API", "Agent may act"]
+          items: [
+            "Private API (with a key)",
+            "Public API (without a key)",
+            "MCP",
+            "Agent may act"
+          ]
         },
         %{label: "Keys and service users", tab: "keys", items: ["New key"]},
         %{label: "Approvals and limits", tab: "approvals", keywords: "rate limit"},

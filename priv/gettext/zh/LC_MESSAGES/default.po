@@ -72,7 +72,7 @@ msgstr "用户管理"
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:195
 #: lib/phoenix_kit/users/table_columns.ex:333
 #: lib/phoenix_kit_web/components/core/dashboard_overview.ex:126
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1327
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1376
 #: lib/phoenix_kit_web/live/settings/users.ex:109
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:134
 #: lib/phoenix_kit_web/live/users/users.html.heex:831
@@ -380,7 +380,7 @@ msgstr "认证"
 #: lib/phoenix_kit_web/components/core/dashboard_overview.ex:479
 #: lib/phoenix_kit_web/components/personal_key_display.ex:104
 #: lib/phoenix_kit_web/live/components/connected_apps.ex:262
-#: lib/phoenix_kit_web/live/settings/api.ex:1517
+#: lib/phoenix_kit_web/live/settings/api.ex:1528
 #: lib/phoenix_kit_web/live/users/live_sessions.html.heex:114
 #: lib/phoenix_kit_web/live/users/live_sessions.html.heex:267
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:40
@@ -411,13 +411,15 @@ msgstr "活跃"
 #: lib/phoenix_kit_web/live/modules.html.heex:203
 #: lib/phoenix_kit_web/live/modules.html.heex:281
 #: lib/phoenix_kit_web/live/modules/languages.html.heex:184
-#: lib/phoenix_kit_web/live/settings/api.html.heex:50
-#: lib/phoenix_kit_web/live/settings/api.html.heex:74
-#: lib/phoenix_kit_web/live/settings/api.html.heex:271
+#: lib/phoenix_kit_web/live/settings/api.html.heex:56
+#: lib/phoenix_kit_web/live/settings/api.html.heex:86
+#: lib/phoenix_kit_web/live/settings/api.html.heex:123
+#: lib/phoenix_kit_web/live/settings/api.html.heex:320
 #: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:25
 #: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:34
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:494
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:521
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:43
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:499
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:526
 #: lib/phoenix_kit_web/live/settings/crawlers.html.heex:41
 #: lib/phoenix_kit_web/live/settings/send_profile_form.html.heex:93
 #: lib/phoenix_kit_web/live/settings/users.html.heex:562
@@ -527,11 +529,11 @@ msgstr "账户信息"
 #: lib/phoenix_kit_web/live/integrations/my_integrations.ex:344
 #: lib/phoenix_kit_web/live/integrations/my_integrations.ex:377
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:74
-#: lib/phoenix_kit_web/live/settings/api.html.heex:361
-#: lib/phoenix_kit_web/live/settings/api.html.heex:459
-#: lib/phoenix_kit_web/live/settings/api.html.heex:547
-#: lib/phoenix_kit_web/live/settings/api.html.heex:573
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:795
+#: lib/phoenix_kit_web/live/settings/api.html.heex:410
+#: lib/phoenix_kit_web/live/settings/api.html.heex:508
+#: lib/phoenix_kit_web/live/settings/api.html.heex:596
+#: lib/phoenix_kit_web/live/settings/api.html.heex:622
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:800
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:146
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:207
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:252
@@ -552,7 +554,7 @@ msgstr "操作"
 #: lib/phoenix_kit_web/live/components/library_settings.ex:2659
 #: lib/phoenix_kit_web/live/components/organization_people.ex:318
 #: lib/phoenix_kit_web/live/components/person_organizations.ex:305
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:919
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:924
 #: lib/phoenix_kit_web/live/settings/authorization.html.heex:692
 #: lib/phoenix_kit_web/live/settings/organization.html.heex:307
 #: lib/phoenix_kit_web/live/settings/users.html.heex:988
@@ -711,12 +713,12 @@ msgstr "项目符号列表"
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1709
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:170
 #: lib/phoenix_kit_web/live/notifications/settings.ex:580
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1005
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1124
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1228
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1281
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1349
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:958
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1054
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1173
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1277
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1330
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1398
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:963
 #: lib/phoenix_kit_web/live/settings/organization.html.heex:481
 #: lib/phoenix_kit_web/live/settings/send_profile_form.html.heex:155
 #: lib/phoenix_kit_web/live/settings/users.html.heex:1012
@@ -855,7 +857,7 @@ msgstr "确认"
 msgid "Confirm?"
 msgstr "确认？"
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:794
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:799
 #: lib/phoenix_kit_web/live/settings/integrations.ex:67
 #: lib/phoenix_kit_web/live/users/user_details.ex:180
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:478
@@ -951,7 +953,7 @@ msgstr "创建和管理用户角色"
 #: lib/phoenix_kit_web/components/core/integration_picker.ex:305
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:780
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:217
-#: lib/phoenix_kit_web/live/settings/api.html.heex:546
+#: lib/phoenix_kit_web/live/settings/api.html.heex:595
 #: lib/phoenix_kit_web/live/users/sessions.html.heex:248
 #: lib/phoenix_kit_web/live/users/sessions.html.heex:360
 #, elixir-autogen, elixir-format
@@ -1067,14 +1069,16 @@ msgstr "描述"
 #: lib/phoenix_kit_web/live/modules.html.heex:142
 #: lib/phoenix_kit_web/live/modules.html.heex:203
 #: lib/phoenix_kit_web/live/modules.html.heex:281
-#: lib/phoenix_kit_web/live/settings/api.html.heex:50
-#: lib/phoenix_kit_web/live/settings/api.html.heex:74
-#: lib/phoenix_kit_web/live/settings/api.html.heex:271
+#: lib/phoenix_kit_web/live/settings/api.html.heex:56
+#: lib/phoenix_kit_web/live/settings/api.html.heex:86
+#: lib/phoenix_kit_web/live/settings/api.html.heex:123
+#: lib/phoenix_kit_web/live/settings/api.html.heex:320
 #: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:25
 #: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:34
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:494
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:521
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:559
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:43
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:499
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:526
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:564
 #: lib/phoenix_kit_web/live/settings/crawlers.html.heex:41
 #: lib/phoenix_kit_web/live/settings/users.html.heex:563
 #: lib/phoenix_kit_web/live/settings/users.html.heex:639
@@ -1814,8 +1818,8 @@ msgstr "全部拒绝"
 #: lib/phoenix_kit_web/live/integrations/my_integrations.ex:397
 #: lib/phoenix_kit_web/live/settings.html.heex:147
 #: lib/phoenix_kit_web/live/settings.html.heex:271
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:835
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:967
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:840
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:972
 #: lib/phoenix_kit_web/live/settings/authorization.html.heex:123
 #: lib/phoenix_kit_web/live/settings/authorization.html.heex:189
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:239
@@ -1941,7 +1945,7 @@ msgstr "SWIFT/BIC"
 #: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:437
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1675
 #: lib/phoenix_kit_web/live/notifications/settings.ex:582
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1127
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1176
 #: lib/phoenix_kit_web/live/settings/crawlers.html.heex:256
 #: lib/phoenix_kit_web/live/settings/crawlers.html.heex:306
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:365
@@ -2030,7 +2034,7 @@ msgstr "选择此角色可以访问的板块和模块。您只能授予您自己
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1527
 #: lib/phoenix_kit_web/live/modules/languages.ex:54
 #: lib/phoenix_kit_web/live/settings.ex:65
-#: lib/phoenix_kit_web/live/settings/api.ex:169
+#: lib/phoenix_kit_web/live/settings/api.ex:173
 #: lib/phoenix_kit_web/live/settings/authorization.ex:69
 #: lib/phoenix_kit_web/live/settings/authorization.html.heex:696
 #: lib/phoenix_kit_web/live/settings/authorization.html.heex:703
@@ -2099,9 +2103,9 @@ msgstr "州/省"
 #: lib/phoenix_kit_web/live/integrations/my_integrations.ex:217
 #: lib/phoenix_kit_web/live/integrations/my_integrations.ex:284
 #: lib/phoenix_kit_web/live/modules/jobs/index.html.heex:369
-#: lib/phoenix_kit_web/live/settings/api.html.heex:359
+#: lib/phoenix_kit_web/live/settings/api.html.heex:408
 #: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:7
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:530
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:552
 #: lib/phoenix_kit_web/live/settings/email_sending.html.heex:286
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:64
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:144
@@ -2535,8 +2539,8 @@ msgstr "快捷操作"
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:882
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:1303
-#: lib/phoenix_kit_web/live/settings/api.html.heex:492
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1371
+#: lib/phoenix_kit_web/live/settings/api.html.heex:541
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1420
 #: lib/phoenix_kit_web/live/settings/website_access.html.heex:183
 #: lib/phoenix_kit_web/live/users/sessions.html.heex:341
 #: lib/phoenix_kit_web/live/users/sessions.html.heex:459
@@ -2817,7 +2821,7 @@ msgstr "点击"
 #: lib/phoenix_kit/users/oauth_config.ex:280
 #: lib/phoenix_kit_web/components/core/oauth_provider.ex:114
 #: lib/phoenix_kit_web/components/core/oauth_provider.ex:139
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:883
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:888
 #: lib/phoenix_kit_web/live/settings/authorization.html.heex:465
 #: lib/phoenix_kit_web/live/settings/authorization.html.heex:553
 #: lib/phoenix_kit_web/live/settings/authorization.html.heex:615
@@ -2858,7 +2862,7 @@ msgstr "配置系统偏好和选项"
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:964
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:1039
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:1098
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1063
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1112
 #: lib/phoenix_kit_web/live/settings/authorization.html.heex:615
 #: lib/phoenix_kit_web/live/settings/authorization.html.heex:707
 #: lib/phoenix_kit_web/live/settings/crawlers.html.heex:177
@@ -3158,10 +3162,10 @@ msgstr "管理用户注册、默认值和自定义字段"
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:974
 #: lib/phoenix_kit_web/live/integrations/my_integrations.ex:232
 #: lib/phoenix_kit_web/live/integrations/my_integrations.ex:282
-#: lib/phoenix_kit_web/live/settings/api.html.heex:356
-#: lib/phoenix_kit_web/live/settings/api.html.heex:544
-#: lib/phoenix_kit_web/live/settings/api.html.heex:914
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1317
+#: lib/phoenix_kit_web/live/settings/api.html.heex:405
+#: lib/phoenix_kit_web/live/settings/api.html.heex:593
+#: lib/phoenix_kit_web/live/settings/api.html.heex:963
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1366
 #: lib/phoenix_kit_web/live/settings/email_sending.html.heex:285
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:81
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:138
@@ -5517,7 +5521,7 @@ msgstr "自动重新生成"
 #: lib/phoenix_kit_web/components/core/column_settings.ex:151
 #: lib/phoenix_kit_web/live/modules.html.heex:41
 #: lib/phoenix_kit_web/live/modules/jobs/index.html.heex:15
-#: lib/phoenix_kit_web/live/settings/api.html.heex:210
+#: lib/phoenix_kit_web/live/settings/api.html.heex:259
 #, elixir-autogen, elixir-format
 msgid "Available"
 msgstr "可用"
@@ -5615,7 +5619,7 @@ msgstr "模块管理"
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:340
 #: lib/phoenix_kit/users/permissions.ex:761
 #: lib/phoenix_kit_web/live/modules.html.heex:5
-#: lib/phoenix_kit_web/live/settings/api.html.heex:87
+#: lib/phoenix_kit_web/live/settings/api.html.heex:136
 #: lib/phoenix_kit_web/live/settings/overview.ex:223
 #, elixir-autogen, elixir-format
 msgid "Modules"
@@ -5707,7 +5711,7 @@ msgstr "媒体"
 #: lib/phoenix_kit_web/components/core/badge.ex:128
 #: lib/phoenix_kit_web/components/personal_key_display.ex:107
 #: lib/phoenix_kit_web/live/approvals.ex:333
-#: lib/phoenix_kit_web/live/settings/api.ex:1519
+#: lib/phoenix_kit_web/live/settings/api.ex:1530
 #: lib/phoenix_kit_web/live/users/sessions.html.heex:287
 #, elixir-autogen, elixir-format
 msgid "Expired"
@@ -6808,7 +6812,7 @@ msgstr "移除 GIF"
 #: lib/phoenix_kit_web/components/people_picker.ex:812
 #: lib/phoenix_kit_web/components/people_picker.ex:813
 #: lib/phoenix_kit_web/live/components/organization_people.ex:293
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:830
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:835
 #, elixir-autogen, elixir-format
 msgid "Remove %{name}"
 msgstr "移除 %{name}"
@@ -8312,7 +8316,7 @@ msgstr "监控并管理活跃的用户会话"
 #: lib/phoenix_kit/utils/date.ex:826
 #: lib/phoenix_kit_web/live/components/connected_apps.ex:406
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:840
-#: lib/phoenix_kit_web/live/settings/api.html.heex:451
+#: lib/phoenix_kit_web/live/settings/api.html.heex:500
 #: lib/phoenix_kit_web/live/users/users.ex:922
 #: lib/phoenix_kit_web/live/users/users.html.heex:781
 #, elixir-autogen, elixir-format
@@ -11443,7 +11447,7 @@ msgid "error"
 msgstr "错误"
 
 #: lib/phoenix_kit_web/components/core/status_dot.ex:101
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1194
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1243
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:359
 #, elixir-autogen, elixir-format
 msgid "inactive"
@@ -11528,7 +11532,7 @@ msgstr "继续"
 
 #: lib/modules/storage/web/cdn_source_component.ex:130
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:1099
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1064
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1113
 #: lib/phoenix_kit_web/live/settings/crawlers.html.heex:178
 #: lib/phoenix_kit_web/live/settings/website_access.html.heex:177
 #, elixir-autogen, elixir-format
@@ -15832,8 +15836,8 @@ msgstr "打开用户的库会被记录在审计日志中。"
 #: lib/modules/storage/web/libraries_component.ex:545
 #: lib/phoenix_kit/users/roles.ex:508
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1157
-#: lib/phoenix_kit_web/live/settings/api.html.heex:357
-#: lib/phoenix_kit_web/live/settings/api.html.heex:924
+#: lib/phoenix_kit_web/live/settings/api.html.heex:406
+#: lib/phoenix_kit_web/live/settings/api.html.heex:973
 #: lib/phoenix_kit_web/live/users/libraries.ex:291
 #: lib/phoenix_kit_web/live/users/libraries.html.heex:102
 #, elixir-autogen, elixir-format
@@ -16314,8 +16318,8 @@ msgid "Tool"
 msgstr "工具"
 
 #: lib/modules/storage/web/settings.ex:166
-#: lib/phoenix_kit/api/public_discovery/guide.ex:140
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:340
+#: lib/phoenix_kit/api/public_discovery/guide.ex:152
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:362
 #, elixir-autogen, elixir-format
 msgid "Tools"
 msgstr "工具"
@@ -16791,7 +16795,7 @@ msgstr "按钮"
 msgid "Change the logo, site name or site URL in Settings → General"
 msgstr "在 设置 → 常规 中更改徽标、站点名称或站点 URL"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.ex:232
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.ex:233
 #: lib/phoenix_kit_web/live/settings/email_preview.ex:135
 #, elixir-autogen, elixir-format
 msgid "Core"
@@ -20417,133 +20421,122 @@ msgstr "动画"
 msgid "Keep the animation"
 msgstr "保留动画"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:37
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:20
-#, elixir-autogen, elixir-format
-msgid "Admin API"
-msgstr "管理 API"
-
-#: lib/phoenix_kit_web/live/settings/api.html.heex:333
+#: lib/phoenix_kit_web/live/settings/api.html.heex:382
 #, elixir-autogen, elixir-format
 msgid "A key acts with the rights of its owner, never with more. Removing a right from the owner takes it from the key at once."
 msgstr "密钥以其所有者的权限行事，绝不会超出。从所有者处移除某项权限会立即使密钥失去该权限。"
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:1013
-#: lib/phoenix_kit_web/live/settings/api.html.heex:974
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1023
 #, elixir-autogen, elixir-format
 msgid "Allowed addresses (optional)"
 msgstr "允许的地址（可选）"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1253
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1302
 #, elixir-autogen, elixir-format
 msgid "A new key is created with the same owner, scopes and limits. The old key keeps working for the grace period, then stops."
 msgstr "新密钥将使用相同的所有者、范围和限制创建。旧密钥在宽限期内继续有效，之后停止。"
 
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:516
-#: lib/phoenix_kit_web/live/settings/api.ex:164
+#: lib/phoenix_kit_web/live/settings/api.ex:168
 #, elixir-autogen, elixir-format
 msgid "API"
 msgstr "API"
 
 #: lib/phoenix_kit/users/permissions.ex:778
 #: lib/phoenix_kit_web/components/profile_settings_tabs.ex:354
-#: lib/phoenix_kit_web/live/settings/api.html.heex:327
+#: lib/phoenix_kit_web/live/settings/api.html.heex:376
 #, elixir-autogen, elixir-format
 msgid "API keys"
 msgstr "API 密钥"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:524
+#: lib/phoenix_kit_web/live/settings/api.html.heex:573
 #, elixir-autogen, elixir-format
 msgid "A service user is an account for a program. It cannot sign in to the website, and it holds only the roles you give it, never more than you hold yourself."
 msgstr "服务用户是供程序使用的账户。它无法登录网站，且只拥有您授予的角色，绝不会超过您自己拥有的角色。"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:30
-#, elixir-autogen, elixir-format
-msgid "Both sides are off until you switch them on. While a side is off, every address of it answers 404."
-msgstr "在您打开之前，两侧均为关闭状态。某一侧关闭时，其所有地址都返回 404。"
-
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:1056
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1023
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1072
 #, elixir-autogen, elixir-format
 msgid "Copy your new key now"
 msgstr "请立即复制您的新密钥"
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:898
-#: lib/phoenix_kit_web/live/settings/api.html.heex:508
+#: lib/phoenix_kit_web/live/settings/api.html.heex:557
 #, elixir-autogen, elixir-format
 msgid "Create a key, copy it once, and give it to the program that needs it."
 msgstr "创建密钥，复制一次，然后交给需要它的程序。"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:594
+#: lib/phoenix_kit_web/live/settings/api.html.heex:643
 #, elixir-autogen, elixir-format
 msgid "Create one when a program should have a key that does not belong to a person."
 msgstr "当程序需要一个不属于任何人的密钥时，请创建一个。"
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:1041
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1008
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1057
 #, elixir-autogen, elixir-format
 msgid "Create the key"
 msgstr "创建密钥"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1358
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1407
 #, elixir-autogen, elixir-format
 msgid "Create the service user"
 msgstr "创建服务用户"
 
-#: lib/phoenix_kit_web/live/settings/api.ex:798
+#: lib/phoenix_kit_web/live/settings/api.ex:809
 #, elixir-autogen, elixir-format
 msgid "Deleted user"
 msgstr "已删除的用户"
 
-#: lib/phoenix_kit_web/live/settings/api.ex:1518
+#: lib/phoenix_kit_web/live/settings/api.ex:1529
 #, elixir-autogen, elixir-format
 msgid "Ending"
 msgstr "结束"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:983
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1032
 #, elixir-autogen, elixir-format
 msgid "Expires on (optional)"
 msgstr "到期日（可选）"
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:1241
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1258
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1307
 #, elixir-autogen, elixir-format
 msgid "Give a whole number of hours from 0 to 24."
 msgstr "请输入 0 到 24 之间的整数小时数。"
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:1247
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1264
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1313
 #, elixir-autogen, elixir-format
 msgid "Grace period in hours (0 to 24)"
 msgstr "宽限期（小时，0 到 24）"
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:815
-#: lib/phoenix_kit_web/live/settings/api.html.heex:403
+#: lib/phoenix_kit_web/live/settings/api.html.heex:452
 #, elixir-autogen, elixir-format
 msgid "identity only"
 msgstr "仅身份"
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:1117
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1077
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1126
 #, elixir-autogen, elixir-format
 msgid "I have stored the key"
 msgstr "我已保存密钥"
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:1072
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1037
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1086
 #, elixir-autogen, elixir-format
 msgid "Key: %{name}"
 msgstr "密钥：%{name}"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:545
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:398
+#: lib/phoenix_kit_web/live/settings/api.html.heex:594
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:420
 #, elixir-autogen, elixir-format
 msgid "Keys"
 msgstr "密钥"
 
 #: lib/phoenix_kit_web/live/components/connected_apps.ex:330
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:781
-#: lib/phoenix_kit_web/live/settings/api.html.heex:360
+#: lib/phoenix_kit_web/live/settings/api.html.heex:409
 #: lib/phoenix_kit_web/live/users/sessions.html.heex:254
 #: lib/phoenix_kit_web/live/users/sessions.html.heex:362
 #: lib/phoenix_kit_web/oauth/pages.ex:271
@@ -20551,96 +20544,90 @@ msgstr "密钥"
 msgid "Last used"
 msgstr "上次使用"
 
-#: lib/phoenix_kit_web/live/settings/api.ex:886
+#: lib/phoenix_kit_web/live/settings/api.ex:897
 #, elixir-autogen, elixir-format
 msgid "Me"
 msgstr "我"
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:949
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:1084
-#: lib/phoenix_kit_web/live/settings/api.html.heex:894
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1049
+#: lib/phoenix_kit_web/live/settings/api.html.heex:943
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1098
 #, elixir-autogen, elixir-format
 msgid "New API key"
 msgstr "新建 API 密钥"
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:765
-#: lib/phoenix_kit_web/live/settings/api.html.heex:339
-#: lib/phoenix_kit_web/live/settings/api.html.heex:579
+#: lib/phoenix_kit_web/live/settings/api.html.heex:388
+#: lib/phoenix_kit_web/live/settings/api.html.heex:628
 #, elixir-autogen, elixir-format
 msgid "New key"
 msgstr "新建密钥"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:536
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1298
+#: lib/phoenix_kit_web/live/settings/api.html.heex:585
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1347
 #, elixir-autogen, elixir-format
 msgid "New service user"
 msgstr "新建服务用户"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:506
+#: lib/phoenix_kit_web/live/settings/api.html.heex:555
 #, elixir-autogen, elixir-format
 msgid "No API keys yet"
 msgstr "暂无 API 密钥"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:932
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1173
+#: lib/phoenix_kit_web/live/settings/api.html.heex:981
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1222
 #, elixir-autogen, elixir-format
 msgid "No scopes are available to this owner. The key can still read its own identity."
 msgstr "此所有者没有可用的范围。该密钥仍可读取其自身的身份。"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:592
+#: lib/phoenix_kit_web/live/settings/api.html.heex:641
 #, elixir-autogen, elixir-format
 msgid "No service users yet"
 msgstr "暂无服务用户"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1342
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1391
 #, elixir-autogen, elixir-format
 msgid "Only roles that hold no more rights than you do are listed."
 msgstr "仅列出权限不超过您的角色。"
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:1289
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1374
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1423
 #, elixir-autogen, elixir-format
 msgid "Programs that use this key stop working at once. This cannot be undone."
 msgstr "使用此密钥的程序将立即停止工作。此操作无法撤销。"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:39
-#, elixir-autogen, elixir-format
-msgid "Programs with an API key read and change the catalogue, prices and stock."
-msgstr "拥有 API 密钥的程序可以读取和更改目录、价格和库存。"
-
-#: lib/phoenix_kit_web/live/settings/api.html.heex:61
 #: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:29
 #, elixir-autogen, elixir-format
 msgid "Public API"
 msgstr "公共 API"
 
 #: lib/phoenix_kit_web/components/personal_key_display.ex:108
-#: lib/phoenix_kit_web/live/settings/api.ex:1520
+#: lib/phoenix_kit_web/live/settings/api.ex:1531
 #, elixir-autogen, elixir-format
 msgid "Revoked"
 msgstr "已吊销"
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:1280
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1368
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1417
 #, elixir-autogen, elixir-format
 msgid "Revoke this key?"
 msgstr "吊销此密钥？"
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:875
-#: lib/phoenix_kit_web/live/settings/api.html.heex:478
+#: lib/phoenix_kit_web/live/settings/api.html.heex:527
 #, elixir-autogen, elixir-format
 msgid "Rotate"
 msgstr "轮换"
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:1267
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1284
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1333
 #, elixir-autogen, elixir-format
 msgid "Rotate the key"
 msgstr "轮换密钥"
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:1221
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1247
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1296
 #, elixir-autogen, elixir-format
 msgid "Rotate this key"
 msgstr "轮换此密钥"
@@ -20651,30 +20638,30 @@ msgstr "轮换此密钥"
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:778
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:982
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:1155
-#: lib/phoenix_kit_web/live/settings/api.html.heex:358
-#: lib/phoenix_kit_web/live/settings/api.html.heex:930
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1171
+#: lib/phoenix_kit_web/live/settings/api.html.heex:407
+#: lib/phoenix_kit_web/live/settings/api.html.heex:979
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1220
 #, elixir-autogen, elixir-format
 msgid "Scopes"
 msgstr "范围"
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:1104
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1069
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1118
 #, elixir-autogen, elixir-format
 msgid "Send it only in the Authorization header, as Bearer and the key. A key in a web address is refused."
 msgstr "仅在 Authorization 标头中发送，格式为 Bearer 加密钥。网址中的密钥会被拒绝。"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:518
+#: lib/phoenix_kit_web/live/settings/api.html.heex:567
 #, elixir-autogen, elixir-format
 msgid "Service users"
 msgstr "服务用户"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:63
+#: lib/phoenix_kit_web/live/settings/api.html.heex:71
 #, elixir-autogen, elixir-format
 msgid "AI assistants and other programs use what the site offers, without a key."
 msgstr "AI 助手和其他程序无需密钥即可使用网站提供的内容。"
 
-#: lib/phoenix_kit_web/live/settings/api.ex:979
+#: lib/phoenix_kit_web/live/settings/api.ex:990
 #, elixir-autogen, elixir-format
 msgid "Some of the chosen scopes are not available to that owner."
 msgstr "所选范围中有些对该所有者不可用。"
@@ -20684,7 +20671,7 @@ msgstr "所选范围中有些对该所有者不可用。"
 msgid "Switches"
 msgstr "开关"
 
-#: lib/phoenix_kit_web/live/settings/api.ex:167
+#: lib/phoenix_kit_web/live/settings/api.ex:171
 #, elixir-autogen, elixir-format
 msgid "Switches and keys for the API that outside programs and AI agents use."
 msgstr "供外部程序和 AI 代理使用的 API 的开关和密钥。"
@@ -20698,111 +20685,95 @@ msgstr "供外部程序和 AI 代理使用的 API 的开关和密钥。"
 #: lib/phoenix_kit_web/live/components/pending_approvals.ex:148
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:341
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:388
-#: lib/phoenix_kit_web/live/settings/api.ex:556
-#: lib/phoenix_kit_web/live/settings/api.ex:620
+#: lib/phoenix_kit_web/live/settings/api.ex:560
+#: lib/phoenix_kit_web/live/settings/api.ex:624
 #: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:202
 #, elixir-autogen, elixir-format
 msgid "That action is not available."
 msgstr "该操作不可用。"
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:676
-#: lib/phoenix_kit_web/live/settings/api.ex:1014
+#: lib/phoenix_kit_web/live/settings/api.ex:1025
 #, elixir-autogen, elixir-format
 msgid "That could not be saved."
 msgstr "无法保存。"
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:399
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:587
-#: lib/phoenix_kit_web/live/settings/api.ex:351
-#: lib/phoenix_kit_web/live/settings/api.ex:372
-#: lib/phoenix_kit_web/live/settings/api.ex:383
-#: lib/phoenix_kit_web/live/settings/api.ex:426
-#: lib/phoenix_kit_web/live/settings/api.ex:460
-#: lib/phoenix_kit_web/live/settings/api.ex:473
-#: lib/phoenix_kit_web/live/settings/api.ex:509
-#: lib/phoenix_kit_web/live/settings/api.ex:954
-#: lib/phoenix_kit_web/live/settings/api.ex:1035
-#: lib/phoenix_kit_web/live/settings/api.ex:1171
-#: lib/phoenix_kit_web/live/settings/api.ex:1197
+#: lib/phoenix_kit_web/live/settings/api.ex:355
+#: lib/phoenix_kit_web/live/settings/api.ex:376
+#: lib/phoenix_kit_web/live/settings/api.ex:387
+#: lib/phoenix_kit_web/live/settings/api.ex:430
+#: lib/phoenix_kit_web/live/settings/api.ex:464
+#: lib/phoenix_kit_web/live/settings/api.ex:477
+#: lib/phoenix_kit_web/live/settings/api.ex:513
+#: lib/phoenix_kit_web/live/settings/api.ex:965
+#: lib/phoenix_kit_web/live/settings/api.ex:1046
+#: lib/phoenix_kit_web/live/settings/api.ex:1182
+#: lib/phoenix_kit_web/live/settings/api.ex:1208
 #, elixir-autogen, elixir-format
 msgid "That key was not found."
 msgstr "未找到该密钥。"
 
-#: lib/phoenix_kit_web/live/settings/api.ex:780
-#, elixir-autogen, elixir-format
-msgid "The admin API setting was saved."
-msgstr "管理 API 设置已保存。"
-
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:663
-#: lib/phoenix_kit_web/live/settings/api.ex:985
+#: lib/phoenix_kit_web/live/settings/api.ex:996
 #, elixir-autogen, elixir-format
 msgid "The expiry date must be a date from today on."
 msgstr "到期日期必须是今天或之后的日期。"
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:548
-#: lib/phoenix_kit_web/live/settings/api.ex:1026
+#: lib/phoenix_kit_web/live/settings/api.ex:1037
 #, elixir-autogen, elixir-format
 msgid "The key could not be revoked."
 msgstr "无法吊销该密钥。"
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:589
-#: lib/phoenix_kit_web/live/settings/api.ex:1070
+#: lib/phoenix_kit_web/live/settings/api.ex:1081
 #, elixir-autogen, elixir-format
 msgid "The key could not be rotated."
 msgstr "无法轮换该密钥。"
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:546
-#: lib/phoenix_kit_web/live/settings/api.ex:1023
+#: lib/phoenix_kit_web/live/settings/api.ex:1034
 #, elixir-autogen, elixir-format
 msgid "The key was revoked. It stops working at once."
 msgstr "密钥已吊销。它立即停止工作。"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1319
-#, elixir-autogen, elixir-format
-msgid "The program, for example Stock sync"
-msgstr "程序，例如库存同步"
-
-#: lib/phoenix_kit_web/live/settings/api.ex:781
+#: lib/phoenix_kit_web/live/settings/api.ex:787
 #, elixir-autogen, elixir-format
 msgid "The public API setting was saved."
 msgstr "公共 API 设置已保存。"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1329
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1378
 #, elixir-autogen, elixir-format
 msgid "There is no role you may hand out."
 msgstr "没有您可以授予的角色。"
 
-#: lib/phoenix_kit_web/live/settings/api.ex:1477
+#: lib/phoenix_kit_web/live/settings/api.ex:1488
 #, elixir-autogen, elixir-format
 msgid "The service user was created. You can give it keys now."
 msgstr "服务用户已创建。您现在可以为其创建密钥。"
 
-#: lib/phoenix_kit_web/live/settings/api.ex:577
-#: lib/phoenix_kit_web/live/settings/api.ex:688
-#: lib/phoenix_kit_web/live/settings/api.ex:710
+#: lib/phoenix_kit_web/live/settings/api.ex:581
+#: lib/phoenix_kit_web/live/settings/api.ex:693
+#: lib/phoenix_kit_web/live/settings/api.ex:715
 #: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:280
 #, elixir-autogen, elixir-format
 msgid "The switch could not be saved."
 msgstr "无法保存该开关。"
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:1065
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1030
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1079
 #, elixir-autogen, elixir-format
 msgid "This is the only time the key is shown. Keep it in a password manager or a secret store. If it is lost, revoke it and create a new one."
 msgstr "这是密钥唯一一次显示。请将其保存在密码管理器或密钥库中。如果丢失，请吊销它并创建新密钥。"
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:828
-#: lib/phoenix_kit_web/live/settings/api.html.heex:417
-#: lib/phoenix_kit_web/live/settings/api.html.heex:441
+#: lib/phoenix_kit_web/live/settings/api.html.heex:466
+#: lib/phoenix_kit_web/live/settings/api.html.heex:490
 #, elixir-autogen, elixir-format
 msgid "until %{time}"
 msgstr "至 %{time}"
-
-#: lib/phoenix_kit_web/live/components/personal_api_keys.ex:977
-#: lib/phoenix_kit_web/live/settings/api.html.heex:916
-#, elixir-autogen, elixir-format
-msgid "What the key is for, for example Stock sync"
-msgstr "密钥的用途，例如库存同步"
 
 #: lib/phoenix_kit_web/live/approvals.ex:95
 #: lib/phoenix_kit_web/live/approvals.ex:117
@@ -20814,8 +20785,8 @@ msgstr "密钥的用途，例如库存同步"
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:376
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:646
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:647
-#: lib/phoenix_kit_web/live/settings/api.ex:596
-#: lib/phoenix_kit_web/live/settings/api.ex:988
+#: lib/phoenix_kit_web/live/settings/api.ex:600
+#: lib/phoenix_kit_web/live/settings/api.ex:999
 #: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:223
 #: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:251
 #, elixir-autogen, elixir-format
@@ -20823,231 +20794,221 @@ msgid "You are not allowed to do that."
 msgstr "您无权执行此操作。"
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:652
-#: lib/phoenix_kit_web/live/settings/api.ex:976
+#: lib/phoenix_kit_web/live/settings/api.ex:987
 #, elixir-autogen, elixir-format
 msgid "You cannot create keys for that owner."
 msgstr "您无法为该所有者创建密钥。"
 
-#: lib/phoenix_kit_web/live/settings/api.ex:991
+#: lib/phoenix_kit_web/live/settings/api.ex:1002
 #, elixir-autogen, elixir-format
 msgid "You cannot give a role that holds more rights than you do."
 msgstr "您无法授予权限超过您自己的角色。"
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:860
-#: lib/phoenix_kit_web/live/settings/api.html.heex:466
+#: lib/phoenix_kit_web/live/settings/api.html.heex:515
 #, elixir-autogen, elixir-format
 msgid "Edit scopes"
 msgstr "编辑范围"
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:1132
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1144
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1193
 #, elixir-autogen, elixir-format
 msgid "Edit the scopes of this key"
 msgstr "编辑此密钥的范围"
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:1207
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1233
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1282
 #, elixir-autogen, elixir-format
 msgid "Save the scopes"
 msgstr "保存范围"
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:624
-#: lib/phoenix_kit_web/live/settings/api.ex:1166
-#: lib/phoenix_kit_web/live/settings/api.ex:1192
+#: lib/phoenix_kit_web/live/settings/api.ex:1177
+#: lib/phoenix_kit_web/live/settings/api.ex:1203
 #, elixir-autogen, elixir-format
 msgid "The scopes were saved."
 msgstr "范围已保存。"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:639
+#: lib/phoenix_kit_web/live/settings/api.html.heex:688
 #, elixir-autogen, elixir-format
 msgid "Limits and advanced"
 msgstr "限制与高级"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:645
+#: lib/phoenix_kit_web/live/settings/api.html.heex:694
 #, elixir-autogen, elixir-format
 msgid "Rate limits and the lists of hidden tools and allowed origins. Every change is kept in the history of the settings."
 msgstr "速率限制，以及隐藏工具和允许来源的列表。每次更改都会记录在设置历史中。"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:665
+#: lib/phoenix_kit_web/live/settings/api.html.heex:714
 #, elixir-autogen, elixir-format
 msgid "Hidden tools (one per line)"
 msgstr "隐藏的工具（每行一个）"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:666
+#: lib/phoenix_kit_web/live/settings/api.html.heex:715
 #, elixir-autogen, elixir-format
 msgid "A hidden tool answers as if it did not exist, for every key."
 msgstr "对所有密钥而言，隐藏的工具的响应就像它不存在一样。"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:676
+#: lib/phoenix_kit_web/live/settings/api.html.heex:725
 #, elixir-autogen, elixir-format
 msgid "Allowed MCP origins (one per line)"
 msgstr "允许的 MCP 来源（每行一个）"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:678
+#: lib/phoenix_kit_web/live/settings/api.html.heex:727
 #, elixir-autogen, elixir-format
 msgid "Web origins that may call the MCP endpoint besides the site itself, for example https://assistant.example.com"
 msgstr "除网站本身外，可调用 MCP 端点的 Web 来源，例如 https://assistant.example.com"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:693
+#: lib/phoenix_kit_web/live/settings/api.html.heex:742
 #, elixir-autogen, elixir-format
 msgid "Failed sign-ins per minute, per address"
 msgstr "每个地址每分钟登录失败次数"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:702
-#, elixir-autogen, elixir-format
-msgid "Calls per minute, per key (admin API)"
-msgstr "每个密钥每分钟调用次数（管理 API）"
-
-#: lib/phoenix_kit_web/live/settings/api.html.heex:721
+#: lib/phoenix_kit_web/live/settings/api.html.heex:770
 #, elixir-autogen, elixir-format
 msgid "Calls per minute, per client token (public API)"
 msgstr "每个客户端令牌每分钟调用次数（公共 API）"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:730
+#: lib/phoenix_kit_web/live/settings/api.html.heex:779
 #, elixir-autogen, elixir-format
 msgid "Calls per minute, per address (public API)"
 msgstr "每个地址每分钟调用次数（公共 API）"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:747
+#: lib/phoenix_kit_web/live/settings/api.html.heex:796
 #, elixir-autogen, elixir-format
 msgid "New rows per hour, per address"
 msgstr "每个地址每小时新增行数"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:756
+#: lib/phoenix_kit_web/live/settings/api.html.heex:805
 #, elixir-autogen, elixir-format
 msgid "New rows per hour, all addresses"
 msgstr "所有地址每小时新增行数"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:738
+#: lib/phoenix_kit_web/live/settings/api.html.heex:787
 #, elixir-autogen, elixir-format
 msgid "Rows a module creates for callers without a key"
 msgstr "模块为无密钥调用者创建的行数"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:764
+#: lib/phoenix_kit_web/live/settings/api.html.heex:813
 #, elixir-autogen, elixir-format
 msgid "Save the limits"
 msgstr "保存限制"
 
-#: lib/phoenix_kit_web/live/settings/api.ex:1389
+#: lib/phoenix_kit_web/live/settings/api.ex:1400
 #, elixir-autogen, elixir-format
 msgid "The limits were saved."
 msgstr "限制已保存。"
 
-#: lib/phoenix_kit_web/live/settings/api.ex:1292
-#, elixir-autogen, elixir-format
-msgid "Tool names look like catalogue.list_categories: lowercase words with underscores, a dot between the two parts."
-msgstr "工具名称形如 catalogue.list_categories：带下划线的小写单词，两部分之间用点分隔。"
-
-#: lib/phoenix_kit_web/live/settings/api.ex:1299
+#: lib/phoenix_kit_web/live/settings/api.ex:1310
 #, elixir-autogen, elixir-format
 msgid "Origins look like https://example.com: a scheme and a host, without a path."
 msgstr "来源形如 https://example.com：包含协议和主机，不含路径。"
 
-#: lib/phoenix_kit_web/live/settings/api.ex:1307
+#: lib/phoenix_kit_web/live/settings/api.ex:1318
 #, elixir-autogen, elixir-format
 msgid "Every limit must be a whole number from 1 to 1000000."
 msgstr "每个限制必须是 1 到 1000000 之间的整数。"
 
-#: lib/phoenix_kit_web/live/settings/api.ex:1391
+#: lib/phoenix_kit_web/live/settings/api.ex:1402
 #, elixir-autogen, elixir-format
 msgid "The limits could not be saved."
 msgstr "无法保存限制。"
 
-#: lib/phoenix_kit_web/live/settings/api.ex:1412
-#: lib/phoenix_kit_web/live/settings/api.ex:1442
+#: lib/phoenix_kit_web/live/settings/api.ex:1423
+#: lib/phoenix_kit_web/live/settings/api.ex:1453
 #: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:138
 #, elixir-autogen, elixir-format
 msgid "The settings were saved."
 msgstr "设置已保存。"
 
-#: lib/phoenix_kit_web/live/settings/api.ex:1417
-#: lib/phoenix_kit_web/live/settings/api.ex:1447
+#: lib/phoenix_kit_web/live/settings/api.ex:1428
+#: lib/phoenix_kit_web/live/settings/api.ex:1458
 #, elixir-autogen, elixir-format
 msgid "The settings could not be saved."
 msgstr "无法保存设置。"
 
-#: lib/phoenix_kit_web/live/settings/api.ex:1422
-#: lib/phoenix_kit_web/live/settings/api.ex:1453
+#: lib/phoenix_kit_web/live/settings/api.ex:1433
+#: lib/phoenix_kit_web/live/settings/api.ex:1464
 #, elixir-autogen, elixir-format
 msgid "Every value must be a whole number inside its range."
 msgstr "每个值必须是其范围内的整数。"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:373
-#: lib/phoenix_kit_web/live/settings/api.html.heex:955
+#: lib/phoenix_kit_web/live/settings/api.html.heex:422
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1004
 #, elixir-autogen, elixir-format
 msgid "Needs approval"
 msgstr "需要审批"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:958
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1007
 #, elixir-autogen, elixir-format
 msgid "Every write of this key waits in the approval queue until a person approves it, dangerous or not; reads run at once. Use it for keys given to AI agents."
 msgstr "此密钥的每次写入都会在审批队列中等待，直到有人批准，无论是否危险；读取则立即执行。适用于提供给 AI 代理的密钥。"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:962
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1011
 #, elixir-autogen, elixir-format
 msgid "Without this option a key confirms its own operations with a code. That protects against mistakes, not against whoever holds the key."
 msgstr "没有此选项时，密钥用验证码确认自己的操作。这能防止失误，但无法防范持有密钥的人。"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:608
+#: lib/phoenix_kit_web/live/settings/api.html.heex:657
 #, elixir-autogen, elixir-format
 msgid "Pending approvals"
 msgstr "待审批"
 
 #: lib/phoenix_kit_web/live/approvals.ex:64
-#: lib/phoenix_kit_web/live/settings/api.html.heex:613
+#: lib/phoenix_kit_web/live/settings/api.html.heex:662
 #, elixir-autogen, elixir-format
 msgid "Operations from keys that need a person's approval wait here. Nothing runs until you approve it."
 msgstr "需要人工审批的密钥操作在此等待。在您批准之前不会执行任何操作。"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:624
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:507
+#: lib/phoenix_kit_web/live/settings/api.html.heex:673
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:529
 #, elixir-autogen, elixir-format
 msgid "Review approvals"
 msgstr "查看审批"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:773
+#: lib/phoenix_kit_web/live/settings/api.html.heex:822
 #, elixir-autogen, elixir-format
 msgid "Confirmation, approvals and repeats"
 msgstr "确认、审批和重复请求"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:779
+#: lib/phoenix_kit_web/live/settings/api.html.heex:828
 #, elixir-autogen, elixir-format
 msgid "How long confirmation codes and approvals live, and when an operation counts as a big one. Every change is kept in the history of the settings."
 msgstr "确认码和审批的有效期，以及操作何时算作大型操作。每次更改都会记录在设置历史中。"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:798
+#: lib/phoenix_kit_web/live/settings/api.html.heex:847
 #, elixir-autogen, elixir-format
 msgid "Ask for confirmation above this many rows"
 msgstr "超过此行数时要求确认"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:807
+#: lib/phoenix_kit_web/live/settings/api.html.heex:856
 #, elixir-autogen, elixir-format
 msgid "Confirmation code lifetime in seconds (10 to 600)"
 msgstr "确认码有效期（秒，10 到 600）"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:829
+#: lib/phoenix_kit_web/live/settings/api.html.heex:878
 #, elixir-autogen, elixir-format
 msgid "Approval lifetime in hours"
 msgstr "审批有效期（小时）"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:838
+#: lib/phoenix_kit_web/live/settings/api.html.heex:887
 #, elixir-autogen, elixir-format
 msgid "Approvals one key may have waiting"
 msgstr "每个密钥可同时等待的审批数"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:847
+#: lib/phoenix_kit_web/live/settings/api.html.heex:896
 #, elixir-autogen, elixir-format
 msgid "Repeat protection lifetime in hours"
 msgstr "重复保护有效期（小时）"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:856
+#: lib/phoenix_kit_web/live/settings/api.html.heex:905
 #, elixir-autogen, elixir-format
 msgid "Repeat protection lease in seconds"
 msgstr "重复保护租约（秒）"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:315
-#: lib/phoenix_kit_web/live/settings/api.html.heex:863
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:755
+#: lib/phoenix_kit_web/live/settings/api.html.heex:364
+#: lib/phoenix_kit_web/live/settings/api.html.heex:912
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:760
 #, elixir-autogen, elixir-format
 msgid "Save the settings"
 msgstr "保存设置"
@@ -21375,59 +21336,59 @@ msgstr "HDR 视频封面"
 msgid "The picture shown for an HDR video (an iPhone's HLG recording) is made as an HDR photo, with a gain map, so bright areas glow on an HDR screen; other screens show the ordinary picture. Without it the picture is an ordinary one. It applies to videos processed from now on."
 msgstr "HDR 视频（例如 iPhone 的 HLG 录像）所显示的封面图会生成为带增益图的 HDR 照片，因此在 HDR 屏幕上明亮区域会发光，其他屏幕则显示普通图片。关闭后封面为普通图片。仅对此后处理的视频生效。"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1209
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1258
 #, elixir-autogen, elixir-format
 msgid "These scopes are inactive because the owner can no longer use them or their module's API is switched off. They stay on the key when you save."
 msgstr "这些范围处于未激活状态，因为所有者已无法使用它们，或其模块的 API 已关闭。保存时它们仍会保留在密钥上。"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:93
+#: lib/phoenix_kit_web/live/settings/api.html.heex:142
 #, elixir-autogen, elixir-format
 msgid "Each module below offers tools to the API. Switch a module off and all its tools answer as if they did not exist, for every key. Modules are on until you switch them off."
 msgstr "下方的每个模块都会向 API 提供工具。关闭某个模块后，其所有工具对每个密钥都会表现为不存在。模块默认开启，直到您将其关闭。"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:112
+#: lib/phoenix_kit_web/live/settings/api.html.heex:161
 #, elixir-autogen, elixir-format
 msgid "No installed module offers tools to the API."
 msgstr "没有已安装的模块向 API 提供工具。"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:124
+#: lib/phoenix_kit_web/live/settings/api.html.heex:173
 #, elixir-autogen, elixir-format
 msgid "Tools: %{count}"
 msgstr "工具：%{count}"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:128
+#: lib/phoenix_kit_web/live/settings/api.html.heex:177
 #, elixir-autogen, elixir-format
 msgid "Module disabled"
 msgstr "模块已停用"
 
-#: lib/phoenix_kit_web/live/settings/api.ex:721
+#: lib/phoenix_kit_web/live/settings/api.ex:726
 #, elixir-autogen, elixir-format
 msgid "The API of %{module} is on."
 msgstr "%{module} 的 API 已开启。"
 
-#: lib/phoenix_kit_web/live/settings/api.ex:724
+#: lib/phoenix_kit_web/live/settings/api.ex:729
 #, elixir-autogen, elixir-format
 msgid "The API of %{module} is off."
 msgstr "%{module} 的 API 已关闭。"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:143
+#: lib/phoenix_kit_web/live/settings/api.html.heex:192
 #, elixir-autogen, elixir-format
 msgid "Switch the API of %{module} off"
 msgstr "关闭 %{module} 的 API"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:144
+#: lib/phoenix_kit_web/live/settings/api.html.heex:193
 #, elixir-autogen, elixir-format
 msgid "Switch the API of %{module} on"
 msgstr "开启 %{module} 的 API"
 
 #: lib/phoenix_kit_web/live/modules.ex:140
-#: lib/phoenix_kit_web/live/settings/api.html.heex:140
+#: lib/phoenix_kit_web/live/settings/api.html.heex:189
 #, elixir-autogen, elixir-format
 msgid "API on"
 msgstr "API 已开启"
 
 #: lib/phoenix_kit_web/live/modules.ex:141
-#: lib/phoenix_kit_web/live/settings/api.html.heex:140
+#: lib/phoenix_kit_web/live/settings/api.html.heex:189
 #, elixir-autogen, elixir-format
 msgid "API off"
 msgstr "API 已关闭"
@@ -21507,7 +21468,7 @@ msgstr "请选择 %{min} 或之后的日期"
 msgid "Pick a date on or before %{max}"
 msgstr "请选择 %{max} 或之前的日期"
 
-#: lib/phoenix_kit_web/live/settings/api.ex:222
+#: lib/phoenix_kit_web/live/settings/api.ex:226
 #, elixir-autogen, elixir-format
 msgid "API guide"
 msgstr "API 指南"
@@ -21517,333 +21478,335 @@ msgstr "API 指南"
 msgid "Open the switches"
 msgstr "打开开关"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:45
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:54
 #, elixir-autogen, elixir-format
 msgid "Endpoints"
 msgstr "端点"
 
-#: lib/phoenix_kit/api/public_discovery/guide.ex:109
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:48
+#: lib/phoenix_kit/api/public_discovery/guide.ex:121
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:57
 #, elixir-autogen, elixir-format
 msgid "Base URL"
 msgstr "基础 URL"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:50
+#: lib/phoenix_kit_web/live/settings/api.html.heex:46
+#: lib/phoenix_kit_web/live/settings/api.html.heex:76
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:59
 #, elixir-autogen, elixir-format
 msgid "REST"
 msgstr "REST"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:52
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:195
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:61
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:217
 #: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:391
 #, elixir-autogen, elixir-format
 msgid "MCP server"
 msgstr "MCP 服务器"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:54
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:63
 #, elixir-autogen, elixir-format
 msgid "OpenAPI document"
 msgstr "OpenAPI 文档"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:58
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:67
 #, elixir-autogen, elixir-format
 msgid "With a key it lists only the tools that key unlocks."
 msgstr "使用密钥时，只会列出该密钥可用的工具。"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:63
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:72
 #, elixir-autogen, elixir-format
 msgid "On a site with several domains every domain serves the same API; use the one your program can reach."
 msgstr "对于有多个域名的站点，每个域名提供的 API 相同；请使用您的程序能够访问的那个。"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:69
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:78
 #, elixir-autogen, elixir-format
 msgid "Headers"
 msgstr "请求头"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:73
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:82
 #, elixir-autogen, elixir-format
 msgid "The API key, as a Bearer token. Never put a key in a URL: such a request is refused."
 msgstr "以 Bearer 令牌形式提供的 API 密钥。切勿将密钥放入 URL：此类请求会被拒绝。"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:79
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:88
 #, elixir-autogen, elixir-format
 msgid "Makes the retry of a write call safe. Over MCP, send idempotency_key as an argument instead."
 msgstr "使写入调用的重试更安全。通过 MCP 时，请改为将 idempotency_key 作为参数发送。"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:90
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:99
 #, elixir-autogen, elixir-format
 msgid "How many calls the key has left in the window and when it resets. After a 429, Retry-After says how many seconds to wait."
 msgstr "该密钥在当前时间窗口内剩余的调用次数以及重置时间。收到 429 后，Retry-After 表示需要等待的秒数。"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:103
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:112
 #, elixir-autogen, elixir-format
 msgid "Connect a client"
 msgstr "连接客户端"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:106
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:115
 #, elixir-autogen, elixir-format
 msgid "Give the program a key that holds only the scopes it needs. Create it on Settings -> API."
 msgstr "为程序提供只包含其所需范围的密钥。请在“设置 -> API”中创建。"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:113
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:122
 #, elixir-autogen, elixir-format
 msgid "Replace <your key> with the key. Never commit a key to a repository or paste it into a file others can read."
 msgstr "将 <your key> 替换为密钥。切勿将密钥提交到代码仓库，或粘贴到他人可读的文件中。"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:119
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:141
 #, elixir-autogen, elixir-format
 msgid "The server name ends in -admin so that it does not clash with the public server of this site."
 msgstr "服务器名称以 -admin 结尾，以免与本站的公共服务器冲突。"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:125
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:147
 #, elixir-autogen, elixir-format
 msgid "Claude Code"
 msgstr "Claude Code"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:127
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:149
 #, elixir-autogen, elixir-format
 msgid "Run this in your project folder. It is saved in your local scope, not in the file the team shares."
 msgstr "请在您的项目文件夹中运行。它保存在您的本地范围内，而不是团队共享的文件中。"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:135
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:157
 #, elixir-autogen, elixir-format
 msgid "Cursor"
 msgstr "Cursor"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:137
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:159
 #, elixir-autogen, elixir-format
 msgid "Cursor reads this user file for every project, so no repository holds it:"
 msgstr "Cursor 会为每个项目读取此用户文件，因此没有任何仓库包含它："
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:144
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:166
 #, elixir-autogen, elixir-format
 msgid "VS Code"
 msgstr "VS Code"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:146
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:168
 #, elixir-autogen, elixir-format
 msgid "Save it in your project folder as:"
 msgstr "请将其保存在项目文件夹中，文件名为："
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:147
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:169
 #, elixir-autogen, elixir-format
 msgid "VS Code asks for the key when the server starts and keeps it out of the file."
 msgstr "VS Code 会在服务器启动时询问密钥，并且不会将密钥写入文件。"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:343
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:365
 #, elixir-autogen, elixir-format
 msgid "A key sees only the tools its scopes unlock."
 msgstr "密钥只能看到其范围所开放的工具。"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:344
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:366
 #, elixir-autogen, elixir-format
 msgid "Tools switched off one by one, and the tools of a module whose API is switched off, are not listed."
 msgstr "被逐个关闭的工具，以及 API 已关闭的模块的工具，不会被列出。"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:347
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:369
 #, elixir-autogen, elixir-format
 msgid "Any write tool may also ask for confirmation when a call touches more rows than the limit under Dangerous operations."
 msgstr "当一次调用涉及的行数超过“危险操作”下设定的上限时，任何写入工具也可能要求确认。"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:197
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:374
+#: lib/phoenix_kit_web/live/settings/api.html.heex:246
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:396
 #, elixir-autogen, elixir-format
 msgid "Writes"
 msgstr "写入"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:200
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:377
+#: lib/phoenix_kit_web/live/settings/api.html.heex:249
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:399
 #: lib/phoenix_kit_web/live/users/media.html.heex:18
 #, elixir-autogen, elixir-format
 msgid "Read only"
 msgstr "只读"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:383
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:405
 #, elixir-autogen, elixir-format
 msgid "May ask for confirmation"
 msgstr "可能要求确认"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:402
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:424
 #, elixir-autogen, elixir-format
 msgid "A key acts as its owner. A call may do what the key's scopes allow and the owner's permissions allow at that moment: take a permission from the owner and the key loses it on the next call."
 msgstr "密钥以其所有者的身份操作。一次调用可以执行的操作，取决于密钥的范围以及所有者当时的权限：如果收回所有者的某项权限，密钥会在下一次调用时失去该权限。"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:407
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:429
 #, elixir-autogen, elixir-format
 msgid "For a program, give the key to a service user: an account without a login that holds only the roles you choose."
 msgstr "对于程序，请将密钥交给服务用户：这是一个无法登录、只拥有您所选角色的账户。"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:412
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:434
 #, elixir-autogen, elixir-format
 msgid "A key is shown once, when it is created. If it leaks, revoke it. To replace it, rotate it: the old key can keep working for a grace period you choose."
 msgstr "密钥仅在创建时显示一次。如果泄露，请撤销它。要替换它，请轮换：旧密钥可以在您选择的宽限期内继续使用。"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:461
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:483
 #, elixir-autogen, elixir-format
 msgid "Dangerous operations"
 msgstr "危险操作"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:464
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:486
 #, elixir-autogen, elixir-format
 msgid "A write tool takes three optional fields: in the body over REST, as arguments over MCP."
 msgstr "写入工具接受三个可选字段：通过 REST 时放在请求体中，通过 MCP 时作为参数。"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:470
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:492
 #, elixir-autogen, elixir-format
 msgid "Runs the tool without changing anything and returns a preview."
 msgstr "运行该工具但不更改任何内容，并返回预览。"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:473
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:495
 #, elixir-autogen, elixir-format
 msgid "A dangerous operation first returns a preview and a one-time code. Repeat the same call with confirm_token set to that code within %{count} second."
 msgid_plural "A dangerous operation first returns a preview and a one-time code. Repeat the same call with confirm_token set to that code within %{count} seconds."
 msgstr[0] "危险操作会先返回预览和一次性代码。请在 %{count} 秒内，使用将 confirm_token 设置为该代码的相同调用再次发起。"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:478
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:500
 #, elixir-autogen, elixir-format
 msgid "Any write that touches more than %{count} row is dangerous too."
 msgid_plural "Any write that touches more than %{count} rows is dangerous too."
 msgstr[0] "任何涉及超过 %{count} 行的写入也属于危险操作。"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:486
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:508
 #, elixir-autogen, elixir-format
 msgid "16 to 128 characters: letters, digits, - and _. The same key with the same arguments returns the first answer instead of running twice; answers are kept for %{count} hour."
 msgid_plural "16 to 128 characters: letters, digits, - and _. The same key with the same arguments returns the first answer instead of running twice; answers are kept for %{count} hours."
 msgstr[0] "16 到 128 个字符：字母、数字、- 和 _。使用相同参数的相同密钥会返回第一次的结果，而不会运行两次；结果会保留 %{count} 小时。"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:495
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:517
 #, elixir-autogen, elixir-format
 msgid "A key that requires approval does not run any write, dangerous or not: the call returns pending_approval and waits up to %{count} hour for a person to approve it."
 msgid_plural "A key that requires approval does not run any write, dangerous or not: the call returns pending_approval and waits up to %{count} hours for a person to approve it."
 msgstr[0] "需要审批的密钥不会执行任何写入，无论是否危险：调用会返回 pending_approval，并最多等待 %{count} 小时，直到有人批准。"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:518
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:540
 #, elixir-autogen, elixir-format
 msgid "Errors"
 msgstr "错误"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:521
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:543
 #, elixir-autogen, elixir-format
 msgid "An error is a problem+json document with a stable code. Branch on the code, not on the text."
 msgstr "错误是带有稳定代码的 problem+json 文档。请根据代码而不是文本来判断。"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:531
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:553
 #, elixir-autogen, elixir-format
 msgid "Code"
 msgstr "代码"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:532
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:554
 #, elixir-autogen, elixir-format
 msgid "What to do"
 msgstr "处理方法"
 
-#: lib/phoenix_kit/api/public_discovery/guide.ex:47
+#: lib/phoenix_kit/api/public_discovery/guide.ex:68
 #, elixir-autogen, elixir-format
 msgid "%{title} — public API and MCP server"
 msgstr "%{title} — 公共 API 和 MCP 服务器"
 
-#: lib/phoenix_kit/api/public_discovery/guide.ex:82
+#: lib/phoenix_kit/api/public_discovery/guide.ex:94
 #, elixir-autogen, elixir-format
 msgid "Connect with MCP"
 msgstr "通过 MCP 连接"
 
-#: lib/phoenix_kit/api/public_discovery/guide.ex:84
+#: lib/phoenix_kit/api/public_discovery/guide.ex:96
 #, elixir-autogen, elixir-format
 msgid "The MCP server speaks Streamable HTTP and needs no API key."
 msgstr "MCP 服务器使用 Streamable HTTP，无需 API 密钥。"
 
-#: lib/phoenix_kit/api/public_discovery/guide.ex:85
+#: lib/phoenix_kit/api/public_discovery/guide.ex:97
 #, elixir-autogen, elixir-format
 msgid "Server URL"
 msgstr "服务器 URL"
 
-#: lib/phoenix_kit/api/public_discovery/guide.ex:89
+#: lib/phoenix_kit/api/public_discovery/guide.ex:101
 #, elixir-autogen, elixir-format
 msgid "Claude on the desktop and on the web: add a custom connector with the server URL above. The connection is made from Anthropic's servers, so this site must be reachable from the internet."
 msgstr "桌面版和网页版 Claude：使用上方的服务器 URL 添加自定义连接器。连接由 Anthropic 的服务器发起，因此本站必须可从互联网访问。"
 
-#: lib/phoenix_kit/api/public_discovery/guide.ex:96
+#: lib/phoenix_kit/api/public_discovery/guide.ex:108
 #, elixir-autogen, elixir-format
 msgid "Any other client: use the server URL above as a Streamable HTTP endpoint."
 msgstr "任何其他客户端：将上方的服务器 URL 用作 Streamable HTTP 端点。"
 
-#: lib/phoenix_kit/api/public_discovery/guide.ex:104
+#: lib/phoenix_kit/api/public_discovery/guide.ex:116
 #, elixir-autogen, elixir-format
 msgid "Connect with REST"
 msgstr "通过 REST 连接"
 
-#: lib/phoenix_kit/api/public_discovery/guide.ex:110
+#: lib/phoenix_kit/api/public_discovery/guide.ex:122
 #, elixir-autogen, elixir-format
 msgid "List the tools"
 msgstr "列出工具"
 
-#: lib/phoenix_kit/api/public_discovery/guide.ex:111
-#: lib/phoenix_kit/api/public_discovery/guide.ex:187
+#: lib/phoenix_kit/api/public_discovery/guide.ex:123
+#: lib/phoenix_kit/api/public_discovery/guide.ex:199
 #, elixir-autogen, elixir-format
 msgid "OpenAPI description"
 msgstr "OpenAPI 描述"
 
-#: lib/phoenix_kit/api/public_discovery/guide.ex:112
+#: lib/phoenix_kit/api/public_discovery/guide.ex:124
 #, elixir-autogen, elixir-format
 msgid "Call a tool with a JSON object as the body"
 msgstr "以 JSON 对象作为请求体调用工具"
 
-#: lib/phoenix_kit/api/public_discovery/guide.ex:126
+#: lib/phoenix_kit/api/public_discovery/guide.ex:138
 #, elixir-autogen, elixir-format
 msgid "Example"
 msgstr "示例"
 
-#: lib/phoenix_kit/api/public_discovery/guide.ex:149
+#: lib/phoenix_kit/api/public_discovery/guide.ex:161
 #, elixir-autogen, elixir-format
 msgid "REST name"
 msgstr "REST 名称"
 
-#: lib/phoenix_kit/api/public_discovery/guide.ex:151
+#: lib/phoenix_kit/api/public_discovery/guide.ex:163
 #, elixir-autogen, elixir-format
 msgid "MCP name"
 msgstr "MCP 名称"
 
-#: lib/phoenix_kit/api/public_discovery/guide.ex:153
+#: lib/phoenix_kit/api/public_discovery/guide.ex:165
 #, elixir-autogen, elixir-format
 msgid "May ask for confirmation first."
 msgstr "可能会先要求确认。"
 
-#: lib/phoenix_kit/api/public_discovery/guide.ex:160
+#: lib/phoenix_kit/api/public_discovery/guide.ex:172
 #, elixir-autogen, elixir-format
 msgid "How answers work"
 msgstr "结果如何返回"
 
-#: lib/phoenix_kit/api/public_discovery/guide.ex:164
+#: lib/phoenix_kit/api/public_discovery/guide.ex:176
 #, elixir-autogen, elixir-format
 msgid "Answers use the language and currency of the domain you call, unless a tool takes a language or currency field and the call sets it."
 msgstr "返回结果使用您所调用域名的语言和货币，除非工具带有语言或货币字段且调用中已设置。"
 
-#: lib/phoenix_kit/api/public_discovery/guide.ex:167
+#: lib/phoenix_kit/api/public_discovery/guide.ex:179
 #, elixir-autogen, elixir-format
 msgid "Errors are application/problem+json documents with a stable code; the codes are listed in the OpenAPI description."
 msgstr "错误是带有稳定代码的 application/problem+json 文档；这些代码列在 OpenAPI 描述中。"
 
-#: lib/phoenix_kit/api/public_discovery/guide.ex:170
+#: lib/phoenix_kit/api/public_discovery/guide.ex:182
 #, elixir-autogen, elixir-format
 msgid "Calls are rate limited per client address; a limited call is answered with HTTP 429 and a Retry-After header."
 msgstr "调用按客户端地址限速；被限速的调用会返回 HTTP 429 和 Retry-After 请求头。"
 
-#: lib/phoenix_kit/api/public_discovery/guide.ex:183
+#: lib/phoenix_kit/api/public_discovery/guide.ex:195
 #, elixir-autogen, elixir-format
 msgid "Links"
 msgstr "链接"
 
-#: lib/phoenix_kit/api/public_discovery/guide.ex:188
+#: lib/phoenix_kit/api/public_discovery/guide.ex:200
 #, elixir-autogen, elixir-format
 msgid "This page as Markdown"
 msgstr "本页的 Markdown 版本"
 
-#: lib/phoenix_kit/api/public_discovery/guide.ex:189
+#: lib/phoenix_kit/api/public_discovery/guide.ex:201
 #, elixir-autogen, elixir-format
 msgid "API catalog"
 msgstr "API 目录"
 
-#: lib/phoenix_kit/api/public_discovery/guide.ex:61
+#: lib/phoenix_kit/api/public_discovery/guide.ex:73
 #, elixir-autogen, elixir-format
 msgid "This site"
 msgstr "本站"
@@ -21908,37 +21871,37 @@ msgstr "个人 SMTP 连接只能使用端口 25、465、587 或 2525"
 msgid "The SMTP host must resolve to a public address"
 msgstr "SMTP 主机必须解析为公网地址"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:817
+#: lib/phoenix_kit_web/live/settings/api.html.heex:866
 #, elixir-autogen, elixir-format
 msgid "Lifetime of a confirmation in a signed-in session, in seconds (60 to 86400)"
 msgstr "已登录会话中确认的有效期，单位为秒（60 至 86400）"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:157
+#: lib/phoenix_kit_web/live/settings/api.html.heex:206
 #, elixir-autogen, elixir-format
 msgid "Agent may act"
 msgstr "允许代理操作"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:161
+#: lib/phoenix_kit_web/live/settings/api.html.heex:210
 #, elixir-autogen, elixir-format
 msgid "Let the agent act in %{module}"
 msgstr "允许代理在 %{module} 中操作"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:160
+#: lib/phoenix_kit_web/live/settings/api.html.heex:209
 #, elixir-autogen, elixir-format
 msgid "Stop the agent acting in %{module}"
 msgstr "停止允许代理在 %{module} 中操作"
 
-#: lib/phoenix_kit_web/live/settings/api.ex:715
+#: lib/phoenix_kit_web/live/settings/api.ex:720
 #, elixir-autogen, elixir-format
 msgid "The agent may act in %{module}."
 msgstr "代理可以在 %{module} 中操作。"
 
-#: lib/phoenix_kit_web/live/settings/api.ex:718
+#: lib/phoenix_kit_web/live/settings/api.ex:723
 #, elixir-autogen, elixir-format
 msgid "The agent may no longer act in %{module}."
 msgstr "代理不能再在 %{module} 中操作。"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:103
+#: lib/phoenix_kit_web/live/settings/api.html.heex:152
 #, elixir-autogen, elixir-format
 msgid "“Agent may act” lets an assistant that works in a person's signed-in session propose the module's changes; each change runs only after that person confirms it. It is off until you turn it on and does not change what API keys may do."
 msgstr "“允许代理操作”让在某人已登录会话中工作的助手可以提出该模块的更改；每项更改只有在该用户确认后才会执行。此项默认关闭，需要您手动开启，并且不会改变 API 密钥的权限。"
@@ -21948,43 +21911,43 @@ msgstr "“允许代理操作”让在某人已登录会话中工作的助手可
 msgid "The preview is cut: %{count} rows are not shown. Confirming runs the whole operation, not only the rows shown."
 msgstr "预览已被截断：有 %{count} 行未显示。确认后将执行整个操作，而不仅仅是所显示的行。"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:173
+#: lib/phoenix_kit_web/live/settings/api.html.heex:222
 #, elixir-autogen, elixir-format
 msgid "Tools for the assistant: %{available} of %{total} available"
 msgstr "助手可用工具：%{available} / %{total} 可用"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:180
+#: lib/phoenix_kit_web/live/settings/api.html.heex:229
 #, elixir-autogen, elixir-format
 msgid "What an assistant working in a person's signed-in session may call, by these settings alone. Rights are still checked for each person: a tool shown as available is refused to someone whose roles lack its permission."
 msgstr "仅根据这些设置，在某人已登录会话中工作的助手可以调用的内容。每个用户的权限仍会被检查：显示为可用的工具，仍会被拒绝给角色缺少对应权限的人。"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:204
+#: lib/phoenix_kit_web/live/settings/api.html.heex:253
 #, elixir-autogen, elixir-format
 msgid "Permission: %{permission}"
 msgstr "权限：%{permission}"
 
-#: lib/phoenix_kit_web/live/settings/api.ex:774
-#: lib/phoenix_kit_web/live/settings/api.html.heex:215
+#: lib/phoenix_kit_web/live/settings/api.ex:779
+#: lib/phoenix_kit_web/live/settings/api.html.heex:264
 #, elixir-autogen, elixir-format
 msgid "Closed"
 msgstr "已关闭"
 
-#: lib/phoenix_kit_web/live/settings/api.ex:764
+#: lib/phoenix_kit_web/live/settings/api.ex:769
 #, elixir-autogen, elixir-format
 msgid "The module is switched off."
 msgstr "该模块已关闭。"
 
-#: lib/phoenix_kit_web/live/settings/api.ex:765
+#: lib/phoenix_kit_web/live/settings/api.ex:770
 #, elixir-autogen, elixir-format
 msgid "The module's API is off."
 msgstr "该模块的 API 已关闭。"
 
-#: lib/phoenix_kit_web/live/settings/api.ex:768
+#: lib/phoenix_kit_web/live/settings/api.ex:773
 #, elixir-autogen, elixir-format
 msgid "The tool is hidden in “Limits and advanced”."
 msgstr "该工具已在“限制与高级”中隐藏。"
 
-#: lib/phoenix_kit_web/live/settings/api.ex:771
+#: lib/phoenix_kit_web/live/settings/api.ex:776
 #, elixir-autogen, elixir-format
 msgid "It writes, and “Agent may act” is off."
 msgstr "它会写入数据，且“允许代理操作”已关闭。"
@@ -22065,17 +22028,17 @@ msgstr "曾订阅过 GLM Coding Plan 的账户中已有的密钥（2026 年 10 �
 msgid "Go to [API Keys](https://z.ai/manage-apikey/apikey-list) and create a key under **Standard API Key**"
 msgstr "前往 [API Keys](https://z.ai/manage-apikey/apikey-list)，在 **Standard API Key** 下创建密钥"
 
-#: lib/phoenix_kit_web/live/settings/api.ex:218
+#: lib/phoenix_kit_web/live/settings/api.ex:222
 #, elixir-autogen, elixir-format
 msgid "Switches and modules"
 msgstr "开关与模块"
 
-#: lib/phoenix_kit_web/live/settings/api.ex:219
+#: lib/phoenix_kit_web/live/settings/api.ex:223
 #, elixir-autogen, elixir-format
 msgid "Keys and service users"
 msgstr "密钥与服务用户"
 
-#: lib/phoenix_kit_web/live/settings/api.ex:220
+#: lib/phoenix_kit_web/live/settings/api.ex:224
 #, elixir-autogen, elixir-format
 msgid "Approvals and limits"
 msgstr "审批与限制"
@@ -22454,7 +22417,7 @@ msgstr ""
 "此邀请将在 7 天后过期。如果您并未预期收到此邀请，可以忽略这封电子邮件。\n"
 
 #: lib/phoenix_kit/users/permissions.ex:779
-#: lib/phoenix_kit_web/live/settings/api.html.heex:236
+#: lib/phoenix_kit_web/live/settings/api.html.heex:285
 #, elixir-autogen, elixir-format
 msgid "Personal API keys"
 msgstr "个人 API 密钥"
@@ -22611,99 +22574,99 @@ msgstr "您无权访问 API 密钥。"
 msgid "Keys that let programs and AI agents act with your rights"
 msgstr "让程序和 AI 代理以您的权限操作的密钥"
 
-#: lib/phoenix_kit_web/live/settings/api.ex:994
+#: lib/phoenix_kit_web/live/settings/api.ex:1005
 #, elixir-autogen, elixir-format
 msgid "You can only remove scopes from a personal key, not add any."
 msgstr "您只能从个人密钥中移除范围，不能添加。"
 
-#: lib/phoenix_kit_web/live/settings/api.ex:997
+#: lib/phoenix_kit_web/live/settings/api.ex:1008
 #, elixir-autogen, elixir-format
 msgid "This session cannot tell whether you act in another account."
 msgstr "此会话无法判断您是否正以其他账户身份操作。"
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:578
-#: lib/phoenix_kit_web/live/settings/api.ex:1003
+#: lib/phoenix_kit_web/live/settings/api.ex:1014
 #, elixir-autogen, elixir-format
 msgid "You already have the largest number of keys allowed, so the old key cannot keep working next to the new one. Rotate with a grace period of 0, or revoke a key first."
 msgstr "您的密钥数量已达允许的上限，因此旧密钥无法与新密钥并存。请将宽限期设为 0 进行轮换，或先撤销一个密钥。"
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:1256
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1273
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1322
 #, elixir-autogen, elixir-format
 msgid "You already have the largest number of keys allowed, so the old key cannot keep working next to the new one: the grace period starts at 0 and the old key stops at once. Revoke another key first if you need a longer overlap."
 msgstr "您的密钥数量已达允许的上限，因此旧密钥无法与新密钥并存：宽限期从 0 开始，旧密钥会立即失效。如果需要更长的重叠时间，请先撤销另一个密钥。"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:428
+#: lib/phoenix_kit_web/live/settings/api.html.heex:477
 #, elixir-autogen, elixir-format
 msgid "Expires on %{date}"
 msgstr "到期日期：%{date}"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:485
+#: lib/phoenix_kit_web/live/settings/api.html.heex:534
 #, elixir-autogen, elixir-format
 msgid "Remove scopes"
 msgstr "移除范围"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1143
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1192
 #, elixir-autogen, elixir-format
 msgid "Remove scopes from this key"
 msgstr "从此密钥中移除范围"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1155
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1204
 #, elixir-autogen, elixir-format
 msgid "This is a personal key of another person. You can take scopes off it, but not add any. Untick what it should lose."
 msgstr "这是他人的个人密钥。您可以从中收回范围，但不能添加。请取消勾选它应失去的范围。"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1232
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1281
 #, elixir-autogen, elixir-format
 msgid "Remove the unticked scopes"
 msgstr "移除未勾选的范围"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:242
+#: lib/phoenix_kit_web/live/settings/api.html.heex:291
 #, elixir-autogen, elixir-format
 msgid "A person makes these keys for themselves on My API keys. The “Personal API keys” permission is given to roles (Users, Roles, or the permissions matrix); an Admin does not get it by itself."
 msgstr "每个人在“我的 API 密钥”中为自己创建这些密钥。“个人 API 密钥”权限授予角色（用户、角色或权限矩阵）；管理员不会自动获得它。"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:299
+#: lib/phoenix_kit_web/live/settings/api.html.heex:348
 #, elixir-autogen, elixir-format
 msgid "Longest lifetime of a personal key, in days (1 to 365)"
 msgstr "个人密钥的最长有效期，单位为天（1 至 365）"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:308
+#: lib/phoenix_kit_web/live/settings/api.html.heex:357
 #, elixir-autogen, elixir-format
 msgid "Personal keys one person may have (1 to 50)"
 msgstr "每人可拥有的个人密钥数量（1 至 50）"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:424
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:446
 #, elixir-autogen, elixir-format
 msgid "Personal keys"
 msgstr "个人密钥"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:428
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:450
 #, elixir-autogen, elixir-format
 msgid "A personal key is a person's key for themselves: it acts with that person's own rights, always has an expiry, and never needs approval."
 msgstr "个人密钥是用户为自己创建的密钥：它以该用户自己的权限操作，始终有到期日期，且无需审批。"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:433
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:455
 #, elixir-autogen, elixir-format
 msgid "To allow it, give a role the “Personal API keys” permission (Users, Roles, or the permissions matrix). An Admin does not get it by itself. The person makes the keys at %{path}."
 msgstr "要启用它，请为某个角色授予“个人 API 密钥”权限（用户、角色或权限矩阵）。管理员不会自动获得它。用户在 %{path} 创建密钥。"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:439
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:461
 #, elixir-autogen, elixir-format
 msgid "The Owner sees personal keys in the keys list. The Owner can revoke one or remove scopes from it, but cannot rotate it or add scopes."
 msgstr "所有者可以在密钥列表中看到个人密钥。所有者可以撤销它或从中移除范围，但不能轮换它或添加范围。"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:444
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:466
 #, elixir-autogen, elixir-format
 msgid "Someone who signs in as a person directly, not as a second account in the same session, with that person's own password, for example after an administrator reset it, can make a key as that person."
 msgstr "如果有人直接以某用户身份登录（而不是在同一会话中作为第二个账户），并使用该用户自己的密码（例如管理员重置之后），则可以以该用户的身份创建密钥。"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:449
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:471
 #, elixir-autogen, elixir-format
 msgid "A person never has more live personal keys than the limit set under “Switches and modules”, a key in the grace period of a rotation included. At the limit, a key can only be rotated with a grace period of 0, which stops the old key at once."
 msgstr "每个用户的有效个人密钥数量不会超过“开关与模块”下设置的上限，处于轮换宽限期的密钥也计算在内。达到上限时，只能以 0 的宽限期轮换密钥，这会使旧密钥立即失效。"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:378
+#: lib/phoenix_kit_web/live/settings/api.html.heex:427
 #, elixir-autogen, elixir-format
 msgid "Personal key"
 msgstr "个人密钥"
@@ -24260,8 +24223,8 @@ msgstr "您添加到公开库的任何内容都会立即公开。库创建后无
 msgid "Which sizes this library's uploads get. Existing files are updated in the background."
 msgstr "此库的上传会生成哪些尺寸。现有文件会在后台更新。"
 
-#: lib/phoenix_kit_web/live/settings/api.ex:624
-#: lib/phoenix_kit_web/live/settings/api.html.heex:346
+#: lib/phoenix_kit_web/live/settings/api.ex:628
+#: lib/phoenix_kit_web/live/settings/api.html.heex:395
 #, elixir-autogen, elixir-format
 msgid "While you act in another account, no key can be created or rotated and no service user can be created."
 msgstr "在您以其他账户身份操作时，无法创建或轮换密钥，也无法创建服务用户。"
@@ -27710,17 +27673,17 @@ msgstr "是，断开连接"
 msgid "Disconnect this application?"
 msgstr "断开此应用？"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.ex:173
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.ex:174
 #, elixir-autogen, elixir-format
 msgid "Document and return address read"
 msgstr "已读取文档和返回地址"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.ex:180
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.ex:181
 #, elixir-autogen, elixir-format
 msgid "Document read"
 msgstr "已读取文档"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.ex:180
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.ex:181
 #, elixir-autogen, elixir-format
 msgid "Depends on the plan"
 msgstr "取决于套餐"
@@ -27768,7 +27731,7 @@ msgstr "您已连接了允许的最大数量的应用程序。请断开一个，
 
 #: lib/phoenix_kit_web/live/components/connected_apps.ex:323
 #: lib/phoenix_kit_web/live/components/pending_approvals.ex:344
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:790
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:795
 #: lib/phoenix_kit_web/oauth/pages.ex:269
 #, elixir-autogen, elixir-format
 msgid "Application"
@@ -27851,11 +27814,6 @@ msgstr "在应用中添加服务器地址，登录并允许访问。"
 msgid "The application stops working at once and has to ask for access again. This cannot be undone."
 msgstr "该应用将立即停止工作，必须重新请求访问权限。此操作无法撤销。"
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:115
-#, elixir-autogen, elixir-format
-msgid "Switch the admin API on first."
-msgstr "请先开启管理 API。"
-
 #: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:124
 #, elixir-autogen, elixir-format
 msgid "Switch OAuth on first."
@@ -27922,20 +27880,20 @@ msgstr "手动添加"
 msgid "Registered itself"
 msgstr "自行注册"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.ex:172
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.ex:179
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.ex:173
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.ex:180
 #: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:385
 #, elixir-autogen, elixir-format
 msgid "Metadata document"
 msgstr "元数据文档"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:246
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:268
 #: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:392
 #, elixir-autogen, elixir-format
 msgid "Protected resource metadata"
 msgstr "受保护资源元数据"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:250
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:272
 #: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:393
 #, elixir-autogen, elixir-format
 msgid "Authorization server metadata"
@@ -27961,349 +27919,339 @@ msgstr "撤销端点"
 msgid "Registration endpoint"
 msgstr "注册端点"
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:401
-#, elixir-autogen, elixir-format
-msgid "The admin API is off, so every OAuth address answers 404 whatever this tab says."
-msgstr "管理 API 已关闭，因此无论此标签页如何设置，所有 OAuth 地址都会返回 404。"
-
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:405
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:410
 #, elixir-autogen, elixir-format
 msgid "The site address is not https. Web assistants refuse to connect to it: set the site address in the general settings."
 msgstr "网站地址不是 https。网页版助手会拒绝连接：请在常规设置中设置网站地址。"
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:417
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:422
 #, elixir-autogen, elixir-format
 msgid "Only listed hosts may connect and the list is empty: no application can connect, except one added by hand below."
 msgstr "只有列表中的主机可以连接，而列表为空：除下方手动添加的应用外，没有应用可以连接。"
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:424
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:429
 #, elixir-autogen, elixir-format
 msgid "Any application (its address is shown to the person)"
 msgstr "任何应用（其地址会显示给用户）"
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:423
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:428
 #, elixir-autogen, elixir-format
 msgid "Listed applications at once, the others after approval"
 msgstr "列表中的应用立即可用，其余的需批准后才可用"
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:425
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:430
 #, elixir-autogen, elixir-format
 msgid "Only the hosts listed below"
 msgstr "仅限下方列出的主机"
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:463
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:468
 #, elixir-autogen, elixir-format
 msgid "Sign-in connections (OAuth)"
 msgstr "登录式连接（OAuth）"
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:469
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:474
 #, elixir-autogen, elixir-format
 msgid "Lets AI assistants such as Claude and ChatGPT connect after a sign-in, with no key to copy. It is off until you switch it on; while it is off every OAuth address answers 404."
 msgstr "允许 Claude、ChatGPT 等 AI 助手在登录后连接，无需复制密钥。默认关闭，需要您手动开启；关闭期间所有 OAuth 地址都会返回 404。"
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:480
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:485
 #, elixir-autogen, elixir-format
 msgid "OAuth for the MCP server"
 msgstr "MCP 服务器的 OAuth"
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:483
-#, elixir-autogen, elixir-format
-msgid "Needs the admin API. A person who may keep personal API keys connects an application by signing in and allowing access."
-msgstr "需要管理 API。有权拥有个人 API 密钥的用户通过登录并允许访问来连接应用。"
-
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.ex:186
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.ex:193
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:507
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.ex:187
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.ex:194
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:512
 #, elixir-autogen, elixir-format
 msgid "Self-registration of applications"
 msgstr "应用自行注册"
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:510
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:515
 #, elixir-autogen, elixir-format
 msgid "Lets programs register themselves (Claude Code, MCP Inspector). Off by default. Applications that name themselves by a metadata document, as Claude and ChatGPT do, do not need it."
 msgstr "允许程序自行注册（Claude Code、MCP Inspector）。默认关闭。通过元数据文档标识自己的应用（如 Claude 和 ChatGPT）无需此项。"
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:535
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:540
 #, elixir-autogen, elixir-format
 msgid "Status and addresses"
 msgstr "状态和地址"
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:565
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:570
 #, elixir-autogen, elixir-format
 msgid "These addresses answer without a key, and only while OAuth is on. An application that cannot open them cannot connect."
 msgstr "这些地址无需密钥即可响应，且仅在 OAuth 开启时有效。无法打开它们的应用无法连接。"
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:574
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:579
 #, elixir-autogen, elixir-format
 msgid "OAuth settings"
 msgstr "OAuth 设置"
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:580
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:585
 #, elixir-autogen, elixir-format
 msgid "How long a connection lasts is chosen by the person, up to the longest life of a personal key. Every change is kept in the history of the settings."
 msgstr "连接的持续时间由用户选择，不超过个人密钥的最长有效期。每次更改都会记录在设置历史中。"
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:608
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:613
 #, elixir-autogen, elixir-format
 msgid "Access token life, in seconds (300 to 86400)"
 msgstr "访问令牌有效期，单位秒（300 到 86400）"
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:617
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:622
 #, elixir-autogen, elixir-format
 msgid "Connections one person may have (1 to 100)"
 msgstr "每人可拥有的连接数（1 到 100）"
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:627
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:632
 #, elixir-autogen, elixir-format
 msgid "Which applications may connect"
 msgstr "允许哪些应用连接"
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:638
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:643
 #, elixir-autogen, elixir-format
 msgid "Allowed hosts (one per line)"
 msgstr "允许的主机（每行一个）"
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:640
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:645
 #, elixir-autogen, elixir-format
 msgid "For example claude.ai. Judged on the host of the application's address and of each redirect address; an application added by hand below is always allowed. A listed application connects at once; any other one only after an Owner approves it (or not at all, under the list-only setting). A host taken off the list does not end the connections that already work: under the list-only setting they stop at the next refresh, and an access token already issued works until it expires (the access token life above). To cut an application off now, remove it below."
 msgstr "例如 claude.ai。系统会检查应用地址和每个重定向地址的主机；下方手动添加的应用始终允许。名单中的应用立即连接，其他应用须经所有者批准后才能连接（在“仅限名单”设置下则完全不能连接）。从名单中移除主机不会终止已在工作的连接：在“仅限名单”设置下，它们会在下次刷新时停止，已签发的访问令牌在到期前仍然有效（见上方访问令牌有效期）。要立即切断某个应用，请在下方将其删除。"
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:650
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:655
 #, elixir-autogen, elixir-format
 msgid "Limits of the public OAuth addresses"
 msgstr "公开 OAuth 地址的限制"
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:659
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:664
 #, elixir-autogen, elixir-format
 msgid "Authorization requests per minute, per address"
 msgstr "每个地址每分钟的授权请求数"
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:668
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:673
 #, elixir-autogen, elixir-format
 msgid "Token requests per minute, per address"
 msgstr "每个地址每分钟的令牌请求数"
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:677
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:682
 #, elixir-autogen, elixir-format
 msgid "Authorization requests waiting for an answer, in all"
 msgstr "等待回应的授权请求总数"
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:686
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:691
 #, elixir-autogen, elixir-format
 msgid "Authorization requests waiting for an answer, per address"
 msgstr "每个地址等待回应的授权请求数"
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:695
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:700
 #, elixir-autogen, elixir-format
 msgid "Metadata document downloads per minute, per address"
 msgstr "每个地址每分钟的元数据文档下载次数"
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:704
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:709
 #, elixir-autogen, elixir-format
 msgid "Metadata document downloads per minute, per application"
 msgstr "每个应用每分钟的元数据文档下载次数"
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:713
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:718
 #, elixir-autogen, elixir-format
 msgid "Metadata document downloads at the same time, in all"
 msgstr "同时下载元数据文档的数量，总计"
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:722
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:727
 #, elixir-autogen, elixir-format
 msgid "New applications named by a metadata document per day, in all"
 msgstr "每天通过元数据文档识别的新应用总数"
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:731
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:736
 #, elixir-autogen, elixir-format
 msgid "Registrations per hour, per address"
 msgstr "每个地址每小时的注册次数"
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:740
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:745
 #, elixir-autogen, elixir-format
 msgid "Registrations per day, in all"
 msgstr "每天的注册总次数"
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:775
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:780
 #, elixir-autogen, elixir-format
 msgid "Known applications"
 msgstr "已知应用"
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:781
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:786
 #, elixir-autogen, elixir-format
 msgid "Applications that connected or registered, and those you add by hand. Removing one ends every connection it has."
 msgstr "已连接或已注册的应用，以及您手动添加的应用。移除某个应用会结束它的所有连接。"
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:792
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:797
 #, elixir-autogen, elixir-format
 msgid "How it became known"
 msgstr "来源"
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:855
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:860
 #, elixir-autogen, elixir-format
 msgid "No application is known yet."
 msgstr "目前还没有已知应用。"
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:865
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:870
 #, elixir-autogen, elixir-format
 msgid "Add an application by hand"
 msgstr "手动添加应用"
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:891
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:896
 #, elixir-autogen, elixir-format
 msgid "Name shown to the person"
 msgstr "向用户显示的名称"
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:902
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:907
 #, elixir-autogen, elixir-format
 msgid "Redirect addresses (one per line)"
 msgstr "重定向地址（每行一个）"
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:904
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:909
 #, elixir-autogen, elixir-format
 msgid "Where the application receives the answer: https, or http to localhost, 127.0.0.1 or [::1]. Compared exactly (the port may differ only for 127.0.0.1 and [::1])."
 msgstr "应用接收响应的位置：https，或指向 localhost、127.0.0.1 或 [::1] 的 http。需完全匹配（仅 127.0.0.1 和 [::1] 的端口可以不同）。"
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:944
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:949
 #, elixir-autogen, elixir-format
 msgid "Remove this application?"
 msgstr "移除此应用？"
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:951
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:956
 #, elixir-autogen, elixir-format
 msgid "Every connection of this application ends at once and it has to ask for access again. An application that names itself by a metadata document is known again when it is used."
 msgstr "该应用的所有连接将立即结束，它必须重新请求访问权限。通过元数据文档标识自己的应用在下次使用时会再次被识别。"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:161
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:183
 #, elixir-autogen, elixir-format
 msgid "Connect with a sign-in (OAuth)"
 msgstr "通过登录连接（OAuth）"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:171
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:193
 #, elixir-autogen, elixir-format
 msgid "Open the OAuth settings"
 msgstr "打开 OAuth 设置"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:175
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:197
 #, elixir-autogen, elixir-format
 msgid "No key to copy: the person signs in to this site and allows access. The application then works with that person's rights, never more, and only with what they allowed."
 msgstr "无需复制密钥：用户登录本站并允许访问。应用随后以该用户的权限工作，绝不超出，且仅限于已允许的范围。"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:186
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:208
 #, elixir-autogen, elixir-format
 msgid "OAuth is switched off, so none of this works yet."
 msgstr "OAuth 已关闭，因此以下内容目前都无法使用。"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:189
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:211
 #, elixir-autogen, elixir-format
 msgid "Who may connect: a person whose role holds the right to personal API keys (or to the API). They end a connection under My API keys; an Owner ends any of them in the OAuth settings."
 msgstr "谁可以连接：角色拥有个人 API 密钥（或 API）权限的用户。他们在“我的 API 密钥”下结束连接；Owner 可在 OAuth 设置中结束任何连接。"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:204
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:226
 #, elixir-autogen, elixir-format
 msgid "Open Settings, then Connectors, then Add custom connector."
 msgstr "打开“设置”，然后是“连接器”，再选择“添加自定义连接器”。"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:205
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:227
 #, elixir-autogen, elixir-format
 msgid "Paste the MCP server address above and connect."
 msgstr "粘贴上面的 MCP 服务器地址并连接。"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:207
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:229
 #, elixir-autogen, elixir-format
 msgid "Sign in to this site if asked, read what the application asks for, and choose Allow."
 msgstr "如有提示，请登录本站，阅读应用的请求内容，然后选择“允许”。"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:213
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:235
 #, elixir-autogen, elixir-format
 msgid "The connection is made from the provider's servers, so the site must be reachable from the internet over https on port 443."
 msgstr "连接由提供商的服务器发起，因此网站必须能通过互联网经 https 在 443 端口访问。"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:222
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:244
 #, elixir-autogen, elixir-format
 msgid "Add the server without a header, then run /mcp inside a session and choose to authenticate. Claude Code registers itself, so switch on self-registration of applications first."
 msgstr "不带请求头添加服务器，然后在会话中运行 /mcp 并选择认证。Claude Code 会自行注册，因此请先开启应用自行注册。"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:232
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:254
 #, elixir-autogen, elixir-format
 msgid "On a plan that offers custom MCP servers, add the MCP server address above, choose OAuth as the authentication and follow the sign-in."
 msgstr "在提供自定义 MCP 服务器的套餐上，添加上面的 MCP 服务器地址，选择 OAuth 作为认证方式并完成登录。"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:239
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:261
 #, elixir-autogen, elixir-format
 msgid "Other clients"
 msgstr "其他客户端"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:241
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:263
 #, elixir-autogen, elixir-format
 msgid "A client that follows the MCP authorization specification needs only the MCP server address: it learns the rest from the 401 answer and from these two documents."
 msgstr "遵循 MCP 授权规范的客户端只需要 MCP 服务器地址：其余信息从 401 响应和这两个文档中获取。"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:256
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:278
 #, elixir-autogen, elixir-format
 msgid "The client must use PKCE with S256 and return to an https address or to 127.0.0.1 or [::1]. Custom URL schemes such as cursor:// are not supported: such a client uses a key, as above."
 msgstr "客户端必须使用 S256 的 PKCE，并返回到 https 地址或 127.0.0.1 或 [::1]。不支持 cursor:// 之类的自定义 URL 方案：此类客户端请使用密钥，如上所述。"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:263
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:285
 #, elixir-autogen, elixir-format
 msgid "What the person sees"
 msgstr "用户看到的内容"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:265
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:287
 #, elixir-autogen, elixir-format
 msgid "The name of the application and the address it returns to, what it may do (reading is selected, writing is not) and for how long. A person without the right is told so and nothing is granted."
 msgstr "应用的名称和它返回的地址、它可以做什么（默认选中读取，不选写入）以及持续多久。没有权限的用户会被告知，且不会授予任何权限。"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:270
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:292
 #, elixir-autogen, elixir-format
 msgid "A connection has the rights its person holds now. Take the right to personal API keys away from a role and its connections stop at the next request; give it back and they work again."
 msgstr "连接拥有其用户当前持有的权限。从角色中收回个人 API 密钥权限后，其连接会在下一次请求时停止；恢复权限后它们会重新生效。"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:275
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:297
 #, elixir-autogen, elixir-format
 msgid "A connection keeps the rights that were ticked when it was made. For other rights, the person disconnects the application (under My API keys) and connects it again, choosing the new rights on the consent screen."
 msgstr "连接保留创建时勾选的权限。如需其他权限，用户需断开应用（在“我的 API 密钥”中）并重新连接，在同意界面选择新的权限。"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:301
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:323
 #, elixir-autogen, elixir-format
 msgid "The consent screen and its error pages are shown in the language given by the lang address parameter (the language switcher on the page sets it), else the person's saved language, else the browser's, else the site's default, each only if the site has that language enabled. The sign-in page the person passes before the consent screen is the site's own and stays in the site's language."
 msgstr "同意页面及其错误页面使用以下语言显示：地址参数 lang 指定的语言（页面上的语言切换器会设置它），否则使用此人保存的语言，否则使用浏览器的语言，否则使用网站的默认语言；每一项都只在网站启用了该语言时才会采用。此人在同意页面之前经过的登录页面属于网站本身，仍使用网站的语言。"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:308
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:330
 #, elixir-autogen, elixir-format
 msgid "Which clients were checked"
 msgstr "已检查的客户端"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:313
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:335
 #, elixir-autogen, elixir-format
 msgid "Client"
 msgstr "客户端"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:314
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:336
 #, elixir-autogen, elixir-format
 msgid "Connects by"
 msgstr "连接方式"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:315
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:337
 #, elixir-autogen, elixir-format
 msgid "Checked"
 msgstr "检查情况"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.ex:207
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.ex:208
 #, elixir-autogen, elixir-format
 msgid "Not yet tried live"
 msgstr "尚未实际试用"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.ex:200
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.ex:201
 #, elixir-autogen, elixir-format
 msgid "A key, as above"
 msgstr "使用密钥，如上所述"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.ex:208
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.ex:209
 #, elixir-autogen, elixir-format
 msgid "OAuth is not promised; use a key"
 msgstr "不承诺支持 OAuth；请使用密钥"
 
-#: lib/phoenix_kit_web/live/settings/api.ex:221
+#: lib/phoenix_kit_web/live/settings/api.ex:225
 #, elixir-autogen, elixir-format
 msgid "Sign-in (OAuth)"
 msgstr "登录（OAuth）"
@@ -28320,7 +28268,7 @@ msgstr "只有 Owner 可以移除已有连接的应用。"
 
 #: lib/phoenix_kit_web/live/components/connected_apps.ex:433
 #: lib/phoenix_kit_web/live/components/pending_approvals.ex:446
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:848
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:853
 #, elixir-autogen, elixir-format
 msgid "Only the newest %{count} are shown."
 msgstr "仅显示最新的 %{count} 条。"
@@ -28347,7 +28295,7 @@ msgstr "等待批准"
 msgid "This connection does not work yet. The owner of the system approves it in Settings, API."
 msgstr "此连接尚不能使用。系统所有者在“设置、API”中批准它。"
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:411
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:416
 #, elixir-autogen, elixir-format
 msgid "Some connections are waiting for an Owner's approval and run nothing until it is given: see Waiting for approval below."
 msgstr "有些连接正在等待所有者（Owner）批准，在批准之前不会执行任何操作：见下方“等待批准”。"
@@ -28477,48 +28425,48 @@ msgstr "%{module}（修改）"
 msgid "%{module} (reading)"
 msgstr "%{module}（读取）"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:250
+#: lib/phoenix_kit_web/live/settings/api.html.heex:299
 #, elixir-autogen, elixir-format
 msgid "A password change ends personal keys and connections"
 msgstr "更改密码会终止个人密钥和连接"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:253
+#: lib/phoenix_kit_web/live/settings/api.html.heex:302
 #, elixir-autogen, elixir-format
 msgid "When a person's password is changed or reset, their personal keys and the applications connected with the OAuth sign-in end at once, and each has to be made or connected again. This includes a person who sets a password for the first time. Nothing else ends: a key made under Keys and service users stays, including one made in a person's own name and one of a service, so revoke such keys there. It is off until you switch it on."
 msgstr "当某人的密码被更改或重置时，其个人密钥和通过 OAuth 登录连接的应用会立即失效，每个密钥都需重新创建，每个应用都需重新连接。首次设置密码的人也包括在内。其他内容不会失效：在“密钥与服务用户”下创建的密钥会保留，包括以本人名义创建的密钥和服务的密钥，请在那里撤销这些密钥。在您开启之前，此选项为关闭状态。"
 
-#: lib/phoenix_kit_web/live/settings/api.ex:782
+#: lib/phoenix_kit_web/live/settings/api.ex:789
 #, elixir-autogen, elixir-format
 msgid "The setting for a password change was saved."
 msgstr "更改密码的设置已保存。"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:280
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:302
 #, elixir-autogen, elixir-format
 msgid "Which applications connect at once: those of the hosts in the list of allowed hosts in the OAuth settings, and those added there by hand. Any other application (your own agents, Claude Code, an inspector) signs in and gets the consent screen like the rest, but runs nothing until an Owner who holds the API right approves it: Settings, API, the Sign-in (OAuth) tab, the Waiting for approval block (Approve or Reject). A connection nobody decides on ends after %{days} days. With an empty list every connection waits for approval."
 msgstr "哪些应用会立即连接：OAuth 设置中允许主机列表里的主机所属的应用，以及在那里手动添加的应用。其他任何应用（您自己的代理、Claude Code、检查器）与其余应用一样登录并看到同意界面，但在持有 API 权限的所有者批准之前不会执行任何操作：设置、API、“登录（OAuth）”标签页、“等待批准”区块（批准或拒绝）。无人处理的连接将在 %{days} 天后结束。列表为空时，每个连接都要等待批准。"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:286
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:308
 #, elixir-autogen, elixir-format
 msgid "An application that waits for approval sees the list of tools as usual, but every call answers approval_pending, with advice to tell an Owner, and does nothing. Once an Owner approves, the same connection works at its next call: nothing has to be connected again."
 msgstr "等待批准的应用照常看到工具列表，但每次调用都会返回 approval_pending，并建议告知所有者，且不会执行任何操作。所有者批准后，同一连接在下一次调用时即可使用，无需重新连接。"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:291
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:313
 #, elixir-autogen, elixir-format
 msgid "The person gets one email when an application is connected: the name the application gave itself, the address its answers go to, the rights, the time, the address of the consent and whether it works or waits for approval, with a link to disconnect it. There is no switch for this email."
 msgstr "应用被连接时，该用户会收到一封邮件：应用自称的名称、其响应发送到的地址、权限、时间、同意时的地址，以及它是正常工作还是等待批准，并附有断开连接的链接。此邮件没有开关。"
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:296
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:318
 #, elixir-autogen, elixir-format
 msgid "With the setting A password change ends personal keys and connections switched on (the API settings, Personal API keys), a changed or reset password ends the person's personal keys and connections at once. Keys made under Keys and service users stay, including one made in the person's own name; revoke them there."
 msgstr "开启“更改密码会终止个人密钥和连接”设置（API 设置，个人 API 密钥）后，更改或重置密码会立即终止该用户的个人密钥和连接。在“密钥与服务用户”下创建的密钥会保留，包括以本人名义创建的密钥；请在那里撤销。"
 
-#: lib/phoenix_kit_web/live/settings/api.ex:581
-#: lib/phoenix_kit_web/live/settings/api.html.heex:262
+#: lib/phoenix_kit_web/live/settings/api.ex:585
+#: lib/phoenix_kit_web/live/settings/api.html.heex:311
 #: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:150
 #: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:262
 #: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:346
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:752
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:916
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:757
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:921
 #, elixir-autogen, elixir-format
 msgid "Only an Owner can change this."
 msgstr "只有 Owner 可以更改此项。"
@@ -29630,39 +29578,39 @@ msgstr "保存水印"
 msgid "Watermark saved"
 msgstr "水印已保存"
 
-#: lib/phoenix_kit_web/live/settings/api.ex:949
+#: lib/phoenix_kit_web/live/settings/api.ex:960
 #, elixir-autogen, elixir-format
 msgid "The rate limit was saved."
 msgstr "速率限制已保存。"
 
-#: lib/phoenix_kit_web/live/settings/api.ex:982
+#: lib/phoenix_kit_web/live/settings/api.ex:993
 #, elixir-autogen, elixir-format
 msgid "The rate limit must be a whole number from 1 to 1000000, or empty."
 msgstr "速率限制必须是 1 到 1000000 之间的整数，或留空。"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:385
+#: lib/phoenix_kit_web/live/settings/api.html.heex:434
 #, elixir-autogen, elixir-format
 msgid "Own limit: %{limit} a minute"
 msgstr "自有限制：每分钟 %{limit}"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:472
+#: lib/phoenix_kit_web/live/settings/api.html.heex:521
 #, elixir-autogen, elixir-format
 msgid "Rate limit"
 msgstr "速率限制"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:993
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1112
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1042
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1161
 #, elixir-autogen, elixir-format
 msgid "Own rate limit a minute (optional)"
 msgstr "每分钟自有速率限制（可选）"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:997
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1116
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1046
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1165
 #, elixir-autogen, elixir-format
 msgid "Empty uses the shared limit. A number replaces it for this key, higher or lower; the total for all keys, when set, still applies."
 msgstr "留空则使用共享限制。数字会为此密钥替换它，可高可低；如设置了所有密钥的总限制，仍然适用。"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1090
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1139
 #, elixir-autogen, elixir-format
 msgid "Rate limit of this key"
 msgstr "此密钥的速率限制"
@@ -29682,12 +29630,12 @@ msgstr "设置链接已接受：您在此注册的账户将成为网站的所有
 msgid "This setup link is not valid. Use the most recent link from the server log."
 msgstr "此设置链接无效。请使用服务器日志中最新的链接。"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:711
+#: lib/phoenix_kit_web/live/settings/api.html.heex:760
 #, elixir-autogen, elixir-format
 msgid "Calls per minute, all keys together (optional)"
 msgstr "每分钟调用次数，所有密钥合计（可选）"
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:712
+#: lib/phoenix_kit_web/live/settings/api.html.heex:761
 #, elixir-autogen, elixir-format
 msgid "No total limit"
 msgstr "无总限制"
@@ -30571,3 +30519,105 @@ msgstr "查看可用模块"
 #, elixir-autogen, elixir-format
 msgid "Show all modules"
 msgstr "显示所有模块"
+
+#: lib/phoenix_kit/api/public_discovery/guide.ex:69
+#, elixir-autogen, elixir-format
+msgid "%{title} — public API"
+msgstr "%{title} — 公共 API"
+
+#: lib/phoenix_kit_web/live/settings/api.html.heex:101
+#, elixir-autogen, elixir-format
+msgid "AI assistants connect over MCP to whichever of the two APIs above is on. By itself it opens nothing."
+msgstr "AI 助手通过 MCP 连接到上面两个 API 中已开启的那个。它本身不会开放任何内容。"
+
+#: lib/phoenix_kit_web/live/settings/api.html.heex:751
+#, elixir-autogen, elixir-format
+msgid "Calls per minute, per key (private API)"
+msgstr "每个密钥每分钟调用次数（私有 API）"
+
+#: lib/phoenix_kit_web/live/settings/api.html.heex:99
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:38
+#, elixir-autogen, elixir-format
+msgid "MCP"
+msgstr "MCP"
+
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:406
+#, elixir-autogen, elixir-format
+msgid "MCP is off, so every OAuth address answers 404 whatever this tab says."
+msgstr "MCP 已关闭，因此无论此标签页如何设置，所有 OAuth 地址都会返回 404。"
+
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:135
+#, elixir-autogen, elixir-format
+msgid "MCP is switched off, so the MCP server does not answer and the clients below cannot connect. REST works as described."
+msgstr "MCP 已关闭，因此 MCP 服务器不会响应，下面的客户端无法连接。REST 仍按说明工作。"
+
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:488
+#, elixir-autogen, elixir-format
+msgid "Needs the private API and MCP. A person who may keep personal API keys connects an application by signing in and allowing access."
+msgstr "需要私有 API 和 MCP。有权拥有个人 API 密钥的用户通过登录并允许访问来连接应用。"
+
+#: lib/phoenix_kit_web/live/settings/api.html.heex:114
+#, elixir-autogen, elixir-format
+msgid "Nothing answers over MCP yet: switch the private or the public API on."
+msgstr "目前没有任何内容通过 MCP 响应：请开启私有 API 或公共 API。"
+
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:20
+#, elixir-autogen, elixir-format
+msgid "Private API"
+msgstr "私有 API"
+
+#: lib/phoenix_kit_web/live/settings/api.html.heex:38
+#, elixir-autogen, elixir-format
+msgid "Private API (with a key)"
+msgstr "私有 API（需要密钥）"
+
+#: lib/phoenix_kit_web/live/settings/api.html.heex:41
+#, elixir-autogen, elixir-format
+msgid "Programs with an API key use the tools of the enabled modules, each key within the scopes you give it. While no key exists, every call is refused."
+msgstr "持有 API 密钥的程序使用已启用模块的工具，每个密钥只能在您授予的范围内使用。在没有任何密钥时，所有调用都会被拒绝。"
+
+#: lib/phoenix_kit_web/live/settings/api.html.heex:68
+#, elixir-autogen, elixir-format
+msgid "Public API (without a key)"
+msgstr "公共 API（无需密钥）"
+
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:115
+#, elixir-autogen, elixir-format
+msgid "Switch the private API and MCP on first."
+msgstr "请先开启私有 API 和 MCP。"
+
+#: lib/phoenix_kit_web/live/settings/api.ex:788
+#, elixir-autogen, elixir-format
+msgid "The MCP setting was saved."
+msgstr "MCP 设置已保存。"
+
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:401
+#, elixir-autogen, elixir-format
+msgid "The private API is off, so every OAuth address answers 404 whatever this tab says."
+msgstr "私有 API 已关闭，因此无论此标签页如何设置，所有 OAuth 地址都会返回 404。"
+
+#: lib/phoenix_kit_web/live/settings/api.ex:786
+#, elixir-autogen, elixir-format
+msgid "The private API setting was saved."
+msgstr "私有 API 设置已保存。"
+
+#: lib/phoenix_kit_web/live/settings/api.html.heex:30
+#, elixir-autogen, elixir-format
+msgid "The private and the public API are off until you switch them on. While one is off, every address of it answers 404."
+msgstr "私有 API 和公共 API 在您开启之前都是关闭的。其中一个关闭时，它的所有地址都会返回 404。"
+
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1368
+#, elixir-autogen, elixir-format
+msgid "The program, for example Nightly export"
+msgstr "程序，例如夜间导出"
+
+#: lib/phoenix_kit_web/live/settings/api.ex:1303
+#, elixir-autogen, elixir-format
+msgid "Tool names look like system.get_identity: lowercase words with underscores, a dot between the two parts."
+msgstr "工具名称形如 system.get_identity：带下划线的小写单词，两部分之间用点分隔。"
+
+#: lib/phoenix_kit_web/live/components/personal_api_keys.ex:977
+#: lib/phoenix_kit_web/live/settings/api.html.heex:965
+#, elixir-autogen, elixir-format
+msgid "What the key is for, for example Nightly export"
+msgstr "密钥的用途，例如夜间导出"

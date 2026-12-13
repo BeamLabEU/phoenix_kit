@@ -22,6 +22,14 @@ defmodule PhoenixKit.API.PublicDiscovery do
     3. at least one public tool is visible. The list is returned, so one
        request walks the registry once.
 
+  ## While MCP is switched off
+
+  The public API can be on with MCP off (`PhoenixKit.API.Config.mcp_enabled?/0`): REST
+  answers, `/mcp/public` does not. The documents are still published, because they
+  describe the REST API too, but none of them names the MCP server then: the guide has
+  no MCP section and no MCP tool names, and the `/llms.txt` section lists REST only.
+  `mcp?/0` is the one question behind that.
+
   ## Which host a document names
 
   The `Host` header is never trusted by itself (`PhoenixKit.API.RequestContext`
@@ -76,6 +84,13 @@ defmodule PhoenixKit.API.PublicDiscovery do
       _hidden -> :hidden
     end
   end
+
+  @doc """
+  Whether the published documents may name the public MCP server: MCP is switched on.
+  Asked only for a document `check/1` already publishes, so the public API is on.
+  """
+  @spec mcp?() :: boolean()
+  def mcp?, do: Config.mcp_enabled?()
 
   @doc "Whether anything is published for `conn` (`check/1`)."
   @spec visible?(Plug.Conn.t()) :: boolean()
@@ -163,7 +178,10 @@ defmodule PhoenixKit.API.PublicDiscovery do
   @spec guide(Plug.Conn.t(), [Tool.t()]) :: map()
   def guide(%Plug.Conn{} = conn, tools) when is_list(tools) do
     context = RequestContext.resolve(conn)
-    Guide.build(origin(conn), language(context), tools, Settings.get_project_title())
+
+    Guide.build(origin(conn), language(context), tools, Settings.get_project_title(),
+      mcp?: mcp?()
+    )
   end
 
   # --- the API catalog ------------------------------------------------------------
@@ -250,14 +268,28 @@ defmodule PhoenixKit.API.PublicDiscovery do
 
   # --- llms.txt ---------------------------------------------------------------------
 
-  @doc "The API section of `/llms.txt` for `origin`, to append after the operator's text."
+  @doc """
+  The API section of `/llms.txt` for `origin`, to append after the operator's text. It names
+  the MCP server only while MCP is switched on (`mcp?/0`).
+  """
   @spec llms_section(String.t()) :: String.t()
-  def llms_section(origin) do
+  def llms_section(origin), do: llms_section(origin, mcp?())
+
+  defp llms_section(origin, true) do
     """
     ## Public API and MCP
 
     - [How to connect](#{guide_url(origin)}): MCP server and REST API, no key needed
     - [MCP server](#{mcp_url(origin)}): Streamable HTTP
+    - [OpenAPI](#{openapi_url(origin)})
+    """
+  end
+
+  defp llms_section(origin, false) do
+    """
+    ## Public API
+
+    - [How to connect](#{guide_url(origin)}): REST API, no key needed
     - [OpenAPI](#{openapi_url(origin)})
     """
   end

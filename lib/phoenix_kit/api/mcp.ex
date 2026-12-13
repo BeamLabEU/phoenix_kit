@@ -46,7 +46,7 @@ defmodule PhoenixKit.API.MCP do
 
   ## The order of the checks
 
-  `PhoenixKit.API.Auth` first (API switch, website gate, credential in the
+  `PhoenixKit.API.Auth` first (the audience's switch and the MCP switch, website gate, credential in the
   URL, the `Origin` check of `PhoenixKit.API.MCP.Origin`, key), then the HTTP
   method, `Accept` (must allow `application/json`), the JSON-RPC shape of the
   body (`PhoenixKit.API.MCP.Rpc`), the `MCP-Protocol-Version` header, and
@@ -111,8 +111,10 @@ defmodule PhoenixKit.API.MCP do
   def call(conn, opts) do
     audience = Keyword.fetch!(opts, :audience)
     # Only the admin endpoint takes OAuth access tokens (`Auth` checks the switch itself).
+    # `transport: :mcp`: the endpoint answers only while the audience and MCP are both on.
     auth =
       opts
+      |> Keyword.put(:transport, :mcp)
       |> Keyword.put(:before_auth, {Origin, :check})
       |> Keyword.put(:oauth, audience == :admin)
 

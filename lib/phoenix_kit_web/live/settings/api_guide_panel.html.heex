@@ -17,7 +17,7 @@
       </div>
       <div class="flex flex-wrap gap-6 text-sm">
         <div id="guide-status-admin" data-enabled={to_string(@guide.admin_enabled)}>
-          <span class="font-medium">{gettext("Admin API")}</span>
+          <span class="font-medium">{gettext("Private API")}</span>
           <span class={[
             "badge badge-sm ml-2",
             if(@guide.admin_enabled, do: "badge-success", else: "badge-ghost")
@@ -32,6 +32,15 @@
             if(@guide.public_enabled, do: "badge-success", else: "badge-ghost")
           ]}>
             {if @guide.public_enabled, do: gettext("Enabled"), else: gettext("Disabled")}
+          </span>
+        </div>
+        <div id="guide-status-mcp" data-enabled={to_string(@guide.mcp_enabled)}>
+          <span class="font-medium">{gettext("MCP")}</span>
+          <span class={[
+            "badge badge-sm ml-2",
+            if(@guide.mcp_enabled, do: "badge-success", else: "badge-ghost")
+          ]}>
+            {if @guide.mcp_enabled, do: gettext("Enabled"), else: gettext("Disabled")}
           </span>
         </div>
       </div>
@@ -112,6 +121,19 @@
         <span>
           {gettext(
             "Replace <your key> with the key. Never commit a key to a repository or paste it into a file others can read."
+          )}
+        </span>
+      </div>
+      <div
+        :if={not @guide.mcp_enabled}
+        id="guide-mcp-off"
+        role="note"
+        class="alert alert-warning text-sm"
+      >
+        <.icon name="hero-exclamation-triangle" class="w-5 h-5" />
+        <span>
+          {gettext(
+            "MCP is switched off, so the MCP server does not answer and the clients below cannot connect. REST works as described."
           )}
         </span>
       </div>

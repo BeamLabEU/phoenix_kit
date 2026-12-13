@@ -108,11 +108,11 @@ defmodule PhoenixKitWeb.Live.Settings.ApiOauthPanel do
   @impl true
   def handle_event("set_oauth", %{"state" => state}, socket) when state in ["on", "off"] do
     with_access(socket, fn socket ->
-      if state == "on" and not Config.admin_enabled?(),
+      if state == "on" and not Config.endpoint_enabled?(:admin, :mcp),
         do:
           socket
           |> update(:switch_nonce, &(&1 + 1))
-          |> error(gettext("Switch the admin API on first.")),
+          |> error(gettext("Switch the private API and MCP on first.")),
         else: write_switch(socket, "api_oauth_enabled", state == "on")
     end)
   end
@@ -398,7 +398,12 @@ defmodule PhoenixKitWeb.Live.Settings.ApiOauthPanel do
 
   defp warning_text(:admin_api_off),
     do:
-      gettext("The admin API is off, so every OAuth address answers 404 whatever this tab says.")
+      gettext(
+        "The private API is off, so every OAuth address answers 404 whatever this tab says."
+      )
+
+  defp warning_text(:mcp_off),
+    do: gettext("MCP is off, so every OAuth address answers 404 whatever this tab says.")
 
   defp warning_text(:origin_not_https),
     do:
@@ -481,7 +486,7 @@ defmodule PhoenixKitWeb.Live.Settings.ApiOauthPanel do
             </h3>
             <p id="api-oauth-switch-text" class="text-sm text-base-content/70">
               {gettext(
-                "Needs the admin API. A person who may keep personal API keys connects an application by signing in and allowing access."
+                "Needs the private API and MCP. A person who may keep personal API keys connects an application by signing in and allowing access."
               )}
             </p>
           </div>

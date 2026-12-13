@@ -76,7 +76,7 @@ msgstr ""
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:195
 #: lib/phoenix_kit/users/table_columns.ex:333
 #: lib/phoenix_kit_web/components/core/dashboard_overview.ex:126
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1327
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1376
 #: lib/phoenix_kit_web/live/settings/users.ex:109
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:134
 #: lib/phoenix_kit_web/live/users/users.html.heex:831
@@ -385,7 +385,7 @@ msgstr ""
 #: lib/phoenix_kit_web/components/core/dashboard_overview.ex:479
 #: lib/phoenix_kit_web/components/personal_key_display.ex:104
 #: lib/phoenix_kit_web/live/components/connected_apps.ex:262
-#: lib/phoenix_kit_web/live/settings/api.ex:1517
+#: lib/phoenix_kit_web/live/settings/api.ex:1528
 #: lib/phoenix_kit_web/live/users/live_sessions.html.heex:114
 #: lib/phoenix_kit_web/live/users/live_sessions.html.heex:267
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:40
@@ -416,13 +416,15 @@ msgstr ""
 #: lib/phoenix_kit_web/live/modules.html.heex:203
 #: lib/phoenix_kit_web/live/modules.html.heex:281
 #: lib/phoenix_kit_web/live/modules/languages.html.heex:184
-#: lib/phoenix_kit_web/live/settings/api.html.heex:50
-#: lib/phoenix_kit_web/live/settings/api.html.heex:74
-#: lib/phoenix_kit_web/live/settings/api.html.heex:271
+#: lib/phoenix_kit_web/live/settings/api.html.heex:56
+#: lib/phoenix_kit_web/live/settings/api.html.heex:86
+#: lib/phoenix_kit_web/live/settings/api.html.heex:123
+#: lib/phoenix_kit_web/live/settings/api.html.heex:320
 #: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:25
 #: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:34
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:494
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:521
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:43
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:499
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:526
 #: lib/phoenix_kit_web/live/settings/crawlers.html.heex:41
 #: lib/phoenix_kit_web/live/settings/send_profile_form.html.heex:93
 #: lib/phoenix_kit_web/live/settings/users.html.heex:562
@@ -533,11 +535,11 @@ msgstr ""
 #: lib/phoenix_kit_web/live/integrations/my_integrations.ex:344
 #: lib/phoenix_kit_web/live/integrations/my_integrations.ex:377
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:74
-#: lib/phoenix_kit_web/live/settings/api.html.heex:361
-#: lib/phoenix_kit_web/live/settings/api.html.heex:459
-#: lib/phoenix_kit_web/live/settings/api.html.heex:547
-#: lib/phoenix_kit_web/live/settings/api.html.heex:573
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:795
+#: lib/phoenix_kit_web/live/settings/api.html.heex:410
+#: lib/phoenix_kit_web/live/settings/api.html.heex:508
+#: lib/phoenix_kit_web/live/settings/api.html.heex:596
+#: lib/phoenix_kit_web/live/settings/api.html.heex:622
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:800
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:146
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:207
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:252
@@ -558,7 +560,7 @@ msgstr ""
 #: lib/phoenix_kit_web/live/components/library_settings.ex:2659
 #: lib/phoenix_kit_web/live/components/organization_people.ex:318
 #: lib/phoenix_kit_web/live/components/person_organizations.ex:305
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:919
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:924
 #: lib/phoenix_kit_web/live/settings/authorization.html.heex:692
 #: lib/phoenix_kit_web/live/settings/organization.html.heex:307
 #: lib/phoenix_kit_web/live/settings/users.html.heex:988
@@ -717,12 +719,12 @@ msgstr ""
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1709
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:170
 #: lib/phoenix_kit_web/live/notifications/settings.ex:580
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1005
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1124
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1228
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1281
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1349
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:958
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1054
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1173
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1277
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1330
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1398
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:963
 #: lib/phoenix_kit_web/live/settings/organization.html.heex:481
 #: lib/phoenix_kit_web/live/settings/send_profile_form.html.heex:155
 #: lib/phoenix_kit_web/live/settings/users.html.heex:1012
@@ -861,7 +863,7 @@ msgstr ""
 msgid "Confirm?"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:794
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:799
 #: lib/phoenix_kit_web/live/settings/integrations.ex:67
 #: lib/phoenix_kit_web/live/users/user_details.ex:180
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:478
@@ -957,7 +959,7 @@ msgstr ""
 #: lib/phoenix_kit_web/components/core/integration_picker.ex:305
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:780
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:217
-#: lib/phoenix_kit_web/live/settings/api.html.heex:546
+#: lib/phoenix_kit_web/live/settings/api.html.heex:595
 #: lib/phoenix_kit_web/live/users/sessions.html.heex:248
 #: lib/phoenix_kit_web/live/users/sessions.html.heex:360
 #, elixir-autogen, elixir-format
@@ -1073,14 +1075,16 @@ msgstr ""
 #: lib/phoenix_kit_web/live/modules.html.heex:142
 #: lib/phoenix_kit_web/live/modules.html.heex:203
 #: lib/phoenix_kit_web/live/modules.html.heex:281
-#: lib/phoenix_kit_web/live/settings/api.html.heex:50
-#: lib/phoenix_kit_web/live/settings/api.html.heex:74
-#: lib/phoenix_kit_web/live/settings/api.html.heex:271
+#: lib/phoenix_kit_web/live/settings/api.html.heex:56
+#: lib/phoenix_kit_web/live/settings/api.html.heex:86
+#: lib/phoenix_kit_web/live/settings/api.html.heex:123
+#: lib/phoenix_kit_web/live/settings/api.html.heex:320
 #: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:25
 #: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:34
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:494
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:521
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:559
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:43
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:499
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:526
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:564
 #: lib/phoenix_kit_web/live/settings/crawlers.html.heex:41
 #: lib/phoenix_kit_web/live/settings/users.html.heex:563
 #: lib/phoenix_kit_web/live/settings/users.html.heex:639
@@ -1820,8 +1824,8 @@ msgstr ""
 #: lib/phoenix_kit_web/live/integrations/my_integrations.ex:397
 #: lib/phoenix_kit_web/live/settings.html.heex:147
 #: lib/phoenix_kit_web/live/settings.html.heex:271
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:835
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:967
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:840
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:972
 #: lib/phoenix_kit_web/live/settings/authorization.html.heex:123
 #: lib/phoenix_kit_web/live/settings/authorization.html.heex:189
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:239
@@ -1947,7 +1951,7 @@ msgstr ""
 #: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:437
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1675
 #: lib/phoenix_kit_web/live/notifications/settings.ex:582
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1127
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1176
 #: lib/phoenix_kit_web/live/settings/crawlers.html.heex:256
 #: lib/phoenix_kit_web/live/settings/crawlers.html.heex:306
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:365
@@ -2036,7 +2040,7 @@ msgstr ""
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1527
 #: lib/phoenix_kit_web/live/modules/languages.ex:54
 #: lib/phoenix_kit_web/live/settings.ex:65
-#: lib/phoenix_kit_web/live/settings/api.ex:169
+#: lib/phoenix_kit_web/live/settings/api.ex:173
 #: lib/phoenix_kit_web/live/settings/authorization.ex:69
 #: lib/phoenix_kit_web/live/settings/authorization.html.heex:696
 #: lib/phoenix_kit_web/live/settings/authorization.html.heex:703
@@ -2105,9 +2109,9 @@ msgstr ""
 #: lib/phoenix_kit_web/live/integrations/my_integrations.ex:217
 #: lib/phoenix_kit_web/live/integrations/my_integrations.ex:284
 #: lib/phoenix_kit_web/live/modules/jobs/index.html.heex:369
-#: lib/phoenix_kit_web/live/settings/api.html.heex:359
+#: lib/phoenix_kit_web/live/settings/api.html.heex:408
 #: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:7
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:530
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:552
 #: lib/phoenix_kit_web/live/settings/email_sending.html.heex:286
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:64
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:144
@@ -2541,8 +2545,8 @@ msgstr ""
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:882
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:1303
-#: lib/phoenix_kit_web/live/settings/api.html.heex:492
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1371
+#: lib/phoenix_kit_web/live/settings/api.html.heex:541
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1420
 #: lib/phoenix_kit_web/live/settings/website_access.html.heex:183
 #: lib/phoenix_kit_web/live/users/sessions.html.heex:341
 #: lib/phoenix_kit_web/live/users/sessions.html.heex:459
@@ -2823,7 +2827,7 @@ msgstr ""
 #: lib/phoenix_kit/users/oauth_config.ex:280
 #: lib/phoenix_kit_web/components/core/oauth_provider.ex:114
 #: lib/phoenix_kit_web/components/core/oauth_provider.ex:139
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:883
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:888
 #: lib/phoenix_kit_web/live/settings/authorization.html.heex:465
 #: lib/phoenix_kit_web/live/settings/authorization.html.heex:553
 #: lib/phoenix_kit_web/live/settings/authorization.html.heex:615
@@ -2864,7 +2868,7 @@ msgstr ""
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:964
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:1039
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:1098
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1063
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1112
 #: lib/phoenix_kit_web/live/settings/authorization.html.heex:615
 #: lib/phoenix_kit_web/live/settings/authorization.html.heex:707
 #: lib/phoenix_kit_web/live/settings/crawlers.html.heex:177
@@ -3164,10 +3168,10 @@ msgstr ""
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:974
 #: lib/phoenix_kit_web/live/integrations/my_integrations.ex:232
 #: lib/phoenix_kit_web/live/integrations/my_integrations.ex:282
-#: lib/phoenix_kit_web/live/settings/api.html.heex:356
-#: lib/phoenix_kit_web/live/settings/api.html.heex:544
-#: lib/phoenix_kit_web/live/settings/api.html.heex:914
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1317
+#: lib/phoenix_kit_web/live/settings/api.html.heex:405
+#: lib/phoenix_kit_web/live/settings/api.html.heex:593
+#: lib/phoenix_kit_web/live/settings/api.html.heex:963
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1366
 #: lib/phoenix_kit_web/live/settings/email_sending.html.heex:285
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:81
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:138
@@ -5523,7 +5527,7 @@ msgstr ""
 #: lib/phoenix_kit_web/components/core/column_settings.ex:151
 #: lib/phoenix_kit_web/live/modules.html.heex:41
 #: lib/phoenix_kit_web/live/modules/jobs/index.html.heex:15
-#: lib/phoenix_kit_web/live/settings/api.html.heex:210
+#: lib/phoenix_kit_web/live/settings/api.html.heex:259
 #, elixir-autogen, elixir-format
 msgid "Available"
 msgstr ""
@@ -5621,7 +5625,7 @@ msgstr ""
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:340
 #: lib/phoenix_kit/users/permissions.ex:761
 #: lib/phoenix_kit_web/live/modules.html.heex:5
-#: lib/phoenix_kit_web/live/settings/api.html.heex:87
+#: lib/phoenix_kit_web/live/settings/api.html.heex:136
 #: lib/phoenix_kit_web/live/settings/overview.ex:223
 #, elixir-autogen, elixir-format
 msgid "Modules"
@@ -5713,7 +5717,7 @@ msgstr ""
 #: lib/phoenix_kit_web/components/core/badge.ex:128
 #: lib/phoenix_kit_web/components/personal_key_display.ex:107
 #: lib/phoenix_kit_web/live/approvals.ex:333
-#: lib/phoenix_kit_web/live/settings/api.ex:1519
+#: lib/phoenix_kit_web/live/settings/api.ex:1530
 #: lib/phoenix_kit_web/live/users/sessions.html.heex:287
 #, elixir-autogen, elixir-format
 msgid "Expired"
@@ -6832,7 +6836,7 @@ msgstr ""
 #: lib/phoenix_kit_web/components/people_picker.ex:812
 #: lib/phoenix_kit_web/components/people_picker.ex:813
 #: lib/phoenix_kit_web/live/components/organization_people.ex:293
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:830
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:835
 #, elixir-autogen, elixir-format
 msgid "Remove %{name}"
 msgstr ""
@@ -8342,7 +8346,7 @@ msgstr ""
 #: lib/phoenix_kit/utils/date.ex:826
 #: lib/phoenix_kit_web/live/components/connected_apps.ex:406
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:840
-#: lib/phoenix_kit_web/live/settings/api.html.heex:451
+#: lib/phoenix_kit_web/live/settings/api.html.heex:500
 #: lib/phoenix_kit_web/live/users/users.ex:922
 #: lib/phoenix_kit_web/live/users/users.html.heex:781
 #, elixir-autogen, elixir-format
@@ -11475,7 +11479,7 @@ msgid "error"
 msgstr ""
 
 #: lib/phoenix_kit_web/components/core/status_dot.ex:101
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1194
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1243
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:359
 #, elixir-autogen, elixir-format
 msgid "inactive"
@@ -11560,7 +11564,7 @@ msgstr ""
 
 #: lib/modules/storage/web/cdn_source_component.ex:130
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:1099
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1064
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1113
 #: lib/phoenix_kit_web/live/settings/crawlers.html.heex:178
 #: lib/phoenix_kit_web/live/settings/website_access.html.heex:177
 #, elixir-autogen, elixir-format
@@ -15870,8 +15874,8 @@ msgstr ""
 #: lib/modules/storage/web/libraries_component.ex:545
 #: lib/phoenix_kit/users/roles.ex:508
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1157
-#: lib/phoenix_kit_web/live/settings/api.html.heex:357
-#: lib/phoenix_kit_web/live/settings/api.html.heex:924
+#: lib/phoenix_kit_web/live/settings/api.html.heex:406
+#: lib/phoenix_kit_web/live/settings/api.html.heex:973
 #: lib/phoenix_kit_web/live/users/libraries.ex:291
 #: lib/phoenix_kit_web/live/users/libraries.html.heex:102
 #, elixir-autogen, elixir-format
@@ -16356,8 +16360,8 @@ msgid "Tool"
 msgstr ""
 
 #: lib/modules/storage/web/settings.ex:166
-#: lib/phoenix_kit/api/public_discovery/guide.ex:140
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:340
+#: lib/phoenix_kit/api/public_discovery/guide.ex:152
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:362
 #, elixir-autogen, elixir-format
 msgid "Tools"
 msgstr ""
@@ -16837,7 +16841,7 @@ msgstr ""
 msgid "Change the logo, site name or site URL in Settings → General"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.ex:232
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.ex:233
 #: lib/phoenix_kit_web/live/settings/email_preview.ex:135
 #, elixir-autogen, elixir-format
 msgid "Core"
@@ -20402,133 +20406,122 @@ msgstr ""
 msgid "Keep the animation"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:37
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:20
-#, elixir-autogen, elixir-format
-msgid "Admin API"
-msgstr ""
-
-#: lib/phoenix_kit_web/live/settings/api.html.heex:333
+#: lib/phoenix_kit_web/live/settings/api.html.heex:382
 #, elixir-autogen, elixir-format
 msgid "A key acts with the rights of its owner, never with more. Removing a right from the owner takes it from the key at once."
 msgstr ""
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:1013
-#: lib/phoenix_kit_web/live/settings/api.html.heex:974
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1023
 #, elixir-autogen, elixir-format
 msgid "Allowed addresses (optional)"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1253
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1302
 #, elixir-autogen, elixir-format
 msgid "A new key is created with the same owner, scopes and limits. The old key keeps working for the grace period, then stops."
 msgstr ""
 
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:516
-#: lib/phoenix_kit_web/live/settings/api.ex:164
+#: lib/phoenix_kit_web/live/settings/api.ex:168
 #, elixir-autogen, elixir-format
 msgid "API"
 msgstr ""
 
 #: lib/phoenix_kit/users/permissions.ex:778
 #: lib/phoenix_kit_web/components/profile_settings_tabs.ex:354
-#: lib/phoenix_kit_web/live/settings/api.html.heex:327
+#: lib/phoenix_kit_web/live/settings/api.html.heex:376
 #, elixir-autogen, elixir-format
 msgid "API keys"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:524
+#: lib/phoenix_kit_web/live/settings/api.html.heex:573
 #, elixir-autogen, elixir-format
 msgid "A service user is an account for a program. It cannot sign in to the website, and it holds only the roles you give it, never more than you hold yourself."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:30
-#, elixir-autogen, elixir-format
-msgid "Both sides are off until you switch them on. While a side is off, every address of it answers 404."
-msgstr ""
-
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:1056
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1023
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1072
 #, elixir-autogen, elixir-format
 msgid "Copy your new key now"
 msgstr ""
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:898
-#: lib/phoenix_kit_web/live/settings/api.html.heex:508
+#: lib/phoenix_kit_web/live/settings/api.html.heex:557
 #, elixir-autogen, elixir-format
 msgid "Create a key, copy it once, and give it to the program that needs it."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:594
+#: lib/phoenix_kit_web/live/settings/api.html.heex:643
 #, elixir-autogen, elixir-format
 msgid "Create one when a program should have a key that does not belong to a person."
 msgstr ""
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:1041
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1008
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1057
 #, elixir-autogen, elixir-format
 msgid "Create the key"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1358
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1407
 #, elixir-autogen, elixir-format
 msgid "Create the service user"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.ex:798
+#: lib/phoenix_kit_web/live/settings/api.ex:809
 #, elixir-autogen, elixir-format
 msgid "Deleted user"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.ex:1518
+#: lib/phoenix_kit_web/live/settings/api.ex:1529
 #, elixir-autogen, elixir-format
 msgid "Ending"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:983
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1032
 #, elixir-autogen, elixir-format
 msgid "Expires on (optional)"
 msgstr ""
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:1241
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1258
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1307
 #, elixir-autogen, elixir-format
 msgid "Give a whole number of hours from 0 to 24."
 msgstr ""
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:1247
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1264
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1313
 #, elixir-autogen, elixir-format
 msgid "Grace period in hours (0 to 24)"
 msgstr ""
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:815
-#: lib/phoenix_kit_web/live/settings/api.html.heex:403
+#: lib/phoenix_kit_web/live/settings/api.html.heex:452
 #, elixir-autogen, elixir-format
 msgid "identity only"
 msgstr ""
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:1117
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1077
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1126
 #, elixir-autogen, elixir-format
 msgid "I have stored the key"
 msgstr ""
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:1072
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1037
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1086
 #, elixir-autogen, elixir-format
 msgid "Key: %{name}"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:545
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:398
+#: lib/phoenix_kit_web/live/settings/api.html.heex:594
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:420
 #, elixir-autogen, elixir-format
 msgid "Keys"
 msgstr ""
 
 #: lib/phoenix_kit_web/live/components/connected_apps.ex:330
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:781
-#: lib/phoenix_kit_web/live/settings/api.html.heex:360
+#: lib/phoenix_kit_web/live/settings/api.html.heex:409
 #: lib/phoenix_kit_web/live/users/sessions.html.heex:254
 #: lib/phoenix_kit_web/live/users/sessions.html.heex:362
 #: lib/phoenix_kit_web/oauth/pages.ex:271
@@ -20536,96 +20529,90 @@ msgstr ""
 msgid "Last used"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.ex:886
+#: lib/phoenix_kit_web/live/settings/api.ex:897
 #, elixir-autogen, elixir-format
 msgid "Me"
 msgstr ""
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:949
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:1084
-#: lib/phoenix_kit_web/live/settings/api.html.heex:894
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1049
+#: lib/phoenix_kit_web/live/settings/api.html.heex:943
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1098
 #, elixir-autogen, elixir-format
 msgid "New API key"
 msgstr ""
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:765
-#: lib/phoenix_kit_web/live/settings/api.html.heex:339
-#: lib/phoenix_kit_web/live/settings/api.html.heex:579
+#: lib/phoenix_kit_web/live/settings/api.html.heex:388
+#: lib/phoenix_kit_web/live/settings/api.html.heex:628
 #, elixir-autogen, elixir-format
 msgid "New key"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:536
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1298
+#: lib/phoenix_kit_web/live/settings/api.html.heex:585
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1347
 #, elixir-autogen, elixir-format
 msgid "New service user"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:506
+#: lib/phoenix_kit_web/live/settings/api.html.heex:555
 #, elixir-autogen, elixir-format
 msgid "No API keys yet"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:932
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1173
+#: lib/phoenix_kit_web/live/settings/api.html.heex:981
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1222
 #, elixir-autogen, elixir-format
 msgid "No scopes are available to this owner. The key can still read its own identity."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:592
+#: lib/phoenix_kit_web/live/settings/api.html.heex:641
 #, elixir-autogen, elixir-format
 msgid "No service users yet"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1342
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1391
 #, elixir-autogen, elixir-format
 msgid "Only roles that hold no more rights than you do are listed."
 msgstr ""
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:1289
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1374
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1423
 #, elixir-autogen, elixir-format
 msgid "Programs that use this key stop working at once. This cannot be undone."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:39
-#, elixir-autogen, elixir-format
-msgid "Programs with an API key read and change the catalogue, prices and stock."
-msgstr ""
-
-#: lib/phoenix_kit_web/live/settings/api.html.heex:61
 #: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:29
 #, elixir-autogen, elixir-format
 msgid "Public API"
 msgstr ""
 
 #: lib/phoenix_kit_web/components/personal_key_display.ex:108
-#: lib/phoenix_kit_web/live/settings/api.ex:1520
+#: lib/phoenix_kit_web/live/settings/api.ex:1531
 #, elixir-autogen, elixir-format
 msgid "Revoked"
 msgstr ""
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:1280
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1368
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1417
 #, elixir-autogen, elixir-format
 msgid "Revoke this key?"
 msgstr ""
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:875
-#: lib/phoenix_kit_web/live/settings/api.html.heex:478
+#: lib/phoenix_kit_web/live/settings/api.html.heex:527
 #, elixir-autogen, elixir-format
 msgid "Rotate"
 msgstr ""
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:1267
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1284
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1333
 #, elixir-autogen, elixir-format
 msgid "Rotate the key"
 msgstr ""
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:1221
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1247
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1296
 #, elixir-autogen, elixir-format
 msgid "Rotate this key"
 msgstr ""
@@ -20636,30 +20623,30 @@ msgstr ""
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:778
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:982
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:1155
-#: lib/phoenix_kit_web/live/settings/api.html.heex:358
-#: lib/phoenix_kit_web/live/settings/api.html.heex:930
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1171
+#: lib/phoenix_kit_web/live/settings/api.html.heex:407
+#: lib/phoenix_kit_web/live/settings/api.html.heex:979
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1220
 #, elixir-autogen, elixir-format
 msgid "Scopes"
 msgstr ""
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:1104
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1069
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1118
 #, elixir-autogen, elixir-format
 msgid "Send it only in the Authorization header, as Bearer and the key. A key in a web address is refused."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:518
+#: lib/phoenix_kit_web/live/settings/api.html.heex:567
 #, elixir-autogen, elixir-format
 msgid "Service users"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:63
+#: lib/phoenix_kit_web/live/settings/api.html.heex:71
 #, elixir-autogen, elixir-format
 msgid "AI assistants and other programs use what the site offers, without a key."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.ex:979
+#: lib/phoenix_kit_web/live/settings/api.ex:990
 #, elixir-autogen, elixir-format
 msgid "Some of the chosen scopes are not available to that owner."
 msgstr ""
@@ -20669,7 +20656,7 @@ msgstr ""
 msgid "Switches"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.ex:167
+#: lib/phoenix_kit_web/live/settings/api.ex:171
 #, elixir-autogen, elixir-format
 msgid "Switches and keys for the API that outside programs and AI agents use."
 msgstr ""
@@ -20683,110 +20670,94 @@ msgstr ""
 #: lib/phoenix_kit_web/live/components/pending_approvals.ex:148
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:341
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:388
-#: lib/phoenix_kit_web/live/settings/api.ex:556
-#: lib/phoenix_kit_web/live/settings/api.ex:620
+#: lib/phoenix_kit_web/live/settings/api.ex:560
+#: lib/phoenix_kit_web/live/settings/api.ex:624
 #: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:202
 #, elixir-autogen, elixir-format
 msgid "That action is not available."
 msgstr ""
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:676
-#: lib/phoenix_kit_web/live/settings/api.ex:1014
+#: lib/phoenix_kit_web/live/settings/api.ex:1025
 #, elixir-autogen, elixir-format
 msgid "That could not be saved."
 msgstr ""
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:399
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:587
-#: lib/phoenix_kit_web/live/settings/api.ex:351
-#: lib/phoenix_kit_web/live/settings/api.ex:372
-#: lib/phoenix_kit_web/live/settings/api.ex:383
-#: lib/phoenix_kit_web/live/settings/api.ex:426
-#: lib/phoenix_kit_web/live/settings/api.ex:460
-#: lib/phoenix_kit_web/live/settings/api.ex:473
-#: lib/phoenix_kit_web/live/settings/api.ex:509
-#: lib/phoenix_kit_web/live/settings/api.ex:954
-#: lib/phoenix_kit_web/live/settings/api.ex:1035
-#: lib/phoenix_kit_web/live/settings/api.ex:1171
-#: lib/phoenix_kit_web/live/settings/api.ex:1197
+#: lib/phoenix_kit_web/live/settings/api.ex:355
+#: lib/phoenix_kit_web/live/settings/api.ex:376
+#: lib/phoenix_kit_web/live/settings/api.ex:387
+#: lib/phoenix_kit_web/live/settings/api.ex:430
+#: lib/phoenix_kit_web/live/settings/api.ex:464
+#: lib/phoenix_kit_web/live/settings/api.ex:477
+#: lib/phoenix_kit_web/live/settings/api.ex:513
+#: lib/phoenix_kit_web/live/settings/api.ex:965
+#: lib/phoenix_kit_web/live/settings/api.ex:1046
+#: lib/phoenix_kit_web/live/settings/api.ex:1182
+#: lib/phoenix_kit_web/live/settings/api.ex:1208
 #, elixir-autogen, elixir-format
 msgid "That key was not found."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.ex:780
-#, elixir-autogen, elixir-format
-msgid "The admin API setting was saved."
-msgstr ""
-
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:663
-#: lib/phoenix_kit_web/live/settings/api.ex:985
+#: lib/phoenix_kit_web/live/settings/api.ex:996
 #, elixir-autogen, elixir-format
 msgid "The expiry date must be a date from today on."
 msgstr ""
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:548
-#: lib/phoenix_kit_web/live/settings/api.ex:1026
+#: lib/phoenix_kit_web/live/settings/api.ex:1037
 #, elixir-autogen, elixir-format
 msgid "The key could not be revoked."
 msgstr ""
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:589
-#: lib/phoenix_kit_web/live/settings/api.ex:1070
+#: lib/phoenix_kit_web/live/settings/api.ex:1081
 #, elixir-autogen, elixir-format
 msgid "The key could not be rotated."
 msgstr ""
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:546
-#: lib/phoenix_kit_web/live/settings/api.ex:1023
+#: lib/phoenix_kit_web/live/settings/api.ex:1034
 #, elixir-autogen, elixir-format
 msgid "The key was revoked. It stops working at once."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1319
-#, elixir-autogen, elixir-format
-msgid "The program, for example Stock sync"
-msgstr ""
-
-#: lib/phoenix_kit_web/live/settings/api.ex:781
+#: lib/phoenix_kit_web/live/settings/api.ex:787
 #, elixir-autogen, elixir-format
 msgid "The public API setting was saved."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1329
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1378
 #, elixir-autogen, elixir-format
 msgid "There is no role you may hand out."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.ex:1477
+#: lib/phoenix_kit_web/live/settings/api.ex:1488
 #, elixir-autogen, elixir-format
 msgid "The service user was created. You can give it keys now."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.ex:577
-#: lib/phoenix_kit_web/live/settings/api.ex:688
-#: lib/phoenix_kit_web/live/settings/api.ex:710
+#: lib/phoenix_kit_web/live/settings/api.ex:581
+#: lib/phoenix_kit_web/live/settings/api.ex:693
+#: lib/phoenix_kit_web/live/settings/api.ex:715
 #: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:280
 #, elixir-autogen, elixir-format
 msgid "The switch could not be saved."
 msgstr ""
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:1065
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1030
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1079
 #, elixir-autogen, elixir-format
 msgid "This is the only time the key is shown. Keep it in a password manager or a secret store. If it is lost, revoke it and create a new one."
 msgstr ""
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:828
-#: lib/phoenix_kit_web/live/settings/api.html.heex:417
-#: lib/phoenix_kit_web/live/settings/api.html.heex:441
+#: lib/phoenix_kit_web/live/settings/api.html.heex:466
+#: lib/phoenix_kit_web/live/settings/api.html.heex:490
 #, elixir-autogen, elixir-format
 msgid "until %{time}"
-msgstr ""
-
-#: lib/phoenix_kit_web/live/components/personal_api_keys.ex:977
-#: lib/phoenix_kit_web/live/settings/api.html.heex:916
-#, elixir-autogen, elixir-format
-msgid "What the key is for, for example Stock sync"
 msgstr ""
 
 #: lib/phoenix_kit_web/live/approvals.ex:95
@@ -20799,8 +20770,8 @@ msgstr ""
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:376
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:646
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:647
-#: lib/phoenix_kit_web/live/settings/api.ex:596
-#: lib/phoenix_kit_web/live/settings/api.ex:988
+#: lib/phoenix_kit_web/live/settings/api.ex:600
+#: lib/phoenix_kit_web/live/settings/api.ex:999
 #: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:223
 #: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:251
 #, elixir-autogen, elixir-format
@@ -20808,231 +20779,221 @@ msgid "You are not allowed to do that."
 msgstr ""
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:652
-#: lib/phoenix_kit_web/live/settings/api.ex:976
+#: lib/phoenix_kit_web/live/settings/api.ex:987
 #, elixir-autogen, elixir-format
 msgid "You cannot create keys for that owner."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.ex:991
+#: lib/phoenix_kit_web/live/settings/api.ex:1002
 #, elixir-autogen, elixir-format
 msgid "You cannot give a role that holds more rights than you do."
 msgstr ""
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:860
-#: lib/phoenix_kit_web/live/settings/api.html.heex:466
+#: lib/phoenix_kit_web/live/settings/api.html.heex:515
 #, elixir-autogen, elixir-format
 msgid "Edit scopes"
 msgstr ""
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:1132
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1144
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1193
 #, elixir-autogen, elixir-format
 msgid "Edit the scopes of this key"
 msgstr ""
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:1207
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1233
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1282
 #, elixir-autogen, elixir-format
 msgid "Save the scopes"
 msgstr ""
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:624
-#: lib/phoenix_kit_web/live/settings/api.ex:1166
-#: lib/phoenix_kit_web/live/settings/api.ex:1192
+#: lib/phoenix_kit_web/live/settings/api.ex:1177
+#: lib/phoenix_kit_web/live/settings/api.ex:1203
 #, elixir-autogen, elixir-format
 msgid "The scopes were saved."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:639
+#: lib/phoenix_kit_web/live/settings/api.html.heex:688
 #, elixir-autogen, elixir-format
 msgid "Limits and advanced"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:645
+#: lib/phoenix_kit_web/live/settings/api.html.heex:694
 #, elixir-autogen, elixir-format
 msgid "Rate limits and the lists of hidden tools and allowed origins. Every change is kept in the history of the settings."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:665
+#: lib/phoenix_kit_web/live/settings/api.html.heex:714
 #, elixir-autogen, elixir-format
 msgid "Hidden tools (one per line)"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:666
+#: lib/phoenix_kit_web/live/settings/api.html.heex:715
 #, elixir-autogen, elixir-format
 msgid "A hidden tool answers as if it did not exist, for every key."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:676
+#: lib/phoenix_kit_web/live/settings/api.html.heex:725
 #, elixir-autogen, elixir-format
 msgid "Allowed MCP origins (one per line)"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:678
+#: lib/phoenix_kit_web/live/settings/api.html.heex:727
 #, elixir-autogen, elixir-format
 msgid "Web origins that may call the MCP endpoint besides the site itself, for example https://assistant.example.com"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:693
+#: lib/phoenix_kit_web/live/settings/api.html.heex:742
 #, elixir-autogen, elixir-format
 msgid "Failed sign-ins per minute, per address"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:702
-#, elixir-autogen, elixir-format
-msgid "Calls per minute, per key (admin API)"
-msgstr ""
-
-#: lib/phoenix_kit_web/live/settings/api.html.heex:721
+#: lib/phoenix_kit_web/live/settings/api.html.heex:770
 #, elixir-autogen, elixir-format
 msgid "Calls per minute, per client token (public API)"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:730
+#: lib/phoenix_kit_web/live/settings/api.html.heex:779
 #, elixir-autogen, elixir-format
 msgid "Calls per minute, per address (public API)"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:747
+#: lib/phoenix_kit_web/live/settings/api.html.heex:796
 #, elixir-autogen, elixir-format
 msgid "New rows per hour, per address"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:756
+#: lib/phoenix_kit_web/live/settings/api.html.heex:805
 #, elixir-autogen, elixir-format
 msgid "New rows per hour, all addresses"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:738
+#: lib/phoenix_kit_web/live/settings/api.html.heex:787
 #, elixir-autogen, elixir-format
 msgid "Rows a module creates for callers without a key"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:764
+#: lib/phoenix_kit_web/live/settings/api.html.heex:813
 #, elixir-autogen, elixir-format
 msgid "Save the limits"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.ex:1389
+#: lib/phoenix_kit_web/live/settings/api.ex:1400
 #, elixir-autogen, elixir-format
 msgid "The limits were saved."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.ex:1292
-#, elixir-autogen, elixir-format
-msgid "Tool names look like catalogue.list_categories: lowercase words with underscores, a dot between the two parts."
-msgstr ""
-
-#: lib/phoenix_kit_web/live/settings/api.ex:1299
+#: lib/phoenix_kit_web/live/settings/api.ex:1310
 #, elixir-autogen, elixir-format
 msgid "Origins look like https://example.com: a scheme and a host, without a path."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.ex:1307
+#: lib/phoenix_kit_web/live/settings/api.ex:1318
 #, elixir-autogen, elixir-format
 msgid "Every limit must be a whole number from 1 to 1000000."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.ex:1391
+#: lib/phoenix_kit_web/live/settings/api.ex:1402
 #, elixir-autogen, elixir-format
 msgid "The limits could not be saved."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.ex:1412
-#: lib/phoenix_kit_web/live/settings/api.ex:1442
+#: lib/phoenix_kit_web/live/settings/api.ex:1423
+#: lib/phoenix_kit_web/live/settings/api.ex:1453
 #: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:138
 #, elixir-autogen, elixir-format
 msgid "The settings were saved."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.ex:1417
-#: lib/phoenix_kit_web/live/settings/api.ex:1447
+#: lib/phoenix_kit_web/live/settings/api.ex:1428
+#: lib/phoenix_kit_web/live/settings/api.ex:1458
 #, elixir-autogen, elixir-format
 msgid "The settings could not be saved."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.ex:1422
-#: lib/phoenix_kit_web/live/settings/api.ex:1453
+#: lib/phoenix_kit_web/live/settings/api.ex:1433
+#: lib/phoenix_kit_web/live/settings/api.ex:1464
 #, elixir-autogen, elixir-format
 msgid "Every value must be a whole number inside its range."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:373
-#: lib/phoenix_kit_web/live/settings/api.html.heex:955
+#: lib/phoenix_kit_web/live/settings/api.html.heex:422
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1004
 #, elixir-autogen, elixir-format
 msgid "Needs approval"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:958
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1007
 #, elixir-autogen, elixir-format
 msgid "Every write of this key waits in the approval queue until a person approves it, dangerous or not; reads run at once. Use it for keys given to AI agents."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:962
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1011
 #, elixir-autogen, elixir-format
 msgid "Without this option a key confirms its own operations with a code. That protects against mistakes, not against whoever holds the key."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:608
+#: lib/phoenix_kit_web/live/settings/api.html.heex:657
 #, elixir-autogen, elixir-format
 msgid "Pending approvals"
 msgstr ""
 
 #: lib/phoenix_kit_web/live/approvals.ex:64
-#: lib/phoenix_kit_web/live/settings/api.html.heex:613
+#: lib/phoenix_kit_web/live/settings/api.html.heex:662
 #, elixir-autogen, elixir-format
 msgid "Operations from keys that need a person's approval wait here. Nothing runs until you approve it."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:624
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:507
+#: lib/phoenix_kit_web/live/settings/api.html.heex:673
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:529
 #, elixir-autogen, elixir-format
 msgid "Review approvals"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:773
+#: lib/phoenix_kit_web/live/settings/api.html.heex:822
 #, elixir-autogen, elixir-format
 msgid "Confirmation, approvals and repeats"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:779
+#: lib/phoenix_kit_web/live/settings/api.html.heex:828
 #, elixir-autogen, elixir-format
 msgid "How long confirmation codes and approvals live, and when an operation counts as a big one. Every change is kept in the history of the settings."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:798
+#: lib/phoenix_kit_web/live/settings/api.html.heex:847
 #, elixir-autogen, elixir-format
 msgid "Ask for confirmation above this many rows"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:807
+#: lib/phoenix_kit_web/live/settings/api.html.heex:856
 #, elixir-autogen, elixir-format
 msgid "Confirmation code lifetime in seconds (10 to 600)"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:829
+#: lib/phoenix_kit_web/live/settings/api.html.heex:878
 #, elixir-autogen, elixir-format
 msgid "Approval lifetime in hours"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:838
+#: lib/phoenix_kit_web/live/settings/api.html.heex:887
 #, elixir-autogen, elixir-format
 msgid "Approvals one key may have waiting"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:847
+#: lib/phoenix_kit_web/live/settings/api.html.heex:896
 #, elixir-autogen, elixir-format
 msgid "Repeat protection lifetime in hours"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:856
+#: lib/phoenix_kit_web/live/settings/api.html.heex:905
 #, elixir-autogen, elixir-format
 msgid "Repeat protection lease in seconds"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:315
-#: lib/phoenix_kit_web/live/settings/api.html.heex:863
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:755
+#: lib/phoenix_kit_web/live/settings/api.html.heex:364
+#: lib/phoenix_kit_web/live/settings/api.html.heex:912
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:760
 #, elixir-autogen, elixir-format
 msgid "Save the settings"
 msgstr ""
@@ -21360,59 +21321,59 @@ msgstr ""
 msgid "The picture shown for an HDR video (an iPhone's HLG recording) is made as an HDR photo, with a gain map, so bright areas glow on an HDR screen; other screens show the ordinary picture. Without it the picture is an ordinary one. It applies to videos processed from now on."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1209
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1258
 #, elixir-autogen, elixir-format
 msgid "These scopes are inactive because the owner can no longer use them or their module's API is switched off. They stay on the key when you save."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:93
+#: lib/phoenix_kit_web/live/settings/api.html.heex:142
 #, elixir-autogen, elixir-format
 msgid "Each module below offers tools to the API. Switch a module off and all its tools answer as if they did not exist, for every key. Modules are on until you switch them off."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:112
+#: lib/phoenix_kit_web/live/settings/api.html.heex:161
 #, elixir-autogen, elixir-format
 msgid "No installed module offers tools to the API."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:124
+#: lib/phoenix_kit_web/live/settings/api.html.heex:173
 #, elixir-autogen, elixir-format
 msgid "Tools: %{count}"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:128
+#: lib/phoenix_kit_web/live/settings/api.html.heex:177
 #, elixir-autogen, elixir-format
 msgid "Module disabled"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.ex:721
+#: lib/phoenix_kit_web/live/settings/api.ex:726
 #, elixir-autogen, elixir-format
 msgid "The API of %{module} is on."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.ex:724
+#: lib/phoenix_kit_web/live/settings/api.ex:729
 #, elixir-autogen, elixir-format
 msgid "The API of %{module} is off."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:143
+#: lib/phoenix_kit_web/live/settings/api.html.heex:192
 #, elixir-autogen, elixir-format
 msgid "Switch the API of %{module} off"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:144
+#: lib/phoenix_kit_web/live/settings/api.html.heex:193
 #, elixir-autogen, elixir-format
 msgid "Switch the API of %{module} on"
 msgstr ""
 
 #: lib/phoenix_kit_web/live/modules.ex:140
-#: lib/phoenix_kit_web/live/settings/api.html.heex:140
+#: lib/phoenix_kit_web/live/settings/api.html.heex:189
 #, elixir-autogen, elixir-format
 msgid "API on"
 msgstr ""
 
 #: lib/phoenix_kit_web/live/modules.ex:141
-#: lib/phoenix_kit_web/live/settings/api.html.heex:140
+#: lib/phoenix_kit_web/live/settings/api.html.heex:189
 #, elixir-autogen, elixir-format
 msgid "API off"
 msgstr ""
@@ -21492,7 +21453,7 @@ msgstr ""
 msgid "Pick a date on or before %{max}"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.ex:222
+#: lib/phoenix_kit_web/live/settings/api.ex:226
 #, elixir-autogen, elixir-format
 msgid "API guide"
 msgstr ""
@@ -21502,337 +21463,339 @@ msgstr ""
 msgid "Open the switches"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:45
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:54
 #, elixir-autogen, elixir-format
 msgid "Endpoints"
 msgstr ""
 
-#: lib/phoenix_kit/api/public_discovery/guide.ex:109
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:48
+#: lib/phoenix_kit/api/public_discovery/guide.ex:121
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:57
 #, elixir-autogen, elixir-format
 msgid "Base URL"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:50
+#: lib/phoenix_kit_web/live/settings/api.html.heex:46
+#: lib/phoenix_kit_web/live/settings/api.html.heex:76
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:59
 #, elixir-autogen, elixir-format
 msgid "REST"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:52
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:195
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:61
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:217
 #: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:391
 #, elixir-autogen, elixir-format
 msgid "MCP server"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:54
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:63
 #, elixir-autogen, elixir-format
 msgid "OpenAPI document"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:58
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:67
 #, elixir-autogen, elixir-format
 msgid "With a key it lists only the tools that key unlocks."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:63
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:72
 #, elixir-autogen, elixir-format
 msgid "On a site with several domains every domain serves the same API; use the one your program can reach."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:69
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:78
 #, elixir-autogen, elixir-format
 msgid "Headers"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:73
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:82
 #, elixir-autogen, elixir-format
 msgid "The API key, as a Bearer token. Never put a key in a URL: such a request is refused."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:79
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:88
 #, elixir-autogen, elixir-format
 msgid "Makes the retry of a write call safe. Over MCP, send idempotency_key as an argument instead."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:90
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:99
 #, elixir-autogen, elixir-format
 msgid "How many calls the key has left in the window and when it resets. After a 429, Retry-After says how many seconds to wait."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:103
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:112
 #, elixir-autogen, elixir-format
 msgid "Connect a client"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:106
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:115
 #, elixir-autogen, elixir-format
 msgid "Give the program a key that holds only the scopes it needs. Create it on Settings -> API."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:113
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:122
 #, elixir-autogen, elixir-format
 msgid "Replace <your key> with the key. Never commit a key to a repository or paste it into a file others can read."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:119
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:141
 #, elixir-autogen, elixir-format
 msgid "The server name ends in -admin so that it does not clash with the public server of this site."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:125
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:147
 #, elixir-autogen, elixir-format
 msgid "Claude Code"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:127
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:149
 #, elixir-autogen, elixir-format
 msgid "Run this in your project folder. It is saved in your local scope, not in the file the team shares."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:135
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:157
 #, elixir-autogen, elixir-format
 msgid "Cursor"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:137
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:159
 #, elixir-autogen, elixir-format
 msgid "Cursor reads this user file for every project, so no repository holds it:"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:144
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:166
 #, elixir-autogen, elixir-format
 msgid "VS Code"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:146
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:168
 #, elixir-autogen, elixir-format
 msgid "Save it in your project folder as:"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:147
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:169
 #, elixir-autogen, elixir-format
 msgid "VS Code asks for the key when the server starts and keeps it out of the file."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:343
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:365
 #, elixir-autogen, elixir-format
 msgid "A key sees only the tools its scopes unlock."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:344
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:366
 #, elixir-autogen, elixir-format
 msgid "Tools switched off one by one, and the tools of a module whose API is switched off, are not listed."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:347
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:369
 #, elixir-autogen, elixir-format
 msgid "Any write tool may also ask for confirmation when a call touches more rows than the limit under Dangerous operations."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:197
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:374
+#: lib/phoenix_kit_web/live/settings/api.html.heex:246
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:396
 #, elixir-autogen, elixir-format
 msgid "Writes"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:200
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:377
+#: lib/phoenix_kit_web/live/settings/api.html.heex:249
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:399
 #: lib/phoenix_kit_web/live/users/media.html.heex:18
 #, elixir-autogen, elixir-format
 msgid "Read only"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:383
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:405
 #, elixir-autogen, elixir-format
 msgid "May ask for confirmation"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:402
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:424
 #, elixir-autogen, elixir-format
 msgid "A key acts as its owner. A call may do what the key's scopes allow and the owner's permissions allow at that moment: take a permission from the owner and the key loses it on the next call."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:407
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:429
 #, elixir-autogen, elixir-format
 msgid "For a program, give the key to a service user: an account without a login that holds only the roles you choose."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:412
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:434
 #, elixir-autogen, elixir-format
 msgid "A key is shown once, when it is created. If it leaks, revoke it. To replace it, rotate it: the old key can keep working for a grace period you choose."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:461
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:483
 #, elixir-autogen, elixir-format
 msgid "Dangerous operations"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:464
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:486
 #, elixir-autogen, elixir-format
 msgid "A write tool takes three optional fields: in the body over REST, as arguments over MCP."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:470
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:492
 #, elixir-autogen, elixir-format
 msgid "Runs the tool without changing anything and returns a preview."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:473
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:495
 #, elixir-autogen, elixir-format
 msgid "A dangerous operation first returns a preview and a one-time code. Repeat the same call with confirm_token set to that code within %{count} second."
 msgid_plural "A dangerous operation first returns a preview and a one-time code. Repeat the same call with confirm_token set to that code within %{count} seconds."
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:478
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:500
 #, elixir-autogen, elixir-format
 msgid "Any write that touches more than %{count} row is dangerous too."
 msgid_plural "Any write that touches more than %{count} rows is dangerous too."
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:486
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:508
 #, elixir-autogen, elixir-format
 msgid "16 to 128 characters: letters, digits, - and _. The same key with the same arguments returns the first answer instead of running twice; answers are kept for %{count} hour."
 msgid_plural "16 to 128 characters: letters, digits, - and _. The same key with the same arguments returns the first answer instead of running twice; answers are kept for %{count} hours."
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:495
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:517
 #, elixir-autogen, elixir-format
 msgid "A key that requires approval does not run any write, dangerous or not: the call returns pending_approval and waits up to %{count} hour for a person to approve it."
 msgid_plural "A key that requires approval does not run any write, dangerous or not: the call returns pending_approval and waits up to %{count} hours for a person to approve it."
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:518
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:540
 #, elixir-autogen, elixir-format
 msgid "Errors"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:521
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:543
 #, elixir-autogen, elixir-format
 msgid "An error is a problem+json document with a stable code. Branch on the code, not on the text."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:531
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:553
 #, elixir-autogen, elixir-format
 msgid "Code"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:532
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:554
 #, elixir-autogen, elixir-format
 msgid "What to do"
 msgstr ""
 
-#: lib/phoenix_kit/api/public_discovery/guide.ex:47
+#: lib/phoenix_kit/api/public_discovery/guide.ex:68
 #, elixir-autogen, elixir-format
 msgid "%{title} — public API and MCP server"
 msgstr ""
 
-#: lib/phoenix_kit/api/public_discovery/guide.ex:82
+#: lib/phoenix_kit/api/public_discovery/guide.ex:94
 #, elixir-autogen, elixir-format
 msgid "Connect with MCP"
 msgstr ""
 
-#: lib/phoenix_kit/api/public_discovery/guide.ex:84
+#: lib/phoenix_kit/api/public_discovery/guide.ex:96
 #, elixir-autogen, elixir-format
 msgid "The MCP server speaks Streamable HTTP and needs no API key."
 msgstr ""
 
-#: lib/phoenix_kit/api/public_discovery/guide.ex:85
+#: lib/phoenix_kit/api/public_discovery/guide.ex:97
 #, elixir-autogen, elixir-format
 msgid "Server URL"
 msgstr ""
 
-#: lib/phoenix_kit/api/public_discovery/guide.ex:89
+#: lib/phoenix_kit/api/public_discovery/guide.ex:101
 #, elixir-autogen, elixir-format
 msgid "Claude on the desktop and on the web: add a custom connector with the server URL above. The connection is made from Anthropic's servers, so this site must be reachable from the internet."
 msgstr ""
 
-#: lib/phoenix_kit/api/public_discovery/guide.ex:96
+#: lib/phoenix_kit/api/public_discovery/guide.ex:108
 #, elixir-autogen, elixir-format
 msgid "Any other client: use the server URL above as a Streamable HTTP endpoint."
 msgstr ""
 
-#: lib/phoenix_kit/api/public_discovery/guide.ex:104
+#: lib/phoenix_kit/api/public_discovery/guide.ex:116
 #, elixir-autogen, elixir-format
 msgid "Connect with REST"
 msgstr ""
 
-#: lib/phoenix_kit/api/public_discovery/guide.ex:110
+#: lib/phoenix_kit/api/public_discovery/guide.ex:122
 #, elixir-autogen, elixir-format
 msgid "List the tools"
 msgstr ""
 
-#: lib/phoenix_kit/api/public_discovery/guide.ex:111
-#: lib/phoenix_kit/api/public_discovery/guide.ex:187
+#: lib/phoenix_kit/api/public_discovery/guide.ex:123
+#: lib/phoenix_kit/api/public_discovery/guide.ex:199
 #, elixir-autogen, elixir-format
 msgid "OpenAPI description"
 msgstr ""
 
-#: lib/phoenix_kit/api/public_discovery/guide.ex:112
+#: lib/phoenix_kit/api/public_discovery/guide.ex:124
 #, elixir-autogen, elixir-format
 msgid "Call a tool with a JSON object as the body"
 msgstr ""
 
-#: lib/phoenix_kit/api/public_discovery/guide.ex:126
+#: lib/phoenix_kit/api/public_discovery/guide.ex:138
 #, elixir-autogen, elixir-format
 msgid "Example"
 msgstr ""
 
-#: lib/phoenix_kit/api/public_discovery/guide.ex:149
+#: lib/phoenix_kit/api/public_discovery/guide.ex:161
 #, elixir-autogen, elixir-format
 msgid "REST name"
 msgstr ""
 
-#: lib/phoenix_kit/api/public_discovery/guide.ex:151
+#: lib/phoenix_kit/api/public_discovery/guide.ex:163
 #, elixir-autogen, elixir-format
 msgid "MCP name"
 msgstr ""
 
-#: lib/phoenix_kit/api/public_discovery/guide.ex:153
+#: lib/phoenix_kit/api/public_discovery/guide.ex:165
 #, elixir-autogen, elixir-format
 msgid "May ask for confirmation first."
 msgstr ""
 
-#: lib/phoenix_kit/api/public_discovery/guide.ex:160
+#: lib/phoenix_kit/api/public_discovery/guide.ex:172
 #, elixir-autogen, elixir-format
 msgid "How answers work"
 msgstr ""
 
-#: lib/phoenix_kit/api/public_discovery/guide.ex:164
+#: lib/phoenix_kit/api/public_discovery/guide.ex:176
 #, elixir-autogen, elixir-format
 msgid "Answers use the language and currency of the domain you call, unless a tool takes a language or currency field and the call sets it."
 msgstr ""
 
-#: lib/phoenix_kit/api/public_discovery/guide.ex:167
+#: lib/phoenix_kit/api/public_discovery/guide.ex:179
 #, elixir-autogen, elixir-format
 msgid "Errors are application/problem+json documents with a stable code; the codes are listed in the OpenAPI description."
 msgstr ""
 
-#: lib/phoenix_kit/api/public_discovery/guide.ex:170
+#: lib/phoenix_kit/api/public_discovery/guide.ex:182
 #, elixir-autogen, elixir-format
 msgid "Calls are rate limited per client address; a limited call is answered with HTTP 429 and a Retry-After header."
 msgstr ""
 
-#: lib/phoenix_kit/api/public_discovery/guide.ex:183
+#: lib/phoenix_kit/api/public_discovery/guide.ex:195
 #, elixir-autogen, elixir-format
 msgid "Links"
 msgstr ""
 
-#: lib/phoenix_kit/api/public_discovery/guide.ex:188
+#: lib/phoenix_kit/api/public_discovery/guide.ex:200
 #, elixir-autogen, elixir-format
 msgid "This page as Markdown"
 msgstr ""
 
-#: lib/phoenix_kit/api/public_discovery/guide.ex:189
+#: lib/phoenix_kit/api/public_discovery/guide.ex:201
 #, elixir-autogen, elixir-format
 msgid "API catalog"
 msgstr ""
 
-#: lib/phoenix_kit/api/public_discovery/guide.ex:61
+#: lib/phoenix_kit/api/public_discovery/guide.ex:73
 #, elixir-autogen, elixir-format
 msgid "This site"
 msgstr ""
@@ -21897,37 +21860,37 @@ msgstr ""
 msgid "The SMTP host must resolve to a public address"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:817
+#: lib/phoenix_kit_web/live/settings/api.html.heex:866
 #, elixir-autogen, elixir-format
 msgid "Lifetime of a confirmation in a signed-in session, in seconds (60 to 86400)"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:157
+#: lib/phoenix_kit_web/live/settings/api.html.heex:206
 #, elixir-autogen, elixir-format
 msgid "Agent may act"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:161
+#: lib/phoenix_kit_web/live/settings/api.html.heex:210
 #, elixir-autogen, elixir-format
 msgid "Let the agent act in %{module}"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:160
+#: lib/phoenix_kit_web/live/settings/api.html.heex:209
 #, elixir-autogen, elixir-format
 msgid "Stop the agent acting in %{module}"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.ex:715
+#: lib/phoenix_kit_web/live/settings/api.ex:720
 #, elixir-autogen, elixir-format
 msgid "The agent may act in %{module}."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.ex:718
+#: lib/phoenix_kit_web/live/settings/api.ex:723
 #, elixir-autogen, elixir-format
 msgid "The agent may no longer act in %{module}."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:103
+#: lib/phoenix_kit_web/live/settings/api.html.heex:152
 #, elixir-autogen, elixir-format
 msgid "“Agent may act” lets an assistant that works in a person's signed-in session propose the module's changes; each change runs only after that person confirms it. It is off until you turn it on and does not change what API keys may do."
 msgstr ""
@@ -21937,43 +21900,43 @@ msgstr ""
 msgid "The preview is cut: %{count} rows are not shown. Confirming runs the whole operation, not only the rows shown."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:173
+#: lib/phoenix_kit_web/live/settings/api.html.heex:222
 #, elixir-autogen, elixir-format
 msgid "Tools for the assistant: %{available} of %{total} available"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:180
+#: lib/phoenix_kit_web/live/settings/api.html.heex:229
 #, elixir-autogen, elixir-format
 msgid "What an assistant working in a person's signed-in session may call, by these settings alone. Rights are still checked for each person: a tool shown as available is refused to someone whose roles lack its permission."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:204
+#: lib/phoenix_kit_web/live/settings/api.html.heex:253
 #, elixir-autogen, elixir-format
 msgid "Permission: %{permission}"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.ex:774
-#: lib/phoenix_kit_web/live/settings/api.html.heex:215
+#: lib/phoenix_kit_web/live/settings/api.ex:779
+#: lib/phoenix_kit_web/live/settings/api.html.heex:264
 #, elixir-autogen, elixir-format
 msgid "Closed"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.ex:764
+#: lib/phoenix_kit_web/live/settings/api.ex:769
 #, elixir-autogen, elixir-format
 msgid "The module is switched off."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.ex:765
+#: lib/phoenix_kit_web/live/settings/api.ex:770
 #, elixir-autogen, elixir-format
 msgid "The module's API is off."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.ex:768
+#: lib/phoenix_kit_web/live/settings/api.ex:773
 #, elixir-autogen, elixir-format
 msgid "The tool is hidden in “Limits and advanced”."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.ex:771
+#: lib/phoenix_kit_web/live/settings/api.ex:776
 #, elixir-autogen, elixir-format
 msgid "It writes, and “Agent may act” is off."
 msgstr ""
@@ -22054,17 +22017,17 @@ msgstr ""
 msgid "Go to [API Keys](https://z.ai/manage-apikey/apikey-list) and create a key under **Standard API Key**"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.ex:218
+#: lib/phoenix_kit_web/live/settings/api.ex:222
 #, elixir-autogen, elixir-format
 msgid "Switches and modules"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.ex:219
+#: lib/phoenix_kit_web/live/settings/api.ex:223
 #, elixir-autogen, elixir-format
 msgid "Keys and service users"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.ex:220
+#: lib/phoenix_kit_web/live/settings/api.ex:224
 #, elixir-autogen, elixir-format
 msgid "Approvals and limits"
 msgstr ""
@@ -22434,7 +22397,7 @@ msgid "Hi {{user_email}},\n\n{{organization_name}} has invited you to become a m
 msgstr ""
 
 #: lib/phoenix_kit/users/permissions.ex:779
-#: lib/phoenix_kit_web/live/settings/api.html.heex:236
+#: lib/phoenix_kit_web/live/settings/api.html.heex:285
 #, elixir-autogen, elixir-format
 msgid "Personal API keys"
 msgstr ""
@@ -22591,99 +22554,99 @@ msgstr ""
 msgid "Keys that let programs and AI agents act with your rights"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.ex:994
+#: lib/phoenix_kit_web/live/settings/api.ex:1005
 #, elixir-autogen, elixir-format
 msgid "You can only remove scopes from a personal key, not add any."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.ex:997
+#: lib/phoenix_kit_web/live/settings/api.ex:1008
 #, elixir-autogen, elixir-format
 msgid "This session cannot tell whether you act in another account."
 msgstr ""
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:578
-#: lib/phoenix_kit_web/live/settings/api.ex:1003
+#: lib/phoenix_kit_web/live/settings/api.ex:1014
 #, elixir-autogen, elixir-format
 msgid "You already have the largest number of keys allowed, so the old key cannot keep working next to the new one. Rotate with a grace period of 0, or revoke a key first."
 msgstr ""
 
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:1256
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1273
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1322
 #, elixir-autogen, elixir-format
 msgid "You already have the largest number of keys allowed, so the old key cannot keep working next to the new one: the grace period starts at 0 and the old key stops at once. Revoke another key first if you need a longer overlap."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:428
+#: lib/phoenix_kit_web/live/settings/api.html.heex:477
 #, elixir-autogen, elixir-format
 msgid "Expires on %{date}"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:485
+#: lib/phoenix_kit_web/live/settings/api.html.heex:534
 #, elixir-autogen, elixir-format
 msgid "Remove scopes"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1143
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1192
 #, elixir-autogen, elixir-format
 msgid "Remove scopes from this key"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1155
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1204
 #, elixir-autogen, elixir-format
 msgid "This is a personal key of another person. You can take scopes off it, but not add any. Untick what it should lose."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1232
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1281
 #, elixir-autogen, elixir-format
 msgid "Remove the unticked scopes"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:242
+#: lib/phoenix_kit_web/live/settings/api.html.heex:291
 #, elixir-autogen, elixir-format
 msgid "A person makes these keys for themselves on My API keys. The “Personal API keys” permission is given to roles (Users, Roles, or the permissions matrix); an Admin does not get it by itself."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:299
+#: lib/phoenix_kit_web/live/settings/api.html.heex:348
 #, elixir-autogen, elixir-format
 msgid "Longest lifetime of a personal key, in days (1 to 365)"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:308
+#: lib/phoenix_kit_web/live/settings/api.html.heex:357
 #, elixir-autogen, elixir-format
 msgid "Personal keys one person may have (1 to 50)"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:424
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:446
 #, elixir-autogen, elixir-format
 msgid "Personal keys"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:428
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:450
 #, elixir-autogen, elixir-format
 msgid "A personal key is a person's key for themselves: it acts with that person's own rights, always has an expiry, and never needs approval."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:433
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:455
 #, elixir-autogen, elixir-format
 msgid "To allow it, give a role the “Personal API keys” permission (Users, Roles, or the permissions matrix). An Admin does not get it by itself. The person makes the keys at %{path}."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:439
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:461
 #, elixir-autogen, elixir-format
 msgid "The Owner sees personal keys in the keys list. The Owner can revoke one or remove scopes from it, but cannot rotate it or add scopes."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:444
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:466
 #, elixir-autogen, elixir-format
 msgid "Someone who signs in as a person directly, not as a second account in the same session, with that person's own password, for example after an administrator reset it, can make a key as that person."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:449
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:471
 #, elixir-autogen, elixir-format
 msgid "A person never has more live personal keys than the limit set under “Switches and modules”, a key in the grace period of a rotation included. At the limit, a key can only be rotated with a grace period of 0, which stops the old key at once."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:378
+#: lib/phoenix_kit_web/live/settings/api.html.heex:427
 #, elixir-autogen, elixir-format
 msgid "Personal key"
 msgstr ""
@@ -24253,8 +24216,8 @@ msgstr ""
 msgid "Which sizes this library's uploads get. Existing files are updated in the background."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.ex:624
-#: lib/phoenix_kit_web/live/settings/api.html.heex:346
+#: lib/phoenix_kit_web/live/settings/api.ex:628
+#: lib/phoenix_kit_web/live/settings/api.html.heex:395
 #, elixir-autogen, elixir-format
 msgid "While you act in another account, no key can be created or rotated and no service user can be created."
 msgstr ""
@@ -27681,17 +27644,17 @@ msgstr ""
 msgid "Disconnect this application?"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.ex:173
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.ex:174
 #, elixir-autogen, elixir-format
 msgid "Document and return address read"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.ex:180
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.ex:181
 #, elixir-autogen, elixir-format
 msgid "Document read"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.ex:180
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.ex:181
 #, elixir-autogen, elixir-format
 msgid "Depends on the plan"
 msgstr ""
@@ -27739,7 +27702,7 @@ msgstr ""
 
 #: lib/phoenix_kit_web/live/components/connected_apps.ex:323
 #: lib/phoenix_kit_web/live/components/pending_approvals.ex:344
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:790
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:795
 #: lib/phoenix_kit_web/oauth/pages.ex:269
 #, elixir-autogen, elixir-format
 msgid "Application"
@@ -27822,11 +27785,6 @@ msgstr ""
 msgid "The application stops working at once and has to ask for access again. This cannot be undone."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:115
-#, elixir-autogen, elixir-format
-msgid "Switch the admin API on first."
-msgstr ""
-
 #: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:124
 #, elixir-autogen, elixir-format
 msgid "Switch OAuth on first."
@@ -27893,20 +27851,20 @@ msgstr ""
 msgid "Registered itself"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.ex:172
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.ex:179
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.ex:173
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.ex:180
 #: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:385
 #, elixir-autogen, elixir-format
 msgid "Metadata document"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:246
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:268
 #: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:392
 #, elixir-autogen, elixir-format
 msgid "Protected resource metadata"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:250
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:272
 #: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:393
 #, elixir-autogen, elixir-format
 msgid "Authorization server metadata"
@@ -27932,349 +27890,339 @@ msgstr ""
 msgid "Registration endpoint"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:401
-#, elixir-autogen, elixir-format
-msgid "The admin API is off, so every OAuth address answers 404 whatever this tab says."
-msgstr ""
-
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:405
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:410
 #, elixir-autogen, elixir-format
 msgid "The site address is not https. Web assistants refuse to connect to it: set the site address in the general settings."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:417
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:422
 #, elixir-autogen, elixir-format
 msgid "Only listed hosts may connect and the list is empty: no application can connect, except one added by hand below."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:424
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:429
 #, elixir-autogen, elixir-format
 msgid "Any application (its address is shown to the person)"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:423
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:428
 #, elixir-autogen, elixir-format
 msgid "Listed applications at once, the others after approval"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:425
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:430
 #, elixir-autogen, elixir-format
 msgid "Only the hosts listed below"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:463
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:468
 #, elixir-autogen, elixir-format
 msgid "Sign-in connections (OAuth)"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:469
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:474
 #, elixir-autogen, elixir-format
 msgid "Lets AI assistants such as Claude and ChatGPT connect after a sign-in, with no key to copy. It is off until you switch it on; while it is off every OAuth address answers 404."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:480
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:485
 #, elixir-autogen, elixir-format
 msgid "OAuth for the MCP server"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:483
-#, elixir-autogen, elixir-format
-msgid "Needs the admin API. A person who may keep personal API keys connects an application by signing in and allowing access."
-msgstr ""
-
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.ex:186
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.ex:193
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:507
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.ex:187
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.ex:194
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:512
 #, elixir-autogen, elixir-format
 msgid "Self-registration of applications"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:510
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:515
 #, elixir-autogen, elixir-format
 msgid "Lets programs register themselves (Claude Code, MCP Inspector). Off by default. Applications that name themselves by a metadata document, as Claude and ChatGPT do, do not need it."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:535
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:540
 #, elixir-autogen, elixir-format
 msgid "Status and addresses"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:565
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:570
 #, elixir-autogen, elixir-format
 msgid "These addresses answer without a key, and only while OAuth is on. An application that cannot open them cannot connect."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:574
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:579
 #, elixir-autogen, elixir-format
 msgid "OAuth settings"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:580
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:585
 #, elixir-autogen, elixir-format
 msgid "How long a connection lasts is chosen by the person, up to the longest life of a personal key. Every change is kept in the history of the settings."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:608
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:613
 #, elixir-autogen, elixir-format
 msgid "Access token life, in seconds (300 to 86400)"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:617
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:622
 #, elixir-autogen, elixir-format
 msgid "Connections one person may have (1 to 100)"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:627
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:632
 #, elixir-autogen, elixir-format
 msgid "Which applications may connect"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:638
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:643
 #, elixir-autogen, elixir-format
 msgid "Allowed hosts (one per line)"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:640
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:645
 #, elixir-autogen, elixir-format
 msgid "For example claude.ai. Judged on the host of the application's address and of each redirect address; an application added by hand below is always allowed. A listed application connects at once; any other one only after an Owner approves it (or not at all, under the list-only setting). A host taken off the list does not end the connections that already work: under the list-only setting they stop at the next refresh, and an access token already issued works until it expires (the access token life above). To cut an application off now, remove it below."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:650
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:655
 #, elixir-autogen, elixir-format
 msgid "Limits of the public OAuth addresses"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:659
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:664
 #, elixir-autogen, elixir-format
 msgid "Authorization requests per minute, per address"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:668
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:673
 #, elixir-autogen, elixir-format
 msgid "Token requests per minute, per address"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:677
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:682
 #, elixir-autogen, elixir-format
 msgid "Authorization requests waiting for an answer, in all"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:686
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:691
 #, elixir-autogen, elixir-format
 msgid "Authorization requests waiting for an answer, per address"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:695
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:700
 #, elixir-autogen, elixir-format
 msgid "Metadata document downloads per minute, per address"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:704
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:709
 #, elixir-autogen, elixir-format
 msgid "Metadata document downloads per minute, per application"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:713
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:718
 #, elixir-autogen, elixir-format
 msgid "Metadata document downloads at the same time, in all"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:722
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:727
 #, elixir-autogen, elixir-format
 msgid "New applications named by a metadata document per day, in all"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:731
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:736
 #, elixir-autogen, elixir-format
 msgid "Registrations per hour, per address"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:740
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:745
 #, elixir-autogen, elixir-format
 msgid "Registrations per day, in all"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:775
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:780
 #, elixir-autogen, elixir-format
 msgid "Known applications"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:781
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:786
 #, elixir-autogen, elixir-format
 msgid "Applications that connected or registered, and those you add by hand. Removing one ends every connection it has."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:792
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:797
 #, elixir-autogen, elixir-format
 msgid "How it became known"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:855
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:860
 #, elixir-autogen, elixir-format
 msgid "No application is known yet."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:865
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:870
 #, elixir-autogen, elixir-format
 msgid "Add an application by hand"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:891
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:896
 #, elixir-autogen, elixir-format
 msgid "Name shown to the person"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:902
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:907
 #, elixir-autogen, elixir-format
 msgid "Redirect addresses (one per line)"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:904
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:909
 #, elixir-autogen, elixir-format
 msgid "Where the application receives the answer: https, or http to localhost, 127.0.0.1 or [::1]. Compared exactly (the port may differ only for 127.0.0.1 and [::1])."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:944
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:949
 #, elixir-autogen, elixir-format
 msgid "Remove this application?"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:951
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:956
 #, elixir-autogen, elixir-format
 msgid "Every connection of this application ends at once and it has to ask for access again. An application that names itself by a metadata document is known again when it is used."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:161
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:183
 #, elixir-autogen, elixir-format
 msgid "Connect with a sign-in (OAuth)"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:171
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:193
 #, elixir-autogen, elixir-format
 msgid "Open the OAuth settings"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:175
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:197
 #, elixir-autogen, elixir-format
 msgid "No key to copy: the person signs in to this site and allows access. The application then works with that person's rights, never more, and only with what they allowed."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:186
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:208
 #, elixir-autogen, elixir-format
 msgid "OAuth is switched off, so none of this works yet."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:189
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:211
 #, elixir-autogen, elixir-format
 msgid "Who may connect: a person whose role holds the right to personal API keys (or to the API). They end a connection under My API keys; an Owner ends any of them in the OAuth settings."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:204
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:226
 #, elixir-autogen, elixir-format
 msgid "Open Settings, then Connectors, then Add custom connector."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:205
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:227
 #, elixir-autogen, elixir-format
 msgid "Paste the MCP server address above and connect."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:207
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:229
 #, elixir-autogen, elixir-format
 msgid "Sign in to this site if asked, read what the application asks for, and choose Allow."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:213
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:235
 #, elixir-autogen, elixir-format
 msgid "The connection is made from the provider's servers, so the site must be reachable from the internet over https on port 443."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:222
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:244
 #, elixir-autogen, elixir-format
 msgid "Add the server without a header, then run /mcp inside a session and choose to authenticate. Claude Code registers itself, so switch on self-registration of applications first."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:232
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:254
 #, elixir-autogen, elixir-format
 msgid "On a plan that offers custom MCP servers, add the MCP server address above, choose OAuth as the authentication and follow the sign-in."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:239
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:261
 #, elixir-autogen, elixir-format
 msgid "Other clients"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:241
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:263
 #, elixir-autogen, elixir-format
 msgid "A client that follows the MCP authorization specification needs only the MCP server address: it learns the rest from the 401 answer and from these two documents."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:256
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:278
 #, elixir-autogen, elixir-format
 msgid "The client must use PKCE with S256 and return to an https address or to 127.0.0.1 or [::1]. Custom URL schemes such as cursor:// are not supported: such a client uses a key, as above."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:263
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:285
 #, elixir-autogen, elixir-format
 msgid "What the person sees"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:265
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:287
 #, elixir-autogen, elixir-format
 msgid "The name of the application and the address it returns to, what it may do (reading is selected, writing is not) and for how long. A person without the right is told so and nothing is granted."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:270
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:292
 #, elixir-autogen, elixir-format
 msgid "A connection has the rights its person holds now. Take the right to personal API keys away from a role and its connections stop at the next request; give it back and they work again."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:275
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:297
 #, elixir-autogen, elixir-format
 msgid "A connection keeps the rights that were ticked when it was made. For other rights, the person disconnects the application (under My API keys) and connects it again, choosing the new rights on the consent screen."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:301
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:323
 #, elixir-autogen, elixir-format
 msgid "The consent screen and its error pages are shown in the language given by the lang address parameter (the language switcher on the page sets it), else the person's saved language, else the browser's, else the site's default, each only if the site has that language enabled. The sign-in page the person passes before the consent screen is the site's own and stays in the site's language."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:308
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:330
 #, elixir-autogen, elixir-format
 msgid "Which clients were checked"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:313
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:335
 #, elixir-autogen, elixir-format
 msgid "Client"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:314
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:336
 #, elixir-autogen, elixir-format
 msgid "Connects by"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:315
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:337
 #, elixir-autogen, elixir-format
 msgid "Checked"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.ex:207
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.ex:208
 #, elixir-autogen, elixir-format
 msgid "Not yet tried live"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.ex:200
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.ex:201
 #, elixir-autogen, elixir-format
 msgid "A key, as above"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.ex:208
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.ex:209
 #, elixir-autogen, elixir-format
 msgid "OAuth is not promised; use a key"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.ex:221
+#: lib/phoenix_kit_web/live/settings/api.ex:225
 #, elixir-autogen, elixir-format
 msgid "Sign-in (OAuth)"
 msgstr ""
@@ -28291,7 +28239,7 @@ msgstr ""
 
 #: lib/phoenix_kit_web/live/components/connected_apps.ex:433
 #: lib/phoenix_kit_web/live/components/pending_approvals.ex:446
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:848
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:853
 #, elixir-autogen, elixir-format
 msgid "Only the newest %{count} are shown."
 msgstr ""
@@ -28318,7 +28266,7 @@ msgstr ""
 msgid "This connection does not work yet. The owner of the system approves it in Settings, API."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:411
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:416
 #, elixir-autogen, elixir-format
 msgid "Some connections are waiting for an Owner's approval and run nothing until it is given: see Waiting for approval below."
 msgstr ""
@@ -28448,48 +28396,48 @@ msgstr ""
 msgid "%{module} (reading)"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:250
+#: lib/phoenix_kit_web/live/settings/api.html.heex:299
 #, elixir-autogen, elixir-format
 msgid "A password change ends personal keys and connections"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:253
+#: lib/phoenix_kit_web/live/settings/api.html.heex:302
 #, elixir-autogen, elixir-format
 msgid "When a person's password is changed or reset, their personal keys and the applications connected with the OAuth sign-in end at once, and each has to be made or connected again. This includes a person who sets a password for the first time. Nothing else ends: a key made under Keys and service users stays, including one made in a person's own name and one of a service, so revoke such keys there. It is off until you switch it on."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.ex:782
+#: lib/phoenix_kit_web/live/settings/api.ex:789
 #, elixir-autogen, elixir-format
 msgid "The setting for a password change was saved."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:280
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:302
 #, elixir-autogen, elixir-format
 msgid "Which applications connect at once: those of the hosts in the list of allowed hosts in the OAuth settings, and those added there by hand. Any other application (your own agents, Claude Code, an inspector) signs in and gets the consent screen like the rest, but runs nothing until an Owner who holds the API right approves it: Settings, API, the Sign-in (OAuth) tab, the Waiting for approval block (Approve or Reject). A connection nobody decides on ends after %{days} days. With an empty list every connection waits for approval."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:286
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:308
 #, elixir-autogen, elixir-format
 msgid "An application that waits for approval sees the list of tools as usual, but every call answers approval_pending, with advice to tell an Owner, and does nothing. Once an Owner approves, the same connection works at its next call: nothing has to be connected again."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:291
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:313
 #, elixir-autogen, elixir-format
 msgid "The person gets one email when an application is connected: the name the application gave itself, the address its answers go to, the rights, the time, the address of the consent and whether it works or waits for approval, with a link to disconnect it. There is no switch for this email."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:296
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:318
 #, elixir-autogen, elixir-format
 msgid "With the setting A password change ends personal keys and connections switched on (the API settings, Personal API keys), a changed or reset password ends the person's personal keys and connections at once. Keys made under Keys and service users stay, including one made in the person's own name; revoke them there."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.ex:581
-#: lib/phoenix_kit_web/live/settings/api.html.heex:262
+#: lib/phoenix_kit_web/live/settings/api.ex:585
+#: lib/phoenix_kit_web/live/settings/api.html.heex:311
 #: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:150
 #: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:262
 #: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:346
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:752
-#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:916
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:757
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:921
 #, elixir-autogen, elixir-format
 msgid "Only an Owner can change this."
 msgstr ""
@@ -29603,39 +29551,39 @@ msgstr ""
 msgid "Watermark saved"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.ex:949
+#: lib/phoenix_kit_web/live/settings/api.ex:960
 #, elixir-autogen, elixir-format
 msgid "The rate limit was saved."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.ex:982
+#: lib/phoenix_kit_web/live/settings/api.ex:993
 #, elixir-autogen, elixir-format
 msgid "The rate limit must be a whole number from 1 to 1000000, or empty."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:385
+#: lib/phoenix_kit_web/live/settings/api.html.heex:434
 #, elixir-autogen, elixir-format
 msgid "Own limit: %{limit} a minute"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:472
+#: lib/phoenix_kit_web/live/settings/api.html.heex:521
 #, elixir-autogen, elixir-format
 msgid "Rate limit"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:993
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1112
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1042
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1161
 #, elixir-autogen, elixir-format
 msgid "Own rate limit a minute (optional)"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:997
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1116
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1046
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1165
 #, elixir-autogen, elixir-format
 msgid "Empty uses the shared limit. A number replaces it for this key, higher or lower; the total for all keys, when set, still applies."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:1090
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1139
 #, elixir-autogen, elixir-format
 msgid "Rate limit of this key"
 msgstr ""
@@ -29655,12 +29603,12 @@ msgstr ""
 msgid "This setup link is not valid. Use the most recent link from the server log."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:711
+#: lib/phoenix_kit_web/live/settings/api.html.heex:760
 #, elixir-autogen, elixir-format
 msgid "Calls per minute, all keys together (optional)"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/api.html.heex:712
+#: lib/phoenix_kit_web/live/settings/api.html.heex:761
 #, elixir-autogen, elixir-format
 msgid "No total limit"
 msgstr ""
@@ -30546,4 +30494,106 @@ msgstr ""
 #: lib/phoenix_kit_web/live/modules.html.heex:112
 #, elixir-autogen, elixir-format
 msgid "Show all modules"
+msgstr ""
+
+#: lib/phoenix_kit/api/public_discovery/guide.ex:69
+#, elixir-autogen, elixir-format
+msgid "%{title} — public API"
+msgstr ""
+
+#: lib/phoenix_kit_web/live/settings/api.html.heex:101
+#, elixir-autogen, elixir-format
+msgid "AI assistants connect over MCP to whichever of the two APIs above is on. By itself it opens nothing."
+msgstr ""
+
+#: lib/phoenix_kit_web/live/settings/api.html.heex:751
+#, elixir-autogen, elixir-format
+msgid "Calls per minute, per key (private API)"
+msgstr ""
+
+#: lib/phoenix_kit_web/live/settings/api.html.heex:99
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:38
+#, elixir-autogen, elixir-format
+msgid "MCP"
+msgstr ""
+
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:406
+#, elixir-autogen, elixir-format
+msgid "MCP is off, so every OAuth address answers 404 whatever this tab says."
+msgstr ""
+
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:135
+#, elixir-autogen, elixir-format
+msgid "MCP is switched off, so the MCP server does not answer and the clients below cannot connect. REST works as described."
+msgstr ""
+
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:488
+#, elixir-autogen, elixir-format
+msgid "Needs the private API and MCP. A person who may keep personal API keys connects an application by signing in and allowing access."
+msgstr ""
+
+#: lib/phoenix_kit_web/live/settings/api.html.heex:114
+#, elixir-autogen, elixir-format
+msgid "Nothing answers over MCP yet: switch the private or the public API on."
+msgstr ""
+
+#: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:20
+#, elixir-autogen, elixir-format
+msgid "Private API"
+msgstr ""
+
+#: lib/phoenix_kit_web/live/settings/api.html.heex:38
+#, elixir-autogen, elixir-format
+msgid "Private API (with a key)"
+msgstr ""
+
+#: lib/phoenix_kit_web/live/settings/api.html.heex:41
+#, elixir-autogen, elixir-format
+msgid "Programs with an API key use the tools of the enabled modules, each key within the scopes you give it. While no key exists, every call is refused."
+msgstr ""
+
+#: lib/phoenix_kit_web/live/settings/api.html.heex:68
+#, elixir-autogen, elixir-format
+msgid "Public API (without a key)"
+msgstr ""
+
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:115
+#, elixir-autogen, elixir-format
+msgid "Switch the private API and MCP on first."
+msgstr ""
+
+#: lib/phoenix_kit_web/live/settings/api.ex:788
+#, elixir-autogen, elixir-format
+msgid "The MCP setting was saved."
+msgstr ""
+
+#: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:401
+#, elixir-autogen, elixir-format
+msgid "The private API is off, so every OAuth address answers 404 whatever this tab says."
+msgstr ""
+
+#: lib/phoenix_kit_web/live/settings/api.ex:786
+#, elixir-autogen, elixir-format
+msgid "The private API setting was saved."
+msgstr ""
+
+#: lib/phoenix_kit_web/live/settings/api.html.heex:30
+#, elixir-autogen, elixir-format
+msgid "The private and the public API are off until you switch them on. While one is off, every address of it answers 404."
+msgstr ""
+
+#: lib/phoenix_kit_web/live/settings/api.html.heex:1368
+#, elixir-autogen, elixir-format
+msgid "The program, for example Nightly export"
+msgstr ""
+
+#: lib/phoenix_kit_web/live/settings/api.ex:1303
+#, elixir-autogen, elixir-format
+msgid "Tool names look like system.get_identity: lowercase words with underscores, a dot between the two parts."
+msgstr ""
+
+#: lib/phoenix_kit_web/live/components/personal_api_keys.ex:977
+#: lib/phoenix_kit_web/live/settings/api.html.heex:965
+#, elixir-autogen, elixir-format
+msgid "What the key is for, for example Nightly export"
 msgstr ""

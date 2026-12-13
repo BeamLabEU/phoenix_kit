@@ -974,7 +974,7 @@ defmodule PhoenixKitWeb.Live.Components.PersonalApiKeys do
                   label={gettext("Name")}
                   value={@create_form.params["name"]}
                   phx-debounce="300"
-                  placeholder={gettext("What the key is for, for example Stock sync")}
+                  placeholder={gettext("What the key is for, for example Nightly export")}
                   required
                 />
 

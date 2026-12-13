@@ -17,6 +17,38 @@ defmodule PhoenixKit.API.ModuleNeutralTest do
            "the machine API must stay module-neutral; reword it:\n" <> Enum.join(offenders, "\n")
   end
 
+  # The pages about the API are core's too, and what they say is read by the admin of a
+  # site that may have no shop: "Programs with an API key read and change the catalogue,
+  # prices and stock" described the Admin API on every install. The words a person reads
+  # are the gettext msgids, so those are what is scanned (comments and doc examples may
+  # name a module).
+  @page_sources ~w(
+    lib/phoenix_kit_web/live/settings/api*
+    lib/phoenix_kit_web/live/approvals*
+    lib/phoenix_kit_web/live/components/personal_api_keys.ex
+    lib/phoenix_kit_web/live/components/connected_apps.ex
+    lib/phoenix_kit_web/oauth/*
+    lib/phoenix_kit/api/public_discovery/*.ex
+  )
+  @module_words ~r/shop|cart|catalogue|stock|price|product|checkout/i
+
+  test "the pages about the API name no module in what they show" do
+    root = Path.expand("../../..", __DIR__)
+
+    offenders =
+      for pattern <- @page_sources,
+          path <- Path.wildcard(Path.join(root, pattern)),
+          [_, msgid] <-
+            Regex.scan(~r/gettext(?:_noop)?\(\s*"((?:[^"\\]|\\.)*)"/s, File.read!(path)),
+          Regex.match?(@module_words, msgid) do
+        "#{Path.relative_to(path, root)}: #{msgid}"
+      end
+
+    assert offenders == [],
+           "the API pages must read the same on a site with no shop; reword:\n" <>
+             Enum.join(offenders, "\n")
+  end
+
   defp offending_lines(path) do
     relative = Path.relative_to(path, @api_dir)
 

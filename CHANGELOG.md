@@ -1,6 +1,21 @@
 ## Unreleased
 
+### Added
+
+- **MCP switch on Settings → API.** A third switch decides whether the private and the
+  public API are also served over MCP (`/mcp/admin`, `/mcp/public`). It is on after the
+  upgrade, so existing MCP clients keep working, and it opens nothing by itself. With it
+  off the MCP endpoints answer 404, OAuth sign-in is off, and the public guide and
+  `/llms.txt` describe REST only; REST is not affected. The setting is
+  `api_mcp_enabled`; code asks `PhoenixKit.API.Config.endpoint_enabled?/2`.
+
 ### Changed
+
+- **Settings → API wording.** "Admin API" is now "Private API (with a key)" and the public
+  side "Public API (without a key)": "admin" here never meant the admin area, whose path
+  a host can rename. Each switch shows the address it opens. The description no longer
+  speaks of a catalogue, prices and stock, and the examples on the page name no module.
+  Settings, addresses and code keep their names (`api_admin_enabled`, `/api/admin/v1`).
 
 - **Modules page: two tabs.** Installed lists every installed module in one grid, on or
   off; Available lists the packages that are not installed. The Active and Disabled tabs

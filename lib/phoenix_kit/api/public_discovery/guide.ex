@@ -18,6 +18,11 @@ defmodule PhoenixKit.API.PublicDiscovery.Guide do
     * `{:links, [{label, url}]}`;
     * `{:tool, map}` - one tool: `:title`, `:description`, `:rest_label`,
       `:rest_name`, `:mcp_label`, `:mcp_name` and `:note` (`nil` or a sentence).
+      `:mcp_label` and `:mcp_name` are `nil` in a guide built with `mcp?: false`.
+
+  With `mcp?: false` (MCP is switched off, `PhoenixKit.API.PublicDiscovery.mcp?/0`) the
+  guide describes the REST API alone: no "Connect with MCP" section, no MCP tool
+  names, and a title that does not promise an MCP server.
   """
 
   use Gettext, backend: PhoenixKitWeb.Gettext
@@ -32,11 +37,14 @@ defmodule PhoenixKit.API.PublicDiscovery.Guide do
   @doc """
   The guide for the `origin` it names, written in `language` (a locale the
   gettext backend has), for the public `tools` of the site called `project`
-  (its project title).
+  (its project title). `opts[:mcp?]` (default `true`) says whether the MCP server is
+  part of it.
   """
-  @spec build(String.t(), String.t(), [Tool.t()], String.t() | nil) :: map()
-  def build(origin, language, tools, project)
-      when is_binary(origin) and is_list(tools) do
+  @spec build(String.t(), String.t(), [Tool.t()], String.t() | nil, keyword()) :: map()
+  def build(origin, language, tools, project, opts \\ [])
+      when is_binary(origin) and is_list(tools) and is_list(opts) do
+    mcp? = Keyword.get(opts, :mcp?, true)
+
     Gettext.with_locale(PhoenixKitWeb.Gettext, language, fn ->
       tools = Enum.sort_by(tools, & &1.name)
       urls = urls(origin)
@@ -44,17 +52,21 @@ defmodule PhoenixKit.API.PublicDiscovery.Guide do
       %{
         language: language,
         origin: origin,
-        title: gettext("%{title} — public API and MCP server", title: display_title(project)),
-        sections: [
-          mcp_section(urls, ClientName.slug(project)),
-          rest_section(urls, tools),
-          tools_section(tools),
-          answers_section(),
-          links_section(urls)
-        ]
+        title: title(display_title(project), mcp?),
+        sections:
+          if(mcp?, do: [mcp_section(urls, ClientName.slug(project))], else: []) ++
+            [
+              rest_section(urls, tools),
+              tools_section(tools, mcp?),
+              answers_section(),
+              links_section(urls)
+            ]
       }
     end)
   end
+
+  defp title(title, true), do: gettext("%{title} — public API and MCP server", title: title)
+  defp title(title, false), do: gettext("%{title} — public API", title: title)
 
   defp display_title(project) do
     case String.trim(project || "") do
@@ -134,22 +146,22 @@ defmodule PhoenixKit.API.PublicDiscovery.Guide do
       Map.get(Executor.input_schema(tool), "required", []) in [[], nil]
   end
 
-  defp tools_section(tools) do
+  defp tools_section(tools, mcp?) do
     %{
       id: "tools",
       heading: gettext("Tools"),
-      blocks: Enum.map(tools, &{:tool, tool_block(&1)})
+      blocks: Enum.map(tools, &{:tool, tool_block(&1, mcp?)})
     }
   end
 
-  defp tool_block(%Tool{} = tool) do
+  defp tool_block(%Tool{} = tool, mcp?) do
     %{
       title: tool.title,
       description: tool.description,
       rest_label: gettext("REST name"),
       rest_name: tool.name,
-      mcp_label: gettext("MCP name"),
-      mcp_name: Names.to_mcp(tool.name),
+      mcp_label: if(mcp?, do: gettext("MCP name")),
+      mcp_name: if(mcp?, do: Names.to_mcp(tool.name)),
       note: if(tool.danger, do: gettext("May ask for confirmation first."))
     }
   end
