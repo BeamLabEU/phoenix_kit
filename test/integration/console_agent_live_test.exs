@@ -378,14 +378,33 @@ defmodule PhoenixKit.Integration.ConsoleAgentLiveTest do
     end
 
     test "values are sent only while streaming, and never empty" do
-      streaming = client_state(%{stream_until: System.system_time(:second) + 30})
+      me = self()
+
+      streaming =
+        client_state(%{stream_until: System.system_time(:second) + 30}) |> Map.put(:collector, me)
 
       assert {:reply, {:text, json}, _} =
-               LiveClient.handle_info({:values, %{"k" => %{"v" => 1}}}, streaming)
+               LiveClient.handle_info({:values, me, %{"k" => %{"v" => 1}}}, streaming)
 
       assert %{"type" => "values", "values" => %{"k" => _}} = Jason.decode!(json)
-      assert {:ok, _} = LiveClient.handle_info({:values, %{}}, streaming)
-      assert {:ok, _} = LiveClient.handle_info({:values, %{"k" => %{}}}, client_state())
+      assert {:ok, _} = LiveClient.handle_info({:values, me, %{}}, streaming)
+
+      assert {:ok, _} =
+               LiveClient.handle_info(
+                 {:values, me, %{"k" => %{}}},
+                 Map.put(client_state(), :collector, me)
+               )
+    end
+
+    test "a collection given up as hung is ignored when it answers late" do
+      streaming =
+        client_state(%{stream_until: System.system_time(:second) + 30, collecting?: true})
+        |> Map.put(:collector, spawn(fn -> :ok end))
+
+      assert {:ok, state} =
+               LiveClient.handle_info({:values, self(), %{"k" => %{"v" => 1}}}, streaming)
+
+      assert state.collecting?
     end
 
     test "a refusal by the console (4000-4099) is not retried, even when always connected" do

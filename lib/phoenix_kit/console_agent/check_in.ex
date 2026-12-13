@@ -121,8 +121,16 @@ defmodule PhoenixKit.ConsoleAgent.CheckIn do
       },
       "services" => %{}
     }
-    |> Items.add_to_body(link, opts)
+    |> with_items(link, opts)
   end
+
+  # While the console holds this installation apart (a copy, or back from a restore), only
+  # the heartbeat goes: nothing shared until its owner decides.
+  defp with_items(body, %Link{last_reply_status: held}, _opts)
+       when held in ~w(forked quarantined),
+       do: body
+
+  defp with_items(body, link, opts), do: Items.add_to_body(body, link, opts)
 
   defp handle(link, {:ok, %{"status" => "ok"} = reply}, body) do
     if acknowledged?(reply, body["next"]) do
@@ -160,6 +168,8 @@ defmodule PhoenixKit.ConsoleAgent.CheckIn do
   end
 
   defp handle(link, {:ok, %{"status" => "revoked"}}, _body) do
+    Live.disconnect(link.uuid)
+
     write(link,
       status: "paused",
       last_reply_status: "revoked",
@@ -172,6 +182,9 @@ defmodule PhoenixKit.ConsoleAgent.CheckIn do
 
   defp handle(link, {:ok, %{"status" => verdict} = reply}, _body)
        when verdict in ["forked", "quarantined"] do
+    # Held apart: no live view until the console's owner decides.
+    Live.disconnect(link.uuid)
+
     write(link,
       last_reply_status: verdict,
       last_check_in_at: ConsoleAgent.now(),
@@ -246,9 +259,16 @@ defmodule PhoenixKit.ConsoleAgent.CheckIn do
       Items.update_settings(link.uuid, &Map.put(&1, "console_suggests_always", suggests?))
     end
 
-    case reply["go_live"] do
-      ttl when is_integer(ttl) and ttl > 0 -> Live.ensure_connected(link, ttl)
-      _ -> if Live.always_connected?(link), do: Live.ensure_connected(link)
+    # As the link is now: paused or forgotten while this check-in ran, it doesn't go live.
+    case ConsoleAgent.get_link(link.uuid) do
+      %Link{status: "active"} = now ->
+        case reply["go_live"] do
+          ttl when is_integer(ttl) and ttl > 0 -> Live.ensure_connected(now, ttl)
+          _ -> if Live.always_connected?(now), do: Live.ensure_connected(now)
+        end
+
+      _ ->
+        :ok
     end
 
     :ok

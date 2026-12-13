@@ -273,8 +273,12 @@ defmodule PhoenixKit.ConsoleAgent.Items do
 
     off = Map.get(link.settings || %{}, "off", [])
 
+    # Off, or no longer declared (its module was switched off or removed): the console
+    # deletes what it holds. A switch left on resumes if the module comes back.
     tombstones =
-      for key <- Enum.uniq(Map.keys(sent) ++ off), key not in enabled, into: %{} do
+      for key <- Enum.uniq(Map.keys(sent) ++ off),
+          key not in enabled or not Map.has_key?(declared, key),
+          into: %{} do
         {key, %{"tombstone" => true}}
       end
 
@@ -445,7 +449,8 @@ defmodule PhoenixKit.ConsoleAgent.Items do
   defp data(_kind, _value), do: :error
 
   defp kv(pairs, attention) do
-    {:ok, %{"pairs" => Enum.map(pairs, fn {k, v} -> [text(k), cell(v)] end)}, attention}
+    pairs = pairs |> Enum.take(@max_rows) |> Enum.map(fn {k, v} -> [text(k), cell(v)] end)
+    {:ok, %{"pairs" => pairs}, attention}
   rescue
     _ -> :error
   end
@@ -455,7 +460,8 @@ defmodule PhoenixKit.ConsoleAgent.Items do
 
   defp point_time(%Date{} = d), do: Date.to_iso8601(d)
   defp point_time(%DateTime{} = d), do: DateTime.to_unix(d)
-  defp point_time(t) when is_integer(t) or is_binary(t), do: t
+  defp point_time(t) when is_integer(t), do: t
+  defp point_time(t) when is_binary(t), do: text(t)
   defp point_time(t), do: inspect(t)
 
   defp cell(v) when is_number(v) or is_boolean(v) or is_nil(v), do: v

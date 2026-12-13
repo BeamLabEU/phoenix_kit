@@ -100,6 +100,14 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
          |> assign(:console_url, url)
          |> put_flash(:error, gettext("Enter the console's address, starting with https://."))}
 
+      {:error, :already_linked} ->
+        {:noreply,
+         put_flash(
+           socket,
+           :error,
+           gettext("This site is already linked. Forget that link before connecting another.")
+         )}
+
       {:error, _} ->
         {:noreply, put_flash(socket, :error, gettext("Could not start linking."))}
     end
@@ -190,10 +198,20 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
   end
 
   # Re-reads the link the event is about (the page may be stale) and reports.
+  # Acts only on the link the page shows, in the state it shows: if another admin replaced
+  # it or moved it on (confirmed, cancelled) meanwhile, the page shows the new state instead.
   defp with_link(socket, fun) do
+    shown = socket.assigns[:link]
+
     case ConsoleAgent.current_link() do
       nil ->
         {:noreply, assign_link(socket)}
+
+      link when is_nil(shown) or link.uuid != shown.uuid or link.status != shown.status ->
+        {:noreply,
+         socket
+         |> put_flash(:error, gettext("The link changed meanwhile. Check it again."))
+         |> assign_link()}
 
       link ->
         socket =
@@ -265,6 +283,7 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
   defp error_text(:expired), do: gettext("This linking request expired. Start again.")
   defp error_text(:key_unreadable), do: key_unreadable_text()
   defp error_text(:revoked), do: gettext("The console revoked this link.")
+  defp error_text(:not_active), do: gettext("This link isn't checking in. Resume it first.")
   defp error_text(:busy), do: gettext("A check-in is running right now. Try again in a moment.")
   defp error_text(:gone), do: gettext("This link was changed meanwhile. Reload the page.")
   defp error_text(:forked), do: forked_text()
@@ -521,7 +540,7 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
                   </div>
                   <p class="text-xs text-base-content/60">
                     {gettext(
-                      "While someone looks at this site in the console, it sends the items it shares at every check-in every few seconds, over a connection it opens itself. Nothing else travels on it."
+                      "While someone looks at this site in the console, it sends the items it shares at every check-in every few seconds, over a connection it opens itself. Reports switched on here are sent over it too, when the console asks for them."
                     )}
                   </p>
                   <div

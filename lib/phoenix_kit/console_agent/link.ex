@@ -1,6 +1,6 @@
 defmodule PhoenixKit.ConsoleAgent.Link do
   @moduledoc """
-  One link of this site to a console (V239, `phoenix_kit_console_agent_links`), see
+  One link of this site to a console (V240, `phoenix_kit_console_agent_links`), see
   `PhoenixKit.ConsoleAgent`.
 
   `private_key` holds the encrypted Ed25519 private key (`enc:v1:` when an encryption key is

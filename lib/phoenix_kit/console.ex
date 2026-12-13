@@ -10,6 +10,12 @@ defmodule PhoenixKit.Console do
 
   alias PhoenixKit.CLI
 
+  @typedoc "Deprecated: `t:PhoenixKit.CLI.setting/0`."
+  @type setting :: CLI.setting()
+
+  @typedoc "Deprecated: `t:PhoenixKit.CLI.module_row/0`."
+  @type module_row :: CLI.module_row()
+
   @deprecated "Use PhoenixKit.CLI.settings_list/0"
   defdelegate settings_list(), to: CLI
 

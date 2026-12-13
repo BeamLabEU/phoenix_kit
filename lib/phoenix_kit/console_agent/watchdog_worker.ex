@@ -20,28 +20,39 @@ defmodule PhoenixKit.ConsoleAgent.WatchdogWorker do
   @impl Oban.Worker
   def perform(_job) do
     now = ConsoleAgent.now()
-    overdue = DateTime.add(now, -@overdue_seconds)
-    # A lease 10 minutes past its end: a check-in that died mid-way (its node was killed
-    # after recording the check-in, before scheduling the next).
-    stuck = DateTime.add(now, -600)
 
-    from(l in Link,
-      where: l.status == "active",
-      where:
-        is_nil(l.next_due_at) or l.next_due_at < ^overdue or
-          (not is_nil(l.lease_until) and l.lease_until < ^stuck)
-    )
+    Link
+    |> needs_restart(now)
     |> ConsoleAgent.repo().all()
-    |> Enum.each(fn link ->
-      case ConsoleAgent.repo().update_all(
-             from(l in Link, where: l.uuid == ^link.uuid and l.status == "active"),
-             set: [lease_until: nil, next_due_at: now]
-           ) do
-        {1, _} -> CheckInWorker.schedule(%{link | next_due_at: now})
-        _ -> :ok
-      end
-    end)
+    |> Enum.each(&restart(&1, now))
 
     :ok
+  end
+
+  # Checked again in the write: a check-in that started or finished since the read keeps its
+  # lease and schedule.
+  defp restart(link, now) do
+    query = from(l in Link, where: l.uuid == ^link.uuid) |> needs_restart(now)
+
+    case ConsoleAgent.repo().update_all(query, set: [lease_until: nil, next_due_at: now]) do
+      {1, _} -> CheckInWorker.schedule(%{link | next_due_at: now})
+      _ -> :ok
+    end
+  end
+
+  # Active and either overdue but not leased now (a late job that just took the lease is
+  # running), or leased 10 minutes past the lease's end: a check-in that died mid-way (its node
+  # was killed after recording the check-in, before scheduling the next).
+  defp needs_restart(query, now) do
+    overdue = DateTime.add(now, -@overdue_seconds)
+    stuck = DateTime.add(now, -600)
+
+    from(l in query,
+      where: l.status == "active",
+      where:
+        ((is_nil(l.next_due_at) or l.next_due_at < ^overdue) and
+           (is_nil(l.lease_until) or l.lease_until < ^now)) or
+          (not is_nil(l.lease_until) and l.lease_until < ^stuck)
+    )
   end
 end

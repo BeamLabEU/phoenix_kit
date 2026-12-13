@@ -128,7 +128,13 @@ defmodule PhoenixKit.ConsoleAgent.LiveClient do
 
   # The upgrade request: its URL and signed headers.
   defp request(link, fence, public, private) do
-    base = String.replace_prefix(link.console_url, "https://", "wss://")
+    base =
+      case link.console_url do
+        "https://" <> rest -> "wss://" <> rest
+        # A development console on localhost (the only plain-http console a link accepts).
+        "http://" <> rest -> "ws://" <> rest
+      end
+
     url = base <> @path <> "?fence=#{fence}"
 
     headers =
@@ -212,8 +218,9 @@ defmodule PhoenixKit.ConsoleAgent.LiveClient do
     _ -> {:ok, state}
   end
 
-  def handle_info({:values, values}, state) do
-    state = %{state | collecting?: false}
+  # Only the current collection's answer: one given up as hung (and killed) may still land.
+  def handle_info({:values, pid, values}, %{collector: pid} = state) do
+    state = %{state | collecting?: false} |> Map.put(:collector, nil)
 
     if streaming?(state) and values != %{} do
       message = Jason.encode!(%{"type" => "values", "values" => values})
@@ -226,8 +233,8 @@ defmodule PhoenixKit.ConsoleAgent.LiveClient do
   def handle_info({:answer, id, result}, state) do
     pending = Map.reject(state[:pending] || %{}, fn {_ref, pid_id} -> pid_id == id end)
 
-    state =
-      %{state | queries: map_size(pending), idle_since: now()} |> Map.put(:pending, pending)
+    # Not idle_since: answering questions doesn't keep a socket open that nobody watches.
+    state = %{state | queries: map_size(pending)} |> Map.put(:pending, pending)
 
     message =
       case result do
@@ -253,6 +260,8 @@ defmodule PhoenixKit.ConsoleAgent.LiveClient do
     end
   end
 
+  def handle_info({:values, _pid, _values}, state), do: {:ok, state}
+
   def handle_info(:stop, state), do: {:close, %{state | always?: false, stream_until: nil}}
 
   def handle_info(_msg, state), do: {:ok, state}
@@ -277,6 +286,7 @@ defmodule PhoenixKit.ConsoleAgent.LiveClient do
 
   @impl true
   def terminate(_reason, state) do
+    if is_pid(state[:collector]), do: Process.exit(state[:collector], :kill)
     Live.release_lease(state.link_uuid, state.owner, state.fence)
     :ok
   end
@@ -327,8 +337,14 @@ defmodule PhoenixKit.ConsoleAgent.LiveClient do
       spawn_monitor(fn ->
         result =
           try do
-            case ConsoleAgent.get_link(uuid) do
-              %Link{status: "active"} = link -> Items.answer(link, key, params)
+            with %Link{status: "active"} = link <- ConsoleAgent.get_link(uuid),
+                 {:ok, _} = answer <- Items.answer(link, key, params),
+                 # Still shared once it ran: switched off meanwhile, the answer stays here.
+                 %Link{status: "active"} = now <- ConsoleAgent.get_link(uuid),
+                 true <- key in Items.enabled_keys(now) do
+              answer
+            else
+              {:error, _} = error -> error
               _ -> {:error, :not_shared}
             end
           rescue
@@ -341,7 +357,7 @@ defmodule PhoenixKit.ConsoleAgent.LiveClient do
       end)
 
     pending = Map.put(state[:pending] || %{}, ref, id)
-    {:ok, %{state | queries: map_size(pending), idle_since: now()} |> Map.put(:pending, pending)}
+    {:ok, %{state | queries: map_size(pending)} |> Map.put(:pending, pending)}
   end
 
   # A stream frame or message: collect now unless a collection ran in the last 5 s (the
@@ -360,20 +376,22 @@ defmodule PhoenixKit.ConsoleAgent.LiveClient do
       parent = self()
       uuid = state.link_uuid
 
-      Task.start(fn ->
-        values =
-          try do
-            collect(uuid)
-          rescue
-            _ -> %{}
-          catch
-            _, _ -> %{}
-          end
+      {:ok, pid} =
+        Task.start(fn ->
+          values =
+            try do
+              collect(uuid)
+            rescue
+              _ -> %{}
+            catch
+              _, _ -> %{}
+            end
 
-        send(parent, {:values, values})
-      end)
+          send(parent, {:values, self(), values})
+        end)
 
-      {:ok, %{state | collecting?: true, last_collect: System.monotonic_time(:millisecond)}}
+      state = %{state | collecting?: true, last_collect: System.monotonic_time(:millisecond)}
+      {:ok, Map.put(state, :collector, pid)}
     else
       {:ok, state}
     end
@@ -393,11 +411,14 @@ defmodule PhoenixKit.ConsoleAgent.LiveClient do
     end
   end
 
-  # A collection that never answered (hung) is given up after 30 s.
+  # A collection that never answered (hung) is stopped after 30 s.
   defp unstick(%{collecting?: true, last_collect: last} = state) when is_integer(last) do
-    if System.monotonic_time(:millisecond) - last > 30_000,
-      do: %{state | collecting?: false},
-      else: state
+    if System.monotonic_time(:millisecond) - last > 30_000 do
+      if is_pid(state[:collector]), do: Process.exit(state[:collector], :kill)
+      %{state | collecting?: false} |> Map.put(:collector, nil)
+    else
+      state
+    end
   end
 
   defp unstick(state), do: state

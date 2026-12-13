@@ -87,8 +87,13 @@ defmodule PhoenixKit.ConsoleAgent do
     case URI.parse(url) do
       %URI{scheme: scheme, host: host, port: port}
       when scheme in ["http", "https"] and is_binary(host) and host != "" ->
+        host = String.downcase(host)
+
+        # An IPv6 address goes back in brackets (`http://[::1]:4000`).
+        url_host = if String.contains?(host, ":"), do: "[" <> host <> "]", else: host
+
         if scheme == "https" or http_allowed?(host),
-          do: {:ok, origin(scheme, String.downcase(host), port)},
+          do: {:ok, origin(scheme, url_host, port)},
           else: {:error, :invalid_url}
 
       _ ->
@@ -125,7 +130,9 @@ defmodule PhoenixKit.ConsoleAgent do
   @spec start_linking(String.t(), %{uuid: String.t()}, keyword()) ::
           {:ok, Link.t(), String.t()} | {:error, term()}
   def start_linking(console_url, %{uuid: user_uuid}, opts \\ []) do
-    with {:ok, console} <- normalize_console_url(console_url) do
+    # One console at a time: a linked site forgets its link before connecting elsewhere.
+    with :ok <- no_other_link(),
+         {:ok, console} <- normalize_console_url(console_url) do
       {public, private} = Crypto.generate_key_pair()
       state = Crypto.random_token()
       now = now()
@@ -161,6 +168,12 @@ defmodule PhoenixKit.ConsoleAgent do
         {:ok, link, console <> "/console/link?" <> URI.encode_query(params)}
       end
     end
+  end
+
+  defp no_other_link do
+    if Enum.any?(list_links(), &(&1.status != "enrolling")),
+      do: {:error, :already_linked},
+      else: :ok
   end
 
   @doc """
@@ -247,20 +260,20 @@ defmodule PhoenixKit.ConsoleAgent do
          } = reply
        )
        when is_binary(site_id) and is_binary(link_id) do
-    case Crypto.decode_public_key(console_key) do
-      {:ok, key} ->
-        {:ok,
-         %{
-           console_site_id: String.slice(site_id, 0, 64),
-           console_link_id: String.slice(link_id, 0, 64),
-           console_public_key: console_key,
-           console_key_id: Crypto.key_id(key),
-           console_name: text(reply["console_name"]),
-           org_name: text(reply["org_name"])
-         }}
-
-      :error ->
-        {:error, :bad_reply}
+    # The ids go into request headers and the signed text: short plain tokens only.
+    with true <- id_token?(site_id) and id_token?(link_id),
+         {:ok, key} <- Crypto.decode_public_key(console_key) do
+      {:ok,
+       %{
+         console_site_id: site_id,
+         console_link_id: link_id,
+         console_public_key: console_key,
+         console_key_id: Crypto.key_id(key),
+         console_name: text(reply["console_name"]),
+         org_name: text(reply["org_name"])
+       }}
+    else
+      _ -> {:error, :bad_reply}
     end
   end
 
@@ -268,6 +281,8 @@ defmodule PhoenixKit.ConsoleAgent do
     do: {:error, {:console_refused, String.slice(reason, 0, 64)}}
 
   defp exchange_fields(_), do: {:error, :bad_reply}
+
+  defp id_token?(id), do: Regex.match?(~r/\A[A-Za-z0-9_-]{1,64}\z/, id)
 
   defp text(value) when is_binary(value), do: String.slice(value, 0, 200)
   defp text(_), do: nil
@@ -291,9 +306,11 @@ defmodule PhoenixKit.ConsoleAgent do
         {:ok, link}
 
       {:error, reason} ->
-        link
-        |> Ecto.Changeset.change(status: "awaiting_confirmation")
-        |> repo().update()
+        # Back to waiting, unless the reply already settled it (a revoked link is paused).
+        repo().update_all(
+          from(l in Link, where: l.uuid == ^link.uuid and l.status == "active"),
+          set: [status: "awaiting_confirmation"]
+        )
 
         {:error, reason}
     end
@@ -316,8 +333,10 @@ defmodule PhoenixKit.ConsoleAgent do
   # Only a link that checks in can be paused; an enrolling one is another admin's linking.
   def pause(%Link{}, _reason), do: {:error, :not_active}
 
-  @doc "Starts check-ins again on a paused link."
+  @doc "Starts check-ins again on a link paused here. A link the console revoked stays paused."
   @spec resume(Link.t()) :: {:ok, Link.t()} | {:error, term()}
+  def resume(%Link{status: "paused", last_reply_status: "revoked"}), do: {:error, :revoked}
+
   def resume(%Link{status: "paused"} = link) do
     with {:ok, link} <-
            link

@@ -18,7 +18,8 @@ defmodule PhoenixKit.ConsoleAgent.Live do
   the console keeps the newest socket and closes an older one.
 
   What travels on the socket is the site's own choice, as everywhere: the values of the
-  items switched on for this link that are collected at every check-in, nothing else.
+  items switched on for this link that are collected at every check-in, and the answers to
+  the console's questions for reports switched on here. Nothing that is switched off.
   """
 
   import Ecto.Query
@@ -43,6 +44,11 @@ defmodule PhoenixKit.ConsoleAgent.Live do
   """
   @spec ensure_connected(Link.t(), non_neg_integer() | nil) :: :ok | {:error, term()}
   def ensure_connected(link, stream_ttl \\ nil)
+
+  # Held apart by the console (a copy, or back from a restore): no live view until its owner
+  # decides.
+  def ensure_connected(%Link{last_reply_status: held}, _ttl) when held in ~w(forked quarantined),
+    do: {:error, :held}
 
   def ensure_connected(%Link{status: "active", uuid: uuid} = link, stream_ttl) do
     ttl = clamp_ttl(stream_ttl)

@@ -9,7 +9,18 @@ defmodule PhoenixKit.Integration.ConsoleAgentTest do
   import Ecto.Query
 
   alias PhoenixKit.ConsoleAgent
-  alias PhoenixKit.ConsoleAgent.{CheckIn, CheckInWorker, Crypto, Envelope, Link, WatchdogWorker}
+
+  alias PhoenixKit.ConsoleAgent.{
+    CheckIn,
+    CheckInWorker,
+    Crypto,
+    Envelope,
+    Items,
+    Link,
+    Live,
+    WatchdogWorker
+  }
+
   alias PhoenixKit.Integrations.Encryption
   alias PhoenixKit.Integrations.KeyRotation
   alias PhoenixKit.Users.Auth
@@ -575,6 +586,78 @@ defmodule PhoenixKit.Integration.ConsoleAgentTest do
         ConsoleAgent.start_linking(@console, user, site_url: "https://site.example", name: "Site")
 
       assert ConsoleAgent.pause(link) == {:error, :not_active}
+    end
+  end
+
+  describe "panel review fixes (2026-12-13)" do
+    test "a 4xx is read only for the console's own verdicts", %{state: state, user: user} do
+      link = linked!(state, user)
+      reply_next(state, 409, %{"status" => "ok", "ack" => true})
+      assert {:error, {:http_status, 409}} = CheckIn.run(link)
+      assert repo().get!(Link, link.uuid).chain_current == link.chain_current
+    end
+
+    test "a held installation sends only its heartbeat", %{user: user} = ctx do
+      link = linked!(ctx.state, user)
+      body = CheckIn.body(%{link | last_reply_status: "quarantined"})
+      refute Map.has_key?(body, "items")
+      refute Map.has_key?(body, "manifest")
+      assert Map.has_key?(CheckIn.body(link), "items")
+
+      assert {:error, :held} =
+               Live.ensure_connected(%{
+                 link
+                 | last_reply_status: "forked"
+               })
+    end
+
+    test "a link the console revoked can't be resumed here", %{state: state, user: user} do
+      link = linked!(state, user)
+      reply_next(state, 410, %{"status" => "revoked", "link_id" => "link-1"})
+      assert {:error, :revoked} = CheckIn.run(link)
+      assert {:error, :revoked} = ConsoleAgent.resume(repo().get!(Link, link.uuid))
+    end
+
+    test "a linked site can't start a second link", %{state: state, user: user} do
+      _ = linked!(state, user)
+
+      assert {:error, :already_linked} =
+               ConsoleAgent.start_linking(@console, user, site_url: "https://site.example")
+    end
+
+    test "the console's ids must be short plain tokens", %{state: state, user: user} do
+      reply_next(state, 200, %{
+        "status" => "ok",
+        "site_id" => "site-1",
+        "link_id" => "abc\r\nX-Injected: 1",
+        "console_public_key" => Crypto.encode(elem(Crypto.generate_key_pair(), 0))
+      })
+
+      {:ok, _link, url} =
+        ConsoleAgent.start_linking(@console, user, site_url: "https://site.example", name: "S")
+
+      state_param =
+        url |> URI.parse() |> Map.fetch!(:query) |> URI.decode_query() |> Map.fetch!("state")
+
+      assert {:error, :bad_reply} = ConsoleAgent.complete_linking(state_param, "the-code", user)
+    end
+
+    test "an item sent before but no longer declared is tombstoned", %{state: state, user: user} do
+      link = linked!(state, user)
+
+      Items.update_settings(link.uuid, fn settings ->
+        settings
+        |> Map.put("items", %{"gone_module.visitors" => true})
+        |> Map.put("sent", %{"gone_module.visitors" => 1})
+      end)
+
+      body = CheckIn.body(repo().get!(Link, link.uuid))
+      assert body["items"]["gone_module.visitors"] == %{"tombstone" => true}
+    end
+
+    test "an IPv6 console address keeps its brackets" do
+      assert {:ok, "http://[::1]:4000"} = ConsoleAgent.normalize_console_url("http://[::1]:4000")
+      assert {:ok, "http://localhost"} = ConsoleAgent.normalize_console_url("HTTP://LocalHost")
     end
   end
 

@@ -1937,7 +1937,7 @@ if Code.ensure_loaded?(Igniter) do
       # The cross-domain handoff's token rows (V236). Without the prune the table grows for the
       # life of the install.
       {"55 4 * * *", "PhoenixKit.Handoff.PruneWorker"},
-      # PhoenixKit Console (V239): restarts a linked site's check-ins that stopped. Does
+      # PhoenixKit Console (V240): restarts a linked site's check-ins that stopped. Does
       # nothing on a site that is not linked.
       {"*/15 * * * *", "PhoenixKit.ConsoleAgent.WatchdogWorker"}
     ]

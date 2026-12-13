@@ -286,7 +286,7 @@ defmodule PhoenixKit.Integrations.KeyRotation do
     from(b in rotate_buckets_query(), lock: "FOR NO KEY UPDATE")
   end
 
-  # The fourth source: the private keys of the site's PhoenixKit Console links (V239,
+  # The fourth source: the private keys of the site's PhoenixKit Console links (V240,
   # `PhoenixKit.ConsoleAgent`), encrypted with `Encryption.encrypt_value/1` like a bucket's
   # secret. Without it a rotation would leave every link unreadable on the next restart:
   # the site would stop checking in and show "the encryption key changed".

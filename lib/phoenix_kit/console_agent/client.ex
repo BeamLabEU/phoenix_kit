@@ -2,7 +2,7 @@ defmodule PhoenixKit.ConsoleAgent.Client do
   @moduledoc """
   The HTTP side of the agent: one signed POST to a console, bounded in every direction.
 
-  * 5 s to receive, no retries (the scheduler decides when to try again), no redirects
+  * 5 s to connect and between reply chunks, 20 s for the whole request, no retries (the scheduler decides when to try again), no redirects
   * the reply is read up to 64 KB and must be a JSON object
   * any failure is an error tuple, never a raise
 
@@ -13,7 +13,11 @@ defmodule PhoenixKit.ConsoleAgent.Client do
   alias PhoenixKit.ConsoleAgent.Envelope
 
   @receive_timeout 5_000
+  # The whole request, however slowly a console drips its reply.
+  @deadline 20_000
   @max_reply_bytes 64 * 1024
+  # The structured answers a console may give with a 4xx; anything else on a 4xx is an error.
+  @verdicts_4xx ~w(error revoked forked quarantined)
 
   @doc "The largest reply read, in bytes."
   @spec max_reply_bytes() :: pos_integer()
@@ -60,12 +64,31 @@ defmodule PhoenixKit.ConsoleAgent.Client do
         Application.get_env(:phoenix_kit, :console_agent_req_options, []) ++
         Keyword.get(opts, :req_options, [])
 
-    case Req.request(req_opts) do
+    case request(req_opts) do
       {:ok, %Req.Response{status: status, body: reply}} -> interpret(status, reply)
+      {:error, :deadline} -> {:error, {:transport, :timeout}}
       {:error, exception} -> {:error, {:transport, error_name(exception)}}
     end
   rescue
     exception -> {:error, {:transport, error_name(exception)}}
+  end
+
+  defp request(req_opts) do
+    task =
+      Task.async(fn ->
+        try do
+          Req.request(req_opts)
+        rescue
+          e -> {:error, e}
+        catch
+          :exit, _ -> {:error, :exit}
+        end
+      end)
+
+    case Task.yield(task, @deadline) || Task.shutdown(task, :brutal_kill) do
+      {:ok, result} -> result
+      _ -> {:error, :deadline}
+    end
   end
 
   # Streams the reply into the response body, stopping past the cap.
@@ -83,7 +106,7 @@ defmodule PhoenixKit.ConsoleAgent.Client do
   defp interpret(status, body) when is_binary(body) do
     case decode(body) do
       {:ok, %{} = map} when status in 200..299 -> {:ok, map}
-      {:ok, %{"status" => s} = map} when status in 400..499 and is_binary(s) -> {:ok, map}
+      {:ok, %{"status" => s} = map} when status in 400..499 and s in @verdicts_4xx -> {:ok, map}
       _ -> {:error, {:http_status, status}}
     end
   end

@@ -7,7 +7,8 @@ defmodule PhoenixKit.ConsoleAgent.CheckInWorker do
   * **One check-in at a time, on any number of nodes.** The worker first takes a lease on
     the link row in one conditional `UPDATE` (active, not leased, due), so a duplicate job
     finds nothing to do. "Check in now" (`run_now/1`) takes the same lease. The lease (60 s)
-    outlives any check-in: 5 s to connect, 5 s to receive, at most 15 s of collecting.
+    outlives any check-in: at most 15 s of collecting, then a request cut off after 20 s
+    (`PhoenixKit.ConsoleAgent.Client`). A check-in releases only its own lease.
   * **The link row is the schedule.** `next_due_at` is set by every check-in; the job only
     follows it. A job that runs early (or a duplicate) reschedules itself for the row's time.
   * `max_attempts: 1`: a failed check-in is not an Oban retry; the check-in records the
@@ -56,8 +57,11 @@ defmodule PhoenixKit.ConsoleAgent.CheckInWorker do
   def perform(%Oban.Job{args: %{"link_uuid" => uuid}}) do
     case take_lease(uuid) do
       %Link{} = link ->
-        _ = CheckIn.run(link)
-        release_and_reschedule(uuid)
+        try do
+          _ = CheckIn.run(link)
+        after
+          release_and_reschedule(link)
+        end
 
       nil ->
         follow_schedule(uuid)
@@ -80,11 +84,14 @@ defmodule PhoenixKit.ConsoleAgent.CheckInWorker do
         try do
           CheckIn.run(link, force: true)
         after
-          release_and_reschedule(uuid)
+          release_and_reschedule(link)
         end
 
       nil ->
-        {:error, :busy}
+        case ConsoleAgent.repo().get(Link, uuid) do
+          %Link{status: "active"} -> {:error, :busy}
+          _ -> {:error, :not_active}
+        end
     end
   end
 
@@ -112,8 +119,10 @@ defmodule PhoenixKit.ConsoleAgent.CheckInWorker do
     end
   end
 
-  defp release_and_reschedule(uuid) do
-    ConsoleAgent.repo().update_all(from(l in Link, where: l.uuid == ^uuid),
+  # Releases only this check-in's own lease: one that outlived it was taken over.
+  defp release_and_reschedule(%Link{uuid: uuid, lease_until: until}) do
+    ConsoleAgent.repo().update_all(
+      from(l in Link, where: l.uuid == ^uuid and l.lease_until == ^until),
       set: [lease_until: nil]
     )
 
