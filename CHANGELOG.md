@@ -11,6 +11,9 @@
 
 ### Changed
 
+- **The permissions matrix keeps its role names in view.** The table on
+  `/admin/users/permissions` scrolls in its own area, no taller than the screen, and its
+  header row is pinned to the top of it, on a phone too.
 - **Settings → API wording.** "Admin API" is now "Private API (with a key)" and the public
   side "Public API (without a key)": "admin" here never meant the admin area, whose path
   a host can rename. The section is titled "Access" and its tab "Access and modules"
