@@ -26,49 +26,101 @@
 
     <.nav_tabs
       active_tab={@modules_tab}
-      on_change="switch_modules_tab"
       variant={:border}
       class="mb-6"
       tabs={[
         %{
-          id: "active",
-          label: gettext("Active"),
-          icon: "hero-check-circle",
-          badge: @modules_tab_counts.active
+          id: "installed",
+          label: gettext("Installed"),
+          icon: "hero-puzzle-piece",
+          badge: @modules_tab_counts.installed,
+          patch: PhoenixKit.Utils.Routes.path(modules_path("installed"))
         },
         %{
-          id: "disabled",
-          label: gettext("Disabled"),
-          icon: "hero-pause-circle",
-          badge: @modules_tab_counts.disabled
-        },
-        %{
-          id: "not_installed",
-          label: gettext("Not Installed"),
+          id: "available",
+          label: gettext("Available"),
           icon: "hero-cube-transparent",
-          badge: @modules_tab_counts.not_installed
+          badge: @modules_tab_counts.available,
+          patch: PhoenixKit.Utils.Routes.path(modules_path("available"))
         }
       ]}
     />
 
+    <%!-- Filter of the Installed tab. A module's state is on its card; the
+         filter only narrows the list, and a card switched here stays put until
+         the filter changes (`module_shown?/3`). --%>
     <div
-      :if={
-        @modules_tab in ["active", "disabled"] and
-          Map.get(@modules_tab_counts, String.to_existing_atom(@modules_tab)) == 0
-      }
-      class="alert alert-info"
+      :if={@modules_tab == "installed" and @modules_tab_counts.installed > 0}
+      id="modules-show-filter"
+      role="group"
+      aria-label={gettext("Filter modules")}
+      class="join mb-6 self-start"
     >
-      <.icon name="hero-information-circle" class="w-5 h-5" />
-      <span :if={@modules_tab == "active"}>{gettext("No modules are currently enabled.")}</span>
-      <span :if={@modules_tab == "disabled"}>{gettext("No modules are currently disabled.")}</span>
+      <.link
+        :for={chip <- show_chips(@modules_tab_counts)}
+        patch={PhoenixKit.Utils.Routes.path(modules_path("installed", chip.id))}
+        data-show={chip.id}
+        aria-current={chip.id == @modules_show && "true"}
+        class={["btn btn-sm join-item", chip.id == @modules_show && "btn-active btn-neutral"]}
+      >
+        {chip.label}
+        <span class={["badge badge-sm", chip.id != @modules_show && "badge-ghost"]}>
+          {chip.count}
+        </span>
+      </.link>
     </div>
 
     <div
-      :if={@modules_tab in ["active", "disabled"]}
+      :if={@modules_tab == "installed" and @modules_tab_counts.installed == 0}
+      id="modules-empty"
+      class="alert alert-info"
+    >
+      <.icon name="hero-information-circle" class="w-5 h-5" />
+      <span>
+        {gettext("No modules are installed yet.")}
+        <.link
+          :if={@modules_tab_counts.available > 0}
+          patch={PhoenixKit.Utils.Routes.path(modules_path("available"))}
+          class="link"
+        >
+          {gettext("See what is available")} →
+        </.link>
+      </span>
+    </div>
+
+    <%!-- A filter with nothing under it. Not shown while a card switched in
+         this view is still kept in the list. --%>
+    <div
+      :if={
+        @modules_tab == "installed" and @modules_show in ["enabled", "disabled"] and
+          @modules_tab_counts.installed > 0 and
+          Map.fetch!(@modules_tab_counts, String.to_existing_atom(@modules_show)) == 0 and
+          MapSet.size(@kept_keys) == 0
+      }
+      id="modules-filter-empty"
+      class="alert alert-info"
+    >
+      <.icon name="hero-information-circle" class="w-5 h-5" />
+      <span>
+        <span :if={@modules_show == "enabled"}>
+          {gettext("No modules are currently enabled.")}
+        </span>
+        <span :if={@modules_show == "disabled"}>
+          {gettext("No modules are currently disabled.")}
+        </span>
+        <.link patch={PhoenixKit.Utils.Routes.path(modules_path("installed"))} class="link">
+          {gettext("Show all modules")} →
+        </.link>
+      </span>
+    </div>
+
+    <div
+      :if={@modules_tab == "installed"}
+      id="modules-installed"
       class="grid gap-6 md:grid-cols-2 lg:grid-cols-3"
     >
       <%!-- Crawlers Module --%>
-      <%= if "crawlers" in @accessible_modules and modules_tab_match?(@modules_tab, module_enabled?(@module_configs["crawlers"] || %{})) do %>
+      <%= if "crawlers" in @accessible_modules and module_shown?(@modules_show, module_enabled?(@module_configs["crawlers"] || %{}), "crawlers" in @kept_keys) do %>
         <% cfg = @module_configs["crawlers"] || %{} %>
         <PhoenixKitWeb.Components.Core.ModuleCard.module_card
           title={gettext("Crawlers")}
@@ -79,6 +131,8 @@
           enabled={cfg[:module_enabled]}
           toggle_event="toggle_module"
           toggle_key="crawlers"
+          id="module-card-crawlers"
+          highlight={@highlight_key == "crawlers"}
         >
           <:status_badges>
             <span class={[
@@ -127,7 +181,7 @@
       <% end %>
 
       <%!-- Sitemap Module --%>
-      <%= if "sitemap" in @accessible_modules and modules_tab_match?(@modules_tab, module_enabled?(@module_configs["sitemap"] || %{})) do %>
+      <%= if "sitemap" in @accessible_modules and module_shown?(@modules_show, module_enabled?(@module_configs["sitemap"] || %{}), "sitemap" in @kept_keys) do %>
         <% cfg = @module_configs["sitemap"] || %{} %>
         <PhoenixKitWeb.Components.Core.ModuleCard.module_card
           title={gettext("Sitemap")}
@@ -138,6 +192,8 @@
           enabled={cfg[:enabled] || false}
           toggle_event="toggle_module"
           toggle_key="sitemap"
+          id="module-card-sitemap"
+          highlight={@highlight_key == "sitemap"}
         >
           <:status_badges>
             <span class={[
@@ -206,7 +262,7 @@
       <%!-- External Modules (auto-discovered) --%>
       <%= for ext <- @external_modules,
               ext.key in @accessible_modules,
-              modules_tab_match?(@modules_tab, ext.enabled) do %>
+              module_shown?(@modules_show, ext.enabled, ext.key in @kept_keys) do %>
         <PhoenixKitWeb.Components.Core.ModuleCard.module_card
           title={Gettext.gettext(PhoenixKitWeb.Gettext, ext.name)}
           description={Gettext.gettext(PhoenixKitWeb.Gettext, ext.description)}
@@ -214,6 +270,8 @@
           enabled={ext.enabled}
           toggle_event="toggle_module"
           toggle_key={ext.key}
+          id={"module-card-#{ext.key}"}
+          highlight={@highlight_key == ext.key}
         >
           <:status_badges>
             <span class={[
@@ -306,7 +364,7 @@
       <% end %>
     </div>
 
-    <div :if={@modules_tab == "not_installed"}>
+    <div :if={@modules_tab == "available"} id="modules-available">
       <%!-- Hex was unreachable. Rendered separately from the list below, because an
            empty list and "we could not ask" look identical to an operator and
            only one of them means there is nothing to install. --%>
@@ -328,6 +386,11 @@
           <span>{gettext("No additional PhoenixKit packages available to install right now.")}</span>
         </div>
       <% else %>
+        <p class="mb-4 text-sm text-base-content/70">
+          {gettext(
+            "After you add a package and restart the application, the module appears under Installed, switched off. Turn it on there."
+          )}
+        </p>
         <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           <%= for pkg <- @not_installed_packages do %>
             <div class="card bg-base-100 shadow border-2 border-dashed border-base-300">
@@ -372,7 +435,10 @@
     </div>
 
     <%!-- Module Management Help --%>
-    <div class="alert alert-info mt-6">
+    <div
+      :if={@modules_tab == "installed" and @modules_tab_counts.installed > 0}
+      class="alert alert-info mt-6"
+    >
       <.icon name="hero-information-circle" class="w-5 h-5" />
       <div>
         <h3 class="font-bold">{gettext("Module Management")}</h3>

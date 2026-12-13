@@ -69,7 +69,9 @@ defmodule PhoenixKitWeb.Live.Settings.Crawlers do
         )
         |> redirect(
           to:
-            Routes.path("/admin/modules?tab=disabled", locale: socket.assigns.current_locale_base)
+            Routes.path("/admin/modules?show=disabled&module=crawlers",
+              locale: socket.assigns.current_locale_base
+            )
         )
 
       {:ok, socket}

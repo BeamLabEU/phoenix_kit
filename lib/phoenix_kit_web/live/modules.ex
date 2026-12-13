@@ -30,23 +30,20 @@ defmodule PhoenixKitWeb.Live.Modules do
   # Settings → Languages), so they're deliberately excluded from this list.
   @internal_module_keys ["crawlers", "sitemap"]
 
-  # `?tab=disabled` opens that tab. The redirect from a disabled module's page
-  # lands here asking for it: on the default Active tab the module it is about
-  # is not listed at all, and the page read like the wrong page — a missing
-  # route — with a short flash as the only clue.
-  @tabs ~w(active disabled not_installed)
+  # The page has two tabs. "Installed" lists every installed module in one grid,
+  # in an order that never changes when a module is switched; "Available" lists
+  # the packages that are not installed. Enabled or disabled is a state shown on
+  # the card, not a place: while it was a tab of its own, switching a module on
+  # removed its card from under the pointer, and a module that had just been
+  # installed was listed only on a tab nobody opens first.
+  #
+  # Both the tab and the filter of the Installed tab live in the URL
+  # (`?tab=available`, `?show=enabled`, `?show=disabled`), so a reload, the Back
+  # button and a link keep them. `?module=<key>` marks one card: the redirect
+  # from a disabled module's page asks for `?show=disabled&module=<key>`.
+  @shows ~w(all enabled disabled)
 
-  def mount(params, _session, socket) do
-    if connected?(socket), do: Events.subscribe_to_modules()
-
-    project_title = Settings.get_project_title()
-    module_configs = load_all_module_configs()
-
-    scope = socket.assigns[:phoenix_kit_current_scope]
-    accessible = if scope, do: Scope.accessible_modules(scope), else: MapSet.new()
-
-    external_modules = load_external_modules(module_configs)
-    dep_warnings = ModuleRegistry.dependency_warnings()
+  def mount(_params, _session, socket) do
     not_installed = ModuleRegistry.not_installed_packages()
     # Read AFTER the list: `not_installed_packages/0` is what triggers the fetch.
     catalog_status = PhoenixKit.KnownPackages.status()
@@ -54,19 +51,42 @@ defmodule PhoenixKitWeb.Live.Modules do
     socket =
       socket
       |> assign(:page_title, "Modules")
-      |> assign(:project_title, project_title)
-      |> assign(:accessible_modules, accessible)
-      |> assign(:module_configs, module_configs)
-      |> assign(:external_modules, external_modules)
-      |> assign(:dep_warnings, dep_warnings)
+      |> assign(:project_title, Settings.get_project_title())
       |> assign(:not_installed_packages, not_installed)
       |> assign(:catalog_status, catalog_status)
       |> assign(:hex_browse_url, PhoenixKit.KnownPackages.browse_url())
-      |> assign(:modules_tab, if(params["tab"] in @tabs, do: params["tab"], else: "active"))
-      |> assign_api_modules()
-      |> refresh_tab_counts()
+      |> assign(:modules_tab, "installed")
+      |> assign(:modules_show, "all")
+      |> assign(:highlight_key, nil)
+      |> assign(:kept_keys, MapSet.new())
+      |> assign_modules()
 
     {:ok, socket}
+  end
+
+  @doc """
+  Reloads what the page shows about the installed modules.
+
+  The admin `on_mount` hook calls it when a module is switched on or off
+  anywhere, in this page or in someone else's, and when the viewer's rights
+  change. That hook halts the `{:module_enabled, key}` and
+  `{:module_disabled, key}` messages, so a `handle_info/2` clause for them is
+  never reached in an admin page: this callback is the way to hear of a switch.
+  """
+  def phoenix_kit_scope_changed(socket), do: assign_modules(socket)
+
+  defp assign_modules(socket) do
+    module_configs = load_all_module_configs()
+    scope = socket.assigns[:phoenix_kit_current_scope]
+    accessible = if scope, do: Scope.accessible_modules(scope), else: MapSet.new()
+
+    socket
+    |> assign(:accessible_modules, accessible)
+    |> assign(:module_configs, module_configs)
+    |> assign(:external_modules, load_external_modules(module_configs))
+    |> assign(:dep_warnings, ModuleRegistry.dependency_warnings())
+    |> assign_api_modules()
+    |> refresh_tab_counts()
   end
 
   # Module key -> the state of its API, for the modules that declare API tools:
@@ -133,12 +153,47 @@ defmodule PhoenixKitWeb.Live.Modules do
       )
 
   # ============================================================================
-  # Tab Switching
+  # Tab and filter (URL)
   # ============================================================================
 
-  def handle_event("switch_modules_tab", %{"tab" => tab}, socket) do
-    {:noreply, assign(socket, :modules_tab, tab)}
+  def handle_params(params, _uri, socket) do
+    {tab, show} = view_from_params(params)
+
+    socket =
+      socket
+      |> assign(:modules_tab, tab)
+      |> assign(:modules_show, show)
+      |> assign(:highlight_key, highlight_from_params(params))
+      # A new view starts clean: the cards kept in place after a switch (see
+      # `keep_in_view/2`) go back to where the filter puts them.
+      |> assign(:kept_keys, MapSet.new())
+
+    {:noreply, socket}
   end
+
+  # `tab=active`, `tab=disabled` and `tab=not_installed` are the three tabs the
+  # page had before. Module packages and bookmarks still link to them.
+  defp view_from_params(%{"tab" => "available"}), do: {"available", "all"}
+  defp view_from_params(%{"tab" => "not_installed"}), do: {"available", "all"}
+  defp view_from_params(%{"tab" => "active"}), do: {"installed", "enabled"}
+  defp view_from_params(%{"tab" => "disabled"}), do: {"installed", "disabled"}
+  defp view_from_params(%{"show" => show}) when show in @shows, do: {"installed", show}
+  defp view_from_params(_params), do: {"installed", "all"}
+
+  defp highlight_from_params(%{"module" => key}) when is_binary(key) and key != "", do: key
+  defp highlight_from_params(_params), do: nil
+
+  @doc """
+  The canonical path of a tab of the Modules page, and of a filter of its
+  Installed tab. The default view (Installed, all) carries no query.
+  """
+  def modules_path(tab, show \\ "all")
+  def modules_path("available", _show), do: "/admin/modules?tab=available"
+
+  def modules_path("installed", show) when show in ["enabled", "disabled"],
+    do: "/admin/modules?show=" <> show
+
+  def modules_path(_tab, _show), do: "/admin/modules"
 
   # ============================================================================
   # Toggle Events
@@ -153,29 +208,10 @@ defmodule PhoenixKitWeb.Live.Modules do
   end
 
   # ============================================================================
-  # PubSub Handlers
+  # Messages
   # ============================================================================
 
-  def handle_info({:module_enabled, module_key}, socket) do
-    socket =
-      socket
-      |> reload_module_config(module_key)
-      |> assign(:dep_warnings, ModuleRegistry.dependency_warnings())
-      |> refresh_tab_counts()
-
-    {:noreply, socket}
-  end
-
-  def handle_info({:module_disabled, module_key}, socket) do
-    socket =
-      socket
-      |> reload_module_config(module_key)
-      |> assign(:dep_warnings, ModuleRegistry.dependency_warnings())
-      |> refresh_tab_counts()
-
-    {:noreply, socket}
-  end
-
+  # A module switched elsewhere arrives through `phoenix_kit_scope_changed/1`.
   def handle_info(_msg, socket), do: {:noreply, socket}
 
   # ============================================================================
@@ -306,10 +342,28 @@ defmodule PhoenixKitWeb.Live.Modules do
     end
   end
 
-  @doc "Whether a module's enabled state belongs on the given Modules-page tab."
-  def modules_tab_match?("active", enabled?), do: enabled? == true
-  def modules_tab_match?("disabled", enabled?), do: enabled? != true
-  def modules_tab_match?(_tab, _enabled?), do: false
+  @doc """
+  Whether a module's card is listed under the given filter of the Installed tab.
+
+  `kept?` is true for a module switched on or off in the view being shown. Its
+  card stays where it is, with its new state, until the filter or the tab
+  changes: the person who has just enabled a module reaches for Configure next,
+  and a card that left the list at that moment read as a module that vanished.
+  """
+  def module_shown?("all", _enabled?, _kept?), do: true
+  def module_shown?(_show, _enabled?, true), do: true
+  def module_shown?("enabled", enabled?, _kept?), do: enabled? == true
+  def module_shown?("disabled", enabled?, _kept?), do: enabled? != true
+  def module_shown?(_show, _enabled?, _kept?), do: false
+
+  @doc "The filter chips of the Installed tab: id, label and count, in display order."
+  def show_chips(counts) do
+    [
+      %{id: "all", label: gettext("All"), count: counts.installed},
+      %{id: "enabled", label: gettext("Enabled"), count: counts.enabled},
+      %{id: "disabled", label: gettext("Disabled"), count: counts.disabled}
+    ]
+  end
 
   def format_timestamp(nil), do: "Never"
 
@@ -416,6 +470,7 @@ defmodule PhoenixKitWeb.Live.Modules do
             |> assign(:external_modules, load_external_modules(configs))
             |> assign_api_modules()
             |> refresh_tab_counts()
+            |> keep_in_view(key)
             |> put_flash(
               :info,
               if(new_enabled,
@@ -478,6 +533,7 @@ defmodule PhoenixKitWeb.Live.Modules do
              |> assign(:external_modules, load_external_modules(configs))
              |> assign_api_modules()
              |> refresh_tab_counts()
+             |> keep_in_view("legal")
              |> put_flash(:info, label)}
 
           {:error, _} ->
@@ -529,26 +585,18 @@ defmodule PhoenixKitWeb.Live.Modules do
     end)
   end
 
-  defp reload_module_config(socket, key) do
-    mod = ModuleRegistry.get_by_key(key)
-
-    if mod && Code.ensure_loaded?(mod) && function_exported?(mod, :get_config, 0) do
-      config = mod.get_config()
-      configs = Map.put(socket.assigns.module_configs, key, config)
-
-      socket
-      |> assign(:module_configs, configs)
-      |> assign(:external_modules, load_external_modules(configs))
-      |> assign_api_modules()
-    else
-      socket
-    end
+  # The card of a module this viewer has just switched stays listed under the
+  # current filter (`module_shown?/3`). Only the viewer's own switch keeps a
+  # card: a change made by someone else follows the filter at once.
+  defp keep_in_view(socket, key) do
+    assign(socket, :kept_keys, MapSet.put(socket.assigns.kept_keys, key))
   end
 
-  # Recomputes the Active/Disabled/Not Installed tab badge counts from the
-  # current `module_configs`/`external_modules`/`not_installed_packages`
-  # assigns. Must be called after anything that changes those assigns, or the
-  # counts drift from what the tabs actually show.
+  # Recomputes the counts shown on the tabs (Installed, Available) and on the
+  # filter chips (All, Enabled, Disabled) from the current
+  # `module_configs`/`external_modules`/`not_installed_packages` assigns. Must
+  # be called after anything that changes those assigns, or the counts drift
+  # from what the page actually shows.
   defp refresh_tab_counts(socket) do
     %{
       accessible_modules: accessible,
@@ -558,18 +606,19 @@ defmodule PhoenixKitWeb.Live.Modules do
     } = socket.assigns
 
     internal_accessible = Enum.filter(@internal_module_keys, &(&1 in accessible))
-    active_internal = Enum.count(internal_accessible, &module_enabled?(configs[&1] || %{}))
+    enabled_internal = Enum.count(internal_accessible, &module_enabled?(configs[&1] || %{}))
 
     external_accessible = Enum.filter(external, &(&1.key in accessible))
-    active_external = Enum.count(external_accessible, & &1.enabled)
+    enabled_external = Enum.count(external_accessible, & &1.enabled)
 
-    active = active_internal + active_external
-    disabled = length(internal_accessible) + length(external_accessible) - active
+    installed = length(internal_accessible) + length(external_accessible)
+    enabled = enabled_internal + enabled_external
 
     assign(socket, :modules_tab_counts, %{
-      active: active,
-      disabled: disabled,
-      not_installed: length(not_installed)
+      installed: installed,
+      enabled: enabled,
+      disabled: installed - enabled,
+      available: length(not_installed)
     })
   end
 

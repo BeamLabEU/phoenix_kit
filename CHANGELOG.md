@@ -1,3 +1,24 @@
+## Unreleased
+
+### Changed
+
+- **Modules page: two tabs.** Installed lists every installed module in one grid, on or
+  off; Available lists the packages that are not installed. The Active and Disabled tabs
+  are now a filter of the Installed tab (All, Enabled, Disabled). A module switched under
+  a filter keeps its card in place until the filter changes, so enabling a module no
+  longer removes its card and its Configure button. A newly installed module is on the
+  page's first view. The tab and the filter are in the URL (`?tab=available`,
+  `?show=enabled`, `?show=disabled`); the old `?tab=active`, `?tab=disabled` and
+  `?tab=not_installed` links still open the matching view.
+- **A disabled module's page** redirects to the disabled modules with that module's card
+  marked and its switch focused (`?show=disabled&module=<key>`).
+
+### Fixed
+
+- **Modules page** follows a module switched on or off in another session. The admin
+  hook consumed the message before the page's own handler, so the page kept the old
+  state until a reload.
+
 ## 3.12.0 - 2026-12-12
 
 Run `mix phoenix_kit.update` for V239, which records when a session was last used.
