@@ -281,6 +281,32 @@ defmodule PhoenixKitWeb.Live.Users.PermissionsMatrix do
 
   # --- Template Components ---
 
+  attr :label, :string, required: true
+  attr :roles, :list, required: true
+  attr :tone, :string, default: "primary", values: ~w(primary warning)
+
+  # The heading of a group of rows, one cell across the whole table. The cell is as wide
+  # as the table, so pinning the cell itself does nothing: the label inside it is what
+  # stays at the left edge while the role columns scroll sideways (a phone, many roles).
+  # `left-3` is the cell's own padding at this table size, so the label does not move
+  # when the pinning starts.
+  defp section_row(assigns) do
+    ~H"""
+    <tr class={section_tone_class(@tone)} data-section-row>
+      <td
+        colspan={length(@roles) + 1}
+        class={["font-semibold text-xs uppercase tracking-wide py-2", section_tone_class(@tone)]}
+      >
+        <span class="sticky left-3 inline-block">{@label}</span>
+      </td>
+    </tr>
+    """
+  end
+
+  # On the row and on the cell, as before this was a component: the two tints add up.
+  defp section_tone_class("warning"), do: "bg-warning/10 text-warning"
+  defp section_tone_class("primary"), do: "bg-primary/10 text-primary"
+
   attr :key, :string, required: true
   attr :label, :string, required: true
   attr :sub, :boolean, default: false

@@ -82,6 +82,32 @@ defmodule PhoenixKit.Integration.Users.PermissionsMatrixPhoneTest do
     assert "z-[1]" in classes(body_cell)
   end
 
+  test "a section heading keeps its label at the left edge while the columns scroll", %{
+    conn: conn
+  } do
+    {:ok, view, _html} = live(conn, Routes.path("/admin/users/permissions"))
+    doc = view |> render() |> Floki.parse_document!()
+
+    rows = Floki.find(doc, "table tbody tr[data-section-row]")
+    # Full Access, Core Sections, Integrations, Feature Modules (Custom only with host keys)
+    assert length(rows) >= 4
+
+    for row <- rows do
+      # One cell across the whole table: pinning the cell does nothing, so the label is
+      # what is pinned, at the cell's own padding.
+      [cell] = Floki.find(row, "td")
+      refute "sticky" in classes(cell)
+
+      [label] = Floki.find(cell, "span")
+      assert "sticky" in classes(label)
+      assert "left-3" in classes(label)
+      assert "inline-block" in classes(label)
+      assert Floki.text(label) != ""
+    end
+
+    assert rows |> hd() |> Floki.text() =~ "Full Access"
+  end
+
   test "an editable toggle is at least 44px square on small screens", %{conn: conn} do
     {:ok, view, _html} = live(conn, Routes.path("/admin/users/permissions"))
     doc = view |> render() |> Floki.parse_document!()

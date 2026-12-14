@@ -44,14 +44,7 @@
                  that makes a role Owner-equivalent and stays complete as new
                  modules are added. Only Owner or an existing holder can grant it
                  (the toggle authorizes against the editor's own held keys). --%>
-          <tr class="bg-warning/10">
-            <td
-              colspan={length(@roles) + 1}
-              class="sticky left-0 bg-warning/10 font-semibold text-xs uppercase tracking-wide text-warning py-2"
-            >
-              {gettext("Full Access")}
-            </td>
-          </tr>
+          <.section_row label={gettext("Full Access")} roles={@roles} tone="warning" />
           <.permission_row
             :for={key <- @superadmin_keys}
             key={key}
@@ -62,14 +55,7 @@
           />
 
           <%!-- Core Sections Header --%>
-          <tr class="bg-primary/10">
-            <td
-              colspan={length(@roles) + 1}
-              class="sticky left-0 bg-primary/10 font-semibold text-xs uppercase tracking-wide text-primary py-2"
-            >
-              {gettext("Core Sections")}
-            </td>
-          </tr>
+          <.section_row label={gettext("Core Sections")} roles={@roles} />
           <%= for key <- @core_keys do %>
             <.permission_row
               key={key}
@@ -91,14 +77,7 @@
           <% end %>
 
           <%!-- Integrations Header (two independent keys: personal + system) --%>
-          <tr class="bg-primary/10">
-            <td
-              colspan={length(@roles) + 1}
-              class="sticky left-0 bg-primary/10 font-semibold text-xs uppercase tracking-wide text-primary py-2"
-            >
-              {gettext("Integrations")}
-            </td>
-          </tr>
+          <.section_row label={gettext("Integrations")} roles={@roles} />
           <.permission_row
             :for={key <- @integration_keys}
             key={key}
@@ -109,14 +88,7 @@
           />
 
           <%!-- Feature Modules Header --%>
-          <tr class="bg-primary/10">
-            <td
-              colspan={length(@roles) + 1}
-              class="sticky left-0 bg-primary/10 font-semibold text-xs uppercase tracking-wide text-primary py-2"
-            >
-              {gettext("Feature Modules")}
-            </td>
-          </tr>
+          <.section_row label={gettext("Feature Modules")} roles={@roles} />
           <%= for key <- @feature_keys do %>
             <.permission_row
               key={key}
@@ -140,14 +112,7 @@
           <% end %>
           <%!-- Custom (permission keys registered by parent app) --%>
           <%= if length(@custom_keys) > 0 do %>
-            <tr class="bg-primary/10">
-              <td
-                colspan={length(@roles) + 1}
-                class="sticky left-0 bg-primary/10 font-semibold text-xs uppercase tracking-wide text-primary py-2"
-              >
-                {gettext("Custom")}
-              </td>
-            </tr>
+            <.section_row label={gettext("Custom")} roles={@roles} />
             <.permission_row
               :for={key <- @custom_keys}
               key={key}
