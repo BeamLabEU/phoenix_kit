@@ -2,12 +2,14 @@ defmodule PhoenixKit.Integrations.KeyRotation do
   @moduledoc """
   Re-encrypts every stored integration connection, every restricted
   `PhoenixKit.Settings` value (`oauth_*_client_secret`, `aws_*` — see
-  `PhoenixKit.Settings.restricted_setting_keys/0`) and every storage
-  bucket's `secret_access_key` under a new encryption secret. All three are
-  encrypted by `PhoenixKit.Integrations.Encryption` under the SAME resolved
-  key, so they must rotate together — a rotation that swept only the
-  integrations rows would silently strand the restricted settings and the
-  bucket keys under the old key.
+  `PhoenixKit.Settings.restricted_setting_keys/0`), every storage
+  bucket's `secret_access_key` and the private key of every PhoenixKit
+  Console link (`PhoenixKit.ConsoleAgent.Link`) under a new encryption
+  secret. All four are encrypted by `PhoenixKit.Integrations.Encryption`
+  under the SAME resolved key, so they must rotate together — a rotation
+  that swept only the integrations rows would silently strand the
+  restricted settings, the bucket keys and the console links under the
+  old key.
 
   Needed any time the secret backing `PhoenixKit.Integrations.Encryption`
   changes:
@@ -284,6 +286,24 @@ defmodule PhoenixKit.Integrations.KeyRotation do
     from(b in rotate_buckets_query(), lock: "FOR NO KEY UPDATE")
   end
 
+  # The fourth source: the private keys of the site's PhoenixKit Console links (V240,
+  # `PhoenixKit.ConsoleAgent`), encrypted with `Encryption.encrypt_value/1` like a bucket's
+  # secret. Without it a rotation would leave every link unreadable on the next restart:
+  # the site would stop checking in and show "the encryption key changed".
+  @doc false
+  @spec rotate_console_links_query() :: Ecto.Query.t()
+  def rotate_console_links_query do
+    from(l in PhoenixKit.ConsoleAgent.Link,
+      where: not is_nil(l.private_key) and l.private_key != ""
+    )
+  end
+
+  @doc false
+  @spec locked_console_links_query() :: Ecto.Query.t()
+  def locked_console_links_query do
+    from(l in rotate_console_links_query(), lock: "FOR UPDATE")
+  end
+
   # ---------------------------------------------------------------------------
   # Private
   # ---------------------------------------------------------------------------
@@ -296,7 +316,10 @@ defmodule PhoenixKit.Integrations.KeyRotation do
   # operator needs to reason about.
   defp do_rotate(_new_secret, true = _dry_run) do
     repo = PhoenixKit.RepoHelper.repo()
-    rows = repo.all(rotate_rows_query()) ++ repo.all(rotate_buckets_query())
+
+    rows =
+      repo.all(rotate_rows_query()) ++
+        repo.all(rotate_buckets_query()) ++ repo.all(rotate_console_links_query())
 
     case decrypt_all(rows) do
       {:error, uuid, reason} ->
@@ -311,7 +334,9 @@ defmodule PhoenixKit.Integrations.KeyRotation do
     repo = PhoenixKit.RepoHelper.repo()
 
     repo.transaction(fn ->
-      rows = repo.all(locked_rows_query()) ++ repo.all(locked_buckets_query())
+      rows =
+        repo.all(locked_rows_query()) ++
+          repo.all(locked_buckets_query()) ++ repo.all(locked_console_links_query())
 
       case decrypt_all(rows) do
         {:error, uuid, reason} ->
@@ -349,6 +374,7 @@ defmodule PhoenixKit.Integrations.KeyRotation do
 
   defp has_sensitive_field?({:value, _setting, decrypted}), do: present?(decrypted)
   defp has_sensitive_field?({:bucket, _bucket, decrypted}), do: present?(decrypted)
+  defp has_sensitive_field?({:console_link, _link, decrypted}), do: present?(decrypted)
 
   defp present?(value), do: is_binary(value) and value != ""
 
@@ -387,6 +413,14 @@ defmodule PhoenixKit.Integrations.KeyRotation do
     |> repo.update!(log: false)
   end
 
+  defp rotate_row({:console_link, link, decrypted}, new_secret, repo) do
+    new_value = Encryption.encrypt_value_with_secret(decrypted, new_secret)
+
+    link
+    |> Ecto.Changeset.change(private_key: new_value)
+    |> repo.update!(log: false)
+  end
+
   defp normalize_result({:ok, count}), do: {:ok, %{rotated: count, dry_run: false}}
   defp normalize_result({:error, {:decrypt_failed, _uuid, _reason}} = error), do: error
 
@@ -409,6 +443,13 @@ defmodule PhoenixKit.Integrations.KeyRotation do
   defp decrypt_row(%Bucket{} = bucket) do
     case Encryption.decrypt_value(bucket.secret_access_key) do
       {:ok, decrypted} -> {:ok, {:bucket, bucket, decrypted}}
+      {:error, _reason} -> {:error, :decrypt_failed_under_current_key}
+    end
+  end
+
+  defp decrypt_row(%PhoenixKit.ConsoleAgent.Link{} = link) do
+    case Encryption.decrypt_value(link.private_key) do
+      {:ok, decrypted} -> {:ok, {:console_link, link, decrypted}}
       {:error, _reason} -> {:error, :decrypt_failed_under_current_key}
     end
   end

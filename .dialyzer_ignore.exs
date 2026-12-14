@@ -33,11 +33,11 @@
   {"lib/mix/tasks/phoenix_kit.consolidate_wrappers.ex", :unknown_function},
   {"lib/mix/tasks/phoenix_kit.repair.ex", :unknown_function},
   {"lib/mix/tasks/phoenix_kit.integrations.rotate_key.ex", :unknown_function},
-  # The console tasks and the patch ledger run only under Mix (Mix.shell/0, Mix.raise/1,
+  # The CLI tasks and the patch ledger run only under Mix (Mix.shell/0, Mix.raise/1,
   # Mix.Task.run/2), like the install and update tasks above.
   {"lib/mix/tasks/phoenix_kit.settings.ex", :unknown_function},
   {"lib/mix/tasks/phoenix_kit.modules.ex", :unknown_function},
-  {"lib/phoenix_kit/console/boot.ex", :unknown_function},
+  {"lib/phoenix_kit/cli/boot.ex", :unknown_function},
   {"lib/phoenix_kit/install/install_defaults.ex", :unknown_function},
   {"lib/phoenix_kit/install/oban_config.ex", :unknown_function},
   {"lib/phoenix_kit/install/patch_ledger.ex", :unknown_function},

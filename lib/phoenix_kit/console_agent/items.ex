@@ -1,0 +1,623 @@
+defmodule PhoenixKit.ConsoleAgent.Items do
+  @moduledoc """
+  What a site shares with a console beyond the heartbeat: **items**, declared by core and by
+  modules, each switched on per link by a site admin. Everything is off by default.
+
+  ## Declaring
+
+  Core declares its own (`PhoenixKit.ConsoleAgent.CoreItems`); a module declares its own
+  with an optional `console_items/0` function in its `PhoenixKit.Module` (found with
+  `function_exported?/3`, so a module can define it and still support older cores), returning
+  maps:
+
+      %{
+        key: "web_analytics.visitors",    # "<module key>.<name>", unique
+        kind: :stat,                      # see below
+        title: "Visitors today",
+        description: "Unique visitors since midnight",   # optional
+        every: :check_in,                 # :check_in | :hourly | :daily
+        sensitivity: :ops,                # :ops (operations) | :business
+        personal_data: false,             # true warns on the switch
+        collect: {MyModule.Console, :visitors},
+        unit: "visitors", measure: :gauge # :stat only; measure :gauge | :counter
+      }
+
+  The console renders **kinds**, never module code, so a custom module needs no change on
+  any console. Kinds and what `collect` returns:
+
+    * `:stat` — a number, or `%{value: n, attention: a}`
+    * `:status` — `{state, text}` or `%{state: s, text: t}`, state `:ok | :warning | :error`
+    * `:key_values` — a list of `{label, value}` (or a map)
+    * `:series` — `%{points: [{unix_or_date, number}], window: "7d"}`; the console replaces
+      the whole window each time
+    * `:table` — `%{columns: ["Page", "Views"], rows: [["/", 12], …]}`, at most 50 rows
+    * `:report` — not collected at all: a report the console asks for while someone looks at
+      it (over the live socket), with parameters such as a period. It declares
+      `query: {Mod, :fun}` (called with the console's params map, answering a JSON-able
+      map) instead of `collect`, and a `renderer: "module.name"` the console draws it with
+      (`answer/3`). A console without that renderer says so; the answer is the site's to
+      give or refuse like any item: off until switched on.
+
+  Any item may add `attention: :ok | :warning | :error`; a collector that fails or takes
+  longer than its time sends `attention: error` for that item, never failing the check-in.
+  The time is 3 s, or the item's `timeout:` in milliseconds (at most 15 s) for a collector
+  known to be slow (best on an `hourly` or `daily` item). An `hourly` or `daily` item is
+  also sent on the first check-in after the site starts, since a restart is usually a
+  deploy, when versions and migrations change.
+
+  ## On the wire
+
+  A check-in carries `items` (only the enabled ones that are due), `manifest_hash`, and the
+  full `manifest` (key, kind, title, unit, sensitivity, personal data, source) whenever the
+  console hasn't acknowledged that hash yet. An item switched off is sent once as a
+  tombstone (`%{"tombstone" => true}`): the console drops its data.
+
+  Turning items on or off never needs the console: the site decides.
+  """
+
+  alias PhoenixKit.ConsoleAgent
+  alias PhoenixKit.ConsoleAgent.{CoreItems, Crypto, Link}
+  alias PhoenixKit.ModuleRegistry
+
+  require Logger
+
+  @kinds [:stat, :status, :key_values, :series, :table, :report]
+  @every %{check_in: 0, hourly: 3_600, daily: 86_400}
+  @timeout 3_000
+  @max_timeout 15_000
+  @max_rows 50
+  @max_points 400
+  @report_timeout 15_000
+  @max_answer_bytes 200 * 1024
+
+  @type item :: %{
+          key: String.t(),
+          kind: atom(),
+          title: String.t(),
+          description: String.t() | nil,
+          every: atom(),
+          sensitivity: :ops | :business,
+          personal_data: boolean(),
+          collect: {module(), atom()},
+          unit: String.t() | nil,
+          measure: atom() | nil,
+          source: String.t()
+        }
+
+  @doc "The kinds a site may declare."
+  @spec kinds() :: [atom()]
+  def kinds, do: @kinds
+
+  @doc "Every item this site can share: core's, then each enabled module's."
+  @spec declared() :: [item()]
+  def declared do
+    core = CoreItems.items() |> Enum.flat_map(&normalize(&1, "core"))
+
+    modules =
+      ModuleRegistry.enabled_modules()
+      |> Enum.flat_map(&module_items/1)
+
+    Enum.uniq_by(core ++ modules, & &1.key)
+  rescue
+    e ->
+      Logger.warning("ConsoleAgent.Items: declaring failed: #{inspect(e.__struct__)}")
+      []
+  end
+
+  # One module's items; a module that raises, or has no usable key, declares nothing (the
+  # others and core are unaffected).
+  defp module_items(mod) do
+    with true <- function_exported?(mod, :console_items, 0),
+         source when is_binary(source) and source != "" <- safe_key(mod) do
+      mod.console_items()
+      |> List.wrap()
+      |> Enum.flat_map(&normalize(&1, source))
+      |> Enum.filter(&String.starts_with?(&1.key, source <> "."))
+    else
+      _ -> []
+    end
+  rescue
+    e ->
+      Logger.warning(
+        "ConsoleAgent.Items: #{inspect(mod)} failed declaring its items: #{inspect(e.__struct__)}"
+      )
+
+      []
+  end
+
+  defp safe_key(mod) do
+    mod.module_key()
+  rescue
+    _ -> "unknown"
+  end
+
+  @doc false
+  def normalize(%{key: key, kind: :report, title: title, query: {m, f}} = item, source)
+      when is_binary(key) and is_binary(title) and is_atom(m) and is_atom(f) do
+    [
+      %{
+        key: key,
+        kind: :report,
+        title: title,
+        description: Map.get(item, :description),
+        every: :check_in,
+        sensitivity: if(Map.get(item, :sensitivity) == :business, do: :business, else: :ops),
+        personal_data: Map.get(item, :personal_data) == true,
+        collect: nil,
+        query: {m, f},
+        renderer: if(is_binary(Map.get(item, :renderer)), do: item.renderer),
+        unit: nil,
+        measure: :gauge,
+        timeout: report_timeout(Map.get(item, :timeout)),
+        source: source
+      }
+    ]
+  end
+
+  def normalize(%{key: key, kind: kind, title: title, collect: {m, f}} = item, source)
+      when is_binary(key) and kind in @kinds and kind != :report and is_binary(title) and
+             is_atom(m) and
+             is_atom(f) do
+    every = if Map.get(item, :every) in Map.keys(@every), do: item.every, else: :check_in
+
+    [
+      %{
+        key: key,
+        kind: kind,
+        title: title,
+        description: Map.get(item, :description),
+        every: every,
+        sensitivity: if(Map.get(item, :sensitivity) == :business, do: :business, else: :ops),
+        personal_data: Map.get(item, :personal_data) == true,
+        collect: {m, f},
+        unit: Map.get(item, :unit),
+        measure: if(Map.get(item, :measure) == :counter, do: :counter, else: :gauge),
+        timeout: timeout(Map.get(item, :timeout)),
+        source: source
+      }
+    ]
+  end
+
+  def normalize(other, source) do
+    key = if is_map(other), do: Map.get(other, :key)
+
+    Logger.warning(
+      "ConsoleAgent.Items: #{source} declares an item that isn't valid: #{inspect(key)}"
+    )
+
+    []
+  end
+
+  @doc "The keys switched on for `link`."
+  @spec enabled_keys(Link.t()) :: [String.t()]
+  def enabled_keys(%Link{settings: settings}) do
+    for {key, true} <- Map.get(settings || %{}, "items", %{}), do: key
+  end
+
+  @doc "Whether `key` is switched on for `link`."
+  @spec enabled?(Link.t(), String.t()) :: boolean()
+  def enabled?(%Link{} = link, key), do: key in enabled_keys(link)
+
+  @doc """
+  Switches an item on or off for a link. Only declared keys can be switched on; switching
+  off works for any key (a module that went away).
+
+  Switching off queues a tombstone (`settings["off"]`) that stays until a check-in carrying
+  it is acknowledged, so a lost reply doesn't lose it. Switching on forgets when the item was
+  last sent, so the next check-in sends it whatever its `every`.
+  """
+  @spec set_enabled(Link.t(), String.t(), boolean()) :: {:ok, Link.t()} | {:error, term()}
+  def set_enabled(%Link{uuid: uuid}, key, on?) when is_binary(key) and is_boolean(on?) do
+    if on? and key not in Enum.map(declared(), & &1.key) do
+      {:error, :unknown_item}
+    else
+      update_settings(uuid, fn settings ->
+        items = Map.get(settings, "items", %{})
+        off = Map.get(settings, "off", [])
+
+        if on? do
+          settings
+          |> Map.put("items", Map.put(items, key, true))
+          |> Map.put("off", List.delete(off, key))
+          |> Map.update("sent", %{}, &Map.delete(&1, key))
+        else
+          settings
+          |> Map.put("items", Map.delete(items, key))
+          |> Map.put("off", Enum.uniq([key | off]))
+        end
+      end)
+    end
+  end
+
+  # Read-modify-write of the settings map under a row lock, so two toggles at once don't
+  # lose one another and a check-in's bookkeeping doesn't undo a toggle.
+  @doc false
+  def update_settings(uuid, fun) do
+    repo = ConsoleAgent.repo()
+
+    repo.transaction(fn ->
+      import Ecto.Query
+
+      link = repo.one!(from(l in Link, where: l.uuid == ^uuid, lock: "FOR UPDATE"))
+      settings = fun.(link.settings || %{})
+
+      case link |> Ecto.Changeset.change(settings: settings) |> repo.update() do
+        {:ok, link} -> link
+        {:error, reason} -> repo.rollback(reason)
+      end
+    end)
+  end
+
+  @doc """
+  The `items` map a check-in of `link` carries: enabled items that are due, collected
+  concurrently, plus a tombstone for each item sent before and switched off since.
+  `force: true` collects every enabled item (the preview).
+  """
+  @spec collect_for(Link.t(), keyword()) :: map()
+  def collect_for(%Link{} = link, opts \\ []) do
+    declared = Map.new(declared(), &{&1.key, &1})
+    enabled = enabled_keys(link)
+    sent = Map.get(link.settings || %{}, "sent", %{})
+    now = System.system_time(:second)
+    force? = Keyword.get(opts, :force, false)
+
+    due =
+      for key <- enabled,
+          item = declared[key],
+          item != nil,
+          item.kind != :report,
+          force? or due?(item, sent[key], now),
+          do: item
+
+    collected = due |> collect_all() |> Map.new()
+
+    off = Map.get(link.settings || %{}, "off", [])
+
+    # Off, or no longer declared (its module was switched off or removed): the console
+    # deletes what it holds. A switch left on resumes if the module comes back.
+    tombstones =
+      for key <- Enum.uniq(Map.keys(sent) ++ off),
+          key not in enabled or not Map.has_key?(declared, key),
+          into: %{} do
+        {key, %{"tombstone" => true}}
+      end
+
+    Map.merge(tombstones, collected)
+  end
+
+  # An item last sent before this node started is due again: a restart is usually a deploy,
+  # which is when versions and migrations change.
+  defp due?(%{every: every}, last, now) when is_integer(last),
+    do: last < started_at() or now - last >= Map.fetch!(@every, every) - 5
+
+  defp due?(_item, _last, _now), do: true
+
+  @doc false
+  # When this node started, in Unix seconds. Worked out once and kept: computed afresh, the
+  # two clocks it reads can round a second apart, and an item sent just after start would
+  # then look older than the start and be sent again.
+  def started_at do
+    case :persistent_term.get({__MODULE__, :started_at}, nil) do
+      nil ->
+        {uptime_ms, _} = :erlang.statistics(:wall_clock)
+        at = System.system_time(:second) - div(uptime_ms, 1000)
+        :persistent_term.put({__MODULE__, :started_at}, at)
+        at
+
+      at ->
+        at
+    end
+  end
+
+  defp timeout(ms) when is_integer(ms) and ms > 0, do: min(ms, @max_timeout)
+  defp timeout(_), do: @timeout
+
+  @doc false
+  # Collects `items` concurrently, each given its own time from the start (`timeout`
+  # overrides every item's, for tests): `[{key, encoded}]`. Reports are never collected.
+  def collect_all(items, timeout \\ nil)
+
+  def collect_all([], _timeout), do: []
+
+  def collect_all(items, timeout) do
+    started = System.monotonic_time(:millisecond)
+
+    items
+    |> Enum.reject(&(&1.kind == :report))
+    # Not linked to the caller: a collector whose process is killed, or that takes a linked
+    # process down with it, fails its own item and nothing else.
+    |> Enum.map(fn item ->
+      {item, Task.Supervisor.async_nolink(task_supervisor(), fn -> run_collector(item) end)}
+    end)
+    |> Enum.map(fn {item, task} ->
+      limit = timeout || Map.get(item, :timeout, @timeout)
+      left = max(limit - (System.monotonic_time(:millisecond) - started), 0)
+
+      result =
+        case Task.yield(task, left) || Task.shutdown(task, :brutal_kill) do
+          {:ok, value} -> value
+          {:exit, _} -> {:error, "crashed"}
+          nil -> {:error, "timeout"}
+        end
+
+      {item.key, safe_encode(item, result)}
+    end)
+  end
+
+  defp task_supervisor do
+    if Process.whereis(PhoenixKit.TaskSupervisor),
+      do: PhoenixKit.TaskSupervisor,
+      else: start_fallback_supervisor()
+  end
+
+  # Tests and tasks that run without PhoenixKit's supervision tree.
+  defp start_fallback_supervisor do
+    case Task.Supervisor.start_link(name: __MODULE__.TaskSupervisor) do
+      {:ok, pid} ->
+        Process.unlink(pid)
+        pid
+
+      {:error, {:already_started, pid}} ->
+        pid
+    end
+  end
+
+  # A collector's value that its kind can't encode is that item's error, not a crash.
+  defp safe_encode(item, result) do
+    encode(item, result)
+  rescue
+    e -> encode(item, {:error, "invalid value (#{inspect(e.__struct__)})"})
+  end
+
+  # Runs in its own process: a raise becomes an error value, not a crash of the task.
+  defp run_collector(%{collect: {m, f}}) do
+    {:ok, apply(m, f, [])}
+  rescue
+    e -> {:error, "raised " <> inspect(e.__struct__)}
+  catch
+    kind, _ -> {:error, "#{kind}"}
+  end
+
+  @doc false
+  def encode(item, {:error, reason}) do
+    %{
+      "kind" => Atom.to_string(item.kind),
+      "v" => 1,
+      "error" => String.slice(to_string(reason), 0, 120),
+      "attention" => "error",
+      "at" => System.system_time(:second)
+    }
+  end
+
+  def encode(item, {:ok, value}) do
+    case data(item.kind, value) do
+      {:ok, data, attention} ->
+        %{
+          "kind" => Atom.to_string(item.kind),
+          "v" => 1,
+          "data" => data,
+          "attention" => attention,
+          "at" => System.system_time(:second)
+        }
+
+      :error ->
+        encode(item, {:error, "invalid value"})
+    end
+  end
+
+  defp data(:stat, %{value: v} = m) when is_number(v), do: {:ok, %{"value" => v}, att(m)}
+  defp data(:stat, v) when is_number(v), do: {:ok, %{"value" => v}, "ok"}
+
+  defp data(:status, {state, text}), do: data(:status, %{state: state, text: text})
+
+  defp data(:status, %{state: state} = m) when state in [:ok, :warning, :error] do
+    {:ok, %{"state" => Atom.to_string(state), "text" => text(Map.get(m, :text))},
+     Atom.to_string(state)}
+  end
+
+  defp data(:key_values, %{pairs: pairs} = m), do: kv(pairs, att(m))
+  defp data(:key_values, pairs) when is_list(pairs) or is_map(pairs), do: kv(pairs, "ok")
+
+  defp data(:series, %{points: points} = m) when is_list(points) do
+    points =
+      points
+      |> Enum.take(-@max_points)
+      |> Enum.flat_map(fn
+        {t, v} when is_number(v) -> [[point_time(t), v]]
+        _ -> []
+      end)
+
+    {:ok,
+     %{
+       "points" => points,
+       "window" => text(Map.get(m, :window)),
+       "unit" => text(Map.get(m, :unit))
+     }, att(m)}
+  end
+
+  defp data(:table, %{columns: cols, rows: rows} = m) when is_list(cols) and is_list(rows) do
+    cols = Enum.map(cols, &text/1)
+
+    rows =
+      rows
+      |> Enum.take(@max_rows)
+      |> Enum.map(fn row -> row |> List.wrap() |> Enum.map(&cell/1) end)
+
+    {:ok, %{"columns" => cols, "rows" => rows}, att(m)}
+  end
+
+  defp data(_kind, _value), do: :error
+
+  defp kv(pairs, attention) do
+    pairs = pairs |> Enum.take(@max_rows) |> Enum.map(fn {k, v} -> [text(k), cell(v)] end)
+    {:ok, %{"pairs" => pairs}, attention}
+  rescue
+    _ -> :error
+  end
+
+  defp att(%{attention: a}) when a in [:ok, :warning, :error], do: Atom.to_string(a)
+  defp att(_), do: "ok"
+
+  defp point_time(%Date{} = d), do: Date.to_iso8601(d)
+  defp point_time(%DateTime{} = d), do: DateTime.to_unix(d)
+  defp point_time(t) when is_integer(t), do: t
+  defp point_time(t) when is_binary(t), do: text(t)
+  defp point_time(t), do: inspect(t)
+
+  defp cell(v) when is_number(v) or is_boolean(v) or is_nil(v), do: v
+  defp cell(v), do: text(v)
+
+  defp text(nil), do: nil
+  defp text(v) when is_binary(v), do: String.slice(v, 0, 300)
+  defp text(v) when is_atom(v), do: Atom.to_string(v)
+  defp text(v), do: v |> to_string() |> String.slice(0, 300)
+
+  @doc """
+  Answers the console's question to the `:report` item `key` with `params`: `{:ok, map}`,
+  or `{:error, reason}` when the item isn't a report switched on for `link` (`:not_shared`),
+  its query fails or takes longer than 15 s (`:failed`, `:timeout`), or the answer isn't
+  JSON or is larger than 200 KB (`:too_large`, `:invalid`). Params are the console's: a
+  query must treat them as untrusted input.
+  """
+  @spec answer(Link.t(), String.t(), map(), [map()] | nil) :: {:ok, map()} | {:error, atom()}
+  def answer(link, key, params, items \\ nil)
+
+  def answer(%Link{} = link, key, params, items) when is_binary(key) and is_map(params) do
+    with true <- key in enabled_keys(link),
+         %{kind: :report, query: {m, f}} = item <-
+           Enum.find(items || declared(), &(&1.key == key)) do
+      task = Task.async(fn -> safe_query(m, f, params) end)
+
+      case Task.yield(task, item.timeout) || Task.shutdown(task, :brutal_kill) do
+        {:ok, {:ok, %{} = data}} -> check_size(data)
+        {:ok, _} -> {:error, :failed}
+        nil -> {:error, :timeout}
+      end
+    else
+      _ -> {:error, :not_shared}
+    end
+  end
+
+  def answer(_link, _key, _params, _items), do: {:error, :not_shared}
+
+  defp report_timeout(ms) when is_integer(ms) and ms > 0, do: min(ms, @report_timeout)
+  defp report_timeout(_ms), do: @report_timeout
+
+  defp safe_query(m, f, params) do
+    case apply(m, f, [params]) do
+      %{} = data -> {:ok, data}
+      {:ok, %{} = data} -> {:ok, data}
+      _ -> :error
+    end
+  rescue
+    e ->
+      Logger.warning(
+        "ConsoleAgent.Items: report #{inspect(m)}.#{f} failed: #{inspect(e.__struct__)}"
+      )
+
+      :error
+  catch
+    _, _ -> :error
+  end
+
+  defp check_size(data) do
+    case Jason.encode(data) do
+      {:ok, json} when byte_size(json) <= @max_answer_bytes -> {:ok, data}
+      {:ok, _} -> {:error, :too_large}
+      _ -> {:error, :invalid}
+    end
+  end
+
+  @doc "The manifest of the items enabled on `link`: what a console needs to render them."
+  @spec manifest(Link.t()) :: [map()]
+  def manifest(%Link{} = link) do
+    enabled = enabled_keys(link)
+
+    declared()
+    |> Enum.filter(&(&1.key in enabled))
+    |> Enum.map(fn item ->
+      %{
+        "key" => item.key,
+        "kind" => Atom.to_string(item.kind),
+        "title" => item.title,
+        "description" => item.description,
+        "unit" => item.unit,
+        "measure" => Atom.to_string(item.measure),
+        "every" => Atom.to_string(item.every),
+        "sensitivity" => Atom.to_string(item.sensitivity),
+        "personal_data" => item.personal_data,
+        "source" => item.source
+      }
+      |> then(fn m -> if item[:renderer], do: Map.put(m, "renderer", item.renderer), else: m end)
+    end)
+    |> Enum.sort_by(& &1["key"])
+  end
+
+  @doc "The hash of a manifest (stable: keys sorted)."
+  @spec manifest_hash([map()]) :: String.t()
+  def manifest_hash(manifest) do
+    manifest
+    |> Enum.map(fn m -> m |> Enum.sort() end)
+    |> :erlang.term_to_binary()
+    |> Crypto.hash()
+  end
+
+  @doc """
+  Adds `items`, `manifest_hash` and (when the console lacks it) `manifest` to a check-in
+  body.
+  """
+  @spec add_to_body(map(), Link.t(), keyword()) :: map()
+  def add_to_body(body, %Link{} = link, opts \\ []) do
+    manifest = manifest(link)
+    hash = manifest_hash(manifest)
+    acked = get_in(link.settings || %{}, ["manifest_ack"])
+
+    body
+    |> Map.put("items", collect_for(link, opts))
+    |> Map.put("manifest_hash", hash)
+    |> then(fn b -> if acked == hash, do: b, else: Map.put(b, "manifest", manifest) end)
+  end
+
+  @doc """
+  After an acknowledged check-in: remembers when each item was sent (for `every`), forgets
+  tombstoned ones, and records the manifest the console acknowledged.
+  """
+  @spec after_ack(Link.t(), map(), map()) :: :ok
+  def after_ack(%Link{uuid: uuid}, body, reply) do
+    items = Map.get(body, "items", %{})
+    now = System.system_time(:second)
+
+    _ =
+      update_settings(uuid, fn settings ->
+        sent =
+          Enum.reduce(items, Map.get(settings, "sent", %{}), fn
+            {key, %{"tombstone" => true}}, acc -> Map.delete(acc, key)
+            {key, _}, acc -> Map.put(acc, key, now)
+          end)
+
+        delivered = for {key, %{"tombstone" => true}} <- items, do: key
+        off = Map.get(settings, "off", []) -- delivered
+
+        settings = settings |> Map.put("sent", sent) |> Map.put("off", off)
+
+        case reply do
+          %{"manifest_ack" => hash} when is_binary(hash) ->
+            Map.put(settings, "manifest_ack", hash)
+
+          _ ->
+            settings
+        end
+      end)
+
+    :ok
+  end
+
+  @doc """
+  Exactly what the next check-in of `link` would send beyond the heartbeat: every enabled
+  item collected now, and the manifest. For the settings page's preview.
+  """
+  @spec preview(Link.t()) :: map()
+  def preview(%Link{} = link) do
+    %{"items" => collect_for(link, force: true), "manifest" => manifest(link)}
+  end
+end

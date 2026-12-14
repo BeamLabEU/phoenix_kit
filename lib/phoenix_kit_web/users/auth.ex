@@ -2886,6 +2886,8 @@ defmodule PhoenixKitWeb.Users.Auth do
     PhoenixKitWeb.Live.Settings.ApiApprovals => "api",
     PhoenixKitWeb.Live.Approvals => "api",
     PhoenixKitWeb.Live.Settings.ApiGuide => "api",
+    # PhoenixKit Console linking: what leaves the site, so `settings.security`.
+    PhoenixKitWeb.Live.Settings.Console => "settings.security",
     # Personal per-user integrations moved to /profile/settings/integrations
     # (the :phoenix_kit_authenticated session, not this admin gate) — each
     # LiveView checks the `integrations` permission itself in mount/3 now,

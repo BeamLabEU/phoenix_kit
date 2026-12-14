@@ -1,7 +1,7 @@
 defmodule Mix.Tasks.PhoenixKit.Settings do
   @moduledoc """
-  Reads and writes PhoenixKit settings from the console, through the same validation as
-  the admin settings pages (`PhoenixKit.Console`).
+  Reads and writes PhoenixKit settings from the command line, through the same validation as
+  the admin settings pages (`PhoenixKit.CLI`).
 
       $ mix phoenix_kit.settings list
       $ mix phoenix_kit.settings get project_title
@@ -22,9 +22,9 @@ defmodule Mix.Tasks.PhoenixKit.Settings do
   It starts the host's repo (pool of two) and the few kit processes the settings need, not
   the host application: no endpoint, Oban, pollers or bots. A running node sees the change
   when its cached value expires or it restarts. In a release (no `mix`), call
-  `PhoenixKit.Console` inside the running node instead, which takes effect at once:
+  `PhoenixKit.CLI` inside the running node instead, which takes effect at once:
 
-      $ bin/my_app rpc 'PhoenixKit.Console.settings_set("project_title", "Acme") |> IO.inspect()'
+      $ bin/my_app rpc 'PhoenixKit.CLI.settings_set("project_title", "Acme") |> IO.inspect()'
 
   Each change is recorded in the settings history with source `"console"`. Exits 0 on
   success, 1 on any refusal or error.
@@ -32,8 +32,8 @@ defmodule Mix.Tasks.PhoenixKit.Settings do
 
   use Mix.Task
 
-  alias PhoenixKit.Console
-  alias PhoenixKit.Console.Boot
+  alias PhoenixKit.CLI
+  alias PhoenixKit.CLI.Boot
 
   @shortdoc "Lists, reads and writes PhoenixKit settings"
 
@@ -121,7 +121,7 @@ defmodule Mix.Tasks.PhoenixKit.Settings do
   # The work after the boot; separate so the tests run it against the sandboxed repo.
   @spec execute(tuple() | atom()) :: :ok
   def execute(:list) do
-    for %{key: key, value: value} <- Console.settings_list() do
+    for %{key: key, value: value} <- CLI.settings_list() do
       Mix.shell().info("#{key} = #{format(value)}")
     end
 
@@ -129,14 +129,14 @@ defmodule Mix.Tasks.PhoenixKit.Settings do
   end
 
   def execute({:get, key}) do
-    case Console.settings_get(key) do
+    case CLI.settings_get(key) do
       {:ok, value} -> Mix.shell().info(format(value))
       {:error, :unknown_key} -> unknown(key)
     end
   end
 
   def execute({:set, key, value}) do
-    case Console.settings_set(key, value) do
+    case CLI.settings_set(key, value) do
       {:ok, stored} ->
         Mix.shell().info("#{key} = #{format(stored)}")
 

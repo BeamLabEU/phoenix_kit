@@ -284,6 +284,11 @@ defmodule PhoenixKit.Dashboard.SettingsCatalog do
         %{label: "API guide", tab: "guide", keywords: "documentation docs"}
       ]
     },
+    admin_settings_console: %{
+      description: "Link this site to a PhoenixKit Console to see it with your other sites.",
+      keywords: "phoenixkit.eu monitoring heartbeat check-in link fleet",
+      search: [%{label: "Connect to a console"}]
+    },
     admin_settings_languages: %{
       description: "Enable and Configure Languages",
       keywords: "locale i18n translation multilingual",

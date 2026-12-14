@@ -53,7 +53,7 @@ defmodule Mix.Tasks.PhoenixKit.CreateOwner do
 
   use Mix.Task
 
-  alias PhoenixKit.Console.Boot
+  alias PhoenixKit.CLI.Boot
   alias PhoenixKit.Users.Setup
   alias PhoenixKit.Utils.Routes
 
@@ -66,7 +66,7 @@ defmodule Mix.Tasks.PhoenixKit.CreateOwner do
 
   @doc false
   # `boot` starts what `create/2` needs: by default the repo-only console
-  # boot (`PhoenixKit.Console.Boot`: the host's repo, the kit's PubSub and
+  # boot (`PhoenixKit.CLI.Boot`: the host's repo, the kit's PubSub and
   # caches), never `app.start` — that started the host's whole tree (Oban
   # queues, pollers, bots) next to the running app. Injectable for tests.
   @spec run([String.t()], (-> any())) :: :ok

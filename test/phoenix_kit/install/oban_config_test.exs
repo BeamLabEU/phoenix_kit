@@ -632,7 +632,8 @@ defmodule PhoenixKit.Install.ObanConfigTest do
              {"*/5 * * * *", PhoenixKit.API.Confirm.ExpiryWorker},
              {"40 4 * * *", PhoenixKit.API.Confirm.PruneWorker},
              {"50 4 * * *", PhoenixKit.API.OAuth.PruneWorker},
-             {"55 4 * * *", PhoenixKit.Handoff.PruneWorker}
+             {"55 4 * * *", PhoenixKit.Handoff.PruneWorker},
+             {"*/15 * * * *", PhoenixKit.ConsoleAgent.WatchdogWorker}
            ]}
         ]
       """

@@ -520,6 +520,17 @@ defmodule PhoenixKit.Dashboard.AdminTabs do
         :admin_settings,
         "api"
       ),
+      # PhoenixKit Console: link this site to a console. `settings.security`: linking
+      # decides what leaves the site.
+      admin_subtab(
+        :admin_settings_console,
+        gettext_noop("Console"),
+        "hero-signal",
+        "console",
+        922,
+        :admin_settings,
+        "settings.security"
+      ),
       # Languages: always on (it was a module with a toggle). The multi-language
       # switch lives on this page, so the page has to be reachable while it is off.
       admin_subtab(

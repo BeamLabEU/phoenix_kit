@@ -448,8 +448,8 @@ mix phoenix_kit.modules enable crawlers      # disable works the same way
 
 Only the keys the settings forms own are accepted, and secrets are never printed. The
 tasks start the repo and a few kit processes, not your application; with `MIX_ENV=prod`
-a write needs `--yes`. In a release, call `PhoenixKit.Console` through `rpc`
-(`bin/my_app rpc 'PhoenixKit.Console.module_enable("crawlers") |> IO.inspect()'`).
+a write needs `--yes`. In a release, call `PhoenixKit.CLI` through `rpc`
+(`bin/my_app rpc 'PhoenixKit.CLI.module_enable("crawlers") |> IO.inspect()'`).
 
 ## Configuration
 

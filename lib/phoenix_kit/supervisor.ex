@@ -229,6 +229,9 @@ defmodule PhoenixKit.Supervisor do
       PhoenixKit.Users.RateLimiter.Backend,
       # Task supervisor for fire-and-forget background work (e.g. stale fixer)
       {Task.Supervisor, name: PhoenixKit.TaskSupervisor},
+      # PhoenixKit Console live view: one live socket per console link (`ConsoleAgent.Live`).
+      {Registry, keys: :unique, name: PhoenixKit.ConsoleAgent.LiveRegistry},
+      {DynamicSupervisor, name: PhoenixKit.ConsoleAgent.LiveSupervisor, strategy: :one_for_one},
       # The downloads of OAuth client metadata documents (`PhoenixKit.API.OAuth.Cimd`). How many
       # run at once is the setting `api_oauth_cimd_concurrency`; `max_children` is the hard stop.
       Supervisor.child_spec(
