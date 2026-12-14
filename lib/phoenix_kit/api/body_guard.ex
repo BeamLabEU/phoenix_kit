@@ -28,8 +28,9 @@ defmodule PhoenixKit.API.BodyGuard do
   `<prefix>/api/public/v1`, `<prefix>/mcp/admin` and `<prefix>/mcp/public`,
   where `<prefix>` is the kit's URL prefix) **while the API of that path's audience is reachable by the client**
   (the switch is on, `api_admin_enabled` for `/api/admin/v1` and `/mcp/admin`,
-  `api_public_enabled` for the public paths, and, for the public audience, the
-  website password gate does not turn the client away) it reads
+  `api_public_enabled` for the public paths, `api_mcp_enabled` as well for the two
+  `/mcp/...` paths (`PhoenixKit.API.Config.endpoint_enabled?/2`), and, for the public
+  audience, the website password gate does not turn the client away) it reads
   the body, at most
   `PhoenixKit.API.Config.max_body_bytes/0` (2 MB), and decodes it as JSON,
   whatever the `content-type` says. Then it fills `body_params` and `params`,
@@ -172,23 +173,24 @@ defmodule PhoenixKit.API.BodyGuard do
       nil ->
         oauth_call(conn)
 
-      {audience, cors?, prefix_length} ->
+      {audience, transport, cors?, prefix_length} ->
         conn
         |> decode_prefix(prefix_length)
-        |> body(audience, cors?)
+        |> body(audience, transport, cors?)
     end
   end
 
   defp body(
          %Plug.Conn{method: method, body_params: %Plug.Conn.Unfetched{}} = conn,
          audience,
+         transport,
          cors?
        )
        when method in @body_methods do
-    if reachable?(conn, audience), do: guard(conn, cors?), else: switched_off(conn)
+    if reachable?(conn, audience, transport), do: guard(conn, cors?), else: switched_off(conn)
   end
 
-  defp body(conn, _audience, _cors?), do: conn
+  defp body(conn, _audience, _transport, _cors?), do: conn
 
   @doc """
   Whether `conn` is a request to one of the authorization server's body-reading endpoints
@@ -208,8 +210,8 @@ defmodule PhoenixKit.API.BodyGuard do
   @spec guarded?(Plug.Conn.t()) :: boolean()
   def guarded?(%Plug.Conn{} = conn), do: match(conn) != nil
 
-  # `{audience, cors?, prefix_length}` of a guarded path, nil for any other
-  # path; `prefix_length` is the number of leading segments that make up the
+  # `{audience, transport, cors?, prefix_length}` of a guarded path, nil for any
+  # other path; `prefix_length` is the number of leading segments that make up the
   # URL prefix and the guarded path. The router (`Phoenix.Router`'s `call/2`)
   # matches `URI.decode/1`d segments, so the guard must compare the same:
   # `/api/%61dmin/v1` reaches the admin API.
@@ -219,7 +221,7 @@ defmodule PhoenixKit.API.BodyGuard do
 
     Enum.find_value(@guarded, fn {path, audience, cors?} ->
       if List.starts_with?(decoded, prefix ++ path),
-        do: {audience, cors?, length(prefix) + length(path)}
+        do: {audience, Paths.transport(path), cors?, length(prefix) + length(path)}
     end)
   end
 
@@ -350,11 +352,10 @@ defmodule PhoenixKit.API.BodyGuard do
   end
 
   # The same two questions, in the same order, as `PhoenixKit.API.Auth`: the
-  # switch first, then (public audience) the website password gate.
-  defp reachable?(_conn, :admin), do: Config.admin_enabled?()
-
-  defp reachable?(conn, :public) do
-    Config.public_enabled?() and not Auth.gated?(conn, :public)
+  # switches first (the audience's and, for an MCP path, the MCP switch), then
+  # (public audience) the website password gate.
+  defp reachable?(conn, audience, transport) do
+    Config.endpoint_enabled?(audience, transport) and not Auth.gated?(conn, audience)
   end
 
   # The API is off for this client (switched off, or hidden by the website

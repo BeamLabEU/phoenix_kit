@@ -79,6 +79,7 @@ defmodule PhoenixKitWeb.Live.Settings.ApiGuidePanel do
       personal_keys_path: ProfileSettingsTabs.path("api-keys"),
       admin_enabled: Config.admin_enabled?(),
       public_enabled: Config.public_enabled?(),
+      mcp_enabled: Config.mcp_enabled?(),
       base_url: base,
       rest_url: rest,
       mcp_url: mcp,

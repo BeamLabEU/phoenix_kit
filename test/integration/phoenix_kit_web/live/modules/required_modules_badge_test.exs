@@ -59,11 +59,9 @@ defmodule PhoenixKitWeb.Live.Modules.RequiredModulesBadgeTest do
 
   test "Storage, always on, is never shown as a missing requirement", %{conn: conn} do
     {user, _token} = create_admin_user()
-    {:ok, view, _html} = live(log_in_user(conn, user), Routes.path("/admin/modules"))
+    {:ok, _view, html} = live(log_in_user(conn, user), Routes.path("/admin/modules"))
 
-    html = render_click(view, "switch_modules_tab", %{"tab" => "disabled"})
-
-    # Both stub cards are on the Disabled tab.
+    # Both stub cards are listed: switched off, under Installed.
     assert html =~ "Badge Test Needs Storage"
     assert html =~ "Badge Test Needs Off"
 

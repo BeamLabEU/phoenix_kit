@@ -93,15 +93,19 @@ defmodule PhoenixKit.API.PublicDiscovery.GuideHTML do
       text(tool.rest_label),
       ": <code>",
       text(tool.rest_name),
-      "</code></li>\n<li>",
-      text(tool.mcp_label),
-      ": <code>",
-      text(tool.mcp_name),
-      "</code></li>\n</ul>\n",
+      "</code></li>\n",
+      mcp_name(tool),
+      "</ul>\n",
       description(tool.description),
       note(tool.note)
     ]
   end
+
+  # Absent from a guide built while MCP is switched off.
+  defp mcp_name(%{mcp_name: nil}), do: []
+
+  defp mcp_name(tool),
+    do: ["<li>", text(tool.mcp_label), ": <code>", text(tool.mcp_name), "</code></li>\n"]
 
   defp description(body) when body in [nil, ""], do: []
   defp description(body), do: ["<p class=\"description\">", text(body), "</p>\n"]

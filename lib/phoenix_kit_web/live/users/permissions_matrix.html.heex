@@ -9,11 +9,24 @@
   current_locale={@current_locale}
 >
   <div class="flex-col px-4 py-6">
-    <%!-- Matrix Table --%>
+    <%!-- Matrix Table. The role names stay in view however far down the list is: the
+         component's pinned header (`variant="pin-rows"`, daisyUI's `table-pin-rows`) in a
+         scroll area of the table's own, no taller than the screen under the admin header.
+         It has to be the table's own area and not the page: the wrapper already scrolls
+         sideways (many roles, a phone), and a sideways scroller is what a pinned header
+         pins to, so one pinned to the page would never move. Two things the variant does
+         not know about this table: it paints the header row in the page's background, so
+         the row carries the colour itself, and it puts the header at the same level as
+         the pinned first column, so the header is lifted above it (`z-10`). --%>
     <div class="bg-base-100">
-      <.table_default variant="zebra" size="sm">
-        <.table_default_header class="bg-primary text-primary-content">
-          <.table_default_row hover={false}>
+      <.table_default
+        variant="pin-rows"
+        class="table-zebra"
+        size="sm"
+        wrapper_class="rounded-lg shadow-md overflow-auto max-h-[max(20rem,calc(100dvh_-_7rem))]"
+      >
+        <.table_default_header class="z-10 text-primary-content">
+          <.table_default_row hover={false} class="bg-primary">
             <.table_default_header_cell class={first_col_class("z-0", "max-md:bg-primary")}>
               {gettext("Module")}
             </.table_default_header_cell>
@@ -31,14 +44,7 @@
                  that makes a role Owner-equivalent and stays complete as new
                  modules are added. Only Owner or an existing holder can grant it
                  (the toggle authorizes against the editor's own held keys). --%>
-          <tr class="bg-warning/10">
-            <td
-              colspan={length(@roles) + 1}
-              class="sticky left-0 bg-warning/10 font-semibold text-xs uppercase tracking-wide text-warning py-2"
-            >
-              {gettext("Full Access")}
-            </td>
-          </tr>
+          <.section_row label={gettext("Full Access")} roles={@roles} tone="warning" />
           <.permission_row
             :for={key <- @superadmin_keys}
             key={key}
@@ -49,14 +55,7 @@
           />
 
           <%!-- Core Sections Header --%>
-          <tr class="bg-primary/10">
-            <td
-              colspan={length(@roles) + 1}
-              class="sticky left-0 bg-primary/10 font-semibold text-xs uppercase tracking-wide text-primary py-2"
-            >
-              {gettext("Core Sections")}
-            </td>
-          </tr>
+          <.section_row label={gettext("Core Sections")} roles={@roles} />
           <%= for key <- @core_keys do %>
             <.permission_row
               key={key}
@@ -78,14 +77,7 @@
           <% end %>
 
           <%!-- Integrations Header (two independent keys: personal + system) --%>
-          <tr class="bg-primary/10">
-            <td
-              colspan={length(@roles) + 1}
-              class="sticky left-0 bg-primary/10 font-semibold text-xs uppercase tracking-wide text-primary py-2"
-            >
-              {gettext("Integrations")}
-            </td>
-          </tr>
+          <.section_row label={gettext("Integrations")} roles={@roles} />
           <.permission_row
             :for={key <- @integration_keys}
             key={key}
@@ -96,14 +88,7 @@
           />
 
           <%!-- Feature Modules Header --%>
-          <tr class="bg-primary/10">
-            <td
-              colspan={length(@roles) + 1}
-              class="sticky left-0 bg-primary/10 font-semibold text-xs uppercase tracking-wide text-primary py-2"
-            >
-              {gettext("Feature Modules")}
-            </td>
-          </tr>
+          <.section_row label={gettext("Feature Modules")} roles={@roles} />
           <%= for key <- @feature_keys do %>
             <.permission_row
               key={key}
@@ -127,14 +112,7 @@
           <% end %>
           <%!-- Custom (permission keys registered by parent app) --%>
           <%= if length(@custom_keys) > 0 do %>
-            <tr class="bg-primary/10">
-              <td
-                colspan={length(@roles) + 1}
-                class="sticky left-0 bg-primary/10 font-semibold text-xs uppercase tracking-wide text-primary py-2"
-              >
-                {gettext("Custom")}
-              </td>
-            </tr>
+            <.section_row label={gettext("Custom")} roles={@roles} />
             <.permission_row
               :for={key <- @custom_keys}
               key={key}

@@ -167,7 +167,7 @@ defmodule PhoenixKitWeb.Live.ModulesApiBadgeTest do
       public_api!("true")
       :persistent_term.put({WithTools, :enabled}, false)
 
-      {:ok, view, _html} = live(conn, @modules_path <> "?tab=disabled")
+      {:ok, view, _html} = live(conn, @modules_path)
 
       assert has_element?(view, "#module-api-badge-badge_with_tools", "API idle")
     end
@@ -188,19 +188,16 @@ defmodule PhoenixKitWeb.Live.ModulesApiBadgeTest do
     end
 
     defp toggle(view), do: render_click(view, "toggle_module", %{"key" => "badge_with_tools"})
-    defp open_tab(view, tab), do: render_click(view, "switch_modules_tab", %{"tab" => tab})
 
     test "the badge follows the toggle in both directions", %{conn: conn} do
       {:ok, view, _html} = live(conn, @modules_path)
       assert has_element?(view, "#module-api-badge-badge_with_tools", "API on")
 
       toggle(view)
-      open_tab(view, "disabled")
       assert has_element?(view, "#module-api-badge-badge_with_tools", "API idle")
       refute has_element?(view, "#module-api-badge-badge_with_tools", "API on")
 
       toggle(view)
-      open_tab(view, "active")
       assert has_element?(view, "#module-api-badge-badge_with_tools", "API on")
       refute has_element?(view, "#module-api-badge-badge_with_tools", "API idle")
     end

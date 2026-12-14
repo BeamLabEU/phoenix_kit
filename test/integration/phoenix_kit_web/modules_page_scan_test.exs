@@ -61,8 +61,8 @@ defmodule PhoenixKitWeb.ModulesPageScanTest do
   test "renders, and a warm mount reads no beam", %{conn: conn} do
     Fixture.count_beam_reads(fn reads ->
       {:ok, view, html} = live(conn, "/phoenix_kit/admin/modules")
-      assert html =~ "Not Installed"
-      assert has_element?(view, ~s(button[phx-value-tab="not_installed"]))
+      assert html =~ "Installed"
+      assert has_element?(view, ~s([role="tablist"] a[href$="?tab=available"]))
 
       assert reads.() == 0
     end)

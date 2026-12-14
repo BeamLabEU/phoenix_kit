@@ -164,6 +164,59 @@ defmodule PhoenixKitWeb.Live.Settings.ApiTest do
       refute Config.admin_enabled?()
     end
 
+    test "the MCP switch starts on, says what it needs, and turns MCP off and on", %{conn: conn} do
+      {:ok, view, _html} = live(conn, @path)
+      switch = element(view, ~s(#api-switch-mcp-row input[phx-click="toggle_switch"]))
+
+      # On before anyone touched it: MCP was served wherever a side was on.
+      assert Config.mcp_enabled?()
+      assert has_element?(view, "#api-switch-mcp-row input[checked]")
+      # Both sides are off, so nothing answers over MCP yet, and the page says so.
+      assert has_element?(view, "#api-switch-mcp-needs")
+
+      render_click(switch)
+      refute Config.mcp_enabled?()
+      refute has_element?(view, "#api-switch-mcp-row input[checked]")
+      refute has_element?(view, "#api-switch-mcp-needs")
+      # The two sides are not touched by it.
+      refute Config.admin_enabled?()
+      refute Config.public_enabled?()
+
+      render_click(switch)
+      assert Config.mcp_enabled?()
+    end
+
+    test "the hint under the MCP switch goes once a side is on", %{conn: conn} do
+      {:ok, view, _html} = live(conn, @path)
+      assert has_element?(view, "#api-switch-mcp-needs")
+
+      view
+      |> element(~s(#api-switch-admin-row input[phx-click="toggle_switch"]))
+      |> render_click()
+
+      refute has_element?(view, "#api-switch-mcp-needs")
+    end
+
+    test "each switch shows the address it opens", %{conn: conn} do
+      {:ok, view, _html} = live(conn, @path)
+
+      assert has_element?(view, "#api-switch-admin-address code", Routes.path("/api/admin/v1"))
+      assert has_element?(view, "#api-switch-public-address code", Routes.path("/api/public/v1"))
+      assert has_element?(view, "#api-switch-mcp-address code", Routes.path("/mcp/admin"))
+      assert has_element?(view, "#api-switch-mcp-address code", Routes.path("/mcp/public"))
+    end
+
+    test "an MCP switch change is recorded in the settings history", %{conn: conn, admin: admin} do
+      {:ok, view, _html} = live(conn, @path)
+
+      view
+      |> element(~s(#api-switch-mcp-row input[phx-click="toggle_switch"]))
+      |> render_click()
+
+      entries = Activity.list(action: "setting.changed", actor_uuid: admin.uuid).entries
+      assert Enum.any?(entries, &(&1.metadata["key"] == "api_mcp_enabled"))
+    end
+
     test "a switch change is recorded in the settings history with this admin as the actor", %{
       conn: conn,
       admin: admin
@@ -748,6 +801,18 @@ defmodule PhoenixKitWeb.Live.Settings.ApiTest do
 
       assert html =~ "You are not allowed to do that."
       refute Config.admin_enabled?()
+    end
+
+    test "the MCP switch after the person lost api writes no setting", %{conn: conn} do
+      {:ok, view, _html} = live(conn, @path)
+
+      drop_api_silently!()
+
+      html = render_click(view, "toggle_switch", %{"switch" => "mcp"})
+
+      assert html =~ "You are not allowed to do that."
+      assert Config.mcp_enabled?()
+      assert Settings.get_setting("api_mcp_enabled") == nil
     end
 
     test "a person blocked while the page was open can do nothing", %{conn: conn, admin: admin} do

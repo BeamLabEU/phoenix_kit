@@ -37,7 +37,7 @@ defmodule PhoenixKitWeb.Controllers.ApiDiscovery do
         |> put_resp_header("allow", "GET, HEAD")
         |> Problem.send(
           :method_not_allowed,
-          "This is the guide. The MCP server is #{mcp_url(conn)}.",
+          guide_only_text(conn, "This is the guide."),
           %{allow: "GET, HEAD"}
         )
 
@@ -71,7 +71,7 @@ defmodule PhoenixKitWeb.Controllers.ApiDiscovery do
         |> put_resp_header("vary", "accept")
         |> Problem.send(
           :not_acceptable,
-          "This is the guide, not the MCP server. The MCP server is #{mcp_url(conn)}.",
+          guide_only_text(conn, "This is the guide, not the MCP server."),
           %{}
         )
 
@@ -96,6 +96,14 @@ defmodule PhoenixKitWeb.Controllers.ApiDiscovery do
 
   defp document(:markdown, guide),
     do: {"text/markdown; charset=utf-8", GuideMarkdown.render(guide)}
+
+  # Where the MCP server is, for a client that took the guide's address for it. Not said
+  # while MCP is switched off: the address would answer 404.
+  defp guide_only_text(conn, text) do
+    if PublicDiscovery.mcp?(),
+      do: "#{text} The MCP server is #{mcp_url(conn)}.",
+      else: text
+  end
 
   defp mcp_url(conn), do: conn |> PublicDiscovery.origin() |> PublicDiscovery.mcp_url()
 

@@ -30,12 +30,17 @@ This guide describes what exists in core: REST, MCP and the generated OpenAPI do
 
 Both sides are **off by default** and fail closed: a Settings read error counts as off.
 
-| Setting | Default | Side |
+| Setting | Default | What it opens |
 |---|---|---|
-| `api_admin_enabled` | `false` | `/api/admin/v1/*` |
-| `api_public_enabled` | `false` | `/api/public/v1/*` |
+| `api_admin_enabled` | `false` | `/api/admin/v1/*`, and `/mcp/admin` while MCP is on |
+| `api_public_enabled` | `false` | `/api/public/v1/*`, and `/mcp/public` while MCP is on |
+| `api_mcp_enabled` | on while never written | nothing by itself: whether a side that is on is also served over MCP |
 
 While a side is off, every path of it answers `404` after one cached settings read. Flip them on Settings -> API (permission `api`); the change lands in the Settings history with the admin as actor.
+
+**The names on the page.** Settings -> API calls the two sides "Private API (with a key)" and "Public API (without a key)". "Admin" in `api_admin_enabled`, `/api/admin/v1`, `/mcp/admin` and the `:admin` audience means "needs a key", not the admin area: the area's own path can be renamed (`admin_path`) and these addresses do not follow it, because a renamed menu must not move an address programs are configured with. The code and this guide keep saying "admin".
+
+**The MCP switch** (`PhoenixKit.API.Config.mcp_enabled?/0`, the third switch of the page). REST and MCP are two transports over the same tools, keys and checks; the switch turns the MCP one off for both sides while REST keeps answering. It is the one switch a missing row leaves **on**: MCP was served wherever a side was on before the switch existed, and an upgrade must not disconnect the clients that use it. Once written it is on only when it reads `"true"`, and an unreadable store counts as off. `Config.endpoint_enabled?/2` (audience, `:rest` or `:mcp`) is the one answer to "does this address answer"; `PhoenixKit.API.Auth` (given `transport: :mcp` by the MCP plug) and `PhoenixKit.API.BodyGuard` both ask it, so a new transport asks it too rather than reading a setting. While MCP is off: both `/mcp/...` endpoints answer the API's bare `404`, a valid key included; OAuth is off with it (`Config.oauth_enabled?/0`: it exists for `/mcp/admin` only), and Settings -> API -> Sign-in shows the `:mcp_off` warning; the public documents stay published, since they describe REST too, but stop naming the MCP server (`PublicDiscovery.mcp?/0`: the guide has no MCP section and no MCP tool names, `/llms.txt` lists REST only); the admin guide warns that its client snippets cannot connect.
 
 Limits and lists are settings too (`api_admin_rate_per_min`, `api_admin_preauth_fail_per_min`, `api_public_token_rate_per_min`, `api_public_ip_rate_per_min`, `api_public_new_rows_per_ip_hour`, `api_public_new_rows_global_hour`, `api_disabled_tools`, `api_mcp_allowed_origins`). Lists are stored as newline-separated strings (`PhoenixKit.API.Config.parse_list/1` and `encode_list/1`). They are edited in the "Limits and advanced" card of Settings -> API: the whole form is validated first, one invalid field saves nothing, and every changed value is a permanent `setting.changed` entry in the Activity log with the admin as actor.
 
@@ -305,10 +310,10 @@ Two endpoints speak the Model Context Protocol (Streamable HTTP, tools only) ove
 
 | Endpoint | Audience | Auth | Switch |
 |---|---|---|---|
-| `POST /mcp/admin` | admin tools | `Authorization: Bearer pk_...` | `api_admin_enabled` |
-| `POST /mcp/public` | public tools | none | `api_public_enabled` |
+| `POST /mcp/admin` | admin tools | `Authorization: Bearer pk_...` | `api_admin_enabled` and `api_mcp_enabled` |
+| `POST /mcp/public` | public tools | none | `api_public_enabled` and `api_mcp_enabled` |
 
-Under a non-root `url_prefix` they live under it, like everything else. While a switch is off its endpoint answers `404`; while the website password gate is on, `/mcp/public` answers `404` too.
+Under a non-root `url_prefix` they live under it, like everything else. While one of its two switches is off an endpoint answers `404`; while the website password gate is on, `/mcp/public` answers `404` too.
 
 What a client gets:
 
@@ -362,7 +367,7 @@ If a CDN or WAF in front of the site challenges bots, exempt `/api` and `/mcp`: 
 
 An MCP client that cannot send a fixed header (Claude's desktop, web and mobile connectors, ChatGPT's custom connector) connects to `/mcp/admin` through OAuth 2.1 with PKCE: the person signs in to the site, reads what the client asks for and allows it. No key is copied; the client holds an access token and a refresh token, and nothing else. Settings -> API -> **Sign-in (OAuth)** is where it is switched on, and the API guide tab has the text to give a person (`#guide-oauth`).
 
-**Off by default, in two steps.** `api_oauth_enabled` needs `api_admin_enabled`; `api_oauth_dcr_enabled` (self-registration of clients, RFC 7591) needs OAuth. While OAuth is off every `/oauth/*` address and both discovery documents answer `404`, and the `401` answer of `/mcp/admin` carries no `resource_metadata` pointer. The switches are refused on the server, not only hidden in the page, and each change is a permanent `setting.changed` Activity entry with the person as actor.
+**Off by default, in two steps.** `api_oauth_enabled` needs `api_admin_enabled` and MCP (`api_mcp_enabled`: OAuth exists for `/mcp/admin` only); `api_oauth_dcr_enabled` (self-registration of clients, RFC 7591) needs OAuth. While OAuth is off every `/oauth/*` address and both discovery documents answer `404`, and the `401` answer of `/mcp/admin` carries no `resource_metadata` pointer. The switches are refused on the server, not only hidden in the page, and each change is a permanent `setting.changed` Activity entry with the person as actor.
 
 **The addresses** (the tab shows them for this site, `PhoenixKit.API.OAuth.Status`): `GET /.well-known/oauth-protected-resource/mcp/admin` (the resource, RFC 9728), `GET /.well-known/oauth-authorization-server` (RFC 8414), `GET /oauth/authorize`, `POST /oauth/token`, `POST /oauth/revoke`, `POST /oauth/register`. Under a non-root `url_prefix` the `/oauth` addresses live under it; the two `/.well-known/` documents are at the origin root.
 
@@ -417,7 +422,7 @@ Four things tell a person or an agent how to connect, without a key. All are gen
 | The guide | `GET /mcp` at the site root and under the kit `url_prefix`: HTML by default, Markdown with `?format=md` or an `Accept` that prefers `text/markdown`. Every other method is a `405` that names `/mcp/public`; an `Accept` of `text/event-stream` alone (an MCP client given the guide URL) is a `406` that does the same |
 | The API catalog | `GET /.well-known/api-catalog` at the site root only (RFC 9727, `application/linkset+json`, CORS `*`) |
 | `Link` headers | `rel="api-catalog"` on `/mcp` and `/llms.txt`; `rel="service-desc"` and `rel="service-doc"` on `GET /api/public/v1` (when it answers `200` and the guide is published) and `rel="service-doc"` on the `405` of `GET /mcp/public` |
-| `/llms.txt` | A `## Public API and MCP` section after the operator's text (`LlmsTxt.build(api_section: ...)`, `build_for/2` is unchanged); the Crawlers settings preview shows it while the public API is on |
+| `/llms.txt` | A `## Public API and MCP` section (`## Public API`, REST only, while MCP is switched off) after the operator's text (`LlmsTxt.build(api_section: ...)`, `build_for/2` is unchanged); the Crawlers settings preview shows it while the public API is on |
 
 **One predicate** (`PublicDiscovery.check/1`): the public API switch is on, the website password gate does not hide the site from this client, and at least one public tool is visible. When it is false `/mcp` and the catalog answer the same `404` problem document as the public API, `/llms.txt` has no section and no `Link`. The order on `/mcp` is visibility (`404`), method (`405`), representation (`406`), then `200`.
 

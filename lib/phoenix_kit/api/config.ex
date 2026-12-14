@@ -7,13 +7,27 @@ defmodule PhoenixKit.API.Config do
   only when its setting reads exactly `"true"`, so a missing row, an unreadable
   database, an unexpected value or a Settings error all count as off.
 
+  ## Two audiences, two transports
+
+  `api_admin_enabled` (the API that needs a key; "Private API" in Settings) and
+  `api_public_enabled` (the API that needs none) each open the REST address of their
+  audience. `api_mcp_enabled` decides whether an open audience is also served over MCP
+  (`/mcp/admin`, `/mcp/public`); by itself it opens nothing. `endpoint_enabled?/2` is the
+  one answer to "does this address answer", and every transport, the body guard and the
+  discovery documents ask it.
+
+  `api_mcp_enabled` is the one switch a missing row leaves **on** (`mcp_enabled?/0`): MCP
+  was served wherever an audience was on before the switch existed, and an upgrade must
+  not disconnect the clients that use it. It still fails closed on everything else.
+
   ## Settings
 
   | Key | Default |
   |---|---|
   | `api_admin_enabled` | `false` |
   | `api_public_enabled` | `false` |
-  | `api_oauth_enabled` | `false` (only counts while `api_admin_enabled` is on) |
+  | `api_mcp_enabled` | `true` while the row is missing; else on only when it reads `"true"` |
+  | `api_oauth_enabled` | `false` (only counts while `api_admin_enabled` and MCP are on) |
   | `api_oauth_access_ttl_seconds` | `3600` (clamped to 300..86400) |
   | `api_oauth_authorize_per_min` | `30` (authorization requests per client network) |
   | `api_oauth_token_per_min` | `60` (token and revocation requests per client network) |
@@ -71,22 +85,62 @@ defmodule PhoenixKit.API.Config do
     new_rows_global_hour: {"api_public_new_rows_global_hour", 2000}
   ]
 
-  @doc "Whether the admin API (`/api/admin/v1`) is switched on. Fails closed."
+  @doc """
+  Whether the admin audience (the API that needs a key: `/api/admin/v1`, and `/mcp/admin`
+  while MCP is on) is switched on. Fails closed.
+  """
   @spec admin_enabled?() :: boolean()
   def admin_enabled?, do: flag("api_admin_enabled")
 
-  @doc "Whether the public API (`/api/public/v1`, MCP) is switched on. Fails closed."
+  @doc """
+  Whether the public audience (`/api/public/v1`, and `/mcp/public` while MCP is on) is
+  switched on. Fails closed.
+  """
   @spec public_enabled?() :: boolean()
   def public_enabled?, do: flag("api_public_enabled")
 
   @doc """
+  Whether the audiences that are on are also served over MCP (`api_mcp_enabled`).
+
+  On while the setting has never been written, because MCP was served wherever an audience
+  was on before this switch existed. Once written it is on only when it reads exactly
+  `"true"`; any other value and a setting that cannot be read count as off. The switch opens
+  nothing by itself: an MCP address answers only while its audience is on too
+  (`endpoint_enabled?/2`).
+  """
+  @spec mcp_enabled?() :: boolean()
+  def mcp_enabled? do
+    case Settings.fetch_setting_cached("api_mcp_enabled") do
+      {:ok, nil} -> true
+      {:ok, "true"} -> true
+      _off_or_unreadable -> false
+    end
+  rescue
+    _ -> false
+  catch
+    :exit, _ -> false
+  end
+
+  @doc """
+  Whether the address of `audience` on `transport` answers: its audience is on and, for
+  `:mcp`, MCP is on too. The one place the two switches are combined.
+  """
+  @spec endpoint_enabled?(:admin | :public, :rest | :mcp) :: boolean()
+  def endpoint_enabled?(audience, :rest), do: audience_enabled?(audience)
+  def endpoint_enabled?(audience, :mcp), do: audience_enabled?(audience) and mcp_enabled?()
+
+  defp audience_enabled?(:admin), do: admin_enabled?()
+  defp audience_enabled?(:public), do: public_enabled?()
+
+  @doc """
   Whether OAuth for the admin MCP endpoint (`PhoenixKit.API.OAuth`) is switched on: the
-  `api_oauth_enabled` setting reads exactly `"true"` **and** the admin API is on. Fails closed
-  like the other switches. While it is off, no OAuth token is accepted, the `401` challenge of
-  the MCP endpoint is the plain one and the OAuth paths read no body.
+  `api_oauth_enabled` setting reads exactly `"true"` **and** the admin MCP endpoint answers
+  (the admin API and MCP are both on: OAuth exists for that endpoint only). Fails closed like
+  the other switches. While it is off, no OAuth token is accepted, the `401` challenge of the
+  MCP endpoint is the plain one and the OAuth paths read no body.
   """
   @spec oauth_enabled?() :: boolean()
-  def oauth_enabled?, do: admin_enabled?() and flag("api_oauth_enabled")
+  def oauth_enabled?, do: endpoint_enabled?(:admin, :mcp) and flag("api_oauth_enabled")
 
   @doc """
   Whether Dynamic Client Registration (`POST /oauth/register`, RFC 7591) is switched on: the

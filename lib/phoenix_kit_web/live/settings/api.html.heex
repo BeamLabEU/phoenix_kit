@@ -21,24 +21,30 @@
       <%!-- Switches --%>
       <.form_section
         id="api-switches"
-        title={gettext("Switches")}
+        title={gettext("Access")}
         icon="hero-power"
         class="border border-base-200"
         body_class="space-y-4"
       >
         <:subtitle>
           {gettext(
-            "Both sides are off until you switch them on. While a side is off, every address of it answers 404."
+            "The private and the public API are off until you switch them on. While one is off, every address of it answers 404."
           )}
         </:subtitle>
 
         <div id="api-switch-admin-row" class="flex items-start justify-between gap-4">
           <div class="min-w-0">
-            <h3 id="api-switch-admin-title" class="font-medium">{gettext("Admin API")}</h3>
+            <h3 id="api-switch-admin-title" class="font-medium">
+              {gettext("Private API (with a key)")}
+            </h3>
             <p id="api-switch-admin-text" class="text-sm text-base-content/70">
               {gettext(
-                "Programs with an API key read and change the catalogue, prices and stock."
+                "Programs with an API key use the tools of the enabled modules, each key within the scopes you give it. While no key exists, every call is refused."
               )}
+            </p>
+            <p id="api-switch-admin-address" class="text-xs text-base-content/60">
+              {gettext("REST")}:
+              <code class="font-mono break-all">{endpoint_path(:admin, :rest)}</code>
             </p>
           </div>
           <.checkbox
@@ -58,11 +64,17 @@
 
         <div id="api-switch-public-row" class="flex items-start justify-between gap-4">
           <div class="min-w-0">
-            <h3 id="api-switch-public-title" class="font-medium">{gettext("Public API")}</h3>
+            <h3 id="api-switch-public-title" class="font-medium">
+              {gettext("Public API (without a key)")}
+            </h3>
             <p id="api-switch-public-text" class="text-sm text-base-content/70">
               {gettext(
                 "AI assistants and other programs use what the site offers, without a key."
               )}
+            </p>
+            <p id="api-switch-public-address" class="text-xs text-base-content/60">
+              {gettext("REST")}:
+              <code class="font-mono break-all">{endpoint_path(:public, :rest)}</code>
             </p>
           </div>
           <.checkbox
@@ -77,6 +89,43 @@
             checked={@public_enabled}
             phx-click="toggle_switch"
             phx-value-switch="public"
+          />
+        </div>
+
+        <%!-- MCP is a second way to reach the two APIs above, not a third API: it serves
+             whichever of them is on and opens nothing by itself. --%>
+        <div id="api-switch-mcp-row" class="flex items-start justify-between gap-4">
+          <div class="min-w-0">
+            <h3 id="api-switch-mcp-title" class="font-medium">{gettext("MCP")}</h3>
+            <p id="api-switch-mcp-text" class="text-sm text-base-content/70">
+              {gettext(
+                "AI assistants connect over MCP to whichever of the two APIs above is on. By itself it opens nothing."
+              )}
+            </p>
+            <p id="api-switch-mcp-address" class="text-xs text-base-content/60">
+              <code class="font-mono break-all">{endpoint_path(:admin, :mcp)}</code>
+              · <code class="font-mono break-all">{endpoint_path(:public, :mcp)}</code>
+            </p>
+            <p
+              :if={@mcp_enabled and not @admin_enabled and not @public_enabled}
+              id="api-switch-mcp-needs"
+              class="text-sm text-base-content/70"
+            >
+              {gettext("Nothing answers over MCP yet: switch the private or the public API on.")}
+            </p>
+          </div>
+          <.checkbox
+            id="api-switch-mcp"
+            name="api-switch-mcp"
+            variant="toggle"
+            class="toggle-lg"
+            wrapper_class="shrink-0 flex-row-reverse"
+            label={if @mcp_enabled, do: gettext("Enabled"), else: gettext("Disabled")}
+            aria-labelledby="api-switch-mcp-title"
+            aria-describedby="api-switch-mcp-text"
+            checked={@mcp_enabled}
+            phx-click="toggle_switch"
+            phx-value-switch="mcp"
           />
         </div>
       </.form_section>
@@ -699,7 +748,7 @@
               type="text"
               inputmode="numeric"
               wrap_label
-              label={gettext("Calls per minute, per key (admin API)")}
+              label={gettext("Calls per minute, per key (private API)")}
               value={@limits_params["admin_per_min"]}
             />
             <.input
@@ -913,7 +962,7 @@
         type="text"
         label={gettext("Name")}
         value={@key_params["name"]}
-        placeholder={gettext("What the key is for, for example Stock sync")}
+        placeholder={gettext("What the key is for, for example Nightly export")}
         required
       />
 
@@ -1316,7 +1365,7 @@
         type="text"
         label={gettext("Name")}
         value={@service_user_params["name"]}
-        placeholder={gettext("The program, for example Stock sync")}
+        placeholder={gettext("The program, for example Nightly export")}
       />
 
       <fieldset

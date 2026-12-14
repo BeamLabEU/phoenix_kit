@@ -2799,9 +2799,14 @@ defmodule PhoenixKitWeb.Users.Auth do
     socket =
       socket
       |> Phoenix.LiveView.put_flash(:error, message)
-      # The Disabled tab, where the module's card and its switch are. The
-      # default Active tab does not list it at all.
-      |> Phoenix.LiveView.redirect(to: Routes.path("/admin/modules?tab=disabled"))
+      # The disabled modules, with this one's card marked and its switch
+      # focused: the visitor came for that module, not for the list.
+      |> Phoenix.LiveView.redirect(
+        to:
+          Routes.path(
+            "/admin/modules?" <> URI.encode_query(%{"show" => "disabled", "module" => module_key})
+          )
+      )
 
     {:halt, socket}
   end

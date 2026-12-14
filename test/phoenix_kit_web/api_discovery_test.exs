@@ -840,6 +840,59 @@ defmodule PhoenixKitWeb.APIDiscoveryTest do
     end
   end
 
+  # The public API can be on with MCP off: REST answers, `/mcp/public` does not. The
+  # documents stay published (they describe REST too) and stop naming the MCP server.
+  describe "while MCP is switched off" do
+    setup do
+      put_setting("api_mcp_enabled", "false")
+      :ok
+    end
+
+    test "the guide is still served, without the MCP server", %{conn: conn} do
+      for format <- ["md", "html"] do
+        conn = fetch(conn, Routes.path("/mcp") <> "?format=#{format}")
+
+        assert conn.status == 200
+        assert conn.resp_body =~ "Acme Print — public API"
+        refute conn.resp_body =~ "and MCP server"
+        refute conn.resp_body =~ Routes.path("/mcp/public")
+        refute conn.resp_body =~ "zzdisc_search_things"
+        assert conn.resp_body =~ "https://shop.test" <> Routes.path("/api/public/v1")
+        assert conn.resp_body =~ "zzdisc.search_things"
+      end
+    end
+
+    test "the public MCP endpoint answers 404 and the REST list still answers", %{conn: conn} do
+      assert fetch(conn, Routes.path("/mcp/public"), method: :post).status == 404
+      assert fetch(conn, Routes.path("/api/public/v1")).status == 200
+    end
+
+    test "a wrong method on the guide's address no longer points at an MCP server", %{
+      conn: conn
+    } do
+      conn = fetch(conn, Routes.path("/mcp"), method: :post)
+
+      assert conn.status == 405
+      assert %{"detail" => "This is the guide."} = json(conn)
+    end
+
+    test "the API catalog is unchanged: it names the REST API only", %{conn: conn} do
+      conn = fetch(conn, "/.well-known/api-catalog")
+
+      assert conn.status == 200
+      refute conn.resp_body =~ "/mcp/public"
+    end
+
+    test "/llms.txt lists the REST API only", %{conn: conn} do
+      body = fetch(conn, "/llms.txt").resp_body
+
+      assert body =~ "## Public API\n"
+      assert body =~ "REST API, no key needed"
+      refute body =~ "MCP server"
+      refute body =~ Routes.path("/mcp/public")
+    end
+  end
+
   describe "nothing names the admin API" do
     setup do
       switch(:admin, true)

@@ -76,6 +76,11 @@ defmodule PhoenixKit.API.Paths do
   def plug(["api" | _]), do: REST
   def plug(["mcp" | _]), do: MCP
 
+  @doc "The transport of the path made of `segments`: `:rest` under `api`, `:mcp` under `mcp`."
+  @spec transport(segments()) :: :rest | :mcp
+  def transport(["api" | _]), do: :rest
+  def transport(["mcp" | _]), do: :mcp
+
   @doc "The options of the `forward` of `entry`: the audience."
   @spec plug_opts(entry()) :: keyword()
   def plug_opts({_segments, audience, _cors?}), do: [audience: audience]

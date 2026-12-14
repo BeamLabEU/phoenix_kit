@@ -124,6 +124,7 @@ defmodule PhoenixKitWeb.Live.Settings.Api do
   alias PhoenixKit.API.Keys
   alias PhoenixKit.API.Keys.DisplayToken
   alias PhoenixKit.API.ModuleLabel
+  alias PhoenixKit.API.Paths
   alias PhoenixKit.API.PersonalKeysConfig
   alias PhoenixKit.API.Registry
   alias PhoenixKit.API.ServiceUsers
@@ -140,10 +141,13 @@ defmodule PhoenixKitWeb.Live.Settings.Api do
   alias PhoenixKitWeb.Live.Settings.UrlTabs
   alias PhoenixKitWeb.Users.MultiSession
 
-  # The two switches: the name used in the page, the setting it writes.
+  # The switches: the name used in the page, the setting it writes. "admin" is the API that
+  # needs a key, which the page calls the private API: the name says nothing about the admin
+  # area, whose own path a host can rename.
   @switches %{
     "admin" => "api_admin_enabled",
     "public" => "api_public_enabled",
+    "mcp" => "api_mcp_enabled",
     "password" => "api_pw_change_revokes"
   }
 
@@ -164,7 +168,7 @@ defmodule PhoenixKitWeb.Live.Settings.Api do
       |> assign(:page_title, gettext("API"))
       |> assign(
         :page_subtitle,
-        gettext("Switches and keys for the API that outside programs and AI agents use.")
+        gettext("Access, keys and limits for the API that outside programs and AI agents use.")
       )
       |> assign(:page_section, gettext("Settings"))
       |> assign(:page_section_path, Routes.path("/admin/settings"))
@@ -215,7 +219,7 @@ defmodule PhoenixKitWeb.Live.Settings.Api do
 
   defp tabs do
     [
-      %{id: "access", label: gettext("Switches and modules"), icon: "hero-power"},
+      %{id: "access", label: gettext("Access and modules"), icon: "hero-power"},
       %{id: "keys", label: gettext("Keys and service users"), icon: "hero-key"},
       %{id: "approvals", label: gettext("Approvals and limits"), icon: "hero-shield-check"},
       %{id: "oauth", label: gettext("Sign-in (OAuth)"), icon: "hero-link"},
@@ -640,6 +644,7 @@ defmodule PhoenixKitWeb.Live.Settings.Api do
     socket
     |> assign(:admin_enabled, Config.admin_enabled?())
     |> assign(:public_enabled, Config.public_enabled?())
+    |> assign(:mcp_enabled, Config.mcp_enabled?())
     |> assign(:password_change_revokes, Config.password_change_revokes?())
     |> assign(:owner?, owner_now?(socket))
     |> assign_api_modules()
@@ -775,11 +780,17 @@ defmodule PhoenixKitWeb.Live.Settings.Api do
 
   defp switch_on?("admin"), do: Config.admin_enabled?()
   defp switch_on?("public"), do: Config.public_enabled?()
+  defp switch_on?("mcp"), do: Config.mcp_enabled?()
   defp switch_on?("password"), do: Config.password_change_revokes?()
 
-  defp switch_text("admin"), do: gettext("The admin API setting was saved.")
+  defp switch_text("admin"), do: gettext("The private API setting was saved.")
   defp switch_text("public"), do: gettext("The public API setting was saved.")
+  defp switch_text("mcp"), do: gettext("The MCP setting was saved.")
   defp switch_text("password"), do: gettext("The setting for a password change was saved.")
+
+  # The address a switch opens, as the site serves it (under the kit's URL prefix).
+  defp endpoint_path(audience, :rest), do: Routes.path(Paths.rest_path(audience))
+  defp endpoint_path(audience, :mcp), do: Routes.path(Paths.mcp_path(audience))
 
   # The names shown in the Owner column. A key's owner is the person who created
   # it, or a service user; an Owner also sees keys of other people, which cost
@@ -1290,7 +1301,7 @@ defmodule PhoenixKitWeb.Live.Settings.Api do
             do: nil,
             else:
               gettext(
-                "Tool names look like catalogue.list_categories: lowercase words with underscores, a dot between the two parts."
+                "Tool names look like system.get_identity: lowercase words with underscores, a dot between the two parts."
               )
           ),
           if(Enum.all?(origins, &origin?/1),

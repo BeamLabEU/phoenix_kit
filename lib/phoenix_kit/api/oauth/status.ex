@@ -12,6 +12,8 @@ defmodule PhoenixKit.API.OAuth.Status do
 
     * `:admin_api_off` - OAuth needs the admin API (`api_admin_enabled`); while it is off every
       address answers 404 whatever the OAuth switch says.
+    * `:mcp_off` - OAuth exists for the admin MCP endpoint, and MCP is switched off
+      (`api_mcp_enabled`): every address answers 404 whatever the OAuth switch says.
     * `:origin_not_https` - the site address clients are told to use (`site_url`, else the
       endpoint's URL) is not `https`: web assistants refuse to connect to it.
     * `:allow_list_empty` - the client policy is "only the listed hosts" and the list is empty
@@ -25,7 +27,11 @@ defmodule PhoenixKit.API.OAuth.Status do
   alias PhoenixKit.Utils.Routes
 
   @type warning ::
-          :admin_api_off | :origin_not_https | :allow_list_empty | :approvals_waiting
+          :admin_api_off
+          | :mcp_off
+          | :origin_not_https
+          | :allow_list_empty
+          | :approvals_waiting
   @type url_id ::
           :resource
           | :protected_resource_metadata
@@ -37,6 +43,7 @@ defmodule PhoenixKit.API.OAuth.Status do
 
   @type t :: %{
           admin_enabled: boolean(),
+          mcp_enabled: boolean(),
           oauth_enabled: boolean(),
           dcr_enabled: boolean(),
           policy: :any | :allow_list | :approval,
@@ -50,6 +57,7 @@ defmodule PhoenixKit.API.OAuth.Status do
   @spec report() :: t()
   def report do
     admin? = Config.admin_enabled?()
+    mcp? = Config.mcp_enabled?()
     oauth? = Config.oauth_enabled?()
     policy = Config.oauth_client_policy()
     issuer = Resource.issuer()
@@ -57,13 +65,14 @@ defmodule PhoenixKit.API.OAuth.Status do
 
     %{
       admin_enabled: admin?,
+      mcp_enabled: mcp?,
       oauth_enabled: oauth?,
       dcr_enabled: Config.oauth_dcr_enabled?(),
       policy: policy,
       waiting: waiting,
       issuer: issuer,
       urls: urls(issuer),
-      warnings: warnings(admin?, issuer, policy, waiting)
+      warnings: warnings(admin?, mcp?, issuer, policy, waiting)
     }
   end
 
@@ -84,10 +93,11 @@ defmodule PhoenixKit.API.OAuth.Status do
     ]
   end
 
-  defp warnings(admin?, issuer, policy, waiting) do
+  defp warnings(admin?, mcp?, issuer, policy, waiting) do
     Enum.reject(
       [
         if(admin?, do: nil, else: :admin_api_off),
+        if(mcp?, do: nil, else: :mcp_off),
         if(String.starts_with?(issuer, "https://"), do: nil, else: :origin_not_https),
         if(policy == :allow_list and allow_list_empty?(), do: :allow_list_empty),
         if(waiting > 0, do: :approvals_waiting)

@@ -37,15 +37,15 @@ defmodule PhoenixKit.API.PublicDiscovery.GuideMarkdown do
       ": `",
       tool.rest_name,
       "`\n",
-      "- ",
-      tool.mcp_label,
-      ": `",
-      tool.mcp_name,
-      "`\n",
+      mcp_name(tool),
       description(tool.description),
       note(tool.note)
     ]
   end
+
+  # Absent from a guide built while MCP is switched off.
+  defp mcp_name(%{mcp_name: nil}), do: []
+  defp mcp_name(tool), do: ["- ", tool.mcp_label, ": `", tool.mcp_name, "`\n"]
 
   defp description(text) when text in [nil, ""], do: []
   defp description(text), do: ["\n", text, "\n"]

@@ -12,6 +12,8 @@ defmodule PhoenixKitWeb.Components.Core.ModuleCard do
 
   import PhoenixKitWeb.Components.Core.Icon, only: [icon: 1]
 
+  alias Phoenix.LiveView.JS
+
   @doc """
   Renders a module card with header, toggle, status, actions, and optional stats.
 
@@ -63,6 +65,13 @@ defmodule PhoenixKitWeb.Components.Core.ModuleCard do
   attr :toggle_disabled, :boolean, default: false, doc: "Whether the toggle is disabled"
   attr :toggle_hint, :string, default: nil, doc: "Hint text shown under the toggle when disabled"
 
+  attr :id, :string, default: nil, doc: "DOM id of the card"
+
+  attr :highlight, :boolean,
+    default: false,
+    doc:
+      "Marks the card as the one the page was opened for: it gets a ring, and its switch takes the focus when the card mounts, which also scrolls it into view"
+
   attr :stats_title, :string,
     default: nil,
     doc: "Title for the stats section. Defaults to translated \"Current Configuration\"."
@@ -79,7 +88,14 @@ defmodule PhoenixKitWeb.Components.Core.ModuleCard do
 
   def module_card(assigns) do
     ~H"""
-    <div class="card bg-base-100 shadow-xl min-w-0">
+    <div
+      id={@id}
+      data-highlight={@highlight || nil}
+      class={[
+        "card bg-base-100 shadow-xl min-w-0",
+        @highlight && "ring-2 ring-primary ring-offset-2 ring-offset-base-200"
+      ]}
+    >
       <div class="card-body">
         <%!-- Header: Icon, Title, Description, Toggle --%>
         <div class="flex items-center">
@@ -105,6 +121,7 @@ defmodule PhoenixKitWeb.Components.Core.ModuleCard do
                 disabled={@toggle_disabled}
                 phx-click={@toggle_event}
                 phx-value-key={@toggle_key}
+                phx-mounted={@highlight && JS.focus()}
               />
               <%= if @toggle_hint do %>
                 <span class="badge badge-warning badge-xs">{@toggle_hint}</span>
