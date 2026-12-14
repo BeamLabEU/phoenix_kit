@@ -35,16 +35,16 @@ defmodule PhoenixKit.ConsoleAgent.CheckInWorker do
 
   @lease_seconds 60
 
-  @doc "Inserts the link's job for its `next_due_at` (now when unset). Idempotent."
+  @doc """
+  Inserts the link's job for its `next_due_at` (now when unset). Idempotent: a job already
+  waiting for the link is moved to that time instead (the row is the schedule), so resuming
+  a paused link checks in now rather than at the time its old job was scheduled for.
+  """
   @spec schedule(Link.t()) :: {:ok, Oban.Job.t()} | {:error, term()}
   def schedule(%Link{uuid: uuid, next_due_at: due}) do
-    args = %{"link_uuid" => uuid}
-
-    job =
-      case due do
-        %DateTime{} -> new(args, scheduled_at: due)
-        nil -> new(args)
-      end
+    # Always an explicit time: `replace` copies the new job's `scheduled_at` onto the waiting one.
+    at = due || DateTime.utc_now()
+    job = new(%{"link_uuid" => uuid}, scheduled_at: at, replace: [scheduled: [:scheduled_at]])
 
     Oban.insert(job)
   rescue

@@ -112,7 +112,7 @@ defmodule PhoenixKit.ConsoleAgent.CheckIn do
         "items" => 1,
         "kinds" => Enum.map(Items.kinds(), &Atom.to_string/1),
         "live" => 1,
-        "wake_path" => Routes.path("/console/wake")
+        "wake_path" => wake_path()
       },
       "site" => %{
         "url" => link.bound_url,
@@ -123,6 +123,13 @@ defmodule PhoenixKit.ConsoleAgent.CheckIn do
     }
     |> with_items(link, opts)
   end
+
+  @doc false
+  # Never with a locale segment: the wake route is mounted under the URL prefix only, and
+  # the process's Gettext locale (an admin's "Check in now" on a translated page, or a
+  # primary language served with a prefix) would otherwise send the console to a path
+  # that 404s.
+  def wake_path, do: Routes.path("/console/wake", locale: :none)
 
   # While the console holds this installation apart (a copy, or back from a restore), only
   # the heartbeat goes: nothing shared until its owner decides.

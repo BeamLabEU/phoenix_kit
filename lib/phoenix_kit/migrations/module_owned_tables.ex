@@ -243,6 +243,7 @@ defmodule PhoenixKit.Migrations.ModuleOwnedTables do
     phoenix_kit_audit_logs
     phoenix_kit_bucket_log
     phoenix_kit_buckets
+    phoenix_kit_console_agent_links
     phoenix_kit_email_send_profiles
     phoenix_kit_file_instances
     phoenix_kit_file_stacks
@@ -250,7 +251,6 @@ defmodule PhoenixKit.Migrations.ModuleOwnedTables do
     phoenix_kit_file_locations
     phoenix_kit_files
     phoenix_kit_handoff_tokens
-    phoenix_kit_console_agent_links
     phoenix_kit_job_runs
     phoenix_kit_login_attempts
     phoenix_kit_media_folder_links

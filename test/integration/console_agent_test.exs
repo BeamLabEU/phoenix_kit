@@ -451,6 +451,23 @@ defmodule PhoenixKit.Integration.ConsoleAgentTest do
       assert DateTime.diff(repo().get!(Link, link.uuid).next_due_at, DateTime.utc_now()) <= 1
     end
 
+    test "resuming moves the link's waiting job to now, not to its old time", %{
+      state: state,
+      user: user
+    } do
+      link = linked!(state, user)
+
+      # Linking scheduled the next check-in at the console's delay (120 s).
+      assert [%Oban.Job{scheduled_at: old_at}] = all_enqueued(worker: CheckInWorker)
+      assert DateTime.diff(old_at, DateTime.utc_now()) > 60
+
+      {:ok, link} = ConsoleAgent.pause(link)
+      {:ok, _link} = ConsoleAgent.resume(link)
+
+      assert [%Oban.Job{scheduled_at: at}] = all_enqueued(worker: CheckInWorker)
+      assert DateTime.diff(at, DateTime.utc_now()) <= 1
+    end
+
     test "a paused link is not checked in", %{state: state, user: user} do
       link = linked!(state, user)
       {:ok, link} = ConsoleAgent.pause(link)
