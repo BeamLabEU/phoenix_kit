@@ -31312,3 +31312,137 @@ msgstr "Des modifications faites sur cet appareil ne sont peut-être pas encore 
 #, elixir-autogen, elixir-format
 msgid "Log out and delete"
 msgstr "Se déconnecter et supprimer"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Offline"
+msgstr "Hors ligne"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Downloading “%{name}” for offline use: %{done} of %{total}"
+msgstr "Téléchargement de « %{name} » pour une utilisation hors ligne : %{done} sur %{total}"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "“%{name}” is available offline on this device."
+msgstr "« %{name} » est disponible hors ligne sur cet appareil."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "“%{name}” is offline, but %{count} files could not be downloaded. Try again to finish."
+msgstr "« %{name} » est hors ligne, mais %{count} fichiers n'ont pas pu être téléchargés. Réessayez pour terminer."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Not enough space on this device: it needs %{need}, and %{free} is free."
+msgstr "Pas assez d'espace sur cet appareil : il faut %{need}, et %{free} sont libres."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Too many photos to keep offline: %{count}; the limit is %{max}."
+msgstr "Trop de photos à conserver hors ligne : %{count} ; la limite est de %{max}."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Too large to keep offline: %{size}; the limit is %{max}."
+msgstr "Trop volumineux pour être conservé hors ligne : %{size} ; la limite est de %{max}."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "The download could not start. Check the connection and try again."
+msgstr "Le téléchargement n'a pas pu démarrer. Vérifiez la connexion et réessayez."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "This browser cannot keep files offline."
+msgstr "Ce navigateur ne peut pas conserver de fichiers hors ligne."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Stop"
+msgstr "Arrêter"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "“%{name}” was removed from this device."
+msgstr "« %{name} » a été supprimé de cet appareil."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "On this device since %{when}. Downloading again updates it."
+msgstr "Sur cet appareil depuis le %{when}. Un nouveau téléchargement le met à jour."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Make available offline"
+msgstr "Rendre disponible hors ligne"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Downloads the photos of “%{name}” and their drawings to this device, to open them with no connection."
+msgstr "Télécharge les photos de « %{name} » et leurs dessins sur cet appareil, pour les ouvrir sans connexion."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Only this folder"
+msgstr "Ce dossier seulement"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Remove from this device"
+msgstr "Retirer de cet appareil"
+
+#: lib/phoenix_kit_web/components/media_browser/helpers.ex
+#, elixir-autogen, elixir-format
+msgid "No photos"
+msgstr "Aucune photo"
+
+#: lib/phoenix_kit_web/components/media_browser.ex
+#, elixir-autogen, elixir-format
+msgid "This folder cannot be made available offline."
+msgstr "Ce dossier ne peut pas être rendu disponible hors ligne."
+
+#: lib/modules/storage/web/settings.html.heex
+#, elixir-autogen, elixir-format
+msgid "Folders available offline"
+msgstr "Dossiers disponibles hors ligne"
+
+#: lib/modules/storage/web/settings.html.heex
+#, elixir-autogen, elixir-format
+msgid "Anyone who can open a folder in Media can download its photos and their drawings to their device, to look at and mark them with no connection. Needs the offline mode of the site to be on."
+msgstr "Toute personne pouvant ouvrir un dossier dans Médias peut télécharger ses photos et leurs dessins sur son appareil, pour les consulter et les annoter sans connexion. Le mode hors ligne du site doit être activé."
+
+#: lib/modules/storage/web/settings.html.heex
+#, elixir-autogen, elixir-format
+msgid "Most photos in an offline folder"
+msgstr "Nombre maximal de photos dans un dossier hors ligne"
+
+#: lib/modules/storage/web/settings.html.heex
+#, elixir-autogen, elixir-format
+msgid "A folder with more photos than this (its subfolders included, when they are asked for) cannot be made available offline (1 to %{max})."
+msgstr "Un dossier contenant plus de photos (sous-dossiers compris, s'ils sont demandés) ne peut pas être rendu disponible hors ligne (de 1 à %{max})."
+
+#: lib/modules/storage/web/settings.html.heex
+#, elixir-autogen, elixir-format
+msgid "Largest offline folder (MB)"
+msgstr "Taille maximale d'un dossier hors ligne (Mo)"
+
+#: lib/modules/storage/web/settings.html.heex
+#, elixir-autogen, elixir-format
+msgid "What one offline folder may download to a device, at most (1 to %{max} MB). The device also checks its own free space first."
+msgstr "Ce qu'un dossier hors ligne peut télécharger au plus sur un appareil (de 1 à %{max} Mo). L'appareil vérifie aussi d'abord son espace libre."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "With its %{count} subfolder"
+msgid_plural "With its %{count} subfolders"
+msgstr[0] "Avec son %{count} sous-dossier"
+msgstr[1] "Avec ses %{count} sous-dossiers"
+
+#: lib/phoenix_kit_web/components/media_browser/helpers.ex
+#, elixir-autogen, elixir-format
+msgid "%{count} photo, %{size}"
+msgid_plural "%{count} photos, %{size}"
+msgstr[0] "%{count} photo, %{size}"
+msgstr[1] "%{count} photos, %{size}"

@@ -1077,6 +1077,67 @@ defmodule PhoenixKitWeb.Components.MediaBrowser.Helpers do
 
   def format_file_size(bytes), do: Format.bytes(bytes, base: 1000, decimals: 2)
 
+  # One choice of the "Make available offline" dialog: how many photos and
+  # how large, or why it cannot be taken (over the limits, nothing in it).
+  attr :value, :string, required: true
+  attr :label, :string, required: true
+  attr :tally, :map, required: true
+  attr :limits, :map, required: true
+  attr :checked, :boolean, default: false
+
+  def offline_choice(assigns) do
+    ~H"""
+    <label class={[
+      "flex items-start gap-3 rounded-box border border-base-300 p-3",
+      if(@tally["over"] or @tally["count"] == 0,
+        do: "opacity-70",
+        else: "cursor-pointer hover:bg-base-200"
+      )
+    ]}>
+      <input
+        type="radio"
+        name="scope"
+        value={@value}
+        class="radio radio-sm radio-primary mt-0.5"
+        checked={@checked}
+        disabled={@tally["over"] or @tally["count"] == 0}
+      />
+      <span class="flex flex-col">
+        <span class="font-medium">{@label}</span>
+        <span :if={@tally["count"] == 0} class="text-sm text-base-content/60">
+          {gettext("No photos")}
+        </span>
+        <span
+          :if={@tally["count"] > 0 and not @tally["over"]}
+          class="text-sm text-base-content/60"
+        >
+          {ngettext("%{count} photo, %{size}", "%{count} photos, %{size}", @tally["count"],
+            size: format_file_size(@tally["bytes"])
+          )}
+        </span>
+        <span
+          :if={@tally["over"] and @tally["count"] > @limits["files"]}
+          class="text-sm text-error"
+        >
+          {gettext("Too many photos to keep offline: %{count}; the limit is %{max}.",
+            count: @tally["count"],
+            max: @limits["files"]
+          )}
+        </span>
+        <span
+          :if={@tally["over"] and @tally["count"] <= @limits["files"]}
+          class="text-sm text-error"
+        >
+          {gettext("Too large to keep offline: %{size}; the limit is %{max}.",
+            size: format_file_size(@tally["bytes"]),
+            max: format_file_size(@limits["bytes"])
+          )}
+        </span>
+      </span>
+    </label>
+    """
+  end
+
   # The browser's own confirmation of a removal, left out when a removal guard
   # asks on the server instead (a second question would be a double confirm).
   def client_confirm(true, _text), do: nil

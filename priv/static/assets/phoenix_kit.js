@@ -6686,10 +6686,29 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
         ]);
       }
     };
+    // A downloaded pack's drawings: [{ key, shapes }], stored where Etcher's
+    // layer finds them offline (it never writes over changes not sent yet).
+    function seedEtcher(list) {
+      var off = etcherOffline();
+      var ready = off ? Promise.resolve(off) : loadEtcher().then(etcherOffline);
+      return ready.then(function(o) {
+        if (!o || typeof o.seed !== "function") return 0;
+        var n = 0;
+        return list.reduce(function(p, d) {
+          return p.then(function() {
+            if (!d || typeof d.key !== "string") return null;
+            return o.seed(d.key, Array.isArray(d.shapes) ? d.shapes : []).then(function(ok) { if (ok) n++; });
+          });
+        }, Promise.resolve()).then(function() { return n; });
+      });
+    }
     // PhoenixKitOffline is built further down this file.
     setTimeout(function() {
       if (window.PhoenixKitOffline && typeof window.PhoenixKitOffline.source === "function") {
         window.PhoenixKitOffline.source("etcher", etcherSource);
+      }
+      if (window.PhoenixKitOffline && window.PhoenixKitOffline.packs) {
+        window.PhoenixKitOffline.packs.handle("etcher", seedEtcher);
       }
     }, 0);
   })();
@@ -7014,6 +7033,7 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     "UploadResume",
     "UploadManager",
     "FolderDropUpload",
+    "MediaOffline",
     "RemovalModal",
     "StackMemory",
     "StackExpand",
@@ -12439,6 +12459,202 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
       whoami: function () {
         return ask({ type: "pk-offline:whoami" }, "pk-offline:you", 5000).then(function (r) { return r ? r.user : null; });
       }
+    };
+
+    // ── offline packs: a set of files downloaded for use with no connection ──
+    // A pack is one Cache Storage cache, "pk-pack:<person>:<id>", holding
+    // each file under <origin>/__pk_file__/<uuid>/<variant> (header x-pk-v:
+    // its version), and a meta entry the list reads. The worker answers a
+    // file's URL from it whatever the URL's token. A manifest:
+    //   { id, label, href, files: [{ uuid, variant, url, v, bytes }],
+    //     <section>: [...] }
+    // where a section is handed to the handler registered under its name
+    // (Etcher's drawings: "etcher").
+    var PACK_META = "/__pk_pack__/meta";
+    var PACK_FILE = "/__pk_file__/";
+    var PACK_ID = /^[A-Za-z0-9_.:-]{1,120}$/;
+    var packHandlers = {};
+    var packJobs = {};
+
+    function cacheStore() {
+      try { return win.caches && typeof win.caches.open === "function" ? win.caches : null; } catch (_) { return null; }
+    }
+    function packPrefix() {
+      var m = readMarker(doc);
+      return m ? "pk-pack:" + m.user + ":" : null;
+    }
+    function packOrigin() { return win.location.origin; }
+    function fileKey(f) { return packOrigin() + PACK_FILE + String(f.uuid).toLowerCase() + "/" + f.variant; }
+    function readMeta(cache) {
+      return cache.match(packOrigin() + PACK_META).then(function (r) { return r ? r.json() : null; })
+        .catch(function () { return null; });
+    }
+    function writeMeta(cache, meta) {
+      return cache.put(packOrigin() + PACK_META, new win.Response(JSON.stringify(meta), {
+        headers: { "content-type": "application/json" }
+      }));
+    }
+
+    function packList() {
+      var c = cacheStore(), pre = packPrefix();
+      if (!c || !pre) return Promise.resolve([]);
+      return c.keys().then(function (names) {
+        return Promise.all(names.filter(function (n) { return n.indexOf(pre) === 0; }).map(function (n) {
+          var id = n.slice(pre.length);
+          return c.open(n).then(readMeta).then(function (meta) {
+            return Object.assign({ id: id, complete: false }, meta || {}, { id: id, downloading: !!packJobs[id] });
+          });
+        }));
+      }, function () { return []; });
+    }
+
+    function freeSpace() {
+      var st = win.navigator && win.navigator.storage;
+      if (!st || typeof st.estimate !== "function") return Promise.resolve(null);
+      return st.estimate().then(function (e) {
+        return e && typeof e.quota === "number" ? Math.max(0, e.quota - (e.usage || 0)) : null;
+      }, function () { return null; });
+    }
+
+    function sleep(ms) { return new Promise(function (r) { win.setTimeout(r, ms); }); }
+
+    function fetchFile(f, tries) {
+      return win.fetch(f.url, { credentials: "same-origin" }).then(function (res) {
+        if (!res.ok) { var e = new Error("HTTP " + res.status); e.status = res.status; throw e; }
+        return res.blob().then(function (blob) {
+          return new win.Response(blob, { headers: {
+            "content-type": res.headers.get("content-type") || "application/octet-stream",
+            "x-pk-v": f.v == null ? "" : String(f.v)
+          } });
+        });
+      }).catch(function (err) {
+        // A refusal is final (gone, no longer allowed); anything else is
+        // tried again a little later.
+        if (tries <= 1 || (err && err.status >= 400 && err.status < 500)) throw err;
+        return sleep(800 * (4 - tries)).then(function () { return fetchFile(f, tries - 1); });
+      });
+    }
+
+    // Downloads what the pack is missing (a file it lacks, or holds in an
+    // older version) a few at a time, removes what the manifest no longer
+    // lists, and marks the pack complete. Started again after an
+    // interruption, it fetches only what is still missing. Resolves
+    // { ok, reason?, fetched, failed, bytes, need, free }.
+    function packDownload(manifest, opts) {
+      opts = opts || {};
+      var c = cacheStore(), pre = packPrefix();
+      if (!c || !pre) return Promise.resolve({ ok: false, reason: "unavailable" });
+      if (!manifest || !PACK_ID.test(String(manifest.id || ""))) return Promise.resolve({ ok: false, reason: "bad_manifest" });
+      var id = String(manifest.id);
+      if (packJobs[id]) return packJobs[id].promise;
+      var files = (Array.isArray(manifest.files) ? manifest.files : []).filter(function (f) {
+        return f && f.uuid && f.variant && f.url && /^[A-Za-z0-9_.-]+$/.test(f.variant);
+      });
+      var job = { cancelled: false };
+      var progress = typeof opts.onProgress === "function" ? opts.onProgress : function () {};
+      var limit = Math.max(1, Math.min(6, opts.concurrency || 3));
+      var meta = {
+        id: id, label: manifest.label || id, href: manifest.href || null, kind: manifest.kind || null,
+        files: files.length, bytes: 0, complete: false, savedAt: Date.now()
+      };
+      var existed = false;
+      job.promise = c.keys().then(function (names) {
+        existed = names.indexOf(pre + id) !== -1;
+        return c.open(pre + id);
+      }).then(function (cache) {
+        return Promise.all(files.map(function (f) {
+          return cache.match(fileKey(f)).then(function (hit) {
+            return hit && hit.headers.get("x-pk-v") === (f.v == null ? "" : String(f.v)) ? null : f;
+          });
+        })).then(function (r) {
+          var todo = r.filter(Boolean);
+          var need = todo.reduce(function (n, f) { return n + (Number(f.bytes) || 0); }, 0);
+          return freeSpace().then(function (free) {
+            // Room for it and a margin, or nothing starts.
+            if (free !== null && need > 0 && need * 1.1 + 20000000 > free) {
+              var out = { ok: false, reason: "no_space", need: need, free: free, fetched: 0, failed: 0 };
+              // Nothing of a pack that was not here before stays behind.
+              return existed ? out : c["delete"](pre + id).then(function () { return out; });
+            }
+            var st = win.navigator && win.navigator.storage;
+            if (st && typeof st.persist === "function") { try { st.persist().catch(function () {}); } catch (_) {} }
+            return writeMeta(cache, meta).then(function () {
+              var queue = todo.slice();
+              var done = files.length - todo.length, fetched = 0, failed = 0, bytes = 0;
+              progress({ id: id, done: done, total: files.length });
+              function worker() {
+                if (job.cancelled || !queue.length) return Promise.resolve();
+                var f = queue.shift();
+                return fetchFile(f, 3).then(function (res) {
+                  return cache.put(fileKey(f), res).then(function () { fetched++; bytes += Number(f.bytes) || 0; });
+                }, function () { failed++; }).then(function () {
+                  done++;
+                  progress({ id: id, done: done, total: files.length, failed: failed });
+                  return sleep(opts.pauseMs == null ? 50 : opts.pauseMs);
+                }).then(worker);
+              }
+              var pool = [];
+              for (var i = 0; i < limit; i++) pool.push(worker());
+              return Promise.all(pool).then(function () {
+                if (job.cancelled) return { ok: false, reason: "cancelled", fetched: fetched, failed: failed };
+                var wanted = {};
+                files.forEach(function (f) { wanted[fileKey(f)] = true; });
+                wanted[packOrigin() + PACK_META] = true;
+                return cache.keys().then(function (reqs) {
+                  return Promise.all(reqs.filter(function (q) { return !wanted[q.url]; })
+                    .map(function (q) { return cache["delete"](q); }));
+                }).then(function () {
+                  return Promise.all(Object.keys(packHandlers).map(function (k) {
+                    if (!Array.isArray(manifest[k])) return null;
+                    return Promise.resolve().then(function () { return packHandlers[k](manifest[k], manifest); })
+                      .catch(function () { return null; });
+                  }));
+                }).then(function () {
+                  meta.complete = failed === 0;
+                  meta.failed = failed;
+                  meta.bytes = files.reduce(function (n, f) { return n + (Number(f.bytes) || 0); }, 0);
+                  meta.savedAt = Date.now();
+                  return writeMeta(cache, meta);
+                }).then(function () {
+                  return { ok: failed === 0, reason: failed ? "some_failed" : null, fetched: fetched, failed: failed, bytes: bytes, need: need, free: free };
+                });
+              });
+            });
+          });
+        });
+      }).then(function (r) {
+        delete packJobs[id];
+        return api.worker.packsChanged().then(function () { return r; }, function () { return r; });
+      }, function (err) {
+        delete packJobs[id];
+        return { ok: false, reason: "error", error: String(err && err.message || err) };
+      });
+      packJobs[id] = job;
+      return job.promise;
+    }
+
+    function packRemove(id) {
+      var c = cacheStore(), pre = packPrefix();
+      if (!c || !pre || !PACK_ID.test(String(id || ""))) return Promise.resolve(false);
+      if (packJobs[id]) packJobs[id].cancelled = true;
+      return c["delete"](pre + id).then(function (gone) {
+        return api.worker.packsChanged().then(function () { return gone; }, function () { return gone; });
+      });
+    }
+
+    api.packs = {
+      list: packList,
+      download: packDownload,
+      remove: packRemove,
+      cancel: function (id) { if (packJobs[id]) packJobs[id].cancelled = true; },
+      get: function (id) {
+        return packList().then(function (l) { return l.filter(function (p) { return p.id === id; })[0] || null; });
+      },
+      // A section of a manifest other code knows how to keep ("etcher").
+      handle: function (section, fn) {
+        if (typeof section === "string" && section !== "files" && typeof fn === "function") packHandlers[section] = fn;
+      },
+      freeSpace: freeSpace
     };
 
     api.source = source;

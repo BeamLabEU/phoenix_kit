@@ -268,6 +268,14 @@
                     label={gettext("Rename")}
                   />
                   <.table_row_menu_button
+                    :if={assigns[:offline]}
+                    phx-click="offline_folder_open"
+                    phx-target={@myself}
+                    phx-value-folder-uuid={folder.uuid}
+                    icon="hero-arrow-down-tray"
+                    label={gettext("Make available offline")}
+                  />
+                  <.table_row_menu_button
                     phx-click="start_edit_folder_description"
                     phx-target={@myself}
                     phx-value-folder-uuid={folder.uuid}

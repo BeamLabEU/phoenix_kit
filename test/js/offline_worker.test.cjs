@@ -187,13 +187,15 @@ test("keeping a page: only the person's own, then answered offline with any quer
   assert.equal(await js.response.text(), "js", "its script too");
 });
 
-test("a page the server made for someone else is not kept", async () => {
+test("the server's answer decides whose copy a kept page is (another account signed in meanwhile)", async () => {
   const w = boot();
   w.net.handler = w.page(U1);
   await w.dispatch("/phoenix_kit/admin", "navigate");
   w.net.handler = w.page(U2);
   const [reply] = await w.message({ type: "pk-offline:shell", page: ORIGIN + "/phoenix_kit/admin/media", urls: [] });
-  assert.equal(reply.kept, 0);
+  assert.equal(reply.kept, 1);
+  assert.equal(w.caches.all.has("pk-shell:" + U1), false, "never under the one who left");
+  assert.ok(w.caches.all.has("pk-shell:" + U2));
 });
 
 test("signed out: nothing kept, nothing answered from copies", async () => {
@@ -347,4 +349,15 @@ test("offline, Etcher's exact copy of a URL wins over a kept page of the same pa
   assert.match(await grid.response.text(), /pk-offline-copy/);
   const other = await w.dispatch("/phoenix_kit/admin/media?file=8", "navigate");
   assert.match(await other.response.text(), /pk-offline-copy/, "a viewer Etcher never kept: the kept page");
+});
+
+test("a worker that has seen no page yet learns the person from the page it is asked to keep", async () => {
+  const w = boot();
+  w.net.handler = w.page(U1);
+  const [reply] = await w.message({ type: "pk-offline:shell", page: ORIGIN + "/phoenix_kit/admin/media", urls: [] });
+  assert.equal(reply.kept, 1);
+  assert.deepEqual(await w.message({ type: "pk-offline:whoami" }), [{ type: "pk-offline:you", user: U1 }]);
+  w.net.handler = w.page("anon");
+  const [again] = await w.message({ type: "pk-offline:shell", page: ORIGIN + "/phoenix_kit/admin/media", urls: [] });
+  assert.equal(again.reason, "signed_out", "a signed-out answer forgets them");
 });

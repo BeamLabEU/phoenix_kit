@@ -16,6 +16,7 @@
   <%= for folder <- if(@file_view == "all" or @subtree_listing, do: [], else: @folders) do %>
     <div
       data-fit-taken
+      data-pk-folder={folder.uuid}
       data-drop-folder={if not @readonly and (@folder_actions or @allow_move), do: folder.uuid}
       data-drop-color={drop_outline_color(folder.color)}
       data-draggable-folder={if @drag, do: folder.uuid}
@@ -152,6 +153,14 @@
               phx-value-folder-uuid={folder.uuid}
               icon="hero-pencil"
               label={gettext("Rename")}
+            />
+            <.table_row_menu_button
+              :if={assigns[:offline]}
+              phx-click="offline_folder_open"
+              phx-target={@myself}
+              phx-value-folder-uuid={folder.uuid}
+              icon="hero-arrow-down-tray"
+              label={gettext("Make available offline")}
             />
             <.table_row_menu_button
               phx-click="start_edit_folder_description"

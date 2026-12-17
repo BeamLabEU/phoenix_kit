@@ -256,30 +256,38 @@
 
   // ── keeping a page ─────────────────────────────────────────────────────
   function keepShell(data) {
-    return loadUser().then(function (u) {
-      if (!u) return { kept: 0, failed: 0, reason: "signed_out" };
-      var urls = (Array.isArray(data.urls) ? data.urls : []).filter(function (x) {
-        try { return new URL(x).origin === origin(); } catch (_) { return false; }
-      });
-      return caches.open(SHELL + u).then(function (cache) {
-        var jobs = urls.map(function (x) {
-          return fetch(new Request(x, { credentials: "same-origin", cache: "no-cache" })).then(function (res) {
-            return res && res.ok ? cache.put(strip(x), res).then(function () { return true; }) : false;
-          }, function () { return false; });
+    // The page first: the server's answer names the person (as every page
+    // through the network does), so a worker registered a moment ago, which
+    // has seen no page yet, learns who it keeps copies for here. A page's
+    // message never names them.
+    var page = data.page && underPrefix(data.page)
+      ? fetch(new Request(data.page, { credentials: "same-origin" })).then(function (res) {
+          return noteUser(res).then(function () { return res; });
+        }, function () { return null; })
+      : Promise.resolve(undefined);
+    return page.then(function (res) {
+      return loadUser().then(function (u) {
+        if (!u) return { kept: 0, failed: 0, reason: "signed_out" };
+        var urls = (Array.isArray(data.urls) ? data.urls : []).filter(function (x) {
+          try { return new URL(x).origin === origin(); } catch (_) { return false; }
         });
-        if (data.page && underPrefix(data.page)) {
-          jobs.push(fetch(new Request(data.page, { credentials: "same-origin" })).then(function (res) {
-            if (!res || !res.ok) return false;
+        return caches.open(SHELL + u).then(function (cache) {
+          var jobs = urls.map(function (x) {
+            return fetch(new Request(x, { credentials: "same-origin", cache: "no-cache" })).then(function (r) {
+              return r && r.ok ? cache.put(strip(x), r).then(function () { return true; }) : false;
+            }, function () { return false; });
+          });
+          if (res !== undefined) {
             // Kept only for the person the server made it for.
-            var h = res.headers.get("x-pk-user");
-            if (h !== u) return false;
-            return cache.put(bare(data.page), res).then(function () { return true; });
-          }, function () { return false; }));
-        }
-        return Promise.all(jobs).then(function (r) {
-          index = null;
-          var failed = r.filter(function (x) { return !x; }).length;
-          return loadIndex().then(function () { return { kept: r.length - failed, failed: failed }; });
+            jobs.push(res && res.ok && res.headers.get("x-pk-user") === u
+              ? cache.put(bare(data.page), res).then(function () { return true; }, function () { return false; })
+              : Promise.resolve(false));
+          }
+          return Promise.all(jobs).then(function (r) {
+            index = null;
+            var failed = r.filter(function (x) { return !x; }).length;
+            return loadIndex().then(function () { return { kept: r.length - failed, failed: failed }; });
+          });
         });
       });
     });

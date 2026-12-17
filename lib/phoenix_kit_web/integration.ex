@@ -521,6 +521,9 @@ defmodule PhoenixKitWeb.Integration do
         # see AnnotationBurnController for why the client renders it.
         post "/api/files/:file_uuid/burn", AnnotationBurnController, :create
         get "/api/files/:file_uuid/unedited", FileController, :unedited
+        # A media folder made available offline (Storage.OfflineFolders).
+        get "/api/media/offline/folders/:uuid/summary", OfflineFolderController, :summary
+        get "/api/media/offline/folders/:uuid", OfflineFolderController, :show
         # Token in the path (not query string) so OpenSeadragon's tile-URL
         # derivation preserves it — OSD strips `.dzi?query=...` to build
         # `<base>_files/<level>/<col>_<row>.<ext>`, but a path-token

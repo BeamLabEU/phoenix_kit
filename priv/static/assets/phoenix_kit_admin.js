@@ -11798,6 +11798,168 @@
     }
   };
 
+  // "Make available offline" (Storage.OfflineFolders): the download of the
+  // folder the dialog chose, its progress, the "Offline" badge on folders this
+  // device keeps, and Remove. The copy is this device's, so this is the
+  // browser's part; the server answers what to download (the JSON route) and
+  // the words (data-t-* on the hook's element).
+  window.PhoenixKitAdminHooks.MediaOffline = {
+    mounted: function() {
+      var self = this;
+      this.root = this.el.parentElement || document.body;
+      this.packs = {};
+      this.style = document.createElement("style");
+      if (window.PhoenixKitInternals && window.PhoenixKitInternals.adoptStyle) {
+        window.PhoenixKitInternals.adoptStyle(this.style);
+      }
+      document.head.appendChild(this.style);
+      this.handleEvent("pk:offline-folder", function(p) { self.start(p); });
+      this.onClick = function(e) {
+        var btn = e.target && e.target.closest && e.target.closest("[data-pk-offline-remove]");
+        if (btn && self.root.contains(btn)) self.remove(btn.getAttribute("data-pk-offline-remove").split(/\s+/), btn.getAttribute("data-pk-offline-name") || "");
+      };
+      document.addEventListener("click", this.onClick);
+      if (typeof MutationObserver === "function") {
+        this.observer = new MutationObserver(function() { self.dialog(); });
+        this.observer.observe(this.root, { childList: true, subtree: true });
+      }
+      this.refresh();
+    },
+    destroyed: function() {
+      document.removeEventListener("click", this.onClick);
+      if (this.observer) this.observer.disconnect();
+      if (this.style && this.style.parentNode) this.style.parentNode.removeChild(this.style);
+      if (this.card && this.card.parentNode && !this.busy) this.card.parentNode.removeChild(this.card);
+    },
+    api: function() {
+      var o = window.PhoenixKitOffline;
+      return o && o.packs ? o : null;
+    },
+    t: function(key, vars) {
+      var text = this.el.getAttribute("data-t-" + key) || "";
+      return text.replace(/%\{(\w+)\}/g, function(m, k) { return vars && vars[k] != null ? String(vars[k]) : m; });
+    },
+    size: function(n) {
+      n = Number(n) || 0;
+      if (n >= 1e9) return (n / 1e9).toFixed(1) + " GB";
+      if (n >= 1e6) return (n / 1e6).toFixed(n >= 1e8 ? 0 : 1) + " MB";
+      return Math.max(1, Math.round(n / 1e3)) + " KB";
+    },
+    // What this device keeps: the badges, and the dialog's state.
+    refresh: function() {
+      var self = this, o = this.api();
+      if (!o) return Promise.resolve();
+      return o.packs.list().then(function(list) {
+        self.packs = {};
+        var folders = {};
+        list.forEach(function(p) {
+          self.packs[p.id] = p;
+          var m = /^media-folder:([0-9a-fA-F-]{36})(:tree)?$/.exec(p.id);
+          if (m && p.complete) folders[m[1].toLowerCase()] = true;
+        });
+        var label = JSON.stringify(self.el.getAttribute("data-folder-badge") || "Offline");
+        self.style.textContent = Object.keys(folders).map(function(u) {
+          return '[data-pk-folder="' + u + '"]{position:relative}' +
+            '[data-pk-folder="' + u + '"]::after{content:' + label + ';position:absolute;left:.375rem;bottom:.375rem;' +
+            'font-size:.625rem;line-height:1;font-weight:600;padding:.25rem .375rem;border-radius:9999px;' +
+            'background:var(--color-success,#16a34a);color:var(--color-success-content,#fff);pointer-events:none}';
+        }).join("\n");
+        self.dialog();
+      }, function() {});
+    },
+    // The open dialog: when this device already keeps the folder, say since
+    // when and offer Remove.
+    dialog: function() {
+      var note = this.root.querySelector("[data-pk-offline-kept]");
+      if (!note) return;
+      var self = this;
+      var kept = note.getAttribute("data-pk-offline-kept").split(/\s+/).map(function(id) { return self.packs[id]; }).filter(Boolean);
+      var btn = this.root.querySelector("[data-pk-offline-remove]");
+      if (!kept.length) {
+        note.classList.add("hidden");
+        if (btn) btn.classList.add("hidden");
+        return;
+      }
+      var when = Math.max.apply(null, kept.map(function(p) { return p.savedAt || 0; }));
+      note.textContent = this.t("kept", { when: new Date(when).toLocaleString() });
+      note.classList.remove("hidden");
+      if (btn) btn.classList.remove("hidden");
+    },
+    show: function(text, opts) {
+      opts = opts || {};
+      var self = this;
+      if (!this.card) {
+        this.card = document.createElement("div");
+        this.card.setAttribute("role", "status");
+        this.card.className = "fixed bottom-4 right-4 z-50 max-w-sm alert shadow-lg text-sm";
+        this.cardText = document.createElement("span");
+        this.cardBtn = document.createElement("button");
+        this.cardBtn.type = "button";
+        this.cardBtn.className = "btn btn-ghost btn-xs";
+        this.cardBtn.addEventListener("click", function() {
+          if (self.busy) { var o = self.api(); if (o) o.packs.cancel(self.busy); }
+          else self.hide();
+        });
+        this.card.appendChild(this.cardText);
+        this.card.appendChild(this.cardBtn);
+      }
+      if (!this.card.parentNode) document.body.appendChild(this.card);
+      this.card.classList.toggle("alert-error", opts.kind === "error");
+      this.card.classList.toggle("alert-success", opts.kind === "success");
+      this.cardText.textContent = text;
+      this.cardBtn.textContent = this.busy ? this.t("cancel") : "×";
+      clearTimeout(this.cardTimer);
+      if (opts.ms) this.cardTimer = setTimeout(function() { self.hide(); }, opts.ms);
+    },
+    hide: function() {
+      if (this.card && this.card.parentNode) this.card.parentNode.removeChild(this.card);
+    },
+    start: function(p) {
+      var self = this, o = this.api();
+      if (!o) { this.show(this.t("unavailable"), { kind: "error", ms: 8000 }); return; }
+      if (this.busy) return;
+      var name = p.label || "";
+      this.busy = p.id;
+      this.show(this.t("downloading", { name: name, done: 0, total: "…" }));
+      fetch(p.url, { credentials: "same-origin" }).then(function(res) {
+        return res.json().then(function(body) { return { status: res.status, body: body }; });
+      }).then(function(r) {
+        var b = r.body || {};
+        if (r.status === 422 && b.error === "too_many") return { msg: self.t("too-many", { count: b.count, max: b.max }) };
+        if (r.status === 422 && b.error === "too_big") return { msg: self.t("too-big", { size: self.size(b.bytes), max: self.size(b.max) }) };
+        if (r.status !== 200) return { msg: self.t("failed") };
+        b.href = window.location.href;
+        return o.packs.download(b, {
+          onProgress: function(pr) { self.show(self.t("downloading", { name: name, done: pr.done, total: pr.total })); }
+        }).then(function(res) {
+          if (res.ok) {
+            if (o.worker && o.worker.keepPage) o.worker.keepPage().catch(function() {});
+            return { msg: self.t("done", { name: name }), kind: "success" };
+          }
+          if (res.reason === "no_space") return { msg: self.t("no-space", { need: self.size(res.need), free: self.size(res.free) }) };
+          if (res.reason === "some_failed") return { msg: self.t("some-failed", { name: name, count: res.failed }) };
+          if (res.reason === "cancelled") return { msg: null };
+          return { msg: self.t("failed") };
+        });
+      }).catch(function() {
+        return { msg: self.t("failed") };
+      }).then(function(out) {
+        self.busy = null;
+        if (out.msg) self.show(out.msg, { kind: out.kind || "error", ms: out.kind === "success" ? 6000 : 12000 });
+        else self.hide();
+        return self.refresh();
+      });
+    },
+    remove: function(ids, name) {
+      var self = this, o = this.api();
+      if (!o) return;
+      Promise.all(ids.map(function(id) { return o.packs.remove(id); })).then(function() {
+        self.show(self.t("removed", { name: name }), { kind: "success", ms: 5000 });
+        return self.refresh();
+      });
+    }
+  };
+
   // Still inside the function that opens at the top of this file. The blocks
   // above that start at column 0 were moved from phoenix_kit.js as they were.
   // A hook defined here that nothing stubs is unreachable: say so while

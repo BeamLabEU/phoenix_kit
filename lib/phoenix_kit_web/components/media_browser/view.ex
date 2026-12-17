@@ -30,6 +30,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowser.View do
   import PhoenixKitWeb.Components.MediaBrowser.Helpers
 
   alias Phoenix.LiveView.JS
+  alias PhoenixKit.Modules.Storage.OfflineFolders
   alias PhoenixKit.Utils.Format
   alias PhoenixKitWeb.Components.MediaBrowser
 

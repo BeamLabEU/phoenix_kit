@@ -219,5 +219,41 @@ one in place. Do not register another worker at `/`.
 
 All of it is named `pk-…`, so the logout takes it.
 
+### Offline packs (`PhoenixKitOffline.packs`)
+
+The page-side downloader for packs, for any page with the `OfflineMarker`:
+
+- `download(manifest, {onProgress, concurrency, pauseMs})`: a manifest is
+  `{id, label, href, kind, files: [{uuid, variant, url, v, bytes}], <section>: [...]}`.
+  It fetches only what the pack lacks or holds in another version (`x-pk-v`),
+  three at a time with a short pause, a server error tried again and a
+  refusal not, removes what the manifest no longer lists, then hands each
+  other section to the code registered for it and tells the worker. Before
+  anything starts it checks the device's free space
+  (`navigator.storage.estimate`: room for it plus 10% and 20 MB, or
+  `reason: "no_space"`) and asks for persistent storage. Interrupted, the
+  next run fetches only what is still missing; a pack is `complete` once
+  every file is in.
+- `list()`, `get(id)`, `remove(id)`, `cancel(id)`, `freeSpace()`.
+- `handle(section, fn)`: who keeps a section. Core registers `etcher`
+  (`[{key, shapes}]` → `Etcher.offline.seed/2`, which never writes over
+  changes the device has not sent).
+
+### Media folders available offline
+
+`PhoenixKit.Modules.Storage.OfflineFolders` builds a folder's manifest (the
+pictures the person may see there, with the sizes the grid and the viewer
+use, and each picture's drawing under the viewer's offline key `file:<uuid>`),
+served at `GET <prefix>/api/media/offline/folders/:uuid[?subfolders=1]` and
+`…/:uuid/summary`. The media browser offers "Make available offline" in the
+folder menus and in ⋯ for the folder on screen: a dialog with the count and
+size for the folder alone and with its subfolders; a choice over the limits
+(Settings → Media: at most 300 photos and 1024 MB by default,
+`storage_offline_max_files` / `storage_offline_max_mb`) is shown and
+refused, here and on the server. The `MediaOffline` hook downloads, shows
+progress, badges the folders this device keeps ("Offline") and removes one.
+Needs the foundation switch; the setting `storage_offline_folders` turns
+the offer off.
+
 ## Not there yet
 - A `drain` helper with retries and a cross-tab lock.

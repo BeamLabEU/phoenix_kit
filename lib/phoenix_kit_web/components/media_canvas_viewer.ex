@@ -1885,6 +1885,17 @@ defmodule PhoenixKitWeb.Components.MediaCanvasViewer do
   end
 
   @doc false
+  # A file's shapes as the viewer hands them to Etcher for someone who may
+  # annotate (nothing locked, bylines kept): what a folder made available
+  # offline stores under `offline_key/2`, so the drawing opens offline as it
+  # would online.
+  def offline_shapes(file_uuid) when is_binary(file_uuid) do
+    file_uuid
+    |> load_annotations_for()
+    |> Enum.map(&etcher_annotation_for_wire(&1, false, true))
+  end
+
+  @doc false
   # The Etcher `offline` key of the file on screen: set only for someone who
   # may annotate it, with `PhoenixKit.Offline` on. One per file, so each file
   # keeps its own copy on the device.
