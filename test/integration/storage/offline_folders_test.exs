@@ -187,6 +187,85 @@ defmodule PhoenixKit.Integration.Storage.OfflineFoldersTest do
     end
   end
 
+  describe "the field view's items" do
+    test "each picture with its drawing surface, card and save address" do
+      admin = user!("Admin")
+      folder = folder!(%{name: "Field"})
+      a = picture!(folder, admin)
+
+      assert {:ok, %{"items" => [item]}} = OfflineFolders.manifest(scope(admin), folder.uuid)
+      assert item["uuid"] == a.uuid
+      assert item["card"] == "small_square"
+      assert item["card_url"] =~ "/file/#{a.uuid}/small_square/"
+      assert item["shapes_url"] == Routes.path("/api/media/offline/files/#{a.uuid}/shapes")
+      assert item["shell"] =~ ~s(data-offline-key="file:#{a.uuid}")
+      assert item["shell"] =~ ~s(phx-hook="EtcherLayer")
+      # Adding a picture needs a server: not offered offline.
+      refute item["shell"] =~ ~s("image")
+    end
+  end
+
+  describe "shapes/2 and save_shapes/3" do
+    defp rect(uuid \\ nil) do
+      %{
+        "uuid" => uuid || UUIDv7.generate(),
+        "kind" => "rectangle",
+        "geometry" => %{"x" => 10, "y" => 10, "w" => 40, "h" => 20},
+        "style" => %{"color" => "#ef4444"}
+      }
+    end
+
+    test "saved as the viewer saves, read back, removed" do
+      admin = user!("Admin")
+      folder = folder!(%{name: "Draw"})
+      a = picture!(folder, admin)
+      r = rect()
+
+      assert {:ok, []} = OfflineFolders.shapes(scope(admin), a.uuid)
+      assert :ok = OfflineFolders.save_shapes(scope(admin), a.uuid, [r])
+
+      assert {:ok, [%{"uuid" => uuid, "kind" => "rectangle"}]} =
+               OfflineFolders.shapes(scope(admin), a.uuid)
+
+      assert uuid == r["uuid"]
+
+      moved = put_in(r, ["geometry", "x"], 99)
+      assert :ok = OfflineFolders.save_shapes(scope(admin), a.uuid, [moved])
+      assert {:ok, [%{"geometry" => %{"x" => 99}}]} = OfflineFolders.shapes(scope(admin), a.uuid)
+
+      assert :ok = OfflineFolders.save_shapes(scope(admin), a.uuid, [])
+      assert {:ok, []} = OfflineFolders.shapes(scope(admin), a.uuid)
+    end
+
+    test "only where the person may draw" do
+      admin = user!("Admin")
+      plain = user!()
+      viewer = user!(role!(~w(media)))
+      folder = folder!(%{name: "Rules"})
+      theirs = picture!(folder, admin)
+      mine = picture!(folder, viewer)
+
+      assert {:error, :not_found} =
+               OfflineFolders.save_shapes(scope(plain), theirs.uuid, [rect()])
+
+      assert {:error, :not_found} = OfflineFolders.save_shapes(nil, theirs.uuid, [rect()])
+
+      assert {:error, :not_found} =
+               OfflineFolders.save_shapes(scope(viewer), theirs.uuid, [rect()])
+
+      assert {:error, :not_found} = OfflineFolders.shapes(scope(viewer), theirs.uuid)
+      assert {:error, :not_found} = OfflineFolders.save_shapes(scope(admin), "nope", [rect()])
+      assert {:error, :not_found} = OfflineFolders.save_shapes(scope(admin), theirs.uuid, "x")
+      assert :ok = OfflineFolders.save_shapes(scope(viewer), mine.uuid, [rect()])
+      assert {:ok, []} = OfflineFolders.shapes(scope(admin), theirs.uuid)
+
+      Application.put_env(:phoenix_kit, :offline, enabled: false)
+
+      assert {:error, :not_found} =
+               OfflineFolders.save_shapes(scope(admin), theirs.uuid, [rect()])
+    end
+  end
+
   describe "summary/2" do
     test "alone and with the subfolders, and which is over" do
       admin = user!("Admin")
@@ -210,6 +289,35 @@ defmodule PhoenixKit.Integration.Storage.OfflineFoldersTest do
 
       assert {:ok, %{"subtree" => nil, "subfolders" => 0}} =
                OfflineFolders.summary(scope(admin), folder.uuid)
+    end
+  end
+
+  describe "GET/PUT /api/media/offline/files/:file_uuid/shapes" do
+    test "read and written back for the signed-in person", %{conn: conn} do
+      admin = user!("Admin")
+      folder = folder!(%{name: "Wire"})
+      a = picture!(folder, admin)
+      path = Routes.path("/api/media/offline/files/#{a.uuid}/shapes")
+      signed_in = log_in_user(conn, admin)
+
+      assert %{"shapes" => []} = signed_in |> get(path) |> json_response(200)
+
+      shape = %{
+        "uuid" => UUIDv7.generate(),
+        "kind" => "rectangle",
+        "geometry" => %{"x" => 1, "y" => 2, "w" => 3, "h" => 4}
+      }
+
+      res = signed_in |> put(path, %{"shapes" => [shape]})
+      assert %{"saved" => true} = json_response(res, 200)
+      assert get_resp_header(res, "cache-control") == ["private, no-store"]
+      assert %{"shapes" => [%{"uuid" => uuid}]} = signed_in |> get(path) |> json_response(200)
+      assert uuid == shape["uuid"]
+
+      assert %{"error" => "not_found"} =
+               conn |> log_in_user(user!()) |> put(path, %{"shapes" => []}) |> json_response(404)
+
+      assert conn |> put(path, %{"shapes" => []}) |> json_response(401)
     end
   end
 

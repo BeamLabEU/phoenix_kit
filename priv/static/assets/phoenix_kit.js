@@ -6601,6 +6601,8 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       });
     }
 
+    pkLoaders.etcher = loadEtcher;
+
     window.PhoenixKitHooks.EtcherLayer = lazyHook(loadEtcher, function() {
       return window.EtcherHooks && window.EtcherHooks.EtcherLayer;
     });
@@ -7087,6 +7089,22 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     });
   }
 
+  // A media page answered offline (the worker's kept copy, `pk-offline-copy`)
+  // that offers folders offline: the admin bundle's field view
+  // (PhoenixKitOfflineField) takes over, from what this device downloaded.
+  function bootOfflineField() {
+    if (!document.querySelector('meta[name="pk-offline-copy"]')) return;
+    if (!document.querySelector('[phx-hook="MediaOffline"]')) return;
+    loadAdminBundle().then(function() {
+      if (window.PhoenixKitOfflineField) window.PhoenixKitOfflineField.start();
+    }, function() {});
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootOfflineField);
+  } else {
+    setTimeout(bootOfflineField, 0);
+  }
+
   function loadAdminBundle() {
     if (adminRanError) return Promise.reject(adminRanError);
     if (Date.now() < adminRetryAt) {
@@ -7453,6 +7471,15 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
   // Merged, never replaced: the person card put its openers here earlier in
   // this file, and a fresh object wiped them (grok, 2026-11-25).
   window.PhoenixKitInternals = Object.assign(window.PhoenixKitInternals || {}, {
+    // Fresco, Etcher and Tessera, for a page that draws with no LiveView
+    // (the offline field view).
+    viewerLibs: function() {
+      return Promise.all([
+        pkLoaders.fresco ? pkLoaders.fresco() : null,
+        pkLoaders.etcher ? pkLoaders.etcher() : null,
+        pkLoaders.tessera ? pkLoaders.tessera() : null
+      ]);
+    },
     adminHookNames: ADMIN_HOOKS,
     adoptStyle: pkAdoptStyle,
     styleNonce: pkStyleNonce,
@@ -12471,6 +12498,7 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
     // where a section is handed to the handler registered under its name
     // (Etcher's drawings: "etcher").
     var PACK_META = "/__pk_pack__/meta";
+    var PACK_ITEMS = "/__pk_pack__/items";
     var PACK_FILE = "/__pk_file__/";
     var PACK_ID = /^[A-Za-z0-9_.:-]{1,120}$/;
     var packHandlers = {};
@@ -12600,6 +12628,7 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
                 var wanted = {};
                 files.forEach(function (f) { wanted[fileKey(f)] = true; });
                 wanted[packOrigin() + PACK_META] = true;
+                wanted[packOrigin() + PACK_ITEMS] = true;
                 return cache.keys().then(function (reqs) {
                   return Promise.all(reqs.filter(function (q) { return !wanted[q.url]; })
                     .map(function (q) { return cache["delete"](q); }));
@@ -12609,6 +12638,13 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
                     return Promise.resolve().then(function () { return packHandlers[k](manifest[k], manifest); })
                       .catch(function () { return null; });
                   }));
+                }).then(function () {
+                  // What a page shows of the pack offline (`items(id)`), kept as given.
+                  return Array.isArray(manifest.items)
+                    ? cache.put(packOrigin() + PACK_ITEMS, new win.Response(JSON.stringify(manifest.items), {
+                        headers: { "content-type": "application/json" }
+                      }))
+                    : null;
                 }).then(function () {
                   meta.complete = failed === 0;
                   meta.failed = failed;
@@ -12649,6 +12685,16 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
       cancel: function (id) { if (packJobs[id]) packJobs[id].cancelled = true; },
       get: function (id) {
         return packList().then(function (l) { return l.filter(function (p) { return p.id === id; })[0] || null; });
+      },
+      // The manifest's `items`, as downloaded ([] when it had none).
+      items: function (id) {
+        var c = cacheStore(), pre = packPrefix();
+        if (!c || !pre || !PACK_ID.test(String(id || ""))) return Promise.resolve([]);
+        return c.keys().then(function (names) {
+          if (names.indexOf(pre + id) === -1) return [];
+          return c.open(pre + id).then(function (cache) { return cache.match(packOrigin() + PACK_ITEMS); })
+            .then(function (r) { return r ? r.json() : []; });
+        }).catch(function () { return []; });
       },
       // A section of a manifest other code knows how to keep ("etcher").
       handle: function (section, fn) {

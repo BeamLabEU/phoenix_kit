@@ -31457,3 +31457,48 @@ msgstr[0] "包括其 %{count} 个子文件夹"
 msgid "%{count} photo, %{size}"
 msgid_plural "%{count} photos, %{size}"
 msgstr[0] "%{count} 张照片，%{size}"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Folders on this device"
+msgstr "此设备上的文件夹"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "No folders are kept on this device yet. Make one available offline while connected."
+msgstr "此设备上还没有保存任何文件夹。请在联网时将一个文件夹设为离线可用。"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "%{index} of %{total}"
+msgstr "第 %{index} 张，共 %{total} 张"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "No connection. Changes are kept on this device."
+msgstr "无网络连接。更改保存在此设备上。"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Changes not sent yet: %{count}"
+msgstr "尚未发送的更改：%{count}"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Sending the changes made offline…"
+msgstr "正在发送离线时所做的更改…"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "The changes made offline were sent."
+msgstr "离线时所做的更改已发送。"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Some changes could not be sent yet. They stay on this device."
+msgstr "部分更改暂时无法发送，它们仍保留在此设备上。"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Open online"
+msgstr "在线打开"

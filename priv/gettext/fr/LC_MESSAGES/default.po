@@ -31446,3 +31446,48 @@ msgid "%{count} photo, %{size}"
 msgid_plural "%{count} photos, %{size}"
 msgstr[0] "%{count} photo, %{size}"
 msgstr[1] "%{count} photos, %{size}"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Folders on this device"
+msgstr "Dossiers sur cet appareil"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "No folders are kept on this device yet. Make one available offline while connected."
+msgstr "Aucun dossier n’est encore conservé sur cet appareil. Rendez-en un disponible hors ligne pendant que vous êtes connecté."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "%{index} of %{total}"
+msgstr "%{index} sur %{total}"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "No connection. Changes are kept on this device."
+msgstr "Pas de connexion. Les modifications sont conservées sur cet appareil."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Changes not sent yet: %{count}"
+msgstr "Modifications pas encore envoyées : %{count}"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Sending the changes made offline…"
+msgstr "Envoi des modifications faites hors ligne…"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "The changes made offline were sent."
+msgstr "Les modifications faites hors ligne ont été envoyées."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Some changes could not be sent yet. They stay on this device."
+msgstr "Certaines modifications n’ont pas encore pu être envoyées. Elles restent sur cet appareil."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Open online"
+msgstr "Ouvrir en ligne"

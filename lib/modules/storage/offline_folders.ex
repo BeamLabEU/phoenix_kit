@@ -32,6 +32,7 @@ defmodule PhoenixKit.Modules.Storage.OfflineFolders do
   alias PhoenixKit.Modules.Storage.{AnnotationThumbnail, FileInstance, Libraries, URLSigner}
   alias PhoenixKit.Settings
   alias PhoenixKit.Users.Auth.Scope
+  alias PhoenixKit.Utils.Routes
   alias PhoenixKitWeb.Components.MediaCanvasViewer
 
   @default_max_files 300
@@ -128,6 +129,7 @@ defmodule PhoenixKit.Modules.Storage.OfflineFolders do
          "bytes" => bytes,
          "limits" => %{"files" => max_files(), "bytes" => max_bytes()},
          "files" => entries,
+         "items" => items(files, entries, scope),
          "etcher" => drawings(files)
        }}
     end
@@ -301,6 +303,84 @@ defmodule PhoenixKit.Modules.Storage.OfflineFolders do
     |> Enum.reject(&is_nil/1)
     |> Enum.uniq()
   end
+
+  # What the offline field view shows of each picture, in the folder's
+  # order: its name and size, the size the grid shows, and its drawing
+  # surface (`MediaCanvasViewer.field_shell/2`) over the downloaded sizes.
+  defp items(files, entries, scope) do
+    by_file = Enum.group_by(entries, & &1["uuid"])
+    user = scope.user
+
+    Enum.map(files, fn file ->
+      mine = Map.get(by_file, file.uuid, [])
+      urls = Map.new(mine, &{&1["variant"], &1["url"]})
+      card = Enum.find(@card_order, &Map.has_key?(urls, &1))
+
+      %{
+        "uuid" => file.uuid,
+        "name" => file.original_file_name,
+        "width" => file.width,
+        "height" => file.height,
+        "card" => card,
+        "card_url" => card && urls[card],
+        "shapes_url" => Routes.path("/api/media/offline/files/#{file.uuid}/shapes"),
+        "shell" =>
+          MediaCanvasViewer.field_shell(
+            %{
+              file_uuid: file.uuid,
+              urls: urls,
+              width: file.width,
+              height: file.height,
+              filename: file.original_file_name
+            },
+            user
+          )
+      }
+    end)
+  end
+
+  @doc """
+  A picture's shapes as the offline field view sends them back: read
+  (`shapes/2`) and written (`save_shapes/3`) for someone who may draw on it
+  where Media shows it (the viewer's rule: `MediaCanvasViewer.annotation_row_writable?/2`).
+  """
+  @spec shapes(Scope.t() | nil, String.t()) :: {:ok, list()} | {:error, :not_found}
+  def shapes(scope, file_uuid) do
+    with {:ok, file} <- writable_file(scope, file_uuid) do
+      {:ok, MediaCanvasViewer.offline_shapes(file.uuid)}
+    end
+  end
+
+  @doc "See `shapes/2`. `:ok`, `{:error, :partial}` or `{:error, :not_found}`."
+  @spec save_shapes(Scope.t() | nil, String.t(), list()) :: :ok | {:error, term()}
+  def save_shapes(scope, file_uuid, list) when is_list(list) do
+    with {:ok, file} <- writable_file(scope, file_uuid) do
+      MediaCanvasViewer.save_shapes(file.uuid, list, scope.user)
+    end
+  end
+
+  def save_shapes(_scope, _file_uuid, _list), do: {:error, :not_found}
+
+  defp writable_file(%Scope{} = scope, file_uuid) when is_binary(file_uuid) do
+    with true <- enabled?(),
+         {:ok, uuid} <- Ecto.UUID.cast(file_uuid),
+         %Storage.File{} = file <- Storage.get_file(uuid),
+         true <- is_nil(file.trashed_at) and file.status != "trashed",
+         %{} = library <- Libraries.get_library(file.library_uuid || Libraries.media_uuid()),
+         true <- may_open_library?(scope, library),
+         viewer = viewer_uuid(scope, library),
+         true <-
+           MediaCanvasViewer.annotation_row_writable?(file, %{
+             viewer_uuid: viewer,
+             current_user: scope.user
+           }) do
+      {:ok, file}
+    else
+      _ -> {:error, :not_found}
+    end
+  end
+
+  defp writable_file(_scope, _file_uuid), do: {:error, :not_found}
 
   # The Etcher shapes of each picture, as the viewer hands them to Etcher, under
   # the viewer's offline key (`MediaCanvasViewer.offline_key/2`).

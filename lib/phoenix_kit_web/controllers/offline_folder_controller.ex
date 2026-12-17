@@ -6,6 +6,9 @@ defmodule PhoenixKitWeb.OfflineFolderController do
       how many bytes, the folder holds alone and with its subfolders, and the
       limits — what the "Make available offline" dialog shows.
     * `GET /api/media/offline/folders/:uuid?subfolders=1`: the download.
+    * `GET` / `PUT /api/media/offline/files/:file_uuid/shapes`: a picture's
+      drawing, read to merge with and written back (`{"shapes": [...]}`), by
+      the offline field view once the connection is back.
 
   For the signed-in person only, by Media's own rule for the folder; a folder
   they may not open is a 404, the same as one that does not exist. Over the
@@ -30,6 +33,40 @@ defmodule PhoenixKitWeb.OfflineFolderController do
     case scope(conn) do
       {:ok, scope} -> answer(conn, OfflineFolders.manifest(scope, uuid, subfolders: subfolders?))
       error -> answer(conn, error)
+    end
+  end
+
+  # The offline field view sends a picture's drawing back with no LiveView:
+  # `GET` the server's shapes now (to merge with), `PUT` the merged list.
+  def shapes(conn, %{"file_uuid" => uuid}) do
+    case scope(conn) do
+      {:ok, scope} ->
+        case OfflineFolders.shapes(scope, uuid) do
+          {:ok, list} -> answer(conn, {:ok, %{"shapes" => list}})
+          error -> answer(conn, error)
+        end
+
+      error ->
+        answer(conn, error)
+    end
+  end
+
+  def save_shapes(conn, %{"file_uuid" => uuid} = params) do
+    case scope(conn) do
+      {:ok, scope} ->
+        case OfflineFolders.save_shapes(scope, uuid, params["shapes"]) do
+          :ok ->
+            answer(conn, {:ok, %{"saved" => true}})
+
+          {:error, :partial} ->
+            conn |> no_store() |> put_status(500) |> json(%{saved: false})
+
+          error ->
+            answer(conn, error)
+        end
+
+      error ->
+        answer(conn, error)
     end
   end
 

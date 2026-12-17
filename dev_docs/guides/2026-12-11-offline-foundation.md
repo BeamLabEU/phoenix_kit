@@ -255,5 +255,41 @@ progress, badges the folders this device keeps ("Offline") and removes one.
 Needs the foundation switch; the setting `storage_offline_folders` turns
 the offer off.
 
+### The offline field view
+
+With no connection, the media page is answered from the worker's kept copy
+(`pk-offline-copy`). `phoenix_kit.js` (`bootOfflineField`) then loads the
+admin bundle, and `window.PhoenixKitOfflineField` takes over the page. The
+download keeps the admin bundle and the Fresco, Etcher and Tessera files
+with the page, so the field view has everything it needs offline.
+
+What it shows comes from the pack's `items`, kept with the pack
+(`PhoenixKitOffline.packs.items(id)`):
+
+- the folders this device keeps;
+- each folder's pictures, as cards;
+- one picture at a time, with next/previous.
+
+Each item carries its drawing surface as HTML: `MediaCanvasViewer.field_shell/2`
+renders the viewer's canvas, layer and zoom ladder, without the image tool.
+`Etcher.offline.mount(root, {annotate: true})` starts the surface in Annotate
+with this device's shapes, and `unmount` stops it before the next picture.
+The page never reloads, so the laser meter's Bluetooth link carries on from
+one picture to the next.
+
+What is drawn stays in Etcher's `docs` store. The view sends it once the
+server answers: on `online`, on Etcher's `etcher:server-back` (cancelled, so
+Etcher does not reload), and on a 15-second check. Each picture goes through
+`Etcher.offline.sync(key, {fetch, save})`:
+
+1. `GET <prefix>/api/media/offline/files/:file_uuid/shapes` reads the
+   server's shapes.
+2. They are merged three ways with this device's, as the online load does.
+3. The result is written back with a `PUT` to the same path.
+
+The server writes the list as the viewer's `etcher:annotations-changed`
+does (`MediaCanvasViewer.save_shapes/3`), only for a picture the person may
+draw on (`annotation_row_writable?/2`, the library and the viewer rule).
+
 ## Not there yet
 - A `drain` helper with retries and a cross-tab lock.

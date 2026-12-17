@@ -1,7 +1,7 @@
 defmodule PhoenixKitWeb.Components.MediaBrowserOfflineTranslationsTest do
   @moduledoc """
   "Make available offline" (the folder menus, the dialog, the download's
-  messages, the media settings) is written in every shipped language, with
+  messages, the media settings, the offline field view) is written in every shipped language, with
   every placeholder kept.
   """
   use ExUnit.Case, async: true
@@ -32,7 +32,16 @@ defmodule PhoenixKitWeb.Components.MediaBrowserOfflineTranslationsTest do
     "Most photos in an offline folder",
     "A folder with more photos than this (its subfolders included, when they are asked for) cannot be made available offline (1 to %{max}).",
     "Largest offline folder (MB)",
-    "What one offline folder may download to a device, at most (1 to %{max} MB). The device also checks its own free space first."
+    "What one offline folder may download to a device, at most (1 to %{max} MB). The device also checks its own free space first.",
+    "Folders on this device",
+    "No folders are kept on this device yet. Make one available offline while connected.",
+    "%{index} of %{total}",
+    "No connection. Changes are kept on this device.",
+    "Changes not sent yet: %{count}",
+    "Sending the changes made offline…",
+    "The changes made offline were sent.",
+    "Some changes could not be sent yet. They stay on this device.",
+    "Open online"
   ]
 
   @plurals [

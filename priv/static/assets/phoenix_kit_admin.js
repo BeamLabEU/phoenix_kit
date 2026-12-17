@@ -11933,7 +11933,14 @@
           onProgress: function(pr) { self.show(self.t("downloading", { name: name, done: pr.done, total: pr.total })); }
         }).then(function(res) {
           if (res.ok) {
-            if (o.worker && o.worker.keepPage) o.worker.keepPage().catch(function() {});
+            // The page, and what its offline field view needs to draw with
+            // no connection: the admin bundle and the viewer libraries.
+            var libs = window.PhoenixKitLibraries && window.PhoenixKitLibraries.urls;
+            var extra = ["admin", "fresco", "etcher", "tessera"].map(function(k) {
+              var u = libs ? libs(k) : null;
+              return u && u.local;
+            }).filter(Boolean);
+            if (o.worker && o.worker.keepPage) o.worker.keepPage(extra).catch(function() {});
             return { msg: self.t("done", { name: name }), kind: "success" };
           }
           if (res.reason === "no_space") return { msg: self.t("no-space", { need: self.size(res.need), free: self.size(res.free) }) };
@@ -11959,6 +11966,252 @@
       });
     }
   };
+
+  // The offline field view: a media page answered with no connection (the
+  // offline worker's kept copy) shows the folders this device downloaded
+  // ("Make available offline"): their pictures, and each one open for drawing
+  // (Etcher in Annotate, the laser meter's link kept from picture to picture,
+  // since the page never reloads). What is drawn stays on the device until the
+  // server answers; then it is sent picture by picture, merged with what
+  // changed on the server meanwhile, still with no reload.
+  // Started by phoenix_kit.js (bootOfflineField); the words are the
+  // MediaOffline element's data-t-field-* (rendered with the page).
+  window.PhoenixKitOfflineField = (function() {
+    var started = false;
+    var words = null, root, grid, picker, status, sendBtn, viewer, stage, title, counter;
+    var items = [], index = -1, current = null, syncing = false, probe = null;
+
+    function t(key, vars) {
+      var text = (words && words.getAttribute("data-t-" + key)) || "";
+      return text.replace(/%\{(\w+)\}/g, function(m, k) { return vars && vars[k] != null ? String(vars[k]) : m; });
+    }
+    function el(tag, css, text) {
+      var e = document.createElement(tag);
+      if (css) e.style.cssText = css;
+      if (text != null) e.textContent = text;
+      return e;
+    }
+    function button(text, css) {
+      var b = el("button", "padding:6px 12px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;font:inherit;cursor:pointer;" + (css || ""), text);
+      b.type = "button";
+      return b;
+    }
+    function api() { return window.PhoenixKitOffline && window.PhoenixKitOffline.packs ? window.PhoenixKitOffline : null; }
+    function etcher() { return window.Etcher && window.Etcher.offline && window.Etcher.offline.mount ? window.Etcher.offline : null; }
+    function libs() {
+      var i = window.PhoenixKitInternals;
+      return i && i.viewerLibs ? i.viewerLibs().then(etcher) : Promise.resolve(etcher());
+    }
+
+    function start() {
+      if (started) return;
+      started = true;
+      words = document.querySelector('[phx-hook="MediaOffline"]');
+      // The LiveView has nothing to offer with no server, and joining later
+      // would render over this page.
+      try { if (window.liveSocket && window.liveSocket.disconnect) window.liveSocket.disconnect(); } catch (_) {}
+      try { window.dispatchEvent(new CustomEvent("phx:page-loading-stop", { detail: { kind: "initial" } })); } catch (_) {}
+      // Etcher's own way back (a reload) is not this page's: it sends the
+      // changes itself, keeping the meter's link.
+      window.addEventListener("etcher:server-back", function(e) { e.preventDefault(); syncAll(); });
+      build();
+      load();
+      window.addEventListener("online", function() { syncAll(); });
+      probe = setInterval(function() { refreshStatus(); syncAll(); }, 15000);
+    }
+
+    function build() {
+      root = el("div", "position:fixed;inset:0;z-index:2147482000;display:flex;flex-direction:column;background:#f8fafc;color:#0f172a;font:14px/1.4 system-ui,sans-serif;");
+      root.setAttribute("data-pk-offline-field", "");
+      var bar = el("div", "display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid #e2e8f0;background:#fff;");
+      var pill = el("span", "padding:3px 8px;border-radius:999px;background:#16a34a;color:#fff;font-size:12px;font-weight:600;", (words && words.getAttribute("data-folder-badge")) || "Offline");
+      picker = el("select", "padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;font:inherit;max-width:60vw;");
+      picker.setAttribute("aria-label", t("field-folders"));
+      picker.addEventListener("change", function() { openPack(picker.value); });
+      status = el("span", "flex:1 1 auto;color:#475569;font-size:13px;");
+      sendBtn = button(t("field-online"));
+      sendBtn.style.display = "none";
+      sendBtn.addEventListener("click", function() { window.location.reload(); });
+      bar.appendChild(pill); bar.appendChild(picker); bar.appendChild(status); bar.appendChild(sendBtn);
+      grid = el("div", "flex:1 1 auto;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;padding:14px;align-content:start;");
+      grid.setAttribute("data-pk-offline-grid", "");
+      viewer = el("div", "position:absolute;inset:0;display:none;flex-direction:column;background:#0f172a;");
+      viewer.setAttribute("data-pk-offline-viewer", "");
+      var vbar = el("div", "display:flex;align-items:center;gap:8px;padding:8px 10px;background:#0f172a;color:#f8fafc;");
+      var back = button(t("field-back"));
+      back.setAttribute("data-pk-offline-back", "");
+      back.addEventListener("click", closeViewer);
+      title = el("span", "flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;");
+      counter = el("span", "color:#94a3b8;font-size:13px;");
+      var prev = button("‹ " + t("field-previous"));
+      prev.setAttribute("data-pk-offline-prev", "");
+      prev.addEventListener("click", function() { show(index - 1); });
+      var next = button(t("field-next") + " ›");
+      next.setAttribute("data-pk-offline-next", "");
+      next.addEventListener("click", function() { show(index + 1); });
+      vbar.appendChild(back); vbar.appendChild(title); vbar.appendChild(counter); vbar.appendChild(prev); vbar.appendChild(next);
+      stage = el("div", "flex:1 1 auto;position:relative;min-height:0;background:#fff;");
+      viewer.appendChild(vbar); viewer.appendChild(stage);
+      root.appendChild(bar); root.appendChild(grid); root.appendChild(viewer);
+      document.body.appendChild(root);
+    }
+
+    function load() {
+      var o = api();
+      if (!o) return none();
+      o.packs.list().then(function(list) {
+        list = list.filter(function(p) { return p.kind === "media_folder"; });
+        if (!list.length) return none();
+        list.forEach(function(p) {
+          var opt = el("option", null, p.label || p.id);
+          opt.value = p.id;
+          picker.appendChild(opt);
+        });
+        openPack(list[0].id);
+        refreshStatus();
+        syncAll();
+      });
+    }
+
+    function none() {
+      picker.style.display = "none";
+      grid.appendChild(el("p", "grid-column:1/-1;color:#475569;", t("field-none")));
+    }
+
+    function openPack(id) {
+      api().packs.items(id).then(function(list) {
+        items = (list || []).filter(function(it) { return it && it.uuid && it.shell; });
+        while (grid.firstChild) grid.removeChild(grid.firstChild);
+        items.forEach(function(it, i) {
+          var card = button("", "position:relative;padding:0;border:0;border-radius:10px;overflow:hidden;aspect-ratio:1/1;background:#e2e8f0;");
+          card.setAttribute("data-pk-offline-item", it.uuid);
+          card.setAttribute("aria-label", it.name || "");
+          if (it.card_url) {
+            var img = el("img", "width:100%;height:100%;object-fit:cover;display:block;");
+            img.alt = "";
+            img.loading = "lazy";
+            img.src = it.card_url;
+            card.appendChild(img);
+          }
+          card.addEventListener("click", function() { show(i); });
+          grid.appendChild(card);
+        });
+      });
+    }
+
+    // One picture at a time: the drawing before it is stopped, its markup
+    // replaced, and the next one started in Annotate. The meter's link is the
+    // page's, so it carries on.
+    function show(i) {
+      if (!items.length) return;
+      i = (i + items.length) % items.length;
+      var it = items[i];
+      index = i;
+      viewer.style.display = "flex";
+      title.textContent = it.name || "";
+      counter.textContent = t("field-count", { index: i + 1, total: items.length });
+      libs().then(function(E) {
+        if (!E || index !== i) return;
+        if (current) { E.unmount(current); current = null; }
+        while (stage.firstChild) stage.removeChild(stage.firstChild);
+        var holder = document.createElement("div");
+        holder.innerHTML = it.shell;
+        var shell = holder.firstElementChild;
+        if (!shell) return;
+        stage.appendChild(shell);
+        current = shell;
+        return E.mount(shell, { annotate: true });
+      }).then(refreshStatus, refreshStatus);
+    }
+
+    function closeViewer() {
+      var E = etcher();
+      if (E && current) E.unmount(current);
+      current = null;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      viewer.style.display = "none";
+      refreshStatus();
+    }
+
+    function unsentKeys() {
+      var E = etcher();
+      if (E) return E.dirtyKeys();
+      // Not loaded yet (no picture opened since the page came up): only load
+      // it when this device keeps drawings at all.
+      var idb = window.indexedDB;
+      if (!idb || typeof idb.databases !== "function") return libs().then(function(e) { return e ? e.dirtyKeys() : []; });
+      return idb.databases().then(function(list) {
+        var kept = (list || []).some(function(d) { return d && d.name === "etcher-offline"; });
+        return kept ? libs().then(function(e) { return e ? e.dirtyKeys() : []; }) : [];
+      }, function() { return []; });
+    }
+
+    function refreshStatus() {
+      return unsentKeys().then(function(keys) {
+        keys = keys.filter(function(k) { return /^file:/.test(k); });
+        if (syncing) return;
+        status.textContent = keys.length ? t("field-unsent", { count: keys.length }) : (navigator.onLine === false ? t("field-offline") : "");
+      });
+    }
+
+    function shapesUrl(uuid) {
+      var it = items.filter(function(x) { return x.uuid === uuid; })[0];
+      if (it && it.shapes_url) return it.shapes_url;
+      var base = (items[0] && items[0].shapes_url) || "";
+      return base ? base.replace(/\/files\/[^/]+\/shapes$/, "/files/" + uuid + "/shapes") : null;
+    }
+
+    function csrf() {
+      var m = document.querySelector('meta[name="csrf-token"]');
+      return m ? m.getAttribute("content") : "";
+    }
+
+    // Every picture drawn on with no connection, sent once the server answers.
+    function syncAll() {
+      if (syncing) return Promise.resolve();
+      return unsentKeys().then(function(keys) {
+        keys = keys.filter(function(k) { return /^file:/.test(k); });
+        if (!keys.length) { sendBtn.style.display = navigator.onLine === false ? "none" : sendBtn.style.display; return; }
+        var E = etcher();
+        if (!E) return;
+        syncing = true;
+        var sent = 0, failed = 0, reached = false;
+        return keys.reduce(function(p, key) {
+          return p.then(function() {
+            var url = shapesUrl(key.slice(5));
+            if (!url) { failed++; return; }
+            return E.sync(key, {
+              protect: "comment_count",
+              fetch: function() {
+                return fetch(url, { credentials: "same-origin", cache: "no-store" }).then(function(r) {
+                  if (!r.ok) throw new Error("HTTP " + r.status);
+                  reached = true;
+                  if (sent === 0 && failed === 0) status.textContent = t("field-sending");
+                  return r.json();
+                }).then(function(b) { return b.shapes || []; });
+              },
+              save: function(list) {
+                return fetch(url, {
+                  method: "PUT", credentials: "same-origin",
+                  headers: { "content-type": "application/json", "x-csrf-token": csrf() },
+                  body: JSON.stringify({ shapes: list })
+                }).then(function(r) {
+                  return r.ok ? r.json().then(function(b) { return b.saved !== false; }) : false;
+                }, function() { return false; });
+              }
+            }).then(function(r) { if (r.failed) failed++; else sent++; });
+          });
+        }, Promise.resolve()).then(function() {
+          syncing = false;
+          if (!reached) return refreshStatus();
+          sendBtn.style.display = "";
+          status.textContent = failed ? t("field-send-failed") : t("field-sent");
+        });
+      }).catch(function() { syncing = false; });
+    }
+
+    return { start: start, syncAll: syncAll, _show: show };
+  })();
 
   // Still inside the function that opens at the top of this file. The blocks
   // above that start at column 0 were moved from phoenix_kit.js as they were.

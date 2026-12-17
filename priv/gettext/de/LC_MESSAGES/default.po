@@ -31446,3 +31446,48 @@ msgid "%{count} photo, %{size}"
 msgid_plural "%{count} photos, %{size}"
 msgstr[0] "%{count} Foto, %{size}"
 msgstr[1] "%{count} Fotos, %{size}"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Folders on this device"
+msgstr "Ordner auf diesem Gerät"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "No folders are kept on this device yet. Make one available offline while connected."
+msgstr "Auf diesem Gerät sind noch keine Ordner gespeichert. Machen Sie einen offline verfügbar, solange Sie verbunden sind."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "%{index} of %{total}"
+msgstr "%{index} von %{total}"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "No connection. Changes are kept on this device."
+msgstr "Keine Verbindung. Änderungen werden auf diesem Gerät gespeichert."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Changes not sent yet: %{count}"
+msgstr "Noch nicht gesendete Änderungen: %{count}"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Sending the changes made offline…"
+msgstr "Die offline vorgenommenen Änderungen werden gesendet…"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "The changes made offline were sent."
+msgstr "Die offline vorgenommenen Änderungen wurden gesendet."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Some changes could not be sent yet. They stay on this device."
+msgstr "Einige Änderungen konnten noch nicht gesendet werden. Sie bleiben auf diesem Gerät."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Open online"
+msgstr "Online öffnen"

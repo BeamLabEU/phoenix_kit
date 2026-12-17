@@ -31455,3 +31455,48 @@ msgid "%{count} photo, %{size}"
 msgid_plural "%{count} photos, %{size}"
 msgstr[0] "%{count} foto, %{size}"
 msgstr[1] "%{count} fotos, %{size}"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Folders on this device"
+msgstr "Carpetas en este dispositivo"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "No folders are kept on this device yet. Make one available offline while connected."
+msgstr "Aún no hay carpetas guardadas en este dispositivo. Haz una disponible sin conexión mientras estés conectado."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "%{index} of %{total}"
+msgstr "%{index} de %{total}"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "No connection. Changes are kept on this device."
+msgstr "Sin conexión. Los cambios se guardan en este dispositivo."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Changes not sent yet: %{count}"
+msgstr "Cambios aún no enviados: %{count}"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Sending the changes made offline…"
+msgstr "Enviando los cambios hechos sin conexión…"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "The changes made offline were sent."
+msgstr "Se enviaron los cambios hechos sin conexión."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Some changes could not be sent yet. They stay on this device."
+msgstr "Algunos cambios aún no se pudieron enviar. Se quedan en este dispositivo."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Open online"
+msgstr "Abrir en línea"
