@@ -1076,31 +1076,26 @@
               }
             />
           </div>
-          <p
-            class="text-xs text-base-content/60 mt-3 hidden"
-            data-pk-offline-kept={
-              Enum.join(
-                [
-                  OfflineFolders.pack_id(d["folder_uuid"], false),
-                  OfflineFolders.pack_id(d["folder_uuid"], true)
-                ],
-                " "
-              )
-            }
-          >
-          </p>
-          <div class="modal-action">
-            <button
-              type="button"
-              phx-click="offline_folder_close"
-              phx-target={@myself}
-              class="btn btn-ghost"
+          <%!-- Kept on this device: since when, and the way to remove it
+               (MediaOffline fills and shows both). Beside the note, not in
+               the footer, which has no room for a third button. --%>
+          <div class="flex items-center justify-between gap-2 mt-3">
+            <p
+              class="text-xs text-base-content/60 hidden"
+              data-pk-offline-kept={
+                Enum.join(
+                  [
+                    OfflineFolders.pack_id(d["folder_uuid"], false),
+                    OfflineFolders.pack_id(d["folder_uuid"], true)
+                  ],
+                  " "
+                )
+              }
             >
-              {gettext("Cancel")}
-            </button>
+            </p>
             <button
               type="button"
-              class="btn btn-ghost text-error hidden"
+              class="btn btn-ghost btn-xs text-error shrink-0 hidden"
               data-pk-offline-remove={
                 Enum.join(
                   [
@@ -1115,6 +1110,16 @@
               phx-target={@myself}
             >
               {gettext("Remove from this device")}
+            </button>
+          </div>
+          <div class="modal-action">
+            <button
+              type="button"
+              phx-click="offline_folder_close"
+              phx-target={@myself}
+              class="btn btn-ghost"
+            >
+              {gettext("Cancel")}
             </button>
             <button
               type="submit"

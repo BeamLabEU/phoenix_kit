@@ -143,108 +143,113 @@
             <% end %>
           </button>
           <.table_row_menu
-            :if={not @readonly and @folder_actions}
+            :if={
+              (not @readonly and @folder_actions) or
+                (assigns[:offline] == true and not @filter_trash)
+            }
             id={dom_id(%{picker: @picker, id: @id}, "folder-kebab-grid-#{folder.uuid}")}
             class="!absolute top-1 right-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100"
           >
             <.table_row_menu_button
-              phx-click="start_rename_folder"
-              phx-target={@myself}
-              phx-value-folder-uuid={folder.uuid}
-              icon="hero-pencil"
-              label={gettext("Rename")}
-            />
-            <.table_row_menu_button
-              :if={assigns[:offline]}
+              :if={assigns[:offline] == true and not @filter_trash}
               phx-click="offline_folder_open"
               phx-target={@myself}
               phx-value-folder-uuid={folder.uuid}
               icon="hero-arrow-down-tray"
               label={gettext("Make available offline")}
             />
-            <.table_row_menu_button
-              phx-click="start_edit_folder_description"
-              phx-target={@myself}
-              phx-value-folder-uuid={folder.uuid}
-              icon="hero-document-text"
-              label={
-                if folder.description in [nil, ""],
-                  do: gettext("Add description"),
-                  else: gettext("Edit description")
-              }
-            />
-            <li role="none">
-              <div class="px-3 py-1.5">
-                <span class="text-xs font-semibold text-base-content/50 mb-1 block">
-                  {gettext("Color")}
-                </span>
-                <div class="flex flex-wrap gap-1">
-                  <%= for color <- PhoenixKit.Modules.Storage.Folder.colors() do %>
-                    <button
-                      phx-click="change_folder_color"
-                      phx-target={@myself}
-                      phx-value-folder-uuid={folder.uuid}
-                      phx-value-color={color}
-                      class={[
-                        "w-4 h-4 rounded-full border-2 transition-transform hover:scale-125",
-                        if(
-                          folder.color == color ||
-                            (folder.color == nil && color == "default"),
-                          do: "border-base-content scale-110",
-                          else: "border-transparent"
-                        )
-                      ]}
-                      style={"background-color: #{folder_color_hex(color) || "oklch(var(--wa))"}"}
-                      title={color}
-                    ></button>
-                  <% end %>
+            <%= if not @readonly and @folder_actions do %>
+              <.table_row_menu_button
+                phx-click="start_rename_folder"
+                phx-target={@myself}
+                phx-value-folder-uuid={folder.uuid}
+                icon="hero-pencil"
+                label={gettext("Rename")}
+              />
+              <.table_row_menu_button
+                phx-click="start_edit_folder_description"
+                phx-target={@myself}
+                phx-value-folder-uuid={folder.uuid}
+                icon="hero-document-text"
+                label={
+                  if folder.description in [nil, ""],
+                    do: gettext("Add description"),
+                    else: gettext("Edit description")
+                }
+              />
+              <li role="none">
+                <div class="px-3 py-1.5">
+                  <span class="text-xs font-semibold text-base-content/50 mb-1 block">
+                    {gettext("Color")}
+                  </span>
+                  <div class="flex flex-wrap gap-1">
+                    <%= for color <- PhoenixKit.Modules.Storage.Folder.colors() do %>
+                      <button
+                        phx-click="change_folder_color"
+                        phx-target={@myself}
+                        phx-value-folder-uuid={folder.uuid}
+                        phx-value-color={color}
+                        class={[
+                          "w-4 h-4 rounded-full border-2 transition-transform hover:scale-125",
+                          if(
+                            folder.color == color ||
+                              (folder.color == nil && color == "default"),
+                            do: "border-base-content scale-110",
+                            else: "border-transparent"
+                          )
+                        ]}
+                        style={"background-color: #{folder_color_hex(color) || "oklch(var(--wa))"}"}
+                        title={color}
+                      ></button>
+                    <% end %>
+                  </div>
                 </div>
-              </div>
-            </li>
-            <%!-- A trashed folder comes back with its
+              </li>
+              <%!-- A trashed folder comes back with its
                  contents (`restore_folder/2`); the bulk
                  Restore has always handled folders too. --%>
-            <.table_row_menu_button
-              :if={@filter_trash}
-              phx-click="restore_folder"
-              phx-target={@myself}
-              phx-value-folder-uuid={folder.uuid}
-              icon="hero-arrow-uturn-left"
-              label={gettext("Restore")}
-            />
-            <.table_row_menu_button
-              :if={not @filter_trash}
-              phx-click="prepare_move_folder"
-              phx-target={@myself}
-              phx-value-folder-uuid={folder.uuid}
-              icon="hero-folder-arrow-down"
-              label={gettext("Move")}
-            />
-            <.table_row_menu_button
-              :if={not (@picker and @filter_trash)}
-              phx-click="delete_folder"
-              phx-target={@myself}
-              phx-value-id={folder.uuid}
-              data-confirm={
-                client_confirm(
-                  @removal_guarded,
-                  if(@filter_trash,
-                    do:
-                      gettext(
-                        "Permanently delete '%{name}' and all its contents? This cannot be undone.",
-                        name: folder.name
-                      ),
-                    else:
-                      gettext("Move '%{name}' and all its contents to trash?",
-                        name: folder.name
-                      )
+              <.table_row_menu_button
+                :if={@filter_trash}
+                phx-click="restore_folder"
+                phx-target={@myself}
+                phx-value-folder-uuid={folder.uuid}
+                icon="hero-arrow-uturn-left"
+                label={gettext("Restore")}
+              />
+              <.table_row_menu_button
+                :if={not @filter_trash}
+                phx-click="prepare_move_folder"
+                phx-target={@myself}
+                phx-value-folder-uuid={folder.uuid}
+                icon="hero-folder-arrow-down"
+                label={gettext("Move")}
+              />
+              <.table_row_menu_button
+                :if={not (@picker and @filter_trash)}
+                phx-click="delete_folder"
+                phx-target={@myself}
+                phx-value-id={folder.uuid}
+                data-confirm={
+                  client_confirm(
+                    @removal_guarded,
+                    if(@filter_trash,
+                      do:
+                        gettext(
+                          "Permanently delete '%{name}' and all its contents? This cannot be undone.",
+                          name: folder.name
+                        ),
+                      else:
+                        gettext("Move '%{name}' and all its contents to trash?",
+                          name: folder.name
+                        )
+                    )
                   )
-                )
-              }
-              icon="hero-trash"
-              label={gettext("Delete")}
-              variant="error"
-            />
+                }
+                icon="hero-trash"
+                label={gettext("Delete")}
+                variant="error"
+              />
+            <% end %>
           </.table_row_menu>
       <% end %>
     </div>

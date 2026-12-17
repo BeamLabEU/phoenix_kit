@@ -3299,6 +3299,16 @@
   }
 
   window.PhoenixKitAdminHooks.AnnotationBurn = {
+    // Etcher's `mode_memory` for this viewer (the layer's `data-mode-memory`):
+    // sessionStorage `etcher:mode:<name>` = "annotate" while the last picture
+    // was left in Annotate. Read here directly: Etcher is not loaded while
+    // the burned copy is on screen.
+    _annotateRemembered() {
+      var name = this.el.dataset.modeMemory;
+      if (!name) return false;
+      try { return window.sessionStorage.getItem("etcher:mode:" + name) === "annotate"; } catch (_) { return false; }
+    },
+
     mounted() {
       var self = this;
       this._uuid = this.el.dataset.fileUuid;
@@ -3347,7 +3357,15 @@
       // Came here from the pencil in the burned view: the live layer is up
       // now, so turn Etcher on — that press meant "let me draw", not "show
       // me the shapes".
-      if (this.el.dataset.autoAnnotate === "true") this._armEtcher();
+      if (this.el.dataset.autoAnnotate === "true") {
+        this._armEtcher();
+      } else if (this.el.dataset.burnMode === "true" && this.el.dataset.canAnnotate === "true" &&
+          this._annotateRemembered()) {
+        // The previous picture was left in Annotate (next/previous remounts
+        // this viewer): straight back to drawing, as the pencil would. The
+        // live layer's own `mode_memory` covers a picture with no burn.
+        this.pushEventTo(this.el, "toggle_burn_mode", { annotate: true });
+      }
 
       // So does closing the viewer, and stepping to the neighbour: an arrow
       // or a chevron remounts the viewer on the next file and tears this
@@ -11862,7 +11880,11 @@
           return '[data-pk-folder="' + u + '"]{position:relative}' +
             '[data-pk-folder="' + u + '"]::after{content:' + label + ';position:absolute;left:.375rem;bottom:.375rem;' +
             'font-size:.625rem;line-height:1;font-weight:600;padding:.25rem .375rem;border-radius:9999px;' +
-            'background:var(--color-success,#16a34a);color:var(--color-success-content,#fff);pointer-events:none}';
+            'background:var(--color-success,#16a34a);color:var(--color-success-content,#fff);pointer-events:none}' +
+            // The list view: a pill after the folder's name, in the line.
+            '[data-pk-folder-inline="' + u + '"]::after{content:' + label + ';display:inline-block;margin-left:.5rem;' +
+            'vertical-align:middle;font-size:.625rem;line-height:1;font-weight:600;padding:.25rem .375rem;border-radius:9999px;' +
+            'background:var(--color-success,#16a34a);color:var(--color-success-content,#fff)}';
         }).join("\n");
         self.dialog();
       }, function() {});
@@ -11881,7 +11903,11 @@
         return;
       }
       var when = Math.max.apply(null, kept.map(function(p) { return p.savedAt || 0; }));
-      note.textContent = this.t("kept", { when: new Date(when).toLocaleString() });
+      var text = this.t("kept", { when: new Date(when).toLocaleString() });
+      // Only a change: writing the text replaces the note's text node, which
+      // the observer below this dialog sees and answers by calling this
+      // again, without end (the page froze with the dialog open).
+      if (note.textContent !== text) note.textContent = text;
       note.classList.remove("hidden");
       if (btn) btn.classList.remove("hidden");
     },
