@@ -31292,3 +31292,23 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "table"
 msgstr ""
+
+#: lib/phoenix_kit/offline.ex:182
+#, elixir-autogen, elixir-format
+msgid "Log out and delete unsent changes?"
+msgstr "Uscire ed eliminare le modifiche non inviate?"
+
+#: lib/phoenix_kit/offline.ex:183
+#, elixir-autogen, elixir-format
+msgid "Changes made on this device and not sent yet: %{count}. Logging out deletes them. To keep them, cancel, go online and wait until they are sent."
+msgstr "Modifiche fatte su questo dispositivo e non ancora inviate: %{count}. Uscendo verranno eliminate. Per conservarle, annulla, torna online e attendi che vengano inviate."
+
+#: lib/phoenix_kit/offline.ex:187
+#, elixir-autogen, elixir-format
+msgid "Changes made on this device may not be sent yet. Logging out deletes them. To keep them, cancel, go online and wait until they are sent."
+msgstr "Le modifiche fatte su questo dispositivo potrebbero non essere ancora inviate. Uscendo verranno eliminate. Per conservarle, annulla, torna online e attendi che vengano inviate."
+
+#: lib/phoenix_kit/offline.ex:190
+#, elixir-autogen, elixir-format
+msgid "Log out and delete"
+msgstr "Esci ed elimina"

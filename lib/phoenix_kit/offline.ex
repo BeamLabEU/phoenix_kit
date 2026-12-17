@@ -43,10 +43,24 @@ defmodule PhoenixKit.Offline do
   `<html>`) and the unsent-work guard (`data-pk-unsent-guard`) need no
   switch: they store nothing.
 
+  ## Logging out
+
+  What a device keeps for offline use is the signed-in person's, so a logout
+  takes it all: the outbox, Etcher's offline copies (pages, pictures, shapes,
+  photos waiting for upload) and every browser cache named `pk-…`. A click
+  on a link to `/users/log-out` is held while `phoenix_kit.js` asks each of
+  these sources (`window.PhoenixKitOffline.source/2`; a module registers its
+  own); when changes made offline are not sent yet, the kit's dialog asks
+  first (Cancel stays signed in). The page after a logout forgets
+  everything once more (`after_logout/1`), for a logout that came another
+  way.
+
   Guide: `dev_docs/guides/2026-12-11-offline-foundation.md`; design:
   `dev_docs/plans/2026-12-11-offline-foundation.md`. The two switches are
   independent: turning one on never turns on the other.
   """
+
+  use Gettext, backend: PhoenixKitWeb.Gettext
 
   import Plug.Conn, only: [fetch_cookies: 1, put_resp_cookie: 4, delete_resp_cookie: 3]
 
@@ -130,10 +144,12 @@ defmodule PhoenixKit.Offline do
   @doc """
   Called by every logout path (`PhoenixKitWeb.Users.Auth.log_out_user/1`,
   and the logout of one account of several). When this browser has ever
-  written to the outbox (`used_cookie/0` came with the request), answers
-  with `wipe_cookie/0`, so the next page that loads `phoenix_kit.js` deletes
-  the outbox database, and drops `used_cookie/0`. Otherwise the conn is
-  returned untouched: a site that never used the outbox sends no new cookie.
+  written to the outbox (`used_cookie/0` came with the request), or offline
+  annotating is on (`enabled?/0`: Etcher may keep copies on the device),
+  answers with `wipe_cookie/0`, so the next page that loads `phoenix_kit.js`
+  deletes the outbox database and forgets every offline copy, and drops
+  `used_cookie/0`. Otherwise the conn is returned untouched: a site that
+  keeps nothing offline sends no new cookie.
 
   Runs whatever `available?/0` says, so turning the foundation off later
   still wipes what was stored while it was on.
@@ -142,7 +158,7 @@ defmodule PhoenixKit.Offline do
   def after_logout(%Plug.Conn{} = conn) do
     conn = fetch_cookies(conn)
 
-    if Map.has_key?(conn.req_cookies, @used_cookie) do
+    if Map.has_key?(conn.req_cookies, @used_cookie) or enabled?() do
       conn
       |> put_resp_cookie(@wipe_cookie, "1",
         path: "/",
@@ -155,6 +171,24 @@ defmodule PhoenixKit.Offline do
     else
       conn
     end
+  end
+
+  # The logout question `phoenix_kit.js` asks (`LOGOUT_WORDS` there, which a
+  # test keeps equal to the .po files). Never called: it is where
+  # `mix gettext.extract` finds them.
+  @doc false
+  def __logout_words__ do
+    [
+      gettext("Log out and delete unsent changes?"),
+      gettext(
+        "Changes made on this device and not sent yet: %{count}. Logging out deletes them. To keep them, cancel, go online and wait until they are sent.",
+        count: 0
+      ),
+      gettext(
+        "Changes made on this device may not be sent yet. Logging out deletes them. To keep them, cancel, go online and wait until they are sent."
+      ),
+      gettext("Log out and delete")
+    ]
   end
 
   defp raw_config do

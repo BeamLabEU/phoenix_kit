@@ -138,8 +138,8 @@ elements.
 it with `pk_offline_wipe` (`PhoenixKit.Offline.after_logout/1`); the next page
 that loads `phoenix_kit.js` deletes the whole outbox database, every person
 and namespace, and only then drops the cookie. A logout therefore loses
-unsent entries: a module that queues work should tell the person before
-they sign out. The mark carries a short tag of its writer, so a tab that
+unsent entries; the logout question (next section) asks about them first.
+The mark carries a short tag of its writer, so a tab that
 was open before anything was written refuses (`signed_out`) once another
 person wrote. If local storage is available, a completed wipe also changes
 `localStorage["pk_offline_wipe"]`. This value contains no account details.
@@ -147,10 +147,49 @@ It tells an idle tab that missed both cookie changes to refuse further writes
 until reloaded. If a session is revoked or expires elsewhere, the data stays
 partitioned until the next logout on the device.
 
+## What the device keeps, at logout
+
+Everything a device keeps for offline use is the signed-in person's, so a
+logout takes it all. `phoenix_kit.js` knows each kind of thing kept as a
+**source**:
+
+```js
+window.PhoenixKitOffline.source("my_module", {
+  kept:    () => Promise<boolean>,        // anything on this device at all? (cheap)
+  pending: () => Promise<number | null>,  // changes not sent yet; null = cannot tell
+  forget:  () => Promise                  // delete it all
+});
+```
+
+Built in: `outbox` (the store above; every entry counts as unsent),
+`caches` (every browser cache named `pk-…`, the prefix for core's own
+offline copies) and `etcher` (Etcher's offline pages, pictures, shapes and
+photos waiting for upload; its count loads Etcher only when Etcher's
+database exists, its forget does not need Etcher). Register a source when
+your script runs; registering a name again replaces it. A module that keeps
+its data in the outbox or in a `pk-…` cache needs no source of its own.
+
+A click on any link to `/users/log-out` (core's menus, the confirmation and
+referral pages, a host's own) is held while the sources are asked:
+
+- nothing kept anywhere: the logout goes straight on;
+- kept, nothing unsent: everything is forgotten, then the logout;
+- unsent changes: the kit's dialog asks "Log out and delete unsent changes?"
+  with the count (or "may not be sent yet" when a source could not tell).
+  Cancel stays signed in and keeps everything; confirming forgets
+  everything, then logs out.
+
+A source that does not answer within 4 s is skipped, so a logout is never
+stuck. The page after a logout (`pk_offline_wipe`, sent at every logout
+while offline annotating is on, or once the outbox was used) forgets every
+source again, for a logout that came another way. `PhoenixKitOffline.pending()`,
+`forgetAll()` and `beforeLogout()` are there for a module's own sign-out
+button. `window.PhoenixKitConfirm.ask({text, title, confirm, cancel,
+danger})` is the kit's confirm dialog from code (resolves true or false).
+
 ## Not there yet
 
 - Opening a page with no connection (an app-shell service worker): designed
   in the plan, not built. A site has one service worker per scope, and
   Etcher's already holds `/`; do not register another.
 - A `drain` helper with retries and a cross-tab lock.
-- Wiping Etcher's offline data at logout (see the plan's Risks).

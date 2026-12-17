@@ -201,6 +201,9 @@ Core moves bytes; modules own meaning.
 
 ## Risks and known gaps
 
+- **Fixed 2026-12-17:** logging out now forgets Etcher's copies too, after
+  asking about unsent changes (the offline sources in the guide, "What the
+  device keeps, at logout"). The paragraph below is the original finding.
 - **Etcher keeps data after logout (pre-existing).** Core never calls
   `Etcher.offline.beforeLogout()`, so the `etcher-offline` database, its
   cached pages and its worker survive a logout. Offline, the worker can

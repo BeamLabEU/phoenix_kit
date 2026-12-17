@@ -6620,6 +6620,78 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     } else {
       setTimeout(loadForOfflineCopy, 0);
     }
+
+    // Etcher's offline copies (pages, the pictures on them, shapes, photos
+    // waiting for upload) are the signed-in person's: one of the sources
+    // PhoenixKitOffline asks and forgets at logout. Counting unsent changes
+    // needs Etcher, loaded only when its database exists; forgetting does
+    // not: with Etcher on the page its own forget() (it closes the database
+    // first), else the same three steps here.
+    var ETCHER_DB = "etcher-offline";
+    function etcherOffline() {
+      return window.Etcher && window.Etcher.offline && typeof window.Etcher.offline.forget === "function"
+        ? window.Etcher.offline : null;
+    }
+    function etcherDbExists() {
+      if (!window.indexedDB) return Promise.resolve(false);
+      if (typeof indexedDB.databases !== "function") return Promise.resolve(true);
+      return indexedDB.databases().then(function(list) {
+        return (list || []).some(function(d) { return d && d.name === ETCHER_DB; });
+      }, function() { return true; });
+    }
+    function etcherCaches() {
+      if (typeof caches === "undefined" || !caches.keys) return Promise.resolve([]);
+      return caches.keys().then(function(keys) {
+        return keys.filter(function(k) { return /^etcher-offline/.test(k); });
+      }, function() { return []; });
+    }
+    function etcherWorkers() {
+      var sw = navigator.serviceWorker;
+      if (!sw || typeof sw.getRegistrations !== "function") return Promise.resolve([]);
+      return sw.getRegistrations().then(function(regs) {
+        return regs.filter(function(r) {
+          var w = r.active || r.waiting || r.installing;
+          return w && /etcher-offline-sw/.test(w.scriptURL || "");
+        });
+      }, function() { return []; });
+    }
+    var etcherSource = {
+      kept: function() {
+        return Promise.all([etcherDbExists(), etcherCaches(), etcherWorkers()]).then(function(r) {
+          return r[0] || r[1].length > 0 || r[2].length > 0;
+        });
+      },
+      pending: function() {
+        return etcherDbExists().then(function(yes) {
+          if (!yes) return 0;
+          var off = etcherOffline();
+          var ready = off ? Promise.resolve(off) : loadEtcher().then(etcherOffline);
+          return ready.then(function(o) {
+            return o && typeof o.pending === "function" ? o.pending() : null;
+          }, function() { return null; });
+        });
+      },
+      forget: function() {
+        var off = etcherOffline();
+        if (off) return off.forget();
+        return Promise.all([
+          etcherCaches().then(function(names) { return Promise.all(names.map(function(k) { return caches["delete"](k); })); }),
+          etcherWorkers().then(function(regs) { return Promise.all(regs.map(function(r) { return r.unregister(); })); }),
+          new Promise(function(resolve) {
+            if (!window.indexedDB) return resolve();
+            var req = indexedDB.deleteDatabase(ETCHER_DB);
+            req.onsuccess = req.onerror = function() { resolve(); };
+            req.onblocked = function() { setTimeout(resolve, 300); };
+          })
+        ]);
+      }
+    };
+    // PhoenixKitOffline is built further down this file.
+    setTimeout(function() {
+      if (window.PhoenixKitOffline && typeof window.PhoenixKitOffline.source === "function") {
+        window.PhoenixKitOffline.source("etcher", etcherSource);
+      }
+    }, 0);
   })();
 
   // ============================================================================
@@ -7897,8 +7969,10 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     try { target.click(); } finally { passing = null; }
   }
 
-  function ask(el, text, actor, tab) {
-    if (asking) return;
+  // `answer` (optional): called with true/false instead of letting the
+  // click through — `PhoenixKitConfirm.ask` below.
+  function ask(el, text, actor, tab, answer) {
+    if (asking) { if (answer) answer(false); return; }
     var w = words(el);
     var title = el.getAttribute("data-pk-confirm-title");
     var red = danger(el);
@@ -7942,7 +8016,8 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       dialog.remove();
       var back = returnTarget(actor);
       if (back && back.focus) back.focus({ preventScroll: true });
-      if (yes) fire(actor, sig, tab);
+      if (answer) answer(!!yes);
+      else if (yes) fire(actor, sig, tab);
     }
     cancel.addEventListener("click", function() { done(false); });
     ok.addEventListener("click", function() { done(true); });
@@ -8098,6 +8173,25 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
 
   window.addEventListener("click", onConfirmClick, true);
   window.addEventListener("auxclick", onConfirmClick, true);
+
+  // The same dialog from code: resolves true on confirm, false on cancel
+  // (or when another question is already open). Options: text (required),
+  // title, confirm, cancel (the button words; the kit's by default),
+  // danger (red), from (the element focus returns to).
+  window.PhoenixKitConfirm = {
+    ask: function(opts) {
+      opts = opts || {};
+      var holder = document.createElement("span");
+      if (opts.title) holder.setAttribute("data-pk-confirm-title", opts.title);
+      if (opts.confirm) holder.setAttribute("data-pk-confirm-label", opts.confirm);
+      if (opts.cancel) holder.setAttribute("data-pk-confirm-cancel", opts.cancel);
+      if (opts.danger) holder.setAttribute("data-pk-confirm-danger", "true");
+      var from = opts.from || document.activeElement || holder;
+      return new Promise(function(resolve) {
+        ask(holder, String(opts.text || ""), from, false, resolve);
+      });
+    }
+  };
   document.addEventListener("phoenix.link.click", onLinkClick);
   document.addEventListener("keydown", onTwoStepKeydown, true);
   document.addEventListener("focusout", onTwoStepAway);
@@ -11576,6 +11670,15 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
 //                 ([data-pk-offline]) the page renders; wiped on the next page
 //                 after a logout (cookie pk_offline_wipe). No IndexedDB or no
 //                 marker: available false, reads empty, writes rejected.
+//   sources       what this device keeps for offline use, each registered with
+//                 source(name, {kept, pending, forget}): the outbox, caches
+//                 named "pk-…", Etcher's offline copies, and whatever a module
+//                 adds. A click on any link to /users/log-out is held while
+//                 they are asked: with unsent changes (pending > 0) the kit's
+//                 dialog asks first (Cancel stays signed in); then everything
+//                 is forgotten and the logout goes on. The next page after a
+//                 logout (cookie pk_offline_wipe) forgets everything again,
+//                 for a logout that came no other way.
 // ============================================================================
 (function () {
   if (typeof window !== "undefined" && window.__pkBundleLoads > 1) return;
@@ -11587,6 +11690,112 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
   var DB_NAME = "pk-offline";
   var USED = "pk_offline_used", WIPE = "pk_offline_wipe";
   var SEP = "\u0001";
+  var SOURCE_WAIT_MS = 4000; // a source that does not answer by then is skipped (never blocks a logout)
+
+  // The logout question, in the kit's languages: [title, body with the
+  // count, body when the count is unknown, the confirm button]. A test keeps
+  // them equal to the .po files (PhoenixKit.Offline.__logout_words__/0 is
+  // where gettext extracts them from). Cancel is the dialog's own word.
+  var LOGOUT_WORDS = {
+    en: ["Log out and delete unsent changes?",
+      "Changes made on this device and not sent yet: %{count}. Logging out deletes them. To keep them, cancel, go online and wait until they are sent.",
+      "Changes made on this device may not be sent yet. Logging out deletes them. To keep them, cancel, go online and wait until they are sent.",
+      "Log out and delete"],
+    de: ["Abmelden und nicht gesendete Änderungen löschen?",
+      "Auf diesem Gerät gemachte, noch nicht gesendete Änderungen: %{count}. Beim Abmelden werden sie gelöscht. Um sie zu behalten, brechen Sie ab, gehen Sie online und warten Sie, bis sie gesendet sind.",
+      "Auf diesem Gerät gemachte Änderungen sind möglicherweise noch nicht gesendet. Beim Abmelden werden sie gelöscht. Um sie zu behalten, brechen Sie ab, gehen Sie online und warten Sie, bis sie gesendet sind.",
+      "Abmelden und löschen"],
+    es: ["¿Cerrar sesión y eliminar los cambios no enviados?",
+      "Cambios hechos en este dispositivo que aún no se han enviado: %{count}. Al cerrar sesión se eliminarán. Para conservarlos, cancele, conéctese y espere a que se envíen.",
+      "Es posible que los cambios hechos en este dispositivo aún no se hayan enviado. Al cerrar sesión se eliminarán. Para conservarlos, cancele, conéctese y espere a que se envíen.",
+      "Cerrar sesión y eliminar"],
+    et: ["Logi välja ja kustuta saatmata muudatused?",
+      "Selles seadmes tehtud ja veel saatmata muudatusi: %{count}. Väljalogimine kustutab need. Nende säilitamiseks tühista, mine võrku ja oota, kuni need on saadetud.",
+      "Selles seadmes tehtud muudatused võivad olla veel saatmata. Väljalogimine kustutab need. Nende säilitamiseks tühista, mine võrku ja oota, kuni need on saadetud.",
+      "Logi välja ja kustuta"],
+    fr: ["Se déconnecter et supprimer les modifications non envoyées ?",
+      "Modifications faites sur cet appareil et pas encore envoyées : %{count}. La déconnexion les supprime. Pour les garder, annulez, reconnectez-vous à Internet et attendez qu'elles soient envoyées.",
+      "Des modifications faites sur cet appareil ne sont peut-être pas encore envoyées. La déconnexion les supprime. Pour les garder, annulez, reconnectez-vous à Internet et attendez qu'elles soient envoyées.",
+      "Se déconnecter et supprimer"],
+    it: ["Uscire ed eliminare le modifiche non inviate?",
+      "Modifiche fatte su questo dispositivo e non ancora inviate: %{count}. Uscendo verranno eliminate. Per conservarle, annulla, torna online e attendi che vengano inviate.",
+      "Le modifiche fatte su questo dispositivo potrebbero non essere ancora inviate. Uscendo verranno eliminate. Per conservarle, annulla, torna online e attendi che vengano inviate.",
+      "Esci ed elimina"],
+    pl: ["Wylogować się i usunąć niewysłane zmiany?",
+      "Zmiany wprowadzone na tym urządzeniu i jeszcze niewysłane: %{count}. Wylogowanie je usunie. Aby je zachować, anuluj, połącz się z internetem i poczekaj, aż zostaną wysłane.",
+      "Zmiany wprowadzone na tym urządzeniu mogą być jeszcze niewysłane. Wylogowanie je usunie. Aby je zachować, anuluj, połącz się z internetem i poczekaj, aż zostaną wysłane.",
+      "Wyloguj i usuń"],
+    ru: ["Выйти и удалить неотправленные изменения?",
+      "Изменения на этом устройстве, которые ещё не отправлены: %{count}. При выходе они будут удалены. Чтобы сохранить их, нажмите «Отмена», подключитесь к сети и дождитесь отправки.",
+      "Изменения на этом устройстве, возможно, ещё не отправлены. При выходе они будут удалены. Чтобы сохранить их, нажмите «Отмена», подключитесь к сети и дождитесь отправки.",
+      "Выйти и удалить"],
+    uk: ["Вийти й видалити невідправлені зміни?",
+      "Зміни на цьому пристрої, які ще не відправлено: %{count}. Під час виходу їх буде видалено. Щоб зберегти їх, натисніть «Скасувати», підключіться до мережі й дочекайтеся відправлення.",
+      "Зміни на цьому пристрої, можливо, ще не відправлено. Під час виходу їх буде видалено. Щоб зберегти їх, натисніть «Скасувати», підключіться до мережі й дочекайтеся відправлення.",
+      "Вийти й видалити"],
+    zh: ["退出登录并删除未发送的更改？",
+      "此设备上尚未发送的更改：%{count}。退出登录会删除它们。如需保留，请取消，连接网络并等待它们发送完成。",
+      "此设备上的更改可能尚未发送。退出登录会删除它们。如需保留，请取消，连接网络并等待它们发送完成。",
+      "退出登录并删除"]
+  };
+
+  function logoutWords(doc) {
+    var root = doc && doc.documentElement;
+    var lang = String((root && root.getAttribute && root.getAttribute("lang")) || "en").toLowerCase().split(/[-_]/)[0];
+    return LOGOUT_WORDS[lang] || LOGOUT_WORDS.en;
+  }
+
+  // A promise that settles by `ms` with `fallback` if the given one has not.
+  function within(win, p, ms, fallback) {
+    return new Promise(function (resolve) {
+      var done = false;
+      var t = win.setTimeout(function () { if (!done) { done = true; resolve(fallback); } }, ms);
+      Promise.resolve(p).then(function (v) {
+        if (done) return;
+        done = true; win.clearTimeout(t); resolve(v);
+      }, function () {
+        if (done) return;
+        done = true; win.clearTimeout(t); resolve(fallback);
+      });
+    });
+  }
+
+  // Whether an IndexedDB database of this name exists, asked without opening
+  // it (opening creates it). A browser that cannot list says "maybe" (true).
+  function dbExists(win, name) {
+    var idb;
+    try { idb = win.indexedDB; } catch (_) { idb = null; }
+    if (!idb) return Promise.resolve(false);
+    if (typeof idb.databases !== "function") return Promise.resolve(true);
+    return idb.databases().then(function (list) {
+      return (list || []).some(function (d) { return d && d.name === name; });
+    }, function () { return true; });
+  }
+
+  function deleteDb(win, name) {
+    var idb;
+    try { idb = win.indexedDB; } catch (_) { idb = null; }
+    if (!idb) return Promise.resolve();
+    return new Promise(function (resolve) {
+      var req = idb.deleteDatabase(name);
+      req.onsuccess = req.onerror = function () { resolve(); };
+      // Another tab holds it: it goes when that tab lets go.
+      req.onblocked = function () { win.setTimeout(resolve, 300); };
+    });
+  }
+
+  function cacheNames(win, test) {
+    var c;
+    try { c = win.caches; } catch (_) { c = null; }
+    if (!c || typeof c.keys !== "function") return Promise.resolve([]);
+    return c.keys().then(function (keys) { return keys.filter(test); }, function () { return []; });
+  }
+
+  function isLogoutLink(win, a) {
+    try {
+      return /\/users\/log-out\/?$/.test(new win.URL(a.getAttribute("href"), win.location.href).pathname);
+    } catch (_) { return false; }
+  }
 
   // ── Pure helpers (exported for test/js/offline.test.cjs) ───────────────
 
@@ -11732,6 +11941,10 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
       entry: function (id, change) { return run(function (s) { return s.get(id); }, change); },
       partition: function (part, change) {
         return run(function (s) { return s.index("part").getAll(part); }, change);
+      },
+      // Every entry of every person: the logout question counts them.
+      count: function () {
+        return run(function (s) { return s.count(); }, function (n) { return n; });
       },
       close: function () {
         var p = dbp;
@@ -12092,8 +12305,122 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
     api.store = store;
     api.wipe = wipe;
 
+    // ── sources: what the device keeps, asked and forgotten at logout ────
+    var sources = {};
+
+    // name → { kept(): Promise<bool>, pending(): Promise<number | null>
+    // (unsent changes; null = cannot tell), forget(): Promise }. Registering
+    // a name again replaces it.
+    function source(name, impl) {
+      if (typeof name !== "string" || !impl || typeof impl.forget !== "function") return;
+      sources[name] = impl;
+    }
+
+    function each(fn) {
+      return Object.keys(sources).map(function (name) { return fn(sources[name], name); });
+    }
+
+    function keptSources() {
+      return Promise.all(each(function (src) {
+        var kept = typeof src.kept === "function" ? src.kept() : true;
+        return within(win, kept, SOURCE_WAIT_MS, true).then(function (yes) { return yes ? src : null; });
+      })).then(function (list) { return list.filter(Boolean); });
+    }
+
+    // Unsent changes across the sources that keep anything: a number, or
+    // null when one of them could not tell.
+    function pending() {
+      return keptSources().then(function (list) {
+        return Promise.all(list.map(function (src) {
+          if (typeof src.pending !== "function") return 0;
+          return within(win, src.pending(), SOURCE_WAIT_MS, null);
+        }));
+      }).then(function (counts) {
+        var total = 0;
+        for (var i = 0; i < counts.length; i++) {
+          var n = counts[i];
+          if (n === null || n === undefined || typeof n !== "number" || isNaN(n)) return null;
+          total += n;
+        }
+        return total;
+      });
+    }
+
+    function forgetAll() {
+      return Promise.all(each(function (src) {
+        return within(win, src.forget(), SOURCE_WAIT_MS, undefined);
+      })).then(function () {});
+    }
+
+    // Resolves true to go on with the logout (everything forgotten), false
+    // to stay signed in. Asks only when something unsent is kept.
+    function beforeLogout(from) {
+      return keptSources().then(function (list) {
+        if (!list.length) return true;
+        return pending().then(function (n) {
+          if (n === 0) return true;
+          var w = logoutWords(doc);
+          var text = n === null ? w[2] : w[1].replace("%{count}", String(n));
+          var confirmApi = win.PhoenixKitConfirm;
+          if (!confirmApi || typeof confirmApi.ask !== "function") return true;
+          return confirmApi.ask({ title: w[0], text: text, confirm: w[3], danger: true, from: from });
+        }).then(function (go) {
+          if (!go) return false;
+          return forgetAll().then(function () { return true; });
+        });
+      });
+    }
+
+    api.source = source;
+    api.pending = pending;
+    api.forgetAll = forgetAll;
+    api.beforeLogout = beforeLogout;
+    api._sources = function () { return Object.assign({}, sources); }; // tests
+
+    // Built in: the outbox, and every cache named "pk-…" (core's own
+    // offline copies; see PhoenixKit.Offline).
+    source("outbox", {
+      kept: function () { return dbExists(win, DB_NAME); },
+      pending: function () { return backend && backend.count ? backend.count() : 0; },
+      forget: function () { return wipe(); }
+    });
+    source("caches", {
+      kept: function () { return cacheNames(win, function (k) { return /^pk-/.test(k); }).then(function (l) { return l.length > 0; }); },
+      pending: function () { return 0; },
+      forget: function () {
+        return cacheNames(win, function (k) { return /^pk-/.test(k); }).then(function (names) {
+          return Promise.all(names.map(function (k) { return win.caches["delete"](k); }));
+        });
+      }
+    });
+
+    // Any link to /users/log-out (the menus, the confirmation and referral
+    // pages, a host's own): held while the sources are asked, then the same
+    // click again, let through to whatever performs the logout
+    // (phoenix_html's data-method, or the browser for a GET). A device that
+    // keeps nothing goes straight on: the check is a database listing.
+    var passing = null;
+    function onLogoutClick(e) {
+      var t = e.target;
+      var a = t && t.closest ? t.closest("a[href]") : null;
+      if (!a || a === passing || !isLogoutLink(win, a)) return;
+      if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      beforeLogout(a).then(function (go) {
+        if (!go) return;
+        passing = a;
+        try { a.click(); } finally { passing = null; }
+      });
+    }
+
     // boot
-    if (wipePending()) wipe();
+    var wipeAtBoot = wipePending();
+    if (wipeAtBoot) wipe();
+    // The next page after a logout forgets the rest too, once every source
+    // has registered (the bundle's later sections, a module's script).
+    if (wipeAtBoot) win.setTimeout(forgetAll, 0);
+    doc.addEventListener("click", onLogoutClick, true);
     doc.addEventListener("input", onEdit, true);
     doc.addEventListener("beforeinput", onEdit, true);
     doc.addEventListener("pk:unsent-clear", onClearEvent, true);
@@ -12110,7 +12437,7 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
     module.exports.offline = {
       create: create, lvState: lvState, connectionState: connectionState,
       settleMs: settleMs, readCookie: readCookie, readMarker: readMarker,
-      utf8Length: utf8Length, ownerTag: ownerTag
+      utf8Length: utf8Length, ownerTag: ownerTag, logoutWords: LOGOUT_WORDS
     };
   }
 })();

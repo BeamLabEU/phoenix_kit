@@ -313,7 +313,12 @@ test("a size budget keeps the public file public", () => {
   // replaced adopts it, Alt+click on a plain link is left to the browser, an
   // aborted IndexedDB write keeps the refusal's reason, and the settle timer
   // keeps the lookback. 506 393 B, so 496 KiB = 507 904 B leaves ~1.5 KB).
-  assert.ok(publicBytes < 496 * 1024, "phoenix_kit.js is " + publicBytes + " bytes");
+  // -> 516 (logging out takes the device's offline copies with it, ~18 KB with
+  // its notes: the offline sources and the guard on every link to
+  // /users/log-out (the links render on public pages too), Etcher's copies as a
+  // source, `PhoenixKitConfirm.ask`, and the question in the kit's ten
+  // languages (~7 KB of it). 524 454 B, so 516 KiB = 528 384 B leaves ~3.8 KB).
+  assert.ok(publicBytes < 516 * 1024, "phoenix_kit.js is " + publicBytes + " bytes");
   assert.ok(adminBytes > publicBytes / 2, "the admin file is where the weight went");
 });
 

@@ -114,6 +114,18 @@ defmodule PhoenixKit.OfflineFoundationTest do
       assert conn.resp_cookies[Offline.wipe_cookie()].secure == true
     end
 
+    test "with offline annotating on, every logout asks for the wipe (Etcher keeps no cookie)" do
+      Application.put_env(:phoenix_kit, :offline_annotations, true)
+      conn = conn(:get, "/users/log-out", %{}) |> Offline.after_logout()
+      assert conn.resp_cookies[Offline.wipe_cookie()].value == "1"
+    end
+
+    test "with offline annotating off and no outbox, nothing (only a literal true counts)" do
+      Application.put_env(:phoenix_kit, :offline_annotations, "true")
+      conn = conn(:get, "/users/log-out", %{}) |> Offline.after_logout()
+      assert conn.resp_cookies == %{}
+    end
+
     test "runs whatever the switch says (what was stored while on is still wiped)" do
       refute Offline.available?()
 

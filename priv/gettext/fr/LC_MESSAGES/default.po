@@ -31292,3 +31292,23 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "table"
 msgstr ""
+
+#: lib/phoenix_kit/offline.ex:182
+#, elixir-autogen, elixir-format
+msgid "Log out and delete unsent changes?"
+msgstr "Se déconnecter et supprimer les modifications non envoyées ?"
+
+#: lib/phoenix_kit/offline.ex:183
+#, elixir-autogen, elixir-format
+msgid "Changes made on this device and not sent yet: %{count}. Logging out deletes them. To keep them, cancel, go online and wait until they are sent."
+msgstr "Modifications faites sur cet appareil et pas encore envoyées : %{count}. La déconnexion les supprime. Pour les garder, annulez, reconnectez-vous à Internet et attendez qu'elles soient envoyées."
+
+#: lib/phoenix_kit/offline.ex:187
+#, elixir-autogen, elixir-format
+msgid "Changes made on this device may not be sent yet. Logging out deletes them. To keep them, cancel, go online and wait until they are sent."
+msgstr "Des modifications faites sur cet appareil ne sont peut-être pas encore envoyées. La déconnexion les supprime. Pour les garder, annulez, reconnectez-vous à Internet et attendez qu'elles soient envoyées."
+
+#: lib/phoenix_kit/offline.ex:190
+#, elixir-autogen, elixir-format
+msgid "Log out and delete"
+msgstr "Se déconnecter et supprimer"
