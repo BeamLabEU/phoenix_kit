@@ -8,6 +8,8 @@ defmodule PhoenixKit.Users.RelationshipTypesTest do
   alias PhoenixKit.Test.Repo
   alias PhoenixKit.Users.OrganizationInvitation
   alias PhoenixKit.Users.OrganizationManager
+  alias PhoenixKit.Users.OrganizationManagers
+  alias PhoenixKit.Users.PersonOrganizations
   alias PhoenixKit.Users.RelationshipType
   alias PhoenixKit.Users.RelationshipTypes
 
@@ -86,8 +88,15 @@ defmodule PhoenixKit.Users.RelationshipTypesTest do
       assert error_on(cs, :key)
     end
 
-    test "refuses a type that grants no access until those links exist" do
+    test "refuses a person's link that grants no access: only organizations have those" do
       assert {:error, cs} = RelationshipTypes.create_type(attrs(%{can_act: false}))
+      assert error_on(cs, :can_act)
+
+      assert {:error, cs} =
+               RelationshipTypes.create_type(
+                 attrs(%{can_act: false, from_kind: "person", to_kind: "person"})
+               )
+
       assert error_on(cs, :can_act)
     end
 
@@ -107,6 +116,99 @@ defmodule PhoenixKit.Users.RelationshipTypesTest do
         assert {:error, cs} = RelationshipTypes.create_type(attrs(%{data: data}))
         assert error_on(cs, :data)
       end
+    end
+  end
+
+  describe "a type between two organizations" do
+    defp between(overrides) do
+      attrs(
+        Map.merge(
+          %{from_kind: "organization", to_kind: "organization", can_act: false},
+          overrides
+        )
+      )
+    end
+
+    test "two-sided: each end has its name, and both are needed" do
+      assert {:ok, type} =
+               RelationshipTypes.create_type(
+                 between(%{name: "Client of", inverse_name: "Supplier of"})
+               )
+
+      refute type.can_act
+      refute type.mutual
+      assert RelationshipType.between_organizations?(type)
+      assert RelationshipTypes.name(type, "en") == "Client of"
+      assert RelationshipTypes.inverse_name(type, "en") == "Supplier of"
+
+      assert {:error, cs} =
+               RelationshipTypes.create_type(between(%{name: "Client of", inverse_name: ""}))
+
+      assert error_on(cs, :inverse_name)
+
+      # Clearing the other end's name later is refused too.
+      assert {:error, cs} = RelationshipTypes.update_type(type, %{inverse_name: ""})
+      assert error_on(cs, :inverse_name)
+    end
+
+    test "mutual: one name is enough" do
+      assert {:ok, type} =
+               RelationshipTypes.create_type(
+                 between(%{name: "Partner", inverse_name: nil, mutual: true})
+               )
+
+      assert type.mutual
+      assert RelationshipTypes.inverse_name(type, "en") == "Partner"
+    end
+
+    test "cannot manage, and a type that acts cannot be mutual" do
+      assert {:error, cs} = RelationshipTypes.create_type(between(%{can_manage: true}))
+      assert error_on(cs, :can_manage)
+
+      assert {:error, cs} = RelationshipTypes.create_type(attrs(%{mutual: true}))
+      assert error_on(cs, :mutual)
+    end
+
+    test "mutual is fixed at creation" do
+      {:ok, type} = RelationshipTypes.create_type(between(%{}))
+      assert {:ok, updated} = RelationshipTypes.update_type(type, %{mutual: true, can_act: true})
+      refute updated.mutual
+      refute updated.can_act
+    end
+
+    test "ensure/3 creates it and answers a conflict on a different mutual" do
+      key = "partner_#{System.unique_integer([:positive])}"
+
+      opts = [
+        names: %{"en" => "Partner"},
+        from_kind: "organization",
+        to_kind: "organization",
+        mutual: true
+      ]
+
+      assert {:ok, type} = RelationshipTypes.ensure(key, opts)
+      assert type.mutual
+      assert {:ok, same} = RelationshipTypes.ensure(key, opts)
+      assert same.uuid == type.uuid
+
+      assert {:error, :type_conflict} =
+               RelationshipTypes.ensure(key, Keyword.put(opts, :mutual, false))
+    end
+
+    test "it is no type for a person's link" do
+      {:ok, type} = RelationshipTypes.create_type(between(%{}))
+      {actor, _admin} = Fixtures.admin_actor()
+      organization = Fixtures.organization()
+
+      assert {:error, :relationship_type_grants_no_access} =
+               OrganizationManagers.add(
+                 actor,
+                 organization.uuid,
+                 Fixtures.person().uuid,
+                 type: type.key
+               )
+
+      refute type.key in Enum.map(PersonOrganizations.link_types(), & &1.key)
     end
   end
 

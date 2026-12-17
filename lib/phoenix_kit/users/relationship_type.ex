@@ -8,25 +8,35 @@ defmodule PhoenixKit.Users.RelationshipType do
     * `can_act` — the from-person may enter the to-company through the switcher.
       A link of this type lives in `phoenix_kit_organization_managers`, and every
       row of that table means "may act", so the session code needs no type filter.
+      A type with it off grants nothing: its links live in
+      `phoenix_kit_account_links` (`PhoenixKit.Users.AccountLinks`), which no access
+      decision reads.
     * `can_manage` — they may also manage the company's people and profile.
+    * `mutual` — both ends call the link the same ("Partner"), so it has one name
+      and no direction. Only for a type that does not act and joins two accounts
+      of one kind.
     * `data` — core's multilang JSONB (`PhoenixKit.Utils.Multilang`): the translated
-      `_name` and `_inverse_name` ("Client of" and "Clients"). The built-in types are
-      seeded with an empty `data`, so their names are gettext strings until an admin
-      overrides them.
+      `_name` and `_inverse_name`. For an acting type they are the singular and the
+      name for several people ("Manager", "Managers"). For a two-sided type between
+      organizations they are how each end reads it, before the other end's name
+      ("Client of", "Supplier of"). The built-in types are seeded with an empty
+      `data`, so their names are gettext strings until an admin overrides them.
     * `status` — `active` or `archived`. Archiving stops new links; existing links
       and their sessions carry on.
     * `builtin` — seeded by the migration, never castable. It cannot be deleted.
       `manager`, the default of every grant, cannot be archived either; a site with no
       use for `staff` archives it.
 
-  ⚠️ `key`, the two kinds, `can_act` and `can_manage` are **fixed at creation**:
-  `update_changeset/2` does not cast them. `can_act` decides which table a link lives
-  in, and turning off `can_manage` would leave companies without a manager, past
-  the last-manager rule, with nobody asked. To change one, make a new type and move
-  the links.
+  ⚠️ `key`, the two kinds, `can_act`, `can_manage` and `mutual` are **fixed at
+  creation**: `update_changeset/2` does not cast them. `can_act` decides which table a
+  link lives in, turning off `can_manage` would leave companies without a manager, past
+  the last-manager rule, with nobody asked, and `mutual` decides how a link's two ends
+  are stored. To change one, make a new type and move the links.
 
-  Only acting types exist for now: `create_changeset/2` refuses `can_act: false`
-  until the table for links that grant no access arrives.
+  Two shapes exist for now: a person acting for an organization (`can_act`), and a link
+  between two organizations that grants nothing. `create_changeset/2` refuses the rest
+  (a person linked without acting, person to person) until someone needs them; the
+  links table already holds any pair of kinds.
   """
 
   use Ecto.Schema
@@ -48,7 +58,7 @@ defmodule PhoenixKit.Users.RelationshipType do
   @key_format ~r/\A[a-z][a-z0-9_]*\z/
   @key_max 64
 
-  @fixed ~w(key from_kind to_kind can_act can_manage)a
+  @fixed ~w(key from_kind to_kind can_act can_manage mutual)a
   @editable ~w(data status position)a
   @virtual ~w(name inverse_name)a
 
@@ -60,6 +70,7 @@ defmodule PhoenixKit.Users.RelationshipType do
           to_kind: String.t() | nil,
           can_act: boolean(),
           can_manage: boolean(),
+          mutual: boolean(),
           status: String.t(),
           position: integer(),
           builtin: boolean(),
@@ -74,6 +85,7 @@ defmodule PhoenixKit.Users.RelationshipType do
     field :to_kind, :string
     field :can_act, :boolean, default: false
     field :can_manage, :boolean, default: false
+    field :mutual, :boolean, default: false
     field :status, :string, default: "active"
     field :position, :integer, default: 0
     field :builtin, :boolean, default: false
@@ -110,15 +122,17 @@ defmodule PhoenixKit.Users.RelationshipType do
     |> validate_key()
     |> validate_inclusion(:from_kind, @kinds)
     |> validate_inclusion(:to_kind, @kinds)
-    |> validate_acting_only()
+    |> validate_shape()
     |> validate_editable()
     |> validate_primary_name()
+    |> validate_inverse_name()
     |> unique_constraint(:key,
       name: :phoenix_kit_relationship_types_key_index,
       message: "is already taken"
     )
     |> check_constraint(:can_manage, name: :phoenix_kit_relationship_types_manage_check)
     |> check_constraint(:can_act, name: :phoenix_kit_relationship_types_act_check)
+    |> check_constraint(:mutual, name: :phoenix_kit_relationship_types_mutual_check)
   end
 
   @doc """
@@ -133,6 +147,7 @@ defmodule PhoenixKit.Users.RelationshipType do
     |> validate_editable()
     |> validate_builtin_stays_active()
     |> validate_primary_name()
+    |> validate_inverse_name()
   end
 
   # The form edits the primary-language names as plain fields and, with translations
@@ -197,19 +212,28 @@ defmodule PhoenixKit.Users.RelationshipType do
     )
   end
 
-  defp validate_acting_only(changeset) do
-    can_act? = get_field(changeset, :can_act)
+  # The two shapes a type can have: a person acting for an organization, or two
+  # organizations linked with no access.
+  defp validate_shape(changeset) do
+    kinds = {get_field(changeset, :from_kind), get_field(changeset, :to_kind)}
 
-    changeset
-    |> then(fn cs ->
-      if can_act?, do: cs, else: add_error(cs, :can_act, "only acting types are available")
-    end)
-    |> then(fn cs ->
-      if can_act? and
-           (get_field(cs, :from_kind) != "person" or get_field(cs, :to_kind) != "organization"),
-         do: add_error(cs, :can_act, "needs a person acting for an organization"),
-         else: cs
-    end)
+    case {get_field(changeset, :can_act), kinds} do
+      {true, {"person", "organization"}} ->
+        if get_field(changeset, :mutual),
+          do: add_error(changeset, :mutual, "is not available for a type that acts"),
+          else: changeset
+
+      {true, _kinds} ->
+        add_error(changeset, :can_act, "needs a person acting for an organization")
+
+      {_no, {"organization", "organization"}} ->
+        if get_field(changeset, :can_manage),
+          do: add_error(changeset, :can_manage, "needs a type that acts"),
+          else: changeset
+
+      {_no, _kinds} ->
+        add_error(changeset, :can_act, "only links between organizations are available")
+    end
   end
 
   defp validate_editable(changeset) do
@@ -241,4 +265,25 @@ defmodule PhoenixKit.Users.RelationshipType do
       do: changeset,
       else: add_error(changeset, :name, "can't be blank")
   end
+
+  # A two-sided type that does not act is read from both ends ("Client of" on one
+  # organization's page, "Supplier of" on the other's), so the other end needs its
+  # name too. An acting type's second name is the plural, and optional.
+  defp validate_inverse_name(changeset) do
+    two_sided? = not get_field(changeset, :can_act) and not get_field(changeset, :mutual)
+
+    if two_sided? and is_nil(Multilang.text_field(get_field(changeset, :data), "inverse_name")),
+      do: add_error(changeset, :inverse_name, "can't be blank"),
+      else: changeset
+  end
+
+  @doc """
+  Whether the type links two organizations. Such a link grants no access and lives in
+  `phoenix_kit_account_links`.
+  """
+  @spec between_organizations?(t()) :: boolean()
+  def between_organizations?(%__MODULE__{can_act: false, from_kind: kind, to_kind: kind}),
+    do: kind == "organization"
+
+  def between_organizations?(%__MODULE__{}), do: false
 end

@@ -1,11 +1,12 @@
 defmodule PhoenixKitWeb.Live.Users.RelationshipTypeForm do
   @moduledoc """
-  Add or edit a relationship type: its translated names and, on creation, what people of
-  this type can do. The key comes from the name and stays out of the way unless the name
-  has no Latin letters to make one from.
+  Add or edit a relationship type: its translated names and, on creation, what it joins.
+  The key comes from the name and stays out of the way unless the name has no Latin
+  letters to make one from.
 
-  Every type offered here acts for an organization, until the links that grant no access
-  exist. What it can do is fixed at creation, so the edit form shows it as text.
+  A type joins a person and an organization (the person acts for it, and may manage it),
+  or two organizations (a link that grants nothing, two-sided or mutual). What a type is
+  is fixed at creation, so the edit form shows it as text.
   """
   use PhoenixKitWeb, :live_view
 
@@ -18,7 +19,18 @@ defmodule PhoenixKitWeb.Live.Users.RelationshipTypeForm do
   alias PhoenixKitWeb.PageHeading
 
   @translatable_fields ["name", "inverse_name"]
-  @acting %{"from_kind" => "person", "to_kind" => "organization", "can_act" => "true"}
+  @acting %{
+    "from_kind" => "person",
+    "to_kind" => "organization",
+    "can_act" => "true",
+    "mutual" => "false"
+  }
+  @between_organizations %{
+    "from_kind" => "organization",
+    "to_kind" => "organization",
+    "can_act" => "false",
+    "can_manage" => "false"
+  }
 
   @impl true
   def mount(_params, _session, socket), do: {:ok, mount_multilang(socket, open_on: :primary)}
@@ -105,15 +117,22 @@ defmodule PhoenixKitWeb.Live.Users.RelationshipTypeForm do
       )
 
     if socket.assigns.live_action == :new do
-      params = Map.merge(params, @acting)
+      params = params |> Map.delete("joins") |> Map.merge(shape(params))
 
       if params["key"] in [nil, "", socket.assigns.derived_key],
         do: {Map.delete(params, "key"), true},
         else: {params, false}
     else
-      {Map.drop(params, ["key", "can_manage"]), false}
+      {Map.drop(params, ["key", "joins", "can_manage", "mutual"]), false}
     end
   end
+
+  # The form asks what the type joins; the kinds and `can_act` follow from the answer
+  # and are never read from the form.
+  defp shape(%{"joins" => "organizations"} = params),
+    do: Map.put(@between_organizations, "mutual", params["mutual"] || "false")
+
+  defp shape(_params), do: @acting
 
   defp save(socket, :new, params) do
     finish(socket, RelationshipTypes.create_type(params, actor(socket)), gettext("Type created"))
@@ -142,6 +161,31 @@ defmodule PhoenixKitWeb.Live.Users.RelationshipTypeForm do
   defp key_error?(changeset), do: Keyword.has_key?(changeset.errors, :key)
 
   defp can_manage?(changeset), do: Ecto.Changeset.get_field(changeset, :can_manage) == true
+  defp mutual?(changeset), do: Ecto.Changeset.get_field(changeset, :mutual) == true
+
+  defp between_organizations?(changeset),
+    do: Ecto.Changeset.get_field(changeset, :from_kind) == "organization"
+
+  # The two names mean different things for the two shapes: singular and plural for
+  # people, each end's reading for two organizations.
+  defp name_label(true, false), do: gettext("Name on the first organization's side")
+  defp name_label(_between?, _mutual?), do: gettext("Name")
+
+  defp name_placeholder(true, false), do: gettext("For example: Client of")
+  defp name_placeholder(true, true), do: gettext("For example: Partner")
+  defp name_placeholder(_between?, _mutual?), do: gettext("For example: Warehouse staff")
+
+  defp what_it_is(%RelationshipType{can_manage: true}),
+    do: gettext("Act for an organization and manage its people and profile.")
+
+  defp what_it_is(%RelationshipType{can_act: true}),
+    do: gettext("Act for an organization, but not manage it.")
+
+  defp what_it_is(%RelationshipType{mutual: true}),
+    do: gettext("Links two organizations, the same for both. It grants no access.")
+
+  defp what_it_is(%RelationshipType{}),
+    do: gettext("Links two organizations, each with its own name for it. It grants no access.")
 
   @impl true
   def render(assigns) do
@@ -152,6 +196,8 @@ defmodule PhoenixKitWeb.Live.Users.RelationshipTypeForm do
         get_lang_data(assigns.changeset, assigns.current_lang, assigns.multilang_enabled)
       )
       |> assign(:new?, assigns.live_action == :new)
+      |> assign(:between?, between_organizations?(assigns.changeset))
+      |> assign(:mutual?, mutual?(assigns.changeset))
 
     ~H"""
     <PhoenixKitWeb.Components.LayoutWrapper.app_layout
@@ -169,6 +215,41 @@ defmodule PhoenixKitWeb.Live.Users.RelationshipTypeForm do
       <div class="max-w-2xl mx-auto px-4 py-6">
         <.form for={@form} id="relationship-type-form" phx-change="validate" phx-submit="save">
           <div class="card bg-base-100 shadow-sm">
+            <%!-- What the type joins comes first: the name fields below are worded by it. --%>
+            <fieldset :if={@new?} class="card-body pb-0">
+              <legend class="font-semibold mb-2">{gettext("What does this type join?")}</legend>
+              <label class="flex items-start gap-3 py-1 cursor-pointer">
+                <input
+                  type="radio"
+                  name="relationship_type[joins]"
+                  value="person"
+                  class="radio radio-sm mt-0.5"
+                  checked={not @between?}
+                />
+                <span>
+                  <span class="block">{gettext("A person and an organization")}</span>
+                  <span class="block text-sm text-base-content/70">
+                    {gettext("The person can act for the organization.")}
+                  </span>
+                </span>
+              </label>
+              <label class="flex items-start gap-3 py-1 cursor-pointer">
+                <input
+                  type="radio"
+                  name="relationship_type[joins]"
+                  value="organizations"
+                  class="radio radio-sm mt-0.5"
+                  checked={@between?}
+                />
+                <span>
+                  <span class="block">{gettext("Two organizations")}</span>
+                  <span class="block text-sm text-base-content/70">
+                    {gettext("A recorded link, such as client and supplier. It grants no access.")}
+                  </span>
+                </span>
+              </label>
+            </fieldset>
+
             <.multilang_tabs
               multilang_enabled={@multilang_enabled}
               language_tabs={@language_tabs}
@@ -191,12 +272,18 @@ defmodule PhoenixKitWeb.Live.Users.RelationshipTypeForm do
                   current_lang={@current_lang}
                   primary_language={@primary_language}
                   lang_data={@lang_data}
-                  label={gettext("Name")}
-                  placeholder={gettext("For example: Warehouse staff")}
+                  label={name_label(@between?, @mutual?)}
+                  placeholder={name_placeholder(@between?, @mutual?)}
                   required={not @type.builtin}
                   class="w-full"
                 />
+                <p :if={@between? and not @mutual?} class="text-sm text-base-content/70 -mt-3">
+                  {gettext(
+                    "Both names read before the other organization's name: \"Client of Acme\" on one page, \"Supplier of Borealis\" on the other."
+                  )}
+                </p>
                 <.translatable_field
+                  :if={not @between?}
                   field_name="inverse_name"
                   form_prefix="relationship_type"
                   changeset={@changeset}
@@ -209,11 +296,65 @@ defmodule PhoenixKitWeb.Live.Users.RelationshipTypeForm do
                   placeholder={gettext("Optional. For example: Warehouse team")}
                   class="w-full"
                 />
+                <.translatable_field
+                  :if={@between? and not @mutual?}
+                  field_name="inverse_name"
+                  form_prefix="relationship_type"
+                  changeset={@changeset}
+                  schema_field={:inverse_name}
+                  multilang_enabled={@multilang_enabled}
+                  current_lang={@current_lang}
+                  primary_language={@primary_language}
+                  lang_data={@lang_data}
+                  label={gettext("Name on the other organization's side")}
+                  placeholder={gettext("For example: Supplier of")}
+                  required
+                  class="w-full"
+                />
               </div>
             </.multilang_fields_wrapper>
 
             <div class="card-body flex flex-col gap-5">
-              <fieldset :if={@new?}>
+              <fieldset :if={@new? and @between?}>
+                <legend class="font-semibold mb-2">
+                  {gettext("How do the two organizations read it?")}
+                </legend>
+                <label class="flex items-start gap-3 py-1 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="relationship_type[mutual]"
+                    value="false"
+                    class="radio radio-sm mt-0.5"
+                    checked={not @mutual?}
+                  />
+                  <span>
+                    <span class="block">{gettext("Each has its own name for it")}</span>
+                    <span class="block text-sm text-base-content/70">
+                      {gettext("One is a client of the other, which is its supplier.")}
+                    </span>
+                  </span>
+                </label>
+                <label class="flex items-start gap-3 py-1 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="relationship_type[mutual]"
+                    value="true"
+                    class="radio radio-sm mt-0.5"
+                    checked={@mutual?}
+                  />
+                  <span>
+                    <span class="block">{gettext("The same for both")}</span>
+                    <span class="block text-sm text-base-content/70">
+                      {gettext("Each is a partner of the other. The link has no direction.")}
+                    </span>
+                  </span>
+                </label>
+                <p class="text-sm text-base-content/70 mt-2">
+                  {gettext("This can't be changed later. To change it, make a new type.")}
+                </p>
+              </fieldset>
+
+              <fieldset :if={@new? and not @between?}>
                 <legend class="font-semibold mb-2">
                   {gettext("What can people of this type do?")}
                 </legend>
@@ -253,13 +394,12 @@ defmodule PhoenixKitWeb.Live.Users.RelationshipTypeForm do
               </fieldset>
 
               <div :if={not @new?}>
-                <div class="font-semibold mb-1">{gettext("What people of this type can do")}</div>
-                <p :if={@type.can_manage}>
-                  {gettext("Act for an organization and manage its people and profile.")}
-                </p>
-                <p :if={not @type.can_manage}>
-                  {gettext("Act for an organization, but not manage it.")}
-                </p>
+                <div class="font-semibold mb-1">
+                  {if @type.can_act,
+                    do: gettext("What people of this type can do"),
+                    else: gettext("What this type is")}
+                </div>
+                <p>{what_it_is(@type)}</p>
                 <p class="text-sm text-base-content/70 mt-1">
                   {gettext("This can't be changed. To change it, make a new type.")}
                 </p>

@@ -1,9 +1,10 @@
 # Account relationships
 
-**Status:** Phase 1 built on `main`, unreleased; Phase 2 not started. Design agreed:
-WoodMatrix accepted it and answered both open questions on 2026-11-07 (see
-[Decided with WoodMatrix](#decided-with-woodmatrix)). What changed while building is in
-[As built](#as-built).
+**Status:** Phase 1 released in 3.5.0. Phase 2 (links between organizations, V241) built
+on `main` on 2026-12-17, unreleased. Design agreed: WoodMatrix accepted it and answered
+both open questions on 2026-11-07 (see [Decided with WoodMatrix](#decided-with-woodmatrix)).
+What changed while building is in [As built](#as-built); Phase 2's decisions and what was
+built are in [Phase 2](#phase-2).
 **Requested by:** WoodMatrix, 2026-11-06. Brief and our reply:
 `woodmatrix/dev_docs/2026-11-06-brief-phoenix-kit-account-relationships.md`.
 **Builds on:** [Acting for an organization](2026-10-29-act-as-organization.md),
@@ -203,6 +204,9 @@ and becomes a fixed key. The table is already in the manifest, so the new column
 goes in as a further entry there.
 
 ### `phoenix_kit_account_links` (Phase 2)
+
+Built in V241 as described here. The migration also adds
+`phoenix_kit_relationship_types.mutual` (see [Phase 2](#phase-2)).
 
 | Column | Notes |
 |---|---|
@@ -406,7 +410,7 @@ No `Actor`; the caller decides who sees what. Public, on `OrganizationManagers`:
 - `people_of/2`: active people linked to a company, optionally by type.
 - `organizations_of/1`: a person's companies, with type and roles.
 
-Phase 2 adds `AccountLinks.linked/2` (by type and direction; live links unless
+Phase 2 added `AccountLinks.linked/2` (by type and direction; live links unless
 given `include_ended: true`). `ManagedOrganizations.Sessions.list_for/1` stays
 internal.
 
@@ -485,20 +489,87 @@ full `mix test` against a scratch database and check the excluded count.
 
 ## Phase 2
 
-After WoodMatrix confirms the need (1-2 months):
+Built on `main` on 2026-12-17 (migration V241), unreleased. The sketch this section
+held before is at the end, with what differs.
 
-- `phoenix_kit_account_links`, `PhoenixKit.Users.AccountLink` and `AccountLinks`:
-  `host_add/4`, `host_update/4`, `host_remove/4`, `linked/2`. `created_by` is
-  required on all three writes, and `host_remove/4` ends the link rather than
-  deleting it.
-- `RelationshipTypes` accepts `can_act: false`.
-- A links section on the organization details page, and activity entries.
-- Ends need only match the type's kinds; the to end need not be managed.
-- The partial unique index is the only concurrency control needed, because no
-  access decision reads this table. Ending a link is one
-  `UPDATE ... WHERE ended_at IS NULL`.
+### Decided on 2026-12-17
 
-No change to `Scope`, `Actor`, `Locks`, `Revocation`, or the session query.
+Each was a question put to the maintainer, and each answer was the recommended one.
+
+1. **Generic links.** A link is of any type an admin or the host defines. The core
+   records it and shows it; what it means is the host's. It grants no access.
+2. **Who makes and ends one.** An Owner or Admin on the organization's admin page, and
+   host code. No consent step from the other organization.
+3. **Where it shows.** Admin pages only, on both organizations, each from its own side.
+4. **Which accounts.** Any organization account, managed or with a login of its own, in
+   any mix. An inactive organization keeps its links and gets no new one.
+5. **Direction belongs to the type.** A type is two-sided (a name and an inverse name:
+   "Client of" and "Supplier of") or mutual (one name: "Partner"). Fixed at creation.
+6. **How many per pair.** One live link per type and direction. Several types at once
+   are fine, and so are both directions of a two-sided type (each buys from the other).
+   Only the exact duplicate, and the mirror of a mutual link, are refused.
+7. **Data on a link.** Nothing for an admin to fill in beyond the two organizations and
+   the type. `metadata` is for host code only.
+8. **Scope.** The table takes any kinds; only organization to organization is open.
+   A type that grants no access between a person and anything is still refused.
+9. **Admin page.** A Relationships row of chips next to People, and a Relationships tab
+   with the full list, ended links included.
+10. **Mistakes.** The × ends a link and the row stays as history. An Owner, not an
+    Admin, can delete an ended link for good; that is logged.
+11. **Built-in types.** None. The row and the tab appear once a type between
+    organizations exists; the tab stays while an organization still has history.
+
+Settled by what Phase 1 already does, without a question:
+
+- The right to change links is the one for People: an Owner or Admin in their own
+  account, not someone acting for a company (`Actor.admin/1`).
+- An organization cannot become a person account while it has a live link. Ended
+  links do not hold it back.
+- A deleted organization takes its links with it; a deactivated one keeps them.
+- Adding, ending, changing and deleting are logged (`account_link.added`, `.ended`,
+  `.changed`, `.deleted`), with no `target_uuid`, so nobody is notified.
+- A type with any link, ended ones included, can be archived but not deleted.
+
+### As built
+
+- **V241** adds `phoenix_kit_account_links` and
+  `phoenix_kit_relationship_types.mutual`, with a check that a mutual type does not act
+  and joins one kind. Rolling V241 back deletes the types that do not act, because the
+  code before it cannot read them.
+- **`RelationshipType`** accepts `can_act: false` for organization to organization
+  only. Such a type never has `can_manage`. A two-sided one needs an inverse name,
+  because the other organization's page has nothing else to show.
+  `RelationshipType.between_organizations?/1` is the test. `RelationshipTypes.ensure/3`
+  takes `mutual:` and answers `:type_conflict` on a stored type that differs in it.
+- **A mutual link is stored with the lower uuid as `from_uuid`**, so the one partial
+  unique index refuses its mirror too. `AccountLinks` puts the ends in that order; a
+  caller passes them in either.
+- **`PhoenixKit.Users.AccountLinks`**: `add/5`, `end_link/2` and `delete/2` for a
+  session; `host_add/5`, `host_update/5` and `host_remove/4` for host code (each takes
+  the person the host vouches for; `host_update/5` changes `metadata`); the reads
+  `linked/2` (`:type`, `:side`, `:include_ended`), `linked?/3`, `count_of/1`, `any?/1`,
+  `counts_by_type/0`, and `label/2`, which gives the name for the side an entry is read
+  from.
+- **Both ends are locked** (`Locks.users!/2`, the lock an account-type change takes)
+  before a link is written. Without it an organization could become a person account
+  between the check of its kind and the insert. The earlier sketch said the unique
+  index was the only concurrency control needed; that held for duplicates only.
+- **A type that does not act is refused for a person's link**
+  (`:relationship_type_grants_no_access` in `OrganizationManagers`), and the People
+  forms list acting types only. This is what keeps "every row of
+  `phoenix_kit_organization_managers` means may act" true now that such types exist.
+- **Admin UI**: the type form asks first what the type joins, then how the two
+  organizations read it. The types page lists the two kinds in two groups, with the
+  second heading shown only once such a type exists, and counts ended links as use.
+  `PhoenixKitWeb.Live.Components.OrganizationLinks` is the row and the tab.
+- No change to `Scope`, `ActingLink`, `Revocation` or the session query. No access
+  decision reads `phoenix_kit_account_links`.
+
+### The sketch before it was built
+
+The earlier text named `host_add/4`, `host_update/4` and `host_remove/4`, and said the
+to end "need not be managed". Both ends may be any organization. The arities grew by the
+type and the options.
 
 ## Tests
 

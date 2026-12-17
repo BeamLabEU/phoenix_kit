@@ -115,7 +115,7 @@ defmodule PhoenixKit.Users.OrganizationManagers do
         authority: authority,
         grants: grants,
         invitations: invitations,
-        types: RelationshipTypes.list_types(),
+        types: Enum.filter(RelationshipTypes.list_types(), & &1.can_act),
         organization_roles: assignable_roles(org),
         manageable_roles: Roles.manageable_role_names(rank_scope(authority)),
         may_give_all?: may_give_all?(org, authority)
@@ -596,6 +596,10 @@ defmodule PhoenixKit.Users.OrganizationManagers do
   defp role_name(_role), do: RepoHelper.repo().rollback(:invalid_roles)
 
   defp require_active_type!(%RelationshipType{status: "active", can_act: true}), do: :ok
+
+  # A type between organizations lets nobody act: its links are `AccountLinks`.
+  defp require_active_type!(%RelationshipType{can_act: false}),
+    do: RepoHelper.repo().rollback(:relationship_type_grants_no_access)
 
   defp require_active_type!(%RelationshipType{}),
     do: RepoHelper.repo().rollback(:relationship_type_archived)

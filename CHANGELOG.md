@@ -2,6 +2,21 @@
 
 ### Added
 
+- **Relationships between organizations.** A relationship type can now join two
+  organizations instead of a person and an organization: "Client of" on one side and
+  "Supplier of" on the other, or one name for both ("Partner"). An Owner or Admin links
+  two organizations on the organization's admin page, in a new Relationships row next to
+  People; a Relationships tab lists every link with who added and ended it. Ending a link
+  keeps it as history, and an Owner can delete an ended one. The row and the tab appear
+  once such a type exists. A link grants no access: nothing that decides what a person
+  may do reads it. Any organization account can be linked, managed or with a login of its
+  own. An organization with a live link cannot be changed to a person account. Host code
+  uses `PhoenixKit.Users.AccountLinks` (`host_add/5`, `host_update/5`, `host_remove/4`,
+  `linked/2`, `linked?/3`) and `RelationshipTypes.ensure/3` with
+  `from_kind: "organization", to_kind: "organization"` and, for one name on both sides,
+  `mutual: true`. Migration V241 adds `phoenix_kit_account_links` and
+  `phoenix_kit_relationship_types.mutual`; rolling it back deletes the types between
+  organizations and their links. Plan: `dev_docs/plans/2026-11-07-account-relationships.md`.
 - **MCP switch on Settings → API.** A third switch decides whether the private and the
   public API are also served over MCP (`/mcp/admin`, `/mcp/public`). It is on after the
   upgrade, so existing MCP clients keep working, and it opens nothing by itself. With it

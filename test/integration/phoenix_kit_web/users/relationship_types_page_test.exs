@@ -4,6 +4,7 @@ defmodule PhoenixKitWeb.Users.RelationshipTypesPageTest do
   alias PhoenixKit.Dashboard.AdminTabs
   alias PhoenixKit.Settings
   alias PhoenixKit.Test.ManagedOrganizationFixtures, as: F
+  alias PhoenixKit.Users.AccountLinks
   alias PhoenixKit.Users.RelationshipType
   alias PhoenixKit.Users.RelationshipTypes
   alias PhoenixKit.Users.Roles
@@ -106,6 +107,196 @@ defmodule PhoenixKitWeb.Users.RelationshipTypesPageTest do
 
       assert Enum.find_index(ids, &(&1 == second.uuid)) <
                Enum.find_index(ids, &(&1 == first.uuid))
+    end
+  end
+
+  describe "types between organizations" do
+    defp between!(attrs \\ %{}) do
+      type!(
+        Map.merge(
+          %{
+            name: "Client of",
+            inverse_name: "Supplier of",
+            from_kind: "organization",
+            to_kind: "organization",
+            can_act: false
+          },
+          attrs
+        )
+      )
+    end
+
+    test "the list has one group until such a type exists, then two", %{conn: conn} do
+      {:ok, _view, html} = live(conn, index())
+      refute html =~ "Between organizations"
+
+      type = between!()
+
+      F.admin_actor()
+      |> elem(0)
+      |> AccountLinks.add(F.organization().uuid, F.organization().uuid, type)
+
+      {:ok, view, html} = live(conn, index())
+      assert html =~ "A person at an organization"
+      assert html =~ "Between organizations"
+
+      assert has_element?(
+               view,
+               "#relationship-types-organizations #relationship-type-#{type.uuid}"
+             )
+
+      assert has_element?(view, "#relationship-types-people", "Manager")
+      assert html =~ "Client of on one side, Supplier of on the other"
+      assert html =~ "1 link"
+    end
+
+    test "a type whose only link has ended is counted and cannot be deleted", %{conn: conn} do
+      type = between!()
+      {actor, _} = F.admin_actor()
+
+      {:ok, link} =
+        AccountLinks.add(
+          actor,
+          F.organization().uuid,
+          F.organization().uuid,
+          type
+        )
+
+      {:ok, _} = AccountLinks.end_link(actor, link.uuid)
+
+      {:ok, view, html} = live(conn, index())
+      assert html =~ "0 links · 1 ended"
+      refute has_element?(view, "button[phx-click=delete][phx-value-uuid='#{type.uuid}']")
+      assert has_element?(view, "button[phx-click=archive][phx-value-uuid='#{type.uuid}']")
+    end
+
+    test "a type moves within its own group", %{conn: conn} do
+      first = between!()
+      second = between!(%{mutual: true, name: "Partner", inverse_name: nil})
+      {:ok, view, _} = live(conn, index())
+
+      render_click(view, "move", %{uuid: second.uuid, direction: "up"})
+      ids = Enum.map(RelationshipTypes.list_types(), & &1.uuid)
+
+      assert Enum.find_index(ids, &(&1 == second.uuid)) <
+               Enum.find_index(ids, &(&1 == first.uuid))
+
+      # The people's types still come first.
+      assert Enum.find_index(ids, &(&1 == RelationshipType.manager_uuid())) <
+               Enum.find_index(ids, &(&1 == second.uuid))
+
+      # Already first of its group: nothing moves past the other group.
+      render_click(view, "move", %{uuid: second.uuid, direction: "up"})
+      assert Enum.map(RelationshipTypes.list_types(), & &1.uuid) == ids
+    end
+
+    test "the form makes a two-sided type, and asks for both names", %{conn: conn} do
+      {:ok, view, _} = live(conn, new())
+
+      html =
+        view
+        |> form("#relationship-type-form", %{relationship_type: %{joins: "organizations"}})
+        |> render_change()
+
+      assert html =~ "Name on the first organization&#39;s side"
+      assert html =~ "Name on the other organization&#39;s side"
+      refute html =~ "What can people of this type do?"
+
+      assert view
+             |> form("#relationship-type-form", %{
+               relationship_type: %{joins: "organizations", name: "Client of"}
+             })
+             |> render_submit() =~ "can&#39;t be blank"
+
+      assert {:error, {:live_redirect, _}} =
+               view
+               |> form("#relationship-type-form", %{
+                 relationship_type: %{
+                   joins: "organizations",
+                   name: "Client of",
+                   inverse_name: "Supplier of"
+                 }
+               })
+               |> render_submit()
+
+      assert %RelationshipType{
+               can_act: false,
+               can_manage: false,
+               mutual: false,
+               from_kind: "organization",
+               to_kind: "organization"
+             } = type = RelationshipTypes.get_type_by_key("client_of")
+
+      assert RelationshipTypes.inverse_name(type) == "Supplier of"
+    end
+
+    test "the form makes a mutual type from one name", %{conn: conn} do
+      {:ok, view, _} = live(conn, new())
+
+      view
+      |> form("#relationship-type-form", %{relationship_type: %{joins: "organizations"}})
+      |> render_change()
+
+      html =
+        view
+        |> form("#relationship-type-form", %{
+          relationship_type: %{joins: "organizations", mutual: "true"}
+        })
+        |> render_change()
+
+      refute html =~ "Name on the other organization&#39;s side"
+
+      assert {:error, {:live_redirect, _}} =
+               view
+               |> form("#relationship-type-form", %{
+                 relationship_type: %{joins: "organizations", mutual: "true", name: "Partner"}
+               })
+               |> render_submit()
+
+      assert %RelationshipType{mutual: true, can_act: false, from_kind: "organization"} =
+               RelationshipTypes.get_type_by_key("partner")
+    end
+
+    test "a forged submit cannot make a type between organizations act or manage", %{conn: conn} do
+      {:ok, view, _} = live(conn, new())
+
+      render_submit(element(view, "#relationship-type-form"), %{
+        relationship_type: %{
+          joins: "organizations",
+          name: "Sneaky",
+          inverse_name: "Sneaked",
+          can_act: "true",
+          can_manage: "true",
+          from_kind: "person"
+        }
+      })
+
+      assert %RelationshipType{can_act: false, can_manage: false, from_kind: "organization"} =
+               RelationshipTypes.get_type_by_key("sneaky")
+    end
+
+    test "the edit form says what the type is and keeps it", %{conn: conn} do
+      type = between!()
+      {:ok, view, html} = live(conn, edit(type))
+
+      assert html =~ "Links two organizations, each with its own name for it"
+      refute html =~ "relationship_type[joins]"
+      refute html =~ "relationship_type[mutual]"
+
+      render_submit(element(view, "#relationship-type-form"), %{
+        relationship_type: %{
+          name: "Customer of",
+          inverse_name: "Vendor of",
+          mutual: "true",
+          joins: "person"
+        }
+      })
+
+      updated = RelationshipTypes.get_type(type.uuid)
+      assert RelationshipTypes.name(updated) == "Customer of"
+      assert RelationshipTypes.inverse_name(updated) == "Vendor of"
+      refute updated.mutual
+      refute updated.can_act
     end
   end
 

@@ -7,7 +7,14 @@ defmodule PhoenixKit.Migrations.Postgres do
 
   ## Migration Versions
 
-  ### V240 - Links to PhoenixKit Console ⚡ LATEST
+  ### V241 - Links between accounts that grant no access ⚡ LATEST
+
+  `phoenix_kit_account_links`: one row per link between two accounts (organization to
+  organization for now) of a relationship type that does not act, with who made it and who
+  ended it; an ended link stays as history. `phoenix_kit_relationship_types.mutual` marks a type
+  both ends call the same. No access decision reads the new table. Additive, no backfill.
+
+  ### V240 - Links to PhoenixKit Console
 
   One table for `PhoenixKit.ConsoleAgent`: `phoenix_kit_console_agent_links`, one row per console
   this site is linked to: the console's origin, ids and public key, this site's own Ed25519 key
@@ -1142,7 +1149,7 @@ defmodule PhoenixKit.Migrations.Postgres do
   alias PhoenixKit.Migrations.Repair.Environment
 
   @initial_version 135
-  @current_version 240
+  @current_version 241
 
   # Core 3.0 no longer creates or changes any module's table (plan
   # `dev_docs/plans/2026-10-25-module-table-ownership.md`, step 8): V135..V225

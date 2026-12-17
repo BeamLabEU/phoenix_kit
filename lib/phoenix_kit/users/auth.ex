@@ -79,6 +79,7 @@ defmodule PhoenixKit.Users.Auth do
   alias PhoenixKit.Integrations.Watchers, as: IntegrationWatchers
   alias PhoenixKit.Modules.Storage
   alias PhoenixKit.Modules.Storage.Libraries
+  alias PhoenixKit.Users.AccountLinks
   alias PhoenixKit.Users.Auth.{User, UserNotifier, UserToken}
 
   require PhoenixKit.Users.Auth.SessionValidity, as: SessionValidity
@@ -1517,7 +1518,8 @@ defmodule PhoenixKit.Users.Auth do
   end
 
   @doc """
-  Changes a user's account type. Validates no members exist when switching org→person.
+  Changes a user's account type. Validates that no members and no live links to other
+  organizations (`PhoenixKit.Users.AccountLinks`) exist when switching org→person.
 
   A change that writes or drops `organization_uuid` takes `:actor` as
   `set_organization/3` does; one that leaves it alone needs none. A new value
@@ -1665,17 +1667,25 @@ defmodule PhoenixKit.Users.Auth do
   defp validate_can_change_type(%User{account_type: "organization"} = user, attrs) do
     target_type = to_string(attrs[:account_type] || attrs["account_type"])
 
-    if target_type == "person" do
-      case list_organization_members(user.uuid) do
-        [] ->
-          :ok
+    cond do
+      target_type != "person" ->
+        :ok
 
-        _ ->
-          {:error,
-           dgettext("phoenix_kit", "cannot change to person while organization has members")}
-      end
-    else
-      :ok
+      list_organization_members(user.uuid) != [] ->
+        {:error,
+         dgettext("phoenix_kit", "cannot change to person while organization has members")}
+
+      # A link between organizations names an organization at each end. Ended
+      # links are history and stay as they are.
+      AccountLinks.count_of(user.uuid) > 0 ->
+        {:error,
+         dgettext(
+           "phoenix_kit",
+           "cannot change to person while organization has relationships with other organizations"
+         )}
+
+      true ->
+        :ok
     end
   end
 

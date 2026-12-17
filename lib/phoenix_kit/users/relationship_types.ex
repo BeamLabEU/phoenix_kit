@@ -4,6 +4,10 @@ defmodule PhoenixKit.Users.RelationshipTypes do
   without a core release. Two are built in: `manager` stands for what a grant has
   always done, and `staff` may act for an organization but not manage it.
 
+  A type either lets a person act for an organization (`can_act`; its links are
+  `PhoenixKit.Users.OrganizationManagers`) or joins two organizations and grants nothing
+  (its links are `PhoenixKit.Users.AccountLinks`). None of the second kind is built in.
+
   ## Lifecycle
 
     * **create** — a type with a key and access flags that never change afterwards.
@@ -33,6 +37,22 @@ defmodule PhoenixKit.Users.RelationshipTypes do
   It answers `{:error, :type_conflict}` when the flags or kinds asked for differ from
   the stored ones, because they cannot change and a host must not boot believing a
   type is safer than it is.
+
+  A type between two organizations names both ends, or is `mutual`:
+
+      RelationshipTypes.ensure("client_of",
+        names: %{"en" => "Client of"},
+        inverse_names: %{"en" => "Supplier of"},
+        from_kind: "organization",
+        to_kind: "organization"
+      )
+
+      RelationshipTypes.ensure("partner",
+        names: %{"en" => "Partner"},
+        from_kind: "organization",
+        to_kind: "organization",
+        mutual: true
+      )
   """
 
   use Gettext, backend: PhoenixKitWeb.Gettext
@@ -40,6 +60,7 @@ defmodule PhoenixKit.Users.RelationshipTypes do
   import Ecto.Query, warn: false
 
   alias PhoenixKit.RepoHelper
+  alias PhoenixKit.Users.AccountLink
   alias PhoenixKit.Users.OrganizationInvitation
   alias PhoenixKit.Users.OrganizationManager
   alias PhoenixKit.Users.RelationshipType
@@ -50,6 +71,7 @@ defmodule PhoenixKit.Users.RelationshipTypes do
 
   @link_fkey :pk_org_managers_relationship_type_fkey
   @invitation_fkey :pk_org_invitations_relationship_type_fkey
+  @account_link_fkey :pk_account_links_relationship_type_fkey
 
   defp repo, do: RepoHelper.repo()
 
@@ -119,8 +141,8 @@ defmodule PhoenixKit.Users.RelationshipTypes do
 
   @doc """
   Creates a type. `attrs` takes `key`, `from_kind`, `to_kind`, `can_act`, `can_manage`,
-  `data` or `name` and `inverse_name`, `position` and `status`. `position` defaults to
-  the end of the list.
+  `mutual`, `data` or `name` and `inverse_name`, `position` and `status`. `position`
+  defaults to the end of the list.
 
   Pass `:actor_uuid` in `opts` for the activity log.
   """
@@ -169,7 +191,8 @@ defmodule PhoenixKit.Users.RelationshipTypes do
 
   @doc """
   Deletes a custom type nothing uses. The built-in is `{:error, :builtin}`, and a type
-  with a link or an invitation is `{:error, :in_use}` and can only be archived.
+  with a link (an ended one between organizations included) or an invitation is
+  `{:error, :in_use}` and can only be archived.
   """
   @spec delete_type(RelationshipType.t(), keyword()) ::
           {:ok, RelationshipType.t()} | {:error, :builtin | :in_use | :not_found}
@@ -187,6 +210,10 @@ defmodule PhoenixKit.Users.RelationshipTypes do
       # trips the RESTRICT key, which is the same answer.
       |> Ecto.Changeset.foreign_key_constraint(:uuid, name: @link_fkey, message: "in use")
       |> Ecto.Changeset.foreign_key_constraint(:uuid, name: @invitation_fkey, message: "in use")
+      |> Ecto.Changeset.foreign_key_constraint(:uuid,
+        name: @account_link_fkey,
+        message: "in use"
+      )
       |> repo().delete()
       |> case do
         {:ok, deleted} -> log_on_ok({:ok, deleted}, "relationship_type.deleted", opts)
@@ -197,7 +224,10 @@ defmodule PhoenixKit.Users.RelationshipTypes do
     Ecto.StaleEntryError -> {:error, :not_found}
   end
 
-  @doc "How many links each type has, `%{type_uuid => count}`, for a list of types."
+  @doc """
+  How many people have each acting type, `%{type_uuid => count}`, for a list of types.
+  The links between organizations are counted by `AccountLinks.counts_by_type/0`.
+  """
   @spec link_counts() :: %{optional(String.t()) => pos_integer()}
   def link_counts do
     OrganizationManager
@@ -207,11 +237,12 @@ defmodule PhoenixKit.Users.RelationshipTypes do
     |> Map.new()
   end
 
-  @doc "Whether a link or an invitation uses the type."
+  @doc "Whether a link (live or ended) or an invitation uses the type."
   @spec in_use?(RelationshipType.t()) :: boolean()
   def in_use?(%RelationshipType{uuid: uuid}) do
     repo().exists?(from(m in OrganizationManager, where: m.relationship_type_uuid == ^uuid)) or
-      repo().exists?(from(i in OrganizationInvitation, where: i.relationship_type_uuid == ^uuid))
+      repo().exists?(from(i in OrganizationInvitation, where: i.relationship_type_uuid == ^uuid)) or
+      repo().exists?(from(l in AccountLink, where: l.relationship_type_uuid == ^uuid))
   end
 
   @doc """
@@ -252,7 +283,7 @@ defmodule PhoenixKit.Users.RelationshipTypes do
 
     * `:names`, `:inverse_names` — `%{lang => text}`, or a string for the primary
       language. Or `:data`, a ready-made translations map
-    * `:from_kind`, `:to_kind`, `:can_act`, `:can_manage`, `:position`
+    * `:from_kind`, `:to_kind`, `:can_act`, `:can_manage`, `:mutual`, `:position`
   """
   @spec ensure(String.t(), map() | keyword(), keyword()) ::
           {:ok, RelationshipType.t()} | {:error, :type_conflict | Ecto.Changeset.t()}

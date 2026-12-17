@@ -229,6 +229,7 @@ defmodule PhoenixKit.Migrations.ModuleOwnedTables do
     phoenix_kit
     phoenix_kit_access_attempts
     phoenix_kit_access_requests
+    phoenix_kit_account_links
     phoenix_kit_activities
     phoenix_kit_admin_notes
     phoenix_kit_annotations

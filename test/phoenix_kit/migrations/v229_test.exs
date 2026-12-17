@@ -8,6 +8,7 @@ defmodule PhoenixKit.Migrations.Postgres.V229Test do
 
   alias PhoenixKit.Migrations.ExpectedSchema
   alias PhoenixKit.Migrations.Postgres.V229
+  alias PhoenixKit.Migrations.Postgres.V241
   alias PhoenixKit.Migrations.Repair.Differ
   alias PhoenixKit.Migrations.Repair.Probe
   alias PhoenixKit.Test.ManagedOrganizationFixtures, as: Fixtures
@@ -93,8 +94,15 @@ defmodule PhoenixKit.Migrations.Postgres.V229Test do
     assert {type, all_roles} == {manager_uuid, true}
   end
 
-  test "rolls back, forward, and again without change" do
+  # V241's links table hangs off V229's types, so a rollback of V229 starts there, as
+  # the chain's own does.
+  defp down do
+    run(V241.down_statements("public"))
     run(V229.down_statements("public"))
+  end
+
+  test "rolls back, forward, and again without change" do
+    down()
     refute table?("phoenix_kit_relationship_types")
     refute table?("phoenix_kit_organization_manager_roles")
     refute column?("phoenix_kit_organization_managers", "all_roles")
@@ -113,7 +121,7 @@ defmodule PhoenixKit.Migrations.Postgres.V229Test do
 
   test "a pending manager invitation from before V229 becomes a manager invitation" do
     s = Fixtures.acting_session()
-    run(V229.down_statements("public"))
+    down()
 
     query(
       """

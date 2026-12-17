@@ -25,6 +25,7 @@ defmodule PhoenixKitWeb.Live.Users.UserDetails do
 
   alias PhoenixKit.Admin.Events
   alias PhoenixKit.Settings
+  alias PhoenixKit.Users.AccountLinks
   alias PhoenixKit.Users.AdminNote
   alias PhoenixKit.Users.Auth
   alias PhoenixKit.Users.Auth.Scope
@@ -146,6 +147,8 @@ defmodule PhoenixKitWeb.Live.Users.UserDetails do
           |> assign(:org_accounts_enabled, org_accounts_enabled)
           |> assign(:organization_members, organization_members)
           |> assign(:people_count, people_count(user, org_accounts_enabled))
+          |> assign(:relationships, relationships(user))
+          |> assign(:links_rev, 0)
           |> assign(:show_role_modal, false)
           |> assign(:all_roles, Roles.list_roles())
           # The roles this admin may give or take away (`Roles.can_manage_role?/2`);
@@ -191,6 +194,13 @@ defmodule PhoenixKitWeb.Live.Users.UserDetails do
         with_badge(
           %{id: "people", label: gettext("People"), icon: "hero-user-group"},
           assigns.people_count
+        ),
+      # Links to other organizations: once a type for them exists, or while this
+      # organization still has some, ended ones included (the tab is their history).
+      assigns.relationships.tab? &&
+        with_badge(
+          %{id: "relationships", label: gettext("Relationships"), icon: "hero-link"},
+          assigns.relationships.count
         ),
       # Members are the older one-company tie. A managed organization has People
       # instead, and shows this only for the members it still has.
@@ -241,6 +251,23 @@ defmodule PhoenixKitWeb.Live.Users.UserDetails do
        do: OrganizationManagers.count_of(user.uuid)
 
   defp people_count(_user, _enabled?), do: 0
+
+  # What the page shows of an organization's links to other organizations
+  # (`AccountLinks`): the row once there is a type to link with or a live link to
+  # show, the tab also while only history is left. Nothing for a person.
+  defp relationships(%{account_type: "organization"} = user) do
+    types? = AccountLinks.link_types() != []
+    count = AccountLinks.count_of(user.uuid)
+
+    %{count: count, row?: types? or count > 0, tab?: types? or AccountLinks.any?(user.uuid)}
+  end
+
+  defp relationships(_user), do: %{count: 0, row?: false, tab?: false}
+
+  # Deleting an ended link for good is an Owner's, in their own account.
+  defp can_delete_links?(assigns) do
+    can_edit_organizations?(assigns) and Scope.owner?(assigns[:phoenix_kit_current_scope])
+  end
 
   @impl true
   # The tabs are patch links; this is the same move for a caller that pushes it.
@@ -606,6 +633,24 @@ defmodule PhoenixKitWeb.Live.Users.UserDetails do
        :people_count,
        people_count(socket.assigns.user, socket.assigns.org_accounts_enabled)
      )}
+  end
+
+  # A link to another organization was added, ended or deleted: recount, and have
+  # the row and the tab reload.
+  def handle_info({PhoenixKitWeb.Live.Components.OrganizationLinks, :changed}, socket) do
+    {:noreply,
+     socket
+     |> assign(:relationships, relationships(socket.assigns.user))
+     |> update(:links_rev, &(&1 + 1))}
+  end
+
+  # What the row or the tab did, or why it did nothing, said in the page's flash.
+  def handle_info(
+        {PhoenixKitWeb.Live.Components.OrganizationLinks, {:flash, kind, message}},
+        socket
+      )
+      when kind in [:info, :error] and is_binary(message) do
+    {:noreply, put_flash(socket, kind, message)}
   end
 
   # The Comments thread's rich-text editor reports to the LiveView; hand it

@@ -100,6 +100,18 @@
               can_edit={can_edit_organizations?(assigns)}
               notice={manage_notice(assigns)}
             />
+
+            <%!-- Its links to other organizations: recorded facts that grant no
+                 access, linked and ended here. --%>
+            <.live_component
+              :if={@user.account_type == "organization" and @relationships.row?}
+              module={PhoenixKitWeb.Live.Components.OrganizationLinks}
+              id="organization-links"
+              organization={@user}
+              actor={@manager_actor}
+              can_edit={can_edit_organizations?(assigns)}
+              rev={@links_rev}
+            />
           </div>
 
           <%!-- Edit at hand; everything else, Permanently Delete last and
@@ -679,6 +691,20 @@
           id="organization-managers"
           organization_uuid={@user.uuid}
           actor={@manager_actor}
+        />
+      <% end %>
+
+      <%= if @active_tab == "relationships" && @user.account_type == "organization" do %>
+        <.live_component
+          module={PhoenixKitWeb.Live.Components.OrganizationLinks}
+          id="organization-links-list"
+          view={:list}
+          organization={@user}
+          actor={@manager_actor}
+          can_edit={can_edit_organizations?(assigns)}
+          can_delete={can_delete_links?(assigns)}
+          notice={manage_notice(assigns)}
+          rev={@links_rev}
         />
       <% end %>
 
