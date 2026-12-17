@@ -292,3 +292,69 @@ test("the logout words match the .po files, in every kit language", () => {
   const ex = fs.readFileSync(path.join(__dirname, "..", "..", "lib", "phoenix_kit", "offline.ex"), "utf8");
   W.en.forEach((id) => assert.ok(ex.includes('"' + id + '"'), "extracted from offline.ex: " + id));
 });
+
+// ── the worker, from the page ───────────────────────────────────────────────
+
+function workerPage(opts) {
+  opts = opts || {};
+  const page = createDom();
+  page.document.readyState = "complete";
+  const posted = [];
+  const registered = [];
+  const listeners = [];
+  const active = {
+    postMessage(msg) {
+      posted.push(msg);
+      const reply = opts.reply && opts.reply(msg);
+      if (reply) setTimeout(() => listeners.slice().forEach((fn) => fn({ data: reply })), 1);
+    }
+  };
+  const container = {
+    register: (url, o) => { registered.push([url, o]); return Promise.resolve({}); },
+    ready: Promise.resolve({ active }),
+    addEventListener: (t, fn) => listeners.push(fn),
+    removeEventListener: (t, fn) => { const i = listeners.indexOf(fn); if (i >= 0) listeners.splice(i, 1); },
+  };
+  Object.assign(page.window, {
+    document: page.document, setTimeout, clearTimeout, localStorage: storage, URL,
+    location: { href: "http://localhost/phoenix_kit/admin/media?file=1", origin: "http://localhost" },
+    navigator: { serviceWorker: opts.noWorker ? undefined : container },
+  });
+  if (opts.marker !== false) {
+    page.body.appendChild(page.el("div", Object.assign({ "data-pk-offline": "", "data-pk-offline-user": "u1" }, opts.sw === false ? {} : { "data-pk-offline-sw": "/phoenix_kit/assets/etcher-offline-sw.js" })));
+  }
+  page.body.appendChild(page.el("script", { src: "/assets/app.js" }));
+  page.body.appendChild(page.el("script", { src: "https://cdn.example/x.js" }));
+  page.body.appendChild(page.el("link", { rel: "stylesheet", href: "/assets/app.css" }));
+  page.body.appendChild(page.el("link", { rel: "icon", href: "/favicon.ico" }));
+  const api = offline.create(page.window, { backend: null });
+  return { api, posted, registered };
+}
+
+test("worker.pageFiles: the page's own scripts and styles, not other origins", () => {
+  const { api } = workerPage();
+  assert.deepEqual(api.worker.pageFiles(), ["http://localhost/assets/app.js", "http://localhost/assets/app.css"]);
+});
+
+test("worker.keepPage registers the marker's worker for the site and asks it to keep the page", async () => {
+  const { api, posted, registered } = workerPage({ reply: (m) => m.type === "pk-offline:shell" && { type: "pk-offline:shell-kept", kept: 3, failed: 0 } });
+  const r = await api.worker.keepPage(["http://localhost/assets/vendor/lib/fresco.js"]);
+  assert.deepEqual(registered, [["/phoenix_kit/assets/etcher-offline-sw.js", { scope: "/" }]]);
+  assert.equal(posted[0].type, "pk-offline:shell");
+  assert.equal(posted[0].page, "http://localhost/phoenix_kit/admin/media?file=1");
+  assert.deepEqual(posted[0].urls, ["http://localhost/assets/app.js", "http://localhost/assets/app.css", "http://localhost/assets/vendor/lib/fresco.js"]);
+  assert.equal(r.kept, 3);
+});
+
+test("worker: no marker, no worker URL or no service workers: nothing registered, null", async () => {
+  for (const opts of [{ marker: false }, { sw: false }, { noWorker: true }]) {
+    const { api, registered } = workerPage(opts);
+    assert.equal(await api.worker.keepPage(), null);
+    assert.deepEqual(registered, []);
+  }
+});
+
+test("worker.whoami answers the worker's person", async () => {
+  const { api } = workerPage({ reply: (m) => m.type === "pk-offline:whoami" && { type: "pk-offline:you", user: "u1" } });
+  assert.equal(await api.worker.whoami(), "u1");
+});

@@ -187,9 +187,37 @@ source again, for a logout that came another way. `PhoenixKitOffline.pending()`,
 button. `window.PhoenixKitConfirm.ask({text, title, confirm, cancel,
 danger})` is the kit's confirm dialog from code (resolves true or false).
 
-## Not there yet
+## The offline service worker
 
-- Opening a page with no connection (an app-shell service worker): designed
-  in the plan, not built. A site has one service worker per scope, and
-  Etcher's already holds `/`; do not register another.
+A site has one service worker per scope. Core serves it at
+`PhoenixKit.Offline.worker_url/0` while either switch is on
+(`worker_on?/0`): core's part (`priv/static/assets/phoenix_kit_offline_sw.js`)
+and then Etcher's worker, in one file (`worker_script/0`). Etcher's layer
+registers that URL already, so browsers that had Etcher's worker get this
+one in place. Do not register another worker at `/`.
+
+- **Whose copies.** Every kit page's HTML response carries `x-pk-user`
+  (the person's uuid, or `anon`; `Offline.stamp_identity/1` in the kit's
+  pipeline). The worker takes the person from the last page the network
+  answered and answers from kept copies only for them, and from none after
+  an `anon` page. A page's own message never names the person.
+- **Keeping a page.** On a page with the `OfflineMarker`
+  (`data-pk-offline-sw` names the worker),
+  `PhoenixKitOffline.worker.keepPage(extraUrls)` registers the worker and has
+  it keep the page and its own scripts and styles in `pk-shell:<person>`.
+  With no connection the page opens from there, marked
+  `<meta name="pk-offline-copy">`; it is the page's dead render, so a
+  LiveView page needs JavaScript of its own to work from local data.
+- **Downloads (packs).** A cache named `pk-pack:<person>:<pack>` holding a
+  file under `<origin>/__pk_file__/<uuid>/<variant>` (header `x-pk-v`: the
+  file's version, the `v` of its URL) answers that file's URL whatever its
+  token, at once while the version matches. Write the cache from the page,
+  then call `PhoenixKitOffline.worker.packsChanged()`.
+- Requests the worker does not hold go on to Etcher's part unchanged. Offline,
+  a navigation gets the page kept at exactly that URL, then Etcher's copy of
+  exactly that URL (a viewer), then the page kept under that path.
+
+All of it is named `pk-…`, so the logout takes it.
+
+## Not there yet
 - A `drain` helper with retries and a cross-tab lock.

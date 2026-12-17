@@ -20,24 +20,26 @@ defmodule PhoenixKitWeb.AssetsController do
   Available assets:
   - phoenix_kit_daisyui5.css - DaisyUI 5 styles
   - phoenix_kit_consent.js  - Legal consent banner (from phoenix_kit_legal package)
-  - etcher-offline-sw.js    - Etcher's offline service worker, while
-    `PhoenixKit.Offline.enabled?/0`
+  - etcher-offline-sw.js    - the offline service worker (core's part and
+    Etcher's, `PhoenixKit.Offline.worker_script/0`), while
+    `PhoenixKit.Offline.worker_on?/0`
   """
-  # Etcher's offline service worker (`PhoenixKit.Offline`). `no-cache`: the
+  # The offline service worker (`PhoenixKit.Offline.worker_script/0`: core's
+  # part, then Etcher's). `no-cache`: the
   # browser checks a worker for a new version on every navigation, and a
   # cached copy would pin an old one. `service-worker-allowed`: registered for
   # the whole site from this URL; it still answers only for the pages and
-  # files a viewer asked it to keep. 404 while offline annotating is off.
+  # files a page asked it to keep. 404 while both offline switches are off.
   # Called directly: the etcher floor (0.29.4) always has it, and a bare
   # `function_exported?/3` answers false in dev until something else has
   # loaded Etcher, which 404'd the worker on a fresh boot.
   def serve(conn, %{"file" => "etcher-offline-sw.js"}) do
-    if PhoenixKit.Offline.enabled?() do
+    if PhoenixKit.Offline.worker_on?() do
       conn
       |> put_resp_content_type("text/javascript")
       |> put_resp_header("cache-control", "no-cache")
       |> put_resp_header("service-worker-allowed", "/")
-      |> send_resp(200, Etcher.offline_worker())
+      |> send_resp(200, PhoenixKit.Offline.worker_script())
     else
       conn
       |> put_resp_content_type("text/plain")

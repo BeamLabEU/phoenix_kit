@@ -163,6 +163,12 @@ defmodule PhoenixKit.OfflineFoundationTest do
       assert html =~ "hidden"
     end
 
+    test "on: names the offline service worker, which the foundation alone serves" do
+      Application.put_env(:phoenix_kit, :offline, enabled: true)
+      html = render_marker(%{scope: scope("u-1")})
+      assert html =~ ~s(data-pk-offline-sw="#{Offline.worker_url()}")
+    end
+
     test "on: nothing for a signed-out visitor unless anonymous" do
       Application.put_env(:phoenix_kit, :offline, enabled: true)
       refute render_marker(%{scope: nil}) =~ "data-pk-offline"

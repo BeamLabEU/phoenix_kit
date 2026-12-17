@@ -166,7 +166,7 @@ boring parts; each module keeps its own data semantics.
 | B. Unsent-work guard | `phoenix_kit.js`, `data-pk-unsent-guard` | per element | shipped |
 | C. Durable outbox | `phoenix_kit.js` → `PhoenixKitOffline.store(ns)`; marker component | `config :phoenix_kit, :offline, enabled: true` + marker on the page | shipped, unused |
 | D. Server switch, helpers, logout wipe | `PhoenixKit.Offline.available?/0`, `config/0`, `OfflineMarker`, `UserAuth.log_out_user/1` | same | shipped |
-| E. App shell worker | — | — | designed (above) |
+| E. App shell worker | `priv/static/assets/phoenix_kit_offline_sw.js` + Etcher's, served at `Offline.worker_url/0`; `x-pk-user`; `PhoenixKitOffline.worker` | either switch (`worker_on?/0`) | built 2026-12-17 (option d; the person from network responses only) |
 
 `PhoenixKit.Offline.enabled?/0` keeps meaning "Etcher's offline annotating"
 (`offline_annotations: true`), and the Etcher worker's URL, headers and

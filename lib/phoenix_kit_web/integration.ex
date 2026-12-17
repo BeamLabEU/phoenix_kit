@@ -2608,6 +2608,7 @@ defmodule PhoenixKitWeb.Integration do
     # Add backward compatibility for layouts that use render_slot(@inner_block)
     conn
     |> PhoenixKitWeb.CSP.put_nonces()
+    |> PhoenixKit.Offline.stamp_identity()
     |> Plug.Conn.assign(:inner_block, [])
   end
 end

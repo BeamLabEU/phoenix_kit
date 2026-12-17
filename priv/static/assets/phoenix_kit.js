@@ -11875,7 +11875,8 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
       user: user,
       maxEntries: positive(m.getAttribute("data-pk-offline-max-entries"), 500),
       maxBytes: positive(m.getAttribute("data-pk-offline-max-bytes"), 1000000),
-      maxAgeMs: positive(m.getAttribute("data-pk-offline-max-age-days"), 30) * 86400000
+      maxAgeMs: positive(m.getAttribute("data-pk-offline-max-age-days"), 30) * 86400000,
+      worker: m.getAttribute("data-pk-offline-sw") || null
     };
   }
 
@@ -12370,6 +12371,75 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
         });
       });
     }
+
+    // ── the offline service worker (PhoenixKit.Offline.worker_script/0) ──
+    // One per site, at the URL the marker names (Etcher's layer registers the
+    // same one). keepPage asks it to keep this page and the scripts and
+    // styles it loaded, for this person, so it opens with no connection.
+    function sw() {
+      var nav = win.navigator;
+      return nav && nav.serviceWorker && typeof nav.serviceWorker.register === "function" ? nav.serviceWorker : null;
+    }
+
+    function register() {
+      var m = readMarker(doc);
+      var c = sw();
+      if (!m || !m.worker || !c) return Promise.resolve(null);
+      return c.register(m.worker, { scope: "/" }).then(function () { return c.ready; }, function () { return null; });
+    }
+
+    function pageFiles() {
+      var here = win.location;
+      var list = [];
+      var nodes = doc.querySelectorAll('script[src], link[rel="stylesheet"][href]');
+      Array.prototype.forEach.call(nodes, function (n) {
+        var raw = n.getAttribute("src") || n.getAttribute("href");
+        try {
+          var u = new win.URL(raw, here.href);
+          if (u.origin === here.origin && list.indexOf(u.href) === -1) list.push(u.href.split("#")[0]);
+        } catch (_) {}
+      });
+      return list;
+    }
+
+    // Ask the worker; resolve with its reply of `want` type (or null after
+    // `ms` with no reply, or with no worker).
+    function ask(msg, want, ms) {
+      return register().then(function (reg) {
+        var target = reg && reg.active;
+        if (!target) return null;
+        var c = sw();
+        return new Promise(function (resolve) {
+          var timer = win.setTimeout(function () { done(null); }, ms || 30000);
+          function done(v) {
+            win.clearTimeout(timer);
+            c.removeEventListener("message", onMsg);
+            resolve(v);
+          }
+          function onMsg(e) {
+            if (e && e.data && e.data.type === want) done(e.data);
+          }
+          c.addEventListener("message", onMsg);
+          target.postMessage(msg);
+        });
+      });
+    }
+
+    api.worker = {
+      register: register,
+      pageFiles: pageFiles,
+      // {kept, failed, reason} once the worker has kept this page, or null.
+      keepPage: function (extra) {
+        var urls = pageFiles().concat(Array.isArray(extra) ? extra : []);
+        return ask({ type: "pk-offline:shell", page: win.location.href, urls: urls }, "pk-offline:shell-kept");
+      },
+      // After writing a "pk-pack:<person>:…" cache: the worker reads them again.
+      packsChanged: function () { return ask({ type: "pk-offline:packs-changed" }, "pk-offline:packs-ready", 10000); },
+      // Whom the worker keeps copies for right now (null: nobody).
+      whoami: function () {
+        return ask({ type: "pk-offline:whoami" }, "pk-offline:you", 5000).then(function (r) { return r ? r.user : null; });
+      }
+    };
 
     api.source = source;
     api.pending = pending;

@@ -85,13 +85,108 @@ defmodule PhoenixKit.Offline do
   def enabled?, do: Application.get_env(:phoenix_kit, :offline_annotations, false) == true
 
   @doc """
-  Where core serves Etcher's offline service worker.
+  Where core serves the site's offline service worker.
 
   The same on every page, whatever the language: a site has one worker, and
-  registering it under a second URL replaces the first registration.
+  registering it under a second URL replaces the first registration. The
+  name is Etcher's, which registered it first; the file holds core's worker
+  and Etcher's (`worker_script/0`).
   """
   @spec worker_url() :: String.t()
   def worker_url, do: Routes.path("/assets/etcher-offline-sw.js", locale: :none)
+
+  @doc """
+  Whether the offline service worker is served: while either switch is on
+  (Etcher's offline annotating needs it, and so do the foundation's offline
+  pages and downloads).
+  """
+  @spec worker_on?() :: boolean()
+  def worker_on?, do: enabled?() or available?()
+
+  @worker_path Path.expand("../../priv/static/assets/phoenix_kit_offline_sw.js", __DIR__)
+  @external_resource @worker_path
+  @worker_core File.read!(@worker_path)
+
+  @doc """
+  The service worker served at `worker_url/0`: core's part
+  (`priv/static/assets/phoenix_kit_offline_sw.js`: who is signed in, kept
+  pages, offline downloads), then Etcher's worker unchanged (it keeps a
+  viewer's page and pictures), whose fetch listener leaves alone a request
+  core's part answered. Core's listener is registered first, so it decides
+  first.
+  """
+  @spec worker_script() :: String.t()
+  def worker_script do
+    prefix = Jason.encode!(Routes.url_prefix())
+
+    """
+    self.__PK_PREFIX__ = #{prefix};
+    #{@worker_core}
+    ;(function () {
+      // Etcher's worker. Its fetch listener skips what core's part answered.
+      var add = self.addEventListener;
+      self.addEventListener = function (type, fn, opts) {
+        var wrapped = type !== "fetch" ? fn : function (event) {
+          if (event.__pkAnswered) return;
+          return fn.call(this, event);
+        };
+        return add.call(self, type, wrapped, opts);
+      };
+      try {
+        (function () {
+    #{etcher_worker()}
+        })();
+      } finally {
+        self.addEventListener = add;
+      }
+    })();
+    """
+  end
+
+  # Called directly: the etcher floor always has it (see AssetsController).
+  defp etcher_worker, do: Etcher.offline_worker()
+
+  @doc """
+  The header a kit page's response carries for the offline worker: the
+  signed-in person's uuid, or `"anon"`. The worker takes the person from the
+  last page the network answered and keeps copies only for them
+  (`priv/static/assets/phoenix_kit_offline_sw.js`).
+  """
+  @spec identity_header() :: String.t()
+  def identity_header, do: "x-pk-user"
+
+  @doc """
+  Stamps an HTML response with `identity_header/0`, while `worker_on?/0`.
+  Run on every kit page (`PhoenixKitWeb.Integration`'s auto setup), after the
+  current user is known.
+  """
+  @spec stamp_identity(Plug.Conn.t()) :: Plug.Conn.t()
+  def stamp_identity(%Plug.Conn{} = conn) do
+    if worker_on?() do
+      Plug.Conn.register_before_send(conn, &put_identity/1)
+    else
+      conn
+    end
+  end
+
+  defp put_identity(conn) do
+    html? =
+      conn
+      |> Plug.Conn.get_resp_header("content-type")
+      |> Enum.any?(&String.starts_with?(&1, "text/html"))
+
+    if html? do
+      who =
+        case conn.assigns[:phoenix_kit_current_user] do
+          %{uuid: uuid} when is_binary(uuid) -> uuid
+          _ -> "anon"
+        end
+
+      Plug.Conn.put_resp_header(conn, identity_header(), who)
+    else
+      conn
+    end
+  end
 
   @doc """
   Whether the offline foundation is on (`config :phoenix_kit, :offline,
