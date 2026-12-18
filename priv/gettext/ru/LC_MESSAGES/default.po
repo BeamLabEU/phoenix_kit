@@ -31599,6 +31599,7 @@ msgid "This picture was not downloaded for offline use."
 msgstr "Это изображение не было загружено для работы офлайн."
 
 #: lib/phoenix_kit_web/components/account_menu.ex
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
 #, elixir-autogen, elixir-format
 msgid "Go offline"
 msgstr "Перейти в офлайн"
@@ -31612,3 +31613,18 @@ msgstr "Пока недоступно на этой странице"
 #, elixir-autogen, elixir-format
 msgid "Keep this page for use with no connection"
 msgstr "Сохранить эту страницу для работы без подключения"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "%{count} to send"
+msgstr "К отправке: %{count}"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Ready offline"
+msgstr "Готово к офлайну"
+
+#: lib/phoenix_kit_web/components/account_menu.ex
+#, elixir-autogen, elixir-format
+msgid "Ready offline. Downloaded %{when}."
+msgstr "Готово к офлайну. Загружено %{when}."

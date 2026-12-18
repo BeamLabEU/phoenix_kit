@@ -31502,6 +31502,7 @@ msgid "This picture was not downloaded for offline use."
 msgstr "Seda pilti ei laaditud võrguühenduseta kasutamiseks alla."
 
 #: lib/phoenix_kit_web/components/account_menu.ex
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
 #, elixir-autogen, elixir-format
 msgid "Go offline"
 msgstr "Mine võrguühenduseta"
@@ -31515,3 +31516,18 @@ msgstr "Sellel lehel veel pole saadaval"
 #, elixir-autogen, elixir-format
 msgid "Keep this page for use with no connection"
 msgstr "Hoia see leht ühenduseta kasutamiseks alles"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "%{count} to send"
+msgstr "%{count} saatmata"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Ready offline"
+msgstr "Valmis ühenduseta kasutamiseks"
+
+#: lib/phoenix_kit_web/components/account_menu.ex
+#, elixir-autogen, elixir-format
+msgid "Ready offline. Downloaded %{when}."
+msgstr "Valmis ühenduseta kasutamiseks. Alla laaditud %{when}."

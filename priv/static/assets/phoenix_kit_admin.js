@@ -2978,6 +2978,26 @@
     return h.toString(16);
   }
 
+  // The drawing on a canvas, as a burn compares it: null while Etcher has
+  // not hydrated it. Sorted by uuid as well: the order shapes come back in
+  // is the server's business, not a change to the drawing. The offline page
+  // asks it of the viewer it shows, too.
+  function burnSignature(host) {
+    var layer = host && window.Etcher && window.Etcher.layerFor &&
+                window.Etcher.layerFor(host.id);
+    if (!layer || typeof layer.getShapes !== "function") return null;
+    try {
+      return (layer.getShapes() || [])
+        .map(function(s) {
+          return burnCanonical([s.uuid, s.kind, s.geometry, s.style, s.metadata, s.title]);
+        })
+        .sort()
+        .join("");
+    } catch (_) {
+      return null;
+    }
+  }
+
   function burnNote(text, ms) {
     var el = document.getElementById("pk-burn-note");
     if (!el) {
@@ -3662,22 +3682,7 @@
     // state the last one was made from, so ending a session in which
     // nothing was drawn re-renders nothing.
     _signature() {
-      var host = this._host && this._host();
-      var layer = host && window.Etcher && window.Etcher.layerFor &&
-                  window.Etcher.layerFor(host.id);
-      if (!layer || typeof layer.getShapes !== "function") return null;
-      try {
-        // Sorted by uuid as well: the order shapes come back in is the
-        // server's business, not a change to the drawing.
-        return (layer.getShapes() || [])
-          .map(function(s) {
-            return burnCanonical([s.uuid, s.kind, s.geometry, s.style, s.metadata, s.title]);
-          })
-          .sort()
-          .join("");
-      } catch (_) {
-        return null;
-      }
+      return burnSignature(this._host && this._host());
     },
 
     burnIfChanged() {
@@ -12091,7 +12096,11 @@
     var photos = {}, folders = {}, folderViews = {}, shapesTemplate = null, loaded = null;
     var overlay = null, overlayRoot = null, openUuid = null, order = [];
     var pill = null, toast = null, toastTimer = null, styleEl = null;
-    var syncing = false;
+    var syncing = false, unsentN = 0, keptSince = {};
+    // Pictures drawn on offline: the drawing burned into a copy here, shown
+    // in the page's thumbnails at once and sent with the drawing (`BURNS`).
+    var burnUrls = {}, burnedFp = {};
+    var BURNS = "pk-offline-burns";
     var stash = null; // the browser's own children, while a kept folder page is shown
 
     function words() { return document.querySelector('[phx-hook="MediaOffline"]'); }
@@ -12118,16 +12127,22 @@
     function load() {
       var o = api();
       if (!o) return Promise.resolve();
+      var packs = [];
       loaded = o.packs.list().then(function(list) {
-        list = list.filter(function(p) { return p.kind === "media_folder"; });
-        return Promise.all(list.map(function(p) { return o.packs.items(p.id); }));
+        packs = list.filter(function(p) { return p.kind === "media_folder" && p.complete !== false; });
+        return Promise.all(packs.map(function(p) { return o.packs.items(p.id); }));
       }).then(function(all) {
-        photos = {}; folders = {}; folderViews = {};
-        (all || []).forEach(function(items) {
+        photos = {}; folders = {}; folderViews = {}; keptSince = {};
+        (all || []).forEach(function(items, i) {
+          var when = (packs[i] && packs[i].savedAt) || 0;
           (items || []).forEach(function(it) {
             if (!it) return;
             if (it.kind === "meta") {
-              (it.folders || []).forEach(function(f) { folders[String(f).toLowerCase()] = true; });
+              (it.folders || []).forEach(function(f) {
+                f = String(f).toLowerCase();
+                folders[f] = true;
+                keptSince[f] = Math.max(keptSince[f] || 0, when);
+              });
               if (it.shapes_url) shapesTemplate = it.shapes_url;
             } else if (it.kind === "photo" && it.uuid && it.view) {
               photos[it.uuid.toLowerCase()] = it;
@@ -12136,15 +12151,20 @@
             }
           });
         });
-      }, function() {});
+        return loadBurns();
+      }, function() {}).then(function() { showBurns(); renderChip(); });
       return loaded;
     }
 
     function start(opts) {
       opts = opts || {};
       if (opts.keptCopy) keptCopy = true;
-      if (started) { if (opts.keptCopy) decide(); return; }
+      if (started) { if (opts.keptCopy) decide(); renderChip(); return; }
       started = true;
+      // Another folder, by a live navigation: is this one kept?
+      window.addEventListener("phx:page-loading-stop", function() { setTimeout(renderChip, 0); });
+      // What is drawn while offline changes the count.
+      setInterval(function() { if (active || overlay || unsentN) countUnsent(); }, 3000);
       window.addEventListener("pk:connection", function(e) { decide(e.detail && e.detail.state); });
       window.addEventListener("online", function() { setTimeout(decide, 300); });
       window.addEventListener("offline", function() { decide("offline"); });
@@ -12205,6 +12225,7 @@
       var kept = !!folders[currentFolder()];
       if (off && kept) activate();
       else if (!off && active) deactivate();
+      else renderChip();
     }
 
     function quiet() {
@@ -12244,30 +12265,63 @@
     }
 
     // ── the mark ─────────────────────────────────────────────────────────
-    function showPill() {
-      if (!pill) {
-        pill = document.createElement("div");
-        pill.setAttribute("role", "status");
-        pill.setAttribute("data-pk-offline-mark", "");
-        pill.className = "badge badge-warning gap-1 shadow-md";
-        pill.style.cssText = "position:fixed;z-index:2147482500;top:.75rem;right:5rem;font-weight:600;pointer-events:none;";
+    // One mark, in the header beside the account menu (the
+    // `data-pk-offline-status` slot), inside the viewer while a picture is
+    // open: "✓ Ready offline" while this folder is kept and the page is
+    // online, "Offline" (and how many pictures wait to be sent) without a
+    // connection, the count alone online while some still wait.
+    function showPill() { renderChip(); countUnsent(); }
+    function hidePill() { renderChip(); }
+    function renderChip() {
+      var kept = !!folders[currentFolder()];
+      var show = active || unsentN > 0 || (kept && !!provider());
+      if (!show) {
+        if (pill && pill.parentNode) pill.parentNode.removeChild(pill);
+        return;
       }
-      pill.textContent = (words() && words().getAttribute("data-folder-badge")) || "Offline";
-      pill.title = t("offline");
-      if (!pill.parentNode) document.body.appendChild(pill);
-      place();
-      countUnsent();
+      if (!pill) {
+        pill = document.createElement("span");
+        pill.setAttribute("role", "status");
+      }
+      var offWord = (words() && words().getAttribute("data-folder-badge")) || "Offline";
+      var count = unsentN ? t("to-send", { count: unsentN }) : "";
+      var ready = !active && !unsentN;
+      var text = active ? (count ? offWord + " · " + count : offWord) : (count || "✓ " + t("ready"));
+      if (pill.textContent !== text) pill.textContent = text;
+      pill.className = "badge " + (ready ? "badge-success" : "badge-warning") + " gap-1 whitespace-nowrap";
+      pill.title = active ? (unsentN ? t("unsent", { count: unsentN }) : t("offline")) :
+        unsentN ? t("unsent", { count: unsentN }) :
+        t("kept", { when: new Date(keptSince[currentFolder()] || Date.now()).toLocaleString() });
+      if (active) pill.setAttribute("data-pk-offline-mark", ""); else pill.removeAttribute("data-pk-offline-mark");
+      if (ready) pill.setAttribute("data-pk-offline-ready-mark", ""); else pill.removeAttribute("data-pk-offline-ready-mark");
+      mountChip();
     }
-    // Beside the account menu's button, when there is one.
+    function mountChip() {
+      var box = overlayRoot && (overlayRoot.querySelector(".modal-box") || overlayRoot);
+      if (box) {
+        // Beside the viewer's close button, over the picture's details.
+        pill.style.cssText = "position:absolute;top:.85rem;right:3.5rem;z-index:30;font-weight:600;pointer-events:none;";
+        if (pill.parentNode !== box) box.appendChild(pill);
+        return;
+      }
+      var slot = document.querySelector("[data-pk-offline-status]");
+      if (slot) {
+        pill.style.cssText = "font-weight:600;pointer-events:none;";
+        if (pill.parentNode !== slot) slot.appendChild(pill);
+        return;
+      }
+      pill.style.cssText = "position:fixed;z-index:2147482500;top:.75rem;right:5rem;font-weight:600;pointer-events:none;";
+      if (pill.parentNode !== document.body) document.body.appendChild(pill);
+      place();
+    }
+    // A page with no slot: beside the account menu's button.
     function place() {
-      if (!pill) return;
+      if (!pill || pill.parentNode !== document.body) return;
       var avatar = document.querySelector('[aria-controls="pk-admin-account-menu"]') ||
         document.querySelector('[data-pk-account-trigger]');
       if (!avatar) return;
       var r = avatar.getBoundingClientRect();
       if (!r.width) return;
-      // Left of the whole row of header buttons the menu sits in (theme,
-      // notifications…), not over them.
       var left = r.left;
       var row = avatar.closest(".dropdown");
       row = row && row.parentElement;
@@ -12280,7 +12334,6 @@
       pill.style.right = "auto";
       pill.style.left = Math.max(4, left - w - 8) + "px";
     }
-    function hidePill() { if (pill && pill.parentNode) pill.parentNode.removeChild(pill); }
 
     function say(text, opts) {
       opts = opts || {};
@@ -12397,6 +12450,7 @@
       follow();
       try { window.scrollTo(0, 0); } catch (_) {}
       decide();
+      showBurns();
       return true;
     }
 
@@ -12480,6 +12534,7 @@
       var it = photos[uuid];
       if (!it) return Promise.resolve();
       if (!overlay) order = pageOrder();
+      if (overlayRoot && openUuid && openUuid !== uuid) captureBurn(openUuid);
       openUuid = uuid;
       return libs().then(function(E) {
         if (!E || openUuid !== uuid) return;
@@ -12501,6 +12556,7 @@
           var none = i === -1 || (prev ? i === 0 : i === order.length - 1);
           (b.parentElement || b).style.display = none ? "none" : "";
         });
+        renderChip();
         return E.mount(overlayRoot, { annotate: true });
       }).then(countUnsent, countUnsent);
     }
@@ -12520,11 +12576,144 @@
     }
 
     function close() {
+      if (openUuid) captureBurn(openUuid);
       unmountCurrent(etcher());
       if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
       overlay = null; openUuid = null;
       document.documentElement.classList.remove("overflow-hidden");
+      renderChip();
       if (active) countUnsent(); else syncAll(true);
+    }
+
+    // ── thumbnails of what was drawn offline ─────────────────────────────
+    // The server burns a drawing into the picture's thumbnails when a
+    // viewer closes (AnnotationBurn), which needs the connection. Offline
+    // the same burn is made here, from the viewer about to close: shown in
+    // the page's thumbnails at once, kept in Cache Storage for a reload,
+    // and sent once the drawing itself has been sent.
+    function captureBurn(uuid) {
+      if (!overlayRoot || typeof caches === "undefined") return;
+      // Etcher's offline mount renames the hooks it runs (data-offline-hook).
+      var hook = function(name) { return overlayRoot.querySelector('[phx-hook="' + name + '"],[data-offline-hook="' + name + '"]'); };
+      var host = hook("FrescoCanvas");
+      var b = hook("AnnotationBurn");
+      if (!host || !b || b.getAttribute("data-can-annotate") !== "true") return;
+      var sig = burnSignature(host);
+      if (sig == null) return;
+      var before = burnedFp[uuid] || b.getAttribute("data-burn-fingerprint") || null;
+      if (sig === "" && !before && b.getAttribute("data-has-burn") !== "true") return;
+      var fp = burnHash(sig);
+      if (fp === before) return;
+      var plan = burnCapturePlan(host);
+      if (!plan) return;
+      plan.format = b.getAttribute("data-burn-format") || "jpeg";
+      burnedFp[uuid] = fp;
+      var shown = host.querySelector("img[data-fresco-canvas-img]");
+      var fallback = shown && shown.getAttribute("src");
+      var full = true;
+      var meta = {
+        fp: fp,
+        variants: b.getAttribute("data-burn-variants") || "thumbnail,burned,burned_large",
+        version: b.getAttribute("data-source-version") || "",
+        plan: { format: plan.format, out: plan.out, picture: plan.picture }
+      };
+      // The sharpest size may not have been downloaded: then the one the
+      // viewer showed, and the server's copy is made again from the
+      // original the next time the picture is closed online.
+      burnRender(plan).catch(function(err) {
+        if (!fallback || fallback === plan.sourceUrl) throw err;
+        plan.sourceUrl = fallback;
+        full = false;
+        return burnRender(plan);
+      }).then(function(blob) {
+        meta.full = full;
+        showBurn(uuid, URL.createObjectURL(blob));
+        return caches.open(BURNS).then(function(c) {
+          return c.put(burnRequest(uuid), new Response(blob, {
+            headers: { "content-type": blob.type, "x-pk-burn": JSON.stringify(meta) }
+          }));
+        });
+      }).catch(function() { delete burnedFp[uuid]; });
+    }
+    function burnRequest(uuid) { return new Request(window.location.origin + "/__pk_offline_burn__/" + uuid); }
+    function loadBurns() {
+      if (typeof caches === "undefined") return Promise.resolve();
+      return caches.open(BURNS).then(function(c) {
+        return c.keys().then(function(reqs) {
+          return Promise.all(reqs.map(function(req) {
+            var uuid = req.url.split("/").pop();
+            if (burnUrls[uuid]) return null;
+            return c.match(req).then(function(res) {
+              if (!res) return;
+              try { burnedFp[uuid] = JSON.parse(res.headers.get("x-pk-burn") || "{}").fp; } catch (_) {}
+              return res.blob().then(function(blob) { burnUrls[uuid] = URL.createObjectURL(blob); });
+            });
+          }));
+        });
+      }).catch(function() {});
+    }
+    // Every picture of the page showing this file, the open viewer's own
+    // canvas aside (its shapes are drawn over it live).
+    function showBurn(uuid, url) {
+      burnUrls[uuid] = url;
+      var marker = "/file/" + uuid + "/";
+      Array.prototype.forEach.call(document.querySelectorAll("img"), function(img) {
+        if (overlay && overlay.contains(img)) return;
+        var src = img.getAttribute("src") || "";
+        var mine = img.getAttribute("data-pk-offline-burn") === uuid;
+        if (!mine && src.toLowerCase().indexOf(marker) === -1) return;
+        if (!mine) {
+          var m = /\/file\/[^/]+\/([^/]+)\//.exec(src);
+          img.setAttribute("data-pk-offline-burn", uuid);
+          img.setAttribute("data-pk-offline-variant", m ? m[1] : "burned");
+        }
+        img.removeAttribute("srcset");
+        if (src !== url) img.setAttribute("src", url);
+      });
+    }
+    function showBurns() { Object.keys(burnUrls).forEach(function(u) { showBurn(u, burnUrls[u]); }); }
+    // After the drawings: each burn whose drawing went, as AnnotationBurn
+    // sends one.
+    function sendBurns() {
+      if (typeof caches === "undefined") return Promise.resolve();
+      return Promise.all([caches.open(BURNS), unsentKeys()]).then(function(r) {
+        var c = r[0], waiting = {};
+        (r[1] || []).forEach(function(k) { waiting[k] = true; });
+        return c.keys().then(function(reqs) {
+          return reqs.reduce(function(p, req) {
+            return p.then(function() {
+              var uuid = req.url.split("/").pop();
+              if (waiting["file:" + uuid]) return;
+              return c.match(req).then(function(res) {
+                if (!res) return;
+                var meta = {};
+                try { meta = JSON.parse(res.headers.get("x-pk-burn") || "{}"); } catch (_) {}
+                return res.blob().then(function(blob) {
+                  return burnUpload(uuid, blob, meta.variants, meta.version, meta.full ? meta.fp : null, meta.plan);
+                }).then(function(out) {
+                  // The pictures still showing this copy, and those the live
+                  // page has drawn again since with the server's older one.
+                  var written = (out && out.written) || [];
+                  var byVariant = {};
+                  written.forEach(function(w) { byVariant[w.variant] = w.url; });
+                  Array.prototype.forEach.call(document.querySelectorAll("img"), function(img) {
+                    if (overlay && overlay.contains(img)) return;
+                    var src = img.getAttribute("src") || "";
+                    var want = img.getAttribute("data-pk-offline-burn") === uuid ? img.getAttribute("data-pk-offline-variant") : null;
+                    var m = !want && src.indexOf("/file/" + uuid + "/") !== -1 && /\/file\/[^/]+\/([^/]+)\//.exec(src);
+                    if (m) want = m[1];
+                    if (want && byVariant[want]) img.setAttribute("src", byVariant[want]);
+                    else if (want && img.getAttribute("data-pk-offline-burn") === uuid && byVariant.burned) img.setAttribute("src", byVariant.burned);
+                    img.removeAttribute("data-pk-offline-burn");
+                  });
+                  delete burnUrls[uuid];
+                  return c.delete(req);
+                });
+              }).catch(function() {});
+            });
+          }, Promise.resolve());
+        });
+      }).catch(function() {});
     }
 
     // ── sending ──────────────────────────────────────────────────────────
@@ -12549,12 +12738,20 @@
     }
 
     function countUnsent() {
-      if (!active || !pill) return Promise.resolve();
       var E = etcher();
-      var all = E ? E.dirtyKeys() : Promise.resolve([]);
+      var all;
+      if (E) all = E.dirtyKeys();
+      else {
+        // Etcher is not loaded for a count alone, unless it kept something.
+        var idb = window.indexedDB;
+        all = idb && typeof idb.databases === "function" ? idb.databases().then(function(list) {
+          var kept = (list || []).some(function(d) { return d && d.name === "etcher-offline"; });
+          return kept ? libs().then(function(e) { return e ? e.dirtyKeys() : []; }) : [];
+        }) : Promise.resolve([]);
+      }
       return all.then(function(keys) {
-        var n = (keys || []).filter(function(k) { return /^file:/.test(k); }).length;
-        pill.title = n ? t("unsent", { count: n }) : t("offline");
+        unsentN = (keys || []).filter(function(k) { return /^file:/.test(k); }).length;
+        renderChip();
       }, function() {});
     }
 
@@ -12600,13 +12797,15 @@
         }, Promise.resolve()).then(function() {
           say(failed ? t("send-failed") : t("sent"), { kind: failed ? "error" : "success", ms: failed ? 8000 : 4000 });
         });
-      }).then(function() { syncing = false; }, function() { syncing = false; });
+      }).then(sendBurns, sendBurns).then(function() { syncing = false; countUnsent(); }, function() { syncing = false; countUnsent(); });
     }
 
     return {
       start: start,
       reload: function() { return load().then(function() { decide(); }); },
       syncAll: syncAll,
+      // When this device kept the folder (ms), for the account menu's item.
+      keptSince: function(folder) { return keptSince[String(folder || "").toLowerCase()] || null; },
       _open: open,
       _state: function() { return { active: active, keptCopy: keptCopy, photos: Object.keys(photos).length, folders: Object.keys(folders), folderViews: Object.keys(folderViews).length }; }
     };

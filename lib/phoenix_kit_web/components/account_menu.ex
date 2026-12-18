@@ -67,16 +67,42 @@ defmodule PhoenixKitWeb.Components.AccountMenu do
         title={gettext("Not available on this page yet")}
         data-t-unavailable={gettext("Not available on this page yet")}
         data-t-ready={gettext("Keep this page for use with no connection")}
+        data-t-kept={gettext("Ready offline. Downloaded %{when}.", when: "%{when}")}
       >
         <PhoenixKitWeb.Components.Core.Icon.icon name="hero-cloud-arrow-down" class="w-4 h-4" />
         <span class="flex flex-col items-start">
-          <span>{gettext("Go offline")}</span>
+          <span class="flex items-center gap-1">
+            {gettext("Go offline")}
+            <span data-pk-go-offline-check class="hidden">
+              <PhoenixKitWeb.Components.Core.Icon.icon
+                name="hero-check-circle-solid"
+                class="w-4 h-4 text-success"
+              />
+            </span>
+          </span>
           <span data-pk-go-offline-hint class="text-xs opacity-70">
             {gettext("Not available on this page yet")}
           </span>
         </span>
       </button>
     </li>
+    """
+  end
+
+  @doc """
+  Where a page that works offline shows its state, beside the account menu:
+  "Ready offline" while this device keeps what the page shows, "Offline"
+  without a connection, and how many changes wait to be sent. Empty until
+  the page's own code fills it (`PhoenixKitOfflinePage`); LiveView leaves
+  what it holds alone. Renders nothing where offline is not available.
+  """
+  attr :id, :string, required: true
+
+  def offline_status(assigns) do
+    assigns = assign(assigns, :on, PhoenixKit.Offline.available?())
+
+    ~H"""
+    <span :if={@on} id={@id} phx-update="ignore" data-pk-offline-status class="contents"></span>
     """
   end
 

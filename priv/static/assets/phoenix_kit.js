@@ -7127,6 +7127,12 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       btn.disabled = !ready;
       btn.setAttribute("aria-disabled", ready ? "false" : "true");
       var text = btn.getAttribute(ready ? "data-t-ready" : "data-t-unavailable") || "";
+      // Already kept on this device: say since when, with a check.
+      var page = window.PhoenixKitOfflinePage;
+      var since = ready && page && page.keptSince ? page.keptSince(prov.getAttribute("data-pk-offline-folder")) : null;
+      if (since) text = (btn.getAttribute("data-t-kept") || text).replace("%{when}", new Date(since).toLocaleString());
+      var check = li.querySelector("[data-pk-go-offline-check]");
+      if (check) check.classList.toggle("hidden", !since);
       btn.title = text;
       if (hint && hint.textContent !== text) hint.textContent = text;
     });

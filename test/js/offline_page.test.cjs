@@ -91,21 +91,25 @@ function matchSimple(e, sel) {
 }
 
 // ── the menu item ───────────────────────────────────────────────────────
-function menuPage(provider) {
+function menuPage(provider, keptAt) {
   const body = el("body");
   const li = body.appendChild(el("li", { "data-pk-go-offline": "" }));
   li.classes.add("menu-disabled");
   const btn = li.appendChild(el("button", {
     "data-t-unavailable": "Not available on this page yet",
-    "data-t-ready": "Keep this page for use with no connection"
+    "data-t-ready": "Keep this page for use with no connection",
+    "data-t-kept": "Ready offline. Downloaded %{when}."
   }));
   btn.disabled = true;
+  const check = btn.appendChild(el("span", { "data-pk-go-offline-check": "" }));
+  check.classes.add("hidden");
   const hint = btn.appendChild(el("span", { "data-pk-go-offline-hint": "" }));
   hint.textContent = "Not available on this page yet";
   if (provider) body.appendChild(el("span", provider));
   const document = { querySelector: (s) => body.querySelector(s), querySelectorAll: (s) => body.querySelectorAll(s) };
-  const run = new Function("document", fnSource(pub, "goOfflineItems") + "; return goOfflineItems;")(document);
-  return { li, btn, hint, run };
+  const window = { PhoenixKitOfflinePage: { keptSince: (f) => (keptAt && f === "f" ? keptAt : null) } };
+  const run = new Function("document", "window", fnSource(pub, "goOfflineItems") + "; return goOfflineItems;")(document, window);
+  return { li, btn, hint, check, run };
 }
 
 test("Go offline stays greyed out on a page that offers nothing", () => {
@@ -157,7 +161,7 @@ function driverPage(opts) {
   main.classes.add("phx-connected");
   const browser = main.appendChild(el("div", { id: "mb" }));
   browser.appendChild(el("span", { "data-pk-offline-provider": "media-folder", "data-pk-offline-folder": opts.folder || FOLDER, "data-pk-offline-ready": "true", "data-pk-offline-browser": "mb" }));
-  const words = browser.appendChild(el("div", { id: "mb-offline", "phx-update": "ignore", "phx-hook": "MediaOffline", "data-t-needs-connection": "Needs a connection", "data-t-not-kept": "Not kept", "data-t-sending": "Sending %{count}", "data-t-sent": "Sent", "data-folder-badge": "Offline" }));
+  const words = browser.appendChild(el("div", { id: "mb-offline", "phx-update": "ignore", "phx-hook": "MediaOffline", "data-t-needs-connection": "Needs a connection", "data-t-not-kept": "Not kept", "data-t-sending": "Sending %{count}", "data-t-sent": "Sent", "data-folder-badge": "Offline", "data-t-ready": "Ready offline", "data-t-to-send": "%{count} to send", "data-t-unsent": "Unsent %{count}", "data-t-offline": "No connection", "data-t-kept": "Since %{when}" }));
   const card1 = browser.appendChild(el("div", { "phx-click": "click_file", "phx-value-file-uuid": P1 }));
   const card2 = browser.appendChild(el("div", { "phx-click": "click_file", "phx-value-file-uuid": P2 }));
   const sub = browser.appendChild(el("div", { "phx-click": "navigate_folder", "phx-value-folder-uuid": SUB }));
@@ -225,6 +229,7 @@ function driverPage(opts) {
   window.window = window;
   const ctx = vm.createContext({
     window, document, navigator: window.navigator, setTimeout, clearTimeout, Promise, URL, JSON, history, location,
+    setInterval: () => 0, // the count is refreshed by the tests themselves
     CustomEvent: function (n, o) { this.type = n; this.detail = o && o.detail; this.cancelable = o && o.cancelable; this.defaultPrevented = false; this.preventDefault = () => { this.defaultPrevented = true; }; },
     fetch: (url, init) => { fetches.push({ url, method: (init && init.method) || "GET" }); return Promise.resolve({ ok: true, json: () => Promise.resolve({ shapes: [], saved: true }) }); }
   });
@@ -425,4 +430,60 @@ test("LiveView's loading bar is stopped while the page works offline, not otherw
   p.emitWin("phx:page-loading-start"); // a try to reconnect
   await p.tick();
   assert.equal(p.window.dispatched.filter((t) => t === "phx:page-loading-stop").length, n + 1);
+});
+
+test("a folder this device keeps: the item has a check and says since when", () => {
+  const at = Date.UTC(2026, 11, 18, 12, 0, 0);
+  const m = menuPage({ "data-pk-offline-provider": "media-folder", "data-pk-offline-ready": "true", "data-pk-offline-folder": "f" }, at);
+  m.run();
+  assert.equal(m.btn.disabled, false);
+  assert.ok(!m.check.classList.contains("hidden"));
+  assert.equal(m.hint.textContent, "Ready offline. Downloaded " + new Date(at).toLocaleString() + ".");
+  const other = menuPage({ "data-pk-offline-provider": "media-folder", "data-pk-offline-ready": "true", "data-pk-offline-folder": "g" }, at);
+  other.run();
+  assert.ok(other.check.classList.contains("hidden"), "another folder: no check");
+  assert.equal(other.hint.textContent, "Keep this page for use with no connection");
+});
+
+test("the mark: Ready offline in the header slot, Offline with the count, inside the viewer while it is open", async () => {
+  const p = driverPage();
+  const slot = p.main.appendChild(el("span", { "data-pk-offline-status": "" }));
+  p.api.start();
+  await p.tick();
+  const mark = () => p.html.querySelector("[data-pk-offline-ready-mark]") || p.html.querySelector("[data-pk-offline-mark]");
+  // Online, the folder kept: ready, in the header.
+  assert.equal(mark().textContent, "✓ Ready offline");
+  assert.equal(mark().parentNode, slot);
+  assert.match(mark().className, /badge-success/);
+  // Offline, two pictures drawn on.
+  p.setDirty(["file:" + P1, "file:" + P2, "board:x"]);
+  p.connection.s = "offline";
+  p.emitWin("pk:connection", { state: "offline" });
+  await p.tick();
+  assert.equal(mark().textContent, "Offline · 2 to send");
+  assert.ok("data-pk-offline-mark" in mark().attrs);
+  assert.ok(!("data-pk-offline-ready-mark" in mark().attrs));
+  assert.equal(mark().parentNode, slot);
+  // A picture open: the mark goes into the viewer.
+  p.fire(p.card1);
+  await p.tick();
+  const overlay = p.body.querySelector("[data-pk-offline-viewer]");
+  assert.ok(overlay.contains(mark()), "inside the viewer");
+  p.fire(p.body, { type: "keydown", key: "Escape" });
+  await p.tick();
+  assert.equal(mark().parentNode, slot, "back in the header");
+  // Online again, all sent: ready once more.
+  p.connection.s = "online";
+  p.emitWin("pk:connection", { state: "online" });
+  await p.tick(); await p.tick();
+  assert.equal(mark().textContent, "✓ Ready offline");
+});
+
+test("a folder this device does not keep, online: no mark", async () => {
+  const p = driverPage({ folder: "0190cccc-0000-7000-8000-000000000009" });
+  p.main.appendChild(el("span", { "data-pk-offline-status": "" }));
+  p.api.start();
+  await p.tick();
+  assert.equal(p.html.querySelector("[data-pk-offline-ready-mark]"), null);
+  assert.equal(p.html.querySelector("[data-pk-offline-mark]"), null);
 });

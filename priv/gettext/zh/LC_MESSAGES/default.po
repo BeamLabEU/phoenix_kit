@@ -31503,6 +31503,7 @@ msgid "This picture was not downloaded for offline use."
 msgstr "此图片未下载以供离线使用。"
 
 #: lib/phoenix_kit_web/components/account_menu.ex
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
 #, elixir-autogen, elixir-format
 msgid "Go offline"
 msgstr "离线使用"
@@ -31516,3 +31517,18 @@ msgstr "此页面暂不可用"
 #, elixir-autogen, elixir-format
 msgid "Keep this page for use with no connection"
 msgstr "保留此页面以便无网络时使用"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "%{count} to send"
+msgstr "待发送：%{count}"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Ready offline"
+msgstr "可离线使用"
+
+#: lib/phoenix_kit_web/components/account_menu.ex
+#, elixir-autogen, elixir-format
+msgid "Ready offline. Downloaded %{when}."
+msgstr "可离线使用。下载于 %{when}。"

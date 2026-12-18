@@ -292,7 +292,7 @@ connection is not `online` (`pk:connection`) or the page is the worker's
 kept copy (`pk-offline-copy`; `phoenix_kit.js` starts it then, until the
 LiveView joins). The `MediaOffline` hook starts it on a connected page.
 
-- An "Offline" mark beside the account menu. LiveView's own reconnecting
+- An "Offline" mark beside the account menu (see "The mark" below). LiveView's own reconnecting
   notices (`#client-error`, `#server-error`) are hidden while it shows, and
   every `phx:page-loading-start` of its tries to reconnect is answered with
   `phx:page-loading-stop`, so the host's loading bar stays away.
@@ -353,6 +353,48 @@ own children go back before its join answers, and the join patches them
 into the folder of the URL. If the server still does not answer, the kept
 page is shown again after five seconds. A reload with no connection gets
 the kept page under the folder's URL and shows the folder the URL names.
+
+### The mark
+
+One mark (`PhoenixKitOfflinePage`, `renderChip`) says where the page stands:
+
+- "✓ Ready offline" while the page is online and this device keeps the
+  folder it shows (its title says since when);
+- "Offline", and "Offline · N to send" once pictures have been drawn on,
+  while there is no connection;
+- "N to send" online while some still wait (a send that failed).
+
+It sits in the header slot `AccountMenu.offline_status/1` renders beside the
+account menu (`data-pk-offline-status`, `phx-update="ignore"`, in the admin
+header and the user dashboard), so it is in the header's flow and a modal
+covers it. While a picture is open offline it moves into the viewer, beside
+its close button. A page with no slot gets it fixed beside the avatar. The
+count is Etcher's `dirtyKeys()` of pictures (`file:` keys), refreshed every
+three seconds while offline or a viewer is open; Etcher is not loaded for a
+count alone unless it kept something.
+
+The account menu's "Go offline" shows a check and "Ready offline. Downloaded
+<when>." on a folder this device keeps (`PhoenixKitOfflinePage.keptSince/1`,
+read by `goOfflineItems` in `phoenix_kit.js`). Choosing it again downloads
+the folder again. The dialog's button is "Go offline" too.
+
+### Thumbnails of what was drawn offline
+
+Online, a drawing is burned into the picture's thumbnails when its viewer
+closes (`AnnotationBurn`). Offline the same burn is made in the page: when a
+picture's viewer closes or steps to the next one and its drawing differs from
+the burn on file, the driver renders it (`burnCapturePlan` + `burnRender`,
+from the largest size the device has, else the one on screen) and:
+
+- shows it at once in every picture of the page showing that file (cards,
+  rows, kept folder pages);
+- keeps it in Cache Storage `pk-offline-burns`, so a reload with no
+  connection still shows it;
+- uploads it with `burnUpload` once the drawing itself has been sent, and
+  puts the server's new URLs in place.
+
+A burn made from a smaller size than the largest is sent without its
+fingerprint, so the next close online burns it again from the original.
 
 Not yet offline: the other Media controls.
 
