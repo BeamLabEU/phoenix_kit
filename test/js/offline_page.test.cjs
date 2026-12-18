@@ -36,6 +36,11 @@ function el(tag, attrs) {
     style: {}, textContent: "", title: "", disabled: false,
     classes: new Set(),
     get parentElement() { return this.parentNode; },
+    get childNodes() { return this.children; },
+    get firstChild() { return this.children[0] || null; },
+    get nodeType() { return 1; },
+    get id() { return this.attrs.id || ""; },
+    get isConnected() { let n = this; while (n.parentNode) n = n.parentNode; return n.tagName === "HTML"; },
     get firstElementChild() { return this.children[0] || null; },
     getAttribute(k) { return k in this.attrs ? this.attrs[k] : null; },
     setAttribute(k, v) { this.attrs[k] = String(v); },
@@ -130,25 +135,52 @@ test("a ready provider enables it and says what it does", () => {
 const FOLDER = "0190aaaa-0000-7000-8000-000000000001";
 const P1 = "0190bbbb-0000-7000-8000-000000000001";
 const P2 = "0190bbbb-0000-7000-8000-000000000002";
+const SUB = "0190aaaa-0000-7000-8000-000000000002";
+const P3 = "0190bbbb-0000-7000-8000-000000000003";
+
+// The subfolder's kept page: this browser as it renders there.
+function subPage() {
+  const root = el("div", { id: "mb" });
+  root.appendChild(el("span", { "data-pk-offline-provider": "media-folder", "data-pk-offline-folder": SUB, "data-pk-offline-ready": "true", "data-pk-offline-browser": "mb" }));
+  root.appendChild(el("div", { id: "mb-offline", "phx-update": "ignore", "data-kept-copy": "" }));
+  root.appendChild(el("div", { "phx-click": "click_file", "phx-value-file-uuid": P3 }));
+  return root;
+}
 
 function driverPage(opts) {
   opts = opts || {};
+  const trees = opts.trees || {};
   const html = el("html");
   const head = html.appendChild(el("head"));
   const body = html.appendChild(el("body"));
   const main = body.appendChild(el("div", { "data-phx-main": "" }));
   main.classes.add("phx-connected");
-  main.appendChild(el("span", { "data-pk-offline-provider": "media-folder", "data-pk-offline-folder": opts.folder || FOLDER, "data-pk-offline-ready": "true" }));
-  main.appendChild(el("div", { "phx-hook": "MediaOffline", "data-t-needs-connection": "Needs a connection", "data-t-not-kept": "Not kept", "data-t-sending": "Sending %{count}", "data-t-sent": "Sent", "data-folder-badge": "Offline" }));
-  const card1 = main.appendChild(el("div", { "phx-click": "click_file", "phx-value-file-uuid": P1 }));
-  const card2 = main.appendChild(el("div", { "phx-click": "click_file", "phx-value-file-uuid": P2 }));
-  const upload = main.appendChild(el("button", { "phx-click": "open_upload" }));
+  const browser = main.appendChild(el("div", { id: "mb" }));
+  browser.appendChild(el("span", { "data-pk-offline-provider": "media-folder", "data-pk-offline-folder": opts.folder || FOLDER, "data-pk-offline-ready": "true", "data-pk-offline-browser": "mb" }));
+  const words = browser.appendChild(el("div", { id: "mb-offline", "phx-update": "ignore", "phx-hook": "MediaOffline", "data-t-needs-connection": "Needs a connection", "data-t-not-kept": "Not kept", "data-t-sending": "Sending %{count}", "data-t-sent": "Sent", "data-folder-badge": "Offline" }));
+  const card1 = browser.appendChild(el("div", { "phx-click": "click_file", "phx-value-file-uuid": P1 }));
+  const card2 = browser.appendChild(el("div", { "phx-click": "click_file", "phx-value-file-uuid": P2 }));
+  const sub = browser.appendChild(el("div", { "phx-click": "navigate_folder", "phx-value-folder-uuid": SUB }));
+  const other = browser.appendChild(el("div", { "phx-click": "navigate_folder", "phx-value-folder-uuid": "0190dddd-0000-7000-8000-000000000001" }));
+  const upload = browser.appendChild(el("button", { "phx-click": "open_upload" }));
 
   const winL = {}, docL = {};
   const saved = [];
   const fetches = [];
   let dirty = opts.dirty || [];
   const connection = { s: "online", watch() { return this.s; }, state() { return this.s; } };
+  const pops = [];
+  const opens = [];
+  const pushed = [];
+  const location = { href: "https://site.test/admin/media?folder=" + FOLDER };
+  const history = {
+    state: null,
+    pushState(st, _t, url) { pushed.push({ st, url }); this.state = st; location.href = url; },
+    replaceState(st) { this.state = st; },
+    back() { pushed.push("back"); }, forward() { pushed.push("forward"); }
+  };
+  const main0 = { id: "phx-main", href: location.href, setHref(h) { this.href = h; } };
+  const liveSocket = { main: main0, currentHistoryPosition: 3, getSocket: () => ({ onOpen: (f) => opens.push(f) }) };
   const Etcher = {
     offline: {
       mounted: [],
@@ -165,6 +197,7 @@ function driverPage(opts) {
     createElement: (t) => el(t),
     querySelector: (s) => html.querySelector(s),
     querySelectorAll: (s) => html.querySelectorAll(s),
+    getElementById: (id) => html.querySelector("#" + id),
     addEventListener: (k, f) => { (docL[k] = docL[k] || []).push(f); }
   };
   const window = {
@@ -173,13 +206,16 @@ function driverPage(opts) {
     navigator: { onLine: true },
     addEventListener: (k, f) => { (winL[k] = winL[k] || []).push(f); },
     dispatchEvent() { return true; },
+    location, history, liveSocket, scrollTo() {},
+    PhoenixKitInternals: { popstateFirst: (f) => pops.push(f) },
     PhoenixKitOffline: {
       connection,
       packs: {
         list: () => Promise.resolve([{ id: "media-folder:" + FOLDER, kind: "media_folder", complete: true }]),
         items: () => Promise.resolve([
-          { kind: "meta", folders: [FOLDER], shapes_url: "/api/media/offline/files/:uuid/shapes" },
-          { kind: "photo", uuid: P1, folder: FOLDER, view: "<div>1</div>" }
+          { kind: "meta", folders: [FOLDER, SUB], shapes_url: "/api/media/offline/files/:uuid/shapes" },
+          { kind: "photo", uuid: P1, folder: FOLDER, view: "<div>1</div>" },
+          { kind: "folder", uuid: SUB, view: "SUBPAGE" }
         ])
       }
     },
@@ -187,7 +223,7 @@ function driverPage(opts) {
   };
   window.window = window;
   const ctx = vm.createContext({
-    window, document, navigator: window.navigator, setTimeout, clearTimeout, Promise, URL, JSON,
+    window, document, navigator: window.navigator, setTimeout, clearTimeout, Promise, URL, JSON, history, location,
     CustomEvent: function (n, o) { this.type = n; this.detail = o && o.detail; this.cancelable = o && o.cancelable; this.defaultPrevented = false; this.preventDefault = () => { this.defaultPrevented = true; }; },
     fetch: (url, init) => { fetches.push({ url, method: (init && init.method) || "GET" }); return Promise.resolve({ ok: true, json: () => Promise.resolve({ shapes: [], saved: true }) }); }
   });
@@ -199,7 +235,7 @@ function driverPage(opts) {
   const origCreate = document.createElement;
   document.createElement = (t) => {
     const e = origCreate(t);
-    Object.defineProperty(e, "innerHTML", { set(v) { e.children = []; e.appendChild(el("div", { "data-view": v })); } });
+    Object.defineProperty(e, "innerHTML", { set(v) { e.children = []; e.appendChild(trees[v] ? trees[v]() : el("div", { "data-view": v })); } });
     return e;
   };
   const fire = (target, kind) => {
@@ -214,7 +250,7 @@ function driverPage(opts) {
     return ev;
   };
   const tick = () => new Promise((r) => setTimeout(r, 20));
-  return { window, html, body, main, card1, card2, upload, connection, Etcher, saved, fetches, fire, emitWin, tick,
+  return { window, html, body, main, browser, words, sub, other, pops, opens, pushed, location, liveSocket, card1, card2, upload, connection, Etcher, saved, fetches, fire, emitWin, tick,
     api: window.PhoenixKitOfflinePage, setDirty: (d) => { dirty = d; } };
 }
 
@@ -302,4 +338,73 @@ test("while the page is offline, Etcher's reload on the server's return is cance
   assert.equal(p.emitWin("etcher:server-back").prevented, true);
   await p.tick();
   assert.equal(p.saved.length, 0, "sent once the page itself is back, not before");
+});
+
+async function offlineInFolder() {
+  const p = driverPage({ trees: { SUBPAGE: subPage } });
+  p.api.start();
+  await p.tick();
+  p.connection.s = "offline";
+  p.emitWin("pk:connection", { state: "offline" });
+  return p;
+}
+
+test("offline, a kept subfolder opens in place, LiveView's own elements kept aside", async () => {
+  const p = await offlineInFolder();
+  const before = p.browser.children.slice();
+  const ev = p.fire(p.sub);
+  assert.ok(ev.stopped);
+  // The subfolder's content, the hook's element the same node as before.
+  assert.equal(p.browser.querySelector("[data-pk-offline-provider]").getAttribute("data-pk-offline-folder"), SUB);
+  assert.equal(p.browser.querySelector("#mb-offline"), p.words);
+  assert.equal(p.browser.querySelector("[data-kept-copy]"), null);
+  assert.ok(p.browser.querySelector('[phx-value-file-uuid="' + P3 + '"]'));
+  // History as LiveView writes a patch, and LiveView pointed at the URL.
+  assert.equal(p.pushed.length, 1);
+  assert.deepEqual(JSON.parse(JSON.stringify(p.pushed[0].st)), { type: "patch", id: "phx-main", position: 4 });
+  assert.match(p.pushed[0].url, new RegExp("folder=" + SUB));
+  assert.equal(p.liveSocket.main.href, p.location.href);
+  // Still offline there.
+  assert.ok("data-pk-offline-page" in p.html.attrs);
+
+  // The socket opens: LiveView's own elements go back, to be patched.
+  assert.equal(p.opens.length, 1);
+  p.opens[0]();
+  assert.deepEqual(p.browser.children, before);
+});
+
+test("offline, a folder that was not downloaded needs a connection", async () => {
+  const p = await offlineInFolder();
+  const ev = p.fire(p.other);
+  assert.ok(ev.stopped);
+  assert.equal(p.pushed.length, 0);
+  assert.equal(p.body.querySelector("[data-pk-offline-toast]").textContent, "Needs a connection");
+});
+
+test("offline, Back is answered from the kept pages, before LiveView sees it", async () => {
+  const p = await offlineInFolder();
+  p.fire(p.sub);
+  assert.equal(p.pops.length, 1, "registered through PhoenixKitInternals.popstateFirst");
+  // Back to the folder the download started from.
+  p.location.href = "https://site.test/admin/media?folder=" + FOLDER;
+  let stopped = false;
+  p.window.liveSocket.currentHistoryPosition = 4;
+  p.pops[0]({ state: { type: "patch", position: 3 }, stopImmediatePropagation() { stopped = true; } });
+  assert.ok(stopped, "LiveView would ask the server for the page");
+  // FOLDER has no kept page in this pack: Back stays, and says why.
+  assert.deepEqual(p.pushed.slice(-1), ["forward"]);
+  // To the kept subfolder: shown.
+  p.location.href = "https://site.test/admin/media?folder=" + SUB;
+  p.pops[0]({ state: { type: "patch", position: 4 }, stopImmediatePropagation() {} });
+  assert.equal(p.browser.querySelector("[data-pk-offline-provider]").getAttribute("data-pk-offline-folder"), SUB);
+  assert.equal(p.window.liveSocket.currentHistoryPosition, 4);
+});
+
+test("online, Back is LiveView's", async () => {
+  const p = driverPage({ trees: { SUBPAGE: subPage } });
+  p.api.start();
+  await p.tick();
+  let stopped = false;
+  p.pops[0]({ state: null, stopImmediatePropagation() { stopped = true; } });
+  assert.equal(stopped, false);
 });

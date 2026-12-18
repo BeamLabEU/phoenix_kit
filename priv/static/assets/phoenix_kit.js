@@ -6270,6 +6270,10 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     },
     measure() {
       if (!this.active()) return;
+      // Out of the page (a page working offline holds LiveView's elements
+      // aside while it shows a kept folder): its observers may still fire,
+      // and with no component around it the push would reach the LiveView.
+      if (this.el.isConnected === false) return;
       if (this.el.dataset.fit === "grid") {
         const size = this.gridSize();
         if (size === null || String(size) === this.lastPushed) return;
@@ -7515,9 +7519,26 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
   // cut out of it.
   // Merged, never replaced: the person card put its openers here earlier in
   // this file, and a fresh object wiped them (grok, 2026-11-25).
+  // Back and Forward, seen before LiveView's own listener (it is added at
+  // `liveSocket.connect()`, after this file ran): a page working offline
+  // (PhoenixKitOfflinePage) answers them itself while LiveView cannot, and
+  // stops the event. A listener on `window` itself runs in the order it was
+  // added, capture or not, so being first is the only way.
+  var popstateFirst = [];
+  if (!window.__pkPopstateFirst) {
+    window.__pkPopstateFirst = true;
+    window.addEventListener("popstate", function(e) {
+      for (var i = 0; i < popstateFirst.length; i++) {
+        try { popstateFirst[i](e); } catch (_) {}
+      }
+    }, true);
+  }
+
   window.PhoenixKitInternals = Object.assign(window.PhoenixKitInternals || {}, {
+    // fn(event) on every popstate, before LiveView sees it.
+    popstateFirst: function(fn) { if (typeof fn === "function") popstateFirst.push(fn); },
     // Fresco, Etcher and Tessera, for a page that draws with no LiveView
-    // (the offline field view).
+    // (the page offline).
     viewerLibs: function() {
       return Promise.all([
         pkLoaders.fresco ? pkLoaders.fresco() : null,

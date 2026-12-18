@@ -320,8 +320,36 @@ writes the list as the viewer's `etcher:annotations-changed` does
 (`MediaCanvasViewer.save_shapes/3`), only for a picture the person may draw
 on (`annotation_row_writable?/2`, the library and the viewer rule).
 
-Not yet offline: opening a subfolder (it needs a connection, even when the
-download included it), and the other Media controls.
+Folders work offline too. The download keeps each folder's page (this
+browser as `?folder=…` renders it): the folder itself, and with
+"subfolders" every folder below it. A tap on a kept folder (its card, a
+row, the tree, the breadcrumb) shows that page in place:
+
+- The browser's children are replaced, except those LiveView leaves alone
+  (`phx-update="ignore"`: the `MediaOffline` hook's element stays the
+  same node).
+- LiveView's own children are kept aside. Their hooks are still LiveView's
+  and run again when it reconnects. A hook must not push from an element
+  out of the page (`PageSizeAutoFit` checks `isConnected`).
+- The URL gets a history entry written the way LiveView writes a patch
+  (`type: "patch"`, its position), so LiveView's Back and Forward work
+  over it later. LiveView's `href` follows the URL, so it joins in that
+  folder.
+
+Back and Forward while offline are answered from the kept pages, or refused
+("needs a connection") for a folder that was not downloaded.
+`phoenix_kit.js` registers its popstate listener before LiveView's
+(`PhoenixKitInternals.popstateFirst`). A listener on `window` itself runs
+in the order it was added, capture or not, and LiveView's would replace
+the whole page.
+
+When the socket opens again (`liveSocket.getSocket().onOpen`), LiveView's
+own children go back before its join answers, and the join patches them
+into the folder of the URL. If the server still does not answer, the kept
+page is shown again after five seconds. A reload with no connection gets
+the kept page under the folder's URL and shows the folder the URL names.
+
+Not yet offline: the other Media controls.
 
 ## Not there yet
 - A `drain` helper with retries and a cross-tab lock.

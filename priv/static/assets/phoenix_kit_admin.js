@@ -11983,10 +11983,15 @@
     },
     // Each picture's viewer as the page renders it (`?file=…&edit=1`: open on
     // its drawing layer, which only the server can switch to): the viewer
-    // modal of that answer, kept in the pack's items. With the folders it
-    // covers and where its drawings go back to. Null when cancelled.
+    // modal of that answer, kept in the pack's items. And each folder's page
+    // (`?folder=…`: this browser as it renders there), so a tap into a
+    // subfolder works with no connection. With where the drawings go back
+    // to. Null when cancelled.
     views: function(b, name) {
-      var self = this, photos = (b.photos || []).slice(), done = 0, total = photos.length;
+      var self = this, photos = (b.photos || []).slice();
+      var jobs = photos.map(function(ph) { return { photo: ph }; })
+        .concat((b.folders || []).map(function(f) { return { folder: f }; }));
+      var done = 0, total = jobs.length;
       var id = this.el.id.replace(/-offline$/, "");
       var out = [{ kind: "meta", folders: b.folders || [], shapes_url: b.shapes_url || null }];
       var here = new URL(window.location.href);
@@ -12007,9 +12012,23 @@
           if (modal) out.push({ kind: "photo", uuid: ph.uuid, folder: ph.folder, view: modal.outerHTML });
         }, function() {});
       }
+      function folderPage(f) {
+        var u = new URL(here.href);
+        u.hash = "";
+        ["file", "edit", "page"].forEach(function(k) { u.searchParams.delete(k); });
+        u.searchParams.set("folder", f);
+        return fetch(u.href, { credentials: "same-origin", headers: { accept: "text/html" } }).then(function(res) {
+          return res.ok ? res.text() : "";
+        }).then(function(html) {
+          var doc = new DOMParser().parseFromString(html, "text/html");
+          var root = doc.getElementById(id);
+          if (root) out.push({ kind: "folder", uuid: f, view: root.outerHTML });
+        }, function() {});
+      }
       function worker() {
-        if (self.busy !== b.id || !photos.length) return Promise.resolve();
-        return one(photos.shift()).then(function() {
+        if (self.busy !== b.id || !jobs.length) return Promise.resolve();
+        var job = jobs.shift();
+        return (job.photo ? one(job.photo) : folderPage(job.folder)).then(function() {
           done++;
           self.show(self.t("preparing", { name: name, done: done, total: total }));
         }).then(worker);
@@ -12069,10 +12088,11 @@
   // the MediaOffline element's data-t-*, which a kept copy has too.
   window.PhoenixKitOfflinePage = (function() {
     var started = false, active = false, keptCopy = false;
-    var photos = {}, folders = {}, shapesTemplate = null, loaded = null;
+    var photos = {}, folders = {}, folderViews = {}, shapesTemplate = null, loaded = null;
     var overlay = null, overlayRoot = null, openUuid = null, order = [];
     var pill = null, toast = null, toastTimer = null, styleEl = null;
     var syncing = false;
+    var stash = null; // the browser's own children, while a kept folder page is shown
 
     function words() { return document.querySelector('[phx-hook="MediaOffline"]'); }
     function t(key, vars) {
@@ -12102,7 +12122,7 @@
         list = list.filter(function(p) { return p.kind === "media_folder"; });
         return Promise.all(list.map(function(p) { return o.packs.items(p.id); }));
       }).then(function(all) {
-        photos = {}; folders = {};
+        photos = {}; folders = {}; folderViews = {};
         (all || []).forEach(function(items) {
           (items || []).forEach(function(it) {
             if (!it) return;
@@ -12111,6 +12131,8 @@
               if (it.shapes_url) shapesTemplate = it.shapes_url;
             } else if (it.kind === "photo" && it.uuid && it.view) {
               photos[it.uuid.toLowerCase()] = it;
+            } else if (it.kind === "folder" && it.uuid && it.view) {
+              folderViews[it.uuid.toLowerCase()] = it.view;
             }
           });
         });
@@ -12133,9 +12155,30 @@
       window.addEventListener("pk:offline-packs-changed", function() { load().then(function() { decide(); }); });
       document.addEventListener("click", onClick, true);
       document.addEventListener("keydown", onKey, true);
+      // Before LiveView's own popstate listener, which would ask the server
+      // for the page (phoenix_kit.js registers ahead of it).
+      var internals = window.PhoenixKitInternals;
+      if (internals && internals.popstateFirst) internals.popstateFirst(onPop);
+      var ls = window.liveSocket;
+      var sock = ls && typeof ls.getSocket === "function" ? ls.getSocket() : null;
+      if (sock && typeof sock.onOpen === "function") {
+        sock.onOpen(function() {
+          if (!restore()) return;
+          setTimeout(function() {
+            var live = liveRoot();
+            if (!(live && live.classList.contains("phx-connected")) && (active || keptCopy)) toUrlFolder();
+          }, 5000);
+        });
+      }
       var o = window.PhoenixKitOffline;
       if (o && o.connection) o.connection.watch();
-      load().then(function() { decide(); syncAll(); });
+      load().then(function() {
+        // A kept copy is the page the folder was downloaded from, answered
+        // for this URL too: show the folder the URL names.
+        if (keptCopy) toUrlFolder();
+        decide();
+        syncAll();
+      });
     }
 
     function state() {
@@ -12253,6 +12296,12 @@
       var el = target.closest("[phx-click],[data-phx-link],a[href]");
       if (!el || !live.contains(el)) return;
       var ev = el.getAttribute("phx-click") || "";
+      if (ev === "navigate_folder") {
+        stop(e);
+        var f = (el.getAttribute("phx-value-folder-uuid") || "").toLowerCase();
+        if (folderViews[f]) openFolder(f, true); else say(t("needs-connection"), { kind: "warning" });
+        return;
+      }
       if (ev === "click_file" || ev === "view_file") {
         stop(e);
         var uuid = (el.getAttribute("phx-value-file-uuid") || "").toLowerCase();
@@ -12290,6 +12339,115 @@
     }
 
     function stop(e) { e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation(); }
+
+    // ── folders ──────────────────────────────────────────────────────────
+    function browserRoot() {
+      var p = provider();
+      var id = p && p.getAttribute("data-pk-offline-browser");
+      return id ? document.getElementById(id) : null;
+    }
+
+    function folderUrl(uuid) {
+      var u = new URL(window.location.href);
+      ["file", "edit", "page"].forEach(function(k) { u.searchParams.delete(k); });
+      u.searchParams.set("folder", uuid);
+      return u.href;
+    }
+
+    // The browser shows the kept page of another folder: its content in
+    // place of this one's, the elements LiveView leaves alone
+    // (`phx-update="ignore"`: the MediaOffline hook's) kept as they are.
+    // When the server is back LiveView joins at the URL and patches the
+    // same folder over it.
+    function openFolder(uuid, push) {
+      var html = folderViews[uuid], root = browserRoot();
+      if (!html || !root) return false;
+      var holder = document.createElement("div");
+      holder.innerHTML = html;
+      var fresh = holder.firstElementChild;
+      if (!fresh || fresh.id !== root.id) return false;
+      var kids = Array.prototype.slice.call(fresh.childNodes).map(function(n) {
+        if (n.nodeType === 1 && n.getAttribute("phx-update") === "ignore" && n.id) {
+          var live = document.getElementById(n.id);
+          if (live && root.contains(live)) return live;
+        }
+        return n;
+      });
+      // LiveView's own elements are kept aside, not dropped: their hooks are
+      // still LiveView's, and called again when it reconnects.
+      if (!stash || stash.root !== root) stash = { root: root, kids: Array.prototype.slice.call(root.childNodes) };
+      while (root.firstChild) root.removeChild(root.firstChild);
+      kids.forEach(function(k) { root.appendChild(k); });
+      if (push) pushUrl(folderUrl(uuid));
+      follow();
+      try { window.scrollTo(0, 0); } catch (_) {}
+      decide();
+      return true;
+    }
+
+    // The socket is open again: LiveView's own elements go back before its
+    // join answers, and it patches them into the folder of the URL (its
+    // href follows the URL). If the server does not answer after all, the
+    // kept page is shown again.
+    function restore() {
+      if (!stash) return false;
+      var root = stash.root, kids = stash.kids;
+      stash = null;
+      if (!root.isConnected) return false;
+      while (root.firstChild) root.removeChild(root.firstChild);
+      kids.forEach(function(k) { root.appendChild(k); });
+      return true;
+    }
+
+    function toUrlFolder() {
+      var f = (new URL(window.location.href).searchParams.get("folder") || "").toLowerCase();
+      if (f && f !== currentFolder() && folderViews[f]) openFolder(f, false);
+    }
+
+    // History as LiveView writes it for a patch, so its own Back and
+    // Forward work over these entries once it is connected again.
+    function pushUrl(url) {
+      var ls = window.liveSocket;
+      try {
+        if (ls && ls.main && typeof ls.currentHistoryPosition === "number") {
+          history.replaceState(Object.assign({}, history.state || {}, { backType: "patch" }), "", window.location.href);
+          ls.currentHistoryPosition++;
+          history.pushState({ type: "patch", id: ls.main.id, position: ls.currentHistoryPosition }, "", url);
+        } else {
+          history.pushState(history.state, "", url);
+        }
+      } catch (_) {}
+    }
+
+    // LiveView joins (again) at the URL on screen, and its Back/Forward
+    // compare with it.
+    function follow() {
+      var ls = window.liveSocket;
+      if (!ls) return;
+      try {
+        if (ls.main && typeof ls.main.setHref === "function") ls.main.setHref(window.location.href);
+        ls.href = window.location.href;
+        ls.currentLocation = JSON.parse(JSON.stringify(window.location));
+      } catch (_) {}
+    }
+
+    function onPop(e) {
+      if (!active) return;
+      if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+      if (overlay) close();
+      var ls = window.liveSocket;
+      var pos = e.state && e.state.position;
+      var f = (new URL(window.location.href).searchParams.get("folder") || "").toLowerCase();
+      if (f && folderViews[f]) {
+        if (f !== currentFolder()) openFolder(f, false); else follow();
+        if (ls && typeof pos === "number") ls.currentHistoryPosition = pos;
+        return;
+      }
+      // Somewhere this device does not keep: stay.
+      say(t("needs-connection"), { kind: "warning" });
+      var cur = ls && ls.currentHistoryPosition;
+      if (typeof pos === "number" && typeof cur === "number" && pos > cur) history.back(); else history.forward();
+    }
 
     // ── the viewer ───────────────────────────────────────────────────────
     // The pictures in the order the page shows them.
@@ -12435,7 +12593,7 @@
       reload: function() { return load().then(function() { decide(); }); },
       syncAll: syncAll,
       _open: open,
-      _state: function() { return { active: active, keptCopy: keptCopy, photos: Object.keys(photos).length, folders: Object.keys(folders) }; }
+      _state: function() { return { active: active, keptCopy: keptCopy, photos: Object.keys(photos).length, folders: Object.keys(folders), folderViews: Object.keys(folderViews).length }; }
     };
   })();
 
