@@ -2156,6 +2156,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
   defp header_option_field(_), do: nil
 
   defp apply_nav_params(socket, params) do
+    socket = assign(socket, :viewer_open_live, params[:edit] == true)
     {socket, changed?} = apply_view_options(socket, params)
     {socket, params, resized?} = apply_url_page_size(socket, params)
 

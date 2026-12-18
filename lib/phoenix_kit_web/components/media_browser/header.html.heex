@@ -1028,16 +1028,6 @@
                   <.icon name="hero-check-circle" class="w-4 h-4" /> {gettext("Select")}
                 </button>
               </li>
-              <li :if={assigns[:offline] and @current_folder}>
-                <button
-                  phx-click="offline_folder_open"
-                  phx-target={@myself}
-                  phx-value-folder-uuid={@current_folder.uuid}
-                >
-                  <.icon name="hero-arrow-down-tray" class="w-4 h-4" />
-                  {gettext("Make available offline")}
-                </button>
-              </li>
               <li :if={not @readonly and @folder_actions}>
                 <button phx-click="open_new_folder_modal" phx-target={@myself}>
                   <.icon name="hero-folder-plus" class="w-4 h-4" /> {gettext("New folder")}

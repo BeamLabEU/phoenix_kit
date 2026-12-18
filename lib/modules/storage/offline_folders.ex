@@ -129,7 +129,9 @@ defmodule PhoenixKit.Modules.Storage.OfflineFolders do
          "bytes" => bytes,
          "limits" => %{"files" => max_files(), "bytes" => max_bytes()},
          "files" => entries,
-         "items" => items(files, entries, scope),
+         "folders" => pack_folders(folder, library, viewer, subfolders?),
+         "photos" => Enum.map(files, &%{"uuid" => &1.uuid, "folder" => &1.folder_uuid}),
+         "shapes_url" => Routes.path("/api/media/offline/files/:uuid/shapes"),
          "etcher" => drawings(files)
        }}
     end
@@ -304,43 +306,24 @@ defmodule PhoenixKit.Modules.Storage.OfflineFolders do
     |> Enum.uniq()
   end
 
-  # What the offline field view shows of each picture, in the folder's
-  # order: its name and size, the size the grid shows, and its drawing
-  # surface (`MediaCanvasViewer.field_shell/2`) over the downloaded sizes.
-  defp items(files, entries, scope) do
-    by_file = Enum.group_by(entries, & &1["uuid"])
-    user = scope.user
+  # The folders the page can show offline: this one, and with `subfolders`
+  # every folder below it this person can see. The page keeps each one's
+  # listing (`MediaOffline`), so a tap into a subfolder works with no
+  # connection.
+  defp pack_folders(folder, _library, _viewer, false), do: [folder.uuid]
 
-    Enum.map(files, fn file ->
-      mine = Map.get(by_file, file.uuid, [])
-      urls = Map.new(mine, &{&1["variant"], &1["url"]})
-      card = Enum.find(@card_order, &Map.has_key?(urls, &1))
+  defp pack_folders(folder, library, viewer, true) do
+    below =
+      folder.uuid
+      |> Storage.folder_subtree_uuids(live: true)
+      |> Enum.reject(&(&1 == folder.uuid))
+      |> Enum.filter(&Storage.viewer_can_see_folder?(viewer, &1, library.uuid))
 
-      %{
-        "uuid" => file.uuid,
-        "name" => file.original_file_name,
-        "width" => file.width,
-        "height" => file.height,
-        "card" => card,
-        "card_url" => card && urls[card],
-        "shapes_url" => Routes.path("/api/media/offline/files/#{file.uuid}/shapes"),
-        "shell" =>
-          MediaCanvasViewer.field_shell(
-            %{
-              file_uuid: file.uuid,
-              urls: urls,
-              width: file.width,
-              height: file.height,
-              filename: file.original_file_name
-            },
-            user
-          )
-      }
-    end)
+    [folder.uuid | below]
   end
 
   @doc """
-  A picture's shapes as the offline field view sends them back: read
+  A picture's shapes as a page that worked offline sends them back: read
   (`shapes/2`) and written (`save_shapes/3`) for someone who may draw on it
   where Media shows it (the viewer's rule: `MediaCanvasViewer.annotation_row_writable?/2`).
   """

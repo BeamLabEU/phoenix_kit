@@ -31457,20 +31457,8 @@ msgid_plural "%{count} photos, %{size}"
 msgstr[0] "%{count} foto, %{size}"
 msgstr[1] "%{count} fotot, %{size}"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
-#, elixir-autogen, elixir-format
-msgid "Folders on this device"
-msgstr "Selle seadme kaustad"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
-#, elixir-autogen, elixir-format
-msgid "No folders are kept on this device yet. Make one available offline while connected."
-msgstr "Selles seadmes pole veel ühtegi kausta. Tee mõni võrguühenduseta kättesaadavaks, kui oled ühendatud."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
-#, elixir-autogen, elixir-format
-msgid "%{index} of %{total}"
-msgstr "%{index} / %{total}"
 
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex
 #, elixir-autogen, elixir-format
@@ -31482,10 +31470,6 @@ msgstr "Ühendus puudub. Muudatused hoitakse selles seadmes."
 msgid "Changes not sent yet: %{count}"
 msgstr "Saatmata muudatusi: %{count}"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
-#, elixir-autogen, elixir-format
-msgid "Sending the changes made offline…"
-msgstr "Võrguühenduseta tehtud muudatuste saatmine…"
 
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex
 #, elixir-autogen, elixir-format
@@ -31499,5 +31483,35 @@ msgstr "Mõnda muudatust ei õnnestunud veel saata. Need jäävad sellesse seadm
 
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex
 #, elixir-autogen, elixir-format
-msgid "Open online"
-msgstr "Ava võrgus"
+msgid "Preparing “%{name}” for offline use: %{done} of %{total}"
+msgstr "„%{name}“ valmistatakse ette võrguühenduseta kasutamiseks: %{done} / %{total}"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Back online. Sending the changes made offline: %{count}"
+msgstr "Taas võrgus. Võrguühenduseta tehtud muudatuste saatmine: %{count}"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "This needs a connection."
+msgstr "Selleks on vaja ühendust."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "This picture was not downloaded for offline use."
+msgstr "Seda pilti ei laaditud võrguühenduseta kasutamiseks alla."
+
+#: lib/phoenix_kit_web/components/account_menu.ex
+#, elixir-autogen, elixir-format
+msgid "Go offline"
+msgstr "Mine võrguühenduseta"
+
+#: lib/phoenix_kit_web/components/account_menu.ex
+#, elixir-autogen, elixir-format
+msgid "Not available on this page yet"
+msgstr "Sellel lehel veel pole saadaval"
+
+#: lib/phoenix_kit_web/components/account_menu.ex
+#, elixir-autogen, elixir-format
+msgid "Keep this page for use with no connection"
+msgstr "Hoia see leht ühenduseta kasutamiseks alles"

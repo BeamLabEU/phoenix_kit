@@ -1,10 +1,11 @@
 defmodule PhoenixKitWeb.Components.MediaBrowserOfflineMenuTest do
   @moduledoc """
-  "Make available offline" in the folder menus of the grid and the list is
-  for everyone who can open the folder, a read-only browser included: it
-  reads, and changes nothing. The folder's editing items stay behind
-  `readonly` / `folder_actions`. The list names each folder for the
-  "Offline" pill (`data-pk-folder-inline`), as the grid's cards do.
+  Media offers a folder offline through the account menu's "Go offline"
+  (`AccountMenu.go_offline_item/1`), not the folder menus: the browser renders
+  the page's offline provider, ready while a folder is open. The folder menus
+  hold the editing items only, behind `readonly` / `folder_actions`. The list
+  names each folder for the "Offline" pill (`data-pk-folder-inline`), as the
+  grid's cards do.
   """
 
   use PhoenixKitWeb.ConnCase, async: false
@@ -70,35 +71,36 @@ defmodule PhoenixKitWeb.Components.MediaBrowserOfflineMenuTest do
   defp has?(doc, selector), do: not Enum.empty?(LazyHTML.query(doc, selector))
 
   for mode <- ~w(grid list) do
-    test "#{mode}: a read-only browser offers the folder offline, and nothing else" do
-      {doc, sub} = render(unquote(mode), readonly: true)
-
-      assert has?(
-               doc,
-               ~s(button[phx-click="offline_folder_open"][phx-value-folder-uuid="#{sub.uuid}"])
-             )
-
-      for event <- @edit_items, do: refute(has?(doc, ~s(button[phx-click="#{event}"])))
-    end
-
-    test "#{mode}: with folder actions off, the same" do
-      {doc, _sub} = render(unquote(mode), folder_actions: false)
-      assert has?(doc, ~s(button[phx-click="offline_folder_open"]))
-      for event <- @edit_items, do: refute(has?(doc, ~s(button[phx-click="#{event}"])))
-    end
-
-    test "#{mode}: an editor gets both" do
+    test "#{mode}: the folder menus offer nothing offline" do
       {doc, _sub} = render(unquote(mode), [])
-      assert has?(doc, ~s(button[phx-click="offline_folder_open"]))
+      refute has?(doc, ~s([phx-click="offline_folder_open"]))
       assert has?(doc, ~s(button[phx-click="start_rename_folder"]))
     end
 
-    test "#{mode}: offline off and read-only: no folder menu at all" do
-      Application.put_env(:phoenix_kit, :offline, enabled: false)
+    test "#{mode}: read-only: no folder menu at all" do
       {doc, _sub} = render(unquote(mode), readonly: true)
-      refute has?(doc, ~s(button[phx-click="offline_folder_open"]))
       refute has?(doc, ~s([id*="folder-kebab"]))
+      for event <- @edit_items, do: refute(has?(doc, ~s(button[phx-click="#{event}"])))
     end
+  end
+
+  test "the page's offline provider names the folder open, and only with offline on" do
+    {doc, _sub} = render("grid", readonly: true)
+    [prov] = LazyHTML.query(doc, "[data-pk-offline-provider]") |> Enum.to_list()
+    assert LazyHTML.attribute(prov, "data-pk-offline-provider") == ["media-folder"]
+    assert LazyHTML.attribute(prov, "data-pk-offline-browser") == ["offline-menu-grid"]
+
+    case LazyHTML.attribute(prov, "data-pk-offline-ready") do
+      ["true"] ->
+        assert [<<_::binary-size(36)>>] = LazyHTML.attribute(prov, "data-pk-offline-folder")
+
+      ["false"] ->
+        assert LazyHTML.attribute(prov, "data-pk-offline-folder") in [[], [""]]
+    end
+
+    Application.put_env(:phoenix_kit, :offline, enabled: false)
+    {doc, _sub} = render("grid", readonly: true)
+    refute has?(doc, "[data-pk-offline-provider]")
   end
 
   test "the list names each folder for the Offline pill" do

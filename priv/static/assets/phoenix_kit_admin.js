@@ -11816,11 +11816,14 @@
     }
   };
 
-  // "Make available offline" (Storage.OfflineFolders): the download of the
-  // folder the dialog chose, its progress, the "Offline" badge on folders this
-  // device keeps, and Remove. The copy is this device's, so this is the
-  // browser's part; the server answers what to download (the JSON route) and
-  // the words (data-t-* on the hook's element).
+  // "Go offline" on a Media folder (Storage.OfflineFolders): the account
+  // menu's item asks this page (`pk:go-offline`), the server's dialog asks
+  // about subfolders and the limits, then this downloads what the dialog
+  // chose: the pictures, and each one's viewer as the page renders it, kept
+  // for PhoenixKitOfflinePage. Also the progress, the "Offline" badge on
+  // folders this device keeps, and Remove. The copy is this device's, so this
+  // is the browser's part; the server answers what to download (the JSON
+  // route) and the words (data-t-* on the hook's element).
   window.PhoenixKitAdminHooks.MediaOffline = {
     mounted: function() {
       var self = this;
@@ -11832,6 +11835,14 @@
       }
       document.head.appendChild(this.style);
       this.handleEvent("pk:offline-folder", function(p) { self.start(p); });
+      this.onGoOffline = function(e) {
+        var prov = e.detail && e.detail.provider;
+        var folder = prov && prov.getAttribute("data-pk-offline-folder");
+        if (!folder || prov.getAttribute("data-pk-offline-browser") + "-offline" !== self.el.id) return;
+        self.pushEventTo(self.el, "offline_folder_open", { "folder-uuid": folder });
+      };
+      window.addEventListener("pk:go-offline", this.onGoOffline);
+      if (window.PhoenixKitOfflinePage) window.PhoenixKitOfflinePage.start();
       this.onClick = function(e) {
         var btn = e.target && e.target.closest && e.target.closest("[data-pk-offline-remove]");
         if (btn && self.root.contains(btn)) self.remove(btn.getAttribute("data-pk-offline-remove").split(/\s+/), btn.getAttribute("data-pk-offline-name") || "");
@@ -11845,6 +11856,7 @@
     },
     destroyed: function() {
       document.removeEventListener("click", this.onClick);
+      window.removeEventListener("pk:go-offline", this.onGoOffline);
       if (this.observer) this.observer.disconnect();
       if (this.style && this.style.parentNode) this.style.parentNode.removeChild(this.style);
       if (this.card && this.card.parentNode && !this.busy) this.card.parentNode.removeChild(this.card);
@@ -11955,24 +11967,10 @@
         if (r.status === 422 && b.error === "too_big") return { msg: self.t("too-big", { size: self.size(b.bytes), max: self.size(b.max) }) };
         if (r.status !== 200) return { msg: self.t("failed") };
         b.href = window.location.href;
-        return o.packs.download(b, {
-          onProgress: function(pr) { self.show(self.t("downloading", { name: name, done: pr.done, total: pr.total })); }
-        }).then(function(res) {
-          if (res.ok) {
-            // The page, and what its offline field view needs to draw with
-            // no connection: the admin bundle and the viewer libraries.
-            var libs = window.PhoenixKitLibraries && window.PhoenixKitLibraries.urls;
-            var extra = ["admin", "fresco", "etcher", "tessera"].map(function(k) {
-              var u = libs ? libs(k) : null;
-              return u && u.local;
-            }).filter(Boolean);
-            if (o.worker && o.worker.keepPage) o.worker.keepPage(extra).catch(function() {});
-            return { msg: self.t("done", { name: name }), kind: "success" };
-          }
-          if (res.reason === "no_space") return { msg: self.t("no-space", { need: self.size(res.need), free: self.size(res.free) }) };
-          if (res.reason === "some_failed") return { msg: self.t("some-failed", { name: name, count: res.failed }) };
-          if (res.reason === "cancelled") return { msg: null };
-          return { msg: self.t("failed") };
+        return self.views(b, name).then(function(items) {
+          if (!items) return { msg: null };
+          b.items = items;
+          return self.download(o, b, name);
         });
       }).catch(function() {
         return { msg: self.t("failed") };
@@ -11983,225 +11981,426 @@
         return self.refresh();
       });
     },
+    // Each picture's viewer as the page renders it (`?file=…&edit=1`: open on
+    // its drawing layer, which only the server can switch to): the viewer
+    // modal of that answer, kept in the pack's items. With the folders it
+    // covers and where its drawings go back to. Null when cancelled.
+    views: function(b, name) {
+      var self = this, photos = (b.photos || []).slice(), done = 0, total = photos.length;
+      var id = this.el.id.replace(/-offline$/, "");
+      var out = [{ kind: "meta", folders: b.folders || [], shapes_url: b.shapes_url || null }];
+      var here = new URL(window.location.href);
+      var folderNow = here.searchParams.get("folder");
+      this.show(this.t("preparing", { name: name, done: 0, total: total }));
+      function one(ph) {
+        var u = new URL(here.href);
+        u.hash = "";
+        if (ph.folder) u.searchParams.set("folder", ph.folder);
+        if (ph.folder !== folderNow) u.searchParams.delete("page");
+        u.searchParams.set("file", ph.uuid);
+        u.searchParams.set("edit", "1");
+        return fetch(u.href, { credentials: "same-origin", headers: { accept: "text/html" } }).then(function(res) {
+          return res.ok ? res.text() : "";
+        }).then(function(html) {
+          var doc = new DOMParser().parseFromString(html, "text/html");
+          var modal = doc.getElementById(id + "-viewer-modal");
+          if (modal) out.push({ kind: "photo", uuid: ph.uuid, folder: ph.folder, view: modal.outerHTML });
+        }, function() {});
+      }
+      function worker() {
+        if (self.busy !== b.id || !photos.length) return Promise.resolve();
+        return one(photos.shift()).then(function() {
+          done++;
+          self.show(self.t("preparing", { name: name, done: done, total: total }));
+        }).then(worker);
+      }
+      return Promise.all([worker(), worker(), worker()]).then(function() {
+        return self.busy === b.id ? out : null;
+      });
+    },
+    download: function(o, b, name) {
+      var self = this;
+      return o.packs.download(b, {
+        onProgress: function(pr) { self.show(self.t("downloading", { name: name, done: pr.done, total: pr.total })); }
+      }).then(function(res) {
+        if (res.ok) {
+          // The page, and what it needs to draw with no connection: the
+          // admin bundle and the viewer libraries, kept by the worker for a
+          // reload and loaded into this page now.
+          var libs = window.PhoenixKitLibraries && window.PhoenixKitLibraries.urls;
+          var extra = ["admin", "fresco", "etcher", "tessera"].map(function(k) {
+            var u = libs ? libs(k) : null;
+            return u && u.local;
+          }).filter(Boolean);
+          if (o.worker && o.worker.keepPage) o.worker.keepPage(extra).catch(function() {});
+          var i = window.PhoenixKitInternals;
+          if (i && i.viewerLibs) i.viewerLibs().catch(function() {});
+          try { window.dispatchEvent(new CustomEvent("pk:offline-packs-changed")); } catch (_) {}
+          return { msg: self.t("done", { name: name }), kind: "success" };
+        }
+        if (res.reason === "no_space") return { msg: self.t("no-space", { need: self.size(res.need), free: self.size(res.free) }) };
+        if (res.reason === "some_failed") return { msg: self.t("some-failed", { name: name, count: res.failed }) };
+        if (res.reason === "cancelled") return { msg: null };
+        return { msg: self.t("failed") };
+      });
+    },
     remove: function(ids, name) {
       var self = this, o = this.api();
       if (!o) return;
       Promise.all(ids.map(function(id) { return o.packs.remove(id); })).then(function() {
         self.show(self.t("removed", { name: name }), { kind: "success", ms: 5000 });
+        try { window.dispatchEvent(new CustomEvent("pk:offline-packs-changed")); } catch (_) {}
         return self.refresh();
       });
     }
   };
 
-  // The offline field view: a media page answered with no connection (the
-  // offline worker's kept copy) shows the folders this device downloaded
-  // ("Make available offline"): their pictures, and each one open for drawing
-  // (Etcher in Annotate, the laser meter's link kept from picture to picture,
-  // since the page never reloads). What is drawn stays on the device until the
-  // server answers; then it is sent picture by picture, merged with what
-  // changed on the server meanwhile, still with no reload.
-  // Started by phoenix_kit.js (bootOfflineField); the words are the
-  // MediaOffline element's data-t-field-* (rendered with the page).
-  window.PhoenixKitOfflineField = (function() {
-    var started = false;
-    var words = null, root, grid, picker, status, sendBtn, viewer, stage, title, counter;
-    var items = [], index = -1, current = null, syncing = false, probe = null;
+  // The page itself, offline ("Go offline" in the account menu). A Media
+  // page whose folder this device keeps stays as it is when the connection
+  // goes, the same buttons in the same places: an "Offline" mark beside the
+  // account menu, the pictures open from the viewers kept at download (each
+  // as the page renders it, with its drawing layer), and what needs the
+  // server says so. Nothing reloads, so a laser meter's link carries on.
+  // Once the server answers again the drawings made offline are sent, merged
+  // with what changed meanwhile, and the page is the live one again.
+  //
+  // Started by the MediaOffline hook (a connected page) and by phoenix_kit.js
+  // for a page the offline worker answered (`pk-offline-copy`). The words are
+  // the MediaOffline element's data-t-*, which a kept copy has too.
+  window.PhoenixKitOfflinePage = (function() {
+    var started = false, active = false, keptCopy = false;
+    var photos = {}, folders = {}, shapesTemplate = null, loaded = null;
+    var overlay = null, overlayRoot = null, openUuid = null, order = [];
+    var pill = null, toast = null, toastTimer = null, styleEl = null;
+    var syncing = false;
 
+    function words() { return document.querySelector('[phx-hook="MediaOffline"]'); }
     function t(key, vars) {
-      var text = (words && words.getAttribute("data-t-" + key)) || "";
+      var w = words();
+      var text = (w && w.getAttribute("data-t-" + key)) || "";
       return text.replace(/%\{(\w+)\}/g, function(m, k) { return vars && vars[k] != null ? String(vars[k]) : m; });
-    }
-    function el(tag, css, text) {
-      var e = document.createElement(tag);
-      if (css) e.style.cssText = css;
-      if (text != null) e.textContent = text;
-      return e;
-    }
-    function button(text, css) {
-      var b = el("button", "padding:6px 12px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;font:inherit;cursor:pointer;" + (css || ""), text);
-      b.type = "button";
-      return b;
     }
     function api() { return window.PhoenixKitOffline && window.PhoenixKitOffline.packs ? window.PhoenixKitOffline : null; }
     function etcher() { return window.Etcher && window.Etcher.offline && window.Etcher.offline.mount ? window.Etcher.offline : null; }
     function libs() {
       var i = window.PhoenixKitInternals;
-      return i && i.viewerLibs ? i.viewerLibs().then(etcher) : Promise.resolve(etcher());
+      return i && i.viewerLibs ? i.viewerLibs().then(etcher, etcher) : Promise.resolve(etcher());
     }
-
-    function start() {
-      if (started) return;
-      started = true;
-      words = document.querySelector('[phx-hook="MediaOffline"]');
-      // The LiveView has nothing to offer with no server, and joining later
-      // would render over this page.
-      try { if (window.liveSocket && window.liveSocket.disconnect) window.liveSocket.disconnect(); } catch (_) {}
-      try { window.dispatchEvent(new CustomEvent("phx:page-loading-stop", { detail: { kind: "initial" } })); } catch (_) {}
-      // Etcher's own way back (a reload) is not this page's: it sends the
-      // changes itself, keeping the meter's link.
-      window.addEventListener("etcher:server-back", function(e) { e.preventDefault(); syncAll(); });
-      build();
-      load();
-      window.addEventListener("online", function() { syncAll(); });
-      probe = setInterval(function() { refreshStatus(); syncAll(); }, 15000);
+    function provider() { return document.querySelector('[data-pk-offline-provider="media-folder"]'); }
+    function currentFolder() {
+      var p = provider();
+      return p ? (p.getAttribute("data-pk-offline-folder") || "").toLowerCase() : "";
     }
+    function liveRoot() { return document.querySelector("[data-phx-main]") || document.querySelector("[data-phx-session]"); }
 
-    function build() {
-      root = el("div", "position:fixed;inset:0;z-index:2147482000;display:flex;flex-direction:column;background:#f8fafc;color:#0f172a;font:14px/1.4 system-ui,sans-serif;");
-      root.setAttribute("data-pk-offline-field", "");
-      var bar = el("div", "display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid #e2e8f0;background:#fff;");
-      var pill = el("span", "padding:3px 8px;border-radius:999px;background:#16a34a;color:#fff;font-size:12px;font-weight:600;", (words && words.getAttribute("data-folder-badge")) || "Offline");
-      picker = el("select", "padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;font:inherit;max-width:60vw;");
-      picker.setAttribute("aria-label", t("field-folders"));
-      picker.addEventListener("change", function() { openPack(picker.value); });
-      status = el("span", "flex:1 1 auto;color:#475569;font-size:13px;");
-      sendBtn = button(t("field-online"));
-      sendBtn.style.display = "none";
-      sendBtn.addEventListener("click", function() { window.location.reload(); });
-      bar.appendChild(pill); bar.appendChild(picker); bar.appendChild(status); bar.appendChild(sendBtn);
-      grid = el("div", "flex:1 1 auto;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;padding:14px;align-content:start;");
-      grid.setAttribute("data-pk-offline-grid", "");
-      viewer = el("div", "position:absolute;inset:0;display:none;flex-direction:column;background:#0f172a;");
-      viewer.setAttribute("data-pk-offline-viewer", "");
-      var vbar = el("div", "display:flex;align-items:center;gap:8px;padding:8px 10px;background:#0f172a;color:#f8fafc;");
-      var back = button(t("field-back"));
-      back.setAttribute("data-pk-offline-back", "");
-      back.addEventListener("click", closeViewer);
-      title = el("span", "flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;");
-      counter = el("span", "color:#94a3b8;font-size:13px;");
-      var prev = button("‹ " + t("field-previous"));
-      prev.setAttribute("data-pk-offline-prev", "");
-      prev.addEventListener("click", function() { show(index - 1); });
-      var next = button(t("field-next") + " ›");
-      next.setAttribute("data-pk-offline-next", "");
-      next.addEventListener("click", function() { show(index + 1); });
-      vbar.appendChild(back); vbar.appendChild(title); vbar.appendChild(counter); vbar.appendChild(prev); vbar.appendChild(next);
-      stage = el("div", "flex:1 1 auto;position:relative;min-height:0;background:#fff;");
-      viewer.appendChild(vbar); viewer.appendChild(stage);
-      root.appendChild(bar); root.appendChild(grid); root.appendChild(viewer);
-      document.body.appendChild(root);
-    }
-
+    // What every folder pack of this device holds: the pictures' viewers and
+    // the folders they cover.
     function load() {
       var o = api();
-      if (!o) return none();
-      o.packs.list().then(function(list) {
+      if (!o) return Promise.resolve();
+      loaded = o.packs.list().then(function(list) {
         list = list.filter(function(p) { return p.kind === "media_folder"; });
-        if (!list.length) return none();
-        list.forEach(function(p) {
-          var opt = el("option", null, p.label || p.id);
-          opt.value = p.id;
-          picker.appendChild(opt);
+        return Promise.all(list.map(function(p) { return o.packs.items(p.id); }));
+      }).then(function(all) {
+        photos = {}; folders = {};
+        (all || []).forEach(function(items) {
+          (items || []).forEach(function(it) {
+            if (!it) return;
+            if (it.kind === "meta") {
+              (it.folders || []).forEach(function(f) { folders[String(f).toLowerCase()] = true; });
+              if (it.shapes_url) shapesTemplate = it.shapes_url;
+            } else if (it.kind === "photo" && it.uuid && it.view) {
+              photos[it.uuid.toLowerCase()] = it;
+            }
+          });
         });
-        openPack(list[0].id);
-        refreshStatus();
-        syncAll();
+      }, function() {});
+      return loaded;
+    }
+
+    function start(opts) {
+      opts = opts || {};
+      if (opts.keptCopy) keptCopy = true;
+      if (started) { if (opts.keptCopy) decide(); return; }
+      started = true;
+      window.addEventListener("pk:connection", function(e) { decide(e.detail && e.detail.state); });
+      window.addEventListener("online", function() { setTimeout(decide, 300); });
+      window.addEventListener("offline", function() { decide("offline"); });
+      // Etcher's way back is a reload; this page sends the changes itself.
+      window.addEventListener("etcher:server-back", function(e) {
+        if (active || overlay) { e.preventDefault(); syncAll(); }
       });
+      window.addEventListener("pk:offline-packs-changed", function() { load().then(function() { decide(); }); });
+      document.addEventListener("click", onClick, true);
+      document.addEventListener("keydown", onKey, true);
+      var o = window.PhoenixKitOffline;
+      if (o && o.connection) o.connection.watch();
+      load().then(function() { decide(); syncAll(); });
     }
 
-    function none() {
-      picker.style.display = "none";
-      grid.appendChild(el("p", "grid-column:1/-1;color:#475569;", t("field-none")));
+    function state() {
+      var o = window.PhoenixKitOffline;
+      var s = o && o.connection ? o.connection.state() : null;
+      if (navigator.onLine === false) return "offline";
+      return s || "online";
     }
 
-    function openPack(id) {
-      api().packs.items(id).then(function(list) {
-        items = (list || []).filter(function(it) { return it && it.uuid && it.shell; });
-        while (grid.firstChild) grid.removeChild(grid.firstChild);
-        items.forEach(function(it, i) {
-          var card = button("", "position:relative;padding:0;border:0;border-radius:10px;overflow:hidden;aspect-ratio:1/1;background:#e2e8f0;");
-          card.setAttribute("data-pk-offline-item", it.uuid);
-          card.setAttribute("aria-label", it.name || "");
-          if (it.card_url) {
-            var img = el("img", "width:100%;height:100%;object-fit:cover;display:block;");
-            img.alt = "";
-            img.loading = "lazy";
-            img.src = it.card_url;
-            card.appendChild(img);
-          }
-          card.addEventListener("click", function() { show(i); });
-          grid.appendChild(card);
+    function decide(s) {
+      s = s || state();
+      // A kept copy is offline until its LiveView joins.
+      var live = liveRoot();
+      if (keptCopy && live && live.classList.contains("phx-connected")) keptCopy = false;
+      var off = keptCopy || s !== "online";
+      var kept = !!folders[currentFolder()];
+      if (off && kept) activate();
+      else if (!off && active) deactivate();
+    }
+
+    function activate() {
+      if (active) return;
+      active = true;
+      document.documentElement.setAttribute("data-pk-offline-page", "");
+      if (!styleEl) {
+        styleEl = document.createElement("style");
+        if (window.PhoenixKitInternals && window.PhoenixKitInternals.adoptStyle) window.PhoenixKitInternals.adoptStyle(styleEl);
+        // LiveView's "reconnecting" notices (the Phoenix defaults) say what
+        // the mark already says, and the loading bar would run on.
+        styleEl.textContent = "html[data-pk-offline-page] #client-error,html[data-pk-offline-page] #server-error," +
+          "html[data-pk-offline-page] #topbar{display:none!important}";
+        document.head.appendChild(styleEl);
+      }
+      showPill();
+      if (!window.__pkOfflineMarkResize) {
+        window.__pkOfflineMarkResize = true;
+        window.addEventListener("resize", function() { if (active) place(); });
+      }
+      // Ready to draw with no connection: the libraries are kept with the page.
+      libs();
+    }
+
+    function deactivate() {
+      active = false;
+      document.documentElement.removeAttribute("data-pk-offline-page");
+      hidePill();
+      syncAll(true);
+    }
+
+    // ── the mark ─────────────────────────────────────────────────────────
+    function showPill() {
+      if (!pill) {
+        pill = document.createElement("div");
+        pill.setAttribute("role", "status");
+        pill.setAttribute("data-pk-offline-mark", "");
+        pill.className = "badge badge-warning gap-1 shadow-md";
+        pill.style.cssText = "position:fixed;z-index:2147482500;top:.75rem;right:5rem;font-weight:600;pointer-events:none;";
+      }
+      pill.textContent = (words() && words().getAttribute("data-folder-badge")) || "Offline";
+      pill.title = t("offline");
+      if (!pill.parentNode) document.body.appendChild(pill);
+      place();
+      countUnsent();
+    }
+    // Beside the account menu's button, when there is one.
+    function place() {
+      if (!pill) return;
+      var avatar = document.querySelector('[aria-controls="pk-admin-account-menu"]') ||
+        document.querySelector('[data-pk-account-trigger]');
+      if (!avatar) return;
+      var r = avatar.getBoundingClientRect();
+      if (!r.width) return;
+      // Left of the whole row of header buttons the menu sits in (theme,
+      // notifications…), not over them.
+      var left = r.left;
+      var row = avatar.closest(".dropdown");
+      row = row && row.parentElement;
+      if (row) {
+        var rr = row.getBoundingClientRect();
+        if (rr.width && rr.width < window.innerWidth / 2 && rr.left < left) left = rr.left;
+      }
+      var w = pill.getBoundingClientRect().width || 70;
+      pill.style.top = Math.max(4, r.top + (r.height - pill.getBoundingClientRect().height) / 2) + "px";
+      pill.style.right = "auto";
+      pill.style.left = Math.max(4, left - w - 8) + "px";
+    }
+    function hidePill() { if (pill && pill.parentNode) pill.parentNode.removeChild(pill); }
+
+    function say(text, opts) {
+      opts = opts || {};
+      if (!toast) {
+        toast = document.createElement("div");
+        toast.setAttribute("role", "status");
+        toast.setAttribute("data-pk-offline-toast", "");
+        toast.className = "alert shadow-lg text-sm";
+        toast.style.cssText = "position:fixed;z-index:2147482600;left:50%;bottom:1rem;transform:translateX(-50%);max-width:calc(100vw - 2rem);width:auto;";
+      }
+      toast.classList.toggle("alert-success", opts.kind === "success");
+      toast.classList.toggle("alert-warning", opts.kind === "warning");
+      toast.classList.toggle("alert-error", opts.kind === "error");
+      toast.textContent = text;
+      if (!toast.parentNode) document.body.appendChild(toast);
+      clearTimeout(toastTimer);
+      if (opts.ms !== 0) toastTimer = setTimeout(function() { if (toast.parentNode) toast.parentNode.removeChild(toast); }, opts.ms || 3500);
+    }
+
+    // ── clicks while offline ─────────────────────────────────────────────
+    function onClick(e) {
+      var target = e.target;
+      if (!target || !target.closest) return;
+      if (overlay && overlay.contains(target)) return overlayClick(e);
+      if (!active) return;
+      var live = liveRoot();
+      if (!live || !live.contains(target)) return;
+      var el = target.closest("[phx-click],[data-phx-link],a[href]");
+      if (!el || !live.contains(el)) return;
+      var ev = el.getAttribute("phx-click") || "";
+      if (ev === "click_file" || ev === "view_file") {
+        stop(e);
+        var uuid = (el.getAttribute("phx-value-file-uuid") || "").toLowerCase();
+        if (photos[uuid]) open(uuid); else say(t("not-kept"), { kind: "warning" });
+        return;
+      }
+      // A link off the page would leave it (and the meter's link with it).
+      if (el.tagName === "A" && !el.hasAttribute("data-phx-link") && !ev) {
+        var href = el.getAttribute("href") || "";
+        if (href === "#" || href === "") return;
+      }
+      stop(e);
+      say(t("needs-connection"), { kind: "warning" });
+    }
+
+    function overlayClick(e) {
+      var el = e.target.closest("[phx-click],[data-pk-leaves],a[href]");
+      if (!el || !overlay.contains(el)) return;
+      var ev = el.getAttribute("phx-click") || "";
+      var leaves = el.getAttribute("data-pk-leaves") || "";
+      if (ev === "close_viewer" || leaves === "backdrop") { stop(e); close(); return; }
+      if (ev === "step_viewer") { stop(e); step(el.getAttribute("phx-value-dir") === "prev" ? -1 : 1); return; }
+      if (el.tagName === "A" && el.hasAttribute("download")) return;
+      stop(e);
+      say(t("needs-connection"), { kind: "warning" });
+    }
+
+    function onKey(e) {
+      if (!overlay) return;
+      var tg = e.target;
+      if (tg && (tg.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName))) return;
+      if (e.key === "Escape") { stop(e); close(); }
+      else if (e.key === "ArrowLeft") { stop(e); step(-1); }
+      else if (e.key === "ArrowRight") { stop(e); step(1); }
+    }
+
+    function stop(e) { e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation(); }
+
+    // ── the viewer ───────────────────────────────────────────────────────
+    // The pictures in the order the page shows them.
+    function pageOrder() {
+      var seen = {}, out = [];
+      var live = liveRoot() || document;
+      Array.prototype.forEach.call(live.querySelectorAll('[phx-click="click_file"][phx-value-file-uuid],[phx-click="view_file"][phx-value-file-uuid]'), function(el) {
+        var u = el.getAttribute("phx-value-file-uuid").toLowerCase();
+        if (!seen[u] && photos[u]) { seen[u] = true; out.push(u); }
+      });
+      return out;
+    }
+
+    function open(uuid) {
+      var it = photos[uuid];
+      if (!it) return Promise.resolve();
+      if (!overlay) order = pageOrder();
+      openUuid = uuid;
+      return libs().then(function(E) {
+        if (!E || openUuid !== uuid) return;
+        unmountCurrent(E);
+        if (!overlay) {
+          overlay = document.createElement("div");
+          overlay.setAttribute("data-pk-offline-viewer", "");
+          document.body.appendChild(overlay);
+          document.documentElement.classList.add("overflow-hidden");
+        }
+        overlay.innerHTML = it.view;
+        overlayRoot = overlay.firstElementChild;
+        if (!overlayRoot) return;
+        // The step arrows of the page it was kept from may not match this
+        // folder now: shown where there is a picture to step to.
+        var i = order.indexOf(uuid);
+        Array.prototype.forEach.call(overlay.querySelectorAll('[phx-click="step_viewer"]'), function(b) {
+          var prev = b.getAttribute("phx-value-dir") === "prev";
+          var none = i === -1 || (prev ? i === 0 : i === order.length - 1);
+          (b.parentElement || b).style.display = none ? "none" : "";
         });
-      });
+        return E.mount(overlayRoot, { annotate: true });
+      }).then(countUnsent, countUnsent);
     }
 
-    // One picture at a time: the drawing before it is stopped, its markup
-    // replaced, and the next one started in Annotate. The meter's link is the
-    // page's, so it carries on.
-    function show(i) {
-      if (!items.length) return;
-      i = (i + items.length) % items.length;
-      var it = items[i];
-      index = i;
-      viewer.style.display = "flex";
-      title.textContent = it.name || "";
-      counter.textContent = t("field-count", { index: i + 1, total: items.length });
-      libs().then(function(E) {
-        if (!E || index !== i) return;
-        if (current) { E.unmount(current); current = null; }
-        while (stage.firstChild) stage.removeChild(stage.firstChild);
-        var holder = document.createElement("div");
-        holder.innerHTML = it.shell;
-        var shell = holder.firstElementChild;
-        if (!shell) return;
-        stage.appendChild(shell);
-        current = shell;
-        return E.mount(shell, { annotate: true });
-      }).then(refreshStatus, refreshStatus);
+    function step(d) {
+      if (!openUuid) return;
+      var i = order.indexOf(openUuid);
+      if (i === -1) return;
+      var n = i + d;
+      if (n < 0 || n >= order.length) return;
+      open(order[n]);
     }
 
-    function closeViewer() {
-      var E = etcher();
-      if (E && current) E.unmount(current);
-      current = null;
-      while (stage.firstChild) stage.removeChild(stage.firstChild);
-      viewer.style.display = "none";
-      refreshStatus();
+    function unmountCurrent(E) {
+      if (overlayRoot && E) { try { E.unmount(overlayRoot); } catch (_) {} }
+      overlayRoot = null;
     }
 
+    function close() {
+      unmountCurrent(etcher());
+      if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
+      overlay = null; openUuid = null;
+      document.documentElement.classList.remove("overflow-hidden");
+      if (active) countUnsent(); else syncAll(true);
+    }
+
+    // ── sending ──────────────────────────────────────────────────────────
     function unsentKeys() {
       var E = etcher();
-      if (E) return E.dirtyKeys();
-      // Not loaded yet (no picture opened since the page came up): only load
-      // it when this device keeps drawings at all.
+      var pick = function(keys) {
+        // The open picture is not sent while it is being drawn on.
+        var mine = openUuid ? "file:" + openUuid : null;
+        // A picture the live page shows sends its own (the viewer's layer).
+        var live = liveRoot();
+        var own = {};
+        if (live) Array.prototype.forEach.call(live.querySelectorAll('[phx-hook="EtcherLayer"][data-offline-key]'), function(el) { own[el.getAttribute("data-offline-key")] = true; });
+        return (keys || []).filter(function(k) { return /^file:/.test(k) && k !== mine && !own[k]; });
+      };
+      if (E) return E.dirtyKeys().then(pick, function() { return []; });
       var idb = window.indexedDB;
-      if (!idb || typeof idb.databases !== "function") return libs().then(function(e) { return e ? e.dirtyKeys() : []; });
+      if (!idb || typeof idb.databases !== "function") return Promise.resolve([]);
       return idb.databases().then(function(list) {
         var kept = (list || []).some(function(d) { return d && d.name === "etcher-offline"; });
-        return kept ? libs().then(function(e) { return e ? e.dirtyKeys() : []; }) : [];
+        return kept ? libs().then(function(e) { return e ? e.dirtyKeys().then(pick) : []; }) : [];
       }, function() { return []; });
     }
 
-    function refreshStatus() {
-      return unsentKeys().then(function(keys) {
-        keys = keys.filter(function(k) { return /^file:/.test(k); });
-        if (syncing) return;
-        status.textContent = keys.length ? t("field-unsent", { count: keys.length }) : (navigator.onLine === false ? t("field-offline") : "");
-      });
+    function countUnsent() {
+      if (!active || !pill) return Promise.resolve();
+      var E = etcher();
+      var all = E ? E.dirtyKeys() : Promise.resolve([]);
+      return all.then(function(keys) {
+        var n = (keys || []).filter(function(k) { return /^file:/.test(k); }).length;
+        pill.title = n ? t("unsent", { count: n }) : t("offline");
+      }, function() {});
     }
 
     function shapesUrl(uuid) {
-      var it = items.filter(function(x) { return x.uuid === uuid; })[0];
-      if (it && it.shapes_url) return it.shapes_url;
-      var base = (items[0] && items[0].shapes_url) || "";
-      return base ? base.replace(/\/files\/[^/]+\/shapes$/, "/files/" + uuid + "/shapes") : null;
+      return shapesTemplate ? shapesTemplate.replace(":uuid", uuid) : null;
     }
-
     function csrf() {
       var m = document.querySelector('meta[name="csrf-token"]');
       return m ? m.getAttribute("content") : "";
     }
 
-    // Every picture drawn on with no connection, sent once the server answers.
-    function syncAll() {
-      if (syncing) return Promise.resolve();
-      return unsentKeys().then(function(keys) {
-        keys = keys.filter(function(k) { return /^file:/.test(k); });
-        if (!keys.length) { sendBtn.style.display = navigator.onLine === false ? "none" : sendBtn.style.display; return; }
+    function syncAll(announce) {
+      if (syncing || active) return Promise.resolve();
+      syncing = true;
+      return (loaded || Promise.resolve()).then(unsentKeys).then(function(keys) {
         var E = etcher();
-        if (!E) return;
-        syncing = true;
-        var sent = 0, failed = 0, reached = false;
+        if (!keys.length || !E) return;
+        if (announce !== false) say(t("sending", { count: keys.length }), { ms: 0 });
+        var failed = 0;
         return keys.reduce(function(p, key) {
           return p.then(function() {
             var url = shapesUrl(key.slice(5));
@@ -12211,8 +12410,6 @@
               fetch: function() {
                 return fetch(url, { credentials: "same-origin", cache: "no-store" }).then(function(r) {
                   if (!r.ok) throw new Error("HTTP " + r.status);
-                  reached = true;
-                  if (sent === 0 && failed === 0) status.textContent = t("field-sending");
                   return r.json();
                 }).then(function(b) { return b.shapes || []; });
               },
@@ -12225,18 +12422,21 @@
                   return r.ok ? r.json().then(function(b) { return b.saved !== false; }) : false;
                 }, function() { return false; });
               }
-            }).then(function(r) { if (r.failed) failed++; else sent++; });
+            }).then(function(r) { if (r && r.failed) failed++; }, function() { failed++; });
           });
         }, Promise.resolve()).then(function() {
-          syncing = false;
-          if (!reached) return refreshStatus();
-          sendBtn.style.display = "";
-          status.textContent = failed ? t("field-send-failed") : t("field-sent");
+          say(failed ? t("send-failed") : t("sent"), { kind: failed ? "error" : "success", ms: failed ? 8000 : 4000 });
         });
-      }).catch(function() { syncing = false; });
+      }).then(function() { syncing = false; }, function() { syncing = false; });
     }
 
-    return { start: start, syncAll: syncAll, _show: show };
+    return {
+      start: start,
+      reload: function() { return load().then(function() { decide(); }); },
+      syncAll: syncAll,
+      _open: open,
+      _state: function() { return { active: active, keptCopy: keptCopy, photos: Object.keys(photos).length, folders: Object.keys(folders) }; }
+    };
   })();
 
   // Still inside the function that opens at the top of this file. The blocks

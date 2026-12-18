@@ -158,7 +158,6 @@ defmodule PhoenixKitWeb.Components.MediaCanvasViewer do
 
   require Logger
 
-  alias Phoenix.HTML
   alias PhoenixKit.Annotations
   alias PhoenixKit.Modules.Storage
   alias PhoenixKit.Modules.Storage.FileDetails
@@ -463,6 +462,7 @@ defmodule PhoenixKitWeb.Components.MediaCanvasViewer do
             |> assign(:sidebar_collapsed, load_sidebar_collapsed(prefs))
             |> assign(:invert_two_finger_pan, invert_two_finger_pan?(prefs))
             |> maybe_open_annotating(prefs, file)
+            |> maybe_open_live(assigns)
           end)
 
         socket.assigns[:viewer_canvas] == nil and is_map(board) ->
@@ -1344,6 +1344,15 @@ defmodule PhoenixKitWeb.Components.MediaCanvasViewer do
   # read-only viewer keeps the burned picture whatever the flag says.
   # `auto_annotate` is what makes the hook arm Etcher once the live
   # canvas is up, exactly as if the pencil had been pressed.
+  # `open_live` (the browser's `edit=1`): the live layer instead of the
+  # burned copy, Etcher in the mode it was last left in. For a page keeping
+  # this viewer for offline use, where nothing can ask the server to switch.
+  defp maybe_open_live(socket, assigns) do
+    if assigns[:open_live] == true and socket.assigns.can_annotate,
+      do: assign(socket, :burn_mode, false),
+      else: socket
+  end
+
   defp maybe_open_annotating(socket, prefs, file) do
     if socket.assigns.can_annotate and image_file?(file) and open_annotating?(prefs) do
       socket
@@ -1886,81 +1895,8 @@ defmodule PhoenixKitWeb.Components.MediaCanvasViewer do
   end
 
   @doc false
-  # Core's offline field view (`Storage.OfflineFolders`, the `MediaOffline`
-  # field page): one picture's drawing surface as HTML, the same Fresco canvas,
-  # Etcher layer and zoom ladder the viewer renders for an annotator, under the
-  # viewer's offline key, minus what needs a server (adding a picture). The
-  # page inserts it and `Etcher.offline.mount/2` starts it with this device's
-  # shapes. `file` is the viewer's file map (`file_uuid`, `urls`, `width`,
-  # `height`, `filename`).
-  def field_shell(file, user) do
-    canvas = build_viewer_canvas(file, load_annotations_for(file.file_uuid), false, true)
-
-    if canvas do
-      {sources, dzi} = tessera_ladder(file)
-
-      %{
-        file: file,
-        canvas: canvas,
-        sources: sources,
-        dzi: dzi,
-        colors: load_user_colors(user),
-        line_params: load_user_line_params(user),
-        tools: field_tools()
-      }
-      |> field_canvas()
-      |> HTML.Safe.to_iodata()
-      |> IO.iodata_to_binary()
-    end
-  end
-
-  @doc false
-  def field_tools do
-    ~w(grabber rectangle circle polygon freehand marker highlighter callout text textbox dimension arrow line eraser)a ++
-      laser_measure_tools()
-  end
-
-  defp field_canvas(assigns) do
-    ~H"""
-    <div class="relative w-full h-full" data-pk-field-canvas={@file.file_uuid}>
-      <Fresco.canvas
-        id={"pk-field-" <> @file.file_uuid}
-        canvas={@canvas}
-        class="w-full h-full"
-        pan_centre={:bounds}
-        actual_size
-        nav_layout={:row}
-        nav_style={:bar}
-        nav_reverse
-        theme={:light}
-        export_filename={@file[:filename]}
-      />
-      <Etcher.layer
-        fresco_id={"pk-field-" <> @file.file_uuid}
-        offline={"file:" <> @file.file_uuid}
-        offline_protect="comment_count"
-        colors={@colors}
-        line_params={@line_params}
-        panel_offset={%{top: 12, right: 12}}
-        panel_toggle={:nav}
-        tooltip_dock={:panel}
-        toolbar
-        nav_buttons={[:modes]}
-        tools={@tools}
-      />
-      <Tessera.layer
-        :if={@sources != []}
-        fresco_id={"pk-field-" <> @file.file_uuid}
-        sources={@sources}
-        dzi_url={@dzi}
-      />
-    </div>
-    """
-  end
-
-  @doc false
-  # The offline field view's save (`OfflineFolderController`): the list a
-  # device kept with no connection, written as `etcher:annotations-changed`
+  # The save of a page that worked offline (`OfflineFolderController`): the
+  # list a device kept with no connection, written as `etcher:annotations-changed`
   # writes it, outside a LiveView. The caller has checked that `user` may
   # draw on the file. `:ok`, or `{:error, :partial}` when a row failed.
   def save_shapes(file_uuid, shapes, user) when is_binary(file_uuid) and is_list(shapes) do

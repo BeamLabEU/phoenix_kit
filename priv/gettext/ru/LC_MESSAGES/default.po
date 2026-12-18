@@ -31554,20 +31554,8 @@ msgstr[0] "%{count} фото, %{size}"
 msgstr[1] "%{count} фото, %{size}"
 msgstr[2] "%{count} фото, %{size}"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
-#, elixir-autogen, elixir-format
-msgid "Folders on this device"
-msgstr "Папки на этом устройстве"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
-#, elixir-autogen, elixir-format
-msgid "No folders are kept on this device yet. Make one available offline while connected."
-msgstr "На этом устройстве пока нет папок. Сделайте папку доступной офлайн, пока есть подключение."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
-#, elixir-autogen, elixir-format
-msgid "%{index} of %{total}"
-msgstr "%{index} из %{total}"
 
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex
 #, elixir-autogen, elixir-format
@@ -31579,10 +31567,6 @@ msgstr "Нет подключения. Изменения сохраняются
 msgid "Changes not sent yet: %{count}"
 msgstr "Не отправлено изменений: %{count}"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
-#, elixir-autogen, elixir-format
-msgid "Sending the changes made offline…"
-msgstr "Отправка изменений, сделанных офлайн…"
 
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex
 #, elixir-autogen, elixir-format
@@ -31596,5 +31580,35 @@ msgstr "Некоторые изменения пока не удалось от�
 
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex
 #, elixir-autogen, elixir-format
-msgid "Open online"
-msgstr "Открыть онлайн"
+msgid "Preparing “%{name}” for offline use: %{done} of %{total}"
+msgstr "Подготовка «%{name}» для работы офлайн: %{done} из %{total}"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Back online. Sending the changes made offline: %{count}"
+msgstr "Снова онлайн. Отправка изменений, сделанных офлайн: %{count}"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "This needs a connection."
+msgstr "Для этого нужно подключение."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "This picture was not downloaded for offline use."
+msgstr "Это изображение не было загружено для работы офлайн."
+
+#: lib/phoenix_kit_web/components/account_menu.ex
+#, elixir-autogen, elixir-format
+msgid "Go offline"
+msgstr "Перейти в офлайн"
+
+#: lib/phoenix_kit_web/components/account_menu.ex
+#, elixir-autogen, elixir-format
+msgid "Not available on this page yet"
+msgstr "Пока недоступно на этой странице"
+
+#: lib/phoenix_kit_web/components/account_menu.ex
+#, elixir-autogen, elixir-format
+msgid "Keep this page for use with no connection"
+msgstr "Сохранить эту страницу для работы без подключения"

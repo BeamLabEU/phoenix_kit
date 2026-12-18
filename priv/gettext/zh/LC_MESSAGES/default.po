@@ -31458,20 +31458,8 @@ msgid "%{count} photo, %{size}"
 msgid_plural "%{count} photos, %{size}"
 msgstr[0] "%{count} 张照片，%{size}"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
-#, elixir-autogen, elixir-format
-msgid "Folders on this device"
-msgstr "此设备上的文件夹"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
-#, elixir-autogen, elixir-format
-msgid "No folders are kept on this device yet. Make one available offline while connected."
-msgstr "此设备上还没有保存任何文件夹。请在联网时将一个文件夹设为离线可用。"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
-#, elixir-autogen, elixir-format
-msgid "%{index} of %{total}"
-msgstr "第 %{index} 张，共 %{total} 张"
 
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex
 #, elixir-autogen, elixir-format
@@ -31483,10 +31471,6 @@ msgstr "无网络连接。更改保存在此设备上。"
 msgid "Changes not sent yet: %{count}"
 msgstr "尚未发送的更改：%{count}"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
-#, elixir-autogen, elixir-format
-msgid "Sending the changes made offline…"
-msgstr "正在发送离线时所做的更改…"
 
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex
 #, elixir-autogen, elixir-format
@@ -31500,5 +31484,35 @@ msgstr "部分更改暂时无法发送，它们仍保留在此设备上。"
 
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex
 #, elixir-autogen, elixir-format
-msgid "Open online"
-msgstr "在线打开"
+msgid "Preparing “%{name}” for offline use: %{done} of %{total}"
+msgstr "正在准备“%{name}”以供离线使用：%{done} / %{total}"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Back online. Sending the changes made offline: %{count}"
+msgstr "已恢复连接。正在发送离线时所做的更改：%{count}"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "This needs a connection."
+msgstr "此操作需要网络连接。"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "This picture was not downloaded for offline use."
+msgstr "此图片未下载以供离线使用。"
+
+#: lib/phoenix_kit_web/components/account_menu.ex
+#, elixir-autogen, elixir-format
+msgid "Go offline"
+msgstr "离线使用"
+
+#: lib/phoenix_kit_web/components/account_menu.ex
+#, elixir-autogen, elixir-format
+msgid "Not available on this page yet"
+msgstr "此页面暂不可用"
+
+#: lib/phoenix_kit_web/components/account_menu.ex
+#, elixir-autogen, elixir-format
+msgid "Keep this page for use with no connection"
+msgstr "保留此页面以便无网络时使用"

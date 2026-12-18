@@ -250,6 +250,8 @@ defmodule PhoenixKitWeb.Components.UserDashboardNav do
             modal_id="pk-add-account-modal-dashboard"
           />
 
+          <PhoenixKitWeb.Components.AccountMenu.go_offline_item id="pk-dashboard-go-offline" />
+
           <div class="divider my-0"></div>
 
           <li :if={:logout in @authenticated_links}>

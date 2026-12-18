@@ -245,51 +245,83 @@ The page-side downloader for packs, for any page with the `OfflineMarker`:
 pictures the person may see there, with the sizes the grid and the viewer
 use, and each picture's drawing under the viewer's offline key `file:<uuid>`),
 served at `GET <prefix>/api/media/offline/folders/:uuid[?subfolders=1]` and
-`…/:uuid/summary`. The media browser offers "Make available offline" in the
-folder menus and in ⋯ for the folder on screen: a dialog with the count and
-size for the folder alone and with its subfolders; a choice over the limits
-(Settings → Media: at most 300 photos and 1024 MB by default,
+`…/:uuid/summary`. The manifest also names the folders it covers
+(`folders`), each picture with its folder (`photos`) and where drawings go
+back to (`shapes_url`, with `:uuid` for the picture).
+
+### "Go offline" in the account menu
+
+Offline comes to the interface page by page, through one menu item in both
+account menus (`AccountMenu.go_offline_item/1`, rendered while
+`PhoenixKit.Offline.available?/0`). Every page shows it; it stays greyed
+out with "Not available on this page yet" unless the page renders an element
+with `data-pk-offline-provider` whose `data-pk-offline-ready` is `"true"`.
+`phoenix_kit.js` checks this whenever a menu opens and after every LiveView
+navigation. A click sends `pk:go-offline` on `window`, with
+`detail.provider` the element; the provider does the rest. A new page that
+learns to work offline renders a provider and listens for the event: the
+item becomes clickable there with no change to the menus.
+
+Media's provider is the browser (`data-pk-offline-provider="media-folder"`),
+ready while a folder is open. Its `MediaOffline` hook opens the dialog: the
+count and size for the folder alone and with its subfolders. A choice over
+the limits (Settings → Media: at most 300 photos and 1024 MB by default,
 `storage_offline_max_files` / `storage_offline_max_mb`) is shown and
-refused, here and on the server. The `MediaOffline` hook downloads, shows
-progress, badges the folders this device keeps ("Offline") and removes one.
-Needs the foundation switch; the setting `storage_offline_folders` turns
-the offer off.
+refused, here and on the server. The hook then:
 
-### The offline field view
+1. fetches each picture's viewer as the page renders it
+   (`?folder=…&file=…&edit=1`; `edit=1` opens it on the drawing layer instead of the
+   burned copy, which only the server can switch) and keeps the viewer
+   modal of each answer in the pack's `items`;
+2. downloads the files;
+3. asks the worker to keep the page with the admin bundle and the Fresco,
+   Etcher and Tessera files, and loads those libraries into the page.
 
-With no connection, the media page is answered from the worker's kept copy
-(`pk-offline-copy`). `phoenix_kit.js` (`bootOfflineField`) then loads the
-admin bundle, and `window.PhoenixKitOfflineField` takes over the page. The
-download keeps the admin bundle and the Fresco, Etcher and Tessera files
-with the page, so the field view has everything it needs offline.
+It also shows progress, badges the folders this device keeps ("Offline")
+and removes one. Needs the foundation switch; the setting
+`storage_offline_folders` turns the offer off.
 
-What it shows comes from the pack's `items`, kept with the pack
-(`PhoenixKitOffline.packs.items(id)`):
+### The page, offline
 
-- the folders this device keeps;
-- each folder's pictures, as cards;
-- one picture at a time, with next/previous.
+`window.PhoenixKitOfflinePage` (admin bundle) keeps a Media page working
+when the connection goes, with the same buttons in the same places. It
+acts while the folder on screen is one this device keeps and either the
+connection is not `online` (`pk:connection`) or the page is the worker's
+kept copy (`pk-offline-copy`; `phoenix_kit.js` starts it then, until the
+LiveView joins). The `MediaOffline` hook starts it on a connected page.
 
-Each item carries its drawing surface as HTML: `MediaCanvasViewer.field_shell/2`
-renders the viewer's canvas, layer and zoom ladder, without the image tool.
-`Etcher.offline.mount(root, {annotate: true})` starts the surface in Annotate
-with this device's shapes, and `unmount` stops it before the next picture.
+- An "Offline" mark beside the account menu. LiveView's own reconnecting
+  notices (`#client-error`, `#server-error`) are hidden while it shows.
+- A click on a picture opens its kept viewer in an overlay outside the
+  LiveView container. `Etcher.offline.mount(root, {annotate: true})` starts
+  it with this device's shapes. Next/previous (the arrows, the arrow keys)
+  follow the order of the cards on the page; Escape, the close button and
+  the backdrop close it.
+- Any other control that would ask the server says "This needs a
+  connection" and does nothing. The account menu and the ⋮ menus still
+  open.
+
 The page never reloads, so the laser meter's Bluetooth link carries on from
-one picture to the next.
+one picture to the next. A viewer that was already open when the connection
+went is the page's own, and Etcher's live layer keeps its changes itself.
 
-What is drawn stays in Etcher's `docs` store. The view sends it once the
-server answers: on `online`, on Etcher's `etcher:server-back` (cancelled, so
-Etcher does not reload), and on a 15-second check. Each picture goes through
-`Etcher.offline.sync(key, {fetch, save})`:
+Once the page is back (the connection `online`, or the kept copy's LiveView
+joined), the mark goes and what was drawn is sent. Etcher's
+`etcher:server-back` reload is cancelled while the page is offline. Each
+picture goes through `Etcher.offline.sync(key, {fetch, save})`:
 
 1. `GET <prefix>/api/media/offline/files/:file_uuid/shapes` reads the
    server's shapes.
 2. They are merged three ways with this device's, as the online load does.
 3. The result is written back with a `PUT` to the same path.
 
-The server writes the list as the viewer's `etcher:annotations-changed`
-does (`MediaCanvasViewer.save_shapes/3`), only for a picture the person may
-draw on (`annotation_row_writable?/2`, the library and the viewer rule).
+A picture still open in the overlay is sent when it is closed. The server
+writes the list as the viewer's `etcher:annotations-changed` does
+(`MediaCanvasViewer.save_shapes/3`), only for a picture the person may draw
+on (`annotation_row_writable?/2`, the library and the viewer rule).
+
+Not yet offline: opening a subfolder (it needs a connection, even when the
+download included it), and the other Media controls.
 
 ## Not there yet
 - A `drain` helper with retries and a cross-tab lock.

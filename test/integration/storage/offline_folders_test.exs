@@ -131,10 +131,11 @@ defmodule PhoenixKit.Integration.Storage.OfflineFoldersTest do
 
       assert {:ok, %{"count" => 1}} = OfflineFolders.manifest(scope(admin), folder.uuid)
 
-      assert {:ok, %{"count" => 2, "id" => id}} =
+      assert {:ok, %{"count" => 2, "id" => id, "folders" => folders}} =
                OfflineFolders.manifest(scope(admin), folder.uuid, subfolders: true)
 
       assert id == "media-folder:" <> folder.uuid <> ":tree"
+      assert Enum.sort(folders) == Enum.sort([folder.uuid, child.uuid])
     end
 
     test "over the limits nothing is offered" do
@@ -187,21 +188,17 @@ defmodule PhoenixKit.Integration.Storage.OfflineFoldersTest do
     end
   end
 
-  describe "the field view's items" do
-    test "each picture with its drawing surface, card and save address" do
+  describe "what the page keeps beside the files" do
+    test "the folders it covers, the pictures with their folder, where shapes go" do
       admin = user!("Admin")
       folder = folder!(%{name: "Field"})
       a = picture!(folder, admin)
 
-      assert {:ok, %{"items" => [item]}} = OfflineFolders.manifest(scope(admin), folder.uuid)
-      assert item["uuid"] == a.uuid
-      assert item["card"] == "small_square"
-      assert item["card_url"] =~ "/file/#{a.uuid}/small_square/"
-      assert item["shapes_url"] == Routes.path("/api/media/offline/files/#{a.uuid}/shapes")
-      assert item["shell"] =~ ~s(data-offline-key="file:#{a.uuid}")
-      assert item["shell"] =~ ~s(phx-hook="EtcherLayer")
-      # Adding a picture needs a server: not offered offline.
-      refute item["shell"] =~ ~s("image")
+      assert {:ok, m} = OfflineFolders.manifest(scope(admin), folder.uuid)
+      assert m["folders"] == [folder.uuid]
+      assert m["photos"] == [%{"uuid" => a.uuid, "folder" => folder.uuid}]
+      assert m["shapes_url"] == Routes.path("/api/media/offline/files/:uuid/shapes")
+      refute Map.has_key?(m, "items")
     end
   end
 

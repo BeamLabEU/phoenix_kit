@@ -31447,20 +31447,8 @@ msgid_plural "%{count} photos, %{size}"
 msgstr[0] "%{count} photo, %{size}"
 msgstr[1] "%{count} photos, %{size}"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
-#, elixir-autogen, elixir-format
-msgid "Folders on this device"
-msgstr "Dossiers sur cet appareil"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
-#, elixir-autogen, elixir-format
-msgid "No folders are kept on this device yet. Make one available offline while connected."
-msgstr "Aucun dossier n’est encore conservé sur cet appareil. Rendez-en un disponible hors ligne pendant que vous êtes connecté."
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
-#, elixir-autogen, elixir-format
-msgid "%{index} of %{total}"
-msgstr "%{index} sur %{total}"
 
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex
 #, elixir-autogen, elixir-format
@@ -31472,10 +31460,6 @@ msgstr "Pas de connexion. Les modifications sont conservées sur cet appareil."
 msgid "Changes not sent yet: %{count}"
 msgstr "Modifications pas encore envoyées : %{count}"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
-#, elixir-autogen, elixir-format
-msgid "Sending the changes made offline…"
-msgstr "Envoi des modifications faites hors ligne…"
 
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex
 #, elixir-autogen, elixir-format
@@ -31489,5 +31473,35 @@ msgstr "Certaines modifications n’ont pas encore pu être envoyées. Elles res
 
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex
 #, elixir-autogen, elixir-format
-msgid "Open online"
-msgstr "Ouvrir en ligne"
+msgid "Preparing “%{name}” for offline use: %{done} of %{total}"
+msgstr "Préparation de « %{name} » pour une utilisation hors ligne : %{done} sur %{total}"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Back online. Sending the changes made offline: %{count}"
+msgstr "De nouveau en ligne. Envoi des modifications faites hors ligne : %{count}"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "This needs a connection."
+msgstr "Cela nécessite une connexion."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "This picture was not downloaded for offline use."
+msgstr "Cette image n’a pas été téléchargée pour une utilisation hors ligne."
+
+#: lib/phoenix_kit_web/components/account_menu.ex
+#, elixir-autogen, elixir-format
+msgid "Go offline"
+msgstr "Passer hors ligne"
+
+#: lib/phoenix_kit_web/components/account_menu.ex
+#, elixir-autogen, elixir-format
+msgid "Not available on this page yet"
+msgstr "Pas encore disponible sur cette page"
+
+#: lib/phoenix_kit_web/components/account_menu.ex
+#, elixir-autogen, elixir-format
+msgid "Keep this page for use with no connection"
+msgstr "Garder cette page pour l’utiliser sans connexion"

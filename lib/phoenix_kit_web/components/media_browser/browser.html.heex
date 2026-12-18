@@ -456,7 +456,6 @@
                    would disagree with the scope folder's metadata. See
                    `header_folder_target/6`. --%>
               <MediaBrowser.Header.header
-                offline={@offline_folders and not @picker}
                 fill_height={@fill_height}
                 sidebar_dom_id={dom_id(assigns, "media-browser-sidebar")}
                 sidebar_rev={@sidebar_rev}
@@ -612,7 +611,6 @@
                 <% else %>
                   <%= if @view_mode == "grid" do %>
                     <MediaBrowser.GridView.grid_view
-                      offline={@offline_folders and not @picker}
                       allow_link={assigns[:allow_link] == true}
                       allow_move={assigns[:allow_move]}
                       drag={not @readonly and @folder_actions and not @picker}
@@ -669,7 +667,6 @@
                   <% end %>
                   <%= if @view_mode == "list" do %>
                     <MediaBrowser.ListView.list_view
-                      offline={@offline_folders and not @picker}
                       allow_link={assigns[:allow_link] == true}
                       current_folder={assigns[:current_folder]}
                       drag={not @readonly and @folder_actions and not @picker}
@@ -964,6 +961,19 @@
         %PhoenixKit.Users.Auth.Scope{user: @phoenix_kit_current_user, authenticated?: true}
     }
   />
+  <%!-- This page offers itself offline (the account menu's "Go offline",
+       `PhoenixKitOffline.provider`): a folder is open, and the setting is on.
+       Kept apart from the ignored element below so its attributes follow the
+       folder on screen. --%>
+  <span
+    :if={@offline_folders and not @picker}
+    id={"#{@id}-offline-provider"}
+    hidden
+    data-pk-offline-provider="media-folder"
+    data-pk-offline-ready={to_string(not is_nil(assigns[:current_folder]))}
+    data-pk-offline-folder={assigns[:current_folder] && @current_folder.uuid}
+    data-pk-offline-browser={@id}
+  ></span>
   <div
     :if={@offline_folders and not @picker}
     id={"#{@id}-offline"}
@@ -1007,24 +1017,22 @@
     data-t-unavailable={gettext("This browser cannot keep files offline.")}
     data-t-cancel={gettext("Stop")}
     data-t-removed={gettext("“%{name}” was removed from this device.", name: "%{name}")}
-    data-t-field-folders={gettext("Folders on this device")}
-    data-t-field-none={
-      gettext(
-        "No folders are kept on this device yet. Make one available offline while connected."
+    data-t-preparing={
+      gettext("Preparing “%{name}” for offline use: %{done} of %{total}",
+        name: "%{name}",
+        done: "%{done}",
+        total: "%{total}"
       )
     }
-    data-t-field-back={gettext("Back")}
-    data-t-field-previous={gettext("Previous")}
-    data-t-field-next={gettext("Next")}
-    data-t-field-count={gettext("%{index} of %{total}", index: "%{index}", total: "%{total}")}
-    data-t-field-offline={gettext("No connection. Changes are kept on this device.")}
-    data-t-field-unsent={gettext("Changes not sent yet: %{count}", count: "%{count}")}
-    data-t-field-sending={gettext("Sending the changes made offline…")}
-    data-t-field-sent={gettext("The changes made offline were sent.")}
-    data-t-field-send-failed={
-      gettext("Some changes could not be sent yet. They stay on this device.")
+    data-t-offline={gettext("No connection. Changes are kept on this device.")}
+    data-t-unsent={gettext("Changes not sent yet: %{count}", count: "%{count}")}
+    data-t-sending={
+      gettext("Back online. Sending the changes made offline: %{count}", count: "%{count}")
     }
-    data-t-field-online={gettext("Open online")}
+    data-t-sent={gettext("The changes made offline were sent.")}
+    data-t-send-failed={gettext("Some changes could not be sent yet. They stay on this device.")}
+    data-t-needs-connection={gettext("This needs a connection.")}
+    data-t-not-kept={gettext("This picture was not downloaded for offline use.")}
     data-t-kept={
       gettext("On this device since %{when}. Downloading again updates it.", when: "%{when}")
     }
@@ -1455,6 +1463,7 @@
           viewer_uuid={@viewer_uuid}
           featured={if @readonly or @picker, do: nil, else: @featured}
           mark={MediaBrowser.Helpers.viewer_mark(@mark, @readonly, @picker)}
+          open_live={assigns[:viewer_open_live] == true}
         />
         <%!-- z-[5]: over the picture, the PDF frame and the details panel, --%>
         <%!-- under the step chevrons (z-10) and the close and panel        --%>

@@ -7089,20 +7089,65 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     });
   }
 
-  // A media page answered offline (the worker's kept copy, `pk-offline-copy`)
-  // that offers folders offline: the admin bundle's field view
-  // (PhoenixKitOfflineField) takes over, from what this device downloaded.
-  function bootOfflineField() {
+  // A page the offline worker answered from its kept copy (`pk-offline-copy`)
+  // that offers itself offline: the admin bundle's PhoenixKitOfflinePage runs
+  // it as it is, from what this device downloaded, until its LiveView joins.
+  function bootOfflinePage() {
     if (!document.querySelector('meta[name="pk-offline-copy"]')) return;
-    if (!document.querySelector('[phx-hook="MediaOffline"]')) return;
+    if (!document.querySelector("[data-pk-offline-provider]")) return;
     loadAdminBundle().then(function() {
-      if (window.PhoenixKitOfflineField) window.PhoenixKitOfflineField.start();
+      if (window.PhoenixKitOfflinePage) window.PhoenixKitOfflinePage.start({ keptCopy: true });
     }, function() {});
   }
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", bootOfflineField);
+    document.addEventListener("DOMContentLoaded", bootOfflinePage);
   } else {
-    setTimeout(bootOfflineField, 0);
+    setTimeout(bootOfflinePage, 0);
+  }
+
+  // "Go offline" in the account menus (AccountMenu.go_offline_item): every
+  // page shows it; a page that can work offline renders an element with
+  // `data-pk-offline-provider`, and the item is enabled while that element
+  // says it is ready. A click hands the provider `pk:go-offline` (on window,
+  // `detail.provider`); the provider does the rest.
+  function goOfflineItems() {
+    var items = document.querySelectorAll("[data-pk-go-offline]");
+    if (!items.length) return;
+    var prov = document.querySelector("[data-pk-offline-provider]");
+    var ready = !!prov && prov.getAttribute("data-pk-offline-ready") === "true";
+    Array.prototype.forEach.call(items, function(li) {
+      var btn = li.querySelector("button");
+      var hint = li.querySelector("[data-pk-go-offline-hint]");
+      if (!btn) return;
+      li.classList.toggle("menu-disabled", !ready);
+      btn.disabled = !ready;
+      btn.setAttribute("aria-disabled", ready ? "false" : "true");
+      var text = btn.getAttribute(ready ? "data-t-ready" : "data-t-unavailable") || "";
+      btn.title = text;
+      if (hint && hint.textContent !== text) hint.textContent = text;
+    });
+  }
+  if (!window.__pkGoOfflineMenu) {
+    window.__pkGoOfflineMenu = true;
+    // The menu opens on a press or a focus; the page under it may have
+    // changed since (another folder, a live navigation).
+    document.addEventListener("pointerdown", goOfflineItems, true);
+    document.addEventListener("focusin", function(e) {
+      if (e.target && e.target.closest && e.target.closest(".dropdown")) goOfflineItems();
+    }, true);
+    window.addEventListener("phx:page-loading-stop", goOfflineItems);
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", goOfflineItems);
+    else setTimeout(goOfflineItems, 0);
+    document.addEventListener("click", function(e) {
+      var btn = e.target && e.target.closest && e.target.closest("[data-pk-go-offline] button");
+      if (!btn) return;
+      goOfflineItems();
+      if (btn.disabled) return;
+      e.preventDefault();
+      var prov = document.querySelector("[data-pk-offline-provider]");
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      try { window.dispatchEvent(new CustomEvent("pk:go-offline", { detail: { provider: prov } })); } catch (_) {}
+    });
   }
 
   function loadAdminBundle() {

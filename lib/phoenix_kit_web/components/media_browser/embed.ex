@@ -219,7 +219,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowser.Embed do
 
   defp keep_view_options(nav, _current), do: nav
 
-  @nav_keys ~w(folder q page per_page orphaned view file type sort shape)
+  @nav_keys ~w(folder q page per_page orphaned view file type sort shape edit)
 
   # The query params in the URL that are not the browser's own, kept across
   # its navigation so a host's params (a page-level filter, a tab) survive a
@@ -249,6 +249,11 @@ defmodule PhoenixKitWeb.Components.MediaBrowser.Embed do
       # back in the viewer on that file — not at root with the modal gone
       # and the user hunting for the folder and file again.
       file: params["file"],
+      # `edit=1`: the viewer opens on the live drawing layer rather than the
+      # burned copy. Only read, never written into a URL: a page that keeps
+      # each picture's viewer for offline use (`MediaOffline`) asks for it,
+      # since the switch to the live layer needs the server.
+      edit: params["edit"] == "1",
       # The toolbar's view options. `nil` is the default of each.
       type: params["type"],
       sort: params["sort"],
