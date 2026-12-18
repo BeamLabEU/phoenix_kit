@@ -31523,11 +31523,6 @@ msgstr "保留此页面以便无网络时使用"
 msgid "%{count} to send"
 msgstr "待发送：%{count}"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
-#, elixir-autogen, elixir-format
-msgid "Ready offline"
-msgstr "可离线使用"
-
 #: lib/phoenix_kit_web/components/account_menu.ex
 #, elixir-autogen, elixir-format
 msgid "Ready offline. Downloaded %{when}."

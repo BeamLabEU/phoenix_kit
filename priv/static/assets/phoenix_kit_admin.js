@@ -12267,15 +12267,14 @@
     // ── the mark ─────────────────────────────────────────────────────────
     // One mark, in the header beside the account menu (the
     // `data-pk-offline-status` slot), inside the viewer while a picture is
-    // open: "✓ Ready offline" while this folder is kept and the page is
-    // online, "Offline" (and how many pictures wait to be sent) without a
-    // connection, the count alone online while some still wait.
+    // open: "Offline" (and how many pictures wait to be sent) without a
+    // connection, the count alone online while some still wait. Nothing
+    // while all is well online: that a folder is kept is said by the
+    // account menu's Go offline item.
     function showPill() { renderChip(); countUnsent(); }
     function hidePill() { renderChip(); }
     function renderChip() {
-      var kept = !!folders[currentFolder()];
-      var show = active || unsentN > 0 || (kept && !!provider());
-      if (!show) {
+      if (!(active || unsentN > 0)) {
         if (pill && pill.parentNode) pill.parentNode.removeChild(pill);
         return;
       }
@@ -12285,15 +12284,12 @@
       }
       var offWord = (words() && words().getAttribute("data-folder-badge")) || "Offline";
       var count = unsentN ? t("to-send", { count: unsentN }) : "";
-      var ready = !active && !unsentN;
-      var text = active ? (count ? offWord + " · " + count : offWord) : (count || "✓ " + t("ready"));
+      var text = active ? (count ? offWord + " · " + count : offWord) : count;
       if (pill.textContent !== text) pill.textContent = text;
-      pill.className = "badge " + (ready ? "badge-success" : "badge-warning") + " gap-1 whitespace-nowrap";
-      pill.title = active ? (unsentN ? t("unsent", { count: unsentN }) : t("offline")) :
-        unsentN ? t("unsent", { count: unsentN }) :
-        t("kept", { when: new Date(keptSince[currentFolder()] || Date.now()).toLocaleString() });
+      pill.className = "badge badge-warning gap-1 whitespace-nowrap";
+      pill.title = unsentN ? t("unsent", { count: unsentN }) : t("offline");
       if (active) pill.setAttribute("data-pk-offline-mark", ""); else pill.removeAttribute("data-pk-offline-mark");
-      if (ready) pill.setAttribute("data-pk-offline-ready-mark", ""); else pill.removeAttribute("data-pk-offline-ready-mark");
+      pill.setAttribute("data-pk-offline-count", String(unsentN));
       mountChip();
     }
     function mountChip() {

@@ -358,11 +358,11 @@ the kept page under the folder's URL and shows the folder the URL names.
 
 One mark (`PhoenixKitOfflinePage`, `renderChip`) says where the page stands:
 
-- "✓ Ready offline" while the page is online and this device keeps the
-  folder it shows (its title says since when);
 - "Offline", and "Offline · N to send" once pictures have been drawn on,
   while there is no connection;
-- "N to send" online while some still wait (a send that failed).
+- "N to send" online while some still wait (a send that failed);
+- nothing online when all is sent: that the folder is kept is said by the
+  account menu's Go offline item, not the header.
 
 It sits in the header slot `AccountMenu.offline_status/1` renders beside the
 account menu (`data-pk-offline-status`, `phx-update="ignore"`, in the admin

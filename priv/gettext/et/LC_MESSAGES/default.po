@@ -31522,11 +31522,6 @@ msgstr "Hoia see leht ühenduseta kasutamiseks alles"
 msgid "%{count} to send"
 msgstr "%{count} saatmata"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
-#, elixir-autogen, elixir-format
-msgid "Ready offline"
-msgstr "Valmis ühenduseta kasutamiseks"
-
 #: lib/phoenix_kit_web/components/account_menu.ex
 #, elixir-autogen, elixir-format
 msgid "Ready offline. Downloaded %{when}."

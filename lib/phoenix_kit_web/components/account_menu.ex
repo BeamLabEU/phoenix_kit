@@ -91,8 +91,9 @@ defmodule PhoenixKitWeb.Components.AccountMenu do
 
   @doc """
   Where a page that works offline shows its state, beside the account menu:
-  "Ready offline" while this device keeps what the page shows, "Offline"
-  without a connection, and how many changes wait to be sent. Empty until
+  "Offline" without a connection, and how many changes wait to be sent.
+  Nothing while all is well online (the Go offline item says a page is
+  kept). Empty until
   the page's own code fills it (`PhoenixKitOfflinePage`); LiveView leaves
   what it holds alone. Renders nothing where offline is not available.
   """

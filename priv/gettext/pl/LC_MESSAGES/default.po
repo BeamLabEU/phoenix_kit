@@ -31605,11 +31605,6 @@ msgstr "Zachowaj tę stronę do użytku bez połączenia"
 msgid "%{count} to send"
 msgstr "Do wysłania: %{count}"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
-#, elixir-autogen, elixir-format
-msgid "Ready offline"
-msgstr "Gotowe offline"
-
 #: lib/phoenix_kit_web/components/account_menu.ex
 #, elixir-autogen, elixir-format
 msgid "Ready offline. Downloaded %{when}."

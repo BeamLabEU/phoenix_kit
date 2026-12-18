@@ -31512,11 +31512,6 @@ msgstr "Diese Seite für die Nutzung ohne Verbindung behalten"
 msgid "%{count} to send"
 msgstr "%{count} zu senden"
 
-#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
-#, elixir-autogen, elixir-format
-msgid "Ready offline"
-msgstr "Offline bereit"
-
 #: lib/phoenix_kit_web/components/account_menu.ex
 #, elixir-autogen, elixir-format
 msgid "Ready offline. Downloaded %{when}."

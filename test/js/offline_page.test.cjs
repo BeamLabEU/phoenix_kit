@@ -445,16 +445,15 @@ test("a folder this device keeps: the item has a check and says since when", () 
   assert.equal(other.hint.textContent, "Keep this page for use with no connection");
 });
 
-test("the mark: Ready offline in the header slot, Offline with the count, inside the viewer while it is open", async () => {
+test("the mark: nothing online, Offline with the count in the header, inside the viewer while it is open", async () => {
   const p = driverPage();
   const slot = p.main.appendChild(el("span", { "data-pk-offline-status": "" }));
   p.api.start();
   await p.tick();
-  const mark = () => p.html.querySelector("[data-pk-offline-ready-mark]") || p.html.querySelector("[data-pk-offline-mark]");
-  // Online, the folder kept: ready, in the header.
-  assert.equal(mark().textContent, "✓ Ready offline");
-  assert.equal(mark().parentNode, slot);
-  assert.match(mark().className, /badge-success/);
+  const mark = () => p.html.querySelector("[data-pk-offline-count]");
+  // Online, the folder kept: nothing in the header (the menu says it).
+  assert.equal(mark(), null);
+  assert.equal(slot.children.length, 0);
   // Offline, two pictures drawn on.
   p.setDirty(["file:" + P1, "file:" + P2, "board:x"]);
   p.connection.s = "offline";
@@ -462,7 +461,6 @@ test("the mark: Ready offline in the header slot, Offline with the count, inside
   await p.tick();
   assert.equal(mark().textContent, "Offline · 2 to send");
   assert.ok("data-pk-offline-mark" in mark().attrs);
-  assert.ok(!("data-pk-offline-ready-mark" in mark().attrs));
   assert.equal(mark().parentNode, slot);
   // A picture open: the mark goes into the viewer.
   p.fire(p.card1);
@@ -472,11 +470,24 @@ test("the mark: Ready offline in the header slot, Offline with the count, inside
   p.fire(p.body, { type: "keydown", key: "Escape" });
   await p.tick();
   assert.equal(mark().parentNode, slot, "back in the header");
-  // Online again, all sent: ready once more.
+  // Online again, all sent: gone.
   p.connection.s = "online";
   p.emitWin("pk:connection", { state: "online" });
   await p.tick(); await p.tick();
-  assert.equal(mark().textContent, "✓ Ready offline");
+  assert.equal(mark(), null);
+});
+
+test("online with changes still waiting (a send that failed): the count alone", async () => {
+  const p = driverPage();
+  p.main.appendChild(el("span", { "data-pk-offline-status": "" }));
+  p.setDirty(["file:" + P1]);
+  p.Etcher.offline.sync = () => Promise.resolve({ failed: true });
+  p.api.start();
+  await p.tick(); await p.tick();
+  const m = p.html.querySelector("[data-pk-offline-count]");
+  assert.ok(m, "shown");
+  assert.equal(m.textContent, "1 to send");
+  assert.ok(!("data-pk-offline-mark" in m.attrs));
 });
 
 test("a folder this device does not keep, online: no mark", async () => {
@@ -484,6 +495,5 @@ test("a folder this device does not keep, online: no mark", async () => {
   p.main.appendChild(el("span", { "data-pk-offline-status": "" }));
   p.api.start();
   await p.tick();
-  assert.equal(p.html.querySelector("[data-pk-offline-ready-mark]"), null);
-  assert.equal(p.html.querySelector("[data-pk-offline-mark]"), null);
+  assert.equal(p.html.querySelector("[data-pk-offline-count]"), null);
 });
