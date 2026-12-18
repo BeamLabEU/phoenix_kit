@@ -333,22 +333,22 @@ test("other origins are never core's, not even before the index is read", async 
   assert.equal(r.ours, false);
 });
 
-test("offline, Etcher's exact copy of a URL wins over a kept page of the same path", async () => {
+test("offline, the page kept for a path wins over Etcher's copy of the URL", async () => {
+  // Etcher keeps the page a viewer was open on; that copy can be days older
+  // than the folder's last download, and the kept page shows `?file=…` itself.
   const w = boot();
   w.net.handler = w.page(U1);
   await w.dispatch("/phoenix_kit/admin", "navigate");
   await w.message({ type: "pk-offline:shell", page: ORIGIN + "/phoenix_kit/admin/media", urls: [] });
   const e = await w.caches.open("etcher-offline-v1");
-  await e.put(ORIGIN + "/phoenix_kit/admin/media?file=7", new Response("<html><head></head>viewer 7</html>"));
+  await e.put(ORIGIN + "/phoenix_kit/admin/media?file=7", new Response("<html><head></head>old viewer 7</html>"));
   w.net.online = false;
   const viewer = await w.dispatch("/phoenix_kit/admin/media?file=7", "navigate");
   const html = await viewer.response.text();
-  assert.match(html, /viewer 7/);
-  assert.match(html, /etcher-offline-copy/);
+  assert.doesNotMatch(html, /old viewer 7/);
+  assert.match(html, /pk-offline-copy/);
   const grid = await w.dispatch("/phoenix_kit/admin/media", "navigate");
   assert.match(await grid.response.text(), /pk-offline-copy/);
-  const other = await w.dispatch("/phoenix_kit/admin/media?file=8", "navigate");
-  assert.match(await other.response.text(), /pk-offline-copy/, "a viewer Etcher never kept: the kept page");
 });
 
 test("a worker that has seen no page yet learns the person from the page it is asked to keep", async () => {

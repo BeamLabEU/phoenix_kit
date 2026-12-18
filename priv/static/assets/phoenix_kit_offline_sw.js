@@ -16,9 +16,10 @@
 //              and the files it needs (scripts, styles) are fetched and kept
 //              in "pk-shell:<person>". With no network, a navigation to the
 //              page and those files are answered from there; the page is
-//              marked <meta name="pk-offline-copy">. A URL with a query that
-//              Etcher kept exactly (a viewer's `?file=…`) gets Etcher's copy;
-//              any other query gets the kept page.
+//              marked <meta name="pk-offline-copy">. One page per path,
+//              answered for any query (the page itself shows what the query
+//              names, PhoenixKitOfflinePage): it wins over Etcher's copy of
+//              the URL, which may be older than the last download.
 //   files      offline downloads (packs) are caches named
 //              "pk-pack:<person>:<pack>", written by the page, holding each
 //              file under <origin>/__pk_file__/<uuid>/<variant> (header
@@ -181,17 +182,17 @@
     return withTimeout(fetch(request)).then(function (res) {
       return noteUser(res).then(function () { return res; });
     }, function (err) {
-      // The most exact copy wins: this very URL kept as a page, then Etcher's
-      // copy of this very URL (a viewer it keeps, `?file=…` included), then
-      // the page kept under this path with any query.
+      // The page kept under this path (this very URL first, then with any
+      // query): the last download's, which shows what the query names itself.
+      // Then Etcher's copy of this very URL, for a path nothing kept (a
+      // board): an older copy must not win over a newer download.
       return fromShell(request.url, false).then(function (hit) {
+        return hit || fromShell(request.url, true);
+      }).then(function (hit) {
         if (hit) return marked(hit, "pk-offline-copy");
         return fromEtcher(request.url).then(function (e) {
           if (e) return marked(e, "etcher-offline-copy");
-          return fromShell(request.url, true).then(function (any) {
-            if (any) return marked(any, "pk-offline-copy");
-            throw err;
-          });
+          throw err;
         });
       });
     });

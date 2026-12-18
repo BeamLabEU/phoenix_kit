@@ -205,7 +205,8 @@ function driverPage(opts) {
     innerWidth: 1280,
     navigator: { onLine: true },
     addEventListener: (k, f) => { (winL[k] = winL[k] || []).push(f); },
-    dispatchEvent() { return true; },
+    dispatched: [],
+    dispatchEvent(ev) { this.dispatched.push(ev.type); return true; },
     location, history, liveSocket, scrollTo() {},
     PhoenixKitInternals: { popstateFirst: (f) => pops.push(f) },
     PhoenixKitOffline: {
@@ -407,4 +408,21 @@ test("online, Back is LiveView's", async () => {
   let stopped = false;
   p.pops[0]({ state: null, stopImmediatePropagation() { stopped = true; } });
   assert.equal(stopped, false);
+});
+
+test("LiveView's loading bar is stopped while the page works offline, not otherwise", async () => {
+  const p = driverPage();
+  p.api.start();
+  await p.tick();
+  p.emitWin("phx:page-loading-start");
+  await p.tick();
+  assert.ok(!p.window.dispatched.includes("phx:page-loading-stop"), "online it is LiveView's");
+  p.connection.s = "reconnecting";
+  p.emitWin("pk:connection", { state: "reconnecting" });
+  await p.tick();
+  const n = p.window.dispatched.filter((t) => t === "phx:page-loading-stop").length;
+  assert.ok(n >= 1, "stopped when the page goes offline");
+  p.emitWin("phx:page-loading-start"); // a try to reconnect
+  await p.tick();
+  assert.equal(p.window.dispatched.filter((t) => t === "phx:page-loading-stop").length, n + 1);
 });

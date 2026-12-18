@@ -214,8 +214,10 @@ one in place. Do not register another worker at `/`.
   token, at once while the version matches. Write the cache from the page,
   then call `PhoenixKitOffline.worker.packsChanged()`.
 - Requests the worker does not hold go on to Etcher's part unchanged. Offline,
-  a navigation gets the page kept at exactly that URL, then Etcher's copy of
-  exactly that URL (a viewer), then the page kept under that path.
+  a navigation gets the page kept under that path (one per path, whatever
+  the query: the page shows what the query names itself), and only for a
+  path nothing kept, Etcher's copy of exactly that URL (a board). Etcher's
+  copy may be older than the last download, so it never wins over it.
 
 All of it is named `pk-…`, so the logout takes it.
 
@@ -291,7 +293,10 @@ kept copy (`pk-offline-copy`; `phoenix_kit.js` starts it then, until the
 LiveView joins). The `MediaOffline` hook starts it on a connected page.
 
 - An "Offline" mark beside the account menu. LiveView's own reconnecting
-  notices (`#client-error`, `#server-error`) are hidden while it shows.
+  notices (`#client-error`, `#server-error`) are hidden while it shows, and
+  every `phx:page-loading-start` of its tries to reconnect is answered with
+  `phx:page-loading-stop`, so the host's loading bar stays away.
+- A kept page loaded at `?file=…` opens that picture.
 - A click on a picture opens its kept viewer in an overlay outside the
   LiveView container. `Etcher.offline.mount(root, {annotate: true})` starts
   it with this device's shapes. Next/previous (the arrows, the arrow keys)

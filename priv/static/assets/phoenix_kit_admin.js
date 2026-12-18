@@ -12153,6 +12153,9 @@
         if (active || overlay) { e.preventDefault(); syncAll(); }
       });
       window.addEventListener("pk:offline-packs-changed", function() { load().then(function() { decide(); }); });
+      // LiveView's tries to reconnect each start the page's loading bar:
+      // nothing is loading while the page works offline.
+      window.addEventListener("phx:page-loading-start", function() { if (active || keptCopy) quiet(); });
       document.addEventListener("click", onClick, true);
       document.addEventListener("keydown", onKey, true);
       // Before LiveView's own popstate listener, which would ask the server
@@ -12177,6 +12180,11 @@
         // for this URL too: show the folder the URL names.
         if (keptCopy) toUrlFolder();
         decide();
+        // …and the picture it names, as the page had it open.
+        if (keptCopy) {
+          var f = (new URL(window.location.href).searchParams.get("file") || "").toLowerCase();
+          if (f && photos[f]) open(f);
+        }
         syncAll();
       });
     }
@@ -12199,9 +12207,16 @@
       else if (!off && active) deactivate();
     }
 
+    function quiet() {
+      setTimeout(function() {
+        try { window.dispatchEvent(new CustomEvent("phx:page-loading-stop", { detail: { kind: "initial" } })); } catch (_) {}
+      }, 0);
+    }
+
     function activate() {
       if (active) return;
       active = true;
+      quiet();
       document.documentElement.setAttribute("data-pk-offline-page", "");
       if (!styleEl) {
         styleEl = document.createElement("style");
