@@ -448,6 +448,9 @@ defmodule PhoenixKit.SignInMethodTest do
         assert {:error, _} = SignInMethod.new(%{base | label: label})
       end
 
+      assert {:error, blank} = SignInMethod.new(%{base | label: "  "})
+      assert blank =~ "must not be blank"
+
       for icon <- [
             "",
             "puzzle",

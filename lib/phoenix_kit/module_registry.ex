@@ -254,7 +254,8 @@ defmodule PhoenixKit.ModuleRegistry do
   modules, as `PhoenixKit.SignInMethod` structs tagged with `:module`. Only a module that
   defines `sign_in_methods/0` is asked whether it is enabled, and only an enabled one is asked
   for its methods, so a disabled module's callback never runs on the log-in page. Invalid and
-  duplicate entries are dropped, with at most one warning per module and kind.
+  duplicate entries are dropped: an invalid entry with one warning per module and position in
+  its list, duplicates with at most one warning per module.
   """
   @spec all_sign_in_methods() :: [PhoenixKit.SignInMethod.t()]
   def all_sign_in_methods do

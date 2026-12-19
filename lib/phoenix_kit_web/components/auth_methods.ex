@@ -52,7 +52,7 @@ defmodule PhoenixKitWeb.Components.AuthMethods do
   attr :methods, :list,
     required: true,
     doc:
-      "from `PhoenixKit.SignInMethod.for_socket/2` (or `list/1`); a method with no usable label is skipped"
+      "structs from `PhoenixKit.SignInMethod.for_socket/2` (or `list/1`); one whose label function gives no usable text is skipped"
 
   attr :return_to, :string, default: nil
 
