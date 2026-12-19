@@ -1176,8 +1176,8 @@ defmodule PhoenixKit.Module do
         [
           %{
             id: "my-tab",
-            # `use Gettext, backend: MyModule.Gettext` in this module; called on
-            # every render, after the request's locale is set
+            # `use Gettext, backend: MyModule.Gettext` in this module; called once
+            # when the page resolves its methods, after the request's locale is set
             label: fn -> gettext("My tab") end,
             icon: "hero-puzzle-piece",
             after: "security",
@@ -1208,11 +1208,13 @@ defmodule PhoenixKit.Module do
       directly;
     * respect the `allow_registration` setting if the flow creates accounts.
 
-  `:visible` and the host it is given decide only what is shown, never who gets in (on the
-  connected mount the host is supplied by the client). On these pages `scope` is the anonymous
-  scope: a signed-in visitor is redirected before the methods are resolved. `enabled?/0`,
-  `sign_in_methods/0`, the label function and `:visible` run synchronously on the public page,
-  twice per visit, so keep them cheap: no network, no slow I/O.
+  `:visible` and the host it is given decide only what is shown, never who gets in (the host
+  comes from the request's Host header on the first render and from the URL the client sends on
+  the connected mount; in both cases the client supplies it). On these pages `scope` is the
+  anonymous scope: a signed-in visitor is redirected before the methods are resolved.
+  `enabled?/0`, `sign_in_methods/0`, the label function and `:visible` run synchronously on the
+  public page, twice per visit (the first render and the connected mount), so keep them cheap:
+  no network, no slow I/O.
 
   ## Example
 
@@ -1220,8 +1222,8 @@ defmodule PhoenixKit.Module do
         [
           %{
             id: :smart_id,
-            # `use Gettext, backend: MyModule.Gettext` in this module; called on
-            # every render, after the request's locale is set
+            # `use Gettext, backend: MyModule.Gettext` in this module; called once
+            # when the page resolves its methods, after the request's locale is set
             label: fn -> gettext("Smart-ID") end,
             icon: "hero-identification",
             path: "/users/smart-id/start",

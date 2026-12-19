@@ -22,7 +22,6 @@ defmodule PhoenixKitWeb.Components.AuthMethods do
   use Phoenix.Component
   use Gettext, backend: PhoenixKitWeb.Gettext
 
-  alias PhoenixKit.SignInMethod
   alias PhoenixKit.Utils.Routes
   alias PhoenixKitWeb.Components.Core.Icon
 
@@ -51,27 +50,20 @@ defmodule PhoenixKitWeb.Components.AuthMethods do
   """
   attr :methods, :list,
     required: true,
-    doc: "from `PhoenixKit.SignInMethod.for_socket/2` (or `list/1`)"
+    doc: "from `PhoenixKit.SignInMethod.for_socket/2` (or `list/1`), whose labels are resolved"
 
   attr :return_to, :string, default: nil
 
   def sign_in_method_links(assigns) do
-    assigns =
-      assign(
-        assigns,
-        :labelled,
-        for(method <- assigns.methods, label = SignInMethod.label(method), do: {method, label})
-      )
-
     ~H"""
     <.link
-      :for={{method, label} <- @labelled}
+      :for={method <- @methods}
       id={"sign-in-method-#{method.id}"}
       href={Routes.path(method.path, locale: :none) <> Routes.return_to_query(@return_to)}
       class="btn btn-outline w-full gap-2"
     >
       <Icon.icon :if={method.icon} name={method.icon} class="w-5 h-5" />
-      <span>{label}</span>
+      <span>{method.label}</span>
     </.link>
     """
   end

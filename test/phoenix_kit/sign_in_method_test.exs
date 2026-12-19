@@ -187,6 +187,49 @@ defmodule PhoenixKit.SignInMethodTest do
     end
   end
 
+  # Each call returns a fresh, valid id: the warning keys must not follow it.
+  defmodule FreshLabelRaisesModule do
+    def enabled?, do: true
+
+    def sign_in_methods do
+      [
+        %{
+          id: "sim-fresh-#{System.unique_integer([:positive])}",
+          label: fn -> raise "boom" end,
+          path: "/users/f/label"
+        }
+      ]
+    end
+  end
+
+  defmodule FreshVisibleRaisesModule do
+    def enabled?, do: true
+
+    def sign_in_methods do
+      [
+        %{
+          id: "sim-fresh-#{System.unique_integer([:positive])}",
+          label: "Fresh",
+          path: "/users/f/visible",
+          visible: fn _ctx -> raise "boom" end
+        }
+      ]
+    end
+  end
+
+  defmodule FreshDuplicateModule do
+    def enabled?, do: true
+
+    def sign_in_methods do
+      id = "sim-fresh-#{System.unique_integer([:positive])}"
+
+      [
+        %{id: id, label: "First", path: "/users/f/first"},
+        %{id: id, label: "Second", path: "/users/f/second"}
+      ]
+    end
+  end
+
   defmodule LabelsModule do
     def enabled?, do: true
 
@@ -197,7 +240,8 @@ defmodule PhoenixKit.SignInMethodTest do
         %{id: "sim-l-atom", label: fn -> :nope end, path: "/users/l/atom"},
         %{id: "sim-l-raises", label: fn -> raise "boom" end, path: "/users/l/raises"},
         %{id: "sim-l-throws", label: fn -> throw(:boom) end, path: "/users/l/throws"},
-        %{id: "sim-l-exits", label: fn -> exit(:boom) end, path: "/users/l/exits"}
+        %{id: "sim-l-exits", label: fn -> exit(:boom) end, path: "/users/l/exits"},
+        %{id: "sim-l-space", label: fn -> "  " end, path: "/users/l/space"}
       ]
     end
   end
@@ -270,7 +314,7 @@ defmodule PhoenixKit.SignInMethodTest do
   end
 
   defp with_registered(modules, fun) do
-    Enum.each(modules, &ModuleRegistry.register/1)
+    for module <- modules, do: :ok = ModuleRegistry.register(module)
 
     try do
       fun.()
@@ -283,6 +327,9 @@ defmodule PhoenixKit.SignInMethodTest do
     do: Map.merge(%{page: page, host: "login.example.test", scope: nil}, Map.new(overrides))
 
   defp ids(methods), do: Enum.map(methods, &to_string(&1.id))
+
+  defp warning_keys,
+    do: for({{SignInMethod, :warned, _} = key, _} <- :persistent_term.get(), do: key)
 
   describe "new/1" do
     test "a map or a keyword list, with defaults" do
@@ -397,7 +444,7 @@ defmodule PhoenixKit.SignInMethodTest do
         assert {:error, _} = SignInMethod.new(%{base | id: id})
       end
 
-      for label <- ["", nil, fn _ -> "X" end, {Mod, :fun, []}] do
+      for label <- ["", "  ", "\t\n", nil, fn _ -> "X" end, {Mod, :fun, []}] do
         assert {:error, _} = SignInMethod.new(%{base | label: label})
       end
 
@@ -434,7 +481,7 @@ defmodule PhoenixKit.SignInMethodTest do
   end
 
   describe "label/1" do
-    test "a string is shown as is, a function is called on each render" do
+    test "a string is shown as is, a function is called on each call" do
       {:ok, plain} = SignInMethod.new(%{id: "plain", label: "Plain", path: "/users/p"})
       assert SignInMethod.label(plain) == "Plain"
 
@@ -457,6 +504,7 @@ defmodule PhoenixKit.SignInMethodTest do
     test "a label that is blank, not a string, raises, throws or exits has no label, with one warning" do
       labels = [
         {"blank", fn -> "" end},
+        {"whitespace", fn -> " \t\n " end},
         {"wrong", fn -> :nope end},
         {"raising", fn -> raise "secret-label-message" end},
         {"throwing", fn -> throw(:boom) end},
@@ -467,13 +515,15 @@ defmodule PhoenixKit.SignInMethodTest do
         capture_log(fn ->
           for {id, label} <- labels do
             {:ok, method} = SignInMethod.new(%{id: id, label: label, path: "/users/x"})
+            # Warnings are one per module: give each method a module of its own.
+            method = %{method | module: Module.concat(__MODULE__, "Label#{id}")}
 
             assert SignInMethod.label(method) == nil
             assert SignInMethod.label(method) == nil
           end
         end)
 
-      assert count(log, "label of the sign-in method") == 5
+      assert count(log, "label of the sign-in method") == 6
       refute log =~ "secret-label-message"
     end
   end
@@ -582,8 +632,7 @@ defmodule PhoenixKit.SignInMethodTest do
             end
           end)
 
-        assert count(log, "sim-v-raises") == 1
-        assert count(log, "sim-v-throws") == 1
+        assert count(log, "visibility check of the sign-in method") == 1
       end)
     end
 
@@ -631,6 +680,28 @@ defmodule PhoenixKit.SignInMethodTest do
       end)
     end
 
+    test "warning keys follow the module and the kind, never an id a module generates" do
+      cases = [
+        {FreshLabelRaisesModule, "label of the sign-in method"},
+        {FreshVisibleRaisesModule, "visibility check of the sign-in method"},
+        {FreshDuplicateModule, "already declared"}
+      ]
+
+      for {module, text} <- cases do
+        forget_warnings()
+
+        with_registered([module], fn ->
+          log =
+            capture_log(fn ->
+              for _ <- 1..20, do: SignInMethod.list(context(:login))
+            end)
+
+          assert count(log, text) == 1, "#{inspect(module)} logged #{count(log, text)} times"
+          assert length(warning_keys()) == 1, "#{inspect(module)} left #{inspect(warning_keys())}"
+        end)
+      end
+    end
+
     test "ids generated at runtime do not grow the warning keys" do
       with_registered([GeneratedIdsModule], fn ->
         log =
@@ -652,7 +723,16 @@ defmodule PhoenixKit.SignInMethodTest do
             for _ <- 1..3, do: assert(ids(SignInMethod.list(context(:login))) == ["sim-l-ok"])
           end)
 
-        assert count(log, "label of the sign-in method") == 5
+        assert count(log, "label of the sign-in method") == 1
+      end)
+    end
+
+    test "the methods come back with their label resolved to a string" do
+      with_registered([LabelsModule], fn ->
+        capture_log(fn ->
+          assert [%SignInMethod{id: "sim-l-ok", label: "Fine"}] =
+                   SignInMethod.list(context(:login))
+        end)
       end)
     end
 

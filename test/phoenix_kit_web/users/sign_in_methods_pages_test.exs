@@ -91,6 +91,37 @@ defmodule PhoenixKitWeb.Users.SignInMethodsPagesTest do
     end
   end
 
+  defmodule CountingLabelModule do
+    def enabled?, do: true
+
+    def sign_in_methods do
+      [
+        %{
+          id: "sim-page-counting",
+          label: fn ->
+            send(self(), :label_called)
+            "Counted"
+          end,
+          path: "/users/sim-page/counting"
+        }
+      ]
+    end
+  end
+
+  defmodule LocaleLabelModule do
+    def enabled?, do: true
+
+    def sign_in_methods do
+      [
+        %{
+          id: "sim-page-locale",
+          label: fn -> "Locale " <> Gettext.get_locale(PhoenixKitWeb.Gettext) end,
+          path: "/users/sim-page/locale"
+        }
+      ]
+    end
+  end
+
   defmodule DisabledModule do
     def enabled?, do: false
 
@@ -296,6 +327,15 @@ defmodule PhoenixKitWeb.Users.SignInMethodsPagesTest do
       assert has_element?(view, "#sign-in-method-sim-page-both")
       assert has_element?(view, link("sim-page-both", "/phoenix_kit/users/sim-page/both"))
     end
+
+    test "a label function sees the page's locale", %{conn: conn} do
+      register([LocaleLabelModule])
+
+      {:ok, view, html} = live(conn, login_path() |> String.replace("/users", "/et/users"))
+
+      assert has_element?(view, "#sign-in-method-sim-page-locale", "Locale et")
+      assert html =~ "Locale et"
+    end
   end
 
   describe "registration page" do
@@ -399,11 +439,11 @@ defmodule PhoenixKitWeb.Users.SignInMethodsPagesTest do
   end
 
   describe "sign_in_method_links/1" do
-    test "renders one plain link per method, with the label resolved at render time" do
+    test "renders one plain link per method, with its resolved label" do
       {:ok, method} =
         SignInMethod.new(%{
           id: "sim-component",
-          label: fn -> "From a function" end,
+          label: "Resolved label",
           path: "/users/sim-component/start"
         })
 
@@ -419,25 +459,28 @@ defmodule PhoenixKitWeb.Users.SignInMethodsPagesTest do
       assert LazyHTML.attribute(link, "href") ==
                [href("/users/sim-component/start", "?return_to=%2Fshop")]
 
-      assert LazyHTML.text(link) =~ "From a function"
+      assert LazyHTML.text(link) =~ "Resolved label"
+    end
+
+    test "a label function runs once for the methods of a page and their render" do
+      register([CountingLabelModule])
+
+      methods = SignInMethod.list(%{page: :login, host: nil, scope: nil})
+
+      html =
+        render_component(&AuthMethods.sign_in_method_links/1, methods: methods, return_to: nil)
+
+      assert [link] = html |> LazyHTML.from_fragment() |> LazyHTML.query("a") |> Enum.to_list()
+      assert LazyHTML.text(link) =~ "Counted"
+
+      assert_received :label_called
+      refute_received :label_called
     end
 
     test "renders nothing for an empty list" do
       html = render_component(&AuthMethods.sign_in_method_links/1, methods: [], return_to: nil)
 
       assert html == ""
-    end
-
-    test "skips a method whose label is unusable" do
-      {:ok, blank} =
-        SignInMethod.new(%{id: "sim-blank", label: fn -> "" end, path: "/users/sim-blank/start"})
-
-      capture_log(fn ->
-        html =
-          render_component(&AuthMethods.sign_in_method_links/1, methods: [blank], return_to: nil)
-
-        assert html == ""
-      end)
     end
   end
 end

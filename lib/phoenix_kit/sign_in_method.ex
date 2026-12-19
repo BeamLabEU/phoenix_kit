@@ -14,7 +14,8 @@ defmodule PhoenixKit.SignInMethod do
           %{
             id: :smart_id,
             # `use Gettext, backend: MyModule.Gettext` in this module; called
-            # on every render, after the request's locale is set
+            # once when the page resolves its methods, after the request's
+            # locale is set
             label: fn -> gettext("Smart-ID") end,
             icon: "hero-identification",
             path: "/users/smart-id/start",
@@ -36,11 +37,12 @@ defmodule PhoenixKit.SignInMethod do
       resolves it safely; never redirect to it directly.
     * Respect the `allow_registration` setting if the flow creates accounts.
     * Do not lean on `:visible` or the host: they decide only what is shown,
-      never who gets in (the host is supplied by the client on the connected
-      mount).
+      never who gets in. The host comes from the request's Host header on the
+      first render and from the URL the client sends on the connected mount; in
+      both cases the client supplies it.
     * Keep `enabled?/0`, `sign_in_methods/0`, the label function and `:visible`
       cheap: they run synchronously on the public page, twice per visit (the
-      label function even more often). No network and no slow I/O.
+      first render and the connected mount). No network and no slow I/O.
 
   ## Fields
 
@@ -48,10 +50,11 @@ defmodule PhoenixKit.SignInMethod do
       unique among the methods; the button's DOM id is `sign-in-method-<id>`.
       When two methods declare one id, the first wins and the other is
       dropped with a warning.
-    * `:label` (required) — a non-empty string or a zero-arity function, called
-      on every render so it can return the module's own `gettext("Smart-ID")` in
-      the request's locale. A function that raises or returns anything but a
-      non-empty string hides the method (with one warning).
+    * `:label` (required) — a string that is not blank, or a zero-arity function,
+      called once each time the page resolves its methods (at mount) so it can
+      return the module's own `gettext("Smart-ID")` in the request's locale. A
+      function that raises or returns anything but a string that is not blank
+      hides the method (with one warning).
     * `:icon` — a heroicon name (`"hero-identification"`), or none.
     * `:path` (required) — where the button goes: a local path WITHOUT the URL
       prefix, starting with `/`, with no query or fragment
@@ -107,15 +110,27 @@ defmodule PhoenixKit.SignInMethod do
   page, whose `:visible` check passes, ordered by priority. `context` is the
   map `:visible` receives; any other page than `:login` and `:register` is
   offered nothing.
+
+  A method whose label is unusable (see `label/1`) is dropped. The others come
+  back with their label already resolved to a string, so a label function runs
+  once here and never again.
   """
   @spec list(context()) :: [t()]
   def list(%{page: page} = context) when page in @pages do
     ModuleRegistry.all_sign_in_methods()
-    |> Enum.filter(&(page in &1.pages and visible?(&1, context) and label(&1) != nil))
+    |> Enum.filter(&(page in &1.pages and visible?(&1, context)))
+    |> Enum.flat_map(&resolve_label/1)
     |> Enum.sort_by(& &1.priority)
   end
 
   def list(_context), do: []
+
+  defp resolve_label(method) do
+    case label(method) do
+      nil -> []
+      text -> [%{method | label: text}]
+    end
+  end
 
   @doc """
   The methods of a LiveView's page: `list/1` with the host the page is served
@@ -136,7 +151,8 @@ defmodule PhoenixKit.SignInMethod do
   # Whether `mod` is enabled. A check that raises, throws or exits reads as
   # "not enabled"; only the exception's name or the kind is logged, never the
   # message or the reason, which can carry data.
-  def enabled?(mod) do
+  @spec module_enabled?(module()) :: boolean()
+  def module_enabled?(mod) do
     mod.enabled?() not in [false, nil]
   rescue
     error ->
@@ -154,7 +170,7 @@ defmodule PhoenixKit.SignInMethod do
 
   @doc """
   The methods `mod.sign_in_methods/0` declares, normalised. A callback that
-  raises contributes nothing (one warning).
+  raises, throws or exits contributes nothing (one warning).
   """
   @spec from_module(module()) :: [t()]
   def from_module(mod) do
@@ -184,8 +200,10 @@ defmodule PhoenixKit.SignInMethod do
           [%{method | module: mod}]
 
         {:error, reason} ->
-          # Keyed on the position, not the id: the id is the module's and
-          # unvalidated, and one generated at runtime would grow without bound.
+          # Keyed on the position, which the module's list length bounds, not
+          # on the id: the id is the module's and unvalidated, and one generated
+          # at runtime would grow without bound. Every other warning is keyed on
+          # the module and its kind alone, for the same reason.
           warn_once(
             {:invalid, mod, index},
             "#{source}: sign-in method #{inspect(entry_id(entry))} ignored, #{reason}"
@@ -253,11 +271,18 @@ defmodule PhoenixKit.SignInMethod do
 
   defp check_id(_id), do: {:error, "the id must be an atom or a string"}
 
-  defp check_label(label) when is_binary(label) and label != "", do: :ok
+  defp check_label(label) when is_binary(label) do
+    if usable_text?(label),
+      do: :ok,
+      else: {:error, "the label must be a string or a zero-arity function"}
+  end
+
   defp check_label(label) when is_function(label, 0), do: :ok
 
   defp check_label(_label),
     do: {:error, "the label must be a string or a zero-arity function"}
+
+  defp usable_text?(text), do: is_binary(text) and String.trim(text) != ""
 
   defp check_icon(nil), do: :ok
 
@@ -315,7 +340,7 @@ defmodule PhoenixKit.SignInMethod do
 
         if MapSet.member?(seen, key) do
           warn_once(
-            {:duplicate, key, method.module},
+            {:duplicate, method.module},
             "the sign-in method #{inspect(method.id)} of #{inspect(method.module)} " <>
               "is already declared, ignored"
           )
@@ -330,26 +355,28 @@ defmodule PhoenixKit.SignInMethod do
   end
 
   @doc """
-  The method's label for this render, or `nil` (with one warning) when the
-  label function raises, throws, exits or returns something that is not a
-  non-empty string: such a method is not offered.
+  The method's label, or `nil` (with one warning) when the label function
+  raises, throws, exits or returns something that is not a string with text in
+  it: such a method is not offered. A string label is returned as it is; a
+  function is called each time.
   """
   @spec label(t()) :: String.t() | nil
   def label(%__MODULE__{label: label}) when is_binary(label), do: label
 
-  def label(%__MODULE__{id: id, label: label}) do
-    case label.() do
-      text when is_binary(text) and text != "" -> text
-      _other -> unusable_label(id, "returned something that is not a non-empty string")
-    end
+  def label(%__MODULE__{label: label} = method) do
+    text = label.()
+
+    if usable_text?(text),
+      do: text,
+      else: unusable_label(method, "returned something that is not a string with text in it")
   rescue
-    error -> unusable_label(id, "raised #{inspect(error.__struct__)}")
+    error -> unusable_label(method, "raised #{inspect(error.__struct__)}")
   catch
-    kind, _reason -> unusable_label(id, "failed (#{kind})")
+    kind, _reason -> unusable_label(method, "failed (#{kind})")
   end
 
-  defp unusable_label(id, detail) do
-    warn_once({:label, id}, "the label of the sign-in method #{inspect(id)} #{detail}")
+  defp unusable_label(%{id: id, module: module}, detail) do
+    warn_once({:label, module}, "the label of the sign-in method #{inspect(id)} #{detail}")
     nil
   end
 
@@ -357,12 +384,12 @@ defmodule PhoenixKit.SignInMethod do
   # name is logged, never its message, which can carry the scope.
   defp visible?(%{visible: nil}, _context), do: true
 
-  defp visible?(%{id: id, visible: visible}, context) do
+  defp visible?(%{id: id, module: module, visible: visible}, context) do
     visible.(context) == true
   rescue
     error ->
       warn_once(
-        {:visible, id},
+        {:visible, module},
         "the visibility check of the sign-in method #{inspect(id)} raised #{inspect(error.__struct__)}"
       )
 
@@ -370,7 +397,7 @@ defmodule PhoenixKit.SignInMethod do
   catch
     kind, _reason ->
       warn_once(
-        {:visible, id},
+        {:visible, module},
         "the visibility check of the sign-in method #{inspect(id)} failed (#{kind})"
       )
 
