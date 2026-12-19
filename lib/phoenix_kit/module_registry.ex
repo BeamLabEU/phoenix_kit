@@ -261,7 +261,7 @@ defmodule PhoenixKit.ModuleRegistry do
     all_modules()
     |> Enum.filter(fn mod ->
       Code.ensure_loaded?(mod) and function_exported?(mod, :sign_in_methods, 0) and
-        function_exported?(mod, :enabled?, 0) and safe_enabled?(mod)
+        function_exported?(mod, :enabled?, 0) and PhoenixKit.SignInMethod.enabled?(mod)
     end)
     |> Enum.flat_map(&PhoenixKit.SignInMethod.from_module/1)
     |> PhoenixKit.SignInMethod.drop_duplicates()

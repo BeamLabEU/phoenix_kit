@@ -24,15 +24,34 @@ defmodule PhoenixKit.SignInMethod do
         ]
       end
 
+  ## What the module's controller must do
+
+  The pages only link to the controller; everything that decides who gets in
+  happens there.
+
+    * Check `enabled?/0` itself. The URL exists whether or not the module is on,
+      and a page that is already open keeps its buttons until it is reloaded.
+    * Treat `return_to` as untrusted. Pass it on in the params
+      (`"return_to"`) to `PhoenixKitWeb.Users.Auth.log_in_user/4`, which
+      resolves it safely; never redirect to it directly.
+    * Respect the `allow_registration` setting if the flow creates accounts.
+    * Do not lean on `:visible` or the host: they decide only what is shown,
+      never who gets in (the host is supplied by the client on the connected
+      mount).
+    * Keep `enabled?/0`, `sign_in_methods/0`, the label function and `:visible`
+      cheap: they run synchronously on the public page, twice per visit (the
+      label function even more often). No network and no slow I/O.
+
   ## Fields
 
     * `:id` (required) — an atom or a string of letters, digits, `-` and `_`,
       unique among the methods; the button's DOM id is `sign-in-method-<id>`.
       When two methods declare one id, the first wins and the other is
       dropped with a warning.
-    * `:label` (required) — a string or a zero-arity function, called on every
-      render so it can return the module's own `gettext("Smart-ID")` in the
-      request's locale.
+    * `:label` (required) — a non-empty string or a zero-arity function, called
+      on every render so it can return the module's own `gettext("Smart-ID")` in
+      the request's locale. A function that raises or returns anything but a
+      non-empty string hides the method (with one warning).
     * `:icon` — a heroicon name (`"hero-identification"`), or none.
     * `:path` (required) — where the button goes: a local path WITHOUT the URL
       prefix, starting with `/`, with no query or fragment
@@ -43,7 +62,11 @@ defmodule PhoenixKit.SignInMethod do
     * `:visible` — a one-argument function, called with the page's context
       `%{page: :login | :register, host: binary | nil, scope: term | nil}`;
       the button shows when it returns `true`. One that raises hides the
-      method (with one warning). Default: always visible.
+      method (with one warning). Default: always visible. On these pages
+      `scope` is the anonymous scope (`PhoenixKit.Users.Auth.Scope` with
+      `authenticated?: false`; `nil` when the host mounts the page without
+      PhoenixKit's scope hook): a signed-in visitor is redirected before the
+      methods are resolved.
     * `:priority` — an integer; lower comes first among the module methods,
       declaration order within one priority. Default `500`.
   """
@@ -75,6 +98,9 @@ defmodule PhoenixKit.SignInMethod do
   @pages [:login, :register]
 
   @id_format ~r/\A[A-Za-z0-9][A-Za-z0-9_-]{0,63}\z/
+  @icon_format ~r/\Ahero-[a-z0-9-]+\z/
+  # A segment a browser reads as `..`, however it is written.
+  @dot_dot_segment ~r/\A(\.|%2e){2}\z/i
 
   @doc """
   The methods to offer on one page: those of the enabled modules that list the
@@ -85,7 +111,7 @@ defmodule PhoenixKit.SignInMethod do
   @spec list(context()) :: [t()]
   def list(%{page: page} = context) when page in @pages do
     ModuleRegistry.all_sign_in_methods()
-    |> Enum.filter(&(page in &1.pages and visible?(&1, context)))
+    |> Enum.filter(&(page in &1.pages and visible?(&1, context) and label(&1) != nil))
     |> Enum.sort_by(& &1.priority)
   end
 
@@ -104,6 +130,26 @@ defmodule PhoenixKit.SignInMethod do
       end
 
     list(%{page: page, host: host, scope: socket.assigns[:phoenix_kit_current_scope]})
+  end
+
+  @doc false
+  # Whether `mod` is enabled. A check that raises, throws or exits reads as
+  # "not enabled"; only the exception's name or the kind is logged, never the
+  # message or the reason, which can carry data.
+  def enabled?(mod) do
+    mod.enabled?() not in [false, nil]
+  rescue
+    error ->
+      warn_once(
+        {:enabled, mod},
+        "#{inspect(mod)}.enabled?/0 raised #{inspect(error.__struct__)}"
+      )
+
+      false
+  catch
+    kind, _reason ->
+      warn_once({:enabled, mod}, "#{inspect(mod)}.enabled?/0 failed (#{kind})")
+      false
   end
 
   @doc """
@@ -130,14 +176,18 @@ defmodule PhoenixKit.SignInMethod do
   end
 
   defp normalize_all(entries, mod, source) do
-    Enum.flat_map(entries, fn entry ->
+    entries
+    |> Enum.with_index()
+    |> Enum.flat_map(fn {entry, index} ->
       case new(entry) do
         {:ok, method} ->
           [%{method | module: mod}]
 
         {:error, reason} ->
+          # Keyed on the position, not the id: the id is the module's and
+          # unvalidated, and one generated at runtime would grow without bound.
           warn_once(
-            {:invalid, source, entry_id(entry)},
+            {:invalid, mod, index},
             "#{source}: sign-in method #{inspect(entry_id(entry))} ignored, #{reason}"
           )
 
@@ -210,16 +260,37 @@ defmodule PhoenixKit.SignInMethod do
     do: {:error, "the label must be a string or a zero-arity function"}
 
   defp check_icon(nil), do: :ok
-  defp check_icon("hero-" <> _), do: :ok
+
+  defp check_icon(icon) when is_binary(icon) do
+    if Regex.match?(@icon_format, icon),
+      do: :ok,
+      else: {:error, "the icon must be a heroicon name (\"hero-...\")"}
+  end
+
   defp check_icon(_icon), do: {:error, "the icon must be a heroicon name (\"hero-...\")"}
 
   defp check_path(path) when is_binary(path) do
-    if Routes.local_path?(path) and not String.contains?(path, ["?", "#"]),
-      do: :ok,
-      else: {:error, "the path must be a local path (/...) with no query or fragment"}
+    cond do
+      not Routes.local_path?(path) or String.contains?(path, ["?", "#"]) ->
+        {:error, "the path must be a local path (/...) with no query or fragment"}
+
+      dot_dot?(path) ->
+        {:error, "the path must not contain a .. segment"}
+
+      true ->
+        :ok
+    end
   end
 
   defp check_path(_path), do: {:error, "the path must be a string"}
+
+  # `..` climbs out of the URL prefix; browsers also read `%2e%2e` and a
+  # backslash separator that way.
+  defp dot_dot?(path) do
+    path
+    |> String.split(["/", "\\"])
+    |> Enum.any?(&Regex.match?(@dot_dot_segment, &1))
+  end
 
   defp check_pages([_ | _] = pages) do
     if Enum.all?(pages, &(&1 in @pages)),
@@ -258,24 +329,28 @@ defmodule PhoenixKit.SignInMethod do
     Enum.reverse(kept)
   end
 
-  @doc "The method's label for this render."
-  @spec label(t()) :: String.t()
+  @doc """
+  The method's label for this render, or `nil` (with one warning) when the
+  label function raises, throws, exits or returns something that is not a
+  non-empty string: such a method is not offered.
+  """
+  @spec label(t()) :: String.t() | nil
   def label(%__MODULE__{label: label}) when is_binary(label), do: label
 
   def label(%__MODULE__{id: id, label: label}) do
     case label.() do
-      text when is_binary(text) -> text
-      _other -> fallback_label(id, "returned something that is not a string")
+      text when is_binary(text) and text != "" -> text
+      _other -> unusable_label(id, "returned something that is not a non-empty string")
     end
   rescue
-    error -> fallback_label(id, "raised #{inspect(error.__struct__)}")
+    error -> unusable_label(id, "raised #{inspect(error.__struct__)}")
   catch
-    kind, _reason -> fallback_label(id, "failed (#{kind})")
+    kind, _reason -> unusable_label(id, "failed (#{kind})")
   end
 
-  defp fallback_label(id, detail) do
+  defp unusable_label(id, detail) do
     warn_once({:label, id}, "the label of the sign-in method #{inspect(id)} #{detail}")
-    to_string(id)
+    nil
   end
 
   # Fails closed: a check that raises hides the method. Only the exception's

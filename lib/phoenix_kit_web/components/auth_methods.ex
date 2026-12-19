@@ -1,8 +1,9 @@
 defmodule PhoenixKitWeb.Components.AuthMethods do
   @moduledoc """
   The other ways in, at the top of the sign-in and sign-up pages: passkey,
-  magic link, QR code and the OAuth providers, two short buttons to a row, then
-  an "or" divider before the email form.
+  magic link, QR code, the OAuth providers and the sign-in methods modules add
+  (`sign_in_method_links/1`), two short buttons to a row, then an "or" divider
+  before the email form.
 
   At the top, because a site with several providers grows a long list, and at
   the bottom of the page that list ended up off the screen. Each button is named
@@ -48,19 +49,29 @@ defmodule PhoenixKitWeb.Components.AuthMethods do
   (the target is a controller) to the method's path without a locale, carrying
   the page's `return_to`.
   """
-  attr :methods, :list, required: true, doc: "from `PhoenixKit.SignInMethod.list/1`"
+  attr :methods, :list,
+    required: true,
+    doc: "from `PhoenixKit.SignInMethod.for_socket/2` (or `list/1`)"
+
   attr :return_to, :string, default: nil
 
   def sign_in_method_links(assigns) do
+    assigns =
+      assign(
+        assigns,
+        :labelled,
+        for(method <- assigns.methods, label = SignInMethod.label(method), do: {method, label})
+      )
+
     ~H"""
     <.link
-      :for={method <- @methods}
+      :for={{method, label} <- @labelled}
       id={"sign-in-method-#{method.id}"}
       href={Routes.path(method.path, locale: :none) <> Routes.return_to_query(@return_to)}
       class="btn btn-outline w-full gap-2"
     >
       <Icon.icon :if={method.icon} name={method.icon} class="w-5 h-5" />
-      <span>{SignInMethod.label(method)}</span>
+      <span>{label}</span>
     </.link>
     """
   end

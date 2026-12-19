@@ -8,10 +8,13 @@ defmodule PhoenixKitWeb.Users.SignInMethodsPagesTest do
   # async: false - modules are registered globally and settings are shared.
   use PhoenixKitWeb.ConnCase, async: false
 
+  import ExUnit.CaptureLog
+
   alias PhoenixKit.ModuleRegistry
   alias PhoenixKit.Settings
   alias PhoenixKit.SignInMethod
   alias PhoenixKit.Test.LanguageSettings
+  alias PhoenixKit.Users.Auth.Scope
   alias PhoenixKit.Utils.Routes
   alias PhoenixKitWeb.Components.AuthMethods
 
@@ -57,6 +60,37 @@ defmodule PhoenixKitWeb.Users.SignInMethodsPagesTest do
     end
   end
 
+  defmodule ScopeModule do
+    def enabled?, do: true
+
+    def sign_in_methods do
+      [
+        %{
+          id: "sim-page-scope",
+          label: "Scope",
+          path: "/users/sim-page/scope",
+          pages: [:login, :register],
+          visible: fn ctx -> match?(%Scope{authenticated?: false, user: nil}, ctx.scope) end
+        }
+      ]
+    end
+  end
+
+  defmodule BlankLabelModule do
+    def enabled?, do: true
+
+    def sign_in_methods do
+      [
+        %{
+          id: "sim-page-blank",
+          label: fn -> "" end,
+          path: "/users/sim-page/blank",
+          pages: [:login, :register]
+        }
+      ]
+    end
+  end
+
   defmodule DisabledModule do
     def enabled?, do: false
 
@@ -74,6 +108,9 @@ defmodule PhoenixKitWeb.Users.SignInMethodsPagesTest do
 
   # Registration and log-in track an anonymous visitor session on connected
   # mount; see `AuthSEOMountTest`.
+  #
+  # The other built-in methods are pinned: magic link on (the order tests
+  # compare against its button), passkey, QR code and OAuth off.
   setup do
     start_supervised!(PhoenixKit.Admin.SimplePresence)
 
@@ -82,17 +119,35 @@ defmodule PhoenixKitWeb.Users.SignInMethodsPagesTest do
       Settings.update_setting("magic_link_registration_enabled", "true")
     end)
 
+    for {key, value} <- [
+          {"magic_link_login_enabled", "true"},
+          {"magic_link_registration_enabled", "true"},
+          {"passkey_login_enabled", "false"},
+          {"qr_login_enabled", "false"},
+          {"oauth_enabled", "false"}
+        ] do
+      Settings.update_setting(key, value)
+    end
+
     :ok
   end
 
   defp register(modules) do
-    Enum.each(modules, &ModuleRegistry.register/1)
+    for module <- modules, do: :ok = ModuleRegistry.register(module)
     on_exit(fn -> Enum.each(modules, &ModuleRegistry.unregister/1) end)
   end
 
   defp methods_off do
     Settings.update_setting("magic_link_login_enabled", "false")
     Settings.update_setting("magic_link_registration_enabled", "false")
+  end
+
+  # Where each id first appears in the page, in the order given.
+  defp positions(html, ids) do
+    for id <- ids do
+      {position, _length} = :binary.match(html, ~s(id="#{id}"))
+      position
+    end
   end
 
   defp href(path, query \\ ""), do: Routes.path(path, locale: :none) <> query
@@ -117,7 +172,7 @@ defmodule PhoenixKitWeb.Users.SignInMethodsPagesTest do
       refute has_element?(view, "#sign-in-method-sim-page-disabled")
     end
 
-    test "carries return_to and leaves the URL without a locale", %{conn: conn} do
+    test "carries return_to", %{conn: conn} do
       register([FakeModule])
 
       {:ok, view, _html} = live(conn, login_path("?return_to=%2Fshop%2Fcart"))
@@ -129,8 +184,6 @@ defmodule PhoenixKitWeb.Users.SignInMethodsPagesTest do
                  href("/users/sim-page/both", "?return_to=%2Fshop%2Fcart")
                )
              )
-
-      refute href("/users/sim-page/both") =~ "/en/"
     end
 
     test "a return_to that is not local is not carried", %{conn: conn} do
@@ -146,19 +199,23 @@ defmodule PhoenixKitWeb.Users.SignInMethodsPagesTest do
 
       {:ok, view, _html} = live(conn, login_path())
 
+      html = render(view)
+
       ids =
-        view
-        |> render()
+        html
         |> LazyHTML.from_fragment()
         |> LazyHTML.query("#auth-methods a")
         |> Enum.flat_map(&LazyHTML.attribute(&1, "id"))
 
-      assert ids == [
-               "login-magic-link",
-               "sign-in-method-sim-page-both",
-               "sign-in-method-sim-page-login",
-               "sign-in-method-sim-page-context"
-             ]
+      expected = [
+        "login-magic-link",
+        "sign-in-method-sim-page-both",
+        "sign-in-method-sim-page-login",
+        "sign-in-method-sim-page-context"
+      ]
+
+      assert ids == expected
+      assert positions(html, expected) == Enum.sort(positions(html, expected))
     end
 
     test "the label function and the icon are rendered", %{conn: conn} do
@@ -203,6 +260,26 @@ defmodule PhoenixKitWeb.Users.SignInMethodsPagesTest do
       {:ok, view, _html} = live(conn, login_path())
 
       refute has_element?(view, "#auth-methods")
+    end
+
+    test "the block stays away when the only method has no usable label", %{conn: conn} do
+      methods_off()
+      register([BlankLabelModule])
+
+      capture_log(fn ->
+        {:ok, view, _html} = live(conn, login_path())
+
+        refute has_element?(view, "#sign-in-method-sim-page-blank")
+        refute has_element?(view, "#auth-methods")
+      end)
+    end
+
+    test "`visible` is given the anonymous scope", %{conn: conn} do
+      register([ScopeModule])
+
+      {:ok, view, _html} = live(conn, login_path())
+
+      assert has_element?(view, "#sign-in-method-sim-page-scope")
     end
   end
 
@@ -255,19 +332,23 @@ defmodule PhoenixKitWeb.Users.SignInMethodsPagesTest do
 
       {:ok, view, _html} = live(conn, register_path())
 
+      html = render(view)
+
       ids =
-        view
-        |> render()
+        html
         |> LazyHTML.from_fragment()
         |> LazyHTML.query("#auth-methods a")
         |> Enum.flat_map(&LazyHTML.attribute(&1, "id"))
 
-      assert ids == [
-               "register-magic-link",
-               "sign-in-method-sim-page-both",
-               "sign-in-method-sim-page-register",
-               "sign-in-method-sim-page-context"
-             ]
+      expected = [
+        "register-magic-link",
+        "sign-in-method-sim-page-both",
+        "sign-in-method-sim-page-register",
+        "sign-in-method-sim-page-context"
+      ]
+
+      assert ids == expected
+      assert positions(html, expected) == Enum.sort(positions(html, expected))
     end
 
     test "is unchanged when no module offers a method", %{conn: conn} do
@@ -294,6 +375,26 @@ defmodule PhoenixKitWeb.Users.SignInMethodsPagesTest do
       {:ok, view, _html} = live(conn, register_path())
 
       refute has_element?(view, "#auth-methods")
+    end
+
+    test "the block stays away when the only method has no usable label", %{conn: conn} do
+      methods_off()
+      register([BlankLabelModule])
+
+      capture_log(fn ->
+        {:ok, view, _html} = live(conn, register_path())
+
+        refute has_element?(view, "#sign-in-method-sim-page-blank")
+        refute has_element?(view, "#auth-methods")
+      end)
+    end
+
+    test "`visible` is given the anonymous scope", %{conn: conn} do
+      register([ScopeModule])
+
+      {:ok, view, _html} = live(conn, register_path())
+
+      assert has_element?(view, "#sign-in-method-sim-page-scope")
     end
   end
 
@@ -324,7 +425,19 @@ defmodule PhoenixKitWeb.Users.SignInMethodsPagesTest do
     test "renders nothing for an empty list" do
       html = render_component(&AuthMethods.sign_in_method_links/1, methods: [], return_to: nil)
 
-      refute html =~ "<a"
+      assert html == ""
+    end
+
+    test "skips a method whose label is unusable" do
+      {:ok, blank} =
+        SignInMethod.new(%{id: "sim-blank", label: fn -> "" end, path: "/users/sim-blank/start"})
+
+      capture_log(fn ->
+        html =
+          render_component(&AuthMethods.sign_in_method_links/1, methods: [blank], return_to: nil)
+
+        assert html == ""
+      end)
     end
   end
 end

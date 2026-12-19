@@ -148,6 +148,81 @@ defmodule PhoenixKit.SignInMethodTest do
       do: [%{id: "sim-unavailable", label: "Unavailable", path: "/users/u/start"}]
   end
 
+  defmodule EnabledRaisingModule do
+    def enabled?, do: raise("secret-enabled-message")
+
+    def sign_in_methods,
+      do: [%{id: "sim-enabled-raises", label: "Raises", path: "/users/er/start"}]
+  end
+
+  defmodule EnabledThrowingModule do
+    def enabled?, do: throw(:secret_enabled_throw)
+
+    def sign_in_methods,
+      do: [%{id: "sim-enabled-throws", label: "Throws", path: "/users/et/start"}]
+  end
+
+  defmodule EnabledExitingModule do
+    def enabled?, do: exit(:secret_enabled_exit)
+
+    def sign_in_methods,
+      do: [%{id: "sim-enabled-exits", label: "Exits", path: "/users/ee/start"}]
+  end
+
+  defmodule ThrowingModule do
+    def enabled?, do: true
+    def sign_in_methods, do: throw(:boom)
+  end
+
+  defmodule ExitingModule do
+    def enabled?, do: true
+    def sign_in_methods, do: exit(:boom)
+  end
+
+  defmodule GeneratedIdsModule do
+    def enabled?, do: true
+
+    def sign_in_methods do
+      [%{id: "bad id #{System.unique_integer([:positive])}", label: "X", path: "/users/g/start"}]
+    end
+  end
+
+  defmodule LabelsModule do
+    def enabled?, do: true
+
+    def sign_in_methods do
+      [
+        %{id: "sim-l-ok", label: fn -> "Fine" end, path: "/users/l/ok"},
+        %{id: "sim-l-blank", label: fn -> "" end, path: "/users/l/blank"},
+        %{id: "sim-l-atom", label: fn -> :nope end, path: "/users/l/atom"},
+        %{id: "sim-l-raises", label: fn -> raise "boom" end, path: "/users/l/raises"},
+        %{id: "sim-l-throws", label: fn -> throw(:boom) end, path: "/users/l/throws"},
+        %{id: "sim-l-exits", label: fn -> exit(:boom) end, path: "/users/l/exits"}
+      ]
+    end
+  end
+
+  defmodule HostModule do
+    def enabled?, do: true
+
+    def sign_in_methods do
+      [
+        %{
+          id: "sim-h-none",
+          label: "No host",
+          path: "/users/h/none",
+          visible: fn ctx -> ctx.host == nil end
+        },
+        %{
+          id: "sim-h-named",
+          label: "Named host",
+          path: "/users/h/named",
+          visible: fn ctx -> ctx.host == "login.example.test" and ctx.scope == :a_scope end
+        }
+      ]
+    end
+  end
+
   defmodule OrderModule do
     def enabled?, do: true
 
@@ -266,6 +341,41 @@ defmodule PhoenixKit.SignInMethodTest do
       end
     end
 
+    test "refuses a path with a .. segment, however it is written" do
+      for path <- [
+            "/..",
+            "/users/..",
+            "/users/../..//evil.com",
+            "/users/../x",
+            "/users/%2e%2e/x",
+            "/users/%2E%2e/x",
+            "/users/.%2e/x",
+            "/users/..\\x",
+            "/users/x/../../y"
+          ] do
+        assert {:error, _} = SignInMethod.new(%{id: "x", label: "X", path: path}),
+               "accepted #{inspect(path)}"
+      end
+
+      for path <- ["/users/a..b/start", "/users/..a/start", "/users/a.b/..c"] do
+        assert {:ok, _} = SignInMethod.new(%{id: "x", label: "X", path: path}),
+               "refused #{inspect(path)}"
+      end
+    end
+
+    test "refuses a path that starts with a backslash or holds a control character" do
+      for path <- [
+            "/\\evil.example",
+            "/users/x\ty",
+            "/users/x\r\ny",
+            "/users/x\0y",
+            "/users/x\ay"
+          ] do
+        assert {:error, _} = SignInMethod.new(%{id: "x", label: "X", path: path}),
+               "accepted #{inspect(path)}"
+      end
+    end
+
     test "refuses pages that are not a non-empty list of :login and :register" do
       for pages <- [[], [:admin], [:login, :other], :login, "login", [:login, "register"]] do
         assert {:error, _} =
@@ -291,8 +401,23 @@ defmodule PhoenixKit.SignInMethodTest do
         assert {:error, _} = SignInMethod.new(%{base | label: label})
       end
 
-      for icon <- ["", "puzzle", :hero_x, 1] do
-        assert {:error, _} = SignInMethod.new(Map.put(base, :icon, icon))
+      for icon <- [
+            "",
+            "puzzle",
+            :hero_x,
+            1,
+            "hero-",
+            "hero-x bar onclick",
+            ~s(hero-x" onclick="y),
+            "hero-X",
+            "hero-x\n"
+          ] do
+        assert {:error, _} = SignInMethod.new(Map.put(base, :icon, icon)),
+               "accepted #{inspect(icon)}"
+      end
+
+      for icon <- ["hero-identification", "hero-arrow-path-20-solid"] do
+        assert {:ok, _} = SignInMethod.new(Map.put(base, :icon, icon))
       end
 
       for visible <- [fn -> true end, :yes, {Mod, :fun}] do
@@ -329,21 +454,27 @@ defmodule PhoenixKit.SignInMethodTest do
       assert SignInMethod.label(dynamic) == "Call 2"
     end
 
-    test "a label that raises or is not a string falls back to the id, with one warning" do
-      {:ok, raising} =
-        SignInMethod.new(%{id: "raising", label: fn -> raise "boom" end, path: "/users/r"})
-
-      {:ok, wrong} = SignInMethod.new(%{id: "wrong", label: fn -> :nope end, path: "/users/w"})
+    test "a label that is blank, not a string, raises, throws or exits has no label, with one warning" do
+      labels = [
+        {"blank", fn -> "" end},
+        {"wrong", fn -> :nope end},
+        {"raising", fn -> raise "secret-label-message" end},
+        {"throwing", fn -> throw(:boom) end},
+        {"exiting", fn -> exit(:boom) end}
+      ]
 
       log =
         capture_log(fn ->
-          assert SignInMethod.label(raising) == "raising"
-          assert SignInMethod.label(raising) == "raising"
-          assert SignInMethod.label(wrong) == "wrong"
+          for {id, label} <- labels do
+            {:ok, method} = SignInMethod.new(%{id: id, label: label, path: "/users/x"})
+
+            assert SignInMethod.label(method) == nil
+            assert SignInMethod.label(method) == nil
+          end
         end)
 
-      assert log =~ "raising"
-      assert count(log, "label of the sign-in method") == 2
+      assert count(log, "label of the sign-in method") == 5
+      refute log =~ "secret-label-message"
     end
   end
 
@@ -371,6 +502,26 @@ defmodule PhoenixKit.SignInMethodTest do
         capture_log(fn ->
           refute "sim-unavailable" in ids(SignInMethod.list(context(:login)))
         end)
+      end)
+    end
+
+    test "a module whose enabled? raises, throws or exits reads as disabled, with one warning" do
+      modules = [EnabledRaisingModule, EnabledThrowingModule, EnabledExitingModule, OnModule]
+
+      with_registered(modules, fn ->
+        log =
+          capture_log(fn ->
+            for _ <- 1..3 do
+              assert ids(SignInMethod.list(context(:login))) == ["sim-on-login", "sim-on-both"]
+            end
+          end)
+
+        assert count(log, "EnabledRaisingModule") == 1
+        assert count(log, "EnabledThrowingModule") == 1
+        assert count(log, "EnabledExitingModule") == 1
+        assert log =~ "RuntimeError"
+        refute log =~ "secret-enabled-message"
+        refute log =~ "secret_enabled"
       end)
     end
 
@@ -462,8 +613,10 @@ defmodule PhoenixKit.SignInMethodTest do
       end)
     end
 
-    test "a callback that raises, or returns garbage, breaks neither the list nor other modules" do
-      with_registered([RaisingModule, GarbageModule, OnModule], fn ->
+    test "a callback that raises, throws, exits or returns garbage breaks neither the list nor other modules" do
+      modules = [RaisingModule, ThrowingModule, ExitingModule, GarbageModule, OnModule]
+
+      with_registered(modules, fn ->
         log =
           capture_log(fn ->
             for _ <- 1..3 do
@@ -472,7 +625,34 @@ defmodule PhoenixKit.SignInMethodTest do
           end)
 
         assert count(log, "RaisingModule") == 1
+        assert count(log, "ThrowingModule") == 1
+        assert count(log, "ExitingModule") == 1
         assert count(log, "GarbageModule") == 1
+      end)
+    end
+
+    test "ids generated at runtime do not grow the warning keys" do
+      with_registered([GeneratedIdsModule], fn ->
+        log =
+          capture_log(fn ->
+            for _ <- 1..5, do: assert(SignInMethod.list(context(:login)) == [])
+          end)
+
+        assert count(log, "GeneratedIdsModule") == 1
+
+        keys = for {{SignInMethod, :warned, _} = key, _} <- :persistent_term.get(), do: key
+        assert length(keys) == 1
+      end)
+    end
+
+    test "a method whose label is unusable is not offered, with one warning" do
+      with_registered([LabelsModule], fn ->
+        log =
+          capture_log(fn ->
+            for _ <- 1..3, do: assert(ids(SignInMethod.list(context(:login))) == ["sim-l-ok"])
+          end)
+
+        assert count(log, "label of the sign-in method") == 5
       end)
     end
 
@@ -516,6 +696,29 @@ defmodule PhoenixKit.SignInMethodTest do
 
         assert log =~ "sim-leaky"
         refute log =~ "person@example.test"
+      end)
+    end
+  end
+
+  describe "for_socket/2" do
+    test "gives the page the host the socket is served on and its scope" do
+      socket = %Phoenix.LiveView.Socket{
+        host_uri: URI.parse("https://login.example.test/users/log-in"),
+        assigns: %{__changed__: %{}, phoenix_kit_current_scope: :a_scope}
+      }
+
+      with_registered([HostModule], fn ->
+        assert ids(SignInMethod.for_socket(:login, socket)) == ["sim-h-named"]
+      end)
+    end
+
+    test "a socket with no host URI reads as no host" do
+      with_registered([HostModule], fn ->
+        for host_uri <- [nil, :not_mounted_at_router] do
+          socket = %Phoenix.LiveView.Socket{host_uri: host_uri}
+
+          assert ids(SignInMethod.for_socket(:login, socket)) == ["sim-h-none"]
+        end
       end)
     end
   end
