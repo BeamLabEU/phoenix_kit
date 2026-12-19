@@ -327,9 +327,10 @@ defmodule PhoenixKit.Utils.IpAddressTrustedProxiesTest do
     test "EnsureOAuthScheme follows the list" do
       alias PhoenixKitWeb.Plugs.EnsureOAuthScheme
 
-      # A plain-HTTP base URL, so an ignored header shows as :http.
+      # No `oauth_base_url` (it would decide the scheme by itself), and a
+      # loopback host, which stays :http, so an ignored header shows as :http.
       previous_base_url = Application.fetch_env(:phoenix_kit, :oauth_base_url)
-      Application.put_env(:phoenix_kit, :oauth_base_url, "http://shop.test")
+      Application.delete_env(:phoenix_kit, :oauth_base_url)
 
       on_exit(fn ->
         case previous_base_url do
@@ -340,7 +341,7 @@ defmodule PhoenixKit.Utils.IpAddressTrustedProxiesTest do
 
       scheme = fn ip ->
         %{
-          Plug.Test.conn(:get, "http://shop.test/users/auth/google")
+          Plug.Test.conn(:get, "http://localhost:4000/users/auth/google")
           | remote_ip: ip,
             req_headers: [{"x-forwarded-proto", "https"}]
         }

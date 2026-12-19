@@ -35,10 +35,13 @@ defmodule PhoenixKitWeb.Plugs.EnsureOAuthSchemeTest do
       |> Map.put(:remote_ip, remote_ip)
       |> Plug.Conn.put_private(:phoenix_endpoint, FakeEndpoint)
 
-    conn = Enum.reduce(headers, conn, fn {k, v}, c -> Plug.Conn.put_req_header(c, k, v) end)
-    r = EnsureOAuthScheme.call(conn, [])
+    r = conn |> with_headers(headers) |> EnsureOAuthScheme.call([])
     {r.scheme, r.host, r.port}
   end
+
+  # Written straight into the list: in tests `put_req_header/3` refuses `host`,
+  # which a real adapter does deliver as a request header.
+  defp with_headers(conn, headers), do: %{conn | req_headers: headers ++ conn.req_headers}
 
   describe "no oauth_base_url (unset or empty), step 3" do
     test "a plain-http dev server on localhost stays http on its own port" do
@@ -53,29 +56,34 @@ defmodule PhoenixKitWeb.Plugs.EnsureOAuthSchemeTest do
       assert run("http://localhost:4000/x") == {:http, "localhost", 4000}
     end
 
-    test "endpoint url https://example.com wins over the request host" do
+    test "the endpoint url gives the scheme and the port, never the host" do
       endpoint_url(host: "example.com", scheme: "https", port: 443)
-      assert run("http://internal.svc:4000/x") == {:https, "example.com", 443}
+      assert run("http://internal.svc:4000/x") == {:https, "internal.svc", 443}
     end
 
     test "endpoint url with host only is https on 443 for a real host" do
       endpoint_url(host: "example.com")
-      assert run("http://internal.svc:4000/x") == {:https, "example.com", 443}
+      assert run("http://internal.svc:4000/x") == {:https, "internal.svc", 443}
     end
 
     test "endpoint url with port 443 and no scheme is https" do
       endpoint_url(host: "example.com", port: 443)
-      assert run("http://internal.svc:4000/x") == {:https, "example.com", 443}
+      assert run("http://internal.svc:4000/x") == {:https, "internal.svc", 443}
     end
 
     test "an explicit http scheme and port are honoured" do
       endpoint_url(host: "staging.example.com", scheme: "http", port: 8080)
-      assert run("http://internal.svc:4000/x") == {:http, "staging.example.com", 8080}
+      assert run("http://internal.svc:4000/x") == {:http, "internal.svc", 8080}
     end
 
-    test "a leftover localhost endpoint host does not make another host http" do
+    test "a leftover localhost endpoint host changes neither the scheme nor the host" do
       endpoint_url(host: "localhost")
-      assert run("http://shop.example.com/x") == {:https, "localhost", 443}
+      assert run("http://shop.example.com/x") == {:https, "shop.example.com", 443}
+    end
+
+    test "an endpoint host left at the generator's default does not become the callback host" do
+      endpoint_url(host: "example.com", scheme: "https", port: 443)
+      assert run("http://shop.test/x", [{"host", "shop.test"}]) == {:https, "shop.test", 443}
     end
 
     test "every loopback spelling keeps a plain-http dev request http" do
@@ -155,13 +163,152 @@ defmodule PhoenixKitWeb.Plugs.EnsureOAuthSchemeTest do
     end
   end
 
-  describe "other steps" do
+  describe "the host of the request" do
+    @proxy {10, 0, 0, 1}
+    @stranger {203, 0, 113, 7}
+
+    test "X-Forwarded-Host from a trusted proxy replaces a rewritten Host" do
+      headers = [{"host", "localhost:4000"}, {"x-forwarded-host", "shop.example.com"}]
+
+      assert run("http://localhost:4000/x", headers, @proxy) == {:https, "shop.example.com", 443}
+    end
+
+    test "X-Forwarded-Host from any other peer is ignored" do
+      headers = [{"host", "shop.example.com"}, {"x-forwarded-host", "evil.example"}]
+
+      assert run("http://shop.example.com/x", headers, @stranger) ==
+               {:https, "shop.example.com", 443}
+    end
+
+    test "a listed proxy is believed and an unlisted private peer is not" do
+      Application.put_env(:phoenix_kit, :trusted_proxies, ["203.0.113.0/24"])
+      headers = [{"host", "internal.svc"}, {"x-forwarded-host", "shop.example.com"}]
+
+      assert run("http://internal.svc/x", headers, @stranger) == {:https, "shop.example.com", 443}
+      assert run("http://internal.svc/x", headers, @proxy) == {:https, "internal.svc", 443}
+    end
+
+    test "of several forwarded hosts the last one, the trusted proxy's own, counts" do
+      headers = [{"x-forwarded-host", "evil.example, shop.example.com"}]
+
+      assert run("http://internal.svc/x", headers, @proxy) == {:https, "shop.example.com", 443}
+    end
+
+    test "a port in the forwarded host is kept" do
+      headers = [{"x-forwarded-host", "shop.example.com:8443"}, {"x-forwarded-proto", "https"}]
+
+      assert run("http://internal.svc:4000/x", headers, @proxy) ==
+               {:https, "shop.example.com", 8443}
+    end
+
+    test "a forwarded host that is not a plain host falls back to the Host header" do
+      for bad <- ["evil.example/path", "user@evil.example", "a b", "", "evil.example:99999"] do
+        headers = [{"host", "shop.example.com"}, {"x-forwarded-host", bad}]
+
+        assert run("http://shop.example.com/x", headers, @proxy) ==
+                 {:https, "shop.example.com", 443},
+               bad
+      end
+    end
+
+    test "a port in the Host header wins over the port worked out for the scheme" do
+      endpoint_url(host: "example.com", scheme: "https", port: 443)
+
+      assert run("http://example.com:8443/x", [{"host", "example.com:8443"}]) ==
+               {:https, "example.com", 8443}
+
+      assert run("http://localhost:4000/x", [{"host", "localhost:4000"}]) ==
+               {:https, "localhost", 4000}
+    end
+
+    test "port 80 in the Host header is the proxy's upstream port, not the public one" do
+      headers = [{"host", "shop.example.com:80"}, {"x-forwarded-proto", "https"}]
+
+      assert run("http://shop.example.com/x", headers, @proxy) ==
+               {:https, "shop.example.com", 443}
+    end
+
+    test "an IPv6 Host is read without its brackets" do
+      assert run("http://[::1]:4000/x", [{"host", "[::1]:4000"}]) == {:http, "::1", 4000}
+    end
+  end
+
+  describe "oauth_base_url" do
     test "an explicit oauth_base_url wins over the endpoint url" do
       Application.put_env(:phoenix_kit, :oauth_base_url, "https://auth.example.org")
       endpoint_url(host: "example.com", scheme: "https", port: 443)
       assert run("http://localhost:4000/x") == {:https, "auth.example.org", 443}
     end
 
+    test "it decides the host and the port whatever the headers say" do
+      Application.put_env(:phoenix_kit, :oauth_base_url, "https://auth.example.org:8443")
+
+      headers = [
+        {"host", "localhost:4000"},
+        {"x-forwarded-host", "shop.example.com"},
+        {"x-forwarded-proto", "http"}
+      ]
+
+      assert run("http://localhost:4000/x", headers, {10, 0, 0, 1}) ==
+               {:https, "auth.example.org", 8443}
+    end
+
+    test "it overrides a trusted proxy that reports the wrong scheme" do
+      # TLS ends at a CDN and the origin proxy forwards its own plain-http hop.
+      Application.put_env(:phoenix_kit, :oauth_base_url, "https://shop.example.com")
+      headers = [{"host", "shop.example.com"}, {"x-forwarded-proto", "http"}]
+
+      assert run("http://shop.example.com/x", headers, {10, 0, 0, 1}) ==
+               {:https, "shop.example.com", 443}
+    end
+
+    test "a value without a host keeps the request's host" do
+      Application.put_env(:phoenix_kit, :oauth_base_url, "not a url")
+      assert run("http://shop.example.com/x") == {:https, "shop.example.com", 443}
+    end
+  end
+
+  describe "callback_url/2" do
+    defp callback_url(url, headers \\ [], remote_ip \\ {203, 0, 113, 7}) do
+      conn =
+        url
+        |> then(&Plug.Test.conn(:get, &1))
+        |> Map.put(:remote_ip, remote_ip)
+
+      conn
+      |> with_headers(headers)
+      |> EnsureOAuthScheme.call([])
+      |> EnsureOAuthScheme.callback_url("/users/auth/google/callback")
+    end
+
+    test "leaves the default port of the scheme out" do
+      assert callback_url("http://shop.example.com/x") ==
+               "https://shop.example.com/users/auth/google/callback"
+    end
+
+    test "keeps a dev server's port" do
+      assert callback_url("http://localhost:4000/x", [{"host", "localhost:4000"}]) ==
+               "http://localhost:4000/users/auth/google/callback"
+    end
+
+    test "puts an IPv6 host back in brackets" do
+      assert callback_url("http://[::1]:4000/x", [{"host", "[::1]:4000"}]) ==
+               "http://[::1]:4000/users/auth/google/callback"
+    end
+
+    test "behind a proxy that rewrites Host, names the public host" do
+      headers = [
+        {"host", "localhost:4000"},
+        {"x-forwarded-host", "shop.example.com"},
+        {"x-forwarded-proto", "https"}
+      ]
+
+      assert callback_url("http://localhost:4000/x", headers, {127, 0, 0, 1}) ==
+               "https://shop.example.com/users/auth/google/callback"
+    end
+  end
+
+  describe "the scheme from a proxy" do
     test "X-Forwarded-Proto from a trusted proxy applies as before" do
       Application.put_env(:phoenix_kit, :trusted_proxies, ["203.0.113.0/24"])
       endpoint_url(host: "localhost")

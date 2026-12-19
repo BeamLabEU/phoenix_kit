@@ -103,8 +103,20 @@ export GITHUB_CLIENT_SECRET="your-github-client-secret"
 
 ### Reverse Proxy Configuration
 
-When deploying behind a reverse proxy (nginx/apache) that terminates SSL, PhoenixKit automatically
-detects HTTPS via `X-Forwarded-Proto` header. Configure your proxy:
+The callback URL PhoenixKit sends to the provider (`redirect_uri`) has to be the
+address the browser used. Behind a reverse proxy that terminates TLS, PhoenixKit
+works it out from what the proxy forwards
+(`PhoenixKitWeb.Plugs.EnsureOAuthScheme`):
+
+- **Scheme**: `X-Forwarded-Proto`.
+- **Host**: the `Host` header, or `X-Forwarded-Host` when the proxy replaces
+  `Host` with the upstream's name (Apache without `ProxyPreserveHost`).
+
+Both forwarded headers are believed only from a trusted proxy: by default any
+loopback or private peer, or the peers listed in
+`config :phoenix_kit, :trusted_proxies` (see the integration guide). A host
+application needs no `Plug.RewriteOn` for this, and PhoenixKit does not use
+Ueberauth's `trust_forwarded_headers`.
 
 **Nginx:**
 
@@ -121,19 +133,34 @@ location / {
 
 ```apache
 <VirtualHost *:443>
+    ProxyPreserveHost On
     ProxyPass / http://localhost:4000/
     ProxyPassReverse / http://localhost:4000/
     RequestHeader set X-Forwarded-Proto "https"
 </VirtualHost>
 ```
 
-**Manual override (if needed):**
+Without `ProxyPreserveHost On` Apache sends `Host: localhost:4000` and the
+visitor's host in `X-Forwarded-Host`, which PhoenixKit reads from a trusted
+proxy.
+
+**Manual override:**
 
 ```elixir
 # config/runtime.exs
-config :phoenix_kit,
-  oauth_base_url: System.get_env("OAUTH_BASE_URL") || "https://example.com"
+config :phoenix_kit, oauth_base_url: System.fetch_env!("OAUTH_BASE_URL")
 ```
+
+`oauth_base_url` (for example `https://example.com`) decides the scheme, the
+host and the port of the callback URL, and no header is consulted. Use it when
+the proxy passes neither the visitor's `Host` nor `X-Forwarded-Host`, when it
+reports the wrong scheme, or when the callback must always be on one host.
+Sign-in then has to start on that host as well. Leave it unset otherwise: a
+value that does not name the public address sends every provider to the wrong
+place.
+
+The callback URL to register with each provider is shown on
+Settings → Authorization.
 
 ## Magic Link Login
 

@@ -40,9 +40,11 @@ if Code.ensure_loaded?(Ueberauth) do
     alias PhoenixKit.Users.Auth
     alias PhoenixKit.Users.Auth.Scope
     alias PhoenixKit.Users.OAuth
+    alias PhoenixKit.Users.OAuthConfig
     alias PhoenixKit.Users.Setup
     alias PhoenixKit.Utils.IpAddress
     alias PhoenixKit.Utils.Routes
+    alias PhoenixKitWeb.Plugs.EnsureOAuthScheme
     alias PhoenixKitWeb.Users.Auth, as: UserAuth
     alias PhoenixKitWeb.Users.MultiSession
 
@@ -147,20 +149,43 @@ if Code.ensure_loaded?(Ueberauth) do
         |> maybe_put_session(:oauth_return_to, params["return_to"])
         |> maybe_set_add_account_intent(params)
 
-      # Build provider config for dynamic Ueberauth call
-      base_path = Config.UeberAuth.get_base_path()
-
-      provider_config =
-        {strategy_module,
-         [
-           request_path: "#{base_path}/#{provider}",
-           callback_path: "#{base_path}/#{provider}/callback"
-         ]}
-
       # Dynamic Ueberauth call - reads credentials from Application env
       # (configured by EnsureOAuthConfig plug)
-      Ueberauth.run_request(conn, provider, provider_config)
+      Ueberauth.run_request(conn, provider, provider_config(conn, provider, strategy_module))
     end
+
+    # The options of one dynamic Ueberauth call, the same for the request and
+    # the callback phase (the provider compares the `redirect_uri` of the two).
+    #
+    # `run_request/4` and `run_callback/4` take the strategy options from this
+    # tuple alone and never look at `config :ueberauth, Ueberauth, providers:`,
+    # so the options PhoenixKit runs a provider with (GitHub's `user:email`
+    # scope, Google's `allow_unverified_email`) have to be in it.
+    #
+    # `:callback_url` is the address `EnsureOAuthScheme` resolved. Without it
+    # Ueberauth builds the URL from the raw `Host` header, which behind a proxy
+    # that rewrites `Host` is the upstream's name (Ueberauth 0.12 stopped
+    # reading `X-Forwarded-Host`).
+    defp provider_config(conn, provider, strategy_module) do
+      base_path = Config.UeberAuth.get_base_path()
+      request_path = "#{base_path}/#{provider}"
+      callback_path = "#{request_path}/callback"
+
+      options =
+        provider
+        |> String.to_existing_atom()
+        |> OAuthConfig.strategy_options()
+        |> Keyword.merge(
+          request_path: request_path,
+          callback_path: callback_path,
+          callback_url: EnsureOAuthScheme.callback_url(conn, mounted_path(conn, callback_path))
+        )
+
+      {strategy_module, options}
+    end
+
+    # As Ueberauth does for the callback path: below the router's mount point.
+    defp mounted_path(conn, path), do: Path.join(["/" | conn.script_name] ++ [path])
 
     defp validate_provider(provider) do
       case Map.get(@provider_strategies, provider) do
@@ -224,18 +249,13 @@ if Code.ensure_loaded?(Ueberauth) do
           |> redirect(to: Routes.path("/users/log-in"))
 
         strategy_module ->
-          # Build provider config for dynamic Ueberauth call
-          base_path = Config.UeberAuth.get_base_path()
-
-          provider_config =
-            {strategy_module,
-             [
-               request_path: "#{base_path}/#{provider}",
-               callback_path: "#{base_path}/#{provider}/callback"
-             ]}
-
           # Dynamic Ueberauth callback - processes OAuth response
-          conn = Ueberauth.run_callback(conn, provider, provider_config)
+          conn =
+            Ueberauth.run_callback(
+              conn,
+              provider,
+              provider_config(conn, provider, strategy_module)
+            )
 
           # Handle the result based on assigns set by Ueberauth
           handle_callback_result(conn)
@@ -329,6 +349,26 @@ if Code.ensure_loaded?(Ueberauth) do
             :error,
             gettext(
               "An account already exists for that email address. Sign in with your password first, then connect this provider from your account settings."
+            )
+          )
+          |> redirect(to: Routes.path("/users/log-in"))
+
+        {:error, :provider_email_missing} ->
+          # The provider gave no address to find or create an account by.
+          # ueberauth_github 0.9 and ueberauth_google 0.14 report only an
+          # address the provider verified, so this is also what an unverified
+          # GitHub address looks like. Retrying will not help, so say what will.
+          Logger.info(
+            "PhoenixKit: OAuth sign-in refused via #{auth.provider} — " <>
+              "the provider shared no verified email address"
+          )
+
+          conn
+          |> put_flash(
+            :error,
+            gettext(
+              "%{provider} did not share a verified email address for your account. Verify your email address with %{provider}, or use a different sign-in method.",
+              provider: format_provider_name(auth.provider)
             )
           )
           |> redirect(to: Routes.path("/users/log-in"))
@@ -486,8 +526,8 @@ else
 
     To enable OAuth authentication, add the following dependencies to your mix.exs:
 
-        {:ueberauth, "~> 0.10"},
-        {:ueberauth_google, "~> 0.12"}   # For Google Sign-In
+        {:ueberauth, "~> 0.12"},
+        {:ueberauth_google, "~> 0.14"}   # For Google Sign-In
 
     Then configure the providers in your config.exs as described in the PhoenixKit documentation.
     """

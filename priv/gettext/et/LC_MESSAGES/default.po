@@ -2732,7 +2732,7 @@ msgstr "Vanus"
 msgid "Anyone can register"
 msgstr "Kõik saavad registreeruda"
 
-#: lib/phoenix_kit/users/oauth_config.ex:293
+#: lib/phoenix_kit/users/oauth_config.ex:301
 #: lib/phoenix_kit_web/components/core/oauth_provider.ex:164
 #: lib/phoenix_kit_web/live/settings/authorization.html.heex:642
 #: lib/phoenix_kit_web/live/settings/authorization.html.heex:707
@@ -2740,7 +2740,7 @@ msgstr "Kõik saavad registreeruda"
 msgid "App ID"
 msgstr "Rakenduse ID"
 
-#: lib/phoenix_kit/users/oauth_config.ex:294
+#: lib/phoenix_kit/users/oauth_config.ex:302
 #: lib/phoenix_kit_web/components/core/oauth_provider.ex:172
 #: lib/phoenix_kit_web/live/settings/authorization.html.heex:652
 #: lib/phoenix_kit_web/live/settings/authorization.html.heex:708
@@ -2833,8 +2833,8 @@ msgid "Click"
 msgstr "Klõpsa"
 
 #: lib/phoenix_kit/integrations/providers.ex:383
-#: lib/phoenix_kit/users/oauth_config.ex:274
-#: lib/phoenix_kit/users/oauth_config.ex:280
+#: lib/phoenix_kit/users/oauth_config.ex:282
+#: lib/phoenix_kit/users/oauth_config.ex:288
 #: lib/phoenix_kit_web/components/core/oauth_provider.ex:114
 #: lib/phoenix_kit_web/components/core/oauth_provider.ex:139
 #: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:888
@@ -2847,8 +2847,8 @@ msgstr "Kliendi ID"
 
 #: lib/phoenix_kit/integrations/providers.ex:392
 #: lib/phoenix_kit/integrations/providers.ex:1930
-#: lib/phoenix_kit/users/oauth_config.ex:275
-#: lib/phoenix_kit/users/oauth_config.ex:281
+#: lib/phoenix_kit/users/oauth_config.ex:283
+#: lib/phoenix_kit/users/oauth_config.ex:289
 #: lib/phoenix_kit_web/components/core/oauth_provider.ex:122
 #: lib/phoenix_kit_web/components/core/oauth_provider.ex:147
 #: lib/phoenix_kit_web/live/settings/authorization.html.heex:475
@@ -12378,7 +12378,7 @@ msgstr "Praegust krüpteerimise olekut ei õnnestunud sellel haldusleheküljel k
 msgid "A secret is already configured — leave blank to keep the current value"
 msgstr "Saladus on juba seadistatud — jäta tühjaks, et praegust väärtust säilitada."
 
-#: lib/phoenix_kit_web/users/oauth.ex:395
+#: lib/phoenix_kit_web/users/oauth.ex:435
 #: lib/phoenix_kit_web/users/session.ex:490
 #, elixir-autogen, elixir-format
 msgid "Account added."
@@ -12394,34 +12394,34 @@ msgstr "Konto loodud edukalt!"
 msgid "Account removed."
 msgstr "Konto eemaldatud."
 
-#: lib/phoenix_kit_web/users/oauth.ex:286
+#: lib/phoenix_kit_web/users/oauth.ex:306
 #, elixir-autogen, elixir-format
 msgid "Account switching is currently disabled."
 msgstr "Konto vahetamine on hetkel keelatud."
 
-#: lib/phoenix_kit_web/users/oauth.ex:330
+#: lib/phoenix_kit_web/users/oauth.ex:350
 #, elixir-autogen, elixir-format
 msgid "An account already exists for that email address. Sign in with your password first, then connect this provider from your account settings."
 msgstr "Selle e-posti aadressiga konto on juba olemas. Logige esmalt sisse parooliga, seejärel ühendage see teenusepakkuja oma konto seadetest."
 
-#: lib/phoenix_kit_web/users/oauth.ex:358
+#: lib/phoenix_kit_web/users/oauth.ex:398
 #, elixir-autogen, elixir-format
 msgid "Authentication failed. Please try again or use a different sign-in method."
 msgstr "Autentimine ebaõnnestus. Palun proovige uuesti või kasutage mõnda muud sisselogimismeetodit."
 
-#: lib/phoenix_kit_web/users/oauth.ex:385
-#: lib/phoenix_kit_web/users/oauth.ex:468
-#: lib/phoenix_kit_web/users/oauth.ex:474
+#: lib/phoenix_kit_web/users/oauth.ex:425
+#: lib/phoenix_kit_web/users/oauth.ex:508
+#: lib/phoenix_kit_web/users/oauth.ex:514
 #, elixir-autogen, elixir-format
 msgid "Authentication failed. Please try again."
 msgstr "Autentimine ebaõnnestus. Palun proovige uuesti."
 
-#: lib/phoenix_kit_web/users/oauth.ex:313
+#: lib/phoenix_kit_web/users/oauth.ex:333
 #, elixir-autogen, elixir-format
 msgid "Authentication failed: %{errors}"
 msgstr "Autentimine ebaõnnestus: %{errors}"
 
-#: lib/phoenix_kit_web/users/oauth.ex:471
+#: lib/phoenix_kit_web/users/oauth.ex:511
 #, elixir-autogen, elixir-format
 msgid "Authentication failed: %{message}"
 msgstr "Autentimine ebaõnnestus: %{message}"
@@ -12548,7 +12548,7 @@ msgstr "Magic Linki registreerimine on hetkel keelatud."
 msgid "Magic link sign-in is currently disabled."
 msgstr "Magic Linkiga sisselogimine on hetkel keelatud."
 
-#: lib/phoenix_kit_web/users/oauth.ex:400
+#: lib/phoenix_kit_web/users/oauth.ex:440
 #: lib/phoenix_kit_web/users/session.ex:494
 #, elixir-autogen, elixir-format
 msgid "Maximum number of accounts reached."
@@ -12564,17 +12564,17 @@ msgstr "Mitme konto vahel lülitumine ei ole saadaval."
 msgid "Not every S3-compatible provider needs one — leave blank if the endpoint doesn't require it."
 msgstr "Mitte iga S3-ühilduv teenusepakkuja ei vaja seda — jäta tühjaks, kui lõpp-punkt seda ei nõua."
 
-#: lib/phoenix_kit_web/users/oauth.ex:132
+#: lib/phoenix_kit_web/users/oauth.ex:134
 #, elixir-autogen, elixir-format
 msgid "OAuth authentication is currently disabled. Please contact your administrator to enable it."
 msgstr "OAuth autentimine on hetkel keelatud. Palun võtke ühendust administraatoriga selle lubamiseks."
 
-#: lib/phoenix_kit_web/users/oauth.ex:107
+#: lib/phoenix_kit_web/users/oauth.ex:109
 #, elixir-autogen, elixir-format
 msgid "OAuth provider '%{provider}' is currently disabled."
 msgstr "OAuth teenusepakkuja '%{provider}' on hetkel keelatud."
 
-#: lib/phoenix_kit_web/users/oauth.ex:119
+#: lib/phoenix_kit_web/users/oauth.ex:121
 #, elixir-autogen, elixir-format
 msgid "OAuth provider '%{provider}' is not configured. Please contact your administrator."
 msgstr "OAuth teenusepakkuja '%{provider}' ei ole seadistatud. Palun võtke ühendust administraatoriga."
@@ -12657,18 +12657,18 @@ msgstr "Salvestusteenus on hõivatud — proovige hetke pärast uuesti"
 msgid "Successfully logged in with magic link!"
 msgstr "Sisselogimine Magic Linkiga õnnestus!"
 
-#: lib/phoenix_kit_web/users/oauth.ex:291
+#: lib/phoenix_kit_web/users/oauth.ex:311
 #, elixir-autogen, elixir-format
 msgid "Successfully signed in with %{provider}!"
 msgstr "Sisselogimine teenusepakkujaga '%{provider}' õnnestus!"
 
-#: lib/phoenix_kit_web/users/oauth.ex:405
+#: lib/phoenix_kit_web/users/oauth.ex:445
 #: lib/phoenix_kit_web/users/session.ex:499
 #, elixir-autogen, elixir-format
 msgid "That account is already in your session."
 msgstr "See konto on juba teie sessioonis."
 
-#: lib/phoenix_kit_web/users/oauth.ex:410
+#: lib/phoenix_kit_web/users/oauth.ex:450
 #, elixir-autogen, elixir-format
 msgid "That account is inactive."
 msgstr "See konto on mitteaktiivne."
@@ -12688,8 +12688,8 @@ msgstr "Liiga palju katseid"
 msgid "Too many login attempts. Please try again later."
 msgstr "Liiga palju sisselogimiskatseid. Palun proovige hiljem uuesti."
 
-#: lib/phoenix_kit_web/users/oauth.ex:97
-#: lib/phoenix_kit_web/users/oauth.ex:223
+#: lib/phoenix_kit_web/users/oauth.ex:99
+#: lib/phoenix_kit_web/users/oauth.ex:248
 #, elixir-autogen, elixir-format
 msgid "Unknown OAuth provider: %{provider}"
 msgstr "Tundmatu OAuth teenusepakkuja: %{provider}"
@@ -14527,42 +14527,42 @@ msgstr "Praegune parool"
 msgid "We ask for your password again as a safety check before moving your account to a new email address."
 msgstr "Küsime uuesti teie parooli turvakontrollina, enne kui viime teie konto uuele e-posti aadressile."
 
-#: lib/phoenix_kit/users/oauth_config.ex:471
+#: lib/phoenix_kit/users/oauth_config.ex:479
 #, elixir-autogen, elixir-format
 msgid "%{provider} OAuth credentials are properly formatted. Initiate OAuth flow to test actual connection."
 msgstr "%{provider} OAuthi mandaadid on õiges vormingus. Tegeliku ühenduse testimiseks käivitage OAuthi voog."
 
-#: lib/phoenix_kit/users/oauth_config.ex:348
+#: lib/phoenix_kit/users/oauth_config.ex:356
 #, elixir-autogen, elixir-format
 msgid "%{provider} secret cannot be only whitespace"
 msgstr "%{provider} saladus ei tohi koosneda ainult tühikutest"
 
-#: lib/phoenix_kit/users/oauth_config.ex:354
+#: lib/phoenix_kit/users/oauth_config.ex:362
 #, elixir-autogen, elixir-format
 msgid "%{provider} secret looks too short to be real (%{length} characters, expected at least %{min}) — double-check you copied the whole value"
 msgstr "%{provider} saladus tundub päris saladuse jaoks liiga lühike (%{length} märki, oodati vähemalt %{min}) — kontrollige, et kopeerisite kogu väärtuse"
 
-#: lib/phoenix_kit/users/oauth_config.ex:550
+#: lib/phoenix_kit/users/oauth_config.ex:558
 #, elixir-autogen, elixir-format
 msgid "Could not reach Google to verify these credentials — check network connectivity and try again"
 msgstr "Nende mandaatide kontrollimiseks ei õnnestunud Google'iga ühendust saada — kontrollige võrguühendust ja proovige uuesti"
 
-#: lib/phoenix_kit/users/oauth_config.ex:585
+#: lib/phoenix_kit/users/oauth_config.ex:593
 #, elixir-autogen, elixir-format
 msgid "Google accepted these credentials. (The test authorization code was rejected, as expected — a full sign-in still requires the real OAuth flow.)"
 msgstr "Google aktsepteeris need mandaadid. (Testimise autoriseerimiskood lükati ootuspäraselt tagasi — täielikuks sisselogimiseks on endiselt vaja päris OAuthi voogu.)"
 
-#: lib/phoenix_kit/users/oauth_config.ex:592
+#: lib/phoenix_kit/users/oauth_config.ex:600
 #, elixir-autogen, elixir-format
 msgid "Google gave an inconclusive response (status %{status}) while checking these credentials — try again in a moment"
 msgstr "Google andis nende mandaatide kontrollimisel ebamäärase vastuse (olek %{status}) — proovige hetke pärast uuesti"
 
-#: lib/phoenix_kit/users/oauth_config.ex:578
+#: lib/phoenix_kit/users/oauth_config.ex:586
 #, elixir-autogen, elixir-format
 msgid "Google rejected these credentials (invalid_client) — the Client ID and Client Secret do not match a registered Google OAuth app"
 msgstr "Google lükkas need mandaadid tagasi (invalid_client) — kliendi ID ja kliendi saladus ei vasta ühelegi registreeritud Google'i OAuthi rakendusele"
 
-#: lib/phoenix_kit/users/oauth_config.ex:298
+#: lib/phoenix_kit/users/oauth_config.ex:306
 #, elixir-autogen, elixir-format
 msgid "Missing %{provider} OAuth credentials: %{fields}"
 msgstr "Puuduvad %{provider} OAuthi mandaadid: %{fields}"
@@ -16444,7 +16444,7 @@ msgstr "jätk"
 msgid "Failed to remove file"
 msgstr "Faili eemaldamine ebaõnnestus"
 
-#: lib/phoenix_kit_web/users/oauth.ex:348
+#: lib/phoenix_kit_web/users/oauth.ex:388
 #, elixir-autogen, elixir-format
 msgid "Registration is currently disabled. Contact an administrator for access."
 msgstr "Registreerimine on hetkel keelatud. Juurdepääsu saamiseks pöördu administraatori poole."
@@ -22185,7 +22185,7 @@ msgstr "Liiga palju organisatsiooni vahetusi. Palun proovi hiljem uuesti."
 msgid "You are back in your own account."
 msgstr "Oled tagasi oma kontol."
 
-#: lib/phoenix_kit_web/users/oauth.ex:72
+#: lib/phoenix_kit_web/users/oauth.ex:74
 #: lib/phoenix_kit_web/users/session.ex:506
 #, elixir-autogen, elixir-format
 msgid "Return to your own account before adding another account."
@@ -31302,3 +31302,8 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "table"
 msgstr ""
+
+#: lib/phoenix_kit_web/users/oauth.ex:369
+#, elixir-autogen, elixir-format
+msgid "%{provider} did not share a verified email address for your account. Verify your email address with %{provider}, or use a different sign-in method."
+msgstr "%{provider} ei edastanud Teie konto kinnitatud e-posti aadressi. Kinnitage oma e-posti aadress teenuses %{provider} või kasutage mõnda muud sisselogimismeetodit."

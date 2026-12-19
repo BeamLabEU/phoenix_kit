@@ -344,9 +344,9 @@ trust the network's CIDR block instead. Trusting a whole Docker network makes
 every container on it a trusted header source, so prefer a network that holds
 only the proxy and the app.
 
-`:trusted_proxies` decides the client address only. `X-Forwarded-Proto` (the
-scheme used for URLs such as the API `base_url`) is still believed from any
-loopback or private peer.
+The same peers are believed for `X-Forwarded-Proto` (the scheme of URLs such as
+the API `base_url` and the OAuth callback) and for `X-Forwarded-Host` (the host
+of the OAuth callback, when the proxy replaces `Host`).
 
 - **Not set (default, unchanged).** Any loopback or private peer is treated as a
   proxy. The first request that relies on this logs one warning per VM.

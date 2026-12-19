@@ -1,41 +1,58 @@
 defmodule PhoenixKitWeb.Plugs.EnsureOAuthScheme do
   @moduledoc """
-  Ensures correct HTTPS scheme for OAuth callback URL generation behind reverse proxies.
+  Works out the public origin (scheme, host, port) of an OAuth request, so that
+  the callback URL sent to the provider as `redirect_uri` is the address the
+  browser really used, also behind a reverse proxy.
 
-  This plug checks (in order):
-  1. `X-Forwarded-Proto` header (nginx/apache standard), believed only from a
-     trusted proxy (`PhoenixKit.Utils.IpAddress.trusted_proxy?/1`, which
-     follows `config :phoenix_kit, :trusted_proxies`); from any other peer
-     the header is ignored
-  2. Explicit `:phoenix_kit, :oauth_base_url` config (an empty string counts
-     as unset)
-  3. Endpoint URL configuration (`url: [scheme:, host:, port:]`)
+  The plug writes the origin into `conn.scheme`, `conn.host` and `conn.port`;
+  `callback_url/2` builds the callback URL from them. The OAuth controller
+  hands that URL to Ueberauth as the `:callback_url` provider option, so
+  Ueberauth does not read the request headers itself. That matters because
+  Ueberauth 0.12 no longer reads `X-Forwarded-Host` (0.11 read it from any
+  client), and both versions prefer the raw `Host` header to `conn.host`.
 
-  Step 3 fills in what the endpoint does not state, so that a production
-  install keeps working without any OAuth setting:
+  ## An explicit `oauth_base_url` decides everything
 
-  * scheme — the endpoint's `:scheme` if given, else `https` when its `:port`
-    is 443, else the request's own scheme when BOTH the endpoint's host and the
-    request's host are loopback (a local dev server stays `http`), else
-    `https`. Providers accept an `http` redirect URI only for localhost, so
-    `https` is the safe default for any other host; a leftover
-    `url: [host: "localhost"]` in a production endpoint does not make a request
-    for another host `http`.
-  * host — the endpoint's `:host`, else the request's host.
-  * port — the endpoint's `:port`; else 443 when the scheme is `https`, else
-    the request's port.
+      config :phoenix_kit, oauth_base_url: "https://example.com"
 
-  What this changes in practice: the scheme and the port of the callback URL.
-  The host of the callback is still taken by Ueberauth from the request
-  (`X-Forwarded-Host` or `Host`), not from the endpoint `url:`, so the host
-  the endpoint names does not replace the one the request arrived with.
-  Compared with always forcing `https` on 443:
+  Scheme, host and port all come from it and no header is consulted. Use it
+  when the proxy rewrites `Host` and sends no usable `X-Forwarded-Host`, or
+  when the callback must always be on one host. An empty string counts as
+  unset. Sign-in has to start on that host too: the state cookie is set for
+  the host the browser is on.
 
-  * a plain-http dev server on a loopback host keeps `http` and its own port;
-  * an endpoint `url: [host: ..., port: 4000]` without a `:scheme` now yields
-    `https` on 4000 (it was `https` on 443);
-  * a deployment with no endpoint `url:` on a non-loopback host still gets
-    `https` on 443, as before.
+  ## Otherwise the origin follows the request
+
+  Host (and an explicit port):
+
+  1. `X-Forwarded-Host` from a trusted proxy
+     (`PhoenixKit.Utils.IpAddress.trusted_proxy?/1`, which follows
+     `config :phoenix_kit, :trusted_proxies`). When the header lists several
+     hosts the last one counts, the one the trusted proxy added. From any
+     other peer the header is ignored.
+  2. The `Host` header.
+  3. `conn.host`.
+
+  A value that is not a plain `host[:port]` is skipped. The host the endpoint
+  `url:` names is never used as the callback host: a leftover
+  `url: [host: "localhost"]` or an unset `PHX_HOST` must not send the provider
+  somewhere else than the site the visitor is on.
+
+  Scheme and port:
+
+  1. `X-Forwarded-Proto` from a trusted proxy: `https` means `https` on 443.
+  2. The endpoint's `url: [scheme:, port:]`, filled in where it says nothing:
+     * scheme: the endpoint's `:scheme` if given, else `https` when its `:port`
+       is 443, else the request's own scheme when BOTH the endpoint's host and
+       the request's host are loopback (a local dev server stays `http`), else
+       `https`. Providers accept an `http` redirect URI only for localhost, so
+       `https` is the safe default for any other host.
+     * port: the endpoint's `:port`; else 443 when the scheme is `https`, else
+       the request's port.
+
+  A port written in the request's own host (`Host: example.com:8443`) wins
+  over the port worked out this way, as it always did; port 80 there means
+  "the default port of the scheme".
 
   A deployment that serves plain `http` on a non-loopback host, or terminates
   TLS on a port other than 443 behind a proxy that is not trusted, must say so
@@ -43,15 +60,7 @@ defmodule PhoenixKitWeb.Plugs.EnsureOAuthScheme do
 
   ## Usage
 
-  Automatically included in OAuth controller. No manual setup required.
-
-  ## Configuration (Optional)
-
-  For edge cases where headers aren't available:
-
-      config :phoenix_kit,
-        oauth_base_url: "https://example.com"
-
+  Automatically included in the OAuth controller. No manual setup required.
   """
 
   import Plug.Conn
@@ -61,18 +70,86 @@ defmodule PhoenixKitWeb.Plugs.EnsureOAuthScheme do
   def init(opts), do: opts
 
   def call(conn, _opts) do
-    cond do
-      # 1. Check X-Forwarded-Proto header (standard for nginx/apache)
-      forwarded_proto = get_forwarded_proto(conn) ->
-        apply_scheme(conn, forwarded_proto)
+    {scheme, host, port} = origin(conn)
+    %{conn | scheme: scheme, host: host, port: port}
+  end
 
-      # 2. Check explicit oauth_base_url config
-      base_url = non_empty(PhoenixKit.Config.get_string(:oauth_base_url, "")) ->
-        apply_base_url(conn, base_url)
+  @doc """
+  The absolute URL of `path` on the origin this plug resolved, for a `conn`
+  that went through it. `path` is the full request path of the callback
+  (script name and URL prefix included).
 
-      # 3. Check endpoint URL config
-      true ->
-        apply_endpoint_config(conn)
+      iex> conn = %Plug.Conn{scheme: :https, host: "example.com", port: 443}
+      iex> PhoenixKitWeb.Plugs.EnsureOAuthScheme.callback_url(conn, "/users/auth/google/callback")
+      "https://example.com/users/auth/google/callback"
+  """
+  @spec callback_url(Plug.Conn.t(), String.t()) :: String.t()
+  def callback_url(%Plug.Conn{} = conn, path) when is_binary(path) do
+    scheme = to_string(conn.scheme)
+    port = if conn.port == URI.default_port(scheme), do: "", else: ":#{conn.port}"
+
+    "#{scheme}://#{url_host(conn.host)}#{port}#{path}"
+  end
+
+  # An IPv6 address goes back into the brackets `request_authority/1` took off.
+  defp url_host(host), do: if(String.contains?(host, ":"), do: "[#{host}]", else: host)
+
+  defp origin(conn) do
+    {host, explicit_port} = request_authority(conn)
+
+    case non_empty(PhoenixKit.Config.get_string(:oauth_base_url, "")) do
+      nil ->
+        {scheme, port} = scheme_and_port(conn, host)
+        {scheme, host, explicit_port(explicit_port) || port}
+
+      base_url ->
+        uri = URI.parse(base_url)
+        {parse_scheme(uri.scheme), uri.host || host, uri.port || default_port(uri.scheme)}
+    end
+  end
+
+  # The host the browser asked for, with the port only when the request names
+  # one. A forwarded host is the proxy's word for it and is believed from a
+  # trusted proxy alone.
+  defp request_authority(conn) do
+    [forwarded_host(conn), List.first(get_req_header(conn, "host"))]
+    |> Enum.find_value({conn.host, nil}, &parse_authority/1)
+  end
+
+  defp forwarded_host(conn) do
+    with [_ | _] = values <- get_req_header(conn, "x-forwarded-host"),
+         true <- IpAddress.trusted_proxy?(conn.remote_ip) do
+      values |> Enum.flat_map(&String.split(&1, ",")) |> List.last() |> String.trim()
+    else
+      _ -> nil
+    end
+  end
+
+  # Header values are the client's to write, so anything but a plain
+  # `host[:port]` falls through to the next candidate.
+  defp parse_authority(authority) when is_binary(authority) and authority != "" do
+    case URI.new("//" <> authority) do
+      {:ok, %URI{host: host, port: port, userinfo: nil, path: nil, query: nil, fragment: nil}}
+      when is_binary(host) and host != "" and (is_nil(port) or port in 1..65_535) ->
+        {host, port}
+
+      _ ->
+        nil
+    end
+  end
+
+  defp parse_authority(_authority), do: nil
+
+  # `Host: example.com:80` behind a TLS proxy is the proxy's own upstream port,
+  # not a port the browser used.
+  defp explicit_port(80), do: nil
+  defp explicit_port(port), do: port
+
+  defp scheme_and_port(conn, host) do
+    case get_forwarded_proto(conn) do
+      "https" -> {:https, 443}
+      "http" -> {conn.scheme, conn.port}
+      nil -> endpoint_scheme_and_port(conn, endpoint_url_config(conn), host)
     end
   end
 
@@ -89,29 +166,7 @@ defmodule PhoenixKitWeb.Plugs.EnsureOAuthScheme do
   defp non_empty(""), do: nil
   defp non_empty(value), do: value
 
-  defp apply_scheme(conn, "https"), do: %{conn | scheme: :https, port: 443}
-  defp apply_scheme(conn, _), do: conn
-
-  defp apply_base_url(conn, base_url) when is_binary(base_url) do
-    uri = URI.parse(base_url)
-
-    %{
-      conn
-      | scheme: parse_scheme(uri.scheme),
-        host: uri.host || conn.host,
-        port: uri.port || default_port(uri.scheme)
-    }
-  end
-
-  defp apply_endpoint_config(conn) do
-    url_config = endpoint_url_config(conn)
-    host = url_config[:host] || conn.host
-    {scheme, port} = scheme_and_port(conn, url_config, host)
-
-    %{conn | scheme: scheme, host: host, port: port}
-  end
-
-  defp scheme_and_port(conn, url_config, host) do
+  defp endpoint_scheme_and_port(conn, url_config, host) do
     port = url_port(url_config[:port])
 
     cond do
@@ -124,13 +179,18 @@ defmodule PhoenixKitWeb.Plugs.EnsureOAuthScheme do
       port == 443 ->
         {:https, 443}
 
-      loopback?(host) and loopback?(conn.host) ->
+      local_dev?(url_config[:host], host) ->
         {conn.scheme, port || conn.port}
 
       true ->
         {:https, port || 443}
     end
   end
+
+  # A dev server: the request is for a loopback host and the endpoint names
+  # one too, or names none.
+  defp local_dev?(nil, host), do: loopback?(host)
+  defp local_dev?(endpoint_host, host), do: loopback?(endpoint_host) and loopback?(host)
 
   # Phoenix accepts the endpoint `url: [port: ...]` as an integer, a numeric string or
   # `{:system, env_var}`; `conn.port` must stay an integer and `443` must match as one.

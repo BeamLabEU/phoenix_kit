@@ -54,7 +54,8 @@ defmodule PhoenixKit.Utils.IpAddress do
   `client_address_from_socket/1` (LiveView), and through `trusted_proxy?/1`
   to the other readers of a forwarded header: `X-Forwarded-Proto` in
   `PhoenixKit.API.RequestContext` and `PhoenixKitWeb.Plugs.EnsureOAuthScheme`,
-  and the proxy rebind of `PhoenixKit.Utils.SessionFingerprint`.
+  `X-Forwarded-Host` in `PhoenixKitWeb.Plugs.EnsureOAuthScheme`, and the proxy
+  rebind of `PhoenixKit.Utils.SessionFingerprint`.
 
   ## Examples
 

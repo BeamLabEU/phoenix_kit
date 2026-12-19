@@ -12,7 +12,9 @@ defmodule PhoenixKit.Integration.Users.OAuthEmailVerificationTest do
   alias PhoenixKit.Users.Auth
   alias PhoenixKit.Users.Auth.UserToken
   alias PhoenixKit.Users.OAuth
+  alias PhoenixKit.Users.OAuthConfig
   alias PhoenixKit.Users.OAuthProvider
+  alias Ueberauth.Strategy.Google
 
   defp unique_email, do: "oauth_#{System.unique_integer([:positive])}@example.com"
 
@@ -266,6 +268,111 @@ defmodule PhoenixKit.Integration.Users.OAuthEmailVerificationTest do
 
       assert created.email == email
       assert created.registration_ip == "127.0.0.1"
+    end
+  end
+
+  describe "a callback with no email address" do
+    # ueberauth_github 0.9 reports `info.email` as nil unless GitHub marks an
+    # address verified, and ueberauth_google 0.14 does the same without
+    # `allow_unverified_email` (which `OAuthConfig.strategy_options/1` sets).
+    defp auth_without_email(provider, uid) do
+      %Ueberauth.Auth{
+        provider: provider,
+        uid: uid,
+        info: %Ueberauth.Auth.Info{email: nil, first_name: "Test", last_name: "User"},
+        credentials: %Ueberauth.Auth.Credentials{token: "at"},
+        extra: %Ueberauth.Auth.Extra{raw_info: %{token: "tok", user: %{"login" => "someone"}}}
+      }
+    end
+
+    test "creates no account and says why" do
+      users_before = Repo.aggregate(Auth.User, :count)
+      uid = "uid_#{System.unique_integer([:positive])}"
+
+      for email <- [nil, ""] do
+        auth = auth_without_email(:github, uid)
+        auth = %{auth | info: %{auth.info | email: email}}
+
+        assert {:error, :provider_email_missing} = OAuth.handle_oauth_callback(auth)
+      end
+
+      assert Repo.aggregate(Auth.User, :count) == users_before
+      refute Repo.get_by(OAuthProvider, provider: "github", provider_uid: uid)
+    end
+
+    test "still signs in through an existing link and keeps the address the link has" do
+      email = unique_email()
+      user = local_user(email)
+      uid = "uid_#{System.unique_integer([:positive])}"
+
+      {:ok, link} =
+        %OAuthProvider{}
+        |> OAuthProvider.changeset(%{
+          user_uuid: user.uuid,
+          provider: "github",
+          provider_uid: uid,
+          provider_email: email,
+          access_token: "old"
+        })
+        |> Repo.insert()
+
+      assert {:ok, signed_in} = OAuth.handle_oauth_callback(auth_without_email(:github, uid))
+      assert signed_in.uuid == user.uuid
+
+      relinked = Repo.get!(OAuthProvider, link.uuid)
+      assert relinked.provider_email == email
+      assert relinked.access_token == "at"
+    end
+
+    test "a later address replaces the stored one as before" do
+      email = unique_email()
+      user = local_user(email)
+      uid = "uid_#{System.unique_integer([:positive])}"
+
+      {:ok, link} =
+        %OAuthProvider{}
+        |> OAuthProvider.changeset(%{
+          user_uuid: user.uuid,
+          provider: "github",
+          provider_uid: uid,
+          provider_email: email
+        })
+        |> Repo.insert()
+
+      new_email = unique_email()
+      auth = auth_without_email(:github, uid)
+      auth = %{auth | info: %{auth.info | email: new_email}}
+
+      assert {:ok, _user} = OAuth.handle_oauth_callback(auth)
+      assert Repo.get!(OAuthProvider, link.uuid).provider_email == new_email
+    end
+  end
+
+  describe "the options a provider is run with" do
+    test "Google's address is asked for even when Google has not verified it" do
+      # PhoenixKit reads `email_verified` itself: an unverified address opens a
+      # new, unconfirmed account and is refused for an existing one. Without
+      # the option ueberauth_google 0.14 withholds the address and both end in
+      # `:provider_email_missing`.
+      assert OAuthConfig.strategy_options(:google)[:allow_unverified_email] == true
+    end
+
+    test "the strategy really hands an unverified Google address over with it" do
+      conn =
+        Plug.Test.conn(:get, "/")
+        |> Plug.Conn.put_private(:ueberauth_request_options, %{
+          options: OAuthConfig.strategy_options(:google)
+        })
+        |> Plug.Conn.put_private(:google_user, %{
+          "sub" => "1",
+          "email" => "new@example.com",
+          "email_verified" => false
+        })
+
+      assert Google.info(conn).email == "new@example.com"
+
+      withheld = Plug.Conn.put_private(conn, :ueberauth_request_options, %{options: []})
+      refute Google.info(withheld).email
     end
   end
 

@@ -109,47 +109,55 @@ defmodule PhoenixKit.Users.OAuthConfig do
     end
   end
 
+  @doc """
+  The Ueberauth strategy options PhoenixKit runs a sign-in provider with.
+
+  One list for both places that need it: the provider table written to
+  `config :ueberauth, Ueberauth` and the dynamic `Ueberauth.run_request/4` /
+  `run_callback/4` calls of the OAuth controller, which take their options
+  from the call alone and never read that table.
+
+  ## Examples
+
+      iex> PhoenixKit.Users.OAuthConfig.strategy_options(:github)
+      [default_scope: "user:email"]
+
+      iex> PhoenixKit.Users.OAuthConfig.strategy_options(:facebook)
+      []
+  """
+  @spec strategy_options(atom()) :: keyword()
+  # ueberauth_google 0.14 reports `info.email` as nil unless Google says the
+  # address is verified. PhoenixKit judges that itself, from `email_verified`
+  # in the raw payload (`PhoenixKit.Users.OAuth`): an unverified address may
+  # still open a NEW account, which then gets the confirmation mail, and is
+  # refused for an existing one with a message that says why. With the address
+  # withheld neither can happen, and switching `oauth_require_verified_email`
+  # off would change nothing. Earlier versions ignore the option.
+  def strategy_options(:google), do: [allow_unverified_email: true]
+
+  # `user:email` is required, not cosmetic. Before ueberauth_github 0.9 the
+  # strategy's default scope was "", and without this scope the token cannot
+  # read GET /user/emails — so the strategy stores the user WITHOUT an "emails"
+  # key and PhoenixKit has no way to learn whether GitHub verified the address
+  # (from 0.9 on the strategy reports no address at all then). Read-only access
+  # to the address list is also the minimum scope that answers the question.
+  def strategy_options(:github), do: [default_scope: "user:email"]
+
+  def strategy_options(_provider), do: []
+
   # Build the list of available providers based on configured credentials
   # Uses direct database reads to avoid cache race conditions
   defp build_provider_list do
-    providers = %{}
-
-    # Add Google if credentials exist (direct DB read)
-    providers =
-      if Settings.has_oauth_credentials_direct?(:google) and
-           Settings.get_boolean_setting("oauth_google_enabled", false) do
-        Map.put(providers, :google, {Ueberauth.Strategy.Google, []})
-      else
-        providers
-      end
-
-    # Add GitHub if credentials exist (direct DB read)
-    providers =
-      if Settings.has_oauth_credentials_direct?(:github) and
-           Settings.get_boolean_setting("oauth_github_enabled", false) do
-        # `user:email` is required, not cosmetic. The strategy's default scope is
-        # "" (deps/ueberauth_github/.../github.ex:76), and without this scope the
-        # token cannot read GET /user/emails — so the strategy stores the user
-        # WITHOUT an "emails" key and PhoenixKit has no way to learn whether
-        # GitHub verified the address. With the verified-email requirement on,
-        # that means every GitHub sign-in to an existing account is refused.
-        # Read-only access to the address list is also the minimum scope that
-        # answers the question.
-        Map.put(providers, :github, {Ueberauth.Strategy.Github, [default_scope: "user:email"]})
-      else
-        providers
-      end
-
-    # Add Facebook if credentials exist (direct DB read)
-    providers =
-      if Settings.has_oauth_credentials_direct?(:facebook) and
-           Settings.get_boolean_setting("oauth_facebook_enabled", false) do
-        Map.put(providers, :facebook, {Ueberauth.Strategy.Facebook, []})
-      else
-        providers
-      end
-
-    providers
+    for {provider, strategy} <- [
+          google: Ueberauth.Strategy.Google,
+          github: Ueberauth.Strategy.Github,
+          facebook: Ueberauth.Strategy.Facebook
+        ],
+        Settings.has_oauth_credentials_direct?(provider),
+        Settings.get_boolean_setting("oauth_#{provider}_enabled", false),
+        into: %{} do
+      {provider, {strategy, strategy_options(provider)}}
+    end
   end
 
   # Configure Google OAuth

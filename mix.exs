@@ -158,10 +158,14 @@ defmodule PhoenixKit.MixProject do
       # Apple Sign-In can come back via a maintained fork later; see
       # CHANGELOG for the removal note.
       {:oauth2, "~> 2.0"},
-      {:ueberauth, "~> 0.10"},
-      {:ueberauth_google, "~> 0.12"},
-      {:ueberauth_github, "~> 0.8"},
-      {:ueberauth_facebook, "~> 0.10"},
+      # Floors, not just what the lock holds: these are the releases whose
+      # behaviour the OAuth controller is written for (the state cookie per
+      # provider, `?scope=` ignored, only verified addresses reported). A host
+      # would otherwise resolve either side of that line.
+      {:ueberauth, "~> 0.12"},
+      {:ueberauth_google, "~> 0.14"},
+      {:ueberauth_github, "~> 0.9"},
+      {:ueberauth_facebook, "~> 0.11"},
 
       # hackney 4.x, clearing 4 unpatched CVEs on the 1.25.0 line (1 HIGH).
       # No override needed anymore (Hex refuses to publish a package

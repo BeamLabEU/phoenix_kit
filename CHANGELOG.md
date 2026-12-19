@@ -26,6 +26,28 @@
 
 ### Changed
 
+- **Sign-in with Google, GitHub and Facebook runs on Ueberauth 0.12.** The requirements are
+  now `ueberauth ~> 0.12`, `ueberauth_google ~> 0.14`, `ueberauth_github ~> 0.9` and
+  `ueberauth_facebook ~> 0.11` (they were `~> 0.10`, `~> 0.12`, `~> 0.8`, `~> 0.10`, so a
+  host that updated its lock already resolved the new releases, which PhoenixKit had not
+  been adapted to). What a host notices:
+  - **A sign-in that was under way during the deploy has to be started again**: Ueberauth
+    0.12 keeps its state in a cookie per provider, under a new name.
+  - **The callback URL sent to the provider is worked out by PhoenixKit**
+    (`PhoenixKitWeb.Plugs.EnsureOAuthScheme`) and no longer by Ueberauth, which stopped
+    reading `X-Forwarded-Host` in 0.12. The host is `X-Forwarded-Host` from a trusted
+    proxy (`config :phoenix_kit, :trusted_proxies`; from anyone else the header is now
+    ignored, where Ueberauth 0.11 believed any client), else the `Host` header. A host
+    application needs neither `Plug.RewriteOn` nor Ueberauth's deprecated
+    `trust_forwarded_headers` for sign-in to work behind a proxy that replaces `Host`
+    (Apache without `ProxyPreserveHost`).
+  - **`config :phoenix_kit, oauth_base_url:` now decides the whole callback address**:
+    scheme, host and port, ahead of every header. Before, its host never applied and a
+    proxy's `X-Forwarded-Proto` overrode it altogether. A host that set it should check
+    that it names the public address; one that never set it is not affected.
+  - A `?scope=` on a sign-in link is ignored (the strategies' new default), so a crafted
+    link can no longer make a visitor grant the site's OAuth app more than it asks for.
+
 - **The permissions matrix keeps its role names in view.** The table on
   `/admin/users/permissions` scrolls in its own area, no taller than the screen, and its
   header row is pinned to the top of it, on a phone too. The group headings ("Full
@@ -54,6 +76,21 @@
 - **Modules page** follows a module switched on or off in another session. The admin
   hook consumed the message before the page's own handler, so the page kept the old
   state until a reload.
+- **GitHub sign-in asks for the `user:email` scope it was configured with.** The scope was
+  written to the Ueberauth provider table, which the sign-in controller's dynamic calls
+  never read, so GitHub was asked for no scope, the address list could not be read, and
+  with `oauth_require_verified_email` on (the default) a first GitHub sign-in to an
+  account that already existed was refused. The options PhoenixKit runs a provider with now come from
+  one place, `PhoenixKit.Users.OAuthConfig.strategy_options/1`.
+- **A provider that shares no verified email address gets a message that says so.**
+  `ueberauth_github` 0.9 reports an address only when GitHub marks it verified; the
+  visitor was told "Authentication failed. Please try again", which could not help. A
+  sign-in through an existing link still works without an address and no longer blanks
+  the address stored on the link. For Google, PhoenixKit passes
+  `allow_unverified_email: true` and keeps judging `email_verified` itself, so an
+  unverified Google address still opens a new, unconfirmed account (with the confirmation
+  mail), is still refused for an existing one, and `oauth_require_verified_email` keeps
+  its meaning.
 
 ## 3.12.0 - 2026-12-12
 

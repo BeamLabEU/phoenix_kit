@@ -2728,7 +2728,7 @@ msgstr "Alter"
 msgid "Anyone can register"
 msgstr "Jeder kann sich registrieren"
 
-#: lib/phoenix_kit/users/oauth_config.ex:293
+#: lib/phoenix_kit/users/oauth_config.ex:301
 #: lib/phoenix_kit_web/components/core/oauth_provider.ex:164
 #: lib/phoenix_kit_web/live/settings/authorization.html.heex:642
 #: lib/phoenix_kit_web/live/settings/authorization.html.heex:707
@@ -2736,7 +2736,7 @@ msgstr "Jeder kann sich registrieren"
 msgid "App ID"
 msgstr "App-ID"
 
-#: lib/phoenix_kit/users/oauth_config.ex:294
+#: lib/phoenix_kit/users/oauth_config.ex:302
 #: lib/phoenix_kit_web/components/core/oauth_provider.ex:172
 #: lib/phoenix_kit_web/live/settings/authorization.html.heex:652
 #: lib/phoenix_kit_web/live/settings/authorization.html.heex:708
@@ -2829,8 +2829,8 @@ msgid "Click"
 msgstr "Klicken"
 
 #: lib/phoenix_kit/integrations/providers.ex:383
-#: lib/phoenix_kit/users/oauth_config.ex:274
-#: lib/phoenix_kit/users/oauth_config.ex:280
+#: lib/phoenix_kit/users/oauth_config.ex:282
+#: lib/phoenix_kit/users/oauth_config.ex:288
 #: lib/phoenix_kit_web/components/core/oauth_provider.ex:114
 #: lib/phoenix_kit_web/components/core/oauth_provider.ex:139
 #: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:888
@@ -2843,8 +2843,8 @@ msgstr "Client-ID"
 
 #: lib/phoenix_kit/integrations/providers.ex:392
 #: lib/phoenix_kit/integrations/providers.ex:1930
-#: lib/phoenix_kit/users/oauth_config.ex:275
-#: lib/phoenix_kit/users/oauth_config.ex:281
+#: lib/phoenix_kit/users/oauth_config.ex:283
+#: lib/phoenix_kit/users/oauth_config.ex:289
 #: lib/phoenix_kit_web/components/core/oauth_provider.ex:122
 #: lib/phoenix_kit_web/components/core/oauth_provider.ex:147
 #: lib/phoenix_kit_web/live/settings/authorization.html.heex:475
@@ -12369,7 +12369,7 @@ msgstr "Der aktuelle Verschlüsselungsstatus konnte auf dieser Admin-Seite nicht
 msgid "A secret is already configured — leave blank to keep the current value"
 msgstr "Ein Secret ist bereits konfiguriert – leer lassen, um den aktuellen Wert beizubehalten"
 
-#: lib/phoenix_kit_web/users/oauth.ex:395
+#: lib/phoenix_kit_web/users/oauth.ex:435
 #: lib/phoenix_kit_web/users/session.ex:490
 #, elixir-autogen, elixir-format
 msgid "Account added."
@@ -12385,34 +12385,34 @@ msgstr "Konto erfolgreich erstellt!"
 msgid "Account removed."
 msgstr "Konto entfernt."
 
-#: lib/phoenix_kit_web/users/oauth.ex:286
+#: lib/phoenix_kit_web/users/oauth.ex:306
 #, elixir-autogen, elixir-format
 msgid "Account switching is currently disabled."
 msgstr "Der Kontowechsel ist derzeit deaktiviert."
 
-#: lib/phoenix_kit_web/users/oauth.ex:330
+#: lib/phoenix_kit_web/users/oauth.ex:350
 #, elixir-autogen, elixir-format
 msgid "An account already exists for that email address. Sign in with your password first, then connect this provider from your account settings."
 msgstr "Für diese E-Mail-Adresse existiert bereits ein Konto. Melden Sie sich zuerst mit Ihrem Passwort an und verbinden Sie diesen Anbieter dann in Ihren Kontoeinstellungen."
 
-#: lib/phoenix_kit_web/users/oauth.ex:358
+#: lib/phoenix_kit_web/users/oauth.ex:398
 #, elixir-autogen, elixir-format
 msgid "Authentication failed. Please try again or use a different sign-in method."
 msgstr "Die Anmeldung ist fehlgeschlagen. Bitte versuchen Sie es erneut oder verwenden Sie eine andere Anmeldemethode."
 
-#: lib/phoenix_kit_web/users/oauth.ex:385
-#: lib/phoenix_kit_web/users/oauth.ex:468
-#: lib/phoenix_kit_web/users/oauth.ex:474
+#: lib/phoenix_kit_web/users/oauth.ex:425
+#: lib/phoenix_kit_web/users/oauth.ex:508
+#: lib/phoenix_kit_web/users/oauth.ex:514
 #, elixir-autogen, elixir-format
 msgid "Authentication failed. Please try again."
 msgstr "Die Anmeldung ist fehlgeschlagen. Bitte versuchen Sie es erneut."
 
-#: lib/phoenix_kit_web/users/oauth.ex:313
+#: lib/phoenix_kit_web/users/oauth.ex:333
 #, elixir-autogen, elixir-format
 msgid "Authentication failed: %{errors}"
 msgstr "Anmeldung fehlgeschlagen: %{errors}"
 
-#: lib/phoenix_kit_web/users/oauth.ex:471
+#: lib/phoenix_kit_web/users/oauth.ex:511
 #, elixir-autogen, elixir-format
 msgid "Authentication failed: %{message}"
 msgstr "Anmeldung fehlgeschlagen: %{message}"
@@ -12539,7 +12539,7 @@ msgstr "Die Registrierung per Magic Link ist derzeit deaktiviert."
 msgid "Magic link sign-in is currently disabled."
 msgstr "Die Anmeldung per Magic Link ist derzeit deaktiviert."
 
-#: lib/phoenix_kit_web/users/oauth.ex:400
+#: lib/phoenix_kit_web/users/oauth.ex:440
 #: lib/phoenix_kit_web/users/session.ex:494
 #, elixir-autogen, elixir-format
 msgid "Maximum number of accounts reached."
@@ -12555,17 +12555,17 @@ msgstr "Der Wechsel zwischen mehreren Konten ist nicht verfügbar."
 msgid "Not every S3-compatible provider needs one — leave blank if the endpoint doesn't require it."
 msgstr "Nicht jeder S3-kompatible Anbieter benötigt eine – leer lassen, wenn der Endpunkt sie nicht verlangt."
 
-#: lib/phoenix_kit_web/users/oauth.ex:132
+#: lib/phoenix_kit_web/users/oauth.ex:134
 #, elixir-autogen, elixir-format
 msgid "OAuth authentication is currently disabled. Please contact your administrator to enable it."
 msgstr "Die OAuth-Anmeldung ist derzeit deaktiviert. Bitte wenden Sie sich an Ihre Administration, um sie zu aktivieren."
 
-#: lib/phoenix_kit_web/users/oauth.ex:107
+#: lib/phoenix_kit_web/users/oauth.ex:109
 #, elixir-autogen, elixir-format
 msgid "OAuth provider '%{provider}' is currently disabled."
 msgstr "Der OAuth-Anbieter „%{provider}“ ist derzeit deaktiviert."
 
-#: lib/phoenix_kit_web/users/oauth.ex:119
+#: lib/phoenix_kit_web/users/oauth.ex:121
 #, elixir-autogen, elixir-format
 msgid "OAuth provider '%{provider}' is not configured. Please contact your administrator."
 msgstr "Der OAuth-Anbieter „%{provider}“ ist nicht konfiguriert. Bitte wenden Sie sich an Ihre Administration."
@@ -12648,18 +12648,18 @@ msgstr "Der Speicherdienst ist ausgelastet – versuchen Sie es gleich noch einm
 msgid "Successfully logged in with magic link!"
 msgstr "Erfolgreich per Magic Link angemeldet!"
 
-#: lib/phoenix_kit_web/users/oauth.ex:291
+#: lib/phoenix_kit_web/users/oauth.ex:311
 #, elixir-autogen, elixir-format
 msgid "Successfully signed in with %{provider}!"
 msgstr "Erfolgreich mit %{provider} angemeldet!"
 
-#: lib/phoenix_kit_web/users/oauth.ex:405
+#: lib/phoenix_kit_web/users/oauth.ex:445
 #: lib/phoenix_kit_web/users/session.ex:499
 #, elixir-autogen, elixir-format
 msgid "That account is already in your session."
 msgstr "Dieses Konto ist bereits in Ihrer Sitzung."
 
-#: lib/phoenix_kit_web/users/oauth.ex:410
+#: lib/phoenix_kit_web/users/oauth.ex:450
 #, elixir-autogen, elixir-format
 msgid "That account is inactive."
 msgstr "Dieses Konto ist inaktiv."
@@ -12679,8 +12679,8 @@ msgstr "Zu viele Versuche"
 msgid "Too many login attempts. Please try again later."
 msgstr "Zu viele Anmeldeversuche. Bitte versuchen Sie es später erneut."
 
-#: lib/phoenix_kit_web/users/oauth.ex:97
-#: lib/phoenix_kit_web/users/oauth.ex:223
+#: lib/phoenix_kit_web/users/oauth.ex:99
+#: lib/phoenix_kit_web/users/oauth.ex:248
 #, elixir-autogen, elixir-format
 msgid "Unknown OAuth provider: %{provider}"
 msgstr "Unbekannter OAuth-Anbieter: %{provider}"
@@ -14518,42 +14518,42 @@ msgstr "Aktuelles Passwort"
 msgid "We ask for your password again as a safety check before moving your account to a new email address."
 msgstr "Wir bitten Sie erneut um Ihr Passwort, um sicherzustellen, dass wirklich Sie Ihr Konto auf eine neue E-Mail-Adresse umstellen."
 
-#: lib/phoenix_kit/users/oauth_config.ex:471
+#: lib/phoenix_kit/users/oauth_config.ex:479
 #, elixir-autogen, elixir-format
 msgid "%{provider} OAuth credentials are properly formatted. Initiate OAuth flow to test actual connection."
 msgstr "%{provider}-OAuth-Anmeldedaten sind korrekt formatiert. Starten Sie den OAuth-Ablauf, um die tatsächliche Verbindung zu testen."
 
-#: lib/phoenix_kit/users/oauth_config.ex:348
+#: lib/phoenix_kit/users/oauth_config.ex:356
 #, elixir-autogen, elixir-format
 msgid "%{provider} secret cannot be only whitespace"
 msgstr "Das %{provider}-Secret darf nicht nur aus Leerzeichen bestehen"
 
-#: lib/phoenix_kit/users/oauth_config.ex:354
+#: lib/phoenix_kit/users/oauth_config.ex:362
 #, elixir-autogen, elixir-format
 msgid "%{provider} secret looks too short to be real (%{length} characters, expected at least %{min}) — double-check you copied the whole value"
 msgstr "Das %{provider}-Secret wirkt zu kurz, um echt zu sein (%{length} Zeichen, erwartet mindestens %{min}) — prüfen Sie, ob Sie den gesamten Wert kopiert haben"
 
-#: lib/phoenix_kit/users/oauth_config.ex:550
+#: lib/phoenix_kit/users/oauth_config.ex:558
 #, elixir-autogen, elixir-format
 msgid "Could not reach Google to verify these credentials — check network connectivity and try again"
 msgstr "Google konnte zur Überprüfung dieser Anmeldedaten nicht erreicht werden — prüfen Sie die Netzwerkverbindung und versuchen Sie es erneut"
 
-#: lib/phoenix_kit/users/oauth_config.ex:585
+#: lib/phoenix_kit/users/oauth_config.ex:593
 #, elixir-autogen, elixir-format
 msgid "Google accepted these credentials. (The test authorization code was rejected, as expected — a full sign-in still requires the real OAuth flow.)"
 msgstr "Google hat diese Anmeldedaten akzeptiert. (Der Test-Autorisierungscode wurde wie erwartet abgelehnt — für eine vollständige Anmeldung ist weiterhin der echte OAuth-Ablauf erforderlich.)"
 
-#: lib/phoenix_kit/users/oauth_config.ex:592
+#: lib/phoenix_kit/users/oauth_config.ex:600
 #, elixir-autogen, elixir-format
 msgid "Google gave an inconclusive response (status %{status}) while checking these credentials — try again in a moment"
 msgstr "Google hat bei der Überprüfung dieser Anmeldedaten eine nicht eindeutige Antwort gegeben (Status %{status}) — versuchen Sie es gleich noch einmal"
 
-#: lib/phoenix_kit/users/oauth_config.ex:578
+#: lib/phoenix_kit/users/oauth_config.ex:586
 #, elixir-autogen, elixir-format
 msgid "Google rejected these credentials (invalid_client) — the Client ID and Client Secret do not match a registered Google OAuth app"
 msgstr "Google hat diese Anmeldedaten abgelehnt (invalid_client) — Client-ID und Client-Secret passen zu keiner registrierten Google-OAuth-App"
 
-#: lib/phoenix_kit/users/oauth_config.ex:298
+#: lib/phoenix_kit/users/oauth_config.ex:306
 #, elixir-autogen, elixir-format
 msgid "Missing %{provider} OAuth credentials: %{fields}"
 msgstr "Fehlende %{provider}-OAuth-Anmeldedaten: %{fields}"
@@ -16435,7 +16435,7 @@ msgstr "Fortsetzung"
 msgid "Failed to remove file"
 msgstr "Datei konnte nicht entfernt werden"
 
-#: lib/phoenix_kit_web/users/oauth.ex:348
+#: lib/phoenix_kit_web/users/oauth.ex:388
 #, elixir-autogen, elixir-format
 msgid "Registration is currently disabled. Contact an administrator for access."
 msgstr "Die Registrierung ist derzeit deaktiviert. Wenden Sie sich an einen Administrator, um Zugang zu erhalten."
@@ -22176,7 +22176,7 @@ msgstr "Zu viele Organisationswechsel. Bitte versuchen Sie es später erneut."
 msgid "You are back in your own account."
 msgstr "Sie sind wieder in Ihrem eigenen Konto."
 
-#: lib/phoenix_kit_web/users/oauth.ex:72
+#: lib/phoenix_kit_web/users/oauth.ex:74
 #: lib/phoenix_kit_web/users/session.ex:506
 #, elixir-autogen, elixir-format
 msgid "Return to your own account before adding another account."
@@ -31292,3 +31292,8 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "table"
 msgstr ""
+
+#: lib/phoenix_kit_web/users/oauth.ex:369
+#, elixir-autogen, elixir-format
+msgid "%{provider} did not share a verified email address for your account. Verify your email address with %{provider}, or use a different sign-in method."
+msgstr "%{provider} hat keine bestätigte E-Mail-Adresse für Ihr Konto übermittelt. Bestätigen Sie Ihre E-Mail-Adresse bei %{provider} oder verwenden Sie eine andere Anmeldemethode."

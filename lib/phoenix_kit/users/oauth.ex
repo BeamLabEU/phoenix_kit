@@ -351,10 +351,19 @@ if Code.ensure_loaded?(Ueberauth) do
       %OAuthProvider{}
       |> OAuthProvider.changeset(attrs)
       |> Repo.insert(
-        on_conflict: {:replace_all_except, [:uuid, :user_uuid, :provider, :inserted_at]},
+        on_conflict: {:replace_all_except, kept_on_relink(oauth_data)},
         conflict_target: [:user_uuid, :provider]
       )
     end
+
+    # A sign-in through an existing link needs no address, and a provider may
+    # share none this time (ueberauth_github 0.9 reports only a verified one).
+    # That must not erase the address the link was made with.
+    defp kept_on_relink(%{email: email}) when is_binary(email) and email != "",
+      do: [:uuid, :user_uuid, :provider, :inserted_at]
+
+    defp kept_on_relink(_oauth_data),
+      do: [:uuid, :user_uuid, :provider, :inserted_at, :provider_email]
 
     @doc """
     Gets all OAuth providers for a user.

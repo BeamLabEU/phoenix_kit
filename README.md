@@ -547,9 +547,10 @@ config :phoenix_kit, PhoenixKit.Mailer,
 ### OAuth Configuration
 
 Enable social authentication (Google, GitHub, Facebook) through the admin UI at `{prefix}/admin/settings/authorization`.
-Built-in setup instructions included. For reverse proxy deployments, ensure `X-Forwarded-Proto` header is set:
+Built-in setup instructions included. For reverse proxy deployments, pass the visitor's host and scheme on:
 
 ```nginx
+proxy_set_header Host $host;
 proxy_set_header X-Forwarded-Proto $scheme;
 ```
 
