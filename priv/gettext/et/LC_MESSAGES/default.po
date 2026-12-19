@@ -31302,3 +31302,227 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "table"
 msgstr ""
+
+#: lib/phoenix_kit/offline.ex:182
+#, elixir-autogen, elixir-format
+msgid "Log out and delete unsent changes?"
+msgstr "Logi välja ja kustuta saatmata muudatused?"
+
+#: lib/phoenix_kit/offline.ex:183
+#, elixir-autogen, elixir-format
+msgid "Changes made on this device and not sent yet: %{count}. Logging out deletes them. To keep them, cancel, go online and wait until they are sent."
+msgstr "Selles seadmes tehtud ja veel saatmata muudatusi: %{count}. Väljalogimine kustutab need. Nende säilitamiseks tühista, mine võrku ja oota, kuni need on saadetud."
+
+#: lib/phoenix_kit/offline.ex:187
+#, elixir-autogen, elixir-format
+msgid "Changes made on this device may not be sent yet. Logging out deletes them. To keep them, cancel, go online and wait until they are sent."
+msgstr "Selles seadmes tehtud muudatused võivad olla veel saatmata. Väljalogimine kustutab need. Nende säilitamiseks tühista, mine võrku ja oota, kuni need on saadetud."
+
+#: lib/phoenix_kit/offline.ex:190
+#, elixir-autogen, elixir-format
+msgid "Log out and delete"
+msgstr "Logi välja ja kustuta"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Offline"
+msgstr "Võrguühenduseta"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Downloading “%{name}” for offline use: %{done} of %{total}"
+msgstr "Laadin „%{name}“ võrguühenduseta kasutamiseks: %{done}/%{total}"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "“%{name}” is available offline on this device."
+msgstr "„%{name}“ on selles seadmes võrguühenduseta saadaval."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "“%{name}” is offline, but %{count} files could not be downloaded. Try again to finish."
+msgstr "„%{name}“ on võrguühenduseta saadaval, kuid %{count} faili ei õnnestunud alla laadida. Lõpetamiseks proovi uuesti."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Not enough space on this device: it needs %{need}, and %{free} is free."
+msgstr "Selles seadmes pole piisavalt ruumi: vaja on %{need}, vaba on %{free}."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Too many photos to keep offline: %{count}; the limit is %{max}."
+msgstr "Liiga palju fotosid võrguühenduseta hoidmiseks: %{count}; piir on %{max}."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Too large to keep offline: %{size}; the limit is %{max}."
+msgstr "Liiga suur võrguühenduseta hoidmiseks: %{size}; piir on %{max}."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "The download could not start. Check the connection and try again."
+msgstr "Allalaadimist ei saanud alustada. Kontrolli ühendust ja proovi uuesti."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "This browser cannot keep files offline."
+msgstr "See brauser ei saa faile võrguühenduseta hoida."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Stop"
+msgstr "Peata"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "“%{name}” was removed from this device."
+msgstr "„%{name}“ eemaldati sellest seadmest."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "On this device since %{when}. Downloading again updates it."
+msgstr "Selles seadmes alates %{when}. Uuesti alla laadimine uuendab seda."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Make available offline"
+msgstr "Tee võrguühenduseta kättesaadavaks"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Downloads the photos of “%{name}” and their drawings to this device, to open them with no connection."
+msgstr "Laadib „%{name}“ fotod ja nende joonised sellesse seadmesse, et neid saaks avada ilma ühenduseta."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Only this folder"
+msgstr "Ainult see kaust"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Remove from this device"
+msgstr "Eemalda sellest seadmest"
+
+#: lib/phoenix_kit_web/components/media_browser/helpers.ex
+#, elixir-autogen, elixir-format
+msgid "No photos"
+msgstr "Fotosid pole"
+
+#: lib/phoenix_kit_web/components/media_browser.ex
+#, elixir-autogen, elixir-format
+msgid "This folder cannot be made available offline."
+msgstr "Seda kausta ei saa võrguühenduseta kättesaadavaks teha."
+
+#: lib/modules/storage/web/settings.html.heex
+#, elixir-autogen, elixir-format
+msgid "Folders available offline"
+msgstr "Kaustad võrguühenduseta"
+
+#: lib/modules/storage/web/settings.html.heex
+#, elixir-autogen, elixir-format
+msgid "Anyone who can open a folder in Media can download its photos and their drawings to their device, to look at and mark them with no connection. Needs the offline mode of the site to be on."
+msgstr "Igaüks, kes saab kausta meedias avada, saab selle fotod ja nende joonised oma seadmesse laadida, et neid ilma ühenduseta vaadata ja märkida. Selleks peab saidi võrguühenduseta režiim olema sees."
+
+#: lib/modules/storage/web/settings.html.heex
+#, elixir-autogen, elixir-format
+msgid "Most photos in an offline folder"
+msgstr "Kõige rohkem fotosid võrguühenduseta kaustas"
+
+#: lib/modules/storage/web/settings.html.heex
+#, elixir-autogen, elixir-format
+msgid "A folder with more photos than this (its subfolders included, when they are asked for) cannot be made available offline (1 to %{max})."
+msgstr "Kausta, milles on rohkem fotosid (koos alamkaustadega, kui need valitakse), ei saa võrguühenduseta kättesaadavaks teha (1 kuni %{max})."
+
+#: lib/modules/storage/web/settings.html.heex
+#, elixir-autogen, elixir-format
+msgid "Largest offline folder (MB)"
+msgstr "Suurim võrguühenduseta kaust (MB)"
+
+#: lib/modules/storage/web/settings.html.heex
+#, elixir-autogen, elixir-format
+msgid "What one offline folder may download to a device, at most (1 to %{max} MB). The device also checks its own free space first."
+msgstr "Kui palju võib üks võrguühenduseta kaust seadmesse alla laadida (1 kuni %{max} MB). Seade kontrollib enne ka oma vaba ruumi."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "With its %{count} subfolder"
+msgid_plural "With its %{count} subfolders"
+msgstr[0] "Koos %{count} alamkaustaga"
+msgstr[1] "Koos %{count} alamkaustaga"
+
+#: lib/phoenix_kit_web/components/media_browser/helpers.ex
+#, elixir-autogen, elixir-format
+msgid "%{count} photo, %{size}"
+msgid_plural "%{count} photos, %{size}"
+msgstr[0] "%{count} foto, %{size}"
+msgstr[1] "%{count} fotot, %{size}"
+
+
+
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "No connection. Changes are kept on this device."
+msgstr "Ühendus puudub. Muudatused hoitakse selles seadmes."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Changes not sent yet: %{count}"
+msgstr "Saatmata muudatusi: %{count}"
+
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "The changes made offline were sent."
+msgstr "Võrguühenduseta tehtud muudatused saadeti."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Some changes could not be sent yet. They stay on this device."
+msgstr "Mõnda muudatust ei õnnestunud veel saata. Need jäävad sellesse seadmesse."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Preparing “%{name}” for offline use: %{done} of %{total}"
+msgstr "„%{name}“ valmistatakse ette võrguühenduseta kasutamiseks: %{done} / %{total}"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Back online. Sending the changes made offline: %{count}"
+msgstr "Taas võrgus. Võrguühenduseta tehtud muudatuste saatmine: %{count}"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "This needs a connection."
+msgstr "Selleks on vaja ühendust."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "This picture was not downloaded for offline use."
+msgstr "Seda pilti ei laaditud võrguühenduseta kasutamiseks alla."
+
+#: lib/phoenix_kit_web/components/account_menu.ex
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Go offline"
+msgstr "Mine võrguühenduseta"
+
+#: lib/phoenix_kit_web/components/account_menu.ex
+#, elixir-autogen, elixir-format
+msgid "Not available on this page yet"
+msgstr "Sellel lehel veel pole saadaval"
+
+#: lib/phoenix_kit_web/components/account_menu.ex
+#, elixir-autogen, elixir-format
+msgid "Keep this page for use with no connection"
+msgstr "Hoia see leht ühenduseta kasutamiseks alles"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "%{count} to send"
+msgstr "%{count} saatmata"
+
+#: lib/phoenix_kit_web/components/account_menu.ex
+#, elixir-autogen, elixir-format
+msgid "Ready offline. Downloaded %{when}."
+msgstr "Valmis ühenduseta kasutamiseks. Alla laaditud %{when}."

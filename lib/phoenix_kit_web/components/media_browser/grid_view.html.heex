@@ -16,6 +16,7 @@
   <%= for folder <- if(@file_view == "all" or @subtree_listing, do: [], else: @folders) do %>
     <div
       data-fit-taken
+      data-pk-folder={folder.uuid}
       data-drop-folder={if not @readonly and (@folder_actions or @allow_move), do: folder.uuid}
       data-drop-color={drop_outline_color(folder.color)}
       data-draggable-folder={if @drag, do: folder.uuid}

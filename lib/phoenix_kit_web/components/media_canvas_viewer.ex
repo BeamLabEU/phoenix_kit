@@ -462,6 +462,7 @@ defmodule PhoenixKitWeb.Components.MediaCanvasViewer do
             |> assign(:sidebar_collapsed, load_sidebar_collapsed(prefs))
             |> assign(:invert_two_finger_pan, invert_two_finger_pan?(prefs))
             |> maybe_open_annotating(prefs, file)
+            |> maybe_open_live(assigns)
           end)
 
         socket.assigns[:viewer_canvas] == nil and is_map(board) ->
@@ -1343,6 +1344,15 @@ defmodule PhoenixKitWeb.Components.MediaCanvasViewer do
   # read-only viewer keeps the burned picture whatever the flag says.
   # `auto_annotate` is what makes the hook arm Etcher once the live
   # canvas is up, exactly as if the pencil had been pressed.
+  # `open_live` (the browser's `edit=1`): the live layer instead of the
+  # burned copy, Etcher in the mode it was last left in. For a page keeping
+  # this viewer for offline use, where nothing can ask the server to switch.
+  defp maybe_open_live(socket, assigns) do
+    if assigns[:open_live] == true and socket.assigns.can_annotate,
+      do: assign(socket, :burn_mode, false),
+      else: socket
+  end
+
   defp maybe_open_annotating(socket, prefs, file) do
     if socket.assigns.can_annotate and image_file?(file) and open_annotating?(prefs) do
       socket
@@ -1882,6 +1892,41 @@ defmodule PhoenixKitWeb.Components.MediaCanvasViewer do
     if Application.get_env(:phoenix_kit, :laser_measure, false) == true,
       do: [:measure],
       else: []
+  end
+
+  @doc false
+  # The save of a page that worked offline (`OfflineFolderController`): the
+  # list a device kept with no connection, written as `etcher:annotations-changed`
+  # writes it, outside a LiveView. The caller has checked that `user` may
+  # draw on the file. `:ok`, or `{:error, :partial}` when a row failed.
+  def save_shapes(file_uuid, shapes, user) when is_binary(file_uuid) and is_list(shapes) do
+    shapes = Enum.filter(shapes, &(is_map(&1) and is_binary(&1["uuid"])))
+
+    socket = %Phoenix.LiveView.Socket{
+      assigns: %{
+        __changed__: %{},
+        current_user: user,
+        comments: false,
+        authors: true,
+        can_annotate: true,
+        file: %{file_uuid: file_uuid},
+        viewer_annotations: load_annotations_for(file_uuid)
+      }
+    }
+
+    socket = sync_annotations(socket, %{file_uuid: file_uuid, urls: %{}}, shapes)
+    if socket.assigns[:save_failed?], do: {:error, :partial}, else: :ok
+  end
+
+  @doc false
+  # A file's shapes as the viewer hands them to Etcher for someone who may
+  # annotate (nothing locked, bylines kept): what a folder made available
+  # offline stores under `offline_key/2`, so the drawing opens offline as it
+  # would online.
+  def offline_shapes(file_uuid) when is_binary(file_uuid) do
+    file_uuid
+    |> load_annotations_for()
+    |> Enum.map(&etcher_annotation_for_wire(&1, false, true))
   end
 
   @doc false

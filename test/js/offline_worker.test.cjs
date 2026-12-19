@@ -1,0 +1,363 @@
+"use strict";
+
+// The offline service worker core serves (PhoenixKit.Offline.worker_script/0:
+// priv/static/assets/phoenix_kit_offline_sw.js, then Etcher's worker): who it
+// keeps copies for, kept pages, offline downloads answered whatever the file
+// token, the fallback to Etcher's kept pages, and Etcher's listener leaving
+// alone what core's part answered. The script is assembled from offline.ex's
+// own template, so the wrapper is what runs here.
+//
+// Run: mix test.js
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+
+const ROOT = path.join(__dirname, "..", "..");
+const ORIGIN = "http://localhost";
+const U1 = "019a0000-0000-7000-8000-000000000001";
+const U2 = "019a0000-0000-7000-8000-000000000002";
+const FILE = "019b1111-2222-7333-8444-555566667777";
+
+function etcherWorker() {
+  for (const p of ["deps/etcher/priv/static/etcher-offline-sw.js", "../etcher/priv/static/etcher-offline-sw.js"]) {
+    const f = path.join(ROOT, p);
+    if (fs.existsSync(f)) return fs.readFileSync(f, "utf8");
+  }
+  throw new Error("Etcher's worker not found (mix deps.get)");
+}
+
+function script() {
+  const ex = fs.readFileSync(path.join(ROOT, "lib/phoenix_kit/offline.ex"), "utf8");
+  const start = ex.indexOf("  def worker_script do");
+  const open = ex.indexOf('"""\n', start) + 4;
+  const close = ex.indexOf('    """', open);
+  const body = ex.slice(open, close).split("\n").map((l) => l.replace(/^    /, "")).join("\n");
+  const core = fs.readFileSync(path.join(ROOT, "priv/static/assets/phoenix_kit_offline_sw.js"), "utf8");
+  return body
+    .replace("#{prefix}", JSON.stringify("/phoenix_kit"))
+    .replace("#{@worker_core}", () => core)
+    .replace("#{etcher_worker()}", () => etcherWorker());
+}
+
+// ── a fake worker global ────────────────────────────────────────────────────
+
+function cacheStorage() {
+  const all = new Map();
+  const keyOf = (r) => (typeof r === "string" ? new URL(r, ORIGIN).href : r.url);
+  function cache() {
+    const m = new Map();
+    return {
+      m,
+      put: async (r, res) => { m.set(keyOf(r), res.clone ? res.clone() : res); },
+      match: async (r, o) => {
+        const k = keyOf(r);
+        if (m.has(k)) return m.get(k).clone();
+        if (o && o.ignoreSearch) {
+          const base = k.split("?")[0];
+          for (const [kk, v] of m) if (kk.split("?")[0] === base) return v.clone();
+        }
+        return undefined;
+      },
+      keys: async () => Array.from(m.keys(), (u) => new Request(u)),
+      delete: async (r) => m.delete(keyOf(r)),
+    };
+  }
+  return {
+    all,
+    open: async (n) => { if (!all.has(n)) all.set(n, cache()); return all.get(n); },
+    keys: async () => Array.from(all.keys()),
+    delete: async (n) => all.delete(n),
+    match: async (r) => { for (const c of all.values()) { const hit = await c.match(r); if (hit) return hit; } },
+  };
+}
+
+function boot(opts) {
+  opts = opts || {};
+  const listeners = {};
+  const caches = opts.caches || cacheStorage();
+  const net = { online: true, calls: [], handler: null };
+  const self = {
+    location: { origin: ORIGIN },
+    addEventListener(type, fn) { (listeners[type] = listeners[type] || []).push(fn); },
+    skipWaiting() {},
+    clients: { claim: () => Promise.resolve() },
+  };
+  const fetch = async (req) => {
+    const url = typeof req === "string" ? req : req.url;
+    net.calls.push(url);
+    if (!net.online) throw new TypeError("Failed to fetch");
+    if (net.handler) return net.handler(url);
+    return new Response("net:" + url, { status: 200, headers: { "content-type": "text/plain" } });
+  };
+  const ctx = { self, caches, fetch, Response, Request, Headers, URL, Promise, Set, Map, JSON, String, Array, Error, TypeError, setTimeout, clearTimeout, console };
+  vm.createContext(ctx);
+  vm.runInContext(script(), ctx);
+  async function dispatch(url, mode) {
+    let responded = null, count = 0;
+    const event = {
+      request: new Request(new URL(url, ORIGIN).href, { method: "GET" }),
+      respondWith(p) { if (++count > 1) throw new Error("InvalidStateError: answered twice"); responded = p; },
+      waitUntil() {},
+    };
+    Object.defineProperty(event.request, "mode", { value: mode || "no-cors" });
+    for (const fn of listeners.fetch) fn.call(self, event);
+    return { answered: !!responded, ours: !!event.__pkAnswered, response: responded ? await responded : null, count };
+  }
+  async function message(data) {
+    const replies = [];
+    let waits = [];
+    for (const fn of listeners.message) fn({ data, source: { postMessage: (m) => replies.push(m) }, waitUntil: (p) => waits.push(p) });
+    await Promise.all(waits);
+    return JSON.parse(JSON.stringify(replies)); // out of the worker's realm
+  }
+  const page = (who) => (url) => new Response("<html><head><title>p</title></head><body>" + url + "</body></html>", {
+    status: 200, headers: { "content-type": "text/html", "x-pk-user": who },
+  });
+  return { self, caches, net, dispatch, message, page, listeners };
+}
+
+async function packFile(caches, user, variant, v) {
+  const c = await caches.open("pk-pack:" + user + ":folder-1");
+  await c.put(ORIGIN + "/__pk_file__/" + FILE + "/" + variant, new Response("bytes:" + variant + ":" + v, { headers: { "x-pk-v": v } }));
+}
+
+// ── tests ───────────────────────────────────────────────────────────────────
+
+test("both listeners are there, core's first", () => {
+  const w = boot();
+  assert.equal(w.listeners.fetch.length, 2);
+  assert.match(script(), /PhoenixKit's offline service worker[\s\S]*Etcher's offline service worker/);
+});
+
+test("Etcher's cache name is the one core's part falls back to", () => {
+  const core = fs.readFileSync(path.join(ROOT, "priv/static/assets/phoenix_kit_offline_sw.js"), "utf8");
+  const ours = core.match(/var ETCHER_CACHE = "([^"]+)"/)[1];
+  const theirs = etcherWorker().match(/var CACHE = "([^"]+)"/)[1];
+  assert.equal(ours, theirs);
+});
+
+test("the person comes from the network's pages; anon forgets them", async () => {
+  const w = boot();
+  w.net.handler = w.page(U1);
+  await w.dispatch("/phoenix_kit/admin", "navigate");
+  assert.deepEqual(await w.message({ type: "pk-offline:whoami" }), [{ type: "pk-offline:you", user: U1 }]);
+  w.net.handler = w.page("anon");
+  await w.dispatch("/phoenix_kit/users/log-in", "navigate");
+  assert.deepEqual(await w.message({ type: "pk-offline:whoami" }), [{ type: "pk-offline:you", user: null }]);
+  w.net.handler = w.page("<script>");
+  await w.dispatch("/phoenix_kit/admin", "navigate");
+  assert.deepEqual(await w.message({ type: "pk-offline:whoami" }), [{ type: "pk-offline:you", user: null }], "a malformed value is nobody");
+});
+
+test("the person survives a worker restart (kept in pk-sw-state)", async () => {
+  const caches = cacheStorage();
+  const w = boot({ caches });
+  w.net.handler = w.page(U1);
+  await w.dispatch("/phoenix_kit/admin", "navigate");
+  await new Promise((r) => setTimeout(r, 5));
+  const again = boot({ caches });
+  assert.deepEqual(await again.message({ type: "pk-offline:whoami" }), [{ type: "pk-offline:you", user: U1 }]);
+});
+
+test("navigations outside the kit's prefix are not touched", async () => {
+  const w = boot();
+  const r = await w.dispatch("/shop/cart", "navigate");
+  assert.equal(r.ours, false);
+});
+
+test("keeping a page: only the person's own, then answered offline with any query", async () => {
+  const w = boot();
+  w.net.handler = w.page(U1);
+  await w.dispatch("/phoenix_kit/admin/media", "navigate");
+  w.net.handler = (url) => /\.js$/.test(url) ? new Response("js", { headers: { "content-type": "text/javascript" } }) : w.page(U1)(url);
+  const [reply] = await w.message({ type: "pk-offline:shell", page: ORIGIN + "/phoenix_kit/admin/media?file=abc", urls: [ORIGIN + "/assets/app.js", "https://cdn.example/x.js"] });
+  assert.equal(reply.type, "pk-offline:shell-kept");
+  assert.equal(reply.kept, 2, "the page and the same-origin script; the CDN one is not ours");
+  assert.ok(w.caches.all.has("pk-shell:" + U1));
+
+  w.net.online = false;
+  const nav = await w.dispatch("/phoenix_kit/admin/media?file=other", "navigate");
+  assert.equal(nav.answered, true);
+  const html = await nav.response.text();
+  assert.match(html, /<meta name="pk-offline-copy" content="1">/);
+  const js = await w.dispatch("/assets/app.js");
+  assert.equal(await js.response.text(), "js", "its script too");
+});
+
+test("the server's answer decides whose copy a kept page is (another account signed in meanwhile)", async () => {
+  const w = boot();
+  w.net.handler = w.page(U1);
+  await w.dispatch("/phoenix_kit/admin", "navigate");
+  w.net.handler = w.page(U2);
+  const [reply] = await w.message({ type: "pk-offline:shell", page: ORIGIN + "/phoenix_kit/admin/media", urls: [] });
+  assert.equal(reply.kept, 1);
+  assert.equal(w.caches.all.has("pk-shell:" + U1), false, "never under the one who left");
+  assert.ok(w.caches.all.has("pk-shell:" + U2));
+});
+
+test("signed out: nothing kept, nothing answered from copies", async () => {
+  const w = boot();
+  const [reply] = await w.message({ type: "pk-offline:shell", page: ORIGIN + "/phoenix_kit/admin/media", urls: [] });
+  assert.equal(reply.reason, "signed_out");
+  const e = await w.caches.open("etcher-offline-v1");
+  await e.put(ORIGIN + "/phoenix_kit/admin/media", new Response("<html><head></head></html>"));
+  w.net.online = false;
+  await assert.rejects(w.dispatch("/phoenix_kit/admin/media", "navigate"), /Failed to fetch/, "not even Etcher's copy");
+});
+
+test("another person's kept page is never answered", async () => {
+  const caches = cacheStorage();
+  const shell = await caches.open("pk-shell:" + U2);
+  await shell.put(ORIGIN + "/phoenix_kit/admin/media", new Response("<html><head></head>U2</html>"));
+  const w = boot({ caches });
+  w.net.handler = w.page(U1);
+  await w.dispatch("/phoenix_kit/admin", "navigate");
+  w.net.online = false;
+  await assert.rejects(w.dispatch("/phoenix_kit/admin/media", "navigate"));
+});
+
+test("offline, a page Etcher kept is the fallback, marked Etcher's way", async () => {
+  const w = boot();
+  w.net.handler = w.page(U1);
+  await w.dispatch("/phoenix_kit/admin", "navigate");
+  const e = await w.caches.open("etcher-offline-v1");
+  await e.put(ORIGIN + "/phoenix_kit/admin/media?file=1", new Response("<html><head></head>kept</html>"));
+  w.net.online = false;
+  const nav = await w.dispatch("/phoenix_kit/admin/media?file=1", "navigate");
+  assert.match(await nav.response.text(), /etcher-offline-copy/);
+  assert.equal(nav.count, 1, "Etcher's listener left it alone");
+});
+
+test("a downloaded file is answered whatever its token, at once when its version matches", async () => {
+  const caches = cacheStorage();
+  await packFile(caches, U1, "large", "abc");
+  const w = boot({ caches });
+  w.net.handler = w.page(U1);
+  await w.dispatch("/phoenix_kit/admin", "navigate");
+  await w.message({ type: "pk-offline:packs-changed" });
+  w.net.handler = null;
+  w.net.calls.length = 0;
+
+  const r = await w.dispatch(`/phoenix_kit/file/${FILE}/large/w1abc-SIGNED?v=abc`);
+  assert.equal(await r.response.text(), "bytes:large:abc");
+  assert.equal(w.net.calls.filter((u) => /\/file\//.test(u)).length, 0, "no network");
+  assert.equal(r.count, 1);
+
+  const stale = await w.dispatch(`/phoenix_kit/file/${FILE}/large/other-token?v=NEW`);
+  assert.match(await stale.response.text(), /^net:/, "a newer version: the network first");
+  w.net.online = false;
+  const off = await w.dispatch(`/phoenix_kit/file/${FILE}/large/expired-token?v=NEW`);
+  assert.equal(await off.response.text(), "bytes:large:abc", "offline: the copy we have");
+});
+
+test("a file no download holds goes on to Etcher's listener", async () => {
+  const caches = cacheStorage();
+  await packFile(caches, U1, "large", "abc");
+  const w = boot({ caches });
+  w.net.handler = w.page(U1);
+  await w.dispatch("/phoenix_kit/admin", "navigate");
+  await w.message({ type: "pk-offline:packs-changed" });
+  w.net.handler = null;
+  const r = await w.dispatch(`/phoenix_kit/file/${FILE}/small/t?v=abc`);
+  assert.equal(r.ours, false, "not ours");
+  assert.equal(r.count, 1, "Etcher's listener answered it, once");
+});
+
+test("another person's download is not answered", async () => {
+  const caches = cacheStorage();
+  await packFile(caches, U2, "large", "abc");
+  const w = boot({ caches });
+  w.net.handler = w.page(U1);
+  await w.dispatch("/phoenix_kit/admin", "navigate");
+  await w.message({ type: "pk-offline:packs-changed" });
+  w.net.online = false;
+  let text = null;
+  try { const r = await w.dispatch(`/phoenix_kit/file/${FILE}/large/t?v=abc`); text = r.response && (await r.response.text()); } catch (_) {}
+  assert.notEqual(text, "bytes:large:abc");
+});
+
+test("cold start offline (the worker just woke): a downloaded file is answered", async () => {
+  const caches = cacheStorage();
+  await packFile(caches, U1, "large", "abc");
+  const state = await caches.open("pk-sw-state");
+  await state.put(ORIGIN + "/__pk_sw_state__", new Response(JSON.stringify({ user: U1 })));
+  const w = boot({ caches });
+  w.net.online = false;
+  const r = await w.dispatch(`/phoenix_kit/file/${FILE}/large/t?v=abc`);
+  assert.equal(r.answered, true);
+  assert.equal(await r.response.text(), "bytes:large:abc");
+  assert.equal(r.count, 1, "Etcher's listener left it alone");
+});
+
+test("every cache core's part writes is named pk-… (the logout wipes them)", async () => {
+  const w = boot();
+  w.net.handler = w.page(U1);
+  await w.dispatch("/phoenix_kit/admin", "navigate");
+  await w.message({ type: "pk-offline:shell", page: ORIGIN + "/phoenix_kit/admin", urls: [ORIGIN + "/a.js"] });
+  for (const name of w.caches.all.keys()) assert.match(name, /^pk-/);
+});
+
+test("cold start offline: a kept page's script is answered before the index is read", async () => {
+  const caches = cacheStorage();
+  const state = await caches.open("pk-sw-state");
+  await state.put(ORIGIN + "/__pk_sw_state__", new Response(JSON.stringify({ user: U1 })));
+  const shell = await caches.open("pk-shell:" + U1);
+  await shell.put(ORIGIN + "/assets/app.js", new Response("kept js"));
+  const w = boot({ caches });
+  w.net.online = false;
+  const r = await w.dispatch("/assets/app.js");
+  assert.equal(r.ours, true);
+  assert.equal(await r.response.text(), "kept js");
+});
+
+test("a kept script, once the index is read, is answered offline; an unkept one is Etcher's", async () => {
+  const w = boot();
+  w.net.handler = w.page(U1);
+  await w.dispatch("/phoenix_kit/admin", "navigate");
+  w.net.handler = (url) => new Response("v1:" + url);
+  await w.message({ type: "pk-offline:shell", page: null, urls: [ORIGIN + "/assets/app.js"] });
+  const other = await w.dispatch("/assets/other.js");
+  assert.equal(other.ours, false);
+  w.net.online = false;
+  const r = await w.dispatch("/assets/app.js");
+  assert.equal(r.ours, true);
+  assert.match(await r.response.text(), /^v1:/);
+});
+
+test("other origins are never core's, not even before the index is read", async () => {
+  const w = boot();
+  const r = await w.dispatch("https://cdn.example/lib.js");
+  assert.equal(r.ours, false);
+});
+
+test("offline, the page kept for a path wins over Etcher's copy of the URL", async () => {
+  // Etcher keeps the page a viewer was open on; that copy can be days older
+  // than the folder's last download, and the kept page shows `?file=…` itself.
+  const w = boot();
+  w.net.handler = w.page(U1);
+  await w.dispatch("/phoenix_kit/admin", "navigate");
+  await w.message({ type: "pk-offline:shell", page: ORIGIN + "/phoenix_kit/admin/media", urls: [] });
+  const e = await w.caches.open("etcher-offline-v1");
+  await e.put(ORIGIN + "/phoenix_kit/admin/media?file=7", new Response("<html><head></head>old viewer 7</html>"));
+  w.net.online = false;
+  const viewer = await w.dispatch("/phoenix_kit/admin/media?file=7", "navigate");
+  const html = await viewer.response.text();
+  assert.doesNotMatch(html, /old viewer 7/);
+  assert.match(html, /pk-offline-copy/);
+  const grid = await w.dispatch("/phoenix_kit/admin/media", "navigate");
+  assert.match(await grid.response.text(), /pk-offline-copy/);
+});
+
+test("a worker that has seen no page yet learns the person from the page it is asked to keep", async () => {
+  const w = boot();
+  w.net.handler = w.page(U1);
+  const [reply] = await w.message({ type: "pk-offline:shell", page: ORIGIN + "/phoenix_kit/admin/media", urls: [] });
+  assert.equal(reply.kept, 1);
+  assert.deepEqual(await w.message({ type: "pk-offline:whoami" }), [{ type: "pk-offline:you", user: U1 }]);
+  w.net.handler = w.page("anon");
+  const [again] = await w.message({ type: "pk-offline:shell", page: ORIGIN + "/phoenix_kit/admin/media", urls: [] });
+  assert.equal(again.reason, "signed_out", "a signed-out answer forgets them");
+});

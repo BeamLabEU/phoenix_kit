@@ -353,8 +353,14 @@ test("the eye reads its state from the assigns, and nothing of it is persisted",
   // `hidden` comes from the server's assign, pushed back down — the state
   // lives in the LiveComponent for the length of the open and nowhere else.
   assert.match(section, /var hidden = this\.el\.dataset\.etchingsHidden === "true";/);
-  assert.doesNotMatch(section, /localStorage|sessionStorage/,
+  // The one storage read is the pencil's (Etcher's memory of Annotate for
+  // next/previous), never the eye's, and nothing here writes.
+  const start = section.indexOf("// Etcher's `mode_memory` for this viewer");
+  assert.ok(start !== -1 && start < section.indexOf("_annotateRemembered() {"));
+  const rest = section.slice(0, start) + section.slice(section.indexOf("\n    },", start));
+  assert.doesNotMatch(rest, /localStorage|sessionStorage/,
     "the eye must never be persisted — every open starts with the markup showing");
+  assert.doesNotMatch(section, /setItem|removeItem/);
 });
 
 test("the pencil is offered from both finished pictures, to annotators only", () => {
@@ -499,4 +505,37 @@ test("rubbing out the last shape re-renders the clean picture whenever a burn is
 test("a burn is never composed bigger than the picture itself", () => {
   assert.ok(/sourceWidth = Math\.min\(sourceWidth, W\);\s*var k = sourceWidth \/ W;/.test(section),
     "the ladder's nominal widths cannot upscale a small picture");
+});
+
+// Next/previous remounts the viewer. A picture with a burn opens on the
+// burned copy, where Etcher is not even loaded; the tab's memory of Annotate
+// (Etcher's `mode_memory`, sessionStorage `etcher:mode:<name>`) brings it
+// straight back to drawing, as the pencil does.
+function annotateRemembered(store, name) {
+  const start = section.indexOf("_annotateRemembered() {");
+  assert.ok(start !== -1, "could not find _annotateRemembered");
+  const body = section.slice(section.indexOf("{", start) + 1, section.indexOf("\n    },", start));
+  const fn = new Function("window", body);
+  return fn.call({ el: { dataset: { modeMemory: name } } }, { sessionStorage: store });
+}
+
+test("the tab's memory of Annotate is Etcher's key, per viewer", () => {
+  const data = { "etcher:mode:media-viewer": "annotate" };
+  const store = { getItem: (k) => (k in data ? data[k] : null) };
+  assert.strictEqual(annotateRemembered(store, "media-viewer"), true);
+  assert.strictEqual(annotateRemembered(store, "other-viewer"), false);
+  assert.strictEqual(annotateRemembered(store, undefined), false, "no name: nothing remembered");
+  const denied = { getItem() { throw new Error("denied"); } };
+  assert.strictEqual(annotateRemembered(denied, "media-viewer"), false, "no storage: View");
+});
+
+test("remembered Annotate on the burned copy asks for the live layer, to annotators only", () => {
+  const start = section.indexOf("mounted() {");
+  const mounted = section.slice(start, section.indexOf("\n    },", start));
+  assert.match(mounted,
+    /\} else if \(this\.el\.dataset\.burnMode === "true" && this\.el\.dataset\.canAnnotate === "true" &&\s*this\._annotateRemembered\(\)\) \{[\s\S]*?this\.pushEventTo\(this\.el, "toggle_burn_mode", \{ annotate: true \}\);/);
+  // Not on every update: only a fresh viewer (a new picture) asks.
+  const updStart = section.indexOf("updated() {");
+  const updated = section.slice(updStart, section.indexOf("\n    },", updStart));
+  assert.doesNotMatch(updated, /_annotateRemembered/);
 });

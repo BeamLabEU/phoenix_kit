@@ -53,7 +53,7 @@ const ADMIN = `SortableGrid MediaImageZoom MarkdownEditor InstantViewer ViewerKe
   TableFit TableCardView RowMenu RowMenuAuto EmailCharts IntegrationPickerSearch MediaDragDrop EtcherReset
   ViewerSwipe ViewerGallery ViewerHiresLoading UploadResume UploadManager FolderDropUpload RemovalModal StackMemory StackExpand
   WaveformPlayer SearchPicker ContextMenu AvatarCrop ImageEditor NavTabsOverflow PkPush
-  PkNotificationsCount`.split(/\s+/);
+  PkNotificationsCount MediaOffline`.split(/\s+/);
 
 const ADMIN_FILE = path.join(ASSETS, "phoenix_kit_admin.js");
 const PUBLIC_FILE = path.join(ASSETS, "phoenix_kit.js");
@@ -79,9 +79,9 @@ const plain = (v) => JSON.parse(JSON.stringify(v));
 
 // ── The inventory ──────────────────────────────────────────────────────────
 
-test("the two lists are disjoint and together are the 87 hooks the bundles have", () => {
+test("the two lists are disjoint and together are the 88 hooks the bundles have", () => {
   assert.equal(PUBLIC.length, 44);
-  assert.equal(ADMIN.length, 43);
+  assert.equal(ADMIN.length, 44);
   assert.deepEqual(PUBLIC.filter((n) => ADMIN.includes(n)), []);
 });
 
@@ -313,7 +313,17 @@ test("a size budget keeps the public file public", () => {
   // replaced adopts it, Alt+click on a plain link is left to the browser, an
   // aborted IndexedDB write keeps the refusal's reason, and the settle timer
   // keeps the lookback. 506 393 B, so 496 KiB = 507 904 B leaves ~1.5 KB).
-  assert.ok(publicBytes < 496 * 1024, "phoenix_kit.js is " + publicBytes + " bytes");
+  // -> 516 (logging out takes the device's offline copies with it, ~18 KB with
+  // its notes: the offline sources and the guard on every link to
+  // /users/log-out (the links render on public pages too), Etcher's copies as a
+  // source, `PhoenixKitConfirm.ask`, and the question in the kit's ten
+  // languages (~7 KB of it). 524 454 B, so 516 KiB = 528 384 B leaves ~3.8 KB).
+  // -> 532 (the offline service worker from the page, `PhoenixKitOffline.worker`,
+  // and offline packs, `PhoenixKitOffline.packs`: files downloaded a few at a
+  // time for use with no connection, resumable, checked against the device's
+  // free space; any page may keep one, so both are public. ~13.5 KB with their
+  // notes. 537 984 B, so 532 KiB = 544 768 B leaves ~6.6 KB).
+  assert.ok(publicBytes < 532 * 1024, "phoenix_kit.js is " + publicBytes + " bytes");
   assert.ok(adminBytes > publicBytes / 2, "the admin file is where the weight went");
 });
 

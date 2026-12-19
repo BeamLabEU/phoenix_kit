@@ -521,6 +521,11 @@ defmodule PhoenixKitWeb.Integration do
         # see AnnotationBurnController for why the client renders it.
         post "/api/files/:file_uuid/burn", AnnotationBurnController, :create
         get "/api/files/:file_uuid/unedited", FileController, :unedited
+        # A media folder made available offline (Storage.OfflineFolders).
+        get "/api/media/offline/folders/:uuid/summary", OfflineFolderController, :summary
+        get "/api/media/offline/folders/:uuid", OfflineFolderController, :show
+        get "/api/media/offline/files/:file_uuid/shapes", OfflineFolderController, :shapes
+        put "/api/media/offline/files/:file_uuid/shapes", OfflineFolderController, :save_shapes
         # Token in the path (not query string) so OpenSeadragon's tile-URL
         # derivation preserves it — OSD strips `.dzi?query=...` to build
         # `<base>_files/<level>/<col>_<row>.<ext>`, but a path-token
@@ -2608,6 +2613,7 @@ defmodule PhoenixKitWeb.Integration do
     # Add backward compatibility for layouts that use render_slot(@inner_block)
     conn
     |> PhoenixKitWeb.CSP.put_nonces()
+    |> PhoenixKit.Offline.stamp_identity()
     |> Plug.Conn.assign(:inner_block, [])
   end
 end

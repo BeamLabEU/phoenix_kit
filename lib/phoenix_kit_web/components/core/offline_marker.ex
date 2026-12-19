@@ -21,6 +21,12 @@ defmodule PhoenixKitWeb.Components.Core.OfflineMarker do
   shared partition `anon` (a public form). A signed-in person always gets
   their own partition.
 
+  While the offline service worker is served (`PhoenixKit.Offline.worker_on?/0`)
+  the marker also names it (`data-pk-offline-sw`):
+  `PhoenixKitOffline.worker.keepPage()` registers it and asks it to keep the
+  page and its scripts and styles for this person, so the page opens with no
+  connection.
+
   One marker per page is enough; when there are several, the first one in
   the document wins. Guide: `dev_docs/guides/2026-12-11-offline-foundation.md`.
   """
@@ -39,6 +45,7 @@ defmodule PhoenixKitWeb.Components.Core.OfflineMarker do
       |> assign(:on, Offline.available?())
       |> assign(:user, owner(assigns.scope, assigns.anonymous))
       |> assign(:limits, Offline.limits())
+      |> assign(:worker, Offline.worker_on?() && Offline.worker_url())
 
     ~H"""
     <div
@@ -50,6 +57,7 @@ defmodule PhoenixKitWeb.Components.Core.OfflineMarker do
       data-pk-offline-max-entries={@limits.max_entries}
       data-pk-offline-max-bytes={@limits.max_entry_bytes}
       data-pk-offline-max-age-days={@limits.max_age_days}
+      data-pk-offline-sw={@worker}
     >
     </div>
     """

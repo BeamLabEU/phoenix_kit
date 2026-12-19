@@ -203,12 +203,17 @@
                 </div>
               </td>
               <td>
-                <span class={[
-                  "font-medium text-sm",
-                  @renaming_folder == folder.uuid &&
-                    @renaming_source != "content" &&
-                    "renaming-preview"
-                ]}>
+                <%!-- data-pk-folder-inline: the "Offline" pill after the name
+                     when this device keeps the folder (MediaOffline hook). --%>
+                <span
+                  data-pk-folder-inline={folder.uuid}
+                  class={[
+                    "font-medium text-sm",
+                    @renaming_folder == folder.uuid &&
+                      @renaming_source != "content" &&
+                      "renaming-preview"
+                  ]}
+                >
                   <%= if @renaming_folder == folder.uuid && @renaming_text != "" do %>
                     {@renaming_text}
                   <% else %>

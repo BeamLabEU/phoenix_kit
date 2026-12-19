@@ -949,6 +949,205 @@
     <% end %>
   <% end %>
 
+  <%!-- "Make available offline" (Storage.OfflineFolders). The dialog is the
+       server's (counts, sizes, limits); the download, its progress, the
+       "Offline" badges and Remove are the MediaOffline hook's: the copy is
+       this device's, which only the browser knows. --%>
+  <PhoenixKitWeb.Components.Core.OfflineMarker.offline_marker
+    :if={@offline_folders and not @picker}
+    id={"#{@id}-offline-marker"}
+    scope={
+      @phoenix_kit_current_user &&
+        %PhoenixKit.Users.Auth.Scope{user: @phoenix_kit_current_user, authenticated?: true}
+    }
+  />
+  <%!-- This page offers itself offline (the account menu's "Go offline",
+       `PhoenixKitOffline.provider`): a folder is open, and the setting is on.
+       Kept apart from the ignored element below so its attributes follow the
+       folder on screen. --%>
+  <span
+    :if={@offline_folders and not @picker}
+    id={"#{@id}-offline-provider"}
+    hidden
+    data-pk-offline-provider="media-folder"
+    data-pk-offline-ready={to_string(not is_nil(assigns[:current_folder]))}
+    data-pk-offline-folder={assigns[:current_folder] && @current_folder.uuid}
+    data-pk-offline-browser={@id}
+  ></span>
+  <div
+    :if={@offline_folders and not @picker}
+    id={"#{@id}-offline"}
+    phx-hook="MediaOffline"
+    phx-update="ignore"
+    data-folder-badge={gettext("Offline")}
+    data-t-downloading={
+      gettext("Downloading “%{name}” for offline use: %{done} of %{total}",
+        name: "%{name}",
+        done: "%{done}",
+        total: "%{total}"
+      )
+    }
+    data-t-done={gettext("“%{name}” is available offline on this device.", name: "%{name}")}
+    data-t-some-failed={
+      gettext(
+        "“%{name}” is offline, but %{count} files could not be downloaded. Try again to finish.",
+        name: "%{name}",
+        count: "%{count}"
+      )
+    }
+    data-t-no-space={
+      gettext("Not enough space on this device: it needs %{need}, and %{free} is free.",
+        need: "%{need}",
+        free: "%{free}"
+      )
+    }
+    data-t-too-many={
+      gettext("Too many photos to keep offline: %{count}; the limit is %{max}.",
+        count: "%{count}",
+        max: "%{max}"
+      )
+    }
+    data-t-too-big={
+      gettext("Too large to keep offline: %{size}; the limit is %{max}.",
+        size: "%{size}",
+        max: "%{max}"
+      )
+    }
+    data-t-failed={gettext("The download could not start. Check the connection and try again.")}
+    data-t-unavailable={gettext("This browser cannot keep files offline.")}
+    data-t-cancel={gettext("Stop")}
+    data-t-removed={gettext("“%{name}” was removed from this device.", name: "%{name}")}
+    data-t-preparing={
+      gettext("Preparing “%{name}” for offline use: %{done} of %{total}",
+        name: "%{name}",
+        done: "%{done}",
+        total: "%{total}"
+      )
+    }
+    data-t-offline={gettext("No connection. Changes are kept on this device.")}
+    data-t-unsent={gettext("Changes not sent yet: %{count}", count: "%{count}")}
+    data-t-to-send={gettext("%{count} to send", count: "%{count}")}
+    data-t-sending={
+      gettext("Back online. Sending the changes made offline: %{count}", count: "%{count}")
+    }
+    data-t-sent={gettext("The changes made offline were sent.")}
+    data-t-send-failed={gettext("Some changes could not be sent yet. They stay on this device.")}
+    data-t-needs-connection={gettext("This needs a connection.")}
+    data-t-not-kept={gettext("This picture was not downloaded for offline use.")}
+    data-t-kept={
+      gettext("On this device since %{when}. Downloading again updates it.", when: "%{when}")
+    }
+  >
+  </div>
+
+  <%= if @offline_dialog do %>
+    <% d = @offline_dialog %>
+    <div class="modal modal-open" id={"#{@id}-offline-dialog"}>
+      <div class="modal-box max-w-md">
+        <h3 class="font-bold text-lg flex items-center gap-2">
+          <.icon name="hero-arrow-down-tray" class="w-5 h-5 text-primary" />
+          {gettext("Make available offline")}
+        </h3>
+        <p class="text-sm text-base-content/70 mt-1 mb-4">
+          {gettext(
+            "Downloads the photos of “%{name}” and their drawings to this device, to open them with no connection.",
+            name: d["label"]
+          )}
+        </p>
+        <form
+          id={"#{@id}-offline-form"}
+          phx-submit="offline_folder_start"
+          phx-target={@myself}
+        >
+          <div class="flex flex-col gap-2">
+            <.offline_choice
+              value="folder"
+              checked={not d["direct"]["over"] and d["direct"]["count"] > 0}
+              tally={d["direct"]}
+              limits={d["limits"]}
+              label={gettext("Only this folder")}
+            />
+            <.offline_choice
+              :if={d["subtree"]}
+              value="tree"
+              checked={
+                (d["direct"]["over"] or d["direct"]["count"] == 0) and
+                  not d["subtree"]["over"]
+              }
+              tally={d["subtree"]}
+              limits={d["limits"]}
+              label={
+                ngettext(
+                  "With its %{count} subfolder",
+                  "With its %{count} subfolders",
+                  d["subfolders"]
+                )
+              }
+            />
+          </div>
+          <%!-- Kept on this device: since when, and the way to remove it
+               (MediaOffline fills and shows both). Beside the note, not in
+               the footer, which has no room for a third button. --%>
+          <div class="flex items-center justify-between gap-2 mt-3">
+            <p
+              class="text-xs text-base-content/60 hidden"
+              data-pk-offline-kept={
+                Enum.join(
+                  [
+                    OfflineFolders.pack_id(d["folder_uuid"], false),
+                    OfflineFolders.pack_id(d["folder_uuid"], true)
+                  ],
+                  " "
+                )
+              }
+            >
+            </p>
+            <button
+              type="button"
+              class="btn btn-ghost btn-xs text-error shrink-0 hidden"
+              data-pk-offline-remove={
+                Enum.join(
+                  [
+                    OfflineFolders.pack_id(d["folder_uuid"], false),
+                    OfflineFolders.pack_id(d["folder_uuid"], true)
+                  ],
+                  " "
+                )
+              }
+              data-pk-offline-name={d["label"]}
+              phx-click="offline_folder_close"
+              phx-target={@myself}
+            >
+              {gettext("Remove from this device")}
+            </button>
+          </div>
+          <div class="modal-action">
+            <button
+              type="button"
+              phx-click="offline_folder_close"
+              phx-target={@myself}
+              class="btn btn-ghost"
+            >
+              {gettext("Cancel")}
+            </button>
+            <button
+              type="submit"
+              class="btn btn-primary gap-2"
+              disabled={
+                (d["direct"]["over"] or d["direct"]["count"] == 0) and
+                  (is_nil(d["subtree"]) or d["subtree"]["over"])
+              }
+            >
+              <.icon name="hero-cloud-arrow-down" class="w-4 h-4" />
+              {gettext("Go offline")}
+            </button>
+          </div>
+        </form>
+      </div>
+      <div class="modal-backdrop" phx-click="offline_folder_close" phx-target={@myself}></div>
+    </div>
+  <% end %>
+
   <%!-- ── Cover-image media picker ───────────────────────────────────────────
        Reuses the shared MediaSelectorModal, scoped to the folder being edited,
        so the user can pick an existing image from the folder or upload a new
@@ -1265,6 +1464,7 @@
           viewer_uuid={@viewer_uuid}
           featured={if @readonly or @picker, do: nil, else: @featured}
           mark={MediaBrowser.Helpers.viewer_mark(@mark, @readonly, @picker)}
+          open_live={assigns[:viewer_open_live] == true}
         />
         <%!-- z-[5]: over the picture, the PDF frame and the details panel, --%>
         <%!-- under the step chevrons (z-10) and the close and panel        --%>

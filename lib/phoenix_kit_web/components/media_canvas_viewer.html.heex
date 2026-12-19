@@ -138,6 +138,7 @@
             data-burn-mode={to_string(@burn_mode and not is_nil(@burn_canvas))}
             data-can-annotate={to_string(@can_annotate)}
             data-auto-annotate={to_string(@auto_annotate)}
+            data-mode-memory={viewer_dom_id(assigns, "media-viewer")}
             data-has-burn={to_string(not is_nil(@burn_canvas))}
             data-etchings-hidden={to_string(@etchings_hidden)}
             data-fresco-id={
@@ -397,6 +398,7 @@
                         offline={offline_key(assigns, f)}
                         offline_sw={offline_key(assigns, f) && PhoenixKit.Offline.worker_url()}
                         offline_protect="comment_count"
+                        mode_memory={viewer_dom_id(assigns, "media-viewer")}
                         colors={@etcher_colors}
                         line_params={@etcher_line_params}
                         panel_offset={%{top: 12, right: if(@has_next, do: 40, else: 12)}}

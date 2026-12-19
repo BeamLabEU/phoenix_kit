@@ -1,0 +1,315 @@
+// PhoenixKit's offline service worker (PhoenixKit.Offline).
+//
+// Served at PhoenixKit.Offline.worker_url/0 with Etcher's worker after it, in
+// one file: a site has one worker per scope, and Etcher's registration (its
+// `offline_sw`) already uses that URL, so the browser updates it in place.
+// This part's fetch listener runs first; what it does not answer goes on to
+// Etcher's, untouched.
+//
+//   identity   kit pages carry `x-pk-user` (the signed-in person's uuid, or
+//              "anon"). The worker takes the person from the last page the
+//              NETWORK answered with one, never from a page's message (a
+//              stale tab of someone else, or a kept copy running offline,
+//              could say anything). It answers from kept copies only for
+//              that person, and nothing once the server said "anon".
+//   shell      a page posts {type: "pk-offline:shell", page, urls}: the page
+//              and the files it needs (scripts, styles) are fetched and kept
+//              in "pk-shell:<person>". With no network, a navigation to the
+//              page and those files are answered from there; the page is
+//              marked <meta name="pk-offline-copy">. One page per path,
+//              answered for any query (the page itself shows what the query
+//              names, PhoenixKitOfflinePage): it wins over Etcher's copy of
+//              the URL, which may be older than the last download.
+//   files      offline downloads (packs) are caches named
+//              "pk-pack:<person>:<pack>", written by the page, holding each
+//              file under <origin>/__pk_file__/<uuid>/<variant> (header
+//              x-pk-v: the file's version). A file URL
+//              (…/file/<uuid>/<variant>/<token>?v=…) is answered from there
+//              whatever its token (a private file's token expires): at once
+//              when the version matches, else the network first. Pages post
+//              {type: "pk-offline:packs-changed"} after writing one.
+//   etcher     a kit navigation that the network cannot answer and no shell
+//              holds falls back to Etcher's kept copy of it (its cache, marked
+//              the way Etcher's worker marks it), while someone is signed in.
+//
+// Every cache this worker writes is named "pk-…": the logout wipes them all.
+(function () {
+  "use strict";
+
+  var PREFIX = self.__PK_PREFIX__ || "/";       // the kit's URL prefix (set by the server)
+  var STATE_CACHE = "pk-sw-state";
+  var STATE_KEY = "/__pk_sw_state__";
+  var FILE_KEY = "/__pk_file__/";
+  var SHELL = "pk-shell:", PACK = "pk-pack:";
+  var ETCHER_CACHE = "etcher-offline-v1";       // Etcher's worker (a test keeps it equal)
+  var NETWORK_WAIT_MS = 6000;
+  var FILE_RE = /\/file\/([0-9a-fA-F-]{36})\/([A-Za-z0-9_.-]+)(?:\/|$)/;
+  var USER_RE = /^[A-Za-z0-9-]{1,64}$/;
+
+  var user;            // undefined: not read yet; null: nobody; else the uuid
+  var userLoad = null;
+  var index = null;    // { files: Set(key), shell: Set(url) } for the current person
+  var indexLoad = null;
+
+  function origin() { return self.location.origin; }
+
+  function strip(url) { return String(url).split("#")[0]; }
+  function bare(url) { return strip(url).split("?")[0]; }
+
+  // ── who is signed in ───────────────────────────────────────────────────
+  function loadUser() {
+    if (user !== undefined) return Promise.resolve(user);
+    if (userLoad) return userLoad;
+    userLoad = caches.open(STATE_CACHE).then(function (c) { return c.match(STATE_KEY); })
+      .then(function (res) { return res ? res.json() : {}; })
+      .then(function (st) { if (user === undefined) user = st && USER_RE.test(st.user || "") ? st.user : null; return user; },
+        function () { if (user === undefined) user = null; return user; });
+    return userLoad;
+  }
+
+  function setUser(u) {
+    if (u === user) return Promise.resolve();
+    user = u;
+    index = null; indexLoad = null;
+    return caches.open(STATE_CACHE).then(function (c) {
+      return c.put(STATE_KEY, new Response(JSON.stringify({ user: u }), { headers: { "content-type": "application/json" } }));
+    }).catch(function () {});
+  }
+
+  // A response from the network: the person it was made for.
+  function noteUser(res) {
+    var h = res && res.headers ? res.headers.get("x-pk-user") : null;
+    if (h === null || h === undefined) return Promise.resolve();
+    return setUser(h !== "anon" && USER_RE.test(h) ? h : null);
+  }
+
+  // ── what this person keeps ─────────────────────────────────────────────
+  function cachesOf(kind) {
+    return loadUser().then(function (u) {
+      if (!u) return [];
+      return caches.keys().then(function (names) {
+        return names.filter(function (n) {
+          return kind === SHELL ? n === SHELL + u : n.indexOf(PACK + u + ":") === 0;
+        });
+      });
+    });
+  }
+
+  function loadIndex() {
+    if (index) return Promise.resolve(index);
+    if (indexLoad) return indexLoad;
+    var next = { files: new Set(), shell: new Set() };
+    indexLoad = Promise.all([cachesOf(PACK), cachesOf(SHELL)]).then(function (r) {
+      var jobs = [];
+      r[0].forEach(function (name) {
+        jobs.push(caches.open(name).then(function (c) { return c.keys(); }).then(function (reqs) {
+          reqs.forEach(function (q) { next.files.add(bare(q.url)); });
+        }));
+      });
+      r[1].forEach(function (name) {
+        jobs.push(caches.open(name).then(function (c) { return c.keys(); }).then(function (reqs) {
+          reqs.forEach(function (q) { next.shell.add(strip(q.url)); });
+        }));
+      });
+      return Promise.all(jobs);
+    }).then(function () { index = next; indexLoad = null; return index; },
+      function () { index = next; indexLoad = null; return index; });
+    return indexLoad;
+  }
+
+  function fileKeyOf(url) {
+    var u;
+    try { u = new URL(url); } catch (_) { return null; }
+    if (u.origin !== origin()) return null;
+    var m = FILE_RE.exec(u.pathname);
+    if (!m) return null;
+    return { key: origin() + FILE_KEY + m[1].toLowerCase() + "/" + m[2], v: u.searchParams.get("v") };
+  }
+
+  function fromPacks(key) {
+    return cachesOf(PACK).then(function (names) {
+      return names.reduce(function (p, name) {
+        return p.then(function (hit) {
+          return hit || caches.open(name).then(function (c) { return c.match(key); });
+        });
+      }, Promise.resolve(null));
+    });
+  }
+
+  function fromShell(url, ignoreSearch) {
+    return cachesOf(SHELL).then(function (names) {
+      if (!names.length) return null;
+      return caches.open(names[0]).then(function (c) { return c.match(strip(url), { ignoreSearch: !!ignoreSearch }); });
+    });
+  }
+
+  function fromEtcher(url) {
+    return loadUser().then(function (u) {
+      if (!u) return null;
+      return caches.open(ETCHER_CACHE).then(function (c) { return c.match(strip(url), { ignoreVary: true }); }, function () { return null; });
+    });
+  }
+
+  function withTimeout(promise) {
+    return new Promise(function (resolve, reject) {
+      var t = setTimeout(function () { reject(new Error("timeout")); }, NETWORK_WAIT_MS);
+      promise.then(function (r) { clearTimeout(t); resolve(r); }, function (e) { clearTimeout(t); reject(e); });
+    });
+  }
+
+  // A kept page says so, so the page can start without its LiveView.
+  function marked(res, tag) {
+    return res.text().then(function (html) {
+      var meta = '<meta name="' + tag + '" content="1">';
+      var out = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, function (h) { return h + meta; }) : meta + html;
+      var headers = new Headers(res.headers);
+      headers.delete("content-length");
+      return new Response(out, { status: 200, statusText: "OK", headers: headers });
+    });
+  }
+
+  // ── answering ──────────────────────────────────────────────────────────
+  function underPrefix(url) {
+    try {
+      var u = new URL(url);
+      if (u.origin !== origin()) return false;
+      var p = PREFIX === "/" ? "/" : PREFIX.replace(/\/$/, "") + "/";
+      return u.pathname === PREFIX || u.pathname.indexOf(p) === 0;
+    } catch (_) { return false; }
+  }
+
+  function navigation(request) {
+    return withTimeout(fetch(request)).then(function (res) {
+      return noteUser(res).then(function () { return res; });
+    }, function (err) {
+      // The page kept under this path (this very URL first, then with any
+      // query): the last download's, which shows what the query names itself.
+      // Then Etcher's copy of this very URL, for a path nothing kept (a
+      // board): an older copy must not win over a newer download.
+      return fromShell(request.url, false).then(function (hit) {
+        return hit || fromShell(request.url, true);
+      }).then(function (hit) {
+        if (hit) return marked(hit, "pk-offline-copy");
+        return fromEtcher(request.url).then(function (e) {
+          if (e) return marked(e, "etcher-offline-copy");
+          throw err;
+        });
+      });
+    });
+  }
+
+  function file(request, f) {
+    return fromPacks(f.key).then(function (hit) {
+      if (hit && (!f.v || hit.headers.get("x-pk-v") === f.v)) return hit;
+      return withTimeout(fetch(request)).catch(function (err) {
+        if (hit) return hit;
+        return fromEtcher(request.url).then(function (e) { if (e) return e; throw err; });
+      });
+    });
+  }
+
+  function shellFile(request) {
+    return withTimeout(fetch(request)).catch(function (err) {
+      return fromShell(request.url, false).then(function (hit) {
+        if (hit) return hit;
+        return fromEtcher(request.url).then(function (e) { if (e) return e; throw err; });
+      });
+    });
+  }
+
+  function sameOrigin(url) {
+    try { return new URL(url).origin === origin(); } catch (_) { return false; }
+  }
+
+  // Answered here: Etcher's listener (after this one) leaves the event alone.
+  function answer(event, promise) {
+    event.__pkAnswered = true;
+    event.respondWith(promise);
+  }
+
+  self.addEventListener("fetch", function (event) {
+    var request = event.request;
+    if (request.method !== "GET") return;
+    if (request.mode === "navigate") {
+      if (!underPrefix(request.url)) return;
+      answer(event, navigation(request));
+      return;
+    }
+    var f = fileKeyOf(request.url);
+    // Decided at once. Until the index is read (the worker just woke, maybe
+    // offline; or the person or what they keep just changed), every
+    // same-origin request is ours: the network first, then whatever this
+    // person keeps, then Etcher's copy. Once it is read, only what a download
+    // or a kept page holds; the rest goes on to Etcher (which keeps a
+    // viewer's tiles as they load).
+    if (!index) {
+      var ready = loadIndex();
+      if (!sameOrigin(request.url)) return;
+      answer(event, ready.then(function () { return f ? file(request, f) : shellFile(request); }));
+      return;
+    }
+    if (f) {
+      if (index.files.has(f.key)) answer(event, file(request, f));
+      return;
+    }
+    if (index.shell.has(strip(request.url))) answer(event, shellFile(request));
+  });
+
+  // ── keeping a page ─────────────────────────────────────────────────────
+  function keepShell(data) {
+    // The page first: the server's answer names the person (as every page
+    // through the network does), so a worker registered a moment ago, which
+    // has seen no page yet, learns who it keeps copies for here. A page's
+    // message never names them.
+    var page = data.page && underPrefix(data.page)
+      ? fetch(new Request(data.page, { credentials: "same-origin" })).then(function (res) {
+          return noteUser(res).then(function () { return res; });
+        }, function () { return null; })
+      : Promise.resolve(undefined);
+    return page.then(function (res) {
+      return loadUser().then(function (u) {
+        if (!u) return { kept: 0, failed: 0, reason: "signed_out" };
+        var urls = (Array.isArray(data.urls) ? data.urls : []).filter(function (x) {
+          try { return new URL(x).origin === origin(); } catch (_) { return false; }
+        });
+        return caches.open(SHELL + u).then(function (cache) {
+          var jobs = urls.map(function (x) {
+            return fetch(new Request(x, { credentials: "same-origin", cache: "no-cache" })).then(function (r) {
+              return r && r.ok ? cache.put(strip(x), r).then(function () { return true; }) : false;
+            }, function () { return false; });
+          });
+          if (res !== undefined) {
+            // Kept only for the person the server made it for.
+            jobs.push(res && res.ok && res.headers.get("x-pk-user") === u
+              ? cache.put(bare(data.page), res).then(function () { return true; }, function () { return false; })
+              : Promise.resolve(false));
+          }
+          return Promise.all(jobs).then(function (r) {
+            index = null;
+            var failed = r.filter(function (x) { return !x; }).length;
+            return loadIndex().then(function () { return { kept: r.length - failed, failed: failed }; });
+          });
+        });
+      });
+    });
+  }
+
+  self.addEventListener("message", function (event) {
+    var data = event.data || {};
+    var reply = function (msg) { if (event.source && event.source.postMessage) event.source.postMessage(msg); };
+    if (data.type === "pk-offline:shell") {
+      event.waitUntil(keepShell(data).then(function (r) {
+        reply({ type: "pk-offline:shell-kept", page: data.page, kept: r.kept, failed: r.failed, reason: r.reason || null });
+      }));
+    } else if (data.type === "pk-offline:packs-changed") {
+      index = null;
+      event.waitUntil(loadIndex().then(function () { reply({ type: "pk-offline:packs-ready" }); }));
+    } else if (data.type === "pk-offline:whoami") {
+      event.waitUntil(loadUser().then(function (u) { reply({ type: "pk-offline:you", user: u }); }));
+    }
+  });
+
+  self.addEventListener("activate", function (event) {
+    event.waitUntil(loadIndex());
+  });
+})();

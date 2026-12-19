@@ -562,6 +562,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
   alias PhoenixKit.Modules.Storage.FileInstance
   alias PhoenixKit.Modules.Storage.ImageEditing
   alias PhoenixKit.Modules.Storage.Libraries
+  alias PhoenixKit.Modules.Storage.OfflineFolders
   alias PhoenixKit.Modules.Storage.UploadInbox
   alias PhoenixKit.Modules.Storage.URLSigner
   alias PhoenixKit.Modules.Storage.VariantSets
@@ -2155,6 +2156,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
   defp header_option_field(_), do: nil
 
   defp apply_nav_params(socket, params) do
+    socket = assign(socket, :viewer_open_live, params[:edit] == true)
     {socket, changed?} = apply_view_options(socket, params)
     {socket, params, resized?} = apply_url_page_size(socket, params)
 
@@ -2713,6 +2715,10 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
     # New-folder modal: the typed name plus the default placeholder
     # ("untitled" / "untitled N") shown when left blank.
     |> assign(:show_new_folder_modal, false)
+    # "Make available offline" (Storage.OfflineFolders): offered while on;
+    # the dialog holds the folder's summary while open.
+    |> assign(:offline_folders, OfflineFolders.enabled?())
+    |> assign(:offline_dialog, nil)
     |> assign(:new_folder_name, "")
     |> assign(:new_folder_placeholder, "")
     # Expand state for the Move modal's directory tree (separate from the
@@ -3607,6 +3613,54 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
   # Open the New-folder modal, seeding the placeholder with the next default
   # name. Creation itself is deferred to "submit_new_folder" so Cancel adds
   # nothing.
+  # "Make available offline": reading only, so open to a read-only viewer;
+  # the viewer gate above has already refused a folder they cannot see.
+  def handle_event("offline_folder_open", %{"folder-uuid" => uuid}, socket) do
+    scope =
+      socket.assigns[:phoenix_kit_current_scope] ||
+        editor_scope(socket.assigns[:phoenix_kit_current_user])
+
+    case OfflineFolders.summary(scope, uuid) do
+      {:ok, summary} ->
+        {:noreply, assign(socket, :offline_dialog, summary)}
+
+      _ ->
+        {:noreply,
+         put_flash(socket, :error, gettext("This folder cannot be made available offline."))}
+    end
+  end
+
+  def handle_event("offline_folder_close", _params, socket),
+    do: {:noreply, assign(socket, :offline_dialog, nil)}
+
+  def handle_event("offline_folder_start", params, socket) do
+    case socket.assigns.offline_dialog do
+      %{"folder_uuid" => uuid} = summary ->
+        tree? = params["scope"] == "tree" and is_map(summary["subtree"])
+        chosen = if tree?, do: summary["subtree"], else: summary["direct"]
+
+        if chosen["over"] or chosen["count"] == 0 do
+          {:noreply, socket}
+        else
+          url =
+            Routes.path("/api/media/offline/folders/#{uuid}") <>
+              if(tree?, do: "?subfolders=1", else: "")
+
+          {:noreply,
+           socket
+           |> assign(:offline_dialog, nil)
+           |> push_event("pk:offline-folder", %{
+             url: url,
+             id: OfflineFolders.pack_id(uuid, tree?),
+             label: summary["label"]
+           })}
+        end
+
+      _ ->
+        {:noreply, socket}
+    end
+  end
+
   def handle_event("open_new_folder_modal", _params, socket)
       when socket.assigns.readonly == true do
     {:noreply, log_readonly_blocked(socket, "open_new_folder_modal")}

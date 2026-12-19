@@ -17,6 +17,7 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.Settings do
   alias PhoenixKit.Modules.Storage.BucketCredentials
   alias PhoenixKit.Modules.Storage.BucketLog
   alias PhoenixKit.Modules.Storage.ImageEditing
+  alias PhoenixKit.Modules.Storage.OfflineFolders
   alias PhoenixKit.Modules.Storage.Profiles
   alias PhoenixKit.Modules.Storage.VariantSets
   alias PhoenixKit.PubSub.Manager, as: PubSubManager
@@ -107,6 +108,7 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.Settings do
       |> assign(:bucket_log_retention_days, bucket_log_retention_days)
       |> assign(:form_bucket_log_retention_days, bucket_log_retention_days)
       |> assign(:external_tools, Dependencies.external_tools())
+      |> assign_offline_folders()
 
     # A library's reconcile run moving updates the Libraries tab's sync column.
     if connected?(socket) do
@@ -183,6 +185,10 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.Settings do
     {:noreply, assign(socket, :form_annotated_thumbnails_enabled, new_value)}
   end
 
+  def handle_event("toggle_form_offline_folders", _params, socket) do
+    {:noreply, assign(socket, :form_offline_folders, not socket.assigns.form_offline_folders)}
+  end
+
   def handle_event("toggle_form_resumable_uploads", _params, socket) do
     {:noreply, assign(socket, :form_resumable_uploads, not socket.assigns.form_resumable_uploads)}
   end
@@ -237,6 +243,18 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.Settings do
           params["form_bucket_log_retention_days"],
           socket.assigns.form_bucket_log_retention_days
         )
+      )
+      |> assign(
+        :form_offline_max_files,
+        params["form_offline_max_files"]
+        |> positive_param(socket.assigns.form_offline_max_files)
+        |> min(OfflineFolders.max_files_ceiling())
+      )
+      |> assign(
+        :form_offline_max_mb,
+        params["form_offline_max_mb"]
+        |> positive_param(socket.assigns.form_offline_max_mb)
+        |> min(OfflineFolders.max_mb_ceiling())
       )
 
     {:noreply, socket}
@@ -293,6 +311,24 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.Settings do
       Actor.opts(socket) ++ [source: "settings"]
     )
 
+    Settings.update_setting(
+      "storage_offline_folders",
+      if(socket.assigns.form_offline_folders, do: "true", else: "false"),
+      Actor.opts(socket) ++ [source: "settings"]
+    )
+
+    Settings.update_setting(
+      "storage_offline_max_files",
+      to_string(socket.assigns.form_offline_max_files),
+      Actor.opts(socket) ++ [source: "settings"]
+    )
+
+    Settings.update_setting(
+      "storage_offline_max_mb",
+      to_string(socket.assigns.form_offline_max_mb),
+      Actor.opts(socket) ++ [source: "settings"]
+    )
+
     # Read back what was saved, so the form shows what is stored
     saved_annotated_thumbnails =
       Settings.get_setting("storage_annotated_thumbnails_enabled", "false")
@@ -317,6 +353,7 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.Settings do
       |> assign(:form_trash_retention_days, Storage.trash_retention_days())
       |> assign(:bucket_log_retention_days, BucketLog.retention_days())
       |> assign(:form_bucket_log_retention_days, BucketLog.retention_days())
+      |> assign_offline_folders()
       |> put_flash(:info, gettext("Storage settings updated successfully"))
 
     {:noreply, socket}
@@ -692,5 +729,21 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.Settings do
       {int, _} -> int
       :error -> fallback
     end
+  end
+
+  # The form's offline folders values, read through OfflineFolders (its
+  # defaults and ceilings): the form shows what is used.
+  defp assign_offline_folders(socket) do
+    on? = OfflineFolders.setting_on?()
+    files = OfflineFolders.max_files()
+    mb = div(OfflineFolders.max_bytes(), 1_000_000)
+
+    socket
+    |> assign(:offline_folders, on?)
+    |> assign(:form_offline_folders, on?)
+    |> assign(:offline_max_files, files)
+    |> assign(:form_offline_max_files, files)
+    |> assign(:offline_max_mb, mb)
+    |> assign(:form_offline_max_mb, mb)
   end
 end

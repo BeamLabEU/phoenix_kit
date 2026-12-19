@@ -13,17 +13,23 @@ defmodule PhoenixKitWeb.Components.MediaCanvasViewerOfflineTest do
   import Plug.Test, only: [conn: 3]
   import Plug.Conn, only: [get_resp_header: 2]
 
+  alias PhoenixKit.Utils.Routes
   alias PhoenixKitWeb.Components.MediaCanvasViewer
 
   setup do
-    previous = Application.fetch_env(:phoenix_kit, :offline_annotations)
+    saved =
+      for key <- [:offline_annotations, :offline],
+          do: {key, Application.fetch_env(:phoenix_kit, key)}
 
     on_exit(fn ->
-      case previous do
-        {:ok, value} -> Application.put_env(:phoenix_kit, :offline_annotations, value)
-        :error -> Application.delete_env(:phoenix_kit, :offline_annotations)
-      end
+      Enum.each(saved, fn
+        {key, {:ok, value}} -> Application.put_env(:phoenix_kit, key, value)
+        {key, :error} -> Application.delete_env(:phoenix_kit, key)
+      end)
     end)
+
+    Application.delete_env(:phoenix_kit, :offline)
+    :ok
   end
 
   describe "the switch" do
@@ -50,21 +56,60 @@ defmodule PhoenixKitWeb.Components.MediaCanvasViewerOfflineTest do
       |> PhoenixKitWeb.AssetsController.serve(%{"file" => "etcher-offline-sw.js"})
     end
 
-    test "is Etcher's, served so the browser keeps it current and may widen its scope" do
+    test "is core's part and Etcher's, served so the browser keeps it current and may widen its scope" do
       Application.put_env(:phoenix_kit, :offline_annotations, true)
       conn = get_worker()
 
       assert conn.status == 200
-      assert conn.resp_body == Etcher.offline_worker()
+      assert conn.resp_body == PhoenixKit.Offline.worker_script()
+      assert conn.resp_body =~ Etcher.offline_worker()
+      assert conn.resp_body =~ "PhoenixKit's offline service worker"
       assert [type] = get_resp_header(conn, "content-type")
       assert type =~ "text/javascript"
       assert get_resp_header(conn, "cache-control") == ["no-cache"]
       assert get_resp_header(conn, "service-worker-allowed") == ["/"]
     end
 
-    test "is not there while offline annotating is off" do
+    test "core's part comes first (its fetch listener decides first), with the kit's prefix" do
+      script = PhoenixKit.Offline.worker_script()
+      {core, _} = :binary.match(script, "PhoenixKit's offline service worker")
+      {etcher, _} = :binary.match(script, "Etcher's offline service worker")
+      assert core < etcher
+      assert script =~ ~s(self.__PK_PREFIX__ = "#{Routes.url_prefix()}";)
+    end
+
+    test "is not there while both offline switches are off" do
       Application.delete_env(:phoenix_kit, :offline_annotations)
       assert get_worker().status == 404
+    end
+
+    test "is there for the offline foundation alone (its pages and downloads need it)" do
+      Application.delete_env(:phoenix_kit, :offline_annotations)
+      Application.put_env(:phoenix_kit, :offline, enabled: true)
+      assert get_worker().status == 200
+    end
+  end
+
+  describe "who the worker keeps copies for" do
+    defp page(user, type) do
+      conn(:get, "/phoenix_kit/admin/media", %{})
+      |> Plug.Conn.assign(:phoenix_kit_current_user, user)
+      |> PhoenixKit.Offline.stamp_identity()
+      |> Plug.Conn.put_resp_content_type(type)
+      |> Plug.Conn.send_resp(200, "x")
+    end
+
+    test "a kit page says whose it is, or anon" do
+      Application.put_env(:phoenix_kit, :offline_annotations, true)
+      assert get_resp_header(page(%{uuid: "u-1"}, "text/html"), "x-pk-user") == ["u-1"]
+      assert get_resp_header(page(nil, "text/html"), "x-pk-user") == ["anon"]
+    end
+
+    test "not on other responses, nor with both switches off" do
+      Application.put_env(:phoenix_kit, :offline_annotations, true)
+      assert get_resp_header(page(%{uuid: "u-1"}, "application/json"), "x-pk-user") == []
+      Application.delete_env(:phoenix_kit, :offline_annotations)
+      assert get_resp_header(page(%{uuid: "u-1"}, "text/html"), "x-pk-user") == []
     end
   end
 

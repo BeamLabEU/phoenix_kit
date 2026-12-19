@@ -43,10 +43,24 @@ defmodule PhoenixKit.Offline do
   `<html>`) and the unsent-work guard (`data-pk-unsent-guard`) need no
   switch: they store nothing.
 
+  ## Logging out
+
+  What a device keeps for offline use is the signed-in person's, so a logout
+  takes it all: the outbox, Etcher's offline copies (pages, pictures, shapes,
+  photos waiting for upload) and every browser cache named `pk-…`. A click
+  on a link to `/users/log-out` is held while `phoenix_kit.js` asks each of
+  these sources (`window.PhoenixKitOffline.source/2`; a module registers its
+  own); when changes made offline are not sent yet, the kit's dialog asks
+  first (Cancel stays signed in). The page after a logout forgets
+  everything once more (`after_logout/1`), for a logout that came another
+  way.
+
   Guide: `dev_docs/guides/2026-12-11-offline-foundation.md`; design:
   `dev_docs/plans/2026-12-11-offline-foundation.md`. The two switches are
   independent: turning one on never turns on the other.
   """
+
+  use Gettext, backend: PhoenixKitWeb.Gettext
 
   import Plug.Conn, only: [fetch_cookies: 1, put_resp_cookie: 4, delete_resp_cookie: 3]
 
@@ -71,13 +85,108 @@ defmodule PhoenixKit.Offline do
   def enabled?, do: Application.get_env(:phoenix_kit, :offline_annotations, false) == true
 
   @doc """
-  Where core serves Etcher's offline service worker.
+  Where core serves the site's offline service worker.
 
   The same on every page, whatever the language: a site has one worker, and
-  registering it under a second URL replaces the first registration.
+  registering it under a second URL replaces the first registration. The
+  name is Etcher's, which registered it first; the file holds core's worker
+  and Etcher's (`worker_script/0`).
   """
   @spec worker_url() :: String.t()
   def worker_url, do: Routes.path("/assets/etcher-offline-sw.js", locale: :none)
+
+  @doc """
+  Whether the offline service worker is served: while either switch is on
+  (Etcher's offline annotating needs it, and so do the foundation's offline
+  pages and downloads).
+  """
+  @spec worker_on?() :: boolean()
+  def worker_on?, do: enabled?() or available?()
+
+  @worker_path Path.expand("../../priv/static/assets/phoenix_kit_offline_sw.js", __DIR__)
+  @external_resource @worker_path
+  @worker_core File.read!(@worker_path)
+
+  @doc """
+  The service worker served at `worker_url/0`: core's part
+  (`priv/static/assets/phoenix_kit_offline_sw.js`: who is signed in, kept
+  pages, offline downloads), then Etcher's worker unchanged (it keeps a
+  viewer's page and pictures), whose fetch listener leaves alone a request
+  core's part answered. Core's listener is registered first, so it decides
+  first.
+  """
+  @spec worker_script() :: String.t()
+  def worker_script do
+    prefix = Jason.encode!(Routes.url_prefix())
+
+    """
+    self.__PK_PREFIX__ = #{prefix};
+    #{@worker_core}
+    ;(function () {
+      // Etcher's worker. Its fetch listener skips what core's part answered.
+      var add = self.addEventListener;
+      self.addEventListener = function (type, fn, opts) {
+        var wrapped = type !== "fetch" ? fn : function (event) {
+          if (event.__pkAnswered) return;
+          return fn.call(this, event);
+        };
+        return add.call(self, type, wrapped, opts);
+      };
+      try {
+        (function () {
+    #{etcher_worker()}
+        })();
+      } finally {
+        self.addEventListener = add;
+      }
+    })();
+    """
+  end
+
+  # Called directly: the etcher floor always has it (see AssetsController).
+  defp etcher_worker, do: Etcher.offline_worker()
+
+  @doc """
+  The header a kit page's response carries for the offline worker: the
+  signed-in person's uuid, or `"anon"`. The worker takes the person from the
+  last page the network answered and keeps copies only for them
+  (`priv/static/assets/phoenix_kit_offline_sw.js`).
+  """
+  @spec identity_header() :: String.t()
+  def identity_header, do: "x-pk-user"
+
+  @doc """
+  Stamps an HTML response with `identity_header/0`, while `worker_on?/0`.
+  Run on every kit page (`PhoenixKitWeb.Integration`'s auto setup), after the
+  current user is known.
+  """
+  @spec stamp_identity(Plug.Conn.t()) :: Plug.Conn.t()
+  def stamp_identity(%Plug.Conn{} = conn) do
+    if worker_on?() do
+      Plug.Conn.register_before_send(conn, &put_identity/1)
+    else
+      conn
+    end
+  end
+
+  defp put_identity(conn) do
+    html? =
+      conn
+      |> Plug.Conn.get_resp_header("content-type")
+      |> Enum.any?(&String.starts_with?(&1, "text/html"))
+
+    if html? do
+      who =
+        case conn.assigns[:phoenix_kit_current_user] do
+          %{uuid: uuid} when is_binary(uuid) -> uuid
+          _ -> "anon"
+        end
+
+      Plug.Conn.put_resp_header(conn, identity_header(), who)
+    else
+      conn
+    end
+  end
 
   @doc """
   Whether the offline foundation is on (`config :phoenix_kit, :offline,
@@ -130,10 +239,12 @@ defmodule PhoenixKit.Offline do
   @doc """
   Called by every logout path (`PhoenixKitWeb.Users.Auth.log_out_user/1`,
   and the logout of one account of several). When this browser has ever
-  written to the outbox (`used_cookie/0` came with the request), answers
-  with `wipe_cookie/0`, so the next page that loads `phoenix_kit.js` deletes
-  the outbox database, and drops `used_cookie/0`. Otherwise the conn is
-  returned untouched: a site that never used the outbox sends no new cookie.
+  written to the outbox (`used_cookie/0` came with the request), or offline
+  annotating is on (`enabled?/0`: Etcher may keep copies on the device),
+  answers with `wipe_cookie/0`, so the next page that loads `phoenix_kit.js`
+  deletes the outbox database and forgets every offline copy, and drops
+  `used_cookie/0`. Otherwise the conn is returned untouched: a site that
+  keeps nothing offline sends no new cookie.
 
   Runs whatever `available?/0` says, so turning the foundation off later
   still wipes what was stored while it was on.
@@ -142,7 +253,7 @@ defmodule PhoenixKit.Offline do
   def after_logout(%Plug.Conn{} = conn) do
     conn = fetch_cookies(conn)
 
-    if Map.has_key?(conn.req_cookies, @used_cookie) do
+    if Map.has_key?(conn.req_cookies, @used_cookie) or enabled?() do
       conn
       |> put_resp_cookie(@wipe_cookie, "1",
         path: "/",
@@ -155,6 +266,24 @@ defmodule PhoenixKit.Offline do
     else
       conn
     end
+  end
+
+  # The logout question `phoenix_kit.js` asks (`LOGOUT_WORDS` there, which a
+  # test keeps equal to the .po files). Never called: it is where
+  # `mix gettext.extract` finds them.
+  @doc false
+  def __logout_words__ do
+    [
+      gettext("Log out and delete unsent changes?"),
+      gettext(
+        "Changes made on this device and not sent yet: %{count}. Logging out deletes them. To keep them, cancel, go online and wait until they are sent.",
+        count: 0
+      ),
+      gettext(
+        "Changes made on this device may not be sent yet. Logging out deletes them. To keep them, cancel, go online and wait until they are sent."
+      ),
+      gettext("Log out and delete")
+    ]
   end
 
   defp raw_config do

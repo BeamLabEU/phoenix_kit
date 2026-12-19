@@ -272,6 +272,10 @@ has_multi_selector = context_selector_configs != [] %> <!DOCTYPE html>
               current_path={assigns[:url_path] || "/dashboard"}
               current_locale={assigns[:current_locale]}
             />
+            <PhoenixKitWeb.Components.AccountMenu.offline_status
+              :if={assigns[:phoenix_kit_current_scope]}
+              id="pk-dashboard-offline-status"
+            />
             <PhoenixKitWeb.Components.UserDashboardNav.user_dropdown
               scope={assigns[:phoenix_kit_current_scope]}
               current_path={assigns[:url_path] || "/dashboard"}

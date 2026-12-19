@@ -138,8 +138,8 @@ elements.
 it with `pk_offline_wipe` (`PhoenixKit.Offline.after_logout/1`); the next page
 that loads `phoenix_kit.js` deletes the whole outbox database, every person
 and namespace, and only then drops the cookie. A logout therefore loses
-unsent entries: a module that queues work should tell the person before
-they sign out. The mark carries a short tag of its writer, so a tab that
+unsent entries; the logout question (next section) asks about them first.
+The mark carries a short tag of its writer, so a tab that
 was open before anything was written refuses (`signed_out`) once another
 person wrote. If local storage is available, a completed wipe also changes
 `localStorage["pk_offline_wipe"]`. This value contains no account details.
@@ -147,10 +147,256 @@ It tells an idle tab that missed both cookie changes to refuse further writes
 until reloaded. If a session is revoked or expires elsewhere, the data stays
 partitioned until the next logout on the device.
 
-## Not there yet
+## What the device keeps, at logout
 
-- Opening a page with no connection (an app-shell service worker): designed
-  in the plan, not built. A site has one service worker per scope, and
-  Etcher's already holds `/`; do not register another.
+Everything a device keeps for offline use is the signed-in person's, so a
+logout takes it all. `phoenix_kit.js` knows each kind of thing kept as a
+**source**:
+
+```js
+window.PhoenixKitOffline.source("my_module", {
+  kept:    () => Promise<boolean>,        // anything on this device at all? (cheap)
+  pending: () => Promise<number | null>,  // changes not sent yet; null = cannot tell
+  forget:  () => Promise                  // delete it all
+});
+```
+
+Built in: `outbox` (the store above; every entry counts as unsent),
+`caches` (every browser cache named `pk-…`, the prefix for core's own
+offline copies) and `etcher` (Etcher's offline pages, pictures, shapes and
+photos waiting for upload; its count loads Etcher only when Etcher's
+database exists, its forget does not need Etcher). Register a source when
+your script runs; registering a name again replaces it. A module that keeps
+its data in the outbox or in a `pk-…` cache needs no source of its own.
+
+A click on any link to `/users/log-out` (core's menus, the confirmation and
+referral pages, a host's own) is held while the sources are asked:
+
+- nothing kept anywhere: the logout goes straight on;
+- kept, nothing unsent: everything is forgotten, then the logout;
+- unsent changes: the kit's dialog asks "Log out and delete unsent changes?"
+  with the count (or "may not be sent yet" when a source could not tell).
+  Cancel stays signed in and keeps everything; confirming forgets
+  everything, then logs out.
+
+A source that does not answer within 4 s is skipped, so a logout is never
+stuck. The page after a logout (`pk_offline_wipe`, sent at every logout
+while offline annotating is on, or once the outbox was used) forgets every
+source again, for a logout that came another way. `PhoenixKitOffline.pending()`,
+`forgetAll()` and `beforeLogout()` are there for a module's own sign-out
+button. `window.PhoenixKitConfirm.ask({text, title, confirm, cancel,
+danger})` is the kit's confirm dialog from code (resolves true or false).
+
+## The offline service worker
+
+A site has one service worker per scope. Core serves it at
+`PhoenixKit.Offline.worker_url/0` while either switch is on
+(`worker_on?/0`): core's part (`priv/static/assets/phoenix_kit_offline_sw.js`)
+and then Etcher's worker, in one file (`worker_script/0`). Etcher's layer
+registers that URL already, so browsers that had Etcher's worker get this
+one in place. Do not register another worker at `/`.
+
+- **Whose copies.** Every kit page's HTML response carries `x-pk-user`
+  (the person's uuid, or `anon`; `Offline.stamp_identity/1` in the kit's
+  pipeline). The worker takes the person from the last page the network
+  answered and answers from kept copies only for them, and from none after
+  an `anon` page. A page's own message never names the person.
+- **Keeping a page.** On a page with the `OfflineMarker`
+  (`data-pk-offline-sw` names the worker),
+  `PhoenixKitOffline.worker.keepPage(extraUrls)` registers the worker and has
+  it keep the page and its own scripts and styles in `pk-shell:<person>`.
+  With no connection the page opens from there, marked
+  `<meta name="pk-offline-copy">`; it is the page's dead render, so a
+  LiveView page needs JavaScript of its own to work from local data.
+- **Downloads (packs).** A cache named `pk-pack:<person>:<pack>` holding a
+  file under `<origin>/__pk_file__/<uuid>/<variant>` (header `x-pk-v`: the
+  file's version, the `v` of its URL) answers that file's URL whatever its
+  token, at once while the version matches. Write the cache from the page,
+  then call `PhoenixKitOffline.worker.packsChanged()`.
+- Requests the worker does not hold go on to Etcher's part unchanged. Offline,
+  a navigation gets the page kept under that path (one per path, whatever
+  the query: the page shows what the query names itself), and only for a
+  path nothing kept, Etcher's copy of exactly that URL (a board). Etcher's
+  copy may be older than the last download, so it never wins over it.
+
+All of it is named `pk-…`, so the logout takes it.
+
+### Offline packs (`PhoenixKitOffline.packs`)
+
+The page-side downloader for packs, for any page with the `OfflineMarker`:
+
+- `download(manifest, {onProgress, concurrency, pauseMs})`: a manifest is
+  `{id, label, href, kind, files: [{uuid, variant, url, v, bytes}], <section>: [...]}`.
+  It fetches only what the pack lacks or holds in another version (`x-pk-v`),
+  three at a time with a short pause, a server error tried again and a
+  refusal not, removes what the manifest no longer lists, then hands each
+  other section to the code registered for it and tells the worker. Before
+  anything starts it checks the device's free space
+  (`navigator.storage.estimate`: room for it plus 10% and 20 MB, or
+  `reason: "no_space"`) and asks for persistent storage. Interrupted, the
+  next run fetches only what is still missing; a pack is `complete` once
+  every file is in.
+- `list()`, `get(id)`, `remove(id)`, `cancel(id)`, `freeSpace()`.
+- `handle(section, fn)`: who keeps a section. Core registers `etcher`
+  (`[{key, shapes}]` → `Etcher.offline.seed/2`, which never writes over
+  changes the device has not sent).
+
+### Media folders available offline
+
+`PhoenixKit.Modules.Storage.OfflineFolders` builds a folder's manifest (the
+pictures the person may see there, with the sizes the grid and the viewer
+use, and each picture's drawing under the viewer's offline key `file:<uuid>`),
+served at `GET <prefix>/api/media/offline/folders/:uuid[?subfolders=1]` and
+`…/:uuid/summary`. The manifest also names the folders it covers
+(`folders`), each picture with its folder (`photos`) and where drawings go
+back to (`shapes_url`, with `:uuid` for the picture).
+
+### "Go offline" in the account menu
+
+Offline comes to the interface page by page, through one menu item in both
+account menus (`AccountMenu.go_offline_item/1`, rendered while
+`PhoenixKit.Offline.available?/0`). Every page shows it; it stays greyed
+out with "Not available on this page yet" unless the page renders an element
+with `data-pk-offline-provider` whose `data-pk-offline-ready` is `"true"`.
+`phoenix_kit.js` checks this whenever a menu opens and after every LiveView
+navigation. A click sends `pk:go-offline` on `window`, with
+`detail.provider` the element; the provider does the rest. A new page that
+learns to work offline renders a provider and listens for the event: the
+item becomes clickable there with no change to the menus.
+
+Media's provider is the browser (`data-pk-offline-provider="media-folder"`),
+ready while a folder is open. Its `MediaOffline` hook opens the dialog: the
+count and size for the folder alone and with its subfolders. A choice over
+the limits (Settings → Media: at most 300 photos and 1024 MB by default,
+`storage_offline_max_files` / `storage_offline_max_mb`) is shown and
+refused, here and on the server. The hook then:
+
+1. fetches each picture's viewer as the page renders it
+   (`?folder=…&file=…&edit=1`; `edit=1` opens it on the drawing layer instead of the
+   burned copy, which only the server can switch) and keeps the viewer
+   modal of each answer in the pack's `items`;
+2. downloads the files;
+3. asks the worker to keep the page with the admin bundle and the Fresco,
+   Etcher and Tessera files, and loads those libraries into the page.
+
+It also shows progress, badges the folders this device keeps ("Offline")
+and removes one. Needs the foundation switch; the setting
+`storage_offline_folders` turns the offer off.
+
+### The page, offline
+
+`window.PhoenixKitOfflinePage` (admin bundle) keeps a Media page working
+when the connection goes, with the same buttons in the same places. It
+acts while the folder on screen is one this device keeps and either the
+connection is not `online` (`pk:connection`) or the page is the worker's
+kept copy (`pk-offline-copy`; `phoenix_kit.js` starts it then, until the
+LiveView joins). The `MediaOffline` hook starts it on a connected page.
+
+- An "Offline" mark beside the account menu (see "The mark" below). LiveView's own reconnecting
+  notices (`#client-error`, `#server-error`) are hidden while it shows, and
+  every `phx:page-loading-start` of its tries to reconnect is answered with
+  `phx:page-loading-stop`, so the host's loading bar stays away.
+- A kept page loaded at `?file=…` opens that picture.
+- A click on a picture opens its kept viewer in an overlay outside the
+  LiveView container. `Etcher.offline.mount(root, {annotate: true})` starts
+  it with this device's shapes. Next/previous (the arrows, the arrow keys)
+  follow the order of the cards on the page; Escape, the close button and
+  the backdrop close it.
+- Any other control that would ask the server says "This needs a
+  connection" and does nothing. The account menu and the ⋮ menus still
+  open.
+
+The page never reloads, so the laser meter's Bluetooth link carries on from
+one picture to the next. A viewer that was already open when the connection
+went is the page's own, and Etcher's live layer keeps its changes itself.
+
+Once the page is back (the connection `online`, or the kept copy's LiveView
+joined), the mark goes and what was drawn is sent. Etcher's
+`etcher:server-back` reload is cancelled while the page is offline. Each
+picture goes through `Etcher.offline.sync(key, {fetch, save})`:
+
+1. `GET <prefix>/api/media/offline/files/:file_uuid/shapes` reads the
+   server's shapes.
+2. They are merged three ways with this device's, as the online load does.
+3. The result is written back with a `PUT` to the same path.
+
+A picture still open in the overlay is sent when it is closed. The server
+writes the list as the viewer's `etcher:annotations-changed` does
+(`MediaCanvasViewer.save_shapes/3`), only for a picture the person may draw
+on (`annotation_row_writable?/2`, the library and the viewer rule).
+
+Folders work offline too. The download keeps each folder's page (this
+browser as `?folder=…` renders it): the folder itself, and with
+"subfolders" every folder below it. A tap on a kept folder (its card, a
+row, the tree, the breadcrumb) shows that page in place:
+
+- The browser's children are replaced, except those LiveView leaves alone
+  (`phx-update="ignore"`: the `MediaOffline` hook's element stays the
+  same node).
+- LiveView's own children are kept aside. Their hooks are still LiveView's
+  and run again when it reconnects. A hook must not push from an element
+  out of the page (`PageSizeAutoFit` checks `isConnected`).
+- The URL gets a history entry written the way LiveView writes a patch
+  (`type: "patch"`, its position), so LiveView's Back and Forward work
+  over it later. LiveView's `href` follows the URL, so it joins in that
+  folder.
+
+Back and Forward while offline are answered from the kept pages, or refused
+("needs a connection") for a folder that was not downloaded.
+`phoenix_kit.js` registers its popstate listener before LiveView's
+(`PhoenixKitInternals.popstateFirst`). A listener on `window` itself runs
+in the order it was added, capture or not, and LiveView's would replace
+the whole page.
+
+When the socket opens again (`liveSocket.getSocket().onOpen`), LiveView's
+own children go back before its join answers, and the join patches them
+into the folder of the URL. If the server still does not answer, the kept
+page is shown again after five seconds. A reload with no connection gets
+the kept page under the folder's URL and shows the folder the URL names.
+
+### The mark
+
+One mark (`PhoenixKitOfflinePage`, `renderChip`) says where the page stands:
+
+- "Offline", and "Offline · N to send" once pictures have been drawn on,
+  while there is no connection;
+- "N to send" online while some still wait (a send that failed);
+- nothing online when all is sent: that the folder is kept is said by the
+  account menu's Go offline item, not the header.
+
+It sits in the header slot `AccountMenu.offline_status/1` renders beside the
+account menu (`data-pk-offline-status`, `phx-update="ignore"`, in the admin
+header and the user dashboard), so it is in the header's flow and a modal
+covers it. While a picture is open offline it moves into the viewer, beside
+its close button. A page with no slot gets it fixed beside the avatar. The
+count is Etcher's `dirtyKeys()` of pictures (`file:` keys), refreshed every
+three seconds while offline or a viewer is open; Etcher is not loaded for a
+count alone unless it kept something.
+
+The account menu's "Go offline" shows a check and "Ready offline. Downloaded
+<when>." on a folder this device keeps (`PhoenixKitOfflinePage.keptSince/1`,
+read by `goOfflineItems` in `phoenix_kit.js`). Choosing it again downloads
+the folder again. The dialog's button is "Go offline" too.
+
+### Thumbnails of what was drawn offline
+
+Online, a drawing is burned into the picture's thumbnails when its viewer
+closes (`AnnotationBurn`). Offline the same burn is made in the page: when a
+picture's viewer closes or steps to the next one and its drawing differs from
+the burn on file, the driver renders it (`burnCapturePlan` + `burnRender`,
+from the largest size the device has, else the one on screen) and:
+
+- shows it at once in every picture of the page showing that file (cards,
+  rows, kept folder pages);
+- keeps it in Cache Storage `pk-offline-burns`, so a reload with no
+  connection still shows it;
+- uploads it with `burnUpload` once the drawing itself has been sent, and
+  puts the server's new URLs in place.
+
+A burn made from a smaller size than the largest is sent without its
+fingerprint, so the next close online burns it again from the original.
+
+Not yet offline: the other Media controls.
+
+## Not there yet
 - A `drain` helper with retries and a cross-tab lock.
-- Wiping Etcher's offline data at logout (see the plan's Risks).
