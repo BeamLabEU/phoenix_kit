@@ -54,7 +54,7 @@ defmodule PhoenixKit.SignInMethod do
       called once each time the page resolves its methods (at mount) so it can
       return the module's own `gettext("Smart-ID")` in the request's locale. A
       function that raises or returns anything but a string that is not blank
-      hides the method (with one warning).
+      hides the method (at most one warning per module).
     * `:icon` — a heroicon name (`"hero-identification"`), or none.
     * `:path` (required) — where the button goes: a local path WITHOUT the URL
       prefix, starting with `/`, with no query or fragment
@@ -65,7 +65,7 @@ defmodule PhoenixKit.SignInMethod do
     * `:visible` — a one-argument function, called with the page's context
       `%{page: :login | :register, host: binary | nil, scope: term | nil}`;
       the button shows when it returns `true`. One that raises hides the
-      method (with one warning). Default: always visible. On these pages
+      method (at most one warning per module). Default: always visible. On these pages
       `scope` is the anonymous scope (`PhoenixKit.Users.Auth.Scope` with
       `authenticated?: false`; `nil` when the host mounts the page without
       PhoenixKit's scope hook): a signed-in visitor is redirected before the
@@ -274,7 +274,7 @@ defmodule PhoenixKit.SignInMethod do
   defp check_label(label) when is_binary(label) do
     if usable_text?(label),
       do: :ok,
-      else: {:error, "the label must be a string or a zero-arity function"}
+      else: {:error, "the label must not be blank"}
   end
 
   defp check_label(label) when is_function(label, 0), do: :ok
@@ -355,7 +355,7 @@ defmodule PhoenixKit.SignInMethod do
   end
 
   @doc """
-  The method's label, or `nil` (with one warning) when the label function
+  The method's label, or `nil` (at most one warning per module) when the label function
   raises, throws, exits or returns something that is not a string with text in
   it: such a method is not offered. A string label is returned as it is; a
   function is called each time.

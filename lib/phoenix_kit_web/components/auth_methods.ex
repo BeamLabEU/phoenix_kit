@@ -22,6 +22,7 @@ defmodule PhoenixKitWeb.Components.AuthMethods do
   use Phoenix.Component
   use Gettext, backend: PhoenixKitWeb.Gettext
 
+  alias PhoenixKit.SignInMethod
   alias PhoenixKit.Utils.Routes
   alias PhoenixKitWeb.Components.Core.Icon
 
@@ -50,21 +51,29 @@ defmodule PhoenixKitWeb.Components.AuthMethods do
   """
   attr :methods, :list,
     required: true,
-    doc: "from `PhoenixKit.SignInMethod.for_socket/2` (or `list/1`), whose labels are resolved"
+    doc:
+      "from `PhoenixKit.SignInMethod.for_socket/2` (or `list/1`); a method with no usable label is skipped"
 
   attr :return_to, :string, default: nil
 
   def sign_in_method_links(assigns) do
     ~H"""
     <.link
-      :for={method <- @methods}
+      :for={{method, label} <- labelled(@methods)}
       id={"sign-in-method-#{method.id}"}
       href={Routes.path(method.path, locale: :none) <> Routes.return_to_query(@return_to)}
       class="btn btn-outline w-full gap-2"
     >
       <Icon.icon :if={method.icon} name={method.icon} class="w-5 h-5" />
-      <span>{method.label}</span>
+      <span>{label}</span>
     </.link>
     """
+  end
+
+  # The pages hand over methods whose labels are already resolved; a method
+  # that still carries a label function is resolved here, and one with no
+  # usable label is left out.
+  defp labelled(methods) do
+    for method <- methods, label = SignInMethod.label(method), do: {method, label}
   end
 end

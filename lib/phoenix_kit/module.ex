@@ -1176,8 +1176,8 @@ defmodule PhoenixKit.Module do
         [
           %{
             id: "my-tab",
-            # `use Gettext, backend: MyModule.Gettext` in this module; called once
-            # when the page resolves its methods, after the request's locale is set
+            # `use Gettext, backend: MyModule.Gettext` in this module; called on
+            # every render, after the request's locale is set
             label: fn -> gettext("My tab") end,
             icon: "hero-puzzle-piece",
             after: "security",

@@ -482,5 +482,32 @@ defmodule PhoenixKitWeb.Users.SignInMethodsPagesTest do
 
       assert html == ""
     end
+
+    test "skips a method whose label is unusable" do
+      {:ok, blank} =
+        SignInMethod.new(%{id: "sim-blank", label: fn -> "" end, path: "/users/sim-blank/start"})
+
+      capture_log(fn ->
+        html =
+          render_component(&AuthMethods.sign_in_method_links/1, methods: [blank], return_to: nil)
+
+        assert html == ""
+      end)
+    end
+
+    test "renders a method whose label is still a function" do
+      {:ok, method} =
+        SignInMethod.new(%{
+          id: "sim-fun",
+          label: fn -> "From a function" end,
+          path: "/users/sim-fun/start"
+        })
+
+      html =
+        render_component(&AuthMethods.sign_in_method_links/1, methods: [method], return_to: nil)
+
+      assert html =~ ~s(id="sign-in-method-sim-fun")
+      assert html =~ "From a function"
+    end
   end
 end
