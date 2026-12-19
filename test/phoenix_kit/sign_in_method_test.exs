@@ -1,0 +1,524 @@
+defmodule PhoenixKit.SignInMethodTest do
+  @moduledoc """
+  Module sign-in methods (`PhoenixKit.SignInMethod`): what an entry may hold,
+  which methods of which modules a page is offered, their order, and that one
+  module's failing callback or malformed entry never breaks the list.
+  """
+  # async: false - `register/1` changes global state.
+  use ExUnit.Case, async: false
+
+  import ExUnit.CaptureLog
+
+  alias PhoenixKit.ModuleRegistry
+  alias PhoenixKit.SignInMethod
+
+  defmodule UsingModule do
+    use PhoenixKit.Module
+
+    @impl PhoenixKit.Module
+    def module_key, do: "sim_using_fake"
+    @impl PhoenixKit.Module
+    def module_name, do: "Sign-in method using fake"
+    @impl PhoenixKit.Module
+    def enabled?, do: true
+    @impl PhoenixKit.Module
+    def enable_system, do: :ok
+    @impl PhoenixKit.Module
+    def disable_system, do: :ok
+
+    @impl PhoenixKit.Module
+    def sign_in_methods do
+      [%{id: :sim_using, label: "Using", path: "/users/using/start"}]
+    end
+  end
+
+  defmodule PlainModule do
+    use PhoenixKit.Module
+
+    @impl PhoenixKit.Module
+    def module_key, do: "sim_plain_fake"
+    @impl PhoenixKit.Module
+    def module_name, do: "Sign-in method plain fake"
+    @impl PhoenixKit.Module
+    def enabled?, do: true
+    @impl PhoenixKit.Module
+    def enable_system, do: :ok
+    @impl PhoenixKit.Module
+    def disable_system, do: :ok
+  end
+
+  defmodule OnModule do
+    def enabled?, do: true
+
+    def sign_in_methods do
+      [
+        %{id: "sim-on-login", label: "On login", path: "/users/on/login"},
+        %{
+          id: "sim-on-both",
+          label: "On both",
+          path: "/users/on/both",
+          pages: [:login, :register]
+        },
+        %{
+          id: "sim-on-register",
+          label: "On register",
+          path: "/users/on/register",
+          pages: [:register]
+        }
+      ]
+    end
+  end
+
+  defmodule OffModule do
+    def enabled?, do: false
+
+    def sign_in_methods do
+      [%{id: "sim-off", label: "Off", path: "/users/off/start", pages: [:login, :register]}]
+    end
+  end
+
+  defmodule OffRaisingModule do
+    def enabled?, do: false
+    def sign_in_methods, do: raise("never asked")
+  end
+
+  defmodule NoEnabledModule do
+    def sign_in_methods do
+      [%{id: "sim-no-enabled", label: "No enabled", path: "/users/none/start"}]
+    end
+  end
+
+  defmodule VisibleModule do
+    def enabled?, do: true
+
+    def sign_in_methods do
+      [
+        %{id: "sim-v-false", label: "No", path: "/users/v/no", visible: fn _ctx -> false end},
+        %{id: "sim-v-nil", label: "Nil", path: "/users/v/nil", visible: fn _ctx -> nil end},
+        %{id: "sim-v-true", label: "Yes", path: "/users/v/yes", visible: fn _ctx -> true end},
+        %{
+          id: "sim-v-raises",
+          label: "Raises",
+          path: "/users/v/raises",
+          visible: fn _ctx -> raise "boom" end
+        },
+        %{
+          id: "sim-v-throws",
+          label: "Throws",
+          path: "/users/v/throws",
+          visible: fn _ctx -> throw(:boom) end
+        },
+        %{
+          id: "sim-v-ctx",
+          label: "Context",
+          path: "/users/v/ctx",
+          pages: [:login, :register],
+          visible: fn ctx -> ctx.host == "login.example.test" and ctx.scope == :a_scope end
+        }
+      ]
+    end
+  end
+
+  defmodule BrokenModule do
+    def enabled?, do: true
+
+    def sign_in_methods do
+      [
+        :not_a_map,
+        %{id: "sim-b-url", label: "URL", path: "https://evil.example/start"},
+        %{id: "sim-b-ok", label: "Fine", path: "/users/b/ok"}
+      ]
+    end
+  end
+
+  defmodule RaisingModule do
+    def enabled?, do: true
+    def sign_in_methods, do: raise("boom")
+  end
+
+  defmodule GarbageModule do
+    def enabled?, do: true
+    def sign_in_methods, do: :garbage
+  end
+
+  defmodule UnavailableModule do
+    def enabled?, do: exit(:unavailable)
+
+    def sign_in_methods,
+      do: [%{id: "sim-unavailable", label: "Unavailable", path: "/users/u/start"}]
+  end
+
+  defmodule OrderModule do
+    def enabled?, do: true
+
+    def sign_in_methods do
+      [
+        %{id: "sim-o-late", label: "Late", path: "/users/o/late", priority: 900},
+        %{id: "sim-o-default-a", label: "A", path: "/users/o/a"},
+        %{id: "sim-o-first", label: "First", path: "/users/o/first", priority: 10},
+        %{id: "sim-o-default-b", label: "B", path: "/users/o/b"}
+      ]
+    end
+  end
+
+  defmodule DuplicateModule do
+    def enabled?, do: true
+
+    def sign_in_methods,
+      do: [%{id: "sim-on-login", label: "Again", path: "/users/dup/start"}]
+  end
+
+  defmodule LeakyModule do
+    def enabled?, do: true
+
+    def sign_in_methods do
+      [
+        %{
+          id: "sim-leaky",
+          label: "Leaky",
+          path: "/users/leaky/start",
+          visible: fn ctx -> {:ok, _} = ctx.scope end
+        }
+      ]
+    end
+  end
+
+  setup do
+    forget_warnings()
+    on_exit(&forget_warnings/0)
+  end
+
+  # Warnings are logged once per VM; each test starts from none.
+  defp forget_warnings do
+    for {{SignInMethod, :warned, _} = key, _} <- :persistent_term.get(),
+        do: :persistent_term.erase(key)
+  end
+
+  defp with_registered(modules, fun) do
+    Enum.each(modules, &ModuleRegistry.register/1)
+
+    try do
+      fun.()
+    after
+      Enum.each(modules, &ModuleRegistry.unregister/1)
+    end
+  end
+
+  defp context(page, overrides \\ []),
+    do: Map.merge(%{page: page, host: "login.example.test", scope: nil}, Map.new(overrides))
+
+  defp ids(methods), do: Enum.map(methods, &to_string(&1.id))
+
+  describe "new/1" do
+    test "a map or a keyword list, with defaults" do
+      assert {:ok,
+              %SignInMethod{
+                id: "smart-id",
+                label: "Smart-ID",
+                icon: nil,
+                path: "/users/smart-id/start",
+                pages: [:login],
+                visible: nil,
+                priority: 500
+              }} =
+               SignInMethod.new(%{
+                 id: "smart-id",
+                 label: "Smart-ID",
+                 path: "/users/smart-id/start"
+               })
+
+      assert {:ok, %SignInMethod{id: :smart_id, pages: [:login, :register]}} =
+               SignInMethod.new(
+                 id: :smart_id,
+                 label: "Smart-ID",
+                 path: "/users/smart-id/start",
+                 pages: [:login, :register]
+               )
+    end
+
+    test "accepts a label function, an icon, a visible function and a priority" do
+      assert {:ok, %SignInMethod{icon: "hero-identification", priority: 10} = method} =
+               SignInMethod.new(%{
+                 id: "x",
+                 label: fn -> "X" end,
+                 path: "/users/x/start",
+                 icon: "hero-identification",
+                 visible: fn _ctx -> true end,
+                 priority: 10
+               })
+
+      assert is_function(method.label, 0)
+      assert is_function(method.visible, 1)
+    end
+
+    test "refuses a path that is not a local path without a query" do
+      for path <- [
+            "https://evil.example/start",
+            "//evil.example/start",
+            "users/smart-id/start",
+            "/users/x?next=1",
+            "/users/x#frag",
+            "",
+            nil,
+            :atom
+          ] do
+        assert {:error, _} = SignInMethod.new(%{id: "x", label: "X", path: path})
+      end
+    end
+
+    test "refuses pages that are not a non-empty list of :login and :register" do
+      for pages <- [[], [:admin], [:login, :other], :login, "login", [:login, "register"]] do
+        assert {:error, _} =
+                 SignInMethod.new(%{id: "x", label: "X", path: "/users/x", pages: pages})
+      end
+    end
+
+    test "refuses a priority that is not an integer" do
+      for priority <- [1.5, "10", nil, :high] do
+        assert {:error, _} =
+                 SignInMethod.new(%{id: "x", label: "X", path: "/users/x", priority: priority})
+      end
+    end
+
+    test "refuses an id, label, icon or visible of the wrong shape, and unknown keys" do
+      base = %{id: "x", label: "X", path: "/users/x"}
+
+      for id <- ["", "Has Space", "a/b", nil, 1] do
+        assert {:error, _} = SignInMethod.new(%{base | id: id})
+      end
+
+      for label <- ["", nil, fn _ -> "X" end, {Mod, :fun, []}] do
+        assert {:error, _} = SignInMethod.new(%{base | label: label})
+      end
+
+      for icon <- ["", "puzzle", :hero_x, 1] do
+        assert {:error, _} = SignInMethod.new(Map.put(base, :icon, icon))
+      end
+
+      for visible <- [fn -> true end, :yes, {Mod, :fun}] do
+        assert {:error, _} = SignInMethod.new(Map.put(base, :visible, visible))
+      end
+
+      assert {:error, reason} = SignInMethod.new(Map.put(base, :lable, "typo"))
+      assert reason =~ "lable"
+
+      assert {:error, _} = SignInMethod.new(%{id: "x", label: "X"})
+      assert {:error, _} = SignInMethod.new(:not_a_map)
+      assert {:error, _} = SignInMethod.new(["not", "keywords"])
+    end
+  end
+
+  describe "label/1" do
+    test "a string is shown as is, a function is called on each render" do
+      {:ok, plain} = SignInMethod.new(%{id: "plain", label: "Plain", path: "/users/p"})
+      assert SignInMethod.label(plain) == "Plain"
+
+      counter = :counters.new(1, [])
+
+      {:ok, dynamic} =
+        SignInMethod.new(%{
+          id: "dynamic",
+          label: fn ->
+            :counters.add(counter, 1, 1)
+            "Call #{:counters.get(counter, 1)}"
+          end,
+          path: "/users/d"
+        })
+
+      assert SignInMethod.label(dynamic) == "Call 1"
+      assert SignInMethod.label(dynamic) == "Call 2"
+    end
+
+    test "a label that raises or is not a string falls back to the id, with one warning" do
+      {:ok, raising} =
+        SignInMethod.new(%{id: "raising", label: fn -> raise "boom" end, path: "/users/r"})
+
+      {:ok, wrong} = SignInMethod.new(%{id: "wrong", label: fn -> :nope end, path: "/users/w"})
+
+      log =
+        capture_log(fn ->
+          assert SignInMethod.label(raising) == "raising"
+          assert SignInMethod.label(raising) == "raising"
+          assert SignInMethod.label(wrong) == "wrong"
+        end)
+
+      assert log =~ "raising"
+      assert count(log, "label of the sign-in method") == 2
+    end
+  end
+
+  describe "list/1" do
+    test "offers the methods of enabled modules only" do
+      with_registered([OnModule, OffModule, NoEnabledModule], fn ->
+        listed = ids(SignInMethod.list(context(:login)))
+
+        assert "sim-on-login" in listed
+        refute "sim-off" in listed
+        refute "sim-no-enabled" in listed
+      end)
+    end
+
+    test "a disabled module is not asked for its methods" do
+      with_registered([OffRaisingModule], fn ->
+        log = capture_log(fn -> assert SignInMethod.list(context(:login)) == [] end)
+
+        refute log =~ "OffRaisingModule"
+      end)
+    end
+
+    test "a module whose enabled? exits reads as disabled" do
+      with_registered([UnavailableModule], fn ->
+        capture_log(fn ->
+          refute "sim-unavailable" in ids(SignInMethod.list(context(:login)))
+        end)
+      end)
+    end
+
+    test "tags each method with its module" do
+      with_registered([OnModule], fn ->
+        assert [%SignInMethod{module: OnModule} | _] = SignInMethod.list(context(:login))
+      end)
+    end
+
+    test "a module that defines no sign_in_methods contributes nothing" do
+      with_registered([PlainModule], fn ->
+        assert SignInMethod.list(context(:login)) == []
+        assert SignInMethod.list(context(:register)) == []
+      end)
+    end
+
+    test "a module built with `use PhoenixKit.Module` can declare them" do
+      with_registered([UsingModule], fn ->
+        assert [%{id: :sim_using, module: UsingModule}] = SignInMethod.list(context(:login))
+      end)
+    end
+
+    test "filters by the page" do
+      with_registered([OnModule], fn ->
+        assert ids(SignInMethod.list(context(:login))) == ["sim-on-login", "sim-on-both"]
+        assert ids(SignInMethod.list(context(:register))) == ["sim-on-both", "sim-on-register"]
+      end)
+    end
+
+    test "a page that is neither login nor register is offered nothing" do
+      with_registered([OnModule], fn ->
+        assert SignInMethod.list(context(:admin)) == []
+        assert SignInMethod.list(%{}) == []
+      end)
+    end
+
+    test "`visible` decides, and only a literal true shows the method" do
+      with_registered([VisibleModule], fn ->
+        capture_log(fn ->
+          listed = ids(SignInMethod.list(context(:login)))
+
+          assert "sim-v-true" in listed
+          refute "sim-v-false" in listed
+          refute "sim-v-nil" in listed
+        end)
+      end)
+    end
+
+    test "`visible` that raises or throws hides the method and does not raise, with one warning" do
+      with_registered([VisibleModule], fn ->
+        log =
+          capture_log(fn ->
+            for _ <- 1..3 do
+              listed = ids(SignInMethod.list(context(:login)))
+              refute "sim-v-raises" in listed
+              refute "sim-v-throws" in listed
+              assert "sim-v-true" in listed
+            end
+          end)
+
+        assert count(log, "sim-v-raises") == 1
+        assert count(log, "sim-v-throws") == 1
+      end)
+    end
+
+    test "`visible` receives the page, the host and the scope" do
+      with_registered([VisibleModule], fn ->
+        capture_log(fn ->
+          shown = context(:login, scope: :a_scope)
+          assert "sim-v-ctx" in ids(SignInMethod.list(shown))
+          assert "sim-v-ctx" in ids(SignInMethod.list(%{shown | page: :register}))
+
+          refute "sim-v-ctx" in ids(SignInMethod.list(context(:login)))
+          refute "sim-v-ctx" in ids(SignInMethod.list(%{shown | host: "other.example.test"}))
+          refute "sim-v-ctx" in ids(SignInMethod.list(%{shown | host: nil}))
+        end)
+      end)
+    end
+
+    test "malformed entries are skipped with one warning, the valid ones stay" do
+      with_registered([BrokenModule], fn ->
+        log =
+          capture_log(fn ->
+            for _ <- 1..3, do: assert(ids(SignInMethod.list(context(:login))) == ["sim-b-ok"])
+          end)
+
+        assert count(log, "sim-b-url") == 1
+        assert log =~ "BrokenModule"
+      end)
+    end
+
+    test "a callback that raises, or returns garbage, breaks neither the list nor other modules" do
+      with_registered([RaisingModule, GarbageModule, OnModule], fn ->
+        log =
+          capture_log(fn ->
+            for _ <- 1..3 do
+              assert ids(SignInMethod.list(context(:login))) == ["sim-on-login", "sim-on-both"]
+            end
+          end)
+
+        assert count(log, "RaisingModule") == 1
+        assert count(log, "GarbageModule") == 1
+      end)
+    end
+
+    test "orders by priority, lower first, declaration order within one priority" do
+      with_registered([OrderModule], fn ->
+        assert ids(SignInMethod.list(context(:login))) ==
+                 ["sim-o-first", "sim-o-default-a", "sim-o-default-b", "sim-o-late"]
+      end)
+    end
+
+    test "orders across modules by priority" do
+      with_registered([OnModule, OrderModule], fn ->
+        listed = ids(SignInMethod.list(context(:login)))
+
+        assert hd(listed) == "sim-o-first"
+        assert List.last(listed) == "sim-o-late"
+      end)
+    end
+
+    test "a later duplicate id is dropped with one warning" do
+      with_registered([OnModule, DuplicateModule], fn ->
+        log =
+          capture_log(fn ->
+            for _ <- 1..2 do
+              assert [%{module: OnModule}] =
+                       Enum.filter(SignInMethod.list(context(:login)), &(&1.id == "sim-on-login"))
+            end
+          end)
+
+        assert count(log, "already declared") == 1
+      end)
+    end
+
+    test "logs no data of the person whose scope the check was given" do
+      with_registered([LeakyModule], fn ->
+        log =
+          capture_log(fn ->
+            scope = {:error, "person@example.test"}
+            assert SignInMethod.list(context(:login, scope: scope)) == []
+          end)
+
+        assert log =~ "sim-leaky"
+        refute log =~ "person@example.test"
+      end)
+    end
+  end
+
+  defp count(log, text), do: length(String.split(log, text)) - 1
+end

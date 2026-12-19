@@ -70,6 +70,7 @@ application usually wants:
 | `oban_crons/0` | `{cron, worker}` pairs. `mix phoenix_kit.install` and `mix phoenix_kit.update` write any entries missing from your Oban crontab, as they do for core's own workers. Entries are written whether or not the module is enabled; one written while `enabled?/0` answers `false` gets a comment line above it that names the worker and says so, and is named in the task output (comment the entry's line out to decline it); the worker should do nothing while the module is off. See `PhoenixKit.ObanCrons`. Declare the queue in `oban_queues/0` or use a core queue. |
 | `file_references/0` | `{table, condition}` pairs naming the tables that point at stored files, so the storage orphan check never treats a file your app uses as an orphan. |
 | `profile_settings_tabs/0` | Extra tabs on the user's profile settings page, rendered by your own LiveView. |
+| `sign_in_methods/0` | Extra buttons on the log-in and registration pages, each a plain link to a controller of your own that starts a sign-in flow. See `PhoenixKit.SignInMethod`. |
 | `children/0` | Processes to start under PhoenixKit's supervisor. |
 | `admin_tabs/0` | Admin sidebar tabs. For a host, `config :phoenix_kit, :admin_dashboard_tabs` is the lighter option. See [Custom Admin Pages](custom-admin-pages.md). |
 

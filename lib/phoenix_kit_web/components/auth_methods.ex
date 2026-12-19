@@ -21,6 +21,10 @@ defmodule PhoenixKitWeb.Components.AuthMethods do
   use Phoenix.Component
   use Gettext, backend: PhoenixKitWeb.Gettext
 
+  alias PhoenixKit.SignInMethod
+  alias PhoenixKit.Utils.Routes
+  alias PhoenixKitWeb.Components.Core.Icon
+
   attr :id, :string, default: "auth-methods"
   slot :inner_block, required: true
 
@@ -34,6 +38,30 @@ defmodule PhoenixKitWeb.Components.AuthMethods do
            padding, so this evens the space on both sides of the line. --%>
       <div class="divider mt-3 mb-1 text-sm text-base-content/60">{gettext("or")}</div>
     </div>
+    """
+  end
+
+  @doc """
+  One button per sign-in method a module adds (`PhoenixKit.SignInMethod`), for the
+  end of the grid, after the built-in methods. Renders the links only, with no
+  wrapper, so each one is a cell of the caller's grid. Each is a plain link
+  (the target is a controller) to the method's path without a locale, carrying
+  the page's `return_to`.
+  """
+  attr :methods, :list, required: true, doc: "from `PhoenixKit.SignInMethod.list/1`"
+  attr :return_to, :string, default: nil
+
+  def sign_in_method_links(assigns) do
+    ~H"""
+    <.link
+      :for={method <- @methods}
+      id={"sign-in-method-#{method.id}"}
+      href={Routes.path(method.path, locale: :none) <> Routes.return_to_query(@return_to)}
+      class="btn btn-outline w-full gap-2"
+    >
+      <Icon.icon :if={method.icon} name={method.icon} class="w-5 h-5" />
+      <span>{SignInMethod.label(method)}</span>
+    </.link>
     """
   end
 end

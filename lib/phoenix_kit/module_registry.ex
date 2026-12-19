@@ -33,6 +33,7 @@ defmodule PhoenixKit.ModuleRegistry do
       ModuleRegistry.all_api_tools()         # Collect API tools of enabled modules
       ModuleRegistry.all_api_problems()      # Collect API error codes of enabled modules
       ModuleRegistry.all_header_widgets()    # Collect admin header widgets of enabled modules
+      ModuleRegistry.all_sign_in_methods()   # Collect sign-in methods of enabled modules
       ModuleRegistry.all_user_dashboard_tabs() # Collect user dashboard tabs
       ModuleRegistry.all_children()          # Collect supervisor child specs
       ModuleRegistry.all_permission_metadata() # Collect permission metadata
@@ -246,6 +247,24 @@ defmodule PhoenixKit.ModuleRegistry do
     |> Enum.flat_map(&PhoenixKit.ProfileSettingsTab.from_module/1)
     |> PhoenixKit.ProfileSettingsTab.drop_duplicates()
     |> Enum.filter(&safe_enabled?(&1.module))
+  end
+
+  @doc """
+  Collect the sign-in methods (`c:PhoenixKit.Module.sign_in_methods/0`) of the **enabled**
+  modules, as `PhoenixKit.SignInMethod` structs tagged with `:module`. Only a module that
+  defines `sign_in_methods/0` is asked whether it is enabled, and only an enabled one is asked
+  for its methods, so a disabled module's callback never runs on the log-in page. Invalid and
+  duplicate entries are dropped, each with one warning.
+  """
+  @spec all_sign_in_methods() :: [PhoenixKit.SignInMethod.t()]
+  def all_sign_in_methods do
+    all_modules()
+    |> Enum.filter(fn mod ->
+      Code.ensure_loaded?(mod) and function_exported?(mod, :sign_in_methods, 0) and
+        function_exported?(mod, :enabled?, 0) and safe_enabled?(mod)
+    end)
+    |> Enum.flat_map(&PhoenixKit.SignInMethod.from_module/1)
+    |> PhoenixKit.SignInMethod.drop_duplicates()
   end
 
   @doc "Collect all supervisor child specs from all registered modules."

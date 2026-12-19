@@ -1191,6 +1191,39 @@ defmodule PhoenixKit.Module do
   """
   @callback profile_settings_tabs() :: [map()]
 
+  @doc """
+  Sign-in methods this module adds to the log-in and registration pages, as buttons after the
+  built-in ones (passkey, magic link, QR code, OAuth providers).
+
+  Each is a map described in `PhoenixKit.SignInMethod` (`:id`, `:label`, `:icon`, `:path`,
+  `:pages`, `:visible`, `:priority`). The button is a plain link to `:path`, a controller of the
+  module's own, which starts the flow and ends it as the OAuth callback does. The methods are
+  offered only while the module is enabled.
+
+  ## Example
+
+      def sign_in_methods do
+        [
+          %{
+            id: :smart_id,
+            # `use Gettext, backend: MyModule.Gettext` in this module; called on
+            # every render, after the request's locale is set
+            label: fn -> gettext("Smart-ID") end,
+            icon: "hero-identification",
+            path: "/users/smart-id/start",
+            pages: [:login, :register]
+          }
+        ]
+      end
+
+  A module that must also compile against an older core, which has no such callback,
+  defines `sign_in_methods/0` without `@impl`.
+
+  Modules with no sign-in method skip this callback; there is no default, so that the
+  registry asks only the modules that define it.
+  """
+  @callback sign_in_methods() :: [map()]
+
   @optional_callbacks [
     get_config: 0,
     permission_metadata: 0,
@@ -1228,7 +1261,8 @@ defmodule PhoenixKit.Module do
     api_tools: 0,
     api_problems: 0,
     header_widgets: 0,
-    profile_settings_tabs: 0
+    profile_settings_tabs: 0,
+    sign_in_methods: 0
   ]
 
   defmacro __using__(_opts) do
