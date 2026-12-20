@@ -1,5 +1,29 @@
 # Offline Media deployment check — Codex review of `d2b1b31c7`
 
+## Follow-up on `dd6f06c69` — 2026-12-20
+
+**The SVG fix holds.** I ran `mix test.browser` on `dd6f06c69` and all 52
+cases passed in Chromium 159. I also compared the four versions in the
+same loopback fixture. I placed a link to a missing URL before a working
+versioned script, then checked whether the first save succeeded.
+
+| Link in the fixture | v3.13.0 | d2b1b31c7 | e1094929f | dd6f06c69 |
+| --- | --- | --- | --- | --- |
+| SVG, `rel="icon"` | Saved | Saved | Failed | Saved |
+| SVG, `rel="stylesheet"` | Failed | Failed | Failed | Saved |
+| MathML, either relation | Saved | Saved | Saved | Saved |
+
+My change in `e1094929f` broadened the selector to handle multiple relation
+tokens. It introduced the icon failure. The [new browser case](../../../test/browser/offline.cjs)
+uses the stylesheet spelling, which also failed on 3.13.0. Both SVG links
+reached the branch that reads SVG script URLs from `href`. A MathML link
+with only `href` took the other branch and yielded no script `src`.
+
+With `dd6f06c69`, real HTML stylesheets inside SVG `foreignObject` and
+MathML `mtext` still loaded. Changing the stylesheet URL triggered a reload
+request and the original style survived offline. SVG scripts using `href`
+or `xlink:href` also passed. I found no further issue requiring a code change.
+
 ## Fix and verification for 3.14.0 on 2026-12-20
 
 **All six failures below are covered by the fix in `e1094929f`.**
