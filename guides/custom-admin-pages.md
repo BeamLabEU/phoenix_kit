@@ -170,10 +170,35 @@ navigation hook sets it on every `handle_params`, so a value your LiveView
 assigns in `mount/3` is overwritten before the page renders — hand-assigning it
 does nothing, and older generated pages that still do can simply drop the line.
 
+### List pages: the create button goes in the list's toolbar
+
+A page that lists records puts its create button ("New device") in the row
+above the list, not in the header: `<.table_default>`'s `:toolbar_primary`
+slot, at the far right of the same row as the search and the filters
+(`:toolbar_title`). Each row ends in a `⋮` menu (`<.table_row_menu>`: edit,
+status, and the destructive item last, after a divider), and
+`<.table_default id="…" fit>` keeps the name column on the left and packs the
+others against the right edge. The page title is not repeated in the body when
+the breadcrumb already shows it. The shapes and options are in
+`dev_docs/guides/2026-09-11-core-components.md` (list-UI toolkit);
+`phoenix_kit_projects` and `phoenix_kit_publishing` are worked examples.
+
+```heex
+<.table_default id="devices" fit>
+  <:toolbar_title><%!-- the search and the filters --%></:toolbar_title>
+  <:toolbar_primary>
+    <.pk_link_button navigate="/admin/devices/new" class="btn-sm">
+      <.icon name="hero-plus" class="w-4 h-4" /> New device
+    </.pk_link_button>
+  </:toolbar_primary>
+  ...
+</.table_default>
+```
+
 ### Header actions: `page_action` vs `page_toolbar`
 
-The breadcrumb bar offers two extension points, and they are not
-interchangeable:
+For a page with no list of its own, the breadcrumb bar offers two extension
+points, and they are not interchangeable:
 
 | Use | For | Shape |
 |---|---|---|

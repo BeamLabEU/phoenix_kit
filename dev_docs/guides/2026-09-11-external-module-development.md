@@ -117,6 +117,15 @@ connections (for example, a synchronous test with sandbox `:auto` mode), clean u
 the committed fixtures, and restore the sandbox mode afterward. Core's own
 transaction wrapper can otherwise be tested with the normal sandbox.
 
+## Files a module stores
+
+A module that keeps stored files (`PhoenixKit.Modules.Storage`) in its own tables has two duties, or the media screens and the orphan cleanup work against it:
+
+- **Say where your tables point at files.** Implement `file_references/0` (`PhoenixKit.Module`): one `{table, condition}` pair per table, the condition a `NOT EXISTS` over `f.uuid`. Core's orphan check ANDs them on; a file only your table holds otherwise looks unused, and "Delete orphaned" or the cleanup job moves it to the trash. The table can have any name.
+- **Let go of files through the cleanup job, never by deleting them.** When your row stops pointing at a file (a record deleted, an image replaced), call `Storage.queue_file_cleanup([file_uuid])`. The job waits a minute, checks every reference again (yours, other modules', the host's) and moves the file to the trash only if nothing uses it any more. Deleting the file yourself can take bytes another record still shows: stored objects are shared between rows of the same content.
+
+A host application's own tables are covered the same way through config instead of a callback (`config :phoenix_kit, :file_reference_sources, [{"my_app_items", :file_uuid}]`, or `{table, :jsonb_key, key}`, or a `{Mod, :fun}` returning dynamics): see the moduledoc of `PhoenixKit.Modules.Storage`, "Protecting host-owned files". An entry that names a missing table fails closed (no file is treated as orphaned until it is fixed).
+
 ## Publishing Routing Strategy
 
 Publishing's `/:language/:group/*path` catch-all matches every 2+ segment URL and Phoenix has no fall-through — host routes declared after `phoenix_kit_routes()` shaped `/:locale/<literal>/...` were silently shadowed. Fix: `compile_publishing_routing/1` in `integration.ex` emits an internal `__phoenix_kit_publishing_dispatch` scope plus a host-router `call/2` override that prepends the internal prefix on a `RouterDispatch.maybe_rewrite/1` cache hit (`restore_path/2` un-rewrites after route bind). Known blind spot: `mix phx.routes` shows publishing routes under the internal prefix, not the user-facing URL. The mechanism generalizes — lift to a registry shape when a second module needs it.
