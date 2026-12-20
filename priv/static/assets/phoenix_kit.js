@@ -12521,30 +12521,47 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
     // public bundle, the install facts, the admin bundle.
     var KIT_FILE = /\/phoenix_kit(?:_modules|_admin)?(?:-[0-9a-f]{32})?\.js$/;
 
-    // The scripts and styles of this page, or of `d` (a parsed page, its
-    // URLs read from `base`): its tags, and for this page what it loaded
-    // with no tag (a module's imports), from Resource Timing. `all`: those
-    // of other origins too. `marked`: only the tags the host marked
-    // data-pk-offline-required. A tag inside <noscript> is none: this page
-    // runs scripts, and the inert parse of `check` reads as if it did not.
-    function pageFiles(all, marked, d, base) {
+    // Capture the initial document's build before a LiveView patch or
+    // reconnect can replace the marker with one from another deployment.
+    var build;
+    function rememberBuild() {
+      var tag = doc.querySelector("[data-pk-offline-build]");
+      build = tag && tag.getAttribute("data-pk-offline-build");
+    }
+    if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", rememberBuild, { once: true });
+    else rememberBuild();
+
+    function inNoscript(n) {
+      var parent = n.closest && n.closest("noscript");
+      return parent && parent.namespaceURI === "http://www.w3.org/1999/xhtml";
+    }
+
+    // Walk bases and files together. A blocking script can have run before
+    // the first base, so the final document.baseURI need not be its URL.
+    function pageFiles(all, marked, d, url) {
       var here = win.location;
-      var list = [];
+      var list = [], base = url || here.href, seenBase = false;
       function add(raw) {
         try {
-          var u = new win.URL(raw, base || doc.baseURI || here.href);
+          var u = new win.URL(raw, base);
           var href = u.href.split("#")[0];
           if (!/^https?:$/.test(u.protocol)) return;
           if ((all || u.origin === here.origin) && list.indexOf(href) === -1) list.push(href);
         } catch (_) {}
       }
-      // SVG scripts run too. Resource Timing alone misses extensionless
-      // URLs and cannot tell which script the host marked as required.
       var sel = marked
         ? "script[data-pk-offline-required], link[href][data-pk-offline-required]"
-        : 'script, link[rel="stylesheet"][href]';
-      Array.prototype.forEach.call((d || doc).querySelectorAll(sel), function (n) {
-        if (n.closest && n.closest("noscript")) return;
+        : "script, link[rel][href]";
+      Array.prototype.forEach.call((d || doc).querySelectorAll("base[href], " + sel), function (n) {
+        if (inNoscript(n)) return;
+        if (n.tagName.toLowerCase() === "base") {
+          if (seenBase || n.namespaceURI !== "http://www.w3.org/1999/xhtml") return;
+          base = d ? new win.URL(n.getAttribute("href"), url).href : doc.baseURI || base;
+          seenBase = true;
+          return;
+        }
+        if (!marked && n.tagName === "LINK" &&
+            !n.getAttribute("rel").toLowerCase().split(/[\t\n\f\r ]+/).includes("stylesheet")) return;
         var src;
         if (n.namespaceURI === "http://www.w3.org/2000/svg") {
           src = n.getAttribute("href");
@@ -12603,34 +12620,44 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
       return { urls: urls, optional: optional, kitOrigins: kit, files: files };
     }
 
-    // Ask the worker; resolve with its reply of `want` type (or null after
-    // `ms` with no reply, or with no worker).
-    // Before keeping a page the worker asks this tab to read it (a worker
-    // has no HTML parser): the files it names, read as this page's own list
-    // is. The browser parses it into an inert template (nothing loads or
-    // runs). Not DOMParser: parsing as a whole document with scripting off,
-    // it lets a tag that does not belong in <head> end a <noscript> there,
-    // and the tags after it would count. An answer with no lists refuses.
+    // Setting template.innerHTML directly parses with scripting off. For
+    // noscript, start the parser in the tab's document instead, with all
+    // input inside inert template content. Even stray end tags must never
+    // expose images or custom elements to the active document. Open one
+    // more wrapper than there can be closes, well below parser depth limits.
+    function parsePage(html) {
+      if (!/<noscript/i.test(html)) {
+        var t = doc.createElement("template");
+        t.innerHTML = html;
+        return t.content;
+      }
+      var depth = 1 + (html.match(/<\/template/gi) || []).length;
+      if (depth > 128) throw new Error("Too many template wrappers");
+      var root = doc.createElement("div");
+      root.innerHTML = "<template>".repeat(depth) + html;
+      while (depth--) {
+        var wrapper = root.firstElementChild;
+        if (wrapper.nextSibling) throw new Error("Unbalanced template");
+        root = wrapper.content;
+      }
+      return root;
+    }
+
+    // The worker keeps this exact response only if every list is present.
     function check(e) {
       var m = e.data, answer = { type: "pk-offline:checked", check: m.check };
       try {
-        var t = doc.createElement("template");
-        t.innerHTML = String(m.html);
-        var d = t.content, base = new win.URL(m.url).href;
-        Array.prototype.some.call(d.querySelectorAll("base[href]"), function (b) {
-          if (b.namespaceURI !== "http://www.w3.org/1999/xhtml" || b.closest("noscript")) return false;
-          base = new win.URL(b.getAttribute("href"), base).href;
-          return true;
-        });
-        answer.files = pageFiles(true, false, d, base);
-        answer.marked = pageFiles(true, true, d, base);
+        var d = parsePage(String(m.html));
+        answer.files = pageFiles(true, false, d, m.url);
+        answer.marked = pageFiles(true, true, d, m.url);
         answer.inline = Array.prototype.filter.call(d.querySelectorAll("script"), function (n) {
-          return !n.hasAttribute("src") && !n.closest("noscript") && n.textContent.indexOf("PHOENIX_KIT_LIBS") !== -1;
+          return !n.hasAttribute("src") && !inNoscript(n) && n.textContent.indexOf("PHOENIX_KIT_LIBS") !== -1;
         }).map(function (n) { return n.textContent; });
       } catch (_) {}
       if (e.source && typeof e.source.postMessage === "function") e.source.postMessage(answer);
     }
 
+    // Ask the worker and wait for the corresponding reply or timeout.
     var requestId = 0;
     function ask(msg, want, ms) {
       return register().then(function (reg) {
@@ -12661,6 +12688,7 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
       keepPage: function (extra) {
         var u = shellUrls(extra);
         u.type = "pk-offline:shell";
+        u.build = build || null;
         u.page = win.location.href;
         u.requestId = ++requestId;
         return ask(u, "pk-offline:shell-kept");

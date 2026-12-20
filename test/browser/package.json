@@ -1,0 +1,7 @@
+{
+  "name": "phoenix-kit-browser-tests",
+  "private": true,
+  "devDependencies": {
+    "playwright-core": "1.65.1"
+  }
+}

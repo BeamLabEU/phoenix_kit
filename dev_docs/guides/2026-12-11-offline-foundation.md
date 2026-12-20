@@ -285,37 +285,45 @@ one in place. Do not register another worker at `/`.
   came; from an asset origin that sends no CORS headers the worker gets an
   opaque answer that may be an error page and reports it as `unverified`:
   Media then says the folder is not ready and why.
-- **Deployments.** A worker has no HTML parser, so the tab reads the
-  page the worker is about to keep. After fetching it (and checking whose
-  it is) the worker posts `{type: "pk-offline:check", check, html, url}`
-  to the tab that asked (`event.source`) and waits ten seconds for
-  `{type: "pk-offline:checked", check, files, marked, inline}` from that
-  same client. The tab (`check` in `phoenix_kit.js`) parses the HTML into
-  an inert `<template>` and reads it with `pageFiles`, the function that
-  lists its own page: script and stylesheet tags, SVG scripts by `href`
-  then `xlink:href`, nothing inside `<noscript>`, URLs against the first
-  HTML `<base href>` outside `<noscript>`, resolved against the fetched
-  URL. `inline` holds the inline scripts that carry `PHOENIX_KIT_LIBS`.
-  The worker (`freshMatches`) then requires every file of the site's
-  origin, of `kitOrigins`, of the kit by name (`KIT_FILE`) and every
-  `marked` one to be in the tab's list, and every inline facts text to
-  name the libraries the tab keeps (`factsMatch`, also run on a fetched
-  `phoenix_kit_modules.js`). A missing file, no answer, or an answer
-  without the three lists returns `reason: "reload"`, and Media asks the
-  person to reload and retry. It keeps exactly the HTML the tab read.
-  - Not `DOMParser`: it parses a whole document with scripting off, and in
-    `<head>` a tag that does not belong there (an `<img>` tracking pixel)
-    ends a `<noscript>`, so the tags after it would count. The template's
-    fragment parse has scripting off too, but never enters that head
-    state. A `<noscript>` that opens a comment or a raw-text element
-    across its own `</noscript>` still differs (the live page, scripting
-    on, reads all of it as text); the guide for hosts states this.
-  - The 3.13.0 regex scanner this replaced, and the cases it had to
-    model, are in `dev_docs/reviews/2026-12-20-offline-scanner-replacement/`.
-    Its `browser_check.cjs` runs every one of them in Chromium.
-  - Hosts should version their script and stylesheet URLs when their
-    contents or imports change. The worker cannot identify changes behind
-    unchanged URLs.
+- **Deployments.** A host can set a public `:build_id` string under
+  `config :phoenix_kit, :offline`. `Offline.build_id/0` encodes it for
+  both `data-pk-offline-build` (the layout globals and the offline marker)
+  and the HTML response header `x-pk-build` (in `stamp_identity/1`).
+  The tab captures the original document's value at startup, before a
+  LiveView patch can change it. After checking who owns the fresh page,
+  the worker compares the header with the tab's value. A mismatch in
+  either direction returns `reason: "reload"` before parsing or fetching
+  assets. Matching and unconfigured builds still get the following checks.
+  - The worker posts `{type: "pk-offline:check", check, html, url}` to
+    `event.source` and waits ten seconds for `{type: "pk-offline:checked",
+    check, files, marked, inline}` from that client. A missing reply or
+    list refuses the save. The worker keeps exactly the response it sent.
+  - The tab parses the HTML into inert template content. Setting
+    `template.innerHTML` parses with scripting disabled in Chromium. A
+    paragraph or comment in an HTML `noscript` can then hide later scripts.
+    When the input contains `<noscript`, `parsePage` instead starts the
+    parser in a detached element of the live document with the input
+    inside template wrappers. This keeps scripting-enabled parsing rules
+    without loading images, upgrading custom elements or running scripts.
+    Each possible template end tag gets a spare wrapper so even stray
+    closing tags cannot expose the input to the live document. The check
+    refuses to proceed if the input escapes its innermost wrapper or
+    would require more than 128 wrappers, to stay below browser depth
+    limits.
+  - `pageFiles` walks scripts, stylesheet links and bases in document
+    order for both pages. The first HTML base applies to subsequent
+    references. The stylesheet relation is a case-insensitive token.
+    Only HTML `noscript` suppresses files. SVG scripts use `href` then
+    `xlink:href`. Resource Timing supplements only the live tab's list.
+  - `freshMatches` checks each file on the site's origin, on a kit origin,
+    named by `KIT_FILE`, or marked required against the tab's required
+    list. `factsMatch` compares library names in inline `PHOENIX_KIT_LIBS`
+    and fetched `phoenix_kit_modules.js`. Hosts should still version asset
+    URLs when contents or imports change.
+  - `mix test.browser` runs `test/browser/offline.cjs` as part of
+    `mix prerelease`. Setup is in [CONTRIBUTING.md](../../CONTRIBUTING.md#browser-checks-for-releases).
+    [The review](../reviews/2026-12-20-offline-scanner-replacement/CODEX_REVIEW.md)
+    records the comparison with 3.13.0.
 - **Replacing a saved page.** The worker alternates between
   `pk-shell:<person>` and `pk-shell:<person>:1`. It copies other paths
   and assets into the inactive cache and writes the new page and every

@@ -744,6 +744,13 @@ defmodule PhoenixKit.MixProject do
       # precommit over an optional tool.
       "test.js": &run_js_tests/1,
 
+      # Real navigation and service workers need Chromium. Kept out of
+      # precommit so ordinary contributors need no browser installation.
+      "test.browser": [
+        "cmd env MIX_ENV=test mix compile",
+        "cmd node test/browser/offline.cjs"
+      ],
+
       # Removes accumulated `mix hex.build` / `mix hex.publish` tarballs.
       # Runs as the last prerelease step; run it by hand after a bare
       # `mix hex.publish`, which also leaves one behind.
@@ -763,6 +770,7 @@ defmodule PhoenixKit.MixProject do
         # release_check. Found 2026-08-09, the first time the gate was run to
         # completion.
         "cmd env MIX_ENV=prod mix compile --force --warnings-as-errors",
+        "test.browser",
         "quality.ci",
         "deps.audit",
         # Both hex.* steps run in a subprocess: after the dialyzer step has

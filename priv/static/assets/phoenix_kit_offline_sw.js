@@ -567,7 +567,10 @@
     var urls = webUrls(data.urls);
     if (res) {
       if (!res.ok || res.headers.get("x-pk-user") !== u) return { kept: 0, failed: 1 };
-      if (!freshMatches(await askTab(client, await res.clone().text(), res.url || data.page), urls, data)) {
+      // Compare both ways. During a rolling upgrade just one side can
+      // have a build id. Equal ids still require the page's actual files.
+      if ((data.build || null) !== res.headers.get("x-pk-build") ||
+          !freshMatches(await askTab(client, await res.clone().text(), res.url || data.page), urls, data)) {
         return { kept: 0, failed: 1, reason: "reload" };
       }
     }

@@ -84,15 +84,39 @@ again. The worker cannot tell that a file changed behind an unchanged URL, so a 
 that serves `app.js` under one name across deployments can be left with an old script
 offline.
 
-The tab that asked reads the fresh HTML with the browser's own HTML parser, as it read
-its own page, so comments, templates, `<noscript>`, `<base>`, SVG and MathML are read
-the way the browser reads them. When the tab does not answer within ten seconds (a tab
-still running the previous version's JavaScript, for instance), the download is refused
-the same way. Two limits stay. A file that the page loads without a tag (a module's
-import, a script that adds another) is known only from the tab's own loading, not from
-the fresh HTML. A `<noscript>` that leaves a comment, `<textarea>`, `<style>` or
-similar open across its own `</noscript>` is read as the browser reads it with
-scripting off. Versioned URLs keep a deployment safe either way.
+For an additional check, give each build a public identifier in `runtime.exs`.
+Use the same value on all nodes serving that build and change it when the
+page, scripts, styles or imports change. For example, if your deployment
+sets `APP_BUILD_ID` to a release identifier, add this to your offline config.
+
+```elixir
+config :phoenix_kit, :offline, build_id: System.fetch_env!("APP_BUILD_ID")
+```
+
+The identifier is visible in HTML and in the `x-pk-build` response header.
+Use a nonempty string and never a secret. The kit's layouts and the offline
+marker include it automatically. For a custom root layout that can navigate
+into Media without a full reload, include
+`data-pk-offline-build={PhoenixKit.Offline.build_id()}` on the initial
+`<html>` element. Preserve the header through any reverse proxy.
+
+The worker compares the build that loaded the tab with the build that served
+the fresh page. A different value, or a value on only one side during a
+rolling deployment, asks the user to reload and preserves the previous copy.
+When both sides omit the identifier or the values match, the tab still
+checks the fresh page's scripts and styles in an inert template. A tab that
+cannot parse the page or fails to answer within ten seconds also has to
+reload. This can happen on a tab running the previous bundle.
+
+If every download asks for a reload, check the page for unmatched template
+end tags. With `<noscript` in the HTML, the checker uses an extra layer of
+inert template content for each possible `</template` and refuses the save
+at 128 such occurrences to stay below browser nesting limits. This count
+includes literal examples in comments and scripts.
+
+The HTML check cannot discover imports and dynamically inserted scripts
+that only a new deployment would load. Keep using versioned asset URLs even
+with a build identifier so that each node serves the matching files.
 
 ## Storage
 

@@ -319,7 +319,22 @@ defmodule PhoenixKit.Offline do
   def identity_header, do: "x-pk-user"
 
   @doc """
-  Stamps an HTML response with `identity_header/0`, while `worker_on?/0`.
+  A public identifier for the host build, shared by the initial HTML and
+  the worker's fresh response. Set `:build_id` under `:offline` to a string
+  that changes with the deployment. Empty or absent disables the check.
+  URL-safe Base64 keeps the same value valid in a header and in HTML.
+  """
+  @spec build_id() :: String.t() | nil
+  def build_id do
+    case Keyword.get(raw_config(), :build_id) do
+      id when is_binary(id) and id != "" -> Base.url_encode64(id, padding: false)
+      _ -> nil
+    end
+  end
+
+  @doc """
+  Stamps an HTML response with `identity_header/0` and, when configured,
+  `x-pk-build` (`build_id/0`), while `worker_on?/0`.
   Run on every kit page (`PhoenixKitWeb.Integration`'s auto setup), after the
   current user is known.
   """
@@ -345,7 +360,12 @@ defmodule PhoenixKit.Offline do
           _ -> "anon"
         end
 
-      Plug.Conn.put_resp_header(conn, identity_header(), who)
+      conn = Plug.Conn.put_resp_header(conn, identity_header(), who)
+
+      case build_id() do
+        nil -> conn
+        id -> Plug.Conn.put_resp_header(conn, "x-pk-build", id)
+      end
     else
       conn
     end

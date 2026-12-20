@@ -155,7 +155,7 @@ function boot(opts) {
 }
 
 // Stands in for the tab, which reads the page with the browser's own parser
-// (DOMParser, `check` in phoenix_kit.js): the fixtures here are plain tags,
+// (inert template, `check` in phoenix_kit.js): the fixtures here are plain tags,
 // so a simple match finds what the browser would.
 function fixtureTab(m) {
   const files = [], marked = [], inline = [];
@@ -562,6 +562,33 @@ test("overlapping keeps preserve other paths and assets across slot reuse and re
     assert.ok((await (await cold.dispatch(page, "navigate")).response.text()).includes(page));
     assert.ok((await (await cold.dispatch(page + ".js")).response.text()).includes(page + ".js"));
   }
+});
+
+test("a build mismatch in either direction stops before parsing or fetching files", async () => {
+  const w = boot();
+  for (const [tab, server] of [["a", "b"], ["a", null], [null, "b"]]) {
+    w.net.handler = () => {
+      const res = htmlPage("next");
+      if (server) res.headers.set("x-pk-build", server);
+      return res;
+    };
+    const [reply] = await w.message(shell([ORIGIN + "/app.js"], { build: tab }));
+    assert.deepEqual([reply.reason, reply.kept, reply.failed], ["reload", 0, 1]);
+  }
+  assert.deepEqual(w.net.calls, [media, media, media]);
+  assert.equal(w.checks.length, 0);
+});
+
+test("a matching build still checks the URLs of the page", async () => {
+  const w = boot();
+  w.net.handler = () => {
+    const res = htmlPage('<script src="/new.js"></script>');
+    res.headers.set("x-pk-build", "a");
+    return res;
+  };
+  const [reply] = await w.message(shell([], { build: "a" }));
+  assert.equal(reply.reason, "reload");
+  assert.equal(w.checks.length, 1);
 });
 
 test("a fresh page referencing a new install digest requires a reload before replacing the old page", async () => {

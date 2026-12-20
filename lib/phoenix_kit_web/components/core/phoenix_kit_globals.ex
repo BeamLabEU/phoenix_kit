@@ -56,7 +56,10 @@ defmodule PhoenixKitWeb.Components.Core.PhoenixKitGlobals do
 
     ~H"""
     <.mobile_inputs_style />
-    <script nonce={PhoenixKitWeb.CSP.nonce(:script)}>
+    <script
+      nonce={PhoenixKitWeb.CSP.nonce(:script)}
+      data-pk-offline-build={PhoenixKit.Offline.build_id()}
+    >
       window.PHOENIX_KIT_PREFIX = "<%= @prefix %>";
       try{["localStorage","sessionStorage"].forEach(function(s){var t=window[s];Object.keys(t).filter(function(k){return k.indexOf("phx")!==-1&&k.indexOf("phx:")!==0}).forEach(function(k){t.removeItem(k)})})}catch(e){}
       // Suppress topbar on initial WebSocket connect — the dead render already shows

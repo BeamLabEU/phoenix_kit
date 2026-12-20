@@ -336,6 +336,18 @@ test("worker.pageFiles: the page's own scripts and styles, not other origins", (
   assert.deepEqual(api.worker.pageFiles(), ["http://localhost/assets/app.js", "http://localhost/assets/app.css"]);
 });
 
+test("worker.pageFiles includes stylesheet tokens and scripts under SVG noscript", () => {
+  const { api, page } = workerPage();
+  page.body.appendChild(page.el("link", { rel: "preload\tStyleSheet ", href: "/theme" }));
+  page.body.appendChild(page.el("link", { rel: "not-stylesheet", href: "/ignore" }));
+  const parent = page.el("noscript", {});
+  const child = page.el("script", { href: "/svg" });
+  parent.namespaceURI = child.namespaceURI = "http://www.w3.org/2000/svg";
+  parent.appendChild(child);
+  page.body.appendChild(parent);
+  assert.deepEqual(api.worker.pageFiles().slice(2), ["http://localhost/theme", "http://localhost/svg"]);
+});
+
 test("worker.keepPage collects SVG scripts by href or xlink:href without Resource Timing", async () => {
   const { api, page, posted } = workerPage({ reply: m => ({ type: "pk-offline:shell-kept", requestId: m.requestId }) });
   for (const attrs of [
@@ -482,6 +494,7 @@ test("worker.keepPage: the tab reads the page the worker asks about into a templ
     return [
       noscript,
       el("base", { href: "/svg/" }, "", "http://www.w3.org/2000/svg"),
+      el("script", { src: "early.js" }),
       el("base", { href: "/phoenix_kit/" }),
       el("base", { href: "/second/" }),
       el("script", { src: "app-2.js" }),
@@ -497,7 +510,8 @@ test("worker.keepPage: the tab reads the page the worker asks about into a templ
   assert.deepEqual(read, ["<html>fresh</html>"]);
   assert.equal(answer.check, 7);
   assert.deepEqual(answer.files.slice().sort(), [
-    "http://localhost/a.css", "http://localhost/icon", "http://localhost/phoenix_kit/app-2.js", "https://ads.example/x.js"
+    "http://localhost/a.css", "http://localhost/icon", "http://localhost/phoenix_kit/admin/early.js",
+    "http://localhost/phoenix_kit/app-2.js", "https://ads.example/x.js"
   ], "read from the first HTML <base> outside <noscript>; not what is inside <noscript>; nothing from this tab's Resource Timing");
   assert.deepEqual(answer.marked, ["https://ads.example/x.js"]);
   assert.deepEqual(answer.inline, [facts]);

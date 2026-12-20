@@ -1,5 +1,12 @@
 ## Unreleased
 
+### Added
+
+- **Media offline can check the host build before replacing a saved page.**
+  Set `config :phoenix_kit, :offline, build_id: ...` to a public string shared
+  by nodes serving the same build. A tab from a different build must reload,
+  even when script names stay the same. See [Deployments](guides/offline-media.md#deployments).
+
 ### Changed
 
 - **Media offline: the deployment check reads pages with the browser's parser.**
@@ -12,6 +19,11 @@
   Guide: `guides/offline-media.md`, "Deployments".
 
 ### Fixed
+
+- **Media offline preserves the working copy across more deployments.**
+  A changed script after a `<noscript>` fallback or before a moved `<base>`,
+  an SVG script under an element named `noscript`, and stylesheets with extra
+  spaces or multiple `rel` tokens now trigger a reload before replacement.
 
 - **Media offline: pages that the 3.13.0 check refused every time can be saved.**
   This affects a script URL with an encoded character (HEEx writes `'` as `&#39;`), a

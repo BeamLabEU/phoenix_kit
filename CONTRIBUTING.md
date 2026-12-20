@@ -196,6 +196,24 @@ mix test
 mix quality
 ```
 
+### Browser checks for releases
+
+`mix prerelease` runs `mix test.browser`. The latter runs Chromium against
+two loopback servers with the compiled offline worker and the public bundle.
+It needs Node.js 20 or newer. Install the pinned tools from the repo root.
+
+```bash
+npm ci --prefix test/browser --include=dev
+test/browser/node_modules/.bin/playwright-core install chromium --only-shell
+mix test.browser
+```
+
+If Chromium is already installed, you can skip the browser download and
+set `CHROME` to its executable. On Linux, add `--with-deps` to the install
+command if browser system libraries are missing. The release check fails
+when the browser cannot run. Ordinary `mix precommit` runs the JavaScript
+unit tests without Chromium.
+
 ## Contribution Workflow
 
 Once you have your development environment set up with live reloading, follow these steps to contribute:

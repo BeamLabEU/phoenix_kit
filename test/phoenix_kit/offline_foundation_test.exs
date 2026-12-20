@@ -17,6 +17,7 @@ defmodule PhoenixKit.OfflineFoundationTest do
   alias PhoenixKit.Offline
   alias PhoenixKit.Users.Auth.{Scope, User}
   alias PhoenixKitWeb.Components.Core.OfflineMarker
+  alias PhoenixKitWeb.Components.Core.PhoenixKitGlobals
 
   setup do
     saved =
@@ -279,6 +280,33 @@ defmodule PhoenixKit.OfflineFoundationTest do
       Application.put_env(:phoenix_kit, :offline, enabled: true)
       html = render_marker(%{scope: scope("u-1")})
       assert html =~ ~s(data-pk-offline-sw="#{Offline.worker_url()}")
+      refute html =~ "data-pk-offline-build"
+    end
+
+    test "the layout, marker and HTML response share the optional host build id" do
+      id = "release 42 / ü"
+      Application.put_env(:phoenix_kit, :offline, enabled: true, build_id: id)
+      encoded = Base.url_encode64(id, padding: false)
+      attr = ~s(data-pk-offline-build="#{encoded}")
+      assert render_marker(%{scope: scope("u-1")}) =~ attr
+      assert render_component(&PhoenixKitGlobals.phoenix_kit_globals/1, %{}) =~ attr
+
+      headers = fn type ->
+        conn(:get, "/", %{})
+        |> Offline.stamp_identity()
+        |> Plug.Conn.put_resp_content_type(type)
+        |> Plug.Conn.send_resp(200, "")
+        |> Plug.Conn.get_resp_header("x-pk-build")
+      end
+
+      assert headers.("text/html") == [encoded]
+      assert headers.("application/json") == []
+
+      for empty <- [nil, "", false] do
+        Application.put_env(:phoenix_kit, :offline, enabled: true, build_id: empty)
+        refute render_marker(%{scope: scope("u-1")}) =~ "data-pk-offline-build"
+        assert headers.("text/html") == []
+      end
     end
 
     test "on: nothing for a signed-out visitor unless anonymous" do

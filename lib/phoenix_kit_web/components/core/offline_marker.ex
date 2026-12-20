@@ -60,6 +60,7 @@ defmodule PhoenixKitWeb.Components.Core.OfflineMarker do
       data-pk-offline-max-bytes={@limits.max_entry_bytes}
       data-pk-offline-max-age-days={@limits.max_age_days}
       data-pk-offline-sw={@worker}
+      data-pk-offline-build={Offline.build_id()}
     >
     </div>
     """
