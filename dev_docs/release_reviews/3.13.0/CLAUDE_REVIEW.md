@@ -180,3 +180,135 @@ The fixes are in `881a52128`.
 Not run: `mix prerelease` (the publishing gate; it belongs to the release), and no browser
 was opened, so the pinned header of the permissions matrix and the Modules tabs were read,
 not looked at.
+
+## Follow-up on 2026-12-20: the Codex offline findings
+
+Codex's [follow-up](CODEX_REVIEW.md) (at `d3fdc9dd7`, committed as `b2bce3cbc`) held the
+release on seven bugs in Media offline and one documentation item. Each was reproduced
+before it was fixed: every new test below was run against the code without the fix and
+failed there, for the reason the finding gives. All eight are fixed in `7b31f3448`.
+
+### BUG - HIGH — Offline copies and pending edits follow the wrong account (fixed)
+
+Confirmed on all three paths. The worker answered Etcher's browser-wide `etcher-offline-v1`
+copy of a page to whoever was signed in; a worker registered on the page it was keeping had
+never seen a navigation, so it knew no one and the first reload with no connection failed;
+and the page's sync sent every `file:<uuid>` drawing on the device, whoever drew it.
+
+- **Worker** (`phoenix_kit_offline_sw.js`): `fromEtcher/2` answers a page copy only when the
+  copy's own `x-pk-user` names the person signed in. A copy that names nobody is answered
+  only for a file (a script, a tile), never for a page. On `etcher-offline:keep`, a worker
+  that has learned no one yet (`learned`) reads the page from the network first, which
+  carries the header.
+- **Drawings**: the offline key is now `file:<file uuid>@<person uuid>`
+  (`MediaCanvasViewer.offline_key/2`, `offline_key_for/2`, and the manifest's drawings). The
+  page reads, counts and sends only keys of the person it was rendered for
+  (`PhoenixKitOffline.person()`); with no person it sends nothing.
+- **Thumbnails**: the burned thumbnails cache is `pk-offline-burns:<person>`.
+
+Decision: a 3.12 key (`file:<uuid>`) names no author, so it is never sent. It stays on the
+device, counted by the logout question, and goes with the logout. The alternative, sending
+it as whoever opens the page next, is the bug. Consequence: an Etcher page copy made before
+3.13.0, or a host page without `stamp_identity/1`, no longer opens offline (the guide says so).
+
+Tests: `offline_worker.test.cjs` (a copy only for its account, across a switch; a page copy
+with no header refused and a file served; first registration; no second read once known),
+`offline_page.test.cjs` (other account's and legacy keys neither sent nor counted; no person
+sends nothing; per-person thumbnails), `media_canvas_viewer_offline_test.exs`.
+
+### BUG - HIGH — Two successful saves lose a drawing (fixed)
+
+Confirmed: two `save_shapes/3` calls from the same empty read both answered `:ok` and the
+first rectangle was gone, because `sync_annotations/3` deletes every row missing from the
+list it is given. `OfflineFolders.shapes/2` now answers a `revision` (a hash of the rows:
+geometry, style, metadata, title, `updated_at`, comment count, comment thread), and
+`save_shapes/4` writes only if the drawing is still at that revision, checked and written
+under `pg_advisory_xact_lock("pk_offline_shapes:<file>")` in one transaction. A stale,
+missing or forged revision is `{:error, :conflict}` and the route answers `409`. The page
+reads, merges three ways and tries again, three times, then keeps the changes on the device.
+
+Tests (PostgreSQL): two devices, the second refused then merged with both shapes kept; an
+edit and a delete meanwhile; a new comment thread meanwhile (unit on `revision/1`); no and
+forged revisions; the route's `409`; the page's retry with the new revision and its stop
+after three. Disabling the comparison fails four of them.
+
+Not covered: the online viewer's save (`sync_annotations/3` from the LiveView) takes no
+lock and sends its whole list as before, so an online save that lands inside an offline
+write's transaction is still last-write-wins. An online save between the offline read and
+write moves the revision and is caught.
+
+### BUG - HIGH — An interrupted refresh labels old bytes as the new version (fixed)
+
+Confirmed in the worker harness. The downloader now asks with `x-pk-download: 1`; for such
+a request the worker never falls back to a copy of another version (it goes to the network,
+and a network failure is a failure), and the downloader refuses an answer whose `x-pk-v`
+names another version (counted as failed, retried next run). The older copy still answers
+a display request when the network fails.
+
+Tests: `offline_worker.test.cjs` (a download never gets older bytes), `offline_packs.test.cjs`
+(the header is sent; an older worker's stale answer is not stored as the new version and is
+fetched again by the next run).
+
+### BUG - HIGH — Media reports success without a usable offline page (fixed)
+
+Confirmed. `MediaOffline.views` now counts a viewer or folder page that did not come back,
+or came back without the browser in it, and stops the download as "not ready" with
+nothing stored. `PhoenixKitOffline.packs.download` takes `opts.confirm`, asked only after a
+run with no failed file: the pack is `complete` only if it resolves `true`, otherwise
+`reason: "not_ready"` and the pack stays incomplete (a refresh of a complete one too). Media
+passes `keepPage`, true only when the worker kept the page and every asset with none failed;
+no worker is "not ready". New message "“%{name}” is not ready offline yet. Try again to
+finish.", and "some failed" no longer says the folder is offline; both in the nine catalogues.
+
+Tests: `media_offline_dialog.test.cjs` (a missing picture or page reported; the download
+complete only for a full keep, not for a partial one, a refusal, no answer or no worker),
+`offline_packs.test.cjs` (confirm asked only after a clean run; a refusal leaves it
+incomplete).
+
+### BUG - MEDIUM — Offline Media ignores a library's listing rule (fixed)
+
+Confirmed in PostgreSQL. `may_open_library?/2` for a non-user library now also asks
+`Libraries.listed_for?/2`, so summary, manifest, shapes and save all follow what Media
+lists. Test: a hidden library with each of `:none`, `:admins`, `:uploaders` and `:own_only`,
+for an Admin and a plain Media holder, on all four paths; removing the check fails it.
+
+### BUG - MEDIUM — An uncached navigation fails after six seconds (fixed)
+
+Confirmed. `navigation()` still serves a kept copy after six seconds, but only if one exists;
+otherwise it waits for the network. Tests: a 6.2 s uncached page arrives; a slow kept page is
+served from the copy.
+
+### BUG - MEDIUM — A downloaded folder has only one browsable page (fixed)
+
+Confirmed. `views()` now fetches every page of each folder (the last page read from the
+first page's pagination, capped at 200) at the page size on screen (under Auto the measured
+size, which the page-size select now exposes as `data-per-page`), and the offline page keeps
+them per folder and page. Offline, the pagination bar opens kept pages in place (and in the
+address bar and history), and Next/Previous run through the folder's kept pages in order.
+Tests: `offline_page.test.cjs` (page two opens offline; Next from the last picture of page
+one opens the first of page two), `media_offline_dialog.test.cjs` (every page, at the size
+on screen).
+
+### IMPROVEMENT - MEDIUM — Host guidance (fixed)
+
+- `usage-rules.md`: `assign_role/4` with `actor:` and an example, the third argument
+  explained; `user_uuid` and `references(:phoenix_kit_users, column: :uuid, type: :uuid, …)`.
+- `CHANGELOG.md` 3.13.0: Media folders offline, the logout wipe, `sign_in_methods/0`, the
+  recorder button names, Etcher 0.33.0, HTTPS geolocation, and the #1111 fixes (orphan
+  check, hidden page parent, dashboard stylesheet), which were also missing.
+- The offline guide no longer says nothing uses it, and describes the account binding of
+  Etcher copies, the waiting rule, `x-pk-download`, `confirm`, `person()`, per-person keys
+  and caches, folder pages and the revision.
+
+### Verification of the follow-up
+
+| Check | Result |
+|---|---|
+| Full suite with the fixes (scratch database, `--max-cases 8`) | 102 doctests, 19,601 tests, 0 failures, 34 skipped, 1 excluded (`:requires_createrole`) |
+| The new tests against the code without the fixes | worker 5, downloader 4, offline page 8, Media dialog 4 fail; in PostgreSQL, disabling the revision check fails 4 and removing the listing check fails the listing test |
+| `mix precommit` (compile with warnings as errors, unused dependencies, test compile, format, credo `--strict`, dialyzer, 1,662 JS tests) | passed |
+| The nine translated catalogues | 0 empty, 0 fuzzy, 0 placeholder mismatches; the two new messages translated in each |
+| Size of `phoenix_kit.js` | 546,366 bytes; the budget in `admin_split.test.cjs` raised from 532 to 536 KiB |
+
+Not run: `mix prerelease`, and no real browser: the worker, downloader and page were run
+in the repository's simulated browser and worker.
