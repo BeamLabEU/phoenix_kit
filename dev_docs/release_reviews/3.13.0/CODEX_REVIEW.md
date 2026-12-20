@@ -1,5 +1,94 @@
 # PhoenixKit 3.13.0 release review — Codex
 
+## Verification of `820f91ed9` on 2026-12-20
+
+**Hold 3.13.0.** The Chromium cases from the previous review now pass.
+Two release blockers remain. A download interrupted while
+writing the cache can still break another folder. A tab left open across
+a deployment can report success with mismatched HTML and scripts. I also
+found a timeout caused by an optional script. This section covers
+`30600c5e8..1ae3a8db4` and supersedes the earlier verdicts.
+
+### BUG - HIGH — A partial write still breaks a ready folder
+
+1. Download folder A. Its cached page loads the first admin bundle.
+2. Change the admin bundle URL and open folder B in another tab for the
+   same account. Let the new script load normally online.
+3. During B's download, return 200 and the full `Content-Length` for the
+   new bundle, send 2,000 bytes and close the connection.
+4. B correctly reports failure. A is still marked complete. Disconnect
+   and reload A. The cached HTML now names the new bundle, but only the
+   old bundle is present. The controls never start and page two is unreachable.
+
+I got the same result with a complete 200 response carrying `Vary: *`,
+which Chromium refused to cache. A 503 instead preserved A, as did the
+previous 404 without CORS. A complete, cacheable 200 let both folders work.
+
+[`fetchKept`](../../../priv/static/assets/phoenix_kit_offline_sw.js#L401)
+checks the status before the body finishes. The worker then starts
+[independent writes to the live cache](../../../priv/static/assets/phoenix_kit_offline_sw.js#L446).
+A rejected write reports zero kept, but other writes can still finish.
+Stage a complete set in a separate cache, wait for every required write,
+then switch the active reference in one operation. Leave the previous
+set available if any step fails. Cover both body interruption and cache
+rejection in a test. The [changelog](../../../CHANGELOG.md#added) and
+[offline guide](../../guides/2026-12-11-offline-foundation.md#the-offline-service-worker)
+currently promise that every failure preserves earlier folders.
+
+### BUG - HIGH — A download can mix two deployments and report success
+
+I kept A, opened B and left its tab open. I then changed the server's
+HTML to reference a new digest of `phoenix_kit_modules.js` naming a new
+admin bundle. Both versions remained available. I downloaded B without
+reloading that tab. All requests succeeded and both folders said ready.
+The cached HTML referenced the new digest, but the cache held only the
+old scripts. A reopened offline without controls. With no deployment,
+or with B opened after the deployment, A opened page two offline.
+
+[The tab lists its loaded scripts](../../../priv/static/assets/phoenix_kit.js#L12614)
+while [the worker fetches fresh HTML](../../../priv/static/assets/phoenix_kit_offline_sw.js#L424).
+Neither checks that the two belong together. Compare a build identifier
+covering the required assets on the open page and the fetched response.
+On a mismatch, preserve the previous download and ask for a reload.
+Staging writes alone cannot catch this case because every write succeeds.
+
+### BUG - MEDIUM — Slow optional analytics can block readiness
+
+The worker [waits for optional requests](../../../priv/static/assets/phoenix_kit_offline_sw.js#L441)
+and their [cache writes](../../../priv/static/assets/phoenix_kit_offline_sw.js#L448)
+before replying. An unmarked analytics script on an unrelated origin
+loaded online. Its offline download returned 503 after 33 seconds.
+[The page timed out](../../../priv/static/assets/phoenix_kit.js#L12595)
+after 30 seconds. Five seconds later all six required entries were cached,
+but the folder remained incomplete and page two would not open. With an
+immediate 503 the folder worked. Let required files determine the reply
+and handle optional files separately with a bounded lifetime.
+
+### Confirmed fixes and checks
+
+- The original two-tab case passed for a 404 with and without CORS.
+  B stayed incomplete and A retained its verified admin script and navigation.
+- Native imports worked on the page's origin and a second origin.
+  The module script URL was captured. A 503 for the kit module, the
+  separately hosted install facts (including a digested name) or a host
+  script marked `data-pk-offline-required` prevented success. The
+  corresponding 200 responses worked offline.
+- Account switching and sign-out still passed across a worker
+  restart. Image retries fetched restored bytes at the same version.
+  Page 200 opened offline and a 201-page folder was refused.
+- `mix precommit` passed, including all 1,684 JavaScript tests.
+- `mix prerelease` passed all seven release checks and removed the tarball.
+  ExDoc still warns about filtered references.
+- With PostgreSQL, 504 tests across the 26 Elixir test files changed since
+  `d1605ad4d` passed with `--seed 608469 --max-cases 6`. The database role
+  lacks `CREATEROLE`. I did not repeat the full Elixir suite.
+- In a repeat run of 16 Chromium cases, 12 passed and four failed.
+  The two write failures above account for two of the four.
+- Chromium 159 ran the generated worker, shipped bundles and admin loader
+  against temporary localhost fixtures with synthetic accounts, pages and
+  asset versions. I did not run a full host application. Only this review
+  document changed in the repository.
+
 ## Verification of `d644acf89` on 2026-12-20
 
 **Hold 3.13.0 for two offline readiness bugs.** All three original reproductions from
