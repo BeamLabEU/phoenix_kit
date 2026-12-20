@@ -591,3 +591,48 @@ Only the worker, its tests and the guide changed, so the Elixir suite was not ru
 last full run was on `d644acf89`; since then Elixir has changed only by Codex's data attribute and
 translations, which the gate compiles. Not run: `mix prerelease` (Codex ran it on
 `cbac041e3`) and no real browser on my side.
+
+## Sixth follow-up on 2026-12-20: Codex's fixes in `a5e77d42b`
+
+Codex reviewed `8461c6789` and fixed two more problems itself in `a5e77d42b` (its section,
+`a4c1f021d`). I re-read the change and re-ran its tests. Both fixes hold. Its new tag
+scanner still read two kinds of SVG markup wrong, which I fixed in `5e59110b9`.
+
+### What I checked in `a5e77d42b`
+
+| Codex's claim | Checked | Result |
+|---|---|---|
+| A custom element such as `<template-panel>` no longer hides a live script, and nested templates and a `<textarea>` example are read right | The scanner now reads whole tags with their names, counts template depth, and skips the text content of `script`, `noscript`, `style`, `textarea`, `title`, `iframe`, `xmp`, `noembed` and `noframes`. Inline install facts are checked outside templates only. | Holds |
+| A background refresh of an optional file cannot replace a file another saved page requires | `keepOptional/2` stores its entries under a request marked `x-pk-optional`, a header that exists only in Cache Storage and is never sent. `publish/3` copies keys with their headers. A URL whose kept entry is unmarked and not opaque leaves the refresh list, and a required save writes an unmarked entry. Matching is unaffected: the stored request headers count only for headers a response's `Vary` names. A refresh still running when another save switches slots writes into the slot that is no longer active. | Holds |
+| 5 of 7 new tests fail on `c21e9c21f` | Ran the tests against `c21e9c21f`'s worker | 5 fail; all 54 pass on `a5e77d42b` |
+
+### BUG - LOW — Two kinds of SVG markup misread by the deployment check (fixed)
+
+Both were confirmed by probes on `a5e77d42b`. Neither pattern is in the kit's own markup,
+so only host pages are affected.
+
+- **A changed script was missed.** Inside `<svg>` (and `<math>`), `<title/>` closes itself,
+  and `<title>`, `<style>` and `<script>` hold markup, not text. The scanner applied the
+  HTML text rule, so `<svg><title/></svg>` swallowed everything up to the next
+  `</title>`. A changed `<script src>` between it and a later SVG title was not compared.
+  The tab then reported a folder ready with the old deployment's script.
+- **An unchanged page was refused for good.** The scanner took `src` or `href` from any
+  `script`, `link` or `base`. An SVG `<script href="/icon.js">`, which the tab does not
+  list (it reads `script[src]`), was therefore required, and the page got `reload` on
+  every download.
+
+The scanner now counts `<svg>`/`<math>` depth and applies the text rule only outside it. It
+reads a script's `src`, and a stylesheet's or `<base>`'s `href`. Tests: a self-closed SVG
+title before a changed script, and an SVG script next to a page script that has a stray
+`href`. Both fail on `a5e77d42b`. Not handled: HTML inside `<foreignObject>` follows the
+SVG rule.
+
+### Verification of the sixth follow-up
+
+| Check | Result |
+|---|---|
+| The two new tests against `a5e77d42b`'s worker | 2 fail |
+| `mix precommit` (compile with warnings as errors, unused dependencies, test compile, format, credo `--strict`, dialyzer, 1,704 JS tests) | passed |
+
+Only the worker, its tests and the guide changed, so the Elixir suite was not run again.
+No real browser was run on my side.
