@@ -1,5 +1,71 @@
 # PhoenixKit 3.13.0 release review — Codex
 
+## Review of `5e59110b9` and fixes in `0156dca53` on 2026-12-20
+
+**The SVG title fix holds. The script change could still report success with
+a missing script.** I verified Claude's changes in Chromium 159, corrected
+the script handling and fixed the `foreignObject` case in `0156dca53`.
+
+### BUG - MEDIUM — SVG scripts could be missing offline (fixed)
+
+1. Serve a page containing `<svg><script href="/build-1.js"></script></svg>`.
+   Have the script set a value on `window`. Save the page with
+   `PhoenixKitOffline.worker.keepPage([])`.
+2. Leave the tab open. Change the script URL in the server's HTML to
+   `/build-2.js`, keep both scripts available and save again.
+3. On `5e59110b9` the second save succeeded. I disconnected Chromium,
+   reloaded the page and found the value missing. With an extensionless
+   URL the script was absent even on the first offline reload.
+
+The simulated test assumed the browser never listed the SVG script.
+Chromium ran it. Resource Timing supplied the first URL when it ended
+in `.js`. The worker ignored the second URL because it only read `src`.
+The same failure occurred with `xlink:href`.
+
+The [tab](../../../priv/static/assets/phoenix_kit.js#L12528) and
+[worker](../../../priv/static/assets/phoenix_kit_offline_sw.js#L517)
+now read HTML scripts by `src` and SVG scripts by `href`, falling back to
+`xlink:href` only when `href` is absent. This also lets the host require a
+cross-origin SVG script with `data-pk-offline-required`. The stale tab now
+asks for a reload and the original script still runs offline.
+
+### BUG - LOW — HTML inside SVG could cause a permanent reload prompt (fixed)
+
+A `textarea` inside `<svg><foreignObject>` contained a script example.
+The worker treated it as a live script and refused an unchanged page.
+It now tracks where HTML resumes inside SVG and MathML. Nested SVG can
+switch back to SVG rules without changing how later elements are read.
+
+### Checks and limits
+
+- Seven of the 11 [Chromium checks](CODEX_SVG_CHECK.cjs) failed with
+  the worker and bundle from `34d5a9ede`. All 11 passed on `0156dca53`,
+  along with the 28 earlier browser cases. I used temporary localhost
+  fixtures. I did not test a full host app or other browsers.
+- Four regression tests failed on `34d5a9ede` and passed after the fix.
+  I replaced the test that expected an SVG script to be ignored with
+  separate HTML and SVG assertions.
+- All 69 tests across the eight offline Elixir files passed with PostgreSQL.
+  The role lacks `CREATEROLE`. I did not repeat the full Elixir suite.
+- `mix precommit` passed with 1,708 JavaScript tests. `mix prerelease`
+  passed all seven release checks and removed the tarball. ExDoc still
+  warns about references to filtered modules.
+- The worker scans tags and attributes without a full HTML parser. Hosts
+  should still version asset URLs when code or imports change.
+
+### Repeating the browser check
+
+From the repository root, with the project dependencies installed, make
+`playwright-core` available to Node (via `NODE_PATH` for an external
+installation) and set `CHROME` to the Chromium executable. The check
+uses the compiled worker, the public bundle on disk and two loopback
+servers. It runs separately from `mix precommit`.
+
+```sh
+MIX_ENV=test mix compile
+node dev_docs/release_reviews/3.13.0/CODEX_SVG_CHECK.cjs
+```
+
 ## Review of `8461c6789` and fixes in `a5e77d42b` on 2026-12-20
 
 **Claude's examples passed. I reproduced and fixed two further regressions.**

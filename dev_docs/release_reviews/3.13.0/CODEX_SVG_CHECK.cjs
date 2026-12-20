@@ -1,0 +1,108 @@
+"use strict";
+
+// Run from the PhoenixKit root after MIX_ENV=test mix compile.
+// Use an existing playwright-core installation (NODE_PATH) and set CHROME
+// to the Chromium executable. Both fixture servers bind only to loopback.
+const { chromium } = require("playwright-core");
+const { execFileSync } = require("node:child_process");
+const { readFileSync } = require("node:fs");
+const http = require("node:http");
+const assert = require("node:assert/strict");
+
+const worker = execFileSync("mix", ["run", "--no-start", "--no-compile", "-e",
+  'Application.put_env(:phoenix_kit, :url_prefix, "/kit"); IO.write(PhoenixKit.Offline.worker_script())'
+], { env: { ...process.env, MIX_ENV: "test" }, encoding: "utf8", maxBuffer: 4 * 1024 * 1024 });
+assert.match(worker, /^self.__PK_PREFIX__ = "\/kit";/);
+const bundle = readFileSync("priv/static/assets/phoenix_kit.js");
+let version, cdn;
+
+function markup() {
+  const url = `/build-${version}.js`;
+  const script = `<script src="${url}"></script>`;
+  return {
+    title: `<svg><title/></svg>${script}<svg><title>later</title></svg>`,
+    math: `<math><title/></math>${script}<svg><title>later</title></svg>`,
+    href: `<svg><script href="${url}"></script></svg>`,
+    xlink: `<svg><script xlink:href="${url}"></script></svg>`,
+    extensionless: `<svg><script href="/icon-${version}"></script></svg>`,
+    precedence: `<svg><script xlink:href="/fallback.js" href="${url}"></script></svg>`,
+    nested: `<svg><svg><title>inner</title></svg><script href="${url}"></script></svg>`,
+    foreignObject: `<svg><foreignObject><textarea><script src="/fake.js"></script></textarea></foreignObject></svg>${script}`,
+    html: `<script href="/ignored.js" src="${url}"></script>`,
+    stray: `<script href="/ignored.js"></script>${script}`,
+    marked: `<svg><script data-pk-offline-required href="${cdn}/widget-${version}"></script></svg>`
+  };
+}
+
+function script(res, text) {
+  res.setHeader("Content-Type", "application/javascript");
+  res.setHeader("Cache-Control", "no-store");
+  res.end(text);
+}
+
+const assets = http.createServer((req, res) => {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  script(res, "window.loaded = " + JSON.stringify(req.url));
+});
+const app = http.createServer((req, res) => {
+  if (req.url === "/kit/sw.js") {
+    res.setHeader("Service-Worker-Allowed", "/");
+    return script(res, worker);
+  }
+  if (req.url === "/phoenix_kit.js") return script(res, bundle);
+  if (!req.url.startsWith("/kit/")) return script(res, "window.loaded = " + JSON.stringify(req.url));
+  res.writeHead(200, { "Content-Type": "text/html", "Cache-Control": "no-store", "x-pk-user": "alice" });
+  res.end(`<!doctype html><body>
+    <div data-pk-offline data-pk-offline-user="alice" data-pk-offline-sw="/kit/sw.js"></div>
+    <script src="/phoenix_kit.js"></script>${markup()[req.url.slice(5)]}</body>`);
+});
+
+function listen(server) {
+  return new Promise(resolve => server.listen(0, "127.0.0.1",
+    () => resolve("http://127.0.0.1:" + server.address().port)));
+}
+
+async function check(browser, base, name) {
+  const context = await browser.newContext();
+  try {
+    version = 1;
+    const page = await context.newPage();
+    await page.goto(base + "/kit/" + name);
+    const expected = name === "extensionless" ? "/icon-1" : name === "marked" ? "/widget-1" : "/build-1.js";
+    assert.equal(await page.evaluate(() => window.loaded), expected, "online script");
+    const save = () => page.evaluate(() => window.PhoenixKitOffline.worker.keepPage([]));
+    const first = await save();
+    assert.equal(first.kept, 3, "page, public bundle and fixture script");
+    version = 2;
+    assert.equal((await save()).reason, "reload", "stale tab");
+    await context.setOffline(true);
+    await page.reload({ timeout: 8000 });
+    assert.equal(await page.evaluate(() => window.loaded), expected, "original script offline");
+  } finally {
+    await context.close();
+  }
+}
+
+async function run() {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME });
+  try {
+    cdn = await listen(assets);
+    const base = await listen(app);
+    console.log("Chromium", browser.version());
+    for (const name of Object.keys(markup())) {
+      try {
+        await check(browser, base, name);
+        console.log("PASS", name);
+      } catch (error) {
+        process.exitCode = 1;
+        console.error("FAIL", name, error);
+      }
+    }
+  } finally {
+    await browser.close();
+    app.close();
+    assets.close();
+  }
+}
+
+run().catch(error => { console.error(error); process.exitCode = 1; });
