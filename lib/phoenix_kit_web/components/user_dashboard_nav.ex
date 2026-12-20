@@ -250,7 +250,10 @@ defmodule PhoenixKitWeb.Components.UserDashboardNav do
             modal_id="pk-add-account-modal-dashboard"
           />
 
-          <PhoenixKitWeb.Components.AccountMenu.go_offline_item id="pk-dashboard-go-offline" />
+          <PhoenixKitWeb.Components.AccountMenu.go_offline_item
+            id="pk-dashboard-go-offline"
+            scope={@scope}
+          />
 
           <div class="divider my-0"></div>
 

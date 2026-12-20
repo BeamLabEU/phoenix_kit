@@ -16,9 +16,11 @@ defmodule PhoenixKit.Modules.Storage.OfflineFolders do
   `storage_offline_max_files`, default #{300}, and `storage_offline_max_mb`,
   default #{1024}). The device also checks its own free space before it starts.
 
-  Offered while `enabled?/0`: core's offline foundation is on
-  (`PhoenixKit.Offline.available?/0`, which also serves the offline service
-  worker) and the setting `storage_offline_folders` is (on by default).
+  Offered to a person while `enabled_for?/1`: offline mode is on for them
+  (`PhoenixKit.Offline.available_for?/1`: the site switch on Settings →
+  General, and the person in the roles it is limited to) and the setting
+  `storage_offline_folders` is (on by default). `enabled?/0` is the site's
+  half alone.
 
   Who may: whoever can open the folder in Media. A site library needs the
   `media` permission, and a restricted viewer (no `media.view_all`) gets only
@@ -47,10 +49,20 @@ defmodule PhoenixKit.Modules.Storage.OfflineFolders do
   # What the viewer climbs (`MediaCanvasViewer.tessera_ladder/1`), all of it.
   @viewer_variants ~w(small medium large)
 
-  @doc "Whether folders can be made available offline here."
+  @doc "Whether folders can be made available offline on this site (for anyone)."
   @spec enabled?() :: boolean()
   def enabled? do
     PhoenixKit.Offline.available?() and setting_on?()
+  end
+
+  @doc """
+  Whether the person of `scope` may make folders available offline: the
+  site's half (`enabled?/0`) and offline mode's roles
+  (`PhoenixKit.Offline.available_for?/1`).
+  """
+  @spec enabled_for?(Scope.t() | nil) :: boolean()
+  def enabled_for?(scope) do
+    PhoenixKit.Offline.available_for?(scope) and setting_on?()
   end
 
   @doc "The setting alone (`storage_offline_folders`, on by default), for the settings page."
@@ -112,7 +124,7 @@ defmodule PhoenixKit.Modules.Storage.OfflineFolders do
   def manifest(scope, folder_uuid, opts \\ []) do
     subfolders? = Keyword.get(opts, :subfolders, false) == true
 
-    with :ok <- if(enabled?(), do: :ok, else: {:error, :disabled}),
+    with :ok <- if(enabled_for?(scope), do: :ok, else: {:error, :disabled}),
          {:ok, folder, library, viewer} <- open_folder(scope, folder_uuid),
          {:ok, files} <- pictures(folder, library, viewer, subfolders?),
          entries = entries(files),
@@ -145,7 +157,7 @@ defmodule PhoenixKit.Modules.Storage.OfflineFolders do
   """
   @spec summary(Scope.t() | nil, String.t()) :: {:ok, map()} | {:error, term()}
   def summary(scope, folder_uuid) do
-    with :ok <- if(enabled?(), do: :ok, else: {:error, :disabled}),
+    with :ok <- if(enabled_for?(scope), do: :ok, else: {:error, :disabled}),
          {:ok, folder, library, viewer} <- open_folder(scope, folder_uuid) do
       subfolders = visible_subfolders(folder, library, viewer)
 
@@ -345,7 +357,7 @@ defmodule PhoenixKit.Modules.Storage.OfflineFolders do
   def save_shapes(_scope, _file_uuid, _list), do: {:error, :not_found}
 
   defp writable_file(%Scope{} = scope, file_uuid) when is_binary(file_uuid) do
-    with true <- enabled?(),
+    with true <- enabled_for?(scope),
          {:ok, uuid} <- Ecto.UUID.cast(file_uuid),
          %Storage.File{} = file <- Storage.get_file(uuid),
          true <- is_nil(file.trashed_at) and file.status != "trashed",

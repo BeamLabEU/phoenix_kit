@@ -49,13 +49,15 @@ defmodule PhoenixKitWeb.Components.AccountMenu do
   click, sends the provider the `pk:go-offline` event; the provider asks its
   questions and downloads what the page needs.
 
-  Renders nothing unless `PhoenixKit.Offline.available?/0`.
+  Renders nothing unless offline mode is on for the person of `scope`
+  (`PhoenixKit.Offline.available_for?/1`).
   Guide: `dev_docs/guides/2026-12-11-offline-foundation.md`.
   """
   attr :id, :string, required: true, doc: "unique on the page"
+  attr :scope, :any, required: true, doc: "the page's `phoenix_kit_current_scope`"
 
   def go_offline_item(assigns) do
-    assigns = assign(assigns, :on, PhoenixKit.Offline.available?())
+    assigns = assign(assigns, :on, PhoenixKit.Offline.available_for?(assigns.scope))
 
     ~H"""
     <li :if={@on} id={@id} data-pk-go-offline class="menu-disabled">
@@ -95,12 +97,14 @@ defmodule PhoenixKitWeb.Components.AccountMenu do
   Nothing while all is well online (the Go offline item says a page is
   kept). Empty until
   the page's own code fills it (`PhoenixKitOfflinePage`); LiveView leaves
-  what it holds alone. Renders nothing where offline is not available.
+  what it holds alone. Renders nothing where offline mode is not on for the
+  person of `scope` (`PhoenixKit.Offline.available_for?/1`).
   """
   attr :id, :string, required: true
+  attr :scope, :any, required: true, doc: "the page's `phoenix_kit_current_scope`"
 
   def offline_status(assigns) do
-    assigns = assign(assigns, :on, PhoenixKit.Offline.available?())
+    assigns = assign(assigns, :on, PhoenixKit.Offline.available_for?(assigns.scope))
 
     ~H"""
     <span :if={@on} id={@id} phx-update="ignore" data-pk-offline-status class="contents"></span>

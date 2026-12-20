@@ -1472,6 +1472,7 @@ defmodule PhoenixKitWeb.Components.LayoutWrapper do
                   <PhoenixKitWeb.Components.AccountMenu.offline_status
                     :if={@phoenix_kit_current_scope}
                     id="pk-admin-offline-status"
+                    scope={@phoenix_kit_current_scope}
                   />
                   <.admin_user_dropdown
                     scope={@phoenix_kit_current_scope}

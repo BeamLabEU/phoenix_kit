@@ -2717,7 +2717,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
     |> assign(:show_new_folder_modal, false)
     # "Make available offline" (Storage.OfflineFolders): offered while on;
     # the dialog holds the folder's summary while open.
-    |> assign(:offline_folders, OfflineFolders.enabled?())
+    |> assign_offline_folders()
     |> assign(:offline_dialog, nil)
     |> assign(:new_folder_name, "")
     |> assign(:new_folder_placeholder, "")
@@ -3616,11 +3616,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
   # "Make available offline": reading only, so open to a read-only viewer;
   # the viewer gate above has already refused a folder they cannot see.
   def handle_event("offline_folder_open", %{"folder-uuid" => uuid}, socket) do
-    scope =
-      socket.assigns[:phoenix_kit_current_scope] ||
-        editor_scope(socket.assigns[:phoenix_kit_current_user])
-
-    case OfflineFolders.summary(scope, uuid) do
+    case OfflineFolders.summary(offline_scope(socket), uuid) do
       {:ok, summary} ->
         {:noreply, assign(socket, :offline_dialog, summary)}
 
@@ -7678,6 +7674,22 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
       _ ->
         :ok
     end
+  end
+
+  # Who "Make available offline" is for: the host's scope, else one built from
+  # the signed-in user (offline mode may be limited to roles, which a bare
+  # user struct does not carry).
+  defp offline_scope(socket) do
+    socket.assigns[:phoenix_kit_current_scope] ||
+      editor_scope(socket.assigns[:phoenix_kit_current_user])
+  end
+
+  defp assign_offline_folders(socket) do
+    scope = offline_scope(socket)
+
+    socket
+    |> assign(:offline_folders, OfflineFolders.enabled_for?(scope))
+    |> assign(:offline_scope, scope)
   end
 
   defp editor_scope(%User{} = user), do: Scope.for_user(user)

@@ -217,6 +217,16 @@
     });
   }
 
+  // A request nothing on this device holds, answered before the index was
+  // read: the network with no time limit (a slow API call, or LiveView's
+  // long-poll, which holds its GET open, must not be cut at
+  // NETWORK_WAIT_MS), then Etcher's copy if the network fails.
+  function passThrough(request) {
+    return fetch(request).catch(function (err) {
+      return fromEtcher(request.url).then(function (e) { if (e) return e; throw err; });
+    });
+  }
+
   function sameOrigin(url) {
     try { return new URL(url).origin === origin(); } catch (_) { return false; }
   }
@@ -238,14 +248,19 @@
     var f = fileKeyOf(request.url);
     // Decided at once. Until the index is read (the worker just woke, maybe
     // offline; or the person or what they keep just changed), every
-    // same-origin request is ours: the network first, then whatever this
-    // person keeps, then Etcher's copy. Once it is read, only what a download
-    // or a kept page holds; the rest goes on to Etcher (which keeps a
-    // viewer's tiles as they load).
+    // same-origin request is ours, and once the index is read it gets the
+    // same rule as later: what a download or a kept page holds is answered
+    // as below, anything else goes to the network unbounded (passThrough),
+    // then Etcher's copy. Once it is read, only what a download or a kept
+    // page holds is ours; the rest goes on to Etcher (which keeps a viewer's
+    // tiles as they load).
     if (!index) {
       var ready = loadIndex();
       if (!sameOrigin(request.url)) return;
-      answer(event, ready.then(function () { return f ? file(request, f) : shellFile(request); }));
+      answer(event, ready.then(function (ix) {
+        if (f) return ix.files.has(f.key) ? file(request, f) : passThrough(request);
+        return ix.shell.has(strip(request.url)) ? shellFile(request) : passThrough(request);
+      }));
       return;
     }
     if (f) {

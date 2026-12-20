@@ -956,10 +956,7 @@
   <PhoenixKitWeb.Components.Core.OfflineMarker.offline_marker
     :if={@offline_folders and not @picker}
     id={"#{@id}-offline-marker"}
-    scope={
-      @phoenix_kit_current_user &&
-        %PhoenixKit.Users.Auth.Scope{user: @phoenix_kit_current_user, authenticated?: true}
-    }
+    scope={@offline_scope}
   />
   <%!-- This page offers itself offline (the account menu's "Go offline",
        `PhoenixKitOffline.provider`): a folder is open, and the setting is on.

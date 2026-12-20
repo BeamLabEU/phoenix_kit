@@ -14,7 +14,7 @@ defmodule PhoenixKit.Integration.Storage.OfflineFoldersTest do
   alias PhoenixKit.Users.Auth.Scope
   alias PhoenixKit.Utils.Routes
 
-  @keys ~w(storage_offline_folders storage_offline_max_files storage_offline_max_mb)
+  @keys ~w(storage_offline_folders storage_offline_max_files storage_offline_max_mb offline_mode_roles)
 
   setup do
     saved = Application.get_env(:phoenix_kit, :offline)
@@ -164,6 +164,22 @@ defmodule PhoenixKit.Integration.Storage.OfflineFoldersTest do
       setting!("storage_offline_folders", "true")
       Application.put_env(:phoenix_kit, :offline, enabled: false)
       assert {:error, :disabled} = OfflineFolders.manifest(scope(admin), folder.uuid)
+    end
+
+    test "offline mode limited to roles: refused to someone outside them" do
+      admin = user!("Admin")
+      folder = folder!(%{name: "Roles"})
+      a = picture!(folder, admin)
+
+      setting!("offline_mode_roles", "Owner")
+      refute OfflineFolders.enabled_for?(scope(admin))
+      assert {:error, :disabled} = OfflineFolders.manifest(scope(admin), folder.uuid)
+      assert {:error, :disabled} = OfflineFolders.summary(scope(admin), folder.uuid)
+      assert {:error, :not_found} = OfflineFolders.shapes(scope(admin), a.uuid)
+
+      setting!("offline_mode_roles", "Admin")
+      assert OfflineFolders.enabled_for?(scope(admin))
+      assert {:ok, %{"count" => 1}} = OfflineFolders.manifest(scope(admin), folder.uuid)
     end
 
     test "nobody without Media; a restricted viewer gets their own pictures only" do

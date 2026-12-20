@@ -394,7 +394,10 @@ defmodule PhoenixKitWeb.Components.AdminNav do
             modal_id="pk-add-account-modal"
           />
 
-          <PhoenixKitWeb.Components.AccountMenu.go_offline_item id="pk-admin-go-offline" />
+          <PhoenixKitWeb.Components.AccountMenu.go_offline_item
+            id="pk-admin-go-offline"
+            scope={@scope}
+          />
 
           <div class="divider my-0"></div>
 

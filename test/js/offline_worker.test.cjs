@@ -327,6 +327,19 @@ test("a kept script, once the index is read, is answered offline; an unkept one 
   assert.match(await r.response.text(), /^v1:/);
 });
 
+test("before the index is read, a request nothing holds is not cut at the network wait", async () => {
+  const w = boot();
+  let release;
+  w.net.handler = () => new Promise((resolve) => { release = () => resolve(new Response("late")); });
+  const pending = w.dispatch("/live/longpoll?vsn=2.0.0");
+  // Past NETWORK_WAIT_MS (6 s) a cut request would have failed by now.
+  await new Promise((r) => setTimeout(r, 6200));
+  release();
+  const r = await pending;
+  assert.equal(r.ours, true);
+  assert.equal(await r.response.text(), "late");
+});
+
 test("other origins are never core's, not even before the index is read", async () => {
   const w = boot();
   const r = await w.dispatch("https://cdn.example/lib.js");

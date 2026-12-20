@@ -24,7 +24,7 @@ defmodule PhoenixKitWeb.Components.AccountMenuGoOfflineTest do
 
   test "rendered disabled, with the words the browser switches between" do
     Application.put_env(:phoenix_kit, :offline, enabled: true)
-    html = render_component(&AccountMenu.go_offline_item/1, id: "m-go")
+    html = render_component(&AccountMenu.go_offline_item/1, id: "m-go", scope: nil)
     doc = LazyHTML.from_fragment(html)
 
     assert [_] =
@@ -41,8 +41,34 @@ defmodule PhoenixKitWeb.Components.AccountMenuGoOfflineTest do
     assert html =~ "Go offline"
   end
 
+  test "nothing for someone outside the roles offline mode is limited to" do
+    Application.put_env(:phoenix_kit, :offline, enabled: true)
+
+    # The roles setting has to be read as a value: a primed settings cache is
+    # consulted before the database (or the update-mode short-circuit).
+    if Application.get_env(:phoenix_kit, :test_repo_available, false),
+      do: :ok = Ecto.Adapters.SQL.Sandbox.checkout(PhoenixKit.Test.Repo)
+
+    start_supervised!({PhoenixKit.Cache.Registry, []})
+    start_supervised!({PhoenixKit.Cache, name: :settings})
+    PhoenixKit.Cache.put(:settings, PhoenixKit.Offline.roles_setting_key(), "Editor")
+
+    refute render_component(&AccountMenu.go_offline_item/1, id: "m-go", scope: nil) =~
+             "data-pk-go-offline"
+
+    refute render_component(&AccountMenu.offline_status/1, id: "m-st", scope: nil) =~
+             "data-pk-offline-status"
+
+    PhoenixKit.Cache.put(:settings, PhoenixKit.Offline.roles_setting_key(), ":all")
+
+    assert render_component(&AccountMenu.go_offline_item/1, id: "m-go", scope: nil) =~
+             "data-pk-go-offline"
+  end
+
   test "nothing while offline mode is off" do
     Application.put_env(:phoenix_kit, :offline, enabled: false)
-    refute render_component(&AccountMenu.go_offline_item/1, id: "m-go") =~ "data-pk-go-offline"
+
+    refute render_component(&AccountMenu.go_offline_item/1, id: "m-go", scope: nil) =~
+             "data-pk-go-offline"
   end
 end
