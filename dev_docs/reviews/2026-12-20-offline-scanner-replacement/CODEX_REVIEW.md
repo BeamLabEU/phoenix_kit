@@ -1,5 +1,60 @@
 # Offline Media deployment check — Codex review of `d2b1b31c7`
 
+## Fix and verification for 3.14.0 on 2026-12-20
+
+**All six failures below are covered by the fix in `e1094929f`.**
+The original review and reproducer are in `1cb1dbb11`. The maintained
+[browser suite](../../../test/browser/offline.cjs) now runs as
+`mix test.browser` and during `mix prerelease`.
+
+| Chromium 159 checks | v3.13.0 | d2b1b31c7 | e1094929f |
+| --- | ---: | ---: | ---: |
+| Original deployment checks | 33/36 | 36/36 | 36/36 |
+| Cases from this review | 6/8 | 2/8 | 8/8 |
+| Build identifier and inert parsing checks | 3/7 | 3/7 | 7/7 |
+
+I used the same suite for each column, swapping the two JavaScript assets
+in the compiled worker and fixture page. The last row includes new behavior
+that the earlier versions did not promise. I also ran a 3.13.0 tab with the
+new worker. It received `reload` after ten seconds. Loading the new bundle,
+saving and reloading offline succeeded.
+
+### What changed
+
+- The tab captures the optional host build ID from the initial document.
+  The worker checks it against the fresh response before asking the tab
+  to parse anything. An ID on only one side also requires a reload.
+  A matching ID never skips the asset checks. See the [host setup](../../../guides/offline-media.md#deployments).
+- For HTML containing `<noscript`, the parser starts in the live document
+  with the response inside inert template content. This keeps scripting
+  enabled for parsing. Tests check that scripts and custom elements stay
+  inactive and that an image is never requested, including after stray
+  template end tags. Only an HTML noscript can suppress files.
+- The first HTML base takes effect in document order. Stylesheet detection
+  checks individual relation tokens, including mixed case and whitespace.
+  The tests check the original script or computed CSS after an offline
+  reload. Two cases also retry online and reopen the new copy offline.
+
+### Checks and limits
+
+- `mix precommit` passed with 1,711 JS tests. The production compile
+  passed with warnings as errors. The public file is 554,446 bytes
+  against its existing 557,056-byte budget.
+- The full suite on a scratch PostgreSQL database finished with 102
+  doctests, 19,607 tests, zero failures and 34 skipped (one excluded
+  because the role lacks `CREATEROLE`). The scratch database was dropped.
+- Browser tests used loopback servers, Chromium 159 and Playwright Core
+  1.65.1. Other engines and a full host UI were outside this run.
+- In the noscript path, guard templates prevent an unexpected closing
+  tag from exposing the response to the live document. An escape from
+  the innermost template or 128 or more possible closing tags makes the
+  check refuse the save. Counts include examples in comments or scripts.
+- Hosts without a build ID still need to version script and style URLs.
+  An HTML comparison cannot discover changed imports behind a stable URL.
+  The release version and tag were left alone. No publish was attempted.
+
+## Original review of `d2b1b31c7`
+
 **Keep the browser-based approach, but address the stale saves before 3.14.0.**
 The commit removes the worker's HTML scanner and fixes the three outstanding
 false reload prompts. I also found four cases where the new check replaces
