@@ -32,10 +32,30 @@ defmodule PhoenixKit.SignInMethod do
 
     * Check `enabled?/0` itself. The URL exists whether or not the module is on,
       and a page that is already open keeps its buttons until it is reloaded.
-    * Treat `return_to` as untrusted. Pass it on in the params
-      (`"return_to"`) to `PhoenixKitWeb.Users.Auth.log_in_user/4`, which
-      resolves it safely; never redirect to it directly.
-    * Respect the `allow_registration` setting if the flow creates accounts.
+    * Rate-limit before any lookup (`PhoenixKit.Users.RateLimiter`, keyed on
+      `PhoenixKit.Utils.IpAddress.extract_from_conn/1`), as the built-in
+      doors do: a limit applied only once an account is found tells a caller
+      which accounts exist.
+    * Treat `return_to` as untrusted. A flow that takes more than one request
+      (start, wait, finish, as eID flows do) keeps it in the session from the
+      first request, checked with `PhoenixKit.Utils.Routes.local_path?/1`, as
+      the OAuth controller keeps `:oauth_return_to`. At the end pass it in the
+      params (`"return_to"`) to `PhoenixKitWeb.Users.Auth.log_in_user/4`,
+      which resolves it safely; never redirect to it directly.
+    * Sign in only through `log_in_user/4`, which refuses inactive accounts,
+      service users and managed organizations (`Auth.sign_in_refusal/1`).
+    * If the flow creates accounts:
+      * respect the `allow_registration` setting;
+      * pass `first_owner: PhoenixKit.Users.Setup.claim_from_conn(conn)` and
+        `site_wide: true` to `PhoenixKit.Users.Auth.register_user/3`. Without
+        `first_owner:` a site with no Owner yet makes the first visitor
+        through the door its Owner, and without `site_wide: true` the
+        site-wide sign-up cap does not apply;
+      * pipe the account's params through
+        `PhoenixKit.Users.Auth.enforce_registration_account_type/2`.
+
+    The login guide (`dev_docs/guides/2026-07-28-login-and-registration.md`)
+    says why each of these exists.
     * Do not lean on `:visible` or the host: they decide only what is shown,
       never who gets in. The host comes from the request's Host header on the
       first render and from the URL the client sends on the connected mount; in
@@ -48,13 +68,14 @@ defmodule PhoenixKit.SignInMethod do
 
     * `:id` (required) — an atom or a string of letters, digits, `-` and `_`,
       unique among the methods; the button's DOM id is `sign-in-method-<id>`.
-      When two methods declare one id, the first wins and the other is
-      dropped with a warning.
+      Ids are global, across pages: when two methods declare one id, the
+      first wins and the other is dropped with a warning, even when they are
+      for different pages.
     * `:label` (required) — a string that is not blank, or a zero-arity function,
       called once each time the page resolves its methods (at mount) so it can
       return the module's own `gettext("Smart-ID")` in the request's locale. A
       function that raises or returns anything but a string that is not blank
-      hides the method (at most one warning per module).
+      hides the method (at most one warning per module while the node runs).
     * `:icon` — a heroicon name (`"hero-identification"`), or none.
     * `:path` (required) — where the button goes: a local path WITHOUT the URL
       prefix, starting with `/`, with no query or fragment

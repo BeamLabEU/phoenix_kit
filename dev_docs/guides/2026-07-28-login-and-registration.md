@@ -387,6 +387,29 @@ Opt-in (`passkey_login_enabled`, Settings → Authorization). Plan and decisions
   for passkeys gives each test its own public peer address, or the shared rate
   limit of one test reaches the next.
 
+## Sign-in methods from modules
+
+A module adds a button to the log-in and registration pages with
+`sign_in_methods/0` (`PhoenixKit.SignInMethod`). The pages only show it, while
+the module is enabled; the button is a plain link to a controller of the
+module, and that controller is a sign-in door like any other here. Its
+duties, listed in `PhoenixKit.SignInMethod` ("What the module's controller
+must do"), are the rules of this guide:
+
+- the rate limit before any lookup ("Enumeration and abuse surfaces");
+- `return_to` kept in the session across a flow of several requests, and
+  handed to `log_in_user/4` ("Carrying `return_to` between auth pages");
+- sign-in only through `log_in_user/4`, which applies `Auth.sign_in_refusal/1`;
+- for a flow that creates accounts: `allow_registration`, and
+  `first_owner: Setup.claim_from_conn(conn)` with `site_wide: true` on
+  `Auth.register_user/3` ("The first Owner"). Without the claim, a site with no
+  Owner yet makes the first visitor through the module's door its Owner.
+
+The button's URL carries no locale segment, as OAuth's does not. A module
+that renders pages of its own during the flow (an eID verification code)
+shows them in the site's default language unless it carries the page's
+language itself.
+
 ## Enumeration and abuse surfaces
 
 Public auth endpoints must answer identically whether or not an account exists,

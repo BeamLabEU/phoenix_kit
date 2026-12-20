@@ -1203,10 +1203,16 @@ defmodule PhoenixKit.Module do
   The route exists whether or not the module is enabled, so the controller must itself:
 
     * check `enabled?/0` (a page that is already open keeps its buttons until it is reloaded);
-    * treat `return_to` as untrusted: pass it in the params (`"return_to"`) to
-      `PhoenixKitWeb.Users.Auth.log_in_user/4`, which resolves it safely, and never redirect to it
-      directly;
-    * respect the `allow_registration` setting if the flow creates accounts.
+    * rate-limit before any lookup;
+    * treat `return_to` as untrusted: keep it in the session across a flow of several requests,
+      pass it in the params (`"return_to"`) to `PhoenixKitWeb.Users.Auth.log_in_user/4`, which
+      resolves it safely, and never redirect to it directly;
+    * if the flow creates accounts, respect the `allow_registration` setting and pass
+      `first_owner: PhoenixKit.Users.Setup.claim_from_conn(conn)` and `site_wide: true` to
+      `PhoenixKit.Users.Auth.register_user/3` (without them the first visitor of a site with no
+      Owner yet becomes its Owner).
+
+  The full list is in `PhoenixKit.SignInMethod`, "What the module's controller must do".
 
   `:visible` and the host it is given decide only what is shown, never who gets in (the host
   comes from the request's Host header on the first render and from the URL the client sends on
