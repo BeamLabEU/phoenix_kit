@@ -3561,8 +3561,8 @@ msgstr "Пользователь может редактировать это п
 
 #: lib/phoenix_kit_web/live/settings/users.html.heex:190
 #, elixir-autogen, elixir-format
-msgid "Uses free APIs: IP-API.com (45 requests/minute) with ipapi.co (1000 requests/day) fallback. Defaults to OFF for privacy."
-msgstr "Использует бесплатные API: IP-API.com (45 запросов/мин) с резервным ipapi.co (1000 запросов/день). По умолчанию выключено для защиты конфиденциальности."
+msgid "Uses free APIs over HTTPS: ipapi.co (1000 requests/day), then ipwho.is. Defaults to OFF for privacy."
+msgstr "Использует бесплатные API по HTTPS: ipapi.co (1000 запросов/день), затем ipwho.is. По умолчанию выключено ради конфиденциальности."
 
 #: lib/modules/storage/web/renditions_component.ex:1123
 #, elixir-autogen, elixir-format

@@ -3547,8 +3547,8 @@ msgstr "用户可以编辑此字段"
 
 #: lib/phoenix_kit_web/live/settings/users.html.heex:190
 #, elixir-autogen, elixir-format
-msgid "Uses free APIs: IP-API.com (45 requests/minute) with ipapi.co (1000 requests/day) fallback. Defaults to OFF for privacy."
-msgstr "使用免费 API：IP-API.com（每分钟 45 次请求），备用 ipapi.co（每天 1000 次请求）。默认关闭以保护隐私。"
+msgid "Uses free APIs over HTTPS: ipapi.co (1000 requests/day), then ipwho.is. Defaults to OFF for privacy."
+msgstr "通过 HTTPS 使用免费 API：ipapi.co（每天 1000 次请求），其次是 ipwho.is。默认关闭以保护隐私。"
 
 #: lib/modules/storage/web/renditions_component.ex:1123
 #, elixir-autogen, elixir-format

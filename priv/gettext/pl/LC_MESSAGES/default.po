@@ -3553,8 +3553,8 @@ msgstr "Użytkownik może edytować to pole"
 
 #: lib/phoenix_kit_web/live/settings/users.html.heex:190
 #, elixir-autogen, elixir-format
-msgid "Uses free APIs: IP-API.com (45 requests/minute) with ipapi.co (1000 requests/day) fallback. Defaults to OFF for privacy."
-msgstr "Używa darmowych API: IP-API.com (45 zapytań/minutę) z ipapi.co (1000 zapytań/dzień) jako zapasowym. Domyślnie wyłączone z uwagi na prywatność."
+msgid "Uses free APIs over HTTPS: ipapi.co (1000 requests/day), then ipwho.is. Defaults to OFF for privacy."
+msgstr "Używa darmowych API przez HTTPS: ipapi.co (1000 zapytań/dzień), potem ipwho.is. Domyślnie wyłączone ze względu na prywatność."
 
 #: lib/modules/storage/web/renditions_component.ex:1123
 #, elixir-autogen, elixir-format

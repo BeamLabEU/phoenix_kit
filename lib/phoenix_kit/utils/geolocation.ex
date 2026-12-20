@@ -8,10 +8,21 @@ defmodule PhoenixKit.Utils.Geolocation do
   ## Features
 
   - Extract IP addresses from Phoenix LiveView sockets
-  - Primary API: IP-API.com (45 requests/minute)
-  - Fallback API: ipapi.co (1000 requests/day)
+  - Looks the address up over HTTPS: ipapi.co (1000 requests/day), then
+    ipwho.is when that fails
   - Graceful error handling with fallback to IP-only tracking
   - Privacy-first design (disabled by default)
+
+  ## Providers
+
+  The services are tried in order until one answers. The default is
+  `[:ipapi_co, :ipwho_is]`, both over HTTPS. A site can choose its own:
+
+      config :phoenix_kit, :geolocation_providers, [:ipwho_is, :ipapi_co]
+
+  `:ip_api` (IP-API.com, 45 requests/minute) is still available, but only
+  over plain HTTP on its free tier: the visitor's address would cross the
+  network unencrypted, so it is used only when a site names it here.
 
   ## Usage
 
@@ -49,8 +60,7 @@ defmodule PhoenixKit.Utils.Geolocation do
   @doc """
   Looks up geographical location data for an IP address.
 
-  Uses IP-API.com as primary service (45 requests/minute) with ipapi.co
-  as fallback (1000 requests/day).
+  Tries the configured providers in order (see "Providers" above).
 
   ## Examples
 
@@ -79,16 +89,41 @@ defmodule PhoenixKit.Utils.Geolocation do
 
   # Private functions
 
-  defp perform_lookup(ip_address) do
-    case lookup_with_ip_api(ip_address) do
-      {:ok, location} ->
-        {:ok, location}
+  @default_providers [:ipapi_co, :ipwho_is]
 
-      {:error, reason} ->
-        Logger.warning("IP-API.com lookup failed: #{reason}, trying fallback")
-        lookup_with_ipapi_co(ip_address)
+  @doc false
+  def providers do
+    case Application.get_env(:phoenix_kit, :geolocation_providers, @default_providers) do
+      list when is_list(list) and list != [] ->
+        Enum.filter(list, &(&1 in [:ipapi_co, :ipwho_is, :ip_api]))
+
+      _ ->
+        @default_providers
     end
   end
+
+  defp perform_lookup(ip_address) do
+    Enum.reduce_while(
+      providers(),
+      {:error, "No geolocation provider configured"},
+      &try_provider(&1, &2, ip_address)
+    )
+  end
+
+  defp try_provider(provider, _previous, ip_address) do
+    case lookup_with(provider, ip_address) do
+      {:ok, location} ->
+        {:halt, {:ok, location}}
+
+      {:error, reason} = error ->
+        Logger.warning("Geolocation lookup with #{provider} failed: #{reason}")
+        {:cont, error}
+    end
+  end
+
+  defp lookup_with(:ipapi_co, ip), do: lookup_with_ipapi_co(ip)
+  defp lookup_with(:ipwho_is, ip), do: lookup_with_ipwho_is(ip)
+  defp lookup_with(:ip_api, ip), do: lookup_with_ip_api(ip)
 
   defp lookup_with_ip_api(ip_address) do
     url =
@@ -110,6 +145,30 @@ defmodule PhoenixKit.Utils.Geolocation do
 
       {:ok, _} ->
         {:error, "Invalid response from IP-API.com"}
+
+      {:error, reason} ->
+        {:error, "HTTP request failed: #{reason}"}
+    end
+  end
+
+  defp lookup_with_ipwho_is(ip_address) do
+    url = "https://ipwho.is/#{ip_address}"
+
+    case make_http_request(url) do
+      {:ok, %{"success" => true} = data} ->
+        {:ok,
+         %{
+           "country" => data["country"],
+           "country_code" => data["country_code"],
+           "region" => data["region"],
+           "city" => data["city"]
+         }}
+
+      {:ok, %{"success" => false} = data} ->
+        {:error, "ipwho.is error: #{data["message"]}"}
+
+      {:ok, _} ->
+        {:error, "Invalid response from ipwho.is"}
 
       {:error, reason} ->
         {:error, "HTTP request failed: #{reason}"}
