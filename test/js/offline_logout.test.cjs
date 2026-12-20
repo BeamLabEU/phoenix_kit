@@ -343,7 +343,18 @@ test("worker.keepPage registers the marker's worker for the site and asks it to 
   assert.equal(posted[0].type, "pk-offline:shell");
   assert.equal(posted[0].page, "http://localhost/phoenix_kit/admin/media?file=1");
   assert.deepEqual(posted[0].urls, ["http://localhost/assets/app.js", "http://localhost/assets/app.css", "http://localhost/assets/vendor/lib/fresco.js"]);
+  assert.deepEqual(posted[0].optional, ["https://cdn.example/x.js"], "another origin's script: kept when it comes, not counted");
   assert.equal(r.kept, 3);
+});
+
+test("worker.keepPage: the kit's assets on another origin are counted, and the page's files of that origin with them", async () => {
+  const { api, posted } = workerPage({ reply: (m) => m.type === "pk-offline:shell" && { type: "pk-offline:shell-kept", kept: 5, failed: 0 } });
+  await api.worker.keepPage(["https://cdn.example/lib/phoenix_kit_admin-1.js"]);
+  assert.deepEqual(posted[0].urls, [
+    "http://localhost/assets/app.js", "https://cdn.example/x.js", "http://localhost/assets/app.css",
+    "https://cdn.example/lib/phoenix_kit_admin-1.js"
+  ]);
+  assert.deepEqual(posted[0].optional, []);
 });
 
 test("worker: no marker, no worker URL or no service workers: nothing registered, null", async () => {

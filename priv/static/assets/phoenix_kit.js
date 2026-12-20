@@ -12507,7 +12507,8 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
       return c.register(m.worker, { scope: "/" }).then(function () { return c.ready; }, function () { return null; });
     }
 
-    function pageFiles() {
+    // The scripts and styles of this page. `all`: those of other origins too.
+    function pageFiles(all) {
       var here = win.location;
       var list = [];
       var nodes = doc.querySelectorAll('script[src], link[rel="stylesheet"][href]');
@@ -12515,10 +12516,38 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
         var raw = n.getAttribute("src") || n.getAttribute("href");
         try {
           var u = new win.URL(raw, here.href);
-          if (u.origin === here.origin && list.indexOf(u.href) === -1) list.push(u.href.split("#")[0]);
+          var href = u.href.split("#")[0];
+          if (!/^https?:$/.test(u.protocol)) return;
+          if ((all || u.origin === here.origin) && list.indexOf(href) === -1) list.push(href);
         } catch (_) {}
       });
       return list;
+    }
+
+    function originOf(x) {
+      try { return new win.URL(x, win.location.href).origin; } catch (_) { return null; }
+    }
+
+    // What the worker keeps with this page: its own files, each counted, and
+    // `extra` (what the page loads later: the admin bundle, the viewer
+    // libraries), counted wherever they live. A file of another origin is
+    // counted too when it shares an origin with `extra` (the kit's assets on
+    // a CDN, the public bundle with them); any other (a host's analytics,
+    // which a browser extension may block) is kept when it comes.
+    function shellUrls(extra) {
+      extra = (Array.isArray(extra) ? extra : []).map(function (x) {
+        try { return new win.URL(x, win.location.href).href.split("#")[0]; } catch (_) { return null; }
+      }).filter(Boolean);
+      var here = win.location.origin;
+      var kit = extra.map(originOf);
+      var urls = [], optional = [];
+      pageFiles(true).concat(extra).forEach(function (x) {
+        var o = originOf(x);
+        var required = o === here || kit.indexOf(o) !== -1;
+        var list = required ? urls : optional;
+        if (list.indexOf(x) === -1) list.push(x);
+      });
+      return { urls: urls, optional: optional };
     }
 
     // Ask the worker; resolve with its reply of `want` type (or null after
@@ -12549,8 +12578,8 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
       pageFiles: pageFiles,
       // {kept, failed, reason} once the worker has kept this page, or null.
       keepPage: function (extra) {
-        var urls = pageFiles().concat(Array.isArray(extra) ? extra : []);
-        return ask({ type: "pk-offline:shell", page: win.location.href, urls: urls }, "pk-offline:shell-kept");
+        var u = shellUrls(extra);
+        return ask({ type: "pk-offline:shell", page: win.location.href, urls: u.urls, optional: u.optional }, "pk-offline:shell-kept");
       },
       // After writing a "pk-pack:<person>:…" cache: the worker reads them again.
       packsChanged: function () { return ask({ type: "pk-offline:packs-changed" }, "pk-offline:packs-ready", 10000); },
@@ -12624,12 +12653,35 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
     // worker from before that rule may still be running, so an answer that
     // says it is another version (`x-pk-v`, which only a pack's copy carries)
     // is refused here too, and tried again later.
+    // A download asks for exactly the manifest's version: the URL carries
+    // pk_download=1, so the worker answers no older copy and the file route
+    // answers 409 rather than redirect to the current version (a manifest
+    // read before the file changed). An answer that names another version
+    // anyway (an older worker's copy, a redirect to another `v`) is not
+    // stored under this one.
+    function downloadUrl(url) {
+      try {
+        var u = new win.URL(url, win.location.href);
+        u.searchParams.set("pk_download", "1");
+        return u.href;
+      } catch (_) { return url; }
+    }
+
+    function otherVersion(res, want) {
+      var got = res.headers.get("x-pk-v");
+      if (got !== null && got !== undefined && got !== want) return true;
+      if (!res.redirected || !res.url) return false;
+      try {
+        var u = new win.URL(res.url);
+        return u.origin === win.location.origin && u.searchParams.has("v") && u.searchParams.get("v") !== want;
+      } catch (_) { return false; }
+    }
+
     function fetchFile(f, tries) {
       var want = f.v == null ? "" : String(f.v);
-      return win.fetch(f.url, { credentials: "same-origin", headers: { "x-pk-download": "1" } }).then(function (res) {
+      return win.fetch(downloadUrl(f.url), { credentials: "same-origin" }).then(function (res) {
         if (!res.ok) { var e = new Error("HTTP " + res.status); e.status = res.status; throw e; }
-        var got = res.headers.get("x-pk-v");
-        if (got !== null && got !== undefined && got !== want) throw new Error("stale copy");
+        if (otherVersion(res, want)) { var s = new Error("other version"); s.status = 409; throw s; }
         return res.blob().then(function (blob) {
           return new win.Response(blob, { headers: {
             "content-type": res.headers.get("content-type") || "application/octet-stream",

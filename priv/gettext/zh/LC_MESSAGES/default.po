@@ -31402,6 +31402,11 @@ msgstr "“%{name}”尚不能离线使用。请重试以完成。"
 
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex
 #, elixir-autogen, elixir-format
+msgid "“%{name}” has too many pages to keep offline: %{count}; the limit is %{max}."
+msgstr "“%{name}”的页数过多，无法离线保存：%{count}；上限为 %{max}。"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
 msgid "Not enough space on this device: it needs %{need}, and %{free} is free."
 msgstr "此设备空间不足：需要 %{need}，可用 %{free}。"
 

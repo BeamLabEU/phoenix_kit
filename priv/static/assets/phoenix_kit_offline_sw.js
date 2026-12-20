@@ -12,10 +12,14 @@
 //              stale tab of someone else, or a kept copy running offline,
 //              could say anything). It answers from kept copies only for
 //              that person, and nothing once the server said "anon".
-//   shell      a page posts {type: "pk-offline:shell", page, urls}: the page
-//              and the files it needs (scripts, styles) are fetched and kept
-//              in "pk-shell:<person>". With no network, a navigation to the
-//              page and those files are answered from there; the page is
+//   shell      a page posts {type: "pk-offline:shell", page, urls, optional}:
+//              the page and the files it needs (scripts, styles: `urls`,
+//              each one counted; `optional`, kept when they come) are
+//              fetched and kept in "pk-shell:<person>". A file of another
+//              origin (the kit's assets on a CDN) is asked for with CORS,
+//              else as the page's own <script> asks (no-cors). With no
+//              network, a navigation to the page and those files are
+//              answered from there; the page is
 //              marked <meta name="pk-offline-copy">. One page per path,
 //              answered for any query (the page itself shows what the query
 //              names, PhoenixKitOfflinePage): it wins over Etcher's copy of
@@ -28,14 +32,17 @@
 //              whatever its token (a private file's token expires): at once
 //              when the version matches, else the network first, and the
 //              older copy only to show when the network fails. A download
-//              (request header x-pk-download) never gets an older copy: it
+//              (the URL's pk_download=1) never gets an older copy: it
 //              would be stored as the new version. Pages post
 //              {type: "pk-offline:packs-changed"} after writing one.
-//   etcher     a kit navigation that the network cannot answer and no shell
+//   etcher     a navigation that the network cannot answer and no shell
 //              holds falls back to Etcher's kept copy of it (its cache, marked
 //              the way Etcher's worker marks it), only when that copy's own
 //              x-pk-user (the server's answer Etcher stored) names the person
-//              signed in: Etcher's cache is one for the whole browser. When
+//              signed in: Etcher's cache is one for the whole browser. Every
+//              navigation of this origin is answered here, the host's own
+//              pages too (outside the kit's prefix), so Etcher's listener
+//              never serves a page copy without this check. When
 //              Etcher is asked to keep a page before this worker has seen
 //              any page, this part reads the page too, to learn the person.
 //   waiting    a navigation gets NETWORK_WAIT_MS before a kept copy answers
@@ -244,9 +251,11 @@
     });
   }
 
-  // A download asks for this version exactly (PhoenixKitOffline.packs).
+  // A download asks for this version exactly (PhoenixKitOffline.packs marks
+  // its URL with pk_download=1, which the file route also reads: a header
+  // would make a redirect to a bucket of another origin need a preflight).
   function download(request) {
-    try { return !!request.headers && request.headers.get("x-pk-download") === "1"; } catch (_) { return false; }
+    try { return new URL(request.url).searchParams.get("pk_download") === "1"; } catch (_) { return false; }
   }
 
   function file(request, f) {
@@ -295,7 +304,9 @@
     var request = event.request;
     if (request.method !== "GET") return;
     if (request.mode === "navigate") {
-      if (!underPrefix(request.url)) return;
+      // Every page of this origin, the host's too: otherwise Etcher's
+      // listener would answer its copy of a host page to anyone.
+      if (!sameOrigin(request.url)) return;
       answer(event, navigation(request));
       return;
     }
@@ -310,7 +321,9 @@
     // tiles as they load).
     if (!index) {
       var ready = loadIndex();
-      if (!sameOrigin(request.url)) return;
+      // Of another origin, only what a kept page may need (the kit's assets
+      // on a CDN): anything else is not ours.
+      if (!sameOrigin(request.url) && !/^(script|style)$/.test(request.destination || "")) return;
       answer(event, ready.then(function (ix) {
         if (f) return ix.files.has(f.key) ? file(request, f) : passThrough(request);
         return ix.shell.has(strip(request.url)) ? shellFile(request) : passThrough(request);
@@ -325,6 +338,38 @@
   });
 
   // ── keeping a page ─────────────────────────────────────────────────────
+  function webUrls(list) {
+    var out = [];
+    (Array.isArray(list) ? list : []).forEach(function (x) {
+      try {
+        var u = new URL(x);
+        if (/^https?:$/.test(u.protocol) && out.indexOf(strip(u.href)) === -1) out.push(strip(u.href));
+      } catch (_) {}
+    });
+    return out;
+  }
+
+  // One file a kept page needs, fetched fresh. Of this origin with the
+  // cookies, as the page asks for it. Of another origin (the kit's assets on
+  // a CDN) with CORS, whose answer says whether it came; a host whose asset
+  // origin sends no CORS headers gets what the page's own <script> gets, an
+  // opaque answer, which the page loaded a moment ago from the same address.
+  function keepFile(cache, x) {
+    var same = new URL(x).origin === origin();
+    var put = function (r) { return cache.put(x, r).then(function () { return true; }, function () { return false; }); };
+    var req = new Request(x, same
+      ? { credentials: "same-origin", cache: "no-cache" }
+      : { mode: "cors", credentials: "omit", cache: "no-cache" });
+    return fetch(req).then(function (r) {
+      return r && r.ok ? put(r) : false;
+    }, function () {
+      if (same) return false;
+      return fetch(new Request(x, { mode: "no-cors", credentials: "omit", cache: "no-cache" })).then(function (r) {
+        return r && r.type === "opaque" ? put(r) : false;
+      }, function () { return false; });
+    });
+  }
+
   function keepShell(data) {
     // The page first: the server's answer names the person (as every page
     // through the network does), so a worker registered a moment ago, which
@@ -338,15 +383,12 @@
     return page.then(function (res) {
       return loadUser().then(function (u) {
         if (!u) return { kept: 0, failed: 0, reason: "signed_out" };
-        var urls = (Array.isArray(data.urls) ? data.urls : []).filter(function (x) {
-          try { return new URL(x).origin === origin(); } catch (_) { return false; }
+        var urls = webUrls(data.urls), optional = webUrls(data.optional).filter(function (x) {
+          return urls.indexOf(x) === -1;
         });
         return caches.open(SHELL + u).then(function (cache) {
-          var jobs = urls.map(function (x) {
-            return fetch(new Request(x, { credentials: "same-origin", cache: "no-cache" })).then(function (r) {
-              return r && r.ok ? cache.put(strip(x), r).then(function () { return true; }) : false;
-            }, function () { return false; });
-          });
+          optional.forEach(function (x) { keepFile(cache, x); });
+          var jobs = urls.map(function (x) { return keepFile(cache, x); });
           if (res !== undefined) {
             // Kept only for the person the server made it for.
             jobs.push(res && res.ok && res.headers.get("x-pk-user") === u
@@ -369,7 +411,7 @@
   // so it learns the person whose copy Etcher keeps and answers it offline.
   function learnFrom(page) {
     return loadUser().then(function () {
-      if (learned || typeof page !== "string" || !underPrefix(page)) return null;
+      if (learned || typeof page !== "string" || !sameOrigin(page)) return null;
       return fetch(new Request(page, { credentials: "same-origin" })).then(noteUser, function () {});
     });
   }

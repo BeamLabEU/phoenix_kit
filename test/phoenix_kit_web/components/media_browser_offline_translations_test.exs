@@ -14,6 +14,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowserOfflineTranslationsTest do
     "“%{name}” is available offline on this device.",
     "“%{name}” is not ready offline yet: %{count} files could not be downloaded. Try again to finish.",
     "“%{name}” is not ready offline yet. Try again to finish.",
+    "“%{name}” has too many pages to keep offline: %{count}; the limit is %{max}.",
     "Not enough space on this device: it needs %{need}, and %{free} is free.",
     "Too many photos to keep offline: %{count}; the limit is %{max}.",
     "Too large to keep offline: %{size}; the limit is %{max}.",

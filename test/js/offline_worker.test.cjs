@@ -89,13 +89,13 @@ function boot(opts) {
     const url = typeof req === "string" ? req : req.url;
     net.calls.push(url);
     if (!net.online) throw new TypeError("Failed to fetch");
-    if (net.handler) return net.handler(url);
+    if (net.handler) return net.handler(url, req);
     return new Response("net:" + url, { status: 200, headers: { "content-type": "text/plain" } });
   };
   const ctx = { self, caches, fetch, Response, Request, Headers, URL, Promise, Set, Map, JSON, String, Array, Error, TypeError, setTimeout, clearTimeout, console };
   vm.createContext(ctx);
   vm.runInContext(script(), ctx);
-  async function dispatch(url, mode) {
+  async function dispatch(url, mode, destination) {
     let responded = null, count = 0;
     const event = {
       request: new Request(new URL(url, ORIGIN).href, { method: "GET" }),
@@ -103,6 +103,7 @@ function boot(opts) {
       waitUntil() {},
     };
     Object.defineProperty(event.request, "mode", { value: mode || "no-cors" });
+    Object.defineProperty(event.request, "destination", { value: destination || "" });
     for (const fn of listeners.fetch) fn.call(self, event);
     return { answered: !!responded, ours: !!event.__pkAnswered, response: responded ? await responded : null, count };
   }
@@ -162,10 +163,41 @@ test("the person survives a worker restart (kept in pk-sw-state)", async () => {
   assert.deepEqual(await again.message({ type: "pk-offline:whoami" }), [{ type: "pk-offline:you", user: U1 }]);
 });
 
-test("navigations outside the kit's prefix are not touched", async () => {
+test("a host page outside the kit's prefix goes to the network as it is, once", async () => {
   const w = boot();
   const r = await w.dispatch("/shop/cart", "navigate");
-  assert.equal(r.ours, false);
+  assert.equal(r.ours, true, "answered here, so Etcher's listener cannot answer its copy");
+  assert.equal(r.count, 1);
+  assert.equal(await r.response.text(), "net:" + ORIGIN + "/shop/cart");
+  const other = await w.dispatch("https://elsewhere.example/page", "navigate");
+  assert.equal(other.ours, false, "another origin's page is not this worker's");
+});
+
+// Codex, 3.13.0 verification: with the kit under a prefix, Etcher's
+// listener answered its copy of a HOST page to whoever was signed in, a
+// copy stamped with another account or with no stamp at all.
+test("Etcher's copy of a host page outside the prefix: only for its own account", async () => {
+  const w = boot();
+  const e = await w.caches.open("etcher-offline-v1");
+  const html = "<html><head></head><body>A's board</body></html>";
+  await e.put(ORIGIN + "/host/board", new Response(html, { headers: { "content-type": "text/html", "x-pk-user": U1 } }));
+  await e.put(ORIGIN + "/host/unstamped", new Response(html, { headers: { "content-type": "text/html" } }));
+  // Etcher's index says it keeps both, so its own listener would answer them.
+  await e.put(ORIGIN + "/__etcher_offline_index__", new Response(JSON.stringify({ urls: [ORIGIN + "/host/board", ORIGIN + "/host/unstamped"], prefixes: [] })));
+
+  w.net.handler = w.page(U2);
+  await w.dispatch("/phoenix_kit/home", "navigate");
+  w.net.online = false;
+  await assert.rejects(w.dispatch("/host/board", "navigate"), /Failed to fetch/, "A's copy is not B's");
+  await assert.rejects(w.dispatch("/host/unstamped", "navigate"), /Failed to fetch/, "a copy that names nobody neither");
+
+  w.net.online = true;
+  w.net.handler = w.page(U1);
+  await w.dispatch("/phoenix_kit/home", "navigate");
+  w.net.online = false;
+  const own = await w.dispatch("/host/board", "navigate");
+  assert.match(await own.response.text(), /A's board/, "A gets A's copy back");
+  await assert.rejects(w.dispatch("/host/unstamped", "navigate"), /Failed to fetch/);
 });
 
 test("keeping a page: only the person's own, then answered offline with any query", async () => {
@@ -175,7 +207,7 @@ test("keeping a page: only the person's own, then answered offline with any quer
   w.net.handler = (url) => /\.js$/.test(url) ? new Response("js", { headers: { "content-type": "text/javascript" } }) : w.page(U1)(url);
   const [reply] = await w.message({ type: "pk-offline:shell", page: ORIGIN + "/phoenix_kit/admin/media?file=abc", urls: [ORIGIN + "/assets/app.js", "https://cdn.example/x.js"] });
   assert.equal(reply.type, "pk-offline:shell-kept");
-  assert.equal(reply.kept, 2, "the page and the same-origin script; the CDN one is not ours");
+  assert.equal(reply.kept, 3, "the page, its script and the one of the asset origin");
   assert.ok(w.caches.all.has("pk-shell:" + U1));
 
   w.net.online = false;
@@ -317,6 +349,72 @@ test("a slow page that is kept: the kept copy after the network wait", async () 
 
 // ── a download takes the version it asked for, or nothing ───────────────────
 
+// Codex, 3.13.0 verification: the kit's assets on another origin
+// (PHOENIX_KIT_LIB_BASE) were dropped before counting, so a folder was
+// "ready" with no admin bundle to start the page offline.
+test("the kit's assets on another origin are kept, counted and answered offline", async () => {
+  const w = boot();
+  w.net.handler = w.page(U1);
+  await w.dispatch("/phoenix_kit/admin/media", "navigate");
+  const modes = [];
+  w.net.handler = (url, req) => {
+    if (/cdn\.example/.test(url)) {
+      modes.push(req.mode);
+      return new Response("cdn:" + url, { headers: { "content-type": "text/javascript", "access-control-allow-origin": "*" } });
+    }
+    return w.page(U1)(url);
+  };
+  const admin = "https://cdn.example/lib/phoenix_kit_admin-1.js";
+  const [reply] = await w.message({ type: "pk-offline:shell", page: ORIGIN + "/phoenix_kit/admin/media", urls: [admin] });
+  assert.deepEqual([reply.kept, reply.failed], [2, 0]);
+  assert.deepEqual(modes, ["cors"], "asked for with CORS, so the answer is checked");
+
+  w.net.online = false;
+  const fresh = boot({ caches: w.caches });
+  fresh.net.online = false;
+  const js = await fresh.dispatch(admin, "no-cors", "script");
+  assert.equal(js.answered, true, "answered on a cold start too, before the index is read");
+  assert.equal(await js.response.text(), "cdn:" + admin);
+  fresh.net.online = true;
+  const other = await fresh.dispatch("https://ads.example/x.png", "no-cors", "image");
+  assert.equal(other.ours, false, "another origin's picture is not ours");
+});
+
+test("an asset of another origin that does not come is a failure; an optional one is not counted", async () => {
+  const w = boot();
+  w.net.handler = w.page(U1);
+  await w.dispatch("/phoenix_kit/admin/media", "navigate");
+  w.net.handler = (url) => {
+    if (/cdn\.example|ads\.example/.test(url)) throw new TypeError("Failed to fetch");
+    return w.page(U1)(url);
+  };
+  const [reply] = await w.message({
+    type: "pk-offline:shell", page: ORIGIN + "/phoenix_kit/admin/media",
+    urls: ["https://cdn.example/lib/tessera-1.js"], optional: ["https://ads.example/tag.js"]
+  });
+  assert.deepEqual([reply.kept, reply.failed], [1, 1], "the page kept, the CDN library failed, the ad not counted");
+});
+
+test("an asset origin with no CORS headers: kept as the page's own script gets it (opaque)", async () => {
+  const w = boot();
+  w.net.handler = w.page(U1);
+  await w.dispatch("/phoenix_kit/admin/media", "navigate");
+  const modes = [];
+  w.net.handler = (url, req) => {
+    if (/cdn\.example/.test(url)) {
+      modes.push(req.mode);
+      if (req.mode === "cors") throw new TypeError("CORS");
+      const r = new Response("cdn", {});
+      Object.defineProperty(r, "type", { value: "opaque" });
+      return r;
+    }
+    return w.page(U1)(url);
+  };
+  const [reply] = await w.message({ type: "pk-offline:shell", page: ORIGIN + "/phoenix_kit/admin/media", urls: ["https://cdn.example/lib/etcher-1.js"] });
+  assert.deepEqual([reply.kept, reply.failed], [2, 0]);
+  assert.deepEqual(modes, ["cors", "no-cors"]);
+});
+
 test("a download of a newer version never gets the older bytes the pack holds", async () => {
   const w = boot();
   w.net.handler = w.page(U1);
@@ -329,7 +427,7 @@ test("a download of a newer version never gets the older bytes the pack holds", 
   const shown = await w.dispatch(url);
   assert.equal(await shown.response.text(), "bytes:small:A");
   // Downloaded: refused, so the downloader does not store A as B.
-  const req = new Request(url, { headers: { "x-pk-download": "1" } });
+  const req = new Request(url + "&pk_download=1");
   let responded = null;
   const event = { request: req, respondWith(p) { responded = p; }, waitUntil() {} };
   Object.defineProperty(req, "mode", { value: "cors" });

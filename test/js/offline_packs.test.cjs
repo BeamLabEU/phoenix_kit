@@ -115,7 +115,7 @@ test("again: only what is new or changed is fetched, and what is gone is removed
   w.fetched.length = 0;
   const r = await w.api.packs.download(manifest([F(U + "1", "small", "a"), F(U + "3", "small", "c"), F(U + "2", "small", "b2")].slice(0, 2)), { pauseMs: 0 });
   assert.equal(r.fetched, 1);
-  assert.deepEqual(w.fetched.map((u) => u.split("/")[3]), [U + "3"]);
+  assert.deepEqual(w.fetched.map((u) => new URL(u, ORIGIN).pathname.split("/")[3]), [U + "3"]);
   const keys = (await caches.all.get("pk-pack:u1:media-folder:x").keys()).map((q) => q.url).filter((u) => u.includes("__pk_file__"));
   assert.deepEqual(keys.sort(), [ORIGIN + "/__pk_file__/" + U + "1/small", ORIGIN + "/__pk_file__/" + U + "3/small"]);
   w.fetched.length = 0;
@@ -149,7 +149,7 @@ test("a file that keeps failing: the rest is kept, the pack not complete, and th
   w.fetched.length = 0;
   const again = await w.api.packs.download(manifest([F(U + "1", "small", "a"), F(U + "2", "small", "b")]), { pauseMs: 0 });
   assert.equal(again.ok, true);
-  assert.deepEqual(w.fetched.map((u) => u.split("/")[3]), [U + "2"]);
+  assert.deepEqual(w.fetched.map((u) => new URL(u, ORIGIN).pathname.split("/")[3]), [U + "2"]);
 });
 
 test("a server error is tried again", async () => {
@@ -199,10 +199,48 @@ test("only this person's packs are listed", async () => {
 
 // ── a download takes the version it names, and is complete only when usable ──
 
-test("a download says it is one (the worker then never answers it with an older copy)", async () => {
+test("a download says it is one in its URL (the worker answers it no older copy, the server no redirect)", async () => {
   const w = page();
   await w.api.packs.download(manifest([F(U + "1", "small", "a")]), { pauseMs: 0 });
-  assert.deepEqual(w.headers.map((h) => h["x-pk-download"]), ["1"]);
+  const u = new URL(w.fetched[0]);
+  assert.equal(u.searchParams.get("pk_download"), "1");
+  assert.equal(u.searchParams.get("v"), "a");
+  assert.deepEqual(w.headers, [{}], "no header: a redirect to a bucket of another origin needs no preflight");
+});
+
+// Codex, 3.13.0 verification: the file route redirects an old version to
+// the current one, and the browser follows it; B's bytes were stored as A.
+test("an answer redirected to another version is not stored under the manifest's", async () => {
+  const caches = cacheStorage();
+  const w = page({ caches, answer: (url) => {
+    const r = new Response("bytes:B", { status: 200, headers: { "content-type": "image/jpeg" } });
+    Object.defineProperty(r, "redirected", { value: true });
+    Object.defineProperty(r, "url", { value: ORIGIN + "/phoenix_kit/file/" + U + "1/small/tok2?v=B" });
+    return r;
+  } });
+  const r = await w.api.packs.download(manifest([F(U + "1", "small", "A")]), { pauseMs: 0 });
+  assert.deepEqual([r.ok, r.reason], [false, "some_failed"]);
+  assert.equal(await caches.all.get("pk-pack:u1:media-folder:x").match(ORIGIN + "/__pk_file__/" + U + "1/small"), undefined);
+  assert.equal(w.fetched.length, 1, "told so, not tried again in this run");
+});
+
+test("a redirect to the same version (a bucket's object) is stored", async () => {
+  const w = page({ answer: () => {
+    const r = new Response("bytes:A", { status: 200, headers: { "content-type": "image/jpeg" } });
+    Object.defineProperty(r, "redirected", { value: true });
+    Object.defineProperty(r, "url", { value: "https://bucket.example/obj/abc.jpg" });
+    return r;
+  } });
+  const r = await w.api.packs.download(manifest([F(U + "1", "small", "A")]), { pauseMs: 0 });
+  assert.equal(r.ok, true);
+});
+
+test("the server's 409 (the version moved on) leaves the pack to finish with a new manifest", async () => {
+  const w = page({ fail: () => true, status: 409 });
+  const r = await w.api.packs.download(manifest([F(U + "1", "small", "A")]), { pauseMs: 0 });
+  assert.deepEqual([r.ok, r.reason], [false, "some_failed"]);
+  assert.equal(w.fetched.length, 1);
+  assert.equal((await w.api.packs.list())[0].complete, false);
 });
 
 test("a refresh answered with the older copy (an older worker, offline): not stored as the new version", async () => {

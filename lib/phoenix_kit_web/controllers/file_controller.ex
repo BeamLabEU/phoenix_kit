@@ -72,7 +72,9 @@ defmodule PhoenixKitWeb.FileController do
       if ImageEditing.edit_in_progress?(file) do
         serve_edit_placeholder(conn, file)
       else
-        serve_variant(conn, file, variant, params["v"], download?(params), access)
+        conn
+        |> Plug.Conn.put_private(:pk_offline_download, params["pk_download"] == "1")
+        |> serve_variant(file, variant, params["v"], download?(params), access)
       end
     else
       {:error, :invalid_token} ->
@@ -187,6 +189,16 @@ defmodule PhoenixKitWeb.FileController do
           |> text("Error retrieving file: #{inspect(reason)}")
       end
     else
+      # An offline download (`pk_download=1`, `PhoenixKitOffline.packs`)
+      # stores what it gets under the version its manifest named: the
+      # current bytes would be filed under an old version. It is told so,
+      # and reads its manifest again.
+      {:stale_version, _instance} when conn.private.pk_offline_download ->
+        conn
+        |> no_store()
+        |> put_status(:conflict)
+        |> text("This version of the file is no longer current")
+
       {:stale_version, instance} ->
         current =
           URLSigner.signed_url(file.uuid, variant,

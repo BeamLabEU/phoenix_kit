@@ -157,6 +157,33 @@ defmodule PhoenixKitWeb.PrivateFileServingTest do
     assert location =~ ~r/[?&]dl=1(&|$)/
   end
 
+  test "an offline download of an old version is refused, not redirected to the new one", ctx do
+    # A manifest read before the file changed names the old version; the pack
+    # would file the current bytes under it (PhoenixKitOffline.packs).
+    token = URLSigner.generate_token(ctx.media_file.uuid, "original")
+    conn = show(ctx.media_file, token, %{"v" => "0000000000000000", "pk_download" => "1"})
+
+    assert conn.status == 409
+    assert Plug.Conn.get_resp_header(conn, "location") == []
+    assert ["private, no-store"] = cache_control(conn)
+
+    # The current version is still served to a download as to anyone.
+    instance = Storage.get_file_instance_by_name(ctx.media_file.uuid, "original")
+    v = URLSigner.version(instance)
+    assert is_binary(v)
+    conn = show(ctx.media_file, token, %{"v" => v, "pk_download" => "1"})
+    assert conn.status == 200
+
+    # A private file's window URL too.
+    conn =
+      show(ctx.private_file, window_token(ctx.private_file), %{
+        "v" => "0000000000000000",
+        "pk_download" => "1"
+      })
+
+    assert conn.status == 409
+  end
+
   test "a private file is not handed a bucket's object URL", ctx do
     bucket = "https://cdn.example/secret-object.jpg"
     instance = Storage.get_file_instance_by_name(ctx.private_file.uuid, "original")

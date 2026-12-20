@@ -317,6 +317,33 @@ defmodule PhoenixKit.Integration.Storage.OfflineFoldersTest do
       assert {[], _} = read!(scope(admin), a.uuid)
     end
 
+    test "a viewer's save that lands after the offline read is not undone by the offline write" do
+      # The interleaving the lock cannot stop (a viewer's save takes no
+      # lock): the offline save has read the drawing and checked its
+      # revision, then a viewer adds a shape, then the offline list (which
+      # never had that shape) is written. It is written against what was
+      # read, so the viewer's shape stays.
+      admin = user!("Admin")
+      folder = folder!(%{name: "Interleaved"})
+      a = picture!(folder, admin)
+      mine = rect()
+      assert :ok = save(scope(admin), a.uuid, [mine])
+
+      read = PhoenixKit.Annotations.list_for_file_with_previews(a.uuid)
+
+      theirs = rect()
+      viewer = PhoenixKitWeb.Components.MediaCanvasViewer
+      assert :ok = viewer.save_shapes(a.uuid, [mine, theirs], admin)
+
+      moved = put_in(mine, ["geometry", "x"], 77)
+      assert :ok = viewer.save_shapes(a.uuid, [moved], admin, read)
+
+      assert {shapes, _} = read!(scope(admin), a.uuid)
+      by_uuid = Map.new(shapes, &{&1["uuid"], &1})
+      assert Map.has_key?(by_uuid, theirs["uuid"]), "the viewer's shape was deleted"
+      assert by_uuid[mine["uuid"]]["geometry"]["x"] == 77
+    end
+
     test "no revision, or a made-up one, writes nothing" do
       admin = user!("Admin")
       folder = folder!(%{name: "Forged"})

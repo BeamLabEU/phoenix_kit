@@ -1900,8 +1900,20 @@ defmodule PhoenixKitWeb.Components.MediaCanvasViewer do
   # list a device kept with no connection, written as `etcher:annotations-changed`
   # writes it, outside a LiveView. The caller has checked that `user` may
   # draw on the file. `:ok`, or `{:error, :partial}` when a row failed.
-  def save_shapes(file_uuid, shapes, user) when is_binary(file_uuid) and is_list(shapes) do
+  #
+  # `rows` (`Annotations.list_for_file_with_previews/1`) is what the caller
+  # read the drawing as, and what the list is compared with, as a viewer
+  # compares with what it last showed: a shape another writer added after
+  # that read is not in it, so it is not deleted for missing from the list.
+  # Without `rows` the drawing is read here.
+  def save_shapes(file_uuid, shapes, user, rows \\ nil)
+      when is_binary(file_uuid) and is_list(shapes) do
     shapes = Enum.filter(shapes, &(is_map(&1) and is_binary(&1["uuid"])))
+
+    baseline =
+      if is_list(rows),
+        do: Enum.map(rows, &curate_row/1),
+        else: load_annotations_for(file_uuid)
 
     socket = %Phoenix.LiveView.Socket{
       assigns: %{
@@ -1911,7 +1923,7 @@ defmodule PhoenixKitWeb.Components.MediaCanvasViewer do
         authors: true,
         can_annotate: true,
         file: %{file_uuid: file_uuid},
-        viewer_annotations: load_annotations_for(file_uuid)
+        viewer_annotations: baseline
       }
     }
 

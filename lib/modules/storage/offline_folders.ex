@@ -381,11 +381,15 @@ defmodule PhoenixKit.Modules.Storage.OfflineFolders do
           "pk_offline_shapes:" <> file.uuid
         ])
 
-        current = file.uuid |> Annotations.list_for_file_with_previews() |> revision()
+        rows = Annotations.list_for_file_with_previews(file.uuid)
 
+        # The list is written against `rows`, the drawing the revision was
+        # compared with: a viewer's save that lands after this read (it does
+        # not take the lock) is not undone. A shape both change is the last
+        # writer's, as between two viewers.
         cond do
-          not is_binary(revision) or revision != current -> repo.rollback(:conflict)
-          MediaCanvasViewer.save_shapes(file.uuid, list, scope.user) == :ok -> :ok
+          not is_binary(revision) or revision != revision(rows) -> repo.rollback(:conflict)
+          MediaCanvasViewer.save_shapes(file.uuid, list, scope.user, rows) == :ok -> :ok
           true -> repo.rollback(:partial)
         end
       end

@@ -31389,6 +31389,11 @@ msgstr "«%{name}» non è ancora disponibile offline. Riprova per completare."
 
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex
 #, elixir-autogen, elixir-format
+msgid "“%{name}” has too many pages to keep offline: %{count}; the limit is %{max}."
+msgstr "«%{name}» ha troppe pagine per essere disponibile offline: %{count}; il limite è %{max}."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
 msgid "Not enough space on this device: it needs %{need}, and %{free} is free."
 msgstr "Spazio insufficiente su questo dispositivo: servono %{need} e ne sono liberi %{free}."
 

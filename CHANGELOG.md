@@ -58,18 +58,32 @@ through OAuth sign-in during deployment will need to start again.
   working: folders and their pages open in place, photos open in the viewer and can be
   drawn on, and an "Offline" mark beside the account menu counts what waits to be sent.
   Back online, each drawing is merged with what changed on the server meanwhile and sent
-  (`GET`/`PUT <prefix>/api/media/offline/files/:uuid/shapes`, with a revision: a drawing
-  that changed between the read and the write is refused with `409` and merged again,
-  never overwritten). A folder is marked ready only once every file, every page and the
-  page itself are on the device; an interrupted download or refresh stays "not ready"
-  and the next one finishes it. Only folders Media lists for the person can be
-  downloaded: a hidden library a module keeps to itself (`media_listing: :none`) cannot.
+  (`GET`/`PUT <prefix>/api/media/offline/files/:uuid/shapes`, with a revision: a write
+  merged against a drawing that has changed since is refused with `409` and merged
+  again). A save from the online viewer at the same moment is not undone by it; a shape
+  changed both ways keeps the last save, as between two viewers. A folder is marked
+  ready only once every file, every page, the page itself and the kit's scripts it needs
+  are on the device; an interrupted download or refresh stays "not ready" and the next
+  one finishes it, and a file whose version changed during the download is fetched again
+  with a new manifest. A folder of more than 200 pages is refused. The kit's assets may
+  be on another origin (`PHOENIX_KIT_LIB_BASE`): it should send CORS headers, without
+  which the copies are kept but cannot be checked. Only folders Media lists for the
+  person can be downloaded: a hidden library a module keeps to itself
+  (`media_listing: :none`) cannot.
   Core serves one service worker for this and Etcher's offline mode
-  (`PhoenixKit.Offline.worker_url/0`); it answers kept copies only for the account that
-  kept them, an Etcher copy included, and a drawing made offline is sent only by the
-  account that made it, so switching accounts in one browser shares nothing. A page
-  that loads slowly is waited for; the worker falls back to a kept copy only where one
-  exists. Guide: `dev_docs/guides/2026-12-11-offline-foundation.md` (for contributors).
+  (`PhoenixKit.Offline.worker_url/0`); it answers kept page copies only for the account
+  that kept them, Etcher's copies and the host's own pages included, and a drawing made
+  offline is sent only by the account that made it. A copy has to name its account:
+  kit pages carry `x-pk-user`; a host page that Etcher keeps offline needs
+  `PhoenixKit.Offline.stamp_identity/1` in its pipeline, or it does not open offline. A
+  page that loads slowly is waited for; the worker falls back to a kept copy only where
+  one exists. Guide: `dev_docs/guides/2026-12-11-offline-foundation.md` (for
+  contributors).
+- **Upgrading from 3.12 with Etcher's offline annotating in use:** let each device send
+  what it drew offline before the upgrade (open the drawings online). A drawing kept
+  under 3.12 names no author, so 3.13.0 never sends it; it stays on the device, the
+  logout question counts it, and the logout deletes it. A page Etcher kept under 3.12
+  opens offline again once it has been opened online under 3.13.0.
 - **Logging out takes the device's offline copies with it.** A logout link first checks
   what the device keeps: with changes not sent yet the kit's dialog asks "Log out and
   delete unsent changes?" with the count, and Cancel keeps everything. Then the outbox,

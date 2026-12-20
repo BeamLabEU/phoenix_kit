@@ -250,7 +250,11 @@ one in place. Do not register another worker at `/`.
   copy that names nobody (kept before 3.13.0, or a host page without the
   header: plug `PhoenixKit.Offline.stamp_identity/1` into its pipeline) is
   not answered. A file copy (a script, a tile) names nobody and is
-  answered while someone is signed in. When Etcher is asked to keep a page
+  answered while someone is signed in. This holds for the host's own
+  pages too: the worker's scope is `/`, and core's part answers every
+  navigation of the site's origin (outside the kit's prefix as well:
+  online that is the network, unchanged), so Etcher's listener never hands
+  out a page copy without the check. When Etcher is asked to keep a page
   (`etcher-offline:keep`) before the worker has seen any page (it was just
   registered), core's part reads that page too, so the first reload with
   no connection already knows whose copy it is.
@@ -262,6 +266,15 @@ one in place. Do not register another worker at `/`.
   (`data-pk-offline-sw` names the worker),
   `PhoenixKitOffline.worker.keepPage(extraUrls)` registers the worker and has
   it keep the page and its own scripts and styles in `pk-shell:<person>`.
+  Its reply counts what failed among the page, its files of the site's
+  origin and `extraUrls`, wherever these live (the kit's assets on a CDN,
+  `PHOENIX_KIT_LIB_BASE`), and the page's files of an `extraUrls` origin;
+  another origin's file (a host's analytics) is kept when it comes and not
+  counted. A file of another origin is asked for with CORS, so the answer
+  says whether it came; an asset origin that sends no CORS headers gets
+  what the page's own `<script>` gets, an opaque answer, which cannot be
+  checked. Offline, the worker answers those files from the shell on a
+  cold start too (another origin's scripts and styles only).
   With no connection the page opens from there, marked
   `<meta name="pk-offline-copy">`; it is the page's dead render, so a
   LiveView page needs JavaScript of its own to work from local data.
@@ -270,8 +283,14 @@ one in place. Do not register another worker at `/`.
   file's version, the `v` of its URL) answers that file's URL whatever its
   token, at once while the version matches. Another version goes to the
   network first; the older copy answers only to show something when the
-  network fails, never a download (a request with `x-pk-download: 1`,
-  which the downloader sends), or it would be stored as the new version.
+  network fails, never a download (the downloader adds `pk_download=1` to
+  the URL), or it would be stored as the new version. The file route
+  answers such a download `409` for a version that is no longer current,
+  instead of redirecting to the current one, and the downloader also
+  refuses an answer redirected to another `v`: the pack stays incomplete
+  and the next download reads a new manifest. (A marker in the URL, not a
+  header: a redirect to a bucket of another origin would need a preflight
+  for a header.)
   Write the cache from the page, then call
   `PhoenixKitOffline.worker.packsChanged()`.
 - Requests the worker does not hold go on to Etcher's part unchanged. Offline,
@@ -348,7 +367,8 @@ refused, here and on the server. The hook then:
    folder (`?folder=…&page=…`, at the page size on screen: under Auto the
    measured size, read from the page-size select's `data-per-page`). One
    that does not come back stops the download ("not ready", nothing
-   stored);
+   stored), and so does a folder with more pages than `maxPages` (200): it
+   is refused with its own message rather than kept up to the limit;
 2. downloads the files;
 3. asks the worker to keep the page with the admin bundle and the Fresco,
    Etcher and Tessera files (the pack's `confirm`: complete only if the
@@ -402,6 +422,11 @@ picture goes through `Etcher.offline.sync(key, {fetch, save})`:
    at that revision (shapes, labels, comment counts), under a lock on the
    picture; otherwise `409` and nothing is written, and the page reads and
    merges again (three tries, then the changes stay on the device).
+   A viewer's save does not take that lock: one that lands after the
+   check is not undone, because the list is written against the shapes
+   the check read (a shape missing from the list is deleted only if that
+   read had it). A shape both change is the last writer's, as between
+   two viewers.
 
 Only the drawings of the person signed in are sent: the offline key names
 the person (`file:<uuid>@<person>`), and a key of another account on this

@@ -11977,6 +11977,7 @@
           // A picture or a folder page the server did not render: the pack
           // would open offline without it. Nothing is stored; try again.
           if (items.missing) return { msg: self.t("not-ready", { name: name }) };
+          if (items.tooManyPages) return { msg: self.t("too-many-pages", { name: name, count: items.tooManyPages, max: items.max }) };
           b.items = items;
           return self.download(o, b, name);
         });
@@ -12002,7 +12003,7 @@
       // Folders first: their first page says how many more pages there are.
       var jobs = (b.folders || []).map(function(f) { return { folder: f, page: 1 }; })
         .concat(photos.map(function(ph) { return { photo: ph }; }));
-      var done = 0, total = jobs.length, missing = 0;
+      var done = 0, total = jobs.length, missing = 0, tooMany = 0;
       var id = this.el.id.replace(/-offline$/, "");
       var out = [{ kind: "meta", folders: b.folders || [], shapes_url: b.shapes_url || null }];
       var here = new URL(window.location.href);
@@ -12041,7 +12042,11 @@
           if (!root) { missing++; return; }
           out.push({ kind: "folder", uuid: job.folder, page: job.page, view: root.outerHTML });
           if (job.page !== 1) return;
-          var last = Math.min(self.lastPage(root), 200);
+          // A folder with more pages than a pack keeps is refused whole, not
+          // kept up to the limit: offline, the pages past it would be
+          // missing from a folder said to be ready.
+          var last = self.lastPage(root);
+          if (last > self.maxPages) { tooMany = Math.max(tooMany, last); jobs.length = 0; return; }
           for (var n = 2; n <= last; n++) jobs.unshift({ folder: job.folder, page: n });
           total += Math.max(0, last - 1);
         });
@@ -12056,6 +12061,7 @@
       }
       return Promise.all([worker(), worker(), worker()]).then(function() {
         if (self.busy !== b.id) return null;
+        if (tooMany) return { tooManyPages: tooMany, max: self.maxPages };
         return missing ? { missing: missing } : out;
       });
     },
@@ -12070,6 +12076,8 @@
     },
     // The last page a folder page's pagination offers (its `ends` always
     // show it), 1 when it has none.
+    // The most pages one folder may have to be kept offline.
+    maxPages: 200,
     lastPage: function(root) {
       var last = 1;
       Array.prototype.forEach.call(root.querySelectorAll('[phx-click="set_page"][phx-value-page]'), function(el) {

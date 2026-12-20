@@ -31399,6 +31399,11 @@ msgstr "„%{name}“ ei ole veel võrguühenduseta saadaval. Lõpetamiseks proo
 
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex
 #, elixir-autogen, elixir-format
+msgid "“%{name}” has too many pages to keep offline: %{count}; the limit is %{max}."
+msgstr "„%{name}“ on võrguühenduseta hoidmiseks liiga palju lehti: %{count}; piirang on %{max}."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
 msgid "Not enough space on this device: it needs %{need}, and %{free} is free."
 msgstr "Selles seadmes pole piisavalt ruumi: vaja on %{need}, vaba on %{free}."
 

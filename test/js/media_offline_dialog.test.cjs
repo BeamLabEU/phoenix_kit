@@ -185,3 +185,26 @@ test("download(): complete only once the worker kept the page and all it needs",
   assert.deepEqual(await downloadWith(null), { msg: "not ready Basement" }, "no worker answered");
   assert.deepEqual(await downloadWith(undefined), { msg: "not ready Basement" }, "no worker at all");
 });
+
+// Codex, 3.13.0 verification: a listing of 201 pages kept 200 of them and
+// was called ready; page 201 offline left page one open.
+test("views(): a folder with more pages than a pack keeps is refused, not cut short", () =>
+  withPage({
+    respond: (u) => (u.searchParams.get("file")
+      ? '<div id="mb-viewer-modal">v</div>'
+      : '<div id="mb"><b phx-value-page="1"></b><b phx-value-page="201"></b></div>')
+  }, (fetched) =>
+    viewsHook().views({ id: "pack", folders: ["F0"], photos: [{ uuid: "P1", folder: "F0" }] }, "F").then((out) => {
+      assert.deepEqual(out, { tooManyPages: 201, max: 200 });
+      assert.ok(fetched.every((u) => !new URL(u).searchParams.get("page")), "no page past the first was fetched");
+    })));
+
+test("views(): exactly the limit is kept whole", () =>
+  withPage({
+    respond: (u) => (u.searchParams.get("file")
+      ? '<div id="mb-viewer-modal">v</div>'
+      : '<div id="mb"><b phx-value-page="1"></b><b phx-value-page="200"></b></div>')
+  }, () =>
+    viewsHook().views({ id: "pack", folders: ["F0"], photos: [] }, "F").then((out) => {
+      assert.equal(out.filter((i) => i.kind === "folder").length, 200);
+    })));
