@@ -69,6 +69,9 @@ defmodule PhoenixKit.ConsoleAgent.Items do
   @max_points 400
   @report_timeout 15_000
   @max_answer_bytes 200 * 1024
+  # A console refuses a manifest longer than this (PhoenixKitConsole answers 422
+  # `manifest_too_large` and every check-in fails until the selection shrinks).
+  @max_enabled 200
 
   @type item :: %{
           optional(:query) => {module(), atom()},
@@ -197,6 +200,10 @@ defmodule PhoenixKit.ConsoleAgent.Items do
     for {key, true} <- Map.get(settings || %{}, "items", %{}), do: key
   end
 
+  @doc "How many items can be on for one link: the longest manifest a console accepts."
+  @spec max_enabled() :: pos_integer()
+  def max_enabled, do: @max_enabled
+
   @doc "Whether `key` is switched on for `link`."
   @spec enabled?(Link.t(), String.t()) :: boolean()
   def enabled?(%Link{} = link, key), do: key in enabled_keys(link)
@@ -208,6 +215,9 @@ defmodule PhoenixKit.ConsoleAgent.Items do
   Switching off queues a tombstone (`settings["off"]`) that stays until a check-in carrying
   it is acknowledged, so a lost reply doesn't lose it. Switching on forgets when the item was
   last sent, so the next check-in sends it whatever its `every`.
+
+  At most #{@max_enabled} items can be on at once (`{:error, :too_many_items}`): a console
+  refuses a longer manifest, so the site would stop checking in.
   """
   @spec set_enabled(Link.t(), String.t(), boolean()) :: {:ok, Link.t()} | {:error, term()}
   def set_enabled(%Link{uuid: uuid}, key, on?) when is_binary(key) and is_boolean(on?) do
@@ -219,6 +229,9 @@ defmodule PhoenixKit.ConsoleAgent.Items do
         off = Map.get(settings, "off", [])
 
         if on? do
+          # Counted under the row lock, so two toggles at once can't pass the limit together.
+          room!(items, key)
+
           settings
           |> Map.put("items", Map.put(items, key, true))
           |> Map.put("off", List.delete(off, key))
@@ -230,6 +243,11 @@ defmodule PhoenixKit.ConsoleAgent.Items do
         end
       end)
     end
+  end
+
+  defp room!(items, key) do
+    if items[key] != true and Enum.count(items, &match?({_, true}, &1)) >= @max_enabled,
+      do: ConsoleAgent.repo().rollback(:too_many_items)
   end
 
   # Read-modify-write of the settings map under a row lock, so two toggles at once don't

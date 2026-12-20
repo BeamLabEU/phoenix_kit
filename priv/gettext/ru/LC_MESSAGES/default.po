@@ -31150,6 +31150,11 @@ msgstr "Не удалось выполнить действие. Повтори�
 msgid "That item can't be shared."
 msgstr "Этот пункт нельзя передавать."
 
+#: lib/phoenix_kit_web/live/settings/console.ex:202
+#, elixir-autogen, elixir-format
+msgid "A console accepts up to %{count} shared items. Switch one off first."
+msgstr "Консоль принимает не более %{count} общих элементов. Сначала отключите один."
+
 #: lib/phoenix_kit_web/live/settings/console.ex:175
 #, elixir-autogen, elixir-format
 msgid "The connection opens only while someone is looking."

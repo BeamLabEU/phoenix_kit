@@ -31055,6 +31055,11 @@ msgstr "See ei õnnestunud. Proovi uuesti."
 msgid "That item can't be shared."
 msgstr "Seda kirjet ei saa jagada."
 
+#: lib/phoenix_kit_web/live/settings/console.ex:202
+#, elixir-autogen, elixir-format
+msgid "A console accepts up to %{count} shared items. Switch one off first."
+msgstr "Konsool võtab vastu kuni %{count} jagatud kirjet. Lülita esmalt üks välja."
+
 #: lib/phoenix_kit_web/live/settings/console.ex:175
 #, elixir-autogen, elixir-format
 msgid "The connection opens only while someone is looking."

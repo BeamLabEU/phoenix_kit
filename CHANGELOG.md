@@ -20,6 +20,10 @@
 
 ### Fixed
 
+- **Console: a site shares at most 200 items with one console.** Settings → Console
+  refuses to switch on a 201st item and says why. A console refuses a longer manifest,
+  so the site would otherwise fail every check-in until the selection shrank.
+
 - **Media offline preserves the working copy across more deployments.**
   A changed script after a `<noscript>` fallback or before a moved `<base>`,
   an SVG script under an element named `noscript`, and stylesheets with extra

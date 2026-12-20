@@ -142,6 +142,23 @@ defmodule PhoenixKit.Integration.ConsoleAgentItemsTest do
     assert Items.set_enabled(link, "evil.thing", true) == {:error, :unknown_item}
   end
 
+  test "no more items are switched on than a console accepts", %{link: link} do
+    full = Map.new(1..Items.max_enabled(), &{"x.item#{&1}", true})
+
+    link =
+      link
+      |> Ecto.Changeset.change(settings: %{"items" => full})
+      |> PhoenixKit.RepoHelper.repo().update!()
+
+    assert Items.set_enabled(link, "core.versions", true) == {:error, :too_many_items}
+    refute Items.enabled?(reload(link), "core.versions")
+
+    # Switching off still works, and frees a place.
+    {:ok, _} = Items.set_enabled(link, "x.item1", false)
+    {:ok, _} = Items.set_enabled(reload(link), "core.versions", true)
+    assert Items.enabled?(reload(link), "core.versions")
+  end
+
   test "a slow, raising or odd collector is an error item, never a failed check-in" do
     items =
       [

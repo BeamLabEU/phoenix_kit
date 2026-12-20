@@ -31058,6 +31058,11 @@ msgstr "操作失败，请重试。"
 msgid "That item can't be shared."
 msgstr "无法共享此项。"
 
+#: lib/phoenix_kit_web/live/settings/console.ex:202
+#, elixir-autogen, elixir-format
+msgid "A console accepts up to %{count} shared items. Switch one off first."
+msgstr "控制台最多接受 %{count} 个共享项目。请先关闭一个。"
+
 #: lib/phoenix_kit_web/live/settings/console.ex:175
 #, elixir-autogen, elixir-format
 msgid "The connection opens only while someone is looking."

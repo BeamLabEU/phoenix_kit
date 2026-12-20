@@ -187,6 +187,7 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
     with_link(socket, fn link ->
       case Items.set_enabled(link, key, on?) do
         {:ok, _} -> {:info, if(on?, do: gettext("Shared."), else: gettext("No longer shared."))}
+        {:error, :too_many_items} -> {:error, too_many_items()}
         {:error, _} -> {:error, gettext("That item can't be shared.")}
       end
     end)
@@ -195,6 +196,12 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
   def handle_info(:refresh, socket) do
     Process.send_after(self(), :refresh, @refresh_ms)
     {:noreply, assign_link(socket)}
+  end
+
+  defp too_many_items do
+    gettext("A console accepts up to %{count} shared items. Switch one off first.",
+      count: Items.max_enabled()
+    )
   end
 
   # Re-reads the link the event is about (the page may be stale) and reports.

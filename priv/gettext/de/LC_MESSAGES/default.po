@@ -31045,6 +31045,11 @@ msgstr "Das hat nicht geklappt. Versuchen Sie es erneut."
 msgid "That item can't be shared."
 msgstr "Dieser Eintrag lässt sich nicht freigeben."
 
+#: lib/phoenix_kit_web/live/settings/console.ex:202
+#, elixir-autogen, elixir-format
+msgid "A console accepts up to %{count} shared items. Switch one off first."
+msgstr "Eine Konsole akzeptiert bis zu %{count} geteilte Einträge. Schalte zuerst einen aus."
+
 #: lib/phoenix_kit_web/live/settings/console.ex:175
 #, elixir-autogen, elixir-format
 msgid "The connection opens only while someone is looking."
