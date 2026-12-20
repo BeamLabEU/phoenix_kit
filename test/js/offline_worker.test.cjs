@@ -411,8 +411,56 @@ test("an asset origin with no CORS headers: kept as the page's own script gets i
     return w.page(U1)(url);
   };
   const [reply] = await w.message({ type: "pk-offline:shell", page: ORIGIN + "/phoenix_kit/admin/media", urls: ["https://cdn.example/lib/etcher-1.js"] });
-  assert.deepEqual([reply.kept, reply.failed], [2, 0]);
+  assert.deepEqual([reply.kept, reply.failed, reply.unverified], [1, 0, 1], "kept, but said to be unchecked: it may be an error page");
   assert.deepEqual(modes, ["cors", "no-cors"]);
+});
+
+// Codex, 3.13.0 verification: a slow answer to a request A made in one tab,
+// landing after B signed in another, wrote A back as the person, and A's
+// pages opened offline for B. The person is the one of the request that
+// STARTED last, whichever answer comes last.
+for (const next of [U2, "anon"]) {
+  test(`a late answer to an older request does not bring A back (then ${next === "anon" ? "signed out" : "B"})`, async () => {
+    const caches = cacheStorage();
+    const w = boot({ caches });
+    w.net.handler = w.page(U1);
+    await w.dispatch("/phoenix_kit/home", "navigate");
+    const e = await w.caches.open("etcher-offline-v1");
+    const html = "<html><head></head><body>A's board</body></html>";
+    await e.put(ORIGIN + "/phoenix_kit/board", new Response(html, { headers: { "content-type": "text/html", "x-pk-user": U1 } }));
+    await e.put(ORIGIN + "/host/board", new Response(html, { headers: { "content-type": "text/html", "x-pk-user": U1 } }));
+
+    // Tab 2: a slow page, asked for while A was signed in.
+    let release;
+    const held = new Promise((r) => { release = r; });
+    w.net.handler = (url) => (/\/host\/slow/.test(url) ? held.then(() => w.page(U1)(url)) : w.page(next)(url));
+    const slow = w.dispatch("/host/slow", "navigate");
+    await new Promise((r) => setTimeout(r, 2));
+    // Tab 1: B (or nobody), asked for later and answered first.
+    await w.dispatch("/phoenix_kit/home", "navigate");
+    release();
+    await slow;
+    await new Promise((r) => setTimeout(r, 5));
+
+    assert.deepEqual(await w.message({ type: "pk-offline:whoami" }), [{ type: "pk-offline:you", user: next === "anon" ? null : next }]);
+    // And what a restarted worker reads from pk-sw-state.
+    const fresh = boot({ caches });
+    fresh.net.online = false;
+    assert.deepEqual(await fresh.message({ type: "pk-offline:whoami" }), [{ type: "pk-offline:you", user: next === "anon" ? null : next }]);
+    await assert.rejects(fresh.dispatch("/phoenix_kit/board", "navigate"), /Failed to fetch/);
+    await assert.rejects(fresh.dispatch("/host/board", "navigate"), /Failed to fetch/);
+  });
+}
+
+test("a late answer that names the same person still counts as learning them", async () => {
+  const w = boot();
+  let release;
+  const held = new Promise((r) => { release = r; });
+  w.net.handler = (url) => held.then(() => w.page(U1)(url));
+  const slow = w.dispatch("/phoenix_kit/home", "navigate");
+  release();
+  await slow;
+  assert.deepEqual(await w.message({ type: "pk-offline:whoami" }), [{ type: "pk-offline:you", user: U1 }]);
 });
 
 test("a download of a newer version never gets the older bytes the pack holds", async () => {

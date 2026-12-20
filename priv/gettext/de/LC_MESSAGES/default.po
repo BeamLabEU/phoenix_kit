@@ -31394,6 +31394,11 @@ msgstr "„%{name}“ hat zu viele Seiten, um offline verfügbar zu sein: %{coun
 
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex
 #, elixir-autogen, elixir-format
+msgid "“%{name}” is not ready offline: this site’s scripts come from another address that does not let them be checked (CORS headers). Ask the site’s administrator."
+msgstr "„%{name}“ ist nicht offline verfügbar: Die Skripte dieser Website kommen von einer anderen Adresse, die keine Prüfung erlaubt (CORS-Header). Wenden Sie sich an die Administration der Website."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
 msgid "Not enough space on this device: it needs %{need}, and %{free} is free."
 msgstr "Nicht genug Platz auf diesem Gerät: benötigt werden %{need}, frei sind %{free}."
 

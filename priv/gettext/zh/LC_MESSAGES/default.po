@@ -31407,6 +31407,11 @@ msgstr "“%{name}”的页数过多，无法离线保存：%{count}；上限为
 
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex
 #, elixir-autogen, elixir-format
+msgid "“%{name}” is not ready offline: this site’s scripts come from another address that does not let them be checked (CORS headers). Ask the site’s administrator."
+msgstr "“%{name}”尚不能离线使用：本站的脚本来自另一个地址，该地址不允许对其进行检查（CORS 标头）。请联系网站管理员。"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
 msgid "Not enough space on this device: it needs %{need}, and %{free} is free."
 msgstr "此设备空间不足：需要 %{need}，可用 %{free}。"
 

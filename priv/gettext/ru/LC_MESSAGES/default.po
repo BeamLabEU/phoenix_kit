@@ -31499,6 +31499,11 @@ msgstr "В «%{name}» слишком много страниц, чтобы со
 
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex
 #, elixir-autogen, elixir-format
+msgid "“%{name}” is not ready offline: this site’s scripts come from another address that does not let them be checked (CORS headers). Ask the site’s administrator."
+msgstr "«%{name}» не готова к работе офлайн: скрипты этого сайта загружаются с другого адреса, который не позволяет их проверить (заголовки CORS). Обратитесь к администратору сайта."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
 msgid "Not enough space on this device: it needs %{need}, and %{free} is free."
 msgstr "Недостаточно места на устройстве: нужно %{need}, свободно %{free}."
 

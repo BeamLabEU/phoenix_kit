@@ -65,14 +65,17 @@ through OAuth sign-in during deployment will need to start again.
   ready only once every file, every page, the page itself and the kit's scripts it needs
   are on the device; an interrupted download or refresh stays "not ready" and the next
   one finishes it, and a file whose version changed during the download is fetched again
-  with a new manifest. A folder of more than 200 pages is refused. The kit's assets may
-  be on another origin (`PHOENIX_KIT_LIB_BASE`): it should send CORS headers, without
-  which the copies are kept but cannot be checked. Only folders Media lists for the
+  with a new manifest; a photo whose edit is rendering (or failed) or whose size is not
+  made yet is not downloaded until it is. A folder of more than 200 pages is refused.
+  The kit's scripts may be on another origin (`phoenix_kit.js`, `PHOENIX_KIT_LIB_BASE`):
+  that origin must send CORS headers, or the scripts cannot be checked and the folder
+  is reported not ready, with the reason. Only folders Media lists for the
   person can be downloaded: a hidden library a module keeps to itself
   (`media_listing: :none`) cannot.
   Core serves one service worker for this and Etcher's offline mode
   (`PhoenixKit.Offline.worker_url/0`); it answers kept page copies only for the account
-  that kept them, Etcher's copies and the host's own pages included, and a drawing made
+  that kept them (the account of the latest request, whatever order the answers come
+  in), Etcher's copies and the host's own pages included, and a drawing made
   offline is sent only by the account that made it. A copy has to name its account:
   kit pages carry `x-pk-user`; a host page that Etcher keeps offline needs
   `PhoenixKit.Offline.stamp_identity/1` in its pipeline, or it does not open offline. A

@@ -69,12 +69,21 @@ defmodule PhoenixKitWeb.FileController do
     with {:ok, file} <- readable_file(conn, file_uuid),
          :ok <- verify_file_token(file, variant, token),
          {:ok, access} <- guarded_access(file, conn) do
-      if ImageEditing.edit_in_progress?(file) do
-        serve_edit_placeholder(conn, file)
-      else
-        conn
-        |> Plug.Conn.put_private(:pk_offline_download, params["pk_download"] == "1")
-        |> serve_variant(file, variant, params["v"], download?(params), access)
+      offline? = params["pk_download"] == "1"
+
+      cond do
+        # An offline download stores what it gets as the photo, under its
+        # version: never a stand-in for it.
+        offline? and ImageEditing.edit_in_progress?(file) ->
+          refuse_offline_download(conn)
+
+        ImageEditing.edit_in_progress?(file) ->
+          serve_edit_placeholder(conn, file)
+
+        true ->
+          conn
+          |> Plug.Conn.put_private(:pk_offline_download, offline?)
+          |> serve_variant(file, variant, params["v"], download?(params), access)
       end
     else
       {:error, :invalid_token} ->
@@ -129,6 +138,7 @@ defmodule PhoenixKitWeb.FileController do
     personal? = access == :private or login_required?(file)
 
     with {:ok, instance, freshness} <- get_file_instance(file.uuid, variant),
+         :ok <- offline_exact(conn, freshness),
          :ok <- check_version(instance, freshness, requested_version),
          result <-
            file
@@ -194,10 +204,11 @@ defmodule PhoenixKitWeb.FileController do
       # current bytes would be filed under an old version. It is told so,
       # and reads its manifest again.
       {:stale_version, _instance} when conn.private.pk_offline_download ->
-        conn
-        |> no_store()
-        |> put_status(:conflict)
-        |> text("This version of the file is no longer current")
+        refuse_offline_download(conn)
+
+      # A stand-in (another size, the original) while this one is made.
+      :offline_stand_in ->
+        refuse_offline_download(conn)
 
       {:stale_version, instance} ->
         current =
@@ -215,6 +226,9 @@ defmodule PhoenixKitWeb.FileController do
         |> redirect(to: current)
 
       # A size not made yet, with nothing smaller to stand in (G17).
+      {:error, :placeholder} when conn.private.pk_offline_download ->
+        refuse_offline_download(conn)
+
       {:error, :placeholder} ->
         serve_size_placeholder(conn)
 
@@ -224,6 +238,22 @@ defmodule PhoenixKitWeb.FileController do
         |> text("File or variant not found")
     end
   end
+
+  # An offline download (`pk_download=1`, `PhoenixKitOffline.packs`) files
+  # what it gets as this file's size, under the version its manifest named:
+  # only those very bytes will do. A stand-in (a placeholder while an edit
+  # renders or a size is made, another size until then) or the current
+  # version of a manifest read before a change is refused instead; the pack
+  # stays incomplete and the next download reads its manifest again.
+  defp refuse_offline_download(conn) do
+    conn
+    |> no_store()
+    |> put_status(:conflict)
+    |> text("This size of the file is not available as asked; download again")
+  end
+
+  defp offline_exact(%{private: %{pk_offline_download: true}}, :pending), do: :offline_stand_in
+  defp offline_exact(_conn, _freshness), do: :ok
 
   # A private file is never answered with a redirect to a public object
   # URL, which anyone could keep and pass on: it is proxied instead. A

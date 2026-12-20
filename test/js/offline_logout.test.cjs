@@ -328,7 +328,7 @@ function workerPage(opts) {
   page.body.appendChild(page.el("link", { rel: "stylesheet", href: "/assets/app.css" }));
   page.body.appendChild(page.el("link", { rel: "icon", href: "/favicon.ico" }));
   const api = offline.create(page.window, { backend: null });
-  return { api, posted, registered };
+  return { api, posted, registered, page };
 }
 
 test("worker.pageFiles: the page's own scripts and styles, not other origins", () => {
@@ -355,6 +355,17 @@ test("worker.keepPage: the kit's assets on another origin are counted, and the p
     "https://cdn.example/lib/phoenix_kit_admin-1.js"
   ]);
   assert.deepEqual(posted[0].optional, []);
+});
+
+// Codex, 3.13.0 verification: phoenix_kit.js served from its own origin
+// failed to download for offline use and the folder was still ready.
+test("worker.keepPage: the script the kit ran from is counted, wherever it lives", async () => {
+  const { api, posted, page } = workerPage({ reply: (m) => m.type === "pk-offline:shell" && { type: "pk-offline:shell-kept", kept: 4, failed: 0 } });
+  page.window.PhoenixKitInternals = { kitScript: "https://js.example/phoenix_kit.js" };
+  page.body.appendChild(page.el("script", { src: "https://js.example/phoenix_kit.js" }));
+  await api.worker.keepPage(["http://localhost/assets/vendor/lib/fresco.js"]);
+  assert.ok(posted[0].urls.includes("https://js.example/phoenix_kit.js"));
+  assert.deepEqual(posted[0].optional, ["https://cdn.example/x.js"], "an unrelated origin stays optional");
 });
 
 test("worker: no marker, no worker URL or no service workers: nothing registered, null", async () => {

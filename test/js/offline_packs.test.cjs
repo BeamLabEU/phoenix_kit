@@ -235,6 +235,30 @@ test("a redirect to the same version (a bucket's object) is stored", async () =>
   assert.equal(r.ok, true);
 });
 
+// Codex, 3.13.0 verification: the file route's placeholder while an edit
+// renders (200, gray SVG) was stored as the photo, under its version, and
+// the next run fetched nothing.
+for (const status of ["editing", "edit-failed", "pending"]) {
+  test(`a stand-in (${status}) is not stored, and the next run fetches the photo at the same version`, async () => {
+    const caches = cacheStorage();
+    let standIn = true;
+    const w = page({ caches, answer: () => standIn
+      ? new Response("<svg/>", { status: 200, headers: { "content-type": "image/svg+xml", "x-variant-status": status } })
+      : null });
+    const m = manifest([F(U + "1", "small", "A")]);
+    const r = await w.api.packs.download(m, { pauseMs: 0 });
+    assert.deepEqual([r.ok, r.reason], [false, "some_failed"]);
+    assert.equal(await caches.all.get("pk-pack:u1:media-folder:x").match(ORIGIN + "/__pk_file__/" + U + "1/small"), undefined);
+    standIn = false;
+    w.fetched.length = 0;
+    const again = await w.api.packs.download(m, { pauseMs: 0 });
+    assert.equal(again.ok, true);
+    assert.equal(again.fetched, 1);
+    const hit = await caches.all.get("pk-pack:u1:media-folder:x").match(ORIGIN + "/__pk_file__/" + U + "1/small");
+    assert.match(await hit.text(), /^bytes:/);
+  });
+}
+
 test("the server's 409 (the version moved on) leaves the pack to finish with a new manifest", async () => {
   const w = page({ fail: () => true, status: 409 });
   const r = await w.api.packs.download(manifest([F(U + "1", "small", "A")]), { pauseMs: 0 });

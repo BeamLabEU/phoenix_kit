@@ -31403,6 +31403,11 @@ msgstr "«%{name}» tiene demasiadas páginas para guardarse sin conexión: %{co
 
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex
 #, elixir-autogen, elixir-format
+msgid "“%{name}” is not ready offline: this site’s scripts come from another address that does not let them be checked (CORS headers). Ask the site’s administrator."
+msgstr "«%{name}» no está listo sin conexión: los scripts de este sitio vienen de otra dirección que no permite comprobarlos (cabeceras CORS). Consulta con el administrador del sitio."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
 msgid "Not enough space on this device: it needs %{need}, and %{free} is free."
 msgstr "No hay espacio suficiente en este dispositivo: se necesitan %{need} y hay %{free} libres."
 

@@ -10,14 +10,19 @@
 //              "anon"). The worker takes the person from the last page the
 //              NETWORK answered with one, never from a page's message (a
 //              stale tab of someone else, or a kept copy running offline,
-//              could say anything). It answers from kept copies only for
-//              that person, and nothing once the server said "anon".
+//              could say anything). "Last" is by when the request STARTED:
+//              a slow answer to a request made before a newer one (another
+//              tab, signed in as someone else then) is not news, and does
+//              not bring the earlier person back. It answers from kept
+//              copies only for that person, and nothing once the server
+//              said "anon".
 //   shell      a page posts {type: "pk-offline:shell", page, urls, optional}:
 //              the page and the files it needs (scripts, styles: `urls`,
 //              each one counted; `optional`, kept when they come) are
 //              fetched and kept in "pk-shell:<person>". A file of another
 //              origin (the kit's assets on a CDN) is asked for with CORS,
-//              else as the page's own <script> asks (no-cors). With no
+//              else as the page's own <script> asks (no-cors: kept, but
+//              reported `unverified`, since it may be an error page). With no
 //              network, a navigation to the page and those files are
 //              answered from there; the page is
 //              marked <meta name="pk-offline-copy">. One page per path,
@@ -65,7 +70,10 @@
 
   var user;            // undefined: not read yet; null: nobody; else the uuid
   var learned = false; // whether any network answer ever named the person (else null means "not known yet")
+  var userAt = 0;      // when the request that named `user` started (asked())
+  var lastAsk = 0;
   var userLoad = null;
+  var stateWrite = Promise.resolve();
   var index = null;    // { files: Set(key), shell: Set(url) } for the current person
   var indexLoad = null;
 
@@ -84,6 +92,7 @@
         if (user === undefined) {
           learned = !!st && Object.prototype.hasOwnProperty.call(st, "user");
           user = st && USER_RE.test(st.user || "") ? st.user : null;
+          userAt = st && typeof st.at === "number" ? st.at : 0;
         }
         return user;
       },
@@ -91,22 +100,46 @@
     return userLoad;
   }
 
-  function setUser(u) {
-    var first = !learned;
-    learned = true;
-    if (u === user && !first) return Promise.resolve();
-    user = u;
-    index = null; indexLoad = null;
-    return caches.open(STATE_CACHE).then(function (c) {
-      return c.put(STATE_KEY, new Response(JSON.stringify({ user: u }), { headers: { "content-type": "application/json" } }));
-    }).catch(function () {});
+  // A stamp for a request about to go to the network, strictly increasing
+  // (the clock, or one past the last stamp if the clock stood still).
+  function asked() {
+    lastAsk = Math.max(Date.now(), lastAsk + 1, userAt + 1);
+    return lastAsk;
   }
 
-  // A response from the network: the person it was made for.
-  function noteUser(res) {
+  // `at`: when the request whose answer names `u` started. An answer to a
+  // request older than the one `user` came from changes nothing.
+  function setUser(u, at) {
+    return loadUser().then(function () {
+      if (at <= userAt) return;
+      var first = !learned;
+      learned = true;
+      userAt = at;
+      if (u === user && !first) return persist();
+      user = u;
+      index = null; indexLoad = null;
+      return persist();
+    });
+  }
+
+  // The state is written in turn, each time the latest: two writes can
+  // never land the older one last.
+  function persist() {
+    stateWrite = stateWrite.then(function () {
+      var st = JSON.stringify({ user: user, at: userAt });
+      return caches.open(STATE_CACHE).then(function (c) {
+        return c.put(STATE_KEY, new Response(st, { headers: { "content-type": "application/json" } }));
+      });
+    }).catch(function () {});
+    return stateWrite;
+  }
+
+  // A response from the network, to a request started at `at`: the person
+  // it was made for.
+  function noteUser(res, at) {
     var h = res && res.headers ? res.headers.get("x-pk-user") : null;
     if (h === null || h === undefined) return Promise.resolve();
-    return setUser(h !== "anon" && USER_RE.test(h) ? h : null);
+    return setUser(h !== "anon" && USER_RE.test(h) ? h : null, at);
   }
 
   // ── what this person keeps ─────────────────────────────────────────────
@@ -231,8 +264,9 @@
   // NETWORK_WAIT_MS. With nothing kept the network is waited for, however
   // long it takes: cutting it off would only turn a slow page into an error.
   function navigation(request) {
+    var at = asked();
     var net = fetch(request).then(function (res) {
-      return noteUser(res).then(function () { return res; });
+      return noteUser(res, at).then(function () { return res; });
     });
     return new Promise(function (resolve, reject) {
       var done = false;
@@ -349,11 +383,13 @@
     return out;
   }
 
-  // One file a kept page needs, fetched fresh. Of this origin with the
-  // cookies, as the page asks for it. Of another origin (the kit's assets on
-  // a CDN) with CORS, whose answer says whether it came; a host whose asset
-  // origin sends no CORS headers gets what the page's own <script> gets, an
-  // opaque answer, which the page loaded a moment ago from the same address.
+  // One file a kept page needs, fetched fresh: true when kept, false when it
+  // did not come. Of this origin with the cookies, as the page asks for it.
+  // Of another origin (the kit's assets on a CDN) with CORS, whose answer
+  // says whether it came. From an origin that sends no CORS headers, what
+  // the page's own <script> gets is kept, an opaque answer that may be an
+  // error page: "opaque", which the page is told about (`unverified`), as
+  // its pack cannot be said to work offline.
   function keepFile(cache, x) {
     var same = new URL(x).origin === origin();
     var put = function (r) { return cache.put(x, r).then(function () { return true; }, function () { return false; }); };
@@ -365,7 +401,7 @@
     }, function () {
       if (same) return false;
       return fetch(new Request(x, { mode: "no-cors", credentials: "omit", cache: "no-cache" })).then(function (r) {
-        return r && r.type === "opaque" ? put(r) : false;
+        return r && r.type === "opaque" ? put(r).then(function (ok) { return ok ? "opaque" : false; }) : false;
       }, function () { return false; });
     });
   }
@@ -375,9 +411,10 @@
     // through the network does), so a worker registered a moment ago, which
     // has seen no page yet, learns who it keeps copies for here. A page's
     // message never names them.
+    var at = asked();
     var page = data.page && underPrefix(data.page)
       ? fetch(new Request(data.page, { credentials: "same-origin" })).then(function (res) {
-          return noteUser(res).then(function () { return res; });
+          return noteUser(res, at).then(function () { return res; });
         }, function () { return null; })
       : Promise.resolve(undefined);
     return page.then(function (res) {
@@ -398,7 +435,10 @@
           return Promise.all(jobs).then(function (r) {
             index = null;
             var failed = r.filter(function (x) { return !x; }).length;
-            return loadIndex().then(function () { return { kept: r.length - failed, failed: failed }; });
+            var unverified = r.filter(function (x) { return x === "opaque"; }).length;
+            return loadIndex().then(function () {
+              return { kept: r.length - failed - unverified, failed: failed, unverified: unverified };
+            });
           });
         });
       });
@@ -412,7 +452,10 @@
   function learnFrom(page) {
     return loadUser().then(function () {
       if (learned || typeof page !== "string" || !sameOrigin(page)) return null;
-      return fetch(new Request(page, { credentials: "same-origin" })).then(noteUser, function () {});
+      var at = asked();
+      return fetch(new Request(page, { credentials: "same-origin" })).then(function (res) {
+        return noteUser(res, at);
+      }, function () {});
     });
   }
 
@@ -423,7 +466,7 @@
       event.waitUntil(learnFrom(data.page));
     } else if (data.type === "pk-offline:shell") {
       event.waitUntil(keepShell(data).then(function (r) {
-        reply({ type: "pk-offline:shell-kept", page: data.page, kept: r.kept, failed: r.failed, reason: r.reason || null });
+        reply({ type: "pk-offline:shell-kept", page: data.page, kept: r.kept, failed: r.failed, unverified: r.unverified || 0, reason: r.reason || null });
       }));
     } else if (data.type === "pk-offline:packs-changed") {
       index = null;

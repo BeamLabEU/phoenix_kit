@@ -659,6 +659,9 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
 
   window.PhoenixKitInternals = window.PhoenixKitInternals || {};
   window.PhoenixKitInternals.adoptStyle = pkAdoptStyle;
+  // The script this file ran from (phoenix_kit.js, or a host bundle that
+  // imports it): a page kept for use offline needs it, wherever it lives.
+  window.PhoenixKitInternals.kitScript = PK_SCRIPT_SRC;
 
   function pkLibDir(src) {
     return src.split(/[?#]/)[0].replace(/[^\/]*$/, "") + "lib/";
@@ -12530,12 +12533,14 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
 
     // What the worker keeps with this page: its own files, each counted, and
     // `extra` (what the page loads later: the admin bundle, the viewer
-    // libraries), counted wherever they live. A file of another origin is
-    // counted too when it shares an origin with `extra` (the kit's assets on
-    // a CDN, the public bundle with them); any other (a host's analytics,
-    // which a browser extension may block) is kept when it comes.
+    // libraries) and the script the kit ran from, counted wherever they
+    // live. A file of another origin is counted too when it shares an origin
+    // with one of those (the kit's assets on a CDN); any other (a host's
+    // analytics, which a browser extension may block) is kept when it comes.
     function shellUrls(extra) {
-      extra = (Array.isArray(extra) ? extra : []).map(function (x) {
+      var internals = win.PhoenixKitInternals || {};
+      extra = (Array.isArray(extra) ? extra : []).concat(internals.kitScript ? [internals.kitScript] : []);
+      extra = extra.map(function (x) {
         try { return new win.URL(x, win.location.href).href.split("#")[0]; } catch (_) { return null; }
       }).filter(Boolean);
       var here = win.location.origin;
@@ -12657,8 +12662,8 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
     // pk_download=1, so the worker answers no older copy and the file route
     // answers 409 rather than redirect to the current version (a manifest
     // read before the file changed). An answer that names another version
-    // anyway (an older worker's copy, a redirect to another `v`) is not
-    // stored under this one.
+    // anyway (an older worker's copy, a redirect to another `v`, a
+    // stand-in) is not stored under this one.
     function downloadUrl(url) {
       try {
         var u = new win.URL(url, win.location.href);
@@ -12667,7 +12672,11 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
       } catch (_) { return url; }
     }
 
+    // Also a stand-in the file route answers in place of the file (an edit
+    // rendering or failed, a size not made yet: `x-variant-status`), which
+    // a current server refuses to a download anyway.
     function otherVersion(res, want) {
+      if (res.headers.get("x-variant-status")) return true;
       var got = res.headers.get("x-pk-v");
       if (got !== null && got !== undefined && got !== want) return true;
       if (!res.redirected || !res.url) return false;

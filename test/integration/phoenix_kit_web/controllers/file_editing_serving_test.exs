@@ -159,6 +159,7 @@ defmodule PhoenixKitWeb.FileEditingServingTest do
         "token" => URLSigner.generate_token(file.uuid, variant)
       }
       |> then(fn p -> if opts[:v], do: Map.put(p, "v", opts[:v]), else: p end)
+      |> then(fn p -> if opts[:offline], do: Map.put(p, "pk_download", "1"), else: p end)
 
     conn(:get, "/")
     |> then(fn c ->
@@ -294,6 +295,54 @@ defmodule PhoenixKitWeb.FileEditingServingTest do
         })
 
       assert conn.status == 401
+    end
+  end
+
+  # Codex, 3.13.0 verification: a placeholder answered 200 to an offline
+  # download was stored as the photo, under its version, and never fetched
+  # again. A download (`pk_download=1`, PhoenixKitOffline.packs) takes the
+  # very bytes it names or a 409.
+  describe "an offline download is never answered a stand-in" do
+    test "while an edit renders or after it failed: 409, the page's own request still the placeholder",
+         ctx do
+      v = URLSigner.version(instance(ctx.photo))
+      pending = edit!(ctx.photo, ctx.owner, %{"rotate" => 90}, run: false)
+
+      for variant <- ["original", "thumbnail"] do
+        conn = show(pending, variant, v: v, offline: true)
+        assert conn.status == 409
+        assert header(conn, "cache-control") == ["private, no-store"]
+        assert header(conn, "x-variant-status") == []
+      end
+
+      assert header(show(pending, "original", v: v), "x-variant-status") == ["editing"]
+
+      Repo.update_all(from(f in Storage.File, where: f.uuid == ^pending.uuid),
+        set: [edit_state: "failed"]
+      )
+
+      assert show(reload(pending), "original", v: v, offline: true).status == 409
+      assert header(show(reload(pending)), "x-variant-status") == ["edit-failed"]
+    end
+
+    test "a size not made yet: 409, not the stand-in", ctx do
+      thumb = instance(ctx.photo, "thumbnail")
+      {:ok, _} = Storage.delete_file_instance(thumb)
+
+      for opts <- [[offline: true], [v: URLSigner.version(thumb), offline: true]] do
+        conn = show(ctx.photo, "thumbnail", opts)
+        assert conn.status == 409
+        assert header(conn, "x-variant-status") == []
+      end
+
+      assert header(show(ctx.photo, "thumbnail"), "x-variant-status") == ["pending"]
+    end
+
+    test "the size itself, at its version, is served to a download", ctx do
+      v = URLSigner.version(instance(ctx.photo, "thumbnail"))
+      conn = show(ctx.photo, "thumbnail", v: v, offline: true)
+      assert conn.status == 200
+      assert header(conn, "x-variant-status") == []
     end
   end
 

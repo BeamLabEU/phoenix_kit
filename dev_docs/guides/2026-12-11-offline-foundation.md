@@ -239,8 +239,11 @@ one in place. Do not register another worker at `/`.
 
 - **Whose copies.** Every kit page's HTML response carries `x-pk-user`
   (the person's uuid, or `anon`; `Offline.stamp_identity/1` in the kit's
-  pipeline). The worker takes the person from the last page the network
-  answered and answers from kept copies only for them, and from none after
+  pipeline). The worker takes the person from the network's answer to the
+  request that started last (not the answer that came last: a slow page
+  asked for in another tab before someone else signed in must not bring
+  the earlier person back), keeps it in `pk-sw-state` with that start
+  time, and answers from kept copies only for them, and from none after
   an `anon` page. A page's own message never names the person. Switching
   accounts in one browser is not a logout, so this is what keeps one
   account's copies from another.
@@ -267,13 +270,16 @@ one in place. Do not register another worker at `/`.
   `PhoenixKitOffline.worker.keepPage(extraUrls)` registers the worker and has
   it keep the page and its own scripts and styles in `pk-shell:<person>`.
   Its reply counts what failed among the page, its files of the site's
-  origin and `extraUrls`, wherever these live (the kit's assets on a CDN,
-  `PHOENIX_KIT_LIB_BASE`), and the page's files of an `extraUrls` origin;
+  origin, `extraUrls` and the script the kit ran from
+  (`PhoenixKitInternals.kitScript`: `phoenix_kit.js`, or the host bundle
+  that imports it), wherever these live (the kit's assets on a CDN,
+  `PHOENIX_KIT_LIB_BASE`), and the page's files of one of those origins;
   another origin's file (a host's analytics) is kept when it comes and not
   counted. A file of another origin is asked for with CORS, so the answer
-  says whether it came; an asset origin that sends no CORS headers gets
-  what the page's own `<script>` gets, an opaque answer, which cannot be
-  checked. Offline, the worker answers those files from the shell on a
+  says whether it came; from an asset origin that sends no CORS headers
+  the worker keeps what the page's own `<script>` gets, an opaque answer
+  that may be an error page, and reports it as `unverified`: Media then
+  says the folder is not ready and why. Offline, the worker answers those files from the shell on a
   cold start too (another origin's scripts and styles only).
   With no connection the page opens from there, marked
   `<meta name="pk-offline-copy">`; it is the page's dead render, so a
@@ -286,8 +292,11 @@ one in place. Do not register another worker at `/`.
   network fails, never a download (the downloader adds `pk_download=1` to
   the URL), or it would be stored as the new version. The file route
   answers such a download `409` for a version that is no longer current,
-  instead of redirecting to the current one, and the downloader also
-  refuses an answer redirected to another `v`: the pack stays incomplete
+  instead of redirecting to the current one, and for a stand-in (the
+  placeholder while an edit renders or after it failed, a size not made
+  yet or another size in its place), which an ordinary request still gets.
+  The downloader also refuses an answer redirected to another `v`, or
+  carrying `x-variant-status` (a stand-in): the pack stays incomplete
   and the next download reads a new manifest. (A marker in the URL, not a
   header: a redirect to a bucket of another origin would need a preflight
   for a header.)

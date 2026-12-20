@@ -12097,12 +12097,16 @@
         var u = libs ? libs(k) : null;
         return u && u.local;
       }).filter(Boolean);
+      var unverified = false;
       return o.packs.download(b, {
         onProgress: function(pr) { self.show(self.t("downloading", { name: name, done: pr.done, total: pr.total })); },
         confirm: function() {
           if (!o.worker || !o.worker.keepPage) return false;
           return o.worker.keepPage(extra).then(function(r) {
-            return !!r && !r.reason && r.failed === 0 && r.kept > 0;
+            // A script kept from an origin that sends no CORS headers may
+            // be an error page: the folder cannot be said to work offline.
+            unverified = !!r && r.unverified > 0;
+            return !!r && !r.reason && r.failed === 0 && !r.unverified && r.kept > 0;
           });
         }
       }).then(function(res) {
@@ -12115,6 +12119,7 @@
         }
         if (res.reason === "no_space") return { msg: self.t("no-space", { need: self.size(res.need), free: self.size(res.free) }) };
         if (res.reason === "some_failed") return { msg: self.t("some-failed", { name: name, count: res.failed }) };
+        if (res.reason === "not_ready" && unverified) return { msg: self.t("unverified", { name: name }) };
         if (res.reason === "not_ready") return { msg: self.t("not-ready", { name: name }) };
         if (res.reason === "cancelled") return { msg: null };
         return { msg: self.t("failed") };
