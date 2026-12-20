@@ -25,6 +25,11 @@
   an SVG script under an element named `noscript`, and stylesheets with extra
   spaces or multiple `rel` tokens now trigger a reload before replacement.
 
+- **Media offline: a `<link>` inside inline SVG no longer blocks saving a page.**
+  The browser never loads such a link, but the download counted its `href` as
+  a file the page needs. When that address did not answer, the page could not
+  be saved. In 3.13.0 this happened with `<svg><link rel="stylesheet">`.
+
 - **Media offline: pages that the 3.13.0 check refused every time can be saved.**
   This affects a script URL with an encoded character (HEEx writes `'` as `&#39;`), a
   `<!--` inside an inline script, and `<plaintext>`. The check read each of them
