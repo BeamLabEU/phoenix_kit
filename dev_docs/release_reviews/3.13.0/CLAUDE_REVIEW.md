@@ -681,3 +681,29 @@ attributes stays in SVG; that test is a control and passes on both. Ordinary ico
 
 Only the worker, its tests and the guide changed, so the Elixir suite was not run again.
 No real browser was run on my side.
+
+## Release on 2026-12-20
+
+After the seventh follow-up, Codex committed one more scanner fix, `3cfadce29` (CDATA in
+SVG and MathML, with `0773217ad`). Mistral's outside review then pointed out that the last
+rounds were all one class of bug. The worker reads HTML with a regex scanner while the tab
+uses the browser's parser, and the two keep disagreeing on unusual markup. I agreed. The
+maintainer decided to release 3.13.0 with the scanner as it is and replace it in the next
+release (`dev_docs/todos.md`, "Replace the offline worker's HTML scanner").
+
+`3cfadce29` was taken without another round. It changes only how `<![CDATA[` is skipped,
+and its tests pass. Its remaining misreadings are low severity and need unusual or invalid
+host markup. They sit behind the documented rule that hosts version their asset URLs.
+
+Readiness checks for the release:
+
+| Check | Result |
+|---|---|
+| Host documentation | New `guides/offline-media.md` on HexDocs (switches, limits, the service worker and `stamp_identity/1`, CORS, `data-pk-offline-required`, versioned URLs and the reload, storage, logout, upgrading from 3.12). The CHANGELOG points to it. |
+| CHANGELOG against `v3.12.0..HEAD` | Every change is covered. Added: the media viewer staying in Annotate on next/previous (`2c294acaa`). The two "Lib upgrades" commits change only `mix.lock`, which does not ship. |
+| Gettext | `extract --check-up-to-date` was red only for line references. Re-extracted and merged: 0 new, 0 removed, 0 reworded. No fuzzy entries, and nothing untranslated in de, es, et, fr, it, pl, ru, uk or zh. |
+| `mix precommit` | passed, 1,715 JS tests |
+
+| Full suite on a scratch database | 102 doctests, 19,606 tests, 0 failures, 34 skipped, 1 excluded (`:requires_createrole`); database dropped |
+
+`mix prerelease` follows below.
