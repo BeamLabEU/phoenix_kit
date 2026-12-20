@@ -4884,7 +4884,8 @@ defmodule PhoenixKit.Modules.Storage do
   # can name an owner without a real module package behind it.
   @doc false
   def orphaned_files_query(supplied) do
-    existing = existing_optional_tables()
+    supplied = Map.new(supplied, &refuse_unusable_table_names/1)
+    existing = existing_tables(reference_table_names(supplied))
     protected_uuids = protected_file_uuids()
 
     # Core check — phoenix_kit_users always exists; exclude trashed files
@@ -4950,6 +4951,21 @@ defmodule PhoenixKit.Modules.Storage do
 
     Enum.reduce(file_reference_sources(), query, &apply_reference_source(&2, &1))
   end
+
+  # A module list naming a table Postgres cannot take (empty, not UTF-8, or
+  # holding a NUL) is broken, like one that raises: it fails closed, so no
+  # file is treated as orphaned until it is fixed.
+  defp refuse_unusable_table_names({app, {:ok, pairs}} = entry) do
+    if Enum.all?(pairs, fn {table, _} -> usable_table_name?(table) end),
+      do: entry,
+      else: {app, {:error, "a file_references/0 table name is empty or not text"}}
+  end
+
+  defp refuse_unusable_table_names(entry), do: entry
+
+  defp usable_table_name?(name),
+    do:
+      is_binary(name) and name != "" and String.valid?(name) and not String.contains?(name, <<0>>)
 
   defp apply_module_references(query, {_app, {:ok, pairs}}, existing) do
     Enum.reduce(pairs, query, fn {table, condition}, acc ->
@@ -5118,15 +5134,59 @@ defmodule PhoenixKit.Modules.Storage do
     ]
   end
 
-  defp existing_optional_tables do
-    repo = repo()
+  # Every table a reference check could name: core's built-in list and each
+  # module's own `file_references/0`, whatever the module called its tables.
+  defp reference_table_names(supplied) do
+    builtin = for {table, _condition} <- builtin_file_references(), do: table
 
-    %{rows: rows} =
-      repo.query!(
-        "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' AND table_name LIKE 'phoenix_kit_%'"
-      )
+    modules =
+      for {_app, {:ok, pairs}} <- supplied,
+          {table, _condition} <- pairs,
+          is_binary(table),
+          do: table
 
-    List.flatten(rows)
+    Enum.uniq(builtin ++ modules)
+  end
+
+  # Which of `names` exist as tables (or views). A name counts when the
+  # connection's `search_path` resolves it, which is how the checks' own SQL
+  # finds a bare table name, so a module table that does not start with
+  # `phoenix_kit_` counts. It also counts when a table of that name is in
+  # `public` or the configured prefix schema, as the old lookup by schema did:
+  # there, a check whose SQL cannot see the table raises, which keeps every
+  # file (fails closed); skipping the check would hand the table's files to the
+  # delete job. A name Postgres could not take (empty, not UTF-8, or holding
+  # a NUL) is left out, as it was before.
+  defp existing_tables(names) do
+    names = Enum.filter(names, &usable_table_name?/1)
+
+    if names == [] do
+      []
+    else
+      %{rows: rows} =
+        repo().query!(
+          """
+          SELECT n FROM unnest($1::text[]) AS n
+          WHERE EXISTS (
+            SELECT 1 FROM pg_class c
+            JOIN pg_namespace ns ON ns.oid = c.relnamespace
+            WHERE c.relkind IN ('r', 'p', 'v', 'm', 'f')
+              AND (c.oid = to_regclass(quote_ident(n))
+                   OR (c.relname = n AND ns.nspname = ANY($2::text[])))
+          )
+          """,
+          [names, reference_schemas()]
+        )
+
+      List.flatten(rows)
+    end
+  end
+
+  defp reference_schemas do
+    case Application.get_env(:phoenix_kit, :prefix) do
+      prefix when is_binary(prefix) and prefix not in ["", "public"] -> ["public", prefix]
+      _ -> ["public"]
+    end
   end
 
   # Returns UUIDs that should never be considered orphans, as configured by the parent app.
@@ -7013,18 +7073,89 @@ defmodule PhoenixKit.Modules.Storage do
         opts
       )
     else
-      # Proceed with storage
-      store_file_with_buckets_available(
-        source_path,
-        file_type,
-        user_uuid,
-        file_checksum,
-        ext,
-        original_filename,
-        opts
-      )
+      user_file_checksum =
+        calculate_user_file_checksum(user_uuid, file_checksum, opts[:library_uuid])
+
+      on_dedup_conflict(user_file_checksum, fn ->
+        store_file_with_buckets_available(
+          source_path,
+          file_type,
+          user_uuid,
+          file_checksum,
+          ext,
+          original_filename,
+          opts
+        )
+      end)
     end
   end
+
+  # Two stores of the same bytes by the same uploader into the same library
+  # can run at once (two jobs fetching one picture): both find no copy, both
+  # insert, and the second insert hits the unique `user_file_checksum` index.
+  # The row the first one made is this upload's duplicate, but it is inserted
+  # before its object is written, so the loser waits until the winner has
+  # recorded its original and then answers that row as `:duplicate`. When the
+  # winner fails it deletes its row, and the loser stores the file itself, as
+  # if it had been first (once; a conflict there is raised). A winner that has
+  # not finished by the deadline is left alone: the loser raises, as every
+  # loser did before, rather than answer an unfinished row or repair it under
+  # a writer that is still running. Inside a caller's transaction the failed
+  # insert has aborted that transaction, so nothing can be read there: the
+  # error is raised as before.
+  @dedup_wait_ms 30_000
+  @dedup_poll_ms 200
+
+  @doc false
+  def on_dedup_conflict(user_file_checksum, fun, opts \\ []) do
+    fun.()
+  rescue
+    error in Ecto.ConstraintError ->
+      stacktrace = __STACKTRACE__
+
+      if dedup_index_conflict?(error) and not repo().in_transaction?() do
+        deadline = System.monotonic_time(:millisecond) + (opts[:wait_ms] || @dedup_wait_ms)
+
+        case await_dedup_winner(user_file_checksum, deadline, opts[:poll_ms] || @dedup_poll_ms) do
+          {:ok, existing} ->
+            Logger.info("Concurrent duplicate store resolved to #{existing.uuid}")
+            {:ok, existing, :duplicate}
+
+          :gone ->
+            fun.()
+
+          :unfinished ->
+            reraise error, stacktrace
+        end
+      else
+        reraise error, stacktrace
+      end
+  end
+
+  defp await_dedup_winner(user_file_checksum, deadline, poll_ms) do
+    case get_file_by_user_checksum(user_file_checksum) do
+      nil ->
+        :gone
+
+      %PhoenixKit.Modules.Storage.File{} = existing ->
+        cond do
+          get_file_instance_by_name(existing.uuid, "original") != nil ->
+            {:ok, existing}
+
+          System.monotonic_time(:millisecond) >= deadline ->
+            :unfinished
+
+          true ->
+            Process.sleep(poll_ms)
+            await_dedup_winner(user_file_checksum, deadline, poll_ms)
+        end
+    end
+  end
+
+  defp dedup_index_conflict?(%Ecto.ConstraintError{type: :unique, constraint: name}),
+    do: is_binary(name) and String.ends_with?(name, "user_file_checksum_index")
+
+  defp dedup_index_conflict?(_error), do: false
 
   defp store_file_with_buckets_available(
          source_path,

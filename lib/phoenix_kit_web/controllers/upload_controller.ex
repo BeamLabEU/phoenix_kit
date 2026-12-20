@@ -256,6 +256,11 @@ defmodule PhoenixKitWeb.UploadController do
            upload.filename,
            mime_type: upload.content_type
          ) do
+      # The same bytes this uploader already has: their row, whose variants
+      # the store path has queued itself. Used to fall through every clause.
+      {:ok, file, :duplicate} ->
+        {:ok, file.uuid}
+
       {:ok, file} ->
         # Best-effort: the upload stands even when the job cannot be queued.
         _ = Storage.queue_variant_generation(file, user_uuid, upload.filename)

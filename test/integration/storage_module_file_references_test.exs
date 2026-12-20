@@ -131,6 +131,59 @@ defmodule PhoenixKit.Integration.StorageModuleFileReferencesTest do
       assert orphan?(file, supplied)
     end
 
+    test "a module table whose name does not start with phoenix_kit_ is checked" do
+      Repo.query!("CREATE TABLE my_module_media (file_uuid uuid)")
+      file = make_file()
+
+      supplied = %{
+        my_module:
+          {:ok,
+           [
+             {"my_module_media",
+              dynamic(
+                [f],
+                fragment(
+                  "NOT EXISTS (SELECT 1 FROM my_module_media m WHERE m.file_uuid = ?)",
+                  f.uuid
+                )
+              )}
+           ]}
+      }
+
+      assert orphan?(file, supplied)
+
+      Repo.query!("INSERT INTO my_module_media (file_uuid) VALUES ($1)", [
+        Ecto.UUID.dump!(file.uuid)
+      ])
+
+      refute orphan?(file, supplied)
+    end
+
+    test "a sequence of the table's name is no table: its pair is left out" do
+      Repo.query!("CREATE SEQUENCE my_module_seq")
+      file = make_file()
+
+      supplied = %{
+        my_module:
+          {:ok, [{"my_module_seq", dynamic([f], fragment("false AND ? IS NOT NULL", f.uuid))}]}
+      }
+
+      assert orphan?(file, supplied)
+    end
+
+    test "a table name Postgres cannot take fails closed, without raising" do
+      file = make_file()
+
+      for bad <- ["", <<255>>, "phoenix_kit_entity_data" <> <<0>>] do
+        supplied = %{
+          phoenix_kit_entities:
+            {:ok, [{bad, dynamic([f], fragment("true AND ? IS NOT NULL", f.uuid))}]}
+        }
+
+        refute orphan?(file, supplied), inspect(bad)
+      end
+    end
+
     test "a table core never assigned an owner is taken over by the module that names it" do
       file = make_file()
       reference_in_entity_data!(file)

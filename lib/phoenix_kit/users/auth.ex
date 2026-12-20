@@ -3229,6 +3229,16 @@ defmodule PhoenixKit.Users.Auth do
            ext,
            filename
          ) do
+      # A picture this user has uploaded before comes back as their existing
+      # row (it used to fall through every clause). A trashed one is wanted
+      # again, so it is restored first, as an upload form does; placing it is
+      # idempotent for a row already in the folder.
+      {:ok, file, :duplicate} ->
+        with {:ok, file} <- restore_trashed_avatar(file) do
+          PhoenixKit.UploadsParentFolder.place(file, :avatar, user_uuid, user)
+          update_user_fields(user, %{"avatar_file_uuid" => file.uuid})
+        end
+
       {:ok, file} ->
         PhoenixKit.UploadsParentFolder.place(file, :avatar, user_uuid, user)
 
@@ -3239,6 +3249,19 @@ defmodule PhoenixKit.Users.Auth do
         {:error, reason}
     end
   end
+
+  defp restore_trashed_avatar(%{status: "trashed"} = file) do
+    with {:error, _reason} <- Storage.restore_file_into(file, nil) do
+      # Restored by someone else first, it is still there; deleted for good
+      # meanwhile, there is nothing to point the avatar at.
+      case Storage.get_file(file.uuid) do
+        %{status: "active"} = current -> {:ok, current}
+        _ -> {:error, :file_not_found}
+      end
+    end
+  end
+
+  defp restore_trashed_avatar(file), do: {:ok, file}
 
   @doc """
   Calculate SHA256 hash of a file.
