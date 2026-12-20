@@ -336,6 +336,25 @@ test("worker.pageFiles: the page's own scripts and styles, not other origins", (
   assert.deepEqual(api.worker.pageFiles(), ["http://localhost/assets/app.js", "http://localhost/assets/app.css"]);
 });
 
+test("worker.keepPage collects SVG scripts by href or xlink:href without Resource Timing", async () => {
+  const { api, page, posted } = workerPage({ reply: m => ({ type: "pk-offline:shell-kept", requestId: m.requestId }) });
+  for (const attrs of [
+    { href: "/icon", src: "/ignore.js", "xlink:href": "/fallback" },
+    { "xlink:href": "/legacy" },
+    { href: "https://assets.example/widget", "data-pk-offline-required": "" }
+  ]) {
+    const script = page.el("script", attrs);
+    script.namespaceURI = "http://www.w3.org/2000/svg";
+    page.body.appendChild(script);
+  }
+  page.body.appendChild(page.el("script", { href: "/not-a-script.js" }));
+  await api.worker.keepPage([]);
+  assert.deepEqual(posted[0].urls, [
+    "http://localhost/assets/app.js", "http://localhost/assets/app.css",
+    "http://localhost/icon", "http://localhost/legacy", "https://assets.example/widget"
+  ]);
+});
+
 test("worker.keepPage registers the marker's worker for the site and asks it to keep the page", async () => {
   const { api, posted, registered } = workerPage({ reply: (m) => m.type === "pk-offline:shell" && { type: "pk-offline:shell-kept", kept: 3, failed: 0 } });
   const r = await api.worker.keepPage(["http://localhost/assets/vendor/lib/fresco.js"]);

@@ -514,36 +514,56 @@
     return Object.keys(files).every(function (k) { return names.get(k) === files[k]; });
   }
 
-  // The tab names the files it is running. The response we are about to
-  // keep may already point at the next deployment. Check its script and
-  // stylesheet URLs before publishing, including digested install facts.
-  // Workers have no DOMParser. Skip comments and check inline facts only.
-  // Skip what the tab's document never holds as elements either: <noscript>
-  // (text while scripts run) and <template> content, or a host page with a
-  // <noscript> stylesheet would be told to reload for ever.
+  // Worker globals have no DOMParser. Track only elements that change
+  // how their children are parsed. HTML can resume inside SVG or MathML,
+  // and a foreignObject can itself contain a new SVG.
+  function childNamespace(ns, kind, attrs) {
+    if (ns === "html" && (kind === "svg" || kind === "math")) return kind;
+    if (ns === "svg" && /^(foreignobject|desc|title)$/.test(kind)) return "html";
+    if (ns === "math" && /^(mi|mo|mn|ms|mtext)$/.test(kind)) return "html";
+    if (ns === "math" && kind === "annotation-xml" &&
+        /^(text\/html|application\/xhtml\+xml)$/i.test(tagAttributes(attrs).encoding)) return "html";
+    return ns;
+  }
+
+  // Read whole attributes so an example inside a quoted value is not
+  // mistaken for a script URL. The first occurrence wins, as in HTML.
+  function tagAttributes(text) {
+    var attrs = Object.create(null), m;
+    var re = /([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g;
+    while ((m = re.exec(text))) {
+      var name = m[1].toLowerCase();
+      if (!(name in attrs)) attrs[name] = m[2] || m[3] || m[4] || "";
+    }
+    return attrs;
+  }
+
+  // Compare the open tab's asset list with the page we are about to
+  // publish. Ignore comments, nested templates and raw text.
   function pageMatches(html, page, urls, data) {
     var assets = new Set(urls);
     var origins = new Set(data.kitOrigins || []);
-    // Consume complete tags (including quoted attributes) so a custom
-    // element such as <template-panel> cannot hide the next live script.
     var tags = /<!--[\s\S]*?-->|<(\/?)([a-z][^\s/>]*)(?=[\s/>])((?:"[^"]*"|'[^']*'|[^'">])*)>/gi;
-    var m, depth = 0, foreign = 0;
+    var m, depth = 0, ns = "html", stack = [];
     while ((m = tags.exec(html))) {
       if (!m[2]) continue;
       var kind = m[2].toLowerCase(), attrs = m[3];
-      if (kind === "template") {
-        depth = m[1] ? Math.max(0, depth - 1) : depth + 1;
+      if (m[1]) {
+        if (stack.length && stack[stack.length - 1].kind === kind) ns = stack.pop().ns;
+        else if (kind === "template" && ns === "html" && depth) depth--;
         continue;
       }
-      if (kind === "svg" || kind === "math") {
-        if (m[1]) foreign = Math.max(0, foreign - 1);
-        else if (!/\/\s*$/.test(attrs)) foreign += 1;
+      var child = childNamespace(ns, kind, attrs);
+      // A nested SVG also needs a frame so its end cannot close the outer one.
+      if (child !== ns || kind === "svg" || kind === "math") {
+        if (!/\/\s*$/.test(attrs)) {
+          stack.push({ kind: kind, ns: ns });
+          ns = child;
+        }
         continue;
       }
-      if (m[1]) continue;
-      // Tags written as text cannot open or close a template. Inside SVG
-      // and MathML these elements hold markup, and <title/> closes itself.
-      if (!foreign && /^(script|noscript|style|textarea|title|iframe|xmp|noembed|noframes)$/.test(kind)) {
+      if (ns === "html" && kind === "template") { depth++; continue; }
+      if (ns === "html" && /^(script|noscript|style|textarea|title|iframe|xmp|noembed|noframes)$/.test(kind)) {
         var end = new RegExp("</" + kind + "(?=[\\s/>])[^>]*>", "ig");
         end.lastIndex = tags.lastIndex;
         var close = end.exec(html);
@@ -553,15 +573,15 @@
         }
       }
       if (depth || !/^(script|link|base)$/.test(kind)) continue;
-      var marked = /\sdata-pk-offline-required(?:\s|=|$)/i.test(attrs);
-      if (kind === "link" && !marked && !/\srel\s*=\s*["']?stylesheet\b/i.test(attrs)) continue;
-      // What the element loads: a script its src (an SVG script's href is
-      // not listed by the tab either), a stylesheet and <base> their href.
-      var src = (kind === "script"
-        ? /\ssrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"']+))/i
-        : /\shref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"']+))/i).exec(attrs);
+      var attr = tagAttributes(attrs);
+      var marked = "data-pk-offline-required" in attr;
+      if (kind === "link" && !marked && !/^stylesheet$/i.test(attr.rel)) continue;
+      var src;
+      if (ns === "svg" && kind === "script") src = "href" in attr ? attr.href : attr["xlink:href"];
+      else if (ns === "html") src = kind === "script" ? attr.src : attr.href;
+      else continue;
       if (!src) continue;
-      var url = new URL((src[1] || src[2] || src[3] || "").replace(/&amp;/gi, "&"), page);
+      var url = new URL(src.replace(/&amp;/gi, "&"), page);
       if (kind === "base") { page = url.href; continue; }
       if (!/^https?:$/.test(url.protocol)) continue;
       if (marked || url.origin === origin() || origins.has(url.origin) ||

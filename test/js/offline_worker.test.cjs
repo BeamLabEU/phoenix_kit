@@ -621,9 +621,6 @@ test("a checked optional script can be refreshed until a page requires it", asyn
   assert.deepEqual(sent, [false, false, false], "the cache marker stays on the device");
 });
 
-// 3.13.0 review of a5e77d42b: inside SVG a self-closed <title/> was read as
-// the start of text that ran to the next </title>, hiding a changed script;
-// an SVG <script href> (which the tab does not list) was required.
 test("a self-closed SVG title hides no changed script after it", async () => {
   const w = boot();
   let v = "1";
@@ -635,15 +632,46 @@ test("a self-closed SVG title hides no changed script after it", async () => {
   assert.equal((await w.message(shell([ORIGIN + "/build-1.js"])))[0].reason, "reload");
 });
 
-test("an SVG script (href) and a script's href are not compared; its src is", async () => {
+test("an HTML script uses src and ignores an unrelated href", async () => {
   const w = boot();
   let v = "1";
-  w.net.handler = (url) => url === media
-    ? htmlPage('<script src="/build-' + v + '.js" href="/stray.js"></script><svg><script href="/icon.js"></script></svg>')
-    : new Response("x");
-  assert.equal((await w.message(shell([ORIGIN + "/build-1.js"])))[0].reason, null);
+  w.net.handler = url => url === media
+    ? htmlPage('<script href="/ignore.js" src="/build-' + v + '.js"></script><script href="/unused.js"></script>')
+    : new Response("app");
+  const save = () => w.message(shell([ORIGIN + "/build-1.js"]));
+  assert.equal((await save())[0].kept, 2);
   v = "2";
-  assert.equal((await w.message(shell([ORIGIN + "/build-1.js"])))[0].reason, "reload");
+  assert.equal((await save())[0].reason, "reload");
+});
+
+for (const attr of ["href", "xlink:href"]) {
+  test("a changed SVG script " + attr + " needs a reload, even without a file extension", async () => {
+    const w = boot();
+    let v = "1";
+    w.net.handler = url => url === media
+      ? htmlPage('<svg><script ' + attr + '="/icon-' + v + '"></script></svg>')
+      : new Response("icon");
+    const save = () => w.message(shell([ORIGIN + "/icon-1"]));
+    assert.equal((await save())[0].kept, 2);
+    v = "2";
+    assert.equal((await save())[0].reason, "reload");
+    w.net.online = false;
+    assert.match(await (await w.dispatch(media, "navigate")).response.text(), /icon-1/);
+  });
+}
+
+test("HTML inside SVG foreignObject uses HTML script and textarea rules, nested SVG uses href", async () => {
+  const w = boot();
+  const urls = ["/html.js", "/nested.js", "/outer.js"];
+  w.net.handler = url => url === media ? htmlPage(
+    '<svg><foreignObject><textarea><script src="/fake.js"></script></textarea>' +
+    '<script href="/ignore.js" src="/html.js"></script>' +
+    '<svg><script xlink:href="/fallback.js" href="/nested.js"/></svg>' +
+    '</foreignObject><svg><title>inner</title></svg><script href="/outer.js"/></svg>'
+  ) : new Response("script");
+  const save = list => w.message(shell(list.map(src => ORIGIN + src)));
+  assert.equal((await save(urls))[0].kept, 4);
+  for (const skip of urls) assert.equal((await save(urls.filter(u => u !== skip)))[0].reason, "reload", skip);
 });
 
 test("changed library names also require reloading inline or undigested install facts", async () => {

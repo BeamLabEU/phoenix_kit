@@ -291,11 +291,14 @@ one in place. Do not register another worker at `/`.
   including inline facts and an undigested `phoenix_kit_modules.js`.
   The check skips comments, text inside `<noscript>` and `<textarea>`,
   and the contents of templates, including nested templates. Scripts
-  in custom elements such as `<template-panel>` still count. Inside
-  `<svg>` and `<math>` a `<title>`, `<style>` or `<script>` holds markup
-  (and `<title/>` closes itself), so it hides nothing after it. A script
-  is compared by its `src`, a stylesheet and `<base>` by their `href`. A mismatch
-  returns `reason: "reload"`. Media asks the user to reload and retry.
+  in custom elements such as `<template-panel>` still count. HTML
+  scripts use `src`. Inline SVG scripts use `href` or, when absent,
+  `xlink:href`. Both the tab and the worker read these attributes directly
+  so extensionless script URLs work too. A self-closing SVG title leaves
+  the next script visible. Inside `<foreignObject>` the check resumes
+  HTML rules until it encounters another SVG. Stylesheets and `<base>`
+  use `href`. A mismatch returns `reason: "reload"`. Media asks the user
+  to reload and retry.
   Hosts should version their script and stylesheet URLs when
   their contents or imports change. The worker cannot identify arbitrary
   changes behind unchanged URLs.

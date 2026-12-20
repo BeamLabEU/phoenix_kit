@@ -12536,11 +12536,20 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
           if ((all || u.origin === here.origin) && list.indexOf(href) === -1) list.push(href);
         } catch (_) {}
       }
+      // SVG scripts run too. Resource Timing alone misses extensionless
+      // URLs and cannot tell which script the host marked as required.
       var sel = marked
-        ? "script[src][data-pk-offline-required], link[href][data-pk-offline-required]"
-        : 'script[src], link[rel="stylesheet"][href]';
+        ? "script[data-pk-offline-required], link[href][data-pk-offline-required]"
+        : 'script, link[rel="stylesheet"][href]';
       Array.prototype.forEach.call(doc.querySelectorAll(sel), function (n) {
-        add(n.getAttribute("src") || n.getAttribute("href"));
+        var src;
+        if (n.namespaceURI === "http://www.w3.org/2000/svg") {
+          src = n.getAttribute("href");
+          if (src === null) src = n.getAttribute("xlink:href");
+        } else {
+          src = n.getAttribute(n.tagName === "LINK" ? "href" : "src");
+        }
+        if (src) add(src);
       });
       var perf = win.performance;
       if (!marked && perf && typeof perf.getEntriesByType === "function") {
