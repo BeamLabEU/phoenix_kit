@@ -1,5 +1,90 @@
 # PhoenixKit 3.13.0 release review — Codex
 
+## Verification of `d644acf89` on 2026-12-20
+
+**Hold 3.13.0 for two offline readiness bugs.** All three original reproductions from
+[the previous review](#verification-of-4b3ca8124-on-2026-12-20) now pass.
+I also verified the new CORS warning. Further Chromium tests showed
+that a folder marked ready can still lose its controls when disconnected.
+This review covers `838458610..d405d0b97` and supersedes the earlier verdicts.
+
+### BUG - HIGH — A failed download can break another folder that was ready
+
+1. I downloaded folder A with the admin bundle on a second origin.
+   The bundle returned 200 with CORS. Media marked A complete.
+2. In another tab for the same person, I opened folder B. During its
+   download the asset server returned 404 without CORS for that same
+   admin script. B correctly showed the CORS warning and stayed incomplete.
+3. I closed the second tab, disconnected Chromium and reloaded A.
+   A still had `complete: true`, but the admin bundle and offline controls
+   failed to load. Clicking page two left page one open.
+
+The [worker writes the opaque response](../../../priv/static/assets/phoenix_kit_offline_sw.js#L404)
+over the verified script in the [same per-person cache](../../../priv/static/assets/phoenix_kit_offline_sw.js#L426)
+before it counts unverified files. With CORS on the same 404, the worker
+could check the status, B stayed incomplete and A still opened page two.
+Both downloads succeeded when the server returned 200.
+
+Keep unverified responses out of the active cache. Stage new page and
+script entries until the required files pass, so a failed refresh also
+leaves the previous working set intact. Test the first folder after
+the second download fails.
+
+### BUG - HIGH — Media can miss scripts needed to start offline
+
+The [public bundle](../../../priv/static/assets/phoenix_kit.js#L635)
+gets its URL from `document.currentScript`. That value was null during
+ES module execution. [The download list](../../../priv/static/assets/phoenix_kit.js#L12540)
+then relied on script tags and their origins. I reproduced three cases
+with the kit's [own admin loader](../../../priv/static/assets/phoenix_kit.js#L7102).
+
+| Browser setup | Result |
+|---|---|
+| A same-origin `<script type="module" src="/app.js">` ran `import "/phoenix_kit.js"` in the browser. All requests succeeded online. | The worker cached `app.js` and missed its import. The folder was ready but the public bundle never ran offline. |
+| A module tag loaded `phoenix_kit.js` on its own CORS-enabled origin. Its initial load succeeded and the worker's request returned 503. | Media treated it as optional and reported success. With a classic script tag, the same failure correctly prevented success. |
+| Only `phoenix_kit_modules.js` came from a separate CORS-enabled origin. The worker's request returned 503. | Media reported success. Offline, the public bundle ran but lacked [the file names](../../../priv/static/assets/phoenix_kit.js#L694) needed to start the admin bundle. |
+
+In every failing case page two was unreachable offline. Both separate-origin
+controls worked with 200 responses. The first case uses a native browser
+import. A build that inlines the kit into one classic script avoids that case.
+
+Have the installer and host identify the required scripts explicitly,
+including the install facts and any separately loaded kit module.
+If the worker cannot account for them, keep the folder incomplete.
+A 503 for a separate analytics script correctly left page two usable.
+
+### Confirmed fixes
+
+- **Account switching.** I held a host navigation from A until a later
+  page identified B, then repeated with `anon`. The [worker](../../../priv/static/assets/phoenix_kit_offline_sw.js#L105)
+  kept B or nobody respectively. Both A's kit and host pages were refused
+  offline before and after I stopped the worker and saw Chromium restart it.
+- **Images.** The [file route](../../../lib/phoenix_kit_web/controllers/file_controller.ex#L72)
+  returned 409 with `private, no-store` during pending and failed edits.
+  The controller tests also cover missing sizes and ordinary viewer
+  requests. Chromium rejected both 409s and the previous server's two
+  marked SVG responses. In each case a retry fetched the restored bytes
+  at the same version.
+- **Scripts and translations.** A separate classic public script now
+  counts as required. Media refused a required admin script served without
+  CORS for both 200 and 404 responses. The warning passed the nine
+  translation checks. A successful CORS response let the page work offline.
+  The [changelog](../../../CHANGELOG.md#added) explains the new requirement.
+
+### Independent checks at `d405d0b97`
+
+- `mix precommit` passed, including all 1,679 JavaScript tests.
+- `mix prerelease` passed all seven release checks and removed the tarball.
+  ExDoc still warns about filtered references.
+- All 504 tests in the 26 Elixir test files changed since `d1605ad4d`
+  passed with PostgreSQL, `--seed 608469 --max-cases 6`. The database
+  role lacks `CREATEROLE`. The full 19,606-test run is [Claude's result](CLAUDE_REVIEW.md).
+- Headless Chromium 159 ran the generated worker and shipped scripts on
+  localhost with synthetic accounts and pages. I replayed real controller
+  responses from a separate database test. I did not run a full host app.
+- The public script measures 549,332 bytes, 3,628 bytes below the new
+  540 KiB limit. Only this review document changed.
+
 ## Verification of `4b3ca8124` on 2026-12-20
 
 **Hold 3.13.0.** The four Chromium cases from the previous review now
