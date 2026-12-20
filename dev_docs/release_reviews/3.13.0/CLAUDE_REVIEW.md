@@ -703,7 +703,5 @@ Readiness checks for the release:
 | CHANGELOG against `v3.12.0..HEAD` | Every change is covered. Added: the media viewer staying in Annotate on next/previous (`2c294acaa`). The two "Lib upgrades" commits change only `mix.lock`, which does not ship. |
 | Gettext | `extract --check-up-to-date` was red only for line references. Re-extracted and merged: 0 new, 0 removed, 0 reworded. No fuzzy entries, and nothing untranslated in de, es, et, fr, it, pl, ru, uk or zh. |
 | `mix precommit` | passed, 1,715 JS tests |
-
 | Full suite on a scratch database | 102 doctests, 19,606 tests, 0 failures, 34 skipped, 1 excluded (`:requires_createrole`); database dropped |
-
-`mix prerelease` follows below.
+| `mix prerelease` | 7/7 release checks passed. `deps.audit`: no vulnerabilities. `hex.audit`: no retired or advisory packages. Docs built with `guides/offline-media.md`, which is also in the package. ExDoc still warns 96 times about references to filtered modules. Tarball cleaned. |
