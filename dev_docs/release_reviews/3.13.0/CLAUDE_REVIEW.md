@@ -465,3 +465,64 @@ ready. Tests: the worker's reply, and Media's message.
 | Size of `phoenix_kit.js` | 549,332 bytes; the budget in `admin_split.test.cjs` raised from 536 to 540 KiB |
 
 Not run: `mix prerelease`, and no real browser.
+
+## Fourth follow-up on 2026-12-20: Codex's third browser verification
+
+Codex checked `d644acf89` ([its section](CODEX_REVIEW.md), `30600c5e8`): the three cases of
+the last round pass, and two more fail. Both were traced in the code and rebuilt in the
+worker and page harnesses; every new test fails on `d405d0b97`. Both are fixed in
+`820f91ed9`.
+
+### BUG - HIGH — A failed download broke another folder that was ready (fixed)
+
+Confirmed: `keepShell` wrote each file into `pk-shell:<person>` as it came and counted the
+failures afterwards, so folder B's keep, given a 404 without CORS for the admin bundle,
+wrote that opaque answer over the copy folder A's keep had verified, and A, still
+`complete`, opened offline without its controls. A keep is now all or nothing: the page
+and every file are fetched first, and the shell is written only when the page and every
+required file came, each checked. A failed keep writes nothing, so it leaves the previous
+working set (page and scripts) as it was. An optional file is written with a successful
+keep, and one that cannot be checked only where nothing is kept under its address yet.
+The worker's reply now counts `kept` as what was written (0 for a failed keep). Tests: A
+kept, then B's keep with an opaque 404 and C's with the CDN down, then a cold worker offline
+answers A's admin bundle and A's page; an unchecked optional file never replaces a checked
+one.
+
+### BUG - HIGH — Scripts a module loaded were missing from folders marked ready (fixed)
+
+Confirmed in all three of Codex's setups: `currentScript` is null while a module runs, so
+`kitScript` was empty when `phoenix_kit.js` came from a `<script type="module">` or an
+`import`; a native import has no tag, so `pageFiles()` never saw it; and
+`phoenix_kit_modules.js` (the install facts) on an origin of its own was optional.
+`keepPage` now:
+
+- finds the kit's script from the stack of an error made while the bundle evaluates when
+  there is no `currentScript` (the lib base resolution, which also reads `currentScript`,
+  is left as it was);
+- adds what the page loaded with no tag, read from Resource Timing (scripts and styles by
+  extension; `fetch`, XHR and beacons are not the page's files), under the same rule as
+  tags: required on the page's origin, optional elsewhere;
+- requires the kit's own files by name on any origin (`phoenix_kit.js`,
+  `phoenix_kit_modules.js`, `phoenix_kit_admin.js`, digested or not);
+- requires any tag the host marks `data-pk-offline-required` (Codex's suggestion that the
+  host can say so; a host script of another origin the page cannot start without).
+
+Tests: `kitScript` when the bundle runs as a module, from the stack (the page harness gains
+a `module: true` load), and as a tag; a module's imports kept and counted on the page's
+origin, another origin's optional, a fetch and a picture left out; the kit's files by name
+on other origins and a marked tag required, an unrelated origin optional.
+
+Not covered: a host module graph that imports a file the page never loaded before the
+download (a lazy import not yet made) is not known to Resource Timing. The kit's own lazy
+files are in `extra`.
+
+### Verification of the fourth follow-up
+
+| Check | Result |
+|---|---|
+| The new tests against `d405d0b97` | worker 4 (the two changed counts, the failed keep, the optional file), `keepPage` 3 fail |
+| `mix precommit` (compile with warnings as errors, unused dependencies, test compile, format, credo `--strict`, dialyzer, 1,684 JS tests) | passed |
+| Size of `phoenix_kit.js` | 550,778 bytes, inside the 540 KiB budget (2,182 bytes left) |
+
+No Elixir code changed in this round, so the Elixir suite was not run again (its last run,
+on `d644acf89`: 19,606 tests, 0 failures). Not run: `mix prerelease`, and no real browser.
