@@ -405,3 +405,63 @@ are never sent and go with the next logout, so devices should sync first. The gu
 
 Not run: `mix prerelease`, and no real browser; Codex's Chromium cases were rebuilt in the
 worker, downloader and page harnesses.
+
+## Third follow-up on 2026-12-20: Codex's second browser verification
+
+Codex checked `4b3ca8124` ([its section](CODEX_REVIEW.md), `838458610`): the four cases of
+the last round pass, and three more fail. Each was traced in the code and rebuilt in the
+worker, downloader or page harness, or in PostgreSQL; every new test fails on `54a6d052b`.
+All are fixed in `d644acf89`.
+
+### BUG - HIGH — A late response restored the previous account (fixed)
+
+Confirmed: `noteUser` took the person from whichever answer came last, and `setUser` wrote
+`pk-sw-state` in completion order, so a slow page A asked for in one tab, answered after B
+(or a sign-out) in another, made A the person again, in memory and on disk. Every request
+whose answer may name the person (a navigation, the page fetch of a shell keep, the
+first-keep read) is now stamped when it starts (`asked()`, strictly increasing), and an
+answer changes the person only if its request started after the one the current person came
+from. The stamp is kept in `pk-sw-state` with the person, and the state is written in turn,
+always the latest, so two writes cannot land the older one last. Tests: A's late answer after
+B, and after `anon`, in memory and in a restarted worker reading `pk-sw-state`, with A's kit
+and host pages refused offline; a late answer naming the same person still counts.
+
+### BUG - HIGH — An edit placeholder counted as a downloaded photo (fixed)
+
+Confirmed: `show/2` answered the gray placeholder (200) while an edit rendered or after it
+failed, before any version check, and a stand-in (another size, or the placeholder) for a
+size not made yet; the downloader stored any 200 under the manifest's version and skipped it
+from then on. A download (`pk_download=1`) is now answered `409` in all three cases, and an
+ordinary request still gets the placeholder. The downloader also refuses any answer carrying
+`x-variant-status` (the route marks every stand-in with it), for an older server or a
+redirect. Tests: the route (edit rendering and failed, both sizes; a size not made yet,
+versioned and not; the size itself still `200`), the downloader (each of `editing`,
+`edit-failed`, `pending` not stored, and the next run fetches the photo at the same version).
+
+### BUG - HIGH — The public bundle was optional on its own origin (fixed), and opaque copies
+
+Confirmed: `shellUrls` counted only the page's origin and the origins of `extra`, so
+`phoenix_kit.js` on an origin of its own was optional. The bundle now records the script it
+ran from (`PhoenixKitInternals.kitScript`, captured while it evaluates: `phoenix_kit.js`, or
+the host bundle that imports it), and `keepPage` counts it, and the page's files of its
+origin, wherever it lives. A host's analytics stay optional. Test: the kit script on its own
+origin is counted, an unrelated origin is not.
+
+The limitation Codex confirmed is closed too: a required script kept from an origin with no
+CORS headers (opaque, possibly a 404) is reported `unverified` by the worker, and Media says
+the folder is not ready and why ("this site's scripts come from another address that does not
+let them be checked (CORS headers)", in the nine catalogues). This reverses the judgement
+call of the last round: such a host now has to send CORS headers for offline Media to be
+ready. Tests: the worker's reply, and Media's message.
+
+### Verification of the third follow-up
+
+| Check | Result |
+|---|---|
+| Full suite with the fixes (scratch database, `--max-cases 8`) | 102 doctests, 19,606 tests, 0 failures, 34 skipped, 1 excluded (`:requires_createrole`) |
+| The new tests against `54a6d052b` | worker 3 (both late-answer cases, the opaque reply), downloader 3, `keepPage` 1, Media dialog 1 fail; in PostgreSQL both stand-in route tests fail |
+| `mix precommit` (compile with warnings as errors, unused dependencies, test compile, format, credo `--strict`, dialyzer, 1,679 JS tests) | passed |
+| The nine translated catalogues | the new message translated in each, placeholders kept |
+| Size of `phoenix_kit.js` | 549,332 bytes; the budget in `admin_split.test.cjs` raised from 536 to 540 KiB |
+
+Not run: `mix prerelease`, and no real browser.
