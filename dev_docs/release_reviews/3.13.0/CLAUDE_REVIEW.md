@@ -526,3 +526,68 @@ files are in `extra`.
 
 No Elixir code changed in this round, so the Elixir suite was not run again (its last run,
 on `d644acf89`: 19,606 tests, 0 failures). Not run: `mix prerelease`, and no real browser.
+
+## Fifth follow-up on 2026-12-20: Codex's fixes in `cbac041e3`
+
+Codex reviewed `820f91ed9` (its section, `adc0a210e`), found three problems, and fixed them
+itself in `cbac041e3` (`221e4b482` records its browser checks). I re-read the change and
+re-ran its tests. All three fixes hold. One of them refuses some unchanged pages, which I
+fixed, and I put back one behaviour the rewrite dropped, in `8461c6789`.
+
+### What I checked in `cbac041e3`
+
+| Codex's claim | Checked | Result |
+|---|---|---|
+| A failed write (body cut, `Vary: *`, pointer write) leaves the previous copy active | Read `publish/2`: the shell alternates between `pk-shell:<person>` and `pk-shell:<person>:1`, and only the pointer in `pk-sw-state` makes one active. The first save points at the empty slot before writing, so a half-written first copy is never active after a restart. Every reader (`fromShell`, `loadIndex`) goes through `activeShell/1`. | Holds |
+| The sign-out wipe still removes everything | The kit's `caches` source deletes every cache named `pk-…`, so it also removes the second slot and the pointers in `pk-sw-state`. A save still running then writes into a cache that has already been deleted, as before. | Holds |
+| A tab from an older deployment is refused with `reason: "reload"` | `pageMatches/4` and `factsMatch/2` | Holds, but see below |
+| Optional files no longer delay readiness | The reply goes out before `keepOptional/2`, which is bounded by `NETWORK_WAIT_MS` (6 s) through an `AbortController` | Holds |
+| 8 of 9 new tests fail on the previous code | Ran them against `1ae3a8db4`'s bundles | 8 fail (the three write faults, deployment, install facts, slow optional, `keepPage` request ids, dialog). This matches the claim. |
+| Translations of the reload message | Nine locales filled, `en` empty like the rest of that catalogue, none fuzzy. `media_browser_offline_translations_test.exs` passes. | Holds |
+
+### BUG - MEDIUM — The deployment check refused unchanged pages with `<noscript>` or `<template>` tags (fixed)
+
+`pageMatches/4` scans the fresh HTML with a regex and requires each same-origin script or
+stylesheet it finds to be in the tab's list. The tab builds that list from its document,
+which never holds the content of `<noscript>` as elements while scripts run, and never holds
+`<template>` content in the document. So a host page with
+`<noscript><link rel="stylesheet" href="/nojs.css"></noscript>`, or a script inside a
+`<template>`, got `reason: "reload"` on every download. Reloading cannot help, so the
+folder could never be downloaded. A probe on `cbac041e3` confirmed it. The kit's own markup
+has neither (its one `<noscript>`, in the Markdown editor, holds no tag), so only host
+layouts are affected. The scanner now skips `<noscript>…</noscript>` and
+`<template>…</template>` the way it skips comments. Tests: an unchanged page with each is kept,
+and a changed script next to it is still refused. Both fail on `cbac041e3`. Not handled:
+a `<template>` nested in a `<template>` is skipped only up to the first `</template>`.
+
+### IMPROVEMENT - MEDIUM — An unchecked optional copy could never be replaced (fixed)
+
+`keepOptional/2` returned without fetching when anything was already kept under the
+address. Codex meant to stop an opaque answer from replacing a checked copy, but the rule
+also stopped a checked answer from replacing an opaque one (perhaps an error page). That
+copy then stayed until sign-out. The previous code rewrote a checked optional file on every
+save. Now a checked answer replaces what is kept, and an opaque one is kept only where
+nothing is kept yet. My earlier test ("an optional file that cannot be checked never
+replaces one that could") still passes. The new reverse test fails on `cbac041e3`. The
+guide is updated.
+
+### Left as they are
+
+- Every save copies the active slot whole, and the old slot stays until the next save, so
+  the shell takes the space of two copies. Codex's guide and changelog say so. Shell
+  entries are a handful of pages and scripts; photo packs are separate.
+- A `link` whose `rel` lists `stylesheet` after another token, or an SVG `<script href>`,
+  is read differently by the tab and the worker. I found neither in the kit's markup.
+
+### Verification of the fifth follow-up
+
+| Check | Result |
+|---|---|
+| The three new tests against `cbac041e3`'s worker | 3 fail |
+| `mix precommit` (compile with warnings as errors, unused dependencies, test compile, format, credo `--strict`, dialyzer, 1,695 JS tests) | passed |
+| `media_browser_offline_translations_test.exs` | 2 tests, 0 failures |
+
+Only the worker, its tests and the guide changed, so the Elixir suite was not run again. Its
+last full run was on `d644acf89`; since then Elixir has changed only by Codex's data attribute and
+translations, which the gate compiles. Not run: `mix prerelease` (Codex ran it on
+`cbac041e3`) and no real browser on my side.
