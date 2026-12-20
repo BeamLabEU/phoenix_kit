@@ -1,5 +1,96 @@
 # PhoenixKit 3.13.0 release review — Codex
 
+## Verification of `4b3ca8124` on 2026-12-20
+
+**Hold 3.13.0.** The four Chromium cases from the previous review now
+pass. I found three more ways the current code can fail, including an
+account switch in two tabs that exposes the previous person's saved pages.
+This section covers `7ab80c0a6..54a6d052b` and supersedes the earlier verdicts.
+
+### BUG - HIGH — A late response can restore the previous account
+
+With the kit at `/kit`, A kept stamped pages at `/kit/board` and
+`/host/board`. A second tab started a slow host navigation as A. I held
+its response until the first tab had switched to B and received B's
+stamped `/kit/home`. When the old response finished, `pk-sw-state`
+contained A again. I closed the slow tab and disconnected the browser.
+Fresh tabs opened **both of A's pages with HTTP 200**. The unstamped
+page stayed unavailable. This happened in all three runs.
+
+The [navigation handler](../../../priv/static/assets/phoenix_kit_offline_sw.js#L233)
+calls [`noteUser`](../../../priv/static/assets/phoenix_kit_offline_sw.js#L106)
+in response order. An earlier request can overwrite a later identity for
+the whole browser. Guard identity updates across navigations, shell saves
+and Etcher's first save. Discard older observations once a newer request
+has established the account, including when persisting the state. Test
+both B and `anon` with A's response arriving last.
+
+### BUG - HIGH — An edit placeholder counts as a downloaded photo
+
+I took a versioned `large` entry from a real folder manifest, then set the
+photo's edit state to `pending` and separately to `failed`. For both
+`pk_download=1` requests, [the controller](../../../lib/phoenix_kit_web/controllers/file_controller.ex#L72)
+returned a gray SVG with HTTP 200, `no-store` and `x-variant-status` of
+`editing` or `edit-failed`. That branch runs before the version check.
+
+I replayed each response in Chromium. Media reported **Ready**, set
+`complete: true` and stored the SVG with the photo's version. After I
+restored the photo at that version, retrying fetched zero files. The
+[downloader](../../../priv/static/assets/phoenix_kit.js#L12680) accepts the
+200 and [skips matching versions](../../../priv/static/assets/phoenix_kit.js#L12736)
+on the next run.
+
+For offline requests, refuse placeholders and [pending substitutes](../../../lib/phoenix_kit_web/controllers/file_controller.ex#L256)
+before serving or redirecting. Keep the ordinary viewer's placeholder.
+Also reject `editing`, `edit-failed` and `pending` responses in the
+downloader. Test that a retry fetches the real image at the same version.
+
+### BUG - HIGH — The public bundle can still be counted as optional
+
+I served `phoenix_kit.js` from a second origin with CORS enabled and set
+`PHOENIX_KIT_LIB_BASE` to the page's origin. The public script loaded
+online, then its download for offline use returned 503. Media reported
+**Ready** with five cached entries. Offline, the admin bundle raised
+`phoenix_kit_admin.js must load after phoenix_kit.js` and page two would
+not open. With a 200 response all six entries were present and page two
+opened.
+
+[`shellUrls`](../../../priv/static/assets/phoenix_kit.js#L12537) treats
+everything outside the page and viewer library origins as optional.
+Require the [script that loaded the kit](../../../priv/static/assets/phoenix_kit.js#L635)
+even when the host serves it separately. Keep unrelated analytics optional.
+
+**Documented limitation confirmed.** Without CORS, the [opaque fallback](../../../priv/static/assets/phoenix_kit_offline_sw.js#L368)
+also counted a 404 for the admin bundle as success. The page reopened
+without controls. The same 404 with CORS correctly left the pack incomplete.
+A required script needs a verifiable response or an explicit warning that
+offline readiness could not be verified.
+
+### What passed
+
+| Change | Independent result |
+|---|---|
+| Host pages | With sequential requests, A reopened its stamped host page. After switching to B, both host pages and A's kit page were refused offline. An uncached 6.25-second navigation finished online. |
+| Version redirects | PostgreSQL tests passed for current and stale versions, including a private file. Chromium sent `pk_download=1` without the old header. A 409 and a same-origin redirect to version B both left A uncached. A separate storage origin received one GET and its version A bytes were saved. |
+| External assets | Hosting the admin bundle and viewer libraries together on another origin worked with and without CORS when every script was available. |
+| Pagination | Chromium opened page 200 offline. A 201-page listing returned the limit error and created no pack. The translation checks passed in all nine translated locales. |
+| Concurrent drawing saves | The [offline write](../../../lib/modules/storage/offline_folders.ex#L392) passes the checked rows to the viewer. The [interleaving test](../../../test/integration/storage/offline_folders_test.exs#L320) preserved the online addition and applied the offline edit. Concurrent changes to the same shape still use the last save. |
+| Release notes | The [changelog](../../../CHANGELOG.md#added) now warns 3.12 users to sync before upgrading and describes the page limit, CORS and drawing conflicts. Account isolation and readiness still need the qualifications above. |
+
+### Independent checks at `54a6d052b`
+
+- `mix precommit` passed, including all 1,672 JavaScript tests.
+  `mix prerelease` passed all seven release checks and removed the tarball.
+  ExDoc still warns about filtered references.
+- With PostgreSQL, 476 tests passed across the 25 Elixir test files changed
+  since `d1605ad4d` (`--seed 608469 --max-cases 6`). All eight tests in
+  `ListPaginationTest` also passed separately. I did not repeat the full
+  suite or establish the cause of the session pagination failure in [Claude's run](CLAUDE_REVIEW.md).
+- Headless Chromium 159 ran the generated worker and shipped scripts
+  against temporary localhost fixtures with synthetic accounts. The edit
+  responses came from a separate PostgreSQL-backed controller test.
+  I did not run a full host application. Only this review document changed.
+
 ## Verification of `7b31f3448` on 2026-12-20
 
 **Hold 3.13.0.** I reviewed the fix and [Claude's follow-up](CLAUDE_REVIEW.md)
