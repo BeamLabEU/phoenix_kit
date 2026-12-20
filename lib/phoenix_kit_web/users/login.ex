@@ -10,6 +10,7 @@ defmodule PhoenixKitWeb.Users.Login do
 
   alias PhoenixKit.Admin.Presence
   alias PhoenixKit.Settings
+  alias PhoenixKit.SignInMethod
   alias PhoenixKit.Users.OAuthAvailability
   alias PhoenixKit.Users.Passkeys
   alias PhoenixKit.Users.RateLimiter
@@ -76,6 +77,7 @@ defmodule PhoenixKitWeb.Users.Login do
             allow_registration: allow_registration,
             magic_link_enabled: magic_link_enabled,
             oauth_providers: OAuthAvailability.configured_providers_cached(),
+            sign_in_methods: SignInMethod.for_socket(:login, socket),
             qr_login_enabled: qr_login_enabled,
             passkey_enabled: passkey_enabled,
             remember_me_available: Auth.remember_me_enabled?(),

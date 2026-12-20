@@ -10,6 +10,7 @@ defmodule PhoenixKitWeb.Users.Registration do
 
   alias PhoenixKit.Admin.Presence
   alias PhoenixKit.Settings
+  alias PhoenixKit.SignInMethod
   alias PhoenixKit.Users.Auth
   alias PhoenixKit.Users.Auth.User
   alias PhoenixKit.Users.EmailDomain
@@ -111,6 +112,7 @@ defmodule PhoenixKitWeb.Users.Registration do
         # error and the "Did you mean" hint wait until then (`email_field/1`).
         |> assign(email_left: false, email_errors: [])
         |> assign(oauth_providers: OAuthAvailability.configured_providers_cached())
+        |> assign(sign_in_methods: SignInMethod.for_socket(:register, socket))
         |> assign(project_title: project_title)
         |> assign(canonical_url: seo.canonical_url)
         |> assign(hreflang_links: seo.hreflang_links)

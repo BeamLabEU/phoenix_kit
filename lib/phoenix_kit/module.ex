@@ -1191,6 +1191,55 @@ defmodule PhoenixKit.Module do
   """
   @callback profile_settings_tabs() :: [map()]
 
+  @doc """
+  Sign-in methods this module adds to the log-in and registration pages, as buttons after the
+  built-in ones (passkey, magic link, QR code, OAuth providers).
+
+  Each is a map described in `PhoenixKit.SignInMethod` (`:id`, `:label`, `:icon`, `:path`,
+  `:pages`, `:visible`, `:priority`). The button is a plain link to `:path`, a controller of the
+  module's own, which starts the flow and ends it as the OAuth callback does. The methods are
+  offered only while the module is enabled. Each entry may also be a keyword list.
+
+  The route exists whether or not the module is enabled, so the controller must itself:
+
+    * check `enabled?/0` (a page that is already open keeps its buttons until it is reloaded);
+    * treat `return_to` as untrusted: pass it in the params (`"return_to"`) to
+      `PhoenixKitWeb.Users.Auth.log_in_user/4`, which resolves it safely, and never redirect to it
+      directly;
+    * respect the `allow_registration` setting if the flow creates accounts.
+
+  `:visible` and the host it is given decide only what is shown, never who gets in (the host
+  comes from the request's Host header on the first render and from the URL the client sends on
+  the connected mount; in both cases the client supplies it). On these pages `scope` is the
+  anonymous scope: a signed-in visitor is redirected before the methods are resolved.
+  `enabled?/0`, `sign_in_methods/0`, the label function and `:visible` run synchronously on the
+  public page, twice per visit (the first render and the connected mount), so keep them cheap:
+  no network, no slow I/O.
+
+  ## Example
+
+      def sign_in_methods do
+        [
+          %{
+            id: :smart_id,
+            # `use Gettext, backend: MyModule.Gettext` in this module; called once
+            # when the page resolves its methods, after the request's locale is set
+            label: fn -> gettext("Smart-ID") end,
+            icon: "hero-identification",
+            path: "/users/smart-id/start",
+            pages: [:login, :register]
+          }
+        ]
+      end
+
+  A module that must also compile against an older core, which has no such callback,
+  defines `sign_in_methods/0` without `@impl`.
+
+  Modules with no sign-in method skip this callback; there is no default, so that the
+  registry asks only the modules that define it.
+  """
+  @callback sign_in_methods() :: [map() | keyword()]
+
   @optional_callbacks [
     get_config: 0,
     permission_metadata: 0,
@@ -1228,7 +1277,8 @@ defmodule PhoenixKit.Module do
     api_tools: 0,
     api_problems: 0,
     header_widgets: 0,
-    profile_settings_tabs: 0
+    profile_settings_tabs: 0,
+    sign_in_methods: 0
   ]
 
   defmacro __using__(_opts) do
