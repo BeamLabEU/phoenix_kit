@@ -296,11 +296,12 @@ one in place. Do not register another worker at `/`.
   `xlink:href`. Both the tab and the worker read these attributes directly
   so extensionless script URLs work too. A self-closing SVG title leaves
   the next script visible. Inside `<foreignObject>` the check resumes
-  HTML rules until it encounters another SVG. An HTML element written
-  directly inside SVG or MathML (a `<div>`, a `<p>`, the list in the HTML
-  standard's rules for foreign content) ends it, as in the browser. Stylesheets and `<base>`
-  use `href`. A mismatch returns `reason: "reload"`. Media asks the user
-  to reload and retry.
+  HTML rules until it encounters another SVG. Certain HTML tags, such
+  as `<div>` and `<p>`, end SVG or MathML content when written directly
+  inside it. The check treats markup inside a CDATA section as text,
+  so a `<div>` in an SVG style comment cannot hide the next script.
+  Stylesheets and `<base>` use `href`. A mismatch returns `reason: "reload"`.
+  Media asks the user to reload and retry.
   Hosts should version their script and stylesheet URLs when
   their contents or imports change. The worker cannot identify arbitrary
   changes behind unchanged URLs.

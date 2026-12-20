@@ -685,6 +685,35 @@ test("a <font> without color, face or size stays inside SVG", async () => {
   assert.equal((await w.message(shell([])))[0].reason, null, "an SVG script's src is not what it loads");
 });
 
+for (const [kind, text] of [
+  ["style", "/* <div> */"],
+  ["script", 'const example = \'<script href="/unused.js">\';']
+]) {
+  test("CDATA in SVG " + kind + " neither adds a script nor hides a changed one", async () => {
+    const w = boot();
+    let version = 1;
+    w.net.handler = url => url === media
+      ? htmlPage(`<svg><${kind}><![CDATA[${text}]]></${kind}><script href="/icon-${version}.js"></script></svg>`)
+      : new Response("icon");
+    const save = () => w.message(shell([ORIGIN + "/icon-1.js"]));
+    assert.equal((await save())[0].kept, 2);
+    version = 2;
+    assert.equal((await save())[0].reason, "reload");
+    w.net.online = false;
+    assert.match(await (await w.dispatch(media, "navigate")).response.text(), /icon-1\.js/);
+  });
+}
+
+test("CDATA inside foreignObject follows its enclosing element", async () => {
+  const w = boot();
+  w.net.handler = url => url === media ? htmlPage(
+    '<svg><foreignObject><p><![CDATA[ignore><script src="/real.js"></script>]]></p>' +
+    '<![CDATA[<script src="/fake.js"></script>]]></foreignObject></svg>'
+  ) : new Response("app");
+  assert.equal((await w.message(shell([ORIGIN + "/real.js"])))[0].kept, 2);
+  assert.equal((await w.message(shell([])))[0].reason, "reload");
+});
+
 test("HTML inside SVG foreignObject uses HTML script and textarea rules, nested SVG uses href", async () => {
   const w = boot();
   const urls = ["/html.js", "/nested.js", "/outer.js"];

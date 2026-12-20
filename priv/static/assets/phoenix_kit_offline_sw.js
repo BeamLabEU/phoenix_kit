@@ -542,15 +542,27 @@
   // "rules for parsing tokens in foreign content"; font only with color,
   // face or size).
   var BREAKOUT = /^(b|big|blockquote|body|br|center|code|dd|div|dl|dt|em|embed|h[1-6]|head|hr|i|img|li|listing|menu|meta|nobr|ol|p|pre|ruby|s|small|span|strong|strike|sub|sup|table|tt|u|ul|var)$/;
+  var VOID_HTML = /^(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)$/;
 
   // Compare the open tab's asset list with the page we are about to
   // publish. Ignore comments, nested templates and raw text.
   function pageMatches(html, page, urls, data) {
     var assets = new Set(urls);
     var origins = new Set(data.kitOrigins || []);
-    var tags = /<!--[\s\S]*?-->|<(\/?)([a-z][^\s/>]*)(?=[\s/>])((?:"[^"]*"|'[^']*'|[^'">])*)>/gi;
+    var tags = /<!--[\s\S]*?-->|<!\[CDATA\[|<(\/?)([a-z][^\s/>]*)(?=[\s/>])((?:"[^"]*"|'[^']*'|[^'">])*)>/gi;
     var m, depth = 0, ns = "html", stack = [];
     while ((m = tags.exec(html))) {
+      // CDATA depends on the enclosing element, not the namespace of
+      // the next tag. A foreignObject can contain CDATA directly, but
+      // inside an HTML child the declaration ends at the first ">".
+      if (m[0] === "<![CDATA[") {
+        var foreign = stack.length && (ns !== "html" || !stack[stack.length - 1].htmlDepth);
+        var delimiter = foreign ? "]]>" : ">";
+        var endText = html.indexOf(delimiter, tags.lastIndex);
+        if (endText === -1) break;
+        tags.lastIndex = endText + delimiter.length;
+        continue;
+      }
       if (!m[2]) continue;
       var kind = m[2].toLowerCase(), attrs = m[3];
       // An HTML element inside SVG or MathML (outside an integration point)
@@ -561,16 +573,18 @@
         while (ns !== "html" && stack.length) ns = stack.pop().ns;
         if (m[1]) continue;
       }
+      var frame = stack[stack.length - 1];
       if (m[1]) {
-        if (stack.length && stack[stack.length - 1].kind === kind) ns = stack.pop().ns;
+        if (frame && frame.kind === kind) ns = stack.pop().ns;
         else if (kind === "template" && ns === "html" && depth) depth--;
+        else if (ns === "html" && frame && frame.htmlDepth && !VOID_HTML.test(kind)) frame.htmlDepth--;
         continue;
       }
       var child = childNamespace(ns, kind, attrs);
       // A nested SVG also needs a frame so its end cannot close the outer one.
       if (child !== ns || kind === "svg" || kind === "math") {
         if (!/\/\s*$/.test(attrs)) {
-          stack.push({ kind: kind, ns: ns });
+          stack.push({ kind: kind, ns: ns, htmlDepth: 0 });
           ns = child;
         }
         continue;
@@ -584,6 +598,8 @@
           if (!depth && kind === "script" && !factsMatch(html.slice(tags.lastIndex, close.index), data.files)) return false;
           tags.lastIndex = end.lastIndex;
         }
+      } else if (ns === "html" && frame && !VOID_HTML.test(kind)) {
+        frame.htmlDepth++;
       }
       if (depth || !/^(script|link|base)$/.test(kind)) continue;
       var attr = tagAttributes(attrs);
