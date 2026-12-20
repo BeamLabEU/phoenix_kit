@@ -107,7 +107,7 @@ defmodule PhoenixKit.API.OAuth.Tokens do
   @doc """
   Issues a token of `kind` for `grant` and returns it once: `{:ok, token, row}`.
 
-  Options: `:expires_at` (default: an access token lives `Config.oauth_access_ttl_seconds/0`, a
+  Options: `:expires_at` (default: an access token lives `PhoenixKit.API.Config.oauth_access_ttl_seconds/0`, a
   refresh token as long as the grant; a given time is cut to the grant's end too, so no token
   outlives its grant), `:family` (the rotation
   chain; a new one by default) and `:parent_uuid` (the refresh token this one replaced).

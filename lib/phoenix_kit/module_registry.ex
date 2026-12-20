@@ -980,7 +980,7 @@ defmodule PhoenixKit.ModuleRegistry do
 
   @doc """
   The kinds of job run (`PhoenixKit.Jobs.Kind`) the enabled modules declare
-  with `PhoenixKit.Module.job_kinds/0`. A kind that is not a loaded module is
+  with `c:PhoenixKit.Module.job_kinds/0`. A kind that is not a loaded module is
   left out, with one warning.
   """
   @spec all_job_kinds() :: [module()]

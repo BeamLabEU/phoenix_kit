@@ -1167,7 +1167,7 @@ defmodule PhoenixKit.Utils.TimeZone do
   A stored zone a page can use.
 
   The value itself when it is an identifier or a legacy offset, and `"0"`
-  (UTC) for blank or anything else. `Date.site_time_zone/0`, `for_viewer/1`
+  (UTC) for blank or anything else. `PhoenixKit.Utils.Date.site_time_zone/0`, `for_viewer/1`
   and the settings forms share this, so an unusable value stays UTC on the
   `<select>` too: a select whose value matches no option submits its first
   option, and the next save would replace the site zone with that.

@@ -15,7 +15,7 @@ defmodule PhoenixKit.Jobs do
   ## Declaring a kind
 
   A module implements `PhoenixKit.Jobs.Kind` for each kind of run it has and lists
-  them in `PhoenixKit.Module.job_kinds/0`.
+  them in `c:PhoenixKit.Module.job_kinds/0`.
 
   ## Starting a run
 

@@ -1,7 +1,7 @@
 defmodule PhoenixKit.Jobs.Kind do
   @moduledoc ~S"""
   A kind of job run: what a piece of long background work *is* and how one batch
-  of it is done. A module declares its kinds with `PhoenixKit.Module.job_kinds/0`
+  of it is done. A module declares its kinds with `c:PhoenixKit.Module.job_kinds/0`
   (a host can list extra ones under `config :phoenix_kit, job_kinds: [...]`).
 
   ```elixir

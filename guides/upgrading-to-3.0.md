@@ -162,10 +162,10 @@ comment, and `--install-root-theme` adds it for a site that wants its public pag
   `api_public_cart_rows_global_hour` (the rows stay in `phoenix_kit_settings`; the first save of Settings -> API writes the
   new `api_public_token_rate_per_min`, `api_public_new_rows_per_ip_hour` and `api_public_new_rows_global_hour`), a public
   tool that names its caller token `cart_token` must now declare `client_token:`, the four shop error codes now come only
-  from the module that declares them (`api_problems/0`), and `PhoenixKit.API.RateLimit.check_cart_rows/1` is
-  `check_new_rows/1`.
+  from the module that declares them (`api_problems/0`), and `check_cart_rows/1` is now
+  `PhoenixKit.API.RateLimit.check_new_rows/1`.
 - **Email provider callbacks** `get_active_template_by_name/1`, `render_template/2,3`, `track_usage/1` and
-  `get_source_module/1`, and `PhoenixKit.Mailer.track_usage_after_delivery/2`. A custom provider drops them.
+  `get_source_module/1`, and `track_usage_after_delivery/2` in `PhoenixKit.Mailer`. A custom provider drops them.
 
 ## Renamed and removed since 1.7
 

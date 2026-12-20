@@ -18,8 +18,8 @@ defmodule PhoenixKit.ConsoleAgent do
 
   ## Check-ins
 
-  `PhoenixKit.ConsoleAgent.CheckIn` runs them; `PhoenixKit.ConsoleAgent.CheckInWorker`
-  schedules them, one job per active link, and the watchdog cron re-inserts a lost one.
+  `PhoenixKit.ConsoleAgent.CheckIn` runs each check-in. The Oban worker schedules one
+  job per active link, and the watchdog cron replaces lost jobs.
 
   A link is never deleted by the agent itself. A console that revokes the link pauses it;
   an admin forgets it (`forget/2`).

@@ -874,7 +874,7 @@ See [CONTRIBUTING.md](https://github.com/BeamLabEU/phoenix_kit/blob/main/CONTRIB
 
 ## License
 
-MIT License - see [CHANGELOG.md](CHANGELOG.md) for version history.
+MIT License - see [CHANGELOG.md](https://github.com/BeamLabEU/phoenix_kit/blob/main/CHANGELOG.md) for version history.
 
 ---
 
