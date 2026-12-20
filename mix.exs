@@ -1,7 +1,7 @@
 defmodule PhoenixKit.MixProject do
   use Mix.Project
 
-  @version "3.12.0"
+  @version "3.13.0"
   @description "A foundation for building Elixir Phoenix apps — SaaS, social networks, ERP systems, marketplaces, and more"
   @source_url "https://github.com/BeamLabEU/phoenix_kit"
 
@@ -27,7 +27,8 @@ defmodule PhoenixKit.MixProject do
       # loader, which leaves `test_helper.exs` looking up modules that
       # were compiled but not loaded.
       test_load_filters: [~r/_test\.exs$/],
-      test_ignore_filters: [~r{^test/support/}],
+      # Component analysis reads these .ex fixtures as source text.
+      test_ignore_filters: [~r{^test/support/}, ~r{^test/fixtures/component_assigns/.*\.ex$}],
       test_coverage: [tool: ExCoveralls],
 
       # Aliases for development

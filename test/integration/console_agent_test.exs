@@ -628,6 +628,76 @@ defmodule PhoenixKit.Integration.ConsoleAgentTest do
                })
     end
 
+    test "a failed heartbeat and pause/resume keep a hold until an acknowledgment", %{
+      state: state,
+      user: user
+    } do
+      link = linked!(state, user)
+      {:ok, link} = Items.set_enabled(link, "core.failed_jobs", true)
+      reply_next(state, 409, %{"status" => "quarantined"})
+      assert {:error, :quarantined} = CheckIn.run(link)
+
+      reply_next(state, 503, "unavailable")
+      assert {:error, {:http_status, 503}} = CheckIn.run(link)
+      held = ConsoleAgent.get_link(link.uuid)
+      assert held.last_error == "http 503"
+      assert held.last_reply_status == "quarantined"
+
+      assert {:ok, paused} = ConsoleAgent.pause(held)
+      assert {:ok, resumed} = ConsoleAgent.resume(paused)
+      assert {:error, :held} = Live.ensure_connected(resumed)
+      assert {:ok, accepted} = CheckIn.run(resumed)
+      refute Map.has_key?(List.last(requests(state)).body, "items")
+      assert accepted.last_reply_status == "ok"
+      assert Map.has_key?(CheckIn.body(accepted)["items"], "core.failed_jobs")
+    end
+
+    test "a hold also stops the live socket on another node", %{state: state, user: user} do
+      link = linked!(state, user)
+      {:ok, fence} = Live.take_lease(link.uuid, "other")
+      reply_next(state, 409, %{"status" => "forked"})
+      assert {:error, :forked} = CheckIn.run(link)
+
+      assert {:error, :gone} = CheckIn.record_failure(link, "late failure")
+      assert is_nil(Live.available_link(link.uuid))
+      assert :lost = Live.renew_lease(link.uuid, "other", fence)
+      assert :lost = Live.bump_fence(link.uuid, "other", fence)
+      Live.release_lease(link.uuid, "other", fence)
+      assert :taken = Live.take_lease(link.uuid, "new")
+    end
+
+    test "an old confirmation cannot reactivate a paused link", %{state: state, user: user} do
+      {:ok, _, url} = ConsoleAgent.start_linking(@console, user, site_url: "https://site.example")
+      params = URI.decode_query(URI.parse(url).query)
+      {:ok, pending} = ConsoleAgent.complete_linking(params["state"], "the-code", user)
+      Agent.update(state, &Map.put(&1, :site_key, pending.public_key))
+      {:ok, link} = ConsoleAgent.confirm_linking(pending)
+      {:ok, _} = ConsoleAgent.pause(link)
+      assert {:error, :gone} = ConsoleAgent.confirm_linking(pending)
+      assert ConsoleAgent.get_link(link.uuid).status == "paused"
+      assert length(requests(state)) == 2
+    end
+
+    test "a forgotten link returns an error to an open settings page", %{state: state, user: user} do
+      link = linked!(state, user)
+      :ok = ConsoleAgent.forget(link)
+      assert {:error, :gone} = Items.set_enabled(link, "core.failed_jobs", true)
+      assert {:error, :gone} = ConsoleAgent.pause(link)
+    end
+
+    test "a stale pause or resume cannot undo a revocation", %{state: state, user: user} do
+      link = linked!(state, user)
+      {:ok, paused} = ConsoleAgent.pause(link)
+      {:ok, active} = ConsoleAgent.resume(paused)
+      reply_next(state, 410, %{"status" => "revoked"})
+      assert {:error, :revoked} = CheckIn.run(active)
+      assert {:error, _} = ConsoleAgent.pause(active)
+      assert {:error, _} = ConsoleAgent.resume(paused)
+
+      assert %Link{status: "paused", last_reply_status: "revoked"} =
+               ConsoleAgent.get_link(link.uuid)
+    end
+
     test "a link the console revoked can't be resumed here", %{state: state, user: user} do
       link = linked!(state, user)
       reply_next(state, 410, %{"status" => "revoked", "link_id" => "link-1"})

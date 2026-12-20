@@ -108,9 +108,9 @@ address the browser used. Behind a reverse proxy that terminates TLS, PhoenixKit
 works it out from what the proxy forwards
 (`PhoenixKitWeb.Plugs.EnsureOAuthScheme`):
 
-- **Scheme**: `X-Forwarded-Proto`.
-- **Host**: the `Host` header, or `X-Forwarded-Host` when the proxy replaces
-  `Host` with the upstream's name (Apache without `ProxyPreserveHost`).
+- For the scheme, PhoenixKit reads `X-Forwarded-Proto`.
+- For the host, a valid `X-Forwarded-Host` from a trusted proxy takes precedence
+  over `Host`, even when the proxy preserves `Host`.
 
 Both forwarded headers are believed only from a trusted proxy: by default any
 loopback or private peer, or the peers listed in
@@ -118,12 +118,18 @@ loopback or private peer, or the peers listed in
 application needs no `Plug.RewriteOn` for this, and PhoenixKit does not use
 Ueberauth's `trust_forwarded_headers`.
 
-**Nginx:**
+**Nginx**
+
+When nginx terminates TLS, configure it to accept only your public hostnames.
+[nginx forwards request headers by default](https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_pass_request_headers),
+so setting `Host` alone leaves a client-supplied `X-Forwarded-Host` in place.
+Overwrite both forwarded headers in the location that proxies to Phoenix.
 
 ```nginx
 location / {
     proxy_pass http://localhost:4000;
     proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Host $host;
     proxy_set_header X-Forwarded-Proto $scheme;  # Required for OAuth
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
 }

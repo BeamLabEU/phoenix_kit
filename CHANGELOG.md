@@ -1,6 +1,20 @@
-## Unreleased
+## 3.13.0 - 2026-12-20
+
+Run `mix phoenix_kit.update` for V240 (Console links and the Oban watchdog)
+and V241 (relationships between organizations). If your app pins Ueberauth or
+its strategies directly, check the minimum versions below. Anyone partway
+through OAuth sign-in during deployment will need to start again.
 
 ### Added
+
+- **PhoenixKit Console.** Under Settings → Console, an administrator with
+  `settings.security` can link the site to a console and monitor it alongside
+  other sites. Signed check-ins start after confirmation and include the
+  site name, URL and PhoenixKit version. The administrator chooses which
+  additional items to share, such as migration status, job queues and user
+  counts. Modules can declare items and on-demand reports with
+  `console_items/0`. The live view uses an outbound WebSocket. See
+  `PhoenixKit.ConsoleAgent` and `PhoenixKit.ConsoleAgent.Items`.
 
 - **Relationships between organizations.** A relationship type can now join two
   organizations instead of a person and an organization: "Client of" on one side and
@@ -20,12 +34,15 @@
 - **MCP switch on Settings → API.** A third switch decides whether the private and the
   public API are also served over MCP (`/mcp/admin`, `/mcp/public`). It is on after the
   upgrade, so existing MCP clients keep working, and it opens nothing by itself. With it
-  off the MCP endpoints answer 404, OAuth sign-in is off, and the public guide and
+  off the MCP endpoints answer 404, MCP OAuth sign-in is off, and the public guide and
   `/llms.txt` describe REST only; REST is not affected. The setting is
   `api_mcp_enabled`; code asks `PhoenixKit.API.Config.endpoint_enabled?/2`.
 
 ### Changed
 
+- **Settings and modules from the command line.** Use `PhoenixKit.CLI` in
+  release scripts and RPC calls. The deprecated `PhoenixKit.Console` still
+  delegates to it. The Mix task names stay the same.
 - **Sign-in with Google, GitHub and Facebook runs on Ueberauth 0.12.** The requirements are
   now `ueberauth ~> 0.12`, `ueberauth_google ~> 0.14`, `ueberauth_github ~> 0.9` and
   `ueberauth_facebook ~> 0.11` (they were `~> 0.10`, `~> 0.12`, `~> 0.8`, `~> 0.10`, so a
@@ -40,7 +57,9 @@
     ignored, where Ueberauth 0.11 believed any client), else the `Host` header. A host
     application needs neither `Plug.RewriteOn` nor Ueberauth's deprecated
     `trust_forwarded_headers` for sign-in to work behind a proxy that replaces `Host`
-    (Apache without `ProxyPreserveHost`).
+    (Apache without `ProxyPreserveHost`). If nginx terminates TLS, add
+    `proxy_set_header X-Forwarded-Host $host;` alongside the `Host` directive
+    so nginx overwrites any forwarded host supplied by the client.
   - **`config :phoenix_kit, oauth_base_url:` now decides the whole callback address**:
     scheme, host and port, ahead of every header. Before, its host never applied and a
     proxy's `X-Forwarded-Proto` overrode it altogether. A host that set it should check
@@ -73,6 +92,11 @@
 
 ### Fixed
 
+- **Console sharing stays suspended** after a fork or quarantine, including
+  across failed check-ins, local pauses and live connections on other nodes.
+  Sharing resumes after the console acknowledges a check-in. An old settings
+  page can no longer resume a revoked link or crash when another administrator
+  forgets the link.
 - **Modules page** follows a module switched on or off in another session. The admin
   hook consumed the message before the page's own handler, so the page kept the old
   state until a reload.
@@ -91,6 +115,11 @@
   unverified Google address still opens a new, unconfirmed account (with the confirmation
   mail), is still refused for an existing one, and `oauth_require_verified_email` keeps
   its meaning.
+
+### i18n
+
+- The nine translation catalogues include the new Console, organization
+  relationship, Modules and API settings messages.
 
 ## 3.12.0 - 2026-12-12
 

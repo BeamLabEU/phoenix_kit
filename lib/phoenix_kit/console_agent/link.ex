@@ -48,6 +48,14 @@ defmodule PhoenixKit.ConsoleAgent.Link do
     timestamps(type: :utc_datetime)
   end
 
+  @doc "Console verdicts that suspend sharing until an acknowledged check-in."
+  def held_statuses, do: ~w(forked quarantined)
+
+  # A local event (pause or failed request) cannot lift a console hold.
+  def local_status(%__MODULE__{last_reply_status: status}, fallback) do
+    if status in held_statuses(), do: status, else: fallback
+  end
+
   @doc "The statuses a link can have."
   @spec statuses() :: [String.t()]
   def statuses, do: @statuses

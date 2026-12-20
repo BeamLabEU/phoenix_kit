@@ -8,7 +8,7 @@ defmodule PhoenixKit.ConsoleAgent.Live do
     * **wake**: the console posts a signed `POST /phoenix_kit/console/wake` when a member
       opens this site's page (`PhoenixKitWeb.ConsoleWakeController`);
     * **fallback**: a check-in reply carries `go_live` (the console could not wake us);
-    * **always connected**: a link setting, honoured at every check-in and by the watchdog.
+    * **always connected**: a link setting, honoured at each acknowledged check-in.
 
   All three call `ensure_connected/2`, which is idempotent: one client process per link on
   this node (`LiveClient` under a `DynamicSupervisor`, never in an Oban job), and one socket
@@ -30,6 +30,7 @@ defmodule PhoenixKit.ConsoleAgent.Live do
   # Both started by `PhoenixKit.Supervisor`.
   @registry PhoenixKit.ConsoleAgent.LiveRegistry
   @supervisor PhoenixKit.ConsoleAgent.LiveSupervisor
+  @held_statuses Link.held_statuses()
   @lease_seconds 20
   @max_stream_ttl 300
 
@@ -47,7 +48,7 @@ defmodule PhoenixKit.ConsoleAgent.Live do
 
   # Held apart by the console (a copy, or back from a restore): no live view until its owner
   # decides.
-  def ensure_connected(%Link{last_reply_status: held}, _ttl) when held in ~w(forked quarantined),
+  def ensure_connected(%Link{last_reply_status: held}, _ttl) when held in @held_statuses,
     do: {:error, :held}
 
   def ensure_connected(%Link{status: "active", uuid: uuid} = link, stream_ttl) do
@@ -131,6 +132,18 @@ defmodule PhoenixKit.ConsoleAgent.Live do
     end
   end
 
+  # Disconnect only reaches this node. Use the same database condition for
+  # every lease change and for data collected on a socket on another node.
+  defp available(uuid) do
+    from(l in Link,
+      where: l.uuid == ^uuid and l.status == "active",
+      where: is_nil(l.last_reply_status) or l.last_reply_status not in @held_statuses
+    )
+  end
+
+  @doc false
+  def available_link(uuid), do: ConsoleAgent.repo().one(available(uuid))
+
   @doc """
   Takes (or renews) the live lease of a link for `owner`. Returns `{:ok, fence}` with the
   fencing token of this holding, or `:taken` while another holder's lease runs.
@@ -142,8 +155,7 @@ defmodule PhoenixKit.ConsoleAgent.Live do
 
     {count, rows} =
       ConsoleAgent.repo().update_all(
-        from(l in Link,
-          where: l.uuid == ^link_uuid and l.status == "active",
+        from(l in available(link_uuid),
           where: is_nil(l.live_lease_until) or l.live_lease_until < ^now,
           select: l.live_fence
         ),
@@ -161,8 +173,7 @@ defmodule PhoenixKit.ConsoleAgent.Live do
 
     {count, _} =
       ConsoleAgent.repo().update_all(
-        from(l in Link,
-          where: l.uuid == ^link_uuid and l.status == "active",
+        from(l in available(link_uuid),
           where: l.live_owner == ^owner and l.live_fence == ^fence
         ),
         set: [live_lease_until: until]
@@ -181,8 +192,7 @@ defmodule PhoenixKit.ConsoleAgent.Live do
 
     {count, rows} =
       ConsoleAgent.repo().update_all(
-        from(l in Link,
-          where: l.uuid == ^link_uuid and l.status == "active",
+        from(l in available(link_uuid),
           where: l.live_owner == ^owner and l.live_fence == ^fence,
           select: l.live_fence
         ),

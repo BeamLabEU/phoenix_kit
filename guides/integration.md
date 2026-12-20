@@ -346,7 +346,9 @@ only the proxy and the app.
 
 The same peers are believed for `X-Forwarded-Proto` (the scheme of URLs such as
 the API `base_url` and the OAuth callback) and for `X-Forwarded-Host` (the host
-of the OAuth callback, when the proxy replaces `Host`).
+of the OAuth callback). A trusted proxy's `X-Forwarded-Host` takes precedence
+over `Host`. Overwrite both forwarded headers at the proxy so client-supplied
+values cannot determine the callback URL. See the [nginx example](oauth-and-magic-link-setup.md#reverse-proxy-configuration).
 
 - **Not set (default, unchanged).** Any loopback or private peer is treated as a
   proxy. The first request that relies on this logs one warning per VM.

@@ -71,6 +71,8 @@ defmodule PhoenixKit.ConsoleAgent.Items do
   @max_answer_bytes 200 * 1024
 
   @type item :: %{
+          optional(:query) => {module(), atom()},
+          optional(:renderer) => String.t() | nil,
           key: String.t(),
           kind: atom(),
           title: String.t(),
@@ -78,7 +80,8 @@ defmodule PhoenixKit.ConsoleAgent.Items do
           every: atom(),
           sensitivity: :ops | :business,
           personal_data: boolean(),
-          collect: {module(), atom()},
+          collect: {module(), atom()} | nil,
+          timeout: pos_integer(),
           unit: String.t() | nil,
           measure: atom() | nil,
           source: String.t()
@@ -238,7 +241,10 @@ defmodule PhoenixKit.ConsoleAgent.Items do
     repo.transaction(fn ->
       import Ecto.Query
 
-      link = repo.one!(from(l in Link, where: l.uuid == ^uuid, lock: "FOR UPDATE"))
+      link =
+        repo.one(from(l in Link, where: l.uuid == ^uuid, lock: "FOR UPDATE")) ||
+          repo.rollback(:gone)
+
       settings = fun.(link.settings || %{})
 
       case link |> Ecto.Changeset.change(settings: settings) |> repo.update() do

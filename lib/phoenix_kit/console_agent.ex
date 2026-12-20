@@ -243,11 +243,7 @@ defmodule PhoenixKit.ConsoleAgent do
              private_key: private
            ),
          {:ok, fields} <- exchange_fields(reply) do
-      link
-      |> Ecto.Changeset.change(
-        Map.merge(fields, %{status: "awaiting_confirmation", state_hash: nil})
-      )
-      |> repo().update()
+      transition(link, [status: "awaiting_confirmation"] ++ Map.to_list(fields))
     end
   end
 
@@ -295,11 +291,14 @@ defmodule PhoenixKit.ConsoleAgent do
   def confirm_linking(link, opts \\ [])
 
   def confirm_linking(%Link{status: "awaiting_confirmation"} = link, opts) do
-    {:ok, link} =
-      link
-      |> Ecto.Changeset.change(status: "active", next_due_at: now())
-      |> repo().update()
+    with {:ok, active} <- transition(link, status: "active", next_due_at: now()) do
+      first_check_in(active, opts)
+    end
+  end
 
+  def confirm_linking(%Link{}, _opts), do: {:error, :not_awaiting_confirmation}
+
+  defp first_check_in(link, opts) do
     case CheckIn.run(link, opts) do
       {:ok, link} ->
         CheckInWorker.schedule(link)
@@ -316,18 +315,33 @@ defmodule PhoenixKit.ConsoleAgent do
     end
   end
 
-  def confirm_linking(%Link{}, _opts), do: {:error, :not_awaiting_confirmation}
+  # An open settings page or a slow exchange may have fallen behind a
+  # deletion, another admin's action, or a verdict from the console.
+  @doc false
+  def transition(link, changes) do
+    query =
+      from(l in Link,
+        where: l.uuid == ^link.uuid and l.status == ^link.status,
+        where: coalesce(l.last_reply_status, "") == ^(link.last_reply_status || ""),
+        select: l
+      )
+
+    case repo().update_all(query, set: Keyword.put(changes, :updated_at, now())) do
+      {1, [updated]} -> {:ok, updated}
+      {0, _} -> {:error, :gone}
+    end
+  end
 
   @doc "Stops check-ins without forgetting anything (`resume/1` starts them again)."
   @spec pause(Link.t(), String.t()) :: {:ok, Link.t()} | {:error, term()}
   def pause(link, reason \\ "paused_by_admin")
 
   def pause(%Link{status: "active"} = link, reason) do
-    Live.disconnect(link.uuid)
-
-    link
-    |> Ecto.Changeset.change(status: "paused", last_reply_status: reason)
-    |> repo().update()
+    with {:ok, paused} <-
+           transition(link, status: "paused", last_reply_status: Link.local_status(link, reason)) do
+      Live.disconnect(link.uuid)
+      {:ok, paused}
+    end
   end
 
   # Only a link that checks in can be paused; an enrolling one is another admin's linking.
@@ -338,10 +352,7 @@ defmodule PhoenixKit.ConsoleAgent do
   def resume(%Link{status: "paused", last_reply_status: "revoked"}), do: {:error, :revoked}
 
   def resume(%Link{status: "paused"} = link) do
-    with {:ok, link} <-
-           link
-           |> Ecto.Changeset.change(status: "active", next_due_at: now(), failures: 0)
-           |> repo().update() do
+    with {:ok, link} <- transition(link, status: "active", next_due_at: now(), failures: 0) do
       CheckInWorker.schedule(link)
       {:ok, link}
     end

@@ -115,7 +115,7 @@ defmodule PhoenixKit.ConsoleAgent.LiveClient do
 
   # A new connection for a reconnect: a new fence and a fresh signature.
   defp fresh_conn(state) do
-    with %Link{status: "active"} = link <- ConsoleAgent.get_link(state.link_uuid),
+    with %Link{} = link <- Live.available_link(state.link_uuid),
          {:ok, fence} <- Live.bump_fence(state.link_uuid, state.owner, state.fence),
          {:ok, private} <- private_key(link),
          {:ok, public} <- Crypto.decode(link.public_key) do
@@ -205,7 +205,7 @@ defmodule PhoenixKit.ConsoleAgent.LiveClient do
     schedule_tick()
 
     with :ok <- Live.renew_lease(state.link_uuid, state.owner, state.fence),
-         %Link{status: "active"} = link <- ConsoleAgent.get_link(state.link_uuid),
+         %Link{} = link <- Live.available_link(state.link_uuid),
          state = %{state | always?: Live.always_connected?(link)} |> unstick(),
          false <- done?(state) do
       state |> maybe_collect() |> maybe_ping()
@@ -337,10 +337,10 @@ defmodule PhoenixKit.ConsoleAgent.LiveClient do
       spawn_monitor(fn ->
         result =
           try do
-            with %Link{status: "active"} = link <- ConsoleAgent.get_link(uuid),
+            with %Link{} = link <- Live.available_link(uuid),
                  {:ok, _} = answer <- Items.answer(link, key, params),
                  # Still shared once it ran: switched off meanwhile, the answer stays here.
-                 %Link{status: "active"} = now <- ConsoleAgent.get_link(uuid),
+                 %Link{} = now <- Live.available_link(uuid),
                  true <- key in Items.enabled_keys(now) do
               answer
             else
@@ -402,9 +402,9 @@ defmodule PhoenixKit.ConsoleAgent.LiveClient do
   # Collected, then filtered again by what is switched on now: an item switched off (or a
   # link paused) while its collector ran is not sent.
   defp collect(uuid) do
-    with %Link{status: "active"} = link <- ConsoleAgent.get_link(uuid),
+    with %Link{} = link <- Live.available_link(uuid),
          values = Live.values(link),
-         %Link{status: "active"} = now <- ConsoleAgent.get_link(uuid) do
+         %Link{} = now <- Live.available_link(uuid) do
       Map.take(values, Items.enabled_keys(now))
     else
       _ -> %{}

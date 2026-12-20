@@ -30654,17 +30654,17 @@ msgstr "%{name}, für beide Organisationen gleich"
 #: lib/phoenix_kit_web/live/settings/console.ex:287
 #, elixir-autogen, elixir-format
 msgid "A check-in is running right now. Try again in a moment."
-msgstr ""
+msgstr "Eine Statusmeldung läuft gerade. Versuchen Sie es gleich noch einmal."
 
 #: lib/phoenix_kit_web/live/settings/console.ex:388
 #, elixir-autogen, elixir-format
 msgid "A console shows this site next to your other PhoenixKit sites. When linked, this site sends only a heartbeat: that it is up, its address and its PhoenixKit version. Anything more you switch on here, item by item."
-msgstr ""
+msgstr "Eine Konsole zeigt diese Website zusammen mit Ihren anderen PhoenixKit-Websites. Nach der Verknüpfung meldet die Website nur ihre Erreichbarkeit, Adresse und PhoenixKit-Version. Weitere Daten geben Sie hier einzeln frei."
 
 #: lib/phoenix_kit_web/live/settings/console.ex:416
 #, elixir-autogen, elixir-format
 msgid "A linking request to %{console} is open. Connect again to start over."
-msgstr ""
+msgstr "Eine Anfrage zur Verknüpfung mit %{console} ist offen. Verbinden Sie sich erneut, um von vorn zu beginnen."
 
 #: lib/phoenix_kit_web/live/users/relationship_type_form.ex:230
 #, elixir-autogen, elixir-format
@@ -30689,12 +30689,12 @@ msgstr "Hinzugefügt"
 #: lib/phoenix_kit_web/live/settings/console.ex:522
 #, elixir-autogen, elixir-format
 msgid "Always shared with this console: a heartbeat (that the site is up, its address, its name and its PhoenixKit version)."
-msgstr ""
+msgstr "Diese Konsole erhält immer ein Lebenszeichen mit der Adresse, dem Namen und der PhoenixKit-Version der erreichbaren Website."
 
 #: lib/phoenix_kit_web/live/settings/console.ex:567
 #, elixir-autogen, elixir-format
 msgid "Always stay connected"
-msgstr ""
+msgstr "Verbindung immer offen halten"
 
 #: lib/phoenix_kit_web/live/users/relationship_types.ex:262
 #, elixir-autogen, elixir-format
@@ -30704,7 +30704,7 @@ msgstr "Diesen Typ archivieren? Seine Verknüpfungen bleiben bestehen; neue Verk
 #: lib/phoenix_kit_web/live/settings/console.ex:346
 #, elixir-autogen, elixir-format
 msgid "Awaiting the owner"
-msgstr ""
+msgstr "Warten auf den Eigentümer"
 
 #: lib/phoenix_kit_web/live/users/relationship_types.ex:52
 #, elixir-autogen, elixir-format
@@ -30719,68 +30719,68 @@ msgstr "Beide Namen stehen vor dem Namen der anderen Organisation: „Kunde von 
 #: lib/phoenix_kit_web/live/settings/console.ex:579
 #, elixir-autogen, elixir-format
 msgid "Check in now"
-msgstr ""
+msgstr "Jetzt Status melden"
 
 #: lib/phoenix_kit_web/live/settings/console.ex:431
 #, elixir-autogen, elixir-format
 msgid "Check that this is the console and organisation you meant. The key fingerprint is shown on the console's site page too."
-msgstr ""
+msgstr "Prüfen Sie, ob Konsole und Organisation stimmen. Der Fingerabdruck des Schlüssels steht auch auf der Seite dieser Website in der Konsole."
 
 #: lib/phoenix_kit_web/live/settings/console.ex:77
 #, elixir-autogen, elixir-format
 msgid "Check the details below, then confirm the link."
-msgstr ""
+msgstr "Prüfen Sie die Angaben unten und bestätigen Sie die Verknüpfung."
 
 #: lib/phoenix_kit_web/live/settings/console.ex:142
 #, elixir-autogen, elixir-format
 msgid "Check-ins paused."
-msgstr ""
+msgstr "Statusmeldungen pausiert."
 
 #: lib/phoenix_kit_web/live/settings/console.ex:151
 #, elixir-autogen, elixir-format
 msgid "Check-ins resumed."
-msgstr ""
+msgstr "Statusmeldungen fortgesetzt."
 
 #: lib/phoenix_kit_web/live/settings/console.ex:160
 #, elixir-autogen, elixir-format
 msgid "Checked in."
-msgstr ""
+msgstr "Status gemeldet."
 
 #: lib/phoenix_kit_web/live/settings/console.ex:452
 #, elixir-autogen, elixir-format
 msgid "Confirm and link"
-msgstr ""
+msgstr "Bestätigen und verknüpfen"
 
 #: lib/phoenix_kit_web/live/settings/console.ex:425
 #, elixir-autogen, elixir-format
 msgid "Confirm the link"
-msgstr ""
+msgstr "Verknüpfung bestätigen"
 
 #: lib/phoenix_kit_web/live/settings/console.ex:378
 #, elixir-autogen, elixir-format
 msgid "Connect to a console"
-msgstr ""
+msgstr "Mit einer Konsole verbinden"
 
 #: lib/phoenix_kit_web/live/settings/console.ex:394
 #, elixir-autogen, elixir-format
 msgid "Console address"
-msgstr ""
+msgstr "Adresse der Konsole"
 
 #: lib/phoenix_kit_web/live/settings/console.ex:443
 #: lib/phoenix_kit_web/live/settings/console.ex:513
 #, elixir-autogen, elixir-format
 msgid "Console key"
-msgstr ""
+msgstr "Schlüssel der Konsole"
 
 #: lib/phoenix_kit_web/live/settings/console.ex:343
 #, elixir-autogen, elixir-format
 msgid "Copy detected"
-msgstr ""
+msgstr "Kopie erkannt"
 
 #: lib/phoenix_kit_web/live/settings/console.ex:112
 #, elixir-autogen, elixir-format
 msgid "Could not start linking."
-msgstr ""
+msgstr "Die Verknüpfung konnte nicht gestartet werden."
 
 #: lib/phoenix_kit_web/live/components/organization_links.ex:309
 #, elixir-autogen, elixir-format
@@ -30800,7 +30800,7 @@ msgstr "Jede ist Partner der anderen. Die Verknüpfung hat keine Richtung."
 #: lib/phoenix_kit_web/live/settings/console.ex:383
 #, elixir-autogen, elixir-format
 msgid "Encryption is off on this site, so the key this site signs with is stored in the database as it is: anyone with a copy of the database can act as this site towards the console. Turn encryption on first (see Integrations)."
-msgstr ""
+msgstr "Die Verschlüsselung ist auf dieser Website deaktiviert. Der Signaturschlüssel liegt im Klartext in der Datenbank. Wer eine Kopie der Datenbank hat, kann sich gegenüber der Konsole als diese Website ausgeben. Aktivieren Sie zuerst die Verschlüsselung unter Integrationen."
 
 #: lib/phoenix_kit_web/live/components/organization_links.ex:296
 #, elixir-autogen, elixir-format
@@ -30830,12 +30830,12 @@ msgstr "Beendet"
 #: lib/phoenix_kit_web/live/settings/console.ex:101
 #, elixir-autogen, elixir-format
 msgid "Enter the console's address, starting with https://."
-msgstr ""
+msgstr "Geben Sie die Adresse der Konsole beginnend mit https:// ein."
 
 #: lib/phoenix_kit_web/live/settings/console.ex:622
 #, elixir-autogen, elixir-format
 msgid "Everything here is off until you switch it on. Switching an item off tells the console to delete what it holds of it."
-msgstr ""
+msgstr "Hier ist alles ausgeschaltet, bis Sie es aktivieren. Wenn Sie einen Eintrag ausschalten, wird die Konsole aufgefordert, die dazu gespeicherten Daten zu löschen."
 
 #: lib/phoenix_kit_web/live/components/organization_links.ex:424
 #, elixir-autogen, elixir-format
@@ -30861,12 +30861,12 @@ msgstr "Zum Beispiel: Lieferant von"
 #: lib/phoenix_kit_web/live/settings/console.ex:610
 #, elixir-autogen, elixir-format
 msgid "Forget link"
-msgstr ""
+msgstr "Verknüpfung entfernen"
 
 #: lib/phoenix_kit_web/live/settings/console.ex:604
 #, elixir-autogen, elixir-format
 msgid "Forget this link?"
-msgstr ""
+msgstr "Diese Verknüpfung entfernen?"
 
 #: lib/phoenix_kit_web/live/users/relationship_types.ex:187
 #, elixir-autogen, elixir-format
@@ -30881,42 +30881,42 @@ msgstr "Wie sehen die beiden Organisationen die Beziehung?"
 #: lib/phoenix_kit_web/live/settings/console.ex:501
 #, elixir-autogen, elixir-format
 msgid "Last check-in"
-msgstr ""
+msgstr "Letzte Statusmeldung"
 
 #: lib/phoenix_kit_web/live/settings/console.ex:510
 #, elixir-autogen, elixir-format
 msgid "Last error"
-msgstr ""
+msgstr "Letzter Fehler"
 
 #: lib/phoenix_kit_web/live/settings/console.ex:503
 #, elixir-autogen, elixir-format
 msgid "Last success"
-msgstr ""
+msgstr "Letzte erfolgreiche Meldung"
 
 #: lib/phoenix_kit_web/live/settings/console.ex:41
 #, elixir-autogen, elixir-format
 msgid "Link this site to a PhoenixKit Console to see it with your other sites."
-msgstr ""
+msgstr "Verknüpfen Sie diese Website mit einer PhoenixKit-Konsole, um sie zusammen mit Ihren anderen Websites zu sehen."
 
 #: lib/phoenix_kit_web/live/settings/console.ex:499
 #, elixir-autogen, elixir-format
 msgid "Linked as"
-msgstr ""
+msgstr "Verknüpft als"
 
 #: lib/phoenix_kit_web/live/settings/console.ex:119
 #, elixir-autogen, elixir-format
 msgid "Linked. This site now checks in with the console."
-msgstr ""
+msgstr "Verknüpft. Die Website meldet jetzt ihren Status an die Konsole."
 
 #: lib/phoenix_kit_web/live/settings/console.ex:354
 #, elixir-autogen, elixir-format
 msgid "Linking"
-msgstr ""
+msgstr "Verknüpfung läuft"
 
 #: lib/phoenix_kit_web/live/settings/console.ex:128
 #, elixir-autogen, elixir-format
 msgid "Linking cancelled."
-msgstr ""
+msgstr "Verknüpfung abgebrochen."
 
 #: lib/phoenix_kit_web/live/users/relationship_type_form.ex:188
 #, elixir-autogen, elixir-format
@@ -30931,7 +30931,7 @@ msgstr "Verknüpft zwei Organisationen, für beide gleich. Gewährt keinen Zugri
 #: lib/phoenix_kit_web/live/settings/console.ex:533
 #, elixir-autogen, elixir-format
 msgid "Live view"
-msgstr ""
+msgstr "Live-Ansicht"
 
 #: lib/phoenix_kit_web/live/users/relationship_type_form.ex:171
 #, elixir-autogen, elixir-format
@@ -30946,12 +30946,12 @@ msgstr "Name auf der Seite der anderen Organisation"
 #: lib/phoenix_kit_web/live/settings/console.ex:506
 #, elixir-autogen, elixir-format
 msgid "Next check-in"
-msgstr ""
+msgstr "Nächste Statusmeldung"
 
 #: lib/phoenix_kit_web/live/settings/console.ex:189
 #, elixir-autogen, elixir-format
 msgid "No longer shared."
-msgstr ""
+msgstr "Freigabe aufgehoben."
 
 #: lib/phoenix_kit_web/live/components/organization_links.ex:456
 #, elixir-autogen, elixir-format
@@ -30966,7 +30966,7 @@ msgstr "Noch keine Beziehungen"
 #: lib/phoenix_kit_web/live/settings/console.ex:348
 #, elixir-autogen, elixir-format
 msgid "Not reaching"
-msgstr ""
+msgstr "Nicht erreichbar"
 
 #: lib/phoenix_kit_web/live/users/relationship_type_form.ex:333
 #, elixir-autogen, elixir-format
@@ -30976,7 +30976,7 @@ msgstr "Die eine ist Kunde der anderen, die ihr Lieferant ist."
 #: lib/phoenix_kit_web/live/settings/console.ex:143
 #, elixir-autogen, elixir-format
 msgid "Only a link that checks in can be paused."
-msgstr ""
+msgstr "Nur eine Verknüpfung mit laufenden Statusmeldungen lässt sich pausieren."
 
 #: lib/phoenix_kit_web/live/components/organization_links.ex:212
 #, elixir-autogen, elixir-format
@@ -30992,7 +30992,7 @@ msgstr "Nur ein Owner oder Admin kann die Beziehungen einer Organisation ändern
 #: lib/phoenix_kit_web/live/settings/console.ex:497
 #, elixir-autogen, elixir-format
 msgid "Organisation"
-msgstr ""
+msgstr "Organisation"
 
 #: lib/phoenix_kit_web/live/components/organization_links.ex:236
 #, elixir-autogen, elixir-format
@@ -31019,83 +31019,83 @@ msgstr "Beziehungen zu anderen Organisationen"
 #: lib/phoenix_kit_web/live/settings/console.ex:189
 #, elixir-autogen, elixir-format
 msgid "Shared."
-msgstr ""
+msgstr "Freigegeben."
 
 #: lib/phoenix_kit_web/live/settings/console.ex:303
 #, elixir-autogen, elixir-format
 msgid "Something went wrong talking to the console."
-msgstr ""
+msgstr "Bei der Kommunikation mit der Konsole ist ein Fehler aufgetreten."
 
 #: lib/phoenix_kit_web/live/settings/console.ex:349
 #, elixir-autogen, elixir-format
 msgid "Starting"
-msgstr ""
+msgstr "Wird gestartet"
 
 #: lib/phoenix_kit_web/live/settings/console.ex:179
 #, elixir-autogen, elixir-format
 msgid "That didn't work. Try again."
-msgstr ""
+msgstr "Das hat nicht geklappt. Versuchen Sie es erneut."
 
 #: lib/phoenix_kit_web/live/settings/console.ex:190
 #, elixir-autogen, elixir-format
 msgid "That item can't be shared."
-msgstr ""
+msgstr "Dieser Eintrag lässt sich nicht freigeben."
 
 #: lib/phoenix_kit_web/live/settings/console.ex:175
 #, elixir-autogen, elixir-format
 msgid "The connection opens only while someone is looking."
-msgstr ""
+msgstr "Die Verbindung wird nur geöffnet, wenn jemand zusieht."
 
 #: lib/phoenix_kit_web/live/settings/console.ex:301
 #, elixir-autogen, elixir-format
 msgid "The console answered with HTTP %{status}."
-msgstr ""
+msgstr "Die Konsole antwortete mit HTTP %{status}."
 
 #: lib/phoenix_kit_web/live/settings/console.ex:553
 #, elixir-autogen, elixir-format
 msgid "The console can't start live view on this site by itself: this site's address isn't https, or the console's wake-up calls don't reach it (a firewall, a private network or a password in front of it). Keeping a connection open makes live view work; it costs one idle connection."
-msgstr ""
+msgstr "Die Konsole kann die Live-Ansicht dieser Website nicht selbst starten. Die Website nutzt kein HTTPS oder die Aufweckanfragen kommen wegen einer Firewall, eines privaten Netzwerks oder eines Passwortschutzes nicht an. Eine dauerhaft offene Verbindung ermöglicht die Live-Ansicht und belegt eine Verbindung im Leerlauf."
 
 #: lib/phoenix_kit_web/live/settings/console.ex:298
 #, elixir-autogen, elixir-format
 msgid "The console could not be reached."
-msgstr ""
+msgstr "Die Konsole war nicht erreichbar."
 
 #: lib/phoenix_kit_web/live/settings/console.ex:68
 #, elixir-autogen, elixir-format
 msgid "The console did not approve the link."
-msgstr ""
+msgstr "Die Konsole hat die Verknüpfung nicht genehmigt."
 
 #: lib/phoenix_kit_web/live/settings/console.ex:293
 #: lib/phoenix_kit_web/live/settings/console.ex:296
 #, elixir-autogen, elixir-format
 msgid "The console refused: %{reason}"
-msgstr ""
+msgstr "Die Konsole hat abgelehnt (%{reason})."
 
 #: lib/phoenix_kit_web/live/settings/console.ex:285
 #, elixir-autogen, elixir-format
 msgid "The console revoked this link."
-msgstr ""
+msgstr "Die Konsole hat diese Verknüpfung widerrufen."
 
 #: lib/phoenix_kit_web/live/settings/console.ex:482
 #, elixir-autogen, elixir-format
 msgid "The console revoked this link. Its key is kept here until you forget the link."
-msgstr ""
+msgstr "Die Konsole hat diese Verknüpfung widerrufen. Der Schlüssel bleibt hier, bis Sie die Verknüpfung entfernen."
 
 #: lib/phoenix_kit_web/live/settings/console.ex:313
 #, elixir-autogen, elixir-format
 msgid "The console saw another copy of this site (a database copied to another server) check in with this link. Nothing more is sent until the console's owner decides which copy to keep."
-msgstr ""
+msgstr "Die Konsole hat über diese Verknüpfung eine Meldung von einer weiteren Kopie dieser Website erhalten. Die Datenbank wurde auf einen anderen Server kopiert. Bis der Eigentümer der Konsole entscheidet, welche Kopie bleibt, werden keine weiteren Daten gesendet."
 
 #: lib/phoenix_kit_web/live/settings/console.ex:319
 #, elixir-autogen, elixir-format
 msgid "The console saw this site come back with an older state, as after a restore from backup. The console's owner has to confirm it before it counts again."
-msgstr ""
+msgstr "Die Konsole hat einen früheren Zustand dieser Website erkannt, etwa nach einer Wiederherstellung aus einer Sicherung. Der Eigentümer der Konsole muss die Website bestätigen, damit sie wieder berücksichtigt wird."
 
 #: lib/phoenix_kit_web/live/settings/console.ex:213
 #, elixir-autogen, elixir-format
 msgid "The link changed meanwhile. Check it again."
-msgstr ""
+msgstr "Die Verknüpfung hat sich inzwischen geändert. Prüfen Sie sie erneut."
 
 #: lib/phoenix_kit_web/live/users/relationship_type_form.ex:232
 #, elixir-autogen, elixir-format
@@ -31125,7 +31125,7 @@ msgstr "Für beide gleich"
 #: lib/phoenix_kit_web/live/settings/console.ex:601
 #, elixir-autogen, elixir-format
 msgid "The site stops reporting and its key is deleted. Linking again creates a new key."
-msgstr ""
+msgstr "Die Website sendet keine Meldungen mehr und ihr Schlüssel wird gelöscht. Beim erneuten Verknüpfen entsteht ein neuer Schlüssel."
 
 #: lib/phoenix_kit_web/live/components/organization_links.ex:209
 #, elixir-autogen, elixir-format
@@ -31135,32 +31135,32 @@ msgstr "Diese beiden Organisationen haben diese Beziehung bereits."
 #: lib/phoenix_kit_web/live/settings/console.ex:152
 #, elixir-autogen, elixir-format
 msgid "This link can't be resumed."
-msgstr ""
+msgstr "Diese Verknüpfung lässt sich nicht fortsetzen."
 
 #: lib/phoenix_kit_web/live/settings/console.ex:286
 #, elixir-autogen, elixir-format
 msgid "This link isn't checking in. Resume it first."
-msgstr ""
+msgstr "Diese Verknüpfung sendet keine Statusmeldungen. Setzen Sie sie zuerst fort."
 
 #: lib/phoenix_kit_web/live/settings/console.ex:288
 #, elixir-autogen, elixir-format
 msgid "This link was changed meanwhile. Reload the page."
-msgstr ""
+msgstr "Die Verknüpfung wurde inzwischen geändert. Laden Sie die Seite neu."
 
 #: lib/phoenix_kit_web/live/settings/console.ex:283
 #, elixir-autogen, elixir-format
 msgid "This linking request expired. Start again."
-msgstr ""
+msgstr "Diese Verknüpfungsanfrage ist abgelaufen. Beginnen Sie erneut."
 
 #: lib/phoenix_kit_web/live/settings/console.ex:278
 #, elixir-autogen, elixir-format
 msgid "This linking request is unknown or already used. Start again."
-msgstr ""
+msgstr "Diese Verknüpfungsanfrage ist unbekannt oder bereits verwendet. Beginnen Sie erneut."
 
 #: lib/phoenix_kit_web/live/settings/console.ex:281
 #, elixir-autogen, elixir-format
 msgid "This linking request was started by another admin."
-msgstr ""
+msgstr "Ein anderer Administrator hat diese Verknüpfung angefordert."
 
 #: lib/phoenix_kit_web/live/components/organization_links.ex:215
 #, elixir-autogen, elixir-format
@@ -31170,33 +31170,33 @@ msgstr "Dieser Beziehungstyp ist archiviert und nimmt daher keine neuen Verknüp
 #: lib/phoenix_kit_web/live/settings/console.ex:108
 #, elixir-autogen, elixir-format
 msgid "This site is already linked. Forget that link before connecting another."
-msgstr ""
+msgstr "Diese Website ist schon verknüpft. Entfernen Sie die Verknüpfung, bevor Sie eine andere herstellen."
 
 #: lib/phoenix_kit_web/live/settings/console.ex:135
 #, elixir-autogen, elixir-format
 msgid "This site is no longer linked to the console."
-msgstr ""
+msgstr "Diese Website ist nicht mehr mit der Konsole verknüpft."
 
 #: lib/phoenix_kit_web/live/settings/console.ex:487
 #, elixir-autogen, elixir-format
 msgid "This site now answers at %{now}, but was linked as %{bound}. Check-ins keep reporting the linked address; to link the new address, forget the link and connect again."
-msgstr ""
+msgstr "Die Website ist jetzt unter %{now} erreichbar, wurde aber als %{bound} verknüpft. Statusmeldungen verwenden weiter die verknüpfte Adresse. Entfernen Sie die Verknüpfung und verbinden Sie sich erneut, um die neue Adresse zu verwenden."
 
 #: lib/phoenix_kit_web/live/settings/console.ex:174
 #, elixir-autogen, elixir-format
 msgid "This site now keeps a connection to the console open."
-msgstr ""
+msgstr "Die Website hält jetzt eine Verbindung zur Konsole offen."
 
 #: lib/phoenix_kit_web/live/settings/console.ex:307
 #, elixir-autogen, elixir-format
 msgid "This site's console key can't be read: the encryption key changed, or this database came from another environment. Restore the key, or forget the link and link again."
-msgstr ""
+msgstr "Der Konsolenschlüssel dieser Website ist nicht lesbar. Der Verschlüsselungsschlüssel hat sich geändert oder die Datenbank stammt aus einer anderen Umgebung. Stellen Sie den Schlüssel wieder her oder entfernen Sie die Verknüpfung und stellen Sie sie erneut her."
 
 #: lib/phoenix_kit_web/live/settings/console.ex:447
 #: lib/phoenix_kit_web/live/settings/console.ex:517
 #, elixir-autogen, elixir-format
 msgid "This site's key"
-msgstr ""
+msgstr "Schlüssel dieser Website"
 
 #: lib/phoenix_kit_web/live/users/relationship_type_form.ex:245
 #, elixir-autogen, elixir-format
@@ -31206,7 +31206,7 @@ msgstr "Zwei Organisationen"
 #: lib/phoenix_kit_web/live/settings/console.ex:353
 #, elixir-autogen, elixir-format
 msgid "Waiting for you"
-msgstr ""
+msgstr "Warten auf Ihre Bestätigung"
 
 #: lib/phoenix_kit_web/live/users/relationship_type_form.ex:220
 #, elixir-autogen, elixir-format
@@ -31216,7 +31216,7 @@ msgstr "Was verbindet dieser Typ?"
 #: lib/phoenix_kit_web/live/settings/console.ex:617
 #, elixir-autogen, elixir-format
 msgid "What this site shares"
-msgstr ""
+msgstr "Freigaben dieser Website"
 
 #: lib/phoenix_kit_web/live/users/relationship_type_form.ex:400
 #, elixir-autogen, elixir-format
@@ -31226,7 +31226,7 @@ msgstr "Was dieser Typ ist"
 #: lib/phoenix_kit_web/live/settings/console.ex:542
 #, elixir-autogen, elixir-format
 msgid "While someone looks at this site in the console, it sends the items it shares at every check-in every few seconds, over a connection it opens itself. Reports switched on here are sent over it too, when the console asks for them."
-msgstr ""
+msgstr "Während jemand die Website in der Konsole ansieht, öffnet sie selbst eine Verbindung und sendet alle paar Sekunden die bei jeder Statusmeldung freigegebenen Einträge. Auf Anfrage der Konsole sendet sie darüber auch die hier aktivierten Berichte."
 
 #: lib/phoenix_kit_web/live/components/organization_links.ex:225
 #, elixir-autogen, elixir-format
@@ -31236,62 +31236,62 @@ msgstr "gelöschtes Konto"
 #: lib/phoenix_kit_web/live/settings/console.ex:251
 #, elixir-autogen, elixir-format
 msgid "chart"
-msgstr ""
+msgstr "Diagramm"
 
 #: lib/phoenix_kit_web/live/settings/console.ex:258
 #, elixir-autogen, elixir-format
 msgid "daily"
-msgstr ""
+msgstr "täglich"
 
 #: lib/phoenix_kit_web/live/settings/console.ex:256
 #, elixir-autogen, elixir-format
 msgid "every check-in"
-msgstr ""
+msgstr "bei jeder Statusmeldung"
 
 #: lib/phoenix_kit_web/live/settings/console.ex:257
 #, elixir-autogen, elixir-format
 msgid "hourly"
-msgstr ""
+msgstr "stündlich"
 
 #: lib/phoenix_kit_web/live/settings/console.ex:250
 #, elixir-autogen, elixir-format
 msgid "list"
-msgstr ""
+msgstr "Liste"
 
 #: lib/phoenix_kit_web/live/settings/console.ex:248
 #, elixir-autogen, elixir-format
 msgid "number"
-msgstr ""
+msgstr "Zahl"
 
 #: lib/phoenix_kit_web/live/settings/console.ex:254
 #, elixir-autogen, elixir-format
 msgid "other"
-msgstr ""
+msgstr "sonstige"
 
 #: lib/phoenix_kit_web/live/settings/console.ex:646
 #, elixir-autogen, elixir-format
 msgid "personal data"
-msgstr ""
+msgstr "personenbezogene Daten"
 
 #: lib/phoenix_kit_web/live/settings/console.ex:405
 #, elixir-autogen, elixir-format
 msgid "phoenixkit.eu is the default. Anyone can run their own console: enter its address instead."
-msgstr ""
+msgstr "phoenixkit.eu ist voreingestellt. Sie können auch eine eigene Konsole betreiben und hier deren Adresse eingeben."
 
 #: lib/phoenix_kit_web/live/settings/console.ex:253
 #, elixir-autogen, elixir-format
 msgid "report, on request"
-msgstr ""
+msgstr "Bericht auf Anfrage"
 
 #: lib/phoenix_kit_web/live/settings/console.ex:249
 #, elixir-autogen, elixir-format
 msgid "status"
-msgstr ""
+msgstr "Status"
 
 #: lib/phoenix_kit_web/live/settings/console.ex:252
 #, elixir-autogen, elixir-format
 msgid "table"
-msgstr ""
+msgstr "Tabelle"
 
 #: lib/phoenix_kit_web/users/oauth.ex:369
 #, elixir-autogen, elixir-format

@@ -181,6 +181,7 @@ Everything below is part of the `phoenix_kit` Hex package itself — no extra de
     ✅ Person and organization accounts, organization invitations
     ✅ Managed organizations: people act for a company through a link
        (manager, staff, or your own relationship types), with all or some of its roles
+    ✅ Relationships between organizations, with history and no access rights
 
 ✅ Admin
     ✅ Modules — enable/disable installed modules, with a catalog of the
@@ -192,6 +193,7 @@ Everything below is part of the `phoenix_kit` Hex package itself — no extra de
     ✅ Jobs — long background work an admin can watch, pause, resume and retry — `/admin/jobs`
     ✅ Integrations — one place for OAuth connections, API keys and bot tokens,
        for the site and per user — `/admin/settings/integrations`
+    ✅ Optional reporting to PhoenixKit Console, with per-item sharing controls
     ✅ Audit log of sensitive admin actions
     ✅ Mentions — `@`-mentions and `#`-record links across modules
     ✅ Your own admin pages, declared in config (`mix phoenix_kit.gen.admin.page`)
@@ -451,6 +453,21 @@ tasks start the repo and a few kit processes, not your application; with `MIX_EN
 a write needs `--yes`. In a release, call `PhoenixKit.CLI` through `rpc`
 (`bin/my_app rpc 'PhoenixKit.CLI.module_enable("crawlers") |> IO.inspect()'`).
 
+### Monitoring multiple sites with PhoenixKit Console
+
+An administrator with `settings.security` can open **Settings → Console**, enter
+the address of a console, approve the site there, then check the organization and
+key fingerprint before confirming the link here. The default is `https://phoenixkit.eu`.
+Set `config :phoenix_kit, console_url: "https://console.example.com"` to offer a
+different console by default.
+
+After confirmation, the site sends signed check-ins with its name, URL and
+PhoenixKit version. Additional items such as job counts and migration status
+are off until you enable them. The site opens an outbound WebSocket for live
+updates. **Pause** stops check-ins and live updates. **Forget** removes the
+link and its key. See `PhoenixKit.ConsoleAgent.Items` to add a module's own
+metrics or reports.
+
 ## Configuration
 
 ### Basic Setup
@@ -547,10 +564,12 @@ config :phoenix_kit, PhoenixKit.Mailer,
 ### OAuth Configuration
 
 Enable social authentication (Google, GitHub, Facebook) through the admin UI at `{prefix}/admin/settings/authorization`.
-Built-in setup instructions included. For reverse proxy deployments, pass the visitor's host and scheme on:
+For nginx terminating TLS, accept only your public hostnames and overwrite both
+forwarded headers. PhoenixKit prefers a trusted proxy's `X-Forwarded-Host` over `Host`.
 
 ```nginx
 proxy_set_header Host $host;
+proxy_set_header X-Forwarded-Host $host;
 proxy_set_header X-Forwarded-Proto $scheme;
 ```
 
@@ -641,6 +660,10 @@ redirect do too. Details: `PhoenixKitWeb.Integration`, "Files at the site root".
 - `{prefix}/api/admin/v1`, `{prefix}/api/public/v1` - REST, each with an `openapi.json`
 - `POST {prefix}/mcp/admin`, `POST {prefix}/mcp/public` - MCP for AI agents
 
+In Settings → API, enable the private or public API to serve its REST routes.
+The MCP switch is on by default and applies to both. Turning it off disables
+both MCP endpoints and MCP OAuth sign-in while keeping REST available.
+
 Each key can carry its own rate limit (Settings → API → the key's "Rate limit"); it only
 ever lowers the shared limit for that key. For your own routes:
 
@@ -703,6 +726,8 @@ installed, so a core-only app carries no tables it does not use. The main ones:
 - `phoenix_kit_user_oauth_providers`, `phoenix_kit_user_passkeys`, `phoenix_kit_user_known_devices` - Sign-in methods and known devices
 - `phoenix_kit_login_attempts`, `phoenix_kit_access_attempts` - Failed sign-ins and website-gate attempts
 - `phoenix_kit_organization_managers`, `phoenix_kit_organization_invitations`, `phoenix_kit_relationship_types` - Organizations and who acts for them
+- `phoenix_kit_account_links` - Current and ended relationships between organizations
+- `phoenix_kit_console_agent_links` - Console connections and sharing preferences
 - `phoenix_kit_settings` - Settings of the site and of modules; integration connections
 - `phoenix_kit_activities`, `phoenix_kit_notifications`, `phoenix_kit_audit_logs` - Activity feed, inbox, audit trail
 - `phoenix_kit_mentions`, `phoenix_kit_annotations` - Mentions and media annotations
@@ -806,7 +831,9 @@ PhoenixKitAI.disable_system()
 - `{prefix}/admin/modules` - Enable/disable PhoenixKit modules
 
 **Settings (core):**
-- `{prefix}/admin/settings` - Site title and URL, timezone, date and time formats
+- `{prefix}/admin/settings` - Settings overview and search
+- `{prefix}/admin/settings/console` - Link the site to a console and choose what it shares
+- `{prefix}/admin/settings/general` - Site title and URL, timezone, date and time formats
 - `{prefix}/admin/settings/users` - Registration, new-user defaults, sessions, profile sections
 - `{prefix}/admin/settings/authorization` - Login page branding, sign-in methods (magic link, QR, passkeys, OAuth), sessions, abuse protection (request limits, email address check, Cloudflare Turnstile)
 - `{prefix}/admin/settings/website-access` - Maintenance mode, password gate, redirect

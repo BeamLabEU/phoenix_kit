@@ -31,6 +31,7 @@ defmodule PhoenixKit.ConsoleAgent.CheckIn do
   alias PhoenixKit.ConsoleAgent.{Client, Crypto, Items, Link, Live}
   alias PhoenixKit.Utils.Routes
 
+  @held_statuses Link.held_statuses()
   @min_delay 30
   @max_delay 3_600
   @default_delay 60
@@ -93,11 +94,11 @@ defmodule PhoenixKit.ConsoleAgent.CheckIn do
   # Writes by uuid: a row deleted meanwhile (the link was forgotten) is no crash.
   defp write(link, changes, extra_where \\ nil) do
     changes = Keyword.put(changes, :updated_at, ConsoleAgent.now())
-    query = from(l in Link, where: l.uuid == ^link.uuid)
+    query = from(l in Link, where: l.uuid == ^link.uuid, select: l)
     query = if extra_where, do: where(query, ^extra_where), else: query
 
     case ConsoleAgent.repo().update_all(query, set: changes) do
-      {1, _} -> {:ok, ConsoleAgent.repo().get(Link, link.uuid) || link}
+      {1, [updated]} -> {:ok, updated}
       _ -> {:error, :gone}
     end
   end
@@ -134,7 +135,7 @@ defmodule PhoenixKit.ConsoleAgent.CheckIn do
   # While the console holds this installation apart (a copy, or back from a restore), only
   # the heartbeat goes: nothing shared until its owner decides.
   defp with_items(body, %Link{last_reply_status: held}, _opts)
-       when held in ~w(forked quarantined),
+       when held in @held_statuses,
        do: body
 
   defp with_items(body, link, opts), do: Items.add_to_body(body, link, opts)
@@ -188,7 +189,7 @@ defmodule PhoenixKit.ConsoleAgent.CheckIn do
   end
 
   defp handle(link, {:ok, %{"status" => verdict} = reply}, _body)
-       when verdict in ["forked", "quarantined"] do
+       when verdict in @held_statuses do
     # Held apart: no live view until the console's owner decides.
     Live.disconnect(link.uuid)
 
@@ -229,11 +230,11 @@ defmodule PhoenixKit.ConsoleAgent.CheckIn do
   def record_failure(link, error) do
     failures = (link.failures || 0) + 1
 
-    write(link,
+    ConsoleAgent.transition(link,
       failures: failures,
       last_check_in_at: ConsoleAgent.now(),
       last_error: error,
-      last_reply_status: "error",
+      last_reply_status: Link.local_status(link, "error"),
       next_due_at: DateTime.add(ConsoleAgent.now(), backoff(failures))
     )
   end
