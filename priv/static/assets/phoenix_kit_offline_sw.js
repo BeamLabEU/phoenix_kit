@@ -538,6 +538,11 @@
     return attrs;
   }
 
+  // The HTML start tags that end SVG or MathML content (the HTML standard,
+  // "rules for parsing tokens in foreign content"; font only with color,
+  // face or size).
+  var BREAKOUT = /^(b|big|blockquote|body|br|center|code|dd|div|dl|dt|em|embed|h[1-6]|head|hr|i|img|li|listing|menu|meta|nobr|ol|p|pre|ruby|s|small|span|strong|strike|sub|sup|table|tt|u|ul|var)$/;
+
   // Compare the open tab's asset list with the page we are about to
   // publish. Ignore comments, nested templates and raw text.
   function pageMatches(html, page, urls, data) {
@@ -548,6 +553,14 @@
     while ((m = tags.exec(html))) {
       if (!m[2]) continue;
       var kind = m[2].toLowerCase(), attrs = m[3];
+      // An HTML element inside SVG or MathML (outside an integration point)
+      // ends the foreign content, as the browser's parser does: what follows
+      // is HTML again, and the stray </svg> later is ignored.
+      if (ns !== "html" && (m[1] ? /^(br|p)$/.test(kind) : BREAKOUT.test(kind) ||
+          (kind === "font" && /^(color|face|size)$/m.test(Object.keys(tagAttributes(attrs)).join("\n"))))) {
+        while (ns !== "html" && stack.length) ns = stack.pop().ns;
+        if (m[1]) continue;
+      }
       if (m[1]) {
         if (stack.length && stack[stack.length - 1].kind === kind) ns = stack.pop().ns;
         else if (kind === "template" && ns === "html" && depth) depth--;

@@ -660,6 +660,31 @@ for (const attr of ["href", "xlink:href"]) {
   });
 }
 
+// 3.13.0 review of 0156dca53: an HTML element inside <svg> (invalid, but
+// HEEx lets it through) ends the SVG in the browser, so the script after it
+// is an HTML script with a src; the check kept reading SVG and missed it.
+for (const [name, breaker] of [["<div>", "<div>x</div>"], ['<font color>', '<font color="red">x</font>'], ["</p>", "</p>"]]) {
+  test("an HTML " + name + " inside SVG ends it: a changed script after it needs a reload", async () => {
+    const w = boot();
+    let v = "1";
+    w.net.handler = url => url === media
+      ? htmlPage('<svg>' + breaker + '<script src="/build-' + v + '.js"></script></svg><script src="/after.js"></script>')
+      : new Response("x");
+    const save = () => w.message(shell([ORIGIN + "/build-1.js", ORIGIN + "/after.js"]));
+    assert.equal((await save())[0].reason, null);
+    v = "2";
+    assert.equal((await save())[0].reason, "reload");
+  });
+}
+
+test("a <font> without color, face or size stays inside SVG", async () => {
+  const w = boot();
+  w.net.handler = url => url === media
+    ? htmlPage('<svg><font><script src="/svg-src.js"></script></font></svg>')
+    : new Response("x");
+  assert.equal((await w.message(shell([])))[0].reason, null, "an SVG script's src is not what it loads");
+});
+
 test("HTML inside SVG foreignObject uses HTML script and textarea rules, nested SVG uses href", async () => {
   const w = boot();
   const urls = ["/html.js", "/nested.js", "/outer.js"];
