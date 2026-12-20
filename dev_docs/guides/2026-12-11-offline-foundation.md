@@ -289,10 +289,11 @@ one in place. Do not register another worker at `/`.
   URLs in the fetched HTML against the open tab's list. It also compares
   the requested library filenames in the kit's generated install facts,
   including inline facts and an undigested `phoenix_kit_modules.js`.
-  Tags inside `<noscript>` and `<template>` are not compared: the open
-  tab's document never holds them as elements. A mismatch returns
-  `reason: "reload"`. Media asks the user to reload
-  and retry. Hosts should version their script and stylesheet URLs when
+  The check skips comments, text inside `<noscript>` and `<textarea>`,
+  and the contents of templates, including nested templates. Scripts
+  in custom elements such as `<template-panel>` still count. A mismatch
+  returns `reason: "reload"`. Media asks the user to reload and retry.
+  Hosts should version their script and stylesheet URLs when
   their contents or imports change. The worker cannot identify arbitrary
   changes behind unchanged URLs.
 - **Replacing a saved page.** The worker alternates between
@@ -305,9 +306,14 @@ one in place. Do not register another worker at `/`.
   leaves the previous copy active. Allow room for two copies of the page
   and its assets. Photo packs are stored separately.
 - **Optional files.** The worker replies as soon as the required files
-  are ready. It then tries missing optional files in the background with
-  a six-second fetch limit. A checked answer replaces what is kept; one
-  that cannot be checked (opaque) is kept only where nothing is kept yet.
+  are ready. It then refreshes optional files in the background with
+  a six-second fetch limit. A checked response can replace a previous
+  optional copy. An opaque response can only fill an empty entry.
+  The worker marks the cached request with `x-pk-optional` locally.
+  It never sends this header to the server. If another saved page
+  requires the same URL, only a required download can replace it.
+  Older caches lack the marker, so the worker protects their checked
+  entries as required and still refreshes opaque entries.
 - **Opening offline.** The worker serves saved files on a cold start too
   (only scripts and styles for other origins). It adds
   `<meta name="pk-offline-copy">` to the saved HTML. A LiveView page

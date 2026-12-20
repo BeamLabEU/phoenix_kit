@@ -431,7 +431,7 @@
   // Fetches can overlap. Serialize only publication, so two tabs cannot
   // stage into the same slot or lose another path committed in between.
   var publishing = Promise.resolve();
-  function publish(u, required) {
+  function publish(u, required, optional) {
     var job = publishing.then(async function () {
       if (user !== u) throw new Error("account changed");
       var state = await caches.open(STATE_CACHE);
@@ -442,6 +442,7 @@
       if (!current) await state.put(slotKey(u), new Response("1"));
       await caches.delete(next);
       var stage = await caches.open(next);
+      var refresh = new Set(optional);
       try {
         // Keep the other pages and their assets. A body can fail long
         // after fetch returned 200. cache.put consumes the complete body.
@@ -450,10 +451,19 @@
           var previous = await caches.open(current);
           var keys = await previous.keys();
           for (var key of keys) {
-            if (!replaced.has(key.url)) await stage.put(key, await previous.match(key));
+            if (replaced.has(key.url)) continue;
+            var saved = await previous.match(key);
+            // An optional script here can be essential to another saved
+            // path. Protect unmarked legacy entries too, except opaque
+            // responses, which were never accepted as required assets.
+            if (!key.headers.has("x-pk-optional") && saved.type !== "opaque") refresh.delete(key.url);
+            await stage.put(key, saved);
           }
         }
-        for (var g of required) await stage.put(g.key, g.res);
+        for (var g of required) {
+          refresh.delete(g.key);
+          await stage.put(g.key, g.res);
+        }
         if (user !== u) throw new Error("account changed");
         await state.put(slotKey(u), new Response(next === base ? "0" : "1"));
       } catch (err) {
@@ -461,7 +471,7 @@
         throw err;
       }
       invalidateIndex();
-      return stage;
+      return { cache: stage, optional: Array.from(refresh) };
     });
     publishing = job.catch(function () {});
     return job;
@@ -469,7 +479,7 @@
 
   // Optional third-party files can take arbitrarily long. Reply before
   // starting them and bound the fetch (including the body). A checked answer
-  // replaces what is kept (an unchecked one kept before it included); an
+  // replaces a previous optional copy, including an unchecked one. An
   // opaque one is kept only where nothing is kept under its address.
   async function keepOptional(cache, urls) {
     if (!urls.length) return;
@@ -481,7 +491,10 @@
           var g = await fetchKept(url, controller.signal);
           if (g.state === "opaque" && await cache.match(url)) return;
           if (g.state) {
-            await cache.put(url, g.res);
+            // Mark only the stored request. This header never goes to the
+            // network and survives copying the entry to the next slot.
+            var key = new Request(url, { headers: { "x-pk-optional": "1" } });
+            await cache.put(key, g.res);
             invalidateIndex();
           }
         } catch (_) {}
@@ -511,20 +524,29 @@
   function pageMatches(html, page, urls, data) {
     var assets = new Set(urls);
     var origins = new Set(data.kitOrigins || []);
-    var tags = /<!--[\s\S]*?-->|<(noscript|template)\b[^>]*>[\s\S]*?<\/\1\s*>|<(script|link|base)\b((?:"[^"]*"|'[^']*'|[^'">])*)>/gi;
-    var m;
+    // Consume complete tags (including quoted attributes) so a custom
+    // element such as <template-panel> cannot hide the next live script.
+    var tags = /<!--[\s\S]*?-->|<(\/?)([a-z][^\s/>]*)(?=[\s/>])((?:"[^"]*"|'[^']*'|[^'">])*)>/gi;
+    var m, depth = 0;
     while ((m = tags.exec(html))) {
       if (!m[2]) continue;
       var kind = m[2].toLowerCase(), attrs = m[3];
-      if (kind === "script") {
-        var end = /<\/script\s*>/ig;
+      if (kind === "template") {
+        depth = m[1] ? Math.max(0, depth - 1) : depth + 1;
+        continue;
+      }
+      if (m[1]) continue;
+      // Tags written as text cannot open or close a template.
+      if (/^(script|noscript|style|textarea|title|iframe|xmp|noembed|noframes)$/.test(kind)) {
+        var end = new RegExp("</" + kind + "(?=[\\s/>])[^>]*>", "ig");
         end.lastIndex = tags.lastIndex;
         var close = end.exec(html);
         if (close) {
-          if (!factsMatch(html.slice(tags.lastIndex, close.index), data.files)) return false;
+          if (!depth && kind === "script" && !factsMatch(html.slice(tags.lastIndex, close.index), data.files)) return false;
           tags.lastIndex = end.lastIndex;
         }
       }
+      if (depth || !/^(script|link|base)$/.test(kind)) continue;
       var marked = /\sdata-pk-offline-required(?:\s|=|$)/i.test(attrs);
       if (kind === "link" && !marked && !/\srel\s*=\s*["']?stylesheet\b/i.test(attrs)) continue;
       var src = /\s(?:src|href)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"']+))/i.exec(attrs);
@@ -551,7 +573,6 @@
     var u = await loadUser();
     if (!u) return { kept: 0, failed: 0, reason: "signed_out" };
     var urls = webUrls(data.urls);
-    var optional = webUrls(data.optional).filter(function (x) { return urls.indexOf(x) === -1; });
     if (res) {
       if (!res.ok || res.headers.get("x-pk-user") !== u) return { kept: 0, failed: 1 };
       if (!pageMatches(await res.clone().text(), res.url || data.page, urls, data)) {
@@ -569,9 +590,9 @@
       }
     }
     if (res) need.push({ key: bare(data.page), res: res });
-    var cache = await publish(u, need);
+    var saved = await publish(u, need, webUrls(data.optional));
     await loadIndex();
-    return { kept: need.length, failed: 0, cache: cache, optional: optional };
+    return { kept: need.length, failed: 0, cache: saved.cache, optional: saved.optional };
   }
 
   // Etcher is asked to keep a page (its own listener, after this one, does

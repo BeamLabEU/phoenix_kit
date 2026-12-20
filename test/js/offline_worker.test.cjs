@@ -48,13 +48,14 @@ function cacheStorage() {
   const all = new Map();
   const keyOf = (r) => (typeof r === "string" ? new URL(r, ORIGIN).href : r.url);
   function cache() {
-    const m = new Map();
+    const m = new Map(), requests = new Map();
     return {
       m,
       put: async (r, res) => {
         // Cache.put can fail even after a successful fetch.
         if (res.headers.get("vary") === "*") throw new TypeError("Vary: *");
         await res.clone().arrayBuffer();
+        requests.set(keyOf(r), typeof r === "string" ? new Request(keyOf(r)) : r.clone());
         m.set(keyOf(r), res.clone());
       },
       match: async (r, o) => {
@@ -66,7 +67,7 @@ function cacheStorage() {
         }
         return undefined;
       },
-      keys: async () => Array.from(m.keys(), (u) => new Request(u)),
+      keys: async () => Array.from(m.keys(), (u) => requests.get(u).clone()),
       delete: async (r) => m.delete(keyOf(r)),
     };
   }
@@ -542,13 +543,17 @@ test("a fresh page referencing a new install digest requires a reload before rep
 // inside <noscript> or <template> as elements, so the tab never lists them;
 // the check compared them anyway and asked for a reload that cannot help.
 for (const [name, extra] of [
+  ["nested templates", '<template><template></template><script src="/later.js"></script></template>'],
+  ["a template example in a textarea", '<textarea><template><script src="/later.js"></script></textarea>'],
+  ["a template tag in a quoted attribute", '<div title="<template>"></div>'],
+  ["an empty SVG title", '<svg><title/></svg>'],
   ["a <noscript> stylesheet", '<noscript><link rel="stylesheet" href="/nojs.css"></noscript>'],
   ["a <template> script", '<template id="t"><div><script src="/later.js"></script></div></template>'],
 ]) {
   test("an unchanged page with " + name + " is kept, and a changed script beside it is still refused", async () => {
     const w = boot();
     let app = "/app-1.js";
-    w.net.handler = (url) => url === media ? htmlPage('<script src="' + app + '"></script>' + extra) : new Response("x");
+    w.net.handler = (url) => url === media ? htmlPage(extra + '<script src="' + app + '"></script>') : new Response("x");
     const [ok] = await w.message(shell([ORIGIN + "/app-1.js"]));
     assert.deepEqual([ok.kept, ok.reason], [2, null]);
     app = "/app-2.js";
@@ -556,6 +561,65 @@ for (const [name, extra] of [
     assert.equal(stale.reason, "reload");
   });
 }
+
+test("a template-prefixed custom element cannot hide a live script before a real template", async () => {
+  const w = boot();
+  w.net.handler = url => url === media ? htmlPage(
+    '<template-panel><script src="/new.js"></script></template-panel><template></template>'
+  ) : new Response("app");
+  const [reply] = await w.message(shell([ORIGIN + "/old.js"]));
+  assert.equal(reply.reason, "reload");
+});
+
+test("a background refresh cannot replace a required script shared with another page", async () => {
+  const w = boot();
+  const url = "https://cdn.example/shared.js";
+  let body = "required", requests = 0;
+  w.net.handler = (src, req) => {
+    if (src !== url) return w.page(U1)(src);
+    requests++;
+    assert.equal(req.headers.has("x-pk-optional"), false);
+    return new Response(body);
+  };
+  const optional = shell([], { page: media + "/secondary", optional: [url] });
+  const offline = async () => {
+    const cold = boot({ caches: w.caches });
+    cold.net.online = false;
+    return (await cold.dispatch(url, "no-cors", "script")).response.text();
+  };
+  await w.message(shell([url]));
+  body = "<html>sign in</html>";
+  await w.message(optional);
+  assert.equal(await offline(), "required");
+  assert.equal(requests, 1);
+});
+
+test("a checked optional script can be refreshed until a page requires it", async () => {
+  const w = boot();
+  const url = "https://cdn.example/widget.js";
+  let version = "first";
+  const sent = [];
+  w.net.handler = (src, req) => {
+    if (src !== url) return w.page(U1)(src);
+    sent.push(req.headers.has("x-pk-optional"));
+    return new Response(version);
+  };
+  const optional = shell([], { optional: [url] });
+  await w.message(optional);
+  await w.message(shell([], { page: media + "/other" }));
+  version = "second";
+  await w.message(optional);
+  w.net.online = false;
+  assert.equal(await (await w.dispatch(url, "no-cors", "script")).response.text(), "second");
+  w.net.online = true;
+  version = "pinned";
+  await w.message(shell([url], { page: media + "/other" }));
+  version = "unexpected";
+  await w.message(optional);
+  w.net.online = false;
+  assert.equal(await (await w.dispatch(url, "no-cors", "script")).response.text(), "pinned");
+  assert.deepEqual(sent, [false, false, false], "the cache marker stays on the device");
+});
 
 test("changed library names also require reloading inline or undigested install facts", async () => {
   const w = boot();
