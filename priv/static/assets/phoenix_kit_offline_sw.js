@@ -19,7 +19,9 @@
 //   shell      a page posts {type: "pk-offline:shell", page, urls, optional}:
 //              the page and the files it needs (scripts, styles: `urls`,
 //              each one counted; `optional`, kept when they come) are
-//              fetched and kept in "pk-shell:<person>". A file of another
+//              fetched, then kept in "pk-shell:<person>" all together or
+//              not at all (a failed keep never replaces a working copy
+//              with a broken one). A file of another
 //              origin (the kit's assets on a CDN) is asked for with CORS,
 //              else as the page's own <script> asks (no-cors: kept, but
 //              reported `unverified`, since it may be an error page). With no
@@ -383,29 +385,36 @@
     return out;
   }
 
-  // One file a kept page needs, fetched fresh: true when kept, false when it
-  // did not come. Of this origin with the cookies, as the page asks for it.
-  // Of another origin (the kit's assets on a CDN) with CORS, whose answer
-  // says whether it came. From an origin that sends no CORS headers, what
-  // the page's own <script> gets is kept, an opaque answer that may be an
-  // error page: "opaque", which the page is told about (`unverified`), as
-  // its pack cannot be said to work offline.
-  function keepFile(cache, x) {
+  // One file a kept page needs, fetched fresh: { key, res, state }, state
+  // true when it came, false when it did not. Of this origin with the
+  // cookies, as the page asks for it. Of another origin (the kit's assets on
+  // a CDN) with CORS, whose answer says whether it came. From an origin that
+  // sends no CORS headers, what the page's own <script> gets: an opaque
+  // answer that may be an error page, state "opaque", which the page is told
+  // about (`unverified`), as its pack cannot be said to work offline.
+  function fetchKept(x) {
     var same = new URL(x).origin === origin();
-    var put = function (r) { return cache.put(x, r).then(function () { return true; }, function () { return false; }); };
+    var got = function (res, state) { return { key: x, res: res, state: state }; };
     var req = new Request(x, same
       ? { credentials: "same-origin", cache: "no-cache" }
       : { mode: "cors", credentials: "omit", cache: "no-cache" });
     return fetch(req).then(function (r) {
-      return r && r.ok ? put(r) : false;
+      return r && r.ok ? got(r, true) : got(null, false);
     }, function () {
-      if (same) return false;
+      if (same) return got(null, false);
       return fetch(new Request(x, { mode: "no-cors", credentials: "omit", cache: "no-cache" })).then(function (r) {
-        return r && r.type === "opaque" ? put(r).then(function (ok) { return ok ? "opaque" : false; }) : false;
-      }, function () { return false; });
+        return r && r.type === "opaque" ? got(r, "opaque") : got(null, false);
+      }, function () { return got(null, false); });
     });
   }
 
+  // Kept all together or not at all. Every file is fetched first, and the
+  // shell is written only when the page and every file it needs came, each
+  // checked: a keep that fails (a file missing, one that cannot be checked)
+  // writes nothing, so it can never replace a working copy another folder's
+  // download left (the same admin bundle, the same page) with a broken one.
+  // An optional file is written with them, and one that cannot be checked
+  // only where nothing is kept under its address yet.
   function keepShell(data) {
     // The page first: the server's answer names the person (as every page
     // through the network does), so a worker registered a moment ago, which
@@ -423,21 +432,31 @@
         var urls = webUrls(data.urls), optional = webUrls(data.optional).filter(function (x) {
           return urls.indexOf(x) === -1;
         });
-        return caches.open(SHELL + u).then(function (cache) {
-          optional.forEach(function (x) { keepFile(cache, x); });
-          var jobs = urls.map(function (x) { return keepFile(cache, x); });
-          if (res !== undefined) {
-            // Kept only for the person the server made it for.
-            jobs.push(res && res.ok && res.headers.get("x-pk-user") === u
-              ? cache.put(bare(data.page), res).then(function () { return true; }, function () { return false; })
-              : Promise.resolve(false));
-          }
-          return Promise.all(jobs).then(function (r) {
-            index = null;
-            var failed = r.filter(function (x) { return !x; }).length;
-            var unverified = r.filter(function (x) { return x === "opaque"; }).length;
-            return loadIndex().then(function () {
-              return { kept: r.length - failed - unverified, failed: failed, unverified: unverified };
+        var jobs = urls.map(fetchKept);
+        if (res !== undefined) {
+          // Kept only for the person the server made it for.
+          var mine = res && res.ok && res.headers.get("x-pk-user") === u;
+          jobs.push(Promise.resolve({ key: bare(data.page), res: mine ? res : null, state: !!mine }));
+        }
+        return Promise.all([Promise.all(jobs), Promise.all(optional.map(fetchKept))]).then(function (got) {
+          var need = got[0], extra = got[1];
+          var failed = need.filter(function (g) { return !g.state; }).length;
+          var unverified = need.filter(function (g) { return g.state === "opaque"; }).length;
+          if (failed || unverified) return { kept: 0, failed: failed, unverified: unverified };
+          return caches.open(SHELL + u).then(function (cache) {
+            var writes = need.map(function (g) { return cache.put(g.key, g.res); });
+            extra.forEach(function (g) {
+              if (g.state === true) writes.push(cache.put(g.key, g.res).catch(function () {}));
+              else if (g.state === "opaque") {
+                writes.push(cache.match(g.key).then(function (hit) { return hit ? null : cache.put(g.key, g.res); }).catch(function () {}));
+              }
+            });
+            return Promise.all(writes).then(function () {
+              index = null;
+              return loadIndex().then(function () { return { kept: need.length, failed: 0, unverified: 0 }; });
+            }, function () {
+              index = null;
+              return { kept: 0, failed: need.length, unverified: 0 };
             });
           });
         });

@@ -163,12 +163,12 @@ function createEnv(opts) {
     const full = path.isAbsolute(file) ? file : path.join(ASSETS, file);
     const code = fs.readFileSync(full, "utf8");
     sandbox.module = { exports: {} };
-    document.currentScript = {
-      src: loadOpts.src || "https://app.test/assets/vendor/" + path.basename(file),
-      nonce: loadOpts.nonce || "",
-    };
+    const src = loadOpts.src || "https://app.test/assets/vendor/" + path.basename(file);
+    // `module: true`: as a module runs it (an import, <script
+    // type="module">), with no currentScript; the stack names `src`.
+    document.currentScript = loadOpts.module ? null : { src, nonce: loadOpts.nonce || "" };
     try {
-      vm.runInContext(code, ctx, { filename: full });
+      vm.runInContext(code, ctx, { filename: loadOpts.module ? src : full });
     } finally {
       document.currentScript = null;
     }

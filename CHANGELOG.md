@@ -67,9 +67,12 @@ through OAuth sign-in during deployment will need to start again.
   one finishes it, and a file whose version changed during the download is fetched again
   with a new manifest; a photo whose edit is rendering (or failed) or whose size is not
   made yet is not downloaded until it is. A folder of more than 200 pages is refused.
-  The kit's scripts may be on another origin (`phoenix_kit.js`, `PHOENIX_KIT_LIB_BASE`):
-  that origin must send CORS headers, or the scripts cannot be checked and the folder
-  is reported not ready, with the reason. Only folders Media lists for the
+  The kit's scripts may be on another origin (`phoenix_kit.js`, `phoenix_kit_modules.js`,
+  `PHOENIX_KIT_LIB_BASE`) and may be loaded as modules: that origin must send CORS
+  headers, or the scripts cannot be checked and the folder is reported not ready, with
+  the reason. A host script of another origin that the page cannot start without can be
+  marked `data-pk-offline-required`. A download that fails never breaks a folder kept
+  before it. Only folders Media lists for the
   person can be downloaded: a hidden library a module keeps to itself
   (`media_listing: :none`) cannot.
   Core serves one service worker for this and Etcher's offline mode

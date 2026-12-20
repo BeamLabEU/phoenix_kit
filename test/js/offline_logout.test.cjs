@@ -368,6 +368,53 @@ test("worker.keepPage: the script the kit ran from is counted, wherever it lives
   assert.deepEqual(posted[0].optional, ["https://cdn.example/x.js"], "an unrelated origin stays optional");
 });
 
+// Codex, 3.13.0 verification: in a module (an import, <script
+// type="module">) currentScript is null, so the kit's script was unknown; a
+// native import had no tag at all; the install facts on their own origin
+// were optional. Each was missing from a folder marked ready.
+test("worker.keepPage: what a module imported (Resource Timing) is kept, and counted on the page's origin", async () => {
+  const { api, posted, page } = workerPage({ reply: (m) => m.type === "pk-offline:shell" && { type: "pk-offline:shell-kept", kept: 5, failed: 0 } });
+  page.window.PhoenixKitInternals = {};
+  page.window.performance = { getEntriesByType: (t) => t !== "resource" ? [] : [
+    { name: "http://localhost/assets/phoenix_kit.js", initiatorType: "script" },
+    { name: "http://localhost/assets/chunk-ABC.js?vsn=d", initiatorType: "other" },
+    { name: "https://ads.example/more.js", initiatorType: "script" },
+    { name: "http://localhost/api/thing.js", initiatorType: "fetch" },
+    { name: "http://localhost/images/a.png", initiatorType: "img" }
+  ] };
+  await api.worker.keepPage([]);
+  const { urls, optional } = posted[0];
+  assert.ok(urls.includes("http://localhost/assets/phoenix_kit.js"), "the import of a module");
+  assert.ok(urls.includes("http://localhost/assets/chunk-ABC.js?vsn=d"));
+  assert.ok(optional.includes("https://ads.example/more.js"), "another origin's import stays optional");
+  assert.ok(!urls.concat(optional).some((u) => /thing\.js|a\.png/.test(u)), "a fetch() and a picture are not the page's scripts");
+});
+
+test("worker.keepPage: the kit's own files are counted by name on any origin, and tags the host marks", async () => {
+  const { api, posted, page } = workerPage({ reply: (m) => m.type === "pk-offline:shell" && { type: "pk-offline:shell-kept", kept: 6, failed: 0 } });
+  page.window.PhoenixKitInternals = {};
+  page.body.appendChild(page.el("script", { type: "module", src: "https://js.example/phoenix_kit-0123456789abcdef0123456789abcdef.js" }));
+  page.body.appendChild(page.el("script", { src: "https://facts.example/assets/vendor/phoenix_kit_modules.js" }));
+  page.body.appendChild(page.el("script", { src: "https://static.example/app.js", "data-pk-offline-required": "" }));
+  await api.worker.keepPage([]);
+  const { urls, optional } = posted[0];
+  for (const u of ["https://js.example/phoenix_kit-0123456789abcdef0123456789abcdef.js",
+    "https://facts.example/assets/vendor/phoenix_kit_modules.js", "https://static.example/app.js"]) {
+    assert.ok(urls.includes(u), u + " is required");
+  }
+  assert.deepEqual(optional, ["https://cdn.example/x.js"]);
+});
+
+test("the kit's script is known when it runs as a module (no currentScript): from the stack", () => {
+  const { createEnv } = require("./support/pk_env.cjs");
+  const asModule = createEnv({ facts: {} });
+  asModule.load("phoenix_kit.js", { module: true, src: "https://js.example/assets/phoenix_kit.js" });
+  assert.equal(asModule.window.PhoenixKitInternals.kitScript, "https://js.example/assets/phoenix_kit.js");
+  const asTag = createEnv({ facts: {} });
+  asTag.load("phoenix_kit.js", { src: "https://app.test/assets/vendor/phoenix_kit.js" });
+  assert.equal(asTag.window.PhoenixKitInternals.kitScript, "https://app.test/assets/vendor/phoenix_kit.js");
+});
+
 test("worker: no marker, no worker URL or no service workers: nothing registered, null", async () => {
   for (const opts of [{ marker: false }, { sw: false }, { noWorker: true }]) {
     const { api, registered } = workerPage(opts);

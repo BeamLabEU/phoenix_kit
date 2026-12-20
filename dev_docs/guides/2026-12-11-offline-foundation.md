@@ -268,18 +268,28 @@ one in place. Do not register another worker at `/`.
 - **Keeping a page.** On a page with the `OfflineMarker`
   (`data-pk-offline-sw` names the worker),
   `PhoenixKitOffline.worker.keepPage(extraUrls)` registers the worker and has
-  it keep the page and its own scripts and styles in `pk-shell:<person>`.
-  Its reply counts what failed among the page, its files of the site's
-  origin, `extraUrls` and the script the kit ran from
-  (`PhoenixKitInternals.kitScript`: `phoenix_kit.js`, or the host bundle
-  that imports it), wherever these live (the kit's assets on a CDN,
-  `PHOENIX_KIT_LIB_BASE`), and the page's files of one of those origins;
-  another origin's file (a host's analytics) is kept when it comes and not
-  counted. A file of another origin is asked for with CORS, so the answer
-  says whether it came; from an asset origin that sends no CORS headers
-  the worker keeps what the page's own `<script>` gets, an opaque answer
-  that may be an error page, and reports it as `unverified`: Media then
-  says the folder is not ready and why. Offline, the worker answers those files from the shell on a
+  it keep the page and the scripts and styles it needs in
+  `pk-shell:<person>`: its tags, and what it loaded with no tag (a
+  module's imports, read from Resource Timing). Required, and counted in
+  the reply: the page, its files of the site's origin, `extraUrls`, the
+  script the kit ran from (`PhoenixKitInternals.kitScript`: from
+  `currentScript`, or for a module, which has none, from the stack of an
+  error made while it evaluates; `phoenix_kit.js`, or the host bundle that
+  imports it), the kit's own files by name (`phoenix_kit.js`,
+  `phoenix_kit_modules.js`, `phoenix_kit_admin.js`, digested or not), the
+  tags the host marks `data-pk-offline-required`, and the page's files of
+  the origin of `extraUrls` or the kit's script, wherever these live (the
+  kit's assets on a CDN, `PHOENIX_KIT_LIB_BASE`). Another origin's file (a
+  host's analytics) is kept when it comes and not counted. A file of
+  another origin is asked for with CORS, so the answer says whether it
+  came; from an asset origin that sends no CORS headers the worker gets an
+  opaque answer that may be an error page and reports it as `unverified`:
+  Media then says the folder is not ready and why. The keep is all or
+  nothing: every file is fetched first, and the shell is written only when
+  the page and every required file came, each checked, so a failed keep
+  (another folder's, a refresh) never replaces a working copy with a
+  broken one. An optional file that cannot be checked is written only
+  where nothing is kept under its address. Offline, the worker answers those files from the shell on a
   cold start too (another origin's scripts and styles only).
   With no connection the page opens from there, marked
   `<meta name="pk-offline-copy">`; it is the page's dead render, so a

@@ -392,7 +392,7 @@ test("an asset of another origin that does not come is a failure; an optional on
     type: "pk-offline:shell", page: ORIGIN + "/phoenix_kit/admin/media",
     urls: ["https://cdn.example/lib/tessera-1.js"], optional: ["https://ads.example/tag.js"]
   });
-  assert.deepEqual([reply.kept, reply.failed], [1, 1], "the page kept, the CDN library failed, the ad not counted");
+  assert.deepEqual([reply.kept, reply.failed], [0, 1], "the CDN library failed, so nothing is kept; the ad not counted");
 });
 
 test("an asset origin with no CORS headers: kept as the page's own script gets it (opaque)", async () => {
@@ -411,8 +411,73 @@ test("an asset origin with no CORS headers: kept as the page's own script gets i
     return w.page(U1)(url);
   };
   const [reply] = await w.message({ type: "pk-offline:shell", page: ORIGIN + "/phoenix_kit/admin/media", urls: ["https://cdn.example/lib/etcher-1.js"] });
-  assert.deepEqual([reply.kept, reply.failed, reply.unverified], [1, 0, 1], "kept, but said to be unchecked: it may be an error page");
+  assert.deepEqual([reply.kept, reply.failed, reply.unverified], [0, 0, 1], "unchecked (it may be an error page), so nothing is kept");
   assert.deepEqual(modes, ["cors", "no-cors"]);
+});
+
+// Codex, 3.13.0 verification: folder A's download kept the admin bundle;
+// folder B's, in another tab, got a 404 with no CORS headers for the same
+// address and wrote that opaque answer over it. A was still "ready" and
+// opened offline without its controls. A keep writes all of it or nothing.
+test("a failed keep leaves the copies an earlier keep made as they were", async () => {
+  const caches = cacheStorage();
+  const w = boot({ caches });
+  w.net.handler = w.page(U1);
+  await w.dispatch("/phoenix_kit/admin/media", "navigate");
+  const admin = "https://cdn.example/lib/phoenix_kit_admin-1.js";
+  let cdn = "ok";
+  w.net.handler = (url, req) => {
+    if (/cdn\.example/.test(url)) {
+      if (cdn === "ok") return new Response("admin bundle", { headers: { "content-type": "text/javascript" } });
+      if (req.mode === "cors") throw new TypeError("CORS");
+      const r = new Response("Not Found", {});
+      Object.defineProperty(r, "type", { value: "opaque" });
+      return r;
+    }
+    return new Response("<html><head></head><body>" + (cdn === "ok" ? "folder A" : "folder B") + "</body></html>",
+      { headers: { "content-type": "text/html", "x-pk-user": U1 } });
+  };
+  const [a] = await w.message({ type: "pk-offline:shell", page: ORIGIN + "/phoenix_kit/admin/media?folder=A", urls: [admin] });
+  assert.deepEqual([a.kept, a.failed, a.unverified], [2, 0, 0]);
+
+  cdn = "404";
+  const [b] = await w.message({ type: "pk-offline:shell", page: ORIGIN + "/phoenix_kit/admin/media?folder=B", urls: [admin], optional: [] });
+  assert.deepEqual([b.kept, b.unverified], [0, 1]);
+  cdn = "down";
+  w.net.handler = (url) => { if (/cdn\.example/.test(url)) throw new TypeError("Failed to fetch"); return w.page(U1)(url); };
+  const [c] = await w.message({ type: "pk-offline:shell", page: ORIGIN + "/phoenix_kit/admin/media?folder=C", urls: [admin] });
+  assert.deepEqual([c.kept, c.failed], [0, 1]);
+
+  const fresh = boot({ caches });
+  fresh.net.online = false;
+  const js = await fresh.dispatch(admin, "no-cors", "script");
+  assert.equal(await js.response.text(), "admin bundle", "A's admin bundle, not B's 404");
+  const nav = await fresh.dispatch("/phoenix_kit/admin/media?folder=A", "navigate");
+  assert.match(await nav.response.text(), /folder A/, "and A's page, not B's or C's");
+});
+
+test("an optional file that cannot be checked never replaces one that could", async () => {
+  const caches = cacheStorage();
+  const w = boot({ caches });
+  w.net.handler = w.page(U1);
+  await w.dispatch("/phoenix_kit/admin/media", "navigate");
+  const tag = "https://ads.example/tag.js";
+  let good = true;
+  w.net.handler = (url, req) => {
+    if (/ads\.example/.test(url)) {
+      if (good) return new Response("tag", {});
+      if (req.mode === "cors") throw new TypeError("CORS");
+      const r = new Response("oops", {});
+      Object.defineProperty(r, "type", { value: "opaque" });
+      return r;
+    }
+    return w.page(U1)(url);
+  };
+  await w.message({ type: "pk-offline:shell", page: ORIGIN + "/phoenix_kit/admin/media", urls: [], optional: [tag] });
+  good = false;
+  await w.message({ type: "pk-offline:shell", page: ORIGIN + "/phoenix_kit/admin/media", urls: [], optional: [tag] });
+  const hit = await caches.all.get("pk-shell:" + U1).match(tag);
+  assert.equal(await hit.text(), "tag");
 });
 
 // Codex, 3.13.0 verification: a slow answer to a request A made in one tab,

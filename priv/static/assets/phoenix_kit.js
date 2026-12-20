@@ -661,7 +661,14 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
   window.PhoenixKitInternals.adoptStyle = pkAdoptStyle;
   // The script this file ran from (phoenix_kit.js, or a host bundle that
   // imports it): a page kept for use offline needs it, wherever it lives.
-  window.PhoenixKitInternals.kitScript = PK_SCRIPT_SRC;
+  // A module (an import, <script type="module">) has no currentScript; the
+  // stack of an error made now, while the file evaluates, names it.
+  window.PhoenixKitInternals.kitScript = PK_SCRIPT_SRC || (function () {
+    try {
+      var m = /(https?:\/\/[^\s()@]+?):\d+:\d+/.exec(String(new Error().stack || ""));
+      return m ? m[1] : "";
+    } catch (_) { return ""; }
+  })();
 
   function pkLibDir(src) {
     return src.split(/[?#]/)[0].replace(/[^\/]*$/, "") + "lib/";
@@ -12510,20 +12517,38 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
       return c.register(m.worker, { scope: "/" }).then(function () { return c.ready; }, function () { return null; });
     }
 
-    // The scripts and styles of this page. `all`: those of other origins too.
-    function pageFiles(all) {
+    // A file of the kit by its name, whatever its origin or digest: the
+    // public bundle, the install facts, the admin bundle.
+    var KIT_FILE = /\/phoenix_kit(?:_modules|_admin)?(?:-[0-9a-f]{32})?\.js$/;
+
+    // The scripts and styles of this page: its tags, and what it loaded with
+    // no tag (a module's imports), from Resource Timing. `all`: those of
+    // other origins too. `marked`: only the tags the host marked
+    // data-pk-offline-required.
+    function pageFiles(all, marked) {
       var here = win.location;
       var list = [];
-      var nodes = doc.querySelectorAll('script[src], link[rel="stylesheet"][href]');
-      Array.prototype.forEach.call(nodes, function (n) {
-        var raw = n.getAttribute("src") || n.getAttribute("href");
+      function add(raw) {
         try {
           var u = new win.URL(raw, here.href);
           var href = u.href.split("#")[0];
           if (!/^https?:$/.test(u.protocol)) return;
           if ((all || u.origin === here.origin) && list.indexOf(href) === -1) list.push(href);
         } catch (_) {}
+      }
+      var sel = marked
+        ? "script[src][data-pk-offline-required], link[href][data-pk-offline-required]"
+        : 'script[src], link[rel="stylesheet"][href]';
+      Array.prototype.forEach.call(doc.querySelectorAll(sel), function (n) {
+        add(n.getAttribute("src") || n.getAttribute("href"));
       });
+      var perf = win.performance;
+      if (!marked && perf && typeof perf.getEntriesByType === "function") {
+        perf.getEntriesByType("resource").forEach(function (e) {
+          if (/^(fetch|xmlhttprequest|beacon)$/.test(e.initiatorType || "")) return;
+          if (/\.(m?js|css)$/.test(String(e.name || "").split(/[?#]/)[0])) add(e.name);
+        });
+      }
       return list;
     }
 
@@ -12533,10 +12558,12 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
 
     // What the worker keeps with this page: its own files, each counted, and
     // `extra` (what the page loads later: the admin bundle, the viewer
-    // libraries) and the script the kit ran from, counted wherever they
-    // live. A file of another origin is counted too when it shares an origin
-    // with one of those (the kit's assets on a CDN); any other (a host's
-    // analytics, which a browser extension may block) is kept when it comes.
+    // libraries), the script the kit ran from, the kit's files by name and
+    // the tags the host marked data-pk-offline-required, counted wherever
+    // they live. A file of another origin is counted too when it shares an
+    // origin with `extra` or the kit's script (the kit's assets on a CDN);
+    // any other (a host's analytics, which a browser extension may block)
+    // is kept when it comes.
     function shellUrls(extra) {
       var internals = win.PhoenixKitInternals || {};
       extra = (Array.isArray(extra) ? extra : []).concat(internals.kitScript ? [internals.kitScript] : []);
@@ -12545,10 +12572,12 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
       }).filter(Boolean);
       var here = win.location.origin;
       var kit = extra.map(originOf);
+      var marked = pageFiles(true, true);
       var urls = [], optional = [];
-      pageFiles(true).concat(extra).forEach(function (x) {
+      pageFiles(true).concat(extra, marked).forEach(function (x) {
         var o = originOf(x);
-        var required = o === here || kit.indexOf(o) !== -1;
+        var required = o === here || kit.indexOf(o) !== -1 || marked.indexOf(x) !== -1 ||
+          KIT_FILE.test(x.split(/[?#]/)[0]);
         var list = required ? urls : optional;
         if (list.indexOf(x) === -1) list.push(x);
       });
