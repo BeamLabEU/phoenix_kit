@@ -9,102 +9,96 @@ PhoenixKit is a foundation for building your Elixir Phoenix apps — SaaS, socia
 - Password and magic link (passwordless) authentication
 - Email confirmation workflow
 - Password reset functionality
-- Session management with secure tokens
+- Session management with secure tokens (60-day sliding expiry from last use)
 - Role-based access control with Owner, Admin, and User roles
 - Custom role creation and management
+- Passkeys (WebAuthn) support
+- Cross-domain handoff for signing in across hosts
 
 ### Database Tables
 - Uses `phoenix_kit_users` table (not `users`) for all user data
 - Manages `phoenix_kit_users_tokens` for authentication tokens (supports magic link registration with null user_id)
 - Provides `phoenix_kit_user_roles` and `phoenix_kit_user_role_assignments` for RBAC
-- Includes `phoenix_kit_referral_codes` and `phoenix_kit_referral_code_usages` for referral programs
-- Handles email tracking with `phoenix_kit_email_logs`, `phoenix_kit_email_events`, and `phoenix_kit_email_blocklist`
-- Stores email templates in `phoenix_kit_email_templates` and `phoenix_kit_email_template_variables`
-- Manages OAuth providers with `phoenix_kit_user_oauth_providers` (V16+)
+- Manages OAuth providers with `phoenix_kit_user_oauth_providers`
 - System settings in `phoenix_kit_settings` table with key/value storage
+- Activity feed in `phoenix_kit_activities` and notifications in `phoenix_kit_notifications`
+- API keys in `phoenix_kit_api_keys`, confirmations in `phoenix_kit_api_confirmations`
+
+> Many feature modules (referrals, emails, billing, posts, shopping, etc.) live in
+> standalone `phoenix_kit_*` packages, not in core. Core's migration chain still
+> creates their tables as a leftover, but the features and their admin pages are
+> provided by those packages. See `PhoenixKit.Migrations.ModuleOwnedTables` for
+> the ownership map.
 
 ### Admin Backend
-> The `/phoenix_kit` mount is `url_prefix` and the `admin` segment is
-> `admin_path`; both are configurable, so the URLs below are the defaults, not
+> The `admin` segment is `admin_path` and the mount prefix is `url_prefix`;
+> both are configurable, so the URLs below are canonical defaults, not
 > constants. In code always write the canonical `/admin/...` and pass it
 > through `PhoenixKit.Utils.Routes.path/1` (or `<.pk_link>`), which applies
-> whatever the host configured.
+> whatever the host configured. Never hardcode the configured values.
 
-- Built-in admin dashboard at `/phoenix_kit/admin`
-- User management interface at `/phoenix_kit/admin/users`
-- Role management at `/phoenix_kit/admin/users/roles`
-- Session management at `/phoenix_kit/admin/users/sessions` and `/phoenix_kit/admin/users/live_sessions`
-- Global settings at `/phoenix_kit/admin/settings`
-- Modules manager at `/phoenix_kit/admin/modules`
-- Referral codes management at `/phoenix_kit/admin/users/referral-codes`
-- Referral codes settings at `/phoenix_kit/admin/settings/referral-codes`
-- Languages management at `/phoenix_kit/admin/modules/languages`
-- Email system interfaces:
-  - Email logs: `/phoenix_kit/admin/emails`
-  - Email details: `/phoenix_kit/admin/emails/email/:id`
-  - Email metrics: `/phoenix_kit/admin/emails/dashboard`
-  - Email queue: `/phoenix_kit/admin/emails/queue`
-  - Email blocklist: `/phoenix_kit/admin/emails/blocklist`
-  - Email templates: `/phoenix_kit/admin/emails/templates`
-  - Email settings: `/phoenix_kit/admin/settings/emails`
+- Built-in admin dashboard at `/admin`
+- User management at `/admin/users`
+- Role management at `/admin/users/roles`
+- Permission matrix at `/admin/users/permissions`
+- Session management at `/admin/users/sessions` and `/admin/users/live_sessions`
+- Activity feed at `/admin/activity`
+- Notifications at `/admin/notifications`
+- Media library at `/admin/media` and `/admin/libraries`
+- Settings overview at `/admin/settings` (searchable; sections are subtabs)
+- General settings at `/admin/settings/general`
+- User settings at `/admin/settings/users`
+- Authorization settings at `/admin/settings/authorization`
+- Website access gate at `/admin/settings/website-access`
+- Integrations at `/admin/settings/integrations`
+- Machine API at `/admin/settings/api` (keys, service users, approvals, guide)
+- Languages at `/admin/settings/languages`
+- Email sending at `/admin/settings/email-sending` (preview of all system emails)
+- Modules manager at `/admin/modules`
 
-### Referral Program
-- Complete referral code creation, validation, and usage tracking
-- Admin interface for referral code management at `/phoenix_kit/admin/users/referral-codes`
-- Flexible expiration system with optional "no expiration" support
-- Beneficiary system allowing referral codes to be assigned to specific users
-- Professional referral code generation with confusion-resistant character set
-- User search functionality with real-time filtering for beneficiary assignment
-- Configurable limits for maximum uses per code and maximum codes per user
-- Automatic usage tracking with audit trail (created_at, used_at, beneficiary)
-- Integration with user registration flow
-- Database tables: `phoenix_kit_referral_codes`, `phoenix_kit_referral_code_usages`
-
-### Email Template System
-- Database-driven email templates with CRUD operations
-- Template editor interface with HTML structure, preview, and test functionality
-- Template list interface with search, filtering, and status management
-- Automatic variable extraction and substitution in templates
-- Smart variable descriptions for common template variables
-- Template categories (authentication, notifications, marketing, transactional)
-- Template status management (draft, active, inactive)
-- System template protection (prevents deletion of critical templates)
-- Default templates for authentication flows (confirmation, password reset, magic link)
-- Test send functionality for template validation
-- Database table: `phoenix_kit_email_templates`
-- Admin interface at `/phoenix_kit/admin/modules/emails/templates`
-
-### Languages Module
-- Complete multilingual support system with database-driven language configuration
-- Language management with enable/disable functionality per language
-- Default language configuration with automatic fallback
-- Language codes support (en, es, fr, etc.)
-- Locale-aware routing with dynamic locale prefixes
-- Integration with PhoenixKit router for automatic locale scope generation
-- Database-stored language configuration using JSON settings
-- Admin interface for language management at `/phoenix_kit/admin/modules/languages`
-- Functions: `enabled?/0`, `get_languages/0`, `get_enabled_languages/0`, `get_default_language/0`
+### Languages (core, always on)
+- Multilingual support with database-driven language configuration
+- Language management with enable/disable per language
+- Locale-aware routing with dynamic locale prefixes (the language lives in the URL, never in the session)
+- Admin interface at `/admin/settings/languages`
+- Key functions: `Languages.enabled?/0`, `Languages.get_enabled_languages/0`,
+  `Languages.primary_language_code/0`, `Languages.display_name/2`
 - Module: `PhoenixKit.Modules.Languages`
 
-### Emails
-- Email tracking with delivery status and events
-- Rate limiting and archival capabilities
-- Support for multiple email providers (AWS SES, SendGrid, Mailgun, SMTP)
-- Email interception for development/testing
-- Comprehensive email metrics and logging
+> ⚠️ When the language switch is off, `get_default_language/0` returns `nil`.
+> Always use `primary_language_code/0` for the site's language — it never
+> returns nil. A menu or switcher reads `get_enabled_languages/0`, never
+> `get_display_languages/0`.
+
+### Email System
+- Code-defined email templates via `PhoenixKit.Email.Catalog` (core templates + module-contributed)
+- Admin preview of every email the system sends at `/admin/settings/email-sending/preview`
+- Email sending configuration at `/admin/settings/email-sending`
+- Bulk send profiles at `/admin/settings/emails-bulk`
+- Transactional email tracking, metrics and blocklist live in the standalone `phoenix_kit_emails` package
 
 ### Settings Management
-- Global application settings storage
+- Global application settings storage (`phoenix_kit_settings`)
 - Timezone and time format configuration
 - Extensible key-value settings system
+- Settings sections are declared as subtabs — modules and hosts add their own without touching core
 
-### Authentication Scopes
-PhoenixKit provides three authentication levels via `on_mount` hooks:
-- `:phoenix_kit_mount_current_scope` - Loads user if authenticated, allows anonymous
-- `:phoenix_kit_redirect_if_authenticated_scope` - Redirects authenticated users away
-- `:phoenix_kit_ensure_authenticated_scope` - Requires authentication, redirects to login if not authenticated
-- `:phoenix_kit_ensure_admin` - Requires admin role
-- `:phoenix_kit_ensure_owner` - Requires owner role
+### Authentication Scopes (on_mount hooks)
+PhoenixKit provides these `on_mount` hooks via `PhoenixKitWeb.Users.Auth`:
+
+| Hook | Purpose |
+|---|---|
+| `:phoenix_kit_mount_current_scope` | Loads user + scope if authenticated, allows anonymous |
+| `:phoenix_kit_mount_current_user` | Loads user only (no scope struct) |
+| `:phoenix_kit_ensure_authenticated_scope` | Requires authentication, redirects to login if not |
+| `:phoenix_kit_ensure_authenticated` | Requires authentication (user only, no scope) |
+| `:phoenix_kit_redirect_if_authenticated_scope` | Redirects authenticated users away (with scope) |
+| `:phoenix_kit_redirect_if_user_is_authenticated` | Redirects authenticated users away (user only) |
+| `:phoenix_kit_ensure_admin` | Requires admin role |
+| `:phoenix_kit_ensure_owner` | Requires owner role |
+| `:phoenix_kit_admin_layout` | Admin chrome without the gate (gating belongs to the view) |
+| `{:phoenix_kit_ensure_module_access, key}` | Requires a module permission key |
+| `{:phoenix_kit_require, requirement}` | Check-only: reads the scope a session-level mount already placed |
 
 ### Integration Points
 - Uses your existing Ecto repository
@@ -260,6 +254,8 @@ checked in core, so the next person can tell whether that has changed.
 ### Dashboard Theme Switcher
 
 Built-in theme switcher with 35+ daisyUI themes. Auto-renders in dashboard header.
+Exactly two concrete themes (one light, one dark) render as a sun/moon toggle
+instead of a dropdown.
 
 ```elixir
 # Limit available themes
@@ -267,40 +263,86 @@ config :phoenix_kit, dashboard_themes: ["system", "light", "dark", "nord", "drac
 ```
 
 ### Caching System
-- Built-in caching functionality for frequently accessed data
+- Built-in caching functionality for frequently accessed data (`PhoenixKit.Cache`)
 - Module-based cache organization
+- `PhoenixKit.Cache.remember(cache, key, fun, until: …)` — get-or-compute with wall-clock expiry
 
 ### Utilities
 - Repository helpers for common database operations
-- Location tracking for user registrations (IP, country, region, city)
-- Referral code generation and tracking
+- Location tracking for user registrations (IP, country, region, city) via `PhoenixKit.Utils.Geolocation`
 - PubSub integration for real-time updates
+- `PhoenixKit.Utils.Routes` — `path/1`, `url/1`, `local_path?/1` (the only redirect guard), `post_auth_path/1`, `return_to_query/1`
+- `PhoenixKit.Utils.IpAddress.extract_from_conn/1` — client IP behind proxies
 
 ## Important Conventions
+
+### URL Prefix and Navigation
+
+**NEVER hardcode PhoenixKit paths.** Use prefix helpers:
+
+| Scenario | Use |
+|---|---|
+| Template links | `<.pk_link navigate="/path">` or `patch` |
+| LV navigate/patch | `Routes.path("/path")` |
+| Controller redirect | `Routes.path("/path")` |
+| Email URLs | `Routes.url("/path")` |
+
+```elixir
+alias PhoenixKit.Utils.Routes
+push_navigate(socket, to: Routes.path("/admin"))
+url = Routes.url("/users/confirm/#{token}")
+```
+
+```heex
+<.pk_link navigate="/admin">Admin</.pk_link>
+<.pk_link_button navigate="/admin/users" variant="primary">Manage Users</.pk_link_button>
+```
+
+**The admin segment is renameable** — `config :phoenix_kit, admin_path: "/backoffice"`
+moves the whole admin area. `/admin` stays the canonical name in code; never
+write the configured value anywhere. Use `Routes.admin_area_path?/1` to ask
+whether a real URL lands in the admin area, not `String.contains?(path, "/admin/")`.
+
+**The language lives in the URL — never in the session.** Every localized page
+is served at a URL that carries its language (`/et/products`; the default
+language may be prefixless). Session-locale routing is unsupported by design.
+
+### Redirect Guards
+
+- **`Routes.local_path?/1` is the only redirect guard** — rejects `//`, `/\`,
+  and ASCII control characters. Every LiveView `redirect(to: ...)` of
+  user-influenced input MUST go through it.
+- **Post-auth destination:** one resolver, `Routes.post_auth_path/1`.
+  Precedence: explicit `return_to` > `after_registration_path` >
+  `after_login_path` > `/admin`.
 
 ### Database References
 - Always reference `phoenix_kit_users` when creating foreign keys to users
 - Use `references(:phoenix_kit_users, on_delete: :delete_all)` in migrations
+- New migrations use `uuid_generate_v7()` (NOT `gen_random_uuid()`)
+- Schemas use `@primary_key {:uuid, UUIDv7, autogenerate: true}`
 
-### OAuth Authentication (V16+)
-- OAuth providers support (Google, Apple, GitHub) using Ueberauth
-- All OAuth dependencies included automatically with PhoenixKit
+### OAuth Authentication
+- OAuth providers support (Google, GitHub, Facebook) using Ueberauth
 - Runtime control via admin settings (`oauth_enabled`)
 - Automatic account linking by email address
 - OAuth provider management per user in database
-- Access routes: `/phoenix_kit/users/auth/:provider`
-- Token storage for future API calls
-- Referral code support via query params: `/phoenix_kit/users/auth/google?referral_code=ABC123`
+- Access routes: `/users/auth/:provider` and `/users/auth/:provider/callback`
+- Referral code support via query params (when the referrals package is installed)
 - OAuth buttons automatically hide when disabled in settings
 - Database table: `phoenix_kit_user_oauth_providers`
 
-### Magic Link Registration (V16+)
+> Note: `ueberauth_apple` is not included (unmaintained upstream). The
+> supported provider list in `OAuthProvider` is broader than the bundled deps;
+> a host adds its own Ueberauth strategy deps as needed.
+
+### Magic Link Registration
 - Passwordless two-step registration via email
-- Magic link request at `/phoenix_kit/users/register/magic-link`
-- Registration completion at `/phoenix_kit/users/register/complete/:token`
-- Configurable expiry time (default: 30 minutes)
+- Magic link request at `/users/register/magic-link`
+- Registration completion at `/users/register/complete/:token`
+- Sign-in magic link at `/users/magic-link` (verify at `/users/magic-link/:token`)
+- Configurable expiry time
 - Automatic email verification on completion
-- Referral code support in registration flow
 - Modified tokens table to allow null user_id for magic_link_registration context
 
 ### User Access
@@ -310,8 +352,22 @@ config :phoenix_kit, dashboard_themes: ["system", "light", "dark", "nord", "drac
 
 ### Role Management
 - Check roles with `PhoenixKit.Users.Roles.user_has_role?/2`
-- Assign roles with `PhoenixKit.Users.Roles.promote_to_admin/1` and similar functions
-- First registered user automatically becomes Owner
+- Assign roles with `PhoenixKit.Users.Roles.assign_role/3` and `promote_to_admin/3`
+- Who may hand out a role is decided by `Roles.can_manage_role?/2` — pass `actor:` to role-changing functions
+- The first Owner is created through `PhoenixKit.Users.Setup` — public sign-up
+  never makes the first Owner without proof (`config :phoenix_kit, first_owner:`
+  controls this; `:auto` is the default, `:open` restores the old
+  first-registrant-becomes-Owner behaviour). The console way is
+  `mix phoenix_kit.create_owner`.
+
+### Permissions
+- Allowlist model: row present = granted, absent = denied; Owner always has full access
+- Module keys gate admin sections; custom keys via `Permissions.register_custom_key/2`
+- `"*"` superadmin key is a blanket Owner-equivalent grant
+- Sub-permissions: dotted keys under a base (`"calendar.view_others"`)
+- Admin-area gate: `Scope.can_access_admin_area?/1`
+- Authorization decisions read through `Permissions.fetch_permissions_for_role/1`
+  and fail closed on `{:error, _}`
 
 ## Component-Based Helpers (CRITICAL RULE)
 
@@ -352,11 +408,14 @@ end
 2. **Add import**: Edit `lib/phoenix_kit_web.ex` → `core_components()` function
 3. **Use in templates**: `<.component_name attr={value} />`
 
-**Existing component categories:**
+**Existing component categories** (104 files in `lib/phoenix_kit_web/components/core/`):
 - `badge.ex` - Role/status badges (`<.role_badge />`, `<.user_status_badge />`)
 - `time_display.ex` - Time formatting (`<.time_ago />`, `<.expiration_date />`)
 - `user_info.ex` - User data (`<.primary_role />`, `<.users_count />`)
-- Form components: `button.ex`, `input.ex`, `select.ex`, `checkbox.ex`
+- Form components: `button.ex`, `input.ex`, `select.ex`, `checkbox.ex`, `textarea.ex`
+- Table toolkit: `table_default.ex`, `table_row_menu.ex`, `bulk_select.ex`, `pagination.ex`, `sortable.ex`
+- Overlays: `modal.ex`, `resizable_modal.ex`, `confirm_button.ex`, `popover_panel.ex`, `context_menu.ex`
+- Charts: `chart.ex`, `chart_lanes.ex`, `stat_card.ex`, `hero_stat_card.ex`
 
 ### Component Best Practices
 
@@ -366,41 +425,6 @@ end
 4. ✅ **Private helpers OK** - Use `defp` INSIDE components for internal logic
 5. ✅ **Semantic naming** - `<.time_ago />` not `<.fmt_t />`
 
-### Migration Pattern
-
-```elixir
-# STEP 1: Move helper to component
-# From: lib/my_live.ex
-defp user_status_text(active, confirmed) do
-  case {active, confirmed} do
-    {false, _} -> "Inactive"
-    {true, nil} -> "Unconfirmed"
-    {true, _} -> "Active"
-  end
-end
-
-# To: lib/phoenix_kit_web/components/core/badge.ex
-attr :is_active, :boolean, required: true
-attr :confirmed_at, :any, default: nil
-
-def user_status_badge(assigns) do
-  ~H"""
-  <span class="badge">{status_text(@is_active, @confirmed_at)}</span>
-  """
-end
-
-defp status_text(false, _), do: "Inactive"
-defp status_text(true, nil), do: "Unconfirmed"
-defp status_text(true, _), do: "Active"
-
-# STEP 2: Update template
-# From: {user_status_text(user.is_active, user.confirmed_at)}
-# To: <.user_status_badge is_active={user.is_active} confirmed_at={user.confirmed_at} />
-
-# STEP 3: Add import to lib/phoenix_kit_web.ex
-import PhoenixKitWeb.Components.Core.Badge
-```
-
 ### Why This Matters
 
 - ✅ **Zero compiler warnings** - All component usage is tracked
@@ -409,112 +433,70 @@ import PhoenixKitWeb.Components.Core.Badge
 
 ## UI/UX Best Practices
 
-### Confirmation Dialogs in Phoenix LiveView
+### Confirmation Dialogs
 
-**CRITICAL**: Never use `data-confirm` attribute with Phoenix LiveView. It causes browser compatibility issues, especially in Safari where it may trigger multiple confirmation dialogs.
+**Use the kit's built-in confirmation patterns — never the browser's `confirm()`.**
 
-**❌ WRONG - Causes Safari Issues:**
+- A plain **`data-confirm="Are you sure?"`** on any element already asks in
+  the kit's dialog (handled by `phoenix_kit.js`). `confirm_attrs/2` adds its
+  words. This works in all browsers, including Safari.
+- A **reversible destructive action in a dense row** is the two-step
+  `<.confirm_button>` (`Core.ConfirmButton`).
+- Dialog and form footers put **Cancel (ghost) left** and the **confirm
+  rightmost**; a destructive confirm is red with a specific verb.
+- ⋮ menus end with the destructive item after a divider.
+
 ```heex
-<button
+@-- Simple: data-confirm asks in the kit's dialog --
+<button phx-click="delete_item" data-confirm="Are you sure?">Delete</button>
+
+@-- Two-step for dense rows --
+<.confirm_button
   phx-click="delete_item"
-  data-confirm="Are you sure?"
->
-  Delete
-</button>
-```
-
-**✅ CORRECT - Use Phoenix LiveView Modal:**
-
-#### Template Implementation
-```heex
-<%!-- Button triggers modal (no data-confirm) --%>
-<button
-  phx-click="request_delete"
   phx-value-id={item.id}
-  phx-value-name={item.name}
+  confirm_text="Delete this item?"
 >
   Delete
-</button>
-
-<%!-- Confirmation Modal --%>
-<%= if assigns[:confirmation_modal] && @confirmation_modal.show do %>
-  <div class="modal modal-open">
-    <div class="modal-box">
-      <h3 class="font-bold text-lg">{@confirmation_modal.title}</h3>
-      <p class="py-4">{@confirmation_modal.message}</p>
-      <div class="modal-action">
-        <button class="btn btn-ghost" phx-click="cancel_confirmation">
-          Cancel
-        </button>
-        <button
-          class="btn btn-primary"
-          phx-click="confirm_action"
-          phx-value-action={@confirmation_modal.action}
-          phx-value-id={@confirmation_modal.id}
-        >
-          {@confirmation_modal.button_text}
-        </button>
-      </div>
-    </div>
-  </div>
-<% end %>
+</.confirm_button>
 ```
 
-#### LiveView Handler Pattern
-```elixir
-def mount(params, _session, socket) do
-  socket = assign(socket, :confirmation_modal, %{show: false})
-  {:ok, socket}
-end
+**Never build a hand-rolled confirmation modal** — it drifts from the kit's
+dialog on translations, dark themes, focus trapping and accessibility.
 
-# Request confirmation
-def handle_event("request_delete", %{"id" => id, "name" => name}, socket) do
-  modal = %{
-    show: true,
-    title: "Confirm Delete",
-    message: "Are you sure you want to delete #{name}?",
-    button_text: "Delete",
-    action: "delete_item",
-    id: id
-  }
-  {:noreply, assign(socket, :confirmation_modal, modal)}
-end
+### Forms
 
-# Cancel confirmation
-def handle_event("cancel_confirmation", _params, socket) do
-  {:noreply, assign(socket, :confirmation_modal, %{show: false})}
-end
-
-# Execute confirmed action
-def handle_event("confirm_action", %{"action" => action, "id" => id}, socket) do
-  socket = assign(socket, :confirmation_modal, %{show: false})
-
-  case action do
-    "delete_item" -> handle_delete(id, socket)
-    _ -> {:noreply, socket}
-  end
-end
-```
-
-### Benefits
-
-- ✅ **Cross-browser compatibility** - Works in all browsers including Safari
-- ✅ **Better UX** - Customizable modal design matching your theme
-- ✅ **Flexible** - Can include additional information in confirmation dialog
-- ✅ **Testable** - Can be tested with LiveView testing helpers
-- ✅ **No JavaScript** - Pure Phoenix LiveView solution
-- ✅ **Documentation** - Self-documenting with `@doc` and examples
-- ✅ **Maintainability** - Single source of truth for formatting logic
+- **Every `<form phx-change=…>` needs a unique `id`** — without it LiveView
+  form recovery is silently disabled. LiveComponent → derive from `@id`;
+  inside a comprehension → include the row uuid.
+- A `disabled` `<.checkbox>` still submits its **un-disabled** hidden
+  `value="false"` fallback. Don't use `disabled` to mean "inactive right now"
+  in a settings form.
 
 ### Protected Routes
 - Wrap protected LiveView routes in `live_session` with appropriate `on_mount` hooks
 - Use scope-based authentication for fine-grained access control
 
+### Content Security Policy
+
+- Every inline `<script>` and `<style>` carries the host's nonce:
+  `nonce={PhoenixKitWeb.CSP.nonce(:script)}` in HEEx.
+- **No inline event handlers** (`onclick=`, `onerror=` …). Use `data-pk-*`
+  attributes (handled by one document listener in `phoenix_kit.js`) or
+  `phx-` bindings.
+- A `<style>` or `<script>` the bundles create is stamped with
+  `PhoenixKitInternals.adoptStyle(el)` before inserting it.
+
 ## Installation
 PhoenixKit uses Igniter for semi-automatic installation, handling migration generation, configuration, and router integration automatically.
+
+- `mix phoenix_kit.install` — install
+- `mix phoenix_kit.update` — update
+- `mix phoenix_kit.status` — installation status
+- `mix phoenix_kit.doctor` — diagnose common issues
 
 ## Architecture
 - Library-first design (not an OTP application)
 - PostgreSQL-only for production optimization
-- Versioned schema migrations with forward compatibility
+- Versioned schema migrations with forward compatibility (Oban-style, in `lib/phoenix_kit/migrations/postgres/`)
 - Minimal dependencies, uses your existing infrastructure
+- Feature modules live in standalone `phoenix_kit_*` Hex packages; core provides the foundation (auth, roles, settings, admin chrome, components, API)
