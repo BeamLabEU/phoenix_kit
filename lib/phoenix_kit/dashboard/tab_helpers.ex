@@ -44,7 +44,17 @@ defmodule PhoenixKit.Dashboard.TabHelpers do
         MapSet.new()
       else
         best = ranked |> Enum.map(&elem(&1, 0)) |> Enum.max()
-        for {^best, parent} <- ranked, into: MapSet.new(), do: parent
+
+        # A sidebar entry already lit by its own prefix is the better answer
+        # than a hidden page that matched only a prefix too: on
+        # `/admin/shop/orders/7`, Orders (`/admin/shop/orders`) and not the
+        # parent of a hidden `/admin/shop/:slug`. A hidden page that ends
+        # where the path ends still lights its parent.
+        if List.last(best) == 0 and Enum.any?(tabs, &(Map.get(&1, :active) == true)) do
+          MapSet.new()
+        else
+          for {^best, parent} <- ranked, into: MapSet.new(), do: parent
+        end
       end
 
     if MapSet.size(parents) == 0 do

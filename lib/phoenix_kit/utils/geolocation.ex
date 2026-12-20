@@ -91,11 +91,26 @@ defmodule PhoenixKit.Utils.Geolocation do
 
   @default_providers [:ipapi_co, :ipwho_is]
 
+  @known_providers [:ipapi_co, :ipwho_is, :ip_api]
+
   @doc false
+  # A list with no known provider in it (a typo, or names given as strings)
+  # would turn every lookup off without a word; it reads as the default.
   def providers do
     case Application.get_env(:phoenix_kit, :geolocation_providers, @default_providers) do
       list when is_list(list) and list != [] ->
-        Enum.filter(list, &(&1 in [:ipapi_co, :ipwho_is, :ip_api]))
+        case Enum.filter(list, &(&1 in @known_providers)) do
+          [] ->
+            Logger.warning(
+              "PhoenixKit: :geolocation_providers names no known provider " <>
+                "(#{inspect(@known_providers)}); using the default #{inspect(@default_providers)}"
+            )
+
+            @default_providers
+
+          known ->
+            known
+        end
 
       _ ->
         @default_providers
@@ -211,7 +226,11 @@ defmodule PhoenixKit.Utils.Geolocation do
   end
 
   defp make_http_request(url) do
-    case Req.get(url, [receive_timeout: 5_000, retry: false] ++ req_options()) do
+    # The connect step gets its own bound: Req's default is 30 s, and the
+    # providers are tried one after another during a sign-up.
+    opts = [receive_timeout: 5_000, connect_options: [timeout: 3_000], retry: false]
+
+    case Req.get(url, opts ++ req_options()) do
       {:ok, %{status: 200, body: body}} when is_map(body) ->
         {:ok, body}
 

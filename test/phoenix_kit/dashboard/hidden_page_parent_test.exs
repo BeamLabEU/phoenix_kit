@@ -122,6 +122,36 @@ defmodule PhoenixKit.Dashboard.HiddenPageParentTest do
       assert Enum.find(result, &(&1.id == :m_items)).active
     end
 
+    test "a hidden page that matched only a prefix does not light a second parent" do
+      orders = tab(%{id: :orders, path: "/admin/shop/orders"})
+      categories = tab(%{id: :categories, path: "/admin/shop/categories"})
+
+      hidden = [
+        tab(%{id: :category, path: "/admin/shop/:slug", visible: false, parent: :categories})
+      ]
+
+      path = "/admin/shop/orders/123"
+
+      result =
+        [orders, categories]
+        |> TabHelpers.add_active_state(path)
+        |> TabHelpers.activate_hidden_parents(hidden, path)
+
+      assert Enum.find(result, &(&1.id == :orders)).active
+      refute Enum.find(result, &(&1.id == :categories)).active
+
+      # The same hidden page, open on its own, still lights its parent.
+      path = "/admin/shop/shoes"
+
+      result =
+        [orders, categories]
+        |> TabHelpers.add_active_state(path)
+        |> TabHelpers.activate_hidden_parents(hidden, path)
+
+      assert Enum.find(result, &(&1.id == :categories)).active
+      refute Enum.find(result, &(&1.id == :orders)).active
+    end
+
     test "a trailing glob ranks below a page that ends where the path ends" do
       tabs = [
         tab(%{id: :agencies, path: "/admin/directory/agencies"}),

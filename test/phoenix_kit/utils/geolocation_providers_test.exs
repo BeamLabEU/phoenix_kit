@@ -77,5 +77,13 @@ defmodule PhoenixKit.Utils.GeolocationProvidersTest do
 
     Application.put_env(:phoenix_kit, :geolocation_providers, [:nope, :ipwho_is])
     assert Geolocation.providers() == [:ipwho_is]
+
+    # No known name at all (a typo, or strings from an env var): the default,
+    # not every lookup turned off.
+    Application.put_env(:phoenix_kit, :geolocation_providers, [:nope, "ipwho_is"])
+
+    assert ExUnit.CaptureLog.capture_log(fn ->
+             assert Geolocation.providers() == [:ipapi_co, :ipwho_is]
+           end) =~ "names no known provider"
   end
 end
