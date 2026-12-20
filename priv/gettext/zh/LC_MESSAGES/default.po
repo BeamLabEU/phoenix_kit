@@ -31354,3 +31354,221 @@ msgstr "通过切换角色以某个角色操作的人，只有在以所选角色
 #, elixir-autogen, elixir-format
 msgid "Who gets offline mode"
 msgstr "谁可以使用离线模式"
+
+#: lib/phoenix_kit/offline.ex:182
+#, elixir-autogen, elixir-format
+msgid "Log out and delete unsent changes?"
+msgstr "退出登录并删除未发送的更改？"
+
+#: lib/phoenix_kit/offline.ex:183
+#, elixir-autogen, elixir-format
+msgid "Changes made on this device and not sent yet: %{count}. Logging out deletes them. To keep them, cancel, go online and wait until they are sent."
+msgstr "此设备上尚未发送的更改：%{count}。退出登录会删除它们。如需保留，请取消，连接网络并等待它们发送完成。"
+
+#: lib/phoenix_kit/offline.ex:187
+#, elixir-autogen, elixir-format
+msgid "Changes made on this device may not be sent yet. Logging out deletes them. To keep them, cancel, go online and wait until they are sent."
+msgstr "此设备上的更改可能尚未发送。退出登录会删除它们。如需保留，请取消，连接网络并等待它们发送完成。"
+
+#: lib/phoenix_kit/offline.ex:190
+#, elixir-autogen, elixir-format
+msgid "Log out and delete"
+msgstr "退出登录并删除"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Offline"
+msgstr "离线"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Downloading “%{name}” for offline use: %{done} of %{total}"
+msgstr "正在下载“%{name}”以供离线使用：%{done} / %{total}"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "“%{name}” is available offline on this device."
+msgstr "“%{name}”已可在此设备上离线使用。"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "“%{name}” is offline, but %{count} files could not be downloaded. Try again to finish."
+msgstr "“%{name}”已离线，但有 %{count} 个文件未能下载。请重试以完成。"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Not enough space on this device: it needs %{need}, and %{free} is free."
+msgstr "此设备空间不足：需要 %{need}，可用 %{free}。"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Too many photos to keep offline: %{count}; the limit is %{max}."
+msgstr "照片太多，无法离线保存：%{count}；上限为 %{max}。"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Too large to keep offline: %{size}; the limit is %{max}."
+msgstr "太大，无法离线保存：%{size}；上限为 %{max}。"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "The download could not start. Check the connection and try again."
+msgstr "无法开始下载。请检查网络连接后重试。"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "This browser cannot keep files offline."
+msgstr "此浏览器无法离线保存文件。"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Stop"
+msgstr "停止"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "“%{name}” was removed from this device."
+msgstr "已从此设备移除“%{name}”。"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "On this device since %{when}. Downloading again updates it."
+msgstr "自 %{when} 起保存在此设备上。再次下载即可更新。"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Make available offline"
+msgstr "设为离线可用"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Downloads the photos of “%{name}” and their drawings to this device, to open them with no connection."
+msgstr "将“%{name}”中的照片及其标注下载到此设备，以便在无网络时打开。"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Only this folder"
+msgstr "仅此文件夹"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Remove from this device"
+msgstr "从此设备移除"
+
+#: lib/phoenix_kit_web/components/media_browser/helpers.ex
+#, elixir-autogen, elixir-format
+msgid "No photos"
+msgstr "没有照片"
+
+#: lib/phoenix_kit_web/components/media_browser.ex
+#, elixir-autogen, elixir-format
+msgid "This folder cannot be made available offline."
+msgstr "无法将此文件夹设为离线可用。"
+
+#: lib/modules/storage/web/settings.html.heex
+#, elixir-autogen, elixir-format
+msgid "Folders available offline"
+msgstr "文件夹离线可用"
+
+#: lib/modules/storage/web/settings.html.heex
+#, elixir-autogen, elixir-format
+msgid "Anyone who can open a folder in Media can download its photos and their drawings to their device, to look at and mark them with no connection. Needs the offline mode of the site to be on."
+msgstr "能在媒体中打开文件夹的人，都可以将其中的照片及标注下载到自己的设备，以便在无网络时查看和标注。需要开启网站的离线模式。"
+
+#: lib/modules/storage/web/settings.html.heex
+#, elixir-autogen, elixir-format
+msgid "Most photos in an offline folder"
+msgstr "离线文件夹的最多照片数"
+
+#: lib/modules/storage/web/settings.html.heex
+#, elixir-autogen, elixir-format
+msgid "A folder with more photos than this (its subfolders included, when they are asked for) cannot be made available offline (1 to %{max})."
+msgstr "照片数超过此值的文件夹（如选择包含子文件夹，则一并计算）无法设为离线可用（1 到 %{max}）。"
+
+#: lib/modules/storage/web/settings.html.heex
+#, elixir-autogen, elixir-format
+msgid "Largest offline folder (MB)"
+msgstr "离线文件夹最大大小（MB）"
+
+#: lib/modules/storage/web/settings.html.heex
+#, elixir-autogen, elixir-format
+msgid "What one offline folder may download to a device, at most (1 to %{max} MB). The device also checks its own free space first."
+msgstr "一个离线文件夹最多可下载到设备的大小（1 到 %{max} MB）。设备也会先检查自身的可用空间。"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "With its %{count} subfolder"
+msgid_plural "With its %{count} subfolders"
+msgstr[0] "包括其 %{count} 个子文件夹"
+
+#: lib/phoenix_kit_web/components/media_browser/helpers.ex
+#, elixir-autogen, elixir-format
+msgid "%{count} photo, %{size}"
+msgid_plural "%{count} photos, %{size}"
+msgstr[0] "%{count} 张照片，%{size}"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "No connection. Changes are kept on this device."
+msgstr "无网络连接。更改保存在此设备上。"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Changes not sent yet: %{count}"
+msgstr "尚未发送的更改：%{count}"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "The changes made offline were sent."
+msgstr "离线时所做的更改已发送。"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Some changes could not be sent yet. They stay on this device."
+msgstr "部分更改暂时无法发送，它们仍保留在此设备上。"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Preparing “%{name}” for offline use: %{done} of %{total}"
+msgstr "正在准备“%{name}”以供离线使用：%{done} / %{total}"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Back online. Sending the changes made offline: %{count}"
+msgstr "已恢复连接。正在发送离线时所做的更改：%{count}"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "This needs a connection."
+msgstr "此操作需要网络连接。"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "This picture was not downloaded for offline use."
+msgstr "此图片未下载以供离线使用。"
+
+#: lib/phoenix_kit_web/components/account_menu.ex
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Go offline"
+msgstr "离线使用"
+
+#: lib/phoenix_kit_web/components/account_menu.ex
+#, elixir-autogen, elixir-format
+msgid "Not available on this page yet"
+msgstr "此页面暂不可用"
+
+#: lib/phoenix_kit_web/components/account_menu.ex
+#, elixir-autogen, elixir-format
+msgid "Keep this page for use with no connection"
+msgstr "保留此页面以便无网络时使用"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "%{count} to send"
+msgstr "待发送：%{count}"
+
+#: lib/phoenix_kit_web/components/account_menu.ex
+#, elixir-autogen, elixir-format
+msgid "Ready offline. Downloaded %{when}."
+msgstr "可离线使用。下载于 %{when}。"

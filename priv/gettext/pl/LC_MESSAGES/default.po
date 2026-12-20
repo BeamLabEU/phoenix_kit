@@ -31432,3 +31432,225 @@ msgstr "Osoba działająca w jednej roli dzięki zmianie roli ma tryb offline ty
 #, elixir-autogen, elixir-format
 msgid "Who gets offline mode"
 msgstr "Kto ma tryb offline"
+
+#: lib/phoenix_kit/offline.ex:182
+#, elixir-autogen, elixir-format
+msgid "Log out and delete unsent changes?"
+msgstr "Wylogować się i usunąć niewysłane zmiany?"
+
+#: lib/phoenix_kit/offline.ex:183
+#, elixir-autogen, elixir-format
+msgid "Changes made on this device and not sent yet: %{count}. Logging out deletes them. To keep them, cancel, go online and wait until they are sent."
+msgstr "Zmiany wprowadzone na tym urządzeniu i jeszcze niewysłane: %{count}. Wylogowanie je usunie. Aby je zachować, anuluj, połącz się z internetem i poczekaj, aż zostaną wysłane."
+
+#: lib/phoenix_kit/offline.ex:187
+#, elixir-autogen, elixir-format
+msgid "Changes made on this device may not be sent yet. Logging out deletes them. To keep them, cancel, go online and wait until they are sent."
+msgstr "Zmiany wprowadzone na tym urządzeniu mogą być jeszcze niewysłane. Wylogowanie je usunie. Aby je zachować, anuluj, połącz się z internetem i poczekaj, aż zostaną wysłane."
+
+#: lib/phoenix_kit/offline.ex:190
+#, elixir-autogen, elixir-format
+msgid "Log out and delete"
+msgstr "Wyloguj i usuń"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Offline"
+msgstr "Offline"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Downloading “%{name}” for offline use: %{done} of %{total}"
+msgstr "Pobieranie „%{name}” do użytku offline: %{done} z %{total}"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "“%{name}” is available offline on this device."
+msgstr "„%{name}” jest dostępny offline na tym urządzeniu."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "“%{name}” is offline, but %{count} files could not be downloaded. Try again to finish."
+msgstr "„%{name}” jest offline, ale nie udało się pobrać plików: %{count}. Spróbuj ponownie, aby dokończyć."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Not enough space on this device: it needs %{need}, and %{free} is free."
+msgstr "Za mało miejsca na tym urządzeniu: potrzeba %{need}, wolne jest %{free}."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Too many photos to keep offline: %{count}; the limit is %{max}."
+msgstr "Za dużo zdjęć, by trzymać je offline: %{count}; limit to %{max}."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Too large to keep offline: %{size}; the limit is %{max}."
+msgstr "Za duże, by trzymać offline: %{size}; limit to %{max}."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "The download could not start. Check the connection and try again."
+msgstr "Nie udało się rozpocząć pobierania. Sprawdź połączenie i spróbuj ponownie."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "This browser cannot keep files offline."
+msgstr "Ta przeglądarka nie może przechowywać plików offline."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Stop"
+msgstr "Zatrzymaj"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "“%{name}” was removed from this device."
+msgstr "„%{name}” usunięto z tego urządzenia."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "On this device since %{when}. Downloading again updates it."
+msgstr "Na tym urządzeniu od %{when}. Ponowne pobranie je zaktualizuje."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Make available offline"
+msgstr "Udostępnij offline"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Downloads the photos of “%{name}” and their drawings to this device, to open them with no connection."
+msgstr "Pobiera zdjęcia z „%{name}” i ich rysunki na to urządzenie, by można je było otworzyć bez połączenia."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Only this folder"
+msgstr "Tylko ten folder"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Remove from this device"
+msgstr "Usuń z tego urządzenia"
+
+#: lib/phoenix_kit_web/components/media_browser/helpers.ex
+#, elixir-autogen, elixir-format
+msgid "No photos"
+msgstr "Brak zdjęć"
+
+#: lib/phoenix_kit_web/components/media_browser.ex
+#, elixir-autogen, elixir-format
+msgid "This folder cannot be made available offline."
+msgstr "Tego folderu nie można udostępnić offline."
+
+#: lib/modules/storage/web/settings.html.heex
+#, elixir-autogen, elixir-format
+msgid "Folders available offline"
+msgstr "Foldery dostępne offline"
+
+#: lib/modules/storage/web/settings.html.heex
+#, elixir-autogen, elixir-format
+msgid "Anyone who can open a folder in Media can download its photos and their drawings to their device, to look at and mark them with no connection. Needs the offline mode of the site to be on."
+msgstr "Każdy, kto może otworzyć folder w Mediach, może pobrać jego zdjęcia i ich rysunki na swoje urządzenie, by przeglądać je i oznaczać bez połączenia. Wymaga włączonego trybu offline witryny."
+
+#: lib/modules/storage/web/settings.html.heex
+#, elixir-autogen, elixir-format
+msgid "Most photos in an offline folder"
+msgstr "Najwięcej zdjęć w folderze offline"
+
+#: lib/modules/storage/web/settings.html.heex
+#, elixir-autogen, elixir-format
+msgid "A folder with more photos than this (its subfolders included, when they are asked for) cannot be made available offline (1 to %{max})."
+msgstr "Folderu z większą liczbą zdjęć (wraz z podfolderami, jeśli zostaną wybrane) nie można udostępnić offline (od 1 do %{max})."
+
+#: lib/modules/storage/web/settings.html.heex
+#, elixir-autogen, elixir-format
+msgid "Largest offline folder (MB)"
+msgstr "Największy folder offline (MB)"
+
+#: lib/modules/storage/web/settings.html.heex
+#, elixir-autogen, elixir-format
+msgid "What one offline folder may download to a device, at most (1 to %{max} MB). The device also checks its own free space first."
+msgstr "Ile najwyżej może pobrać na urządzenie jeden folder offline (od 1 do %{max} MB). Urządzenie najpierw sprawdza też własne wolne miejsce."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "With its %{count} subfolder"
+msgid_plural "With its %{count} subfolders"
+msgstr[0] "Z %{count} podfolderem"
+msgstr[1] "Z %{count} podfolderami"
+msgstr[2] "Z %{count} podfolderami"
+
+#: lib/phoenix_kit_web/components/media_browser/helpers.ex
+#, elixir-autogen, elixir-format
+msgid "%{count} photo, %{size}"
+msgid_plural "%{count} photos, %{size}"
+msgstr[0] "%{count} zdjęcie, %{size}"
+msgstr[1] "%{count} zdjęcia, %{size}"
+msgstr[2] "%{count} zdjęć, %{size}"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "No connection. Changes are kept on this device."
+msgstr "Brak połączenia. Zmiany są zachowywane na tym urządzeniu."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Changes not sent yet: %{count}"
+msgstr "Niewysłane zmiany: %{count}"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "The changes made offline were sent."
+msgstr "Zmiany wprowadzone offline zostały wysłane."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Some changes could not be sent yet. They stay on this device."
+msgstr "Niektórych zmian nie udało się jeszcze wysłać. Pozostają na tym urządzeniu."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Preparing “%{name}” for offline use: %{done} of %{total}"
+msgstr "Przygotowywanie „%{name}” do użytku offline: %{done} z %{total}"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Back online. Sending the changes made offline: %{count}"
+msgstr "Znów online. Wysyłanie zmian wprowadzonych offline: %{count}"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "This needs a connection."
+msgstr "To wymaga połączenia."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "This picture was not downloaded for offline use."
+msgstr "To zdjęcie nie zostało pobrane do użytku offline."
+
+#: lib/phoenix_kit_web/components/account_menu.ex
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "Go offline"
+msgstr "Przejdź w tryb offline"
+
+#: lib/phoenix_kit_web/components/account_menu.ex
+#, elixir-autogen, elixir-format
+msgid "Not available on this page yet"
+msgstr "Jeszcze niedostępne na tej stronie"
+
+#: lib/phoenix_kit_web/components/account_menu.ex
+#, elixir-autogen, elixir-format
+msgid "Keep this page for use with no connection"
+msgstr "Zachowaj tę stronę do użytku bez połączenia"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "%{count} to send"
+msgstr "Do wysłania: %{count}"
+
+#: lib/phoenix_kit_web/components/account_menu.ex
+#, elixir-autogen, elixir-format
+msgid "Ready offline. Downloaded %{when}."
+msgstr "Gotowe offline. Pobrano %{when}."

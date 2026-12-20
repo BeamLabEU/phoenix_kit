@@ -639,6 +639,64 @@
                 min="1"
               />
             </div>
+
+            <%!-- Folders made available offline (Storage.OfflineFolders) --%>
+            <div class="fieldset">
+              <.checkbox
+                name="form_offline_folders"
+                checked={@form_offline_folders}
+                phx-click="toggle_form_offline_folders"
+                label={gettext("Folders available offline")}
+              >
+                <:description>
+                  {gettext(
+                    "Anyone who can open a folder in Media can download its photos and their drawings to their device, to look at and mark them with no connection. Needs the offline mode of the site to be on."
+                  )}
+                </:description>
+              </.checkbox>
+            </div>
+
+            <div class="fieldset">
+              <div class="mb-2">
+                <span class="fieldset-legend font-semibold">
+                  {gettext("Most photos in an offline folder")}
+                </span>
+                <span class="block text-xs text-base-content/60">
+                  {gettext(
+                    "A folder with more photos than this (its subfolders included, when they are asked for) cannot be made available offline (1 to %{max}).",
+                    max: PhoenixKit.Modules.Storage.OfflineFolders.max_files_ceiling()
+                  )}
+                </span>
+              </div>
+              <.input
+                type="number"
+                name="form_offline_max_files"
+                value={@form_offline_max_files}
+                min="1"
+                max={PhoenixKit.Modules.Storage.OfflineFolders.max_files_ceiling()}
+              />
+            </div>
+
+            <div class="fieldset">
+              <div class="mb-2">
+                <span class="fieldset-legend font-semibold">
+                  {gettext("Largest offline folder (MB)")}
+                </span>
+                <span class="block text-xs text-base-content/60">
+                  {gettext(
+                    "What one offline folder may download to a device, at most (1 to %{max} MB). The device also checks its own free space first.",
+                    max: PhoenixKit.Modules.Storage.OfflineFolders.max_mb_ceiling()
+                  )}
+                </span>
+              </div>
+              <.input
+                type="number"
+                name="form_offline_max_mb"
+                value={@form_offline_max_mb}
+                min="1"
+                max={PhoenixKit.Modules.Storage.OfflineFolders.max_mb_ceiling()}
+              />
+            </div>
           </.form>
 
           <%!-- Apply Button --%>
@@ -650,7 +708,10 @@
               @form_max_concurrent_uploads == @max_concurrent_uploads and
               @form_resumable_uploads == @resumable_uploads and
               @form_trash_retention_days == @trash_retention_days and
-              @form_bucket_log_retention_days == @bucket_log_retention_days %>
+              @form_bucket_log_retention_days == @bucket_log_retention_days and
+              @form_offline_folders == @offline_folders and
+              @form_offline_max_files == @offline_max_files and
+              @form_offline_max_mb == @offline_max_mb %>
           <div class="fieldset mt-4">
             <button
               type="button"

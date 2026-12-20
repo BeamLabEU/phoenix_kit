@@ -261,6 +261,25 @@ test("after a reconnect the size is sent again, even the same one", () => {
   assert.deepEqual(pushed, ["20", "20"]);
 });
 
+test("taken out of the page, its observers firing push nothing", (t) => {
+  // A page working offline holds LiveView's elements aside while it shows a
+  // kept folder: with no component around it, a push would reach the
+  // LiveView, which has no such event.
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const { hook, state, pushed, resized } = page();
+  hook.mounted();
+  assert.deepEqual(pushed, ["20"]);
+  hook.el.isConnected = false;
+  state.width = 600;
+  state.gridTop = 260;
+  resized(t);
+  hook.reconnected();
+  assert.deepEqual(pushed, ["20"]);
+  hook.el.isConnected = true;
+  hook.reconnected();
+  assert.deepEqual(pushed, ["20", "12"]);
+});
+
 test("a table's Auto (an admin list) sends nothing on a reconnect", () => {
   const { hook, pushed } = page();
   hook.mounted();

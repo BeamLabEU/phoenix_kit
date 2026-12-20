@@ -447,7 +447,12 @@ defmodule PhoenixKit.MixProject do
       #
       # 0.29.4 within it: etcher's own fresco requirement is open to the end
       # of 0.x (tessera's is from 0.3.13), see the top of this block.
-      {:etcher, ">= 0.29.4 and < 1.0.0"},
+      #
+      # 0.33.0: Media offline (Go offline in the account menu) needs
+      # `Etcher.offline.seed/mount/unmount/sync/dirtyKeys`, `mode_memory` (the
+      # viewer stays in Annotate on next/previous), the cancelable
+      # `etcher:server-back`, and the laser meter's reconnect and readings strip.
+      {:etcher, ">= 0.33.0 and < 1.0.0"},
 
       # QR device-handoff login ("scan to sign in" on the login page).
       #

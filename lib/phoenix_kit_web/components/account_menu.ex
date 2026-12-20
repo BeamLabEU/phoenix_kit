@@ -11,6 +11,8 @@ defmodule PhoenixKitWeb.Components.AccountMenu do
     * `accounts_section/1` — the signed-in accounts, with switch and remove.
     * `add_account_modal/1` — the "Add account" dialog, OAuth buttons included.
     * `theme_section/1` — the "Theme" row: System, light, dark.
+    * `go_offline_item/1` — "Go offline": keep this page for use with no
+      connection, on the pages that can.
 
   The menus around them differ (the admin header has its own theme picker
   beside the menu and the role badge, the other the guest links), so they
@@ -34,6 +36,76 @@ defmodule PhoenixKitWeb.Components.AccountMenu do
 
   import PhoenixKitWeb.Components.Core.Input, only: [input: 1]
   import PhoenixKitWeb.Components.Core.TurnstileWidget, only: [turnstile_widget: 1]
+
+  @doc """
+  The "Go offline" row of an account menu: keep the page on screen for use
+  with no connection.
+
+  Offline comes to the interface one page at a time. Every page shows the
+  row, but only a page that can work offline makes it do anything: one that
+  renders an element with `data-pk-offline-provider` (Media, with a folder
+  open). Elsewhere the row stays greyed out with "Not available on this page
+  yet". `phoenix_kit.js` enables it (`PhoenixKitOffline.provider`) and, on a
+  click, sends the provider the `pk:go-offline` event; the provider asks its
+  questions and downloads what the page needs.
+
+  Renders nothing unless `PhoenixKit.Offline.available?/0`.
+  Guide: `dev_docs/guides/2026-12-11-offline-foundation.md`.
+  """
+  attr :id, :string, required: true, doc: "unique on the page"
+
+  def go_offline_item(assigns) do
+    assigns = assign(assigns, :on, PhoenixKit.Offline.available?())
+
+    ~H"""
+    <li :if={@on} id={@id} data-pk-go-offline class="menu-disabled">
+      <button
+        type="button"
+        disabled
+        aria-disabled="true"
+        class="flex items-center gap-3"
+        title={gettext("Not available on this page yet")}
+        data-t-unavailable={gettext("Not available on this page yet")}
+        data-t-ready={gettext("Keep this page for use with no connection")}
+        data-t-kept={gettext("Ready offline. Downloaded %{when}.", when: "%{when}")}
+      >
+        <PhoenixKitWeb.Components.Core.Icon.icon name="hero-cloud-arrow-down" class="w-4 h-4" />
+        <span class="flex flex-col items-start">
+          <span class="flex items-center gap-1">
+            {gettext("Go offline")}
+            <span data-pk-go-offline-check class="hidden">
+              <PhoenixKitWeb.Components.Core.Icon.icon
+                name="hero-check-circle-solid"
+                class="w-4 h-4 text-success"
+              />
+            </span>
+          </span>
+          <span data-pk-go-offline-hint class="text-xs opacity-70">
+            {gettext("Not available on this page yet")}
+          </span>
+        </span>
+      </button>
+    </li>
+    """
+  end
+
+  @doc """
+  Where a page that works offline shows its state, beside the account menu:
+  "Offline" without a connection, and how many changes wait to be sent.
+  Nothing while all is well online (the Go offline item says a page is
+  kept). Empty until
+  the page's own code fills it (`PhoenixKitOfflinePage`); LiveView leaves
+  what it holds alone. Renders nothing where offline is not available.
+  """
+  attr :id, :string, required: true
+
+  def offline_status(assigns) do
+    assigns = assign(assigns, :on, PhoenixKit.Offline.available?())
+
+    ~H"""
+    <span :if={@on} id={@id} phx-update="ignore" data-pk-offline-status class="contents"></span>
+    """
+  end
 
   @doc """
   The "Theme" row of an account menu: follow the system, or the light or the

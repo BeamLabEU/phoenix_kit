@@ -491,7 +491,10 @@ test("readMarker reads the person and the caps", () => {
   const p = makePage();
   assert.equal(off.readMarker(p.document), null);
   p.el({ "data-pk-offline": "", "data-pk-offline-user": "u1", "data-pk-offline-max-entries": "7" });
-  assert.deepEqual(off.readMarker(p.document), { user: "u1", maxEntries: 7, maxBytes: 1000000, maxAgeMs: 30 * 86400000 });
+  assert.deepEqual(off.readMarker(p.document), { user: "u1", maxEntries: 7, maxBytes: 1000000, maxAgeMs: 30 * 86400000, worker: null });
+  const q = makePage();
+  q.el({ "data-pk-offline": "", "data-pk-offline-user": "u1", "data-pk-offline-sw": "/phoenix_kit/assets/etcher-offline-sw.js" });
+  assert.equal(off.readMarker(q.document).worker, "/phoenix_kit/assets/etcher-offline-sw.js", "and the worker it names");
 });
 
 test("unavailable without a marker, without IndexedDB, for a bad namespace, or anon without opting in", async () => {
