@@ -1,5 +1,60 @@
 # PhoenixKit 3.13.0 release review — Codex
 
+## Fixes and verification of `cbac041e3` on 2026-12-20
+
+**All three findings from the review of `820f91ed9` are closed.** This
+supersedes the hold below. I fixed the worker, browser code and Media
+dialog in `cbac041e3`, added regression tests and updated the changelog
+and [offline guide](../../guides/2026-12-11-offline-foundation.md#the-offline-service-worker).
+
+1. **Interrupted writes.** The [worker](../../../priv/static/assets/phoenix_kit_offline_sw.js#L434)
+   writes the replacement page and assets to an inactive cache. It
+   switches the account's saved pointer only after every required write
+   succeeds. Concurrent saves take turns. A partial response and a
+   `Vary: *` rejection both left B incomplete and A usable offline.
+   I also closed Chromium while the new bundle was partly written,
+   shut down both servers and reopened the same profile offline.
+   A still loaded its controls and opened page two.
+2. **Deployments.** The [worker checks](../../../priv/static/assets/phoenix_kit_offline_sw.js#L494)
+   the required URLs in the fetched HTML and the library filenames in
+   generated install facts against the open tab. With either a changed
+   digest or changed admin filename at the same install-script URL, the
+   stale tab refused the download. A fresh tab succeeded. Media asks
+   the user to reload and retry in all supported languages.
+3. **Slow optional scripts.** The [worker replies](../../../priv/static/assets/phoenix_kit_offline_sw.js#L592)
+   before trying missing optional files. Their fetches have a six-second
+   limit. With analytics delayed for 33 seconds, the folder was ready
+   in 49 ms on localhost and opened page two offline.
+
+### Verification and limits
+
+- All 16 original Chromium scenarios passed, including the four that
+  failed before. The two additional cases with an unchanged install-script
+  URL and the browser restart check passed too. Chromium 159 ran the
+  generated service worker and shipped bundles against temporary
+  localhost fixtures with synthetic accounts and pages.
+- In an extra check I stopped the worker through DevTools during the
+  partial write and shut down both servers. Reload and page two worked.
+  Adding Playwright offline emulation to that forced stop stalled the
+  reload even in a control with a completed download. I could not verify
+  that combination. The full browser restart above used offline
+  emulation successfully.
+- The [worker regression tests](../../../test/js/offline_worker.test.cjs#L470)
+  cover failed response bodies, cache and pointer write failures, cold
+  starts, overlapping saves, deployment changes and delayed analytics.
+  Eight of nine targeted checks failed against the previous code. The
+  concurrent save check passed both before and after the change.
+- `mix precommit` passed, including 1,692 JavaScript tests. All 504 tests
+  in the 26 Elixir test files changed since `d1605ad4d` passed with
+  PostgreSQL, seed 608469 and six concurrent cases. The database role
+  lacks `CREATEROLE`. I did not rerun the full Elixir suite.
+- `mix prerelease` passed all seven release checks and removed the
+  tarball. ExDoc still warns about filtered references.
+- Budget space for two copies of the saved page and its assets. Photo
+  packs remain separate. Hosts should version asset URLs when changing
+  code or imports. Arbitrary host code changes behind identical URLs
+  cannot be inferred from the kit's install facts.
+
 ## Verification of `820f91ed9` on 2026-12-20
 
 **Hold 3.13.0.** The Chromium cases from the previous review now pass.
