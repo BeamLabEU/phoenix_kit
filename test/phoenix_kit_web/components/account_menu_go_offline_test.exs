@@ -8,6 +8,7 @@ defmodule PhoenixKitWeb.Components.AccountMenuGoOfflineTest do
 
   import Phoenix.LiveViewTest
 
+  alias Ecto.Adapters.SQL.Sandbox
   alias PhoenixKitWeb.Components.AccountMenu
 
   setup do
@@ -47,7 +48,7 @@ defmodule PhoenixKitWeb.Components.AccountMenuGoOfflineTest do
     # The roles setting has to be read as a value: a primed settings cache is
     # consulted before the database (or the update-mode short-circuit).
     if Application.get_env(:phoenix_kit, :test_repo_available, false),
-      do: :ok = Ecto.Adapters.SQL.Sandbox.checkout(PhoenixKit.Test.Repo)
+      do: :ok = Sandbox.checkout(PhoenixKit.Test.Repo)
 
     start_supervised!({PhoenixKit.Cache.Registry, []})
     start_supervised!({PhoenixKit.Cache, name: :settings})
