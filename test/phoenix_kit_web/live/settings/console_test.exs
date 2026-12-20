@@ -98,6 +98,29 @@ defmodule PhoenixKitWeb.Live.Settings.ConsoleTest do
     assert ConsoleAgent.list_links() == []
   end
 
+  test "toggling an item updates sharing and a stale page handles a forgotten link", %{
+    conn: conn,
+    user: user
+  } do
+    {:ok, _link, url} = ConsoleAgent.start_linking("https://console.example", user)
+    state = url |> URI.parse() |> Map.fetch!(:query) |> URI.decode_query() |> Map.fetch!("state")
+    {:ok, link} = ConsoleAgent.complete_linking(state, "the-code", user)
+    {:ok, link} = ConsoleAgent.confirm_linking(link)
+
+    {:ok, view, _html} = live(conn, @page)
+
+    view |> element("#console-item-core-failed_jobs input[type=checkbox]") |> render_click()
+    assert Items.enabled?(ConsoleAgent.get_link(link.uuid), "core.failed_jobs")
+
+    view |> element("#console-item-core-failed_jobs input[type=checkbox]") |> render_click()
+    refute Items.enabled?(ConsoleAgent.get_link(link.uuid), "core.failed_jobs")
+
+    :ok = ConsoleAgent.forget(link)
+    html = view |> element("#console-linked button", "Pause") |> render_click()
+    assert html =~ "The link changed meanwhile. Check it again."
+    assert html =~ "Connect to a console"
+  end
+
   defmodule NoClient do
     @moduledoc false
     def child_spec(_opts), do: %{id: __MODULE__, start: {__MODULE__, :start_link, []}}

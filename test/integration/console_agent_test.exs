@@ -214,6 +214,19 @@ defmodule PhoenixKit.Integration.ConsoleAgentTest do
                {:error, :invalid_url}
 
       assert ConsoleAgent.normalize_console_url("ftp://x") == {:error, :invalid_url}
+      assert ConsoleAgent.normalize_console_url("not a url") == {:error, :invalid_url}
+
+      assert ConsoleAgent.normalize_console_url("https://console.example:99999") ==
+               {:error, :invalid_url}
+
+      assert ConsoleAgent.normalize_console_url("https://console.example:0") ==
+               {:error, :invalid_url}
+
+      assert ConsoleAgent.normalize_console_url("https://user:pass@console.example") ==
+               {:error, :invalid_url}
+
+      assert ConsoleAgent.normalize_console_url("https://bad\r\nhost") == {:error, :invalid_url}
+      assert ConsoleAgent.normalize_console_url("") == {:error, :invalid_url}
     end
   end
 
@@ -483,6 +496,11 @@ defmodule PhoenixKit.Integration.ConsoleAgentTest do
       assert List.last(requests(state)).type == "unlink"
       assert List.last(requests(state)).ok?
       assert ConsoleAgent.list_links() == []
+
+      # Repeating forget on a deleted link sends no duplicate unlink notice.
+      count = length(requests(state))
+      :ok = ConsoleAgent.forget(link)
+      assert length(requests(state)) == count
     end
 
     test "KeyRotation re-encrypts the link's private key", %{state: state, user: user} do
@@ -745,6 +763,37 @@ defmodule PhoenixKit.Integration.ConsoleAgentTest do
     test "an IPv6 console address keeps its brackets" do
       assert {:ok, "http://[::1]:4000"} = ConsoleAgent.normalize_console_url("http://[::1]:4000")
       assert {:ok, "http://localhost"} = ConsoleAgent.normalize_console_url("HTTP://LocalHost")
+    end
+
+    test "a failed confirmation check-in cannot revert a link that already succeeded", %{
+      state: state,
+      user: user
+    } do
+      {:ok, _, url} = ConsoleAgent.start_linking(@console, user, site_url: "https://site.example")
+      params = URI.decode_query(URI.parse(url).query)
+      {:ok, pending} = ConsoleAgent.complete_linking(params["state"], "the-code", user)
+      Agent.update(state, &Map.put(&1, :site_key, pending.public_key))
+
+      # Simulate another check-in succeeding while the first confirmation request is in flight.
+      race_plug = fn conn ->
+        repo().update_all(
+          from(l in Link, where: l.uuid == ^pending.uuid),
+          set: [
+            chain_current: "advanced",
+            chain_next: nil,
+            last_reply_status: "ok",
+            last_success_at: ConsoleAgent.now()
+          ]
+        )
+
+        Plug.Conn.send_resp(conn, 503, "unavailable")
+      end
+
+      assert {:error, {:http_status, 503}} =
+               ConsoleAgent.confirm_linking(pending, req_options: [plug: race_plug])
+
+      assert %Link{status: "active", last_reply_status: "ok"} =
+               ConsoleAgent.get_link(pending.uuid)
     end
   end
 

@@ -66,7 +66,7 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
   defp finish_callback(socket, %{"error" => _}) do
     socket
     |> put_flash(:error, gettext("The console did not approve the link."))
-    |> push_patch(to: Routes.path("/admin/settings/console"))
+    |> push_patch(to: socket.assigns.current_path)
   end
 
   defp finish_callback(socket, %{"state" => state, "code" => code})
@@ -76,18 +76,18 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
         socket
         |> put_flash(:info, gettext("Check the details below, then confirm the link."))
         |> assign_link()
-        |> push_patch(to: Routes.path("/admin/settings/console"))
+        |> push_patch(to: socket.assigns.current_path)
 
       {:error, reason} ->
         socket
         |> put_flash(:error, error_text(reason))
         |> assign_link()
-        |> push_patch(to: Routes.path("/admin/settings/console"))
+        |> push_patch(to: socket.assigns.current_path)
     end
   end
 
   defp finish_callback(socket, _params),
-    do: push_patch(socket, to: Routes.path("/admin/settings/console"))
+    do: push_patch(socket, to: socket.assigns.current_path)
 
   def handle_event("connect", %{"console_url" => url}, socket) do
     case ConsoleAgent.start_linking(url, %{uuid: Actor.uuid(socket)}) do
@@ -205,6 +205,11 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
 
     case ConsoleAgent.current_link() do
       nil ->
+        socket =
+          if shown,
+            do: put_flash(socket, :error, gettext("The link changed meanwhile. Check it again.")),
+            else: socket
+
         {:noreply, assign_link(socket)}
 
       link when is_nil(shown) or link.uuid != shown.uuid or link.status != shown.status ->

@@ -176,8 +176,6 @@ defmodule PhoenixKit.ConsoleAgent.CheckIn do
   end
 
   defp handle(link, {:ok, %{"status" => "revoked"}}, _body) do
-    Live.disconnect(link.uuid)
-
     write(link,
       status: "paused",
       last_reply_status: "revoked",
@@ -185,20 +183,22 @@ defmodule PhoenixKit.ConsoleAgent.CheckIn do
       last_error: nil
     )
 
+    Live.disconnect(link.uuid)
+
     {:error, :revoked}
   end
 
   defp handle(link, {:ok, %{"status" => verdict} = reply}, _body)
        when verdict in @held_statuses do
     # Held apart: no live view until the console's owner decides.
-    Live.disconnect(link.uuid)
-
     write(link,
       last_reply_status: verdict,
       last_check_in_at: ConsoleAgent.now(),
       last_error: nil,
       next_due_at: DateTime.add(ConsoleAgent.now(), clamp(reply["next_delay"] || 300))
     )
+
+    Live.disconnect(link.uuid)
 
     {:error, if(verdict == "forked", do: :forked, else: :quarantined)}
   end

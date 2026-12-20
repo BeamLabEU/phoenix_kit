@@ -21,13 +21,13 @@ This approach provides dynamic updates without server restarts and secure creden
 
 2. **Configure OAuth via Admin UI:**
 
-   Navigate to `http://localhost:4000/phoenix_kit/admin/settings` and:
+   Navigate to `http://localhost:4000/phoenix_kit/admin/settings/authorization` and:
    - Enable "OAuth Authentication" (master switch)
-   - Select providers to enable (Google, GitHub, Apple, Facebook)
+   - Select providers to enable (Google, GitHub, Facebook)
    - Enter OAuth credentials for each provider
    - Save changes - **configuration applies immediately without restart**
 
-3. **That's it!** OAuth login buttons appear automatically on `/users/log_in`
+3. **That's it!** OAuth login buttons appear automatically on `/users/log-in`
 
 ### How Runtime Configuration Works
 
@@ -58,19 +58,12 @@ providers in `config/config.exs`:
 config :ueberauth, Ueberauth,
   providers: [
     google: {Ueberauth.Strategy.Google, []},
-    apple: {Ueberauth.Strategy.Apple, []},
     github: {Ueberauth.Strategy.Github, []}
   ]
 
 config :ueberauth, Ueberauth.Strategy.Google.OAuth,
   client_id: System.get_env("GOOGLE_CLIENT_ID"),
   client_secret: System.get_env("GOOGLE_CLIENT_SECRET")
-
-config :ueberauth, Ueberauth.Strategy.Apple.OAuth,
-  client_id: System.get_env("APPLE_CLIENT_ID"),
-  team_id: System.get_env("APPLE_TEAM_ID"),
-  key_id: System.get_env("APPLE_KEY_ID"),
-  private_key: System.get_env("APPLE_PRIVATE_KEY")
 
 config :ueberauth, Ueberauth.Strategy.Github.OAuth,
   client_id: System.get_env("GITHUB_CLIENT_ID"),
@@ -82,10 +75,6 @@ Then provide credentials via environment variables:
 ```bash
 export GOOGLE_CLIENT_ID="your-google-client-id"
 export GOOGLE_CLIENT_SECRET="your-google-client-secret"
-export APPLE_CLIENT_ID="com.yourapp.service"
-export APPLE_TEAM_ID="your-apple-team-id"
-export APPLE_KEY_ID="your-apple-key-id"
-export APPLE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n..."
 export GITHUB_CLIENT_ID="your-github-client-id"
 export GITHUB_CLIENT_SECRET="your-github-client-secret"
 ```
@@ -93,7 +82,7 @@ export GITHUB_CLIENT_SECRET="your-github-client-secret"
 ### OAuth Features
 
 - Runtime enable/disable via settings (`oauth_enabled`)
-- Google, Apple, GitHub, and Facebook sign-in out of the box
+- Google, GitHub, and Facebook sign-in out of the box
 - Automatic account linking by email
 - Provider management per user with audit trail
 - Routes exposed at `{prefix}/users/auth/:provider`

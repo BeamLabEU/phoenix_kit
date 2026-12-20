@@ -492,11 +492,12 @@ defmodule PhoenixKit.ConsoleAgent.Items do
     with true <- key in enabled_keys(link),
          %{kind: :report, query: {m, f}} = item <-
            Enum.find(items || declared(), &(&1.key == key)) do
-      task = Task.async(fn -> safe_query(m, f, params) end)
+      task = Task.Supervisor.async_nolink(task_supervisor(), fn -> safe_query(m, f, params) end)
 
       case Task.yield(task, item.timeout) || Task.shutdown(task, :brutal_kill) do
         {:ok, {:ok, %{} = data}} -> check_size(data)
         {:ok, _} -> {:error, :failed}
+        {:exit, _} -> {:error, :failed}
         nil -> {:error, :timeout}
       end
     else

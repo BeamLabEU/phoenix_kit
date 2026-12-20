@@ -71,7 +71,7 @@ defmodule PhoenixKit.ConsoleAgent.Crypto do
   @spec encode(binary()) :: String.t()
   def encode(bin) when is_binary(bin), do: Base.url_encode64(bin, padding: false)
 
-  @doc "Decodes unpadded (or padded) base64url; `:error` on anything else."
+  @doc "Decodes unpadded base64url; `:error` on anything else."
   @spec decode(term()) :: {:ok, binary()} | :error
   def decode(value) when is_binary(value) do
     Base.url_decode64(value, padding: false)

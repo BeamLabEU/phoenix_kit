@@ -12,6 +12,12 @@ defmodule PhoenixKit.Integration.ConsoleAgentReportTest do
     def tuple(_params), do: {:ok, %{"n" => 1}}
     def slow(_params), do: Process.sleep(5_000)
     def boom(_params), do: raise("no")
+
+    def killed(_params) do
+      spawn_link(fn -> exit(:boom) end)
+      Process.sleep(1_000)
+    end
+
     def odd(_params), do: :nope
     def big(_params), do: %{"x" => String.duplicate("a", 300 * 1024)}
     def bad_json(_params), do: %{"pid" => self()}
@@ -60,6 +66,7 @@ defmodule PhoenixKit.Integration.ConsoleAgentReportTest do
     for {fun, reason} <- [
           slow: :timeout,
           boom: :failed,
+          killed: :failed,
           odd: :failed,
           big: :too_large,
           bad_json: :invalid

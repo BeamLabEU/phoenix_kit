@@ -84,15 +84,17 @@ defmodule PhoenixKit.ConsoleAgent do
     url = String.trim(url)
     url = if String.contains?(url, "://"), do: url, else: "https://" <> url
 
-    case URI.parse(url) do
-      %URI{scheme: scheme, host: host, port: port}
-      when scheme in ["http", "https"] and is_binary(host) and host != "" ->
+    case URI.new(url) do
+      {:ok, %URI{scheme: scheme, userinfo: nil, host: host, port: port}}
+      when is_binary(scheme) and is_binary(host) and host != "" and
+             (is_nil(port) or port in 1..65_535) ->
+        scheme = String.downcase(scheme)
         host = String.downcase(host)
 
         # An IPv6 address goes back in brackets (`http://[::1]:4000`).
         url_host = if String.contains?(host, ":"), do: "[" <> host <> "]", else: host
 
-        if scheme == "https" or http_allowed?(host),
+        if scheme == "https" or (scheme == "http" and http_allowed?(host)),
           do: {:ok, origin(scheme, url_host, port)},
           else: {:error, :invalid_url}
 
@@ -305,10 +307,13 @@ defmodule PhoenixKit.ConsoleAgent do
         {:ok, link}
 
       {:error, reason} ->
-        # Back to waiting, unless the reply already settled it (a revoked link is paused).
+        # Back to waiting, unless the link was already settled (a revoked link is paused,
+        # or another check-in already succeeded).
         repo().update_all(
-          from(l in Link, where: l.uuid == ^link.uuid and l.status == "active"),
-          set: [status: "awaiting_confirmation"]
+          from(l in Link,
+            where: l.uuid == ^link.uuid and l.status == "active" and is_nil(l.last_success_at)
+          ),
+          set: [status: "awaiting_confirmation", updated_at: now()]
         )
 
         {:error, reason}
@@ -366,13 +371,13 @@ defmodule PhoenixKit.ConsoleAgent do
   """
   @spec forget(Link.t(), keyword()) :: :ok
   def forget(%Link{} = link, opts \\ []) do
+    {deleted, _} = repo().delete_all(from(l in Link, where: l.uuid == ^link.uuid))
     Live.disconnect(link.uuid)
 
-    if link.status in ["active", "paused"] and link.console_link_id do
+    if deleted > 0 and link.status in ["active", "paused"] and link.console_link_id do
       _ = notify_unlink(link, opts)
     end
 
-    repo().delete_all(from(l in Link, where: l.uuid == ^link.uuid))
     :ok
   end
 
