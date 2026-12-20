@@ -285,26 +285,37 @@ one in place. Do not register another worker at `/`.
   came; from an asset origin that sends no CORS headers the worker gets an
   opaque answer that may be an error page and reports it as `unverified`:
   Media then says the folder is not ready and why.
-- **Deployments.** The worker checks the required script and stylesheet
-  URLs in the fetched HTML against the open tab's list. It also compares
-  the requested library filenames in the kit's generated install facts,
-  including inline facts and an undigested `phoenix_kit_modules.js`.
-  The check skips comments, text inside `<noscript>` and `<textarea>`,
-  and the contents of templates, including nested templates. Scripts
-  in custom elements such as `<template-panel>` still count. HTML
-  scripts use `src`. Inline SVG scripts use `href` or, when absent,
-  `xlink:href`. Both the tab and the worker read these attributes directly
-  so extensionless script URLs work too. A self-closing SVG title leaves
-  the next script visible. Inside `<foreignObject>` the check resumes
-  HTML rules until it encounters another SVG. Certain HTML tags, such
-  as `<div>` and `<p>`, end SVG or MathML content when written directly
-  inside it. The check treats markup inside a CDATA section as text,
-  so a `<div>` in an SVG style comment cannot hide the next script.
-  Stylesheets and `<base>` use `href`. A mismatch returns `reason: "reload"`.
-  Media asks the user to reload and retry.
-  Hosts should version their script and stylesheet URLs when
-  their contents or imports change. The worker cannot identify arbitrary
-  changes behind unchanged URLs.
+- **Deployments.** A worker has no HTML parser, so the tab reads the
+  page the worker is about to keep. After fetching it (and checking whose
+  it is) the worker posts `{type: "pk-offline:check", check, html, url}`
+  to the tab that asked (`event.source`) and waits ten seconds for
+  `{type: "pk-offline:checked", check, files, marked, inline}` from that
+  same client. The tab (`check` in `phoenix_kit.js`) parses the HTML into
+  an inert `<template>` and reads it with `pageFiles`, the function that
+  lists its own page: script and stylesheet tags, SVG scripts by `href`
+  then `xlink:href`, nothing inside `<noscript>`, URLs against the first
+  HTML `<base href>` outside `<noscript>`, resolved against the fetched
+  URL. `inline` holds the inline scripts that carry `PHOENIX_KIT_LIBS`.
+  The worker (`freshMatches`) then requires every file of the site's
+  origin, of `kitOrigins`, of the kit by name (`KIT_FILE`) and every
+  `marked` one to be in the tab's list, and every inline facts text to
+  name the libraries the tab keeps (`factsMatch`, also run on a fetched
+  `phoenix_kit_modules.js`). A missing file, no answer, or an answer
+  without the three lists returns `reason: "reload"`, and Media asks the
+  person to reload and retry. It keeps exactly the HTML the tab read.
+  - Not `DOMParser`: it parses a whole document with scripting off, and in
+    `<head>` a tag that does not belong there (an `<img>` tracking pixel)
+    ends a `<noscript>`, so the tags after it would count. The template's
+    fragment parse has scripting off too, but never enters that head
+    state. A `<noscript>` that opens a comment or a raw-text element
+    across its own `</noscript>` still differs (the live page, scripting
+    on, reads all of it as text); the guide for hosts states this.
+  - The 3.13.0 regex scanner this replaced, and the cases it had to
+    model, are in `dev_docs/reviews/2026-12-20-offline-scanner-replacement/`.
+    Its `browser_check.cjs` runs every one of them in Chromium.
+  - Hosts should version their script and stylesheet URLs when their
+    contents or imports change. The worker cannot identify changes behind
+    unchanged URLs.
 - **Replacing a saved page.** The worker alternates between
   `pk-shell:<person>` and `pk-shell:<person>:1`. It copies other paths
   and assets into the inactive cache and writes the new page and every

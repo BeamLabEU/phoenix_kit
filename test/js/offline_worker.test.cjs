@@ -98,7 +98,10 @@ function boot(opts) {
     if (net.handler) return net.handler(url, req);
     return new Response("net:" + url, { status: 200, headers: { "content-type": "text/plain" } });
   };
-  const ctx = { self, caches, fetch, AbortController, Response, Request, Headers, URL, Promise, Set, Map, JSON, String, Array, Error, TypeError, setTimeout, clearTimeout, console };
+  // `fastChecks`: the worker's wait for the tab's check answer runs out at
+  // once (a test of no answer need not wait ten seconds).
+  const timer = opts.fastChecks ? (fn, ms) => setTimeout(fn, ms === 10000 ? 0 : ms) : setTimeout;
+  const ctx = { self, caches, fetch, AbortController, Response, Request, Headers, URL, Promise, Set, Map, JSON, String, Array, Error, TypeError, setTimeout: timer, clearTimeout, console };
   vm.createContext(ctx);
   vm.runInContext(script(), ctx);
   async function dispatch(url, mode, destination) {
@@ -113,17 +116,61 @@ function boot(opts) {
     for (const fn of listeners.fetch) fn.call(self, event);
     return { answered: !!responded, ours: !!event.__pkAnswered, response: responded ? await responded : null, count };
   }
-  async function message(data) {
+  // The page that posts `data`. A check the worker asks of it is answered
+  // by `w.tab` (null: no answer), as the tab would after reading the page.
+  async function message(data, source) {
     const replies = [];
-    let waits = [];
-    for (const fn of listeners.message) fn({ data, source: { postMessage: (m) => replies.push(m) }, waitUntil: (p) => waits.push(p) });
-    await Promise.all(waits);
-    return JSON.parse(JSON.stringify(replies)); // out of the worker's realm
+    const waits = [];
+    source = source || { id: "tab-1" };
+    source.postMessage = (m) => {
+      const msg = JSON.parse(JSON.stringify(m)); // out of the worker's realm
+      if (msg.type !== "pk-offline:check") return replies.push(msg);
+      w.checks.push(msg);
+      const answer = w.tab(msg);
+      if (answer) setTimeout(() => deliver(Object.assign({ type: "pk-offline:checked", check: msg.check }, answer)), 0);
+    };
+    const deliver = (d, from) => {
+      for (const fn of listeners.message) fn({ data: d, source: from || source, waitUntil: (p) => waits.push(p) });
+    };
+    deliver(data);
+    for (let n = -1; n !== waits.length;) { n = waits.length; await Promise.all(waits); }
+    return replies;
   }
   const page = (who) => (url) => new Response("<html><head><title>p</title></head><body>" + url + "</body></html>", {
     status: 200, headers: { "content-type": "text/html", "x-pk-user": who },
   });
-  return { self, caches, net, dispatch, message, page, listeners };
+  // A page for a test that calls the listener itself: it answers checks
+  // through `w.tab` and hands everything else to `onReply`.
+  const tabSource = (onReply) => {
+    const source = { id: "tab-1" };
+    source.postMessage = (m) => {
+      if (m.type !== "pk-offline:check") return onReply(m);
+      const answer = w.tab(JSON.parse(JSON.stringify(m)));
+      if (answer) setTimeout(() => listeners.message.forEach((fn) => fn({ data: Object.assign({ type: "pk-offline:checked", check: m.check }, answer), source, waitUntil() {} })), 0);
+    };
+    return source;
+  };
+  const w = { self, caches, net, dispatch, message, page, listeners, tab: fixtureTab, checks: [], tabSource };
+  return w;
+}
+
+// Stands in for the tab, which reads the page with the browser's own parser
+// (DOMParser, `check` in phoenix_kit.js): the fixtures here are plain tags,
+// so a simple match finds what the browser would.
+function fixtureTab(m) {
+  const files = [], marked = [], inline = [];
+  const html = m.html.replace(/<!--[\s\S]*?-->/g, "");
+  for (const t of html.matchAll(/<(script|link)\b([^>]*)>/gi)) {
+    const attrs = t[2], mark = /data-pk-offline-required/.test(attrs);
+    if (t[1].toLowerCase() === "link" && !mark && !/rel="stylesheet"/.test(attrs)) continue;
+    const src = /\s(?:src|href)="([^"]*)"/.exec(attrs);
+    if (!src) continue;
+    const url = new URL(src[1].replace(/&amp;/g, "&"), m.url).href.split("#")[0];
+    files.push(url);
+    if (mark) marked.push(url);
+  }
+  for (const t of html.matchAll(/<script>([\s\S]*?)<\/script>/gi)) if (t[1].includes("PHOENIX_KIT_LIBS")) inline.push(t[1]);
+  return { files, marked, inline };
 }
 
 async function packFile(caches, user, variant, v) {
@@ -539,36 +586,72 @@ test("a fresh page referencing a new install digest requires a reload before rep
   assert.equal(await (await cold.dispatch(facts("2"), "cors", "script")).response.text(), "facts 2");
 });
 
-// 3.13.0 review of cbac041e3: the open tab's document never holds the tags
-// inside <noscript> or <template> as elements, so the tab never lists them;
-// the check compared them anyway and asked for a reload that cannot help.
-for (const [name, extra] of [
-  ["nested templates", '<template><template></template><script src="/later.js"></script></template>'],
-  ["a template example in a textarea", '<textarea><template><script src="/later.js"></script></textarea>'],
-  ["a template tag in a quoted attribute", '<div title="<template>"></div>'],
-  ["an empty SVG title", '<svg><title/></svg>'],
-  ["a <noscript> stylesheet", '<noscript><link rel="stylesheet" href="/nojs.css"></noscript>'],
-  ["a <template> script", '<template id="t"><div><script src="/later.js"></script></div></template>'],
+// The worker has no HTML parser: the tab that asked reads the page with the
+// browser's (DOMParser) and answers with the files it names.
+test("the tab that asked reads exactly the page the worker keeps", async () => {
+  const w = boot();
+  w.net.handler = (url) => url === media ? htmlPage('<script src="/app.js"></script>fresh body') : new Response("x");
+  const [r] = await w.message(shell([ORIGIN + "/app.js"]));
+  assert.equal(r.kept, 2);
+  assert.equal(w.checks.length, 1);
+  assert.equal(w.checks[0].url, media);
+  assert.match(w.checks[0].html, /fresh body/);
+  w.net.online = false;
+  const kept = await (await w.dispatch(media, "navigate")).response.text();
+  assert.match(kept, /fresh body/, "the page kept is the page the tab read");
+});
+
+const served = (url) => url === media ? htmlPage('<script src="/app.js"></script>') : new Response("app");
+
+for (const [name, answer, opts] of [
+  ["a file of the site's origin", { files: [ORIGIN + "/new.js"] }],
+  ["a file marked data-pk-offline-required", { files: ["https://ads.example/x.js"], marked: ["https://ads.example/x.js"] }],
+  ["a kit file by name on another origin", { files: ["https://js.example/phoenix_kit_modules-" + "a".repeat(32) + ".js"] }],
+  ["a file on the kit's origin", { files: ["https://cdn.example/lib/other.js"] }, { kitOrigins: ["https://cdn.example"] }],
+  ["inline install facts naming another library", { inline: ['window.PHOENIX_KIT_LIBS={admin:{file:"admin-new.js"}};'] }, { files: { admin: "admin-old.js" } }],
 ]) {
-  test("an unchanged page with " + name + " is kept, and a changed script beside it is still refused", async () => {
+  test("the fresh page names " + name + " the tab does not have: refused, nothing kept", async () => {
     const w = boot();
-    let app = "/app-1.js";
-    w.net.handler = (url) => url === media ? htmlPage(extra + '<script src="' + app + '"></script>') : new Response("x");
-    const [ok] = await w.message(shell([ORIGIN + "/app-1.js"]));
-    assert.deepEqual([ok.kept, ok.reason], [2, null]);
-    app = "/app-2.js";
-    const [stale] = await w.message(shell([ORIGIN + "/app-1.js"]));
-    assert.equal(stale.reason, "reload");
+    w.net.handler = served;
+    w.tab = () => Object.assign({ files: [], marked: [], inline: [] }, answer);
+    const [r] = await w.message(shell([ORIGIN + "/app.js"], opts));
+    assert.deepEqual([r.kept, r.reason], [0, "reload"]);
+    assert.deepEqual((await w.caches.keys()).filter((k) => k.startsWith("pk-shell:")), [], "nothing kept");
   });
 }
 
-test("a template-prefixed custom element cannot hide a live script before a real template", async () => {
+test("a file of another origin the tab does not have is not needed", async () => {
   const w = boot();
-  w.net.handler = url => url === media ? htmlPage(
-    '<template-panel><script src="/new.js"></script></template-panel><template></template>'
-  ) : new Response("app");
-  const [reply] = await w.message(shell([ORIGIN + "/old.js"]));
-  assert.equal(reply.reason, "reload");
+  w.net.handler = served;
+  w.tab = () => ({ files: ["https://ads.example/x.js"], marked: [], inline: ['window.PHOENIX_KIT_LIBS={admin:{file:"admin-1.js"}};'] });
+  const [r] = await w.message(shell([ORIGIN + "/app.js"], { files: { admin: "admin-1.js" } }));
+  assert.deepEqual([r.kept, r.reason], [2, null]);
+});
+
+for (const [name, tab] of [
+  ["no answer (a tab on an older bundle, a closed tab)", () => null],
+  ["an answer without its lists (the page could not be read)", () => ({ files: [] })],
+]) {
+  test(name + " is a refusal, and nothing is kept", async () => {
+    const w = boot({ fastChecks: true });
+    w.net.handler = served;
+    w.tab = tab;
+    const [r] = await w.message(shell([ORIGIN + "/app.js"]));
+    assert.deepEqual([r.kept, r.reason], [0, "reload"]);
+    assert.deepEqual((await w.caches.keys()).filter((k) => k.startsWith("pk-shell:")), [], "nothing kept");
+  });
+}
+
+test("an answer from another tab is not taken", async () => {
+  const w = boot({ fastChecks: true });
+  w.net.handler = served;
+  w.tab = (m) => {
+    const other = { id: "tab-2", postMessage() {} };
+    w.listeners.message.forEach((fn) => fn({ data: { type: "pk-offline:checked", check: m.check, files: [], marked: [], inline: [] }, source: other, waitUntil() {} }));
+    return null;
+  };
+  const [r] = await w.message(shell([ORIGIN + "/app.js"]));
+  assert.deepEqual([r.kept, r.reason], [0, "reload"]);
 });
 
 test("a background refresh cannot replace a required script shared with another page", async () => {
@@ -621,113 +704,6 @@ test("a checked optional script can be refreshed until a page requires it", asyn
   assert.deepEqual(sent, [false, false, false], "the cache marker stays on the device");
 });
 
-test("a self-closed SVG title hides no changed script after it", async () => {
-  const w = boot();
-  let v = "1";
-  w.net.handler = (url) => url === media
-    ? htmlPage('<svg><title/></svg><script src="/build-' + v + '.js"></script><svg><title>x</title></svg>')
-    : new Response("x");
-  assert.equal((await w.message(shell([ORIGIN + "/build-1.js"])))[0].reason, null);
-  v = "2";
-  assert.equal((await w.message(shell([ORIGIN + "/build-1.js"])))[0].reason, "reload");
-});
-
-test("an HTML script uses src and ignores an unrelated href", async () => {
-  const w = boot();
-  let v = "1";
-  w.net.handler = url => url === media
-    ? htmlPage('<script href="/ignore.js" src="/build-' + v + '.js"></script><script href="/unused.js"></script>')
-    : new Response("app");
-  const save = () => w.message(shell([ORIGIN + "/build-1.js"]));
-  assert.equal((await save())[0].kept, 2);
-  v = "2";
-  assert.equal((await save())[0].reason, "reload");
-});
-
-for (const attr of ["href", "xlink:href"]) {
-  test("a changed SVG script " + attr + " needs a reload, even without a file extension", async () => {
-    const w = boot();
-    let v = "1";
-    w.net.handler = url => url === media
-      ? htmlPage('<svg><script ' + attr + '="/icon-' + v + '"></script></svg>')
-      : new Response("icon");
-    const save = () => w.message(shell([ORIGIN + "/icon-1"]));
-    assert.equal((await save())[0].kept, 2);
-    v = "2";
-    assert.equal((await save())[0].reason, "reload");
-    w.net.online = false;
-    assert.match(await (await w.dispatch(media, "navigate")).response.text(), /icon-1/);
-  });
-}
-
-// 3.13.0 review of 0156dca53: an HTML element inside <svg> (invalid, but
-// HEEx lets it through) ends the SVG in the browser, so the script after it
-// is an HTML script with a src; the check kept reading SVG and missed it.
-for (const [name, breaker] of [["<div>", "<div>x</div>"], ['<font color>', '<font color="red">x</font>'], ["</p>", "</p>"]]) {
-  test("an HTML " + name + " inside SVG ends it: a changed script after it needs a reload", async () => {
-    const w = boot();
-    let v = "1";
-    w.net.handler = url => url === media
-      ? htmlPage('<svg>' + breaker + '<script src="/build-' + v + '.js"></script></svg><script src="/after.js"></script>')
-      : new Response("x");
-    const save = () => w.message(shell([ORIGIN + "/build-1.js", ORIGIN + "/after.js"]));
-    assert.equal((await save())[0].reason, null);
-    v = "2";
-    assert.equal((await save())[0].reason, "reload");
-  });
-}
-
-test("a <font> without color, face or size stays inside SVG", async () => {
-  const w = boot();
-  w.net.handler = url => url === media
-    ? htmlPage('<svg><font><script src="/svg-src.js"></script></font></svg>')
-    : new Response("x");
-  assert.equal((await w.message(shell([])))[0].reason, null, "an SVG script's src is not what it loads");
-});
-
-for (const [kind, text] of [
-  ["style", "/* <div> */"],
-  ["script", 'const example = \'<script href="/unused.js">\';']
-]) {
-  test("CDATA in SVG " + kind + " neither adds a script nor hides a changed one", async () => {
-    const w = boot();
-    let version = 1;
-    w.net.handler = url => url === media
-      ? htmlPage(`<svg><${kind}><![CDATA[${text}]]></${kind}><script href="/icon-${version}.js"></script></svg>`)
-      : new Response("icon");
-    const save = () => w.message(shell([ORIGIN + "/icon-1.js"]));
-    assert.equal((await save())[0].kept, 2);
-    version = 2;
-    assert.equal((await save())[0].reason, "reload");
-    w.net.online = false;
-    assert.match(await (await w.dispatch(media, "navigate")).response.text(), /icon-1\.js/);
-  });
-}
-
-test("CDATA inside foreignObject follows its enclosing element", async () => {
-  const w = boot();
-  w.net.handler = url => url === media ? htmlPage(
-    '<svg><foreignObject><p><![CDATA[ignore><script src="/real.js"></script>]]></p>' +
-    '<![CDATA[<script src="/fake.js"></script>]]></foreignObject></svg>'
-  ) : new Response("app");
-  assert.equal((await w.message(shell([ORIGIN + "/real.js"])))[0].kept, 2);
-  assert.equal((await w.message(shell([])))[0].reason, "reload");
-});
-
-test("HTML inside SVG foreignObject uses HTML script and textarea rules, nested SVG uses href", async () => {
-  const w = boot();
-  const urls = ["/html.js", "/nested.js", "/outer.js"];
-  w.net.handler = url => url === media ? htmlPage(
-    '<svg><foreignObject><textarea><script src="/fake.js"></script></textarea>' +
-    '<script href="/ignore.js" src="/html.js"></script>' +
-    '<svg><script xlink:href="/fallback.js" href="/nested.js"/></svg>' +
-    '</foreignObject><svg><title>inner</title></svg><script href="/outer.js"/></svg>'
-  ) : new Response("script");
-  const save = list => w.message(shell(list.map(src => ORIGIN + src)));
-  assert.equal((await save(urls))[0].kept, 4);
-  for (const skip of urls) assert.equal((await save(urls.filter(u => u !== skip)))[0].reason, "reload", skip);
-});
-
 test("changed library names also require reloading inline or undigested install facts", async () => {
   const w = boot();
   const src = ORIGIN + "/phoenix_kit_modules.js";
@@ -752,7 +728,7 @@ test("a slow optional script starts after readiness and cannot delay offline use
     : w.page(U1)(url);
   w.listeners.message[0]({
     data: shell([ORIGIN + "/app.js"], { optional: [tag] }),
-    source: { postMessage(r) { reply = r; } },
+    source: w.tabSource((r) => { reply = r; }),
     waitUntil(p) { lifetime = p; }
   });
   await fetching;

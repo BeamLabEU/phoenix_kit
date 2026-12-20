@@ -21,6 +21,12 @@
 //              visible together after every write succeeds. Optional
 //              files follow the reply. Files on other origins need CORS
 //              to be verified (an opaque response may be an error page).
+//              Before that the worker posts {type: "pk-offline:check",
+//              check, html, url} to the tab that asked: the tab parses the
+//              page it fetched (the browser's parser; a worker has none)
+//              and answers {type: "pk-offline:checked", check, files,
+//              marked, inline}. A page naming a file the tab does not
+//              have, or no answer, is refused with reason "reload".
 //              Offline the worker serves the saved assets and adds
 //              <meta name="pk-offline-copy"> to the page. One page per path,
 //              answered for any query (the page itself shows what the query
@@ -514,114 +520,41 @@
     return Object.keys(files).every(function (k) { return names.get(k) === files[k]; });
   }
 
-  // Worker globals have no DOMParser. Track only elements that change
-  // how their children are parsed. HTML can resume inside SVG or MathML,
-  // and a foreignObject can itself contain a new SVG.
-  function childNamespace(ns, kind, attrs) {
-    if (ns === "html" && (kind === "svg" || kind === "math")) return kind;
-    if (ns === "svg" && /^(foreignobject|desc|title)$/.test(kind)) return "html";
-    if (ns === "math" && /^(mi|mo|mn|ms|mtext)$/.test(kind)) return "html";
-    if (ns === "math" && kind === "annotation-xml" &&
-        /^(text\/html|application\/xhtml\+xml)$/i.test(tagAttributes(attrs).encoding)) return "html";
-    return ns;
+  // The kit's own files by name, on any origin, digested or not: the public
+  // bundle, the install facts, the admin bundle.
+  var KIT_FILE = /\/phoenix_kit(?:_modules|_admin)?(?:-[0-9a-f]{32})?\.js$/;
+
+  // The page about to be kept may already belong to the next deployment.
+  // A worker has no HTML parser, so the tab that asked reads the page with
+  // the browser's own (the one that built its own list) and answers with
+  // the files the page names. No answer in time (a tab on an older bundle,
+  // a closed tab) is a refusal: the person reloads and tries again.
+  var CHECK_WAIT_MS = 10000, checks = new Map(), checkSeq = 0;
+  function askTab(client, html, url) {
+    return new Promise(function (resolve) {
+      if (!client || typeof client.postMessage !== "function") return resolve(null);
+      var id = ++checkSeq;
+      var done = function (v) { clearTimeout(timer); checks.delete(id); resolve(v); };
+      var timer = setTimeout(function () { done(null); }, CHECK_WAIT_MS);
+      checks.set(id, { client: client.id, done: done });
+      try { client.postMessage({ type: "pk-offline:check", check: id, html: html, url: url }); } catch (_) { done(null); }
+    });
   }
 
-  // Read whole attributes so an example inside a quoted value is not
-  // mistaken for a script URL. The first occurrence wins, as in HTML.
-  function tagAttributes(text) {
-    var attrs = Object.create(null), m;
-    var re = /([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g;
-    while ((m = re.exec(text))) {
-      var name = m[1].toLowerCase();
-      if (!(name in attrs)) attrs[name] = m[2] || m[3] || m[4] || "";
-    }
-    return attrs;
+  // Every file the fresh page needs must be one the tab has: those of the
+  // site's origin, of the kit's origins, the kit's own by name and those
+  // marked data-pk-offline-required. Install facts written inline must
+  // name the libraries the tab keeps. Anything else is a refusal.
+  function freshMatches(check, urls, data) {
+    if (!check || !Array.isArray(check.files) || !Array.isArray(check.marked) || !Array.isArray(check.inline)) return false;
+    var have = new Set(urls), origins = new Set(data.kitOrigins || []), marked = new Set(webUrls(check.marked));
+    return !webUrls(check.files).concat(Array.from(marked)).some(function (x) {
+      var u = new URL(x);
+      return (marked.has(x) || u.origin === origin() || origins.has(u.origin) || KIT_FILE.test(u.pathname)) && !have.has(x);
+    }) && check.inline.every(function (t) { return factsMatch(String(t), data.files); });
   }
 
-  // The HTML start tags that end SVG or MathML content (the HTML standard,
-  // "rules for parsing tokens in foreign content"; font only with color,
-  // face or size).
-  var BREAKOUT = /^(b|big|blockquote|body|br|center|code|dd|div|dl|dt|em|embed|h[1-6]|head|hr|i|img|li|listing|menu|meta|nobr|ol|p|pre|ruby|s|small|span|strong|strike|sub|sup|table|tt|u|ul|var)$/;
-  var VOID_HTML = /^(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)$/;
-
-  // Compare the open tab's asset list with the page we are about to
-  // publish. Ignore comments, nested templates and raw text.
-  function pageMatches(html, page, urls, data) {
-    var assets = new Set(urls);
-    var origins = new Set(data.kitOrigins || []);
-    var tags = /<!--[\s\S]*?-->|<!\[CDATA\[|<(\/?)([a-z][^\s/>]*)(?=[\s/>])((?:"[^"]*"|'[^']*'|[^'">])*)>/gi;
-    var m, depth = 0, ns = "html", stack = [];
-    while ((m = tags.exec(html))) {
-      // CDATA depends on the enclosing element, not the namespace of
-      // the next tag. A foreignObject can contain CDATA directly, but
-      // inside an HTML child the declaration ends at the first ">".
-      if (m[0] === "<![CDATA[") {
-        var foreign = stack.length && (ns !== "html" || !stack[stack.length - 1].htmlDepth);
-        var delimiter = foreign ? "]]>" : ">";
-        var endText = html.indexOf(delimiter, tags.lastIndex);
-        if (endText === -1) break;
-        tags.lastIndex = endText + delimiter.length;
-        continue;
-      }
-      if (!m[2]) continue;
-      var kind = m[2].toLowerCase(), attrs = m[3];
-      // An HTML element inside SVG or MathML (outside an integration point)
-      // ends the foreign content, as the browser's parser does: what follows
-      // is HTML again, and the stray </svg> later is ignored.
-      if (ns !== "html" && (m[1] ? /^(br|p)$/.test(kind) : BREAKOUT.test(kind) ||
-          (kind === "font" && /^(color|face|size)$/m.test(Object.keys(tagAttributes(attrs)).join("\n"))))) {
-        while (ns !== "html" && stack.length) ns = stack.pop().ns;
-        if (m[1]) continue;
-      }
-      var frame = stack[stack.length - 1];
-      if (m[1]) {
-        if (frame && frame.kind === kind) ns = stack.pop().ns;
-        else if (kind === "template" && ns === "html" && depth) depth--;
-        else if (ns === "html" && frame && frame.htmlDepth && !VOID_HTML.test(kind)) frame.htmlDepth--;
-        continue;
-      }
-      var child = childNamespace(ns, kind, attrs);
-      // A nested SVG also needs a frame so its end cannot close the outer one.
-      if (child !== ns || kind === "svg" || kind === "math") {
-        if (!/\/\s*$/.test(attrs)) {
-          stack.push({ kind: kind, ns: ns, htmlDepth: 0 });
-          ns = child;
-        }
-        continue;
-      }
-      if (ns === "html" && kind === "template") { depth++; continue; }
-      if (ns === "html" && /^(script|noscript|style|textarea|title|iframe|xmp|noembed|noframes)$/.test(kind)) {
-        var end = new RegExp("</" + kind + "(?=[\\s/>])[^>]*>", "ig");
-        end.lastIndex = tags.lastIndex;
-        var close = end.exec(html);
-        if (close) {
-          if (!depth && kind === "script" && !factsMatch(html.slice(tags.lastIndex, close.index), data.files)) return false;
-          tags.lastIndex = end.lastIndex;
-        }
-      } else if (ns === "html" && frame && !VOID_HTML.test(kind)) {
-        frame.htmlDepth++;
-      }
-      if (depth || !/^(script|link|base)$/.test(kind)) continue;
-      var attr = tagAttributes(attrs);
-      var marked = "data-pk-offline-required" in attr;
-      if (kind === "link" && !marked && !/^stylesheet$/i.test(attr.rel)) continue;
-      var src;
-      if (ns === "svg" && kind === "script") src = "href" in attr ? attr.href : attr["xlink:href"];
-      else if (ns === "html") src = kind === "script" ? attr.src : attr.href;
-      else continue;
-      if (!src) continue;
-      var url = new URL(src.replace(/&amp;/gi, "&"), page);
-      if (kind === "base") { page = url.href; continue; }
-      if (!/^https?:$/.test(url.protocol)) continue;
-      if (marked || url.origin === origin() || origins.has(url.origin) ||
-          /\/phoenix_kit(?:_modules|_admin)?(?:-[0-9a-f]{32})?\.js$/.test(url.pathname)) {
-        if (!assets.has(strip(url.href))) return false;
-      }
-    }
-    return true;
-  }
-
-  async function keepShell(data) {
+  async function keepShell(data, client) {
     var at = asked();
     var page = data.page && underPrefix(data.page);
     var res;
@@ -634,7 +567,7 @@
     var urls = webUrls(data.urls);
     if (res) {
       if (!res.ok || res.headers.get("x-pk-user") !== u) return { kept: 0, failed: 1 };
-      if (!pageMatches(await res.clone().text(), res.url || data.page, urls, data)) {
+      if (!freshMatches(await askTab(client, await res.clone().text(), res.url || data.page), urls, data)) {
         return { kept: 0, failed: 1, reason: "reload" };
       }
     }
@@ -674,13 +607,17 @@
     if (data.type === "etcher-offline:keep") {
       event.waitUntil(learnFrom(data.page));
     } else if (data.type === "pk-offline:shell") {
-      event.waitUntil(keepShell(data).catch(function () {
+      event.waitUntil(keepShell(data, event.source).catch(function () {
         return { kept: 0, failed: 1 };
       }).then(function (r) {
         reply({ type: "pk-offline:shell-kept", requestId: data.requestId, page: data.page,
           kept: r.kept, failed: r.failed, unverified: r.unverified || 0, reason: r.reason || null });
         if (r.cache) return keepOptional(r.cache, r.optional);
       }));
+    } else if (data.type === "pk-offline:checked") {
+      // Only from the tab that was asked.
+      var waiting = checks.get(data.check);
+      if (waiting && (!waiting.client || (event.source && event.source.id === waiting.client))) waiting.done(data);
     } else if (data.type === "pk-offline:packs-changed") {
       invalidateIndex();
       event.waitUntil(loadIndex().then(function () { reply({ type: "pk-offline:packs-ready" }); }));

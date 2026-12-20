@@ -1,3 +1,23 @@
+## Unreleased
+
+### Changed
+
+- **Media offline: the deployment check reads pages with the browser's parser.**
+  Before keeping a page, the service worker asks the tab that started the download to
+  read the fresh HTML. The tab parses it in an inert `<template>` and lists its scripts
+  and styles the same way it lists its own. In 3.13.0 the worker matched the HTML with
+  its own regular expressions, and every new kind of markup (templates, `<noscript>`,
+  SVG, MathML, CDATA) needed another rule. Tabs that have not reloaded since the
+  upgrade do not answer, so their downloads are refused with "Reload the page".
+  Guide: `guides/offline-media.md`, "Deployments".
+
+### Fixed
+
+- **Media offline: pages that the 3.13.0 check refused every time can be saved.**
+  This affects a script URL with an encoded character (HEEx writes `'` as `&#39;`), a
+  `<!--` inside an inline script, and `<plaintext>`. The check read each of them
+  differently from the browser, so every download asked for a reload.
+
 ## 3.13.0 - 2026-12-20
 
 Run `mix phoenix_kit.update` for V240 (Console links and the Oban watchdog)

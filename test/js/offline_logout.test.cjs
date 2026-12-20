@@ -306,7 +306,7 @@ function workerPage(opts) {
     postMessage(msg) {
       posted.push(msg);
       const reply = opts.reply && opts.reply(msg);
-      if (reply) setTimeout(() => listeners.slice().forEach((fn) => fn({ data: reply })), 1);
+      if (reply) setTimeout(() => listeners.slice().forEach((fn) => fn({ data: reply, source: active })), 1);
     }
   };
   const container = {
@@ -443,6 +443,80 @@ test("the kit's script is known when it runs as a module (no currentScript): fro
   const asTag = createEnv({ facts: {} });
   asTag.load("phoenix_kit.js", { src: "https://app.test/assets/vendor/phoenix_kit.js" });
   assert.equal(asTag.window.PhoenixKitInternals.kitScript, "https://app.test/assets/vendor/phoenix_kit.js");
+});
+
+// The worker has no HTML parser: before keeping a page it asks the tab, which
+// parses that HTML into an inert <template> and answers with the files it
+// names, read the way it reads its own page.
+const XHTML = "http://www.w3.org/1999/xhtml";
+function freshPage(page, build) {
+  const fresh = createDom();
+  const el = (tag, attrs, text, ns) => {
+    const n = fresh.el(tag, attrs, text);
+    n.namespaceURI = ns || XHTML;
+    return n;
+  };
+  build(el).forEach((n) => fresh.body.appendChild(n));
+  const read = [];
+  const make = page.document.createElement;
+  page.document.createElement = (tag) => {
+    if (tag !== "template") return make(tag);
+    return { set innerHTML(html) { read.push(html); }, content: fresh.document };
+  };
+  return read;
+}
+
+test("worker.keepPage: the tab reads the page the worker asks about into a template", async () => {
+  const facts = 'window.PHOENIX_KIT_LIBS={admin:{file:"admin-1.js"}};';
+  const asked = { type: "pk-offline:check", check: 7, html: "<html>fresh</html>", url: "http://localhost/phoenix_kit/admin/media?folder=x" };
+  let answer;
+  const { api, page } = workerPage({ reply: (m) => {
+    if (m.type === "pk-offline:shell") return asked;
+    if (m.type === "pk-offline:checked") { answer = m; return { type: "pk-offline:shell-kept", kept: 1, failed: 0 }; }
+  } });
+  const read = freshPage(page.window, (el) => {
+    const noscript = el("noscript", {});
+    noscript.appendChild(el("base", { href: "/nojs/" }));
+    noscript.appendChild(el("link", { rel: "stylesheet", href: "/nojs.css" }));
+    noscript.appendChild(el("script", { src: "/nojs.js" }));
+    return [
+      noscript,
+      el("base", { href: "/svg/" }, "", "http://www.w3.org/2000/svg"),
+      el("base", { href: "/phoenix_kit/" }),
+      el("base", { href: "/second/" }),
+      el("script", { src: "app-2.js" }),
+      el("script", { href: "/icon" }, "", "http://www.w3.org/2000/svg"),
+      el("script", { src: "https://ads.example/x.js", "data-pk-offline-required": "" }),
+      el("link", { rel: "stylesheet", href: "/a.css" }),
+      el("script", {}, facts),
+      el("script", {}, "console.log(1)"),
+    ];
+  });
+  page.window.performance = { getEntriesByType: () => [{ name: "http://localhost/assets/only-this-tab.js", initiatorType: "script" }] };
+  await api.worker.keepPage([]);
+  assert.deepEqual(read, ["<html>fresh</html>"]);
+  assert.equal(answer.check, 7);
+  assert.deepEqual(answer.files.slice().sort(), [
+    "http://localhost/a.css", "http://localhost/icon", "http://localhost/phoenix_kit/app-2.js", "https://ads.example/x.js"
+  ], "read from the first HTML <base> outside <noscript>; not what is inside <noscript>; nothing from this tab's Resource Timing");
+  assert.deepEqual(answer.marked, ["https://ads.example/x.js"]);
+  assert.deepEqual(answer.inline, [facts]);
+});
+
+test("worker.keepPage: a page the tab cannot read is answered with no lists (the worker refuses)", async () => {
+  let answer;
+  const { api, page } = workerPage({ reply: (m) => {
+    if (m.type === "pk-offline:shell") return { type: "pk-offline:check", check: 3, html: "x", url: "http://localhost/p" };
+    if (m.type === "pk-offline:checked") { answer = m; return { type: "pk-offline:shell-kept", kept: 0, failed: 1, reason: "reload" }; }
+  } });
+  const make = page.window.document.createElement;
+  page.window.document.createElement = (tag) => {
+    if (tag === "template") throw new Error("no parser");
+    return make(tag);
+  };
+  const r = await api.worker.keepPage([]);
+  assert.deepEqual(answer, { type: "pk-offline:checked", check: 3 });
+  assert.equal(r.reason, "reload");
 });
 
 test("worker: no marker, no worker URL or no service workers: nothing registered, null", async () => {

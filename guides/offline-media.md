@@ -84,10 +84,15 @@ again. The worker cannot tell that a file changed behind an unchanged URL, so a 
 that serves `app.js` under one name across deployments can be left with an old script
 offline.
 
-This comparison reads the page's HTML without a browser's parser. It handles comments,
-templates, `<noscript>`, SVG and MathML. Unusual or invalid markup around a script tag
-may still be read differently from the browser, and then a change is missed or a reload
-is asked for every time. Versioned URLs keep a deployment safe either way.
+The tab that asked reads the fresh HTML with the browser's own HTML parser, as it read
+its own page, so comments, templates, `<noscript>`, `<base>`, SVG and MathML are read
+the way the browser reads them. When the tab does not answer within ten seconds (a tab
+still running the previous version's JavaScript, for instance), the download is refused
+the same way. Two limits stay. A file that the page loads without a tag (a module's
+import, a script that adds another) is known only from the tab's own loading, not from
+the fresh HTML. A `<noscript>` that leaves a comment, `<textarea>`, `<style>` or
+similar open across its own `</noscript>` is read as the browser reads it with
+scripting off. Versioned URLs keep a deployment safe either way.
 
 ## Storage
 

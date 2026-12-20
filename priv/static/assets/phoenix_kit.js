@@ -12521,16 +12521,18 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
     // public bundle, the install facts, the admin bundle.
     var KIT_FILE = /\/phoenix_kit(?:_modules|_admin)?(?:-[0-9a-f]{32})?\.js$/;
 
-    // The scripts and styles of this page: its tags, and what it loaded with
-    // no tag (a module's imports), from Resource Timing. `all`: those of
-    // other origins too. `marked`: only the tags the host marked
-    // data-pk-offline-required.
-    function pageFiles(all, marked) {
+    // The scripts and styles of this page, or of `d` (a parsed page, its
+    // URLs read from `base`): its tags, and for this page what it loaded
+    // with no tag (a module's imports), from Resource Timing. `all`: those
+    // of other origins too. `marked`: only the tags the host marked
+    // data-pk-offline-required. A tag inside <noscript> is none: this page
+    // runs scripts, and the inert parse of `check` reads as if it did not.
+    function pageFiles(all, marked, d, base) {
       var here = win.location;
       var list = [];
       function add(raw) {
         try {
-          var u = new win.URL(raw, doc.baseURI || here.href);
+          var u = new win.URL(raw, base || doc.baseURI || here.href);
           var href = u.href.split("#")[0];
           if (!/^https?:$/.test(u.protocol)) return;
           if ((all || u.origin === here.origin) && list.indexOf(href) === -1) list.push(href);
@@ -12541,7 +12543,8 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
       var sel = marked
         ? "script[data-pk-offline-required], link[href][data-pk-offline-required]"
         : 'script, link[rel="stylesheet"][href]';
-      Array.prototype.forEach.call(doc.querySelectorAll(sel), function (n) {
+      Array.prototype.forEach.call((d || doc).querySelectorAll(sel), function (n) {
+        if (n.closest && n.closest("noscript")) return;
         var src;
         if (n.namespaceURI === "http://www.w3.org/2000/svg") {
           src = n.getAttribute("href");
@@ -12552,7 +12555,7 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
         if (src) add(src);
       });
       var perf = win.performance;
-      if (!marked && perf && typeof perf.getEntriesByType === "function") {
+      if (!d && !marked && perf && typeof perf.getEntriesByType === "function") {
         perf.getEntriesByType("resource").forEach(function (e) {
           if (/^(fetch|xmlhttprequest|beacon)$/.test(e.initiatorType || "")) return;
           if (/\.(m?js|css)$/.test(String(e.name || "").split(/[?#]/)[0])) add(e.name);
@@ -12602,6 +12605,32 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
 
     // Ask the worker; resolve with its reply of `want` type (or null after
     // `ms` with no reply, or with no worker).
+    // Before keeping a page the worker asks this tab to read it (a worker
+    // has no HTML parser): the files it names, read as this page's own list
+    // is. The browser parses it into an inert template (nothing loads or
+    // runs). Not DOMParser: parsing as a whole document with scripting off,
+    // it lets a tag that does not belong in <head> end a <noscript> there,
+    // and the tags after it would count. An answer with no lists refuses.
+    function check(e) {
+      var m = e.data, answer = { type: "pk-offline:checked", check: m.check };
+      try {
+        var t = doc.createElement("template");
+        t.innerHTML = String(m.html);
+        var d = t.content, base = new win.URL(m.url).href;
+        Array.prototype.some.call(d.querySelectorAll("base[href]"), function (b) {
+          if (b.namespaceURI !== "http://www.w3.org/1999/xhtml" || b.closest("noscript")) return false;
+          base = new win.URL(b.getAttribute("href"), base).href;
+          return true;
+        });
+        answer.files = pageFiles(true, false, d, base);
+        answer.marked = pageFiles(true, true, d, base);
+        answer.inline = Array.prototype.filter.call(d.querySelectorAll("script"), function (n) {
+          return !n.hasAttribute("src") && !n.closest("noscript") && n.textContent.indexOf("PHOENIX_KIT_LIBS") !== -1;
+        }).map(function (n) { return n.textContent; });
+      } catch (_) {}
+      if (e.source && typeof e.source.postMessage === "function") e.source.postMessage(answer);
+    }
+
     var requestId = 0;
     function ask(msg, want, ms) {
       return register().then(function (reg) {
@@ -12616,7 +12645,8 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
             resolve(v);
           }
           function onMsg(e) {
-            if (e && e.data && e.data.type === want && (!e.data.requestId || e.data.requestId === msg.requestId)) done(e.data);
+            if (e && e.data && e.data.type === "pk-offline:check") check(e);
+            else if (e && e.data && e.data.type === want && (!e.data.requestId || e.data.requestId === msg.requestId)) done(e.data);
           }
           c.addEventListener("message", onMsg);
           target.postMessage(msg);

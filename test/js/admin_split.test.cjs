@@ -330,7 +330,11 @@ test("a size budget keeps the public file public", () => {
   // -> 540 (the 3.13.0 browser checks: which page files a kept page counts
   // and refusing a redirected or stand-in file in a download, ~3 KB with
   // their notes. 549 332 B, so 540 KiB = 552 960 B leaves ~3.6 KB).
-  assert.ok(publicBytes < 540 * 1024, "phoenix_kit.js is " + publicBytes + " bytes");
+  // -> 544 (the tab reads a page the offline worker is about to keep, ~1.9 KB
+  // with its notes: the worker has no HTML parser, so the 3.13.0 regex scanner
+  // in the worker became the browser's parser here. 553 622 B, so 544 KiB =
+  // 557 056 B leaves ~3.4 KB).
+  assert.ok(publicBytes < 544 * 1024, "phoenix_kit.js is " + publicBytes + " bytes");
   assert.ok(adminBytes > publicBytes / 2, "the admin file is where the weight went");
 });
 
