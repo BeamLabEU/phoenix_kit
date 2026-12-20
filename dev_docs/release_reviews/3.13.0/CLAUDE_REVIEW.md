@@ -636,3 +636,48 @@ SVG rule.
 
 Only the worker, its tests and the guide changed, so the Elixir suite was not run again.
 No real browser was run on my side.
+
+## Seventh follow-up on 2026-12-20: Codex's fixes in `0156dca53`
+
+Codex reviewed `5e59110b9` and fixed two problems in `0156dca53` (its section,
+`ba00bc7e2`). It committed in this checkout. Nothing after `c21e9c21f` was on GitHub when I
+checked. Both fixes hold. A probe found one gap left in the scanner, for invalid SVG markup,
+which I fixed in `d3005752b`.
+
+### What I checked in `0156dca53`
+
+| Codex's claim | Checked | Result |
+|---|---|---|
+| My `5e59110b9` dropped SVG scripts: the worker no longer compared them, and the tab never listed them, so an SVG `<script href>` was not kept | Right. The tab now lists every `script`, taking `src` for HTML and `href`, then `xlink:href`, for SVG (`namespaceURI`), and the worker reads the same attributes. That replaces my "do not compare SVG scripts" with "compare them on both sides". Extensionless URLs are covered, which Resource Timing alone missed. | Holds |
+| HTML inside `<foreignObject>` caused endless reload prompts | The scanner now keeps a stack of namespaces: SVG and MathML, and HTML again at the integration points (`foreignObject`, `desc` and `title` in SVG; `mi`, `mo`, `mn`, `ms`, `mtext` and HTML `annotation-xml` in MathML). Raw text is skipped only in HTML. Attributes are read whole, so an example in a quoted value is not taken for a URL. | Holds |
+| My self-closed SVG title fix still holds | My test still passes | Holds |
+| New tests fail on `34d5a9ede` | Ran them against `34d5a9ede`'s bundles | 4 fail (foreignObject, SVG `href`, SVG `xlink:href`, the tab's SVG scripts) |
+| Gate | `mix precommit` on `ba00bc7e2` | Passed, 1,708 JS tests |
+
+`phoenix_kit.js` is now 551,752 bytes, 1,208 bytes under the 540 KiB budget in
+`admin_split.test.cjs`. The next change to the public bundle will probably need the budget
+raised.
+
+### BUG - LOW — A changed script after an HTML element inside SVG was missed (fixed)
+
+`<svg><div>x</div><script src="/build-2.js"></script></svg>` is invalid, but HEEx lets it
+through. In the browser, the `<div>` ends the SVG ("rules for parsing tokens in foreign
+content"), so the script after it is an HTML script with a `src`. The tab listed it, but
+the scanner was still in SVG, read its `href` (none) and never compared it. A probe on
+`0156dca53` reported a stale tab ready. The scanner now applies the HTML standard's list of
+start tags that end foreign content (`font` only with `color`, `face` or `size`; the end
+tags `</br>` and `</p>` too). It leaves SVG and MathML as the browser does, and ignores the
+stray `</svg>` that follows. Tests: `<div>`, `<font color>` and `</p>` inside SVG, each
+followed by a changed script, fail on `0156dca53`. A `<font>` with none of those
+attributes stays in SVG; that test is a control and passes on both. Ordinary icon markup
+(title, style, paths, `<use>`) was probed and is kept unchanged.
+
+### Verification of the seventh follow-up
+
+| Check | Result |
+|---|---|
+| The three breakout tests against `0156dca53`'s worker | 3 fail |
+| `mix precommit` (compile with warnings as errors, unused dependencies, test compile, format, credo `--strict`, dialyzer, 1,712 JS tests) | passed |
+
+Only the worker, its tests and the guide changed, so the Elixir suite was not run again.
+No real browser was run on my side.
