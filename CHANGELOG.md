@@ -86,8 +86,10 @@ through OAuth sign-in during deployment will need to start again.
   kit pages carry `x-pk-user`; a host page that Etcher keeps offline needs
   `PhoenixKit.Offline.stamp_identity/1` in its pipeline, or it does not open offline. A
   page that loads slowly is waited for; the worker falls back to a kept copy only where
-  one exists. Guide: `dev_docs/guides/2026-12-11-offline-foundation.md` (for
-  contributors).
+  one exists. Version your asset URLs (`mix phx.digest`): the worker cannot tell that a
+  file changed behind an unchanged URL. Guide for hosts: `guides/offline-media.md`
+  ("Media folders offline" on HexDocs); for contributors:
+  `dev_docs/guides/2026-12-11-offline-foundation.md`.
 - **Upgrading from 3.12 with Etcher's offline annotating in use:** let each device send
   what it drew offline before the upgrade (open the drawings online). A drawing kept
   under 3.12 names no author, so 3.13.0 never sends it; it stays on the device, the
@@ -175,6 +177,8 @@ through OAuth sign-in during deployment will need to start again.
   orphans.** The orphan check applied a module's `file_references/0` only to tables in
   `public` named `phoenix_kit_*`. Two uploads of the same bytes at once no longer crash
   the second, and `POST /api/upload` and avatar uploads handle a duplicate.
+- **The media viewer stays in Annotate** when you move to the next or previous photo, on
+  a photo shown with its drawing burned in too. A newly opened viewer still starts in View.
 - **A hidden admin page lights its parent tab** in the sidebar (`parent:`), and only one.
 - **The user dashboard's stylesheet** loads under a URL prefix (it answered 404).
 - **Console sharing stays suspended** after a fork or quarantine, including

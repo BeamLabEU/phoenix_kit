@@ -595,6 +595,7 @@ defmodule PhoenixKit.MixProject do
         "guides/content-security-policy.md",
         "guides/per-module-i18n.md",
         "guides/email-templates.md",
+        "guides/offline-media.md",
         "lib/phoenix_kit/dashboard/ADMIN_README.md"
       ],
       groups_for_extras: [
