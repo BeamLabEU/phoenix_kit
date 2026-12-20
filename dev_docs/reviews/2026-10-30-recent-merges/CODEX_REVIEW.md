@@ -4,17 +4,17 @@
 
 Reviewed the eleven recently merged PRs after the prior batch ended at #991. Existing GPT/Codex review records count as prior OpenAI reviews. Work stayed in core; no version bump, changelog edit or release is part of this review.
 
-- [#992 — Add personal API keys](../992-personal-api-keys/CODEX_REVIEW.md)
-- [#996 — Fix /sitemap.html answering 500 on a site mounted at the root](../996-sitemap-html-redirect/CODEX_REVIEW.md)
-- [#997 — Upgrading to 3.0: old host migration history on an empty database](../997-upgrading-3-fresh-db/CODEX_REVIEW.md)
-- [#998 — Stop repair reporting wrong_shape for a CHECK that only nests its AND differently](../998-check-expression-normalization/CODEX_REVIEW.md)
-- [#1000 — 3.0 guide: say exactly which lower databases are refused](../1000-upgrade-below-floor-wording/CODEX_REVIEW.md)
-- [#1001 — Add editable library access, safe backup storage and live progress](../1001-library-access-backup-storage/CODEX_REVIEW.md)
-- [#993 — Add an external picker option to MediaGallery](../993-media-gallery-external-picker/CODEX_REVIEW.md)
-- [#994 — Add a picker mode to the media browser](../994-media-browser-picker/CODEX_REVIEW.md)
-- [#995 — Add a viewer to the media browser's picker](../995-media-browser-picker-viewer/CODEX_REVIEW.md)
-- [#999 — Add a removal guard and server-side confirmation to the media browser](../999-media-browser-removal-guard/CODEX_REVIEW.md)
-- [#1002 — Update etcher to 0.24](../1002-update-etcher-024/CODEX_REVIEW.md)
+- [#992 — Add personal API keys](../../pull_requests/2026/992-personal-api-keys/CODEX_REVIEW.md)
+- [#996 — Fix /sitemap.html answering 500 on a site mounted at the root](../../pull_requests/2026/996-sitemap-html-redirect/CODEX_REVIEW.md)
+- [#997 — Upgrading to 3.0: old host migration history on an empty database](../../pull_requests/2026/997-upgrading-3-fresh-db/CODEX_REVIEW.md)
+- [#998 — Stop repair reporting wrong_shape for a CHECK that only nests its AND differently](../../pull_requests/2026/998-check-expression-normalization/CODEX_REVIEW.md)
+- [#1000 — 3.0 guide: say exactly which lower databases are refused](../../pull_requests/2026/1000-upgrade-below-floor-wording/CODEX_REVIEW.md)
+- [#1001 — Add editable library access, safe backup storage and live progress](../../pull_requests/2026/1001-library-access-backup-storage/CODEX_REVIEW.md)
+- [#993 — Add an external picker option to MediaGallery](../../pull_requests/2026/993-media-gallery-external-picker/CODEX_REVIEW.md)
+- [#994 — Add a picker mode to the media browser](../../pull_requests/2026/994-media-browser-picker/CODEX_REVIEW.md)
+- [#995 — Add a viewer to the media browser's picker](../../pull_requests/2026/995-media-browser-picker-viewer/CODEX_REVIEW.md)
+- [#999 — Add a removal guard and server-side confirmation to the media browser](../../pull_requests/2026/999-media-browser-removal-guard/CODEX_REVIEW.md)
+- [#1002 — Update etcher to 0.24](../../pull_requests/2026/1002-update-etcher-024/CODEX_REVIEW.md)
 
 Five behavioral findings fixed: one HIGH authorization gap (#1001), and four MEDIUM defects in embedded personal-key context (#992), picker confirmation (#994), concurrent viewers (#995) and folder removal confirmation (#999). Also corrected stale wording in the upgrade example (#997). The other five PRs needed no additional change.
 

@@ -5,7 +5,7 @@ defmodule PhoenixKit.Migrations.Postgres.V176 do
   ## Where this comes from
 
   A host application's investigation of this cascade (the A002 note in
-  `dev_docs/pull_requests/2026/a002-user-delete-orphans/`) checked its own
+  `dev_docs/reviews/2026-08-17-a002-user-delete-orphans/`) checked its own
   premise before writing code: the cascade
   `UUIDFKColumns.@fk_constraints` declares for
   `phoenix_kit_users_tokens.user_uuid` and

@@ -13,7 +13,7 @@ Reviewed commits `48912e11e`, `b354e77bf` and `55039edd7` (report `49b9c3488`), 
 
 `nonce/2` now reads only that connection. A missing assign is no nonce. Components that have no connection still use `nonce/1`. Two tests cover a bare connection after a stored nonce, and a connection that names only the script nonce.
 
-See [connection lookup](../../../../lib/phoenix_kit_web/csp.ex#L73).
+See [connection lookup](../../../lib/phoenix_kit_web/csp.ex#L73).
 
 ### BUG - MEDIUM · Styles the bundles create were blocked under the guide's example policy
 
@@ -23,13 +23,13 @@ Fresco injects a stylesheet as soon as `phoenix_kit.js` loads. The admin bundle 
 
 A page that has neither a nonced `<style>` nor a nonce on the `phoenix_kit.js` tag still blocks those rules. The guide's Option 1 example now shows the nonce on that tag. A sibling `phoenix_kit.css` was not added: the installer copies `phoenix_kit.js` only, and a digested filename would not match a fixed `<link>`.
 
-See [adoptStyle](../../../../priv/static/assets/phoenix_kit.js#L580) and [the guide](../../../../guides/content-security-policy.md#styles-and-scripts-the-bundle-creates).
+See [adoptStyle](../../../priv/static/assets/phoenix_kit.js#L580) and [the guide](../../../guides/content-security-policy.md#styles-and-scripts-the-bundle-creates).
 
 ### BUG - MEDIUM · Consent dropped the original script's nonce
 
 Chromium hides a nonce from the attribute list, so the replacement script lost it and a strict `script-src` refused the script the visitor had just approved. The replacement now copies `script.nonce` before it is inserted. An original that had none stays without one.
 
-See [consent script replacement](../../../../priv/static/assets/phoenix_kit.js#L1280).
+See [consent script replacement](../../../priv/static/assets/phoenix_kit.js#L1280).
 
 ### BUG - MEDIUM · The table's first paint would have laundered `localStorage` into an allowed stylesheet
 
@@ -37,19 +37,19 @@ Once the inline restore script carries the page's nonce, inserting `localStorage
 
 The Node test runs that script, extracted from `table_default.ex`, and requires its text to equal `fitHideCss` for a spanning header and an id that needs escaping. It also refuses a non-integer, a bad signature, an empty column list, and a payload that is only a stylesheet string.
 
-See [fit_restore](../../../../lib/phoenix_kit_web/components/core/table_default.ex#L631) and [fitHideCss](../../../../priv/static/assets/phoenix_kit_admin.js#L3881).
+See [fit_restore](../../../lib/phoenix_kit_web/components/core/table_default.ex#L631) and [fitHideCss](../../../priv/static/assets/phoenix_kit_admin.js#L3881).
 
 ### IMPROVEMENT - MEDIUM · The inline-tag check missed an opening that closed on a later line
 
 Mistral's finding. The check now joins lines until the first `>` and judges that opening. A tag with `src=` is skipped (an external script is allowed by `'self'`). `root.html.heex` has a multi-line `<script defer … src=` and the test requires that opening to be seen, so a join that never reaches `src=` fails.
 
-See [csp_inline_tags_test.exs](../../../../test/phoenix_kit_web/csp_inline_tags_test.exs#L15).
+See [csp_inline_tags_test.exs](../../../test/phoenix_kit_web/csp_inline_tags_test.exs#L15).
 
 ### IMPROVEMENT - MEDIUM · The generated user-dashboard `live_session` dropped the nonce
 
 Mistral's finding. Both notices printed by `mix phoenix_kit.gen.user.dashboard` now include `session: {PhoenixKitWeb.CSP, :live_session, []}` and `on_mount: [PhoenixKitWeb.CSP, …]`. No test greps that notice text.
 
-See [phoenix_kit.gen.user.dashboard.ex](../../../../lib/mix/tasks/phoenix_kit.gen.user.dashboard.ex#L317).
+See [phoenix_kit.gen.user.dashboard.ex](../../../lib/mix/tasks/phoenix_kit.gen.user.dashboard.ex#L317).
 
 ## Left open
 
@@ -57,7 +57,7 @@ See [phoenix_kit.gen.user.dashboard.ex](../../../../lib/mix/tasks/phoenix_kit.ge
 
 Codex's finding, unchanged. `root.html.heex` loads `/assets/app.js` only. A host the installer set up loads the bundle from its own root, which is the supported path. A page that actually renders this fallback, and whose `app.js` does not already include the bundle, loses the listeners step 3 moved out of the markup. Rendering tests that only see `data-pk-*` cannot tell. Left as it is: adding a second copy of the bundle next to a host that already imports it would run the file twice.
 
-See [default root](../../../../lib/phoenix_kit_web/components/layouts/root.html.heex#L58).
+See [default root](../../../lib/phoenix_kit_web/components/layouts/root.html.heex#L58).
 
 ### IMPROVEMENT - MEDIUM · No doctor check for plug order
 

@@ -9,7 +9,7 @@
 
 | File | Purpose |
 |------|---------|
-| `dev_docs/pull_requests/2026/a002-user-delete-orphans/FINDINGS.md` | Tymofii's A002 investigation doc (Russian, 337 lines) |
+| `dev_docs/reviews/2026-08-17-a002-user-delete-orphans/FINDINGS.md` | Tymofii's A002 investigation doc (Russian, 337 lines) |
 | `lib/mix/tasks/phoenix_kit.doctor.ex` | Doctor FK probe: fail-closed + 3-state output |
 | `lib/phoenix_kit/migrations/expected_schema.ex` | chain_hash + @current_version → 175 |
 | `lib/phoenix_kit/migrations/postgres.ex` | @current_version bump |

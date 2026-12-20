@@ -40,6 +40,13 @@ defmodule PhoenixKit.PackageContentsTest do
 
     assert "priv/gettext/default.pot" in paths
     assert "lib/phoenix_kit.ex" in paths
+
+    # The package is the library, its guides and its changelog. dev_docs
+    # (reviews, plans, handoffs), the tests and the agent instructions are for
+    # people working on the repository and are not published.
+    roots = paths |> Enum.map(&hd(Path.split(&1))) |> Enum.uniq() |> Enum.sort()
+    assert roots == Enum.sort(~w(lib priv guides mix.exs README.md LICENSE CHANGELOG.md))
+
     assert {:pass, _} = ReleaseCheck.check_package_contents(tar_path)
   end
 
@@ -64,5 +71,44 @@ defmodule PhoenixKit.PackageContentsTest do
 
     assert {:fail, message} = ReleaseCheck.check_package_contents(tar_path)
     assert message =~ "priv/media/upload.jpg"
+  end
+
+  @tag :tmp_dir
+  test "the release gate rejects dev_docs and other repository-only files", %{tmp_dir: tmp_dir} do
+    for stray <- [
+          "dev_docs/release_reviews/3.13.0/CLAUDE_REVIEW.md",
+          "AGENTS.md",
+          "test/phoenix_kit_test.exs"
+        ] do
+      tar_path = package_with(tmp_dir, [{"lib/phoenix_kit.ex", "code"}, {stray, "not for Hex"}])
+
+      assert {:fail, message} = ReleaseCheck.check_package_contents(tar_path)
+      assert message =~ stray
+      assert message =~ "repository only"
+    end
+
+    shipped =
+      for path <- ~w(lib/phoenix_kit.ex priv/gettext/default.pot guides/integration.md
+                             mix.exs README.md LICENSE CHANGELOG.md),
+          do: {path, "shipped"}
+
+    assert {:pass, _} = ReleaseCheck.check_package_contents(package_with(tmp_dir, shipped))
+  end
+
+  defp package_with(tmp_dir, files) do
+    name = "package-#{System.unique_integer([:positive])}"
+    contents_path = Path.join(tmp_dir, "#{name}.contents.tar.gz")
+    entries = for {path, body} <- files, do: {String.to_charlist(path), body}
+    :ok = :erl_tar.create(String.to_charlist(contents_path), entries, [:compressed])
+
+    tar_path = Path.join(tmp_dir, "#{name}.tar")
+
+    :ok =
+      :erl_tar.create(
+        String.to_charlist(tar_path),
+        [{~c"contents.tar.gz", File.read!(contents_path)}]
+      )
+
+    tar_path
   end
 end

@@ -6,4 +6,4 @@ No additional defect found. Core applies its known-module positions to top-level
 
 Claude's documented limitations remain: boot-time tabs cannot target a custom group registered later, unlisted modules keep their own priority, and host order applies only to `level: :admin` tabs. These do not invalidate the implemented ordering behavior.
 
-See the [complete release recheck](../../../reviews/2026-10-04-2.52.0-release/GPT_REVIEW.md) for validation and package provenance.
+See the [complete release recheck](../../../release_reviews/2.52.0/GPT_REVIEW.md) for validation and package provenance.

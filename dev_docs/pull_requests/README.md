@@ -32,6 +32,21 @@ Directory names follow the pattern: `{pr_number}-{short-slug}/`
 - **Short slug**: 3-5 words describing the change (kebab-case)
 - **Examples**: `311-uuid-ai-module`, `312-payment-gateway-refactor`
 
+## Pull requests only
+
+Every folder under `{year}/` starts with a real PR number. A review of anything
+else has its own place:
+
+| What was reviewed | Where |
+|-------------------|-------|
+| One pull request | `dev_docs/pull_requests/{year}/{pr_number}-{slug}/{AGENT}_REVIEW.md` |
+| A release (everything since the last one, before the next) | `dev_docs/release_reviews/{version}/{AGENT}_REVIEW.md` |
+| Direct commits, a batch of merges, a topic, a week | `dev_docs/reviews/{YYYY-MM-DD}-{topic}/{AGENT}_REVIEW.md` |
+
+A review of several PRs at once writes one file per PR here, and its summary
+(validation runs, what was fixed across them) in `dev_docs/reviews/`.
+The full layout of `dev_docs/` is in [`dev_docs/README.md`](../README.md).
+
 ## When to Document a PR
 
 **Create documentation for:**

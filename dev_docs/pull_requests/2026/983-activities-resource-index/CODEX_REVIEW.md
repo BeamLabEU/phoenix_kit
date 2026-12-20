@@ -8,4 +8,4 @@ The index matches the per-resource feed query, uses a bare CREATE name and a qua
 
 ## Validation
 
-See the [batch validation record](../2026-10-29-recent-merges/CODEX_REVIEW.md).
+See the [batch validation record](../../../reviews/2026-10-29-recent-merges/CODEX_REVIEW.md).

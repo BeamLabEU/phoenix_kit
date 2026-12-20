@@ -31,4 +31,4 @@ The PR adds none, and the entry belongs to the release commit.
 ## Validation
 
 The PR's own tests ran in the full suite on the pulled tree, with no failure in this code. See the direct commits' review
-for that run: `dev_docs/pull_requests/2026/2026-11-05-direct-commits/CLAUDE_REVIEW.md`.
+for that run: `dev_docs/reviews/2026-11-05-direct-commits/CLAUDE_REVIEW.md`.

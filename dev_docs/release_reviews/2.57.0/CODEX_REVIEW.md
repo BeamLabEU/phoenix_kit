@@ -22,10 +22,10 @@ were left unchanged. The changes recommended below need a follow-up patch.
 
 ### 1. BUG - HIGH — Retry can turn a private upload into a site-library file
 
-Locations: [inbox_problems/1 and retry_upload_problems/2](../../../../lib/phoenix_kit_web/components/media_browser.ex#L450),
-[retry_entry/1](../../../../lib/phoenix_kit_web/components/media_browser.ex#L530),
-[store_upload/8](../../../../lib/phoenix_kit_web/components/media_browser.ex#L5094),
-[UploadInbox.put/3](../../../../lib/modules/storage/upload_inbox.ex#L65).
+Locations: [inbox_problems/1 and retry_upload_problems/2](../../../lib/phoenix_kit_web/components/media_browser.ex#L450),
+[retry_entry/1](../../../lib/phoenix_kit_web/components/media_browser.ex#L530),
+[store_upload/8](../../../lib/phoenix_kit_web/components/media_browser.ex#L5094),
+[UploadInbox.put/3](../../../lib/modules/storage/upload_inbox.ex#L65).
 
 The sidecar stores client metadata but no destination library or folder.
 Every writable MediaBrowser lists the user's whole inbox. Retry queues the bytes
@@ -51,9 +51,9 @@ explicit action. Browser Resume needs the same destination contract.
 
 ### 2. BUG - HIGH — A sidecar-write error deletes both server copies
 
-Locations: [UploadInbox.put/3](../../../../lib/modules/storage/upload_inbox.ex#L75),
-[move/2](../../../../lib/modules/storage/upload_inbox.ex#L256),
-[into_inbox/3 and the receipt acknowledgement](../../../../lib/phoenix_kit_web/components/media_browser.ex#L1617).
+Locations: [UploadInbox.put/3](../../../lib/modules/storage/upload_inbox.ex#L75),
+[move/2](../../../lib/modules/storage/upload_inbox.ex#L256),
+[into_inbox/3 and the receipt acknowledgement](../../../lib/phoenix_kit_web/components/media_browser.ex#L1617).
 
 `put/3` moves the source bytes before writing their sidecar. On a sidecar write
 or rename error, its `else` removes the destination. The source has already been
@@ -79,10 +79,10 @@ the browser a receipt acknowledgement after a real recoverable copy exists.
 
 ### 3. BUG - MEDIUM — A quick refresh misses recovery records and never scans again
 
-Locations: [UploadResume.mounted](../../../../priv/static/assets/phoenix_kit.js#L7647),
-[_reportLeftovers](../../../../priv/static/assets/phoenix_kit.js#L7746),
-[UploadInbox.read_item/3](../../../../lib/modules/storage/upload_inbox.ex#L166),
-[component inbox initialization](../../../../lib/phoenix_kit_web/components/media_browser.ex#L1308).
+Locations: [UploadResume.mounted](../../../priv/static/assets/phoenix_kit.js#L7647),
+[_reportLeftovers](../../../priv/static/assets/phoenix_kit.js#L7746),
+[UploadInbox.read_item/3](../../../lib/modules/storage/upload_inbox.ex#L166),
+[component inbox initialization](../../../lib/phoenix_kit_web/components/media_browser.ex#L1308).
 
 The browser scans once, 1.5 seconds after mount, but ignores other page loads'
 records until their heartbeat is more than 15 seconds old. A normal quick
@@ -107,9 +107,9 @@ the panel. Preserve cross-tab protection while doing so.
 
 ### 4. BUG - MEDIUM — Library patches keep the previous library's browser-stash scope
 
-Locations: [UploadResume.mounted and _stash](../../../../priv/static/assets/phoenix_kit.js#L7654),
-[stable MediaBrowser component](../../../../lib/phoenix_kit_web/live/users/media.html.heex#L16),
-[library switcher links](../../../../lib/phoenix_kit_web/live/users/media.ex#L206).
+Locations: [UploadResume.mounted and _stash](../../../priv/static/assets/phoenix_kit.js#L7654),
+[stable MediaBrowser component](../../../lib/phoenix_kit_web/live/users/media.html.heex#L16),
+[library switcher links](../../../lib/phoenix_kit_web/live/users/media.ex#L206).
 
 `_scope` is captured from `window.location.pathname` only at mount. Switching
 libraries patches the same LiveView and MediaBrowser; the hook's id remains
@@ -130,7 +130,7 @@ address the wrong record.
 
 ### 5. BUG - MEDIUM — Off-type inbox refusals are invisible until another inbox reload
 
-Location: [off_type_upload? branch](../../../../lib/phoenix_kit_web/components/media_browser.ex#L651).
+Location: [off_type_upload? branch](../../../lib/phoenix_kit_web/components/media_browser.ex#L651).
 
 The release correctly retains an inbox item's bytes on an off-type refusal,
 but the `{user_uuid, id}` branch only calls `UploadInbox.fail/3` and returns the
@@ -149,8 +149,8 @@ failed, or return a failed result through the common batch settlement path.
 
 ### 6. BUG - MEDIUM — The converter can create a preview after timeout cleanup
 
-Locations: [FocalPoint.run_detection/1](../../../../lib/modules/storage/focal_point.ex#L274),
-[ImageProcessor.preview_jpeg/3](../../../../lib/modules/storage/services/image_processor.ex#L295).
+Locations: [FocalPoint.run_detection/1](../../../lib/modules/storage/focal_point.ex#L274),
+[ImageProcessor.preview_jpeg/3](../../../lib/modules/storage/services/image_processor.ex#L295).
 
 The caller-owned `after` fixes cleanup of a preview that exists when the task
 is killed. It does not stop the external converter. On this Linux runtime,
@@ -171,8 +171,8 @@ process actually exits. Add a delayed-output timeout regression.
 
 ### 7. BUG - MEDIUM — Age-based interruption allows Discard to delete a live queued upload
 
-Locations: [age classification](../../../../lib/modules/storage/upload_inbox.ex#L180),
-[discard_upload_problems/2](../../../../lib/phoenix_kit_web/components/media_browser.ex#L540).
+Locations: [age classification](../../../lib/modules/storage/upload_inbox.ex#L180),
+[discard_upload_problems/2](../../../lib/phoenix_kit_web/components/media_browser.ex#L540).
 
 A file still queued behind slow stores becomes `interrupted` after 120 seconds,
 because no active ownership is recorded and the initial drain does not touch it.
@@ -196,9 +196,9 @@ A single timestamp touch cannot protect a store that itself takes over 120 secon
 
 ### 8. BUG - MEDIUM — Later browser copies cannot be recovered after a LiveView exit
 
-Locations: [upload fanout](../../../../lib/phoenix_kit_web/components/media_browser.ex#L1675),
-[settle_upload/4](../../../../lib/phoenix_kit_web/components/media_browser.ex#L5021),
-[UploadInbox.locate/1](../../../../lib/modules/storage/upload_inbox.ex#L89).
+Locations: [upload fanout](../../../lib/phoenix_kit_web/components/media_browser.ex#L1675),
+[settle_upload/4](../../../lib/phoenix_kit_web/components/media_browser.ex#L5021),
+[UploadInbox.locate/1](../../../lib/modules/storage/upload_inbox.ex#L89).
 
 Confirmed Claude's open item by tracing the complete path: later recipients
 get `<inbox-path>-<component-id>` copies. Their basename fails `locate/1`'s UUID

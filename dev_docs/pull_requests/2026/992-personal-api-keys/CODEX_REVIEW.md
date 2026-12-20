@@ -14,4 +14,4 @@ The key context independently rechecks permissions and account status; personal-
 
 ## Validation
 
-See the [batch validation record](../2026-10-30-recent-merges/CODEX_REVIEW.md). This PR is reviewed individually; validation is shared across the interacting changes.
+See the [batch validation record](../../../reviews/2026-10-30-recent-merges/CODEX_REVIEW.md). This PR is reviewed individually; validation is shared across the interacting changes.

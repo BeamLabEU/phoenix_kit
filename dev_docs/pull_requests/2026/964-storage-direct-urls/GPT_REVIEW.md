@@ -12,4 +12,4 @@ Rechecked private/suspended/trashed library filtering, hidden originals, edit st
 
 ## Validation
 
-Validation results are recorded in `dev_docs/pull_requests/2026/2026-10-24-release-recheck/GPT_REVIEW.md`.
+Validation results are recorded in `dev_docs/release_reviews/2.64.0/GPT_REVIEW.md`.

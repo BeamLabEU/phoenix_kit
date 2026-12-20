@@ -20,4 +20,4 @@ Tuple repo config resolves the intended repo. Generated upgrade/downgrade bounds
 - **IMPROVEMENT - MEDIUM:** the recovery `--no-start` path does not stage Oban's migration. Its warning documents the need to run the full update afterward.
 - Custom-named Oban instances and dynamic repo options are outside the current target discovery/boot checks.
 
-See the [complete release recheck](../../../reviews/2026-10-04-2.52.0-release/GPT_REVIEW.md) for validation and package provenance.
+See the [complete release recheck](../../../release_reviews/2.52.0/GPT_REVIEW.md) for validation and package provenance.

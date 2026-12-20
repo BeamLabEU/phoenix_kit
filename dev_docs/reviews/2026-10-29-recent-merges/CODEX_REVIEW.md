@@ -4,14 +4,14 @@
 
 Reviewed recent merged PRs without an OpenAI review after #981, in merge order. Earlier `GPT_REVIEW.md` records count as existing OpenAI reviews. The documentation-only #989 is included to make the boundary explicit.
 
-- [#982 — Avatar crop gestures](../982-avatar-crop-pan/CODEX_REVIEW.md)
-- [#983 — Activity resource index and notification translations](../983-activities-resource-index/CODEX_REVIEW.md)
-- [#984 — Role, settings and session permission boundaries](../984-permission-sweep/CODEX_REVIEW.md)
-- [#986 — Folder cover picker viewer scope](../986-cover-picker-viewer-scope/CODEX_REVIEW.md)
-- [#987 — Media event and bulk selection library boundaries](../987-media-uuid-scope/CODEX_REVIEW.md)
-- [#988 — Linked copies and managed libraries](../988-linked-copies-managed-library/CODEX_REVIEW.md)
-- [#989 — Neutral database names in review notes](../989-neutral-test-database-names/CODEX_REVIEW.md)
-- [#991 — Media selection and drag and drop](../991-media-selection-drag-drop/CODEX_REVIEW.md)
+- [#982 — Avatar crop gestures](../../pull_requests/2026/982-avatar-crop-pan/CODEX_REVIEW.md)
+- [#983 — Activity resource index and notification translations](../../pull_requests/2026/983-activities-resource-index/CODEX_REVIEW.md)
+- [#984 — Role, settings and session permission boundaries](../../pull_requests/2026/984-permission-sweep/CODEX_REVIEW.md)
+- [#986 — Folder cover picker viewer scope](../../pull_requests/2026/986-cover-picker-viewer-scope/CODEX_REVIEW.md)
+- [#987 — Media event and bulk selection library boundaries](../../pull_requests/2026/987-media-uuid-scope/CODEX_REVIEW.md)
+- [#988 — Linked copies and managed libraries](../../pull_requests/2026/988-linked-copies-managed-library/CODEX_REVIEW.md)
+- [#989 — Neutral database names in review notes](../../pull_requests/2026/989-neutral-test-database-names/CODEX_REVIEW.md)
+- [#991 — Media selection and drag and drop](../../pull_requests/2026/991-media-selection-drag-drop/CODEX_REVIEW.md)
 
 Four behavioral findings fixed: one HIGH session authorization defect in #984, and three MEDIUM selection gesture defects in #991. Also corrected a MEDIUM gate failure caused by type inference in #991. Six PRs required no additional code changes. Existing post-merge fixes and documented ingestion contracts were considered against current main.
 

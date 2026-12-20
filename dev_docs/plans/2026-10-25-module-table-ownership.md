@@ -89,7 +89,7 @@ core pin of `>= <floor> and < 4.0.0`, and sibling pins raised to the first relea
   their tier; locally `PHOENIX_KIT_<APP>_PATH` stands in.
 - **An independent review earned its keep.** Codex found the V163/V176 data-deletion path, the fixture collisions on an
   upgraded database and the missing upgrade guide in one pass; the review is
-  `dev_docs/pull_requests/2026/unassigned-core-3.0/CODEX_REVIEW.md`.
+  `dev_docs/release_reviews/3.0.0/CODEX_REVIEW.md`.
 
 ### Still open
 

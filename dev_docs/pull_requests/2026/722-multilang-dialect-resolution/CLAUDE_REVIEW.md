@@ -24,7 +24,7 @@ bare/dialect naming-drift pair for the *same* language slot (`"en"` vs `"en-US"`
 genuinely distinct, independently co-enabled sibling dialects such as `"en-US"` (primary) and
 `"en-GB"` (secondary). The codebase explicitly supports co-enabling multiple sibling dialects with
 independent content — `Multilang.compute_short_code/2` exists specifically to disambiguate tab
-labels when this happens (`dev_docs/2026-06-15-unify-phoenix-kit-locale.md` and the PR
+labels when this happens (`dev_docs/handoffs/2026-06-15-unify-phoenix-kit-locale.md` and the PR
 #555/#714 reviews document `en-US` + `en-GB` as a real, supported configuration), and
 `build_language_tabs/0` renders a separate editable tab per enabled code with no base-deduping.
 

@@ -485,7 +485,7 @@ fixes landed first (commit `0e4d8e0d`), item 2's baseline + deletions + registry
 after (commit `af86e3af`) — but the *delivery* mechanism this section specifies (two independently
 mergeable PRs, the first with "zero `v*.ex` contention") has not happened: both stages are commits
 on this one branch, `squash-migrations`, and nothing from it has merged to `upstream/main` yet. The
-PR this branch is about to open (`dev_docs/pull_requests/2026/squash-migrations-PR.md`) is
+PR this branch is about to open (`dev_docs/pull_requests/2026/689-squash-migrations/README.md`) is
 therefore a single PR carrying both stages, not the first of two — whether the maintainer wants it
 split before review is now their call, not a decision this branch made for them; flagged as an open
 item in the PR description. Item 3's bridge is no longer abstract: `mix.exs` on this branch reads

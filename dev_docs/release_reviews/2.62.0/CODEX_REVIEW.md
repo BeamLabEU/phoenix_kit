@@ -9,12 +9,12 @@ Claude's three fixes are sound. The independent review found and fixed additiona
 locale redirect/admin-path bugs, modal guard bugs, unsafe Telegram peek defaults,
 and the missing route behind PR #929's integration tests. Individual reviews:
 
-- [#924 — modal guards](../pull_requests/2026/924-modal-drag-textarea-unsaved-guard/CODEX_REVIEW.md)
-- [#925 — boot discovery](../pull_requests/2026/925-boot-module-scan-once/CODEX_REVIEW.md)
-- [#926 — Telegram](../pull_requests/2026/926-telegram-chat-ambiguity/CODEX_REVIEW.md)
-- [#927 — language/URL policy](../pull_requests/2026/927-url-language-policy/CODEX_REVIEW.md)
-- [#928 — admin Edit link](../pull_requests/2026/928-admin-edit-passthrough/CODEX_REVIEW.md)
-- [#929 — admin layout hook](../pull_requests/2026/929-admin-layout-on-mount/CODEX_REVIEW.md)
+- [#924 — modal guards](../../pull_requests/2026/924-modal-drag-textarea-unsaved-guard/CODEX_REVIEW.md)
+- [#925 — boot discovery](../../pull_requests/2026/925-boot-module-scan-once/CODEX_REVIEW.md)
+- [#926 — Telegram](../../pull_requests/2026/926-telegram-chat-ambiguity/CODEX_REVIEW.md)
+- [#927 — language/URL policy](../../pull_requests/2026/927-url-language-policy/CODEX_REVIEW.md)
+- [#928 — admin Edit link](../../pull_requests/2026/928-admin-edit-passthrough/CODEX_REVIEW.md)
+- [#929 — admin layout hook](../../pull_requests/2026/929-admin-layout-on-mount/CODEX_REVIEW.md)
 
 ## Changes outside the six PRs
 

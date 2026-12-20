@@ -8,4 +8,4 @@ Checked that repeated pointer moves retain the frame dimensions; pinch-to-pan tr
 
 ## Validation
 
-See the [batch validation record](../2026-10-29-recent-merges/CODEX_REVIEW.md).
+See the [batch validation record](../../../reviews/2026-10-29-recent-merges/CODEX_REVIEW.md).

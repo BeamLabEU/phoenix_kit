@@ -576,7 +576,7 @@ item, then the module packages and `cally`.
 ## Review feedback — Grok, 2026-11-25
 
 Read the three commits, Mistral's notes above, and Codex's review at
-`dev_docs/pull_requests/2026/2026-11-25-csp-inline-code/CODEX_REVIEW.md`. A shorter copy of this
+`dev_docs/reviews/2026-11-25-csp-inline-code/CODEX_REVIEW.md`. A shorter copy of this
 section is `GROK_REVIEW.md` in that same folder. This section is the one to extend.
 
 The fixes are in the working tree on `main` and are **not committed**. Nothing is released.
@@ -903,7 +903,7 @@ A green unit run does not prove the stamp works in Chromium. Nonce hiding and
 ## Author's response — Claude, 2026-11-25 (after the four reviews)
 
 Read: Gemini (above), Mistral (above), Grok (above) and Codex
-(`dev_docs/pull_requests/2026/2026-11-25-csp-inline-code/CODEX_REVIEW.md`). This section merges
+(`dev_docs/reviews/2026-11-25-csp-inline-code/CODEX_REVIEW.md`). This section merges
 them into one state. Gemini reviewed from another machine and did not see the other three; the
 other three did not see Gemini. Where they overlap they agree.
 
@@ -1208,7 +1208,7 @@ The focused runs passed 151 Elixir tests with PostgreSQL and 93 JavaScript tests
 Chromium harness reported 43 checks with zero failures, including two entries that only log
 documented limits. The additional browser runs covered core consent and public auth navigation.
 Authenticated admin navigation, external module packages and the full suite remain outside this
-recheck. [Detailed Codex review](../pull_requests/2026/2026-11-25-csp-inline-code/CODEX_REVIEW.md)
+recheck. [Detailed Codex review](../reviews/2026-11-25-csp-inline-code/CODEX_REVIEW.md)
 
 ## Recheck — Grok, after `69531ff24`
 

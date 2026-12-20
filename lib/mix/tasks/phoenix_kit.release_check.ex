@@ -83,28 +83,34 @@ defmodule Mix.Tasks.PhoenixKit.ReleaseCheck do
 
   # ── Check implementations (return {:pass | :warn | :fail, detail}) ──
 
+  # What a published package is made of. Everything else in the repository
+  # (dev_docs, tests, agent instructions, tooling) stays in the repository:
+  # `package/0` in mix.exs lists the same roots, and this second list is what
+  # catches an entry added there by mistake.
+  @shipped_roots ~w(lib priv guides mix.exs README.md LICENSE CHANGELOG.md)
+
   @doc false
   def check_package_contents(path) do
     if File.exists?(path) do
       with {:ok, outer} <- :erl_tar.extract(String.to_charlist(path), [:memory]),
            {_, contents} <- List.keyfind(outer, ~c"contents.tar.gz", 0),
            {:ok, files} <- :erl_tar.extract({:binary, contents}, [:memory, :compressed]) do
-        generated =
-          files
-          |> Enum.map(fn {name, _bytes} -> to_string(name) end)
-          |> Enum.filter(fn name ->
-            name == "priv/media" or String.starts_with?(name, "priv/media/") or
-              name == "priv/static/sitemap.xml" or
-              String.starts_with?(name, "priv/static/sitemaps/")
-          end)
+        names = Enum.map(files, fn {name, _bytes} -> to_string(name) end)
 
-        case generated do
-          [] ->
-            {:pass, "Built package contains no uploaded media or generated sitemaps"}
+        case {Enum.filter(names, &runtime_file?/1), Enum.reject(names, &shipped_path?/1)} do
+          {[], []} ->
+            {:pass,
+             "Built package contains no uploaded media, generated sitemaps or repository-only files"}
 
-          paths ->
+          {[_ | _] = paths, _} ->
             {:fail,
              "Built package includes #{length(paths)} runtime file(s), including: " <>
+               Enum.join(Enum.take(paths, 5), ", ")}
+
+          {[], paths} ->
+            {:fail,
+             "Built package includes #{length(paths)} file(s) that belong in the repository only " <>
+               "(dev_docs, tests, agent instructions), including: " <>
                Enum.join(Enum.take(paths, 5), ", ")}
         end
       else
@@ -114,6 +120,14 @@ defmodule Mix.Tasks.PhoenixKit.ReleaseCheck do
       {:warn, "No built package — run mix hex.build to check its contents"}
     end
   end
+
+  defp runtime_file?(name) do
+    name == "priv/media" or String.starts_with?(name, "priv/media/") or
+      name == "priv/static/sitemap.xml" or
+      String.starts_with?(name, "priv/static/sitemaps/")
+  end
+
+  defp shipped_path?(name), do: hd(Path.split(name)) in @shipped_roots
 
   defp check_changelog_heading(version) do
     case top_changelog_version() do
