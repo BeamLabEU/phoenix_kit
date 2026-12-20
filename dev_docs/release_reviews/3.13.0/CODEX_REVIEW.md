@@ -1,5 +1,52 @@
 # PhoenixKit 3.13.0 release review — Codex
 
+## Review of `d3005752b` and fix in `3cfadce29` on 2026-12-20
+
+**Claude's three reported cases passed in Chromium. I fixed a related
+CDATA regression in `3cfadce29`.** A real `<div>`, `<font color>` or
+`</p>` inside SVG changes how Chromium reads the following script.
+All three cases failed on `0156dca53` and passed on `d3005752b`. A
+`<font>` without color, face or size kept the script in SVG on both.
+
+### BUG - MEDIUM — Text in an SVG style could hide a changed script (fixed)
+
+I saved this page fragment, changed the script URL to `/build-2.js` on
+the server and saved again from the same tab.
+
+```html
+<svg>
+  <style><![CDATA[/* <div> */]]></style>
+  <script href="/build-1.js"></script>
+</svg>
+```
+
+On `d3005752b` the worker interpreted the comment's `<div>` as an
+element. It switched to HTML rules and missed the changed SVG `href`.
+The second save reported three entries kept and zero failures. After
+disconnecting and reloading, neither version of the script ran.
+I also confirmed an older problem. A script example inside CDATA could
+cause a permanent reload prompt on an unchanged page.
+
+The [worker](../../../priv/static/assets/phoenix_kit_offline_sw.js#L549)
+now skips CDATA text in SVG and MathML. It distinguishes declarations
+directly inside `foreignObject` from declarations in its HTML children.
+The stale tab now receives `reload` and the saved first script runs offline.
+
+### Checks and limits
+
+- I expanded the [reproducible Chromium check](CODEX_SVG_CHECK.cjs).
+  With the same 21 cases, `0156dca53` passed 14, `d3005752b` passed 17
+  and `3cfadce29` passed all 21. The 28 earlier browser cases also passed.
+  Chromium 159 ran against localhost fixtures. The worker still uses a
+  limited scanner. I did not test a full host app or other browsers.
+- All three new worker tests failed on `d3005752b` and passed after the
+  fix. The public bundle stayed at 551,752 bytes, 1,208 below its limit.
+- All 69 tests across the eight offline Elixir files passed with PostgreSQL.
+  The role lacks `CREATEROLE`. I did not repeat the full Elixir suite.
+- `mix precommit` passed with 1,715 JavaScript tests. `mix prerelease`
+  passed all seven release checks and removed the tarball. ExDoc still
+  warns about references to filtered modules.
+
 ## Review of `5e59110b9` and fixes in `0156dca53` on 2026-12-20
 
 **The SVG title fix holds. The script change could still report success with
