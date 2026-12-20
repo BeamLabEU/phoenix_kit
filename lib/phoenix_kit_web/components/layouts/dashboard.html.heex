@@ -94,11 +94,10 @@ has_multi_selector = context_selector_configs != [] %> <!DOCTYPE html>
     <.live_title default={display_title}>
       {assigns[:page_title] || "Dashboard"}
     </.live_title>
-    <link
-      phx-track-static
-      rel="stylesheet"
-      href={PhoenixKit.Utils.Routes.path("/assets/css/app.css")}
-    />
+    <%!-- The host's own stylesheet, served by its endpoint at /assets whatever
+      the kit's URL prefix (as the admin layout links it); the kit's own
+      assets below go through Routes.path. --%>
+    <link phx-track-static rel="stylesheet" href="/assets/css/app.css" />
     <%!-- PhoenixKit Custom Theme CSS (phoenix-light, phoenix-dark) --%>
     <style nonce={PhoenixKitWeb.CSP.nonce(:style)} data-phoenix-kit-themes>
       <%= Phoenix.HTML.raw(PhoenixKit.ThemeConfig.custom_theme_css()) %>
