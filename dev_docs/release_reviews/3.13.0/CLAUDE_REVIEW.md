@@ -1,0 +1,182 @@
+# Release review for 3.13.0 (Claude review)
+
+**Range:** `v3.12.0..e08aad54b` (3.12.0 was published 2026-12-12) · **Reviewed:** 2026-12-20,
+after the [Codex](CODEX_REVIEW.md) and [Gemini](GEMINI_REVIEW.md) reviews and their fixes.
+
+## What the range holds
+
+| Area | Commits | Reviewed before |
+|---|---|---|
+| PhoenixKit Console agent, live view, reports, V240; `PhoenixKit.Console` renamed to `PhoenixKit.CLI` | `179c12def`..`48487b09b` (PR #1108), `db4b0ac4a` | [#1108](../../pull_requests/2026/1108-console-agent/CLAUDE_REVIEW.md) |
+| Console: holds, stale actions, translations | `051e24cf4` (Codex) | no |
+| Console: address check, confirmation rollback, forget order, report isolation | `0c91a89d5` (Gemini) | no |
+| Modules page in two tabs, disabled-module redirect | `6225486fd` | no |
+| Settings → API: MCP switch, Private API wording, Access section | `f72f91306`, `03a524574` | no |
+| Permissions matrix: pinned header and section labels | `71db920f6`, `d6444e175` | no |
+| Relationships between organizations (`AccountLinks`, V241) | `590ef7c4a` | no |
+| Sign-in on Ueberauth 0.12 | `5197f345e` | written in this session |
+| Dependency updates (lock only) | `4c301c894`, `d9f1436d3` | no |
+| HexDocs references | `d1605ad4d` (Codex) | no |
+
+How it was reviewed: the Console fixes of Codex and Gemini by hand, each traced through the
+code and then probed with tests of cases their own tests do not cover. The organization
+links commit, and the API switch, Modules page and permissions matrix commits, went to two
+separate reviewers (subagents) that had not seen the code before; every finding they
+returned was checked against the code, and reproduced with a failing test, before it was
+fixed or written down here.
+
+## Verdict
+
+Ready for release with the fixes below. One of them changes released behaviour and is
+worth the release note it got: the switches on Settings → API flipped the stored value, so
+a click on a page that was behind did the reverse of what it was made for.
+
+## Findings
+
+### BUG - MEDIUM — A switch on Settings → API flipped instead of setting (fixed)
+
+`lib/phoenix_kit_web/live/settings/api.ex`, `api.html.heex`
+
+`toggle_switch` wrote `not switch_on?(name)`, and the page has no subscription that would
+bring it up to date. Two admins (or two tabs) show MCP on; the first switches it off; the
+second, still showing "on", is clicked to switch it off. The server read `false`, wrote
+`true` and said "The MCP setting was saved". The same for the private API, the public API
+and the password switch, the first two of which are released. For a switch whose "off"
+means "nothing answers at this address", the wrong direction is the one that matters.
+
+Each switch now sends the state its page does not show (`phx-value-state`), as the module
+switches of the same page already did, and the handler writes that state. An event with no
+state, or another one, is refused. Tests: two pages on one setting, in both directions; a
+forged event without a state; the existing lost-`api` and Owner-only tests now send a state,
+so they still reach the check they are about.
+
+Not changed: a refused write (rights lost mid-session) leaves the browser's checkbox as
+clicked while the page's value did not move. The OAuth panel solves that with a nonce in
+the row's id; the four switches here do not, as before.
+
+### BUG - MEDIUM — The organization search took the page down for a NUL (fixed)
+
+`lib/phoenix_kit/users/person_organizations.ex`, the two components that search with it
+
+`PersonOrganizations.search/2` passed the term to `ilike`. A NUL is valid UTF-8 and
+PostgreSQL refuses it in a text parameter, so a `search` or `submit` event with one raised
+`Postgrex.Error` and the LiveView crashed. A term that is not text had no clause. Only an
+Owner or Admin reaches the events, so it is a crash a person does to their own page, but
+the People row has had it since 3.5.0 and the new Relationships row took it over.
+
+The search drops NUL characters; both components take the events only for a text term, and
+`PersonOrganizations`, which had no catch-all clause, has one now.
+
+### IMPROVEMENT - MEDIUM — "My API keys" named the MCP address while MCP was off (fixed)
+
+`lib/phoenix_kit_web/live/components/personal_api_keys.ex`
+
+The new switch is asked by every server path (checked: both MCP forwards, `BodyGuard`,
+every OAuth door, the public guide, `/llms.txt`), but this page showed
+`<base>/mcp/admin` whatever its value. The holder of a personal key cannot open
+Settings → API, so an address that answers 404 had no explanation anywhere they can look.
+The line is rendered only while `Config.mcp_enabled?/0`.
+
+### IMPROVEMENT - MEDIUM — The links of an organization were read at every render of its page (fixed)
+
+`lib/phoenix_kit_web/live/components/organization_links.ex`
+
+`update/2` read every link of the organization, with both accounts and both authors, and
+the link types. The page passes `can_edit={can_edit_organizations?(assigns)}`, which
+defeats change tracking, so `update/2` ran on every change of the page: a flash, a note
+being typed. The read now happens on the first render, for another organization, and when
+the page says the links changed (`rev`, which it already passed for that purpose).
+Not changed: the Relationships tab still lists every link without pages. Fine for tens;
+an organization with thousands of links needs pagination there.
+
+### NITPICK — `AccountLinks.count_of/1` and `any?/1` raised for a value that is no uuid (fixed)
+
+Unlike `linked/2` and `linked?/3` they interpolated the argument as given. Core passes
+loaded uuids; these are host functions, so they now answer `0` and `false`.
+
+### NITPICK — The disabled-module redirect named a sub-permission (fixed)
+
+`lib/phoenix_kit_web/users/auth.ex`, `deny_module_disabled/2`
+
+A view gated by a dotted key of a disabled module redirected to
+`?show=disabled&module=x.sub`; the card is `x`, so nothing was marked or focused. The
+redirect now names the parent key. No shipped core view is affected (core's dotted keys
+belong to sections that cannot be disabled); a module's view is.
+
+### NITPICK — One assertion of the organization links tests could not fail (fixed)
+
+"it opens nothing" compared two scopes both read after the link was made. It now compares
+roles and permissions read before the link with those read after, for the acting session
+and for the other organization.
+
+### NITPICK — Lock order when the acting admin is deleted mid-click (not fixed)
+
+`AccountLinks.end_link/2` and `delete/2` lock the link row, then the admin's user row;
+deleting that admin locks the user row, then the link through `SET NULL`. One side gets
+PostgreSQL's deadlock abort, only when an admin is hard-deleted during their own click on
+a link they made or ended. Traced, not reproduced. `add/5` takes the locks in the safe
+order.
+
+### NITPICK — Every refused insert of a link reads as `:already_linked` (not fixed)
+
+`AccountLinks`, the insert in the shared body: any changeset error is reported as the
+unique index. The only one that can happen after the checks above it is the index, so the
+answer is right today; a validation added to `AccountLink.changeset/2` later would be
+reported as a duplicate.
+
+## The Codex and Gemini fixes, rechecked
+
+Each claim was read against the code before and after, and the new code was probed.
+
+| Fix | Holds | How it was checked |
+|---|---|---|
+| A hold (`forked`, `quarantined`) survives a failed check-in, a pause and a resume (`Link.local_status/2`, `Live.available/1`) | yes | Read every writer of `last_reply_status`; the only ones that clear a hold are an acknowledged check-in and `revoked`. New test: a hold answered to the very first check-in survives the next Confirm, which sends a bare heartbeat. |
+| State changes compare the stored status and reply status (`ConsoleAgent.transition/2`) | yes | The risk in a conditional write is the caller that is behind for good. `CheckIn.record_failure/2` now uses it, and a failure that is never recorded leaves `next_due_at` in the past, which would make the job run again at once, for ever. It cannot happen: `CheckIn.run/2` re-reads the row in `commit_next/1` and records against that. New test: three failed jobs in a row, each moves the due time on and counts. |
+| Confirm after a failed first check-in | yes | The reply status is `error` by then, so the struct of the first click no longer matches. The page passes the link as it is now (`with_link/2`), not as shown. New test: the old struct answers `:gone`, the fresh one activates, and the retry presents the same token pair as the failed attempt. |
+| The rollback of a failed confirmation spares a link that already succeeded | yes | Read; Gemini's test covers it. |
+| `normalize_console_url/1` on `URI.new/1` | yes | Called the function with 34 addresses its tests do not have: user info, port 0 and 99999, a backslash, a space, a NUL, a line break in the path, `javascript:`, `ftp:`, `mailto:`, a fragment with `@`, an empty host, plain `http` to a public host. Each is refused or reduced to its origin, as intended. An internationalised host in Unicode is refused now (`URI.parse/1` let it through before); its `xn--` form works. `https://good.com.` (trailing dot) is kept as written, so it is a second address for the same console; harmless, the console sees two sites. |
+| `forget/2` deletes the row before telling the console | yes | The notice is signed from the struct in memory and needs no row; a second forget finds nothing to delete and sends nothing. |
+| `Items.answer/4` under `Task.Supervisor.async_nolink/2` | yes | Read; Gemini's test kills a linked child. |
+| The 738 Console translations | yes | All nine catalogues: 5,679 entries each, none empty, none fuzzy, no placeholder that differs from its msgid. Read a sample in Estonian and Russian. |
+| `PhoenixKit.Console` delegates | yes | Its seven functions are the seven public functions of `PhoenixKit.CLI`. |
+
+Still open from the #1108 review, by choice: the console's address is not checked against
+internal addresses. A console on a company's own network is a legitimate target, the
+address is typed by a holder of `settings.security`, and only `https` is accepted outside
+localhost.
+
+## Checked and found in order
+
+- **Organization links.** Every write rebuilds its authority inside the transaction
+  (`Actor.admin/1`); a forged person, an acting type and a choice the form does not offer
+  are refused; both ends are locked in uuid order with the partial unique index behind
+  the check; a mutual mirror is refused through `stored_order/3`; no scope, session or
+  permission code reads the table. V241 is prefix-safe and re-runnable, its table is in
+  the core list of `ModuleOwnedTables`.
+- **MCP switch.** A missing row is on, an unreadable store is off, a dead cache falls
+  through to the database. The event runs behind `with_access/2`; the key is not in
+  `Settings.form_setting_keys/0`. REST is not affected by it.
+- **Modules page.** The redirect's key comes from the server and is encoded; the tab,
+  filter and module parameters are matched against fixed values; the cross-session
+  message carries a module key only.
+- **Permissions matrix.** Classes only: no inline style, script or handler, no hook.
+- **Dependencies.** 23 lock changes, no major version; the four Ueberauth packages are the
+  ones the sign-in code was adapted to in `5197f345e`.
+- **Changelog.** One `## 3.13.0` heading over everything since 3.12.0; no entry sits
+  under a published version.
+
+## Verification
+
+The fixes are in `881a52128`.
+
+| Check | Result |
+|---|---|
+| Full suite on `e08aad54b`, before any change of this review (scratch database, `--max-cases 8`) | 102 doctests, 19,458 tests, 0 failures, 34 skipped, 1 excluded (`:requires_createrole`) |
+| The nine new tests against the code without the fixes | the six for the fixes fail, each for its finding (`Postgrex.Error` 22021 for the NUL, `Ecto.Query.CastError` for the uuid, the switch back on, the MCP address shown); the three Console tests pass, as they test fixes already made |
+| Full suite on `881a52128` | 102 doctests, 19,467 tests, 0 failures, 34 skipped, 1 excluded |
+| `mix precommit` (compile with warnings as errors, unused dependencies, test compile, format, credo `--strict`, dialyzer, 1,568 JS tests) | passed |
+| The nine translated catalogues | 5,679 entries each, 0 empty, 0 fuzzy, 0 placeholder mismatches |
+
+Not run: `mix prerelease` (the publishing gate; it belongs to the release), and no browser
+was opened, so the pinned header of the permissions matrix and the Modules tabs were read,
+not looked at.
