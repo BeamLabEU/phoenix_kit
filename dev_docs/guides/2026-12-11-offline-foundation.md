@@ -289,7 +289,9 @@ one in place. Do not register another worker at `/`.
   URLs in the fetched HTML against the open tab's list. It also compares
   the requested library filenames in the kit's generated install facts,
   including inline facts and an undigested `phoenix_kit_modules.js`.
-  A mismatch returns `reason: "reload"`. Media asks the user to reload
+  Tags inside `<noscript>` and `<template>` are not compared: the open
+  tab's document never holds them as elements. A mismatch returns
+  `reason: "reload"`. Media asks the user to reload
   and retry. Hosts should version their script and stylesheet URLs when
   their contents or imports change. The worker cannot identify arbitrary
   changes behind unchanged URLs.
@@ -304,7 +306,8 @@ one in place. Do not register another worker at `/`.
   and its assets. Photo packs are stored separately.
 - **Optional files.** The worker replies as soon as the required files
   are ready. It then tries missing optional files in the background with
-  a six-second fetch limit. They cannot overwrite existing entries.
+  a six-second fetch limit. A checked answer replaces what is kept; one
+  that cannot be checked (opaque) is kept only where nothing is kept yet.
 - **Opening offline.** The worker serves saved files on a cold start too
   (only scripts and styles for other origins). It adds
   `<meta name="pk-offline-copy">` to the saved HTML. A LiveView page

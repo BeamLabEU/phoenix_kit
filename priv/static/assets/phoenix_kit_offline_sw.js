@@ -468,8 +468,9 @@
   }
 
   // Optional third-party files can take arbitrarily long. Reply before
-  // starting them and bound the fetch (including the body). Never replace
-  // a required file or an earlier verified copy with an opaque response.
+  // starting them and bound the fetch (including the body). A checked answer
+  // replaces what is kept (an unchecked one kept before it included); an
+  // opaque one is kept only where nothing is kept under its address.
   async function keepOptional(cache, urls) {
     if (!urls.length) return;
     var controller = new AbortController();
@@ -477,8 +478,8 @@
     try {
       await Promise.all(urls.map(async function (url) {
         try {
-          if (await cache.match(url)) return;
           var g = await fetchKept(url, controller.signal);
+          if (g.state === "opaque" && await cache.match(url)) return;
           if (g.state) {
             await cache.put(url, g.res);
             invalidateIndex();
@@ -504,14 +505,17 @@
   // keep may already point at the next deployment. Check its script and
   // stylesheet URLs before publishing, including digested install facts.
   // Workers have no DOMParser. Skip comments and check inline facts only.
+  // Skip what the tab's document never holds as elements either: <noscript>
+  // (text while scripts run) and <template> content, or a host page with a
+  // <noscript> stylesheet would be told to reload for ever.
   function pageMatches(html, page, urls, data) {
     var assets = new Set(urls);
     var origins = new Set(data.kitOrigins || []);
-    var tags = /<!--[\s\S]*?-->|<(script|link|base)\b((?:"[^"]*"|'[^']*'|[^'">])*)>/gi;
+    var tags = /<!--[\s\S]*?-->|<(noscript|template)\b[^>]*>[\s\S]*?<\/\1\s*>|<(script|link|base)\b((?:"[^"]*"|'[^']*'|[^'">])*)>/gi;
     var m;
     while ((m = tags.exec(html))) {
-      if (!m[1]) continue;
-      var kind = m[1].toLowerCase(), attrs = m[2];
+      if (!m[2]) continue;
+      var kind = m[2].toLowerCase(), attrs = m[3];
       if (kind === "script") {
         var end = /<\/script\s*>/ig;
         end.lastIndex = tags.lastIndex;

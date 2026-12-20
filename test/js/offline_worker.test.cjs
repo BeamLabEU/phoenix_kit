@@ -538,6 +538,25 @@ test("a fresh page referencing a new install digest requires a reload before rep
   assert.equal(await (await cold.dispatch(facts("2"), "cors", "script")).response.text(), "facts 2");
 });
 
+// 3.13.0 review of cbac041e3: the open tab's document never holds the tags
+// inside <noscript> or <template> as elements, so the tab never lists them;
+// the check compared them anyway and asked for a reload that cannot help.
+for (const [name, extra] of [
+  ["a <noscript> stylesheet", '<noscript><link rel="stylesheet" href="/nojs.css"></noscript>'],
+  ["a <template> script", '<template id="t"><div><script src="/later.js"></script></div></template>'],
+]) {
+  test("an unchanged page with " + name + " is kept, and a changed script beside it is still refused", async () => {
+    const w = boot();
+    let app = "/app-1.js";
+    w.net.handler = (url) => url === media ? htmlPage('<script src="' + app + '"></script>' + extra) : new Response("x");
+    const [ok] = await w.message(shell([ORIGIN + "/app-1.js"]));
+    assert.deepEqual([ok.kept, ok.reason], [2, null]);
+    app = "/app-2.js";
+    const [stale] = await w.message(shell([ORIGIN + "/app-1.js"]));
+    assert.equal(stale.reason, "reload");
+  });
+}
+
 test("changed library names also require reloading inline or undigested install facts", async () => {
   const w = boot();
   const src = ORIGIN + "/phoenix_kit_modules.js";
@@ -596,6 +615,33 @@ test("an optional file that cannot be checked never replaces one that could", as
   };
   await w.message({ type: "pk-offline:shell", page: ORIGIN + "/phoenix_kit/admin/media", urls: [], optional: [tag] });
   good = false;
+  await w.message({ type: "pk-offline:shell", page: ORIGIN + "/phoenix_kit/admin/media", urls: [], optional: [tag] });
+  const cold = boot({ caches });
+  cold.net.online = false;
+  assert.equal(await (await cold.dispatch(tag, "no-cors", "script")).response.text(), "tag");
+});
+
+// 3.13.0 review of cbac041e3: optional files were never fetched again once
+// kept, so an unchecked copy (perhaps an error page) stayed for good.
+test("a checked optional file replaces an unchecked copy kept before it", async () => {
+  const caches = cacheStorage();
+  const w = boot({ caches });
+  w.net.handler = w.page(U1);
+  await w.dispatch("/phoenix_kit/admin/media", "navigate");
+  const tag = "https://ads.example/tag.js";
+  let good = false;
+  w.net.handler = (url, req) => {
+    if (/ads\.example/.test(url)) {
+      if (good) return new Response("tag", {});
+      if (req.mode === "cors") throw new TypeError("CORS");
+      const r = new Response("oops", {});
+      Object.defineProperty(r, "type", { value: "opaque" });
+      return r;
+    }
+    return w.page(U1)(url);
+  };
+  await w.message({ type: "pk-offline:shell", page: ORIGIN + "/phoenix_kit/admin/media", urls: [], optional: [tag] });
+  good = true;
   await w.message({ type: "pk-offline:shell", page: ORIGIN + "/phoenix_kit/admin/media", urls: [], optional: [tag] });
   const cold = boot({ caches });
   cold.net.online = false;
