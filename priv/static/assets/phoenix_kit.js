@@ -12530,7 +12530,7 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
       var list = [];
       function add(raw) {
         try {
-          var u = new win.URL(raw, here.href);
+          var u = new win.URL(raw, doc.baseURI || here.href);
           var href = u.href.split("#")[0];
           if (!/^https?:$/.test(u.protocol)) return;
           if ((all || u.origin === here.origin) && list.indexOf(href) === -1) list.push(href);
@@ -12581,11 +12581,19 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
         var list = required ? urls : optional;
         if (list.indexOf(x) === -1) list.push(x);
       });
-      return { urls: urls, optional: optional };
+      // Include the install facts used by these files. The facts script
+      // itself can have a stable URL even when its contents have changed.
+      var facts = win.PHOENIX_KIT_LIBS || {}, files = {};
+      Object.keys(facts).forEach(function (key) {
+        var file = facts[key] && facts[key].file;
+        if (file && extra.some(function (url) { return new win.URL(url).pathname.endsWith("/" + file); })) files[key] = file;
+      });
+      return { urls: urls, optional: optional, kitOrigins: kit, files: files };
     }
 
     // Ask the worker; resolve with its reply of `want` type (or null after
     // `ms` with no reply, or with no worker).
+    var requestId = 0;
     function ask(msg, want, ms) {
       return register().then(function (reg) {
         var target = reg && reg.active;
@@ -12599,7 +12607,7 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
             resolve(v);
           }
           function onMsg(e) {
-            if (e && e.data && e.data.type === want) done(e.data);
+            if (e && e.data && e.data.type === want && (!e.data.requestId || e.data.requestId === msg.requestId)) done(e.data);
           }
           c.addEventListener("message", onMsg);
           target.postMessage(msg);
@@ -12613,7 +12621,10 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
       // {kept, failed, reason} once the worker has kept this page, or null.
       keepPage: function (extra) {
         var u = shellUrls(extra);
-        return ask({ type: "pk-offline:shell", page: win.location.href, urls: u.urls, optional: u.optional }, "pk-offline:shell-kept");
+        u.type = "pk-offline:shell";
+        u.page = win.location.href;
+        u.requestId = ++requestId;
+        return ask(u, "pk-offline:shell-kept");
       },
       // After writing a "pk-pack:<person>:…" cache: the worker reads them again.
       packsChanged: function () { return ask({ type: "pk-offline:packs-changed" }, "pk-offline:packs-ready", 10000); },

@@ -31587,3 +31587,8 @@ msgstr "待发送：%{count}"
 #, elixir-autogen, elixir-format
 msgid "Ready offline. Downloaded %{when}."
 msgstr "可离线使用。下载于 %{when}。"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "The page has changed. Reload it and try the download again."
+msgstr "页面已更改。请刷新页面后重新尝试下载。"

@@ -347,6 +347,17 @@ test("worker.keepPage registers the marker's worker for the site and asks it to 
   assert.equal(r.kept, 3);
 });
 
+test("worker.keepPage matches concurrent replies and sends the names of the requested libraries", async () => {
+  const { api, page, posted } = workerPage({ reply: m => ({
+    type: "pk-offline:shell-kept", requestId: m.requestId, kept: m.urls.some(url => url.includes("admin-v1")) ? 3 : 2
+  }) });
+  page.window.PHOENIX_KIT_LIBS = { admin: { file: "admin-v1.js" }, other: { file: "unused.js" } };
+  const replies = await Promise.all([api.worker.keepPage([]), api.worker.keepPage(["https://cdn.example/admin-v1.js?vsn=d"])]);
+  assert.deepEqual(replies.map(r => r.kept), [2, 3]);
+  assert.deepEqual(posted[1].files, { admin: "admin-v1.js" });
+  assert.deepEqual(posted[1].kitOrigins, ["https://cdn.example"]);
+});
+
 test("worker.keepPage: the kit's assets on another origin are counted, and the page's files of that origin with them", async () => {
   const { api, posted } = workerPage({ reply: (m) => m.type === "pk-offline:shell" && { type: "pk-offline:shell-kept", kept: 5, failed: 0 } });
   await api.worker.keepPage(["https://cdn.example/lib/phoenix_kit_admin-1.js"]);

@@ -71,9 +71,12 @@ through OAuth sign-in during deployment will need to start again.
   `PHOENIX_KIT_LIB_BASE`) and may be loaded as modules: that origin must send CORS
   headers, or the scripts cannot be checked and the folder is reported not ready, with
   the reason. A host script of another origin that the page cannot start without can be
-  marked `data-pk-offline-required`. A download that fails never breaks a folder kept
-  before it. Only folders Media lists for the
-  person can be downloaded: a hidden library a module keeps to itself
+  marked `data-pk-offline-required`. Optional scripts download in the background.
+  A saved page stays active until its replacement and all required assets have
+  been written, even if a response cuts out halfway. This can take space for two
+  copies of the page and scripts. If the page now references different assets,
+  Media asks you to reload and retry. Only folders Media lists for the person
+  can be downloaded: a hidden library a module keeps to itself
   (`media_listing: :none`) cannot.
   Core serves one service worker for this and Etcher's offline mode
   (`PhoenixKit.Offline.worker_url/0`); it answers kept page copies only for the account

@@ -268,8 +268,8 @@ one in place. Do not register another worker at `/`.
 - **Keeping a page.** On a page with the `OfflineMarker`
   (`data-pk-offline-sw` names the worker),
   `PhoenixKitOffline.worker.keepPage(extraUrls)` registers the worker and has
-  it keep the page and the scripts and styles it needs in
-  `pk-shell:<person>`: its tags, and what it loaded with no tag (a
+  it keep the page and the scripts and styles it needs in a per-account
+  cache. It uses both the page's tags and files loaded without a tag (a
   module's imports, read from Resource Timing). Required, and counted in
   the reply: the page, its files of the site's origin, `extraUrls`, the
   script the kit ran from (`PhoenixKitInternals.kitScript`: from
@@ -284,16 +284,31 @@ one in place. Do not register another worker at `/`.
   another origin is asked for with CORS, so the answer says whether it
   came; from an asset origin that sends no CORS headers the worker gets an
   opaque answer that may be an error page and reports it as `unverified`:
-  Media then says the folder is not ready and why. The keep is all or
-  nothing: every file is fetched first, and the shell is written only when
-  the page and every required file came, each checked, so a failed keep
-  (another folder's, a refresh) never replaces a working copy with a
-  broken one. An optional file that cannot be checked is written only
-  where nothing is kept under its address. Offline, the worker answers those files from the shell on a
-  cold start too (another origin's scripts and styles only).
-  With no connection the page opens from there, marked
-  `<meta name="pk-offline-copy">`; it is the page's dead render, so a
-  LiveView page needs JavaScript of its own to work from local data.
+  Media then says the folder is not ready and why.
+- **Deployments.** The worker checks the required script and stylesheet
+  URLs in the fetched HTML against the open tab's list. It also compares
+  the requested library filenames in the kit's generated install facts,
+  including inline facts and an undigested `phoenix_kit_modules.js`.
+  A mismatch returns `reason: "reload"`. Media asks the user to reload
+  and retry. Hosts should version their script and stylesheet URLs when
+  their contents or imports change. The worker cannot identify arbitrary
+  changes behind unchanged URLs.
+- **Replacing a saved page.** The worker alternates between
+  `pk-shell:<person>` and `pk-shell:<person>:1`. It copies other paths
+  and assets into the inactive cache and writes the new page and every
+  required file there. It switches the account's pointer in `pk-sw-state`
+  only after those writes finish. On upgrade the original cache still
+  works without a pointer. Saves from different tabs take turns writing.
+  An interrupted response, a rejected cache entry or a failed switch
+  leaves the previous copy active. Allow room for two copies of the page
+  and its assets. Photo packs are stored separately.
+- **Optional files.** The worker replies as soon as the required files
+  are ready. It then tries missing optional files in the background with
+  a six-second fetch limit. They cannot overwrite existing entries.
+- **Opening offline.** The worker serves saved files on a cold start too
+  (only scripts and styles for other origins). It adds
+  `<meta name="pk-offline-copy">` to the saved HTML. A LiveView page
+  needs JavaScript of its own to work from local data.
 - **Downloads (packs).** A cache named `pk-pack:<person>:<pack>` holding a
   file under `<origin>/__pk_file__/<uuid>/<variant>` (header `x-pk-v`: the
   file's version, the `v` of its URL) answers that file's URL whatever its

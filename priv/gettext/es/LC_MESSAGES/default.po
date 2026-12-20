@@ -31585,3 +31585,8 @@ msgstr "%{count} por enviar"
 #, elixir-autogen, elixir-format
 msgid "Ready offline. Downloaded %{when}."
 msgstr "Listo sin conexión. Descargado el %{when}."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "The page has changed. Reload it and try the download again."
+msgstr "La página ha cambiado. Vuelve a cargarla e intenta la descarga de nuevo."

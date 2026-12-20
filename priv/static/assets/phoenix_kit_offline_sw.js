@@ -17,17 +17,12 @@
 //              copies only for that person, and nothing once the server
 //              said "anon".
 //   shell      a page posts {type: "pk-offline:shell", page, urls, optional}:
-//              the page and the files it needs (scripts, styles: `urls`,
-//              each one counted; `optional`, kept when they come) are
-//              fetched, then kept in "pk-shell:<person>" all together or
-//              not at all (a failed keep never replaces a working copy
-//              with a broken one). A file of another
-//              origin (the kit's assets on a CDN) is asked for with CORS,
-//              else as the page's own <script> asks (no-cors: kept, but
-//              reported `unverified`, since it may be an error page). With no
-//              network, a navigation to the page and those files are
-//              answered from there; the page is
-//              marked <meta name="pk-offline-copy">. One page per path,
+//              the page and its required scripts and styles become
+//              visible together after every write succeeds. Optional
+//              files follow the reply. Files on other origins need CORS
+//              to be verified (an opaque response may be an error page).
+//              Offline the worker serves the saved assets and adds
+//              <meta name="pk-offline-copy"> to the page. One page per path,
 //              answered for any query (the page itself shows what the query
 //              names, PhoenixKitOfflinePage): it wins over Etcher's copy of
 //              the URL, which may be older than the last download.
@@ -119,7 +114,7 @@
       userAt = at;
       if (u === user && !first) return persist();
       user = u;
-      index = null; indexLoad = null;
+      invalidateIndex();
       return persist();
     });
   }
@@ -148,19 +143,25 @@
   function cachesOf(kind) {
     return loadUser().then(function (u) {
       if (!u) return [];
+      if (kind === SHELL) return activeShell(u).then(function (name) { return name ? [name] : []; });
       return caches.keys().then(function (names) {
         return names.filter(function (n) {
-          return kind === SHELL ? n === SHELL + u : n.indexOf(PACK + u + ":") === 0;
+          return n.indexOf(PACK + u + ":") === 0;
         });
       });
     });
+  }
+
+  function invalidateIndex() {
+    index = null;
+    indexLoad = null;
   }
 
   function loadIndex() {
     if (index) return Promise.resolve(index);
     if (indexLoad) return indexLoad;
     var next = { files: new Set(), shell: new Set() };
-    indexLoad = Promise.all([cachesOf(PACK), cachesOf(SHELL)]).then(function (r) {
+    var loading = Promise.all([cachesOf(PACK), cachesOf(SHELL)]).then(function (r) {
       var jobs = [];
       r[0].forEach(function (name) {
         jobs.push(caches.open(name).then(function (c) { return c.keys(); }).then(function (reqs) {
@@ -173,9 +174,15 @@
         }));
       });
       return Promise.all(jobs);
-    }).then(function () { index = next; indexLoad = null; return index; },
-      function () { index = next; indexLoad = null; return index; });
-    return indexLoad;
+    }).catch(function () {}).then(function () {
+      // A publication or account change can invalidate a pending read.
+      if (indexLoad !== loading) return loadIndex();
+      indexLoad = null;
+      index = next;
+      return next;
+    });
+    indexLoad = loading;
+    return loading;
   }
 
   function fileKeyOf(url) {
@@ -392,76 +399,175 @@
   // sends no CORS headers, what the page's own <script> gets: an opaque
   // answer that may be an error page, state "opaque", which the page is told
   // about (`unverified`), as its pack cannot be said to work offline.
-  function fetchKept(x) {
+  function fetchKept(x, signal) {
     var same = new URL(x).origin === origin();
     var got = function (res, state) { return { key: x, res: res, state: state }; };
     var req = new Request(x, same
-      ? { credentials: "same-origin", cache: "no-cache" }
-      : { mode: "cors", credentials: "omit", cache: "no-cache" });
+      ? { credentials: "same-origin", cache: "no-cache", signal: signal }
+      : { mode: "cors", credentials: "omit", cache: "no-cache", signal: signal });
     return fetch(req).then(function (r) {
       return r && r.ok ? got(r, true) : got(null, false);
     }, function () {
       if (same) return got(null, false);
-      return fetch(new Request(x, { mode: "no-cors", credentials: "omit", cache: "no-cache" })).then(function (r) {
+      return fetch(new Request(x, { mode: "no-cors", credentials: "omit", cache: "no-cache", signal: signal })).then(function (r) {
         return r && r.type === "opaque" ? got(r, "opaque") : got(null, false);
       }, function () { return got(null, false); });
     });
   }
 
-  // Kept all together or not at all. Every file is fetched first, and the
-  // shell is written only when the page and every file it needs came, each
-  // checked: a keep that fails (a file missing, one that cannot be checked)
-  // writes nothing, so it can never replace a working copy another folder's
-  // download left (the same admin bundle, the same page) with a broken one.
-  // An optional file is written with them, and one that cannot be checked
-  // only where nothing is kept under its address yet.
-  function keepShell(data) {
-    // The page first: the server's answer names the person (as every page
-    // through the network does), so a worker registered a moment ago, which
-    // has seen no page yet, learns who it keeps copies for here. A page's
-    // message never names them.
-    var at = asked();
-    var page = data.page && underPrefix(data.page)
-      ? fetch(new Request(data.page, { credentials: "same-origin" })).then(function (res) {
-          return noteUser(res, at).then(function () { return res; });
-        }, function () { return null; })
-      : Promise.resolve(undefined);
-    return page.then(function (res) {
-      return loadUser().then(function (u) {
-        if (!u) return { kept: 0, failed: 0, reason: "signed_out" };
-        var urls = webUrls(data.urls), optional = webUrls(data.optional).filter(function (x) {
-          return urls.indexOf(x) === -1;
-        });
-        var jobs = urls.map(fetchKept);
-        if (res !== undefined) {
-          // Kept only for the person the server made it for.
-          var mine = res && res.ok && res.headers.get("x-pk-user") === u;
-          jobs.push(Promise.resolve({ key: bare(data.page), res: mine ? res : null, state: !!mine }));
+  // Each account has two slots. Only the pointer in pk-sw-state makes a
+  // slot visible. A worker killed during cache.put leaves the other slot
+  // active. A missing pointer on upgrade selects the original shell.
+  function slotKey(u) { return "/__pk_shell_slot__/" + u; }
+
+  async function activeShell(u) {
+    var state = await caches.open(STATE_CACHE);
+    var slot = await state.match(slotKey(u));
+    var base = SHELL + u;
+    if (slot) return (await slot.text()) === "1" ? base + ":1" : base;
+    return (await caches.keys()).indexOf(base) === -1 ? null : base;
+  }
+
+  // Fetches can overlap. Serialize only publication, so two tabs cannot
+  // stage into the same slot or lose another path committed in between.
+  var publishing = Promise.resolve();
+  function publish(u, required) {
+    var job = publishing.then(async function () {
+      if (user !== u) throw new Error("account changed");
+      var state = await caches.open(STATE_CACHE);
+      var base = SHELL + u;
+      var current = await activeShell(u);
+      var next = current === base ? base + ":1" : base;
+      // The first save must also hide a partially written base on restart.
+      if (!current) await state.put(slotKey(u), new Response("1"));
+      await caches.delete(next);
+      var stage = await caches.open(next);
+      try {
+        // Keep the other pages and their assets. A body can fail long
+        // after fetch returned 200. cache.put consumes the complete body.
+        var replaced = new Set(required.map(function (g) { return g.key; }));
+        if (current) {
+          var previous = await caches.open(current);
+          var keys = await previous.keys();
+          for (var key of keys) {
+            if (!replaced.has(key.url)) await stage.put(key, await previous.match(key));
+          }
         }
-        return Promise.all([Promise.all(jobs), Promise.all(optional.map(fetchKept))]).then(function (got) {
-          var need = got[0], extra = got[1];
-          var failed = need.filter(function (g) { return !g.state; }).length;
-          var unverified = need.filter(function (g) { return g.state === "opaque"; }).length;
-          if (failed || unverified) return { kept: 0, failed: failed, unverified: unverified };
-          return caches.open(SHELL + u).then(function (cache) {
-            var writes = need.map(function (g) { return cache.put(g.key, g.res); });
-            extra.forEach(function (g) {
-              if (g.state === true) writes.push(cache.put(g.key, g.res).catch(function () {}));
-              else if (g.state === "opaque") {
-                writes.push(cache.match(g.key).then(function (hit) { return hit ? null : cache.put(g.key, g.res); }).catch(function () {}));
-              }
-            });
-            return Promise.all(writes).then(function () {
-              index = null;
-              return loadIndex().then(function () { return { kept: need.length, failed: 0, unverified: 0 }; });
-            }, function () {
-              index = null;
-              return { kept: 0, failed: need.length, unverified: 0 };
-            });
-          });
-        });
-      });
+        for (var g of required) await stage.put(g.key, g.res);
+        if (user !== u) throw new Error("account changed");
+        await state.put(slotKey(u), new Response(next === base ? "0" : "1"));
+      } catch (err) {
+        await caches.delete(next);
+        throw err;
+      }
+      invalidateIndex();
+      return stage;
     });
+    publishing = job.catch(function () {});
+    return job;
+  }
+
+  // Optional third-party files can take arbitrarily long. Reply before
+  // starting them and bound the fetch (including the body). Never replace
+  // a required file or an earlier verified copy with an opaque response.
+  async function keepOptional(cache, urls) {
+    if (!urls.length) return;
+    var controller = new AbortController();
+    var timer = setTimeout(function () { controller.abort(); }, NETWORK_WAIT_MS);
+    try {
+      await Promise.all(urls.map(async function (url) {
+        try {
+          if (await cache.match(url)) return;
+          var g = await fetchKept(url, controller.signal);
+          if (g.state) {
+            await cache.put(url, g.res);
+            invalidateIndex();
+          }
+        } catch (_) {}
+      }));
+    } finally { clearTimeout(timer); }
+  }
+
+  // ViewerLibraries.facts_js writes a single object of {key: {file: …}}.
+  // Compare only libraries the tab is keeping. Allow unquoted keys from
+  // host minifiers and never execute script text in the worker.
+  function factsMatch(text, files) {
+    var facts = /\bPHOENIX_KIT_LIBS\s*=\s*\{((?:[^{}]|\{[^{}]*\})*)\}/.exec(text);
+    if (!facts || !files) return true;
+    var names = new Map(), entry;
+    var re = /["']?([\w-]+)["']?\s*:\s*\{\s*["']?file["']?\s*:\s*["']([^"']+)["']/g;
+    while ((entry = re.exec(facts[1]))) names.set(entry[1], entry[2]);
+    return Object.keys(files).every(function (k) { return names.get(k) === files[k]; });
+  }
+
+  // The tab names the files it is running. The response we are about to
+  // keep may already point at the next deployment. Check its script and
+  // stylesheet URLs before publishing, including digested install facts.
+  // Workers have no DOMParser. Skip comments and check inline facts only.
+  function pageMatches(html, page, urls, data) {
+    var assets = new Set(urls);
+    var origins = new Set(data.kitOrigins || []);
+    var tags = /<!--[\s\S]*?-->|<(script|link|base)\b((?:"[^"]*"|'[^']*'|[^'">])*)>/gi;
+    var m;
+    while ((m = tags.exec(html))) {
+      if (!m[1]) continue;
+      var kind = m[1].toLowerCase(), attrs = m[2];
+      if (kind === "script") {
+        var end = /<\/script\s*>/ig;
+        end.lastIndex = tags.lastIndex;
+        var close = end.exec(html);
+        if (close) {
+          if (!factsMatch(html.slice(tags.lastIndex, close.index), data.files)) return false;
+          tags.lastIndex = end.lastIndex;
+        }
+      }
+      var marked = /\sdata-pk-offline-required(?:\s|=|$)/i.test(attrs);
+      if (kind === "link" && !marked && !/\srel\s*=\s*["']?stylesheet\b/i.test(attrs)) continue;
+      var src = /\s(?:src|href)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"']+))/i.exec(attrs);
+      if (!src) continue;
+      var url = new URL((src[1] || src[2] || src[3] || "").replace(/&amp;/gi, "&"), page);
+      if (kind === "base") { page = url.href; continue; }
+      if (!/^https?:$/.test(url.protocol)) continue;
+      if (marked || url.origin === origin() || origins.has(url.origin) ||
+          /\/phoenix_kit(?:_modules|_admin)?(?:-[0-9a-f]{32})?\.js$/.test(url.pathname)) {
+        if (!assets.has(strip(url.href))) return false;
+      }
+    }
+    return true;
+  }
+
+  async function keepShell(data) {
+    var at = asked();
+    var page = data.page && underPrefix(data.page);
+    var res;
+    if (page) {
+      res = await fetch(new Request(data.page, { credentials: "same-origin", cache: "no-cache" }));
+      await noteUser(res, at);
+    }
+    var u = await loadUser();
+    if (!u) return { kept: 0, failed: 0, reason: "signed_out" };
+    var urls = webUrls(data.urls);
+    var optional = webUrls(data.optional).filter(function (x) { return urls.indexOf(x) === -1; });
+    if (res) {
+      if (!res.ok || res.headers.get("x-pk-user") !== u) return { kept: 0, failed: 1 };
+      if (!pageMatches(await res.clone().text(), res.url || data.page, urls, data)) {
+        return { kept: 0, failed: 1, reason: "reload" };
+      }
+    }
+    var need = await Promise.all(urls.map(function (url) { return fetchKept(url); }));
+    var failed = need.filter(function (g) { return !g.state; }).length;
+    var unverified = need.filter(function (g) { return g.state === "opaque"; }).length;
+    if (failed || unverified) return { kept: 0, failed: failed, unverified: unverified };
+    for (var asset of need) {
+      if (/\/phoenix_kit_modules(?:-[0-9a-f]{32})?\.js$/.test(new URL(asset.key).pathname) &&
+          !factsMatch(await asset.res.clone().text(), data.files)) {
+        return { kept: 0, failed: 1, reason: "reload" };
+      }
+    }
+    if (res) need.push({ key: bare(data.page), res: res });
+    var cache = await publish(u, need);
+    await loadIndex();
+    return { kept: need.length, failed: 0, cache: cache, optional: optional };
   }
 
   // Etcher is asked to keep a page (its own listener, after this one, does
@@ -484,11 +590,15 @@
     if (data.type === "etcher-offline:keep") {
       event.waitUntil(learnFrom(data.page));
     } else if (data.type === "pk-offline:shell") {
-      event.waitUntil(keepShell(data).then(function (r) {
-        reply({ type: "pk-offline:shell-kept", page: data.page, kept: r.kept, failed: r.failed, unverified: r.unverified || 0, reason: r.reason || null });
+      event.waitUntil(keepShell(data).catch(function () {
+        return { kept: 0, failed: 1 };
+      }).then(function (r) {
+        reply({ type: "pk-offline:shell-kept", requestId: data.requestId, page: data.page,
+          kept: r.kept, failed: r.failed, unverified: r.unverified || 0, reason: r.reason || null });
+        if (r.cache) return keepOptional(r.cache, r.optional);
       }));
     } else if (data.type === "pk-offline:packs-changed") {
-      index = null;
+      invalidateIndex();
       event.waitUntil(loadIndex().then(function () { reply({ type: "pk-offline:packs-ready" }); }));
     } else if (data.type === "pk-offline:whoami") {
       event.waitUntil(loadUser().then(function (u) { reply({ type: "pk-offline:you", user: u }); }));

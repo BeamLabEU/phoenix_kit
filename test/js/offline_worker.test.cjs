@@ -51,7 +51,12 @@ function cacheStorage() {
     const m = new Map();
     return {
       m,
-      put: async (r, res) => { m.set(keyOf(r), res.clone ? res.clone() : res); },
+      put: async (r, res) => {
+        // Cache.put can fail even after a successful fetch.
+        if (res.headers.get("vary") === "*") throw new TypeError("Vary: *");
+        await res.clone().arrayBuffer();
+        m.set(keyOf(r), res.clone());
+      },
       match: async (r, o) => {
         const k = keyOf(r);
         if (m.has(k)) return m.get(k).clone();
@@ -92,7 +97,7 @@ function boot(opts) {
     if (net.handler) return net.handler(url, req);
     return new Response("net:" + url, { status: 200, headers: { "content-type": "text/plain" } });
   };
-  const ctx = { self, caches, fetch, Response, Request, Headers, URL, Promise, Set, Map, JSON, String, Array, Error, TypeError, setTimeout, clearTimeout, console };
+  const ctx = { self, caches, fetch, AbortController, Response, Request, Headers, URL, Promise, Set, Map, JSON, String, Array, Error, TypeError, setTimeout, clearTimeout, console };
   vm.createContext(ctx);
   vm.runInContext(script(), ctx);
   async function dispatch(url, mode, destination) {
@@ -456,6 +461,122 @@ test("a failed keep leaves the copies an earlier keep made as they were", async 
   assert.match(await nav.response.text(), /folder A/, "and A's page, not B's or C's");
 });
 
+const media = ORIGIN + "/phoenix_kit/admin/media";
+const shell = (urls, opts) => ({ type: "pk-offline:shell", page: media, urls, ...opts });
+const htmlPage = (body) => new Response("<html><head></head>" + body + "</html>", {
+  headers: { "content-type": "text/html", "x-pk-user": U1 }
+});
+
+for (const fault of ["body interrupted", "Vary: *", "pointer write rejected"]) {
+  test("a failed shell write preserves the active page and all its assets after restart: " + fault, async () => {
+    const w = boot();
+    const shared = ORIGIN + "/app.js", admin = ORIGIN + "/admin-v2.js";
+    w.net.handler = (url) => url === media ? htmlPage("folder A") : new Response("app A");
+    assert.equal((await w.message(shell([shared])))[0].kept, 2);
+    w.net.handler = (url) => {
+      if (url === media) return htmlPage("folder B");
+      if (url === shared) return new Response("app B");
+      if (fault === "Vary: *") return new Response("admin", { headers: { vary: "*" } });
+      if (fault === "body interrupted") return new Response(new ReadableStream({
+        start(c) { c.enqueue(new Uint8Array([1])); },
+        pull(c) { c.error(new Error("connection lost after headers")); }
+      }));
+      return new Response("admin");
+    };
+    if (fault === "pointer write rejected") {
+      const state = await w.caches.open("pk-sw-state");
+      const put = state.put;
+      state.put = async (key, res) => {
+        if (String(key).includes("__pk_shell_slot__")) throw new Error("quota");
+        return put(key, res);
+      };
+    }
+    const [reply] = await w.message(shell([shared, admin]));
+    assert.equal(reply.kept, 0);
+    assert.ok(reply.failed > 0);
+    const cold = boot({ caches: w.caches });
+    cold.net.online = false;
+    assert.match(await (await cold.dispatch(media, "navigate")).response.text(), /folder A/);
+    assert.equal(await (await cold.dispatch(shared)).response.text(), "app A");
+    await assert.rejects(cold.dispatch(admin), /Failed to fetch/);
+  });
+}
+
+test("overlapping keeps preserve other paths and assets across slot reuse and restart", async () => {
+  const w = boot();
+  w.net.handler = w.page(U1);
+  const pages = [media, media + "/other", media + "/last"];
+  const saves = await Promise.all(pages.map(page => w.message(shell([page + ".js"], { page }))));
+  for (const [reply] of saves) assert.equal(reply.kept, 2);
+  const cold = boot({ caches: w.caches });
+  cold.net.online = false;
+  for (const page of pages) {
+    assert.ok((await (await cold.dispatch(page, "navigate")).response.text()).includes(page));
+    assert.ok((await (await cold.dispatch(page + ".js")).response.text()).includes(page + ".js"));
+  }
+});
+
+test("a fresh page referencing a new install digest requires a reload before replacing the old page", async () => {
+  const w = boot();
+  const facts = (v) => "https://cdn.example/phoenix_kit_modules-" + v.repeat(32) + ".js?vsn=d&x=1";
+  let version = "1";
+  w.net.handler = (url) => url === media
+    ? htmlPage('<!-- <script src="/ignore.js"></script> --><script type="module" src="' +
+        facts(version).replace("&", "&amp;") + '"></script>')
+    : new Response("facts " + version);
+  assert.equal((await w.message(shell([facts("1")])))[0].kept, 2);
+  version = "2";
+  const [stale] = await w.message(shell([facts("1")], { requestId: 7 }));
+  assert.deepEqual([stale.kept, stale.reason, stale.requestId], [0, "reload", 7]);
+  w.net.online = false;
+  assert.match(await (await w.dispatch(media, "navigate")).response.text(), /modules-1111/);
+  w.net.online = true;
+  assert.equal((await w.message(shell([facts("2")])))[0].kept, 2);
+  const cold = boot({ caches: w.caches });
+  cold.net.online = false;
+  assert.match(await (await cold.dispatch(media, "navigate")).response.text(), /modules-2222/);
+  assert.equal(await (await cold.dispatch(facts("2"), "cors", "script")).response.text(), "facts 2");
+});
+
+test("changed library names also require reloading inline or undigested install facts", async () => {
+  const w = boot();
+  const src = ORIGIN + "/phoenix_kit_modules.js";
+  const facts = 'window.PHOENIX_KIT_LIBS={admin:{file:"admin-new.js"}};';
+  for (const inline of [false, true]) {
+    w.net.handler = (url) => url === media
+      ? htmlPage(inline ? "<script>" + facts + "</script>" : '<script src="' + src + '"></script>')
+      : new Response(url === src ? facts : "admin");
+    const save = (admin) => w.message(shell([ORIGIN + "/" + admin, ...(inline ? [] : [src])], { files: { admin } }));
+    assert.equal((await save("admin-old.js"))[0].reason, "reload");
+    assert.equal((await save("admin-new.js"))[0].failed, 0);
+  }
+});
+
+test("a slow optional script starts after readiness and cannot delay offline use", async () => {
+  const w = boot();
+  const tag = "https://ads.example/tag.js";
+  let release, started, reply, lifetime;
+  const fetching = new Promise(resolve => { started = resolve; });
+  w.net.handler = (url) => url === tag
+    ? new Promise(resolve => { release = resolve; started(); })
+    : w.page(U1)(url);
+  w.listeners.message[0]({
+    data: shell([ORIGIN + "/app.js"], { optional: [tag] }),
+    source: { postMessage(r) { reply = r; } },
+    waitUntil(p) { lifetime = p; }
+  });
+  await fetching;
+  try {
+    assert.equal(reply?.kept, 2);
+    w.net.online = false;
+    assert.match(await (await w.dispatch(media, "navigate")).response.text(), /pk-offline-copy/);
+  } finally {
+    release(new Response("analytics"));
+    await lifetime;
+  }
+  assert.equal(await (await w.dispatch(tag, "no-cors", "script")).response.text(), "analytics");
+});
+
 test("an optional file that cannot be checked never replaces one that could", async () => {
   const caches = cacheStorage();
   const w = boot({ caches });
@@ -476,8 +597,9 @@ test("an optional file that cannot be checked never replaces one that could", as
   await w.message({ type: "pk-offline:shell", page: ORIGIN + "/phoenix_kit/admin/media", urls: [], optional: [tag] });
   good = false;
   await w.message({ type: "pk-offline:shell", page: ORIGIN + "/phoenix_kit/admin/media", urls: [], optional: [tag] });
-  const hit = await caches.all.get("pk-shell:" + U1).match(tag);
-  assert.equal(await hit.text(), "tag");
+  const cold = boot({ caches });
+  cold.net.online = false;
+  assert.equal(await (await cold.dispatch(tag, "no-cors", "script")).response.text(), "tag");
 });
 
 // Codex, 3.13.0 verification: a slow answer to a request A made in one tab,

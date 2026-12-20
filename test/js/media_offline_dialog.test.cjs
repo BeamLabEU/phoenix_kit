@@ -166,7 +166,7 @@ test("views(): a page without the browser on it counts as missing too", () =>
 
 function downloadWith(keep) {
   const h = viewsHook();
-  h.el.getAttribute = (k) => ({ "data-t-not-ready": "not ready %{name}", "data-t-done": "done %{name}", "data-t-unverified": "unchecked %{name}" })[k] || null;
+  h.el.getAttribute = (k) => ({ "data-t-not-ready": "not ready %{name}", "data-t-done": "done %{name}", "data-t-unverified": "unchecked %{name}", "data-t-reload": "reload first" })[k] || null;
   const o = {
     packs: {
       download: (b, opts) => Promise.resolve(opts.confirm()).then((ok) => (ok ? { ok: true } : { ok: false, reason: "not_ready" }))
@@ -182,6 +182,7 @@ test("download(): complete only once the worker kept the page and all it needs",
   assert.deepEqual(await downloadWith({ kept: 4, failed: 0, reason: null }), { msg: "done Basement", kind: "success" });
   assert.deepEqual(await downloadWith({ kept: 3, failed: 1, reason: null }), { msg: "not ready Basement" });
   assert.deepEqual(await downloadWith({ kept: 0, failed: 0, reason: "signed_out" }), { msg: "not ready Basement" });
+  assert.deepEqual(await downloadWith({ kept: 0, failed: 1, reason: "reload" }), { msg: "reload first" });
   assert.deepEqual(await downloadWith(null), { msg: "not ready Basement" }, "no worker answered");
   assert.deepEqual(await downloadWith(undefined), { msg: "not ready Basement" }, "no worker at all");
   // Codex, 3.13.0 verification: a script kept from an origin with no CORS
