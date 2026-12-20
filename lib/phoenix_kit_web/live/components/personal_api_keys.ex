@@ -139,6 +139,9 @@ defmodule PhoenixKitWeb.Live.Components.PersonalApiKeys do
     |> assign(:key_tools, scope_tools(keys |> Enum.flat_map(& &1.scopes) |> Enum.uniq()))
     |> assign(:max_expiry, max_expiry_date())
     |> assign(:admin_enabled, Config.admin_enabled?())
+    # The MCP address is named only while MCP is served: the holder of a personal key
+    # cannot open Settings -> API to find out why an address answers 404.
+    |> assign(:mcp_enabled, Config.mcp_enabled?())
     |> assign(:holds_api, Scope.can?(scope, "api"))
     |> assign(:max_count, PersonalKeysConfig.max_count())
     |> assign(:live_count, Enum.count(keys, &live?/1))
@@ -150,6 +153,7 @@ defmodule PhoenixKitWeb.Live.Components.PersonalApiKeys do
     |> assign(:key_statuses, %{})
     |> assign(:key_tools, %{})
     |> assign(:admin_enabled, true)
+    |> assign(:mcp_enabled, false)
     |> assign(:holds_api, false)
     |> assign(:max_count, 0)
     |> assign(:live_count, 0)
@@ -922,7 +926,7 @@ defmodule PhoenixKitWeb.Live.Components.PersonalApiKeys do
                 {gettext("REST address:")}
                 <span id={"#{@id}-rest-url"} class="font-mono text-xs break-all">{@connect.rest}</span>
               </p>
-              <p>
+              <p :if={@mcp_enabled} id={"#{@id}-mcp"}>
                 {gettext("MCP address (for AI agents):")}
                 <span id={"#{@id}-mcp-url"} class="font-mono text-xs break-all">{@connect.mcp}</span>
               </p>

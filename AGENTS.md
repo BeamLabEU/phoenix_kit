@@ -74,12 +74,33 @@ Var name = dep app upper-cased + `_PATH`; unset = published Hex pin (`mix hex.pu
 - **CHANGELOG entries:** write against the bumped `@version` heading; match existing style (Added / Changed / Fixed / i18n, bullets from PR scopes + post-merge review fixes).
 - **CHANGELOG archive:** `CHANGELOG.md` holds the **current quarter only** (it ships in the Hex package and hexdocs). On the first release of a new quarter, move the previous quarter's entries verbatim into `dev_docs/changelogs/YYYY-QN.md` (heading `# PhoenixKit changelog — YYYY QN`) and add its link to the footer of `CHANGELOG.md`. 2025 is one file, `dev_docs/changelogs/2025.md`.
 - **PR reviews:** `dev_docs/pull_requests/{year}/{pr_number}-{slug}/{AGENT}_REVIEW.md` (`CLAUDE_REVIEW.md` for Claude). Severities: `BUG - CRITICAL/HIGH/MEDIUM`, `IMPROVEMENT - HIGH/MEDIUM`, `NITPICK`.
-- ⚠️ **`dev_docs/pull_requests/` holds pull requests only**: every folder in it starts with a real PR number. It is also the only folder with a `{year}/` level.
-- **Release reviews** (everything since the last release, reviewed before the next one): `dev_docs/release_reviews/{version}/{AGENT}_REVIEW.md` (`dev_docs/release_reviews/3.13.0/CLAUDE_REVIEW.md`). The version is the one the review is for; a second review by the same agent adds the date to the file name (`CODEX_REVIEW_2026-11-21.md`).
-- **Any other review** (direct commits, a batch of merges, a topic, a week): `dev_docs/reviews/{YYYY-MM-DD}-{topic}/{AGENT}_REVIEW.md`, the date being the day of the review. Agents reviewing the same thing share the folder. Where every kind of note goes: `dev_docs/README.md`.
-- **`dev_docs/` is never published**: the Hex package is `lib priv guides mix.exs README.md LICENSE CHANGELOG.md` (`package/0`), HexDocs is built from `README.md`, `guides/` and the code. `phoenix_kit.release_check` fails on a built package with anything else in it. A document a host needs goes into `guides/`.
+- **Every other review and note** (a release review, a review of direct commits, a handoff, a plan): see "dev_docs" below. `dev_docs/pull_requests/` holds pull requests only.
 - **Publish:** `mix prerelease` first — it is the gate, running `deps.get --check-locked`, `deps.unlock --check-unused`, a prod `compile --warnings-as-errors`, `quality.ci`, `deps.audit`, `hex.audit`, `docs`, `hex.build`, `phoenix_kit.release_check` and `package.clean`. Then `mix hex.publish`.
 - **Package tarballs:** `hex.build`/`hex.publish` drop `phoenix_kit-<version>.tar` in the project root and never clean up — left alone they pile up one-per-release (199 MB by Sep 2026). `prerelease` now ends with `package.clean`; after a bare `mix hex.publish`, or if a gate step failed before the cleanup ran, sweep them with `mix package.clean`. They are gitignored, never commit one.
+
+## dev_docs
+
+Notes for people and agents working on this repository. `dev_docs/README.md` has the same table with more words.
+
+| What you are writing | Where it goes |
+|---|---|
+| A review of one pull request | `dev_docs/pull_requests/{year}/{pr_number}-{slug}/{AGENT}_REVIEW.md` |
+| A release review (everything since the last release, before the next) | `dev_docs/release_reviews/{version}/{AGENT}_REVIEW.md` |
+| Any other review (direct commits, a batch of merges, a topic, a week) | `dev_docs/reviews/{YYYY-MM-DD}-{topic}/{AGENT}_REVIEW.md` |
+| A handoff, or a bug report or spec sent by a host or a module | `dev_docs/handoffs/{YYYY-MM-DD}-{topic}.md` |
+| The design of a change | `dev_docs/plans/{YYYY-MM-DD}-{topic}.md` |
+| The diagnosis of one bug | `dev_docs/investigations/{YYYY-MM-DD}-{topic}.md` |
+| A pattern checked across the codebase | `dev_docs/audits/{YYYY-MM-DD}-{topic}-audit.md` |
+| How a part of the kit works, for contributors | `dev_docs/guides/{YYYY-MM-DD}-{topic}.md` |
+
+- ⚠️ **`dev_docs/pull_requests/` holds pull requests only.** Every folder in it starts with a real PR number. A review of anything that is not one PR goes to `release_reviews/` or `reviews/`. A review of several PRs at once writes one file per PR there and its summary in `reviews/`.
+- **Only `pull_requests/` has a `{year}/` level.** `release_reviews/` is by version (`3.13.0`), `reviews/` by the day of the review and a topic (`2026-11-05-direct-commits`).
+- **A release review is filed under the version it is for**, not under a date. The folder is made when the first review is written, and is used by every agent reviewing that release.
+- **Each agent writes its own file** (`CLAUDE_REVIEW.md`, `CODEX_REVIEW.md`, `GEMINI_REVIEW.md`, …) and never edits another agent's. A second review of the same thing by the same agent is a new section in its own file, or a file with the date in its name (`CODEX_REVIEW_2026-11-21.md`).
+- **A review is written to its file, not only said in the chat.** A review that fixed things names the commits.
+- **Nothing is kept directly in `dev_docs/`** except `README.md` and `todos.md`. A note that fits no folder is a handoff.
+- **Moving a document:** `git mv` it, then fix the links to it (`git grep` the old path: plans, handoffs, other reviews, `CHANGELOG.md`, and comments in `lib/` and `test/` cite these paths). An edit to a `v*.ex` comment needs the chain hash restamped (see "Database").
+- ⚠️ **`dev_docs/` is never published.** The Hex package is `lib priv guides mix.exs README.md LICENSE CHANGELOG.md` (`package/0`), and HexDocs is built from `README.md`, `guides/` and the code. `phoenix_kit.release_check` fails on a built package with anything else in it. A document a host application needs goes into `guides/` at the repository root, never into `dev_docs/`.
 
 ## Database
 

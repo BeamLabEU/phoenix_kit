@@ -280,20 +280,30 @@ defmodule PhoenixKit.Users.AccountLinks do
   @doc "How many live links an account has."
   @spec count_of(String.t()) :: non_neg_integer()
   def count_of(account_uuid) do
-    repo().aggregate(
-      from(l in AccountLink,
-        where: (l.from_uuid == ^account_uuid or l.to_uuid == ^account_uuid) and is_nil(l.ended_at)
-      ),
-      :count
-    )
+    case Ecto.UUID.cast(account_uuid) do
+      {:ok, uuid} ->
+        repo().aggregate(
+          from(l in AccountLink,
+            where: (l.from_uuid == ^uuid or l.to_uuid == ^uuid) and is_nil(l.ended_at)
+          ),
+          :count
+        )
+
+      :error ->
+        0
+    end
   end
 
   @doc "Whether an account has any link, an ended one included."
   @spec any?(String.t()) :: boolean()
   def any?(account_uuid) do
-    repo().exists?(
-      from(l in AccountLink, where: l.from_uuid == ^account_uuid or l.to_uuid == ^account_uuid)
-    )
+    case Ecto.UUID.cast(account_uuid) do
+      {:ok, uuid} ->
+        repo().exists?(from(l in AccountLink, where: l.from_uuid == ^uuid or l.to_uuid == ^uuid))
+
+      :error ->
+        false
+    end
   end
 
   @doc """

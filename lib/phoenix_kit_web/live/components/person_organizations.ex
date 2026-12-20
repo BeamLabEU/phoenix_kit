@@ -64,7 +64,7 @@ defmodule PhoenixKitWeb.Live.Components.PersonOrganizations do
     {:noreply, assign(socket, adding: false, term: "", results: [])}
   end
 
-  def handle_event("search", %{"term" => term} = params, socket) do
+  def handle_event("search", %{"term" => term} = params, socket) when is_binary(term) do
     {:noreply,
      socket
      |> assign(term: term, type_key: blank_to_nil(params["type"]))
@@ -72,7 +72,7 @@ defmodule PhoenixKitWeb.Live.Components.PersonOrganizations do
   end
 
   # Enter in the search: the first match, or a new company when nothing matches.
-  def handle_event("submit", %{"term" => term} = params, socket) do
+  def handle_event("submit", %{"term" => term} = params, socket) when is_binary(term) do
     socket = assign(socket, term: term, type_key: blank_to_nil(params["type"])) |> search()
 
     case socket.assigns.results do
@@ -106,6 +106,10 @@ defmodule PhoenixKitWeb.Live.Components.PersonOrganizations do
         {:noreply, socket |> assign(confirming: nil) |> put_flash(:error, error_text(reason))}
     end
   end
+
+  # An event the component never sends, or one of its own with a value of the
+  # wrong shape (a search term that is not text).
+  def handle_event(_event, _params, socket), do: {:noreply, socket}
 
   defp attach(socket, uuid) do
     %{actor: actor, person: person, type_key: type_key} = socket.assigns

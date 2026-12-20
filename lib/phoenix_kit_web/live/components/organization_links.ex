@@ -59,13 +59,24 @@ defmodule PhoenixKitWeb.Live.Components.OrganizationLinks do
       |> assign(:can_edit, Map.get(assigns, :can_edit, false))
       |> assign(:can_delete, Map.get(assigns, :can_delete, false))
       |> assign(:notice, Map.get(assigns, :notice))
-      |> assign(
-        :entries,
-        AccountLinks.linked(assigns.organization.uuid, include_ended: view == :list)
-      )
-      |> assign(:choices, choices(AccountLinks.link_types()))
+      |> load({assigns.organization.uuid, view, Map.get(assigns, :rev)})
 
     {:ok, assign(socket, :choice, current_choice(socket.assigns))}
+  end
+
+  # The links and the types are read when the component first renders, when it is
+  # given another organization and when the page says they changed (`rev`), not at
+  # every render of the page: the page passes `can_edit` as a function call over all
+  # its assigns, so `update/2` runs whenever anything on it changes (a flash, a
+  # note being typed), and each read is every link of the organization with both
+  # accounts and both authors.
+  defp load(%{assigns: %{loaded: key}} = socket, key), do: socket
+
+  defp load(socket, {organization_uuid, view, _rev} = key) do
+    socket
+    |> assign(:loaded, key)
+    |> assign(:entries, AccountLinks.linked(organization_uuid, include_ended: view == :list))
+    |> assign(:choices, choices(AccountLinks.link_types()))
   end
 
   # How this organization can read a new link: both ends of a two-sided type, one
@@ -101,12 +112,12 @@ defmodule PhoenixKitWeb.Live.Components.OrganizationLinks do
 
   def handle_event("close", _params, socket), do: {:noreply, close(socket)}
 
-  def handle_event("search", %{"term" => term} = params, socket) do
+  def handle_event("search", %{"term" => term} = params, socket) when is_binary(term) do
     {:noreply, socket |> assign(:term, term) |> choose(params["choice"]) |> search()}
   end
 
   # Enter in the search links the first match.
-  def handle_event("submit", %{"term" => term} = params, socket) do
+  def handle_event("submit", %{"term" => term} = params, socket) when is_binary(term) do
     socket = socket |> assign(:term, term) |> choose(params["choice"]) |> search()
 
     case socket.assigns.results do

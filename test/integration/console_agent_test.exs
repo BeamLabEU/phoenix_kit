@@ -797,5 +797,91 @@ defmodule PhoenixKit.Integration.ConsoleAgentTest do
     end
   end
 
+  describe "release review 3.13.0 (Claude)" do
+    # The state checks added to every transition compare the reply status too. A first
+    # check-in that fails leaves "error" there, so the second click on Confirm must still
+    # find its row: the page hands over the link as it is now, not as it was shown.
+    test "Confirm works again after a first check-in that failed", %{state: state, user: user} do
+      {:ok, _, url} = ConsoleAgent.start_linking(@console, user, site_url: "https://site.example")
+      params = URI.decode_query(URI.parse(url).query)
+      {:ok, pending} = ConsoleAgent.complete_linking(params["state"], "the-code", user)
+      Agent.update(state, &Map.put(&1, :site_key, pending.public_key))
+
+      reply_next(state, 503, "unavailable")
+      assert {:error, {:http_status, 503}} = ConsoleAgent.confirm_linking(pending)
+
+      waiting = ConsoleAgent.get_link(pending.uuid)
+
+      assert %Link{status: "awaiting_confirmation", last_reply_status: "error", failures: 1} =
+               waiting
+
+      # No job runs for a link nobody confirmed.
+      refute_enqueued(worker: CheckInWorker)
+
+      # The struct the first click used is behind now, and says so instead of raising.
+      assert {:error, :gone} = ConsoleAgent.confirm_linking(pending)
+
+      assert {:ok, %Link{status: "active", last_reply_status: "ok", failures: 0}} =
+               ConsoleAgent.confirm_linking(waiting)
+
+      # The retry presented the same pair: a console that had seen the first one is not
+      # shown two successors of one token.
+      [first, second] = for %{type: "check_in", body: body} <- requests(state), do: body
+      assert {first["presented"], first["next"]} == {second["presented"], second["next"]}
+      assert_enqueued(worker: CheckInWorker)
+    end
+
+    # A console that holds the installation apart at its very first check-in: the link goes
+    # back to waiting with the verdict kept, and confirming again sends a bare heartbeat.
+    test "a first check-in answered with a hold keeps the hold through the next Confirm", %{
+      state: state,
+      user: user
+    } do
+      {:ok, _, url} = ConsoleAgent.start_linking(@console, user, site_url: "https://site.example")
+      params = URI.decode_query(URI.parse(url).query)
+      {:ok, pending} = ConsoleAgent.complete_linking(params["state"], "the-code", user)
+      Agent.update(state, &Map.put(&1, :site_key, pending.public_key))
+
+      reply_next(state, 409, %{"status" => "forked"})
+      assert {:error, :forked} = ConsoleAgent.confirm_linking(pending)
+
+      waiting = ConsoleAgent.get_link(pending.uuid)
+      assert %Link{status: "awaiting_confirmation", last_reply_status: "forked"} = waiting
+      assert is_nil(Live.available_link(waiting.uuid))
+
+      reply_next(state, 409, %{"status" => "forked"})
+      assert {:error, :forked} = ConsoleAgent.confirm_linking(waiting)
+      refute Map.has_key?(List.last(requests(state)).body, "items")
+    end
+
+    # A worker's failure is recorded against the row as the check-in read it. If that write
+    # ever stopped matching, the due time would stay in the past and the job would run again
+    # at once, for ever.
+    test "a failed check-in moves the due time on, so its job does not spin", %{
+      state: state,
+      user: user
+    } do
+      link = linked!(state, user)
+
+      repo().update_all(from(l in Link, where: l.uuid == ^link.uuid),
+        set: [next_due_at: ConsoleAgent.now()]
+      )
+
+      for round <- 1..3 do
+        reply_next(state, 503, "unavailable")
+        assert :ok = perform_job(CheckInWorker, %{"link_uuid" => link.uuid})
+
+        after_failure = ConsoleAgent.get_link(link.uuid)
+        assert after_failure.failures == round
+        assert DateTime.compare(after_failure.next_due_at, ConsoleAgent.now()) == :gt
+
+        # The next round is due: what the successor job would find at its time.
+        repo().update_all(from(l in Link, where: l.uuid == ^link.uuid),
+          set: [next_due_at: ConsoleAgent.now()]
+        )
+      end
+    end
+  end
+
   defp repo, do: PhoenixKit.RepoHelper.repo()
 end

@@ -34,9 +34,10 @@ through OAuth sign-in during deployment will need to start again.
 - **MCP switch on Settings → API.** A third switch decides whether the private and the
   public API are also served over MCP (`/mcp/admin`, `/mcp/public`). It is on after the
   upgrade, so existing MCP clients keep working, and it opens nothing by itself. With it
-  off the MCP endpoints answer 404, MCP OAuth sign-in is off, and the public guide and
-  `/llms.txt` describe REST only; REST is not affected. The setting is
-  `api_mcp_enabled`; code asks `PhoenixKit.API.Config.endpoint_enabled?/2`.
+  off the MCP endpoints answer 404, MCP OAuth sign-in is off, the public guide and
+  `/llms.txt` describe REST only, and "My API keys" names no MCP address; REST is not
+  affected. The setting is `api_mcp_enabled`; code asks
+  `PhoenixKit.API.Config.endpoint_enabled?/2`.
 
 ### Changed
 
@@ -97,6 +98,14 @@ through OAuth sign-in during deployment will need to start again.
   Sharing resumes after the console acknowledges a check-in. An old settings
   page can no longer resume a revoked link or crash when another administrator
   forgets the link.
+- **A switch on Settings → API does what it was clicked for on a page that is behind.**
+  The private API, public API, MCP and password switches flipped the stored value, so on
+  a page another admin (or another tab) had got ahead of, switching the API off switched
+  it back on and said it was saved. Each switch now asks for the state it does not show,
+  and a second click for the same state changes nothing.
+- **The organization search no longer takes the page down** for a term with a NUL
+  character in it, or one that is not text (the People and Relationships rows of a
+  user's admin page).
 - **Modules page** follows a module switched on or off in another session. The admin
   hook consumed the message before the page's own handler, so the page kept the old
   state until a reload.

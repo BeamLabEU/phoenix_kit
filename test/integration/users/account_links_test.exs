@@ -404,14 +404,25 @@ defmodule PhoenixKit.Users.AccountLinksTest do
          %{actor: actor, borealis: borealis} do
       acting = F.acting_session()
       type = client_of()
+
+      # Read before the link exists: compared with a scope read after it, a link that
+      # widened every scope alike would still be seen.
+      session_scope = fn -> Scope.for_user(Auth.get_user_by_session_token(acting.token)) end
+      rights = fn scope -> {Scope.user_roles(scope), scope.cached_permissions} end
+      before = rights.(session_scope.())
+      before_other = rights.(Scope.for_user(borealis))
+
       {:ok, _} = AccountLinks.add(actor, acting.organization.uuid, borealis.uuid, type)
 
       organizations = OrganizationManagers.organizations_of(acting.person.uuid)
       assert Enum.map(organizations, & &1.organization.uuid) == [acting.organization.uuid]
       assert OrganizationManagers.people_of(borealis.uuid) == []
 
-      before = Scope.for_user(Auth.get_user_by_session_token(acting.token))
-      assert Scope.user_roles(before) == Scope.user_roles(Scope.for_user(acting.organization))
+      assert rights.(session_scope.()) == before
+      assert rights.(Scope.for_user(borealis)) == before_other
+
+      assert Scope.user_roles(session_scope.()) ==
+               Scope.user_roles(Scope.for_user(acting.organization))
     end
 
     test "an organization with a live link cannot become a person account",
@@ -440,6 +451,38 @@ defmodule PhoenixKit.Users.AccountLinksTest do
       {:ok, _} = AccountLinks.add(actor, acme.uuid, b.uuid, client_of())
       Repo.delete!(b)
       assert rows() == []
+    end
+  end
+
+  describe "values that are not what they should be" do
+    test "the reads answer for a uuid that is none, like linked/2 and linked?/3 do",
+         %{actor: actor, acme: acme, borealis: borealis} do
+      {:ok, _} = AccountLinks.add(actor, acme.uuid, borealis.uuid, client_of())
+
+      assert AccountLinks.count_of(acme.uuid) == 1
+      assert AccountLinks.any?(acme.uuid)
+
+      for value <- ["nope", "", nil, 7, %{}] do
+        assert AccountLinks.count_of(value) == 0
+        refute AccountLinks.any?(value)
+        assert AccountLinks.linked(value) == []
+      end
+    end
+
+    # A NUL is valid UTF-8, and PostgreSQL refuses it in a text parameter: the search
+    # box's event must not take the page down for it.
+    test "the organization search takes a term with a NUL in it", %{acme: acme} do
+      name = acme.organization_name
+      found = fn term -> term |> AccountLinks.search([]) |> Enum.map(& &1.uuid) end
+
+      assert acme.uuid in found.(name)
+
+      assert acme.uuid in found.(
+               String.slice(name, 0, 2) <> <<0>> <> String.slice(name, 2..-1//1)
+             )
+
+      assert is_list(found.(<<0>>))
+      assert is_list(found.("%" <> <<0>> <> "_"))
     end
   end
 end

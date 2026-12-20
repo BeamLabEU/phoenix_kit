@@ -199,7 +199,7 @@ defmodule PhoenixKitWeb.Live.Settings.ApiPersonalKeysTest do
     # Each of the three switch events re-reads the keys, so a personal key made (or ended)
     # behind the page's back must show with its real status and never crash the page.
     @switch_events [
-      {"toggle_switch", %{"switch" => "admin"}},
+      {"toggle_switch", %{"switch" => "admin", "state" => "on"}},
       {"set_module_api", %{"module" => "apikeytest", "state" => "off"}},
       {"set_module_session_write", %{"module" => "apikeytest", "state" => "on"}}
     ]

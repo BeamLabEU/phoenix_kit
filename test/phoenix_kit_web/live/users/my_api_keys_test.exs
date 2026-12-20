@@ -775,6 +775,18 @@ defmodule PhoenixKitWeb.Live.Users.MyApiKeysTest do
       assert has_element?(view, "#personal-api-keys-mcp-url", "/mcp/admin")
       assert html =~ "The key acts only with your rights; do not give it to other people."
     end
+
+    # The holder of a personal key cannot open Settings -> API, so an address that
+    # answers 404 would have no explanation anywhere they can look.
+    test "names no MCP address while MCP is switched off", %{conn: conn} do
+      KeyTestSupport.put_setting("api_mcp_enabled", "false")
+
+      {:ok, view, _html} = live(conn, @path)
+
+      assert has_element?(view, "#personal-api-keys-rest-url", "/api/admin/v1")
+      refute has_element?(view, "#personal-api-keys-mcp")
+      refute render(view) =~ "/mcp/admin"
+    end
   end
 
   # ── Review fixes (stage 2a) ────────────────────────────────────────

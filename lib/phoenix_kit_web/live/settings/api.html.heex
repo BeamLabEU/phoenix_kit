@@ -59,6 +59,7 @@
             checked={@admin_enabled}
             phx-click="toggle_switch"
             phx-value-switch="admin"
+            phx-value-state={if @admin_enabled, do: "off", else: "on"}
           />
         </div>
 
@@ -89,6 +90,7 @@
             checked={@public_enabled}
             phx-click="toggle_switch"
             phx-value-switch="public"
+            phx-value-state={if @public_enabled, do: "off", else: "on"}
           />
         </div>
 
@@ -126,6 +128,7 @@
             checked={@mcp_enabled}
             phx-click="toggle_switch"
             phx-value-switch="mcp"
+            phx-value-state={if @mcp_enabled, do: "off", else: "on"}
           />
         </div>
       </.form_section>
@@ -324,6 +327,7 @@
             disabled={not @owner?}
             phx-click="toggle_switch"
             phx-value-switch="password"
+            phx-value-state={if @password_change_revokes, do: "off", else: "on"}
           />
         </div>
 

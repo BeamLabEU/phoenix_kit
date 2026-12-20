@@ -261,7 +261,7 @@ defmodule PhoenixKitWeb.Live.Settings.ApiTest do
       assert has_element?(view, "#api-switch-password-owner-only")
       assert has_element?(view, "#api-switch-password-row input[disabled]")
 
-      html = render_click(view, "toggle_switch", %{"switch" => "password"})
+      html = render_click(view, "toggle_switch", %{"switch" => "password", "state" => "on"})
 
       assert html =~ "Only an Owner can change this."
       refute Config.password_change_revokes?()
@@ -304,16 +304,61 @@ defmodule PhoenixKitWeb.Live.Settings.ApiTest do
       end)
 
       {:ok, view, _html} = live(conn, @path)
-      html = render_click(view, "toggle_switch", %{"switch" => "password"})
+      html = render_click(view, "toggle_switch", %{"switch" => "password", "state" => "off"})
 
       assert html =~ "Only an Owner can change this."
       assert Config.password_change_revokes?()
     end
 
+    # Two pages open on the same setting: the second one is behind. Each switch asks
+    # for a state, so the click made on the stale page does what it was made for.
+    test "a switch clicked on a page that is behind does not undo the other page's change", %{
+      conn: conn
+    } do
+      {:ok, first, _html} = live(conn, @path)
+      {:ok, behind, _html} = live(conn, @path)
+      mcp = ~s(#api-switch-mcp-row input[phx-click="toggle_switch"])
+      admin = ~s(#api-switch-admin-row input[phx-click="toggle_switch"])
+
+      # MCP: both show it on; the first page switches it off, the second (still showing
+      # "on") is clicked to switch it off too.
+      first |> element(mcp) |> render_click()
+      refute Config.mcp_enabled?()
+      assert has_element?(behind, "#api-switch-mcp-row input[checked]")
+
+      behind |> element(mcp) |> render_click()
+      refute Config.mcp_enabled?()
+      refute has_element?(behind, "#api-switch-mcp-row input[checked]")
+
+      # The private API: switched on from the first page, then "on" again from the
+      # second, which still showed it off. It stays on.
+      first |> element(admin) |> render_click()
+      assert Config.admin_enabled?()
+
+      behind |> element(admin) |> render_click()
+      assert Config.admin_enabled?()
+      assert has_element?(behind, "#api-switch-admin-row input[checked]")
+    end
+
+    test "a switch event that names no state, or another one, changes nothing", %{conn: conn} do
+      {:ok, view, _html} = live(conn, @path)
+
+      for params <- [
+            %{"switch" => "mcp"},
+            %{"switch" => "mcp", "state" => "flip"},
+            %{"switch" => "admin", "state" => %{"on" => "on"}}
+          ] do
+        assert render_click(view, "toggle_switch", params) =~ "That action is not available."
+      end
+
+      assert Config.mcp_enabled?()
+      refute Config.admin_enabled?()
+    end
+
     test "an unknown switch name is refused and writes no setting", %{conn: conn} do
       {:ok, view, _html} = live(conn, @path)
 
-      html = render_click(view, "toggle_switch", %{"switch" => "evil"})
+      html = render_click(view, "toggle_switch", %{"switch" => "evil", "state" => "on"})
 
       assert html =~ "That action is not available."
       assert Settings.get_setting("evil") == nil
@@ -797,7 +842,7 @@ defmodule PhoenixKitWeb.Live.Settings.ApiTest do
       drop_api_silently!()
       assert Scope.can?(page_assigns(view).phoenix_kit_current_scope, "api")
 
-      html = render_click(view, "toggle_switch", %{"switch" => "admin"})
+      html = render_click(view, "toggle_switch", %{"switch" => "admin", "state" => "on"})
 
       assert html =~ "You are not allowed to do that."
       refute Config.admin_enabled?()
@@ -808,7 +853,7 @@ defmodule PhoenixKitWeb.Live.Settings.ApiTest do
 
       drop_api_silently!()
 
-      html = render_click(view, "toggle_switch", %{"switch" => "mcp"})
+      html = render_click(view, "toggle_switch", %{"switch" => "mcp", "state" => "off"})
 
       assert html =~ "You are not allowed to do that."
       assert Config.mcp_enabled?()
@@ -823,7 +868,7 @@ defmodule PhoenixKitWeb.Live.Settings.ApiTest do
       {1, _} =
         Repo.update_all(from(u in User, where: u.uuid == ^admin.uuid), set: [is_active: false])
 
-      html = render_click(view, "toggle_switch", %{"switch" => "admin"})
+      html = render_click(view, "toggle_switch", %{"switch" => "admin", "state" => "on"})
 
       assert html =~ "You are not allowed to do that."
       refute Config.admin_enabled?()

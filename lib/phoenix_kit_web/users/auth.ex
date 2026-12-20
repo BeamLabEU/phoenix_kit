@@ -2796,6 +2796,9 @@ defmodule PhoenixKitWeb.Users.Auth do
         label: label
       )
 
+    # A view gated by a sub-permission ("crm.contacts") belongs to its module's card.
+    card_key = Permissions.parent_key(module_key) || module_key
+
     socket =
       socket
       |> Phoenix.LiveView.put_flash(:error, message)
@@ -2804,7 +2807,7 @@ defmodule PhoenixKitWeb.Users.Auth do
       |> Phoenix.LiveView.redirect(
         to:
           Routes.path(
-            "/admin/modules?" <> URI.encode_query(%{"show" => "disabled", "module" => module_key})
+            "/admin/modules?" <> URI.encode_query(%{"show" => "disabled", "module" => card_key})
           )
       )
 

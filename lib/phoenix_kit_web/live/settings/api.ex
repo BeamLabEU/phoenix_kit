@@ -252,13 +252,17 @@ defmodule PhoenixKitWeb.Live.Settings.Api do
 
   # ── Switches ───────────────────────────────────────────────────────
 
-  def handle_event("toggle_switch", %{"switch" => name}, socket)
-      when is_map_key(@switches, name) do
+  # The state asked for, not a flip: each switch sends the opposite of what its page
+  # shows. On a page that is behind (another admin, or another tab, switched it
+  # meanwhile) a flip would do the reverse of what the person clicked for, and say
+  # "saved": switching MCP off on a page that still showed it on switched it back on.
+  def handle_event("toggle_switch", %{"switch" => name, "state" => state}, socket)
+      when is_map_key(@switches, name) and state in ["on", "off"] do
     with_access(socket, fn socket ->
       if owner_only_switch?(name) and not Scope.owner?(scope(socket)) do
         socket |> assign(:owner?, false) |> put_flash(:error, owner_only_text())
       else
-        write_switch(socket, name)
+        write_switch(socket, name, state == "on")
       end
     end)
   end
@@ -565,15 +569,10 @@ defmodule PhoenixKitWeb.Live.Settings.Api do
   defp owner_only_switch?("password"), do: true
   defp owner_only_switch?(_name), do: false
 
-  defp write_switch(socket, name) do
+  defp write_switch(socket, name, on?) do
     key = Map.fetch!(@switches, name)
 
-    case Settings.update_boolean_setting_with_module(
-           key,
-           not switch_on?(name),
-           "api",
-           history(socket)
-         ) do
+    case Settings.update_boolean_setting_with_module(key, on?, "api", history(socket)) do
       {:ok, _setting} ->
         socket |> assign_state(statuses: :keep) |> put_flash(:info, switch_text(name))
 
@@ -777,11 +776,6 @@ defmodule PhoenixKitWeb.Live.Settings.Api do
 
   # A reason this page does not name (a later addition) still renders.
   defp closed_reason_text(_other), do: gettext("Closed")
-
-  defp switch_on?("admin"), do: Config.admin_enabled?()
-  defp switch_on?("public"), do: Config.public_enabled?()
-  defp switch_on?("mcp"), do: Config.mcp_enabled?()
-  defp switch_on?("password"), do: Config.password_change_revokes?()
 
   defp switch_text("admin"), do: gettext("The private API setting was saved.")
   defp switch_text("public"), do: gettext("The public API setting was saved.")

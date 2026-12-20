@@ -246,6 +246,34 @@ defmodule PhoenixKitWeb.Users.OrganizationLinksTest do
       assert [%{relationship_type_uuid: uuid}] = links()
       assert uuid == type.uuid
     end
+
+    # A NUL in a text parameter is refused by PostgreSQL, and a term that is no text has
+    # no clause: neither may take the page down.
+    test "a search term the box could not send leaves the page standing",
+         %{admin: admin, oak: oak, pine: _pine} do
+      type = client_of()
+      view = open(admin, oak)
+      pick(view, "#{type.key}:from", "")
+      target = with_target(view, @row)
+
+      # A term nothing is called by, so the Enter that links the first match links nothing.
+      for term <- ["zzqx" <> <<0>>, <<0>> <> "zzqx", %{"a" => "b"}, ["a"]] do
+        render_change(target, "search", %{"term" => term, "choice" => "#{type.key}:from"})
+        render_submit(target, "submit", %{"term" => term, "choice" => "#{type.key}:from"})
+      end
+
+      assert has_element?(view, @row)
+      assert links() == []
+
+      # The page still works: the NUL is dropped and the rest of the term searches.
+      html =
+        render_change(target, "search", %{
+          "term" => "pi" <> <<0>> <> "ne",
+          "choice" => "#{type.key}:from"
+        })
+
+      assert html =~ "Pine Supply"
+    end
   end
 
   describe "the tab" do

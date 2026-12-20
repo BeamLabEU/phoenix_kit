@@ -133,7 +133,9 @@ defmodule PhoenixKit.Users.PersonOrganizations do
   """
   @spec search(String.t(), [String.t()]) :: [User.t()]
   def search(term, exclude_uuids \\ []) when is_binary(term) do
-    term = String.trim(term)
+    # A NUL is valid UTF-8 and PostgreSQL refuses it in a text parameter; what a
+    # browser sends is not the only thing that reaches a search event.
+    term = term |> String.replace(<<0>>, "") |> String.trim()
     pattern = "%" <> escape_like(term) <> "%"
     prefix = escape_like(term) <> "%"
 
