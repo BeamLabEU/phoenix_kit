@@ -39,6 +39,17 @@ through OAuth sign-in during deployment will need to start again.
   affected. The setting is `api_mcp_enabled`; code asks
   `PhoenixKit.API.Config.endpoint_enabled?/2`.
 
+- **An Offline mode switch in Settings.** Settings → General → Features now has
+  "Offline mode", off by default, and lets an administrator give it to everyone or
+  only to people acting in chosen roles. It covers offline annotating in the media
+  viewer and the browser outbox modules can use. Until someone saves it, a site keeps
+  what its config says (`offline_annotations: true`, `config :phoenix_kit, :offline,
+  enabled: true`). The settings are `offline_mode_enabled` and `offline_mode_roles`.
+  Module code asks per person with `PhoenixKit.Offline.available_for?/1` (and
+  `enabled_for?/1`); `OfflineMarker` already does. Turning it off deletes nothing on
+  devices: the outbox goes at the next logout, and a device keeps Etcher's offline
+  worker until its site data is cleared.
+
 ### Changed
 
 - **Settings and modules from the command line.** Use `PhoenixKit.CLI` in

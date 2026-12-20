@@ -240,6 +240,8 @@ defmodule PhoenixKit.Settings do
     oauth_github_client_id
     oauth_facebook_app_id
     notifications_enabled
+    offline_mode_enabled
+    offline_mode_roles
     multi_session_enabled
     role_switcher_enabled
     role_switcher_location
@@ -347,6 +349,15 @@ defmodule PhoenixKit.Settings do
       # can't open. Off by default — a record's name is rarely the secret,
       # the access is — and worth turning on where the name itself is.
       "mentions_redact_titles" => "false",
+      # Offline mode (`PhoenixKit.Offline`): Etcher's offline annotating and
+      # the browser outbox modules can use. Off on a new site: it keeps data
+      # on people's devices. A host that turned a part on in config.exs before
+      # the setting existed keeps it until someone saves the setting.
+      "offline_mode_enabled" => to_string(PhoenixKit.Offline.default_mode?()),
+      # Who gets it: ":all", ":none" or role names, one per line
+      # (`PhoenixKit.Offline.allowed_roles/0`). Not "" for nobody: an empty
+      # submitted value is written back as this default.
+      "offline_mode_roles" => PhoenixKit.Offline.all_roles(),
       "new_user_default_role" => "User",
       "new_user_default_status" => "true",
       "week_start_day" => "1",

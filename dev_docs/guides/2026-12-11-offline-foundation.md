@@ -2,15 +2,41 @@
 
 Core groundwork for working with no connection. All of it is opt-in, and
 nothing in core or any module uses it yet. Design, options and the review:
-`dev_docs/plans/2026-12-11-offline-foundation.md`. Etcher's offline
-annotating (`config :phoenix_kit, offline_annotations: true`,
-`PhoenixKit.Offline.enabled?/0`) is separate and unchanged.
+`dev_docs/plans/2026-12-11-offline-foundation.md`.
+
+## The switch: Settings → General → Features → Offline mode
+
+Off by default. An admin turns it on and chooses who gets it: everyone, or
+only people acting in chosen roles. It covers the browser outbox below and
+Etcher's offline annotating in the media viewer together.
+
+| Setting | Values | Read with |
+|---|---|---|
+| `offline_mode_enabled` | `"true"` / `"false"` | `Offline.mode_enabled?/0`; per part `enabled?/0` (Etcher), `available?/0` (outbox) |
+| `offline_mode_roles` | `":all"` (default), `":none"`, or role names one per line | `Offline.allowed_roles/0`, `allowed?/1` |
+
+A module asks per person: `PhoenixKit.Offline.available_for?(scope)` (the
+switch and the person's roles). Roles are matched by name against
+`Scope.user_roles/1`, so someone using the role switcher counts only the
+role they act as. "Nobody" is stored as `":none"`, never as an empty value:
+the settings form writes the default (everyone) over an empty one. A
+signed-out visitor is included only when it is for everyone.
+
+Before anyone saves the setting, each part follows its old config key, so a
+host that set `config :phoenix_kit, :offline, enabled: true` or
+`offline_annotations: true` keeps it after upgrading. Once the setting is
+saved, the config `enabled:` key no longer matters; the outbox caps stay in
+config.
+
+Not a permission key on purpose: holding any permission opens the admin
+area (`Scope.can_access_admin_area?/1`), so an "offline" permission given
+to the User role would let every user into `/admin`.
 
 | Piece | Needs | Stores anything |
 |---|---|---|
 | Connection status | an attribute on the page | no |
 | Unsent-work guard | `data-pk-unsent-guard` on an element | no |
-| Browser outbox | `config :phoenix_kit, :offline, enabled: true` + the marker on the page | yes (IndexedDB) |
+| Browser outbox | offline mode on for the person + the marker on the page | yes (IndexedDB) |
 
 All three live in `phoenix_kit.js` (`window.PhoenixKitOffline`), so they work
 on any page that loads it, LiveView or controller.
@@ -80,27 +106,28 @@ elements.
 
 ## Browser outbox
 
-1. The host turns it on:
+1. An admin turns offline mode on (above). The caps are the host's config:
 
    ```elixir
    config :phoenix_kit, :offline,
-     enabled: true,
      max_entries: 500,           # per namespace, per person
      max_entry_bytes: 1_000_000, # one entry as JSON text, UTF-8 bytes
      max_age_days: 30            # older entries are dropped when read
    ```
 
-   `PhoenixKit.Offline.available?/0` says whether it is on.
+   `PhoenixKit.Offline.available_for?(scope)` says whether it is on for a
+   person.
 
-2. The module's page renders the marker (nothing renders while off; core's
-   layouts do not render it):
+2. The module's page renders the marker (nothing renders while offline mode
+   is off for the person; core's layouts do not render it):
 
    ```heex
    <PhoenixKitWeb.Components.Core.OfflineMarker.offline_marker scope={@phoenix_kit_current_scope} />
    ```
 
-   `anonymous` also gives a signed-out visitor the shared partition `anon`;
-   the store must then be opened with `{anonymous: true}` too.
+   `anonymous` also gives a signed-out visitor the shared partition `anon`
+   (only while offline mode is for everyone); the store must then be opened
+   with `{anonymous: true}` too.
 
 3. The module's hook uses it:
 
@@ -146,6 +173,18 @@ person wrote. If local storage is available, a completed wipe also changes
 It tells an idle tab that missed both cookie changes to refuse further writes
 until reloaded. If a session is revoked or expires elsewhere, the data stays
 partitioned until the next logout on the device.
+
+## Turning it off, or taking someone out of the roles
+
+Nothing is deleted from devices at that moment. The outbox stays until that
+browser's next logout (the wipe runs whatever the switch says). Etcher's
+service worker stays registered: core then answers its update check with a
+404 (`AssetsController`), and a browser keeps the old worker when the update
+fails, so a device that annotated offline keeps its kept pages until its
+site data is cleared or the worker is unregistered (a logout does neither;
+see the plan's Risks).
+A kill-switch worker (one that unregisters itself and drops only Etcher's
+caches) would close this; it is not built.
 
 ## Not there yet
 

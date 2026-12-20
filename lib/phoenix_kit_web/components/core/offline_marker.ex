@@ -9,9 +9,11 @@ defmodule PhoenixKitWeb.Components.Core.OfflineMarker do
   not available, so a page that never renders one keeps nothing in the
   browser.
 
-  Renders nothing unless `PhoenixKit.Offline.available?/0`
-  (`config :phoenix_kit, :offline, enabled: true`), and nothing for a
-  signed-out visitor unless `anonymous` is set. Core's layouts do not render
+  Renders nothing unless offline mode is on for the person of `scope`
+  (`PhoenixKit.Offline.available_for?/1`: the site switch on Settings →
+  General, and the person in the roles it is limited to), and nothing for a
+  signed-out visitor unless `anonymous` is set and offline mode is for
+  everyone. Core's layouts do not render
   it: a module that uses the outbox renders it on its own page.
 
       <PhoenixKitWeb.Components.Core.OfflineMarker.offline_marker
@@ -36,7 +38,7 @@ defmodule PhoenixKitWeb.Components.Core.OfflineMarker do
   def offline_marker(assigns) do
     assigns =
       assigns
-      |> assign(:on, Offline.available?())
+      |> assign(:on, Offline.available_for?(assigns.scope))
       |> assign(:user, owner(assigns.scope, assigns.anonymous))
       |> assign(:limits, Offline.limits())
 

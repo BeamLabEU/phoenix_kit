@@ -1,9 +1,10 @@
 defmodule PhoenixKit.OfflineFoundationTest do
   @moduledoc """
-  The offline foundation's server side (`config :phoenix_kit, :offline`):
-  the switch, the outbox caps, the logout handshake and the marker a page
-  renders for the browser outbox. Etcher's switch (`enabled?/0`) is covered
-  by `MediaCanvasViewerOfflineTest` and must not move with this one.
+  The offline foundation's server side: the offline mode setting and its
+  config fallback (`config :phoenix_kit, :offline`), the outbox caps, the
+  logout handshake and the marker a page renders for the browser outbox.
+  Etcher's part (`enabled?/0`) is covered by `MediaCanvasViewerOfflineTest`;
+  its config key must not move this one, while the saved setting moves both.
 
   `async: false`: the switches are application env, global to the VM.
   """
@@ -12,6 +13,7 @@ defmodule PhoenixKit.OfflineFoundationTest do
   import Phoenix.LiveViewTest, only: [render_component: 2]
   import Plug.Test, only: [conn: 3, put_req_cookie: 3]
 
+  alias Ecto.Adapters.SQL.Sandbox
   alias PhoenixKit.Offline
   alias PhoenixKit.Users.Auth.{Scope, User}
   alias PhoenixKitWeb.Components.Core.OfflineMarker
@@ -62,6 +64,116 @@ defmodule PhoenixKit.OfflineFoundationTest do
       Application.put_env(:phoenix_kit, :offline, enabled: true)
       assert Offline.available?()
       refute Offline.enabled?()
+    end
+  end
+
+  describe "the offline mode setting (Settings → General → Features)" do
+    # A primed settings cache is read before the database-less short-circuit,
+    # so the setting is read as a live install would (see
+    # `safe_destination_settings_test.exs`). With a database reachable, a miss
+    # would be a query from a process with no sandbox connection: check out.
+    setup do
+      if Application.get_env(:phoenix_kit, :test_repo_available, false) do
+        :ok = Sandbox.checkout(PhoenixKit.Test.Repo)
+      end
+
+      start_supervised!({PhoenixKit.Cache.Registry, []})
+      start_supervised!({PhoenixKit.Cache, name: :settings})
+      :ok
+    end
+
+    defp put_mode(value), do: PhoenixKit.Cache.put(:settings, Offline.setting_key(), value)
+
+    test "unsaved: off, and each part follows its own config key" do
+      refute Offline.mode_enabled?()
+      refute Offline.default_mode?()
+      refute Offline.enabled?()
+      refute Offline.available?()
+
+      Application.put_env(:phoenix_kit, :offline_annotations, true)
+      assert Offline.mode_enabled?()
+      assert Offline.enabled?()
+      refute Offline.available?()
+    end
+
+    test "saved on, it turns on both parts whatever the config says" do
+      put_mode("true")
+
+      assert Offline.mode_enabled?()
+      assert Offline.enabled?()
+      assert Offline.available?()
+      assert render_marker(%{scope: scope("u-1")}) =~ ~s(data-pk-offline-user="u-1")
+    end
+
+    test "saved off, it turns off both parts whatever the config says" do
+      Application.put_env(:phoenix_kit, :offline_annotations, true)
+      Application.put_env(:phoenix_kit, :offline, enabled: true)
+      put_mode("false")
+
+      refute Offline.mode_enabled?()
+      refute Offline.enabled?()
+      refute Offline.available?()
+
+      refute render_marker(%{scope: scope("u-1")}) =~ "data-pk-offline"
+    end
+
+    test "who gets it: everyone by default, else only people acting in a chosen role" do
+      put_mode("true")
+      editor = %Scope{user: %User{uuid: "u-2"}, authenticated?: true, cached_roles: ["Editor"]}
+      plain = %Scope{user: %User{uuid: "u-3"}, authenticated?: true, cached_roles: ["User"]}
+
+      assert Offline.allowed_roles() == :all
+      assert Offline.enabled_for?(plain) and Offline.available_for?(plain)
+      assert render_marker(%{scope: nil, anonymous: true}) =~ ~s(data-pk-offline-user="anon")
+
+      PhoenixKit.Cache.put(:settings, Offline.roles_setting_key(), "Editor\nAdmin\n")
+      assert Offline.allowed_roles() == ["Editor", "Admin"]
+
+      assert Offline.enabled_for?(editor) and Offline.available_for?(editor)
+      refute Offline.enabled_for?(plain)
+      refute Offline.available_for?(plain)
+      # A signed-out visitor holds no role: no anonymous partition either.
+      refute Offline.allowed?(nil)
+      refute render_marker(%{scope: nil, anonymous: true}) =~ "data-pk-offline"
+      refute render_marker(%{scope: plain}) =~ "data-pk-offline"
+      assert render_marker(%{scope: editor}) =~ ~s(data-pk-offline-user="u-2")
+
+      # The site switch still comes first.
+      put_mode("false")
+      refute Offline.enabled_for?(editor)
+      refute render_marker(%{scope: editor}) =~ "data-pk-offline"
+    end
+
+    test "a blank role list is nobody, never everyone" do
+      put_mode("true")
+      PhoenixKit.Cache.put(:settings, Offline.roles_setting_key(), Offline.encode_roles([""]))
+      owner = %Scope{user: %User{uuid: "u-1"}, authenticated?: true, cached_roles: ["Owner"]}
+
+      assert Offline.allowed_roles() == []
+      refute Offline.enabled_for?(owner)
+      refute Offline.allowed_user?(%User{uuid: "u-1"})
+
+      # Stored "nobody" is not empty: a settings save writes the default
+      # (everyone) over an empty value.
+      assert Offline.encode_roles([]) == ":none"
+
+      assert Offline.encode_roles([" Editor ", "Editor", ":all", "a\nb", "Admin"]) ==
+               "Editor\nAdmin"
+
+      assert Offline.parse_roles(" :all ") == :all
+      assert Offline.parse_roles(nil) == :all
+      assert Offline.parse_roles(":none") == []
+      assert Offline.parse_roles("all") == ["all"]
+      assert Offline.parse_roles(" \n \r\n") == []
+      assert Offline.parse_roles(:garbage) == []
+    end
+
+    test "the settings default is off unless the config turned a part on" do
+      assert PhoenixKit.Settings.get_defaults()["offline_mode_enabled"] == "false"
+
+      Application.put_env(:phoenix_kit, :offline, enabled: true)
+      assert PhoenixKit.Settings.get_defaults()["offline_mode_enabled"] == "true"
+      assert "offline_mode_enabled" in PhoenixKit.Settings.public_setting_keys()
     end
   end
 

@@ -62,6 +62,9 @@ defmodule PhoenixKitWeb.MediaCanvasViewerFixtures do
         has_next: false,
         viewer_only: false,
         can_annotate: true,
+        # What `update/2` works out for a person offline mode is for
+        # (`PhoenixKit.Offline.allowed_user?/1`); offline still needs the switch.
+        offline_allowed: true,
         viewer_canvas: viewer_canvas(),
         burn_mode: true,
         burn_canvas: image("/f/burned.jpg"),

@@ -91,7 +91,12 @@ defmodule PhoenixKit.Dashboard.SettingsCatalog do
         %{
           label: "Features",
           tab: "features",
-          items: ["Notifications", "Enable user notifications", "Default notification link"]
+          items: [
+            "Notifications",
+            "Enable user notifications",
+            "Default notification link",
+            %{label: "Offline mode", keywords: "offline connection outbox annotate roles"}
+          ]
         },
         %{
           label: "Content Editor",

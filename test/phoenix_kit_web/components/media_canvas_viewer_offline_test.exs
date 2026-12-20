@@ -1,7 +1,7 @@
 defmodule PhoenixKitWeb.Components.MediaCanvasViewerOfflineTest do
   @moduledoc """
-  Offline annotating (`config :phoenix_kit, offline_annotations: true`,
-  `PhoenixKit.Offline`): the switch, the worker core serves for Etcher, and
+  Offline annotating (`PhoenixKit.Offline`; before the Settings → General
+  switch is saved, `config :phoenix_kit, offline_annotations: true`): the switch, the worker core serves for Etcher, and
   what the media viewer hands Etcher so a file annotated online opens and
   saves with no connection.
 
@@ -96,14 +96,23 @@ defmodule PhoenixKitWeb.Components.MediaCanvasViewerOfflineTest do
       refute html =~ "data-offline"
     end
 
-    test "offline_key/2: per file, annotators only" do
+    test "offline_key/2: per file, annotators it is on for only" do
       Application.put_env(:phoenix_kit, :offline_annotations, true)
-      assert MediaCanvasViewer.offline_key(%{can_annotate: true}, %{file_uuid: "f1"}) == "file:f1"
-      assert MediaCanvasViewer.offline_key(%{can_annotate: false}, %{file_uuid: "f1"}) == nil
-      assert MediaCanvasViewer.offline_key(%{can_annotate: true}, nil) == nil
+      on = %{can_annotate: true, offline_allowed: true}
+      assert MediaCanvasViewer.offline_key(on, %{file_uuid: "f1"}) == "file:f1"
+
+      assert MediaCanvasViewer.offline_key(%{on | can_annotate: false}, %{file_uuid: "f1"}) ==
+               nil
+
+      # Not in the roles offline mode is limited to (or never worked out).
+      assert MediaCanvasViewer.offline_key(%{on | offline_allowed: false}, %{file_uuid: "f1"}) ==
+               nil
+
+      assert MediaCanvasViewer.offline_key(%{can_annotate: true}, %{file_uuid: "f1"}) == nil
+      assert MediaCanvasViewer.offline_key(on, nil) == nil
 
       Application.delete_env(:phoenix_kit, :offline_annotations)
-      assert MediaCanvasViewer.offline_key(%{can_annotate: true}, %{file_uuid: "f1"}) == nil
+      assert MediaCanvasViewer.offline_key(on, %{file_uuid: "f1"}) == nil
     end
   end
 end

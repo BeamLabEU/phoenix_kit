@@ -441,6 +441,105 @@
                 </span>
               </div>
             </div>
+
+            <%!-- Offline mode (`PhoenixKit.Offline`): one switch for Etcher's
+                 offline annotating and the browser outbox modules can use. --%>
+            <div
+              id="offline-mode-setting"
+              class="fieldset w-full min-w-0 grid-cols-[minmax(0,1fr)]"
+            >
+              <label class="label flex-wrap whitespace-normal">
+                <span class="fieldset-legend text-base font-medium">
+                  {gettext("Offline mode")}
+                </span>
+                <span class="fieldset-label text-sm text-base-content/60">
+                  {gettext("Keep working when the connection drops")}
+                </span>
+              </label>
+              <.checkbox
+                name="settings[offline_mode_enabled]"
+                checked={@settings["offline_mode_enabled"] == "true"}
+                label={gettext("Enable offline mode")}
+              >
+                <:description>
+                  {gettext(
+                    "When on, a file annotated in the media viewer can be annotated again with no connection, and modules that support it keep unsent work in the browser until the connection is back. This keeps data on people's devices. Off by default."
+                  )}
+                </:description>
+              </.checkbox>
+
+              <%!-- Who gets it. Hidden while off, but still submitted, so the
+                   choice survives turning the switch off and on. Plain inputs
+                   rather than <.checkbox>: its hidden "false" fallback would
+                   land in the role list as a value. --%>
+              <% offline_roles = offline_roles(@settings) %>
+              <div
+                id="offline-mode-audience"
+                class={[
+                  "flex flex-col gap-1 pl-1 pt-2",
+                  @settings["offline_mode_enabled"] != "true" && "hidden"
+                ]}
+              >
+                <span class="fieldset-legend">{gettext("Who gets offline mode")}</span>
+                <label class="label cursor-pointer justify-start gap-3 py-1">
+                  <input
+                    type="radio"
+                    class="radio radio-sm"
+                    name="settings[offline_mode_audience]"
+                    value="all"
+                    checked={offline_roles == :all}
+                  />
+                  <span class="text-base-content">{gettext("Everyone")}</span>
+                </label>
+                <label class="label cursor-pointer justify-start gap-3 py-1">
+                  <input
+                    type="radio"
+                    class="radio radio-sm"
+                    name="settings[offline_mode_audience]"
+                    value="roles"
+                    checked={offline_roles != :all}
+                  />
+                  <span class="text-base-content">{gettext("Only people with these roles")}</span>
+                </label>
+                <input type="hidden" name="settings[offline_mode_role_names][]" value="" />
+                <div class={["flex flex-col pl-8", offline_roles == :all && "hidden"]}>
+                  <label
+                    :for={role <- @offline_role_options}
+                    class="label cursor-pointer justify-start gap-3 py-1"
+                  >
+                    <input
+                      type="checkbox"
+                      class="checkbox checkbox-sm"
+                      name="settings[offline_mode_role_names][]"
+                      value={role.name}
+                      checked={offline_roles != :all and role.name in offline_roles}
+                    />
+                    <span class="text-base-content">{role.label}</span>
+                  </label>
+                  <p :if={offline_roles == []} class="text-sm text-warning">
+                    {gettext("No role is chosen, so nobody gets offline mode.")}
+                  </p>
+                  <p class="text-xs text-base-content/50">
+                    {gettext(
+                      "Someone acting as one role through the role switcher gets offline mode only while acting as a chosen role."
+                    )}
+                  </p>
+                </div>
+              </div>
+
+              <.unsaved_hint
+                dirty={
+                  @settings["offline_mode_enabled"] != @saved_settings["offline_mode_enabled"] or
+                    @settings["offline_mode_roles"] != @saved_settings["offline_mode_roles"]
+                }
+                saved={
+                  if(@saved_settings["offline_mode_enabled"] == "true",
+                    do: gettext("On"),
+                    else: gettext("Off")
+                  )
+                }
+              />
+            </div>
           </div>
 
           <div class={if @active_tab != "editor", do: "hidden"}>

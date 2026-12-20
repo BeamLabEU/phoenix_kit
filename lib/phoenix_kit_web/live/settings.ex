@@ -10,9 +10,11 @@ defmodule PhoenixKitWeb.Live.Settings do
   alias PhoenixKit.Config.EndpointUrlSync
   alias PhoenixKit.Modules.Languages
   alias PhoenixKit.Modules.Storage.URLSigner
+  alias PhoenixKit.Offline
   alias PhoenixKit.Settings
   alias PhoenixKit.Settings.Events, as: SettingsEvents
   alias PhoenixKit.Users.OAuthConfig
+  alias PhoenixKit.Users.Roles
   alias PhoenixKit.Utils.CountryData
   alias PhoenixKit.Utils.Date, as: UtilsDate
   alias PhoenixKit.Utils.Routes
@@ -76,6 +78,7 @@ defmodule PhoenixKitWeb.Live.Settings do
       # Resolved when the selector opens — the host hook may create a folder.
       |> assign(:branding_scope_folder, nil)
       |> assign(:primary_language_name, primary_language_name())
+      |> assign(:offline_role_options, [])
       |> assign(
         :project_title,
         merged_settings["project_title"] || PhoenixKit.Config.project_title()
@@ -90,7 +93,44 @@ defmodule PhoenixKitWeb.Live.Settings do
 
   # The tab lives in the URL (`?tab=sessions`); see `UrlTabs`.
   def handle_params(params, _url, socket) do
-    {:noreply, assign(socket, :active_tab, UrlTabs.active(params, tabs()))}
+    {:noreply,
+     socket
+     |> assign(:active_tab, UrlTabs.active(params, tabs()))
+     |> assign_offline_role_options()}
+  end
+
+  # The roles offline mode can be limited to (Features tab). Read once, here
+  # rather than in mount; a tab switch patches and keeps them.
+  defp assign_offline_role_options(%{assigns: %{offline_role_options: [_ | _]}} = socket),
+    do: socket
+
+  defp assign_offline_role_options(socket) do
+    # A role named like one of the stored markers could not be told apart.
+    roles =
+      Roles.list_roles()
+      |> Enum.reject(&(&1.name in [Offline.all_roles(), Offline.no_roles()]))
+      |> Enum.map(&%{name: &1.name, label: Roles.display_name(&1)})
+
+    assign(socket, :offline_role_options, roles)
+  end
+
+  @doc false
+  # The stored audience, for the template: `:all` or the role names.
+  def offline_roles(settings), do: Offline.parse_roles(settings["offline_mode_roles"])
+
+  # The audience arrives as a radio (`offline_mode_audience`) and a list of
+  # role names (with a hidden "" so unticking every box still submits it);
+  # the setting stores ":all", ":none" or the names one per line
+  # (`Offline.encode_roles/1`).
+  defp normalize_offline_params(params) do
+    {audience, params} = Map.pop(params, "offline_mode_audience")
+    {names, params} = Map.pop(params, "offline_mode_role_names", [])
+
+    case audience do
+      nil -> params
+      "all" -> Map.put(params, "offline_mode_roles", Offline.all_roles())
+      _only -> Map.put(params, "offline_mode_roles", Offline.encode_roles(List.wrap(names)))
+    end
   end
 
   defp tabs do
@@ -104,6 +144,7 @@ defmodule PhoenixKitWeb.Live.Settings do
   end
 
   def handle_event("validate_settings", %{"settings" => settings_params}, socket) do
+    settings_params = normalize_offline_params(settings_params)
     # Update the changeset with new values for validation
     changeset = Settings.validate_settings(settings_params)
 
@@ -117,6 +158,7 @@ defmodule PhoenixKitWeb.Live.Settings do
   end
 
   def handle_event("save_settings", %{"settings" => settings_params}, socket) do
+    settings_params = normalize_offline_params(settings_params)
     socket = assign(socket, :saving, true)
 
     case Settings.update_settings(settings_params, history_opts(socket)) do

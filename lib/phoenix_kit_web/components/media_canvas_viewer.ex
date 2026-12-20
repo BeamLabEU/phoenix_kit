@@ -385,6 +385,7 @@ defmodule PhoenixKitWeb.Components.MediaCanvasViewer do
       |> assign(:details, assigns[:details] != false)
       |> assign(:authors, assigns[:authors] != false)
       |> assign_can_annotate(assigns, file)
+      |> assign_offline_allowed(assigns[:current_user])
       # Opt-in: hosts that pass `persist_rotation` write a rotation back to the
       # shared file row (see handle_event "fresco:rotate") — the media browser
       # popup and the detail page do, so any user who can open and rotate a file
@@ -1886,13 +1887,42 @@ defmodule PhoenixKitWeb.Components.MediaCanvasViewer do
 
   @doc false
   # The Etcher `offline` key of the file on screen: set only for someone who
-  # may annotate it, with `PhoenixKit.Offline` on. One per file, so each file
-  # keeps its own copy on the device.
+  # may annotate it, with offline mode on for them (`PhoenixKit.Offline`).
+  # One per file, so each file keeps its own copy on the device.
   def offline_key(assigns, %{file_uuid: uuid}) when is_binary(uuid) do
-    if assigns[:can_annotate] == true and PhoenixKit.Offline.enabled?(), do: "file:" <> uuid
+    if assigns[:can_annotate] == true and assigns[:offline_allowed] == true and
+         PhoenixKit.Offline.enabled?(),
+       do: "file:" <> uuid
   end
 
   def offline_key(_assigns, _file), do: nil
+
+  # Whether offline mode is for this viewer (`PhoenixKit.Offline.allowed_user?/1`:
+  # everyone, or the roles Settings → General limits it to). `update/2` runs on
+  # every parent render, and with a role list the answer needs the person's
+  # scope (a database read), so it is kept per person, active role and role
+  # setting, and worked out only while the site switch is on.
+  defp assign_offline_allowed(socket, user) do
+    key =
+      if PhoenixKit.Offline.enabled?() and match?(%{uuid: _}, user) do
+        {user.uuid, Map.get(user, :active_role_uuid), Map.get(user, :organization_manager_uuid),
+         PhoenixKit.Offline.allowed_roles()}
+      end
+
+    cond do
+      is_nil(key) ->
+        assign(socket, offline_allowed: false, offline_allowed_key: nil)
+
+      socket.assigns[:offline_allowed_key] == key ->
+        socket
+
+      true ->
+        assign(socket,
+          offline_allowed: PhoenixKit.Offline.allowed_user?(user),
+          offline_allowed_key: key
+        )
+    end
+  end
 
   # The board's markup: the same Fresco canvas + Etcher layer the image
   # branch renders, over an empty scene, with the connector tool left ON

@@ -1,13 +1,40 @@
 defmodule PhoenixKit.Offline do
   @moduledoc """
-  Working with no connection. Two independent switches live here.
+  Working with no connection.
+
+  ## The switch
+
+  One site setting turns offline mode on and off: **Settings → General →
+  Features → Offline mode** (`setting_key/0`, `mode_enabled?/0`). Off by
+  default: not every site needs it, and it keeps data on people's devices.
+  It turns on both parts below together.
+
+  A second setting says who gets it (`roles_setting_key/0`,
+  `allowed_roles/0`): everyone (the default), or only people acting in one
+  of the chosen roles. Roles are matched by name (a role's
+  `name` is a fixed key) against the person's scope (`Scope.user_roles/1`,
+  so a role switcher session counts only the role being acted as). No role
+  chosen means nobody (stored as `":none"`, because a settings form writes
+  the default over an empty value): a blank list is never read as "all". A
+  signed-out visitor (the marker's `anonymous`) is covered by "everyone"
+  only.
+
+  Code that serves one part to a person asks `enabled_for?/1` or
+  `available_for?/1`; `enabled?/0` and `available?/0` are the site switch
+  alone (the Etcher worker file is served on the site switch: it holds no
+  data, and only a page that is offline for its viewer registers it).
+
+  The config keys below are only the fallback for a site where nobody has
+  saved the setting yet, so a host that turned a part on in `config.exs`
+  keeps it after an upgrade. Once the setting is saved, it decides, whatever
+  the config says. The outbox caps stay config-only.
 
   ## Offline annotating (Etcher)
 
   Annotating with no connection (Etcher's offline mode), for the media viewer
   and anything else that draws through Etcher (`phoenix_kit_boards`).
 
-  Off by default; a host turns it on with
+  Part of offline mode. Before the setting is saved, it follows
 
       config :phoenix_kit, offline_annotations: true
 
@@ -25,8 +52,9 @@ defmodule PhoenixKit.Offline do
 
   ## The offline foundation (for modules)
 
-  Generic groundwork a module can build its own offline support on. Off by
-  default and used by nothing in core yet:
+  Generic groundwork a module can build its own offline support on, used by
+  nothing in core yet. Part of offline mode. Before the setting is saved, it
+  follows `enabled:` here; the caps always come from here:
 
       config :phoenix_kit, :offline,
         enabled: true,
@@ -44,13 +72,20 @@ defmodule PhoenixKit.Offline do
   switch: they store nothing.
 
   Guide: `dev_docs/guides/2026-12-11-offline-foundation.md`; design:
-  `dev_docs/plans/2026-12-11-offline-foundation.md`. The two switches are
-  independent: turning one on never turns on the other.
+  `dev_docs/plans/2026-12-11-offline-foundation.md`. The two config keys are
+  independent of each other; the setting, once saved, sets both.
   """
 
   import Plug.Conn, only: [fetch_cookies: 1, put_resp_cookie: 4, delete_resp_cookie: 3]
 
+  alias PhoenixKit.Settings
+  alias PhoenixKit.Users.Auth.Scope
   alias PhoenixKit.Utils.Routes
+
+  @setting "offline_mode_enabled"
+  @roles_setting "offline_mode_roles"
+  @all_roles ":all"
+  @no_roles ":none"
 
   @defaults [max_entries: 500, max_entry_bytes: 1_000_000, max_age_days: 30]
 
@@ -62,13 +97,141 @@ defmodule PhoenixKit.Offline do
   @wipe_cookie "pk_offline_wipe"
   @wipe_max_age 30 * 24 * 3600
 
-  @doc """
-  Whether offline annotating (Etcher) is on. Only a literal `true` turns it on.
+  @doc ~s|The site setting that turns offline mode on (`"true"` / `"false"`).|
+  @spec setting_key() :: String.t()
+  def setting_key, do: @setting
 
-  Unrelated to `available?/0`.
+  @doc """
+  The site setting that says who gets offline mode: `":all"` (everyone, the
+  default), `":none"` (nobody) or role names, one per line.
+  """
+  @spec roles_setting_key() :: String.t()
+  def roles_setting_key, do: @roles_setting
+
+  @doc "The stored value of `roles_setting_key/0` that means everyone."
+  @spec all_roles() :: String.t()
+  def all_roles, do: @all_roles
+
+  @doc "The stored value of `roles_setting_key/0` that means nobody."
+  @spec no_roles() :: String.t()
+  def no_roles, do: @no_roles
+
+  @doc """
+  The value to store for a list of role names: `no_roles/0` for none, else
+  the names one per line. The two markers are never taken for role names.
+  """
+  @spec encode_roles([String.t()]) :: String.t()
+  def encode_roles(names) when is_list(names) do
+    names
+    |> Enum.filter(&is_binary/1)
+    |> Enum.map(&String.trim/1)
+    |> Enum.reject(&(&1 in ["", @all_roles, @no_roles] or String.contains?(&1, ["\n", "\r"])))
+    |> Enum.uniq()
+    |> case do
+      [] -> @no_roles
+      kept -> Enum.join(kept, "\n")
+    end
+  end
+
+  @doc """
+  Who gets offline mode: `:all`, or the names of the roles that do (`[]` is
+  nobody).
+  """
+  @spec allowed_roles() :: :all | [String.t()]
+  def allowed_roles, do: parse_roles(Settings.get_setting_cached(@roles_setting, @all_roles))
+
+  @doc """
+  Reads a stored `roles_setting_key/0` value: `":all"` (or no value) is
+  `:all`; `":none"`, a blank value and anything that is not a string are
+  `[]` (nobody); anything else role names one per line.
+  """
+  @spec parse_roles(term()) :: :all | [String.t()]
+  def parse_roles(nil), do: :all
+
+  def parse_roles(value) when is_binary(value) do
+    case String.trim(value) do
+      @all_roles ->
+        :all
+
+      @no_roles ->
+        []
+
+      _ ->
+        value
+        |> String.split(["\r\n", "\n"])
+        |> Enum.map(&String.trim/1)
+        |> Enum.reject(&(&1 in ["", @all_roles, @no_roles]))
+        |> Enum.uniq()
+    end
+  end
+
+  def parse_roles(_), do: []
+
+  @doc """
+  Whether offline mode's audience includes the person of `scope`, whatever
+  the site switch says: everyone when `allowed_roles/0` is `:all` (a
+  signed-out visitor too), else a signed-in person acting in one of the
+  roles.
+  """
+  @spec allowed?(term()) :: boolean()
+  def allowed?(scope) do
+    case allowed_roles() do
+      :all -> true
+      [] -> false
+      names -> Scope.authenticated?(scope) and Enum.any?(Scope.user_roles(scope), &(&1 in names))
+    end
+  end
+
+  @doc """
+  `allowed?/1` for a user struct, building the scope only when the answer
+  depends on roles. The user must be the session's (as the token loader
+  gives it), so the active role and an organization link are honoured.
+  """
+  @spec allowed_user?(term()) :: boolean()
+  def allowed_user?(nil), do: false
+
+  def allowed_user?(user) do
+    case allowed_roles() do
+      :all -> true
+      [] -> false
+      _names -> allowed?(Scope.for_user(user))
+    end
+  end
+
+  @doc "Offline annotating (`enabled?/0`) for the person of `scope`."
+  @spec enabled_for?(term()) :: boolean()
+  def enabled_for?(scope), do: enabled?() and allowed?(scope)
+
+  @doc "The browser outbox (`available?/0`) for the person of `scope`."
+  @spec available_for?(term()) :: boolean()
+  def available_for?(scope), do: available?() and allowed?(scope)
+
+  @doc """
+  Whether offline mode is on: the saved setting, or, before anyone saved it,
+  whether the config turns on either part (`default_mode?/0`).
+
+  This is what Settings → General shows. Code that serves one part asks
+  `enabled?/0` or `available?/0`, which differ from this only while the
+  setting is unsaved.
+  """
+  @spec mode_enabled?() :: boolean()
+  def mode_enabled?, do: Settings.get_boolean_setting(@setting, default_mode?())
+
+  @doc """
+  What offline mode reads as before the setting is saved: on when the config
+  turns on either part, off otherwise (the shipped default). The setting's
+  default in `PhoenixKit.Settings.get_defaults/0`.
+  """
+  @spec default_mode?() :: boolean()
+  def default_mode?, do: annotations_config?() or foundation_config?()
+
+  @doc """
+  Whether offline annotating (Etcher) is on for the site (who gets it:
+  `enabled_for?/1`): the offline mode setting, or, before it is saved,
+  `config :phoenix_kit, offline_annotations: true` (only a literal `true`).
   """
   @spec enabled?() :: boolean()
-  def enabled?, do: Application.get_env(:phoenix_kit, :offline_annotations, false) == true
+  def enabled?, do: Settings.get_boolean_setting(@setting, annotations_config?())
 
   @doc """
   Where core serves Etcher's offline service worker.
@@ -80,15 +243,17 @@ defmodule PhoenixKit.Offline do
   def worker_url, do: Routes.path("/assets/etcher-offline-sw.js", locale: :none)
 
   @doc """
-  Whether the offline foundation is on (`config :phoenix_kit, :offline,
-  enabled: true`). Only a literal `true` turns it on; any other shape of the
-  config (missing, not a keyword list) reads as off.
+  Whether the offline foundation (the browser outbox) is on for the site (who
+  gets it: `available_for?/1`): the offline mode setting, or, before it is
+  saved, `config :phoenix_kit, :offline, enabled: true`. In the config only a
+  literal `true` turns it on; any other shape (missing, not a keyword list)
+  reads as off.
 
-  A module asks this before rendering anything offline-related. Unrelated to
-  `enabled?/0` (Etcher's offline annotating).
+  A module asks `available_for?/1` before rendering anything offline-related
+  for a person.
   """
   @spec available?() :: boolean()
-  def available?, do: Keyword.get(raw_config(), :enabled, false) == true
+  def available?, do: Settings.get_boolean_setting(@setting, foundation_config?())
 
   @doc """
   The outbox caps the browser applies, from the config with the defaults
@@ -135,8 +300,8 @@ defmodule PhoenixKit.Offline do
   the outbox database, and drops `used_cookie/0`. Otherwise the conn is
   returned untouched: a site that never used the outbox sends no new cookie.
 
-  Runs whatever `available?/0` says, so turning the foundation off later
-  still wipes what was stored while it was on.
+  Runs whatever `available?/0` says, so turning offline mode off later still
+  wipes what was stored while it was on.
   """
   @spec after_logout(Plug.Conn.t()) :: Plug.Conn.t()
   def after_logout(%Plug.Conn{} = conn) do
@@ -156,6 +321,11 @@ defmodule PhoenixKit.Offline do
       conn
     end
   end
+
+  defp annotations_config?,
+    do: Application.get_env(:phoenix_kit, :offline_annotations, false) == true
+
+  defp foundation_config?, do: Keyword.get(raw_config(), :enabled, false) == true
 
   defp raw_config do
     case Application.get_env(:phoenix_kit, :offline, []) do
