@@ -17,7 +17,7 @@ PhoenixKit is a foundation for building your Elixir Phoenix apps — SaaS, socia
 
 ### Database Tables
 - Uses `phoenix_kit_users` table (not `users`) for all user data
-- Manages `phoenix_kit_users_tokens` for authentication tokens (supports magic link registration with null user_id)
+- Manages `phoenix_kit_users_tokens` for authentication tokens (supports magic link registration with a null `user_uuid`)
 - Provides `phoenix_kit_user_roles` and `phoenix_kit_user_role_assignments` for RBAC
 - Manages OAuth providers with `phoenix_kit_user_oauth_providers`
 - System settings in `phoenix_kit_settings` table with key/value storage
@@ -318,7 +318,9 @@ language may be prefixless). Session-locale routing is unsupported by design.
 
 ### Database References
 - Always reference `phoenix_kit_users` when creating foreign keys to users
-- Use `references(:phoenix_kit_users, on_delete: :delete_all)` in migrations
+- Users are keyed by `uuid`, and the foreign-key column is `user_uuid`. Name the
+  column and the type, since the defaults (`id`, a bigint) match nothing:
+  `add :user_uuid, references(:phoenix_kit_users, column: :uuid, type: :uuid, on_delete: :delete_all)`
 - New migrations use `uuid_generate_v7()` (NOT `gen_random_uuid()`)
 - Schemas use `@primary_key {:uuid, UUIDv7, autogenerate: true}`
 
@@ -343,7 +345,7 @@ language may be prefixless). Session-locale routing is unsupported by design.
 - Sign-in magic link at `/users/magic-link` (verify at `/users/magic-link/:token`)
 - Configurable expiry time
 - Automatic email verification on completion
-- Modified tokens table to allow null user_id for magic_link_registration context
+- The tokens table allows a null `user_uuid` for the magic_link_registration context
 
 ### User Access
 - Access current user via `@phoenix_kit_current_scope` assign in LiveViews
@@ -352,8 +354,12 @@ language may be prefixless). Session-locale routing is unsupported by design.
 
 ### Role Management
 - Check roles with `PhoenixKit.Users.Roles.user_has_role?/2`
-- Assign roles with `PhoenixKit.Users.Roles.assign_role/3` and `promote_to_admin/3`
-- Who may hand out a role is decided by `Roles.can_manage_role?/2` — pass `actor:` to role-changing functions
+- Assign roles with `PhoenixKit.Users.Roles.assign_role/4` and `promote_to_admin/3`.
+  The third argument is only who is credited with the change; the check of
+  who may hand out the role runs on `actor:`, and without it the call is
+  the system's and nothing is checked:
+  `Roles.assign_role(user, "Editor", admin, actor: admin)`
+- Who may hand out a role is decided by `Roles.can_manage_role?/2` — pass `actor:` to every role-changing function
 - The first Owner is created through `PhoenixKit.Users.Setup` — public sign-up
   never makes the first Owner without proof (`config :phoenix_kit, first_owner:`
   controls this; `:auto` is the default, `:open` restores the old

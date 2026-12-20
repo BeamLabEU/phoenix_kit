@@ -31388,8 +31388,13 @@ msgstr "«%{name}» está disponible sin conexión en este dispositivo."
 
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex
 #, elixir-autogen, elixir-format
-msgid "“%{name}” is offline, but %{count} files could not be downloaded. Try again to finish."
-msgstr "«%{name}» está sin conexión, pero no se pudieron descargar %{count} archivos. Inténtalo de nuevo para terminar."
+msgid "“%{name}” is not ready offline yet: %{count} files could not be downloaded. Try again to finish."
+msgstr "«%{name}» aún no está disponible sin conexión: no se pudieron descargar %{count} archivos. Inténtalo de nuevo para terminar."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "“%{name}” is not ready offline yet. Try again to finish."
+msgstr "«%{name}» aún no está disponible sin conexión. Inténtalo de nuevo para terminar."
 
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex
 #, elixir-autogen, elixir-format

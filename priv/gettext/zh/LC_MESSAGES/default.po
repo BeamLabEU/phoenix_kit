@@ -31392,8 +31392,13 @@ msgstr "“%{name}”已可在此设备上离线使用。"
 
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex
 #, elixir-autogen, elixir-format
-msgid "“%{name}” is offline, but %{count} files could not be downloaded. Try again to finish."
-msgstr "“%{name}”已离线，但有 %{count} 个文件未能下载。请重试以完成。"
+msgid "“%{name}” is not ready offline yet: %{count} files could not be downloaded. Try again to finish."
+msgstr "“%{name}”尚不能离线使用：有 %{count} 个文件未能下载。请重试以完成。"
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "“%{name}” is not ready offline yet. Try again to finish."
+msgstr "“%{name}”尚不能离线使用。请重试以完成。"
 
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex
 #, elixir-autogen, elixir-format

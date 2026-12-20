@@ -568,6 +568,7 @@ defmodule PhoenixKitWeb.Components.Core.Pagination do
         class="select select-sm select-bordered w-auto"
         phx-hook={@auto_fit && "PageSizeAutoFit"}
         data-auto={@auto_fit && to_string(@auto)}
+        data-per-page={@value}
         data-table-id={@auto_fit && @table_id}
         data-options={@auto_fit && Enum.join(@options, ",")}
         data-event={@auto_fit && @on_change}

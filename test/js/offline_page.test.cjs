@@ -141,6 +141,12 @@ const P1 = "0190bbbb-0000-7000-8000-000000000001";
 const P2 = "0190bbbb-0000-7000-8000-000000000002";
 const SUB = "0190aaaa-0000-7000-8000-000000000002";
 const P3 = "0190bbbb-0000-7000-8000-000000000003";
+const P4 = "0190bbbb-0000-7000-8000-000000000004";
+// The person the page is for, and another account on the same browser.
+const ME = "0190eeee-0000-7000-8000-0000000000aa";
+const OTHER = "0190eeee-0000-7000-8000-0000000000bb";
+// A drawing's offline key: the file's and the person's (MediaCanvasViewer.offline_key/2).
+const K = (uuid, who) => "file:" + uuid + "@" + (who || ME);
 
 // The subfolder's kept page: this browser as it renders there.
 function subPage() {
@@ -171,6 +177,7 @@ function driverPage(opts) {
   const winL = {}, docL = {};
   const saved = [];
   const fetches = [];
+  const opened = [];
   let dirty = opts.dirty || [];
   const connection = { s: "online", watch() { return this.s; }, state() { return this.s; } };
   const pops = [];
@@ -215,9 +222,10 @@ function driverPage(opts) {
     PhoenixKitInternals: { popstateFirst: (f) => pops.push(f) },
     PhoenixKitOffline: {
       connection,
+      person: () => (opts.person === undefined ? ME : opts.person),
       packs: {
         list: () => Promise.resolve([{ id: "media-folder:" + FOLDER, kind: "media_folder", complete: true }]),
-        items: () => Promise.resolve([
+        items: () => Promise.resolve(opts.items || [
           { kind: "meta", folders: [FOLDER, SUB], shapes_url: "/api/media/offline/files/:uuid/shapes" },
           { kind: "photo", uuid: P1, folder: FOLDER, view: "<div>1</div>" },
           { kind: "folder", uuid: SUB, view: "SUBPAGE" }
@@ -231,8 +239,16 @@ function driverPage(opts) {
     window, document, navigator: window.navigator, setTimeout, clearTimeout, Promise, URL, JSON, history, location,
     setInterval: () => 0, // the count is refreshed by the tests themselves
     CustomEvent: function (n, o) { this.type = n; this.detail = o && o.detail; this.cancelable = o && o.cancelable; this.defaultPrevented = false; this.preventDefault = () => { this.defaultPrevented = true; }; },
-    fetch: (url, init) => { fetches.push({ url, method: (init && init.method) || "GET" }); return Promise.resolve({ ok: true, json: () => Promise.resolve({ shapes: [], saved: true }) }); }
+    caches: opts.caches ? { open: (n) => { opened.push(n); return Promise.resolve({ keys: () => Promise.resolve([]) }); } } : undefined,
+    fetch: (url, init) => {
+      const f = { url, method: (init && init.method) || "GET", body: init && init.body ? JSON.parse(init.body) : null };
+      fetches.push(f);
+      const a = opts.answer ? opts.answer(f, fetches) : null;
+      if (a) return Promise.resolve({ ok: a.status < 400, status: a.status, json: () => Promise.resolve(a.body) });
+      return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ shapes: [], revision: "r0", saved: true }) });
+    }
   });
+  if (!opts.caches) delete ctx.caches;
   const start = admin.indexOf("window.PhoenixKitOfflinePage = (function() {");
   const end = admin.indexOf("})();", start) + 5;
   assert.ok(start !== -1, "no PhoenixKitOfflinePage");
@@ -256,7 +272,7 @@ function driverPage(opts) {
     return ev;
   };
   const tick = () => new Promise((r) => setTimeout(r, 20));
-  return { window, html, body, main, browser, words, sub, other, pops, opens, pushed, location, liveSocket, card1, card2, upload, connection, Etcher, saved, fetches, fire, emitWin, tick,
+  return { window, html, body, main, browser, words, sub, other, pops, opens, pushed, location, liveSocket, card1, card2, upload, connection, Etcher, saved, fetches, opened, fire, emitWin, tick,
     api: window.PhoenixKitOfflinePage, setDirty: (d) => { dirty = d; } };
 }
 
@@ -318,7 +334,7 @@ test("back online: the drawings are sent, once, and the mark goes", async () => 
   await p.tick();
   p.connection.s = "offline";
   p.emitWin("pk:connection", { state: "offline" });
-  p.setDirty(["file:" + P1]);
+  p.setDirty([K(P1)]);
   await p.tick();
   assert.equal(p.saved.length, 0, "nothing is sent while offline");
 
@@ -326,10 +342,11 @@ test("back online: the drawings are sent, once, and the mark goes", async () => 
   p.emitWin("pk:connection", { state: "online" });
   await p.tick(); await p.tick();
   assert.ok(!("data-pk-offline-page" in p.html.attrs));
-  assert.deepEqual(p.saved, ["file:" + P1]);
+  assert.deepEqual(p.saved, [K(P1)]);
   const put = p.fetches.filter((f) => f.method === "PUT");
   assert.equal(put.length, 1);
   assert.equal(put[0].url, "/api/media/offline/files/" + P1 + "/shapes");
+  assert.equal(put[0].body.revision, "r0", "the revision the read answered goes back with the list");
   assert.equal(p.body.querySelector("[data-pk-offline-toast]").textContent, "Sent");
 });
 
@@ -340,7 +357,7 @@ test("while the page is offline, Etcher's reload on the server's return is cance
   assert.equal(p.emitWin("etcher:server-back").prevented, false, "online, Etcher keeps its own way");
   p.connection.s = "offline";
   p.emitWin("pk:connection", { state: "offline" });
-  p.setDirty(["file:" + P1]);
+  p.setDirty([K(P1)]);
   assert.equal(p.emitWin("etcher:server-back").prevented, true);
   await p.tick();
   assert.equal(p.saved.length, 0, "sent once the page itself is back, not before");
@@ -455,7 +472,7 @@ test("the mark: nothing online, Offline with the count in the header, inside the
   assert.equal(mark(), null);
   assert.equal(slot.children.length, 0);
   // Offline, two pictures drawn on.
-  p.setDirty(["file:" + P1, "file:" + P2, "board:x"]);
+  p.setDirty([K(P1), K(P2), "board:x"]);
   p.connection.s = "offline";
   p.emitWin("pk:connection", { state: "offline" });
   await p.tick();
@@ -480,7 +497,7 @@ test("the mark: nothing online, Offline with the count in the header, inside the
 test("online with changes still waiting (a send that failed): the count alone", async () => {
   const p = driverPage();
   p.main.appendChild(el("span", { "data-pk-offline-status": "" }));
-  p.setDirty(["file:" + P1]);
+  p.setDirty([K(P1)]);
   p.Etcher.offline.sync = () => Promise.resolve({ failed: true });
   p.api.start();
   await p.tick(); await p.tick();
@@ -496,4 +513,118 @@ test("a folder this device does not keep, online: no mark", async () => {
   p.api.start();
   await p.tick();
   assert.equal(p.html.querySelector("[data-pk-offline-count]"), null);
+});
+
+// ── whose drawings ──────────────────────────────────────────────────────
+test("another account's drawings, and a key that names nobody, are neither sent nor counted", async () => {
+  const p = driverPage();
+  p.main.appendChild(el("span", { "data-pk-offline-status": "" }));
+  p.setDirty([K(P1), K(P2, OTHER), "file:" + P2]);
+  p.api.start();
+  await p.tick(); await p.tick();
+  assert.deepEqual(p.saved, [K(P1)], "only this person's");
+  assert.deepEqual(p.fetches.map((f) => f.url).filter((u) => u.includes(P2)), [], "nothing about P2 reached the server");
+  assert.equal(p.html.querySelector("[data-pk-offline-count]"), null, "nothing of theirs waits");
+});
+
+test("a page with no person sends nothing", async () => {
+  const p = driverPage({ person: null });
+  p.setDirty([K(P1)]);
+  p.api.start();
+  await p.tick(); await p.tick();
+  assert.deepEqual(p.saved, []);
+});
+
+test("burns are kept in the person's own cache", async () => {
+  const p = driverPage({ caches: true });
+  p.api.start();
+  await p.tick();
+  assert.ok(p.opened.length > 0);
+  assert.ok(p.opened.every((n) => n === "pk-offline-burns:" + ME), JSON.stringify(p.opened));
+});
+
+// ── a drawing changed meanwhile ─────────────────────────────────────────
+test("a write refused as stale (409): read again, merged again, sent with the new revision", async () => {
+  let reads = 0, writes = 0;
+  const p = driverPage({
+    answer: (f) => {
+      if (f.method === "GET") return { status: 200, body: { shapes: [], revision: "r" + ++reads } };
+      return ++writes === 1 ? { status: 409, body: { saved: false, error: "conflict" } } : { status: 200, body: { saved: true } };
+    }
+  });
+  p.setDirty([K(P1)]);
+  p.api.start();
+  await p.tick(); await p.tick(); await p.tick();
+  const puts = p.fetches.filter((f) => f.method === "PUT").map((f) => f.body.revision);
+  assert.deepEqual(puts, ["r1", "r2"]);
+  assert.equal(p.fetches.filter((f) => f.method === "GET").length, 2);
+  assert.equal(p.body.querySelector("[data-pk-offline-toast]").textContent, "Sent");
+});
+
+test("a drawing that keeps changing: tried three times, then kept on the device", async () => {
+  const p = driverPage({
+    answer: (f) => (f.method === "GET" ? { status: 200, body: { shapes: [], revision: "r" } } : { status: 409, body: { saved: false } })
+  });
+  p.words.setAttribute("data-t-send-failed", "Not sent");
+  p.setDirty([K(P1)]);
+  p.api.start();
+  await p.tick(); await p.tick(); await p.tick();
+  assert.equal(p.fetches.filter((f) => f.method === "PUT").length, 3);
+  assert.equal(p.body.querySelector("[data-pk-offline-toast]").textContent, "Not sent");
+});
+
+// ── the pages of a kept folder ──────────────────────────────────────────
+function folderPageTree(n, cards) {
+  return () => {
+    const root = el("div", { id: "mb" });
+    root.appendChild(el("span", { "data-pk-offline-provider": "media-folder", "data-pk-offline-folder": FOLDER, "data-pk-offline-ready": "true", "data-pk-offline-browser": "mb" }));
+    root.appendChild(el("div", { id: "mb-offline", "phx-update": "ignore" }));
+    cards.forEach((u) => root.appendChild(el("div", { "phx-click": "click_file", "phx-value-file-uuid": u, "data-on-page": String(n) })));
+    return root;
+  };
+}
+
+function pagedFolder() {
+  return driverPage({
+    trees: { PAGE1: folderPageTree(1, [P1, P2]), PAGE2: folderPageTree(2, [P4]) },
+    items: [
+      { kind: "meta", folders: [FOLDER], shapes_url: "/api/media/offline/files/:uuid/shapes" },
+      { kind: "photo", uuid: P1, folder: FOLDER, view: "<div>1</div>" },
+      { kind: "photo", uuid: P2, folder: FOLDER, view: "<div>2</div>" },
+      { kind: "photo", uuid: P4, folder: FOLDER, view: "<div>4</div>" },
+      { kind: "folder", uuid: FOLDER, page: 1, view: "PAGE1" },
+      { kind: "folder", uuid: FOLDER, page: 2, view: "PAGE2" }
+    ]
+  });
+}
+
+test("offline, the pagination bar shows the folder's other kept pages", async () => {
+  const p = pagedFolder();
+  const next = p.browser.appendChild(el("button", { "phx-click": "set_page", "phx-value-page": "2" }));
+  p.api.start();
+  await p.tick();
+  p.connection.s = "offline";
+  p.emitWin("pk:connection", { state: "offline" });
+  const ev = p.fire(next);
+  assert.ok(ev.stopped);
+  assert.ok(p.browser.querySelector('[phx-value-file-uuid="' + P4 + '"]'), "page two is on screen");
+  assert.match(p.pushed[0].url, /page=2/);
+  // A page that was not kept needs the connection.
+  const far = p.browser.appendChild(el("button", { "phx-click": "set_page", "phx-value-page": "9" }));
+  p.fire(far);
+  assert.equal(p.body.querySelector("[data-pk-offline-toast]").textContent, "Needs a connection");
+});
+
+test("offline, Next on the last picture of a page goes on to the next page's first", async () => {
+  const p = pagedFolder();
+  p.api.start();
+  await p.tick();
+  p.connection.s = "offline";
+  p.emitWin("pk:connection", { state: "offline" });
+  p.fire(p.card2); // the last card of page one on screen
+  await p.tick();
+  p.fire(p.body, { type: "keydown", key: "ArrowRight" });
+  await p.tick();
+  const overlay = p.body.querySelector("[data-pk-offline-viewer]");
+  assert.equal(overlay.firstElementChild.getAttribute("data-view"), "<div>4</div>");
 });

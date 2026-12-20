@@ -1,8 +1,10 @@
 # Offline foundation: what a module can use
 
-Core groundwork for working with no connection. All of it is opt-in, and
-nothing in core or any module uses it yet. Design, options and the review:
-`dev_docs/plans/2026-12-11-offline-foundation.md`.
+Core groundwork for working with no connection. All of it is opt-in (the
+switch below). Core's own user is Media: a folder downloaded for use with
+no connection ("Media folders available offline" and the sections after
+it), and Etcher's offline annotating in the media viewer. Design, options
+and the review: `dev_docs/plans/2026-12-11-offline-foundation.md`.
 
 ## The switch: Settings → General → Features → Offline mode
 
@@ -239,7 +241,23 @@ one in place. Do not register another worker at `/`.
   (the person's uuid, or `anon`; `Offline.stamp_identity/1` in the kit's
   pipeline). The worker takes the person from the last page the network
   answered and answers from kept copies only for them, and from none after
-  an `anon` page. A page's own message never names the person.
+  an `anon` page. A page's own message never names the person. Switching
+  accounts in one browser is not a logout, so this is what keeps one
+  account's copies from another.
+- **Etcher's copies.** Etcher's cache is one for the whole browser. Its
+  copy of a page is answered only when that copy's own `x-pk-user` (the
+  header of the answer Etcher stored) names the person signed in; a page
+  copy that names nobody (kept before 3.13.0, or a host page without the
+  header: plug `PhoenixKit.Offline.stamp_identity/1` into its pipeline) is
+  not answered. A file copy (a script, a tile) names nobody and is
+  answered while someone is signed in. When Etcher is asked to keep a page
+  (`etcher-offline:keep`) before the worker has seen any page (it was just
+  registered), core's part reads that page too, so the first reload with
+  no connection already knows whose copy it is.
+- **Waiting.** A navigation gets six seconds before a kept copy answers
+  it. With no kept copy the worker waits for the network as long as it
+  takes: a slow page is not an offline one. Other requests that nothing on
+  the device holds go to the network with no time limit.
 - **Keeping a page.** On a page with the `OfflineMarker`
   (`data-pk-offline-sw` names the worker),
   `PhoenixKitOffline.worker.keepPage(extraUrls)` registers the worker and has
@@ -250,8 +268,12 @@ one in place. Do not register another worker at `/`.
 - **Downloads (packs).** A cache named `pk-pack:<person>:<pack>` holding a
   file under `<origin>/__pk_file__/<uuid>/<variant>` (header `x-pk-v`: the
   file's version, the `v` of its URL) answers that file's URL whatever its
-  token, at once while the version matches. Write the cache from the page,
-  then call `PhoenixKitOffline.worker.packsChanged()`.
+  token, at once while the version matches. Another version goes to the
+  network first; the older copy answers only to show something when the
+  network fails, never a download (a request with `x-pk-download: 1`,
+  which the downloader sends), or it would be stored as the new version.
+  Write the cache from the page, then call
+  `PhoenixKitOffline.worker.packsChanged()`.
 - Requests the worker does not hold go on to Etcher's part unchanged. Offline,
   a navigation gets the page kept under that path (one per path, whatever
   the query: the page shows what the query names itself), and only for a
@@ -273,9 +295,17 @@ The page-side downloader for packs, for any page with the `OfflineMarker`:
   anything starts it checks the device's free space
   (`navigator.storage.estimate`: room for it plus 10% and 20 MB, or
   `reason: "no_space"`) and asks for persistent storage. Interrupted, the
-  next run fetches only what is still missing; a pack is `complete` once
-  every file is in.
+  next run fetches only what is still missing. A file is stored only in
+  the version the manifest names: an answer that says it is another
+  (`x-pk-v`) counts as failed. A pack is `complete` only after a run that
+  got every file and, with `opts.confirm` (a function resolving `true`),
+  once the page has said it can use the pack; otherwise `reason` is
+  `some_failed` or `not_ready` and the pack stays incomplete, a refresh of
+  a complete one included, until a later run finishes.
 - `list()`, `get(id)`, `remove(id)`, `cancel(id)`, `freeSpace()`.
+- `PhoenixKitOffline.person()`: the person the page was rendered for (its
+  marker), or null. What a page keeps, counts or sends for offline use is
+  that person's.
 - `handle(section, fn)`: who keeps a section. Core registers `etcher`
   (`[{key, shapes}]` → `Etcher.offline.seed/2`, which never writes over
   changes the device has not sent).
@@ -284,7 +314,8 @@ The page-side downloader for packs, for any page with the `OfflineMarker`:
 
 `PhoenixKit.Modules.Storage.OfflineFolders` builds a folder's manifest (the
 pictures the person may see there, with the sizes the grid and the viewer
-use, and each picture's drawing under the viewer's offline key `file:<uuid>`),
+use, and each picture's drawing under the viewer's offline key
+`file:<uuid>@<person>`, `MediaCanvasViewer.offline_key/2`),
 served at `GET <prefix>/api/media/offline/folders/:uuid[?subfolders=1]` and
 `…/:uuid/summary`. The manifest also names the folders it covers
 (`folders`), each picture with its folder (`photos`) and where drawings go
@@ -313,10 +344,15 @@ refused, here and on the server. The hook then:
 1. fetches each picture's viewer as the page renders it
    (`?folder=…&file=…&edit=1`; `edit=1` opens it on the drawing layer instead of the
    burned copy, which only the server can switch) and keeps the viewer
-   modal of each answer in the pack's `items`;
+   modal of each answer in the pack's `items`, and every page of each
+   folder (`?folder=…&page=…`, at the page size on screen: under Auto the
+   measured size, read from the page-size select's `data-per-page`). One
+   that does not come back stops the download ("not ready", nothing
+   stored);
 2. downloads the files;
 3. asks the worker to keep the page with the admin bundle and the Fresco,
-   Etcher and Tessera files, and loads those libraries into the page.
+   Etcher and Tessera files (the pack's `confirm`: complete only if the
+   worker kept all of it), and loads those libraries into the page.
 
 It also shows progress, badges the folders this device keeps ("Offline")
 and removes one. Needs the foundation switch; the setting
@@ -339,8 +375,11 @@ LiveView joins). The `MediaOffline` hook starts it on a connected page.
 - A click on a picture opens its kept viewer in an overlay outside the
   LiveView container. `Etcher.offline.mount(root, {annotate: true})` starts
   it with this device's shapes. Next/previous (the arrows, the arrow keys)
-  follow the order of the cards on the page; Escape, the close button and
-  the backdrop close it.
+  follow the folder's kept pages in turn, so the last picture of a page
+  steps on to the first of the next (the cards on screen when the picture
+  is on no kept page); Escape, the close button and the backdrop close it.
+- The pagination bar shows the folder's other kept pages in place; a page
+  that was not kept needs a connection.
 - Any other control that would ask the server says "This needs a
   connection" and does nothing. The account menu and the ⋮ menus still
   open.
@@ -355,9 +394,20 @@ joined), the mark goes and what was drawn is sent. Etcher's
 picture goes through `Etcher.offline.sync(key, {fetch, save})`:
 
 1. `GET <prefix>/api/media/offline/files/:file_uuid/shapes` reads the
-   server's shapes.
+   server's shapes and their `revision`.
 2. They are merged three ways with this device's, as the online load does.
-3. The result is written back with a `PUT` to the same path.
+3. The result is written back with a `PUT` to the same path, with that
+   `revision`. The list replaces the drawing, so the server
+   (`OfflineFolders.save_shapes/4`) writes it only if the drawing is still
+   at that revision (shapes, labels, comment counts), under a lock on the
+   picture; otherwise `409` and nothing is written, and the page reads and
+   merges again (three tries, then the changes stay on the device).
+
+Only the drawings of the person signed in are sent: the offline key names
+the person (`file:<uuid>@<person>`), and a key of another account on this
+browser, or one with no person (from 3.12 and before), is neither sent nor
+counted. It stays on the device until the next logout, whose question
+counts it.
 
 A picture still open in the overlay is sent when it is closed. The server
 writes the list as the viewer's `etcher:annotations-changed` does
@@ -427,8 +477,8 @@ from the largest size the device has, else the one on screen) and:
 
 - shows it at once in every picture of the page showing that file (cards,
   rows, kept folder pages);
-- keeps it in Cache Storage `pk-offline-burns`, so a reload with no
-  connection still shows it;
+- keeps it in Cache Storage `pk-offline-burns:<person>`, so a reload with
+  no connection still shows it (only to that person);
 - uploads it with `burnUpload` once the drawing itself has been sent, and
   puts the server's new URLs in place.
 

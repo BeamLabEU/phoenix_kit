@@ -49,9 +49,53 @@ through OAuth sign-in during deployment will need to start again.
   `enabled_for?/1`); `OfflineMarker` already does. Turning it off deletes nothing on
   devices: the outbox goes at the next logout, and a device keeps Etcher's offline
   worker until its site data is cleared.
+- **Media folders offline.** With offline mode on, "Go offline" in the account menu
+  downloads the open Media folder (and, if chosen, its subfolders) to the device: the
+  photos in the sizes the grid and the viewer use, every page of each folder, each
+  photo's viewer and its drawing. At most 300 photos and 1024 MB per folder by default
+  (Settings → Media, `storage_offline_max_files` / `storage_offline_max_mb`; the setting
+  `storage_offline_folders` turns the offer off). With no connection the page keeps
+  working: folders and their pages open in place, photos open in the viewer and can be
+  drawn on, and an "Offline" mark beside the account menu counts what waits to be sent.
+  Back online, each drawing is merged with what changed on the server meanwhile and sent
+  (`GET`/`PUT <prefix>/api/media/offline/files/:uuid/shapes`, with a revision: a drawing
+  that changed between the read and the write is refused with `409` and merged again,
+  never overwritten). A folder is marked ready only once every file, every page and the
+  page itself are on the device; an interrupted download or refresh stays "not ready"
+  and the next one finishes it. Only folders Media lists for the person can be
+  downloaded: a hidden library a module keeps to itself (`media_listing: :none`) cannot.
+  Core serves one service worker for this and Etcher's offline mode
+  (`PhoenixKit.Offline.worker_url/0`); it answers kept copies only for the account that
+  kept them, an Etcher copy included, and a drawing made offline is sent only by the
+  account that made it, so switching accounts in one browser shares nothing. A page
+  that loads slowly is waited for; the worker falls back to a kept copy only where one
+  exists. Guide: `dev_docs/guides/2026-12-11-offline-foundation.md` (for contributors).
+- **Logging out takes the device's offline copies with it.** A logout link first checks
+  what the device keeps: with changes not sent yet the kit's dialog asks "Log out and
+  delete unsent changes?" with the count, and Cancel keeps everything. Then the outbox,
+  every kit cache, the downloaded folders and Etcher's offline copies are deleted. A
+  logout that came another way is caught by the next page. Modules register what they
+  keep with `PhoenixKitOffline.source/2`; `PhoenixKitConfirm.ask/1` is the kit's confirm
+  dialog from code.
+- **Sign-in methods from modules.** A module can add buttons to the log-in and
+  registration pages with the optional `sign_in_methods/0` callback
+  (`PhoenixKit.SignInMethod`), shown after the built-in methods while the module is on.
+  The button links to the module's own controller, which must check that the module is
+  on, rate-limit, pass `return_to` to `log_in_user/4` and, when it creates accounts,
+  pass `first_owner:` and `site_wide: true` to `Auth.register_user/3`.
+- **The recorder's finish button can be named** (`send_label`, `send_icon`,
+  `sending_label` on `<.audio_recorder>`), for a page that attaches the clip rather than
+  sending it.
 
 ### Changed
 
+- **Etcher 0.33.0 or later is required** (it was 0.29.4) for Media offline. Run
+  `mix deps.update etcher` if your lock holds an older one.
+- **Geolocation uses HTTPS providers.** The lookup of a sign-in's address now tries
+  ipapi.co, then ipwho.is, both over HTTPS, instead of ip-api.com, whose free tier is
+  plain HTTP. Choose others with `config :phoenix_kit, :geolocation_providers,
+  [:ipwho_is, :ipapi_co]` (`:ip_api` stays available). A list with no known name reads
+  as the default, with a warning. The setting stays off by default.
 - **Settings and modules from the command line.** Use `PhoenixKit.CLI` in
   release scripts and RPC calls. The deprecated `PhoenixKit.Console` still
   delegates to it. The Mix task names stay the same.
@@ -104,6 +148,12 @@ through OAuth sign-in during deployment will need to start again.
 
 ### Fixed
 
+- **Files a site module referenced from its own tables are no longer trashed as
+  orphans.** The orphan check applied a module's `file_references/0` only to tables in
+  `public` named `phoenix_kit_*`. Two uploads of the same bytes at once no longer crash
+  the second, and `POST /api/upload` and avatar uploads handle a duplicate.
+- **A hidden admin page lights its parent tab** in the sidebar (`parent:`), and only one.
+- **The user dashboard's stylesheet** loads under a URL prefix (it answered 404).
 - **Console sharing stays suspended** after a fork or quarantine, including
   across failed check-ins, local pauses and live connections on other nodes.
   Sharing resumes after the console acknowledges a check-in. An old settings

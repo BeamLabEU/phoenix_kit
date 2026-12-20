@@ -30,6 +30,7 @@ defmodule PhoenixKit.Modules.Storage.OfflineFolders do
 
   import Ecto.Query, warn: false
 
+  alias PhoenixKit.Annotations
   alias PhoenixKit.Modules.Storage
   alias PhoenixKit.Modules.Storage.{AnnotationThumbnail, FileInstance, Libraries, URLSigner}
   alias PhoenixKit.Settings
@@ -144,7 +145,7 @@ defmodule PhoenixKit.Modules.Storage.OfflineFolders do
          "folders" => pack_folders(folder, library, viewer, subfolders?),
          "photos" => Enum.map(files, &%{"uuid" => &1.uuid, "folder" => &1.folder_uuid}),
          "shapes_url" => Routes.path("/api/media/offline/files/:uuid/shapes"),
-         "etcher" => drawings(files)
+         "etcher" => drawings(files, Scope.user_uuid(scope))
        }}
     end
   end
@@ -197,12 +198,17 @@ defmodule PhoenixKit.Modules.Storage.OfflineFolders do
   defp open_folder(_scope, _folder_uuid), do: {:error, :not_found}
 
   # Media's own rule: a user library is its members' (and an Owner's or
-  # Admin's); every other library shown in Media takes the `media` permission.
+  # Admin's); every other library takes the `media` permission and must be one
+  # Media lists for this person (`Libraries.listed_for?/2`: a hidden library a
+  # module keeps to itself, `media_listing: :none`, is nobody's, and `:admins`
+  # only an Owner's or Admin's).
   defp may_open_library?(scope, %{kind: "user"} = library),
     do: Libraries.can_read_library?(scope, library)
 
   defp may_open_library?(scope, library),
-    do: is_nil(library.trashed_at) and Scope.has_module_access?(scope, "media")
+    do:
+      is_nil(library.trashed_at) and Scope.has_module_access?(scope, "media") and
+        Libraries.listed_for?(scope, library)
 
   defp viewer_uuid(_scope, %{kind: "user"}), do: nil
   defp viewer_uuid(scope, library), do: Libraries.media_viewer_uuid(scope, library)
@@ -336,25 +342,81 @@ defmodule PhoenixKit.Modules.Storage.OfflineFolders do
 
   @doc """
   A picture's shapes as a page that worked offline sends them back: read
-  (`shapes/2`) and written (`save_shapes/3`) for someone who may draw on it
+  (`shapes/2`) and written (`save_shapes/4`) for someone who may draw on it
   where Media shows it (the viewer's rule: `MediaCanvasViewer.annotation_row_writable?/2`).
+
+  `shapes/2` answers `%{"shapes" => list, "revision" => revision}`. The page
+  merges its own changes into that list and sends the result back with the
+  same `revision`. The list it sends replaces the picture's drawing (a shape
+  missing from it is deleted), so a list merged against shapes that have
+  changed since must not be written: `save_shapes/4` compares the revision
+  with the drawing as it is now, under a lock on the picture, and answers
+  `{:error, :conflict}` when something was drawn, changed, deleted or
+  commented on meanwhile. The page then reads again and merges again.
   """
-  @spec shapes(Scope.t() | nil, String.t()) :: {:ok, list()} | {:error, :not_found}
+  @spec shapes(Scope.t() | nil, String.t()) :: {:ok, map()} | {:error, :not_found}
   def shapes(scope, file_uuid) do
     with {:ok, file} <- writable_file(scope, file_uuid) do
-      {:ok, MediaCanvasViewer.offline_shapes(file.uuid)}
+      rows = Annotations.list_for_file_with_previews(file.uuid)
+
+      {:ok,
+       %{"shapes" => MediaCanvasViewer.offline_shapes_from(rows), "revision" => revision(rows)}}
     end
   end
 
-  @doc "See `shapes/2`. `:ok`, `{:error, :partial}` or `{:error, :not_found}`."
-  @spec save_shapes(Scope.t() | nil, String.t(), list()) :: :ok | {:error, term()}
-  def save_shapes(scope, file_uuid, list) when is_list(list) do
+  @doc """
+  See `shapes/2`. `:ok`, `{:error, :conflict}` (the drawing is no longer at
+  `revision`; nothing was written), `{:error, :partial}` (a shape could not be
+  written; nothing was) or `{:error, :not_found}`.
+  """
+  @spec save_shapes(Scope.t() | nil, String.t(), term(), term()) :: :ok | {:error, term()}
+  def save_shapes(scope, file_uuid, list, revision) when is_list(list) do
     with {:ok, file} <- writable_file(scope, file_uuid) do
-      MediaCanvasViewer.save_shapes(file.uuid, list, scope.user)
+      repo = PhoenixKit.Config.get_repo()
+
+      fn ->
+        # Every offline save of this picture waits here for the one before;
+        # the revision is then read inside the same transaction as the write.
+        repo.query!("SELECT pg_advisory_xact_lock(hashtext($1))", [
+          "pk_offline_shapes:" <> file.uuid
+        ])
+
+        current = file.uuid |> Annotations.list_for_file_with_previews() |> revision()
+
+        cond do
+          not is_binary(revision) or revision != current -> repo.rollback(:conflict)
+          MediaCanvasViewer.save_shapes(file.uuid, list, scope.user) == :ok -> :ok
+          true -> repo.rollback(:partial)
+        end
+      end
+      |> repo.transaction()
+      |> case do
+        {:ok, :ok} -> :ok
+        {:error, reason} -> {:error, reason}
+      end
     end
   end
 
-  def save_shapes(_scope, _file_uuid, _list), do: {:error, :not_found}
+  def save_shapes(_scope, _file_uuid, _list, _revision), do: {:error, :not_found}
+
+  @doc false
+  # What `save_shapes/4` compares: every shape of the picture as stored (its
+  # drawing, label and when it last changed) and the size of its discussion
+  # (`comment_count`, which Etcher's merge reads to keep a shape with
+  # comments), in uuid order. Opaque to the page, which only sends it back.
+  @spec revision([map()]) :: String.t()
+  def revision(rows) when is_list(rows) do
+    rows
+    |> Enum.map(fn %{annotation: a} = row ->
+      {to_string(a.uuid), a.kind, a.geometry, a.style, a.metadata, a.title, a.updated_at,
+       Map.get(row, :comment_count, 0), Map.get(row, :master_comment_uuid)}
+    end)
+    |> Enum.sort()
+    |> :erlang.term_to_binary([:deterministic])
+    |> then(&:crypto.hash(:sha256, &1))
+    |> Base.url_encode64(padding: false)
+    |> binary_part(0, 22)
+  end
 
   defp writable_file(%Scope{} = scope, file_uuid) when is_binary(file_uuid) do
     with true <- enabled_for?(scope),
@@ -378,12 +440,18 @@ defmodule PhoenixKit.Modules.Storage.OfflineFolders do
   defp writable_file(_scope, _file_uuid), do: {:error, :not_found}
 
   # The Etcher shapes of each picture, as the viewer hands them to Etcher, under
-  # the viewer's offline key (`MediaCanvasViewer.offline_key/2`).
-  defp drawings(files) do
+  # the viewer's offline key for this person (`MediaCanvasViewer.offline_key/2`).
+  defp drawings(files, user_uuid) do
     files
     |> Enum.map(fn file ->
       shapes = MediaCanvasViewer.offline_shapes(file.uuid)
-      if shapes == [], do: nil, else: %{"key" => "file:" <> file.uuid, "shapes" => shapes}
+
+      if shapes == [],
+        do: nil,
+        else: %{
+          "key" => MediaCanvasViewer.offline_key_for(file.uuid, user_uuid),
+          "shapes" => shapes
+        }
     end)
     |> Enum.reject(&is_nil/1)
   rescue

@@ -7,7 +7,7 @@ defmodule PhoenixKit.Integration.Storage.OfflineFoldersTest do
 
   alias PhoenixKit.Modules.Storage
   alias PhoenixKit.Modules.Storage.File, as: StorageFile
-  alias PhoenixKit.Modules.Storage.{FileInstance, OfflineFolders}
+  alias PhoenixKit.Modules.Storage.{FileInstance, Libraries, OfflineFolders}
   alias PhoenixKit.Settings
   alias PhoenixKit.Test.Repo
   alias PhoenixKit.Users.{Auth, Permissions, Roles}
@@ -78,6 +78,7 @@ defmodule PhoenixKit.Integration.Storage.OfflineFoldersTest do
         size: 1024,
         status: "active",
         folder_uuid: folder.uuid,
+        library_uuid: folder.library_uuid,
         user_uuid: owner.uuid
       })
 
@@ -216,9 +217,22 @@ defmodule PhoenixKit.Integration.Storage.OfflineFoldersTest do
       assert m["shapes_url"] == Routes.path("/api/media/offline/files/:uuid/shapes")
       refute Map.has_key?(m, "items")
     end
+
+    test "each drawing under the viewer's offline key of the person downloading" do
+      admin = user!("Admin")
+      folder = folder!(%{name: "Seeded"})
+      a = picture!(folder, admin)
+      {_, rev} = read!(scope(admin), a.uuid)
+      assert :ok = OfflineFolders.save_shapes(scope(admin), a.uuid, [rect()], rev)
+
+      assert {:ok, %{"etcher" => [%{"key" => key, "shapes" => [_]}]}} =
+               OfflineFolders.manifest(scope(admin), folder.uuid)
+
+      assert key == "file:" <> a.uuid <> "@" <> admin.uuid
+    end
   end
 
-  describe "shapes/2 and save_shapes/3" do
+  describe "shapes/2 and save_shapes/4" do
     defp rect(uuid \\ nil) do
       %{
         "uuid" => uuid || UUIDv7.generate(),
@@ -228,26 +242,111 @@ defmodule PhoenixKit.Integration.Storage.OfflineFoldersTest do
       }
     end
 
+    # The page's sync: read the drawing and its revision, write a list back
+    # with that revision.
+    defp read!(scope, uuid) do
+      assert {:ok, %{"shapes" => shapes, "revision" => rev}} = OfflineFolders.shapes(scope, uuid)
+      assert is_binary(rev)
+      {shapes, rev}
+    end
+
+    defp save(scope, uuid, list) do
+      {_shapes, rev} = read!(scope, uuid)
+      OfflineFolders.save_shapes(scope, uuid, list, rev)
+    end
+
     test "saved as the viewer saves, read back, removed" do
       admin = user!("Admin")
       folder = folder!(%{name: "Draw"})
       a = picture!(folder, admin)
       r = rect()
 
-      assert {:ok, []} = OfflineFolders.shapes(scope(admin), a.uuid)
-      assert :ok = OfflineFolders.save_shapes(scope(admin), a.uuid, [r])
+      assert {[], _} = read!(scope(admin), a.uuid)
+      assert :ok = save(scope(admin), a.uuid, [r])
 
-      assert {:ok, [%{"uuid" => uuid, "kind" => "rectangle"}]} =
-               OfflineFolders.shapes(scope(admin), a.uuid)
-
+      assert {[%{"uuid" => uuid, "kind" => "rectangle"}], _} = read!(scope(admin), a.uuid)
       assert uuid == r["uuid"]
 
       moved = put_in(r, ["geometry", "x"], 99)
-      assert :ok = OfflineFolders.save_shapes(scope(admin), a.uuid, [moved])
-      assert {:ok, [%{"geometry" => %{"x" => 99}}]} = OfflineFolders.shapes(scope(admin), a.uuid)
+      assert :ok = save(scope(admin), a.uuid, [moved])
+      assert {[%{"geometry" => %{"x" => 99}}], _} = read!(scope(admin), a.uuid)
 
-      assert :ok = OfflineFolders.save_shapes(scope(admin), a.uuid, [])
-      assert {:ok, []} = OfflineFolders.shapes(scope(admin), a.uuid)
+      assert :ok = save(scope(admin), a.uuid, [])
+      assert {[], _} = read!(scope(admin), a.uuid)
+    end
+
+    test "two devices read the same drawing: the second write is refused, then merged" do
+      admin = user!("Admin")
+      folder = folder!(%{name: "Two devices"})
+      a = picture!(folder, admin)
+      {[], rev} = read!(scope(admin), a.uuid)
+      first = rect()
+      second = rect()
+
+      # Both read the empty drawing; each adds its own rectangle.
+      assert :ok = OfflineFolders.save_shapes(scope(admin), a.uuid, [first], rev)
+      assert {:error, :conflict} = OfflineFolders.save_shapes(scope(admin), a.uuid, [second], rev)
+      assert {[%{"uuid" => only}], rev2} = read!(scope(admin), a.uuid)
+      assert only == first["uuid"], "the refused write deleted nothing"
+
+      # The second device reads again and merges: both stay.
+      assert :ok = OfflineFolders.save_shapes(scope(admin), a.uuid, [first, second], rev2)
+      assert {both, _} = read!(scope(admin), a.uuid)
+      assert Enum.sort(Enum.map(both, & &1["uuid"])) == Enum.sort([first["uuid"], second["uuid"]])
+    end
+
+    test "a shape edited or deleted meanwhile refuses a write merged before it" do
+      admin = user!("Admin")
+      folder = folder!(%{name: "Edited"})
+      a = picture!(folder, admin)
+      r = rect()
+      assert :ok = save(scope(admin), a.uuid, [r])
+      {_, stale} = read!(scope(admin), a.uuid)
+
+      # Another device moves it.
+      assert :ok = save(scope(admin), a.uuid, [put_in(r, ["geometry", "x"], 77)])
+
+      assert {:error, :conflict} =
+               OfflineFolders.save_shapes(scope(admin), a.uuid, [r, rect()], stale)
+
+      assert {[%{"geometry" => %{"x" => 77}}], now} = read!(scope(admin), a.uuid)
+
+      # …and deletes it.
+      assert :ok = OfflineFolders.save_shapes(scope(admin), a.uuid, [], now)
+      assert {:error, :conflict} = OfflineFolders.save_shapes(scope(admin), a.uuid, [r], now)
+      assert {[], _} = read!(scope(admin), a.uuid)
+    end
+
+    test "no revision, or a made-up one, writes nothing" do
+      admin = user!("Admin")
+      folder = folder!(%{name: "Forged"})
+      a = picture!(folder, admin)
+
+      assert {:error, :conflict} = OfflineFolders.save_shapes(scope(admin), a.uuid, [rect()], nil)
+      assert {:error, :conflict} = OfflineFolders.save_shapes(scope(admin), a.uuid, [rect()], "x")
+      assert {:error, :conflict} = OfflineFolders.save_shapes(scope(admin), a.uuid, [rect()], 1)
+      assert {[], _} = read!(scope(admin), a.uuid)
+    end
+
+    test "the revision moves with a new comment thread, not only with the shapes" do
+      # Comments are a sibling package; the revision reads the count the
+      # preview loader gives each shape, which Etcher's merge protects.
+      a = %PhoenixKit.Annotations.Annotation{
+        uuid: UUIDv7.generate(),
+        kind: "rectangle",
+        geometry: %{"x" => 1},
+        updated_at: ~U[2026-12-20 10:00:00Z]
+      }
+
+      quiet = [%{annotation: a, first_comment: nil, comment_count: 0, master_comment_uuid: nil}]
+      talked = [%{annotation: a, first_comment: %{}, comment_count: 1, master_comment_uuid: "m"}]
+      assert OfflineFolders.revision(quiet) == OfflineFolders.revision(quiet)
+      refute OfflineFolders.revision(quiet) == OfflineFolders.revision(talked)
+      # Order of the rows does not matter; their content does.
+      b = %{a | uuid: UUIDv7.generate()}
+      row_b = %{annotation: b, first_comment: nil, comment_count: 0, master_comment_uuid: nil}
+      assert OfflineFolders.revision(quiet ++ [row_b]) == OfflineFolders.revision([row_b | quiet])
+      refute OfflineFolders.revision(quiet) == OfflineFolders.revision([row_b])
     end
 
     test "only where the person may draw" do
@@ -257,25 +356,77 @@ defmodule PhoenixKit.Integration.Storage.OfflineFoldersTest do
       folder = folder!(%{name: "Rules"})
       theirs = picture!(folder, admin)
       mine = picture!(folder, viewer)
+      {_, rev} = read!(scope(admin), theirs.uuid)
 
       assert {:error, :not_found} =
-               OfflineFolders.save_shapes(scope(plain), theirs.uuid, [rect()])
+               OfflineFolders.save_shapes(scope(plain), theirs.uuid, [rect()], rev)
 
-      assert {:error, :not_found} = OfflineFolders.save_shapes(nil, theirs.uuid, [rect()])
+      assert {:error, :not_found} = OfflineFolders.save_shapes(nil, theirs.uuid, [rect()], rev)
 
       assert {:error, :not_found} =
-               OfflineFolders.save_shapes(scope(viewer), theirs.uuid, [rect()])
+               OfflineFolders.save_shapes(scope(viewer), theirs.uuid, [rect()], rev)
 
       assert {:error, :not_found} = OfflineFolders.shapes(scope(viewer), theirs.uuid)
-      assert {:error, :not_found} = OfflineFolders.save_shapes(scope(admin), "nope", [rect()])
-      assert {:error, :not_found} = OfflineFolders.save_shapes(scope(admin), theirs.uuid, "x")
-      assert :ok = OfflineFolders.save_shapes(scope(viewer), mine.uuid, [rect()])
-      assert {:ok, []} = OfflineFolders.shapes(scope(admin), theirs.uuid)
+
+      assert {:error, :not_found} =
+               OfflineFolders.save_shapes(scope(admin), "nope", [rect()], rev)
+
+      assert {:error, :not_found} =
+               OfflineFolders.save_shapes(scope(admin), theirs.uuid, "x", rev)
+
+      assert :ok = save(scope(viewer), mine.uuid, [rect()])
+      assert {[], _} = read!(scope(admin), theirs.uuid)
 
       Application.put_env(:phoenix_kit, :offline, enabled: false)
 
       assert {:error, :not_found} =
-               OfflineFolders.save_shapes(scope(admin), theirs.uuid, [rect()])
+               OfflineFolders.save_shapes(scope(admin), theirs.uuid, [rect()], rev)
+    end
+  end
+
+  describe "a hidden library a module keeps (media_listing)" do
+    defp hidden_folder!(listing) do
+      n = System.unique_integer([:positive])
+
+      {:ok, library} =
+        Libraries.create_system_library(%{name: "Hidden #{n}", slug: "hidden-#{n}"},
+          hidden: true,
+          media_listing: listing
+        )
+
+      folder!(%{name: "In hidden #{n}", library_uuid: library.uuid})
+    end
+
+    test "offered offline only to those Media lists it for" do
+      admin = user!("Admin")
+      holder = user!(role!(~w(media)))
+
+      for {listing, admin?, holder?} <- [
+            {:none, false, false},
+            {:admins, true, false},
+            {:uploaders, true, true},
+            {:own_only, true, true}
+          ] do
+        folder = hidden_folder!(listing)
+        a = picture!(folder, admin)
+        h = picture!(folder, holder)
+
+        for {who, may?, own} <- [{admin, admin?, a}, {holder, holder?, h}] do
+          label = "#{listing} for #{if who == admin, do: "Admin", else: "a media holder"}"
+          s = scope(who)
+
+          if may? do
+            assert {:ok, _} = OfflineFolders.summary(s, folder.uuid), label
+            assert {:ok, _} = OfflineFolders.manifest(s, folder.uuid), label
+            assert {:ok, _} = OfflineFolders.shapes(s, own.uuid), label
+          else
+            assert {:error, :not_found} = OfflineFolders.summary(s, folder.uuid), label
+            assert {:error, :not_found} = OfflineFolders.manifest(s, folder.uuid), label
+            assert {:error, :not_found} = OfflineFolders.shapes(s, own.uuid), label
+            assert {:error, :not_found} = OfflineFolders.save_shapes(s, own.uuid, [], "r"), label
+          end
+        end
+      end
     end
   end
 
@@ -313,7 +464,7 @@ defmodule PhoenixKit.Integration.Storage.OfflineFoldersTest do
       path = Routes.path("/api/media/offline/files/#{a.uuid}/shapes")
       signed_in = log_in_user(conn, admin)
 
-      assert %{"shapes" => []} = signed_in |> get(path) |> json_response(200)
+      assert %{"shapes" => [], "revision" => rev} = signed_in |> get(path) |> json_response(200)
 
       shape = %{
         "uuid" => UUIDv7.generate(),
@@ -321,14 +472,22 @@ defmodule PhoenixKit.Integration.Storage.OfflineFoldersTest do
         "geometry" => %{"x" => 1, "y" => 2, "w" => 3, "h" => 4}
       }
 
-      res = signed_in |> put(path, %{"shapes" => [shape]})
+      res = signed_in |> put(path, %{"shapes" => [shape], "revision" => rev})
       assert %{"saved" => true} = json_response(res, 200)
       assert get_resp_header(res, "cache-control") == ["private, no-store"]
       assert %{"shapes" => [%{"uuid" => uuid}]} = signed_in |> get(path) |> json_response(200)
       assert uuid == shape["uuid"]
 
+      # The same revision again: the drawing has moved on, nothing is written.
+      res = signed_in |> put(path, %{"shapes" => [], "revision" => rev})
+      assert %{"saved" => false, "error" => "conflict"} = json_response(res, 409)
+      assert %{"shapes" => [_]} = signed_in |> get(path) |> json_response(200)
+
       assert %{"error" => "not_found"} =
-               conn |> log_in_user(user!()) |> put(path, %{"shapes" => []}) |> json_response(404)
+               conn
+               |> log_in_user(user!())
+               |> put(path, %{"shapes" => [], "revision" => rev})
+               |> json_response(404)
 
       assert conn |> put(path, %{"shapes" => []}) |> json_response(401)
     end

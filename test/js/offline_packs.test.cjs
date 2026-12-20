@@ -56,26 +56,28 @@ function page(opts) {
   opts = opts || {};
   const p = createDom();
   const caches = opts.caches || cacheStorage();
-  const fetched = [];
+  const fetched = [], headers = [];
   let active = 0, peak = 0;
   const win = Object.assign(p.window, {
     document: p.document, setTimeout, clearTimeout, URL, Response, localStorage: storage,
     location: { href: ORIGIN + "/phoenix_kit/admin/media", origin: ORIGIN },
     navigator: { storage: opts.free === undefined ? undefined : { estimate: async () => ({ quota: opts.free, usage: 0 }), persist: async () => true } },
     caches,
-    fetch: async (url) => {
+    fetch: async (url, init) => {
       fetched.push(url);
+      headers.push((init && init.headers) || {});
       active++; peak = Math.max(peak, active);
       await new Promise((r) => setTimeout(r, 2));
       active--;
       if (opts.fail && opts.fail(url)) return new Response("no", { status: opts.status || 500 });
+      if (opts.answer) { const a = opts.answer(url); if (a) return a; }
       return new Response("bytes:" + url, { status: 200, headers: { "content-type": "image/jpeg" } });
     },
   });
   p.document.readyState = "complete";
   if (opts.marker !== false) p.body.appendChild(p.el("div", { "data-pk-offline": "", "data-pk-offline-user": "u1" }));
   const api = offline.create(win, { backend: null });
-  return { api, caches, fetched, peak: () => peak };
+  return { api, caches, fetched, headers, peak: () => peak };
 }
 
 const F = (uuid, variant, v, bytes) => ({ uuid, variant, v, bytes: bytes || 10, url: `/phoenix_kit/file/${uuid}/${variant}/tok?v=${v}` });
@@ -193,4 +195,63 @@ test("only this person's packs are listed", async () => {
   const w = page({ caches });
   await w.api.packs.download(manifest([F(U + "1", "small", "a")]), { pauseMs: 0 });
   assert.deepEqual((await w.api.packs.list()).map((p) => p.id), ["media-folder:x"]);
+});
+
+// ── a download takes the version it names, and is complete only when usable ──
+
+test("a download says it is one (the worker then never answers it with an older copy)", async () => {
+  const w = page();
+  await w.api.packs.download(manifest([F(U + "1", "small", "a")]), { pauseMs: 0 });
+  assert.deepEqual(w.headers.map((h) => h["x-pk-download"]), ["1"]);
+});
+
+test("a refresh answered with the older copy (an older worker, offline): not stored as the new version", async () => {
+  const caches = cacheStorage();
+  let offline = false;
+  // What a worker from before the rule does offline: the pack's copy, with its own version.
+  const w = page({ caches, answer: (url) => offline ? new Response("bytes:A", { headers: { "x-pk-v": "A" } }) : null });
+  assert.equal((await w.api.packs.download(manifest([F(U + "1", "small", "A")]), { pauseMs: 0 })).ok, true);
+  offline = true;
+  const r = await w.api.packs.download(manifest([F(U + "1", "small", "B")]), { pauseMs: 0 });
+  assert.equal(r.ok, false);
+  assert.equal(r.reason, "some_failed");
+  const hit = await caches.all.get("pk-pack:u1:media-folder:x").match(ORIGIN + "/__pk_file__/" + U + "1/small");
+  assert.equal(hit.headers.get("x-pk-v"), "A", "still labelled as what it is");
+  const [meta] = await w.api.packs.list();
+  assert.equal(meta.complete, false, "the refresh is still to do");
+  // Back online: the next run fetches B.
+  offline = false;
+  w.fetched.length = 0;
+  const again = await w.api.packs.download(manifest([F(U + "1", "small", "B")]), { pauseMs: 0 });
+  assert.equal(again.ok, true);
+  assert.equal(again.fetched, 1);
+});
+
+test("confirm: a pack is complete only once the page says it can use it", async () => {
+  const w = page();
+  const m = manifest([F(U + "1", "small", "a")]);
+  const r = await w.api.packs.download(m, { pauseMs: 0, confirm: () => Promise.resolve(false) });
+  assert.deepEqual([r.ok, r.reason], [false, "not_ready"]);
+  assert.equal((await w.api.packs.list())[0].complete, false);
+  const thrown = await w.api.packs.download(m, { pauseMs: 0, confirm: () => { throw new Error("no worker"); } });
+  assert.deepEqual([thrown.ok, thrown.reason], [false, "not_ready"]);
+  w.fetched.length = 0;
+  const ok = await w.api.packs.download(m, { pauseMs: 0, confirm: () => Promise.resolve(true) });
+  assert.equal(ok.ok, true);
+  assert.equal(ok.fetched, 0, "the files were already in");
+  assert.equal((await w.api.packs.list())[0].complete, true);
+});
+
+test("confirm is not asked when a file failed", async () => {
+  const w = page({ fail: (u) => u.includes(U + "2") });
+  let asked = 0;
+  const r = await w.api.packs.download(manifest([F(U + "1", "small", "a"), F(U + "2", "small", "a")]),
+    { pauseMs: 0, confirm: () => { asked++; return true; } });
+  assert.equal(r.reason, "some_failed");
+  assert.equal(asked, 0);
+});
+
+test("person(): the marker's, never the anonymous partition", () => {
+  assert.equal(page().api.person(), "u1");
+  assert.equal(page({ marker: false }).api.person(), null);
 });

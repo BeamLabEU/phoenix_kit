@@ -31379,8 +31379,13 @@ msgstr "« %{name} » est disponible hors ligne sur cet appareil."
 
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex
 #, elixir-autogen, elixir-format
-msgid "“%{name}” is offline, but %{count} files could not be downloaded. Try again to finish."
-msgstr "« %{name} » est hors ligne, mais %{count} fichiers n'ont pas pu être téléchargés. Réessayez pour terminer."
+msgid "“%{name}” is not ready offline yet: %{count} files could not be downloaded. Try again to finish."
+msgstr "« %{name} » n'est pas encore disponible hors ligne : %{count} fichiers n'ont pas pu être téléchargés. Réessayez pour terminer."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "“%{name}” is not ready offline yet. Try again to finish."
+msgstr "« %{name} » n'est pas encore disponible hors ligne. Réessayez pour terminer."
 
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex
 #, elixir-autogen, elixir-format

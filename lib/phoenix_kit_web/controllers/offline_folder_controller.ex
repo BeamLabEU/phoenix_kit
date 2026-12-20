@@ -7,8 +7,11 @@ defmodule PhoenixKitWeb.OfflineFolderController do
       limits — what the "Make available offline" dialog shows.
     * `GET /api/media/offline/folders/:uuid?subfolders=1`: the download.
     * `GET` / `PUT /api/media/offline/files/:file_uuid/shapes`: a picture's
-      drawing, read to merge with and written back (`{"shapes": [...]}`), by
-      the offline field view once the connection is back.
+      drawing, read to merge with (`{"shapes": [...], "revision": "…"}`) and
+      written back with that revision (`{"shapes": [...], "revision": "…"}`),
+      by the offline field view once the connection is back. A revision the
+      drawing is no longer at is `409` with `error` `conflict` and nothing
+      written: read again and merge again (`OfflineFolders.save_shapes/4`).
 
   For the signed-in person only, by Media's own rule for the folder; a folder
   they may not open is a 404, the same as one that does not exist. Over the
@@ -41,10 +44,7 @@ defmodule PhoenixKitWeb.OfflineFolderController do
   def shapes(conn, %{"file_uuid" => uuid}) do
     case scope(conn) do
       {:ok, scope} ->
-        case OfflineFolders.shapes(scope, uuid) do
-          {:ok, list} -> answer(conn, {:ok, %{"shapes" => list}})
-          error -> answer(conn, error)
-        end
+        answer(conn, OfflineFolders.shapes(scope, uuid))
 
       error ->
         answer(conn, error)
@@ -54,9 +54,12 @@ defmodule PhoenixKitWeb.OfflineFolderController do
   def save_shapes(conn, %{"file_uuid" => uuid} = params) do
     case scope(conn) do
       {:ok, scope} ->
-        case OfflineFolders.save_shapes(scope, uuid, params["shapes"]) do
+        case OfflineFolders.save_shapes(scope, uuid, params["shapes"], params["revision"]) do
           :ok ->
             answer(conn, {:ok, %{"saved" => true}})
+
+          {:error, :conflict} ->
+            conn |> no_store() |> put_status(409) |> json(%{saved: false, error: "conflict"})
 
           {:error, :partial} ->
             conn |> no_store() |> put_status(500) |> json(%{saved: false})

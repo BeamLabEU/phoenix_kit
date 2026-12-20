@@ -26,11 +26,21 @@
 //              x-pk-v: the file's version). A file URL
 //              (…/file/<uuid>/<variant>/<token>?v=…) is answered from there
 //              whatever its token (a private file's token expires): at once
-//              when the version matches, else the network first. Pages post
+//              when the version matches, else the network first, and the
+//              older copy only to show when the network fails. A download
+//              (request header x-pk-download) never gets an older copy: it
+//              would be stored as the new version. Pages post
 //              {type: "pk-offline:packs-changed"} after writing one.
 //   etcher     a kit navigation that the network cannot answer and no shell
 //              holds falls back to Etcher's kept copy of it (its cache, marked
-//              the way Etcher's worker marks it), while someone is signed in.
+//              the way Etcher's worker marks it), only when that copy's own
+//              x-pk-user (the server's answer Etcher stored) names the person
+//              signed in: Etcher's cache is one for the whole browser. When
+//              Etcher is asked to keep a page before this worker has seen
+//              any page, this part reads the page too, to learn the person.
+//   waiting    a navigation gets NETWORK_WAIT_MS before a kept copy answers
+//              it; with no kept copy it waits for the network as long as the
+//              network takes (a slow page is not an offline one).
 //
 // Every cache this worker writes is named "pk-…": the logout wipes them all.
 (function () {
@@ -47,6 +57,7 @@
   var USER_RE = /^[A-Za-z0-9-]{1,64}$/;
 
   var user;            // undefined: not read yet; null: nobody; else the uuid
+  var learned = false; // whether any network answer ever named the person (else null means "not known yet")
   var userLoad = null;
   var index = null;    // { files: Set(key), shell: Set(url) } for the current person
   var indexLoad = null;
@@ -62,13 +73,21 @@
     if (userLoad) return userLoad;
     userLoad = caches.open(STATE_CACHE).then(function (c) { return c.match(STATE_KEY); })
       .then(function (res) { return res ? res.json() : {}; })
-      .then(function (st) { if (user === undefined) user = st && USER_RE.test(st.user || "") ? st.user : null; return user; },
+      .then(function (st) {
+        if (user === undefined) {
+          learned = !!st && Object.prototype.hasOwnProperty.call(st, "user");
+          user = st && USER_RE.test(st.user || "") ? st.user : null;
+        }
+        return user;
+      },
         function () { if (user === undefined) user = null; return user; });
     return userLoad;
   }
 
   function setUser(u) {
-    if (u === user) return Promise.resolve();
+    var first = !learned;
+    learned = true;
+    if (u === user && !first) return Promise.resolve();
     user = u;
     index = null; indexLoad = null;
     return caches.open(STATE_CACHE).then(function (c) {
@@ -143,10 +162,20 @@
     });
   }
 
-  function fromEtcher(url) {
+  // Etcher's copy of this very URL, for the person signed in. A copy that
+  // names a person (a page: the x-pk-user of the answer Etcher stored) is
+  // theirs alone. One that names nobody (a script, a picture's tile) is
+  // answered while someone is signed in; a page (`page`) must name them.
+  function fromEtcher(url, page) {
     return loadUser().then(function (u) {
       if (!u) return null;
-      return caches.open(ETCHER_CACHE).then(function (c) { return c.match(strip(url), { ignoreVary: true }); }, function () { return null; });
+      return caches.open(ETCHER_CACHE).then(function (c) { return c.match(strip(url), { ignoreVary: true }); }, function () { return null; })
+        .then(function (hit) {
+          if (!hit) return null;
+          var who = hit.headers.get("x-pk-user");
+          if (who === null || who === undefined || who === "") return page ? null : hit;
+          return who === u ? hit : null;
+        });
     });
   }
 
@@ -178,32 +207,56 @@
     } catch (_) { return false; }
   }
 
+  // The page kept under this path (this very URL first, then with any
+  // query): the last download's, which shows what the query names itself.
+  // Then Etcher's copy of this very URL, for a path nothing kept (a board):
+  // an older copy must not win over a newer download. Null: nothing kept.
+  function keptPage(url) {
+    return fromShell(url, false).then(function (hit) {
+      return hit || fromShell(url, true);
+    }).then(function (hit) {
+      if (hit) return marked(hit, "pk-offline-copy");
+      return fromEtcher(url, true).then(function (e) { return e ? marked(e, "etcher-offline-copy") : null; });
+    }).catch(function () { return null; });
+  }
+
+  // The network, and a kept copy if it fails or has not answered within
+  // NETWORK_WAIT_MS. With nothing kept the network is waited for, however
+  // long it takes: cutting it off would only turn a slow page into an error.
   function navigation(request) {
-    return withTimeout(fetch(request)).then(function (res) {
+    var net = fetch(request).then(function (res) {
       return noteUser(res).then(function () { return res; });
-    }, function (err) {
-      // The page kept under this path (this very URL first, then with any
-      // query): the last download's, which shows what the query names itself.
-      // Then Etcher's copy of this very URL, for a path nothing kept (a
-      // board): an older copy must not win over a newer download.
-      return fromShell(request.url, false).then(function (hit) {
-        return hit || fromShell(request.url, true);
-      }).then(function (hit) {
-        if (hit) return marked(hit, "pk-offline-copy");
-        return fromEtcher(request.url).then(function (e) {
-          if (e) return marked(e, "etcher-offline-copy");
-          throw err;
-        });
+    });
+    return new Promise(function (resolve, reject) {
+      var done = false;
+      function finish(fn, v) { if (!done) { done = true; fn(v); } }
+      var timer = setTimeout(function () {
+        keptPage(request.url).then(function (hit) { if (hit) finish(resolve, hit); });
+      }, NETWORK_WAIT_MS);
+      net.then(function (res) {
+        clearTimeout(timer);
+        finish(resolve, res);
+      }, function (err) {
+        clearTimeout(timer);
+        if (done) return;
+        keptPage(request.url).then(function (hit) { if (hit) finish(resolve, hit); else finish(reject, err); });
       });
     });
+  }
+
+  // A download asks for this version exactly (PhoenixKitOffline.packs).
+  function download(request) {
+    try { return !!request.headers && request.headers.get("x-pk-download") === "1"; } catch (_) { return false; }
   }
 
   function file(request, f) {
     return fromPacks(f.key).then(function (hit) {
       if (hit && (!f.v || hit.headers.get("x-pk-v") === f.v)) return hit;
+      // Another version: the network. A download takes that answer or none.
+      if (download(request)) return fetch(request);
       return withTimeout(fetch(request)).catch(function (err) {
         if (hit) return hit;
-        return fromEtcher(request.url).then(function (e) { if (e) return e; throw err; });
+        return fromEtcher(request.url, false).then(function (e) { if (e) return e; throw err; });
       });
     });
   }
@@ -212,7 +265,7 @@
     return withTimeout(fetch(request)).catch(function (err) {
       return fromShell(request.url, false).then(function (hit) {
         if (hit) return hit;
-        return fromEtcher(request.url).then(function (e) { if (e) return e; throw err; });
+        return fromEtcher(request.url, false).then(function (e) { if (e) return e; throw err; });
       });
     });
   }
@@ -223,7 +276,8 @@
   // NETWORK_WAIT_MS), then Etcher's copy if the network fails.
   function passThrough(request) {
     return fetch(request).catch(function (err) {
-      return fromEtcher(request.url).then(function (e) { if (e) return e; throw err; });
+      if (download(request)) throw err;
+      return fromEtcher(request.url, false).then(function (e) { if (e) return e; throw err; });
     });
   }
 
@@ -309,10 +363,23 @@
     });
   }
 
+  // Etcher is asked to keep a page (its own listener, after this one, does
+  // it). A worker that has not yet seen any page (registered a moment ago:
+  // the page was loaded before it controlled anything) reads that page too,
+  // so it learns the person whose copy Etcher keeps and answers it offline.
+  function learnFrom(page) {
+    return loadUser().then(function () {
+      if (learned || typeof page !== "string" || !underPrefix(page)) return null;
+      return fetch(new Request(page, { credentials: "same-origin" })).then(noteUser, function () {});
+    });
+  }
+
   self.addEventListener("message", function (event) {
     var data = event.data || {};
     var reply = function (msg) { if (event.source && event.source.postMessage) event.source.postMessage(msg); };
-    if (data.type === "pk-offline:shell") {
+    if (data.type === "etcher-offline:keep") {
+      event.waitUntil(learnFrom(data.page));
+    } else if (data.type === "pk-offline:shell") {
       event.waitUntil(keepShell(data).then(function (r) {
         reply({ type: "pk-offline:shell-kept", page: data.page, kept: r.kept, failed: r.failed, reason: r.reason || null });
       }));

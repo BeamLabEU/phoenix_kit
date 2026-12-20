@@ -1926,21 +1926,45 @@ defmodule PhoenixKitWeb.Components.MediaCanvasViewer do
   # would online.
   def offline_shapes(file_uuid) when is_binary(file_uuid) do
     file_uuid
-    |> load_annotations_for()
-    |> Enum.map(&etcher_annotation_for_wire(&1, false, true))
+    |> Annotations.list_for_file_with_previews()
+    |> offline_shapes_from()
+  end
+
+  @doc false
+  # `offline_shapes/1` from rows already read
+  # (`Annotations.list_for_file_with_previews/1`), for a caller that also
+  # needs the rows themselves (`OfflineFolders.shapes/2`: the revision).
+  def offline_shapes_from(rows) when is_list(rows) do
+    Enum.map(rows, &(&1 |> curate_row() |> etcher_annotation_for_wire(false, true)))
   end
 
   @doc false
   # The Etcher `offline` key of the file on screen: set only for someone who
   # may annotate it, with offline mode on for them (`PhoenixKit.Offline`).
-  # One per file, so each file keeps its own copy on the device.
+  # One per file and person (`offline_key_for/2`), so each file keeps its own
+  # copy on the device, and what one account drew there is never sent by
+  # another signed in on the same browser later.
   def offline_key(assigns, %{file_uuid: uuid}) when is_binary(uuid) do
-    if assigns[:can_annotate] == true and assigns[:offline_allowed] == true and
-         PhoenixKit.Offline.enabled?(),
-       do: "file:" <> uuid
+    with true <-
+           assigns[:can_annotate] == true and assigns[:offline_allowed] == true and
+             PhoenixKit.Offline.enabled?(),
+         %{uuid: user_uuid} when is_binary(user_uuid) <- assigns[:current_user] do
+      offline_key_for(uuid, user_uuid)
+    else
+      _ -> nil
+    end
   end
 
   def offline_key(_assigns, _file), do: nil
+
+  @doc false
+  # `file:<file uuid>@<person uuid>`: the person is the one whose session drew
+  # (the `x-pk-user` of their pages, `PhoenixKit.Offline.identity_header/0`).
+  # The page sends only the keys of the person signed in (`PhoenixKitOfflinePage`
+  # in the admin bundle); a key of 3.12 and before (`file:<uuid>`) names nobody
+  # and is never sent.
+  def offline_key_for(file_uuid, user_uuid) when is_binary(file_uuid) and is_binary(user_uuid),
+    do: "file:" <> file_uuid <> "@" <> user_uuid
 
   # Whether offline mode is for this viewer (`PhoenixKit.Offline.allowed_user?/1`:
   # everyone, or the roles Settings → General limits it to). `update/2` runs on

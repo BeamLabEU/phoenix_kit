@@ -31389,8 +31389,13 @@ msgstr "„%{name}“ on selles seadmes võrguühenduseta saadaval."
 
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex
 #, elixir-autogen, elixir-format
-msgid "“%{name}” is offline, but %{count} files could not be downloaded. Try again to finish."
-msgstr "„%{name}“ on võrguühenduseta saadaval, kuid %{count} faili ei õnnestunud alla laadida. Lõpetamiseks proovi uuesti."
+msgid "“%{name}” is not ready offline yet: %{count} files could not be downloaded. Try again to finish."
+msgstr "„%{name}“ ei ole veel võrguühenduseta saadaval: %{count} faili ei õnnestunud alla laadida. Lõpetamiseks proovi uuesti."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "“%{name}” is not ready offline yet. Try again to finish."
+msgstr "„%{name}“ ei ole veel võrguühenduseta saadaval. Lõpetamiseks proovi uuesti."
 
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex
 #, elixir-autogen, elixir-format

@@ -987,10 +987,13 @@
     data-t-done={gettext("“%{name}” is available offline on this device.", name: "%{name}")}
     data-t-some-failed={
       gettext(
-        "“%{name}” is offline, but %{count} files could not be downloaded. Try again to finish.",
+        "“%{name}” is not ready offline yet: %{count} files could not be downloaded. Try again to finish.",
         name: "%{name}",
         count: "%{count}"
       )
+    }
+    data-t-not-ready={
+      gettext("“%{name}” is not ready offline yet. Try again to finish.", name: "%{name}")
     }
     data-t-no-space={
       gettext("Not enough space on this device: it needs %{need}, and %{free} is free.",

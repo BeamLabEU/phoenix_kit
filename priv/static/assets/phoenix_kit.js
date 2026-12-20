@@ -12618,9 +12618,18 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
 
     function sleep(ms) { return new Promise(function (r) { win.setTimeout(r, ms); }); }
 
+    // One file, in the version the manifest names. `x-pk-download` tells the
+    // offline worker this is a download: it never answers one with an older
+    // copy a pack holds (it would be stored here as the new version). A
+    // worker from before that rule may still be running, so an answer that
+    // says it is another version (`x-pk-v`, which only a pack's copy carries)
+    // is refused here too, and tried again later.
     function fetchFile(f, tries) {
-      return win.fetch(f.url, { credentials: "same-origin" }).then(function (res) {
+      var want = f.v == null ? "" : String(f.v);
+      return win.fetch(f.url, { credentials: "same-origin", headers: { "x-pk-download": "1" } }).then(function (res) {
         if (!res.ok) { var e = new Error("HTTP " + res.status); e.status = res.status; throw e; }
+        var got = res.headers.get("x-pk-v");
+        if (got !== null && got !== undefined && got !== want) throw new Error("stale copy");
         return res.blob().then(function (blob) {
           return new win.Response(blob, { headers: {
             "content-type": res.headers.get("content-type") || "application/octet-stream",
@@ -12640,6 +12649,14 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
     // lists, and marks the pack complete. Started again after an
     // interruption, it fetches only what is still missing. Resolves
     // { ok, reason?, fetched, failed, bytes, need, free }.
+    //
+    // `opts.confirm`: called once every file is in and the sections are
+    // kept, before the pack is marked complete; resolving anything but true
+    // leaves it incomplete (`reason: "not_ready"`), to be downloaded again.
+    // A page whose pack is of no use without something else (its own page
+    // kept by the worker) checks that there. A pack is `complete` only after
+    // a run that got everything; until then (an interrupted refresh too) it
+    // is not complete, and its pages do not use it.
     function packDownload(manifest, opts) {
       opts = opts || {};
       var c = cacheStore(), pre = packPrefix();
@@ -12718,13 +12735,18 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
                       }))
                     : null;
                 }).then(function () {
-                  meta.complete = failed === 0;
+                  if (failed || typeof opts.confirm !== "function" || job.cancelled) return failed === 0;
+                  return Promise.resolve().then(opts.confirm).then(function (ok) { return ok === true; }, function () { return false; });
+                }).then(function (ready) {
+                  if (job.cancelled) return { ok: false, reason: "cancelled", fetched: fetched, failed: failed };
+                  meta.complete = failed === 0 && ready;
                   meta.failed = failed;
                   meta.bytes = files.reduce(function (n, f) { return n + (Number(f.bytes) || 0); }, 0);
                   meta.savedAt = Date.now();
-                  return writeMeta(cache, meta);
-                }).then(function () {
-                  return { ok: failed === 0, reason: failed ? "some_failed" : null, fetched: fetched, failed: failed, bytes: bytes, need: need, free: free };
+                  return writeMeta(cache, meta).then(function () {
+                    var reason = failed ? "some_failed" : (ready ? null : "not_ready");
+                    return { ok: meta.complete, reason: reason, fetched: fetched, failed: failed, bytes: bytes, need: need, free: free };
+                  });
                 });
               });
             });
@@ -12773,6 +12795,14 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
         if (typeof section === "string" && section !== "files" && typeof fn === "function") packHandlers[section] = fn;
       },
       freeSpace: freeSpace
+    };
+
+    // The person this page was rendered for (its OfflineMarker), or null
+    // (none, or the anonymous partition): whose kept copies and unsent
+    // changes this page may use and send.
+    api.person = function () {
+      var m = readMarker(doc);
+      return m && m.user !== "anon" ? m.user : null;
     };
 
     api.source = source;

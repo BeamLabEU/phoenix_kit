@@ -31484,8 +31484,13 @@ msgstr "«%{name}» доступна офлайн на этом устройст
 
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex
 #, elixir-autogen, elixir-format
-msgid "“%{name}” is offline, but %{count} files could not be downloaded. Try again to finish."
-msgstr "«%{name}» доступна офлайн, но не удалось загрузить файлов: %{count}. Повторите, чтобы завершить."
+msgid "“%{name}” is not ready offline yet: %{count} files could not be downloaded. Try again to finish."
+msgstr "«%{name}» пока недоступна офлайн — не удалось загрузить файлов: %{count}. Повторите, чтобы завершить."
+
+#: lib/phoenix_kit_web/components/media_browser/browser.html.heex
+#, elixir-autogen, elixir-format
+msgid "“%{name}” is not ready offline yet. Try again to finish."
+msgstr "«%{name}» пока недоступна офлайн. Повторите, чтобы завершить."
 
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex
 #, elixir-autogen, elixir-format

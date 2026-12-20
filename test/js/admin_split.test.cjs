@@ -323,7 +323,11 @@ test("a size budget keeps the public file public", () => {
   // time for use with no connection, resumable, checked against the device's
   // free space; any page may keep one, so both are public. ~13.5 KB with their
   // notes. 537 984 B, so 532 KiB = 544 768 B leaves ~6.6 KB).
-  assert.ok(publicBytes < 532 * 1024, "phoenix_kit.js is " + publicBytes + " bytes");
+  // -> 536 (3.13.0 review fixes to offline packs, ~2 KB with their notes: a
+  // download asks the worker for its exact version and refuses an older copy,
+  // a pack is complete only once its page confirms it (`confirm`), and
+  // `PhoenixKitOffline.person()`. 546 366 B, so 536 KiB = 548 864 B leaves ~2.4 KB).
+  assert.ok(publicBytes < 536 * 1024, "phoenix_kit.js is " + publicBytes + " bytes");
   assert.ok(adminBytes > publicBytes / 2, "the admin file is where the weight went");
 });
 

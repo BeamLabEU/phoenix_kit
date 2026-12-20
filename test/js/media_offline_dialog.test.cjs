@@ -80,3 +80,108 @@ test("a folder this device does not keep: the note and Remove stay hidden, nothi
   assert.strictEqual(note.writes, 0);
   assert.ok(note.classList.contains("hidden") && btn.classList.contains("hidden"));
 });
+
+// ── what a download keeps: every view, every page, and only a usable pack ──
+//
+// `views()` fetches each picture's viewer and every page of each folder as the
+// server renders them; `download()` marks the pack complete only once the
+// offline worker says it kept the page (PhoenixKitOffline.packs' `confirm`).
+
+const ID = "mb";
+
+// Just enough of DOMParser: the element with an id is the whole answer, and
+// the pagination buttons are read from `phx-value-page="n"`.
+class FakeParser {
+  parseFromString(html) {
+    return {
+      getElementById(id) {
+        if (!html.includes('id="' + id + '"')) return null;
+        const pages = [...html.matchAll(/phx-value-page="(\d+)"/g)].map((m) => m[1]);
+        return {
+          outerHTML: html,
+          querySelectorAll: () => pages.map((n) => ({ getAttribute: () => n }))
+        };
+      }
+    };
+  }
+}
+
+function withPage(opts, fn) {
+  const saved = { window: global.window, document: global.document, DOMParser: global.DOMParser, fetch: global.fetch };
+  const fetched = [];
+  global.window = { location: { href: "https://site.test/admin/media?folder=F0" } };
+  global.document = {
+    getElementById: (id) => (id === ID + "-pagination-per-page" && opts.auto
+      ? { getAttribute: (k) => ({ "data-auto": "true", "data-per-page": String(opts.auto) })[k] }
+      : null)
+  };
+  global.DOMParser = FakeParser;
+  global.fetch = (url) => {
+    fetched.push(url);
+    const body = opts.respond(new URL(url));
+    return Promise.resolve(body == null ? { ok: false, text: () => Promise.resolve("") } : { ok: true, text: () => Promise.resolve(body) });
+  };
+  const restore = () => Object.assign(global, saved);
+  return Promise.resolve().then(() => fn(fetched)).finally(restore);
+}
+
+function viewsHook() {
+  const h = hook();
+  h.el = { id: ID + "-offline", getAttribute: (k) => (k === "data-t-not-ready" ? "“%{name}” is not ready" : null) };
+  h.busy = "pack";
+  h.show = () => {};
+  return h;
+}
+
+test("views(): every page of a folder, at the page size on screen", () =>
+  withPage({
+    auto: 25,
+    respond: (u) => {
+      if (u.searchParams.get("file")) return '<div id="mb-viewer-modal">v</div>';
+      const n = u.searchParams.get("page") || "1";
+      return '<div id="mb">page ' + n + ' <b phx-value-page="1"></b><b phx-value-page="3"></b></div>';
+    }
+  }, (fetched) =>
+    viewsHook().views({ id: "pack", folders: ["F0"], photos: [{ uuid: "P1", folder: "F0" }] }, "F").then((out) => {
+      const pages = out.filter((i) => i.kind === "folder").map((i) => i.page).sort();
+      assert.deepEqual(pages, [1, 2, 3]);
+      assert.equal(out.filter((i) => i.kind === "photo").length, 1);
+      const folderUrls = fetched.filter((u) => !u.includes("file=")).map((u) => new URL(u));
+      assert.ok(folderUrls.every((u) => u.searchParams.get("per_page") === "25"), "the size on screen");
+    })));
+
+test("views(): a picture or a page that did not come back is reported, not left out", () =>
+  withPage({
+    respond: (u) => (u.searchParams.get("file") === "P2" ? null : u.searchParams.get("file") ? '<div id="mb-viewer-modal">v</div>' : '<div id="mb">x</div>')
+  }, () =>
+    viewsHook().views({ id: "pack", folders: ["F0"], photos: [{ uuid: "P1", folder: "F0" }, { uuid: "P2", folder: "F0" }] }, "F").then((out) => {
+      assert.deepEqual(out, { missing: 1 });
+    })));
+
+test("views(): a page without the browser on it counts as missing too", () =>
+  withPage({ respond: () => "<p>signed out</p>" }, () =>
+    viewsHook().views({ id: "pack", folders: ["F0"], photos: [] }, "F").then((out) => {
+      assert.deepEqual(out, { missing: 1 });
+    })));
+
+function downloadWith(keep) {
+  const h = viewsHook();
+  h.el.getAttribute = (k) => ({ "data-t-not-ready": "not ready %{name}", "data-t-done": "done %{name}" })[k] || null;
+  const o = {
+    packs: {
+      download: (b, opts) => Promise.resolve(opts.confirm()).then((ok) => (ok ? { ok: true } : { ok: false, reason: "not_ready" }))
+    },
+    worker: keep === undefined ? undefined : { keepPage: () => Promise.resolve(keep) }
+  };
+  const saved = global.window;
+  global.window = { dispatchEvent() {} };
+  return h.download(o, { id: "pack" }, "Basement").finally(() => { global.window = saved; });
+}
+
+test("download(): complete only once the worker kept the page and all it needs", async () => {
+  assert.deepEqual(await downloadWith({ kept: 4, failed: 0, reason: null }), { msg: "done Basement", kind: "success" });
+  assert.deepEqual(await downloadWith({ kept: 3, failed: 1, reason: null }), { msg: "not ready Basement" });
+  assert.deepEqual(await downloadWith({ kept: 0, failed: 0, reason: "signed_out" }), { msg: "not ready Basement" });
+  assert.deepEqual(await downloadWith(null), { msg: "not ready Basement" }, "no worker answered");
+  assert.deepEqual(await downloadWith(undefined), { msg: "not ready Basement" }, "no worker at all");
+});

@@ -122,10 +122,12 @@ defmodule PhoenixKitWeb.Components.MediaCanvasViewerOfflineTest do
 
     test "on: an annotator's layer keeps this file offline, its comments protected" do
       Application.put_env(:phoenix_kit, :offline_annotations, true)
-      html = render_html(%{burn_canvas: nil, burn_version: nil})
+      me = "0190abcd-0000-7000-8000-0000000000aa"
+      html = render_html(%{burn_canvas: nil, burn_version: nil, current_user: %{uuid: me}})
 
       assert [_, key] = Regex.run(~r/data-offline-key="([^"]+)"/, html)
-      assert "file:" <> _uuid = key
+      # The file's and the person's: another account on this browser never sends it.
+      assert key == "file:" <> file_uuid() <> "@" <> me
       assert html =~ ~s(data-offline-sw="#{PhoenixKit.Offline.worker_url()}")
       # A shape with a comment thread is never deleted by an offline device.
       assert html =~ ~s(data-offline-protect="comment_count")
@@ -141,10 +143,16 @@ defmodule PhoenixKitWeb.Components.MediaCanvasViewerOfflineTest do
       refute html =~ "data-offline"
     end
 
-    test "offline_key/2: per file, annotators it is on for only" do
+    test "offline_key/2: per file and person, annotators it is on for only" do
       Application.put_env(:phoenix_kit, :offline_annotations, true)
-      on = %{can_annotate: true, offline_allowed: true}
-      assert MediaCanvasViewer.offline_key(on, %{file_uuid: "f1"}) == "file:f1"
+      on = %{can_annotate: true, offline_allowed: true, current_user: %{uuid: "u1"}}
+      assert MediaCanvasViewer.offline_key(on, %{file_uuid: "f1"}) == "file:f1@u1"
+
+      assert MediaCanvasViewer.offline_key(%{on | current_user: %{uuid: "u2"}}, %{file_uuid: "f1"}) ==
+               "file:f1@u2"
+
+      # Nobody signed in: no key (nothing could be sent back as anyone).
+      assert MediaCanvasViewer.offline_key(%{on | current_user: nil}, %{file_uuid: "f1"}) == nil
 
       assert MediaCanvasViewer.offline_key(%{on | can_annotate: false}, %{file_uuid: "f1"}) ==
                nil

@@ -224,11 +224,117 @@ test("offline, a page Etcher kept is the fallback, marked Etcher's way", async (
   w.net.handler = w.page(U1);
   await w.dispatch("/phoenix_kit/admin", "navigate");
   const e = await w.caches.open("etcher-offline-v1");
-  await e.put(ORIGIN + "/phoenix_kit/admin/media?file=1", new Response("<html><head></head>kept</html>"));
+  await e.put(ORIGIN + "/phoenix_kit/admin/media?file=1", new Response("<html><head></head>kept</html>", { headers: { "x-pk-user": U1 } }));
   w.net.online = false;
   const nav = await w.dispatch("/phoenix_kit/admin/media?file=1", "navigate");
   assert.match(await nav.response.text(), /etcher-offline-copy/);
   assert.equal(nav.count, 1, "Etcher's listener left it alone");
+});
+
+// ── Etcher's copies are one cache for the whole browser ─────────────────────
+
+async function etcherKeeps(w, url, who) {
+  const e = await w.caches.open("etcher-offline-v1");
+  await e.put(ORIGIN + url, new Response("<html><head></head>kept for " + who + "</html>", {
+    headers: { "content-type": "text/html", "x-pk-user": who },
+  }));
+}
+
+test("Etcher's copy of a page is answered only for the account it was kept for", async () => {
+  const w = boot();
+  w.net.handler = w.page(U1);
+  await w.dispatch("/phoenix_kit/admin", "navigate");
+  await etcherKeeps(w, "/phoenix_kit/admin/media?file=1", U1);
+  // Another account signs in on this browser (switching accounts is no logout).
+  w.net.handler = w.page(U2);
+  await w.dispatch("/phoenix_kit/admin", "navigate");
+  w.net.online = false;
+  await assert.rejects(w.dispatch("/phoenix_kit/admin/media?file=1", "navigate").then((r) => r.response));
+  // Back to the first account: its copy again.
+  w.net.online = true;
+  w.net.handler = w.page(U1);
+  await w.dispatch("/phoenix_kit/admin", "navigate");
+  w.net.online = false;
+  const nav = await w.dispatch("/phoenix_kit/admin/media?file=1", "navigate");
+  assert.match(await nav.response.text(), /kept for 019a0000-0000-7000-8000-000000000001/);
+});
+
+test("a page Etcher kept that names nobody is not answered (kept before pages carried x-pk-user)", async () => {
+  const w = boot();
+  w.net.handler = w.page(U1);
+  await w.dispatch("/phoenix_kit/admin", "navigate");
+  const e = await w.caches.open("etcher-offline-v1");
+  await e.put(ORIGIN + "/phoenix_kit/admin/media?file=1", new Response("<html><head></head>old</html>"));
+  await e.put(ORIGIN + "/phoenix_kit/assets/app.js", new Response("js"));
+  w.net.online = false;
+  await assert.rejects(w.dispatch("/phoenix_kit/admin/media?file=1", "navigate").then((r) => r.response));
+  // A file that names nobody (a script, a tile) is still Etcher's to answer.
+  const js = await w.dispatch("/phoenix_kit/assets/app.js");
+  assert.equal(await js.response.text(), "js");
+});
+
+test("first registration: Etcher keeps a page, and the first reload offline opens it", async () => {
+  // The page was loaded before the worker controlled it, so no navigation
+  // ever told the worker who is signed in; Etcher's keep is the first it hears.
+  const w = boot();
+  w.net.handler = w.page(U1);
+  await w.message({ type: "etcher-offline:keep", page: ORIGIN + "/phoenix_kit/admin/media?file=1", urls: [] });
+  assert.deepEqual(await w.message({ type: "pk-offline:whoami" }), [{ type: "pk-offline:you", user: U1 }]);
+  w.net.online = false;
+  const nav = await w.dispatch("/phoenix_kit/admin/media?file=1", "navigate");
+  assert.match(await nav.response.text(), /etcher-offline-copy/);
+});
+
+test("Etcher's keep does not read the page again once the person is known", async () => {
+  const w = boot();
+  w.net.handler = w.page(U1);
+  await w.dispatch("/phoenix_kit/admin", "navigate");
+  w.net.calls.length = 0;
+  await w.message({ type: "etcher-offline:keep", page: ORIGIN + "/phoenix_kit/admin/media?file=1", urls: [] });
+  assert.equal(w.net.calls.filter((u) => u.endsWith("/media?file=1")).length, 1, "only Etcher's own fetch");
+});
+
+// ── waiting for the network ─────────────────────────────────────────────────
+
+test("a slow page nothing kept is waited for, not cut at the network wait", async () => {
+  const w = boot();
+  w.net.handler = w.page(U1);
+  await w.dispatch("/phoenix_kit/admin", "navigate");
+  w.net.handler = (url) => new Promise((resolve) => setTimeout(() => resolve(w.page(U1)(url)), 6200));
+  const nav = await w.dispatch("/phoenix_kit/admin/reports", "navigate");
+  assert.match(await nav.response.text(), /reports/);
+});
+
+test("a slow page that is kept: the kept copy after the network wait", async () => {
+  const w = boot();
+  w.net.handler = w.page(U1);
+  await w.dispatch("/phoenix_kit/admin", "navigate");
+  await w.message({ type: "pk-offline:shell", page: ORIGIN + "/phoenix_kit/admin/media", urls: [] });
+  w.net.handler = (url) => new Promise((resolve) => setTimeout(() => resolve(w.page(U1)(url)), 6500));
+  const nav = await w.dispatch("/phoenix_kit/admin/media", "navigate");
+  assert.match(await nav.response.text(), /pk-offline-copy/);
+});
+
+// ── a download takes the version it asked for, or nothing ───────────────────
+
+test("a download of a newer version never gets the older bytes the pack holds", async () => {
+  const w = boot();
+  w.net.handler = w.page(U1);
+  await w.dispatch("/phoenix_kit/admin", "navigate");
+  await packFile(w.caches, U1, "small", "A");
+  await w.message({ type: "pk-offline:packs-changed" });
+  w.net.online = false;
+  const url = ORIGIN + "/phoenix_kit/file/" + FILE + "/small/tok?v=B";
+  // Shown on the page: the older copy is better than nothing.
+  const shown = await w.dispatch(url);
+  assert.equal(await shown.response.text(), "bytes:small:A");
+  // Downloaded: refused, so the downloader does not store A as B.
+  const req = new Request(url, { headers: { "x-pk-download": "1" } });
+  let responded = null;
+  const event = { request: req, respondWith(p) { responded = p; }, waitUntil() {} };
+  Object.defineProperty(req, "mode", { value: "cors" });
+  for (const fn of w.listeners.fetch) fn.call(w.self, event);
+  await assert.rejects(responded);
 });
 
 test("a downloaded file is answered whatever its token, at once when its version matches", async () => {
