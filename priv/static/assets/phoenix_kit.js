@@ -12560,8 +12560,11 @@ if (typeof window !== "undefined" && !(window.__pkBundleLoads > 1)) {
           seenBase = true;
           return;
         }
-        if (!marked && n.tagName === "LINK" &&
-            !n.getAttribute("rel").toLowerCase().split(/[\t\n\f\r ]+/).includes("stylesheet")) return;
+        // Only an HTML <link> loads a stylesheet: inside <svg> or <math> the
+        // parser makes a foreign "link" the browser never fetches. Its
+        // tagName keeps its case; an HTML element's is upper case.
+        if (!marked && n.tagName.toLowerCase() === "link" && (n.tagName !== "LINK" ||
+            !n.getAttribute("rel").toLowerCase().split(/[\t\n\f\r ]+/).includes("stylesheet"))) return;
         var src;
         if (n.namespaceURI === "http://www.w3.org/2000/svg") {
           src = n.getAttribute("href");

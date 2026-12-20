@@ -38,6 +38,9 @@ function markup() {
     cssOnly: css("stylesheet"),
     whitespace: css("stylesheet "),
     multiple: css("preload StyleSheet"),
+    // An SVG-namespace <link> loads nothing; counting it made the page
+    // unsavable whenever its URL does not answer.
+    svgLink: `<svg><link rel="stylesheet" href="/kit/missing"></link></svg>${script}`,
     buildChanged: { body: stable, build: "v" + version },
     buildAdded: { body: stable, build: version === 1 ? null : "v2" },
     buildRemoved: { body: stable, build: version === 1 ? "v1" : null },
