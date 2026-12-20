@@ -50,25 +50,25 @@ defmodule PhoenixKit.Integration.Users.LoginAlertsCountryTest do
     :ok
   end
 
-  # ip-api.com answers /json/<ip>; the ipapi.co fallback /<ip>/json/.
-  defp answer(%Plug.Conn{host: "ip-api.com", path_info: ["json", ip]} = conn) do
+  # ipapi.co answers /<ip>/json/ (the first provider); the ipwho.is fallback
+  # answers /<ip>.
+  defp answer(%Plug.Conn{host: "ipapi.co", path_info: [ip, "json"]} = conn) do
     case @places[ip] do
       {code, country, city} ->
         Req.Test.json(conn, %{
-          "status" => "success",
-          "countryCode" => code,
-          "country" => country,
+          "country_code" => code,
+          "country_name" => country,
           "city" => city,
-          "regionName" => ""
+          "region" => ""
         })
 
       nil ->
-        Req.Test.json(conn, %{"status" => "fail", "message" => "reserved range"})
+        Req.Test.json(conn, %{"error" => true, "reason" => "Reserved IP Address"})
     end
   end
 
   defp answer(conn),
-    do: Req.Test.json(conn, %{"error" => true, "reason" => "Reserved IP Address"})
+    do: Req.Test.json(conn, %{"success" => false, "message" => "Reserved range"})
 
   defp create_user do
     email = "country_alert_#{System.unique_integer([:positive])}@example.com"

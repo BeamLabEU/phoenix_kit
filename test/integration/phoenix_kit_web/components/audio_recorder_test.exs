@@ -52,6 +52,32 @@ defmodule PhoenixKitWeb.Components.Core.AudioRecorderTest do
     view |> render() |> LazyHTML.from_fragment() |> LazyHTML.query("[role=alert]")
   end
 
+  describe "the finish button" do
+    test "says Send unless the page names it", %{conn: conn} do
+      {view, _html} = host(conn)
+      assert has_element?(view, "[data-recorder-send]", "Send")
+      assert has_element?(view, "[data-recorder-send] .hero-paper-airplane")
+      assert render(view) =~ "Sending…"
+    end
+
+    test "a page that attaches the clip can say so", %{conn: conn} do
+      {view, _html} =
+        host(conn, %{
+          "attrs" => %{
+            send_label: "Attach",
+            send_icon: "hero-paper-clip",
+            sending_label: "Attaching…"
+          }
+        })
+
+      assert has_element?(view, "[data-recorder-send]", "Attach")
+      assert has_element?(view, "[data-recorder-send] .hero-paper-clip")
+      html = render(view)
+      assert html =~ "Attaching…"
+      refute html =~ "Sending…"
+    end
+  end
+
   describe "a clip" do
     test "reaches the page, read from the bytes", %{conn: conn} do
       {view, _html} = host(conn)

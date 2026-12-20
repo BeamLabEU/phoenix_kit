@@ -77,6 +77,7 @@ defmodule PhoenixKitWeb.Components.Dashboard.AdminSidebar do
           assigns.scope
           |> admin_tabs_for_scope(assigns[:locale])
           |> add_active_state(assigns.current_path)
+          |> activate_hidden_parents(hidden_admin_tabs(assigns.scope), assigns.current_path)
 
         {result, %{tab_count: length(result)}}
       end)
@@ -162,6 +163,19 @@ defmodule PhoenixKitWeb.Components.Dashboard.AdminSidebar do
       |> expand_dynamic_children(scope, locale)
       |> reachable_tabs(scope)
       |> AdminTabs.with_scope_badges(scope)
+    else
+      []
+    end
+  end
+
+  # The admin pages that have a route but no sidebar entry, for
+  # `activate_hidden_parents/3`. Only their paths and parents are read; a
+  # parent the viewer cannot see is not in the sidebar's tabs to light.
+  defp hidden_admin_tabs(scope) do
+    if Scope.can_access_admin_area?(scope) do
+      [scope: scope, include_hidden: true]
+      |> Registry.get_admin_tabs()
+      |> Enum.filter(&(Tab.hard_hidden?(&1) and not is_nil(&1.parent)))
     else
       []
     end

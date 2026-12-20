@@ -576,6 +576,93 @@ defmodule PhoenixKit.Dashboard.Tab do
   def matches_path?(_, _), do: false
 
   @doc """
+  Like `matches_path?/2`, but a route pattern in the tab's path (`:uuid`,
+  `*rest`) matches any value in that place, as the router would. For hidden
+  pages (`items/:uuid/edit`), whose `parent:` the sidebar lights while one is
+  open.
+
+      iex> tab = %Tab{path: "/admin/shop/items/:uuid/edit", match: :prefix}
+      iex> Tab.matches_route?(tab, "/admin/shop/items/0190/edit")
+      true
+  """
+  @spec matches_route?(t(), String.t()) :: boolean()
+  def matches_route?(%__MODULE__{path: path, match: match} = tab, current_path)
+      when is_binary(path) and match in [:exact, :prefix] do
+    if parameterized_path?(path) do
+      segments_match?(
+        path_segments(normalize_path(path)),
+        path_segments(normalize_path(current_path)),
+        match
+      )
+    else
+      matches_path?(tab, current_path)
+    end
+  end
+
+  def matches_route?(tab, current_path), do: matches_path?(tab, current_path)
+
+  @doc """
+  How specifically the tab's path pattern matches `current_path`, or `nil`
+  when it does not match (`matches_route?/2`, with the tab's own `:match`) or
+  the tab matches by regex or function.
+
+  Segment by segment from the left a literal ranks above a `:param`, which
+  ranks above a `*glob`, and a pattern that ends where the path ends ranks
+  above one that matched only a prefix of it. So on `/admin/x/new` a page at
+  `/admin/x/new` ranks above one at `/admin/x/:id`, and on `/admin/x/7/edit`
+  a page at `/admin/x/:id/edit` ranks above `/admin/x/:id`. Ranks compare with
+  `>` and `max` (term order). Phoenix itself takes the first route declared,
+  which agrees with this when routes are declared specific-first, as usual.
+  """
+  @spec match_rank(t(), String.t()) :: [non_neg_integer()] | nil
+  def match_rank(%__MODULE__{path: path, match: match} = tab, current_path)
+      when is_binary(path) and match in [:exact, :prefix] do
+    if matches_route?(tab, current_path) do
+      pattern = path |> normalize_path() |> path_segments()
+      actual = current_path |> normalize_path() |> path_segments()
+
+      ends_here? =
+        length(pattern) == length(actual) and
+          not Enum.any?(pattern, &String.starts_with?(&1, "*"))
+
+      Enum.map(pattern, fn
+        ":" <> _ -> 1
+        "*" <> _ -> 0
+        _literal -> 2
+      end) ++ [if(ends_here?, do: 1, else: 0)]
+    end
+  end
+
+  def match_rank(_tab, _current_path), do: nil
+
+  @doc """
+  Whether the tab's own path is exactly the page at `current_path`: a path
+  with no route pattern in it, equal after normalisation (query, URL prefix,
+  locale and admin segment, as `matches_path?/2`).
+  """
+  @spec same_page?(t(), String.t()) :: boolean()
+  def same_page?(%__MODULE__{path: path}, current_path) when is_binary(path) do
+    own = normalize_path(path)
+    not parameterized_path?(own) and own == normalize_path(current_path)
+  end
+
+  def same_page?(_tab, _current_path), do: false
+
+  defp path_segments(path), do: String.split(path, "/", trim: true)
+
+  defp segments_match?([], [], _match), do: true
+  defp segments_match?([], _rest, :prefix), do: true
+  defp segments_match?(["*" <> _ | _], _rest, _match), do: true
+
+  defp segments_match?([":" <> _ | pattern], [_ | rest], match),
+    do: segments_match?(pattern, rest, match)
+
+  defp segments_match?([same | pattern], [same | rest], match),
+    do: segments_match?(pattern, rest, match)
+
+  defp segments_match?(_pattern, _rest, _match), do: false
+
+  @doc """
   Evaluates the visibility of a tab given a scope.
 
   ## Examples

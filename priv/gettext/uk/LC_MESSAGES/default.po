@@ -3547,8 +3547,8 @@ msgstr "Користувач може редагувати це поле"
 
 #: lib/phoenix_kit_web/live/settings/users.html.heex:190
 #, elixir-autogen, elixir-format
-msgid "Uses free APIs: IP-API.com (45 requests/minute) with ipapi.co (1000 requests/day) fallback. Defaults to OFF for privacy."
-msgstr "Використовує безкоштовні API: IP-API.com (45 запитів на хвилину) із запасним ipapi.co (1000 запитів на добу). За замовчуванням вимкнено задля конфіденційності."
+msgid "Uses free APIs over HTTPS: ipapi.co (1000 requests/day), then ipwho.is. Defaults to OFF for privacy."
+msgstr "Використовує безкоштовні API через HTTPS: ipapi.co (1000 запитів на день), потім ipwho.is. Типово вимкнено з міркувань конфіденційності."
 
 #: lib/modules/storage/web/renditions_component.ex:1123
 #, elixir-autogen, elixir-format

@@ -19,6 +19,51 @@ defmodule PhoenixKit.Dashboard.TabHelpers do
   end
 
   @doc """
+  Marks a tab active when the page open is one of its hidden pages.
+
+  A page that needs a route but no sidebar entry (an edit or detail page) is
+  a tab with `visible: false`, or a route-pattern path, and a `parent:`.
+  The sidebar never draws it, so its path cannot light anything itself: while
+  one of `hidden_tabs` matches `current_path`, its parent among `tabs` is
+  marked active. When several hidden pages match, the most specific one
+  counts (`Tab.match_rank/2`: on `/admin/x/new` a page at `/admin/x/new`, not
+  one at `/admin/x/:id`). Nothing more is lit when a sidebar entry is itself
+  the page open (`Tab.same_page?/2`), and a parent that is not in `tabs` (the
+  viewer cannot see it) stays out.
+  """
+  @spec activate_hidden_parents([map()], [Tab.t()], String.t()) :: [map()]
+  def activate_hidden_parents(tabs, hidden_tabs, current_path) do
+    ranked =
+      for %Tab{parent: parent} = tab <- hidden_tabs,
+          not is_nil(parent),
+          rank = Tab.match_rank(tab, current_path),
+          do: {rank, parent}
+
+    parents =
+      if ranked == [] or Enum.any?(tabs, &sidebar_page?(&1, current_path)) do
+        MapSet.new()
+      else
+        best = ranked |> Enum.map(&elem(&1, 0)) |> Enum.max()
+        for {^best, parent} <- ranked, into: MapSet.new(), do: parent
+      end
+
+    if MapSet.size(parents) == 0 do
+      tabs
+    else
+      Enum.map(tabs, fn tab ->
+        if MapSet.member?(parents, tab.id), do: Map.put(tab, :active, true), else: tab
+      end)
+    end
+  end
+
+  defp sidebar_page?(%Tab{} = tab, current_path), do: Tab.same_page?(tab, current_path)
+
+  defp sidebar_page?(%{path: path}, current_path) when is_binary(path),
+    do: Tab.same_page?(struct(Tab, path: path), current_path)
+
+  defp sidebar_page?(_tab, _current_path), do: false
+
+  @doc """
   Groups tabs by their `:group` field.
   """
   @spec group_tabs([Tab.t()]) :: %{optional(atom()) => [Tab.t()]}

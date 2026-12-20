@@ -859,9 +859,11 @@ defmodule PhoenixKit.Module do
   over the file (`f`) that is true when **this table does not reference the
   file**, normally a `NOT EXISTS` — the same shape as an entry of the host's
   `:file_reference_sources` config, and ANDed onto the orphan query the same way. The
-  table name is what core checks first: a pair whose table does not exist in
-  the database is left out, so a module whose tables are not migrated yet
-  cannot break the check.
+  table name is what core checks first: a bare table name (no schema, as
+  Postgres would fold it) that the connection's `search_path` resolves, or
+  that is a table in `public` or the configured prefix schema. A pair whose
+  table does not exist is left out, so a module whose tables are not migrated
+  yet cannot break the check. The name need not start with `phoenix_kit_`.
 
   Collected from **all** modules, enabled or not
   (`PhoenixKit.ModuleRegistry.all_file_references/0`): a disabled

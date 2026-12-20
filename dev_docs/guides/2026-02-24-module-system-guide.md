@@ -499,7 +499,7 @@ For pages that need routes but shouldn't appear in the sidebar (edit pages, deta
   path: "my-module/items/:uuid/edit",    # Path parameters work
   level: :admin,
   permission: module_key(),
-  parent: :admin_my_module,               # Keeps parent highlighted
+  parent: :admin_my_module,               # Lights this tab while the page is open
   visible: false,                          # Not shown in sidebar
   live_view: {MyModule.Web.ItemEditorLive, :edit}
 }

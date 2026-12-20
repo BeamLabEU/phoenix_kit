@@ -174,6 +174,19 @@ defmodule PhoenixKitWeb.Components.Core.AudioRecorder do
     default: nil,
     doc: "The start button; defaults to a translated \"Record\"."
 
+  attr :send_label, :string,
+    default: nil,
+    doc:
+      ~s(The button that ends the recording; defaults to a translated "Send". A page that attaches the clip rather than sending it says so, e.g. "Attach".)
+
+  attr :send_icon, :string,
+    default: "hero-paper-airplane",
+    doc: "The icon of that button."
+
+  attr :sending_label, :string,
+    default: nil,
+    doc: ~s(Shown while the clip is handed over; defaults to a translated "Sending…".)
+
   attr :busy, :boolean,
     default: false,
     doc: "Disables the start button, for example while the last clip is being read."
@@ -217,6 +230,9 @@ defmodule PhoenixKitWeb.Components.Core.AudioRecorder do
       start_button={@start_button}
       upload={@upload}
       class={@class}
+      send_label={assigns[:send_label]}
+      send_icon={assigns[:send_icon] || "hero-paper-airplane"}
+      sending_label={assigns[:sending_label]}
     />
     """
   end
@@ -457,7 +473,7 @@ defmodule PhoenixKitWeb.Components.Core.AudioRecorder do
               aria-hidden="true"
             ></progress>
             <button type="button" data-recorder-send class="btn btn-sm btn-primary">
-              <.icon name="hero-paper-airplane" class="size-4" /> {gettext("Send")}
+              <.icon name={@send_icon} class="size-4" /> {@send_label || gettext("Send")}
             </button>
             <button type="button" data-recorder-cancel class="btn btn-sm btn-ghost">
               {gettext("Cancel")}
@@ -466,7 +482,8 @@ defmodule PhoenixKitWeb.Components.Core.AudioRecorder do
         </div>
         <div data-recorder-state="preparing" role="status" hidden>
           <div class="flex items-center gap-2 text-sm">
-            <span class="loading loading-spinner loading-xs"></span> {gettext("Sending…")}
+            <span class="loading loading-spinner loading-xs"></span> {@sending_label ||
+              gettext("Sending…")}
           </div>
         </div>
       </div>
