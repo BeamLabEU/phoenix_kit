@@ -312,3 +312,96 @@ on screen).
 
 Not run: `mix prerelease`, and no real browser: the worker, downloader and page were run
 in the repository's simulated browser and worker.
+
+## Second follow-up on 2026-12-20: Codex's browser verification
+
+Codex checked `7b31f3448` in Chromium ([its section](CODEX_REVIEW.md), `7ab80c0a6`) and
+found four cases the fixes missed, plus the online/offline race this review had left open
+and the changelog's unqualified claims. Each was traced in the code and reproduced in the
+worker, downloader or page harness, or in PostgreSQL, before it was fixed; every new test
+fails on `7b31f3448`. All are fixed in `4b3ca8124`.
+
+### BUG - HIGH — The account check stopped at the kit prefix (fixed)
+
+Confirmed: the worker's scope is `/`, but core's part answered navigations under the kit
+prefix only, so Etcher's listener answered its copy of a host page to anyone, stamped with
+another account or not at all. Core's part now answers every navigation of the site's
+origin with the same rule (the network, then a kept copy only for its own account); online
+that is the network, unchanged. A navigation to another origin is left alone. The first-keep
+learning reads a host page too. Tests: a host page goes to the network once; Etcher's copy of
+a host page, stamped and not, across a switch of account (refused to B, A's own back to A).
+
+### BUG - HIGH — A version redirect stored the wrong image (fixed)
+
+Confirmed in the code: `FileController` redirects a stale `v` to the current one, the
+browser follows, and the downloader stored the current bytes under the manifest's version.
+A download now carries `pk_download=1` in its URL (no longer the `x-pk-download` header of
+`7b31f3448`, which a redirect to a bucket of another origin would have had to pass through a
+CORS preflight), and the file route answers it `409` for a version that is no longer current,
+never a redirect. The downloader also refuses an answer redirected to another `v` of the
+site's file route, and a `409` is final for the run: the pack stays incomplete and the next
+download reads a new manifest. A redirect to a bucket object of the requested version is
+still stored. Tests: the route (`409`, no `Location`, `no-store`; the current version still
+`200`; a private file's window URL too), the downloader (URL marker and no header, a redirect
+to another version not stored and not retried, a bucket redirect stored, a `409`).
+
+### BUG - HIGH — Assets on a separate origin left a ready folder unusable (fixed)
+
+Confirmed: `pageFiles()` and `keepShell()` dropped other origins before counting. The worker
+now keeps files of any origin: same-origin ones with cookies as before, another origin's with
+CORS (a checked answer), or, from an origin that sends no CORS headers, as the page's own
+`<script>` gets it (opaque, which cannot be checked; the page loaded the same address a moment
+before). `keepPage(extra)` counts the page's same-origin files, `extra` (the admin bundle and
+the viewer libraries, wherever they live) and the page's files of an `extra` origin (the
+public bundle on the same CDN); any other origin's file is sent as `optional`, kept when it
+comes and never counted, so an extension blocking a host's analytics cannot make every folder
+"not ready". Offline, those files are answered from the shell on a cold start too (another
+origin's scripts and styles only; its pictures and the rest stay untouched). Tests: kept,
+counted and answered on a cold start; a CDN library that fails is a failure and an optional
+one is not counted; the opaque fallback; the split of `keepPage`.
+
+Judgement call: accepting an opaque answer. Refusing it would make offline Media unusable
+for a host whose asset CDN sends no CORS headers; the cost is that an error page served by
+that CDN at that moment would be kept. The changelog says the origin should send CORS headers.
+
+### BUG - MEDIUM — The last page was silently capped at 200 (fixed)
+
+Confirmed. A folder whose listing offers more than `maxPages` (200) is now refused whole with
+its own message ("“%{name}” has too many pages to keep offline: %{count}; the limit is
+%{max}.", in the nine catalogues), and no page past the first is fetched. Tests: 201 pages
+refused, 200 kept whole.
+
+### BUG - MEDIUM — An online save inside the offline write (fixed)
+
+Confirmed by reading: `save_shapes/4` checked the revision against one read and
+`MediaCanvasViewer.save_shapes/3` read the drawing again to diff against, so a viewer's save
+committed between the two (it takes no lock) was deleted. The offline write now diffs
+against the very rows the revision was computed from (`save_shapes/4` of the viewer takes
+them): a shape added after that read is not in the baseline and is never deleted. A shape both
+writers change keeps the last save, which is the rule between two viewers. Not done: making
+the viewer's save take the lock. Its writes go through `EtcherAdapter` with their own side
+effects, and wrapping them in a transaction this close to the release was not worth the risk
+when the baseline already removes the loss. Test: the offline read, then a viewer's save adds
+a shape, then the offline list is written: the viewer's shape stays and the offline edit is
+applied. It deletes the shape on `7b31f3448`.
+
+### IMPROVEMENT - MEDIUM — Changelog claims (fixed)
+
+"Never overwritten" and the unqualified ready and isolation claims are replaced by what
+holds: the last save wins on a shape changed both ways, folders over 200 pages are refused,
+the asset origin should send CORS headers, a host page Etcher keeps needs
+`stamp_identity/1`. A new entry warns hosts upgrading from 3.12: unsent 3.12 offline drawings
+are never sent and go with the next logout, so devices should sync first. The guide follows.
+
+### Verification of the second follow-up
+
+| Check | Result |
+|---|---|
+| Full suite with the fixes (scratch database, `--max-cases 8`) | 102 doctests, 19,603 tests, 1 failure, 34 skipped, 1 excluded. The failure is `ListPaginationTest` "a page past the end shows the last page" (`/admin/users/sessions`), which this change does not touch; it passed three runs out of three alone, and reads every session of the table, which concurrent tests add to |
+| The new tests against `7b31f3448` | worker 7, downloader 2, `keepPage` 2, Media dialog 1 fail; in PostgreSQL the `409` route test and the interleaving test fail |
+| `mix precommit` (compile with warnings as errors, unused dependencies, test compile, format, credo `--strict`, dialyzer, 1,672 JS tests) | passed |
+| The nine translated catalogues | the new message translated in each, placeholders kept |
+| Size of `phoenix_kit.js` | 548,710 bytes, inside the 536 KiB budget |
+
+Not run: `mix prerelease`, and no real browser; Codex's Chromium cases were rebuilt in the
+worker, downloader and page harnesses.
