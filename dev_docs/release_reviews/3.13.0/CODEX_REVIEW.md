@@ -1,5 +1,110 @@
 # PhoenixKit 3.13.0 release review — Codex
 
+## Verification of `7b31f3448` on 2026-12-20
+
+**Hold 3.13.0.** I reviewed the fix and [Claude's follow-up](CLAUDE_REVIEW.md)
+at `467f0ae2a`. The regression tests passed, but Chromium reproduced
+four cases the fixes miss. The most serious is a cached host page that
+opens under a different account. This section supersedes the earlier verdicts.
+
+| Original finding | Result on the revised code |
+|---|---|
+| 1. Account isolation | **Partial.** First offline reload and account switching worked under the kit prefix. Host pages outside it still crossed accounts. Drawing keys and thumbnail caches now include the person. |
+| 2. Lost drawings | **Fixed for two offline saves.** The stale PUT returns 409 and the client retries the merge. The online viewer still writes without the same lock. |
+| 3. File versions | **Partial.** An older cached fallback is refused during download. A network redirect can still put the wrong bytes under a version. |
+| 4. Download readiness | **Partial.** Missing views and failed worker replies prevent success. Required scripts on a separate origin are silently omitted. |
+| 5. Hidden libraries | **Fixed.** The four offline operations now use the Media listing rule. PostgreSQL coverage includes all four listing choices. |
+| 6. Slow navigation | **Fixed.** Chromium waited for an uncached page that answered after 6.25 seconds. |
+| 7. Pagination | **Partial.** Page two opened offline. Page 201 was omitted from a pack marked complete. |
+| 8. Host guidance | **Original corrections made.** The role and UUID examples, feature notes and guide were updated. The release notes still need the limits below. |
+
+### BUG - HIGH — The account check stops at the kit prefix
+
+With the kit mounted at `/kit`, account A saved three pages through Etcher.
+An online navigation to `/kit/home` identified account B. With the network
+off, Chromium refused A's `/kit/board` as expected. It served A's HTML with
+HTTP 200 at both `/host/board` (stamped with A's `x-pk-user`) and
+`/host/unstamped` (no identity header). Each navigation ran in a fresh tab
+of the same browser context.
+
+The worker has scope `/`. Its [navigation listener](../../../priv/static/assets/phoenix_kit_offline_sw.js#L298)
+returns early outside the kit prefix, leaving Etcher's own listener to
+serve its shared cache without [the identity check](../../../priv/static/assets/phoenix_kit_offline_sw.js#L169).
+Adding the header alone cannot fix this. Enforce ownership wherever the
+combined worker serves saved HTML, including host routes. Leave ordinary
+uncached host requests alone. Test both header cases across a switch.
+
+### BUG - HIGH — A version redirect stores the wrong image
+
+The [file controller](../../../lib/phoenix_kit_web/controllers/file_controller.ex#L190)
+redirects a stale version URL to the current one. I modeled that response
+on localhost. The manifest requested A, the server redirected to B and
+the browser followed it. [The downloader](../../../priv/static/assets/phoenix_kit.js#L12627)
+reported success and cached B's body with `x-pk-v: A`. The new check
+only compares a version when the response includes `x-pk-v`. Ordinary
+network responses can omit it.
+
+For `x-pk-download` requests, have the file controller refuse a stale
+version so the caller can refresh the manifest. Also reject an unexpected
+version on a redirect and test a change between manifest and file fetch.
+Preserve legitimate storage redirects for the requested version.
+
+### BUG - HIGH — A separate asset origin leaves a ready folder unusable
+
+I set `window.PHOENIX_KIT_LIB_BASE` to a second localhost origin and
+served the viewer libraries and admin bundle there with HTTP caching
+disabled. Media reported success and
+`complete: true`. The shell cache contained just the page and public
+bundle. On an offline reload the HTML opened, but neither the admin bundle
+nor `PhoenixKitOfflinePage` loaded. With the same assets on the page's
+origin, all six entries were cached and the offline controls loaded.
+
+[`pageFiles()`](../../../priv/static/assets/phoenix_kit.js#L12510) and
+[`keepShell()`](../../../priv/static/assets/phoenix_kit_offline_sw.js#L341)
+drop other origins before counting failures. [Media accepts](../../../priv/static/assets/phoenix_kit_admin.js#L12097)
+the resulting zero failures. Verify every required asset against the
+worker's receipt or report the folder as incomplete when the asset
+configuration cannot support an offline reload.
+
+### BUG - MEDIUM — The last page is silently capped at 200
+
+The [folder downloader](../../../priv/static/assets/phoenix_kit_admin.js#L12044)
+uses `Math.min(lastPage, 200)`. In Chromium a listing advertising 201 pages
+produced 200 saved views and `complete: true`. Selecting page 201 offline
+left page one open. A two-page control opened page two and updated the URL.
+The photo limit does not bound listing pages because page size varies and
+other file types can occupy the listing. Download every advertised page or
+refuse an over-limit folder before marking it ready.
+
+### Remaining write and upgrade risks
+
+- The [offline transaction](../../../lib/modules/storage/offline_folders.ex#L373)
+  checks the revision under an advisory lock. The
+  [viewer reloads the rows](../../../lib/phoenix_kit_web/components/media_canvas_viewer.ex#L1914)
+  before replacing the list. An online save can commit between those reads,
+  so the offline save can still delete a newly added shape. This is the
+  mixed-writer race Claude disclosed. I verified the code paths by inspection.
+  Use the same concurrency rule for both writers and test that interleaving.
+- The [changelog](../../../CHANGELOG.md#added) promises complete downloads,
+  account isolation and no overwrites. Qualify those claims until the above
+  cases pass. Include the [3.12 upgrade warning](../../guides/2026-12-11-offline-foundation.md#the-page-offline)
+  in the shipped notes. Older drawings have no recorded owner and will
+  never sync through the new keys. Users should sync pending work before
+  upgrading because logout deletes those copies.
+
+### Independent checks at `467f0ae2a`
+
+- `mix prerelease` passed all seven release checks and removed the tarball.
+  ExDoc still warns about hidden and filtered references.
+- Compilation with warnings as errors and `mix test.compile` passed.
+- All 464 tests in the 24 Elixir test files changed since `d1605ad4d` passed
+  with PostgreSQL and `--seed 608469 --max-cases 6`. All 1,662 JavaScript tests
+  passed. The full 19,601-test run is Claude's result.
+- Headless Chromium 159 ran the worker generated by `PhoenixKit.Offline.worker_script/0`
+  and the shipped bundles against temporary localhost fixtures. These used
+  synthetic accounts, HTML and file responses. I did not run a full host
+  application or test a Bluetooth device. Only this review document changed.
+
 ## Follow-up on 2026-12-20 at `d3fdc9dd7`
 
 **Hold 3.13.0.** Offline Media can show a previous account's page, lose
