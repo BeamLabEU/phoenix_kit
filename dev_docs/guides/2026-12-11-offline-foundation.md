@@ -291,7 +291,10 @@ one in place. Do not register another worker at `/`.
   including inline facts and an undigested `phoenix_kit_modules.js`.
   The check skips comments, text inside `<noscript>` and `<textarea>`,
   and the contents of templates, including nested templates. Scripts
-  in custom elements such as `<template-panel>` still count. A mismatch
+  in custom elements such as `<template-panel>` still count. Inside
+  `<svg>` and `<math>` a `<title>`, `<style>` or `<script>` holds markup
+  (and `<title/>` closes itself), so it hides nothing after it. A script
+  is compared by its `src`, a stylesheet and `<base>` by their `href`. A mismatch
   returns `reason: "reload"`. Media asks the user to reload and retry.
   Hosts should version their script and stylesheet URLs when
   their contents or imports change. The worker cannot identify arbitrary

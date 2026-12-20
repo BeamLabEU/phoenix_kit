@@ -621,6 +621,31 @@ test("a checked optional script can be refreshed until a page requires it", asyn
   assert.deepEqual(sent, [false, false, false], "the cache marker stays on the device");
 });
 
+// 3.13.0 review of a5e77d42b: inside SVG a self-closed <title/> was read as
+// the start of text that ran to the next </title>, hiding a changed script;
+// an SVG <script href> (which the tab does not list) was required.
+test("a self-closed SVG title hides no changed script after it", async () => {
+  const w = boot();
+  let v = "1";
+  w.net.handler = (url) => url === media
+    ? htmlPage('<svg><title/></svg><script src="/build-' + v + '.js"></script><svg><title>x</title></svg>')
+    : new Response("x");
+  assert.equal((await w.message(shell([ORIGIN + "/build-1.js"])))[0].reason, null);
+  v = "2";
+  assert.equal((await w.message(shell([ORIGIN + "/build-1.js"])))[0].reason, "reload");
+});
+
+test("an SVG script (href) and a script's href are not compared; its src is", async () => {
+  const w = boot();
+  let v = "1";
+  w.net.handler = (url) => url === media
+    ? htmlPage('<script src="/build-' + v + '.js" href="/stray.js"></script><svg><script href="/icon.js"></script></svg>')
+    : new Response("x");
+  assert.equal((await w.message(shell([ORIGIN + "/build-1.js"])))[0].reason, null);
+  v = "2";
+  assert.equal((await w.message(shell([ORIGIN + "/build-1.js"])))[0].reason, "reload");
+});
+
 test("changed library names also require reloading inline or undigested install facts", async () => {
   const w = boot();
   const src = ORIGIN + "/phoenix_kit_modules.js";

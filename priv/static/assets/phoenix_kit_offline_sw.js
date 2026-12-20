@@ -527,7 +527,7 @@
     // Consume complete tags (including quoted attributes) so a custom
     // element such as <template-panel> cannot hide the next live script.
     var tags = /<!--[\s\S]*?-->|<(\/?)([a-z][^\s/>]*)(?=[\s/>])((?:"[^"]*"|'[^']*'|[^'">])*)>/gi;
-    var m, depth = 0;
+    var m, depth = 0, foreign = 0;
     while ((m = tags.exec(html))) {
       if (!m[2]) continue;
       var kind = m[2].toLowerCase(), attrs = m[3];
@@ -535,9 +535,15 @@
         depth = m[1] ? Math.max(0, depth - 1) : depth + 1;
         continue;
       }
+      if (kind === "svg" || kind === "math") {
+        if (m[1]) foreign = Math.max(0, foreign - 1);
+        else if (!/\/\s*$/.test(attrs)) foreign += 1;
+        continue;
+      }
       if (m[1]) continue;
-      // Tags written as text cannot open or close a template.
-      if (/^(script|noscript|style|textarea|title|iframe|xmp|noembed|noframes)$/.test(kind)) {
+      // Tags written as text cannot open or close a template. Inside SVG
+      // and MathML these elements hold markup, and <title/> closes itself.
+      if (!foreign && /^(script|noscript|style|textarea|title|iframe|xmp|noembed|noframes)$/.test(kind)) {
         var end = new RegExp("</" + kind + "(?=[\\s/>])[^>]*>", "ig");
         end.lastIndex = tags.lastIndex;
         var close = end.exec(html);
@@ -549,7 +555,11 @@
       if (depth || !/^(script|link|base)$/.test(kind)) continue;
       var marked = /\sdata-pk-offline-required(?:\s|=|$)/i.test(attrs);
       if (kind === "link" && !marked && !/\srel\s*=\s*["']?stylesheet\b/i.test(attrs)) continue;
-      var src = /\s(?:src|href)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"']+))/i.exec(attrs);
+      // What the element loads: a script its src (an SVG script's href is
+      // not listed by the tab either), a stylesheet and <base> their href.
+      var src = (kind === "script"
+        ? /\ssrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"']+))/i
+        : /\shref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"']+))/i).exec(attrs);
       if (!src) continue;
       var url = new URL((src[1] || src[2] || src[3] || "").replace(/&amp;/gi, "&"), page);
       if (kind === "base") { page = url.href; continue; }
