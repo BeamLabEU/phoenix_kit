@@ -1,5 +1,61 @@
 # PhoenixKit 3.13.0 release review — Codex
 
+## Review of `8461c6789` and fixes in `a5e77d42b` on 2026-12-20
+
+**Claude's examples passed. I reproduced and fixed two further regressions.**
+I compared the worker before Claude's change, the worker on `c21e9c21f`
+and the updated worker in Chromium 159. The ordinary `<noscript>` stylesheet
+and `<template>` script no longer prevent a save. A CORS response can
+replace an opaque optional copy, and an opaque response cannot replace a
+checked one.
+
+### BUG - MEDIUM — The deployment check could skip a live script (fixed)
+
+I saved a page containing
+`<template-panel><script src="/build-1.js"></script></template-panel><template></template>`.
+I changed the server's HTML to name `build-2.js` and saved from the open
+tab. The worker treated the custom element as the start of a template and
+skipped everything through the real template's closing tag. It reported
+success. The new script was missing offline. Conversely, an unchanged
+nested template could cause a permanent reload prompt, as Claude noted.
+
+The [worker](../../../priv/static/assets/phoenix_kit_offline_sw.js#L524)
+now reads complete tag names, tracks template depth and skips text such as
+the contents of a textarea. The stale tab now receives `reload` and the
+first script still runs offline. The nested template saves successfully.
+
+### BUG - MEDIUM — An optional refresh could overwrite another page's required script (fixed)
+
+I saved two paths under one account. The first marked a cross-origin
+script `data-pk-offline-required`. The second used the same URL without
+the marker. Its background refresh received a 200 HTML sign-in page with
+CORS headers. The worker replaced the script and the first page lost it
+offline. The prior worker preserved the script.
+
+The [worker](../../../priv/static/assets/phoenix_kit_offline_sw.js#L451)
+now marks optional requests only in Cache Storage. A required save removes
+the marker. An optional refresh cannot replace a required entry. I verified
+that a checked optional script still refreshes and that the required page
+retains its script. Older caches lack the marker, so checked entries stay
+protected even if they were optional. Older opaque entries can still be
+replaced. This protects shared entries across pages. It does not validate
+the contents of an arbitrary 200 response when first saving a required URL.
+
+### Checks
+
+- All 16 earlier Chromium scenarios passed. I also ran eight host markup
+  and cache cases and four worker upgrade cases using temporary localhost
+  fixtures, the generated worker and the shipped public bundle.
+- Five of seven added [worker tests](../../../test/js/offline_worker.test.cjs#L545)
+  failed on `c21e9c21f`. The other two cover quoted attributes and an
+  empty SVG title. All seven passed after the fixes.
+- All 69 tests in the eight offline Elixir test files passed with
+  PostgreSQL. The role lacks `CREATEROLE`. I did not repeat the full
+  Elixir suite.
+- `mix precommit` passed with 1,702 JavaScript tests. `mix prerelease`
+  passed all seven release checks and removed the tarball. ExDoc still
+  warns about references to filtered modules.
+
 ## Fixes and verification of `cbac041e3` on 2026-12-20
 
 **All three findings from the review of `820f91ed9` are closed.** This
