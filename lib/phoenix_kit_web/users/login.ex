@@ -92,13 +92,6 @@ defmodule PhoenixKitWeb.Users.Login do
 
   def handle_event("email_typed", _params, socket), do: {:noreply, socket}
 
-  # A tab opened before an upgrade still runs the old bundle, whose passkey hook
-  # sent its events to this page; since the button became a component of its
-  # own they go there. Answer them with nothing rather than crash the page: the
-  # old hook then has no options and does nothing, and a reload brings the new one.
-  def handle_event("passkey_options", _params, socket), do: {:reply, %{}, socket}
-  def handle_event("passkey_" <> _event, _params, socket), do: {:noreply, socket}
-
   defp generate_session_id do
     :crypto.strong_rand_bytes(16) |> Base.encode64()
   end

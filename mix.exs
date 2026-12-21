@@ -596,6 +596,7 @@ defmodule PhoenixKit.MixProject do
         "guides/per-module-i18n.md",
         "guides/email-templates.md",
         "guides/offline-media.md",
+        "guides/sign-in-on-your-own-page.md",
         "lib/phoenix_kit/dashboard/ADMIN_README.md"
       ],
       groups_for_extras: [

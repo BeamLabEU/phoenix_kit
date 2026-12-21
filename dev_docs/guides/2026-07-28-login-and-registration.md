@@ -389,60 +389,16 @@ Opt-in (`passkey_login_enabled`, Settings → Authorization). Plan and decisions
 
 ## Offering sign-in on your own page
 
-A checkout, a paywall or a comment form can offer the ways in the site has on
-without redrawing the log-in page's buttons. Two pieces, both ready to use:
+The host-facing guide is `guides/sign-in-on-your-own-page.md` (published): `PhoenixKit.SignInOptions.for_page/2`
+and `<.sign_in_options>`. Landmines for core code:
 
-- **`PhoenixKit.SignInOptions.for_page(page, opts)`** — the one list. `page` is
-  `:login` or `:register`; it returns a `%SignInOptions{}` with `passkey?`,
-  `magic_link?`, `qr_code?`, `oauth_providers`, `module_methods` (the enabled
-  modules' `sign_in_methods/0` entries for that page, labels resolved) and
-  `client_ip`. The log-in and registration pages ask it too, so there is one
-  source of truth: a method core or a module adds later is on your page with no
-  change on it, and one the site turns off is gone from it.
-- **`<PhoenixKitWeb.Components.SignInOptions.sign_in_options options={…} return_to={…} />`**
-  — draws the same grid as the log-in page (the `AuthMethods` wrapper, the "or"
-  divider), nothing at all while no method is on. Every link carries
-  `Routes.return_to_query/1`, so only a local path travels.
-
-```elixir
-def mount(_params, _session, socket) do
-  {:ok, assign(socket, :sign_in_options, SignInOptions.for_page(:login, socket: socket))}
-end
-```
-
-```heex
-<.sign_in_options options={@sign_in_options} return_to={~p"/checkout"} />
-```
-
-- ⚠️ **Call `for_page/2` from `mount/3`, with `socket:`.** The socket supplies
-  the host and scope a module's `:visible` check receives, and the visitor's
-  address (`client_ip`), which is readable in `mount/3` only. Called later the
-  address is `nil` and the passkey rate limit does not count (the policy of
-  every other door here for an unreadable address). Without a socket (a
-  controller) pass `host:` / `scope:` yourself; passkey is then never offered.
-- **Passkey works on any LiveView, and the page defines no `handle_event`.** The
-  button is a LiveComponent (`PhoenixKitWeb.Live.Components.PasskeySignIn`) that
-  owns the challenge; the hook sits on its root element (keep it there: the browser
-  sends a hook's events to the closest component), so the three events (`passkey_options`, `passkey_sign_in`, `passkey_failed`) never reach the
-  page. A verified passkey ends as on the log-in page: one-time token,
-  `PasskeyLoginComplete`, `log_in_user/3`. Never complete a passkey from the host
-  LiveView.
-  - The page has no "Keep me logged in" box, so the site's default applies
-    (`Auth.remember_me_params/0`); a `remember_me` the browser sends is ignored.
-    The log-in page passes `remember_me_selector="#user_remember_me"` to use its own.
-  - A refusal is shown under the button (`#passkey-sign-in-error`): a component
-    cannot put a flash on its page.
-  - The browser's passkey *suggestions* in a field need
-    `autocomplete="username webauthn"`; only the log-in page has one and sets
-    `suggestions`.
-- **Plain `href` links by default**, so the block works in a controller page too;
-  a LiveView page that wants LiveView navigation to the kit's own pages passes
-  `links={:navigate}`.
-- ⚠️ **One block per page.** The wrapper, the passkey component and the link ids
-  are fixed (`auth-methods`, `passkey-sign-in`, `login-magic-link`, …).
-- **A page that draws its own buttons** reads the struct, and keeps the rules of
-  "Carrying `return_to` between auth pages": the value is untrusted until
-  `Routes.local_path?/1`.
+- ⚠️ **A new built-in sign-in method goes into `SignInOptions.for_page/2` and the component**, never into the
+  log-in or registration templates, or it will be missing everywhere else.
+- ⚠️ **`for_page/2` is called in `mount/3` and returns nothing for an authenticated scope** (no second
+  sign-in over a live session). Passkey needs `socket:` and the `site_url` host.
+- The passkey events belong to `PhoenixKitWeb.Live.Components.PasskeySignIn`, whose root carries the hook
+  `PasskeySignInComponent`: a bundle from before this hook does not know the name, so a stale tab sends nothing
+  instead of pushing `passkey_options` to a page that has no handler. Never put the old name back on it.
 
 ## Sign-in methods from modules
 

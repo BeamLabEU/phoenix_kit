@@ -21,6 +21,7 @@ defmodule PhoenixKitWeb.SignInOptionsTest do
   alias PhoenixKit.SignInOptions
   alias PhoenixKit.Test.SoftAuthenticator
   alias PhoenixKit.Users.Auth
+  alias PhoenixKit.Users.Auth.Scope
   alias PhoenixKit.Users.Passkeys
   alias PhoenixKit.Utils.Routes
   alias PhoenixKitWeb.Components.SignInOptions, as: Component
@@ -60,7 +61,7 @@ defmodule PhoenixKitWeb.SignInOptionsTest do
   @switches ~w(magic_link_login_enabled magic_link_registration_enabled allow_registration
                passkey_login_enabled qr_login_enabled oauth_enabled oauth_google_enabled
                oauth_google_client_id oauth_google_client_secret
-               remember_me_enabled remember_me_default)
+               remember_me_enabled remember_me_default site_url)
 
   setup %{conn: conn} do
     saved = for key <- @switches, do: {key, Settings.get_setting(key)}
@@ -75,7 +76,8 @@ defmodule PhoenixKitWeb.SignInOptionsTest do
           {"oauth_enabled", "false"},
           {"oauth_google_enabled", "false"},
           {"remember_me_enabled", "true"},
-          {"remember_me_default", "true"}
+          {"remember_me_default", "true"},
+          {"site_url", "http://www.example.com"}
         ],
         do: Settings.update_setting(key, value)
 
@@ -167,6 +169,42 @@ defmodule PhoenixKitWeb.SignInOptionsTest do
       # A controller page has no LiveView to run the ceremony in.
       refute SignInOptions.for_page(:login).passkey?
       refute SignInOptions.for_page(:register, socket: socket()).passkey?
+    end
+
+    test "a passkey is offered on the site's own host only" do
+      enable("passkey_login_enabled")
+      own = %Phoenix.LiveView.Socket{host_uri: %URI{host: "WWW.example.com"}}
+      other = %Phoenix.LiveView.Socket{host_uri: %URI{host: "shop.other.example"}}
+
+      assert SignInOptions.for_page(:login, socket: own).passkey?
+      refute SignInOptions.for_page(:login, socket: other).passkey?
+      # The other methods are unaffected.
+      assert SignInOptions.for_page(:login, socket: other).magic_link?
+    end
+
+    test "a signed-in visitor is offered nothing" do
+      enable("passkey_login_enabled")
+      enable("qr_login_enabled")
+      register([EnabledModule])
+      scope = %Scope{authenticated?: true}
+      anonymous = %Scope{authenticated?: false}
+
+      socket = %Phoenix.LiveView.Socket{assigns: %{phoenix_kit_current_scope: scope}}
+      options = SignInOptions.for_page(:login, socket: socket)
+
+      assert options == %SignInOptions{page: :login}
+      refute SignInOptions.any?(options)
+      assert SignInOptions.for_page(:register, scope: scope) == %SignInOptions{page: :register}
+
+      # An anonymous scope, or none, is a visitor to be offered the methods.
+      assert SignInOptions.any?(SignInOptions.for_page(:login, scope: anonymous))
+      assert SignInOptions.any?(SignInOptions.for_page(:login))
+
+      anonymous_socket = %Phoenix.LiveView.Socket{
+        assigns: %{phoenix_kit_current_scope: anonymous}
+      }
+
+      assert SignInOptions.for_page(:login, socket: anonymous_socket).passkey?
     end
 
     test "OAuth providers are the configured ones" do
@@ -381,7 +419,7 @@ defmodule PhoenixKitWeb.SignInOptionsTest do
       live_isolated(conn, SignInOptionsHostLive, session: session)
     end
 
-    defp passkey(view), do: element(view, "#passkey-sign-in")
+    defp passkey(view), do: element(view, "#auth-methods-passkey")
 
     test "the page defines no handle_event of its own" do
       refute function_exported?(SignInOptionsHostLive, :handle_event, 3)
@@ -391,7 +429,9 @@ defmodule PhoenixKitWeb.SignInOptionsTest do
       {:ok, view, html} = host(conn)
 
       assert html =~ "data-passkey-sign-in"
-      assert html =~ ~s(phx-hook="PasskeySignIn")
+      assert html =~ ~s(phx-hook="PasskeySignInComponent")
+      # The name an older bundle does not know, so a stale tab sends nothing.
+      refute html =~ ~s(phx-hook="PasskeySignIn")
       refute html =~ "data-passkey-suggestions"
       refute html =~ "data-remember-me"
       assert has_element?(view, "#host-page #auth-methods")
@@ -462,7 +502,7 @@ defmodule PhoenixKitWeb.SignInOptionsTest do
       bad = SoftAuthenticator.assert(auth, options, user.uuid, user_verified: false)
 
       assert render_hook(passkey(view), "passkey_sign_in", bad) =~ "That passkey did not work"
-      assert has_element?(view, "#passkey-sign-in-error[role=alert]")
+      assert has_element?(view, "#auth-methods-passkey-error[role=alert]")
 
       good = SoftAuthenticator.assert(auth, options, user.uuid)
       assert render_hook(passkey(view), "passkey_sign_in", good) =~ "That passkey did not work"
@@ -476,12 +516,12 @@ defmodule PhoenixKitWeb.SignInOptionsTest do
       # The hook starts a suggestion request after a failed prompt.
       render_hook(passkey(view), "passkey_options", %{"conditional" => true})
       assert_reply(view, %{options: _})
-      assert has_element?(view, "#passkey-sign-in-error")
+      assert has_element?(view, "#auth-methods-passkey-error")
 
       # Pressing the button again clears it.
       render_hook(passkey(view), "passkey_options", %{"conditional" => false})
       assert_reply(view, %{options: _})
-      refute has_element?(view, "#passkey-sign-in-error")
+      refute has_element?(view, "#auth-methods-passkey-error")
     end
 
     test "answers are rate limited before anything is looked up", %{conn: conn} do
@@ -491,6 +531,20 @@ defmodule PhoenixKitWeb.SignInOptionsTest do
         for _ <- 1..11, do: render_hook(passkey(view), "passkey_sign_in", %{"rawId" => "AA"})
 
       assert List.last(htmls) =~ "Too many attempts"
+    end
+
+    test "options asked outside mount carry no address, so the limit does not count", %{
+      conn: conn
+    } do
+      {:ok, view, _html} = host(conn, %{"late" => true})
+      # The late options arrive with the connected mount.
+      assert render(view) =~ "data-passkey-sign-in"
+
+      htmls =
+        for _ <- 1..15, do: render_hook(passkey(view), "passkey_sign_in", %{"rawId" => "AA"})
+
+      refute Enum.any?(htmls, &(&1 =~ "Too many attempts"))
+      assert List.last(htmls) =~ "That passkey did not work"
     end
 
     test "with no checkbox on the page the site's remember-me default applies", %{conn: conn} do
@@ -531,7 +585,7 @@ defmodule PhoenixKitWeb.SignInOptionsTest do
       {:ok, view, html} = host(conn)
 
       refute html =~ "data-passkey-sign-in"
-      refute has_element?(view, "#passkey-sign-in")
+      refute has_element?(view, "#auth-methods-passkey")
     end
   end
 end

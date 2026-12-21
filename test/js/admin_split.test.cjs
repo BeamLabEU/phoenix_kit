@@ -32,7 +32,7 @@ test.after(() => {
 
 // Every hook `phoenix_kit.js` registered before the split (unchanged in 3.0.0), plus
 // the ones added since (`RemovalModal`, #999; `UploadManager`, #1006; `AudioRecorder`, 3.4.0;
-// `PasskeySignIn` and `PasskeyRegister`, the passkeys of the sign-in page and the Security tab; `NavTabsOverflow`,
+// `PasskeySignIn` (and `PasskeySignInComponent`, the name the sign-in block's component uses) and `PasskeyRegister`, the passkeys of the sign-in page and the Security tab; `NavTabsOverflow`,
 // the opt-in overflow menu of `<.nav_tabs>`, admin until a page outside the admin area opts in; `Turnstile`, the
 // Cloudflare bot check of the sign-up, magic-link, confirmation and password-reset forms; `PkFitHeight`, the
 // max-height of an overlay, and `PkResizable`, the grips of `<.resizable_modal>`, both generic primitives any page
@@ -44,7 +44,7 @@ const PUBLIC = `LibraryLoadNotice CookieConsent FlashAutoDismiss TimezoneOffset 
   SelectOnMount TimeAgo CopyToClipboard FadeOut PreserveScroll InfiniteScroll PageSizeAutoFit
   MaintenanceCountdown PkShiftEnter PkUrlMirror PhoenixKitUrlState PkCheckboxIndeterminate PkDateInput
   PkChartCrosshair ViewportPopover Leaf FrescoViewer FrescoCanvas TesseraLayer EtcherLayer
-  MentionInput UploadStats UploadGuard PkUploadEdit FormDraft AudioRecorder PasskeySignIn PasskeyRegister Turnstile PkFitHeight
+  MentionInput UploadStats UploadGuard PkUploadEdit FormDraft AudioRecorder PasskeySignIn PasskeySignInComponent PasskeyRegister Turnstile PkFitHeight
   PkResizable MagicLinkWait PkDateTimeInput`.split(/\s+/);
 
 const ADMIN = `SortableGrid MediaImageZoom MarkdownEditor InstantViewer ViewerKeydown ViewerPaneFit
@@ -79,8 +79,8 @@ const plain = (v) => JSON.parse(JSON.stringify(v));
 
 // ── The inventory ──────────────────────────────────────────────────────────
 
-test("the two lists are disjoint and together are the 88 hooks the bundles have", () => {
-  assert.equal(PUBLIC.length, 44);
+test("the two lists are disjoint and together are the 89 hooks the bundles have", () => {
+  assert.equal(PUBLIC.length, 45);
   assert.equal(ADMIN.length, 44);
   assert.deepEqual(PUBLIC.filter((n) => ADMIN.includes(n)), []);
 });

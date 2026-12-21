@@ -9063,7 +9063,7 @@ msgstr "Größte zuerst"
 msgid "List"
 msgstr "Liste"
 
-#: lib/phoenix_kit_web/components/sign_in_options.ex:94
+#: lib/phoenix_kit_web/components/sign_in_options.ex:96
 #: lib/phoenix_kit_web/components/user_dashboard_nav.ex:420
 #: lib/phoenix_kit_web/live/settings/authorization.ex:420
 #, elixir-autogen, elixir-format
@@ -26942,7 +26942,7 @@ msgstr "Keine Passkeys."
 
 #: lib/phoenix_kit/users/passkeys.ex:270
 #: lib/phoenix_kit/users/passkeys.ex:277
-#: lib/phoenix_kit_web/live/components/passkey_sign_in.ex:115
+#: lib/phoenix_kit_web/live/components/passkey_sign_in.ex:120
 #, elixir-autogen, elixir-format
 msgid "Passkey"
 msgstr "Passkey"
@@ -27029,7 +27029,7 @@ msgstr "Mit einem Passkey angemeldet."
 msgid "That passkey could not be added. Try again, or use another device."
 msgstr "Der Passkey konnte nicht hinzugefügt werden. Versuchen Sie es erneut oder verwenden Sie ein anderes Gerät."
 
-#: lib/phoenix_kit_web/live/components/passkey_sign_in.ex:146
+#: lib/phoenix_kit_web/live/components/passkey_sign_in.ex:153
 #, elixir-autogen, elixir-format
 msgid "That passkey did not work. Try again, or sign in another way."
 msgstr "Dieser Passkey hat nicht funktioniert. Versuchen Sie es erneut oder melden Sie sich anders an."
@@ -27054,7 +27054,7 @@ msgstr "Diese Passkey-Anmeldung ist abgelaufen. Bitte versuchen Sie es erneut."
 msgid "To add a passkey, sign out and sign in again, then come back here within %{minutes} minutes. This keeps someone who finds your device unlocked from adding a passkey of their own."
 msgstr "Um einen Passkey hinzuzufügen, melden Sie sich ab und wieder an und kehren Sie innerhalb von %{minutes} Minuten hierher zurück. So kann niemand, der Ihr Gerät entsperrt vorfindet, einen eigenen Passkey hinzufügen."
 
-#: lib/phoenix_kit_web/live/components/passkey_sign_in.ex:87
+#: lib/phoenix_kit_web/live/components/passkey_sign_in.ex:91
 #, elixir-autogen, elixir-format
 msgid "Too many attempts. Wait a minute and try again."
 msgstr "Zu viele Versuche. Warten Sie eine Minute und versuchen Sie es erneut."
@@ -28561,7 +28561,7 @@ msgstr "Sie erhalten dies, weil „Kommentare“ aktiviert ist."
 msgid "You signed in from a new phone in Tallinn."
 msgstr "Sie haben sich mit einem neuen Telefon in Tallinn angemeldet."
 
-#: lib/phoenix_kit_web/components/sign_in_options.ex:102
+#: lib/phoenix_kit_web/components/sign_in_options.ex:104
 #, elixir-autogen, elixir-format
 msgid "QR code"
 msgstr "QR-Code"

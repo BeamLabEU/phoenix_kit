@@ -25,13 +25,22 @@ defmodule PhoenixKit.SignInOptions do
         return_to={@current_path}
       />
 
+  A visitor who is already signed in (an authenticated scope, an impersonating
+  admin included) is offered nothing: every field is empty and `any?/1` is
+  false. Signing in again would renew the session and drop the browser's other
+  accounts, and it matches `PhoenixKit.SignInMethod`, whose `:visible` checks
+  only ever see the anonymous scope. The log-in and registration pages redirect
+  a signed-in visitor before they ask; a page of your own does not, so this is
+  the guard.
+
   ## Fields
 
     * `:page` — `:login` or `:register`.
     * `:passkey?` — passkey sign-in is on **and** the page can run it: only for
-      `:login`, and only when called with a LiveView `socket:`. The passkey
-      ceremony needs a connected LiveView (see the component), so a controller
-      page never gets it.
+      `:login`, only when called with a LiveView `socket:` (the passkey ceremony
+      needs a connected LiveView, so a controller page never gets it), and not
+      on a host other than the site's own (`site_url`): a passkey belongs to
+      that host, so the button could only fail anywhere else.
     * `:magic_link?` — the magic-link page for this `page` is open (for
       `:register`, registration itself has to be open too).
     * `:qr_code?` — QR sign-in is on (`:login` only).
@@ -47,6 +56,7 @@ defmodule PhoenixKit.SignInOptions do
 
   alias PhoenixKit.Settings
   alias PhoenixKit.SignInMethod
+  alias PhoenixKit.Users.Auth.Scope
   alias PhoenixKit.Users.OAuthAvailability
   alias PhoenixKit.Users.Passkeys
   alias PhoenixKit.Users.QrLogin
@@ -98,9 +108,15 @@ defmodule PhoenixKit.SignInOptions do
   def for_page(page, opts) when page in [:login, :register] do
     socket = live_socket(opts[:socket])
 
+    if signed_in?(socket, opts), do: %__MODULE__{page: page}, else: build(page, socket, opts)
+  end
+
+  def for_page(page, _opts), do: %__MODULE__{page: page}
+
+  defp build(page, socket, opts) do
     %__MODULE__{
       page: page,
-      passkey?: page == :login and socket != nil and Passkeys.enabled?(),
+      passkey?: page == :login and socket != nil and Passkeys.enabled?() and own_host?(socket),
       magic_link?: magic_link?(page),
       qr_code?: page == :login and QrLogin.enabled?(),
       oauth_providers: OAuthAvailability.configured_providers_cached(),
@@ -109,14 +125,29 @@ defmodule PhoenixKit.SignInOptions do
     }
   end
 
-  def for_page(page, _opts), do: %__MODULE__{page: page}
-
   @doc "Whether at least one method is on, so the block (and its divider) is worth drawing."
   @spec any?(t()) :: boolean()
   def any?(%__MODULE__{} = options) do
     options.passkey? or options.magic_link? or options.qr_code? or
       options.oauth_providers != [] or options.module_methods != []
   end
+
+  defp signed_in?(socket, opts) do
+    scope =
+      case socket do
+        %Phoenix.LiveView.Socket{assigns: assigns} -> assigns[:phoenix_kit_current_scope]
+        nil -> opts[:scope]
+      end
+
+    scope != nil and Scope.authenticated?(scope)
+  end
+
+  # The page's host, when the socket knows it (not outside a router), against the
+  # host the passkeys belong to.
+  defp own_host?(%Phoenix.LiveView.Socket{host_uri: %URI{host: host}}) when is_binary(host),
+    do: String.downcase(host) == String.downcase(Passkeys.relying_party().rp_id || "")
+
+  defp own_host?(_socket), do: true
 
   defp magic_link?(:login), do: Auth.magic_link_login_enabled?()
 

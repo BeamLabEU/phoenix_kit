@@ -175,6 +175,11 @@ function suggestionsElement() {
   };
 }
 
+test("the sign-in block's component hook is the sign-in hook under its own name", () => {
+  assert.ok(window.PhoenixKitHooks.PasskeySignInComponent);
+  assert.equal(window.PhoenixKitHooks.PasskeySignInComponent, window.PhoenixKitHooks.PasskeySignIn);
+});
+
 function passkeyBrowser(t, credentials, conditional) {
   const previousNavigator = Object.getOwnPropertyDescriptor(globalThis, "navigator");
   Object.defineProperty(globalThis, "navigator", {

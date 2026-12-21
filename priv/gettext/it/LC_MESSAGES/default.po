@@ -9063,7 +9063,7 @@ msgstr "Prima i più grandi"
 msgid "List"
 msgstr "Elenco"
 
-#: lib/phoenix_kit_web/components/sign_in_options.ex:94
+#: lib/phoenix_kit_web/components/sign_in_options.ex:96
 #: lib/phoenix_kit_web/components/user_dashboard_nav.ex:420
 #: lib/phoenix_kit_web/live/settings/authorization.ex:420
 #, elixir-autogen, elixir-format
@@ -26942,7 +26942,7 @@ msgstr "Nessuna passkey."
 
 #: lib/phoenix_kit/users/passkeys.ex:270
 #: lib/phoenix_kit/users/passkeys.ex:277
-#: lib/phoenix_kit_web/live/components/passkey_sign_in.ex:115
+#: lib/phoenix_kit_web/live/components/passkey_sign_in.ex:120
 #, elixir-autogen, elixir-format
 msgid "Passkey"
 msgstr "Passkey"
@@ -27029,7 +27029,7 @@ msgstr "Accesso effettuato con una passkey."
 msgid "That passkey could not be added. Try again, or use another device."
 msgstr "Impossibile aggiungere la passkey. Riprova o usa un altro dispositivo."
 
-#: lib/phoenix_kit_web/live/components/passkey_sign_in.ex:146
+#: lib/phoenix_kit_web/live/components/passkey_sign_in.ex:153
 #, elixir-autogen, elixir-format
 msgid "That passkey did not work. Try again, or sign in another way."
 msgstr "La passkey non ha funzionato. Riprova o accedi in un altro modo."
@@ -27054,7 +27054,7 @@ msgstr "Questo accesso con passkey è scaduto. Riprova."
 msgid "To add a passkey, sign out and sign in again, then come back here within %{minutes} minutes. This keeps someone who finds your device unlocked from adding a passkey of their own."
 msgstr "Per aggiungere una passkey, esci e accedi di nuovo, poi torna qui entro %{minutes} minuti. Così chi trova il tuo dispositivo sbloccato non può aggiungere una passkey propria."
 
-#: lib/phoenix_kit_web/live/components/passkey_sign_in.ex:87
+#: lib/phoenix_kit_web/live/components/passkey_sign_in.ex:91
 #, elixir-autogen, elixir-format
 msgid "Too many attempts. Wait a minute and try again."
 msgstr "Troppi tentativi. Attendi un minuto e riprova."
@@ -28561,7 +28561,7 @@ msgstr "Ricevi questo perché «Commenti» è attivo."
 msgid "You signed in from a new phone in Tallinn."
 msgstr "Hai effettuato l’accesso da un nuovo telefono a Tallinn."
 
-#: lib/phoenix_kit_web/components/sign_in_options.ex:102
+#: lib/phoenix_kit_web/components/sign_in_options.ex:104
 #, elixir-autogen, elixir-format
 msgid "QR code"
 msgstr "Codice QR"

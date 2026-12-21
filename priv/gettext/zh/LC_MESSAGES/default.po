@@ -9032,7 +9032,7 @@ msgstr "最大优先"
 msgid "List"
 msgstr "列表"
 
-#: lib/phoenix_kit_web/components/sign_in_options.ex:94
+#: lib/phoenix_kit_web/components/sign_in_options.ex:96
 #: lib/phoenix_kit_web/components/user_dashboard_nav.ex:420
 #: lib/phoenix_kit_web/live/settings/authorization.ex:420
 #, elixir-autogen, elixir-format
@@ -26963,7 +26963,7 @@ msgstr "没有通行密钥。"
 
 #: lib/phoenix_kit/users/passkeys.ex:270
 #: lib/phoenix_kit/users/passkeys.ex:277
-#: lib/phoenix_kit_web/live/components/passkey_sign_in.ex:115
+#: lib/phoenix_kit_web/live/components/passkey_sign_in.ex:120
 #, elixir-autogen, elixir-format
 msgid "Passkey"
 msgstr "通行密钥"
@@ -27050,7 +27050,7 @@ msgstr "已使用通行密钥登录。"
 msgid "That passkey could not be added. Try again, or use another device."
 msgstr "无法添加该通行密钥。请重试，或使用其他设备。"
 
-#: lib/phoenix_kit_web/live/components/passkey_sign_in.ex:146
+#: lib/phoenix_kit_web/live/components/passkey_sign_in.ex:153
 #, elixir-autogen, elixir-format
 msgid "That passkey did not work. Try again, or sign in another way."
 msgstr "该通行密钥无效。请重试，或用其他方式登录。"
@@ -27075,7 +27075,7 @@ msgstr "此通行密钥登录已过期。请重试。"
 msgid "To add a passkey, sign out and sign in again, then come back here within %{minutes} minutes. This keeps someone who finds your device unlocked from adding a passkey of their own."
 msgstr "要添加通行密钥，请先退出并重新登录，然后在 %{minutes} 分钟内回到这里。这样，捡到您未锁定设备的人就无法添加自己的通行密钥。"
 
-#: lib/phoenix_kit_web/live/components/passkey_sign_in.ex:87
+#: lib/phoenix_kit_web/live/components/passkey_sign_in.ex:91
 #, elixir-autogen, elixir-format
 msgid "Too many attempts. Wait a minute and try again."
 msgstr "尝试次数过多。请等待一分钟后重试。"
@@ -28581,7 +28581,7 @@ msgstr "你收到此通知，是因为“评论”已开启。"
 msgid "You signed in from a new phone in Tallinn."
 msgstr "你在塔林用一部新手机登录了。"
 
-#: lib/phoenix_kit_web/components/sign_in_options.ex:102
+#: lib/phoenix_kit_web/components/sign_in_options.ex:104
 #, elixir-autogen, elixir-format
 msgid "QR code"
 msgstr "二维码"

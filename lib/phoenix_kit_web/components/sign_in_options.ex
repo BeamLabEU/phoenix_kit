@@ -29,7 +29,7 @@ defmodule PhoenixKitWeb.Components.SignInOptions do
   LiveComponent that owns the challenge and answers the hook's events itself, so
   the host LiveView defines no `handle_event`. It appears only when
   `for_page/2` was given the LiveView's `socket:`, and needs the bundle's
-  `PasskeySignIn` hook (`phoenix_kit.js`) on the page, as any kit LiveView
+  `PasskeySignInComponent` hook (`phoenix_kit.js`) on the page, as any kit LiveView
   component does.
   """
   use Phoenix.Component
@@ -60,7 +60,9 @@ defmodule PhoenixKitWeb.Components.SignInOptions do
     default: nil,
     doc: "an address the visitor typed, carried to the magic-link page (`EmailCarry`)"
 
-  attr :id, :string, default: "auth-methods"
+  attr :id, :string,
+    default: "auth-methods",
+    doc: "the wrapper's DOM id; the passkey button's is `<id>-passkey`"
 
   attr :remember_me_selector, :string,
     default: nil,
@@ -78,7 +80,7 @@ defmodule PhoenixKitWeb.Components.SignInOptions do
       <.live_component
         :if={@options.passkey?}
         module={PasskeySignIn}
-        id="passkey-sign-in"
+        id={"#{@id}-passkey"}
         return_to={@return_to}
         client_ip={@options.client_ip}
         remember_me_selector={@remember_me_selector}

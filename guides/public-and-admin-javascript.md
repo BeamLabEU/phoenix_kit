@@ -108,7 +108,7 @@ something every page needs. (`MentionInput`, `UploadStats` and `UploadGuard` are
 an upload form, a comment box. So is `PkUploadEdit`, the photo editor of `<.file_upload edit_images>`, and
 `FormDraft`, the opt-in drafts of a form (`<.simple_form draft>`). `<.photo_gallery>`'s lightbox is no hook at
 all: delegated document listeners (`data-pk-gallery-*`), because controller pages render it too. So is `AudioRecorder`: `<.audio_recorder>` is a form primitive any page can use.
-So are `PasskeySignIn` and `PasskeyRegister`: core renders them in the sign-in block (`<.sign_in_options>`, which the log-in page uses and any page of a host or module can) and on the Security tab of the
+So are `PasskeySignIn` (also registered as `PasskeySignInComponent`, the name the sign-in block's component uses, so a page running an older bundle does not push its events to a LiveView that has no handler) and `PasskeyRegister`: core renders them in the sign-in block (`<.sign_in_options>`, which the log-in page uses and any page of a host or module can) and on the Security tab of the
 account settings, a page in the host's own layout. So is `Turnstile`: core renders it on its sign-up, magic-link,
 confirmation and password-reset forms. So is `PkFitHeight`: it fits the `max-height` of an overlay (a menu under a
 field, a list in a dialog) to the room its scrolling ancestor has left, a UI primitive any page can put on an

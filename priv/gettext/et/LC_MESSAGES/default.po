@@ -9069,7 +9069,7 @@ msgstr "Suurimad enne"
 msgid "List"
 msgstr "Loendivaade"
 
-#: lib/phoenix_kit_web/components/sign_in_options.ex:94
+#: lib/phoenix_kit_web/components/sign_in_options.ex:96
 #: lib/phoenix_kit_web/components/user_dashboard_nav.ex:420
 #: lib/phoenix_kit_web/live/settings/authorization.ex:420
 #, elixir-autogen, elixir-format
@@ -26952,7 +26952,7 @@ msgstr "Pääsuvõtmeid pole."
 
 #: lib/phoenix_kit/users/passkeys.ex:270
 #: lib/phoenix_kit/users/passkeys.ex:277
-#: lib/phoenix_kit_web/live/components/passkey_sign_in.ex:115
+#: lib/phoenix_kit_web/live/components/passkey_sign_in.ex:120
 #, elixir-autogen, elixir-format
 msgid "Passkey"
 msgstr "Pääsuvõti"
@@ -27039,7 +27039,7 @@ msgstr "Sisse logitud pääsuvõtmega."
 msgid "That passkey could not be added. Try again, or use another device."
 msgstr "Pääsuvõtit ei saanud lisada. Proovige uuesti või kasutage teist seadet."
 
-#: lib/phoenix_kit_web/live/components/passkey_sign_in.ex:146
+#: lib/phoenix_kit_web/live/components/passkey_sign_in.ex:153
 #, elixir-autogen, elixir-format
 msgid "That passkey did not work. Try again, or sign in another way."
 msgstr "See pääsuvõti ei töötanud. Proovige uuesti või logige sisse muul viisil."
@@ -27064,7 +27064,7 @@ msgstr "See pääsuvõtmega sisselogimine on aegunud. Palun proovige uuesti."
 msgid "To add a passkey, sign out and sign in again, then come back here within %{minutes} minutes. This keeps someone who finds your device unlocked from adding a passkey of their own."
 msgstr "Pääsuvõtme lisamiseks logige välja ja uuesti sisse ning tulge %{minutes} minuti jooksul siia tagasi. Nii ei saa keegi, kes leiab teie seadme lukustamata, lisada oma pääsuvõtit."
 
-#: lib/phoenix_kit_web/live/components/passkey_sign_in.ex:87
+#: lib/phoenix_kit_web/live/components/passkey_sign_in.ex:91
 #, elixir-autogen, elixir-format
 msgid "Too many attempts. Wait a minute and try again."
 msgstr "Liiga palju katseid. Oodake minut ja proovige uuesti."
@@ -28571,7 +28571,7 @@ msgstr "Saate selle, sest „Kommentaarid“ on sees."
 msgid "You signed in from a new phone in Tallinn."
 msgstr "Logisite sisse uue telefoniga Tallinnas."
 
-#: lib/phoenix_kit_web/components/sign_in_options.ex:102
+#: lib/phoenix_kit_web/components/sign_in_options.ex:104
 #, elixir-autogen, elixir-format
 msgid "QR code"
 msgstr "QR-kood"

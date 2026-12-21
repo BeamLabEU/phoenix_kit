@@ -21,7 +21,15 @@ defmodule PhoenixKitWeb.Integration.Users.PasskeysWebTest do
 
   setup %{conn: conn} do
     {:ok, _} = Settings.update_setting("passkey_login_enabled", "true")
-    on_exit(fn -> Settings.update_setting("passkey_login_enabled", "false") end)
+    # The test pages are served on this host; passkeys belong to the site's own.
+    previous_site_url = Settings.get_setting("site_url")
+    {:ok, _} = Settings.update_setting("site_url", "http://www.example.com")
+
+    on_exit(fn ->
+      Settings.update_setting("passkey_login_enabled", "false")
+      Settings.update_setting("site_url", previous_site_url || "")
+    end)
+
     # A peer of its own, so the passkey rate limit of one test never reaches another.
     {:ok, conn: with_peer(conn, unique_ip())}
   end
@@ -48,7 +56,7 @@ defmodule PhoenixKitWeb.Integration.Users.PasskeysWebTest do
 
   # The button is a component of its own: the hook's events go there, not to
   # the page.
-  defp passkey(view), do: element(view, "#passkey-sign-in")
+  defp passkey(view), do: element(view, "#auth-methods-passkey")
 
   defp add_passkey(user) do
     auth = SoftAuthenticator.new()
@@ -68,7 +76,8 @@ defmodule PhoenixKitWeb.Integration.Users.PasskeysWebTest do
       {:ok, _view, html} = live(conn, Routes.path("/users/log-in"))
 
       assert html =~ "data-passkey-sign-in"
-      assert html =~ ~s(phx-hook="PasskeySignIn")
+      assert html =~ ~s(phx-hook="PasskeySignInComponent")
+      refute html =~ ~s(phx-hook="PasskeySignIn")
       assert html =~ ~s(autocomplete="username webauthn")
     end
 
@@ -78,7 +87,7 @@ defmodule PhoenixKitWeb.Integration.Users.PasskeysWebTest do
 
       refute html =~ "data-passkey-sign-in"
       refute html =~ "webauthn"
-      refute has_element?(view, "#passkey-sign-in")
+      refute has_element?(view, "#auth-methods-passkey")
     end
 
     test "a page left open while the switch goes off hands out no challenge", %{conn: conn} do
@@ -88,21 +97,6 @@ defmodule PhoenixKitWeb.Integration.Users.PasskeysWebTest do
       render_hook(passkey(view), "passkey_options", %{})
       assert_reply(view, reply)
       assert reply == %{}
-    end
-
-    # A tab opened before an upgrade still runs the old hook, which sent these
-    # to the page itself.
-    test "the old bundle's events to the page are answered, not crashed on", %{conn: conn} do
-      {:ok, view, _html} = live(conn, Routes.path("/users/log-in"))
-
-      render_hook(view, "passkey_options", %{})
-      assert_reply(view, reply)
-      assert reply == %{}
-
-      render_hook(view, "passkey_sign_in", %{"rawId" => "AA"})
-      render_hook(view, "passkey_failed", %{})
-      assert render(view) =~ "Sign in to"
-      refute_redirected(view)
     end
 
     test "a passkey signs the person in through a one-time link", %{conn: conn} do

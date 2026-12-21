@@ -41,7 +41,8 @@
  *   - PkUploadEdit ............ Crop/turn a photo before upload (<.file_upload edit_images>)
  *   - FormDraft ............... Opt-in drafts of a form's fields in the browser
  *   - AudioRecorder ........... Microphone recorder behind <.audio_recorder>
- *   - PasskeySignIn, PasskeyRegister  Passkeys of the sign-in block (any LiveView) and the Security tab
+ *   - PasskeySignInComponent (also PasskeySignIn), PasskeyRegister  Passkeys of the sign-in block
+ *                               (any LiveView) and the Security tab
  *   - Turnstile ............... Cloudflare bot check on the public sign-up, magic-link,
  *                               confirmation and password-reset forms
  *   - Leaf, FrescoViewer, FrescoCanvas, TesseraLayer, EtcherLayer: wrappers that
@@ -9620,7 +9621,8 @@ function pkMentionFace(av) {
 // for a visitor who never uses a passkey, and a failed attempt cannot be
 // replayed.
 //
-// PasskeySignIn (the sign-in block, on any LiveView): the modal prompt from a
+// PasskeySignInComponent (the sign-in block, on any LiveView; `PasskeySignIn` is
+// the same hook under its old name): the modal prompt from a
 // `[data-passkey-sign-in]` button inside the hook element; with
 // `data-passkey-suggestions` on the element (the page has a username field with
 // autocomplete="username webauthn") it also starts the browser's passkey
@@ -9877,7 +9879,11 @@ function pkMentionFace(av) {
   if (typeof window !== "undefined") {
     window.PhoenixKitHooks = window.PhoenixKitHooks || {};
     window.PhoenixKitHooks.PasskeySignIn = PasskeySignIn;
-    window.PhoenixKitHooks.PasskeyRegister = PasskeyRegister;
+    // The name `PasskeySignIn`'s component puts on its root element. A tab still
+    // running an older bundle has no hook by this name, so it logs "unknown hook"
+    // and sends nothing; under the old name it would push `passkey_options` to the
+    // host LiveView on mount, which has no handler, and crash-loop the page.
+    window.PhoenixKitHooks.PasskeySignInComponent = PasskeySignIn;    window.PhoenixKitHooks.PasskeyRegister = PasskeyRegister;
   }
 
   // Exported for the Node test harness (test/js); harmless in a browser.

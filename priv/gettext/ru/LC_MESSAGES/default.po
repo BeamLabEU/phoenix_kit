@@ -9097,7 +9097,7 @@ msgstr "Сначала крупные"
 msgid "List"
 msgstr "Список"
 
-#: lib/phoenix_kit_web/components/sign_in_options.ex:94
+#: lib/phoenix_kit_web/components/sign_in_options.ex:96
 #: lib/phoenix_kit_web/components/user_dashboard_nav.ex:420
 #: lib/phoenix_kit_web/live/settings/authorization.ex:420
 #, elixir-autogen, elixir-format
@@ -27039,7 +27039,7 @@ msgstr "Ключей доступа нет."
 
 #: lib/phoenix_kit/users/passkeys.ex:270
 #: lib/phoenix_kit/users/passkeys.ex:277
-#: lib/phoenix_kit_web/live/components/passkey_sign_in.ex:115
+#: lib/phoenix_kit_web/live/components/passkey_sign_in.ex:120
 #, elixir-autogen, elixir-format
 msgid "Passkey"
 msgstr "Ключ доступа"
@@ -27126,7 +27126,7 @@ msgstr "Вы вошли по ключу доступа."
 msgid "That passkey could not be added. Try again, or use another device."
 msgstr "Не удалось добавить ключ доступа. Попробуйте ещё раз или используйте другое устройство."
 
-#: lib/phoenix_kit_web/live/components/passkey_sign_in.ex:146
+#: lib/phoenix_kit_web/live/components/passkey_sign_in.ex:153
 #, elixir-autogen, elixir-format
 msgid "That passkey did not work. Try again, or sign in another way."
 msgstr "Этот ключ доступа не сработал. Попробуйте ещё раз или войдите другим способом."
@@ -27151,7 +27151,7 @@ msgstr "Срок этого входа по ключу доступа истёк
 msgid "To add a passkey, sign out and sign in again, then come back here within %{minutes} minutes. This keeps someone who finds your device unlocked from adding a passkey of their own."
 msgstr "Чтобы добавить ключ доступа, выйдите и войдите снова, затем вернитесь сюда в течение %{minutes} минут. Так никто, кто найдёт ваше устройство разблокированным, не сможет добавить свой ключ доступа."
 
-#: lib/phoenix_kit_web/live/components/passkey_sign_in.ex:87
+#: lib/phoenix_kit_web/live/components/passkey_sign_in.ex:91
 #, elixir-autogen, elixir-format
 msgid "Too many attempts. Wait a minute and try again."
 msgstr "Слишком много попыток. Подождите минуту и попробуйте ещё раз."
@@ -28659,7 +28659,7 @@ msgstr "Вы получаете это, потому что «Комментар
 msgid "You signed in from a new phone in Tallinn."
 msgstr "Вы вошли с нового телефона в Таллине."
 
-#: lib/phoenix_kit_web/components/sign_in_options.ex:102
+#: lib/phoenix_kit_web/components/sign_in_options.ex:104
 #, elixir-autogen, elixir-format
 msgid "QR code"
 msgstr "QR-код"

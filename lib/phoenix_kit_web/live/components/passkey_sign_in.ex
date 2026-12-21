@@ -3,7 +3,7 @@ defmodule PhoenixKitWeb.Live.Components.PasskeySignIn do
   The passkey button of the sign-in block, as a self-contained LiveComponent.
 
   It exists so the passkey ceremony works on **any** LiveView, not only the
-  log-in page: the host page needs no `handle_event` of its own. The `PasskeySignIn`
+  log-in page: the host page needs no `handle_event` of its own. The `PasskeySignInComponent`
   hook sits on this component's root element, which must stay the root, and talks
   to the closest component (`pushEventTo(this.el)`), so the three events (`passkey_options`, `passkey_sign_in`,
   `passkey_failed`) never reach the host.
@@ -11,10 +11,14 @@ defmodule PhoenixKitWeb.Live.Components.PasskeySignIn do
   Rendered by `PhoenixKitWeb.Components.SignInOptions.sign_in_options/1` when
   the options say passkey is on; a page that places it by hand passes:
 
-    * `id` — unique component id, also the root element's DOM id
+    * `id` — unique component id, also the root element's DOM id (the error
+      line's is `<id>-error`)
     * `return_to` — a local post-sign-in path or `nil` (checked again here)
     * `client_ip` — `PhoenixKit.SignInOptions` field of the same name, for the
-      rate limit
+      rate limit. It is `nil` when `for_page/2` ran anywhere but `mount/3` of a
+      connected LiveView (the address is readable there only), and an unknown
+      address is not limited, as at every other door: the passkey still has to
+      verify, the limit is a brake on load.
     * `remember_me_selector` — CSS selector of the page's "Keep me logged in"
       checkbox, or `nil` when the page has none (the site's default then applies,
       as for every flow with nothing to tick)
@@ -63,7 +67,7 @@ defmodule PhoenixKitWeb.Live.Components.PasskeySignIn do
       {challenge, options} = Passkeys.authentication_options()
       # The button clears an earlier failure; the suggestions the hook restarts
       # after one must not, or the message goes within a round trip.
-      error = if params["conditional"] == true, do: socket.assigns.error
+      error = if conditional?(params), do: socket.assigns.error
       {:reply, %{options: options}, assign(socket, challenge: challenge, error: error)}
     else
       {:reply, %{}, socket}
@@ -105,7 +109,8 @@ defmodule PhoenixKitWeb.Live.Components.PasskeySignIn do
          root; `phx-target` is what routes `render_hook/3` in tests to it. --%>
     <div
       id={@id}
-      phx-hook="PasskeySignIn"
+      class={@error && "col-span-2"}
+      phx-hook="PasskeySignInComponent"
       phx-target={@myself}
       data-remember-me={@remember_me_selector}
       data-passkey-suggestions={@suggestions}
@@ -121,13 +126,15 @@ defmodule PhoenixKitWeb.Live.Components.PasskeySignIn do
     """
   end
 
+  defp conditional?(params), do: is_map(params) and params["conditional"] == true
+
   # The page's checkbox decides when there is one; with none, the site's
   # default does (`Auth.remember_me_params/0`), never a hardcoded "true".
   defp finish_query(socket, params) do
     remember? =
       if socket.assigns.remember_me_selector,
         do: params["remember_me"] == "true",
-        else: Auth.remember_me_params() == %{"remember_me" => "true"}
+        else: Auth.remember_me_default?()
 
     query =
       [
