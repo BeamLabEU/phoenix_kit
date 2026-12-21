@@ -9883,7 +9883,8 @@ function pkMentionFace(av) {
     // running an older bundle has no hook by this name, so it logs "unknown hook"
     // and sends nothing; under the old name it would push `passkey_options` to the
     // host LiveView on mount, which has no handler, and crash-loop the page.
-    window.PhoenixKitHooks.PasskeySignInComponent = PasskeySignIn;    window.PhoenixKitHooks.PasskeyRegister = PasskeyRegister;
+    window.PhoenixKitHooks.PasskeySignInComponent = PasskeySignIn;
+    window.PhoenixKitHooks.PasskeyRegister = PasskeyRegister;
   }
 
   // Exported for the Node test harness (test/js); harmless in a browser.

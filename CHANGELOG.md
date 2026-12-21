@@ -16,7 +16,9 @@
   `site_url` host. On the log-in page a failed passkey now shows its message under the
   button instead of as a flash, and the browser's passkey suggestions in the email field
   need `data-passkey-suggestions` on the hook element, so a host that copied the old
-  log-in markup loses them. The component's hook is `PasskeySignInComponent`; a tab that
+  log-in markup loses them. The passkey button's DOM id is now `<block id>-passkey`
+  (`auth-methods-passkey` on the log-in page, was `passkey-sign-in`), so a host's CSS or
+  test that selected the old id needs the new one. The component's hook is `PasskeySignInComponent`; a tab that
   still runs the old `phoenix_kit.js` has an inert passkey button until it reloads.
   Guide: [Offering sign-in on your own page](guides/sign-in-on-your-own-page.md).
 - **Media offline can check the host build before replacing a saved page.**

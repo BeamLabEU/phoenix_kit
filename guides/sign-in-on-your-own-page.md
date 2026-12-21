@@ -52,7 +52,10 @@ The LiveView defines no `handle_event` for any of it.
   log-in page: a one-time token, `PasskeyLoginComplete`, `log_in_user/3`.
   - It is offered only with `socket:` (a controller page has no LiveView to run the
     ceremony in), only for `:login`, and only on the host the passkeys belong to
-    (`site_url`): on any other host the button could only fail.
+    (`site_url`): on any other host the button could only fail. The page's host is the
+    one the LiveView connected on, so behind a proxy that rewrites `Host`, or when
+    `site_url` is unset or differs from the public host, passkey is not offered: set
+    `site_url` to the address visitors use.
   - The page has no "Keep me logged in" box, so the site's default applies; a
     `remember_me` the browser sends is ignored.
   - A refusal is shown under the button: a component cannot put a flash on its page.
