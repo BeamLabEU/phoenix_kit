@@ -205,7 +205,7 @@ defmodule PhoenixKitWeb.Components.Core.Modal do
                height, so its content scrolls inside the flex column
                (`min-h-0`) instead of against a max-height. --%>
           <div
-            class="flex-1 min-h-0 overflow-y-auto overscroll-contain"
+            class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-1 -m-1"
             style={@placement == :center && max_height_style(@max_height)}
           >
             {render_slot(@inner_block)}
