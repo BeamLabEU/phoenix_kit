@@ -174,7 +174,7 @@ defmodule PhoenixKitWeb.Components.Core.ResizableModal do
             {render_slot(@title)}
           </h3>
 
-          <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain">
+          <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-1 -m-1">
             {render_slot(@inner_block)}
           </div>
 
