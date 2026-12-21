@@ -61,6 +61,13 @@ site serves one language per domain on different TLDs.** Covers what the host
 has to configure (the canonical host resolver), how to build the links
 (`rel="nofollow"`), robots.txt and log scrubbing, and the module hooks.
 
+#### [Offering Sign-in on Your Own Page](sign-in-on-your-own-page.md)
+
+**Show exactly the sign-in methods your site has enabled on a page of your own.**
+`PhoenixKit.SignInOptions.for_page/2` and `<.sign_in_options>` give the log-in
+page's block, with passkey working on any LiveView, and a method added later
+(by core or a module) appears with no change on your page.
+
 #### [Customizing Emails with Template Files](email-templates.md)
 
 **Override the copy of PhoenixKit's emails, and the HTML layout every email is

@@ -133,7 +133,7 @@ msgstr "创建新账户"
 #: lib/phoenix_kit_web/users/confirmation_instructions.html.heex:53
 #: lib/phoenix_kit_web/users/forgot_password.html.heex:15
 #: lib/phoenix_kit_web/users/magic_link.html.heex:30
-#: lib/phoenix_kit_web/users/registration.html.heex:93
+#: lib/phoenix_kit_web/users/registration.html.heex:78
 #: lib/phoenix_kit_web/users/user_form.html.heex:101
 #: lib/phoenix_kit_web/users/user_form.html.heex:786
 #: lib/phoenix_kit_web/users/user_form.html.heex:866
@@ -506,7 +506,7 @@ msgstr "访问被拒绝"
 
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:333
 #: lib/phoenix_kit_web/users/magic_link_registration.html.heex:31
-#: lib/phoenix_kit_web/users/registration.html.heex:87
+#: lib/phoenix_kit_web/users/registration.html.heex:72
 #, elixir-autogen, elixir-format
 msgid "Account Information"
 msgstr "账户信息"
@@ -723,7 +723,7 @@ msgstr "项目符号列表"
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1334
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1402
 #: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:963
-#: lib/phoenix_kit_web/live/settings/console.ex:460
+#: lib/phoenix_kit_web/live/settings/console.ex:467
 #: lib/phoenix_kit_web/live/settings/organization.html.heex:481
 #: lib/phoenix_kit_web/live/settings/send_profile_form.html.heex:155
 #: lib/phoenix_kit_web/live/settings/users.html.heex:1012
@@ -941,7 +941,7 @@ msgid "Create Role"
 msgstr "创建角色"
 
 #: lib/phoenix_kit_web/users/forgot_password.html.heex:43
-#: lib/phoenix_kit_web/users/login.html.heex:143
+#: lib/phoenix_kit_web/users/login.html.heex:110
 #: lib/phoenix_kit_web/users/magic_link.html.heex:112
 #, elixir-autogen, elixir-format
 msgid "Create an account"
@@ -1161,7 +1161,7 @@ msgstr "邮箱更改成功。"
 msgid "Email imported from General Settings"
 msgstr "邮箱已从常规设置导入"
 
-#: lib/phoenix_kit_web/users/login.html.heex:68
+#: lib/phoenix_kit_web/users/login.html.heex:35
 #, elixir-autogen, elixir-format
 msgid "Email or Username"
 msgstr "邮箱或用户名"
@@ -1298,7 +1298,7 @@ msgstr "关注中"
 
 #: lib/phoenix_kit_web/users/forgot_password.ex:17
 #: lib/phoenix_kit_web/users/forgot_password.html.heex:8
-#: lib/phoenix_kit_web/users/login.html.heex:118
+#: lib/phoenix_kit_web/users/login.html.heex:85
 #, elixir-autogen, elixir-format
 msgid "Forgot your password?"
 msgstr "忘记密码？"
@@ -1392,10 +1392,10 @@ msgstr "交互式编辑器功能需要 JavaScript"
 msgid "Italic"
 msgstr "斜体"
 
-#: lib/phoenix_kit_web/users/login.html.heex:109
+#: lib/phoenix_kit_web/users/login.html.heex:76
 #: lib/phoenix_kit_web/users/magic_link_registration.html.heex:153
 #: lib/phoenix_kit_web/users/qr_login.html.heex:39
-#: lib/phoenix_kit_web/users/registration.html.heex:245
+#: lib/phoenix_kit_web/users/registration.html.heex:230
 #, elixir-autogen, elixir-format
 msgid "Keep me logged in"
 msgstr "保持登录状态"
@@ -1436,19 +1436,19 @@ msgstr "换行"
 #: lib/phoenix_kit_web/users/confirmation.html.heex:33
 #: lib/phoenix_kit_web/users/confirmation_instructions.html.heex:142
 #: lib/phoenix_kit_web/users/forgot_password.html.heex:33
-#: lib/phoenix_kit_web/users/login.ex:25
-#: lib/phoenix_kit_web/users/login.html.heex:129
+#: lib/phoenix_kit_web/users/login.ex:24
+#: lib/phoenix_kit_web/users/login.html.heex:96
 #: lib/phoenix_kit_web/users/reset_password.html.heex:58
 #, elixir-autogen, elixir-format
 msgid "Log in"
 msgstr "登录"
 
-#: lib/phoenix_kit_web/users/login.html.heex:126
+#: lib/phoenix_kit_web/users/login.html.heex:93
 #, elixir-autogen, elixir-format
 msgid "Logging in..."
 msgstr "正在登录…"
 
-#: lib/phoenix_kit_web/users/login.html.heex:65
+#: lib/phoenix_kit_web/users/login.html.heex:32
 #, elixir-autogen, elixir-format
 msgid "Login with Password"
 msgstr "使用密码登录"
@@ -1482,7 +1482,7 @@ msgstr "模块"
 msgid "Must be unique, 1-50 characters."
 msgstr "必须唯一，长度为 1-50 个字符。"
 
-#: lib/phoenix_kit_web/users/login.html.heex:137
+#: lib/phoenix_kit_web/users/login.html.heex:104
 #, elixir-autogen, elixir-format
 msgid "New to %{project_title}?"
 msgstr "初次使用 %{project_title}？"
@@ -1659,9 +1659,9 @@ msgstr "页面发布成功"
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1444
 #: lib/phoenix_kit_web/live/settings/users.ex:479
 #: lib/phoenix_kit_web/live/settings/website_access.html.heex:69
-#: lib/phoenix_kit_web/users/login.html.heex:86
+#: lib/phoenix_kit_web/users/login.html.heex:53
 #: lib/phoenix_kit_web/users/magic_link_registration.html.heex:48
-#: lib/phoenix_kit_web/users/registration.html.heex:220
+#: lib/phoenix_kit_web/users/registration.html.heex:205
 #: lib/phoenix_kit_web/users/user_form.html.heex:136
 #, elixir-autogen, elixir-format
 msgid "Password"
@@ -2071,7 +2071,7 @@ msgid "Shared across modules"
 msgstr "跨模块共享"
 
 #: lib/phoenix_kit_web/controllers/push_open_controller.ex:219
-#: lib/phoenix_kit_web/users/registration.html.heex:271
+#: lib/phoenix_kit_web/users/registration.html.heex:256
 #, elixir-autogen, elixir-format
 msgid "Sign in"
 msgstr "登录"
@@ -2314,7 +2314,7 @@ msgstr "用户自定义角色"
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1116
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:263
 #: lib/phoenix_kit_web/users/magic_link_registration.html.heex:36
-#: lib/phoenix_kit_web/users/registration.html.heex:132
+#: lib/phoenix_kit_web/users/registration.html.heex:117
 #: lib/phoenix_kit_web/users/user_form.html.heex:120
 #, elixir-autogen, elixir-format
 msgid "Username"
@@ -3838,7 +3838,7 @@ msgid "Account"
 msgstr "账户"
 
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:239
-#: lib/phoenix_kit_web/users/registration.html.heex:179
+#: lib/phoenix_kit_web/users/registration.html.heex:164
 #: lib/phoenix_kit_web/users/user_form.html.heex:147
 #, elixir-autogen, elixir-format
 msgid "Account Type"
@@ -4038,8 +4038,8 @@ msgstr "连接外部服务以供各模块使用"
 #: lib/phoenix_kit_web/live/components/connected_apps.ex:329
 #: lib/phoenix_kit_web/live/components/pending_approvals.ex:347
 #: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:382
-#: lib/phoenix_kit_web/live/settings/console.ex:345
-#: lib/phoenix_kit_web/live/settings/console.ex:540
+#: lib/phoenix_kit_web/live/settings/console.ex:352
+#: lib/phoenix_kit_web/live/settings/console.ex:547
 #: lib/phoenix_kit_web/live/settings/email_sending.ex:494
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:79
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:133
@@ -4751,7 +4751,7 @@ msgstr "没有待处理的邀请"
 #: lib/phoenix_kit_web/components/core/integration_picker.ex:362
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:34
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:362
-#: lib/phoenix_kit_web/live/settings/console.ex:543
+#: lib/phoenix_kit_web/live/settings/console.ex:550
 #: lib/phoenix_kit_web/live/settings/email_sending.ex:496
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:86
 #: lib/phoenix_kit_web/live/settings/integrations.ex:344
@@ -4812,7 +4812,7 @@ msgstr "组织"
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:242
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:276
 #: lib/phoenix_kit_web/live/users/users.html.heex:223
-#: lib/phoenix_kit_web/users/registration.html.heex:196
+#: lib/phoenix_kit_web/users/registration.html.heex:181
 #: lib/phoenix_kit_web/users/user_form.html.heex:168
 #, elixir-autogen, elixir-format
 msgid "Organization"
@@ -4827,7 +4827,7 @@ msgstr "组织成员"
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1096
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:230
 #: lib/phoenix_kit_web/users/magic_link_registration.html.heex:71
-#: lib/phoenix_kit_web/users/registration.html.heex:208
+#: lib/phoenix_kit_web/users/registration.html.heex:193
 #: lib/phoenix_kit_web/users/user_form.html.heex:179
 #, elixir-autogen, elixir-format
 msgid "Organization Name"
@@ -4846,7 +4846,7 @@ msgstr "基于动态的每用户收件箱"
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:63
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:243
 #: lib/phoenix_kit_web/live/users/users.html.heex:222
-#: lib/phoenix_kit_web/users/registration.html.heex:190
+#: lib/phoenix_kit_web/users/registration.html.heex:175
 #: lib/phoenix_kit_web/users/user_form.html.heex:158
 #, elixir-autogen, elixir-format
 msgid "Personal"
@@ -7373,7 +7373,7 @@ msgstr "开启后，主语言会在所有 URL 中省略语言区域段（例如 
 msgid "Account Confirmation"
 msgstr "账户确认"
 
-#: lib/phoenix_kit_web/users/registration.html.heex:265
+#: lib/phoenix_kit_web/users/registration.html.heex:250
 #, elixir-autogen, elixir-format
 msgid "Already have an account?"
 msgstr "已有账户？"
@@ -7435,7 +7435,7 @@ msgstr "确认新密码"
 msgid "Confirming..."
 msgstr "正在确认…"
 
-#: lib/phoenix_kit_web/users/registration.html.heex:255
+#: lib/phoenix_kit_web/users/registration.html.heex:240
 #, elixir-autogen, elixir-format
 msgid "Create account"
 msgstr "创建账户"
@@ -7530,14 +7530,14 @@ msgid "Prefer a password?"
 msgstr "想使用密码？"
 
 #: lib/phoenix_kit_web/users/magic_link_registration.html.heex:122
-#: lib/phoenix_kit_web/users/registration.html.heex:146
+#: lib/phoenix_kit_web/users/registration.html.heex:131
 #, elixir-autogen, elixir-format
 msgid "Referral Code"
 msgstr "推荐码"
 
 #: lib/phoenix_kit_web/users/confirmation.html.heex:26
 #: lib/phoenix_kit_web/users/confirmation_instructions.html.heex:135
-#: lib/phoenix_kit_web/users/registration.ex:32
+#: lib/phoenix_kit_web/users/registration.ex:31
 #: lib/phoenix_kit_web/users/reset_password.html.heex:51
 #, elixir-autogen, elixir-format
 msgid "Register"
@@ -9032,10 +9032,9 @@ msgstr "最大优先"
 msgid "List"
 msgstr "列表"
 
+#: lib/phoenix_kit_web/components/sign_in_options.ex:96
 #: lib/phoenix_kit_web/components/user_dashboard_nav.ex:420
 #: lib/phoenix_kit_web/live/settings/authorization.ex:420
-#: lib/phoenix_kit_web/users/login.html.heex:37
-#: lib/phoenix_kit_web/users/registration.html.heex:43
 #, elixir-autogen, elixir-format
 msgid "Magic link"
 msgstr "魔法链接"
@@ -12557,7 +12556,7 @@ msgid "Password updated successfully!"
 msgstr "密码更新成功！"
 
 #: lib/phoenix_kit_web/users/magic_link_registration.ex:37
-#: lib/phoenix_kit_web/users/registration.ex:209
+#: lib/phoenix_kit_web/users/registration.ex:202
 #, elixir-autogen, elixir-format
 msgid "Registration is currently disabled."
 msgstr "注册当前已停用。"
@@ -12672,7 +12671,7 @@ msgid "User registration is currently disabled."
 msgstr "用户注册当前已停用。"
 
 #: lib/phoenix_kit_web/users/magic_link_registration_request.ex:66
-#: lib/phoenix_kit_web/users/registration.ex:144
+#: lib/phoenix_kit_web/users/registration.ex:137
 #, elixir-autogen, elixir-format
 msgid "User registration is currently disabled. Please contact an administrator."
 msgstr "用户注册当前已停用。请联系管理员。"
@@ -13146,8 +13145,8 @@ msgstr "后台"
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:527
 #: lib/phoenix_kit_web/components/core/admin_label.ex:66
 #: lib/phoenix_kit_web/live/settings/console.ex:38
-#: lib/phoenix_kit_web/live/settings/console.ex:441
-#: lib/phoenix_kit_web/live/settings/console.ex:500
+#: lib/phoenix_kit_web/live/settings/console.ex:448
+#: lib/phoenix_kit_web/live/settings/console.ex:507
 #, elixir-autogen, elixir-format
 msgid "Console"
 msgstr "控制台"
@@ -17523,7 +17522,7 @@ msgstr "第 %{page} 页，共 %{pages} 页"
 #: lib/phoenix_kit_web/components/core/upload_manager.ex:353
 #: lib/phoenix_kit_web/live/components/library_activity.ex:289
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:137
-#: lib/phoenix_kit_web/live/settings/console.ex:592
+#: lib/phoenix_kit_web/live/settings/console.ex:599
 #, elixir-autogen, elixir-format
 msgid "Pause"
 msgstr "暂停"
@@ -17546,7 +17545,7 @@ msgstr "已请求暂停——当前批次正在完成"
 #: lib/phoenix_kit_web/live/components/library_activity.ex:282
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:296
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:350
-#: lib/phoenix_kit_web/live/settings/console.ex:357
+#: lib/phoenix_kit_web/live/settings/console.ex:364
 #, elixir-autogen, elixir-format
 msgid "Paused"
 msgstr "已暂停"
@@ -17592,7 +17591,7 @@ msgstr "救回次数"
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex:338
 #: lib/phoenix_kit_web/live/components/library_activity.ex:290
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:147
-#: lib/phoenix_kit_web/live/settings/console.ex:600
+#: lib/phoenix_kit_web/live/settings/console.ex:607
 #, elixir-autogen, elixir-format
 msgid "Resume"
 msgstr "继续"
@@ -20627,7 +20626,7 @@ msgstr "公共 API"
 
 #: lib/phoenix_kit_web/components/personal_key_display.ex:108
 #: lib/phoenix_kit_web/live/settings/api.ex:1525
-#: lib/phoenix_kit_web/live/settings/console.ex:355
+#: lib/phoenix_kit_web/live/settings/console.ex:362
 #, elixir-autogen, elixir-format
 msgid "Revoked"
 msgstr "已吊销"
@@ -26964,7 +26963,7 @@ msgstr "没有通行密钥。"
 
 #: lib/phoenix_kit/users/passkeys.ex:270
 #: lib/phoenix_kit/users/passkeys.ex:277
-#: lib/phoenix_kit_web/users/login.html.heex:27
+#: lib/phoenix_kit_web/live/components/passkey_sign_in.ex:120
 #, elixir-autogen, elixir-format
 msgid "Passkey"
 msgstr "通行密钥"
@@ -27041,7 +27040,7 @@ msgstr "在账户移除通行密钥时发送。"
 msgid "Sign in with Face ID, Touch ID, Windows Hello or your device's PIN instead of a password. Your device keeps the key; this site stores only its public half."
 msgstr "使用 Face ID、Touch ID、Windows Hello 或设备 PIN 码代替密码登录。密钥保存在您的设备上；本网站只存储其公开部分。"
 
-#: lib/phoenix_kit_web/users/passkey_login_complete.ex:30
+#: lib/phoenix_kit_web/users/passkey_login_complete.ex:32
 #, elixir-autogen, elixir-format
 msgid "Signed in with a passkey."
 msgstr "已使用通行密钥登录。"
@@ -27051,7 +27050,7 @@ msgstr "已使用通行密钥登录。"
 msgid "That passkey could not be added. Try again, or use another device."
 msgstr "无法添加该通行密钥。请重试，或使用其他设备。"
 
-#: lib/phoenix_kit_web/users/login.ex:162
+#: lib/phoenix_kit_web/live/components/passkey_sign_in.ex:153
 #, elixir-autogen, elixir-format
 msgid "That passkey did not work. Try again, or sign in another way."
 msgstr "该通行密钥无效。请重试，或用其他方式登录。"
@@ -27066,7 +27065,7 @@ msgstr "该通行密钥已不存在。"
 msgid "This passkey is already saved to an account."
 msgstr "此通行密钥已保存在某个账户中。"
 
-#: lib/phoenix_kit_web/users/passkey_login_complete.ex:59
+#: lib/phoenix_kit_web/users/passkey_login_complete.ex:61
 #, elixir-autogen, elixir-format
 msgid "This passkey sign-in has expired. Please try again."
 msgstr "此通行密钥登录已过期。请重试。"
@@ -27076,7 +27075,7 @@ msgstr "此通行密钥登录已过期。请重试。"
 msgid "To add a passkey, sign out and sign in again, then come back here within %{minutes} minutes. This keeps someone who finds your device unlocked from adding a passkey of their own."
 msgstr "要添加通行密钥，请先退出并重新登录，然后在 %{minutes} 分钟内回到这里。这样，捡到您未锁定设备的人就无法添加自己的通行密钥。"
 
-#: lib/phoenix_kit_web/users/login.ex:147
+#: lib/phoenix_kit_web/live/components/passkey_sign_in.ex:91
 #, elixir-autogen, elixir-format
 msgid "Too many attempts. Wait a minute and try again."
 msgstr "尝试次数过多。请等待一分钟后重试。"
@@ -27427,7 +27426,7 @@ msgid "Check the email address at sign-up"
 msgstr "注册时检查邮箱地址"
 
 #: lib/phoenix_kit_web/users/magic_link_registration_request.html.heex:69
-#: lib/phoenix_kit_web/users/registration.html.heex:116
+#: lib/phoenix_kit_web/users/registration.html.heex:101
 #, elixir-autogen, elixir-format
 msgid "Did you mean"
 msgstr "您是不是想输入"
@@ -28505,7 +28504,7 @@ msgid "Browse more"
 msgstr "浏览更多"
 
 #: lib/phoenix_kit_web/live/notifications/settings.ex:329
-#: lib/phoenix_kit_web/live/settings/console.ex:416
+#: lib/phoenix_kit_web/live/settings/console.ex:423
 #, elixir-autogen, elixir-format
 msgid "Connect"
 msgstr "连接"
@@ -28582,12 +28581,12 @@ msgstr "你收到此通知，是因为“评论”已开启。"
 msgid "You signed in from a new phone in Tallinn."
 msgstr "你在塔林用一部新手机登录了。"
 
-#: lib/phoenix_kit_web/users/login.html.heex:45
+#: lib/phoenix_kit_web/components/sign_in_options.ex:104
 #, elixir-autogen, elixir-format
 msgid "QR code"
 msgstr "二维码"
 
-#: lib/phoenix_kit_web/components/auth_methods.ex:40
+#: lib/phoenix_kit_web/components/auth_methods.ex:45
 #, elixir-autogen, elixir-format
 msgid "or"
 msgstr "或"
@@ -29613,17 +29612,17 @@ msgstr "留空则使用共享限制。数字会为此密钥替换它，可高可
 msgid "Rate limit of this key"
 msgstr "此密钥的速率限制"
 
-#: lib/phoenix_kit_web/users/registration.ex:167
+#: lib/phoenix_kit_web/users/registration.ex:160
 #, elixir-autogen, elixir-format
 msgid "This site already has an owner. The setup link is no longer needed."
 msgstr "此网站已有所有者。不再需要设置链接。"
 
-#: lib/phoenix_kit_web/users/registration.ex:174
+#: lib/phoenix_kit_web/users/registration.ex:167
 #, elixir-autogen, elixir-format
 msgid "Setup link accepted: the account you register here becomes the site's owner."
 msgstr "设置链接已接受：您在此注册的账户将成为网站的所有者。"
 
-#: lib/phoenix_kit_web/users/registration.ex:181
+#: lib/phoenix_kit_web/users/registration.ex:174
 #, elixir-autogen, elixir-format
 msgid "This setup link is not valid. Use the most recent link from the server log."
 msgstr "此设置链接无效。请使用服务器日志中最新的链接。"
@@ -30668,17 +30667,17 @@ msgstr "一方为“%{name}”，另一方为“%{inverse}”"
 msgid "%{name}, the same for both organizations"
 msgstr "%{name}，双方相同"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:292
+#: lib/phoenix_kit_web/live/settings/console.ex:299
 #, elixir-autogen, elixir-format
 msgid "A check-in is running right now. Try again in a moment."
 msgstr "正在上报状态，请稍后重试。"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:393
+#: lib/phoenix_kit_web/live/settings/console.ex:400
 #, elixir-autogen, elixir-format
 msgid "A console shows this site next to your other PhoenixKit sites. When linked, this site sends only a heartbeat: that it is up, its address and its PhoenixKit version. Anything more you switch on here, item by item."
 msgstr "控制台可以集中显示此站点和你的其他 PhoenixKit 站点。关联后，此站点默认只上报在线状态、地址和 PhoenixKit 版本。你可以在这里逐项开启其他数据的共享。"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:421
+#: lib/phoenix_kit_web/live/settings/console.ex:428
 #, elixir-autogen, elixir-format
 msgid "A linking request to %{console} is open. Connect again to start over."
 msgstr "与 %{console} 的关联请求正在等待处理。重新连接即可从头开始。"
@@ -30703,12 +30702,12 @@ msgstr "一条记录在案的关联，例如客户与供应商。它不授予任
 msgid "Added"
 msgstr "添加"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:527
+#: lib/phoenix_kit_web/live/settings/console.ex:534
 #, elixir-autogen, elixir-format
 msgid "Always shared with this console: a heartbeat (that the site is up, its address, its name and its PhoenixKit version)."
 msgstr "此控制台始终会收到心跳信息，包括站点的在线状态、地址、名称和 PhoenixKit 版本。"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:572
+#: lib/phoenix_kit_web/live/settings/console.ex:579
 #, elixir-autogen, elixir-format
 msgid "Always stay connected"
 msgstr "始终保持连接"
@@ -30718,7 +30717,7 @@ msgstr "始终保持连接"
 msgid "Archive this type? Its links stay; no new link of this type can be made."
 msgstr "归档此类型？已有的关联会保留，但无法再建立此类型的新关联。"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:351
+#: lib/phoenix_kit_web/live/settings/console.ex:358
 #, elixir-autogen, elixir-format
 msgid "Awaiting the owner"
 msgstr "等待所有者确认"
@@ -30733,12 +30732,12 @@ msgstr "组织之间"
 msgid "Both names read before the other organization's name: \"Client of Acme\" on one page, \"Supplier of Borealis\" on the other."
 msgstr "两个名称都显示在对方组织名称之前：一个页面上是“采购自 Acme”，另一个页面上是“供货给 Borealis”。"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:584
+#: lib/phoenix_kit_web/live/settings/console.ex:591
 #, elixir-autogen, elixir-format
 msgid "Check in now"
 msgstr "立即上报"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:436
+#: lib/phoenix_kit_web/live/settings/console.ex:443
 #, elixir-autogen, elixir-format
 msgid "Check that this is the console and organisation you meant. The key fingerprint is shown on the console's site page too."
 msgstr "请核对控制台和组织是否正确。你也可以在控制台的站点页面查看密钥指纹。"
@@ -30763,33 +30762,33 @@ msgstr "已恢复上报。"
 msgid "Checked in."
 msgstr "已上报。"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:457
+#: lib/phoenix_kit_web/live/settings/console.ex:464
 #, elixir-autogen, elixir-format
 msgid "Confirm and link"
 msgstr "确认并关联"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:430
+#: lib/phoenix_kit_web/live/settings/console.ex:437
 #, elixir-autogen, elixir-format
 msgid "Confirm the link"
 msgstr "确认关联"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:383
+#: lib/phoenix_kit_web/live/settings/console.ex:390
 #, elixir-autogen, elixir-format
 msgid "Connect to a console"
 msgstr "连接到控制台"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:399
+#: lib/phoenix_kit_web/live/settings/console.ex:406
 #, elixir-autogen, elixir-format
 msgid "Console address"
 msgstr "控制台地址"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:448
-#: lib/phoenix_kit_web/live/settings/console.ex:518
+#: lib/phoenix_kit_web/live/settings/console.ex:455
+#: lib/phoenix_kit_web/live/settings/console.ex:525
 #, elixir-autogen, elixir-format
 msgid "Console key"
 msgstr "控制台密钥"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:348
+#: lib/phoenix_kit_web/live/settings/console.ex:355
 #, elixir-autogen, elixir-format
 msgid "Copy detected"
 msgstr "检测到副本"
@@ -30814,7 +30813,7 @@ msgstr "双方各有自己的名称"
 msgid "Each is a partner of the other. The link has no direction."
 msgstr "双方互为合作伙伴。这种关联没有方向。"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:388
+#: lib/phoenix_kit_web/live/settings/console.ex:395
 #, elixir-autogen, elixir-format
 msgid "Encryption is off on this site, so the key this site signs with is stored in the database as it is: anyone with a copy of the database can act as this site towards the console. Turn encryption on first (see Integrations)."
 msgstr "此站点未启用加密，签名密钥以明文存储在数据库中。任何拥有数据库副本的人都能冒充此站点与控制台通信。请先在“集成”中启用加密。"
@@ -30849,7 +30848,7 @@ msgstr "结束"
 msgid "Enter the console's address, starting with https://."
 msgstr "请输入以 https:// 开头的控制台地址。"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:627
+#: lib/phoenix_kit_web/live/settings/console.ex:634
 #, elixir-autogen, elixir-format
 msgid "Everything here is off until you switch it on. Switching an item off tells the console to delete what it holds of it."
 msgstr "这里的所有项目默认关闭。关闭某一项时，系统会通知控制台删除该项已保存的数据。"
@@ -30874,13 +30873,13 @@ msgstr "例如：合作伙伴"
 msgid "For example: Supplier of"
 msgstr "例如：供货给"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:610
-#: lib/phoenix_kit_web/live/settings/console.ex:615
+#: lib/phoenix_kit_web/live/settings/console.ex:617
+#: lib/phoenix_kit_web/live/settings/console.ex:622
 #, elixir-autogen, elixir-format
 msgid "Forget link"
 msgstr "解除关联"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:609
+#: lib/phoenix_kit_web/live/settings/console.ex:616
 #, elixir-autogen, elixir-format
 msgid "Forget this link?"
 msgstr "要解除此关联吗？"
@@ -30895,17 +30894,17 @@ msgstr "账户之间可以建立联系的方式。对于组织中的个人，类
 msgid "How do the two organizations read it?"
 msgstr "双方组织如何看待这种关系？"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:506
+#: lib/phoenix_kit_web/live/settings/console.ex:513
 #, elixir-autogen, elixir-format
 msgid "Last check-in"
 msgstr "上次上报"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:515
+#: lib/phoenix_kit_web/live/settings/console.ex:522
 #, elixir-autogen, elixir-format
 msgid "Last error"
 msgstr "上次错误"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:508
+#: lib/phoenix_kit_web/live/settings/console.ex:515
 #, elixir-autogen, elixir-format
 msgid "Last success"
 msgstr "上次成功上报"
@@ -30915,7 +30914,7 @@ msgstr "上次成功上报"
 msgid "Link this site to a PhoenixKit Console to see it with your other sites."
 msgstr "将此站点关联到 PhoenixKit 控制台，即可与其他站点一起查看。"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:504
+#: lib/phoenix_kit_web/live/settings/console.ex:511
 #, elixir-autogen, elixir-format
 msgid "Linked as"
 msgstr "关联身份"
@@ -30925,7 +30924,7 @@ msgstr "关联身份"
 msgid "Linked. This site now checks in with the console."
 msgstr "关联成功。此站点现在会向控制台上报状态。"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:359
+#: lib/phoenix_kit_web/live/settings/console.ex:366
 #, elixir-autogen, elixir-format
 msgid "Linking"
 msgstr "正在关联"
@@ -30945,7 +30944,7 @@ msgstr "关联两个组织，双方各有自己的名称。不授予任何访问
 msgid "Links two organizations, the same for both. It grants no access."
 msgstr "关联两个组织，双方相同。不授予任何访问权限。"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:538
+#: lib/phoenix_kit_web/live/settings/console.ex:545
 #, elixir-autogen, elixir-format
 msgid "Live view"
 msgstr "实时查看"
@@ -30960,7 +30959,7 @@ msgstr "第一个组织一侧的名称"
 msgid "Name on the other organization's side"
 msgstr "另一个组织一侧的名称"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:511
+#: lib/phoenix_kit_web/live/settings/console.ex:518
 #, elixir-autogen, elixir-format
 msgid "Next check-in"
 msgstr "下次上报"
@@ -30980,7 +30979,7 @@ msgstr "没有匹配的其他组织。"
 msgid "No relationships yet"
 msgstr "暂无关系"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:353
+#: lib/phoenix_kit_web/live/settings/console.ex:360
 #, elixir-autogen, elixir-format
 msgid "Not reaching"
 msgstr "无法连接"
@@ -31005,8 +31004,8 @@ msgstr "只能关联处于启用状态的组织。"
 msgid "Only an Owner or Admin can change an organization's relationships."
 msgstr "只有 Owner 或 Admin 可以更改组织的关系。"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:446
-#: lib/phoenix_kit_web/live/settings/console.ex:502
+#: lib/phoenix_kit_web/live/settings/console.ex:453
+#: lib/phoenix_kit_web/live/settings/console.ex:509
 #, elixir-autogen, elixir-format
 msgid "Organisation"
 msgstr "组织"
@@ -31038,12 +31037,12 @@ msgstr "与其他组织的关系"
 msgid "Shared."
 msgstr "已共享。"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:308
+#: lib/phoenix_kit_web/live/settings/console.ex:315
 #, elixir-autogen, elixir-format
 msgid "Something went wrong talking to the console."
 msgstr "与控制台通信时出错。"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:354
+#: lib/phoenix_kit_web/live/settings/console.ex:361
 #, elixir-autogen, elixir-format
 msgid "Starting"
 msgstr "正在启动"
@@ -31053,7 +31052,7 @@ msgstr "正在启动"
 msgid "That didn't work. Try again."
 msgstr "操作失败，请重试。"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:190
+#: lib/phoenix_kit_web/live/settings/console.ex:191
 #, elixir-autogen, elixir-format
 msgid "That item can't be shared."
 msgstr "无法共享此项。"
@@ -31068,17 +31067,17 @@ msgstr "控制台最多接受 %{count} 个共享项目。请先关闭一个。"
 msgid "The connection opens only while someone is looking."
 msgstr "仅在有人查看时建立连接。"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:306
+#: lib/phoenix_kit_web/live/settings/console.ex:313
 #, elixir-autogen, elixir-format
 msgid "The console answered with HTTP %{status}."
 msgstr "控制台返回了 HTTP 状态码 %{status}。"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:558
+#: lib/phoenix_kit_web/live/settings/console.ex:565
 #, elixir-autogen, elixir-format
 msgid "The console can't start live view on this site by itself: this site's address isn't https, or the console's wake-up calls don't reach it (a firewall, a private network or a password in front of it). Keeping a connection open makes live view work; it costs one idle connection."
 msgstr "控制台无法自行启动此站点的实时查看。站点未使用 HTTPS，或者防火墙、专用网络或密码保护拦截了唤醒请求。保持连接即可实时查看，但会占用一个空闲连接。"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:303
+#: lib/phoenix_kit_web/live/settings/console.ex:310
 #, elixir-autogen, elixir-format
 msgid "The console could not be reached."
 msgstr "无法连接到控制台。"
@@ -31088,34 +31087,34 @@ msgstr "无法连接到控制台。"
 msgid "The console did not approve the link."
 msgstr "控制台未批准关联。"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:298
-#: lib/phoenix_kit_web/live/settings/console.ex:301
+#: lib/phoenix_kit_web/live/settings/console.ex:305
+#: lib/phoenix_kit_web/live/settings/console.ex:308
 #, elixir-autogen, elixir-format
 msgid "The console refused: %{reason}"
 msgstr "控制台拒绝了请求（%{reason}）。"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:290
+#: lib/phoenix_kit_web/live/settings/console.ex:297
 #, elixir-autogen, elixir-format
 msgid "The console revoked this link."
 msgstr "控制台已撤销此关联。"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:487
+#: lib/phoenix_kit_web/live/settings/console.ex:494
 #, elixir-autogen, elixir-format
 msgid "The console revoked this link. Its key is kept here until you forget the link."
 msgstr "控制台已撤销此关联。密钥将保留在这里，直到你解除关联。"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:318
+#: lib/phoenix_kit_web/live/settings/console.ex:325
 #, elixir-autogen, elixir-format
 msgid "The console saw another copy of this site (a database copied to another server) check in with this link. Nothing more is sent until the console's owner decides which copy to keep."
 msgstr "控制台检测到此站点的另一个副本通过此关联上报了状态，其数据库已复制到其他服务器。在控制台所有者决定保留哪个副本之前，站点不会发送其他数据。"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:324
+#: lib/phoenix_kit_web/live/settings/console.ex:331
 #, elixir-autogen, elixir-format
 msgid "The console saw this site come back with an older state, as after a restore from backup. The console's owner has to confirm it before it counts again."
 msgstr "控制台检测到此站点回到了较早的状态，例如从备份恢复后。控制台所有者确认后，才会重新将此站点计入统计。"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:210
-#: lib/phoenix_kit_web/live/settings/console.ex:218
+#: lib/phoenix_kit_web/live/settings/console.ex:217
+#: lib/phoenix_kit_web/live/settings/console.ex:225
 #, elixir-autogen, elixir-format
 msgid "The link changed meanwhile. Check it again."
 msgstr "关联已发生变化，请重新核对。"
@@ -31145,7 +31144,7 @@ msgstr "关系已结束。"
 msgid "The same for both"
 msgstr "双方相同"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:606
+#: lib/phoenix_kit_web/live/settings/console.ex:613
 #, elixir-autogen, elixir-format
 msgid "The site stops reporting and its key is deleted. Linking again creates a new key."
 msgstr "站点将停止上报，密钥也会被删除。重新关联时将生成新密钥。"
@@ -31160,27 +31159,27 @@ msgstr "这两个组织已经有这种关系。"
 msgid "This link can't be resumed."
 msgstr "无法恢复此关联。"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:291
+#: lib/phoenix_kit_web/live/settings/console.ex:298
 #, elixir-autogen, elixir-format
 msgid "This link isn't checking in. Resume it first."
 msgstr "此关联目前未上报状态，请先恢复关联。"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:293
+#: lib/phoenix_kit_web/live/settings/console.ex:300
 #, elixir-autogen, elixir-format
 msgid "This link was changed meanwhile. Reload the page."
 msgstr "关联已发生变化，请重新加载页面。"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:288
+#: lib/phoenix_kit_web/live/settings/console.ex:295
 #, elixir-autogen, elixir-format
 msgid "This linking request expired. Start again."
 msgstr "此关联请求已过期，请重新开始。"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:283
+#: lib/phoenix_kit_web/live/settings/console.ex:290
 #, elixir-autogen, elixir-format
 msgid "This linking request is unknown or already used. Start again."
 msgstr "此关联请求未知或已使用，请重新开始。"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:286
+#: lib/phoenix_kit_web/live/settings/console.ex:293
 #, elixir-autogen, elixir-format
 msgid "This linking request was started by another admin."
 msgstr "此关联请求由另一位管理员发起。"
@@ -31200,7 +31199,7 @@ msgstr "此站点已有关联。请先解除现有关联，再连接其他控制
 msgid "This site is no longer linked to the console."
 msgstr "此站点已与控制台解除关联。"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:492
+#: lib/phoenix_kit_web/live/settings/console.ex:499
 #, elixir-autogen, elixir-format
 msgid "This site now answers at %{now}, but was linked as %{bound}. Check-ins keep reporting the linked address; to link the new address, forget the link and connect again."
 msgstr "此站点当前的地址是 %{now}，关联时的地址是 %{bound}。上报时仍会使用关联时的地址。要使用新地址，请解除关联并重新连接。"
@@ -31210,13 +31209,13 @@ msgstr "此站点当前的地址是 %{now}，关联时的地址是 %{bound}。�
 msgid "This site now keeps a connection to the console open."
 msgstr "此站点现在会与控制台保持连接。"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:312
+#: lib/phoenix_kit_web/live/settings/console.ex:319
 #, elixir-autogen, elixir-format
 msgid "This site's console key can't be read: the encryption key changed, or this database came from another environment. Restore the key, or forget the link and link again."
 msgstr "无法读取此站点的控制台密钥。加密密钥已更改，或数据库来自其他环境。请恢复密钥，或解除关联后重新关联。"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:452
-#: lib/phoenix_kit_web/live/settings/console.ex:522
+#: lib/phoenix_kit_web/live/settings/console.ex:459
+#: lib/phoenix_kit_web/live/settings/console.ex:529
 #, elixir-autogen, elixir-format
 msgid "This site's key"
 msgstr "此站点的密钥"
@@ -31226,7 +31225,7 @@ msgstr "此站点的密钥"
 msgid "Two organizations"
 msgstr "两个组织"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:358
+#: lib/phoenix_kit_web/live/settings/console.ex:365
 #, elixir-autogen, elixir-format
 msgid "Waiting for you"
 msgstr "等待你确认"
@@ -31236,7 +31235,7 @@ msgstr "等待你确认"
 msgid "What does this type join?"
 msgstr "此类型关联什么？"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:622
+#: lib/phoenix_kit_web/live/settings/console.ex:629
 #, elixir-autogen, elixir-format
 msgid "What this site shares"
 msgstr "此站点共享的数据"
@@ -31246,7 +31245,7 @@ msgstr "此站点共享的数据"
 msgid "What this type is"
 msgstr "此类型是什么"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:547
+#: lib/phoenix_kit_web/live/settings/console.ex:554
 #, elixir-autogen, elixir-format
 msgid "While someone looks at this site in the console, it sends the items it shares at every check-in every few seconds, over a connection it opens itself. Reports switched on here are sent over it too, when the console asks for them."
 msgstr "当有人在控制台查看此站点时，站点会主动建立连接，每隔几秒发送一次每次上报时共享的项目。控制台请求报告时，站点也会通过该连接发送这里已启用的报告。"
@@ -31256,62 +31255,62 @@ msgstr "当有人在控制台查看此站点时，站点会主动建立连接，
 msgid "a deleted account"
 msgstr "已删除的账户"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:256
+#: lib/phoenix_kit_web/live/settings/console.ex:263
 #, elixir-autogen, elixir-format
 msgid "chart"
 msgstr "图表"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:263
+#: lib/phoenix_kit_web/live/settings/console.ex:270
 #, elixir-autogen, elixir-format
 msgid "daily"
 msgstr "每天"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:261
+#: lib/phoenix_kit_web/live/settings/console.ex:268
 #, elixir-autogen, elixir-format
 msgid "every check-in"
 msgstr "每次上报"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:262
+#: lib/phoenix_kit_web/live/settings/console.ex:269
 #, elixir-autogen, elixir-format
 msgid "hourly"
 msgstr "每小时"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:255
+#: lib/phoenix_kit_web/live/settings/console.ex:262
 #, elixir-autogen, elixir-format
 msgid "list"
 msgstr "列表"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:253
+#: lib/phoenix_kit_web/live/settings/console.ex:260
 #, elixir-autogen, elixir-format
 msgid "number"
 msgstr "数字"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:259
+#: lib/phoenix_kit_web/live/settings/console.ex:266
 #, elixir-autogen, elixir-format
 msgid "other"
 msgstr "其他"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:651
+#: lib/phoenix_kit_web/live/settings/console.ex:658
 #, elixir-autogen, elixir-format
 msgid "personal data"
 msgstr "个人数据"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:410
+#: lib/phoenix_kit_web/live/settings/console.ex:417
 #, elixir-autogen, elixir-format
 msgid "phoenixkit.eu is the default. Anyone can run their own console: enter its address instead."
 msgstr "默认地址是 phoenixkit.eu。任何人都可以自行部署控制台，然后在这里输入其地址。"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:258
+#: lib/phoenix_kit_web/live/settings/console.ex:265
 #, elixir-autogen, elixir-format
 msgid "report, on request"
 msgstr "按需提供的报告"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:254
+#: lib/phoenix_kit_web/live/settings/console.ex:261
 #, elixir-autogen, elixir-format
 msgid "status"
 msgstr "状态"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:257
+#: lib/phoenix_kit_web/live/settings/console.ex:264
 #, elixir-autogen, elixir-format
 msgid "table"
 msgstr "表格"
@@ -31361,22 +31360,22 @@ msgstr "通过切换角色以某个角色操作的人，只有在以所选角色
 msgid "Who gets offline mode"
 msgstr "谁可以使用离线模式"
 
-#: lib/phoenix_kit/offline.ex:447
+#: lib/phoenix_kit/offline.ex:467
 #, elixir-autogen, elixir-format
 msgid "Log out and delete unsent changes?"
 msgstr "退出登录并删除未发送的更改？"
 
-#: lib/phoenix_kit/offline.ex:448
+#: lib/phoenix_kit/offline.ex:468
 #, elixir-autogen, elixir-format
 msgid "Changes made on this device and not sent yet: %{count}. Logging out deletes them. To keep them, cancel, go online and wait until they are sent."
 msgstr "此设备上尚未发送的更改：%{count}。退出登录会删除它们。如需保留，请取消，连接网络并等待它们发送完成。"
 
-#: lib/phoenix_kit/offline.ex:452
+#: lib/phoenix_kit/offline.ex:472
 #, elixir-autogen, elixir-format
 msgid "Changes made on this device may not be sent yet. Logging out deletes them. To keep them, cancel, go online and wait until they are sent."
 msgstr "此设备上的更改可能尚未发送。退出登录会删除它们。如需保留，请取消，连接网络并等待它们发送完成。"
 
-#: lib/phoenix_kit/offline.ex:455
+#: lib/phoenix_kit/offline.ex:475
 #, elixir-autogen, elixir-format
 msgid "Log out and delete"
 msgstr "退出登录并删除"

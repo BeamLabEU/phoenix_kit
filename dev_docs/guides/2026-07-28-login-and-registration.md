@@ -358,14 +358,14 @@ can never diverge.
 Opt-in (`passkey_login_enabled`, Settings → Authorization). Plan and decisions:
 `dev_docs/plans/2026-11-10-passkeys.md`; code: `PhoenixKit.Users.Passkeys`.
 
-- **The challenge never leaves the server.** The sign-in LiveView (and the
-  Passkeys component on the account page) keeps it in an assign, hands the browser
-  only its bytes, and clears it on the first answer. Each attempt asks for a fresh
+- **The challenge never leaves the server.** The `PasskeySignIn` component of the
+  sign-in block (and the Passkeys component on the account page) keeps it in an
+  assign, hands the browser only its bytes, and clears it on the first answer. Each attempt asks for a fresh
   one (`passkey_options` with a reply), so nothing is minted for visitors who never
   use a passkey.
 - **The session is written by a controller.** A verified passkey mints a one-time
   token (`Passkeys.mint_login_token/1`, 60 s, hashed, one per person) and the
-  LiveView redirects to `/users/passkey/finish/:token`
+  component redirects to `/users/passkey/finish/:token`
   (`PasskeyLoginComplete`), which consumes it once and calls `log_in_user/3`.
   Every rule of that function applies: remember-me policy, `return_to`, alerts,
   the `api_only` / managed-organization refusals.
@@ -386,6 +386,19 @@ Opt-in (`passkey_login_enabled`, Settings → Authorization). Plan and decisions
   signatures, so `Wax` verifies for real. A LiveView test that sends hook events
   for passkeys gives each test its own public peer address, or the shared rate
   limit of one test reaches the next.
+
+## Offering sign-in on your own page
+
+The host-facing guide is `guides/sign-in-on-your-own-page.md` (published): `PhoenixKit.SignInOptions.for_page/2`
+and `<.sign_in_options>`. Landmines for core code:
+
+- ⚠️ **A new built-in sign-in method goes into `SignInOptions.for_page/2` and the component**, never into the
+  log-in or registration templates, or it will be missing everywhere else.
+- ⚠️ **`for_page/2` is called in `mount/3` and returns nothing for an authenticated scope** (no second
+  sign-in over a live session). Passkey needs `socket:` and the `site_url` host.
+- The passkey events belong to `PhoenixKitWeb.Live.Components.PasskeySignIn`, whose root carries the hook
+  `PasskeySignInComponent`: a bundle from before this hook does not know the name, so a stale tab sends nothing
+  instead of pushing `passkey_options` to a page that has no handler. Never put the old name back on it.
 
 ## Sign-in methods from modules
 

@@ -21,7 +21,15 @@ defmodule PhoenixKitWeb.Integration.Users.PasskeysWebTest do
 
   setup %{conn: conn} do
     {:ok, _} = Settings.update_setting("passkey_login_enabled", "true")
-    on_exit(fn -> Settings.update_setting("passkey_login_enabled", "false") end)
+    # The test pages are served on this host; passkeys belong to the site's own.
+    previous_site_url = Settings.get_setting("site_url")
+    {:ok, _} = Settings.update_setting("site_url", "http://www.example.com")
+
+    on_exit(fn ->
+      Settings.update_setting("passkey_login_enabled", "false")
+      Settings.update_setting("site_url", previous_site_url || "")
+    end)
+
     # A peer of its own, so the passkey rate limit of one test never reaches another.
     {:ok, conn: with_peer(conn, unique_ip())}
   end
@@ -46,6 +54,10 @@ defmodule PhoenixKitWeb.Integration.Users.PasskeysWebTest do
     user
   end
 
+  # The button is a component of its own: the hook's events go there, not to
+  # the page.
+  defp passkey(view), do: element(view, "#auth-methods-passkey")
+
   defp add_passkey(user) do
     auth = SoftAuthenticator.new()
     {challenge, options} = Passkeys.registration_options(user)
@@ -64,7 +76,8 @@ defmodule PhoenixKitWeb.Integration.Users.PasskeysWebTest do
       {:ok, _view, html} = live(conn, Routes.path("/users/log-in"))
 
       assert html =~ "data-passkey-sign-in"
-      assert html =~ ~s(phx-hook="PasskeySignIn")
+      assert html =~ ~s(phx-hook="PasskeySignInComponent")
+      refute html =~ ~s(phx-hook="PasskeySignIn")
       assert html =~ ~s(autocomplete="username webauthn")
     end
 
@@ -74,7 +87,14 @@ defmodule PhoenixKitWeb.Integration.Users.PasskeysWebTest do
 
       refute html =~ "data-passkey-sign-in"
       refute html =~ "webauthn"
-      render_hook(view, "passkey_options", %{})
+      refute has_element?(view, "#auth-methods-passkey")
+    end
+
+    test "a page left open while the switch goes off hands out no challenge", %{conn: conn} do
+      {:ok, view, _html} = live(conn, Routes.path("/users/log-in"))
+      {:ok, _} = Settings.update_setting("passkey_login_enabled", "false")
+
+      render_hook(passkey(view), "passkey_options", %{})
       assert_reply(view, reply)
       assert reply == %{}
     end
@@ -84,11 +104,11 @@ defmodule PhoenixKitWeb.Integration.Users.PasskeysWebTest do
       {auth, _} = add_passkey(user)
       {:ok, view, _html} = live(conn, Routes.path("/users/log-in"))
 
-      render_hook(view, "passkey_options", %{})
+      render_hook(passkey(view), "passkey_options", %{})
       assert_reply(view, %{options: options})
 
       answer = SoftAuthenticator.assert(auth, options, user.uuid)
-      render_hook(view, "passkey_sign_in", Map.put(answer, "remember_me", "true"))
+      render_hook(passkey(view), "passkey_sign_in", Map.put(answer, "remember_me", "true"))
       {path, _flash} = assert_redirect(view)
 
       assert path =~ "/users/passkey/finish/"
@@ -117,9 +137,15 @@ defmodule PhoenixKitWeb.Integration.Users.PasskeysWebTest do
           Routes.path("/users/log-in") <> "?return_to=" <> URI.encode_www_form("/admin/users")
         )
 
-      render_hook(view, "passkey_options", %{})
+      render_hook(passkey(view), "passkey_options", %{})
       assert_reply(view, %{options: options})
-      render_hook(view, "passkey_sign_in", SoftAuthenticator.assert(auth, options, user.uuid))
+
+      render_hook(
+        passkey(view),
+        "passkey_sign_in",
+        SoftAuthenticator.assert(auth, options, user.uuid)
+      )
+
       {path, _flash} = assert_redirect(view)
 
       assert path =~ "return_to=%2Fadmin%2Fusers"
@@ -131,21 +157,21 @@ defmodule PhoenixKitWeb.Integration.Users.PasskeysWebTest do
       {auth, _} = add_passkey(user)
       {:ok, view, _html} = live(conn, Routes.path("/users/log-in"))
 
-      render_hook(view, "passkey_options", %{})
+      render_hook(passkey(view), "passkey_options", %{})
       assert_reply(view, %{options: options})
       answer = SoftAuthenticator.assert(auth, options, user.uuid, user_verified: false)
 
-      assert render_hook(view, "passkey_sign_in", answer) =~ "That passkey did not work"
+      assert render_hook(passkey(view), "passkey_sign_in", answer) =~ "That passkey did not work"
 
       # The same challenge again, now properly signed: there is no challenge left.
       good = SoftAuthenticator.assert(auth, options, user.uuid)
-      assert render_hook(view, "passkey_sign_in", good) =~ "That passkey did not work"
+      assert render_hook(passkey(view), "passkey_sign_in", good) =~ "That passkey did not work"
     end
 
     test "an answer with no options asked first is refused", %{conn: conn} do
       {:ok, view, _html} = live(conn, Routes.path("/users/log-in"))
 
-      assert render_hook(view, "passkey_sign_in", %{"rawId" => "AA"}) =~
+      assert render_hook(passkey(view), "passkey_sign_in", %{"rawId" => "AA"}) =~
                "That passkey did not work"
     end
 
@@ -154,7 +180,7 @@ defmodule PhoenixKitWeb.Integration.Users.PasskeysWebTest do
       {:ok, view, _html} = live(conn, Routes.path("/users/log-in"))
 
       htmls =
-        for _ <- 1..11, do: render_hook(view, "passkey_sign_in", %{"rawId" => "AA"})
+        for _ <- 1..11, do: render_hook(passkey(view), "passkey_sign_in", %{"rawId" => "AA"})
 
       assert List.last(htmls) =~ "Too many attempts"
     end
@@ -162,7 +188,7 @@ defmodule PhoenixKitWeb.Integration.Users.PasskeysWebTest do
     test "a browser that could not use a passkey gets the same message", %{conn: conn} do
       {:ok, view, _html} = live(conn, Routes.path("/users/log-in"))
 
-      assert render_hook(view, "passkey_failed", %{"name" => "SecurityError"}) =~
+      assert render_hook(passkey(view), "passkey_failed", %{"name" => "SecurityError"}) =~
                "That passkey did not work"
     end
   end

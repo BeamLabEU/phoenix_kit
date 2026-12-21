@@ -17,7 +17,7 @@ defmodule PhoenixKit.Users.Passkeys do
 
   `authentication_options/0` makes a challenge for any passkey of this site
   (discoverable credentials: no email first). The caller keeps the challenge in server
-  memory (a LiveView assign), never in the browser, and passes it to `authenticate/2`
+  memory (an assign of the LiveView or of its `PasskeySignIn` component), never in the browser, and passes it to `authenticate/2`
   with what the device answered. Success gives the user, and the caller mints a
   one-time sign-in token (`mint_login_token/1`, 60 seconds, single use) that a
   controller exchanges for a session (`consume_login_token/1`), exactly as QR sign-in

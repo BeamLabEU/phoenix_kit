@@ -41,7 +41,8 @@
  *   - PkUploadEdit ............ Crop/turn a photo before upload (<.file_upload edit_images>)
  *   - FormDraft ............... Opt-in drafts of a form's fields in the browser
  *   - AudioRecorder ........... Microphone recorder behind <.audio_recorder>
- *   - PasskeySignIn, PasskeyRegister  Passkeys of the sign-in page and the Security tab
+ *   - PasskeySignInComponent (also PasskeySignIn), PasskeyRegister  Passkeys of the sign-in block
+ *                               (any LiveView) and the Security tab
  *   - Turnstile ............... Cloudflare bot check on the public sign-up, magic-link,
  *                               confirmation and password-reset forms
  *   - Leaf, FrescoViewer, FrescoCanvas, TesseraLayer, EtcherLayer: wrappers that
@@ -9620,10 +9621,19 @@ function pkMentionFace(av) {
 // for a visitor who never uses a passkey, and a failed attempt cannot be
 // replayed.
 //
-// PasskeySignIn (the sign-in page): starts the browser's passkey suggestions in
-// the email field (conditional mediation) when the browser has them, and the
-// modal prompt from a `[data-passkey-sign-in]` button inside the hook element.
+// PasskeySignInComponent (the sign-in block, on any LiveView; `PasskeySignIn` is
+// the same hook under its old name): the modal prompt from a
+// `[data-passkey-sign-in]` button inside the hook element; with
+// `data-passkey-suggestions` on the element (the page has a username field with
+// autocomplete="username webauthn") it also starts the browser's passkey
+// suggestions in that field (conditional mediation) when the browser has them.
 // The suggestion request is aborted before the modal one starts, and on destroy.
+// Its events go to the closest LiveComponent of the hook element
+// (`pushEventTo(this.el)`): the hook sits on `PasskeySignIn`'s root element and
+// must stay there, so the host LiveView needs no handler; an element outside any
+// component reaches the LiveView, as `pushEvent` does. `passkey_options` says
+// whether it is for the suggestions (`conditional`) or for the button, so a
+// suggestion request starting after a failure does not wipe the message.
 //
 // PasskeyRegister (account settings, a LiveComponent): a
 // `[data-passkey-register]` button inside the hook element runs
@@ -9743,7 +9753,7 @@ function pkMentionFace(av) {
       var controller = new AbortController();
       this.controller = controller;
 
-      this.pushEvent("passkey_options", {}, async (reply) => {
+      this.pushEventTo(this.el, "passkey_options", { conditional: !!conditional }, async (reply) => {
         if (!reply || !reply.options || controller.signal.aborted) return;
 
         try {
@@ -9758,16 +9768,19 @@ function pkMentionFace(av) {
           var selector = this.el.getAttribute("data-remember-me");
           var remember = selector ? document.querySelector(selector) : null;
           payload.remember_me = remember && remember.checked ? "true" : "false";
-          this.pushEvent("passkey_sign_in", payload);
+          this.pushEventTo(this.el, "passkey_sign_in", payload);
         } catch (error) {
           if (controller.signal.aborted) return;
-          if (!quietError(error)) this.pushEvent("passkey_failed", {});
+          if (!quietError(error)) this.pushEventTo(this.el, "passkey_failed", {});
           if (!conditional) this.resumeSuggestions();
         }
       });
     },
 
     async resumeSuggestions() {
+      // Only a page with a field for them: elsewhere the request would sit
+      // there with its challenge held open.
+      if (this.el.getAttribute("data-passkey-suggestions") === null) return;
       var conditional = window.PublicKeyCredential.isConditionalMediationAvailable;
       if (typeof conditional !== "function") return;
 
@@ -9866,6 +9879,11 @@ function pkMentionFace(av) {
   if (typeof window !== "undefined") {
     window.PhoenixKitHooks = window.PhoenixKitHooks || {};
     window.PhoenixKitHooks.PasskeySignIn = PasskeySignIn;
+    // The name `PasskeySignIn`'s component puts on its root element. A tab still
+    // running an older bundle has no hook by this name, so it logs "unknown hook"
+    // and sends nothing; under the old name it would push `passkey_options` to the
+    // host LiveView on mount, which has no handler, and crash-loop the page.
+    window.PhoenixKitHooks.PasskeySignInComponent = PasskeySignIn;
     window.PhoenixKitHooks.PasskeyRegister = PasskeyRegister;
   }
 

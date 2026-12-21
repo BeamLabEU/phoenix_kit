@@ -2,6 +2,25 @@
 
 ### Added
 
+- **Offer the site's sign-in methods on any page.** `PhoenixKit.SignInOptions.for_page/2`
+  lists the ways in that are on right now for the log-in or registration page (passkey,
+  magic link, QR code, the OAuth providers and every enabled module's `sign_in_methods/0`
+  entry), and `<PhoenixKitWeb.Components.SignInOptions.sign_in_options>` draws the block
+  the log-in page shows, with a local `return_to` on every link. A module's own page
+  (a checkout, say) gets exactly the enabled methods, and a method added later by core or
+  a module appears there with no change. The passkey button is now a LiveComponent
+  (`PhoenixKitWeb.Live.Components.PasskeySignIn`) that owns the challenge, so passkey
+  sign-in works on any LiveView, which needs no `handle_event` of its own; it still ends at
+  `PasskeyLoginComplete` through the one-time token. The log-in and registration pages use
+  the same code. A visitor who is already signed in is offered nothing, and passkey only on the
+  `site_url` host. On the log-in page a failed passkey now shows its message under the
+  button instead of as a flash, and the browser's passkey suggestions in the email field
+  need `data-passkey-suggestions` on the hook element, so a host that copied the old
+  log-in markup loses them. The passkey button's DOM id is now `<block id>-passkey`
+  (`auth-methods-passkey` on the log-in page, was `passkey-sign-in`), so a host's CSS or
+  test that selected the old id needs the new one. The component's hook is `PasskeySignInComponent`; a tab that
+  still runs the old `phoenix_kit.js` has an inert passkey button until it reloads.
+  Guide: [Offering sign-in on your own page](guides/sign-in-on-your-own-page.md).
 - **Media offline can check the host build before replacing a saved page.**
   Set `config :phoenix_kit, :offline, build_id: ...` to a public string shared
   by nodes serving the same build. A tab from a different build must reload,

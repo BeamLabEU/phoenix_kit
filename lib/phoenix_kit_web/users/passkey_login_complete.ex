@@ -2,8 +2,10 @@ defmodule PhoenixKitWeb.Users.PasskeyLoginComplete do
   @moduledoc """
   Completion endpoint for passkey sign-in.
 
-  The sign-in LiveView (`PhoenixKitWeb.Users.Login`) verifies the passkey, then
-  navigates here with a one-time token (`PhoenixKit.Users.Passkeys.mint_login_token/1`,
+  The passkey button of the sign-in block
+  (`PhoenixKitWeb.Live.Components.PasskeySignIn`, on the log-in page and on any
+  other LiveView that draws `PhoenixKitWeb.Components.SignInOptions`) verifies
+  the passkey, then navigates here with a one-time token (`PhoenixKit.Users.Passkeys.mint_login_token/1`,
   60 seconds). This controller exchanges it for the user, exactly once, and signs them
   in with PhoenixKit's own session machinery, so remember-me, `return_to`, the
   new-login alerts and every sign-in refusal apply as for any other method.

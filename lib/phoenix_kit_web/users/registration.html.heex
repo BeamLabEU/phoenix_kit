@@ -29,28 +29,13 @@
     </div>
   <% end %>
 
-  <%!-- The other ways in, first: see `AuthMethods`. --%>
-  <PhoenixKitWeb.Components.AuthMethods.auth_methods :if={
-    @magic_link_registration_enabled or @oauth_providers != [] or @sign_in_methods != []
-  }>
-    <.link
-      :if={@magic_link_registration_enabled}
-      id="register-magic-link"
-      navigate={EmailCarry.path("/users/register/magic-link", @return_to, @carried_email)}
-      class="btn btn-outline w-full gap-2"
-    >
-      <PhoenixKitWeb.Components.Core.Icons.icon_email class="w-5 h-5" />
-      {gettext("Magic link")}
-    </.link>
-    <PhoenixKitWeb.Components.OAuthButtons.provider_links
-      providers={@oauth_providers}
-      return_to={@return_to}
-    />
-    <PhoenixKitWeb.Components.AuthMethods.sign_in_method_links
-      methods={@sign_in_methods}
-      return_to={@return_to}
-    />
-  </PhoenixKitWeb.Components.AuthMethods.auth_methods>
+  <%!-- The other ways in, first: see `SignInOptions` and `AuthMethods`. --%>
+  <PhoenixKitWeb.Components.SignInOptions.sign_in_options
+    options={@sign_in_options}
+    return_to={@return_to}
+    links={:navigate}
+    carried_email={@carried_email}
+  />
 
   <.form
     for={@form}

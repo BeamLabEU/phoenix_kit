@@ -15,6 +15,11 @@ defmodule PhoenixKitWeb.Components.AuthMethods do
         <OAuthButtons.provider_links providers={@oauth_providers} />
       </.auth_methods>
 
+  A page does not build this by hand: `PhoenixKit.SignInOptions.for_page/2`
+  decides which methods are on and
+  `PhoenixKitWeb.Components.SignInOptions.sign_in_options/1` draws them in this
+  block, for the log-in page and for any other page alike.
+
   The children are the grid's cells: give each one `w-full`. An odd last cell
   spans both columns. Render the component only when at least one method is
   on, or the divider stands alone.

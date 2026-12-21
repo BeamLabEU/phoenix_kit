@@ -9,50 +9,17 @@
     {gettext("Sign in to %{project_title}", project_title: @project_title)}
   </h1>
 
-  <%!-- The other ways in, first: see `AuthMethods`. --%>
-  <PhoenixKitWeb.Components.AuthMethods.auth_methods :if={
-    @passkey_enabled or @magic_link_enabled or @qr_login_enabled or @oauth_providers != [] or
-      @sign_in_methods != []
-  }>
-    <%!-- Passkey: the button for the browser's prompt. The same hook also
-         starts the passkey suggestions in the email field as the page loads. --%>
-    <div
-      :if={@passkey_enabled}
-      id="passkey-sign-in"
-      phx-hook="PasskeySignIn"
-      data-remember-me="#user_remember_me"
-    >
-      <button type="button" data-passkey-sign-in class="btn btn-outline w-full gap-2">
-        <.icon name="hero-finger-print" class="w-5 h-5" />
-        {gettext("Passkey")}
-      </button>
-    </div>
-    <.link
-      :if={@magic_link_enabled}
-      id="login-magic-link"
-      navigate={EmailCarry.path("/users/magic-link", @return_to, @carried_email)}
-      class="btn btn-outline w-full gap-2"
-    >
-      <PhoenixKitWeb.Components.Core.Icons.icon_email class="w-5 h-5" />
-      {gettext("Magic link")}
-    </.link>
-    <.link
-      :if={@qr_login_enabled}
-      navigate={Routes.path("/users/qr-login") <> Routes.return_to_query(@return_to)}
-      class="btn btn-outline w-full gap-2"
-    >
-      <PhoenixKitWeb.Components.Core.Icons.icon_qr_code class="w-5 h-5" />
-      {gettext("QR code")}
-    </.link>
-    <PhoenixKitWeb.Components.OAuthButtons.provider_links
-      providers={@oauth_providers}
-      return_to={@return_to}
-    />
-    <PhoenixKitWeb.Components.AuthMethods.sign_in_method_links
-      methods={@sign_in_methods}
-      return_to={@return_to}
-    />
-  </PhoenixKitWeb.Components.AuthMethods.auth_methods>
+  <%!-- The other ways in, first: see `SignInOptions` and `AuthMethods`. The
+       passkey button answers its own events (a LiveComponent), and starts the
+       suggestions in the email field below as the page loads. --%>
+  <PhoenixKitWeb.Components.SignInOptions.sign_in_options
+    options={@sign_in_options}
+    return_to={@return_to}
+    links={:navigate}
+    carried_email={@carried_email}
+    remember_me_selector="#user_remember_me"
+    suggestions
+  />
 
   <.form
     for={@form}

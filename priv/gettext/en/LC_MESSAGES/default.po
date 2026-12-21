@@ -139,7 +139,7 @@ msgstr ""
 #: lib/phoenix_kit_web/users/confirmation_instructions.html.heex:53
 #: lib/phoenix_kit_web/users/forgot_password.html.heex:15
 #: lib/phoenix_kit_web/users/magic_link.html.heex:30
-#: lib/phoenix_kit_web/users/registration.html.heex:93
+#: lib/phoenix_kit_web/users/registration.html.heex:78
 #: lib/phoenix_kit_web/users/user_form.html.heex:101
 #: lib/phoenix_kit_web/users/user_form.html.heex:786
 #: lib/phoenix_kit_web/users/user_form.html.heex:866
@@ -512,7 +512,7 @@ msgstr ""
 
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:333
 #: lib/phoenix_kit_web/users/magic_link_registration.html.heex:31
-#: lib/phoenix_kit_web/users/registration.html.heex:87
+#: lib/phoenix_kit_web/users/registration.html.heex:72
 #, elixir-autogen, elixir-format
 msgid "Account Information"
 msgstr ""
@@ -729,7 +729,7 @@ msgstr ""
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1334
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1402
 #: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:963
-#: lib/phoenix_kit_web/live/settings/console.ex:460
+#: lib/phoenix_kit_web/live/settings/console.ex:467
 #: lib/phoenix_kit_web/live/settings/organization.html.heex:481
 #: lib/phoenix_kit_web/live/settings/send_profile_form.html.heex:155
 #: lib/phoenix_kit_web/live/settings/users.html.heex:1012
@@ -947,7 +947,7 @@ msgid "Create Role"
 msgstr ""
 
 #: lib/phoenix_kit_web/users/forgot_password.html.heex:43
-#: lib/phoenix_kit_web/users/login.html.heex:143
+#: lib/phoenix_kit_web/users/login.html.heex:110
 #: lib/phoenix_kit_web/users/magic_link.html.heex:112
 #, elixir-autogen, elixir-format
 msgid "Create an account"
@@ -1167,7 +1167,7 @@ msgstr ""
 msgid "Email imported from General Settings"
 msgstr ""
 
-#: lib/phoenix_kit_web/users/login.html.heex:68
+#: lib/phoenix_kit_web/users/login.html.heex:35
 #, elixir-autogen, elixir-format
 msgid "Email or Username"
 msgstr ""
@@ -1304,7 +1304,7 @@ msgstr ""
 
 #: lib/phoenix_kit_web/users/forgot_password.ex:17
 #: lib/phoenix_kit_web/users/forgot_password.html.heex:8
-#: lib/phoenix_kit_web/users/login.html.heex:118
+#: lib/phoenix_kit_web/users/login.html.heex:85
 #, elixir-autogen, elixir-format
 msgid "Forgot your password?"
 msgstr ""
@@ -1398,10 +1398,10 @@ msgstr ""
 msgid "Italic"
 msgstr ""
 
-#: lib/phoenix_kit_web/users/login.html.heex:109
+#: lib/phoenix_kit_web/users/login.html.heex:76
 #: lib/phoenix_kit_web/users/magic_link_registration.html.heex:153
 #: lib/phoenix_kit_web/users/qr_login.html.heex:39
-#: lib/phoenix_kit_web/users/registration.html.heex:245
+#: lib/phoenix_kit_web/users/registration.html.heex:230
 #, elixir-autogen, elixir-format
 msgid "Keep me logged in"
 msgstr ""
@@ -1442,19 +1442,19 @@ msgstr ""
 #: lib/phoenix_kit_web/users/confirmation.html.heex:33
 #: lib/phoenix_kit_web/users/confirmation_instructions.html.heex:142
 #: lib/phoenix_kit_web/users/forgot_password.html.heex:33
-#: lib/phoenix_kit_web/users/login.ex:25
-#: lib/phoenix_kit_web/users/login.html.heex:129
+#: lib/phoenix_kit_web/users/login.ex:24
+#: lib/phoenix_kit_web/users/login.html.heex:96
 #: lib/phoenix_kit_web/users/reset_password.html.heex:58
 #, elixir-autogen, elixir-format
 msgid "Log in"
 msgstr ""
 
-#: lib/phoenix_kit_web/users/login.html.heex:126
+#: lib/phoenix_kit_web/users/login.html.heex:93
 #, elixir-autogen, elixir-format
 msgid "Logging in..."
 msgstr ""
 
-#: lib/phoenix_kit_web/users/login.html.heex:65
+#: lib/phoenix_kit_web/users/login.html.heex:32
 #, elixir-autogen, elixir-format
 msgid "Login with Password"
 msgstr ""
@@ -1488,7 +1488,7 @@ msgstr ""
 msgid "Must be unique, 1-50 characters."
 msgstr ""
 
-#: lib/phoenix_kit_web/users/login.html.heex:137
+#: lib/phoenix_kit_web/users/login.html.heex:104
 #, elixir-autogen, elixir-format
 msgid "New to %{project_title}?"
 msgstr ""
@@ -1665,9 +1665,9 @@ msgstr ""
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1444
 #: lib/phoenix_kit_web/live/settings/users.ex:479
 #: lib/phoenix_kit_web/live/settings/website_access.html.heex:69
-#: lib/phoenix_kit_web/users/login.html.heex:86
+#: lib/phoenix_kit_web/users/login.html.heex:53
 #: lib/phoenix_kit_web/users/magic_link_registration.html.heex:48
-#: lib/phoenix_kit_web/users/registration.html.heex:220
+#: lib/phoenix_kit_web/users/registration.html.heex:205
 #: lib/phoenix_kit_web/users/user_form.html.heex:136
 #, elixir-autogen, elixir-format
 msgid "Password"
@@ -2077,7 +2077,7 @@ msgid "Shared across modules"
 msgstr ""
 
 #: lib/phoenix_kit_web/controllers/push_open_controller.ex:219
-#: lib/phoenix_kit_web/users/registration.html.heex:271
+#: lib/phoenix_kit_web/users/registration.html.heex:256
 #, elixir-autogen, elixir-format
 msgid "Sign in"
 msgstr ""
@@ -2320,7 +2320,7 @@ msgstr ""
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1116
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:263
 #: lib/phoenix_kit_web/users/magic_link_registration.html.heex:36
-#: lib/phoenix_kit_web/users/registration.html.heex:132
+#: lib/phoenix_kit_web/users/registration.html.heex:117
 #: lib/phoenix_kit_web/users/user_form.html.heex:120
 #, elixir-autogen, elixir-format
 msgid "Username"
@@ -3844,7 +3844,7 @@ msgid "Account"
 msgstr ""
 
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:239
-#: lib/phoenix_kit_web/users/registration.html.heex:179
+#: lib/phoenix_kit_web/users/registration.html.heex:164
 #: lib/phoenix_kit_web/users/user_form.html.heex:147
 #, elixir-autogen, elixir-format
 msgid "Account Type"
@@ -4044,8 +4044,8 @@ msgstr ""
 #: lib/phoenix_kit_web/live/components/connected_apps.ex:329
 #: lib/phoenix_kit_web/live/components/pending_approvals.ex:347
 #: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:382
-#: lib/phoenix_kit_web/live/settings/console.ex:345
-#: lib/phoenix_kit_web/live/settings/console.ex:540
+#: lib/phoenix_kit_web/live/settings/console.ex:352
+#: lib/phoenix_kit_web/live/settings/console.ex:547
 #: lib/phoenix_kit_web/live/settings/email_sending.ex:494
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:79
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:133
@@ -4757,7 +4757,7 @@ msgstr ""
 #: lib/phoenix_kit_web/components/core/integration_picker.ex:362
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:34
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:362
-#: lib/phoenix_kit_web/live/settings/console.ex:543
+#: lib/phoenix_kit_web/live/settings/console.ex:550
 #: lib/phoenix_kit_web/live/settings/email_sending.ex:496
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:86
 #: lib/phoenix_kit_web/live/settings/integrations.ex:344
@@ -4818,7 +4818,7 @@ msgstr ""
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:242
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:276
 #: lib/phoenix_kit_web/live/users/users.html.heex:223
-#: lib/phoenix_kit_web/users/registration.html.heex:196
+#: lib/phoenix_kit_web/users/registration.html.heex:181
 #: lib/phoenix_kit_web/users/user_form.html.heex:168
 #, elixir-autogen, elixir-format
 msgid "Organization"
@@ -4833,7 +4833,7 @@ msgstr ""
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1096
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:230
 #: lib/phoenix_kit_web/users/magic_link_registration.html.heex:71
-#: lib/phoenix_kit_web/users/registration.html.heex:208
+#: lib/phoenix_kit_web/users/registration.html.heex:193
 #: lib/phoenix_kit_web/users/user_form.html.heex:179
 #, elixir-autogen, elixir-format
 msgid "Organization Name"
@@ -4852,7 +4852,7 @@ msgstr ""
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:63
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:243
 #: lib/phoenix_kit_web/live/users/users.html.heex:222
-#: lib/phoenix_kit_web/users/registration.html.heex:190
+#: lib/phoenix_kit_web/users/registration.html.heex:175
 #: lib/phoenix_kit_web/users/user_form.html.heex:158
 #, elixir-autogen, elixir-format
 msgid "Personal"
@@ -7401,7 +7401,7 @@ msgstr ""
 msgid "Account Confirmation"
 msgstr ""
 
-#: lib/phoenix_kit_web/users/registration.html.heex:265
+#: lib/phoenix_kit_web/users/registration.html.heex:250
 #, elixir-autogen, elixir-format
 msgid "Already have an account?"
 msgstr ""
@@ -7463,7 +7463,7 @@ msgstr ""
 msgid "Confirming..."
 msgstr ""
 
-#: lib/phoenix_kit_web/users/registration.html.heex:255
+#: lib/phoenix_kit_web/users/registration.html.heex:240
 #, elixir-autogen, elixir-format
 msgid "Create account"
 msgstr ""
@@ -7558,14 +7558,14 @@ msgid "Prefer a password?"
 msgstr ""
 
 #: lib/phoenix_kit_web/users/magic_link_registration.html.heex:122
-#: lib/phoenix_kit_web/users/registration.html.heex:146
+#: lib/phoenix_kit_web/users/registration.html.heex:131
 #, elixir-autogen, elixir-format
 msgid "Referral Code"
 msgstr ""
 
 #: lib/phoenix_kit_web/users/confirmation.html.heex:26
 #: lib/phoenix_kit_web/users/confirmation_instructions.html.heex:135
-#: lib/phoenix_kit_web/users/registration.ex:32
+#: lib/phoenix_kit_web/users/registration.ex:31
 #: lib/phoenix_kit_web/users/reset_password.html.heex:51
 #, elixir-autogen, elixir-format
 msgid "Register"
@@ -9063,10 +9063,9 @@ msgstr ""
 msgid "List"
 msgstr ""
 
+#: lib/phoenix_kit_web/components/sign_in_options.ex:96
 #: lib/phoenix_kit_web/components/user_dashboard_nav.ex:420
 #: lib/phoenix_kit_web/live/settings/authorization.ex:420
-#: lib/phoenix_kit_web/users/login.html.heex:37
-#: lib/phoenix_kit_web/users/registration.html.heex:43
 #, elixir-autogen, elixir-format
 msgid "Magic link"
 msgstr ""
@@ -12589,7 +12588,7 @@ msgid "Password updated successfully!"
 msgstr ""
 
 #: lib/phoenix_kit_web/users/magic_link_registration.ex:37
-#: lib/phoenix_kit_web/users/registration.ex:209
+#: lib/phoenix_kit_web/users/registration.ex:202
 #, elixir-autogen, elixir-format
 msgid "Registration is currently disabled."
 msgstr ""
@@ -12704,7 +12703,7 @@ msgid "User registration is currently disabled."
 msgstr ""
 
 #: lib/phoenix_kit_web/users/magic_link_registration_request.ex:66
-#: lib/phoenix_kit_web/users/registration.ex:144
+#: lib/phoenix_kit_web/users/registration.ex:137
 #, elixir-autogen, elixir-format
 msgid "User registration is currently disabled. Please contact an administrator."
 msgstr ""
@@ -13178,8 +13177,8 @@ msgstr ""
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:527
 #: lib/phoenix_kit_web/components/core/admin_label.ex:66
 #: lib/phoenix_kit_web/live/settings/console.ex:38
-#: lib/phoenix_kit_web/live/settings/console.ex:441
-#: lib/phoenix_kit_web/live/settings/console.ex:500
+#: lib/phoenix_kit_web/live/settings/console.ex:448
+#: lib/phoenix_kit_web/live/settings/console.ex:507
 #, elixir-autogen, elixir-format
 msgid "Console"
 msgstr ""
@@ -17570,7 +17569,7 @@ msgstr ""
 #: lib/phoenix_kit_web/components/core/upload_manager.ex:353
 #: lib/phoenix_kit_web/live/components/library_activity.ex:289
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:137
-#: lib/phoenix_kit_web/live/settings/console.ex:592
+#: lib/phoenix_kit_web/live/settings/console.ex:599
 #, elixir-autogen, elixir-format
 msgid "Pause"
 msgstr ""
@@ -17593,7 +17592,7 @@ msgstr ""
 #: lib/phoenix_kit_web/live/components/library_activity.ex:282
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:296
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:350
-#: lib/phoenix_kit_web/live/settings/console.ex:357
+#: lib/phoenix_kit_web/live/settings/console.ex:364
 #, elixir-autogen, elixir-format
 msgid "Paused"
 msgstr ""
@@ -17639,7 +17638,7 @@ msgstr ""
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex:338
 #: lib/phoenix_kit_web/live/components/library_activity.ex:290
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:147
-#: lib/phoenix_kit_web/live/settings/console.ex:600
+#: lib/phoenix_kit_web/live/settings/console.ex:607
 #, elixir-autogen, elixir-format
 msgid "Resume"
 msgstr ""
@@ -20612,7 +20611,7 @@ msgstr ""
 
 #: lib/phoenix_kit_web/components/personal_key_display.ex:108
 #: lib/phoenix_kit_web/live/settings/api.ex:1525
-#: lib/phoenix_kit_web/live/settings/console.ex:355
+#: lib/phoenix_kit_web/live/settings/console.ex:362
 #, elixir-autogen, elixir-format
 msgid "Revoked"
 msgstr ""
@@ -26934,7 +26933,7 @@ msgstr ""
 
 #: lib/phoenix_kit/users/passkeys.ex:270
 #: lib/phoenix_kit/users/passkeys.ex:277
-#: lib/phoenix_kit_web/users/login.html.heex:27
+#: lib/phoenix_kit_web/live/components/passkey_sign_in.ex:120
 #, elixir-autogen, elixir-format
 msgid "Passkey"
 msgstr ""
@@ -27011,7 +27010,7 @@ msgstr ""
 msgid "Sign in with Face ID, Touch ID, Windows Hello or your device's PIN instead of a password. Your device keeps the key; this site stores only its public half."
 msgstr ""
 
-#: lib/phoenix_kit_web/users/passkey_login_complete.ex:30
+#: lib/phoenix_kit_web/users/passkey_login_complete.ex:32
 #, elixir-autogen, elixir-format
 msgid "Signed in with a passkey."
 msgstr ""
@@ -27021,7 +27020,7 @@ msgstr ""
 msgid "That passkey could not be added. Try again, or use another device."
 msgstr ""
 
-#: lib/phoenix_kit_web/users/login.ex:162
+#: lib/phoenix_kit_web/live/components/passkey_sign_in.ex:153
 #, elixir-autogen, elixir-format
 msgid "That passkey did not work. Try again, or sign in another way."
 msgstr ""
@@ -27036,7 +27035,7 @@ msgstr ""
 msgid "This passkey is already saved to an account."
 msgstr ""
 
-#: lib/phoenix_kit_web/users/passkey_login_complete.ex:59
+#: lib/phoenix_kit_web/users/passkey_login_complete.ex:61
 #, elixir-autogen, elixir-format
 msgid "This passkey sign-in has expired. Please try again."
 msgstr ""
@@ -27046,7 +27045,7 @@ msgstr ""
 msgid "To add a passkey, sign out and sign in again, then come back here within %{minutes} minutes. This keeps someone who finds your device unlocked from adding a passkey of their own."
 msgstr ""
 
-#: lib/phoenix_kit_web/users/login.ex:147
+#: lib/phoenix_kit_web/live/components/passkey_sign_in.ex:91
 #, elixir-autogen, elixir-format
 msgid "Too many attempts. Wait a minute and try again."
 msgstr ""
@@ -27398,7 +27397,7 @@ msgid "Check the email address at sign-up"
 msgstr ""
 
 #: lib/phoenix_kit_web/users/magic_link_registration_request.html.heex:69
-#: lib/phoenix_kit_web/users/registration.html.heex:116
+#: lib/phoenix_kit_web/users/registration.html.heex:101
 #, elixir-autogen, elixir-format
 msgid "Did you mean"
 msgstr ""
@@ -28476,7 +28475,7 @@ msgid "Browse more"
 msgstr ""
 
 #: lib/phoenix_kit_web/live/notifications/settings.ex:329
-#: lib/phoenix_kit_web/live/settings/console.ex:416
+#: lib/phoenix_kit_web/live/settings/console.ex:423
 #, elixir-autogen, elixir-format
 msgid "Connect"
 msgstr ""
@@ -28553,12 +28552,12 @@ msgstr ""
 msgid "You signed in from a new phone in Tallinn."
 msgstr ""
 
-#: lib/phoenix_kit_web/users/login.html.heex:45
+#: lib/phoenix_kit_web/components/sign_in_options.ex:104
 #, elixir-autogen, elixir-format
 msgid "QR code"
 msgstr ""
 
-#: lib/phoenix_kit_web/components/auth_methods.ex:40
+#: lib/phoenix_kit_web/components/auth_methods.ex:45
 #, elixir-autogen, elixir-format
 msgid "or"
 msgstr ""
@@ -29586,17 +29585,17 @@ msgstr ""
 msgid "Rate limit of this key"
 msgstr ""
 
-#: lib/phoenix_kit_web/users/registration.ex:167
+#: lib/phoenix_kit_web/users/registration.ex:160
 #, elixir-autogen, elixir-format
 msgid "This site already has an owner. The setup link is no longer needed."
 msgstr ""
 
-#: lib/phoenix_kit_web/users/registration.ex:174
+#: lib/phoenix_kit_web/users/registration.ex:167
 #, elixir-autogen, elixir-format
 msgid "Setup link accepted: the account you register here becomes the site's owner."
 msgstr ""
 
-#: lib/phoenix_kit_web/users/registration.ex:181
+#: lib/phoenix_kit_web/users/registration.ex:174
 #, elixir-autogen, elixir-format
 msgid "This setup link is not valid. Use the most recent link from the server log."
 msgstr ""
@@ -30646,17 +30645,17 @@ msgstr ""
 msgid "%{name}, the same for both organizations"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:292
+#: lib/phoenix_kit_web/live/settings/console.ex:299
 #, elixir-autogen, elixir-format
 msgid "A check-in is running right now. Try again in a moment."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:393
+#: lib/phoenix_kit_web/live/settings/console.ex:400
 #, elixir-autogen, elixir-format
 msgid "A console shows this site next to your other PhoenixKit sites. When linked, this site sends only a heartbeat: that it is up, its address and its PhoenixKit version. Anything more you switch on here, item by item."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:421
+#: lib/phoenix_kit_web/live/settings/console.ex:428
 #, elixir-autogen, elixir-format
 msgid "A linking request to %{console} is open. Connect again to start over."
 msgstr ""
@@ -30681,12 +30680,12 @@ msgstr ""
 msgid "Added"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:527
+#: lib/phoenix_kit_web/live/settings/console.ex:534
 #, elixir-autogen, elixir-format
 msgid "Always shared with this console: a heartbeat (that the site is up, its address, its name and its PhoenixKit version)."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:572
+#: lib/phoenix_kit_web/live/settings/console.ex:579
 #, elixir-autogen, elixir-format
 msgid "Always stay connected"
 msgstr ""
@@ -30696,7 +30695,7 @@ msgstr ""
 msgid "Archive this type? Its links stay; no new link of this type can be made."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:351
+#: lib/phoenix_kit_web/live/settings/console.ex:358
 #, elixir-autogen, elixir-format
 msgid "Awaiting the owner"
 msgstr ""
@@ -30711,12 +30710,12 @@ msgstr ""
 msgid "Both names read before the other organization's name: \"Client of Acme\" on one page, \"Supplier of Borealis\" on the other."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:584
+#: lib/phoenix_kit_web/live/settings/console.ex:591
 #, elixir-autogen, elixir-format
 msgid "Check in now"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:436
+#: lib/phoenix_kit_web/live/settings/console.ex:443
 #, elixir-autogen, elixir-format
 msgid "Check that this is the console and organisation you meant. The key fingerprint is shown on the console's site page too."
 msgstr ""
@@ -30741,33 +30740,33 @@ msgstr ""
 msgid "Checked in."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:457
+#: lib/phoenix_kit_web/live/settings/console.ex:464
 #, elixir-autogen, elixir-format
 msgid "Confirm and link"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:430
+#: lib/phoenix_kit_web/live/settings/console.ex:437
 #, elixir-autogen, elixir-format
 msgid "Confirm the link"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:383
+#: lib/phoenix_kit_web/live/settings/console.ex:390
 #, elixir-autogen, elixir-format
 msgid "Connect to a console"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:399
+#: lib/phoenix_kit_web/live/settings/console.ex:406
 #, elixir-autogen, elixir-format
 msgid "Console address"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:448
-#: lib/phoenix_kit_web/live/settings/console.ex:518
+#: lib/phoenix_kit_web/live/settings/console.ex:455
+#: lib/phoenix_kit_web/live/settings/console.ex:525
 #, elixir-autogen, elixir-format
 msgid "Console key"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:348
+#: lib/phoenix_kit_web/live/settings/console.ex:355
 #, elixir-autogen, elixir-format
 msgid "Copy detected"
 msgstr ""
@@ -30792,7 +30791,7 @@ msgstr ""
 msgid "Each is a partner of the other. The link has no direction."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:388
+#: lib/phoenix_kit_web/live/settings/console.ex:395
 #, elixir-autogen, elixir-format
 msgid "Encryption is off on this site, so the key this site signs with is stored in the database as it is: anyone with a copy of the database can act as this site towards the console. Turn encryption on first (see Integrations)."
 msgstr ""
@@ -30827,7 +30826,7 @@ msgstr ""
 msgid "Enter the console's address, starting with https://."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:627
+#: lib/phoenix_kit_web/live/settings/console.ex:634
 #, elixir-autogen, elixir-format
 msgid "Everything here is off until you switch it on. Switching an item off tells the console to delete what it holds of it."
 msgstr ""
@@ -30852,13 +30851,13 @@ msgstr ""
 msgid "For example: Supplier of"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:610
-#: lib/phoenix_kit_web/live/settings/console.ex:615
+#: lib/phoenix_kit_web/live/settings/console.ex:617
+#: lib/phoenix_kit_web/live/settings/console.ex:622
 #, elixir-autogen, elixir-format
 msgid "Forget link"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:609
+#: lib/phoenix_kit_web/live/settings/console.ex:616
 #, elixir-autogen, elixir-format
 msgid "Forget this link?"
 msgstr ""
@@ -30873,17 +30872,17 @@ msgstr ""
 msgid "How do the two organizations read it?"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:506
+#: lib/phoenix_kit_web/live/settings/console.ex:513
 #, elixir-autogen, elixir-format
 msgid "Last check-in"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:515
+#: lib/phoenix_kit_web/live/settings/console.ex:522
 #, elixir-autogen, elixir-format
 msgid "Last error"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:508
+#: lib/phoenix_kit_web/live/settings/console.ex:515
 #, elixir-autogen, elixir-format
 msgid "Last success"
 msgstr ""
@@ -30893,7 +30892,7 @@ msgstr ""
 msgid "Link this site to a PhoenixKit Console to see it with your other sites."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:504
+#: lib/phoenix_kit_web/live/settings/console.ex:511
 #, elixir-autogen, elixir-format
 msgid "Linked as"
 msgstr ""
@@ -30903,7 +30902,7 @@ msgstr ""
 msgid "Linked. This site now checks in with the console."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:359
+#: lib/phoenix_kit_web/live/settings/console.ex:366
 #, elixir-autogen, elixir-format
 msgid "Linking"
 msgstr ""
@@ -30923,7 +30922,7 @@ msgstr ""
 msgid "Links two organizations, the same for both. It grants no access."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:538
+#: lib/phoenix_kit_web/live/settings/console.ex:545
 #, elixir-autogen, elixir-format
 msgid "Live view"
 msgstr ""
@@ -30938,7 +30937,7 @@ msgstr ""
 msgid "Name on the other organization's side"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:511
+#: lib/phoenix_kit_web/live/settings/console.ex:518
 #, elixir-autogen, elixir-format
 msgid "Next check-in"
 msgstr ""
@@ -30958,7 +30957,7 @@ msgstr ""
 msgid "No relationships yet"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:353
+#: lib/phoenix_kit_web/live/settings/console.ex:360
 #, elixir-autogen, elixir-format
 msgid "Not reaching"
 msgstr ""
@@ -30983,8 +30982,8 @@ msgstr ""
 msgid "Only an Owner or Admin can change an organization's relationships."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:446
-#: lib/phoenix_kit_web/live/settings/console.ex:502
+#: lib/phoenix_kit_web/live/settings/console.ex:453
+#: lib/phoenix_kit_web/live/settings/console.ex:509
 #, elixir-autogen, elixir-format
 msgid "Organisation"
 msgstr ""
@@ -31016,12 +31015,12 @@ msgstr ""
 msgid "Shared."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:308
+#: lib/phoenix_kit_web/live/settings/console.ex:315
 #, elixir-autogen, elixir-format
 msgid "Something went wrong talking to the console."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:354
+#: lib/phoenix_kit_web/live/settings/console.ex:361
 #, elixir-autogen, elixir-format
 msgid "Starting"
 msgstr ""
@@ -31031,7 +31030,7 @@ msgstr ""
 msgid "That didn't work. Try again."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:190
+#: lib/phoenix_kit_web/live/settings/console.ex:191
 #, elixir-autogen, elixir-format
 msgid "That item can't be shared."
 msgstr ""
@@ -31046,17 +31045,17 @@ msgstr ""
 msgid "The connection opens only while someone is looking."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:306
+#: lib/phoenix_kit_web/live/settings/console.ex:313
 #, elixir-autogen, elixir-format
 msgid "The console answered with HTTP %{status}."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:558
+#: lib/phoenix_kit_web/live/settings/console.ex:565
 #, elixir-autogen, elixir-format
 msgid "The console can't start live view on this site by itself: this site's address isn't https, or the console's wake-up calls don't reach it (a firewall, a private network or a password in front of it). Keeping a connection open makes live view work; it costs one idle connection."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:303
+#: lib/phoenix_kit_web/live/settings/console.ex:310
 #, elixir-autogen, elixir-format
 msgid "The console could not be reached."
 msgstr ""
@@ -31066,34 +31065,34 @@ msgstr ""
 msgid "The console did not approve the link."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:298
-#: lib/phoenix_kit_web/live/settings/console.ex:301
+#: lib/phoenix_kit_web/live/settings/console.ex:305
+#: lib/phoenix_kit_web/live/settings/console.ex:308
 #, elixir-autogen, elixir-format
 msgid "The console refused: %{reason}"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:290
+#: lib/phoenix_kit_web/live/settings/console.ex:297
 #, elixir-autogen, elixir-format
 msgid "The console revoked this link."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:487
+#: lib/phoenix_kit_web/live/settings/console.ex:494
 #, elixir-autogen, elixir-format
 msgid "The console revoked this link. Its key is kept here until you forget the link."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:318
+#: lib/phoenix_kit_web/live/settings/console.ex:325
 #, elixir-autogen, elixir-format
 msgid "The console saw another copy of this site (a database copied to another server) check in with this link. Nothing more is sent until the console's owner decides which copy to keep."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:324
+#: lib/phoenix_kit_web/live/settings/console.ex:331
 #, elixir-autogen, elixir-format
 msgid "The console saw this site come back with an older state, as after a restore from backup. The console's owner has to confirm it before it counts again."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:210
-#: lib/phoenix_kit_web/live/settings/console.ex:218
+#: lib/phoenix_kit_web/live/settings/console.ex:217
+#: lib/phoenix_kit_web/live/settings/console.ex:225
 #, elixir-autogen, elixir-format
 msgid "The link changed meanwhile. Check it again."
 msgstr ""
@@ -31123,7 +31122,7 @@ msgstr ""
 msgid "The same for both"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:606
+#: lib/phoenix_kit_web/live/settings/console.ex:613
 #, elixir-autogen, elixir-format
 msgid "The site stops reporting and its key is deleted. Linking again creates a new key."
 msgstr ""
@@ -31138,27 +31137,27 @@ msgstr ""
 msgid "This link can't be resumed."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:291
+#: lib/phoenix_kit_web/live/settings/console.ex:298
 #, elixir-autogen, elixir-format
 msgid "This link isn't checking in. Resume it first."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:293
+#: lib/phoenix_kit_web/live/settings/console.ex:300
 #, elixir-autogen, elixir-format
 msgid "This link was changed meanwhile. Reload the page."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:288
+#: lib/phoenix_kit_web/live/settings/console.ex:295
 #, elixir-autogen, elixir-format
 msgid "This linking request expired. Start again."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:283
+#: lib/phoenix_kit_web/live/settings/console.ex:290
 #, elixir-autogen, elixir-format
 msgid "This linking request is unknown or already used. Start again."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:286
+#: lib/phoenix_kit_web/live/settings/console.ex:293
 #, elixir-autogen, elixir-format
 msgid "This linking request was started by another admin."
 msgstr ""
@@ -31178,7 +31177,7 @@ msgstr ""
 msgid "This site is no longer linked to the console."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:492
+#: lib/phoenix_kit_web/live/settings/console.ex:499
 #, elixir-autogen, elixir-format
 msgid "This site now answers at %{now}, but was linked as %{bound}. Check-ins keep reporting the linked address; to link the new address, forget the link and connect again."
 msgstr ""
@@ -31188,13 +31187,13 @@ msgstr ""
 msgid "This site now keeps a connection to the console open."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:312
+#: lib/phoenix_kit_web/live/settings/console.ex:319
 #, elixir-autogen, elixir-format
 msgid "This site's console key can't be read: the encryption key changed, or this database came from another environment. Restore the key, or forget the link and link again."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:452
-#: lib/phoenix_kit_web/live/settings/console.ex:522
+#: lib/phoenix_kit_web/live/settings/console.ex:459
+#: lib/phoenix_kit_web/live/settings/console.ex:529
 #, elixir-autogen, elixir-format
 msgid "This site's key"
 msgstr ""
@@ -31204,7 +31203,7 @@ msgstr ""
 msgid "Two organizations"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:358
+#: lib/phoenix_kit_web/live/settings/console.ex:365
 #, elixir-autogen, elixir-format
 msgid "Waiting for you"
 msgstr ""
@@ -31214,7 +31213,7 @@ msgstr ""
 msgid "What does this type join?"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:622
+#: lib/phoenix_kit_web/live/settings/console.ex:629
 #, elixir-autogen, elixir-format
 msgid "What this site shares"
 msgstr ""
@@ -31224,7 +31223,7 @@ msgstr ""
 msgid "What this type is"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:547
+#: lib/phoenix_kit_web/live/settings/console.ex:554
 #, elixir-autogen, elixir-format
 msgid "While someone looks at this site in the console, it sends the items it shares at every check-in every few seconds, over a connection it opens itself. Reports switched on here are sent over it too, when the console asks for them."
 msgstr ""
@@ -31234,62 +31233,62 @@ msgstr ""
 msgid "a deleted account"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:256
+#: lib/phoenix_kit_web/live/settings/console.ex:263
 #, elixir-autogen, elixir-format
 msgid "chart"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:263
+#: lib/phoenix_kit_web/live/settings/console.ex:270
 #, elixir-autogen, elixir-format
 msgid "daily"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:261
+#: lib/phoenix_kit_web/live/settings/console.ex:268
 #, elixir-autogen, elixir-format
 msgid "every check-in"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:262
+#: lib/phoenix_kit_web/live/settings/console.ex:269
 #, elixir-autogen, elixir-format
 msgid "hourly"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:255
+#: lib/phoenix_kit_web/live/settings/console.ex:262
 #, elixir-autogen, elixir-format
 msgid "list"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:253
+#: lib/phoenix_kit_web/live/settings/console.ex:260
 #, elixir-autogen, elixir-format
 msgid "number"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:259
+#: lib/phoenix_kit_web/live/settings/console.ex:266
 #, elixir-autogen, elixir-format
 msgid "other"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:651
+#: lib/phoenix_kit_web/live/settings/console.ex:658
 #, elixir-autogen, elixir-format
 msgid "personal data"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:410
+#: lib/phoenix_kit_web/live/settings/console.ex:417
 #, elixir-autogen, elixir-format
 msgid "phoenixkit.eu is the default. Anyone can run their own console: enter its address instead."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:258
+#: lib/phoenix_kit_web/live/settings/console.ex:265
 #, elixir-autogen, elixir-format
 msgid "report, on request"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:254
+#: lib/phoenix_kit_web/live/settings/console.ex:261
 #, elixir-autogen, elixir-format
 msgid "status"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/settings/console.ex:257
+#: lib/phoenix_kit_web/live/settings/console.ex:264
 #, elixir-autogen, elixir-format
 msgid "table"
 msgstr ""
@@ -31339,22 +31338,22 @@ msgstr ""
 msgid "Who gets offline mode"
 msgstr ""
 
-#: lib/phoenix_kit/offline.ex:447
+#: lib/phoenix_kit/offline.ex:467
 #, elixir-autogen, elixir-format
 msgid "Log out and delete unsent changes?"
 msgstr ""
 
-#: lib/phoenix_kit/offline.ex:448
+#: lib/phoenix_kit/offline.ex:468
 #, elixir-autogen, elixir-format
 msgid "Changes made on this device and not sent yet: %{count}. Logging out deletes them. To keep them, cancel, go online and wait until they are sent."
 msgstr ""
 
-#: lib/phoenix_kit/offline.ex:452
+#: lib/phoenix_kit/offline.ex:472
 #, elixir-autogen, elixir-format
 msgid "Changes made on this device may not be sent yet. Logging out deletes them. To keep them, cancel, go online and wait until they are sent."
 msgstr ""
 
-#: lib/phoenix_kit/offline.ex:455
+#: lib/phoenix_kit/offline.ex:475
 #, elixir-autogen, elixir-format
 msgid "Log out and delete"
 msgstr ""

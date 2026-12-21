@@ -10,12 +10,11 @@ defmodule PhoenixKitWeb.Users.Registration do
 
   alias PhoenixKit.Admin.Presence
   alias PhoenixKit.Settings
-  alias PhoenixKit.SignInMethod
+  alias PhoenixKit.SignInOptions
   alias PhoenixKit.Users.Auth
   alias PhoenixKit.Users.Auth.User
   alias PhoenixKit.Users.EmailDomain
   alias PhoenixKit.Users.Invitations
-  alias PhoenixKit.Users.OAuthAvailability
   alias PhoenixKit.Users.Referrals
   alias PhoenixKit.Users.Roles
   alias PhoenixKit.Users.Setup
@@ -63,10 +62,6 @@ defmodule PhoenixKitWeb.Users.Registration do
       # Get referral codes configuration
       referral_codes_config = Referrals.get_config()
 
-      # Get Magic Link registration setting
-      magic_link_registration_enabled =
-        Settings.get_boolean_setting("magic_link_registration_enabled", true)
-
       # Get username field visibility setting
       show_username = Settings.get_setting("registration_show_username", "true") != "false"
 
@@ -111,8 +106,7 @@ defmodule PhoenixKitWeb.Users.Registration do
         # Whether the visitor has left the email field (or submitted): its
         # error and the "Did you mean" hint wait until then (`email_field/1`).
         |> assign(email_left: false, email_errors: [])
-        |> assign(oauth_providers: OAuthAvailability.configured_providers_cached())
-        |> assign(sign_in_methods: SignInMethod.for_socket(:register, socket))
+        |> assign(sign_in_options: SignInOptions.for_page(:register, socket: socket))
         |> assign(project_title: project_title)
         |> assign(canonical_url: seo.canonical_url)
         |> assign(hreflang_links: seo.hreflang_links)
@@ -123,7 +117,6 @@ defmodule PhoenixKitWeb.Users.Registration do
         |> assign(user_ip_address: ip_address)
         |> assign(first_owner_claim: first_owner_claim)
         |> put_setup_flash(first_owner_claim)
-        |> assign(magic_link_registration_enabled: magic_link_registration_enabled)
         |> assign(show_username: show_username)
         |> assign(account_type_mode: account_type_mode)
         |> assign(account_type_selectable: account_type_mode == "choice")
