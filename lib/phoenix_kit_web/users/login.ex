@@ -3,17 +3,16 @@ defmodule PhoenixKitWeb.Users.Login do
   LiveView for user authentication.
 
   Provides login functionality with support for both traditional password-based
-  authentication and magic link login. Tracks anonymous visitor sessions and
-  respects system authentication settings.
+  authentication and the other ways in the site has on (the block drawn by
+  `PhoenixKitWeb.Components.SignInOptions` from `PhoenixKit.SignInOptions`; the
+  passkey ceremony belongs to `PhoenixKitWeb.Live.Components.PasskeySignIn`).
+  Tracks anonymous visitor sessions and respects system authentication settings.
   """
   use PhoenixKitWeb, :live_view
 
   alias PhoenixKit.Admin.Presence
   alias PhoenixKit.Settings
-  alias PhoenixKit.SignInMethod
-  alias PhoenixKit.Users.OAuthAvailability
-  alias PhoenixKit.Users.Passkeys
-  alias PhoenixKit.Users.RateLimiter
+  alias PhoenixKit.SignInOptions
   alias PhoenixKit.Utils.Date, as: UtilsDate
   alias PhoenixKit.Utils.IpAddress
   alias PhoenixKit.Utils.Routes
@@ -30,13 +29,6 @@ defmodule PhoenixKitWeb.Users.Login do
 
       :cont ->
         # Track anonymous visitor session
-        socket =
-          assign(socket,
-            # `connect_info` is readable in mount only; the passkey rate limit needs it.
-            client_ip: if(connected?(socket), do: IpAddress.extract_from_socket(socket)),
-            passkey_challenge: nil
-          )
-
         if connected?(socket) do
           session_id = session["live_socket_id"] || generate_session_id()
 
@@ -51,9 +43,10 @@ defmodule PhoenixKitWeb.Users.Login do
         # Get project title from settings (with Config fallback)
         project_title = PhoenixKit.Settings.get_project_title()
         allow_registration = Settings.get_boolean_setting("allow_registration", true)
-        magic_link_enabled = Settings.get_boolean_setting("magic_link_login_enabled", true)
-        qr_login_enabled = Settings.get_boolean_setting("qr_login_enabled", false)
-        passkey_enabled = Passkeys.enabled?()
+        # The other ways in, from the one place that decides them (also read
+        # from `mount/3`: the visitor's address, for the passkey rate limit,
+        # is readable there only).
+        sign_in_options = SignInOptions.for_page(:login, socket: socket)
 
         # Support both old :email flash and new :email_or_username flash for backwards compatibility
         # Then an address another sign-in page carried over (`?email=`):
@@ -75,11 +68,8 @@ defmodule PhoenixKitWeb.Users.Login do
             form: form,
             project_title: project_title,
             allow_registration: allow_registration,
-            magic_link_enabled: magic_link_enabled,
-            oauth_providers: OAuthAvailability.configured_providers_cached(),
-            sign_in_methods: SignInMethod.for_socket(:login, socket),
-            qr_login_enabled: qr_login_enabled,
-            passkey_enabled: passkey_enabled,
+            sign_in_options: sign_in_options,
+            passkey_enabled: sign_in_options.passkey?,
             remember_me_available: Auth.remember_me_enabled?(),
             remember_me: Auth.remember_me_default?(),
             return_to: return_to,
@@ -102,65 +92,12 @@ defmodule PhoenixKitWeb.Users.Login do
 
   def handle_event("email_typed", _params, socket), do: {:noreply, socket}
 
-  # ── Passkeys ──────────────────────────────────────────────────────
-  #
-  # The challenge lives in this process only (`passkey_challenge`); the browser
-  # gets its bytes and answers with a signature over them. Each attempt asks for
-  # a fresh one, and an answer clears it whatever the result, so nothing can be
-  # replayed. A success hands over to `PasskeyLoginComplete` through a one-time
-  # token, the way QR sign-in does: only a controller can write the session.
-
-  def handle_event("passkey_options", _params, socket) do
-    if Passkeys.enabled?() do
-      {challenge, options} = Passkeys.authentication_options()
-      {:reply, %{options: options}, assign(socket, :passkey_challenge, challenge)}
-    else
-      {:reply, %{}, socket}
-    end
-  end
-
-  def handle_event("passkey_sign_in", params, socket) do
-    challenge = socket.assigns.passkey_challenge
-    socket = assign(socket, :passkey_challenge, nil)
-
-    # Rate limit first, before any lookup, as every public sign-in endpoint does.
-    with :ok <- passkey_rate_limit(socket.assigns.client_ip),
-         %Wax.Challenge{} <- challenge,
-         {:ok, user} <- Passkeys.authenticate(challenge, params),
-         {:ok, token} <- Passkeys.mint_login_token(user) do
-      query =
-        URI.encode_query(
-          Enum.reject(
-            [
-              {"remember_me", if(params["remember_me"] == "true", do: "true")},
-              {"return_to", socket.assigns.return_to}
-            ],
-            fn {_k, v} -> is_nil(v) end
-          )
-        )
-
-      path = Routes.path("/users/passkey/finish/#{token}")
-      {:noreply, redirect(socket, to: if(query == "", do: path, else: path <> "?" <> query))}
-    else
-      {:error, :rate_limit_exceeded} ->
-        {:noreply,
-         put_flash(socket, :error, gettext("Too many attempts. Wait a minute and try again."))}
-
-      _ ->
-        {:noreply, put_flash(socket, :error, passkey_failed_message())}
-    end
-  end
-
-  def handle_event("passkey_failed", _params, socket) do
-    {:noreply, put_flash(socket, :error, passkey_failed_message())}
-  end
-
-  # An address nobody could read is not limited: see the limiter's own doc.
-  defp passkey_rate_limit(ip), do: RateLimiter.check_passkey_login_rate_limit(ip)
-
-  defp passkey_failed_message do
-    gettext("That passkey did not work. Try again, or sign in another way.")
-  end
+  # A tab opened before an upgrade still runs the old bundle, whose passkey hook
+  # sent its events to this page; since the button became a component of its
+  # own they go there. Answer them with nothing rather than crash the page: the
+  # old hook then has no options and does nothing, and a reload brings the new one.
+  def handle_event("passkey_options", _params, socket), do: {:reply, %{}, socket}
+  def handle_event("passkey_" <> _event, _params, socket), do: {:noreply, socket}
 
   defp generate_session_id do
     :crypto.strong_rand_bytes(16) |> Base.encode64()

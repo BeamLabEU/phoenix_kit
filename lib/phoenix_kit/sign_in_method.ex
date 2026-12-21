@@ -4,6 +4,10 @@ defmodule PhoenixKit.SignInMethod do
   more button in the block of other ways in (`PhoenixKitWeb.Components.AuthMethods`),
   after passkey, magic link, QR code and the OAuth providers.
 
+  `PhoenixKit.SignInOptions` lists them with the built-in methods for a page,
+  and `PhoenixKitWeb.Components.SignInOptions` draws them, on the log-in page
+  and on any page that offers sign-in.
+
   The button is a plain link (`href`, not `navigate`) to a controller of the
   module, which starts its own flow and ends it the way the OAuth callback
   does. A module returns the entries from `c:PhoenixKit.Module.sign_in_methods/0`;

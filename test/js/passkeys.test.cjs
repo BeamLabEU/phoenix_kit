@@ -166,6 +166,15 @@ test("a sign-in answer carries the user handle, or null without one", () => {
   assert.equal(passkeyAssertionPayload(credential(null)).userHandle, null);
 });
 
+// A sign-in hook element on a page with a username field for passkey
+// suggestions (`data-passkey-suggestions`), as the log-in page renders it.
+function suggestionsElement() {
+  return {
+    ...stubElement(),
+    getAttribute: (name) => (name === "data-passkey-suggestions" ? "" : null),
+  };
+}
+
 function passkeyBrowser(t, credentials, conditional) {
   const previousNavigator = Object.getOwnPropertyDescriptor(globalThis, "navigator");
   Object.defineProperty(globalThis, "navigator", {
@@ -192,8 +201,8 @@ test("late conditional availability leaves an explicit sign-in prompt running", 
   const events = [];
   const hook = {
     ...window.PhoenixKitHooks.PasskeySignIn,
-    el: stubElement(),
-    pushEvent: (event) => events.push(event),
+    el: suggestionsElement(),
+    pushEventTo: (_target, event) => events.push(event),
   };
   hook.mounted();
   hook.start(false);
@@ -218,8 +227,8 @@ test("a replaced sign-in prompt discards its late credential", async (t) => {
   const events = [];
   const hook = {
     ...window.PhoenixKitHooks.PasskeySignIn,
-    el: stubElement(),
-    pushEvent: (event, _payload, reply) => events.push({ event, reply }),
+    el: suggestionsElement(),
+    pushEventTo: (_target, event, _payload, reply) => events.push({ event, reply }),
   };
   hook.mounted();
   hook.start(true);
@@ -238,6 +247,64 @@ test("a replaced sign-in prompt discards its late credential", async (t) => {
   await first;
 
   assert.deepEqual(events.map(({ event }) => event), ["passkey_options", "passkey_options"]);
+  hook.destroyed();
+});
+
+test("a page with no username field starts no passkey suggestions", async (t) => {
+  const availability = () => {
+    throw new Error("conditional mediation must not be probed");
+  };
+  passkeyBrowser(t, {}, availability);
+
+  const events = [];
+  const hook = {
+    ...window.PhoenixKitHooks.PasskeySignIn,
+    el: stubElement(),
+    pushEventTo: (_target, event) => events.push(event),
+  };
+  hook.mounted();
+  await Promise.resolve();
+
+  assert.deepEqual(events, []);
+  assert.equal(hook.controller, null);
+  hook.destroyed();
+});
+
+test("the sign-in prompt talks to the element's own component", async (t) => {
+  let resolveCredential;
+  const credential = new Promise((resolve) => {
+    resolveCredential = resolve;
+  });
+  passkeyBrowser(t, { get: () => credential });
+
+  const element = stubElement();
+  const sent = [];
+  const hook = {
+    ...window.PhoenixKitHooks.PasskeySignIn,
+    el: element,
+    // The host LiveView must never be the target: `pushEvent` is not defined.
+    pushEventTo: (target, event, payload, reply) => sent.push({ target, event, payload, reply }),
+  };
+  hook.mounted();
+  hook.start(false);
+
+  assert.equal(sent[0].target, element);
+  assert.equal(sent[0].event, "passkey_options");
+  const pending = sent[0].reply({ options: { challenge: "AQ" } });
+  resolveCredential({
+    rawId: bytes(1),
+    response: {
+      authenticatorData: bytes(2),
+      clientDataJSON: bytes(3),
+      signature: bytes(4),
+      userHandle: null,
+    },
+  });
+  await pending;
+
+  assert.equal(sent[1].target, element);
+  assert.equal(sent[1].event, "passkey_sign_in");
+  assert.equal(sent[1].payload.remember_me, "false");
   hook.destroyed();
 });
 
