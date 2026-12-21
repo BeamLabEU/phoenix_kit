@@ -131,6 +131,88 @@ defmodule PhoenixKit.Install.ViewerLibraries do
   @doc "Where the library files land, relative to the host's root."
   def lib_dir, do: @lib_dir
 
+  # The libraries a host may still load with a tag of its own from before they
+  # were vendored here: the Hex ones, which once came from a hand-kept tag
+  # (`/assets/vendor/leaf.js`) or the jsDelivr CDN.
+  @legacy_tag_names ~w(leaf fresco tessera etcher)
+
+  @doc """
+  The `src` of every `<script>` in a root layout that loads one of the
+  vendored Hex libraries from a path of the host's own, outside `#{@lib_dir}`.
+
+  Such a tag defines the library before `phoenix_kit.js` asks for it, and the
+  on-demand loader takes a library that is already there as loaded: the page
+  keeps the version the tag names for good (the classic case is a
+  `/assets/vendor/leaf.js` copied by hand once, which no update ever touches),
+  while the server half moves on with every `mix deps.update`. A tag that is
+  commented out is not counted.
+  """
+  @spec legacy_library_tags(String.t()) :: [String.t()]
+  def legacy_library_tags(content) when is_binary(content) do
+    names = Enum.join(@legacy_tag_names, "|")
+
+    ~r/<script\b[^>]*?\bsrc\s*=\s*\{?\s*(?:~p)?["']([^"']+)["']/is
+    |> Regex.scan(strip_template_comments(content), capture: :all_but_first)
+    |> List.flatten()
+    |> Enum.filter(fn src ->
+      path = src |> String.split(["?", "#"], parts: 2) |> hd()
+
+      Regex.match?(~r{(?:^|/)(?:#{names})(?:\.min)?\.js$}i, path) and
+        not String.contains?(path, "/vendor/lib/")
+    end)
+  end
+
+  @doc """
+  A notice naming the root layout and the tags `legacy_library_tags/1` finds
+  in it, or `nil`. `app` is the host's OTP app; only the two root layouts the
+  installer writes to are read.
+  """
+  @spec legacy_library_tags_notice(atom() | nil, Path.t()) :: String.t() | nil
+  def legacy_library_tags_notice(app, root \\ File.cwd!())
+
+  def legacy_library_tags_notice(nil, _root), do: nil
+
+  def legacy_library_tags_notice(app, root) do
+    with path when is_binary(path) <- find_root_layout(app, root),
+         {:ok, content} <- File.read(path),
+         [_ | _] = srcs <- legacy_library_tags(content) do
+      "#{path} loads #{Enum.map_join(srcs, ", ", &"`#{&1}`")} with a tag of its own. " <>
+        "PhoenixKit loads the editor and viewer libraries on demand from the copy of the " <>
+        "installed dependency it vendors (#{@lib_dir}); a library already defined by such a " <>
+        "tag is taken as loaded, so the browser keeps that file's version after every update " <>
+        "while the server side moves on. Remove the tag (and the file, if nothing else " <>
+        "uses it)."
+    else
+      _ -> nil
+    end
+  end
+
+  @doc false
+  # The two root layouts a generated host has: where the installer writes its tags.
+  def root_layout_paths(app) do
+    [
+      "lib/#{app}_web/components/layouts/root.html.heex",
+      "lib/#{app}_web/templates/layout/root.html.heex"
+    ]
+  end
+
+  defp find_root_layout(app, root) do
+    app
+    |> root_layout_paths()
+    |> Enum.map(&Path.join(root, &1))
+    |> Enum.find(&File.regular?/1)
+  end
+
+  @doc false
+  # A tag that is commented out is not loaded: HEEx (`<%!-- --%>`), EEx (`<%# %>`)
+  # and HTML (`<!-- -->`) comments, however many lines they span.
+  def strip_template_comments(content) do
+    content
+    |> String.replace(~r/<%!--.*?--%>/s, "")
+    |> String.replace(~r/<%#.*?%>/s, "")
+    |> String.replace(~r/<!--.*?-->/s, "")
+  end
+
   @doc """
   Copies every library into `root`'s `#{@lib_dir}` and returns the facts
   map (`name => %{file}`). Raises when a library's source is missing:

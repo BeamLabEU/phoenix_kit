@@ -105,6 +105,7 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
 
   alias PhoenixKit.Install.ChildOrder
   alias PhoenixKit.Install.PrefixConfig
+  alias PhoenixKit.Install.ViewerLibraries
   alias PhoenixKit.Integrations.Encryption
   alias PhoenixKit.Migrations.ExpectedSchema.Resolver
   alias PhoenixKit.Migrations.Modules, as: MigrationModules
@@ -2396,7 +2397,8 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
     if match?({:pass, _}, verdict) and config[:app] != :phoenix_kit do
       with {:pass, _} <- viewer_library_facts_verdict(@library_facts_file),
            {:pass, _} <- admin_bundle_verdict(@library_facts_file),
-           {:pass, _} <- facts_tag_verdict(config[:app]) do
+           {:pass, _} <- facts_tag_verdict(config[:app]),
+           {:pass, _} <- legacy_library_tags_verdict(config[:app]) do
         verdict
       end
     else
@@ -2497,11 +2499,20 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
 
   # The two root layouts a generated host has: the paths `mix phoenix_kit.install`
   # writes the script tags into.
-  defp root_layout_paths(app) do
-    [
-      "lib/#{app}_web/components/layouts/root.html.heex",
-      "lib/#{app}_web/templates/layout/root.html.heex"
-    ]
+  defp root_layout_paths(app), do: ViewerLibraries.root_layout_paths(app)
+
+  @doc false
+  # A root layout that still loads a vendored library with a tag of its own
+  # (a hand-copied `/assets/vendor/leaf.js`) keeps that file's version in the
+  # browser for good: the on-demand loader takes a library already defined as
+  # loaded. Only the installer's two layout paths are read.
+  @spec legacy_library_tags_verdict(atom() | nil, Path.t()) ::
+          {:pass, String.t()} | {:warn, String.t()}
+  def legacy_library_tags_verdict(app, root \\ File.cwd!()) do
+    case ViewerLibraries.legacy_library_tags_notice(app, root) do
+      nil -> {:pass, "no root layout loads a vendored library with a tag of its own"}
+      notice -> {:warn, notice}
+    end
   end
 
   @doc false
@@ -2549,12 +2560,8 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
 
   # A tag that is commented out is not loaded: HEEx (`<%!-- --%>`), EEx (`<%# %>`)
   # and HTML (`<!-- -->`) comments, however many lines they span.
-  defp strip_template_comments(content) do
-    content
-    |> String.replace(~r/<%!--.*?--%>/s, "")
-    |> String.replace(~r/<%#.*?%>/s, "")
-    |> String.replace(~r/<!--.*?-->/s, "")
-  end
+  defp strip_template_comments(content),
+    do: ViewerLibraries.strip_template_comments(content)
 
   @doc false
   # Pure: `key` is `config :phoenix_kit, csp_nonce_assign_key:`, `problem` what
