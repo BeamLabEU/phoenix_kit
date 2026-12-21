@@ -214,7 +214,7 @@ defmodule PhoenixKit.MixProject do
       # `mix deps.update phoenix_kit` otherwise. Never write it with three
       # segments (`~> 0.15.1` would stop at 0.16.0); for a patch floor use
       # `">= 0.15.N and < 1.0.0"`.
-      {:leaf, "~> 0.15"},
+      {:leaf, "~> 0.17"},
 
       # Markdown → HTML (comrak). Declared here in core so every module shares
       # one resolved version instead of each pulling its own and risking
