@@ -2,7 +2,8 @@
 
 **Author:** timujinne · **State:** open (head `7abbe7e6c`) · **Reviewed:** 2026-12-21 against main `632dcb0b1`
 
-**Verdict:** safe to merge. No bugs found; one pre-existing nitpick. The PR already has two review
+**Verdict:** safe to merge. No bugs found; one dialyzer warning (fixed after the merge) and one
+pre-existing nitpick. The PR already has two review
 rounds on GitHub, and their findings are resolved in this head.
 
 ## Checked, fine
@@ -39,9 +40,24 @@ OAuth paths. The token is single use and lives 60 seconds, and that line is writ
 spent, so the risk is small. Not this PR's to fix; adding the path to `RequestLog` would make the
 three consistent.
 
+### 2. NITPICK (fixed after the merge) — dead `|| ""` fails dialyzer
+
+`own_host?/1` in `lib/phoenix_kit/sign_in_options.ex` fell back to `""` when `rp_id` was `nil`. It never
+is: `Origin.canonical_origin/0` skips an address without a host. Dialyzer reports it as `guard_fail`,
+which stopped `mix precommit`. Missed in the review because dialyzer was not run; the fallback is
+removed.
+
 ## Verification
 
 Tested together with #1112 and #1114, merged onto main in a scratch worktree: compile with warnings
 as errors, format and `credo --strict` on the changed files clean; `sign_in_options_test.exs` and
 `test/integration/phoenix_kit_web/users`, 499 tests, 0 failures; JS suite 1,714 pass. Dialyzer, the
 full suite and the CSP browser harness were not run. The browser check used Chromium only.
+
+**After the merge (main `2e1de0205`):** `mix precommit` passes with the fix above, dialyzer included. The
+full suite (19,644 tests, run in three parts before the fix) had one failure,
+`test/integration/users/permissions_test.exs:190`. It is not from these PRs: with seed 476564,
+partition 1 of 3 and `--max-cases 4` it fails the same way on `632dcb0b1`. The test waits for the
+Admin role's row, which another async test's sandbox transaction holds past the 15 s query timeout.
+After the fix, that partition was run again (same single failure), as were the sign-in tests (642, 0
+failures).

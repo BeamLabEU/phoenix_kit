@@ -145,7 +145,7 @@ defmodule PhoenixKit.SignInOptions do
   # The page's host, when the socket knows it (not outside a router), against the
   # host the passkeys belong to.
   defp own_host?(%Phoenix.LiveView.Socket{host_uri: %URI{host: host}}) when is_binary(host),
-    do: String.downcase(host) == String.downcase(Passkeys.relying_party().rp_id || "")
+    do: String.downcase(host) == String.downcase(Passkeys.relying_party().rp_id)
 
   defp own_host?(_socket), do: true
 
