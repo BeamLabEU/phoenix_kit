@@ -59,8 +59,8 @@ defmodule PhoenixKit.ConsoleAgent.Items do
 
   A console stores at most so much from one check-in, and says how much in every
   acknowledged reply (`"limits"`: `items`, `body`, `item`, `manifest`); the site keeps the
-  last limits it was told (`settings["limits"]`, defaults 100 items and 256 KB, what a
-  console that sends no limits stores) and sends no
+  last limits it was told (`settings["limits"]`, defaults 100 items, 256 KB and 200
+  manifest entries, what a console that sends no limits stores) and sends no
   more than that. When more is due than fits, values go in this order: those the console
   deferred last time (so nothing starves), then core's own items, then by `priority`
   (`:high`, `:normal`, `:low`), then by key. The body stays 4 KB under the console's limit
@@ -88,7 +88,7 @@ defmodule PhoenixKit.ConsoleAgent.Items do
   # `manifest_too_large` and every check-in fails until the selection shrinks).
   @max_enabled 200
   # Until a console says otherwise: what a 0.1.0 console (which sends no limits) stores.
-  @default_limits %{"items" => 100, "body" => 256 * 1024}
+  @default_limits %{"items" => 100, "body" => 256 * 1024, "manifest" => 200}
   @body_margin 4 * 1024
   @max_tombstones 200
   @priorities %{high: 0, normal: 1, low: 2}
@@ -730,12 +730,14 @@ defmodule PhoenixKit.ConsoleAgent.Items do
       |> Map.put("manifest_hash", hash)
       |> then(fn b -> if acked == hash, do: b, else: Map.put(b, "manifest", manifest) end)
 
-    size = json_size(body)
+    # Measured with the (empty) items it will carry, so a body at the limit stays there.
+    size = json_size(Map.put(body, "items", %{}))
     budget = limits(link)["body"] - @body_margin - size
 
-    if size > limits(link)["body"] do
-      # The manifest alone is over the console's limit: sending it would be refused whole,
-      # heartbeat and all, every time. The heartbeat goes alone; items wait for a smaller
+    if size > limits(link)["body"] or
+         length(Map.get(body, "manifest", [])) > limits(link)["manifest"] do
+      # The manifest alone is over the console's limit, in bytes or entries: sending it
+      # would be refused, every time. The heartbeat goes alone; items wait for a smaller
       # selection (the settings page counts them against max_enabled/0).
       Logger.warning(
         "ConsoleAgent: the manifest is larger than the console accepts; only the heartbeat is sent"
@@ -755,7 +757,13 @@ defmodule PhoenixKit.ConsoleAgent.Items do
   """
   @spec after_ack(Link.t(), map(), map()) :: :ok
   def after_ack(%Link{uuid: uuid}, body, reply) do
-    refused = reply_keys(reply["deferred"])
+    # A console whose deferred list was too long to send whole says so: then nothing sent
+    # this time is known to be stored, and everything stays due.
+    refused =
+      if reply["deferred_truncated"] == true,
+        do: Enum.uniq(reply_keys(reply["deferred"]) ++ Map.keys(Map.get(body, "items", %{}))),
+        else: reply_keys(reply["deferred"])
+
     items = body |> Map.get("items", %{}) |> Map.drop(refused)
     now = System.system_time(:second)
 
@@ -809,7 +817,11 @@ defmodule PhoenixKit.ConsoleAgent.Items do
     # Between a floor (a console can't starve a site of every item: 10 values, 32 KB) and a
     # ceiling (nor make it send megabytes).
     limits =
-      for {key, floor, max} <- [{"items", 10, 1_000}, {"body", 32 * 1024, 4 * 1024 * 1024}],
+      for {key, floor, max} <- [
+            {"items", 10, 1_000},
+            {"body", 32 * 1024, 4 * 1024 * 1024},
+            {"manifest", 50, 1_000}
+          ],
           is_integer(given[key]) and given[key] > 0,
           into: %{},
           do: {key, given[key] |> max(floor) |> min(max)}

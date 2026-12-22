@@ -73,7 +73,9 @@ defmodule PhoenixKit.ConsoleAgent.ProbeTest do
     for location <- [
           "/products?category=console",
           "/pricing-console",
-          "https://elsewhere.example/admin/console/link"
+          "https://elsewhere.example/admin/console/link",
+          "/login?return_to=%2F%2Fother.example%2Fadmin%2Fconsole%2Flink",
+          "/shop?category=%2Fadmin%2Fconsole%2Flink"
         ] do
       assert {:error, :no_console} =
                probe(%{"/console/link" => {302, location}})
@@ -85,6 +87,16 @@ defmodule PhoenixKit.ConsoleAgent.ProbeTest do
              probe(%{
                "/console/link" =>
                  {302, "/users/log-in?return_to=%2Fphoenix_kit%2Fadmin%2Fconsole%2Flink%3Fs%3D1"}
+             })
+  end
+
+  test "the console's host in other letter case is the same origin" do
+    assert :ok =
+             probe(%{
+               "/console/link" =>
+                 {302,
+                  String.replace(@console, "console", "CONSOLE", global: false) <>
+                    "/admin/console/link"}
              })
   end
 

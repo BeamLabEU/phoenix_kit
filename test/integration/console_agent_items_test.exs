@@ -326,14 +326,23 @@ defmodule PhoenixKit.Integration.ConsoleAgentItemsTest do
       link: link,
       extra: extra
     } do
-      Agent.update(extra, fn _ -> %{"limits" => %{"items" => 10_000_000, "body" => -1}} end)
+      Agent.update(extra, fn _ ->
+        %{"limits" => %{"items" => 10_000_000, "body" => -1, "manifest" => 9_999}}
+      end)
+
       {:ok, _} = CheckIn.run(link)
-      assert Items.limits(reload(link)) == %{"items" => 1_000, "body" => 262_144}
+
+      assert Items.limits(reload(link)) == %{
+               "items" => 1_000,
+               "body" => 262_144,
+               "manifest" => 1_000
+             }
 
       # Nor starve it of everything.
-      Agent.update(extra, fn _ -> %{"limits" => %{"items" => 1, "body" => 1}} end)
+      Agent.update(extra, fn _ -> %{"limits" => %{"items" => 1, "body" => 1, "manifest" => 1}} end)
+
       {:ok, _} = CheckIn.run(reload(link))
-      assert Items.limits(reload(link)) == %{"items" => 10, "body" => 32_768}
+      assert Items.limits(reload(link)) == %{"items" => 10, "body" => 32_768, "manifest" => 50}
     end
 
     test "fit/3 orders deferred first, then priority, and stays in the byte budget" do
@@ -383,6 +392,36 @@ defmodule PhoenixKit.Integration.ConsoleAgentItemsTest do
       refute Map.has_key?(body, "manifest")
       refute Map.has_key?(body, "items")
       assert body["site"]
+    end
+
+    test "a manifest with more entries than the console takes leaves only the heartbeat",
+         %{link: link, sent: sent} do
+      {:ok, _} = Items.set_enabled(link, "core.users", true)
+      {:ok, _} = Items.set_enabled(link, "core.versions", true)
+
+      # Below any floor, written directly: two entries are over it.
+      {:ok, _} =
+        Items.update_settings(link.uuid, fn settings ->
+          settings |> Map.delete("manifest_ack") |> Map.put("limits", %{"manifest" => 1})
+        end)
+
+      {:ok, _} = CheckIn.run(reload(link))
+      body = List.last(sent(sent))
+      refute Map.has_key?(body, "manifest")
+      refute Map.has_key?(body, "items")
+    end
+
+    test "a truncated deferred list keeps everything sent due", %{
+      link: link,
+      sent: sent,
+      extra: extra
+    } do
+      {:ok, _} = Items.set_enabled(link, "core.users", true)
+      Agent.update(extra, fn _ -> %{"deferred" => [], "deferred_truncated" => true} end)
+      {:ok, _} = CheckIn.run(reload(link))
+      assert Map.has_key?(List.last(sent(sent))["items"], "core.users")
+      refute Map.has_key?(reload(link).settings["sent"] || %{}, "core.users")
+      assert "core.users" in reload(link).settings["deferred"]
     end
 
     test "with room for one value a check-in, every due key gets its turn" do

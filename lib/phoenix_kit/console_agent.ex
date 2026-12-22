@@ -241,27 +241,30 @@ defmodule PhoenixKit.ConsoleAgent do
     origin = URI.parse(console)
     target = URI.merge(origin, location)
 
-    same_origin? =
-      target.scheme == origin.scheme and target.host == origin.host and
-        target.port == origin.port
-
-    same_origin? and
+    same_origin?(origin, target) and
       (String.ends_with?(target.path || "", "/console/link") or
          return_to_console_link?(target.query))
   rescue
     _ -> false
   end
 
+  defp same_origin?(%URI{} = a, %URI{} = b) do
+    down = &(&1 && String.downcase(&1))
+    down.(a.scheme) == down.(b.scheme) and down.(a.host) == down.(b.host) and a.port == b.port
+  end
+
+  # Sign-in first: the return address is a path on the same site (no host of its own).
   defp return_to_console_link?(nil), do: false
 
   defp return_to_console_link?(query) do
-    query
-    |> URI.decode_query()
-    |> Map.values()
-    |> Enum.any?(
-      &(is_binary(&1) and String.starts_with?(&1, "/") and
-          (URI.parse(&1).path || "") |> String.ends_with?("/console/link"))
-    )
+    case URI.decode_query(query) do
+      %{"return_to" => "/" <> _ = path} ->
+        uri = URI.parse(path)
+        is_nil(uri.host) and String.ends_with?(uri.path || "", "/console/link")
+
+      _ ->
+        false
+    end
   end
 
   defp no_other_link do
