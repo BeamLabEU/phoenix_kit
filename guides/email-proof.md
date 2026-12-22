@@ -90,7 +90,12 @@ calls. Several modules are counted at the same time and ended one after
 another. `:count` is also asked ahead of a reset
 (`reset_credentials_blockers/1`), so it must change nothing. After the commit
 core counts once more, so a credential added while the rotation ran takes the
-mark back. Core asks every registered module, enabled or
+mark back — **unless the caller holds a transaction of its own** (the OAuth
+confirmation of an existing unconfirmed account does): inside one the recount
+is skipped, so a module credential re-added between the pre-transaction count
+and the outer commit keeps the mark. A host that gates a handover on
+`email_proven?/2` in such a flow counts once more itself, after the commit.
+Core asks every registered module, enabled or
 not, so answer `0` when the module has no tables yet. A module that raises,
 misses the deadline or answers anything but a count costs the account its mark,
 not its sign-in.
