@@ -166,16 +166,19 @@ defmodule PhoenixKit.Notifications.DigestWorker do
 
   # One channel's delivery of one type: a raise, an exit or a throw is the
   # channel's own failure — logged, and the user's other channels and types go
-  # on. Returns what `deliver/2` returns, or `{:failed, detail}`.
+  # on. Returns what `deliver/2` returns, or `{:failed, detail}`. The detail is
+  # the failure's class only, never the exception's message or a caught reason:
+  # they can carry data (a token, an address), and the log is read by admins.
+  # The same rule as `Watchers.log_failure/3` and `SignInMethod.module_enabled?/1`.
   @doc false
   def deliver_guarded(channel, envelope, config) do
     RecipientLocale.in_locale(envelope.content_locale, fn ->
       channel.deliver(envelope, config)
     end)
   rescue
-    e -> deliver_failed(channel, envelope, Exception.message(e))
+    e -> deliver_failed(channel, envelope, inspect(e.__struct__))
   catch
-    kind, reason -> deliver_failed(channel, envelope, "#{kind}: #{inspect(reason)}")
+    kind, _reason -> deliver_failed(channel, envelope, to_string(kind))
   end
 
   defp deliver_failed(channel, envelope, detail) do
