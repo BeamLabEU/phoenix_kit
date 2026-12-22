@@ -184,8 +184,10 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
     `PhoenixKit.Migrations.up_to!(MM, ...)`: a no-op on a database already at
     MM or later, a `BelowFloorError` naming the bridge release on one below
     this release's floor, and a `TargetAheadError` under a pin whose chain
-    stops before MM. It still needs a release that accepts NN: apply it on
-    every environment before moving the pin on. (Files written by earlier
+    stops before MM (an `UndefinedFunctionError` under a pin before 3.10.0,
+    which has no `up_to!/2`). It still needs a release that accepts NN: apply
+    it on every environment before moving the pin on, and commit it together
+    with the pin that wrote it. (Files written by earlier
     releases call `PhoenixKit.Migrations.up(version: MM)` and are left as they
     are; they raise the same two errors.) From 1.7.x the route is `1.7.236`
     (until V135), then

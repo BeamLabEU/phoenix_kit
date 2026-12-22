@@ -58,9 +58,18 @@ files are left as they are). Either works only with a release whose chain has ve
 - **Forward:** after you move the pin on, a database still at NN raises `BelowFloorError` on that file, naming the
   bridge release to install first; the migration never reports success. Apply each step file on every environment while
   it is still on the pin that wrote it.
-- **Backward:** an older pin does not have the versions the file names. Its migration raises `TargetAheadError`
-  ("this release's chain ends at V…") instead of failing half-way; move the file out of `priv/repo/migrations` while
-  that pin is in use.
+- **Backward:** an older pin does not have the versions the file names. From 3.10.0 its migration raises
+  `TargetAheadError` ("this release's chain ends at V…") instead of failing half-way; a pin before 3.10.0 has no
+  `up_to!/2` at all and raises `UndefinedFunctionError`. Either way nothing is applied and the migration is not
+  recorded; move the file out of `priv/repo/migrations` while that pin is in use.
+
+Raising is deliberate in both directions. A step file that skipped quietly under the wrong pin would be recorded in
+`schema_migrations` as applied, and when the pin moved on Ecto would never run it again: the database would stay behind
+with nothing reporting it.
+
+**The usual rollout** is one commit holding the new pin, its `mix.lock` and the step files it wrote, deployed to one
+environment after another: each runs the step files against the pin that wrote them. What breaks is splitting that
+commit: step files deployed ahead of their pin, or a pin moved back past files already committed.
 
 So for a staged rollout, walk each environment through the pins of the table above one at a time; do not commit the
 step files of a later pin before every environment has passed the earlier one. Rebuilding an empty database from old
