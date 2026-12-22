@@ -71,7 +71,7 @@ defmodule PhoenixKitWeb.Live.Settings.WebsiteAccess do
       )
       |> assign(:show_column_modal, false)
       |> assign(:attempt_columns, ColumnPrefs.load(Actor.uuid(socket), attempt_columns_spec()))
-      |> assign(:site_zone, Settings.get_setting_cached("time_zone", "0"))
+      |> assign(:site_zone, DateUtils.site_time_zone())
       |> assign_state()
 
     {:ok, socket}

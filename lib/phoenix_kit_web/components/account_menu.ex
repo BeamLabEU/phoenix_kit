@@ -22,6 +22,7 @@ defmodule PhoenixKitWeb.Components.AccountMenu do
   use Phoenix.Component
   use Gettext, backend: PhoenixKitWeb.Gettext
 
+  alias Phoenix.LiveView.JS
   alias PhoenixKit.Handoff
   alias PhoenixKit.Modules.Languages
   alias PhoenixKit.Modules.Languages.DialectMapper
@@ -339,7 +340,7 @@ defmodule PhoenixKitWeb.Components.AccountMenu do
       <div :if={@divider} class="divider my-0"></div>
       <li class="w-full">
         <pk-session-languages class="w-full !block !p-0 !bg-transparent">
-          <details class="col-span-full w-full">
+          <details class="col-span-full w-full" phx-mounted={JS.ignore_attributes(["open"])}>
             <summary class="flex cursor-pointer list-none items-center gap-3 rounded-lg px-4 py-2 hover:bg-base-200 focus-visible:outline">
               <span class={if @current, do: "sr-only"}>{gettext("Language")}</span>
               <.language_entry :if={@current} language={@current} />
