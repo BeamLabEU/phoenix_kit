@@ -368,7 +368,8 @@ Rules for a change to sign-in or confirmation:
 - ⚠️ `"exclusive"` is true only when nobody but the holder had a way in once the
   act was done. **A new kind of sign-in credential must be ended by
   `close_other_ways_in/2` and counted by `no_other_way_in?/2`** (both in
-  `Auth`), or the mark stops being true.
+  `Auth`), or the mark stops being true. A module's own goes through
+  `PhoenixKit.Module.sign_in_credentials/2`.
 - ⚠️ An act that ends no password or session (an email change, a later sign-in,
   the confirmation link) never originates the mark; it inherits it from the row,
   read under a lock.

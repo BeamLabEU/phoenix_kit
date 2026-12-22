@@ -44,7 +44,7 @@ defmodule PhoenixKit.Users.EmailProof do
       confirmed account: the same;
     * a magic-link registration and a new OAuth account: the holder made them;
     * a mailed password reset that leaves no passkey, linked provider account,
-      API key or connection behind.
+      API key, connection or module's way in behind.
 
   Every other proof inherits it from the proof the account already has, and only
   when that one is exclusive: a later sign-in from an exclusive proof of the same
@@ -55,8 +55,9 @@ defmodule PhoenixKit.Users.EmailProof do
   ## A new way to sign in
 
   Whatever can sign a person in must be ended by the rotation and counted by the
-  reset (`PhoenixKit.Users.Auth`, `close_other_ways_in/2` and
-  `no_other_way_in?/2`), or an exclusive proof stops being true.
+  reset, or an exclusive proof stops being true: core's own in
+  `PhoenixKit.Users.Auth` (`close_other_ways_in/2` and `no_other_way_in?/2`), a
+  module's through `c:PhoenixKit.Module.sign_in_credentials/2`.
   """
 
   import Ecto.Query, warn: false

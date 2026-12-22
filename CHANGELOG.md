@@ -15,6 +15,8 @@
   `phoenix_kit_users.email_proof` (migration V242). Every new proof is broadcast as
   `{:email_proven, user, %{method, at}}` on the admin users topic and on the account's own; a
   host or module LiveView subscribed to the users topic needs a catch-all `handle_info/2`.
+  A module that keeps something of its own that signs people in implements the new
+  `sign_in_credentials/2` callback, so that it is ended and counted with core's own.
   Guide: [Proof of the email address](guides/email-proof.md).
 
 - **Offer the site's sign-in methods on any page.** `PhoenixKit.SignInOptions.for_page/2`
@@ -48,7 +50,8 @@
   never confirmed) already replaced the password and ended sessions; it now also removes
   passkeys and linked provider accounts, and ends personal API keys and OAuth connections
   whatever `api_pw_change_revokes` says, so someone who registered the address first keeps no
-  way in (a key made on Settings -> API in the account's own name is kept). On an
+  way in (a key made on Settings -> API in the account's own name is kept); the removals are
+  logged as `user.credentials_ended`. On an
   already-confirmed account it takes `method:` and, only when asked, `reset_credentials: true`.
   An unknown `method:` or option raises.
 

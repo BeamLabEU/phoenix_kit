@@ -48,14 +48,48 @@ into the account once the act was done.
 | `confirm_user_from_external_proof(user, reset_credentials: true)` | as given | yes: every way in is ended first |
 | magic-link registration | `"magic_link_registration"` | yes: the holder made the account |
 | new account through OAuth, address asserted by the provider | `"oauth"` | yes |
-| mailed password reset | `"password_reset"` | when it leaves no passkey, linked provider account, API key or connection |
+| mailed password reset | `"password_reset"` | when it leaves no passkey, linked provider account, API key, connection or module's way in |
 | any later proof on a confirmed account | as above, or `"email_change"`, `"email_link"` | only if the account's proof already was |
 
 "Ending every way in" removes the password, sessions and other tokens, passkeys,
 linked provider accounts, a linked chat, personal API keys and OAuth connections,
 whatever `api_pw_change_revokes` says. A key made on Settings -> API in the
 account's own name is not ended (it may be an integration's): while one is live,
-the proof is written without the mark.
+the proof is written without the mark. The ways in that modules hold are ended too
+(below, "A module that signs people in"). When a confirmation or reset removes
+passkeys, linked accounts or a module's ways in, the activity feed gets
+`user.credentials_ended` with the counts.
+
+Two removals can surprise a person who did nothing wrong, both on the first
+magic-link or OAuth confirmation of an **unconfirmed** account:
+
+- a provider account linked at sign-up, when the provider did not vouch for the
+  address, is removed by the first magic link: nothing shows that the address's
+  holder made that link. They can link it again;
+- with `require_email_confirmation` off, an unconfirmed account is a working
+  account, and passkeys added to it go with this confirmation. The person adds
+  them again.
+
+## A module that signs people in
+
+A module that keeps something of its own that signs a person in (an eID identity, a
+device token) implements `c:PhoenixKit.Module.sign_in_credentials/2`:
+
+```elixir
+def sign_in_credentials(user_uuid, :count), do: MyModule.Identities.count(user_uuid)
+
+def sign_in_credentials(user_uuid, :end) do
+  {ended, _} = MyModule.Identities.delete_all(user_uuid)
+  ended
+end
+```
+
+It runs inline in the sign-in with no deadline: quick database work only, no
+network calls. Core asks every registered module, enabled or not, so answer `0`
+when the module has no tables yet. A module that raises or answers anything but a count costs the
+account its mark, not its sign-in. A module that has such a credential and does
+not implement the callback makes `email_proven?/1` answer true while the
+credential still works.
 
 ### An account that is not proven
 
@@ -103,6 +137,11 @@ what the answer unlocks.
 - **A proof is dropped** when the account's address changes (the change link then
   writes one for the new address) and when the account is unconfirmed. Changing
   an address back does not revive it.
+- ⚠️ **An application that writes `users.email` itself, past the kit's
+  changesets (a `Repo.update_all`, an `Ecto.Changeset.change/2`, SQL), must set
+  `email_proof` to `NULL` in the same write.** The kit drops the proof only on
+  its own paths; otherwise a later change back to the proven address would count
+  as proven again.
 
 ## Being told
 

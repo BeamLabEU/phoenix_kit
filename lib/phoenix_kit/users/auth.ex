@@ -2228,10 +2228,12 @@ defmodule PhoenixKit.Users.Auth do
   "forgot password" if they want one; they never knew the old one.
 
   Passkeys, linked provider accounts, a linked chat, personal API keys and OAuth
-  connections go with them, whatever `api_pw_change_revokes` says: whoever held
-  the account before keeps no way in. A key made on Settings -> API in the
-  account's own name is not ended (it may be an integration's); while one is live
-  the proof is recorded but not exclusive.
+  connections go with them, whatever `api_pw_change_revokes` says, and so do the
+  ways in that modules hold (`c:PhoenixKit.Module.sign_in_credentials/2`):
+  whoever held the account before keeps no way in. A key made on Settings -> API
+  in the account's own name is not ended (it may be an integration's); while one
+  is live, or while a module cannot say that it holds nothing, the proof is
+  recorded but not exclusive.
 
   An already-confirmed account gets a fresh proof of its address and is
   otherwise unchanged, unless `:reset_credentials` asks for the same rotation.
@@ -2255,23 +2257,28 @@ defmodule PhoenixKit.Users.Auth do
   def confirm_user_from_external_proof(user, opts \\ [])
 
   def confirm_user_from_external_proof(%User{confirmed_at: nil} = user, opts) do
-    {method, opts} = proof_options!(opts)
-    rotate_credentials(user, method, true, opts)
+    {method, _opts} = proof_options!(opts)
+    rotate_credentials(user, method, true, true)
   end
 
   def confirm_user_from_external_proof(%User{} = user, opts) do
     {method, opts} = proof_options!(opts)
 
     cond do
-      opts[:reset_credentials] == true -> rotate_credentials(user, method, false, opts)
+      opts[:reset_credentials] == true -> rotate_credentials(user, method, false, true)
       is_nil(method) -> {:ok, user}
       true -> {:ok, EmailProof.record(user, method)}
     end
   end
 
-  # `:announce` is for a caller that announces the proof itself, after its own commit.
+  @doc false
+  # The OAuth callback's confirmation of an unconfirmed account: the rotation writes the
+  # proof, and the callback announces it itself once its own transaction has committed.
+  def confirm_in_oauth_callback(%User{confirmed_at: nil} = user, method),
+    do: rotate_credentials(user, method, true, false)
+
   defp proof_options!(opts) do
-    opts = Keyword.validate!(opts, [:method, :reset_credentials, :announce])
+    opts = Keyword.validate!(opts, [:method, :reset_credentials])
     method = Keyword.get(opts, :method, "external_proof")
 
     # A method nothing accepts would be written down and never read: refuse it at the call.
@@ -2285,7 +2292,19 @@ defmodule PhoenixKit.Users.Auth do
   # Every way into the account goes and the proof made by the same act is exclusive.
   # `confirming?` is the unconfirmed -> confirmed transition (welcome email,
   # `:user_confirmed`).
-  defp rotate_credentials(user, method, confirming?, opts) do
+  defp rotate_credentials(user, method, confirming?, announce?) do
+    current = Repo.get!(User, user.uuid)
+
+    # Asked before anything is ended: a refused reset must leave the modules' ways in alone.
+    with {:ok, _} <- if(confirming?, do: {:ok, true}, else: resettable(current, user)) do
+      # Outside the transaction, like the delete hook: a module's failure then costs the
+      # mark, never the sign-in.
+      modules = end_module_credentials(current)
+      rotate_in_transaction(user, method, confirming?, announce?, modules)
+    end
+  end
+
+  defp rotate_in_transaction(user, method, confirming?, announce?, modules) do
     rotated_hash = Bcrypt.hash_pwd_salt(:crypto.strong_rand_bytes(32) |> Base.encode64())
     base = if confirming?, do: User.confirm_changeset(user), else: Ecto.Changeset.change(user)
     changeset = Ecto.Changeset.change(base, hashed_password: rotated_hash)
@@ -2307,7 +2326,7 @@ defmodule PhoenixKit.Users.Auth do
     |> close_other_ways_in(user)
     # Last of all, so that the mark says what is left.
     |> Ecto.Multi.run(:email_proof, fn repo, %{locked_user: current} ->
-      {:ok, if(method, do: record_proof(repo, current, user, method))}
+      {:ok, if(method, do: record_proof(repo, current, user, method, modules.clear?))}
     end)
     # Enqueued in this transaction — and in the OAuth callback's around it —
     # so a rollback takes the welcome email with the confirmation.
@@ -2315,7 +2334,7 @@ defmodule PhoenixKit.Users.Auth do
     |> Revocation.transaction()
     |> case do
       {:ok, done} ->
-        {:ok, after_rotation(done, method, confirming?, opts)}
+        {:ok, after_rotation(done, method, confirming?, announce?, modules)}
 
       {:error, :user, changeset, _} ->
         {:error, changeset}
@@ -2328,7 +2347,7 @@ defmodule PhoenixKit.Users.Auth do
     end
   end
 
-  defp after_rotation(done, method, confirming?, opts) do
+  defp after_rotation(done, method, confirming?, announce?, modules) do
     %{locked_user: before, revoked_credentials: revoked, email_proof: proof} = done
     user = with_proof(done.user, proof)
 
@@ -2337,14 +2356,92 @@ defmodule PhoenixKit.Users.Auth do
       method: method || "external_proof"
     })
 
+    log_credentials_ended(user, done, modules.ended, method || "external_proof")
+
     cond do
       confirming? -> Events.broadcast_user_confirmed(user)
       proof -> EmailProof.log_first_proof(before, method)
       true -> :ok
     end
 
-    if proof && Keyword.get(opts, :announce, true), do: EmailProof.announce(user)
+    if proof && announce?, do: EmailProof.announce(user)
     user
+  end
+
+  # A removal the person did not ask for one by one leaves a trace; `Passkeys.delete/3`
+  # and unlinking log their own.
+  defp log_credentials_ended(user, done, module_credentials, method) do
+    %{passkeys: {passkeys, _}, oauth_links: {links, _}} = done
+
+    if passkeys + links + module_credentials > 0 do
+      PhoenixKit.Activity.log("users", "user.credentials_ended",
+        actor_uuid: user.uuid,
+        resource_type: "user",
+        resource_uuid: user.uuid,
+        target_uuid: user.uuid,
+        permanent: true,
+        metadata: %{
+          "passkeys" => passkeys,
+          "provider_links" => links,
+          "module_credentials" => module_credentials,
+          "method" => method
+        }
+      )
+    end
+
+    :ok
+  end
+
+  # What the modules hold: ended, then counted again. `clear?` only when every module that
+  # holds ways in could say that none is left.
+  defp end_module_credentials(%User{} = user) do
+    if signs_in?(user) do
+      %{total: ended} = run_sign_in_credential_hooks(user.uuid, :end)
+      %{clear?: no_module_way_in?(user.uuid), ended: ended}
+    else
+      %{clear?: false, ended: 0}
+    end
+  end
+
+  defp no_module_way_in?(user_uuid),
+    do:
+      match?(
+        %{total: 0, failed?: false},
+        run_sign_in_credential_hooks(user_uuid, :count)
+      )
+
+  @doc false
+  # Asks every registered module that implements `c:PhoenixKit.Module.sign_in_credentials/2`
+  # about one account: `total` adds what they answer, `failed?` says that one of them did
+  # not answer. Disabled modules too: what they hold signs in again once they are enabled.
+  # The module list is injectable, as for `run_before_user_delete_hooks/2`.
+  def run_sign_in_credential_hooks(user_uuid, action, modules \\ nil)
+      when action in [:count, :end] do
+    (modules || PhoenixKit.ModuleRegistry.all_modules())
+    |> Enum.filter(&(Code.ensure_loaded?(&1) and function_exported?(&1, :sign_in_credentials, 2)))
+    |> Enum.reduce(%{total: 0, failed?: false}, fn module, acc ->
+      case sign_in_credentials_of(module, user_uuid, action) do
+        {:ok, count} -> %{acc | total: acc.total + count}
+        :error -> %{acc | failed?: true}
+      end
+    end)
+  end
+
+  defp sign_in_credentials_of(module, user_uuid, action) do
+    case module.sign_in_credentials(user_uuid, action) do
+      count when is_integer(count) and count >= 0 -> {:ok, count}
+      _other -> sign_in_hook_failed(module, action, "answered something else than a count")
+    end
+  rescue
+    error -> sign_in_hook_failed(module, action, "raised #{inspect(error.__struct__)}")
+  catch
+    kind, _reason -> sign_in_hook_failed(module, action, "#{kind}")
+  end
+
+  # No message or value of the module's in the log: either may carry personal data.
+  defp sign_in_hook_failed(module, action, what) do
+    Logger.error("sign_in_credentials(#{action}) of #{inspect(module)} #{what}")
+    :error
   end
 
   defp with_proof(user, nil), do: user
@@ -2360,7 +2457,8 @@ defmodule PhoenixKit.Users.Auth do
   end
 
   # The ways in besides the password and the tokens, which the caller's own steps end.
-  # A new kind of sign-in credential belongs here and in `no_other_way_in?/2`.
+  # A new kind of sign-in credential belongs here and in `no_other_way_in?/2`; a module's
+  # own goes through `c:PhoenixKit.Module.sign_in_credentials/2`.
   defp close_other_ways_in(multi, %User{uuid: uuid}) do
     multi
     # A chat linked to the site bot acts as the user in the Machine API.
@@ -2384,10 +2482,11 @@ defmodule PhoenixKit.Users.Auth do
   # The proof of an act that has just closed ways into the account. It is exclusive when the
   # account already was, or when nothing but the password is left. None is written for an
   # address the account no longer has.
-  defp record_proof(repo, current, user, method) do
+  defp record_proof(repo, current, user, method, modules_clear?) do
     if signs_in?(current) && EmailProof.same_address?(user.email, current) do
       exclusive? =
-        EmailProof.inherited_exclusive?(current) or no_other_way_in?(repo, current)
+        EmailProof.inherited_exclusive?(current) or
+          (modules_clear? and no_other_way_in?(repo, current))
 
       proof = EmailProof.new(current.email, method, exclusive?)
       repo.update_all(from(u in User, where: u.uuid == ^current.uuid), set: [email_proof: proof])
@@ -2600,8 +2699,8 @@ defmodule PhoenixKit.Users.Auth do
     * `:proves_address` - `true` when the person got here through a link mailed to the
       account's address: the reset then records a `"password_reset"` proof of it
       (`email_proof/1`). The proof is exclusive when the account already was, or when the
-      reset leaves no passkey, linked provider account, API key or connection; it removes
-      none of those itself.
+      reset leaves no passkey, linked provider account, API key, connection or module's way
+      in (`c:PhoenixKit.Module.sign_in_credentials/2`); it removes none of those itself.
 
   ## Examples
 
@@ -2614,15 +2713,14 @@ defmodule PhoenixKit.Users.Auth do
   """
   def reset_user_password(user, attrs, opts \\ []) do
     opts = Keyword.validate!(opts, [:proves_address])
+    mailed? = opts[:proves_address] == true
+    modules_clear? = mailed? and no_module_way_in?(user.uuid)
     multi = password_update_multi(user, user.uuid, &User.password_changeset(&1, attrs))
 
     multi
     |> Revocation.multi_delete_all(:tokens, revoked_tokens_query(user))
     |> Ecto.Multi.run(:email_proof, fn repo, %{credential_user: current} ->
-      {:ok,
-       if(opts[:proves_address] == true,
-         do: record_proof(repo, current, user, "password_reset")
-       )}
+      {:ok, if(mailed?, do: record_proof(repo, current, user, "password_reset", modules_clear?))}
     end)
     |> Revocation.transaction()
     |> case do

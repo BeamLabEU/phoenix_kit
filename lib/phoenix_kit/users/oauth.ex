@@ -279,7 +279,7 @@ if Code.ensure_loaded?(Ueberauth) do
       # the callback has committed.
       method = if proves_address?(oauth_data, user), do: "oauth"
 
-      case Auth.confirm_user_from_external_proof(user, method: method, announce: false) do
+      case Auth.confirm_in_oauth_callback(user, method) do
         {:ok, confirmed_user} ->
           PhoenixKit.Activity.log(%{
             action: "user.email_confirmed",

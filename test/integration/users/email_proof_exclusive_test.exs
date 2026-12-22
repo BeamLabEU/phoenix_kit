@@ -469,6 +469,19 @@ defmodule PhoenixKit.Integration.Users.EmailProofExclusiveTest do
     end
   end
 
+  describe "email_changeset/3" do
+    test "drops the proof itself, whatever the struct shows" do
+      stored = %{"email" => "old@example.com", "method" => "magic_link", "at" => "x"}
+
+      for proof <- [stored, nil] do
+        user = %User{email: "old@example.com", email_proof: proof}
+        changeset = User.email_changeset(user, %{email: unique_email()})
+
+        assert Ecto.Changeset.fetch_change(changeset, :email_proof) == {:ok, nil}
+      end
+    end
+  end
+
   describe "refusals" do
     test "an unknown method raises, whatever the account" do
       for user <- [register(), operator_confirmed()] do
@@ -593,5 +606,167 @@ defmodule PhoenixKit.Integration.Users.EmailProofExclusiveTest do
       uuid = user.uuid
       assert_receive {:email_proven, %{uuid: ^uuid}, %{method: "magic_link", at: %DateTime{}}}
     end
+  end
+end
+
+defmodule PhoenixKit.Integration.Users.EmailProofModuleWaysInTest do
+  @moduledoc """
+  The ways into an account that a module holds (`c:PhoenixKit.Module.sign_in_credentials/2`).
+  Synchronous: registering the stub module is global.
+  """
+  use PhoenixKitWeb.ConnCase, async: false
+
+  import ExUnit.CaptureLog
+
+  alias PhoenixKit.Activity.Entry
+  alias PhoenixKit.ModuleRegistry
+  alias PhoenixKit.Test.SignInCredentialStubModule, as: Stub
+  alias PhoenixKit.Users.Auth
+  alias PhoenixKit.Users.Auth.Passkey
+  alias PhoenixKit.Users.Auth.User
+  alias PhoenixKit.Users.MagicLink
+
+  @password "ValidPassword123!"
+
+  setup do
+    ModuleRegistry.register(Stub)
+    on_exit(fn -> ModuleRegistry.unregister(Stub) end)
+
+    # The first account of an empty site is its Owner; spend that on a seed.
+    confirmed()
+    :ok
+  end
+
+  defp register do
+    {:ok, user} =
+      Auth.register_user(%{
+        email: "ways_#{System.unique_integer([:positive])}@example.com",
+        password: @password
+      })
+
+    user
+  end
+
+  defp confirmed do
+    {:ok, user} = Auth.admin_confirm_user(register())
+    user
+  end
+
+  defp proof(user), do: User |> Repo.get!(user.uuid) |> Auth.email_proof()
+
+  # A new password each time: a reset to the current one is refused.
+  defp reset(user) do
+    password = "BrandNewPassword#{System.unique_integer([:positive])}!"
+
+    Auth.reset_user_password(
+      user,
+      %{password: password, password_confirmation: password},
+      proves_address: true
+    )
+  end
+
+  defp logged(user) do
+    from(e in Entry,
+      where: e.action == "user.credentials_ended" and e.resource_uuid == ^user.uuid,
+      select: e.metadata
+    )
+    |> Repo.all()
+  end
+
+  defp add_passkey(user) do
+    %{
+      user_uuid: user.uuid,
+      credential_id: :crypto.strong_rand_bytes(16),
+      public_key: :crypto.strong_rand_bytes(32),
+      rp_id: "localhost",
+      name: "Key"
+    }
+    |> Passkey.create_changeset()
+    |> Repo.insert!()
+  end
+
+  test "a rotation ends them, and the proof is then exclusive" do
+    user = register()
+    Stub.hold(user.uuid, 2)
+    add_passkey(user)
+
+    {:ok, _, token} = MagicLink.generate_magic_link(user.email)
+    assert {:ok, signed_in} = MagicLink.verify_magic_link(token)
+
+    assert Stub.held(user.uuid) == 0
+    assert %{exclusive: true} = proof(user)
+    assert Auth.email_proven?(signed_in)
+
+    assert [%{"module_credentials" => 2, "passkeys" => 1, "provider_links" => 0} = metadata] =
+             logged(user)
+
+    assert metadata["method"] == "magic_link"
+  end
+
+  test "a rotation that removes nothing logs nothing" do
+    user = register()
+
+    assert {:ok, _} = Auth.confirm_user_from_external_proof(user)
+
+    assert %{exclusive: true} = proof(user)
+    assert logged(user) == []
+  end
+
+  test "one that a module keeps, or cannot speak for, leaves the proof without the mark" do
+    for behaviour <- [:keeps, :raises, :nonsense] do
+      user = confirmed()
+      Stub.hold(user.uuid, 1, behaviour)
+
+      log =
+        capture_log(fn ->
+          assert {:ok, _} =
+                   Auth.confirm_user_from_external_proof(user, reset_credentials: true)
+        end)
+
+      assert %{method: "external_proof", exclusive: false} = proof(user), inspect(behaviour)
+      refute log =~ "store is gone"
+      if behaviour != :keeps, do: assert(log =~ "sign_in_credentials")
+      # The rest of the rotation is done: a module's failure never stops the sign-in.
+      assert {:error, :invalid_credentials} =
+               Auth.get_user_by_email_and_password(user.email, @password)
+    end
+  end
+
+  test "a mailed reset counts them and ends none" do
+    user = confirmed()
+    Stub.hold(user.uuid, 1)
+
+    assert {:ok, _} = reset(user)
+
+    assert Stub.held(user.uuid) == 1
+    assert %{method: "password_reset", exclusive: false} = proof(user)
+    uuid = user.uuid
+    assert_received {:sign_in_credentials, :count, ^uuid}
+    refute_received {:sign_in_credentials, :end, ^uuid}
+
+    Stub.hold(user.uuid, 0)
+    assert {:ok, _} = reset(Repo.get!(User, user.uuid))
+    assert %{exclusive: true} = proof(user)
+  end
+
+  test "a refused reset_credentials ends nothing of a module's" do
+    user = confirmed()
+    {:ok, _} = Auth.update_user_profile(user, %{email: "moved_#{user.uuid}@example.com"})
+    Stub.hold(user.uuid, 1)
+
+    assert {:error, :email_changed} =
+             Auth.confirm_user_from_external_proof(user, reset_credentials: true)
+
+    assert Stub.held(user.uuid) == 1
+  end
+
+  test "a service user's are left alone" do
+    user = register()
+    from(u in User, where: u.uuid == ^user.uuid) |> Repo.update_all(set: [api_only: true])
+    Stub.hold(user.uuid, 1)
+
+    assert {:ok, _} = Auth.confirm_user_from_external_proof(Repo.get!(User, user.uuid))
+
+    assert Stub.held(user.uuid) == 1
   end
 end
