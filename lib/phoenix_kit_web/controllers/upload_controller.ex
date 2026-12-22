@@ -210,10 +210,7 @@ defmodule PhoenixKitWeb.UploadController do
       # Check if this user already uploaded this file
       case Storage.get_file_by_user_checksum(user_file_checksum) do
         %StorageFile{} = existing_file ->
-          # File already exists for this user, delete temp upload and return
-          # existing file — restored first when it was trashed, so the upload
-          # never attaches a file the trash purge will delete.
-          existing_file = Storage.restore_duplicate(existing_file)
+          # File already exists for this user, delete temp upload and return existing file
           File.rm(upload.path)
           {:ok, existing_file.uuid}
 

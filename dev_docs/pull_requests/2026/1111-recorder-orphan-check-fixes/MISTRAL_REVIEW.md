@@ -1,5 +1,20 @@
 # PR #1111 — Name the recorder's finish button; fix the orphan check, duplicate-store crashes, dashboard CSS, HTTPS geolocation and hidden-page highlighting
 
+> **Second pass (same day): finding 1's fix was REVERTED.** The full suite pinned the
+> intended behavior my fix contradicted: `media_browser_picker_test.exs` ("a browser that
+> is not a picker leaves a trashed duplicate in the trash", "a trashed duplicate of
+> another type than the locked one stays in the trash") asserts that re-uploading bytes
+> whose copy is trashed **leaves the row trashed** — trash is explicit, and a re-upload
+> must not silently undelete. The restore approach (and the exclude approach, which dies
+> on the unique `user_file_checksum` index) are both wrong for this codebase; the revert
+> is verified green against those tests. What remains of finding 1 is the narrower,
+> genuine gap: some callers hand back a trashed row's uuid as if the upload succeeded.
+> Changing that to a refusal (rather than a restore or an attach) is a behavior decision
+> for the owner, with these tests as the constraint. Findings 2 and 3 (the `catch :exit`
+> guard and the geolocation validation) are unaffected and stay.
+
+
+
 **Author:** mdon · **State:** merged at `7d1d1d68d` · **Reviewed:** 2026-12-22 by Mistral Vibe
 (at HEAD)
 

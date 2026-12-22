@@ -4180,11 +4180,7 @@ defmodule PhoenixKit.Modules.Storage do
   @doc """
   Gets a file by its user-specific checksum.
 
-  This checks for duplicates for a specific user. The row may be **trashed**:
-  the unique index on `user_file_checksum` keeps one row per uploader and
-  checksum whatever its state, so a caller that re-uploads the same bytes must
-  go through `restore_duplicate/2` — never insert beside the row, and never
-  attach it as it stands.
+  This checks for duplicates for a specific user.
   """
   def get_file_by_user_checksum(user_file_checksum) do
     repo().get_by(PhoenixKit.Modules.Storage.File, user_file_checksum: user_file_checksum)
@@ -5673,9 +5669,8 @@ defmodule PhoenixKit.Modules.Storage do
       # Check if this user already uploaded this file
       case get_file_by_user_checksum(user_file_checksum) do
         %PhoenixKit.Modules.Storage.File{} = existing_file ->
-          # File already exists for this user, return existing file (restored
-          # first when it was trashed, as above)
-          {:ok, restore_duplicate(existing_file)}
+          # File already exists for this user, return existing file
+          {:ok, existing_file}
 
         nil ->
           # New file for this user, proceed with storage
@@ -6230,35 +6225,6 @@ defmodule PhoenixKit.Modules.Storage do
         {0, _} ->
           {:error, :not_trashed}
       end
-    end
-  end
-
-  @doc """
-  The row a re-upload dedups onto, restored when it was trashed.
-
-  Re-uploading bytes whose earlier copy sits in the trash must not attach that
-  copy as it stands — the trash purge would delete it, and the pickers would
-  link it into a folder — and cannot insert beside it either (the unique index
-  on `user_file_checksum` keeps one row per uploader and checksum). So the row
-  comes back to life, into `folder_uuid` (the folder the upload targets, `nil`
-  for no folder), which is `restore_file_into/2`'s own case. A live row is
-  returned untouched; a row another upload restored first is re-read, so the
-  caller never holds a struct that says "trashed" about a live row. `{:error,
-  :managed}` cannot happen (a managed library has no trash); if it did, the row
-  is returned as it stands rather than losing the upload.
-  """
-  @spec restore_duplicate(PhoenixKit.Modules.Storage.File.t(), String.t() | nil) ::
-          PhoenixKit.Modules.Storage.File.t()
-  def restore_duplicate(file, folder_uuid \\ nil)
-
-  def restore_duplicate(%PhoenixKit.Modules.Storage.File{trashed_at: nil} = file, _folder_uuid),
-    do: file
-
-  def restore_duplicate(%PhoenixKit.Modules.Storage.File{} = file, folder_uuid) do
-    case restore_file_into(file, folder_uuid) do
-      {:ok, restored} -> restored
-      {:error, :not_trashed} -> get_file(file.uuid) || file
-      {:error, :managed} -> file
     end
   end
 
@@ -7221,10 +7187,6 @@ defmodule PhoenixKit.Modules.Storage do
     # Check if this user already uploaded this file
     case get_file_by_user_checksum(user_file_checksum) do
       %PhoenixKit.Modules.Storage.File{} = existing_file ->
-        # A trashed copy comes back to life on a re-upload, into the folder
-        # this upload targets — it is not attached as it stands.
-        existing_file = restore_duplicate(existing_file, opts[:folder_uuid])
-
         Logger.info("=== DUPLICATE FILE DETECTED ===")
         Logger.info("File ID: #{existing_file.uuid}, Checksum: #{file_checksum}")
         Logger.info("File path: #{existing_file.file_path}")
