@@ -97,7 +97,10 @@ defmodule PhoenixKit.SignInOptions do
       records the visitor's address. **Call it from `mount/3`**: the address is
       readable there only.
     * `:host`, `:scope` — what `:visible` receives when there is no socket (a
-      controller). Passkey is never offered without a socket.
+      controller). Next to `socket:`, `:scope` is the fallback for a page outside
+      the kit's live sessions, whose socket carries no scope assign: the
+      signed-in guard and the `:visible` checks read it all the same. Passkey is
+      never offered without a socket.
 
   Nothing here is cached beyond what the settings and the OAuth list already
   cache, so call it once per mount rather than on every render.
@@ -133,14 +136,19 @@ defmodule PhoenixKit.SignInOptions do
   end
 
   defp signed_in?(socket, opts) do
-    scope =
-      case socket do
-        %Phoenix.LiveView.Socket{assigns: assigns} -> assigns[:phoenix_kit_current_scope]
-        nil -> opts[:scope]
-      end
-
+    scope = current_scope(socket, opts)
     scope != nil and Scope.authenticated?(scope)
   end
+
+  # The visitor's scope: the socket's own assign, or the `scope:` option. A host
+  # page outside the kit's live sessions has no scope assign, so a `scope:` given
+  # next to `socket:` must still reach the signed-in guard and the modules'
+  # `:visible` checks — otherwise the guard silently never fires on exactly the
+  # pages this option is for.
+  defp current_scope(%Phoenix.LiveView.Socket{assigns: assigns}, opts),
+    do: assigns[:phoenix_kit_current_scope] || opts[:scope]
+
+  defp current_scope(nil, opts), do: opts[:scope]
 
   # The page's host, when the socket knows it (not outside a router), against the
   # host the passkeys belong to.
@@ -158,8 +166,8 @@ defmodule PhoenixKit.SignInOptions do
       Auth.magic_link_registration_enabled?()
   end
 
-  defp module_methods(page, %Phoenix.LiveView.Socket{} = socket, _opts),
-    do: SignInMethod.for_socket(page, socket)
+  defp module_methods(page, %Phoenix.LiveView.Socket{} = socket, opts),
+    do: SignInMethod.for_socket(page, socket, opts[:scope])
 
   defp module_methods(page, nil, opts) do
     SignInMethod.list(%{page: page, host: opts[:host], scope: opts[:scope]})

@@ -281,6 +281,42 @@ defmodule PhoenixKitWeb.SignInOptionsTest do
       assert ids(SignInOptions.for_page(:login, host: "shop.example.com")) == ["sio-host"]
       assert ids(SignInOptions.for_page(:login, host: "other.example.com")) == []
     end
+
+    test "a scope: next to socket: reaches the guard and the visibility checks" do
+      defmodule ScopeBound do
+        def enabled?, do: true
+
+        def sign_in_methods do
+          [
+            %{
+              id: "sio-scope",
+              label: "Scope bound",
+              path: "/users/sio/scope",
+              visible: fn %{scope: scope} -> scope != nil end
+            }
+          ]
+        end
+      end
+
+      register([ScopeBound])
+      on_exit(fn -> ModuleRegistry.unregister(ScopeBound) end)
+
+      # A host page outside the kit's live sessions: the socket has no scope assign.
+      socket = %Phoenix.LiveView.Socket{}
+      scope = %Scope{authenticated?: true}
+      anonymous = %Scope{authenticated?: false}
+
+      # The signed-in guard reads the option, not only the assign.
+      assert SignInOptions.for_page(:login, socket: socket, scope: scope) ==
+               %SignInOptions{page: :login}
+
+      # The :visible checks receive it too.
+      assert ids(SignInOptions.for_page(:login, socket: socket, scope: anonymous)) == [
+               "sio-scope"
+             ]
+
+      assert ids(SignInOptions.for_page(:login, socket: socket)) == []
+    end
   end
 
   describe "sign_in_options/1" do
