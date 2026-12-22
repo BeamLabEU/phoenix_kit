@@ -58,10 +58,13 @@ defmodule PhoenixKit.Install.PrefixConfig do
     persist_prefix_config(igniter, prefix)
   end
 
+  # Called only with a prefix given on the command line, which then wins over one already
+  # in config: the migration runs into the flag's schema, so a kept old value would send
+  # every later command (status, update, the app) to the other one.
   defp persist_prefix_config(igniter, prefix) do
     igniter
-    |> Config.configure_new("config.exs", :phoenix_kit, [:prefix], prefix)
-    |> Config.configure_new("test.exs", :phoenix_kit, [:prefix], prefix)
+    |> Config.configure("config.exs", :phoenix_kit, [:prefix], prefix)
+    |> Config.configure("test.exs", :phoenix_kit, [:prefix], prefix)
   rescue
     _ ->
       Igniter.add_notice(igniter, """

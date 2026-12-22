@@ -2,6 +2,8 @@ defmodule PhoenixKit.Install.PrefixConfigTest do
   # async: false — mutates the :phoenix_kit application env.
   use ExUnit.Case, async: false
 
+  import Igniter.Test
+
   alias PhoenixKit.Install.PrefixConfig
 
   setup do
@@ -57,6 +59,26 @@ defmodule PhoenixKit.Install.PrefixConfigTest do
 
       assert_raise ArgumentError, ~r/invalid PhoenixKit schema prefix/, fn ->
         PrefixConfig.resolve_prefix([])
+      end
+    end
+  end
+
+  describe "add_prefix_configuration/2" do
+    test "an explicit prefix replaces one already in config" do
+      igniter =
+        test_project(
+          files: %{
+            "config/config.exs" => "import Config\nconfig :phoenix_kit, prefix: \"old_schema\"\n",
+            "config/test.exs" => "import Config\nconfig :phoenix_kit, prefix: \"old_schema\"\n"
+          }
+        )
+        |> PrefixConfig.add_prefix_configuration("new_schema")
+        |> apply_igniter!()
+
+      for file <- ["config/config.exs", "config/test.exs"] do
+        content = igniter.rewrite |> Rewrite.source!(file) |> Rewrite.Source.get(:content)
+        assert content =~ ~s(prefix: "new_schema")
+        refute content =~ "old_schema"
       end
     end
   end

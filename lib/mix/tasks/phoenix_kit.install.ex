@@ -671,6 +671,9 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
         """
         ✅ PhoenixKit ready! Next:
           • mix ecto.migrate (only if you skipped the migration prompt above)
+          • mix phoenix_kit.update --yes, after adding a feature module (phoenix_kit_*):
+            each module creates its own tables through its own migrations, which
+            the installer does not run
           • mix phx.server
           • mix phoenix_kit.create_owner you@example.com (the first Owner; in dev on
             localhost, registering at <url_prefix>/users/register also makes it)

@@ -120,7 +120,9 @@ defmodule Mix.Tasks.PhoenixKit.Status do
     v: :verbose
   ]
 
-  def run(argv) do
+  def run(argv), do: PhoenixKit.Install.TaskLogs.quiet(fn -> run_task(argv) end)
+
+  defp run_task(argv) do
     # Load configuration and compile without starting the full application.
     # Using --no-start avoids port conflicts when the app is already running.
     Mix.Task.run("app.start", ["--no-start"])

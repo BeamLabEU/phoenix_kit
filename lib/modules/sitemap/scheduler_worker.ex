@@ -391,9 +391,8 @@ defmodule PhoenixKit.Modules.Sitemap.SchedulerWorker do
     _ -> :ok
   end
 
-  defp schedule_enabled? do
-    Settings.get_boolean_setting("sitemap_schedule_enabled", false)
-  end
+  # One reader for the setting, with the default the settings page shows.
+  defp schedule_enabled?, do: Sitemap.schedule_enabled?()
 
   defp get_interval_hours do
     case Settings.get_setting("sitemap_schedule_interval_hours", "24") do

@@ -34,7 +34,9 @@ defmodule Mix.Tasks.PhoenixKit.Modules do
   @switches [yes: :boolean]
 
   @impl Mix.Task
-  def run(argv) do
+  def run(argv), do: PhoenixKit.Install.TaskLogs.quiet(fn -> run_task(argv) end)
+
+  defp run_task(argv) do
     case OptionParser.parse(argv, strict: @switches) do
       {_opts, _args, [_ | _] = errors} ->
         halt_with_error(

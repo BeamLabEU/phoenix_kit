@@ -132,7 +132,9 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
   @lifeline_min_rescue_after :timer.minutes(30)
 
   @impl Mix.Task
-  def run(argv) do
+  def run(argv), do: PhoenixKit.Install.TaskLogs.quiet(fn -> run_task(argv) end)
+
+  defp run_task(argv) do
     {opts, _argv, _errors} = OptionParser.parse(argv, switches: @switches, aliases: @aliases)
 
     # Start app with minimal footprint (same approach as phoenix_kit.update)
