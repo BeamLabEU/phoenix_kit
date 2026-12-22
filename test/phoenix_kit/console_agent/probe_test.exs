@@ -53,6 +53,22 @@ defmodule PhoenixKit.ConsoleAgent.ProbeTest do
     assert :ok = probe(%{"/console/link" => {302, "/phoenix_kit/admin/console/link"}})
   end
 
+  test "a site that answers every path, or redirects /console/link elsewhere, is no console" do
+    assert {:error, :no_console} =
+             probe(%{
+               @hello => {200, %{"page" => true}},
+               "/console/link" => {302, "/users/log-in"}
+             })
+  end
+
+  test "an old console behind a host that answers unknown paths with a page is still found" do
+    assert :ok =
+             probe(%{
+               @hello => {200, %{"page" => true}},
+               "/console/link" => {302, "/admin/console/link?x=1"}
+             })
+  end
+
   test "a site whose /console/link is a plain page is no console" do
     assert {:error, :no_console} = probe(%{"/console/link" => {200, %{"page" => true}}})
   end

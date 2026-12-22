@@ -76,7 +76,7 @@ defmodule PhoenixKit.ConsoleAgent.Client do
   @doc """
   An unsigned GET of `console_url <> path`: the console's public discovery endpoints, asked
   before anything is linked. Bounded like `post/5` (5 s, 20 s in all, 64 KB, no retries) and
-  redirects are never followed: a 3xx comes back as its status.
+  redirects are never followed: a 3xx comes back as its status, with `%{"location" => …}`.
 
   Returns `{:ok, status, body}`, where `body` is the reply decoded when it is a JSON object
   and `nil` otherwise, or `{:error, reason}` when nothing answered.
@@ -99,6 +99,10 @@ defmodule PhoenixKit.ConsoleAgent.Client do
         Keyword.get(opts, :req_options, [])
 
     case request(req_opts) do
+      # A redirect is answered with where it points (`"location"`), not followed.
+      {:ok, %Req.Response{status: status} = response} when status in 300..399 ->
+        {:ok, status, %{"location" => List.first(Req.Response.get_header(response, "location"))}}
+
       {:ok, %Req.Response{status: status, body: body}} when is_binary(body) ->
         case decode(body) do
           {:ok, %{} = map} -> {:ok, status, map}

@@ -300,9 +300,14 @@ defmodule PhoenixKit.Integration.ConsoleAgentItemsTest do
       for key <- ~w(core.users core.failed_jobs core.migrations),
           do: {:ok, _} = Items.set_enabled(reload(link), key, true)
 
-      Agent.update(extra, fn _ -> %{"limits" => %{"items" => 1, "body" => 262_144, "x" => 5}} end)
+      Agent.update(extra, fn _ -> %{"limits" => %{"items" => 12, "body" => 262_144, "x" => 5}} end)
+
       {:ok, _} = CheckIn.run(reload(link))
-      assert reload(link).settings["limits"] == %{"items" => 1, "body" => 262_144}
+      assert reload(link).settings["limits"] == %{"items" => 12, "body" => 262_144}
+
+      # Smaller than any console sends (it can't go below 10); set directly to see the cut.
+      Agent.update(extra, fn _ -> %{} end)
+      {:ok, _} = Items.update_settings(link.uuid, &Map.put(&1, "limits", %{"items" => 1}))
 
       {:ok, _} = CheckIn.run(reload(link))
       [_, second] = sent(sent)
@@ -324,6 +329,11 @@ defmodule PhoenixKit.Integration.ConsoleAgentItemsTest do
       Agent.update(extra, fn _ -> %{"limits" => %{"items" => 10_000_000, "body" => -1}} end)
       {:ok, _} = CheckIn.run(link)
       assert Items.limits(reload(link)) == %{"items" => 1_000, "body" => 262_144}
+
+      # Nor starve it of everything.
+      Agent.update(extra, fn _ -> %{"limits" => %{"items" => 1, "body" => 1}} end)
+      {:ok, _} = CheckIn.run(reload(link))
+      assert Items.limits(reload(link)) == %{"items" => 10, "body" => 32_768}
     end
 
     test "fit/3 orders deferred first, then priority, and stays in the byte budget" do
@@ -361,11 +371,12 @@ defmodule PhoenixKit.Integration.ConsoleAgentItemsTest do
     test "a manifest over the console's body limit leaves only the heartbeat",
          %{link: link, sent: sent, extra: extra} do
       {:ok, _} = Items.set_enabled(link, "core.users", true)
-      Agent.update(extra, fn _ -> %{"limits" => %{"items" => 200, "body" => 4_200}} end)
-      {:ok, _} = CheckIn.run(reload(link))
 
+      # Smaller than any console may set; written directly so the manifest can't fit.
       {:ok, _} =
-        Items.update_settings(link.uuid, &Map.delete(&1, "manifest_ack"))
+        Items.update_settings(link.uuid, fn settings ->
+          settings |> Map.delete("manifest_ack") |> Map.put("limits", %{"body" => 4_200})
+        end)
 
       {:ok, _} = CheckIn.run(reload(link))
       body = List.last(sent(sent))
@@ -392,6 +403,21 @@ defmodule PhoenixKit.Integration.ConsoleAgentItemsTest do
 
       assert seen |> Enum.take(3) |> Enum.sort() == ~w(a.one b.two c.three)
       assert seen |> Enum.uniq() |> length() == 3
+    end
+
+    test "a value JSON can't carry goes as that item's error; the check-in still goes" do
+      link = %Link{settings: %{}}
+      bad = %{"kind" => "status", "v" => 1, "data" => %{"text" => <<255>>}}
+      {kept, []} = Items.fit(%{"m.bad" => bad}, link, 100_000)
+      assert %{"m.bad" => %{"attention" => "error", "error" => _}} = kept
+      assert {:ok, _} = Jason.encode(kept)
+    end
+
+    test "a held installation's heartbeat-only check-in keeps the deferred list",
+         %{link: link} do
+      {:ok, _} = Items.update_settings(link.uuid, &Map.put(&1, "deferred", ["core.versions"]))
+      :ok = Items.after_ack(reload(link), %{"site" => %{}}, %{"status" => "ok"})
+      assert reload(link).settings["deferred"] == ["core.versions"]
     end
 
     test "priority: core is high, a module's is what it says, anything else normal" do

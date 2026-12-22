@@ -208,7 +208,9 @@ defmodule PhoenixKit.ConsoleAgent do
       {:ok, 503, %{"reason" => "console_disabled"}} ->
         {:error, :console_off}
 
-      {:ok, 404, _} ->
+      # Anything else that answered (a 404, or a site that answers every path with a page
+      # or a redirect): perhaps a console from before the hello address.
+      {:ok, _status, _} ->
         legacy_console(console, client_opts)
 
       _ ->
@@ -216,12 +218,19 @@ defmodule PhoenixKit.ConsoleAgent do
     end
   end
 
-  # A console older than the hello address: its `/console/link` redirects to its admin.
+  # A console older than the hello address: its `/console/link` redirects into its own
+  # console pages (the approval page, or sign-in on the way there).
   defp legacy_console(console, client_opts) do
     case Client.get(console, "/console/link", client_opts) do
-      {:ok, status, _} when status in [301, 302, 303, 307, 308] -> :ok
-      {:ok, 503, _} -> {:error, :console_off}
-      _ -> {:error, :no_console}
+      {:ok, status, %{"location" => location}}
+      when status in [301, 302, 303, 307, 308] and is_binary(location) ->
+        if String.contains?(location, "console"), do: :ok, else: {:error, :no_console}
+
+      {:ok, 503, _} ->
+        {:error, :console_off}
+
+      _ ->
+        {:error, :no_console}
     end
   end
 

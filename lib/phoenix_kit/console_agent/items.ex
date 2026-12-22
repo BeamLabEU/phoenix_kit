@@ -59,7 +59,8 @@ defmodule PhoenixKit.ConsoleAgent.Items do
 
   A console stores at most so much from one check-in, and says how much in every
   acknowledged reply (`"limits"`: `items`, `body`, `item`, `manifest`); the site keeps the
-  last limits it was told (`settings["limits"]`, defaults 200 items and 256 KB) and sends no
+  last limits it was told (`settings["limits"]`, defaults 100 items and 256 KB, what a
+  console that sends no limits stores) and sends no
   more than that. When more is due than fits, values go in this order: those the console
   deferred last time (so nothing starves), then core's own items, then by `priority`
   (`:high`, `:normal`, `:low`), then by key. The body stays 4 KB under the console's limit
@@ -86,7 +87,8 @@ defmodule PhoenixKit.ConsoleAgent.Items do
   # A console refuses a manifest longer than this (PhoenixKitConsole answers 422
   # `manifest_too_large` and every check-in fails until the selection shrinks).
   @max_enabled 200
-  @default_limits %{"items" => 200, "body" => 256 * 1024}
+  # Until a console says otherwise: what a 0.1.0 console (which sends no limits) stores.
+  @default_limits %{"items" => 100, "body" => 256 * 1024}
   @body_margin 4 * 1024
   @max_tombstones 200
   @priorities %{high: 0, normal: 1, low: 2}
@@ -357,14 +359,22 @@ defmodule PhoenixKit.ConsoleAgent.Items do
     declared = Map.new(declared(), &{&1.key, &1})
     deferred = MapSet.new(Map.get(link.settings || %{}, "deferred", []))
     sent = Map.get(link.settings || %{}, "sent", %{})
-    budget = budget - json_size(Map.new(tombstones))
+
+    # Tombstones first, within the budget too (the rest go next time: they stay queued).
+    {tombstones, room} =
+      Enum.reduce(tombstones, {[], budget}, fn {key, value}, {kept, room} ->
+        size = json_size(%{key => value}) + 1
+        if size <= room, do: {[{key, value} | kept], room - size}, else: {kept, room}
+      end)
 
     {kept, left, _room} =
       values
+      |> Enum.map(fn {key, value} -> {key, encodable(key, value)} end)
       |> Enum.sort_by(fn {key, _} -> order(key, declared[key], deferred, sent) end)
-      |> Enum.reduce({[], [], {limits["items"], budget}}, fn {key, value},
-                                                             {kept, left, {n, room}} ->
-        size = json_size(%{key => value})
+      |> Enum.reduce({[], [], {limits["items"], room}}, fn {key, value},
+                                                           {kept, left, {n, room}} ->
+        # The comma joining it to the others counts too.
+        size = json_size(%{key => value}) + 1
 
         if n > 0 and size <= room,
           do: {[{key, value} | kept], left, {n - 1, room - size}},
@@ -372,6 +382,23 @@ defmodule PhoenixKit.ConsoleAgent.Items do
       end)
 
     {Map.new(tombstones ++ kept), Enum.reverse(left)}
+  end
+
+  # A value JSON can't carry (a collector's binary that isn't UTF-8) would fail the whole
+  # check-in, heartbeat and all, when it is encoded: it goes as that item's error instead.
+  defp encodable(key, value) do
+    case Jason.encode(%{key => value}) do
+      {:ok, _} ->
+        value
+
+      {:error, _} ->
+        %{
+          "kind" => value["kind"],
+          "v" => 1,
+          "attention" => "error",
+          "error" => "the value could not be encoded"
+        }
+    end
   end
 
   # Waiting keys first, the longest-waiting (least recently sent) of them first, so a key
@@ -587,7 +614,7 @@ defmodule PhoenixKit.ConsoleAgent.Items do
   defp cell(v), do: text(v)
 
   defp text(nil), do: nil
-  defp text(v) when is_binary(v), do: String.slice(v, 0, 300)
+  defp text(v) when is_binary(v), do: v |> String.replace_invalid() |> String.slice(0, 300)
   defp text(v) when is_atom(v), do: Atom.to_string(v)
   defp text(v), do: v |> to_string() |> String.slice(0, 300)
 
@@ -742,12 +769,16 @@ defmodule PhoenixKit.ConsoleAgent.Items do
           end)
 
         # Not stored: by the console (its `deferred`) or not sent at all (over its limits).
-        deferred = Enum.take(Enum.uniq(refused ++ Map.get(body, "__left", [])), @max_enabled)
-
+        # A body without items (held apart: heartbeat only) leaves the list as it was.
         settings =
-          settings
-          |> Map.put("deferred", deferred)
-          |> put_limits(reply["limits"])
+          if Map.has_key?(body, "items") do
+            deferred = Enum.take(Enum.uniq(refused ++ Map.get(body, "__left", [])), 1_000)
+            Map.put(settings, "deferred", deferred)
+          else
+            settings
+          end
+
+        settings = put_limits(settings, reply["limits"])
 
         delivered = for {key, %{"tombstone" => true}} <- items, do: key
         off = Map.get(settings, "off", []) -- delivered
@@ -771,18 +802,18 @@ defmodule PhoenixKit.ConsoleAgent.Items do
   end
 
   defp reply_keys(keys) when is_list(keys),
-    do: keys |> Enum.filter(&is_binary/1) |> Enum.take(@max_enabled)
+    do: keys |> Enum.filter(&is_binary/1) |> Enum.take(1_000)
 
   defp reply_keys(_), do: []
 
-  # Only the limits a site uses, each a sane positive integer: a console can lower what a
-  # site sends, and raise it no further than 4 MB / 1000 items.
   defp put_limits(settings, %{} = given) do
+    # Between a floor (a console can't starve a site of every item: 10 values, 32 KB) and a
+    # ceiling (nor make it send megabytes).
     limits =
-      for {key, max} <- [{"items", 1_000}, {"body", 4 * 1024 * 1024}],
+      for {key, floor, max} <- [{"items", 10, 1_000}, {"body", 32 * 1024, 4 * 1024 * 1024}],
           is_integer(given[key]) and given[key] > 0,
           into: %{},
-          do: {key, min(given[key], max)}
+          do: {key, given[key] |> max(floor) |> min(max)}
 
     if limits == %{}, do: settings, else: Map.put(settings, "limits", limits)
   end
