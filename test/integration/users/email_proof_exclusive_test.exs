@@ -467,16 +467,12 @@ defmodule PhoenixKit.Integration.Users.EmailProofExclusiveTest do
     test "refuses while a key in the account's own name is live, and changes nothing" do
       Events.subscribe_to_users()
 
-      for make <- [fn -> register() end, fn -> operator_confirmed() end],
-          method <- ["external_proof", nil] do
-        user = make.()
+      for user <- [register(), operator_confirmed()] do
         doors = with_doors(user, @every_door ++ [:own_key])
         before = reload(user)
 
-        assert Auth.confirm_user_from_external_proof(
-                 before,
-                 [method: method] ++ @only_if_exclusive
-               ) == {:error, {:not_exclusive, [:settings_api_key]}}
+        assert Auth.confirm_user_from_external_proof(before, @only_if_exclusive) ==
+                 {:error, {:not_exclusive, [:settings_api_key]}}
 
         assert still_open(user, doors) == Enum.map(doors, &elem(&1, 0))
         assert reload(user) == before
@@ -547,12 +543,14 @@ defmodule PhoenixKit.Integration.Users.EmailProofExclusiveTest do
       assert is_nil(reload(user).confirmed_at)
     end
 
-    test "raises without reset_credentials: true, or on a value that is no boolean" do
+    test "raises without reset_credentials: true, a method, or a boolean" do
       for user <- [register(), operator_confirmed()],
           opts <- [
             [only_if_exclusive: true],
             [only_if_exclusive: true, reset_credentials: false],
-            [only_if_exclusive: "true", reset_credentials: true]
+            [only_if_exclusive: "true", reset_credentials: true],
+            # No proof would be recorded, so nothing could end up exclusive.
+            [only_if_exclusive: true, reset_credentials: true, method: nil]
           ] do
         before = reload(user)
 

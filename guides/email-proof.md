@@ -97,8 +97,9 @@ not its sign-in.
 Inside a caller's transaction (the OAuth confirmation of an existing unconfirmed
 account is one) the hook needs a second connection from the pool. **Under the
 Ecto SQL sandbox it has none**: a query there waits for the test's connection and
-misses the deadline, so the test sees a slow sign-in and no mark. Test the
-callback by calling it, and core's use of it outside a transaction.
+misses the deadline, so the test sees a slow sign-in and no mark (or, asked
+ahead of a reset, `:module_sign_in_unknown`). Test the callback by calling it,
+and core's use of it outside a transaction.
 
 A module that has such a credential and does
 not implement the callback makes `email_proven?/1` answer true while the
@@ -152,8 +153,9 @@ end
 the reset is counted by the reset itself, which then records the proof without
 the mark; so is what a module leaves behind although it was asked to end it,
 which nothing can see beforehand. `only_if_exclusive` needs
-`reset_credentials: true` and raises without it. Both came with `email_proven?/2`,
-so the check above for an older core covers them.
+`reset_credentials: true` and a method: it raises without the one and with
+`method: nil`, which records no proof. Both came with `email_proven?/2`, so the
+check above for an older core covers them.
 
 `exclusive: false` asks only whether the holder of the address acted. Use it
 where it is harmless for another person who can sign into the account to see

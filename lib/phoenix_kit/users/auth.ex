@@ -2261,8 +2261,9 @@ defmodule PhoenixKit.Users.Auth do
       would not end with an exclusive proof: `{:error, {:not_exclusive,
       blockers}}`, with the blockers of `reset_credentials_blockers/1`. A service
       user, a managed organization and a changed address answer their own error,
-      whether the account is confirmed or not. Needs `reset_credentials: true`,
-      and raises without it or on a value that is no boolean.
+      whether the account is confirmed or not. Needs `reset_credentials: true`
+      and a `:method` that records a proof; raises without the one, with
+      `method: nil`, or on a value that is no boolean.
   """
   @spec confirm_user_from_external_proof(User.t(), keyword()) ::
           {:ok, User.t()}
@@ -2393,6 +2394,11 @@ defmodule PhoenixKit.Users.Auth do
              (only_if_exclusive == true and opts[:reset_credentials] == true) do
       raise ArgumentError,
             "only_if_exclusive takes a boolean, and true needs reset_credentials: true"
+    end
+
+    # The reset would run and record nothing.
+    if only_if_exclusive and is_nil(method) do
+      raise ArgumentError, "only_if_exclusive needs a method: method: nil records no proof"
     end
 
     # A method nothing accepts would be written down and never read: refuse it at the call.
