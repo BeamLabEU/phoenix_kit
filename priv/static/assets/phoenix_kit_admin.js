@@ -6016,6 +6016,18 @@
   // default again". On the document, like the box select: the grip is one
   // element among a tree's worth of rows that have nothing to do with it.
   function savePaneWidth(grip, width) {
+    // The pane's own button when the server rendered one: LiveView's delegated
+    // listener pushes the event, so the save works on a default host, which
+    // does not expose `window.liveSocket` (the old path below silently saved
+    // nothing there — the drag resized for the session but never persisted).
+    // The `data-save` fallback is for a stale bundle/DOM pair only.
+    var holder = grip.closest("[data-pk-pane]");
+    var button = holder && holder.querySelector && holder.querySelector("[data-pk-pane-save]");
+    if (button) {
+      button.setAttribute("phx-value-width", String(width));
+      button.click();
+      return;
+    }
     var js = grip.getAttribute("data-save");
     var socket = window.liveSocket;
     if (!js || !socket || typeof socket.execJS !== "function") return;
