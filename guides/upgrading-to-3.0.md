@@ -283,3 +283,7 @@ that the migrations build a database.
 - *A module's table is missing after the upgrade* - run `mix phoenix_kit.update` again with the module installed; its
   chain creates what is missing. Nothing in core 3.0 drops a table.
 - *`mix deps.get` cannot resolve* - a module is still on a release that pins core `~> 2.x`; update it to the 3.x-ready release.
+- *The lock still lists `beamlab_ex_aws_sqs` as an unused or conflicting dependency* - an older emails module
+  pulled it in under that name; run `mix deps.unlock beamlab_ex_aws_sqs`, then `mix deps.get`.
+- *Your app chose the language from the session* - PhoenixKit takes it from the URL only; see
+  [locale routing](locale-routing.md), "Migrating a session-locale app".

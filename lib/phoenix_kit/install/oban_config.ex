@@ -2398,6 +2398,15 @@ if Code.ensure_loaded?(Igniter) do
       _ -> false
     end
 
+    # The same queues the automatic path writes (core's and every installed module's),
+    # two spaces deeper for the notice's indentation.
+    defp manual_queue_lines do
+      nil
+      |> generated_queue_lines(nil)
+      |> String.split("\n")
+      |> Enum.map_join("\n", &("  " <> &1))
+    end
+
     # Add notice when manual configuration is required
     defp add_manual_config_notice(igniter, repo_module) do
       app_name = IgniterHelpers.get_parent_app_name(igniter)
@@ -2412,13 +2421,7 @@ if Code.ensure_loaded?(Igniter) do
         config :#{app_name}, Oban,
           repo: #{repo_module},
           queues: [
-            default: 10,
-            file_processing: 20,
-            posts: 10,
-            scheduled_jobs: 1,
-            sitemap: 5,
-            newsletters_delivery: 10,
-            notifications: 10
+      #{manual_queue_lines()}
           ],
           plugins: [
             # Pruner: delete completed/discarded jobs after 30 days

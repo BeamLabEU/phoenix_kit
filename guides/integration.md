@@ -272,6 +272,16 @@ config :phoenix_kit, css_hover_variant: false
 A `hover` variant of your own goes after the `@import` of that file in
 `app.css` (the later definition wins), or turn this one off.
 
+### Overriding a daisyUI component's spacing or colour
+
+With the daisyUI plugin set up the way the installer leaves it, daisyUI's
+component classes (`.hero-content`, `.card-body`, `.btn` …) and Tailwind's
+utilities land in the same cascade layer, so whether `pt-40` beats
+`.hero-content`'s own padding depends on the order the two rules come out in,
+which can change from one build to the next. To override a component reliably,
+use the important modifier (`pt-40!`), or put the rule in your own CSS outside
+any `@layer`: unlayered CSS always wins over layered CSS.
+
 ### Authentication Settings
 
 ```elixir
