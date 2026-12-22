@@ -3870,7 +3870,13 @@ defmodule PhoenixKit.Users.Auth do
         email: u.email,
         username: u.username,
         first_name: u.first_name,
-        last_name: u.last_name
+        last_name: u.last_name,
+        # A managed organization's `email` is an `.invalid` placeholder; these
+        # let display helpers name it (`UserInfo`, `User.delivery_email/1`).
+        account_type: u.account_type,
+        organization_name: u.organization_name,
+        managed_by_members: u.managed_by_members,
+        contact_email: u.contact_email
       }
     )
     |> Repo.one()

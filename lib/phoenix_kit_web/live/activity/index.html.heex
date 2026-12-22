@@ -434,10 +434,11 @@
                 <%= cond do %>
                   <% link_info -> %>
                     <.resource_link info={link_info} class="ml-1" />
-                  <% match?(%{email: _}, Map.get(@resource_users, entry.resource_uuid)) -> %>
-                    <span class="text-xs ml-1">
-                      {Map.get(@resource_users, entry.resource_uuid).email}
-                    </span>
+                  <% address =
+                    PhoenixKit.Users.Auth.User.delivery_email(
+                      Map.get(@resource_users, entry.resource_uuid)
+                    ) -> %>
+                    <span class="text-xs ml-1">{address}</span>
                   <% entry.resource_uuid -> %>
                     <span class="text-xs text-base-content/40 ml-1">
                       {String.slice(to_string(entry.resource_uuid), 0..7)}

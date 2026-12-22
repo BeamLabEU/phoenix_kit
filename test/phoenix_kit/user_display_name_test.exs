@@ -84,4 +84,47 @@ defmodule PhoenixKit.UserDisplayNameTest do
       assert User.display_name(%User{email: ""}) == "User"
     end
   end
+
+  describe "a managed organization" do
+    @placeholder "org-0190f5e2-0000-7000-8000-000000000000@organization.invalid"
+
+    test "is its organization name" do
+      assert User.display_name(%User{
+               managed_by_members: true,
+               account_type: "organization",
+               organization_name: "Acme OU",
+               email: @placeholder
+             }) == "Acme OU"
+    end
+
+    test "uses the organization name even when account_type is not loaded" do
+      assert User.display_name(%User{
+               managed_by_members: true,
+               organization_name: "Acme OU",
+               email: @placeholder
+             }) == "Acme OU"
+    end
+
+    test "without a name falls to the contact address, never the placeholder" do
+      assert User.display_name(%User{
+               managed_by_members: true,
+               account_type: "organization",
+               organization_name: "  ",
+               email: @placeholder,
+               contact_email: "office@acme.example"
+             }) == "office"
+    end
+
+    test "with neither name nor contact address is \"User\"" do
+      name =
+        User.display_name(%User{
+          managed_by_members: true,
+          account_type: "organization",
+          email: @placeholder
+        })
+
+      assert name == "User"
+      refute name =~ "org-"
+    end
+  end
 end

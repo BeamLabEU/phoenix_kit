@@ -560,7 +560,10 @@ defmodule PhoenixKit.Activity do
   @doc """
   Resolves resource info for entries where `resource_type` is "user".
 
-  Returns a map of `resource_uuid => %{email: ..., first_name: ..., last_name: ...}`.
+  Returns a map of `resource_uuid => %{email: ..., first_name: ..., last_name: ...,
+  managed_by_members: ..., contact_email: ..., organization_name: ...}`. A managed
+  organization's `email` is an `.invalid` placeholder: show
+  `PhoenixKit.Users.Auth.User.delivery_email/1` of the map, not `email`.
   Batch-queries to avoid N+1.
   """
   def resolve_resource_users(entries) do
@@ -575,7 +578,16 @@ defmodule PhoenixKit.Activity do
     else
       from(u in PhoenixKit.Users.Auth.User,
         where: u.uuid in ^user_uuids,
-        select: {u.uuid, %{email: u.email, first_name: u.first_name, last_name: u.last_name}}
+        select:
+          {u.uuid,
+           %{
+             email: u.email,
+             first_name: u.first_name,
+             last_name: u.last_name,
+             managed_by_members: u.managed_by_members,
+             contact_email: u.contact_email,
+             organization_name: u.organization_name
+           }}
       )
       |> repo().all()
       |> Map.new()
