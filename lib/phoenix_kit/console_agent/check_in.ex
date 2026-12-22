@@ -55,7 +55,11 @@ defmodule PhoenixKit.ConsoleAgent.CheckIn do
       body = body(link, opts)
 
       reply =
-        Client.post(link.console_url, "/console/api/v1/check-in", "check_in", body,
+        Client.post(
+          link.console_url,
+          "/console/api/v1/check-in",
+          "check_in",
+          Map.delete(body, "__left"),
           link_id: link.console_link_id,
           public_key: ConsoleAgent.decode!(link.public_key),
           private_key: private,
@@ -104,6 +108,8 @@ defmodule PhoenixKit.ConsoleAgent.CheckIn do
   end
 
   @doc false
+  # The check-in body; `"__left"` (keys over the console's limits, for `Items.after_ack/3`)
+  # is taken off before it is sent.
   def body(link, opts \\ []) do
     %{
       "protocol_version" => ConsoleAgent.protocol_version(),

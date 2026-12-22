@@ -19,7 +19,8 @@ defmodule PhoenixKit.ConsoleAgent.Items do
         sensitivity: :ops,                # :ops (operations) | :business
         personal_data: false,             # true warns on the switch
         collect: {MyModule.Console, :visitors},
-        unit: "visitors", measure: :gauge # :stat only; measure :gauge | :counter
+        unit: "visitors", measure: :gauge, # :stat only; measure :gauge | :counter
+        priority: :normal                 # :high | :normal | :low (see "Limits")
       }
 
   The console renders **kinds**, never module code, so a custom module needs no change on
@@ -53,6 +54,19 @@ defmodule PhoenixKit.ConsoleAgent.Items do
   tombstone (`%{"tombstone" => true}`): the console drops its data.
 
   Turning items on or off never needs the console: the site decides.
+
+  ## Limits
+
+  A console stores at most so much from one check-in, and says how much in every
+  acknowledged reply (`"limits"`: `items`, `body`, `item`, `manifest`); the site keeps the
+  last limits it was told (`settings["limits"]`, defaults 200 items and 256 KB) and sends no
+  more than that. When more is due than fits, values go in this order: those the console
+  deferred last time (so nothing starves), then core's own items, then by `priority`
+  (`:high`, `:normal`, `:low`), then by key. The body stays 4 KB under the console's limit
+  for the heartbeat and envelope. Whatever doesn't fit stays due and goes first next time;
+  so does every key the console lists as `"deferred"` in its reply (it didn't store them),
+  which is why only the keys it acknowledged are marked sent. At most 200 tombstones go in
+  one check-in; the rest follow in the next ones.
   """
 
   alias PhoenixKit.ConsoleAgent
@@ -72,6 +86,10 @@ defmodule PhoenixKit.ConsoleAgent.Items do
   # A console refuses a manifest longer than this (PhoenixKitConsole answers 422
   # `manifest_too_large` and every check-in fails until the selection shrinks).
   @max_enabled 200
+  @default_limits %{"items" => 200, "body" => 256 * 1024}
+  @body_margin 4 * 1024
+  @max_tombstones 200
+  @priorities %{high: 0, normal: 1, low: 2}
 
   @type item :: %{
           optional(:query) => {module(), atom()},
@@ -87,6 +105,7 @@ defmodule PhoenixKit.ConsoleAgent.Items do
           timeout: pos_integer(),
           unit: String.t() | nil,
           measure: atom() | nil,
+          priority: :high | :normal | :low,
           source: String.t()
         }
 
@@ -154,6 +173,7 @@ defmodule PhoenixKit.ConsoleAgent.Items do
         renderer: if(is_binary(Map.get(item, :renderer)), do: item.renderer),
         unit: nil,
         measure: :gauge,
+        priority: priority(item, source),
         timeout: report_timeout(Map.get(item, :timeout)),
         source: source
       }
@@ -178,6 +198,7 @@ defmodule PhoenixKit.ConsoleAgent.Items do
         collect: {m, f},
         unit: Map.get(item, :unit),
         measure: if(Map.get(item, :measure) == :counter, do: :counter, else: :gauge),
+        priority: priority(item, source),
         timeout: timeout(Map.get(item, :timeout)),
         source: source
       }
@@ -192,6 +213,14 @@ defmodule PhoenixKit.ConsoleAgent.Items do
     )
 
     []
+  end
+
+  # Core's own items (status, versions, errors) always go first; a module's say how much
+  # they matter.
+  defp priority(_item, "core"), do: :high
+
+  defp priority(item, _source) do
+    if Map.get(item, :priority) in Map.keys(@priorities), do: item.priority, else: :normal
   end
 
   @doc "The keys switched on for `link`."
@@ -274,14 +303,18 @@ defmodule PhoenixKit.ConsoleAgent.Items do
 
   @doc """
   The `items` map a check-in of `link` carries: enabled items that are due, collected
-  concurrently, plus a tombstone for each item sent before and switched off since.
-  `force: true` collects every enabled item (the preview).
+  concurrently, plus a tombstone for each item sent before and switched off since (at most
+  #{@max_tombstones}). Values deferred last time are due whatever their `every`.
+  `force: true` collects every enabled item (the preview). The result is not yet cut to
+  the console's limits: `add_to_body/3` does that.
   """
   @spec collect_for(Link.t(), keyword()) :: map()
   def collect_for(%Link{} = link, opts \\ []) do
     declared = Map.new(declared(), &{&1.key, &1})
     enabled = enabled_keys(link)
-    sent = Map.get(link.settings || %{}, "sent", %{})
+    settings = link.settings || %{}
+    sent = Map.get(settings, "sent", %{})
+    deferred = MapSet.new(Map.get(settings, "deferred", []))
     now = System.system_time(:second)
     force? = Keyword.get(opts, :force, false)
 
@@ -290,23 +323,79 @@ defmodule PhoenixKit.ConsoleAgent.Items do
           item = declared[key],
           item != nil,
           item.kind != :report,
-          force? or due?(item, sent[key], now),
+          force? or MapSet.member?(deferred, key) or due?(item, sent[key], now),
           do: item
 
     collected = due |> collect_all() |> Map.new()
 
-    off = Map.get(link.settings || %{}, "off", [])
+    off = Map.get(settings, "off", [])
 
     # Off, or no longer declared (its module was switched off or removed): the console
     # deletes what it holds. A switch left on resumes if the module comes back.
     tombstones =
       for key <- Enum.uniq(Map.keys(sent) ++ off),
-          key not in enabled or not Map.has_key?(declared, key),
-          into: %{} do
+          key not in enabled or not Map.has_key?(declared, key) do
         {key, %{"tombstone" => true}}
       end
+      |> Enum.sort()
+      |> Enum.take(@max_tombstones)
+      |> Map.new()
 
     Map.merge(tombstones, collected)
+  end
+
+  @doc """
+  Cuts `items` (from `collect_for/2`) to what the console stores at once: at most its
+  `items` values and its `body` size less a margin (`budget`, in bytes, for the items
+  alone). Returns `{kept, left}`: the items map to send and the keys left for next time.
+  Tombstones always go (they are small and bounded).
+  """
+  @spec fit(map(), Link.t(), non_neg_integer()) :: {map(), [String.t()]}
+  def fit(items, %Link{} = link, budget) do
+    {tombstones, values} = Enum.split_with(items, fn {_k, v} -> v == %{"tombstone" => true} end)
+    limits = limits(link)
+    declared = Map.new(declared(), &{&1.key, &1})
+    deferred = MapSet.new(Map.get(link.settings || %{}, "deferred", []))
+    budget = budget - json_size(Map.new(tombstones))
+
+    {kept, left, _room} =
+      values
+      |> Enum.sort_by(fn {key, _} -> order(key, declared[key], deferred) end)
+      |> Enum.reduce({[], [], {limits["items"], budget}}, fn {key, value},
+                                                             {kept, left, {n, room}} ->
+        size = json_size(%{key => value})
+
+        if n > 0 and size <= room,
+          do: {[{key, value} | kept], left, {n - 1, room - size}},
+          else: {kept, [key | left], {n, room}}
+      end)
+
+    {Map.new(tombstones ++ kept), Enum.reverse(left)}
+  end
+
+  defp order(key, item, deferred) do
+    {if(MapSet.member?(deferred, key), do: 0, else: 1),
+     Map.get(@priorities, item && item.priority, 1), key}
+  end
+
+  defp json_size(term) do
+    case Jason.encode(term) do
+      {:ok, json} -> byte_size(json)
+      _ -> 0
+    end
+  end
+
+  @doc "The limits the console last gave `link` (or the defaults)."
+  @spec limits(Link.t()) :: %{String.t() => pos_integer()}
+  def limits(%Link{settings: settings}) do
+    given = Map.get(settings || %{}, "limits", %{})
+
+    Map.new(@default_limits, fn {key, default} ->
+      case given[key] do
+        n when is_integer(n) and n > 0 -> {key, n}
+        _ -> {key, default}
+      end
+    end)
   end
 
   # An item last sent before this node started is due again: a restart is usually a deploy,
@@ -571,6 +660,7 @@ defmodule PhoenixKit.ConsoleAgent.Items do
         "every" => Atom.to_string(item.every),
         "sensitivity" => Atom.to_string(item.sensitivity),
         "personal_data" => item.personal_data,
+        "priority" => Atom.to_string(item.priority),
         "source" => item.source
       }
       |> then(fn m -> if item[:renderer], do: Map.put(m, "renderer", item.renderer), else: m end)
@@ -589,7 +679,8 @@ defmodule PhoenixKit.ConsoleAgent.Items do
 
   @doc """
   Adds `items`, `manifest_hash` and (when the console lacks it) `manifest` to a check-in
-  body.
+  body, keeping it within the limits the console last gave (see "Limits"). The keys left
+  for next time are under `"__left"`, which `CheckIn` takes off before sending.
   """
   @spec add_to_body(map(), Link.t(), keyword()) :: map()
   def add_to_body(body, %Link{} = link, opts \\ []) do
@@ -597,10 +688,15 @@ defmodule PhoenixKit.ConsoleAgent.Items do
     hash = manifest_hash(manifest)
     acked = get_in(link.settings || %{}, ["manifest_ack"])
 
-    body
-    |> Map.put("items", collect_for(link, opts))
-    |> Map.put("manifest_hash", hash)
-    |> then(fn b -> if acked == hash, do: b, else: Map.put(b, "manifest", manifest) end)
+    body =
+      body
+      |> Map.put("manifest_hash", hash)
+      |> then(fn b -> if acked == hash, do: b, else: Map.put(b, "manifest", manifest) end)
+
+    budget = limits(link)["body"] - @body_margin - json_size(body)
+    {items, left} = link |> collect_for(opts) |> fit(link, max(budget, 0))
+
+    body |> Map.put("items", items) |> Map.put("__left", left)
   end
 
   @doc """
@@ -609,7 +705,8 @@ defmodule PhoenixKit.ConsoleAgent.Items do
   """
   @spec after_ack(Link.t(), map(), map()) :: :ok
   def after_ack(%Link{uuid: uuid}, body, reply) do
-    items = Map.get(body, "items", %{})
+    refused = reply_keys(reply["deferred"])
+    items = body |> Map.get("items", %{}) |> Map.drop(refused)
     now = System.system_time(:second)
 
     _ =
@@ -619,6 +716,14 @@ defmodule PhoenixKit.ConsoleAgent.Items do
             {key, %{"tombstone" => true}}, acc -> Map.delete(acc, key)
             {key, _}, acc -> Map.put(acc, key, now)
           end)
+
+        # Not stored: by the console (its `deferred`) or not sent at all (over its limits).
+        deferred = Enum.take(Enum.uniq(refused ++ Map.get(body, "__left", [])), @max_enabled)
+
+        settings =
+          settings
+          |> Map.put("deferred", deferred)
+          |> put_limits(reply["limits"])
 
         delivered = for {key, %{"tombstone" => true}} <- items, do: key
         off = Map.get(settings, "off", []) -- delivered
@@ -636,6 +741,25 @@ defmodule PhoenixKit.ConsoleAgent.Items do
 
     :ok
   end
+
+  defp reply_keys(keys) when is_list(keys),
+    do: keys |> Enum.filter(&is_binary/1) |> Enum.take(@max_enabled)
+
+  defp reply_keys(_), do: []
+
+  # Only the limits a site uses, each a sane positive integer: a console can lower what a
+  # site sends, and raise it no further than 4 MB / 1000 items.
+  defp put_limits(settings, %{} = given) do
+    limits =
+      for {key, max} <- [{"items", 1_000}, {"body", 4 * 1024 * 1024}],
+          is_integer(given[key]) and given[key] > 0,
+          into: %{},
+          do: {key, min(given[key], max)}
+
+    if limits == %{}, do: settings, else: Map.put(settings, "limits", limits)
+  end
+
+  defp put_limits(settings, _), do: settings
 
   @doc """
   Exactly what the next check-in of `link` would send beyond the heartbeat: every enabled

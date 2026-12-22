@@ -24,6 +24,8 @@ defmodule PhoenixKit.Integration.ConsoleAgentItemsTest do
   setup do
     {pub, priv} = Crypto.generate_key_pair()
     {:ok, state} = Agent.start_link(fn -> [] end)
+    # What a test adds to the next replies (`deferred`, `limits`).
+    {:ok, extra} = Agent.start_link(fn -> %{} end)
 
     plug = fn conn ->
       {:ok, body, conn} = Plug.Conn.read_body(conn)
@@ -36,6 +38,8 @@ defmodule PhoenixKit.Integration.ConsoleAgentItemsTest do
         "next_delay" => 60,
         "manifest_ack" => decoded["manifest_hash"]
       }
+
+      reply = Map.merge(reply, Agent.get(extra, & &1))
 
       conn
       |> Plug.Conn.put_resp_content_type("application/json")
@@ -57,7 +61,7 @@ defmodule PhoenixKit.Integration.ConsoleAgentItemsTest do
         chain_current: "t0"
       })
 
-    %{link: link, sent: state}
+    %{link: link, sent: state, extra: extra}
   end
 
   defp sent(state), do: Agent.get(state, & &1)
@@ -268,5 +272,88 @@ defmodule PhoenixKit.Integration.ConsoleAgentItemsTest do
     {:ok, _} = Items.set_enabled(reload(link), "core.users", true)
     {:ok, _} = CheckIn.run(reload(link))
     assert %{"kind" => "stat"} = List.last(sent(sent))["items"]["core.users"]
+  end
+
+  describe "limits and priority (open console, 2026-12-22)" do
+    test "a key the console deferred is sent again next time, before its `every` is due",
+         %{link: link, sent: sent, extra: extra} do
+      {:ok, _} = Items.set_enabled(link, "core.versions", true)
+      Agent.update(extra, fn _ -> %{"deferred" => ["core.versions"]} end)
+      {:ok, _} = CheckIn.run(reload(link))
+      assert reload(link).settings["deferred"] == ["core.versions"]
+      refute Map.has_key?(reload(link).settings["sent"] || %{}, "core.versions")
+
+      Agent.update(extra, fn _ -> %{} end)
+      {:ok, _} = CheckIn.run(reload(link))
+      [_, second] = sent(sent)
+      assert Map.has_key?(second["items"], "core.versions")
+      assert reload(link).settings["deferred"] == []
+
+      # Delivered now: hourly, so not again yet.
+      {:ok, _} = CheckIn.run(reload(link))
+      [_, _, third] = sent(sent)
+      refute Map.has_key?(third["items"], "core.versions")
+    end
+
+    test "the console's limits are kept and obeyed; what's over goes first next time",
+         %{link: link, sent: sent, extra: extra} do
+      for key <- ~w(core.users core.failed_jobs core.migrations),
+          do: {:ok, _} = Items.set_enabled(reload(link), key, true)
+
+      Agent.update(extra, fn _ -> %{"limits" => %{"items" => 1, "body" => 262_144, "x" => 5}} end)
+      {:ok, _} = CheckIn.run(reload(link))
+      assert reload(link).settings["limits"] == %{"items" => 1, "body" => 262_144}
+
+      {:ok, _} = CheckIn.run(reload(link))
+      [_, second] = sent(sent)
+      assert map_size(second["items"]) == 1
+      [first_key] = Map.keys(second["items"])
+      # Migrations (hourly) went with the first check-in; the two per-check-in items compete.
+      [left] = reload(link).settings["deferred"]
+      refute first_key == left
+
+      {:ok, _} = CheckIn.run(reload(link))
+      [_, _, third] = sent(sent)
+      assert Map.keys(third["items"]) == [left]
+    end
+
+    test "a console can't raise the limits past the site's own ceiling", %{
+      link: link,
+      extra: extra
+    } do
+      Agent.update(extra, fn _ -> %{"limits" => %{"items" => 10_000_000, "body" => -1}} end)
+      {:ok, _} = CheckIn.run(link)
+      assert Items.limits(reload(link)) == %{"items" => 1_000, "body" => 262_144}
+    end
+
+    test "fit/3 orders deferred first, then priority, and stays in the byte budget" do
+      link = %Link{settings: %{"deferred" => ["z.late"], "limits" => %{"items" => 3}}}
+      value = %{"kind" => "stat", "data" => %{"value" => 1}}
+
+      items =
+        Map.new(~w(a.one core.users z.late b.two), &{&1, value})
+        |> Map.put("gone", %{"tombstone" => true})
+
+      {kept, left} = Items.fit(items, link, 100_000)
+      assert Map.keys(kept) |> Enum.sort() == ~w(a.one core.users gone z.late)
+      assert left == ["b.two"]
+
+      {kept, left} = Items.fit(items, link, 120)
+      assert Map.has_key?(kept, "gone")
+      assert length(left) >= 2
+    end
+
+    test "priority: core is high, a module's is what it says, anything else normal" do
+      base = %{key: "m.x", kind: :stat, title: "X", collect: {Slow, :odd}}
+      assert [%{priority: :low}] = Items.normalize(Map.put(base, :priority, :low), "m")
+      assert [%{priority: :normal}] = Items.normalize(Map.put(base, :priority, :urgent), "m")
+      assert [%{priority: :high}] = Items.normalize(Map.put(base, :priority, :low), "core")
+    end
+
+    test "at most 200 tombstones go in one check-in" do
+      sent_keys = Map.new(1..250, &{"gone.k#{&1}", 1})
+      items = Items.collect_for(%Link{settings: %{"sent" => sent_keys}})
+      assert map_size(items) == 200
+    end
   end
 end
