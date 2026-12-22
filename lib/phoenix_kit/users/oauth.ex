@@ -177,7 +177,7 @@ if Code.ensure_loaded?(Ueberauth) do
 
     defp attach_to_existing_user(%User{} = user, oauth_data) do
       if email_ownership_proven?(oauth_data) do
-        {:ok, confirmed_user} = maybe_confirm_user(user)
+        {:ok, confirmed_user} = maybe_confirm_user(user, oauth_data)
         {:ok, confirmed_user, :found}
       else
         {:error, :provider_email_unverified}
@@ -273,10 +273,13 @@ if Code.ensure_loaded?(Ueberauth) do
     # it") was an assumption about every provider and every account type, and
     # confirming on it turned an unverified provider address into a confirmed
     # local account.
-    defp maybe_confirm_user(%User{confirmed_at: nil} = user) do
-      # The proof of the address is recorded after the callback commits
-      # (`record_email_proof/2`), under a stricter rule than this confirmation.
-      case Auth.confirm_user_from_external_proof(user, method: nil) do
+    defp maybe_confirm_user(%User{confirmed_at: nil} = user, oauth_data) do
+      # The rotation writes the proof, if the provider proved this address, so that it is
+      # marked exclusive in the same transaction. `record_email_proof/2` announces it once
+      # the callback has committed.
+      method = if proves_address?(oauth_data, user), do: "oauth"
+
+      case Auth.confirm_user_from_external_proof(user, method: method, announce: false) do
         {:ok, confirmed_user} ->
           PhoenixKit.Activity.log(%{
             action: "user.email_confirmed",
@@ -295,7 +298,7 @@ if Code.ensure_loaded?(Ueberauth) do
       end
     end
 
-    defp maybe_confirm_user(%User{} = user), do: {:ok, user}
+    defp maybe_confirm_user(%User{} = user, _oauth_data), do: {:ok, user}
 
     # Save OAuth avatar URL to user's custom_fields if available
     # This enables displaying the OAuth provider's avatar in the UI
@@ -461,7 +464,7 @@ if Code.ensure_loaded?(Ueberauth) do
         # confirmed local account.
         {:ok, user} ->
           if provider_asserts_verified_email?(oauth_data) do
-            maybe_confirm_user(user)
+            maybe_confirm_user(user, oauth_data)
           else
             deliver_oauth_confirmation(user)
             {:ok, user}

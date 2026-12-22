@@ -81,7 +81,7 @@ defmodule PhoenixKit.Users.Auth do
   alias PhoenixKit.Modules.Storage
   alias PhoenixKit.Modules.Storage.Libraries
   alias PhoenixKit.Users.AccountLinks
-  alias PhoenixKit.Users.Auth.{User, UserNotifier, UserToken}
+  alias PhoenixKit.Users.Auth.{Passkey, User, UserNotifier, UserToken}
 
   require PhoenixKit.Users.Auth.SessionValidity, as: SessionValidity
 
@@ -99,6 +99,7 @@ defmodule PhoenixKit.Users.Auth do
 
   alias PhoenixKit.Users.ManagedOrganizations.Actor, as: OrganizationActor
   alias PhoenixKit.Users.ManagedOrganizations.Locks
+  alias PhoenixKit.Users.OAuthProvider
   alias PhoenixKit.Users.OrganizationManagers
   alias PhoenixKit.Users.PersonOrganizations
   alias PhoenixKit.Users.ScopeNotifier
@@ -1074,8 +1075,6 @@ defmodule PhoenixKit.Users.Auth do
       user
       |> User.email_changeset(%{email: email})
       |> User.confirm_changeset()
-      # Opening the link in the new inbox proves the new address.
-      |> EmailProof.put(EmailProof.new(email, "email_change"))
 
     # "Wrong email?" on an unconfirmed account: the new address is the first
     # one the reader has proven, so this is their confirmation too — when the
@@ -1086,7 +1085,15 @@ defmodule PhoenixKit.Users.Auth do
         else: Ecto.Multi.new()
 
     multi
-    |> Ecto.Multi.update(:user, changeset)
+    |> Ecto.Multi.run(:locked_user, fn repo, _ -> lock_user(repo, user) end)
+    # Opening the link in the new inbox proves the new address. A change ends no session or
+    # password, so it is exclusive only if the account already was for the old address.
+    |> Ecto.Multi.update(:user, fn %{locked_user: current} ->
+      proof =
+        EmailProof.new(email, "email_change", EmailProof.inherited_exclusive?(current))
+
+      EmailProof.put(changeset, proof)
+    end)
     |> Ecto.Multi.delete_all(:tokens, UserToken.by_user_and_contexts_query(user, [context]))
     |> WelcomeEmail.multi()
   end
@@ -2061,11 +2068,12 @@ defmodule PhoenixKit.Users.Auth do
   def confirm_user(token) do
     with {:ok, query} <- UserToken.verify_email_token_query(token, "confirm"),
          %User{} = user <- Repo.one(query),
-         {:ok, %{user: updated_user}} <-
+         {:ok, %{user: updated_user, email_link_proof: proof}} <-
            Repo.transaction(confirm_user_multi(user)) do
       # Broadcast confirmation event
       Events.broadcast_user_confirmed(updated_user)
-      EmailProof.announce(updated_user)
+      # Not when an earlier, trusted proof was kept: nothing new was proven.
+      if proof, do: EmailProof.announce(updated_user)
 
       PhoenixKit.Activity.log(%{
         action: "user.email_confirmed",
@@ -2089,13 +2097,26 @@ defmodule PhoenixKit.Users.Auth do
   defp confirm_user_multi(user) do
     Ecto.Multi.new()
     |> WelcomeEmail.track_transition(user)
-    |> Ecto.Multi.update(
-      :user,
-      user |> User.confirm_changeset() |> EmailProof.put(EmailProof.new(user.email, "email_link"))
-    )
+    |> Ecto.Multi.run(:locked_user, fn repo, _ -> lock_user(repo, user) end)
+    |> Ecto.Multi.run(:email_link_proof, fn _repo, %{locked_user: current} ->
+      {:ok, email_link_proof(current, user)}
+    end)
+    |> Ecto.Multi.update(:user, fn %{email_link_proof: proof} ->
+      user |> User.confirm_changeset() |> EmailProof.put(proof)
+    end)
     |> Ecto.Multi.delete_all(:tokens, UserToken.by_user_and_contexts_query(user, ["confirm"]))
     |> WelcomeEmail.multi()
   end
+
+  # An old confirmation link never replaces a proof that is already trusted, and proves
+  # nothing about an address the account no longer has.
+  defp email_link_proof(current, user) do
+    if EmailProof.same_address?(user.email, current) and not EmailProof.trusted?(current),
+      do: EmailProof.new(current.email, "email_link", EmailProof.inherited_exclusive?(current))
+  end
+
+  defp lock_user(repo, %User{uuid: uuid}),
+    do: {:ok, repo.one!(from(u in User, where: u.uuid == ^uuid, lock: "FOR NO KEY UPDATE"))}
 
   @doc """
   Manually confirms a user account (admin function).
@@ -2130,7 +2151,8 @@ defmodule PhoenixKit.Users.Auth do
   # proves the address. Unlike `confirm_user_from_external_proof/2` it keeps the password,
   # which the person chose on that form a moment ago.
   def confirm_magic_link_registration(%User{} = user) do
-    proof = EmailProof.new(user.email, "magic_link_registration")
+    # The holder of the link made the account a moment ago: nobody else has a way in.
+    proof = EmailProof.new(user.email, "magic_link_registration", true)
 
     case user |> User.confirm_changeset() |> EmailProof.put(proof) |> Repo.update() do
       {:ok, confirmed_user} = result ->
@@ -2145,35 +2167,44 @@ defmodule PhoenixKit.Users.Auth do
 
   @doc """
   The proof that the holder of `user` proved an email address:
-  `%{email: …, method: …, at: …}`, or `nil`.
+  `%{email: …, method: …, at: …, exclusive: …}`, or `nil`.
 
-  The proof names the address it was made for, which an operator may have changed
-  since; to ask about the current address use `email_proven?/2`. It reads the
-  struct passed in: load the user again when the answer must be current.
+  It is the stored record as it is; to ask whether it counts use `email_proven?/2`.
+  It reads the struct passed in: load the user again when the answer must be current.
   """
   @spec email_proof(User.t()) :: EmailProof.t() | nil
   def email_proof(%User{} = user), do: EmailProof.get(user)
 
   @doc """
-  Whether the holder of `user` proved the account's CURRENT email address.
+  Whether the holder of `user` proved the account's CURRENT email address, and
+  nobody else had a way into the account when that was settled.
 
-  `confirmed_at` does not answer this: an administrator can set it, and it stays
-  when an operator changes the address. See `PhoenixKit.Users.EmailProof` for the
-  methods and for what a proof does not say.
+  `confirmed_at` does not answer this: an administrator can set it. An
+  unconfirmed account is never proven. See `PhoenixKit.Users.EmailProof` for the
+  methods and for `exclusive`.
 
   ## Options
 
     * `:methods` - the methods to accept, as strings. Default: every method of
       `email_proof_methods/0` except `"email_link"`.
+    * `:exclusive` - `false` also accepts a proof on an account somebody else may
+      still be able to enter (a password set by whoever registered it, say).
+      Use it only where it is harmless for such a person to see what the account
+      is shown.
     * `:after` - a `DateTime`; only a proof made after it counts.
     * `:before` - a `DateTime`; only a proof made before it counts.
 
-  Proofs are kept to the second, and both bounds are strict. Accounts that
-  predate this have no proof until their holder next proves the address (for
-  example by signing in with a magic link).
+  Both bounds are strict, and proof times are cut to the second: a proof made
+  within the same second as `before:`, but after it, still counts. Any other
+  option raises.
+
+  Accounts that predate this have no proof until their holder next proves the
+  address. A password account that was confirmed by the emailed link or by an
+  administrator stays unproven until a mailed password reset, or
+  `confirm_user_from_external_proof(user, reset_credentials: true)`.
 
       email_proven?(user)
-      email_proven?(user, methods: ["magic_link", "oauth", "email_link"])
+      email_proven?(user, methods: ["magic_link", "oauth"])
       email_proven?(user, after: order.inserted_at)
   """
   @spec email_proven?(User.t(), keyword()) :: boolean()
@@ -2196,69 +2227,180 @@ defmodule PhoenixKit.Users.Auth do
   rotated to an unguessable value. The rightful owner sets a password via
   "forgot password" if they want one; they never knew the old one.
 
+  Passkeys, linked provider accounts, a linked chat, personal API keys and OAuth
+  connections go with them, whatever `api_pw_change_revokes` says: whoever held
+  the account before keeps no way in. A key made on Settings -> API in the
+  account's own name is not ended (it may be an integration's); while one is live
+  the proof is recorded but not exclusive.
+
   An already-confirmed account gets a fresh proof of its address and is
-  otherwise unchanged.
+  otherwise unchanged, unless `:reset_credentials` asks for the same rotation.
 
   ## Options
 
     * `:method` - how the address was proven, recorded as the proof
-      (`email_proof/1`). Default `"external_proof"`. Pass `nil` to confirm
-      without recording a proof, when the channel did not prove this address.
+      (`email_proof/1`), one of `email_proof_methods/0`. Default
+      `"external_proof"`. Pass `nil` to record no proof, when the channel did not
+      prove this address.
+    * `:reset_credentials` - `true` ends every way into a confirmed account too
+      and records an exclusive proof. It signs the holder out everywhere and
+      removes their password, passkeys, linked accounts, personal keys and
+      connections, so ask the person first. Refused for service users and managed organizations, and
+      when the account's address is no longer the one in `user`.
   """
   @spec confirm_user_from_external_proof(User.t(), keyword()) ::
-          {:ok, User.t()} | {:error, Ecto.Changeset.t()}
+          {:ok, User.t()}
+          | {:error,
+             Ecto.Changeset.t() | :api_only_account | :managed_organization | :email_changed}
   def confirm_user_from_external_proof(user, opts \\ [])
 
   def confirm_user_from_external_proof(%User{confirmed_at: nil} = user, opts) do
-    rotated_hash = Bcrypt.hash_pwd_salt(:crypto.strong_rand_bytes(32) |> Base.encode64())
+    {method, opts} = proof_options!(opts)
+    rotate_credentials(user, method, true, opts)
+  end
+
+  def confirm_user_from_external_proof(%User{} = user, opts) do
+    {method, opts} = proof_options!(opts)
+
+    cond do
+      opts[:reset_credentials] == true -> rotate_credentials(user, method, false, opts)
+      is_nil(method) -> {:ok, user}
+      true -> {:ok, EmailProof.record(user, method)}
+    end
+  end
+
+  # `:announce` is for a caller that announces the proof itself, after its own commit.
+  defp proof_options!(opts) do
+    opts = Keyword.validate!(opts, [:method, :reset_credentials, :announce])
     method = Keyword.get(opts, :method, "external_proof")
 
-    changeset =
-      user
-      |> User.confirm_changeset()
-      |> Ecto.Changeset.change(hashed_password: rotated_hash)
-      |> EmailProof.put(method && EmailProof.new(user.email, method))
+    # A method nothing accepts would be written down and never read: refuse it at the call.
+    unless is_nil(method) or method in EmailProof.methods() do
+      raise ArgumentError, "unknown email proof method #{inspect(method)}"
+    end
 
-    Ecto.Multi.new()
+    {method, opts}
+  end
+
+  # Every way into the account goes and the proof made by the same act is exclusive.
+  # `confirming?` is the unconfirmed -> confirmed transition (welcome email,
+  # `:user_confirmed`).
+  defp rotate_credentials(user, method, confirming?, opts) do
+    rotated_hash = Bcrypt.hash_pwd_salt(:crypto.strong_rand_bytes(32) |> Base.encode64())
+    base = if confirming?, do: User.confirm_changeset(user), else: Ecto.Changeset.change(user)
+    changeset = Ecto.Changeset.change(base, hashed_password: rotated_hash)
+
     # A second tab holding the same stale, unconfirmed struct confirms again;
     # only the transition the database sees enqueues the welcome email.
-    |> WelcomeEmail.track_transition(user)
+    multi =
+      if confirming?,
+        do: WelcomeEmail.track_transition(Ecto.Multi.new(), user),
+        else: Ecto.Multi.new()
+
+    multi
+    |> Ecto.Multi.run(:locked_user, fn repo, _ -> lock_user(repo, user) end)
+    |> Ecto.Multi.run(:resettable, fn _repo, %{locked_user: current} ->
+      if confirming?, do: {:ok, true}, else: resettable(current, user)
+    end)
     |> Ecto.Multi.update(:user, changeset)
     |> Revocation.multi_delete_all(:tokens, revoked_tokens_query(user))
-    # The pre-registrant keeps nothing, a chat linked to the site bot included.
-    |> Ecto.Multi.run(:telegram_links, fn _repo, _ -> {:ok, Linking.drop_links(user.uuid)} end)
-    # The rotation is a password change too: whatever the pre-registrant made with it goes.
-    |> Ecto.Multi.run(:revoked_credentials, fn _repo, _ ->
-      revoke_credentials_on_password_change(user, user.uuid)
+    |> close_other_ways_in(user)
+    # Last of all, so that the mark says what is left.
+    |> Ecto.Multi.run(:email_proof, fn repo, %{locked_user: current} ->
+      {:ok, if(method, do: record_proof(repo, current, user, method))}
     end)
     # Enqueued in this transaction — and in the OAuth callback's around it —
     # so a rollback takes the welcome email with the confirmation.
-    |> WelcomeEmail.multi()
+    |> then(&if(confirming?, do: WelcomeEmail.multi(&1), else: &1))
     |> Revocation.transaction()
     |> case do
-      {:ok, %{user: confirmed_user, tokens: {_count, _revoked}, revoked_credentials: revoked}} ->
-        after_credentials_revoked(confirmed_user, revoked, %{
-          actor_uuid: confirmed_user.uuid,
-          method: "external_proof"
-        })
-
-        Events.broadcast_user_confirmed(confirmed_user)
-        if method, do: EmailProof.announce(confirmed_user)
-        {:ok, confirmed_user}
+      {:ok, done} ->
+        {:ok, after_rotation(done, method, confirming?, opts)}
 
       {:error, :user, changeset, _} ->
         {:error, changeset}
+
+      {:error, :resettable, reason, _} ->
+        {:error, reason}
 
       {:error, :revoked_credentials, _reason, _} ->
         {:error, credentials_not_revoked(user)}
     end
   end
 
-  def confirm_user_from_external_proof(%User{} = user, opts) do
-    case Keyword.get(opts, :method, "external_proof") do
-      nil -> {:ok, user}
-      method -> {:ok, EmailProof.record(user, method)}
+  defp after_rotation(done, method, confirming?, opts) do
+    %{locked_user: before, revoked_credentials: revoked, email_proof: proof} = done
+    user = with_proof(done.user, proof)
+
+    after_credentials_revoked(user, revoked, %{
+      actor_uuid: user.uuid,
+      method: method || "external_proof"
+    })
+
+    cond do
+      confirming? -> Events.broadcast_user_confirmed(user)
+      proof -> EmailProof.log_first_proof(before, method)
+      true -> :ok
     end
+
+    if proof && Keyword.get(opts, :announce, true), do: EmailProof.announce(user)
+    user
+  end
+
+  defp with_proof(user, nil), do: user
+  defp with_proof(user, proof), do: %{user | email_proof: proof}
+
+  defp resettable(%User{api_only: true}, _user), do: {:error, :api_only_account}
+  defp resettable(%User{managed_by_members: true}, _user), do: {:error, :managed_organization}
+
+  defp resettable(current, user) do
+    if EmailProof.same_address?(user.email, current),
+      do: {:ok, true},
+      else: {:error, :email_changed}
+  end
+
+  # The ways in besides the password and the tokens, which the caller's own steps end.
+  # A new kind of sign-in credential belongs here and in `no_other_way_in?/2`.
+  defp close_other_ways_in(multi, %User{uuid: uuid}) do
+    multi
+    # A chat linked to the site bot acts as the user in the Machine API.
+    |> Ecto.Multi.run(:telegram_links, fn _repo, _ -> {:ok, Linking.drop_links(uuid)} end)
+    |> Ecto.Multi.delete_all(:passkeys, from(p in Passkey, where: p.user_uuid == ^uuid))
+    |> Ecto.Multi.delete_all(:oauth_links, from(p in OAuthProvider, where: p.user_uuid == ^uuid))
+    |> Ecto.Multi.run(:revoked_credentials, fn _repo, %{locked_user: current} ->
+      # Whatever `api_pw_change_revokes` says: a personal key or a connection is a way in.
+      # A service user's keys are its integration, so it is left to the switch.
+      if signs_in?(current),
+        do: ApiKeys.revoke_all_for_password_change(uuid, uuid),
+        else: revoke_credentials_on_password_change(current, uuid)
+    end)
+  end
+
+  # A service user signs in with a key only and a managed organization not at all: neither
+  # is proven.
+  defp signs_in?(%User{api_only: false, managed_by_members: false}), do: true
+  defp signs_in?(_), do: false
+
+  # The proof of an act that has just closed ways into the account. It is exclusive when the
+  # account already was, or when nothing but the password is left. None is written for an
+  # address the account no longer has.
+  defp record_proof(repo, current, user, method) do
+    if signs_in?(current) && EmailProof.same_address?(user.email, current) do
+      exclusive? =
+        EmailProof.inherited_exclusive?(current) or no_other_way_in?(repo, current)
+
+      proof = EmailProof.new(current.email, method, exclusive?)
+      repo.update_all(from(u in User, where: u.uuid == ^current.uuid), set: [email_proof: proof])
+      proof
+    end
+  end
+
+  # Whether only the password signs into the account. Sessions, tokens and a linked chat are
+  # gone by the time this is asked.
+  defp no_other_way_in?(repo, %User{uuid: uuid}) do
+    not repo.exists?(from(p in Passkey, where: p.user_uuid == ^uuid)) and
+      not repo.exists?(from(p in OAuthProvider, where: p.user_uuid == ^uuid)) and
+      not ApiKeys.any_live_key?(uuid)
   end
 
   @doc """
@@ -2453,6 +2595,14 @@ defmodule PhoenixKit.Users.Auth do
   @doc """
   Resets the user password.
 
+  ## Options
+
+    * `:proves_address` - `true` when the person got here through a link mailed to the
+      account's address: the reset then records a `"password_reset"` proof of it
+      (`email_proof/1`). The proof is exclusive when the account already was, or when the
+      reset leaves no passkey, linked provider account, API key or connection; it removes
+      none of those itself.
+
   ## Examples
 
       iex> reset_user_password(user, %{password: "new long password", password_confirmation: "new long password"})
@@ -2462,15 +2612,29 @@ defmodule PhoenixKit.Users.Auth do
       {:error, %Ecto.Changeset{}}
 
   """
-  def reset_user_password(user, attrs) do
+  def reset_user_password(user, attrs, opts \\ []) do
+    opts = Keyword.validate!(opts, [:proves_address])
     multi = password_update_multi(user, user.uuid, &User.password_changeset(&1, attrs))
 
     multi
     |> Revocation.multi_delete_all(:tokens, revoked_tokens_query(user))
+    |> Ecto.Multi.run(:email_proof, fn repo, %{credential_user: current} ->
+      {:ok,
+       if(opts[:proves_address] == true,
+         do: record_proof(repo, current, user, "password_reset")
+       )}
+    end)
     |> Revocation.transaction()
     |> case do
-      {:ok, %{user: user, tokens: {_count, _revoked}, revoked_credentials: revoked}} ->
+      {:ok, %{user: updated, revoked_credentials: revoked} = done} ->
+        %{credential_user: before, email_proof: proof} = done
+        user = with_proof(updated, proof)
         after_credentials_revoked(user, revoked, %{actor_uuid: user.uuid, method: "reset_token"})
+
+        if proof do
+          if user.confirmed_at, do: EmailProof.log_first_proof(before, "password_reset")
+          EmailProof.announce(user)
+        end
 
         PhoenixKit.Activity.log(%{
           action: "user.password_reset",

@@ -32,6 +32,12 @@ defmodule PhoenixKit.Integration.Users.EmailProofTest do
     user
   end
 
+  # Confirmed by an external proof while unconfirmed, so its proof is exclusive.
+  defp proven_user do
+    {:ok, user} = Auth.confirm_user_from_external_proof(create_user())
+    user
+  end
+
   defp reload(user), do: Repo.get!(User, user.uuid)
 
   defp proof(user), do: user |> reload() |> Auth.email_proof()
@@ -122,15 +128,13 @@ defmodule PhoenixKit.Integration.Users.EmailProofTest do
     end
 
     test "the address is compared without regard to case" do
-      user = confirmed_user()
-      {:ok, user} = Auth.confirm_user_from_external_proof(user)
+      user = proven_user()
 
       assert Auth.email_proven?(%{user | email: String.upcase(user.email)})
     end
 
     test "after: and before: bound the time of the proof, both strictly" do
-      user = confirmed_user()
-      {:ok, user} = Auth.confirm_user_from_external_proof(user)
+      user = proven_user()
       %{at: at} = Auth.email_proof(user)
 
       assert Auth.email_proven?(user, after: DateTime.add(at, -1))
@@ -145,9 +149,17 @@ defmodule PhoenixKit.Integration.Users.EmailProofTest do
 
       assert "email_link" in Auth.email_proof_methods()
       refute Auth.email_proven?(confirmed)
-      assert Auth.email_proven?(confirmed, methods: ["email_link"])
-      assert Auth.email_proven?(confirmed, methods: Auth.email_proof_methods())
-      refute Auth.email_proven?(confirmed, methods: ["magic_link"])
+      refute Auth.email_proven?(confirmed, exclusive: false)
+      # The link leaves the password set at registration, so it is never exclusive.
+      refute Auth.email_proven?(confirmed, methods: ["email_link"])
+      assert Auth.email_proven?(confirmed, methods: ["email_link"], exclusive: false)
+
+      assert Auth.email_proven?(confirmed,
+               methods: Auth.email_proof_methods(),
+               exclusive: false
+             )
+
+      refute Auth.email_proven?(confirmed, methods: ["magic_link"], exclusive: false)
     end
   end
 
@@ -236,8 +248,10 @@ defmodule PhoenixKit.Integration.Users.EmailProofTest do
       user = confirmed_user()
 
       assert {:ok, signed_in} = MagicLink.verify_magic_link(magic_token(user))
-      assert %{method: "magic_link"} = proof(user)
-      assert Auth.email_proven?(signed_in)
+      assert %{method: "magic_link", exclusive: false} = proof(user)
+      # The account keeps the password it had before the link: not exclusive.
+      refute Auth.email_proven?(signed_in)
+      assert Auth.email_proven?(signed_in, exclusive: false)
 
       old_at = backdate_proof(user)
       Events.subscribe_to_users()
@@ -303,8 +317,10 @@ defmodule PhoenixKit.Integration.Users.EmailProofTest do
 
         assert :ok = Auth.update_user_email(user, token)
 
-        assert %{method: "email_change", email: ^new_email} = proof(user)
-        assert Auth.email_proven?(reload(user))
+        assert %{method: "email_change", email: ^new_email, exclusive: false} = proof(user)
+        # The change ends no password or session: exclusive only if the account already was.
+        refute Auth.email_proven?(reload(user))
+        assert Auth.email_proven?(reload(user), exclusive: false)
 
         uuid = user.uuid
         assert_receive {:email_proven, %{uuid: ^uuid}, %{method: "email_change"}}
@@ -348,7 +364,8 @@ defmodule PhoenixKit.Integration.Users.EmailProofTest do
 
       assert {:ok, signed_in} = OAuth.handle_oauth_callback(auth)
       assert DateTime.after?(proof(user).at, old_at)
-      assert Auth.email_proven?(signed_in)
+      assert Auth.email_proven?(signed_in, exclusive: false)
+      refute Auth.email_proven?(signed_in)
     end
 
     test "records nothing through a stored link whose address is not the account's" do
@@ -442,7 +459,7 @@ defmodule PhoenixKit.Integration.Users.EmailProofTest do
       for user <- [added, guest, fixture], do: assert(proof(user) == nil)
     end
 
-    test "a password reset records nothing" do
+    test "a password reset that did not come through a mailed link records nothing" do
       user = confirmed_user()
 
       {:ok, _} =
@@ -471,10 +488,8 @@ defmodule PhoenixKit.Integration.Users.EmailProofTest do
       assert reload(other).email_proof == nil
     end
 
-    test "an operator rewriting the email leaves the proof naming the old address" do
-      user = confirmed_user()
-      {:ok, user} = Auth.confirm_user_from_external_proof(user)
-      old_email = user.email
+    test "an operator rewriting the email drops the proof" do
+      user = proven_user()
       assert Auth.email_proven?(user)
 
       new_email = unique_email()
@@ -482,8 +497,7 @@ defmodule PhoenixKit.Integration.Users.EmailProofTest do
 
       assert rewritten.email == new_email
       assert rewritten.confirmed_at
-      assert %{email: ^old_email} = proof(user)
-      refute Auth.email_proven?(reload(user))
+      assert proof(user) == nil
       refute Auth.email_proven?(reload(user), methods: Auth.email_proof_methods())
     end
 

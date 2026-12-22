@@ -68,6 +68,12 @@ has to configure (the canonical host resolver), how to build the links
 page's block, with passkey working on any LiveView, and a method added later
 (by core or a module) appears with no change on your page.
 
+#### [Proof of the Email Address](email-proof.md)
+
+Whether the holder of an account proved its current address, and whether anyone
+else can still sign in: `Auth.email_proven?/2`, for modules that hand something
+over on the strength of an address.
+
 #### [Customizing Emails with Template Files](email-templates.md)
 
 **Override the copy of PhoenixKit's emails, and the HTML layout every email is

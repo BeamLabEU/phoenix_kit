@@ -3,17 +3,19 @@
 ### Added
 
 - **Record how an account's email address was proven.** `PhoenixKit.Users.Auth.email_proven?/2`
-  says whether the holder proved the account's current address, and `email_proof/1` returns
-  `%{email, method, at}`. `confirmed_at` does not say this: an administrator sets it, and it stays
-  when an operator changes the email. A proof is written by magic-link sign-in and registration,
+  says whether the holder proved the account's current address and nobody else had a way into the
+  account, and `email_proof/1` returns `%{email, method, at, exclusive}`. `confirmed_at` does not
+  say this: an administrator sets it. A proof is written by magic-link sign-in and registration,
   by OAuth when the provider asserts it verified the address (not Facebook), by the email change
-  link, by `confirm_user_from_external_proof/2` (which takes `method:`, and on a confirmed account
-  now records a fresh proof) and by the confirmation link (`"email_link"`, which `email_proven?/2`
-  accepts only when listed in `methods:`). Existing accounts have no proof until their holder next
-  proves the address; there is no backfill. New column `phoenix_kit_users.email_proof`
-  (migration V242). Every new proof is broadcast on the admin users topic as
-  `{:email_proven, user, %{method, at}}`; a host or module LiveView subscribed to that topic needs
-  a catch-all `handle_info/2`.
+  link, by the mailed password reset, by `confirm_user_from_external_proof/2` and by the
+  confirmation link (`"email_link"`, accepted only when listed in `methods:`). It is dropped when
+  the address changes or the account is unconfirmed. Existing accounts have none and there is no
+  backfill; a password account confirmed by the emailed link or by an administrator stays
+  unproven until a password reset, or `reset_credentials: true`. New column
+  `phoenix_kit_users.email_proof` (migration V242). Every new proof is broadcast as
+  `{:email_proven, user, %{method, at}}` on the admin users topic and on the account's own; a
+  host or module LiveView subscribed to the users topic needs a catch-all `handle_info/2`.
+  Guide: [Proof of the email address](guides/email-proof.md).
 
 - **Offer the site's sign-in methods on any page.** `PhoenixKit.SignInOptions.for_page/2`
   lists the ways in that are on right now for the log-in or registration page (passkey,
@@ -40,6 +42,15 @@
   even when script names stay the same. See [Deployments](guides/offline-media.md#deployments).
 
 ### Changed
+
+- **Confirming an unconfirmed account by an external proof now ends every way into it.**
+  `confirm_user_from_external_proof/2` (a magic-link or OAuth sign-in of an account that was
+  never confirmed) already replaced the password and ended sessions; it now also removes
+  passkeys and linked provider accounts, and ends personal API keys and OAuth connections
+  whatever `api_pw_change_revokes` says, so someone who registered the address first keeps no
+  way in (a key made on Settings -> API in the account's own name is kept). On an
+  already-confirmed account it takes `method:` and, only when asked, `reset_credentials: true`.
+  An unknown `method:` or option raises.
 
 - **Media offline: the deployment check reads pages with the browser's parser.**
   Before keeping a page, the service worker asks the tab that started the download to

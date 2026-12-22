@@ -1085,6 +1085,19 @@ defmodule PhoenixKit.API.Keys do
     end)
   end
 
+  @doc "Whether any key or OAuth connection can still act as this account."
+  @spec any_live_key?(String.t()) :: boolean()
+  def any_live_key?(owner_uuid) when is_binary(owner_uuid) do
+    now = DateTime.utc_now()
+
+    from(k in Key,
+      where:
+        k.user_uuid == ^owner_uuid and (is_nil(k.revoked_at) or k.revoked_at > ^now) and
+          (is_nil(k.expires_at) or k.expires_at > ^now)
+    )
+    |> repo().exists?()
+  end
+
   defp revoke_live_personal_keys(owner_uuid, actor_uuid) do
     now = DateTime.utc_now()
 

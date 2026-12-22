@@ -1,16 +1,18 @@
 defmodule PhoenixKit.Users.EmailProof do
   @moduledoc """
   The record that the holder of an account proved its email address:
-  `users.email_proof`, `%{"email" => …, "method" => …, "at" => …}`.
+  `users.email_proof`,
+  `%{"email" => …, "method" => …, "at" => …, "exclusive" => …}`.
 
   `confirmed_at` does not say this. An administrator sets it
-  (`Auth.admin_confirm_user/1`, the confirmation toggle), and it stays when an
-  operator rewrites the address. The proof names the address it was made for, so
-  after such a rewrite it no longer matches the account.
+  (`Auth.admin_confirm_user/1`, the confirmation toggle). The proof names the
+  address it was made for and is cleared when the account's address changes or
+  the account is unconfirmed.
 
   Read it through `PhoenixKit.Users.Auth.email_proof/1` and
   `PhoenixKit.Users.Auth.email_proven?/2`. It is written by core's sign-in and
-  confirmation paths only; no public changeset casts the column.
+  confirmation paths only; no public changeset casts the column. The guide for
+  host applications and modules is `guides/email-proof.md`.
 
   ## Methods
 
@@ -21,18 +23,40 @@ defmodule PhoenixKit.Users.EmailProof do
   | `"oauth"` | an OAuth sign-in whose provider asserts it verified the account's address |
   | `"external_proof"` | `Auth.confirm_user_from_external_proof/2` with no `:method` |
   | `"email_change"` | the link that changes the account's email, for the new address |
+  | `"password_reset"` | the mailed password reset |
   | `"email_link"` | the confirmation link (`Auth.confirm_user/1`) |
 
-  `"email_link"` is **not** accepted unless a caller asks for it. The link
-  confirms an account a stranger may have registered with someone else's address
-  and a password of their own, and it leaves that password in place.
+  `"email_link"` is **not** accepted unless a caller asks for it.
 
-  ## What a proof does not say
+  ## `exclusive`
 
-  It says that the holder of the address acted at that time, not that nobody else
-  can sign in to the account. A later magic-link sign-in of an account confirmed
-  by `"email_link"` records a `"magic_link"` proof and keeps the password set at
-  registration.
+  A proof says that the holder of the address acted. It does not say that nobody
+  else can sign in: an account may have been registered by a stranger with
+  someone else's address and a password of their own, and confirmed later by the
+  emailed link or by an administrator. `"exclusive"` answers that second
+  question. It is true only when nobody but the holder had a way in once the act
+  was done:
+
+    * an unconfirmed account confirmed by an external proof (magic link, OAuth):
+      every way in is ended first. A key made on Settings -> API in the account's
+      own name is kept, and while one is live the mark is not set;
+    * `Auth.confirm_user_from_external_proof(user, reset_credentials: true)` on a
+      confirmed account: the same;
+    * a magic-link registration and a new OAuth account: the holder made them;
+    * a mailed password reset that leaves no passkey, linked provider account,
+      API key or connection behind.
+
+  Every other proof inherits it from the proof the account already has, and only
+  when that one is exclusive: a later sign-in from an exclusive proof of the same
+  address, an email change from an exclusive proof of the address being left.
+
+  `email_proven?/2` requires it unless told `exclusive: false`.
+
+  ## A new way to sign in
+
+  Whatever can sign a person in must be ended by the rotation and counted by the
+  reset (`PhoenixKit.Users.Auth`, `close_other_ways_in/2` and
+  `no_other_way_in?/2`), or an exclusive proof stops being true.
   """
 
   import Ecto.Query, warn: false
@@ -44,22 +68,26 @@ defmodule PhoenixKit.Users.EmailProof do
   alias PhoenixKit.Users.Auth.User
   alias PhoenixKit.Utils.Date, as: UtilsDate
 
-  @methods ~w(magic_link magic_link_registration oauth external_proof email_change email_link)
+  @methods ~w(magic_link magic_link_registration oauth external_proof email_change
+              password_reset email_link)
   @default_methods @methods -- ["email_link"]
 
-  @type t :: %{email: String.t(), method: String.t(), at: DateTime.t()}
+  @type t :: %{email: String.t(), method: String.t(), at: DateTime.t(), exclusive: boolean()}
 
   @doc "The methods core writes."
   @spec methods() :: [String.t()]
   def methods, do: @methods
 
-  @doc "The stored proof of `user`, or `nil`. It may name an address the account no longer has."
+  @doc "The stored proof of `user`, or `nil`."
   @spec get(User.t()) :: t() | nil
-  def get(%User{email_proof: %{"email" => email, "method" => method, "at" => at}})
+  def get(%User{email_proof: %{"email" => email, "method" => method, "at" => at} = stored})
       when is_binary(email) and is_binary(method) and is_binary(at) do
     case DateTime.from_iso8601(at) do
-      {:ok, at, _offset} -> %{email: email, method: method, at: at}
-      {:error, _reason} -> nil
+      {:ok, at, _offset} ->
+        %{email: email, method: method, at: at, exclusive: stored["exclusive"] == true}
+
+      {:error, _reason} ->
+        nil
     end
   end
 
@@ -68,66 +96,113 @@ defmodule PhoenixKit.Users.EmailProof do
   @doc "See `PhoenixKit.Users.Auth.email_proven?/2`."
   @spec proven?(User.t(), keyword()) :: boolean()
   def proven?(%User{} = user, opts \\ []) do
+    # A misspelled option would otherwise widen what is accepted.
+    opts = Keyword.validate!(opts, [:methods, :after, :before, :exclusive])
     methods = Keyword.get(opts, :methods, @default_methods)
     after_time = Keyword.get(opts, :after)
     before_time = Keyword.get(opts, :before)
+    exclusive_required? = Keyword.get(opts, :exclusive, true) != false
 
-    case get(user) do
+    case current(user) do
       nil ->
         false
 
       proof ->
-        same_address?(proof.email, user.email) and proof.method in methods and
+        not is_nil(user.confirmed_at) and proof.method in methods and
+          (proof.exclusive or not exclusive_required?) and
           (is_nil(after_time) or DateTime.compare(proof.at, after_time) == :gt) and
           (is_nil(before_time) or DateTime.compare(proof.at, before_time) == :lt)
     end
   end
 
   @doc false
+  # Whether the account already has a proof of its current address that the default
+  # methods accept, confirmed or not and exclusive or not.
+  def trusted?(%User{} = user) do
+    case current(user) do
+      %{method: method} -> method in @default_methods
+      nil -> false
+    end
+  end
+
+  @doc false
+  # What a later proof keeps: exclusivity, only from an exclusive proof of the address the
+  # account has now. Pass the row as the database has it.
+  def inherited_exclusive?(%User{} = user), do: match?(%{exclusive: true}, current(user))
+
+  @doc false
   # The stored value of a proof of `email` made now.
-  def new(email, method) when is_binary(email) and is_binary(method) do
+  def new(email, method, exclusive?)
+      when is_binary(email) and is_binary(method) and is_boolean(exclusive?) do
     %{
       "email" => String.downcase(email),
       "method" => method,
+      "exclusive" => exclusive?,
       "at" => DateTime.to_iso8601(UtilsDate.utc_now())
     }
   end
 
   @doc false
-  # Adds a proof to the changeset that confirms the account; `nil` adds nothing.
+  # Adds a proof to the changeset of the act that made it; `nil` adds nothing. Forced: the
+  # struct the changeset is built on may not show what the row holds.
   def put(changeset, nil), do: changeset
-  def put(changeset, proof), do: Ecto.Changeset.put_change(changeset, :email_proof, proof)
+  def put(changeset, proof), do: Ecto.Changeset.force_change(changeset, :email_proof, proof)
+
+  @doc false
+  # Whether `user` still has the address `proven` was proven for (case aside).
+  def same_address?(proven, %User{email: email}),
+    do: String.downcase(to_string(proven)) == String.downcase(to_string(email))
+
+  defp current(%User{} = user) do
+    case get(user) do
+      %{email: email} = proof -> if same_address?(email, user), do: proof
+      nil -> nil
+    end
+  end
 
   @doc false
   # A fresh proof for an account that needs no other change. It is written only while the
   # row still has the proven address (so a stale struct cannot replace a newer address's
-  # proof) and is confirmed, and never for an account that does not sign in. Never fails
-  # the sign-in it is part of: an error is logged and the account keeps the proof it had.
+  # proof) and is confirmed, and never for an account that does not sign in. Exclusivity is
+  # read from the row, locked, not from the caller's struct. Never fails the sign-in it is
+  # part of: an error is logged and the account keeps the proof it had.
   def record(%User{} = user, method) when is_binary(method) do
-    proof = new(user.email, method)
-
-    query =
-      from(u in User,
-        where: u.uuid == ^user.uuid and u.email == ^user.email,
-        where: not is_nil(u.confirmed_at),
-        where: u.api_only == false and u.managed_by_members == false,
-        update: [set: [email_proof: ^proof]]
-      )
-
-    case Repo.update_all(query, []) do
-      {1, _} ->
+    case Repo.transaction(fn -> write(user, method) end) do
+      {:ok, {row, proof}} ->
         user = %{user | email_proof: proof}
+        log_first_proof(row, method)
         announce(user)
         user
 
-      {0, _} ->
+      {:ok, nil} ->
         user
+
+      {:error, _reason} ->
+        record_failed(user, :rollback)
     end
   rescue
     error -> record_failed(user, error.__struct__)
   catch
     :exit, _reason -> record_failed(user, :exit)
   end
+
+  defp write(user, method) do
+    row = Repo.one(from(u in User, where: u.uuid == ^user.uuid, lock: "FOR NO KEY UPDATE"))
+
+    if recordable?(row) and same_address?(user.email, row) do
+      proof = new(row.email, method, inherited_exclusive?(row))
+
+      Repo.update_all(from(u in User, where: u.uuid == ^row.uuid),
+        set: [email_proof: proof]
+      )
+
+      {row, proof}
+    end
+  end
+
+  defp recordable?(%User{confirmed_at: nil}), do: false
+  defp recordable?(%User{api_only: false, managed_by_members: false}), do: true
+  defp recordable?(_), do: false
 
   defp record_failed(user, kind) do
     Logger.warning(
@@ -138,15 +213,30 @@ defmodule PhoenixKit.Users.EmailProof do
   end
 
   @doc false
-  # `{:email_proven, user, %{method: …, at: …}}` on the users topic.
+  # The first trusted proof an already-confirmed account gets is an entry in the activity
+  # feed. `before` is the account as it was. No address: the entry outlives it.
+  def log_first_proof(%User{} = before, method) do
+    if method in @default_methods and not trusted?(before) do
+      PhoenixKit.Activity.log(%{
+        action: "user.email_proven",
+        module: "users",
+        mode: "auto",
+        actor_uuid: before.uuid,
+        resource_type: "user",
+        resource_uuid: before.uuid,
+        metadata: %{"method" => method, "actor_role" => "user"}
+      })
+    end
+
+    :ok
+  end
+
+  @doc false
+  # `{:email_proven, user, %{method: …, at: …}}` on the users topic and the user's own.
   def announce(%User{} = user) do
     case get(user) do
       nil -> :ok
       proof -> Events.broadcast_email_proven(user, Map.take(proof, [:method, :at]))
     end
   end
-
-  # `to_string/1`: a bare struct with no email matches nothing.
-  defp same_address?(proven, current),
-    do: String.downcase(proven) == String.downcase(to_string(current))
 end

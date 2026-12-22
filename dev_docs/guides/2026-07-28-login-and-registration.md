@@ -355,59 +355,28 @@ can never diverge.
 
 ## Proof of the email address
 
-`confirmed_at` does not say that the account's holder proved the address: an
-administrator sets it (`admin_confirm_user/1`, the confirmation toggle) and it
-stays when an operator rewrites the email. A module that hands something over on
-the strength of an address (attaching earlier guest orders, say) asks for the
-proof instead:
+`users.email_proof` (V242) records that the holder of an account proved its
+address; `confirmed_at` does not say that. `Auth.email_proven?/2` reads it. The
+host-facing reference (methods, `exclusive`, events) is
+[`guides/email-proof.md`](../../guides/email-proof.md); code:
+`PhoenixKit.Users.EmailProof`.
 
-```elixir
-Auth.email_proven?(user)                                   # the current address
-Auth.email_proven?(user, methods: ["magic_link", "oauth"]) # only these
-Auth.email_proven?(user, after: cutoff)                    # and only since then
-Auth.email_proof(user)  # %{email: …, method: …, at: …} | nil
-```
+Rules for a change to sign-in or confirmation:
 
-A module that must run on an older core asks
-`function_exported?(PhoenixKit.Users.Auth, :email_proven?, 2)` (after
-`Code.ensure_loaded?/1`) and treats "no function" as "not proven".
-
-The proof is `users.email_proof` (V242), one per account, the latest wins. It
-names the address it was made for, so an operator rewriting the email leaves a
-proof that no longer matches. Code: `PhoenixKit.Users.EmailProof`.
-
-| Writer | Method |
-|---|---|
-| magic-link sign-in, first or later | `"magic_link"` |
-| completing a magic-link registration | `"magic_link_registration"` |
-| OAuth callback, see below | `"oauth"` |
-| `confirm_user_from_external_proof/2`, no `:method` | `"external_proof"` |
-| the email change link (`update_user_email/2`), for the new address | `"email_change"` |
-| the confirmation link (`confirm_user/1`) | `"email_link"` |
-
-- **`"email_link"` is not accepted by default.** The link confirms an account a
-  stranger may have pre-registered with a password, and keeps that password. A
-  caller that trusts it lists it in `:methods`.
-- ⚠️ **A proof is about the address, not about who else can sign in.** A
-  pre-registered account confirmed by `"email_link"` keeps its password, and the
-  holder's later magic-link sign-in records a `"magic_link"` proof on it.
-- **OAuth records a proof only when the provider asserts that it verified the
-  account's current address.** A sign-in through a stored link with another
-  address, one let in by `oauth_require_verified_email` turned off, and Facebook
-  (its `verified` describes the account, not the address) record nothing.
-- **Never a proof:** `admin_confirm_user/1`, `toggle_user_confirmation/2`,
-  `Roles.grant_owner/1`, profile edits, a password reset, imports, fixtures.
-  ⚠️ A new path that confirms an account writes a proof only when the holder
+- ⚠️ A new path that confirms an account writes a proof only when the holder
   themselves just showed control of the inbox.
-- **Existing accounts have none** until their holder next proves the address.
-  There is no backfill: neither `confirmed_at` nor the activity feed names the
-  address that was proven.
-- **Event:** `{:email_proven, user, %{method: …, at: …}}` on the admin users
-  topic (`Events.subscribe_to_users/0`), beside `{:user_confirmed, user}`, on
-  every new proof. A subscriber reads the user again and asks `email_proven?/2`
-  before it acts.
+- ⚠️ `"exclusive"` is true only when nobody but the holder had a way in once the
+  act was done. **A new kind of sign-in credential must be ended by
+  `close_other_ways_in/2` and counted by `no_other_way_in?/2`** (both in
+  `Auth`), or the mark stops being true.
+- ⚠️ An act that ends no password or session (an email change, a later sign-in,
+  the confirmation link) never originates the mark; it inherits it from the row,
+  read under a lock.
+- A new write of `users.email` goes through a changeset that drops the proof
+  (`clear_email_proof_on_new_address/1` in `User`).
 
-Tests: `test/integration/users/email_proof_test.exs`.
+Tests: `test/integration/users/email_proof_test.exs` (writers) and
+`email_proof_exclusive_test.exs` (every way in against every act).
 
 ## Passkeys
 
