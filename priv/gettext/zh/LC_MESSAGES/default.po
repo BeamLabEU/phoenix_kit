@@ -31601,3 +31601,18 @@ msgstr "可离线使用。下载于 %{when}。"
 #, elixir-autogen, elixir-format
 msgid "The page has changed. Reload it and try the download again."
 msgstr "页面已更改。请刷新页面后重新尝试下载。"
+
+#: lib/phoenix_kit_web/live/settings/console.ex:305
+#, elixir-autogen, elixir-format
+msgid "No PhoenixKit Console answers at %{address} (yet). Check the address, or try again later."
+msgstr "%{address} 上（暂时）没有 PhoenixKit 控制台响应。请检查地址，或稍后再试。"
+
+#: lib/phoenix_kit_web/live/settings/console.ex:310
+#, elixir-autogen, elixir-format
+msgid "The console at %{address} is switched off right now. Try again later."
+msgstr "%{address} 上的控制台目前已关闭。请稍后再试。"
+
+#: lib/phoenix_kit_web/live/settings/console.ex:316
+#, elixir-autogen, elixir-format
+msgid "The console at %{address} speaks a newer protocol than this site. Update PhoenixKit, then connect again."
+msgstr "%{address} 上的控制台使用的协议比本站点更新。请更新 PhoenixKit，然后重新连接。"

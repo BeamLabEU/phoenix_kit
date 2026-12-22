@@ -31600,3 +31600,18 @@ msgstr "Valmis ühenduseta kasutamiseks. Alla laaditud %{when}."
 #, elixir-autogen, elixir-format
 msgid "The page has changed. Reload it and try the download again."
 msgstr "Leht on muutunud. Laadi leht uuesti ja proovi uuesti alla laadida."
+
+#: lib/phoenix_kit_web/live/settings/console.ex:305
+#, elixir-autogen, elixir-format
+msgid "No PhoenixKit Console answers at %{address} (yet). Check the address, or try again later."
+msgstr "Aadressil %{address} ei vasta (veel) ükski PhoenixKiti konsool. Kontrolli aadressi või proovi hiljem uuesti."
+
+#: lib/phoenix_kit_web/live/settings/console.ex:310
+#, elixir-autogen, elixir-format
+msgid "The console at %{address} is switched off right now. Try again later."
+msgstr "Konsool aadressil %{address} on praegu välja lülitatud. Proovi hiljem uuesti."
+
+#: lib/phoenix_kit_web/live/settings/console.ex:316
+#, elixir-autogen, elixir-format
+msgid "The console at %{address} speaks a newer protocol than this site. Update PhoenixKit, then connect again."
+msgstr "Konsool aadressil %{address} kasutab uuemat protokolli kui see sait. Uuenda PhoenixKit ja ühenda siis uuesti."

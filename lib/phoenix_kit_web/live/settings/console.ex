@@ -100,6 +100,12 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
          |> assign(:console_url, url)
          |> put_flash(:error, gettext("Enter the console's address, starting with https://."))}
 
+      {:error, reason} when reason in [:no_console, :console_off, :protocol_mismatch] ->
+        {:noreply,
+         socket
+         |> assign(:console_url, url)
+         |> put_flash(:error, probe_error_text(reason, url))}
+
       {:error, :already_linked} ->
         {:noreply,
          put_flash(
@@ -285,6 +291,33 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
   end
 
   defp humanize(key), do: key |> String.replace("_", " ") |> String.capitalize()
+
+  defp probe_error_text(reason, url) do
+    address =
+      case ConsoleAgent.normalize_console_url(url) do
+        {:ok, origin} -> origin |> String.replace_prefix("https://", "")
+        _ -> url
+      end
+
+    case reason do
+      :no_console ->
+        gettext(
+          "No PhoenixKit Console answers at %{address} (yet). Check the address, or try again later.",
+          address: address
+        )
+
+      :console_off ->
+        gettext("The console at %{address} is switched off right now. Try again later.",
+          address: address
+        )
+
+      :protocol_mismatch ->
+        gettext(
+          "The console at %{address} speaks a newer protocol than this site. Update PhoenixKit, then connect again.",
+          address: address
+        )
+    end
+  end
 
   defp error_text(:unknown_state),
     do: gettext("This linking request is unknown or already used. Start again.")

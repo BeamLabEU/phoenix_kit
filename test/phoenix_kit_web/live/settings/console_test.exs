@@ -11,32 +11,39 @@ defmodule PhoenixKitWeb.Live.Settings.ConsoleTest do
   setup %{conn: conn} do
     {console_pub, _} = Crypto.generate_key_pair()
 
-    plug = fn conn ->
-      {:ok, body, conn} = Plug.Conn.read_body(conn)
-      decoded = Jason.decode!(body)
+    plug = fn
+      # The probe before linking asks whether a console answers.
+      %Plug.Conn{method: "GET"} = conn ->
+        conn
+        |> Plug.Conn.put_resp_content_type("application/json")
+        |> Plug.Conn.send_resp(200, ~s({"console":"phoenix_kit_console","protocols":[1]}))
 
-      reply =
-        case Plug.Conn.get_req_header(conn, "x-pkc-type") do
-          ["link_exchange"] ->
-            %{
-              "status" => "ok",
-              "site_id" => "s1",
-              "link_id" => "l1",
-              "console_public_key" => Crypto.encode(console_pub),
-              "console_name" => "Test Console",
-              "org_name" => "Acme"
-            }
+      conn ->
+        {:ok, body, conn} = Plug.Conn.read_body(conn)
+        decoded = Jason.decode!(body)
 
-          ["check_in"] ->
-            %{"status" => "ok", "ack" => Crypto.hash(decoded["next"]), "next_delay" => 60}
+        reply =
+          case Plug.Conn.get_req_header(conn, "x-pkc-type") do
+            ["link_exchange"] ->
+              %{
+                "status" => "ok",
+                "site_id" => "s1",
+                "link_id" => "l1",
+                "console_public_key" => Crypto.encode(console_pub),
+                "console_name" => "Test Console",
+                "org_name" => "Acme"
+              }
 
-          _ ->
-            %{"status" => "ok"}
-        end
+            ["check_in"] ->
+              %{"status" => "ok", "ack" => Crypto.hash(decoded["next"]), "next_delay" => 60}
 
-      conn
-      |> Plug.Conn.put_resp_content_type("application/json")
-      |> Plug.Conn.send_resp(200, Jason.encode!(reply))
+            _ ->
+              %{"status" => "ok"}
+          end
+
+        conn
+        |> Plug.Conn.put_resp_content_type("application/json")
+        |> Plug.Conn.send_resp(200, Jason.encode!(reply))
     end
 
     Application.put_env(:phoenix_kit, :console_agent_req_options, plug: plug)

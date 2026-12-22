@@ -126,15 +126,22 @@ defmodule PhoenixKit.ConsoleAgent do
   @doc """
   Starts linking to `console_url` for the admin `user`.
 
-  Replaces any earlier unfinished enrolment, creates the link with a new key pair, and
+  First asks the address whether a PhoenixKit Console answers there (`probe_console/2`), so
+  an admin isn't sent to a page that doesn't exist; nothing is written when none does. Then
+  replaces any earlier unfinished enrolment, creates the link with a new key pair, and
   returns `{:ok, link, url}`: the console page to send the admin to.
+
+  Errors besides the address checks: `{:error, :no_console}`, `{:error, :console_off}`
+  (the console module is switched off there) and `{:error, :protocol_mismatch}` (a console
+  that speaks no protocol this site knows). Option `probe: false` skips the question.
   """
   @spec start_linking(String.t(), %{uuid: String.t()}, keyword()) ::
           {:ok, Link.t(), String.t()} | {:error, term()}
   def start_linking(console_url, %{uuid: user_uuid}, opts \\ []) do
     # One console at a time: a linked site forgets its link before connecting elsewhere.
     with :ok <- no_other_link(),
-         {:ok, console} <- normalize_console_url(console_url) do
+         {:ok, console} <- normalize_console_url(console_url),
+         :ok <- maybe_probe(console, opts) do
       {public, private} = Crypto.generate_key_pair()
       state = Crypto.random_token()
       now = now()
@@ -169,6 +176,52 @@ defmodule PhoenixKit.ConsoleAgent do
 
         {:ok, link, console <> "/console/link?" <> URI.encode_query(params)}
       end
+    end
+  end
+
+  defp maybe_probe(console, opts) do
+    if Keyword.get(opts, :probe, true), do: probe_console(console, opts), else: :ok
+  end
+
+  @doc """
+  Whether a PhoenixKit Console answers at `console` (an origin from
+  `normalize_console_url/1`) and speaks this site's protocol.
+
+  Asks `GET <console>/console/api/v1/hello`, which answers
+  `{"console": "phoenix_kit_console", "protocols": [1, …]}`. A console from before that
+  address existed (its 404) is recognised by its linking entry point, `GET /console/link`,
+  which redirects into its admin area; such a console speaks protocol 1.
+
+  Returns `:ok`, `{:error, :no_console}`, `{:error, :console_off}` or
+  `{:error, :protocol_mismatch}`. Never raises.
+  """
+  @spec probe_console(String.t(), keyword()) ::
+          :ok | {:error, :no_console | :console_off | :protocol_mismatch}
+  def probe_console(console, opts \\ []) do
+    client_opts = Keyword.take(opts, [:req_options])
+
+    case Client.get(console, "/console/api/v1/hello", client_opts) do
+      {:ok, 200, %{"console" => "phoenix_kit_console", "protocols" => protocols}}
+      when is_list(protocols) ->
+        if @protocol_version in protocols, do: :ok, else: {:error, :protocol_mismatch}
+
+      {:ok, 503, %{"reason" => "console_disabled"}} ->
+        {:error, :console_off}
+
+      {:ok, 404, _} ->
+        legacy_console(console, client_opts)
+
+      _ ->
+        {:error, :no_console}
+    end
+  end
+
+  # A console older than the hello address: its `/console/link` redirects to its admin.
+  defp legacy_console(console, client_opts) do
+    case Client.get(console, "/console/link", client_opts) do
+      {:ok, status, _} when status in [301, 302, 303, 307, 308] -> :ok
+      {:ok, 503, _} -> {:error, :console_off}
+      _ -> {:error, :no_console}
     end
   end
 

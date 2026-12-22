@@ -31697,3 +31697,18 @@ msgstr "Готово к офлайну. Загружено %{when}."
 #, elixir-autogen, elixir-format
 msgid "The page has changed. Reload it and try the download again."
 msgstr "Страница изменилась. Обновите её и повторите скачивание."
+
+#: lib/phoenix_kit_web/live/settings/console.ex:305
+#, elixir-autogen, elixir-format
+msgid "No PhoenixKit Console answers at %{address} (yet). Check the address, or try again later."
+msgstr "По адресу %{address} (пока) не отвечает ни одна консоль PhoenixKit. Проверьте адрес или повторите попытку позже."
+
+#: lib/phoenix_kit_web/live/settings/console.ex:310
+#, elixir-autogen, elixir-format
+msgid "The console at %{address} is switched off right now. Try again later."
+msgstr "Консоль по адресу %{address} сейчас выключена. Повторите попытку позже."
+
+#: lib/phoenix_kit_web/live/settings/console.ex:316
+#, elixir-autogen, elixir-format
+msgid "The console at %{address} speaks a newer protocol than this site. Update PhoenixKit, then connect again."
+msgstr "Консоль по адресу %{address} использует более новый протокол, чем этот сайт. Обновите PhoenixKit и подключитесь снова."

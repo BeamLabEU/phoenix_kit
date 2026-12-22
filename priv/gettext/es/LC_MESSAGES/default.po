@@ -31599,3 +31599,18 @@ msgstr "Listo sin conexión. Descargado el %{when}."
 #, elixir-autogen, elixir-format
 msgid "The page has changed. Reload it and try the download again."
 msgstr "La página ha cambiado. Vuelve a cargarla e intenta la descarga de nuevo."
+
+#: lib/phoenix_kit_web/live/settings/console.ex:305
+#, elixir-autogen, elixir-format
+msgid "No PhoenixKit Console answers at %{address} (yet). Check the address, or try again later."
+msgstr "No responde (todavía) ninguna consola de PhoenixKit en %{address}. Comprueba la dirección o inténtalo más tarde."
+
+#: lib/phoenix_kit_web/live/settings/console.ex:310
+#, elixir-autogen, elixir-format
+msgid "The console at %{address} is switched off right now. Try again later."
+msgstr "La consola de %{address} está desactivada en este momento. Inténtalo más tarde."
+
+#: lib/phoenix_kit_web/live/settings/console.ex:316
+#, elixir-autogen, elixir-format
+msgid "The console at %{address} speaks a newer protocol than this site. Update PhoenixKit, then connect again."
+msgstr "La consola de %{address} usa un protocolo más reciente que este sitio. Actualiza PhoenixKit y vuelve a conectar."
