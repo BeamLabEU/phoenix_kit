@@ -36,8 +36,8 @@ defmodule PhoenixKit.Modules.Sitemap.SchedulerWorker do
   require Logger
 
   alias PhoenixKit.Modules.Sitemap
-  alias PhoenixKit.Modules.Sitemap.FileStorage
   alias PhoenixKit.Modules.Sitemap.Generator
+  alias PhoenixKit.Modules.Sitemap.Store
   alias PhoenixKit.PubSub.Manager, as: PubSubManager
   alias PhoenixKit.Settings
   alias PhoenixKit.Utils.Date, as: UtilsDate
@@ -101,12 +101,12 @@ defmodule PhoenixKit.Modules.Sitemap.SchedulerWorker do
       case args["source"] do
         nil ->
           # Full regeneration
-          regenerate_sitemap(base_url)
+          regenerate_sitemap(base_url, args)
 
         source_name ->
           # Per-module regeneration: regenerate one source, rebuild index
           Logger.info("SitemapSchedulerWorker: Regenerating module '#{source_name}'")
-          regenerate_sitemap(base_url)
+          regenerate_sitemap(base_url, args)
       end
 
     case result do
@@ -120,8 +120,10 @@ defmodule PhoenixKit.Modules.Sitemap.SchedulerWorker do
     end
   end
 
+  # Builds no longer block requests, and a site with millions of URLs takes a
+  # while: a generous limit.
   @impl Oban.Worker
-  def timeout(_job), do: :timer.minutes(10)
+  def timeout(_job), do: :timer.minutes(60)
 
   @doc """
   Schedules the next sitemap regeneration.
@@ -171,13 +173,34 @@ defmodule PhoenixKit.Modules.Sitemap.SchedulerWorker do
   Triggers immediate sitemap regeneration.
 
   This creates a job that runs immediately, bypassing the schedule.
+
+  The job is unique while it waits: a burst of settings changes queues one
+  build. A build that is already running does not count, so a change made
+  during it still gets a build after it.
+
+  ## Options
+
+  - `:allow_empty` - publish the build even if it finds no URL while the
+    published sitemap has some (the admin page's "Regenerate" passes it)
+  - `:boot` - a server found nothing published: unique also against a build
+    that is already running, so servers starting together queue one build
   """
-  @spec regenerate_now() :: {:ok, Oban.Job.t()} | {:error, term()}
-  def regenerate_now do
+  @spec regenerate_now(keyword()) :: {:ok, Oban.Job.t()} | {:error, term()}
+  def regenerate_now(opts \\ []) do
     Logger.info("SitemapSchedulerWorker: Manual regeneration triggered")
 
-    %{scheduled: false, manual: true}
-    |> new()
+    states =
+      if Keyword.get(opts, :boot, false),
+        do: [:available, :scheduled, :executing, :retryable],
+        else: [:available, :scheduled, :retryable]
+
+    args =
+      if Keyword.get(opts, :allow_empty, false),
+        do: %{scheduled: false, manual: true, allow_empty: true},
+        else: %{scheduled: false, manual: true}
+
+    args
+    |> new(unique: [period: :infinity, fields: [:worker, :args], states: states])
     |> insert_job()
   end
 
@@ -288,15 +311,15 @@ defmodule PhoenixKit.Modules.Sitemap.SchedulerWorker do
   end
 
   @doc """
-  Ensures sitemap file exists on application startup.
+  Queues a build when no sitemap is published yet.
 
-  With file-only architecture, this is optional - sitemap will be generated
-  on first request if file doesn't exist. Use this for explicit pre-warming.
+  Optional: each server's `PhoenixKit.Modules.Sitemap.LocalStore` already does
+  this on boot. Use it for explicit pre-warming.
 
   ## Returns
 
-  - `{:ok, job}` - Regeneration job scheduled (file doesn't exist)
-  - `:file_exists` - Sitemap file already exists
+  - `{:ok, job}` - Regeneration job queued (nothing published)
+  - `:file_exists` - A sitemap is already published
   - `:disabled` - Sitemap module is disabled
 
   ## Examples
@@ -312,12 +335,12 @@ defmodule PhoenixKit.Modules.Sitemap.SchedulerWorker do
         Logger.debug("SitemapSchedulerWorker: Sitemap disabled, skipping warm-up")
         :disabled
 
-      FileStorage.exists?() ->
-        Logger.debug("SitemapSchedulerWorker: Sitemap file already exists")
+      Store.published_generation() != nil ->
+        Logger.debug("SitemapSchedulerWorker: A sitemap is already published")
         :file_exists
 
       true ->
-        Logger.info("SitemapSchedulerWorker: No sitemap file, triggering generation")
+        Logger.info("SitemapSchedulerWorker: No sitemap published, triggering generation")
         regenerate_now()
     end
   end
@@ -358,8 +381,13 @@ defmodule PhoenixKit.Modules.Sitemap.SchedulerWorker do
 
   # Private functions
 
-  defp regenerate_sitemap(base_url) do
-    opts = [base_url: base_url, xsl_style: "table", xsl_enabled: true]
+  defp regenerate_sitemap(base_url, args) do
+    opts = [
+      base_url: base_url,
+      xsl_style: "table",
+      xsl_enabled: true,
+      allow_empty: args["allow_empty"] == true
+    ]
 
     case Generator.generate_all(opts) do
       {:ok, %{total_urls: url_count, modules: modules}} ->
@@ -376,16 +404,19 @@ defmodule PhoenixKit.Modules.Sitemap.SchedulerWorker do
         :ok
 
       {:error, reason} ->
+        # The previous sitemap stays published; the admin page says why.
+        broadcast(:sitemap_build_failed, %{reason: reason, timestamp: UtilsDate.utc_now()})
         {:error, reason}
     end
   end
 
   # Broadcast sitemap generation completion for real-time UI updates
   defp broadcast_sitemap_generated(url_count) do
-    PubSubManager.broadcast(
-      "sitemap:updates",
-      {:sitemap_generated, %{url_count: url_count, timestamp: UtilsDate.utc_now()}}
-    )
+    broadcast(:sitemap_generated, %{url_count: url_count, timestamp: UtilsDate.utc_now()})
+  end
+
+  defp broadcast(event, payload) do
+    PubSubManager.broadcast("sitemap:updates", {event, payload})
   rescue
     # PubSub may not be available in all environments
     _ -> :ok

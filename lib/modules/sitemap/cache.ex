@@ -1,9 +1,11 @@
 defmodule PhoenixKit.Modules.Sitemap.Cache do
   @moduledoc """
-  Caching layer for sitemap generation.
+  In-memory cache used while generating sitemaps (an ETS table).
 
-  Manages ETS cache for entries, per-module XML, and index XML.
-  When invalidated, clears ETS cache and deletes sitemap files.
+  It is not where the sitemap is served from: the published generation lives in
+  the database (`PhoenixKit.Modules.Sitemap.Store`) and on each server's disk
+  (`PhoenixKit.Modules.Sitemap.LocalStore`). `invalidate/0` clears this table and
+  queues a rebuild.
 
   ## Cache Key Scheme
 
@@ -15,7 +17,7 @@ defmodule PhoenixKit.Modules.Sitemap.Cache do
   """
 
   alias PhoenixKit.Modules.Sitemap
-  alias PhoenixKit.Modules.Sitemap.FileStorage
+  alias PhoenixKit.Modules.Sitemap.SchedulerWorker
 
   @table_name :sitemap_cache
 
@@ -117,29 +119,37 @@ defmodule PhoenixKit.Modules.Sitemap.Cache do
   # ── Full invalidation ──────────────────────────────────────────────
 
   @doc """
-  Clears all cached data and deletes all sitemap files.
+  Clears the in-memory caches and queues a rebuild of the sitemap.
 
-  Should be called when sitemap content changes.
+  Called when sitemap content or settings change. Nothing served is deleted:
+  the published generation keeps being served until the rebuild replaces it
+  (`PhoenixKit.Modules.Sitemap.Store`). The rebuild job is unique, so a burst
+  of changes queues one build.
   """
   @spec invalidate() :: :ok
   def invalidate do
-    # Delete sitemap files (index + all module files)
-    FileStorage.delete()
-    FileStorage.delete_all_modules()
+    clear()
+    queue_rebuild()
+    :ok
+  end
 
-    # Domain mode inherits the delete-on-invalidate freshness guarantee:
-    # every generated per-host set goes too (current AND stale hosts).
-    Enum.each(FileStorage.list_domain_hosts(), &FileStorage.delete_domain_files/1)
-
-    # Clear generation stats
-    Sitemap.clear_generation_stats()
-
-    # Clear all ETS entries
+  @doc "Clears the in-memory caches only."
+  @spec clear() :: :ok
+  def clear do
     if table_exists?() do
       :ets.delete_all_objects(@table_name)
     end
 
     :ok
+  end
+
+  defp queue_rebuild do
+    if Sitemap.enabled?(), do: SchedulerWorker.regenerate_now()
+    :ok
+  rescue
+    _ -> :ok
+  catch
+    :exit, _ -> :ok
   end
 
   @doc """

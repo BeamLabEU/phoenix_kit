@@ -183,7 +183,9 @@ defmodule PhoenixKit.Modules.Sitemap do
   """
   @spec enable_system() :: {:ok, any()} | {:error, any()}
   def enable_system do
-    settings_call(:update_boolean_setting, [@enabled_key, true])
+    result = settings_call(:update_boolean_setting, [@enabled_key, true])
+    PhoenixKit.Modules.Sitemap.LocalStore.broadcast_settings_changed()
+    result
   end
 
   @impl PhoenixKit.Module
@@ -200,6 +202,7 @@ defmodule PhoenixKit.Modules.Sitemap do
     alias PhoenixKit.Modules.Sitemap.SchedulerWorker
 
     result = settings_call(:update_boolean_setting, [@enabled_key, false])
+    PhoenixKit.Modules.Sitemap.LocalStore.broadcast_settings_changed()
 
     case result do
       {:ok, _} = success ->
@@ -278,10 +281,9 @@ defmodule PhoenixKit.Modules.Sitemap do
   absolute `http(s)` URL, which the controller answers with 503 rather than
   publishing a sitemap of relative, placeholder or `localhost` links.
 
-  The endpoint fallback matters because the generated sitemap file lives
-  inside the dependency: upgrading PhoenixKit deletes it, the next request
-  regenerates it, and a site that never set `site_url` used to lose its
-  sitemap to a 503 right after the upgrade. Set `site_url` explicitly anyway
+  The endpoint fallback matters because a site that never set `site_url`
+  would otherwise get no sitemap at all: the build skips a site without a
+  base URL, and requests answer 503. Set `site_url` explicitly anyway
   when the endpoint's configured URL is not the public one (behind a proxy,
   for instance) — `mix phoenix_kit.doctor` reports when the fallback is in use.
 
@@ -651,8 +653,8 @@ defmodule PhoenixKit.Modules.Sitemap do
   @doc """
   Clears generation statistics.
 
-  Called when cache is invalidated to indicate the sitemap file no longer exists.
-  Next request will regenerate the sitemap.
+  Not called by the kit any more: invalidating the cache no longer removes the
+  published sitemap, so its stats stay true until the next build replaces them.
 
   ## Examples
 
@@ -870,7 +872,13 @@ defmodule PhoenixKit.Modules.Sitemap do
     # Waits for Oban: the host starts PhoenixKit.Supervisor before Oban, so
     # calling ensure_scheduled/0 right away raised on boot whenever scheduled
     # regeneration was enabled.
-    [{Task, fn -> SchedulerWorker.ensure_scheduled_on_boot() end}]
+    #
+    # LocalStore keeps this server's copy of the published sitemap on local
+    # disk; every sitemap request is served from it.
+    [
+      PhoenixKit.Modules.Sitemap.LocalStore,
+      {Task, fn -> SchedulerWorker.ensure_scheduled_on_boot() end}
+    ]
   end
 
   @impl PhoenixKit.Module

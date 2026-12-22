@@ -106,6 +106,8 @@ defmodule PhoenixKit.Modules.Sitemap.Sources.RouterDiscovery do
 
   @behaviour PhoenixKit.Modules.Sitemap.Sources.Source
 
+  alias PhoenixKit.Modules.Sitemap.Sources.Source
+
   require Logger
 
   alias PhoenixKit.Modules.Sitemap.RouteResolver
@@ -226,6 +228,7 @@ defmodule PhoenixKit.Modules.Sitemap.Sources.RouterDiscovery do
     end
   rescue
     error ->
+      Source.reraise_transient(error, __STACKTRACE__)
       Logger.warning("RouterDiscovery source failed: #{inspect(error)}")
       []
   end

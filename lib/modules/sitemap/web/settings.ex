@@ -20,6 +20,7 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Settings do
   alias PhoenixKit.Modules.Sitemap.FileStorage
   alias PhoenixKit.Modules.Sitemap.Generator
   alias PhoenixKit.Modules.Sitemap.SchedulerWorker
+  alias PhoenixKit.Modules.Sitemap.Store
   alias PhoenixKit.Modules.Sitemap.Sources.RouterDiscovery
   alias PhoenixKit.Modules.Sitemap.Sources.Source
   alias PhoenixKit.Modules.Sitemap.Sources.Static
@@ -60,6 +61,7 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Settings do
       |> assign(:sitemap_version, sitemap_version)
       |> assign(:module_stats, module_stats)
       |> assign(:module_files, module_files)
+      |> assign(:build_failure, build_failure())
       |> assign(:include_registration, Sitemap.include_registration?())
       |> assign(:publishing_split_by_group, Sitemap.publishing_split_by_group?())
       |> assign(:module_enabled, get_module_enabled_status())
@@ -114,6 +116,9 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Settings do
         new_version = UtilsDate.utc_now() |> DateTime.to_unix()
         broadcast_settings_change(:sitemap_toggled, %{enabled: new_enabled, version: new_version})
 
+        # What was published before it was turned off may be old by now.
+        if new_enabled, do: Generator.invalidate_cache()
+
         {:noreply,
          socket
          |> assign(:config, config)
@@ -137,8 +142,6 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Settings do
         Generator.invalidate_cache()
 
         # Transitioning to flat mode: clean up per-module files
-        if new_value, do: FileStorage.delete_all_modules()
-
         config = Sitemap.get_config()
         new_version = UtilsDate.utc_now() |> DateTime.to_unix()
 
@@ -349,7 +352,9 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Settings do
     base_url = Sitemap.get_base_url()
 
     if base_url != "" do
-      case SchedulerWorker.regenerate_now() do
+      # An admin asking for it: publish even a build that finds no URL (the
+      # scheduled build refuses that while the published sitemap has some).
+      case SchedulerWorker.regenerate_now(allow_empty: true) do
         {:ok, _job} ->
           {:noreply,
            socket
@@ -376,19 +381,12 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Settings do
 
   @impl true
   def handle_event("preview", %{"type" => _type}, socket) do
-    base_url = Sitemap.get_base_url()
-    xsl_style = get_xsl_style(socket.assigns.config.html_style)
-
-    opts = [
-      base_url: base_url,
-      xsl_style: xsl_style,
-      xsl_enabled: socket.assigns.config.html_enabled
-    ]
-
+    # The published index, as crawlers get it. Building one here would publish
+    # it too, from a LiveView process.
     content =
-      case Generator.generate_all(opts) do
-        {:ok, %{index_xml: xml}} -> xml
-        _ -> gettext("Error generating XML preview")
+      case FileStorage.load_index() do
+        {:ok, xml} -> xml
+        :error -> gettext("No sitemap has been published yet")
       end
 
     {:noreply,
@@ -604,7 +602,20 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Settings do
      |> assign(:sitemap_version, sitemap_version)
      |> assign(:module_stats, module_stats)
      |> assign(:module_files, module_files)
+     |> assign(:build_failure, build_failure())
      |> put_flash(:info, gettext("Sitemap generated successfully (%{count} URLs)", count: count))}
+  end
+
+  @impl true
+  def handle_info({:sitemap_build_failed, _payload}, socket) do
+    {:noreply,
+     socket
+     |> assign(:generating, false)
+     |> assign(:build_failure, build_failure())
+     |> put_flash(
+       :error,
+       gettext("The sitemap build was not published; the previous sitemap is still served")
+     )}
   end
 
   @impl true
@@ -635,6 +646,15 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Settings do
   defp maybe_flash_for_setting(socket, :html_changed), do: socket
   defp maybe_flash_for_setting(socket, :sitemap_toggled), do: socket
   defp maybe_flash_for_setting(socket, _), do: socket
+
+  # The newest build that failed after the published one, or nil.
+  defp build_failure do
+    Store.latest_failure()
+  rescue
+    _ -> nil
+  catch
+    :exit, _ -> nil
+  end
 
   defp broadcast_settings_change(type, data) do
     PubSubManager.broadcast(
