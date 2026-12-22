@@ -1,6 +1,8 @@
 # Sitemap storage: a durable master copy, served from local disk
 
-Status: agreed with Max on 2026-12-22, not built yet. Reviewed by four external
+Status: built on 2026-12-22 (core migration V242, branch `sitemap-db`), not
+yet released. What was dropped or changed while building is at the end, under
+"Built". Reviewed by four external
 models (codex, zai, kimi, vibe) before it was written down; their findings are
 folded in below and the holes they found in today's code are listed in
 "Today's holes".
@@ -179,3 +181,24 @@ it; nothing here prevents adding it as a second storage backend later.
   generation after the pointer moves, and never serve a mix.
 - The ETag is the same on both servers for the same generation.
 - A 304 is answered without reading the body.
+
+## Built
+
+- Tables (V242): `phoenix_kit_sitemap_generations`, `_blobs` (gzipped body,
+  one row per distinct content hash, `STORAGE EXTERNAL`), `_files` (one row per
+  file of a generation and host, pointing at a blob), `_published` (one pointer
+  per host). Code: `Sitemap.Store`, `Sitemap.Build`, `Sitemap.LocalStore`.
+- Hole 7 ("uncached settings reads on the request path") was not real: the
+  reads go through the 5-minute settings cache. The request path now reads the
+  enabled flag from a snapshot `LocalStore` keeps instead, so a database blip
+  after the cache expires cannot turn the sitemap off.
+- `FileStorage` remains as a read-only view of the published generation; its
+  writers and file paths are gone (nothing in `guides/` or the README used
+  them).
+- A failed or stuck build (failed, or still `building` after 70 minutes) shows
+  a warning on the admin page and in `mix phoenix_kit.doctor`.
+- Built-in sources re-raise transient database errors
+  (`Source.reraise_transient/2`) instead of returning no URLs, so a database
+  timeout fails the build rather than publishing a shorter sitemap.
+- An intentionally empty sitemap is published when the admin clicks
+  "Regenerate All" (the build is queued with `allow_empty: true`).
