@@ -224,7 +224,7 @@ defmodule PhoenixKit.ConsoleAgent do
     case Client.get(console, "/console/link", client_opts) do
       {:ok, status, %{"location" => location}}
       when status in [301, 302, 303, 307, 308] and is_binary(location) ->
-        if String.contains?(location, "console"), do: :ok, else: {:error, :no_console}
+        if console_link_page?(console, location), do: :ok, else: {:error, :no_console}
 
       {:ok, 503, _} ->
         {:error, :console_off}
@@ -232,6 +232,36 @@ defmodule PhoenixKit.ConsoleAgent do
       _ ->
         {:error, :no_console}
     end
+  end
+
+  # An old console sends `/console/link` on to its approval page, `…/console/link` under
+  # the host's admin path (or to sign-in first, carrying that page as the return address):
+  # on the console's own origin, the path ending in `/console/link`.
+  defp console_link_page?(console, location) do
+    origin = URI.parse(console)
+    target = URI.merge(origin, location)
+
+    same_origin? =
+      target.scheme == origin.scheme and target.host == origin.host and
+        target.port == origin.port
+
+    same_origin? and
+      (String.ends_with?(target.path || "", "/console/link") or
+         return_to_console_link?(target.query))
+  rescue
+    _ -> false
+  end
+
+  defp return_to_console_link?(nil), do: false
+
+  defp return_to_console_link?(query) do
+    query
+    |> URI.decode_query()
+    |> Map.values()
+    |> Enum.any?(
+      &(is_binary(&1) and String.starts_with?(&1, "/") and
+          (URI.parse(&1).path || "") |> String.ends_with?("/console/link"))
+    )
   end
 
   defp no_other_link do

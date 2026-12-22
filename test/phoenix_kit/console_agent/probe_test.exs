@@ -69,6 +69,25 @@ defmodule PhoenixKit.ConsoleAgent.ProbeTest do
              })
   end
 
+  test "a redirect that merely mentions console, or leaves the origin, is no console" do
+    for location <- [
+          "/products?category=console",
+          "/pricing-console",
+          "https://elsewhere.example/admin/console/link"
+        ] do
+      assert {:error, :no_console} =
+               probe(%{"/console/link" => {302, location}})
+    end
+  end
+
+  test "an old console sending a signed-out visitor to sign-in first is still found" do
+    assert :ok =
+             probe(%{
+               "/console/link" =>
+                 {302, "/users/log-in?return_to=%2Fphoenix_kit%2Fadmin%2Fconsole%2Flink%3Fs%3D1"}
+             })
+  end
+
   test "a site whose /console/link is a plain page is no console" do
     assert {:error, :no_console} = probe(%{"/console/link" => {200, %{"page" => true}}})
   end

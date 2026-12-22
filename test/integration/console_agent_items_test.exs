@@ -375,13 +375,13 @@ defmodule PhoenixKit.Integration.ConsoleAgentItemsTest do
       # Smaller than any console may set; written directly so the manifest can't fit.
       {:ok, _} =
         Items.update_settings(link.uuid, fn settings ->
-          settings |> Map.delete("manifest_ack") |> Map.put("limits", %{"body" => 4_200})
+          settings |> Map.delete("manifest_ack") |> Map.put("limits", %{"body" => 300})
         end)
 
       {:ok, _} = CheckIn.run(reload(link))
       body = List.last(sent(sent))
       refute Map.has_key?(body, "manifest")
-      assert body["items"] == %{}
+      refute Map.has_key?(body, "items")
       assert body["site"]
     end
 

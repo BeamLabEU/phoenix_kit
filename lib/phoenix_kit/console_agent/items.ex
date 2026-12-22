@@ -730,9 +730,10 @@ defmodule PhoenixKit.ConsoleAgent.Items do
       |> Map.put("manifest_hash", hash)
       |> then(fn b -> if acked == hash, do: b, else: Map.put(b, "manifest", manifest) end)
 
-    budget = limits(link)["body"] - @body_margin - json_size(body)
+    size = json_size(body)
+    budget = limits(link)["body"] - @body_margin - size
 
-    if budget < 0 do
+    if size > limits(link)["body"] do
       # The manifest alone is over the console's limit: sending it would be refused whole,
       # heartbeat and all, every time. The heartbeat goes alone; items wait for a smaller
       # selection (the settings page counts them against max_enabled/0).
@@ -740,12 +741,10 @@ defmodule PhoenixKit.ConsoleAgent.Items do
         "ConsoleAgent: the manifest is larger than the console accepts; only the heartbeat is sent"
       )
 
-      body
-      |> Map.drop(["manifest", "manifest_hash"])
-      |> Map.put("items", %{})
-      |> Map.put("__left", [])
+      # No "items" key: what waits stays waiting (`after_ack/3` keeps the deferred list).
+      Map.drop(body, ["manifest", "manifest_hash"])
     else
-      {items, left} = link |> collect_for(opts) |> fit(link, budget)
+      {items, left} = link |> collect_for(opts) |> fit(link, max(budget, 0))
       body |> Map.put("items", items) |> Map.put("__left", left)
     end
   end
