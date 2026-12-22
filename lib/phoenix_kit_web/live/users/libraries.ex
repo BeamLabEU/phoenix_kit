@@ -205,8 +205,10 @@ defmodule PhoenixKitWeb.Live.Users.Libraries do
   defp page_title(library, owner_email), do: "#{library.name} · #{owner_email}"
 
   defp owner_email(%Library{owner_uuid: uuid}) when is_binary(uuid) do
+    # A managed organization's `email` is an `.invalid` placeholder: its
+    # contact address, else its name.
     case Auth.get_user(uuid) do
-      %{email: email} -> email
+      %Auth.User{} = user -> Auth.User.delivery_email(user) || Auth.User.display_name(user)
       _ -> nil
     end
   end

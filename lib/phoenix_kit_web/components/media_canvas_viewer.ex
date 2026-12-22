@@ -2739,8 +2739,13 @@ defmodule PhoenixKitWeb.Components.MediaCanvasViewer do
   # Mirror of `PhoenixKit.Annotations.author_display/1` (private there) so
   # marker bylines read the same as comment-author bylines: "First Last",
   # else first name, else the email local-part.
+  # A managed organization's `email` is an `.invalid` placeholder: name it by
+  # the canonical chain (a plain map is lifted into the struct it needs).
   defp user_display_name(%PhoenixKit.Users.Auth.User{managed_by_members: true} = user),
     do: PhoenixKit.Users.Auth.User.display_name(user)
+
+  defp user_display_name(%{managed_by_members: true} = user),
+    do: user_display_name(struct(PhoenixKit.Users.Auth.User, user))
 
   defp user_display_name(%{first_name: fn_, last_name: ln})
        when is_binary(fn_) and is_binary(ln) and fn_ != "" and ln != "" do
