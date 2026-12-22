@@ -24,8 +24,11 @@ if Code.ensure_loaded?(Igniter) do
 
     Idempotent via `@marker` — `mix phoenix_kit.update` runs this too, so a host
     that installed before this existed picks the block up, and one that already
-    has it (or has deleted it on purpose) is left alone.
+    has it is left alone. A host that deletes it keeps it deleted: the patch
+    ledger records it as `admin_label_options`.
     """
+
+    alias PhoenixKit.Install.PatchLedger
 
     @marker "# PhoenixKit — what to call the admin area"
 
@@ -41,10 +44,18 @@ if Code.ensure_loaded?(Igniter) do
         Igniter.update_file(igniter, "config/config.exs", fn source ->
           content = Rewrite.Source.get(source, :content)
 
-          if skip?(content) do
-            source
-          else
-            Rewrite.Source.update(source, :content, content <> block())
+          # Recorded in the patch ledger (`admin_label_options`), so a host that deletes the
+          # block is not given it again on the next update.
+          case PatchLedger.decide("admin_label_options", skip?(content), content) do
+            :apply ->
+              PatchLedger.record("admin_label_options", :applied, fn ->
+                "config/config.exs" |> File.read!() |> String.contains?(@marker)
+              end)
+
+              Rewrite.Source.update(source, :content, content <> block())
+
+            _present_or_declined ->
+              source
           end
         end)
       else

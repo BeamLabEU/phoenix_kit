@@ -65,6 +65,11 @@ defmodule PhoenixKit.Install.PrefixConfig do
     igniter
     |> Config.configure("config.exs", :phoenix_kit, [:prefix], prefix)
     |> Config.configure("test.exs", :phoenix_kit, [:prefix], prefix)
+    |> Igniter.add_notice(
+      "PhoenixKit's tables are in the #{inspect(prefix)} schema (--prefix): " <>
+        "config :phoenix_kit, prefix: #{inspect(prefix)} is set in config.exs and test.exs, " <>
+        "replacing any other value there."
+    )
   rescue
     _ ->
       Igniter.add_notice(igniter, """
