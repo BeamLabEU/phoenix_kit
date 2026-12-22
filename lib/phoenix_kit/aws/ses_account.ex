@@ -23,7 +23,7 @@ defmodule PhoenixKit.AWS.SESAccount do
   `enforcement` as `nil` and `verified` empty (`verified_read?: false`).
 
   The failure is a code, never a sentence: `:access_denied`, `:invalid_token`
-  (AWS does not know the key in this region), `:throttled`, `:unreachable`
+  (AWS refuses the key here — unknown, expired or refreshed), `:throttled`, `:unreachable`
   (timeout, network, a 5xx), `:bad_signature` (AWS rejected the signature),
   `:invalid_region` (the region is not a well-formed region code),
   `:unexpected_response` or `{:aws, code}`. The caller words it. Nothing here
@@ -340,14 +340,31 @@ defmodule PhoenixKit.AWS.SESAccount do
 
   defp code_for(code, message, status) do
     cond do
-      code in ~w(AccessDenied AccessDeniedException) -> :access_denied
-      code in ~w(InvalidClientTokenId UnrecognizedClientException) -> :invalid_token
-      code == "SignatureDoesNotMatch" -> :bad_signature
-      code in ~w(Throttling ThrottlingException TooManyRequestsException) -> :throttled
-      is_binary(code) and code != "" -> {:aws, safe(code)}
+      code in ~w(AccessDenied AccessDeniedException) ->
+        :access_denied
+
+      # The codes AWS answers for a key it refuses — the same list
+      # `PhoenixKit.Integrations.Validators.interpret_ses_error/1` calls invalid
+      # credentials, so one answer gets one verdict everywhere.
+      code in ~w(InvalidClientTokenId UnrecognizedClientException InvalidAccessKeyId
+                 ExpiredToken TokenRefreshRequired) ->
+        :invalid_token
+
+      code == "SignatureDoesNotMatch" ->
+        :bad_signature
+
+      code in ~w(Throttling ThrottlingException TooManyRequestsException) ->
+        :throttled
+
+      is_binary(code) and code != "" ->
+        {:aws, safe(code)}
+
       # A 403 with no code in it: read the sentence.
-      status == 403 -> from_message(message)
-      true -> :unreachable
+      status == 403 ->
+        from_message(message)
+
+      true ->
+        :unreachable
     end
   end
 

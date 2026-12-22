@@ -2,12 +2,11 @@ defmodule PhoenixKit.AWS.SESRegionProbeTest do
   # async: false -- the recorder swaps the global ExAws HTTP client.
   use ExUnit.Case, async: false
 
-  import ExUnit.CaptureLog
-
   alias PhoenixKit.AWS.KeyPair
   alias PhoenixKit.AWS.SESRegionProbe
   alias PhoenixKit.AWS.SESRegions
   alias PhoenixKit.Test.AwsHttpRecorder
+  alias PhoenixKit.Test.HostDebugLog
   alias PhoenixKit.Test.SESCanned
 
   @secret "fake-secret-must-not-leak-0123456789"
@@ -210,19 +209,85 @@ defmodule PhoenixKit.AWS.SESRegionProbeTest do
       {result, later} = release_until_done(task, 0)
 
       assert {:ok, results} = result
-      assert length(results) == 32
-      assert later == 24
+      assert length(results) == length(SESRegions.codes())
+      assert later == length(SESRegions.codes()) - 8
+    end
+
+    test "a key of another partition is asked at that partition's STS endpoint" do
+      Application.put_env(:phoenix_kit, :ses_extra_regions, [{"us-gov-west-1", "GovCloud"}])
+      on_exit(fn -> Application.delete_env(:phoenix_kit, :ses_extra_regions) end)
+
+      AwsHttpRecorder.install(fn {_method, url, _headers, _body} = request ->
+        cond do
+          url =~ "://sts.us-east-1.amazonaws.com" ->
+            {403,
+             "<ErrorResponse><Error><Type>Sender</Type><Code>InvalidClientTokenId</Code><Message>x</Message></Error></ErrorResponse>"}
+
+          url =~ "://sts." ->
+            # The GovCloud endpoint accepts the key the commercial one refused.
+            {200, SESCanned.sts_body()}
+
+          true ->
+            SESCanned.answer(request, fn _region -> :production end)
+        end
+      end)
+
+      assert {:ok, results} = SESRegionProbe.run(@keys)
+      assert length(results) == length(SESRegions.codes())
+      assert statuses(results)["us-gov-west-1"] == :production
+
+      # The commercial endpoint was asked first, the GovCloud one second.
+      assert_received {:aws_http, :post, "https://sts.us-east-1.amazonaws.com" <> _, _, _}
+      assert_received {:aws_http, :post, "https://sts.us-gov-west-1.amazonaws.com" <> _, _, _}
+    end
+
+    test "a key refused in every partition the list touches is bad, and no region is asked" do
+      Application.put_env(:phoenix_kit, :ses_extra_regions, [{"us-gov-west-1", "GovCloud"}])
+      on_exit(fn -> Application.delete_env(:phoenix_kit, :ses_extra_regions) end)
+
+      AwsHttpRecorder.install(fn _request ->
+        {403,
+         "<ErrorResponse><Error><Type>Sender</Type><Code>InvalidClientTokenId</Code><Message>x</Message></Error></ErrorResponse>"}
+      end)
+
+      assert {:error, :invalid_credentials} = SESRegionProbe.run(@keys, signature_retry_ms: 0)
+
+      assert_received {:aws_http, :post, "https://sts.us-east-1.amazonaws.com" <> _, _, _}
+      assert_received {:aws_http, :post, "https://sts.us-gov-west-1.amazonaws.com" <> _, _, _}
+      refute_received {:aws_http, _, _, _, _}
+    end
+
+    test "an expired key is refused, not reported as STS being unreachable" do
+      AwsHttpRecorder.install(fn _request ->
+        {403,
+         "<ErrorResponse><Error><Type>Sender</Type><Code>ExpiredToken</Code><Message>x</Message></Error></ErrorResponse>"}
+      end)
+
+      assert {:error, :invalid_credentials} = SESRegionProbe.run(@keys, signature_retry_ms: 0)
     end
 
     test "nothing in the results, the log or an inspect holds the secret" do
-      install(%{"eu-west-2" => :server_error, "ap-east-2" => :not_enabled})
+      # One region's responder raises: that is the rescue path of
+      # `SESAccount.request`, the one place a request (credentials included)
+      # could reach a log line. The capture runs at debug, where that path
+      # logs, and asserts the line is there before refuting the secret, so the
+      # test fails if the capture ever goes empty.
+      AwsHttpRecorder.install(fn {_method, url, _headers, _body} = request ->
+        if url =~ "email.eu-west-2.amazonaws.com" do
+          raise "boom"
+        else
+          SESCanned.answer(request, fn _region -> :production end)
+        end
+      end)
 
       log =
-        capture_log(fn ->
+        HostDebugLog.capture(fn ->
           assert {:ok, results} = SESRegionProbe.run(@keys)
           refute inspect(results) =~ @secret
+          assert statuses(results)["eu-west-2"] == :no_answer
         end)
 
+      assert log =~ "SES account check failed"
       refute log =~ @secret
     end
   end

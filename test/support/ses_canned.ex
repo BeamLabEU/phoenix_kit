@@ -4,21 +4,25 @@ defmodule PhoenixKit.Test.SESCanned do
   returned by the responder of `PhoenixKit.Test.AwsHttpRecorder`.
 
   `answer/2` takes the request and a function from the region to a *scenario*
-  (`:production`, `:sandbox`, `:paused`, `:old_policy_production`,
+  (`:production`, `:sandbox`, `:paused`, `:under_review`, `:old_policy_production`,
   `:old_policy_sandbox`, `:old_policy_denied`, `:denied`, `:not_enabled`, `:throttled`,
+  `:no_identity_list`, `:no_identity_list_shutdown`,
   `:production_no_identities` (production, nothing verified), `:production_many_identities`
   (production, every page of identities has a next one), `:production_six_domains` (production,
   six verified domains),
   `:server_error`, or `:hang` to block until the task is killed) and answers the
-  way AWS does: STS in `us-east-1`, SES v2 `GetAccount` and
-  `ListEmailIdentities`, SES v1 `GetSendQuota`.
+  way AWS does: STS, SES v2 `GetAccount` and `ListEmailIdentities`, SES v1
+  `GetSendQuota`. STS is answered 200 for any endpoint and region — a test of
+  the partition-aware pre-check (`SESRegionProbe`) names its own responder.
   """
 
   @header {"x-amzn-ErrorType", "AccessDeniedException:http://internal.amazon.com/coral/"}
 
   @doc "The region in the URL of a request."
   def region(url) do
-    case Regex.run(~r{^https://(?:email|sts)\.([a-z0-9-]+)\.amazonaws\.com}, url) do
+    # The region is the first label after `email.`/`sts.`, whatever DNS suffix
+    # the partition uses (amazonaws.com, .com.cn, .eu, ...).
+    case Regex.run(~r{^https://(?:email|sts)\.([a-z0-9-]+)\.}, url) do
       [_, region] -> region
       _ -> nil
     end

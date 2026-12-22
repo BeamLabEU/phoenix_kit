@@ -38,6 +38,18 @@ defmodule PhoenixKitWeb.Components.Core.SESRegionCheckTranslationsTest do
     (Enum.flat_map(@sources, &msgids(read(&1))) ++ msgids(field)) |> Enum.uniq()
   end
 
+  # The msgids of the `ngettext` calls, which `msgids/1` does not read: their
+  # singular form is the msgid the catalogues carry as a plural entry.
+  defp source_plural_msgids do
+    @sources
+    |> Enum.flat_map(fn source ->
+      ~r/(?<![a-z_])ngettext\(\s*"((?:[^"\\]|\\.)*)"/s
+      |> Regex.scan(read(source))
+      |> Enum.map(fn [_, msgid] -> String.replace(msgid, ~S(\\\"), ~S(")) end)
+    end)
+    |> Enum.uniq()
+  end
+
   defp catalogue(path) do
     {:ok, po} = Expo.PO.parse_file(Path.join(@root, path))
 
@@ -69,6 +81,12 @@ defmodule PhoenixKitWeb.Components.Core.SESRegionCheckTranslationsTest do
   test "every string is in the template" do
     pot = catalogue("priv/gettext/default.pot")
     assert source_msgids() -- Map.keys(pot) == []
+  end
+
+  test "every plural is in the template" do
+    assert source_plural_msgids() != []
+    pot = plurals("priv/gettext/default.pot")
+    assert source_plural_msgids() -- Map.keys(pot) == []
   end
 
   for locale <- @locales do
@@ -122,15 +140,18 @@ defmodule PhoenixKitWeb.Components.Core.SESRegionCheckTranslationsTest do
   end
 
   test "nothing still points at the removed region component" do
-    for path <- [
-          "priv/gettext/default.pot"
-          | Enum.map(["en" | @locales], &"priv/gettext/#{&1}/LC_MESSAGES/default.po")
-        ] do
+    paths = [
+      "priv/gettext/default.pot"
+      | Enum.map(["en" | @locales], &"priv/gettext/#{&1}/LC_MESSAGES/default.po")
+    ]
+
+    for path <- paths do
       refute read(path) =~ "aws_region_select", path
     end
 
-    for msgid <- ["AWS Region", "Loading regions...", "Select a region (optional)"] do
-      refute Map.has_key?(catalogue("priv/gettext/default.pot"), msgid)
+    for msgid <- ["AWS Region", "Loading regions...", "Select a region (optional)"],
+        path <- paths do
+      refute Map.has_key?(catalogue(path), msgid), "#{path} still carries #{inspect(msgid)}"
     end
   end
 end

@@ -629,10 +629,20 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormAwsRegionTest do
       view = open_new(conn)
       view |> element("select#field-aws_region") |> render_change(%{"aws_region" => "eu-west-1"})
 
-      for bad <- ["x.evil.com:8443#", "EU-WEST-1", "eu-west-1\n", "eu west 1", "../../etc", 5] do
+      for bad <- ["x.evil.com:8443#", "EU-WEST-1", "eu west 1", "../../etc", 5] do
         view |> element("select#field-aws_region") |> render_change(%{"aws_region" => bad})
         assert assigns(view).aws_region == "eu-west-1"
       end
+    end
+
+    test "a region padded with blanks is taken trimmed", %{conn: conn} do
+      view = open_new(conn)
+
+      view
+      |> element("select#field-aws_region")
+      |> render_change(%{"aws_region" => "  eu-west-1\n"})
+
+      assert assigns(view).aws_region == "eu-west-1"
     end
 
     test "choosing the prompt again empties the choice; an event without a region changes nothing",
