@@ -518,6 +518,14 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
       # for the 2 available DB connections during startup.
       Application.put_env(:phoenix_kit, :update_mode, true)
 
+      # The whole host application starts, its own workers and bots too: said first, so
+      # a side effect (a bot answering, a job running) is not a surprise.
+      # `--migrate-only` applies migrations without it.
+      Mix.shell().info(
+        "Starting the host application for the update (its own processes start too; " <>
+          "--migrate-only migrates without starting it)…"
+      )
+
       Mix.Task.run("app.start")
 
       # Verify database is reachable before running update
