@@ -7,7 +7,15 @@ defmodule PhoenixKit.Migrations.Postgres do
 
   ## Migration Versions
 
-  ### V241 - Links between accounts that grant no access ⚡ LATEST
+  ### V242 - The sitemap's master copy in the database ⚡ LATEST
+
+  Four tables for `PhoenixKit.Modules.Sitemap.Store`: `phoenix_kit_sitemap_generations` (one row
+  per build), `phoenix_kit_sitemap_blobs` (the gzipped bytes of each distinct file),
+  `phoenix_kit_sitemap_files` (the files of a generation, per host) and
+  `phoenix_kit_sitemap_published` (the published generation per host). Additive, no backfill: the
+  first build after the upgrade writes the first generation.
+
+  ### V241 - Links between accounts that grant no access
 
   `phoenix_kit_account_links`: one row per link between two accounts (organization to
   organization for now) of a relationship type that does not act, with who made it and who
@@ -1149,7 +1157,7 @@ defmodule PhoenixKit.Migrations.Postgres do
   alias PhoenixKit.Migrations.Repair.Environment
 
   @initial_version 135
-  @current_version 241
+  @current_version 242
 
   # Core 3.0 no longer creates or changes any module's table (plan
   # `dev_docs/plans/2026-10-25-module-table-ownership.md`, step 8): V135..V225

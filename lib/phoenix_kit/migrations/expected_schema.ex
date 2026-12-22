@@ -202,6 +202,13 @@ defmodule PhoenixKit.Migrations.ExpectedSchema do
   # access to; the real-database integration suite re-ran clean against a DB
   # migrated through V196, which is the property s7/s8 exist to prove.
   #
+  # V242 (2026-12-22, the sitemap's master copy in the database) adds a generated overlay,
+  # `ExpectedSchema.V242` (dev_docs/squash/generate_v242_manifest.exs: the catalog diff
+  # V241 -> V242 in a scratch schema), merged after `V241`: the tables
+  # `phoenix_kit_sitemap_generations`, `_blobs`, `_files` and `_published` with their indexes,
+  # checks and foreign keys. No seed rows. Kept honest by
+  # `PhoenixKit.Migrations.Postgres.V242Test`. `chain_hash` restamped.
+  #
   # V241 (2026-12-17, links between accounts) adds a generated overlay, `ExpectedSchema.V241`
   # (dev_docs/squash/generate_v241_manifest.exs: the catalog diff V240 -> V241 in a scratch
   # schema), merged after `V240`: the table `phoenix_kit_account_links` with its indexes, check
@@ -763,12 +770,13 @@ defmodule PhoenixKit.Migrations.ExpectedSchema do
   alias PhoenixKit.Migrations.ExpectedSchema.V239
   alias PhoenixKit.Migrations.ExpectedSchema.V240
   alias PhoenixKit.Migrations.ExpectedSchema.V241
+  alias PhoenixKit.Migrations.ExpectedSchema.V242
   alias PhoenixKit.Migrations.Postgres.Helpers
 
   @schema_token "__SCHEMA__"
   @name_marker_exempt "__PK_NAME_EXEMPT__"
   @name_marker_always "__PK_NAME_ALWAYS__"
-  @chain_hash "7c72de52925ca6b717101c120e7811e87cacff54a0eb78d81f30cc5490971332"
+  @chain_hash "b6810097ea3c1d7ee751146fb15af13e1b732026371b7a9f6e684695dddeb4aa"
 
   def objects(prefix) do
     prefix = normalize_prefix!(prefix)
@@ -790,6 +798,7 @@ defmodule PhoenixKit.Migrations.ExpectedSchema do
     |> V239.merge()
     |> V240.merge()
     |> V241.merge()
+    |> V242.merge()
     |> Enum.reject(&module_owned_object?/1)
     |> Enum.map(&materialize_object(&1, prefix))
   end
@@ -861,6 +870,7 @@ defmodule PhoenixKit.Migrations.ExpectedSchema do
       |> V239.merge()
       |> V240.merge()
       |> V241.merge()
+      |> V242.merge()
 
     for %{class: :table, check: {:catalog, %{name: name}}} <- objects,
         into: MapSet.new(),
