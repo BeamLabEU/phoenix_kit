@@ -20,6 +20,11 @@ defmodule PhoenixKit.Admin.Events do
   - `{:user_created, user}` - New user registered
   - `{:user_updated, user}` - User profile/status updated
   - `{:user_confirmed, user}` - User email confirmed
+  - `{:email_proven, user, %{method: method, at: datetime}}` - The holder of the account
+    proved its email address (`PhoenixKit.Users.Auth.email_proven?/2`); sent on every new
+    proof, so a magic-link sign-in sends it again. A subscriber that acts on it reads the
+    user again and asks `email_proven?/2`. Also sent on the account's own topic
+    (`user_email_proof_topic/1`)
   - `{:user_unconfirmed, user}` - User email unconfirmed
   - `{:user_role_assigned, user, role_name}` - Role assigned to user
   - `{:user_role_removed, user, role_name}` - Role removed from user
@@ -87,24 +92,51 @@ defmodule PhoenixKit.Admin.Events do
   Broadcasts user update event to admin panels.
   """
   def broadcast_user_updated(user) do
-    user =
-      case user do
-        %User{} ->
-          %{
-            user
-            | active_role_uuid: nil,
-              acting_user_uuid: nil,
-              acting_session_uuid: nil,
-              organization_manager_uuid: nil
-          }
-
-        other ->
-          other
-      end
-
-    broadcast(@topic_users, {:user_updated, user})
+    broadcast(@topic_users, {:user_updated, without_session_fields(user)})
     maybe_broadcast_stats_updated()
   end
+
+  @doc """
+  Broadcasts that the holder of an account proved its email address: to the users topic,
+  for a process that acts on any account's proof, and to the account's own topic
+  (`user_email_proof_topic/1`), for a page that waits for one.
+
+  Called inside a transaction of the caller's, it fires before the commit: a subscriber
+  that reads the user at once may still see the row as it was.
+  """
+  def broadcast_email_proven(user, %{method: _, at: _} = proof) do
+    message = {:email_proven, without_session_fields(user), proof}
+    broadcast(@topic_users, message)
+    broadcast(user_email_proof_topic(user.uuid), message)
+  end
+
+  @doc """
+  Topic carrying only one user's `{:email_proven, …}`, so a user's own page need not
+  subscribe to the site-wide users feed (as `user_confirmation_topic/1`).
+  """
+  @spec user_email_proof_topic(binary()) :: String.t()
+  def user_email_proof_topic(user_uuid) when is_binary(user_uuid),
+    do: "phoenix_kit:user_email_proven:#{user_uuid}"
+
+  @doc """
+  Subscribes to `user_email_proof_topic/1` for one user.
+  """
+  @spec subscribe_to_email_proof(binary()) :: :ok | {:error, term()}
+  def subscribe_to_email_proof(user_uuid) when is_binary(user_uuid),
+    do: Manager.subscribe(user_email_proof_topic(user_uuid))
+
+  # Fields only a session loader fills never go into a shared broadcast.
+  defp without_session_fields(%User{} = user) do
+    %{
+      user
+      | active_role_uuid: nil,
+        acting_user_uuid: nil,
+        acting_session_uuid: nil,
+        organization_manager_uuid: nil
+    }
+  end
+
+  defp without_session_fields(other), do: other
 
   @doc """
   Broadcasts user role assignment event to admin panels.

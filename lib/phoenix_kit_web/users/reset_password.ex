@@ -36,7 +36,8 @@ defmodule PhoenixKitWeb.Users.ResetPassword do
   # Do not log in the user after reset password to avoid a
   # leaked token giving the user access to the account.
   def handle_event("reset_password", %{"user" => user_params}, socket) do
-    case Auth.reset_user_password(socket.assigns.user, user_params) do
+    # The token in this page's URL was mailed to the account's address.
+    case Auth.reset_user_password(socket.assigns.user, user_params, proves_address: true) do
       {:ok, _} ->
         {:noreply,
          socket

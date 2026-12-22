@@ -14,6 +14,7 @@ if Code.ensure_loaded?(Ueberauth) do
 
     alias PhoenixKit.Users.Auth
     alias PhoenixKit.Users.Auth.User
+    alias PhoenixKit.Users.EmailProof
     alias PhoenixKit.Users.OAuthProvider
     alias PhoenixKit.Users.RateLimiter
     alias PhoenixKit.Users.Referrals
@@ -47,6 +48,27 @@ if Code.ensure_loaded?(Ueberauth) do
           {:error, reason} -> Repo.rollback(reason)
         end
       end)
+      |> record_email_proof(oauth_data)
+    end
+
+    # After the commit: the sign-in stands whether or not the proof could be written.
+    defp record_email_proof({:ok, %User{} = user}, oauth_data) do
+      if proves_address?(oauth_data, user),
+        do: {:ok, EmailProof.record(user, "oauth")},
+        else: {:ok, user}
+    end
+
+    defp record_email_proof(error, _oauth_data), do: error
+
+    # Proof of the account's address needs the provider's own claim about it, about this
+    # very address. A stored link signs in without looking at the address, and
+    # `oauth_require_verified_email` off lets an unasserted one attach: neither proves it.
+    # Facebook's `verified` describes the account, not the address.
+    defp proves_address?(%{provider: "facebook"}, _user), do: false
+
+    defp proves_address?(oauth_data, %User{email: email}) do
+      provider_asserts_verified_email?(oauth_data) and
+        normalize_email(oauth_data[:email]) == normalize_email(email)
     end
 
     @doc """
@@ -155,7 +177,7 @@ if Code.ensure_loaded?(Ueberauth) do
 
     defp attach_to_existing_user(%User{} = user, oauth_data) do
       if email_ownership_proven?(oauth_data) do
-        {:ok, confirmed_user} = maybe_confirm_user(user)
+        {:ok, confirmed_user} = maybe_confirm_user(user, oauth_data)
         {:ok, confirmed_user, :found}
       else
         {:error, :provider_email_unverified}
@@ -251,8 +273,15 @@ if Code.ensure_loaded?(Ueberauth) do
     # it") was an assumption about every provider and every account type, and
     # confirming on it turned an unverified provider address into a confirmed
     # local account.
-    defp maybe_confirm_user(%User{confirmed_at: nil} = user) do
-      case Auth.confirm_user_from_external_proof(user) do
+    defp maybe_confirm_user(user, oauth_data, opts \\ [])
+
+    defp maybe_confirm_user(%User{confirmed_at: nil} = user, oauth_data, opts) do
+      # The rotation writes the proof, if the provider proved this address, so that it is
+      # marked exclusive in the same transaction. `record_email_proof/2` announces it once
+      # the callback has committed.
+      method = if proves_address?(oauth_data, user), do: "oauth"
+
+      case Auth.confirm_in_oauth_callback(user, method, opts) do
         {:ok, confirmed_user} ->
           PhoenixKit.Activity.log(%{
             action: "user.email_confirmed",
@@ -271,7 +300,7 @@ if Code.ensure_loaded?(Ueberauth) do
       end
     end
 
-    defp maybe_confirm_user(%User{} = user), do: {:ok, user}
+    defp maybe_confirm_user(%User{} = user, _oauth_data, _opts), do: {:ok, user}
 
     # Save OAuth avatar URL to user's custom_fields if available
     # This enables displaying the OAuth provider's avatar in the UI
@@ -437,7 +466,7 @@ if Code.ensure_loaded?(Ueberauth) do
         # confirmed local account.
         {:ok, user} ->
           if provider_asserts_verified_email?(oauth_data) do
-            maybe_confirm_user(user)
+            maybe_confirm_user(user, oauth_data, new_account: true)
           else
             deliver_oauth_confirmation(user)
             {:ok, user}

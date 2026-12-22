@@ -7,7 +7,13 @@ defmodule PhoenixKit.Migrations.Postgres do
 
   ## Migration Versions
 
-  ### V241 - Links between accounts that grant no access ⚡ LATEST
+  ### V242 - How an email address was proven ⚡ LATEST
+
+  `phoenix_kit_users.email_proof` (jsonb, nullable): the address, method and time of the latest
+  proof by the account's holder (`PhoenixKit.Users.Auth.email_proof/1`). Additive, no backfill:
+  `confirmed_at` does not say who confirmed an account.
+
+  ### V241 - Links between accounts that grant no access
 
   `phoenix_kit_account_links`: one row per link between two accounts (organization to
   organization for now) of a relationship type that does not act, with who made it and who
@@ -1149,7 +1155,7 @@ defmodule PhoenixKit.Migrations.Postgres do
   alias PhoenixKit.Migrations.Repair.Environment
 
   @initial_version 135
-  @current_version 241
+  @current_version 242
 
   # Core 3.0 no longer creates or changes any module's table (plan
   # `dev_docs/plans/2026-10-25-module-table-ownership.md`, step 8): V135..V225

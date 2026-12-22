@@ -238,11 +238,9 @@ defmodule PhoenixKit.Users.MagicLinkRegistration do
   end
 
   defp confirm_registered_user(user) do
-    case Auth.admin_confirm_user(user) do
+    case Auth.confirm_magic_link_registration(user) do
       {:ok, confirmed} ->
-        # `admin_confirm_user/1` sends no welcome email — an operator's
-        # confirmation is not the reader's — but here the reader's click did
-        # prove the address.
+        # The reader's click proved the address, so the welcome email goes out.
         WelcomeEmail.after_confirmation(confirmed)
         confirmed
 
