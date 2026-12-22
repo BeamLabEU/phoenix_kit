@@ -103,6 +103,22 @@ defmodule PhoenixKit.Modules.Storage.StoreWithoutDedupTest do
       assert second.uuid == first.uuid
     end
 
+    test "the same bytes after the first copy was trashed restore that copy", ctx do
+      assert {:ok, first} = store(ctx.alice, "trashed bytes #{ctx.n}")
+      activate!(first)
+      assert {:ok, _trashed} = Storage.trash_file(first)
+
+      # One row per uploader and checksum (the unique index), so the re-upload
+      # restores the trashed copy instead of attaching it trashed or inserting
+      # beside it.
+      assert {:ok, second, :duplicate} = store(ctx.alice, "trashed bytes #{ctx.n}")
+      assert second.uuid == first.uuid
+
+      restored = Repo.get!(Storage.File, first.uuid)
+      assert is_nil(restored.trashed_at)
+      assert restored.status == "active"
+    end
+
     test "`dedup: true` is the default spelled out", ctx do
       assert {:ok, first} = store(ctx.alice, "spelled out #{ctx.n}", dedup: true)
       assert {:ok, second, :duplicate} = store(ctx.alice, "spelled out #{ctx.n}", dedup: true)

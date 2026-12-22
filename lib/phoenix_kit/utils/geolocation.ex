@@ -77,11 +77,25 @@ defmodule PhoenixKit.Utils.Geolocation do
   """
   def lookup_location(ip_address) when is_binary(ip_address) do
     case String.trim(ip_address) do
-      "" -> {:error, "Empty IP address"}
-      "unknown" -> {:error, "Unknown IP address"}
-      "127.0.0.1" -> {:error, "Localhost IP address"}
-      "::1" -> {:error, "Localhost IPv6 address"}
-      valid_ip -> perform_lookup(valid_ip)
+      "" ->
+        {:error, "Empty IP address"}
+
+      "unknown" ->
+        {:error, "Unknown IP address"}
+
+      "127.0.0.1" ->
+        {:error, "Localhost IP address"}
+
+      "::1" ->
+        {:error, "Localhost IPv6 address"}
+
+      candidate ->
+        # The example above promises this error, and a garbage address should
+        # not go out to a provider as a URL path either.
+        case :inet.parse_address(String.to_charlist(candidate)) do
+          {:ok, _ip} -> perform_lookup(candidate)
+          {:error, :einval} -> {:error, "Invalid IP address"}
+        end
     end
   end
 
