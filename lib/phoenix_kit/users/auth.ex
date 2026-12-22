@@ -2274,8 +2274,13 @@ defmodule PhoenixKit.Users.Auth do
   @doc false
   # The OAuth callback's confirmation of an unconfirmed account: the rotation writes the
   # proof, and the callback announces it itself once its own transaction has committed.
-  def confirm_in_oauth_callback(%User{confirmed_at: nil} = user, method),
-    do: rotate_credentials(user, method, true, false)
+  # `new_account: true` for an account the callback has just created: no module holds
+  # anything for it, so none is asked.
+  def confirm_in_oauth_callback(%User{confirmed_at: nil} = user, method, opts \\ []) do
+    opts = Keyword.validate!(opts, [:new_account])
+    {method, _} = proof_options!(method: method)
+    rotate_credentials(user, method, true, false, opts[:new_account] == true)
+  end
 
   defp proof_options!(opts) do
     opts = Keyword.validate!(opts, [:method, :reset_credentials])
@@ -2292,14 +2297,18 @@ defmodule PhoenixKit.Users.Auth do
   # Every way into the account goes and the proof made by the same act is exclusive.
   # `confirming?` is the unconfirmed -> confirmed transition (welcome email,
   # `:user_confirmed`).
-  defp rotate_credentials(user, method, confirming?, announce?) do
+  defp rotate_credentials(user, method, confirming?, announce?, new_account? \\ false) do
     current = Repo.get!(User, user.uuid)
 
     # Asked before anything is ended: a refused reset must leave the modules' ways in alone.
     with {:ok, _} <- if(confirming?, do: {:ok, true}, else: resettable(current, user)) do
-      # Outside the transaction, like the delete hook: a module's failure then costs the
-      # mark, never the sign-in.
-      modules = end_module_credentials(current)
+      # Before the rotation's transaction, like the delete hook: a module's failure then
+      # costs the mark, never the sign-in.
+      modules =
+        if new_account?,
+          do: %{clear?: true, ended: 0, recount?: false},
+          else: end_module_credentials(current)
+
       rotate_in_transaction(user, method, confirming?, announce?, modules)
     end
   end
@@ -2349,6 +2358,7 @@ defmodule PhoenixKit.Users.Auth do
 
   defp after_rotation(done, method, confirming?, announce?, modules) do
     %{locked_user: before, revoked_credentials: revoked, email_proof: proof} = done
+    proof = if modules.recount?, do: recount_module_ways_in(before, proof), else: proof
     user = with_proof(done.user, proof)
 
     after_credentials_revoked(user, revoked, %{
@@ -2397,11 +2407,34 @@ defmodule PhoenixKit.Users.Auth do
   defp end_module_credentials(%User{} = user) do
     if signs_in?(user) do
       %{total: ended} = run_sign_in_credential_hooks(user.uuid, :end)
-      %{clear?: no_module_way_in?(user.uuid), ended: ended}
+      %{clear?: no_module_way_in?(user.uuid), ended: ended, recount?: recount?()}
     else
-      %{clear?: false, ended: 0}
+      %{clear?: false, ended: 0, recount?: false}
     end
   end
+
+  # Inside a caller's transaction nothing is committed yet, so a second count says nothing.
+  defp recount?, do: not Repo.repo().in_transaction?()
+
+  # The modules were asked before the sessions ended, so a session still alive then could
+  # have added a way in since. Ask once more after the commit, and take the mark back if
+  # there is one, or a module cannot say. A mark the account already had is left: nobody
+  # but the holder could have added a credential since it was made.
+  defp recount_module_ways_in(%User{} = before, %{"exclusive" => true} = proof) do
+    if EmailProof.inherited_exclusive?(before) or no_module_way_in?(before.uuid) do
+      proof
+    else
+      downgraded = %{proof | "exclusive" => false}
+
+      # Only the proof this act wrote; a later one stands as it is.
+      from(u in User, where: u.uuid == ^before.uuid and u.email_proof == ^proof)
+      |> Repo.update_all(set: [email_proof: downgraded])
+
+      downgraded
+    end
+  end
+
+  defp recount_module_ways_in(_before, proof), do: proof
 
   defp no_module_way_in?(user_uuid),
     do:
@@ -2410,24 +2443,50 @@ defmodule PhoenixKit.Users.Auth do
         run_sign_in_credential_hooks(user_uuid, :count)
       )
 
+  @sign_in_hook_timeout_ms 2_000
+
   @doc false
   # Asks every registered module that implements `c:PhoenixKit.Module.sign_in_credentials/2`
   # about one account: `total` adds what they answer, `failed?` says that one of them did
   # not answer. Disabled modules too: what they hold signs in again once they are enabled.
-  # The module list is injectable, as for `run_before_user_delete_hooks/2`.
-  def run_sign_in_credential_hooks(user_uuid, action, modules \\ nil)
+  # Each call runs in a process of its own, with its own database connection, so that a
+  # module's failing query never aborts the caller's transaction, and with a deadline.
+  # The module list and the deadline are injectable, as for `run_before_user_delete_hooks/2`.
+  def run_sign_in_credential_hooks(
+        user_uuid,
+        action,
+        modules \\ nil,
+        timeout \\ @sign_in_hook_timeout_ms
+      )
       when action in [:count, :end] do
     (modules || PhoenixKit.ModuleRegistry.all_modules())
     |> Enum.filter(&(Code.ensure_loaded?(&1) and function_exported?(&1, :sign_in_credentials, 2)))
     |> Enum.reduce(%{total: 0, failed?: false}, fn module, acc ->
-      case sign_in_credentials_of(module, user_uuid, action) do
+      case sign_in_credentials_of(module, user_uuid, action, timeout) do
         {:ok, count} -> %{acc | total: acc.total + count}
         :error -> %{acc | failed?: true}
       end
     end)
   end
 
-  defp sign_in_credentials_of(module, user_uuid, action) do
+  defp sign_in_credentials_of(module, user_uuid, action, timeout) do
+    task = sign_in_hook_task(fn -> call_sign_in_credentials(module, user_uuid, action) end)
+
+    case Task.yield(task, timeout) || Task.shutdown(task, :brutal_kill) do
+      {:ok, answer} -> answer
+      {:exit, _reason} -> sign_in_hook_failed(module, action, "exited")
+      nil -> sign_in_hook_failed(module, action, "did not answer in #{timeout} ms")
+    end
+  end
+
+  # Unsupervised only where the kit's supervisor is not running (a script, a task).
+  defp sign_in_hook_task(fun) do
+    if Process.whereis(PhoenixKit.TaskSupervisor),
+      do: Task.Supervisor.async_nolink(PhoenixKit.TaskSupervisor, fun),
+      else: Task.async(fun)
+  end
+
+  defp call_sign_in_credentials(module, user_uuid, action) do
     case module.sign_in_credentials(user_uuid, action) do
       count when is_integer(count) and count >= 0 -> {:ok, count}
       _other -> sign_in_hook_failed(module, action, "answered something else than a count")
@@ -2715,6 +2774,7 @@ defmodule PhoenixKit.Users.Auth do
     opts = Keyword.validate!(opts, [:proves_address])
     mailed? = opts[:proves_address] == true
     modules_clear? = mailed? and no_module_way_in?(user.uuid)
+    count_again? = modules_clear? and recount?()
     multi = password_update_multi(user, user.uuid, &User.password_changeset(&1, attrs))
 
     multi
@@ -2726,6 +2786,7 @@ defmodule PhoenixKit.Users.Auth do
     |> case do
       {:ok, %{user: updated, revoked_credentials: revoked} = done} ->
         %{credential_user: before, email_proof: proof} = done
+        proof = if count_again?, do: recount_module_ways_in(before, proof), else: proof
         user = with_proof(updated, proof)
         after_credentials_revoked(user, revoked, %{actor_uuid: user.uuid, method: "reset_token"})
 

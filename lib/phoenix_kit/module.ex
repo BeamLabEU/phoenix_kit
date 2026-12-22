@@ -228,20 +228,35 @@ defmodule PhoenixKit.Module do
     * `:end`, then `:count`, when core ends every way into an account
       (`PhoenixKit.Users.Auth.confirm_user_from_external_proof/2`: an
       unconfirmed account, or `reset_credentials: true`);
-    * `:count` when the person resets their password through the mailed link.
+    * `:count` when the person resets their password through the mailed link;
+    * `:count` once more after the commit, to see that nothing was added in
+      between (not when the caller holds a transaction of its own).
 
-  Called for **every registered** module, enabled or not: what a disabled module
-  holds signs in again once it is enabled. It must therefore work while the module
-  is off, and answer `0` when the module was never set up (no tables yet). It runs
-  before the transaction of the reset (inside the caller's, when the caller holds
-  one), so `:end` may run although that transaction later fails.
+  Not for an account the OAuth callback has just created. Otherwise for **every
+  registered** module, enabled or not: what a disabled module holds signs in
+  again once it is enabled. It must therefore work while the module is off, and
+  answer `0` when the module was never set up (no tables yet). It runs before the
+  transaction of the reset, so `:end` may run although that transaction later
+  fails.
 
-  A raise, exit, throw or any other answer is logged and counts as "a way in may
-  remain": the sign-in goes on, and the proof is recorded without the mark.
+  ## Where it runs
 
-  It runs inline in the request that signs the person in, with no deadline of its
-  own (in the OAuth callback, inside its transaction): keep it to quick database
-  work, with no network calls.
+  In a task of its own, with a database connection of its own and a deadline of
+  2000 ms per call, while the request that signs the person in waits. It does not
+  see what a caller's open transaction has not committed, and it does not inherit
+  the request's process dictionary or `Logger` metadata. Keep it to quick
+  database work, with no network calls, and on no row the caller may hold locked.
+
+  Inside a caller's transaction (the OAuth confirmation of an existing
+  unconfirmed account is one) the hook therefore needs a second connection from
+  the pool. Under the Ecto SQL sandbox there is none to take: a hook that queries
+  there waits for the test's connection, misses the deadline and leaves the
+  account without the mark. Test the callback by calling it, and core's use of it
+  outside a transaction.
+
+  A raise, exit, throw, missed deadline or any other answer is logged and counts
+  as "a way in may remain": the sign-in goes on, and the proof is recorded without
+  the mark.
   """
   @callback sign_in_credentials(user_uuid :: String.t(), action :: :count | :end) ::
               non_neg_integer()

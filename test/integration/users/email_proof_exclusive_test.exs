@@ -625,10 +625,14 @@ defmodule PhoenixKit.Integration.Users.EmailProofModuleWaysInTest do
   alias PhoenixKit.Users.Auth.Passkey
   alias PhoenixKit.Users.Auth.User
   alias PhoenixKit.Users.MagicLink
+  alias PhoenixKit.Users.OAuth
 
   @password "ValidPassword123!"
 
   setup do
+    # As in an application: without it the hooks take the unsupervised fallback.
+    start_supervised!({Task.Supervisor, name: PhoenixKit.TaskSupervisor}, id: :hook_supervisor)
+
     ModuleRegistry.register(Stub)
     on_exit(fn -> ModuleRegistry.unregister(Stub) end)
 
@@ -741,8 +745,8 @@ defmodule PhoenixKit.Integration.Users.EmailProofModuleWaysInTest do
     assert Stub.held(user.uuid) == 1
     assert %{method: "password_reset", exclusive: false} = proof(user)
     uuid = user.uuid
-    assert_received {:sign_in_credentials, :count, ^uuid}
-    refute_received {:sign_in_credentials, :end, ^uuid}
+    assert_received {:sign_in_credentials, :count, ^uuid, _}
+    refute_received {:sign_in_credentials, :end, ^uuid, _}
 
     Stub.hold(user.uuid, 0)
     assert {:ok, _} = reset(Repo.get!(User, user.uuid))
@@ -768,5 +772,154 @@ defmodule PhoenixKit.Integration.Users.EmailProofModuleWaysInTest do
     assert {:ok, _} = Auth.confirm_user_from_external_proof(Repo.get!(User, user.uuid))
 
     assert Stub.held(user.uuid) == 1
+  end
+
+  describe "a way in added while the rotation or reset runs" do
+    test "takes the mark back from a rotation" do
+      for behaviour <- [:adds_late, :fails_late] do
+        user = confirmed()
+        Stub.hold(user.uuid, 1, behaviour)
+
+        {result, _log} =
+          with_log(fn ->
+            Auth.confirm_user_from_external_proof(user, reset_credentials: true)
+          end)
+
+        assert {:ok, returned} = result
+        assert %{exclusive: false} = Auth.email_proof(returned), inspect(behaviour)
+        assert %{exclusive: false, method: "external_proof"} = proof(user)
+        refute Auth.email_proven?(returned)
+      end
+    end
+
+    test "takes the mark back from a mailed reset" do
+      user = confirmed()
+      Stub.hold(user.uuid, 0, :adds_late)
+
+      assert {:ok, returned} = reset(user)
+
+      assert %{exclusive: false} = Auth.email_proof(returned)
+      assert %{exclusive: false} = proof(user)
+    end
+
+    test "leaves a mark the account already had" do
+      user = register()
+      assert {:ok, proven} = Auth.confirm_user_from_external_proof(user)
+      assert %{exclusive: true} = proof(user)
+
+      # Only the holder could have added it since.
+      Stub.hold(user.uuid, 1, :keeps)
+      assert {:ok, _} = reset(proven)
+
+      assert %{exclusive: true, method: "password_reset"} = proof(user)
+    end
+  end
+
+  describe "where the hook runs" do
+    test "in a process of its own" do
+      user = confirmed()
+      assert {:ok, _} = reset(user)
+
+      assert_received {:sign_in_credentials, :count, _, hook}
+      assert hook != self()
+    end
+
+    test "also where the kit's supervisor is not running" do
+      stop_supervised!(:hook_supervisor)
+      uuid = Ecto.UUID.generate()
+      Stub.hold(uuid, 2)
+
+      assert Auth.run_sign_in_credential_hooks(uuid, :count, [Stub]) ==
+               %{total: 2, failed?: false}
+
+      assert_received {:sign_in_credentials, :count, ^uuid, hook}
+      assert hook != self()
+    end
+
+    test "a failing query inside the caller's transaction does not abort it" do
+      user = confirmed()
+      Stub.hold(user.uuid, 1, :database_error)
+
+      {result, log} =
+        with_log(fn ->
+          Repo.transaction(fn ->
+            {:ok, returned} =
+              Auth.confirm_user_from_external_proof(user, reset_credentials: true)
+
+            # Fails with 25P02 if the module's query ran on this connection.
+            Repo.query!("SELECT 1")
+            returned
+          end)
+        end)
+
+      assert {:ok, _} = result
+      assert log =~ "sign_in_credentials(end)"
+      assert log =~ "raised Postgrex.Error"
+      assert %{exclusive: false, method: "external_proof"} = proof(user)
+    end
+
+    test "a transaction of the caller's is not counted again, and keeps its mark" do
+      user = confirmed()
+
+      assert {:ok, {:ok, _}} =
+               Repo.transaction(fn ->
+                 Auth.confirm_user_from_external_proof(user, reset_credentials: true)
+               end)
+
+      assert %{exclusive: true} = proof(user)
+      uuid = user.uuid
+      assert_received {:sign_in_credentials, :count, ^uuid, _}
+      refute_received {:sign_in_credentials, :count, ^uuid, _}
+    end
+
+    test "and is given up on at its deadline" do
+      uuid = Ecto.UUID.generate()
+      Stub.hold(uuid, 1, :hangs)
+
+      {result, log} =
+        with_log(fn -> Auth.run_sign_in_credential_hooks(uuid, :count, [Stub], 50) end)
+
+      assert result == %{total: 0, failed?: true}
+      assert log =~ "did not answer in 50 ms"
+      assert_received {:sign_in_credentials, :count, ^uuid, hook}
+      refute Process.alive?(hook)
+    end
+  end
+
+  describe "the OAuth callback" do
+    test "asks no module about an account it has just created" do
+      email = "new_#{System.unique_integer([:positive])}@example.com"
+
+      assert {:ok, user} = google_callback(email)
+
+      assert %{method: "oauth", exclusive: true} = proof(user)
+      refute_received {:sign_in_credentials, _, _, _}
+    end
+
+    test "asks about an unconfirmed account that was already there" do
+      user = register()
+      Stub.hold(user.uuid, 1)
+
+      assert {:ok, _} = google_callback(user.email)
+
+      assert Stub.held(user.uuid) == 0
+      assert %{method: "oauth", exclusive: true} = proof(user)
+    end
+
+    test "refuses a method nothing accepts" do
+      assert_raise ArgumentError, ~r/unknown email proof method/, fn ->
+        Auth.confirm_in_oauth_callback(register(), "carrier_pigeon")
+      end
+    end
+  end
+
+  defp google_callback(email) do
+    OAuth.handle_oauth_callback(%Ueberauth.Auth{
+      provider: :google,
+      uid: "uid-#{System.unique_integer([:positive])}",
+      info: %Ueberauth.Auth.Info{email: email, first_name: "A", last_name: "B"},
+      credentials: %Ueberauth.Auth.Credentials{token: "t"},
+      extra: %Ueberauth.Auth.Extra{raw_info: %{user: %{"email_verified" => true}}}
+    })
   end
 end

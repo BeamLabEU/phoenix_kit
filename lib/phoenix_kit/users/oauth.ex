@@ -273,13 +273,15 @@ if Code.ensure_loaded?(Ueberauth) do
     # it") was an assumption about every provider and every account type, and
     # confirming on it turned an unverified provider address into a confirmed
     # local account.
-    defp maybe_confirm_user(%User{confirmed_at: nil} = user, oauth_data) do
+    defp maybe_confirm_user(user, oauth_data, opts \\ [])
+
+    defp maybe_confirm_user(%User{confirmed_at: nil} = user, oauth_data, opts) do
       # The rotation writes the proof, if the provider proved this address, so that it is
       # marked exclusive in the same transaction. `record_email_proof/2` announces it once
       # the callback has committed.
       method = if proves_address?(oauth_data, user), do: "oauth"
 
-      case Auth.confirm_in_oauth_callback(user, method) do
+      case Auth.confirm_in_oauth_callback(user, method, opts) do
         {:ok, confirmed_user} ->
           PhoenixKit.Activity.log(%{
             action: "user.email_confirmed",
@@ -298,7 +300,7 @@ if Code.ensure_loaded?(Ueberauth) do
       end
     end
 
-    defp maybe_confirm_user(%User{} = user, _oauth_data), do: {:ok, user}
+    defp maybe_confirm_user(%User{} = user, _oauth_data, _opts), do: {:ok, user}
 
     # Save OAuth avatar URL to user's custom_fields if available
     # This enables displaying the OAuth provider's avatar in the UI
@@ -464,7 +466,7 @@ if Code.ensure_loaded?(Ueberauth) do
         # confirmed local account.
         {:ok, user} ->
           if provider_asserts_verified_email?(oauth_data) do
-            maybe_confirm_user(user, oauth_data)
+            maybe_confirm_user(user, oauth_data, new_account: true)
           else
             deliver_oauth_confirmation(user)
             {:ok, user}

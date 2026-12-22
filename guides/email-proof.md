@@ -84,10 +84,21 @@ def sign_in_credentials(user_uuid, :end) do
 end
 ```
 
-It runs inline in the sign-in with no deadline: quick database work only, no
-network calls. Core asks every registered module, enabled or not, so answer `0`
-when the module has no tables yet. A module that raises or answers anything but a count costs the
-account its mark, not its sign-in. A module that has such a credential and does
+Each call runs in a task of its own, with its own database connection and a
+2000 ms deadline, while the sign-in waits: quick database work only, no network
+calls. After the commit core counts once more, so a credential added while the
+rotation ran takes the mark back. Core asks every registered module, enabled or
+not, so answer `0` when the module has no tables yet. A module that raises,
+misses the deadline or answers anything but a count costs the account its mark,
+not its sign-in.
+
+Inside a caller's transaction (the OAuth confirmation of an existing unconfirmed
+account is one) the hook needs a second connection from the pool. **Under the
+Ecto SQL sandbox it has none**: a query there waits for the test's connection and
+misses the deadline, so the test sees a slow sign-in and no mark. Test the
+callback by calling it, and core's use of it outside a transaction.
+
+A module that has such a credential and does
 not implement the callback makes `email_proven?/1` answer true while the
 credential still works.
 
