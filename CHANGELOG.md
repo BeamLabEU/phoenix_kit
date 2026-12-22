@@ -48,6 +48,10 @@
   Set `config :phoenix_kit, :offline, build_id: ...` to a public string shared
   by nodes serving the same build. A tab from a different build must reload,
   even when script names stay the same. See [Deployments](guides/offline-media.md#deployments).
+- **InternetData as a geolocation provider.** Name `:internetdata` in
+  `config :phoenix_kit, :geolocation_providers` to look addresses up at internetdata.io over
+  HTTPS. The country needs no key; `config :phoenix_kit, :internetdata_api_key` adds the
+  region and city where the key's plan has them. The default providers stay the same.
 
 ### Changed
 
