@@ -30184,6 +30184,11 @@ msgstr "Nie wiadomo, czy został usunięty."
 msgid "Enter the admin Access Key ID and the Secret Access Key."
 msgstr "Wpisz identyfikator klucza dostępu i tajny klucz dostępu administratora."
 
+#: lib/phoenix_kit_web/components/core/ses_provision.ex:547
+#, elixir-autogen, elixir-format
+msgid "Another Amazon SES connection already uses this IAM user name. Two connections must not share one user — choose a different connection name or IAM user name."
+msgstr "Inne połączenie Amazon SES używa już tej nazwy użytkownika IAM. Dwa połączenia nie mogą współdzielić jednego użytkownika — wybierz inną nazwę połączenia lub użytkownika IAM."
+
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:522
 #, elixir-autogen, elixir-format
 msgid "That IAM user name is not allowed. Use letters, digits and + = , . @ _ - only, up to 64 characters, starting with a letter or digit."

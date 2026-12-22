@@ -261,14 +261,20 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
 
   # The temporary admin key form is running: the connection form is disabled in
   # the page, and a hand-made event does nothing either (a second Create would
-  # make a duplicate connection).
+  # make a duplicate connection). The SES panel's own events are refused too:
+  # the run fixed its region and user name at start, and a change mid-run would
+  # desync what the page shows from what the run saves.
   def handle_event(event, _params, %{assigns: %{provision: %{running?: true}}} = socket)
       when event in [
              "save_form",
              "create_connection",
              "save_setup",
              "rename_connection",
-             "delete_connection"
+             "delete_connection",
+             "aws_region_changed",
+             "ses_user_name_changed",
+             "ses_connection_name_blurred",
+             "disconnect_account"
            ],
       do: {:noreply, socket}
 
@@ -337,7 +343,15 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
   # Events — OAuth disconnect
   # ---------------------------------------------------------------------------
 
-  def handle_event("disconnect_account", _params, socket) do
+  # The button renders only for an OAuth connection that is connected; the
+  # server checks the same, so a hand-made event on another provider's page
+  # cannot wipe a non-OAuth connection's fields (disconnect keeps only
+  # provider/auth_type/name/owner for them).
+  def handle_event(
+        "disconnect_account",
+        _params,
+        %{assigns: %{provider: %{auth_type: :oauth2}}} = socket
+      ) do
     uuid = socket.assigns.uuid
 
     case Integrations.disconnect(uuid, Actor.uuid(socket)) do
@@ -358,6 +372,8 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
         {:noreply, assign(socket, :error, integration_error(reason))}
     end
   end
+
+  def handle_event("disconnect_account", _params, socket), do: {:noreply, socket}
 
   # ---------------------------------------------------------------------------
   # Events — OAuth connect
