@@ -2542,18 +2542,20 @@ defmodule PhoenixKitWeb.Integration do
         end
 
         scope unquote(internal_scope_path), PhoenixKit.Modules.Publishing.Web do
-          # :phoenix_kit_publishing_internal (restore_path) MUST run before
-          # :phoenix_kit_locale_validation — the locale plug's dialect/invalid
-          # redirects build their Location from conn.path_info/script_name
-          # (via locale_segment_path/3, not string surgery on
-          # conn.request_path), and before the restore those still carry
-          # the internal dispatch prefix, so the redirect leaks
-          # /__phoenix_kit_publishing_dispatch/... to the browser (404).
+          # :phoenix_kit_publishing_internal (restore_path) runs FIRST, so
+          # every plug after it sees the address the visitor asked for:
+          # the locale plug's dialect/invalid redirects build their Location
+          # from conn.path_info/script_name, and the host's :browser
+          # pipeline carries the Website access plug, whose gate sends the
+          # visitor back to conn.request_path after the password and whose
+          # redirect to production keeps it. Before the restore those still
+          # carry the internal dispatch prefix, which then leaks to the
+          # browser (/access?to=/__phoenix_kit_publishing_dispatch/...).
           # Pipelines run after route binding, so restore_path is safe here.
           pipe_through [
+            :phoenix_kit_publishing_internal,
             :browser,
             :phoenix_kit_auto_setup,
-            :phoenix_kit_publishing_internal,
             :phoenix_kit_locale_validation,
             :phoenix_kit_optional_scope
           ]
