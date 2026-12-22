@@ -51,6 +51,21 @@ defmodule PhoenixKit.AWS.RegionTest do
     end
   end
 
+  test "dns_suffix/1 follows the partition" do
+    assert Region.dns_suffix("eu-north-1") == "amazonaws.com"
+    assert Region.dns_suffix("us-gov-west-1") == "amazonaws.com"
+    assert Region.dns_suffix("cn-north-1") == "amazonaws.com.cn"
+    assert Region.dns_suffix("eusc-de-east-1") == "amazonaws.eu"
+    assert Region.dns_suffix("us-iso-east-1") == "c2s.ic.gov"
+    assert Region.dns_suffix("us-isob-east-1") == "sc2s.sgov.gov"
+    assert Region.dns_suffix("us-isof-east-1") == "csp.hci.ic.gov"
+    assert Region.dns_suffix("eu-isoe-west-1") == "cloud.adc-e.uk"
+
+    # Not a region: the commercial suffix, as partition/1 answers "aws".
+    assert Region.dns_suffix("") == "amazonaws.com"
+    assert Region.dns_suffix(nil) == "amazonaws.com"
+  end
+
   test "Validators.valid_aws_region?/1 is the same check" do
     for region <- ["eu-central-2", "eu-central-2\n", "", nil] do
       assert Validators.valid_aws_region?(region) == Region.valid?(region)
