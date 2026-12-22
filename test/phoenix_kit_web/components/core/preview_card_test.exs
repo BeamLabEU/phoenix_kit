@@ -195,6 +195,30 @@ defmodule PhoenixKitWeb.Components.Core.PreviewCardTest do
       assert PreviewCard.image_url(%{uuid: "img-1"}, "medium") =~ "img-1"
       assert PreviewCard.image_url(%{uuid: "img-1"}, "medium") =~ "medium"
     end
+
+    test "file_url/1 picks a pre-minted :url, else signs the original" do
+      # A private library's time-window token (or a versioned URL) wins…
+      assert PreviewCard.file_url(%{uuid: "f-1", url: "/files/f-1?token=w abc"}) ==
+               "/files/f-1?token=w abc"
+
+      # …and the fallback is the permanent token, which a private file's route
+      # refuses — the caller of such a file must pass :url.
+      assert PreviewCard.file_url(%{uuid: "f-1"}) =~ "f-1"
+    end
+
+    test "a file entry's :url is what the slide and the Open links render" do
+      html =
+        render_card(%{
+          files: [
+            %{uuid: "f-1", name: "spec.pdf", size: 100, pdf?: true, url: "/files/f-1?token=w"}
+          ]
+        })
+
+      assert html =~ ~s(data="/files/f-1?token=w")
+      # No fallback permanent-token URL (/file/<uuid>/<variant>/<token>) is
+      # minted for this entry.
+      refute html =~ "/file/f-1/original/"
+    end
   end
 
   describe "fields" do
