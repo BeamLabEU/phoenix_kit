@@ -239,6 +239,7 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
       PrefixConfig,
       RateLimiterConfig,
       TestFixturesIntegration,
+      TouchedFiles,
       ViewerLibraries
     }
 
@@ -379,63 +380,67 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
         # second hands it to `full_update/2` (which decides whether it runs at all).
         igniter_pass = fn -> super(argv) end
 
-        # If --status flag, handle directly and exit
-        cond do
-          Keyword.get(elem(opts, 0), :status) ->
-            show_status(elem(opts, 0))
-            :ok
+        # If --status flag, handle directly and exit. Every other run ends
+        # with the list of files it touched (TouchedFiles: Igniter shows a
+        # diff only when it asks, and the steps after it write on their own).
+        TouchedFiles.around(fn ->
+          cond do
+            Keyword.get(elem(opts, 0), :status) ->
+              show_status(elem(opts, 0))
+              :ok
 
-          Keyword.get(elem(opts, 0), :migrate_only) ->
-            migrate_only_update(elem(opts, 0))
+            Keyword.get(elem(opts, 0), :migrate_only) ->
+              migrate_only_update(elem(opts, 0))
 
-          Keyword.get(elem(opts, 0), :no_start) ->
-            schema_only_update(elem(opts, 0))
+            Keyword.get(elem(opts, 0), :no_start) ->
+              schema_only_update(elem(opts, 0))
 
-          true ->
-            # CRITICAL: Check if required configuration exists BEFORE starting app
-            # This prevents configuration timing issues where config is added via Igniter
-            # but the app has already started with cached (missing) configuration
+            true ->
+              # CRITICAL: Check if required configuration exists BEFORE starting app
+              # This prevents configuration timing issues where config is added via Igniter
+              # but the app has already started with cached (missing) configuration
 
-            # Check if this is a retry pass (automatic restart after adding config)
-            is_retry = Process.get(:phoenix_kit_retry_pass, false)
-            config_status = check_required_configuration()
+              # Check if this is a retry pass (automatic restart after adding config)
+              is_retry = Process.get(:phoenix_kit_retry_pass, false)
+              config_status = check_required_configuration()
 
-            case {config_status, is_retry} do
-              {:missing, false} ->
-                # First pass: Add configuration via Igniter without starting app
-                # Store config status in Process dictionary for igniter/1 to read
-                Process.put(:phoenix_kit_config_status, :missing)
-                show_missing_config_message(argv)
-                result = first_pass_with_ledger(elem(opts, 0), igniter_pass)
+              case {config_status, is_retry} do
+                {:missing, false} ->
+                  # First pass: Add configuration via Igniter without starting app
+                  # Store config status in Process dictionary for igniter/1 to read
+                  Process.put(:phoenix_kit_config_status, :missing)
+                  show_missing_config_message(argv)
+                  result = first_pass_with_ledger(elem(opts, 0), igniter_pass)
 
-                Process.delete(:phoenix_kit_config_status)
+                  Process.delete(:phoenix_kit_config_status)
 
-                after_first_pass(elem(opts, 0), result, argv)
+                  after_first_pass(elem(opts, 0), result, argv)
 
-              {:ok, _} ->
-                # Second pass (automatic or manual): Configuration exists, safe to start app
-                # Store config status in Process dictionary for igniter/1 to read
-                Process.put(:phoenix_kit_config_status, :ok)
+                {:ok, _} ->
+                  # Second pass (automatic or manual): Configuration exists, safe to start app
+                  # Store config status in Process dictionary for igniter/1 to read
+                  Process.put(:phoenix_kit_config_status, :ok)
 
-                run_second_pass(elem(opts, 0), igniter_pass)
+                  run_second_pass(elem(opts, 0), igniter_pass)
 
-              {:missing, true} ->
-                # Safety: Configuration still missing after retry
-                Mix.shell().error("""
+                {:missing, true} ->
+                  # Safety: Configuration still missing after retry
+                  Mix.shell().error("""
 
-                ❌ Configuration was not added successfully after automatic retry.
+                  ❌ Configuration was not added successfully after automatic retry.
 
-                This may indicate a problem with your config/config.exs file.
-                Please check the file manually and ensure it's writable.
+                  This may indicate a problem with your config/config.exs file.
+                  Please check the file manually and ensure it's writable.
 
-                Then run manually:
-                  mix phoenix_kit.update #{Enum.join(argv, " ")}
-                """)
+                  Then run manually:
+                    mix phoenix_kit.update #{Enum.join(argv, " ")}
+                  """)
 
-                Process.delete(:phoenix_kit_retry_pass)
-                :error
-            end
-        end
+                  Process.delete(:phoenix_kit_retry_pass)
+                  :error
+              end
+          end
+        end)
       end
     end
 
