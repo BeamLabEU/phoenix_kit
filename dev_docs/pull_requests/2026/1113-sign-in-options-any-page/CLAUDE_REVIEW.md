@@ -61,3 +61,8 @@ partition 1 of 3 and `--max-cases 4` it fails the same way on `632dcb0b1`. The t
 Admin role's row, which another async test's sandbox transaction holds past the 15 s query timeout.
 After the fix, that partition was run again (same single failure), as were the sign-in tests (642, 0
 failures).
+
+**That failure, fixed 2026-12-22** (`test/test_helper.exs`): `mix test` runs async tests while it is still
+compiling the other files, so the first test to open an admin page waited in the code server's queue for
+every module, holding the Admin role's row. All code is now loaded before the first test. With the same
+seed the permissions test passes and the longest sampled wait for the row went from over 14 s to under 3 s.

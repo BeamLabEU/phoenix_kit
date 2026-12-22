@@ -213,4 +213,22 @@ exclude =
     true -> []
   end
 
+# Load all code now, before any test holds a database lock.
+#
+# `mix test` runs async tests while it is still compiling the other test files.
+# For those first 20 seconds the compiler keeps the code server's queue full, and
+# each module a running test uses for the first time waits its turn there. The
+# first test to open an admin page needs dozens, so it took over 14 seconds
+# inside its sandbox transaction. A row it had locked in `setup` (granting a
+# permission locks the role's row) stayed locked, and a test waiting for that row
+# hit the 15 s query timeout. Which test lost depended on the seed.
+#
+# Every loaded application, not only the direct dependencies: a page request goes
+# through Plug, DBConnection and others we do not list. Best effort: a module that
+# cannot load here is loaded, or fails, on first use as before.
+_ =
+  Application.loaded_applications()
+  |> Enum.flat_map(fn {app, _, _} -> Application.spec(app, :modules) || [] end)
+  |> :code.ensure_modules_loaded()
+
 ExUnit.start(exclude: exclude)

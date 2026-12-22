@@ -40,6 +40,14 @@ defmodule PhoenixKitWeb.ConnCase do
     pid = Sandbox.start_owner!(TestRepo, shared: not tags[:async])
     on_exit(fn -> Sandbox.stop_owner(pid) end)
 
+    # Names this test's DB connection, as `DataCase` does: a lock wait or a
+    # deadlock report then says which test holds the lock.
+    if name = tags[:test] do
+      TestRepo.query!("SELECT set_config('application_name', $1, false)", [
+        String.slice(to_string(name), 0, 63)
+      ])
+    end
+
     # The endpoint is started once for the suite in `test/test_helper.exs`.
     # Don't `start_supervised` it here — that ties the endpoint to a
     # single test pid and kills it for concurrent async tests.
