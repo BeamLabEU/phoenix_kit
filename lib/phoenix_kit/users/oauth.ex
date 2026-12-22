@@ -14,6 +14,7 @@ if Code.ensure_loaded?(Ueberauth) do
 
     alias PhoenixKit.Users.Auth
     alias PhoenixKit.Users.Auth.User
+    alias PhoenixKit.Users.EmailProof
     alias PhoenixKit.Users.OAuthProvider
     alias PhoenixKit.Users.RateLimiter
     alias PhoenixKit.Users.Referrals
@@ -47,6 +48,27 @@ if Code.ensure_loaded?(Ueberauth) do
           {:error, reason} -> Repo.rollback(reason)
         end
       end)
+      |> record_email_proof(oauth_data)
+    end
+
+    # After the commit: the sign-in stands whether or not the proof could be written.
+    defp record_email_proof({:ok, %User{} = user}, oauth_data) do
+      if proves_address?(oauth_data, user),
+        do: {:ok, EmailProof.record(user, "oauth")},
+        else: {:ok, user}
+    end
+
+    defp record_email_proof(error, _oauth_data), do: error
+
+    # Proof of the account's address needs the provider's own claim about it, about this
+    # very address. A stored link signs in without looking at the address, and
+    # `oauth_require_verified_email` off lets an unasserted one attach: neither proves it.
+    # Facebook's `verified` describes the account, not the address.
+    defp proves_address?(%{provider: "facebook"}, _user), do: false
+
+    defp proves_address?(oauth_data, %User{email: email}) do
+      provider_asserts_verified_email?(oauth_data) and
+        normalize_email(oauth_data[:email]) == normalize_email(email)
     end
 
     @doc """
@@ -252,7 +274,9 @@ if Code.ensure_loaded?(Ueberauth) do
     # confirming on it turned an unverified provider address into a confirmed
     # local account.
     defp maybe_confirm_user(%User{confirmed_at: nil} = user) do
-      case Auth.confirm_user_from_external_proof(user) do
+      # The proof of the address is recorded after the callback commits
+      # (`record_email_proof/2`), under a stricter rule than this confirmation.
+      case Auth.confirm_user_from_external_proof(user, method: nil) do
         {:ok, confirmed_user} ->
           PhoenixKit.Activity.log(%{
             action: "user.email_confirmed",

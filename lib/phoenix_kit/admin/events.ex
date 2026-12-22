@@ -20,6 +20,10 @@ defmodule PhoenixKit.Admin.Events do
   - `{:user_created, user}` - New user registered
   - `{:user_updated, user}` - User profile/status updated
   - `{:user_confirmed, user}` - User email confirmed
+  - `{:email_proven, user, %{method: method, at: datetime}}` - The holder of the account
+    proved its email address (`PhoenixKit.Users.Auth.email_proven?/2`); sent on every new
+    proof, so a magic-link sign-in sends it again. A subscriber that acts on it reads the
+    user again and asks `email_proven?/2`
   - `{:user_unconfirmed, user}` - User email unconfirmed
   - `{:user_role_assigned, user, role_name}` - Role assigned to user
   - `{:user_role_removed, user, role_name}` - Role removed from user
@@ -87,24 +91,29 @@ defmodule PhoenixKit.Admin.Events do
   Broadcasts user update event to admin panels.
   """
   def broadcast_user_updated(user) do
-    user =
-      case user do
-        %User{} ->
-          %{
-            user
-            | active_role_uuid: nil,
-              acting_user_uuid: nil,
-              acting_session_uuid: nil,
-              organization_manager_uuid: nil
-          }
-
-        other ->
-          other
-      end
-
-    broadcast(@topic_users, {:user_updated, user})
+    broadcast(@topic_users, {:user_updated, without_session_fields(user)})
     maybe_broadcast_stats_updated()
   end
+
+  @doc """
+  Broadcasts that the holder of an account proved its email address.
+  """
+  def broadcast_email_proven(user, %{method: _, at: _} = proof) do
+    broadcast(@topic_users, {:email_proven, without_session_fields(user), proof})
+  end
+
+  # Fields only a session loader fills never go into a shared broadcast.
+  defp without_session_fields(%User{} = user) do
+    %{
+      user
+      | active_role_uuid: nil,
+        acting_user_uuid: nil,
+        acting_session_uuid: nil,
+        organization_manager_uuid: nil
+    }
+  end
+
+  defp without_session_fields(other), do: other
 
   @doc """
   Broadcasts user role assignment event to admin panels.

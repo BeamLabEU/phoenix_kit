@@ -13,7 +13,7 @@ defmodule PhoenixKit.Users.WelcomeEmail do
   address:
 
     * `Auth.confirm_user/1` — the link in the confirmation email;
-    * `Auth.confirm_user_from_external_proof/1` — signing in with a magic
+    * `Auth.confirm_user_from_external_proof/2` — signing in with a magic
       link, or with an OAuth provider that verified the address, while the
       account is unconfirmed (a new OAuth account included);
     * `Auth.update_user_email/2` — an unconfirmed account that corrects its
@@ -23,8 +23,8 @@ defmodule PhoenixKit.Users.WelcomeEmail do
   An administrator confirming an account by hand (`Auth.toggle_user_confirmation/2`,
   `Auth.admin_confirm_user/1`) sends nothing: the reader did not do anything,
   and an operator confirming imported accounts must not mail every one of
-  them. `admin_confirm_user/1` stays silent for the same reason — magic-link
-  registration calls this module itself, after it.
+  them. Magic-link registration confirms through its own function and calls
+  this module itself, after it.
 
   ## Only a real transition
 
@@ -45,7 +45,7 @@ defmodule PhoenixKit.Users.WelcomeEmail do
   address (`multi/1`), so the job exists exactly when the confirmation does:
   a rollback — of the confirmation, or of a caller's transaction around it,
   such as the OAuth callback's — takes the job with it. Magic-link
-  registration enqueues it right after `admin_confirm_user/1` has committed,
+  registration enqueues it right after its confirmation has committed,
   outside any transaction. Nothing is claimed and nothing is sent while a
   transaction is open, and no mail server ever holds a row lock — except
   under Oban's `testing: :inline`, which runs a job the moment it is

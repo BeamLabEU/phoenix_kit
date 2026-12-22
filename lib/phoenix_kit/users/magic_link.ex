@@ -370,7 +370,7 @@ defmodule PhoenixKit.Users.MagicLink do
   # Auto-confirm user if not yet confirmed
   # If user can click the magic link, they have proven email ownership
   defp confirm_user_if_needed(%User{confirmed_at: nil} = user) do
-    case Auth.confirm_user_from_external_proof(user) do
+    case Auth.confirm_user_from_external_proof(user, method: "magic_link") do
       {:ok, confirmed_user} ->
         PhoenixKit.Activity.log(%{
           action: "user.email_confirmed",
@@ -389,7 +389,9 @@ defmodule PhoenixKit.Users.MagicLink do
     end
   end
 
-  defp confirm_user_if_needed(%User{} = user), do: {:ok, user}
+  # Every sign-in through a link is a fresh proof of the address.
+  defp confirm_user_if_needed(%User{} = user),
+    do: Auth.confirm_user_from_external_proof(user, method: "magic_link")
 
   # Get configured repo module
   defp repo do

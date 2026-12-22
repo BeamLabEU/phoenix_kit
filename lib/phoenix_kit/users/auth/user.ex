@@ -11,6 +11,7 @@ defmodule PhoenixKit.Users.Auth.User do
   - `hashed_password`: Bcrypt-hashed password stored in database (redacted)
   - `current_password`: Virtual field for password confirmation (redacted)
   - `confirmed_at`: Timestamp when email was confirmed (nil for unconfirmed accounts)
+  - `email_proof`: How and when the holder proved the address (`PhoenixKit.Users.EmailProof`)
 
   ## Security Features
 
@@ -53,6 +54,7 @@ defmodule PhoenixKit.Users.Auth.User do
           contact_email: String.t() | nil,
           acting_user_uuid: UUIDv7.t() | nil,
           confirmed_at: DateTime.t() | nil,
+          email_proof: map() | nil,
           user_timezone: String.t() | nil,
           registration_ip: String.t() | nil,
           registration_country: String.t() | nil,
@@ -91,6 +93,9 @@ defmodule PhoenixKit.Users.Auth.User do
     field :managed_by_members, :boolean, default: false
     field :contact_email, :string
     field :confirmed_at, :utc_datetime
+    # How the holder proved the email address (`PhoenixKit.Users.EmailProof`). Written only by
+    # core's sign-in and confirmation paths - never add it to a `cast/3` list.
+    field :email_proof, :map
     field :user_timezone, :string
     field :registration_ip, :string
     field :registration_country, :string

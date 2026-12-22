@@ -329,7 +329,10 @@ defmodule PhoenixKit.Users.ManagedOrganizations do
       email: "org-#{uuid}@organization.invalid",
       hashed_password: Bcrypt.hash_pwd_salt(Base.encode64(:crypto.strong_rand_bytes(32))),
       google_email: nil,
-      confirmed_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      confirmed_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      # No holder proved the placeholder address, and the old proof names one the
+      # account gave up.
+      email_proof: nil
     ]
   end
 

@@ -2,6 +2,19 @@
 
 ### Added
 
+- **Record how an account's email address was proven.** `PhoenixKit.Users.Auth.email_proven?/2`
+  says whether the holder proved the account's current address, and `email_proof/1` returns
+  `%{email, method, at}`. `confirmed_at` does not say this: an administrator sets it, and it stays
+  when an operator changes the email. A proof is written by magic-link sign-in and registration,
+  by OAuth when the provider asserts it verified the address (not Facebook), by the email change
+  link, by `confirm_user_from_external_proof/2` (which takes `method:`, and on a confirmed account
+  now records a fresh proof) and by the confirmation link (`"email_link"`, which `email_proven?/2`
+  accepts only when listed in `methods:`). Existing accounts have no proof until their holder next
+  proves the address; there is no backfill. New column `phoenix_kit_users.email_proof`
+  (migration V242). Every new proof is broadcast on the admin users topic as
+  `{:email_proven, user, %{method, at}}`; a host or module LiveView subscribed to that topic needs
+  a catch-all `handle_info/2`.
+
 - **Offer the site's sign-in methods on any page.** `PhoenixKit.SignInOptions.for_page/2`
   lists the ways in that are on right now for the log-in or registration page (passkey,
   magic link, QR code, the OAuth providers and every enabled module's `sign_in_methods/0`

@@ -353,6 +353,62 @@ between the on_mount load and the subscribe cannot be missed. The email-link
 LiveView (`Users.Confirmation`) resolves the same destination, so the two tabs
 can never diverge.
 
+## Proof of the email address
+
+`confirmed_at` does not say that the account's holder proved the address: an
+administrator sets it (`admin_confirm_user/1`, the confirmation toggle) and it
+stays when an operator rewrites the email. A module that hands something over on
+the strength of an address (attaching earlier guest orders, say) asks for the
+proof instead:
+
+```elixir
+Auth.email_proven?(user)                                   # the current address
+Auth.email_proven?(user, methods: ["magic_link", "oauth"]) # only these
+Auth.email_proven?(user, after: cutoff)                    # and only since then
+Auth.email_proof(user)  # %{email: …, method: …, at: …} | nil
+```
+
+A module that must run on an older core asks
+`function_exported?(PhoenixKit.Users.Auth, :email_proven?, 2)` (after
+`Code.ensure_loaded?/1`) and treats "no function" as "not proven".
+
+The proof is `users.email_proof` (V242), one per account, the latest wins. It
+names the address it was made for, so an operator rewriting the email leaves a
+proof that no longer matches. Code: `PhoenixKit.Users.EmailProof`.
+
+| Writer | Method |
+|---|---|
+| magic-link sign-in, first or later | `"magic_link"` |
+| completing a magic-link registration | `"magic_link_registration"` |
+| OAuth callback, see below | `"oauth"` |
+| `confirm_user_from_external_proof/2`, no `:method` | `"external_proof"` |
+| the email change link (`update_user_email/2`), for the new address | `"email_change"` |
+| the confirmation link (`confirm_user/1`) | `"email_link"` |
+
+- **`"email_link"` is not accepted by default.** The link confirms an account a
+  stranger may have pre-registered with a password, and keeps that password. A
+  caller that trusts it lists it in `:methods`.
+- ⚠️ **A proof is about the address, not about who else can sign in.** A
+  pre-registered account confirmed by `"email_link"` keeps its password, and the
+  holder's later magic-link sign-in records a `"magic_link"` proof on it.
+- **OAuth records a proof only when the provider asserts that it verified the
+  account's current address.** A sign-in through a stored link with another
+  address, one let in by `oauth_require_verified_email` turned off, and Facebook
+  (its `verified` describes the account, not the address) record nothing.
+- **Never a proof:** `admin_confirm_user/1`, `toggle_user_confirmation/2`,
+  `Roles.grant_owner/1`, profile edits, a password reset, imports, fixtures.
+  ⚠️ A new path that confirms an account writes a proof only when the holder
+  themselves just showed control of the inbox.
+- **Existing accounts have none** until their holder next proves the address.
+  There is no backfill: neither `confirmed_at` nor the activity feed names the
+  address that was proven.
+- **Event:** `{:email_proven, user, %{method: …, at: …}}` on the admin users
+  topic (`Events.subscribe_to_users/0`), beside `{:user_confirmed, user}`, on
+  every new proof. A subscriber reads the user again and asks `email_proven?/2`
+  before it acts.
+
+Tests: `test/integration/users/email_proof_test.exs`.
+
 ## Passkeys
 
 Opt-in (`passkey_login_enabled`, Settings → Authorization). Plan and decisions:

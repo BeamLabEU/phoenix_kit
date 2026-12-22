@@ -1417,6 +1417,9 @@ defmodule PhoenixKitWeb.Live.Users.Users do
     {:noreply, socket}
   end
 
+  # The list shows nothing of a proof; the clause keeps the message from crashing it.
+  def handle_info({:email_proven, _user, _proof}, socket), do: {:noreply, socket}
+
   def handle_info({:user_unconfirmed, _user}, socket) do
     socket =
       socket

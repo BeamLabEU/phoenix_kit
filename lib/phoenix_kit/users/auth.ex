@@ -27,6 +27,7 @@ defmodule PhoenixKit.Users.Auth do
   - `deliver_user_confirmation_instructions/1` - Send confirmation email
   - `confirm_user/1` - Confirm user account with token
   - `update_user_email/2` - Change user email with confirmation
+  - `email_proven?/2` - Whether the holder proved the account's current address
 
   ### Session Management
 
@@ -87,6 +88,7 @@ defmodule PhoenixKit.Users.Auth do
   alias PhoenixKit.Users.{
     CustomFields,
     EmailDomain,
+    EmailProof,
     RateLimiter,
     Referrals,
     Role,
@@ -1049,6 +1051,7 @@ defmodule PhoenixKit.Users.Auth do
       # dashboard subscribed to `@topic_users` would see a false "just
       # confirmed" event on every routine email change.
       if was_unconfirmed?, do: Events.broadcast_user_confirmed(updated_user)
+      EmailProof.announce(updated_user)
 
       PhoenixKit.Activity.log(%{
         action: "user.email_changed",
@@ -1071,6 +1074,8 @@ defmodule PhoenixKit.Users.Auth do
       user
       |> User.email_changeset(%{email: email})
       |> User.confirm_changeset()
+      # Opening the link in the new inbox proves the new address.
+      |> EmailProof.put(EmailProof.new(email, "email_change"))
 
     # "Wrong email?" on an unconfirmed account: the new address is the first
     # one the reader has proven, so this is their confirmation too — when the
@@ -2050,7 +2055,8 @@ defmodule PhoenixKit.Users.Auth do
   Confirms a user by the given token.
 
   If the token matches, the user account is marked as confirmed
-  and the token is deleted.
+  and the token is deleted. The proof of the address is recorded as
+  `"email_link"`, which `email_proven?/2` accepts only when asked to.
   """
   def confirm_user(token) do
     with {:ok, query} <- UserToken.verify_email_token_query(token, "confirm"),
@@ -2059,6 +2065,7 @@ defmodule PhoenixKit.Users.Auth do
            Repo.transaction(confirm_user_multi(user)) do
       # Broadcast confirmation event
       Events.broadcast_user_confirmed(updated_user)
+      EmailProof.announce(updated_user)
 
       PhoenixKit.Activity.log(%{
         action: "user.email_confirmed",
@@ -2082,7 +2089,10 @@ defmodule PhoenixKit.Users.Auth do
   defp confirm_user_multi(user) do
     Ecto.Multi.new()
     |> WelcomeEmail.track_transition(user)
-    |> Ecto.Multi.update(:user, User.confirm_changeset(user))
+    |> Ecto.Multi.update(
+      :user,
+      user |> User.confirm_changeset() |> EmailProof.put(EmailProof.new(user.email, "email_link"))
+    )
     |> Ecto.Multi.delete_all(:tokens, UserToken.by_user_and_contexts_query(user, ["confirm"]))
     |> WelcomeEmail.multi()
   end
@@ -2090,10 +2100,9 @@ defmodule PhoenixKit.Users.Auth do
   @doc """
   Manually confirms a user account (admin function).
 
-  Sends no welcome email (`PhoenixKit.Users.WelcomeEmail`): an administrator
-  confirming an account is not the reader proving their address. A flow that
-  confirms through here on the reader's behalf — magic-link registration —
-  calls `WelcomeEmail.after_confirmation/1` itself.
+  Sends no welcome email (`PhoenixKit.Users.WelcomeEmail`) and records no
+  proof of the address (`email_proven?/2`): an administrator confirming an
+  account is not the reader proving their address.
 
   ## Examples
 
@@ -2116,6 +2125,64 @@ defmodule PhoenixKit.Users.Auth do
     end
   end
 
+  @doc false
+  # Magic-link registration's own confirmation: the emailed link the form was opened from
+  # proves the address. Unlike `confirm_user_from_external_proof/2` it keeps the password,
+  # which the person chose on that form a moment ago.
+  def confirm_magic_link_registration(%User{} = user) do
+    proof = EmailProof.new(user.email, "magic_link_registration")
+
+    case user |> User.confirm_changeset() |> EmailProof.put(proof) |> Repo.update() do
+      {:ok, confirmed_user} = result ->
+        Events.broadcast_user_confirmed(confirmed_user)
+        EmailProof.announce(confirmed_user)
+        result
+
+      error ->
+        error
+    end
+  end
+
+  @doc """
+  The proof that the holder of `user` proved an email address:
+  `%{email: …, method: …, at: …}`, or `nil`.
+
+  The proof names the address it was made for, which an operator may have changed
+  since; to ask about the current address use `email_proven?/2`. It reads the
+  struct passed in: load the user again when the answer must be current.
+  """
+  @spec email_proof(User.t()) :: EmailProof.t() | nil
+  def email_proof(%User{} = user), do: EmailProof.get(user)
+
+  @doc """
+  Whether the holder of `user` proved the account's CURRENT email address.
+
+  `confirmed_at` does not answer this: an administrator can set it, and it stays
+  when an operator changes the address. See `PhoenixKit.Users.EmailProof` for the
+  methods and for what a proof does not say.
+
+  ## Options
+
+    * `:methods` - the methods to accept, as strings. Default: every method of
+      `email_proof_methods/0` except `"email_link"`.
+    * `:after` - a `DateTime`; only a proof made after it counts.
+    * `:before` - a `DateTime`; only a proof made before it counts.
+
+  Proofs are kept to the second, and both bounds are strict. Accounts that
+  predate this have no proof until their holder next proves the address (for
+  example by signing in with a magic link).
+
+      email_proven?(user)
+      email_proven?(user, methods: ["magic_link", "oauth", "email_link"])
+      email_proven?(user, after: order.inserted_at)
+  """
+  @spec email_proven?(User.t(), keyword()) :: boolean()
+  def email_proven?(%User{} = user, opts \\ []), do: EmailProof.proven?(user, opts)
+
+  @doc "The methods core records, for `email_proven?/2`'s `:methods`."
+  @spec email_proof_methods() :: [String.t()]
+  def email_proof_methods, do: EmailProof.methods()
+
   @doc """
   Confirms an account whose email ownership was just proven by an external
   channel (verified OAuth email, magic link) rather than by the confirmation
@@ -2129,17 +2196,28 @@ defmodule PhoenixKit.Users.Auth do
   rotated to an unguessable value. The rightful owner sets a password via
   "forgot password" if they want one; they never knew the old one.
 
-  Already-confirmed users are returned unchanged.
+  An already-confirmed account gets a fresh proof of its address and is
+  otherwise unchanged.
+
+  ## Options
+
+    * `:method` - how the address was proven, recorded as the proof
+      (`email_proof/1`). Default `"external_proof"`. Pass `nil` to confirm
+      without recording a proof, when the channel did not prove this address.
   """
-  @spec confirm_user_from_external_proof(User.t()) ::
+  @spec confirm_user_from_external_proof(User.t(), keyword()) ::
           {:ok, User.t()} | {:error, Ecto.Changeset.t()}
-  def confirm_user_from_external_proof(%User{confirmed_at: nil} = user) do
+  def confirm_user_from_external_proof(user, opts \\ [])
+
+  def confirm_user_from_external_proof(%User{confirmed_at: nil} = user, opts) do
     rotated_hash = Bcrypt.hash_pwd_salt(:crypto.strong_rand_bytes(32) |> Base.encode64())
+    method = Keyword.get(opts, :method, "external_proof")
 
     changeset =
       user
       |> User.confirm_changeset()
       |> Ecto.Changeset.change(hashed_password: rotated_hash)
+      |> EmailProof.put(method && EmailProof.new(user.email, method))
 
     Ecto.Multi.new()
     # A second tab holding the same stale, unconfirmed struct confirms again;
@@ -2165,6 +2243,7 @@ defmodule PhoenixKit.Users.Auth do
         })
 
         Events.broadcast_user_confirmed(confirmed_user)
+        if method, do: EmailProof.announce(confirmed_user)
         {:ok, confirmed_user}
 
       {:error, :user, changeset, _} ->
@@ -2175,7 +2254,12 @@ defmodule PhoenixKit.Users.Auth do
     end
   end
 
-  def confirm_user_from_external_proof(%User{} = user), do: {:ok, user}
+  def confirm_user_from_external_proof(%User{} = user, opts) do
+    case Keyword.get(opts, :method, "external_proof") do
+      nil -> {:ok, user}
+      method -> {:ok, EmailProof.record(user, method)}
+    end
+  end
 
   @doc """
   Manually unconfirms a user account (admin function).
