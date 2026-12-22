@@ -1943,6 +1943,22 @@ if Code.ensure_loaded?(Igniter) do
     ]
 
     @doc """
+    Every worker PhoenixKit itself expects in a host's crontab, by name: the scheduled-jobs
+    sweep, the notification digests and the plain worker entries. For
+    `mix phoenix_kit.doctor`, which compares them with the live crontab.
+    """
+    @spec required_kit_cron_workers() :: [String.t()]
+    def required_kit_cron_workers do
+      Enum.uniq(
+        [
+          "PhoenixKit.ScheduledJobs.Workers.ProcessScheduledJobsWorker",
+          "PhoenixKit.Notifications.DigestWorker"
+        ] ++
+          Enum.map(@worker_cron_entries, &elem(&1, 1))
+      )
+    end
+
+    @doc """
     Ensures the plain worker cron entries shipped since a host's install exist.
 
     Public for the same reason as `ensure_digest_cron_entries/2`: so it can be

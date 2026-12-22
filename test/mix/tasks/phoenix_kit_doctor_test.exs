@@ -150,6 +150,47 @@ defmodule Mix.Tasks.PhoenixKit.DoctorTest do
     end
   end
 
+  describe "check_missing_cron/3 — an expected worker not in the crontab" do
+    @required ["PhoenixKit.Notifications.PruneWorker", "PhoenixKit.Handoff.PruneWorker"]
+
+    test "everything scheduled passes" do
+      config = [
+        queues: [default: 10],
+        plugins: [
+          {Oban.Plugins.Cron,
+           crontab: [
+             {"0 4 * * *", PhoenixKit.Notifications.PruneWorker},
+             {"55 4 * * *", PhoenixKit.Handoff.PruneWorker, args: %{}}
+           ]}
+        ]
+      ]
+
+      assert {:pass, _} = DoctorTask.check_missing_cron(config, @required, "")
+    end
+
+    test "a missing worker warns and names it" do
+      config = [queues: [default: 10], plugins: [{Oban.Plugins.Cron, crontab: []}]]
+
+      assert {:warn, message} = DoctorTask.check_missing_cron(config, @required, "")
+      assert message =~ "PhoenixKit.Handoff.PruneWorker"
+      assert message =~ "PhoenixKit.Notifications.PruneWorker"
+    end
+
+    test "a worker commented out in config is declined, not missing" do
+      config = [queues: [default: 10], plugins: [{Oban.Plugins.Cron, crontab: []}]]
+      text = ~s|# {"55 4 * * *", PhoenixKit.Handoff.PruneWorker}\n|
+
+      assert {:warn, message} = DoctorTask.check_missing_cron(config, @required, text)
+      refute message =~ "Handoff"
+    end
+
+    test "testing mode, plugins off and no Oban pass" do
+      assert {:pass, _} = DoctorTask.check_missing_cron([testing: :manual], @required, "")
+      assert {:pass, _} = DoctorTask.check_missing_cron([plugins: false], @required, "")
+      assert {:pass, _} = DoctorTask.check_missing_cron(nil, @required, "")
+    end
+  end
+
   describe "check_cron_queues/1 — a crontab entry with no queue to run it" do
     test "warns when a crontab worker's queue is not configured" do
       # PhoenixKit's own 2025-12-28 → 1.7.63 bug, reproduced: the entry fires
