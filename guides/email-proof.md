@@ -86,7 +86,8 @@ end
 
 Each call runs in a task of its own, with its own database connection and a
 2000 ms deadline, while the sign-in waits: quick database work only, no network
-calls. `:count` is also asked ahead of a reset
+calls. Several modules are counted at the same time and ended one after
+another. `:count` is also asked ahead of a reset
 (`reset_credentials_blockers/1`), so it must change nothing. After the commit
 core counts once more, so a credential added while the rotation ran takes the
 mark back. Core asks every registered module, enabled or
@@ -123,7 +124,7 @@ help:
 ```elixir
 Auth.reset_credentials_blockers(user)
 # => [] | [:settings_api_key] | [:module_sign_in_unknown] | both
-#    | [:api_only_account] | [:managed_organization] | [:email_changed]
+#    | [:no_account] | [:api_only_account] | [:managed_organization] | [:email_changed]
 ```
 
 | Blocker | Meaning |
@@ -132,6 +133,7 @@ Auth.reset_credentials_blockers(user)
 | `:module_sign_in_unknown` | a module that signs people in did not answer how many ways in it holds |
 | `:api_only_account`, `:managed_organization` | such an account is never proven |
 | `:email_changed` | the row has another address than `user` |
+| `:no_account` | the account has been deleted |
 
 `[]` for an account whose proof is already exclusive: the reset keeps the mark.
 
@@ -145,7 +147,7 @@ case Auth.confirm_user_from_external_proof(user, opts) do
   {:ok, user} -> # reset done: ask email_proven?/1, and sign them in again
   {:error, {:not_exclusive, blockers}} -> # nothing was changed
   {:error, :email_changed} -> # nothing was changed
-  {:error, reason} -> # :api_only_account, :managed_organization or a changeset
+  {:error, reason} -> # :no_account, :api_only_account, :managed_organization or a changeset
 end
 ```
 

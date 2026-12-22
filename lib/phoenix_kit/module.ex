@@ -245,7 +245,9 @@ defmodule PhoenixKit.Module do
   ## Where it runs
 
   In a task of its own, with a database connection of its own and a deadline of
-  2000 ms per call, while the request that signs the person in waits. It does not
+  2000 ms per call, while the request that signs the person in waits. The
+  `:count` calls of several modules run at the same time, the `:end` calls one
+  after another. It does not
   see what a caller's open transaction has not committed, and it does not inherit
   the request's process dictionary or `Logger` metadata. Keep it to quick
   database work, with no network calls, and on no row the caller may hold locked.

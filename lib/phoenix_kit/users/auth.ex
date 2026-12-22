@@ -2252,7 +2252,7 @@ defmodule PhoenixKit.Users.Auth do
       (`email_proof/1`), one of `email_proof_methods/0`. Default
       `"external_proof"`. Pass `nil` to record no proof, when the channel did not
       prove this address.
-    * `:reset_credentials` - `true` ends every way into a confirmed account too
+    * `:reset_credentials` - a boolean, anything else raises. `true` ends every way into a confirmed account too
       and records an exclusive proof. It signs the holder out everywhere and
       removes their password, passkeys, linked accounts, personal keys and
       connections, so ask the person first. Refused for service users and managed organizations, and
@@ -2260,8 +2260,8 @@ defmodule PhoenixKit.Users.Auth do
     * `:only_if_exclusive` - `true` refuses, changing nothing, when the reset
       would not end with an exclusive proof: `{:error, {:not_exclusive,
       blockers}}`, with the blockers of `reset_credentials_blockers/1`. A service
-      user, a managed organization and a changed address answer their own error,
-      whether the account is confirmed or not. Needs `reset_credentials: true`
+      user, a managed organization, a changed address and a deleted account
+      answer their own error, whether the account is confirmed or not. Needs `reset_credentials: true`
       and a `:method` that records a proof; raises without the one, with
       `method: nil`, or on a value that is no boolean.
   """
@@ -2272,6 +2272,7 @@ defmodule PhoenixKit.Users.Auth do
              | :api_only_account
              | :managed_organization
              | :email_changed
+             | :no_account
              | {:not_exclusive, [reset_blocker(), ...]}}
   def confirm_user_from_external_proof(user, opts \\ [])
 
@@ -2302,7 +2303,8 @@ defmodule PhoenixKit.Users.Auth do
 
   @typedoc "Why a `reset_credentials: true` would not end with an exclusive proof."
   @type reset_blocker ::
-          :api_only_account
+          :no_account
+          | :api_only_account
           | :managed_organization
           | :email_changed
           | :settings_api_key
@@ -2314,6 +2316,7 @@ defmodule PhoenixKit.Users.Auth do
   nothing: ask it before offering the reset, which costs the person their password,
   sessions, passkeys and linked accounts whether or not it ends with the mark.
 
+    * `:no_account` - the account has been deleted. Given alone;
     * `:api_only_account`, `:managed_organization` - such an account is never
       proven. Given alone;
     * `:email_changed` - the account has another address than `user`. Given alone;
@@ -2332,9 +2335,14 @@ defmodule PhoenixKit.Users.Auth do
   """
   @spec reset_credentials_blockers(User.t()) :: [reset_blocker()]
   def reset_credentials_blockers(%User{} = user) do
-    current = Repo.get!(User, user.uuid)
+    case Repo.get(User, user.uuid) do
+      nil -> [:no_account]
+      current -> blockers_of(current, user)
+    end
+  end
 
-    # The rules of `rotate_credentials/5` and `record_proof/5`, asked ahead.
+  # The rules of `rotate_credentials/5` and `record_proof/5`, asked ahead.
+  defp blockers_of(current, user) do
     case resettable(current, user) do
       {:error, reason} ->
         [reason]
@@ -2362,7 +2370,8 @@ defmodule PhoenixKit.Users.Auth do
     with true <- Keyword.get(opts, :only_if_exclusive, false),
          [_ | _] = blockers <- reset_credentials_blockers(user) do
       case blockers do
-        [reason] when reason in [:api_only_account, :managed_organization, :email_changed] ->
+        [reason]
+        when reason in [:no_account, :api_only_account, :managed_organization, :email_changed] ->
           {:error, reason}
 
         blockers ->
@@ -2388,6 +2397,11 @@ defmodule PhoenixKit.Users.Auth do
     opts = Keyword.validate!(opts, [:method, :reset_credentials, :only_if_exclusive])
     method = Keyword.get(opts, :method, "external_proof")
     only_if_exclusive = Keyword.get(opts, :only_if_exclusive, false)
+
+    # Read as off, `"true"` would leave every way in open and answer `{:ok, user}`.
+    unless is_boolean(Keyword.get(opts, :reset_credentials, false)) do
+      raise ArgumentError, "reset_credentials takes a boolean"
+    end
 
     # Read as off, either mistake would let the reset run unchecked.
     unless only_if_exclusive == false or
@@ -2559,13 +2573,17 @@ defmodule PhoenixKit.Users.Auth do
       )
 
   @sign_in_hook_timeout_ms 2_000
+  # Each call takes a database connection of its own.
+  @sign_in_hook_count_concurrency 4
 
   @doc false
   # Asks every registered module that implements `c:PhoenixKit.Module.sign_in_credentials/2`
   # about one account: `total` adds what they answer, `failed?` says that one of them did
   # not answer. Disabled modules too: what they hold signs in again once they are enabled.
   # Each call runs in a process of its own, with its own database connection, so that a
-  # module's failing query never aborts the caller's transaction, and with a deadline.
+  # module's failing query never aborts the caller's transaction, and with a deadline of
+  # its own. `:count` changes nothing, so several modules are asked at once; `:end` goes
+  # one module at a time.
   # The module list and the deadline are injectable, as for `run_before_user_delete_hooks/2`.
   def run_sign_in_credential_hooks(
         user_uuid,
@@ -2574,32 +2592,48 @@ defmodule PhoenixKit.Users.Auth do
         timeout \\ @sign_in_hook_timeout_ms
       )
       when action in [:count, :end] do
-    (modules || PhoenixKit.ModuleRegistry.all_modules())
-    |> Enum.filter(&(Code.ensure_loaded?(&1) and function_exported?(&1, :sign_in_credentials, 2)))
-    |> Enum.reduce(%{total: 0, failed?: false}, fn module, acc ->
-      case sign_in_credentials_of(module, user_uuid, action, timeout) do
+    modules =
+      (modules || PhoenixKit.ModuleRegistry.all_modules())
+      |> Enum.filter(
+        &(Code.ensure_loaded?(&1) and function_exported?(&1, :sign_in_credentials, 2))
+      )
+
+    options = [
+      timeout: timeout,
+      on_timeout: :kill_task,
+      ordered: true,
+      max_concurrency: if(action == :count, do: @sign_in_hook_count_concurrency, else: 1)
+    ]
+
+    answers =
+      modules
+      |> sign_in_hook_stream(&call_sign_in_credentials(&1, user_uuid, action), options)
+      |> Enum.to_list()
+
+    modules
+    |> Enum.zip(answers)
+    |> Enum.reduce(%{total: 0, failed?: false}, fn {module, answer}, acc ->
+      case sign_in_hook_answer(answer, module, action, timeout) do
         {:ok, count} -> %{acc | total: acc.total + count}
         :error -> %{acc | failed?: true}
       end
     end)
   end
 
-  defp sign_in_credentials_of(module, user_uuid, action, timeout) do
-    task = sign_in_hook_task(fn -> call_sign_in_credentials(module, user_uuid, action) end)
-
-    case Task.yield(task, timeout) || Task.shutdown(task, :brutal_kill) do
-      {:ok, answer} -> answer
-      {:exit, _reason} -> sign_in_hook_failed(module, action, "exited")
-      nil -> sign_in_hook_failed(module, action, "did not answer in #{timeout} ms")
-    end
-  end
-
   # Unsupervised only where the kit's supervisor is not running (a script, a task).
-  defp sign_in_hook_task(fun) do
+  defp sign_in_hook_stream(modules, fun, options) do
     if Process.whereis(PhoenixKit.TaskSupervisor),
-      do: Task.Supervisor.async_nolink(PhoenixKit.TaskSupervisor, fun),
-      else: Task.async(fun)
+      do: Task.Supervisor.async_stream_nolink(PhoenixKit.TaskSupervisor, modules, fun, options),
+      else: Task.async_stream(modules, fun, options)
   end
+
+  defp sign_in_hook_answer({:ok, answer}, _module, _action, _timeout), do: answer
+
+  defp sign_in_hook_answer({:exit, :timeout}, module, action, timeout),
+    do: sign_in_hook_failed(module, action, "did not answer in #{timeout} ms")
+
+  defp sign_in_hook_answer({:exit, _reason}, module, action, _timeout),
+    do: sign_in_hook_failed(module, action, "exited")
 
   defp call_sign_in_credentials(module, user_uuid, action) do
     case module.sign_in_credentials(user_uuid, action) do

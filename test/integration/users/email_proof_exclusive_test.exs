@@ -385,6 +385,8 @@ defmodule PhoenixKit.Integration.Users.EmailProofExclusiveTest do
     end
   end
 
+  @reset_if_exclusive [reset_credentials: true, only_if_exclusive: true]
+
   describe "reset_credentials_blockers/1" do
     test "nothing the reset ends is a blocker, and the reset then bears that out" do
       for user <- [register(), operator_confirmed()] do
@@ -458,6 +460,17 @@ defmodule PhoenixKit.Integration.Users.EmailProofExclusiveTest do
       user = operator_confirmed()
       stale = %{user | email: unique_email()}
       assert Auth.reset_credentials_blockers(stale) == [:email_changed]
+    end
+
+    test "an account that is gone is a blocker, not a raise" do
+      for user <- [register(), operator_confirmed()] do
+        Repo.delete!(reload(user))
+
+        assert Auth.reset_credentials_blockers(user) == [:no_account]
+
+        assert Auth.confirm_user_from_external_proof(user, @reset_if_exclusive) ==
+                 {:error, :no_account}
+      end
     end
   end
 
@@ -556,6 +569,20 @@ defmodule PhoenixKit.Integration.Users.EmailProofExclusiveTest do
 
         assert_raise ArgumentError, ~r/only_if_exclusive/, fn ->
           Auth.confirm_user_from_external_proof(before, opts)
+        end
+
+        assert reload(user) == before
+      end
+    end
+  end
+
+  describe "reset_credentials:" do
+    test "raises on a value that is no boolean, whatever the account, and changes nothing" do
+      for user <- [register(), operator_confirmed()], value <- ["true", 1, nil] do
+        before = reload(user)
+
+        assert_raise ArgumentError, ~r/reset_credentials takes a boolean/, fn ->
+          Auth.confirm_user_from_external_proof(before, reset_credentials: value)
         end
 
         assert reload(user) == before
@@ -787,6 +814,33 @@ defmodule PhoenixKit.Integration.Users.EmailProofExclusiveTest do
   end
 end
 
+defmodule PhoenixKit.Integration.Users.EmailProofWaitingModules do
+  @moduledoc """
+  Two modules whose `sign_in_credentials/2` says that it has started and then waits to be
+  let go, to see which calls run at the same time. The test is the last of `$callers`.
+  """
+
+  alias PhoenixKit.Integration.Users.EmailProofWaitingModules
+
+  defmodule First do
+    def sign_in_credentials(_uuid, action),
+      do: EmailProofWaitingModules.wait(__MODULE__, action, 1)
+  end
+
+  defmodule Second do
+    def sign_in_credentials(_uuid, action),
+      do: EmailProofWaitingModules.wait(__MODULE__, action, 2)
+  end
+
+  def wait(module, action, count) do
+    send(List.last(Process.get(:"$callers")), {:started, module, action, self()})
+
+    receive do
+      :go -> count
+    end
+  end
+end
+
 defmodule PhoenixKit.Integration.Users.EmailProofModuleWaysInTest do
   @moduledoc """
   The ways into an account that a module holds (`c:PhoenixKit.Module.sign_in_credentials/2`).
@@ -799,6 +853,8 @@ defmodule PhoenixKit.Integration.Users.EmailProofModuleWaysInTest do
   alias PhoenixKit.Activity.Entry
   alias PhoenixKit.API.Keys.Key
   alias PhoenixKit.API.Keys.Token
+  alias PhoenixKit.Integration.Users.EmailProofWaitingModules.First
+  alias PhoenixKit.Integration.Users.EmailProofWaitingModules.Second
   alias PhoenixKit.ModuleRegistry
   alias PhoenixKit.Test.SignInCredentialStubModule, as: Stub
   alias PhoenixKit.Users.Auth
@@ -1101,6 +1157,50 @@ defmodule PhoenixKit.Integration.Users.EmailProofModuleWaysInTest do
 
       assert_received {:sign_in_credentials, :count, _, hook}
       assert hook != self()
+    end
+
+    test "counting asks the modules at once, ending one at a time" do
+      uuid = Ecto.UUID.generate()
+
+      counting =
+        Task.async(fn -> Auth.run_sign_in_credential_hooks(uuid, :count, [First, Second]) end)
+
+      # Both have started while neither has answered.
+      assert_receive {:started, First, :count, first}
+      assert_receive {:started, Second, :count, second}
+      send(second, :go)
+      send(first, :go)
+      assert Task.await(counting) == %{total: 3, failed?: false}
+
+      ending =
+        Task.async(fn -> Auth.run_sign_in_credential_hooks(uuid, :end, [First, Second]) end)
+
+      assert_receive {:started, First, :end, first}
+      refute_receive {:started, Second, :end, _}, 100
+      send(first, :go)
+      assert_receive {:started, Second, :end, second}
+      send(second, :go)
+      assert Task.await(ending) == %{total: 3, failed?: false}
+    end
+
+    test "each module has its own deadline, and the one that missed it is named" do
+      uuid = Ecto.UUID.generate()
+      Stub.hold(uuid, 2)
+
+      {result, log} =
+        with_log(fn ->
+          Auth.run_sign_in_credential_hooks(uuid, :count, [First, Stub, Second], 200)
+        end)
+
+      assert result == %{total: 2, failed?: true}
+      assert log =~ "#{inspect(First)} did not answer in 200 ms"
+      assert log =~ "#{inspect(Second)} did not answer in 200 ms"
+      refute log =~ inspect(Stub)
+
+      for module <- [First, Second] do
+        assert_received {:started, ^module, :count, hook}
+        refute Process.alive?(hook)
+      end
     end
 
     test "also where the kit's supervisor is not running" do

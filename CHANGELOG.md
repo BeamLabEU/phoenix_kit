@@ -21,7 +21,8 @@
   `reset_credentials: true` from ending with that proof (a live Settings -> API key in the
   account's name, a module that does not answer), and
   `confirm_user_from_external_proof(user, reset_credentials: true, only_if_exclusive: true)`
-  refuses with `{:error, {:not_exclusive, blockers}}` instead of resetting.
+  refuses with `{:error, {:not_exclusive, blockers}}` instead of resetting. `reset_credentials:`
+  takes a boolean; anything else raises.
   Guide: [Proof of the email address](guides/email-proof.md).
 
 - **Offer the site's sign-in methods on any page.** `PhoenixKit.SignInOptions.for_page/2`
