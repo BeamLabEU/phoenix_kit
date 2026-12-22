@@ -236,7 +236,8 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
       PatchLedger,
       PrefixConfig,
       RateLimiterConfig,
-      TestFixturesIntegration
+      TestFixturesIntegration,
+      ViewerLibraries
     }
 
     alias PhoenixKit.Migrations.Modules, as: MigrationModules
@@ -1182,6 +1183,10 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
       # Advance heads-up that the user dashboard (/dashboard) is deprecated
       # (still works unchanged; see PhoenixKit.Install.Deprecations)
       warn_user_dashboard_deprecated()
+
+      # A root layout that loads Leaf (or another vendored library) with a tag
+      # of its own keeps that file's version in the browser after every update
+      warn_if_legacy_library_tags()
 
       # Update JS hooks file
       JsIntegration.update_js_file()
@@ -2318,6 +2323,15 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
     # The heads-up band prints once per {kit, daisyUI} version pair (kept in
     # the patch ledger, written with the rest of it); below the gutter fix it
     # prints every run.
+    defp warn_if_legacy_library_tags do
+      app = Mix.Project.config()[:app]
+
+      case ViewerLibraries.legacy_library_tags_notice(app) do
+        nil -> :ok
+        notice -> Mix.shell().info("\n⚠️  " <> notice)
+      end
+    end
+
     defp warn_if_daisyui_outdated do
       case DaisyUI.notice_once() do
         nil -> :ok

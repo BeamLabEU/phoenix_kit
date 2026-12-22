@@ -219,4 +219,71 @@ defmodule Mix.Tasks.PhoenixKit.DoctorViewerLibrariesTest do
       assert {:pass, _} = Doctor.facts_tag_verdict(nil, dir)
     end
   end
+
+  describe "legacy_library_tags_verdict/2" do
+    @describetag :tmp_dir
+
+    alias PhoenixKit.Install.ViewerLibraries
+
+    defp root_layout!(dir, content) do
+      full = Path.join(dir, "lib/my_app_web/components/layouts/root.html.heex")
+      File.mkdir_p!(Path.dirname(full))
+      File.write!(full, content)
+      full
+    end
+
+    test "a hand-kept /assets/vendor/leaf.js tag warns, naming the layout and the tag",
+         %{tmp_dir: dir} do
+      path =
+        root_layout!(dir, """
+        <script defer phx-track-static src={~p"/assets/vendor/leaf.js"}></script>
+        <script src={~p"/assets/vendor/phoenix_kit.js"}></script>
+        """)
+
+      assert {:warn, msg} = Doctor.legacy_library_tags_verdict(:my_app, dir)
+      assert msg =~ path
+      assert msg =~ "`/assets/vendor/leaf.js`"
+      assert msg =~ "Remove the tag"
+    end
+
+    test "every vendored Hex library is caught, a CDN or minified copy too" do
+      srcs = [
+        ~s(<script src="https://cdn.jsdelivr.net/npm/x@1/priv/static/assets/leaf.js"></script>),
+        ~s(<script src="/assets/fresco.min.js?vsn=d"></script>),
+        ~s(<script type="text/javascript" src='/js/tessera.js'></script>),
+        ~s(<script\n  src={~p"/assets/vendor/etcher.js"}\n></script>)
+      ]
+
+      for tag <- srcs do
+        assert [_] = ViewerLibraries.legacy_library_tags(tag), "missed: #{tag}"
+      end
+    end
+
+    test "the kit's own files, the vendored copies and other scripts pass", %{tmp_dir: dir} do
+      root_layout!(dir, """
+      <script src={~p"/assets/vendor/phoenix_kit.js"}></script>
+      <script src={~p"/assets/vendor/phoenix_kit_modules.js"}></script>
+      <script src="/assets/vendor/lib/leaf-0.17.0-abc123.js"></script>
+      <script src={~p"/assets/app.js"}></script>
+      <script src="/assets/relief.js"></script>
+      """)
+
+      assert {:pass, _} = Doctor.legacy_library_tags_verdict(:my_app, dir)
+    end
+
+    test "a tag that is commented out is not a tag", %{tmp_dir: dir} do
+      root_layout!(dir, """
+      <%!-- <script src={~p"/assets/vendor/leaf.js"}></script> --%>
+      <!-- <script src="/assets/vendor/leaf.js"></script> -->
+      """)
+
+      assert {:pass, _} = Doctor.legacy_library_tags_verdict(:my_app, dir)
+    end
+
+    test "no layout to read, or no app, is not guessed at", %{tmp_dir: dir} do
+      assert {:pass, _} = Doctor.legacy_library_tags_verdict(:my_app, dir)
+      assert {:pass, _} = Doctor.legacy_library_tags_verdict(nil, dir)
+      assert ViewerLibraries.legacy_library_tags_notice(nil, dir) == nil
+    end
+  end
 end
