@@ -356,11 +356,12 @@ defmodule PhoenixKit.ConsoleAgent.Items do
     limits = limits(link)
     declared = Map.new(declared(), &{&1.key, &1})
     deferred = MapSet.new(Map.get(link.settings || %{}, "deferred", []))
+    sent = Map.get(link.settings || %{}, "sent", %{})
     budget = budget - json_size(Map.new(tombstones))
 
     {kept, left, _room} =
       values
-      |> Enum.sort_by(fn {key, _} -> order(key, declared[key], deferred) end)
+      |> Enum.sort_by(fn {key, _} -> order(key, declared[key], deferred, sent) end)
       |> Enum.reduce({[], [], {limits["items"], budget}}, fn {key, value},
                                                              {kept, left, {n, room}} ->
         size = json_size(%{key => value})
@@ -373,9 +374,14 @@ defmodule PhoenixKit.ConsoleAgent.Items do
     {Map.new(tombstones ++ kept), Enum.reverse(left)}
   end
 
-  defp order(key, item, deferred) do
-    {if(MapSet.member?(deferred, key), do: 0, else: 1),
-     Map.get(@priorities, item && item.priority, 1), key}
+  # Waiting keys first, the longest-waiting (least recently sent) of them first, so a key
+  # that keeps missing the cut moves up until it gets in; then priority, then key.
+  defp order(key, item, deferred, sent) do
+    last = if is_integer(sent[key]), do: sent[key], else: 0
+
+    if MapSet.member?(deferred, key),
+      do: {0, last, 0, key},
+      else: {1, 0, Map.get(@priorities, item && item.priority, 1), key}
   end
 
   defp json_size(term) do
@@ -653,8 +659,8 @@ defmodule PhoenixKit.ConsoleAgent.Items do
       %{
         "key" => item.key,
         "kind" => Atom.to_string(item.kind),
-        "title" => item.title,
-        "description" => item.description,
+        "title" => cap(item.title),
+        "description" => cap(item.description),
         "unit" => item.unit,
         "measure" => Atom.to_string(item.measure),
         "every" => Atom.to_string(item.every),
@@ -667,6 +673,10 @@ defmodule PhoenixKit.ConsoleAgent.Items do
     end)
     |> Enum.sort_by(& &1["key"])
   end
+
+  # A console keeps 300 characters of each; sending more only uses up the body.
+  defp cap(text) when is_binary(text), do: String.slice(text, 0, 300)
+  defp cap(text), do: text
 
   @doc "The hash of a manifest (stable: keys sorted)."
   @spec manifest_hash([map()]) :: String.t()
@@ -694,9 +704,23 @@ defmodule PhoenixKit.ConsoleAgent.Items do
       |> then(fn b -> if acked == hash, do: b, else: Map.put(b, "manifest", manifest) end)
 
     budget = limits(link)["body"] - @body_margin - json_size(body)
-    {items, left} = link |> collect_for(opts) |> fit(link, max(budget, 0))
 
-    body |> Map.put("items", items) |> Map.put("__left", left)
+    if budget < 0 do
+      # The manifest alone is over the console's limit: sending it would be refused whole,
+      # heartbeat and all, every time. The heartbeat goes alone; items wait for a smaller
+      # selection (the settings page counts them against max_enabled/0).
+      Logger.warning(
+        "ConsoleAgent: the manifest is larger than the console accepts; only the heartbeat is sent"
+      )
+
+      body
+      |> Map.drop(["manifest", "manifest_hash"])
+      |> Map.put("items", %{})
+      |> Map.put("__left", [])
+    else
+      {items, left} = link |> collect_for(opts) |> fit(link, budget)
+      body |> Map.put("items", items) |> Map.put("__left", left)
+    end
   end
 
   @doc """
@@ -731,6 +755,10 @@ defmodule PhoenixKit.ConsoleAgent.Items do
         settings = settings |> Map.put("sent", sent) |> Map.put("off", off)
 
         case reply do
+          # Refused (or the console no longer holds it, after a restore): send it again.
+          %{"refused" => %{"manifest" => _}} ->
+            Map.delete(settings, "manifest_ack")
+
           %{"manifest_ack" => hash} when is_binary(hash) ->
             Map.put(settings, "manifest_ack", hash)
 

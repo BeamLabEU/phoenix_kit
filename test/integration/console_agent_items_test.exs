@@ -343,6 +343,57 @@ defmodule PhoenixKit.Integration.ConsoleAgentItemsTest do
       assert length(left) >= 2
     end
 
+    test "a refused manifest is forgotten as acknowledged, so the next check-in resends it",
+         %{link: link, sent: sent, extra: extra} do
+      {:ok, _} = Items.set_enabled(link, "core.users", true)
+      {:ok, _} = CheckIn.run(reload(link))
+      assert reload(link).settings["manifest_ack"]
+
+      Agent.update(extra, fn _ -> %{"refused" => %{"manifest" => "needed"}} end)
+      {:ok, _} = CheckIn.run(reload(link))
+      refute Map.has_key?(reload(link).settings, "manifest_ack")
+
+      Agent.update(extra, fn _ -> %{} end)
+      {:ok, _} = CheckIn.run(reload(link))
+      assert Map.has_key?(List.last(sent(sent)), "manifest")
+    end
+
+    test "a manifest over the console's body limit leaves only the heartbeat",
+         %{link: link, sent: sent, extra: extra} do
+      {:ok, _} = Items.set_enabled(link, "core.users", true)
+      Agent.update(extra, fn _ -> %{"limits" => %{"items" => 200, "body" => 4_200}} end)
+      {:ok, _} = CheckIn.run(reload(link))
+
+      {:ok, _} =
+        Items.update_settings(link.uuid, &Map.delete(&1, "manifest_ack"))
+
+      {:ok, _} = CheckIn.run(reload(link))
+      body = List.last(sent(sent))
+      refute Map.has_key?(body, "manifest")
+      assert body["items"] == %{}
+      assert body["site"]
+    end
+
+    test "with room for one value a check-in, every due key gets its turn" do
+      link = %Link{settings: %{"limits" => %{"items" => 1}}}
+      value = %{"kind" => "stat", "data" => %{"value" => 1}}
+      items = Map.new(~w(a.one b.two c.three), &{&1, value})
+
+      {seen, _link} =
+        Enum.reduce(1..6, {[], link}, fn round, {seen, link} ->
+          {kept, left} = Items.fit(items, link, 100_000)
+          [key] = Map.keys(kept)
+          settings = link.settings
+          sent = Map.put(settings["sent"] || %{}, key, round)
+
+          {[key | seen],
+           %{link | settings: Map.merge(settings, %{"sent" => sent, "deferred" => left})}}
+        end)
+
+      assert seen |> Enum.take(3) |> Enum.sort() == ~w(a.one b.two c.three)
+      assert seen |> Enum.uniq() |> length() == 3
+    end
+
     test "priority: core is high, a module's is what it says, anything else normal" do
       base = %{key: "m.x", kind: :stat, title: "X", collect: {Slow, :odd}}
       assert [%{priority: :low}] = Items.normalize(Map.put(base, :priority, :low), "m")
