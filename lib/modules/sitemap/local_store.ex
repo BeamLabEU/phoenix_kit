@@ -237,14 +237,26 @@ defmodule PhoenixKit.Modules.Sitemap.LocalStore do
     _ -> :ok
   end
 
+  # The directory's OS process is gone. Without /proc (macOS), `ps -p` says;
+  # without `ps` either, only a directory untouched for a day counts.
   defp stale_instance?(path, pid) do
-    if File.dir?("/proc/self") do
-      not File.dir?("/proc/#{pid}")
-    else
-      case File.stat(path, time: :posix) do
-        {:ok, %{mtime: mtime}} -> System.os_time(:second) - mtime > 86_400
-        _ -> false
-      end
+    cond do
+      not Regex.match?(~r/\A\d+\z/, pid) -> false
+      File.dir?("/proc/self") -> not File.dir?("/proc/#{pid}")
+      System.find_executable("ps") -> process_gone?(pid)
+      true -> untouched_for_a_day?(path)
+    end
+  end
+
+  defp process_gone?(pid) do
+    {_, status} = System.cmd("ps", ["-p", pid], stderr_to_stdout: true)
+    status != 0
+  end
+
+  defp untouched_for_a_day?(path) do
+    case File.stat(path, time: :posix) do
+      {:ok, %{mtime: mtime}} -> System.os_time(:second) - mtime > 86_400
+      _ -> false
     end
   end
 
@@ -607,10 +619,19 @@ defmodule PhoenixKit.Modules.Sitemap.LocalStore do
   # "off", and would switch a live sitemap off on every database blip.
   # Cached "true" is trusted; anything else is confirmed with a direct read,
   # which raises (rather than answering "off") when the database is down.
+  # A cached "true" is trusted; anything else is read from the database with
+  # a query that raises when it cannot answer (`Settings.get_setting/1` would
+  # say "unset" then, which reads as "off").
   defp read_enabled do
     case PhoenixKit.Settings.get_setting_cached("sitemap_enabled", nil) do
-      "true" -> {:ok, true}
-      _ -> {:ok, PhoenixKit.Settings.get_setting("sitemap_enabled") == "true"}
+      "true" ->
+        {:ok, true}
+
+      _ ->
+        case PhoenixKit.Settings.Queries.get_setting_by_key("sitemap_enabled") do
+          %{value: value} -> {:ok, value == "true"}
+          nil -> {:ok, false}
+        end
     end
   rescue
     _ -> :error

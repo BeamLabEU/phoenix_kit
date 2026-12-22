@@ -207,9 +207,15 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Controller do
       :unavailable ->
         LocalStore.notify_missing()
 
-        conn
-        |> put_resp_header("retry-after", Integer.to_string(@retry_after_seconds))
-        |> send_plain_error(503, "Sitemap is being generated, retry shortly")
+        send_unavailable(conn)
+    end
+  end
+
+  # Keeps whatever Vary the host's pipeline already set.
+  defp add_vary(conn, value) do
+    case get_resp_header(conn, "vary") do
+      [] -> put_resp_header(conn, "vary", value)
+      [existing | _] -> put_resp_header(conn, "vary", existing <> ", " <> value)
     end
   end
 
@@ -217,7 +223,7 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Controller do
   defp serve_file(conn, file) do
     gzip? = accepts_gzip?(conn)
     etag = if gzip?, do: file.gz_etag, else: file.etag
-    conn = put_resp_header(conn, "vary", "accept-encoding")
+    conn = add_vary(conn, "accept-encoding")
 
     if client_has_fresh_cache?(conn, etag) do
       send_not_modified(conn, etag)
@@ -250,8 +256,23 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Controller do
       conn
       |> delete_resp_header("content-encoding")
       |> delete_resp_header("etag")
-      |> put_resp_header("retry-after", Integer.to_string(@retry_after_seconds))
-      |> send_plain_error(503, "Sitemap is being generated, retry shortly")
+      |> send_unavailable()
+  end
+
+  # Never cacheable: a shared cache must not keep a 503 for the file's hour.
+  defp send_unavailable(conn) do
+    conn
+    |> put_resp_header("cache-control", "no-store")
+    |> put_resp_header("retry-after", Integer.to_string(@retry_after_seconds))
+    |> send_plain_error(503, "Sitemap is being generated, retry shortly")
+  end
+
+  # `q=0`, `q=0.0`, `q=0.000`: the client refuses this coding.
+  defp zero_quality?(param) do
+    case param |> String.trim() |> String.split("=", parts: 2) do
+      ["q", value] -> Regex.match?(~r/\A0(\.0{0,3})?\z/, String.trim(value))
+      _ -> false
+    end
   end
 
   defp accepts_gzip?(conn) do
@@ -260,7 +281,7 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Controller do
     |> Enum.flat_map(&String.split(&1, ","))
     |> Enum.any?(fn coding ->
       case coding |> String.trim() |> String.downcase() |> String.split(";") do
-        ["gzip" | params] -> not Enum.any?(params, &(String.trim(&1) in ["q=0", "q=0.0"]))
+        ["gzip" | params] -> not Enum.any?(params, &zero_quality?/1)
         _ -> false
       end
     end)

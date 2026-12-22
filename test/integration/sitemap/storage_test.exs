@@ -35,6 +35,7 @@ defmodule PhoenixKit.Integration.Sitemap.StorageTest do
   import Ecto.Query
 
   alias PhoenixKit.Integration.Sitemap.StorageTest.FlakySource
+  alias PhoenixKit.Modules.Sitemap.Build
   alias PhoenixKit.Modules.Sitemap.FileStorage
   alias PhoenixKit.Modules.Sitemap.Generator
   alias PhoenixKit.Modules.Sitemap.LocalStore
@@ -183,7 +184,10 @@ defmodule PhoenixKit.Integration.Sitemap.StorageTest do
     {:ok, file} = LocalStore.lookup("", "sitemap.xml")
     File.rm!(file.path)
 
-    assert get(build_conn(), "/phoenix_kit/sitemap.xml").status == 503
+    gone = get(build_conn(), "/phoenix_kit/sitemap.xml")
+    assert gone.status == 503
+    assert get_resp_header(gone, "cache-control") == ["no-store"]
+    assert get_resp_header(gone, "etag") == []
 
     {:ok, :synced} = LocalStore.sync_now(dir: dir)
     assert get(build_conn(), "/phoenix_kit/sitemap.xml").status == 200
@@ -327,6 +331,39 @@ defmodule PhoenixKit.Integration.Sitemap.StorageTest do
              hashes.(second)["sitemaps/sitemap-storage_flaky.xml"]
 
     assert Repo.aggregate(Blob, :count) <= blobs + 1
+  end
+
+  test "failing a generation that is already published changes nothing" do
+    %{generation: generation} = build!()
+    :ok = Store.fail_generation(generation, :late_error)
+
+    assert Store.published_generation().status == "published"
+    assert {:ok, _} = FileStorage.load_index()
+  end
+
+  test "a name written twice in one build keeps the last write" do
+    {:ok, build} = Build.start()
+    Build.put(build, "", "sitemap.xml", "<first/>", 1)
+    Build.put(build, "", "sitemap.xml", "<second/>", 2)
+
+    assert [%{name: "sitemap.xml", url_count: 2}] = Store.list_files(build.generation, "")
+    assert [%{url_count: 2}] = Build.files(build)
+    Build.stop(build)
+  end
+
+  test "gzip refused with any spelling of q=0 is not sent gzipped", %{dir: dir} do
+    build!()
+    {:ok, :synced} = LocalStore.sync_now(dir: dir)
+
+    for refusal <- ["gzip;q=0", "gzip; q=0.00", "gzip;q=0.000"] do
+      conn =
+        build_conn()
+        |> put_req_header("accept-encoding", refusal)
+        |> get("/phoenix_kit/sitemap.xml")
+
+      assert conn.status == 200
+      assert get_resp_header(conn, "content-encoding") == []
+    end
   end
 
   test "the stylesheet link carries the stylesheet's hash, not a timestamp" do

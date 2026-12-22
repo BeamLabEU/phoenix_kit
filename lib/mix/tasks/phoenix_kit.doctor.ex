@@ -3212,8 +3212,11 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
       [[uuid, published_at, url_count, file_count] | _] ->
         failed =
           repo.query!(
-            "SELECT error FROM #{p}phoenix_kit_sitemap_generations " <>
-              "WHERE status = 'failed' AND uuid > $1::uuid ORDER BY uuid DESC LIMIT 1",
+            "SELECT coalesce(error, 'still building after 70 minutes') " <>
+              "FROM #{p}phoenix_kit_sitemap_generations " <>
+              "WHERE uuid > $1::uuid AND (status = 'failed' OR " <>
+              "(status = 'building' AND started_at < (now() AT TIME ZONE 'UTC') - interval '70 minutes')) " <>
+              "ORDER BY uuid DESC LIMIT 1",
             [uuid]
           )
 

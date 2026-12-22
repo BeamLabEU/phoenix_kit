@@ -390,6 +390,10 @@ defmodule PhoenixKit.Modules.Sitemap.SchedulerWorker do
     ]
 
     case Generator.generate_all(opts) do
+      # A newer build was published while this one ran: its numbers stand.
+      {:ok, %{published: false}} ->
+        :ok
+
       {:ok, %{total_urls: url_count, modules: modules}} ->
         # Stats updates are best-effort - broadcast must happen even if stats fail
         try do

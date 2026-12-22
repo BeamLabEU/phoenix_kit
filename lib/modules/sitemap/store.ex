@@ -104,9 +104,14 @@ defmodule PhoenixKit.Modules.Sitemap.Store do
 
     meta = %{host: host, name: name, content_hash: hash, byte_size: size, url_count: url_count}
 
-    repo().insert_all(StoredFile, [
-      Map.merge(meta, %{uuid: UUIDv7.generate(), generation_uuid: generation, inserted_at: at})
-    ])
+    # A name written twice in one build (two groups with one slug) keeps the
+    # last write, as the files on disk used to.
+    repo().insert_all(
+      StoredFile,
+      [Map.merge(meta, %{uuid: UUIDv7.generate(), generation_uuid: generation, inserted_at: at})],
+      on_conflict: {:replace, [:content_hash, :byte_size, :url_count]},
+      conflict_target: [:generation_uuid, :host, :name]
+    )
 
     {:ok, meta}
   end
@@ -117,6 +122,16 @@ defmodule PhoenixKit.Modules.Sitemap.Store do
   """
   @spec fail_generation(Ecto.UUID.t(), term(), map()) :: :ok
   def fail_generation(generation, reason, metadata \\ %{}) do
+    # A publish whose commit reached the database but whose answer did not
+    # (a timeout at commit) must not lose the files it published.
+    if repo().exists?(from(p in Published, where: p.generation_uuid == ^generation)) do
+      :ok
+    else
+      mark_failed(generation, reason, metadata)
+    end
+  end
+
+  defp mark_failed(generation, reason, metadata) do
     repo().delete_all(from(f in StoredFile, where: f.generation_uuid == ^generation))
 
     repo().update_all(from(g in Generation, where: g.uuid == ^generation),
@@ -270,6 +285,10 @@ defmodule PhoenixKit.Modules.Sitemap.Store do
   rescue
     error ->
       Logger.warning("Sitemap: clean-up of old generations failed: #{Exception.message(error)}")
+      :ok
+  catch
+    :exit, reason ->
+      Logger.warning("Sitemap: clean-up of old generations failed: #{inspect(reason)}")
       :ok
   end
 

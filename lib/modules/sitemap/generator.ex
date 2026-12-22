@@ -540,12 +540,15 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
     end)
   end
 
+  # A source whose enabled?/0 raises counts as streaming here, so the build
+  # takes index mode, where reading it again reports the failure; flat mode
+  # would skip it without a word.
   defp safe_enabled?(source) do
     source.enabled?() == true
   rescue
-    _ -> false
+    _ -> true
   catch
-    :exit, _ -> false
+    :exit, _ -> true
   end
 
   # ── Per-module generation ──────────────────────────────────────────
