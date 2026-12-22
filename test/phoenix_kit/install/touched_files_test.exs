@@ -61,8 +61,9 @@ defmodule PhoenixKit.Install.TouchedFilesTest do
   end
 
   test "around/2 prints once for nested calls and returns the result", %{tmp_dir: root} do
+    previous = Mix.shell()
     Mix.shell(Mix.Shell.Process)
-    on_exit(fn -> Mix.shell(Mix.Shell.IO) end)
+    on_exit(fn -> Mix.shell(previous) end)
 
     result =
       TouchedFiles.around(root, fn ->

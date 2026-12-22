@@ -49,8 +49,8 @@ the settings and functions renamed on the way are in [Renamed and removed since 
 
 ### Generated step migrations belong to the pin that wrote them
 
-`mix phoenix_kit.update` writes `..._phoenix_kit_update_vNN_to_vMM.exs`. Files written by this release call
-`PhoenixKit.Migrations.up_to!(MM, prefix: ...)`; earlier releases wrote `PhoenixKit.Migrations.up(version: MM)` (those
+`mix phoenix_kit.update` writes `..._phoenix_kit_update_vNN_to_vMM.exs`. Files written by 3.10.0 and later call
+`PhoenixKit.Migrations.up_to!(MM, prefix: ...)`; releases before 3.10.0 wrote `PhoenixKit.Migrations.up(version: MM)` (those
 files are left as they are). Either works only with a release whose chain has version MM and accepts a database at NN:
 
 - **Already there:** on a database at MM or later (another environment's later step file already ran, or the whole
@@ -65,7 +65,7 @@ files are left as they are). Either works only with a release whose chain has ve
 
 Raising is deliberate in both directions. A step file that skipped quietly under the wrong pin would be recorded in
 `schema_migrations` as applied, and when the pin moved on Ecto would never run it again: the database would stay behind
-with nothing reporting it.
+until someone read `mix phoenix_kit.status`.
 
 **The usual rollout** is one commit holding the new pin, its `mix.lock` and the step files it wrote, deployed to one
 environment after another: each runs the step files against the pin that wrote them. What breaks is splitting that

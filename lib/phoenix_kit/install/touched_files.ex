@@ -29,7 +29,9 @@ defmodule PhoenixKit.Install.TouchedFiles do
   @max_files 20_000
   @max_hashed_bytes 8_000_000
 
-  @type snapshot :: %{optional(String.t()) => binary()} | :too_large
+  @type fingerprint ::
+          {:hash, binary()} | {:stat, non_neg_integer(), integer()} | :unreadable
+  @type snapshot :: %{optional(String.t()) => fingerprint()} | :too_large
 
   @doc """
   Runs `fun` and prints the files it created, changed or removed under `root`.
@@ -130,18 +132,7 @@ defmodule PhoenixKit.Install.TouchedFiles do
         acc
 
       File.dir?(full) and not symlink?(full) ->
-        case File.ls(full) do
-          {:ok, names} ->
-            Enum.reduce_while(names, acc, fn name, acc ->
-              case walk(root, Path.join(rel, name), acc) do
-                :too_large -> {:halt, :too_large}
-                acc -> {:cont, acc}
-              end
-            end)
-
-          _ ->
-            acc
-        end
+        walk_dir(root, rel, full, acc)
 
       File.regular?(full) ->
         {count, paths} = acc
@@ -149,6 +140,20 @@ defmodule PhoenixKit.Install.TouchedFiles do
 
       true ->
         acc
+    end
+  end
+
+  defp walk_dir(root, rel, full, acc) do
+    case File.ls(full) do
+      {:ok, names} -> Enum.reduce_while(names, acc, &walk_entry(root, rel, &1, &2))
+      _ -> acc
+    end
+  end
+
+  defp walk_entry(root, rel, name, acc) do
+    case walk(root, Path.join(rel, name), acc) do
+      :too_large -> {:halt, :too_large}
+      acc -> {:cont, acc}
     end
   end
 
