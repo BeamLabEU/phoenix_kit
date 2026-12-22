@@ -100,6 +100,7 @@ defmodule Mix.Tasks.PhoenixKit.Status do
   alias PhoenixKit.Install.PrefixConfig
   alias PhoenixKit.Install.StatusReport
   alias PhoenixKit.Install.StatusTree
+  alias PhoenixKit.Install.TaskLogs
   alias PhoenixKit.Migrations.Modules, as: MigrationModules
   alias PhoenixKit.Migrations.Postgres
   alias PhoenixKit.ObanSchema
@@ -120,7 +121,7 @@ defmodule Mix.Tasks.PhoenixKit.Status do
     v: :verbose
   ]
 
-  def run(argv), do: PhoenixKit.Install.TaskLogs.quiet(fn -> run_task(argv) end)
+  def run(argv), do: TaskLogs.quiet(fn -> run_task(argv) end)
 
   defp run_task(argv) do
     # Load configuration and compile without starting the full application.

@@ -105,6 +105,7 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
 
   alias PhoenixKit.Install.ChildOrder
   alias PhoenixKit.Install.PrefixConfig
+  alias PhoenixKit.Install.TaskLogs
   alias PhoenixKit.Install.ViewerLibraries
   alias PhoenixKit.Integrations.Encryption
   alias PhoenixKit.Migrations.ExpectedSchema.Resolver
@@ -132,7 +133,7 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
   @lifeline_min_rescue_after :timer.minutes(30)
 
   @impl Mix.Task
-  def run(argv), do: PhoenixKit.Install.TaskLogs.quiet(fn -> run_task(argv) end)
+  def run(argv), do: TaskLogs.quiet(fn -> run_task(argv) end)
 
   defp run_task(argv) do
     {opts, _argv, _errors} = OptionParser.parse(argv, switches: @switches, aliases: @aliases)
@@ -2137,10 +2138,13 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
   # What the kit and the enabled modules expect; nothing when the installer helpers are not
   # compiled (Igniter absent).
   defp required_cron_workers do
+    # Through a variable: the module is compiled only with Igniter present.
+    oban_config = PhoenixKit.Install.ObanConfig
+
     kit =
-      if Code.ensure_loaded?(PhoenixKit.Install.ObanConfig) and
-           function_exported?(PhoenixKit.Install.ObanConfig, :required_kit_cron_workers, 0),
-         do: apply(PhoenixKit.Install.ObanConfig, :required_kit_cron_workers, []),
+      if Code.ensure_loaded?(oban_config) and
+           function_exported?(oban_config, :required_kit_cron_workers, 0),
+         do: oban_config.required_kit_cron_workers(),
          else: []
 
     modules =
