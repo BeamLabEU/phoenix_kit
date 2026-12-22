@@ -607,5 +607,30 @@ defmodule PhoenixKit.Integration.Users.TurnstileTest do
 
       assert %User{} = Auth.get_user_by_email(email)
     end
+
+    test "a forged validate cannot retarget the registration-link resend exemption", %{conn: conn} do
+      switch_on()
+      email_a = unique_email()
+      email_b = unique_email()
+
+      {:ok, view, _html} = live(conn, Routes.path("/users/register/magic-link"))
+
+      # A solves the challenge and asks for a link.
+      render_submit(view, "send_magic_link", %{"email" => email_a, @field => "good-token"})
+
+      render_async(view)
+      assert_email_sent(to: email_a)
+
+      # A hand-made validate retargets the display email...
+      render_hook(view, "validate", %{"email" => email_b})
+
+      # ...but the resend exemption still belongs to the address that solved the
+      # challenge: submitting B goes through the check, which refuses it (no
+      # token), and no link is mailed to an address that never solved one.
+      render_submit(view, "send_magic_link", %{"email" => email_b})
+
+      render_async(view)
+      assert_no_email_sent()
+    end
   end
 end

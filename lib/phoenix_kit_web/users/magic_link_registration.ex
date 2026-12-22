@@ -10,6 +10,7 @@ defmodule PhoenixKitWeb.Users.MagicLinkRegistration do
   alias PhoenixKit.Users.MagicLinkRegistration
   alias PhoenixKit.Users.Referrals
   alias PhoenixKit.Users.Setup
+  alias PhoenixKit.Utils.IpAddress
   alias PhoenixKit.Utils.Routes
   alias PhoenixKitWeb.Users.Auth, as: WebAuth
   alias PhoenixKitWeb.Users.BotCheck
@@ -44,12 +45,12 @@ defmodule PhoenixKitWeb.Users.MagicLinkRegistration do
              |> redirect(to: Routes.path("/users/register"))}
 
           true ->
-            mount_completion_form(token, socket)
+            mount_completion_form(token, params, socket)
         end
     end
   end
 
-  defp mount_completion_form(token, socket) do
+  defp mount_completion_form(token, params, socket) do
     case MagicLinkRegistration.verify_registration_token(token) do
       {:ok, email} ->
         # Get referral codes configuration
@@ -70,13 +71,13 @@ defmodule PhoenixKitWeb.Users.MagicLinkRegistration do
             account_type: default_account_type(account_type_mode)
           })
 
-        # Extract IP address for geolocation
-        ip_address =
-          case get_connect_info(socket, :peer_data) do
-            %{address: {a, b, c, d}} -> "#{a}.#{b}.#{c}.#{d}"
-            %{address: address} -> to_string(address)
-            _ -> "unknown"
-          end
+        # Extract IP address for geolocation. The shared reader, not a hand-rolled
+        # one: a peer address is an :inet tuple, and an IPv6 peer is an 8-tuple
+        # that `to_string/1` cannot print — the mount would crash for every IPv6
+        # visitor. `extract_from_socket/1` formats any tuple (:inet.ntoa), unmaps
+        # IPv4-mapped addresses, and reads the forwarding headers like every
+        # other page does.
+        ip_address = IpAddress.extract_from_socket(socket)
 
         {:ok,
          socket
@@ -84,6 +85,14 @@ defmodule PhoenixKitWeb.Users.MagicLinkRegistration do
          |> assign(:token, token)
          |> assign(:email, email)
          |> assign(:ip_address, ip_address)
+         # Where the visitor was headed when they asked for the link; the
+         # emailed URL carries it and the form posts it back as a hidden field,
+         # so the sign-in after registration lands there. Sanitized like every
+         # other door (`Routes.local_path?/1`).
+         |> assign(
+           :return_to,
+           if(Routes.local_path?(params["return_to"]), do: params["return_to"])
+         )
          # Mount is the only place the peer is readable (`PhoenixKit.Users.Setup`).
          |> assign(:first_owner_claim, Setup.claim_from_socket(socket, nil))
          |> assign(:account_type_mode, account_type_mode)
@@ -143,7 +152,29 @@ defmodule PhoenixKitWeb.Users.MagicLinkRegistration do
   end
 
   @impl true
+  # Both switches are re-checked on the submit, not only at mount: a completion
+  # page that sat open while an admin closed registration must not create the
+  # account (the mount gates both, and says the same words).
   def handle_event("save", %{"user" => user_params} = params, socket) do
+    cond do
+      not PhoenixKit.Settings.get_boolean_setting("allow_registration", true) ->
+        {:noreply,
+         socket
+         |> put_flash(:error, gettext("Registration is currently disabled."))
+         |> redirect(to: Routes.path("/users/log-in"))}
+
+      not WebAuth.magic_link_registration_enabled?() ->
+        {:noreply,
+         socket
+         |> put_flash(:error, gettext("Magic link registration is currently disabled."))
+         |> redirect(to: Routes.path("/users/register"))}
+
+      true ->
+        save_registration(user_params, params, socket)
+    end
+  end
+
+  defp save_registration(user_params, params, socket) do
     referral_code = params["referral_code"]
     user_params = save_params(user_params, socket.assigns.account_type_mode)
 

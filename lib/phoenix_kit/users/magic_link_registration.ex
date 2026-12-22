@@ -49,7 +49,7 @@ defmodule PhoenixKit.Users.MagicLinkRegistration do
          # the account lookup (the answer is about the domain, for everyone).
          :ok <- EmailDomain.check(email),
          nil <- Auth.get_user_by_email(email) do
-      generate_and_send_token(email, opts[:locale])
+      generate_and_send_token(email, opts[:locale], opts[:return_to])
     else
       false -> {:error, :invalid_email}
       {:error, :rate_limit_exceeded} -> {:error, :rate_limit_exceeded}
@@ -135,10 +135,12 @@ defmodule PhoenixKit.Users.MagicLinkRegistration do
   end
 
   @doc """
-  Generates a registration magic link URL.
+  Generates a registration magic link URL, carrying `return_to` when given (the
+  visitor was headed somewhere when they asked for the link; the query is
+  sanitized by `Routes.return_to_query/1`).
   """
-  def registration_link_url(token) when is_binary(token) do
-    Routes.url("/users/register/verify/#{token}")
+  def registration_link_url(token, return_to \\ nil) when is_binary(token) do
+    Routes.url("/users/register/verify/#{token}") <> Routes.return_to_query(return_to)
   end
 
   @doc """
@@ -159,7 +161,7 @@ defmodule PhoenixKit.Users.MagicLinkRegistration do
 
   # Private functions
 
-  defp generate_and_send_token(email, page_locale) do
+  defp generate_and_send_token(email, page_locale, return_to) do
     {token, user_token} =
       UserToken.build_email_token_for_context(email, @magic_link_registration_context)
 
@@ -169,7 +171,7 @@ defmodule PhoenixKit.Users.MagicLinkRegistration do
         locale = RecipientLocale.for_mail(email, page_locale)
 
         registration_url =
-          RecipientLocale.in_locale(locale, fn -> registration_link_url(token) end)
+          RecipientLocale.in_locale(locale, fn -> registration_link_url(token, return_to) end)
 
         case send_registration_email(email, registration_url, locale) do
           {:ok, _} ->

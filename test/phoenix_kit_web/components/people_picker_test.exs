@@ -56,6 +56,24 @@ defmodule PhoenixKitWeb.Components.PeoplePickerTest do
            %{kind: "person", uuid: "p5", label: "Twice in Garden", id: "team-t2-person-p5"}
          ], nil}
 
+    # One person with an email and no picture of their own: the Gravatar
+    # gate's subject (a Gravatar URL carries a hash of the email).
+    def page({:search, "Mail"}, _cursor, _limit, _ctx),
+      do:
+        {[
+           %{
+             kind: "person",
+             uuid: "mail1",
+             label: "Mail Person",
+             user: %{
+               uuid: "mail1",
+               email: "mail@example.com",
+               first_name: "Mail",
+               last_name: "Person"
+             }
+           }
+         ], nil}
+
     def page({:search, text}, cursor, limit, _ctx),
       do: slice(Enum.filter(@people ++ @teams, &String.contains?(&1.label, text)), cursor, limit)
 
@@ -98,6 +116,10 @@ defmodule PhoenixKitWeb.Components.PeoplePickerTest do
          can_remove: session["can_remove"] || false,
          max: session["max"],
          stacked: session["stacked"] || false,
+         scope:
+           if(session["scope_users"],
+             do: struct(PhoenixKit.Users.Auth.Scope, cached_permissions: MapSet.new(["users"]))
+           ),
          changes: 0,
          tags: %{{"person", "p1"} => ["You", %{label: "Project owner", tone: :info}]}
        )}
@@ -119,6 +141,7 @@ defmodule PhoenixKitWeb.Components.PeoplePickerTest do
           can_remove={@can_remove}
           tags={@tags}
           stacked={@stacked}
+          scope={@scope}
           viewer_uuid="viewer"
         />
       </form>
@@ -277,6 +300,22 @@ defmodule PhoenixKitWeb.Components.PeoplePickerTest do
     assert has_element?(view, ~s(#pp-options [data-pick="team:t1"]))
     refute has_element?(view, ~s(#pp-options [data-pick="person:p1"]))
     assert view |> element("#parent-changes") |> render() =~ ">0<"
+  end
+
+  test "faces show no Gravatar to a viewer without the users permission", %{conn: conn} do
+    {:ok, view, _html} = open(conn)
+    view |> element("#pp-q") |> render_keyup(%{"value" => "Mail"})
+
+    assert has_element?(view, ~s(#pp-options [data-pick="person:mail1"]))
+    refute render(view) =~ "gravatar.com"
+  end
+
+  test "faces show Gravatar to a viewer holding the users permission", %{conn: conn} do
+    {:ok, view, _html} = open(conn, %{"scope_users" => "true"})
+    view |> element("#pp-q") |> render_keyup(%{"value" => "Mail"})
+
+    assert has_element?(view, ~s(#pp-options [data-pick="person:mail1"]))
+    assert render(view) =~ "gravatar.com/avatar/"
   end
 
   test "a key the source cannot describe picks nothing", %{conn: conn} do
