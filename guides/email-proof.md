@@ -86,8 +86,10 @@ end
 
 Each call runs in a task of its own, with its own database connection and a
 2000 ms deadline, while the sign-in waits: quick database work only, no network
-calls. After the commit core counts once more, so a credential added while the
-rotation ran takes the mark back. Core asks every registered module, enabled or
+calls. `:count` is also asked ahead of a reset
+(`reset_credentials_blockers/1`), so it must change nothing. After the commit
+core counts once more, so a credential added while the rotation ran takes the
+mark back. Core asks every registered module, enabled or
 not, so answer `0` when the module has no tables yet. A module that raises,
 misses the deadline or answers anything but a count costs the account its mark,
 not its sign-in.
@@ -111,15 +113,47 @@ by an administrator, `email_proven?/1` is false. Two things change that:
 - the application calls `confirm_user_from_external_proof/2` with
   `reset_credentials: true`, after the person has just proven the address and
   has agreed to be signed out everywhere and to lose their password, passkeys,
-  linked accounts, personal keys and connections:
+  linked accounts, personal keys and connections.
+
+The reset costs the person all of that whether or not it ends with the mark, so
+ask first what would keep it from doing so, and do not offer a reset that cannot
+help:
 
 ```elixir
-case Auth.confirm_user_from_external_proof(user, reset_credentials: true) do
-  {:ok, user} -> # proven and exclusive; sign them in again
-  {:error, :email_changed} -> # the row has another address than `user`
+Auth.reset_credentials_blockers(user)
+# => [] | [:settings_api_key] | [:module_sign_in_unknown] | both
+#    | [:api_only_account] | [:managed_organization] | [:email_changed]
+```
+
+| Blocker | Meaning |
+|---|---|
+| `:settings_api_key` | a live key made on Settings -> API in the account's name, which the reset keeps. An administrator revokes it there |
+| `:module_sign_in_unknown` | a module that signs people in did not answer how many ways in it holds |
+| `:api_only_account`, `:managed_organization` | such an account is never proven |
+| `:email_changed` | the row has another address than `user` |
+
+`[]` for an account whose proof is already exclusive: the reset keeps the mark.
+
+Then reset with `only_if_exclusive: true`, which asks the same question again and
+changes nothing when there is a blocker:
+
+```elixir
+opts = [reset_credentials: true, only_if_exclusive: true]
+
+case Auth.confirm_user_from_external_proof(user, opts) do
+  {:ok, user} -> # reset done: ask email_proven?/1, and sign them in again
+  {:error, {:not_exclusive, blockers}} -> # nothing was changed
+  {:error, :email_changed} -> # nothing was changed
   {:error, reason} -> # :api_only_account, :managed_organization or a changeset
 end
 ```
+
+`{:ok, user}` still needs `email_proven?/1`. A key made between the question and
+the reset is counted by the reset itself, which then records the proof without
+the mark; so is what a module leaves behind although it was asked to end it,
+which nothing can see beforehand. `only_if_exclusive` needs
+`reset_credentials: true` and raises without it. Both came with `email_proven?/2`,
+so the check above for an older core covers them.
 
 `exclusive: false` asks only whether the holder of the address acted. Use it
 where it is harmless for another person who can sign into the account to see

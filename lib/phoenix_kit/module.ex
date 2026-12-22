@@ -230,7 +230,10 @@ defmodule PhoenixKit.Module do
       unconfirmed account, or `reset_credentials: true`);
     * `:count` when the person resets their password through the mailed link;
     * `:count` once more after the commit, to see that nothing was added in
-      between (not when the caller holds a transaction of its own).
+      between (not when the caller holds a transaction of its own);
+    * `:count` when core is asked what a reset would leave behind
+      (`PhoenixKit.Users.Auth.reset_credentials_blockers/1`, and first of all
+      with `only_if_exclusive: true`), before anything is ended.
 
   Not for an account the OAuth callback has just created. Otherwise for **every
   registered** module, enabled or not: what a disabled module holds signs in
@@ -256,7 +259,8 @@ defmodule PhoenixKit.Module do
 
   A raise, exit, throw, missed deadline or any other answer is logged and counts
   as "a way in may remain": the sign-in goes on, and the proof is recorded without
-  the mark.
+  the mark. Asked ahead of a reset, a failed `:count` is the blocker
+  `:module_sign_in_unknown`.
   """
   @callback sign_in_credentials(user_uuid :: String.t(), action :: :count | :end) ::
               non_neg_integer()

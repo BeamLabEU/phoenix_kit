@@ -385,6 +385,186 @@ defmodule PhoenixKit.Integration.Users.EmailProofExclusiveTest do
     end
   end
 
+  describe "reset_credentials_blockers/1" do
+    test "nothing the reset ends is a blocker, and the reset then bears that out" do
+      for user <- [register(), operator_confirmed()] do
+        doors = with_doors(user)
+
+        assert Auth.reset_credentials_blockers(reload(user)) == []
+        # Asking changes nothing.
+        assert still_open(user, doors) == Enum.map(doors, &elem(&1, 0))
+
+        assert {:ok, _} =
+                 Auth.confirm_user_from_external_proof(reload(user), reset_credentials: true)
+
+        assert proven?(user)
+      end
+    end
+
+    test "a live key in the account's own name is one, and the reset bears that out" do
+      user = operator_confirmed()
+      add_door(user, :own_key)
+
+      assert Auth.reset_credentials_blockers(user) == [:settings_api_key]
+
+      assert {:ok, _} = Auth.confirm_user_from_external_proof(user, reset_credentials: true)
+      refute proven?(user)
+    end
+
+    test "such a key counts while it is live: not revoked, not expired" do
+      past = DateTime.add(DateTime.utc_now(), -3600) |> DateTime.truncate(:second)
+      future = DateTime.add(DateTime.utc_now(), 3600) |> DateTime.truncate(:second)
+
+      for {change, expected} <- [
+            {[revoked_at: past], []},
+            {[expires_at: past], []},
+            # The grace period of a rotation.
+            {[revoked_at: future], [:settings_api_key]},
+            {[expires_at: future], [:settings_api_key]}
+          ] do
+        user = operator_confirmed()
+        {:own_key, key_uuid} = add_door(user, :own_key)
+        Repo.update_all(from(k in Key, where: k.uuid == ^key_uuid), set: change)
+
+        assert Auth.reset_credentials_blockers(user) == expected, inspect(change)
+      end
+    end
+
+    test "a proof that is already exclusive stays so, whatever the reset keeps" do
+      user = register()
+      stale = reload(user)
+      magic_in(user)
+      add_door(user, :own_key)
+
+      # Read from the row, not from a struct that predates the proof.
+      assert Auth.reset_credentials_blockers(stale) == []
+
+      assert {:ok, _} =
+               Auth.confirm_user_from_external_proof(reload(user), reset_credentials: true)
+
+      assert proven?(user)
+    end
+
+    test "an account that is never proven, or a struct with another address" do
+      service = register()
+
+      Repo.update_all(from(u in User, where: u.uuid == ^service.uuid), set: [api_only: true])
+
+      assert Auth.reset_credentials_blockers(service) == [:api_only_account]
+
+      managed = Orgs.organization()
+      assert Auth.reset_credentials_blockers(managed) == [:managed_organization]
+
+      user = operator_confirmed()
+      stale = %{user | email: unique_email()}
+      assert Auth.reset_credentials_blockers(stale) == [:email_changed]
+    end
+  end
+
+  describe "only_if_exclusive: true" do
+    @only_if_exclusive [reset_credentials: true, only_if_exclusive: true]
+
+    test "refuses while a key in the account's own name is live, and changes nothing" do
+      Events.subscribe_to_users()
+
+      for make <- [fn -> register() end, fn -> operator_confirmed() end],
+          method <- ["external_proof", nil] do
+        user = make.()
+        doors = with_doors(user, @every_door ++ [:own_key])
+        before = reload(user)
+
+        assert Auth.confirm_user_from_external_proof(
+                 before,
+                 [method: method] ++ @only_if_exclusive
+               ) == {:error, {:not_exclusive, [:settings_api_key]}}
+
+        assert still_open(user, doors) == Enum.map(doors, &elem(&1, 0))
+        assert reload(user) == before
+        assert logged(user) == []
+
+        uuid = user.uuid
+
+        refute Repo.exists?(
+                 from(e in Entry,
+                   where: e.action == "user.credentials_ended" and e.resource_uuid == ^uuid
+                 )
+               )
+
+        refute_received {:email_proven, %{uuid: ^uuid}, _}
+      end
+    end
+
+    test "otherwise it is the reset" do
+      for user <- [register(), operator_confirmed()] do
+        doors = with_doors(user)
+
+        assert {:ok, returned} =
+                 Auth.confirm_user_from_external_proof(reload(user), @only_if_exclusive)
+
+        assert still_open(user, doors) == []
+        assert returned.email_proof == reload(user).email_proof
+        assert proven?(user)
+      end
+    end
+
+    test "false is the reset as without the option" do
+      user = operator_confirmed()
+      doors = with_doors(user, [:session, :own_key])
+
+      assert {:ok, _} =
+               Auth.confirm_user_from_external_proof(reload(user),
+                 reset_credentials: true,
+                 only_if_exclusive: false
+               )
+
+      assert still_open(user, doors) == [:own_key]
+      refute proven?(user)
+    end
+
+    test "an account that is never proven is refused with its own reason" do
+      service = register()
+
+      Repo.update_all(from(u in User, where: u.uuid == ^service.uuid), set: [api_only: true])
+      service = reload(service)
+
+      # Unconfirmed: without the option it would be confirmed, with no proof.
+      assert Auth.confirm_user_from_external_proof(service, @only_if_exclusive) ==
+               {:error, :api_only_account}
+
+      assert reload(service) == service
+
+      managed = Orgs.organization()
+
+      assert Auth.confirm_user_from_external_proof(managed, @only_if_exclusive) ==
+               {:error, :managed_organization}
+
+      user = register()
+      stale = %{user | email: unique_email()}
+
+      assert Auth.confirm_user_from_external_proof(stale, @only_if_exclusive) ==
+               {:error, :email_changed}
+
+      assert is_nil(reload(user).confirmed_at)
+    end
+
+    test "raises without reset_credentials: true, or on a value that is no boolean" do
+      for user <- [register(), operator_confirmed()],
+          opts <- [
+            [only_if_exclusive: true],
+            [only_if_exclusive: true, reset_credentials: false],
+            [only_if_exclusive: "true", reset_credentials: true]
+          ] do
+        before = reload(user)
+
+        assert_raise ArgumentError, ~r/only_if_exclusive/, fn ->
+          Auth.confirm_user_from_external_proof(before, opts)
+        end
+
+        assert reload(user) == before
+      end
+    end
+  end
+
   describe "exclusivity is read from the row, not from the caller's struct" do
     test "a struct that predates it does not take it away" do
       user = register()
@@ -619,6 +799,8 @@ defmodule PhoenixKit.Integration.Users.EmailProofModuleWaysInTest do
   import ExUnit.CaptureLog
 
   alias PhoenixKit.Activity.Entry
+  alias PhoenixKit.API.Keys.Key
+  alias PhoenixKit.API.Keys.Token
   alias PhoenixKit.ModuleRegistry
   alias PhoenixKit.Test.SignInCredentialStubModule, as: Stub
   alias PhoenixKit.Users.Auth
@@ -772,6 +954,105 @@ defmodule PhoenixKit.Integration.Users.EmailProofModuleWaysInTest do
     assert {:ok, _} = Auth.confirm_user_from_external_proof(Repo.get!(User, user.uuid))
 
     assert Stub.held(user.uuid) == 1
+  end
+
+  defp add_own_key(user) do
+    {prefix, _token, secret_hash} = Token.generate()
+
+    Repo.insert!(%Key{
+      name: "Key",
+      prefix: prefix,
+      secret_hash: secret_hash,
+      scopes: [],
+      personal: false,
+      user_uuid: user.uuid,
+      created_by_uuid: user.uuid
+    })
+  end
+
+  defp drain_hook_messages do
+    receive do
+      {:sign_in_credentials, _, _, _} -> drain_hook_messages()
+    after
+      0 -> :ok
+    end
+  end
+
+  defp password_works?(user),
+    do: match?({:ok, _}, Auth.get_user_by_email_and_password(user.email, @password))
+
+  describe "what would be left after reset_credentials" do
+    @only_if_exclusive [reset_credentials: true, only_if_exclusive: true]
+
+    test "a way in the reset ends is no blocker, and asking only counts" do
+      user = confirmed()
+      Stub.hold(user.uuid, 2)
+
+      assert Auth.reset_credentials_blockers(user) == []
+
+      uuid = user.uuid
+      assert_received {:sign_in_credentials, :count, ^uuid, _}
+      refute_received {:sign_in_credentials, :end, ^uuid, _}
+      assert Stub.held(uuid) == 2
+
+      assert {:ok, returned} = Auth.confirm_user_from_external_proof(user, @only_if_exclusive)
+      assert Stub.held(uuid) == 0
+      assert Auth.email_proven?(returned)
+    end
+
+    test "a module that cannot say what it holds is one, and the refusal ends nothing" do
+      for behaviour <- [:raises, :nonsense] do
+        user = confirmed()
+        add_passkey(user)
+        Stub.hold(user.uuid, 1, behaviour)
+
+        {result, _log} =
+          with_log(fn -> Auth.confirm_user_from_external_proof(user, @only_if_exclusive) end)
+
+        assert result == {:error, {:not_exclusive, [:module_sign_in_unknown]}},
+               inspect(behaviour)
+
+        uuid = user.uuid
+        refute_received {:sign_in_credentials, :end, ^uuid, _}
+        assert Stub.held(uuid) == 1
+        assert Repo.exists?(from(p in Passkey, where: p.user_uuid == ^uuid))
+        assert password_works?(user)
+        assert is_nil(proof(user))
+      end
+    end
+
+    test "both kinds are listed together" do
+      user = confirmed()
+      add_own_key(user)
+      Stub.hold(user.uuid, 1, :raises)
+
+      {blockers, _log} = with_log(fn -> Auth.reset_credentials_blockers(user) end)
+
+      assert blockers == [:settings_api_key, :module_sign_in_unknown]
+    end
+
+    test "a proof that is already exclusive asks no module" do
+      user = register()
+      assert {:ok, proven} = Auth.confirm_user_from_external_proof(user)
+      uuid = user.uuid
+      drain_hook_messages()
+      Stub.hold(uuid, 1, :raises)
+
+      assert Auth.reset_credentials_blockers(proven) == []
+      refute_received {:sign_in_credentials, _, ^uuid, _}
+    end
+
+    test "a key made after the check leaves the reset's proof without the mark" do
+      user = confirmed()
+      Stub.hold(user.uuid, 1, {:meanwhile, fn -> add_own_key(user) end})
+
+      assert {:ok, returned} = Auth.confirm_user_from_external_proof(user, @only_if_exclusive)
+
+      assert Repo.exists?(from(k in Key, where: k.user_uuid == ^user.uuid))
+      refute password_works?(user)
+      assert %{exclusive: false, method: "external_proof"} = proof(user)
+      refute Auth.email_proven?(returned)
+    end
   end
 
   describe "a way in added while the rotation or reset runs" do

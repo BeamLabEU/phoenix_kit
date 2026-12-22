@@ -51,13 +51,16 @@ defmodule PhoenixKit.Users.EmailProof do
   address, an email change from an exclusive proof of the address being left.
 
   `email_proven?/2` requires it unless told `exclusive: false`.
+  `Auth.reset_credentials_blockers/1` says ahead of a `reset_credentials: true`
+  what would keep it from being set.
 
   ## A new way to sign in
 
   Whatever can sign a person in must be ended by the rotation and counted by the
   reset, or an exclusive proof stops being true: core's own in
   `PhoenixKit.Users.Auth` (`close_other_ways_in/2` and `no_other_way_in?/2`), a
-  module's through `c:PhoenixKit.Module.sign_in_credentials/2`.
+  module's through `c:PhoenixKit.Module.sign_in_credentials/2`. What the
+  rotation keeps of it is also named by `Auth.reset_credentials_blockers/1`.
   """
 
   import Ecto.Query, warn: false

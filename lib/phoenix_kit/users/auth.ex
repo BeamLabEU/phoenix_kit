@@ -2238,6 +2238,14 @@ defmodule PhoenixKit.Users.Auth do
   An already-confirmed account gets a fresh proof of its address and is
   otherwise unchanged, unless `:reset_credentials` asks for the same rotation.
 
+  With `only_if_exclusive: true` nothing happens unless the rotation can end
+  with an exclusive proof: what stands in the way
+  (`reset_credentials_blockers/1`) is asked first, and if there is something,
+  the account and the modules' ways in are left as they are. What appears after
+  that question is still counted by the rotation itself, which then answers
+  `{:ok, user}` with a proof without the mark, so ask `email_proven?/2` of the
+  user returned.
+
   ## Options
 
     * `:method` - how the address was proven, recorded as the proof
@@ -2249,25 +2257,118 @@ defmodule PhoenixKit.Users.Auth do
       removes their password, passkeys, linked accounts, personal keys and
       connections, so ask the person first. Refused for service users and managed organizations, and
       when the account's address is no longer the one in `user`.
+    * `:only_if_exclusive` - `true` refuses, changing nothing, when the reset
+      would not end with an exclusive proof: `{:error, {:not_exclusive,
+      blockers}}`, with the blockers of `reset_credentials_blockers/1`. A service
+      user, a managed organization and a changed address answer their own error,
+      whether the account is confirmed or not. Needs `reset_credentials: true`,
+      and raises without it or on a value that is no boolean.
   """
   @spec confirm_user_from_external_proof(User.t(), keyword()) ::
           {:ok, User.t()}
           | {:error,
-             Ecto.Changeset.t() | :api_only_account | :managed_organization | :email_changed}
+             Ecto.Changeset.t()
+             | :api_only_account
+             | :managed_organization
+             | :email_changed
+             | {:not_exclusive, [reset_blocker(), ...]}}
   def confirm_user_from_external_proof(user, opts \\ [])
 
   def confirm_user_from_external_proof(%User{confirmed_at: nil} = user, opts) do
-    {method, _opts} = proof_options!(opts)
-    rotate_credentials(user, method, true, true)
+    {method, opts} = proof_options!(opts)
+
+    with :ok <- check_exclusive(user, opts) do
+      rotate_credentials(user, method, true, true)
+    end
   end
 
   def confirm_user_from_external_proof(%User{} = user, opts) do
     {method, opts} = proof_options!(opts)
 
     cond do
-      opts[:reset_credentials] == true -> rotate_credentials(user, method, false, true)
-      is_nil(method) -> {:ok, user}
-      true -> {:ok, EmailProof.record(user, method)}
+      opts[:reset_credentials] == true ->
+        with :ok <- check_exclusive(user, opts) do
+          rotate_credentials(user, method, false, true)
+        end
+
+      is_nil(method) ->
+        {:ok, user}
+
+      true ->
+        {:ok, EmailProof.record(user, method)}
+    end
+  end
+
+  @typedoc "Why a `reset_credentials: true` would not end with an exclusive proof."
+  @type reset_blocker ::
+          :api_only_account
+          | :managed_organization
+          | :email_changed
+          | :settings_api_key
+          | :module_sign_in_unknown
+
+  @doc """
+  What would keep `confirm_user_from_external_proof(user, reset_credentials: true)`
+  from ending with an exclusive proof; `[]` when nothing known would. It changes
+  nothing: ask it before offering the reset, which costs the person their password,
+  sessions, passkeys and linked accounts whether or not it ends with the mark.
+
+    * `:api_only_account`, `:managed_organization` - such an account is never
+      proven. Given alone;
+    * `:email_changed` - the account has another address than `user`. Given alone;
+    * `:settings_api_key` - a live key made on Settings -> API in the account's
+      name, which the reset keeps;
+    * `:module_sign_in_unknown` - a module that signs people in did not answer how
+      many ways in it holds (`c:PhoenixKit.Module.sign_in_credentials/2`). What a
+      module does hold is no blocker: the reset ends it.
+
+  It is `[]` for an account whose proof of its address is already exclusive: the
+  reset keeps that mark whatever it leaves behind.
+
+  `[]` is what could be seen now, not a promise: a key made before the reset
+  runs, or a module that fails to end what it holds, still leaves the proof
+  without the mark.
+  """
+  @spec reset_credentials_blockers(User.t()) :: [reset_blocker()]
+  def reset_credentials_blockers(%User{} = user) do
+    current = Repo.get!(User, user.uuid)
+
+    # The rules of `rotate_credentials/5` and `record_proof/5`, asked ahead.
+    case resettable(current, user) do
+      {:error, reason} ->
+        [reason]
+
+      {:ok, true} ->
+        if EmailProof.inherited_exclusive?(current),
+          do: [],
+          else: ways_in_left_by_reset(current.uuid)
+    end
+  end
+
+  defp ways_in_left_by_reset(uuid) do
+    key = if ApiKeys.any_key_kept_by_password_change?(uuid), do: [:settings_api_key], else: []
+
+    module =
+      if run_sign_in_credential_hooks(uuid, :count).failed?,
+        do: [:module_sign_in_unknown],
+        else: []
+
+    key ++ module
+  end
+
+  # `only_if_exclusive:` asks before anything is ended, a module's ways in included.
+  defp check_exclusive(user, opts) do
+    with true <- Keyword.get(opts, :only_if_exclusive, false),
+         [_ | _] = blockers <- reset_credentials_blockers(user) do
+      case blockers do
+        [reason] when reason in [:api_only_account, :managed_organization, :email_changed] ->
+          {:error, reason}
+
+        blockers ->
+          {:error, {:not_exclusive, blockers}}
+      end
+    else
+      _nothing_in_the_way -> :ok
     end
   end
 
@@ -2283,8 +2384,16 @@ defmodule PhoenixKit.Users.Auth do
   end
 
   defp proof_options!(opts) do
-    opts = Keyword.validate!(opts, [:method, :reset_credentials])
+    opts = Keyword.validate!(opts, [:method, :reset_credentials, :only_if_exclusive])
     method = Keyword.get(opts, :method, "external_proof")
+    only_if_exclusive = Keyword.get(opts, :only_if_exclusive, false)
+
+    # Read as off, either mistake would let the reset run unchecked.
+    unless only_if_exclusive == false or
+             (only_if_exclusive == true and opts[:reset_credentials] == true) do
+      raise ArgumentError,
+            "only_if_exclusive takes a boolean, and true needs reset_credentials: true"
+    end
 
     # A method nothing accepts would be written down and never read: refuse it at the call.
     unless is_nil(method) or method in EmailProof.methods() do
@@ -2516,8 +2625,9 @@ defmodule PhoenixKit.Users.Auth do
   end
 
   # The ways in besides the password and the tokens, which the caller's own steps end.
-  # A new kind of sign-in credential belongs here and in `no_other_way_in?/2`; a module's
-  # own goes through `c:PhoenixKit.Module.sign_in_credentials/2`.
+  # A new kind of sign-in credential belongs here and in `no_other_way_in?/2` (and in
+  # `ways_in_left_by_reset/1` if the rotation keeps some of it); a module's own goes
+  # through `c:PhoenixKit.Module.sign_in_credentials/2`.
   defp close_other_ways_in(multi, %User{uuid: uuid}) do
     multi
     # A chat linked to the site bot acts as the user in the Machine API.

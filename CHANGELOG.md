@@ -17,6 +17,11 @@
   host or module LiveView subscribed to the users topic needs a catch-all `handle_info/2`.
   A module that keeps something of its own that signs people in implements the new
   `sign_in_credentials/2` callback, so that it is ended and counted with core's own.
+  `Auth.reset_credentials_blockers/1` says, changing nothing, what would keep
+  `reset_credentials: true` from ending with that proof (a live Settings -> API key in the
+  account's name, a module that does not answer), and
+  `confirm_user_from_external_proof(user, reset_credentials: true, only_if_exclusive: true)`
+  refuses with `{:error, {:not_exclusive, blockers}}` instead of resetting.
   Guide: [Proof of the email address](guides/email-proof.md).
 
 - **Offer the site's sign-in methods on any page.** `PhoenixKit.SignInOptions.for_page/2`

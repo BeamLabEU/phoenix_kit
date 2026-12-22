@@ -26,7 +26,9 @@ defmodule PhoenixKit.Test.SignInCredentialStubModule do
       session still alive had added it;
     * `:fails_late` - ends them, and every count after the first raises;
     * `:raises`, `:nonsense`, `:hangs` - fails every call that way;
-    * `:database_error` - fails every call with a failing query on a connection of its own.
+    * `:database_error` - fails every call with a failing query on a connection of its own;
+    * `{:meanwhile, fun}` - runs `fun` when asked to end, then ends them: something that
+      happens after core has looked and before it rotates.
   """
   def hold(user_uuid, count, behaviour \\ :ends),
     do: put(user_uuid, %{count: count, behaviour: behaviour, counted: 0})
@@ -51,6 +53,11 @@ defmodule PhoenixKit.Test.SignInCredentialStubModule do
   end
 
   defp answer(%{behaviour: :keeps}, :end, _uuid), do: 0
+
+  defp answer(%{behaviour: {:meanwhile, fun}} = state, :end, uuid) do
+    fun.()
+    answer(%{state | behaviour: :ends}, :end, uuid)
+  end
 
   defp answer(state, :end, uuid) do
     put(uuid, %{state | count: 0})
