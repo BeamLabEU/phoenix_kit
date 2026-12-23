@@ -232,7 +232,7 @@ defmodule PhoenixKit.Utils.Number do
   # `Decimal.normalize/1` strips trailing zeros from BOTH sides — "2.500"
   # becomes 2.5, but "10" becomes 1E+1: a different struct from
   # `Decimal.new("10")` (equal under `Decimal.equal?/2`, not under `==`),
-  # and `to_string/1`, Jason and Postgres text casts all print the
+  # and `to_string/1`, `JSON` and Postgres text casts all print the
   # exponent form. Trailing fraction zeros go; integer digits stay put.
   # NaN/Infinity carry `exp: 0`, so the guard never fires for them.
   defp plain_normalize(%Decimal{} = d) do

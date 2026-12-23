@@ -217,7 +217,7 @@ defmodule PhoenixKitWeb.Components.Core.UploadManager do
         data-scope={@scope}
         data-cancel-event={@cancel_event}
         data-cancel-target={target_selector(@cancel_target)}
-        data-labels={Jason.encode!(@labels)}
+        data-labels={JSON.encode!(@labels)}
         class={[
           @layout == :floating &&
             [

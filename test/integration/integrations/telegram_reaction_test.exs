@@ -28,7 +28,7 @@ defmodule PhoenixKit.Integration.Integrations.TelegramReactionTest do
 
       send(
         test_pid,
-        {:telegram, List.last(String.split(conn.request_path, "/")), Jason.decode!(raw)}
+        {:telegram, List.last(String.split(conn.request_path, "/")), JSON.decode!(raw)}
       )
 
       Req.Test.json(conn, %{"ok" => true, "result" => true})

@@ -13,12 +13,12 @@ defmodule PhoenixKitWeb.Components.Core.ChartCrosshairTest do
 
   defp payload(html) do
     [_, json] = Regex.run(~r/data-points="([^"]*)"/, html)
-    json |> unescape() |> Jason.decode!() |> Map.fetch!("points")
+    json |> unescape() |> JSON.decode!() |> Map.fetch!("points")
   end
 
   defp rows(html) do
     [_, json] = Regex.run(~r/data-points="([^"]*)"/, html)
-    json |> unescape() |> Jason.decode!() |> Map.fetch!("rows")
+    json |> unescape() |> JSON.decode!() |> Map.fetch!("rows")
   end
 
   defp unescape(text) do

@@ -378,7 +378,7 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorIdEntryTest do
         |> LazyHTML.query(selector)
         |> LazyHTML.attribute(if(selector =~ "input", do: "phx-keydown", else: "phx-click"))
 
-      commands = Jason.decode!(js)
+      commands = JSON.decode!(js)
       assert ["push", %{"event" => "close_id_entry"}] = Enum.at(commands, 0)
       assert ["focus", %{"to" => ^trigger}] = Enum.at(commands, 1)
     end

@@ -62,6 +62,7 @@ defmodule Mix.Tasks.PhoenixKit.Repair do
   alias PhoenixKit.Install.PrefixConfig
   alias PhoenixKit.Migrations.Repair
   alias PhoenixKit.Migrations.Repair.Report
+  alias PhoenixKit.Utils.Json
 
   @shortdoc "Verifies and additively repairs a PhoenixKit installation against the manifest"
 
@@ -98,14 +99,15 @@ defmodule Mix.Tasks.PhoenixKit.Repair do
   # ── Rendering ───────────────────────────────────────────────────────
 
   defp render({:ok, report}, true) do
-    IO.puts(Jason.encode!(Report.to_json_map(report), pretty: true))
+    IO.puts(Json.encode_pretty!(Report.to_json_map(report)))
   end
 
   defp render({:error, reason}, true) do
     IO.puts(
-      Jason.encode!(%{error: error_tag(reason), message: Repair.error_message(reason)},
-        pretty: true
-      )
+      Json.encode_pretty!(%{
+        error: error_tag(reason),
+        message: Repair.error_message(reason)
+      })
     )
   end
 

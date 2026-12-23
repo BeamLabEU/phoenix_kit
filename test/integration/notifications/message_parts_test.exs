@@ -77,7 +77,7 @@ defmodule PhoenixKit.Integration.Notifications.MessagePartsTest do
 
       Req.Test.stub(@stub, fn conn ->
         {:ok, raw, conn} = Plug.Conn.read_body(conn)
-        body = Jason.decode!(raw)
+        body = JSON.decode!(raw)
         send(test_pid, {:telegram, body})
         fun.(conn, body)
       end)

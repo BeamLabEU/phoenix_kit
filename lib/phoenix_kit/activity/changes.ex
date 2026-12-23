@@ -45,6 +45,8 @@ defmodule PhoenixKit.Activity.Changes do
   ("Name: Old → New" in the feed, a Before/After table on the entry's page).
   """
 
+  alias PhoenixKit.Utils.Json
+
   @default_max_length 500
   @default_max_fields 50
   @max_list_items 50
@@ -406,7 +408,7 @@ defmodule PhoenixKit.Activity.Changes do
   end
 
   defp encode(term) do
-    case Jason.encode(term) do
+    case Json.encode(term) do
       {:ok, json} -> json
       {:error, _} -> "(value)"
     end

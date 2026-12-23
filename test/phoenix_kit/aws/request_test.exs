@@ -351,7 +351,7 @@ defmodule PhoenixKit.AWS.RequestTest do
       expires = DateTime.utc_now() |> DateTime.add(3600) |> DateTime.to_iso8601()
 
       role =
-        Jason.encode!(%{
+        JSON.encode!(%{
           "AccessKeyId" => "ASIAROLEROLEROLEROLE",
           "SecretAccessKey" => "role-secret",
           "Token" => "role-session-token",

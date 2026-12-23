@@ -33,6 +33,7 @@ defmodule PhoenixKitWeb.Components.ThemeBootstrap do
   use Phoenix.Component
 
   alias PhoenixKit.ThemeConfig
+  alias PhoenixKit.Utils.Json
 
   @doc """
   The blocking head setup (palettes + stamp script). Render in `<head>`.
@@ -60,7 +61,7 @@ defmodule PhoenixKitWeb.Components.ThemeBootstrap do
         # :html_safe escapes < and > so no config-derived name can close
         # this <script> tag. Names are validated upstream too; this is the
         # sink-side half of that defense.
-        Jason.encode!(ThemeConfig.base_map(), escape: :html_safe)
+        Json.encode_html_safe!(ThemeConfig.base_map())
       )
 
     ~H"""

@@ -95,10 +95,10 @@ defmodule PhoenixKit.Notifications.Push.WebPushTest do
     assert d(k) == pub
 
     [h, c, s] = String.split(jwt, ".")
-    assert %{"alg" => "ES256"} = Jason.decode!(d(h))
+    assert %{"alg" => "ES256"} = JSON.decode!(d(h))
 
     assert %{"aud" => "https://fcm.googleapis.com", "sub" => "mailto:ops@example.com"} =
-             Jason.decode!(d(c))
+             JSON.decode!(d(c))
 
     <<r::binary-32, s_::binary-32>> = d(s)
 

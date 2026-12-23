@@ -512,10 +512,10 @@ defmodule PhoenixKit.Install.ViewerLibraries do
   def base_js do
     case base_url!() do
       nil ->
-        "window.PHOENIX_KIT_LIB_BASE_DEFAULT=window.PHOENIX_KIT_LIB_BASE_DEFAULT||#{Jason.encode!(@default_base_url)};"
+        "window.PHOENIX_KIT_LIB_BASE_DEFAULT=window.PHOENIX_KIT_LIB_BASE_DEFAULT||#{JSON.encode!(@default_base_url)};"
 
       url ->
-        "window.PHOENIX_KIT_LIB_BASE=window.PHOENIX_KIT_LIB_BASE||#{Jason.encode!(url)};"
+        "window.PHOENIX_KIT_LIB_BASE=window.PHOENIX_KIT_LIB_BASE||#{JSON.encode!(url)};"
     end
   end
 
@@ -526,7 +526,7 @@ defmodule PhoenixKit.Install.ViewerLibraries do
       facts
       |> Enum.sort()
       |> Enum.map_join(",", fn {name, %{file: file}} ->
-        "#{Jason.encode!(name)}:{\"file\":#{Jason.encode!(file)}}"
+        "#{JSON.encode!(name)}:{\"file\":#{JSON.encode!(file)}}"
       end)
 
     "window.PHOENIX_KIT_LIBS={#{json}};"

@@ -22,7 +22,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowserGalleryItemsTest do
     )
   end
 
-  defp decode(json), do: Jason.decode!(json)
+  defp decode(json), do: JSON.decode!(json)
 
   test "the window is the open picture and twelve either side, index relative to it" do
     siblings = Enum.map(1..40, &image/1)

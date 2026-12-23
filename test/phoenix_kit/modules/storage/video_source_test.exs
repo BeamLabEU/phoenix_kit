@@ -4,7 +4,7 @@ defmodule PhoenixKit.Modules.Storage.VideoSourceTest do
   alias PhoenixKit.Modules.Storage.VideoSource
 
   defp json(transfer, duration) do
-    Jason.encode!(%{
+    JSON.encode!(%{
       "streams" => [%{"color_transfer" => transfer}],
       "format" => %{"duration" => duration}
     })
@@ -24,7 +24,7 @@ defmodule PhoenixKit.Modules.Storage.VideoSourceTest do
 
     test "Dolby Vision profile 5 (no HLG or PQ base) is left alone; profile 8 is HDR" do
       dolby = fn profile ->
-        Jason.encode!(%{
+        JSON.encode!(%{
           "streams" => [
             %{
               "color_transfer" => "smpte2084",
@@ -51,7 +51,7 @@ defmodule PhoenixKit.Modules.Storage.VideoSourceTest do
       assert %{duration: 1.0} = VideoSource.parse(json("bt709", "1.000000"))
       assert %{duration: nil} = VideoSource.parse(json("bt709", "N/A"))
       assert %{duration: nil} = VideoSource.parse(json("bt709", "0.000000"))
-      assert %{duration: nil} = VideoSource.parse(Jason.encode!(%{"streams" => []}))
+      assert %{duration: nil} = VideoSource.parse(JSON.encode!(%{"streams" => []}))
     end
 
     test "what is not ffprobe's JSON is unknown, not a crash" do

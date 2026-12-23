@@ -13,7 +13,7 @@ defmodule PhoenixKitWeb.Live.Settings.ConsoleTest do
 
     plug = fn conn ->
       {:ok, body, conn} = Plug.Conn.read_body(conn)
-      decoded = Jason.decode!(body)
+      decoded = JSON.decode!(body)
 
       reply =
         case Plug.Conn.get_req_header(conn, "x-pkc-type") do
@@ -36,7 +36,7 @@ defmodule PhoenixKitWeb.Live.Settings.ConsoleTest do
 
       conn
       |> Plug.Conn.put_resp_content_type("application/json")
-      |> Plug.Conn.send_resp(200, Jason.encode!(reply))
+      |> Plug.Conn.send_resp(200, JSON.encode!(reply))
     end
 
     Application.put_env(:phoenix_kit, :console_agent_req_options, plug: plug)

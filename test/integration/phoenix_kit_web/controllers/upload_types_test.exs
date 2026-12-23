@@ -52,7 +52,7 @@ defmodule PhoenixKitWeb.UploadTypesTest do
         "file" => %Plug.Upload{path: path, filename: name, content_type: content_type}
       })
 
-    {conn.status, Jason.decode!(conn.resp_body)}
+    {conn.status, JSON.decode!(conn.resp_body)}
   end
 
   describe "types" do

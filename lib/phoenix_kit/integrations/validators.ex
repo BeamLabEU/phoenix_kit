@@ -1321,7 +1321,7 @@ defmodule PhoenixKit.Integrations.Validators do
   # API key — so it must never become a logged `{:error, reason}`. A body that
   # is not JSON stays a binary, which the interpreters read as "not an answer".
   defp decode_json(body) when is_binary(body) do
-    case Jason.decode(body) do
+    case JSON.decode(body) do
       {:ok, decoded} -> decoded
       {:error, _reason} -> body
     end

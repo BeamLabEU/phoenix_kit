@@ -100,7 +100,7 @@ defmodule PhoenixKit.Integration.ConsoleAgentReportTest do
       )
     end
 
-    defp frame(map), do: {:text, Jason.encode!(map)}
+    defp frame(map), do: {:text, JSON.encode!(map)}
 
     test "a question is answered in a task, and the answer sent back" do
       query = %{"type" => "query", "id" => "q1", "key" => "x.ok", "params" => %{}}
@@ -113,12 +113,12 @@ defmodule PhoenixKit.Integration.ConsoleAgentReportTest do
                  state(%{queries: 1, pending: %{make_ref() => "q1"}})
                )
 
-      assert Jason.decode!(json) == %{"type" => "answer", "id" => "q1", "data" => %{"n" => 1}}
+      assert JSON.decode!(json) == %{"type" => "answer", "id" => "q1", "data" => %{"n" => 1}}
 
       assert {:reply, {:text, json}, _} =
                LiveClient.handle_info({:answer, "q2", {:error, :timeout}}, state(%{queries: 1}))
 
-      assert Jason.decode!(json)["error"] == "timeout"
+      assert JSON.decode!(json)["error"] == "timeout"
     end
 
     test "a question whose process dies without answering frees its place and fails" do
@@ -128,7 +128,7 @@ defmodule PhoenixKit.Integration.ConsoleAgentReportTest do
       assert {:reply, {:text, json}, %{queries: 1}} =
                LiveClient.handle_info({:DOWN, ref, :process, self(), :killed}, st)
 
-      assert Jason.decode!(json) == %{"type" => "answer", "id" => "q9", "error" => "failed"}
+      assert JSON.decode!(json) == %{"type" => "answer", "id" => "q9", "error" => "failed"}
 
       assert {:ok, ^st} =
                LiveClient.handle_info({:DOWN, make_ref(), :process, self(), :normal}, st)
@@ -140,11 +140,11 @@ defmodule PhoenixKit.Integration.ConsoleAgentReportTest do
       assert {:reply, {:text, json}, %{queries: 2}} =
                LiveClient.handle_frame(frame(query), state(%{queries: 2}))
 
-      assert Jason.decode!(json)["error"] == "busy"
+      assert JSON.decode!(json)["error"] == "busy"
 
       bad = %{"type" => "query", "id" => "q4", "key" => "x.ok", "params" => "nope"}
       assert {:reply, {:text, json}, _} = LiveClient.handle_frame(frame(bad), state())
-      assert Jason.decode!(json)["error"] == "invalid"
+      assert JSON.decode!(json)["error"] == "invalid"
 
       same = %{"type" => "query", "id" => "dup", "key" => "x.ok", "params" => %{}}
 
@@ -154,7 +154,7 @@ defmodule PhoenixKit.Integration.ConsoleAgentReportTest do
                  state(%{queries: 1, pending: %{make_ref() => "dup"}})
                )
 
-      assert Jason.decode!(json)["error"] == "busy"
+      assert JSON.decode!(json)["error"] == "busy"
 
       long_id = %{"type" => "query", "id" => String.duplicate("i", 65), "key" => "x"}
       assert {:ok, %{queries: 0}} = LiveClient.handle_frame(frame(long_id), state())

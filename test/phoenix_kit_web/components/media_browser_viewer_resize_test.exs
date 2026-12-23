@@ -117,7 +117,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowserViewerResizeTest do
     # A patch (a step to the next file) leaves the hook's inline size and its
     # marker on the box: LiveView ignores exactly these two attributes.
     [mounted] = LazyHTML.attribute(box, "phx-mounted")
-    assert [["ignore_attrs", %{"attrs" => ignored}]] = Jason.decode!(mounted)
+    assert [["ignore_attrs", %{"attrs" => ignored}]] = JSON.decode!(mounted)
     assert Enum.sort(ignored) == ["data-pk-resized", "style"]
   end
 

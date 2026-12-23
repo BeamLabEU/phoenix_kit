@@ -38,7 +38,7 @@ defmodule PhoenixKit.API.Validator do
 
   ## Input and schema
 
-  Input is what `Jason` decodes: maps with string keys, lists, strings, numbers,
+  Input is what `JSON` decodes: maps with string keys, lists, strings, numbers,
   booleans and `nil`. A schema is a JSON-shaped map. Its keys may be strings or
   atoms (they are normalised to strings first), so `%{type: "object"}` works.
   Atom values of `enum` are compared as strings. A number member matches a

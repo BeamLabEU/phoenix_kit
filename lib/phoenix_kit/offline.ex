@@ -280,7 +280,7 @@ defmodule PhoenixKit.Offline do
   """
   @spec worker_script() :: String.t()
   def worker_script do
-    prefix = Jason.encode!(Routes.url_prefix())
+    prefix = JSON.encode!(Routes.url_prefix())
 
     """
     self.__PK_PREFIX__ = #{prefix};

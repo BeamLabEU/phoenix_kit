@@ -178,7 +178,7 @@ defmodule PhoenixKitWeb.Plugs.MaintenanceMode do
         if (!el) return;
         var end = Date.parse(el.getAttribute("data-maintenance-until"));
         if (isNaN(end)) return;
-        var prefix = #{Jason.encode!(back_in)};
+        var prefix = #{JSON.encode!(back_in)};
         function pad(n) { return (n < 10 ? "0" : "") + n; }
         function tick() {
           var left = Math.max(0, Math.floor((end - Date.now()) / 1000));

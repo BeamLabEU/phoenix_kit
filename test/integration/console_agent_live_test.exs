@@ -69,7 +69,7 @@ defmodule PhoenixKit.Integration.ConsoleAgentLiveTest do
     plug = fn conn ->
       {:ok, body, conn} = Plug.Conn.read_body(conn)
       {:ok, env} = Envelope.read(conn)
-      decoded = Jason.decode!(body)
+      decoded = JSON.decode!(body)
 
       reply =
         case env.type do
@@ -98,7 +98,7 @@ defmodule PhoenixKit.Integration.ConsoleAgentLiveTest do
 
       conn
       |> Plug.Conn.put_resp_content_type("application/json")
-      |> Plug.Conn.send_resp(200, Jason.encode!(reply))
+      |> Plug.Conn.send_resp(200, JSON.encode!(reply))
     end
 
     Application.put_env(:phoenix_kit, :console_agent_req_options, plug: plug)
@@ -386,7 +386,7 @@ defmodule PhoenixKit.Integration.ConsoleAgentLiveTest do
       assert {:reply, {:text, json}, _} =
                LiveClient.handle_info({:values, me, %{"k" => %{"v" => 1}}}, streaming)
 
-      assert %{"type" => "values", "values" => %{"k" => _}} = Jason.decode!(json)
+      assert %{"type" => "values", "values" => %{"k" => _}} = JSON.decode!(json)
       assert {:ok, _} = LiveClient.handle_info({:values, me, %{}}, streaming)
 
       assert {:ok, _} =

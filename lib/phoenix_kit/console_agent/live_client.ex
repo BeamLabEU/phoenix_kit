@@ -179,7 +179,7 @@ defmodule PhoenixKit.ConsoleAgent.LiveClient do
 
   @impl true
   def handle_frame({:text, raw}, state) when byte_size(raw) <= @max_frame_bytes do
-    case Jason.decode(raw) do
+    case JSON.decode(raw) do
       {:ok, %{"type" => "stream", "ttl" => ttl}} when is_integer(ttl) and ttl > 0 ->
         start_streaming(%{state | stream_until: until(min(ttl, @max_stream_ttl))})
 
@@ -223,7 +223,7 @@ defmodule PhoenixKit.ConsoleAgent.LiveClient do
     state = %{state | collecting?: false} |> Map.put(:collector, nil)
 
     if streaming?(state) and values != %{} do
-      message = Jason.encode!(%{"type" => "values", "values" => values})
+      message = JSON.encode!(%{"type" => "values", "values" => values})
       {:reply, {:text, message}, %{state | last_sent: System.monotonic_time(:millisecond)}}
     else
       {:ok, state}
@@ -242,7 +242,7 @@ defmodule PhoenixKit.ConsoleAgent.LiveClient do
         {:error, reason} -> %{"type" => "answer", "id" => id, "error" => to_string(reason)}
       end
 
-    {:reply, {:text, Jason.encode!(message)},
+    {:reply, {:text, JSON.encode!(message)},
      %{state | last_sent: System.monotonic_time(:millisecond)}}
   end
 
@@ -256,7 +256,7 @@ defmodule PhoenixKit.ConsoleAgent.LiveClient do
       {id, pending} ->
         message = %{"type" => "answer", "id" => id, "error" => "failed"}
         state = %{state | queries: map_size(pending)} |> Map.put(:pending, pending)
-        {:reply, {:text, Jason.encode!(message)}, state}
+        {:reply, {:text, JSON.encode!(message)}, state}
     end
   end
 
@@ -310,7 +310,7 @@ defmodule PhoenixKit.ConsoleAgent.LiveClient do
   # A question for a report: answered in a task (`{:answer, id, result}`), two at a time.
   defp start_query(%{queries: n} = state, id, _key, _params) when n >= @max_queries do
     message = %{"type" => "answer", "id" => id, "error" => "busy"}
-    {:reply, {:text, Jason.encode!(message)}, state}
+    {:reply, {:text, JSON.encode!(message)}, state}
   end
 
   # An id already being answered is refused, so ids can't be reused to get past the limit.
@@ -318,7 +318,7 @@ defmodule PhoenixKit.ConsoleAgent.LiveClient do
   defp start_query(state, id, key, params) when is_map(params) do
     if id in Map.values(state[:pending] || %{}) do
       message = %{"type" => "answer", "id" => id, "error" => "busy"}
-      {:reply, {:text, Jason.encode!(message)}, state}
+      {:reply, {:text, JSON.encode!(message)}, state}
     else
       run_query(state, id, key, params)
     end
@@ -326,7 +326,7 @@ defmodule PhoenixKit.ConsoleAgent.LiveClient do
 
   defp start_query(state, id, _key, _params) do
     message = %{"type" => "answer", "id" => id, "error" => "invalid"}
-    {:reply, {:text, Jason.encode!(message)}, state}
+    {:reply, {:text, JSON.encode!(message)}, state}
   end
 
   defp run_query(state, id, key, params) do

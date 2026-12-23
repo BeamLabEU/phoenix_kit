@@ -953,10 +953,10 @@ defmodule PhoenixKitWeb.Components.MediaBrowser.Helpers do
         do: Enum.map(Enum.slice(siblings, from..upto//1), &gallery_item/1),
         else: []
 
-    Jason.encode!(%{"items" => items, "index" => idx - from})
+    JSON.encode!(%{"items" => items, "index" => idx - from})
   end
 
-  def gallery_items_json(_, _), do: Jason.encode!(%{"items" => [], "index" => 0})
+  def gallery_items_json(_, _), do: JSON.encode!(%{"items" => [], "index" => 0})
 
   defp gallery_item(%{file_type: "image"} = f) do
     urls = Map.get(f, :urls) || %{}

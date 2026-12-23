@@ -80,7 +80,7 @@ defmodule PhoenixKit.Modules.Storage.VideoSource do
   @doc false
   @spec parse(String.t()) :: t()
   def parse(json) do
-    case Jason.decode(json) do
+    case JSON.decode(json) do
       {:ok, %{} = data} ->
         stream = data |> Map.get("streams") |> List.wrap() |> List.first() || %{}
         transfer = Map.get(stream, "color_transfer")

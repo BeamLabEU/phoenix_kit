@@ -27,7 +27,7 @@ defmodule PhoenixKit.Integration.Notifications.TelegramChannelSiteBotTest do
 
     Req.Test.stub(@stub, fn conn ->
       {:ok, raw, conn} = Plug.Conn.read_body(conn)
-      send(test_pid, {:telegram, conn.request_path, Jason.decode!(raw)})
+      send(test_pid, {:telegram, conn.request_path, JSON.decode!(raw)})
       Req.Test.json(conn, %{"ok" => true, "result" => %{"message_id" => 1}})
     end)
 

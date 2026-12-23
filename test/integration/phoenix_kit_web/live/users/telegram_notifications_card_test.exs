@@ -42,7 +42,7 @@ defmodule PhoenixKitWeb.Live.Users.TelegramNotificationsCardTest do
     Req.Test.stub(@stub, fn conn ->
       method = conn.request_path |> String.split("/") |> List.last()
       {:ok, raw, conn} = Plug.Conn.read_body(conn)
-      body = if raw == "", do: %{}, else: Jason.decode!(raw)
+      body = if raw == "", do: %{}, else: JSON.decode!(raw)
       send(test_pid, {:telegram, method, body})
 
       if method == "getMe" and Agent.get(flags, & &1[:get_me_fails]) == true do

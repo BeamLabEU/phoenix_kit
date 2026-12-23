@@ -47,8 +47,8 @@ defmodule PhoenixKit.Modules.Storage.UploadInboxTest do
   # Ages an item past the point where nothing can still be working on it.
   defp age!(root, item, seconds) do
     meta = Path.join([root, @user, item.id <> ".json"])
-    map = meta |> File.read!() |> Jason.decode!()
-    File.write!(meta, Jason.encode!(%{map | "received_at" => map["received_at"] - seconds}))
+    map = meta |> File.read!() |> JSON.decode!()
+    File.write!(meta, JSON.encode!(%{map | "received_at" => map["received_at"] - seconds}))
   end
 
   test "put moves the bytes in, and locate finds the item from its path" do

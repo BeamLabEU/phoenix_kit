@@ -43,7 +43,7 @@ defmodule PhoenixKit.Notifications.Push.GroupWorker do
         # Push turned off meanwhile: the notices are taken, nothing is queued.
         {:ok, payload} ->
           if Push.enabled?(),
-            do: enqueue_sends(repo, user_uuid, Jason.encode!(payload)),
+            do: enqueue_sends(repo, user_uuid, JSON.encode!(payload)),
             else: :ok
 
         :none ->

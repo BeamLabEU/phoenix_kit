@@ -70,6 +70,12 @@
   upgrade do not answer, so their downloads are refused with "Reload the page".
   Guide: `guides/offline-media.md`, "Deployments".
 
+- **JSON is encoded and decoded by Elixir's built-in `JSON` module instead of Jason.** The
+  `jason` dependency stays: Phoenix, Postgrex and ExAws use it by default. A struct that a
+  host hands to the kit for encoding (for example in a console report's data) needs a
+  `JSON.Encoder` implementation; `@derive Jason.Encoder` alone is no longer enough.
+  `PhoenixKit.Utils.Json` gains `encode/1` and `encode_html_safe!/1`.
+
 ### Fixed
 
 - **Console: a site shares at most 200 items with one console.** Settings → Console

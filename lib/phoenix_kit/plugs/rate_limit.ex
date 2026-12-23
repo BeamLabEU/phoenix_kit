@@ -182,7 +182,7 @@ defmodule PhoenixKit.Plugs.RateLimit do
       |> put_resp_content_type("application/json")
       |> send_resp(
         429,
-        Jason.encode!(%{"error" => "rate_limited", "retry_after" => retry_after})
+        JSON.encode!(%{"error" => "rate_limited", "retry_after" => retry_after})
       )
       |> halt()
     else

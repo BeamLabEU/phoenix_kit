@@ -481,7 +481,7 @@ defmodule PhoenixKitWeb.FileEditingServingTest do
         |> api_conn()
         |> FileController.info(%{"file_uuid" => ctx.edited.uuid})
         |> Map.fetch!(:resp_body)
-        |> Jason.decode!()
+        |> JSON.decode!()
 
       assert info["edited"] == true
       assert info["unedited_url"] =~ "/api/files/#{ctx.edited.uuid}/unedited?t="

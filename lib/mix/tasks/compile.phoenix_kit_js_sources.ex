@@ -493,7 +493,7 @@ defmodule Mix.Tasks.Compile.PhoenixKitJsSources do
   defp admin_stubs([]), do: ""
 
   defp admin_stubs(specs) do
-    names = specs |> Enum.flat_map(& &1.hooks) |> Enum.uniq() |> Jason.encode!()
+    names = specs |> Enum.flat_map(& &1.hooks) |> Enum.uniq() |> JSON.encode!()
 
     """
     /* Admin hooks of modules: stubs now, the code loads with the admin bundle on first use. */
@@ -535,7 +535,7 @@ defmodule Mix.Tasks.Compile.PhoenixKitJsSources do
     """
 
     check <>
-      "(#{Jason.encode!(global)},#{Jason.encode!(hooks)},#{Jason.encode!(to_string(app))});"
+      "(#{JSON.encode!(global)},#{JSON.encode!(hooks)},#{JSON.encode!(to_string(app))});"
   end
 
   # Facts the vendored bundle cannot work out for itself, written into a file

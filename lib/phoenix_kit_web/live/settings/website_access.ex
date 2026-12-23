@@ -395,7 +395,7 @@ defmodule PhoenixKitWeb.Live.Settings.WebsiteAccess do
 
   defp site_attempt_columns do
     with json when is_binary(json) <- Settings.get_setting(@attempt_columns_key),
-         {:ok, list} when is_list(list) <- Jason.decode(json) do
+         {:ok, list} when is_list(list) <- JSON.decode(json) do
       list
     else
       _ -> nil

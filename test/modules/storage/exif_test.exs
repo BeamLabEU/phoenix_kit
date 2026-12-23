@@ -9,6 +9,7 @@ defmodule PhoenixKit.Modules.Storage.ExifTest do
   use ExUnit.Case, async: true
 
   alias PhoenixKit.Modules.Storage.Exif
+  alias PhoenixKit.Utils.Json
 
   @tags %{
     "DateTime" => "2026:10:05 18:42:46",
@@ -144,8 +145,8 @@ defmodule PhoenixKit.Modules.Storage.ExifTest do
     end
 
     test "the summary is JSON-safe" do
-      assert {:ok, json} = Jason.encode(Exif.summary(@tags))
-      assert {:ok, _} = Jason.decode(json)
+      assert {:ok, json} = Json.encode(Exif.summary(@tags))
+      assert {:ok, _} = JSON.decode(json)
     end
   end
 
@@ -232,7 +233,7 @@ defmodule PhoenixKit.Modules.Storage.ExifTest do
 
       assert summary["camera"]["make"] == "Canon"
       refute Map.has_key?(summary["camera"], "model")
-      assert {:ok, _} = Jason.encode(summary)
+      assert {:ok, _} = Json.encode(summary)
     end
 
     test "a GPS timestamp that is not a date and a time is dropped" do

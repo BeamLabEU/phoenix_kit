@@ -469,7 +469,7 @@ defmodule PhoenixKitWeb.ResumableUpload do
     else
       conn
       |> put_resp_content_type("application/json")
-      |> send_resp(status, Jason.encode!(body))
+      |> send_resp(status, JSON.encode!(body))
     end
   end
 end
