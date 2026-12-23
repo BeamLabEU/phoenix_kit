@@ -34,8 +34,7 @@ defmodule PhoenixKit.Modules.Sitemap.IndexNowWorker do
   def perform(%Oban.Job{args: %{"generation" => generation} = args}) do
     mode = if args["mode"] == "all", do: :all, else: :changed
 
-    with true <- IndexNow.submitting?(),
-         key when is_binary(key) <- IndexNow.key(),
+    with key when is_binary(key) <- IndexNow.current_key(),
          true <- args["key"] in [nil, key] || :key_replaced do
       generation |> IndexNow.submissions(mode, key) |> submit_all(key)
     else

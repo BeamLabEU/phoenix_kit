@@ -7,7 +7,7 @@ defmodule PhoenixKit.Modules.Sitemap.IndexNow do
   Switching it on creates the key (`sitemap_indexnow_key`) once; the key file is then
   served at `/indexnow-<key>.txt` (`key_path/1`), and each published generation queues
   `PhoenixKit.Modules.Sitemap.IndexNowWorker`, which submits the URLs that changed since
-  the previous published generation (`submissions/2`).
+  the previous published generation (`submissions/3`).
 
   ## Configuration
 
@@ -69,6 +69,23 @@ defmodule PhoenixKit.Modules.Sitemap.IndexNow do
   @spec submitting?() :: boolean()
   def submitting?, do: enabled?() and not no_index?()
 
+  @doc """
+  The key, read from the database rather than this server's settings cache, when
+  submissions are on; else `nil`. For the job: on a cluster another server's cache may
+  not have seen the switch or a new key yet (up to its five-minute TTL).
+  """
+  @spec current_key() :: String.t() | nil
+  def current_key do
+    with "true" <- Settings.get_setting("sitemap_enabled"),
+         "true" <- Settings.get_setting(@enabled_key),
+         key when is_binary(key) and key != "" <- Settings.get_setting(@key_key),
+         false <- no_index?() do
+      key
+    else
+      _ -> nil
+    end
+  end
+
   defp no_index? do
     Crawlers.no_index_enabled?()
   rescue
@@ -94,10 +111,11 @@ defmodule PhoenixKit.Modules.Sitemap.IndexNow do
   @spec enable(keyword()) :: {:ok, String.t()} | {:error, term()}
   def enable(opts \\ []) do
     key = key() || new_key()
+    already_on? = switched_on?()
 
     with {:ok, _} <- ensure_key(key, opts),
          {:ok, _} <- Settings.update_boolean_setting(@enabled_key, true, opts) do
-      enqueue_published(:all, key)
+      unless already_on?, do: enqueue_published(:all, key)
       {:ok, key}
     end
   end
@@ -410,5 +428,7 @@ defmodule PhoenixKit.Modules.Sitemap.IndexNow do
     end
   rescue
     _ -> nil
+  catch
+    :exit, _ -> nil
   end
 end

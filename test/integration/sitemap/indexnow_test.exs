@@ -19,6 +19,13 @@ defmodule PhoenixKit.Integration.Sitemap.IndexNowTest.PagesSource do
   end
 end
 
+defmodule PhoenixKit.Integration.Sitemap.IndexNowTest.CatchAllRouter do
+  @moduledoc false
+  use Phoenix.Router
+
+  get "/:page", PhoenixKit.Modules.Sitemap.Web.Controller, :xml
+end
+
 defmodule PhoenixKit.Integration.Sitemap.IndexNowTest do
   @moduledoc """
   IndexNow submissions of the sitemap (plan `dev_docs/plans/2026-12-23-sitemap-indexnow.md`).
@@ -49,6 +56,8 @@ defmodule PhoenixKit.Integration.Sitemap.IndexNowTest do
     {:ok, _} = Settings.update_boolean_setting("sitemap_router_discovery_enabled", false)
 
     previous = Application.get_env(:phoenix_kit, :sitemap)
+    previous_router = Application.fetch_env(:phoenix_kit, :router)
+    Application.put_env(:phoenix_kit, :router, PhoenixKitWeb.Router)
     Application.put_env(:phoenix_kit, :sitemap, sources: [PagesSource])
     Application.put_env(:phoenix_kit, :sitemap_indexnow_req_options, plug: {Req.Test, @stub})
     LocalStore.reset()
@@ -68,6 +77,12 @@ defmodule PhoenixKit.Integration.Sitemap.IndexNowTest do
         else: Application.delete_env(:phoenix_kit, :sitemap)
 
       Application.delete_env(:phoenix_kit, :sitemap_indexnow_req_options)
+
+      case previous_router do
+        {:ok, router} -> Application.put_env(:phoenix_kit, :router, router)
+        :error -> Application.delete_env(:phoenix_kit, :router)
+      end
+
       :persistent_term.erase({PagesSource, :pages})
       :persistent_term.erase({__MODULE__, :status})
       LocalStore.reset()
@@ -126,8 +141,12 @@ defmodule PhoenixKit.Integration.Sitemap.IndexNowTest do
       assert get(build_conn(), "/indexnow-#{new}.txt").resp_body == new
     end
 
-    test "the root route reaches the kit's controller" do
+    test "the root route reaches the kit's controller; another path does not" do
       assert IndexNow.key_file_routed?("abc123", "indexnow.example.com")
+
+      # A host that left `:sitemap` out of `root:`, with a catch-all of its own.
+      Application.put_env(:phoenix_kit, :router, __MODULE__.CatchAllRouter)
+      refute IndexNow.key_file_routed?("abc123", "indexnow.example.com")
     end
   end
 
