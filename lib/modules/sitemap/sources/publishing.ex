@@ -42,6 +42,8 @@ defmodule PhoenixKit.Modules.Sitemap.Sources.Publishing do
 
   @behaviour PhoenixKit.Modules.Sitemap.Sources.Source
 
+  alias PhoenixKit.Modules.Sitemap.Sources.Source
+
   @compile {:no_warn_undefined,
             [
               {PhoenixKit.Modules.Publishing, :enabled?, 0},
@@ -115,7 +117,9 @@ defmodule PhoenixKit.Modules.Sitemap.Sources.Publishing do
       function_exported?(@publishing_mod, :enabled?, 0) and
       @publishing_mod.enabled?()
   rescue
-    _ -> false
+    error ->
+      Source.reraise_transient(error, __STACKTRACE__)
+      false
   end
 
   @impl true
@@ -143,6 +147,7 @@ defmodule PhoenixKit.Modules.Sitemap.Sources.Publishing do
     end
   rescue
     error ->
+      Source.reraise_transient(error, __STACKTRACE__)
       Logger.warning("Publishing sitemap source failed to collect: #{inspect(error)}")
 
       []
@@ -183,6 +188,7 @@ defmodule PhoenixKit.Modules.Sitemap.Sources.Publishing do
     end)
   rescue
     error ->
+      Source.reraise_transient(error, __STACKTRACE__)
       Logger.warning("Failed to collect group listings: #{inspect(error)}")
 
       []
@@ -220,6 +226,8 @@ defmodule PhoenixKit.Modules.Sitemap.Sources.Publishing do
     end)
   rescue
     error ->
+      Source.reraise_transient(error, __STACKTRACE__)
+
       Logger.warning(
         "Failed to collect posts for group #{inspect(group["slug"])}: #{inspect(error)}"
       )

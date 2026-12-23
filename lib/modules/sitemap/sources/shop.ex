@@ -33,6 +33,8 @@ defmodule PhoenixKit.Modules.Sitemap.Sources.Shop do
 
   @behaviour PhoenixKit.Modules.Sitemap.Sources.Source
 
+  alias PhoenixKit.Modules.Sitemap.Sources.Source
+
   require Logger
 
   alias PhoenixKit.Modules.Languages
@@ -54,7 +56,9 @@ defmodule PhoenixKit.Modules.Sitemap.Sources.Shop do
     Shop.enabled?() and
       Settings.get_boolean_setting("sitemap_include_shop", true)
   rescue
-    _ -> false
+    error ->
+      Source.reraise_transient(error, __STACKTRACE__)
+      false
   end
 
   @impl true
@@ -66,6 +70,7 @@ defmodule PhoenixKit.Modules.Sitemap.Sources.Shop do
     end
   rescue
     error ->
+      Source.reraise_transient(error, __STACKTRACE__)
       Logger.warning("Shop sitemap source failed to collect: #{inspect(error)}")
       []
   end
@@ -131,6 +136,7 @@ defmodule PhoenixKit.Modules.Sitemap.Sources.Shop do
     end)
   rescue
     error ->
+      Source.reraise_transient(error, __STACKTRACE__)
       Logger.warning("Failed to collect shop categories: #{inspect(error)}")
       []
   end
@@ -162,6 +168,7 @@ defmodule PhoenixKit.Modules.Sitemap.Sources.Shop do
     end)
   rescue
     error ->
+      Source.reraise_transient(error, __STACKTRACE__)
       Logger.warning("Failed to collect shop products: #{inspect(error)}")
       []
   end

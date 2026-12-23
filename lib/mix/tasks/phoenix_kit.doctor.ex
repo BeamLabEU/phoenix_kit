@@ -3168,8 +3168,18 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
              robots_hint(router_routes(), "priv/static/robots.txt")}
       end
 
+    {generation_note, generation_finding} =
+      sitemap_generation_finding(published_sitemap(prefix), DateTime.utc_now())
+
+    serving =
+      case serving do
+        {:pass, message} -> {:pass, message <> " " <> generation_note}
+        other -> other
+      end
+
     findings =
       duplicate_root_route_findings(router_routes()) ++
+        List.wrap(generation_finding) ++
         List.wrap(
           sitemap_base_url_finding(
             # Not `Settings.get_setting/2`: update_mode (set in run/1)
@@ -3182,6 +3192,97 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
 
     merge_findings(serving, findings)
   end
+
+  # The published generation of the default host and the newest failed build
+  # after it, read with plain SQL (update_mode is on here).
+  @doc false
+  def published_sitemap(prefix, repo \\ nil) do
+    repo = repo || get_repo!()
+    p = if prefix == "public", do: "public.", else: "#{prefix}."
+
+    published =
+      repo.query!(
+        "SELECT g.uuid::text, g.published_at, g.url_count, g.file_count " <>
+          "FROM #{p}phoenix_kit_sitemap_published p " <>
+          "JOIN #{p}phoenix_kit_sitemap_generations g ON g.uuid = p.generation_uuid " <>
+          "WHERE p.host = ''",
+        []
+      )
+
+    case published.rows do
+      [[uuid, published_at, url_count, file_count] | _] ->
+        failed =
+          repo.query!(
+            "SELECT coalesce(error, 'still building after 70 minutes') " <>
+              "FROM #{p}phoenix_kit_sitemap_generations " <>
+              "WHERE uuid > $1::text::uuid AND (status = 'failed' OR " <>
+              "(status = 'building' AND started_at < (now() AT TIME ZONE 'UTC') - interval '70 minutes')) " <>
+              "ORDER BY uuid DESC LIMIT 1",
+            [uuid]
+          )
+
+        {:published,
+         %{
+           published_at: published_at,
+           url_count: url_count,
+           file_count: file_count,
+           failed: List.first(List.flatten(failed.rows))
+         }}
+
+      [] ->
+        :none
+    end
+  rescue
+    error in Postgrex.Error ->
+      if match?(%{postgres: %{code: :undefined_table}}, error), do: :no_tables, else: :unknown
+  catch
+    :exit, _ -> :unknown
+  end
+
+  @doc false
+  # Pure: what the doctor says about the published sitemap, as
+  # `{note for a passing check, finding or nil}`.
+  def sitemap_generation_finding(:no_tables, _now) do
+    {"",
+     "The sitemap's tables do not exist yet (core migration V242): run " <>
+       "`mix phoenix_kit.update`. Until then every sitemap request answers 503."}
+  end
+
+  def sitemap_generation_finding(:none, _now) do
+    {"",
+     "No sitemap has been published yet. The first build runs from the job queue " <>
+       "(the :sitemap Oban queue); until it finishes, /sitemap.xml answers 503."}
+  end
+
+  def sitemap_generation_finding({:published, info}, now) do
+    note =
+      "Published sitemap: #{info.url_count} URLs in #{info.file_count} files, " <>
+        "built #{age(info.published_at, now)} ago."
+
+    finding =
+      if info.failed do
+        "The last sitemap build after it was not published (#{info.failed}); the " <>
+          "previous one is still served."
+      end
+
+    {note, finding}
+  end
+
+  def sitemap_generation_finding(_unknown, _now), do: {"", nil}
+
+  defp age(%NaiveDateTime{} = at, now), do: age(DateTime.from_naive!(at, "Etc/UTC"), now)
+
+  defp age(%DateTime{} = at, now) do
+    seconds = max(DateTime.diff(now, at, :second), 0)
+
+    cond do
+      seconds < 3600 -> "#{div(seconds, 60)} min"
+      seconds < 172_800 -> "#{div(seconds, 3600)} h"
+      true -> "#{div(seconds, 86_400)} days"
+    end
+  end
+
+  defp age(_at, _now), do: "an unknown time"
 
   defp merge_findings(result, []), do: result
 
@@ -3340,8 +3441,8 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
 
       endpoint_url != "" ->
         "site_url is not set, so sitemap links use the endpoint URL (#{endpoint_url}). " <>
-          "Set site_url if that is not your public address (behind a proxy, say); a " <>
-          "sitemap generated before this change keeps its old links until it is regenerated." <>
+          "Set site_url if that is not your public address (behind a proxy, say); the " <>
+          "published sitemap keeps its old links until the next build." <>
           loopback_note(endpoint_url)
 
       true ->

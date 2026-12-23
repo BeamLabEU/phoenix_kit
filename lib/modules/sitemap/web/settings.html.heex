@@ -26,6 +26,24 @@
     </div>
 
     <div class="space-y-6">
+      <%!-- The last build was not published: the previous sitemap is still served --%>
+      <div :if={@build_failure} class="alert alert-warning">
+        <.icon name="hero-exclamation-triangle" class="w-5 h-5" />
+        <div>
+          <div class="font-medium">
+            {gettext("The last sitemap build was not published")}
+          </div>
+          <div class="text-sm">
+            {gettext(
+              "The previous sitemap is still being served. A failed build is retried automatically. A build that found no URLs is published only when you click Regenerate All."
+            )}
+          </div>
+          <div class="text-xs mt-1 break-all opacity-80">
+            {@build_failure.error || gettext("The build did not finish.")}
+          </div>
+        </div>
+      </div>
+
       <%!-- Stats Cards --%>
       <div class="stats shadow w-full">
         <div class="stat">

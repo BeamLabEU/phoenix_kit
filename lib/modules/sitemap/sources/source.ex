@@ -87,9 +87,10 @@ defmodule PhoenixKit.Modules.Sitemap.Sources.Source do
     HTML sitemap shows a line per streamed file with its URL count and a link
     to the XML file instead of listing the URLs.
 
-  A stream that raises while being read is logged and that source's files are
-  left out of this run (the files it had written so far are removed), the same
-  as a `collect/1` that raises; the other sources are generated normally.
+  A stream that raises while being read is logged and the whole build is not
+  published, the same as a `collect/1` that raises: the previous sitemap keeps
+  being served, and the job retries. A partial source never replaces a complete
+  one.
 
   `sub_sitemaps/1` may return enumerables in place of lists too; a group whose
   entries are not a list is written in chunks the same way.
@@ -299,6 +300,10 @@ defmodule PhoenixKit.Modules.Sitemap.Sources.Source do
   A streaming source (`streaming?/1`) is never collected: this returns `[]`
   for it, so no list-based path (flat mode, the HTML sitemap, domain mode)
   materialises a stream. Read one with `safe_stream/2`.
+
+  A source that raises or exits returns `[]` here, and is reported to the
+  `:on_failure` callback in `opts` (`fun.(source_module, reason)`), which the
+  generator uses to keep a build with a failed source from being published.
   """
   @spec safe_collect(module(), keyword()) :: [UrlEntry.t()]
   def safe_collect(source_module, opts \\ []) do
@@ -316,7 +321,48 @@ defmodule PhoenixKit.Modules.Sitemap.Sources.Source do
         "Sitemap source #{inspect(source_module)} failed to collect: #{inspect(error)}"
       )
 
+      report_failure(opts, source_module, error)
       []
+  catch
+    :exit, reason ->
+      Logger.warning(
+        "Sitemap source #{inspect(source_module)} failed to collect: #{inspect(reason)}"
+      )
+
+      report_failure(opts, source_module, {:exit, reason})
+      []
+  end
+
+  @doc """
+  Re-raises `error` when it is a transient database failure (a timeout, a lost
+  connection, a cancelled query); returns `:ok` otherwise.
+
+  A source that rescues its own errors and returns `[]` calls this first in its
+  `rescue`, so a database hiccup fails the build (and the previous sitemap keeps
+  being served) instead of publishing the sitemap without that source's URLs.
+  Other errors (an optional module that is not installed, a table that does not
+  exist) are still the source's to swallow.
+  """
+  @spec reraise_transient(Exception.t(), Exception.stacktrace()) :: :ok
+  def reraise_transient(error, stacktrace) do
+    if transient_error?(error), do: reraise(error, stacktrace), else: :ok
+  end
+
+  @transient_codes ~w(query_canceled admin_shutdown crash_shutdown cannot_connect_now
+                      too_many_connections lock_not_available deadlock_detected
+                      serialization_failure connection_exception connection_failure)a
+
+  @doc false
+  @spec transient_error?(term()) :: boolean()
+  def transient_error?(%DBConnection.ConnectionError{}), do: true
+  def transient_error?(%Postgrex.Error{postgres: %{code: code}}), do: code in @transient_codes
+  def transient_error?(_), do: false
+
+  defp report_failure(opts, source_module, reason) do
+    case Keyword.get(opts, :on_failure) do
+      fun when is_function(fun, 2) -> fun.(source_module, reason)
+      _ -> :ok
+    end
   end
 
   @doc """
@@ -333,6 +379,10 @@ defmodule PhoenixKit.Modules.Sitemap.Sources.Source do
   so the consumer can drop what it wrote for this source (the generator
   does) instead of publishing a silently truncated sitemap. An `:exit` (a
   dead connection pool) is turned into the same exception.
+
+  A failure before the stream exists (`stream/1` raised, exited or returned a
+  non-enumerable) is reported to the `:on_failure` callback in `opts`, like
+  `safe_collect/2` does.
   """
   @spec safe_stream(module(), keyword()) :: {:ok, Enumerable.t()} | :skip
   def safe_stream(source_module, opts \\ []) do
@@ -350,6 +400,7 @@ defmodule PhoenixKit.Modules.Sitemap.Sources.Source do
               inspect(other, limit: 5)
           )
 
+          report_failure(opts, source_module, {:not_enumerable, other})
           :skip
       end
     else
@@ -361,6 +412,7 @@ defmodule PhoenixKit.Modules.Sitemap.Sources.Source do
         "Sitemap source #{inspect(source_module)} failed to stream: #{inspect(error)}"
       )
 
+      report_failure(opts, source_module, error)
       :skip
   catch
     :exit, reason ->
@@ -368,6 +420,7 @@ defmodule PhoenixKit.Modules.Sitemap.Sources.Source do
         "Sitemap source #{inspect(source_module)} failed to stream: #{inspect(reason)}"
       )
 
+      report_failure(opts, source_module, {:exit, reason})
       :skip
   end
 

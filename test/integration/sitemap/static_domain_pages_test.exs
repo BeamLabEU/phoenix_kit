@@ -155,9 +155,7 @@ defmodule PhoenixKit.Integration.Sitemap.StaticDomainPagesTest do
     refute index_xml =~ "#{@base}/fr/"
 
     # ...while the fr domain's own file gets the home page it was missing.
-    {:ok, path} = FileStorage.domain_file_path("site.example.fr", "sitemap")
-    assert File.exists?(path)
-    fr_xml = File.read!(path)
+    {:ok, fr_xml} = FileStorage.load_domain_file("site.example.fr")
     assert fr_xml =~ "<loc>https://site.example.fr/</loc>"
     refute fr_xml =~ "/fr/"
   end
@@ -174,12 +172,11 @@ defmodule PhoenixKit.Integration.Sitemap.StaticDomainPagesTest do
 
     assert {:ok, _} = Generator.generate_all(base_url: @base)
 
-    static_path = FileStorage.module_file_path("sitemap-static")
-    assert File.exists?(static_path)
-    refute File.read!(static_path) =~ "#{@base}/fr/"
+    {:ok, static_xml} = FileStorage.load_module("sitemap-static")
+    refute static_xml =~ "#{@base}/fr/"
 
-    {:ok, fr_path} = FileStorage.domain_file_path("site.example.fr", "sitemap")
-    assert File.read!(fr_path) =~ "<loc>https://site.example.fr/</loc>"
+    {:ok, fr_xml} = FileStorage.load_domain_file("site.example.fr")
+    assert fr_xml =~ "<loc>https://site.example.fr/</loc>"
   end
 
   test "the mapped domain's file ends up carrying its own home page" do

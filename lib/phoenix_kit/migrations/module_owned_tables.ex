@@ -268,6 +268,10 @@ defmodule PhoenixKit.Migrations.ModuleOwnedTables do
     phoenix_kit_role_permissions
     phoenix_kit_scheduled_jobs
     phoenix_kit_settings
+    phoenix_kit_sitemap_blobs
+    phoenix_kit_sitemap_files
+    phoenix_kit_sitemap_generations
+    phoenix_kit_sitemap_published
     phoenix_kit_storage_dimensions
     phoenix_kit_storage_libraries
     phoenix_kit_storage_library_members

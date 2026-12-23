@@ -5,6 +5,40 @@ sitemap, built from **sources**: modules implementing
 `PhoenixKit.Modules.Sitemap.Sources.Source`. Its moduledoc is the reference;
 this page is the short version.
 
+## Where the sitemap lives
+
+A build (the `:sitemap` Oban job: daily, on a settings change, or the admin's
+"Regenerate All") writes every file as one **generation** in the database
+(`Sitemap.Store`: gzipped, one copy per distinct content). When every file is
+written and no source failed, it moves the **published pointer** to the new
+generation in one transaction, and tells every server over PubSub.
+
+Each server copies the published generation to its own disk
+(`Sitemap.LocalStore`, under `System.tmp_dir!()` or
+`config :phoenix_kit, sitemap: [local_dir: "/path"]`) and serves only from
+there. A request never builds the sitemap and never reads the database:
+
+- a known file: sent from disk (gzipped when the client accepts it), with
+  `Cache-Control: public, max-age=3600` and an ETag from its content hash (the
+  same on every server), `304` before the file is touched;
+- an unknown name: `404`;
+- nothing copied yet (the server just started, or nothing is published):
+  `503` with `Retry-After`, and the server fetches the copy or queues the
+  first build.
+
+So a deploy, `mix deps.get`, a new container or a read-only release never
+loses the sitemap, and every server serves the same one.
+
+**A bad build never replaces a good one.** A source that raises (or a
+transient database error inside a built-in source), a stream that fails
+part-way, or a build with no URL while the published one has some, is not
+published: the previous generation stays, the admin page shows a warning, and
+the job retries. A site set to noindex publishes its empty sitemap. To publish
+an intentionally empty sitemap, click "Regenerate All" on the admin page.
+
+The previous generation stays reachable for an hour after a switch (a crawler
+may hold the old index that long); older generations are deleted.
+
 ## Adding a source
 
 ```elixir
@@ -71,6 +105,10 @@ end
 - **HTML sitemap and domain mode.** A streamed source is not listed URL by
   URL in the HTML sitemap (it shows a link per XML file with its URL count)
   and is not part of the per-domain sitemaps.
-- **Errors.** A stream that raises while being read is logged and that
-  source's files are left out of the run; the other sources are written as
-  usual — the same as a `collect/1` that raises.
+- **Size.** A file also ends at 50 MB of XML (the sitemaps.org limit), so a
+  source with long alternate lists may get more numbered files.
+- **Errors.** A stream that raises while being read, like a `collect/1` that
+  raises, keeps the whole build from being published: the previous sitemap
+  stays until a build succeeds. A source that rescues its own errors should
+  call `Source.reraise_transient(error, __STACKTRACE__)` first, so a database
+  timeout fails the build instead of dropping its URLs.

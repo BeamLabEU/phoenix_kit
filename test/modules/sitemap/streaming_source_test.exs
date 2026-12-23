@@ -1,11 +1,11 @@
 defmodule PhoenixKit.Modules.Sitemap.StreamingSourceTest do
-  # Writes module files into the shared sitemaps dir; names are unique to
-  # this file, but keep it serial with the other sitemap tests.
+  # Files go to an in-memory build (`Build.memory/0`); kept serial with the
+  # other sitemap tests because some change the source config.
   use ExUnit.Case, async: false
 
   import ExUnit.CaptureLog
 
-  alias PhoenixKit.Modules.Sitemap.FileStorage
+  alias PhoenixKit.Modules.Sitemap.Build
   alias PhoenixKit.Modules.Sitemap.Generator
   alias PhoenixKit.Modules.Sitemap.HtmlGenerator
   alias PhoenixKit.Modules.Sitemap.Sources.Source
@@ -13,7 +13,7 @@ defmodule PhoenixKit.Modules.Sitemap.StreamingSourceTest do
 
   # A stream of `n` synthetic entries that records every pull in an ETS
   # table, refuses to be enumerated twice, and checks — at the moment it
-  # yields entry 100_002 — whether file 1 is already on disk. If the
+  # yields entry 100_002 — whether file 1 is already written. If the
   # generator materialised the stream first, no file would exist yet.
   defmodule BigSource do
     @moduledoc false
@@ -45,9 +45,12 @@ defmodule PhoenixKit.Modules.Sitemap.StreamingSourceTest do
             :ets.update_counter(:stream_test_probe, :pulls, 1)
 
             if i == 100_002 do
+              [{:build, build}] = :ets.lookup(:stream_test_probe, :build)
+
               :ets.insert(
                 :stream_test_probe,
-                {:file1_before_chunk3, FileStorage.module_exists?("sitemap-stream_test_big-1")}
+                {:file1_before_chunk3,
+                 Build.written?(build, "sitemaps/sitemap-stream_test_big-1.xml")}
               )
             end
 
@@ -144,6 +147,8 @@ defmodule PhoenixKit.Modules.Sitemap.StreamingSourceTest do
     @impl true
     def enabled?, do: true
     @impl true
+    def stream_repo, do: nil
+    @impl true
     def stream(_opts), do: raise("boom")
   end
 
@@ -196,28 +201,46 @@ defmodule PhoenixKit.Modules.Sitemap.StreamingSourceTest do
     :ets.delete_all_objects(:stream_test_probe)
     :ets.insert(:stream_test_probe, [{:size, 0}, {:starts, 0}, {:pulls, 0}])
 
-    on_exit(fn ->
-      for file <- FileStorage.list_module_files(),
-          String.starts_with?(file, "sitemap-stream_test_") do
-        FileStorage.delete_module(file)
-      end
-    end)
+    build = Build.memory()
+    :ets.insert(:stream_test_probe, {:build, build})
+    on_exit(fn -> Build.stop(build) end)
 
-    :ok
+    %{build: build}
   end
 
-  defp file_xml(filename) do
-    {:ok, xml} = FileStorage.load_module(filename)
+  # Generates `source` into the test's build (a fresh one per call when the
+  # test asks for it, so earlier runs do not count).
+  defp gen(source, opts) do
+    [{:build, build}] = :ets.lookup(:stream_test_probe, :build)
+
+    Generator.generate_module(
+      source,
+      Keyword.merge(opts, build: build, on_failure: Build.failure_callback(build))
+    )
+  end
+
+  defp fresh_build do
+    build = Build.memory()
+    :ets.insert(:stream_test_probe, {:build, build})
+    build
+  end
+
+  defp written(build) do
+    for %{name: "sitemaps/" <> rest} <- Build.files(build), do: String.trim_trailing(rest, ".xml")
+  end
+
+  defp file_xml(build, filename) do
+    {:ok, xml} = Build.content(build, "sitemaps/#{filename}.xml")
     xml
   end
 
   defp loc_count(xml), do: length(String.split(xml, "<loc>")) - 1
 
   describe "index mode, streaming source" do
-    test "120_001 entries become three files, written chunk by chunk" do
+    test "120_001 entries become three files, written chunk by chunk", %{build: build} do
       :ets.insert(:stream_test_probe, {:size, 120_001})
 
-      infos = Generator.generate_module(BigSource, xsl_enabled: false)
+      infos = gen(BigSource, xsl_enabled: false)
 
       assert Enum.map(infos, &{&1.filename, &1.url_count}) == [
                {"sitemap-stream_test_big-1", 50_000},
@@ -227,13 +250,13 @@ defmodule PhoenixKit.Modules.Sitemap.StreamingSourceTest do
 
       assert Enum.sum(Enum.map(infos, & &1.url_count)) == 120_001
 
-      assert loc_count(file_xml("sitemap-stream_test_big-1")) == 50_000
-      assert loc_count(file_xml("sitemap-stream_test_big-3")) == 20_001
-      assert file_xml("sitemap-stream_test_big-3") =~ "https://example.test/p/120001"
-      refute FileStorage.module_exists?("sitemap-stream_test_big")
+      assert loc_count(file_xml(build, "sitemap-stream_test_big-1")) == 50_000
+      assert loc_count(file_xml(build, "sitemap-stream_test_big-3")) == 20_001
+      assert file_xml(build, "sitemap-stream_test_big-3") =~ "https://example.test/p/120001"
+      refute "sitemap-stream_test_big" in written(build)
 
-      # Consumed once, every entry pulled exactly once, and file 1 was on
-      # disk before the third chunk was read: never materialised.
+      # Consumed once, every entry pulled exactly once, and file 1 was
+      # written before the third chunk was read: never materialised.
       assert :ets.lookup(:stream_test_probe, :starts) == [{:starts, 1}]
       assert :ets.lookup(:stream_test_probe, :pulls) == [{:pulls, 120_001}]
 
@@ -242,81 +265,48 @@ defmodule PhoenixKit.Modules.Sitemap.StreamingSourceTest do
              ]
     end
 
-    test "a stream that fits one file keeps the plain file name" do
+    test "a stream that fits one file keeps the plain file name", %{build: build} do
       :ets.insert(:stream_test_probe, {:size, 50_000})
 
       assert [%{filename: "sitemap-stream_test_big", url_count: 50_000}] =
-               Generator.generate_module(BigSource, xsl_enabled: false)
+               gen(BigSource, xsl_enabled: false)
 
-      refute FileStorage.module_exists?("sitemap-stream_test_big-1")
+      assert written(build) == ["sitemap-stream_test_big"]
     end
 
-    test "an empty stream writes nothing and removes the old file" do
-      FileStorage.save_module("sitemap-stream_test_big", "<urlset/>")
-
-      assert Generator.generate_module(BigSource, xsl_enabled: false) == []
-      refute FileStorage.module_exists?("sitemap-stream_test_big")
+    test "an empty stream writes nothing", %{build: build} do
+      assert gen(BigSource, xsl_enabled: false) == []
+      assert written(build) == []
     end
 
-    # A source's earlier, differently sized run left files this run does not
-    # write; index mode serves every module file on disk, so they were served.
-    test "files of an earlier, larger or differently split run are removed" do
-      seed = fn names -> for n <- names, do: FileStorage.save_module(n, "<urlset/>") end
-
-      files = fn ->
-        Enum.filter(
-          FileStorage.list_module_files(),
-          &String.starts_with?(&1, "sitemap-stream_test_big")
-        )
-        |> Enum.sort()
-      end
-
-      old_split =
-        ~w(sitemap-stream_test_big-1 sitemap-stream_test_big-2 sitemap-stream_test_big-3)
-
-      # Another source's file whose name only starts the same way stays.
-      FileStorage.save_module("sitemap-stream_test_bigger", "<urlset/>")
-
-      # Empty now: every numbered file goes.
-      seed.(old_split)
-      assert Generator.generate_module(BigSource, xsl_enabled: false) == []
-      assert files.() == ["sitemap-stream_test_bigger"]
-
-      # Fits one file now: the bare file stays, the numbered ones go.
-      seed.(old_split)
+    # A generation holds only what its run wrote: a source that shrank leaves
+    # nothing of its earlier, larger run behind.
+    test "each run writes only its own files, bare or numbered" do
       :ets.insert(:stream_test_probe, [{:size, 50_000}, {:starts, 0}])
-      Generator.generate_module(BigSource, xsl_enabled: false)
-      assert files.() == ["sitemap-stream_test_big", "sitemap-stream_test_bigger"]
+      build = fresh_build()
+      gen(BigSource, xsl_enabled: false)
+      assert written(build) == ["sitemap-stream_test_big"]
 
-      # Two files now: the old bare file and the old third file go.
-      seed.(["sitemap-stream_test_big-3"])
       :ets.insert(:stream_test_probe, [{:size, 50_001}, {:starts, 0}])
-      Generator.generate_module(BigSource, xsl_enabled: false)
-
-      assert files.() == [
-               "sitemap-stream_test_big-1",
-               "sitemap-stream_test_big-2",
-               "sitemap-stream_test_bigger"
-             ]
+      build = fresh_build()
+      gen(BigSource, xsl_enabled: false)
+      assert written(build) == ["sitemap-stream_test_big-1", "sitemap-stream_test_big-2"]
     end
 
-    test "a collected source drops the numbered files of an earlier split run" do
-      for n <-
-            ~w(sitemap-stream_test_collect-1 sitemap-stream_test_collect-2 sitemap-stream_test_collect-2-1),
-          do: FileStorage.save_module(n, "<urlset/>")
+    test "chunks also end at the byte limit, not only at 50,000 URLs" do
+      entries = for i <- 1..10, do: UrlEntry.new(%{loc: "https://example.test/#{i}"})
+      size = byte_size(UrlEntry.to_xml(hd(entries))) + 1
 
-      assert [%{filename: "sitemap-stream_test_collect"}] =
-               Generator.generate_module(CollectSource, xsl_enabled: false)
+      chunks = entries |> Generator.chunk_rendered(50_000, size * 4) |> Enum.to_list()
+      assert Enum.map(chunks, &length/1) == [4, 4, 2]
 
-      assert Enum.filter(
-               FileStorage.list_module_files(),
-               &String.starts_with?(&1, "sitemap-stream_test_collect")
-             ) == ["sitemap-stream_test_collect"]
+      chunks = entries |> Generator.chunk_rendered(3, 1_000_000) |> Enum.to_list()
+      assert Enum.map(chunks, &length/1) == [3, 3, 3, 1]
     end
 
     # `sitemap-stream_test_collect-2` is both CollectSource's second chunk and
-    # CollectSourceTwo's own file; the cleanup used to delete the latter.
-    test "the cleanup keeps another known source's file of the numbered shape" do
+    # CollectSourceTwo's own file: a chunk never takes it.
+    test "a chunk never takes another known source's file name" do
       sitemap = Application.get_env(:phoenix_kit, :sitemap)
 
       Application.put_env(:phoenix_kit, :sitemap,
@@ -325,15 +315,17 @@ defmodule PhoenixKit.Modules.Sitemap.StreamingSourceTest do
       )
 
       try do
-        FileStorage.save_module("sitemap-stream_test_collect-3", "<urlset/>")
-        assert [_] = Generator.generate_module(CollectSourceTwo, xsl_enabled: false)
-        assert [_] = Generator.generate_module(CollectSource, xsl_enabled: false)
+        reserved = MapSet.new(["sitemap-stream_test_collect", "sitemap-stream_test_collect-2"])
 
-        assert Enum.filter(
-                 FileStorage.list_module_files(),
-                 &String.starts_with?(&1, "sitemap-stream_test_collect")
-               )
-               |> Enum.sort() == ["sitemap-stream_test_collect", "sitemap-stream_test_collect-2"]
+        assert Generator.chunk_filename("sitemap-stream_test_collect", 2, reserved) ==
+                 "sitemap-stream_test_collect-2x1"
+
+        build = fresh_build()
+        assert [_] = gen(CollectSourceTwo, xsl_enabled: false)
+        assert [_] = gen(CollectSource, xsl_enabled: false)
+
+        assert Enum.sort(written(build)) ==
+                 ["sitemap-stream_test_collect", "sitemap-stream_test_collect-2"]
       after
         if sitemap,
           do: Application.put_env(:phoenix_kit, :sitemap, sitemap),
@@ -362,57 +354,56 @@ defmodule PhoenixKit.Modules.Sitemap.StreamingSourceTest do
                "sitemap-publishing-blog-2x2"
     end
 
-    test "a group's cleanup keeps a sibling group's file of its numbered shape" do
-      infos = Generator.generate_module(GroupSource, xsl_enabled: false)
+    test "sibling groups keep their own file names", %{build: build} do
+      infos = gen(GroupSource, xsl_enabled: false)
 
       assert infos |> Enum.map(& &1.filename) |> Enum.sort() ==
                ["sitemap-stream_test_groups-news", "sitemap-stream_test_groups-news-2"]
 
-      for %{filename: name} <- infos, do: assert(FileStorage.module_exists?(name))
+      assert Enum.sort(written(build)) == Enum.sort(Enum.map(infos, & &1.filename))
     end
 
-    test "two split sibling groups retain every indexed chunk and drop old bare files" do
-      Generator.generate_module(GroupSource)
-      infos = Generator.generate_module(GroupSource, split_groups: true, xsl_enabled: false)
+    test "two split sibling groups get distinct chunk names" do
+      build = fresh_build()
+      infos = gen(GroupSource, split_groups: true, xsl_enabled: false)
       names = Enum.map(infos, & &1.filename)
       assert length(Enum.uniq(names)) == 4
-      assert Enum.all?(names, &FileStorage.module_exists?/1)
+      assert Enum.sort(written(build)) == Enum.sort(names)
 
       for group <- ["news", "news-2"] do
-        refute FileStorage.module_exists?("sitemap-stream_test_groups-#{group}")
+        refute "sitemap-stream_test_groups-#{group}" in written(build)
       end
 
-      assert file_xml("sitemap-stream_test_groups-news-2-1") =~ "/news-2/1<"
-      assert file_xml("sitemap-stream_test_groups-news-2x1") =~ "/news/50001<"
+      assert file_xml(build, "sitemap-stream_test_groups-news-2-1") =~ "/news-2/1<"
+      assert file_xml(build, "sitemap-stream_test_groups-news-2x1") =~ "/news/50001<"
     end
 
-    test "duplicate locs within a chunk are dropped, stream order is kept" do
-      assert [%{url_count: 3}] = Generator.generate_module(DuplicateSource, xsl_enabled: false)
+    test "duplicate locs within a chunk are dropped, stream order is kept", %{build: build} do
+      assert [%{url_count: 3}] = gen(DuplicateSource, xsl_enabled: false)
 
-      xml = file_xml("sitemap-stream_test_dupes")
+      xml = file_xml(build, "sitemap-stream_test_dupes")
       [one, two, three] = for n <- 1..3, do: :binary.match(xml, "/d/#{n}<") |> elem(0)
       assert one < two and two < three
     end
 
-    test "a stream that raises mid-way is logged, its files are dropped, other sources still generate" do
-      # A stale file from an earlier run of the same source goes too.
-      FileStorage.save_module("sitemap-stream_test_failing-3", "<urlset/>")
-
+    test "a stream that raises mid-way is logged and reported to the build", %{build: build} do
       log =
         capture_log(fn ->
-          assert Generator.generate_module(FailingSource, xsl_enabled: false) == []
+          assert gen(FailingSource, xsl_enabled: false) == []
         end)
 
       assert log =~ "FailingSource"
       assert log =~ "database went away"
+      assert [{FailingSource, %Source.StreamError{}}] = Build.failures(build)
 
-      refute Enum.any?(
-               FileStorage.list_module_files(),
-               &String.starts_with?(&1, "sitemap-stream_test_failing")
-             )
-
+      # The other sources still generate; the build as a whole is not published.
       assert [%{filename: "sitemap-stream_test_collect", url_count: 1}] =
-               Generator.generate_module(CollectSource, xsl_enabled: false)
+               gen(CollectSource, xsl_enabled: false)
+    end
+
+    test "a source whose stream/1 raises is reported too", %{build: build} do
+      capture_log(fn -> assert gen(BrokenStreamCall, xsl_enabled: false) == [] end)
+      assert [{BrokenStreamCall, %RuntimeError{message: "boom"}}] = Build.failures(build)
     end
   end
 

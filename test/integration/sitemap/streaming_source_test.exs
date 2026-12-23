@@ -10,8 +10,10 @@ defmodule PhoenixKit.Integration.Sitemap.StreamingSourceTest do
   import ExUnit.CaptureLog
 
   alias PhoenixKit.Modules.Sitemap
+  alias PhoenixKit.Modules.Sitemap.Build
   alias PhoenixKit.Modules.Sitemap.FileStorage
   alias PhoenixKit.Modules.Sitemap.Generator
+  alias PhoenixKit.Modules.Sitemap.Store
   alias PhoenixKit.Modules.Sitemap.UrlEntry
   alias PhoenixKit.Settings
 
@@ -81,11 +83,6 @@ defmodule PhoenixKit.Integration.Sitemap.StreamingSourceTest do
       if previous,
         do: Application.put_env(:phoenix_kit, :sitemap, previous),
         else: Application.delete_env(:phoenix_kit, :sitemap)
-
-      for file <- FileStorage.list_module_files(),
-          String.starts_with?(file, "sitemap-stream_it_") do
-        FileStorage.delete_module(file)
-      end
     end)
 
     :ok
@@ -96,11 +93,24 @@ defmodule PhoenixKit.Integration.Sitemap.StreamingSourceTest do
   test "a Repo.stream source is read inside the generator's transaction" do
     use_sources([RepoStreamSource])
 
+    build = Build.memory()
+
     assert [
              %{filename: "sitemap-stream_it_repo-1", url_count: 50_000},
              %{filename: "sitemap-stream_it_repo-2", url_count: 10_001}
            ] =
-             Generator.generate_module(RepoStreamSource, base_url: @base_url, xsl_enabled: false)
+             Generator.generate_module(RepoStreamSource,
+               base_url: @base_url,
+               xsl_enabled: false,
+               build: build
+             )
+
+    {:ok, xml} = Build.content(build, "sitemaps/sitemap-stream_it_repo-2.xml")
+    assert xml =~ "#{@base_url}/item/60001"
+
+    # A whole build, published through the database and read back.
+    assert {:ok, %{total_urls: 60_001}} =
+             Generator.generate_all(base_url: @base_url, xsl_enabled: false)
 
     {:ok, xml} = FileStorage.load_module("sitemap-stream_it_repo-2")
     assert xml =~ "#{@base_url}/item/60001"
@@ -134,19 +144,24 @@ defmodule PhoenixKit.Integration.Sitemap.StreamingSourceTest do
     assert result.index_xml =~ "<urlset"
   end
 
-  test "a stream failing mid-way drops only that source" do
+  test "a stream failing mid-way keeps the whole build from being published" do
     {:ok, _} = Settings.update_boolean_setting("sitemap_router_discovery_enabled", false)
+    use_sources([CollectSource])
+    assert {:ok, _} = Generator.generate_all(base_url: @base_url, xsl_enabled: false)
+    published = Store.published_generation()
+
     use_sources([FailingSource, CollectSource])
 
     log =
       capture_log(fn ->
-        assert {:ok, result} = Generator.generate_all(base_url: @base_url, xsl_enabled: false)
-        assert Enum.map(result.modules, & &1.filename) == ["sitemap-stream_it_collect"]
-        refute result.index_xml =~ "stream_it_failing"
+        assert {:error, {:sources_failed, [FailingSource]}} =
+                 Generator.generate_all(base_url: @base_url, xsl_enabled: false)
       end)
 
     assert log =~ "stream broke"
+    assert Store.published_generation().uuid == published.uuid
     refute FileStorage.module_exists?("sitemap-stream_it_failing")
+    assert FileStorage.module_exists?("sitemap-stream_it_collect")
   end
 
   test "the HTML sitemap links a streamed source's files instead of its URLs" do
@@ -162,5 +177,10 @@ defmodule PhoenixKit.Integration.Sitemap.StreamingSourceTest do
     assert html =~ ~r{href="#{@base_url}[^"]*/sitemaps/sitemap-stream_it_repo-1\.xml"}
     assert html =~ "(50000 pages)"
     refute html =~ "/item/1<"
+
+    # The view the build stored, which `?format=html` serves, links them the same way.
+    {:ok, stored} = Store.read_published("", "sitemap-flat.html")
+    assert stored =~ ~r{href="#{@base_url}[^"]*/sitemaps/sitemap-stream_it_repo-1\.xml"}
+    refute stored =~ "/item/1<"
   end
 end

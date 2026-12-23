@@ -43,6 +43,8 @@ defmodule PhoenixKit.Modules.Sitemap.Sources.Posts do
 
   @behaviour PhoenixKit.Modules.Sitemap.Sources.Source
 
+  alias PhoenixKit.Modules.Sitemap.Sources.Source
+
   require Logger
 
   alias PhoenixKit.Modules.Languages
@@ -64,7 +66,9 @@ defmodule PhoenixKit.Modules.Sitemap.Sources.Posts do
     # Only enabled if PhoenixKitPosts package is installed and posts module is enabled
     Code.ensure_loaded?(PhoenixKitPosts) and posts_module_enabled?()
   rescue
-    _ -> false
+    error ->
+      Source.reraise_transient(error, __STACKTRACE__)
+      false
   end
 
   @impl true
@@ -80,6 +84,7 @@ defmodule PhoenixKit.Modules.Sitemap.Sources.Posts do
     end
   rescue
     error ->
+      Source.reraise_transient(error, __STACKTRACE__)
       Logger.warning("Posts sitemap source failed to collect: #{inspect(error)}")
       []
   end
@@ -187,6 +192,7 @@ defmodule PhoenixKit.Modules.Sitemap.Sources.Posts do
     end
   rescue
     error ->
+      Source.reraise_transient(error, __STACKTRACE__)
       Logger.warning("Failed to collect posts: #{inspect(error)}")
       []
   end
