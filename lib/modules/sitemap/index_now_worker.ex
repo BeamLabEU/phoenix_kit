@@ -96,8 +96,7 @@ defmodule PhoenixKit.Modules.Sitemap.IndexNowWorker do
     error -> {:retry, Exception.message(error)}
   end
 
-  defp error_text(%{__exception__: true} = error), do: Exception.message(error)
-  defp error_text(other), do: inspect(other)
+  defp error_text(error), do: Exception.message(error)
 
   defp conclude(results) do
     sent = for {submission, {:ok, _}} <- results, do: submission
