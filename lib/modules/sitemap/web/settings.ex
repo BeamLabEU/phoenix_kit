@@ -20,10 +20,10 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Settings do
   alias PhoenixKit.Modules.Sitemap.FileStorage
   alias PhoenixKit.Modules.Sitemap.Generator
   alias PhoenixKit.Modules.Sitemap.SchedulerWorker
-  alias PhoenixKit.Modules.Sitemap.Store
   alias PhoenixKit.Modules.Sitemap.Sources.RouterDiscovery
   alias PhoenixKit.Modules.Sitemap.Sources.Source
   alias PhoenixKit.Modules.Sitemap.Sources.Static
+  alias PhoenixKit.Modules.Sitemap.Store
   alias PhoenixKit.PubSub.Manager, as: PubSubManager
   alias PhoenixKit.Settings
   alias PhoenixKit.Utils.Date, as: UtilsDate

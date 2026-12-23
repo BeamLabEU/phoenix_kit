@@ -63,6 +63,25 @@ defmodule PhoenixKit.Modules.Sitemap.FileStorage do
 
   # ── Legacy names ───────────────────────────────────────────────────
 
+  @doc """
+  When the published index was published, and its size: `{:ok, mtime, size}`
+  with `mtime` an Erlang datetime tuple (UTC), as `File.stat/1` gave it.
+  """
+  @spec get_file_stat() :: {:ok, tuple(), non_neg_integer()} | :error
+  def get_file_stat, do: stat(@index)
+
+  @doc "As `get_file_stat/0`, for one module file (the name without `.xml`)."
+  @spec get_module_stat(String.t()) :: {:ok, tuple(), non_neg_integer()} | :error
+  def get_module_stat(filename) when is_binary(filename),
+    do: stat(@module_dir <> filename <> ".xml")
+
+  defp stat(name) do
+    case Store.published_file_stat(Store.default_host(), name) do
+      {:ok, at, size} -> {:ok, NaiveDateTime.to_erl(at), size}
+      :error -> :error
+    end
+  end
+
   @doc "Same as `load_index/0`."
   @spec load() :: {:ok, String.t()} | :error
   def load, do: load_index()

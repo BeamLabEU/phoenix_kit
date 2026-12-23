@@ -363,13 +363,17 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Controller do
   defp xsl_to_html_style("minimal"), do: "flat"
   defp xsl_to_html_style(_), do: "grouped"
 
-  # `If-None-Match` may list several tags, and a proxy may have weakened ours.
+  # `If-None-Match` is `*` or a list of quoted tags (which may hold commas),
+  # and a proxy may have weakened ours.
   defp client_has_fresh_cache?(conn, etag) do
     conn
     |> get_req_header("if-none-match")
-    |> Enum.flat_map(&String.split(&1, ","))
-    |> Enum.map(&(&1 |> String.trim() |> String.trim_leading("W/")))
-    |> Enum.any?(&(&1 == etag or &1 == "*"))
+    |> Enum.any?(fn header ->
+      String.trim(header) == "*" or
+        ~r/(?:W\/)?("[^"]*")/
+        |> Regex.scan(header, capture: :all_but_first)
+        |> Enum.any?(&(&1 == [etag]))
+    end)
   end
 
   defp send_not_modified(conn, etag) do

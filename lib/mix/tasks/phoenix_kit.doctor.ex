@@ -3195,8 +3195,9 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
 
   # The published generation of the default host and the newest failed build
   # after it, read with plain SQL (update_mode is on here).
-  defp published_sitemap(prefix) do
-    repo = get_repo!()
+  @doc false
+  def published_sitemap(prefix, repo \\ nil) do
+    repo = repo || get_repo!()
     p = if prefix == "public", do: "public.", else: "#{prefix}."
 
     published =
@@ -3214,7 +3215,7 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
           repo.query!(
             "SELECT coalesce(error, 'still building after 70 minutes') " <>
               "FROM #{p}phoenix_kit_sitemap_generations " <>
-              "WHERE uuid > $1::uuid AND (status = 'failed' OR " <>
+              "WHERE uuid > $1::text::uuid AND (status = 'failed' OR " <>
               "(status = 'building' AND started_at < (now() AT TIME ZONE 'UTC') - interval '70 minutes')) " <>
               "ORDER BY uuid DESC LIMIT 1",
             [uuid]

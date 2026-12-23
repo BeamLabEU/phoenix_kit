@@ -105,6 +105,7 @@ defmodule PhoenixKit.Modules.Sitemap do
 
   alias PhoenixKit.Dashboard.Tab
   alias PhoenixKit.Modules.Sitemap.Generator
+  alias PhoenixKit.Modules.Sitemap.LocalStore
   alias PhoenixKit.Modules.Sitemap.SchedulerWorker
   alias PhoenixKit.Utils.Date, as: UtilsDate
 
@@ -184,7 +185,7 @@ defmodule PhoenixKit.Modules.Sitemap do
   @spec enable_system() :: {:ok, any()} | {:error, any()}
   def enable_system do
     result = settings_call(:update_boolean_setting, [@enabled_key, true])
-    PhoenixKit.Modules.Sitemap.LocalStore.broadcast_settings_changed()
+    LocalStore.broadcast_settings_changed()
     result
   end
 
@@ -202,7 +203,7 @@ defmodule PhoenixKit.Modules.Sitemap do
     alias PhoenixKit.Modules.Sitemap.SchedulerWorker
 
     result = settings_call(:update_boolean_setting, [@enabled_key, false])
-    PhoenixKit.Modules.Sitemap.LocalStore.broadcast_settings_changed()
+    LocalStore.broadcast_settings_changed()
 
     case result do
       {:ok, _} = success ->

@@ -199,8 +199,13 @@ defmodule PhoenixKit.Modules.Sitemap.SchedulerWorker do
         do: %{scheduled: false, manual: true, allow_empty: true},
         else: %{scheduled: false, manual: true}
 
+    # The boot variant also counts a running build, but only one younger than
+    # the job's own timeout: an orphaned executing row (a node that died
+    # without Oban's Lifeline) must not block the first build forever.
+    period = if Keyword.get(opts, :boot, false), do: 3900, else: :infinity
+
     args
-    |> new(unique: [period: :infinity, fields: [:worker, :args], states: states])
+    |> new(unique: [period: period, fields: [:worker, :args], states: states])
     |> insert_job()
   end
 

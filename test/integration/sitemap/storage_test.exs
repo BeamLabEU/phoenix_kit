@@ -34,6 +34,9 @@ defmodule PhoenixKit.Integration.Sitemap.StorageTest do
 
   import Ecto.Query
 
+  alias Ecto.Adapters.SQL.Sandbox
+  alias Mix.Tasks.PhoenixKit.Doctor
+
   alias PhoenixKit.Integration.Sitemap.StorageTest.FlakySource
   alias PhoenixKit.Modules.Sitemap.Build
   alias PhoenixKit.Modules.Sitemap.FileStorage
@@ -195,7 +198,7 @@ defmodule PhoenixKit.Integration.Sitemap.StorageTest do
 
   describe "with nothing published" do
     setup do
-      Ecto.Adapters.SQL.Sandbox.mode(Repo, {:shared, self()})
+      Sandbox.mode(Repo, {:shared, self()})
 
       start_supervised!({Oban, name: Oban, repo: Repo, testing: :manual, queues: [], plugins: []})
 
@@ -339,6 +342,51 @@ defmodule PhoenixKit.Integration.Sitemap.StorageTest do
 
     assert Store.published_generation().status == "published"
     assert {:ok, _} = FileStorage.load_index()
+  end
+
+  test "the stat readers answer from the published generation" do
+    assert FileStorage.get_file_stat() == :error
+    build!()
+
+    assert {:ok, {{_, _, _}, {_, _, _}}, size} = FileStorage.get_file_stat()
+    assert size > 0
+    assert {:ok, _, _} = FileStorage.get_module_stat("sitemap-storage_flaky")
+    assert FileStorage.get_module_stat("sitemap-nothing") == :error
+  end
+
+  test "If-None-Match: a quoted tag holding a comma or a star is not a match", %{dir: dir} do
+    build!()
+    {:ok, :synced} = LocalStore.sync_now(dir: dir)
+    [etag] = get(build_conn(), "/phoenix_kit/sitemap.xml") |> get_resp_header("etag")
+
+    other =
+      build_conn()
+      |> put_req_header("if-none-match", ~s("a,*,b"))
+      |> get("/phoenix_kit/sitemap.xml")
+
+    assert other.status == 200
+
+    listed =
+      build_conn()
+      |> put_req_header("if-none-match", ~s("x", W/#{etag}))
+      |> get("/phoenix_kit/sitemap.xml")
+
+    assert listed.status == 304
+
+    star = build_conn() |> put_req_header("if-none-match", "*") |> get("/phoenix_kit/sitemap.xml")
+    assert star.status == 304
+  end
+
+  test "doctor reads the published generation and a failed build after it" do
+    assert Doctor.published_sitemap("public", Repo) == :none
+    build!()
+    assert {:published, %{url_count: 1, failed: nil}} = Doctor.published_sitemap("public", Repo)
+
+    :persistent_term.put({FlakySource, :raise}, true)
+    {:error, _} = Generator.generate_all(base_url: @base_url)
+
+    assert {:published, %{failed: failed}} = Doctor.published_sitemap("public", Repo)
+    assert failed =~ "sources_failed"
   end
 
   test "a name written twice in one build keeps the last write" do

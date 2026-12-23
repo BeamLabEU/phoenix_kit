@@ -122,13 +122,23 @@ defmodule PhoenixKit.Modules.Sitemap.Store do
   """
   @spec fail_generation(Ecto.UUID.t(), term(), map()) :: :ok
   def fail_generation(generation, reason, metadata \\ %{}) do
+    repo = repo()
+
     # A publish whose commit reached the database but whose answer did not
-    # (a timeout at commit) must not lose the files it published.
-    if repo().exists?(from(p in Published, where: p.generation_uuid == ^generation)) do
-      :ok
-    else
-      mark_failed(generation, reason, metadata)
-    end
+    # (a timeout at commit) must not lose the files it published. Under the
+    # publish lock, so a publish still committing is waited for.
+    {:ok, :ok} =
+      repo.transaction(fn ->
+        repo.query!("SELECT pg_advisory_xact_lock($1)", [lock_key()])
+
+        if repo.exists?(from(p in Published, where: p.generation_uuid == ^generation)) do
+          :ok
+        else
+          mark_failed(generation, reason, metadata)
+        end
+      end)
+
+    :ok
   end
 
   defp mark_failed(generation, reason, metadata) do
@@ -396,6 +406,26 @@ defmodule PhoenixKit.Modules.Sitemap.Store do
         select: g
       )
     )
+  end
+
+  @doc """
+  When the published file `name` of `host` was published, and its size, or `:error`.
+  """
+  @spec published_file_stat(String.t(), String.t()) ::
+          {:ok, NaiveDateTime.t(), non_neg_integer()} | :error
+  def published_file_stat(host, name) do
+    repo().one(
+      from(p in Published,
+        join: f in StoredFile,
+        on: f.generation_uuid == p.generation_uuid and f.host == p.host,
+        where: p.host == ^host and f.name == ^name,
+        select: {p.published_at, f.byte_size}
+      )
+    )
+    |> case do
+      {at, size} -> {:ok, at, size}
+      nil -> :error
+    end
   end
 
   @doc """

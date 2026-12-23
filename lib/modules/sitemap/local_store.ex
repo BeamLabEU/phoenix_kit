@@ -34,6 +34,7 @@ defmodule PhoenixKit.Modules.Sitemap.LocalStore do
   alias PhoenixKit.Modules.Sitemap.SchedulerWorker
   alias PhoenixKit.Modules.Sitemap.Store
   alias PhoenixKit.PubSub.Manager, as: PubSubManager
+  alias PhoenixKit.Settings.Queries, as: SettingsQueries
 
   @topic "sitemap:published"
   @poll_min_ms 30_000
@@ -549,13 +550,10 @@ defmodule PhoenixKit.Modules.Sitemap.LocalStore do
     else
       state = %{state | last_missing: now}
 
-      # Not synced yet, or a file went missing under a request: sync (which
-      # copies what is missing). Nothing published: queue the first build.
-      if state.synced? and state.empty? do
-        {:noreply, queue_build(%{state | queued?: false})}
-      else
-        {:noreply, run_sync(state)}
-      end
+      # Read the pointer again first (a broadcast may have been missed): the
+      # sync copies what is missing, and queues a build only if nothing is
+      # published still.
+      {:noreply, run_sync(%{state | queued?: false})}
     end
   end
 
@@ -628,7 +626,7 @@ defmodule PhoenixKit.Modules.Sitemap.LocalStore do
         {:ok, true}
 
       _ ->
-        case PhoenixKit.Settings.Queries.get_setting_by_key("sitemap_enabled") do
+        case SettingsQueries.get_setting_by_key("sitemap_enabled") do
           %{value: value} -> {:ok, value == "true"}
           nil -> {:ok, false}
         end
