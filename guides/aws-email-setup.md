@@ -395,7 +395,7 @@ a verified domain, it is chosen for you. A status can be:
 - **Not enabled**: the region is an opt-in region that is switched off for the
   account, or the key is only seconds old.
 - **Access denied**: the key may not read the SES account in that region (its
-  policy, or an organisation policy). Sending may still work: the sending
+  policy, or an organization policy). Sending may still work: the sending
   policy alone does not allow these reads.
 - **No answer**: a timeout or a busy AWS; press the button again after a
   moment.
@@ -515,7 +515,7 @@ you want the quota shown.
 key's policy has no `ses:GetAccount` or `ses:ListEmailIdentities`; attach the
 current policy from this guide and press the button again. "Access denied" in
 a region means the key may not read SES there at all (not even
-`ses:GetSendQuota`) or an organisation policy blocks the region. Sending is
+`ses:GetSendQuota`) or an organization policy blocks the region. Sending is
 unaffected either way.
 
 **The setup fails with AccessDenied or "not authorized to perform".** The key
