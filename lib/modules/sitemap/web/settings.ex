@@ -19,6 +19,7 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Settings do
   alias PhoenixKit.Modules.Sitemap
   alias PhoenixKit.Modules.Sitemap.FileStorage
   alias PhoenixKit.Modules.Sitemap.Generator
+  alias PhoenixKit.Modules.Sitemap.IndexNow
   alias PhoenixKit.Modules.Sitemap.SchedulerWorker
   alias PhoenixKit.Modules.Sitemap.Sources.RouterDiscovery
   alias PhoenixKit.Modules.Sitemap.Sources.Source
@@ -29,6 +30,7 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Settings do
   alias PhoenixKit.Utils.Date, as: UtilsDate
   alias PhoenixKit.Utils.Json
   alias PhoenixKit.Utils.Routes
+  alias PhoenixKitWeb.Actor
   alias PhoenixKitWeb.Live.Settings.UrlTabs
 
   @impl true
@@ -76,6 +78,7 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Settings do
       |> assign(:static_routes_text, static_routes_text())
       |> assign(:static_routes_error, nil)
       |> assign(:extension_sources, build_extension_sources(Generator.get_sources()))
+      |> assign_indexnow()
 
     {:ok, socket}
   end
@@ -270,6 +273,39 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Settings do
 
       {:error, _} ->
         {:noreply, put_flash(socket, :error, gettext("Failed to update HTML sitemap setting"))}
+    end
+  end
+
+  @impl true
+  def handle_event("toggle_indexnow", _params, socket) do
+    opts = [actor_uuid: Actor.uuid(socket), source: "settings"]
+    turn_on = !socket.assigns.indexnow_enabled
+
+    result = if turn_on, do: IndexNow.enable(opts), else: IndexNow.disable(opts)
+
+    case result do
+      {:ok, _} ->
+        message =
+          if turn_on,
+            do: gettext("IndexNow submissions enabled"),
+            else: gettext("IndexNow submissions disabled")
+
+        {:noreply, socket |> assign_indexnow() |> put_flash(:info, message)}
+
+      {:error, _} ->
+        {:noreply, put_flash(socket, :error, gettext("Failed to update the IndexNow setting"))}
+    end
+  end
+
+  @impl true
+  def handle_event("rotate_indexnow_key", _params, socket) do
+    case IndexNow.rotate_key(actor_uuid: Actor.uuid(socket), source: "settings") do
+      {:ok, _} ->
+        {:noreply,
+         socket |> assign_indexnow() |> put_flash(:info, gettext("A new IndexNow key is in use"))}
+
+      {:error, _} ->
+        {:noreply, put_flash(socket, :error, gettext("Failed to update the IndexNow setting"))}
     end
   end
 
@@ -607,6 +643,10 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Settings do
   end
 
   @impl true
+  def handle_info({:indexnow_submitted, result}, socket) do
+    {:noreply, assign(socket, :indexnow_last, result)}
+  end
+
   def handle_info({:sitemap_build_failed, _payload}, socket) do
     {:noreply,
      socket
@@ -646,6 +686,18 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Settings do
   defp maybe_flash_for_setting(socket, :html_changed), do: socket
   defp maybe_flash_for_setting(socket, :sitemap_toggled), do: socket
   defp maybe_flash_for_setting(socket, _), do: socket
+
+  defp assign_indexnow(socket) do
+    key = IndexNow.key()
+
+    socket
+    |> assign(:indexnow_enabled, IndexNow.switched_on?())
+    |> assign(
+      :indexnow_key_url,
+      key && String.trim_trailing(Sitemap.get_base_url(), "/") <> IndexNow.key_path(key)
+    )
+    |> assign(:indexnow_last, IndexNow.last_submission())
+  end
 
   # The newest build that failed after the published one, or nil.
   defp build_failure do

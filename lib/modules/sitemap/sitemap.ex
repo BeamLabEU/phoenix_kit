@@ -925,7 +925,7 @@ defmodule PhoenixKit.Modules.Sitemap do
             %{
               label: "Configuration",
               tab: "configuration",
-              items: ["Browser Display Styling", "Scheduled Generation"]
+              items: ["Browser Display Styling", "Scheduled Generation", "IndexNow"]
             },
             %{label: "Quick Actions", tab: "actions"},
             %{label: "Advanced", tab: "advanced", items: ["Custom URLs"]}

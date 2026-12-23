@@ -82,7 +82,7 @@ defmodule PhoenixKitWeb.Integration do
   | group | paths |
   |---|---|
   | `:llms` | `/llms.txt` |
-  | `:sitemap` | `/sitemap.xml`, `/sitemap.html`, `/sitemaps/:filename`, `/sitemap.xsl` |
+  | `:sitemap` | `/sitemap.xml`, `/sitemap.html`, `/sitemaps/:filename`, `/sitemap.xsl`, `/indexnow-<key>.txt` |
   | `:sitemap_assets` | `/assets/sitemap/:style`, `/assets/sitemap-index/:style` |
   | `:mcp` | `GET /mcp` (the public API guide) and the `405` for its other methods |
   | `:well_known` | `/.well-known/api-catalog`, `/.well-known/oauth-authorization-server`, `/.well-known/oauth-protected-resource/...` |
@@ -2128,6 +2128,12 @@ defmodule PhoenixKitWeb.Integration do
         get "/sitemap.html", PhoenixKit.Modules.Sitemap.Web.Controller, :html
         get "/sitemaps/:filename", PhoenixKit.Modules.Sitemap.Web.Controller, :module_sitemap
         get "/sitemap.xsl", PhoenixKit.Modules.Sitemap.Web.Controller, :xsl_stylesheet
+
+        # The IndexNow key file, `/indexnow-<key>.txt`. The static prefix keeps the
+        # route off every other root path (a `/:key.txt` route would shadow a host's
+        # routed robots.txt or ads.txt).
+        get "/indexnow-:key", PhoenixKit.Modules.Sitemap.Web.Controller, :indexnow_key,
+          metadata: %{sitemap: false}
       end
 
     sitemap_assets =

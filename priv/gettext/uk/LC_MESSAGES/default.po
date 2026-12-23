@@ -31754,3 +31754,97 @@ msgstr "Чи не застрягла якась черга фонових зав
 #, elixir-autogen, elixir-format
 msgid "Whether core's and the modules' tables are up to date"
 msgstr "Чи актуальні таблиці ядра та модулів"
+
+#: lib/modules/sitemap/web/settings.html.heex:693
+#, elixir-autogen, elixir-format
+msgid "%{count} URL"
+msgid_plural "%{count} URLs"
+msgstr[0] "%{count} URL"
+msgstr[1] "%{count} URL"
+msgstr[2] "%{count} URL"
+
+#: lib/modules/sitemap/web/settings.ex:305
+#, elixir-autogen, elixir-format
+msgid "A new IndexNow key is in use"
+msgstr "Використовується новий ключ IndexNow"
+
+#: lib/modules/sitemap/web/settings.html.heex:652
+#, elixir-autogen, elixir-format
+msgid "After each new sitemap, tell Bing and the other IndexNow search engines which pages changed, so they visit them sooner."
+msgstr "Після кожної нової карти сайту повідомляти Bing та іншим пошуковикам IndexNow, які сторінки змінилися, щоб вони відвідали їх раніше."
+
+#: lib/modules/sitemap/web/settings.ex:296
+#: lib/modules/sitemap/web/settings.ex:308
+#, elixir-autogen, elixir-format
+msgid "Failed to update the IndexNow setting"
+msgstr "Не вдалося оновити налаштування IndexNow"
+
+#: lib/modules/sitemap/web/settings.html.heex:641
+#, elixir-autogen, elixir-format
+msgid "IndexNow"
+msgstr "IndexNow"
+
+#: lib/modules/sitemap/web/settings.ex:291
+#, elixir-autogen, elixir-format
+msgid "IndexNow submissions disabled"
+msgstr "Надсилання до IndexNow вимкнено"
+
+#: lib/modules/sitemap/web/settings.ex:290
+#, elixir-autogen, elixir-format
+msgid "IndexNow submissions enabled"
+msgstr "Надсилання до IndexNow увімкнено"
+
+#: lib/modules/sitemap/web/settings.html.heex:658
+#, elixir-autogen, elixir-format
+msgid "Key file"
+msgstr "Файл ключа"
+
+#: lib/modules/sitemap/web/settings.html.heex:683
+#, elixir-autogen, elixir-format
+msgid "Last submission"
+msgstr "Останнє надсилання"
+
+#: lib/modules/sitemap/web/settings.ex:425
+#, elixir-autogen, elixir-format
+msgid "No sitemap has been published yet"
+msgstr "Карту сайту ще не опубліковано"
+
+#: lib/modules/sitemap/web/settings.html.heex:709
+#, elixir-autogen, elixir-format
+msgid "None yet"
+msgstr "Поки немає"
+
+#: lib/modules/sitemap/web/settings.html.heex:673
+#, elixir-autogen, elixir-format
+msgid "Replace the IndexNow key? The old key file stops working and the sitemap is submitted again with the new key."
+msgstr "Замінити ключ IndexNow? Старий файл ключа перестане працювати, а карту сайту буде надіслано знову з новим ключем."
+
+#: lib/modules/sitemap/web/settings.html.heex:42
+#, elixir-autogen, elixir-format
+msgid "The build did not finish."
+msgstr "Збірка не завершилася."
+
+#: lib/modules/sitemap/web/settings.html.heex:698
+#, elixir-autogen, elixir-format
+msgid "The key file is not routed at the site root. Keep :sitemap in phoenix_kit_routes(root: ...)."
+msgstr "Файл ключа недоступний у корені сайту. Залиште :sitemap у phoenix_kit_routes(root: ...)."
+
+#: lib/modules/sitemap/web/settings.html.heex:34
+#, elixir-autogen, elixir-format
+msgid "The last sitemap build was not published"
+msgstr "Останню збірку карти сайту не опубліковано"
+
+#: lib/modules/sitemap/web/settings.html.heex:37
+#, elixir-autogen, elixir-format
+msgid "The previous sitemap is still being served. A failed build is retried automatically. A build that found no URLs is published only when you click Regenerate All."
+msgstr "Досі віддається попередня карта сайту. Невдала збірка повторюється автоматично. Збірку без URL публікують, лише якщо натиснути «Згенерувати все заново»."
+
+#: lib/modules/sitemap/web/settings.ex:657
+#, elixir-autogen, elixir-format
+msgid "The sitemap build was not published; the previous sitemap is still served"
+msgstr "Збірку карти сайту не опубліковано; досі віддається попередня"
+
+#: lib/modules/sitemap/web/settings.html.heex:695
+#, elixir-autogen, elixir-format
+msgid "the list was cut at 100,000 URLs per host"
+msgstr "список обрізано до 100 000 URL на хост"

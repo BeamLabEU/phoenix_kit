@@ -31676,3 +31676,96 @@ msgstr "Si alguna cola de tareas en segundo plano parece atascada"
 #, elixir-autogen, elixir-format
 msgid "Whether core's and the modules' tables are up to date"
 msgstr "Si las tablas del núcleo y de los módulos están al día"
+
+#: lib/modules/sitemap/web/settings.html.heex:693
+#, elixir-autogen, elixir-format
+msgid "%{count} URL"
+msgid_plural "%{count} URLs"
+msgstr[0] "%{count} URL"
+msgstr[1] "%{count} URL"
+
+#: lib/modules/sitemap/web/settings.ex:305
+#, elixir-autogen, elixir-format
+msgid "A new IndexNow key is in use"
+msgstr "Hay una nueva clave de IndexNow en uso"
+
+#: lib/modules/sitemap/web/settings.html.heex:652
+#, elixir-autogen, elixir-format
+msgid "After each new sitemap, tell Bing and the other IndexNow search engines which pages changed, so they visit them sooner."
+msgstr "Tras cada nuevo sitemap, indica a Bing y a los demás buscadores de IndexNow qué páginas han cambiado, para que las visiten antes."
+
+#: lib/modules/sitemap/web/settings.ex:296
+#: lib/modules/sitemap/web/settings.ex:308
+#, elixir-autogen, elixir-format
+msgid "Failed to update the IndexNow setting"
+msgstr "No se pudo actualizar el ajuste de IndexNow"
+
+#: lib/modules/sitemap/web/settings.html.heex:641
+#, elixir-autogen, elixir-format
+msgid "IndexNow"
+msgstr "IndexNow"
+
+#: lib/modules/sitemap/web/settings.ex:291
+#, elixir-autogen, elixir-format
+msgid "IndexNow submissions disabled"
+msgstr "Envíos a IndexNow desactivados"
+
+#: lib/modules/sitemap/web/settings.ex:290
+#, elixir-autogen, elixir-format
+msgid "IndexNow submissions enabled"
+msgstr "Envíos a IndexNow activados"
+
+#: lib/modules/sitemap/web/settings.html.heex:658
+#, elixir-autogen, elixir-format
+msgid "Key file"
+msgstr "Archivo de clave"
+
+#: lib/modules/sitemap/web/settings.html.heex:683
+#, elixir-autogen, elixir-format
+msgid "Last submission"
+msgstr "Último envío"
+
+#: lib/modules/sitemap/web/settings.ex:425
+#, elixir-autogen, elixir-format
+msgid "No sitemap has been published yet"
+msgstr "Todavía no se ha publicado ningún sitemap"
+
+#: lib/modules/sitemap/web/settings.html.heex:709
+#, elixir-autogen, elixir-format
+msgid "None yet"
+msgstr "Ninguno todavía"
+
+#: lib/modules/sitemap/web/settings.html.heex:673
+#, elixir-autogen, elixir-format
+msgid "Replace the IndexNow key? The old key file stops working and the sitemap is submitted again with the new key."
+msgstr "¿Sustituir la clave de IndexNow? El archivo de la clave antigua deja de funcionar y el sitemap se envía de nuevo con la clave nueva."
+
+#: lib/modules/sitemap/web/settings.html.heex:42
+#, elixir-autogen, elixir-format
+msgid "The build did not finish."
+msgstr "La generación no terminó."
+
+#: lib/modules/sitemap/web/settings.html.heex:698
+#, elixir-autogen, elixir-format
+msgid "The key file is not routed at the site root. Keep :sitemap in phoenix_kit_routes(root: ...)."
+msgstr "El archivo de clave no tiene ruta en la raíz del sitio. Mantén :sitemap en phoenix_kit_routes(root: ...)."
+
+#: lib/modules/sitemap/web/settings.html.heex:34
+#, elixir-autogen, elixir-format
+msgid "The last sitemap build was not published"
+msgstr "La última generación del sitemap no se publicó"
+
+#: lib/modules/sitemap/web/settings.html.heex:37
+#, elixir-autogen, elixir-format
+msgid "The previous sitemap is still being served. A failed build is retried automatically. A build that found no URLs is published only when you click Regenerate All."
+msgstr "Se sigue sirviendo el sitemap anterior. Una generación fallida se reintenta automáticamente. Una generación sin URL solo se publica al pulsar «Regenerar todo»."
+
+#: lib/modules/sitemap/web/settings.ex:657
+#, elixir-autogen, elixir-format
+msgid "The sitemap build was not published; the previous sitemap is still served"
+msgstr "La generación del sitemap no se publicó; se sigue sirviendo el anterior"
+
+#: lib/modules/sitemap/web/settings.html.heex:695
+#, elixir-autogen, elixir-format
+msgid "the list was cut at 100,000 URLs per host"
+msgstr "la lista se cortó en 100.000 URL por host"

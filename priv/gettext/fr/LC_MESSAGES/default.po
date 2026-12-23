@@ -31667,3 +31667,96 @@ msgstr "Si une file de tâches d’arrière-plan semble bloquée"
 #, elixir-autogen, elixir-format
 msgid "Whether core's and the modules' tables are up to date"
 msgstr "Si les tables du noyau et des modules sont à jour"
+
+#: lib/modules/sitemap/web/settings.html.heex:693
+#, elixir-autogen, elixir-format
+msgid "%{count} URL"
+msgid_plural "%{count} URLs"
+msgstr[0] "%{count} URL"
+msgstr[1] "%{count} URL"
+
+#: lib/modules/sitemap/web/settings.ex:305
+#, elixir-autogen, elixir-format
+msgid "A new IndexNow key is in use"
+msgstr "Une nouvelle clé IndexNow est utilisée"
+
+#: lib/modules/sitemap/web/settings.html.heex:652
+#, elixir-autogen, elixir-format
+msgid "After each new sitemap, tell Bing and the other IndexNow search engines which pages changed, so they visit them sooner."
+msgstr "Après chaque nouveau sitemap, indiquer à Bing et aux autres moteurs IndexNow quelles pages ont changé, pour qu’ils les visitent plus tôt."
+
+#: lib/modules/sitemap/web/settings.ex:296
+#: lib/modules/sitemap/web/settings.ex:308
+#, elixir-autogen, elixir-format
+msgid "Failed to update the IndexNow setting"
+msgstr "Impossible de mettre à jour le réglage IndexNow"
+
+#: lib/modules/sitemap/web/settings.html.heex:641
+#, elixir-autogen, elixir-format
+msgid "IndexNow"
+msgstr "IndexNow"
+
+#: lib/modules/sitemap/web/settings.ex:291
+#, elixir-autogen, elixir-format
+msgid "IndexNow submissions disabled"
+msgstr "Envois IndexNow désactivés"
+
+#: lib/modules/sitemap/web/settings.ex:290
+#, elixir-autogen, elixir-format
+msgid "IndexNow submissions enabled"
+msgstr "Envois IndexNow activés"
+
+#: lib/modules/sitemap/web/settings.html.heex:658
+#, elixir-autogen, elixir-format
+msgid "Key file"
+msgstr "Fichier de clé"
+
+#: lib/modules/sitemap/web/settings.html.heex:683
+#, elixir-autogen, elixir-format
+msgid "Last submission"
+msgstr "Dernier envoi"
+
+#: lib/modules/sitemap/web/settings.ex:425
+#, elixir-autogen, elixir-format
+msgid "No sitemap has been published yet"
+msgstr "Aucun sitemap n’a encore été publié"
+
+#: lib/modules/sitemap/web/settings.html.heex:709
+#, elixir-autogen, elixir-format
+msgid "None yet"
+msgstr "Aucun pour l’instant"
+
+#: lib/modules/sitemap/web/settings.html.heex:673
+#, elixir-autogen, elixir-format
+msgid "Replace the IndexNow key? The old key file stops working and the sitemap is submitted again with the new key."
+msgstr "Remplacer la clé IndexNow ? L’ancien fichier de clé cesse de fonctionner et le sitemap est envoyé de nouveau avec la nouvelle clé."
+
+#: lib/modules/sitemap/web/settings.html.heex:42
+#, elixir-autogen, elixir-format
+msgid "The build did not finish."
+msgstr "La génération ne s’est pas terminée."
+
+#: lib/modules/sitemap/web/settings.html.heex:698
+#, elixir-autogen, elixir-format
+msgid "The key file is not routed at the site root. Keep :sitemap in phoenix_kit_routes(root: ...)."
+msgstr "Le fichier de clé n’est pas routé à la racine du site. Gardez :sitemap dans phoenix_kit_routes(root: ...)."
+
+#: lib/modules/sitemap/web/settings.html.heex:34
+#, elixir-autogen, elixir-format
+msgid "The last sitemap build was not published"
+msgstr "La dernière génération du sitemap n’a pas été publiée"
+
+#: lib/modules/sitemap/web/settings.html.heex:37
+#, elixir-autogen, elixir-format
+msgid "The previous sitemap is still being served. A failed build is retried automatically. A build that found no URLs is published only when you click Regenerate All."
+msgstr "Le sitemap précédent est toujours servi. Une génération échouée est relancée automatiquement. Une génération sans aucune URL n’est publiée que si vous cliquez sur « Tout régénérer »."
+
+#: lib/modules/sitemap/web/settings.ex:657
+#, elixir-autogen, elixir-format
+msgid "The sitemap build was not published; the previous sitemap is still served"
+msgstr "La génération du sitemap n’a pas été publiée ; le sitemap précédent est toujours servi"
+
+#: lib/modules/sitemap/web/settings.html.heex:695
+#, elixir-autogen, elixir-format
+msgid "the list was cut at 100,000 URLs per host"
+msgstr "la liste a été coupée à 100 000 URL par hôte"

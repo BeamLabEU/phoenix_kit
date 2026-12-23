@@ -112,3 +112,37 @@ end
   stays until a build succeeds. A source that rescues its own errors should
   call `Source.reraise_transient(error, __STACKTRACE__)` first, so a database
   timeout fails the build instead of dropping its URLs.
+
+## IndexNow
+
+Off by default: the IndexNow switch on Settings -> Sitemap -> Configuration. While it
+is on, every newly published generation is followed by an Oban job
+(`Sitemap.IndexNowWorker`, queue `:sitemap`) that tells the IndexNow engines (Bing,
+which feeds ChatGPT search, Yandex, Seznam, Naver, ...) which URLs changed. Publishing
+never waits for it and never fails because of it.
+
+- **The key.** Created when the switch is first turned on (`sitemap_indexnow_key`) and
+  kept when it is turned off; "New key" replaces it. The key file is served at
+  `/indexnow-<key>.txt` (plain text, that exact name, only while the module and the
+  switch are on; anything else under `/indexnow-` is a 404). The route is in the
+  `:sitemap` root group; a host that leaves `:sitemap` out of
+  `phoenix_kit_routes(root: ...)` has no key file at the root, and the job records
+  that instead of sending. The name has a static `indexnow-` prefix because a
+  `/<key>.txt` route would shadow a host's routed `robots.txt` or `ads.txt`; the
+  protocol accepts any root file named in `keyLocation`.
+- **What is sent.** The job compares the new generation with the previous published
+  one. A file reused by content hash is unchanged and is never read. From the files
+  that changed (or appeared, or disappeared) it sends the URLs that are new or carry a
+  new `lastmod`, then the URLs that are gone. With no previous generation (the first
+  build, or a retry after the clean-up removed it) every URL is sent; switching IndexNow
+  on sends the whole published sitemap once. At most 10,000 URLs per request (the
+  protocol's limit) and 100,000 per host per generation. Pages whose `lastmod` is the
+  build date (the static pages: `Sources.Static` gives them today's date) are sent again
+  on the first build of each day.
+- **Not sent** while the site is noindex (Crawlers), even when its sitemap is exempt.
+- **Answers.** 200/202 succeed; 429, 5xx and network errors are retried with Oban's
+  backoff; any other 4xx (403: key not valid, 422: URL not of the host) is recorded and
+  not retried. The last result is on the admin card.
+- **Another engine** or a test stub: `config :phoenix_kit, sitemap: [indexnow_endpoint:
+  "https://www.bing.com/indexnow"]` (default `https://api.indexnow.org/indexnow`, shared
+  with every engine).

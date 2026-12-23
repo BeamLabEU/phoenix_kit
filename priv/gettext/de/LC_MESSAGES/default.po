@@ -31667,3 +31667,96 @@ msgstr "Ob eine Warteschlange für Hintergrundjobs zu stocken scheint"
 #, elixir-autogen, elixir-format
 msgid "Whether core's and the modules' tables are up to date"
 msgstr "Ob die Tabellen des Kerns und der Module aktuell sind"
+
+#: lib/modules/sitemap/web/settings.html.heex:693
+#, elixir-autogen, elixir-format
+msgid "%{count} URL"
+msgid_plural "%{count} URLs"
+msgstr[0] "%{count} URL"
+msgstr[1] "%{count} URLs"
+
+#: lib/modules/sitemap/web/settings.ex:305
+#, elixir-autogen, elixir-format
+msgid "A new IndexNow key is in use"
+msgstr "Ein neuer IndexNow-Schlüssel ist aktiv"
+
+#: lib/modules/sitemap/web/settings.html.heex:652
+#, elixir-autogen, elixir-format
+msgid "After each new sitemap, tell Bing and the other IndexNow search engines which pages changed, so they visit them sooner."
+msgstr "Nach jeder neuen Sitemap Bing und den anderen IndexNow-Suchmaschinen mitteilen, welche Seiten sich geändert haben, damit sie sie früher besuchen."
+
+#: lib/modules/sitemap/web/settings.ex:296
+#: lib/modules/sitemap/web/settings.ex:308
+#, elixir-autogen, elixir-format
+msgid "Failed to update the IndexNow setting"
+msgstr "Die IndexNow-Einstellung konnte nicht aktualisiert werden"
+
+#: lib/modules/sitemap/web/settings.html.heex:641
+#, elixir-autogen, elixir-format
+msgid "IndexNow"
+msgstr "IndexNow"
+
+#: lib/modules/sitemap/web/settings.ex:291
+#, elixir-autogen, elixir-format
+msgid "IndexNow submissions disabled"
+msgstr "IndexNow-Übermittlungen deaktiviert"
+
+#: lib/modules/sitemap/web/settings.ex:290
+#, elixir-autogen, elixir-format
+msgid "IndexNow submissions enabled"
+msgstr "IndexNow-Übermittlungen aktiviert"
+
+#: lib/modules/sitemap/web/settings.html.heex:658
+#, elixir-autogen, elixir-format
+msgid "Key file"
+msgstr "Schlüsseldatei"
+
+#: lib/modules/sitemap/web/settings.html.heex:683
+#, elixir-autogen, elixir-format
+msgid "Last submission"
+msgstr "Letzte Übermittlung"
+
+#: lib/modules/sitemap/web/settings.ex:425
+#, elixir-autogen, elixir-format
+msgid "No sitemap has been published yet"
+msgstr "Es wurde noch keine Sitemap veröffentlicht"
+
+#: lib/modules/sitemap/web/settings.html.heex:709
+#, elixir-autogen, elixir-format
+msgid "None yet"
+msgstr "Noch keine"
+
+#: lib/modules/sitemap/web/settings.html.heex:673
+#, elixir-autogen, elixir-format
+msgid "Replace the IndexNow key? The old key file stops working and the sitemap is submitted again with the new key."
+msgstr "IndexNow-Schlüssel ersetzen? Die alte Schlüsseldatei funktioniert nicht mehr, und die Sitemap wird mit dem neuen Schlüssel erneut übermittelt."
+
+#: lib/modules/sitemap/web/settings.html.heex:42
+#, elixir-autogen, elixir-format
+msgid "The build did not finish."
+msgstr "Der Build wurde nicht abgeschlossen."
+
+#: lib/modules/sitemap/web/settings.html.heex:698
+#, elixir-autogen, elixir-format
+msgid "The key file is not routed at the site root. Keep :sitemap in phoenix_kit_routes(root: ...)."
+msgstr "Die Schlüsseldatei ist im Stammverzeichnis der Website nicht geroutet. Behalte :sitemap in phoenix_kit_routes(root: ...)."
+
+#: lib/modules/sitemap/web/settings.html.heex:34
+#, elixir-autogen, elixir-format
+msgid "The last sitemap build was not published"
+msgstr "Der letzte Sitemap-Build wurde nicht veröffentlicht"
+
+#: lib/modules/sitemap/web/settings.html.heex:37
+#, elixir-autogen, elixir-format
+msgid "The previous sitemap is still being served. A failed build is retried automatically. A build that found no URLs is published only when you click Regenerate All."
+msgstr "Die vorherige Sitemap wird weiterhin ausgeliefert. Ein fehlgeschlagener Build wird automatisch wiederholt. Ein Build ohne URLs wird nur veröffentlicht, wenn du auf „Alle neu erzeugen“ klickst."
+
+#: lib/modules/sitemap/web/settings.ex:657
+#, elixir-autogen, elixir-format
+msgid "The sitemap build was not published; the previous sitemap is still served"
+msgstr "Der Sitemap-Build wurde nicht veröffentlicht; die vorherige Sitemap wird weiterhin ausgeliefert"
+
+#: lib/modules/sitemap/web/settings.html.heex:695
+#, elixir-autogen, elixir-format
+msgid "the list was cut at 100,000 URLs per host"
+msgstr "die Liste wurde bei 100.000 URLs pro Host gekürzt"

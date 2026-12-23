@@ -43,6 +43,7 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
   alias PhoenixKit.Modules.Sitemap.Cache
   alias PhoenixKit.Modules.Sitemap.DomainMode
   alias PhoenixKit.Modules.Sitemap.HtmlGenerator
+  alias PhoenixKit.Modules.Sitemap.IndexNow
   alias PhoenixKit.Modules.Sitemap.LocalStore
   alias PhoenixKit.Modules.Sitemap.SchedulerWorker
   alias PhoenixKit.Modules.Sitemap.SitemapFile
@@ -219,6 +220,8 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
     case Store.publish(build.generation, hosts, stats, allow_empty: allow_empty) do
       {:ok, :published} ->
         LocalStore.broadcast_published(build.generation)
+        # Before the clean-up: the submission compares with the generation this replaced.
+        IndexNow.after_publish(build.generation)
         Store.collect_garbage()
         {:ok, result |> Map.delete(:mode) |> Map.put(:generation, build.generation)}
 

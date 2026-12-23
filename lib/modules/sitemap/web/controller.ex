@@ -12,6 +12,7 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Controller do
     is the CSS file that XSL links to, `html.css` the one of the HTML sitemap
   - GET /{prefix}/assets/sitemap-index/:style - XSL stylesheets for sitemapindex, and
     `<style>.css` for each
+  - GET /indexnow-<key>.txt - The IndexNow key file, while IndexNow is on
 
   ## Serving
 
@@ -39,6 +40,7 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Controller do
 
   alias PhoenixKit.Modules.Sitemap
   alias PhoenixKit.Modules.Sitemap.Generator
+  alias PhoenixKit.Modules.Sitemap.IndexNow
   alias PhoenixKit.Modules.Sitemap.LocalStore
   alias PhoenixKit.Modules.Sitemap.Store
   alias PhoenixKit.Modules.Sitemap.UrlEntry
@@ -381,6 +383,25 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Controller do
     |> put_resp_header("etag", etag)
     |> put_resp_header("cache-control", "public, max-age=#{@cache_max_age}")
     |> send_resp(304, "")
+  end
+
+  @doc """
+  Serves the IndexNow key file, `/indexnow-<key>.txt`: the key as plain text, only for
+  the current key and only while the Sitemap module and IndexNow are on
+  (`PhoenixKit.Modules.Sitemap.IndexNow`, through the settings cache). Anything else
+  under `/indexnow-` is a `404`.
+  """
+  def indexnow_key(conn, %{"key" => name}) do
+    case IndexNow.key_file(name) do
+      {:ok, key} ->
+        conn
+        |> put_resp_content_type("text/plain")
+        |> put_resp_header("cache-control", "no-cache")
+        |> send_resp(200, key)
+
+      :error ->
+        send_plain_error(conn, 404, "Not found")
+    end
   end
 
   defp send_plain_error(conn, status, message) do

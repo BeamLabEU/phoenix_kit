@@ -310,6 +310,24 @@ defmodule PhoenixKit.Modules.Sitemap.Store do
     repo().all(from(p in Published, select: %{host: p.host, generation: p.generation_uuid}))
   end
 
+  @doc "Every file of `generation`, all hosts (metadata only, no bodies)."
+  @spec list_files(Ecto.UUID.t()) :: [meta()]
+  def list_files(generation) do
+    repo().all(
+      from(f in StoredFile,
+        where: f.generation_uuid == ^generation,
+        order_by: [f.host, f.name],
+        select: %{
+          host: f.host,
+          name: f.name,
+          content_hash: f.content_hash,
+          byte_size: f.byte_size,
+          url_count: f.url_count
+        }
+      )
+    )
+  end
+
   @doc "The files of `generation` for `host` (metadata only, no bodies)."
   @spec list_files(Ecto.UUID.t(), String.t()) :: [meta()]
   def list_files(generation, host) do
@@ -404,6 +422,23 @@ defmodule PhoenixKit.Modules.Sitemap.Store do
         on: p.generation_uuid == g.uuid,
         where: p.host == ^@default_host,
         select: g
+      )
+    )
+  end
+
+  @doc """
+  The generation that was published before `generation`: the newest older one that
+  was ever published (a build superseded before its publish has no `published_at`).
+  `nil` when there is none, or when the clean-up has already removed it.
+  """
+  @spec previous_published_generation(Ecto.UUID.t()) :: Ecto.UUID.t() | nil
+  def previous_published_generation(generation) do
+    repo().one(
+      from(g in Generation,
+        where: g.uuid < ^generation and not is_nil(g.published_at),
+        order_by: [desc: g.uuid],
+        limit: 1,
+        select: g.uuid
       )
     )
   end
