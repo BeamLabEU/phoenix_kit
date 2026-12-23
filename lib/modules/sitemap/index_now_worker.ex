@@ -6,9 +6,10 @@ defmodule PhoenixKit.Modules.Sitemap.IndexNowWorker do
 
   Args: `"generation"` (uuid) and `"mode"` (`"changed"` or `"all"`).
 
-  A 200 or 202 is a success. A 429, a 5xx or a transport error is retried with Oban's
-  backoff. Any other 4xx (400 bad request, 403 key not valid, 422 URLs not of the host)
-  is recorded and the job cancelled: sending it again cannot change the answer. Each
+  A 200 or 202 is a success. A 403 (key not valid: another server may not have seen
+  the switch yet), a 429, a 5xx or a transport error is retried with Oban's backoff.
+  Any other 4xx (400 bad request, 422 URLs not of the host) is recorded and the job
+  cancelled: sending it again cannot change the answer. Each
   result is recorded for the admin page. Nothing is sent while the site is noindex.
   """
 
@@ -80,7 +81,10 @@ defmodule PhoenixKit.Modules.Sitemap.IndexNowWorker do
 
     case Req.post(IndexNow.endpoint(), opts) do
       {:ok, %Req.Response{status: status}} when status in [200, 202] -> {:ok, status}
-      {:ok, %Req.Response{status: 429}} -> {:retry, 429}
+      # 403 (key not valid) too: another server may still answer the key file from a
+      # settings cache that has not seen the switch yet (up to its five-minute TTL),
+      # and Oban's backoff outlasts that.
+      {:ok, %Req.Response{status: status}} when status in [403, 429] -> {:retry, status}
       {:ok, %Req.Response{status: status}} when status in 400..499 -> {:final, status}
       {:ok, %Req.Response{status: status}} -> {:retry, status}
       {:error, error} -> {:retry, error_text(error)}

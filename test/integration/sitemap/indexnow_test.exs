@@ -203,21 +203,25 @@ defmodule PhoenixKit.Integration.Sitemap.IndexNowTest do
       assert_received {:indexnow_request, _, %{"urlList" => [_]}}
     end
 
-    test "a refused key is recorded and not retried" do
+    test "URLs refused for the host are recorded and not retried" do
       enable!()
-      :persistent_term.put({__MODULE__, :status}, 403)
+      :persistent_term.put({__MODULE__, :status}, 422)
       generation = build!()
 
       assert {:cancel, :indexnow_refused} = run_job(generation)
-      assert %{"status" => "failed", "message" => "HTTP 403"} = IndexNow.last_submission()
+      assert %{"status" => "failed", "message" => "HTTP 422"} = IndexNow.last_submission()
     end
 
-    test "too many requests is retried" do
+    test "too many requests, and a key not yet valid, are retried" do
       enable!()
-      :persistent_term.put({__MODULE__, :status}, 429)
       generation = build!()
 
-      assert {:error, :indexnow_retry} = run_job(generation)
+      for status <- [429, 403, 503] do
+        :persistent_term.put({__MODULE__, :status}, status)
+        assert {:error, :indexnow_retry} = run_job(generation)
+      end
+
+      assert %{"status" => "failed", "message" => "HTTP 503"} = IndexNow.last_submission()
     end
 
     test "nothing is sent while switched off or while the site is noindex" do

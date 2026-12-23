@@ -75,9 +75,11 @@ switching on with an old pre-noindex generation published must not push it.
   `config :phoenix_kit, :sitemap_indexnow_req_options, plug: ...` (only `:plug` is taken,
   as `geolocation_req_options` does) for tests. Endpoint override:
   `config :phoenix_kit, sitemap: [indexnow_endpoint: "https://www.bing.com/indexnow"]`.
-- 200 / 202: recorded as sent. 429, 5xx, transport errors: recorded, `{:error, _}` so
-  Oban retries. Any other 4xx (400 / 403 / 422): recorded, `{:cancel, _}` (retrying
-  cannot fix them).
+- 200 / 202: recorded as sent. 403, 429, 5xx, transport errors: recorded,
+  `{:error, _}` so Oban retries (403 because another node may still serve the key file
+  from a settings cache that has not seen the switch, up to its five-minute TTL; the
+  backoff over five attempts outlasts it). Any other 4xx (400 / 422): recorded,
+  `{:cancel, _}` (retrying cannot fix them).
 - The result goes into `sitemap_indexnow_last_submission` (JSON, no settings history)
   and over the `sitemap:updates` topic so an open admin page redraws.
 

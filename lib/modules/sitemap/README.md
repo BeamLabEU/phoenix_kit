@@ -140,9 +140,10 @@ never waits for it and never fails because of it.
   build date (the static pages: `Sources.Static` gives them today's date) are sent again
   on the first build of each day.
 - **Not sent** while the site is noindex (Crawlers), even when its sitemap is exempt.
-- **Answers.** 200/202 succeed; 429, 5xx and network errors are retried with Oban's
-  backoff; any other 4xx (403: key not valid, 422: URL not of the host) is recorded and
-  not retried. The last result is on the admin card.
+- **Answers.** 200/202 succeed; 403 (key not valid: on a cluster another server may
+  still hold "off" in its settings cache for up to five minutes), 429, 5xx and network
+  errors are retried with Oban's backoff; any other 4xx (422: URL not of the host) is
+  recorded and not retried. The last result is on the admin card.
 - **Another engine** or a test stub: `config :phoenix_kit, sitemap: [indexnow_endpoint:
   "https://www.bing.com/indexnow"]` (default `https://api.indexnow.org/indexnow`, shared
   with every engine).

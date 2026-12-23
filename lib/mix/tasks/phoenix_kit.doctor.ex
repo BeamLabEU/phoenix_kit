@@ -3331,6 +3331,7 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
   # and the OAuth metadata documents under `/.well-known` (the protected
   # resource's path ends in the kit's prefix, so it is matched by its start).
   @kit_root_paths ~w(/llms.txt /sitemap.xml /sitemap.html /sitemaps/:filename /sitemap.xsl
+                     /indexnow-:key
                      /assets/sitemap/:style /assets/sitemap-index/:style /mcp
                      /.well-known/api-catalog /.well-known/oauth-authorization-server)
 
