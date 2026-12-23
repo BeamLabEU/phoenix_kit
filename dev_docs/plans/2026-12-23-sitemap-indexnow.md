@@ -103,3 +103,14 @@ URL's scheme, sending removed URLs, batching past 10,000, key rotation. Not take
 `:persistent_term` snapshot of the key for the key file (the module switch is read from
 `LocalStore`'s snapshot like the sitemap files; the key and the IndexNow switch are two
 settings-cache reads, as `hide_disabled_routes` does on every request).
+
+## Review of the diff
+
+kimi and zai. Taken: a 408 is retried; each job carries the key it was queued under (a
+key rotated while a job runs got its new job swallowed by `unique`; now the old job
+cancels and the new one runs); the job reads the switch and key from the database, not
+the node's settings cache; a repeated switch-on queues no second full submission;
+`last_submission/0` catches exits; the route test uses a real router and a catch-all
+one; doctor's `@kit_root_paths` and `root_routes_option_test` list the route. Not
+taken: "`Enum.uniq/1` is quadratic" (it is map-based); a URL listed in two files and
+removed from the changed one is sent as removed (documented, harmless).
