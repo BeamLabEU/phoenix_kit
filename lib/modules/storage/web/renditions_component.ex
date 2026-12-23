@@ -492,6 +492,9 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.RenditionsComponent do
             {gettext(
               "Drawn on the image renditions you choose when they are made. The original upload is never watermarked, and renditions left unticked stay clean. Saving remakes the affected renditions in the background."
             )}
+            {gettext(
+              "Galleries and image sets leave the original out, but a link to the original itself still shows it without the watermark."
+            )}
           </p>
           <.form
             for={@watermark_form}
