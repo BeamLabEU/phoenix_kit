@@ -13,7 +13,7 @@ defmodule PhoenixKit.ConsoleAgent do
   2. The admin approves on the console, which redirects back to the callback with a code.
      `complete_linking/3` checks the state against the admin and exchanges the code with a
      request signed by the site's key. The link is now `awaiting_confirmation`.
-  3. The admin compares the console, organisation and key fingerprint and calls
+  3. The admin compares the console, organization and key fingerprint and calls
      `confirm_linking/2`: the first check-in (presenting no token) activates the link.
 
   ## Check-ins
@@ -276,7 +276,7 @@ defmodule PhoenixKit.ConsoleAgent do
   @doc """
   Finishes the console's redirect: checks that `state` belongs to an enrolment started by
   `user` and not expired, then exchanges `code` with the console. The link becomes
-  `awaiting_confirmation`, holding the console's ids, name, organisation and public key.
+  `awaiting_confirmation`, holding the console's ids, name, organization and public key.
   """
   @spec complete_linking(String.t(), String.t(), %{uuid: String.t()}, keyword()) ::
           {:ok, Link.t()} | {:error, term()}
@@ -381,7 +381,7 @@ defmodule PhoenixKit.ConsoleAgent do
   defp text(_), do: nil
 
   @doc """
-  The admin confirmed the console, organisation and fingerprint: runs the first check-in,
+  The admin confirmed the console, organization and fingerprint: runs the first check-in,
   which activates the link on both sides, and schedules the next ones.
   """
   @spec confirm_linking(Link.t(), keyword()) :: {:ok, Link.t()} | {:error, term()}

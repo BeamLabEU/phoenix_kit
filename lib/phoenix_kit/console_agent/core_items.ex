@@ -3,7 +3,13 @@ defmodule PhoenixKit.ConsoleAgent.CoreItems do
   The items core itself can share with a console (see `PhoenixKit.ConsoleAgent.Items`).
   Each is off until a site admin switches it on. None carries personal data: errors and
   jobs are counts, users a total.
+
+  Titles and descriptions are English here, as the console receives them; they are
+  marked with `gettext_noop/1` so the site's own Console page can show them in its
+  language (`PhoenixKitWeb.Gettext`). A module's items are shown as the module wrote them.
   """
+
+  use Gettext, backend: PhoenixKitWeb.Gettext
 
   import Ecto.Query
 
@@ -21,8 +27,9 @@ defmodule PhoenixKit.ConsoleAgent.CoreItems do
       %{
         key: "core.site",
         kind: :key_values,
-        title: "Site details",
-        description: "The site's name, logo, address, time zone and whether sign-up is open",
+        title: gettext_noop("Site details"),
+        description:
+          gettext_noop("The site's name, logo, address, time zone and whether sign-up is open"),
         sensitivity: :ops,
         every: :check_in,
         collect: {__MODULE__, :site}
@@ -30,8 +37,9 @@ defmodule PhoenixKit.ConsoleAgent.CoreItems do
       %{
         key: "core.versions",
         kind: :key_values,
-        title: "Versions",
-        description: "PhoenixKit, Elixir and Erlang/OTP, and every installed module",
+        title: gettext_noop("Versions"),
+        description:
+          gettext_noop("PhoenixKit, Elixir and Erlang/OTP, and every installed module"),
         every: :hourly,
         sensitivity: :ops,
         collect: {__MODULE__, :versions}
@@ -39,8 +47,8 @@ defmodule PhoenixKit.ConsoleAgent.CoreItems do
       %{
         key: "core.migrations",
         kind: :status,
-        title: "Database migrations",
-        description: "Whether core's and the modules' tables are up to date",
+        title: gettext_noop("Database migrations"),
+        description: gettext_noop("Whether core's and the modules' tables are up to date"),
         every: :hourly,
         sensitivity: :ops,
         # Reads every module's version table: about 1.5 s on a site with 24 modules.
@@ -50,8 +58,8 @@ defmodule PhoenixKit.ConsoleAgent.CoreItems do
       %{
         key: "core.failed_jobs",
         kind: :stat,
-        title: "Failed jobs (24 h)",
-        description: "Background jobs that gave up in the last 24 hours",
+        title: gettext_noop("Failed jobs (24 h)"),
+        description: gettext_noop("Background jobs that gave up in the last 24 hours"),
         every: :check_in,
         sensitivity: :ops,
         unit: "jobs",
@@ -61,8 +69,8 @@ defmodule PhoenixKit.ConsoleAgent.CoreItems do
       %{
         key: "core.job_queues",
         kind: :status,
-        title: "Job queues",
-        description: "Whether any background job queue looks stalled",
+        title: gettext_noop("Job queues"),
+        description: gettext_noop("Whether any background job queue looks stalled"),
         every: :check_in,
         sensitivity: :ops,
         collect: {__MODULE__, :job_queues}
@@ -70,8 +78,8 @@ defmodule PhoenixKit.ConsoleAgent.CoreItems do
       %{
         key: "core.users",
         kind: :stat,
-        title: "Users",
-        description: "How many user accounts the site has (a total, no names)",
+        title: gettext_noop("Users"),
+        description: gettext_noop("How many user accounts the site has (a total, no names)"),
         every: :check_in,
         sensitivity: :business,
         unit: "users",

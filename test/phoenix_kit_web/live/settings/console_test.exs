@@ -62,6 +62,8 @@ defmodule PhoenixKitWeb.Live.Settings.ConsoleTest do
     assert html =~ "Connect to a console"
     assert html =~ ~s(value="https://phoenixkit.eu")
     assert html =~ "sends only a heartbeat"
+    # The heartbeat carries the site's name too (`ConsoleAgent.CheckIn`)
+    assert html =~ "its address, its name and its PhoenixKit version"
   end
 
   test "connect sends the admin to the console's link page", %{conn: conn} do

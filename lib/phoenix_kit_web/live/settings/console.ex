@@ -275,6 +275,13 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
   defp every_label(:hourly), do: gettext("hourly")
   defp every_label(:daily), do: gettext("daily")
 
+  # Core's own item titles and descriptions are in this kit's catalogue
+  # (`PhoenixKit.ConsoleAgent.CoreItems`); a module's are shown as it wrote them.
+  defp item_text(%{source: "core"}, text) when is_binary(text),
+    do: Gettext.gettext(PhoenixKitWeb.Gettext, text)
+
+  defp item_text(_item, text), do: text
+
   defp source_label("core"), do: "PhoenixKit"
 
   # A module's own name ("Web Analytics"), not its key ("web_analytics").
@@ -431,7 +438,7 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
                 </div>
                 <p class="text-sm text-base-content/70">
                   {gettext(
-                    "A console shows this site next to your other PhoenixKit sites. When linked, this site sends only a heartbeat: that it is up, its address and its PhoenixKit version. Anything more you switch on here, item by item."
+                    "A console shows this site next to your other PhoenixKit sites. When linked, this site sends only a heartbeat: that it is up, its address, its name and its PhoenixKit version. Anything more you switch on here, item by item."
                   )}
                 </p>
                 <form id="console-connect-form" phx-submit="connect" class="flex flex-col gap-3">
@@ -474,7 +481,7 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
               >
                 <p class="text-sm text-base-content/70">
                   {gettext(
-                    "Check that this is the console and organisation you meant. The key fingerprint is shown on the console's site page too."
+                    "Check that this is the console and organization you meant. The key fingerprint is shown on the console's site page too."
                   )}
                 </p>
                 <dl class="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2 text-sm">
@@ -483,7 +490,7 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
                     {@link.console_name || @link.console_url}
                     <span class="text-base-content/60">({@link.console_url})</span>
                   </dd>
-                  <dt class="text-base-content/60">{gettext("Organisation")}</dt>
+                  <dt class="text-base-content/60">{gettext("Organization")}</dt>
                   <dd>{@link.org_name || "—"}</dd>
                   <dt class="text-base-content/60">{gettext("Console key")}</dt>
                   <dd class="font-mono text-xs break-all">
@@ -539,7 +546,7 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
                 <dl class="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2 text-sm">
                   <dt class="text-base-content/60">{gettext("Console")}</dt>
                   <dd class="break-all">{@link.console_url}</dd>
-                  <dt class="text-base-content/60">{gettext("Organisation")}</dt>
+                  <dt class="text-base-content/60">{gettext("Organization")}</dt>
                   <dd>{@link.org_name || "—"}</dd>
                   <dt class="text-base-content/60">{gettext("Linked as")}</dt>
                   <dd class="break-all">{@link.bound_url}</dd>
@@ -678,9 +685,9 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
                       id={"console-item-" <> String.replace(item.key, ".", "-")}
                     >
                       <span class="flex min-w-0 flex-1 flex-col gap-0.5">
-                        <span class="text-sm font-medium">{item.title}</span>
+                        <span class="text-sm font-medium">{item_text(item, item.title)}</span>
                         <span :if={item.description} class="text-xs text-base-content/60">
-                          {item.description}
+                          {item_text(item, item.description)}
                         </span>
                         <span class="flex gap-1 flex-wrap mt-1">
                           <span class="badge badge-ghost badge-xs">{kind_label(item.kind)}</span>
