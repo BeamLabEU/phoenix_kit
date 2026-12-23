@@ -66,7 +66,7 @@ defmodule PhoenixKit.Integration.Sitemap.IndexNowTest do
 
     Req.Test.stub(@stub, fn conn ->
       {:ok, body, conn} = Plug.Conn.read_body(conn)
-      send(test_pid, {:indexnow_request, conn.request_path, Jason.decode!(body)})
+      send(test_pid, {:indexnow_request, conn.request_path, JSON.decode!(body)})
       status = :persistent_term.get({__MODULE__, :status}, 202)
       Plug.Conn.send_resp(conn, status, "")
     end)
