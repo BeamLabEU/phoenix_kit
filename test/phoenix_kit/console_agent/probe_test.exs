@@ -15,7 +15,7 @@ defmodule PhoenixKit.ConsoleAgent.ProbeTest do
         {status, body} when is_map(body) ->
           conn
           |> Plug.Conn.put_resp_content_type("application/json")
-          |> Plug.Conn.send_resp(status, Jason.encode!(body))
+          |> Plug.Conn.send_resp(status, JSON.encode!(body))
 
         {status, location} when is_binary(location) ->
           conn

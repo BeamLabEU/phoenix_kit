@@ -388,7 +388,7 @@ defmodule PhoenixKit.ConsoleAgent.Items do
   # A value JSON can't carry (a collector's binary that isn't UTF-8) would fail the whole
   # check-in, heartbeat and all, when it is encoded: it goes as that item's error instead.
   defp encodable(key, value) do
-    case Jason.encode(%{key => value}) do
+    case Json.encode(%{key => value}) do
       {:ok, _} ->
         value
 
@@ -413,7 +413,7 @@ defmodule PhoenixKit.ConsoleAgent.Items do
   end
 
   defp json_size(term) do
-    case Jason.encode(term) do
+    case Json.encode(term) do
       {:ok, json} -> byte_size(json)
       _ -> 0
     end
