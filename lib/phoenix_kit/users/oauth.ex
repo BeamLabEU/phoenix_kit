@@ -178,10 +178,19 @@ if Code.ensure_loaded?(Ueberauth) do
     defp attach_to_existing_user(%User{} = user, oauth_data) do
       if email_ownership_proven?(oauth_data) do
         {:ok, confirmed_user} = maybe_confirm_user(user, oauth_data)
-        {:ok, confirmed_user, :found}
+        {:ok, keep_or_withdraw_mark(confirmed_user, oauth_data), :found}
       else
         {:error, :provider_email_unverified}
       end
+    end
+
+    # The callback is about to link an identity this account did not have. Unless the
+    # provider vouched for the address, whoever holds that identity need not be its holder,
+    # and from now on they can sign in: an exclusive proof would no longer be true.
+    defp keep_or_withdraw_mark(user, oauth_data) do
+      if proves_address?(oauth_data, user),
+        do: user,
+        else: EmailProof.withdraw_exclusive(user)
     end
 
     # True when the provider states it verified the address, or when the
