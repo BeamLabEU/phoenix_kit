@@ -71,7 +71,7 @@
   Guide: `guides/offline-media.md`, "Deployments".
 
 - **JSON is encoded and decoded by Elixir's built-in `JSON` module instead of Jason.** The
-  `jason` dependency stays: Phoenix, Postgrex and ExAws use it by default. A struct that a
+  `jason` dependency is now optional; Phoenix, Postgrex and ExAws still use it by default. A struct that a
   host hands to the kit for encoding (for example in a console report's data) needs a
   `JSON.Encoder` implementation; `@derive Jason.Encoder` alone is no longer enough.
   `PhoenixKit.Utils.Json` gains `encode/1` and `encode_html_safe!/1`.

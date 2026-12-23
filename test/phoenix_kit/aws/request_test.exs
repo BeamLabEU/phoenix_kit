@@ -134,7 +134,7 @@ defmodule PhoenixKit.AWS.RequestTest do
     test "ExAws options survive the neutral-region path" do
       options = [
         http_opts: [recv_timeout: 1_234],
-        json_codec: Jason,
+        json_codec: JSON,
         telemetry_event: [:phoenix_kit, :aws],
         scheme: "http://",
         port: 8080
@@ -148,13 +148,13 @@ defmodule PhoenixKit.AWS.RequestTest do
 
     test "settings of config :ex_aws survive the neutral-region path" do
       Application.put_env(:ex_aws, :http_opts, recv_timeout: 4_321)
-      Application.put_env(:ex_aws, :json_codec, Jason)
+      Application.put_env(:ex_aws, :json_codec, JSON)
       Application.put_env(:ex_aws, :telemetry_event, [:phoenix_kit, :aws])
 
       config = Request.config(:ses, [{:region, "eu-central-2"} | @credentials])
 
       assert config.http_opts == [recv_timeout: 4_321]
-      assert config.json_codec == Jason
+      assert config.json_codec == JSON
       assert config.telemetry_event == [:phoenix_kit, :aws]
       assert {config.scheme, config.port} == {"https://", 443}
     end
