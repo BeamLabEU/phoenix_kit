@@ -15,7 +15,9 @@ defmodule PhoenixKitWeb.PersonCardController do
     * the name, username and picture: the chip already shows them;
     * the email: only to a holder of the `users` permission (or the person
       themself); the Gravatar (a hash of the email) to the same people;
-    * **Open profile**: only where the viewer may open it (`users`);
+    * **Open profile**: the admin view of the account to a holder of the
+      `users` permission; one's own card links to one's own profile
+      settings instead;
     * actions from modules: each enabled module may add some through the
       optional `c:PhoenixKit.Module.person_actions/2` callback — a chat
       module's "Message", say. A module that raises adds nothing.
@@ -60,7 +62,7 @@ defmodule PhoenixKitWeb.PersonCardController do
         email: if(may_manage? or self?, do: User.delivery_email(person)),
         # A Gravatar URL is a hash of the email: the same people only
         gravatar: may_manage? or self? == true,
-        profile: if(may_manage?, do: Routes.path("/admin/users/view/#{person.uuid}")),
+        profile: profile_path(person, may_manage?, self?),
         actions: module_actions(scope, person)
       }
 
@@ -71,6 +73,10 @@ defmodule PhoenixKitWeb.PersonCardController do
       _ -> conn |> put_resp_header("cache-control", "no-store") |> send_resp(404, "")
     end
   end
+
+  defp profile_path(person, true, _self?), do: Routes.path("/admin/users/view/#{person.uuid}")
+  defp profile_path(_person, _may_manage?, true), do: Routes.path("/profile/settings")
+  defp profile_path(_person, _may_manage?, _self?), do: nil
 
   defp card_html(assigns) do
     ~H"""
