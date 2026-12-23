@@ -80,7 +80,7 @@ defmodule PhoenixKitWeb.PersonCardTest do
 
     assert html =~ viewer.email
     assert html =~ "Open profile"
-    assert html =~ ~s(href="#{Routes.path("/profile/settings")}")
+    assert html =~ ~s(href="#{Routes.user_settings_path()}")
     refute html =~ Routes.path("/admin/users/view/#{viewer.uuid}")
   end
 

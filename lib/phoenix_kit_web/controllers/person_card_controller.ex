@@ -75,7 +75,7 @@ defmodule PhoenixKitWeb.PersonCardController do
   end
 
   defp profile_path(person, true, _self?), do: Routes.path("/admin/users/view/#{person.uuid}")
-  defp profile_path(_person, _may_manage?, true), do: Routes.path("/profile/settings")
+  defp profile_path(_person, _may_manage?, true), do: Routes.user_settings_path()
   defp profile_path(_person, _may_manage?, _self?), do: nil
 
   defp card_html(assigns) do
