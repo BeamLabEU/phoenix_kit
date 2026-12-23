@@ -415,14 +415,15 @@ back to (`shapes_url`, with `:uuid` for the picture).
 
 Offline comes to the interface page by page, through one menu item in both
 account menus (`AccountMenu.go_offline_item/1`, rendered while
-`PhoenixKit.Offline.available?/0`). Every page shows it; it stays greyed
-out with "Not available on this page yet" unless the page renders an element
-with `data-pk-offline-provider` whose `data-pk-offline-ready` is `"true"`.
+`PhoenixKit.Offline.available?/0`). It is rendered hidden and shown only on
+a page that renders an element with `data-pk-offline-provider`; there it stays
+greyed out with "Not available on this page yet" until that element's
+`data-pk-offline-ready` is `"true"`. Pages that cannot use it never show it.
 `phoenix_kit.js` checks this whenever a menu opens and after every LiveView
 navigation. A click sends `pk:go-offline` on `window`, with
 `detail.provider` the element; the provider does the rest. A new page that
 learns to work offline renders a provider and listens for the event: the
-item becomes clickable there with no change to the menus.
+item appears and becomes clickable there with no change to the menus.
 
 Media's provider is the browser (`data-pk-offline-provider="media-folder"`),
 ready while a folder is open. Its `MediaOffline` hook opens the dialog: the

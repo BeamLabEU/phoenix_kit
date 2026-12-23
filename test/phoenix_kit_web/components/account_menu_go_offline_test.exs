@@ -1,8 +1,8 @@
 defmodule PhoenixKitWeb.Components.AccountMenuGoOfflineTest do
   @moduledoc """
-  "Go offline" in the account menus: shown while the site's offline mode is
-  on, greyed out until a page that can work offline enables it in the
-  browser (`phoenix_kit.js`).
+  "Go offline" in the account menus: rendered (hidden) while the site's
+  offline mode is on; the browser (`phoenix_kit.js`) shows it only on a page
+  that can work offline, greyed out until that page is ready.
   """
   use ExUnit.Case, async: false
 
@@ -23,13 +23,15 @@ defmodule PhoenixKitWeb.Components.AccountMenuGoOfflineTest do
     :ok
   end
 
-  test "rendered disabled, with the words the browser switches between" do
+  test "rendered hidden and disabled, with the words the browser switches between" do
     Application.put_env(:phoenix_kit, :offline, enabled: true)
     html = render_component(&AccountMenu.go_offline_item/1, id: "m-go", scope: nil)
     doc = LazyHTML.from_fragment(html)
 
     assert [_] =
-             doc |> LazyHTML.query("li#m-go[data-pk-go-offline].menu-disabled") |> Enum.to_list()
+             doc
+             |> LazyHTML.query("li#m-go[data-pk-go-offline].hidden.menu-disabled")
+             |> Enum.to_list()
 
     [btn] = doc |> LazyHTML.query("li#m-go button") |> Enum.to_list()
     assert LazyHTML.attribute(btn, "disabled") != []

@@ -41,13 +41,13 @@ defmodule PhoenixKitWeb.Components.AccountMenu do
   The "Go offline" row of an account menu: keep the page on screen for use
   with no connection.
 
-  Offline comes to the interface one page at a time. Every page shows the
-  row, but only a page that can work offline makes it do anything: one that
-  renders an element with `data-pk-offline-provider` (Media, with a folder
-  open). Elsewhere the row stays greyed out with "Not available on this page
-  yet". `phoenix_kit.js` enables it (`PhoenixKitOffline.provider`) and, on a
-  click, sends the provider the `pk:go-offline` event; the provider asks its
-  questions and downloads what the page needs.
+  Offline comes to the interface one page at a time. The row is rendered
+  hidden and shown only on a page that can work offline: one that renders an
+  element with `data-pk-offline-provider` (Media). `phoenix_kit.js` shows it
+  there, greyed out with "Not available on this page yet" until the provider
+  says it is ready (a folder is open), and on a click sends the provider the
+  `pk:go-offline` event; the provider asks its questions and downloads what
+  the page needs. Pages that cannot use it never show the row.
 
   Renders nothing unless offline mode is on for the person of `scope`
   (`PhoenixKit.Offline.available_for?/1`).
@@ -60,7 +60,7 @@ defmodule PhoenixKitWeb.Components.AccountMenu do
     assigns = assign(assigns, :on, PhoenixKit.Offline.available_for?(assigns.scope))
 
     ~H"""
-    <li :if={@on} id={@id} data-pk-go-offline class="menu-disabled">
+    <li :if={@on} id={@id} data-pk-go-offline class="hidden menu-disabled">
       <button
         type="button"
         disabled
