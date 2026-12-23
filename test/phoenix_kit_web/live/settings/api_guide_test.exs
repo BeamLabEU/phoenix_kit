@@ -159,7 +159,7 @@ defmodule PhoenixKitWeb.Live.Settings.ApiGuideTest do
                    "headers" => %{"Authorization" => "Bearer <your key>"}
                  }
                }
-             } = view |> text("#guide-cursor-config") |> Jason.decode!()
+             } = view |> text("#guide-cursor-config") |> JSON.decode!()
 
       assert url == base() <> Routes.path("/mcp/admin")
     end
@@ -183,7 +183,7 @@ defmodule PhoenixKitWeb.Live.Settings.ApiGuideTest do
                    "headers" => %{"Authorization" => "Bearer ${input:acme-print-admin-key}"}
                  }
                }
-             } = view |> text("#guide-vscode-config") |> Jason.decode!()
+             } = view |> text("#guide-vscode-config") |> JSON.decode!()
 
       assert url == base() <> Routes.path("/mcp/admin")
     end

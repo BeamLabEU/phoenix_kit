@@ -26,6 +26,7 @@ defmodule PhoenixKitWeb.Components.Core.OperationPreview do
   import PhoenixKitWeb.Components.Core.Icon
 
   alias PhoenixKit.API.Approvals.View
+  alias PhoenixKit.Utils.Json
 
   @doc """
   The preview of one operation. `id` prefixes the ids inside it (`<id>-totals`, `<id>-rows`,
@@ -171,14 +172,14 @@ defmodule PhoenixKitWeb.Components.Core.OperationPreview do
 
   @doc "A value as indented JSON, not Elixir terms: a person reads the keys an API client reads."
   @spec json_text(term()) :: String.t()
-  def json_text(term), do: Jason.encode!(term, pretty: true)
+  def json_text(term), do: Json.encode_pretty!(term)
 
   @doc "A value of a change (the was or the becomes of a field) as text; nothing is a dash."
   @spec show(term()) :: String.t()
   def show(nil), do: "—"
   def show(value) when is_binary(value), do: value
   def show(value) when is_number(value) or is_boolean(value), do: to_string(value)
-  def show(value), do: Jason.encode!(value)
+  def show(value), do: JSON.encode!(value)
 
   @doc """
   "rows 3, update 2": the totals of a preview, or the numbers of a result

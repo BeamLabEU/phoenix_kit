@@ -15,7 +15,8 @@ defmodule PhoenixKit.AWS.Request do
   (that keeps what it knows, such as the `.amazonaws.com.cn` suffix of China).
   Only when it cannot, the config is built for a region ExAws knows and the real
   region is put back: it is the region requests are signed for. The host is then
-  `<service>.<region>.amazonaws.com` (`email` for SES). A string host named by
+  `<service>.<region>.<suffix>` (`email` for SES), the suffix of the region's
+  partition (`PhoenixKit.AWS.Region.dns_suffix/1`). A string host named by
   the caller, or by `config :ex_aws, <service>`, is kept instead (a `host` in the
   common `config :ex_aws` is not read). A tuple host (`{"$region", "sqs.$region.example"}`)
   is filled in with the real region, and a map host is read at the real region;
@@ -173,7 +174,7 @@ defmodule PhoenixKit.AWS.Request do
   end
 
   defp default_host(service, region),
-    do: "#{host_prefix(service)}.#{checked_region!(region)}#{dns_suffix(region)}"
+    do: "#{host_prefix(service)}.#{checked_region!(region)}.#{Region.dns_suffix(region)}"
 
   defp checked_region!(region) do
     if Region.valid?(region),
@@ -196,10 +197,6 @@ defmodule PhoenixKit.AWS.Request do
 
   defp host_prefix(:ses), do: "email"
   defp host_prefix(service), do: Atom.to_string(service)
-
-  # China has its own DNS suffix; the global one does not resolve there.
-  defp dns_suffix("cn-" <> _), do: ".amazonaws.com.cn"
-  defp dns_suffix(_region), do: ".amazonaws.com"
 
   # A key pair given here is a long-lived IAM user's: a session token from
   # `config :ex_aws` belongs to another identity, and ExAws would send it along

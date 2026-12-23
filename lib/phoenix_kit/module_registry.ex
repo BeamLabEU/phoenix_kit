@@ -142,7 +142,9 @@ defmodule PhoenixKit.ModuleRegistry do
   catch
     # A dead database pool exits instead of raising, and `enabled?/0` usually reads a
     # setting. This runs on the API request path, so an exit must read as "not enabled".
-    :exit, _reason -> false
+    # A throw is just as much the module's own failure, and propagating it would take
+    # the caller's business action down with it.
+    _kind, _reason -> false
   end
 
   @doc """

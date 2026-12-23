@@ -102,6 +102,7 @@ defmodule PhoenixKit.SignInMethod do
   require Logger
 
   alias PhoenixKit.ModuleRegistry
+  alias PhoenixKit.Users.Auth.Scope
   alias PhoenixKit.Utils.Routes
 
   @type label :: String.t() | (-> String.t())
@@ -159,17 +160,19 @@ defmodule PhoenixKit.SignInMethod do
 
   @doc """
   The methods of a LiveView's page: `list/1` with the host the page is served
-  on (`nil` outside a router) and the current scope.
+  on (`nil` outside a router) and the current scope. A given `scope` wins over
+  the socket's own `phoenix_kit_current_scope` assign — a host page outside the
+  kit's live sessions has no such assign and passes its scope here.
   """
-  @spec for_socket(page(), Phoenix.LiveView.Socket.t()) :: [t()]
-  def for_socket(page, %Phoenix.LiveView.Socket{} = socket) do
+  @spec for_socket(page(), Phoenix.LiveView.Socket.t(), Scope.t() | nil) :: [t()]
+  def for_socket(page, %Phoenix.LiveView.Socket{} = socket, scope \\ nil) do
     host =
       case socket.host_uri do
         %URI{host: host} when is_binary(host) -> host
         _ -> nil
       end
 
-    list(%{page: page, host: host, scope: socket.assigns[:phoenix_kit_current_scope]})
+    list(%{page: page, host: host, scope: scope || socket.assigns[:phoenix_kit_current_scope]})
   end
 
   @doc false

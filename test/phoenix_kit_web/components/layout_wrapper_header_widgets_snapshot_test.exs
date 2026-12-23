@@ -78,7 +78,7 @@ defmodule PhoenixKitWeb.Components.LayoutWrapperHeaderWidgetsSnapshotTest do
         |> String.replace("&gt;", ">")
         |> String.replace("&amp;", "&")
 
-      case Jason.decode(json) do
+      case JSON.decode(json) do
         {:ok, term} -> "=" <> inspect(term, custom_options: [sort_maps: true], limit: :infinity)
         {:error, _} -> "=\"" <> escaped <> "\""
       end

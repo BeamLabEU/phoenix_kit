@@ -11,6 +11,7 @@ defmodule PhoenixKit.Users.Auth.User do
   - `hashed_password`: Bcrypt-hashed password stored in database (redacted)
   - `current_password`: Virtual field for password confirmation (redacted)
   - `confirmed_at`: Timestamp when email was confirmed (nil for unconfirmed accounts)
+  - `email_proof`: How and when the holder proved the address (`PhoenixKit.Users.EmailProof`)
 
   ## Security Features
 
@@ -53,6 +54,7 @@ defmodule PhoenixKit.Users.Auth.User do
           contact_email: String.t() | nil,
           acting_user_uuid: UUIDv7.t() | nil,
           confirmed_at: DateTime.t() | nil,
+          email_proof: map() | nil,
           user_timezone: String.t() | nil,
           registration_ip: String.t() | nil,
           registration_country: String.t() | nil,
@@ -91,6 +93,9 @@ defmodule PhoenixKit.Users.Auth.User do
     field :managed_by_members, :boolean, default: false
     field :contact_email, :string
     field :confirmed_at, :utc_datetime
+    # How the holder proved the email address (`PhoenixKit.Users.EmailProof`). Written only by
+    # core's sign-in and confirmation paths - never add it to a `cast/3` list.
+    field :email_proof, :map
     field :user_timezone, :string
     field :registration_ip, :string
     field :registration_country, :string
@@ -446,6 +451,7 @@ defmodule PhoenixKit.Users.Auth.User do
     |> cast(attrs, [:email])
     |> validate_email(opts)
     |> refuse_managed_credentials(:email)
+    |> clear_email_proof_on_new_address()
     |> case do
       %{changes: %{email: _}} = changeset -> changeset
       %{} = changeset -> add_error(changeset, :email, dgettext_noop("errors", "did not change"))
@@ -475,6 +481,13 @@ defmodule PhoenixKit.Users.Auth.User do
     |> refuse_managed_credentials(:password)
   end
 
+  # A proof is about one address: it does not survive a change of it, and a change back does
+  # not revive it. Forced, because the struct may not show what the row holds.
+  defp clear_email_proof_on_new_address(%{changes: %{email: _}} = changeset),
+    do: force_change(changeset, :email_proof, nil)
+
+  defp clear_email_proof_on_new_address(changeset), do: changeset
+
   defp refuse_managed_credentials(%{data: %{managed_by_members: true}} = changeset, field),
     do:
       add_error(
@@ -494,10 +507,13 @@ defmodule PhoenixKit.Users.Auth.User do
   end
 
   @doc """
-  Unconfirms the account by setting `confirmed_at` to nil.
+  Unconfirms the account by setting `confirmed_at` to nil. The proof of the address
+  (`PhoenixKit.Users.EmailProof`) goes with it.
   """
   def unconfirm_changeset(user) do
-    change(user, confirmed_at: nil)
+    user
+    |> change(confirmed_at: nil)
+    |> force_change(:email_proof, nil)
   end
 
   @doc """
@@ -634,6 +650,7 @@ defmodule PhoenixKit.Users.Auth.User do
     |> validate_country()
     |> cast_user_custom_fields(attrs)
     |> protect_managed_profile_credentials()
+    |> clear_email_proof_on_new_address()
   end
 
   # An organization has a name, not a first and a last one, and a profile save

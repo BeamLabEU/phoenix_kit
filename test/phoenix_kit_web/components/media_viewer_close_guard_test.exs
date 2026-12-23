@@ -130,7 +130,7 @@ defmodule PhoenixKitWeb.Components.MediaViewerCloseGuardTest do
             {"confirm", "pk:close-ask-leave"}
           ] do
         [click] = html |> query("#lb-close-ask-#{button}") |> LazyHTML.attribute("phx-click")
-        assert [["dispatch", %{"event" => ^event, "to" => ~s([id="lb"])}]] = Jason.decode!(click)
+        assert [["dispatch", %{"event" => ^event, "to" => ~s([id="lb"])}]] = JSON.decode!(click)
       end
 
       assert LazyHTML.text(ask) =~ "Close without saving"

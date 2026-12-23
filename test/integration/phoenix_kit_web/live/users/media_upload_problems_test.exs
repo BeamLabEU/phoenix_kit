@@ -400,8 +400,8 @@ defmodule PhoenixKitWeb.Live.Users.MediaUploadProblemsTest do
         })
 
       meta = Path.join([UploadInbox.root(), user.uuid, item.id <> ".json"])
-      map = meta |> File.read!() |> Jason.decode!()
-      File.write!(meta, Jason.encode!(%{map | "received_at" => map["received_at"] - 600}))
+      map = meta |> File.read!() |> JSON.decode!()
+      File.write!(meta, JSON.encode!(%{map | "received_at" => map["received_at"] - 600}))
 
       view = open(conn, user)
       html = render(view)

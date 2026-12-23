@@ -383,7 +383,7 @@ defmodule Mix.Tasks.PhoenixKit.DoctorPoolerSitemapTest do
       assert {"", finding} = Doctor.sitemap_generation_finding(:none, @now)
       assert finding =~ "503"
       assert {"", finding} = Doctor.sitemap_generation_finding(:no_tables, @now)
-      assert finding =~ "V242"
+      assert finding =~ "V243"
       assert Doctor.sitemap_generation_finding(:unknown, @now) == {"", nil}
     end
   end

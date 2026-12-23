@@ -77,7 +77,7 @@ defmodule PhoenixKit.Modules.Storage.VideoOutputTest do
         output
       ])
 
-    [stream] = Jason.decode!(json)["streams"]
+    [stream] = JSON.decode!(json)["streams"]
     stream
   end
 
@@ -186,7 +186,7 @@ defmodule PhoenixKit.Modules.Storage.VideoOutputTest do
           path
         ])
 
-      [stream] = Jason.decode!(json)["streams"]
+      [stream] = JSON.decode!(json)["streams"]
       stream
     end
 

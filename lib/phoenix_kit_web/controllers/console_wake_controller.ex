@@ -87,7 +87,7 @@ defmodule PhoenixKitWeb.ConsoleWakeController do
   defp find(_id), do: nil
 
   defp ttl(body) do
-    case Jason.decode(body) do
+    case JSON.decode(body) do
       {:ok, %{"ttl" => ttl}} when is_integer(ttl) and ttl > 0 -> ttl
       _ -> 120
     end

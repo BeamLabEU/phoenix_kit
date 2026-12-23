@@ -2,6 +2,7 @@ defmodule PhoenixKit.Migrations.Repair.ReportTest do
   use ExUnit.Case, async: true
 
   alias PhoenixKit.Migrations.Repair.Report
+  alias PhoenixKit.Utils.Json
 
   @versions %{comment: 135, floor: 121, current: 151}
 
@@ -125,13 +126,13 @@ defmodule PhoenixKit.Migrations.Repair.ReportTest do
       assert length(json.findings) == 1
     end
 
-    test "every value is Jason-encodable" do
+    test "every value is JSON-encodable" do
       report =
         Report.new("public", false, @versions)
         |> Report.add_finding(finding(:wrong_shape, :error))
         |> Report.put_comment_action({:healed, 140})
 
-      assert {:ok, _encoded} = Jason.encode(Report.to_json_map(report))
+      assert {:ok, _encoded} = Json.encode(Report.to_json_map(report))
     end
   end
 end

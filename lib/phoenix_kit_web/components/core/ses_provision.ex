@@ -544,6 +544,12 @@ defmodule PhoenixKitWeb.Components.Core.SESProvision do
         action: action
       )
 
+  defp error_text(:user_name_taken, _user),
+    do:
+      gettext(
+        "Another Amazon SES connection already uses this IAM user name. Two connections must not share one user — choose a different connection name or IAM user name."
+      )
+
   defp error_text(:foreign_user, user),
     do:
       gettext(

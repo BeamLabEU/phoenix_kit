@@ -29,7 +29,7 @@ defmodule PhoenixKit.Integration.ConsoleAgentItemsTest do
 
     plug = fn conn ->
       {:ok, body, conn} = Plug.Conn.read_body(conn)
-      decoded = Jason.decode!(body)
+      decoded = JSON.decode!(body)
       Agent.update(state, &(&1 ++ [decoded]))
 
       reply = %{
@@ -43,7 +43,7 @@ defmodule PhoenixKit.Integration.ConsoleAgentItemsTest do
 
       conn
       |> Plug.Conn.put_resp_content_type("application/json")
-      |> Plug.Conn.send_resp(200, Jason.encode!(reply))
+      |> Plug.Conn.send_resp(200, JSON.encode!(reply))
     end
 
     Application.put_env(:phoenix_kit, :console_agent_req_options, plug: plug)
@@ -256,7 +256,7 @@ defmodule PhoenixKit.Integration.ConsoleAgentItemsTest do
 
     lost = fn conn ->
       {:ok, body, conn} = Plug.Conn.read_body(conn)
-      Agent.update(sent, &(&1 ++ [Jason.decode!(body)]))
+      Agent.update(sent, &(&1 ++ [JSON.decode!(body)]))
       Plug.Conn.send_resp(conn, 502, "bad gateway")
     end
 

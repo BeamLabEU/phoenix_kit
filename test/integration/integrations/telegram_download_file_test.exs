@@ -34,7 +34,7 @@ defmodule PhoenixKit.Integration.Integrations.TelegramDownloadFileTest do
 
       if String.ends_with?(conn.request_path, "/getFile") do
         {:ok, raw, conn} = Plug.Conn.read_body(conn)
-        send(test_pid, {:get_file_body, Jason.decode!(raw)})
+        send(test_pid, {:get_file_body, JSON.decode!(raw)})
         Req.Test.json(conn, %{"ok" => true, "result" => file})
       else
         file_fun.(conn)

@@ -64,7 +64,7 @@ defmodule PhoenixKit.Utils.NumberParseDecimalTest do
 
     test "integers keep exponent 0 — structurally equal to Decimal.new of the same text" do
       # Decimal.normalize/1 alone turns "10" into 1E+1, which `==` and
-      # to_string/1 (and Jason, and Postgres text casts) treat as a
+      # to_string/1 (and JSON, and Postgres text casts) treat as a
       # different value from Decimal.new("10").
       assert Number.parse_decimal("10") == {:ok, Decimal.new("10")}
       assert Number.parse_decimal("1 000 000") == {:ok, Decimal.new("1000000")}

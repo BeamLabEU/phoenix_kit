@@ -2333,13 +2333,9 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
       _ -> :ok
     end
 
-    # Advisory only — the host owns its daisyUI; PhoenixKit's
-    # modals rely on daisyUI >= DaisyUI.minimum_version() for correct modal
-    # scrollbar-gutter handling (see PhoenixKit.Install.DaisyUI).
-    #
-    # The heads-up band prints once per {kit, daisyUI} version pair (kept in
-    # the patch ledger, written with the rest of it); below the gutter fix it
-    # prints every run.
+    # A root layout that loads a vendored library with a tag of its own keeps
+    # that file's version in the browser for good. Prints every run: there is
+    # no once-per-pair ledger for this warning.
     defp warn_if_legacy_library_tags do
       app = Mix.Project.config()[:app]
 
@@ -2349,6 +2345,13 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
       end
     end
 
+    # Advisory only — the host owns its daisyUI; PhoenixKit's
+    # modals rely on daisyUI >= DaisyUI.minimum_version() for correct modal
+    # scrollbar-gutter handling (see PhoenixKit.Install.DaisyUI).
+    #
+    # The heads-up band prints once per {kit, daisyUI} version pair (kept in
+    # the patch ledger, written with the rest of it); below the gutter fix it
+    # prints every run.
     defp warn_if_daisyui_outdated do
       case DaisyUI.notice_once() do
         nil -> :ok

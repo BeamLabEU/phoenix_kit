@@ -1,4 +1,4 @@
--- Generated V242 reference: the sitemap's master copy in the database.
+-- Generated V243 reference: the sitemap's master copy in the database.
 ALTER TABLE ONLY __SCHEMA__.phoenix_kit_sitemap_blobs
     ADD CONSTRAINT phoenix_kit_sitemap_blobs_pkey PRIMARY KEY (uuid);
 

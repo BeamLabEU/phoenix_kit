@@ -91,7 +91,7 @@ defmodule PhoenixKit.Notifications.Push.WebPush do
   defp decode_vapid_key(%Setting{value: value}) do
     with true <- Encryption.encrypted?(value),
          {:ok, json} <- Encryption.decrypt_value(value),
-         {:ok, %{"id" => id, "public" => pub, "private" => priv}} <- Jason.decode(json),
+         {:ok, %{"id" => id, "public" => pub, "private" => priv}} <- JSON.decode(json),
          {:ok, <<4, _::binary-size(64)>> = pub} <- Base.url_decode64(pub, padding: false),
          {:ok, <<_::256>> = priv} <- Base.url_decode64(priv, padding: false) do
       {:ok, %{id: id, public: pub, private: priv}}
@@ -133,7 +133,7 @@ defmodule PhoenixKit.Notifications.Push.WebPush do
     changeset =
       Setting.changeset(row, %{
         key: @key_setting,
-        value: Jason.encode!(value),
+        value: JSON.encode!(value),
         module: "notifications"
       })
 
@@ -163,10 +163,10 @@ defmodule PhoenixKit.Notifications.Push.WebPush do
         do: "https://#{host}",
         else: "#{scheme}://#{host}:#{port}"
 
-    header = b64(Jason.encode!(%{typ: "JWT", alg: "ES256"}))
+    header = b64(JSON.encode!(%{typ: "JWT", alg: "ES256"}))
 
     claims =
-      b64(Jason.encode!(%{aud: aud, exp: System.system_time(:second) + 12 * 3600, sub: subject}))
+      b64(JSON.encode!(%{aud: aud, exp: System.system_time(:second) + 12 * 3600, sub: subject}))
 
     input = header <> "." <> claims
     der = :crypto.sign(:ecdsa, :sha256, input, [priv, :prime256v1])

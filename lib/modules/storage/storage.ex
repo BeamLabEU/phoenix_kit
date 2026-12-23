@@ -7116,7 +7116,11 @@ defmodule PhoenixKit.Modules.Storage do
       if dedup_index_conflict?(error) and not repo().in_transaction?() do
         deadline = System.monotonic_time(:millisecond) + (opts[:wait_ms] || @dedup_wait_ms)
 
-        case await_dedup_winner(user_file_checksum, deadline, opts[:poll_ms] || @dedup_poll_ms) do
+        case await_dedup_winner_guarded(
+               user_file_checksum,
+               deadline,
+               opts[:poll_ms] || @dedup_poll_ms
+             ) do
           {:ok, existing} ->
             Logger.info("Concurrent duplicate store resolved to #{existing.uuid}")
             {:ok, existing, :duplicate}
@@ -7130,6 +7134,16 @@ defmodule PhoenixKit.Modules.Storage do
       else
         reraise error, stacktrace
       end
+  end
+
+  # The poll reads the database up to ~150 times over 30 s, and a dead pool
+  # exits mid-poll instead of raising. An exit here would crash the losing
+  # upload with a shape no caller expects; :unfinished gives it the constraint
+  # error that started the recovery, which is the shape it already handles.
+  defp await_dedup_winner_guarded(user_file_checksum, deadline, poll_ms) do
+    await_dedup_winner(user_file_checksum, deadline, poll_ms)
+  catch
+    :exit, _reason -> :unfinished
   end
 
   defp await_dedup_winner(user_file_checksum, deadline, poll_ms) do

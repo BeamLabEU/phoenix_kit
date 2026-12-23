@@ -559,7 +559,7 @@ defmodule PhoenixKit.Notifications.Push do
   # Measured as sent (JSON escapes quotes and backslashes): the body, then
   # the title, are shortened until the push fits what a service takes.
   defp fit(payload) do
-    if byte_size(Jason.encode!(payload)) <= WebPush.max_plaintext() do
+    if byte_size(JSON.encode!(payload)) <= WebPush.max_plaintext() do
       payload
     else
       body = payload["body"]
@@ -640,7 +640,7 @@ defmodule PhoenixKit.Notifications.Push do
         "s" => summary?,
         "x" => System.system_time(:second) + @handle_age
       }
-      |> Jason.encode!()
+      |> JSON.encode!()
       |> Encryption.encrypt_value()
 
     if Encryption.encrypted?(handle) do
@@ -661,7 +661,7 @@ defmodule PhoenixKit.Notifications.Push do
     with {:ok, encrypted} <- Base.url_decode64(handle, padding: false),
          true <- Encryption.encrypted?(encrypted),
          {:ok, json} <- Encryption.decrypt_value(encrypted),
-         {:ok, %{"u" => user, "x" => expiry} = data} <- Jason.decode(json),
+         {:ok, %{"u" => user, "x" => expiry} = data} <- JSON.decode(json),
          true <- is_integer(expiry) and expiry > System.system_time(:second),
          {:ok, user} <- Ecto.UUID.cast(user) do
       {:ok, %{user_uuid: user, link: same_site_link(data["l"]), summary?: data["s"] == true}}

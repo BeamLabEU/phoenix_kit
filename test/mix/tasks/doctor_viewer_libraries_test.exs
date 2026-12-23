@@ -259,6 +259,19 @@ defmodule Mix.Tasks.PhoenixKit.DoctorViewerLibrariesTest do
       end
     end
 
+    test "a data-src attribute is not a tag that loads the library" do
+      # Lazy-loading markup: the `-` before `src` is a word boundary too, and
+      # `\bsrc` used to read this as a loading tag.
+      assert ViewerLibraries.legacy_library_tags(
+               ~s(<script data-src="/assets/vendor/leaf.js"></script>)
+             ) == []
+
+      assert [_] =
+               ViewerLibraries.legacy_library_tags(
+                 ~s(<script data-src="/assets/lazy.js" src="/assets/vendor/leaf.js"></script>)
+               )
+    end
+
     test "the kit's own files, the vendored copies and other scripts pass", %{tmp_dir: dir} do
       root_layout!(dir, """
       <script src={~p"/assets/vendor/phoenix_kit.js"}></script>
@@ -268,7 +281,8 @@ defmodule Mix.Tasks.PhoenixKit.DoctorViewerLibrariesTest do
       <script src="/assets/relief.js"></script>
       """)
 
-      assert {:pass, _} = Doctor.legacy_library_tags_verdict(:my_app, dir)
+      assert {:pass, msg} = Doctor.legacy_library_tags_verdict(:my_app, dir)
+      assert msg =~ "loads no vendored library with a tag of its own"
     end
 
     test "a tag that is commented out is not a tag", %{tmp_dir: dir} do
@@ -281,8 +295,13 @@ defmodule Mix.Tasks.PhoenixKit.DoctorViewerLibrariesTest do
     end
 
     test "no layout to read, or no app, is not guessed at", %{tmp_dir: dir} do
-      assert {:pass, _} = Doctor.legacy_library_tags_verdict(:my_app, dir)
-      assert {:pass, _} = Doctor.legacy_library_tags_verdict(nil, dir)
+      # A clean bill for a check that never ran must not read as one that ran.
+      assert {:pass, msg} = Doctor.legacy_library_tags_verdict(:my_app, dir)
+      assert msg =~ "not checked"
+
+      assert {:pass, msg} = Doctor.legacy_library_tags_verdict(nil, dir)
+      assert msg =~ "not checked"
+
       assert ViewerLibraries.legacy_library_tags_notice(nil, dir) == nil
     end
   end

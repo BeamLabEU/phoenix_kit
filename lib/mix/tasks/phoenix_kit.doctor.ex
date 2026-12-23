@@ -2591,13 +2591,37 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
   # A root layout that still loads a vendored library with a tag of its own
   # (a hand-copied `/assets/vendor/leaf.js`) keeps that file's version in the
   # browser for good: the on-demand loader takes a library already defined as
-  # loaded. Only the installer's two layout paths are read.
+  # loaded. Only the installer's two layout paths are read; a host with another
+  # layout is told the check did not run, not given a clean bill for it (the
+  # notice alone cannot say which of its four `nil` cases happened).
   @spec legacy_library_tags_verdict(atom() | nil, Path.t()) ::
           {:pass, String.t()} | {:warn, String.t()}
-  def legacy_library_tags_verdict(app, root \\ File.cwd!()) do
-    case ViewerLibraries.legacy_library_tags_notice(app, root) do
-      nil -> {:pass, "no root layout loads a vendored library with a tag of its own"}
-      notice -> {:warn, notice}
+  def legacy_library_tags_verdict(app, root \\ File.cwd!())
+
+  def legacy_library_tags_verdict(nil, _root),
+    do: {:pass, "no app to look for a root layout of: not checked"}
+
+  def legacy_library_tags_verdict(app, root) do
+    found =
+      app
+      |> root_layout_paths()
+      |> Enum.map(&Path.join(root, &1))
+      |> Enum.find(&File.regular?/1)
+
+    case found && File.read(found) do
+      nil ->
+        {:pass,
+         "no root layout at the installer's paths: whether it loads a vendored library " <>
+           "with a tag of its own is not checked"}
+
+      {:ok, content} ->
+        case ViewerLibraries.legacy_library_tags(content) do
+          [] -> {:pass, "#{found} loads no vendored library with a tag of its own"}
+          srcs -> {:warn, ViewerLibraries.legacy_tag_notice(found, srcs)}
+        end
+
+      {:error, _} ->
+        {:pass, "#{found} could not be read: not checked"}
     end
   end
 
@@ -3244,7 +3268,7 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
   # `{note for a passing check, finding or nil}`.
   def sitemap_generation_finding(:no_tables, _now) do
     {"",
-     "The sitemap's tables do not exist yet (core migration V242): run " <>
+     "The sitemap's tables do not exist yet (core migration V243): run " <>
        "`mix phoenix_kit.update`. Until then every sitemap request answers 503."}
   end
 

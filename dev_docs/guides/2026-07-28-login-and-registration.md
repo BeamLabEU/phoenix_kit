@@ -353,6 +353,32 @@ between the on_mount load and the subscribe cannot be missed. The email-link
 LiveView (`Users.Confirmation`) resolves the same destination, so the two tabs
 can never diverge.
 
+## Proof of the email address
+
+`users.email_proof` (V242) records that the holder of an account proved its
+address; `confirmed_at` does not say that. `Auth.email_proven?/2` reads it. The
+host-facing reference (methods, `exclusive`, events) is
+[`guides/email-proof.md`](../../guides/email-proof.md); code:
+`PhoenixKit.Users.EmailProof`.
+
+Rules for a change to sign-in or confirmation:
+
+- ⚠️ A new path that confirms an account writes a proof only when the holder
+  themselves just showed control of the inbox.
+- ⚠️ `"exclusive"` is true only when nobody but the holder had a way in once the
+  act was done. **A new kind of sign-in credential must be ended by
+  `close_other_ways_in/2` and counted by `no_other_way_in?/2`** (both in
+  `Auth`), or the mark stops being true. A module's own goes through
+  `PhoenixKit.Module.sign_in_credentials/2`.
+- ⚠️ An act that ends no password or session (an email change, a later sign-in,
+  the confirmation link) never originates the mark; it inherits it from the row,
+  read under a lock.
+- A new write of `users.email` goes through a changeset that drops the proof
+  (`clear_email_proof_on_new_address/1` in `User`).
+
+Tests: `test/integration/users/email_proof_test.exs` (writers) and
+`email_proof_exclusive_test.exs` (every way in against every act).
+
 ## Passkeys
 
 Opt-in (`passkey_login_enabled`, Settings → Authorization). Plan and decisions:

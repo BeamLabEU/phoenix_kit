@@ -1085,6 +1085,33 @@ defmodule PhoenixKit.API.Keys do
     end)
   end
 
+  @doc "Whether any key or OAuth connection can still act as this account."
+  @spec any_live_key?(String.t()) :: boolean()
+  def any_live_key?(owner_uuid) when is_binary(owner_uuid),
+    do: owner_uuid |> live_keys_of() |> repo().exists?()
+
+  @doc """
+  Whether a live key would still act as this account after
+  `revoke_all_for_password_change/2`: one made on Settings -> API (`personal = false`) in
+  the account's name. Personal keys and OAuth connections, hidden keys included
+  (`personal = true`), are ended by it.
+  """
+  @spec any_key_kept_by_password_change?(String.t()) :: boolean()
+  def any_key_kept_by_password_change?(owner_uuid) when is_binary(owner_uuid) do
+    from(k in live_keys_of(owner_uuid), where: k.personal == false)
+    |> repo().exists?()
+  end
+
+  defp live_keys_of(owner_uuid) do
+    now = DateTime.utc_now()
+
+    from(k in Key,
+      where:
+        k.user_uuid == ^owner_uuid and (is_nil(k.revoked_at) or k.revoked_at > ^now) and
+          (is_nil(k.expires_at) or k.expires_at > ^now)
+    )
+  end
+
   defp revoke_live_personal_keys(owner_uuid, actor_uuid) do
     now = DateTime.utc_now()
 

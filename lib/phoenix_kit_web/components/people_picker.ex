@@ -44,6 +44,9 @@ defmodule PhoenixKitWeb.Components.PeoplePicker do
       LiveComponent never sees its parent's assigns, so the fallback to a
       `phoenix_kit_current_user` assign works only when the caller passes
       that assign too. With neither, there is no Recent and no "Add me".
+    * `scope` — the viewer's `PhoenixKit.Users.Auth.Scope`. Faces come from
+      Gravatar (a hash of the person's email) only for a viewer holding the
+      "users" permission; with no scope passed, letters are shown instead.
     * `name` — when set, the choice is also posted with a surrounding form:
       one hidden input `"kind:uuid"` per key, after an empty one so a
       cleared list still posts.
@@ -72,6 +75,7 @@ defmodule PhoenixKitWeb.Components.PeoplePicker do
 
   use PhoenixKitWeb, :live_component
 
+  alias PhoenixKit.Users.Auth.Scope
   alias PhoenixKitWeb.Components.PeoplePicker.UserSource
 
   @home_size 5
@@ -119,6 +123,7 @@ defmodule PhoenixKitWeb.Components.PeoplePicker do
       |> assign_new(:me_label, fn -> gettext("Add me") end)
       |> assign_new(:class, fn -> nil end)
       |> assign_new(:stacked, fn -> false end)
+      |> assign_new(:scope, fn -> nil end)
       |> assign(:viewer_uuid, assigns[:viewer_uuid] || viewer_from(assigns) || was_viewer)
       |> ensure_options_stream()
       # The optional callbacks are probed with `function_exported?/3`, which
@@ -583,6 +588,7 @@ defmodule PhoenixKitWeb.Components.PeoplePicker do
           removable={removable?(assigns)}
           myself={@myself}
           wide={@stacked}
+          scope={@scope}
         />
       </div>
       <p :if={@selected == [] and not @can_edit} class="text-sm text-base-content/60">
@@ -674,7 +680,7 @@ defmodule PhoenixKitWeb.Components.PeoplePicker do
               </h4>
               <ul class="flex flex-col">
                 <li :for={row <- group.rows} id={"#{@id}-home-#{home_dom_id(row)}"}>
-                  <.option row={row} selected={@selected} myself={@myself} />
+                  <.option row={row} selected={@selected} myself={@myself} scope={@scope} />
                 </li>
               </ul>
               <button
@@ -725,7 +731,7 @@ defmodule PhoenixKitWeb.Components.PeoplePicker do
                 id={dom_id}
                 class={[row[:member?] && "pl-4"]}
               >
-                <.option row={row} selected={@selected} myself={@myself} />
+                <.option row={row} selected={@selected} myself={@myself} scope={@scope} />
               </li>
             </ul>
             <p :if={@listed == %{}} id={"#{@id}-none"} class="px-2 py-2 text-sm text-base-content/60">
@@ -751,7 +757,7 @@ defmodule PhoenixKitWeb.Components.PeoplePicker do
           class="btn btn-xs btn-ghost border-base-300 gap-1 font-normal rounded-full h-7 min-h-7 pl-0.5 pr-2"
           title={r[:sublabel] || r.label}
         >
-          <.face row={r} size="xs" />{r.label}
+          <.face row={r} size="xs" scope={@scope} />{r.label}
         </button>
       </div>
     </div>
@@ -772,6 +778,7 @@ defmodule PhoenixKitWeb.Components.PeoplePicker do
   attr :removable, :boolean, default: false
   attr :myself, :any, required: true
   attr :wide, :boolean, default: false
+  attr :scope, :any, default: nil
 
   defp chip(assigns) do
     {kind, uuid} = assigns.key
@@ -788,7 +795,7 @@ defmodule PhoenixKitWeb.Components.PeoplePicker do
         @wide && "w-full"
       ]}
     >
-      <.face row={@row} size="sm" />
+      <.face row={@row} size="sm" scope={@scope} />
       <div class={["min-w-0", @wide && "flex-1"]}>
         <div class="truncate font-medium text-sm">
           {(@row && @row.label) || gettext("No longer listed")}
@@ -821,6 +828,7 @@ defmodule PhoenixKitWeb.Components.PeoplePicker do
   attr :row, :map, required: true
   attr :selected, :list, required: true
   attr :myself, :any, required: true
+  attr :scope, :any, default: nil
 
   # One option: a press adds it, or takes it off when it is chosen.
   defp option(assigns) do
@@ -841,7 +849,7 @@ defmodule PhoenixKitWeb.Components.PeoplePicker do
         @on? && "bg-primary/5"
       ]}
     >
-      <.face row={@row} size="xs" />
+      <.face row={@row} size="xs" scope={@scope} />
       <span class="min-w-0 flex-1">
         <span class="block truncate text-sm">{@row.label}</span>
         <span :if={@row[:sublabel]} class="block truncate text-xs text-base-content/60">{@row.sublabel}</span>
@@ -853,21 +861,35 @@ defmodule PhoenixKitWeb.Components.PeoplePicker do
 
   attr :row, :map, default: nil
   attr :size, :string, default: "sm"
+  attr :scope, :any, default: nil
 
   # A person's avatar (letters from the name shown), a group's stacked
-  # faces, else the row's icon.
+  # faces, else the row's icon. A Gravatar URL carries a hash of the email,
+  # so it is shown only to a viewer holding the "users" permission — the same
+  # gate `user_avatar_group` applies — and never to a caller that passed no
+  # scope (a LiveComponent never sees its parent's assigns).
   defp face(assigns) do
+    gravatar? = Scope.has_module_access?(assigns.scope, "users")
+
+    assigns = assign(assigns, :gravatar?, gravatar?)
+
     ~H"""
     <%= cond do %>
       <% @row && is_map(@row[:user]) -> %>
-        <.user_avatar user={@row.user} name={@row[:name] || @row.label} size={@size} class="shrink-0" />
+        <.user_avatar
+          user={@row.user}
+          name={@row[:name] || @row.label}
+          size={@size}
+          gravatar={@gravatar?}
+          class="shrink-0"
+        />
       <% @row && @row[:faces] not in [nil, []] -> %>
         <.user_avatar_group
           people={@row.faces}
           max={3}
           extra={0}
           tooltip={false}
-          gravatar={true}
+          scope={@scope}
           class="shrink-0"
         />
       <% true -> %>

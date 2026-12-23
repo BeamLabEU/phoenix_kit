@@ -40,11 +40,13 @@ defmodule PhoenixKit.Integrations.Providers do
   @type auth_type :: :oauth2 | :api_key | :key_secret | :bot_token | :credentials
 
   @type setup_field :: %{
+          optional(:prompt) => String.t() | nil,
+          optional(:on_change) => String.t(),
           key: String.t(),
           label: String.t(),
           type: :text | :password | :textarea | :number | :select,
           required: boolean(),
-          placeholder: String.t(),
+          placeholder: String.t() | nil,
           help: String.t() | nil,
           options: [%{value: String.t(), label: String.t()}] | nil
         }

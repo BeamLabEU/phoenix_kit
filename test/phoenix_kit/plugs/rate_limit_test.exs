@@ -93,7 +93,7 @@ defmodule PhoenixKit.Plugs.RateLimitTest do
       denied = request(opts, conn)
 
       assert denied.status == 429
-      assert %{"error" => "rate_limited", "retry_after" => n} = Jason.decode!(denied.resp_body)
+      assert %{"error" => "rate_limited", "retry_after" => n} = JSON.decode!(denied.resp_body)
       assert is_integer(n)
     end
 

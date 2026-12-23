@@ -30,6 +30,7 @@ defmodule PhoenixKitWeb.Components.ThemeControllerScript do
   use Phoenix.Component
 
   alias PhoenixKit.ThemeConfig
+  alias PhoenixKit.Utils.Json
 
   @doc """
   The shared theme controller. Render once, at the end of `<body>`.
@@ -44,10 +45,13 @@ defmodule PhoenixKitWeb.Components.ThemeControllerScript do
       assigns
       |> assign(:light, light)
       |> assign(:dark, dark)
-      |> assign(:base_map_json, Jason.encode!(ThemeConfig.base_map(), escape: :html_safe))
+      |> assign(
+        :base_map_json,
+        Json.encode_html_safe!(ThemeConfig.base_map())
+      )
       |> assign(
         :labels_json,
-        Jason.encode!(ThemeConfig.translated_label_map(), escape: :html_safe)
+        Json.encode_html_safe!(ThemeConfig.translated_label_map())
       )
 
     ~H"""

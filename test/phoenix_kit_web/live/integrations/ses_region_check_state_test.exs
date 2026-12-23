@@ -56,4 +56,57 @@ defmodule PhoenixKitWeb.Live.Integrations.SESRegionCheckStateTest do
                SESRegionCheckState.key_pair(%{"access_key" => 5, "secret_key" => ["x"]}, @saved)
     end
   end
+
+  describe "credentials_saved/1 and finished/2" do
+    defp socket(assigns),
+      do: %Phoenix.LiveView.Socket{assigns: Map.merge(%{__changed__: %{}}, assigns)}
+
+    test "a save drops the previous key's results and cooldown" do
+      socket =
+        socket(%{
+          credentials_generation: 0,
+          region_probe: %{results: [:old], error: nil, notice: nil, auto_selected: nil},
+          region_probe_ready_at: 123
+        })
+
+      socket = SESRegionCheckState.credentials_saved(socket)
+
+      assert socket.assigns.credentials_generation == 1
+      assert socket.assigns.region_probe == nil
+      assert socket.assigns.region_probe_ready_at == nil
+    end
+
+    test "a check that finishes after its credentials were saved is dropped" do
+      socket =
+        socket(%{
+          credentials_generation: 1,
+          region_probe_generation: 0,
+          region_probing?: true,
+          region_probe: nil
+        })
+
+      socket = SESRegionCheckState.finished(socket, {:ok, {:ok, []}})
+
+      assert socket.assigns.region_probing? == false
+      assert socket.assigns.region_probe == nil
+    end
+
+    test "a check that finishes on the same generation keeps its results" do
+      socket =
+        socket(%{
+          credentials_generation: 0,
+          region_probe_generation: 0,
+          region_probing?: true,
+          aws_region: "eu-west-1",
+          region_probe: nil,
+          region_probe_ready_at: nil
+        })
+
+      socket = SESRegionCheckState.finished(socket, {:ok, {:ok, []}})
+
+      assert socket.assigns.region_probing? == false
+      assert socket.assigns.region_probe.results == []
+      assert is_integer(socket.assigns.region_probe_ready_at)
+    end
+  end
 end

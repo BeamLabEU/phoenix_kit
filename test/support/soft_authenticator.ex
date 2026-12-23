@@ -106,7 +106,7 @@ defmodule PhoenixKit.Test.SoftAuthenticator do
   end
 
   defp client_data(type, options, opts) do
-    Jason.encode!(%{
+    JSON.encode!(%{
       "type" => type,
       "challenge" => Keyword.get(opts, :challenge, options["challenge"]),
       "origin" => Keyword.get(opts, :origin, Passkeys.relying_party().origin),

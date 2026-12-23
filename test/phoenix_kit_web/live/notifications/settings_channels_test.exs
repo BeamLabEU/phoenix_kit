@@ -9,9 +9,11 @@ defmodule PhoenixKitWeb.Live.Notifications.SettingsChannelsTest do
   import Phoenix.LiveViewTest
 
   alias PhoenixKit.ModuleRegistry
+  alias PhoenixKit.Notifications.ChannelConfig
   alias PhoenixKit.Test.ChannelsModule
   alias PhoenixKit.Test.RaisingChannel
   alias PhoenixKit.Test.SpecChannel
+  alias PhoenixKit.Users.Auth
   alias PhoenixKit.Utils.Routes
 
   @path "/admin/notifications/settings"
@@ -25,7 +27,7 @@ defmodule PhoenixKitWeb.Live.Notifications.SettingsChannelsTest do
       Application.delete_env(:phoenix_kit, :test_channels_module)
     end)
 
-    %{conn: log_in_user(build_conn(), user)}
+    %{conn: log_in_user(build_conn(), user), user: user}
   end
 
   defp spec_toggle,
@@ -68,5 +70,54 @@ defmodule PhoenixKitWeb.Live.Notifications.SettingsChannelsTest do
       refute has_element?(view, ~s([data-connect="raising"]))
       assert has_element?(view, ~s(input[name="notification_channel[email][types][account]"]))
     end)
+  end
+
+  test "a channel whose check fails keeps its column when a config is stored",
+       %{conn: conn, user: user} do
+    Application.put_env(:phoenix_kit, :test_channels_module,
+      channels: [RaisingChannel, SpecChannel]
+    )
+
+    # The person had routed a type to the channel before its check started failing.
+    {:ok, _user} = ChannelConfig.put(user, "raising", %{"types" => %{"account" => true}})
+
+    capture_log(fn ->
+      {:ok, view, _html} = live(conn, Routes.path(@path))
+
+      # The column stays, so the failing channel can still be switched off.
+      assert has_element?(view, raising_toggle())
+      assert has_element?(view, spec_toggle())
+    end)
+  end
+
+  test "a crafted event cannot write a disabled module's channel config",
+       %{conn: conn, user: user} do
+    Application.put_env(:phoenix_kit, :test_channels_module,
+      enabled: false,
+      channels: [SpecChannel]
+    )
+
+    {:ok, view, _html} = live(conn, Routes.path(@path))
+
+    # The form offers no spec column; a hand-rolled event names one anyway.
+    render_submit(view, "save_cadences", %{"cadence" => %{"spec" => %{"account" => "hourly"}}})
+
+    render_change(view, "form_changed", %{
+      "notification_channel" => %{"spec" => %{"types" => %{"account" => "true"}}}
+    })
+
+    fields = (Auth.get_user(user.uuid) || user).custom_fields || %{}
+    refute Map.has_key?(fields, "notification_channel:spec")
+  end
+
+  test "a shown channel's config can still be written by an event", %{conn: conn, user: user} do
+    Application.put_env(:phoenix_kit, :test_channels_module, channels: [SpecChannel])
+
+    {:ok, view, _html} = live(conn, Routes.path(@path))
+
+    render_submit(view, "save_cadences", %{"cadence" => %{"spec" => %{"account" => "hourly"}}})
+
+    fields = (Auth.get_user(user.uuid) || user).custom_fields || %{}
+    assert get_in(fields, ["notification_channel:spec", "cadences", "account"]) == "hourly"
   end
 end

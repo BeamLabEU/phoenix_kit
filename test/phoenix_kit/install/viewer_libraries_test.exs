@@ -155,7 +155,7 @@ defmodule PhoenixKit.Install.ViewerLibrariesTest do
 
     [_, json] = Regex.run(~r/window\.PHOENIX_KIT_LIBS=(\{.*?\});/, modules)
 
-    for {_name, %{"file" => file}} <- Jason.decode!(json) do
+    for {_name, %{"file" => file}} <- JSON.decode!(json) do
       assert File.regular?(lib_path(root, file)), "#{file} named by the facts is on disk"
     end
 
@@ -174,7 +174,7 @@ defmodule PhoenixKit.Install.ViewerLibrariesTest do
 
       modules = File.read!(Path.join(root, "priv/static/assets/vendor/phoenix_kit_modules.js"))
       [_, json] = Regex.run(~r/window\.PHOENIX_KIT_LIBS=(\{.*?\});/, modules)
-      assert %{"admin" => %{"file" => file} = admin} = Jason.decode!(json)
+      assert %{"admin" => %{"file" => file} = admin} = JSON.decode!(json)
 
       vsn = to_string(Application.spec(:phoenix_kit, :vsn))
       assert file =~ ~r/\Aadmin-#{Regex.escape(vsn)}-[0-9a-f]{8}\.js\z/
@@ -475,7 +475,7 @@ defmodule PhoenixKit.Install.ViewerLibrariesTest do
   defp facts_of(root) do
     modules = File.read!(Path.join(root, "priv/static/assets/vendor/phoenix_kit_modules.js"))
     [_, json] = Regex.run(~r/window\.PHOENIX_KIT_LIBS=(\{.*?\});/, modules)
-    Jason.decode!(json)
+    JSON.decode!(json)
   end
 
   describe "minifying the Hex libraries" do

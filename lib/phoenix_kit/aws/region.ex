@@ -43,6 +43,43 @@ defmodule PhoenixKit.AWS.Region do
   def partition(_region), do: "aws"
 
   @doc """
+  The DNS suffix of the partition `region` is in: a regional endpoint is
+  `<service>.<region>.<suffix>`. Derived from `partition/1`, so a region of a
+  partition this module knows never gets the commercial suffix, whose name does
+  not resolve there at all. Anything that is not shaped like a region of
+  another partition gets the commercial one, as `partition/1` does.
+
+      iex> PhoenixKit.AWS.Region.dns_suffix("eu-north-1")
+      "amazonaws.com"
+      iex> PhoenixKit.AWS.Region.dns_suffix("us-gov-west-1")
+      "amazonaws.com"
+      iex> PhoenixKit.AWS.Region.dns_suffix("cn-north-1")
+      "amazonaws.com.cn"
+      iex> PhoenixKit.AWS.Region.dns_suffix("eusc-de-east-1")
+      "amazonaws.eu"
+      iex> PhoenixKit.AWS.Region.dns_suffix("us-iso-east-1")
+      "c2s.ic.gov"
+      iex> PhoenixKit.AWS.Region.dns_suffix("us-isob-east-1")
+      "sc2s.sgov.gov"
+      iex> PhoenixKit.AWS.Region.dns_suffix("us-isof-east-1")
+      "csp.hci.ic.gov"
+      iex> PhoenixKit.AWS.Region.dns_suffix("eu-isoe-west-1")
+      "cloud.adc-e.uk"
+  """
+  @spec dns_suffix(term()) :: String.t()
+  def dns_suffix(region) do
+    case partition(region) do
+      "aws-cn" -> "amazonaws.com.cn"
+      "aws-eusc" -> "amazonaws.eu"
+      "aws-iso" -> "c2s.ic.gov"
+      "aws-iso-b" -> "sc2s.sgov.gov"
+      "aws-iso-f" -> "csp.hci.ic.gov"
+      "aws-iso-e" -> "cloud.adc-e.uk"
+      _partition -> "amazonaws.com"
+    end
+  end
+
+  @doc """
   Whether `region` is a valid region of the commercial partition. The tools that
   ask the commercial IAM and STS (`PhoenixKit.AWS.IamProvisioner`) work there
   only: a key of GovCloud or China is another account in another partition.

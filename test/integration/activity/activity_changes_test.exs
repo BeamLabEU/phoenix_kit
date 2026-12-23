@@ -48,7 +48,7 @@ defmodule PhoenixKit.Integration.ActivityChangesTest do
       assert stored.metadata["actor_role"] == "admin"
     end
 
-    # U+0000 is valid UTF-8, Jason writes it as \u0000, and jsonb refuses
+    # U+0000 is valid UTF-8, JSON writes it as \u0000, and jsonb refuses
     # that: the insert failed and the entry was lost.
     test "a NUL in a value or in the metadata does not lose the entry" do
       assert {:ok, entry} =

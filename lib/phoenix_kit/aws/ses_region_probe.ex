@@ -2,8 +2,9 @@ defmodule PhoenixKit.AWS.SESRegionProbe do
   @moduledoc """
   Tries one key in every Amazon SES region and says what each one is.
 
-  `run/2` first asks STS (`GetCallerIdentity`, in `us-east-1`) whether the key is
-  real at all: a key AWS rejects stops there, with no regional call. Then
+  `run/2` first asks STS (`GetCallerIdentity`) whether the key is real at all,
+  in every partition the probe list touches, each at its own endpoint, until one
+  accepts the key: a key AWS rejects stops there, with no regional call. Then
   `PhoenixKit.AWS.SESAccount.get/2` runs in every region of
   `PhoenixKit.AWS.SESRegions`, eight at a time, each given eight seconds.
 
@@ -32,6 +33,7 @@ defmodule PhoenixKit.AWS.SESRegionProbe do
 
   alias ExAws.STS
   alias PhoenixKit.AWS.KeyPair
+  alias PhoenixKit.AWS.Region
   alias PhoenixKit.AWS.Request
   alias PhoenixKit.AWS.SESAccount
   alias PhoenixKit.AWS.SESRegions
@@ -111,39 +113,67 @@ defmodule PhoenixKit.AWS.SESRegionProbe do
   defp paused?(%{enforcement: "SHUTDOWN"}), do: true
   defp paused?(_account), do: false
 
+  # STS is partition-scoped: a key of another partition is unknown to an
+  # endpoint (`InvalidClientTokenId`), which must not read as a bad key — a
+  # GovCloud or China key refused by the commercial endpoint is perfectly
+  # good in its own. Every partition the probe list touches is asked at its
+  # own STS endpoint until one accepts the key; a signature AWS rejects twice
+  # is a bad key wherever it was tried.
   defp verify_key(keys, signature_retry) do
+    ask_partitions(keys, signature_retry, probe_partitions(), false)
+  end
+
+  defp ask_partitions(_keys, _retry, [], transport_error?) do
+    if transport_error?, do: {:error, :unavailable}, else: {:error, :invalid_credentials}
+  end
+
+  defp ask_partitions(keys, retry, [partition | rest], transport_error?) do
     opts =
-      KeyPair.to_opts(keys) ++ [region: "us-east-1", retries: @retries, http_opts: @http_opts]
+      KeyPair.to_opts(keys) ++
+        [region: sts_region(partition), retries: @retries, http_opts: @http_opts]
 
     case request(STS.get_caller_identity(), opts) do
       {:ok, _response} ->
         :ok
 
       {:error, :bad_signature} ->
-        Process.sleep(signature_retry)
-        confirm_key(opts)
+        Process.sleep(retry)
+        confirm_key(keys, retry, opts, rest, transport_error?)
 
       {:error, :invalid_token} ->
-        {:error, :invalid_credentials}
+        ask_partitions(keys, retry, rest, transport_error?)
 
       {:error, _other} ->
-        {:error, :unavailable}
+        ask_partitions(keys, retry, rest, true)
     end
   end
 
-  # The second STS call: a bad signature twice is a bad key.
-  defp confirm_key(opts) do
+  # The second STS call in the same partition: a bad signature twice is a bad
+  # key. Anything else continues with the partitions left.
+  defp confirm_key(keys, retry, opts, rest, transport_error?) do
     case request(STS.get_caller_identity(), opts) do
-      {:ok, _response} ->
-        :ok
-
-      {:error, code} when code in [:invalid_token, :bad_signature] ->
-        {:error, :invalid_credentials}
-
-      {:error, _other} ->
-        {:error, :unavailable}
+      {:ok, _response} -> :ok
+      {:error, :bad_signature} -> {:error, :invalid_credentials}
+      {:error, :invalid_token} -> ask_partitions(keys, retry, rest, transport_error?)
+      {:error, _other} -> ask_partitions(keys, retry, rest, true)
     end
   end
+
+  # The partitions the probe list touches, in the list's order.
+  defp probe_partitions do
+    SESRegions.codes() |> Enum.map(&Region.partition/1) |> Enum.uniq()
+  end
+
+  # The STS endpoint of a partition is asked in one of its regions; the
+  # commercial partition keeps us-east-1, as before.
+  defp sts_region("aws"), do: "us-east-1"
+  defp sts_region("aws-us-gov"), do: "us-gov-west-1"
+  defp sts_region("aws-cn"), do: "cn-north-1"
+  defp sts_region("aws-eusc"), do: "eusc-de-east-1"
+  defp sts_region("aws-iso"), do: "us-iso-east-1"
+  defp sts_region("aws-iso-b"), do: "us-isob-east-1"
+  defp sts_region("aws-iso-f"), do: "us-isof-east-1"
+  defp sts_region("aws-iso-e"), do: "eu-isoe-west-1"
 
   # Only the error code leaves: a response, or an exception, could carry the request.
   defp request(operation, opts) do

@@ -158,7 +158,7 @@ defmodule PhoenixKitWeb.Live.Notifications.Settings do
 
   defp save_channel_types(user, channel_params, keys) do
     channel_params
-    |> known_channel_params(Channels.keys())
+    |> known_channel_params(shown_channel_keys())
     |> Enum.reduce_while({:ok, user}, fn {channel_key, cfg}, {:ok, acc_user} ->
       new_types =
         case is_map(cfg) && cfg["types"] do
@@ -192,9 +192,17 @@ defmodule PhoenixKitWeb.Live.Notifications.Settings do
 
   defp known_type_params(_params, _keys), do: %{}
 
-  # Cadence is set per delivery MODE: the synthetic in-app inbox plus every
-  # registered channel (mirrors `aggregate_body/1`'s `@modes`).
-  defp cadence_mode_keys, do: ["inapp" | Channels.keys()]
+  # The channel keys this page may write: the SHOWN set, never a disabled
+  # module's channel — a crafted event would otherwise persist its
+  # `notification_channel:<key>` blob, which becomes live routing config
+  # (`enabled?` defaults true) if the module is ever re-enabled. The type keys
+  # are filtered by the shown set the same way (`Types.shown/1` at mount).
+  defp shown_channel_keys, do: Enum.map(Channels.shown(), & &1.key())
+
+  # Cadence is set per delivery MODE: the synthetic in-app inbox plus the shown
+  # channels (`aggregate_body/1` offers the active ones; the save filter is
+  # their superset, and never a disabled module's channel).
+  defp cadence_mode_keys, do: ["inapp" | shown_channel_keys()]
 
   defp sanitize_cadence(c), do: if(c in ChannelConfig.cadences(), do: c, else: "immediate")
 
@@ -227,8 +235,20 @@ defmodule PhoenixKitWeb.Live.Notifications.Settings do
     |> assign(:connectable_channels, connectable)
   end
 
-  defp configured_channel?(channel, configs, uuid),
-    do: Channels.configured?(channel, uuid, Map.get(configs, channel.key(), %{}))
+  defp configured_channel?(channel, configs, uuid) do
+    config = Map.get(configs, channel.key(), %{})
+
+    case Channels.configured_state(channel, uuid, config) do
+      # The check fails (a module bug, a dead pool): a channel with a stored
+      # config keeps its column, so the person can still switch off the one
+      # channel that is failing — with the guarded `configured?/3` the column
+      # vanished and the failing channel stayed a routing target with no off
+      # switch. Routing still asks `target?/2` on every send, so the column
+      # grants nothing. A channel with no stored config is left out, as before.
+      :failed -> Map.has_key?(configs, channel.key())
+      configured -> configured
+    end
+  end
 
   defp connect_path(channel), do: Channels.connect_path(channel)
 

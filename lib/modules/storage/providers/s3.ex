@@ -13,6 +13,7 @@ defmodule PhoenixKit.Modules.Storage.Providers.S3 do
   require Logger
 
   alias ExAws.S3.Upload
+  alias PhoenixKit.AWS.Region
   alias PhoenixKit.Integrations
   alias PhoenixKit.Integrations.Encryption
   alias PhoenixKit.Modules.Storage.Endpoint
@@ -182,7 +183,8 @@ defmodule PhoenixKit.Modules.Storage.Providers.S3 do
 
   defp aws_public_url(bucket, file_path) do
     region = bucket.region || "us-east-1"
-    "https://#{bucket.bucket_name}.s3.#{region}.amazonaws.com/#{file_path}"
+
+    "https://#{bucket.bucket_name}.s3.#{region}.#{Region.dns_suffix(region)}/#{file_path}"
   end
 
   # A custom S3-compatible endpoint is where the object is, not

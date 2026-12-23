@@ -1,13 +1,44 @@
 defmodule PhoenixKit.Utils.Json do
   @moduledoc """
-  Thin helper around Elixir's built-in `JSON` module (1.18+) for the one
-  thing it doesn't provide: pretty-printing.
+  What Elixir's built-in `JSON` module (1.18+) doesn't provide: indented
+  output, an encode that answers instead of raising, and output that is safe
+  inside an inline `<script>`.
 
   PhoenixKit's own code uses the built-in `JSON` module directly for plain
-  encode/decode — this module exists only for the handful of call sites
-  (JSON shown back to an admin in a textarea, or in a debug view) that need
-  indented output.
+  encode/decode, never Jason.
   """
+
+  @doc """
+  Encodes `term`, or answers `{:error, exception}` when it holds something JSON
+  cannot carry: a string that is not valid UTF-8, or a value (a tuple, a pid, a
+  struct) without a `JSON.Encoder` implementation.
+  """
+  @spec encode(term()) :: {:ok, String.t()} | {:error, Exception.t()}
+  def encode(term) do
+    {:ok, JSON.encode!(term)}
+  rescue
+    error in [ErlangError, Protocol.UndefinedError] -> {:error, error}
+  end
+
+  @doc """
+  Encodes `term` for an inline `<script>`: no `<`, `>`, `&` or `/` is left
+  unescaped, so no string in it can close the tag. U+2028 and U+2029 are
+  escaped too. The result is still JSON for the same value.
+  """
+  @spec encode_html_safe!(term()) :: String.t()
+  def encode_html_safe!(term) do
+    # In encoded JSON these characters occur only inside strings.
+    term
+    |> JSON.encode!()
+    |> String.replace(["<", ">", "&", "/", "\u2028", "\u2029"], &escape_html/1)
+  end
+
+  defp escape_html("<"), do: "\\u003C"
+  defp escape_html(">"), do: "\\u003E"
+  defp escape_html("&"), do: "\\u0026"
+  defp escape_html("/"), do: "\\/"
+  defp escape_html("\u2028"), do: "\\u2028"
+  defp escape_html("\u2029"), do: "\\u2029"
 
   @doc """
   Encodes `term` as indented, human-readable JSON (2-space indent).
@@ -23,6 +54,9 @@ defmodule PhoenixKit.Utils.Json do
     |> pretty(0)
     |> IO.iodata_to_binary()
   end
+
+  # A date, a decimal or any other struct is what its encoder says it is.
+  defp pretty(struct, _indent) when is_struct(struct), do: JSON.encode!(struct)
 
   defp pretty(map, _indent) when is_map(map) and map_size(map) == 0, do: "{}"
 

@@ -53,6 +53,7 @@ defmodule PhoenixKitWeb.Users.MagicLinkRegistrationRequest do
            |> assign(:ip_address, IpAddress.extract_from_socket(socket))
            |> assign(:first_owner_claim, Setup.claim_from_socket(socket, nil))
            |> assign(:email_sent, false)
+           |> assign(:bot_check_passed_email, nil)
            |> assign(:error_message, nil)
            |> assign(:loading, false)
            |> assign(:canonical_url, seo.canonical_url)
@@ -102,6 +103,15 @@ defmodule PhoenixKitWeb.Users.MagicLinkRegistrationRequest do
          |> put_flash(:error, gettext("User registration is currently disabled."))
          |> redirect(to: Routes.path("/users/log-in"))}
 
+      # Both gates are re-checked on the submit, not only at mount: a page that
+      # sat open while an admin switched magic-link registration off must not
+      # keep mailing links (the mount gates both, see there).
+      not Auth.magic_link_registration_enabled?() ->
+        {:noreply,
+         socket
+         |> put_flash(:error, gettext("Magic link registration is currently disabled."))
+         |> redirect(to: Routes.path("/users/register"))}
+
       # On an install with no Owner yet, a public sign-up is refused
       # (`PhoenixKit.Users.Setup`); the completion page refuses it too, but
       # saying so here spares the visitor a mail that leads nowhere.
@@ -116,23 +126,31 @@ defmodule PhoenixKitWeb.Users.MagicLinkRegistrationRequest do
       # The success screen has no widget: the first submit already passed the
       # check for this address, and the send is still rate-limited. A different
       # address goes through the check, which refuses it — there is nothing on
-      # that screen to solve.
+      # that screen to solve. The address the check passed is kept in its own
+      # assign: `:email` is overwritten by every `validate` event, so comparing
+      # against it would let a hand-made `validate` retarget the exemption to an
+      # address that never solved a challenge.
       resend_of_sent?(socket, email) ->
         request_link(params, socket)
 
       true ->
         case BotCheck.run(socket, params, socket.assigns[:ip_address], "registration_link") do
-          {:ok, socket} -> request_link(params, socket)
-          {:error, socket} -> {:noreply, socket}
+          {:ok, socket} ->
+            socket
+            |> assign(:bot_check_passed_email, String.trim(email))
+            |> then(&request_link(params, &1))
+
+          {:error, socket} ->
+            {:noreply, socket}
         end
     end
   end
 
   defp resend_of_sent?(socket, email) when is_binary(email) do
-    sent = socket.assigns[:email]
+    passed = socket.assigns[:bot_check_passed_email]
 
-    socket.assigns[:email_sent] == true and is_binary(sent) and sent != "" and
-      String.downcase(String.trim(email)) == String.downcase(sent)
+    socket.assigns[:email_sent] == true and is_binary(passed) and passed != "" and
+      String.downcase(String.trim(email)) == String.downcase(passed)
   end
 
   defp resend_of_sent?(_socket, _email), do: false
@@ -213,9 +231,13 @@ defmodule PhoenixKitWeb.Users.MagicLinkRegistrationRequest do
     ip_address = socket.assigns[:ip_address]
     # Read here: the task below is another process, with no page language.
     locale = socket.assigns[:current_locale]
+    return_to = socket.assigns[:return_to]
 
     Phoenix.LiveView.start_async(socket, :send_magic_link, fn ->
-      MagicLinkRegistration.send_registration_link(email, ip_address, locale: locale)
+      MagicLinkRegistration.send_registration_link(email, ip_address,
+        locale: locale,
+        return_to: return_to
+      )
     end)
   end
 

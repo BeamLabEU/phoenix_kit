@@ -297,7 +297,7 @@ defmodule PhoenixKit.Modules.Storage.UploadInbox do
 
   defp live_meta?(meta_path, now) do
     with {:ok, json} <- File.read(meta_path),
-         {:ok, map} <- Jason.decode(json),
+         {:ok, map} <- JSON.decode(json),
          %{status: "received"} = item <- decode(map) do
       if item.owner,
         do: owner_state(item, now) == :alive,
@@ -309,7 +309,7 @@ defmodule PhoenixKit.Modules.Storage.UploadInbox do
 
   defp read_item(meta_path, dir, now) do
     with {:ok, json} <- File.read(meta_path),
-         {:ok, map} <- Jason.decode(json),
+         {:ok, map} <- JSON.decode(json),
          %{} = item <- decode(map),
          true <- File.exists?(Path.join(dir, item.id)) do
       cond do
@@ -403,7 +403,7 @@ defmodule PhoenixKit.Modules.Storage.UploadInbox do
   defp read(user_uuid, id) do
     with {:ok, _bytes, meta_path} <- item_paths(user_uuid, id),
          {:ok, json} <- File.read(meta_path),
-         {:ok, map} <- Jason.decode(json),
+         {:ok, map} <- JSON.decode(json),
          %{} = item <- decode(map) do
       {:ok, item}
     else
@@ -449,7 +449,7 @@ defmodule PhoenixKit.Modules.Storage.UploadInbox do
     meta = Path.join(dir, item.id <> ".json")
     tmp = meta <> ".#{System.unique_integer([:positive])}.tmp"
 
-    with :ok <- File.write(tmp, Jason.encode!(item)),
+    with :ok <- File.write(tmp, JSON.encode!(item)),
          :ok <- File.rename(tmp, meta) do
       :ok
     else

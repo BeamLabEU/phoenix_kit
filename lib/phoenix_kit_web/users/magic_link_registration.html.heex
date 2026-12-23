@@ -26,6 +26,7 @@
     />
     <%!-- Hidden email field for session controller --%>
     <input type="hidden" name="user[email]" value={@email} />
+    <input :if={@return_to} type="hidden" name="user[return_to]" value={@return_to} />
 
     <fieldset class="fieldset min-w-0">
       <legend class="fieldset-legend sr-only">{gettext("Account Information")}</legend>

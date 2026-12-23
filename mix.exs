@@ -208,12 +208,12 @@ defmodule PhoenixKit.MixProject do
       # `PhoenixKit.Install.ViewerLibraries`), and core's markup passes the
       # documented attributes.
       #
-      # `~> 0.15` is `>= 0.15.0 and < 1.0.0` (two segments lock only the
+      # `~> 0.17` is `>= 0.17.0 and < 1.0.0` (two segments lock only the
       # major). The FLOOR moves by hand, when a fix must reach every host: a
       # host with an older Leaf locked keeps it through
       # `mix deps.update phoenix_kit` otherwise. Never write it with three
-      # segments (`~> 0.15.1` would stop at 0.16.0); for a patch floor use
-      # `">= 0.15.N and < 1.0.0"`.
+      # segments (`~> 0.17.1` would stop at 0.18.0); for a patch floor use
+      # `">= 0.17.N and < 1.0.0"`.
       {:leaf, "~> 0.17"},
 
       # Markdown → HTML (comrak). Declared here in core so every module shares
@@ -481,6 +481,9 @@ defmodule PhoenixKit.MixProject do
       # it did not ask for. `tz` compiles the data in; it refreshes when this
       # dep is upgraded.
       {:tz, "~> 0.28"},
+      # Not called by our own code (that is the built-in `JSON`), but it is the
+      # default JSON library of Phoenix, Postgrex and ExAws, which declare it as
+      # an optional dependency only.
       {:jason, "~> 1.4"},
       {:yaml_elixir, "~> 2.9"},
       {:nimble_csv, "~> 1.2"},
@@ -597,6 +600,7 @@ defmodule PhoenixKit.MixProject do
         "guides/email-templates.md",
         "guides/offline-media.md",
         "guides/sign-in-on-your-own-page.md",
+        "guides/email-proof.md",
         "lib/phoenix_kit/dashboard/ADMIN_README.md"
       ],
       groups_for_extras: [

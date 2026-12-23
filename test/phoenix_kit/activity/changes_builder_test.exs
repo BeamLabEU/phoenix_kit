@@ -84,13 +84,13 @@ defmodule PhoenixKit.Activity.ChangesBuilderTest do
       assert changes["tags"] == %{"from" => ["a"], "to" => ["a", "b"]}
       assert changes["settings"]["from"] == ~s({"theme":"dark"})
 
-      assert Jason.decode!(changes["settings"]["to"]) == %{
+      assert JSON.decode!(changes["settings"]["to"]) == %{
                "theme" => "light",
                "nested" => %{"deep" => [1, 2]}
              }
 
       # The whole map round-trips through JSON unchanged.
-      assert changes |> Jason.encode!() |> Jason.decode!() == changes
+      assert changes |> JSON.encode!() |> JSON.decode!() == changes
     end
 
     test "secret fields are flagged, never stored" do
@@ -108,7 +108,7 @@ defmodule PhoenixKit.Activity.ChangesBuilderTest do
         assert changes[field] == %{"changed" => true}, field
       end
 
-      json = Jason.encode!(changes)
+      json = JSON.encode!(changes)
       refute json =~ "hunter2"
       refute json =~ "abc"
       refute json =~ "pk_live"
@@ -131,7 +131,7 @@ defmodule PhoenixKit.Activity.ChangesBuilderTest do
           do: assert(changes[field] == %{"from" => "old", "to" => "hunter2"}, field)
 
       nested = Activity.changes(%{cfg: %{}}, %{cfg: %{"passphrase" => "hunter2"}})
-      refute Jason.encode!(nested) =~ "hunter2"
+      refute JSON.encode!(nested) =~ "hunter2"
     end
 
     # The `key` rule used to hide every `…_key`, and `encrypt`/`cookie`/

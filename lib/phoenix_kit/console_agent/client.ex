@@ -35,7 +35,7 @@ defmodule PhoenixKit.ConsoleAgent.Client do
           {:ok, map()} | {:error, term()}
   def post(console_url, path, type, body, opts) do
     url = console_url <> path
-    raw = Jason.encode!(body)
+    raw = JSON.encode!(body)
 
     headers =
       Envelope.sign_headers(
@@ -165,7 +165,7 @@ defmodule PhoenixKit.ConsoleAgent.Client do
   defp decode(""), do: :error
 
   defp decode(body) do
-    case Jason.decode(body) do
+    case JSON.decode(body) do
       {:ok, value} -> {:ok, value}
       _ -> :error
     end

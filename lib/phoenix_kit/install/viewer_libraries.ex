@@ -151,7 +151,10 @@ defmodule PhoenixKit.Install.ViewerLibraries do
   def legacy_library_tags(content) when is_binary(content) do
     names = Enum.join(@legacy_tag_names, "|")
 
-    ~r/<script\b[^>]*?\bsrc\s*=\s*\{?\s*(?:~p)?["']([^"']+)["']/is
+    # `[\s]src`, not `\bsrc`: a word boundary also sits between the `-` and the
+    # `src` of a `data-src="…"` (a lazy-loading attribute), which is not a tag
+    # that loads the library and must not be reported as one.
+    ~r/<script\b[^>]*?[\s]src\s*=\s*\{?\s*(?:~p)?["']([^"']+)["']/is
     |> Regex.scan(strip_template_comments(content), capture: :all_but_first)
     |> List.flatten()
     |> Enum.filter(fn src ->
@@ -176,15 +179,23 @@ defmodule PhoenixKit.Install.ViewerLibraries do
     with path when is_binary(path) <- find_root_layout(app, root),
          {:ok, content} <- File.read(path),
          [_ | _] = srcs <- legacy_library_tags(content) do
-      "#{path} loads #{Enum.map_join(srcs, ", ", &"`#{&1}`")} with a tag of its own. " <>
-        "PhoenixKit loads the editor and viewer libraries on demand from the copy of the " <>
-        "installed dependency it vendors (#{@lib_dir}); a library already defined by such a " <>
-        "tag is taken as loaded, so the browser keeps that file's version after every update " <>
-        "while the server side moves on. Remove the tag (and the file, if nothing else " <>
-        "uses it)."
+      legacy_tag_notice(path, srcs)
     else
       _ -> nil
     end
+  end
+
+  @doc false
+  # The warning text for a layout path and the own-tags found in it, so a
+  # caller that already read the layout (the doctor's verdict) does not have
+  # to read it again.
+  def legacy_tag_notice(path, srcs) do
+    "#{path} loads #{Enum.map_join(srcs, ", ", &"`#{&1}`")} with a tag of its own. " <>
+      "PhoenixKit loads the editor and viewer libraries on demand from the copy of the " <>
+      "installed dependency it vendors (#{@lib_dir}); a library already defined by such a " <>
+      "tag is taken as loaded, so the browser keeps that file's version after every update " <>
+      "while the server side moves on. Remove the tag (and the file, if nothing else " <>
+      "uses it)."
   end
 
   @doc false
@@ -501,10 +512,10 @@ defmodule PhoenixKit.Install.ViewerLibraries do
   def base_js do
     case base_url!() do
       nil ->
-        "window.PHOENIX_KIT_LIB_BASE_DEFAULT=window.PHOENIX_KIT_LIB_BASE_DEFAULT||#{Jason.encode!(@default_base_url)};"
+        "window.PHOENIX_KIT_LIB_BASE_DEFAULT=window.PHOENIX_KIT_LIB_BASE_DEFAULT||#{JSON.encode!(@default_base_url)};"
 
       url ->
-        "window.PHOENIX_KIT_LIB_BASE=window.PHOENIX_KIT_LIB_BASE||#{Jason.encode!(url)};"
+        "window.PHOENIX_KIT_LIB_BASE=window.PHOENIX_KIT_LIB_BASE||#{JSON.encode!(url)};"
     end
   end
 
@@ -515,7 +526,7 @@ defmodule PhoenixKit.Install.ViewerLibraries do
       facts
       |> Enum.sort()
       |> Enum.map_join(",", fn {name, %{file: file}} ->
-        "#{Jason.encode!(name)}:{\"file\":#{Jason.encode!(file)}}"
+        "#{JSON.encode!(name)}:{\"file\":#{JSON.encode!(file)}}"
       end)
 
     "window.PHOENIX_KIT_LIBS={#{json}};"

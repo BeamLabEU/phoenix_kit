@@ -178,6 +178,51 @@ defmodule PhoenixKit.API.OAuth.RequestLogTest do
     end
   end
 
+  describe "the sign-in finish paths" do
+    test "hides the one-time token, with and without a prefix, and keeps the query" do
+      for prefix <- ["", "/phoenix_kit"], kind <- ["passkey", "qr-login"] do
+        path = "#{prefix}/users/#{kind}/finish/#{@token}?return_to=%2Fadmin"
+
+        assert RequestLog.redact(path) ==
+                 "#{prefix}/users/#{kind}/finish/[FILTERED]?return_to=%2Fadmin"
+
+        line = ["GET", ?\s, path]
+
+        assert %{msg: {:string, ["GET", ?\s, redacted]}} = RequestLog.filter(event(line), [])
+        assert redacted == RequestLog.redact(path)
+      end
+    end
+
+    test "hides it in a plain text message, in other chardata, and in path/1" do
+      assert %{msg: {:string, text}} =
+               RequestLog.filter(
+                 event("could not finish /users/passkey/finish/#{@token} for x"),
+                 []
+               )
+
+      assert text == "could not finish /users/passkey/finish/[FILTERED] for x"
+
+      for line <- [
+            [["GET", " "], ["/users/qr-login/finish/", @token]],
+            ~c"GET /users/passkey/finish/" ++ String.to_charlist(@token)
+          ] do
+        assert %{msg: {:string, redacted}} = RequestLog.filter(event(line), [])
+        assert is_binary(redacted)
+        refute redacted =~ @token
+        assert redacted =~ "/finish/[FILTERED]"
+      end
+
+      assert RequestLog.path(conn("/users/passkey/finish/" <> @token)) ==
+               "/users/passkey/finish/[FILTERED]"
+    end
+
+    test "a path that only mentions a finish is as it is" do
+      for path <- ["/users/passkey/finish", "/shop/finish/" <> @token, "/users/log-in"] do
+        assert RequestLog.redact(path) == path
+      end
+    end
+  end
+
   describe "path/1" do
     test "is the path with the consent token hidden" do
       assert RequestLog.path(conn("/oauth/consent/" <> @token)) == "/oauth/consent/[FILTERED]"

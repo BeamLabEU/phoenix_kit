@@ -70,7 +70,7 @@ defmodule PhoenixKitWeb.Components.FolderExplorerSidebarToggleTest do
           payload
           |> String.replace("&quot;", "\"")
           |> String.replace("&#39;", "'")
-          |> Jason.decode!()
+          |> JSON.decode!()
 
         ops = Enum.map(decoded, &List.first/1)
 
@@ -109,7 +109,7 @@ defmodule PhoenixKitWeb.Components.FolderExplorerSidebarToggleTest do
       render_explorer(%{sidebar_collapsed: false, myself: %Phoenix.LiveComponent.CID{cid: 7}})
 
     assert [_, payload] = Regex.run(~r/phx-click="(\[[^"]*toggle_sidebar[^"]*\])"/, html)
-    decoded = payload |> String.replace("&quot;", "\"") |> Jason.decode!()
+    decoded = payload |> String.replace("&quot;", "\"") |> JSON.decode!()
     assert [_, _, _, ["push", %{"event" => "toggle_sidebar", "target" => 7}]] = decoded
   end
 

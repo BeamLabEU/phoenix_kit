@@ -2,12 +2,11 @@ defmodule PhoenixKit.AWS.SESAccountTest do
   # async: false -- the recorder swaps the global ExAws HTTP client.
   use ExUnit.Case, async: false
 
-  import ExUnit.CaptureLog
-
   alias PhoenixKit.AWS.KeyPair
   alias PhoenixKit.AWS.SESAccount
   alias PhoenixKit.AWS.SESRegionProbe
   alias PhoenixKit.Test.AwsHttpRecorder
+  alias PhoenixKit.Test.HostDebugLog
   alias PhoenixKit.Test.SESCanned
 
   @secret "fake-secret-must-not-leak-0123456789"
@@ -270,13 +269,18 @@ defmodule PhoenixKit.AWS.SESAccountTest do
   end
 
   test "neither the secret nor the key reaches a log, an error or an inspect" do
-    install(:server_error)
+    # A responder that raises exercises the rescue path, the one place a
+    # request (credentials included) could reach a log line; the capture runs
+    # at debug, where that path logs, and asserts the line is there before
+    # refuting the secret, so the test fails if the capture ever goes empty.
+    AwsHttpRecorder.install(fn _request -> raise "boom" end)
 
     log =
-      capture_log(fn ->
+      HostDebugLog.capture(fn ->
         assert {:error, :unreachable} = SESAccount.get(@keys, "us-east-1")
       end)
 
+    assert log =~ "SES account check failed"
     refute log =~ @secret
     refute inspect(@keys) =~ @secret
     refute inspect(@keys) =~ "secret_access_key"

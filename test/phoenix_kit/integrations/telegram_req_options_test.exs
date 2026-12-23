@@ -93,7 +93,7 @@ defmodule PhoenixKit.Integrations.TelegramReqOptionsTest do
     Req.Test.expect(__MODULE__, fn conn ->
       assert conn.request_path == "/bottest-token/getUpdates"
       {:ok, body, conn} = Plug.Conn.read_body(conn)
-      assert Jason.decode!(body) == expected
+      assert JSON.decode!(body) == expected
       Req.Test.json(conn, %{"ok" => true, "result" => []})
     end)
   end

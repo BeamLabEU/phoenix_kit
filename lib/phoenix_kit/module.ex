@@ -102,6 +102,8 @@ defmodule PhoenixKit.Module do
     this module contributes (default: `[]`)
   - `before_user_delete/1` - Hook called before a user row is deleted. No default:
     it is called only on a module that defines it.
+  - `sign_in_credentials/2` - Count and end the ways into an account that this module
+    holds. No default: required of a module that holds any.
   - `handoff_snapshot/1`, `handoff_apply/2` - Carry the module's per-session state when
     a visitor moves from one of the site's domains to another
     (`PhoenixKit.Handoff`). No default: called only on a module that defines them.
@@ -206,6 +208,64 @@ defmodule PhoenixKit.Module do
   hook is logged and never aborts the deletion.
   """
   @callback before_user_delete(user_uuid :: String.t()) :: any()
+
+  @doc """
+  The ways into an account that this module holds: whatever of its own lets
+  somebody sign in as the user with no password of theirs (an identity bound by
+  `sign_in_methods/0`, a device token, a card). A module that holds any
+  implements this; without it core cannot know about them, and the
+  `exclusive` mark of the account's email proof (`PhoenixKit.Users.EmailProof`,
+  `guides/email-proof.md`) would be false.
+
+    * `:count` - how many there are for the account. Change nothing.
+    * `:end` - end all of them, and answer how many were ended.
+
+  Both answer a non-negative integer, `0` for an account the module knows
+  nothing about.
+
+  ## When it is called
+
+    * `:end`, then `:count`, when core ends every way into an account
+      (`PhoenixKit.Users.Auth.confirm_user_from_external_proof/2`: an
+      unconfirmed account, or `reset_credentials: true`);
+    * `:count` when the person resets their password through the mailed link;
+    * `:count` once more after the commit, to see that nothing was added in
+      between (not when the caller holds a transaction of its own);
+    * `:count` when core is asked what a reset would leave behind
+      (`PhoenixKit.Users.Auth.reset_credentials_blockers/1`, and first of all
+      with `only_if_exclusive: true`), before anything is ended.
+
+  Not for an account the OAuth callback has just created. Otherwise for **every
+  registered** module, enabled or not: what a disabled module holds signs in
+  again once it is enabled. It must therefore work while the module is off, and
+  answer `0` when the module was never set up (no tables yet). It runs before the
+  transaction of the reset, so `:end` may run although that transaction later
+  fails.
+
+  ## Where it runs
+
+  In a task of its own, with a database connection of its own and a deadline of
+  2000 ms per call, while the request that signs the person in waits. The
+  `:count` calls of several modules run at the same time, the `:end` calls one
+  after another. It does not
+  see what a caller's open transaction has not committed, and it does not inherit
+  the request's process dictionary or `Logger` metadata. Keep it to quick
+  database work, with no network calls, and on no row the caller may hold locked.
+
+  Inside a caller's transaction (the OAuth confirmation of an existing
+  unconfirmed account is one) the hook therefore needs a second connection from
+  the pool. Under the Ecto SQL sandbox there is none to take: a hook that queries
+  there waits for the test's connection, misses the deadline and leaves the
+  account without the mark. Test the callback by calling it, and core's use of it
+  outside a transaction.
+
+  A raise, exit, throw, missed deadline or any other answer is logged and counts
+  as "a way in may remain": the sign-in goes on, and the proof is recorded without
+  the mark. Asked ahead of a reset, a failed `:count` is the blocker
+  `:module_sign_in_unknown`.
+  """
+  @callback sign_in_credentials(user_uuid :: String.t(), action :: :count | :end) ::
+              non_neg_integer()
 
   @doc """
   Actions offered in the person drawer a mention chip opens
@@ -1244,7 +1304,8 @@ defmodule PhoenixKit.Module do
   defines `sign_in_methods/0` without `@impl`.
 
   Modules with no sign-in method skip this callback; there is no default, so that the
-  registry asks only the modules that define it.
+  registry asks only the modules that define it. A method that keeps something of its own
+  that signs a person in also implements `c:sign_in_credentials/2`.
   """
   @callback sign_in_methods() :: [map() | keyword()]
 
@@ -1264,6 +1325,7 @@ defmodule PhoenixKit.Module do
     notification_types: 0,
     notification_channels: 0,
     before_user_delete: 1,
+    sign_in_credentials: 2,
     person_actions: 2,
     handoff_snapshot: 1,
     handoff_apply: 2,

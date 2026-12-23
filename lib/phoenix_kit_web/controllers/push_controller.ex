@@ -34,7 +34,7 @@ defmodule PhoenixKitWeb.PushController do
 
   def service_worker(conn, _params) do
     config =
-      Jason.encode!(%{
+      JSON.encode!(%{
         key: if(Push.enabled?(), do: WebPush.public_key_b64()),
         resubscribe: Routes.path("/push/resubscribe", locale: :none)
       })
@@ -75,7 +75,7 @@ defmodule PhoenixKitWeb.PushController do
     conn
     |> put_resp_content_type("application/manifest+json")
     |> put_resp_header("cache-control", "no-cache")
-    |> send_resp(200, Jason.encode!(manifest))
+    |> send_resp(200, JSON.encode!(manifest))
   end
 
   def install(conn, _params) do

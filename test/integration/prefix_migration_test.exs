@@ -199,6 +199,16 @@ defmodule PhoenixKit.Integration.PrefixMigrationTest do
 
     assert users_default =~ "#{@schema}.uuid_generate_v7()"
 
+    # V242's column lands in the prefixed users table.
+    assert %{rows: [["jsonb"]]} =
+             Repo.query!(
+               """
+               SELECT data_type FROM information_schema.columns
+               WHERE table_schema = $1 AND table_name = 'phoenix_kit_users' AND column_name = 'email_proof'
+               """,
+               [@schema]
+             )
+
     # Upgrade-path pin: chains starting >= V40 skip the function-creation
     # sites, so Postgres.up/1 must re-ensure the function at the prefix
     # before running newer versions. Simulate: roll the marker back one

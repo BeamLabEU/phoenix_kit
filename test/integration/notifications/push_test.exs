@@ -83,7 +83,7 @@ defmodule PhoenixKit.Integration.Notifications.PushTest do
     <<ciphertext::binary-size(size), tag::binary-16>> = rest
 
     plain = :crypto.crypto_one_time_aead(:aes_128_gcm, cek, nonce, ciphertext, "", tag, false)
-    plain |> binary_part(0, byte_size(plain) - 1) |> Jason.decode!()
+    plain |> binary_part(0, byte_size(plain) - 1) |> JSON.decode!()
   end
 
   defp subscribe!(user, b, opts \\ []) do
@@ -315,7 +315,7 @@ defmodule PhoenixKit.Integration.Notifications.PushTest do
         )
 
       {:ok, payload} = Push.take_pending(a.uuid)
-      assert byte_size(Jason.encode!(payload)) <= 3_993
+      assert byte_size(JSON.encode!(payload)) <= 3_993
     end
 
     test "deleting an account takes the devices only it used" do

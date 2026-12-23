@@ -18,6 +18,7 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
   alias PhoenixKit.Test.IamCanned
   alias PhoenixKit.Users.Permissions
   alias PhoenixKit.Utils.Routes
+  alias PhoenixKitWeb.Live.Integrations.SESSetupScriptState
 
   @new_path Routes.path("/admin/settings/integrations/new")
   @panel "#integration-setup-instructions"
@@ -788,6 +789,47 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
       assert IamCanned.params(get_user)["UserName"] == "my-own-user"
     end
 
+    # The derivation is deterministic, so the offered default name of a second
+    # connection would derive the first one's user and replace its policy.
+    test "a second connection with the same name is refused before AWS is asked", %{conn: conn} do
+      install()
+      view = open_new(conn)
+      choose_region(view, @region)
+      submit(view)
+      settle(view)
+      assert [_one] = ses_connections()
+
+      view = open_new(conn)
+      choose_region(view, @region)
+      submit(view)
+
+      assert text_of(view, "#aws-ses-provision-error") =~ "must not share one user"
+      refute provision(view).running?
+      assert [_one] = ses_connections()
+      assert Enum.count(actions(requests()), &(&1 == "CreateAccessKey")) == 1
+    end
+
+    test "a typed user name that another connection's name derives is refused too", %{conn: conn} do
+      install()
+      view = open_new(conn)
+      choose_region(view, @region)
+      submit(view, %{"connection_name" => "Shop EU"})
+      settle(view)
+      assert [_one] = ses_connections()
+
+      view = open_new(conn)
+      choose_region(view, @region)
+
+      submit(view, %{
+        "connection_name" => "Other",
+        "user_name" => SESSetupScriptState.default_user_name("Shop EU")
+      })
+
+      assert text_of(view, "#aws-ses-provision-error") =~ "must not share one user"
+      refute provision(view).running?
+      assert [_one] = ses_connections()
+    end
+
     test "an Access Key ID that is not shaped like one is refused before AWS is asked", %{
       conn: conn
     } do
@@ -981,6 +1023,17 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
       assert Process.alive?(view.pid)
       assert requests() == []
     end
+
+    test "a forged disconnect on a non-OAuth page wipes nothing", %{conn: conn} do
+      install()
+      {uuid, view} = open_saved(conn)
+      before = connection(uuid)
+
+      render_hook(view, "disconnect_account", %{})
+
+      assert connection(uuid) == before
+      refute render(view) =~ "Account disconnected"
+    end
   end
 
   describe "while a run goes" do
@@ -1036,6 +1089,76 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSesProvisionTest do
       refute has_element?(view, "#{@form} fieldset[disabled]")
       refute has_element?(view, "#aws-ses-provision-keep-open")
       refute has_element?(view, "#aws-ses-provision-closed-note")
+    end
+
+    test "the SES panel's events do nothing mid-run, and the run saves what it started with",
+         %{conn: conn} do
+      test_pid = self()
+      {:ok, once} = Agent.start_link(fn -> true end)
+
+      AwsHttpRecorder.install(fn request ->
+        if IamCanned.action(request) == "GetCallerIdentity" and
+             Agent.get_and_update(once, &{&1, false}) do
+          send(test_pid, {:blocked, self()})
+          receive do: (:go -> :ok)
+        end
+
+        IamCanned.answer(request)
+      end)
+
+      view = open_new(conn)
+      choose_region(view, @region)
+      submit(view)
+      assert_receive {:blocked, task}, 5_000
+
+      # The run fixed its region and user name at start: changes mid-run are refused.
+      choose_region(view, "eu-west-1")
+      assert assigns(view).aws_region == @region
+
+      render_hook(view, "ses_user_name_changed", %{"user_name" => "typed-name"})
+      assert assigns(view).ses_user_name == nil
+
+      render_hook(view, "ses_connection_name_blurred", %{"value" => "Renamed"})
+      assert assigns(view).ses_connection_name == nil
+
+      send(task, :go)
+      settle(view)
+
+      assert [connection] = ses_connections()
+      assert connection.data["aws_region"] == @region
+    end
+
+    test "finishing after the operator went back to the picker moves no page", %{conn: conn} do
+      test_pid = self()
+      {:ok, once} = Agent.start_link(fn -> true end)
+
+      AwsHttpRecorder.install(fn request ->
+        if IamCanned.action(request) == "GetCallerIdentity" and
+             Agent.get_and_update(once, &{&1, false}) do
+          send(test_pid, {:blocked, self()})
+          receive do: (:go -> :ok)
+        end
+
+        IamCanned.answer(request)
+      end)
+
+      view = open_new(conn)
+      choose_region(view, @region)
+      submit(view)
+      assert_receive {:blocked, task}, 5_000
+
+      render_hook(view, "back_to_providers", %{})
+      assert assigns(view).selected_provider == nil
+
+      send(task, :go)
+      settle(view)
+
+      # The connection is still created — the run started on this form — but the
+      # answer must not rip the operator out of the picker they went back to.
+      assert [_one] = ses_connections()
+      assert assigns(view).name == nil
+      assert assigns(view)[:uuid] == nil
+      assert assigns(view).selected_provider == nil
     end
   end
 

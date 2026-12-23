@@ -73,6 +73,7 @@ defmodule PhoenixKit.ConsoleAgent.Items do
   alias PhoenixKit.ConsoleAgent
   alias PhoenixKit.ConsoleAgent.{CoreItems, Crypto, Link}
   alias PhoenixKit.ModuleRegistry
+  alias PhoenixKit.Utils.Json
 
   require Logger
 
@@ -668,7 +669,7 @@ defmodule PhoenixKit.ConsoleAgent.Items do
   end
 
   defp check_size(data) do
-    case Jason.encode(data) do
+    case Json.encode(data) do
       {:ok, json} when byte_size(json) <= @max_answer_bytes -> {:ok, data}
       {:ok, _} -> {:error, :too_large}
       _ -> {:error, :invalid}

@@ -294,6 +294,6 @@ defmodule PhoenixKit.Settings.History do
   # A setting's value as history sees it: the JSON encoded when the setting
   # is a JSON one (an empty document is a value too — "{}" — not "nothing"),
   # else the string. `nil` when there is neither.
-  defp value_of(%Setting{value_json: json}) when not is_nil(json), do: Jason.encode!(json)
+  defp value_of(%Setting{value_json: json}) when not is_nil(json), do: JSON.encode!(json)
   defp value_of(%Setting{value: value}), do: value
 end

@@ -276,7 +276,7 @@ defmodule PhoenixKit.Modules.Storage.HeifHdr do
     ]
 
     case run("ffprobe", args) do
-      {output, 0} -> output |> Jason.decode() |> find_input(item)
+      {output, 0} -> output |> JSON.decode() |> find_input(item)
       {output, status} -> {:error, {:ffprobe_failed, status, String.slice(output, -300, 300)}}
     end
   end

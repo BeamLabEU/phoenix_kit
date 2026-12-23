@@ -312,6 +312,24 @@ defmodule PhoenixKitWeb.Components.FolderExplorer do
             class="absolute inset-y-0 right-0 z-10 w-1.5 cursor-col-resize touch-none select-none hover:bg-primary/30 active:bg-primary/50 transition-colors"
           >
           </div>
+          <%!-- The save a drag's release and a double click make. A button of
+               its own, never a phx-click on the grip (a real click on the grip
+               must not save). LiveView's own delegated listener pushes the
+               event, so the width persists on a default host too: the
+               `data-save` path needs the host to expose `window.liveSocket`,
+               which the default app.js does not, and there the drag used to
+               resize for the session but never persist. `data-save` stays on
+               the grip for a stale bundle/DOM pair. --%>
+          <button
+            :if={@resizable}
+            type="button"
+            data-pk-pane-save
+            phx-click="set_sidebar_width"
+            phx-target={@myself}
+            class="hidden"
+            aria-hidden="true"
+            tabindex="-1"
+          ></button>
           <div class="flex items-center justify-between mb-3">
             <h3 class="font-semibold text-sm text-base-content/70 uppercase tracking-wider">
               {gettext("Folders")}

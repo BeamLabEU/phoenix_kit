@@ -52,7 +52,7 @@ defmodule PhoenixKitWeb.ResumableUploadTest do
     ResumableUpload.call(conn, [])
   end
 
-  defp body(conn), do: Jason.decode!(conn.resp_body)
+  defp body(conn), do: JSON.decode!(conn.resp_body)
   defp offset_header(conn), do: conn |> get_resp_header("upload-offset") |> List.first()
 
   @id String.duplicate("a", 40)

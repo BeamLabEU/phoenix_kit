@@ -538,6 +538,17 @@ defmodule PhoenixKit.Integrations.ValidatorsTest do
       assert Validators.bedrock_host("eu-central-1") =~ ".amazonaws.com"
       refute Validators.bedrock_host("eu-central-1") =~ ".cn"
     end
+
+    test "the sovereign cloud and the isolated partitions get their own suffixes" do
+      assert Validators.bedrock_host("eusc-de-east-1") ==
+               "https://bedrock.eusc-de-east-1.amazonaws.eu"
+
+      assert Validators.bedrock_host("us-iso-east-1") ==
+               "https://bedrock.us-iso-east-1.c2s.ic.gov"
+
+      assert Validators.bedrock_host("eu-isoe-west-1") ==
+               "https://bedrock.eu-isoe-west-1.cloud.adc-e.uk"
+    end
   end
 
   describe "object_storage/1 refuses to guess" do

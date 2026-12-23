@@ -42,7 +42,10 @@ The LiveView defines no `handle_event` for any of it.
   limited here (the passkey still has to verify; the limit is a brake on load).
 - **A signed-in visitor gets nothing.** With an authenticated scope on the socket (or
   in `scope:`), an impersonating admin included, every field is empty and `any?/1` is
-  false. Signing in again would renew the session and forget the browser's other
+  false. A page outside the kit's live sessions has no scope assign on its socket:
+  pass your scope as `scope:` next to `socket:` and the guard and the modules'
+  `:visible` checks read it all the same (the socket's own assign wins when both
+  are present). Signing in again would renew the session and forget the browser's other
   accounts. The log-in and registration pages redirect a signed-in visitor before
   they ask; your page does not, so render the block only when `any?/1` is true, or
   leave it to the component, which renders nothing.
@@ -55,7 +58,10 @@ The LiveView defines no `handle_event` for any of it.
     (`site_url`): on any other host the button could only fail. The page's host is the
     one the LiveView connected on, so behind a proxy that rewrites `Host`, or when
     `site_url` is unset or differs from the public host, passkey is not offered: set
-    `site_url` to the address visitors use.
+    `site_url` to the address visitors use. A socket that knows no host at all (a
+    `live_render` outside a router) is offered the button; the ceremony itself is
+    pinned to `site_url` server-side, so there it can only fail, never sign in on the
+    wrong host.
   - The page has no "Keep me logged in" box, so the site's default applies; a
     `remember_me` the browser sends is ignored.
   - A refusal is shown under the button: a component cannot put a flash on its page.

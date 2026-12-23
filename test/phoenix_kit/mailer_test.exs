@@ -12,7 +12,7 @@ defmodule PhoenixKit.MailerTest.FakeBrevoApiClient do
 
     Process.get(
       :fake_brevo_response,
-      {:ok, 201, [], Jason.encode!(%{"messageId" => "test-message-id"})}
+      {:ok, 201, [], JSON.encode!(%{"messageId" => "test-message-id"})}
     )
   end
 end
@@ -404,7 +404,7 @@ defmodule PhoenixKit.MailerTest do
       long_local = String.duplicate("private-recipient", 40)
       address = long_local <> "@example.com"
       error = %{"message" => "invalid recipient #{address}", "cc" => ["other.person@example.org"]}
-      Process.put(:fake_brevo_response, {:ok, 400, [], Jason.encode!(error)})
+      Process.put(:fake_brevo_response, {:ok, 400, [], JSON.encode!(error)})
 
       email =
         new()

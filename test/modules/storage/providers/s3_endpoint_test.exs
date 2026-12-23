@@ -87,5 +87,12 @@ defmodule PhoenixKit.Modules.Storage.Providers.S3EndpointTest do
 
     assert S3.public_url(bucket(%{region: "eu-west-1"}), "k") ==
              "https://photos.s3.eu-west-1.amazonaws.com/k"
+
+    # A region of another partition answers on that partition's DNS suffix.
+    assert S3.public_url(bucket(%{region: "eusc-de-east-1"}), "k") ==
+             "https://photos.s3.eusc-de-east-1.amazonaws.eu/k"
+
+    assert S3.public_url(bucket(%{region: "cn-north-1"}), "k") ==
+             "https://photos.s3.cn-north-1.amazonaws.com.cn/k"
   end
 end

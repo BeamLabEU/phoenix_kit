@@ -85,7 +85,9 @@ defmodule PhoenixKit.Notifications.ChannelGuardsTest do
 
       log = capture_log(fn -> for _ <- 1..5, do: Channels.shown() end)
 
-      assert length(Regex.scan(~r/notification_channels\/0 failed: no channels today/, log)) == 1
+      # Once a minute, and by class only: the message can carry data.
+      assert length(Regex.scan(~r/notification_channels\/0 failed: RuntimeError/, log)) == 1
+      refute log =~ "no channels today"
     end
   end
 

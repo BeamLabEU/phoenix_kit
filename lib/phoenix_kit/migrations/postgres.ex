@@ -7,13 +7,19 @@ defmodule PhoenixKit.Migrations.Postgres do
 
   ## Migration Versions
 
-  ### V242 - The sitemap's master copy in the database ⚡ LATEST
+  ### V243 - The sitemap's master copy in the database ⚡ LATEST
 
   Four tables for `PhoenixKit.Modules.Sitemap.Store`: `phoenix_kit_sitemap_generations` (one row
   per build), `phoenix_kit_sitemap_blobs` (the gzipped bytes of each distinct file),
   `phoenix_kit_sitemap_files` (the files of a generation, per host) and
   `phoenix_kit_sitemap_published` (the published generation per host). Additive, no backfill: the
   first build after the upgrade writes the first generation.
+
+  ### V242 - How an email address was proven
+
+  `phoenix_kit_users.email_proof` (jsonb, nullable): the address, method and time of the latest
+  proof by the account's holder (`PhoenixKit.Users.Auth.email_proof/1`). Additive, no backfill:
+  `confirmed_at` does not say who confirmed an account.
 
   ### V241 - Links between accounts that grant no access
 
@@ -1157,7 +1163,7 @@ defmodule PhoenixKit.Migrations.Postgres do
   alias PhoenixKit.Migrations.Repair.Environment
 
   @initial_version 135
-  @current_version 242
+  @current_version 243
 
   # Core 3.0 no longer creates or changes any module's table (plan
   # `dev_docs/plans/2026-10-25-module-table-ownership.md`, step 8): V135..V225

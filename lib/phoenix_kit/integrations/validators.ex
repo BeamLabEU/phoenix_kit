@@ -29,6 +29,7 @@ defmodule PhoenixKit.Integrations.Validators do
   require Logger
 
   alias PhoenixKit.AWS.CredentialsVerifier
+  alias PhoenixKit.AWS.Region
   alias PhoenixKit.AWS.Request
   alias PhoenixKit.Integrations.Probe
   alias PhoenixKit.Integrations.Telegram
@@ -230,10 +231,10 @@ defmodule PhoenixKit.Integrations.Validators do
   end
 
   @doc false
-  # The China partition answers on .amazonaws.com.cn — the global host does not
-  # resolve there at all, which would surface as "could not reach Bedrock".
-  def bedrock_host("cn-" <> _ = region), do: "https://bedrock.#{region}.amazonaws.com.cn"
-  def bedrock_host(region), do: "https://bedrock.#{region}.amazonaws.com"
+  # The host answers on its partition's DNS suffix (`PhoenixKit.AWS.Region.dns_suffix/1`):
+  # the commercial one does not resolve in China, the sovereign cloud or the
+  # isolated partitions, which would surface as "could not reach Bedrock".
+  def bedrock_host(region), do: "https://bedrock.#{region}.#{Region.dns_suffix(region)}"
 
   @doc false
   # Pure, public for tests. Sidesteps plural forms; the count is the region's
@@ -718,7 +719,8 @@ defmodule PhoenixKit.Integrations.Validators do
     # the storage endpoint". `PhoenixKit.AWS.Request` handles the same trap for
     # SES, which `aws_ses/1` goes through.
     # ExAws's resolver DOES get the China partition right, though (`.cn`
-    # suffix) — `object_storage_default_host/1` below keeps that one case.
+    # suffix) — `object_storage_default_host/1` below keeps the partition
+    # suffixes ExAws lacks.
     #
     # A custom endpoint goes through `Storage.Endpoint.parse/1`, the parser a
     # bucket's endpoint goes through, so the host validated here is the host a
@@ -737,11 +739,10 @@ defmodule PhoenixKit.Integrations.Validators do
     end
   end
 
-  # The China partition answers on .amazonaws.com.cn — the global host does
+  # The host answers on its partition's DNS suffix — the commercial one does
   # not resolve there at all. Same split `bedrock_host/1` above uses for the
   # same reason.
-  defp object_storage_default_host("cn-" <> _ = region), do: "s3.#{region}.amazonaws.com.cn"
-  defp object_storage_default_host(region), do: "s3.#{region}.amazonaws.com"
+  defp object_storage_default_host(region), do: "s3.#{region}.#{Region.dns_suffix(region)}"
 
   defp object_storage_region(data) do
     if blank?(data["region"]), do: "us-east-1", else: String.trim(data["region"])
@@ -1320,7 +1321,7 @@ defmodule PhoenixKit.Integrations.Validators do
   # API key — so it must never become a logged `{:error, reason}`. A body that
   # is not JSON stays a binary, which the interpreters read as "not an answer".
   defp decode_json(body) when is_binary(body) do
-    case Jason.decode(body) do
+    case JSON.decode(body) do
       {:ok, decoded} -> decoded
       {:error, _reason} -> body
     end

@@ -20,6 +20,7 @@ defmodule PhoenixKitWeb.CSPInlineTagsTest do
   @tags_as_data [
     "lib/phoenix_kit/utils/html_sanitizer.ex",
     "lib/phoenix_kit/install/js_integration.ex",
+    "lib/phoenix_kit/install/viewer_libraries.ex",
     "lib/mix/tasks/compile.phoenix_kit_js_sources.ex",
     "lib/phoenix_kit/conformance/component_assigns.ex"
   ]

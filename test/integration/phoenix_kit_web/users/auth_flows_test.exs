@@ -1125,6 +1125,90 @@ defmodule PhoenixKitWeb.Users.AuthFlowsTest do
       assert user.confirmed_at
     end
 
+    test "magic-link registration mounts for an IPv6 peer", %{conn: conn} do
+      email = unique_email()
+      {:ok, _email, token} = MagicLinkRegistration.send_registration_link(email)
+
+      # 2001:db8::1 — an 8-tuple, which a hand-rolled `to_string/1` cannot print.
+      ipv6 = {8193, 3512, 0, 0, 0, 0, 0, 1}
+
+      {:ok, view, _html} =
+        conn
+        |> with_peer(ipv6)
+        |> live(Routes.path("/users/register/complete/#{token}"))
+
+      assert :sys.get_state(view.pid).socket.assigns.ip_address == "2001:db8::1"
+    end
+
+    test "magic-link registration carries return_to from the request to the completion form",
+         %{conn: conn} do
+      email = unique_email()
+
+      {:ok, view, _html} =
+        conn
+        |> with_peer(unique_ip())
+        |> live(Routes.path("/users/register/magic-link") <> "?return_to=/checkout")
+
+      render_submit(view, "send_magic_link", %{"email" => email})
+      render_async(view)
+
+      # The emailed link carries the destination...
+      assert_email_sent(fn sent ->
+        assert sent.text_body =~ "return_to=%2Fcheckout"
+        assert sent.html_body =~ "return_to=%2Fcheckout"
+      end)
+
+      # ...the verify redirect keeps it...
+      {:ok, _email, token} = MagicLinkRegistration.send_registration_link(email)
+
+      conn =
+        get(
+          conn,
+          Routes.path("/users/register/verify/#{token}") <> "?return_to=/checkout"
+        )
+
+      assert redirected_to(conn) ==
+               Routes.path("/users/register/complete/#{token}") <> "?return_to=%2Fcheckout"
+
+      # ...and the completion form posts it back as a hidden field.
+      {:ok, view, _html} =
+        conn
+        |> with_peer(unique_ip())
+        |> live(Routes.path("/users/register/complete/#{token}") <> "?return_to=/checkout")
+
+      assert has_element?(view, ~s(input[name="user[return_to]"][value="/checkout"]))
+    end
+
+    test "magic-link registration verify ignores a non-local return_to", %{conn: conn} do
+      email = unique_email()
+      {:ok, _email, token} = MagicLinkRegistration.send_registration_link(email)
+
+      conn =
+        get(
+          conn,
+          Routes.path("/users/register/verify/#{token}") <>
+            "?return_to=" <> URI.encode_www_form("https://evil.example")
+        )
+
+      assert redirected_to(conn) == Routes.path("/users/register/complete/#{token}")
+    end
+
+    test "magic-link registration submit re-checks the switches", %{conn: conn} do
+      email = unique_email()
+
+      {:ok, view, _html} =
+        conn
+        |> with_peer(unique_ip())
+        |> live(Routes.path("/users/register/magic-link"))
+
+      Settings.update_setting("magic_link_registration_enabled", "false")
+
+      render_submit(view, "send_magic_link", %{"email" => email})
+
+      assert_redirect(view, Routes.path("/users/register"))
+      assert_no_email_sent()
+    end
+
     test "magic-link registration ignores client-supplied custom_fields" do
       email = unique_email()
       {:ok, _email, token} = MagicLinkRegistration.send_registration_link(email)

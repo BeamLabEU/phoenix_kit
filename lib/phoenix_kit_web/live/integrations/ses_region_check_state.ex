@@ -17,7 +17,9 @@ defmodule PhoenixKitWeb.Live.Integrations.SESRegionCheckState do
     * `:credentials_generation` - raised by `credentials_saved/1` on every
       successful save, so the key and secret fieldsets (kept as typed through
       every other re-render, see `SESRegionCheck.credential_attrs/5`) become new
-      elements and show the saved state.
+      elements and show the saved state. The generation a check ran with is kept
+      in `:region_probe_generation`: results of a key that has since been saved
+      are dropped, they describe a key the form no longer holds.
     * `:region_probe_ready_at` - monotonic milliseconds before which no new check
       starts (30 seconds after one finished: it makes 65 requests, one to STS and two
       to each of the 32 regions).
@@ -88,10 +90,19 @@ defmodule PhoenixKitWeb.Live.Integrations.SESRegionCheckState do
 
   def region_error(_socket, _params), do: nil
 
-  @doc "A save succeeded: the key and secret fieldsets are rendered anew."
+  @doc """
+  A save succeeded: the key and secret fieldsets are rendered anew, and the
+  region check's results and cooldown are dropped with them — they describe the
+  key that was just replaced. A check still running finishes into nothing: its
+  generation no longer matches (see `finished/2`).
+  """
   @spec credentials_saved(socket()) :: socket()
-  def credentials_saved(socket),
-    do: assign(socket, :credentials_generation, socket.assigns.credentials_generation + 1)
+  def credentials_saved(socket) do
+    socket
+    |> assign(:credentials_generation, socket.assigns.credentials_generation + 1)
+    |> assign(:region_probe, nil)
+    |> assign(:region_probe_ready_at, nil)
+  end
 
   @doc """
   The region select changed. Only `aws_region` is read from `params`: the event
@@ -159,12 +170,25 @@ defmodule PhoenixKitWeb.Live.Integrations.SESRegionCheckState do
     socket
     |> assign(:region_probing?, true)
     |> assign(:region_probe, nil)
+    |> assign(:region_probe_generation, socket.assigns.credentials_generation)
     |> start_async(:probe_regions, fn -> SESRegionProbe.run(keys) end)
   end
 
-  @doc "Takes the result of the `:probe_regions` async task."
+  @doc """
+  Takes the result of the `:probe_regions` async task. The result of a check
+  whose credentials have since been saved is dropped — it describes a key the
+  form no longer holds — and only clears the running flag.
+  """
   @spec finished(socket(), {:ok, term()} | {:exit, term()}) :: socket()
-  def finished(socket, {:ok, {:ok, results}}) when is_list(results) do
+  def finished(socket, result) do
+    if socket.assigns[:region_probe_generation] == socket.assigns.credentials_generation do
+      take_result(socket, result)
+    else
+      assign(socket, :region_probing?, false)
+    end
+  end
+
+  defp take_result(socket, {:ok, {:ok, results}}) when is_list(results) do
     results = SESRegionCheck.compact_results(results)
     {socket, auto_selected} = auto_select(socket, results)
 
@@ -175,8 +199,8 @@ defmodule PhoenixKitWeb.Live.Integrations.SESRegionCheckState do
   end
 
   # A key AWS refused, or STS not answering, cost one call: no cooldown.
-  def finished(socket, {:ok, {:error, reason}}), do: failed(socket, reason)
-  def finished(socket, _crashed), do: failed(socket, :failed)
+  defp take_result(socket, {:ok, {:error, reason}}), do: failed(socket, reason)
+  defp take_result(socket, _crashed), do: failed(socket, :failed)
 
   defp failed(socket, reason) do
     socket

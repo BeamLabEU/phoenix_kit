@@ -87,6 +87,22 @@ defmodule PhoenixKit.AWS.RequestTest do
       end
     end
 
+    test "a region of a partition ExAws lacks gets that partition's DNS suffix" do
+      for {region, suffix} <- [
+            {"eusc-de-east-1", "amazonaws.eu"},
+            {"us-iso-east-1", "c2s.ic.gov"},
+            {"us-isob-east-1", "sc2s.sgov.gov"},
+            {"us-isof-east-1", "csp.hci.ic.gov"},
+            {"eu-isoe-west-1", "cloud.adc-e.uk"}
+          ],
+          service <- [:ses, :sqs, :sns, :sts] do
+        config = Request.config(service, [{:region, region} | @credentials])
+
+        assert config.host == "#{@host_prefix[service]}.#{region}.#{suffix}"
+        assert config.region == region
+      end
+    end
+
     test "a region ExAws knows gets ExAws's own config" do
       opts = [{:region, "eu-central-1"} | @credentials]
 
@@ -335,7 +351,7 @@ defmodule PhoenixKit.AWS.RequestTest do
       expires = DateTime.utc_now() |> DateTime.add(3600) |> DateTime.to_iso8601()
 
       role =
-        Jason.encode!(%{
+        JSON.encode!(%{
           "AccessKeyId" => "ASIAROLEROLEROLEROLE",
           "SecretAccessKey" => "role-secret",
           "Token" => "role-session-token",

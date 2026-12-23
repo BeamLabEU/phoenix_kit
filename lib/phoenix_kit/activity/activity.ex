@@ -1045,7 +1045,7 @@ defmodule PhoenixKit.Activity do
   end
 
   # PostgreSQL's jsonb refuses U+0000 (valid UTF-8, so nothing upstream
-  # catches it, and Jason writes it as `\u0000`): one NUL anywhere in the
+  # catches it, and `JSON` writes it as `\u0000`): one NUL anywhere in the
   # metadata failed the insert and the entry was lost. Each one becomes U+FFFD.
   defp scrub_nul(%{metadata: %{} = metadata} = attrs) when not is_struct(metadata),
     do: %{attrs | metadata: without_nul(metadata)}

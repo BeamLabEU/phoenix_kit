@@ -54,6 +54,7 @@ defmodule PhoenixKitWeb.Live.Settings.ApiGuidePanel do
   alias PhoenixKit.API.Problem
   alias PhoenixKit.API.Registry
   alias PhoenixKit.Settings
+  alias PhoenixKit.Utils.Json
   alias PhoenixKit.Utils.Routes
   alias PhoenixKitWeb.Components.ProfileSettingsTabs
 
@@ -208,7 +209,7 @@ defmodule PhoenixKitWeb.Live.Settings.ApiGuidePanel do
   defp status_text(:not_tried), do: gettext("Not yet tried live")
   defp status_text(:not_promised), do: gettext("OAuth is not promised; use a key")
 
-  defp json(term), do: Jason.encode!(term, pretty: true)
+  defp json(term), do: Json.encode_pretty!(term)
 
   defp shell_quote(text), do: "'" <> String.replace(text, "'", "'\\''") <> "'"
 

@@ -7,9 +7,8 @@
 # that discards pre-floor history (README, Manifest + reference policy). This
 # tool preserves every historical object and revision verbatim and emits only
 # the delta overlay. It never rewrites the baseline or its reference dumps.
-# The two schema snapshots below supply every new shape: the four sitemap
-# tables (`phoenix_kit_sitemap_generations`, `_blobs`, `_files`, `_published`)
-# with their indexes, checks and foreign keys. No seed rows.
+# The two schema snapshots below supply the new shape: the column
+# `phoenix_kit_users.email_proof`. No seed rows.
 # Run restamp_chain_hash.exs after formatting the migration.
 
 System.put_env("PK_GEN_LIBRARY", "1")
@@ -119,20 +118,20 @@ try do
   path = "lib/phoenix_kit/migrations/expected_schema/v242.ex"
   File.write!(path, [Code.format_string!(source), "\n"])
 
-  # A standalone, normalized reference for the tables touched by V242.
+  # A standalone, normalized reference for the table touched by V242.
   # Created by pg_dump, not transcribed from the migration or edited by hand.
-  tables = ~w(phoenix_kit_sitemap_generations phoenix_kit_sitemap_blobs phoenix_kit_sitemap_files phoenix_kit_sitemap_published)
+  tables = ~w(phoenix_kit_users)
 
   args =
     ["--schema-only", "--no-owner", "--no-privileges", "--no-comments"] ++
       Enum.flat_map(tables, &["--table", "#{schema}.#{&1}"])
 
   {dump, 0} = System.cmd("pg_dump", args, stderr_to_stdout: true)
-  reference = "dev_docs/squash/reference/v242_sitemap_storage.sql"
+  reference = "dev_docs/squash/reference/v242_email_proof.sql"
 
   File.write!(
     reference,
-    "-- Generated V242 reference: the sitemap's master copy in the database.\n" <>
+    "-- Generated V242 reference: how an account's email address was proven.\n" <>
       DumpHelper.normalise(dump, schema)
   )
 

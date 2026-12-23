@@ -1339,7 +1339,7 @@
     <%!-- high-end viewing and belong to phoenix_kit_photos (pk:viewer-        --%>
     <%!-- neighbours). Nil for an edge of the list, a video, a pdf.            --%>
     <% neighbors_json =
-      Jason.encode!(%{
+      JSON.encode!(%{
         "prev" => has_prev && neighbor_warm_data(Enum.at(siblings, viewer_idx - 1)),
         "next" => has_next && neighbor_warm_data(Enum.at(siblings, viewer_idx + 1))
       }) %>

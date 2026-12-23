@@ -60,6 +60,60 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorIdEntryTest do
     def handle_info(_message, socket), do: {:noreply, socket}
   end
 
+  defmodule SelectTarget do
+    @moduledoc false
+    use Phoenix.LiveComponent
+
+    def update(assigns, socket) do
+      if assigns[:file_uuid] do
+        send(socket.assigns.test_pid, {:on_select, assigns[:action], assigns[:file_uuid]})
+      end
+
+      {:ok, assign(socket, assigns)}
+    end
+
+    def render(assigns) do
+      ~H"""
+      <div id="select-target"></div>
+      """
+    end
+  end
+
+  defmodule WrapperHost do
+    @moduledoc false
+    use Phoenix.LiveView
+
+    alias PhoenixKitWeb.Live.Components.UserMediaSelectorModal
+
+    def mount(_params, session, socket) do
+      {:ok, assign(socket, test_pid: session["test_pid"], scope: session["scope"])}
+    end
+
+    def render(assigns) do
+      ~H"""
+      <.live_component module={SelectTarget} id="target" test_pid={@test_pid} />
+      <.live_component
+        module={UserMediaSelectorModal}
+        id="picker"
+        show={true}
+        mode={:single}
+        selected_uuids={[]}
+        scope_folder_id={@scope}
+        file_type_filter={:image}
+        on_select={{SelectTarget, "target", :set_avatar}}
+        phoenix_kit_current_user={nil}
+      />
+      """
+    end
+
+    def handle_info({:media_selected, _uuids}, socket) do
+      send(socket.assigns.test_pid, :stray_default_delivery)
+      {:noreply, socket}
+    end
+
+    def handle_info(_message, socket), do: {:noreply, socket}
+  end
+
   @form "#picker-id-entry-form"
   @no_file "No file with that ID"
 
@@ -157,6 +211,20 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorIdEntryTest do
 
     assert_receive {:picked, [picked]}
     assert picked == inside.uuid
+  end
+
+  test "a picked id reaches the wrapper's on_select instead of the default message",
+       %{conn: conn, scope: scope} do
+    inside = file!(scope)
+
+    {:ok, view, _html} =
+      live_isolated(conn, WrapperHost, session: %{"test_pid" => self(), "scope" => scope.uuid})
+
+    view |> reveal() |> enter(inside.uuid)
+
+    assert_receive {:on_select, :set_avatar, picked}
+    assert picked == inside.uuid
+    refute_receive :stray_default_delivery, 100
   end
 
   test "a valid id in multiple mode joins the selection without confirming",
@@ -310,7 +378,7 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorIdEntryTest do
         |> LazyHTML.query(selector)
         |> LazyHTML.attribute(if(selector =~ "input", do: "phx-keydown", else: "phx-click"))
 
-      commands = Jason.decode!(js)
+      commands = JSON.decode!(js)
       assert ["push", %{"event" => "close_id_entry"}] = Enum.at(commands, 0)
       assert ["focus", %{"to" => ^trigger}] = Enum.at(commands, 1)
     end

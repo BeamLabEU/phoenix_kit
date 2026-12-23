@@ -46,6 +46,12 @@ defmodule PhoenixKit.Notifications.Channels do
     PhoenixKit.Notifications.Channels.Telegram
   ]
 
+  # Keys no channel may claim. "inapp" is the synthetic in-app inbox mode: its
+  # config lives at `notification_channel:inapp`, routing reads it as the inbox
+  # and the digest matches it first — a channel of that key would conflate with
+  # the inbox and read its config as its own.
+  @reserved_keys ["inapp"]
+
   @doc """
   All registered channel modules — core first, then valid module-contributed
   ones, with duplicate keys rejected (first claim wins). Modules count whether
@@ -71,11 +77,17 @@ defmodule PhoenixKit.Notifications.Channels do
           {acc, seen}
 
         key ->
-          if MapSet.member?(seen, key) do
-            warn_duplicate(mod, key)
-            {acc, seen}
-          else
-            {[mod | acc], MapSet.put(seen, key)}
+          cond do
+            key in @reserved_keys ->
+              warn_reserved(mod, key)
+              {acc, seen}
+
+            MapSet.member?(seen, key) ->
+              warn_duplicate(mod, key)
+              {acc, seen}
+
+            true ->
+              {[mod | acc], MapSet.put(seen, key)}
           end
       end
     end)
@@ -86,6 +98,13 @@ defmodule PhoenixKit.Notifications.Channels do
   defp warn_duplicate(mod, key) do
     warn_throttled({mod, :duplicate_key}, fn ->
       "[Notifications.Channels] duplicate channel key #{inspect(key)} from #{inspect(mod)} ignored"
+    end)
+  end
+
+  defp warn_reserved(mod, key) do
+    warn_throttled({mod, :reserved_key}, fn ->
+      "[Notifications.Channels] channel key #{inspect(key)} from #{inspect(mod)} is reserved " <>
+        "(the synthetic in-app inbox) and was ignored"
     end)
   end
 
@@ -135,6 +154,24 @@ defmodule PhoenixKit.Notifications.Channels do
   @spec configured?(module(), String.t() | nil, map()) :: boolean()
   def configured?(channel, user_uuid, config) do
     if call(channel, :configured?, [user_uuid, config], false), do: true, else: false
+  end
+
+  @doc false
+  # `configured?/3`, but a channel whose check fails answers `:failed` rather
+  # than false, so a page can tell "not set up" from "cannot say". The settings
+  # matrix uses it to keep the column of a channel whose config is stored but
+  # whose check fails — hiding it would leave the person no way to switch off
+  # the one channel that is failing.
+  @spec configured_state(module(), String.t() | nil, map()) :: boolean() | :failed
+  def configured_state(channel, user_uuid, config) do
+    if Code.ensure_loaded?(channel) and function_exported?(channel, :configured?, 2) do
+      case call(channel, :configured?, [user_uuid, config], :failed) do
+        :failed -> :failed
+        value -> if value, do: true, else: false
+      end
+    else
+      false
+    end
   end
 
   @doc """
@@ -249,11 +286,14 @@ defmodule PhoenixKit.Notifications.Channels do
     end
   rescue
     e ->
-      warn_failed(channel, fun, length(args), Exception.message(e))
+      # The class only, never the message: it can carry data (a token, an
+      # address), and the log is read by admins. The same rule as
+      # `DigestWorker.deliver_guarded/3` and `SignInMethod.module_enabled?/1`.
+      warn_failed(channel, fun, length(args), inspect(e.__struct__))
       default
   catch
-    kind, reason ->
-      warn_failed(channel, fun, length(args), "#{kind}: #{inspect(reason)}")
+    kind, _reason ->
+      warn_failed(channel, fun, length(args), to_string(kind))
       default
   end
 

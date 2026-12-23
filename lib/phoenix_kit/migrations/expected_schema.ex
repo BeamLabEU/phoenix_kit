@@ -202,12 +202,17 @@ defmodule PhoenixKit.Migrations.ExpectedSchema do
   # access to; the real-database integration suite re-ran clean against a DB
   # migrated through V196, which is the property s7/s8 exist to prove.
   #
-  # V242 (2026-12-22, the sitemap's master copy in the database) adds a generated overlay,
-  # `ExpectedSchema.V242` (dev_docs/squash/generate_v242_manifest.exs: the catalog diff
-  # V241 -> V242 in a scratch schema), merged after `V241`: the tables
+  # V243 (2026-12-22, the sitemap's master copy in the database) adds a generated overlay,
+  # `ExpectedSchema.V243` (dev_docs/squash/generate_v243_manifest.exs: the catalog diff
+  # V242 -> V243 in a scratch schema), merged after `V242`: the tables
   # `phoenix_kit_sitemap_generations`, `_blobs`, `_files` and `_published` with their indexes,
   # checks and foreign keys. No seed rows. Kept honest by
-  # `PhoenixKit.Migrations.Postgres.V242Test`. `chain_hash` restamped.
+  # `PhoenixKit.Migrations.Postgres.V243Test`. `chain_hash` restamped.
+  #
+  # V242 (2026-12-22, proof of an email address) adds a generated overlay, `ExpectedSchema.V242`
+  # (dev_docs/squash/generate_v242_manifest.exs: the catalog diff V241 -> V242 in a scratch
+  # schema), merged after `V241`: the column `phoenix_kit_users.email_proof`. No seed rows. Kept
+  # honest by `PhoenixKit.Migrations.Postgres.V242Test`. `chain_hash` restamped.
   #
   # V241 (2026-12-17, links between accounts) adds a generated overlay, `ExpectedSchema.V241`
   # (dev_docs/squash/generate_v241_manifest.exs: the catalog diff V240 -> V241 in a scratch
@@ -771,12 +776,13 @@ defmodule PhoenixKit.Migrations.ExpectedSchema do
   alias PhoenixKit.Migrations.ExpectedSchema.V240
   alias PhoenixKit.Migrations.ExpectedSchema.V241
   alias PhoenixKit.Migrations.ExpectedSchema.V242
+  alias PhoenixKit.Migrations.ExpectedSchema.V243
   alias PhoenixKit.Migrations.Postgres.Helpers
 
   @schema_token "__SCHEMA__"
   @name_marker_exempt "__PK_NAME_EXEMPT__"
   @name_marker_always "__PK_NAME_ALWAYS__"
-  @chain_hash "b6810097ea3c1d7ee751146fb15af13e1b732026371b7a9f6e684695dddeb4aa"
+  @chain_hash "58b87dbeb15b63666e68223c8d479d5f2c354ac87184960634ac2c923ad0d1cd"
 
   def objects(prefix) do
     prefix = normalize_prefix!(prefix)
@@ -799,6 +805,7 @@ defmodule PhoenixKit.Migrations.ExpectedSchema do
     |> V240.merge()
     |> V241.merge()
     |> V242.merge()
+    |> V243.merge()
     |> Enum.reject(&module_owned_object?/1)
     |> Enum.map(&materialize_object(&1, prefix))
   end
@@ -871,6 +878,7 @@ defmodule PhoenixKit.Migrations.ExpectedSchema do
       |> V240.merge()
       |> V241.merge()
       |> V242.merge()
+      |> V243.merge()
 
     for %{class: :table, check: {:catalog, %{name: name}}} <- objects,
         into: MapSet.new(),

@@ -25,6 +25,7 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.ProfilesComponent do
   """
   use PhoenixKitWeb, :live_component
 
+  alias Phoenix.LiveView.JS
   alias PhoenixKit.Modules.Storage
 
   alias PhoenixKit.Modules.Storage.{
@@ -737,6 +738,7 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.ProfilesComponent do
             <details
               id={"#{@id}-layout-#{@profile.uuid}"}
               class="basis-full rounded-box bg-base-200 px-3 py-2 text-sm space-y-2"
+              phx-mounted={JS.ignore_attributes(["open"])}
             >
               <summary class="cursor-pointer font-medium">
                 {gettext("Folder layout for new files")}

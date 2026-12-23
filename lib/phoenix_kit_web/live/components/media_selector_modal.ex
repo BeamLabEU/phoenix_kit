@@ -715,13 +715,27 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
   defp confirm_selection(socket) do
     selected_uuids = socket.assigns.selected_uuids
 
-    case socket.assigns[:notify] do
-      {module, id} ->
-        send_update(module, id: id, media_selected: selected_uuids)
+    # `on_select` first, as the wrapper's own event override delivers: the
+    # pick-by-ID and double-click paths come through this private function, not
+    # through the wrapper's "confirm_selection" event clause, so without this
+    # branch they fell to the default message and the host's on_select never
+    # fired (the pick was silently lost).
+    case socket.assigns[:on_select] do
+      {module, id, action} ->
+        case List.first(selected_uuids) do
+          nil -> :ok
+          file_uuid -> send_update(module, %{id: id, action: action, file_uuid: file_uuid})
+        end
 
       _ ->
-        # Default: send to parent LiveView process
-        send(self(), {:media_selected, selected_uuids})
+        case socket.assigns[:notify] do
+          {module, id} ->
+            send_update(module, id: id, media_selected: selected_uuids)
+
+          _ ->
+            # Default: send to parent LiveView process
+            send(self(), {:media_selected, selected_uuids})
+        end
     end
 
     assign(socket, :show, false)

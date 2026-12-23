@@ -132,14 +132,17 @@ defmodule PhoenixKit.Notifications.DigestWorkerTest do
       %{envelope: DigestWorker.digest_envelope(user("en"), "comments", 2, "hourly")}
     end
 
-    test "a channel that raises in deliver/2 is logged and answers {:failed, _}", %{envelope: e} do
+    test "a channel that raises in deliver/2 is logged by class only and answers {:failed, _}",
+         %{envelope: e} do
       log =
         capture_log(fn ->
-          assert {:failed, "deliver failed"} =
+          assert {:failed, "RuntimeError"} =
                    DigestWorker.deliver_guarded(DeliverRaisingChannel, e, %{})
         end)
 
       assert log =~ "DeliverRaisingChannel failed to deliver a digest"
+      # The exception's message can carry data (a token, an address): it stays out.
+      refute log =~ "deliver failed"
     end
 
     test "the healthy channel after a failing one is still delivered", %{envelope: e} do

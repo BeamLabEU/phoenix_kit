@@ -77,7 +77,10 @@ defmodule PhoenixKitWeb.Components.Core.PreviewCard do
       host-served page preview, say). See `image_url/2`.
     * `:fields` — list of `{label, value}` for the already-filtered,
       non-empty fields.
-    * `:files` — ordered list of `%{uuid, name, size, pdf?}`.
+    * `:files` — ordered list of `%{uuid, name, size, pdf?}`. An entry may
+      carry a pre-minted `:url` (see `file_url/1`): required for a file of a
+      private library, whose route refuses the permanent token the fallback
+      mints, and how a versioned URL reaches the card.
     * `:on_close` — event pushed to `@target` on close (default
       `"preview_card_close"`).
     * `:max_width` — modal width class, forwarded to `<.modal>` (default
@@ -180,7 +183,7 @@ defmodule PhoenixKitWeb.Components.Core.PreviewCard do
                  its inside too, so a PDF carries the tile twice. --%>
             <object
               :if={file.pdf?}
-              data={URLSigner.signed_url(file.uuid, "original")}
+              data={file_url(file)}
               type="application/pdf"
               title={file.name}
               class="w-full h-[50vh] hidden sm:block"
@@ -307,7 +310,7 @@ defmodule PhoenixKitWeb.Components.Core.PreviewCard do
               {format_size(file.size)}
             </span>
             <a
-              href={URLSigner.signed_url(file.uuid, "original")}
+              href={file_url(file)}
               target="_blank"
               rel="noopener"
               class="btn btn-ghost btn-xs"
@@ -332,6 +335,25 @@ defmodule PhoenixKitWeb.Components.Core.PreviewCard do
   def image_url(%{src: src}, _variant) when is_binary(src), do: src
   def image_url(%{uuid: uuid}, variant), do: URLSigner.signed_url(uuid, variant)
 
+  @doc """
+  The URL a `:files` entry renders from and opens: its pre-minted `:url` when
+  it carries one, else the permanent signed URL of its `"original"` — the same
+  contract `:images` entries have with `:src`.
+
+  The fallback fits only a file a permanent token serves. A file of a
+  **private library** (a user library, a hidden system one) refuses the
+  permanent token at the file route, so without a pre-minted URL the card's
+  media area and every Open link answer 401 there. A caller showing such files
+  passes the URL minted for the viewer: `Storage.authorized_url(scope, file,
+  "original")` checks the access first and answers a time-window token, and
+  `URLSigner.signed_url(uuid, variant, version: instance)` keeps an edited file
+  from being served stale out of a browser cache (unversioned URLs are cached
+  for a day).
+  """
+  @spec file_url(map()) :: String.t()
+  def file_url(%{url: url}) when is_binary(url), do: url
+  def file_url(%{uuid: uuid}), do: URLSigner.signed_url(uuid, "original")
+
   # A non-viewable file as a slide: icon, name, size, and an Open action.
   attr(:file, :map, required: true)
 
@@ -341,7 +363,7 @@ defmodule PhoenixKitWeb.Components.Core.PreviewCard do
     <p class="text-sm font-medium text-center px-6 break-words max-w-full">{@file.name}</p>
     <p class="text-xs text-base-content/50 tabular-nums">{format_size(@file.size)}</p>
     <a
-      href={URLSigner.signed_url(@file.uuid, "original")}
+      href={file_url(@file)}
       target="_blank"
       rel="noopener"
       class="btn btn-sm btn-outline"

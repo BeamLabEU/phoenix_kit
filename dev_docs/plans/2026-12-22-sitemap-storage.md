@@ -1,6 +1,6 @@
 # Sitemap storage: a durable master copy, served from local disk
 
-Status: built on 2026-12-22 (core migration V242, branch `sitemap-db`), not
+Status: built on 2026-12-22 (core migration V243, branch `sitemap-db`), not
 yet released. What was dropped or changed while building is at the end, under
 "Built". Reviewed by four external
 models (codex, zai, kimi, vibe) before it was written down; their findings are
@@ -184,7 +184,7 @@ it; nothing here prevents adding it as a second storage backend later.
 
 ## Built
 
-- Tables (V242): `phoenix_kit_sitemap_generations`, `_blobs` (gzipped body,
+- Tables (V243): `phoenix_kit_sitemap_generations`, `_blobs` (gzipped body,
   one row per distinct content hash, `STORAGE EXTERNAL`), `_files` (one row per
   file of a generation and host, pointing at a blob), `_published` (one pointer
   per host). Code: `Sitemap.Store`, `Sitemap.Build`, `Sitemap.LocalStore`.

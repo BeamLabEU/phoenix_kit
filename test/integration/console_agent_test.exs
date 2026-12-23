@@ -52,7 +52,7 @@ defmodule PhoenixKit.Integration.ConsoleAgentTest do
       conn ->
         {:ok, body, conn} = Plug.Conn.read_body(conn)
         {:ok, env} = Envelope.read(conn)
-        decoded = Jason.decode!(body)
+        decoded = JSON.decode!(body)
 
         key =
           case env.type do
@@ -88,7 +88,7 @@ defmodule PhoenixKit.Integration.ConsoleAgentTest do
         |> Plug.Conn.put_resp_content_type("application/json")
         |> Plug.Conn.send_resp(
           status,
-          if(is_binary(reply), do: reply, else: Jason.encode!(reply))
+          if(is_binary(reply), do: reply, else: JSON.encode!(reply))
         )
     end
 

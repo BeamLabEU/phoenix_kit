@@ -26,6 +26,7 @@ defmodule PhoenixKit.Users.ViewPrefs do
   require Logger
 
   alias PhoenixKit.Users.ViewPref
+  alias PhoenixKit.Utils.Json
 
   @max_key 255
   # Per write. A view keeps a handful of small fields; this keeps a bug or a
@@ -162,13 +163,12 @@ defmodule PhoenixKit.Users.ViewPrefs do
   defp check_key(_), do: {:error, :invalid_key}
 
   defp check_fields(fields) do
-    cond do
-      not Enum.all?(Map.keys(fields), &is_binary/1) -> {:error, :invalid_fields}
-      byte_size(Jason.encode!(fields)) > @max_bytes -> {:error, :too_large}
-      true -> {:ok, fields}
+    with true <- Enum.all?(Map.keys(fields), &is_binary/1),
+         {:ok, json} <- Json.encode(fields) do
+      if byte_size(json) > @max_bytes, do: {:error, :too_large}, else: {:ok, fields}
+    else
+      _ -> {:error, :invalid_fields}
     end
-  rescue
-    _ in [Jason.EncodeError, Protocol.UndefinedError] -> {:error, :invalid_fields}
   end
 
   # An unknown user is the one database error a caller can cause; anything

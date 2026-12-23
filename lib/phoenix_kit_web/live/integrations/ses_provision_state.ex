@@ -146,22 +146,44 @@ defmodule PhoenixKitWeb.Live.Integrations.SESProvisionState do
           do: SESSetupScriptState.default_user_name(name),
           else: typed_user
 
-      # What the run needs later, fixed now: the page may move to another
-      # connection while AWS is asked (`uuid` is the saved connection, nil for a new one).
-      pending = %{
-        mode: if(socket.assigns.name == nil, do: :new, else: :edit),
-        uuid: socket.assigns[:uuid],
-        name: name,
-        region: region,
-        user_name: user_name,
-        delete_admin_key?: params["delete_admin_key"] == "true",
-        admin_temporary?: AdminCredentials.temporary?(admin)
-      }
+      case check_user_name_free(socket, user_name) do
+        :ok ->
+          # What the run needs later, fixed now: the page may move to another
+          # connection while AWS is asked (`uuid` is the saved connection, nil for a new one).
+          pending = %{
+            mode: if(socket.assigns.name == nil, do: :new, else: :edit),
+            uuid: socket.assigns[:uuid],
+            name: name,
+            region: region,
+            user_name: user_name,
+            delete_admin_key?: params["delete_admin_key"] == "true",
+            admin_temporary?: AdminCredentials.temporary?(admin)
+          }
 
-      run(socket, admin, pending)
+          run(socket, admin, pending)
+
+        {:error, code} ->
+          put(socket, outcome: {:error, code}, copy: nil)
+      end
     else
       {:error, code} -> put(socket, outcome: {:error, code}, copy: nil)
     end
+  end
+
+  # The user a run targets must not be the one another Amazon SES connection's
+  # name derives — two connections sharing a user would overwrite each other's
+  # policy (the derivation is deterministic, so the offered default name of a
+  # second connection would collide with the first one's user). The connection
+  # being edited keeps its own user. A typed name that collides is refused too.
+  defp check_user_name_free(socket, user_name) do
+    taken? =
+      Integrations.list_connections("aws_ses", owner: :system)
+      |> Enum.any?(fn connection ->
+        connection.uuid != socket.assigns[:uuid] and
+          SESSetupScriptState.default_user_name(connection.name) == user_name
+      end)
+
+    if taken?, do: {:error, :user_name_taken}, else: :ok
   end
 
   defp run(socket, admin, pending) do
@@ -385,7 +407,11 @@ defmodule PhoenixKitWeb.Live.Integrations.SESProvisionState do
     _kind, _reason -> :error
   end
 
-  defp show_new(%{assigns: %{name: nil}} = socket, name, uuid, data) do
+  # The page moves to the new connection only while it still shows the Amazon
+  # SES new form: the operator may have gone back to the picker or chosen
+  # another provider while AWS was asked, and the run's answer must not rip
+  # them out of the form they are typing in (the connection is still created).
+  defp show_new(%{assigns: %{name: nil, selected_provider: "aws_ses"}} = socket, name, uuid, data) do
     socket
     |> assign(:name, name)
     |> assign(:uuid, uuid)
