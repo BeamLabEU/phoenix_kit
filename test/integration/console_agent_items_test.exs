@@ -7,6 +7,7 @@ defmodule PhoenixKit.Integration.ConsoleAgentItemsTest do
 
   alias PhoenixKit.ConsoleAgent
   alias PhoenixKit.ConsoleAgent.{CheckIn, Crypto, Items, Link}
+  alias PhoenixKit.Utils.Json
 
   defmodule Slow do
     def slow, do: Process.sleep(10_000)
@@ -449,7 +450,7 @@ defmodule PhoenixKit.Integration.ConsoleAgentItemsTest do
       bad = %{"kind" => "status", "v" => 1, "data" => %{"text" => <<255>>}}
       {kept, []} = Items.fit(%{"m.bad" => bad}, link, 100_000)
       assert %{"m.bad" => %{"attention" => "error", "error" => _}} = kept
-      assert {:ok, _} = PhoenixKit.Utils.Json.encode(kept)
+      assert {:ok, _} = Json.encode(kept)
     end
 
     test "a held installation's heartbeat-only check-in keeps the deferred list",
