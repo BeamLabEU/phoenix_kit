@@ -378,7 +378,7 @@ defmodule PhoenixKit.Integration.ConsoleAgentItemsTest do
     end
 
     test "a manifest over the console's body limit leaves only the heartbeat",
-         %{link: link, sent: sent, extra: extra} do
+         %{link: link, sent: sent} do
       {:ok, _} = Items.set_enabled(link, "core.users", true)
 
       # Smaller than any console may set; written directly so the manifest can't fit.
