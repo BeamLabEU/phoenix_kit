@@ -259,9 +259,19 @@ defmodule PhoenixKitWeb.Components.Core.AudioRecorder do
   def error_message(:too_large), do: gettext("The recording is too long.")
   def error_message(:failed), do: gettext("The recording could not be sent. Please try again.")
 
+  # A module may mount this as a `<.live_component>`, which gets none of the attr
+  # defaults above: an attr added after its release is one it does not pass, so a
+  # new attr needs its default here too, or that page crashes when it renders.
   @impl true
   def mount(socket) do
-    {:ok, assign(socket, error: nil, client_duration: nil)}
+    {:ok,
+     assign(socket,
+       error: nil,
+       client_duration: nil,
+       send_label: nil,
+       send_icon: "hero-paper-airplane",
+       sending_label: nil
+     )}
   end
 
   @impl true

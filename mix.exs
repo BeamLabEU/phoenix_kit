@@ -482,9 +482,9 @@ defmodule PhoenixKit.MixProject do
       # dep is upgraded.
       {:tz, "~> 0.28"},
       # Not called by our own code (that is the built-in `JSON`), but it is the
-      # default JSON library of Phoenix, Postgrex and ExAws, which declare it as
-      # an optional dependency only.
-      {:jason, "~> 1.4"},
+      # default JSON library of Phoenix, Postgrex and ExAws. Optional: a host that
+      # configures them otherwise need not name it.
+      {:jason, "~> 1.4", optional: true},
       {:yaml_elixir, "~> 2.9"},
       {:nimble_csv, "~> 1.2"},
       {:uuidv7, "~> 1.0"},

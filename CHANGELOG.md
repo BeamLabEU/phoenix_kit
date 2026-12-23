@@ -71,12 +71,17 @@
   Guide: `guides/offline-media.md`, "Deployments".
 
 - **JSON is encoded and decoded by Elixir's built-in `JSON` module instead of Jason.** The
-  `jason` dependency stays: Phoenix, Postgrex and ExAws use it by default. A struct that a
+  `jason` dependency is now optional; Phoenix, Postgrex and ExAws still use it by default. A struct that a
   host hands to the kit for encoding (for example in a console report's data) needs a
   `JSON.Encoder` implementation; `@derive Jason.Encoder` alone is no longer enough.
   `PhoenixKit.Utils.Json` gains `encode/1` and `encode_html_safe!/1`.
 
 ### Fixed
+
+- **A page that mounts the audio recorder as a live component works again.** 3.13.0 added
+  `send_label`, `send_icon` and `sending_label`, and the recorder raised a `KeyError` when they
+  were not passed. That took down the comment composer (`phoenix_kit_comments`, attachments on)
+  and the agent's chat panel (`phoenix_kit_agent`, voice on). They now have defaults.
 
 - **Console: a site shares at most 200 items with one console.** Settings → Console
   refuses to switch on a 201st item and says why. A console refuses a longer manifest,

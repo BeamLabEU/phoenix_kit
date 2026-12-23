@@ -76,6 +76,29 @@ defmodule PhoenixKitWeb.Components.Core.AudioRecorderTest do
       assert html =~ "Attaching…"
       refute html =~ "Sending…"
     end
+
+    # phoenix_kit_agent and phoenix_kit_comments do, and were released before these
+    # attrs were: a live_component gets none of the function component's defaults.
+    test "keeps its defaults when a page mounts the live component itself" do
+      html =
+        render_component(AudioRecorder,
+          id: "rec",
+          format: :native,
+          max_seconds: 60,
+          label: nil,
+          busy: false,
+          errors: :inline,
+          target: nil,
+          portal: false,
+          start_button: true,
+          upload: nil,
+          class: nil
+        )
+
+      assert html =~ "hero-paper-airplane"
+      assert html =~ "Send"
+      assert html =~ "Sending…"
+    end
   end
 
   describe "a clip" do
