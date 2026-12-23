@@ -23,6 +23,7 @@ defmodule PhoenixKit.Modules.Sitemap.IndexNow do
 
   alias PhoenixKit.Modules.Crawlers
   alias PhoenixKit.Modules.Sitemap
+  alias PhoenixKit.Modules.Sitemap.IndexNowWorker
   alias PhoenixKit.Modules.Sitemap.LocalStore
   alias PhoenixKit.Modules.Sitemap.RouteResolver
   alias PhoenixKit.Modules.Sitemap.Store
@@ -96,7 +97,7 @@ defmodule PhoenixKit.Modules.Sitemap.IndexNow do
 
     with {:ok, _} <- ensure_key(key, opts),
          {:ok, _} <- Settings.update_boolean_setting(@enabled_key, true, opts) do
-      enqueue_published(:all)
+      enqueue_published(:all, key)
       {:ok, key}
     end
   end
@@ -111,7 +112,7 @@ defmodule PhoenixKit.Modules.Sitemap.IndexNow do
     key = new_key()
 
     with {:ok, _} <- Settings.update_setting(@key_key, key, opts) do
-      if switched_on?(), do: enqueue_published(:all)
+      if switched_on?(), do: enqueue_published(:all, key)
       {:ok, key}
     end
   end
@@ -180,7 +181,7 @@ defmodule PhoenixKit.Modules.Sitemap.IndexNow do
   """
   @spec after_publish(Ecto.UUID.t()) :: :ok
   def after_publish(generation) do
-    if submitting?(), do: enqueue(generation, :changed)
+    if submitting?(), do: enqueue(generation, :changed, key())
     :ok
   rescue
     error ->
@@ -192,9 +193,9 @@ defmodule PhoenixKit.Modules.Sitemap.IndexNow do
       :ok
   end
 
-  defp enqueue_published(mode) do
+  defp enqueue_published(mode, key) do
     case Store.published_generation() do
-      %{uuid: generation} -> enqueue(generation, mode)
+      %{uuid: generation} -> enqueue(generation, mode, key)
       nil -> :ok
     end
   rescue
@@ -207,9 +208,11 @@ defmodule PhoenixKit.Modules.Sitemap.IndexNow do
       :ok
   end
 
-  defp enqueue(generation, mode) do
-    %{"generation" => generation, "mode" => to_string(mode)}
-    |> PhoenixKit.Modules.Sitemap.IndexNowWorker.new()
+  # The key is part of the job: a job queued under a key that was replaced since is
+  # cancelled, and the one queued by the replacement is not taken for its duplicate.
+  defp enqueue(generation, mode, key) do
+    %{"generation" => generation, "mode" => to_string(mode), "key" => key}
+    |> IndexNowWorker.new()
     |> Oban.insert()
     |> case do
       {:ok, _job} ->

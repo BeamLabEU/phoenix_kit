@@ -4,10 +4,11 @@ defmodule PhoenixKit.Modules.Sitemap.IndexNowWorker do
   (`PhoenixKit.Modules.Sitemap.IndexNow`). Queued after each publish while submissions
   are on, and once with `"mode" => "all"` when they are switched on.
 
-  Args: `"generation"` (uuid) and `"mode"` (`"changed"` or `"all"`).
+  Args: `"generation"` (uuid), `"mode"` (`"changed"` or `"all"`) and `"key"` (the key it
+  was queued under; a job whose key was replaced since is cancelled).
 
   A 200 or 202 is a success. A 403 (key not valid: another server may not have seen
-  the switch yet), a 429, a 5xx or a transport error is retried with Oban's backoff.
+  the switch yet), a 408, a 429, a 5xx or a transport error is retried with Oban's backoff.
   Any other 4xx (400 bad request, 422 URLs not of the host) is recorded and the job
   cancelled: sending it again cannot change the answer. Each
   result is recorded for the admin page. Nothing is sent while the site is noindex.
@@ -17,7 +18,7 @@ defmodule PhoenixKit.Modules.Sitemap.IndexNowWorker do
     queue: :sitemap,
     max_attempts: 5,
     unique: [
-      keys: [:generation, :mode],
+      keys: [:generation, :mode, :key],
       period: :infinity,
       states: [:available, :scheduled, :executing, :retryable]
     ]
@@ -34,9 +35,11 @@ defmodule PhoenixKit.Modules.Sitemap.IndexNowWorker do
     mode = if args["mode"] == "all", do: :all, else: :changed
 
     with true <- IndexNow.submitting?(),
-         key when is_binary(key) <- IndexNow.key() do
+         key when is_binary(key) <- IndexNow.key(),
+         true <- args["key"] in [nil, key] || :key_replaced do
       generation |> IndexNow.submissions(mode, key) |> submit_all(key)
     else
+      :key_replaced -> {:cancel, :key_replaced}
       _ -> {:cancel, :disabled}
     end
   end
@@ -84,7 +87,7 @@ defmodule PhoenixKit.Modules.Sitemap.IndexNowWorker do
       # 403 (key not valid) too: another server may still answer the key file from a
       # settings cache that has not seen the switch yet (up to its five-minute TTL),
       # and Oban's backoff outlasts that.
-      {:ok, %Req.Response{status: status}} when status in [403, 429] -> {:retry, status}
+      {:ok, %Req.Response{status: status}} when status in [403, 408, 429] -> {:retry, status}
       {:ok, %Req.Response{status: status}} when status in 400..499 -> {:final, status}
       {:ok, %Req.Response{status: status}} -> {:retry, status}
       {:error, error} -> {:retry, error_text(error)}

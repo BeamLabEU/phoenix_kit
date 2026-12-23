@@ -33,6 +33,7 @@ defmodule PhoenixKit.Integration.Sitemap.IndexNowTest do
   alias PhoenixKit.Modules.Sitemap.LocalStore
   alias PhoenixKit.Modules.Sitemap.Store
   alias PhoenixKit.Settings
+  alias PhoenixKit.Utils.Routes
 
   @base_url "https://indexnow.example.com"
   @stub __MODULE__.Engine
@@ -224,6 +225,22 @@ defmodule PhoenixKit.Integration.Sitemap.IndexNowTest do
       assert %{"status" => "failed", "message" => "HTTP 503"} = IndexNow.last_submission()
     end
 
+    test "a job queued under a replaced key is cancelled; the new key's job is queued" do
+      old = enable!()
+      generation = build!()
+      {:ok, new} = IndexNow.rotate_key()
+
+      assert {:cancel, :key_replaced} =
+               perform_job(IndexNowWorker, %{
+                 "generation" => generation,
+                 "mode" => "all",
+                 "key" => old
+               })
+
+      assert [%Oban.Job{args: %{"key" => ^new}}] =
+               all_enqueued(worker: IndexNowWorker, args: %{"mode" => "all", "key" => new})
+    end
+
     test "nothing is sent while switched off or while the site is noindex" do
       enable!()
       generation = build!()
@@ -243,7 +260,7 @@ defmodule PhoenixKit.Integration.Sitemap.IndexNowTest do
     test "switches IndexNow on, shows the key file and the last submission", %{conn: conn} do
       {user, _token} = create_admin_user()
       conn = log_in_user(conn, user)
-      {:ok, view, html} = live(conn, PhoenixKit.Utils.Routes.path("/admin/settings/sitemap"))
+      {:ok, view, html} = live(conn, Routes.path("/admin/settings/sitemap"))
       refute html =~ "/indexnow-"
 
       html = view |> element("#sitemap-indexnow-toggle") |> render_click()

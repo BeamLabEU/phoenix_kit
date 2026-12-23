@@ -135,7 +135,8 @@ never waits for it and never fails because of it.
   that changed (or appeared, or disappeared) it sends the URLs that are new or carry a
   new `lastmod`, then the URLs that are gone. With no previous generation (the first
   build, or a retry after the clean-up removed it) every URL is sent; switching IndexNow
-  on sends the whole published sitemap once. At most 10,000 URLs per request (the
+  on sends the whole published sitemap once. A URL removed from a changed file but still
+  listed in an unchanged one is sent as well (harmless: the engine visits it again). At most 10,000 URLs per request (the
   protocol's limit) and 100,000 per host per generation. Pages whose `lastmod` is the
   build date (the static pages: `Sources.Static` gives them today's date) are sent again
   on the first build of each day.
