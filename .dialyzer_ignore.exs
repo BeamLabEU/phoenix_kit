@@ -41,6 +41,8 @@
   {"lib/phoenix_kit/install/install_defaults.ex", :unknown_function},
   {"lib/phoenix_kit/install/oban_config.ex", :unknown_function},
   {"lib/phoenix_kit/install/patch_ledger.ex", :unknown_function},
+  # The install/update touched-files summary prints through Mix.shell/0; only that one call.
+  {"lib/phoenix_kit/install/touched_files.ex", "Function Mix.shell/0 does not exist."},
   # unknown/1 ends in halt_with_error/1 (Mix.raise), which Dialyzer cannot see.
   {"lib/mix/tasks/phoenix_kit.settings.ex", :no_return},
 
