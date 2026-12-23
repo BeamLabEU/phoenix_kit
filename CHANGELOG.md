@@ -78,6 +78,11 @@
 
 ### Fixed
 
+- **A page that mounts the audio recorder as a live component works again.** 3.13.0 added
+  `send_label`, `send_icon` and `sending_label`, and the recorder raised a `KeyError` when they
+  were not passed. That took down the comment composer (`phoenix_kit_comments`, attachments on)
+  and the agent's chat panel (`phoenix_kit_agent`, voice on). They now have defaults.
+
 - **Console: a site shares at most 200 items with one console.** Settings → Console
   refuses to switch on a 201st item and says why. A console refuses a longer manifest,
   so the site would otherwise fail every check-in until the selection shrank.
