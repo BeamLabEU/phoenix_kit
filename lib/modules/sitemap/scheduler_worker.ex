@@ -121,9 +121,10 @@ defmodule PhoenixKit.Modules.Sitemap.SchedulerWorker do
   end
 
   # Builds no longer block requests, and a site with millions of URLs takes a
-  # while: a generous limit.
+  # while: a generous limit, kept below Lifeline's `rescue_after` (60 minutes),
+  # so a running build is never rescued as stuck.
   @impl Oban.Worker
-  def timeout(_job), do: :timer.minutes(60)
+  def timeout(_job), do: :timer.minutes(50)
 
   @doc """
   Schedules the next sitemap regeneration.
