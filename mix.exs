@@ -220,7 +220,14 @@ defmodule PhoenixKit.MixProject do
       # one resolved version instead of each pulling its own and risking
       # mismatches. Modules (e.g. phoenix_kit_comments) call MDEx directly and
       # rely on it being provided transitively through phoenix_kit.
-      {:mdex, "~> 0.13"},
+      #
+      # Held below 0.16: 0.16 split the parser out (`mdex_native` / `mdex_pure`,
+      # chosen by config) and ships with neither, so a host whose `deps.update`
+      # took it raised "MDEx needs a parser" on every kit email. Core matches
+      # 0.15's node structs (`PhoenixKit.Email.Markdown`); moving to 0.16 is
+      # its own change (a parser dependency, the `:mdex` parser config, and a
+      # check of those structs).
+      {:mdex, "~> 0.15.0"},
       # mdex_native builds from source (instead of downloading a precompiled
       # NIF) when MDEX_NATIVE_BUILD=1 is set in the environment; that path
       # requires rustler itself, not just rustler_precompiled.
