@@ -66,6 +66,14 @@ defmodule PhoenixKit.Integration.Sitemap.DomainServingTest do
     assert conn304.status == 304
   end
 
+  test "a host written with capitals or a trailing dot is served its own set", %{conn: conn} do
+    fr = %{conn | host: "serve.example.fr"} |> get("/phoenix_kit/sitemap.xml")
+    dotted = %{build_conn() | host: "Serve.Example.FR."} |> get("/phoenix_kit/sitemap.xml")
+
+    assert response(dotted, 200) == response(fr, 200)
+    assert get_resp_header(dotted, "etag") == get_resp_header(fr, "etag")
+  end
+
   test "unmapped host keeps the legacy set", %{conn: conn} do
     legacy = %{conn | host: "unmapped.example.org"} |> get("/phoenix_kit/sitemap.xml")
     assert response(legacy, 200)

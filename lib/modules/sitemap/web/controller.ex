@@ -102,7 +102,8 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Controller do
   # mode), else the default set's key. Read from memory: the DomainMode
   # provider is host code and is consulted only by the build.
   defp request_host(conn) do
-    host = String.downcase(conn.host || "")
+    # "Example.FR." names the same host as the stored "example.fr".
+    host = (conn.host || "") |> String.downcase() |> String.trim_trailing(".")
     if LocalStore.host?(host), do: host, else: Store.default_host()
   end
 
