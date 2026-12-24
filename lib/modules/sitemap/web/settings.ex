@@ -17,6 +17,7 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Settings do
   require Logger
 
   alias PhoenixKit.Modules.Sitemap
+  alias PhoenixKit.Modules.Sitemap.Cache
   alias PhoenixKit.Modules.Sitemap.FileStorage
   alias PhoenixKit.Modules.Sitemap.Generator
   alias PhoenixKit.Modules.Sitemap.IndexNow
@@ -390,6 +391,10 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Settings do
     if base_url != "" do
       # An admin asking for it: publish even a build that finds no URL (the
       # scheduled build refuses that while the published sitemap has some).
+      # The in-memory cache (`Generator.generate_html/1`'s rendering) goes too,
+      # so this one button does what "Clear All Sitemaps" used to add.
+      Cache.clear()
+
       case SchedulerWorker.regenerate_now(allow_empty: true) do
         {:ok, _job} ->
           {:noreply,
@@ -439,30 +444,6 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Settings do
      |> assign(:show_preview, false)
      |> assign(:preview_mode, nil)
      |> assign(:preview_content, nil)}
-  end
-
-  @impl true
-  def handle_event("invalidate_cache", _params, socket) do
-    case Generator.invalidate_and_regenerate() do
-      {:ok, _job} ->
-        new_version = UtilsDate.utc_now() |> DateTime.to_unix()
-
-        {:noreply,
-         socket
-         |> assign(:sitemap_version, new_version)
-         |> assign(:generating, true)
-         |> assign(:module_stats, [])
-         |> assign(:module_files, [])
-         |> put_flash(:info, gettext("All sitemaps cleared. Regeneration started..."))}
-
-      {:error, reason} ->
-        {:noreply,
-         put_flash(
-           socket,
-           :error,
-           gettext("Failed to regenerate: %{reason}", reason: inspect(reason))
-         )}
-    end
   end
 
   @impl true
