@@ -843,7 +843,7 @@ PhoenixKitAI.disable_system()
 - `{prefix}/admin/settings/organization` - The site's own organization details
 - `{prefix}/admin/settings/languages` - Admin and site languages
 - `{prefix}/admin/settings/media` - Buckets, storage profiles, image and video sizes, health
-- `{prefix}/admin/settings/email-sending` - Send profiles, transport, email preview
+- `{prefix}/admin/settings/email-sending` - Sender identity, branding, transport, default integration, test send, email preview (send profiles are on `{prefix}/admin/settings/emails-bulk`)
 - `{prefix}/admin/settings/integrations` - System-wide connections (OAuth, API keys, bot tokens)
 - `{prefix}/admin/settings/api` - Machine API: keys, service users, switches and limits, a how-to-connect guide
 - `{prefix}/admin/settings/sitemap`, `{prefix}/admin/settings/crawlers` - Sitemap and crawler policy

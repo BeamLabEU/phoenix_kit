@@ -1151,7 +1151,8 @@ defmodule PhoenixKit.Integrations.Providers do
       key: "aws_ses",
       scopes: [:system, :personal],
       name: gettext("Amazon SES"),
-      description: gettext("AWS Simple Email Service (SMTP credentials via SES API)"),
+      description:
+        gettext("AWS Simple Email Service (an IAM access key; sends through the SES API)"),
       icon: "hero-envelope",
       auth_type: :key_secret,
       oauth_config: nil,
@@ -1252,7 +1253,7 @@ defmodule PhoenixKit.Integrations.Providers do
                    "Create an access key for that user (Security credentials → Create access key → **Application running outside AWS**) and paste the ID and secret above"
                  ), nil},
                 {gettext(
-                   "Delivery events (delivered, bounced, complained) are set up in Settings → Emails Transactional: add this connection as an Amazon SES/SQS account and press **Setup Infrastructure**. Once it has succeeded, replace the setup policy with the **running policy** below"
+                   "Delivery events (delivered, bounced, complained) are set up in Settings → Emails Transactional → Delivery Event Tracking: open the Amazon SES row, add this connection as an account and press **Setup Infrastructure**. Once it has succeeded, replace the setup policy with the **running policy** below"
                  ), nil}
               ],
               note:
