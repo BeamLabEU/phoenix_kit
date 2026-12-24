@@ -421,6 +421,27 @@ defmodule PhoenixKit.Integration.Sitemap.StorageTest do
     refute chunk =~ ~r|\?v=\d{9,}"|
   end
 
+  test "the build job writes the files in the admin's display settings" do
+    {:ok, _} = Settings.update_setting("sitemap_html_style", "minimal")
+    {:ok, _} = Settings.update_boolean_setting("sitemap_html_enabled", true)
+
+    assert :ok =
+             SchedulerWorker.perform(%Oban.Job{args: %{"manual" => true, "scheduled" => false}})
+
+    {:ok, chunk} = FileStorage.load_module("sitemap-storage_flaky")
+    assert chunk =~ "/assets/sitemap/minimal?v="
+
+    {:ok, _} = Settings.update_boolean_setting("sitemap_html_enabled", false)
+    pages(["/flaky-page", "/second-page"])
+
+    assert :ok =
+             SchedulerWorker.perform(%Oban.Job{args: %{"manual" => true, "scheduled" => false}})
+
+    {:ok, chunk} = FileStorage.load_module("sitemap-storage_flaky")
+    assert chunk =~ "/second-page"
+    refute chunk =~ "xml-stylesheet"
+  end
+
   test "old generations are cleaned up; the published one never is" do
     build!()
     old = Store.published_generation()
