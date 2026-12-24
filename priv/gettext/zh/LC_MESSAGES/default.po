@@ -46,13 +46,13 @@ msgstr "平台统计"
 msgid "System Information"
 msgstr "系统信息"
 
-#: lib/phoenix_kit/console_agent/core_items.ex:79
+#: lib/phoenix_kit/console_agent/core_items.ex:81
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:144
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:159
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:452
 #: lib/phoenix_kit/users/permissions.ex:758
 #: lib/phoenix_kit_web/components/core/dashboard_overview.ex:108
-#: lib/phoenix_kit_web/live/settings/users.ex:54
+#: lib/phoenix_kit_web/live/settings/users.ex:55
 #: lib/phoenix_kit_web/live/users/managed_organization_new.ex:24
 #: lib/phoenix_kit_web/live/users/relationship_type_form.ex:52
 #: lib/phoenix_kit_web/live/users/relationship_types.ex:25
@@ -125,7 +125,7 @@ msgstr "创建新账户"
 
 #: lib/phoenix_kit/notifications/channels/email.ex:43
 #: lib/phoenix_kit_web/components/core/dashboard_overview.ex:200
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2646
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2647
 #: lib/phoenix_kit_web/live/settings/notification_messages.ex:491
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:245
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:737
@@ -374,7 +374,7 @@ msgstr "角色系统"
 msgid "Authentication"
 msgstr "认证"
 
-#: lib/modules/storage/web/profiles_component.ex:313
+#: lib/modules/storage/web/profiles_component.ex:314
 #: lib/phoenix_kit_web/components/core/badge.ex:105
 #: lib/phoenix_kit_web/components/core/badge.ex:131
 #: lib/phoenix_kit_web/components/core/badge.ex:191
@@ -423,8 +423,8 @@ msgstr "活跃"
 #: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:526
 #: lib/phoenix_kit_web/live/settings/crawlers.html.heex:41
 #: lib/phoenix_kit_web/live/settings/send_profile_form.html.heex:93
-#: lib/phoenix_kit_web/live/settings/users.html.heex:562
-#: lib/phoenix_kit_web/live/settings/users.html.heex:637
+#: lib/phoenix_kit_web/live/settings/users.html.heex:563
+#: lib/phoenix_kit_web/live/settings/users.html.heex:638
 #: lib/phoenix_kit_web/live/settings/website_access.html.heex:54
 #, elixir-autogen
 msgid "Enabled"
@@ -512,7 +512,7 @@ msgstr "访问被拒绝"
 msgid "Account Information"
 msgstr "账户信息"
 
-#: lib/modules/sitemap/web/settings.html.heex:67
+#: lib/modules/sitemap/web/settings.html.heex:85
 #: lib/modules/storage/web/renditions_component.ex:752
 #: lib/modules/storage/web/renditions_component.ex:967
 #: lib/modules/storage/web/settings.html.heex:158
@@ -542,7 +542,7 @@ msgstr "账户信息"
 #: lib/phoenix_kit_web/live/settings/send_profiles.html.heex:53
 #: lib/phoenix_kit_web/live/settings/send_profiles.html.heex:96
 #: lib/phoenix_kit_web/live/settings/send_profiles.html.heex:128
-#: lib/phoenix_kit_web/live/settings/users.html.heex:609
+#: lib/phoenix_kit_web/live/settings/users.html.heex:610
 #: lib/phoenix_kit_web/live/users/roles.html.heex:200
 #: lib/phoenix_kit_web/live/users/sessions.html.heex:364
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:739
@@ -553,7 +553,7 @@ msgid "Actions"
 msgstr "操作"
 
 #: lib/phoenix_kit_web/components/media_gallery.html.heex:107
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2659
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2660
 #: lib/phoenix_kit_web/live/components/organization_links.ex:404
 #: lib/phoenix_kit_web/live/components/organization_people.ex:318
 #: lib/phoenix_kit_web/live/components/person_organizations.ex:309
@@ -663,15 +663,15 @@ msgstr "项目符号列表"
 #: lib/modules/storage/web/bucket_form.html.heex:492
 #: lib/modules/storage/web/bucket_form.html.heex:517
 #: lib/modules/storage/web/dimension_form.html.heex:395
-#: lib/modules/storage/web/libraries_component.ex:400
+#: lib/modules/storage/web/libraries_component.ex:401
 #: lib/modules/storage/web/library_page.html.heex:77
-#: lib/modules/storage/web/profiles_component.ex:558
+#: lib/modules/storage/web/profiles_component.ex:559
 #: lib/modules/storage/web/renditions_component.ex:392
 #: lib/phoenix_kit/mentions/live.ex:260
 #: lib/phoenix_kit_web/comments_gettext_manifest.ex:41
-#: lib/phoenix_kit_web/components/account_menu.ex:601
+#: lib/phoenix_kit_web/components/account_menu.ex:602
 #: lib/phoenix_kit_web/components/annotation_composer.ex:661
-#: lib/phoenix_kit_web/components/core/audio_recorder.ex:479
+#: lib/phoenix_kit_web/components/core/audio_recorder.ex:489
 #: lib/phoenix_kit_web/components/core/confirm_button.ex:174
 #: lib/phoenix_kit_web/components/core/form_actions.ex:119
 #: lib/phoenix_kit_web/components/core/form_actions.ex:126
@@ -690,7 +690,7 @@ msgstr "项目符号列表"
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:669
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:973
 #: lib/phoenix_kit_web/components/media_browser/removal_modal.ex:122
-#: lib/phoenix_kit_web/components/people_picker.ex:612
+#: lib/phoenix_kit_web/components/people_picker.ex:618
 #: lib/phoenix_kit_web/components/tree_picker.ex:262
 #: lib/phoenix_kit_web/live/components/avatar_editor.ex:433
 #: lib/phoenix_kit_web/live/components/connected_apps.ex:474
@@ -717,7 +717,7 @@ msgstr "项目符号列表"
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1456
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1709
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:170
-#: lib/phoenix_kit_web/live/notifications/settings.ex:580
+#: lib/phoenix_kit_web/live/notifications/settings.ex:600
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1058
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1177
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1281
@@ -727,7 +727,7 @@ msgstr "项目符号列表"
 #: lib/phoenix_kit_web/live/settings/console.ex:507
 #: lib/phoenix_kit_web/live/settings/organization.html.heex:481
 #: lib/phoenix_kit_web/live/settings/send_profile_form.html.heex:155
-#: lib/phoenix_kit_web/live/settings/users.html.heex:1012
+#: lib/phoenix_kit_web/live/settings/users.html.heex:1013
 #: lib/phoenix_kit_web/live/users/media_selector.html.heex:18
 #: lib/phoenix_kit_web/live/users/relationship_type_form.ex:429
 #: lib/phoenix_kit_web/live/users/roles.html.heex:38
@@ -789,8 +789,8 @@ msgstr "城市为必填项"
 msgid "Click any check or cross icon to toggle a permission for that role. The Owner role always has full access and cannot be modified. You cannot edit permissions for your own role or for roles with higher authority. You can only grant or revoke permissions that your own role has."
 msgstr "点击任意对勾或叉号图标即可切换该角色的权限。所有者角色始终拥有完全访问权限，无法修改。您不能编辑自己所属角色或更高权限角色的权限，并且只能授予或撤销您自己的角色所拥有的权限。"
 
-#: lib/modules/sitemap/web/settings.html.heex:840
-#: lib/modules/storage/web/libraries_component.ex:326
+#: lib/modules/sitemap/web/settings.html.heex:933
+#: lib/modules/storage/web/libraries_component.ex:327
 #: lib/phoenix_kit/mentions/live.ex:276
 #: lib/phoenix_kit_web/components/account_menu.ex:624
 #: lib/phoenix_kit_web/components/core/column_settings.ex:196
@@ -1007,7 +1007,7 @@ msgid "DPO contact saved"
 msgstr "DPO 联系方式已保存"
 
 #: lib/modules/storage/web/bucket_page.ex:539
-#: lib/modules/storage/web/profiles_component.ex:668
+#: lib/modules/storage/web/profiles_component.ex:669
 #: lib/modules/storage/web/renditions_component.ex:843
 #: lib/modules/storage/web/renditions_component.ex:881
 #: lib/modules/storage/web/renditions_component.ex:1058
@@ -1024,8 +1024,8 @@ msgstr "DPO 联系方式已保存"
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:567
 #: lib/phoenix_kit_web/live/settings/send_profiles.html.heex:115
 #: lib/phoenix_kit_web/live/settings/send_profiles.html.heex:147
-#: lib/phoenix_kit_web/live/settings/users.html.heex:684
-#: lib/phoenix_kit_web/live/settings/users.html.heex:726
+#: lib/phoenix_kit_web/live/settings/users.html.heex:685
+#: lib/phoenix_kit_web/live/settings/users.html.heex:727
 #: lib/phoenix_kit_web/live/users/relationship_types.ex:286
 #: lib/phoenix_kit_web/live/users/roles.html.heex:183
 #: lib/phoenix_kit_web/live/users/roles.html.heex:295
@@ -1062,8 +1062,8 @@ msgstr "描述"
 
 #: lib/modules/sitemap/web/settings.html.heex:17
 #: lib/modules/storage/web/bucket_page.html.heex:21
-#: lib/modules/storage/web/profiles_component.ex:604
-#: lib/modules/storage/web/profiles_component.ex:884
+#: lib/modules/storage/web/profiles_component.ex:605
+#: lib/modules/storage/web/profiles_component.ex:886
 #: lib/modules/storage/web/renditions_component.ex:738
 #: lib/modules/storage/web/renditions_component.ex:807
 #: lib/modules/storage/web/renditions_component.ex:949
@@ -1087,8 +1087,8 @@ msgstr "描述"
 #: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:526
 #: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:564
 #: lib/phoenix_kit_web/live/settings/crawlers.html.heex:41
-#: lib/phoenix_kit_web/live/settings/users.html.heex:563
-#: lib/phoenix_kit_web/live/settings/users.html.heex:639
+#: lib/phoenix_kit_web/live/settings/users.html.heex:564
+#: lib/phoenix_kit_web/live/settings/users.html.heex:640
 #: lib/phoenix_kit_web/live/settings/website_access.html.heex:54
 #, elixir-autogen, elixir-format
 msgid "Disabled"
@@ -1104,7 +1104,7 @@ msgstr "您要继续吗？"
 msgid "Draft"
 msgstr "草稿"
 
-#: lib/modules/storage/web/profiles_component.ex:631
+#: lib/modules/storage/web/profiles_component.ex:632
 #: lib/modules/storage/web/renditions_component.ex:823
 #: lib/modules/storage/web/renditions_component.ex:861
 #: lib/modules/storage/web/renditions_component.ex:1038
@@ -1118,8 +1118,8 @@ msgstr "草稿"
 #: lib/phoenix_kit_web/live/settings/organization.html.heex:375
 #: lib/phoenix_kit_web/live/settings/send_profiles.html.heex:108
 #: lib/phoenix_kit_web/live/settings/send_profiles.html.heex:140
-#: lib/phoenix_kit_web/live/settings/users.html.heex:675
-#: lib/phoenix_kit_web/live/settings/users.html.heex:717
+#: lib/phoenix_kit_web/live/settings/users.html.heex:676
+#: lib/phoenix_kit_web/live/settings/users.html.heex:718
 #: lib/phoenix_kit_web/live/users/relationship_types.ex:247
 #: lib/phoenix_kit_web/live/users/roles.html.heex:163
 #: lib/phoenix_kit_web/live/users/roles.html.heex:275
@@ -1175,7 +1175,7 @@ msgstr "输入角色名称（例如：经理、编辑）"
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:35
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:360
 #: lib/phoenix_kit_web/components/core/modal.ex:680
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:497
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:582
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:84
 #: lib/phoenix_kit_web/live/settings/integrations.ex:345
 #, elixir-autogen, elixir-format
@@ -1253,8 +1253,8 @@ msgstr "保存设置失败"
 msgid "Failed to update permissions"
 msgstr "更新权限失败"
 
-#: lib/modules/sitemap/web/settings.ex:567
-#: lib/modules/sitemap/web/settings.ex:868
+#: lib/modules/sitemap/web/settings.ex:582
+#: lib/modules/sitemap/web/settings.ex:921
 #: lib/phoenix_kit_web/legal_gettext_manifest.ex:70
 #, elixir-autogen, elixir-format
 msgid "Failed to update setting"
@@ -1267,14 +1267,14 @@ msgid "Feature Modules"
 msgstr "功能模块"
 
 #: lib/modules/storage/web/bucket_page.html.heex:233
-#: lib/modules/storage/web/libraries_component.ex:410
-#: lib/modules/storage/web/libraries_component.ex:549
+#: lib/modules/storage/web/libraries_component.ex:411
+#: lib/modules/storage/web/libraries_component.ex:550
 #: lib/modules/storage/web/library_page.html.heex:130
 #: lib/modules/storage/web/library_page.html.heex:166
 #: lib/modules/storage/web/settings.html.heex:124
 #: lib/modules/storage/web/settings.html.heex:149
-#: lib/phoenix_kit/users/auth.ex:4114
-#: lib/phoenix_kit_web/components/core/preview_card.ex:294
+#: lib/phoenix_kit/users/auth.ex:4684
+#: lib/phoenix_kit_web/components/core/preview_card.ex:297
 #: lib/phoenix_kit_web/live/users/libraries.html.heex:104
 #, elixir-autogen, elixir-format
 msgid "Files"
@@ -1543,8 +1543,8 @@ msgstr "未认证"
 #: lib/phoenix_kit/integrations/integrations.ex:1647
 #: lib/phoenix_kit/integrations/integrations.ex:1651
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:36
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:498
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:254
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:583
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:268
 #: lib/phoenix_kit_web/live/settings/integrations.ex:346
 #: lib/phoenix_kit_web/live/settings/organization.html.heex:602
 #, elixir-autogen, elixir-format
@@ -1593,8 +1593,8 @@ msgstr "确定"
 msgid "Only the Owner can edit Admin permissions"
 msgstr "只有所有者可以编辑管理员权限"
 
-#: lib/modules/storage/web/libraries_component.ex:632
-#: lib/phoenix_kit/email/core_templates.ex:246
+#: lib/modules/storage/web/libraries_component.ex:637
+#: lib/phoenix_kit/email/core_templates.ex:247
 #: lib/phoenix_kit/notifications/channels/email.ex:140
 #: lib/phoenix_kit/notifications/channels/telegram.ex:215
 #: lib/phoenix_kit/notifications/messages.ex:219
@@ -1816,7 +1816,7 @@ msgstr "全部拒绝"
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:225
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:273
 #: lib/phoenix_kit_web/live/components/library_settings.ex:2455
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2624
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2625
 #: lib/phoenix_kit_web/live/components/organization_managers.ex:697
 #: lib/phoenix_kit_web/live/components/passkeys.ex:337
 #: lib/phoenix_kit_web/live/components/passkeys.ex:364
@@ -1863,8 +1863,8 @@ msgstr "已从 %{role_name} 撤销 %{label}"
 #: lib/modules/storage/web/profiles_component.ex:843
 #: lib/phoenix_kit_web/components/core/role_switcher.ex:128
 #: lib/phoenix_kit_web/live/activity/index.html.heex:59
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2604
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2654
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2605
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2655
 #: lib/phoenix_kit_web/live/users/roles.html.heex:196
 #: lib/phoenix_kit_web/live/users/users.html.heex:193
 #, elixir-autogen, elixir-format
@@ -1930,10 +1930,10 @@ msgstr "角色更新成功"
 msgid "SWIFT/BIC"
 msgstr "SWIFT/BIC"
 
-#: lib/modules/sitemap/web/settings.html.heex:496
+#: lib/modules/sitemap/web/settings.html.heex:514
 #: lib/modules/storage/web/cdn_settings.ex:54
 #: lib/modules/storage/web/cdn_settings.ex:68
-#: lib/modules/storage/web/libraries_component.ex:533
+#: lib/modules/storage/web/libraries_component.ex:534
 #: lib/modules/storage/web/library_page.html.heex:79
 #: lib/modules/storage/web/library_page.html.heex:325
 #: lib/modules/storage/web/library_page.html.heex:357
@@ -2029,7 +2029,7 @@ msgstr "选择此角色可以访问的板块和模块。您只能授予您自己
 #: lib/modules/storage/web/bucket_form.html.heex:398
 #: lib/modules/storage/web/bucket_page.html.heex:6
 #: lib/modules/storage/web/dimension_form.html.heex:8
-#: lib/modules/storage/web/libraries_component.ex:624
+#: lib/modules/storage/web/libraries_component.ex:629
 #: lib/modules/storage/web/library_page.html.heex:6
 #: lib/modules/storage/web/settings.html.heex:6
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:406
@@ -2057,7 +2057,7 @@ msgstr "选择此角色可以访问的板块和模块。您只能授予您自己
 #: lib/phoenix_kit_web/live/settings/sections.ex:356
 #: lib/phoenix_kit_web/live/settings/send_profile_form.ex:23
 #: lib/phoenix_kit_web/live/settings/send_profiles.ex:33
-#: lib/phoenix_kit_web/live/settings/users.ex:59
+#: lib/phoenix_kit_web/live/settings/users.ex:60
 #: lib/phoenix_kit_web/live/settings/website_access.ex:63
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:153
 #: lib/phoenix_kit_web/live/users/users.html.heex:840
@@ -2077,7 +2077,7 @@ msgstr "跨模块共享"
 msgid "Sign in"
 msgstr "登录"
 
-#: lib/modules/sitemap/web/settings.html.heex:518
+#: lib/modules/sitemap/web/settings.html.heex:536
 #: lib/phoenix_kit_web/live/settings/organization.ex:76
 #: lib/phoenix_kit_web/live/settings/organization.html.heex:573
 #, elixir-autogen, elixir-format
@@ -2095,7 +2095,7 @@ msgstr "先创建您的第一个自定义角色。"
 msgid "State/Province"
 msgstr "州/省"
 
-#: lib/modules/storage/web/profiles_component.ex:863
+#: lib/modules/storage/web/profiles_component.ex:865
 #: lib/modules/storage/web/renditions_component.ex:737
 #: lib/modules/storage/web/renditions_component.ex:751
 #: lib/modules/storage/web/renditions_component.ex:948
@@ -2114,13 +2114,13 @@ msgstr "州/省"
 #: lib/phoenix_kit_web/live/settings/api.html.heex:412
 #: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:7
 #: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:552
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:286
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:300
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:64
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:144
 #: lib/phoenix_kit_web/live/settings/send_profiles.ex:98
 #: lib/phoenix_kit_web/live/settings/send_profiles.html.heex:52
-#: lib/phoenix_kit_web/live/settings/users.html.heex:559
-#: lib/phoenix_kit_web/live/settings/users.html.heex:603
+#: lib/phoenix_kit_web/live/settings/users.html.heex:560
+#: lib/phoenix_kit_web/live/settings/users.html.heex:604
 #: lib/phoenix_kit_web/live/users/live_sessions.html.heex:114
 #: lib/phoenix_kit_web/live/users/live_sessions.html.heex:193
 #: lib/phoenix_kit_web/live/users/sessions.html.heex:359
@@ -2242,13 +2242,13 @@ msgstr "类型"
 msgid "Unconfirmed"
 msgstr "未确认"
 
-#: lib/phoenix_kit/email/core_templates.ex:669
-#: lib/phoenix_kit/users/auth/user_notifier.ex:305
-#: lib/phoenix_kit/users/auth/user_notifier.ex:398
-#: lib/phoenix_kit/users/auth/user_notifier.ex:467
-#: lib/phoenix_kit/users/auth/user_notifier.ex:471
+#: lib/phoenix_kit/email/core_templates.ex:670
+#: lib/phoenix_kit/users/auth/user_notifier.ex:300
+#: lib/phoenix_kit/users/auth/user_notifier.ex:393
+#: lib/phoenix_kit/users/auth/user_notifier.ex:462
+#: lib/phoenix_kit/users/auth/user_notifier.ex:466
+#: lib/phoenix_kit/users/auth/user_notifier.ex:487
 #: lib/phoenix_kit/users/auth/user_notifier.ex:492
-#: lib/phoenix_kit/users/auth/user_notifier.ex:497
 #: lib/phoenix_kit_web/comments_gettext_manifest.ex:64
 #: lib/phoenix_kit_web/components/core/time_display.ex:180
 #: lib/phoenix_kit_web/components/language_switcher.ex:880
@@ -2473,8 +2473,8 @@ msgstr "删除存储桶"
 #: lib/modules/storage/web/settings.html.heex:265
 #: lib/modules/storage/web/settings.html.heex:306
 #: lib/phoenix_kit_web/live/modules/languages.html.heex:251
-#: lib/phoenix_kit_web/live/settings/users.html.heex:660
-#: lib/phoenix_kit_web/live/settings/users.html.heex:706
+#: lib/phoenix_kit_web/live/settings/users.html.heex:661
+#: lib/phoenix_kit_web/live/settings/users.html.heex:707
 #, elixir-autogen, elixir-format
 msgid "Disable"
 msgstr "停用"
@@ -2492,8 +2492,8 @@ msgstr "编辑存储桶"
 #: lib/modules/storage/web/renditions_component.ex:1085
 #: lib/modules/storage/web/settings.html.heex:265
 #: lib/modules/storage/web/settings.html.heex:306
-#: lib/phoenix_kit_web/live/settings/users.html.heex:661
-#: lib/phoenix_kit_web/live/settings/users.html.heex:708
+#: lib/phoenix_kit_web/live/settings/users.html.heex:662
+#: lib/phoenix_kit_web/live/settings/users.html.heex:709
 #, elixir-autogen, elixir-format
 msgid "Enable"
 msgstr "启用"
@@ -2539,8 +2539,8 @@ msgstr "营销"
 msgid "Provider"
 msgstr "提供商"
 
-#: lib/modules/sitemap/web/settings.ex:91
-#: lib/modules/sitemap/web/settings.html.heex:625
+#: lib/modules/sitemap/web/settings.ex:97
+#: lib/modules/sitemap/web/settings.html.heex:722
 #, elixir-autogen, elixir-format
 msgid "Quick Actions"
 msgstr "快捷操作"
@@ -2570,8 +2570,8 @@ msgid "Set Default"
 msgstr "设为默认"
 
 #: lib/modules/storage/web/bucket_page.html.heex:243
-#: lib/modules/storage/web/libraries_component.ex:411
-#: lib/modules/storage/web/libraries_component.ex:550
+#: lib/modules/storage/web/libraries_component.ex:412
+#: lib/modules/storage/web/libraries_component.ex:551
 #: lib/modules/storage/web/library_page.html.heex:138
 #: lib/modules/storage/web/library_page.html.heex:168
 #: lib/modules/storage/web/settings.html.heex:132
@@ -3152,10 +3152,10 @@ msgid "Manage user registration, defaults, and custom fields"
 msgstr "管理用户注册、默认值和自定义字段"
 
 #: lib/modules/storage/web/bucket_form.html.heex:34
-#: lib/modules/storage/web/libraries_component.ex:409
-#: lib/modules/storage/web/libraries_component.ex:544
+#: lib/modules/storage/web/libraries_component.ex:410
+#: lib/modules/storage/web/libraries_component.ex:545
 #: lib/modules/storage/web/library_page.html.heex:83
-#: lib/modules/storage/web/profiles_component.ex:682
+#: lib/modules/storage/web/profiles_component.ex:683
 #: lib/modules/storage/web/renditions_component.ex:432
 #: lib/modules/storage/web/renditions_component.ex:746
 #: lib/modules/storage/web/renditions_component.ex:957
@@ -3174,7 +3174,7 @@ msgstr "管理用户注册、默认值和自定义字段"
 #: lib/phoenix_kit_web/live/settings/api.html.heex:597
 #: lib/phoenix_kit_web/live/settings/api.html.heex:967
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1370
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:285
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:299
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:81
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:138
 #: lib/phoenix_kit_web/live/settings/send_profile_form.html.heex:22
@@ -4041,7 +4041,7 @@ msgstr "连接外部服务以供各模块使用"
 #: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:382
 #: lib/phoenix_kit_web/live/settings/console.ex:392
 #: lib/phoenix_kit_web/live/settings/console.ex:587
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:494
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:579
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:79
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:133
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:423
@@ -4673,10 +4673,10 @@ msgstr "成员已添加到组织"
 msgid "Member removed from organization"
 msgstr "成员已从组织中移除"
 
-#: lib/modules/storage/web/libraries_component.ex:548
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:69
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:363
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:365
+#: lib/modules/storage/web/libraries_component.ex:549
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:70
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:364
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:366
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1453
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1536
 #: lib/phoenix_kit_web/live/users/libraries.html.heex:103
@@ -4753,7 +4753,7 @@ msgstr "没有待处理的邀请"
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:34
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:362
 #: lib/phoenix_kit_web/live/settings/console.ex:590
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:496
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:581
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:86
 #: lib/phoenix_kit_web/live/settings/integrations.ex:344
 #, elixir-autogen, elixir-format
@@ -4763,7 +4763,7 @@ msgstr "未连接"
 #: lib/phoenix_kit_web/components/core/integration_picker.ex:360
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:33
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:358
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:495
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:580
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:82
 #: lib/phoenix_kit_web/live/settings/integrations.ex:343
 #, elixir-autogen, elixir-format
@@ -4951,7 +4951,7 @@ msgstr "选择要添加的用户…"
 #: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:827
 #: lib/phoenix_kit_web/live/integrations/my_integrations.ex:229
 #: lib/phoenix_kit_web/live/integrations/my_integrations.ex:281
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:284
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:298
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:241
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:76
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:136
@@ -5547,7 +5547,7 @@ msgstr "正文已保存"
 
 #: lib/phoenix_kit/notifications/types.ex:360
 #: lib/phoenix_kit/notifications/types.ex:384
-#: lib/phoenix_kit/users/auth.ex:4101
+#: lib/phoenix_kit/users/auth.ex:4671
 #: lib/phoenix_kit_web/components/media_canvas_viewer.html.heex:1100
 #: lib/phoenix_kit_web/live/modules.ex:236
 #: lib/phoenix_kit_web/live/users/user_details.ex:191
@@ -5675,7 +5675,7 @@ msgstr "开"
 msgid "Requires %{module}"
 msgstr "需要 %{module}"
 
-#: lib/modules/sitemap/web/settings.ex:50
+#: lib/modules/sitemap/web/settings.ex:54
 #: lib/modules/sitemap/web/settings.html.heex:5
 #: lib/phoenix_kit_web/live/modules.html.heex:187
 #: lib/phoenix_kit_web/live/modules.html.heex:230
@@ -5876,11 +5876,11 @@ msgid "Reorder"
 msgstr "重新排序"
 
 #: lib/modules/storage/web/bucket_page.html.heex:156
-#: lib/modules/storage/web/libraries_component.ex:426
+#: lib/modules/storage/web/libraries_component.ex:427
 #: lib/modules/storage/web/library_page.html.heex:21
 #: lib/modules/storage/web/profiles_component.ex:582
 #: lib/modules/storage/web/profiles_component.ex:651
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:34
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:35
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1343
 #: lib/phoenix_kit_web/live/modules/languages.html.heex:179
 #: lib/phoenix_kit_web/live/modules/languages.html.heex:351
@@ -5899,148 +5899,148 @@ msgstr "尚未启用任何语言。"
 msgid "Configure sitemap generation and scheduling"
 msgstr "配置站点地图的生成和计划"
 
-#: lib/modules/sitemap/web/settings.html.heex:35
+#: lib/modules/sitemap/web/settings.html.heex:53
 #, elixir-autogen
 msgid "Total URLs"
 msgstr "URL 总数"
 
-#: lib/modules/sitemap/web/settings.html.heex:43
+#: lib/modules/sitemap/web/settings.html.heex:61
 #, elixir-autogen
 msgid "Sitemap Files"
 msgstr "站点地图文件"
 
-#: lib/modules/sitemap/web/settings.html.heex:51
+#: lib/modules/sitemap/web/settings.html.heex:69
 #, elixir-autogen
 msgid "Last Generated"
 msgstr "上次生成"
 
-#: lib/modules/sitemap/web/settings.html.heex:70
+#: lib/modules/sitemap/web/settings.html.heex:88
 #, elixir-autogen
 msgid "Regenerate All"
 msgstr "全部重新生成"
 
-#: lib/modules/sitemap/web/settings.html.heex:89
+#: lib/modules/sitemap/web/settings.html.heex:107
 #, elixir-autogen
 msgid "Router Discovery"
 msgstr "路由发现"
 
-#: lib/modules/sitemap/web/settings.html.heex:92
+#: lib/modules/sitemap/web/settings.html.heex:110
 #, elixir-autogen
 msgid "When enabled, scans all routes and builds a single flat sitemap.xml with URLs from all content sources (shop, entities, posts, publishing). When disabled, each source generates its own sitemap file."
 msgstr "启用后，会扫描所有路由，并用所有内容来源（商店、实体、帖子、发布）的 URL 构建单个扁平的 sitemap.xml。停用后，每个来源会生成各自的站点地图文件。"
 
-#: lib/modules/sitemap/web/settings.html.heex:111
+#: lib/modules/sitemap/web/settings.html.heex:129
 #, elixir-autogen
 msgid "Flat mode active — /sitemap.xml contains all URLs in a single <urlset>"
 msgstr "扁平模式已启用——/sitemap.xml 在单个 <urlset> 中包含所有 URL"
 
-#: lib/modules/sitemap/web/settings.html.heex:117
+#: lib/modules/sitemap/web/settings.html.heex:135
 #, elixir-autogen
 msgid "Routes"
 msgstr "路由"
 
-#: lib/modules/sitemap/web/settings.html.heex:118
+#: lib/modules/sitemap/web/settings.html.heex:136
 #, elixir-autogen
 msgid "Static"
 msgstr "静态"
 
-#: lib/modules/sitemap/web/settings.html.heex:124
-#: lib/modules/sitemap/web/settings.html.heex:210
+#: lib/modules/sitemap/web/settings.html.heex:142
+#: lib/modules/sitemap/web/settings.html.heex:228
 #: lib/phoenix_kit_web/live/modules.ex:250
 #, elixir-autogen
 msgid "Publishing"
 msgstr "发布"
 
-#: lib/modules/sitemap/web/settings.html.heex:131
-#: lib/modules/sitemap/web/settings.html.heex:268
+#: lib/modules/sitemap/web/settings.html.heex:149
+#: lib/modules/sitemap/web/settings.html.heex:286
 #: lib/phoenix_kit_web/live/modules.ex:242
 #, elixir-autogen
 msgid "Entities"
 msgstr "实体"
 
-#: lib/modules/sitemap/web/settings.html.heex:136
-#: lib/modules/sitemap/web/settings.html.heex:316
+#: lib/modules/sitemap/web/settings.html.heex:154
+#: lib/modules/sitemap/web/settings.html.heex:334
 #: lib/phoenix_kit/notifications/types.ex:344
-#: lib/phoenix_kit/users/auth.ex:4099
+#: lib/phoenix_kit/users/auth.ex:4669
 #: lib/phoenix_kit_web/live/modules.ex:248
 #, elixir-autogen
 msgid "Posts"
 msgstr "帖子"
 
-#: lib/modules/sitemap/web/settings.html.heex:141
-#: lib/modules/sitemap/web/settings.html.heex:356
+#: lib/modules/sitemap/web/settings.html.heex:159
+#: lib/modules/sitemap/web/settings.html.heex:374
 #, elixir-autogen
 msgid "Shop"
 msgstr "商店"
 
-#: lib/modules/sitemap/web/settings.html.heex:152
+#: lib/modules/sitemap/web/settings.html.heex:170
 #, elixir-autogen
 msgid "Module Sitemaps"
 msgstr "模块站点地图"
 
-#: lib/modules/sitemap/web/settings.html.heex:155
+#: lib/modules/sitemap/web/settings.html.heex:173
 #, elixir-autogen
 msgid "Each source generates its own sitemap file, referenced by the main sitemap index"
 msgstr "每个来源生成各自的站点地图文件，由主站点地图索引引用"
 
-#: lib/modules/sitemap/web/settings.html.heex:166
+#: lib/modules/sitemap/web/settings.html.heex:184
 #, elixir-autogen
 msgid "Static Pages"
 msgstr "静态页面"
 
-#: lib/modules/sitemap/web/settings.html.heex:177
+#: lib/modules/sitemap/web/settings.html.heex:195
 #, elixir-autogen
 msgid "Homepage and custom static URLs"
 msgstr "首页和自定义静态 URL"
 
-#: lib/modules/sitemap/web/settings.html.heex:197
-#: lib/modules/sitemap/web/settings.html.heex:245
-#: lib/modules/sitemap/web/settings.html.heex:303
-#: lib/modules/sitemap/web/settings.html.heex:343
-#: lib/modules/sitemap/web/settings.html.heex:391
+#: lib/modules/sitemap/web/settings.html.heex:215
+#: lib/modules/sitemap/web/settings.html.heex:263
+#: lib/modules/sitemap/web/settings.html.heex:321
+#: lib/modules/sitemap/web/settings.html.heex:361
+#: lib/modules/sitemap/web/settings.html.heex:409
 #, elixir-autogen
 msgid "View sitemap"
 msgstr "查看站点地图"
 
-#: lib/modules/sitemap/web/settings.html.heex:212
-#: lib/modules/sitemap/web/settings.html.heex:270
-#: lib/modules/sitemap/web/settings.html.heex:318
-#: lib/modules/sitemap/web/settings.html.heex:358
+#: lib/modules/sitemap/web/settings.html.heex:230
+#: lib/modules/sitemap/web/settings.html.heex:288
+#: lib/modules/sitemap/web/settings.html.heex:336
+#: lib/modules/sitemap/web/settings.html.heex:376
 #, elixir-autogen
 msgid "module off"
 msgstr "模块已关闭"
 
-#: lib/modules/sitemap/web/settings.html.heex:225
+#: lib/modules/sitemap/web/settings.html.heex:243
 #, elixir-autogen
 msgid "Blog groups and published posts"
 msgstr "博客分组和已发布的帖子"
 
-#: lib/modules/sitemap/web/settings.html.heex:253
+#: lib/modules/sitemap/web/settings.html.heex:271
 #, elixir-autogen
 msgid "Split by blog group"
 msgstr "按博客分组拆分"
 
-#: lib/modules/sitemap/web/settings.html.heex:283
+#: lib/modules/sitemap/web/settings.html.heex:301
 #, elixir-autogen
 msgid "Dynamic content types (per-type files)"
 msgstr "动态内容类型（按类型分文件）"
 
-#: lib/modules/sitemap/web/settings.html.heex:323
+#: lib/modules/sitemap/web/settings.html.heex:341
 #, elixir-autogen
 msgid "Public posts from Posts module"
 msgstr "来自帖子模块的公开帖子"
 
-#: lib/modules/sitemap/web/settings.html.heex:371
+#: lib/modules/sitemap/web/settings.html.heex:389
 #, elixir-autogen
 msgid "Products, categories, catalog"
 msgstr "产品、分类、目录"
 
-#: lib/modules/sitemap/web/settings.html.heex:406
+#: lib/modules/sitemap/web/settings.html.heex:424
 #, elixir-autogen
 msgid "Auth Pages"
 msgstr "认证页面"
 
-#: lib/modules/sitemap/web/settings.html.heex:413
+#: lib/modules/sitemap/web/settings.html.heex:431
 #: lib/phoenix_kit_web/components/admin_nav.ex:442
 #: lib/phoenix_kit_web/components/admin_nav.ex:504
 #: lib/phoenix_kit_web/components/layouts/root.html.heex:143
@@ -6048,150 +6048,145 @@ msgstr "认证页面"
 msgid "Login"
 msgstr "登录"
 
-#: lib/modules/sitemap/web/settings.html.heex:415
-#: lib/modules/sitemap/web/settings.html.heex:426
+#: lib/modules/sitemap/web/settings.html.heex:433
+#: lib/modules/sitemap/web/settings.html.heex:444
 #, elixir-autogen
 msgid "Always excluded from sitemap"
 msgstr "始终从站点地图中排除"
 
-#: lib/modules/sitemap/web/settings.html.heex:418
-#: lib/modules/sitemap/web/settings.html.heex:429
+#: lib/modules/sitemap/web/settings.html.heex:436
+#: lib/modules/sitemap/web/settings.html.heex:447
 #, elixir-autogen
 msgid "Excluded"
 msgstr "已排除"
 
-#: lib/modules/sitemap/web/settings.html.heex:424
+#: lib/modules/sitemap/web/settings.html.heex:442
 #: lib/phoenix_kit_web/components/layouts/root.html.heex:125
 #, elixir-autogen
 msgid "Logout"
 msgstr "退出登录"
 
-#: lib/modules/sitemap/web/settings.html.heex:435
+#: lib/modules/sitemap/web/settings.html.heex:453
 #: lib/phoenix_kit_web/live/settings/authorization.ex:419
 #: lib/phoenix_kit_web/live/settings/users.ex:103
 #, elixir-autogen
 msgid "Registration"
 msgstr "注册"
 
-#: lib/modules/sitemap/web/settings.html.heex:437
+#: lib/modules/sitemap/web/settings.html.heex:455
 #, elixir-autogen
 msgid "Include in static sitemap"
 msgstr "包含在静态站点地图中"
 
-#: lib/modules/sitemap/web/settings.ex:90
-#: lib/modules/sitemap/web/settings.html.heex:511
+#: lib/modules/sitemap/web/settings.ex:96
+#: lib/modules/sitemap/web/settings.html.heex:529
 #: lib/modules/storage/web/settings.ex:167
 #, elixir-autogen
 msgid "Configuration"
 msgstr "配置"
 
-#: lib/modules/sitemap/web/settings.html.heex:535
+#: lib/modules/sitemap/web/settings.html.heex:553
 #, elixir-autogen
 msgid "Edit in Settings"
 msgstr "在设置中编辑"
 
-#: lib/modules/sitemap/web/settings.html.heex:545
+#: lib/modules/sitemap/web/settings.html.heex:563
 #, elixir-autogen
 msgid "Browser Display Styling"
 msgstr "浏览器显示样式"
 
-#: lib/modules/sitemap/web/settings.html.heex:547
+#: lib/modules/sitemap/web/settings.html.heex:565
 #, elixir-autogen
 msgid "Style XML with XSL for beautiful browser display"
 msgstr "使用 XSL 为 XML 设置样式，以便在浏览器中美观显示"
 
-#: lib/modules/sitemap/web/settings.html.heex:561
+#: lib/modules/sitemap/web/settings.html.heex:579
 #, elixir-autogen
 msgid "Display Style"
 msgstr "显示样式"
 
-#: lib/modules/sitemap/web/settings.html.heex:570
+#: lib/modules/sitemap/web/settings.html.heex:588
 #, elixir-autogen
 msgid "Table (Clean table layout)"
 msgstr "表格（简洁的表格布局）"
 
-#: lib/modules/sitemap/web/settings.html.heex:571
+#: lib/modules/sitemap/web/settings.html.heex:589
 #, elixir-autogen
 msgid "Minimal (Simple list)"
 msgstr "极简（简单列表）"
 
-#: lib/modules/sitemap/web/settings.html.heex:584
+#: lib/modules/sitemap/web/settings.html.heex:602
 #, elixir-autogen
 msgid "Scheduled Generation"
 msgstr "定时生成"
 
-#: lib/modules/sitemap/web/settings.html.heex:599
+#: lib/modules/sitemap/web/settings.html.heex:617
 #, elixir-autogen
 msgid "Regenerate every"
 msgstr "重新生成间隔"
 
-#: lib/modules/sitemap/web/settings.html.heex:605
+#: lib/modules/sitemap/web/settings.html.heex:623
 #, elixir-autogen
 msgid "1 hour"
 msgstr "1 小时"
 
-#: lib/modules/sitemap/web/settings.html.heex:606
+#: lib/modules/sitemap/web/settings.html.heex:624
 #, elixir-autogen
 msgid "6 hours"
 msgstr "6 小时"
 
-#: lib/modules/sitemap/web/settings.html.heex:607
+#: lib/modules/sitemap/web/settings.html.heex:625
 #, elixir-autogen
 msgid "12 hours"
 msgstr "12 小时"
 
-#: lib/modules/sitemap/web/settings.html.heex:608
+#: lib/modules/sitemap/web/settings.html.heex:626
 #, elixir-autogen
 msgid "24 hours"
 msgstr "24 小时"
 
-#: lib/modules/sitemap/web/settings.html.heex:609
+#: lib/modules/sitemap/web/settings.html.heex:627
 #, elixir-autogen
 msgid "48 hours"
 msgstr "48 小时"
 
-#: lib/modules/sitemap/web/settings.html.heex:610
+#: lib/modules/sitemap/web/settings.html.heex:628
 #: lib/phoenix_kit_web/live/notifications/settings.ex:612
 #, elixir-autogen
 msgid "Weekly"
 msgstr "每周"
 
-#: lib/modules/sitemap/web/settings.html.heex:630
+#: lib/modules/sitemap/web/settings.html.heex:727
 #, elixir-autogen
 msgid "Preview Sitemap Source"
 msgstr "预览站点地图源"
 
-#: lib/modules/sitemap/web/settings.html.heex:636
-#, elixir-autogen
-msgid "Clear All Sitemaps"
-msgstr "清除所有站点地图"
-
-#: lib/modules/sitemap/web/settings.html.heex:646
+#: lib/modules/sitemap/web/settings.html.heex:739
 #, elixir-autogen
 msgid "Generated sitemap files:"
 msgstr "已生成的站点地图文件："
 
-#: lib/modules/sitemap/web/settings.html.heex:654
+#: lib/modules/sitemap/web/settings.html.heex:747
 #, elixir-autogen
 msgid "sitemap.xml (index)"
 msgstr "sitemap.xml（索引）"
 
-#: lib/modules/sitemap/web/settings.html.heex:686
+#: lib/modules/sitemap/web/settings.html.heex:779
 #, elixir-autogen
 msgid "/sitemap.xml contains all URLs in a single <urlset>"
 msgstr "/sitemap.xml 在单个 <urlset> 中包含所有 URL"
 
-#: lib/modules/sitemap/web/settings.html.heex:688
+#: lib/modules/sitemap/web/settings.html.heex:781
 #, elixir-autogen
 msgid "/sitemap.xml is a sitemapindex referencing per-module sitemap files"
 msgstr "/sitemap.xml 是一个 sitemapindex，引用各模块的站点地图文件"
 
-#: lib/modules/sitemap/web/settings.html.heex:829
+#: lib/modules/sitemap/web/settings.html.heex:922
 #, elixir-autogen
 msgid "Sitemap Source"
 msgstr "站点地图源"
 
-#: lib/modules/sitemap/web/settings.html.heex:846
+#: lib/modules/sitemap/web/settings.html.heex:939
 #, elixir-autogen
 msgid "Open in Browser"
 msgstr "在浏览器中打开"
@@ -7261,7 +7256,7 @@ msgstr "未找到媒体文件"
 #: lib/phoenix_kit_web/components/core/preview_card.ex:161
 #: lib/phoenix_kit_web/components/media_gallery.html.heex:58
 #: lib/phoenix_kit_web/components/media_gallery.html.heex:59
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:218
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:232
 #: lib/phoenix_kit_web/live/settings/notification_messages.ex:745
 #: lib/phoenix_kit_web/live/settings/website_access.html.heex:383
 #, elixir-autogen, elixir-format
@@ -8039,7 +8034,7 @@ msgstr "员工"
 msgid "Staff module for PhoenixKit — departments, teams, and people."
 msgstr "PhoenixKit 的员工模块——部门、团队和人员。"
 
-#: lib/modules/storage/web/libraries_component.ex:413
+#: lib/modules/storage/web/libraries_component.ex:414
 #: lib/modules/storage/web/library_page.html.heex:274
 #: lib/phoenix_kit_web/live/modules.ex:252
 #, elixir-autogen, elixir-format
@@ -8057,8 +8052,8 @@ msgid "User connections module for PhoenixKit — follows, mutual connections, a
 msgstr "PhoenixKit 的用户关系模块——关注、互相关注和屏蔽"
 
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:425
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:66
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:244
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:67
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:245
 #: lib/phoenix_kit_web/live/settings.ex:65
 #, elixir-autogen, elixir-format
 msgid "General"
@@ -8321,8 +8316,8 @@ msgstr "管理用户账户和角色"
 msgid "Monitor and manage active user sessions"
 msgstr "监控并管理活跃的用户会话"
 
-#: lib/modules/sitemap/web/settings.ex:680
-#: lib/modules/sitemap/web/settings.ex:695
+#: lib/modules/sitemap/web/settings.ex:733
+#: lib/modules/sitemap/web/settings.ex:748
 #: lib/modules/storage/web/bucket_page.html.heex:379
 #: lib/phoenix_kit/integrations/providers.ex:1622
 #: lib/phoenix_kit/utils/date.ex:338
@@ -8787,7 +8782,7 @@ msgstr "浏览不再附属于任何记录的文件（孤立媒体），以便您
 msgid "Cannot edit a folder outside the allowed scope"
 msgstr "无法编辑允许范围之外的文件夹"
 
-#: lib/phoenix_kit/email/core_templates.ex:247
+#: lib/phoenix_kit/email/core_templates.ex:248
 #: lib/phoenix_kit/notifications/channels/email.ex:148
 #: lib/phoenix_kit/notifications/messages.ex:219
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:260
@@ -9446,8 +9441,8 @@ msgstr "欢迎回来"
 msgid "optional"
 msgstr "可选"
 
-#: lib/modules/sitemap/web/settings.ex:92
-#: lib/modules/sitemap/web/settings.html.heex:713
+#: lib/modules/sitemap/web/settings.ex:98
+#: lib/modules/sitemap/web/settings.html.heex:806
 #, elixir-autogen, elixir-format
 msgid "Advanced"
 msgstr "高级"
@@ -9491,7 +9486,7 @@ msgstr "当前使用项目徽标。"
 msgid "Currently using the site icon."
 msgstr "当前使用站点图标。"
 
-#: lib/modules/sitemap/web/settings.html.heex:775
+#: lib/modules/sitemap/web/settings.html.heex:868
 #, elixir-autogen, elixir-format
 msgid "Custom URLs"
 msgstr "自定义 URL"
@@ -9507,12 +9502,12 @@ msgstr "示例："
 msgid "Features"
 msgstr "功能"
 
-#: lib/modules/sitemap/web/settings.html.heex:778
+#: lib/modules/sitemap/web/settings.html.heex:871
 #, elixir-autogen, elixir-format
 msgid "JSON array of extra static URL entries (path, priority, changefreq, title, category)."
 msgstr "额外静态 URL 条目的 JSON 数组（path、priority、changefreq、title、category）。"
 
-#: lib/modules/sitemap/web/settings.html.heex:802
+#: lib/modules/sitemap/web/settings.html.heex:895
 #, elixir-autogen, elixir-format
 msgid "JSON array of route configurations (plug or path, priority, changefreq, title, category). Replaces the built-in defaults entirely when saved — an empty list removes the homepage entry too."
 msgstr "路由配置的 JSON 数组（plug 或 path、priority、changefreq、title、category）。保存后将完全替换内置默认值——空列表也会移除首页条目。"
@@ -9522,7 +9517,7 @@ msgstr "路由配置的 JSON 数组（plug 或 path、priority、changefreq、ti
 msgid "Logo displayed across the application. Falls back to the site icon, then the project title text."
 msgstr "在整个应用中显示的徽标。依次回退到站点图标和项目标题文字。"
 
-#: lib/modules/sitemap/web/settings.html.heex:716
+#: lib/modules/sitemap/web/settings.html.heex:809
 #, elixir-autogen, elixir-format
 msgid "Low-level Router Discovery and static-page settings. Most sites won't need these — they were previously only reachable by editing the database directly."
 msgstr "底层的路由发现和静态页面设置。大多数站点无需使用——此前只能直接编辑数据库来修改。"
@@ -9532,12 +9527,12 @@ msgstr "底层的路由发现和静态页面设置。大多数站点无需使用
 msgid "Mobile background preview"
 msgstr "移动端背景预览"
 
-#: lib/modules/sitemap/web/settings.html.heex:755
+#: lib/modules/sitemap/web/settings.html.heex:848
 #, elixir-autogen, elixir-format
 msgid "One pipeline name per line. Added on top of the built-in defaults:"
 msgstr "每行一个管道名称。将添加到内置默认值之上："
 
-#: lib/modules/sitemap/web/settings.html.heex:752
+#: lib/modules/sitemap/web/settings.html.heex:845
 #, elixir-autogen, elixir-format
 msgid "Protected Pipelines"
 msgstr "受保护的管道"
@@ -9547,7 +9542,7 @@ msgstr "受保护的管道"
 msgid "Public base URL of this application"
 msgstr "此应用的公开基础 URL"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:391
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:431
 #, elixir-autogen, elixir-format
 msgid "Recipient"
 msgstr "收件人"
@@ -9557,27 +9552,27 @@ msgstr "收件人"
 msgid "Reset ALL settings to their defaults? Your title, logo, formats and feature toggles will be replaced. This cannot be undone."
 msgstr "将所有设置重置为默认值？您的标题、徽标、格式和功能开关都将被替换。此操作无法撤销。"
 
-#: lib/modules/sitemap/web/settings.html.heex:726
+#: lib/modules/sitemap/web/settings.html.heex:819
 #, elixir-autogen, elixir-format
 msgid "Router Discovery: Exclude Patterns"
 msgstr "路由发现：排除规则"
 
-#: lib/modules/sitemap/web/settings.html.heex:792
+#: lib/modules/sitemap/web/settings.html.heex:885
 #, elixir-autogen, elixir-format
 msgid "Save Custom URLs"
 msgstr "保存自定义 URL"
 
-#: lib/modules/sitemap/web/settings.html.heex:745
+#: lib/modules/sitemap/web/settings.html.heex:838
 #, elixir-autogen, elixir-format
 msgid "Save Exclude Patterns"
 msgstr "保存排除规则"
 
-#: lib/modules/sitemap/web/settings.html.heex:768
+#: lib/modules/sitemap/web/settings.html.heex:861
 #, elixir-autogen, elixir-format
 msgid "Save Protected Pipelines"
 msgstr "保存受保护的管道"
 
-#: lib/modules/sitemap/web/settings.html.heex:816
+#: lib/modules/sitemap/web/settings.html.heex:909
 #, elixir-autogen, elixir-format
 msgid "Save Static Routes"
 msgstr "保存静态路由"
@@ -9618,7 +9613,7 @@ msgstr "站点图标预览"
 msgid "Square, at least 512×512 pixels."
 msgstr "正方形，至少 512×512 像素。"
 
-#: lib/modules/sitemap/web/settings.html.heex:799
+#: lib/modules/sitemap/web/settings.html.heex:892
 #, elixir-autogen, elixir-format
 msgid "Static Routes"
 msgstr "静态路由"
@@ -10010,11 +10005,6 @@ msgstr "尝试次数过多，请稍后再试。"
 msgid "AI model access via xAI (Grok models)"
 msgstr "通过 xAI 访问 AI 模型（Grok 模型）"
 
-#: lib/phoenix_kit/integrations/providers.ex:1154
-#, elixir-autogen, elixir-format
-msgid "AWS Simple Email Service (SMTP credentials via SES API)"
-msgstr "AWS Simple Email Service（通过 SES API 获取 SMTP 凭据）"
-
 #: lib/phoenix_kit/integrations/providers.ex:1153
 #, elixir-autogen, elixir-format
 msgid "Amazon SES"
@@ -10393,7 +10383,7 @@ msgstr "AWS SES 繁忙，请稍后重试"
 msgid "Acme Newsletter"
 msgstr "Acme Newsletter"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:277
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:291
 #, elixir-autogen, elixir-format
 msgid "Add one"
 msgstr "添加一个"
@@ -10418,11 +10408,6 @@ msgstr "汇总"
 #, elixir-autogen, elixir-format
 msgid "Aggregation updated."
 msgstr "汇总已更新。"
-
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:361
-#, elixir-autogen, elixir-format
-msgid "All outbound core mail — authentication, notifications — routes through this integration when set. Leave unset to use the static mailer above. For newsletter broadcasts, see"
-msgstr "设置后，所有对外发送的核心邮件（身份验证、通知）都将通过此集成发送。不设置则使用上方的静态邮件发送器。关于新闻通讯群发，请参阅"
 
 #: lib/phoenix_kit_web/live/settings/users.html.heex:208
 #, elixir-autogen, elixir-format
@@ -10521,7 +10506,7 @@ msgstr "以逗号分隔的标签，附加到每封邮件，用于在 Brevo 统�
 msgid "Configuration set"
 msgstr "配置集"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:254
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:268
 #, elixir-autogen, elixir-format
 msgid "Configured"
 msgstr "已配置"
@@ -10603,12 +10588,12 @@ msgstr "无法保存"
 msgid "Could not save sender identity"
 msgstr "无法保存发件人身份"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:309
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:366
 #, elixir-autogen, elixir-format
 msgid "Could not send test email: %{reason}"
 msgstr "无法发送测试邮件：%{reason}"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:298
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:355
 #, elixir-autogen, elixir-format
 msgid "Could not send test email: the send integration is missing required field(s): %{fields}"
 msgstr "无法发送测试邮件：发送集成缺少必填字段：%{fields}"
@@ -10623,7 +10608,8 @@ msgstr "无法设置默认发送配置"
 msgid "Could not update aggregation."
 msgstr "无法更新汇总。"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:161
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:159
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:280
 #, elixir-autogen, elixir-format
 msgid "Could not update default send integration"
 msgstr "无法更新默认发送集成"
@@ -10679,12 +10665,12 @@ msgstr "默认编辑器模式"
 msgid "Default Newsletter Profile"
 msgstr "默认新闻通讯配置"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:357
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:371
 #, elixir-autogen, elixir-format
 msgid "Default Transactional Integration"
 msgstr "默认事务性集成"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:156
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:275
 #, elixir-autogen, elixir-format
 msgid "Default send integration updated"
 msgstr "默认发送集成已更新"
@@ -10733,7 +10719,7 @@ msgstr "编辑发送配置设置"
 msgid "Email confirmed. Welcome!"
 msgstr "邮箱已确认。欢迎！"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:269
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:283
 #, elixir-autogen, elixir-format
 msgid "Email-capable integrations"
 msgstr "支持电子邮件的集成"
@@ -10743,7 +10729,7 @@ msgstr "支持电子邮件的集成"
 msgid "Encryption"
 msgstr "加密"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:265
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:263
 #, elixir-autogen, elixir-format
 msgid "Enter a recipient email address"
 msgstr "请输入收件人邮箱地址"
@@ -10774,13 +10760,13 @@ msgstr "发件人"
 msgid "From @BotFather → /newbot (or /token for an existing bot)"
 msgstr "来自 @BotFather → /newbot（已有机器人则使用 /token）"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:65
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:79
 #: lib/phoenix_kit_web/live/settings/send_profile_form.html.heex:51
 #, elixir-autogen, elixir-format
 msgid "From email"
 msgstr "发件人邮箱"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:58
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:72
 #: lib/phoenix_kit_web/live/settings/send_profile_form.html.heex:44
 #, elixir-autogen, elixir-format
 msgid "From name"
@@ -10880,7 +10866,7 @@ msgstr "无效的端口：%{port}"
 msgid "Invalid timeout: %{value}"
 msgstr "无效的超时：%{value}"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:70
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:84
 #, elixir-autogen, elixir-format
 msgid "Leave a field blank to fall back to the application config or built-in default."
 msgstr "将字段留空则回退到应用配置或内置默认值。"
@@ -10957,11 +10943,6 @@ msgstr "我的设置"
 msgid "New send profile"
 msgstr "新建发送配置"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:261
-#, elixir-autogen, elixir-format
-msgid "No adapter configured for the static mailer. Set one in your application config, or connect an email-capable integration below and pick it as the default transactional integration."
-msgstr "未为静态邮件发送器配置适配器。请在应用配置中设置，或在下方连接支持电子邮件的集成并将其选为默认事务性集成。"
-
 #: lib/phoenix_kit/integrations/validators.ex:987
 #, elixir-autogen, elixir-format
 msgid "No bot token configured"
@@ -10972,7 +10953,7 @@ msgstr "未配置机器人令牌"
 msgid "No dismissed notifications"
 msgstr "没有已忽略的通知"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:272
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:286
 #, elixir-autogen, elixir-format
 msgid "No email-capable integrations connected yet."
 msgstr "尚未连接支持电子邮件的集成。"
@@ -11002,7 +10983,7 @@ msgstr "没有未读通知"
 msgid "None — plaintext"
 msgstr "无（明文）"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:372
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:412
 #, elixir-autogen, elixir-format
 msgid "None — use the static mailer"
 msgstr "无，使用静态邮件发送器"
@@ -11114,7 +11095,7 @@ msgstr "回复地址"
 msgid "Require email confirmation before using the app"
 msgstr "使用应用前需要确认邮箱"
 
-#: lib/modules/storage/web/libraries_component.ex:613
+#: lib/modules/storage/web/libraries_component.ex:618
 #: lib/phoenix_kit_web/components/core/form_draft.ex:114
 #: lib/phoenix_kit_web/components/image_editor.ex:1022
 #: lib/phoenix_kit_web/components/media_browser/grid_view.html.heex:205
@@ -11176,7 +11157,7 @@ msgstr "STARTTLS，必须"
 msgid "Same as after login"
 msgstr "与登录后相同"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:75
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:89
 #, elixir-autogen, elixir-format
 msgid "Save sender identity"
 msgstr "保存发件人身份"
@@ -11213,7 +11194,7 @@ msgstr "未找到发送配置"
 msgid "Send profile saved successfully"
 msgstr "发送配置已成功保存"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:397
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:437
 #, elixir-autogen, elixir-format
 msgid "Send test email"
 msgstr "发送测试邮件"
@@ -11259,12 +11240,12 @@ msgstr "签名（HTML）"
 msgid "Signature (plain text)"
 msgstr "签名（纯文本）"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:244
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:258
 #, elixir-autogen, elixir-format
 msgid "Static mailer: built-in PhoenixKit mailer"
 msgstr "静态邮件发送器：PhoenixKit 内置邮件发送器"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:246
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:260
 #, elixir-autogen, elixir-format
 msgid "Static mailer: parent app mailer (%{module})"
 msgstr "静态邮件发送器：上级应用的邮件发送器（%{module}）"
@@ -11294,17 +11275,17 @@ msgid "Telegram error %{status}"
 msgstr "Telegram 错误 %{status}"
 
 #: lib/phoenix_kit_web/live/settings/email_sending.ex:112
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:381
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:421
 #, elixir-autogen, elixir-format
 msgid "Test Send"
 msgstr "测试发送"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:278
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:290
 #, elixir-autogen, elixir-format
 msgid "Test email from %{site}"
 msgstr "来自 %{site} 的测试邮件"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:290
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:337
 #, elixir-autogen, elixir-format
 msgid "Test email sent to %{recipient}"
 msgstr "测试邮件已发送至 %{recipient}"
@@ -11329,11 +11310,6 @@ msgstr "这已经是您的账户。"
 msgid "The CA certificate is not a valid PEM bundle (expected a -----BEGIN CERTIFICATE----- block)"
 msgstr "该 CA 证书不是有效的 PEM 证书包（应包含 -----BEGIN CERTIFICATE----- 块）"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:44
-#, elixir-autogen, elixir-format
-msgid "The email tracking module only records messages sent from a full address (name@domain.tld). With %{email} mail is still delivered, but nothing is written to the email log — silently."
-msgstr "电子邮件跟踪模块只记录从完整地址（name@domain.tld）发送的邮件。使用 %{email} 时邮件仍会送达，但不会写入邮件日志，且不会有任何提示。"
-
 #: lib/phoenix_kit/integrations/probe.ex:143
 #, elixir-autogen, elixir-format
 msgid "The service did not respond in time"
@@ -11350,7 +11326,7 @@ msgstr "无法在此处添加该提供商"
 msgid "This send profile will be permanently deleted."
 msgstr "此发送配置将被永久删除。"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:41
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:55
 #, elixir-autogen, elixir-format
 msgid "This sender address cannot be logged"
 msgstr "无法记录此发件人地址"
@@ -11361,7 +11337,7 @@ msgid "Timeout (seconds)"
 msgstr "超时（秒）"
 
 #: lib/phoenix_kit_web/live/settings/email_sending.ex:100
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:234
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:248
 #, elixir-autogen, elixir-format
 msgid "Transport"
 msgstr "传输方式"
@@ -11385,11 +11361,6 @@ msgstr "已取消关联。向机器人发送消息并点击“测试”即可重
 #, elixir-autogen, elixir-format
 msgid "Update send profile"
 msgstr "更新发送配置"
-
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:236
-#, elixir-autogen, elixir-format
-msgid "Used when no default transactional integration is selected below."
-msgstr "未在下方选择默认事务性集成时使用。"
 
 #: lib/phoenix_kit_web/users/session.ex:587
 #, elixir-autogen, elixir-format
@@ -11446,7 +11417,7 @@ msgstr "这里的内容您都已读完。"
 msgid "Your own service connections — only you can see these"
 msgstr "您自己的服务连接，仅您本人可见"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:258
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:272
 #, elixir-autogen, elixir-format
 msgid "adapter"
 msgstr "适配器"
@@ -11577,7 +11548,7 @@ msgstr "请输入您的推荐码"
 msgid "Log out"
 msgstr "退出登录"
 
-#: lib/modules/sitemap/web/settings.html.heex:730
+#: lib/modules/sitemap/web/settings.html.heex:823
 #, elixir-autogen, elixir-format
 msgid "One regular expression per line. Added on top of the built-in defaults, which always apply:"
 msgstr "每行一个正则表达式。将添加到始终生效的内置默认值之上："
@@ -11588,7 +11559,7 @@ msgstr "每行一个正则表达式。将添加到始终生效的内置默认值
 msgid "Referral code"
 msgstr "推荐码"
 
-#: lib/modules/sitemap/web/settings.html.heex:693
+#: lib/modules/sitemap/web/settings.html.heex:786
 #, elixir-autogen, elixir-format
 msgid "Served at the site root as well as under the PhoenixKit prefix, because that is where crawlers look. A priv/static/sitemap.xml file would be served instead of this one."
 msgstr "除 PhoenixKit 前缀下外，还会在站点根路径提供，因为爬虫会在那里查找。如果存在 priv/static/sitemap.xml 文件，则会改为提供该文件。"
@@ -11616,7 +11587,7 @@ msgstr "本站仅限受邀者访问。请输入您获得的代码以继续。"
 msgid "Welcome! Your referral code has been accepted."
 msgstr "欢迎！您的推荐码已被接受。"
 
-#: lib/modules/sitemap/web/settings.html.heex:702
+#: lib/modules/sitemap/web/settings.html.heex:795
 #, elixir-autogen, elixir-format
 msgid "has the robots.txt line that points crawlers here."
 msgstr "包含指向此处的 robots.txt 行。"
@@ -11755,7 +11726,7 @@ msgstr "Amazon Bedrock"
 msgid "Answer 403 to requests whose User-Agent matches a blocked group, for bots that ignore robots.txt."
 msgstr "对 User-Agent 匹配被拦截分组的请求返回 403，适用于忽略 robots.txt 的机器人。"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:332
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:346
 #, elixir-autogen, elixir-format
 msgid "Auth mail carries single-use tokens, and /dev/mailbox has no authentication — anyone who can reach this server can read them. Only for closed environments."
 msgstr "身份验证邮件包含一次性令牌，而 /dev/mailbox 没有身份验证，任何能访问此服务器的人都可以读取。仅限封闭环境使用。"
@@ -11816,12 +11787,12 @@ msgstr "无法连接 %{region} 的 Bedrock"
 msgid "Could not send that request."
 msgstr "无法发送该请求。"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:185
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:183
 #, elixir-autogen, elixir-format
 msgid "Could not update the mailbox setting"
 msgstr "无法更新邮箱设置"
 
-#: lib/modules/sitemap/web/settings.html.heex:700
+#: lib/modules/sitemap/web/settings.html.heex:793
 #, elixir-autogen, elixir-format
 msgid "Crawler settings"
 msgstr "爬虫设置"
@@ -11852,7 +11823,7 @@ msgstr "创建令牌"
 msgid "Decide who may read this site — indexing directives, per-bot access, and what crawlers and AI assistants are told."
 msgstr "决定谁可以读取本站：索引指令、按机器人设置的访问权限，以及向爬虫和 AI 助手提供的信息。"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:349
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:363
 #, elixir-autogen, elixir-format
 msgid "Deliver development mail to /dev/mailbox"
 msgstr "将开发邮件投递到 /dev/mailbox"
@@ -11930,17 +11901,17 @@ msgstr "密钥已通过身份验证，但在 %{region} 中未获授权，请在�
 msgid "Lets people type @ to mention someone and # to link a record, anywhere they can write free text. Turning it off stops the suggestions; mentions already written stay readable as plain text."
 msgstr "允许用户在任何可输入自由文本的位置输入 @ 提及某人、输入 # 链接记录。关闭后将不再显示建议；已写入的提及仍以纯文本形式可读。"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:319
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:333
 #, elixir-autogen, elixir-format
 msgid "Local dev mailbox"
 msgstr "本地开发邮箱"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:176
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:174
 #, elixir-autogen, elixir-format
 msgid "Local mailbox disabled — outgoing dev mail goes to the server log"
 msgstr "本地邮箱已停用，对外开发邮件将写入服务器日志"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:172
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:170
 #, elixir-autogen, elixir-format
 msgid "Local mailbox enabled — tokens in auth mail are now readable at /dev/mailbox"
 msgstr "本地邮箱已启用，身份验证邮件中的令牌现在可在 /dev/mailbox 读取"
@@ -12061,7 +12032,7 @@ msgstr "兼容 OpenAI 的端点（`…/openai/v1`）目前仅提供 `openai.gpt-
 msgid "The key's IAM identity must allow the `bedrock:CallWithBearerToken` action — without it every Bearer call answers 403 even when invoke permissions are in place."
 msgstr "该密钥的 IAM 身份必须允许 `bedrock:CallWithBearerToken` 操作，否则即使已有调用权限，每次 Bearer 调用也会返回 403。"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:340
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:354
 #, elixir-autogen, elixir-format
 msgid "The mailbox is off: outgoing mail is written to the server log instead."
 msgstr "邮箱已关闭：对外邮件将改为写入服务器日志。"
@@ -12116,7 +12087,7 @@ msgstr "在 SES 中验证发件人"
 msgid "What do you need it for?"
 msgstr "您需要用它做什么？"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:324
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:338
 #, elixir-autogen, elixir-format
 msgid "Where development mail goes while the resolved transport is the local adapter."
 msgstr "当解析出的传输方式为本地适配器时，开发邮件的去向。"
@@ -13754,23 +13725,23 @@ msgstr "管理员移除了您账户上的一条备注。"
 msgid "An administrator signed in to your account for support."
 msgstr "管理员为提供支持登录了您的账户。"
 
-#: lib/phoenix_kit/email/core_templates.ex:392
+#: lib/phoenix_kit/email/core_templates.ex:393
 #, elixir-autogen, elixir-format
 msgid "Complete your registration"
 msgstr "完成您的注册"
 
-#: lib/phoenix_kit/email/core_templates.ex:312
+#: lib/phoenix_kit/email/core_templates.ex:313
 #: lib/phoenix_kit_web/users/confirmation.ex:18
 #, elixir-autogen, elixir-format
 msgid "Confirm your account"
 msgstr "确认您的账户"
 
-#: lib/phoenix_kit/email/core_templates.ex:352
+#: lib/phoenix_kit/email/core_templates.ex:353
 #, elixir-autogen, elixir-format
 msgid "Confirm your email change"
 msgstr "确认您的邮箱更改"
 
-#: lib/phoenix_kit/email/core_templates.ex:476
+#: lib/phoenix_kit/email/core_templates.ex:477
 #, elixir-autogen, elixir-format
 msgid "New login to your account"
 msgstr "您的账户有新的登录"
@@ -13780,7 +13751,7 @@ msgstr "您的账户有新的登录"
 msgid "New notification."
 msgstr "新通知。"
 
-#: lib/phoenix_kit/email/core_templates.ex:332
+#: lib/phoenix_kit/email/core_templates.ex:333
 #, elixir-autogen, elixir-format
 msgid "Reset your password"
 msgstr "重置您的密码"
@@ -13815,8 +13786,8 @@ msgstr "您似乎位于 %{zone}，这与您保存的时区不一致。"
 msgid "You have a new notification."
 msgstr "您有一条新通知。"
 
-#: lib/phoenix_kit/email/core_templates.ex:414
-#: lib/phoenix_kit/email/core_templates.ex:456
+#: lib/phoenix_kit/email/core_templates.ex:415
+#: lib/phoenix_kit/email/core_templates.ex:457
 #, elixir-autogen, elixir-format
 msgid "You've been invited to join {{organization_name}}"
 msgstr "您已被邀请加入 {{organization_name}}"
@@ -13886,7 +13857,7 @@ msgstr "您的角色已更新（新增：%{roles}）。"
 msgid "Your roles were updated."
 msgstr "您的角色已更新。"
 
-#: lib/phoenix_kit/email/core_templates.ex:372
+#: lib/phoenix_kit/email/core_templates.ex:373
 #, elixir-autogen, elixir-format
 msgid "Your secure login link"
 msgstr "您的安全登录链接"
@@ -14076,7 +14047,7 @@ msgstr "默认集成"
 msgid "Local Dev Mailbox"
 msgstr "本地开发邮箱"
 
-#: lib/modules/sitemap/web/settings.ex:89
+#: lib/modules/sitemap/web/settings.ex:95
 #, elixir-autogen, elixir-format
 msgid "Sources"
 msgstr "来源"
@@ -14235,7 +14206,7 @@ msgid "OG"
 msgstr "OG"
 
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:488
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:365
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:379
 #: lib/phoenix_kit_web/live/settings/send_profile_form.ex:26
 #: lib/phoenix_kit_web/live/settings/send_profiles.ex:26
 #, elixir-autogen, elixir-format
@@ -14269,7 +14240,7 @@ msgstr "当前没有已启用的模块。"
 msgid "Service-wide default profile used by newsletter broadcasts. Transactional mail (auth, notifications) is routed by the Default Transactional Integration on the Emails Transactional page."
 msgstr "通讯简报群发使用的全站默认配置。事务邮件（认证、通知）按“事务邮件”页面上的默认事务集成路由发送。"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:281
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:293
 #, elixir-autogen, elixir-format
 msgid "This is a test email sent from the Emails Transactional settings page."
 msgstr "这是从“事务邮件”设置页面发送的测试邮件。"
@@ -14284,6 +14255,7 @@ msgstr "请确认您的邮箱以继续"
 msgid "Resend email"
 msgstr "重新发送邮件"
 
+#: lib/modules/sitemap/web/settings.html.heex:690
 #: lib/phoenix_kit_web/users/confirmation_instructions.html.heex:19
 #, elixir-autogen, elixir-format
 msgid "Sent"
@@ -14294,27 +14266,27 @@ msgstr "已发送"
 msgid "We sent a confirmation link to %{email}."
 msgstr "我们已向 %{email} 发送了确认链接。"
 
-#: lib/phoenix_kit/users/auth.ex:4094
+#: lib/phoenix_kit/users/auth.ex:4664
 #, elixir-autogen, elixir-format
 msgid "Admin notes"
 msgstr "管理员备注"
 
-#: lib/phoenix_kit/users/auth.ex:4091
+#: lib/phoenix_kit/users/auth.ex:4661
 #, elixir-autogen, elixir-format
 msgid "Billing profiles"
 msgstr "账单资料"
 
-#: lib/phoenix_kit/users/auth.ex:4112
+#: lib/phoenix_kit/users/auth.ex:4682
 #, elixir-autogen, elixir-format
 msgid "Email logs"
 msgstr "邮件日志"
 
-#: lib/phoenix_kit/users/auth.ex:4090
+#: lib/phoenix_kit/users/auth.ex:4660
 #, elixir-autogen, elixir-format
 msgid "OAuth connections"
 msgstr "OAuth 连接"
 
-#: lib/phoenix_kit/users/auth.ex:4097
+#: lib/phoenix_kit/users/auth.ex:4667
 #, elixir-autogen, elixir-format
 msgid "Orders"
 msgstr "订单"
@@ -14330,22 +14302,22 @@ msgstr "永久删除"
 msgid "Permanently Delete User"
 msgstr "永久删除用户"
 
-#: lib/phoenix_kit/users/auth.ex:4089
+#: lib/phoenix_kit/users/auth.ex:4659
 #, elixir-autogen, elixir-format
 msgid "Role assignments"
 msgstr "角色分配"
 
-#: lib/phoenix_kit/users/auth.ex:4088
+#: lib/phoenix_kit/users/auth.ex:4658
 #, elixir-autogen, elixir-format
 msgid "Session and other tokens"
 msgstr "会话及其他令牌"
 
-#: lib/phoenix_kit/users/auth.ex:4093
+#: lib/phoenix_kit/users/auth.ex:4663
 #, elixir-autogen, elixir-format
 msgid "Shopping carts"
 msgstr "购物车"
 
-#: lib/phoenix_kit/users/auth.ex:4110
+#: lib/phoenix_kit/users/auth.ex:4680
 #, elixir-autogen, elixir-format
 msgid "Support tickets"
 msgstr "支持工单"
@@ -15329,7 +15301,7 @@ msgstr "所选文件不是可用的图片"
 msgid "Title & description"
 msgstr "标题和描述"
 
-#: lib/phoenix_kit/email/core_templates.ex:667
+#: lib/phoenix_kit/email/core_templates.ex:668
 #, elixir-autogen, elixir-format
 msgid "%{location} (approximate)"
 msgstr "%{location}（大致）"
@@ -15357,7 +15329,7 @@ msgstr "尝试次数"
 msgid "Failed sign-in attempts"
 msgstr "登录失败的尝试"
 
-#: lib/phoenix_kit/email/core_templates.ex:505
+#: lib/phoenix_kit/email/core_templates.ex:506
 #, elixir-autogen, elixir-format
 msgid "Failed sign-in attempts on your account"
 msgstr "您账户上登录失败的尝试"
@@ -15383,7 +15355,7 @@ msgstr "网络"
 msgid "Sign-ins to your account that did not succeed. Nobody got in."
 msgstr "未成功的账户登录。没有人进入。"
 
-#: lib/phoenix_kit/email/core_templates.ex:681
+#: lib/phoenix_kit/email/core_templates.ex:682
 #, elixir-autogen, elixir-format
 msgid "There was also %{count} failed sign-in attempt on your account in the last 24 hours."
 msgid_plural "There were also %{count} failed sign-in attempts on your account in the last 24 hours."
@@ -15636,7 +15608,7 @@ msgstr "未显示任何列。"
 msgid "Standard fields"
 msgstr "标准字段"
 
-#: lib/modules/storage/web/libraries_component.ex:402
+#: lib/modules/storage/web/libraries_component.ex:403
 #: lib/modules/storage/web/profiles_component.ex:561
 #: lib/modules/storage/web/renditions_component.ex:394
 #, elixir-autogen, elixir-format
@@ -15653,7 +15625,7 @@ msgstr "创建"
 msgid "Library"
 msgstr "库"
 
-#: lib/modules/storage/web/libraries_component.ex:121
+#: lib/modules/storage/web/libraries_component.ex:122
 #, elixir-autogen, elixir-format
 msgid "Library \"%{name}\" created"
 msgstr "库“%{name}”已创建"
@@ -15663,16 +15635,16 @@ msgstr "库“%{name}”已创建"
 msgid "Library deleted"
 msgstr "库已删除"
 
-#: lib/modules/storage/web/libraries_component.ex:274
-#: lib/modules/storage/web/libraries_component.ex:363
-#: lib/modules/storage/web/libraries_component.ex:366
+#: lib/modules/storage/web/libraries_component.ex:275
+#: lib/modules/storage/web/libraries_component.ex:364
+#: lib/modules/storage/web/libraries_component.ex:367
 #: lib/modules/storage/web/library_page.ex:389
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:248
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:249
 #, elixir-autogen, elixir-format
 msgid "Library name"
 msgstr "库名称"
 
-#: lib/modules/storage/web/libraries_component.ex:343
+#: lib/modules/storage/web/libraries_component.ex:344
 #: lib/phoenix_kit_web/live/components/library_settings.ex:2059
 #, elixir-autogen, elixir-format
 msgid "New library"
@@ -15693,7 +15665,7 @@ msgid "Library not found"
 msgstr "未找到库"
 
 #: lib/modules/storage/web/bucket_page.html.heex:143
-#: lib/modules/storage/web/libraries_component.ex:334
+#: lib/modules/storage/web/libraries_component.ex:335
 #: lib/modules/storage/web/library_page.html.heex:10
 #: lib/modules/storage/web/profiles_component.ex:570
 #: lib/modules/storage/web/profiles_component.ex:618
@@ -15741,13 +15713,13 @@ msgstr "使用 GitHub 继续"
 msgid "Continue with Google"
 msgstr "使用 Google 继续"
 
-#: lib/modules/storage/web/libraries_component.ex:473
+#: lib/modules/storage/web/libraries_component.ex:474
 #, elixir-autogen, elixir-format
 msgid "Allow user libraries"
 msgstr "允许用户库"
 
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1159
-#: lib/phoenix_kit_web/live/users/libraries.ex:295
+#: lib/phoenix_kit_web/live/users/libraries.ex:302
 #, elixir-autogen, elixir-format
 msgid "Contributor"
 msgstr "贡献者"
@@ -15763,7 +15735,7 @@ msgid "Default library changed"
 msgstr "默认库已更改"
 
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1545
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2624
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2625
 #, elixir-autogen, elixir-format
 msgid "Leave"
 msgstr "退出"
@@ -15778,7 +15750,7 @@ msgstr "退出“%{name}”？"
 msgid "Libraries are not available"
 msgstr "库不可用"
 
-#: lib/modules/storage/web/libraries_component.ex:494
+#: lib/modules/storage/web/libraries_component.ex:495
 #, elixir-autogen, elixir-format
 msgid "Libraries per user"
 msgstr "每位用户的库数量"
@@ -15805,7 +15777,7 @@ msgstr "管理库"
 
 #: lib/phoenix_kit/users/relationship_types.ex:354
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1158
-#: lib/phoenix_kit_web/live/users/libraries.ex:294
+#: lib/phoenix_kit_web/live/users/libraries.ex:301
 #, elixir-autogen, elixir-format
 msgid "Manager"
 msgstr "管理者"
@@ -15840,34 +15812,34 @@ msgstr "还没有成员：只有所有者能看到此库。"
 msgid "No user has that email"
 msgstr "没有使用该邮箱的用户"
 
-#: lib/modules/storage/web/libraries_component.ex:537
+#: lib/modules/storage/web/libraries_component.ex:538
 #, elixir-autogen, elixir-format
 msgid "No user libraries yet."
 msgstr "暂无用户库。"
 
-#: lib/phoenix_kit_web/live/users/libraries.ex:297
+#: lib/phoenix_kit_web/live/users/libraries.ex:304
 #, elixir-autogen, elixir-format
 msgid "Opened as admin"
 msgstr "以管理员身份打开"
 
-#: lib/modules/storage/web/libraries_component.ex:630
+#: lib/modules/storage/web/libraries_component.ex:635
 #: lib/phoenix_kit_web/live/users/libraries.html.heex:95
 #, elixir-autogen, elixir-format
 msgid "Opening a user's library is recorded in the audit log."
 msgstr "打开用户的库会被记录在审计日志中。"
 
-#: lib/modules/storage/web/libraries_component.ex:545
+#: lib/modules/storage/web/libraries_component.ex:546
 #: lib/phoenix_kit/users/roles.ex:510
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1157
 #: lib/phoenix_kit_web/live/settings/api.html.heex:410
 #: lib/phoenix_kit_web/live/settings/api.html.heex:977
-#: lib/phoenix_kit_web/live/users/libraries.ex:293
+#: lib/phoenix_kit_web/live/users/libraries.ex:300
 #: lib/phoenix_kit_web/live/users/libraries.html.heex:102
 #, elixir-autogen, elixir-format
 msgid "Owner"
 msgstr "所有者"
 
-#: lib/modules/storage/web/libraries_component.ex:523
+#: lib/modules/storage/web/libraries_component.ex:524
 #, elixir-autogen, elixir-format
 msgid "Private links last (hours)"
 msgstr "私有链接有效期（小时）"
@@ -15908,34 +15880,34 @@ msgstr "无法保存该库"
 msgid "The owner is always in the library"
 msgstr "所有者始终在库中"
 
-#: lib/modules/storage/web/libraries_component.ex:563
+#: lib/modules/storage/web/libraries_component.ex:564
 #: lib/phoenix_kit_web/live/users/libraries.html.heex:114
 #, elixir-autogen, elixir-format
 msgid "Trashed"
 msgstr "已移至回收站"
 
-#: lib/modules/storage/web/libraries_component.ex:450
+#: lib/modules/storage/web/libraries_component.ex:451
 #, elixir-autogen, elixir-format
 msgid "User libraries"
 msgstr "用户库"
 
-#: lib/modules/storage/web/libraries_component.ex:192
+#: lib/modules/storage/web/libraries_component.ex:193
 #, elixir-autogen, elixir-format
 msgid "User library settings could not be saved"
 msgstr "无法保存用户库设置"
 
-#: lib/modules/storage/web/libraries_component.ex:190
+#: lib/modules/storage/web/libraries_component.ex:191
 #, elixir-autogen, elixir-format
 msgid "User library settings saved"
 msgstr "用户库设置已保存"
 
-#: lib/modules/storage/web/libraries_component.ex:453
+#: lib/modules/storage/web/libraries_component.ex:454
 #, elixir-autogen, elixir-format
 msgid "Users with the Storage permission can keep libraries of their own, private to them and the members they add. Their files are served only through links that expire."
 msgstr "拥有存储权限的用户可以保留自己的库，仅对自己及其添加的成员私有。其文件只能通过会过期的链接访问。"
 
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1160
-#: lib/phoenix_kit_web/live/users/libraries.ex:296
+#: lib/phoenix_kit_web/live/users/libraries.ex:303
 #, elixir-autogen, elixir-format
 msgid "Viewer"
 msgstr "查看者"
@@ -16155,12 +16127,12 @@ msgid "Showing the first %{count} of %{total}."
 msgstr "显示前 %{count} 条，共 %{total} 条。"
 
 #: lib/modules/storage/storage.ex:5496
-#: lib/modules/storage/web/libraries_component.ex:412
-#: lib/modules/storage/web/libraries_component.ex:547
+#: lib/modules/storage/web/libraries_component.ex:413
+#: lib/modules/storage/web/libraries_component.ex:548
 #: lib/modules/storage/web/library_page.html.heex:207
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:139
 #: lib/phoenix_kit_web/components/media_canvas_viewer.html.heex:821
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:395
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:396
 #: lib/phoenix_kit_web/live/components/library_settings.ex:2539
 #: lib/phoenix_kit_web/live/users/media_storage.ex:66
 #: lib/phoenix_kit_web/live/users/media_storage.ex:122
@@ -16171,8 +16143,8 @@ msgstr "存储"
 
 #: lib/modules/storage/web/bucket_form.html.heex:446
 #: lib/modules/storage/web/bucket_page.html.heex:141
-#: lib/modules/storage/web/libraries_component.ex:272
-#: lib/modules/storage/web/libraries_component.ex:375
+#: lib/modules/storage/web/libraries_component.ex:273
+#: lib/modules/storage/web/libraries_component.ex:376
 #: lib/modules/storage/web/library_page.html.heex:216
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:147
 #, elixir-autogen, elixir-format
@@ -16489,7 +16461,7 @@ msgid "No Object Storage connection exists yet."
 msgstr "尚不存在对象存储连接。"
 
 #: lib/modules/storage/web/bucket_form.html.heex:424
-#: lib/modules/storage/web/libraries_component.ex:518
+#: lib/modules/storage/web/libraries_component.ex:519
 #: lib/phoenix_kit_web/live/settings/authorization.html.heex:893
 #, elixir-autogen, elixir-format
 msgid "No limit"
@@ -16565,7 +16537,7 @@ msgstr "它们仍可正常工作。将密钥移到集成中，即可在一处统
 msgid "This bucket uses keys saved on the bucket itself."
 msgstr "此存储桶使用保存在存储桶本身的密钥。"
 
-#: lib/modules/storage/web/libraries_component.ex:491
+#: lib/modules/storage/web/libraries_component.ex:492
 #, elixir-autogen, elixir-format
 msgid "Allow their own buckets"
 msgstr "允许其使用自己的存储桶"
@@ -16611,18 +16583,18 @@ msgstr "无需设置。"
 msgid "Only here"
 msgstr "仅此处"
 
-#: lib/modules/storage/web/libraries_component.ex:295
+#: lib/modules/storage/web/libraries_component.ex:296
 #, elixir-autogen, elixir-format
 msgid "Own %{provider} bucket"
 msgstr "自己的 %{provider} 存储桶"
 
-#: lib/modules/storage/web/libraries_component.ex:292
+#: lib/modules/storage/web/libraries_component.ex:293
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1708
 #, elixir-autogen, elixir-format
 msgid "Site storage"
 msgstr "站点存储"
 
-#: lib/modules/storage/web/libraries_component.ex:298
+#: lib/modules/storage/web/libraries_component.ex:299
 #, elixir-autogen, elixir-format
 msgid "Site storage + own %{provider} backup"
 msgstr "站点存储 + 自己的 %{provider} 备份"
@@ -16637,7 +16609,7 @@ msgstr "站点没有可保存原始文件的自有存储，因此无法备份。
 msgid "The test stopped unexpectedly"
 msgstr "测试意外中止"
 
-#: lib/modules/storage/web/libraries_component.ex:478
+#: lib/modules/storage/web/libraries_component.ex:479
 #, elixir-autogen, elixir-format
 msgid "Users who also hold the Storage own-storage and Integrations permissions may keep a library on their own S3-compatible bucket. Their files then live outside the site's storage."
 msgstr "同时拥有存储自有存储权限和集成权限的用户，可以将库保存在自己的兼容 S3 的存储桶上。其文件将存放在站点存储之外。"
@@ -16777,7 +16749,7 @@ msgstr "马上就好…"
 msgid "(no subject)"
 msgstr "（无主题）"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:121
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:135
 #, elixir-autogen, elixir-format
 msgid "Accent colour"
 msgstr "强调色"
@@ -16788,7 +16760,7 @@ msgid "Account confirmation"
 msgstr "账户确认"
 
 #: lib/phoenix_kit_web/live/settings/email_sending.ex:99
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:82
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:96
 #, elixir-autogen, elixir-format
 msgid "Branding"
 msgstr "品牌"
@@ -16808,12 +16780,12 @@ msgstr "生成文本版本"
 msgid "Built-in default"
 msgstr "内置默认"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:152
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:166
 #, elixir-autogen, elixir-format
 msgid "Button"
 msgstr "按钮"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:194
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:208
 #, elixir-autogen, elixir-format
 msgid "Change the logo, site name or site URL in Settings → General"
 msgstr "在 设置 → 常规 中更改徽标、站点名称或站点 URL"
@@ -16824,17 +16796,17 @@ msgstr "在 设置 → 常规 中更改徽标、站点名称或站点 URL"
 msgid "Core"
 msgstr "核心"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:251
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:249
 #, elixir-autogen, elixir-format
 msgid "Could not save the accent colour"
 msgstr "无法保存强调色"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:245
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:243
 #, elixir-autogen, elixir-format
 msgid "Email accent colour reset to the default"
 msgstr "邮件强调色已重置为默认值"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:246
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:244
 #, elixir-autogen, elixir-format
 msgid "Email accent colour updated"
 msgstr "邮件强调色已更新"
@@ -16854,7 +16826,7 @@ msgstr "邮件预览"
 msgid "Empty file, ignored"
 msgstr "空文件，已忽略"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:436
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:521
 #, elixir-autogen, elixir-format
 msgid "Enter the colour as #RRGGBB, for example #1d4ed8"
 msgstr "请以 #RRGGBB 格式输入颜色，例如 #1d4ed8"
@@ -16864,7 +16836,7 @@ msgstr "请以 #RRGGBB 格式输入颜色，例如 #1d4ed8"
 msgid "Every email the site sends, rendered with sample values, and where each part comes from"
 msgstr "站点发送的每封邮件，使用示例值渲染，并说明各部分的来源"
 
-#: lib/phoenix_kit/email/core_templates.ex:159
+#: lib/phoenix_kit/email/core_templates.ex:160
 #, elixir-autogen, elixir-format
 msgid "Failed sign-in alert"
 msgstr "登录失败提醒"
@@ -16905,7 +16877,7 @@ msgstr "页眉"
 msgid "Host file"
 msgstr "主机文件"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:84
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:98
 #, elixir-autogen, elixir-format
 msgid "How emails look: the accent colour of buttons and links, and the logo in the header."
 msgstr "邮件的外观：按钮和链接的强调色，以及页眉中的徽标。"
@@ -16920,7 +16892,7 @@ msgstr "布局"
 msgid "Layout group"
 msgstr "布局组"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:168
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:182
 #, elixir-autogen, elixir-format
 msgid "Logo"
 msgstr "徽标"
@@ -16940,7 +16912,7 @@ msgstr "魔法链接登录"
 msgid "Markdown body"
 msgstr "Markdown 正文"
 
-#: lib/phoenix_kit/email/core_templates.ex:141
+#: lib/phoenix_kit/email/core_templates.ex:142
 #, elixir-autogen, elixir-format
 msgid "New login alert"
 msgstr "新登录提醒"
@@ -16950,7 +16922,7 @@ msgstr "新登录提醒"
 msgid "No HTML version: this email is sent as plain text only."
 msgstr "没有 HTML 版本：这封邮件仅以纯文本发送。"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:183
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:197
 #, elixir-autogen, elixir-format
 msgid "No logo is available to emails, so the header shows the site name. A logo stored in a private library is never used: an email outlives its link."
 msgstr "邮件没有可用的徽标，因此页眉显示站点名称。存放在私有库中的徽标永远不会被使用：邮件的存续时间比其链接更长。"
@@ -16973,7 +16945,7 @@ msgstr "没有文本版本。"
 msgid "Not used"
 msgstr "未使用"
 
-#: lib/phoenix_kit/email/core_templates.ex:128
+#: lib/phoenix_kit/email/core_templates.ex:129
 #, elixir-autogen, elixir-format
 msgid "Organization invitation"
 msgstr "组织邀请"
@@ -16994,7 +16966,7 @@ msgstr "部分"
 msgid "Password reset"
 msgstr "密码重置"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:129
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:143
 #, elixir-autogen, elixir-format
 msgid "Pick a colour"
 msgstr "选择颜色"
@@ -17004,12 +16976,12 @@ msgstr "选择颜色"
 msgid "Placeholders with no sample value (shown as written): %{list}"
 msgstr "没有示例值的占位符（按原样显示）：%{list}"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:95
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:109
 #, elixir-autogen, elixir-format
 msgid "Preview emails"
 msgstr "预览邮件"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:163
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:177
 #, elixir-autogen, elixir-format
 msgid "Save accent colour"
 msgstr "保存强调色"
@@ -17019,7 +16991,7 @@ msgstr "保存强调色"
 msgid "Sent after registration, with the link that confirms the address."
 msgstr "注册后发送，附带确认地址的链接。"
 
-#: lib/phoenix_kit/email/core_templates.ex:129
+#: lib/phoenix_kit/email/core_templates.ex:130
 #, elixir-autogen, elixir-format
 msgid "Sent to an address that is invited to join an organization."
 msgstr "发送给被邀请加入组织的地址。"
@@ -17034,12 +17006,12 @@ msgstr "用户更改邮箱时发送到新地址。"
 msgid "Sent when a user signs in with a one-time link instead of a password."
 msgstr "用户使用一次性链接而非密码登录时发送。"
 
-#: lib/phoenix_kit/email/core_templates.ex:160
+#: lib/phoenix_kit/email/core_templates.ex:161
 #, elixir-autogen, elixir-format
 msgid "Sent when an account sees repeated failed sign-in attempts."
 msgstr "账户出现多次登录失败的尝试时发送。"
 
-#: lib/phoenix_kit/email/core_templates.ex:143
+#: lib/phoenix_kit/email/core_templates.ex:144
 #, elixir-autogen, elixir-format
 msgid "Sent when an account signs in from a device it has not used before."
 msgstr "账户从以前未使用过的设备登录时发送。"
@@ -17060,7 +17032,7 @@ msgstr "有人使用一次性链接注册时发送。"
 msgid "Set by the sending code"
 msgstr "由发送代码设置"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:178
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:192
 #, elixir-autogen, elixir-format
 msgid "Shown in the header of every email."
 msgstr "显示在每封邮件的页眉中。"
@@ -17092,7 +17064,7 @@ msgstr "无法渲染此邮件：%{reason}"
 msgid "To override, create"
 msgstr "如需覆盖，请创建"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:503
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:588
 #, elixir-autogen, elixir-format
 msgid "Used for buttons and links in every email, and for the accent bar of the standard layout. Leave blank for neutral buttons and links (%{color}) and no accent bar. Email files read it as %{placeholder}."
 msgstr "用于每封邮件中的按钮和链接，以及标准布局的强调条。留空则按钮和链接为中性色（%{color}），且没有强调条。邮件文件以 %{placeholder} 读取它。"
@@ -17456,6 +17428,7 @@ msgstr "正在取消…"
 msgid "Duration"
 msgstr "耗时"
 
+#: lib/modules/sitemap/web/settings.html.heex:691
 #: lib/modules/storage/web/bucket_page.html.heex:535
 #: lib/phoenix_kit_web/components/core/upload_manager.ex:572
 #: lib/phoenix_kit_web/components/media_canvas_viewer.ex:1037
@@ -18030,8 +18003,8 @@ msgid "A personal storage profile"
 msgstr "个人存储配置"
 
 #: lib/modules/storage/web/bucket_page.html.heex:99
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:66
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:277
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:67
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:278
 #: lib/phoenix_kit_web/live/settings/api.html.heex:24
 #, elixir-autogen, elixir-format
 msgid "Access"
@@ -18132,7 +18105,7 @@ msgstr "概览"
 #: lib/modules/storage/web/bucket_page.ex:513
 #: lib/modules/storage/web/cdn_settings.ex:85
 #: lib/modules/storage/web/cdn_settings.ex:94
-#: lib/modules/storage/web/libraries_component.ex:577
+#: lib/modules/storage/web/libraries_component.ex:582
 #: lib/phoenix_kit_web/live/components/library_settings.ex:2048
 #: lib/phoenix_kit_web/live/components/library_settings.ex:2114
 #, elixir-autogen, elixir-format
@@ -18266,23 +18239,23 @@ msgstr "时间"
 msgid "Write"
 msgstr "写入"
 
-#: lib/phoenix_kit/email/core_templates.ex:237
+#: lib/phoenix_kit/email/core_templates.ex:238
 #, elixir-autogen, elixir-format
 msgid "A notification delivered by email, one at a time or as a digest, when the reader routes it to email."
 msgstr "通知以电子邮件发送，逐条发送或以摘要形式发送，取决于读者是否将其路由到电子邮件。"
 
-#: lib/phoenix_kit/email/core_templates.ex:243
 #: lib/phoenix_kit/email/core_templates.ex:244
+#: lib/phoenix_kit/email/core_templates.ex:245
 #, elixir-autogen, elixir-format
 msgid "Acme Ltd commented on your order"
 msgstr "Acme Ltd 评论了您的订单"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:206
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:204
 #, elixir-autogen, elixir-format
 msgid "Could not update the welcome email setting"
 msgstr "无法更新欢迎邮件设置"
 
-#: lib/phoenix_kit/email/core_templates.ex:314
+#: lib/phoenix_kit/email/core_templates.ex:315
 #, elixir-autogen, elixir-format
 msgid "Hi {{user_email}},\n\nPlease confirm your account with the button below.\n\n[Confirm account]({{confirmation_url}})\n\nIf the button doesn't work, open this link: [{{confirmation_url}}]({{confirmation_url}})\n\nIf you didn't create an account with us, please ignore this email.\n"
 msgstr ""
@@ -18296,7 +18269,7 @@ msgstr ""
 "\n"
 "如果您没有创建过账户，请忽略此电子邮件。\n"
 
-#: lib/phoenix_kit/email/core_templates.ex:507
+#: lib/phoenix_kit/email/core_templates.ex:508
 #, elixir-autogen, elixir-format
 msgid "Hi {{user_email}},\n\nSomeone has been trying to sign in to your account and failing.\n\n- Failed attempts: {{attempt_count}}\n- In the last: {{window_hours}} hour(s)\n\nNobody has signed in. You do not need to do anything if you recognize this as your own mistyped password.\n\nIf you do not, your password may be being guessed. Change it to something you do not use anywhere else:\n\n[Change password]({{security_url}})\n\nIf the button doesn't work, open this link: [{{security_url}}]({{security_url}})\n"
 msgstr ""
@@ -18315,7 +18288,7 @@ msgstr ""
 "\n"
 "如果按钮无法使用，请打开此链接：[{{security_url}}]({{security_url}})\n"
 
-#: lib/phoenix_kit/email/core_templates.ex:374
+#: lib/phoenix_kit/email/core_templates.ex:375
 #, elixir-autogen, elixir-format
 msgid "Hi {{user_email}},\n\nUse the button below to sign in. This link expires in 15 minutes.\n\n[Sign in]({{magic_link_url}})\n\nIf the button doesn't work, open this link: [{{magic_link_url}}]({{magic_link_url}})\n\nIf you didn't ask for this link, you can ignore this email.\n"
 msgstr ""
@@ -18329,7 +18302,7 @@ msgstr ""
 "\n"
 "如果您没有请求此链接，请忽略此电子邮件。\n"
 
-#: lib/phoenix_kit/email/core_templates.ex:645
+#: lib/phoenix_kit/email/core_templates.ex:646
 #, elixir-autogen, elixir-format
 msgid "Hi {{user_email}},\n\nWelcome to {{site_name}}! Your email address is confirmed and your account is ready.\n\n[Go to {{site_name}}]({{site_url}})\n\nIf the button doesn't work, open this link: [{{site_url}}]({{site_url}})\n"
 msgstr ""
@@ -18341,9 +18314,9 @@ msgstr ""
 "\n"
 "如果按钮无法使用，请打开此链接：[{{site_url}}]({{site_url}})\n"
 
-#: lib/phoenix_kit/email/core_templates.ex:394
+#: lib/phoenix_kit/email/core_templates.ex:395
 #, elixir-autogen, elixir-format
-msgid "Hi {{user_email}},\n\nWelcome! To complete your registration, use the button below.\n\n[Complete registration]({{registration_url}})\n\nIf the button doesn't work, open this link: [{{registration_url}}]({{registration_url}})\n\nThis link will expire in 30 minutes for your security.\n\nIf you didn't request this registration, please ignore this email.\n"
+msgid "Hi {{user_email}},\n\nWelcome! To complete your registration, use the button below.\n\n[Complete registration]({{registration_url}})\n\nIf the button doesn't work, open this link: [{{registration_url}}]({{registration_url}})\n\nThis link will expire in {{expiry_minutes}} minutes for your security.\n\nIf you didn't request this registration, please ignore this email.\n"
 msgstr ""
 "您好 {{user_email}}，\n"
 "\n"
@@ -18353,11 +18326,11 @@ msgstr ""
 "\n"
 "如果按钮无法使用，请打开此链接：[{{registration_url}}]({{registration_url}})\n"
 "\n"
-"为了您的安全，此链接将在 30 分钟后失效。\n"
+"为了您的安全，此链接将在 {{expiry_minutes}} 分钟后失效。\n"
 "\n"
 "如果您没有请求此次注册，请忽略此电子邮件。\n"
 
-#: lib/phoenix_kit/email/core_templates.ex:354
+#: lib/phoenix_kit/email/core_templates.ex:355
 #, elixir-autogen, elixir-format
 msgid "Hi {{user_email}},\n\nYou can change your email with the button below.\n\n[Confirm email change]({{update_url}})\n\nIf the button doesn't work, open this link: [{{update_url}}]({{update_url}})\n\nIf you didn't request this change, please ignore this email.\n"
 msgstr ""
@@ -18371,7 +18344,7 @@ msgstr ""
 "\n"
 "如果您没有请求此更改，请忽略此电子邮件。\n"
 
-#: lib/phoenix_kit/email/core_templates.ex:334
+#: lib/phoenix_kit/email/core_templates.ex:335
 #, elixir-autogen, elixir-format
 msgid "Hi {{user_email}},\n\nYou can reset your password with the button below.\n\n[Reset password]({{reset_url}})\n\nIf the button doesn't work, open this link: [{{reset_url}}]({{reset_url}})\n\nIf you didn't request this change, please ignore this email.\n"
 msgstr ""
@@ -18385,7 +18358,7 @@ msgstr ""
 "\n"
 "如果您没有请求此更改，请忽略此电子邮件。\n"
 
-#: lib/phoenix_kit/email/core_templates.ex:416
+#: lib/phoenix_kit/email/core_templates.ex:417
 #, elixir-autogen, elixir-format
 msgid "Hi {{user_email}},\n\n{{organization_name}} has invited you to join their organization.\n\nTo accept the invitation, register an account with the button below.\n\n[Accept invitation]({{registration_url}})\n\nIf the button doesn't work, open this link: [{{registration_url}}]({{registration_url}})\n\nThis invitation link will expire in 7 days.\n\nIf you did not expect this invitation, you can safely ignore this email.\n"
 msgstr ""
@@ -18403,23 +18376,23 @@ msgstr ""
 "\n"
 "如果您没有预期收到此邀请，可以放心忽略此电子邮件。\n"
 
-#: lib/phoenix_kit/email/core_templates.ex:235
+#: lib/phoenix_kit/email/core_templates.ex:236
 #: lib/phoenix_kit_web/controllers/push_open_controller.ex:192
 #, elixir-autogen, elixir-format
 msgid "Notification"
 msgstr "通知"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:227
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:241
 #, elixir-autogen, elixir-format
 msgid "Send a welcome email after an address is confirmed"
 msgstr "地址确认后发送欢迎邮件"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:207
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:221
 #, elixir-autogen, elixir-format
 msgid "Sent once to each user, after they confirm their own email address — by the confirmation link, a magic link, a sign-in with a provider that verified the address, or by correcting an address they had not confirmed yet. Not sent when an administrator confirms an account."
 msgstr "在每位用户确认自己的邮箱地址后发送一次——通过确认链接、魔法链接、使用已验证该地址的提供商登录，或更正尚未确认的地址。管理员确认账户时不会发送。"
 
-#: lib/phoenix_kit/email/core_templates.ex:227
+#: lib/phoenix_kit/email/core_templates.ex:228
 #, elixir-autogen, elixir-format
 msgid "Sent once, after an address is confirmed — only while the welcome email is switched on."
 msgstr "地址确认后发送一次——仅在欢迎邮件开启时发送。"
@@ -18434,27 +18407,27 @@ msgstr "HTML 版本取自以下首个可用项：您的 %{html}、您的 %{markd
 msgid "The text version comes from the first of: your %{text}, your %{markdown}, then the built-in text and Markdown. Override %{markdown} to change both versions at once."
 msgstr "文本版本取自以下首个可用项：您的 %{text}、您的 %{markdown}，然后是内置的文本和 Markdown。覆盖 %{markdown} 可同时更改两个版本。"
 
-#: lib/phoenix_kit/email/core_templates.ex:225
+#: lib/phoenix_kit/email/core_templates.ex:226
 #, elixir-autogen, elixir-format
 msgid "Welcome"
 msgstr "欢迎"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:201
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:215
 #, elixir-autogen, elixir-format
 msgid "Welcome email"
 msgstr "欢迎邮件"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:197
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:195
 #, elixir-autogen, elixir-format
 msgid "Welcome email switched off"
 msgstr "欢迎邮件已关闭"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:196
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:194
 #, elixir-autogen, elixir-format
 msgid "Welcome email switched on"
 msgstr "欢迎邮件已开启"
 
-#: lib/phoenix_kit/email/core_templates.ex:643
+#: lib/phoenix_kit/email/core_templates.ex:644
 #, elixir-autogen, elixir-format
 msgid "Welcome to {{site_name}}"
 msgstr "欢迎来到 {{site_name}}"
@@ -18638,12 +18611,12 @@ msgstr "无法删除“%{profile}”：它正被 %{libraries} 使用。库会保
 msgid "%{local} local, %{cloud} cloud copies"
 msgstr "%{local} 份本地副本，%{cloud} 份云端副本"
 
-#: lib/modules/storage/web/libraries_component.ex:282
+#: lib/modules/storage/web/libraries_component.ex:283
 #, elixir-autogen, elixir-format
 msgid "%{profile} · %{set}"
 msgstr "%{profile} · %{set}"
 
-#: lib/modules/storage/web/libraries_component.ex:348
+#: lib/modules/storage/web/libraries_component.ex:349
 #, elixir-autogen, elixir-format
 msgid "A library is a separate space in Media with its own folders. Everything uploaded so far is in the default library. The Media page shows a library switcher once there are two or more. Open a library to rename it or see where its files are."
 msgstr "库是媒体中拥有独立文件夹的独立空间。到目前为止上传的所有内容都在默认库中。有两个或更多库时，媒体页面会显示库切换器。打开库可重命名它或查看其文件所在位置。"
@@ -18730,7 +18703,7 @@ msgstr "这是站点默认值；库可以在自己的页面上另行选择。"
 msgid "Where its files are"
 msgstr "文件所在位置"
 
-#: lib/modules/storage/web/libraries_component.ex:380
+#: lib/modules/storage/web/libraries_component.ex:381
 #, elixir-autogen, elixir-format
 msgid "Which buckets keep this library's files. Chosen now; it does not change afterwards."
 msgstr "由哪些存储桶保存此库的文件。现在选定，之后不会更改。"
@@ -18876,7 +18849,7 @@ msgid "Rendition updated"
 msgstr "派生版本已更新"
 
 #: lib/modules/storage/web/health_component.ex:83
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:396
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:397
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1462
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1889
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:234
@@ -18924,7 +18897,7 @@ msgstr "查看"
 msgid "Which renditions are made automatically:"
 msgstr "自动生成哪些派生版本："
 
-#: lib/modules/storage/web/libraries_component.ex:394
+#: lib/modules/storage/web/libraries_component.ex:395
 #, elixir-autogen, elixir-format
 msgid "Which renditions its uploads get: smaller copies such as thumbnails and video resolutions. Chosen now; it does not change afterwards."
 msgstr "其上传的文件会得到哪些派生版本：缩略图和视频分辨率等较小的副本。现在选定，之后不会更改。"
@@ -19004,10 +18977,10 @@ msgstr "每个没有专属配置的库都使用此配置。"
 msgid "New rendition profile"
 msgstr "新建派生版本配置"
 
-#: lib/modules/storage/web/libraries_component.ex:273
-#: lib/modules/storage/web/libraries_component.ex:389
+#: lib/modules/storage/web/libraries_component.ex:274
+#: lib/modules/storage/web/libraries_component.ex:390
 #: lib/modules/storage/web/library_page.html.heex:257
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:424
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:425
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:194
 #, elixir-autogen, elixir-format
 msgid "Rendition profile"
@@ -19374,13 +19347,13 @@ msgstr "一次最多上传 %{count} 个文件，因此这个文件未被发送�
 msgid "Loading full quality…"
 msgstr "正在加载完整质量…"
 
-#: lib/phoenix_kit_web/live/users/libraries.ex:227
+#: lib/phoenix_kit_web/live/users/libraries.ex:234
 #: lib/phoenix_kit_web/live/users/media.ex:286
 #, elixir-autogen, elixir-format
 msgid "Search libraries…"
 msgstr "搜索库…"
 
-#: lib/phoenix_kit_web/live/users/libraries.ex:226
+#: lib/phoenix_kit_web/live/users/libraries.ex:233
 #: lib/phoenix_kit_web/live/users/media.ex:285
 #, elixir-autogen, elixir-format
 msgid "Switch library"
@@ -20585,6 +20558,7 @@ msgstr "我"
 msgid "New API key"
 msgstr "新建 API 密钥"
 
+#: lib/modules/sitemap/web/settings.html.heex:678
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:769
 #: lib/phoenix_kit_web/live/settings/api.html.heex:392
 #: lib/phoenix_kit_web/live/settings/api.html.heex:632
@@ -22287,7 +22261,7 @@ msgstr "第一位管理者"
 msgid "Give this organization its own login"
 msgstr "为此组织设置独立登录"
 
-#: lib/phoenix_kit/email/core_templates.ex:102
+#: lib/phoenix_kit/email/core_templates.ex:103
 #, elixir-autogen
 msgid "Invites a person to manage an organization from their own account."
 msgstr "邀请某人通过自己的账户管理一个组织。"
@@ -22312,7 +22286,7 @@ msgstr "新的登录邮箱"
 msgid "New managed organization"
 msgstr "新建受管组织"
 
-#: lib/phoenix_kit/email/core_templates.ex:100
+#: lib/phoenix_kit/email/core_templates.ex:101
 #, elixir-autogen
 msgid "Organization manager invitation"
 msgstr "组织管理者邀请"
@@ -22379,7 +22353,7 @@ msgstr "您现在可以代表该组织操作。"
 msgid "You've been invited to manage %{organization}. Create a personal account to accept the invitation."
 msgstr "您已被邀请管理 %{organization}。请创建个人账户以接受邀请。"
 
-#: lib/phoenix_kit/email/core_templates.ex:437
+#: lib/phoenix_kit/email/core_templates.ex:438
 #, elixir-autogen
 msgid "You've been invited to manage {{organization_name}}"
 msgstr "您已被邀请管理 {{organization_name}}"
@@ -22411,7 +22385,7 @@ msgstr "该组织"
 msgid "another user"
 msgstr "其他用户"
 
-#: lib/phoenix_kit/email/core_templates.ex:439
+#: lib/phoenix_kit/email/core_templates.ex:440
 #, elixir-autogen
 msgid "Hi {{user_email}},\n\n{{organization_name}} has invited you to become a manager. Managers act for the organization using their own account.\n\nSign in or create your personal account, then accept the invitation banner.\n\n[Review manager invitation]({{invitation_url}})\n\nThis invitation expires in 7 days. If you did not expect it, you can ignore this email.\n"
 msgstr ""
@@ -22965,12 +22939,12 @@ msgstr "您在 AWS S3、Cloudflare R2、Backblaze B2、Tigris 或其他兼容 S3
 msgid "A verification is already in progress. Showing that operation."
 msgstr "验证已在进行中。正在显示该操作。"
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:399
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:400
 #, elixir-autogen, elixir-format
 msgid "Access and address changes keep all files on their current storage. Renditions control the smaller copies generated for viewing."
 msgstr "更改访问权限和地址时，所有文件都会保留在当前存储上。渲染版本用于控制为查看而生成的较小副本。"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2631
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2632
 #, elixir-autogen, elixir-format
 msgid "Add a member"
 msgstr "添加成员"
@@ -22998,7 +22972,7 @@ msgid "Add your S3-compatible storage as an integration. You do it once: the acc
 msgstr "将您兼容 S3 的存储添加为集成。只需设置一次：访问密钥保存在集成中，每个库都可以使用。"
 
 #: lib/modules/storage/web/library_page.html.heex:93
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:256
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:257
 #, elixir-autogen, elixir-format
 msgid "Address (slug)"
 msgstr "地址（slug）"
@@ -23018,12 +22992,12 @@ msgstr "另一项验证正在进行。所有库中同时只能有一项验证；
 msgid "Anyone in the world can browse everything in it, without signing in."
 msgstr "世界上任何人都可以不登录而浏览其中的所有内容。"
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:303
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:304
 #, elixir-autogen, elixir-format
 msgid "Anyone with the address can browse existing photos and future uploads from connected phones, without signing in. Links can be shared or indexed by search engines. Original files may contain location and other metadata."
 msgstr "任何拥有该地址的人都可以不登录而浏览现有照片以及已连接手机日后上传的照片。链接可以被分享，也可能被搜索引擎收录。原始文件可能包含位置和其他元数据。"
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:78
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:79
 #, elixir-autogen, elixir-format
 msgid "Anyone — no account required"
 msgstr "任何人，无需账户"
@@ -23063,7 +23037,7 @@ msgstr "批次已完成"
 msgid "Batch interrupted; unfinished work will be retried when the operation runs again"
 msgstr "批次已中断；未完成的工作将在操作再次运行时重试"
 
-#: lib/modules/storage/web/libraries_component.ex:602
+#: lib/modules/storage/web/libraries_component.ex:607
 #, elixir-autogen, elixir-format
 msgid "Bring “%{name}” back online?"
 msgstr "让“%{name}”重新上线？"
@@ -23083,7 +23057,7 @@ msgstr "已连接到此库的存储桶会被隐藏。被您其他库使用的存
 msgid "Cancellation requested"
 msgstr "已请求取消"
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:271
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:272
 #, elixir-autogen, elixir-format
 msgid "Changing the address may affect bookmarks and connected apps. Files stay in this library."
 msgstr "更改地址可能会影响书签和已连接的应用。文件仍保留在此库中。"
@@ -23124,7 +23098,7 @@ msgstr "请先选择集成"
 msgid "Completed with findings"
 msgstr "已完成，但有发现"
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:201
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:202
 #, elixir-autogen, elixir-format
 msgid "Confirm the access or address change before saving."
 msgstr "保存前请确认访问权限或地址的更改。"
@@ -23169,7 +23143,7 @@ msgstr "正在复制并更新"
 msgid "Copying or preview generation could not finish; waiting to retry"
 msgstr "复制或预览生成未能完成；等待重试"
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:193
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:194
 #, elixir-autogen, elixir-format
 msgid "Could not change renditions."
 msgstr "无法更改渲染版本。"
@@ -23189,7 +23163,7 @@ msgstr "暂时无法连接到 Telegram，请重试。"
 msgid "Could not read this copy"
 msgstr "无法读取此副本"
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:214
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:215
 #, elixir-autogen, elixir-format
 msgid "Could not save library settings."
 msgstr "无法保存库设置。"
@@ -23251,7 +23225,7 @@ msgstr "通过此机器人发送用户通知"
 msgid "Each user links their own Telegram chat under Profile → Notifications. Users who set up their own bot keep using it. Only one website bot can deliver at a time."
 msgstr "每位用户在“个人资料 → 通知”下关联自己的 Telegram 聊天。已设置自己机器人的用户继续使用自己的机器人。同一时间只能有一个网站机器人负责发送。"
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:298
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:299
 #, elixir-autogen, elixir-format
 msgid "Every active account on this site can browse; they do not need an invitation. Visitors must sign in. This includes existing photos and future uploads from connected phones."
 msgstr "本站所有活跃账户都可以浏览，无需邀请。访客必须登录。这包括现有照片以及已连接手机日后上传的照片。"
@@ -23316,7 +23290,7 @@ msgstr "不在任何文件夹中的文件，以及顶级文件夹"
 msgid "Follow verification, copying and storage updates. Open an operation to see its saved log."
 msgstr "跟踪验证、复制和存储更新。打开某个操作可查看其保存的日志。"
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:342
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:343
 #, elixir-autogen, elixir-format
 msgid "General and access settings are managed by the owner or a site administrator."
 msgstr "常规设置和访问设置由所有者或站点管理员管理。"
@@ -23331,7 +23305,7 @@ msgstr "获取新链接"
 msgid "Connect your Telegram chat to this account: open a link and press Start. It gets the notifications you pick, and the site's bot may let it read your data as you."
 msgstr "将您的 Telegram 聊天连接到此账户：打开链接并点击“开始”。它会收到您选择的通知，站点的机器人也可能允许其以您的身份读取您的数据。"
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:335
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:336
 #, elixir-autogen, elixir-format
 msgid "I understand and confirm the access or address change for this library and its existing files."
 msgstr "我了解并确认对此库及其现有文件的访问权限或地址更改。"
@@ -23367,7 +23341,7 @@ msgstr "集成不可用"
 msgid "Interrupted operation recovered"
 msgstr "已恢复被中断的操作"
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:367
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:368
 #, elixir-autogen, elixir-format
 msgid "Invited members keep their assigned roles in every access mode. Public readers do not become members."
 msgstr "受邀成员在每种访问模式下都保留其分配的角色。公开读者不会成为成员。"
@@ -23392,13 +23366,13 @@ msgstr "库 / 操作"
 msgid "Library activity"
 msgstr "库动态"
 
-#: lib/modules/storage/web/libraries_component.ex:312
+#: lib/modules/storage/web/libraries_component.ex:313
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1649
 #, elixir-autogen, elixir-format
 msgid "Library settings"
 msgstr "库设置"
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:163
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:164
 #, elixir-autogen, elixir-format
 msgid "Library settings saved"
 msgstr "库设置已保存"
@@ -23424,7 +23398,7 @@ msgstr "列出存储桶时意外中断。请改为输入存储桶名称。"
 msgid "Logs are saved across reloads and restarts and follow the site's activity retention policy. Newest entries appear first."
 msgstr "日志会在重新加载和重启后保留，并遵循站点的动态保留策略。最新的条目显示在最前。"
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:266
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:267
 #, elixir-autogen, elixir-format
 msgid "Lowercase letters, numbers and hyphens. The address is separate from the library name."
 msgstr "小写字母、数字和连字符。地址与库名称相互独立。"
@@ -23434,7 +23408,7 @@ msgstr "小写字母、数字和连字符。地址与库名称相互独立。"
 msgid "Main storage"
 msgstr "主存储"
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:385
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:386
 #, elixir-autogen, elixir-format
 msgid "Manage members"
 msgstr "管理成员"
@@ -23495,7 +23469,7 @@ msgstr "未记录校验和；无法验证完整性"
 msgid "No files to copy yet. New uploads will use this storage."
 msgstr "还没有要复制的文件。新的上传将使用此存储。"
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:371
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:372
 #, elixir-autogen, elixir-format
 msgid "No invited members."
 msgstr "没有受邀成员。"
@@ -23550,7 +23524,7 @@ msgstr "较早"
 msgid "Only one verification can be active across all libraries, including paused checks. Each library can be checked once every 30 days. Cancelled and failed checks count toward this limit."
 msgstr "所有库（包括已暂停的检查）中同时只能有一项验证。每个库每 30 天可检查一次。已取消和失败的检查也计入此限制。"
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:204
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:205
 #, elixir-autogen, elixir-format
 msgid "Only the library owner or a site administrator can change these settings."
 msgstr "只有库所有者或站点管理员可以更改这些设置。"
@@ -23565,7 +23539,7 @@ msgstr "只有您和您添加的成员可以打开这些文件；其链接会过
 msgid "Only you and the members you add."
 msgstr "只有您和您添加的成员。"
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:293
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:294
 #, elixir-autogen, elixir-format
 msgid "Only you, invited members and site administrators can browse. Previously downloaded or cached copies cannot be recalled. Storage links already issued may remain valid until they expire."
 msgstr "只有您、受邀成员和站点管理员可以浏览。之前下载或缓存的副本无法收回。已发出的存储链接在过期前可能仍然有效。"
@@ -23667,7 +23641,7 @@ msgstr "仅原始文件"
 msgid "Pausing"
 msgstr "正在暂停"
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:33
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:34
 #, elixir-autogen, elixir-format
 msgid "Personal storage"
 msgstr "个人存储"
@@ -23705,24 +23679,24 @@ msgstr "主要语言：%{language}。"
 
 #: lib/modules/storage/web/cdn_settings.ex:86
 #: lib/modules/storage/web/cdn_settings.ex:102
-#: lib/modules/storage/web/libraries_component.ex:583
+#: lib/modules/storage/web/libraries_component.ex:588
 #: lib/phoenix_kit_web/live/components/library_settings.ex:2037
 #: lib/phoenix_kit_web/live/components/library_settings.ex:2096
 #, elixir-autogen, elixir-format
 msgid "Private"
 msgstr "私有"
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:76
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:77
 #, elixir-autogen, elixir-format
 msgid "Private — owner and invited members"
 msgstr "私有：所有者和受邀成员"
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:198
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:199
 #, elixir-autogen, elixir-format
 msgid "Publishing libraries is not enabled for your account."
 msgstr "您的账户未启用发布库的功能。"
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:287
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:288
 #, elixir-autogen, elixir-format
 msgid "Publishing libraries is not enabled for your account. You can still restrict access."
 msgstr "您的账户未启用发布库的功能。您仍可以限制访问。"
@@ -23757,17 +23731,17 @@ msgstr "重命名库"
 msgid "Rendition processing failed"
 msgstr "渲染版本处理失败"
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:189
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:190
 #, elixir-autogen, elixir-format
 msgid "Renditions saved. Existing files are updated in the background."
 msgstr "渲染版本已保存。现有文件会在后台更新。"
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:339
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:340
 #, elixir-autogen, elixir-format
 msgid "Save library settings"
 msgstr "保存库设置"
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:428
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:429
 #, elixir-autogen, elixir-format
 msgid "Save renditions"
 msgstr "保存渲染版本"
@@ -23793,13 +23767,13 @@ msgstr "设置它，以及语言在 URL 中的显示方式"
 msgid "Several people have messaged this bot, so we can't tell which chat is yours — nothing was linked. Link your chat by its ID below instead."
 msgstr "有多人给此机器人发过消息，因此我们无法分辨哪个是您的聊天：未关联任何聊天。请改用下方的 ID 关联您的聊天。"
 
-#: lib/modules/storage/web/libraries_component.ex:576
+#: lib/modules/storage/web/libraries_component.ex:581
 #: lib/phoenix_kit_web/live/components/library_settings.ex:2027
 #, elixir-autogen, elixir-format
 msgid "Signed-in users"
 msgstr "已登录用户"
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:77
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:78
 #, elixir-autogen, elixir-format
 msgid "Signed-in users — account required"
 msgstr "已登录用户：需要账户"
@@ -23849,16 +23823,16 @@ msgstr "正在停止"
 msgid "Storage activity"
 msgstr "存储动态"
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:412
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:413
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1471
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1676
 #, elixir-autogen, elixir-format
 msgid "Storage and backups"
 msgstr "存储与备份"
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:70
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:391
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:393
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:71
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:392
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:394
 #, elixir-autogen, elixir-format
 msgid "Storage and renditions"
 msgstr "存储与渲染版本"
@@ -23913,12 +23887,12 @@ msgstr "存储工作已暂停"
 msgid "Stored in"
 msgstr "存储于"
 
-#: lib/modules/storage/web/libraries_component.ex:614
+#: lib/modules/storage/web/libraries_component.ex:619
 #, elixir-autogen, elixir-format
 msgid "Suspend"
 msgstr "暂停"
 
-#: lib/modules/storage/web/libraries_component.ex:569
+#: lib/modules/storage/web/libraries_component.ex:574
 #: lib/phoenix_kit_web/live/components/library_settings.ex:2017
 #, elixir-autogen, elixir-format
 msgid "Suspended"
@@ -23929,7 +23903,7 @@ msgstr "已暂停"
 msgid "Switched off"
 msgstr "已关闭"
 
-#: lib/modules/storage/web/libraries_component.ex:604
+#: lib/modules/storage/web/libraries_component.ex:609
 #, elixir-autogen, elixir-format
 msgid "Take the public library “%{name}” offline? It answers as private until you bring it back; nothing is deleted."
 msgstr "让公开库“%{name}”下线？在您将其恢复上线之前，它将按私有库响应；不会删除任何内容。"
@@ -23992,7 +23966,7 @@ msgstr "无法更新该集成。请刷新后重试。"
 msgid "The language the site is written in: its content, its interface, and the language every URL falls back to."
 msgstr "站点所使用的语言：其内容、界面，以及每个 URL 回退到的语言。"
 
-#: lib/modules/storage/web/libraries_component.ex:158
+#: lib/modules/storage/web/libraries_component.ex:159
 #, elixir-autogen, elixir-format
 msgid "The library could not be changed"
 msgstr "无法更改该库"
@@ -24002,12 +23976,12 @@ msgstr "无法更改该库"
 msgid "The library could not be created. Refresh and try again."
 msgstr "无法创建该库。请刷新后重试。"
 
-#: lib/modules/storage/web/libraries_component.ex:213
+#: lib/modules/storage/web/libraries_component.ex:214
 #, elixir-autogen, elixir-format
 msgid "The library is back online"
 msgstr "该库已重新上线"
 
-#: lib/modules/storage/web/libraries_component.ex:212
+#: lib/modules/storage/web/libraries_component.ex:213
 #, elixir-autogen, elixir-format
 msgid "The library is suspended"
 msgstr "该库已被暂停"
@@ -24088,7 +24062,7 @@ msgstr "此库可在 %{date} 再次检查。每个库每 30 天可检查一次�
 msgid "This library has reached its storage copy limit. Existing storage has been kept."
 msgstr "此库已达到其存储副本数量上限。现有存储已保留。"
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:314
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:315
 #, elixir-autogen, elixir-format
 msgid "This library is suspended by an administrator. Changing access does not lift the suspension."
 msgstr "此库已被管理员暂停。更改访问权限不会解除暂停。"
@@ -24191,12 +24165,12 @@ msgstr "查看日志"
 msgid "View the previous attempt"
 msgstr "查看上一次尝试"
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:308
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:309
 #, elixir-autogen, elixir-format
 msgid "Viewing access never grants permission to upload, edit or delete. Changing access does not move files or change the WebDAV destination."
 msgstr "查看权限绝不会授予上传、编辑或删除的权限。更改访问权限不会移动文件，也不会更改 WebDAV 目标。"
 
-#: lib/modules/storage/web/libraries_component.ex:546
+#: lib/modules/storage/web/libraries_component.ex:547
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1323
 #, elixir-autogen, elixir-format
 msgid "Visibility"
@@ -24238,7 +24212,7 @@ msgstr "在您以其他账户身份操作时，无法创建或轮换密钥，也
 msgid "Who can see it"
 msgstr "谁可以查看"
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:282
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:283
 #, elixir-autogen, elixir-format
 msgid "Who can view this library?"
 msgstr "谁可以查看此库？"
@@ -24294,12 +24268,12 @@ msgstr "存储桶的位置；其端点为 <location>.your-objectstorage.com。�
 msgid "Keep only the originals on this backup, not the sizes and tiles, which can be made again from them."
 msgstr "此备份中只保留原始文件，不保留各种尺寸和切片，它们可以由原始文件重新生成。"
 
-#: lib/modules/storage/web/libraries_component.ex:507
+#: lib/modules/storage/web/libraries_component.ex:508
 #, elixir-autogen, elixir-format
 msgid "How much of the site's storage each person's libraries may use: originals and the sizes made from them. Blank for no limit. Libraries on their own bucket do not count."
 msgstr "每个人的库可使用的站点存储空间：原始文件及由其生成的各种尺寸。留空表示不限制。使用自己存储桶的库不计入。"
 
-#: lib/modules/storage/web/libraries_component.ex:512
+#: lib/modules/storage/web/libraries_component.ex:513
 #, elixir-autogen, elixir-format
 msgid "Storage per user (MB)"
 msgstr "每位用户的存储空间（MB）"
@@ -24626,7 +24600,7 @@ msgstr "查找有账户的人"
 msgid "For example: Warehouse staff"
 msgstr "例如：仓库员工"
 
-#: lib/phoenix_kit/email/core_templates.ex:458
+#: lib/phoenix_kit/email/core_templates.ex:459
 #, elixir-autogen, elixir-format
 msgid "Hi {{user_email}},\n\n{{organization_name}} has invited you to join as {{relationship_name}}. You act for the organization using your own account.\n\nSign in or create your personal account, then accept the invitation banner.\n\n[Review invitation]({{invitation_url}})\n\nThis invitation expires in 7 days. If you did not expect it, you can ignore this email.\n"
 msgstr ""
@@ -24656,7 +24630,7 @@ msgstr "包括它日后获得的任何角色。"
 msgid "Invite someone by email"
 msgstr "通过电子邮件邀请某人"
 
-#: lib/phoenix_kit/email/core_templates.ex:115
+#: lib/phoenix_kit/email/core_templates.ex:116
 #, elixir-autogen, elixir-format
 msgid "Invites a person to act for an organization without managing it."
 msgstr "邀请某人代表组织操作，但不管理它。"
@@ -24722,7 +24696,7 @@ msgstr "可选。例如：仓库团队"
 msgid "Or invite someone by email"
 msgstr "或通过电子邮件邀请某人"
 
-#: lib/phoenix_kit/email/core_templates.ex:114
+#: lib/phoenix_kit/email/core_templates.ex:115
 #, elixir-autogen, elixir-format
 msgid "Organization staff invitation"
 msgstr "组织员工邀请"
@@ -25099,11 +25073,6 @@ msgstr "所有工作进程"
 msgid "All regions"
 msgstr "所有区域"
 
-#: lib/modules/sitemap/web/settings.ex:422
-#, elixir-autogen, elixir-format
-msgid "All sitemaps cleared. Regeneration started..."
-msgstr "已清除所有站点地图。已开始重新生成..."
-
 #: lib/phoenix_kit/notifications/render.ex:423
 #, elixir-autogen, elixir-format
 msgid "An administrator created your account."
@@ -25278,7 +25247,7 @@ msgstr "当前%{context}"
 msgid "Current Password"
 msgstr "当前密码"
 
-#: lib/modules/sitemap/web/settings.ex:513
+#: lib/modules/sitemap/web/settings.ex:528
 #, elixir-autogen, elixir-format
 msgid "Custom URLs updated"
 msgstr "自定义 URL 已更新"
@@ -25368,17 +25337,12 @@ msgstr "邮件已排队等待发送"
 msgid "Enter new password (minimum 8 characters)"
 msgstr "输入新密码（至少 8 个字符）"
 
-#: lib/modules/sitemap/web/settings.ex:391
-#, elixir-autogen, elixir-format
-msgid "Error generating XML preview"
-msgstr "生成 XML 预览时出错"
-
 #: lib/phoenix_kit_web/components/core/event_timeline_item.ex:308
 #, elixir-autogen, elixir-format
 msgid "Error:"
 msgstr "错误："
 
-#: lib/modules/sitemap/web/settings.ex:450
+#: lib/modules/sitemap/web/settings.ex:465
 #, elixir-autogen, elixir-format
 msgid "Exclude patterns updated"
 msgstr "排除规则已更新"
@@ -25413,15 +25377,10 @@ msgstr "创建存储桶失败"
 msgid "Failed to create dimension"
 msgstr "创建尺寸失败"
 
-#: lib/modules/sitemap/web/settings.ex:367
+#: lib/modules/sitemap/web/settings.ex:413
 #, elixir-autogen, elixir-format
 msgid "Failed to queue generation: %{reason}"
 msgstr "加入生成队列失败：%{reason}"
-
-#: lib/modules/sitemap/web/settings.ex:429
-#, elixir-autogen, elixir-format
-msgid "Failed to regenerate: %{reason}"
-msgstr "重新生成失败：%{reason}"
 
 #: lib/phoenix_kit_web/live/modules/languages.ex:154
 #, elixir-autogen, elixir-format
@@ -25443,12 +25402,12 @@ msgstr "设置默认语言失败"
 msgid "Failed to update %{module}"
 msgstr "更新 %{module} 失败"
 
-#: lib/modules/sitemap/web/settings.ex:269
+#: lib/modules/sitemap/web/settings.ex:276
 #, elixir-autogen, elixir-format
 msgid "Failed to update HTML sitemap setting"
 msgstr "更新 HTML 站点地图设置失败"
 
-#: lib/modules/sitemap/web/settings.ex:516
+#: lib/modules/sitemap/web/settings.ex:531
 #, elixir-autogen, elixir-format
 msgid "Failed to update custom URLs"
 msgstr "更新自定义 URL 失败"
@@ -25458,12 +25417,12 @@ msgstr "更新自定义 URL 失败"
 msgid "Failed to update dimension"
 msgstr "更新尺寸失败"
 
-#: lib/modules/sitemap/web/settings.ex:453
+#: lib/modules/sitemap/web/settings.ex:468
 #, elixir-autogen, elixir-format
 msgid "Failed to update exclude patterns"
 msgstr "更新排除规则失败"
 
-#: lib/modules/sitemap/web/settings.ex:339
+#: lib/modules/sitemap/web/settings.ex:379
 #, elixir-autogen, elixir-format
 msgid "Failed to update interval"
 msgstr "更新间隔失败"
@@ -25473,17 +25432,17 @@ msgstr "更新间隔失败"
 msgid "Failed to update language"
 msgstr "更新语言失败"
 
-#: lib/modules/sitemap/web/settings.ex:485
+#: lib/modules/sitemap/web/settings.ex:500
 #, elixir-autogen, elixir-format
 msgid "Failed to update protected pipelines"
 msgstr "更新受保护的流水线失败"
 
-#: lib/modules/sitemap/web/settings.ex:248
+#: lib/modules/sitemap/web/settings.ex:255
 #, elixir-autogen, elixir-format
 msgid "Failed to update publishing split setting"
 msgstr "更新发布拆分设置失败"
 
-#: lib/modules/sitemap/web/settings.ex:221
+#: lib/modules/sitemap/web/settings.ex:228
 #, elixir-autogen, elixir-format
 msgid "Failed to update registration setting"
 msgstr "更新注册设置失败"
@@ -25494,28 +25453,28 @@ msgstr "更新注册设置失败"
 msgid "Failed to update roles. Please try again."
 msgstr "更新角色失败。请重试。"
 
-#: lib/modules/sitemap/web/settings.ex:295
+#: lib/modules/sitemap/web/settings.ex:335
 #, elixir-autogen, elixir-format
 msgid "Failed to update schedule setting"
 msgstr "更新计划设置失败"
 
-#: lib/modules/sitemap/web/settings.ex:124
+#: lib/modules/sitemap/web/settings.ex:133
 #, elixir-autogen, elixir-format
 msgid "Failed to update sitemap status"
 msgstr "更新站点地图状态失败"
 
-#: lib/modules/sitemap/web/settings.ex:167
-#: lib/modules/sitemap/web/settings.ex:195
+#: lib/modules/sitemap/web/settings.ex:174
+#: lib/modules/sitemap/web/settings.ex:202
 #, elixir-autogen, elixir-format
 msgid "Failed to update source setting"
 msgstr "更新来源设置失败"
 
-#: lib/modules/sitemap/web/settings.ex:541
+#: lib/modules/sitemap/web/settings.ex:556
 #, elixir-autogen, elixir-format
 msgid "Failed to update static routes"
 msgstr "更新静态路由失败"
 
-#: lib/modules/sitemap/web/settings.ex:315
+#: lib/modules/sitemap/web/settings.ex:355
 #, elixir-autogen, elixir-format
 msgid "Failed to update style"
 msgstr "更新样式失败"
@@ -25571,27 +25530,27 @@ msgstr "已插入"
 msgid "Inserted:"
 msgstr "插入时间："
 
-#: lib/modules/sitemap/web/settings.ex:784
+#: lib/modules/sitemap/web/settings.ex:837
 #, elixir-autogen, elixir-format
 msgid "Invalid JSON: %{message}"
 msgstr "无效的 JSON：%{message}"
 
-#: lib/modules/sitemap/web/settings.ex:343
+#: lib/modules/sitemap/web/settings.ex:383
 #, elixir-autogen, elixir-format
 msgid "Invalid interval value"
 msgstr "无效的间隔值"
 
-#: lib/modules/sitemap/web/settings.ex:581
+#: lib/modules/sitemap/web/settings.ex:596
 #, elixir-autogen, elixir-format
 msgid "Invalid number"
 msgstr "无效的数字"
 
-#: lib/modules/sitemap/web/settings.ex:494
+#: lib/modules/sitemap/web/settings.ex:509
 #, elixir-autogen, elixir-format
 msgid "Invalid pipeline name(s) — use letters, digits and underscores only, not saved: %{names}"
 msgstr "流水线名称无效 — 只能使用字母、数字和下划线，未保存：%{names}"
 
-#: lib/modules/sitemap/web/settings.ex:462
+#: lib/modules/sitemap/web/settings.ex:477
 #, elixir-autogen, elixir-format
 msgid "Invalid regex pattern(s), not saved: %{patterns}"
 msgstr "正则表达式无效，未保存：%{patterns}"
@@ -25661,8 +25620,8 @@ msgstr "未找到模块"
 msgid "More"
 msgstr "更多"
 
-#: lib/modules/sitemap/web/settings.ex:777
-#: lib/modules/sitemap/web/settings.ex:781
+#: lib/modules/sitemap/web/settings.ex:830
+#: lib/modules/sitemap/web/settings.ex:834
 #, elixir-autogen, elixir-format
 msgid "Must be a JSON array of objects"
 msgstr "必须是对象的 JSON 数组"
@@ -25787,7 +25746,7 @@ msgstr "密码重置邮件已发送至 %{email}。该用户将收到重置密码
 msgid "Personal Timezone"
 msgstr "个人时区"
 
-#: lib/modules/sitemap/web/settings.ex:373
+#: lib/modules/sitemap/web/settings.ex:419
 #, elixir-autogen, elixir-format
 msgid "Please configure Base URL before generating"
 msgstr "请在生成之前配置基础 URL"
@@ -25828,7 +25787,7 @@ msgstr "处理时间："
 msgid "Profile Avatar"
 msgstr "个人资料头像"
 
-#: lib/modules/sitemap/web/settings.ex:482
+#: lib/modules/sitemap/web/settings.ex:497
 #, elixir-autogen, elixir-format
 msgid "Protected pipelines updated"
 msgstr "受保护的流水线已更新"
@@ -25838,12 +25797,12 @@ msgstr "受保护的流水线已更新"
 msgid "Provider:"
 msgstr "提供商："
 
-#: lib/modules/sitemap/web/settings.ex:242
+#: lib/modules/sitemap/web/settings.ex:249
 #, elixir-autogen, elixir-format
 msgid "Publishing combined into one file"
 msgstr "发布内容已合并为一个文件"
 
-#: lib/modules/sitemap/web/settings.ex:241
+#: lib/modules/sitemap/web/settings.ex:248
 #, elixir-autogen, elixir-format
 msgid "Publishing split by blog"
 msgstr "发布内容按博客拆分"
@@ -25865,12 +25824,12 @@ msgstr "正在重定向到 %{provider}…"
 msgid "Register application"
 msgstr "注册应用"
 
-#: lib/modules/sitemap/web/settings.ex:216
+#: lib/modules/sitemap/web/settings.ex:223
 #, elixir-autogen, elixir-format
 msgid "Registration page excluded"
 msgstr "已排除注册页面"
 
-#: lib/modules/sitemap/web/settings.ex:215
+#: lib/modules/sitemap/web/settings.ex:222
 #, elixir-autogen, elixir-format
 msgid "Registration page included"
 msgstr "已包含注册页面"
@@ -25900,12 +25859,12 @@ msgstr "资源"
 msgid "Retryable"
 msgstr "可重试"
 
-#: lib/modules/sitemap/web/settings.ex:156
+#: lib/modules/sitemap/web/settings.ex:163
 #, elixir-autogen, elixir-format
 msgid "Router Discovery disabled — per-module sitemap mode"
 msgstr "Router Discovery 已禁用 — 按模块的站点地图模式"
 
-#: lib/modules/sitemap/web/settings.ex:155
+#: lib/modules/sitemap/web/settings.ex:162
 #, elixir-autogen, elixir-format
 msgid "Router Discovery enabled — flat sitemap mode active"
 msgstr "Router Discovery 已启用 — 扁平站点地图模式已生效"
@@ -25976,7 +25935,7 @@ msgstr "服务器："
 msgid "Set a new password for this user (Admin privilege required)"
 msgstr "为该用户设置新密码（需要管理员权限）"
 
-#: lib/modules/sitemap/web/settings.ex:865
+#: lib/modules/sitemap/web/settings.ex:918
 #, elixir-autogen, elixir-format
 msgid "Setting updated"
 msgstr "设置已更新"
@@ -26001,22 +25960,22 @@ msgstr "显示所有工作进程"
 msgid "Sign Up"
 msgstr "注册"
 
-#: lib/modules/sitemap/web/settings.ex:112
+#: lib/modules/sitemap/web/settings.ex:118
 #, elixir-autogen, elixir-format
 msgid "Sitemap disabled"
 msgstr "站点地图已禁用"
 
-#: lib/modules/sitemap/web/settings.ex:112
+#: lib/modules/sitemap/web/settings.ex:118
 #, elixir-autogen, elixir-format
 msgid "Sitemap enabled"
 msgstr "站点地图已启用"
 
-#: lib/modules/sitemap/web/settings.ex:607
+#: lib/modules/sitemap/web/settings.ex:623
 #, elixir-autogen, elixir-format
 msgid "Sitemap generated successfully (%{count} URLs)"
 msgstr "站点地图生成成功（%{count} 个 URL）"
 
-#: lib/modules/sitemap/web/settings.ex:359
+#: lib/modules/sitemap/web/settings.ex:405
 #, elixir-autogen, elixir-format
 msgid "Sitemap generation queued. Stats will update automatically."
 msgstr "站点地图生成已加入队列。统计数据将自动更新。"
@@ -26026,7 +25985,7 @@ msgstr "站点地图生成已加入队列。统计数据将自动更新。"
 msgid "Spam Complaint"
 msgstr "垃圾邮件投诉"
 
-#: lib/modules/sitemap/web/settings.ex:538
+#: lib/modules/sitemap/web/settings.ex:553
 #, elixir-autogen, elixir-format
 msgid "Static routes updated"
 msgstr "静态路由已更新"
@@ -26047,7 +26006,7 @@ msgstr "已创建存储路径：%{path}"
 msgid "Structured value, stored by a feature rather than typed here — read-only."
 msgstr "结构化值，由功能存储而非在此输入 — 只读。"
 
-#: lib/modules/sitemap/web/settings.ex:312
+#: lib/modules/sitemap/web/settings.ex:352
 #, elixir-autogen, elixir-format
 msgid "Style updated. Sitemap will use new style on next load."
 msgstr "样式已更新。站点地图将在下次加载时使用新样式。"
@@ -26134,8 +26093,8 @@ msgstr "正在翻译"
 msgid "Unique username (3-30 characters, letters, numbers, and underscores only)"
 msgstr "唯一用户名（3-30 个字符，只能包含字母、数字和下划线）"
 
-#: lib/modules/sitemap/web/settings.ex:571
-#: lib/modules/sitemap/web/settings.ex:588
+#: lib/modules/sitemap/web/settings.ex:586
+#: lib/modules/sitemap/web/settings.ex:603
 #, elixir-autogen, elixir-format
 msgid "Unknown setting"
 msgstr "未知设置"
@@ -26844,7 +26803,7 @@ msgstr "对用户已在使用的浏览器同样有效。国家/地区根据 IP �
 msgid "Email users when their account is signed in from a new country"
 msgstr "当账户从新的国家/地区登录时，向用户发送电子邮件"
 
-#: lib/phoenix_kit/email/core_templates.ex:478
+#: lib/phoenix_kit/email/core_templates.ex:479
 #, elixir-autogen, elixir-format
 msgid "Hi {{user_email}},\n\nWe noticed a login to your account from a new device or location:\n\n- Time: {{login_time}}\n- IP address: {{ip_address}}\n- Location: {{location}}\n- Device: {{browser_os}}\n\n{{failed_attempts}}\n\nIf this was you, no action is needed.\n\nIf you don't recognize this activity, secure your account:\n\n[Review account security]({{security_url}})\n\nIf the button doesn't work, open this link: [{{security_url}}]({{security_url}})\n"
 msgstr ""
@@ -26882,7 +26841,7 @@ msgstr "%{os} 上的 %{browser}"
 msgid "A name needs 1 to 100 characters."
 msgstr "名称需要 1 到 100 个字符。"
 
-#: lib/phoenix_kit/email/core_templates.ex:530
+#: lib/phoenix_kit/email/core_templates.ex:531
 #, elixir-autogen, elixir-format
 msgid "A passkey was added to your account"
 msgstr "您的账户添加了一个通行密钥"
@@ -26892,7 +26851,7 @@ msgstr "您的账户添加了一个通行密钥"
 msgid "A passkey was added to your account: %{name}."
 msgstr "您的账户添加了一个通行密钥：%{name}。"
 
-#: lib/phoenix_kit/email/core_templates.ex:556
+#: lib/phoenix_kit/email/core_templates.ex:557
 #, elixir-autogen, elixir-format
 msgid "A passkey was removed from your account"
 msgstr "您的账户移除了一个通行密钥"
@@ -26917,7 +26876,7 @@ msgstr "添加通行密钥"
 msgid "Added %{date}"
 msgstr "添加于 %{date}"
 
-#: lib/phoenix_kit/users/auth/user_notifier.ex:430
+#: lib/phoenix_kit/users/auth/user_notifier.ex:425
 #, elixir-autogen, elixir-format
 msgid "An administrator"
 msgstr "管理员"
@@ -26937,12 +26896,12 @@ msgstr "管理员从您的账户中移除了一个通行密钥：%{name}。"
 msgid "Enable sign-in with a passkey (Face ID, Touch ID, Windows Hello)"
 msgstr "启用通行密钥登录（Face ID、Touch ID、Windows Hello）"
 
-#: lib/phoenix_kit/email/core_templates.ex:532
+#: lib/phoenix_kit/email/core_templates.ex:533
 #, elixir-autogen, elixir-format
 msgid "Hi {{user_email}},\n\nA passkey was added to your account:\n\n- Name: {{passkey_name}}\n- Time: {{time}}\n- Added on: {{browser_os}}\n\nA passkey signs in to your account without a password. If you added it, no action is needed.\n\nIf you did not, remove it and change your password:\n\n[Review your passkeys]({{security_url}})\n\nIf the button doesn't work, open this link: [{{security_url}}]({{security_url}})\n"
 msgstr "您好 {{user_email}}，\n\n您的账户添加了一个通行密钥：\n\n- 名称：{{passkey_name}}\n- 时间：{{time}}\n- 添加于：{{browser_os}}\n\n通行密钥无需密码即可登录您的账户。如果是您添加的，无需任何操作。\n\n如果不是，请移除它并更改密码：\n\n[查看您的通行密钥]({{security_url}})\n\n如果按钮无法使用，请打开此链接：[{{security_url}}]({{security_url}})\n"
 
-#: lib/phoenix_kit/email/core_templates.ex:558
+#: lib/phoenix_kit/email/core_templates.ex:559
 #, elixir-autogen, elixir-format
 msgid "Hi {{user_email}},\n\nA passkey was removed from your account:\n\n- Name: {{passkey_name}}\n- Time: {{time}}\n- Removed by: {{removed_by}}\n\nIt can no longer be used to sign in. If you expected this, no action is needed.\n\nIf you did not, secure your account:\n\n[Review account security]({{security_url}})\n\nIf the button doesn't work, open this link: [{{security_url}}]({{security_url}})\n"
 msgstr "您好 {{user_email}}，\n\n您的账户移除了一个通行密钥：\n\n- 名称：{{passkey_name}}\n- 时间：{{time}}\n- 移除者：{{removed_by}}\n\n它已无法再用于登录。如果这在您的预料之中，无需任何操作。\n\n如果不是，请保护您的账户：\n\n[查看账户安全]({{security_url}})\n\n如果按钮无法使用，请打开此链接：[{{security_url}}]({{security_url}})\n"
@@ -26974,7 +26933,7 @@ msgstr "没有通行密钥。"
 msgid "Passkey"
 msgstr "通行密钥"
 
-#: lib/phoenix_kit/email/core_templates.ex:173
+#: lib/phoenix_kit/email/core_templates.ex:174
 #, elixir-autogen, elixir-format
 msgid "Passkey added"
 msgstr "通行密钥已添加"
@@ -26989,7 +26948,7 @@ msgstr "通行密钥已添加：%{name}。"
 msgid "Passkey name"
 msgstr "通行密钥名称"
 
-#: lib/phoenix_kit/email/core_templates.ex:188
+#: lib/phoenix_kit/email/core_templates.ex:189
 #, elixir-autogen, elixir-format
 msgid "Passkey removed"
 msgstr "通行密钥已移除"
@@ -27031,12 +26990,12 @@ msgstr "移除此通行密钥？此人将无法再用它登录。"
 msgid "Remove this passkey? It will no longer sign you in."
 msgstr "移除此通行密钥？您将无法再用它登录。"
 
-#: lib/phoenix_kit/email/core_templates.ex:174
+#: lib/phoenix_kit/email/core_templates.ex:175
 #, elixir-autogen, elixir-format
 msgid "Sent when a passkey is added to an account."
 msgstr "在账户添加通行密钥时发送。"
 
-#: lib/phoenix_kit/email/core_templates.ex:189
+#: lib/phoenix_kit/email/core_templates.ex:190
 #, elixir-autogen, elixir-format
 msgid "Sent when a passkey is removed from an account."
 msgstr "在账户移除通行密钥时发送。"
@@ -27086,8 +27045,8 @@ msgstr "要添加通行密钥，请先退出并重新登录，然后在 %{minute
 msgid "Too many attempts. Wait a minute and try again."
 msgstr "尝试次数过多。请等待一分钟后重试。"
 
-#: lib/phoenix_kit/email/core_templates.ex:196
-#: lib/phoenix_kit/users/auth/user_notifier.ex:430
+#: lib/phoenix_kit/email/core_templates.ex:197
+#: lib/phoenix_kit/users/auth/user_notifier.ex:425
 #, elixir-autogen, elixir-format
 msgid "You"
 msgstr "您"
@@ -27526,11 +27485,6 @@ msgstr "密钥缺少设置策略中的某项权限。请将设置策略附加到
 #, elixir-autogen, elixir-format
 msgid "The key needs nothing beyond these two policies. A site that only sends, with no delivery events, needs just the `Send` statement. Running the setup again later needs the setup policy again; it is safe to repeat."
 msgstr "除这两个策略外，密钥不需要任何其他权限。只发送邮件、不接收投递事件的站点只需要 `Send` 语句。以后再次运行设置时需要重新附加设置策略；重复运行是安全的。"
-
-#: lib/phoenix_kit/integrations/providers.ex:1254
-#, elixir-autogen, elixir-format
-msgid "Delivery events (delivered, bounced, complained) are set up in Settings → Emails Transactional: add this connection as an Amazon SES/SQS account and press **Setup Infrastructure**. Once it has succeeded, replace the setup policy with the **running policy** below"
-msgstr "投递事件（已送达、退信、投诉）在 设置 → 事务邮件 中配置：将此连接添加为 Amazon SES/SQS 账户，然后点击 **Setup Infrastructure**。成功后，请用下方的**运行策略**替换设置策略"
 
 #: lib/phoenix_kit_web/components/core/turnstile_widget.ex:42
 #, elixir-autogen, elixir-format
@@ -28382,47 +28336,47 @@ msgstr "无法批准该连接。"
 msgid "The connection could not be rejected."
 msgstr "无法拒绝该连接。"
 
-#: lib/phoenix_kit/email/core_templates.ex:203
+#: lib/phoenix_kit/email/core_templates.ex:204
 #, elixir-autogen, elixir-format
 msgid "Application connected"
 msgstr "应用已连接"
 
-#: lib/phoenix_kit/email/core_templates.ex:205
+#: lib/phoenix_kit/email/core_templates.ex:206
 #, elixir-autogen, elixir-format
 msgid "Sent once when an application is connected to an account through the OAuth sign-in."
 msgstr "当应用通过 OAuth 登录连接到账户时发送一次。"
 
-#: lib/phoenix_kit/email/core_templates.ex:582
+#: lib/phoenix_kit/email/core_templates.ex:583
 #, elixir-autogen, elixir-format
 msgid "An application was connected to your account"
 msgstr "您的账户连接了一个应用"
 
-#: lib/phoenix_kit/email/core_templates.ex:584
+#: lib/phoenix_kit/email/core_templates.ex:585
 #, elixir-autogen, elixir-format
 msgid "Hi {{user_email}},\n\nAn application was connected to your account:\n\n- The application says its name is: {{app_name}}\n- Its answers are sent to: {{app_host}}\n- Rights: {{rights}}\n- Valid until: {{expires}}\n- Time: {{time}}\n- From the address: {{ip_address}}\n- State: {{state}}\n\nThe name is the application's own and has not been checked. If you connected it, no action is needed.\n\nIf you did not, disconnect the application and then change your password:\n\n[Disconnect the application]({{connections_url}})\n\nIf the button doesn't work, open this link: [{{connections_url}}]({{connections_url}})\n"
 msgstr "您好 {{user_email}}，\n\n您的账户连接了一个应用：\n\n- 应用自称：{{app_name}}\n- 其响应发送至：{{app_host}}\n- 权限：{{rights}}\n- 有效期至：{{expires}}\n- 时间：{{time}}\n- 来自地址：{{ip_address}}\n- 状态：{{state}}\n\n名称由应用自行提供，未经核实。如果是您连接的，无需任何操作。\n\n如果不是，请断开该应用，然后更改密码：\n\n[断开该应用]({{connections_url}})\n\n如果按钮无法使用，请打开此链接：[{{connections_url}}]({{connections_url}})\n"
 
-#: lib/phoenix_kit/email/core_templates.ex:621
+#: lib/phoenix_kit/email/core_templates.ex:622
 #, elixir-autogen, elixir-format
 msgid "Waiting for approval by the owner of the system: it does nothing until then"
 msgstr "等待系统所有者批准：在此之前不会执行任何操作"
 
-#: lib/phoenix_kit/email/core_templates.ex:623
+#: lib/phoenix_kit/email/core_templates.ex:624
 #, elixir-autogen, elixir-format
 msgid "Works"
 msgstr "正常工作"
 
-#: lib/phoenix_kit/email/core_templates.ex:631
+#: lib/phoenix_kit/email/core_templates.ex:632
 #, elixir-autogen, elixir-format
 msgid "%{module} (reading and changing)"
 msgstr "%{module}（读取和修改）"
 
-#: lib/phoenix_kit/email/core_templates.ex:634
+#: lib/phoenix_kit/email/core_templates.ex:635
 #, elixir-autogen, elixir-format
 msgid "%{module} (changing)"
 msgstr "%{module}（修改）"
 
-#: lib/phoenix_kit/email/core_templates.ex:637
+#: lib/phoenix_kit/email/core_templates.ex:638
 #, elixir-autogen, elixir-format
 msgid "%{module} (reading)"
 msgstr "%{module}（读取）"
@@ -28479,7 +28433,7 @@ msgstr "只有 Owner 可以更改此项。"
 msgid "%{line} in the inbox"
 msgstr "%{line}（收件箱）"
 
-#: lib/phoenix_kit/email/core_templates.ex:248
+#: lib/phoenix_kit/email/core_templates.ex:249
 #, elixir-autogen, elixir-format
 msgid "Acme Ltd: “Please send the invoice to the new address.”"
 msgstr "Acme Ltd：“请把发票寄到新地址。”"
@@ -28509,7 +28463,7 @@ msgstr "Anna 回复了你的评论。"
 msgid "Browse more"
 msgstr "浏览更多"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:329
+#: lib/phoenix_kit_web/live/notifications/settings.ex:349
 #: lib/phoenix_kit_web/live/settings/console.ex:463
 #, elixir-autogen, elixir-format
 msgid "Connect"
@@ -28577,7 +28531,7 @@ msgstr "搜索结果"
 msgid "You get this because “%{line}” is on."
 msgstr "你收到此通知，是因为“%{line}”已开启。"
 
-#: lib/phoenix_kit/email/core_templates.ex:249
+#: lib/phoenix_kit/email/core_templates.ex:250
 #, elixir-autogen, elixir-format
 msgid "You get this because “Comments” is on."
 msgstr "你收到此通知，是因为“评论”已开启。"
@@ -31607,7 +31561,7 @@ msgstr "%{address} 上的控制台使用的协议比本站点更新。请更新 
 msgid "A console shows this site next to your other PhoenixKit sites. When linked, this site sends only a heartbeat: that it is up, its address, its name and its PhoenixKit version. Anything more you switch on here, item by item."
 msgstr "控制台可以集中显示此站点和你的其他 PhoenixKit 站点。关联后，此站点默认只上报在线状态、地址、名称和 PhoenixKit 版本。你可以在这里逐项开启其他数据的共享。"
 
-#: lib/phoenix_kit/console_agent/core_items.ex:60
+#: lib/phoenix_kit/console_agent/core_items.ex:62
 #, elixir-autogen, elixir-format
 msgid "Background jobs that gave up in the last 24 hours"
 msgstr "过去 24 小时内放弃的后台任务"
@@ -31617,27 +31571,27 @@ msgstr "过去 24 小时内放弃的后台任务"
 msgid "Check that this is the console and organization you meant. The key fingerprint is shown on the console's site page too."
 msgstr "请核对控制台和组织是否正确。你也可以在控制台的站点页面查看密钥指纹。"
 
-#: lib/phoenix_kit/console_agent/core_items.ex:48
+#: lib/phoenix_kit/console_agent/core_items.ex:50
 #, elixir-autogen, elixir-format
 msgid "Database migrations"
 msgstr "数据库迁移"
 
-#: lib/phoenix_kit/console_agent/core_items.ex:59
+#: lib/phoenix_kit/console_agent/core_items.ex:61
 #, elixir-autogen, elixir-format
 msgid "Failed jobs (24 h)"
 msgstr "失败的任务（24 小时）"
 
-#: lib/phoenix_kit/console_agent/core_items.ex:80
+#: lib/phoenix_kit/console_agent/core_items.ex:82
 #, elixir-autogen, elixir-format
 msgid "How many user accounts the site has (a total, no names)"
 msgstr "站点的用户账户数量（仅总数，不含姓名）"
 
-#: lib/phoenix_kit/console_agent/core_items.ex:70
+#: lib/phoenix_kit/console_agent/core_items.ex:72
 #, elixir-autogen, elixir-format
 msgid "Job queues"
 msgstr "任务队列"
 
-#: lib/phoenix_kit/console_agent/core_items.ex:40
+#: lib/phoenix_kit/console_agent/core_items.ex:42
 #, elixir-autogen, elixir-format
 msgid "PhoenixKit, Elixir and Erlang/OTP, and every installed module"
 msgstr "PhoenixKit、Elixir 和 Erlang/OTP，以及每个已安装的模块"
@@ -31652,7 +31606,7 @@ msgstr "站点详情"
 msgid "Galleries and image sets leave the original out, but a link to the original itself still shows it without the watermark."
 msgstr "图库和图片集不包含原图，但直接指向原图的链接仍会显示不带水印的原图。"
 
-#: lib/phoenix_kit/console_agent/core_items.ex:31
+#: lib/phoenix_kit/console_agent/core_items.ex:32
 #, elixir-autogen, elixir-format
 msgid "The site's name, logo, address, time zone and whether sign-up is open"
 msgstr "站点的名称、标志、地址、时区以及是否开放注册"
@@ -31662,7 +31616,7 @@ msgstr "站点的名称、标志、地址、时区以及是否开放注册"
 msgid "This key may not read the SES account here (its policy, or an organization policy). Sending may still work."
 msgstr "此密钥无法在此读取 SES 账户（密钥的策略或组织策略所致）。发送可能仍然正常。"
 
-#: lib/phoenix_kit/console_agent/core_items.ex:39
+#: lib/phoenix_kit/console_agent/core_items.ex:40
 #, elixir-autogen, elixir-format
 msgid "Versions"
 msgstr "版本"
@@ -31672,12 +31626,12 @@ msgstr "版本"
 msgid "When on, a file annotated in the media viewer can be annotated again with no connection, Media folders can be downloaded for use with no connection (switch that off in Settings → Media), and modules that support it keep unsent work in the browser until the connection is back. This keeps data on people's devices. Off by default."
 msgstr "开启后，在媒体查看器中标注过的文件可在无连接时继续标注，媒体文件夹可下载以便无连接时使用（可在 设置 → 媒体 中关闭），支持此功能的模块会将未发送的内容保存在浏览器中，直到连接恢复。这会在用户的设备上保存数据。默认关闭。"
 
-#: lib/phoenix_kit/console_agent/core_items.ex:71
+#: lib/phoenix_kit/console_agent/core_items.ex:73
 #, elixir-autogen, elixir-format
 msgid "Whether any background job queue looks stalled"
 msgstr "是否有后台任务队列看起来停滞"
 
-#: lib/phoenix_kit/console_agent/core_items.ex:49
+#: lib/phoenix_kit/console_agent/core_items.ex:51
 #, elixir-autogen, elixir-format
 msgid "Whether core's and the modules' tables are up to date"
 msgstr "核心和各模块的数据表是否为最新"
@@ -31688,7 +31642,7 @@ msgid "%{count} URL"
 msgid_plural "%{count} URLs"
 msgstr[0] "%{count} 个 URL"
 
-#: lib/modules/sitemap/web/settings.ex:305
+#: lib/modules/sitemap/web/settings.ex:306
 #, elixir-autogen, elixir-format
 msgid "A new IndexNow key is in use"
 msgstr "已启用新的 IndexNow 密钥"
@@ -31698,8 +31652,8 @@ msgstr "已启用新的 IndexNow 密钥"
 msgid "After each new sitemap, tell Bing and the other IndexNow search engines which pages changed, so they visit them sooner."
 msgstr "每次生成新的站点地图后，告知 Bing 和其他 IndexNow 搜索引擎哪些页面有变化，让它们更快访问。"
 
-#: lib/modules/sitemap/web/settings.ex:296
-#: lib/modules/sitemap/web/settings.ex:308
+#: lib/modules/sitemap/web/settings.ex:297
+#: lib/modules/sitemap/web/settings.ex:309
 #, elixir-autogen, elixir-format
 msgid "Failed to update the IndexNow setting"
 msgstr "无法更新 IndexNow 设置"
@@ -31709,12 +31663,12 @@ msgstr "无法更新 IndexNow 设置"
 msgid "IndexNow"
 msgstr "IndexNow"
 
-#: lib/modules/sitemap/web/settings.ex:291
+#: lib/modules/sitemap/web/settings.ex:292
 #, elixir-autogen, elixir-format
 msgid "IndexNow submissions disabled"
 msgstr "已停用 IndexNow 提交"
 
-#: lib/modules/sitemap/web/settings.ex:290
+#: lib/modules/sitemap/web/settings.ex:291
 #, elixir-autogen, elixir-format
 msgid "IndexNow submissions enabled"
 msgstr "已启用 IndexNow 提交"
@@ -31729,7 +31683,7 @@ msgstr "密钥文件"
 msgid "Last submission"
 msgstr "上次提交"
 
-#: lib/modules/sitemap/web/settings.ex:425
+#: lib/modules/sitemap/web/settings.ex:430
 #, elixir-autogen, elixir-format
 msgid "No sitemap has been published yet"
 msgstr "尚未发布站点地图"
@@ -31764,7 +31718,7 @@ msgstr "上次构建的站点地图未发布"
 msgid "The previous sitemap is still being served. A failed build is retried automatically. A build that found no URLs is published only when you click Regenerate All."
 msgstr "仍在提供之前的站点地图。失败的构建会自动重试。未找到任何 URL 的构建只有在点击“全部重新生成”后才会发布。"
 
-#: lib/modules/sitemap/web/settings.ex:657
+#: lib/modules/sitemap/web/settings.ex:638
 #, elixir-autogen, elixir-format
 msgid "The sitemap build was not published; the previous sitemap is still served"
 msgstr "站点地图构建未发布；仍在提供之前的站点地图"
@@ -31773,3 +31727,78 @@ msgstr "站点地图构建未发布；仍在提供之前的站点地图"
 #, elixir-autogen, elixir-format
 msgid "the list was cut at 100,000 URLs per host"
 msgstr "列表已截断为每个主机 100,000 个 URL"
+
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:44
+#, elixir-autogen, elixir-format
+msgid "%{email} is a local-only placeholder. A real relay refuses it or files it as spam — Amazon SES sends only from an address or domain verified in SES. Enter your own address below."
+msgstr "%{email} 只是本地占位地址。真实的邮件服务器会拒收或将其归为垃圾邮件——Amazon SES 只从在 SES 中验证过的地址或域名发信。请在下方填写您自己的地址。"
+
+#: lib/phoenix_kit/integrations/providers.ex:1154
+#, elixir-autogen, elixir-format
+msgid "AWS Simple Email Service (an IAM access key; sends through the SES API)"
+msgstr "AWS Simple Email Service（IAM 访问密钥；通过 SES API 发送）"
+
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:375
+#, elixir-autogen, elixir-format
+msgid "All outbound core mail — authentication, notifications — routes through this integration when set. Leave unset to use the static mailer shown on the Transport tab. For newsletter broadcasts, see"
+msgstr "设置后，系统发出的所有邮件（身份验证、通知）都通过此集成发送。留空则使用“传输方式”标签页中显示的静态邮件发送器。新闻通讯群发请参见"
+
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:345
+#, elixir-autogen, elixir-format
+msgid "Could not send test email: Swoosh has no HTTP client. Your config sets config :swoosh, :api_client, false (phx.new puts it in config/dev.exs); set it to Swoosh.ApiClient.Finch and restart."
+msgstr "无法发送测试邮件：Swoosh 没有 HTTP 客户端。您的配置中有 config :swoosh, :api_client, false（phx.new 会把它写进 config/dev.exs）；请改为 Swoosh.ApiClient.Finch 并重启。"
+
+#: lib/phoenix_kit/integrations/providers.ex:1254
+#, elixir-autogen, elixir-format
+msgid "Delivery events (delivered, bounced, complained) are set up in Settings → Emails Transactional → Delivery Event Tracking: open the Amazon SES row, add this connection as an account and press **Setup Infrastructure**. Once it has succeeded, replace the setup policy with the **running policy** below"
+msgstr "投递事件（已送达、退信、投诉）在“设置 → 事务邮件 → Delivery Event Tracking”中配置：打开“Amazon SES”一行，将此连接添加为账户并点击 **Setup Infrastructure**。成功后，用下方的**运行策略**替换设置策略"
+
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:402
+#, elixir-autogen, elixir-format
+msgid "Mail is sent from %{email}, a placeholder the integration will refuse or that lands in spam. Set your own address on the Sender Identity tab."
+msgstr "邮件从 %{email} 发出，这是一个占位地址，集成会拒收或被归为垃圾邮件。请在“发件人身份”标签页设置您自己的地址。"
+
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:275
+#, elixir-autogen, elixir-format
+msgid "No adapter configured for the static mailer. Set one in your application config, or connect an email-capable integration (listed below) and choose it on the Default Integration tab."
+msgstr "静态邮件发送器未配置适配器。请在应用配置中设置一个，或连接一个支持邮件的集成（见下方列表），并在“默认集成”标签页中选择它。"
+
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:316
+#, elixir-autogen, elixir-format
+msgid "Not sent: %{recipient} is not an address mail can be delivered to."
+msgstr "未发送：%{recipient} 不是可以投递邮件的地址。"
+
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:306
+#, elixir-autogen, elixir-format
+msgid "Not sent: the local dev mailbox is off, so the message was written to the server log. Pick a default integration, or switch the mailbox on."
+msgstr "未发送：本地开发邮箱已关闭，因此邮件被写入了服务器日志。请选择一个默认集成，或开启邮箱。"
+
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:41
+#, elixir-autogen, elixir-format
+msgid "Set a sender address before sending real mail"
+msgstr "发送真实邮件前请先设置发件地址"
+
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:326
+#, elixir-autogen, elixir-format
+msgid "Test email to %{recipient} handed to the send queue; it goes out when the queue runs."
+msgstr "发往 %{recipient} 的测试邮件已交给发送队列，队列运行时发出。"
+
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:390
+#, elixir-autogen, elixir-format
+msgid "The default integration has no working credentials. Mail goes through the static mailer until it is connected again."
+msgstr "默认集成没有可用的凭据。在重新连接之前，邮件通过静态邮件发送器发送。"
+
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:58
+#, elixir-autogen, elixir-format
+msgid "The email tracking module only records messages sent from a full address (name@domain.tld). Messages from %{email} are not written to the email log — and a relay such as Amazon SES may refuse them altogether."
+msgstr "邮件追踪模块只记录从完整地址（name@domain.tld）发出的邮件。来自 %{email} 的邮件不会写入邮件日志——而且像 Amazon SES 这样的服务器可能会直接拒收。"
+
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:386
+#, elixir-autogen, elixir-format
+msgid "The saved default integration no longer exists. Mail goes through the static mailer until you choose another one."
+msgstr "已保存的默认集成已不存在。在您选择其他集成之前，邮件通过静态邮件发送器发送。"
+
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:250
+#, elixir-autogen, elixir-format
+msgid "Used when no integration is chosen on the Default Integration tab."
+msgstr "在“默认集成”标签页未选择任何集成时使用。"

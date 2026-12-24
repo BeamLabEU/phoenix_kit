@@ -127,17 +127,17 @@ msgstr "stimmt nicht mit dem Passwort überein"
 msgid "is not valid"
 msgstr "ist ungültig"
 
-#: lib/phoenix_kit/users/auth/user.ex:1375
+#: lib/phoenix_kit/users/auth/user.ex:1390
 #, elixir-autogen, elixir-format
 msgid "must be a timezone identifier"
 msgstr "muss eine Zeitzonenkennung sein"
 
-#: lib/phoenix_kit/users/auth/user.ex:1393
+#: lib/phoenix_kit/users/auth/user.ex:1408
 #, elixir-autogen, elixir-format
 msgid "must be a timezone identifier like Europe/Warsaw"
 msgstr "muss eine Zeitzonenkennung wie Europe/Warsaw sein"
 
-#: lib/phoenix_kit/users/auth/user.ex:1327
+#: lib/phoenix_kit/users/auth/user.ex:1342
 #, elixir-autogen, elixir-format
 msgid "must be a valid country code"
 msgstr "muss ein gültiger Ländercode sein"
@@ -148,7 +148,7 @@ msgid "must be a valid email address"
 msgstr "muss eine gültige E-Mail-Adresse sein"
 
 #: lib/phoenix_kit/users/auth/user.ex:720
-#: lib/phoenix_kit/users/auth/user.ex:1417
+#: lib/phoenix_kit/users/auth/user.ex:1432
 #, elixir-autogen, elixir-format
 msgid "must be a valid map"
 msgstr "muss eine gültige Map sein"
@@ -179,7 +179,7 @@ msgstr "muss mindestens einen Großbuchstaben enthalten"
 msgid "must have the @ sign and no spaces"
 msgstr "muss das @-Zeichen enthalten und darf keine Leerzeichen haben"
 
-#: lib/phoenix_kit/users/auth/user.ex:1032
+#: lib/phoenix_kit/users/auth/user.ex:1047
 #, elixir-autogen, elixir-format
 msgid "must start with a letter and contain only letters, numbers, and underscores"
 msgstr "muss mit einem Buchstaben beginnen und darf nur Buchstaben, Zahlen und Unterstriche enthalten"

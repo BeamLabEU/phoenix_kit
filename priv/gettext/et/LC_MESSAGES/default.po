@@ -53,13 +53,13 @@ msgid "System Information"
 msgstr "Süsteemi teave"
 
 ## Navigation menu items
-#: lib/phoenix_kit/console_agent/core_items.ex:79
+#: lib/phoenix_kit/console_agent/core_items.ex:81
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:144
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:159
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:452
 #: lib/phoenix_kit/users/permissions.ex:758
 #: lib/phoenix_kit_web/components/core/dashboard_overview.ex:108
-#: lib/phoenix_kit_web/live/settings/users.ex:54
+#: lib/phoenix_kit_web/live/settings/users.ex:55
 #: lib/phoenix_kit_web/live/users/managed_organization_new.ex:24
 #: lib/phoenix_kit_web/live/users/relationship_type_form.ex:52
 #: lib/phoenix_kit_web/live/users/relationship_types.ex:25
@@ -132,7 +132,7 @@ msgstr "Loo uus konto"
 
 #: lib/phoenix_kit/notifications/channels/email.ex:43
 #: lib/phoenix_kit_web/components/core/dashboard_overview.ex:200
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2646
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2647
 #: lib/phoenix_kit_web/live/settings/notification_messages.ex:491
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:245
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:737
@@ -382,7 +382,7 @@ msgstr "Rollisüsteem"
 msgid "Authentication"
 msgstr "Autentimine"
 
-#: lib/modules/storage/web/profiles_component.ex:313
+#: lib/modules/storage/web/profiles_component.ex:314
 #: lib/phoenix_kit_web/components/core/badge.ex:105
 #: lib/phoenix_kit_web/components/core/badge.ex:131
 #: lib/phoenix_kit_web/components/core/badge.ex:191
@@ -431,8 +431,8 @@ msgstr "Aktiivne"
 #: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:526
 #: lib/phoenix_kit_web/live/settings/crawlers.html.heex:41
 #: lib/phoenix_kit_web/live/settings/send_profile_form.html.heex:93
-#: lib/phoenix_kit_web/live/settings/users.html.heex:562
-#: lib/phoenix_kit_web/live/settings/users.html.heex:637
+#: lib/phoenix_kit_web/live/settings/users.html.heex:563
+#: lib/phoenix_kit_web/live/settings/users.html.heex:638
 #: lib/phoenix_kit_web/live/settings/website_access.html.heex:54
 #, elixir-autogen
 msgid "Enabled"
@@ -521,7 +521,7 @@ msgstr "Juurdepääs keelatud"
 msgid "Account Information"
 msgstr "Konto teave"
 
-#: lib/modules/sitemap/web/settings.html.heex:67
+#: lib/modules/sitemap/web/settings.html.heex:85
 #: lib/modules/storage/web/renditions_component.ex:752
 #: lib/modules/storage/web/renditions_component.ex:967
 #: lib/modules/storage/web/settings.html.heex:158
@@ -551,7 +551,7 @@ msgstr "Konto teave"
 #: lib/phoenix_kit_web/live/settings/send_profiles.html.heex:53
 #: lib/phoenix_kit_web/live/settings/send_profiles.html.heex:96
 #: lib/phoenix_kit_web/live/settings/send_profiles.html.heex:128
-#: lib/phoenix_kit_web/live/settings/users.html.heex:609
+#: lib/phoenix_kit_web/live/settings/users.html.heex:610
 #: lib/phoenix_kit_web/live/users/roles.html.heex:200
 #: lib/phoenix_kit_web/live/users/sessions.html.heex:364
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:739
@@ -562,7 +562,7 @@ msgid "Actions"
 msgstr "Tegevused"
 
 #: lib/phoenix_kit_web/components/media_gallery.html.heex:107
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2659
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2660
 #: lib/phoenix_kit_web/live/components/organization_links.ex:404
 #: lib/phoenix_kit_web/live/components/organization_people.ex:318
 #: lib/phoenix_kit_web/live/components/person_organizations.ex:309
@@ -672,15 +672,15 @@ msgstr "Punktloend"
 #: lib/modules/storage/web/bucket_form.html.heex:492
 #: lib/modules/storage/web/bucket_form.html.heex:517
 #: lib/modules/storage/web/dimension_form.html.heex:395
-#: lib/modules/storage/web/libraries_component.ex:400
+#: lib/modules/storage/web/libraries_component.ex:401
 #: lib/modules/storage/web/library_page.html.heex:77
-#: lib/modules/storage/web/profiles_component.ex:558
+#: lib/modules/storage/web/profiles_component.ex:559
 #: lib/modules/storage/web/renditions_component.ex:392
 #: lib/phoenix_kit/mentions/live.ex:260
 #: lib/phoenix_kit_web/comments_gettext_manifest.ex:41
-#: lib/phoenix_kit_web/components/account_menu.ex:601
+#: lib/phoenix_kit_web/components/account_menu.ex:602
 #: lib/phoenix_kit_web/components/annotation_composer.ex:661
-#: lib/phoenix_kit_web/components/core/audio_recorder.ex:479
+#: lib/phoenix_kit_web/components/core/audio_recorder.ex:489
 #: lib/phoenix_kit_web/components/core/confirm_button.ex:174
 #: lib/phoenix_kit_web/components/core/form_actions.ex:119
 #: lib/phoenix_kit_web/components/core/form_actions.ex:126
@@ -699,7 +699,7 @@ msgstr "Punktloend"
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:669
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:973
 #: lib/phoenix_kit_web/components/media_browser/removal_modal.ex:122
-#: lib/phoenix_kit_web/components/people_picker.ex:612
+#: lib/phoenix_kit_web/components/people_picker.ex:618
 #: lib/phoenix_kit_web/components/tree_picker.ex:262
 #: lib/phoenix_kit_web/live/components/avatar_editor.ex:433
 #: lib/phoenix_kit_web/live/components/connected_apps.ex:474
@@ -726,7 +726,7 @@ msgstr "Punktloend"
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1456
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1709
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:170
-#: lib/phoenix_kit_web/live/notifications/settings.ex:580
+#: lib/phoenix_kit_web/live/notifications/settings.ex:600
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1058
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1177
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1281
@@ -736,7 +736,7 @@ msgstr "Punktloend"
 #: lib/phoenix_kit_web/live/settings/console.ex:507
 #: lib/phoenix_kit_web/live/settings/organization.html.heex:481
 #: lib/phoenix_kit_web/live/settings/send_profile_form.html.heex:155
-#: lib/phoenix_kit_web/live/settings/users.html.heex:1012
+#: lib/phoenix_kit_web/live/settings/users.html.heex:1013
 #: lib/phoenix_kit_web/live/users/media_selector.html.heex:18
 #: lib/phoenix_kit_web/live/users/relationship_type_form.ex:429
 #: lib/phoenix_kit_web/live/users/roles.html.heex:38
@@ -798,8 +798,8 @@ msgstr "Linn on kohustuslik"
 msgid "Click any check or cross icon to toggle a permission for that role. The Owner role always has full access and cannot be modified. You cannot edit permissions for your own role or for roles with higher authority. You can only grant or revoke permissions that your own role has."
 msgstr "Klõpsa mis tahes linnukese või risti ikoonil, et lülitada selle rolli õigust. Omaniku rollil on alati täielik juurdepääs ja seda ei saa muuta. Sa ei saa muuta oma rolli ega kõrgema volitusega rollide õigusi. Sa saad anda või tühistada ainult neid õigusi, mis sinu rollil on."
 
-#: lib/modules/sitemap/web/settings.html.heex:840
-#: lib/modules/storage/web/libraries_component.ex:326
+#: lib/modules/sitemap/web/settings.html.heex:933
+#: lib/modules/storage/web/libraries_component.ex:327
 #: lib/phoenix_kit/mentions/live.ex:276
 #: lib/phoenix_kit_web/components/account_menu.ex:624
 #: lib/phoenix_kit_web/components/core/column_settings.ex:196
@@ -1016,7 +1016,7 @@ msgid "DPO contact saved"
 msgstr "Andmekaitsejärelevaataja kontakt salvestatud"
 
 #: lib/modules/storage/web/bucket_page.ex:539
-#: lib/modules/storage/web/profiles_component.ex:668
+#: lib/modules/storage/web/profiles_component.ex:669
 #: lib/modules/storage/web/renditions_component.ex:843
 #: lib/modules/storage/web/renditions_component.ex:881
 #: lib/modules/storage/web/renditions_component.ex:1058
@@ -1033,8 +1033,8 @@ msgstr "Andmekaitsejärelevaataja kontakt salvestatud"
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:567
 #: lib/phoenix_kit_web/live/settings/send_profiles.html.heex:115
 #: lib/phoenix_kit_web/live/settings/send_profiles.html.heex:147
-#: lib/phoenix_kit_web/live/settings/users.html.heex:684
-#: lib/phoenix_kit_web/live/settings/users.html.heex:726
+#: lib/phoenix_kit_web/live/settings/users.html.heex:685
+#: lib/phoenix_kit_web/live/settings/users.html.heex:727
 #: lib/phoenix_kit_web/live/users/relationship_types.ex:286
 #: lib/phoenix_kit_web/live/users/roles.html.heex:183
 #: lib/phoenix_kit_web/live/users/roles.html.heex:295
@@ -1071,8 +1071,8 @@ msgstr "Kirjeldus"
 
 #: lib/modules/sitemap/web/settings.html.heex:17
 #: lib/modules/storage/web/bucket_page.html.heex:21
-#: lib/modules/storage/web/profiles_component.ex:604
-#: lib/modules/storage/web/profiles_component.ex:884
+#: lib/modules/storage/web/profiles_component.ex:605
+#: lib/modules/storage/web/profiles_component.ex:886
 #: lib/modules/storage/web/renditions_component.ex:738
 #: lib/modules/storage/web/renditions_component.ex:807
 #: lib/modules/storage/web/renditions_component.ex:949
@@ -1096,8 +1096,8 @@ msgstr "Kirjeldus"
 #: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:526
 #: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:564
 #: lib/phoenix_kit_web/live/settings/crawlers.html.heex:41
-#: lib/phoenix_kit_web/live/settings/users.html.heex:563
-#: lib/phoenix_kit_web/live/settings/users.html.heex:639
+#: lib/phoenix_kit_web/live/settings/users.html.heex:564
+#: lib/phoenix_kit_web/live/settings/users.html.heex:640
 #: lib/phoenix_kit_web/live/settings/website_access.html.heex:54
 #, elixir-autogen, elixir-format
 msgid "Disabled"
@@ -1113,7 +1113,7 @@ msgstr "Kas soovid jätkata?"
 msgid "Draft"
 msgstr "Mustand"
 
-#: lib/modules/storage/web/profiles_component.ex:631
+#: lib/modules/storage/web/profiles_component.ex:632
 #: lib/modules/storage/web/renditions_component.ex:823
 #: lib/modules/storage/web/renditions_component.ex:861
 #: lib/modules/storage/web/renditions_component.ex:1038
@@ -1127,8 +1127,8 @@ msgstr "Mustand"
 #: lib/phoenix_kit_web/live/settings/organization.html.heex:375
 #: lib/phoenix_kit_web/live/settings/send_profiles.html.heex:108
 #: lib/phoenix_kit_web/live/settings/send_profiles.html.heex:140
-#: lib/phoenix_kit_web/live/settings/users.html.heex:675
-#: lib/phoenix_kit_web/live/settings/users.html.heex:717
+#: lib/phoenix_kit_web/live/settings/users.html.heex:676
+#: lib/phoenix_kit_web/live/settings/users.html.heex:718
 #: lib/phoenix_kit_web/live/users/relationship_types.ex:247
 #: lib/phoenix_kit_web/live/users/roles.html.heex:163
 #: lib/phoenix_kit_web/live/users/roles.html.heex:275
@@ -1184,7 +1184,7 @@ msgstr "Sisesta rolli nimi (nt Manager, Editor)"
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:35
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:360
 #: lib/phoenix_kit_web/components/core/modal.ex:680
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:497
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:582
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:84
 #: lib/phoenix_kit_web/live/settings/integrations.ex:345
 #, elixir-autogen, elixir-format
@@ -1262,8 +1262,8 @@ msgstr "Seadete salvestamine ebaõnnestus"
 msgid "Failed to update permissions"
 msgstr "Õiguste uuendamine ebaõnnestus"
 
-#: lib/modules/sitemap/web/settings.ex:567
-#: lib/modules/sitemap/web/settings.ex:868
+#: lib/modules/sitemap/web/settings.ex:582
+#: lib/modules/sitemap/web/settings.ex:921
 #: lib/phoenix_kit_web/legal_gettext_manifest.ex:70
 #, elixir-autogen, elixir-format
 msgid "Failed to update setting"
@@ -1276,14 +1276,14 @@ msgid "Feature Modules"
 msgstr "Funktsionaalsed moodulid"
 
 #: lib/modules/storage/web/bucket_page.html.heex:233
-#: lib/modules/storage/web/libraries_component.ex:410
-#: lib/modules/storage/web/libraries_component.ex:549
+#: lib/modules/storage/web/libraries_component.ex:411
+#: lib/modules/storage/web/libraries_component.ex:550
 #: lib/modules/storage/web/library_page.html.heex:130
 #: lib/modules/storage/web/library_page.html.heex:166
 #: lib/modules/storage/web/settings.html.heex:124
 #: lib/modules/storage/web/settings.html.heex:149
-#: lib/phoenix_kit/users/auth.ex:4114
-#: lib/phoenix_kit_web/components/core/preview_card.ex:294
+#: lib/phoenix_kit/users/auth.ex:4684
+#: lib/phoenix_kit_web/components/core/preview_card.ex:297
 #: lib/phoenix_kit_web/live/users/libraries.html.heex:104
 #, elixir-autogen, elixir-format
 msgid "Files"
@@ -1552,8 +1552,8 @@ msgstr "Autentimata"
 #: lib/phoenix_kit/integrations/integrations.ex:1647
 #: lib/phoenix_kit/integrations/integrations.ex:1651
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:36
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:498
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:254
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:583
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:268
 #: lib/phoenix_kit_web/live/settings/integrations.ex:346
 #: lib/phoenix_kit_web/live/settings/organization.html.heex:602
 #, elixir-autogen, elixir-format
@@ -1602,8 +1602,8 @@ msgstr "OK"
 msgid "Only the Owner can edit Admin permissions"
 msgstr "Ainult Omanik saab muuta Administraatori õigusi"
 
-#: lib/modules/storage/web/libraries_component.ex:632
-#: lib/phoenix_kit/email/core_templates.ex:246
+#: lib/modules/storage/web/libraries_component.ex:637
+#: lib/phoenix_kit/email/core_templates.ex:247
 #: lib/phoenix_kit/notifications/channels/email.ex:140
 #: lib/phoenix_kit/notifications/channels/telegram.ex:215
 #: lib/phoenix_kit/notifications/messages.ex:219
@@ -1825,7 +1825,7 @@ msgstr "Keeldu kõigest"
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:225
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:273
 #: lib/phoenix_kit_web/live/components/library_settings.ex:2455
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2624
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2625
 #: lib/phoenix_kit_web/live/components/organization_managers.ex:697
 #: lib/phoenix_kit_web/live/components/passkeys.ex:337
 #: lib/phoenix_kit_web/live/components/passkeys.ex:364
@@ -1872,8 +1872,8 @@ msgstr "Tühistatud %{label} rollilt %{role_name}"
 #: lib/modules/storage/web/profiles_component.ex:843
 #: lib/phoenix_kit_web/components/core/role_switcher.ex:128
 #: lib/phoenix_kit_web/live/activity/index.html.heex:59
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2604
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2654
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2605
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2655
 #: lib/phoenix_kit_web/live/users/roles.html.heex:196
 #: lib/phoenix_kit_web/live/users/users.html.heex:193
 #, elixir-autogen, elixir-format
@@ -1939,10 +1939,10 @@ msgstr "Roll uuendatud edukalt"
 msgid "SWIFT/BIC"
 msgstr "SWIFT/BIC"
 
-#: lib/modules/sitemap/web/settings.html.heex:496
+#: lib/modules/sitemap/web/settings.html.heex:514
 #: lib/modules/storage/web/cdn_settings.ex:54
 #: lib/modules/storage/web/cdn_settings.ex:68
-#: lib/modules/storage/web/libraries_component.ex:533
+#: lib/modules/storage/web/libraries_component.ex:534
 #: lib/modules/storage/web/library_page.html.heex:79
 #: lib/modules/storage/web/library_page.html.heex:325
 #: lib/modules/storage/web/library_page.html.heex:357
@@ -2038,7 +2038,7 @@ msgstr "Vali, millistele lõikudele ja moodulitele see roll pääseb juurde. Sa 
 #: lib/modules/storage/web/bucket_form.html.heex:398
 #: lib/modules/storage/web/bucket_page.html.heex:6
 #: lib/modules/storage/web/dimension_form.html.heex:8
-#: lib/modules/storage/web/libraries_component.ex:624
+#: lib/modules/storage/web/libraries_component.ex:629
 #: lib/modules/storage/web/library_page.html.heex:6
 #: lib/modules/storage/web/settings.html.heex:6
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:406
@@ -2066,7 +2066,7 @@ msgstr "Vali, millistele lõikudele ja moodulitele see roll pääseb juurde. Sa 
 #: lib/phoenix_kit_web/live/settings/sections.ex:356
 #: lib/phoenix_kit_web/live/settings/send_profile_form.ex:23
 #: lib/phoenix_kit_web/live/settings/send_profiles.ex:33
-#: lib/phoenix_kit_web/live/settings/users.ex:59
+#: lib/phoenix_kit_web/live/settings/users.ex:60
 #: lib/phoenix_kit_web/live/settings/website_access.ex:63
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:153
 #: lib/phoenix_kit_web/live/users/users.html.heex:840
@@ -2087,7 +2087,7 @@ msgstr "Jagatud moodulite vahel"
 msgid "Sign in"
 msgstr "Logi sisse"
 
-#: lib/modules/sitemap/web/settings.html.heex:518
+#: lib/modules/sitemap/web/settings.html.heex:536
 #: lib/phoenix_kit_web/live/settings/organization.ex:76
 #: lib/phoenix_kit_web/live/settings/organization.html.heex:573
 #, elixir-autogen, elixir-format
@@ -2105,7 +2105,7 @@ msgstr "Alusta oma esimese kohandatud rolli loomisega."
 msgid "State/Province"
 msgstr "Maakond/provints"
 
-#: lib/modules/storage/web/profiles_component.ex:863
+#: lib/modules/storage/web/profiles_component.ex:865
 #: lib/modules/storage/web/renditions_component.ex:737
 #: lib/modules/storage/web/renditions_component.ex:751
 #: lib/modules/storage/web/renditions_component.ex:948
@@ -2124,13 +2124,13 @@ msgstr "Maakond/provints"
 #: lib/phoenix_kit_web/live/settings/api.html.heex:412
 #: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:7
 #: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:552
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:286
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:300
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:64
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:144
 #: lib/phoenix_kit_web/live/settings/send_profiles.ex:98
 #: lib/phoenix_kit_web/live/settings/send_profiles.html.heex:52
-#: lib/phoenix_kit_web/live/settings/users.html.heex:559
-#: lib/phoenix_kit_web/live/settings/users.html.heex:603
+#: lib/phoenix_kit_web/live/settings/users.html.heex:560
+#: lib/phoenix_kit_web/live/settings/users.html.heex:604
 #: lib/phoenix_kit_web/live/users/live_sessions.html.heex:114
 #: lib/phoenix_kit_web/live/users/live_sessions.html.heex:193
 #: lib/phoenix_kit_web/live/users/sessions.html.heex:359
@@ -2252,13 +2252,13 @@ msgstr "Tüüp"
 msgid "Unconfirmed"
 msgstr "Kinnitamata"
 
-#: lib/phoenix_kit/email/core_templates.ex:669
-#: lib/phoenix_kit/users/auth/user_notifier.ex:305
-#: lib/phoenix_kit/users/auth/user_notifier.ex:398
-#: lib/phoenix_kit/users/auth/user_notifier.ex:467
-#: lib/phoenix_kit/users/auth/user_notifier.ex:471
+#: lib/phoenix_kit/email/core_templates.ex:670
+#: lib/phoenix_kit/users/auth/user_notifier.ex:300
+#: lib/phoenix_kit/users/auth/user_notifier.ex:393
+#: lib/phoenix_kit/users/auth/user_notifier.ex:462
+#: lib/phoenix_kit/users/auth/user_notifier.ex:466
+#: lib/phoenix_kit/users/auth/user_notifier.ex:487
 #: lib/phoenix_kit/users/auth/user_notifier.ex:492
-#: lib/phoenix_kit/users/auth/user_notifier.ex:497
 #: lib/phoenix_kit_web/comments_gettext_manifest.ex:64
 #: lib/phoenix_kit_web/components/core/time_display.ex:180
 #: lib/phoenix_kit_web/components/language_switcher.ex:880
@@ -2483,8 +2483,8 @@ msgstr "Kustuta bucket"
 #: lib/modules/storage/web/settings.html.heex:265
 #: lib/modules/storage/web/settings.html.heex:306
 #: lib/phoenix_kit_web/live/modules/languages.html.heex:251
-#: lib/phoenix_kit_web/live/settings/users.html.heex:660
-#: lib/phoenix_kit_web/live/settings/users.html.heex:706
+#: lib/phoenix_kit_web/live/settings/users.html.heex:661
+#: lib/phoenix_kit_web/live/settings/users.html.heex:707
 #, elixir-autogen, elixir-format
 msgid "Disable"
 msgstr "Keela"
@@ -2502,8 +2502,8 @@ msgstr "Muuda bucket"
 #: lib/modules/storage/web/renditions_component.ex:1085
 #: lib/modules/storage/web/settings.html.heex:265
 #: lib/modules/storage/web/settings.html.heex:306
-#: lib/phoenix_kit_web/live/settings/users.html.heex:661
-#: lib/phoenix_kit_web/live/settings/users.html.heex:708
+#: lib/phoenix_kit_web/live/settings/users.html.heex:662
+#: lib/phoenix_kit_web/live/settings/users.html.heex:709
 #, elixir-autogen, elixir-format
 msgid "Enable"
 msgstr "Luba"
@@ -2549,8 +2549,8 @@ msgstr "Turundus"
 msgid "Provider"
 msgstr "Teenusepakkuja"
 
-#: lib/modules/sitemap/web/settings.ex:91
-#: lib/modules/sitemap/web/settings.html.heex:625
+#: lib/modules/sitemap/web/settings.ex:97
+#: lib/modules/sitemap/web/settings.html.heex:722
 #, elixir-autogen, elixir-format
 msgid "Quick Actions"
 msgstr "Kiiraktsioonid"
@@ -2580,8 +2580,8 @@ msgid "Set Default"
 msgstr "Määra vaikimisi"
 
 #: lib/modules/storage/web/bucket_page.html.heex:243
-#: lib/modules/storage/web/libraries_component.ex:411
-#: lib/modules/storage/web/libraries_component.ex:550
+#: lib/modules/storage/web/libraries_component.ex:412
+#: lib/modules/storage/web/libraries_component.ex:551
 #: lib/modules/storage/web/library_page.html.heex:138
 #: lib/modules/storage/web/library_page.html.heex:168
 #: lib/modules/storage/web/settings.html.heex:132
@@ -3162,10 +3162,10 @@ msgid "Manage user registration, defaults, and custom fields"
 msgstr "Halda kasutajate registreerimist, vaikimisi seadeid ja kohandatud välju"
 
 #: lib/modules/storage/web/bucket_form.html.heex:34
-#: lib/modules/storage/web/libraries_component.ex:409
-#: lib/modules/storage/web/libraries_component.ex:544
+#: lib/modules/storage/web/libraries_component.ex:410
+#: lib/modules/storage/web/libraries_component.ex:545
 #: lib/modules/storage/web/library_page.html.heex:83
-#: lib/modules/storage/web/profiles_component.ex:682
+#: lib/modules/storage/web/profiles_component.ex:683
 #: lib/modules/storage/web/renditions_component.ex:432
 #: lib/modules/storage/web/renditions_component.ex:746
 #: lib/modules/storage/web/renditions_component.ex:957
@@ -3184,7 +3184,7 @@ msgstr "Halda kasutajate registreerimist, vaikimisi seadeid ja kohandatud välju
 #: lib/phoenix_kit_web/live/settings/api.html.heex:597
 #: lib/phoenix_kit_web/live/settings/api.html.heex:967
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1370
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:285
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:299
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:81
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:138
 #: lib/phoenix_kit_web/live/settings/send_profile_form.html.heex:22
@@ -4052,7 +4052,7 @@ msgstr "Ühenda välised teenused kasutamiseks kõigis moodulites"
 #: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:382
 #: lib/phoenix_kit_web/live/settings/console.ex:392
 #: lib/phoenix_kit_web/live/settings/console.ex:587
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:494
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:579
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:79
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:133
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:423
@@ -4684,10 +4684,10 @@ msgstr "Liige lisatud organisatsiooni"
 msgid "Member removed from organization"
 msgstr "Liige eemaldatud organisatsioonist"
 
-#: lib/modules/storage/web/libraries_component.ex:548
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:69
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:363
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:365
+#: lib/modules/storage/web/libraries_component.ex:549
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:70
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:364
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:366
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1453
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1536
 #: lib/phoenix_kit_web/live/users/libraries.html.heex:103
@@ -4764,7 +4764,7 @@ msgstr "Ootel kutseid pole"
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:34
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:362
 #: lib/phoenix_kit_web/live/settings/console.ex:590
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:496
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:581
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:86
 #: lib/phoenix_kit_web/live/settings/integrations.ex:344
 #, elixir-autogen, elixir-format
@@ -4774,7 +4774,7 @@ msgstr "Ühendamata"
 #: lib/phoenix_kit_web/components/core/integration_picker.ex:360
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:33
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:358
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:495
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:580
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:82
 #: lib/phoenix_kit_web/live/settings/integrations.ex:343
 #, elixir-autogen, elixir-format
@@ -4962,7 +4962,7 @@ msgstr "Vali lisatav kasutaja..."
 #: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:827
 #: lib/phoenix_kit_web/live/integrations/my_integrations.ex:229
 #: lib/phoenix_kit_web/live/integrations/my_integrations.ex:281
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:284
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:298
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:241
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:76
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:136
@@ -5558,7 +5558,7 @@ msgstr "Sisu salvestatud"
 
 #: lib/phoenix_kit/notifications/types.ex:360
 #: lib/phoenix_kit/notifications/types.ex:384
-#: lib/phoenix_kit/users/auth.ex:4101
+#: lib/phoenix_kit/users/auth.ex:4671
 #: lib/phoenix_kit_web/components/media_canvas_viewer.html.heex:1100
 #: lib/phoenix_kit_web/live/modules.ex:236
 #: lib/phoenix_kit_web/live/users/user_details.ex:191
@@ -5686,7 +5686,7 @@ msgstr "Sees"
 msgid "Requires %{module}"
 msgstr "Nõuab moodulit %{module}"
 
-#: lib/modules/sitemap/web/settings.ex:50
+#: lib/modules/sitemap/web/settings.ex:54
 #: lib/modules/sitemap/web/settings.html.heex:5
 #: lib/phoenix_kit_web/live/modules.html.heex:187
 #: lib/phoenix_kit_web/live/modules.html.heex:230
@@ -5891,11 +5891,11 @@ msgid "Reorder"
 msgstr "Muuda järjekorda"
 
 #: lib/modules/storage/web/bucket_page.html.heex:156
-#: lib/modules/storage/web/libraries_component.ex:426
+#: lib/modules/storage/web/libraries_component.ex:427
 #: lib/modules/storage/web/library_page.html.heex:21
 #: lib/modules/storage/web/profiles_component.ex:582
 #: lib/modules/storage/web/profiles_component.ex:651
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:34
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:35
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1343
 #: lib/phoenix_kit_web/live/modules/languages.html.heex:179
 #: lib/phoenix_kit_web/live/modules/languages.html.heex:351
@@ -5914,148 +5914,148 @@ msgstr "Ühtegi keelt pole veel lubatud."
 msgid "Configure sitemap generation and scheduling"
 msgstr "Seadista saidikaardi genereerimist ja ajakava"
 
-#: lib/modules/sitemap/web/settings.html.heex:35
+#: lib/modules/sitemap/web/settings.html.heex:53
 #, elixir-autogen
 msgid "Total URLs"
 msgstr "URL-e kokku"
 
-#: lib/modules/sitemap/web/settings.html.heex:43
+#: lib/modules/sitemap/web/settings.html.heex:61
 #, elixir-autogen
 msgid "Sitemap Files"
 msgstr "Saidikaardi failid"
 
-#: lib/modules/sitemap/web/settings.html.heex:51
+#: lib/modules/sitemap/web/settings.html.heex:69
 #, elixir-autogen
 msgid "Last Generated"
 msgstr "Viimati genereeritud"
 
-#: lib/modules/sitemap/web/settings.html.heex:70
+#: lib/modules/sitemap/web/settings.html.heex:88
 #, elixir-autogen
 msgid "Regenerate All"
 msgstr "Genereeri kõik uuesti"
 
-#: lib/modules/sitemap/web/settings.html.heex:89
+#: lib/modules/sitemap/web/settings.html.heex:107
 #, elixir-autogen
 msgid "Router Discovery"
 msgstr "Marsruutide tuvastamine"
 
-#: lib/modules/sitemap/web/settings.html.heex:92
+#: lib/modules/sitemap/web/settings.html.heex:110
 #, elixir-autogen
 msgid "When enabled, scans all routes and builds a single flat sitemap.xml with URLs from all content sources (shop, entities, posts, publishing). When disabled, each source generates its own sitemap file."
 msgstr "Kui lubatud, skannib kõiki marsruute ja loob ühe tasase sitemap.xml faili kõigi sisuallikate URL-idega (pood, üksused, postitused, avaldamine). Kui keelatud, loob iga allikas oma saidikaardi faili."
 
-#: lib/modules/sitemap/web/settings.html.heex:111
+#: lib/modules/sitemap/web/settings.html.heex:129
 #, elixir-autogen
 msgid "Flat mode active — /sitemap.xml contains all URLs in a single <urlset>"
 msgstr "Tasane režiim on aktiivne — /sitemap.xml sisaldab kõiki URL-e ühes <urlset>"
 
-#: lib/modules/sitemap/web/settings.html.heex:117
+#: lib/modules/sitemap/web/settings.html.heex:135
 #, elixir-autogen
 msgid "Routes"
 msgstr "Marsruudid"
 
-#: lib/modules/sitemap/web/settings.html.heex:118
+#: lib/modules/sitemap/web/settings.html.heex:136
 #, elixir-autogen
 msgid "Static"
 msgstr "Staatilised"
 
-#: lib/modules/sitemap/web/settings.html.heex:124
-#: lib/modules/sitemap/web/settings.html.heex:210
+#: lib/modules/sitemap/web/settings.html.heex:142
+#: lib/modules/sitemap/web/settings.html.heex:228
 #: lib/phoenix_kit_web/live/modules.ex:250
 #, elixir-autogen
 msgid "Publishing"
 msgstr "Avaldamine"
 
-#: lib/modules/sitemap/web/settings.html.heex:131
-#: lib/modules/sitemap/web/settings.html.heex:268
+#: lib/modules/sitemap/web/settings.html.heex:149
+#: lib/modules/sitemap/web/settings.html.heex:286
 #: lib/phoenix_kit_web/live/modules.ex:242
 #, elixir-autogen
 msgid "Entities"
 msgstr "Üksused"
 
-#: lib/modules/sitemap/web/settings.html.heex:136
-#: lib/modules/sitemap/web/settings.html.heex:316
+#: lib/modules/sitemap/web/settings.html.heex:154
+#: lib/modules/sitemap/web/settings.html.heex:334
 #: lib/phoenix_kit/notifications/types.ex:344
-#: lib/phoenix_kit/users/auth.ex:4099
+#: lib/phoenix_kit/users/auth.ex:4669
 #: lib/phoenix_kit_web/live/modules.ex:248
 #, elixir-autogen
 msgid "Posts"
 msgstr "Postitused"
 
-#: lib/modules/sitemap/web/settings.html.heex:141
-#: lib/modules/sitemap/web/settings.html.heex:356
+#: lib/modules/sitemap/web/settings.html.heex:159
+#: lib/modules/sitemap/web/settings.html.heex:374
 #, elixir-autogen
 msgid "Shop"
 msgstr "Pood"
 
-#: lib/modules/sitemap/web/settings.html.heex:152
+#: lib/modules/sitemap/web/settings.html.heex:170
 #, elixir-autogen
 msgid "Module Sitemaps"
 msgstr "Moodulite saidikaardid"
 
-#: lib/modules/sitemap/web/settings.html.heex:155
+#: lib/modules/sitemap/web/settings.html.heex:173
 #, elixir-autogen
 msgid "Each source generates its own sitemap file, referenced by the main sitemap index"
 msgstr "Iga allikas loob oma saidikaardi faili, millele viitab põhiindeks"
 
-#: lib/modules/sitemap/web/settings.html.heex:166
+#: lib/modules/sitemap/web/settings.html.heex:184
 #, elixir-autogen
 msgid "Static Pages"
 msgstr "Staatilised lehed"
 
-#: lib/modules/sitemap/web/settings.html.heex:177
+#: lib/modules/sitemap/web/settings.html.heex:195
 #, elixir-autogen
 msgid "Homepage and custom static URLs"
 msgstr "Avaleht ja kohandatud staatilised URL-id"
 
-#: lib/modules/sitemap/web/settings.html.heex:197
-#: lib/modules/sitemap/web/settings.html.heex:245
-#: lib/modules/sitemap/web/settings.html.heex:303
-#: lib/modules/sitemap/web/settings.html.heex:343
-#: lib/modules/sitemap/web/settings.html.heex:391
+#: lib/modules/sitemap/web/settings.html.heex:215
+#: lib/modules/sitemap/web/settings.html.heex:263
+#: lib/modules/sitemap/web/settings.html.heex:321
+#: lib/modules/sitemap/web/settings.html.heex:361
+#: lib/modules/sitemap/web/settings.html.heex:409
 #, elixir-autogen
 msgid "View sitemap"
 msgstr "Vaata saidikaarti"
 
-#: lib/modules/sitemap/web/settings.html.heex:212
-#: lib/modules/sitemap/web/settings.html.heex:270
-#: lib/modules/sitemap/web/settings.html.heex:318
-#: lib/modules/sitemap/web/settings.html.heex:358
+#: lib/modules/sitemap/web/settings.html.heex:230
+#: lib/modules/sitemap/web/settings.html.heex:288
+#: lib/modules/sitemap/web/settings.html.heex:336
+#: lib/modules/sitemap/web/settings.html.heex:376
 #, elixir-autogen
 msgid "module off"
 msgstr "moodul väljas"
 
-#: lib/modules/sitemap/web/settings.html.heex:225
+#: lib/modules/sitemap/web/settings.html.heex:243
 #, elixir-autogen
 msgid "Blog groups and published posts"
 msgstr "Blogigruppe ja avaldatud postitused"
 
-#: lib/modules/sitemap/web/settings.html.heex:253
+#: lib/modules/sitemap/web/settings.html.heex:271
 #, elixir-autogen
 msgid "Split by blog group"
 msgstr "Jaga blogigruppide kaupa"
 
-#: lib/modules/sitemap/web/settings.html.heex:283
+#: lib/modules/sitemap/web/settings.html.heex:301
 #, elixir-autogen
 msgid "Dynamic content types (per-type files)"
 msgstr "Dünaamilised sisutüübid (eraldi failid igale tüübile)"
 
-#: lib/modules/sitemap/web/settings.html.heex:323
+#: lib/modules/sitemap/web/settings.html.heex:341
 #, elixir-autogen
 msgid "Public posts from Posts module"
 msgstr "Avalikud postitused Posts moodulist"
 
-#: lib/modules/sitemap/web/settings.html.heex:371
+#: lib/modules/sitemap/web/settings.html.heex:389
 #, elixir-autogen
 msgid "Products, categories, catalog"
 msgstr "Tooted, kategooriad, kataloog"
 
-#: lib/modules/sitemap/web/settings.html.heex:406
+#: lib/modules/sitemap/web/settings.html.heex:424
 #, elixir-autogen
 msgid "Auth Pages"
 msgstr "Autentimislehed"
 
-#: lib/modules/sitemap/web/settings.html.heex:413
+#: lib/modules/sitemap/web/settings.html.heex:431
 #: lib/phoenix_kit_web/components/admin_nav.ex:442
 #: lib/phoenix_kit_web/components/admin_nav.ex:504
 #: lib/phoenix_kit_web/components/layouts/root.html.heex:143
@@ -6063,150 +6063,145 @@ msgstr "Autentimislehed"
 msgid "Login"
 msgstr "Sisselogimine"
 
-#: lib/modules/sitemap/web/settings.html.heex:415
-#: lib/modules/sitemap/web/settings.html.heex:426
+#: lib/modules/sitemap/web/settings.html.heex:433
+#: lib/modules/sitemap/web/settings.html.heex:444
 #, elixir-autogen
 msgid "Always excluded from sitemap"
 msgstr "Alati saidikaardist välistatud"
 
-#: lib/modules/sitemap/web/settings.html.heex:418
-#: lib/modules/sitemap/web/settings.html.heex:429
+#: lib/modules/sitemap/web/settings.html.heex:436
+#: lib/modules/sitemap/web/settings.html.heex:447
 #, elixir-autogen
 msgid "Excluded"
 msgstr "Välistatud"
 
-#: lib/modules/sitemap/web/settings.html.heex:424
+#: lib/modules/sitemap/web/settings.html.heex:442
 #: lib/phoenix_kit_web/components/layouts/root.html.heex:125
 #, elixir-autogen
 msgid "Logout"
 msgstr "Väljalogimine"
 
-#: lib/modules/sitemap/web/settings.html.heex:435
+#: lib/modules/sitemap/web/settings.html.heex:453
 #: lib/phoenix_kit_web/live/settings/authorization.ex:419
 #: lib/phoenix_kit_web/live/settings/users.ex:103
 #, elixir-autogen
 msgid "Registration"
 msgstr "Registreerimine"
 
-#: lib/modules/sitemap/web/settings.html.heex:437
+#: lib/modules/sitemap/web/settings.html.heex:455
 #, elixir-autogen
 msgid "Include in static sitemap"
 msgstr "Lisa staatilisse saidikaardi"
 
-#: lib/modules/sitemap/web/settings.ex:90
-#: lib/modules/sitemap/web/settings.html.heex:511
+#: lib/modules/sitemap/web/settings.ex:96
+#: lib/modules/sitemap/web/settings.html.heex:529
 #: lib/modules/storage/web/settings.ex:167
 #, elixir-autogen
 msgid "Configuration"
 msgstr "Seadistus"
 
-#: lib/modules/sitemap/web/settings.html.heex:535
+#: lib/modules/sitemap/web/settings.html.heex:553
 #, elixir-autogen
 msgid "Edit in Settings"
 msgstr "Muuda seadetes"
 
-#: lib/modules/sitemap/web/settings.html.heex:545
+#: lib/modules/sitemap/web/settings.html.heex:563
 #, elixir-autogen
 msgid "Browser Display Styling"
 msgstr "Brauseri kuvamise stiil"
 
-#: lib/modules/sitemap/web/settings.html.heex:547
+#: lib/modules/sitemap/web/settings.html.heex:565
 #, elixir-autogen
 msgid "Style XML with XSL for beautiful browser display"
 msgstr "Stiili XML XSL-iga brauseri kauniks kuvamiseks"
 
-#: lib/modules/sitemap/web/settings.html.heex:561
+#: lib/modules/sitemap/web/settings.html.heex:579
 #, elixir-autogen
 msgid "Display Style"
 msgstr "Kuvamisstiil"
 
-#: lib/modules/sitemap/web/settings.html.heex:570
+#: lib/modules/sitemap/web/settings.html.heex:588
 #, elixir-autogen
 msgid "Table (Clean table layout)"
 msgstr "Tabel (puhas tabelivaade)"
 
-#: lib/modules/sitemap/web/settings.html.heex:571
+#: lib/modules/sitemap/web/settings.html.heex:589
 #, elixir-autogen
 msgid "Minimal (Simple list)"
 msgstr "Minimaalne (lihtne loend)"
 
-#: lib/modules/sitemap/web/settings.html.heex:584
+#: lib/modules/sitemap/web/settings.html.heex:602
 #, elixir-autogen
 msgid "Scheduled Generation"
 msgstr "Ajastatud genereerimine"
 
-#: lib/modules/sitemap/web/settings.html.heex:599
+#: lib/modules/sitemap/web/settings.html.heex:617
 #, elixir-autogen
 msgid "Regenerate every"
 msgstr "Genereeri uuesti iga"
 
-#: lib/modules/sitemap/web/settings.html.heex:605
+#: lib/modules/sitemap/web/settings.html.heex:623
 #, elixir-autogen
 msgid "1 hour"
 msgstr "1 tund"
 
-#: lib/modules/sitemap/web/settings.html.heex:606
+#: lib/modules/sitemap/web/settings.html.heex:624
 #, elixir-autogen
 msgid "6 hours"
 msgstr "6 tundi"
 
-#: lib/modules/sitemap/web/settings.html.heex:607
+#: lib/modules/sitemap/web/settings.html.heex:625
 #, elixir-autogen
 msgid "12 hours"
 msgstr "12 tundi"
 
-#: lib/modules/sitemap/web/settings.html.heex:608
+#: lib/modules/sitemap/web/settings.html.heex:626
 #, elixir-autogen
 msgid "24 hours"
 msgstr "24 tundi"
 
-#: lib/modules/sitemap/web/settings.html.heex:609
+#: lib/modules/sitemap/web/settings.html.heex:627
 #, elixir-autogen
 msgid "48 hours"
 msgstr "48 tundi"
 
-#: lib/modules/sitemap/web/settings.html.heex:610
+#: lib/modules/sitemap/web/settings.html.heex:628
 #: lib/phoenix_kit_web/live/notifications/settings.ex:612
 #, elixir-autogen
 msgid "Weekly"
 msgstr "Iga nädal"
 
-#: lib/modules/sitemap/web/settings.html.heex:630
+#: lib/modules/sitemap/web/settings.html.heex:727
 #, elixir-autogen
 msgid "Preview Sitemap Source"
 msgstr "Eelvaade saidikaardi lähtekood"
 
-#: lib/modules/sitemap/web/settings.html.heex:636
-#, elixir-autogen
-msgid "Clear All Sitemaps"
-msgstr "Kustuta kõik saidikaardid"
-
-#: lib/modules/sitemap/web/settings.html.heex:646
+#: lib/modules/sitemap/web/settings.html.heex:739
 #, elixir-autogen
 msgid "Generated sitemap files:"
 msgstr "Genereeritud saidikaardi failid:"
 
-#: lib/modules/sitemap/web/settings.html.heex:654
+#: lib/modules/sitemap/web/settings.html.heex:747
 #, elixir-autogen
 msgid "sitemap.xml (index)"
 msgstr "sitemap.xml (indeks)"
 
-#: lib/modules/sitemap/web/settings.html.heex:686
+#: lib/modules/sitemap/web/settings.html.heex:779
 #, elixir-autogen
 msgid "/sitemap.xml contains all URLs in a single <urlset>"
 msgstr "/sitemap.xml sisaldab kõiki URL-e ühes <urlset>"
 
-#: lib/modules/sitemap/web/settings.html.heex:688
+#: lib/modules/sitemap/web/settings.html.heex:781
 #, elixir-autogen
 msgid "/sitemap.xml is a sitemapindex referencing per-module sitemap files"
 msgstr "/sitemap.xml on saidikaardi indeks, mis viitab moodulite saidikaardi failidele"
 
-#: lib/modules/sitemap/web/settings.html.heex:829
+#: lib/modules/sitemap/web/settings.html.heex:922
 #, elixir-autogen
 msgid "Sitemap Source"
 msgstr "Saidikaardi lähtekood"
 
-#: lib/modules/sitemap/web/settings.html.heex:846
+#: lib/modules/sitemap/web/settings.html.heex:939
 #, elixir-autogen
 msgid "Open in Browser"
 msgstr "Ava brauseris"
@@ -7294,7 +7289,7 @@ msgstr "Meediafaile ei leitud"
 #: lib/phoenix_kit_web/components/core/preview_card.ex:161
 #: lib/phoenix_kit_web/components/media_gallery.html.heex:58
 #: lib/phoenix_kit_web/components/media_gallery.html.heex:59
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:218
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:232
 #: lib/phoenix_kit_web/live/settings/notification_messages.ex:745
 #: lib/phoenix_kit_web/live/settings/website_access.html.heex:383
 #, elixir-autogen, elixir-format
@@ -8073,7 +8068,7 @@ msgstr "Töötajad"
 msgid "Staff module for PhoenixKit — departments, teams, and people."
 msgstr "Töötajate moodul PhoenixKitile — osakonnad, meeskonnad ja inimesed."
 
-#: lib/modules/storage/web/libraries_component.ex:413
+#: lib/modules/storage/web/libraries_component.ex:414
 #: lib/modules/storage/web/library_page.html.heex:274
 #: lib/phoenix_kit_web/live/modules.ex:252
 #, elixir-autogen, elixir-format
@@ -8091,8 +8086,8 @@ msgid "User connections module for PhoenixKit — follows, mutual connections, a
 msgstr "Kasutaja seoste moodul PhoenixKitile — jälgimised, vastastikused seosed ja blokeerimised"
 
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:425
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:66
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:244
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:67
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:245
 #: lib/phoenix_kit_web/live/settings.ex:65
 #, elixir-autogen, elixir-format
 msgid "General"
@@ -8356,8 +8351,8 @@ msgstr "Halda kasutajakontosid ja rolle"
 msgid "Monitor and manage active user sessions"
 msgstr "Jälgi ja halda aktiivseid kasutajaseansse"
 
-#: lib/modules/sitemap/web/settings.ex:680
-#: lib/modules/sitemap/web/settings.ex:695
+#: lib/modules/sitemap/web/settings.ex:733
+#: lib/modules/sitemap/web/settings.ex:748
 #: lib/modules/storage/web/bucket_page.html.heex:379
 #: lib/phoenix_kit/integrations/providers.ex:1622
 #: lib/phoenix_kit/utils/date.ex:338
@@ -8824,7 +8819,7 @@ msgstr "Sirvi faile, mis pole enam ühegi kirjega seotud (orvuks jäänud meedia
 msgid "Cannot edit a folder outside the allowed scope"
 msgstr "Kausta ei saa muuta lubatud ulatusest väljaspool"
 
-#: lib/phoenix_kit/email/core_templates.ex:247
+#: lib/phoenix_kit/email/core_templates.ex:248
 #: lib/phoenix_kit/notifications/channels/email.ex:148
 #: lib/phoenix_kit/notifications/messages.ex:219
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:260
@@ -9484,8 +9479,8 @@ msgstr "Tere tulemast tagasi"
 msgid "optional"
 msgstr "valikuline"
 
-#: lib/modules/sitemap/web/settings.ex:92
-#: lib/modules/sitemap/web/settings.html.heex:713
+#: lib/modules/sitemap/web/settings.ex:98
+#: lib/modules/sitemap/web/settings.html.heex:806
 #, elixir-autogen, elixir-format
 msgid "Advanced"
 msgstr "Täpsemad"
@@ -9529,7 +9524,7 @@ msgstr "Praegu kasutatakse projekti logo."
 msgid "Currently using the site icon."
 msgstr "Praegu kasutatakse saidi ikooni."
 
-#: lib/modules/sitemap/web/settings.html.heex:775
+#: lib/modules/sitemap/web/settings.html.heex:868
 #, elixir-autogen, elixir-format
 msgid "Custom URLs"
 msgstr "Kohandatud URL-id"
@@ -9545,12 +9540,12 @@ msgstr "Näide:"
 msgid "Features"
 msgstr "Funktsioonid"
 
-#: lib/modules/sitemap/web/settings.html.heex:778
+#: lib/modules/sitemap/web/settings.html.heex:871
 #, elixir-autogen, elixir-format
 msgid "JSON array of extra static URL entries (path, priority, changefreq, title, category)."
 msgstr "JSON-massiiv täiendavatest staatilistest URL-kirjetest (path, priority, changefreq, title, category)."
 
-#: lib/modules/sitemap/web/settings.html.heex:802
+#: lib/modules/sitemap/web/settings.html.heex:895
 #, elixir-autogen, elixir-format
 msgid "JSON array of route configurations (plug or path, priority, changefreq, title, category). Replaces the built-in defaults entirely when saved — an empty list removes the homepage entry too."
 msgstr "JSON-massiiv marsruutide seadistustest (plug või path, priority, changefreq, title, category). Salvestamisel asendab sisseehitatud vaikeväärtused täielikult — tühi loend eemaldab ka avalehe kirje."
@@ -9560,7 +9555,7 @@ msgstr "JSON-massiiv marsruutide seadistustest (plug või path, priority, change
 msgid "Logo displayed across the application. Falls back to the site icon, then the project title text."
 msgstr "Logo kuvatakse kogu rakenduses. Kui puudub, kasutatakse saidi ikooni, seejärel projekti pealkirja teksti."
 
-#: lib/modules/sitemap/web/settings.html.heex:716
+#: lib/modules/sitemap/web/settings.html.heex:809
 #, elixir-autogen, elixir-format
 msgid "Low-level Router Discovery and static-page settings. Most sites won't need these — they were previously only reachable by editing the database directly."
 msgstr "Marsruutide avastamise ja staatiliste lehtede madalatasemelised seaded. Enamik saite neid ei vaja — varem sai neid muuta ainult otse andmebaasis."
@@ -9570,12 +9565,12 @@ msgstr "Marsruutide avastamise ja staatiliste lehtede madalatasemelised seaded. 
 msgid "Mobile background preview"
 msgstr "Mobiili tausta eelvaade"
 
-#: lib/modules/sitemap/web/settings.html.heex:755
+#: lib/modules/sitemap/web/settings.html.heex:848
 #, elixir-autogen, elixir-format
 msgid "One pipeline name per line. Added on top of the built-in defaults:"
 msgstr "Üks pipeline'i nimi rea kohta. Lisatakse sisseehitatud vaikeväärtustele:"
 
-#: lib/modules/sitemap/web/settings.html.heex:752
+#: lib/modules/sitemap/web/settings.html.heex:845
 #, elixir-autogen, elixir-format
 msgid "Protected Pipelines"
 msgstr "Kaitstud pipeline'id"
@@ -9585,7 +9580,7 @@ msgstr "Kaitstud pipeline'id"
 msgid "Public base URL of this application"
 msgstr "Selle rakenduse avalik baas-URL"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:391
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:431
 #, elixir-autogen, elixir-format
 msgid "Recipient"
 msgstr "Saaja"
@@ -9595,27 +9590,27 @@ msgstr "Saaja"
 msgid "Reset ALL settings to their defaults? Your title, logo, formats and feature toggles will be replaced. This cannot be undone."
 msgstr "Kas lähtestada KÕIK seaded vaikeväärtustele? Sinu pealkiri, logo, vormingud ja funktsioonide lülitid asendatakse. Seda ei saa tagasi võtta."
 
-#: lib/modules/sitemap/web/settings.html.heex:726
+#: lib/modules/sitemap/web/settings.html.heex:819
 #, elixir-autogen, elixir-format
 msgid "Router Discovery: Exclude Patterns"
 msgstr "Marsruutide tuvastamine: väljajätmise mustrid"
 
-#: lib/modules/sitemap/web/settings.html.heex:792
+#: lib/modules/sitemap/web/settings.html.heex:885
 #, elixir-autogen, elixir-format
 msgid "Save Custom URLs"
 msgstr "Salvesta kohandatud URL-id"
 
-#: lib/modules/sitemap/web/settings.html.heex:745
+#: lib/modules/sitemap/web/settings.html.heex:838
 #, elixir-autogen, elixir-format
 msgid "Save Exclude Patterns"
 msgstr "Salvesta väljajätmise mustrid"
 
-#: lib/modules/sitemap/web/settings.html.heex:768
+#: lib/modules/sitemap/web/settings.html.heex:861
 #, elixir-autogen, elixir-format
 msgid "Save Protected Pipelines"
 msgstr "Salvesta kaitstud pipeline'id"
 
-#: lib/modules/sitemap/web/settings.html.heex:816
+#: lib/modules/sitemap/web/settings.html.heex:909
 #, elixir-autogen, elixir-format
 msgid "Save Static Routes"
 msgstr "Salvesta staatilised marsruudid"
@@ -9656,7 +9651,7 @@ msgstr "Saidi ikooni eelvaade"
 msgid "Square, at least 512×512 pixels."
 msgstr "Ruudukujuline, vähemalt 512×512 pikslit."
 
-#: lib/modules/sitemap/web/settings.html.heex:799
+#: lib/modules/sitemap/web/settings.html.heex:892
 #, elixir-autogen, elixir-format
 msgid "Static Routes"
 msgstr "Staatilised marsruudid"
@@ -10049,11 +10044,6 @@ msgstr "Liiga palju katseid. Palun proovige veidi hiljem uuesti."
 msgid "AI model access via xAI (Grok models)"
 msgstr "Juurdepääs AI mudelitele xAI kaudu (Grok mudelid)"
 
-#: lib/phoenix_kit/integrations/providers.ex:1154
-#, elixir-autogen, elixir-format
-msgid "AWS Simple Email Service (SMTP credentials via SES API)"
-msgstr "AWS Simple Email Service (SMTP-mandaadid SES API kaudu)"
-
 #: lib/phoenix_kit/integrations/providers.ex:1153
 #, elixir-autogen, elixir-format
 msgid "Amazon SES"
@@ -10436,7 +10426,7 @@ msgstr "AWS SES on hõivatud — proovige hetke pärast uuesti"
 msgid "Acme Newsletter"
 msgstr "Acme Newsletter"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:277
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:291
 #, elixir-autogen, elixir-format
 msgid "Add one"
 msgstr "Lisa uus"
@@ -10461,11 +10451,6 @@ msgstr "Koondteated"
 #, elixir-autogen, elixir-format
 msgid "Aggregation updated."
 msgstr "Koondteadete seaded on uuendatud."
-
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:361
-#, elixir-autogen, elixir-format
-msgid "All outbound core mail — authentication, notifications — routes through this integration when set. Leave unset to use the static mailer above. For newsletter broadcasts, see"
-msgstr "Kogu väljuv süsteemipost — autentimine, teavitused — saadetakse selle integratsiooni kaudu, kui see on valitud. Jätke määramata, et kasutada ülalolevat staatilist mailerit. Uudiskirjade kohta vaadake"
 
 #: lib/phoenix_kit_web/live/settings/users.html.heex:208
 #, elixir-autogen, elixir-format
@@ -10562,7 +10547,7 @@ msgstr "Komadega eraldatud sildid, mis lisatakse igale kirjale Brevo statistikas
 msgid "Configuration set"
 msgstr "Konfiguratsioonikomplekt"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:254
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:268
 #, elixir-autogen, elixir-format
 msgid "Configured"
 msgstr "Seadistatud"
@@ -10644,12 +10629,12 @@ msgstr "Salvestamine ebaõnnestus"
 msgid "Could not save sender identity"
 msgstr "Saatja andmeid ei saanud salvestada"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:309
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:366
 #, elixir-autogen, elixir-format
 msgid "Could not send test email: %{reason}"
 msgstr "Testkirja ei saanud saata: %{reason}"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:298
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:355
 #, elixir-autogen, elixir-format
 msgid "Could not send test email: the send integration is missing required field(s): %{fields}"
 msgstr "Testkirja ei saanud saata: saatmisintegratsioonis on täitmata kohustuslikud väljad: %{fields}"
@@ -10664,7 +10649,8 @@ msgstr "Vaikimisi saatmisprofiili ei saanud määrata"
 msgid "Could not update aggregation."
 msgstr "Koondteadete seadeid ei saanud uuendada."
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:161
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:159
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:280
 #, elixir-autogen, elixir-format
 msgid "Could not update default send integration"
 msgstr "Vaikimisi saatmisintegratsiooni ei saanud uuendada"
@@ -10720,12 +10706,12 @@ msgstr "Redaktori vaikerežiim"
 msgid "Default Newsletter Profile"
 msgstr "Vaikimisi uudiskirja profiil"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:357
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:371
 #, elixir-autogen, elixir-format
 msgid "Default Transactional Integration"
 msgstr "Vaikimisi tehinguintegratsioon"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:156
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:275
 #, elixir-autogen, elixir-format
 msgid "Default send integration updated"
 msgstr "Vaikimisi saatmisintegratsioon on uuendatud"
@@ -10774,7 +10760,7 @@ msgstr "Muuda saatmisprofiili seadeid"
 msgid "Email confirmed. Welcome!"
 msgstr "E-post kinnitatud. Tere tulemast!"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:269
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:283
 #, elixir-autogen, elixir-format
 msgid "Email-capable integrations"
 msgstr "E-posti toega integratsioonid"
@@ -10784,7 +10770,7 @@ msgstr "E-posti toega integratsioonid"
 msgid "Encryption"
 msgstr "Krüpteerimine"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:265
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:263
 #, elixir-autogen, elixir-format
 msgid "Enter a recipient email address"
 msgstr "Sisestage saaja e-posti aadress"
@@ -10815,13 +10801,13 @@ msgstr "Saatja"
 msgid "From @BotFather → /newbot (or /token for an existing bot)"
 msgstr "@BotFatherilt → /newbot (või /token olemasoleva boti jaoks)"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:65
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:79
 #: lib/phoenix_kit_web/live/settings/send_profile_form.html.heex:51
 #, elixir-autogen, elixir-format
 msgid "From email"
 msgstr "Saatja aadress"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:58
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:72
 #: lib/phoenix_kit_web/live/settings/send_profile_form.html.heex:44
 #, elixir-autogen, elixir-format
 msgid "From name"
@@ -10921,7 +10907,7 @@ msgstr "Vigane port: %{port}"
 msgid "Invalid timeout: %{value}"
 msgstr "Vigane ajalimiit: %{value}"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:70
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:84
 #, elixir-autogen, elixir-format
 msgid "Leave a field blank to fall back to the application config or built-in default."
 msgstr "Jätke väli tühjaks, et kasutada rakenduse seadistust või sisseehitatud vaikeväärtust."
@@ -10998,11 +10984,6 @@ msgstr "Minu seaded"
 msgid "New send profile"
 msgstr "Uus saatmisprofiil"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:261
-#, elixir-autogen, elixir-format
-msgid "No adapter configured for the static mailer. Set one in your application config, or connect an email-capable integration below and pick it as the default transactional integration."
-msgstr "Staatilisele mailerile pole adapterit seadistatud. Määrake see rakenduse seadistuses või ühendage allpool e-posti toega integratsioon ja valige see vaikimisi tehinguintegratsiooniks."
-
 #: lib/phoenix_kit/integrations/validators.ex:987
 #, elixir-autogen, elixir-format
 msgid "No bot token configured"
@@ -11013,7 +10994,7 @@ msgstr "Boti tokenit pole määratud"
 msgid "No dismissed notifications"
 msgstr "Eemaldatud teavitusi pole"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:272
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:286
 #, elixir-autogen, elixir-format
 msgid "No email-capable integrations connected yet."
 msgstr "Ühtegi e-posti toega integratsiooni pole veel ühendatud."
@@ -11043,7 +11024,7 @@ msgstr "Lugemata teavitusi pole"
 msgid "None — plaintext"
 msgstr "Puudub — krüpteerimata"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:372
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:412
 #, elixir-autogen, elixir-format
 msgid "None — use the static mailer"
 msgstr "Puudub — kasuta staatilist mailerit"
@@ -11155,7 +11136,7 @@ msgstr "Vastuse aadress"
 msgid "Require email confirmation before using the app"
 msgstr "Nõua e-posti kinnitamist enne rakenduse kasutamist"
 
-#: lib/modules/storage/web/libraries_component.ex:613
+#: lib/modules/storage/web/libraries_component.ex:618
 #: lib/phoenix_kit_web/components/core/form_draft.ex:114
 #: lib/phoenix_kit_web/components/image_editor.ex:1022
 #: lib/phoenix_kit_web/components/media_browser/grid_view.html.heex:205
@@ -11217,7 +11198,7 @@ msgstr "STARTTLS — kohustuslik"
 msgid "Same as after login"
 msgstr "Sama nagu pärast sisselogimist"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:75
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:89
 #, elixir-autogen, elixir-format
 msgid "Save sender identity"
 msgstr "Salvesta saatja andmed"
@@ -11254,7 +11235,7 @@ msgstr "Saatmisprofiili ei leitud"
 msgid "Send profile saved successfully"
 msgstr "Saatmisprofiil edukalt salvestatud"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:397
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:437
 #, elixir-autogen, elixir-format
 msgid "Send test email"
 msgstr "Saada testkiri"
@@ -11300,12 +11281,12 @@ msgstr "Allkiri (HTML)"
 msgid "Signature (plain text)"
 msgstr "Allkiri (lihttekst)"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:244
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:258
 #, elixir-autogen, elixir-format
 msgid "Static mailer: built-in PhoenixKit mailer"
 msgstr "Staatiline mailer: sisseehitatud PhoenixKiti mailer"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:246
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:260
 #, elixir-autogen, elixir-format
 msgid "Static mailer: parent app mailer (%{module})"
 msgstr "Staatiline mailer: ülemrakenduse mailer (%{module})"
@@ -11335,17 +11316,17 @@ msgid "Telegram error %{status}"
 msgstr "Telegrami viga %{status}"
 
 #: lib/phoenix_kit_web/live/settings/email_sending.ex:112
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:381
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:421
 #, elixir-autogen, elixir-format
 msgid "Test Send"
 msgstr "Testsaatmine"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:278
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:290
 #, elixir-autogen, elixir-format
 msgid "Test email from %{site}"
 msgstr "Testkiri saidilt %{site}"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:290
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:337
 #, elixir-autogen, elixir-format
 msgid "Test email sent to %{recipient}"
 msgstr "Testkiri saadeti aadressile %{recipient}"
@@ -11370,11 +11351,6 @@ msgstr "See on juba teie konto."
 msgid "The CA certificate is not a valid PEM bundle (expected a -----BEGIN CERTIFICATE----- block)"
 msgstr "CA sertifikaat pole kehtiv PEM-komplekt (oodati plokki -----BEGIN CERTIFICATE-----)"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:44
-#, elixir-autogen, elixir-format
-msgid "The email tracking module only records messages sent from a full address (name@domain.tld). With %{email} mail is still delivered, but nothing is written to the email log — silently."
-msgstr "E-posti jälgimise moodul salvestab ainult täisaadressilt (nimi@domeen.tld) saadetud kirjad. Aadressiga %{email} post endiselt edastatakse, kuid e-posti logisse ei kirjutata midagi — ilma hoiatuseta."
-
 #: lib/phoenix_kit/integrations/probe.ex:143
 #, elixir-autogen, elixir-format
 msgid "The service did not respond in time"
@@ -11391,7 +11367,7 @@ msgstr "Seda teenusepakkujat ei saa siin lisada"
 msgid "This send profile will be permanently deleted."
 msgstr "See saatmisprofiil kustutatakse jäädavalt."
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:41
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:55
 #, elixir-autogen, elixir-format
 msgid "This sender address cannot be logged"
 msgstr "Seda saatja aadressi ei saa logisse kirjutada"
@@ -11402,7 +11378,7 @@ msgid "Timeout (seconds)"
 msgstr "Ajalimiit (sekundites)"
 
 #: lib/phoenix_kit_web/live/settings/email_sending.ex:100
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:234
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:248
 #, elixir-autogen, elixir-format
 msgid "Transport"
 msgstr "Transport"
@@ -11426,11 +11402,6 @@ msgstr "Lahti seotud. Uuesti sidumiseks kirjutage botile ja vajutage „Testi“
 #, elixir-autogen, elixir-format
 msgid "Update send profile"
 msgstr "Uuenda saatmisprofiili"
-
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:236
-#, elixir-autogen, elixir-format
-msgid "Used when no default transactional integration is selected below."
-msgstr "Kasutatakse, kui allpool pole valitud vaikimisi tehinguintegratsiooni."
 
 #: lib/phoenix_kit_web/users/session.ex:587
 #, elixir-autogen, elixir-format
@@ -11487,7 +11458,7 @@ msgstr "Olete siin kõik läbi lugenud."
 msgid "Your own service connections — only you can see these"
 msgstr "Teie enda teenuseühendused — neid näete ainult teie"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:258
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:272
 #, elixir-autogen, elixir-format
 msgid "adapter"
 msgstr "adapter"
@@ -11618,7 +11589,7 @@ msgstr "Sisesta oma soovituskood"
 msgid "Log out"
 msgstr "Logi välja"
 
-#: lib/modules/sitemap/web/settings.html.heex:730
+#: lib/modules/sitemap/web/settings.html.heex:823
 #, elixir-autogen, elixir-format
 msgid "One regular expression per line. Added on top of the built-in defaults, which always apply:"
 msgstr "Üks regulaaravaldis rea kohta. Lisandub sisseehitatud vaikeväärtustele, mis kehtivad alati:"
@@ -11629,7 +11600,7 @@ msgstr "Üks regulaaravaldis rea kohta. Lisandub sisseehitatud vaikeväärtustel
 msgid "Referral code"
 msgstr "Soovituskood"
 
-#: lib/modules/sitemap/web/settings.html.heex:693
+#: lib/modules/sitemap/web/settings.html.heex:786
 #, elixir-autogen, elixir-format
 msgid "Served at the site root as well as under the PhoenixKit prefix, because that is where crawlers look. A priv/static/sitemap.xml file would be served instead of this one."
 msgstr "Serveeritakse nii saidi juurkaustast kui ka PhoenixKiti eesliite alt, sest otsingurobotid vaatavad sealt. Fail priv/static/sitemap.xml serveeritaks selle asemel."
@@ -11657,7 +11628,7 @@ msgstr "See sait on ainult kutsetega. Jätkamiseks sisesta sulle antud kood."
 msgid "Welcome! Your referral code has been accepted."
 msgstr "Tere tulemast! Sinu soovituskood on vastu võetud."
 
-#: lib/modules/sitemap/web/settings.html.heex:702
+#: lib/modules/sitemap/web/settings.html.heex:795
 #, elixir-autogen, elixir-format
 msgid "has the robots.txt line that points crawlers here."
 msgstr "sisaldab robots.txt rida, mis suunab otsingurobotid siia."
@@ -11796,7 +11767,7 @@ msgstr "Amazon Bedrock"
 msgid "Answer 403 to requests whose User-Agent matches a blocked group, for bots that ignore robots.txt."
 msgstr "Vasta 403-ga päringutele, mille User-Agent vastab blokeeritud rühmale — botidele, kes eiravad robots.txt-i."
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:332
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:346
 #, elixir-autogen, elixir-format
 msgid "Auth mail carries single-use tokens, and /dev/mailbox has no authentication — anyone who can reach this server can read them. Only for closed environments."
 msgstr "Autentimiskirjad sisaldavad ühekordseid tokeneid ja /dev/mailbox ei nõua autentimist — igaüks, kes selle serverini pääseb, saab neid lugeda. Ainult suletud keskkondadeks."
@@ -11857,12 +11828,12 @@ msgstr "Bedrockiga ei saanud regioonis %{region} ühendust"
 msgid "Could not send that request."
 msgstr "Päringut ei õnnestunud saata."
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:185
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:183
 #, elixir-autogen, elixir-format
 msgid "Could not update the mailbox setting"
 msgstr "Postkasti seadet ei saanud uuendada"
 
-#: lib/modules/sitemap/web/settings.html.heex:700
+#: lib/modules/sitemap/web/settings.html.heex:793
 #, elixir-autogen, elixir-format
 msgid "Crawler settings"
 msgstr "Roomajate seaded"
@@ -11893,7 +11864,7 @@ msgstr "Loo token"
 msgid "Decide who may read this site — indexing directives, per-bot access, and what crawlers and AI assistants are told."
 msgstr "Otsusta, kes tohib seda saiti lugeda — indekseerimisjuhised, botipõhine ligipääs ja see, mida roomajatele ja AI-assistentidele öeldakse."
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:349
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:363
 #, elixir-autogen, elixir-format
 msgid "Deliver development mail to /dev/mailbox"
 msgstr "Toimeta arenduskirjad kausta /dev/mailbox"
@@ -11971,17 +11942,17 @@ msgstr "Võti autenditi, kuid sellel puuduvad õigused regioonis %{region} — l
 msgid "Lets people type @ to mention someone and # to link a record, anywhere they can write free text. Turning it off stops the suggestions; mentions already written stay readable as plain text."
 msgstr "Lubab inimestel kirjutada @, et kedagi mainida, ja #, et kirjele viidata — kõikjal, kus saab vaba teksti kirjutada. Väljalülitamine peatab soovitused; juba kirjutatud mainimised jäävad tavatekstina loetavaks."
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:319
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:333
 #, elixir-autogen, elixir-format
 msgid "Local dev mailbox"
 msgstr "Kohalik arenduse postkast"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:176
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:174
 #, elixir-autogen, elixir-format
 msgid "Local mailbox disabled — outgoing dev mail goes to the server log"
 msgstr "Kohalik postkast on välja lülitatud — väljuvad arenduskirjad lähevad serveri logisse"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:172
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:170
 #, elixir-autogen, elixir-format
 msgid "Local mailbox enabled — tokens in auth mail are now readable at /dev/mailbox"
 msgstr "Kohalik postkast on sisse lülitatud — autentimiskirjade tokenid on nüüd loetavad aadressil /dev/mailbox"
@@ -12102,7 +12073,7 @@ msgstr "OpenAI-ga ühilduv lõpp-punkt (`…/openai/v1`) teenindab praegu ainult
 msgid "The key's IAM identity must allow the `bedrock:CallWithBearerToken` action — without it every Bearer call answers 403 even when invoke permissions are in place."
 msgstr "Võtme IAM identiteet peab lubama tegevuse `bedrock:CallWithBearerToken` — ilma selleta vastab iga Bearer-päring 403-ga isegi siis, kui väljakutsumisõigused on olemas."
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:340
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:354
 #, elixir-autogen, elixir-format
 msgid "The mailbox is off: outgoing mail is written to the server log instead."
 msgstr "Postkast on välja lülitatud: väljuvad kirjad kirjutatakse selle asemel serveri logisse."
@@ -12157,7 +12128,7 @@ msgstr "Kinnita saatja SES-is"
 msgid "What do you need it for?"
 msgstr "Milleks sa seda vajad?"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:324
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:338
 #, elixir-autogen, elixir-format
 msgid "Where development mail goes while the resolved transport is the local adapter."
 msgstr "Kuhu lähevad arenduskirjad, kui lahendatud transport on kohalik adapter."
@@ -13796,23 +13767,23 @@ msgstr "Administraator eemaldas teie kontolt märkuse."
 msgid "An administrator signed in to your account for support."
 msgstr "Administraator logis kasutajatoe eesmärgil teie kontole sisse."
 
-#: lib/phoenix_kit/email/core_templates.ex:392
+#: lib/phoenix_kit/email/core_templates.ex:393
 #, elixir-autogen, elixir-format
 msgid "Complete your registration"
 msgstr "Lõpetage oma registreerimine"
 
-#: lib/phoenix_kit/email/core_templates.ex:312
+#: lib/phoenix_kit/email/core_templates.ex:313
 #: lib/phoenix_kit_web/users/confirmation.ex:18
 #, elixir-autogen, elixir-format
 msgid "Confirm your account"
 msgstr "Kinnitage oma konto"
 
-#: lib/phoenix_kit/email/core_templates.ex:352
+#: lib/phoenix_kit/email/core_templates.ex:353
 #, elixir-autogen, elixir-format
 msgid "Confirm your email change"
 msgstr "Kinnitage oma e-posti muutmine"
 
-#: lib/phoenix_kit/email/core_templates.ex:476
+#: lib/phoenix_kit/email/core_templates.ex:477
 #, elixir-autogen, elixir-format
 msgid "New login to your account"
 msgstr "Uus sisselogimine teie kontole"
@@ -13822,7 +13793,7 @@ msgstr "Uus sisselogimine teie kontole"
 msgid "New notification."
 msgstr "Uus teavitus."
 
-#: lib/phoenix_kit/email/core_templates.ex:332
+#: lib/phoenix_kit/email/core_templates.ex:333
 #, elixir-autogen, elixir-format
 msgid "Reset your password"
 msgstr "Lähtestage oma parool"
@@ -13857,8 +13828,8 @@ msgstr "Näib, et asute ajavööndis %{zone}, mis ei ole teie salvestatud ajavö
 msgid "You have a new notification."
 msgstr "Teil on uus teavitus."
 
-#: lib/phoenix_kit/email/core_templates.ex:414
-#: lib/phoenix_kit/email/core_templates.ex:456
+#: lib/phoenix_kit/email/core_templates.ex:415
+#: lib/phoenix_kit/email/core_templates.ex:457
 #, elixir-autogen, elixir-format
 msgid "You've been invited to join {{organization_name}}"
 msgstr "Teid on kutsutud liituma organisatsiooniga {{organization_name}}"
@@ -13928,7 +13899,7 @@ msgstr "Teie rolle uuendati (lisatud: %{roles})."
 msgid "Your roles were updated."
 msgstr "Teie rolle uuendati."
 
-#: lib/phoenix_kit/email/core_templates.ex:372
+#: lib/phoenix_kit/email/core_templates.ex:373
 #, elixir-autogen, elixir-format
 msgid "Your secure login link"
 msgstr "Teie turvaline sisselogimislink"
@@ -14118,7 +14089,7 @@ msgstr "Vaikimisi integratsioon"
 msgid "Local Dev Mailbox"
 msgstr "Kohalik arenduse postkast"
 
-#: lib/modules/sitemap/web/settings.ex:89
+#: lib/modules/sitemap/web/settings.ex:95
 #, elixir-autogen, elixir-format
 msgid "Sources"
 msgstr "Allikad"
@@ -14277,7 +14248,7 @@ msgid "OG"
 msgstr "OG"
 
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:488
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:365
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:379
 #: lib/phoenix_kit_web/live/settings/send_profile_form.ex:26
 #: lib/phoenix_kit_web/live/settings/send_profiles.ex:26
 #, elixir-autogen, elixir-format
@@ -14311,7 +14282,7 @@ msgstr "Ükski moodul pole praegu sisse lülitatud."
 msgid "Service-wide default profile used by newsletter broadcasts. Transactional mail (auth, notifications) is routed by the Default Transactional Integration on the Emails Transactional page."
 msgstr "Kogu teenuse vaikeprofiil uudiskirjade saatmiseks. Tehingupost (autentimine, teavitused) suunatakse vaikimisi tehinguintegratsiooni kaudu lehel „Tehingu e-kirjad“."
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:281
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:293
 #, elixir-autogen, elixir-format
 msgid "This is a test email sent from the Emails Transactional settings page."
 msgstr "See on testkiri, mis saadeti seadete lehelt „Tehingu e-kirjad“."
@@ -14326,6 +14297,7 @@ msgstr "Kinnitage oma e-post"
 msgid "Resend email"
 msgstr "Saada e-kiri uuesti"
 
+#: lib/modules/sitemap/web/settings.html.heex:690
 #: lib/phoenix_kit_web/users/confirmation_instructions.html.heex:19
 #, elixir-autogen, elixir-format
 msgid "Sent"
@@ -14336,27 +14308,27 @@ msgstr "Saadetud"
 msgid "We sent a confirmation link to %{email}."
 msgstr "Saatsime kinnituslingi aadressile %{email}."
 
-#: lib/phoenix_kit/users/auth.ex:4094
+#: lib/phoenix_kit/users/auth.ex:4664
 #, elixir-autogen, elixir-format
 msgid "Admin notes"
 msgstr "Administraatori märkmed"
 
-#: lib/phoenix_kit/users/auth.ex:4091
+#: lib/phoenix_kit/users/auth.ex:4661
 #, elixir-autogen, elixir-format
 msgid "Billing profiles"
 msgstr "Arveldusprofiilid"
 
-#: lib/phoenix_kit/users/auth.ex:4112
+#: lib/phoenix_kit/users/auth.ex:4682
 #, elixir-autogen, elixir-format
 msgid "Email logs"
 msgstr "E-posti logid"
 
-#: lib/phoenix_kit/users/auth.ex:4090
+#: lib/phoenix_kit/users/auth.ex:4660
 #, elixir-autogen, elixir-format
 msgid "OAuth connections"
 msgstr "OAuth-ühendused"
 
-#: lib/phoenix_kit/users/auth.ex:4097
+#: lib/phoenix_kit/users/auth.ex:4667
 #, elixir-autogen, elixir-format
 msgid "Orders"
 msgstr "Tellimused"
@@ -14372,22 +14344,22 @@ msgstr "Kustuta jäädavalt"
 msgid "Permanently Delete User"
 msgstr "Kustuta kasutaja jäädavalt"
 
-#: lib/phoenix_kit/users/auth.ex:4089
+#: lib/phoenix_kit/users/auth.ex:4659
 #, elixir-autogen, elixir-format
 msgid "Role assignments"
 msgstr "Rollide määramised"
 
-#: lib/phoenix_kit/users/auth.ex:4088
+#: lib/phoenix_kit/users/auth.ex:4658
 #, elixir-autogen, elixir-format
 msgid "Session and other tokens"
 msgstr "Seansi- ja muud tokenid"
 
-#: lib/phoenix_kit/users/auth.ex:4093
+#: lib/phoenix_kit/users/auth.ex:4663
 #, elixir-autogen, elixir-format
 msgid "Shopping carts"
 msgstr "Ostukorvid"
 
-#: lib/phoenix_kit/users/auth.ex:4110
+#: lib/phoenix_kit/users/auth.ex:4680
 #, elixir-autogen, elixir-format
 msgid "Support tickets"
 msgstr "Tugipäringud"
@@ -15373,7 +15345,7 @@ msgstr "Valitud fail ei ole saadaolev pilt"
 msgid "Title & description"
 msgstr "Pealkiri ja kirjeldus"
 
-#: lib/phoenix_kit/email/core_templates.ex:667
+#: lib/phoenix_kit/email/core_templates.ex:668
 #, elixir-autogen, elixir-format
 msgid "%{location} (approximate)"
 msgstr "%{location} (ligikaudne)"
@@ -15402,7 +15374,7 @@ msgstr "Katsed"
 msgid "Failed sign-in attempts"
 msgstr "Ebaõnnestunud sisselogimiskatsed"
 
-#: lib/phoenix_kit/email/core_templates.ex:505
+#: lib/phoenix_kit/email/core_templates.ex:506
 #, elixir-autogen, elixir-format
 msgid "Failed sign-in attempts on your account"
 msgstr "Ebaõnnestunud sisselogimiskatsed teie kontol"
@@ -15428,7 +15400,7 @@ msgstr "Võrk"
 msgid "Sign-ins to your account that did not succeed. Nobody got in."
 msgstr "Sisselogimised teie kontosse, mis ebaõnnestusid. Keegi ei pääsenud sisse."
 
-#: lib/phoenix_kit/email/core_templates.ex:681
+#: lib/phoenix_kit/email/core_templates.ex:682
 #, elixir-autogen, elixir-format
 msgid "There was also %{count} failed sign-in attempt on your account in the last 24 hours."
 msgid_plural "There were also %{count} failed sign-in attempts on your account in the last 24 hours."
@@ -15682,7 +15654,7 @@ msgstr "Ühtegi veergu ei kuvata."
 msgid "Standard fields"
 msgstr "Standardväljad"
 
-#: lib/modules/storage/web/libraries_component.ex:402
+#: lib/modules/storage/web/libraries_component.ex:403
 #: lib/modules/storage/web/profiles_component.ex:561
 #: lib/modules/storage/web/renditions_component.ex:394
 #, elixir-autogen, elixir-format
@@ -15699,7 +15671,7 @@ msgstr "Loo"
 msgid "Library"
 msgstr "Kogu"
 
-#: lib/modules/storage/web/libraries_component.ex:121
+#: lib/modules/storage/web/libraries_component.ex:122
 #, elixir-autogen, elixir-format
 msgid "Library \"%{name}\" created"
 msgstr "Kogu „%{name}“ loodud"
@@ -15709,16 +15681,16 @@ msgstr "Kogu „%{name}“ loodud"
 msgid "Library deleted"
 msgstr "Kogu kustutatud"
 
-#: lib/modules/storage/web/libraries_component.ex:274
-#: lib/modules/storage/web/libraries_component.ex:363
-#: lib/modules/storage/web/libraries_component.ex:366
+#: lib/modules/storage/web/libraries_component.ex:275
+#: lib/modules/storage/web/libraries_component.ex:364
+#: lib/modules/storage/web/libraries_component.ex:367
 #: lib/modules/storage/web/library_page.ex:389
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:248
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:249
 #, elixir-autogen, elixir-format
 msgid "Library name"
 msgstr "Kogu nimi"
 
-#: lib/modules/storage/web/libraries_component.ex:343
+#: lib/modules/storage/web/libraries_component.ex:344
 #: lib/phoenix_kit_web/live/components/library_settings.ex:2059
 #, elixir-autogen, elixir-format
 msgid "New library"
@@ -15739,7 +15711,7 @@ msgid "Library not found"
 msgstr "Kogu ei leitud"
 
 #: lib/modules/storage/web/bucket_page.html.heex:143
-#: lib/modules/storage/web/libraries_component.ex:334
+#: lib/modules/storage/web/libraries_component.ex:335
 #: lib/modules/storage/web/library_page.html.heex:10
 #: lib/modules/storage/web/profiles_component.ex:570
 #: lib/modules/storage/web/profiles_component.ex:618
@@ -15788,13 +15760,13 @@ msgstr "Jätka GitHubiga"
 msgid "Continue with Google"
 msgstr "Jätka Google'iga"
 
-#: lib/modules/storage/web/libraries_component.ex:473
+#: lib/modules/storage/web/libraries_component.ex:474
 #, elixir-autogen, elixir-format
 msgid "Allow user libraries"
 msgstr "Luba kasutajate kogud"
 
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1159
-#: lib/phoenix_kit_web/live/users/libraries.ex:295
+#: lib/phoenix_kit_web/live/users/libraries.ex:302
 #, elixir-autogen, elixir-format
 msgid "Contributor"
 msgstr "Kaastööline"
@@ -15810,7 +15782,7 @@ msgid "Default library changed"
 msgstr "Vaikimisi kogu muudetud"
 
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1545
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2624
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2625
 #, elixir-autogen, elixir-format
 msgid "Leave"
 msgstr "Lahku"
@@ -15825,7 +15797,7 @@ msgstr "Kas lahkuda kogust „%{name}”?"
 msgid "Libraries are not available"
 msgstr "Kogud pole saadaval"
 
-#: lib/modules/storage/web/libraries_component.ex:494
+#: lib/modules/storage/web/libraries_component.ex:495
 #, elixir-autogen, elixir-format
 msgid "Libraries per user"
 msgstr "Kogusid kasutaja kohta"
@@ -15852,7 +15824,7 @@ msgstr "Halda kogusid"
 
 #: lib/phoenix_kit/users/relationship_types.ex:354
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1158
-#: lib/phoenix_kit_web/live/users/libraries.ex:294
+#: lib/phoenix_kit_web/live/users/libraries.ex:301
 #, elixir-autogen, elixir-format
 msgid "Manager"
 msgstr "Haldur"
@@ -15887,34 +15859,34 @@ msgstr "Liikmeid veel pole: seda kogu näeb ainult omanik."
 msgid "No user has that email"
 msgstr "Selle e-posti aadressiga kasutajat pole"
 
-#: lib/modules/storage/web/libraries_component.ex:537
+#: lib/modules/storage/web/libraries_component.ex:538
 #, elixir-autogen, elixir-format
 msgid "No user libraries yet."
 msgstr "Kasutajate kogusid veel pole."
 
-#: lib/phoenix_kit_web/live/users/libraries.ex:297
+#: lib/phoenix_kit_web/live/users/libraries.ex:304
 #, elixir-autogen, elixir-format
 msgid "Opened as admin"
 msgstr "Avatud administraatorina"
 
-#: lib/modules/storage/web/libraries_component.ex:630
+#: lib/modules/storage/web/libraries_component.ex:635
 #: lib/phoenix_kit_web/live/users/libraries.html.heex:95
 #, elixir-autogen, elixir-format
 msgid "Opening a user's library is recorded in the audit log."
 msgstr "Kasutaja kogu avamine salvestatakse auditilogisse."
 
-#: lib/modules/storage/web/libraries_component.ex:545
+#: lib/modules/storage/web/libraries_component.ex:546
 #: lib/phoenix_kit/users/roles.ex:510
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1157
 #: lib/phoenix_kit_web/live/settings/api.html.heex:410
 #: lib/phoenix_kit_web/live/settings/api.html.heex:977
-#: lib/phoenix_kit_web/live/users/libraries.ex:293
+#: lib/phoenix_kit_web/live/users/libraries.ex:300
 #: lib/phoenix_kit_web/live/users/libraries.html.heex:102
 #, elixir-autogen, elixir-format
 msgid "Owner"
 msgstr "Omanik"
 
-#: lib/modules/storage/web/libraries_component.ex:523
+#: lib/modules/storage/web/libraries_component.ex:524
 #, elixir-autogen, elixir-format
 msgid "Private links last (hours)"
 msgstr "Privaatlingid kehtivad (tundi)"
@@ -15955,34 +15927,34 @@ msgstr "Kogu salvestamine ebaõnnestus"
 msgid "The owner is always in the library"
 msgstr "Omanik kuulub alati kogusse"
 
-#: lib/modules/storage/web/libraries_component.ex:563
+#: lib/modules/storage/web/libraries_component.ex:564
 #: lib/phoenix_kit_web/live/users/libraries.html.heex:114
 #, elixir-autogen, elixir-format
 msgid "Trashed"
 msgstr "Prügikastis"
 
-#: lib/modules/storage/web/libraries_component.ex:450
+#: lib/modules/storage/web/libraries_component.ex:451
 #, elixir-autogen, elixir-format
 msgid "User libraries"
 msgstr "Kasutajate kogud"
 
-#: lib/modules/storage/web/libraries_component.ex:192
+#: lib/modules/storage/web/libraries_component.ex:193
 #, elixir-autogen, elixir-format
 msgid "User library settings could not be saved"
 msgstr "Kasutajate kogude seadete salvestamine ebaõnnestus"
 
-#: lib/modules/storage/web/libraries_component.ex:190
+#: lib/modules/storage/web/libraries_component.ex:191
 #, elixir-autogen, elixir-format
 msgid "User library settings saved"
 msgstr "Kasutajate kogude seaded salvestatud"
 
-#: lib/modules/storage/web/libraries_component.ex:453
+#: lib/modules/storage/web/libraries_component.ex:454
 #, elixir-autogen, elixir-format
 msgid "Users with the Storage permission can keep libraries of their own, private to them and the members they add. Their files are served only through links that expire."
 msgstr "Salvestusruumi õigusega kasutajad saavad pidada oma kogusid, mis on privaatsed neile ja nende lisatud liikmetele. Nende faile jagatakse ainult aeguvate linkide kaudu."
 
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1160
-#: lib/phoenix_kit_web/live/users/libraries.ex:296
+#: lib/phoenix_kit_web/live/users/libraries.ex:303
 #, elixir-autogen, elixir-format
 msgid "Viewer"
 msgstr "Vaataja"
@@ -16205,12 +16177,12 @@ msgid "Showing the first %{count} of %{total}."
 msgstr "Näidatakse esimest %{count} kirjet %{total}-st."
 
 #: lib/modules/storage/storage.ex:5496
-#: lib/modules/storage/web/libraries_component.ex:412
-#: lib/modules/storage/web/libraries_component.ex:547
+#: lib/modules/storage/web/libraries_component.ex:413
+#: lib/modules/storage/web/libraries_component.ex:548
 #: lib/modules/storage/web/library_page.html.heex:207
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:139
 #: lib/phoenix_kit_web/components/media_canvas_viewer.html.heex:821
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:395
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:396
 #: lib/phoenix_kit_web/live/components/library_settings.ex:2539
 #: lib/phoenix_kit_web/live/users/media_storage.ex:66
 #: lib/phoenix_kit_web/live/users/media_storage.ex:122
@@ -16221,8 +16193,8 @@ msgstr "Salvestus"
 
 #: lib/modules/storage/web/bucket_form.html.heex:446
 #: lib/modules/storage/web/bucket_page.html.heex:141
-#: lib/modules/storage/web/libraries_component.ex:272
-#: lib/modules/storage/web/libraries_component.ex:375
+#: lib/modules/storage/web/libraries_component.ex:273
+#: lib/modules/storage/web/libraries_component.ex:376
 #: lib/modules/storage/web/library_page.html.heex:216
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:147
 #, elixir-autogen, elixir-format
@@ -16544,7 +16516,7 @@ msgid "No Object Storage connection exists yet."
 msgstr "Objektisalvestuse ühendust pole veel olemas."
 
 #: lib/modules/storage/web/bucket_form.html.heex:424
-#: lib/modules/storage/web/libraries_component.ex:518
+#: lib/modules/storage/web/libraries_component.ex:519
 #: lib/phoenix_kit_web/live/settings/authorization.html.heex:893
 #, elixir-autogen, elixir-format
 msgid "No limit"
@@ -16620,7 +16592,7 @@ msgstr "Need töötavad edasi. Teisaldage võtmed integratsiooni, et neid ühes 
 msgid "This bucket uses keys saved on the bucket itself."
 msgstr "See bucket kasutab võtmeid, mis on salvestatud bucketisse endasse."
 
-#: lib/modules/storage/web/libraries_component.ex:491
+#: lib/modules/storage/web/libraries_component.ex:492
 #, elixir-autogen, elixir-format
 msgid "Allow their own buckets"
 msgstr "Luba kasutajate oma bucketid"
@@ -16666,18 +16638,18 @@ msgstr "Midagi pole vaja seadistada."
 msgid "Only here"
 msgstr "Ainult siin"
 
-#: lib/modules/storage/web/libraries_component.ex:295
+#: lib/modules/storage/web/libraries_component.ex:296
 #, elixir-autogen, elixir-format
 msgid "Own %{provider} bucket"
 msgstr "Oma %{provider} bucket"
 
-#: lib/modules/storage/web/libraries_component.ex:292
+#: lib/modules/storage/web/libraries_component.ex:293
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1708
 #, elixir-autogen, elixir-format
 msgid "Site storage"
 msgstr "Saidi salvestus"
 
-#: lib/modules/storage/web/libraries_component.ex:298
+#: lib/modules/storage/web/libraries_component.ex:299
 #, elixir-autogen, elixir-format
 msgid "Site storage + own %{provider} backup"
 msgstr "Saidi salvestus + oma %{provider} varukoopia"
@@ -16692,7 +16664,7 @@ msgstr "Saidil pole oma salvestust originaalide hoidmiseks, seega varukoopia pol
 msgid "The test stopped unexpectedly"
 msgstr "Test peatus ootamatult"
 
-#: lib/modules/storage/web/libraries_component.ex:478
+#: lib/modules/storage/web/libraries_component.ex:479
 #, elixir-autogen, elixir-format
 msgid "Users who also hold the Storage own-storage and Integrations permissions may keep a library on their own S3-compatible bucket. Their files then live outside the site's storage."
 msgstr "Kasutajad, kellel on lisaks Storage'i oma salvestuse ja Integratsioonide õigused, võivad hoida kogu oma S3-ühilduvas bucketis. Nende failid asuvad siis väljaspool saidi salvestust."
@@ -16832,7 +16804,7 @@ msgstr "iga hetk nüüd..."
 msgid "(no subject)"
 msgstr "(teema puudub)"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:121
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:135
 #, elixir-autogen, elixir-format
 msgid "Accent colour"
 msgstr "Rõhuvärv"
@@ -16843,7 +16815,7 @@ msgid "Account confirmation"
 msgstr "Konto kinnitamine"
 
 #: lib/phoenix_kit_web/live/settings/email_sending.ex:99
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:82
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:96
 #, elixir-autogen, elixir-format
 msgid "Branding"
 msgstr "Brändimine"
@@ -16863,12 +16835,12 @@ msgstr "Koostab tekstiversiooni"
 msgid "Built-in default"
 msgstr "Sisseehitatud vaikimisi"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:152
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:166
 #, elixir-autogen, elixir-format
 msgid "Button"
 msgstr "Nupp"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:194
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:208
 #, elixir-autogen, elixir-format
 msgid "Change the logo, site name or site URL in Settings → General"
 msgstr "Logo, saidi nime või saidi URL-i saab muuta jaotises Seaded → Üldine"
@@ -16879,17 +16851,17 @@ msgstr "Logo, saidi nime või saidi URL-i saab muuta jaotises Seaded → Üldine
 msgid "Core"
 msgstr "Tuum"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:251
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:249
 #, elixir-autogen, elixir-format
 msgid "Could not save the accent colour"
 msgstr "Rõhuvärvi salvestamine ebaõnnestus"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:245
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:243
 #, elixir-autogen, elixir-format
 msgid "Email accent colour reset to the default"
 msgstr "E-kirjade rõhuvärv lähtestati vaikeväärtusele"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:246
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:244
 #, elixir-autogen, elixir-format
 msgid "Email accent colour updated"
 msgstr "E-kirjade rõhuvärv uuendatud"
@@ -16909,7 +16881,7 @@ msgstr "E-kirja eelvaade"
 msgid "Empty file, ignored"
 msgstr "Tühi fail, ignoreeritud"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:436
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:521
 #, elixir-autogen, elixir-format
 msgid "Enter the colour as #RRGGBB, for example #1d4ed8"
 msgstr "Sisesta värv kujul #RRGGBB, näiteks #1d4ed8"
@@ -16919,7 +16891,7 @@ msgstr "Sisesta värv kujul #RRGGBB, näiteks #1d4ed8"
 msgid "Every email the site sends, rendered with sample values, and where each part comes from"
 msgstr "Iga e-kiri, mille sait saadab, näidisväärtustega kuvatuna, ning kust iga osa pärineb"
 
-#: lib/phoenix_kit/email/core_templates.ex:159
+#: lib/phoenix_kit/email/core_templates.ex:160
 #, elixir-autogen, elixir-format
 msgid "Failed sign-in alert"
 msgstr "Ebaõnnestunud sisselogimise teavitus"
@@ -16960,7 +16932,7 @@ msgstr "Päis"
 msgid "Host file"
 msgstr "Hostrakenduse fail"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:84
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:98
 #, elixir-autogen, elixir-format
 msgid "How emails look: the accent colour of buttons and links, and the logo in the header."
 msgstr "E-kirjade ilme: nuppude ja linkide rõhuvärv ning päises olev logo."
@@ -16975,7 +16947,7 @@ msgstr "Kujundus"
 msgid "Layout group"
 msgstr "Kujunduse grupp"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:168
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:182
 #, elixir-autogen, elixir-format
 msgid "Logo"
 msgstr "Logo"
@@ -16995,7 +16967,7 @@ msgstr "Magic Linkiga sisselogimine"
 msgid "Markdown body"
 msgstr "Markdown-sisu"
 
-#: lib/phoenix_kit/email/core_templates.ex:141
+#: lib/phoenix_kit/email/core_templates.ex:142
 #, elixir-autogen, elixir-format
 msgid "New login alert"
 msgstr "Uue sisselogimise teavitus"
@@ -17005,7 +16977,7 @@ msgstr "Uue sisselogimise teavitus"
 msgid "No HTML version: this email is sent as plain text only."
 msgstr "HTML-versiooni pole: see e-kiri saadetakse ainult lihttekstina."
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:183
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:197
 #, elixir-autogen, elixir-format
 msgid "No logo is available to emails, so the header shows the site name. A logo stored in a private library is never used: an email outlives its link."
 msgstr "E-kirjadele pole logo saadaval, seega näitab päis saidi nime. Privaatses kogus hoitavat logo ei kasutata kunagi: e-kiri elab oma lingist kauem."
@@ -17028,7 +17000,7 @@ msgstr "Tekstiversiooni pole."
 msgid "Not used"
 msgstr "Ei kasutata"
 
-#: lib/phoenix_kit/email/core_templates.ex:128
+#: lib/phoenix_kit/email/core_templates.ex:129
 #, elixir-autogen, elixir-format
 msgid "Organization invitation"
 msgstr "Organisatsiooni kutse"
@@ -17049,7 +17021,7 @@ msgstr "Osa"
 msgid "Password reset"
 msgstr "Parooli lähtestamine"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:129
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:143
 #, elixir-autogen, elixir-format
 msgid "Pick a colour"
 msgstr "Vali värv"
@@ -17059,12 +17031,12 @@ msgstr "Vali värv"
 msgid "Placeholders with no sample value (shown as written): %{list}"
 msgstr "Kohatäited ilma näidisväärtuseta (kuvatakse nii, nagu on kirjutatud): %{list}"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:95
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:109
 #, elixir-autogen, elixir-format
 msgid "Preview emails"
 msgstr "E-kirjade eelvaade"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:163
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:177
 #, elixir-autogen, elixir-format
 msgid "Save accent colour"
 msgstr "Salvesta rõhuvärv"
@@ -17074,7 +17046,7 @@ msgstr "Salvesta rõhuvärv"
 msgid "Sent after registration, with the link that confirms the address."
 msgstr "Saadetakse pärast registreerumist koos lingiga, mis aadressi kinnitab."
 
-#: lib/phoenix_kit/email/core_templates.ex:129
+#: lib/phoenix_kit/email/core_templates.ex:130
 #, elixir-autogen, elixir-format
 msgid "Sent to an address that is invited to join an organization."
 msgstr "Saadetakse aadressile, mis on kutsutud organisatsiooniga liituma."
@@ -17089,12 +17061,12 @@ msgstr "Saadetakse uuele aadressile, kui kasutaja muudab oma e-posti."
 msgid "Sent when a user signs in with a one-time link instead of a password."
 msgstr "Saadetakse, kui kasutaja logib sisse parooli asemel ühekordse lingiga."
 
-#: lib/phoenix_kit/email/core_templates.ex:160
+#: lib/phoenix_kit/email/core_templates.ex:161
 #, elixir-autogen, elixir-format
 msgid "Sent when an account sees repeated failed sign-in attempts."
 msgstr "Saadetakse, kui kontol esineb korduvaid ebaõnnestunud sisselogimiskatseid."
 
-#: lib/phoenix_kit/email/core_templates.ex:143
+#: lib/phoenix_kit/email/core_templates.ex:144
 #, elixir-autogen, elixir-format
 msgid "Sent when an account signs in from a device it has not used before."
 msgstr "Saadetakse, kui konto logitakse sisse seadmest, mida pole varem kasutatud."
@@ -17115,7 +17087,7 @@ msgstr "Saadetakse, kui keegi registreerub ühekordse lingiga."
 msgid "Set by the sending code"
 msgstr "Määrab saatev kood"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:178
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:192
 #, elixir-autogen, elixir-format
 msgid "Shown in the header of every email."
 msgstr "Kuvatakse iga e-kirja päises."
@@ -17147,7 +17119,7 @@ msgstr "Seda e-kirja ei õnnestunud kuvada: %{reason}"
 msgid "To override, create"
 msgstr "Ülekirjutamiseks loo"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:503
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:588
 #, elixir-autogen, elixir-format
 msgid "Used for buttons and links in every email, and for the accent bar of the standard layout. Leave blank for neutral buttons and links (%{color}) and no accent bar. Email files read it as %{placeholder}."
 msgstr "Kasutatakse nuppude ja linkide jaoks igas e-kirjas ning standardkujunduse rõhuribal. Jäta tühjaks, kui soovid neutraalseid nuppe ja linke (%{color}) ning rõhuriba ilma. E-kirja failid loevad seda kui %{placeholder}."
@@ -17512,6 +17484,7 @@ msgstr "Tühistatakse…"
 msgid "Duration"
 msgstr "Kestus"
 
+#: lib/modules/sitemap/web/settings.html.heex:691
 #: lib/modules/storage/web/bucket_page.html.heex:535
 #: lib/phoenix_kit_web/components/core/upload_manager.ex:572
 #: lib/phoenix_kit_web/components/media_canvas_viewer.ex:1037
@@ -18093,8 +18066,8 @@ msgid "A personal storage profile"
 msgstr "Isiklik salvestusprofiil"
 
 #: lib/modules/storage/web/bucket_page.html.heex:99
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:66
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:277
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:67
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:278
 #: lib/phoenix_kit_web/live/settings/api.html.heex:24
 #, elixir-autogen, elixir-format
 msgid "Access"
@@ -18195,7 +18168,7 @@ msgstr "Ülevaade"
 #: lib/modules/storage/web/bucket_page.ex:513
 #: lib/modules/storage/web/cdn_settings.ex:85
 #: lib/modules/storage/web/cdn_settings.ex:94
-#: lib/modules/storage/web/libraries_component.ex:577
+#: lib/modules/storage/web/libraries_component.ex:582
 #: lib/phoenix_kit_web/live/components/library_settings.ex:2048
 #: lib/phoenix_kit_web/live/components/library_settings.ex:2114
 #, elixir-autogen, elixir-format
@@ -18330,79 +18303,79 @@ msgstr "Kestus"
 msgid "Write"
 msgstr "Kirjutamine"
 
-#: lib/phoenix_kit/email/core_templates.ex:237
+#: lib/phoenix_kit/email/core_templates.ex:238
 #, elixir-autogen, elixir-format
 msgid "A notification delivered by email, one at a time or as a digest, when the reader routes it to email."
 msgstr "E-postiga saadetud teavitus, ükshaaval või kokkuvõttena, kui lugeja on selle suunanud e-postile."
 
-#: lib/phoenix_kit/email/core_templates.ex:243
 #: lib/phoenix_kit/email/core_templates.ex:244
+#: lib/phoenix_kit/email/core_templates.ex:245
 #, elixir-autogen, elixir-format
 msgid "Acme Ltd commented on your order"
 msgstr "Acme Ltd kommenteeris teie tellimust"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:206
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:204
 #, elixir-autogen, elixir-format
 msgid "Could not update the welcome email setting"
 msgstr "Tervituskirja seadet ei õnnestunud muuta"
 
-#: lib/phoenix_kit/email/core_templates.ex:314
+#: lib/phoenix_kit/email/core_templates.ex:315
 #, elixir-autogen, elixir-format
 msgid "Hi {{user_email}},\n\nPlease confirm your account with the button below.\n\n[Confirm account]({{confirmation_url}})\n\nIf the button doesn't work, open this link: [{{confirmation_url}}]({{confirmation_url}})\n\nIf you didn't create an account with us, please ignore this email.\n"
 msgstr "Tere, {{user_email}},\n\npalun kinnitage oma konto alloleva nupuga.\n\n[Kinnita konto]({{confirmation_url}})\n\nKui nupp ei tööta, avage see link: [{{confirmation_url}}]({{confirmation_url}})\n\nKui te ei loonud meie juures kontot, jätke see e-kiri tähelepanuta.\n"
 
-#: lib/phoenix_kit/email/core_templates.ex:507
+#: lib/phoenix_kit/email/core_templates.ex:508
 #, elixir-autogen, elixir-format
 msgid "Hi {{user_email}},\n\nSomeone has been trying to sign in to your account and failing.\n\n- Failed attempts: {{attempt_count}}\n- In the last: {{window_hours}} hour(s)\n\nNobody has signed in. You do not need to do anything if you recognize this as your own mistyped password.\n\nIf you do not, your password may be being guessed. Change it to something you do not use anywhere else:\n\n[Change password]({{security_url}})\n\nIf the button doesn't work, open this link: [{{security_url}}]({{security_url}})\n"
 msgstr "Tere, {{user_email}},\n\nkeegi üritab korduvalt teie kontosse sisse logida ja ebaõnnestub.\n\n- Ebaõnnestunud katseid: {{attempt_count}}\n- Viimase: {{window_hours}} tunni jooksul\n\nKeegi ei ole sisse loginud. Kui see oli teie enda valesti sisestatud parool, ei pea te midagi tegema.\n\nKui ei olnud, võidakse teie parooli ära arvata. Vahetage see parooli vastu, mida te mujal ei kasuta:\n\n[Vaheta parool]({{security_url}})\n\nKui nupp ei tööta, avage see link: [{{security_url}}]({{security_url}})\n"
 
-#: lib/phoenix_kit/email/core_templates.ex:374
+#: lib/phoenix_kit/email/core_templates.ex:375
 #, elixir-autogen, elixir-format
 msgid "Hi {{user_email}},\n\nUse the button below to sign in. This link expires in 15 minutes.\n\n[Sign in]({{magic_link_url}})\n\nIf the button doesn't work, open this link: [{{magic_link_url}}]({{magic_link_url}})\n\nIf you didn't ask for this link, you can ignore this email.\n"
 msgstr "Tere, {{user_email}},\n\nlogige sisse alloleva nupuga. See link aegub 15 minuti pärast.\n\n[Logi sisse]({{magic_link_url}})\n\nKui nupp ei tööta, avage see link: [{{magic_link_url}}]({{magic_link_url}})\n\nKui te seda linki ei küsinud, võite selle e-kirja tähelepanuta jätta.\n"
 
-#: lib/phoenix_kit/email/core_templates.ex:645
+#: lib/phoenix_kit/email/core_templates.ex:646
 #, elixir-autogen, elixir-format
 msgid "Hi {{user_email}},\n\nWelcome to {{site_name}}! Your email address is confirmed and your account is ready.\n\n[Go to {{site_name}}]({{site_url}})\n\nIf the button doesn't work, open this link: [{{site_url}}]({{site_url}})\n"
 msgstr "Tere, {{user_email}},\n\nmeil on hea meel teid näha! Teie e-posti aadress on kinnitatud ja konto on kasutamiseks valmis.\n\n[Ava {{site_name}}]({{site_url}})\n\nKui nupp ei tööta, avage see link: [{{site_url}}]({{site_url}})\n"
 
-#: lib/phoenix_kit/email/core_templates.ex:394
+#: lib/phoenix_kit/email/core_templates.ex:395
 #, elixir-autogen, elixir-format
-msgid "Hi {{user_email}},\n\nWelcome! To complete your registration, use the button below.\n\n[Complete registration]({{registration_url}})\n\nIf the button doesn't work, open this link: [{{registration_url}}]({{registration_url}})\n\nThis link will expire in 30 minutes for your security.\n\nIf you didn't request this registration, please ignore this email.\n"
-msgstr "Tere, {{user_email}},\n\nmeil on hea meel, et liitute! Registreerimise lõpetamiseks kasutage allolevat nuppu.\n\n[Lõpeta registreerimine]({{registration_url}})\n\nKui nupp ei tööta, avage see link: [{{registration_url}}]({{registration_url}})\n\nTeie turvalisuse huvides aegub see link 30 minuti pärast.\n\nKui te seda registreerimist ei taotlenud, jätke see e-kiri tähelepanuta.\n"
+msgid "Hi {{user_email}},\n\nWelcome! To complete your registration, use the button below.\n\n[Complete registration]({{registration_url}})\n\nIf the button doesn't work, open this link: [{{registration_url}}]({{registration_url}})\n\nThis link will expire in {{expiry_minutes}} minutes for your security.\n\nIf you didn't request this registration, please ignore this email.\n"
+msgstr "Tere, {{user_email}},\n\nmeil on hea meel, et liitute! Registreerimise lõpetamiseks kasutage allolevat nuppu.\n\n[Lõpeta registreerimine]({{registration_url}})\n\nKui nupp ei tööta, avage see link: [{{registration_url}}]({{registration_url}})\n\nTeie turvalisuse huvides aegub see link {{expiry_minutes}} minuti pärast.\n\nKui te seda registreerimist ei taotlenud, jätke see e-kiri tähelepanuta.\n"
 
-#: lib/phoenix_kit/email/core_templates.ex:354
+#: lib/phoenix_kit/email/core_templates.ex:355
 #, elixir-autogen, elixir-format
 msgid "Hi {{user_email}},\n\nYou can change your email with the button below.\n\n[Confirm email change]({{update_url}})\n\nIf the button doesn't work, open this link: [{{update_url}}]({{update_url}})\n\nIf you didn't request this change, please ignore this email.\n"
 msgstr "Tere, {{user_email}},\n\nsaate oma e-posti aadressi muuta alloleva nupuga.\n\n[Kinnita e-posti aadressi muutmine]({{update_url}})\n\nKui nupp ei tööta, avage see link: [{{update_url}}]({{update_url}})\n\nKui te seda muudatust ei taotlenud, jätke see e-kiri tähelepanuta.\n"
 
-#: lib/phoenix_kit/email/core_templates.ex:334
+#: lib/phoenix_kit/email/core_templates.ex:335
 #, elixir-autogen, elixir-format
 msgid "Hi {{user_email}},\n\nYou can reset your password with the button below.\n\n[Reset password]({{reset_url}})\n\nIf the button doesn't work, open this link: [{{reset_url}}]({{reset_url}})\n\nIf you didn't request this change, please ignore this email.\n"
 msgstr "Tere, {{user_email}},\n\nsaate oma parooli lähtestada alloleva nupuga.\n\n[Lähtesta parool]({{reset_url}})\n\nKui nupp ei tööta, avage see link: [{{reset_url}}]({{reset_url}})\n\nKui te seda muudatust ei taotlenud, jätke see e-kiri tähelepanuta.\n"
 
-#: lib/phoenix_kit/email/core_templates.ex:416
+#: lib/phoenix_kit/email/core_templates.ex:417
 #, elixir-autogen, elixir-format
 msgid "Hi {{user_email}},\n\n{{organization_name}} has invited you to join their organization.\n\nTo accept the invitation, register an account with the button below.\n\n[Accept invitation]({{registration_url}})\n\nIf the button doesn't work, open this link: [{{registration_url}}]({{registration_url}})\n\nThis invitation link will expire in 7 days.\n\nIf you did not expect this invitation, you can safely ignore this email.\n"
 msgstr "Tere, {{user_email}},\n\n{{organization_name}} kutsus teid oma organisatsiooniga liituma.\n\nKutse vastuvõtmiseks registreerige alloleva nupuga konto.\n\n[Võta kutse vastu]({{registration_url}})\n\nKui nupp ei tööta, avage see link: [{{registration_url}}]({{registration_url}})\n\nSee kutselink aegub 7 päeva pärast.\n\nKui te seda kutset ei oodanud, võite selle e-kirja julgelt tähelepanuta jätta.\n"
 
-#: lib/phoenix_kit/email/core_templates.ex:235
+#: lib/phoenix_kit/email/core_templates.ex:236
 #: lib/phoenix_kit_web/controllers/push_open_controller.ex:192
 #, elixir-autogen, elixir-format
 msgid "Notification"
 msgstr "Teavitus"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:227
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:241
 #, elixir-autogen, elixir-format
 msgid "Send a welcome email after an address is confirmed"
 msgstr "Saada pärast aadressi kinnitamist tervituskiri"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:207
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:221
 #, elixir-autogen, elixir-format
 msgid "Sent once to each user, after they confirm their own email address — by the confirmation link, a magic link, a sign-in with a provider that verified the address, or by correcting an address they had not confirmed yet. Not sent when an administrator confirms an account."
 msgstr "Saadetakse igale kasutajale üks kord pärast seda, kui ta on oma e-posti aadressi ise kinnitanud – kinnituslingi, maagilise lingi, aadressi kinnitanud teenusepakkuja kaudu sisselogimise või veel kinnitamata aadressi parandamisega. Ei saadeta, kui konto kinnitab administraator."
 
-#: lib/phoenix_kit/email/core_templates.ex:227
+#: lib/phoenix_kit/email/core_templates.ex:228
 #, elixir-autogen, elixir-format
 msgid "Sent once, after an address is confirmed — only while the welcome email is switched on."
 msgstr "Saadetakse üks kord pärast aadressi kinnitamist – ainult siis, kui tervituskiri on sisse lülitatud."
@@ -18417,27 +18390,27 @@ msgstr "HTML-versioon tuleb esimesest olemasolevast osast: teie %{html}, teie %{
 msgid "The text version comes from the first of: your %{text}, your %{markdown}, then the built-in text and Markdown. Override %{markdown} to change both versions at once."
 msgstr "Tekstiversioon tuleb esimesest olemasolevast osast: teie %{text}, teie %{markdown}, seejärel sisseehitatud tekst ja Markdown. Mõlema versiooni korraga muutmiseks kirjutage üle %{markdown}."
 
-#: lib/phoenix_kit/email/core_templates.ex:225
+#: lib/phoenix_kit/email/core_templates.ex:226
 #, elixir-autogen, elixir-format
 msgid "Welcome"
 msgstr "Tervitus"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:201
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:215
 #, elixir-autogen, elixir-format
 msgid "Welcome email"
 msgstr "Tervituskiri"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:197
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:195
 #, elixir-autogen, elixir-format
 msgid "Welcome email switched off"
 msgstr "Tervituskiri on välja lülitatud"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:196
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:194
 #, elixir-autogen, elixir-format
 msgid "Welcome email switched on"
 msgstr "Tervituskiri on sisse lülitatud"
 
-#: lib/phoenix_kit/email/core_templates.ex:643
+#: lib/phoenix_kit/email/core_templates.ex:644
 #, elixir-autogen, elixir-format
 msgid "Welcome to {{site_name}}"
 msgstr "{{site_name}} tervitab teid"
@@ -18623,12 +18596,12 @@ msgstr "„%{profile}“ ei saa kustutada: seda kasutab %{libraries}. Kogu säil
 msgid "%{local} local, %{cloud} cloud copies"
 msgstr "%{local} kohalikku, %{cloud} pilvekoopiat"
 
-#: lib/modules/storage/web/libraries_component.ex:282
+#: lib/modules/storage/web/libraries_component.ex:283
 #, elixir-autogen, elixir-format
 msgid "%{profile} · %{set}"
 msgstr "%{profile} · %{set}"
 
-#: lib/modules/storage/web/libraries_component.ex:348
+#: lib/modules/storage/web/libraries_component.ex:349
 #, elixir-autogen, elixir-format
 msgid "A library is a separate space in Media with its own folders. Everything uploaded so far is in the default library. The Media page shows a library switcher once there are two or more. Open a library to rename it or see where its files are."
 msgstr "Kogu on Meedias eraldi ruum oma kaustadega. Kõik seni üles laaditud on vaikekogus. Meedialeht näitab kogude vahetajat, kui kogusid on kaks või rohkem. Ava kogu, et seda ümber nimetada või näha, kus selle failid asuvad."
@@ -18715,7 +18688,7 @@ msgstr "See on saidi vaikeseade; kogu võib oma lehel valida teisiti."
 msgid "Where its files are"
 msgstr "Kus selle failid asuvad"
 
-#: lib/modules/storage/web/libraries_component.ex:380
+#: lib/modules/storage/web/libraries_component.ex:381
 #, elixir-autogen, elixir-format
 msgid "Which buckets keep this library's files. Chosen now; it does not change afterwards."
 msgstr "Millised bucketid selle kogu faile hoiavad. Valitakse nüüd ja hiljem ei muutu."
@@ -18861,7 +18834,7 @@ msgid "Rendition updated"
 msgstr "Variant uuendatud"
 
 #: lib/modules/storage/web/health_component.ex:83
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:396
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:397
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1462
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1889
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:234
@@ -18909,7 +18882,7 @@ msgstr "Vaatamine"
 msgid "Which renditions are made automatically:"
 msgstr "Millised variandid tehakse automaatselt:"
 
-#: lib/modules/storage/web/libraries_component.ex:394
+#: lib/modules/storage/web/libraries_component.ex:395
 #, elixir-autogen, elixir-format
 msgid "Which renditions its uploads get: smaller copies such as thumbnails and video resolutions. Chosen now; it does not change afterwards."
 msgstr "Millised variandid selle üleslaadimised saavad: väiksemad koopiad, nagu pisipildid ja videolahutused. Valitakse nüüd ja hiljem ei muutu."
@@ -18989,10 +18962,10 @@ msgstr "Iga kogu, millel pole oma profiili, kasutab seda."
 msgid "New rendition profile"
 msgstr "Uus variandiprofiil"
 
-#: lib/modules/storage/web/libraries_component.ex:273
-#: lib/modules/storage/web/libraries_component.ex:389
+#: lib/modules/storage/web/libraries_component.ex:274
+#: lib/modules/storage/web/libraries_component.ex:390
 #: lib/modules/storage/web/library_page.html.heex:257
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:424
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:425
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:194
 #, elixir-autogen, elixir-format
 msgid "Rendition profile"
@@ -19360,13 +19333,13 @@ msgstr "Korraga saab üles laadida kuni %{count} faili, seega seda ei saadetud. 
 msgid "Loading full quality…"
 msgstr "Täiskvaliteedi laadimine…"
 
-#: lib/phoenix_kit_web/live/users/libraries.ex:227
+#: lib/phoenix_kit_web/live/users/libraries.ex:234
 #: lib/phoenix_kit_web/live/users/media.ex:286
 #, elixir-autogen, elixir-format
 msgid "Search libraries…"
 msgstr "Otsi kogusid…"
 
-#: lib/phoenix_kit_web/live/users/libraries.ex:226
+#: lib/phoenix_kit_web/live/users/libraries.ex:233
 #: lib/phoenix_kit_web/live/users/media.ex:285
 #, elixir-autogen, elixir-format
 msgid "Switch library"
@@ -20579,6 +20552,7 @@ msgstr "Mina"
 msgid "New API key"
 msgstr "Uus API võti"
 
+#: lib/modules/sitemap/web/settings.html.heex:678
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:769
 #: lib/phoenix_kit_web/live/settings/api.html.heex:392
 #: lib/phoenix_kit_web/live/settings/api.html.heex:632
@@ -22285,7 +22259,7 @@ msgstr "Esimene haldur"
 msgid "Give this organization its own login"
 msgstr "Anna organisatsioonile oma sisselogimine"
 
-#: lib/phoenix_kit/email/core_templates.ex:102
+#: lib/phoenix_kit/email/core_templates.ex:103
 #, elixir-autogen
 msgid "Invites a person to manage an organization from their own account."
 msgstr "Kutsub inimese organisatsiooni oma konto kaudu haldama."
@@ -22310,7 +22284,7 @@ msgstr "Uus sisselogimismeil"
 msgid "New managed organization"
 msgstr "Uus hallatav organisatsioon"
 
-#: lib/phoenix_kit/email/core_templates.ex:100
+#: lib/phoenix_kit/email/core_templates.ex:101
 #, elixir-autogen
 msgid "Organization manager invitation"
 msgstr "Organisatsiooni halduri kutse"
@@ -22377,7 +22351,7 @@ msgstr "Saad nüüd organisatsiooni nimel tegutseda."
 msgid "You've been invited to manage %{organization}. Create a personal account to accept the invitation."
 msgstr "Sind on kutsutud organisatsiooni %{organization} haldama. Loo kutse vastuvõtmiseks isiklik konto."
 
-#: lib/phoenix_kit/email/core_templates.ex:437
+#: lib/phoenix_kit/email/core_templates.ex:438
 #, elixir-autogen
 msgid "You've been invited to manage {{organization_name}}"
 msgstr "Sind on kutsutud organisatsiooni {{organization_name}} haldama"
@@ -22409,7 +22383,7 @@ msgstr "organisatsioon"
 msgid "another user"
 msgstr "teine kasutaja"
 
-#: lib/phoenix_kit/email/core_templates.ex:439
+#: lib/phoenix_kit/email/core_templates.ex:440
 #, elixir-autogen
 msgid "Hi {{user_email}},\n\n{{organization_name}} has invited you to become a manager. Managers act for the organization using their own account.\n\nSign in or create your personal account, then accept the invitation banner.\n\n[Review manager invitation]({{invitation_url}})\n\nThis invitation expires in 7 days. If you did not expect it, you can ignore this email.\n"
 msgstr "Tere, {{user_email}}!\n\n{{organization_name}} kutsus sind halduriks. Haldurid tegutsevad organisatsiooni nimel oma konto kaudu.\n\nLogi sisse või loo isiklik konto ning võta kutse lehe ülaservas vastu.\n\n[Vaata halduri kutset]({{invitation_url}})\n\nKutse aegub 7 päeva pärast. Kui sa seda ei oodanud, võid kirja eirata.\n"
@@ -22967,12 +22941,12 @@ msgstr "Teie bucket teenuses AWS S3, Cloudflare R2, Backblaze B2, Tigris või m�
 msgid "A verification is already in progress. Showing that operation."
 msgstr "Kontroll on juba käimas. Näidatakse seda toimingut."
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:399
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:400
 #, elixir-autogen, elixir-format
 msgid "Access and address changes keep all files on their current storage. Renditions control the smaller copies generated for viewing."
 msgstr "Juurdepääsu ja aadressi muutmisel jäävad kõik failid oma praegusesse salvestusse. Variandid määravad, millised väiksemad koopiad vaatamiseks luuakse."
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2631
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2632
 #, elixir-autogen, elixir-format
 msgid "Add a member"
 msgstr "Lisa liige"
@@ -23000,7 +22974,7 @@ msgid "Add your S3-compatible storage as an integration. You do it once: the acc
 msgstr "Lisage oma S3-ühilduv salvestus integratsioonina. Seda tuleb teha vaid üks kord: juurdepääsuvõtmed jäävad integratsiooni ja iga kogu saab seda kasutada."
 
 #: lib/modules/storage/web/library_page.html.heex:93
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:256
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:257
 #, elixir-autogen, elixir-format
 msgid "Address (slug)"
 msgstr "Aadress (slug)"
@@ -23020,12 +22994,12 @@ msgstr "Teine kontroll on aktiivne. Kõigi kogude peale saab korraga aktiivne ol
 msgid "Anyone in the world can browse everything in it, without signing in."
 msgstr "Igaüks maailmas saab kogu selle sisu sirvida ilma sisse logimata."
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:303
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:304
 #, elixir-autogen, elixir-format
 msgid "Anyone with the address can browse existing photos and future uploads from connected phones, without signing in. Links can be shared or indexed by search engines. Original files may contain location and other metadata."
 msgstr "Igaüks, kellel on aadress, saab ilma sisse logimata sirvida olemasolevaid fotosid ja ühendatud telefonidest tulevikus üles laaditud faile. Linke saab jagada ja otsingumootorid võivad neid indekseerida. Originaalfailid võivad sisaldada asukohta ja muid metaandmeid."
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:78
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:79
 #, elixir-autogen, elixir-format
 msgid "Anyone — no account required"
 msgstr "Kõik — kontot pole vaja"
@@ -23065,7 +23039,7 @@ msgstr "Partii lõpetatud"
 msgid "Batch interrupted; unfinished work will be retried when the operation runs again"
 msgstr "Partii katkes; lõpetamata tööd proovitakse uuesti, kui toiming uuesti käivitub"
 
-#: lib/modules/storage/web/libraries_component.ex:602
+#: lib/modules/storage/web/libraries_component.ex:607
 #, elixir-autogen, elixir-format
 msgid "Bring “%{name}” back online?"
 msgstr "Kas tuua „%{name}“ taas võrku?"
@@ -23085,7 +23059,7 @@ msgstr "Selle koguga juba ühendatud bucketid on peidetud. Teie teiste kogude ka
 msgid "Cancellation requested"
 msgstr "Tühistamist taotletud"
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:271
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:272
 #, elixir-autogen, elixir-format
 msgid "Changing the address may affect bookmarks and connected apps. Files stay in this library."
 msgstr "Aadressi muutmine võib mõjutada järjehoidjaid ja ühendatud rakendusi. Failid jäävad sellesse kogusse."
@@ -23126,7 +23100,7 @@ msgstr "Valige kõigepealt integratsioon"
 msgid "Completed with findings"
 msgstr "Lõpetatud, leiti probleeme"
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:201
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:202
 #, elixir-autogen, elixir-format
 msgid "Confirm the access or address change before saving."
 msgstr "Enne salvestamist kinnitage juurdepääsu või aadressi muudatus."
@@ -23171,7 +23145,7 @@ msgstr "Kopeerimine ja uuendamine"
 msgid "Copying or preview generation could not finish; waiting to retry"
 msgstr "Kopeerimine või eelvaate loomine ei jõudnud lõpule; ootab uut katset"
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:193
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:194
 #, elixir-autogen, elixir-format
 msgid "Could not change renditions."
 msgstr "Variante ei õnnestunud muuta."
@@ -23191,7 +23165,7 @@ msgstr "Telegramiga ei saanud praegu ühendust — proovige uuesti."
 msgid "Could not read this copy"
 msgstr "Seda koopiat ei õnnestunud lugeda"
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:214
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:215
 #, elixir-autogen, elixir-format
 msgid "Could not save library settings."
 msgstr "Kogu seadeid ei õnnestunud salvestada."
@@ -23253,7 +23227,7 @@ msgstr "Edasta kasutajate teavitused selle boti kaudu"
 msgid "Each user links their own Telegram chat under Profile → Notifications. Users who set up their own bot keep using it. Only one website bot can deliver at a time."
 msgstr "Iga kasutaja seob oma Telegrami vestluse jaotises Profiil → Teavitused. Kasutajad, kes on seadistanud oma boti, kasutavad edasi seda. Korraga saab teavitusi edastada ainult üks veebisaidi bot."
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:298
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:299
 #, elixir-autogen, elixir-format
 msgid "Every active account on this site can browse; they do not need an invitation. Visitors must sign in. This includes existing photos and future uploads from connected phones."
 msgstr "Sirvida saab iga selle saidi aktiivne konto; kutset pole vaja. Külastajad peavad sisse logima. See hõlmab olemasolevaid fotosid ja ühendatud telefonidest tulevikus üles laaditud faile."
@@ -23318,7 +23292,7 @@ msgstr "Failid, mis pole üheski kaustas, ja ülemise taseme kaustad"
 msgid "Follow verification, copying and storage updates. Open an operation to see its saved log."
 msgstr "Jälgige kontrolle, kopeerimist ja salvestuse uuendusi. Avage toiming, et näha selle salvestatud logi."
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:342
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:343
 #, elixir-autogen, elixir-format
 msgid "General and access settings are managed by the owner or a site administrator."
 msgstr "Üld- ja juurdepääsuseadeid haldab omanik või saidi administraator."
@@ -23333,7 +23307,7 @@ msgstr "Hangi uus link"
 msgid "Connect your Telegram chat to this account: open a link and press Start. It gets the notifications you pick, and the site's bot may let it read your data as you."
 msgstr "Ühendage oma Telegrami vestlus selle kontoga: avate lingi ja vajutate „Start“. Vestlus saab teie valitud teavitused ning saidi bot võib lubada tal lugeda teie andmeid teie nimel."
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:335
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:336
 #, elixir-autogen, elixir-format
 msgid "I understand and confirm the access or address change for this library and its existing files."
 msgstr "Mõistan ja kinnitan selle kogu ja selle olemasolevate failide juurdepääsu või aadressi muudatuse."
@@ -23369,7 +23343,7 @@ msgstr "Integratsioon pole saadaval"
 msgid "Interrupted operation recovered"
 msgstr "Katkenud toiming taastatud"
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:367
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:368
 #, elixir-autogen, elixir-format
 msgid "Invited members keep their assigned roles in every access mode. Public readers do not become members."
 msgstr "Kutsutud liikmed säilitavad oma määratud rollid igas juurdepääsurežiimis. Avalikud lugejad liikmeks ei saa."
@@ -23394,13 +23368,13 @@ msgstr "Kogu / toiming"
 msgid "Library activity"
 msgstr "Kogude tegevus"
 
-#: lib/modules/storage/web/libraries_component.ex:312
+#: lib/modules/storage/web/libraries_component.ex:313
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1649
 #, elixir-autogen, elixir-format
 msgid "Library settings"
 msgstr "Kogu seaded"
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:163
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:164
 #, elixir-autogen, elixir-format
 msgid "Library settings saved"
 msgstr "Kogu seaded salvestatud"
@@ -23426,7 +23400,7 @@ msgstr "Bucketite loetlemine peatus ootamatult. Sisestage selle asemel bucketi n
 msgid "Logs are saved across reloads and restarts and follow the site's activity retention policy. Newest entries appear first."
 msgstr "Logid säilivad lehe uuesti laadimisel ja taaskäivitustel ning järgivad saidi tegevuste säilitamise poliitikat. Uusimad kirjed kuvatakse esimesena."
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:266
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:267
 #, elixir-autogen, elixir-format
 msgid "Lowercase letters, numbers and hyphens. The address is separate from the library name."
 msgstr "Väiketähed, numbrid ja sidekriipsud. Aadress on kogu nimest eraldi."
@@ -23436,7 +23410,7 @@ msgstr "Väiketähed, numbrid ja sidekriipsud. Aadress on kogu nimest eraldi."
 msgid "Main storage"
 msgstr "Põhisalvestus"
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:385
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:386
 #, elixir-autogen, elixir-format
 msgid "Manage members"
 msgstr "Halda liikmeid"
@@ -23497,7 +23471,7 @@ msgstr "Kontrollsummat pole salvestatud; terviklust ei saanud kontrollida"
 msgid "No files to copy yet. New uploads will use this storage."
 msgstr "Kopeeritavaid faile veel pole. Uued üleslaadimised kasutavad seda salvestust."
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:371
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:372
 #, elixir-autogen, elixir-format
 msgid "No invited members."
 msgstr "Kutsutud liikmeid pole."
@@ -23552,7 +23526,7 @@ msgstr "Vanemad"
 msgid "Only one verification can be active across all libraries, including paused checks. Each library can be checked once every 30 days. Cancelled and failed checks count toward this limit."
 msgstr "Kõigi kogude peale saab korraga aktiivne olla ainult üks kontroll, sealhulgas peatatud kontrollid. Iga kogu saab kontrollida kord 30 päeva jooksul. Tühistatud ja ebaõnnestunud kontrollid arvestatakse selle piirangu hulka."
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:204
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:205
 #, elixir-autogen, elixir-format
 msgid "Only the library owner or a site administrator can change these settings."
 msgstr "Neid seadeid saab muuta ainult kogu omanik või saidi administraator."
@@ -23567,7 +23541,7 @@ msgstr "Faile saavad avada ainult teie ja teie lisatud liikmed; failide lingid a
 msgid "Only you and the members you add."
 msgstr "Ainult teie ja teie lisatud liikmed."
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:293
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:294
 #, elixir-autogen, elixir-format
 msgid "Only you, invited members and site administrators can browse. Previously downloaded or cached copies cannot be recalled. Storage links already issued may remain valid until they expire."
 msgstr "Sirvida saavad ainult teie, kutsutud liikmed ja saidi administraatorid. Varem alla laaditud või vahemällu salvestatud koopiaid ei saa tagasi võtta. Juba väljastatud salvestuslingid võivad kehtida kuni aegumiseni."
@@ -23669,7 +23643,7 @@ msgstr "Ainult originaalid"
 msgid "Pausing"
 msgstr "Peatatakse"
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:33
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:34
 #, elixir-autogen, elixir-format
 msgid "Personal storage"
 msgstr "Isiklik salvestus"
@@ -23707,24 +23681,24 @@ msgstr "Põhikeel: %{language}."
 
 #: lib/modules/storage/web/cdn_settings.ex:86
 #: lib/modules/storage/web/cdn_settings.ex:102
-#: lib/modules/storage/web/libraries_component.ex:583
+#: lib/modules/storage/web/libraries_component.ex:588
 #: lib/phoenix_kit_web/live/components/library_settings.ex:2037
 #: lib/phoenix_kit_web/live/components/library_settings.ex:2096
 #, elixir-autogen, elixir-format
 msgid "Private"
 msgstr "Privaatne"
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:76
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:77
 #, elixir-autogen, elixir-format
 msgid "Private — owner and invited members"
 msgstr "Privaatne — omanik ja kutsutud liikmed"
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:198
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:199
 #, elixir-autogen, elixir-format
 msgid "Publishing libraries is not enabled for your account."
 msgstr "Kogude avaldamine pole teie kontole lubatud."
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:287
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:288
 #, elixir-autogen, elixir-format
 msgid "Publishing libraries is not enabled for your account. You can still restrict access."
 msgstr "Kogude avaldamine pole teie kontole lubatud. Juurdepääsu saate siiski piirata."
@@ -23759,17 +23733,17 @@ msgstr "Nimeta kogu ümber"
 msgid "Rendition processing failed"
 msgstr "Variandi töötlemine ebaõnnestus"
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:189
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:190
 #, elixir-autogen, elixir-format
 msgid "Renditions saved. Existing files are updated in the background."
 msgstr "Variandid salvestatud. Olemasolevaid faile uuendatakse taustal."
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:339
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:340
 #, elixir-autogen, elixir-format
 msgid "Save library settings"
 msgstr "Salvesta kogu seaded"
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:428
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:429
 #, elixir-autogen, elixir-format
 msgid "Save renditions"
 msgstr "Salvesta variandid"
@@ -23796,13 +23770,13 @@ msgid "Several people have messaged this bot, so we can't tell which chat is you
 msgstr "Sellele botile on kirjutanud mitu inimest, seega ei saa me aru, milline vestlus on teie oma — midagi ei seotud. Siduge oma vestlus hoopis allpool selle ID järgi."
 
 ## Login page translations
-#: lib/modules/storage/web/libraries_component.ex:576
+#: lib/modules/storage/web/libraries_component.ex:581
 #: lib/phoenix_kit_web/live/components/library_settings.ex:2027
 #, elixir-autogen, elixir-format
 msgid "Signed-in users"
 msgstr "Sisse logitud kasutajad"
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:77
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:78
 #, elixir-autogen, elixir-format
 msgid "Signed-in users — account required"
 msgstr "Sisse logitud kasutajad — konto on vajalik"
@@ -23852,16 +23826,16 @@ msgstr "Lõpetatakse"
 msgid "Storage activity"
 msgstr "Salvestuse tegevus"
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:412
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:413
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1471
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1676
 #, elixir-autogen, elixir-format
 msgid "Storage and backups"
 msgstr "Salvestus ja varukoopiad"
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:70
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:391
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:393
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:71
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:392
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:394
 #, elixir-autogen, elixir-format
 msgid "Storage and renditions"
 msgstr "Salvestus ja variandid"
@@ -23916,12 +23890,12 @@ msgstr "Salvestustööd on peatatud"
 msgid "Stored in"
 msgstr "Salvestuskoht"
 
-#: lib/modules/storage/web/libraries_component.ex:614
+#: lib/modules/storage/web/libraries_component.ex:619
 #, elixir-autogen, elixir-format
 msgid "Suspend"
 msgstr "Peata"
 
-#: lib/modules/storage/web/libraries_component.ex:569
+#: lib/modules/storage/web/libraries_component.ex:574
 #: lib/phoenix_kit_web/live/components/library_settings.ex:2017
 #, elixir-autogen, elixir-format
 msgid "Suspended"
@@ -23932,7 +23906,7 @@ msgstr "Peatatud"
 msgid "Switched off"
 msgstr "Välja lülitatud"
 
-#: lib/modules/storage/web/libraries_component.ex:604
+#: lib/modules/storage/web/libraries_component.ex:609
 #, elixir-autogen, elixir-format
 msgid "Take the public library “%{name}” offline? It answers as private until you bring it back; nothing is deleted."
 msgstr "Kas võtta avalik kogu „%{name}“ võrgust maha? Kuni te selle taastate, käitub see nagu privaatne kogu; midagi ei kustutata."
@@ -23995,7 +23969,7 @@ msgstr "Integratsiooni ei õnnestunud uuendada. Värskendage lehte ja proovige u
 msgid "The language the site is written in: its content, its interface, and the language every URL falls back to."
 msgstr "Keel, milles sait on kirjutatud: selle sisu, liides ja keel, mida iga URL vaikimisi kasutab."
 
-#: lib/modules/storage/web/libraries_component.ex:158
+#: lib/modules/storage/web/libraries_component.ex:159
 #, elixir-autogen, elixir-format
 msgid "The library could not be changed"
 msgstr "Kogu ei õnnestunud muuta"
@@ -24005,12 +23979,12 @@ msgstr "Kogu ei õnnestunud muuta"
 msgid "The library could not be created. Refresh and try again."
 msgstr "Kogu ei õnnestunud luua. Värskendage lehte ja proovige uuesti."
 
-#: lib/modules/storage/web/libraries_component.ex:213
+#: lib/modules/storage/web/libraries_component.ex:214
 #, elixir-autogen, elixir-format
 msgid "The library is back online"
 msgstr "Kogu on taas võrgus"
 
-#: lib/modules/storage/web/libraries_component.ex:212
+#: lib/modules/storage/web/libraries_component.ex:213
 #, elixir-autogen, elixir-format
 msgid "The library is suspended"
 msgstr "Kogu on peatatud"
@@ -24091,7 +24065,7 @@ msgstr "Seda kogu saab uuesti kontrollida alates %{date}. Iga kogu saab kontroll
 msgid "This library has reached its storage copy limit. Existing storage has been kept."
 msgstr "See kogu on jõudnud salvestuskoopiate piirini. Olemasolev salvestus jäeti alles."
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:314
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:315
 #, elixir-autogen, elixir-format
 msgid "This library is suspended by an administrator. Changing access does not lift the suspension."
 msgstr "Administraator on selle kogu peatanud. Juurdepääsu muutmine ei tühista peatamist."
@@ -24194,12 +24168,12 @@ msgstr "Vaata logi"
 msgid "View the previous attempt"
 msgstr "Vaata eelmist katset"
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:308
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:309
 #, elixir-autogen, elixir-format
 msgid "Viewing access never grants permission to upload, edit or delete. Changing access does not move files or change the WebDAV destination."
 msgstr "Vaatamisõigus ei anna kunagi luba üles laadida, muuta ega kustutada. Juurdepääsu muutmine ei teisalda faile ega muuda WebDAV-i sihtkohta."
 
-#: lib/modules/storage/web/libraries_component.ex:546
+#: lib/modules/storage/web/libraries_component.ex:547
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1323
 #, elixir-autogen, elixir-format
 msgid "Visibility"
@@ -24241,7 +24215,7 @@ msgstr "Kuni tegutsete teises kontos, ei saa ühtegi võtit luua ega roteerida e
 msgid "Who can see it"
 msgstr "Kes seda näeb"
 
-#: lib/phoenix_kit_web/live/components/library_preferences.ex:282
+#: lib/phoenix_kit_web/live/components/library_preferences.ex:283
 #, elixir-autogen, elixir-format
 msgid "Who can view this library?"
 msgstr "Kes saab seda kogu vaadata?"
@@ -24297,12 +24271,12 @@ msgstr "Bucketi asukoht; selle lõpp-punkt on <location>.your-objectstorage.com.
 msgid "Keep only the originals on this backup, not the sizes and tiles, which can be made again from them."
 msgstr "Hoia sellel varukoopial ainult originaale, mitte suurusi ja paane: need saab originaalidest uuesti teha."
 
-#: lib/modules/storage/web/libraries_component.ex:507
+#: lib/modules/storage/web/libraries_component.ex:508
 #, elixir-autogen, elixir-format
 msgid "How much of the site's storage each person's libraries may use: originals and the sizes made from them. Blank for no limit. Libraries on their own bucket do not count."
 msgstr "Kui palju saidi salvestusruumi võivad ühe inimese kogud kasutada: originaalid ja neist tehtud suurused. Tühi tähendab piiranguta. Oma bucketil olevaid kogusid ei arvestata."
 
-#: lib/modules/storage/web/libraries_component.ex:512
+#: lib/modules/storage/web/libraries_component.ex:513
 #, elixir-autogen, elixir-format
 msgid "Storage per user (MB)"
 msgstr "Salvestusruum kasutaja kohta (MB)"
@@ -24631,7 +24605,7 @@ msgstr "Otsi kontoga inimest"
 msgid "For example: Warehouse staff"
 msgstr "Näiteks: Laotöötajad"
 
-#: lib/phoenix_kit/email/core_templates.ex:458
+#: lib/phoenix_kit/email/core_templates.ex:459
 #, elixir-autogen, elixir-format
 msgid "Hi {{user_email}},\n\n{{organization_name}} has invited you to join as {{relationship_name}}. You act for the organization using your own account.\n\nSign in or create your personal account, then accept the invitation banner.\n\n[Review invitation]({{invitation_url}})\n\nThis invitation expires in 7 days. If you did not expect it, you can ignore this email.\n"
 msgstr ""
@@ -24661,7 +24635,7 @@ msgstr "Hõlmab ka hiljem lisatavaid rolle."
 msgid "Invite someone by email"
 msgstr "Kutsu kedagi e-posti teel"
 
-#: lib/phoenix_kit/email/core_templates.ex:115
+#: lib/phoenix_kit/email/core_templates.ex:116
 #, elixir-autogen, elixir-format
 msgid "Invites a person to act for an organization without managing it."
 msgstr "Kutsub inimese organisatsiooni nimel tegutsema, ilma et ta seda haldaks."
@@ -24727,7 +24701,7 @@ msgstr "Valikuline. Näiteks: Laomeeskond"
 msgid "Or invite someone by email"
 msgstr "Või kutsu kedagi e-posti teel"
 
-#: lib/phoenix_kit/email/core_templates.ex:114
+#: lib/phoenix_kit/email/core_templates.ex:115
 #, elixir-autogen, elixir-format
 msgid "Organization staff invitation"
 msgstr "Organisatsiooni töötaja kutse"
@@ -25105,11 +25079,6 @@ msgstr "Kõik workerid"
 msgid "All regions"
 msgstr "Kõik piirkonnad"
 
-#: lib/modules/sitemap/web/settings.ex:422
-#, elixir-autogen, elixir-format
-msgid "All sitemaps cleared. Regeneration started..."
-msgstr "Kõik saidikaardid tühjendatud. Taasgenereerimine algas..."
-
 #: lib/phoenix_kit/notifications/render.ex:423
 #, elixir-autogen, elixir-format
 msgid "An administrator created your account."
@@ -25284,7 +25253,7 @@ msgstr "Praegune %{context}"
 msgid "Current Password"
 msgstr "Praegune parool"
 
-#: lib/modules/sitemap/web/settings.ex:513
+#: lib/modules/sitemap/web/settings.ex:528
 #, elixir-autogen, elixir-format
 msgid "Custom URLs updated"
 msgstr "Kohandatud URL-id uuendatud"
@@ -25374,17 +25343,12 @@ msgstr "E-kiri on saatmiseks järjekorras"
 msgid "Enter new password (minimum 8 characters)"
 msgstr "Sisesta uus parool (vähemalt 8 märki)"
 
-#: lib/modules/sitemap/web/settings.ex:391
-#, elixir-autogen, elixir-format
-msgid "Error generating XML preview"
-msgstr "Viga XML-i eelvaate genereerimisel"
-
 #: lib/phoenix_kit_web/components/core/event_timeline_item.ex:308
 #, elixir-autogen, elixir-format
 msgid "Error:"
 msgstr "Viga:"
 
-#: lib/modules/sitemap/web/settings.ex:450
+#: lib/modules/sitemap/web/settings.ex:465
 #, elixir-autogen, elixir-format
 msgid "Exclude patterns updated"
 msgstr "Välistamismustrid uuendatud"
@@ -25419,15 +25383,10 @@ msgstr "Bucketi loomine ebaõnnestus"
 msgid "Failed to create dimension"
 msgstr "Mõõtme loomine ebaõnnestus"
 
-#: lib/modules/sitemap/web/settings.ex:367
+#: lib/modules/sitemap/web/settings.ex:413
 #, elixir-autogen, elixir-format
 msgid "Failed to queue generation: %{reason}"
 msgstr "Genereerimise järjekorda panek ebaõnnestus: %{reason}"
-
-#: lib/modules/sitemap/web/settings.ex:429
-#, elixir-autogen, elixir-format
-msgid "Failed to regenerate: %{reason}"
-msgstr "Taasgenereerimine ebaõnnestus: %{reason}"
 
 #: lib/phoenix_kit_web/live/modules/languages.ex:154
 #, elixir-autogen, elixir-format
@@ -25449,12 +25408,12 @@ msgstr "Vaikekeele määramine ebaõnnestus"
 msgid "Failed to update %{module}"
 msgstr "Uuendamine ebaõnnestus: %{module}"
 
-#: lib/modules/sitemap/web/settings.ex:269
+#: lib/modules/sitemap/web/settings.ex:276
 #, elixir-autogen, elixir-format
 msgid "Failed to update HTML sitemap setting"
 msgstr "HTML-saidikaardi seade uuendamine ebaõnnestus"
 
-#: lib/modules/sitemap/web/settings.ex:516
+#: lib/modules/sitemap/web/settings.ex:531
 #, elixir-autogen, elixir-format
 msgid "Failed to update custom URLs"
 msgstr "Kohandatud URL-ide uuendamine ebaõnnestus"
@@ -25464,12 +25423,12 @@ msgstr "Kohandatud URL-ide uuendamine ebaõnnestus"
 msgid "Failed to update dimension"
 msgstr "Mõõtme uuendamine ebaõnnestus"
 
-#: lib/modules/sitemap/web/settings.ex:453
+#: lib/modules/sitemap/web/settings.ex:468
 #, elixir-autogen, elixir-format
 msgid "Failed to update exclude patterns"
 msgstr "Välistamismustrite uuendamine ebaõnnestus"
 
-#: lib/modules/sitemap/web/settings.ex:339
+#: lib/modules/sitemap/web/settings.ex:379
 #, elixir-autogen, elixir-format
 msgid "Failed to update interval"
 msgstr "Intervalli uuendamine ebaõnnestus"
@@ -25479,17 +25438,17 @@ msgstr "Intervalli uuendamine ebaõnnestus"
 msgid "Failed to update language"
 msgstr "Keele uuendamine ebaõnnestus"
 
-#: lib/modules/sitemap/web/settings.ex:485
+#: lib/modules/sitemap/web/settings.ex:500
 #, elixir-autogen, elixir-format
 msgid "Failed to update protected pipelines"
 msgstr "Kaitstud pipeline'ide uuendamine ebaõnnestus"
 
-#: lib/modules/sitemap/web/settings.ex:248
+#: lib/modules/sitemap/web/settings.ex:255
 #, elixir-autogen, elixir-format
 msgid "Failed to update publishing split setting"
 msgstr "Avaldamise jagamise seade uuendamine ebaõnnestus"
 
-#: lib/modules/sitemap/web/settings.ex:221
+#: lib/modules/sitemap/web/settings.ex:228
 #, elixir-autogen, elixir-format
 msgid "Failed to update registration setting"
 msgstr "Registreerimise seade uuendamine ebaõnnestus"
@@ -25500,28 +25459,28 @@ msgstr "Registreerimise seade uuendamine ebaõnnestus"
 msgid "Failed to update roles. Please try again."
 msgstr "Rollide uuendamine ebaõnnestus. Palun proovi uuesti."
 
-#: lib/modules/sitemap/web/settings.ex:295
+#: lib/modules/sitemap/web/settings.ex:335
 #, elixir-autogen, elixir-format
 msgid "Failed to update schedule setting"
 msgstr "Ajastuse seade uuendamine ebaõnnestus"
 
-#: lib/modules/sitemap/web/settings.ex:124
+#: lib/modules/sitemap/web/settings.ex:133
 #, elixir-autogen, elixir-format
 msgid "Failed to update sitemap status"
 msgstr "Saidikaardi oleku uuendamine ebaõnnestus"
 
-#: lib/modules/sitemap/web/settings.ex:167
-#: lib/modules/sitemap/web/settings.ex:195
+#: lib/modules/sitemap/web/settings.ex:174
+#: lib/modules/sitemap/web/settings.ex:202
 #, elixir-autogen, elixir-format
 msgid "Failed to update source setting"
 msgstr "Allika seade uuendamine ebaõnnestus"
 
-#: lib/modules/sitemap/web/settings.ex:541
+#: lib/modules/sitemap/web/settings.ex:556
 #, elixir-autogen, elixir-format
 msgid "Failed to update static routes"
 msgstr "Staatiliste marsruutide uuendamine ebaõnnestus"
 
-#: lib/modules/sitemap/web/settings.ex:315
+#: lib/modules/sitemap/web/settings.ex:355
 #, elixir-autogen, elixir-format
 msgid "Failed to update style"
 msgstr "Stiili uuendamine ebaõnnestus"
@@ -25577,27 +25536,27 @@ msgstr "Lisatud"
 msgid "Inserted:"
 msgstr "Lisatud:"
 
-#: lib/modules/sitemap/web/settings.ex:784
+#: lib/modules/sitemap/web/settings.ex:837
 #, elixir-autogen, elixir-format
 msgid "Invalid JSON: %{message}"
 msgstr "Kehtetu JSON: %{message}"
 
-#: lib/modules/sitemap/web/settings.ex:343
+#: lib/modules/sitemap/web/settings.ex:383
 #, elixir-autogen, elixir-format
 msgid "Invalid interval value"
 msgstr "Kehtetu intervalli väärtus"
 
-#: lib/modules/sitemap/web/settings.ex:581
+#: lib/modules/sitemap/web/settings.ex:596
 #, elixir-autogen, elixir-format
 msgid "Invalid number"
 msgstr "Kehtetu arv"
 
-#: lib/modules/sitemap/web/settings.ex:494
+#: lib/modules/sitemap/web/settings.ex:509
 #, elixir-autogen, elixir-format
 msgid "Invalid pipeline name(s) — use letters, digits and underscores only, not saved: %{names}"
 msgstr "Kehtetud pipeline'i nimed — kasuta ainult tähti, numbreid ja alakriipse, ei salvestatud: %{names}"
 
-#: lib/modules/sitemap/web/settings.ex:462
+#: lib/modules/sitemap/web/settings.ex:477
 #, elixir-autogen, elixir-format
 msgid "Invalid regex pattern(s), not saved: %{patterns}"
 msgstr "Kehtetud regex-mustrid, ei salvestatud: %{patterns}"
@@ -25667,8 +25626,8 @@ msgstr "Moodulit ei leitud"
 msgid "More"
 msgstr "Veel"
 
-#: lib/modules/sitemap/web/settings.ex:777
-#: lib/modules/sitemap/web/settings.ex:781
+#: lib/modules/sitemap/web/settings.ex:830
+#: lib/modules/sitemap/web/settings.ex:834
 #, elixir-autogen, elixir-format
 msgid "Must be a JSON array of objects"
 msgstr "Peab olema objektide JSON-massiiv"
@@ -25793,7 +25752,7 @@ msgstr "Parooli lähtestamise e-kiri saadeti aadressile %{email}. Kasutaja saab 
 msgid "Personal Timezone"
 msgstr "Isiklik ajavöönd"
 
-#: lib/modules/sitemap/web/settings.ex:373
+#: lib/modules/sitemap/web/settings.ex:419
 #, elixir-autogen, elixir-format
 msgid "Please configure Base URL before generating"
 msgstr "Seadista enne genereerimist baas-URL"
@@ -25834,7 +25793,7 @@ msgstr "Töötlemisaeg:"
 msgid "Profile Avatar"
 msgstr "Profiilipilt"
 
-#: lib/modules/sitemap/web/settings.ex:482
+#: lib/modules/sitemap/web/settings.ex:497
 #, elixir-autogen, elixir-format
 msgid "Protected pipelines updated"
 msgstr "Kaitstud pipeline'id uuendatud"
@@ -25844,12 +25803,12 @@ msgstr "Kaitstud pipeline'id uuendatud"
 msgid "Provider:"
 msgstr "Teenusepakkuja:"
 
-#: lib/modules/sitemap/web/settings.ex:242
+#: lib/modules/sitemap/web/settings.ex:249
 #, elixir-autogen, elixir-format
 msgid "Publishing combined into one file"
 msgstr "Avaldamised ühendatud üheks failiks"
 
-#: lib/modules/sitemap/web/settings.ex:241
+#: lib/modules/sitemap/web/settings.ex:248
 #, elixir-autogen, elixir-format
 msgid "Publishing split by blog"
 msgstr "Avaldamised jagatud blogide kaupa"
@@ -25871,12 +25830,12 @@ msgstr "Suunamine teenusesse %{provider}…"
 msgid "Register application"
 msgstr "Registreeri rakendus"
 
-#: lib/modules/sitemap/web/settings.ex:216
+#: lib/modules/sitemap/web/settings.ex:223
 #, elixir-autogen, elixir-format
 msgid "Registration page excluded"
 msgstr "Registreerimisleht välistatud"
 
-#: lib/modules/sitemap/web/settings.ex:215
+#: lib/modules/sitemap/web/settings.ex:222
 #, elixir-autogen, elixir-format
 msgid "Registration page included"
 msgstr "Registreerimisleht kaasatud"
@@ -25906,12 +25865,12 @@ msgstr "Ressurss"
 msgid "Retryable"
 msgstr "Korratav"
 
-#: lib/modules/sitemap/web/settings.ex:156
+#: lib/modules/sitemap/web/settings.ex:163
 #, elixir-autogen, elixir-format
 msgid "Router Discovery disabled — per-module sitemap mode"
 msgstr "Router Discovery keelatud – mooduli põhine saidikaardi režiim"
 
-#: lib/modules/sitemap/web/settings.ex:155
+#: lib/modules/sitemap/web/settings.ex:162
 #, elixir-autogen, elixir-format
 msgid "Router Discovery enabled — flat sitemap mode active"
 msgstr "Router Discovery lubatud – lame saidikaardi režiim aktiivne"
@@ -25982,7 +25941,7 @@ msgstr "Server:"
 msgid "Set a new password for this user (Admin privilege required)"
 msgstr "Määra sellele kasutajale uus parool (nõutav on administraatori õigus)"
 
-#: lib/modules/sitemap/web/settings.ex:865
+#: lib/modules/sitemap/web/settings.ex:918
 #, elixir-autogen, elixir-format
 msgid "Setting updated"
 msgstr "Seade uuendatud"
@@ -26007,22 +25966,22 @@ msgstr "Näita kõiki workereid"
 msgid "Sign Up"
 msgstr "Registreeru"
 
-#: lib/modules/sitemap/web/settings.ex:112
+#: lib/modules/sitemap/web/settings.ex:118
 #, elixir-autogen, elixir-format
 msgid "Sitemap disabled"
 msgstr "Saidikaart keelatud"
 
-#: lib/modules/sitemap/web/settings.ex:112
+#: lib/modules/sitemap/web/settings.ex:118
 #, elixir-autogen, elixir-format
 msgid "Sitemap enabled"
 msgstr "Saidikaart lubatud"
 
-#: lib/modules/sitemap/web/settings.ex:607
+#: lib/modules/sitemap/web/settings.ex:623
 #, elixir-autogen, elixir-format
 msgid "Sitemap generated successfully (%{count} URLs)"
 msgstr "Saidikaart genereeriti edukalt (%{count} URL-i)"
 
-#: lib/modules/sitemap/web/settings.ex:359
+#: lib/modules/sitemap/web/settings.ex:405
 #, elixir-autogen, elixir-format
 msgid "Sitemap generation queued. Stats will update automatically."
 msgstr "Saidikaardi genereerimine on järjekorras. Statistika uueneb automaatselt."
@@ -26032,7 +25991,7 @@ msgstr "Saidikaardi genereerimine on järjekorras. Statistika uueneb automaatsel
 msgid "Spam Complaint"
 msgstr "Rämpsposti kaebus"
 
-#: lib/modules/sitemap/web/settings.ex:538
+#: lib/modules/sitemap/web/settings.ex:553
 #, elixir-autogen, elixir-format
 msgid "Static routes updated"
 msgstr "Staatilised marsruudid uuendatud"
@@ -26053,7 +26012,7 @@ msgstr "Salvestusasukoht loodud: %{path}"
 msgid "Structured value, stored by a feature rather than typed here — read-only."
 msgstr "Struktureeritud väärtus, mida hoiab funktsioon ja mida siin ei sisestata – ainult lugemiseks."
 
-#: lib/modules/sitemap/web/settings.ex:312
+#: lib/modules/sitemap/web/settings.ex:352
 #, elixir-autogen, elixir-format
 msgid "Style updated. Sitemap will use new style on next load."
 msgstr "Stiil uuendatud. Saidikaart kasutab uut stiili järgmisel laadimisel."
@@ -26140,8 +26099,8 @@ msgstr "Tõlkimine käib"
 msgid "Unique username (3-30 characters, letters, numbers, and underscores only)"
 msgstr "Unikaalne kasutajanimi (3–30 märki, ainult tähed, numbrid ja alakriipsud)"
 
-#: lib/modules/sitemap/web/settings.ex:571
-#: lib/modules/sitemap/web/settings.ex:588
+#: lib/modules/sitemap/web/settings.ex:586
+#: lib/modules/sitemap/web/settings.ex:603
 #, elixir-autogen, elixir-format
 msgid "Unknown setting"
 msgstr "Tundmatu seade"
@@ -26851,7 +26810,7 @@ msgstr "Ka brauseri puhul, mida nad juba kasutavad. Riik tuleneb IP-aadressist, 
 msgid "Email users when their account is signed in from a new country"
 msgstr "Saada kasutajale e-kiri, kui tema kontoga logitakse sisse uuest riigist"
 
-#: lib/phoenix_kit/email/core_templates.ex:478
+#: lib/phoenix_kit/email/core_templates.ex:479
 #, elixir-autogen, elixir-format
 msgid "Hi {{user_email}},\n\nWe noticed a login to your account from a new device or location:\n\n- Time: {{login_time}}\n- IP address: {{ip_address}}\n- Location: {{location}}\n- Device: {{browser_os}}\n\n{{failed_attempts}}\n\nIf this was you, no action is needed.\n\nIf you don't recognize this activity, secure your account:\n\n[Review account security]({{security_url}})\n\nIf the button doesn't work, open this link: [{{security_url}}]({{security_url}})\n"
 msgstr "Tere, {{user_email}},\n\nmärkasime teie kontole sisselogimist uuest seadmest või asukohast:\n\n- Aeg: {{login_time}}\n- IP-aadress: {{ip_address}}\n- Asukoht: {{location}}\n- Seade: {{browser_os}}\n\n{{failed_attempts}}\n\nKui see olite teie, ei ole vaja midagi teha.\n\nKui te seda tegevust ei tunne, turvake oma konto:\n\n[Kontrolli konto turvalisust]({{security_url}})\n\nKui nupp ei tööta, avage see link: [{{security_url}}]({{security_url}})\n"
@@ -26871,7 +26830,7 @@ msgstr "%{browser} – %{os}"
 msgid "A name needs 1 to 100 characters."
 msgstr "Nimes peab olema 1 kuni 100 märki."
 
-#: lib/phoenix_kit/email/core_templates.ex:530
+#: lib/phoenix_kit/email/core_templates.ex:531
 #, elixir-autogen, elixir-format
 msgid "A passkey was added to your account"
 msgstr "Teie kontole lisati pääsuvõti"
@@ -26881,7 +26840,7 @@ msgstr "Teie kontole lisati pääsuvõti"
 msgid "A passkey was added to your account: %{name}."
 msgstr "Teie kontole lisati pääsuvõti: %{name}."
 
-#: lib/phoenix_kit/email/core_templates.ex:556
+#: lib/phoenix_kit/email/core_templates.ex:557
 #, elixir-autogen, elixir-format
 msgid "A passkey was removed from your account"
 msgstr "Teie kontolt eemaldati pääsuvõti"
@@ -26906,7 +26865,7 @@ msgstr "Lisa pääsuvõti"
 msgid "Added %{date}"
 msgstr "Lisatud %{date}"
 
-#: lib/phoenix_kit/users/auth/user_notifier.ex:430
+#: lib/phoenix_kit/users/auth/user_notifier.ex:425
 #, elixir-autogen, elixir-format
 msgid "An administrator"
 msgstr "Administraator"
@@ -26926,12 +26885,12 @@ msgstr "Administraator eemaldas teie kontolt pääsuvõtme: %{name}."
 msgid "Enable sign-in with a passkey (Face ID, Touch ID, Windows Hello)"
 msgstr "Luba sisselogimine pääsuvõtmega (Face ID, Touch ID, Windows Hello)"
 
-#: lib/phoenix_kit/email/core_templates.ex:532
+#: lib/phoenix_kit/email/core_templates.ex:533
 #, elixir-autogen, elixir-format
 msgid "Hi {{user_email}},\n\nA passkey was added to your account:\n\n- Name: {{passkey_name}}\n- Time: {{time}}\n- Added on: {{browser_os}}\n\nA passkey signs in to your account without a password. If you added it, no action is needed.\n\nIf you did not, remove it and change your password:\n\n[Review your passkeys]({{security_url}})\n\nIf the button doesn't work, open this link: [{{security_url}}]({{security_url}})\n"
 msgstr "Tere, {{user_email}},\n\nteie kontole lisati pääsuvõti:\n\n- Nimi: {{passkey_name}}\n- Aeg: {{time}}\n- Lisatud: {{browser_os}}\n\nPääsuvõtmega saab teie kontole sisse logida ilma paroolita. Kui lisasite selle ise, ei pea te midagi tegema.\n\nKui mitte, eemaldage see ja muutke oma parooli:\n\n[Vaata oma pääsuvõtmeid]({{security_url}})\n\nKui nupp ei tööta, avage see link: [{{security_url}}]({{security_url}})\n"
 
-#: lib/phoenix_kit/email/core_templates.ex:558
+#: lib/phoenix_kit/email/core_templates.ex:559
 #, elixir-autogen, elixir-format
 msgid "Hi {{user_email}},\n\nA passkey was removed from your account:\n\n- Name: {{passkey_name}}\n- Time: {{time}}\n- Removed by: {{removed_by}}\n\nIt can no longer be used to sign in. If you expected this, no action is needed.\n\nIf you did not, secure your account:\n\n[Review account security]({{security_url}})\n\nIf the button doesn't work, open this link: [{{security_url}}]({{security_url}})\n"
 msgstr "Tere, {{user_email}},\n\nteie kontolt eemaldati pääsuvõti:\n\n- Nimi: {{passkey_name}}\n- Aeg: {{time}}\n- Eemaldaja: {{removed_by}}\n\nSellega ei saa enam sisse logida. Kui ootasite seda, ei pea te midagi tegema.\n\nKui mitte, kaitske oma kontot:\n\n[Vaata konto turvalisust]({{security_url}})\n\nKui nupp ei tööta, avage see link: [{{security_url}}]({{security_url}})\n"
@@ -26963,7 +26922,7 @@ msgstr "Pääsuvõtmeid pole."
 msgid "Passkey"
 msgstr "Pääsuvõti"
 
-#: lib/phoenix_kit/email/core_templates.ex:173
+#: lib/phoenix_kit/email/core_templates.ex:174
 #, elixir-autogen, elixir-format
 msgid "Passkey added"
 msgstr "Pääsuvõti lisatud"
@@ -26978,7 +26937,7 @@ msgstr "Pääsuvõti lisatud: %{name}."
 msgid "Passkey name"
 msgstr "Pääsuvõtme nimi"
 
-#: lib/phoenix_kit/email/core_templates.ex:188
+#: lib/phoenix_kit/email/core_templates.ex:189
 #, elixir-autogen, elixir-format
 msgid "Passkey removed"
 msgstr "Pääsuvõti eemaldatud"
@@ -27020,12 +26979,12 @@ msgstr "Eemaldada see pääsuvõti? See inimene ei saa sellega enam sisse logida
 msgid "Remove this passkey? It will no longer sign you in."
 msgstr "Eemaldada see pääsuvõti? Te ei saa sellega enam sisse logida."
 
-#: lib/phoenix_kit/email/core_templates.ex:174
+#: lib/phoenix_kit/email/core_templates.ex:175
 #, elixir-autogen, elixir-format
 msgid "Sent when a passkey is added to an account."
 msgstr "Saadetakse, kui kontole lisatakse pääsuvõti."
 
-#: lib/phoenix_kit/email/core_templates.ex:189
+#: lib/phoenix_kit/email/core_templates.ex:190
 #, elixir-autogen, elixir-format
 msgid "Sent when a passkey is removed from an account."
 msgstr "Saadetakse, kui kontolt eemaldatakse pääsuvõti."
@@ -27075,8 +27034,8 @@ msgstr "Pääsuvõtme lisamiseks logige välja ja uuesti sisse ning tulge %{minu
 msgid "Too many attempts. Wait a minute and try again."
 msgstr "Liiga palju katseid. Oodake minut ja proovige uuesti."
 
-#: lib/phoenix_kit/email/core_templates.ex:196
-#: lib/phoenix_kit/users/auth/user_notifier.ex:430
+#: lib/phoenix_kit/email/core_templates.ex:197
+#: lib/phoenix_kit/users/auth/user_notifier.ex:425
 #, elixir-autogen, elixir-format
 msgid "You"
 msgstr "Teie"
@@ -27516,11 +27475,6 @@ msgstr "Võtmel puudub üks seadistuspoliitika õigus. Lisa võtmele seadistuspo
 #, elixir-autogen, elixir-format
 msgid "The key needs nothing beyond these two policies. A site that only sends, with no delivery events, needs just the `Send` statement. Running the setup again later needs the setup policy again; it is safe to repeat."
 msgstr "Võti ei vaja midagi peale nende kahe poliitika. Sait, mis ainult saadab ega kasuta kohaletoimetamise sündmusi, vajab ainult lauset `Send`. Seadistuse hilisemaks uuesti käivitamiseks on jälle vaja seadistuspoliitikat; seda on ohutu korrata."
-
-#: lib/phoenix_kit/integrations/providers.ex:1254
-#, elixir-autogen, elixir-format
-msgid "Delivery events (delivered, bounced, complained) are set up in Settings → Emails Transactional: add this connection as an Amazon SES/SQS account and press **Setup Infrastructure**. Once it has succeeded, replace the setup policy with the **running policy** below"
-msgstr "Kohaletoimetamise sündmused (kohale toimetatud, tagasi põrganud, kaebus) seadistatakse lehel Seaded → Tehingukirjad: lisa see ühendus Amazon SES/SQS kontona ja vajuta **Loo taristu**. Kui see on õnnestunud, asenda seadistuspoliitika allpool oleva **tööpoliitikaga**"
 
 #: lib/phoenix_kit_web/components/core/turnstile_widget.ex:42
 #, elixir-autogen, elixir-format
@@ -28372,47 +28326,47 @@ msgstr "Ühendust ei saanud heaks kiita."
 msgid "The connection could not be rejected."
 msgstr "Ühendust ei saanud tagasi lükata."
 
-#: lib/phoenix_kit/email/core_templates.ex:203
+#: lib/phoenix_kit/email/core_templates.ex:204
 #, elixir-autogen, elixir-format
 msgid "Application connected"
 msgstr "Rakendus ühendatud"
 
-#: lib/phoenix_kit/email/core_templates.ex:205
+#: lib/phoenix_kit/email/core_templates.ex:206
 #, elixir-autogen, elixir-format
 msgid "Sent once when an application is connected to an account through the OAuth sign-in."
 msgstr "Saadetakse üks kord, kui rakendus ühendatakse kontoga OAuth-sisselogimise kaudu."
 
-#: lib/phoenix_kit/email/core_templates.ex:582
+#: lib/phoenix_kit/email/core_templates.ex:583
 #, elixir-autogen, elixir-format
 msgid "An application was connected to your account"
 msgstr "Teie kontoga ühendati rakendus"
 
-#: lib/phoenix_kit/email/core_templates.ex:584
+#: lib/phoenix_kit/email/core_templates.ex:585
 #, elixir-autogen, elixir-format
 msgid "Hi {{user_email}},\n\nAn application was connected to your account:\n\n- The application says its name is: {{app_name}}\n- Its answers are sent to: {{app_host}}\n- Rights: {{rights}}\n- Valid until: {{expires}}\n- Time: {{time}}\n- From the address: {{ip_address}}\n- State: {{state}}\n\nThe name is the application's own and has not been checked. If you connected it, no action is needed.\n\nIf you did not, disconnect the application and then change your password:\n\n[Disconnect the application]({{connections_url}})\n\nIf the button doesn't work, open this link: [{{connections_url}}]({{connections_url}})\n"
 msgstr "Tere, {{user_email}},\n\nteie kontoga ühendati rakendus:\n\n- Rakendus nimetab end: {{app_name}}\n- Selle vastused saadetakse: {{app_host}}\n- Õigused: {{rights}}\n- Kehtib kuni: {{expires}}\n- Aeg: {{time}}\n- Aadressilt: {{ip_address}}\n- Olek: {{state}}\n\nNime andis rakendus ise ja seda pole kontrollitud. Kui ühendasite selle ise, ei pea te midagi tegema.\n\nKui mitte, ühendage rakendus lahti ja muutke seejärel oma parooli:\n\n[Ühenda rakendus lahti]({{connections_url}})\n\nKui nupp ei tööta, avage see link: [{{connections_url}}]({{connections_url}})\n"
 
-#: lib/phoenix_kit/email/core_templates.ex:621
+#: lib/phoenix_kit/email/core_templates.ex:622
 #, elixir-autogen, elixir-format
 msgid "Waiting for approval by the owner of the system: it does nothing until then"
 msgstr "Ootab süsteemi omaniku heakskiitu: seni ei tee see midagi"
 
-#: lib/phoenix_kit/email/core_templates.ex:623
+#: lib/phoenix_kit/email/core_templates.ex:624
 #, elixir-autogen, elixir-format
 msgid "Works"
 msgstr "Töötab"
 
-#: lib/phoenix_kit/email/core_templates.ex:631
+#: lib/phoenix_kit/email/core_templates.ex:632
 #, elixir-autogen, elixir-format
 msgid "%{module} (reading and changing)"
 msgstr "%{module} (lugemine ja muutmine)"
 
-#: lib/phoenix_kit/email/core_templates.ex:634
+#: lib/phoenix_kit/email/core_templates.ex:635
 #, elixir-autogen, elixir-format
 msgid "%{module} (changing)"
 msgstr "%{module} (muutmine)"
 
-#: lib/phoenix_kit/email/core_templates.ex:637
+#: lib/phoenix_kit/email/core_templates.ex:638
 #, elixir-autogen, elixir-format
 msgid "%{module} (reading)"
 msgstr "%{module} (lugemine)"
@@ -28469,7 +28423,7 @@ msgstr "Seda saab muuta ainult Owner."
 msgid "%{line} in the inbox"
 msgstr "%{line} postkastis"
 
-#: lib/phoenix_kit/email/core_templates.ex:248
+#: lib/phoenix_kit/email/core_templates.ex:249
 #, elixir-autogen, elixir-format
 msgid "Acme Ltd: “Please send the invoice to the new address.”"
 msgstr "Acme Ltd: „Palun saatke arve uuele aadressile.“"
@@ -28499,7 +28453,7 @@ msgstr "Anna vastas teie kommentaarile."
 msgid "Browse more"
 msgstr "Sirvi veel"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:329
+#: lib/phoenix_kit_web/live/notifications/settings.ex:349
 #: lib/phoenix_kit_web/live/settings/console.ex:463
 #, elixir-autogen, elixir-format
 msgid "Connect"
@@ -28567,7 +28521,7 @@ msgstr "Otsingutulemused"
 msgid "You get this because “%{line}” is on."
 msgstr "Saate selle, sest „%{line}“ on sees."
 
-#: lib/phoenix_kit/email/core_templates.ex:249
+#: lib/phoenix_kit/email/core_templates.ex:250
 #, elixir-autogen, elixir-format
 msgid "You get this because “Comments” is on."
 msgstr "Saate selle, sest „Kommentaarid“ on sees."
@@ -31606,7 +31560,7 @@ msgstr "Konsool aadressil %{address} kasutab uuemat protokolli kui see sait. Uue
 msgid "A console shows this site next to your other PhoenixKit sites. When linked, this site sends only a heartbeat: that it is up, its address, its name and its PhoenixKit version. Anything more you switch on here, item by item."
 msgstr "Konsoolis näed seda saiti koos oma teiste PhoenixKiti saitidega. Pärast sidumist teatab sait ainult, et see töötab, ning saadab oma aadressi, nime ja PhoenixKiti versiooni. Muud andmed saad siin ükshaaval sisse lülitada."
 
-#: lib/phoenix_kit/console_agent/core_items.ex:60
+#: lib/phoenix_kit/console_agent/core_items.ex:62
 #, elixir-autogen, elixir-format
 msgid "Background jobs that gave up in the last 24 hours"
 msgstr "Taustatööd, millest viimase 24 tunni jooksul loobuti"
@@ -31616,27 +31570,27 @@ msgstr "Taustatööd, millest viimase 24 tunni jooksul loobuti"
 msgid "Check that this is the console and organization you meant. The key fingerprint is shown on the console's site page too."
 msgstr "Kontrolli, et konsool ja organisatsioon on õiged. Võtme sõrmejälge näed ka konsoolis saidi lehel."
 
-#: lib/phoenix_kit/console_agent/core_items.ex:48
+#: lib/phoenix_kit/console_agent/core_items.ex:50
 #, elixir-autogen, elixir-format
 msgid "Database migrations"
 msgstr "Andmebaasi migratsioonid"
 
-#: lib/phoenix_kit/console_agent/core_items.ex:59
+#: lib/phoenix_kit/console_agent/core_items.ex:61
 #, elixir-autogen, elixir-format
 msgid "Failed jobs (24 h)"
 msgstr "Ebaõnnestunud tööd (24 h)"
 
-#: lib/phoenix_kit/console_agent/core_items.ex:80
+#: lib/phoenix_kit/console_agent/core_items.ex:82
 #, elixir-autogen, elixir-format
 msgid "How many user accounts the site has (a total, no names)"
 msgstr "Mitu kasutajakontot saidil on (kogusumma, ilma nimedeta)"
 
-#: lib/phoenix_kit/console_agent/core_items.ex:70
+#: lib/phoenix_kit/console_agent/core_items.ex:72
 #, elixir-autogen, elixir-format
 msgid "Job queues"
 msgstr "Tööde järjekorrad"
 
-#: lib/phoenix_kit/console_agent/core_items.ex:40
+#: lib/phoenix_kit/console_agent/core_items.ex:42
 #, elixir-autogen, elixir-format
 msgid "PhoenixKit, Elixir and Erlang/OTP, and every installed module"
 msgstr "PhoenixKit, Elixir ja Erlang/OTP ning iga paigaldatud moodul"
@@ -31651,7 +31605,7 @@ msgstr "Saidi andmed"
 msgid "Galleries and image sets leave the original out, but a link to the original itself still shows it without the watermark."
 msgstr "Galeriid ja pildikomplektid jätavad originaali välja, kuid link originaalile endale näitab seda endiselt ilma vesimärgita."
 
-#: lib/phoenix_kit/console_agent/core_items.ex:31
+#: lib/phoenix_kit/console_agent/core_items.ex:32
 #, elixir-autogen, elixir-format
 msgid "The site's name, logo, address, time zone and whether sign-up is open"
 msgstr "Saidi nimi, logo, aadress, ajavöönd ja kas registreerumine on avatud"
@@ -31661,7 +31615,7 @@ msgstr "Saidi nimi, logo, aadress, ajavöönd ja kas registreerumine on avatud"
 msgid "This key may not read the SES account here (its policy, or an organization policy). Sending may still work."
 msgstr "See võti ei tohi siin SES-i kontot lugeda (võtme poliitika või organisatsiooni poliitika). Saatmine võib siiski toimida."
 
-#: lib/phoenix_kit/console_agent/core_items.ex:39
+#: lib/phoenix_kit/console_agent/core_items.ex:40
 #, elixir-autogen, elixir-format
 msgid "Versions"
 msgstr "Versioonid"
@@ -31671,12 +31625,12 @@ msgstr "Versioonid"
 msgid "When on, a file annotated in the media viewer can be annotated again with no connection, Media folders can be downloaded for use with no connection (switch that off in Settings → Media), and modules that support it keep unsent work in the browser until the connection is back. This keeps data on people's devices. Off by default."
 msgstr "Kui see on sees, saab meediavaaturis annoteeritud faili annoteerida ka ilma ühenduseta, meedia kaustu saab alla laadida, et neid ilma ühenduseta kasutada (selle saab välja lülitada: Seaded → Meedia), ning seda toetavad moodulid hoiavad saatmata tööd brauseris, kuni ühendus taastub. Selleks hoitakse andmeid inimeste seadmetes. Vaikimisi väljas."
 
-#: lib/phoenix_kit/console_agent/core_items.ex:71
+#: lib/phoenix_kit/console_agent/core_items.ex:73
 #, elixir-autogen, elixir-format
 msgid "Whether any background job queue looks stalled"
 msgstr "Kas mõni taustatööde järjekord paistab seisvat"
 
-#: lib/phoenix_kit/console_agent/core_items.ex:49
+#: lib/phoenix_kit/console_agent/core_items.ex:51
 #, elixir-autogen, elixir-format
 msgid "Whether core's and the modules' tables are up to date"
 msgstr "Kas tuuma ja moodulite tabelid on ajakohased"
@@ -31688,7 +31642,7 @@ msgid_plural "%{count} URLs"
 msgstr[0] "%{count} URL"
 msgstr[1] "%{count} URL-i"
 
-#: lib/modules/sitemap/web/settings.ex:305
+#: lib/modules/sitemap/web/settings.ex:306
 #, elixir-autogen, elixir-format
 msgid "A new IndexNow key is in use"
 msgstr "Kasutusel on uus IndexNow võti"
@@ -31698,8 +31652,8 @@ msgstr "Kasutusel on uus IndexNow võti"
 msgid "After each new sitemap, tell Bing and the other IndexNow search engines which pages changed, so they visit them sooner."
 msgstr "Iga uue saidikaardi järel teata Bingile ja teistele IndexNow otsingumootoritele, millised lehed muutusid, et nad neid varem külastaksid."
 
-#: lib/modules/sitemap/web/settings.ex:296
-#: lib/modules/sitemap/web/settings.ex:308
+#: lib/modules/sitemap/web/settings.ex:297
+#: lib/modules/sitemap/web/settings.ex:309
 #, elixir-autogen, elixir-format
 msgid "Failed to update the IndexNow setting"
 msgstr "IndexNow seadet ei õnnestunud uuendada"
@@ -31709,12 +31663,12 @@ msgstr "IndexNow seadet ei õnnestunud uuendada"
 msgid "IndexNow"
 msgstr "IndexNow"
 
-#: lib/modules/sitemap/web/settings.ex:291
+#: lib/modules/sitemap/web/settings.ex:292
 #, elixir-autogen, elixir-format
 msgid "IndexNow submissions disabled"
 msgstr "IndexNow saatmine on välja lülitatud"
 
-#: lib/modules/sitemap/web/settings.ex:290
+#: lib/modules/sitemap/web/settings.ex:291
 #, elixir-autogen, elixir-format
 msgid "IndexNow submissions enabled"
 msgstr "IndexNow saatmine on sisse lülitatud"
@@ -31729,7 +31683,7 @@ msgstr "Võtmefail"
 msgid "Last submission"
 msgstr "Viimane saatmine"
 
-#: lib/modules/sitemap/web/settings.ex:425
+#: lib/modules/sitemap/web/settings.ex:430
 #, elixir-autogen, elixir-format
 msgid "No sitemap has been published yet"
 msgstr "Ühtegi saidikaarti pole veel avaldatud"
@@ -31764,7 +31718,7 @@ msgstr "Viimast saidikaardi koostamist ei avaldatud"
 msgid "The previous sitemap is still being served. A failed build is retried automatically. A build that found no URLs is published only when you click Regenerate All."
 msgstr "Endiselt serveeritakse eelmist saidikaarti. Ebaõnnestunud koostamist proovitakse automaatselt uuesti. Koostamine, mis ei leidnud ühtegi URL-i, avaldatakse ainult siis, kui klõpsad „Genereeri kõik uuesti“."
 
-#: lib/modules/sitemap/web/settings.ex:657
+#: lib/modules/sitemap/web/settings.ex:638
 #, elixir-autogen, elixir-format
 msgid "The sitemap build was not published; the previous sitemap is still served"
 msgstr "Saidikaardi koostamist ei avaldatud; eelmist saidikaarti serveeritakse edasi"
@@ -31773,3 +31727,78 @@ msgstr "Saidikaardi koostamist ei avaldatud; eelmist saidikaarti serveeritakse e
 #, elixir-autogen, elixir-format
 msgid "the list was cut at 100,000 URLs per host"
 msgstr "loend kärbiti 100 000 URL-ini hosti kohta"
+
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:44
+#, elixir-autogen, elixir-format
+msgid "%{email} is a local-only placeholder. A real relay refuses it or files it as spam — Amazon SES sends only from an address or domain verified in SES. Enter your own address below."
+msgstr "%{email} on ainult kohalik kohatäide. Päris meiliserver lükkab selle tagasi või paneb rämpsposti – Amazon SES saadab ainult SES-is kinnitatud aadressilt või domeenilt. Sisestage allpool oma aadress."
+
+#: lib/phoenix_kit/integrations/providers.ex:1154
+#, elixir-autogen, elixir-format
+msgid "AWS Simple Email Service (an IAM access key; sends through the SES API)"
+msgstr "AWS Simple Email Service (IAM-i juurdepääsuvõti; saadab SES API kaudu)"
+
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:375
+#, elixir-autogen, elixir-format
+msgid "All outbound core mail — authentication, notifications — routes through this integration when set. Leave unset to use the static mailer shown on the Transport tab. For newsletter broadcasts, see"
+msgstr "Kogu süsteemi väljaminev post – autentimine, teavitused – käib määramise korral selle integratsiooni kaudu. Jätke määramata, et kasutada vahekaardil „Transport“ näidatud staatilist postisaatjat. Uudiskirjade saatmise kohta vaadake"
+
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:345
+#, elixir-autogen, elixir-format
+msgid "Could not send test email: Swoosh has no HTTP client. Your config sets config :swoosh, :api_client, false (phx.new puts it in config/dev.exs); set it to Swoosh.ApiClient.Finch and restart."
+msgstr "Testkirja ei õnnestunud saata: Swooshil pole HTTP-klienti. Teie seadistus sisaldab config :swoosh, :api_client, false (phx.new kirjutab selle faili config/dev.exs); muutke see väärtuseks Swoosh.ApiClient.Finch ja taaskäivitage."
+
+#: lib/phoenix_kit/integrations/providers.ex:1254
+#, elixir-autogen, elixir-format
+msgid "Delivery events (delivered, bounced, complained) are set up in Settings → Emails Transactional → Delivery Event Tracking: open the Amazon SES row, add this connection as an account and press **Setup Infrastructure**. Once it has succeeded, replace the setup policy with the **running policy** below"
+msgstr "Kohaletoimetamise sündmused (kohale toimetatud, tagasi põrganud, kaebus) seadistatakse jaotises Seaded → Tehingukirjad → Kohaletoimetamise sündmuste jälgimine: avage rida „Amazon SES“, lisage see ühendus kontona ja vajutage **Setup Infrastructure**. Kui see õnnestus, asendage seadistuspoliitika allpool oleva **tööpoliitikaga**"
+
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:402
+#, elixir-autogen, elixir-format
+msgid "Mail is sent from %{email}, a placeholder the integration will refuse or that lands in spam. Set your own address on the Sender Identity tab."
+msgstr "Post saadetakse aadressilt %{email} – see on kohatäide, mille integratsioon tagasi lükkab või mis satub rämpsposti. Määrake oma aadress vahekaardil „Saatja andmed“."
+
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:275
+#, elixir-autogen, elixir-format
+msgid "No adapter configured for the static mailer. Set one in your application config, or connect an email-capable integration (listed below) and choose it on the Default Integration tab."
+msgstr "Staatilisele postisaatjale pole adapterit seadistatud. Määrake see rakenduse seadistuses või ühendage e-posti toega integratsioon (allpool loetletud) ja valige see vahekaardil „Vaikimisi integratsioon“."
+
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:316
+#, elixir-autogen, elixir-format
+msgid "Not sent: %{recipient} is not an address mail can be delivered to."
+msgstr "Ei saadetud: aadressile %{recipient} ei saa posti kohale toimetada."
+
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:306
+#, elixir-autogen, elixir-format
+msgid "Not sent: the local dev mailbox is off, so the message was written to the server log. Pick a default integration, or switch the mailbox on."
+msgstr "Ei saadetud: kohalik arenduspostkast on välja lülitatud, seega kirjutati kiri serveri logisse. Valige vaikimisi integratsioon või lülitage postkast sisse."
+
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:41
+#, elixir-autogen, elixir-format
+msgid "Set a sender address before sending real mail"
+msgstr "Määrake enne päris kirjade saatmist saatja aadress"
+
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:326
+#, elixir-autogen, elixir-format
+msgid "Test email to %{recipient} handed to the send queue; it goes out when the queue runs."
+msgstr "Testkiri aadressile %{recipient} anti saatmisjärjekorda; see saadetakse, kui järjekord töötab."
+
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:390
+#, elixir-autogen, elixir-format
+msgid "The default integration has no working credentials. Mail goes through the static mailer until it is connected again."
+msgstr "Vaikimisi integratsioonil pole töötavaid mandaate. Post käib staatilise postisaatja kaudu, kuni see uuesti ühendatakse."
+
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:58
+#, elixir-autogen, elixir-format
+msgid "The email tracking module only records messages sent from a full address (name@domain.tld). Messages from %{email} are not written to the email log — and a relay such as Amazon SES may refuse them altogether."
+msgstr "E-posti jälgimise moodul salvestab ainult täisaadressilt (nimi@domeen.tld) saadetud kirjad. Aadressilt %{email} saadetud kirju e-posti logisse ei kirjutata – ja selline meiliserver nagu Amazon SES võib need üldse tagasi lükata."
+
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:386
+#, elixir-autogen, elixir-format
+msgid "The saved default integration no longer exists. Mail goes through the static mailer until you choose another one."
+msgstr "Salvestatud vaikimisi integratsiooni pole enam olemas. Post käib staatilise postisaatja kaudu, kuni valite uue."
+
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:250
+#, elixir-autogen, elixir-format
+msgid "Used when no integration is chosen on the Default Integration tab."
+msgstr "Kasutatakse siis, kui vahekaardil „Vaikimisi integratsioon“ pole integratsiooni valitud."
