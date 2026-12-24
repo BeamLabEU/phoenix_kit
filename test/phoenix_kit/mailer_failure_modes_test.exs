@@ -73,10 +73,12 @@ defmodule PhoenixKit.MailerFailureModesTest do
 
   alias PhoenixKit.Integrations
   alias PhoenixKit.Mailer
+  alias PhoenixKit.MailerFailureModesTest.NilCallingApiClient
   alias PhoenixKit.MailerFailureModesTest.OkApiClient
   alias PhoenixKit.MailerFailureModesTest.RaisingAfterSendProvider
   alias PhoenixKit.MailerFailureModesTest.RaisingApiClient
   alias PhoenixKit.Settings
+  alias PhoenixKit.Test.Fixtures
   alias PhoenixKit.Users.Auth.User
   alias PhoenixKit.Users.Auth.UserNotifier
 
@@ -149,7 +151,7 @@ defmodule PhoenixKit.MailerFailureModesTest do
   end
 
   test "a nil.post/4 inside a configured client is not reported as a switched-off client" do
-    put_env(:swoosh, :api_client, PhoenixKit.MailerFailureModesTest.NilCallingApiClient)
+    put_env(:swoosh, :api_client, NilCallingApiClient)
     uuid = brevo_connection()
 
     capture_log(fn ->
@@ -243,7 +245,7 @@ defmodule PhoenixKit.MailerFailureModesTest do
   end
 
   test "a personal connection stored as the default is not used for the site's mail" do
-    user = PhoenixKit.Test.Fixtures.user_fixture()
+    user = Fixtures.user_fixture()
     personal = brevo_connection(owner: {:user, user.uuid})
     {:ok, _} = Settings.update_setting("default_email_integration_uuid", personal)
     put_env(:swoosh, :api_client, OkApiClient)

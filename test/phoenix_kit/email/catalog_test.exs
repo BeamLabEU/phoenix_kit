@@ -23,6 +23,7 @@ defmodule PhoenixKit.Email.CatalogTest do
   alias PhoenixKit.Users.Auth
   alias PhoenixKit.Users.Auth.User
   alias PhoenixKit.Users.Auth.UserNotifier
+  alias PhoenixKit.Users.MagicLinkRegistration
   alias PhoenixKit.Utils.RecipientLocale
   alias PhoenixKit.Utils.Routes
 
@@ -531,8 +532,7 @@ defmodule PhoenixKit.Email.CatalogTest do
          %{
            "user_email" => u.email,
            "registration_url" => url,
-           "expiry_minutes" =>
-             to_string(PhoenixKit.Users.MagicLinkRegistration.get_expiry_minutes())
+           "expiry_minutes" => to_string(MagicLinkRegistration.get_expiry_minutes())
          }, &CoreTemplates.magic_link_registration_defaults/0},
         {fn -> UserNotifier.deliver_failed_login_alert(u, %{count: 4, window_hours: 1}) end,
          "failed_login_alert",

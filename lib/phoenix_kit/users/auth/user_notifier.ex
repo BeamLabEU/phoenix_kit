@@ -37,6 +37,7 @@ defmodule PhoenixKit.Users.Auth.UserNotifier do
   alias PhoenixKit.Users.Auth
   alias PhoenixKit.Users.Auth.User
   alias PhoenixKit.Users.LoginAttempts
+  alias PhoenixKit.Users.MagicLinkRegistration
   alias PhoenixKit.Utils.Date, as: UtilsDate
   alias PhoenixKit.Utils.RecipientLocale
   alias PhoenixKit.Utils.Routes
@@ -260,7 +261,7 @@ defmodule PhoenixKit.Users.Auth.UserNotifier do
       %{
         "user_email" => email,
         "registration_url" => url,
-        "expiry_minutes" => to_string(PhoenixKit.Users.MagicLinkRegistration.get_expiry_minutes())
+        "expiry_minutes" => to_string(MagicLinkRegistration.get_expiry_minutes())
       },
       &CoreTemplates.magic_link_registration_defaults/0,
       opts

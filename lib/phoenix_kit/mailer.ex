@@ -366,31 +366,32 @@ defmodule PhoenixKit.Mailer do
   defp do_deliver_via_configured_mailer(email, opts, mailer) do
     with :ok <- check_recipient_allowed(email),
          {:continue, tracked_email} <- intercept_and_offer_queue(email, opts) do
-      result =
-        guarded_send(fn ->
-          if mailer == __MODULE__ do
-            # Use built-in mailer with runtime config for AWS
-            deliver_with_runtime_config(tracked_email, mailer)
-          else
-            # Check if parent mailer also uses AWS SES
-            app = PhoenixKit.Config.get_parent_app()
-            config = Application.get_env(app, mailer, [])
-
-            if config[:adapter] == Swoosh.Adapters.AmazonSES do
-              # Parent mailer uses AWS SES, provide runtime config
-              deliver_with_runtime_config(tracked_email, mailer, app)
-            else
-              # Non-AWS mailer, use standard delivery
-              mailer.deliver(tracked_email)
-            end
-          end
-        end)
+      result = guarded_send(fn -> send_via_mailer(tracked_email, mailer) end)
 
       # Handle post-send tracking updates
       after_send(tracked_email, result)
       log_delivery(tracked_email, result, configured_adapter(mailer) || mailer)
 
       result
+    end
+  end
+
+  defp send_via_mailer(email, mailer) when mailer == __MODULE__ do
+    # Use built-in mailer with runtime config for AWS
+    deliver_with_runtime_config(email, mailer)
+  end
+
+  defp send_via_mailer(email, mailer) do
+    # Check if parent mailer also uses AWS SES
+    app = PhoenixKit.Config.get_parent_app()
+    config = Application.get_env(app, mailer, [])
+
+    if config[:adapter] == Swoosh.Adapters.AmazonSES do
+      # Parent mailer uses AWS SES, provide runtime config
+      deliver_with_runtime_config(email, mailer, app)
+    else
+      # Non-AWS mailer, use standard delivery
+      mailer.deliver(email)
     end
   end
 
