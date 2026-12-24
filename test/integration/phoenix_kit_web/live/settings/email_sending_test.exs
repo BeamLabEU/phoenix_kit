@@ -184,6 +184,15 @@ defmodule PhoenixKitWeb.Live.Settings.EmailSendingTest do
       assert Settings.get_setting("default_email_integration_uuid") in [nil, ""]
     end
 
+    test "a connection added after the page opened can be chosen", %{conn: conn} do
+      {:ok, view, _html} = live(conn, @path)
+      uuid = seed_smtp("added in another tab")
+
+      render_change(view, "select_default_integration", %{"integration_uuid" => uuid})
+
+      assert Settings.get_setting("default_email_integration_uuid") == uuid
+    end
+
     test "a stored default that no longer exists is pointed out", %{conn: conn} do
       {:ok, _} =
         Settings.update_setting("default_email_integration_uuid", Ecto.UUID.generate())

@@ -151,7 +151,10 @@ defmodule PhoenixKitWeb.Live.Settings.EmailSending do
   def handle_event("select_default_integration", %{"integration_uuid" => uuid}, socket) do
     # Only "none" or one of the connections this page offers: a posted uuid of
     # any other row (someone's personal connection, a non-email provider) would
-    # otherwise become the route for ALL of the site's mail.
+    # otherwise become the route for ALL of the site's mail. Checked against
+    # the connections as they are now, so one added after mount is accepted.
+    socket = assign_email_integrations(socket)
+
     if uuid == "" or Enum.any?(socket.assigns.email_connections, &(&1.uuid == uuid)) do
       save_default_integration(socket, uuid)
     else
