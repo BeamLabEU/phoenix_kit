@@ -137,9 +137,10 @@ never waits for it and never fails because of it.
   build, or a retry after the clean-up removed it) every URL is sent; switching IndexNow
   on sends the whole published sitemap once. A URL removed from a changed file but still
   listed in an unchanged one is sent as well (harmless: the engine visits it again). At most 10,000 URLs per request (the
-  protocol's limit) and 100,000 per host per generation. Pages whose `lastmod` is the
-  build date (the static pages: `Sources.Static` gives them today's date) are sent again
-  on the first build of each day.
+  protocol's limit) and 100,000 per host per generation. Static pages (other than the
+  homepage, which carries its newest post's date) and router-discovered pages have no
+  content date, so they carry no `lastmod`: they are sent when they appear or
+  disappear, not again on every day or deploy.
 - **Not sent** while the site is noindex (Crawlers), even when its sitemap is exempt.
 - **Answers.** 200/202 succeed; 403 (key not valid: on a cluster another server may
   still hold "off" in its settings cache for up to five minutes), 429, 5xx and network
