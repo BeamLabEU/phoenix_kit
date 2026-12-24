@@ -269,10 +269,27 @@ defmodule PhoenixKit.Integration.ConsoleAgentItemsTest do
     assert retried["items"] == %{"core.users" => %{"tombstone" => true}}
     assert reload(link).settings["off"] == []
 
-    # On again: hourly, but sent at the next check-in.
+    # On again: sent at the next check-in.
     {:ok, _} = Items.set_enabled(reload(link), "core.users", true)
     {:ok, _} = CheckIn.run(reload(link))
     assert %{"kind" => "stat"} = List.last(sent(sent))["items"]["core.users"]
+  end
+
+  test "an hourly item switched off and on between two check-ins is sent at the next one",
+       %{link: link, sent: sent} do
+    {:ok, _} = Items.set_enabled(link, "core.versions", true)
+    {:ok, _} = CheckIn.run(reload(link))
+    assert Map.has_key?(List.last(sent(sent))["items"], "core.versions")
+
+    # Within the hour: not due, so not sent.
+    {:ok, _} = CheckIn.run(reload(link))
+    refute Map.has_key?(List.last(sent(sent))["items"] || %{}, "core.versions")
+
+    # Off and on again with no check-in between (no tombstone delivered): due at once.
+    {:ok, _} = Items.set_enabled(reload(link), "core.versions", false)
+    {:ok, _} = Items.set_enabled(reload(link), "core.versions", true)
+    {:ok, _} = CheckIn.run(reload(link))
+    assert %{"kind" => _} = List.last(sent(sent))["items"]["core.versions"]
   end
 
   describe "limits and priority (open console, 2026-12-22)" do
