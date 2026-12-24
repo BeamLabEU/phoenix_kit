@@ -9,6 +9,19 @@ defmodule PhoenixKit.MailerFailureModesTest.RaisingApiClient do
   def post(_url, _headers, _body, _email), do: raise("boom secret=SUPERSECRET")
 end
 
+defmodule PhoenixKit.MailerFailureModesTest.NilCallingApiClient do
+  @moduledoc false
+  # A client whose own code calls a function on nil: the same exception as a
+  # switched-off Swoosh client, while Swoosh's client is in fact configured.
+  @behaviour Swoosh.ApiClient
+
+  @impl true
+  def post(_url, _headers, _body, _email) do
+    client = Process.get(:no_such_client)
+    client.post("u", [], "", nil)
+  end
+end
+
 defmodule PhoenixKit.MailerFailureModesTest.OkApiClient do
   @moduledoc false
   @behaviour Swoosh.ApiClient
@@ -133,6 +146,16 @@ defmodule PhoenixKit.MailerFailureModesTest do
                  UserNotifier.deliver_reset_password_instructions(user, "https://x.test/reset")
       end)
     end
+  end
+
+  test "a nil.post/4 inside a configured client is not reported as a switched-off client" do
+    put_env(:swoosh, :api_client, PhoenixKit.MailerFailureModesTest.NilCallingApiClient)
+    uuid = brevo_connection()
+
+    capture_log(fn ->
+      assert {:error, {:delivery_exception, UndefinedFunctionError}} =
+               Mailer.deliver_via_integration(message(), uuid)
+    end)
   end
 
   test "an adapter that raises is an error naming only the exception's module" do

@@ -418,9 +418,10 @@ defmodule PhoenixKit.Mailer do
     send.()
   rescue
     error in UndefinedFunctionError ->
-      if error.module in [nil, false] and error.function == :post,
-        do: {:error, :swoosh_api_client_disabled},
-        else: {:error, {:delivery_exception, UndefinedFunctionError}}
+      if error.module in [nil, false] and error.function == :post and
+           not api_client_configured?(),
+         do: {:error, :swoosh_api_client_disabled},
+         else: {:error, {:delivery_exception, UndefinedFunctionError}}
 
     error ->
       {:error, {:delivery_exception, error.__struct__}}
