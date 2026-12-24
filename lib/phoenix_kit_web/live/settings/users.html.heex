@@ -188,7 +188,8 @@
                           "When enabled, registration IP addresses and approximate location data (country, region, city) will be collected for analytics."
                         )}
                         {gettext(
-                          "Uses free APIs over HTTPS: ipapi.co (1000 requests/day), then ipwho.is. Defaults to OFF for privacy."
+                          "Services asked, in this order, until one answers: %{services}. Defaults to OFF for privacy.",
+                          services: @geolocation_services
                         )}
                       </div>
                     </div>

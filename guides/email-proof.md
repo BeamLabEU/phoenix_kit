@@ -184,9 +184,17 @@ what the answer unlocks.
   account's current address.** A sign-in through a stored link with another
   address, one let in by turning `oauth_require_verified_email` off, and
   Facebook (its `verified` describes the account, not the address) record
-  nothing.
+  nothing. When one of the last two links a provider account the person's account
+  did not have, an `exclusive` proof loses its mark: somebody else may hold that
+  provider account. A mailed reset does not bring the mark back while the link is
+  there; `reset_credentials: true` does.
 - **Never a proof:** an administrator confirming an account or setting its
   email, `Roles.grant_owner/1`, profile edits, imports, fixtures.
+- **A password set by somebody else takes the mark off an `exclusive` proof**: an
+  administrator's, or one set with no actor from a console or a mix task, since
+  whoever set it knows it. The proof itself stays. A mailed password reset brings
+  the mark back, when it leaves no other way in (see the table above). The
+  person's own password change leaves the mark.
 - The confirmation link never replaces a proof that is already trusted.
 - **A proof is dropped** when the account's address changes (the change link then
   writes one for the new address) and when the account is unconfirmed. Changing

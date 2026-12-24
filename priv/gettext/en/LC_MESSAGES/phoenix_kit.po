@@ -21,32 +21,32 @@ msgstr ""
 msgid "This user already belongs to an organization"
 msgstr ""
 
-#: lib/phoenix_kit/users/auth.ex:1676
+#: lib/phoenix_kit/users/auth.ex:1701
 #, elixir-autogen, elixir-format
 msgid "cannot change to person while organization has members"
 msgstr ""
 
-#: lib/phoenix_kit/users/auth.ex:1657
+#: lib/phoenix_kit/users/auth.ex:1682
 #, elixir-autogen, elixir-format
 msgid "cannot reference self"
 msgstr ""
 
-#: lib/phoenix_kit/users/auth.ex:1665
+#: lib/phoenix_kit/users/auth.ex:1690
 #, elixir-autogen, elixir-format
 msgid "only person accounts can join an organization"
 msgstr ""
 
-#: lib/phoenix_kit/users/auth.ex:1652
+#: lib/phoenix_kit/users/auth.ex:1677
 #, elixir-autogen, elixir-format
 msgid "organization not found"
 msgstr ""
 
-#: lib/phoenix_kit/users/auth.ex:1651
+#: lib/phoenix_kit/users/auth.ex:1676
 #, elixir-autogen, elixir-format
 msgid "target user is not an organization"
 msgstr ""
 
-#: lib/phoenix_kit/users/auth.ex:1682
+#: lib/phoenix_kit/users/auth.ex:1707
 #, elixir-autogen, elixir-format
 msgid "cannot change to person while organization has relationships with other organizations"
 msgstr ""

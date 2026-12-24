@@ -11,7 +11,9 @@
   confirmation link (`"email_link"`, accepted only when listed in `methods:`). It is dropped when
   the address changes or the account is unconfirmed. Existing accounts have none and there is no
   backfill; a password account confirmed by the emailed link or by an administrator stays
-  unproven until a password reset, or `reset_credentials: true`. New column
+  unproven until a password reset, or `reset_credentials: true`. An account stops being proven
+  when somebody else sets its password, or when a provider account is linked to it without the
+  provider vouching for the address (Facebook), until such a reset. New column
   `phoenix_kit_users.email_proof` (migration V242). Every new proof is broadcast as
   `{:email_proven, user, %{method, at}}` on the admin users topic and on the account's own; a
   host or module LiveView subscribed to the users topic needs a catch-all `handle_info/2`.
@@ -48,6 +50,11 @@
   Set `config :phoenix_kit, :offline, build_id: ...` to a public string shared
   by nodes serving the same build. A tab from a different build must reload,
   even when script names stay the same. See [Deployments](guides/offline-media.md#deployments).
+- **InternetData as a geolocation provider.** Name `:internetdata` in
+  `config :phoenix_kit, :geolocation_providers` to look addresses up at internetdata.io over
+  HTTPS. The country needs no key; `config :phoenix_kit, :internetdata_api_key` adds the
+  region and city where the key's plan has them. The default providers stay the same.
+  Settings -> Users now names the services the site has configured instead of the defaults.
 
 ### Changed
 

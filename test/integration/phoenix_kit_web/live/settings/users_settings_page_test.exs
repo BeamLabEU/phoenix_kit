@@ -16,6 +16,27 @@ defmodule PhoenixKitWeb.Live.Settings.UsersSettingsPageTest do
     assert html =~ ~s(name="settings[after_registration_path]")
   end
 
+  test "the geolocation notice names the services the site has configured", %{conn: conn} do
+    previous = Application.fetch_env(:phoenix_kit, :geolocation_providers)
+    Application.put_env(:phoenix_kit, :geolocation_providers, [:internetdata, :ip_api])
+
+    on_exit(fn ->
+      case previous do
+        {:ok, value} -> Application.put_env(:phoenix_kit, :geolocation_providers, value)
+        :error -> Application.delete_env(:phoenix_kit, :geolocation_providers)
+      end
+    end)
+
+    PhoenixKit.Settings.update_setting("track_registration_geolocation", "true")
+    {admin, _token} = create_admin_user()
+
+    {:ok, _lv, html} =
+      conn |> log_in_user(admin) |> live(Routes.path("/admin/settings/users"))
+
+    assert html =~ "internetdata.io, http://ip-api.com"
+    refute html =~ "ipapi.co"
+  end
+
   test "saving the auth settings round-trips through the form", %{conn: conn} do
     {admin, _token} = create_admin_user()
     conn = log_in_user(conn, admin)

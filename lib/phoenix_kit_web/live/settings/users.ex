@@ -18,6 +18,7 @@ defmodule PhoenixKitWeb.Live.Settings.Users do
   alias PhoenixKit.Users.CustomFields.Events, as: CustomFieldsEvents
   alias PhoenixKit.Users.Role
   alias PhoenixKit.Users.Roles
+  alias PhoenixKit.Utils.Geolocation
   alias PhoenixKit.Utils.Routes
   alias PhoenixKit.Utils.TimeZone
   alias PhoenixKitWeb.Actor
@@ -66,6 +67,7 @@ defmodule PhoenixKitWeb.Live.Settings.Users do
         :default_role_options,
         default_role_options(scope, setting_options, merged_settings)
       )
+      |> assign(:geolocation_services, Enum.join(Geolocation.provider_names(), ", "))
       |> assign(:registration_account_type_options, registration_account_type_options())
       |> assign(:role_switcher_custom_roles, role_switcher_custom_roles())
       |> assign(:role_switcher_location_options, role_switcher_options(:location))

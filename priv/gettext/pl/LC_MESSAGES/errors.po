@@ -110,110 +110,110 @@ msgstr "musi być większe lub równe %{number}"
 msgid "must be equal to %{number}"
 msgstr "musi być równe %{number}"
 
-#: lib/phoenix_kit/users/auth/user.ex:483
-#: lib/phoenix_kit/users/auth/user.ex:674
+#: lib/phoenix_kit/users/auth/user.ex:496
+#: lib/phoenix_kit/users/auth/user.ex:691
 #, elixir-autogen, elixir-format
 msgid "cannot be changed for a managed organization"
 msgstr "nie można zmienić dla zarządzanej organizacji"
 
-#: lib/phoenix_kit/users/auth/user.ex:766
+#: lib/phoenix_kit/users/auth/user.ex:783
 #, elixir-autogen, elixir-format
 msgid "cannot reference self"
 msgstr "nie może odwoływać się do samego siebie"
 
-#: lib/phoenix_kit/users/auth/user.ex:451
+#: lib/phoenix_kit/users/auth/user.ex:457
 #, elixir-autogen, elixir-format
 msgid "did not change"
 msgstr "nie zmieniło się"
 
-#: lib/phoenix_kit/users/auth/user.ex:471
+#: lib/phoenix_kit/users/auth/user.ex:477
 #, elixir-autogen, elixir-format
 msgid "does not match password"
 msgstr "nie zgadza się z hasłem"
 
-#: lib/phoenix_kit/users/auth/user.ex:571
+#: lib/phoenix_kit/users/auth/user.ex:587
 #, elixir-autogen, elixir-format
 msgid "is not valid"
 msgstr "jest nieprawidłowe"
 
-#: lib/phoenix_kit/users/auth/user.ex:1358
+#: lib/phoenix_kit/users/auth/user.ex:1375
 #, elixir-autogen, elixir-format
 msgid "must be a timezone identifier"
 msgstr "musi być identyfikatorem strefy czasowej"
 
-#: lib/phoenix_kit/users/auth/user.ex:1376
+#: lib/phoenix_kit/users/auth/user.ex:1393
 #, elixir-autogen, elixir-format
 msgid "must be a timezone identifier like Europe/Warsaw"
 msgstr "musi być identyfikatorem strefy czasowej, np. Europe/Warsaw"
 
-#: lib/phoenix_kit/users/auth/user.ex:1310
+#: lib/phoenix_kit/users/auth/user.ex:1327
 #, elixir-autogen, elixir-format
 msgid "must be a valid country code"
 msgstr "musi być prawidłowym kodem kraju"
 
-#: lib/phoenix_kit/users/auth/user.ex:303
+#: lib/phoenix_kit/users/auth/user.ex:308
 #, elixir-autogen, elixir-format
 msgid "must be a valid email address"
 msgstr "musi być prawidłowym adresem e-mail"
 
-#: lib/phoenix_kit/users/auth/user.ex:703
-#: lib/phoenix_kit/users/auth/user.ex:1400
+#: lib/phoenix_kit/users/auth/user.ex:720
+#: lib/phoenix_kit/users/auth/user.ex:1417
 #, elixir-autogen, elixir-format
 msgid "must be a valid map"
 msgstr "musi być prawidłową mapą"
 
-#: lib/phoenix_kit/users/auth/user.ex:584
+#: lib/phoenix_kit/users/auth/user.ex:600
 #, elixir-autogen, elixir-format
 msgid "must be different from current password"
 msgstr "musi być inne niż obecne hasło"
 
-#: lib/phoenix_kit/users/auth/user.ex:392
+#: lib/phoenix_kit/users/auth/user.ex:397
 #, elixir-autogen, elixir-format
 msgid "must contain at least one digit"
 msgstr "musi zawierać co najmniej jedną cyfrę"
 
-#: lib/phoenix_kit/users/auth/user.ex:383
+#: lib/phoenix_kit/users/auth/user.ex:388
 #, elixir-autogen, elixir-format
 msgid "must contain at least one lowercase character"
 msgstr "musi zawierać co najmniej jedną małą literę"
 
-#: lib/phoenix_kit/users/auth/user.ex:374
+#: lib/phoenix_kit/users/auth/user.ex:379
 #, elixir-autogen, elixir-format
 msgid "must contain at least one uppercase character"
 msgstr "musi zawierać co najmniej jedną wielką literę"
 
-#: lib/phoenix_kit/users/auth/user.ex:257
-#: lib/phoenix_kit/users/auth/user.ex:317
+#: lib/phoenix_kit/users/auth/user.ex:262
+#: lib/phoenix_kit/users/auth/user.ex:322
 #, elixir-autogen, elixir-format
 msgid "must have the @ sign and no spaces"
 msgstr "musi zawierać znak @ i nie może zawierać spacji"
 
-#: lib/phoenix_kit/users/auth/user.ex:1015
+#: lib/phoenix_kit/users/auth/user.ex:1032
 #, elixir-autogen, elixir-format
 msgid "must start with a letter and contain only letters, numbers, and underscores"
 msgstr "musi zaczynać się od litery i zawierać tylko litery, cyfry i podkreślenia"
 
-#: lib/phoenix_kit/users/auth.ex:540
+#: lib/phoenix_kit/users/auth.ex:543
 #, elixir-autogen, elixir-format
 msgid "This email domain cannot receive mail. Please check the address."
 msgstr "Ta domena e-mail nie może odbierać poczty. Sprawdź adres."
 
-#: lib/phoenix_kit/users/auth.ex:551
+#: lib/phoenix_kit/users/auth.ex:554
 #, elixir-autogen, elixir-format
 msgid "Too many registration attempts. Please try again later."
 msgstr "Zbyt wiele prób rejestracji. Spróbuj ponownie później."
 
-#: lib/phoenix_kit/users/auth.ex:2481
+#: lib/phoenix_kit/users/auth.ex:3051
 #, elixir-autogen, elixir-format
 msgid "The API keys and connections of this account could not be ended, so the password was not changed. Please try again."
 msgstr "Nie udało się zakończyć kluczy API i połączeń tego konta, więc hasło nie zostało zmienione. Spróbuj ponownie."
 
-#: lib/phoenix_kit/users/auth.ex:719
+#: lib/phoenix_kit/users/auth.ex:722
 #, elixir-autogen, elixir-format
 msgid "Registration could not be completed. Please try again."
 msgstr "Nie udało się ukończyć rejestracji. Spróbuj ponownie."
 
-#: lib/phoenix_kit/users/auth.ex:559
+#: lib/phoenix_kit/users/auth.ex:562
 #, elixir-autogen, elixir-format
 msgid "This site has no owner yet, so sign-up is closed. Its operator creates the owner with the setup link printed in the server log, or with mix phoenix_kit.create_owner."
 msgstr "Ta strona nie ma jeszcze właściciela, więc rejestracja jest zamknięta. Jej operator tworzy właściciela za pomocą linku konfiguracyjnego wypisanego w dzienniku serwera albo poleceniem mix phoenix_kit.create_owner."

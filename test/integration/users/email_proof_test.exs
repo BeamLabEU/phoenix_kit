@@ -422,6 +422,58 @@ defmodule PhoenixKit.Integration.Users.EmailProofTest do
       assert proof(user) == nil
     end
 
+    test "a new Facebook link takes the exclusive mark: whoever made it can sign in now" do
+      user = proven_user()
+      assert Auth.email_proven?(reload(user))
+      auth = auth_struct(user.email, provider: :facebook)
+
+      assert {:ok, signed_in} = OAuth.handle_oauth_callback(auth)
+      assert signed_in.uuid == user.uuid
+      refute Auth.email_proven?(signed_in)
+      assert %{method: "external_proof", exclusive: false} = proof(user)
+
+      # Nor does a later proof of the address bring it back.
+      assert {:ok, later} = Auth.confirm_user_from_external_proof(reload(user))
+      refute Auth.email_proven?(later)
+    end
+
+    test "a sign-in through a link that is already there leaves the mark" do
+      user = proven_user()
+      auth = auth_struct(user.email, provider: :facebook)
+
+      assert {:ok, _} =
+               OAuth.link_oauth_provider(user, %{
+                 provider: "facebook",
+                 provider_uid: auth.uid,
+                 email: user.email
+               })
+
+      assert {:ok, signed_in} = OAuth.handle_oauth_callback(auth)
+      assert Auth.email_proven?(signed_in)
+      assert Auth.email_proven?(reload(user))
+    end
+
+    test "a new link the provider vouches for leaves the mark" do
+      user = proven_user()
+
+      assert {:ok, signed_in} = OAuth.handle_oauth_callback(auth_struct(user.email))
+      assert Auth.email_proven?(signed_in)
+      assert %{method: "oauth", exclusive: true} = proof(user)
+    end
+
+    test "a Facebook link that confirms an account takes the mark of its mailed reset" do
+      user = create_user()
+      attrs = %{password: "AnotherPassword123!"}
+      {:ok, _} = Auth.reset_user_password(user, attrs, proves_address: true)
+      assert %{exclusive: true} = proof(user)
+
+      auth = auth_struct(user.email, provider: :facebook)
+      assert {:ok, signed_in} = OAuth.handle_oauth_callback(auth)
+      assert signed_in.confirmed_at
+      refute Auth.email_proven?(signed_in)
+      refute Auth.email_proven?(reload(user))
+    end
+
     test "records oauth for a GitHub address marked verified" do
       email = unique_email()
 
@@ -469,6 +521,45 @@ defmodule PhoenixKit.Integration.Users.EmailProofTest do
         })
 
       assert proof(user) == nil
+    end
+
+    test "a password somebody else sets takes the exclusive mark, until a mailed reset" do
+      attrs = %{password: "AnotherPassword456!"}
+      admin = confirmed_user()
+      {:ok, admin} = Roles.grant_owner(admin)
+
+      # With an administrator, and with no actor (a console, a mix task).
+      for context <- [%{admin_user: admin}, %{}] do
+        user = proven_user()
+
+        assert {:ok, updated} = Auth.admin_update_user_password(user, attrs, context)
+        refute Auth.email_proven?(updated)
+        refute Auth.email_proven?(reload(user))
+        assert %{method: "external_proof", exclusive: false} = proof(user)
+
+        reset = %{password: "ResetPassword789!"}
+        assert {:ok, _} = Auth.reset_user_password(reload(user), reset, proves_address: true)
+        assert Auth.email_proven?(reload(user))
+      end
+    end
+
+    test "a refused password leaves the exclusive mark" do
+      user = proven_user()
+
+      assert {:error, _} = Auth.admin_update_user_password(user, %{password: "short"})
+      assert Auth.email_proven?(reload(user))
+    end
+
+    test "the holder's own password change leaves the exclusive mark" do
+      user = create_user()
+      reset = %{password: "ResetPassword789!"}
+      {:ok, _} = Auth.reset_user_password(user, reset, proves_address: true)
+      {:ok, user} = Auth.admin_confirm_user(reload(user))
+      attrs = %{password: "AnotherPassword456!"}
+
+      assert {:ok, updated} = Auth.update_user_password(user, reset.password, attrs)
+      assert Auth.email_proven?(updated)
+      assert Auth.email_proven?(reload(user))
     end
 
     test "no public changeset writes the proof" do

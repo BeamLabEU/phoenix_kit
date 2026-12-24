@@ -21,32 +21,32 @@ msgstr "Sellele e-posti aadressile on juba ootel kutse"
 msgid "This user already belongs to an organization"
 msgstr "See kasutaja kuulub juba organisatsiooni"
 
-#: lib/phoenix_kit/users/auth.ex:1676
+#: lib/phoenix_kit/users/auth.ex:1701
 #, elixir-autogen, elixir-format
 msgid "cannot change to person while organization has members"
 msgstr "ei saa muuta isikuks, kuni organisatsioonil on liikmeid"
 
-#: lib/phoenix_kit/users/auth.ex:1657
+#: lib/phoenix_kit/users/auth.ex:1682
 #, elixir-autogen, elixir-format
 msgid "cannot reference self"
 msgstr "ei saa viidata iseendale"
 
-#: lib/phoenix_kit/users/auth.ex:1665
+#: lib/phoenix_kit/users/auth.ex:1690
 #, elixir-autogen, elixir-format
 msgid "only person accounts can join an organization"
 msgstr "organisatsiooniga saavad liituda ainult isikukontod"
 
-#: lib/phoenix_kit/users/auth.ex:1652
+#: lib/phoenix_kit/users/auth.ex:1677
 #, elixir-autogen, elixir-format
 msgid "organization not found"
 msgstr "organisatsiooni ei leitud"
 
-#: lib/phoenix_kit/users/auth.ex:1651
+#: lib/phoenix_kit/users/auth.ex:1676
 #, elixir-autogen, elixir-format
 msgid "target user is not an organization"
 msgstr "sihtkasutaja ei ole organisatsioon"
 
-#: lib/phoenix_kit/users/auth.ex:1682
+#: lib/phoenix_kit/users/auth.ex:1707
 #, elixir-autogen, elixir-format
 msgid "cannot change to person while organization has relationships with other organizations"
 msgstr "ei saa muuta isikuks, kuni organisatsioonil on suhteid teiste organisatsioonidega"

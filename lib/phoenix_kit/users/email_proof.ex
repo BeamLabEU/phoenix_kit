@@ -50,6 +50,12 @@ defmodule PhoenixKit.Users.EmailProof do
   when that one is exclusive: a later sign-in from an exclusive proof of the same
   address, an email change from an exclusive proof of the address being left.
 
+  An OAuth sign-in that links a new provider account to an existing one without the
+  provider vouching for the address (Facebook, or `oauth_require_verified_email` off)
+  takes the mark off: whoever holds that provider account can sign in from then on.
+  So does a password set by somebody else (`Auth.admin_update_user_password/3`): they
+  know it.
+
   `email_proven?/2` requires it unless told `exclusive: false`.
   `Auth.reset_credentials_blockers/1` says ahead of a `reset_credentials: true`
   what would keep it from being set.
@@ -188,6 +194,27 @@ defmodule PhoenixKit.Users.EmailProof do
     error -> record_failed(user, error.__struct__)
   catch
     :exit, _reason -> record_failed(user, :exit)
+  end
+
+  @doc false
+  # Takes the exclusive mark off the stored proof, for a way in that somebody other than the
+  # holder may have just been given. The proof itself stands. Unlike `record/2` it raises on
+  # a database error: call it in the transaction that adds the way in, so that neither
+  # happens without the other. Returns `user` with the proof as the row now has it.
+  def withdraw_exclusive(%User{} = user) do
+    %User{} =
+      row = Repo.one(from(u in User, where: u.uuid == ^user.uuid, lock: "FOR NO KEY UPDATE"))
+
+    case row.email_proof do
+      %{"exclusive" => true} = proof ->
+        proof = %{proof | "exclusive" => false}
+
+        Repo.update_all(from(u in User, where: u.uuid == ^row.uuid), set: [email_proof: proof])
+        %{user | email_proof: proof}
+
+      proof ->
+        %{user | email_proof: proof}
+    end
   end
 
   defp write(user, method) do
