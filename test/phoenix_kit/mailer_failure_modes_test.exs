@@ -1,0 +1,243 @@
+defmodule PhoenixKit.MailerFailureModesTest.RaisingApiClient do
+  @moduledoc false
+  # An HTTP client whose post raises with a "secret" in its message, the way
+  # an adapter's own config check does (its ArgumentError carries the whole
+  # config, keys included).
+  @behaviour Swoosh.ApiClient
+
+  @impl true
+  def post(_url, _headers, _body, _email), do: raise("boom secret=SUPERSECRET")
+end
+
+defmodule PhoenixKit.MailerFailureModesTest.OkApiClient do
+  @moduledoc false
+  @behaviour Swoosh.ApiClient
+
+  @impl true
+  def post(_url, _headers, _body, _email) do
+    send(self(), :api_client_posted)
+    {:ok, 201, [], JSON.encode!(%{"messageId" => "test-message-id"})}
+  end
+end
+
+defmodule PhoenixKit.MailerFailureModesTest.RaisingAfterSendProvider do
+  @moduledoc false
+  # Tracking that raises once the relay has answered.
+  @behaviour PhoenixKit.Email.Provider
+
+  @impl true
+  def intercept_before_send(email, _opts), do: email
+  @impl true
+  def handle_after_send(_email, _result), do: raise("tracking blew up")
+  @impl true
+  def get_aws_region, do: ""
+  @impl true
+  def get_aws_access_key, do: ""
+  @impl true
+  def get_aws_secret_key, do: ""
+  @impl true
+  def aws_configured?, do: false
+  @impl true
+  def send_test_tracking_email(_recipient_email, _user_uuid), do: {:error, :not_supported}
+  @impl true
+  def adapter_to_provider_name(_adapter, default), do: default
+end
+
+defmodule PhoenixKit.MailerFailureModesTest do
+  @moduledoc """
+  The ways a send used to raise into its caller, or go out with a sender the
+  settings page said it would not use: phx.new's `config :swoosh, :api_client,
+  false`, an adapter that raises, tracking that raises after the relay
+  answered, a template that cannot be rendered, a blank Sender Identity field,
+  a default integration that is not one of the site's.
+  """
+  # Swaps global app env (`:swoosh, :api_client`, the email provider, the
+  # built-in mailer's config, template paths).
+  use PhoenixKit.DataCase, async: false
+
+  import ExUnit.CaptureLog
+  import Swoosh.Email
+
+  alias PhoenixKit.Integrations
+  alias PhoenixKit.Mailer
+  alias PhoenixKit.MailerFailureModesTest.OkApiClient
+  alias PhoenixKit.MailerFailureModesTest.RaisingAfterSendProvider
+  alias PhoenixKit.MailerFailureModesTest.RaisingApiClient
+  alias PhoenixKit.Settings
+  alias PhoenixKit.Users.Auth.User
+  alias PhoenixKit.Users.Auth.UserNotifier
+
+  defp put_env(app, key, value) do
+    previous = Application.fetch_env(app, key)
+
+    on_exit(fn ->
+      case previous do
+        {:ok, v} -> Application.put_env(app, key, v)
+        :error -> Application.delete_env(app, key)
+      end
+    end)
+
+    Application.put_env(app, key, value)
+  end
+
+  defp brevo_connection(opts \\ []) do
+    {:ok, %{uuid: uuid}} =
+      Integrations.add_connection(
+        "brevo_api",
+        "brevo #{System.unique_integer([:positive])}",
+        nil,
+        opts
+      )
+
+    {:ok, _} = Integrations.save_setup(uuid, %{"api_key" => "xkeysib-test"}, nil, opts)
+    uuid
+  end
+
+  defp message do
+    new()
+    |> to("to@example.com")
+    |> Swoosh.Email.from("from@example.com")
+    |> subject("Hello")
+    |> text_body("Hi")
+  end
+
+  describe "the Swoosh API client switched off (phx.new's dev.exs)" do
+    test "an integration send answers an error naming the cause instead of raising" do
+      put_env(:swoosh, :api_client, false)
+      uuid = brevo_connection()
+
+      capture_log(fn ->
+        assert {:error, :swoosh_api_client_disabled} =
+                 Mailer.deliver_via_integration(message(), uuid)
+      end)
+    end
+
+    test "nil reads the same as false" do
+      put_env(:swoosh, :api_client, nil)
+      uuid = brevo_connection()
+
+      capture_log(fn ->
+        assert {:error, :swoosh_api_client_disabled} =
+                 Mailer.deliver_via_integration(message(), uuid)
+      end)
+    end
+
+    test "an auth email through the default integration fails as an error, not a raise" do
+      put_env(:swoosh, :api_client, false)
+      {:ok, _} = Settings.update_setting("default_email_integration_uuid", brevo_connection())
+
+      user = %User{uuid: UUIDv7.generate(), email: "someone@example.com"}
+
+      capture_log(fn ->
+        assert {:error, :swoosh_api_client_disabled} =
+                 UserNotifier.deliver_reset_password_instructions(user, "https://x.test/reset")
+      end)
+    end
+  end
+
+  test "an adapter that raises is an error naming only the exception's module" do
+    put_env(:swoosh, :api_client, RaisingApiClient)
+    uuid = brevo_connection()
+
+    log =
+      capture_log(fn ->
+        assert {:error, {:delivery_exception, RuntimeError}} =
+                 Mailer.deliver_via_integration(message(), uuid)
+      end)
+
+    refute log =~ "SUPERSECRET"
+  end
+
+  test "tracking that raises after the relay answered keeps the relay's answer" do
+    put_env(:swoosh, :api_client, OkApiClient)
+    put_env(:phoenix_kit, :email_provider, RaisingAfterSendProvider)
+    uuid = brevo_connection()
+
+    capture_log(fn ->
+      assert {:ok, %{id: "test-message-id"}} = Mailer.deliver_via_integration(message(), uuid)
+    end)
+  end
+
+  test "the static Amazon SES mailer with a blank region is refused before the adapter" do
+    put_env(:phoenix_kit, PhoenixKit.Mailer,
+      adapter: Swoosh.Adapters.AmazonSES,
+      region: "",
+      access_key: "AKIAEXAMPLE",
+      secret: "SUPERSECRET"
+    )
+
+    log =
+      capture_log(fn ->
+        assert {:error, {:incomplete_credentials, ["region"]}} = Mailer.deliver_email(message())
+      end)
+
+    refute log =~ "SUPERSECRET"
+  end
+
+  test "a template that cannot be rendered is an error, not a raise" do
+    # A template path that is not a path makes the override lookup raise, the
+    # way a Markdown library without its parser did (mdex 0.16).
+    put_env(:phoenix_kit, :template_paths, [:not_a_path])
+    user = %User{uuid: UUIDv7.generate(), email: "someone@example.com"}
+
+    capture_log(fn ->
+      assert {:error, {:render_failed, _}} =
+               UserNotifier.deliver_reset_password_instructions(user, "https://x.test/reset")
+
+      assert {:error, {:render_failed, _}} =
+               Mailer.send_magic_link_email(user, "https://x.test/magic")
+    end)
+  end
+
+  describe "a blank Sender Identity field" do
+    test "falls back to the built-in default instead of an empty sender" do
+      {:ok, _} = Settings.update_setting("from_email", "")
+      {:ok, _} = Settings.update_setting("from_name", "  ")
+
+      assert Mailer.get_from_email() == "noreply@localhost"
+      assert Mailer.get_from_name() == "PhoenixKit"
+    end
+
+    test "falls back to the application config before the default" do
+      put_env(:phoenix_kit, :from_email, "config@example.com")
+      put_env(:phoenix_kit, :from_name, "Config Name")
+      {:ok, _} = Settings.update_setting("from_email", "")
+      {:ok, _} = Settings.update_setting("from_name", "")
+
+      assert Mailer.get_from_email() == "config@example.com"
+      assert Mailer.get_from_name() == "Config Name"
+    end
+
+    test "the auth emails use the same sender" do
+      {:ok, _} = Settings.update_setting("from_email", "")
+      user = %User{uuid: UUIDv7.generate(), email: "someone@example.com"}
+
+      assert {:ok, email} =
+               UserNotifier.deliver_reset_password_instructions(user, "https://x.test/reset")
+
+      assert email.from == {"PhoenixKit", "noreply@localhost"}
+    end
+  end
+
+  test "a personal connection stored as the default is not used for the site's mail" do
+    user = PhoenixKit.Test.Fixtures.user_fixture()
+    personal = brevo_connection(owner: {:user, user.uuid})
+    {:ok, _} = Settings.update_setting("default_email_integration_uuid", personal)
+    put_env(:swoosh, :api_client, OkApiClient)
+
+    # Through the built-in (Test adapter) mailer, not the personal Brevo key.
+    assert {:ok, _} = Mailer.deliver_email(message())
+    assert_received {:email, _}
+    refute_received :api_client_posted
+  end
+
+  test "the magic-link registration mail states the configured expiry" do
+    put_env(:phoenix_kit, :magic_link_for_registration_expiry_minutes, 45)
+
+    assert {:ok, email} =
+             UserNotifier.deliver_magic_link_registration("new@example.com", "https://x.test/r")
+
+    assert email.text_body =~ "45 minutes"
+    refute email.text_body =~ "30 minutes"
+  end
+end

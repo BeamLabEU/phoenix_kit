@@ -91,7 +91,8 @@ defmodule PhoenixKit.Email.CoreTemplates do
         variables: fn ->
           %{
             "user_email" => @sample_email,
-            "registration_url" => sample_url("/users/register/magic-link")
+            "registration_url" => sample_url("/users/register/magic-link"),
+            "expiry_minutes" => "30"
           }
         end
       },
@@ -400,7 +401,7 @@ defmodule PhoenixKit.Email.CoreTemplates do
 
         If the button doesn't work, open this link: [{{registration_url}}]({{registration_url}})
 
-        This link will expire in 30 minutes for your security.
+        This link will expire in {{expiry_minutes}} minutes for your security.
 
         If you didn't request this registration, please ignore this email.
         """)
