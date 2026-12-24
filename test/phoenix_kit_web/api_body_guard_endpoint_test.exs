@@ -3,7 +3,8 @@ defmodule PhoenixKitWeb.APIBodyGuardEndpointTest do
   `PhoenixKit.API.BodyGuard` in the test endpoint, ahead of `Plug.Parsers`:
   without it a malformed JSON body on an API path raises
   `Plug.Parsers.ParseError` (a Phoenix error page, not problem+json) and a
-  large body is read up to the parser's 8 MB. While the API is switched off
+  large body is read up to the host parser's limit (8 MB before plug 1.21,
+  1 MB from it). While the API is switched off
   (the default) the guard stays out of the way and the API answers the bare
   `404`, whatever the body.
   """
@@ -182,11 +183,19 @@ defmodule PhoenixKitWeb.APIBodyGuardEndpointTest do
   end
 
   test "a non-API path with a large body is not touched by the guard", %{conn: conn} do
-    # Under the parser's own 8 MB limit, so it reaches the router and 404s or
-    # redirects; the point is that it is not a 413 from the guard.
+    # Over the guard's 2 MB. What happens next is the host parser's business:
+    # under plug < 1.21 (8 MB JSON limit) it reaches the router, under plug
+    # >= 1.21 (1 MB) `Plug.Parsers` raises its own 413 exception. Either way
+    # the guard never answered with its problem+json.
     body = ~s({"a":"#{String.duplicate("x", @max + 1_000)}"})
-    conn = post_json(conn, Routes.path("/not-an-api-path"), body)
-    refute conn.status == 413
+
+    try do
+      conn = post_json(conn, Routes.path("/not-an-api-path"), body)
+      refute conn.status == 413
+      refute match?(["application/problem+json" <> _], get_resp_header(conn, "content-type"))
+    rescue
+      Plug.Parsers.RequestTooLargeError -> :parsed_by_the_host_parser
+    end
   end
 
   describe "the API switch is off" do
