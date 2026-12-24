@@ -55,6 +55,11 @@
   HTTPS. The country needs no key; `config :phoenix_kit, :internetdata_api_key` adds the
   region and city where the key's plan has them. The default providers stay the same.
   Settings -> Users now names the services the site has configured instead of the defaults.
+- **IP2Location.io as a geolocation provider.** Name `:ip2location` in
+  `config :phoenix_kit, :geolocation_providers` to look addresses up at api.ip2location.io over
+  HTTPS. It answers the country, region and city without a key;
+  `config :phoenix_kit, :ip2location_api_key` sends a key as a Bearer token. The default
+  providers stay the same.
 
 ### Changed
 

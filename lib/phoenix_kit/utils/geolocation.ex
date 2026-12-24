@@ -32,6 +32,13 @@ defmodule PhoenixKit.Utils.Geolocation do
       config :phoenix_kit, :geolocation_providers, [:internetdata, :ipwho_is]
       config :phoenix_kit, :internetdata_api_key, System.get_env("INTERNETDATA_API_KEY")
 
+  `:ip2location` ([IP2Location.io](https://www.ip2location.io), over HTTPS) is
+  also used only when a site names it. It answers the country, region and city
+  without a key; with a key it gets the higher request limit of the key's plan:
+
+      config :phoenix_kit, :geolocation_providers, [:ip2location, :ipwho_is]
+      config :phoenix_kit, :ip2location_api_key, System.get_env("IP2LOCATION_API_KEY")
+
   ## Usage
 
       # Extract IP from socket
@@ -113,7 +120,7 @@ defmodule PhoenixKit.Utils.Geolocation do
 
   @default_providers [:ipapi_co, :ipwho_is]
 
-  @known_providers [:ipapi_co, :ipwho_is, :ip_api, :internetdata]
+  @known_providers [:ipapi_co, :ipwho_is, :ip_api, :internetdata, :ip2location]
 
   @doc false
   # A list with no known provider in it (a typo, or names given as strings)
@@ -148,6 +155,7 @@ defmodule PhoenixKit.Utils.Geolocation do
   defp provider_name(:ipwho_is), do: "ipwho.is"
   defp provider_name(:ip_api), do: "http://ip-api.com"
   defp provider_name(:internetdata), do: "internetdata.io"
+  defp provider_name(:ip2location), do: "ip2location.io"
 
   defp perform_lookup(ip_address) do
     Enum.reduce_while(
@@ -176,6 +184,7 @@ defmodule PhoenixKit.Utils.Geolocation do
   defp lookup_with(:ipwho_is, ip), do: lookup_with_ipwho_is(ip)
   defp lookup_with(:ip_api, ip), do: lookup_with_ip_api(ip)
   defp lookup_with(:internetdata, ip), do: lookup_with_internetdata(ip)
+  defp lookup_with(:ip2location, ip), do: lookup_with_ip2location(ip)
 
   defp lookup_with_ip_api(ip_address) do
     url =
@@ -274,6 +283,36 @@ defmodule PhoenixKit.Utils.Geolocation do
 
   defp internetdata_auth do
     case Application.get_env(:phoenix_kit, :internetdata_api_key) do
+      key when is_binary(key) and key != "" -> [auth: {:bearer, key}]
+      _ -> []
+    end
+  end
+
+  # A reserved or private address answers 200 with a null country_code, which
+  # is an error here so that the next provider is tried.
+  defp lookup_with_ip2location(ip_address) do
+    url = "https://api.ip2location.io/?" <> URI.encode_query(%{"ip" => ip_address})
+
+    case make_http_request(url, ip2location_auth()) do
+      {:ok, %{"country_code" => <<_, _>> = country_code} = data} ->
+        {:ok,
+         %{
+           "country" => data["country_name"],
+           "country_code" => country_code,
+           "region" => data["region_name"],
+           "city" => data["city_name"]
+         }}
+
+      {:ok, _} ->
+        {:error, "ip2location.io has no country for the address"}
+
+      {:error, reason} ->
+        {:error, "HTTP request failed: #{reason}"}
+    end
+  end
+
+  defp ip2location_auth do
+    case Application.get_env(:phoenix_kit, :ip2location_api_key) do
       key when is_binary(key) and key != "" -> [auth: {:bearer, key}]
       _ -> []
     end
