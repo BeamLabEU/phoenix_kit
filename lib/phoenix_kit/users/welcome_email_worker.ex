@@ -99,8 +99,16 @@ defmodule PhoenixKit.Users.WelcomeEmailWorker do
 
   defp send_built(user, email, retry?) do
     case UserNotifier.deliver_built(email) do
-      {:ok, _email} -> :ok
-      {:error, reason} -> not_sent(user, inspect(reason), retry?)
+      {:ok, _email} ->
+        :ok
+
+      # The mailer turns a raise or exit inside the adapter into this tuple
+      # (PhoenixKit.Mailer): it may have gone out, as with a raise here.
+      {:error, {:delivery_exception, _} = reason} ->
+        unknown(user, inspect(reason))
+
+      {:error, reason} ->
+        not_sent(user, inspect(reason), retry?)
     end
   rescue
     error -> unknown(user, Exception.message(error))
