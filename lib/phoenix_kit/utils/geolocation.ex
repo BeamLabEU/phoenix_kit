@@ -24,6 +24,13 @@ defmodule PhoenixKit.Utils.Geolocation do
   over plain HTTP on its free tier: the visitor's address would cross the
   network unencrypted, so it is used only when a site names it here.
 
+  `:internetdata` ([InternetData](https://internetdata.io?utm_source=github&utm_medium=referral&utm_campaign=integration-phoenix-kit),
+  over HTTPS) is also used only when a site names it. It answers the country
+  without a key; the region and city come with a key whose plan has them:
+
+      config :phoenix_kit, :geolocation_providers, [:internetdata, :ipwho_is]
+      config :phoenix_kit, :internetdata_api_key, System.get_env("INTERNETDATA_API_KEY")
+
   ## Usage
 
       # Extract IP from socket
@@ -105,7 +112,7 @@ defmodule PhoenixKit.Utils.Geolocation do
 
   @default_providers [:ipapi_co, :ipwho_is]
 
-  @known_providers [:ipapi_co, :ipwho_is, :ip_api]
+  @known_providers [:ipapi_co, :ipwho_is, :ip_api, :internetdata]
 
   @doc false
   # A list with no known provider in it (a typo, or names given as strings)
@@ -153,6 +160,7 @@ defmodule PhoenixKit.Utils.Geolocation do
   defp lookup_with(:ipapi_co, ip), do: lookup_with_ipapi_co(ip)
   defp lookup_with(:ipwho_is, ip), do: lookup_with_ipwho_is(ip)
   defp lookup_with(:ip_api, ip), do: lookup_with_ip_api(ip)
+  defp lookup_with(:internetdata, ip), do: lookup_with_internetdata(ip)
 
   defp lookup_with_ip_api(ip_address) do
     url =
@@ -226,6 +234,36 @@ defmodule PhoenixKit.Utils.Geolocation do
     end
   end
 
+  # An address it has no country for (a reserved one, say) answers 200 with an
+  # empty country, which is an error here so that the next provider is tried.
+  defp lookup_with_internetdata(ip_address) do
+    url = "https://api.internetdata.io/#{ip_address}"
+
+    case make_http_request(url, internetdata_auth()) do
+      {:ok, %{"location" => %{"country" => <<_, _>> = country_code} = data}} ->
+        {:ok,
+         %{
+           "country" => data["country_name"],
+           "country_code" => country_code,
+           "region" => data["region"],
+           "city" => data["city"]
+         }}
+
+      {:ok, _} ->
+        {:error, "internetdata.io has no country for the address"}
+
+      {:error, reason} ->
+        {:error, "HTTP request failed: #{reason}"}
+    end
+  end
+
+  defp internetdata_auth do
+    case Application.get_env(:phoenix_kit, :internetdata_api_key) do
+      key when is_binary(key) and key != "" -> [auth: {:bearer, key}]
+      _ -> []
+    end
+  end
+
   # Uses Req (which rides its own auto-started Finch pool) rather than calling
   # Finch directly against a `PhoenixKit.Finch` pool that nothing starts. Both
   # APIs return JSON, so Req decodes the body to a map for us. `retry: false`
@@ -239,12 +277,12 @@ defmodule PhoenixKit.Utils.Geolocation do
     :phoenix_kit |> Application.get_env(:geolocation_req_options, []) |> Keyword.take([:plug])
   end
 
-  defp make_http_request(url) do
+  defp make_http_request(url, extra_opts \\ []) do
     # The connect step gets its own bound: Req's default is 30 s, and the
     # providers are tried one after another during a sign-up.
     opts = [receive_timeout: 5_000, connect_options: [timeout: 3_000], retry: false]
 
-    case Req.get(url, opts ++ req_options()) do
+    case Req.get(url, opts ++ extra_opts ++ req_options()) do
       {:ok, %{status: 200, body: body}} when is_map(body) ->
         {:ok, body}
 
