@@ -388,14 +388,8 @@ defmodule PhoenixKit.Modules.Sitemap.SchedulerWorker do
   # Private functions
 
   defp regenerate_sitemap(base_url, args) do
-    # The admin's display settings: the build is the only writer of the files
-    # now, so a style or an "HTML view off" it ignored would never be served.
-    opts = [
-      base_url: base_url,
-      xsl_style: xsl_style(Sitemap.get_html_style()),
-      xsl_enabled: Sitemap.html_enabled?(),
-      allow_empty: args["allow_empty"] == true
-    ]
+    opts =
+      [base_url: base_url, allow_empty: args["allow_empty"] == true] ++ Sitemap.xsl_opts()
 
     case Generator.generate_all(opts) do
       # A newer build was published while this one ran: its numbers stand.
@@ -423,12 +417,6 @@ defmodule PhoenixKit.Modules.Sitemap.SchedulerWorker do
   end
 
   # Broadcast sitemap generation completion for real-time UI updates
-  # The XSL style an HTML style setting names (older names included).
-  defp xsl_style("grouped"), do: "table"
-  defp xsl_style("flat"), do: "minimal"
-  defp xsl_style(style) when style in ["table", "minimal"], do: style
-  defp xsl_style(_), do: "table"
-
   defp broadcast_sitemap_generated(url_count) do
     broadcast(:sitemap_generated, %{url_count: url_count, timestamp: UtilsDate.utc_now()})
   end

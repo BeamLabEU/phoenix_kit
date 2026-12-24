@@ -40,6 +40,20 @@ defmodule PhoenixKit.Integration.Sitemap.RegenerateTest do
     assert result.index_xml =~ "/regenerate-probe"
   end
 
+  test "regenerate/1 writes the files in the admin's display settings" do
+    {:ok, _} = Settings.update_boolean_setting("sitemap_enabled", true)
+    {:ok, _} = Settings.update_boolean_setting("sitemap_html_enabled", false)
+
+    {:ok, _} =
+      Settings.update_setting(
+        "sitemap_custom_urls",
+        JSON.encode!([%{"path" => "/regenerate-probe", "title" => "Probe"}])
+      )
+
+    assert {:ok, result} = Sitemap.regenerate(:test_scope)
+    refute result.index_xml =~ "xml-stylesheet"
+  end
+
   test "regenerate/1 refuses when neither site_url nor the endpoint gives a base URL" do
     {:ok, _} = Settings.update_boolean_setting("sitemap_enabled", true)
     {:ok, _} = Settings.update_setting("site_url", "")

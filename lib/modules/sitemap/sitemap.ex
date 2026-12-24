@@ -551,6 +551,22 @@ defmodule PhoenixKit.Modules.Sitemap do
   end
 
   @doc """
+  The generator options for the admin's display settings (`xsl_style:`,
+  `xsl_enabled:`). Every writer of the files passes them: the build is the
+  only writer, so a setting a writer ignored would never be served.
+  """
+  @spec xsl_opts() :: keyword()
+  def xsl_opts do
+    [xsl_style: xsl_style(get_html_style()), xsl_enabled: html_enabled?()]
+  end
+
+  # The XSL style an HTML style setting names (older names included).
+  defp xsl_style("grouped"), do: "table"
+  defp xsl_style("flat"), do: "minimal"
+  defp xsl_style(style) when style in ["table", "minimal"], do: style
+  defp xsl_style(_), do: "table"
+
+  @doc """
   Returns the default change frequency for sitemap URLs.
 
   ## Examples
@@ -705,7 +721,7 @@ defmodule PhoenixKit.Modules.Sitemap do
 
       true ->
         Logger.info("Sitemap regeneration triggered by #{inspect(scope)}")
-        Generator.generate_all(base_url: base_url)
+        Generator.generate_all([base_url: base_url] ++ xsl_opts())
     end
   end
 
