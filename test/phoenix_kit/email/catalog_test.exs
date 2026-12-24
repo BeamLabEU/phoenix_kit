@@ -257,7 +257,7 @@ defmodule PhoenixKit.Email.CatalogTest do
 
                  If the button doesn't work, open this link: [{{registration_url}}]({{registration_url}})
 
-                 This link will expire in 30 minutes for your security.
+                 This link will expire in {{expiry_minutes}} minutes for your security.
 
                  If you didn't request this registration, please ignore this email.
                  """
@@ -527,8 +527,13 @@ defmodule PhoenixKit.Email.CatalogTest do
         {fn -> UserNotifier.deliver_update_email_instructions(u, url) end, "update_email",
          %{"user_email" => u.email, "update_url" => url}, &CoreTemplates.update_email_defaults/0},
         {fn -> UserNotifier.deliver_magic_link_registration(u, url) end,
-         "magic_link_registration", %{"user_email" => u.email, "registration_url" => url},
-         &CoreTemplates.magic_link_registration_defaults/0},
+         "magic_link_registration",
+         %{
+           "user_email" => u.email,
+           "registration_url" => url,
+           "expiry_minutes" =>
+             to_string(PhoenixKit.Users.MagicLinkRegistration.get_expiry_minutes())
+         }, &CoreTemplates.magic_link_registration_defaults/0},
         {fn -> UserNotifier.deliver_failed_login_alert(u, %{count: 4, window_hours: 1}) end,
          "failed_login_alert",
          %{
