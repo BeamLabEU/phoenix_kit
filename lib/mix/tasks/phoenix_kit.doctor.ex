@@ -2177,11 +2177,21 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
       |> Keyword.get(:plugins, [])
       |> normalize_oban_list()
       |> Enum.flat_map(fn
-        {Oban.Plugins.Cron, opts} when is_list(opts) -> Keyword.get(opts, :crontab, [])
-        _ -> []
+        {plugin, opts} when plugin in [Oban.Plugins.Cron, Oban.Cron] and is_list(opts) ->
+          Keyword.get(opts, :crontab, [])
+
+        _ ->
+          []
       end)
 
-    plugin_entries ++ Keyword.get(config, :crontab, [])
+    # Oban 2.24's top-level `cron: [crontab: [...]]` too (the installer writes into it).
+    cron_entries =
+      case Keyword.get(config, :cron) do
+        opts when is_list(opts) -> opts |> Keyword.get(:crontab, []) |> normalize_oban_list()
+        _ -> []
+      end
+
+    plugin_entries ++ cron_entries ++ Keyword.get(config, :crontab, [])
   end
 
   defp check_entry_queues([], _queues),

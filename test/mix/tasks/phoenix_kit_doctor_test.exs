@@ -168,6 +168,16 @@ defmodule Mix.Tasks.PhoenixKit.DoctorTest do
       assert {:pass, _} = DoctorTask.check_missing_cron(config, @required, "")
     end
 
+    test "Oban 2.24's spellings of the crontab count as scheduled" do
+      top_level = [
+        queues: [default: 10],
+        cron: [crontab: [{"0 4 * * *", PhoenixKit.Notifications.PruneWorker}]],
+        plugins: [{Oban.Cron, crontab: [{"55 4 * * *", PhoenixKit.Handoff.PruneWorker}]}]
+      ]
+
+      assert {:pass, _} = DoctorTask.check_missing_cron(top_level, @required, "")
+    end
+
     test "a missing worker warns and names it" do
       config = [queues: [default: 10], plugins: [{Oban.Plugins.Cron, crontab: []}]]
 
