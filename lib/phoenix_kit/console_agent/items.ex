@@ -370,7 +370,7 @@ defmodule PhoenixKit.ConsoleAgent.Items do
 
     {kept, left, _room} =
       values
-      |> Enum.map(fn {key, value} -> {key, encodable(key, value)} end)
+      |> Enum.map(fn {key, value} -> {key, value |> encodable(key) |> sendable(key, room)} end)
       |> Enum.sort_by(fn {key, _} -> order(key, declared[key], deferred, sent) end)
       |> Enum.reduce({[], [], {limits["items"], room}}, fn {key, value},
                                                            {kept, left, {n, room}} ->
@@ -387,7 +387,7 @@ defmodule PhoenixKit.ConsoleAgent.Items do
 
   # A value JSON can't carry (a collector's binary that isn't UTF-8) would fail the whole
   # check-in, heartbeat and all, when it is encoded: it goes as that item's error instead.
-  defp encodable(key, value) do
+  defp encodable(value, key) do
     case Json.encode(%{key => value}) do
       {:ok, _} ->
         value
@@ -399,6 +399,24 @@ defmodule PhoenixKit.ConsoleAgent.Items do
           "attention" => "error",
           "error" => "the value could not be encoded"
         }
+    end
+  end
+
+  # A value larger than a whole check-in's room could never be sent: deferred every round,
+  # collected again every round, and never seen. It goes as that item's error instead, so
+  # the console shows why it has no value.
+  defp sendable(value, key, room) do
+    size = json_size(%{key => value}) + 1
+
+    if size > room do
+      %{
+        "kind" => value["kind"],
+        "v" => 1,
+        "attention" => "error",
+        "error" => "the value is too large to send (#{div(size + 1023, 1024)} KB)"
+      }
+    else
+      value
     end
   end
 

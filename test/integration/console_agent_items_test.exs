@@ -363,6 +363,24 @@ defmodule PhoenixKit.Integration.ConsoleAgentItemsTest do
       assert length(left) >= 2
     end
 
+    test "fit/3 sends a value that could never fit as that item's error, not deferred for ever" do
+      link = %Link{settings: %{}}
+      huge = %{"kind" => "table", "data" => %{"rows" => [String.duplicate("x", 5_000)]}}
+      small = %{"kind" => "stat", "data" => %{"value" => 1}}
+
+      {kept, left} = Items.fit(%{"a.huge" => huge, "b.small" => small}, link, 1_000)
+
+      assert left == []
+      assert kept["b.small"] == small
+
+      assert %{
+               "kind" => "table",
+               "attention" => "error",
+               "error" => "the value is too large" <> _
+             } =
+               kept["a.huge"]
+    end
+
     test "a refused manifest is forgotten as acknowledged, so the next check-in resends it",
          %{link: link, sent: sent, extra: extra} do
       {:ok, _} = Items.set_enabled(link, "core.users", true)
