@@ -24,9 +24,10 @@ defmodule PhoenixKit.Utils.Geolocation do
   over plain HTTP on its free tier: the visitor's address would cross the
   network unencrypted, so it is used only when a site names it here.
 
-  `:internetdata` ([InternetData](https://internetdata.io?utm_source=github&utm_medium=referral&utm_campaign=integration-phoenix-kit),
-  over HTTPS) is also used only when a site names it. It answers the country
-  without a key; the region and city come with a key whose plan has them:
+  `:internetdata` ([InternetData](https://internetdata.io), over HTTPS) is
+  also used only when a site names it. It answers the country without a key; the
+  region and city come with a key whose plan has them. Ask the service for its
+  request limits, and name a second provider for when they are reached:
 
       config :phoenix_kit, :geolocation_providers, [:internetdata, :ipwho_is]
       config :phoenix_kit, :internetdata_api_key, System.get_env("INTERNETDATA_API_KEY")
@@ -138,6 +139,16 @@ defmodule PhoenixKit.Utils.Geolocation do
     end
   end
 
+  @doc false
+  # The configured services as the settings page names them, in the order they are asked.
+  # The one asked over plain HTTP carries its scheme.
+  def provider_names, do: Enum.map(providers(), &provider_name/1)
+
+  defp provider_name(:ipapi_co), do: "ipapi.co"
+  defp provider_name(:ipwho_is), do: "ipwho.is"
+  defp provider_name(:ip_api), do: "http://ip-api.com"
+  defp provider_name(:internetdata), do: "internetdata.io"
+
   defp perform_lookup(ip_address) do
     Enum.reduce_while(
       providers(),
@@ -149,13 +160,17 @@ defmodule PhoenixKit.Utils.Geolocation do
   defp try_provider(provider, _previous, ip_address) do
     case lookup_with(provider, ip_address) do
       {:ok, location} ->
-        {:halt, {:ok, location}}
+        {:halt, {:ok, Map.new(location, fn {part, name} -> {part, presence(name)} end)}}
 
       {:error, reason} = error ->
         Logger.warning("Geolocation lookup with #{provider} failed: #{reason}")
         {:cont, error}
     end
   end
+
+  # A service may write a part it does not know as "".
+  defp presence(name) when is_binary(name), do: if(String.trim(name) != "", do: name)
+  defp presence(name), do: name
 
   defp lookup_with(:ipapi_co, ip), do: lookup_with_ipapi_co(ip)
   defp lookup_with(:ipwho_is, ip), do: lookup_with_ipwho_is(ip)
@@ -265,12 +280,12 @@ defmodule PhoenixKit.Utils.Geolocation do
   end
 
   # Uses Req (which rides its own auto-started Finch pool) rather than calling
-  # Finch directly against a `PhoenixKit.Finch` pool that nothing starts. Both
+  # Finch directly against a `PhoenixKit.Finch` pool that nothing starts. All the
   # APIs return JSON, so Req decodes the body to a map for us. `retry: false`
   # keeps this single-shot — geolocation is best-effort on the registration path,
   # so Req's default transient retries would only add latency before we fall back
   # to IP-only tracking.
-  # Extra `Req` options for both lookup services — tests route them through
+  # Extra `Req` options for every lookup service — tests route them through
   # `Req.Test` with `config :phoenix_kit, :geolocation_req_options, plug: ...`.
   # Unset in production.
   defp req_options do

@@ -190,6 +190,11 @@ what the answer unlocks.
   there; `reset_credentials: true` does.
 - **Never a proof:** an administrator confirming an account or setting its
   email, `Roles.grant_owner/1`, profile edits, imports, fixtures.
+- **A password set by somebody else takes the mark off an `exclusive` proof**: an
+  administrator's, or one set with no actor from a console or a mix task, since
+  whoever set it knows it. The proof itself stays. A mailed password reset brings
+  the mark back, when it leaves no other way in (see the table above). The
+  person's own password change leaves the mark.
 - The confirmation link never replaces a proof that is already trusted.
 - **A proof is dropped** when the account's address changes (the change link then
   writes one for the new address) and when the account is unconfirmed. Changing

@@ -53,6 +53,8 @@ defmodule PhoenixKit.Users.EmailProof do
   An OAuth sign-in that links a new provider account to an existing one without the
   provider vouching for the address (Facebook, or `oauth_require_verified_email` off)
   takes the mark off: whoever holds that provider account can sign in from then on.
+  So does a password set by somebody else (`Auth.admin_update_user_password/3`): they
+  know it.
 
   `email_proven?/2` requires it unless told `exclusive: false`.
   `Auth.reset_credentials_blockers/1` says ahead of a `reset_credentials: true`

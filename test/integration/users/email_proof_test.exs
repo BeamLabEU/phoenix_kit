@@ -523,6 +523,45 @@ defmodule PhoenixKit.Integration.Users.EmailProofTest do
       assert proof(user) == nil
     end
 
+    test "a password somebody else sets takes the exclusive mark, until a mailed reset" do
+      attrs = %{password: "AnotherPassword456!"}
+      admin = confirmed_user()
+      {:ok, admin} = Roles.grant_owner(admin)
+
+      # With an administrator, and with no actor (a console, a mix task).
+      for context <- [%{admin_user: admin}, %{}] do
+        user = proven_user()
+
+        assert {:ok, updated} = Auth.admin_update_user_password(user, attrs, context)
+        refute Auth.email_proven?(updated)
+        refute Auth.email_proven?(reload(user))
+        assert %{method: "external_proof", exclusive: false} = proof(user)
+
+        reset = %{password: "ResetPassword789!"}
+        assert {:ok, _} = Auth.reset_user_password(reload(user), reset, proves_address: true)
+        assert Auth.email_proven?(reload(user))
+      end
+    end
+
+    test "a refused password leaves the exclusive mark" do
+      user = proven_user()
+
+      assert {:error, _} = Auth.admin_update_user_password(user, %{password: "short"})
+      assert Auth.email_proven?(reload(user))
+    end
+
+    test "the holder's own password change leaves the exclusive mark" do
+      user = create_user()
+      reset = %{password: "ResetPassword789!"}
+      {:ok, _} = Auth.reset_user_password(user, reset, proves_address: true)
+      {:ok, user} = Auth.admin_confirm_user(reload(user))
+      attrs = %{password: "AnotherPassword456!"}
+
+      assert {:ok, updated} = Auth.update_user_password(user, reset.password, attrs)
+      assert Auth.email_proven?(updated)
+      assert Auth.email_proven?(reload(user))
+    end
+
     test "no public changeset writes the proof" do
       user = confirmed_user()
       forged = %{"email" => user.email, "method" => "magic_link", "at" => "2026-01-01T00:00:00Z"}

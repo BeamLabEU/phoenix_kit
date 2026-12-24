@@ -62,6 +62,9 @@ defmodule PhoenixKit.Utils.GeolocationProvidersTest do
         {"/10.0.0.1", _} ->
           %{"country" => "", "country_name" => ""}
 
+        {"/192.0.2.20", _} ->
+          %{"country" => "LV", "country_name" => "Latvia", "region" => "", "city" => " "}
+
         {_, ["Bearer test-key"]} ->
           %{
             "country" => "LV",
@@ -114,6 +117,21 @@ defmodule PhoenixKit.Utils.GeolocationProvidersTest do
     assert {:ok, %{"country_code" => "EE"}} = Geolocation.lookup_location("10.0.0.1")
     assert_received {:asked, :https, "api.internetdata.io"}
     assert_received {:asked, :https, "ipwho.is"}
+  end
+
+  test "a blank part of an answer is unknown, not an empty name" do
+    Application.put_env(:phoenix_kit, :geolocation_providers, [:internetdata])
+
+    assert {:ok, %{"country_code" => "LV", "region" => nil, "city" => nil}} =
+             Geolocation.lookup_location("192.0.2.20")
+  end
+
+  test "provider_names/0 names the configured services in order, marking the plain-HTTP one" do
+    Application.delete_env(:phoenix_kit, :geolocation_providers)
+    assert Geolocation.provider_names() == ["ipapi.co", "ipwho.is"]
+
+    Application.put_env(:phoenix_kit, :geolocation_providers, [:internetdata, :ip_api])
+    assert Geolocation.provider_names() == ["internetdata.io", "http://ip-api.com"]
   end
 
   test "the plain-HTTP service is asked only when a site names it" do

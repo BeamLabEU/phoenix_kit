@@ -1,10 +1,16 @@
 # PR #1117: Add InternetData as a geolocation provider
 
-**Author:** UmanShahzad (runs InternetData, and says so) · **State:** open · **Reviewed:** 2026-12-23 by Claude, at `5ec79a957`
+**Author:** UmanShahzad (runs InternetData, and says so) · **State:** merged at `707976e43` · **Reviewed:** 2026-12-23 by Claude, at `5ec79a957`
 
-**Verdict:** good to merge once finding 1 is dealt with; the rest is optional. The provider is opt-in, the
+**Verdict:** good; merged on 2026-12-24 and the four findings dealt with on `main` after it. The provider is opt-in, the
 defaults are unchanged, and a test pins that it is not asked by default. Nothing was
 changed on the contributor's branch.
+
+**After the merge:** (1) the link is plain; (2) neither the site nor the response headers
+show a limit, so the moduledoc says to ask the service and to name a second provider;
+(3) a blank part of any provider's answer is stored as `nil`; (4) the settings page names the
+configured services through `Geolocation.provider_names/0`, in all locales, with the scheme shown
+for the plain-HTTP one. Tests cover 3 and 4.
 
 ## What was checked
 

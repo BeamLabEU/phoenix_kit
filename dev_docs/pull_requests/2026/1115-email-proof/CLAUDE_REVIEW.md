@@ -30,15 +30,19 @@ kit LiveViews on the users topic handle `{:email_proven, …}`.
 - **Tests:** four in `email_proof_test.exs`: both routes (they failed before the fix), and
   two controls (an existing link, a link the provider vouches for).
 
-### 2. IMPROVEMENT - MEDIUM: a password set by an administrator keeps the mark (not fixed)
+### 2. IMPROVEMENT - MEDIUM: a password set by an administrator keeps the mark (fixed 2026-12-24)
 - **Where:** `Auth.admin_update_user_password/3`
 - **Problem:** afterwards somebody besides the holder knows the password, so "nobody but
   the holder has a way in" is no longer strictly true. The comment on
   `recount_module_ways_in/2` ("nobody but the holder could have added a credential since")
   assumes otherwise.
-- **Why not fixed:** administrators are trusted elsewhere in the kit, and dropping the
-  mark would make a routine support action cost the person their proof until a mailed
-  reset. That is the owner's decision. At the least the guide should say which it is.
+- **Fix (follow-up, 2026-12-24):** the mark goes, in the password's own transaction,
+  unless the actor sets their own password. No actor counts as somebody else. The proof
+  stands, and a mailed reset brings the mark back when no other way in is left. The cost:
+  after a support password reset the person is unproven until then. Guide and docs say so.
+- **Tests:** three in `email_proof_test.exs` (the first failed before the fix): set by an
+  administrator and with no actor, then restored by a mailed reset; a refused password; the
+  holder's own change.
 
 The findings in `MISTRAL_REVIEW.md` were read and are not repeated here.
 
@@ -47,3 +51,6 @@ The findings in `MISTRAL_REVIEW.md` were read and are not repeated here.
 Run on fresh databases, with the fix: 4524 tests in 280 files (users, auth, OAuth, web auth, doctor,
 V242, CSP, release check), 0 failures, 6 skipped. `mix precommit` passes. The full suite
 was not run.
+
+Follow-up of 2026-12-24 (finding 2, with the #1117 follow-up): 3407 tests in 142 files
+(proofs, passwords, OAuth, geolocation, users settings) on fresh databases, 0 failures.

@@ -1232,6 +1232,10 @@ defmodule PhoenixKit.Users.Auth do
       * `:ip_address` - IP address of the admin (for audit logging)
       * `:user_agent` - User agent of the admin (for audit logging)
 
+  Unless the actor sets their own password, an exclusive email proof loses its
+  mark (`email_proven?/2`): somebody besides the holder knows the password. A
+  mailed password reset can bring it back.
+
   Omitting `:admin_user` is the system path — seeds, migrations and mix tasks
   act with no actor and are not rank-checked, matching `update_user_status/3`.
   A web caller must always pass it; without it there is nothing to check.
@@ -1312,10 +1316,14 @@ defmodule PhoenixKit.Users.Auth do
 
   defp do_admin_update_user_password(user, attrs, context) do
     actor = Map.get(context, :admin_user)
-    multi = password_update_multi(user, actor && actor.uuid, &User.password_changeset(&1, attrs))
 
     multi =
-      Revocation.multi_delete_all(multi, :tokens, revoked_tokens_query(user))
+      user
+      |> password_update_multi(actor && actor.uuid, &User.password_changeset(&1, attrs))
+      |> Ecto.Multi.run(:marked_user, fn _repo, %{user: updated} ->
+        {:ok, withdraw_mark_unless_own(updated, actor)}
+      end)
+      |> Revocation.multi_delete_all(:tokens, revoked_tokens_query(user))
 
     # Add audit logging if context is provided
     multi =
@@ -1346,7 +1354,7 @@ defmodule PhoenixKit.Users.Auth do
     multi
     |> Revocation.transaction()
     |> case do
-      {:ok, %{user: user, tokens: {_count, _revoked}, revoked_credentials: revoked}} ->
+      {:ok, %{marked_user: user, tokens: {_count, _revoked}, revoked_credentials: revoked}} ->
         admin_user = Map.get(context, :admin_user)
 
         after_credentials_revoked(user, revoked, %{
@@ -1374,6 +1382,11 @@ defmodule PhoenixKit.Users.Auth do
         {:error, credentials_not_revoked(user)}
     end
   end
+
+  # Whoever sets another person's password knows it, so the holder is no longer the only one
+  # with a way in. No actor (a console, a mix task) says nothing about who chose it.
+  defp withdraw_mark_unless_own(%User{uuid: uuid} = user, %User{uuid: uuid}), do: user
+  defp withdraw_mark_unless_own(%User{} = user, _actor), do: EmailProof.withdraw_exclusive(user)
 
   ## Organization Accounts
 
