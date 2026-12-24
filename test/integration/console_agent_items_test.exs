@@ -398,6 +398,20 @@ defmodule PhoenixKit.Integration.ConsoleAgentItemsTest do
                kept["a.huge"]
     end
 
+    test "fit/3 defers, not replaces, a value that fits a check-in without this round's tombstones" do
+      link = %Link{settings: %{}}
+      value = %{"kind" => "stat", "data" => %{"value" => String.duplicate("x", 150)}}
+      tombs = for i <- 1..5, into: %{}, do: {"gone.#{i}", %{"tombstone" => true}}
+
+      {kept, left} = Items.fit(Map.put(tombs, "a.value", value), link, 300)
+
+      assert left == ["a.value"]
+      refute Map.has_key?(kept, "a.value")
+
+      {kept, []} = Items.fit(%{"a.value" => value}, link, 300)
+      assert kept["a.value"] == value
+    end
+
     test "a refused manifest is forgotten as acknowledged, so the next check-in resends it",
          %{link: link, sent: sent, extra: extra} do
       {:ok, _} = Items.set_enabled(link, "core.users", true)

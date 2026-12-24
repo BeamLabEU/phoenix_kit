@@ -370,7 +370,9 @@ defmodule PhoenixKit.ConsoleAgent.Items do
 
     {kept, left, _room} =
       values
-      |> Enum.map(fn {key, value} -> {key, value |> encodable(key) |> sendable(key, room)} end)
+      # Against the whole budget, not what this round's tombstones left: a value that fits
+      # an empty check-in goes next time.
+      |> Enum.map(fn {key, value} -> {key, value |> encodable(key) |> sendable(key, budget)} end)
       |> Enum.sort_by(fn {key, _} -> order(key, declared[key], deferred, sent) end)
       |> Enum.reduce({[], [], {limits["items"], room}}, fn {key, value},
                                                            {kept, left, {n, room}} ->
