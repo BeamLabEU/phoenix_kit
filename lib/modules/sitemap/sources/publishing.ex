@@ -204,7 +204,11 @@ defmodule PhoenixKit.Modules.Sitemap.Sources.Publishing do
     |> Enum.reject(&excluded?/1)
     |> Enum.any?(fn post -> has_translation?(post, language) end)
   rescue
-    _ -> false
+    # A database timeout here would drop the group's listing from a build that
+    # still publishes: fail the build instead, as the listing itself does.
+    error ->
+      Source.reraise_transient(error, __STACKTRACE__)
+      false
   end
 
   defp collect_group_posts(group, language, is_default, base_url) do
