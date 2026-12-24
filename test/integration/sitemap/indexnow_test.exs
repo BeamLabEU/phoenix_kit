@@ -245,9 +245,14 @@ defmodule PhoenixKit.Integration.Sitemap.IndexNowTest do
     end
 
     test "a job queued under a replaced key is cancelled; the new key's job is queued" do
-      old = enable!()
       generation = build!()
+      old = enable!()
       {:ok, new} = IndexNow.rotate_key()
+
+      # The same generation and mode under each key: two jobs, not one taken as
+      # a duplicate of the other.
+      assert [%Oban.Job{}] =
+               all_enqueued(worker: IndexNowWorker, args: %{"mode" => "all", "key" => old})
 
       assert {:cancel, :key_replaced} =
                perform_job(IndexNowWorker, %{
@@ -258,6 +263,12 @@ defmodule PhoenixKit.Integration.Sitemap.IndexNowTest do
 
       assert [%Oban.Job{args: %{"key" => ^new}}] =
                all_enqueued(worker: IndexNowWorker, args: %{"mode" => "all", "key" => new})
+    end
+
+    test "retries are spread past the five minutes a stale key file may be served" do
+      waits = for attempt <- 1..4, do: IndexNowWorker.backoff(%Oban.Job{attempt: attempt})
+      assert waits == [60, 120, 240, 480]
+      assert Enum.sum(waits) > 5 * 60
     end
 
     test "nothing is sent while switched off or while the site is noindex" do

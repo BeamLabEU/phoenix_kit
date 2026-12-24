@@ -8,7 +8,8 @@ defmodule PhoenixKit.Modules.Sitemap.IndexNowWorker do
   was queued under; a job whose key was replaced since is cancelled).
 
   A 200 or 202 is a success. A 403 (key not valid: another server may not have seen
-  the switch yet), a 408, a 429, a 5xx or a transport error is retried with Oban's backoff.
+  the switch yet), a 408, a 429, a 5xx or a transport error is retried, 1, 2, 4 and 8
+  minutes apart (`backoff/1`).
   Any other 4xx (400 bad request, 422 URLs not of the host) is recorded and the job
   cancelled: sending it again cannot change the answer. Each
   result is recorded for the admin page. Nothing is sent while the site is noindex.
@@ -29,6 +30,12 @@ defmodule PhoenixKit.Modules.Sitemap.IndexNowWorker do
 
   @receive_timeout 15_000
   @connect_timeout 5_000
+
+  # Oban's default backoff spends the five attempts in about 90 seconds, inside
+  # the five minutes a node's settings cache may still answer the old key file
+  # with. 1, 2, 4, 8 minutes: the last attempt comes a quarter of an hour on.
+  @impl Oban.Worker
+  def backoff(%Oban.Job{attempt: attempt}), do: 60 * Integer.pow(2, max(attempt, 1) - 1)
 
   @impl Oban.Worker
   def perform(%Oban.Job{args: %{"generation" => generation} = args}) do
@@ -85,7 +92,7 @@ defmodule PhoenixKit.Modules.Sitemap.IndexNowWorker do
       {:ok, %Req.Response{status: status}} when status in [200, 202] -> {:ok, status}
       # 403 (key not valid) too: another server may still answer the key file from a
       # settings cache that has not seen the switch yet (up to its five-minute TTL),
-      # and Oban's backoff outlasts that.
+      # and `backoff/1` outlasts that.
       {:ok, %Req.Response{status: status}} when status in [403, 408, 429] -> {:retry, status}
       {:ok, %Req.Response{status: status}} when status in 400..499 -> {:final, status}
       {:ok, %Req.Response{status: status}} -> {:retry, status}
