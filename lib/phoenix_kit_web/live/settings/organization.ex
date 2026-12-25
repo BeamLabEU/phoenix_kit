@@ -13,6 +13,7 @@ defmodule PhoenixKitWeb.Live.Settings.Organization do
   alias PhoenixKit.Utils.CountryData
   alias PhoenixKit.Utils.Date, as: UtilsDate
   alias PhoenixKit.Utils.Routes
+  alias PhoenixKitWeb.Actor
   alias PhoenixKitWeb.Live.Settings.UrlTabs
 
   @default_company_info %{
@@ -304,34 +305,15 @@ defmodule PhoenixKitWeb.Live.Settings.Organization do
 
   def handle_event("save_tax", params, socket) do
     tax_enabled = params["tax_enabled"] == "true"
-    tax_rate = (params["tax_rate"] || "0") |> String.trim()
 
-    # Save tax settings into company_info JSON
-    company_info = get_company_info()
+    case normalize_tax_rate(params["tax_rate"]) do
+      {:ok, tax_rate} ->
+        save_tax(socket, tax_enabled, tax_rate)
 
-    updated_info =
-      company_info
-      |> Map.put("tax_enabled", tax_enabled)
-      |> Map.put("tax_rate", tax_rate)
-
-    Settings.update_json_setting("company_info", updated_info)
-
-    # Also sync to legacy keys for backward compatibility with Billing/Shop
-    Settings.update_setting(
-      "billing_tax_enabled",
-      if(tax_enabled, do: "true", else: "false")
-    )
-
-    Settings.update_setting("billing_default_tax_rate", tax_rate)
-    Settings.update_setting("shop_tax_enabled", if(tax_enabled, do: "true", else: "false"))
-    Settings.update_setting("shop_tax_rate", tax_rate)
-
-    broadcast_settings_change(:tax_settings_updated)
-
-    {:noreply,
-     socket
-     |> load_settings()
-     |> put_flash(:info, gettext("Tax settings saved"))}
+      :error ->
+        {:noreply,
+         put_flash(socket, :error, gettext("Tax rate must be a number between 0 and 100"))}
+    end
   end
 
   def handle_event("tax_rate_changed", %{"tax_rate" => tax_rate}, socket) do
@@ -764,6 +746,61 @@ defmodule PhoenixKitWeb.Live.Settings.Organization do
   defp postal_code_placeholder("US"), do: "10001"
   defp postal_code_placeholder("CA"), do: "K1A 0B1"
   defp postal_code_placeholder(_country_code), do: "10115"
+
+  @doc false
+  # The rate as the string to store: blank means no tax ("0"), anything else
+  # must be a plain number from 0 to 100. Billing and Shop read the stored
+  # value with `Decimal.parse/1`, so nothing else may reach the settings.
+  @spec normalize_tax_rate(term()) :: {:ok, String.t()} | :error
+  def normalize_tax_rate(nil), do: {:ok, "0"}
+
+  def normalize_tax_rate(rate) when is_binary(rate) do
+    case String.trim(rate) do
+      "" -> {:ok, "0"}
+      trimmed -> parse_tax_rate_in_range(trimmed)
+    end
+  end
+
+  def normalize_tax_rate(_rate), do: :error
+
+  defp parse_tax_rate_in_range(rate) do
+    with true <- Regex.match?(~r/\A\d+(\.\d+)?\z/, rate),
+         {%Decimal{} = decimal, ""} <- Decimal.parse(rate),
+         true <- Decimal.compare(decimal, 100) != :gt do
+      {:ok, rate}
+    else
+      _ -> :error
+    end
+  end
+
+  # Every write is checked: the page used to announce a save whatever happened.
+  defp save_tax(socket, tax_enabled, tax_rate) do
+    opts = [actor_uuid: Actor.uuid(socket), source: "settings"]
+    enabled = if(tax_enabled, do: "true", else: "false")
+
+    updated_info =
+      get_company_info()
+      |> Map.put("tax_enabled", tax_enabled)
+      |> Map.put("tax_rate", tax_rate)
+
+    results = [
+      Settings.update_json_setting("company_info", updated_info, opts),
+      # Legacy keys, read by Billing and Shop
+      Settings.update_setting("billing_tax_enabled", enabled, opts),
+      Settings.update_setting("billing_default_tax_rate", tax_rate, opts),
+      Settings.update_setting("shop_tax_enabled", enabled, opts),
+      Settings.update_setting("shop_tax_rate", tax_rate, opts)
+    ]
+
+    broadcast_settings_change(:tax_settings_updated)
+    socket = load_settings(socket)
+
+    if Enum.all?(results, &match?({:ok, _}, &1)) do
+      {:noreply, put_flash(socket, :info, gettext("Tax settings saved"))}
+    else
+      {:noreply, put_flash(socket, :error, gettext("Failed to save tax settings"))}
+    end
+  end
 
   defp parse_tax_rate(rate) when is_binary(rate) do
     case Float.parse(rate) do
