@@ -720,9 +720,12 @@ defmodule PhoenixKit.Mailer do
       # Tell the tracking interceptor which provider actually sent this. Without
       # it, `detect_provider/2` falls back to the host app's static mailer
       # adapter (e.g. SES) and mis-attributes SMTP/Brevo integration sends
-      # (plus a "no provider data" warning per send). `put_new` lets an explicit
-      # caller override win.
-      tracked_opts = Keyword.put_new(opts, :provider, creds["provider"])
+      # (plus a "no provider data" warning per send). `Keyword.put`, not
+      # `put_new`: `send_from_template/4` and `send_magic_link_email/3` stamp
+      # the STATIC mailer's provider before the transport is resolved, and
+      # kept, that name made the interceptor drop the connection's
+      # configuration set and its message id — no event could ever match.
+      tracked_opts = Keyword.put(opts, :provider, creds["provider"])
 
       with {:continue, tracked_email} <- intercept_and_offer_queue(email, tracked_opts) do
         result =

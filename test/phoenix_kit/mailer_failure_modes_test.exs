@@ -79,6 +79,33 @@ defmodule PhoenixKit.MailerFailureModesTest.RaisingInterceptProvider do
   def adapter_to_provider_name(_adapter, default), do: default
 end
 
+defmodule PhoenixKit.MailerFailureModesTest.RecordingProvider do
+  @moduledoc false
+  # Tracking that reports the opts it was handed.
+  @behaviour PhoenixKit.Email.Provider
+
+  @impl true
+  def intercept_before_send(email, opts) do
+    send(self(), {:intercepted_opts, opts})
+    email
+  end
+
+  @impl true
+  def handle_after_send(_email, _result), do: :ok
+  @impl true
+  def get_aws_region, do: ""
+  @impl true
+  def get_aws_access_key, do: ""
+  @impl true
+  def get_aws_secret_key, do: ""
+  @impl true
+  def aws_configured?, do: false
+  @impl true
+  def send_test_tracking_email(_recipient_email, _user_uuid), do: {:error, :not_supported}
+  @impl true
+  def adapter_to_provider_name(_adapter, default), do: default
+end
+
 defmodule PhoenixKit.MailerFailureModesTest do
   @moduledoc """
   The ways a send used to raise into its caller, or go out with a sender the
@@ -101,6 +128,7 @@ defmodule PhoenixKit.MailerFailureModesTest do
   alias PhoenixKit.MailerFailureModesTest.RaisingAfterSendProvider
   alias PhoenixKit.MailerFailureModesTest.RaisingApiClient
   alias PhoenixKit.MailerFailureModesTest.RaisingInterceptProvider
+  alias PhoenixKit.MailerFailureModesTest.RecordingProvider
   alias PhoenixKit.Settings
   alias PhoenixKit.Test.Fixtures
   alias PhoenixKit.Users.Auth.User
@@ -312,5 +340,22 @@ defmodule PhoenixKit.MailerFailureModesTest do
     capture_log(fn ->
       assert {:error, {:render_failed, _}} = UserNotifier.deliver_welcome(user)
     end)
+  end
+
+  test "a send through the default integration is attributed to the connection's provider" do
+    # `send_magic_link_email/3` stamps the static mailer's provider before the
+    # transport is resolved; kept, it hid the connection from the tracking
+    # (no configuration set, no message id).
+    put_env(:phoenix_kit, :email_provider, RecordingProvider)
+    put_env(:swoosh, :api_client, OkApiClient)
+    {:ok, _} = Settings.update_setting("default_email_integration_uuid", brevo_connection())
+    user = %User{uuid: UUIDv7.generate(), email: "someone@example.com"}
+
+    capture_log(fn ->
+      assert {:ok, _} = Mailer.send_magic_link_email(user, "https://x.test/magic")
+    end)
+
+    assert_received {:intercepted_opts, opts}
+    assert opts[:provider] == "brevo_api"
   end
 end
