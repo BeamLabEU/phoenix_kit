@@ -608,9 +608,9 @@ defmodule PhoenixKit.Dashboard.Registry do
   @doc """
   Drops the tabs listed in `:hidden_admin_tabs` from `tabs`.
 
-  Public so the filter can be tested as the pure function it is — this is the
-  exact composition `load_admin_defaults_internal/0` applies to
-  `AdminTabs.default_tabs/0`.
+  Public so the filter can be tested as the pure function it is. The loaders
+  apply the same rule tab by tab (`hidden_admin_tab?/1`), because a hidden tab
+  still registers its permission.
   """
   @spec apply_hidden_admin_tabs([Tab.t()]) :: [Tab.t()]
   def apply_hidden_admin_tabs(tabs) do
@@ -1212,12 +1212,17 @@ defmodule PhoenixKit.Dashboard.Registry do
   defp load_admin_defaults_internal do
     clear_namespace_tabs(:phoenix_kit_admin)
 
-    tabs = AdminTabs.default_tabs() |> apply_hidden_admin_tabs() |> apply_admin_tab_order()
+    # Hidden tabs stay in the loop: hiding removes the sidebar entry only, so a
+    # hidden tab still registers its permission and its live_view mapping
+    # (without it the page falls back to the module's base key).
+    tabs = AdminTabs.default_tabs() |> apply_admin_tab_order()
     groups = AdminTabs.default_groups()
 
     Enum.each(tabs, fn tab ->
-      :ets.insert(@ets_table, {{:tab, tab.id}, tab})
-      :ets.insert(@ets_table, {{:namespace, :phoenix_kit_admin, tab.id}, true})
+      unless hidden_admin_tab?(tab) do
+        :ets.insert(@ets_table, {{:tab, tab.id}, tab})
+        :ets.insert(@ets_table, {{:namespace, :phoenix_kit_admin, tab.id}, true})
+      end
 
       # Cache live_view → permission mapping for module tabs so auth can enforce permissions
       if tab.level == :admin and is_binary(tab.permission) do
