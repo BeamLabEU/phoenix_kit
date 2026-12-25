@@ -726,7 +726,8 @@ defmodule PhoenixKit.Modules.Sitemap.LocalStore do
   # a query that raises when it cannot answer (`Settings.get_setting/1` would
   # say "unset" then, which reads as "off").
   defp read_enabled(read \\ :cached) do
-    cached = if read == :cached, do: PhoenixKit.Settings.get_setting_cached("sitemap_enabled", nil)
+    cached =
+      if read == :cached, do: PhoenixKit.Settings.get_setting_cached("sitemap_enabled", nil)
 
     case cached do
       "true" ->
