@@ -108,8 +108,8 @@ defmodule PhoenixKit.Modules.Sitemap.SchedulerWorker do
           regenerate_sitemap(base_url, args)
 
         source_name ->
-          # Per-module regeneration: regenerate one source, rebuild index
-          Logger.info("SitemapSchedulerWorker: Regenerating module '#{source_name}'")
+          # Asked for by one source; the build is the full one all the same.
+          Logger.info("SitemapSchedulerWorker: Regenerating (asked by source '#{source_name}')")
           regenerate_sitemap(base_url, args)
       end
 
@@ -304,22 +304,28 @@ defmodule PhoenixKit.Modules.Sitemap.SchedulerWorker do
     end
   end
 
-  # Future: Per-module event-driven regeneration pattern:
-  # When a specific source's content changes (e.g., new product, new post),
-  # call regenerate_module_now/1 to regenerate only that source's sitemap
-  # and rebuild the index, instead of regenerating everything.
-
   @doc """
-  Triggers immediate regeneration for a specific source module.
+  Queues a regeneration on behalf of one source module.
 
-  Regenerates only the specified source's sitemap file and rebuilds the index.
+  This is a **full** regeneration, tagged with the source that asked for it:
+  there is no per-source build. Like `regenerate_now/1` the job is unique
+  while it waits, so a source that calls this on every save queues one build,
+  not one per save.
   """
   @spec regenerate_module_now(String.t()) :: {:ok, Oban.Job.t()} | {:error, term()}
   def regenerate_module_now(source_name) when is_binary(source_name) do
-    Logger.info("SitemapSchedulerWorker: Manual module regeneration triggered for #{source_name}")
+    Logger.info(
+      "SitemapSchedulerWorker: Full regeneration queued on behalf of source #{source_name}"
+    )
 
     %{scheduled: false, manual: true, source: source_name}
-    |> new()
+    |> new(
+      unique: [
+        period: :infinity,
+        fields: [:worker, :args],
+        states: [:available, :scheduled, :retryable]
+      ]
+    )
     |> insert_job()
   end
 
