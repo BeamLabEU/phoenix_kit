@@ -412,6 +412,88 @@ defmodule PhoenixKit.Integration.ConsoleAgentItemsTest do
       assert kept["a.value"] == value
     end
 
+    test "fit/4 defers a value that only misses the round carrying the manifest" do
+      link = %Link{settings: %{}}
+      value = %{"kind" => "table", "data" => %{"rows" => [String.duplicate("x", 500)]}}
+
+      # 300 bytes this round (the manifest took the rest), 1,000 in an ordinary one.
+      {kept, left} = Items.fit(%{"a.value" => value}, link, 300, 1_000)
+      assert left == ["a.value"]
+      assert kept == %{}
+
+      # Larger than an ordinary check-in too: that item's error, as before.
+      {kept, []} = Items.fit(%{"a.value" => value}, link, 300, 400)
+      assert %{"attention" => "error"} = kept["a.value"]
+    end
+
+    test "a value that fits once the manifest is acknowledged waits for that check-in",
+         %{link: link} do
+      {:ok, _} = Items.set_enabled(link, "core.versions", true)
+      link = reload(link)
+      value = Items.preview(link)["items"]["core.versions"]
+      value_size = byte_size(JSON.encode!(%{"core.versions" => value})) + 1
+      # Larger than the error that would stand in for it, or the test shows nothing.
+      assert value_size > 200
+
+      manifest = Items.manifest(link)
+      base = %{"site" => %{}}
+
+      with_manifest =
+        base
+        |> Map.merge(%{
+          "items" => %{},
+          "manifest" => manifest,
+          "manifest_hash" => Items.manifest_hash(manifest)
+        })
+        |> JSON.encode!()
+        |> byte_size()
+
+      # This round has 20 bytes too few for the value; a round without the manifest
+      # has plenty.
+      {:ok, _} =
+        Items.update_settings(link.uuid, fn settings ->
+          settings
+          |> Map.delete("manifest_ack")
+          |> Map.put("limits", %{"body" => 4 * 1024 + with_manifest + value_size - 20})
+        end)
+
+      body = Items.add_to_body(base, reload(link))
+      assert Map.has_key?(body, "manifest")
+      assert body["__left"] == ["core.versions"]
+      assert body["items"] == %{}
+    end
+
+    test "core's items go ahead of a module's high-priority ones, whatever the keys" do
+      none = MapSet.new()
+      core = %{priority: :high, source: "core"}
+      billing = %{priority: :high, source: "billing"}
+
+      assert Items.order("core.users", core, none, %{}) <
+               Items.order("billing.revenue", billing, none, %{})
+
+      # A deferred key still goes before both.
+      assert Items.order("z.late", nil, MapSet.new(["z.late"]), %{}) <
+               Items.order("core.users", core, none, %{})
+    end
+
+    test "a declared text that JSON can't carry never reaches the manifest" do
+      base = %{key: "m.x", kind: :stat, title: "X", collect: {Slow, :odd}}
+
+      assert [%{description: nil, unit: nil}] =
+               Items.normalize(Map.merge(base, %{description: {:t, "x"}, unit: 3}), "m")
+
+      assert [%{title: title, description: description}] =
+               Items.normalize(
+                 Map.merge(base, %{title: "Caf" <> <<233>>, description: <<255>>}),
+                 "m"
+               )
+
+      assert String.valid?(title) and String.valid?(description)
+      assert {:ok, _} = Json.encode(%{"title" => title, "description" => description})
+
+      assert Items.normalize(%{base | key: "m." <> <<255>>}, "m") == []
+    end
+
     test "a refused manifest is forgotten as acknowledged, so the next check-in resends it",
          %{link: link, sent: sent, extra: extra} do
       {:ok, _} = Items.set_enabled(link, "core.users", true)

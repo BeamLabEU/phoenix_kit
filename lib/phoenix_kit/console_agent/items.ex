@@ -160,20 +160,36 @@ defmodule PhoenixKit.ConsoleAgent.Items do
   end
 
   @doc false
-  def normalize(%{key: key, kind: :report, title: title, query: {m, f}} = item, source)
-      when is_binary(key) and is_binary(title) and is_atom(m) and is_atom(f) do
+  # The texts end up in the manifest, which goes out as JSON with the heartbeat: a key or
+  # title that isn't UTF-8, or a description that isn't text at all, would fail the whole
+  # check-in for as long as the item is on. Such a key is not declared; such a title is
+  # repaired; anything else that isn't text is left out.
+  def normalize(%{key: key, title: title} = item, source)
+      when is_binary(key) and is_binary(title) do
+    if String.valid?(key),
+      do: do_normalize(%{item | title: String.replace_invalid(title)}, source),
+      else: do_normalize(%{key: key}, source)
+  end
+
+  def normalize(other, source), do: do_normalize(other, source)
+
+  defp declared_text(value) when is_binary(value), do: String.replace_invalid(value)
+  defp declared_text(_value), do: nil
+
+  defp do_normalize(%{key: key, kind: :report, title: title, query: {m, f}} = item, source)
+       when is_binary(key) and is_binary(title) and is_atom(m) and is_atom(f) do
     [
       %{
         key: key,
         kind: :report,
         title: title,
-        description: Map.get(item, :description),
+        description: declared_text(Map.get(item, :description)),
         every: :check_in,
         sensitivity: if(Map.get(item, :sensitivity) == :business, do: :business, else: :ops),
         personal_data: Map.get(item, :personal_data) == true,
         collect: nil,
         query: {m, f},
-        renderer: if(is_binary(Map.get(item, :renderer)), do: item.renderer),
+        renderer: declared_text(Map.get(item, :renderer)),
         unit: nil,
         measure: :gauge,
         priority: priority(item, source),
@@ -183,10 +199,10 @@ defmodule PhoenixKit.ConsoleAgent.Items do
     ]
   end
 
-  def normalize(%{key: key, kind: kind, title: title, collect: {m, f}} = item, source)
-      when is_binary(key) and kind in @kinds and kind != :report and is_binary(title) and
-             is_atom(m) and
-             is_atom(f) do
+  defp do_normalize(%{key: key, kind: kind, title: title, collect: {m, f}} = item, source)
+       when is_binary(key) and kind in @kinds and kind != :report and is_binary(title) and
+              is_atom(m) and
+              is_atom(f) do
     every = if Map.get(item, :every) in Map.keys(@every), do: item.every, else: :check_in
 
     [
@@ -194,12 +210,12 @@ defmodule PhoenixKit.ConsoleAgent.Items do
         key: key,
         kind: kind,
         title: title,
-        description: Map.get(item, :description),
+        description: declared_text(Map.get(item, :description)),
         every: every,
         sensitivity: if(Map.get(item, :sensitivity) == :business, do: :business, else: :ops),
         personal_data: Map.get(item, :personal_data) == true,
         collect: {m, f},
-        unit: Map.get(item, :unit),
+        unit: declared_text(Map.get(item, :unit)),
         measure: if(Map.get(item, :measure) == :counter, do: :counter, else: :gauge),
         priority: priority(item, source),
         timeout: timeout(Map.get(item, :timeout)),
@@ -208,7 +224,7 @@ defmodule PhoenixKit.ConsoleAgent.Items do
     ]
   end
 
-  def normalize(other, source) do
+  defp do_normalize(other, source) do
     key = if is_map(other), do: Map.get(other, :key)
 
     Logger.warning(
@@ -351,10 +367,16 @@ defmodule PhoenixKit.ConsoleAgent.Items do
   Cuts `items` (from `collect_for/2`) to what the console stores at once: at most its
   `items` values and its `body` size less a margin (`budget`, in bytes, for the items
   alone). Returns `{kept, left}`: the items map to send and the keys left for next time.
-  Tombstones always go (they are small and bounded).
+  Tombstones always go (they are small and bounded). `whole` is the room of a check-in
+  that carries no manifest (default `budget`): only a value larger than that is replaced
+  by an error.
   """
-  @spec fit(map(), Link.t(), non_neg_integer()) :: {map(), [String.t()]}
-  def fit(items, %Link{} = link, budget) do
+  @spec fit(map(), Link.t(), non_neg_integer(), non_neg_integer() | nil) ::
+          {map(), [String.t()]}
+  def fit(items, %Link{} = link, budget, whole \\ nil) do
+    # What an ordinary check-in has room for: this round's may be smaller (it carries the
+    # manifest), and a value that only misses this round waits, it is not an error.
+    whole = max(whole || budget, budget)
     {tombstones, values} = Enum.split_with(items, fn {_k, v} -> v == %{"tombstone" => true} end)
     limits = limits(link)
     declared = Map.new(declared(), &{&1.key, &1})
@@ -372,7 +394,7 @@ defmodule PhoenixKit.ConsoleAgent.Items do
       values
       # Against the whole budget, not what this round's tombstones left: a value that fits
       # an empty check-in goes next time.
-      |> Enum.map(fn {key, value} -> {key, value |> encodable(key) |> sendable(key, budget)} end)
+      |> Enum.map(fn {key, value} -> {key, value |> encodable(key) |> sendable(key, whole)} end)
       |> Enum.sort_by(fn {key, _} -> order(key, declared[key], deferred, sent) end)
       |> Enum.reduce({[], [], {limits["items"], room}}, fn {key, value},
                                                            {kept, left, {n, room}} ->
@@ -423,13 +445,17 @@ defmodule PhoenixKit.ConsoleAgent.Items do
   end
 
   # Waiting keys first, the longest-waiting (least recently sent) of them first, so a key
-  # that keeps missing the cut moves up until it gets in; then priority, then key.
-  defp order(key, item, deferred, sent) do
+  # that keeps missing the cut moves up until it gets in; then core's own items (ahead of
+  # a module's `:high` ones, whose keys may sort before "core."), then priority, then key.
+  @doc false
+  def order(key, item, deferred, sent) do
     last = if is_integer(sent[key]), do: sent[key], else: 0
 
+    core = if item && item.source == "core", do: 0, else: 1
+
     if MapSet.member?(deferred, key),
-      do: {0, last, 0, key},
-      else: {1, 0, Map.get(@priorities, item && item.priority, 1), key}
+      do: {0, last, 0, 0, key},
+      else: {1, 0, core, Map.get(@priorities, item && item.priority, 1), key}
   end
 
   defp json_size(term) do
@@ -755,6 +781,11 @@ defmodule PhoenixKit.ConsoleAgent.Items do
     size = json_size(Map.put(body, "items", %{}))
     budget = limits(link)["body"] - @body_margin - size
 
+    # The room once the manifest is acknowledged and no longer sent.
+    whole =
+      limits(link)["body"] - @body_margin -
+        json_size(body |> Map.delete("manifest") |> Map.put("items", %{}))
+
     if size > limits(link)["body"] or
          length(Map.get(body, "manifest", [])) > limits(link)["manifest"] do
       # The manifest alone is over the console's limit, in bytes or entries: sending it
@@ -767,7 +798,7 @@ defmodule PhoenixKit.ConsoleAgent.Items do
       # No "items" key: what waits stays waiting (`after_ack/3` keeps the deferred list).
       Map.drop(body, ["manifest", "manifest_hash"])
     else
-      {items, left} = link |> collect_for(opts) |> fit(link, max(budget, 0))
+      {items, left} = link |> collect_for(opts) |> fit(link, max(budget, 0), max(whole, 0))
       body |> Map.put("items", items) |> Map.put("__left", left)
     end
   end
