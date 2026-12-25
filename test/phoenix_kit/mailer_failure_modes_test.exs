@@ -56,6 +56,29 @@ defmodule PhoenixKit.MailerFailureModesTest.RaisingAfterSendProvider do
   def adapter_to_provider_name(_adapter, default), do: default
 end
 
+defmodule PhoenixKit.MailerFailureModesTest.RaisingInterceptProvider do
+  @moduledoc false
+  # Tracking whose interceptor raises before anything is handed to a relay.
+  @behaviour PhoenixKit.Email.Provider
+
+  @impl true
+  def intercept_before_send(_email, _opts), do: raise("interceptor blew up")
+  @impl true
+  def handle_after_send(_email, _result), do: :ok
+  @impl true
+  def get_aws_region, do: ""
+  @impl true
+  def get_aws_access_key, do: ""
+  @impl true
+  def get_aws_secret_key, do: ""
+  @impl true
+  def aws_configured?, do: false
+  @impl true
+  def send_test_tracking_email(_recipient_email, _user_uuid), do: {:error, :not_supported}
+  @impl true
+  def adapter_to_provider_name(_adapter, default), do: default
+end
+
 defmodule PhoenixKit.MailerFailureModesTest do
   @moduledoc """
   The ways a send used to raise into its caller, or go out with a sender the
@@ -77,6 +100,7 @@ defmodule PhoenixKit.MailerFailureModesTest do
   alias PhoenixKit.MailerFailureModesTest.OkApiClient
   alias PhoenixKit.MailerFailureModesTest.RaisingAfterSendProvider
   alias PhoenixKit.MailerFailureModesTest.RaisingApiClient
+  alias PhoenixKit.MailerFailureModesTest.RaisingInterceptProvider
   alias PhoenixKit.Settings
   alias PhoenixKit.Test.Fixtures
   alias PhoenixKit.Users.Auth.User
@@ -264,5 +288,29 @@ defmodule PhoenixKit.MailerFailureModesTest do
 
     assert email.text_body =~ "45 minutes"
     refute email.text_body =~ "30 minutes"
+  end
+
+  test "an interceptor that raises is an error from both send functions, not a raise" do
+    put_env(:phoenix_kit, :email_provider, RaisingInterceptProvider)
+    put_env(:swoosh, :api_client, OkApiClient)
+    uuid = brevo_connection()
+
+    capture_log(fn ->
+      assert {:error, {:delivery_exception, RuntimeError}} = Mailer.deliver_email(message())
+
+      assert {:error, {:delivery_exception, RuntimeError}} =
+               Mailer.deliver_via_integration(message(), uuid)
+    end)
+
+    refute_received :api_client_posted
+  end
+
+  test "the one-call welcome email is an error, not a raise, when it cannot be rendered" do
+    put_env(:phoenix_kit, :template_paths, [:not_a_path])
+    user = %User{uuid: UUIDv7.generate(), email: "someone@example.com"}
+
+    capture_log(fn ->
+      assert {:error, {:render_failed, _}} = UserNotifier.deliver_welcome(user)
+    end)
   end
 end

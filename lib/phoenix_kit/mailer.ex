@@ -287,12 +287,31 @@ defmodule PhoenixKit.Mailer do
   transport — but no mail was sent and nothing was recorded by tracking.
   """
   def deliver_email(email, opts \\ []) do
-    with_deliverable_recipients(email, fn email ->
-      case default_send_integration_uuid() do
-        {:ok, uuid} -> deliver_via_integration(email, uuid, opts)
-        :error -> deliver_via_configured_mailer(email, opts)
-      end
+    never_raise(fn ->
+      with_deliverable_recipients(email, fn email ->
+        case default_send_integration_uuid() do
+          {:ok, uuid} -> deliver_via_integration(email, uuid, opts)
+          :error -> deliver_via_configured_mailer(email, opts)
+        end
+      end)
     end)
+  end
+
+  # The outermost guard of the two public send functions. `guarded_send/1`
+  # covers the adapter call; this covers everything around it — the tracking
+  # interceptor and the queue offer (a provider's own code), the credential
+  # read on a database that just went away — so a caller in an auth flow gets
+  # `{:error, _}` whatever failed. Only the exception's module is kept.
+  defp never_raise(send) do
+    send.()
+  rescue
+    error ->
+      Logger.error("[PhoenixKit.Mailer] mail not sent: #{inspect(error.__struct__)} raised")
+      {:error, {:delivery_exception, error.__struct__}}
+  catch
+    :exit, _reason ->
+      Logger.error("[PhoenixKit.Mailer] mail not sent: exit")
+      {:error, {:delivery_exception, :exit}}
   end
 
   # Re-run at delivery time as well as queueing time: a queued message can
@@ -689,7 +708,9 @@ defmodule PhoenixKit.Mailer do
           {:ok, term()} | {:error, term()}
   def deliver_via_integration(email, integration_uuid, opts \\ [])
       when is_binary(integration_uuid) do
-    with_deliverable_recipients(email, &do_deliver_via_integration(&1, integration_uuid, opts))
+    never_raise(fn ->
+      with_deliverable_recipients(email, &do_deliver_via_integration(&1, integration_uuid, opts))
+    end)
   end
 
   defp do_deliver_via_integration(email, integration_uuid, opts) do

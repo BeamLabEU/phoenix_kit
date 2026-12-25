@@ -172,7 +172,17 @@ defmodule PhoenixKit.Users.Auth.UserNotifier do
   (see `PhoenixKit.Users.WelcomeEmail` for when and how often), which uses
   `build_welcome/1` and `deliver_built/1` separately.
   """
-  def deliver_welcome(user), do: user |> build_welcome() |> deliver_built()
+  def deliver_welcome(user) do
+    # Through `deliver_templated/6`, like every other `deliver_*`: a template
+    # that cannot be rendered is an `{:error, _}` here, not a raise.
+    deliver_templated(
+      user,
+      User.delivery_email(user),
+      "welcome",
+      CoreTemplates.welcome_variables(User.delivery_email(user) || ""),
+      &CoreTemplates.welcome_defaults/0
+    )
+  end
 
   @doc """
   The welcome email for `user`, built but not sent — so
