@@ -478,7 +478,9 @@ defmodule PhoenixKit.Integration.Sitemap.StorageTest do
       |> NaiveDateTime.add(-8 * 24 * 3600)
       |> NaiveDateTime.truncate(:second)
 
-    Repo.update_all(from(g in Generation, where: g.uuid == ^old.uuid), set: [started_at: long_ago])
+    Repo.update_all(from(g in Generation, where: g.uuid == ^old.uuid),
+      set: [started_at: long_ago]
+    )
 
     assert {:error, _} = Generator.generate_all(base_url: @base_url)
 
