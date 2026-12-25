@@ -58,35 +58,37 @@ defmodule PhoenixKit.Modules.Sitemap.SchedulerWorker do
       Logger.info("SitemapSchedulerWorker: Starting scheduled regeneration")
     end
 
-    result =
-      cond do
-        # Sitemap module must be enabled for any regeneration
-        not Sitemap.enabled?() ->
-          Logger.info("SitemapSchedulerWorker: Sitemap module disabled, skipping regeneration")
-          :ok
-
-        # Schedule check only applies to scheduled jobs, not manual ones
-        not is_manual and not schedule_enabled?() ->
-          Logger.info("SitemapSchedulerWorker: Scheduling disabled, skipping regeneration")
-          :ok
-
-        not valid_base_url?() ->
-          Logger.warning("SitemapSchedulerWorker: Base URL not configured, skipping regeneration")
-          :ok
-
-        true ->
-          do_perform_regeneration(args)
-      end
-
     # The chain must survive a skipped or failed run: a scheduled job that
     # returned without rescheduling (base URL briefly empty, one transient
     # generation error) used to stop regeneration until the next boot's
     # `ensure_scheduled/0`. Scheduling still enabled → keep the chain alive.
+    #
+    # Before the build, not after it: a build cut off by the job's timeout is
+    # shut down where it stands and never reaches the code after it, so a site
+    # whose build ran too long on every attempt lost its schedule. The insert
+    # is unique among waiting jobs, so a retried attempt adds nothing.
     if args["scheduled"] and schedule_enabled?() and Sitemap.enabled?() do
       schedule_next()
     end
 
-    result
+    cond do
+      # Sitemap module must be enabled for any regeneration
+      not Sitemap.enabled?() ->
+        Logger.info("SitemapSchedulerWorker: Sitemap module disabled, skipping regeneration")
+        :ok
+
+      # Schedule check only applies to scheduled jobs, not manual ones
+      not is_manual and not schedule_enabled?() ->
+        Logger.info("SitemapSchedulerWorker: Scheduling disabled, skipping regeneration")
+        :ok
+
+      not valid_base_url?() ->
+        Logger.warning("SitemapSchedulerWorker: Base URL not configured, skipping regeneration")
+        :ok
+
+      true ->
+        do_perform_regeneration(args)
+    end
   end
 
   defp valid_base_url? do
@@ -177,7 +179,10 @@ defmodule PhoenixKit.Modules.Sitemap.SchedulerWorker do
 
   The job is unique while it waits: a burst of settings changes queues one
   build. A build that is already running does not count, so a change made
-  during it still gets a build after it.
+  during it still gets a build of its own. Builds are not serialised: that one
+  starts as soon as the queue has a free slot, beside the running one, and
+  the newer generation is the one that stays published (`Store.publish/4`
+  drops the older).
 
   ## Options
 
