@@ -6,8 +6,9 @@ defmodule PhoenixKit.Notifications.DigestWorker do
 
   One cron entry per cadence enqueues this worker with `%{"cadence" => "hourly"}`
   etc. The window is simply the cadence period (the hourly cron counts the last
-  hour, daily the last day, …) — so there's **no per-user last-sent state** to
-  track. For each user who routes a type to a channel on this cadence, it counts
+  hour, daily the last day, …), ending at the cron tick that inserted the job
+  rather than at the moment it runs, so a late run loses nothing and there's
+  **no per-user last-sent state** to track. For each user who routes a type to a channel on this cadence, it counts
   that type's events in the window from the activity log and, if any, delivers a
   single summary ("You have 1,432 new likes in the last hour.") via the channel.
 
@@ -52,7 +53,7 @@ defmodule PhoenixKit.Notifications.DigestWorker do
       when is_map_key(@windows, cadence) do
     # Honor the global kill switch — same gate immediate notifications pass.
     if Notifications.enabled?() do
-      since = DateTime.add(UtilsDate.utc_now(), -@windows[cadence], :second)
+      since = job_range(job, cadence)
       window = job_window(job, cadence)
 
       cadence
@@ -216,7 +217,7 @@ defmodule PhoenixKit.Notifications.DigestWorker do
     end)
   end
 
-  defp count_events(user_uuid, type_key, since) do
+  defp count_events(user_uuid, type_key, {since, until}) do
     case actions_for_type(type_key) do
       [] ->
         0
@@ -227,6 +228,7 @@ defmodule PhoenixKit.Notifications.DigestWorker do
         from(e in Entry,
           where:
             e.target_uuid == ^user_uuid and e.action in ^actions and e.inserted_at >= ^since and
+              e.inserted_at < ^until and
               (is_nil(e.actor_uuid) or e.actor_uuid != e.target_uuid)
         )
         |> repo().aggregate(:count)
@@ -241,6 +243,25 @@ defmodule PhoenixKit.Notifications.DigestWorker do
     end)
     |> Enum.find_value([], fn {key, actions} -> if key == type_key, do: actions end)
   end
+
+  # The stretch of time one job counts: the cadence period ending at the cron
+  # tick that inserted it (`inserted_at` cut to the minute, as cron ticks are
+  # per minute), as `{since, until}` with `until` excluded.
+  #
+  # Not "the period before now": a job that executes late (a busy queue, a
+  # restart, a retry) would then start counting later than the previous run
+  # stopped, and the events in between would be in no digest at all, having
+  # never been delivered one by one either. Tied to the tick, one job's
+  # stretch ends exactly where the next one's begins, whenever each executes.
+  # A job that was never inserted (a direct call) counts up to now.
+  @doc false
+  def job_range(%Oban.Job{inserted_at: %DateTime{} = at}, cadence) do
+    range_until(%{at | second: 0, microsecond: {0, 6}}, cadence)
+  end
+
+  def job_range(_job, cadence), do: range_until(UtilsDate.utc_now(), cadence)
+
+  defp range_until(until, cadence), do: {DateTime.add(until, -@windows[cadence], :second), until}
 
   # The cadence window the job stands for: its `inserted_at` truncated to the
   # cadence. Not "now", and not `scheduled_at`: Oban rewrites `scheduled_at`
