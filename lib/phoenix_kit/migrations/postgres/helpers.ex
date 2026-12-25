@@ -52,7 +52,7 @@ defmodule PhoenixKit.Migrations.Postgres.Helpers do
   a migration context, e.g. `mix phoenix_kit.repair`.
   """
 
-  @prefix_format ~r/^[a-z_][a-z0-9_]*$/
+  @prefix_format ~r/\A[a-z_][a-z0-9_]*\z/
 
   # The V26/V56 conventions embed the schema PREFIX directly into a handful
   # of index names (`"#{prefix}_" <> base_name`, materialized by
