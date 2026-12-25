@@ -18,7 +18,12 @@ defmodule PhoenixKit.Integration.Sitemap.BuildQueueTest.ProbeSource do
       fun -> fun.()
     end
 
-    [UrlEntry.new(%{loc: Keyword.fetch!(opts, :base_url) <> "/probe", source: :build_queue_probe})]
+    [
+      UrlEntry.new(%{
+        loc: Keyword.fetch!(opts, :base_url) <> "/probe",
+        source: :build_queue_probe
+      })
+    ]
   end
 end
 
