@@ -2043,6 +2043,16 @@ defmodule PhoenixKitWeb.Integration do
       else: Application.get_env(:phoenix_kit, :extra_live_session_on_mount, [])
   end
 
+  # What `__mix_recompile__?/0` compares the compiled-in list with: the same
+  # rule as `extra_on_mount/0`. Core's own router compiles in `[]` whatever the
+  # config says, so comparing that with the configured hooks called it stale on
+  # every check, for good, on any host that sets the option.
+  defp live_extra_on_mount do
+    if Process.get(@own_router_key),
+      do: [],
+      else: quote(do: Application.get_env(:phoenix_kit, :extra_live_session_on_mount, []))
+  end
+
   defp note_router(caller_module),
     do: Process.put(@own_router_key, caller_module == PhoenixKitWeb.Router)
 
@@ -2402,8 +2412,7 @@ defmodule PhoenixKitWeb.Integration do
       @doc false
       def __mix_recompile__? do
         unquote(current_hash) != PhoenixKit.ModuleDiscovery.module_hash_fast() or
-          unquote(Macro.escape(extra_on_mount())) !=
-            Application.get_env(:phoenix_kit, :extra_live_session_on_mount, []) or
+          unquote(Macro.escape(extra_on_mount())) != unquote(live_extra_on_mount()) or
           unquote(PhoenixKit.Config.get_admin_path()) != PhoenixKit.Config.get_admin_path() or
           unquote(PhoenixKit.Config.user_dashboard_enabled?()) !=
             PhoenixKit.Config.user_dashboard_enabled?() or
