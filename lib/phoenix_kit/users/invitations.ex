@@ -179,14 +179,19 @@ defmodule PhoenixKit.Users.Invitations do
   @doc """
   Lists pending, non-expired invitations for a given email.
   Preloads the `:organization` association for display in banners.
+
+  The address is compared without regard to case, as `invitee?/2` and the
+  account lookup do: the invitation column is plain text, while an account's
+  address is `citext` and kept as typed.
   """
   def list_pending_for_email(email) when is_binary(email) do
     repo = RepoHelper.repo()
     now = DateTime.utc_now()
+    address = email |> String.trim() |> String.downcase()
 
     from(i in OrganizationInvitation,
       where:
-        i.email == ^email and
+        fragment("lower(?)", i.email) == ^address and
           i.status == :pending and
           i.expires_at > ^now,
       preload: [:organization, :relationship_type]
@@ -507,7 +512,8 @@ defmodule PhoenixKit.Users.Invitations do
             from(i in OrganizationInvitation,
               where:
                 i.organization_uuid == ^organization.uuid and
-                  i.email == ^email and i.kind == :member and
+                  fragment("lower(?)", i.email) == ^String.downcase(email) and
+                  i.kind == :member and
                   i.status == :pending
             )
             |> repo.one()
