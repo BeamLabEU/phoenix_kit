@@ -661,8 +661,12 @@ defmodule PhoenixKit.Settings do
         # Setting doesn't exist in database (cached result)
         default
 
+      nil ->
+        # A row whose value is NULL: the same answer the miss path gave.
+        default
+
       value ->
-        # Cache hit with actual value (including nil if setting exists with nil value)
+        # Cache hit with actual value
         value
     end
   rescue
@@ -1077,8 +1081,12 @@ defmodule PhoenixKit.Settings do
         # Setting doesn't exist in database (cached result)
         default
 
+      nil ->
+        # A row with no JSON value: the same answer the miss path gave.
+        default
+
       value ->
-        # Cache hit with actual value (including nil if setting exists with nil value)
+        # Cache hit with actual value
         value
     end
   rescue
@@ -2907,6 +2915,12 @@ defmodule PhoenixKit.Settings do
 
         %Setting{value: value} when not is_nil(value) and value != "" ->
           # Has meaningful string value but no JSON - cache nil for JSON lookup
+          PhoenixKit.Cache.put(@cache_name, key, nil, if_generation: generation)
+          nil
+
+        %Setting{} ->
+          # A row with neither a JSON nor a string value (a value blanked to
+          # NULL): no JSON to return, and not a reason to raise on every read.
           PhoenixKit.Cache.put(@cache_name, key, nil, if_generation: generation)
           nil
 
