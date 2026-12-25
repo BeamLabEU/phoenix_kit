@@ -56,6 +56,29 @@ defmodule PhoenixKitWeb.Users.QrLoginConfirmTest do
     end
   end
 
+  describe "approving from a borrowed session" do
+    test "is refused and leaves the request pending" do
+      {:ok, %{token: token}} = QrLoginContext.create_request(meta: %{browser: "Safari"})
+
+      socket = %Phoenix.LiveView.Socket{
+        assigns: %{
+          __changed__: %{},
+          flash: %{},
+          token: token,
+          impersonated: true,
+          kf_state: :pending,
+          phoenix_kit_current_user: %{uuid: Ecto.UUID.generate()}
+        }
+      }
+
+      assert {:noreply, socket} = QrLoginConfirm.handle_event("keyfob_approve", %{}, socket)
+
+      assert socket.assigns.kf_state == :pending
+      assert socket.assigns.flash["error"] =~ "signed in as another user"
+      assert {:ok, %{state: :pending}} = QrLoginContext.peek(token)
+    end
+  end
+
   describe "when the store cannot answer" do
     test "a store that is not running reads as expired" do
       # keyfob 0.1.1 made its own store's reads total, so this arrives as the
