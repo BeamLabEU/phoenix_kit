@@ -220,7 +220,14 @@ defmodule PhoenixKit.MixProject do
       # one resolved version instead of each pulling its own and risking
       # mismatches. Modules (e.g. phoenix_kit_comments) call MDEx directly and
       # rely on it being provided transitively through phoenix_kit.
-      {:mdex, "~> 0.13"},
+      #
+      # MDEx 0.16 no longer brings a parser: without `mdex_native` (the comrak
+      # NIF every earlier version pulled in) or `mdex_pure` beside it, every
+      # call raises "MDEx needs a parser". The two move together: MDEx 0.16
+      # needs `mdex_native` 0.5, does not say so in its own requirements, and
+      # earlier versions do not work with 0.5. Raise both floors at once.
+      {:mdex, "~> 0.16"},
+      {:mdex_native, "~> 0.5"},
       # mdex_native builds from source (instead of downloading a precompiled
       # NIF) when MDEX_NATIVE_BUILD=1 is set in the environment; that path
       # requires rustler itself, not just rustler_precompiled.

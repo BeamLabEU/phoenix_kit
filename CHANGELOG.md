@@ -85,6 +85,13 @@
 
 ### Fixed
 
+- **Markdown and HTML sanitizing work with MDEx 0.16.** MDEx 0.16 no longer brings its
+  parser, so a site that got it through `mix deps.update` raised "MDEx needs a parser" on
+  every page with markdown or sanitized HTML, and in every mail with a markdown body. Core
+  now requires `mdex ~> 0.16` together with `mdex_native ~> 0.5`; `mix deps.update phoenix_kit
+  mdex mdex_native` brings both. A site that added `{:mdex_native, "~> 0.5"}` itself may keep
+  or remove the line. One that pins `mdex` below 0.16 has to raise the pin.
+
 - **A page that mounts the audio recorder as a live component works again.** 3.13.0 added
   `send_label`, `send_icon` and `sending_label`, and the recorder raised a `KeyError` when they
   were not passed. That took down the comment composer (`phoenix_kit_comments`, attachments on)
