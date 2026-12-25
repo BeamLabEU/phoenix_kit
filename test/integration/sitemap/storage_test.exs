@@ -377,6 +377,22 @@ defmodule PhoenixKit.Integration.Sitemap.StorageTest do
     assert star.status == 304
   end
 
+  test "?format=html serves the view the build stored, without building one", %{dir: dir} do
+    build!()
+    {:ok, :synced} = LocalStore.sync_now(dir: dir)
+    {:ok, stored} = Store.read_published("", "sitemap-grouped.html")
+
+    # A request that built the view itself would walk the sources, and fail here.
+    :persistent_term.put({FlakySource, :raise}, true)
+
+    for _ <- 1..2 do
+      conn = get(build_conn(), "/phoenix_kit/sitemap.xml?format=html&style=table")
+      assert conn.status == 200
+      assert conn.resp_body =~ "/flaky-page"
+      assert conn.resp_body == stored
+    end
+  end
+
   test "doctor reads the published generation and a failed build after it" do
     assert Doctor.published_sitemap("public", Repo) == :none
     build!()

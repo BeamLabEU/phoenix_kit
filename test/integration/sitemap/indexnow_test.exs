@@ -1,6 +1,7 @@
 defmodule PhoenixKit.Integration.Sitemap.IndexNowTest.PagesSource do
   @moduledoc false
-  # Lists the pages `:persistent_term` names, without lastmod (stable bytes).
+  # Lists the pages `:persistent_term` names, without lastmod (stable bytes) unless
+  # the test gives one.
   @behaviour PhoenixKit.Modules.Sitemap.Sources.Source
 
   alias PhoenixKit.Modules.Sitemap.UrlEntry
@@ -14,7 +15,14 @@ defmodule PhoenixKit.Integration.Sitemap.IndexNowTest.PagesSource do
   @impl true
   def collect(opts) do
     for page <- :persistent_term.get({__MODULE__, :pages}, ["/a"]) do
-      UrlEntry.new(%{loc: Keyword.fetch!(opts, :base_url) <> page, source: :indexnow_pages})
+      # A page is a path, or `{path, lastmod}`.
+      {path, lastmod} = if is_tuple(page), do: page, else: {page, nil}
+
+      UrlEntry.new(%{
+        loc: Keyword.fetch!(opts, :base_url) <> path,
+        lastmod: lastmod,
+        source: :indexnow_pages
+      })
     end
   end
 end
@@ -192,6 +200,34 @@ defmodule PhoenixKit.Integration.Sitemap.IndexNowTest do
 
       assert %{"status" => "sent", "url_count" => 2, "message" => "HTTP 202"} =
                IndexNow.last_submission()
+    end
+
+    test "a page whose lastmod moved is sent again, and only that page" do
+      enable!()
+      pages([{"/a", ~D[2026-01-01]}, {"/b", ~D[2026-01-01]}])
+      assert :ok = run_job(build!())
+      assert_received {:indexnow_request, _, _}
+
+      pages([{"/a", ~D[2026-02-02]}, {"/b", ~D[2026-01-01]}])
+      assert :ok = run_job(build!())
+      assert_received {:indexnow_request, _, %{"urlList" => urls}}
+      assert urls == [@base_url <> "/a"]
+    end
+
+    test "more URLs than one request takes are sent in requests of max_urls/0" do
+      key = enable!()
+      pages(for n <- 1..(IndexNow.max_urls() + 1), do: "/p#{n}")
+      generation = build!()
+
+      assert [first, second] = IndexNow.submissions(generation, :all, key)
+      assert length(first.urls) == IndexNow.max_urls()
+      assert length(second.urls) == 1
+      refute first.truncated
+
+      for submission <- [first, second] do
+        assert submission.host == "indexnow.example.com"
+        assert submission.key_location == "https://indexnow.example.com/indexnow-#{key}.txt"
+      end
     end
 
     test "an unchanged rebuild sends nothing; a change sends the new and the removed URLs" do
