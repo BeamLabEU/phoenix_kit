@@ -88,9 +88,14 @@
 - **Markdown and HTML sanitizing work with MDEx 0.16.** MDEx 0.16 no longer brings its
   parser, so a site that got it through `mix deps.update` raised "MDEx needs a parser" on
   every page with markdown or sanitized HTML, and in every mail with a markdown body. Core
-  now requires `mdex ~> 0.16` together with `mdex_native ~> 0.5`; `mix deps.update phoenix_kit
-  mdex mdex_native` brings both. A site that added `{:mdex_native, "~> 0.5"}` itself may keep
-  or remove the line. One that pins `mdex` below 0.16 has to raise the pin.
+  now requires `mdex ~> 0.16.0` together with `mdex_native ~> 0.5.0`; `mix deps.update
+  phoenix_kit mdex mdex_native` brings both (add `makeup` if it is locked below 1.2). A site
+  that added `{:mdex_native, "~> 0.5"}` itself may keep or remove the line; one that added
+  `mdex_pure` should remove it, or name its parser in `config :mdex, parser: MDExPure`. One
+  that pins `mdex` below 0.16 has to raise the pin. **If your own code calls
+  `MDEx.safe_html/2`:** `sanitize: nil` now switches the sanitizer off, where 0.15 applied
+  its defaults; leave the option out, or pass `MDEx.Document.default_sanitize_options()`.
+  Core never passes `nil`.
 
 - **A page that mounts the audio recorder as a live component works again.** 3.13.0 added
   `send_label`, `send_icon` and `sending_label`, and the recorder raised a `KeyError` when they

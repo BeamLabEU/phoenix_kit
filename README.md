@@ -43,8 +43,8 @@ See [Installation Options](#installation-options) below for advanced flags and f
 
 ### If the build fails on `mdex` / `mdex_native`
 
-PhoenixKit renders markdown through `mdex`, which normally downloads a
-precompiled NIF. Two situations make it build from source instead, and both
+PhoenixKit renders markdown through `mdex`, whose parser, `mdex_native`,
+normally downloads a precompiled NIF. Two situations make it build from source instead, and both
 need `rustler` — which is a *host* dependency, because an optional dep is not
 resolved transitively:
 
