@@ -2748,23 +2748,67 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
   defp check_email do
     email_verdict(
       Application.get_env(:swoosh, :api_client),
-      PhoenixKit.Mailer.get_from_email()
+      PhoenixKit.Mailer.get_from_email(),
+      email_send_path()
     )
   end
 
+  # Where the kit's mail goes, in the shape `email_verdict/3` judges:
+  # `{:integration, provider_key}` or `{:mailer, adapter}`; `:unknown` when it
+  # cannot be read (no database here), which is judged as the strictest case.
+  defp email_send_path do
+    case PhoenixKit.Mailer.resolved_send_path() do
+      {:integration, uuid} ->
+        provider =
+          case PhoenixKit.Integrations.get_integration_by_uuid(uuid) do
+            {:ok, %{provider: provider}} -> provider
+            _ -> nil
+          end
+
+        {:integration, provider}
+
+      {:mailer, _mailer, adapter} ->
+        {:mailer, adapter}
+    end
+  rescue
+    _ -> :unknown
+  catch
+    :exit, _ -> :unknown
+  end
+
+  # Adapters that never go through `Swoosh.ApiClient`, so a switched-off client
+  # does not touch them.
+  @non_http_adapters [
+    Swoosh.Adapters.Local,
+    Swoosh.Adapters.Test,
+    Swoosh.Adapters.Logger,
+    Swoosh.Adapters.SMTP,
+    Swoosh.Adapters.Sendmail
+  ]
+  # Adapters that deliver nowhere real, so a placeholder sender is fine.
+  @local_adapters [Swoosh.Adapters.Local, Swoosh.Adapters.Test, Swoosh.Adapters.Logger]
+
   @doc false
   # Pure: `api_client` is `config :swoosh, :api_client` as this environment
-  # sees it, `from_email` the sender the kit sends as.
-  def email_verdict(api_client, from_email) do
+  # sees it, `from_email` the sender the kit sends as, `send_path` where the
+  # mail goes (see `email_send_path/0`). A switched-off client is named only
+  # when the mail goes through an HTTP adapter (an Amazon SES or Brevo
+  # integration, a static HTTP adapter): phx.new's dev.exs line next to the
+  # Local adapter is not a problem until something sends over HTTP.
+  def email_verdict(api_client, from_email, send_path \\ :unknown) do
     problems =
       Enum.reject(
         [
-          api_client in [nil, false] &&
+          (api_client in [nil, false] and needs_api_client?(send_path)) &&
             "config :swoosh, :api_client is #{inspect(api_client)}: an Amazon SES or Brevo " <>
               "integration (and any other HTTP-based Swoosh adapter) cannot send here. " <>
               "phx.new writes `config :swoosh, :api_client, false` into config/dev.exs; " <>
               "make it `config :swoosh, :api_client, Swoosh.ApiClient.Finch` (leave test.exs alone).",
-          (is_binary(from_email) and String.ends_with?(String.downcase(from_email), "@localhost")) &&
+          (not local_delivery?(send_path) and is_binary(from_email) and
+             String.ends_with?(String.downcase(from_email), [
+               "@localhost",
+               "@localhost.localdomain"
+             ])) &&
             "Mail is sent from #{from_email}, the built-in placeholder: a real relay refuses " <>
               "it (Amazon SES sends only from a verified address). Set Settings -> Emails " <>
               "Transactional -> Sender Identity, or config :phoenix_kit, from_email:."
@@ -2777,6 +2821,15 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
       _ -> {:warn, Enum.join(problems, "\n")}
     end
   end
+
+  defp needs_api_client?({:integration, "smtp"}), do: false
+  defp needs_api_client?({:integration, _provider}), do: true
+  defp needs_api_client?({:mailer, nil}), do: false
+  defp needs_api_client?({:mailer, adapter}), do: adapter not in @non_http_adapters
+  defp needs_api_client?(_unknown), do: true
+
+  defp local_delivery?({:mailer, adapter}), do: adapter in @local_adapters
+  defp local_delivery?(_send_path), do: false
 
   defp check_csp do
     key = Application.get_env(:phoenix_kit, :csp_nonce_assign_key)
