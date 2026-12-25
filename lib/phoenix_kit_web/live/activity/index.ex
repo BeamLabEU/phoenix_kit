@@ -150,7 +150,16 @@ defmodule PhoenixKitWeb.Live.Activity.Index do
     |> assign(:filter_mode, Values.blank_to_nil(params["mode"]))
     |> assign(:filter_action, Values.blank_to_nil(params["action"]))
     |> assign(:filter_resource_type, Values.blank_to_nil(params["resource_type"]))
-    |> assign(:filter_resource_uuid, Values.blank_to_nil(params["resource_uuid"]))
+    |> assign(:filter_resource_uuid, uuid_or_nil(params["resource_uuid"]))
+  end
+
+  # From the URL: anything that is not a UUID filters nothing, instead of
+  # raising a cast error in the query.
+  defp uuid_or_nil(value) do
+    case Ecto.UUID.cast(Values.blank_to_nil(value)) do
+      {:ok, uuid} -> uuid
+      :error -> nil
+    end
   end
 
   defp load_activities(socket) do

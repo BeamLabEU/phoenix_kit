@@ -516,11 +516,17 @@ defmodule PhoenixKit.Activity do
     }
   end
 
-  @doc "Gets a single activity entry by UUID with preloaded associations."
+  @doc """
+  Gets a single activity entry by UUID with preloaded associations.
+
+  `nil` for anything that is not a UUID: the id comes from a URL.
+  """
   def get_entry(uuid) do
-    case repo().get(Entry, uuid) do
-      nil -> nil
-      entry -> entry |> repo().preload([:actor, :target]) |> with_actor_label()
+    with {:ok, uuid} <- Ecto.UUID.cast(uuid),
+         %Entry{} = entry <- repo().get(Entry, uuid) do
+      entry |> repo().preload([:actor, :target]) |> with_actor_label()
+    else
+      _ -> nil
     end
   end
 
