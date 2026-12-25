@@ -785,6 +785,31 @@ defmodule PhoenixKit.Email.ContentTest do
       assert sources.footer == nil
     end
 
+    test "a blank subject file falls back to the default subject", %{tmp_dir: root} do
+      write(root, "register", "subject.txt", "  \n")
+
+      {resolved, sources} =
+        Content.resolve_with_sources("register", user("de"), %{}, defaults(), paths: [root])
+
+      {default, _} =
+        Content.resolve_with_sources("register", user("de"), %{}, defaults(), paths: [])
+
+      # An empty Subject is never what a host meant: the default stands in.
+      assert String.trim(default.subject) != ""
+      assert resolved.subject == default.subject
+      assert sources.subject == {:blank_file, Path.join([root, "register", "subject.txt"])}
+    end
+
+    test "a subject file with content still wins", %{tmp_dir: root} do
+      write(root, "register", "subject.txt", "Eigener Betreff")
+
+      {resolved, sources} =
+        Content.resolve_with_sources("register", user("de"), %{}, defaults(), paths: [root])
+
+      assert resolved.subject == "Eigener Betreff"
+      assert sources.subject == {:file, Path.join([root, "register", "subject.txt"])}
+    end
+
     test "a blank file is told apart from the default it suppresses", %{tmp_dir: root} do
       write(root, "register", "text.txt", "")
 
