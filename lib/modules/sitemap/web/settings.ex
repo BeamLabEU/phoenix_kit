@@ -639,6 +639,19 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Settings do
      )}
   end
 
+  # The build this page queued ended without publishing and without failing
+  # (a newer build was published first, or it had nothing to do): what is
+  # published now is shown, and Regenerate works again.
+  def handle_info({:sitemap_build_skipped, _payload}, socket) do
+    {:noreply,
+     socket
+     |> assign(:generating, false)
+     |> assign(:config, Sitemap.get_config())
+     |> assign(:module_stats, Sitemap.get_module_stats())
+     |> assign(:module_files, FileStorage.list_module_files())
+     |> assign(:build_failure, build_failure())}
+  end
+
   @impl true
   def handle_info({:sitemap_settings_changed, %{type: :style_changed, version: version}}, socket) do
     config = Sitemap.get_config()

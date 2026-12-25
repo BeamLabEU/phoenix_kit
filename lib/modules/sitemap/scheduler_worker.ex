@@ -75,6 +75,7 @@ defmodule PhoenixKit.Modules.Sitemap.SchedulerWorker do
       # Sitemap module must be enabled for any regeneration
       not Sitemap.enabled?() ->
         Logger.info("SitemapSchedulerWorker: Sitemap module disabled, skipping regeneration")
+        broadcast_skipped(:disabled)
         :ok
 
       # Schedule check only applies to scheduled jobs, not manual ones
@@ -84,6 +85,7 @@ defmodule PhoenixKit.Modules.Sitemap.SchedulerWorker do
 
       not valid_base_url?() ->
         Logger.warning("SitemapSchedulerWorker: Base URL not configured, skipping regeneration")
+        broadcast_skipped(:no_base_url)
         :ok
 
       true ->
@@ -399,6 +401,7 @@ defmodule PhoenixKit.Modules.Sitemap.SchedulerWorker do
     case Generator.generate_all(opts) do
       # A newer build was published while this one ran: its numbers stand.
       {:ok, %{published: false}} ->
+        broadcast_skipped(:superseded)
         :ok
 
       {:ok, %{total_urls: url_count, modules: modules}} ->
@@ -424,6 +427,13 @@ defmodule PhoenixKit.Modules.Sitemap.SchedulerWorker do
   # Broadcast sitemap generation completion for real-time UI updates
   defp broadcast_sitemap_generated(url_count) do
     broadcast(:sitemap_generated, %{url_count: url_count, timestamp: UtilsDate.utc_now()})
+  end
+
+  # A run that ends without publishing and without failing (dropped for a
+  # newer build, module off, no base URL): the settings page that queued it is
+  # still showing "generating" and hears neither of the other two messages.
+  defp broadcast_skipped(reason) do
+    broadcast(:sitemap_build_skipped, %{reason: reason, timestamp: UtilsDate.utc_now()})
   end
 
   defp broadcast(event, payload) do
