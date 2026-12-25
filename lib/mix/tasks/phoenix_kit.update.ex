@@ -380,19 +380,22 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
         # second hands it to `full_update/2` (which decides whether it runs at all).
         igniter_pass = fn -> super(argv) end
 
-        # If --status flag, handle directly and exit. Every other run ends
-        # with the list of files it touched (TouchedFiles: Igniter shows a
-        # diff only when it asks, and the steps after it write on their own).
-        TouchedFiles.around(fn -> dispatch(opts, argv, igniter_pass) end)
+        # If --status flag, handle directly and exit: it writes nothing, so it
+        # is not wrapped (the wrapper hashes every project file twice). Every
+        # other run ends with the list of files it touched (TouchedFiles:
+        # Igniter shows a diff only when it asks, and the steps after it write
+        # on their own).
+        if Keyword.get(elem(opts, 0), :status) do
+          show_status(elem(opts, 0))
+          :ok
+        else
+          TouchedFiles.around(fn -> dispatch(opts, argv, igniter_pass) end)
+        end
       end
     end
 
     defp dispatch(opts, argv, igniter_pass) do
       cond do
-        Keyword.get(elem(opts, 0), :status) ->
-          show_status(elem(opts, 0))
-          :ok
-
         Keyword.get(elem(opts, 0), :migrate_only) ->
           migrate_only_update(elem(opts, 0))
 
