@@ -44,6 +44,27 @@ defmodule Mix.Tasks.PhoenixKit.Update.MigrateOnlyTest do
     end
   end
 
+  test "a module left unmigrated fails the task, after the repo is stopped" do
+    floor = MigrationsPostgres.minimum_version()
+
+    steps =
+      Map.put(steps(self(), {:current_version, floor}), :modules, fn _ ->
+        send(self(), {:step, :modules})
+        {:module_failures, ["Shop"]}
+      end)
+
+    capture_io(fn ->
+      error =
+        assert_raise Mix.Error, fn ->
+          Update.run_migrate_only_update([prefix: "public"], steps)
+        end
+
+      assert error.message =~ "Not migrated: Shop"
+    end)
+
+    assert List.last(steps_run()) == :repo_stopped
+  end
+
   test "runs core, Oban and module migrations inside the repo, never app.start" do
     floor = MigrationsPostgres.minimum_version()
     status = {:current_version, floor}

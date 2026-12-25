@@ -444,7 +444,13 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
               """)
 
               Process.delete(:phoenix_kit_retry_pass)
-              :error
+
+              # Not a return value: a Mix task's result does not set the exit
+              # status, and an install that was not updated must not exit 0.
+              Mix.raise(
+                "PhoenixKit update did NOT run: the required configuration is still missing. " <>
+                  "Nothing was migrated."
+              )
           end
       end
     end
@@ -1217,10 +1223,12 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
       end
 
       # Oban's schema step-up, the migrate step, and module migrations
-      run_schema_steps(opts)
+      failed_modules = run_schema_steps(opts)
 
       # Show migration status summary
       show_migration_status(prefix)
+
+      raise_module_failures!(failed_modules)
     end
 
     @doc false
@@ -1246,7 +1254,29 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
       migrate_opts = Keyword.put(opts, :oban_staged, oban_staged)
       steps.migrate.(migrate_opts)
       steps.verify_oban.(oban_staged)
-      steps.modules.(opts)
+      opts |> steps.modules.() |> module_failures()
+    end
+
+    # What the modules step reports: the names of the modules it could not
+    # bring up to date. Anything else (a replaced step in a test) is none.
+    defp module_failures({:module_failures, names}) when is_list(names), do: names
+    defp module_failures(_other), do: []
+
+    @doc false
+    # A module left behind is an install that is not up to date, so the task
+    # must not exit 0 — the same rule as a pending core migration
+    # (`raise_pending_migration/2`). Raised by the callers of
+    # `run_schema_steps/2` once everything after the modules step has run: one
+    # module's failure skips nothing, it only decides the exit status.
+    def raise_module_failures!([]), do: :ok
+
+    def raise_module_failures!(names) when is_list(names) do
+      Mix.raise("""
+      PhoenixKit update is NOT finished. Not migrated: #{Enum.join(names, ", ")}.
+
+      The lines above say why for each module. Fix the cause and run
+      mix phoenix_kit.update again; mix phoenix_kit.status shows every chain.
+      """)
     end
 
     defp default_schema_steps do
@@ -1577,6 +1607,7 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
       case MigrationModules.pending(modules) do
         [] ->
           report_modules_up_to_date(modules)
+          {:module_failures, []}
 
         pending ->
           written = write_pending_module_migrations(pending, prefix)
@@ -1585,7 +1616,10 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
             migrate_host_repo()
           end
 
-          verify_module_migrations(written, prefix)
+          # Left behind: a module whose file could not be written, and one
+          # that is not at its target after the migrate step.
+          not_written = for entry <- pending, entry not in written, do: entry.name
+          {:module_failures, not_written ++ verify_module_migrations(written, prefix)}
       end
     end
 
@@ -1635,17 +1669,20 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
     # repo's own migration path, which is not necessarily the directory we
     # wrote to, and it exits 0 when it finds nothing to do — so an
     # unconditional "✅ migrated" could report success while no SQL ran at all.
-    defp verify_module_migrations([], _prefix), do: :ok
+    #
+    # Returns the names of the modules that are not confirmed up to date.
+    defp verify_module_migrations([], _prefix), do: []
 
     defp verify_module_migrations(written, prefix) do
       after_versions =
         MigrationModules.list(prefix: prefix)
         |> Map.new(&{&1.module, &1})
 
-      Enum.each(written, fn entry ->
+      Enum.flat_map(written, fn entry ->
         case Map.get(after_versions, entry.module) do
           %{status: :up_to_date, installed: installed} ->
             Mix.shell().info("✅ #{entry.name} migrated to V#{pad_version(installed)}")
+            []
 
           %{status: :error, error: error} ->
             Mix.shell().error(
@@ -1653,12 +1690,17 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
                 "Run mix phoenix_kit.status to confirm its schema version."
             )
 
+            [entry.name]
+
           %{status: :ahead_of_code, installed: installed} ->
             Mix.shell().error(
               "❌ #{entry.name} is now at V#{pad_version(installed)}, ahead of what " <>
                 "#{inspect(entry.migration_module)} expects (V#{pad_version(entry.target)}). " <>
                 "Something else migrated it further than this run asked for."
             )
+
+            # Not behind: reported, but not a module left unmigrated.
+            []
 
           %{installed: installed} ->
             Mix.shell().error(
@@ -1668,10 +1710,14 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
                 "`mix ecto.migrate` used."
             )
 
+            [entry.name]
+
           nil ->
             Mix.shell().error(
               "❌ #{entry.name} could not be re-read after migrating; its version is unknown."
             )
+
+            [entry.name]
         end
       end)
     end
@@ -2148,21 +2194,26 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
 
       steps.app_config.()
 
-      steps.with_repo.(fn ->
-        status = steps.installation_status.(prefix)
-        refuse_below_floor!(opts, fn _prefix -> status end)
-        steps.core_migration.(status, prefix)
+      failed_modules =
+        steps.with_repo.(fn ->
+          status = steps.installation_status.(prefix)
+          refuse_below_floor!(opts, fn _prefix -> status end)
+          steps.core_migration.(status, prefix)
 
-        run_schema_steps(opts, %{
-          stage_oban: steps.stage_oban,
-          migrate: fn _opts ->
-            steps.migrate.()
-            steps.verify_core.(prefix)
-          end,
-          verify_oban: steps.verify_oban,
-          modules: steps.modules
-        })
-      end)
+          run_schema_steps(opts, %{
+            stage_oban: steps.stage_oban,
+            migrate: fn _opts ->
+              steps.migrate.()
+              steps.verify_core.(prefix)
+            end,
+            verify_oban: steps.verify_oban,
+            modules: steps.modules
+          })
+        end)
+        |> List.wrap()
+        |> Enum.filter(&is_binary/1)
+
+      raise_module_failures!(failed_modules)
 
       Mix.shell().info("""
 
