@@ -9,6 +9,39 @@ defmodule PhoenixKit.MailerFailureModesTest.RaisingApiClient do
   def post(_url, _headers, _body, _email), do: raise("boom secret=SUPERSECRET")
 end
 
+defmodule PhoenixKit.MailerFailureModesTest.ExitingApiClient do
+  @moduledoc false
+  # An HTTP client whose post exits, the way a call into a dead pool or an
+  # adapter process that went away does.
+  @behaviour Swoosh.ApiClient
+
+  @impl true
+  def post(_url, _headers, _body, _email), do: exit(:boom)
+end
+
+defmodule PhoenixKit.MailerFailureModesTest.ExitingInterceptProvider do
+  @moduledoc false
+  # Tracking whose interceptor exits before anything is handed to a relay.
+  @behaviour PhoenixKit.Email.Provider
+
+  @impl true
+  def intercept_before_send(_email, _opts), do: exit(:boom)
+  @impl true
+  def handle_after_send(_email, _result), do: :ok
+  @impl true
+  def get_aws_region, do: ""
+  @impl true
+  def get_aws_access_key, do: ""
+  @impl true
+  def get_aws_secret_key, do: ""
+  @impl true
+  def aws_configured?, do: false
+  @impl true
+  def send_test_tracking_email(_recipient_email, _user_uuid), do: {:error, :not_supported}
+  @impl true
+  def adapter_to_provider_name(_adapter, default), do: default
+end
+
 defmodule PhoenixKit.MailerFailureModesTest.NilCallingApiClient do
   @moduledoc false
   # A client whose own code calls a function on nil: the same exception as a
@@ -123,6 +156,8 @@ defmodule PhoenixKit.MailerFailureModesTest do
 
   alias PhoenixKit.Integrations
   alias PhoenixKit.Mailer
+  alias PhoenixKit.MailerFailureModesTest.ExitingApiClient
+  alias PhoenixKit.MailerFailureModesTest.ExitingInterceptProvider
   alias PhoenixKit.MailerFailureModesTest.NilCallingApiClient
   alias PhoenixKit.MailerFailureModesTest.OkApiClient
   alias PhoenixKit.MailerFailureModesTest.RaisingAfterSendProvider
@@ -133,6 +168,8 @@ defmodule PhoenixKit.MailerFailureModesTest do
   alias PhoenixKit.Test.Fixtures
   alias PhoenixKit.Users.Auth.User
   alias PhoenixKit.Users.Auth.UserNotifier
+  alias PhoenixKit.Users.Auth.UserToken
+  alias PhoenixKit.Users.MagicLinkRegistration
 
   defp put_env(app, key, value) do
     previous = Application.fetch_env(app, key)
@@ -331,6 +368,62 @@ defmodule PhoenixKit.MailerFailureModesTest do
     end)
 
     refute_received :api_client_posted
+  end
+
+  test "an adapter or an interceptor that exits is an error, not an exit" do
+    put_env(:swoosh, :api_client, ExitingApiClient)
+    uuid = brevo_connection()
+
+    capture_log(fn ->
+      assert {:error, {:delivery_exception, :exit}} =
+               Mailer.deliver_via_integration(message(), uuid)
+    end)
+
+    put_env(:phoenix_kit, :email_provider, ExitingInterceptProvider)
+
+    capture_log(fn ->
+      assert {:error, {:delivery_exception, :exit}} = Mailer.deliver_email(message())
+
+      assert {:error, {:delivery_exception, :exit}} =
+               Mailer.deliver_via_integration(message(), uuid)
+    end)
+  end
+
+  test "send_from_template/4 is an error, not a raise, when it cannot be rendered" do
+    put_env(:phoenix_kit, :template_paths, [:not_a_path])
+
+    capture_log(fn ->
+      assert {:error, {:render_failed, _}} =
+               Mailer.send_from_template("anything", "to@example.com", %{},
+                 defaults: %{subject: "s", text: "t"}
+               )
+    end)
+  end
+
+  test "a registration link whose send raised inside the adapter keeps its token" do
+    # The relay may have taken the message before the adapter raised or exited:
+    # a deleted token would leave a delivered mail with a dead link.
+    put_env(:swoosh, :api_client, RaisingApiClient)
+    {:ok, _} = Settings.update_setting("default_email_integration_uuid", brevo_connection())
+    address = "kept-#{System.unique_integer([:positive])}@example.com"
+
+    capture_log(fn ->
+      assert {:error, {:delivery_exception, RuntimeError}} =
+               MagicLinkRegistration.send_registration_link(address)
+    end)
+
+    assert Repo.get_by(UserToken, sent_to: address, context: "magic_link_registration")
+  end
+
+  test "a registration link that could not be rendered leaves no token behind" do
+    put_env(:phoenix_kit, :template_paths, [:not_a_path])
+    address = "dropped-#{System.unique_integer([:positive])}@example.com"
+
+    capture_log(fn ->
+      assert {:error, {:render_failed, _}} = MagicLinkRegistration.send_registration_link(address)
+    end)
+
+    refute Repo.get_by(UserToken, sent_to: address)
   end
 
   test "the one-call welcome email is an error, not a raise, when it cannot be rendered" do
