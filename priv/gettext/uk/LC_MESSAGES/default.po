@@ -324,7 +324,7 @@ msgstr "Вимкнені облікові записи"
 #: lib/phoenix_kit_web/components/core/dashboard_overview.ex:416
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:45
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:341
-#: lib/phoenix_kit_web/live/users/users.ex:908
+#: lib/phoenix_kit_web/live/users/users.ex:945
 #: lib/phoenix_kit_web/live/users/users.html.heex:1085
 #, elixir-autogen
 msgid "Email Confirmed"
@@ -387,8 +387,8 @@ msgstr "Автентифікація"
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:40
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:339
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:770
-#: lib/phoenix_kit_web/live/users/users.ex:910
-#: lib/phoenix_kit_web/live/users/users.ex:1205
+#: lib/phoenix_kit_web/live/users/users.ex:947
+#: lib/phoenix_kit_web/live/users/users.ex:1242
 #: lib/phoenix_kit_web/live/users/users.html.heex:268
 #: lib/phoenix_kit_web/live/users/users.html.heex:701
 #: lib/phoenix_kit_web/users/user_form.html.heex:307
@@ -669,8 +669,8 @@ msgstr "Маркований список"
 #: lib/modules/storage/web/renditions_component.ex:392
 #: lib/phoenix_kit/mentions/live.ex:260
 #: lib/phoenix_kit_web/comments_gettext_manifest.ex:41
-#: lib/phoenix_kit_web/components/account_menu.ex:602
-#: lib/phoenix_kit_web/components/annotation_composer.ex:661
+#: lib/phoenix_kit_web/components/account_menu.ex:611
+#: lib/phoenix_kit_web/components/annotation_composer.ex:686
 #: lib/phoenix_kit_web/components/core/audio_recorder.ex:489
 #: lib/phoenix_kit_web/components/core/confirm_button.ex:174
 #: lib/phoenix_kit_web/components/core/form_actions.ex:119
@@ -748,17 +748,17 @@ msgstr "Маркований список"
 msgid "Cancel"
 msgstr "Скасувати"
 
-#: lib/phoenix_kit_web/live/users/roles.ex:431
+#: lib/phoenix_kit_web/live/users/roles.ex:414
 #, elixir-autogen, elixir-format
 msgid "Cannot delete role: it is currently assigned to users"
 msgstr "Неможливо видалити роль: її призначено користувачам"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:466
+#: lib/phoenix_kit_web/live/users/user_details.ex:480
 #, elixir-autogen, elixir-format
 msgid "Cannot delete the last system owner"
 msgstr "Неможливо видалити останнього власника системи"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:449
+#: lib/phoenix_kit_web/live/users/user_details.ex:463
 #, elixir-autogen, elixir-format
 msgid "Cannot delete your own account"
 msgstr "Неможливо видалити власний обліковий запис"
@@ -779,7 +779,7 @@ msgstr "Неможливо від'єднати %{provider}. Це ваш єдин
 msgid "City"
 msgstr "Місто"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:532
+#: lib/phoenix_kit_web/live/settings/organization.ex:514
 #, elixir-autogen, elixir-format
 msgid "City is required"
 msgstr "Вкажіть місто"
@@ -792,7 +792,7 @@ msgstr "Натисніть будь-яку позначку чи хрестик,
 #: lib/modules/sitemap/web/settings.html.heex:933
 #: lib/modules/storage/web/libraries_component.ex:327
 #: lib/phoenix_kit/mentions/live.ex:276
-#: lib/phoenix_kit_web/components/account_menu.ex:624
+#: lib/phoenix_kit_web/components/account_menu.ex:633
 #: lib/phoenix_kit_web/components/core/column_settings.ex:196
 #: lib/phoenix_kit_web/components/core/photo_gallery.ex:293
 #: lib/phoenix_kit_web/components/core/preview_card.ex:120
@@ -812,7 +812,7 @@ msgstr "Натисніть будь-яку позначку чи хрестик,
 msgid "Close"
 msgstr "Закрити"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:72
+#: lib/phoenix_kit_web/live/settings/organization.ex:73
 #: lib/phoenix_kit_web/live/settings/organization.html.heex:27
 #, elixir-autogen, elixir-format
 msgid "Company Information"
@@ -823,12 +823,12 @@ msgstr "Інформація про компанію"
 msgid "Company Name"
 msgstr "Назва компанії"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:49
+#: lib/phoenix_kit_web/live/settings/organization.ex:50
 #, elixir-autogen, elixir-format
 msgid "Company information shared across Legal and Billing modules"
 msgstr "Інформація про компанію, спільна для модулів «Правові документи» та «Білінг»"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:525
+#: lib/phoenix_kit_web/live/settings/organization.ex:507
 #, elixir-autogen, elixir-format
 msgid "Company name is required"
 msgstr "Вкажіть назву компанії"
@@ -850,8 +850,8 @@ msgstr "Налаштувати"
 #: lib/phoenix_kit_web/components/core/modal.ex:442
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex:770
 #: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:91
-#: lib/phoenix_kit_web/live/users/user_details.ex:396
-#: lib/phoenix_kit_web/live/users/users.ex:405
+#: lib/phoenix_kit_web/live/users/user_details.ex:400
+#: lib/phoenix_kit_web/live/users/users.ex:409
 #, elixir-autogen, elixir-format
 msgid "Confirm"
 msgstr "Підтвердити"
@@ -920,7 +920,7 @@ msgstr "Основні розділи"
 msgid "Country"
 msgstr "Країна"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:526
+#: lib/phoenix_kit_web/live/settings/organization.ex:508
 #, elixir-autogen, elixir-format
 msgid "Country is required"
 msgstr "Вкажіть країну"
@@ -1182,17 +1182,17 @@ msgstr "Введіть назву ролі (наприклад, Менеджер
 msgid "Error"
 msgstr "Помилка"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:572
+#: lib/phoenix_kit_web/live/users/user_details.ex:600
 #, elixir-autogen, elixir-format
 msgid "Failed to delete note"
 msgstr "Не вдалося видалити нотатку"
 
-#: lib/phoenix_kit_web/live/users/roles.ex:437
+#: lib/phoenix_kit_web/live/users/roles.ex:420
 #, elixir-autogen, elixir-format
 msgid "Failed to delete role"
 msgstr "Не вдалося видалити роль"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:480
+#: lib/phoenix_kit_web/live/users/user_details.ex:494
 #, elixir-autogen, elixir-format
 msgid "Failed to delete user"
 msgstr "Не вдалося видалити користувача"
@@ -1248,13 +1248,13 @@ msgstr "Не вдалося зберегти стандарти"
 msgid "Failed to save settings"
 msgstr "Не вдалося зберегти налаштування"
 
-#: lib/phoenix_kit_web/live/users/roles.ex:398
+#: lib/phoenix_kit_web/live/users/roles.ex:381
 #, elixir-autogen, elixir-format
 msgid "Failed to update permissions"
 msgstr "Не вдалося оновити дозволи"
 
 #: lib/modules/sitemap/web/settings.ex:582
-#: lib/modules/sitemap/web/settings.ex:921
+#: lib/modules/sitemap/web/settings.ex:934
 #: lib/phoenix_kit_web/legal_gettext_manifest.ex:70
 #, elixir-autogen, elixir-format
 msgid "Failed to update setting"
@@ -1273,7 +1273,7 @@ msgstr "Функціональні модулі"
 #: lib/modules/storage/web/library_page.html.heex:166
 #: lib/modules/storage/web/settings.html.heex:124
 #: lib/modules/storage/web/settings.html.heex:149
-#: lib/phoenix_kit/users/auth.ex:4684
+#: lib/phoenix_kit/users/auth.ex:4706
 #: lib/phoenix_kit_web/components/core/preview_card.ex:297
 #: lib/phoenix_kit_web/live/users/libraries.html.heex:104
 #, elixir-autogen, elixir-format
@@ -1341,8 +1341,8 @@ msgstr "Зображення"
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:42
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:339
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:774
-#: lib/phoenix_kit_web/live/users/users.ex:910
-#: lib/phoenix_kit_web/live/users/users.ex:1205
+#: lib/phoenix_kit_web/live/users/users.ex:947
+#: lib/phoenix_kit_web/live/users/users.ex:1242
 #: lib/phoenix_kit_web/live/users/users.html.heex:269
 #: lib/phoenix_kit_web/live/users/users.html.heex:705
 #: lib/phoenix_kit_web/users/user_form.html.heex:309
@@ -1418,12 +1418,12 @@ msgstr "Останнє оновлення"
 msgid "Legal Settings"
 msgstr "Налаштування правових документів"
 
-#: lib/phoenix_kit_web/live/modules.ex:525
+#: lib/phoenix_kit_web/live/modules.ex:531
 #, elixir-autogen, elixir-format
 msgid "Legal module disabled"
 msgstr "Модуль «Правові документи» вимкнено"
 
-#: lib/phoenix_kit_web/live/modules.ex:526
+#: lib/phoenix_kit_web/live/modules.ex:532
 #, elixir-autogen, elixir-format
 msgid "Legal module enabled"
 msgstr "Модуль «Правові документи» увімкнено"
@@ -1490,13 +1490,13 @@ msgstr "Вперше в %{project_title}?"
 
 #: lib/phoenix_kit_web/live/settings/users.html.heex:557
 #: lib/phoenix_kit_web/live/settings/users.html.heex:633
-#: lib/phoenix_kit_web/live/users/user_details.ex:1041
-#: lib/phoenix_kit_web/live/users/user_details.ex:1042
-#: lib/phoenix_kit_web/live/users/users.ex:1033
-#: lib/phoenix_kit_web/live/users/users.ex:1323
-#: lib/phoenix_kit_web/live/users/users.ex:1325
-#: lib/phoenix_kit_web/live/users/users.ex:1350
-#: lib/phoenix_kit_web/live/users/users.ex:1352
+#: lib/phoenix_kit_web/live/users/user_details.ex:1085
+#: lib/phoenix_kit_web/live/users/user_details.ex:1086
+#: lib/phoenix_kit_web/live/users/users.ex:1070
+#: lib/phoenix_kit_web/live/users/users.ex:1360
+#: lib/phoenix_kit_web/live/users/users.ex:1362
+#: lib/phoenix_kit_web/live/users/users.ex:1387
+#: lib/phoenix_kit_web/live/users/users.ex:1389
 #: lib/phoenix_kit_web/live/users/users.html.heex:382
 #, elixir-autogen, elixir-format
 msgid "No"
@@ -1512,7 +1512,7 @@ msgstr "Без опису"
 msgid "No notes yet"
 msgstr "Нотаток ще немає"
 
-#: lib/phoenix_kit_web/live/users/roles.ex:360
+#: lib/phoenix_kit_web/live/users/roles.ex:343
 #, elixir-autogen, elixir-format
 msgid "No role selected"
 msgstr "Роль не вибрано"
@@ -1556,17 +1556,17 @@ msgstr "Не налаштовано"
 msgid "Not confirmed"
 msgstr "Не підтверджено"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:499
+#: lib/phoenix_kit_web/live/users/user_details.ex:513
 #, elixir-autogen, elixir-format
 msgid "Note added successfully"
 msgstr "Нотатку успішно додано"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:569
+#: lib/phoenix_kit_web/live/users/user_details.ex:591
 #, elixir-autogen, elixir-format
 msgid "Note deleted successfully"
 msgstr "Нотатку успішно видалено"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:545
+#: lib/phoenix_kit_web/live/users/user_details.ex:559
 #, elixir-autogen, elixir-format
 msgid "Note updated successfully"
 msgstr "Нотатку успішно оновлено"
@@ -1630,7 +1630,7 @@ msgstr "Опції"
 msgid "Or continue with"
 msgstr "Або продовжити через"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:251
+#: lib/phoenix_kit_web/live/settings/organization.ex:252
 #, elixir-autogen, elixir-format
 msgid "Organization information saved"
 msgstr "Дані організації збережено"
@@ -1656,7 +1656,7 @@ msgid "Page published successfully"
 msgstr "Сторінку успішно опубліковано"
 
 #: lib/phoenix_kit/integrations/providers.ex:1577
-#: lib/phoenix_kit_web/components/account_menu.ex:586
+#: lib/phoenix_kit_web/components/account_menu.ex:595
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1456
 #: lib/phoenix_kit_web/live/settings/users.ex:481
 #: lib/phoenix_kit_web/live/settings/website_access.html.heex:69
@@ -1697,7 +1697,7 @@ msgstr "Дозволи"
 msgid "Permissions for"
 msgstr "Дозволи для"
 
-#: lib/phoenix_kit_web/live/users/roles.ex:385
+#: lib/phoenix_kit_web/live/users/roles.ex:368
 #, elixir-autogen, elixir-format
 msgid "Permissions updated for %{role_name}"
 msgstr "Дозволи оновлено для ролі %{role_name}"
@@ -1707,13 +1707,13 @@ msgstr "Дозволи оновлено для ролі %{role_name}"
 msgid "PhoenixKit Version"
 msgstr "Версія PhoenixKit"
 
-#: lib/phoenix_kit_web/live/modules.ex:512
+#: lib/phoenix_kit_web/live/modules.ex:518
 #, elixir-autogen, elixir-format
 msgid "Please enable Publishing module first"
 msgstr "Спершу ввімкніть модуль «Публікації»"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:751
-#: lib/phoenix_kit_web/live/settings/organization.ex:752
+#: lib/phoenix_kit_web/live/settings/organization.ex:733
+#: lib/phoenix_kit_web/live/settings/organization.ex:734
 #, elixir-autogen, elixir-format
 msgid "Postal Code"
 msgstr "Поштовий індекс"
@@ -1810,7 +1810,7 @@ msgstr "Відхилити"
 msgid "Reject All"
 msgstr "Відхилити все"
 
-#: lib/phoenix_kit_web/components/account_menu.ex:523
+#: lib/phoenix_kit_web/components/account_menu.ex:532
 #: lib/phoenix_kit_web/components/core/column_settings.ex:143
 #: lib/phoenix_kit_web/components/core/file_upload.ex:371
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:225
@@ -1876,8 +1876,8 @@ msgstr "Роль"
 msgid "Role \"%{role_name}\" created. Click Permissions to configure access."
 msgstr "Роль «%{role_name}» створено. Натисніть «Дозволи», щоб налаштувати доступ."
 
-#: lib/phoenix_kit_web/live/users/roles.ex:594
-#: lib/phoenix_kit_web/live/users/roles.ex:610
+#: lib/phoenix_kit_web/live/users/roles.ex:577
+#: lib/phoenix_kit_web/live/users/roles.ex:593
 #, elixir-autogen, elixir-format
 msgid "Role \"%{role_name}\" was deleted"
 msgstr "Роль «%{role_name}» видалено"
@@ -1902,7 +1902,7 @@ msgstr "Статистика ролей"
 msgid "Role created successfully"
 msgstr "Роль успішно створено"
 
-#: lib/phoenix_kit_web/live/users/roles.ex:413
+#: lib/phoenix_kit_web/live/users/roles.ex:396
 #, elixir-autogen, elixir-format
 msgid "Role deleted successfully"
 msgstr "Роль успішно видалено"
@@ -1913,9 +1913,9 @@ msgid "Role no longer exists"
 msgstr "Ролі більше не існує"
 
 #: lib/phoenix_kit_web/live/users/permissions_matrix.ex:104
-#: lib/phoenix_kit_web/live/users/roles.ex:285
-#: lib/phoenix_kit_web/live/users/user_details.ex:871
-#: lib/phoenix_kit_web/live/users/users.ex:801
+#: lib/phoenix_kit_web/live/users/roles.ex:268
+#: lib/phoenix_kit_web/live/users/user_details.ex:915
+#: lib/phoenix_kit_web/live/users/users.ex:838
 #, elixir-autogen, elixir-format
 msgid "Role not found"
 msgstr "Роль не знайдено"
@@ -2035,7 +2035,7 @@ msgstr "Виберіть розділи й модулі, до яких ця ро
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:406
 #: lib/phoenix_kit/users/permissions.ex:760
 #: lib/phoenix_kit_web/components/admin_nav.ex:327
-#: lib/phoenix_kit_web/components/layouts/root.html.heex:116
+#: lib/phoenix_kit_web/components/layouts/root.html.heex:114
 #: lib/phoenix_kit_web/components/user_dashboard_nav.ex:207
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1429
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1527
@@ -2052,7 +2052,7 @@ msgstr "Виберіть розділи й модулі, до яких ця ро
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:8
 #: lib/phoenix_kit_web/live/settings/integrations.ex:44
 #: lib/phoenix_kit_web/live/settings/notification_messages.ex:64
-#: lib/phoenix_kit_web/live/settings/organization.ex:51
+#: lib/phoenix_kit_web/live/settings/organization.ex:52
 #: lib/phoenix_kit_web/live/settings/overview.ex:34
 #: lib/phoenix_kit_web/live/settings/sections.ex:356
 #: lib/phoenix_kit_web/live/settings/send_profile_form.ex:23
@@ -2078,7 +2078,7 @@ msgid "Sign in"
 msgstr "Увійти"
 
 #: lib/modules/sitemap/web/settings.html.heex:536
-#: lib/phoenix_kit_web/live/settings/organization.ex:76
+#: lib/phoenix_kit_web/live/settings/organization.ex:77
 #: lib/phoenix_kit_web/live/settings/organization.html.heex:573
 #, elixir-autogen, elixir-format
 msgid "Site URL"
@@ -2089,8 +2089,8 @@ msgstr "URL сайту"
 msgid "Start by creating your first custom role."
 msgstr "Почніть зі створення своєї першої власної ролі."
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:733
-#: lib/phoenix_kit_web/live/settings/organization.ex:734
+#: lib/phoenix_kit_web/live/settings/organization.ex:715
+#: lib/phoenix_kit_web/live/settings/organization.ex:716
 #, elixir-autogen, elixir-format
 msgid "State/Province"
 msgstr "Область/штат"
@@ -2117,7 +2117,7 @@ msgstr "Область/штат"
 #: lib/phoenix_kit_web/live/settings/email_sending.html.heex:300
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:64
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:144
-#: lib/phoenix_kit_web/live/settings/send_profiles.ex:98
+#: lib/phoenix_kit_web/live/settings/send_profiles.ex:119
 #: lib/phoenix_kit_web/live/settings/send_profiles.html.heex:52
 #: lib/phoenix_kit_web/live/settings/users.html.heex:560
 #: lib/phoenix_kit_web/live/settings/users.html.heex:604
@@ -2137,7 +2137,7 @@ msgstr "Статус"
 msgid "Street Address"
 msgstr "Вулиця, будинок"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:531
+#: lib/phoenix_kit_web/live/settings/organization.ex:513
 #, elixir-autogen, elixir-format
 msgid "Street address is required"
 msgstr "Вкажіть вулицю й будинок"
@@ -2167,7 +2167,7 @@ msgstr "Системна роль"
 msgid "System Roles"
 msgstr "Системні ролі"
 
-#: lib/phoenix_kit_web/live/users/roles.ex:441
+#: lib/phoenix_kit_web/live/users/roles.ex:424
 #, elixir-autogen, elixir-format
 msgid "System roles cannot be deleted"
 msgstr "Системні ролі не можна видаляти"
@@ -2182,9 +2182,9 @@ msgstr "Системні ролі не можна редагувати"
 msgid "Tax & Registration"
 msgstr "Податки та реєстрація"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:747
-#: lib/phoenix_kit_web/live/settings/organization.ex:748
-#: lib/phoenix_kit_web/live/settings/organization.ex:762
+#: lib/phoenix_kit_web/live/settings/organization.ex:729
+#: lib/phoenix_kit_web/live/settings/organization.ex:730
+#: lib/phoenix_kit_web/live/settings/organization.ex:744
 #, elixir-autogen, elixir-format
 msgid "Tax ID"
 msgstr "Податковий номер"
@@ -2194,8 +2194,8 @@ msgstr "Податковий номер"
 msgid "This action cannot be undone."
 msgstr "Цю дію не можна скасувати."
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:699
-#: lib/phoenix_kit_web/live/users/user_details.ex:717
+#: lib/phoenix_kit_web/live/users/user_details.ex:727
+#: lib/phoenix_kit_web/live/users/user_details.ex:745
 #, elixir-autogen, elixir-format
 msgid "This user has been deleted"
 msgstr "Цього користувача видалено"
@@ -2294,8 +2294,8 @@ msgstr "Використовується в юридичних документ�
 msgid "Used in legal documents and sitemap generation"
 msgstr "Використовується в юридичних документах і для створення карти сайту"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:442
-#: lib/phoenix_kit_web/live/users/users.ex:1441
+#: lib/phoenix_kit_web/live/users/user_details.ex:456
+#: lib/phoenix_kit_web/live/users/users.ex:1478
 #, elixir-autogen, elixir-format
 msgid "User deleted successfully"
 msgstr "Користувача успішно видалено"
@@ -2364,13 +2364,13 @@ msgstr "Напишіть нотатку про цього користувача
 
 #: lib/phoenix_kit_web/live/settings/users.html.heex:557
 #: lib/phoenix_kit_web/live/settings/users.html.heex:631
-#: lib/phoenix_kit_web/live/users/user_details.ex:1039
-#: lib/phoenix_kit_web/live/users/user_details.ex:1040
-#: lib/phoenix_kit_web/live/users/users.ex:1033
-#: lib/phoenix_kit_web/live/users/users.ex:1322
-#: lib/phoenix_kit_web/live/users/users.ex:1324
-#: lib/phoenix_kit_web/live/users/users.ex:1349
-#: lib/phoenix_kit_web/live/users/users.ex:1351
+#: lib/phoenix_kit_web/live/users/user_details.ex:1083
+#: lib/phoenix_kit_web/live/users/user_details.ex:1084
+#: lib/phoenix_kit_web/live/users/users.ex:1070
+#: lib/phoenix_kit_web/live/users/users.ex:1359
+#: lib/phoenix_kit_web/live/users/users.ex:1361
+#: lib/phoenix_kit_web/live/users/users.ex:1386
+#: lib/phoenix_kit_web/live/users/users.ex:1388
 #: lib/phoenix_kit_web/live/users/users.html.heex:381
 #, elixir-autogen, elixir-format
 msgid "Yes"
@@ -2378,12 +2378,12 @@ msgstr "Так"
 
 #: lib/phoenix_kit_web/live/users/permissions_matrix.ex:96
 #: lib/phoenix_kit_web/live/users/permissions_matrix.ex:165
-#: lib/phoenix_kit_web/live/users/roles.ex:328
+#: lib/phoenix_kit_web/live/users/roles.ex:311
 #, elixir-autogen, elixir-format
 msgid "You can only manage permissions you have"
 msgstr "Ви можете керувати лише тими дозволами, які є у вас"
 
-#: lib/phoenix_kit_web/live/users/roles.ex:369
+#: lib/phoenix_kit_web/live/users/roles.ex:352
 #, elixir-autogen, elixir-format
 msgid "You cannot edit permissions for this role"
 msgstr "Ви не можете редагувати дозволи цієї ролі"
@@ -2394,11 +2394,11 @@ msgid "You cannot edit permissions for your own role"
 msgstr "Ви не можете редагувати дозволи власної ролі"
 
 #: lib/phoenix_kit_web/live/users/permissions_matrix.ex:108
-#: lib/phoenix_kit_web/live/users/roles.ex:289
-#: lib/phoenix_kit_web/live/users/roles.ex:332
-#: lib/phoenix_kit_web/live/users/roles.ex:342
-#: lib/phoenix_kit_web/live/users/roles.ex:351
-#: lib/phoenix_kit_web/live/users/roles.ex:364
+#: lib/phoenix_kit_web/live/users/roles.ex:272
+#: lib/phoenix_kit_web/live/users/roles.ex:315
+#: lib/phoenix_kit_web/live/users/roles.ex:325
+#: lib/phoenix_kit_web/live/users/roles.ex:334
+#: lib/phoenix_kit_web/live/users/roles.ex:347
 #, elixir-autogen, elixir-format
 msgid "You don't have permission to manage permissions"
 msgstr "У вас немає прав на керування дозволами"
@@ -2505,7 +2505,7 @@ msgstr "Увімкнути"
 msgid "Expires"
 msgstr "Діє до"
 
-#: lib/phoenix_kit_web/live/modules.ex:546
+#: lib/phoenix_kit_web/live/modules.ex:552
 #, elixir-autogen, elixir-format
 msgid "Failed to %{action} Legal module"
 msgstr "Не вдалося виконати дію «%{action}» для модуля «Правові документи»"
@@ -2533,7 +2533,7 @@ msgstr "Завантаження мовного вмісту"
 msgid "Marketing"
 msgstr "Маркетинг"
 
-#: lib/phoenix_kit_web/live/settings/send_profiles.ex:84
+#: lib/phoenix_kit_web/live/settings/send_profiles.ex:105
 #: lib/phoenix_kit_web/live/settings/send_profiles.html.heex:49
 #, elixir-autogen, elixir-format
 msgid "Provider"
@@ -2602,8 +2602,8 @@ msgstr "Розмір"
 msgid "System"
 msgstr "Система"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:396
-#: lib/phoenix_kit_web/live/users/users.ex:405
+#: lib/phoenix_kit_web/live/users/user_details.ex:400
+#: lib/phoenix_kit_web/live/users/users.ex:409
 #, elixir-autogen, elixir-format
 msgid "Unconfirm"
 msgstr "Скасувати підтвердження"
@@ -4262,7 +4262,7 @@ msgstr "Не вдалося підключитися. Спробуйте ще р
 msgid "Failed to decline invitation. Please try again."
 msgstr "Не вдалося відхилити запрошення. Спробуйте ще раз."
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:610
+#: lib/phoenix_kit_web/live/users/user_details.ex:638
 #: lib/phoenix_kit_web/users/user_form.ex:576
 #, elixir-autogen, elixir-format
 msgid "Failed to remove member"
@@ -4667,7 +4667,7 @@ msgstr "Статистика медіа"
 msgid "Member added to organization"
 msgstr "Учасника додано до організації"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:599
+#: lib/phoenix_kit_web/live/users/user_details.ex:627
 #: lib/phoenix_kit_web/users/user_form.ex:568
 #, elixir-autogen, elixir-format
 msgid "Member removed from organization"
@@ -4810,7 +4810,7 @@ msgstr "Орг."
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:443
 #: lib/phoenix_kit_web/live/settings/console.ex:500
 #: lib/phoenix_kit_web/live/settings/console.ex:556
-#: lib/phoenix_kit_web/live/settings/organization.ex:46
+#: lib/phoenix_kit_web/live/settings/organization.ex:47
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:62
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:242
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:276
@@ -4999,13 +4999,13 @@ msgstr "Крок 2"
 msgid "Still on Audience — while the app is in **Testing** status, add the Google account you will connect as a **Test user** (this must be the same account whose Drive will store your files)"
 msgstr "Усе ще на Audience — поки застосунок має статус **Testing**, додайте обліковий запис Google, яким підключатиметеся, як **Test user** (це має бути той самий обліковий запис, чий Drive зберігатиме ваші файли)"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:75
+#: lib/phoenix_kit_web/live/settings/organization.ex:76
 #: lib/phoenix_kit_web/live/settings/organization.html.heex:500
 #, elixir-autogen, elixir-format
 msgid "Tax Settings"
 msgstr "Налаштування податків"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:334
+#: lib/phoenix_kit_web/live/settings/organization.ex:799
 #, elixir-autogen, elixir-format
 msgid "Tax settings saved"
 msgstr "Налаштування податків збережено"
@@ -5149,37 +5149,37 @@ msgid "roles"
 msgstr "ролей"
 
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:91
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:1051
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:1054
 #, elixir-autogen, elixir-format
 msgid "%{n} days ago"
 msgstr "%{n} дн. тому"
 
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:88
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:1048
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:1051
 #, elixir-autogen, elixir-format
 msgid "%{n} hours ago"
 msgstr "%{n} год тому"
 
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:85
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:1045
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:1048
 #, elixir-autogen, elixir-format
 msgid "%{n} minutes ago"
 msgstr "%{n} хв тому"
 
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:90
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:1050
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:1053
 #, elixir-autogen, elixir-format
 msgid "1 day ago"
 msgstr "1 день тому"
 
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:87
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:1047
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:1050
 #, elixir-autogen, elixir-format
 msgid "1 hour ago"
 msgstr "1 годину тому"
 
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:84
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:1044
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:1047
 #, elixir-autogen, elixir-format
 msgid "1 minute ago"
 msgstr "1 хвилину тому"
@@ -5517,7 +5517,7 @@ msgstr "Перш ніж створювати ключі API, можливо, д�
 
 #: lib/phoenix_kit/utils/date.ex:152
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:72
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:1032
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:1035
 #, elixir-autogen, elixir-format
 msgid "just now"
 msgstr "щойно"
@@ -5547,7 +5547,7 @@ msgstr "Вміст зберігається"
 
 #: lib/phoenix_kit/notifications/types.ex:360
 #: lib/phoenix_kit/notifications/types.ex:384
-#: lib/phoenix_kit/users/auth.ex:4671
+#: lib/phoenix_kit/users/auth.ex:4693
 #: lib/phoenix_kit_web/components/media_canvas_viewer.html.heex:1100
 #: lib/phoenix_kit_web/live/modules.ex:236
 #: lib/phoenix_kit_web/live/users/user_details.ex:191
@@ -5969,7 +5969,7 @@ msgstr "Сутності"
 #: lib/modules/sitemap/web/settings.html.heex:154
 #: lib/modules/sitemap/web/settings.html.heex:334
 #: lib/phoenix_kit/notifications/types.ex:344
-#: lib/phoenix_kit/users/auth.ex:4669
+#: lib/phoenix_kit/users/auth.ex:4691
 #: lib/phoenix_kit_web/live/modules.ex:248
 #, elixir-autogen
 msgid "Posts"
@@ -6051,7 +6051,7 @@ msgstr "Сторінки автентифікації"
 #: lib/modules/sitemap/web/settings.html.heex:431
 #: lib/phoenix_kit_web/components/admin_nav.ex:442
 #: lib/phoenix_kit_web/components/admin_nav.ex:504
-#: lib/phoenix_kit_web/components/layouts/root.html.heex:143
+#: lib/phoenix_kit_web/components/layouts/root.html.heex:141
 #, elixir-autogen
 msgid "Login"
 msgstr "Вхід"
@@ -6069,7 +6069,7 @@ msgid "Excluded"
 msgstr "Виключено"
 
 #: lib/modules/sitemap/web/settings.html.heex:442
-#: lib/phoenix_kit_web/components/layouts/root.html.heex:125
+#: lib/phoenix_kit_web/components/layouts/root.html.heex:123
 #, elixir-autogen
 msgid "Logout"
 msgstr "Вихід"
@@ -6220,7 +6220,7 @@ msgstr[2] "%{count} елементів переміщено"
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:516
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:554
 #: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:43
-#: lib/phoenix_kit_web/live/users/media_selector.ex:488
+#: lib/phoenix_kit_web/live/users/media_selector.ex:490
 #, elixir-autogen, elixir-format
 msgid "%{count} selected"
 msgid_plural "%{count} selected"
@@ -6842,20 +6842,20 @@ msgid "Write a comment..."
 msgstr "Напишіть коментар..."
 
 #: lib/phoenix_kit_web/comments_gettext_manifest.ex:43
-#: lib/phoenix_kit_web/components/annotation_composer.ex:477
-#: lib/phoenix_kit_web/components/annotation_composer.ex:567
+#: lib/phoenix_kit_web/components/annotation_composer.ex:502
+#: lib/phoenix_kit_web/components/annotation_composer.ex:592
 #, elixir-autogen, elixir-format
 msgid "GIF"
 msgstr "GIF"
 
 #: lib/phoenix_kit_web/comments_gettext_manifest.ex:44
-#: lib/phoenix_kit_web/components/annotation_composer.ex:483
+#: lib/phoenix_kit_web/components/annotation_composer.ex:508
 #, elixir-autogen, elixir-format
 msgid "Remove GIF"
 msgstr "Прибрати GIF"
 
 #: lib/phoenix_kit_web/comments_gettext_manifest.ex:45
-#: lib/phoenix_kit_web/components/annotation_composer.ex:511
+#: lib/phoenix_kit_web/components/annotation_composer.ex:536
 #: lib/phoenix_kit_web/components/people_picker.ex:819
 #: lib/phoenix_kit_web/components/people_picker.ex:820
 #: lib/phoenix_kit_web/live/components/organization_people.ex:293
@@ -6870,7 +6870,7 @@ msgid "Stop recording"
 msgstr "Зупинити запис"
 
 #: lib/phoenix_kit_web/comments_gettext_manifest.ex:47
-#: lib/phoenix_kit_web/components/annotation_composer.ex:544
+#: lib/phoenix_kit_web/components/annotation_composer.ex:569
 #, elixir-autogen, elixir-format
 msgid "Attach media"
 msgstr "Додати медіа"
@@ -6902,7 +6902,7 @@ msgid "Search GIFs"
 msgstr "Пошук GIF"
 
 #: lib/phoenix_kit_web/comments_gettext_manifest.ex:54
-#: lib/phoenix_kit_web/components/annotation_composer.ex:605
+#: lib/phoenix_kit_web/components/annotation_composer.ex:630
 #, elixir-autogen, elixir-format
 msgid "Search GIFs..."
 msgstr "Пошук GIF..."
@@ -6923,7 +6923,7 @@ msgid "Type a search term to find GIFs."
 msgstr "Введіть пошуковий запит, щоб знайти GIF."
 
 #: lib/phoenix_kit_web/comments_gettext_manifest.ex:58
-#: lib/phoenix_kit_web/components/annotation_composer.ex:644
+#: lib/phoenix_kit_web/components/annotation_composer.ex:669
 #: lib/phoenix_kit_web/components/core/crumb_switcher.ex:128
 #, elixir-autogen, elixir-format
 msgid "No results."
@@ -6972,12 +6972,12 @@ msgstr[2] "%{count} елементів відновлено"
 msgid "Add a title, a note, a GIF, or an attachment"
 msgstr "Додайте заголовок, примітку, GIF або вкладення"
 
-#: lib/phoenix_kit_web/components/annotation_composer.ex:306
+#: lib/phoenix_kit_web/components/annotation_composer.ex:321
 #, elixir-autogen, elixir-format
 msgid "Add some text, a GIF, or an attachment"
 msgstr "Додайте текст, GIF або вкладення"
 
-#: lib/phoenix_kit_web/components/annotation_composer.ex:309
+#: lib/phoenix_kit_web/components/annotation_composer.ex:324
 #, elixir-autogen, elixir-format
 msgid "Attachments are disabled"
 msgstr "Вкладення вимкнено"
@@ -7009,8 +7009,8 @@ msgstr "Не можна перемістити папку в її власну �
 msgid "Cannot move folder outside the allowed scope"
 msgstr "Не можна перемістити папку поза дозволеною областю"
 
-#: lib/phoenix_kit_web/components/annotation_composer.ex:303
-#: lib/phoenix_kit_web/components/annotation_composer.ex:323
+#: lib/phoenix_kit_web/components/annotation_composer.ex:318
+#: lib/phoenix_kit_web/components/annotation_composer.ex:348
 #, elixir-autogen, elixir-format
 msgid "Could not post comment"
 msgstr "Не вдалося опублікувати коментар"
@@ -7043,7 +7043,7 @@ msgstr "Не вдалося перемістити папку"
 msgid "Failed to move folder to trash"
 msgstr "Не вдалося перемістити папку в кошик"
 
-#: lib/phoenix_kit_web/components/annotation_composer.ex:586
+#: lib/phoenix_kit_web/components/annotation_composer.ex:611
 #, elixir-autogen, elixir-format
 msgid "File / Image"
 msgstr "Файл / зображення"
@@ -7071,12 +7071,12 @@ msgstr "Файл не знайдено"
 msgid "File permanently deleted"
 msgstr "Файл остаточно видалено"
 
-#: lib/phoenix_kit_web/components/annotation_composer.ex:403
+#: lib/phoenix_kit_web/components/annotation_composer.ex:428
 #, elixir-autogen, elixir-format
 msgid "File too large"
 msgstr "Файл завеликий"
 
-#: lib/phoenix_kit_web/components/annotation_composer.ex:405
+#: lib/phoenix_kit_web/components/annotation_composer.ex:430
 #, elixir-autogen, elixir-format
 msgid "File type not allowed"
 msgstr "Тип файлу не дозволено"
@@ -7180,7 +7180,7 @@ msgstr "Перемістити в кошик"
 msgid "Permanently delete '%{name}'? This cannot be undone."
 msgstr "Остаточно видалити «%{name}»? Цю дію не можна скасувати."
 
-#: lib/phoenix_kit_web/components/annotation_composer.ex:664
+#: lib/phoenix_kit_web/components/annotation_composer.ex:689
 #, elixir-autogen, elixir-format
 msgid "Post"
 msgstr "Опублікувати"
@@ -7208,38 +7208,38 @@ msgstr "Збереження…"
 msgid "Testing…"
 msgstr "Перевірка…"
 
-#: lib/phoenix_kit_web/components/annotation_composer.ex:404
+#: lib/phoenix_kit_web/components/annotation_composer.ex:429
 #, elixir-autogen, elixir-format
 msgid "Too many files"
 msgstr "Забагато файлів"
 
-#: lib/phoenix_kit_web/components/annotation_composer.ex:640
+#: lib/phoenix_kit_web/components/annotation_composer.ex:665
 #, elixir-autogen, elixir-format
 msgid "Type to search GIFs."
 msgstr "Введіть запит для пошуку GIF."
 
-#: lib/phoenix_kit_web/components/annotation_composer.ex:316
+#: lib/phoenix_kit_web/components/annotation_composer.ex:331
 #, elixir-autogen, elixir-format
 msgid "Up to %{max} attachments"
 msgstr "До %{max} вкладень"
 
-#: lib/phoenix_kit_web/components/annotation_composer.ex:580
+#: lib/phoenix_kit_web/components/annotation_composer.ex:605
 #, elixir-autogen, elixir-format
 msgid "Up to %{max} files, max %{size}MB each"
 msgstr "До %{max} файлів, макс. %{size} МБ кожен"
 
 #: lib/phoenix_kit_web/attachments.ex:182
-#: lib/phoenix_kit_web/components/annotation_composer.ex:406
+#: lib/phoenix_kit_web/components/annotation_composer.ex:431
 #, elixir-autogen, elixir-format
 msgid "Upload error: %{reason}"
 msgstr "Помилка завантаження: %{reason}"
 
-#: lib/phoenix_kit_web/components/annotation_composer.ex:357
+#: lib/phoenix_kit_web/components/annotation_composer.ex:382
 #, elixir-autogen, elixir-format
 msgid "Upload failed: %{reason}"
 msgstr "Не вдалося завантажити: %{reason}"
 
-#: lib/phoenix_kit_web/components/annotation_composer.ex:444
+#: lib/phoenix_kit_web/components/annotation_composer.ex:469
 #, elixir-autogen, elixir-format
 msgid "Write a note about this annotation..."
 msgstr "Напишіть примітку до цієї анотації..."
@@ -7262,7 +7262,7 @@ msgid "Cancel upload"
 msgstr "Скасувати завантаження"
 
 #: lib/phoenix_kit_web/live/components/media_selector_modal.ex:369
-#: lib/phoenix_kit_web/live/users/media_selector.ex:482
+#: lib/phoenix_kit_web/live/users/media_selector.ex:484
 #, elixir-autogen, elixir-format
 msgid "Click on an image to select it"
 msgstr "Натисніть на зображення, щоб вибрати його"
@@ -7335,8 +7335,8 @@ msgid "Select Media"
 msgstr "Вибрати медіа"
 
 #: lib/phoenix_kit_web/live/components/media_selector_modal.ex:373
-#: lib/phoenix_kit_web/live/users/media_selector.ex:484
-#: lib/phoenix_kit_web/live/users/media_selector.ex:487
+#: lib/phoenix_kit_web/live/users/media_selector.ex:486
+#: lib/phoenix_kit_web/live/users/media_selector.ex:489
 #, elixir-autogen, elixir-format
 msgid "Select one or more images"
 msgstr "Виберіть одне чи кілька зображень"
@@ -8161,8 +8161,8 @@ msgstr "Анонімний користувач"
 msgid "Are you sure you want to activate this user?"
 msgstr "Ви впевнені, що хочете активувати цього користувача?"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:394
-#: lib/phoenix_kit_web/live/users/users.ex:403
+#: lib/phoenix_kit_web/live/users/user_details.ex:398
+#: lib/phoenix_kit_web/live/users/users.ex:407
 #, elixir-autogen, elixir-format
 msgid "Are you sure you want to confirm this user's email?"
 msgstr "Ви впевнені, що хочете підтвердити email цього користувача?"
@@ -8184,8 +8184,8 @@ msgstr "Ви впевнені, що хочете видалити це поле?
 msgid "Are you sure you want to revoke this session for"
 msgstr "Ви впевнені, що хочете відкликати цей сеанс для"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:393
-#: lib/phoenix_kit_web/live/users/users.ex:402
+#: lib/phoenix_kit_web/live/users/user_details.ex:397
+#: lib/phoenix_kit_web/live/users/users.ex:406
 #, elixir-autogen, elixir-format
 msgid "Are you sure you want to unconfirm this user's email?"
 msgstr "Ви впевнені, що хочете скасувати підтвердження email цього користувача?"
@@ -8206,36 +8206,36 @@ msgstr "Автооновлення вимкнено"
 msgid "Auto-refresh ON"
 msgstr "Автооновлення ввімкнено"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:788
-#: lib/phoenix_kit_web/live/users/users.ex:529
+#: lib/phoenix_kit_web/live/users/user_details.ex:832
+#: lib/phoenix_kit_web/live/users/users.ex:566
 #, elixir-autogen, elixir-format
 msgid "Cannot deactivate the last system owner"
 msgstr "Не можна деактивувати останнього власника системи"
 
-#: lib/phoenix_kit_web/live/users/users.ex:478
+#: lib/phoenix_kit_web/live/users/users.ex:511
 #, elixir-autogen, elixir-format
 msgid "Cannot modify your own confirmation status"
 msgstr "Не можна змінювати власний статус підтвердження"
 
 #: lib/phoenix_kit_web/live/users/user_details.ex:312
-#: lib/phoenix_kit_web/live/users/user_details.ex:872
+#: lib/phoenix_kit_web/live/users/user_details.ex:916
 #: lib/phoenix_kit_web/live/users/users.ex:242
 #: lib/phoenix_kit_web/live/users/users.ex:327
 #: lib/phoenix_kit_web/live/users/users.ex:355
-#: lib/phoenix_kit_web/live/users/users.ex:802
+#: lib/phoenix_kit_web/live/users/users.ex:839
 #: lib/phoenix_kit_web/users/user_form.ex:1077
 #, elixir-autogen, elixir-format
 msgid "Cannot modify your own roles"
 msgstr "Не можна змінювати власні ролі"
 
-#: lib/phoenix_kit_web/live/users/users.ex:466
+#: lib/phoenix_kit_web/live/users/users.ex:494
 #, elixir-autogen, elixir-format
 msgid "Cannot modify your own status"
 msgstr "Не можна змінювати власний статус"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:869
+#: lib/phoenix_kit_web/live/users/user_details.ex:913
 #: lib/phoenix_kit_web/live/users/users.ex:325
-#: lib/phoenix_kit_web/live/users/users.ex:799
+#: lib/phoenix_kit_web/live/users/users.ex:836
 #, elixir-autogen, elixir-format
 msgid "Cannot remove the last system owner"
 msgstr "Не можна видалити останнього власника системи"
@@ -8245,8 +8245,8 @@ msgstr "Не можна видалити останнього власника �
 msgid "Clear Filters"
 msgstr "Скинути фільтри"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:390
-#: lib/phoenix_kit_web/live/users/users.ex:399
+#: lib/phoenix_kit_web/live/users/user_details.ex:394
+#: lib/phoenix_kit_web/live/users/users.ex:403
 #, elixir-autogen, elixir-format
 msgid "Confirm Email Status Change"
 msgstr "Підтвердьте зміну статусу email"
@@ -8293,14 +8293,14 @@ msgstr "Не вдалося зберегти власне поле"
 msgid "Failed to update field"
 msgstr "Не вдалося оновити поле"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:837
-#: lib/phoenix_kit_web/live/users/users.ex:581
+#: lib/phoenix_kit_web/live/users/user_details.ex:881
+#: lib/phoenix_kit_web/live/users/users.ex:618
 #, elixir-autogen, elixir-format
 msgid "Failed to update user confirmation status"
 msgstr "Не вдалося оновити статус підтвердження користувача"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:873
-#: lib/phoenix_kit_web/live/users/users.ex:803
+#: lib/phoenix_kit_web/live/users/user_details.ex:917
+#: lib/phoenix_kit_web/live/users/users.ex:840
 #, elixir-autogen, elixir-format
 msgid "Failed to update user role"
 msgstr "Не вдалося оновити роль користувача"
@@ -8310,8 +8310,8 @@ msgstr "Не вдалося оновити роль користувача"
 msgid "Failed to update user roles"
 msgstr "Не вдалося оновити ролі користувача"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:791
-#: lib/phoenix_kit_web/live/users/users.ex:533
+#: lib/phoenix_kit_web/live/users/user_details.ex:835
+#: lib/phoenix_kit_web/live/users/users.ex:570
 #, elixir-autogen, elixir-format
 msgid "Failed to update user status"
 msgstr "Не вдалося оновити статус користувача"
@@ -8364,8 +8364,8 @@ msgstr "Керування обліковими записами користу�
 msgid "Monitor and manage active user sessions"
 msgstr "Моніторинг і керування активними сеансами користувачів"
 
-#: lib/modules/sitemap/web/settings.ex:733
-#: lib/modules/sitemap/web/settings.ex:748
+#: lib/modules/sitemap/web/settings.ex:746
+#: lib/modules/sitemap/web/settings.ex:761
 #: lib/modules/storage/web/bucket_page.html.heex:379
 #: lib/phoenix_kit/integrations/providers.ex:1623
 #: lib/phoenix_kit/utils/date.ex:338
@@ -8376,7 +8376,7 @@ msgstr "Моніторинг і керування активними сеанс
 #: lib/phoenix_kit_web/live/components/connected_apps.ex:406
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:844
 #: lib/phoenix_kit_web/live/settings/api.html.heex:504
-#: lib/phoenix_kit_web/live/users/users.ex:922
+#: lib/phoenix_kit_web/live/users/users.ex:959
 #: lib/phoenix_kit_web/live/users/users.html.heex:781
 #, elixir-autogen, elixir-format
 msgid "Never"
@@ -8395,7 +8395,7 @@ msgstr "Немає даних"
 
 #: lib/phoenix_kit_web/live/components/organization_managers.ex:439
 #: lib/phoenix_kit_web/live/components/organization_people.ex:206
-#: lib/phoenix_kit_web/live/users/users.ex:902
+#: lib/phoenix_kit_web/live/users/users.ex:939
 #: lib/phoenix_kit_web/live/users/users.html.heex:680
 #, elixir-autogen, elixir-format
 msgid "No roles"
@@ -8418,15 +8418,15 @@ msgstr "Користувачів ще не зареєстровано."
 msgid "No users found"
 msgstr "Користувачів не знайдено"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:1004
+#: lib/phoenix_kit_web/live/users/user_details.ex:1048
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:267
 #, elixir-autogen, elixir-format
 msgid "Not set"
 msgstr "Не задано"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:870
+#: lib/phoenix_kit_web/live/users/user_details.ex:914
 #: lib/phoenix_kit_web/live/users/users.ex:326
-#: lib/phoenix_kit_web/live/users/users.ex:800
+#: lib/phoenix_kit_web/live/users/users.ex:837
 #, elixir-autogen, elixir-format
 msgid "Owner role cannot be assigned manually"
 msgstr "Роль власника не можна призначати вручну"
@@ -8463,12 +8463,12 @@ msgstr "Відкликати сеанс"
 msgid "Revoke Sessions"
 msgstr "Відкликати сеанси"
 
-#: lib/phoenix_kit_web/live/users/users.ex:778
+#: lib/phoenix_kit_web/live/users/users.ex:815
 #, elixir-autogen, elixir-format
 msgid "Role %{role} added to user successfully"
 msgstr "Роль %{role} успішно додано користувачу"
 
-#: lib/phoenix_kit_web/live/users/users.ex:780
+#: lib/phoenix_kit_web/live/users/users.ex:817
 #, elixir-autogen, elixir-format
 msgid "Role %{role} removed from user successfully"
 msgstr "Роль %{role} успішно знято з користувача"
@@ -8540,26 +8540,26 @@ msgstr "Оновити ролі"
 msgid "User Statistics"
 msgstr "Статистика користувачів"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:769
-#: lib/phoenix_kit_web/live/users/users.ex:517
+#: lib/phoenix_kit_web/live/users/user_details.ex:813
+#: lib/phoenix_kit_web/live/users/users.ex:554
 #, elixir-autogen, elixir-format
 msgid "User activated successfully"
 msgstr "Користувача успішно активовано"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:770
-#: lib/phoenix_kit_web/live/users/users.ex:518
+#: lib/phoenix_kit_web/live/users/user_details.ex:814
+#: lib/phoenix_kit_web/live/users/users.ex:555
 #, elixir-autogen, elixir-format
 msgid "User deactivated successfully"
 msgstr "Користувача успішно деактивовано"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:827
-#: lib/phoenix_kit_web/live/users/users.ex:569
+#: lib/phoenix_kit_web/live/users/user_details.ex:871
+#: lib/phoenix_kit_web/live/users/users.ex:606
 #, elixir-autogen, elixir-format
 msgid "User email confirmed successfully"
 msgstr "Email користувача успішно підтверджено"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:828
-#: lib/phoenix_kit_web/live/users/users.ex:570
+#: lib/phoenix_kit_web/live/users/user_details.ex:872
+#: lib/phoenix_kit_web/live/users/users.ex:607
 #, elixir-autogen, elixir-format
 msgid "User email unconfirmed successfully"
 msgstr "Підтвердження email користувача успішно скасовано"
@@ -8630,7 +8630,7 @@ msgstr "Завантажити ще"
 msgid "Loading…"
 msgstr "Завантаження…"
 
-#: lib/phoenix_kit_web/users/session.ex:173
+#: lib/phoenix_kit_web/users/session.ex:193
 #, elixir-autogen, elixir-format
 msgid "Logged out. Now signed in as %{email}."
 msgstr "Ви вийшли. Тепер ви увійшли як %{email}."
@@ -8671,7 +8671,7 @@ msgstr "Змінити порядок вибраного: 1 %{noun} (інші р
 msgid "Showing %{loaded} of %{total} %{noun}"
 msgstr "Показано %{loaded} із %{total} %{noun}"
 
-#: lib/phoenix_kit_web/users/session.ex:546
+#: lib/phoenix_kit_web/users/session.ex:566
 #, elixir-autogen, elixir-format
 msgid "Switched to %{email}."
 msgstr "Перемкнено на %{email}."
@@ -9052,7 +9052,7 @@ msgstr "Піктограма"
 msgid "If your account belongs to multiple organizations, keys are scoped to the org selected when the key was created."
 msgstr "Якщо ваш обліковий запис належить до кількох організацій, ключі прив'язуються до організації, вибраної під час створення ключа."
 
-#: lib/phoenix_kit_web/components/account_menu.ex:345
+#: lib/phoenix_kit_web/components/account_menu.ex:354
 #: lib/phoenix_kit_web/components/core/file_details_fields.ex:61
 #: lib/phoenix_kit_web/live/settings/email_preview.html.heex:48
 #: lib/phoenix_kit_web/live/settings/notification_messages.ex:572
@@ -9755,18 +9755,18 @@ msgstr "Рядки з відступом — це докладні дозвол�
 msgid "Location tracking is off, so no user shows a location. Turn it on in Settings > Users."
 msgstr "Відстеження місцезнаходження вимкнено, тому жоден користувач не показує локацію. Увімкніть його в розділі «Налаштування > Користувачі»."
 
-#: lib/phoenix_kit_web/live/users/users.ex:930
+#: lib/phoenix_kit_web/live/users/users.ex:967
 #: lib/phoenix_kit_web/live/users/users.html.heex:740
 #, elixir-autogen, elixir-format
 msgid "Tracking disabled"
 msgstr "Відстеження вимкнено"
 
-#: lib/phoenix_kit_web/live/users/users.ex:770
+#: lib/phoenix_kit_web/live/users/users.ex:807
 #, elixir-autogen, elixir-format
 msgid "You are not allowed to change the %{role} role"
 msgstr "Вам не дозволено змінювати роль %{role}"
 
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:194
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:208
 #, elixir-autogen, elixir-format
 msgid "A browser is asking to sign in as you."
 msgstr "Браузер запитує вхід від вашого імені."
@@ -9774,17 +9774,17 @@ msgstr "Браузер запитує вхід від вашого імені."
 #: lib/phoenix_kit_web/live/approvals.html.heex:92
 #: lib/phoenix_kit_web/live/components/pending_approvals.ex:424
 #: lib/phoenix_kit_web/live/components/pending_approvals.ex:510
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:202
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:216
 #, elixir-autogen, elixir-format
 msgid "Approve"
 msgstr "Схвалити"
 
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:26
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:31
 #, elixir-autogen, elixir-format
 msgid "Approve sign-in"
 msgstr "Схвалити вхід"
 
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:193
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:207
 #, elixir-autogen, elixir-format
 msgid "Approve this sign-in?"
 msgstr "Схвалити цей вхід?"
@@ -9802,7 +9802,7 @@ msgstr "Назад до входу"
 #: lib/phoenix_kit/notifications/channels/push.ex:24
 #: lib/phoenix_kit_web/live/components/push_notifications_card.ex:209
 #: lib/phoenix_kit_web/live/settings/website_access.ex:412
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:195
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:209
 #, elixir-autogen, elixir-format
 msgid "Browser"
 msgstr "Браузер"
@@ -9815,7 +9815,7 @@ msgid "Confirm Email"
 msgstr "Підтвердити email"
 
 #: lib/phoenix_kit_web/oauth/pages.ex:241
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:203
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:217
 #, elixir-autogen, elixir-format
 msgid "Deny"
 msgstr "Відхилити"
@@ -9823,7 +9823,7 @@ msgstr "Відхилити"
 #: lib/phoenix_kit_web/live/users/sessions.html.heex:100
 #: lib/phoenix_kit_web/live/users/sessions.html.heex:245
 #: lib/phoenix_kit_web/live/users/sessions.html.heex:358
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:196
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:210
 #, elixir-autogen, elixir-format
 msgid "Device"
 msgstr "Пристрій"
@@ -9833,7 +9833,7 @@ msgstr "Пристрій"
 msgid "Edit %{name}"
 msgstr "Редагувати: %{name}"
 
-#: lib/phoenix_kit_web/live/users/users.ex:908
+#: lib/phoenix_kit_web/live/users/users.ex:945
 #, elixir-autogen, elixir-format
 msgid "Email Pending"
 msgstr "Email очікує підтвердження"
@@ -9848,7 +9848,7 @@ msgstr "Email не підтверджено"
 msgid "Enable QR code sign-in (scan from a signed-in phone)"
 msgstr "Увімкнути вхід за QR-кодом (сканування з телефона, на якому вже виконано вхід)"
 
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:197
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:211
 #, elixir-autogen, elixir-format
 msgid "IP address"
 msgstr "IP-адреса"
@@ -9858,7 +9858,7 @@ msgstr "IP-адреса"
 #: lib/phoenix_kit/users/table_columns.ex:351
 #: lib/phoenix_kit_web/components/core/file_exif_panel.ex:154
 #: lib/phoenix_kit_web/components/core/file_exif_panel.ex:252
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:198
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:212
 #, elixir-autogen, elixir-format
 msgid "Location"
 msgstr "Розташування"
@@ -9868,7 +9868,7 @@ msgstr "Розташування"
 msgid "Location tracking is off, so this user has no registration location."
 msgstr "Відстеження місцезнаходження вимкнено, тому для цього користувача немає локації реєстрації."
 
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:201
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:215
 #, elixir-autogen, elixir-format
 msgid "Only approve if this is you. Approving signs that browser in to your account."
 msgstr "Схвалюйте, лише якщо це ви. Схвалення виконає вхід у ваш обліковий запис у цьому браузері."
@@ -9894,19 +9894,19 @@ msgid "QR Code"
 msgstr "QR-код"
 
 #: lib/phoenix_kit_web/users/qr_login.ex:47
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:56
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:136
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:61
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:150
 #, elixir-autogen, elixir-format
 msgid "QR code sign-in is not available."
 msgstr "Вхід за QR-кодом недоступний."
 
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:206
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:220
 #, elixir-autogen, elixir-format
 msgid "Request denied."
 msgstr "Запит відхилено."
 
 #: lib/phoenix_kit_web/live/approvals.html.heex:59
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:199
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:213
 #, elixir-autogen, elixir-format
 msgid "Requested"
 msgstr "Запитано"
@@ -9927,7 +9927,7 @@ msgstr "Показати новий код"
 msgid "Sign in with QR code"
 msgstr "Увійти за QR-кодом"
 
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:204
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:218
 #, elixir-autogen, elixir-format
 msgid "Signed in"
 msgstr "Вхід виконано"
@@ -9958,17 +9958,17 @@ msgstr "Це QR-посилання для входу недійсне або й�
 msgid "This code expired."
 msgstr "Термін дії цього коду минув."
 
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:207
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:221
 #, elixir-autogen, elixir-format
 msgid "This request expired or was already used."
 msgstr "Термін дії цього запиту минув або його вже використано."
 
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:189
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:203
 #, elixir-autogen, elixir-format
 msgid "This sign-in request expired or is no longer valid."
 msgstr "Термін дії цього запиту на вхід минув, або він більше не дійсний."
 
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:186
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:200
 #, elixir-autogen, elixir-format
 msgid "This sign-in was already handled."
 msgstr "Цей запит на вхід уже оброблено."
@@ -9995,39 +9995,39 @@ msgstr "Скористайтеся телефоном, на якому вже в
 msgid "User UUID"
 msgstr "UUID користувача"
 
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:205
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:219
 #, elixir-autogen, elixir-format
 msgid "You can close this page."
 msgstr "Ви можете закрити цю сторінку."
 
-#: lib/phoenix_kit_web/components/account_menu.ex:449
+#: lib/phoenix_kit_web/components/account_menu.ex:458
 #, elixir-autogen, elixir-format
 msgid "Accounts"
 msgstr "Облікові записи"
 
-#: lib/phoenix_kit_web/components/account_menu.ex:642
+#: lib/phoenix_kit_web/components/account_menu.ex:651
 #, elixir-autogen, elixir-format
 msgid "Add Facebook account"
 msgstr "Додати обліковий запис Facebook"
 
-#: lib/phoenix_kit_web/components/account_menu.ex:641
+#: lib/phoenix_kit_web/components/account_menu.ex:650
 #, elixir-autogen, elixir-format
 msgid "Add GitHub account"
 msgstr "Додати обліковий запис GitHub"
 
-#: lib/phoenix_kit_web/components/account_menu.ex:640
+#: lib/phoenix_kit_web/components/account_menu.ex:649
 #, elixir-autogen, elixir-format
 msgid "Add Google account"
 msgstr "Додати обліковий запис Google"
 
-#: lib/phoenix_kit_web/components/account_menu.ex:540
-#: lib/phoenix_kit_web/components/account_menu.ex:570
-#: lib/phoenix_kit_web/components/account_menu.ex:603
+#: lib/phoenix_kit_web/components/account_menu.ex:549
+#: lib/phoenix_kit_web/components/account_menu.ex:579
+#: lib/phoenix_kit_web/components/account_menu.ex:612
 #, elixir-autogen, elixir-format
 msgid "Add account"
 msgstr "Додати обліковий запис"
 
-#: lib/phoenix_kit_web/components/account_menu.ex:581
+#: lib/phoenix_kit_web/components/account_menu.ex:590
 #, elixir-autogen, elixir-format
 msgid "Email or username"
 msgstr "Email або ім'я користувача"
@@ -10038,7 +10038,7 @@ msgstr "Email або ім'я користувача"
 msgid "Log out from all accounts"
 msgstr "Вийти з усіх облікових записів"
 
-#: lib/phoenix_kit_web/components/account_menu.ex:608
+#: lib/phoenix_kit_web/components/account_menu.ex:617
 #, elixir-autogen, elixir-format
 msgid "Or add via"
 msgstr "Або додайте через"
@@ -10375,7 +10375,7 @@ msgstr "Редагувати інформацію про користувача"
 msgid "This user is linked to a CRM contact."
 msgstr "Цей користувач пов'язаний з контактом CRM."
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:915
+#: lib/phoenix_kit_web/live/users/user_details.ex:959
 #, elixir-autogen, elixir-format
 msgid "Unnamed contact"
 msgstr "Контакт без імені"
@@ -10388,7 +10388,7 @@ msgstr[0] "%{count} профіль"
 msgstr[1] "%{count} профілі"
 msgstr[2] "%{count} профілів"
 
-#: lib/phoenix_kit_web/live/settings/send_profiles.ex:93
+#: lib/phoenix_kit_web/live/settings/send_profiles.ex:114
 #: lib/phoenix_kit_web/live/settings/send_profiles.html.heex:84
 #, elixir-autogen, elixir-format
 msgid "%{count}/hr"
@@ -10475,7 +10475,7 @@ msgstr "Дозволити «Не виходити із системи» (пос
 msgid "Always"
 msgstr "Завжди"
 
-#: lib/phoenix_kit_web/users/session.ex:609
+#: lib/phoenix_kit_web/users/session.ex:629
 #, elixir-autogen, elixir-format
 msgid "An owner account cannot be used."
 msgstr "Обліковий запис власника використовувати не можна."
@@ -10525,7 +10525,7 @@ msgstr "Помилка Brevo %{status}"
 msgid "CA certificate (PEM)"
 msgstr "Сертифікат CA (PEM)"
 
-#: lib/phoenix_kit_web/live/settings/send_profiles.ex:76
+#: lib/phoenix_kit_web/live/settings/send_profiles.ex:97
 #, elixir-autogen, elixir-format
 msgid "Cannot delete send profile"
 msgstr "Неможливо видалити профіль надсилання"
@@ -10652,7 +10652,7 @@ msgstr "Не вдалося надіслати тестовий лист: %{reas
 msgid "Could not send test email: the send integration is missing required field(s): %{fields}"
 msgstr "Не вдалося надіслати тестовий лист: в інтеграції надсилання не заповнено обов'язкові поля: %{fields}"
 
-#: lib/phoenix_kit_web/live/settings/send_profiles.ex:57
+#: lib/phoenix_kit_web/live/settings/send_profiles.ex:84
 #, elixir-autogen, elixir-format
 msgid "Could not set default send profile"
 msgstr "Не вдалося призначити профіль надсилання за замовчуванням"
@@ -10729,7 +10729,7 @@ msgstr "Транзакційна інтеграція за замовчуван�
 msgid "Default send integration updated"
 msgstr "Інтеграцію надсилання за замовчуванням оновлено"
 
-#: lib/phoenix_kit_web/live/settings/send_profiles.ex:53
+#: lib/phoenix_kit_web/live/settings/send_profiles.ex:80
 #, elixir-autogen, elixir-format
 msgid "Default send profile updated"
 msgstr "Профіль надсилання за замовчуванням оновлено"
@@ -10803,7 +10803,7 @@ msgstr "Усім, хто запустив бота"
 msgid "For a private or self-signed relay certificate. Replaces the system CA store for this connection only."
 msgstr "Для приватного або самопідписаного сертифіката релея. Замінює системне сховище CA лише для цього з'єднання."
 
-#: lib/phoenix_kit_web/live/settings/send_profiles.ex:86
+#: lib/phoenix_kit_web/live/settings/send_profiles.ex:107
 #: lib/phoenix_kit_web/live/settings/send_profiles.html.heex:50
 #, elixir-autogen, elixir-format
 msgid "From"
@@ -10957,7 +10957,7 @@ msgstr "Позначити все прочитаним"
 msgid "Mark read"
 msgstr "Позначити прочитаним"
 
-#: lib/phoenix_kit_web/users/session.ex:619
+#: lib/phoenix_kit_web/users/session.ex:639
 #, elixir-autogen, elixir-format
 msgid "Maximum number of accounts reached — remove one first."
 msgstr "Досягнуто максимальної кількості облікових записів — спершу видаліть один."
@@ -11112,7 +11112,7 @@ msgstr "Деталі профілю"
 msgid "Quota: %{sent} / %{max} sent last 24h · max %{rate}/s"
 msgstr "Квота: надіслано %{sent} з %{max} за 24 години · не більше %{rate}/с"
 
-#: lib/phoenix_kit_web/live/settings/send_profiles.ex:90
+#: lib/phoenix_kit_web/live/settings/send_profiles.ex:111
 #: lib/phoenix_kit_web/live/settings/send_profiles.html.heex:51
 #, elixir-autogen, elixir-format
 msgid "Rate"
@@ -11233,17 +11233,18 @@ msgstr "Надішліть **/newbot** і дотримуйтеся підказ�
 msgid "Send messages and notifications via your own Telegram bot"
 msgstr "Надсилання повідомлень і сповіщень через вашого власного бота Telegram"
 
-#: lib/phoenix_kit_web/live/settings/send_profiles.ex:72
+#: lib/phoenix_kit_web/live/settings/send_profiles.ex:93
 #, elixir-autogen, elixir-format
 msgid "Send profile deleted"
 msgstr "Профіль надсилання видалено"
 
 #: lib/phoenix_kit_web/live/settings/send_profile_form.ex:48
+#: lib/phoenix_kit_web/live/settings/send_profiles.ex:71
 #, elixir-autogen, elixir-format
 msgid "Send profile not found"
 msgstr "Профіль надсилання не знайдено"
 
-#: lib/phoenix_kit_web/live/settings/send_profile_form.ex:82
+#: lib/phoenix_kit_web/live/settings/send_profile_form.ex:84
 #, elixir-autogen, elixir-format
 msgid "Send profile saved successfully"
 msgstr "Профіль надсилання успішно збережено"
@@ -11344,17 +11345,17 @@ msgstr "Тестовий лист від %{site}"
 msgid "Test email sent to %{recipient}"
 msgstr "Тестовий лист надіслано на %{recipient}"
 
-#: lib/phoenix_kit_web/users/session.ex:622
+#: lib/phoenix_kit_web/users/session.ex:642
 #, elixir-autogen, elixir-format
 msgid "That account is already in your session — switch to it instead."
 msgstr "Цей обліковий запис уже є у вашому сеансі — просто перемкніться на нього."
 
-#: lib/phoenix_kit_web/users/session.ex:616
+#: lib/phoenix_kit_web/users/session.ex:636
 #, elixir-autogen, elixir-format
 msgid "That account is deactivated."
 msgstr "Цей обліковий запис деактивовано."
 
-#: lib/phoenix_kit_web/users/session.ex:611
+#: lib/phoenix_kit_web/users/session.ex:631
 #, elixir-autogen, elixir-format
 msgid "That is already your account."
 msgstr "Це і є ваш обліковий запис."
@@ -11416,7 +11417,7 @@ msgstr "Відв'язано. Напишіть боту й натисніть «�
 msgid "Update send profile"
 msgstr "Оновити профіль надсилання"
 
-#: lib/phoenix_kit_web/users/session.ex:587
+#: lib/phoenix_kit_web/users/session.ex:607
 #, elixir-autogen, elixir-format
 msgid "User not found."
 msgstr "Користувача не знайдено."
@@ -11446,12 +11447,12 @@ msgstr "Кому пише цей бот?"
 msgid "Yesterday"
 msgstr "Учора"
 
-#: lib/phoenix_kit_web/users/session.ex:598
+#: lib/phoenix_kit_web/users/session.ex:618
 #, elixir-autogen, elixir-format
 msgid "You are now signed in as %{email}."
 msgstr "Тепер ви увійшли як %{email}."
 
-#: lib/phoenix_kit_web/users/session.ex:607
+#: lib/phoenix_kit_web/users/session.ex:627
 #, elixir-autogen, elixir-format
 msgid "You do not have permission to sign in as another user."
 msgstr "У вас немає дозволу входити від імені іншого користувача."
@@ -11666,7 +11667,7 @@ msgstr "Додати їх"
 msgid "Based on your country: %{countries}"
 msgstr "З огляду на вашу країну: %{countries}"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:661
+#: lib/phoenix_kit_web/live/settings/organization.ex:643
 #, elixir-autogen, elixir-format
 msgid "Main countries could not be saved"
 msgstr "Не вдалося зберегти основні країни"
@@ -11712,20 +11713,20 @@ msgstr "Показуються на початку кожного списку �
 msgid "When on, signing in with a provider can only join an existing account if the provider states it verified that address. Turning this off lets anyone who gets an address onto a provider account sign in as its owner — only do so for a provider that does not report verification."
 msgstr "Коли ввімкнено, вхід через провайдера може приєднатися до наявного облікового запису, лише якщо провайдер стверджує, що підтвердив цю адресу. Якщо вимкнути, будь-хто, хто отримає адресу, зможе ввійти в обліковий запис провайдера як його власник — робіть це лише для провайдера, який не повідомляє про підтвердження."
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:805
-#: lib/phoenix_kit_web/live/users/users.ex:547
+#: lib/phoenix_kit_web/live/users/user_details.ex:849
+#: lib/phoenix_kit_web/live/users/users.ex:584
 #, elixir-autogen, elixir-format
 msgid "You don't have permission to change this user's confirmation"
 msgstr "У вас немає прав для зміни підтвердження цього користувача"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:748
-#: lib/phoenix_kit_web/live/users/users.ex:496
+#: lib/phoenix_kit_web/live/users/user_details.ex:792
+#: lib/phoenix_kit_web/live/users/users.ex:533
 #: lib/phoenix_kit_web/users/user_form.ex:474
 #, elixir-autogen, elixir-format
 msgid "You don't have permission to change this user's status"
 msgstr "У вас немає прав для зміни статусу цього користувача"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:474
+#: lib/phoenix_kit_web/live/users/user_details.ex:488
 #, elixir-autogen, elixir-format
 msgid "You don't have permission to delete this user"
 msgstr "У вас немає прав для видалення цього користувача"
@@ -12368,7 +12369,7 @@ msgid "A secret is already configured — leave blank to keep the current value"
 msgstr "Секрет уже налаштовано — залиште порожнім, щоб зберегти поточне значення"
 
 #: lib/phoenix_kit_web/users/oauth.ex:435
-#: lib/phoenix_kit_web/users/session.ex:490
+#: lib/phoenix_kit_web/users/session.ex:510
 #, elixir-autogen, elixir-format
 msgid "Account added."
 msgstr "Обліковий запис додано."
@@ -12378,7 +12379,7 @@ msgstr "Обліковий запис додано."
 msgid "Account created successfully!"
 msgstr "Обліковий запис успішно створено!"
 
-#: lib/phoenix_kit_web/users/session.ex:633
+#: lib/phoenix_kit_web/users/session.ex:653
 #, elixir-autogen, elixir-format
 msgid "Account removed."
 msgstr "Обліковий запис видалено."
@@ -12415,7 +12416,7 @@ msgstr "Автентифікація не вдалася: %{errors}"
 msgid "Authentication failed: %{message}"
 msgstr "Автентифікація не вдалася: %{message}"
 
-#: lib/phoenix_kit_web/users/session.ex:637
+#: lib/phoenix_kit_web/users/session.ex:657
 #, elixir-autogen, elixir-format
 msgid "Cannot remove your primary account."
 msgstr "Не можна видалити основний обліковий запис."
@@ -12433,12 +12434,12 @@ msgstr "Перемикання контексту не ввімкнено"
 msgid "Could not reach the storage endpoint"
 msgstr "Не вдалося підключитися до кінцевої точки сховища"
 
-#: lib/phoenix_kit_web/users/session.ex:642
+#: lib/phoenix_kit_web/users/session.ex:662
 #, elixir-autogen, elixir-format
 msgid "Could not remove account."
 msgstr "Не вдалося видалити обліковий запис."
 
-#: lib/phoenix_kit_web/users/session.ex:550
+#: lib/phoenix_kit_web/users/session.ex:570
 #, elixir-autogen, elixir-format
 msgid "Could not switch account."
 msgstr "Не вдалося перемкнути обліковий запис."
@@ -12484,12 +12485,13 @@ msgid "Invalid email format"
 msgstr "Неправильний формат email"
 
 #: lib/phoenix_kit_web/users/auth.ex:186
-#: lib/phoenix_kit_web/users/session.ex:142
+#: lib/phoenix_kit_web/users/session.ex:98
+#: lib/phoenix_kit_web/users/session.ex:162
 #, elixir-autogen, elixir-format
 msgid "Invalid email/username or password"
 msgstr "Неправильний email/ім'я користувача або пароль"
 
-#: lib/phoenix_kit_web/users/session.ex:517
+#: lib/phoenix_kit_web/users/session.ex:537
 #, elixir-autogen, elixir-format
 msgid "Invalid email/username or password."
 msgstr "Неправильний email/ім'я користувача або пароль."
@@ -12509,14 +12511,14 @@ msgstr "Недійсне посилання для реєстрації. Зап�
 msgid "Keep publishing the sitemap's real URLs even while noindex is on, so the feed can be verified without exposing the site to indexing. The noindex meta tag above is unaffected either way."
 msgstr "Продовжувати публікувати справжні URL у карті сайту, навіть коли ввімкнено noindex, щоб її можна було перевірити, не відкриваючи сайт для індексування. Мета-тег noindex вище це не зачіпає в жодному разі."
 
-#: lib/phoenix_kit_web/users/session.ex:154
+#: lib/phoenix_kit_web/users/session.ex:174
 #, elixir-autogen, elixir-format
 msgid "Logged out of all accounts."
 msgstr "Ви вийшли з усіх облікових записів."
 
-#: lib/phoenix_kit_web/users/session.ex:160
-#: lib/phoenix_kit_web/users/session.ex:182
-#: lib/phoenix_kit_web/users/session.ex:460
+#: lib/phoenix_kit_web/users/session.ex:180
+#: lib/phoenix_kit_web/users/session.ex:202
+#: lib/phoenix_kit_web/users/session.ex:480
 #, elixir-autogen, elixir-format
 msgid "Logged out successfully."
 msgstr "Вихід успішно виконано."
@@ -12540,12 +12542,12 @@ msgid "Magic link sign-in is currently disabled."
 msgstr "Вхід за посиланням наразі вимкнено."
 
 #: lib/phoenix_kit_web/users/oauth.ex:440
-#: lib/phoenix_kit_web/users/session.ex:494
+#: lib/phoenix_kit_web/users/session.ex:514
 #, elixir-autogen, elixir-format
 msgid "Maximum number of accounts reached."
 msgstr "Досягнуто максимальної кількості облікових записів."
 
-#: lib/phoenix_kit_web/users/session.ex:257
+#: lib/phoenix_kit_web/users/session.ex:277
 #, elixir-autogen, elixir-format
 msgid "Multi-account switching is not available."
 msgstr "Перемикання між обліковими записами недоступне."
@@ -12655,7 +12657,7 @@ msgid "Successfully signed in with %{provider}!"
 msgstr "Вхід через %{provider} успішно виконано!"
 
 #: lib/phoenix_kit_web/users/oauth.ex:445
-#: lib/phoenix_kit_web/users/session.ex:499
+#: lib/phoenix_kit_web/users/session.ex:519
 #, elixir-autogen, elixir-format
 msgid "That account is already in your session."
 msgstr "Цей обліковий запис уже є у вашому сеансі."
@@ -12675,7 +12677,7 @@ msgstr "Цей email уже зареєстровано. Увійдіть у св
 msgid "Too many attempts"
 msgstr "Забагато спроб"
 
-#: lib/phoenix_kit_web/users/session.ex:131
+#: lib/phoenix_kit_web/users/session.ex:151
 #, elixir-autogen, elixir-format
 msgid "Too many login attempts. Please try again later."
 msgstr "Забагато спроб входу. Повторіть спробу пізніше."
@@ -12712,7 +12714,7 @@ msgstr "Реєстрацію користувачів наразі вимкне�
 msgid "Welcome back!"
 msgstr "З поверненням!"
 
-#: lib/phoenix_kit_web/users/session.ex:111
+#: lib/phoenix_kit_web/users/session.ex:131
 #, elixir-autogen, elixir-format
 msgid "Your account is currently inactive. Please contact the team if you believe this is an error."
 msgstr "Ваш обліковий запис наразі неактивний. Зверніться до команди, якщо вважаєте це помилкою."
@@ -12774,7 +12776,7 @@ msgstr "Для доступу до цієї сторінки потрібна р
 #: lib/phoenix_kit_web/users/auth.ex:3477
 #: lib/phoenix_kit_web/users/auth.ex:3514
 #: lib/phoenix_kit_web/users/auth.ex:3664
-#: lib/phoenix_kit_web/users/session.ex:309
+#: lib/phoenix_kit_web/users/session.ex:329
 #, elixir-autogen, elixir-format
 msgid "You must log in to access this page."
 msgstr "Для доступу до цієї сторінки потрібно увійти."
@@ -13082,27 +13084,27 @@ msgstr "похідний від secret_key_base"
 msgid "unrecognised key state"
 msgstr "невідомий стан ключа"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:330
+#: lib/phoenix_kit/notifications/digest_worker.ex:351
 #, elixir-autogen, elixir-format
 msgid "You have %{count} new %{label} %{period}."
 msgstr "Нові сповіщення (%{label}) %{period}: %{count}."
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:341
+#: lib/phoenix_kit/notifications/digest_worker.ex:362
 #, elixir-autogen, elixir-format
 msgid "in the last 12 hours"
 msgstr "за останні 12 годин"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:344
+#: lib/phoenix_kit/notifications/digest_worker.ex:365
 #, elixir-autogen, elixir-format
 msgid "in the last day"
 msgstr "за останню добу"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:338
+#: lib/phoenix_kit/notifications/digest_worker.ex:359
 #, elixir-autogen, elixir-format
 msgid "in the last hour"
 msgstr "за останню годину"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:347
+#: lib/phoenix_kit/notifications/digest_worker.ex:368
 #, elixir-autogen, elixir-format
 msgid "in the last week"
 msgstr "за останній тиждень"
@@ -13959,13 +13961,13 @@ msgstr "У вас немає доступу до інтеграцій."
 msgid "Your own API keys and bot connections — only you can see or use these."
 msgstr "Ваші власні API-ключі та підключення ботів — їх бачите й використовуєте лише ви."
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:549
-#: lib/phoenix_kit_web/live/settings/organization.ex:582
+#: lib/phoenix_kit_web/live/settings/organization.ex:531
+#: lib/phoenix_kit_web/live/settings/organization.ex:564
 #, elixir-autogen, elixir-format
 msgid "%{label} %{msg}"
 msgstr "%{label} %{msg}"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:564
+#: lib/phoenix_kit_web/live/settings/organization.ex:546
 #, elixir-autogen, elixir-format
 msgid "%{label} is not valid for %{country}"
 msgstr "%{label}: недійсне значення для країни %{country}"
@@ -13981,23 +13983,23 @@ msgstr "Додати рахунок"
 msgid "Add Bank Account"
 msgstr "Додати банківський рахунок"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:74
+#: lib/phoenix_kit_web/live/settings/organization.ex:75
 #: lib/phoenix_kit_web/live/settings/organization.html.heex:322
 #, elixir-autogen, elixir-format
 msgid "Bank Accounts"
 msgstr "Банківські рахунки"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:431
+#: lib/phoenix_kit_web/live/settings/organization.ex:413
 #, elixir-autogen, elixir-format
 msgid "Bank account removed"
 msgstr "Банківський рахунок видалено"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:414
+#: lib/phoenix_kit_web/live/settings/organization.ex:396
 #, elixir-autogen, elixir-format
 msgid "Bank account saved"
 msgstr "Банківський рахунок збережено"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:389
+#: lib/phoenix_kit_web/live/settings/organization.ex:371
 #, elixir-autogen, elixir-format
 msgid "Bank name is required"
 msgstr "Потрібна назва банку"
@@ -14062,7 +14064,7 @@ msgstr "llms.txt"
 msgid "robots.txt"
 msgstr "robots.txt"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:73
+#: lib/phoenix_kit_web/live/settings/organization.ex:74
 #: lib/phoenix_kit_web/live/settings/organization.html.heex:208
 #, elixir-autogen, elixir-format
 msgid "Main Countries"
@@ -14078,7 +14080,7 @@ msgstr "Реєстраційний номер компанії"
 msgid "Optional — VAT/tax-ID registration is threshold-based or opt-in in most countries. Leave blank if you don't have one."
 msgstr "Необов'язково — реєстрація платника ПДВ/податкового номера в більшості країн залежить від порогу або є добровільною. Залиште порожнім, якщо його немає."
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:533
+#: lib/phoenix_kit_web/live/settings/organization.ex:515
 #, elixir-autogen, elixir-format
 msgid "Registration number is required"
 msgstr "Потрібен реєстраційний номер"
@@ -14322,27 +14324,27 @@ msgstr "Надіслано"
 msgid "We sent a confirmation link to %{email}."
 msgstr "Ми надіслали посилання для підтвердження на %{email}."
 
-#: lib/phoenix_kit/users/auth.ex:4664
+#: lib/phoenix_kit/users/auth.ex:4686
 #, elixir-autogen, elixir-format
 msgid "Admin notes"
 msgstr "Нотатки адміністратора"
 
-#: lib/phoenix_kit/users/auth.ex:4661
+#: lib/phoenix_kit/users/auth.ex:4683
 #, elixir-autogen, elixir-format
 msgid "Billing profiles"
 msgstr "Платіжні профілі"
 
-#: lib/phoenix_kit/users/auth.ex:4682
+#: lib/phoenix_kit/users/auth.ex:4704
 #, elixir-autogen, elixir-format
 msgid "Email logs"
 msgstr "Журнали листів"
 
-#: lib/phoenix_kit/users/auth.ex:4660
+#: lib/phoenix_kit/users/auth.ex:4682
 #, elixir-autogen, elixir-format
 msgid "OAuth connections"
 msgstr "Підключення OAuth"
 
-#: lib/phoenix_kit/users/auth.ex:4667
+#: lib/phoenix_kit/users/auth.ex:4689
 #, elixir-autogen, elixir-format
 msgid "Orders"
 msgstr "Замовлення"
@@ -14358,22 +14360,22 @@ msgstr "Видалити остаточно"
 msgid "Permanently Delete User"
 msgstr "Остаточно видалити користувача"
 
-#: lib/phoenix_kit/users/auth.ex:4659
+#: lib/phoenix_kit/users/auth.ex:4681
 #, elixir-autogen, elixir-format
 msgid "Role assignments"
 msgstr "Призначення ролей"
 
-#: lib/phoenix_kit/users/auth.ex:4658
+#: lib/phoenix_kit/users/auth.ex:4680
 #, elixir-autogen, elixir-format
 msgid "Session and other tokens"
 msgstr "Токени сеансів та інші токени"
 
-#: lib/phoenix_kit/users/auth.ex:4663
+#: lib/phoenix_kit/users/auth.ex:4685
 #, elixir-autogen, elixir-format
 msgid "Shopping carts"
 msgstr "Кошики"
 
-#: lib/phoenix_kit/users/auth.ex:4680
+#: lib/phoenix_kit/users/auth.ex:4702
 #, elixir-autogen, elixir-format
 msgid "Support tickets"
 msgstr "Запити в підтримку"
@@ -14419,8 +14421,8 @@ msgstr "Завжди активні ролі"
 msgid "Could not save that."
 msgstr "Не вдалося це зберегти."
 
-#: lib/phoenix_kit_web/users/session.ex:326
-#: lib/phoenix_kit_web/users/session.ex:334
+#: lib/phoenix_kit_web/users/session.ex:346
+#: lib/phoenix_kit_web/users/session.ex:354
 #, elixir-autogen, elixir-format
 msgid "Could not switch to that role."
 msgstr "Не вдалося перемкнутися на цю роль."
@@ -14490,7 +14492,7 @@ msgstr "Куди переходити після входу."
 msgid "Where users switch between their roles"
 msgstr "Де користувачі перемикаються між своїми ролями"
 
-#: lib/phoenix_kit_web/users/session.ex:318
+#: lib/phoenix_kit_web/users/session.ex:338
 #, elixir-autogen, elixir-format
 msgid "You are now acting as %{role}."
 msgstr "Тепер ви дієте як %{role}."
@@ -16198,7 +16200,7 @@ msgstr "Порядок віддачі"
 msgid "Showing the first %{count} of %{total}."
 msgstr "Показано перші %{count} із %{total}."
 
-#: lib/modules/storage/storage.ex:5496
+#: lib/modules/storage/storage.ex:5530
 #: lib/modules/storage/web/libraries_component.ex:413
 #: lib/modules/storage/web/libraries_component.ex:548
 #: lib/modules/storage/web/library_page.html.heex:207
@@ -22172,14 +22174,14 @@ msgstr "Щоб змінювати типові значення для нови�
 msgid "You can only give roles whose permissions you hold"
 msgstr "Ви можете надавати лише ті ролі, дозволи яких маєте самі"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:878
-#: lib/phoenix_kit_web/live/users/users.ex:808
+#: lib/phoenix_kit_web/live/users/user_details.ex:922
+#: lib/phoenix_kit_web/live/users/users.ex:845
 #: lib/phoenix_kit_web/users/user_form.ex:1085
 #, elixir-autogen, elixir-format
 msgid "Not changed — you can only give or take away roles whose permissions you hold: %{roles}"
 msgstr "Не змінено — надавати чи забирати можна лише ті ролі, дозволи яких ви маєте самі: %{roles}"
 
-#: lib/phoenix_kit_web/live/users/roles.ex:423
+#: lib/phoenix_kit_web/live/users/roles.ex:406
 #, elixir-autogen, elixir-format
 msgid "You can only delete a role whose permissions you hold yourself"
 msgstr "Видалити можна лише роль, усі дозволи якої ви маєте самі"
@@ -22204,28 +22206,28 @@ msgstr "Повернутися до мого облікового запису"
 msgid "My account"
 msgstr "Мій обліковий запис"
 
-#: lib/phoenix_kit_web/users/session.ex:195
+#: lib/phoenix_kit_web/users/session.ex:215
 #, elixir-autogen, elixir-format
 msgid "You are now acting as %{organization}."
 msgstr "Тепер ви дієте від імені %{organization}."
 
-#: lib/phoenix_kit_web/users/session.ex:211
+#: lib/phoenix_kit_web/users/session.ex:231
 #, elixir-autogen, elixir-format
 msgid "Too many organization switches. Please try again later."
 msgstr "Забагато перемикань організацій. Спробуйте пізніше."
 
-#: lib/phoenix_kit_web/users/session.ex:235
+#: lib/phoenix_kit_web/users/session.ex:255
 #, elixir-autogen, elixir-format
 msgid "You are back in your own account."
 msgstr "Ви повернулися до свого облікового запису."
 
 #: lib/phoenix_kit_web/users/oauth.ex:74
-#: lib/phoenix_kit_web/users/session.ex:506
+#: lib/phoenix_kit_web/users/session.ex:526
 #, elixir-autogen, elixir-format
 msgid "Return to your own account before adding another account."
 msgstr "Поверніться до свого облікового запису, перш ніж додавати інший."
 
-#: lib/phoenix_kit_web/users/session.ex:614
+#: lib/phoenix_kit_web/users/session.ex:634
 #, elixir-autogen, elixir-format
 msgid "Return to your own account before signing in as another user."
 msgstr "Поверніться до свого облікового запису, перш ніж входити від імені іншого користувача."
@@ -22235,7 +22237,7 @@ msgstr "Поверніться до свого облікового запису
 msgid "%{organization}, from this browser"
 msgstr "%{organization}, із цього браузера"
 
-#: lib/phoenix_kit/activity/activity.ex:1137
+#: lib/phoenix_kit/activity/activity.ex:1143
 #: lib/phoenix_kit/users/auth/scope.ex:168
 #, elixir-autogen, elixir-format
 msgid "%{organization} · via %{person}"
@@ -22371,8 +22373,8 @@ msgstr "Організація не має власного входу. Вибе
 msgid "This change is not available. Refresh the page and check your access."
 msgstr "Зміна недоступна. Оновіть сторінку й перевірте доступ."
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:457
-#: lib/phoenix_kit_web/live/users/user_details.ex:782
+#: lib/phoenix_kit_web/live/users/user_details.ex:471
+#: lib/phoenix_kit_web/live/users/user_details.ex:826
 #, elixir-autogen
 msgid "This person is the last active manager. Add another manager or explicitly allow the organization to have no managers."
 msgstr "Це останній активний керівник. Додайте іншого або явно дозвольте організації залишитися без керівників."
@@ -24972,7 +24974,7 @@ msgstr "Ви не можете змінити власний доступ. По�
 msgid "none yet"
 msgstr "поки немає"
 
-#: lib/phoenix_kit_web/live/users/users.ex:1031
+#: lib/phoenix_kit_web/live/users/users.ex:1068
 #, elixir-autogen, elixir-format
 msgid "%{field}: %{value}"
 msgstr "%{field}: %{value}"
@@ -25602,7 +25604,7 @@ msgstr "Вставлено"
 msgid "Inserted:"
 msgstr "Вставлено:"
 
-#: lib/modules/sitemap/web/settings.ex:837
+#: lib/modules/sitemap/web/settings.ex:850
 #, elixir-autogen, elixir-format
 msgid "Invalid JSON: %{message}"
 msgstr "Недійсний JSON: %{message}"
@@ -25683,6 +25685,7 @@ msgid "Mobile navigation"
 msgstr "Мобільна навігація"
 
 #: lib/phoenix_kit_web/live/modules.ex:444
+#: lib/phoenix_kit_web/live/modules.ex:501
 #, elixir-autogen, elixir-format
 msgid "Module not found"
 msgstr "Модуль не знайдено"
@@ -25692,8 +25695,8 @@ msgstr "Модуль не знайдено"
 msgid "More"
 msgstr "Ще"
 
-#: lib/modules/sitemap/web/settings.ex:830
-#: lib/modules/sitemap/web/settings.ex:834
+#: lib/modules/sitemap/web/settings.ex:843
+#: lib/modules/sitemap/web/settings.ex:847
 #, elixir-autogen, elixir-format
 msgid "Must be a JSON array of objects"
 msgstr "Має бути JSON-масивом об'єктів"
@@ -25823,7 +25826,7 @@ msgstr "Особистий часовий пояс"
 msgid "Please configure Base URL before generating"
 msgstr "Будь ласка, налаштуйте базовий URL перед створенням"
 
-#: lib/phoenix_kit_web/live/modules.ex:566
+#: lib/phoenix_kit_web/live/modules.ex:572
 #, elixir-autogen, elixir-format
 msgid "Please enable Emails module first"
 msgstr "Будь ласка, спочатку увімкніть модуль «Електронна пошта»"
@@ -25906,7 +25909,7 @@ msgstr "Сторінку реєстрації виключено"
 msgid "Registration page included"
 msgstr "Сторінку реєстрації включено"
 
-#: lib/phoenix_kit_web/components/account_menu.ex:524
+#: lib/phoenix_kit_web/components/account_menu.ex:533
 #, elixir-autogen, elixir-format
 msgid "Remove %{account}"
 msgstr "Видалити %{account}"
@@ -26007,7 +26010,7 @@ msgstr "Сервер:"
 msgid "Set a new password for this user (Admin privilege required)"
 msgstr "Встановіть новий пароль для цього користувача (потрібні права адміністратора)"
 
-#: lib/modules/sitemap/web/settings.ex:918
+#: lib/modules/sitemap/web/settings.ex:931
 #, elixir-autogen, elixir-format
 msgid "Setting updated"
 msgstr "Налаштування оновлено"
@@ -26027,7 +26030,7 @@ msgstr "Налаштування успішно оновлено"
 msgid "Show all workers"
 msgstr "Показати всі обробники"
 
-#: lib/phoenix_kit_web/components/layouts/root.html.heex:136
+#: lib/phoenix_kit_web/components/layouts/root.html.heex:134
 #, elixir-autogen, elixir-format
 msgid "Sign Up"
 msgstr "Реєстрація"
@@ -26599,7 +26602,7 @@ msgid "Member"
 msgstr "Учасник"
 
 #: lib/phoenix_kit_web/live/components/person_organizations.ex:179
-#: lib/phoenix_kit_web/live/users/user_details.ex:606
+#: lib/phoenix_kit_web/live/users/user_details.ex:634
 #: lib/phoenix_kit_web/users/user_form.ex:584
 #, elixir-autogen, elixir-format
 msgid "Only an Owner or Admin can change a person's organizations."
@@ -26653,7 +26656,7 @@ msgstr "власний вхід · замінить поточну"
 #: lib/phoenix_kit_web/components/core/ses_region_check.ex:193
 #: lib/phoenix_kit_web/live/components/organization_links.ex:393
 #: lib/phoenix_kit_web/live/components/organization_people.ex:307
-#: lib/phoenix_kit_web/live/users/users.ex:894
+#: lib/phoenix_kit_web/live/users/users.ex:931
 #: lib/phoenix_kit_web/live/users/users.html.heex:665
 #, elixir-autogen, elixir-format
 msgid "+%{count} more"
@@ -26767,32 +26770,32 @@ msgstr "Зміни в організаціях зберігаються одра
 msgid "Confirmed"
 msgstr "Підтверджений"
 
-#: lib/phoenix_kit_web/users/session.ex:226
+#: lib/phoenix_kit_web/users/session.ex:246
 #, elixir-autogen, elixir-format
 msgid "Confirm this account's email address to act for an organization."
 msgstr "Підтвердьте адресу електронної пошти цього облікового запису, щоб діяти від імені організації."
 
-#: lib/phoenix_kit_web/users/session.ex:223
+#: lib/phoenix_kit_web/users/session.ex:243
 #, elixir-autogen, elixir-format
 msgid "Organization accounts are turned off on this site."
 msgstr "Облікові записи організацій на цьому сайті вимкнено."
 
-#: lib/phoenix_kit_web/users/session.ex:217
+#: lib/phoenix_kit_web/users/session.ex:237
 #, elixir-autogen, elixir-format
 msgid "That organization is deactivated, so nobody can act for it."
 msgstr "Цю організацію деактивовано, тож ніхто не може діяти від її імені."
 
-#: lib/phoenix_kit_web/users/session.ex:220
+#: lib/phoenix_kit_web/users/session.ex:240
 #, elixir-autogen, elixir-format
 msgid "That organization signs in with its own account, so nobody acts for it."
 msgstr "Ця організація входить під власним обліковим записом, тож ніхто не діє від її імені."
 
-#: lib/phoenix_kit_web/users/session.ex:214
+#: lib/phoenix_kit_web/users/session.ex:234
 #, elixir-autogen, elixir-format
 msgid "This account is not linked to that organization, so it cannot act for it."
 msgstr "Цей обліковий запис не пов'язаний із цією організацією, тож не може діяти від її імені."
 
-#: lib/phoenix_kit_web/users/session.ex:229
+#: lib/phoenix_kit_web/users/session.ex:249
 #, elixir-autogen, elixir-format
 msgid "This session has ended. Sign in again to act for an organization."
 msgstr "Цей сеанс завершено. Увійдіть знову, щоб діяти від імені організації."
@@ -26802,7 +26805,7 @@ msgstr "Цей сеанс завершено. Увійдіть знову, що�
 msgid "Administrator with elevated privileges"
 msgstr "Адміністратор із розширеними правами"
 
-#: lib/modules/storage/storage.ex:5504
+#: lib/modules/storage/storage.ex:5538
 #, elixir-autogen, elixir-format
 msgid "Create libraries"
 msgstr "Створення бібліотек"
@@ -26817,7 +26820,7 @@ msgstr "БД"
 msgid "Full Access (Superadmin)"
 msgstr "Повний доступ (суперадміністратор)"
 
-#: lib/modules/storage/storage.ex:5515
+#: lib/modules/storage/storage.ex:5549
 #, elixir-autogen, elixir-format
 msgid "Make libraries public"
 msgstr "Публічні бібліотеки"
@@ -26857,7 +26860,7 @@ msgstr "Системні інтеграції"
 msgid "System owner with full access"
 msgstr "Власник системи з повним доступом"
 
-#: lib/modules/storage/storage.ex:5509
+#: lib/modules/storage/storage.ex:5543
 #, elixir-autogen, elixir-format
 msgid "Use their own storage"
 msgstr "Власне сховище"
@@ -27322,8 +27325,8 @@ msgstr "Cloudflare Turnstile"
 msgid "If Cloudflare cannot be reached, the forms keep working on the request limits alone."
 msgstr "Якщо Cloudflare недоступний, форми й далі працюють лише на лімітах запитів."
 
-#: lib/phoenix_kit_web/users/session.ex:97
-#: lib/phoenix_kit_web/users/session.ex:477
+#: lib/phoenix_kit_web/users/session.ex:117
+#: lib/phoenix_kit_web/users/session.ex:497
 #, elixir-autogen, elixir-format
 msgid "Please complete the verification and try signing in again."
 msgstr "Завершіть перевірку і спробуйте увійти знову."
@@ -29096,7 +29099,7 @@ msgstr "Частину цього успадковано, а не задано �
 msgid "(open it to read the rest)"
 msgstr "(відкрийте, щоб прочитати повністю)"
 
-#: lib/phoenix_kit/notifications/push.ex:538
+#: lib/phoenix_kit/notifications/push.ex:557
 #, elixir-autogen, elixir-format
 msgid "%{count} notification pending"
 msgid_plural "%{count} notifications pending"
@@ -29104,7 +29107,7 @@ msgstr[0] "%{count} сповіщення очікує"
 msgstr[1] "%{count} сповіщення очікують"
 msgstr[2] "%{count} сповіщень очікують"
 
-#: lib/phoenix_kit/notifications/push.ex:525
+#: lib/phoenix_kit/notifications/push.ex:544
 #, elixir-autogen, elixir-format
 msgid "%{count} notification pending — latest: %{line}"
 msgid_plural "%{count} notifications pending — latest: %{line}"
@@ -29172,8 +29175,8 @@ msgstr "Воно для %{target}."
 msgid "It may be for another account, or it is too old. Sign in with the account it is for to see it."
 msgstr "Можливо, воно для іншого облікового запису або надто старе. Щоб побачити його, увійдіть в обліковий запис, для якого воно призначене."
 
-#: lib/phoenix_kit/notifications/push.ex:523
-#: lib/phoenix_kit/notifications/push.ex:536
+#: lib/phoenix_kit/notifications/push.ex:542
+#: lib/phoenix_kit/notifications/push.ex:555
 #, elixir-autogen, elixir-format
 msgid "New notification"
 msgstr "Нове сповіщення"
@@ -29659,7 +29662,7 @@ msgstr "Викликів за хвилину, усі ключі разом (не
 msgid "No total limit"
 msgstr "Без загального ліміту"
 
-#: lib/phoenix_kit_web/components/account_menu.ex:146
+#: lib/phoenix_kit_web/components/account_menu.ex:155
 #: lib/phoenix_kit_web/components/core/theme_controller.ex:129
 #: lib/phoenix_kit_web/components/core/theme_controller.ex:137
 #: lib/phoenix_kit_web/components/core/theme_controller.ex:271
@@ -31585,20 +31588,20 @@ msgstr "Для цього потрібне з’єднання."
 msgid "This picture was not downloaded for offline use."
 msgstr "Це зображення не було завантажено для роботи офлайн."
 
-#: lib/phoenix_kit_web/components/account_menu.ex:78
+#: lib/phoenix_kit_web/components/account_menu.ex:87
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1157
 #, elixir-autogen, elixir-format
 msgid "Go offline"
 msgstr "Перейти в офлайн"
 
-#: lib/phoenix_kit_web/components/account_menu.ex:70
-#: lib/phoenix_kit_web/components/account_menu.ex:71
-#: lib/phoenix_kit_web/components/account_menu.ex:87
+#: lib/phoenix_kit_web/components/account_menu.ex:79
+#: lib/phoenix_kit_web/components/account_menu.ex:80
+#: lib/phoenix_kit_web/components/account_menu.ex:96
 #, elixir-autogen, elixir-format
 msgid "Not available on this page yet"
 msgstr "Ще недоступно на цій сторінці"
 
-#: lib/phoenix_kit_web/components/account_menu.ex:72
+#: lib/phoenix_kit_web/components/account_menu.ex:81
 #, elixir-autogen, elixir-format
 msgid "Keep this page for use with no connection"
 msgstr "Зберегти цю сторінку для роботи без з’єднання"
@@ -31608,7 +31611,7 @@ msgstr "Зберегти цю сторінку для роботи без з’�
 msgid "%{count} to send"
 msgstr "До надсилання: %{count}"
 
-#: lib/phoenix_kit_web/components/account_menu.ex:73
+#: lib/phoenix_kit_web/components/account_menu.ex:82
 #, elixir-autogen, elixir-format
 msgid "Ready offline. Downloaded %{when}."
 msgstr "Готово до офлайну. Завантажено %{when}."
@@ -31892,3 +31895,40 @@ msgstr "Організація тепер має власні дані вход�
 #, elixir-autogen, elixir-format
 msgid "The confirmation email could not be sent. Please try again later."
 msgstr "Не вдалося надіслати лист із підтвердженням. Спробуйте ще раз пізніше."
+
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:125
+#, elixir-autogen, elixir-format
+msgid "A sign-in cannot be approved while you are signed in as another user."
+msgstr "Неможливо підтвердити вхід, поки ви ввійшли як інший користувач."
+
+#: lib/phoenix_kit_web/live/settings/organization.ex:801
+#, elixir-autogen, elixir-format
+msgid "Failed to save tax settings"
+msgstr "Не вдалося зберегти податкові налаштування"
+
+#: lib/phoenix_kit_web/live/users/user_details.ex:774
+#: lib/phoenix_kit_web/live/users/users.ex:483
+#, elixir-autogen, elixir-format
+msgid "Someone else already changed this user. Nothing was changed."
+msgstr "Цього користувача вже змінив хтось інший. Нічого не змінено."
+
+#: lib/phoenix_kit_web/live/settings/organization.ex:315
+#, elixir-autogen, elixir-format
+msgid "Tax rate must be a number between 0 and 100"
+msgstr "Податкова ставка має бути числом від 0 до 100"
+
+#: lib/phoenix_kit_web/components/annotation_composer.ex:339
+#, elixir-autogen, elixir-format
+msgid "The note is too long (up to %{max} characters)"
+msgstr "Нотатка задовга (до %{max} символів)"
+
+#: lib/phoenix_kit_web/live/users/roles.ex:675
+#, elixir-autogen, elixir-format
+msgid "The role's permissions could not be read. Nothing was changed; try again."
+msgstr "Не вдалося прочитати дозволи ролі. Нічого не змінено; спробуйте ще раз."
+
+#: lib/phoenix_kit_web/live/users/user_details.ex:567
+#: lib/phoenix_kit_web/live/users/user_details.ex:597
+#, elixir-autogen, elixir-format
+msgid "This note no longer exists"
+msgstr "Ця нотатка більше не існує"

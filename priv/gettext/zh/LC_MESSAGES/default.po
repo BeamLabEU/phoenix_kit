@@ -324,7 +324,7 @@ msgstr "已停用账户"
 #: lib/phoenix_kit_web/components/core/dashboard_overview.ex:416
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:45
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:341
-#: lib/phoenix_kit_web/live/users/users.ex:908
+#: lib/phoenix_kit_web/live/users/users.ex:945
 #: lib/phoenix_kit_web/live/users/users.html.heex:1085
 #, elixir-autogen
 msgid "Email Confirmed"
@@ -387,8 +387,8 @@ msgstr "认证"
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:40
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:339
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:770
-#: lib/phoenix_kit_web/live/users/users.ex:910
-#: lib/phoenix_kit_web/live/users/users.ex:1205
+#: lib/phoenix_kit_web/live/users/users.ex:947
+#: lib/phoenix_kit_web/live/users/users.ex:1242
 #: lib/phoenix_kit_web/live/users/users.html.heex:268
 #: lib/phoenix_kit_web/live/users/users.html.heex:701
 #: lib/phoenix_kit_web/users/user_form.html.heex:307
@@ -669,8 +669,8 @@ msgstr "项目符号列表"
 #: lib/modules/storage/web/renditions_component.ex:392
 #: lib/phoenix_kit/mentions/live.ex:260
 #: lib/phoenix_kit_web/comments_gettext_manifest.ex:41
-#: lib/phoenix_kit_web/components/account_menu.ex:602
-#: lib/phoenix_kit_web/components/annotation_composer.ex:661
+#: lib/phoenix_kit_web/components/account_menu.ex:611
+#: lib/phoenix_kit_web/components/annotation_composer.ex:686
 #: lib/phoenix_kit_web/components/core/audio_recorder.ex:489
 #: lib/phoenix_kit_web/components/core/confirm_button.ex:174
 #: lib/phoenix_kit_web/components/core/form_actions.ex:119
@@ -748,17 +748,17 @@ msgstr "项目符号列表"
 msgid "Cancel"
 msgstr "取消"
 
-#: lib/phoenix_kit_web/live/users/roles.ex:431
+#: lib/phoenix_kit_web/live/users/roles.ex:414
 #, elixir-autogen, elixir-format
 msgid "Cannot delete role: it is currently assigned to users"
 msgstr "无法删除角色：该角色当前已分配给用户"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:466
+#: lib/phoenix_kit_web/live/users/user_details.ex:480
 #, elixir-autogen, elixir-format
 msgid "Cannot delete the last system owner"
 msgstr "无法删除最后一位系统所有者"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:449
+#: lib/phoenix_kit_web/live/users/user_details.ex:463
 #, elixir-autogen, elixir-format
 msgid "Cannot delete your own account"
 msgstr "无法删除您自己的账户"
@@ -779,7 +779,7 @@ msgstr "无法断开 %{provider}。这是您唯一的登录方式。请先设置
 msgid "City"
 msgstr "城市"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:532
+#: lib/phoenix_kit_web/live/settings/organization.ex:514
 #, elixir-autogen, elixir-format
 msgid "City is required"
 msgstr "城市为必填项"
@@ -792,7 +792,7 @@ msgstr "点击任意对勾或叉号图标即可切换该角色的权限。所有
 #: lib/modules/sitemap/web/settings.html.heex:933
 #: lib/modules/storage/web/libraries_component.ex:327
 #: lib/phoenix_kit/mentions/live.ex:276
-#: lib/phoenix_kit_web/components/account_menu.ex:624
+#: lib/phoenix_kit_web/components/account_menu.ex:633
 #: lib/phoenix_kit_web/components/core/column_settings.ex:196
 #: lib/phoenix_kit_web/components/core/photo_gallery.ex:293
 #: lib/phoenix_kit_web/components/core/preview_card.ex:120
@@ -812,7 +812,7 @@ msgstr "点击任意对勾或叉号图标即可切换该角色的权限。所有
 msgid "Close"
 msgstr "关闭"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:72
+#: lib/phoenix_kit_web/live/settings/organization.ex:73
 #: lib/phoenix_kit_web/live/settings/organization.html.heex:27
 #, elixir-autogen, elixir-format
 msgid "Company Information"
@@ -823,12 +823,12 @@ msgstr "公司信息"
 msgid "Company Name"
 msgstr "公司名称"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:49
+#: lib/phoenix_kit_web/live/settings/organization.ex:50
 #, elixir-autogen, elixir-format
 msgid "Company information shared across Legal and Billing modules"
 msgstr "法律和计费模块共享的公司信息"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:525
+#: lib/phoenix_kit_web/live/settings/organization.ex:507
 #, elixir-autogen, elixir-format
 msgid "Company name is required"
 msgstr "公司名称为必填项"
@@ -850,8 +850,8 @@ msgstr "配置"
 #: lib/phoenix_kit_web/components/core/modal.ex:442
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex:770
 #: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:91
-#: lib/phoenix_kit_web/live/users/user_details.ex:396
-#: lib/phoenix_kit_web/live/users/users.ex:405
+#: lib/phoenix_kit_web/live/users/user_details.ex:400
+#: lib/phoenix_kit_web/live/users/users.ex:409
 #, elixir-autogen, elixir-format
 msgid "Confirm"
 msgstr "确认"
@@ -920,7 +920,7 @@ msgstr "核心板块"
 msgid "Country"
 msgstr "国家/地区"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:526
+#: lib/phoenix_kit_web/live/settings/organization.ex:508
 #, elixir-autogen, elixir-format
 msgid "Country is required"
 msgstr "国家/地区为必填项"
@@ -1182,17 +1182,17 @@ msgstr "输入角色名称（例如：经理、编辑）"
 msgid "Error"
 msgstr "错误"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:572
+#: lib/phoenix_kit_web/live/users/user_details.ex:600
 #, elixir-autogen, elixir-format
 msgid "Failed to delete note"
 msgstr "删除备注失败"
 
-#: lib/phoenix_kit_web/live/users/roles.ex:437
+#: lib/phoenix_kit_web/live/users/roles.ex:420
 #, elixir-autogen, elixir-format
 msgid "Failed to delete role"
 msgstr "删除角色失败"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:480
+#: lib/phoenix_kit_web/live/users/user_details.ex:494
 #, elixir-autogen, elixir-format
 msgid "Failed to delete user"
 msgstr "删除用户失败"
@@ -1248,13 +1248,13 @@ msgstr "保存框架失败"
 msgid "Failed to save settings"
 msgstr "保存设置失败"
 
-#: lib/phoenix_kit_web/live/users/roles.ex:398
+#: lib/phoenix_kit_web/live/users/roles.ex:381
 #, elixir-autogen, elixir-format
 msgid "Failed to update permissions"
 msgstr "更新权限失败"
 
 #: lib/modules/sitemap/web/settings.ex:582
-#: lib/modules/sitemap/web/settings.ex:921
+#: lib/modules/sitemap/web/settings.ex:934
 #: lib/phoenix_kit_web/legal_gettext_manifest.ex:70
 #, elixir-autogen, elixir-format
 msgid "Failed to update setting"
@@ -1273,7 +1273,7 @@ msgstr "功能模块"
 #: lib/modules/storage/web/library_page.html.heex:166
 #: lib/modules/storage/web/settings.html.heex:124
 #: lib/modules/storage/web/settings.html.heex:149
-#: lib/phoenix_kit/users/auth.ex:4684
+#: lib/phoenix_kit/users/auth.ex:4706
 #: lib/phoenix_kit_web/components/core/preview_card.ex:297
 #: lib/phoenix_kit_web/live/users/libraries.html.heex:104
 #, elixir-autogen, elixir-format
@@ -1341,8 +1341,8 @@ msgstr "图片"
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:42
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:339
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:774
-#: lib/phoenix_kit_web/live/users/users.ex:910
-#: lib/phoenix_kit_web/live/users/users.ex:1205
+#: lib/phoenix_kit_web/live/users/users.ex:947
+#: lib/phoenix_kit_web/live/users/users.ex:1242
 #: lib/phoenix_kit_web/live/users/users.html.heex:269
 #: lib/phoenix_kit_web/live/users/users.html.heex:705
 #: lib/phoenix_kit_web/users/user_form.html.heex:309
@@ -1418,12 +1418,12 @@ msgstr "最后更新"
 msgid "Legal Settings"
 msgstr "法律设置"
 
-#: lib/phoenix_kit_web/live/modules.ex:525
+#: lib/phoenix_kit_web/live/modules.ex:531
 #, elixir-autogen, elixir-format
 msgid "Legal module disabled"
 msgstr "法律模块已停用"
 
-#: lib/phoenix_kit_web/live/modules.ex:526
+#: lib/phoenix_kit_web/live/modules.ex:532
 #, elixir-autogen, elixir-format
 msgid "Legal module enabled"
 msgstr "法律模块已启用"
@@ -1490,13 +1490,13 @@ msgstr "初次使用 %{project_title}？"
 
 #: lib/phoenix_kit_web/live/settings/users.html.heex:557
 #: lib/phoenix_kit_web/live/settings/users.html.heex:633
-#: lib/phoenix_kit_web/live/users/user_details.ex:1041
-#: lib/phoenix_kit_web/live/users/user_details.ex:1042
-#: lib/phoenix_kit_web/live/users/users.ex:1033
-#: lib/phoenix_kit_web/live/users/users.ex:1323
-#: lib/phoenix_kit_web/live/users/users.ex:1325
-#: lib/phoenix_kit_web/live/users/users.ex:1350
-#: lib/phoenix_kit_web/live/users/users.ex:1352
+#: lib/phoenix_kit_web/live/users/user_details.ex:1085
+#: lib/phoenix_kit_web/live/users/user_details.ex:1086
+#: lib/phoenix_kit_web/live/users/users.ex:1070
+#: lib/phoenix_kit_web/live/users/users.ex:1360
+#: lib/phoenix_kit_web/live/users/users.ex:1362
+#: lib/phoenix_kit_web/live/users/users.ex:1387
+#: lib/phoenix_kit_web/live/users/users.ex:1389
 #: lib/phoenix_kit_web/live/users/users.html.heex:382
 #, elixir-autogen, elixir-format
 msgid "No"
@@ -1512,7 +1512,7 @@ msgstr "无描述"
 msgid "No notes yet"
 msgstr "暂无备注"
 
-#: lib/phoenix_kit_web/live/users/roles.ex:360
+#: lib/phoenix_kit_web/live/users/roles.ex:343
 #, elixir-autogen, elixir-format
 msgid "No role selected"
 msgstr "未选择角色"
@@ -1556,17 +1556,17 @@ msgstr "未配置"
 msgid "Not confirmed"
 msgstr "未确认"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:499
+#: lib/phoenix_kit_web/live/users/user_details.ex:513
 #, elixir-autogen, elixir-format
 msgid "Note added successfully"
 msgstr "备注添加成功"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:569
+#: lib/phoenix_kit_web/live/users/user_details.ex:591
 #, elixir-autogen, elixir-format
 msgid "Note deleted successfully"
 msgstr "备注删除成功"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:545
+#: lib/phoenix_kit_web/live/users/user_details.ex:559
 #, elixir-autogen, elixir-format
 msgid "Note updated successfully"
 msgstr "备注更新成功"
@@ -1630,7 +1630,7 @@ msgstr "选项"
 msgid "Or continue with"
 msgstr "或继续使用"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:251
+#: lib/phoenix_kit_web/live/settings/organization.ex:252
 #, elixir-autogen, elixir-format
 msgid "Organization information saved"
 msgstr "组织信息已保存"
@@ -1656,7 +1656,7 @@ msgid "Page published successfully"
 msgstr "页面发布成功"
 
 #: lib/phoenix_kit/integrations/providers.ex:1577
-#: lib/phoenix_kit_web/components/account_menu.ex:586
+#: lib/phoenix_kit_web/components/account_menu.ex:595
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1456
 #: lib/phoenix_kit_web/live/settings/users.ex:481
 #: lib/phoenix_kit_web/live/settings/website_access.html.heex:69
@@ -1697,7 +1697,7 @@ msgstr "权限"
 msgid "Permissions for"
 msgstr "权限："
 
-#: lib/phoenix_kit_web/live/users/roles.ex:385
+#: lib/phoenix_kit_web/live/users/roles.ex:368
 #, elixir-autogen, elixir-format
 msgid "Permissions updated for %{role_name}"
 msgstr "已更新 %{role_name} 的权限"
@@ -1707,13 +1707,13 @@ msgstr "已更新 %{role_name} 的权限"
 msgid "PhoenixKit Version"
 msgstr "PhoenixKit 版本"
 
-#: lib/phoenix_kit_web/live/modules.ex:512
+#: lib/phoenix_kit_web/live/modules.ex:518
 #, elixir-autogen, elixir-format
 msgid "Please enable Publishing module first"
 msgstr "请先启用发布模块"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:751
-#: lib/phoenix_kit_web/live/settings/organization.ex:752
+#: lib/phoenix_kit_web/live/settings/organization.ex:733
+#: lib/phoenix_kit_web/live/settings/organization.ex:734
 #, elixir-autogen, elixir-format
 msgid "Postal Code"
 msgstr "邮政编码"
@@ -1810,7 +1810,7 @@ msgstr "拒绝"
 msgid "Reject All"
 msgstr "全部拒绝"
 
-#: lib/phoenix_kit_web/components/account_menu.ex:523
+#: lib/phoenix_kit_web/components/account_menu.ex:532
 #: lib/phoenix_kit_web/components/core/column_settings.ex:143
 #: lib/phoenix_kit_web/components/core/file_upload.ex:371
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:225
@@ -1876,8 +1876,8 @@ msgstr "角色"
 msgid "Role \"%{role_name}\" created. Click Permissions to configure access."
 msgstr "已创建角色“%{role_name}”。点击“权限”以配置访问权限。"
 
-#: lib/phoenix_kit_web/live/users/roles.ex:594
-#: lib/phoenix_kit_web/live/users/roles.ex:610
+#: lib/phoenix_kit_web/live/users/roles.ex:577
+#: lib/phoenix_kit_web/live/users/roles.ex:593
 #, elixir-autogen, elixir-format
 msgid "Role \"%{role_name}\" was deleted"
 msgstr "角色“%{role_name}”已被删除"
@@ -1902,7 +1902,7 @@ msgstr "角色统计"
 msgid "Role created successfully"
 msgstr "角色创建成功"
 
-#: lib/phoenix_kit_web/live/users/roles.ex:413
+#: lib/phoenix_kit_web/live/users/roles.ex:396
 #, elixir-autogen, elixir-format
 msgid "Role deleted successfully"
 msgstr "角色删除成功"
@@ -1913,9 +1913,9 @@ msgid "Role no longer exists"
 msgstr "角色已不存在"
 
 #: lib/phoenix_kit_web/live/users/permissions_matrix.ex:104
-#: lib/phoenix_kit_web/live/users/roles.ex:285
-#: lib/phoenix_kit_web/live/users/user_details.ex:871
-#: lib/phoenix_kit_web/live/users/users.ex:801
+#: lib/phoenix_kit_web/live/users/roles.ex:268
+#: lib/phoenix_kit_web/live/users/user_details.ex:915
+#: lib/phoenix_kit_web/live/users/users.ex:838
 #, elixir-autogen, elixir-format
 msgid "Role not found"
 msgstr "未找到角色"
@@ -2035,7 +2035,7 @@ msgstr "选择此角色可以访问的板块和模块。您只能授予您自己
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:406
 #: lib/phoenix_kit/users/permissions.ex:760
 #: lib/phoenix_kit_web/components/admin_nav.ex:327
-#: lib/phoenix_kit_web/components/layouts/root.html.heex:116
+#: lib/phoenix_kit_web/components/layouts/root.html.heex:114
 #: lib/phoenix_kit_web/components/user_dashboard_nav.ex:207
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1429
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1527
@@ -2052,7 +2052,7 @@ msgstr "选择此角色可以访问的板块和模块。您只能授予您自己
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:8
 #: lib/phoenix_kit_web/live/settings/integrations.ex:44
 #: lib/phoenix_kit_web/live/settings/notification_messages.ex:64
-#: lib/phoenix_kit_web/live/settings/organization.ex:51
+#: lib/phoenix_kit_web/live/settings/organization.ex:52
 #: lib/phoenix_kit_web/live/settings/overview.ex:34
 #: lib/phoenix_kit_web/live/settings/sections.ex:356
 #: lib/phoenix_kit_web/live/settings/send_profile_form.ex:23
@@ -2078,7 +2078,7 @@ msgid "Sign in"
 msgstr "登录"
 
 #: lib/modules/sitemap/web/settings.html.heex:536
-#: lib/phoenix_kit_web/live/settings/organization.ex:76
+#: lib/phoenix_kit_web/live/settings/organization.ex:77
 #: lib/phoenix_kit_web/live/settings/organization.html.heex:573
 #, elixir-autogen, elixir-format
 msgid "Site URL"
@@ -2089,8 +2089,8 @@ msgstr "网站 URL"
 msgid "Start by creating your first custom role."
 msgstr "先创建您的第一个自定义角色。"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:733
-#: lib/phoenix_kit_web/live/settings/organization.ex:734
+#: lib/phoenix_kit_web/live/settings/organization.ex:715
+#: lib/phoenix_kit_web/live/settings/organization.ex:716
 #, elixir-autogen, elixir-format
 msgid "State/Province"
 msgstr "州/省"
@@ -2117,7 +2117,7 @@ msgstr "州/省"
 #: lib/phoenix_kit_web/live/settings/email_sending.html.heex:300
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:64
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:144
-#: lib/phoenix_kit_web/live/settings/send_profiles.ex:98
+#: lib/phoenix_kit_web/live/settings/send_profiles.ex:119
 #: lib/phoenix_kit_web/live/settings/send_profiles.html.heex:52
 #: lib/phoenix_kit_web/live/settings/users.html.heex:560
 #: lib/phoenix_kit_web/live/settings/users.html.heex:604
@@ -2137,7 +2137,7 @@ msgstr "状态"
 msgid "Street Address"
 msgstr "街道地址"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:531
+#: lib/phoenix_kit_web/live/settings/organization.ex:513
 #, elixir-autogen, elixir-format
 msgid "Street address is required"
 msgstr "街道地址为必填项"
@@ -2167,7 +2167,7 @@ msgstr "系统角色"
 msgid "System Roles"
 msgstr "系统角色"
 
-#: lib/phoenix_kit_web/live/users/roles.ex:441
+#: lib/phoenix_kit_web/live/users/roles.ex:424
 #, elixir-autogen, elixir-format
 msgid "System roles cannot be deleted"
 msgstr "系统角色无法删除"
@@ -2182,9 +2182,9 @@ msgstr "系统角色无法编辑"
 msgid "Tax & Registration"
 msgstr "税务与注册"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:747
-#: lib/phoenix_kit_web/live/settings/organization.ex:748
-#: lib/phoenix_kit_web/live/settings/organization.ex:762
+#: lib/phoenix_kit_web/live/settings/organization.ex:729
+#: lib/phoenix_kit_web/live/settings/organization.ex:730
+#: lib/phoenix_kit_web/live/settings/organization.ex:744
 #, elixir-autogen, elixir-format
 msgid "Tax ID"
 msgstr "税号"
@@ -2194,8 +2194,8 @@ msgstr "税号"
 msgid "This action cannot be undone."
 msgstr "此操作无法撤销。"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:699
-#: lib/phoenix_kit_web/live/users/user_details.ex:717
+#: lib/phoenix_kit_web/live/users/user_details.ex:727
+#: lib/phoenix_kit_web/live/users/user_details.ex:745
 #, elixir-autogen, elixir-format
 msgid "This user has been deleted"
 msgstr "此用户已被删除"
@@ -2294,8 +2294,8 @@ msgstr "用于法律文件和发票"
 msgid "Used in legal documents and sitemap generation"
 msgstr "用于法律文件和站点地图生成"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:442
-#: lib/phoenix_kit_web/live/users/users.ex:1441
+#: lib/phoenix_kit_web/live/users/user_details.ex:456
+#: lib/phoenix_kit_web/live/users/users.ex:1478
 #, elixir-autogen, elixir-format
 msgid "User deleted successfully"
 msgstr "用户删除成功"
@@ -2364,13 +2364,13 @@ msgstr "撰写关于此用户的备注…"
 
 #: lib/phoenix_kit_web/live/settings/users.html.heex:557
 #: lib/phoenix_kit_web/live/settings/users.html.heex:631
-#: lib/phoenix_kit_web/live/users/user_details.ex:1039
-#: lib/phoenix_kit_web/live/users/user_details.ex:1040
-#: lib/phoenix_kit_web/live/users/users.ex:1033
-#: lib/phoenix_kit_web/live/users/users.ex:1322
-#: lib/phoenix_kit_web/live/users/users.ex:1324
-#: lib/phoenix_kit_web/live/users/users.ex:1349
-#: lib/phoenix_kit_web/live/users/users.ex:1351
+#: lib/phoenix_kit_web/live/users/user_details.ex:1083
+#: lib/phoenix_kit_web/live/users/user_details.ex:1084
+#: lib/phoenix_kit_web/live/users/users.ex:1070
+#: lib/phoenix_kit_web/live/users/users.ex:1359
+#: lib/phoenix_kit_web/live/users/users.ex:1361
+#: lib/phoenix_kit_web/live/users/users.ex:1386
+#: lib/phoenix_kit_web/live/users/users.ex:1388
 #: lib/phoenix_kit_web/live/users/users.html.heex:381
 #, elixir-autogen, elixir-format
 msgid "Yes"
@@ -2378,12 +2378,12 @@ msgstr "是"
 
 #: lib/phoenix_kit_web/live/users/permissions_matrix.ex:96
 #: lib/phoenix_kit_web/live/users/permissions_matrix.ex:165
-#: lib/phoenix_kit_web/live/users/roles.ex:328
+#: lib/phoenix_kit_web/live/users/roles.ex:311
 #, elixir-autogen, elixir-format
 msgid "You can only manage permissions you have"
 msgstr "您只能管理您自己拥有的权限"
 
-#: lib/phoenix_kit_web/live/users/roles.ex:369
+#: lib/phoenix_kit_web/live/users/roles.ex:352
 #, elixir-autogen, elixir-format
 msgid "You cannot edit permissions for this role"
 msgstr "您无权编辑此角色的权限"
@@ -2394,11 +2394,11 @@ msgid "You cannot edit permissions for your own role"
 msgstr "您不能编辑自己所属角色的权限"
 
 #: lib/phoenix_kit_web/live/users/permissions_matrix.ex:108
-#: lib/phoenix_kit_web/live/users/roles.ex:289
-#: lib/phoenix_kit_web/live/users/roles.ex:332
-#: lib/phoenix_kit_web/live/users/roles.ex:342
-#: lib/phoenix_kit_web/live/users/roles.ex:351
-#: lib/phoenix_kit_web/live/users/roles.ex:364
+#: lib/phoenix_kit_web/live/users/roles.ex:272
+#: lib/phoenix_kit_web/live/users/roles.ex:315
+#: lib/phoenix_kit_web/live/users/roles.ex:325
+#: lib/phoenix_kit_web/live/users/roles.ex:334
+#: lib/phoenix_kit_web/live/users/roles.ex:347
 #, elixir-autogen, elixir-format
 msgid "You don't have permission to manage permissions"
 msgstr "您无权管理权限"
@@ -2505,7 +2505,7 @@ msgstr "启用"
 msgid "Expires"
 msgstr "到期时间"
 
-#: lib/phoenix_kit_web/live/modules.ex:546
+#: lib/phoenix_kit_web/live/modules.ex:552
 #, elixir-autogen, elixir-format
 msgid "Failed to %{action} Legal module"
 msgstr "%{action} 法律模块失败"
@@ -2533,7 +2533,7 @@ msgstr "正在加载语言内容"
 msgid "Marketing"
 msgstr "营销"
 
-#: lib/phoenix_kit_web/live/settings/send_profiles.ex:84
+#: lib/phoenix_kit_web/live/settings/send_profiles.ex:105
 #: lib/phoenix_kit_web/live/settings/send_profiles.html.heex:49
 #, elixir-autogen, elixir-format
 msgid "Provider"
@@ -2602,8 +2602,8 @@ msgstr "大小"
 msgid "System"
 msgstr "系统"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:396
-#: lib/phoenix_kit_web/live/users/users.ex:405
+#: lib/phoenix_kit_web/live/users/user_details.ex:400
+#: lib/phoenix_kit_web/live/users/users.ex:409
 #, elixir-autogen, elixir-format
 msgid "Unconfirm"
 msgstr "取消确认"
@@ -4262,7 +4262,7 @@ msgstr "连接失败，请重试。"
 msgid "Failed to decline invitation. Please try again."
 msgstr "拒绝邀请失败，请重试。"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:610
+#: lib/phoenix_kit_web/live/users/user_details.ex:638
 #: lib/phoenix_kit_web/users/user_form.ex:576
 #, elixir-autogen, elixir-format
 msgid "Failed to remove member"
@@ -4667,7 +4667,7 @@ msgstr "媒体统计"
 msgid "Member added to organization"
 msgstr "成员已添加到组织"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:599
+#: lib/phoenix_kit_web/live/users/user_details.ex:627
 #: lib/phoenix_kit_web/users/user_form.ex:568
 #, elixir-autogen, elixir-format
 msgid "Member removed from organization"
@@ -4810,7 +4810,7 @@ msgstr "组织"
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:443
 #: lib/phoenix_kit_web/live/settings/console.ex:500
 #: lib/phoenix_kit_web/live/settings/console.ex:556
-#: lib/phoenix_kit_web/live/settings/organization.ex:46
+#: lib/phoenix_kit_web/live/settings/organization.ex:47
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:62
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:242
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:276
@@ -4999,13 +4999,13 @@ msgstr "第 2 步"
 msgid "Still on Audience — while the app is in **Testing** status, add the Google account you will connect as a **Test user** (this must be the same account whose Drive will store your files)"
 msgstr "仍在“受众群体”页面——当应用处于 **测试** 状态时，请将您要连接的 Google 账户添加为 **测试用户**（该账户必须与用于存储文件的 Drive 所属账户相同）"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:75
+#: lib/phoenix_kit_web/live/settings/organization.ex:76
 #: lib/phoenix_kit_web/live/settings/organization.html.heex:500
 #, elixir-autogen, elixir-format
 msgid "Tax Settings"
 msgstr "税务设置"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:334
+#: lib/phoenix_kit_web/live/settings/organization.ex:799
 #, elixir-autogen, elixir-format
 msgid "Tax settings saved"
 msgstr "税务设置已保存"
@@ -5149,37 +5149,37 @@ msgid "roles"
 msgstr "个角色"
 
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:91
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:1051
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:1054
 #, elixir-autogen, elixir-format
 msgid "%{n} days ago"
 msgstr "%{n} 天前"
 
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:88
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:1048
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:1051
 #, elixir-autogen, elixir-format
 msgid "%{n} hours ago"
 msgstr "%{n} 小时前"
 
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:85
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:1045
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:1048
 #, elixir-autogen, elixir-format
 msgid "%{n} minutes ago"
 msgstr "%{n} 分钟前"
 
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:90
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:1050
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:1053
 #, elixir-autogen, elixir-format
 msgid "1 day ago"
 msgstr "1 天前"
 
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:87
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:1047
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:1050
 #, elixir-autogen, elixir-format
 msgid "1 hour ago"
 msgstr "1 小时前"
 
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:84
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:1044
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:1047
 #, elixir-autogen, elixir-format
 msgid "1 minute ago"
 msgstr "1 分钟前"
@@ -5517,7 +5517,7 @@ msgstr "创建 API 密钥前，您可能需要验证手机号码"
 
 #: lib/phoenix_kit/utils/date.ex:152
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:72
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:1032
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:1035
 #, elixir-autogen, elixir-format
 msgid "just now"
 msgstr "刚刚"
@@ -5547,7 +5547,7 @@ msgstr "正文已保存"
 
 #: lib/phoenix_kit/notifications/types.ex:360
 #: lib/phoenix_kit/notifications/types.ex:384
-#: lib/phoenix_kit/users/auth.ex:4671
+#: lib/phoenix_kit/users/auth.ex:4693
 #: lib/phoenix_kit_web/components/media_canvas_viewer.html.heex:1100
 #: lib/phoenix_kit_web/live/modules.ex:236
 #: lib/phoenix_kit_web/live/users/user_details.ex:191
@@ -5961,7 +5961,7 @@ msgstr "实体"
 #: lib/modules/sitemap/web/settings.html.heex:154
 #: lib/modules/sitemap/web/settings.html.heex:334
 #: lib/phoenix_kit/notifications/types.ex:344
-#: lib/phoenix_kit/users/auth.ex:4669
+#: lib/phoenix_kit/users/auth.ex:4691
 #: lib/phoenix_kit_web/live/modules.ex:248
 #, elixir-autogen
 msgid "Posts"
@@ -6043,7 +6043,7 @@ msgstr "认证页面"
 #: lib/modules/sitemap/web/settings.html.heex:431
 #: lib/phoenix_kit_web/components/admin_nav.ex:442
 #: lib/phoenix_kit_web/components/admin_nav.ex:504
-#: lib/phoenix_kit_web/components/layouts/root.html.heex:143
+#: lib/phoenix_kit_web/components/layouts/root.html.heex:141
 #, elixir-autogen
 msgid "Login"
 msgstr "登录"
@@ -6061,7 +6061,7 @@ msgid "Excluded"
 msgstr "已排除"
 
 #: lib/modules/sitemap/web/settings.html.heex:442
-#: lib/phoenix_kit_web/components/layouts/root.html.heex:125
+#: lib/phoenix_kit_web/components/layouts/root.html.heex:123
 #, elixir-autogen
 msgid "Logout"
 msgstr "退出登录"
@@ -6208,7 +6208,7 @@ msgstr[0] "已移动 %{count} 项"
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:516
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:554
 #: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:43
-#: lib/phoenix_kit_web/live/users/media_selector.ex:488
+#: lib/phoenix_kit_web/live/users/media_selector.ex:490
 #, elixir-autogen, elixir-format
 msgid "%{count} selected"
 msgid_plural "%{count} selected"
@@ -6806,20 +6806,20 @@ msgid "Write a comment..."
 msgstr "写下评论…"
 
 #: lib/phoenix_kit_web/comments_gettext_manifest.ex:43
-#: lib/phoenix_kit_web/components/annotation_composer.ex:477
-#: lib/phoenix_kit_web/components/annotation_composer.ex:567
+#: lib/phoenix_kit_web/components/annotation_composer.ex:502
+#: lib/phoenix_kit_web/components/annotation_composer.ex:592
 #, elixir-autogen, elixir-format
 msgid "GIF"
 msgstr "GIF"
 
 #: lib/phoenix_kit_web/comments_gettext_manifest.ex:44
-#: lib/phoenix_kit_web/components/annotation_composer.ex:483
+#: lib/phoenix_kit_web/components/annotation_composer.ex:508
 #, elixir-autogen, elixir-format
 msgid "Remove GIF"
 msgstr "移除 GIF"
 
 #: lib/phoenix_kit_web/comments_gettext_manifest.ex:45
-#: lib/phoenix_kit_web/components/annotation_composer.ex:511
+#: lib/phoenix_kit_web/components/annotation_composer.ex:536
 #: lib/phoenix_kit_web/components/people_picker.ex:819
 #: lib/phoenix_kit_web/components/people_picker.ex:820
 #: lib/phoenix_kit_web/live/components/organization_people.ex:293
@@ -6834,7 +6834,7 @@ msgid "Stop recording"
 msgstr "停止录制"
 
 #: lib/phoenix_kit_web/comments_gettext_manifest.ex:47
-#: lib/phoenix_kit_web/components/annotation_composer.ex:544
+#: lib/phoenix_kit_web/components/annotation_composer.ex:569
 #, elixir-autogen, elixir-format
 msgid "Attach media"
 msgstr "附加媒体"
@@ -6866,7 +6866,7 @@ msgid "Search GIFs"
 msgstr "搜索 GIF"
 
 #: lib/phoenix_kit_web/comments_gettext_manifest.ex:54
-#: lib/phoenix_kit_web/components/annotation_composer.ex:605
+#: lib/phoenix_kit_web/components/annotation_composer.ex:630
 #, elixir-autogen, elixir-format
 msgid "Search GIFs..."
 msgstr "搜索 GIF…"
@@ -6887,7 +6887,7 @@ msgid "Type a search term to find GIFs."
 msgstr "输入搜索词以查找 GIF。"
 
 #: lib/phoenix_kit_web/comments_gettext_manifest.ex:58
-#: lib/phoenix_kit_web/components/annotation_composer.ex:644
+#: lib/phoenix_kit_web/components/annotation_composer.ex:669
 #: lib/phoenix_kit_web/components/core/crumb_switcher.ex:128
 #, elixir-autogen, elixir-format
 msgid "No results."
@@ -6934,12 +6934,12 @@ msgstr[0] "已恢复 %{count} 项"
 msgid "Add a title, a note, a GIF, or an attachment"
 msgstr "添加标题、备注、GIF 或附件"
 
-#: lib/phoenix_kit_web/components/annotation_composer.ex:306
+#: lib/phoenix_kit_web/components/annotation_composer.ex:321
 #, elixir-autogen, elixir-format
 msgid "Add some text, a GIF, or an attachment"
 msgstr "添加一些文字、GIF 或附件"
 
-#: lib/phoenix_kit_web/components/annotation_composer.ex:309
+#: lib/phoenix_kit_web/components/annotation_composer.ex:324
 #, elixir-autogen, elixir-format
 msgid "Attachments are disabled"
 msgstr "附件已停用"
@@ -6971,8 +6971,8 @@ msgstr "无法将文件夹移动到其自身的子级中"
 msgid "Cannot move folder outside the allowed scope"
 msgstr "无法移动允许范围之外的文件夹"
 
-#: lib/phoenix_kit_web/components/annotation_composer.ex:303
-#: lib/phoenix_kit_web/components/annotation_composer.ex:323
+#: lib/phoenix_kit_web/components/annotation_composer.ex:318
+#: lib/phoenix_kit_web/components/annotation_composer.ex:348
 #, elixir-autogen, elixir-format
 msgid "Could not post comment"
 msgstr "无法发表评论"
@@ -7005,7 +7005,7 @@ msgstr "移动文件夹失败"
 msgid "Failed to move folder to trash"
 msgstr "将文件夹移到回收站失败"
 
-#: lib/phoenix_kit_web/components/annotation_composer.ex:586
+#: lib/phoenix_kit_web/components/annotation_composer.ex:611
 #, elixir-autogen, elixir-format
 msgid "File / Image"
 msgstr "文件 / 图片"
@@ -7033,12 +7033,12 @@ msgstr "未找到文件"
 msgid "File permanently deleted"
 msgstr "文件已永久删除"
 
-#: lib/phoenix_kit_web/components/annotation_composer.ex:403
+#: lib/phoenix_kit_web/components/annotation_composer.ex:428
 #, elixir-autogen, elixir-format
 msgid "File too large"
 msgstr "文件过大"
 
-#: lib/phoenix_kit_web/components/annotation_composer.ex:405
+#: lib/phoenix_kit_web/components/annotation_composer.ex:430
 #, elixir-autogen, elixir-format
 msgid "File type not allowed"
 msgstr "不允许的文件类型"
@@ -7136,7 +7136,7 @@ msgstr "移到回收站"
 msgid "Permanently delete '%{name}'? This cannot be undone."
 msgstr "永久删除“%{name}”？此操作无法撤销。"
 
-#: lib/phoenix_kit_web/components/annotation_composer.ex:664
+#: lib/phoenix_kit_web/components/annotation_composer.ex:689
 #, elixir-autogen, elixir-format
 msgid "Post"
 msgstr "发布"
@@ -7164,38 +7164,38 @@ msgstr "正在保存…"
 msgid "Testing…"
 msgstr "正在测试…"
 
-#: lib/phoenix_kit_web/components/annotation_composer.ex:404
+#: lib/phoenix_kit_web/components/annotation_composer.ex:429
 #, elixir-autogen, elixir-format
 msgid "Too many files"
 msgstr "文件过多"
 
-#: lib/phoenix_kit_web/components/annotation_composer.ex:640
+#: lib/phoenix_kit_web/components/annotation_composer.ex:665
 #, elixir-autogen, elixir-format
 msgid "Type to search GIFs."
 msgstr "输入内容以搜索 GIF。"
 
-#: lib/phoenix_kit_web/components/annotation_composer.ex:316
+#: lib/phoenix_kit_web/components/annotation_composer.ex:331
 #, elixir-autogen, elixir-format
 msgid "Up to %{max} attachments"
 msgstr "最多 %{max} 个附件"
 
-#: lib/phoenix_kit_web/components/annotation_composer.ex:580
+#: lib/phoenix_kit_web/components/annotation_composer.ex:605
 #, elixir-autogen, elixir-format
 msgid "Up to %{max} files, max %{size}MB each"
 msgstr "最多 %{max} 个文件，每个最大 %{size} MB"
 
 #: lib/phoenix_kit_web/attachments.ex:182
-#: lib/phoenix_kit_web/components/annotation_composer.ex:406
+#: lib/phoenix_kit_web/components/annotation_composer.ex:431
 #, elixir-autogen, elixir-format
 msgid "Upload error: %{reason}"
 msgstr "上传错误：%{reason}"
 
-#: lib/phoenix_kit_web/components/annotation_composer.ex:357
+#: lib/phoenix_kit_web/components/annotation_composer.ex:382
 #, elixir-autogen, elixir-format
 msgid "Upload failed: %{reason}"
 msgstr "上传失败：%{reason}"
 
-#: lib/phoenix_kit_web/components/annotation_composer.ex:444
+#: lib/phoenix_kit_web/components/annotation_composer.ex:469
 #, elixir-autogen, elixir-format
 msgid "Write a note about this annotation..."
 msgstr "写下关于此标注的备注…"
@@ -7218,7 +7218,7 @@ msgid "Cancel upload"
 msgstr "取消上传"
 
 #: lib/phoenix_kit_web/live/components/media_selector_modal.ex:369
-#: lib/phoenix_kit_web/live/users/media_selector.ex:482
+#: lib/phoenix_kit_web/live/users/media_selector.ex:484
 #, elixir-autogen, elixir-format
 msgid "Click on an image to select it"
 msgstr "点击图片即可选择"
@@ -7291,8 +7291,8 @@ msgid "Select Media"
 msgstr "选择媒体"
 
 #: lib/phoenix_kit_web/live/components/media_selector_modal.ex:373
-#: lib/phoenix_kit_web/live/users/media_selector.ex:484
-#: lib/phoenix_kit_web/live/users/media_selector.ex:487
+#: lib/phoenix_kit_web/live/users/media_selector.ex:486
+#: lib/phoenix_kit_web/live/users/media_selector.ex:489
 #, elixir-autogen, elixir-format
 msgid "Select one or more images"
 msgstr "选择一张或多张图片"
@@ -8113,8 +8113,8 @@ msgstr "匿名用户"
 msgid "Are you sure you want to activate this user?"
 msgstr "确定要激活此用户吗？"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:394
-#: lib/phoenix_kit_web/live/users/users.ex:403
+#: lib/phoenix_kit_web/live/users/user_details.ex:398
+#: lib/phoenix_kit_web/live/users/users.ex:407
 #, elixir-autogen, elixir-format
 msgid "Are you sure you want to confirm this user's email?"
 msgstr "确定要确认此用户的邮箱吗？"
@@ -8136,8 +8136,8 @@ msgstr "确定要删除此字段吗？"
 msgid "Are you sure you want to revoke this session for"
 msgstr "确定要撤销此会话吗："
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:393
-#: lib/phoenix_kit_web/live/users/users.ex:402
+#: lib/phoenix_kit_web/live/users/user_details.ex:397
+#: lib/phoenix_kit_web/live/users/users.ex:406
 #, elixir-autogen, elixir-format
 msgid "Are you sure you want to unconfirm this user's email?"
 msgstr "确定要取消确认此用户的邮箱吗？"
@@ -8158,36 +8158,36 @@ msgstr "自动刷新已关闭"
 msgid "Auto-refresh ON"
 msgstr "自动刷新已开启"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:788
-#: lib/phoenix_kit_web/live/users/users.ex:529
+#: lib/phoenix_kit_web/live/users/user_details.ex:832
+#: lib/phoenix_kit_web/live/users/users.ex:566
 #, elixir-autogen, elixir-format
 msgid "Cannot deactivate the last system owner"
 msgstr "无法停用最后一位系统所有者"
 
-#: lib/phoenix_kit_web/live/users/users.ex:478
+#: lib/phoenix_kit_web/live/users/users.ex:511
 #, elixir-autogen, elixir-format
 msgid "Cannot modify your own confirmation status"
 msgstr "无法修改您自己的确认状态"
 
 #: lib/phoenix_kit_web/live/users/user_details.ex:312
-#: lib/phoenix_kit_web/live/users/user_details.ex:872
+#: lib/phoenix_kit_web/live/users/user_details.ex:916
 #: lib/phoenix_kit_web/live/users/users.ex:242
 #: lib/phoenix_kit_web/live/users/users.ex:327
 #: lib/phoenix_kit_web/live/users/users.ex:355
-#: lib/phoenix_kit_web/live/users/users.ex:802
+#: lib/phoenix_kit_web/live/users/users.ex:839
 #: lib/phoenix_kit_web/users/user_form.ex:1077
 #, elixir-autogen, elixir-format
 msgid "Cannot modify your own roles"
 msgstr "无法修改您自己的角色"
 
-#: lib/phoenix_kit_web/live/users/users.ex:466
+#: lib/phoenix_kit_web/live/users/users.ex:494
 #, elixir-autogen, elixir-format
 msgid "Cannot modify your own status"
 msgstr "无法修改您自己的状态"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:869
+#: lib/phoenix_kit_web/live/users/user_details.ex:913
 #: lib/phoenix_kit_web/live/users/users.ex:325
-#: lib/phoenix_kit_web/live/users/users.ex:799
+#: lib/phoenix_kit_web/live/users/users.ex:836
 #, elixir-autogen, elixir-format
 msgid "Cannot remove the last system owner"
 msgstr "无法移除最后一位系统所有者"
@@ -8197,8 +8197,8 @@ msgstr "无法移除最后一位系统所有者"
 msgid "Clear Filters"
 msgstr "清除筛选"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:390
-#: lib/phoenix_kit_web/live/users/users.ex:399
+#: lib/phoenix_kit_web/live/users/user_details.ex:394
+#: lib/phoenix_kit_web/live/users/users.ex:403
 #, elixir-autogen, elixir-format
 msgid "Confirm Email Status Change"
 msgstr "确认邮箱状态变更"
@@ -8245,14 +8245,14 @@ msgstr "保存自定义字段失败"
 msgid "Failed to update field"
 msgstr "更新字段失败"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:837
-#: lib/phoenix_kit_web/live/users/users.ex:581
+#: lib/phoenix_kit_web/live/users/user_details.ex:881
+#: lib/phoenix_kit_web/live/users/users.ex:618
 #, elixir-autogen, elixir-format
 msgid "Failed to update user confirmation status"
 msgstr "更新用户确认状态失败"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:873
-#: lib/phoenix_kit_web/live/users/users.ex:803
+#: lib/phoenix_kit_web/live/users/user_details.ex:917
+#: lib/phoenix_kit_web/live/users/users.ex:840
 #, elixir-autogen, elixir-format
 msgid "Failed to update user role"
 msgstr "更新用户角色失败"
@@ -8262,8 +8262,8 @@ msgstr "更新用户角色失败"
 msgid "Failed to update user roles"
 msgstr "更新用户角色失败"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:791
-#: lib/phoenix_kit_web/live/users/users.ex:533
+#: lib/phoenix_kit_web/live/users/user_details.ex:835
+#: lib/phoenix_kit_web/live/users/users.ex:570
 #, elixir-autogen, elixir-format
 msgid "Failed to update user status"
 msgstr "更新用户状态失败"
@@ -8316,8 +8316,8 @@ msgstr "管理用户账户和角色"
 msgid "Monitor and manage active user sessions"
 msgstr "监控并管理活跃的用户会话"
 
-#: lib/modules/sitemap/web/settings.ex:733
-#: lib/modules/sitemap/web/settings.ex:748
+#: lib/modules/sitemap/web/settings.ex:746
+#: lib/modules/sitemap/web/settings.ex:761
 #: lib/modules/storage/web/bucket_page.html.heex:379
 #: lib/phoenix_kit/integrations/providers.ex:1623
 #: lib/phoenix_kit/utils/date.ex:338
@@ -8328,7 +8328,7 @@ msgstr "监控并管理活跃的用户会话"
 #: lib/phoenix_kit_web/live/components/connected_apps.ex:406
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:844
 #: lib/phoenix_kit_web/live/settings/api.html.heex:504
-#: lib/phoenix_kit_web/live/users/users.ex:922
+#: lib/phoenix_kit_web/live/users/users.ex:959
 #: lib/phoenix_kit_web/live/users/users.html.heex:781
 #, elixir-autogen, elixir-format
 msgid "Never"
@@ -8347,7 +8347,7 @@ msgstr "无数据"
 
 #: lib/phoenix_kit_web/live/components/organization_managers.ex:439
 #: lib/phoenix_kit_web/live/components/organization_people.ex:206
-#: lib/phoenix_kit_web/live/users/users.ex:902
+#: lib/phoenix_kit_web/live/users/users.ex:939
 #: lib/phoenix_kit_web/live/users/users.html.heex:680
 #, elixir-autogen, elixir-format
 msgid "No roles"
@@ -8370,15 +8370,15 @@ msgstr "尚无已注册的用户。"
 msgid "No users found"
 msgstr "未找到用户"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:1004
+#: lib/phoenix_kit_web/live/users/user_details.ex:1048
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:267
 #, elixir-autogen, elixir-format
 msgid "Not set"
 msgstr "未设置"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:870
+#: lib/phoenix_kit_web/live/users/user_details.ex:914
 #: lib/phoenix_kit_web/live/users/users.ex:326
-#: lib/phoenix_kit_web/live/users/users.ex:800
+#: lib/phoenix_kit_web/live/users/users.ex:837
 #, elixir-autogen, elixir-format
 msgid "Owner role cannot be assigned manually"
 msgstr "所有者角色无法手动分配"
@@ -8415,12 +8415,12 @@ msgstr "撤销会话"
 msgid "Revoke Sessions"
 msgstr "撤销会话"
 
-#: lib/phoenix_kit_web/live/users/users.ex:778
+#: lib/phoenix_kit_web/live/users/users.ex:815
 #, elixir-autogen, elixir-format
 msgid "Role %{role} added to user successfully"
 msgstr "已成功为用户添加角色 %{role}"
 
-#: lib/phoenix_kit_web/live/users/users.ex:780
+#: lib/phoenix_kit_web/live/users/users.ex:817
 #, elixir-autogen, elixir-format
 msgid "Role %{role} removed from user successfully"
 msgstr "已成功从用户移除角色 %{role}"
@@ -8492,26 +8492,26 @@ msgstr "更新角色"
 msgid "User Statistics"
 msgstr "用户统计"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:769
-#: lib/phoenix_kit_web/live/users/users.ex:517
+#: lib/phoenix_kit_web/live/users/user_details.ex:813
+#: lib/phoenix_kit_web/live/users/users.ex:554
 #, elixir-autogen, elixir-format
 msgid "User activated successfully"
 msgstr "用户已成功激活"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:770
-#: lib/phoenix_kit_web/live/users/users.ex:518
+#: lib/phoenix_kit_web/live/users/user_details.ex:814
+#: lib/phoenix_kit_web/live/users/users.ex:555
 #, elixir-autogen, elixir-format
 msgid "User deactivated successfully"
 msgstr "用户已成功停用"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:827
-#: lib/phoenix_kit_web/live/users/users.ex:569
+#: lib/phoenix_kit_web/live/users/user_details.ex:871
+#: lib/phoenix_kit_web/live/users/users.ex:606
 #, elixir-autogen, elixir-format
 msgid "User email confirmed successfully"
 msgstr "用户邮箱已成功确认"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:828
-#: lib/phoenix_kit_web/live/users/users.ex:570
+#: lib/phoenix_kit_web/live/users/user_details.ex:872
+#: lib/phoenix_kit_web/live/users/users.ex:607
 #, elixir-autogen, elixir-format
 msgid "User email unconfirmed successfully"
 msgstr "用户邮箱已成功取消确认"
@@ -8580,7 +8580,7 @@ msgstr "加载更多"
 msgid "Loading…"
 msgstr "正在加载…"
 
-#: lib/phoenix_kit_web/users/session.ex:173
+#: lib/phoenix_kit_web/users/session.ex:193
 #, elixir-autogen, elixir-format
 msgid "Logged out. Now signed in as %{email}."
 msgstr "已退出登录。现在以 %{email} 登录。"
@@ -8621,7 +8621,7 @@ msgstr "重新排序已选的 1 个%{noun}（其他行保持原位）。"
 msgid "Showing %{loaded} of %{total} %{noun}"
 msgstr "显示 %{loaded} / %{total} 个%{noun}"
 
-#: lib/phoenix_kit_web/users/session.ex:546
+#: lib/phoenix_kit_web/users/session.ex:566
 #, elixir-autogen, elixir-format
 msgid "Switched to %{email}."
 msgstr "已切换到 %{email}。"
@@ -9002,7 +9002,7 @@ msgstr "图标"
 msgid "If your account belongs to multiple organizations, keys are scoped to the org selected when the key was created."
 msgstr "如果您的账户属于多个组织，密钥的作用范围限定于创建密钥时所选的组织。"
 
-#: lib/phoenix_kit_web/components/account_menu.ex:345
+#: lib/phoenix_kit_web/components/account_menu.ex:354
 #: lib/phoenix_kit_web/components/core/file_details_fields.ex:61
 #: lib/phoenix_kit_web/live/settings/email_preview.html.heex:48
 #: lib/phoenix_kit_web/live/settings/notification_messages.ex:572
@@ -9705,18 +9705,18 @@ msgstr "缩进的行是模块内的细粒度权限。授予其中一项也会授
 msgid "Location tracking is off, so no user shows a location. Turn it on in Settings > Users."
 msgstr "位置跟踪已关闭，因此不会显示任何用户的地点。请在 设置 > 用户 中开启。"
 
-#: lib/phoenix_kit_web/live/users/users.ex:930
+#: lib/phoenix_kit_web/live/users/users.ex:967
 #: lib/phoenix_kit_web/live/users/users.html.heex:740
 #, elixir-autogen, elixir-format
 msgid "Tracking disabled"
 msgstr "跟踪已停用"
 
-#: lib/phoenix_kit_web/live/users/users.ex:770
+#: lib/phoenix_kit_web/live/users/users.ex:807
 #, elixir-autogen, elixir-format
 msgid "You are not allowed to change the %{role} role"
 msgstr "您无权更改 %{role} 角色"
 
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:194
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:208
 #, elixir-autogen, elixir-format
 msgid "A browser is asking to sign in as you."
 msgstr "有浏览器正在请求以您的身份登录。"
@@ -9724,17 +9724,17 @@ msgstr "有浏览器正在请求以您的身份登录。"
 #: lib/phoenix_kit_web/live/approvals.html.heex:92
 #: lib/phoenix_kit_web/live/components/pending_approvals.ex:424
 #: lib/phoenix_kit_web/live/components/pending_approvals.ex:510
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:202
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:216
 #, elixir-autogen, elixir-format
 msgid "Approve"
 msgstr "批准"
 
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:26
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:31
 #, elixir-autogen, elixir-format
 msgid "Approve sign-in"
 msgstr "批准登录"
 
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:193
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:207
 #, elixir-autogen, elixir-format
 msgid "Approve this sign-in?"
 msgstr "批准此次登录？"
@@ -9752,7 +9752,7 @@ msgstr "返回登录"
 #: lib/phoenix_kit/notifications/channels/push.ex:24
 #: lib/phoenix_kit_web/live/components/push_notifications_card.ex:209
 #: lib/phoenix_kit_web/live/settings/website_access.ex:412
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:195
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:209
 #, elixir-autogen, elixir-format
 msgid "Browser"
 msgstr "浏览器"
@@ -9765,7 +9765,7 @@ msgid "Confirm Email"
 msgstr "确认邮箱"
 
 #: lib/phoenix_kit_web/oauth/pages.ex:241
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:203
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:217
 #, elixir-autogen, elixir-format
 msgid "Deny"
 msgstr "拒绝"
@@ -9773,7 +9773,7 @@ msgstr "拒绝"
 #: lib/phoenix_kit_web/live/users/sessions.html.heex:100
 #: lib/phoenix_kit_web/live/users/sessions.html.heex:245
 #: lib/phoenix_kit_web/live/users/sessions.html.heex:358
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:196
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:210
 #, elixir-autogen, elixir-format
 msgid "Device"
 msgstr "设备"
@@ -9783,7 +9783,7 @@ msgstr "设备"
 msgid "Edit %{name}"
 msgstr "编辑 %{name}"
 
-#: lib/phoenix_kit_web/live/users/users.ex:908
+#: lib/phoenix_kit_web/live/users/users.ex:945
 #, elixir-autogen, elixir-format
 msgid "Email Pending"
 msgstr "邮箱待确认"
@@ -9798,7 +9798,7 @@ msgstr "邮箱未确认"
 msgid "Enable QR code sign-in (scan from a signed-in phone)"
 msgstr "启用二维码登录（使用已登录的手机扫描）"
 
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:197
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:211
 #, elixir-autogen, elixir-format
 msgid "IP address"
 msgstr "IP 地址"
@@ -9808,7 +9808,7 @@ msgstr "IP 地址"
 #: lib/phoenix_kit/users/table_columns.ex:351
 #: lib/phoenix_kit_web/components/core/file_exif_panel.ex:154
 #: lib/phoenix_kit_web/components/core/file_exif_panel.ex:252
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:198
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:212
 #, elixir-autogen, elixir-format
 msgid "Location"
 msgstr "地点"
@@ -9818,7 +9818,7 @@ msgstr "地点"
 msgid "Location tracking is off, so this user has no registration location."
 msgstr "位置跟踪已关闭，因此该用户没有注册地点。"
 
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:201
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:215
 #, elixir-autogen, elixir-format
 msgid "Only approve if this is you. Approving signs that browser in to your account."
 msgstr "仅在是您本人操作时才批准。批准后，该浏览器将登录到您的账户。"
@@ -9844,19 +9844,19 @@ msgid "QR Code"
 msgstr "二维码"
 
 #: lib/phoenix_kit_web/users/qr_login.ex:47
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:56
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:136
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:61
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:150
 #, elixir-autogen, elixir-format
 msgid "QR code sign-in is not available."
 msgstr "二维码登录不可用。"
 
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:206
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:220
 #, elixir-autogen, elixir-format
 msgid "Request denied."
 msgstr "请求已被拒绝。"
 
 #: lib/phoenix_kit_web/live/approvals.html.heex:59
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:199
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:213
 #, elixir-autogen, elixir-format
 msgid "Requested"
 msgstr "请求时间"
@@ -9877,7 +9877,7 @@ msgstr "显示新二维码"
 msgid "Sign in with QR code"
 msgstr "使用二维码登录"
 
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:204
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:218
 #, elixir-autogen, elixir-format
 msgid "Signed in"
 msgstr "已登录"
@@ -9908,17 +9908,17 @@ msgstr "此二维码登录链接无效或已过期。"
 msgid "This code expired."
 msgstr "此二维码已过期。"
 
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:207
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:221
 #, elixir-autogen, elixir-format
 msgid "This request expired or was already used."
 msgstr "此请求已过期或已被使用。"
 
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:189
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:203
 #, elixir-autogen, elixir-format
 msgid "This sign-in request expired or is no longer valid."
 msgstr "此登录请求已过期或不再有效。"
 
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:186
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:200
 #, elixir-autogen, elixir-format
 msgid "This sign-in was already handled."
 msgstr "此次登录已处理。"
@@ -9945,39 +9945,39 @@ msgstr "请使用已登录 %{project_title} 的手机。"
 msgid "User UUID"
 msgstr "用户 UUID"
 
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:205
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:219
 #, elixir-autogen, elixir-format
 msgid "You can close this page."
 msgstr "您可以关闭此页面。"
 
-#: lib/phoenix_kit_web/components/account_menu.ex:449
+#: lib/phoenix_kit_web/components/account_menu.ex:458
 #, elixir-autogen, elixir-format
 msgid "Accounts"
 msgstr "账户"
 
-#: lib/phoenix_kit_web/components/account_menu.ex:642
+#: lib/phoenix_kit_web/components/account_menu.ex:651
 #, elixir-autogen, elixir-format
 msgid "Add Facebook account"
 msgstr "添加 Facebook 账户"
 
-#: lib/phoenix_kit_web/components/account_menu.ex:641
+#: lib/phoenix_kit_web/components/account_menu.ex:650
 #, elixir-autogen, elixir-format
 msgid "Add GitHub account"
 msgstr "添加 GitHub 账户"
 
-#: lib/phoenix_kit_web/components/account_menu.ex:640
+#: lib/phoenix_kit_web/components/account_menu.ex:649
 #, elixir-autogen, elixir-format
 msgid "Add Google account"
 msgstr "添加 Google 账户"
 
-#: lib/phoenix_kit_web/components/account_menu.ex:540
-#: lib/phoenix_kit_web/components/account_menu.ex:570
-#: lib/phoenix_kit_web/components/account_menu.ex:603
+#: lib/phoenix_kit_web/components/account_menu.ex:549
+#: lib/phoenix_kit_web/components/account_menu.ex:579
+#: lib/phoenix_kit_web/components/account_menu.ex:612
 #, elixir-autogen, elixir-format
 msgid "Add account"
 msgstr "添加账户"
 
-#: lib/phoenix_kit_web/components/account_menu.ex:581
+#: lib/phoenix_kit_web/components/account_menu.ex:590
 #, elixir-autogen, elixir-format
 msgid "Email or username"
 msgstr "邮箱地址或用户名"
@@ -9988,7 +9988,7 @@ msgstr "邮箱地址或用户名"
 msgid "Log out from all accounts"
 msgstr "退出所有账户"
 
-#: lib/phoenix_kit_web/components/account_menu.ex:608
+#: lib/phoenix_kit_web/components/account_menu.ex:617
 #, elixir-autogen, elixir-format
 msgid "Or add via"
 msgstr "或通过以下方式添加"
@@ -10321,7 +10321,7 @@ msgstr "编辑用户信息"
 msgid "This user is linked to a CRM contact."
 msgstr "此用户已关联到一个 CRM 联系人。"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:915
+#: lib/phoenix_kit_web/live/users/user_details.ex:959
 #, elixir-autogen, elixir-format
 msgid "Unnamed contact"
 msgstr "未命名联系人"
@@ -10332,7 +10332,7 @@ msgid "%{count} profile"
 msgid_plural "%{count} profiles"
 msgstr[0] "%{count} 个个人资料"
 
-#: lib/phoenix_kit_web/live/settings/send_profiles.ex:93
+#: lib/phoenix_kit_web/live/settings/send_profiles.ex:114
 #: lib/phoenix_kit_web/live/settings/send_profiles.html.heex:84
 #, elixir-autogen, elixir-format
 msgid "%{count}/hr"
@@ -10419,7 +10419,7 @@ msgstr "允许“保持登录”（持久会话）"
 msgid "Always"
 msgstr "始终"
 
-#: lib/phoenix_kit_web/users/session.ex:609
+#: lib/phoenix_kit_web/users/session.ex:629
 #, elixir-autogen, elixir-format
 msgid "An owner account cannot be used."
 msgstr "不能使用所有者账户。"
@@ -10471,7 +10471,7 @@ msgstr "Brevo 错误 %{status}"
 msgid "CA certificate (PEM)"
 msgstr "CA 证书（PEM）"
 
-#: lib/phoenix_kit_web/live/settings/send_profiles.ex:76
+#: lib/phoenix_kit_web/live/settings/send_profiles.ex:97
 #, elixir-autogen, elixir-format
 msgid "Cannot delete send profile"
 msgstr "无法删除发送配置"
@@ -10598,7 +10598,7 @@ msgstr "无法发送测试邮件：%{reason}"
 msgid "Could not send test email: the send integration is missing required field(s): %{fields}"
 msgstr "无法发送测试邮件：发送集成缺少必填字段：%{fields}"
 
-#: lib/phoenix_kit_web/live/settings/send_profiles.ex:57
+#: lib/phoenix_kit_web/live/settings/send_profiles.ex:84
 #, elixir-autogen, elixir-format
 msgid "Could not set default send profile"
 msgstr "无法设置默认发送配置"
@@ -10675,7 +10675,7 @@ msgstr "默认事务性集成"
 msgid "Default send integration updated"
 msgstr "默认发送集成已更新"
 
-#: lib/phoenix_kit_web/live/settings/send_profiles.ex:53
+#: lib/phoenix_kit_web/live/settings/send_profiles.ex:80
 #, elixir-autogen, elixir-format
 msgid "Default send profile updated"
 msgstr "默认发送配置已更新"
@@ -10749,7 +10749,7 @@ msgstr "所有启动机器人的人"
 msgid "For a private or self-signed relay certificate. Replaces the system CA store for this connection only."
 msgstr "适用于私有或自签名的中继证书。仅对此连接替换系统 CA 存储。"
 
-#: lib/phoenix_kit_web/live/settings/send_profiles.ex:86
+#: lib/phoenix_kit_web/live/settings/send_profiles.ex:107
 #: lib/phoenix_kit_web/live/settings/send_profiles.html.heex:50
 #, elixir-autogen, elixir-format
 msgid "From"
@@ -10903,7 +10903,7 @@ msgstr "全部标为已读"
 msgid "Mark read"
 msgstr "标为已读"
 
-#: lib/phoenix_kit_web/users/session.ex:619
+#: lib/phoenix_kit_web/users/session.ex:639
 #, elixir-autogen, elixir-format
 msgid "Maximum number of accounts reached — remove one first."
 msgstr "已达账户数量上限，请先移除一个。"
@@ -11058,7 +11058,7 @@ msgstr "个人资料详情"
 msgid "Quota: %{sent} / %{max} sent last 24h · max %{rate}/s"
 msgstr "配额：过去 24 小时已发送 %{sent} / %{max} · 最大 %{rate}/秒"
 
-#: lib/phoenix_kit_web/live/settings/send_profiles.ex:90
+#: lib/phoenix_kit_web/live/settings/send_profiles.ex:111
 #: lib/phoenix_kit_web/live/settings/send_profiles.html.heex:51
 #, elixir-autogen, elixir-format
 msgid "Rate"
@@ -11179,17 +11179,18 @@ msgstr "发送 **/newbot** 并按提示为您的机器人命名"
 msgid "Send messages and notifications via your own Telegram bot"
 msgstr "通过您自己的 Telegram 机器人发送消息和通知"
 
-#: lib/phoenix_kit_web/live/settings/send_profiles.ex:72
+#: lib/phoenix_kit_web/live/settings/send_profiles.ex:93
 #, elixir-autogen, elixir-format
 msgid "Send profile deleted"
 msgstr "发送配置已删除"
 
 #: lib/phoenix_kit_web/live/settings/send_profile_form.ex:48
+#: lib/phoenix_kit_web/live/settings/send_profiles.ex:71
 #, elixir-autogen, elixir-format
 msgid "Send profile not found"
 msgstr "未找到发送配置"
 
-#: lib/phoenix_kit_web/live/settings/send_profile_form.ex:82
+#: lib/phoenix_kit_web/live/settings/send_profile_form.ex:84
 #, elixir-autogen, elixir-format
 msgid "Send profile saved successfully"
 msgstr "发送配置已成功保存"
@@ -11290,17 +11291,17 @@ msgstr "来自 %{site} 的测试邮件"
 msgid "Test email sent to %{recipient}"
 msgstr "测试邮件已发送至 %{recipient}"
 
-#: lib/phoenix_kit_web/users/session.ex:622
+#: lib/phoenix_kit_web/users/session.ex:642
 #, elixir-autogen, elixir-format
 msgid "That account is already in your session — switch to it instead."
 msgstr "该账户已在您的会话中，请直接切换到它。"
 
-#: lib/phoenix_kit_web/users/session.ex:616
+#: lib/phoenix_kit_web/users/session.ex:636
 #, elixir-autogen, elixir-format
 msgid "That account is deactivated."
 msgstr "该账户已停用。"
 
-#: lib/phoenix_kit_web/users/session.ex:611
+#: lib/phoenix_kit_web/users/session.ex:631
 #, elixir-autogen, elixir-format
 msgid "That is already your account."
 msgstr "这已经是您的账户。"
@@ -11362,7 +11363,7 @@ msgstr "已取消关联。向机器人发送消息并点击“测试”即可重
 msgid "Update send profile"
 msgstr "更新发送配置"
 
-#: lib/phoenix_kit_web/users/session.ex:587
+#: lib/phoenix_kit_web/users/session.ex:607
 #, elixir-autogen, elixir-format
 msgid "User not found."
 msgstr "未找到用户。"
@@ -11392,12 +11393,12 @@ msgstr "此机器人向谁发送消息？"
 msgid "Yesterday"
 msgstr "昨天"
 
-#: lib/phoenix_kit_web/users/session.ex:598
+#: lib/phoenix_kit_web/users/session.ex:618
 #, elixir-autogen, elixir-format
 msgid "You are now signed in as %{email}."
 msgstr "您现在已以 %{email} 登录。"
 
-#: lib/phoenix_kit_web/users/session.ex:607
+#: lib/phoenix_kit_web/users/session.ex:627
 #, elixir-autogen, elixir-format
 msgid "You do not have permission to sign in as another user."
 msgstr "您无权以其他用户的身份登录。"
@@ -11612,7 +11613,7 @@ msgstr "添加这些"
 msgid "Based on your country: %{countries}"
 msgstr "根据您所在的国家/地区：%{countries}"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:661
+#: lib/phoenix_kit_web/live/settings/organization.ex:643
 #, elixir-autogen, elixir-format
 msgid "Main countries could not be saved"
 msgstr "无法保存主要国家/地区"
@@ -11658,20 +11659,20 @@ msgstr "显示在每个国家/地区列表的顶部。拖动可重新排序。"
 msgid "When on, signing in with a provider can only join an existing account if the provider states it verified that address. Turning this off lets anyone who gets an address onto a provider account sign in as its owner — only do so for a provider that does not report verification."
 msgstr "开启后，通过提供商登录时，只有提供商声明已验证该地址，才能加入现有账户。关闭后，任何能把某个地址绑定到提供商账户的人都可以作为其所有者登录，仅在提供商不报告验证状态时才这样做。"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:805
-#: lib/phoenix_kit_web/live/users/users.ex:547
+#: lib/phoenix_kit_web/live/users/user_details.ex:849
+#: lib/phoenix_kit_web/live/users/users.ex:584
 #, elixir-autogen, elixir-format
 msgid "You don't have permission to change this user's confirmation"
 msgstr "您无权更改此用户的确认状态"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:748
-#: lib/phoenix_kit_web/live/users/users.ex:496
+#: lib/phoenix_kit_web/live/users/user_details.ex:792
+#: lib/phoenix_kit_web/live/users/users.ex:533
 #: lib/phoenix_kit_web/users/user_form.ex:474
 #, elixir-autogen, elixir-format
 msgid "You don't have permission to change this user's status"
 msgstr "您无权更改此用户的状态"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:474
+#: lib/phoenix_kit_web/live/users/user_details.ex:488
 #, elixir-autogen, elixir-format
 msgid "You don't have permission to delete this user"
 msgstr "您无权删除此用户"
@@ -12314,7 +12315,7 @@ msgid "A secret is already configured — leave blank to keep the current value"
 msgstr "已配置密钥，留空则保留当前值"
 
 #: lib/phoenix_kit_web/users/oauth.ex:435
-#: lib/phoenix_kit_web/users/session.ex:490
+#: lib/phoenix_kit_web/users/session.ex:510
 #, elixir-autogen, elixir-format
 msgid "Account added."
 msgstr "账户已添加。"
@@ -12324,7 +12325,7 @@ msgstr "账户已添加。"
 msgid "Account created successfully!"
 msgstr "账户创建成功！"
 
-#: lib/phoenix_kit_web/users/session.ex:633
+#: lib/phoenix_kit_web/users/session.ex:653
 #, elixir-autogen, elixir-format
 msgid "Account removed."
 msgstr "账户已移除。"
@@ -12361,7 +12362,7 @@ msgstr "身份验证失败：%{errors}"
 msgid "Authentication failed: %{message}"
 msgstr "身份验证失败：%{message}"
 
-#: lib/phoenix_kit_web/users/session.ex:637
+#: lib/phoenix_kit_web/users/session.ex:657
 #, elixir-autogen, elixir-format
 msgid "Cannot remove your primary account."
 msgstr "无法移除您的主账户。"
@@ -12379,12 +12380,12 @@ msgstr "未启用上下文切换"
 msgid "Could not reach the storage endpoint"
 msgstr "无法连接存储端点"
 
-#: lib/phoenix_kit_web/users/session.ex:642
+#: lib/phoenix_kit_web/users/session.ex:662
 #, elixir-autogen, elixir-format
 msgid "Could not remove account."
 msgstr "无法移除账户。"
 
-#: lib/phoenix_kit_web/users/session.ex:550
+#: lib/phoenix_kit_web/users/session.ex:570
 #, elixir-autogen, elixir-format
 msgid "Could not switch account."
 msgstr "无法切换账户。"
@@ -12430,12 +12431,13 @@ msgid "Invalid email format"
 msgstr "邮箱地址格式无效"
 
 #: lib/phoenix_kit_web/users/auth.ex:186
-#: lib/phoenix_kit_web/users/session.ex:142
+#: lib/phoenix_kit_web/users/session.ex:98
+#: lib/phoenix_kit_web/users/session.ex:162
 #, elixir-autogen, elixir-format
 msgid "Invalid email/username or password"
 msgstr "邮箱地址/用户名或密码无效"
 
-#: lib/phoenix_kit_web/users/session.ex:517
+#: lib/phoenix_kit_web/users/session.ex:537
 #, elixir-autogen, elixir-format
 msgid "Invalid email/username or password."
 msgstr "邮箱地址/用户名或密码无效。"
@@ -12455,14 +12457,14 @@ msgstr "注册链接无效。请重新申请。"
 msgid "Keep publishing the sitemap's real URLs even while noindex is on, so the feed can be verified without exposing the site to indexing. The noindex meta tag above is unaffected either way."
 msgstr "即使 noindex 已开启，也继续发布站点地图的真实 URL，以便在不让站点被索引的情况下验证订阅源。上方的 noindex meta 标签不受影响。"
 
-#: lib/phoenix_kit_web/users/session.ex:154
+#: lib/phoenix_kit_web/users/session.ex:174
 #, elixir-autogen, elixir-format
 msgid "Logged out of all accounts."
 msgstr "已退出所有账户。"
 
-#: lib/phoenix_kit_web/users/session.ex:160
-#: lib/phoenix_kit_web/users/session.ex:182
-#: lib/phoenix_kit_web/users/session.ex:460
+#: lib/phoenix_kit_web/users/session.ex:180
+#: lib/phoenix_kit_web/users/session.ex:202
+#: lib/phoenix_kit_web/users/session.ex:480
 #, elixir-autogen, elixir-format
 msgid "Logged out successfully."
 msgstr "已成功退出登录。"
@@ -12486,12 +12488,12 @@ msgid "Magic link sign-in is currently disabled."
 msgstr "魔法链接登录当前已停用。"
 
 #: lib/phoenix_kit_web/users/oauth.ex:440
-#: lib/phoenix_kit_web/users/session.ex:494
+#: lib/phoenix_kit_web/users/session.ex:514
 #, elixir-autogen, elixir-format
 msgid "Maximum number of accounts reached."
 msgstr "已达账户数量上限。"
 
-#: lib/phoenix_kit_web/users/session.ex:257
+#: lib/phoenix_kit_web/users/session.ex:277
 #, elixir-autogen, elixir-format
 msgid "Multi-account switching is not available."
 msgstr "多账户切换不可用。"
@@ -12601,7 +12603,7 @@ msgid "Successfully signed in with %{provider}!"
 msgstr "已成功通过 %{provider} 登录！"
 
 #: lib/phoenix_kit_web/users/oauth.ex:445
-#: lib/phoenix_kit_web/users/session.ex:499
+#: lib/phoenix_kit_web/users/session.ex:519
 #, elixir-autogen, elixir-format
 msgid "That account is already in your session."
 msgstr "该账户已在您的会话中。"
@@ -12621,7 +12623,7 @@ msgstr "该邮箱地址已注册。请直接登录。"
 msgid "Too many attempts"
 msgstr "尝试次数过多"
 
-#: lib/phoenix_kit_web/users/session.ex:131
+#: lib/phoenix_kit_web/users/session.ex:151
 #, elixir-autogen, elixir-format
 msgid "Too many login attempts. Please try again later."
 msgstr "登录尝试次数过多。请稍后再试。"
@@ -12658,7 +12660,7 @@ msgstr "用户注册当前已停用。请联系管理员。"
 msgid "Welcome back!"
 msgstr "欢迎回来！"
 
-#: lib/phoenix_kit_web/users/session.ex:111
+#: lib/phoenix_kit_web/users/session.ex:131
 #, elixir-autogen, elixir-format
 msgid "Your account is currently inactive. Please contact the team if you believe this is an error."
 msgstr "您的账户当前未激活。如果您认为这是错误，请联系团队。"
@@ -12720,7 +12722,7 @@ msgstr "您必须拥有 %{role_name} 角色才能访问此页面。"
 #: lib/phoenix_kit_web/users/auth.ex:3477
 #: lib/phoenix_kit_web/users/auth.ex:3514
 #: lib/phoenix_kit_web/users/auth.ex:3664
-#: lib/phoenix_kit_web/users/session.ex:309
+#: lib/phoenix_kit_web/users/session.ex:329
 #, elixir-autogen, elixir-format
 msgid "You must log in to access this page."
 msgstr "您必须登录才能访问此页面。"
@@ -13028,27 +13030,27 @@ msgstr "由 secret_key_base 派生"
 msgid "unrecognised key state"
 msgstr "无法识别的密钥状态"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:330
+#: lib/phoenix_kit/notifications/digest_worker.ex:351
 #, elixir-autogen, elixir-format
 msgid "You have %{count} new %{label} %{period}."
 msgstr "%{period}您有 %{count} 条新的%{label}。"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:341
+#: lib/phoenix_kit/notifications/digest_worker.ex:362
 #, elixir-autogen, elixir-format
 msgid "in the last 12 hours"
 msgstr "过去 12 小时内"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:344
+#: lib/phoenix_kit/notifications/digest_worker.ex:365
 #, elixir-autogen, elixir-format
 msgid "in the last day"
 msgstr "过去一天内"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:338
+#: lib/phoenix_kit/notifications/digest_worker.ex:359
 #, elixir-autogen, elixir-format
 msgid "in the last hour"
 msgstr "过去一小时内"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:347
+#: lib/phoenix_kit/notifications/digest_worker.ex:368
 #, elixir-autogen, elixir-format
 msgid "in the last week"
 msgstr "过去一周内"
@@ -13903,13 +13905,13 @@ msgstr "您无权访问集成。"
 msgid "Your own API keys and bot connections — only you can see or use these."
 msgstr "您自己的 API 密钥和机器人连接，只有您能查看或使用。"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:549
-#: lib/phoenix_kit_web/live/settings/organization.ex:582
+#: lib/phoenix_kit_web/live/settings/organization.ex:531
+#: lib/phoenix_kit_web/live/settings/organization.ex:564
 #, elixir-autogen, elixir-format
 msgid "%{label} %{msg}"
 msgstr "%{label} %{msg}"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:564
+#: lib/phoenix_kit_web/live/settings/organization.ex:546
 #, elixir-autogen, elixir-format
 msgid "%{label} is not valid for %{country}"
 msgstr "%{label} 对 %{country} 无效"
@@ -13925,23 +13927,23 @@ msgstr "添加账户"
 msgid "Add Bank Account"
 msgstr "添加银行账户"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:74
+#: lib/phoenix_kit_web/live/settings/organization.ex:75
 #: lib/phoenix_kit_web/live/settings/organization.html.heex:322
 #, elixir-autogen, elixir-format
 msgid "Bank Accounts"
 msgstr "银行账户"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:431
+#: lib/phoenix_kit_web/live/settings/organization.ex:413
 #, elixir-autogen, elixir-format
 msgid "Bank account removed"
 msgstr "银行账户已移除"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:414
+#: lib/phoenix_kit_web/live/settings/organization.ex:396
 #, elixir-autogen, elixir-format
 msgid "Bank account saved"
 msgstr "银行账户已保存"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:389
+#: lib/phoenix_kit_web/live/settings/organization.ex:371
 #, elixir-autogen, elixir-format
 msgid "Bank name is required"
 msgstr "银行名称为必填项"
@@ -14006,7 +14008,7 @@ msgstr "llms.txt"
 msgid "robots.txt"
 msgstr "robots.txt"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:73
+#: lib/phoenix_kit_web/live/settings/organization.ex:74
 #: lib/phoenix_kit_web/live/settings/organization.html.heex:208
 #, elixir-autogen, elixir-format
 msgid "Main Countries"
@@ -14022,7 +14024,7 @@ msgstr "企业注册号"
 msgid "Optional — VAT/tax-ID registration is threshold-based or opt-in in most countries. Leave blank if you don't have one."
 msgstr "可选：在大多数国家，增值税/税号登记取决于营业额门槛或自愿办理。如果没有，请留空。"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:533
+#: lib/phoenix_kit_web/live/settings/organization.ex:515
 #, elixir-autogen, elixir-format
 msgid "Registration number is required"
 msgstr "注册号为必填项"
@@ -14266,27 +14268,27 @@ msgstr "已发送"
 msgid "We sent a confirmation link to %{email}."
 msgstr "我们已向 %{email} 发送了确认链接。"
 
-#: lib/phoenix_kit/users/auth.ex:4664
+#: lib/phoenix_kit/users/auth.ex:4686
 #, elixir-autogen, elixir-format
 msgid "Admin notes"
 msgstr "管理员备注"
 
-#: lib/phoenix_kit/users/auth.ex:4661
+#: lib/phoenix_kit/users/auth.ex:4683
 #, elixir-autogen, elixir-format
 msgid "Billing profiles"
 msgstr "账单资料"
 
-#: lib/phoenix_kit/users/auth.ex:4682
+#: lib/phoenix_kit/users/auth.ex:4704
 #, elixir-autogen, elixir-format
 msgid "Email logs"
 msgstr "邮件日志"
 
-#: lib/phoenix_kit/users/auth.ex:4660
+#: lib/phoenix_kit/users/auth.ex:4682
 #, elixir-autogen, elixir-format
 msgid "OAuth connections"
 msgstr "OAuth 连接"
 
-#: lib/phoenix_kit/users/auth.ex:4667
+#: lib/phoenix_kit/users/auth.ex:4689
 #, elixir-autogen, elixir-format
 msgid "Orders"
 msgstr "订单"
@@ -14302,22 +14304,22 @@ msgstr "永久删除"
 msgid "Permanently Delete User"
 msgstr "永久删除用户"
 
-#: lib/phoenix_kit/users/auth.ex:4659
+#: lib/phoenix_kit/users/auth.ex:4681
 #, elixir-autogen, elixir-format
 msgid "Role assignments"
 msgstr "角色分配"
 
-#: lib/phoenix_kit/users/auth.ex:4658
+#: lib/phoenix_kit/users/auth.ex:4680
 #, elixir-autogen, elixir-format
 msgid "Session and other tokens"
 msgstr "会话及其他令牌"
 
-#: lib/phoenix_kit/users/auth.ex:4663
+#: lib/phoenix_kit/users/auth.ex:4685
 #, elixir-autogen, elixir-format
 msgid "Shopping carts"
 msgstr "购物车"
 
-#: lib/phoenix_kit/users/auth.ex:4680
+#: lib/phoenix_kit/users/auth.ex:4702
 #, elixir-autogen, elixir-format
 msgid "Support tickets"
 msgstr "支持工单"
@@ -14363,8 +14365,8 @@ msgstr "始终生效的角色"
 msgid "Could not save that."
 msgstr "无法保存。"
 
-#: lib/phoenix_kit_web/users/session.ex:326
-#: lib/phoenix_kit_web/users/session.ex:334
+#: lib/phoenix_kit_web/users/session.ex:346
+#: lib/phoenix_kit_web/users/session.ex:354
 #, elixir-autogen, elixir-format
 msgid "Could not switch to that role."
 msgstr "无法切换到该角色。"
@@ -14434,7 +14436,7 @@ msgstr "登录后前往的页面。"
 msgid "Where users switch between their roles"
 msgstr "用户在哪里切换角色"
 
-#: lib/phoenix_kit_web/users/session.ex:318
+#: lib/phoenix_kit_web/users/session.ex:338
 #, elixir-autogen, elixir-format
 msgid "You are now acting as %{role}."
 msgstr "您现在以 %{role} 身份操作。"
@@ -16126,7 +16128,7 @@ msgstr "提供顺序"
 msgid "Showing the first %{count} of %{total}."
 msgstr "显示前 %{count} 条，共 %{total} 条。"
 
-#: lib/modules/storage/storage.ex:5496
+#: lib/modules/storage/storage.ex:5530
 #: lib/modules/storage/web/libraries_component.ex:413
 #: lib/modules/storage/web/libraries_component.ex:548
 #: lib/modules/storage/web/library_page.html.heex:207
@@ -22123,14 +22125,14 @@ msgstr "更改新用户默认值需要“安全设置”权限。"
 msgid "You can only give roles whose permissions you hold"
 msgstr "您只能授予自己拥有其权限的角色"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:878
-#: lib/phoenix_kit_web/live/users/users.ex:808
+#: lib/phoenix_kit_web/live/users/user_details.ex:922
+#: lib/phoenix_kit_web/live/users/users.ex:845
 #: lib/phoenix_kit_web/users/user_form.ex:1085
 #, elixir-autogen, elixir-format
 msgid "Not changed — you can only give or take away roles whose permissions you hold: %{roles}"
 msgstr "未更改：您只能授予或收回自己拥有其权限的角色：%{roles}"
 
-#: lib/phoenix_kit_web/live/users/roles.ex:423
+#: lib/phoenix_kit_web/live/users/roles.ex:406
 #, elixir-autogen, elixir-format
 msgid "You can only delete a role whose permissions you hold yourself"
 msgstr "您只能删除自己拥有其权限的角色"
@@ -22155,28 +22157,28 @@ msgstr "返回我的账户"
 msgid "My account"
 msgstr "我的账户"
 
-#: lib/phoenix_kit_web/users/session.ex:195
+#: lib/phoenix_kit_web/users/session.ex:215
 #, elixir-autogen, elixir-format
 msgid "You are now acting as %{organization}."
 msgstr "您现在正以 %{organization} 的身份操作。"
 
-#: lib/phoenix_kit_web/users/session.ex:211
+#: lib/phoenix_kit_web/users/session.ex:231
 #, elixir-autogen, elixir-format
 msgid "Too many organization switches. Please try again later."
 msgstr "切换组织过于频繁，请稍后再试。"
 
-#: lib/phoenix_kit_web/users/session.ex:235
+#: lib/phoenix_kit_web/users/session.ex:255
 #, elixir-autogen, elixir-format
 msgid "You are back in your own account."
 msgstr "您已回到自己的账户。"
 
 #: lib/phoenix_kit_web/users/oauth.ex:74
-#: lib/phoenix_kit_web/users/session.ex:506
+#: lib/phoenix_kit_web/users/session.ex:526
 #, elixir-autogen, elixir-format
 msgid "Return to your own account before adding another account."
 msgstr "请先回到您自己的账户，再添加其他账户。"
 
-#: lib/phoenix_kit_web/users/session.ex:614
+#: lib/phoenix_kit_web/users/session.ex:634
 #, elixir-autogen, elixir-format
 msgid "Return to your own account before signing in as another user."
 msgstr "请先回到您自己的账户，再以其他用户身份登录。"
@@ -22186,7 +22188,7 @@ msgstr "请先回到您自己的账户，再以其他用户身份登录。"
 msgid "%{organization}, from this browser"
 msgstr "%{organization}，来自此浏览器"
 
-#: lib/phoenix_kit/activity/activity.ex:1137
+#: lib/phoenix_kit/activity/activity.ex:1143
 #: lib/phoenix_kit/users/auth/scope.ex:168
 #, elixir-autogen, elixir-format
 msgid "%{organization} · via %{person}"
@@ -22322,8 +22324,8 @@ msgstr "该组织没有自己的登录。请选择一位活跃的人员，用其
 msgid "This change is not available. Refresh the page and check your access."
 msgstr "此更改不可用。请刷新页面并检查您的访问权限。"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:457
-#: lib/phoenix_kit_web/live/users/user_details.ex:782
+#: lib/phoenix_kit_web/live/users/user_details.ex:471
+#: lib/phoenix_kit_web/live/users/user_details.ex:826
 #, elixir-autogen
 msgid "This person is the last active manager. Add another manager or explicitly allow the organization to have no managers."
 msgstr "此人是最后一位活跃的管理者。请添加另一位管理者，或明确允许该组织没有管理者。"
@@ -24902,7 +24904,7 @@ msgstr "您无法更改自己的访问权限。请让另一位管理者来操作
 msgid "none yet"
 msgstr "暂无"
 
-#: lib/phoenix_kit_web/live/users/users.ex:1031
+#: lib/phoenix_kit_web/live/users/users.ex:1068
 #, elixir-autogen, elixir-format
 msgid "%{field}: %{value}"
 msgstr "%{field}：%{value}"
@@ -25530,7 +25532,7 @@ msgstr "已插入"
 msgid "Inserted:"
 msgstr "插入时间："
 
-#: lib/modules/sitemap/web/settings.ex:837
+#: lib/modules/sitemap/web/settings.ex:850
 #, elixir-autogen, elixir-format
 msgid "Invalid JSON: %{message}"
 msgstr "无效的 JSON：%{message}"
@@ -25611,6 +25613,7 @@ msgid "Mobile navigation"
 msgstr "移动端导航"
 
 #: lib/phoenix_kit_web/live/modules.ex:444
+#: lib/phoenix_kit_web/live/modules.ex:501
 #, elixir-autogen, elixir-format
 msgid "Module not found"
 msgstr "未找到模块"
@@ -25620,8 +25623,8 @@ msgstr "未找到模块"
 msgid "More"
 msgstr "更多"
 
-#: lib/modules/sitemap/web/settings.ex:830
-#: lib/modules/sitemap/web/settings.ex:834
+#: lib/modules/sitemap/web/settings.ex:843
+#: lib/modules/sitemap/web/settings.ex:847
 #, elixir-autogen, elixir-format
 msgid "Must be a JSON array of objects"
 msgstr "必须是对象的 JSON 数组"
@@ -25751,7 +25754,7 @@ msgstr "个人时区"
 msgid "Please configure Base URL before generating"
 msgstr "请在生成之前配置基础 URL"
 
-#: lib/phoenix_kit_web/live/modules.ex:566
+#: lib/phoenix_kit_web/live/modules.ex:572
 #, elixir-autogen, elixir-format
 msgid "Please enable Emails module first"
 msgstr "请先启用电子邮件模块"
@@ -25834,7 +25837,7 @@ msgstr "已排除注册页面"
 msgid "Registration page included"
 msgstr "已包含注册页面"
 
-#: lib/phoenix_kit_web/components/account_menu.ex:524
+#: lib/phoenix_kit_web/components/account_menu.ex:533
 #, elixir-autogen, elixir-format
 msgid "Remove %{account}"
 msgstr "移除 %{account}"
@@ -25935,7 +25938,7 @@ msgstr "服务器："
 msgid "Set a new password for this user (Admin privilege required)"
 msgstr "为该用户设置新密码（需要管理员权限）"
 
-#: lib/modules/sitemap/web/settings.ex:918
+#: lib/modules/sitemap/web/settings.ex:931
 #, elixir-autogen, elixir-format
 msgid "Setting updated"
 msgstr "设置已更新"
@@ -25955,7 +25958,7 @@ msgstr "设置更新成功"
 msgid "Show all workers"
 msgstr "显示所有工作进程"
 
-#: lib/phoenix_kit_web/components/layouts/root.html.heex:136
+#: lib/phoenix_kit_web/components/layouts/root.html.heex:134
 #, elixir-autogen, elixir-format
 msgid "Sign Up"
 msgstr "注册"
@@ -26527,7 +26530,7 @@ msgid "Member"
 msgstr "成员"
 
 #: lib/phoenix_kit_web/live/components/person_organizations.ex:179
-#: lib/phoenix_kit_web/live/users/user_details.ex:606
+#: lib/phoenix_kit_web/live/users/user_details.ex:634
 #: lib/phoenix_kit_web/users/user_form.ex:584
 #, elixir-autogen, elixir-format
 msgid "Only an Owner or Admin can change a person's organizations."
@@ -26581,7 +26584,7 @@ msgstr "自有登录 · 将替换当前组织"
 #: lib/phoenix_kit_web/components/core/ses_region_check.ex:193
 #: lib/phoenix_kit_web/live/components/organization_links.ex:393
 #: lib/phoenix_kit_web/live/components/organization_people.ex:307
-#: lib/phoenix_kit_web/live/users/users.ex:894
+#: lib/phoenix_kit_web/live/users/users.ex:931
 #: lib/phoenix_kit_web/live/users/users.html.heex:665
 #, elixir-autogen, elixir-format
 msgid "+%{count} more"
@@ -26693,32 +26696,32 @@ msgstr "对组织的更改会立即保存。"
 msgid "Confirmed"
 msgstr "已确认"
 
-#: lib/phoenix_kit_web/users/session.ex:226
+#: lib/phoenix_kit_web/users/session.ex:246
 #, elixir-autogen, elixir-format
 msgid "Confirm this account's email address to act for an organization."
 msgstr "请先确认此账户的电子邮件地址，才能代表组织操作。"
 
-#: lib/phoenix_kit_web/users/session.ex:223
+#: lib/phoenix_kit_web/users/session.ex:243
 #, elixir-autogen, elixir-format
 msgid "Organization accounts are turned off on this site."
 msgstr "本站点已关闭组织账户。"
 
-#: lib/phoenix_kit_web/users/session.ex:217
+#: lib/phoenix_kit_web/users/session.ex:237
 #, elixir-autogen, elixir-format
 msgid "That organization is deactivated, so nobody can act for it."
 msgstr "该组织已停用，任何人都无法代表它操作。"
 
-#: lib/phoenix_kit_web/users/session.ex:220
+#: lib/phoenix_kit_web/users/session.ex:240
 #, elixir-autogen, elixir-format
 msgid "That organization signs in with its own account, so nobody acts for it."
 msgstr "该组织使用自己的账户登录，因此无人代表它操作。"
 
-#: lib/phoenix_kit_web/users/session.ex:214
+#: lib/phoenix_kit_web/users/session.ex:234
 #, elixir-autogen, elixir-format
 msgid "This account is not linked to that organization, so it cannot act for it."
 msgstr "此账户未与该组织关联，因此无法代表它操作。"
 
-#: lib/phoenix_kit_web/users/session.ex:229
+#: lib/phoenix_kit_web/users/session.ex:249
 #, elixir-autogen, elixir-format
 msgid "This session has ended. Sign in again to act for an organization."
 msgstr "此会话已结束。请重新登录以代表组织操作。"
@@ -26728,7 +26731,7 @@ msgstr "此会话已结束。请重新登录以代表组织操作。"
 msgid "Administrator with elevated privileges"
 msgstr "具有更高权限的管理员"
 
-#: lib/modules/storage/storage.ex:5504
+#: lib/modules/storage/storage.ex:5538
 #, elixir-autogen, elixir-format
 msgid "Create libraries"
 msgstr "创建库"
@@ -26743,7 +26746,7 @@ msgstr "数据库"
 msgid "Full Access (Superadmin)"
 msgstr "完全访问（超级管理员）"
 
-#: lib/modules/storage/storage.ex:5515
+#: lib/modules/storage/storage.ex:5549
 #, elixir-autogen, elixir-format
 msgid "Make libraries public"
 msgstr "公开库"
@@ -26783,7 +26786,7 @@ msgstr "系统集成"
 msgid "System owner with full access"
 msgstr "拥有完全访问权限的系统所有者"
 
-#: lib/modules/storage/storage.ex:5509
+#: lib/modules/storage/storage.ex:5543
 #, elixir-autogen, elixir-format
 msgid "Use their own storage"
 msgstr "使用自己的存储"
@@ -27264,8 +27267,8 @@ msgstr "Cloudflare Turnstile"
 msgid "If Cloudflare cannot be reached, the forms keep working on the request limits alone."
 msgstr "如果无法连接 Cloudflare，表单将仅依靠请求限制继续工作。"
 
-#: lib/phoenix_kit_web/users/session.ex:97
-#: lib/phoenix_kit_web/users/session.ex:477
+#: lib/phoenix_kit_web/users/session.ex:117
+#: lib/phoenix_kit_web/users/session.ex:497
 #, elixir-autogen, elixir-format
 msgid "Please complete the verification and try signing in again."
 msgstr "请完成验证后再尝试登录。"
@@ -29038,13 +29041,13 @@ msgstr "部分内容为继承，并非此类型自有。保持不变即继续继
 msgid "(open it to read the rest)"
 msgstr "（打开以阅读全文）"
 
-#: lib/phoenix_kit/notifications/push.ex:538
+#: lib/phoenix_kit/notifications/push.ex:557
 #, elixir-autogen, elixir-format
 msgid "%{count} notification pending"
 msgid_plural "%{count} notifications pending"
 msgstr[0] "%{count} 条待处理通知"
 
-#: lib/phoenix_kit/notifications/push.ex:525
+#: lib/phoenix_kit/notifications/push.ex:544
 #, elixir-autogen, elixir-format
 msgid "%{count} notification pending — latest: %{line}"
 msgid_plural "%{count} notifications pending — latest: %{line}"
@@ -29110,8 +29113,8 @@ msgstr "它是发给 %{target} 的。"
 msgid "It may be for another account, or it is too old. Sign in with the account it is for to see it."
 msgstr "它可能是发给另一个账户的，或已过期。请使用对应账户登录后查看。"
 
-#: lib/phoenix_kit/notifications/push.ex:523
-#: lib/phoenix_kit/notifications/push.ex:536
+#: lib/phoenix_kit/notifications/push.ex:542
+#: lib/phoenix_kit/notifications/push.ex:555
 #, elixir-autogen, elixir-format
 msgid "New notification"
 msgstr "新通知"
@@ -29597,7 +29600,7 @@ msgstr "每分钟调用次数，所有密钥合计（可选）"
 msgid "No total limit"
 msgstr "无总限制"
 
-#: lib/phoenix_kit_web/components/account_menu.ex:146
+#: lib/phoenix_kit_web/components/account_menu.ex:155
 #: lib/phoenix_kit_web/components/core/theme_controller.ex:129
 #: lib/phoenix_kit_web/components/core/theme_controller.ex:137
 #: lib/phoenix_kit_web/components/core/theme_controller.ex:271
@@ -31509,20 +31512,20 @@ msgstr "此操作需要网络连接。"
 msgid "This picture was not downloaded for offline use."
 msgstr "此图片未下载以供离线使用。"
 
-#: lib/phoenix_kit_web/components/account_menu.ex:78
+#: lib/phoenix_kit_web/components/account_menu.ex:87
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1157
 #, elixir-autogen, elixir-format
 msgid "Go offline"
 msgstr "离线使用"
 
-#: lib/phoenix_kit_web/components/account_menu.ex:70
-#: lib/phoenix_kit_web/components/account_menu.ex:71
-#: lib/phoenix_kit_web/components/account_menu.ex:87
+#: lib/phoenix_kit_web/components/account_menu.ex:79
+#: lib/phoenix_kit_web/components/account_menu.ex:80
+#: lib/phoenix_kit_web/components/account_menu.ex:96
 #, elixir-autogen, elixir-format
 msgid "Not available on this page yet"
 msgstr "此页面暂不可用"
 
-#: lib/phoenix_kit_web/components/account_menu.ex:72
+#: lib/phoenix_kit_web/components/account_menu.ex:81
 #, elixir-autogen, elixir-format
 msgid "Keep this page for use with no connection"
 msgstr "保留此页面以便无网络时使用"
@@ -31532,7 +31535,7 @@ msgstr "保留此页面以便无网络时使用"
 msgid "%{count} to send"
 msgstr "待发送：%{count}"
 
-#: lib/phoenix_kit_web/components/account_menu.ex:73
+#: lib/phoenix_kit_web/components/account_menu.ex:82
 #, elixir-autogen, elixir-format
 msgid "Ready offline. Downloaded %{when}."
 msgstr "可离线使用。下载于 %{when}。"
@@ -31814,3 +31817,40 @@ msgstr "该组织现在拥有自己的登录凭据，但确认邮件未能发送
 #, elixir-autogen, elixir-format
 msgid "The confirmation email could not be sent. Please try again later."
 msgstr "确认邮件未能发送。请稍后重试。"
+
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:125
+#, elixir-autogen, elixir-format
+msgid "A sign-in cannot be approved while you are signed in as another user."
+msgstr "以其他用户身份登录时无法批准登录。"
+
+#: lib/phoenix_kit_web/live/settings/organization.ex:801
+#, elixir-autogen, elixir-format
+msgid "Failed to save tax settings"
+msgstr "无法保存税务设置"
+
+#: lib/phoenix_kit_web/live/users/user_details.ex:774
+#: lib/phoenix_kit_web/live/users/users.ex:483
+#, elixir-autogen, elixir-format
+msgid "Someone else already changed this user. Nothing was changed."
+msgstr "其他人已更改此用户。未做任何更改。"
+
+#: lib/phoenix_kit_web/live/settings/organization.ex:315
+#, elixir-autogen, elixir-format
+msgid "Tax rate must be a number between 0 and 100"
+msgstr "税率必须是 0 到 100 之间的数字"
+
+#: lib/phoenix_kit_web/components/annotation_composer.ex:339
+#, elixir-autogen, elixir-format
+msgid "The note is too long (up to %{max} characters)"
+msgstr "备注过长（最多 %{max} 个字符）"
+
+#: lib/phoenix_kit_web/live/users/roles.ex:675
+#, elixir-autogen, elixir-format
+msgid "The role's permissions could not be read. Nothing was changed; try again."
+msgstr "无法读取该角色的权限。未做任何更改；请重试。"
+
+#: lib/phoenix_kit_web/live/users/user_details.ex:567
+#: lib/phoenix_kit_web/live/users/user_details.ex:597
+#, elixir-autogen, elixir-format
+msgid "This note no longer exists"
+msgstr "此备注已不存在"

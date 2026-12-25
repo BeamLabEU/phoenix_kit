@@ -332,7 +332,7 @@ msgstr "Keelatud kontod"
 #: lib/phoenix_kit_web/components/core/dashboard_overview.ex:416
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:45
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:341
-#: lib/phoenix_kit_web/live/users/users.ex:908
+#: lib/phoenix_kit_web/live/users/users.ex:945
 #: lib/phoenix_kit_web/live/users/users.html.heex:1085
 #, elixir-autogen
 msgid "Email Confirmed"
@@ -395,8 +395,8 @@ msgstr "Autentimine"
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:40
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:339
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:770
-#: lib/phoenix_kit_web/live/users/users.ex:910
-#: lib/phoenix_kit_web/live/users/users.ex:1205
+#: lib/phoenix_kit_web/live/users/users.ex:947
+#: lib/phoenix_kit_web/live/users/users.ex:1242
 #: lib/phoenix_kit_web/live/users/users.html.heex:268
 #: lib/phoenix_kit_web/live/users/users.html.heex:701
 #: lib/phoenix_kit_web/users/user_form.html.heex:307
@@ -678,8 +678,8 @@ msgstr "Punktloend"
 #: lib/modules/storage/web/renditions_component.ex:392
 #: lib/phoenix_kit/mentions/live.ex:260
 #: lib/phoenix_kit_web/comments_gettext_manifest.ex:41
-#: lib/phoenix_kit_web/components/account_menu.ex:602
-#: lib/phoenix_kit_web/components/annotation_composer.ex:661
+#: lib/phoenix_kit_web/components/account_menu.ex:611
+#: lib/phoenix_kit_web/components/annotation_composer.ex:686
 #: lib/phoenix_kit_web/components/core/audio_recorder.ex:489
 #: lib/phoenix_kit_web/components/core/confirm_button.ex:174
 #: lib/phoenix_kit_web/components/core/form_actions.ex:119
@@ -757,17 +757,17 @@ msgstr "Punktloend"
 msgid "Cancel"
 msgstr "Tühista"
 
-#: lib/phoenix_kit_web/live/users/roles.ex:431
+#: lib/phoenix_kit_web/live/users/roles.ex:414
 #, elixir-autogen, elixir-format
 msgid "Cannot delete role: it is currently assigned to users"
 msgstr "Rolli ei saa kustutada: see on praegu kasutajatele määratud"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:466
+#: lib/phoenix_kit_web/live/users/user_details.ex:480
 #, elixir-autogen, elixir-format
 msgid "Cannot delete the last system owner"
 msgstr "Viimast süsteemi omanikku ei saa kustutada"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:449
+#: lib/phoenix_kit_web/live/users/user_details.ex:463
 #, elixir-autogen, elixir-format
 msgid "Cannot delete your own account"
 msgstr "Oma kontot ei saa kustutada"
@@ -788,7 +788,7 @@ msgstr "Ei saa %{provider} lahti ühendada. See on sinu ainus sisselogimismeetod
 msgid "City"
 msgstr "Linn"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:532
+#: lib/phoenix_kit_web/live/settings/organization.ex:514
 #, elixir-autogen, elixir-format
 msgid "City is required"
 msgstr "Linn on kohustuslik"
@@ -801,7 +801,7 @@ msgstr "Klõpsa mis tahes linnukese või risti ikoonil, et lülitada selle rolli
 #: lib/modules/sitemap/web/settings.html.heex:933
 #: lib/modules/storage/web/libraries_component.ex:327
 #: lib/phoenix_kit/mentions/live.ex:276
-#: lib/phoenix_kit_web/components/account_menu.ex:624
+#: lib/phoenix_kit_web/components/account_menu.ex:633
 #: lib/phoenix_kit_web/components/core/column_settings.ex:196
 #: lib/phoenix_kit_web/components/core/photo_gallery.ex:293
 #: lib/phoenix_kit_web/components/core/preview_card.ex:120
@@ -821,7 +821,7 @@ msgstr "Klõpsa mis tahes linnukese või risti ikoonil, et lülitada selle rolli
 msgid "Close"
 msgstr "Sulge"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:72
+#: lib/phoenix_kit_web/live/settings/organization.ex:73
 #: lib/phoenix_kit_web/live/settings/organization.html.heex:27
 #, elixir-autogen, elixir-format
 msgid "Company Information"
@@ -832,12 +832,12 @@ msgstr "Ettevõtte teave"
 msgid "Company Name"
 msgstr "Ettevõtte nimi"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:49
+#: lib/phoenix_kit_web/live/settings/organization.ex:50
 #, elixir-autogen, elixir-format
 msgid "Company information shared across Legal and Billing modules"
 msgstr "Ettevõtte teave jagatud Juriidilise ja Arvelduse moodulitega"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:525
+#: lib/phoenix_kit_web/live/settings/organization.ex:507
 #, elixir-autogen, elixir-format
 msgid "Company name is required"
 msgstr "Ettevõtte nimi on kohustuslik"
@@ -859,8 +859,8 @@ msgstr "Seadista"
 #: lib/phoenix_kit_web/components/core/modal.ex:442
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex:770
 #: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:91
-#: lib/phoenix_kit_web/live/users/user_details.ex:396
-#: lib/phoenix_kit_web/live/users/users.ex:405
+#: lib/phoenix_kit_web/live/users/user_details.ex:400
+#: lib/phoenix_kit_web/live/users/users.ex:409
 #, elixir-autogen, elixir-format
 msgid "Confirm"
 msgstr "Kinnita"
@@ -929,7 +929,7 @@ msgstr "Põhilõigud"
 msgid "Country"
 msgstr "Riik"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:526
+#: lib/phoenix_kit_web/live/settings/organization.ex:508
 #, elixir-autogen, elixir-format
 msgid "Country is required"
 msgstr "Riik on kohustuslik"
@@ -1191,17 +1191,17 @@ msgstr "Sisesta rolli nimi (nt Manager, Editor)"
 msgid "Error"
 msgstr "Viga"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:572
+#: lib/phoenix_kit_web/live/users/user_details.ex:600
 #, elixir-autogen, elixir-format
 msgid "Failed to delete note"
 msgstr "Märkuse kustutamine ebaõnnestus"
 
-#: lib/phoenix_kit_web/live/users/roles.ex:437
+#: lib/phoenix_kit_web/live/users/roles.ex:420
 #, elixir-autogen, elixir-format
 msgid "Failed to delete role"
 msgstr "Rolli kustutamine ebaõnnestus"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:480
+#: lib/phoenix_kit_web/live/users/user_details.ex:494
 #, elixir-autogen, elixir-format
 msgid "Failed to delete user"
 msgstr "Kasutaja kustutamine ebaõnnestus"
@@ -1257,13 +1257,13 @@ msgstr "Raamistike salvestamine ebaõnnestus"
 msgid "Failed to save settings"
 msgstr "Seadete salvestamine ebaõnnestus"
 
-#: lib/phoenix_kit_web/live/users/roles.ex:398
+#: lib/phoenix_kit_web/live/users/roles.ex:381
 #, elixir-autogen, elixir-format
 msgid "Failed to update permissions"
 msgstr "Õiguste uuendamine ebaõnnestus"
 
 #: lib/modules/sitemap/web/settings.ex:582
-#: lib/modules/sitemap/web/settings.ex:921
+#: lib/modules/sitemap/web/settings.ex:934
 #: lib/phoenix_kit_web/legal_gettext_manifest.ex:70
 #, elixir-autogen, elixir-format
 msgid "Failed to update setting"
@@ -1282,7 +1282,7 @@ msgstr "Funktsionaalsed moodulid"
 #: lib/modules/storage/web/library_page.html.heex:166
 #: lib/modules/storage/web/settings.html.heex:124
 #: lib/modules/storage/web/settings.html.heex:149
-#: lib/phoenix_kit/users/auth.ex:4684
+#: lib/phoenix_kit/users/auth.ex:4706
 #: lib/phoenix_kit_web/components/core/preview_card.ex:297
 #: lib/phoenix_kit_web/live/users/libraries.html.heex:104
 #, elixir-autogen, elixir-format
@@ -1350,8 +1350,8 @@ msgstr "Pilt"
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:42
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:339
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:774
-#: lib/phoenix_kit_web/live/users/users.ex:910
-#: lib/phoenix_kit_web/live/users/users.ex:1205
+#: lib/phoenix_kit_web/live/users/users.ex:947
+#: lib/phoenix_kit_web/live/users/users.ex:1242
 #: lib/phoenix_kit_web/live/users/users.html.heex:269
 #: lib/phoenix_kit_web/live/users/users.html.heex:705
 #: lib/phoenix_kit_web/users/user_form.html.heex:309
@@ -1427,12 +1427,12 @@ msgstr "Viimati uuendatud"
 msgid "Legal Settings"
 msgstr "Juriidilised seaded"
 
-#: lib/phoenix_kit_web/live/modules.ex:525
+#: lib/phoenix_kit_web/live/modules.ex:531
 #, elixir-autogen, elixir-format
 msgid "Legal module disabled"
 msgstr "Juriidiline moodul keelatud"
 
-#: lib/phoenix_kit_web/live/modules.ex:526
+#: lib/phoenix_kit_web/live/modules.ex:532
 #, elixir-autogen, elixir-format
 msgid "Legal module enabled"
 msgstr "Juriidiline moodul lubatud"
@@ -1499,13 +1499,13 @@ msgstr "Esimest korda %{project_title}?"
 
 #: lib/phoenix_kit_web/live/settings/users.html.heex:557
 #: lib/phoenix_kit_web/live/settings/users.html.heex:633
-#: lib/phoenix_kit_web/live/users/user_details.ex:1041
-#: lib/phoenix_kit_web/live/users/user_details.ex:1042
-#: lib/phoenix_kit_web/live/users/users.ex:1033
-#: lib/phoenix_kit_web/live/users/users.ex:1323
-#: lib/phoenix_kit_web/live/users/users.ex:1325
-#: lib/phoenix_kit_web/live/users/users.ex:1350
-#: lib/phoenix_kit_web/live/users/users.ex:1352
+#: lib/phoenix_kit_web/live/users/user_details.ex:1085
+#: lib/phoenix_kit_web/live/users/user_details.ex:1086
+#: lib/phoenix_kit_web/live/users/users.ex:1070
+#: lib/phoenix_kit_web/live/users/users.ex:1360
+#: lib/phoenix_kit_web/live/users/users.ex:1362
+#: lib/phoenix_kit_web/live/users/users.ex:1387
+#: lib/phoenix_kit_web/live/users/users.ex:1389
 #: lib/phoenix_kit_web/live/users/users.html.heex:382
 #, elixir-autogen, elixir-format
 msgid "No"
@@ -1521,7 +1521,7 @@ msgstr "Kirjeldus puudub"
 msgid "No notes yet"
 msgstr "Märkusi veel pole"
 
-#: lib/phoenix_kit_web/live/users/roles.ex:360
+#: lib/phoenix_kit_web/live/users/roles.ex:343
 #, elixir-autogen, elixir-format
 msgid "No role selected"
 msgstr "Rolli pole valitud"
@@ -1565,17 +1565,17 @@ msgstr "Konfigureerimata"
 msgid "Not confirmed"
 msgstr "Kinnitamata"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:499
+#: lib/phoenix_kit_web/live/users/user_details.ex:513
 #, elixir-autogen, elixir-format
 msgid "Note added successfully"
 msgstr "Märkus lisatud edukalt"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:569
+#: lib/phoenix_kit_web/live/users/user_details.ex:591
 #, elixir-autogen, elixir-format
 msgid "Note deleted successfully"
 msgstr "Märkus kustutatud edukalt"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:545
+#: lib/phoenix_kit_web/live/users/user_details.ex:559
 #, elixir-autogen, elixir-format
 msgid "Note updated successfully"
 msgstr "Märkus uuendatud edukalt"
@@ -1639,7 +1639,7 @@ msgstr "Valikud"
 msgid "Or continue with"
 msgstr "Või jätka"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:251
+#: lib/phoenix_kit_web/live/settings/organization.ex:252
 #, elixir-autogen, elixir-format
 msgid "Organization information saved"
 msgstr "Organisatsiooni teave salvestatud"
@@ -1665,7 +1665,7 @@ msgid "Page published successfully"
 msgstr "Leht avaldatud edukalt"
 
 #: lib/phoenix_kit/integrations/providers.ex:1577
-#: lib/phoenix_kit_web/components/account_menu.ex:586
+#: lib/phoenix_kit_web/components/account_menu.ex:595
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1456
 #: lib/phoenix_kit_web/live/settings/users.ex:481
 #: lib/phoenix_kit_web/live/settings/website_access.html.heex:69
@@ -1706,7 +1706,7 @@ msgstr "Õigused"
 msgid "Permissions for"
 msgstr "Õigused rollile"
 
-#: lib/phoenix_kit_web/live/users/roles.ex:385
+#: lib/phoenix_kit_web/live/users/roles.ex:368
 #, elixir-autogen, elixir-format
 msgid "Permissions updated for %{role_name}"
 msgstr "Õigused uuendatud rollile %{role_name}"
@@ -1716,13 +1716,13 @@ msgstr "Õigused uuendatud rollile %{role_name}"
 msgid "PhoenixKit Version"
 msgstr "PhoenixKit versioon"
 
-#: lib/phoenix_kit_web/live/modules.ex:512
+#: lib/phoenix_kit_web/live/modules.ex:518
 #, elixir-autogen, elixir-format
 msgid "Please enable Publishing module first"
 msgstr "Palun luba kõigepealt Avaldamise moodul"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:751
-#: lib/phoenix_kit_web/live/settings/organization.ex:752
+#: lib/phoenix_kit_web/live/settings/organization.ex:733
+#: lib/phoenix_kit_web/live/settings/organization.ex:734
 #, elixir-autogen, elixir-format
 msgid "Postal Code"
 msgstr "Sihtnumber"
@@ -1819,7 +1819,7 @@ msgstr "Keeldu"
 msgid "Reject All"
 msgstr "Keeldu kõigest"
 
-#: lib/phoenix_kit_web/components/account_menu.ex:523
+#: lib/phoenix_kit_web/components/account_menu.ex:532
 #: lib/phoenix_kit_web/components/core/column_settings.ex:143
 #: lib/phoenix_kit_web/components/core/file_upload.ex:371
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:225
@@ -1885,8 +1885,8 @@ msgstr "Roll"
 msgid "Role \"%{role_name}\" created. Click Permissions to configure access."
 msgstr "Roll \"%{role_name}\" loodud. Klõpsake Õigused, et seadistada juurdepääs."
 
-#: lib/phoenix_kit_web/live/users/roles.ex:594
-#: lib/phoenix_kit_web/live/users/roles.ex:610
+#: lib/phoenix_kit_web/live/users/roles.ex:577
+#: lib/phoenix_kit_web/live/users/roles.ex:593
 #, elixir-autogen, elixir-format
 msgid "Role \"%{role_name}\" was deleted"
 msgstr "Roll \"%{role_name}\" kustutati"
@@ -1911,7 +1911,7 @@ msgstr "Rollide statistika"
 msgid "Role created successfully"
 msgstr "Roll loodud edukalt"
 
-#: lib/phoenix_kit_web/live/users/roles.ex:413
+#: lib/phoenix_kit_web/live/users/roles.ex:396
 #, elixir-autogen, elixir-format
 msgid "Role deleted successfully"
 msgstr "Roll kustutatud edukalt"
@@ -1922,9 +1922,9 @@ msgid "Role no longer exists"
 msgstr "Roll ei eksisteeri enam"
 
 #: lib/phoenix_kit_web/live/users/permissions_matrix.ex:104
-#: lib/phoenix_kit_web/live/users/roles.ex:285
-#: lib/phoenix_kit_web/live/users/user_details.ex:871
-#: lib/phoenix_kit_web/live/users/users.ex:801
+#: lib/phoenix_kit_web/live/users/roles.ex:268
+#: lib/phoenix_kit_web/live/users/user_details.ex:915
+#: lib/phoenix_kit_web/live/users/users.ex:838
 #, elixir-autogen, elixir-format
 msgid "Role not found"
 msgstr "Rolli ei leitud"
@@ -2044,7 +2044,7 @@ msgstr "Vali, millistele lõikudele ja moodulitele see roll pääseb juurde. Sa 
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:406
 #: lib/phoenix_kit/users/permissions.ex:760
 #: lib/phoenix_kit_web/components/admin_nav.ex:327
-#: lib/phoenix_kit_web/components/layouts/root.html.heex:116
+#: lib/phoenix_kit_web/components/layouts/root.html.heex:114
 #: lib/phoenix_kit_web/components/user_dashboard_nav.ex:207
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1429
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1527
@@ -2061,7 +2061,7 @@ msgstr "Vali, millistele lõikudele ja moodulitele see roll pääseb juurde. Sa 
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:8
 #: lib/phoenix_kit_web/live/settings/integrations.ex:44
 #: lib/phoenix_kit_web/live/settings/notification_messages.ex:64
-#: lib/phoenix_kit_web/live/settings/organization.ex:51
+#: lib/phoenix_kit_web/live/settings/organization.ex:52
 #: lib/phoenix_kit_web/live/settings/overview.ex:34
 #: lib/phoenix_kit_web/live/settings/sections.ex:356
 #: lib/phoenix_kit_web/live/settings/send_profile_form.ex:23
@@ -2088,7 +2088,7 @@ msgid "Sign in"
 msgstr "Logi sisse"
 
 #: lib/modules/sitemap/web/settings.html.heex:536
-#: lib/phoenix_kit_web/live/settings/organization.ex:76
+#: lib/phoenix_kit_web/live/settings/organization.ex:77
 #: lib/phoenix_kit_web/live/settings/organization.html.heex:573
 #, elixir-autogen, elixir-format
 msgid "Site URL"
@@ -2099,8 +2099,8 @@ msgstr "Saidi URL"
 msgid "Start by creating your first custom role."
 msgstr "Alusta oma esimese kohandatud rolli loomisega."
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:733
-#: lib/phoenix_kit_web/live/settings/organization.ex:734
+#: lib/phoenix_kit_web/live/settings/organization.ex:715
+#: lib/phoenix_kit_web/live/settings/organization.ex:716
 #, elixir-autogen, elixir-format
 msgid "State/Province"
 msgstr "Maakond/provints"
@@ -2127,7 +2127,7 @@ msgstr "Maakond/provints"
 #: lib/phoenix_kit_web/live/settings/email_sending.html.heex:300
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:64
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:144
-#: lib/phoenix_kit_web/live/settings/send_profiles.ex:98
+#: lib/phoenix_kit_web/live/settings/send_profiles.ex:119
 #: lib/phoenix_kit_web/live/settings/send_profiles.html.heex:52
 #: lib/phoenix_kit_web/live/settings/users.html.heex:560
 #: lib/phoenix_kit_web/live/settings/users.html.heex:604
@@ -2147,7 +2147,7 @@ msgstr "Olek"
 msgid "Street Address"
 msgstr "Tänavaadress"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:531
+#: lib/phoenix_kit_web/live/settings/organization.ex:513
 #, elixir-autogen, elixir-format
 msgid "Street address is required"
 msgstr "Tänavaadress on kohustuslik"
@@ -2177,7 +2177,7 @@ msgstr "Süsteemi roll"
 msgid "System Roles"
 msgstr "Süsteemi rollid"
 
-#: lib/phoenix_kit_web/live/users/roles.ex:441
+#: lib/phoenix_kit_web/live/users/roles.ex:424
 #, elixir-autogen, elixir-format
 msgid "System roles cannot be deleted"
 msgstr "Süsteemi rolle ei saa kustutada"
@@ -2192,9 +2192,9 @@ msgstr "Süsteemi rolle ei saa muuta"
 msgid "Tax & Registration"
 msgstr "Maks ja registreerimine"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:747
-#: lib/phoenix_kit_web/live/settings/organization.ex:748
-#: lib/phoenix_kit_web/live/settings/organization.ex:762
+#: lib/phoenix_kit_web/live/settings/organization.ex:729
+#: lib/phoenix_kit_web/live/settings/organization.ex:730
+#: lib/phoenix_kit_web/live/settings/organization.ex:744
 #, elixir-autogen, elixir-format
 msgid "Tax ID"
 msgstr "Maksukohustuslase number"
@@ -2204,8 +2204,8 @@ msgstr "Maksukohustuslase number"
 msgid "This action cannot be undone."
 msgstr "Seda toimingut ei saa tagasi võtta."
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:699
-#: lib/phoenix_kit_web/live/users/user_details.ex:717
+#: lib/phoenix_kit_web/live/users/user_details.ex:727
+#: lib/phoenix_kit_web/live/users/user_details.ex:745
 #, elixir-autogen, elixir-format
 msgid "This user has been deleted"
 msgstr "See kasutaja on kustutatud"
@@ -2304,8 +2304,8 @@ msgstr "Kasutatakse juriidilistes dokumentides ja arvetel"
 msgid "Used in legal documents and sitemap generation"
 msgstr "Kasutatakse juriidilistes dokumentides ja saidikava genereerimisel"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:442
-#: lib/phoenix_kit_web/live/users/users.ex:1441
+#: lib/phoenix_kit_web/live/users/user_details.ex:456
+#: lib/phoenix_kit_web/live/users/users.ex:1478
 #, elixir-autogen, elixir-format
 msgid "User deleted successfully"
 msgstr "Kasutaja kustutatud edukalt"
@@ -2374,13 +2374,13 @@ msgstr "Kirjuta märkus selle kasutaja kohta..."
 
 #: lib/phoenix_kit_web/live/settings/users.html.heex:557
 #: lib/phoenix_kit_web/live/settings/users.html.heex:631
-#: lib/phoenix_kit_web/live/users/user_details.ex:1039
-#: lib/phoenix_kit_web/live/users/user_details.ex:1040
-#: lib/phoenix_kit_web/live/users/users.ex:1033
-#: lib/phoenix_kit_web/live/users/users.ex:1322
-#: lib/phoenix_kit_web/live/users/users.ex:1324
-#: lib/phoenix_kit_web/live/users/users.ex:1349
-#: lib/phoenix_kit_web/live/users/users.ex:1351
+#: lib/phoenix_kit_web/live/users/user_details.ex:1083
+#: lib/phoenix_kit_web/live/users/user_details.ex:1084
+#: lib/phoenix_kit_web/live/users/users.ex:1070
+#: lib/phoenix_kit_web/live/users/users.ex:1359
+#: lib/phoenix_kit_web/live/users/users.ex:1361
+#: lib/phoenix_kit_web/live/users/users.ex:1386
+#: lib/phoenix_kit_web/live/users/users.ex:1388
 #: lib/phoenix_kit_web/live/users/users.html.heex:381
 #, elixir-autogen, elixir-format
 msgid "Yes"
@@ -2388,12 +2388,12 @@ msgstr "Jah"
 
 #: lib/phoenix_kit_web/live/users/permissions_matrix.ex:96
 #: lib/phoenix_kit_web/live/users/permissions_matrix.ex:165
-#: lib/phoenix_kit_web/live/users/roles.ex:328
+#: lib/phoenix_kit_web/live/users/roles.ex:311
 #, elixir-autogen, elixir-format
 msgid "You can only manage permissions you have"
 msgstr "Sa saad hallata ainult õigusi, mis sul on"
 
-#: lib/phoenix_kit_web/live/users/roles.ex:369
+#: lib/phoenix_kit_web/live/users/roles.ex:352
 #, elixir-autogen, elixir-format
 msgid "You cannot edit permissions for this role"
 msgstr "Sa ei saa muuta selle rolli õigusi"
@@ -2404,11 +2404,11 @@ msgid "You cannot edit permissions for your own role"
 msgstr "Sa ei saa muuta oma rolli õigusi"
 
 #: lib/phoenix_kit_web/live/users/permissions_matrix.ex:108
-#: lib/phoenix_kit_web/live/users/roles.ex:289
-#: lib/phoenix_kit_web/live/users/roles.ex:332
-#: lib/phoenix_kit_web/live/users/roles.ex:342
-#: lib/phoenix_kit_web/live/users/roles.ex:351
-#: lib/phoenix_kit_web/live/users/roles.ex:364
+#: lib/phoenix_kit_web/live/users/roles.ex:272
+#: lib/phoenix_kit_web/live/users/roles.ex:315
+#: lib/phoenix_kit_web/live/users/roles.ex:325
+#: lib/phoenix_kit_web/live/users/roles.ex:334
+#: lib/phoenix_kit_web/live/users/roles.ex:347
 #, elixir-autogen, elixir-format
 msgid "You don't have permission to manage permissions"
 msgstr "Sul puudub luba õiguste haldamiseks"
@@ -2515,7 +2515,7 @@ msgstr "Luba"
 msgid "Expires"
 msgstr "Aegub"
 
-#: lib/phoenix_kit_web/live/modules.ex:546
+#: lib/phoenix_kit_web/live/modules.ex:552
 #, elixir-autogen, elixir-format
 msgid "Failed to %{action} Legal module"
 msgstr "Juriidilise mooduli %{action} ebaõnnestus"
@@ -2543,7 +2543,7 @@ msgstr "Keele sisu laadimine"
 msgid "Marketing"
 msgstr "Turundus"
 
-#: lib/phoenix_kit_web/live/settings/send_profiles.ex:84
+#: lib/phoenix_kit_web/live/settings/send_profiles.ex:105
 #: lib/phoenix_kit_web/live/settings/send_profiles.html.heex:49
 #, elixir-autogen, elixir-format
 msgid "Provider"
@@ -2612,8 +2612,8 @@ msgstr "Suurus"
 msgid "System"
 msgstr "Süsteem"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:396
-#: lib/phoenix_kit_web/live/users/users.ex:405
+#: lib/phoenix_kit_web/live/users/user_details.ex:400
+#: lib/phoenix_kit_web/live/users/users.ex:409
 #, elixir-autogen, elixir-format
 msgid "Unconfirm"
 msgstr "Tühista kinnitus"
@@ -4273,7 +4273,7 @@ msgstr "Ühendamine ebaõnnestus. Palun proovi uuesti."
 msgid "Failed to decline invitation. Please try again."
 msgstr "Kutsest keeldumine ebaõnnestus. Palun proovi uuesti."
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:610
+#: lib/phoenix_kit_web/live/users/user_details.ex:638
 #: lib/phoenix_kit_web/users/user_form.ex:576
 #, elixir-autogen, elixir-format
 msgid "Failed to remove member"
@@ -4678,7 +4678,7 @@ msgstr "Meedia statistika"
 msgid "Member added to organization"
 msgstr "Liige lisatud organisatsiooni"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:599
+#: lib/phoenix_kit_web/live/users/user_details.ex:627
 #: lib/phoenix_kit_web/users/user_form.ex:568
 #, elixir-autogen, elixir-format
 msgid "Member removed from organization"
@@ -4821,7 +4821,7 @@ msgstr "Org"
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:443
 #: lib/phoenix_kit_web/live/settings/console.ex:500
 #: lib/phoenix_kit_web/live/settings/console.ex:556
-#: lib/phoenix_kit_web/live/settings/organization.ex:46
+#: lib/phoenix_kit_web/live/settings/organization.ex:47
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:62
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:242
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:276
@@ -5010,13 +5010,13 @@ msgstr "Samm 2"
 msgid "Still on Audience — while the app is in **Testing** status, add the Google account you will connect as a **Test user** (this must be the same account whose Drive will store your files)"
 msgstr "Ikka Sihtrühm lehel — kuni rakendus on **Testimine** olekus, lisage Google konto, mille ühendate, kui **Testkasutaja** (see peab olema sama konto, mille Drive salvestab teie failid)"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:75
+#: lib/phoenix_kit_web/live/settings/organization.ex:76
 #: lib/phoenix_kit_web/live/settings/organization.html.heex:500
 #, elixir-autogen, elixir-format
 msgid "Tax Settings"
 msgstr "Maksuseaded"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:334
+#: lib/phoenix_kit_web/live/settings/organization.ex:799
 #, elixir-autogen, elixir-format
 msgid "Tax settings saved"
 msgstr "Maksuseaded salvestatud"
@@ -5160,37 +5160,37 @@ msgid "roles"
 msgstr "rolli"
 
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:91
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:1051
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:1054
 #, elixir-autogen, elixir-format
 msgid "%{n} days ago"
 msgstr "%{n} päeva tagasi"
 
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:88
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:1048
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:1051
 #, elixir-autogen, elixir-format
 msgid "%{n} hours ago"
 msgstr "%{n} tundi tagasi"
 
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:85
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:1045
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:1048
 #, elixir-autogen, elixir-format
 msgid "%{n} minutes ago"
 msgstr "%{n} minutit tagasi"
 
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:90
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:1050
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:1053
 #, elixir-autogen, elixir-format
 msgid "1 day ago"
 msgstr "1 päev tagasi"
 
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:87
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:1047
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:1050
 #, elixir-autogen, elixir-format
 msgid "1 hour ago"
 msgstr "1 tund tagasi"
 
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:84
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:1044
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:1047
 #, elixir-autogen, elixir-format
 msgid "1 minute ago"
 msgstr "1 minut tagasi"
@@ -5528,7 +5528,7 @@ msgstr "Enne API võtmete loomist võib olla vaja telefoninumber kinnitada"
 
 #: lib/phoenix_kit/utils/date.ex:152
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:72
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:1032
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:1035
 #, elixir-autogen, elixir-format
 msgid "just now"
 msgstr "just nüüd"
@@ -5558,7 +5558,7 @@ msgstr "Sisu salvestatud"
 
 #: lib/phoenix_kit/notifications/types.ex:360
 #: lib/phoenix_kit/notifications/types.ex:384
-#: lib/phoenix_kit/users/auth.ex:4671
+#: lib/phoenix_kit/users/auth.ex:4693
 #: lib/phoenix_kit_web/components/media_canvas_viewer.html.heex:1100
 #: lib/phoenix_kit_web/live/modules.ex:236
 #: lib/phoenix_kit_web/live/users/user_details.ex:191
@@ -5976,7 +5976,7 @@ msgstr "Üksused"
 #: lib/modules/sitemap/web/settings.html.heex:154
 #: lib/modules/sitemap/web/settings.html.heex:334
 #: lib/phoenix_kit/notifications/types.ex:344
-#: lib/phoenix_kit/users/auth.ex:4669
+#: lib/phoenix_kit/users/auth.ex:4691
 #: lib/phoenix_kit_web/live/modules.ex:248
 #, elixir-autogen
 msgid "Posts"
@@ -6058,7 +6058,7 @@ msgstr "Autentimislehed"
 #: lib/modules/sitemap/web/settings.html.heex:431
 #: lib/phoenix_kit_web/components/admin_nav.ex:442
 #: lib/phoenix_kit_web/components/admin_nav.ex:504
-#: lib/phoenix_kit_web/components/layouts/root.html.heex:143
+#: lib/phoenix_kit_web/components/layouts/root.html.heex:141
 #, elixir-autogen
 msgid "Login"
 msgstr "Sisselogimine"
@@ -6076,7 +6076,7 @@ msgid "Excluded"
 msgstr "Välistatud"
 
 #: lib/modules/sitemap/web/settings.html.heex:442
-#: lib/phoenix_kit_web/components/layouts/root.html.heex:125
+#: lib/phoenix_kit_web/components/layouts/root.html.heex:123
 #, elixir-autogen
 msgid "Logout"
 msgstr "Väljalogimine"
@@ -6225,7 +6225,7 @@ msgstr[1] "%{count} elementi liigutatud"
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:516
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:554
 #: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:43
-#: lib/phoenix_kit_web/live/users/media_selector.ex:488
+#: lib/phoenix_kit_web/live/users/media_selector.ex:490
 #, elixir-autogen, elixir-format
 msgid "%{count} selected"
 msgid_plural "%{count} selected"
@@ -6835,20 +6835,20 @@ msgid "Write a comment..."
 msgstr "Kirjuta kommentaar…"
 
 #: lib/phoenix_kit_web/comments_gettext_manifest.ex:43
-#: lib/phoenix_kit_web/components/annotation_composer.ex:477
-#: lib/phoenix_kit_web/components/annotation_composer.ex:567
+#: lib/phoenix_kit_web/components/annotation_composer.ex:502
+#: lib/phoenix_kit_web/components/annotation_composer.ex:592
 #, elixir-autogen, elixir-format
 msgid "GIF"
 msgstr "GIF"
 
 #: lib/phoenix_kit_web/comments_gettext_manifest.ex:44
-#: lib/phoenix_kit_web/components/annotation_composer.ex:483
+#: lib/phoenix_kit_web/components/annotation_composer.ex:508
 #, elixir-autogen, elixir-format
 msgid "Remove GIF"
 msgstr "Eemalda GIF"
 
 #: lib/phoenix_kit_web/comments_gettext_manifest.ex:45
-#: lib/phoenix_kit_web/components/annotation_composer.ex:511
+#: lib/phoenix_kit_web/components/annotation_composer.ex:536
 #: lib/phoenix_kit_web/components/people_picker.ex:819
 #: lib/phoenix_kit_web/components/people_picker.ex:820
 #: lib/phoenix_kit_web/live/components/organization_people.ex:293
@@ -6863,7 +6863,7 @@ msgid "Stop recording"
 msgstr "Lõpeta salvestus"
 
 #: lib/phoenix_kit_web/comments_gettext_manifest.ex:47
-#: lib/phoenix_kit_web/components/annotation_composer.ex:544
+#: lib/phoenix_kit_web/components/annotation_composer.ex:569
 #, elixir-autogen, elixir-format
 msgid "Attach media"
 msgstr "Lisa meedia"
@@ -6895,7 +6895,7 @@ msgid "Search GIFs"
 msgstr "Otsi GIFe"
 
 #: lib/phoenix_kit_web/comments_gettext_manifest.ex:54
-#: lib/phoenix_kit_web/components/annotation_composer.ex:605
+#: lib/phoenix_kit_web/components/annotation_composer.ex:630
 #, elixir-autogen, elixir-format
 msgid "Search GIFs..."
 msgstr "Otsi GIFe…"
@@ -6916,7 +6916,7 @@ msgid "Type a search term to find GIFs."
 msgstr "Sisesta otsisõna GIFide leidmiseks."
 
 #: lib/phoenix_kit_web/comments_gettext_manifest.ex:58
-#: lib/phoenix_kit_web/components/annotation_composer.ex:644
+#: lib/phoenix_kit_web/components/annotation_composer.ex:669
 #: lib/phoenix_kit_web/components/core/crumb_switcher.ex:128
 #, elixir-autogen, elixir-format
 msgid "No results."
@@ -6964,12 +6964,12 @@ msgstr[1] "%{count} üksust taastatud"
 msgid "Add a title, a note, a GIF, or an attachment"
 msgstr "Lisa pealkiri, märkus, GIF või manus"
 
-#: lib/phoenix_kit_web/components/annotation_composer.ex:306
+#: lib/phoenix_kit_web/components/annotation_composer.ex:321
 #, elixir-autogen, elixir-format
 msgid "Add some text, a GIF, or an attachment"
 msgstr "Lisa tekst, GIF või manus"
 
-#: lib/phoenix_kit_web/components/annotation_composer.ex:309
+#: lib/phoenix_kit_web/components/annotation_composer.ex:324
 #, elixir-autogen, elixir-format
 msgid "Attachments are disabled"
 msgstr "Manused on keelatud"
@@ -7001,8 +7001,8 @@ msgstr "Kausta ei saa teisaldada oma alamkausta"
 msgid "Cannot move folder outside the allowed scope"
 msgstr "Kausta ei saa teisaldada lubatud ulatusest väljaspool"
 
-#: lib/phoenix_kit_web/components/annotation_composer.ex:303
-#: lib/phoenix_kit_web/components/annotation_composer.ex:323
+#: lib/phoenix_kit_web/components/annotation_composer.ex:318
+#: lib/phoenix_kit_web/components/annotation_composer.ex:348
 #, elixir-autogen, elixir-format
 msgid "Could not post comment"
 msgstr "Kommentaari postitamine ebaõnnestus"
@@ -7035,7 +7035,7 @@ msgstr "Kausta teisaldamine ebaõnnestus"
 msgid "Failed to move folder to trash"
 msgstr "Kausta prügikasti teisaldamine ebaõnnestus"
 
-#: lib/phoenix_kit_web/components/annotation_composer.ex:586
+#: lib/phoenix_kit_web/components/annotation_composer.ex:611
 #, elixir-autogen, elixir-format
 msgid "File / Image"
 msgstr "Fail / Pilt"
@@ -7063,12 +7063,12 @@ msgstr "Faili ei leitud"
 msgid "File permanently deleted"
 msgstr "Fail jäädavalt kustutatud"
 
-#: lib/phoenix_kit_web/components/annotation_composer.ex:403
+#: lib/phoenix_kit_web/components/annotation_composer.ex:428
 #, elixir-autogen, elixir-format
 msgid "File too large"
 msgstr "Fail on liiga suur"
 
-#: lib/phoenix_kit_web/components/annotation_composer.ex:405
+#: lib/phoenix_kit_web/components/annotation_composer.ex:430
 #, elixir-autogen, elixir-format
 msgid "File type not allowed"
 msgstr "Failtüüp pole lubatud"
@@ -7169,7 +7169,7 @@ msgstr "Teisalda prügikasti"
 msgid "Permanently delete '%{name}'? This cannot be undone."
 msgstr "Kustuta '%{name}' jäädavalt? Seda ei saa tagasi võtta."
 
-#: lib/phoenix_kit_web/components/annotation_composer.ex:664
+#: lib/phoenix_kit_web/components/annotation_composer.ex:689
 #, elixir-autogen, elixir-format
 msgid "Post"
 msgstr "Postitus"
@@ -7197,38 +7197,38 @@ msgstr "Salvestamine…"
 msgid "Testing…"
 msgstr "Testimine…"
 
-#: lib/phoenix_kit_web/components/annotation_composer.ex:404
+#: lib/phoenix_kit_web/components/annotation_composer.ex:429
 #, elixir-autogen, elixir-format
 msgid "Too many files"
 msgstr "Liiga palju faile"
 
-#: lib/phoenix_kit_web/components/annotation_composer.ex:640
+#: lib/phoenix_kit_web/components/annotation_composer.ex:665
 #, elixir-autogen, elixir-format
 msgid "Type to search GIFs."
 msgstr "Kirjuta GIF-ide otsimiseks."
 
-#: lib/phoenix_kit_web/components/annotation_composer.ex:316
+#: lib/phoenix_kit_web/components/annotation_composer.ex:331
 #, elixir-autogen, elixir-format
 msgid "Up to %{max} attachments"
 msgstr "Kuni %{max} manust"
 
-#: lib/phoenix_kit_web/components/annotation_composer.ex:580
+#: lib/phoenix_kit_web/components/annotation_composer.ex:605
 #, elixir-autogen, elixir-format
 msgid "Up to %{max} files, max %{size}MB each"
 msgstr "Kuni %{max} faili, igaüks max %{size} MB"
 
 #: lib/phoenix_kit_web/attachments.ex:182
-#: lib/phoenix_kit_web/components/annotation_composer.ex:406
+#: lib/phoenix_kit_web/components/annotation_composer.ex:431
 #, elixir-autogen, elixir-format
 msgid "Upload error: %{reason}"
 msgstr "Üleslaadimise viga: %{reason}"
 
-#: lib/phoenix_kit_web/components/annotation_composer.ex:357
+#: lib/phoenix_kit_web/components/annotation_composer.ex:382
 #, elixir-autogen, elixir-format
 msgid "Upload failed: %{reason}"
 msgstr "Üleslaadimine ebaõnnestus: %{reason}"
 
-#: lib/phoenix_kit_web/components/annotation_composer.ex:444
+#: lib/phoenix_kit_web/components/annotation_composer.ex:469
 #, elixir-autogen, elixir-format
 msgid "Write a note about this annotation..."
 msgstr "Kirjuta märkus selle annotatsiooni kohta..."
@@ -7251,7 +7251,7 @@ msgid "Cancel upload"
 msgstr "Tühista üleslaadimine"
 
 #: lib/phoenix_kit_web/live/components/media_selector_modal.ex:369
-#: lib/phoenix_kit_web/live/users/media_selector.ex:482
+#: lib/phoenix_kit_web/live/users/media_selector.ex:484
 #, elixir-autogen, elixir-format
 msgid "Click on an image to select it"
 msgstr "Klõpsa pildil, et see valida"
@@ -7324,8 +7324,8 @@ msgid "Select Media"
 msgstr "Vali meedia"
 
 #: lib/phoenix_kit_web/live/components/media_selector_modal.ex:373
-#: lib/phoenix_kit_web/live/users/media_selector.ex:484
-#: lib/phoenix_kit_web/live/users/media_selector.ex:487
+#: lib/phoenix_kit_web/live/users/media_selector.ex:486
+#: lib/phoenix_kit_web/live/users/media_selector.ex:489
 #, elixir-autogen, elixir-format
 msgid "Select one or more images"
 msgstr "Vali üks või mitu pilti"
@@ -8148,8 +8148,8 @@ msgstr "Anonüümne kasutaja"
 msgid "Are you sure you want to activate this user?"
 msgstr "Kas olete kindel, et soovite selle kasutaja aktiveerida?"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:394
-#: lib/phoenix_kit_web/live/users/users.ex:403
+#: lib/phoenix_kit_web/live/users/user_details.ex:398
+#: lib/phoenix_kit_web/live/users/users.ex:407
 #, elixir-autogen, elixir-format
 msgid "Are you sure you want to confirm this user's email?"
 msgstr "Kas olete kindel, et soovite selle kasutaja e-posti kinnitada?"
@@ -8171,8 +8171,8 @@ msgstr "Kas olete kindel, et soovite selle välja kustutada?"
 msgid "Are you sure you want to revoke this session for"
 msgstr "Kas olete kindel, et soovite selle seansi tühistada kasutajale"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:393
-#: lib/phoenix_kit_web/live/users/users.ex:402
+#: lib/phoenix_kit_web/live/users/user_details.ex:397
+#: lib/phoenix_kit_web/live/users/users.ex:406
 #, elixir-autogen, elixir-format
 msgid "Are you sure you want to unconfirm this user's email?"
 msgstr "Kas olete kindel, et soovite selle kasutaja e-posti kinnituse tühistada?"
@@ -8193,36 +8193,36 @@ msgstr "Automaatne värskendus VÄLJAS"
 msgid "Auto-refresh ON"
 msgstr "Automaatne värskendus SEES"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:788
-#: lib/phoenix_kit_web/live/users/users.ex:529
+#: lib/phoenix_kit_web/live/users/user_details.ex:832
+#: lib/phoenix_kit_web/live/users/users.ex:566
 #, elixir-autogen, elixir-format
 msgid "Cannot deactivate the last system owner"
 msgstr "Viimast süsteemi omanikku ei saa kustutada"
 
-#: lib/phoenix_kit_web/live/users/users.ex:478
+#: lib/phoenix_kit_web/live/users/users.ex:511
 #, elixir-autogen, elixir-format
 msgid "Cannot modify your own confirmation status"
 msgstr "Ei saa muuta oma kinnitusstaatust"
 
 #: lib/phoenix_kit_web/live/users/user_details.ex:312
-#: lib/phoenix_kit_web/live/users/user_details.ex:872
+#: lib/phoenix_kit_web/live/users/user_details.ex:916
 #: lib/phoenix_kit_web/live/users/users.ex:242
 #: lib/phoenix_kit_web/live/users/users.ex:327
 #: lib/phoenix_kit_web/live/users/users.ex:355
-#: lib/phoenix_kit_web/live/users/users.ex:802
+#: lib/phoenix_kit_web/live/users/users.ex:839
 #: lib/phoenix_kit_web/users/user_form.ex:1077
 #, elixir-autogen, elixir-format
 msgid "Cannot modify your own roles"
 msgstr "Ei saa muuta oma rolle"
 
-#: lib/phoenix_kit_web/live/users/users.ex:466
+#: lib/phoenix_kit_web/live/users/users.ex:494
 #, elixir-autogen, elixir-format
 msgid "Cannot modify your own status"
 msgstr "Ei saa muuta oma staatust"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:869
+#: lib/phoenix_kit_web/live/users/user_details.ex:913
 #: lib/phoenix_kit_web/live/users/users.ex:325
-#: lib/phoenix_kit_web/live/users/users.ex:799
+#: lib/phoenix_kit_web/live/users/users.ex:836
 #, elixir-autogen, elixir-format
 msgid "Cannot remove the last system owner"
 msgstr "Viimast süsteemi omanikku ei saa kustutada"
@@ -8232,8 +8232,8 @@ msgstr "Viimast süsteemi omanikku ei saa kustutada"
 msgid "Clear Filters"
 msgstr "Tühista filtrid"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:390
-#: lib/phoenix_kit_web/live/users/users.ex:399
+#: lib/phoenix_kit_web/live/users/user_details.ex:394
+#: lib/phoenix_kit_web/live/users/users.ex:403
 #, elixir-autogen, elixir-format
 msgid "Confirm Email Status Change"
 msgstr "Kinnita e-posti staatuse muutus"
@@ -8280,14 +8280,14 @@ msgstr "Kohandatud välja salvestamine ebaõnnestus"
 msgid "Failed to update field"
 msgstr "Välja uuendamine ebaõnnestus"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:837
-#: lib/phoenix_kit_web/live/users/users.ex:581
+#: lib/phoenix_kit_web/live/users/user_details.ex:881
+#: lib/phoenix_kit_web/live/users/users.ex:618
 #, elixir-autogen, elixir-format
 msgid "Failed to update user confirmation status"
 msgstr "Kasutaja kinnitusoleku uuendamine ebaõnnestus"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:873
-#: lib/phoenix_kit_web/live/users/users.ex:803
+#: lib/phoenix_kit_web/live/users/user_details.ex:917
+#: lib/phoenix_kit_web/live/users/users.ex:840
 #, elixir-autogen, elixir-format
 msgid "Failed to update user role"
 msgstr "Kasutaja rolli uuendamine ebaõnnestus"
@@ -8297,8 +8297,8 @@ msgstr "Kasutaja rolli uuendamine ebaõnnestus"
 msgid "Failed to update user roles"
 msgstr "Kasutaja rollide uuendamine ebaõnnestus"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:791
-#: lib/phoenix_kit_web/live/users/users.ex:533
+#: lib/phoenix_kit_web/live/users/user_details.ex:835
+#: lib/phoenix_kit_web/live/users/users.ex:570
 #, elixir-autogen, elixir-format
 msgid "Failed to update user status"
 msgstr "Kasutaja oleku uuendamine ebaõnnestus"
@@ -8351,8 +8351,8 @@ msgstr "Halda kasutajakontosid ja rolle"
 msgid "Monitor and manage active user sessions"
 msgstr "Jälgi ja halda aktiivseid kasutajaseansse"
 
-#: lib/modules/sitemap/web/settings.ex:733
-#: lib/modules/sitemap/web/settings.ex:748
+#: lib/modules/sitemap/web/settings.ex:746
+#: lib/modules/sitemap/web/settings.ex:761
 #: lib/modules/storage/web/bucket_page.html.heex:379
 #: lib/phoenix_kit/integrations/providers.ex:1623
 #: lib/phoenix_kit/utils/date.ex:338
@@ -8363,7 +8363,7 @@ msgstr "Jälgi ja halda aktiivseid kasutajaseansse"
 #: lib/phoenix_kit_web/live/components/connected_apps.ex:406
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:844
 #: lib/phoenix_kit_web/live/settings/api.html.heex:504
-#: lib/phoenix_kit_web/live/users/users.ex:922
+#: lib/phoenix_kit_web/live/users/users.ex:959
 #: lib/phoenix_kit_web/live/users/users.html.heex:781
 #, elixir-autogen, elixir-format
 msgid "Never"
@@ -8382,7 +8382,7 @@ msgstr "Andmed puuduvad"
 
 #: lib/phoenix_kit_web/live/components/organization_managers.ex:439
 #: lib/phoenix_kit_web/live/components/organization_people.ex:206
-#: lib/phoenix_kit_web/live/users/users.ex:902
+#: lib/phoenix_kit_web/live/users/users.ex:939
 #: lib/phoenix_kit_web/live/users/users.html.heex:680
 #, elixir-autogen, elixir-format
 msgid "No roles"
@@ -8405,15 +8405,15 @@ msgstr "Kasutajaid pole veel registreeritud."
 msgid "No users found"
 msgstr "Kasutajaid ei leitud"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:1004
+#: lib/phoenix_kit_web/live/users/user_details.ex:1048
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:267
 #, elixir-autogen, elixir-format
 msgid "Not set"
 msgstr "Määramata"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:870
+#: lib/phoenix_kit_web/live/users/user_details.ex:914
 #: lib/phoenix_kit_web/live/users/users.ex:326
-#: lib/phoenix_kit_web/live/users/users.ex:800
+#: lib/phoenix_kit_web/live/users/users.ex:837
 #, elixir-autogen, elixir-format
 msgid "Owner role cannot be assigned manually"
 msgstr "Omaniku rolli ei saa käsitsi määrata"
@@ -8450,12 +8450,12 @@ msgstr "Tühista seanss"
 msgid "Revoke Sessions"
 msgstr "Tühista sessioonid"
 
-#: lib/phoenix_kit_web/live/users/users.ex:778
+#: lib/phoenix_kit_web/live/users/users.ex:815
 #, elixir-autogen, elixir-format
 msgid "Role %{role} added to user successfully"
 msgstr "Roll %{role} edukalt kasutajale lisatud"
 
-#: lib/phoenix_kit_web/live/users/users.ex:780
+#: lib/phoenix_kit_web/live/users/users.ex:817
 #, elixir-autogen, elixir-format
 msgid "Role %{role} removed from user successfully"
 msgstr "Roll %{role} edukalt kasutajalt eemaldatud"
@@ -8527,26 +8527,26 @@ msgstr "Uuenda rolle"
 msgid "User Statistics"
 msgstr "Kasutajastatistika"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:769
-#: lib/phoenix_kit_web/live/users/users.ex:517
+#: lib/phoenix_kit_web/live/users/user_details.ex:813
+#: lib/phoenix_kit_web/live/users/users.ex:554
 #, elixir-autogen, elixir-format
 msgid "User activated successfully"
 msgstr "Kasutaja edukalt aktiveeritud"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:770
-#: lib/phoenix_kit_web/live/users/users.ex:518
+#: lib/phoenix_kit_web/live/users/user_details.ex:814
+#: lib/phoenix_kit_web/live/users/users.ex:555
 #, elixir-autogen, elixir-format
 msgid "User deactivated successfully"
 msgstr "Kasutaja edukalt deaktiveeritud"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:827
-#: lib/phoenix_kit_web/live/users/users.ex:569
+#: lib/phoenix_kit_web/live/users/user_details.ex:871
+#: lib/phoenix_kit_web/live/users/users.ex:606
 #, elixir-autogen, elixir-format
 msgid "User email confirmed successfully"
 msgstr "Kasutaja e-post edukalt kinnitatud"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:828
-#: lib/phoenix_kit_web/live/users/users.ex:570
+#: lib/phoenix_kit_web/live/users/user_details.ex:872
+#: lib/phoenix_kit_web/live/users/users.ex:607
 #, elixir-autogen, elixir-format
 msgid "User email unconfirmed successfully"
 msgstr "Kasutaja e-posti kinnitus edukalt tühistatud"
@@ -8617,7 +8617,7 @@ msgstr "Lae rohkem"
 msgid "Loading…"
 msgstr "Laadimine…"
 
-#: lib/phoenix_kit_web/users/session.ex:173
+#: lib/phoenix_kit_web/users/session.ex:193
 #, elixir-autogen, elixir-format
 msgid "Logged out. Now signed in as %{email}."
 msgstr "Välja logitud. Nüüd sisse logitud kui %{email}."
@@ -8658,7 +8658,7 @@ msgstr "Järjesta 1 valitud %{noun} (teised read jäävad paigale)."
 msgid "Showing %{loaded} of %{total} %{noun}"
 msgstr "Kuvatud %{loaded} / %{total} %{noun}"
 
-#: lib/phoenix_kit_web/users/session.ex:546
+#: lib/phoenix_kit_web/users/session.ex:566
 #, elixir-autogen, elixir-format
 msgid "Switched to %{email}."
 msgstr "Vahetatud kontole %{email}."
@@ -9039,7 +9039,7 @@ msgstr "Ikoon"
 msgid "If your account belongs to multiple organizations, keys are scoped to the org selected when the key was created."
 msgstr "Kui sinu konto kuulub mitmesse organisatsiooni, on võtmed seotud organisatsiooniga, mis oli võtme loomise ajal valitud."
 
-#: lib/phoenix_kit_web/components/account_menu.ex:345
+#: lib/phoenix_kit_web/components/account_menu.ex:354
 #: lib/phoenix_kit_web/components/core/file_details_fields.ex:61
 #: lib/phoenix_kit_web/live/settings/email_preview.html.heex:48
 #: lib/phoenix_kit_web/live/settings/notification_messages.ex:572
@@ -9743,18 +9743,18 @@ msgstr "Taandega read on mooduli täpsemad õigused. Sellise õiguse andmine ann
 msgid "Location tracking is off, so no user shows a location. Turn it on in Settings > Users."
 msgstr "Asukoha jälgimine on välja lülitatud, seetõttu ei kuvata asukohta ühelgi kasutajal. Lülita see sisse jaotises „Seaded > Kasutajad“."
 
-#: lib/phoenix_kit_web/live/users/users.ex:930
+#: lib/phoenix_kit_web/live/users/users.ex:967
 #: lib/phoenix_kit_web/live/users/users.html.heex:740
 #, elixir-autogen, elixir-format
 msgid "Tracking disabled"
 msgstr "Jälgimine on välja lülitatud"
 
-#: lib/phoenix_kit_web/live/users/users.ex:770
+#: lib/phoenix_kit_web/live/users/users.ex:807
 #, elixir-autogen, elixir-format
 msgid "You are not allowed to change the %{role} role"
 msgstr "Teil pole lubatud muuta rolli %{role}"
 
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:194
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:208
 #, elixir-autogen, elixir-format
 msgid "A browser is asking to sign in as you."
 msgstr "Brauser soovib teie kontoga sisse logida."
@@ -9762,17 +9762,17 @@ msgstr "Brauser soovib teie kontoga sisse logida."
 #: lib/phoenix_kit_web/live/approvals.html.heex:92
 #: lib/phoenix_kit_web/live/components/pending_approvals.ex:424
 #: lib/phoenix_kit_web/live/components/pending_approvals.ex:510
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:202
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:216
 #, elixir-autogen, elixir-format
 msgid "Approve"
 msgstr "Kinnita"
 
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:26
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:31
 #, elixir-autogen, elixir-format
 msgid "Approve sign-in"
 msgstr "Kinnita sisselogimine"
 
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:193
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:207
 #, elixir-autogen, elixir-format
 msgid "Approve this sign-in?"
 msgstr "Kas kinnitada see sisselogimine?"
@@ -9790,7 +9790,7 @@ msgstr "Tagasi sisselogimise juurde"
 #: lib/phoenix_kit/notifications/channels/push.ex:24
 #: lib/phoenix_kit_web/live/components/push_notifications_card.ex:209
 #: lib/phoenix_kit_web/live/settings/website_access.ex:412
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:195
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:209
 #, elixir-autogen, elixir-format
 msgid "Browser"
 msgstr "Brauser"
@@ -9803,7 +9803,7 @@ msgid "Confirm Email"
 msgstr "Kinnita e-post"
 
 #: lib/phoenix_kit_web/oauth/pages.ex:241
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:203
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:217
 #, elixir-autogen, elixir-format
 msgid "Deny"
 msgstr "Keeldu"
@@ -9811,7 +9811,7 @@ msgstr "Keeldu"
 #: lib/phoenix_kit_web/live/users/sessions.html.heex:100
 #: lib/phoenix_kit_web/live/users/sessions.html.heex:245
 #: lib/phoenix_kit_web/live/users/sessions.html.heex:358
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:196
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:210
 #, elixir-autogen, elixir-format
 msgid "Device"
 msgstr "Seade"
@@ -9821,7 +9821,7 @@ msgstr "Seade"
 msgid "Edit %{name}"
 msgstr "Muuda %{name}"
 
-#: lib/phoenix_kit_web/live/users/users.ex:908
+#: lib/phoenix_kit_web/live/users/users.ex:945
 #, elixir-autogen, elixir-format
 msgid "Email Pending"
 msgstr "Ootab kinnitamist"
@@ -9836,7 +9836,7 @@ msgstr "E-post kinnitamata"
 msgid "Enable QR code sign-in (scan from a signed-in phone)"
 msgstr "Luba QR-koodiga sisselogimine (skaneeri sisse logitud telefonist)"
 
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:197
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:211
 #, elixir-autogen, elixir-format
 msgid "IP address"
 msgstr "IP-aadress"
@@ -9846,7 +9846,7 @@ msgstr "IP-aadress"
 #: lib/phoenix_kit/users/table_columns.ex:351
 #: lib/phoenix_kit_web/components/core/file_exif_panel.ex:154
 #: lib/phoenix_kit_web/components/core/file_exif_panel.ex:252
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:198
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:212
 #, elixir-autogen, elixir-format
 msgid "Location"
 msgstr "Asukoht"
@@ -9856,7 +9856,7 @@ msgstr "Asukoht"
 msgid "Location tracking is off, so this user has no registration location."
 msgstr "Asukoha jälgimine on välja lülitatud, seetõttu pole sellel kasutajal registreerimise asukohta."
 
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:201
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:215
 #, elixir-autogen, elixir-format
 msgid "Only approve if this is you. Approving signs that browser in to your account."
 msgstr "Kinnitage ainult siis, kui see olete teie. Kinnitamine logib selle brauseri teie kontosse sisse."
@@ -9882,19 +9882,19 @@ msgid "QR Code"
 msgstr "QR-kood"
 
 #: lib/phoenix_kit_web/users/qr_login.ex:47
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:56
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:136
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:61
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:150
 #, elixir-autogen, elixir-format
 msgid "QR code sign-in is not available."
 msgstr "QR-koodiga sisselogimine ei ole saadaval."
 
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:206
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:220
 #, elixir-autogen, elixir-format
 msgid "Request denied."
 msgstr "Taotlus lükati tagasi."
 
 #: lib/phoenix_kit_web/live/approvals.html.heex:59
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:199
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:213
 #, elixir-autogen, elixir-format
 msgid "Requested"
 msgstr "Taotletud"
@@ -9916,7 +9916,7 @@ msgid "Sign in with QR code"
 msgstr "Logi sisse QR-koodiga"
 
 ## Login page translations
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:204
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:218
 #, elixir-autogen, elixir-format
 msgid "Signed in"
 msgstr "Sisse logitud"
@@ -9947,17 +9947,17 @@ msgstr "See QR-koodiga sisselogimise link on kehtetu või aegunud."
 msgid "This code expired."
 msgstr "Kood on aegunud."
 
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:207
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:221
 #, elixir-autogen, elixir-format
 msgid "This request expired or was already used."
 msgstr "Taotlus on aegunud või juba kasutatud."
 
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:189
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:203
 #, elixir-autogen, elixir-format
 msgid "This sign-in request expired or is no longer valid."
 msgstr "See sisselogimise taotlus on aegunud või pole enam kehtiv."
 
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:186
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:200
 #, elixir-autogen, elixir-format
 msgid "This sign-in was already handled."
 msgstr "See sisselogimine on juba töödeldud."
@@ -9984,39 +9984,39 @@ msgstr "Kasutage telefoni, mis on juba %{project_title} kontosse sisse logitud."
 msgid "User UUID"
 msgstr "Kasutaja UUID"
 
-#: lib/phoenix_kit_web/users/qr_login_confirm.ex:205
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:219
 #, elixir-autogen, elixir-format
 msgid "You can close this page."
 msgstr "Võite selle lehe sulgeda."
 
-#: lib/phoenix_kit_web/components/account_menu.ex:449
+#: lib/phoenix_kit_web/components/account_menu.ex:458
 #, elixir-autogen, elixir-format
 msgid "Accounts"
 msgstr "Kontod"
 
-#: lib/phoenix_kit_web/components/account_menu.ex:642
+#: lib/phoenix_kit_web/components/account_menu.ex:651
 #, elixir-autogen, elixir-format
 msgid "Add Facebook account"
 msgstr "Lisa Facebooki konto"
 
-#: lib/phoenix_kit_web/components/account_menu.ex:641
+#: lib/phoenix_kit_web/components/account_menu.ex:650
 #, elixir-autogen, elixir-format
 msgid "Add GitHub account"
 msgstr "Lisa GitHubi konto"
 
-#: lib/phoenix_kit_web/components/account_menu.ex:640
+#: lib/phoenix_kit_web/components/account_menu.ex:649
 #, elixir-autogen, elixir-format
 msgid "Add Google account"
 msgstr "Lisa Google'i konto"
 
-#: lib/phoenix_kit_web/components/account_menu.ex:540
-#: lib/phoenix_kit_web/components/account_menu.ex:570
-#: lib/phoenix_kit_web/components/account_menu.ex:603
+#: lib/phoenix_kit_web/components/account_menu.ex:549
+#: lib/phoenix_kit_web/components/account_menu.ex:579
+#: lib/phoenix_kit_web/components/account_menu.ex:612
 #, elixir-autogen, elixir-format
 msgid "Add account"
 msgstr "Lisa konto"
 
-#: lib/phoenix_kit_web/components/account_menu.ex:581
+#: lib/phoenix_kit_web/components/account_menu.ex:590
 #, elixir-autogen, elixir-format
 msgid "Email or username"
 msgstr "E-post või kasutajanimi"
@@ -10027,7 +10027,7 @@ msgstr "E-post või kasutajanimi"
 msgid "Log out from all accounts"
 msgstr "Logi välja kõigilt kontodelt"
 
-#: lib/phoenix_kit_web/components/account_menu.ex:608
+#: lib/phoenix_kit_web/components/account_menu.ex:617
 #, elixir-autogen, elixir-format
 msgid "Or add via"
 msgstr "Või lisa kaudu"
@@ -10363,7 +10363,7 @@ msgstr "Muuda kasutaja andmeid"
 msgid "This user is linked to a CRM contact."
 msgstr "See kasutaja on seotud CRM-i kontaktiga."
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:915
+#: lib/phoenix_kit_web/live/users/user_details.ex:959
 #, elixir-autogen, elixir-format
 msgid "Unnamed contact"
 msgstr "Nimetu kontakt"
@@ -10375,7 +10375,7 @@ msgid_plural "%{count} profiles"
 msgstr[0] "%{count} profiil"
 msgstr[1] "%{count} profiili"
 
-#: lib/phoenix_kit_web/live/settings/send_profiles.ex:93
+#: lib/phoenix_kit_web/live/settings/send_profiles.ex:114
 #: lib/phoenix_kit_web/live/settings/send_profiles.html.heex:84
 #, elixir-autogen, elixir-format
 msgid "%{count}/hr"
@@ -10462,7 +10462,7 @@ msgstr "Luba „Jäta mind meelde“ (püsivad sessioonid)"
 msgid "Always"
 msgstr "Alati"
 
-#: lib/phoenix_kit_web/users/session.ex:609
+#: lib/phoenix_kit_web/users/session.ex:629
 #, elixir-autogen, elixir-format
 msgid "An owner account cannot be used."
 msgstr "Omaniku kontot ei saa kasutada."
@@ -10512,7 +10512,7 @@ msgstr "Brevo viga %{status}"
 msgid "CA certificate (PEM)"
 msgstr "CA sertifikaat (PEM)"
 
-#: lib/phoenix_kit_web/live/settings/send_profiles.ex:76
+#: lib/phoenix_kit_web/live/settings/send_profiles.ex:97
 #, elixir-autogen, elixir-format
 msgid "Cannot delete send profile"
 msgstr "Saatmisprofiili ei saa kustutada"
@@ -10639,7 +10639,7 @@ msgstr "Testkirja ei saanud saata: %{reason}"
 msgid "Could not send test email: the send integration is missing required field(s): %{fields}"
 msgstr "Testkirja ei saanud saata: saatmisintegratsioonis on täitmata kohustuslikud väljad: %{fields}"
 
-#: lib/phoenix_kit_web/live/settings/send_profiles.ex:57
+#: lib/phoenix_kit_web/live/settings/send_profiles.ex:84
 #, elixir-autogen, elixir-format
 msgid "Could not set default send profile"
 msgstr "Vaikimisi saatmisprofiili ei saanud määrata"
@@ -10716,7 +10716,7 @@ msgstr "Vaikimisi tehinguintegratsioon"
 msgid "Default send integration updated"
 msgstr "Vaikimisi saatmisintegratsioon on uuendatud"
 
-#: lib/phoenix_kit_web/live/settings/send_profiles.ex:53
+#: lib/phoenix_kit_web/live/settings/send_profiles.ex:80
 #, elixir-autogen, elixir-format
 msgid "Default send profile updated"
 msgstr "Vaikimisi saatmisprofiil on uuendatud"
@@ -10790,7 +10790,7 @@ msgstr "Kõigile, kes boti käivitavad"
 msgid "For a private or self-signed relay certificate. Replaces the system CA store for this connection only."
 msgstr "Privaatse või ise allkirjastatud relee sertifikaadi jaoks. Asendab süsteemi CA-hoidla ainult selle ühenduse puhul."
 
-#: lib/phoenix_kit_web/live/settings/send_profiles.ex:86
+#: lib/phoenix_kit_web/live/settings/send_profiles.ex:107
 #: lib/phoenix_kit_web/live/settings/send_profiles.html.heex:50
 #, elixir-autogen, elixir-format
 msgid "From"
@@ -10944,7 +10944,7 @@ msgstr "Märgi kõik loetuks"
 msgid "Mark read"
 msgstr "Märgi loetuks"
 
-#: lib/phoenix_kit_web/users/session.ex:619
+#: lib/phoenix_kit_web/users/session.ex:639
 #, elixir-autogen, elixir-format
 msgid "Maximum number of accounts reached — remove one first."
 msgstr "Kontode ülempiir on täis — eemaldage kõigepealt üks."
@@ -11099,7 +11099,7 @@ msgstr "Profiili üksikasjad"
 msgid "Quota: %{sent} / %{max} sent last 24h · max %{rate}/s"
 msgstr "Kvoot: saadetud %{sent} / %{max} viimase 24 tunni jooksul · kuni %{rate}/s"
 
-#: lib/phoenix_kit_web/live/settings/send_profiles.ex:90
+#: lib/phoenix_kit_web/live/settings/send_profiles.ex:111
 #: lib/phoenix_kit_web/live/settings/send_profiles.html.heex:51
 #, elixir-autogen, elixir-format
 msgid "Rate"
@@ -11220,17 +11220,18 @@ msgstr "Saatke **/newbot** ja järgige juhiseid, et anda botile nimi"
 msgid "Send messages and notifications via your own Telegram bot"
 msgstr "Saada sõnumeid ja teavitusi oma Telegrami boti kaudu"
 
-#: lib/phoenix_kit_web/live/settings/send_profiles.ex:72
+#: lib/phoenix_kit_web/live/settings/send_profiles.ex:93
 #, elixir-autogen, elixir-format
 msgid "Send profile deleted"
 msgstr "Saatmisprofiil on kustutatud"
 
 #: lib/phoenix_kit_web/live/settings/send_profile_form.ex:48
+#: lib/phoenix_kit_web/live/settings/send_profiles.ex:71
 #, elixir-autogen, elixir-format
 msgid "Send profile not found"
 msgstr "Saatmisprofiili ei leitud"
 
-#: lib/phoenix_kit_web/live/settings/send_profile_form.ex:82
+#: lib/phoenix_kit_web/live/settings/send_profile_form.ex:84
 #, elixir-autogen, elixir-format
 msgid "Send profile saved successfully"
 msgstr "Saatmisprofiil edukalt salvestatud"
@@ -11331,17 +11332,17 @@ msgstr "Testkiri saidilt %{site}"
 msgid "Test email sent to %{recipient}"
 msgstr "Testkiri saadeti aadressile %{recipient}"
 
-#: lib/phoenix_kit_web/users/session.ex:622
+#: lib/phoenix_kit_web/users/session.ex:642
 #, elixir-autogen, elixir-format
 msgid "That account is already in your session — switch to it instead."
 msgstr "See konto on juba teie sessioonis — lülituge lihtsalt sellele."
 
-#: lib/phoenix_kit_web/users/session.ex:616
+#: lib/phoenix_kit_web/users/session.ex:636
 #, elixir-autogen, elixir-format
 msgid "That account is deactivated."
 msgstr "See konto on deaktiveeritud."
 
-#: lib/phoenix_kit_web/users/session.ex:611
+#: lib/phoenix_kit_web/users/session.ex:631
 #, elixir-autogen, elixir-format
 msgid "That is already your account."
 msgstr "See on juba teie konto."
@@ -11403,7 +11404,7 @@ msgstr "Lahti seotud. Uuesti sidumiseks kirjutage botile ja vajutage „Testi“
 msgid "Update send profile"
 msgstr "Uuenda saatmisprofiili"
 
-#: lib/phoenix_kit_web/users/session.ex:587
+#: lib/phoenix_kit_web/users/session.ex:607
 #, elixir-autogen, elixir-format
 msgid "User not found."
 msgstr "Kasutajat ei leitud."
@@ -11433,12 +11434,12 @@ msgstr "Kellele see bot kirjutab?"
 msgid "Yesterday"
 msgstr "Eile"
 
-#: lib/phoenix_kit_web/users/session.ex:598
+#: lib/phoenix_kit_web/users/session.ex:618
 #, elixir-autogen, elixir-format
 msgid "You are now signed in as %{email}."
 msgstr "Nüüd olete sisse logitud kui %{email}."
 
-#: lib/phoenix_kit_web/users/session.ex:607
+#: lib/phoenix_kit_web/users/session.ex:627
 #, elixir-autogen, elixir-format
 msgid "You do not have permission to sign in as another user."
 msgstr "Teil pole õigust teise kasutajana sisse logida."
@@ -11653,7 +11654,7 @@ msgstr "Lisa need"
 msgid "Based on your country: %{countries}"
 msgstr "Sinu riigi põhjal: %{countries}"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:661
+#: lib/phoenix_kit_web/live/settings/organization.ex:643
 #, elixir-autogen, elixir-format
 msgid "Main countries could not be saved"
 msgstr "Põhiriike ei õnnestunud salvestada"
@@ -11699,20 +11700,20 @@ msgstr "Kuvatakse iga riikide loendi alguses. Järjekorra muutmiseks lohista."
 msgid "When on, signing in with a provider can only join an existing account if the provider states it verified that address. Turning this off lets anyone who gets an address onto a provider account sign in as its owner — only do so for a provider that does not report verification."
 msgstr "Kui see on sisse lülitatud, saab teenusepakkujaga sisselogimine olemasoleva kontoga ühenduda ainult siis, kui teenusepakkuja kinnitab, et ta on selle aadressi kontrollinud. Väljalülitamisel saab igaüks, kes lisab aadressi oma teenusepakkuja kontole, sisse logida selle omanikuna — tehke seda ainult sellise teenusepakkuja puhul, kes kontrollimisest ei teata."
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:805
-#: lib/phoenix_kit_web/live/users/users.ex:547
+#: lib/phoenix_kit_web/live/users/user_details.ex:849
+#: lib/phoenix_kit_web/live/users/users.ex:584
 #, elixir-autogen, elixir-format
 msgid "You don't have permission to change this user's confirmation"
 msgstr "Sul puudub luba selle kasutaja kinnitust muuta"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:748
-#: lib/phoenix_kit_web/live/users/users.ex:496
+#: lib/phoenix_kit_web/live/users/user_details.ex:792
+#: lib/phoenix_kit_web/live/users/users.ex:533
 #: lib/phoenix_kit_web/users/user_form.ex:474
 #, elixir-autogen, elixir-format
 msgid "You don't have permission to change this user's status"
 msgstr "Sul puudub luba selle kasutaja olekut muuta"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:474
+#: lib/phoenix_kit_web/live/users/user_details.ex:488
 #, elixir-autogen, elixir-format
 msgid "You don't have permission to delete this user"
 msgstr "Sul puudub luba seda kasutajat kustutada"
@@ -12355,7 +12356,7 @@ msgid "A secret is already configured — leave blank to keep the current value"
 msgstr "Saladus on juba seadistatud — jäta tühjaks, et praegust väärtust säilitada."
 
 #: lib/phoenix_kit_web/users/oauth.ex:435
-#: lib/phoenix_kit_web/users/session.ex:490
+#: lib/phoenix_kit_web/users/session.ex:510
 #, elixir-autogen, elixir-format
 msgid "Account added."
 msgstr "Konto lisatud."
@@ -12365,7 +12366,7 @@ msgstr "Konto lisatud."
 msgid "Account created successfully!"
 msgstr "Konto loodud edukalt!"
 
-#: lib/phoenix_kit_web/users/session.ex:633
+#: lib/phoenix_kit_web/users/session.ex:653
 #, elixir-autogen, elixir-format
 msgid "Account removed."
 msgstr "Konto eemaldatud."
@@ -12402,7 +12403,7 @@ msgstr "Autentimine ebaõnnestus: %{errors}"
 msgid "Authentication failed: %{message}"
 msgstr "Autentimine ebaõnnestus: %{message}"
 
-#: lib/phoenix_kit_web/users/session.ex:637
+#: lib/phoenix_kit_web/users/session.ex:657
 #, elixir-autogen, elixir-format
 msgid "Cannot remove your primary account."
 msgstr "Teie peamist kontot ei saa eemaldada."
@@ -12420,12 +12421,12 @@ msgstr "Konteksti vahetamine ei ole lubatud"
 msgid "Could not reach the storage endpoint"
 msgstr "Salvestuse lõpp-punktiga ei saanud ühendust"
 
-#: lib/phoenix_kit_web/users/session.ex:642
+#: lib/phoenix_kit_web/users/session.ex:662
 #, elixir-autogen, elixir-format
 msgid "Could not remove account."
 msgstr "Konto eemaldamine ebaõnnestus."
 
-#: lib/phoenix_kit_web/users/session.ex:550
+#: lib/phoenix_kit_web/users/session.ex:570
 #, elixir-autogen, elixir-format
 msgid "Could not switch account."
 msgstr "Konto vahetamine ebaõnnestus."
@@ -12471,12 +12472,13 @@ msgid "Invalid email format"
 msgstr "Vigane e-posti vorming"
 
 #: lib/phoenix_kit_web/users/auth.ex:186
-#: lib/phoenix_kit_web/users/session.ex:142
+#: lib/phoenix_kit_web/users/session.ex:98
+#: lib/phoenix_kit_web/users/session.ex:162
 #, elixir-autogen, elixir-format
 msgid "Invalid email/username or password"
 msgstr "Vale e-post/kasutajanimi või parool"
 
-#: lib/phoenix_kit_web/users/session.ex:517
+#: lib/phoenix_kit_web/users/session.ex:537
 #, elixir-autogen, elixir-format
 msgid "Invalid email/username or password."
 msgstr "Vale e-post/kasutajanimi või parool."
@@ -12496,14 +12498,14 @@ msgstr "Vigane registreerimislink. Palun taotlege uus link."
 msgid "Keep publishing the sitemap's real URLs even while noindex is on, so the feed can be verified without exposing the site to indexing. The noindex meta tag above is unaffected either way."
 msgstr "Jätka saidikaardi tegelike URL-ide avaldamist ka siis, kui noindex on sees, nii et voogu saab kontrollida ilma saiti indekseerimisele avamata. Ülalolev noindex-metasilt jääb mõlemal juhul mõjutamata."
 
-#: lib/phoenix_kit_web/users/session.ex:154
+#: lib/phoenix_kit_web/users/session.ex:174
 #, elixir-autogen, elixir-format
 msgid "Logged out of all accounts."
 msgstr "Välja logitud kõikidest kontodest."
 
-#: lib/phoenix_kit_web/users/session.ex:160
-#: lib/phoenix_kit_web/users/session.ex:182
-#: lib/phoenix_kit_web/users/session.ex:460
+#: lib/phoenix_kit_web/users/session.ex:180
+#: lib/phoenix_kit_web/users/session.ex:202
+#: lib/phoenix_kit_web/users/session.ex:480
 #, elixir-autogen, elixir-format
 msgid "Logged out successfully."
 msgstr "Välja logitud edukalt."
@@ -12527,12 +12529,12 @@ msgid "Magic link sign-in is currently disabled."
 msgstr "Magic Linkiga sisselogimine on hetkel keelatud."
 
 #: lib/phoenix_kit_web/users/oauth.ex:440
-#: lib/phoenix_kit_web/users/session.ex:494
+#: lib/phoenix_kit_web/users/session.ex:514
 #, elixir-autogen, elixir-format
 msgid "Maximum number of accounts reached."
 msgstr "Kontode ülempiir on täis."
 
-#: lib/phoenix_kit_web/users/session.ex:257
+#: lib/phoenix_kit_web/users/session.ex:277
 #, elixir-autogen, elixir-format
 msgid "Multi-account switching is not available."
 msgstr "Mitme konto vahel lülitumine ei ole saadaval."
@@ -12642,7 +12644,7 @@ msgid "Successfully signed in with %{provider}!"
 msgstr "Sisselogimine teenusepakkujaga '%{provider}' õnnestus!"
 
 #: lib/phoenix_kit_web/users/oauth.ex:445
-#: lib/phoenix_kit_web/users/session.ex:499
+#: lib/phoenix_kit_web/users/session.ex:519
 #, elixir-autogen, elixir-format
 msgid "That account is already in your session."
 msgstr "See konto on juba teie sessioonis."
@@ -12662,7 +12664,7 @@ msgstr "See e-post on juba registreeritud. Palun logige selle asemel sisse."
 msgid "Too many attempts"
 msgstr "Liiga palju katseid"
 
-#: lib/phoenix_kit_web/users/session.ex:131
+#: lib/phoenix_kit_web/users/session.ex:151
 #, elixir-autogen, elixir-format
 msgid "Too many login attempts. Please try again later."
 msgstr "Liiga palju sisselogimiskatseid. Palun proovige hiljem uuesti."
@@ -12699,7 +12701,7 @@ msgstr "Kasutajate registreerimine on hetkel keelatud. Palun võtke ühendust ad
 msgid "Welcome back!"
 msgstr "Tere tulemast tagasi!"
 
-#: lib/phoenix_kit_web/users/session.ex:111
+#: lib/phoenix_kit_web/users/session.ex:131
 #, elixir-autogen, elixir-format
 msgid "Your account is currently inactive. Please contact the team if you believe this is an error."
 msgstr "Teie konto on hetkel mitteaktiivne. Kui arvate, et tegemist on veaga, võtke ühendust meeskonnaga."
@@ -12761,7 +12763,7 @@ msgstr "Selle lehe vaatamiseks on vajalik %{role_name} roll."
 #: lib/phoenix_kit_web/users/auth.ex:3477
 #: lib/phoenix_kit_web/users/auth.ex:3514
 #: lib/phoenix_kit_web/users/auth.ex:3664
-#: lib/phoenix_kit_web/users/session.ex:309
+#: lib/phoenix_kit_web/users/session.ex:329
 #, elixir-autogen, elixir-format
 msgid "You must log in to access this page."
 msgstr "Selle lehe vaatamiseks peate sisse logima."
@@ -13069,27 +13071,27 @@ msgstr "tuletatud secret_key_base'ist"
 msgid "unrecognised key state"
 msgstr "tundmatu võtmeseis"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:330
+#: lib/phoenix_kit/notifications/digest_worker.ex:351
 #, elixir-autogen, elixir-format
 msgid "You have %{count} new %{label} %{period}."
 msgstr "Sul on %{count} uut: %{label} %{period}."
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:341
+#: lib/phoenix_kit/notifications/digest_worker.ex:362
 #, elixir-autogen, elixir-format
 msgid "in the last 12 hours"
 msgstr "viimase 12 tunni jooksul"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:344
+#: lib/phoenix_kit/notifications/digest_worker.ex:365
 #, elixir-autogen, elixir-format
 msgid "in the last day"
 msgstr "viimase päeva jooksul"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:338
+#: lib/phoenix_kit/notifications/digest_worker.ex:359
 #, elixir-autogen, elixir-format
 msgid "in the last hour"
 msgstr "viimase tunni jooksul"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:347
+#: lib/phoenix_kit/notifications/digest_worker.ex:368
 #, elixir-autogen, elixir-format
 msgid "in the last week"
 msgstr "viimase nädala jooksul"
@@ -13945,13 +13947,13 @@ msgstr "Sul puudub ligipääs integratsioonidele."
 msgid "Your own API keys and bot connections — only you can see or use these."
 msgstr "Sinu enda API-võtmed ja robotiühendused — ainult sina näed ja saad neid kasutada."
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:549
-#: lib/phoenix_kit_web/live/settings/organization.ex:582
+#: lib/phoenix_kit_web/live/settings/organization.ex:531
+#: lib/phoenix_kit_web/live/settings/organization.ex:564
 #, elixir-autogen, elixir-format
 msgid "%{label} %{msg}"
 msgstr "%{label} %{msg}"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:564
+#: lib/phoenix_kit_web/live/settings/organization.ex:546
 #, elixir-autogen, elixir-format
 msgid "%{label} is not valid for %{country}"
 msgstr "%{label} ei kehti riigi %{country} jaoks"
@@ -13967,23 +13969,23 @@ msgstr "Lisa konto"
 msgid "Add Bank Account"
 msgstr "Lisa pangakonto"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:74
+#: lib/phoenix_kit_web/live/settings/organization.ex:75
 #: lib/phoenix_kit_web/live/settings/organization.html.heex:322
 #, elixir-autogen, elixir-format
 msgid "Bank Accounts"
 msgstr "Pangakontod"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:431
+#: lib/phoenix_kit_web/live/settings/organization.ex:413
 #, elixir-autogen, elixir-format
 msgid "Bank account removed"
 msgstr "Pangakonto eemaldatud"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:414
+#: lib/phoenix_kit_web/live/settings/organization.ex:396
 #, elixir-autogen, elixir-format
 msgid "Bank account saved"
 msgstr "Pangakonto salvestatud"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:389
+#: lib/phoenix_kit_web/live/settings/organization.ex:371
 #, elixir-autogen, elixir-format
 msgid "Bank name is required"
 msgstr "Panga nimi on kohustuslik"
@@ -14048,7 +14050,7 @@ msgstr "llms.txt"
 msgid "robots.txt"
 msgstr "robots.txt"
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:73
+#: lib/phoenix_kit_web/live/settings/organization.ex:74
 #: lib/phoenix_kit_web/live/settings/organization.html.heex:208
 #, elixir-autogen, elixir-format
 msgid "Main Countries"
@@ -14064,7 +14066,7 @@ msgstr "Ettevõtte registrikood"
 msgid "Optional — VAT/tax-ID registration is threshold-based or opt-in in most countries. Leave blank if you don't have one."
 msgstr "Valikuline — enamikus riikides sõltub käibemaksu-/maksukohustuslase numbri registreerimine käibepiirist või on vabatahtlik. Jäta tühjaks, kui sul seda pole."
 
-#: lib/phoenix_kit_web/live/settings/organization.ex:533
+#: lib/phoenix_kit_web/live/settings/organization.ex:515
 #, elixir-autogen, elixir-format
 msgid "Registration number is required"
 msgstr "Registrikood on kohustuslik"
@@ -14308,27 +14310,27 @@ msgstr "Saadetud"
 msgid "We sent a confirmation link to %{email}."
 msgstr "Saatsime kinnituslingi aadressile %{email}."
 
-#: lib/phoenix_kit/users/auth.ex:4664
+#: lib/phoenix_kit/users/auth.ex:4686
 #, elixir-autogen, elixir-format
 msgid "Admin notes"
 msgstr "Administraatori märkmed"
 
-#: lib/phoenix_kit/users/auth.ex:4661
+#: lib/phoenix_kit/users/auth.ex:4683
 #, elixir-autogen, elixir-format
 msgid "Billing profiles"
 msgstr "Arveldusprofiilid"
 
-#: lib/phoenix_kit/users/auth.ex:4682
+#: lib/phoenix_kit/users/auth.ex:4704
 #, elixir-autogen, elixir-format
 msgid "Email logs"
 msgstr "E-posti logid"
 
-#: lib/phoenix_kit/users/auth.ex:4660
+#: lib/phoenix_kit/users/auth.ex:4682
 #, elixir-autogen, elixir-format
 msgid "OAuth connections"
 msgstr "OAuth-ühendused"
 
-#: lib/phoenix_kit/users/auth.ex:4667
+#: lib/phoenix_kit/users/auth.ex:4689
 #, elixir-autogen, elixir-format
 msgid "Orders"
 msgstr "Tellimused"
@@ -14344,22 +14346,22 @@ msgstr "Kustuta jäädavalt"
 msgid "Permanently Delete User"
 msgstr "Kustuta kasutaja jäädavalt"
 
-#: lib/phoenix_kit/users/auth.ex:4659
+#: lib/phoenix_kit/users/auth.ex:4681
 #, elixir-autogen, elixir-format
 msgid "Role assignments"
 msgstr "Rollide määramised"
 
-#: lib/phoenix_kit/users/auth.ex:4658
+#: lib/phoenix_kit/users/auth.ex:4680
 #, elixir-autogen, elixir-format
 msgid "Session and other tokens"
 msgstr "Seansi- ja muud tokenid"
 
-#: lib/phoenix_kit/users/auth.ex:4663
+#: lib/phoenix_kit/users/auth.ex:4685
 #, elixir-autogen, elixir-format
 msgid "Shopping carts"
 msgstr "Ostukorvid"
 
-#: lib/phoenix_kit/users/auth.ex:4680
+#: lib/phoenix_kit/users/auth.ex:4702
 #, elixir-autogen, elixir-format
 msgid "Support tickets"
 msgstr "Tugipäringud"
@@ -14405,8 +14407,8 @@ msgstr "Alati kehtivad rollid"
 msgid "Could not save that."
 msgstr "Salvestamine ebaõnnestus."
 
-#: lib/phoenix_kit_web/users/session.ex:326
-#: lib/phoenix_kit_web/users/session.ex:334
+#: lib/phoenix_kit_web/users/session.ex:346
+#: lib/phoenix_kit_web/users/session.ex:354
 #, elixir-autogen, elixir-format
 msgid "Could not switch to that role."
 msgstr "Sellele rollile vahetamine ebaõnnestus."
@@ -14476,7 +14478,7 @@ msgstr "Kuhu minna pärast sisselogimist."
 msgid "Where users switch between their roles"
 msgstr "Kus kasutajad oma rollide vahel vahetavad"
 
-#: lib/phoenix_kit_web/users/session.ex:318
+#: lib/phoenix_kit_web/users/session.ex:338
 #, elixir-autogen, elixir-format
 msgid "You are now acting as %{role}."
 msgstr "Tegutsete nüüd rollis %{role}."
@@ -16176,7 +16178,7 @@ msgstr "Serveerimise järjekord"
 msgid "Showing the first %{count} of %{total}."
 msgstr "Näidatakse esimest %{count} kirjet %{total}-st."
 
-#: lib/modules/storage/storage.ex:5496
+#: lib/modules/storage/storage.ex:5530
 #: lib/modules/storage/web/libraries_component.ex:413
 #: lib/modules/storage/web/libraries_component.ex:548
 #: lib/modules/storage/web/library_page.html.heex:207
@@ -22121,14 +22123,14 @@ msgstr "Uue kasutaja vaikeväärtuste muutmiseks on vaja turvaseadete õigust."
 msgid "You can only give roles whose permissions you hold"
 msgstr "Saad anda ainult rolle, mille õigused sul endal on"
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:878
-#: lib/phoenix_kit_web/live/users/users.ex:808
+#: lib/phoenix_kit_web/live/users/user_details.ex:922
+#: lib/phoenix_kit_web/live/users/users.ex:845
 #: lib/phoenix_kit_web/users/user_form.ex:1085
 #, elixir-autogen, elixir-format
 msgid "Not changed — you can only give or take away roles whose permissions you hold: %{roles}"
 msgstr "Ei muudetud — saad anda või ära võtta ainult rolle, mille õigused sul endal on: %{roles}"
 
-#: lib/phoenix_kit_web/live/users/roles.ex:423
+#: lib/phoenix_kit_web/live/users/roles.ex:406
 #, elixir-autogen, elixir-format
 msgid "You can only delete a role whose permissions you hold yourself"
 msgstr "Saad kustutada ainult rolli, mille õigused sul endal on"
@@ -22153,28 +22155,28 @@ msgstr "Tagasi minu kontole"
 msgid "My account"
 msgstr "Minu konto"
 
-#: lib/phoenix_kit_web/users/session.ex:195
+#: lib/phoenix_kit_web/users/session.ex:215
 #, elixir-autogen, elixir-format
 msgid "You are now acting as %{organization}."
 msgstr "Tegutsed nüüd organisatsiooni %{organization} nimel."
 
-#: lib/phoenix_kit_web/users/session.ex:211
+#: lib/phoenix_kit_web/users/session.ex:231
 #, elixir-autogen, elixir-format
 msgid "Too many organization switches. Please try again later."
 msgstr "Liiga palju organisatsiooni vahetusi. Palun proovi hiljem uuesti."
 
-#: lib/phoenix_kit_web/users/session.ex:235
+#: lib/phoenix_kit_web/users/session.ex:255
 #, elixir-autogen, elixir-format
 msgid "You are back in your own account."
 msgstr "Oled tagasi oma kontol."
 
 #: lib/phoenix_kit_web/users/oauth.ex:74
-#: lib/phoenix_kit_web/users/session.ex:506
+#: lib/phoenix_kit_web/users/session.ex:526
 #, elixir-autogen, elixir-format
 msgid "Return to your own account before adding another account."
 msgstr "Enne teise konto lisamist naase oma kontole."
 
-#: lib/phoenix_kit_web/users/session.ex:614
+#: lib/phoenix_kit_web/users/session.ex:634
 #, elixir-autogen, elixir-format
 msgid "Return to your own account before signing in as another user."
 msgstr "Enne teise kasutajana sisselogimist naase oma kontole."
@@ -22184,7 +22186,7 @@ msgstr "Enne teise kasutajana sisselogimist naase oma kontole."
 msgid "%{organization}, from this browser"
 msgstr "%{organization}, sellest brauserist"
 
-#: lib/phoenix_kit/activity/activity.ex:1137
+#: lib/phoenix_kit/activity/activity.ex:1143
 #: lib/phoenix_kit/users/auth/scope.ex:168
 #, elixir-autogen, elixir-format
 msgid "%{organization} · via %{person}"
@@ -22320,8 +22322,8 @@ msgstr "Organisatsioonil pole oma sisselogimist. Vali aktiivne inimene, kes hald
 msgid "This change is not available. Refresh the page and check your access."
 msgstr "See muudatus pole saadaval. Värskenda lehte ja kontrolli oma ligipääsu."
 
-#: lib/phoenix_kit_web/live/users/user_details.ex:457
-#: lib/phoenix_kit_web/live/users/user_details.ex:782
+#: lib/phoenix_kit_web/live/users/user_details.ex:471
+#: lib/phoenix_kit_web/live/users/user_details.ex:826
 #, elixir-autogen
 msgid "This person is the last active manager. Add another manager or explicitly allow the organization to have no managers."
 msgstr "See inimene on viimane aktiivne haldur. Lisa teine haldur või luba organisatsioonil teadlikult haldurita jääda."
@@ -24907,7 +24909,7 @@ msgstr "Sa ei saa oma juurdepääsu muuta. Palu seda teha teisel halduril."
 msgid "none yet"
 msgstr "veel pole"
 
-#: lib/phoenix_kit_web/live/users/users.ex:1031
+#: lib/phoenix_kit_web/live/users/users.ex:1068
 #, elixir-autogen, elixir-format
 msgid "%{field}: %{value}"
 msgstr "%{field}: %{value}"
@@ -25536,7 +25538,7 @@ msgstr "Lisatud"
 msgid "Inserted:"
 msgstr "Lisatud:"
 
-#: lib/modules/sitemap/web/settings.ex:837
+#: lib/modules/sitemap/web/settings.ex:850
 #, elixir-autogen, elixir-format
 msgid "Invalid JSON: %{message}"
 msgstr "Kehtetu JSON: %{message}"
@@ -25617,6 +25619,7 @@ msgid "Mobile navigation"
 msgstr "Mobiili navigeerimine"
 
 #: lib/phoenix_kit_web/live/modules.ex:444
+#: lib/phoenix_kit_web/live/modules.ex:501
 #, elixir-autogen, elixir-format
 msgid "Module not found"
 msgstr "Moodulit ei leitud"
@@ -25626,8 +25629,8 @@ msgstr "Moodulit ei leitud"
 msgid "More"
 msgstr "Veel"
 
-#: lib/modules/sitemap/web/settings.ex:830
-#: lib/modules/sitemap/web/settings.ex:834
+#: lib/modules/sitemap/web/settings.ex:843
+#: lib/modules/sitemap/web/settings.ex:847
 #, elixir-autogen, elixir-format
 msgid "Must be a JSON array of objects"
 msgstr "Peab olema objektide JSON-massiiv"
@@ -25757,7 +25760,7 @@ msgstr "Isiklik ajavöönd"
 msgid "Please configure Base URL before generating"
 msgstr "Seadista enne genereerimist baas-URL"
 
-#: lib/phoenix_kit_web/live/modules.ex:566
+#: lib/phoenix_kit_web/live/modules.ex:572
 #, elixir-autogen, elixir-format
 msgid "Please enable Emails module first"
 msgstr "Luba esmalt e-kirjade moodul"
@@ -25840,7 +25843,7 @@ msgstr "Registreerimisleht välistatud"
 msgid "Registration page included"
 msgstr "Registreerimisleht kaasatud"
 
-#: lib/phoenix_kit_web/components/account_menu.ex:524
+#: lib/phoenix_kit_web/components/account_menu.ex:533
 #, elixir-autogen, elixir-format
 msgid "Remove %{account}"
 msgstr "Eemalda %{account}"
@@ -25941,7 +25944,7 @@ msgstr "Server:"
 msgid "Set a new password for this user (Admin privilege required)"
 msgstr "Määra sellele kasutajale uus parool (nõutav on administraatori õigus)"
 
-#: lib/modules/sitemap/web/settings.ex:918
+#: lib/modules/sitemap/web/settings.ex:931
 #, elixir-autogen, elixir-format
 msgid "Setting updated"
 msgstr "Seade uuendatud"
@@ -25961,7 +25964,7 @@ msgstr "Seaded uuendati edukalt"
 msgid "Show all workers"
 msgstr "Näita kõiki workereid"
 
-#: lib/phoenix_kit_web/components/layouts/root.html.heex:136
+#: lib/phoenix_kit_web/components/layouts/root.html.heex:134
 #, elixir-autogen, elixir-format
 msgid "Sign Up"
 msgstr "Registreeru"
@@ -26533,7 +26536,7 @@ msgid "Member"
 msgstr "Liige"
 
 #: lib/phoenix_kit_web/live/components/person_organizations.ex:179
-#: lib/phoenix_kit_web/live/users/user_details.ex:606
+#: lib/phoenix_kit_web/live/users/user_details.ex:634
 #: lib/phoenix_kit_web/users/user_form.ex:584
 #, elixir-autogen, elixir-format
 msgid "Only an Owner or Admin can change a person's organizations."
@@ -26587,7 +26590,7 @@ msgstr "oma sisselogimine · asendab praeguse"
 #: lib/phoenix_kit_web/components/core/ses_region_check.ex:193
 #: lib/phoenix_kit_web/live/components/organization_links.ex:393
 #: lib/phoenix_kit_web/live/components/organization_people.ex:307
-#: lib/phoenix_kit_web/live/users/users.ex:894
+#: lib/phoenix_kit_web/live/users/users.ex:931
 #: lib/phoenix_kit_web/live/users/users.html.heex:665
 #, elixir-autogen, elixir-format
 msgid "+%{count} more"
@@ -26700,32 +26703,32 @@ msgstr "Organisatsioonide muudatused salvestatakse kohe."
 msgid "Confirmed"
 msgstr "Kinnitatud"
 
-#: lib/phoenix_kit_web/users/session.ex:226
+#: lib/phoenix_kit_web/users/session.ex:246
 #, elixir-autogen, elixir-format
 msgid "Confirm this account's email address to act for an organization."
 msgstr "Kinnitage selle konto e-posti aadress, et organisatsiooni nimel tegutseda."
 
-#: lib/phoenix_kit_web/users/session.ex:223
+#: lib/phoenix_kit_web/users/session.ex:243
 #, elixir-autogen, elixir-format
 msgid "Organization accounts are turned off on this site."
 msgstr "Organisatsioonikontod on sellel saidil välja lülitatud."
 
-#: lib/phoenix_kit_web/users/session.ex:217
+#: lib/phoenix_kit_web/users/session.ex:237
 #, elixir-autogen, elixir-format
 msgid "That organization is deactivated, so nobody can act for it."
 msgstr "See organisatsioon on deaktiveeritud, seega ei saa keegi selle nimel tegutseda."
 
-#: lib/phoenix_kit_web/users/session.ex:220
+#: lib/phoenix_kit_web/users/session.ex:240
 #, elixir-autogen, elixir-format
 msgid "That organization signs in with its own account, so nobody acts for it."
 msgstr "See organisatsioon logib sisse oma kontoga, seega ei tegutse keegi selle nimel."
 
-#: lib/phoenix_kit_web/users/session.ex:214
+#: lib/phoenix_kit_web/users/session.ex:234
 #, elixir-autogen, elixir-format
 msgid "This account is not linked to that organization, so it cannot act for it."
 msgstr "See konto ei ole selle organisatsiooniga seotud, seega ei saa see selle nimel tegutseda."
 
-#: lib/phoenix_kit_web/users/session.ex:229
+#: lib/phoenix_kit_web/users/session.ex:249
 #, elixir-autogen, elixir-format
 msgid "This session has ended. Sign in again to act for an organization."
 msgstr "See seanss on lõppenud. Organisatsiooni nimel tegutsemiseks logige uuesti sisse."
@@ -26735,7 +26738,7 @@ msgstr "See seanss on lõppenud. Organisatsiooni nimel tegutsemiseks logige uues
 msgid "Administrator with elevated privileges"
 msgstr "Laiendatud õigustega administraator"
 
-#: lib/modules/storage/storage.ex:5504
+#: lib/modules/storage/storage.ex:5538
 #, elixir-autogen, elixir-format
 msgid "Create libraries"
 msgstr "Teekide loomine"
@@ -26750,7 +26753,7 @@ msgstr "AB"
 msgid "Full Access (Superadmin)"
 msgstr "Täielik juurdepääs (superadmin)"
 
-#: lib/modules/storage/storage.ex:5515
+#: lib/modules/storage/storage.ex:5549
 #, elixir-autogen, elixir-format
 msgid "Make libraries public"
 msgstr "Teekide avalikuks tegemine"
@@ -26790,7 +26793,7 @@ msgstr "Süsteemi integratsioonid"
 msgid "System owner with full access"
 msgstr "Süsteemi omanik täieliku juurdepääsuga"
 
-#: lib/modules/storage/storage.ex:5509
+#: lib/modules/storage/storage.ex:5543
 #, elixir-autogen, elixir-format
 msgid "Use their own storage"
 msgstr "Oma salvestuse kasutamine"
@@ -27254,8 +27257,8 @@ msgstr "Cloudflare Turnstile"
 msgid "If Cloudflare cannot be reached, the forms keep working on the request limits alone."
 msgstr "Kui Cloudflare'iga ei saa ühendust, töötavad vormid edasi ainult päringute piirangutega."
 
-#: lib/phoenix_kit_web/users/session.ex:97
-#: lib/phoenix_kit_web/users/session.ex:477
+#: lib/phoenix_kit_web/users/session.ex:117
+#: lib/phoenix_kit_web/users/session.ex:497
 #, elixir-autogen, elixir-format
 msgid "Please complete the verification and try signing in again."
 msgstr "Lõpetage kinnitus ja proovige uuesti sisse logida."
@@ -29028,14 +29031,14 @@ msgstr "Osa sellest on päritud, mitte selle liigi oma. Jäta see nii, et pärim
 msgid "(open it to read the rest)"
 msgstr "(ava, et lugeda edasi)"
 
-#: lib/phoenix_kit/notifications/push.ex:538
+#: lib/phoenix_kit/notifications/push.ex:557
 #, elixir-autogen, elixir-format
 msgid "%{count} notification pending"
 msgid_plural "%{count} notifications pending"
 msgstr[0] "%{count} ootel teavitus"
 msgstr[1] "%{count} ootel teavitust"
 
-#: lib/phoenix_kit/notifications/push.ex:525
+#: lib/phoenix_kit/notifications/push.ex:544
 #, elixir-autogen, elixir-format
 msgid "%{count} notification pending — latest: %{line}"
 msgid_plural "%{count} notifications pending — latest: %{line}"
@@ -29102,8 +29105,8 @@ msgstr "See on kasutajale %{target}."
 msgid "It may be for another account, or it is too old. Sign in with the account it is for to see it."
 msgstr "See võib olla teisele kontole või liiga vana. Selle nägemiseks logi sisse kontoga, kellele see on."
 
-#: lib/phoenix_kit/notifications/push.ex:523
-#: lib/phoenix_kit/notifications/push.ex:536
+#: lib/phoenix_kit/notifications/push.ex:542
+#: lib/phoenix_kit/notifications/push.ex:555
 #, elixir-autogen, elixir-format
 msgid "New notification"
 msgstr "Uus teavitus"
@@ -29589,7 +29592,7 @@ msgstr "Päringuid minutis, kõik võtmed kokku (valikuline)"
 msgid "No total limit"
 msgstr "Kogupiirangut pole"
 
-#: lib/phoenix_kit_web/components/account_menu.ex:146
+#: lib/phoenix_kit_web/components/account_menu.ex:155
 #: lib/phoenix_kit_web/components/core/theme_controller.ex:129
 #: lib/phoenix_kit_web/components/core/theme_controller.ex:137
 #: lib/phoenix_kit_web/components/core/theme_controller.ex:271
@@ -31508,20 +31511,20 @@ msgstr "Selleks on vaja ühendust."
 msgid "This picture was not downloaded for offline use."
 msgstr "Seda pilti ei laaditud võrguühenduseta kasutamiseks alla."
 
-#: lib/phoenix_kit_web/components/account_menu.ex:78
+#: lib/phoenix_kit_web/components/account_menu.ex:87
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1157
 #, elixir-autogen, elixir-format
 msgid "Go offline"
 msgstr "Mine võrguühenduseta"
 
-#: lib/phoenix_kit_web/components/account_menu.ex:70
-#: lib/phoenix_kit_web/components/account_menu.ex:71
-#: lib/phoenix_kit_web/components/account_menu.ex:87
+#: lib/phoenix_kit_web/components/account_menu.ex:79
+#: lib/phoenix_kit_web/components/account_menu.ex:80
+#: lib/phoenix_kit_web/components/account_menu.ex:96
 #, elixir-autogen, elixir-format
 msgid "Not available on this page yet"
 msgstr "Sellel lehel veel pole saadaval"
 
-#: lib/phoenix_kit_web/components/account_menu.ex:72
+#: lib/phoenix_kit_web/components/account_menu.ex:81
 #, elixir-autogen, elixir-format
 msgid "Keep this page for use with no connection"
 msgstr "Hoia see leht ühenduseta kasutamiseks alles"
@@ -31531,7 +31534,7 @@ msgstr "Hoia see leht ühenduseta kasutamiseks alles"
 msgid "%{count} to send"
 msgstr "%{count} saatmata"
 
-#: lib/phoenix_kit_web/components/account_menu.ex:73
+#: lib/phoenix_kit_web/components/account_menu.ex:82
 #, elixir-autogen, elixir-format
 msgid "Ready offline. Downloaded %{when}."
 msgstr "Valmis ühenduseta kasutamiseks. Alla laaditud %{when}."
@@ -31814,3 +31817,40 @@ msgstr "Organisatsioonil on nüüd oma sisselogimisandmed, kuid kinnituskirja ei
 #, elixir-autogen, elixir-format
 msgid "The confirmation email could not be sent. Please try again later."
 msgstr "Kinnituskirja ei õnnestunud saata. Palun proovi hiljem uuesti."
+
+#: lib/phoenix_kit_web/users/qr_login_confirm.ex:125
+#, elixir-autogen, elixir-format
+msgid "A sign-in cannot be approved while you are signed in as another user."
+msgstr "Sisselogimist ei saa kinnitada, kui olete sisse logitud teise kasutajana."
+
+#: lib/phoenix_kit_web/live/settings/organization.ex:801
+#, elixir-autogen, elixir-format
+msgid "Failed to save tax settings"
+msgstr "Maksuseadete salvestamine ebaõnnestus"
+
+#: lib/phoenix_kit_web/live/users/user_details.ex:774
+#: lib/phoenix_kit_web/live/users/users.ex:483
+#, elixir-autogen, elixir-format
+msgid "Someone else already changed this user. Nothing was changed."
+msgstr "Keegi teine on seda kasutajat juba muutnud. Midagi ei muudetud."
+
+#: lib/phoenix_kit_web/live/settings/organization.ex:315
+#, elixir-autogen, elixir-format
+msgid "Tax rate must be a number between 0 and 100"
+msgstr "Maksumäär peab olema arv vahemikus 0–100"
+
+#: lib/phoenix_kit_web/components/annotation_composer.ex:339
+#, elixir-autogen, elixir-format
+msgid "The note is too long (up to %{max} characters)"
+msgstr "Märkus on liiga pikk (kuni %{max} tähemärki)"
+
+#: lib/phoenix_kit_web/live/users/roles.ex:675
+#, elixir-autogen, elixir-format
+msgid "The role's permissions could not be read. Nothing was changed; try again."
+msgstr "Rolli õigusi ei õnnestunud lugeda. Midagi ei muudetud; proovige uuesti."
+
+#: lib/phoenix_kit_web/live/users/user_details.ex:567
+#: lib/phoenix_kit_web/live/users/user_details.ex:597
+#, elixir-autogen, elixir-format
+msgid "This note no longer exists"
+msgstr "Seda märkust pole enam olemas"
