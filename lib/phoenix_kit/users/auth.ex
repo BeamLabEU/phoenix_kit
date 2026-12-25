@@ -4567,15 +4567,37 @@ defmodule PhoenixKit.Users.Auth do
       iex> update_admin_note(note, %{content: ""})
       {:error, %Ecto.Changeset{}}
 
+  A note that no longer exists is `{:error, :not_found}`.
+
   """
-  def update_admin_note(%AdminNote{} = note, attrs) do
+  def update_admin_note(%AdminNote{} = note, attrs, admin \\ nil) do
     note
     |> AdminNote.update_changeset(attrs)
-    |> Repo.update()
+    # The struct comes from a page that may be out of date: a note deleted
+    # elsewhere is `{:error, :not_found}`, not an `Ecto.StaleEntryError`.
+    |> Repo.update(stale_error_field: :uuid)
     |> case do
-      {:ok, note} -> {:ok, Repo.preload(note, :author)}
-      error -> error
+      {:ok, updated} ->
+        PhoenixKit.Activity.log(%{
+          action: "user.note_updated",
+          module: "users",
+          mode: "manual",
+          actor_uuid: admin && admin.uuid,
+          resource_type: "user",
+          resource_uuid: note.user_uuid,
+          target_uuid: note.user_uuid,
+          metadata: %{"actor_role" => "admin"}
+        })
+
+        {:ok, Repo.preload(updated, :author)}
+
+      {:error, changeset} ->
+        if stale_admin_note?(changeset), do: {:error, :not_found}, else: {:error, changeset}
     end
+  end
+
+  defp stale_admin_note?(%Ecto.Changeset{errors: errors}) do
+    match?({_message, [stale: true]}, errors[:uuid])
   end
 
   @doc """
@@ -4588,7 +4610,7 @@ defmodule PhoenixKit.Users.Auth do
 
   """
   def delete_admin_note(%AdminNote{} = note, admin \\ nil) do
-    case Repo.delete(note) do
+    case Repo.delete(note, stale_error_field: :uuid) do
       {:ok, deleted} ->
         PhoenixKit.Activity.log(%{
           action: "user.note_deleted",
@@ -4603,8 +4625,8 @@ defmodule PhoenixKit.Users.Auth do
 
         {:ok, deleted}
 
-      error ->
-        error
+      {:error, changeset} ->
+        if stale_admin_note?(changeset), do: {:error, :not_found}, else: {:error, changeset}
     end
   end
 

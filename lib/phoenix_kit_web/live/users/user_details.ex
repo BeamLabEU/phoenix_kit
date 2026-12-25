@@ -547,7 +547,7 @@ defmodule PhoenixKitWeb.Live.Users.UserDetails do
     note = Enum.find(socket.assigns.admin_notes, &(to_string(&1.uuid) == note_uuid))
 
     if note do
-      case Auth.update_admin_note(note, note_params) do
+      case Auth.update_admin_note(note, note_params, socket.assigns[:phoenix_kit_current_user]) do
         {:ok, _note} ->
           admin_notes = Auth.list_admin_notes(socket.assigns.user)
 
@@ -557,6 +557,14 @@ defmodule PhoenixKitWeb.Live.Users.UserDetails do
            |> assign(:editing_note_uuid, nil)
            |> assign(:note_form, to_form(Auth.change_admin_note(%AdminNote{})))
            |> put_flash(:info, gettext("Note updated successfully"))}
+
+        {:error, :not_found} ->
+          {:noreply,
+           socket
+           |> assign(:admin_notes, Auth.list_admin_notes(socket.assigns.user))
+           |> assign(:editing_note_uuid, nil)
+           |> assign(:note_form, to_form(Auth.change_admin_note(%AdminNote{})))
+           |> put_flash(:error, gettext("This note no longer exists"))}
 
         {:error, changeset} ->
           {:noreply, assign(socket, :note_form, to_form(changeset))}
@@ -581,6 +589,12 @@ defmodule PhoenixKitWeb.Live.Users.UserDetails do
            socket
            |> assign(:admin_notes, admin_notes)
            |> put_flash(:info, gettext("Note deleted successfully"))}
+
+        {:error, :not_found} ->
+          {:noreply,
+           socket
+           |> assign(:admin_notes, Auth.list_admin_notes(socket.assigns.user))
+           |> put_flash(:error, gettext("This note no longer exists"))}
 
         {:error, _} ->
           {:noreply, put_flash(socket, :error, gettext("Failed to delete note"))}
