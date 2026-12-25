@@ -246,7 +246,31 @@ defmodule PhoenixKitWeb.Live.Settings.Crawlers do
 
   # Where Plug.Static serves it from in a stock Phoenix app. Read-only: this
   # page reports what is there, it never writes the host's robots.txt.
-  defp robots_txt_path, do: Path.join(["priv", "static", "robots.txt"])
+  #
+  # The host application's own `priv` first: in a release the working
+  # directory is not the project root, so the relative path finds nothing
+  # there and the page would report an existing file as missing.
+  defp robots_txt_path, do: robots_txt_path(PhoenixKit.Config.get_parent_app())
+
+  @doc false
+  def robots_txt_path(app) do
+    relative = Path.join(["priv", "static", "robots.txt"])
+
+    with true <- is_atom(app) and not is_nil(app),
+         dir when is_binary(dir) <- app_dir(app),
+         path = Path.join(dir, relative),
+         true <- File.exists?(path) do
+      path
+    else
+      _ -> relative
+    end
+  end
+
+  defp app_dir(app) do
+    Application.app_dir(app)
+  rescue
+    ArgumentError -> nil
+  end
 
   defp robots_txt_references_sitemap? do
     case File.read(robots_txt_path()) do
