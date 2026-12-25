@@ -19,7 +19,9 @@ defmodule PhoenixKit.Modules.Sitemap.LocalStore do
 
   When nothing is published yet, requests answer 503 and call `notify_missing/0`;
   this process then queues one build (at most once a minute per server; the job is
-  unique across the cluster).
+  unique across the cluster). While that build keeps failing, the next one is queued
+  later each time (after 1, 2, 4, ... minutes, at most hourly), so requests cannot keep
+  a failing build running in a loop.
 
   The directory is `config :phoenix_kit, sitemap: [local_dir: "/path"]`, by default
   a directory under `System.tmp_dir!/0` named after the node and repo. It needs no
@@ -40,7 +42,14 @@ defmodule PhoenixKit.Modules.Sitemap.LocalStore do
   @poll_min_ms 30_000
   @poll_jitter_ms 30_000
   @retry_ms 5_000
+  # A sync that keeps failing (a full disk, tables not migrated yet) is retried
+  # less and less often, up to this.
+  @max_retry_ms 300_000
   @missing_interval_ms 60_000
+  # With nothing published, a build that keeps failing is queued again less and
+  # less often: a minute after the first, then 2, 4, ... up to an hour.
+  @queue_backoff_ms 60_000
+  @max_queue_backoff_ms 3_600_000
   # The index's Cache-Control (an hour), and a little more.
   @previous_window_ms 3_900_000
 
@@ -505,18 +514,50 @@ defmodule PhoenixKit.Modules.Sitemap.LocalStore do
 
     state = %{
       server: server,
-      dir: Keyword.get_lazy(opts, :dir, fn -> local_dir(server) end),
+      dir_source: Keyword.get(opts, :dir),
+      dir: nil,
       poll?: Keyword.get(opts, :poll, true),
       synced?: false,
       empty?: false,
       queued?: false,
+      queue_attempts: 0,
+      next_queue_at: nil,
+      errors: 0,
       last_missing: nil,
       timer: nil
     }
 
     subscribe()
-    remove_stale_instances(server, state.dir)
+    state = resolve_dir(state)
+    if state.dir, do: remove_stale_instances(server, state.dir)
     {:ok, state, {:continue, :sync}}
+  end
+
+  # The directory, worked out here and not allowed to fail the start: this
+  # process is a child of PhoenixKit's supervisor whether or not the module is
+  # on, and `System.tmp_dir!/0` raises on a machine with no writable temporary
+  # directory. Without one the sitemap answers 503 and each sync tries again.
+  # `:dir` may be a function (tests).
+  defp resolve_dir(%{dir: dir} = state) when is_binary(dir), do: state
+
+  defp resolve_dir(state) do
+    dir =
+      case state.dir_source do
+        dir when is_binary(dir) -> dir
+        fun when is_function(fun, 0) -> fun.()
+        _ -> local_dir(state.server)
+      end
+
+    %{state | dir: dir}
+  rescue
+    _ -> state
+  end
+
+  defp sync_state(state) do
+    case resolve_dir(state) do
+      %{dir: nil} = state -> {state, {:error, :no_local_directory}}
+      state -> {state, do_sync(state.server, state.dir)}
+    end
   end
 
   @impl true
@@ -529,15 +570,17 @@ defmodule PhoenixKit.Modules.Sitemap.LocalStore do
     {:noreply, run_sync(state)}
   end
 
+  # The switch was just written, perhaps on another server: this one's settings
+  # cache is only invalidated where the write happened, so it is not asked.
   def handle_info(:sitemap_settings_changed, state) do
-    {:noreply, run_sync(state)}
+    {:noreply, run_sync(state, :direct)}
   end
 
   def handle_info(_message, state), do: {:noreply, state}
 
   @impl true
   def handle_call(:sync, _from, state) do
-    result = do_sync(state.server, state.dir)
+    {state, result} = sync_state(state)
     {:reply, result, after_sync(state, result)}
   end
 
@@ -557,11 +600,12 @@ defmodule PhoenixKit.Modules.Sitemap.LocalStore do
     end
   end
 
-  defp run_sync(state) do
-    case read_enabled() do
+  defp run_sync(state, read \\ :cached) do
+    case read_enabled(read) do
       {:ok, true} ->
         put_enabled(state.server, true)
-        after_sync(state, do_sync(state.server, state.dir))
+        {state, result} = sync_state(state)
+        after_sync(state, result)
 
       {:ok, false} ->
         put_enabled(state.server, false)
@@ -574,14 +618,46 @@ defmodule PhoenixKit.Modules.Sitemap.LocalStore do
   end
 
   defp after_sync(state, {:ok, outcome}) do
-    state = %{state | synced?: true, empty?: outcome == :empty}
-    state = if outcome == :empty, do: queue_build(state), else: %{state | queued?: false}
+    state = %{state | synced?: true, empty?: outcome == :empty, errors: 0}
+
+    state =
+      if outcome == :empty,
+        do: queue_build(state),
+        else: %{state | queued?: false, queue_attempts: 0, next_queue_at: nil}
+
     schedule(state, poll_interval())
   end
 
   defp after_sync(state, {:error, reason}) do
-    Logger.warning("Sitemap: could not copy the published sitemap: #{inspect(reason)}")
-    schedule(state, @retry_ms)
+    state = %{state | errors: state.errors + 1}
+    Logger.warning(sync_error_text(reason))
+    schedule(state, retry_delay(state.errors))
+  end
+
+  @doc false
+  # How long to wait after the `errors`-th failed sync in a row: 5 s, doubling
+  # up to 5 minutes. A sync that cannot work yet (a full disk, a server started
+  # before `mix phoenix_kit.update`) downloaded the same file and logged a
+  # warning every 5 s for as long as it lasted.
+  @spec retry_delay(pos_integer()) :: pos_integer()
+  def retry_delay(errors) when is_integer(errors) and errors >= 1 do
+    min(@retry_ms * Integer.pow(2, min(errors - 1, 10)), @max_retry_ms)
+  end
+
+  @doc false
+  @spec sync_error_text(term()) :: String.t()
+  def sync_error_text(%Postgrex.Error{postgres: %{code: :undefined_table}}) do
+    "Sitemap: the sitemap tables are missing (core migration V243): run " <>
+      "`mix phoenix_kit.update`. Until then sitemap requests answer 503."
+  end
+
+  def sync_error_text(:no_local_directory) do
+    "Sitemap: no writable local directory for the sitemap copy (set " <>
+      "config :phoenix_kit, sitemap: [local_dir: \"/path\"]). Sitemap requests answer 503."
+  end
+
+  def sync_error_text(reason) do
+    "Sitemap: could not copy the published sitemap: #{inspect(reason)}"
   end
 
   # Nothing is published (a fresh install, or the first boot after the upgrade):
@@ -590,18 +666,47 @@ defmodule PhoenixKit.Modules.Sitemap.LocalStore do
   defp queue_build(%{queued?: true} = state), do: state
 
   defp queue_build(state) do
-    if Sitemap.get_base_url() != "" do
-      case SchedulerWorker.regenerate_now(boot: true) do
-        {:ok, _job} -> %{state | queued?: true}
-        _ -> state
-      end
-    else
-      state
+    now = System.monotonic_time(:millisecond)
+
+    cond do
+      # The build queued before this one failed, or still runs: see
+      # `queue_backoff/1`.
+      state.next_queue_at && now < state.next_queue_at ->
+        state
+
+      Sitemap.get_base_url() == "" ->
+        state
+
+      true ->
+        case SchedulerWorker.regenerate_now(boot: true) do
+          {:ok, _job} ->
+            attempts = state.queue_attempts + 1
+
+            %{
+              state
+              | queued?: true,
+                queue_attempts: attempts,
+                next_queue_at: now + queue_backoff(attempts)
+            }
+
+          _ ->
+            state
+        end
     end
   rescue
     _ -> state
   catch
     :exit, _ -> state
+  end
+
+  @doc false
+  # How long after queueing the `attempts`-th first build the next one may be
+  # queued. A build that fails every time (a source that raises on a site with
+  # nothing published yet) was queued again by requests about once a minute,
+  # for as long as crawlers asked.
+  @spec queue_backoff(pos_integer()) :: pos_integer()
+  def queue_backoff(attempts) when is_integer(attempts) and attempts >= 1 do
+    min(@queue_backoff_ms * Integer.pow(2, min(attempts - 1, 10)), @max_queue_backoff_ms)
   end
 
   defp schedule(%{poll?: false} = state, _ms), do: state
@@ -620,8 +725,10 @@ defmodule PhoenixKit.Modules.Sitemap.LocalStore do
   # A cached "true" is trusted; anything else is read from the database with
   # a query that raises when it cannot answer (`Settings.get_setting/1` would
   # say "unset" then, which reads as "off").
-  defp read_enabled do
-    case PhoenixKit.Settings.get_setting_cached("sitemap_enabled", nil) do
+  defp read_enabled(read \\ :cached) do
+    cached = if read == :cached, do: PhoenixKit.Settings.get_setting_cached("sitemap_enabled", nil)
+
+    case cached do
       "true" ->
         {:ok, true}
 
