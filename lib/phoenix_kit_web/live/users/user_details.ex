@@ -371,7 +371,11 @@ defmodule PhoenixKitWeb.Live.Users.UserDetails do
           else: gettext("Are you sure you want to activate this user?")
         ),
       button_text: if(is_active_bool, do: gettext("Deactivate"), else: gettext("Activate")),
-      action: "toggle_user_status"
+      action: "toggle_user_status",
+      # What the dialog showed: the confirm handler acts only while it still
+      # holds, so a second admin confirming the same dialog cannot reverse
+      # the first.
+      expected: is_active_bool
     }
 
     {:noreply, assign(socket, :confirmation_modal, confirmation_modal)}
@@ -394,7 +398,8 @@ defmodule PhoenixKitWeb.Live.Users.UserDetails do
           else: gettext("Are you sure you want to confirm this user's email?")
         ),
       button_text: if(is_confirmed_bool, do: gettext("Unconfirm"), else: gettext("Confirm")),
-      action: "toggle_user_confirmation"
+      action: "toggle_user_confirmation",
+      expected: is_confirmed_bool
     }
 
     {:noreply, assign(socket, :confirmation_modal, confirmation_modal)}
@@ -407,11 +412,20 @@ defmodule PhoenixKitWeb.Live.Users.UserDetails do
 
   @impl true
   def handle_event("confirm_action", %{"action" => action} = params, socket) do
+    expected = expected_state(socket.assigns.confirmation_modal, action)
     socket = assign(socket, :confirmation_modal, %{show: false})
+    user = socket.assigns.user
 
     case action do
+      "toggle_user_status" when is_boolean(expected) and user.is_active != expected ->
+        already_changed(socket)
+
       "toggle_user_status" ->
         toggle_user_status_safely(socket, params["allow_managerless"] == "true")
+
+      "toggle_user_confirmation"
+      when is_boolean(expected) and not is_nil(user.confirmed_at) != expected ->
+        already_changed(socket)
 
       "toggle_user_confirmation" ->
         toggle_user_confirmation_safely(socket)
@@ -729,6 +743,22 @@ defmodule PhoenixKitWeb.Live.Users.UserDetails do
     else
       socket
     end
+  end
+
+  # The state the open dialog described, or nil when the event did not come
+  # from that dialog.
+  defp expected_state(%{action: action, expected: expected}, action) when is_boolean(expected),
+    do: expected
+
+  defp expected_state(_modal, _action), do: nil
+
+  defp already_changed(socket) do
+    {:noreply,
+     put_flash(
+       socket,
+       :info,
+       gettext("Someone else already changed this user. Nothing was changed.")
+     )}
   end
 
   defp toggle_user_status_safely(socket, allow_managerless) do
