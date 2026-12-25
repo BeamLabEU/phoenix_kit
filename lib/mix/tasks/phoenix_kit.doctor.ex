@@ -2745,12 +2745,35 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
     end
   end
 
-  defp check_email do
-    email_verdict(
-      Application.get_env(:swoosh, :api_client),
-      PhoenixKit.Mailer.get_from_email(),
-      email_send_path()
-    )
+  @doc false
+  # The sender and the Default Integration are settings rows, and `run/1` turns
+  # `update_mode` on, under which `PhoenixKit.Settings` answers every read with
+  # its default: read that way, the check never saw the Sender Identity saved in
+  # the admin panel (it warned about `noreply@localhost` on a site with a real
+  # sender) nor a Default Integration (it passed a site whose SES sends all
+  # failed). `update_mode` is lifted for these few reads only.
+  def check_email do
+    with_live_settings(fn ->
+      email_verdict(
+        Application.get_env(:swoosh, :api_client),
+        PhoenixKit.Mailer.get_from_email(),
+        email_send_path()
+      )
+    end)
+  end
+
+  defp with_live_settings(fun) do
+    before = Application.fetch_env(:phoenix_kit, :update_mode)
+    Application.put_env(:phoenix_kit, :update_mode, false)
+
+    try do
+      fun.()
+    after
+      case before do
+        {:ok, value} -> Application.put_env(:phoenix_kit, :update_mode, value)
+        :error -> Application.delete_env(:phoenix_kit, :update_mode)
+      end
+    end
   end
 
   # Where the kit's mail goes, in the shape `email_verdict/3` judges:
