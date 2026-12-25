@@ -6223,6 +6223,28 @@ defmodule PhoenixKit.Modules.Storage do
   end
 
   @doc """
+  The row an upload of already-stored bytes should hand back: a trashed
+  duplicate is restored (into no folder, so the caller's own filing gives it
+  one), anything else is returned as it is.
+
+  An upload that returns a file's uuid is a file someone is about to use; a
+  trashed row would be a 404 for visitors and be pruned with the trash. A row
+  that cannot be restored (a managed library's) is returned unchanged.
+  """
+  @spec revive_duplicate(PhoenixKit.Modules.Storage.File.t()) ::
+          PhoenixKit.Modules.Storage.File.t()
+  def revive_duplicate(%PhoenixKit.Modules.Storage.File{status: "trashed"} = file) do
+    case restore_file_into(file, nil) do
+      {:ok, restored} -> restored
+      # Restored by someone else first: it keeps the home they gave it.
+      {:error, :not_trashed} -> get_file(file.uuid) || file
+      {:error, _reason} -> file
+    end
+  end
+
+  def revive_duplicate(%PhoenixKit.Modules.Storage.File{} = file), do: file
+
+  @doc """
   Restores a trashed file into `folder_uuid`, or into no folder (`nil`) —
   for bytes someone trashed and is now uploading again: they are wanted
   where they are being uploaded, not back in the folder they were removed

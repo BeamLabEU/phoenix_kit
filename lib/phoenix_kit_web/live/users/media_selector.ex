@@ -274,6 +274,8 @@ defmodule PhoenixKitWeb.Live.Users.MediaSelector do
          ) do
       {:ok, file, :duplicate} ->
         Logger.info("Duplicate file uploaded: #{file.uuid}")
+        # The same bytes may be in the trash: an upload is meant to be picked.
+        file = Storage.revive_duplicate(file)
         maybe_attach_to_scope_folder(file, socket.assigns.scope_folder)
         {:ok, file.uuid}
 
