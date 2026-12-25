@@ -275,7 +275,10 @@ defmodule PhoenixKitWeb.Live.Settings.EmailSending do
         {:noreply,
          socket
          |> put_flash(:info, gettext("Default send integration updated"))
-         |> assign_default_integration()}
+         |> assign_default_integration()
+         # Whether mail lands in the local dev mailbox follows the default
+         # integration, and so does the Local Dev Mailbox tab.
+         |> assign_dev_mailbox()}
 
       {:error, _changeset} ->
         {:noreply,
