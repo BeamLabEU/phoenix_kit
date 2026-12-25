@@ -189,14 +189,19 @@ defmodule PhoenixKit.Modules.Sitemap.Sources.RouterDiscovery do
   # declared `pipe_through :api`) both slip past them.
   @default_non_page_pipelines [
     :api,
-    :phoenix_kit_api
+    :phoenix_kit_api,
+    :phoenix_kit_api_v1
   ]
 
   # Default on_mount hooks that require authentication (for LiveView routes)
   # Format: {Module, hook_name} - matches against on_mount id tuples
   @default_protected_on_mount_hooks [
     {PhoenixKitWeb.Users.Auth, :phoenix_kit_ensure_authenticated_scope},
-    {PhoenixKitWeb.Users.Auth, :phoenix_kit_redirect_if_authenticated_scope}
+    {PhoenixKitWeb.Users.Auth, :phoenix_kit_redirect_if_authenticated_scope},
+    # The admin area. The path patterns only know "/admin" and "/phoenix_kit",
+    # so under another `url_prefix` or `admin_path` this hook is what keeps
+    # the admin pages out.
+    {PhoenixKitWeb.Users.Auth, :phoenix_kit_ensure_admin}
   ]
 
   # Mapping of route prefixes to module enabled? checks
