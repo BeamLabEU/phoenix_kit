@@ -342,9 +342,14 @@ defmodule PhoenixKit.Modules.Sitemap.IndexNow do
           nil -> nil
         end
 
-      {loc |> String.trim() |> unescape_xml(), lastmod}
+      # Copies: a `loc` cut out of the document would keep the whole document
+      # (up to 50 MB a file) in memory for as long as the job holds its URLs.
+      {loc |> String.trim() |> unescape_xml() |> :binary.copy(), copy(lastmod)}
     end
   end
+
+  defp copy(nil), do: nil
+  defp copy(text), do: :binary.copy(text)
 
   defp unescape_xml(text) do
     text
