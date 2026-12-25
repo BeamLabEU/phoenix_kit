@@ -2661,15 +2661,13 @@ defmodule PhoenixKit.Settings do
         value && value != ""
       end)
 
-    # Auto-enable if it has credentials and isn't already set to something else
-    if has_credentials? && Map.get(settings_map, enable_key, "false") != "false" do
-      settings_map
+    # Auto-enable only when the caller said nothing about the switch. A
+    # submitted "false" is the admin turning the provider off, and the form
+    # still posts the stored client id alongside it.
+    if has_credentials? and not Map.has_key?(settings_map, enable_key) do
+      Map.put(settings_map, enable_key, "true")
     else
-      if has_credentials? do
-        Map.put(settings_map, enable_key, "true")
-      else
-        settings_map
-      end
+      settings_map
     end
   end
 
