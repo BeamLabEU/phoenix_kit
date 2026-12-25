@@ -2824,7 +2824,6 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
 
   defp needs_api_client?({:integration, "smtp"}), do: false
   defp needs_api_client?({:integration, _provider}), do: true
-  defp needs_api_client?({:mailer, nil}), do: false
   defp needs_api_client?({:mailer, adapter}), do: adapter not in @non_http_adapters
   defp needs_api_client?(_unknown), do: true
 

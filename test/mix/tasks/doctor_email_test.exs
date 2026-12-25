@@ -40,6 +40,10 @@ defmodule Mix.Tasks.PhoenixKit.DoctorEmailTest do
       assert {:pass, _} = Doctor.email_verdict(false, "support@acme.com", {:integration, "smtp"})
     end
 
+    test "a mailer with no adapter read is judged as one that may need the client" do
+      assert {:warn, _} = Doctor.email_verdict(false, "support@acme.com", {:mailer, nil})
+    end
+
     test "an Amazon SES integration or static HTTP adapter with the client off is named" do
       assert {:warn, message} =
                Doctor.email_verdict(false, "support@acme.com", {:integration, "aws_ses"})
