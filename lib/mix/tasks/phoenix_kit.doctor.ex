@@ -3312,7 +3312,7 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
       end
 
     {generation_note, generation_finding} =
-      sitemap_generation_finding(published_sitemap(prefix), DateTime.utc_now())
+      sitemap_generation_finding(sitemap_state(prefix), DateTime.utc_now())
 
     serving =
       case serving do
@@ -3334,6 +3334,38 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
         )
 
     merge_findings(serving, findings)
+  end
+
+  @doc false
+  # `:module_off` when the Sitemap module is switched off (its default), else
+  # `published_sitemap/2`. With the module off nothing is built and
+  # /sitemap.xml answers 404, so "nothing published yet, 503 until the first
+  # build" would be false, and a warning on every site that does not use it.
+  def sitemap_state(prefix, repo \\ nil) do
+    repo = repo || get_repo!()
+
+    case sitemap_module_enabled?(prefix, repo) do
+      false -> :module_off
+      _ -> published_sitemap(prefix, repo)
+    end
+  end
+
+  # Plain SQL, like every setting read here (update_mode is on). `nil` when
+  # the row cannot be read: then the generation is judged as before.
+  defp sitemap_module_enabled?(prefix, repo) do
+    p = if prefix == "public", do: "public.", else: "#{prefix}."
+
+    case repo.query!(
+           "SELECT value FROM #{p}phoenix_kit_settings WHERE key = 'sitemap_enabled'",
+           []
+         ) do
+      %{rows: [[value] | _]} -> value == "true"
+      _ -> false
+    end
+  rescue
+    _ -> nil
+  catch
+    :exit, _ -> nil
   end
 
   # The published generation of the default host and the newest failed build
@@ -3389,6 +3421,10 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
     {"",
      "The sitemap's tables do not exist yet (core migration V243): run " <>
        "`mix phoenix_kit.update`. Until then every sitemap request answers 503."}
+  end
+
+  def sitemap_generation_finding(:module_off, _now) do
+    {"The Sitemap module is off, so the path answers 404.", nil}
   end
 
   def sitemap_generation_finding(:none, _now) do

@@ -389,6 +389,16 @@ defmodule PhoenixKit.Integration.Sitemap.StorageTest do
     assert failed =~ "sources_failed"
   end
 
+  test "doctor does not judge the generation of a module that is switched off" do
+    assert Doctor.sitemap_state("public", Repo) == :none
+
+    {:ok, _} = Settings.update_boolean_setting("sitemap_enabled", false)
+    assert Doctor.sitemap_state("public", Repo) == :module_off
+
+    assert {note, nil} = Doctor.sitemap_generation_finding(:module_off, DateTime.utc_now())
+    assert note =~ "404"
+  end
+
   test "a name written twice in one build keeps the last write" do
     {:ok, build} = Build.start()
     Build.put(build, "", "sitemap.xml", "<first/>", 1)
