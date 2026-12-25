@@ -468,6 +468,24 @@ defmodule PhoenixKit.Integration.Sitemap.StorageTest do
     refute chunk =~ "xml-stylesheet"
   end
 
+  test "a failed build cleans up too, so failing builds do not pile up" do
+    :persistent_term.put({FlakySource, :raise}, true)
+    assert {:error, _} = Generator.generate_all(base_url: @base_url)
+    old = Store.latest_failure()
+
+    long_ago =
+      NaiveDateTime.utc_now()
+      |> NaiveDateTime.add(-8 * 24 * 3600)
+      |> NaiveDateTime.truncate(:second)
+
+    Repo.update_all(from(g in Generation, where: g.uuid == ^old.uuid), set: [started_at: long_ago])
+
+    assert {:error, _} = Generator.generate_all(base_url: @base_url)
+
+    refute Repo.get(Generation, old.uuid), "a failed generation is kept for a week"
+    assert Store.latest_failure()
+  end
+
   test "old generations are cleaned up; the published one never is" do
     build!()
     old = Store.published_generation()

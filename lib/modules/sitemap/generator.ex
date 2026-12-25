@@ -148,6 +148,10 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
         {:error, {:exit, reason}}
     after
       Build.stop(build)
+      # After a failed build as well: a site whose builds keep failing would
+      # otherwise never drop its old failed generations or the blobs their
+      # files left behind.
+      Store.collect_garbage()
     end
   end
 
@@ -220,9 +224,9 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
     case Store.publish(build.generation, hosts, stats, allow_empty: allow_empty) do
       {:ok, :published} ->
         LocalStore.broadcast_published(build.generation)
-        # Before the clean-up: the submission compares with the generation this replaced.
+        # Before the clean-up (run_build/3's `after`): the submission compares
+        # with the generation this replaced.
         IndexNow.after_publish(build.generation)
-        Store.collect_garbage()
         {:ok, result |> Map.delete(:mode) |> Map.put(:generation, build.generation)}
 
       {:ok, :superseded} ->
