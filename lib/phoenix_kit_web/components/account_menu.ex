@@ -61,7 +61,16 @@ defmodule PhoenixKitWeb.Components.AccountMenu do
     assigns = assign(assigns, :on, PhoenixKit.Offline.available_for?(assigns.scope))
 
     ~H"""
-    <li :if={@on} id={@id} data-pk-go-offline class="hidden menu-disabled">
+    <%!-- The browser owns this row from here on (shown, enabled, its words):
+         without phx-update="ignore" any patch of the page puts "hidden" back
+         and the row goes while the menu is open. --%>
+    <li
+      :if={@on}
+      id={@id}
+      phx-update="ignore"
+      data-pk-go-offline
+      class="hidden menu-disabled"
+    >
       <button
         type="button"
         disabled

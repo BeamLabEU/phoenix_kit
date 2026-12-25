@@ -33,6 +33,10 @@ defmodule PhoenixKitWeb.Components.AccountMenuGoOfflineTest do
              |> LazyHTML.query("li#m-go[data-pk-go-offline].hidden.menu-disabled")
              |> Enum.to_list()
 
+    # The browser shows and enables the row; a patch of the page must not put
+    # the server's "hidden" back while the menu is open.
+    assert [_] = doc |> LazyHTML.query("li#m-go[phx-update=ignore]") |> Enum.to_list()
+
     [btn] = doc |> LazyHTML.query("li#m-go button") |> Enum.to_list()
     assert LazyHTML.attribute(btn, "disabled") != []
     assert LazyHTML.attribute(btn, "data-t-unavailable") == ["Not available on this page yet"]
