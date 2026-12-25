@@ -4877,6 +4877,18 @@ defmodule PhoenixKit.Modules.Storage do
     end)
   end
 
+  # The settings whose value is a file uuid. A file one of them names is in
+  # use, whatever else references it.
+  @file_uuid_setting_keys ~w(
+    site_icon_file_uuid
+    auth_logo_file_uuid
+    auth_background_image_file_uuid
+    auth_background_image_mobile_file_uuid
+  )
+
+  @doc false
+  def file_uuid_setting_keys, do: @file_uuid_setting_keys
+
   defp orphaned_files_query,
     do: orphaned_files_query(ModuleRegistry.all_file_references())
 
@@ -4896,6 +4908,28 @@ defmodule PhoenixKit.Modules.Storage do
           f.status != "trashed" and f.system_managed == false and
             fragment(
               "NOT EXISTS (SELECT 1 FROM phoenix_kit_users u WHERE u.custom_fields->>'avatar_file_uuid' = ?::text)",
+              f.uuid
+            )
+      )
+
+    # Core's own references, in tables core's chain always has: the files
+    # named by settings (site icon, logo, sign-in backgrounds), a folder's
+    # cover and logo, and a variant set's watermark logo.
+    base =
+      from(f in base,
+        where:
+          fragment(
+            "NOT EXISTS (SELECT 1 FROM phoenix_kit_settings s WHERE s.key = ANY(?) AND s.value = ?::text)",
+            ^@file_uuid_setting_keys,
+            f.uuid
+          ) and
+            fragment(
+              "NOT EXISTS (SELECT 1 FROM phoenix_kit_media_folders mf WHERE mf.cover_file_uuid = ? OR mf.logo_file_uuid = ?)",
+              f.uuid,
+              f.uuid
+            ) and
+            fragment(
+              "NOT EXISTS (SELECT 1 FROM phoenix_kit_variant_sets vs WHERE vs.watermark->>'logo_file_uuid' = ?::text)",
               f.uuid
             )
       )
