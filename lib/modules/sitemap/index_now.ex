@@ -29,6 +29,7 @@ defmodule PhoenixKit.Modules.Sitemap.IndexNow do
   alias PhoenixKit.Modules.Sitemap.Store
   alias PhoenixKit.PubSub.Manager, as: PubSubManager
   alias PhoenixKit.Settings
+  alias PhoenixKit.Settings.Queries, as: SettingsQueries
 
   @enabled_key "sitemap_indexnow_enabled"
   @key_key "sitemap_indexnow_key"
@@ -73,16 +74,27 @@ defmodule PhoenixKit.Modules.Sitemap.IndexNow do
   The key, read from the database rather than this server's settings cache, when
   submissions are on; else `nil`. For the job: on a cluster another server's cache may
   not have seen the switch or a new key yet (up to its five-minute TTL).
+
+  Raises when the database cannot answer. `Settings.get_setting/1` says "unset" then,
+  which read as "off": the job was cancelled and that generation's changes were never
+  submitted. A raise fails the attempt, and the job is tried again.
   """
   @spec current_key() :: String.t() | nil
   def current_key do
-    with "true" <- Settings.get_setting("sitemap_enabled"),
-         "true" <- Settings.get_setting(@enabled_key),
-         key when is_binary(key) and key != "" <- Settings.get_setting(@key_key),
+    with "true" <- read_setting!("sitemap_enabled"),
+         "true" <- read_setting!(@enabled_key),
+         key when is_binary(key) and key != "" <- read_setting!(@key_key),
          false <- no_index?() do
       key
     else
       _ -> nil
+    end
+  end
+
+  defp read_setting!(key) do
+    case SettingsQueries.get_setting_by_key(key) do
+      %{value: value} -> value
+      nil -> nil
     end
   end
 
