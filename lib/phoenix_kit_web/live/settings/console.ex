@@ -459,7 +459,14 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
                     )}
                   </p>
                   <div>
-                    <button type="submit" class="btn btn-primary">
+                    <%!-- The check before linking asks the address twice and may wait
+                         on a host that does not answer: without this the page showed
+                         nothing meanwhile, and each further click queued another check. --%>
+                    <button
+                      type="submit"
+                      class="btn btn-primary"
+                      phx-disable-with={gettext("Checking…")}
+                    >
                       <.icon name="hero-link" class="w-4 h-4" /> {gettext("Connect")}
                     </button>
                   </div>

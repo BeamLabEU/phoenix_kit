@@ -78,6 +78,33 @@ defmodule PhoenixKitWeb.Live.Settings.ConsoleTest do
     assert [%Link{status: "enrolling"}] = ConsoleAgent.list_links()
   end
 
+  test "the Connect button is disabled while the address is checked", %{conn: conn} do
+    # The check asks the address twice and may wait on a host that does not answer;
+    # without this each further click queued another check.
+    {:ok, view, _} = live(conn, @page)
+
+    assert view |> element("#console-connect-form button[type=submit]") |> render() =~
+             ~s(phx-disable-with="Checking…")
+  end
+
+  test "an address where no console answers keeps the admin on the page, with why",
+       %{conn: conn} do
+    Application.put_env(:phoenix_kit, :console_agent_req_options,
+      plug: fn conn -> Plug.Conn.send_resp(conn, 404, "not found") end
+    )
+
+    {:ok, view, _} = live(conn, @page)
+
+    html =
+      view
+      |> form("#console-connect-form", %{"console_url" => "nobody.example"})
+      |> render_submit()
+
+    assert html =~ "No PhoenixKit Console answers at nobody.example"
+    assert html =~ ~s(value="nobody.example")
+    assert ConsoleAgent.list_links() == []
+  end
+
   test "a non-https console is refused", %{conn: conn} do
     {:ok, view, _} = live(conn, @page)
 
