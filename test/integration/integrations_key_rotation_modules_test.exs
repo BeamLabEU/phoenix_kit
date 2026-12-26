@@ -110,7 +110,9 @@ defmodule PhoenixKit.Integration.KeyRotationModulesTest do
     before_good = raw(good)
 
     # Encrypted under some other key: not readable with the current one.
-    foreign = Encryption.encrypt_value_with_secret("elsewhere", "a-completely-different-secret-xx")
+    foreign =
+      Encryption.encrypt_value_with_secret("elsewhere", "a-completely-different-secret-xx")
+
     _bad = insert!(foreign)
 
     assert {:error, {:decrypt_failed, where, _reason}} = KeyRotation.rotate(@new_secret)

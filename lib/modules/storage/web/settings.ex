@@ -195,8 +195,7 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.Settings do
   end
 
   def handle_event("toggle_form_bucket_log_prune", _params, socket) do
-    {:noreply,
-     assign(socket, :form_bucket_log_prune, not socket.assigns.form_bucket_log_prune)}
+    {:noreply, assign(socket, :form_bucket_log_prune, not socket.assigns.form_bucket_log_prune)}
   end
 
   def handle_event("toggle_form_resumable_uploads", _params, socket) do

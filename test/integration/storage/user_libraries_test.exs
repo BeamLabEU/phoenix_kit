@@ -434,7 +434,9 @@ defmodule PhoenixKit.Modules.Storage.UserLibrariesTest do
         set: [
           status: "trashed",
           trashed_at:
-            DateTime.utc_now() |> DateTime.add(-400 * 86_400, :second) |> DateTime.truncate(:second)
+            DateTime.utc_now()
+            |> DateTime.add(-400 * 86_400, :second)
+            |> DateTime.truncate(:second)
         ]
       )
 
