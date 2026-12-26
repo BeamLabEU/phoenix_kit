@@ -18,7 +18,7 @@ defmodule PhoenixKit.ConsoleAgent.Notices do
   `resolve/2` closes it. Levels are `:info`, `:warning` (the default) and `:critical`. The
   title (required, at most 120 characters) and message (optional, at most 1,000) are plain
   text: no HTML, no Markdown, and a console never makes a link in them clickable. Longer
-  text is cut, with a warning in the log. Never put credentials or personal data in them.
+  text is cut (in code points), with a warning in the log. Never put credentials or personal data in them.
 
   **Safe to call on every poll.** A call that repeats what the console was last told (same
   key, level, title and message; a `resolve/2` of a key that isn't open) reads the link row
@@ -50,8 +50,9 @@ defmodule PhoenixKit.ConsoleAgent.Notices do
   between two check-ins still reaches the console.
 
   At most #{50} notices wait per link (`{:error, :outbox_full}`; a `resolve/2` has 10 more
-  places, so a condition can always be closed), and at most 16 KB of them go in one
-  check-in, ahead of items.
+  places and 16 KB more, so a condition can usually be closed), and at most 16 KB of them
+  go in one check-in, ahead of items: those no check-in carried yet first, so notices the
+  console keeps putting off (over its limits) never hold back newer ones.
 
   ## Console support
 
@@ -75,6 +76,7 @@ defmodule PhoenixKit.ConsoleAgent.Notices do
   @max_outbox 50
   @resolve_reserve 10
   @max_outbox_bytes 96 * 1024
+  @resolve_reserve_bytes 16 * 1024
   @max_known 200
   @body_bytes 16 * 1024
   @body_count 20
@@ -166,27 +168,30 @@ defmodule PhoenixKit.ConsoleAgent.Notices do
   defp text(value, max, key, field) when is_binary(value) do
     cleaned = clean(value, field)
 
-    if String.length(cleaned) > max do
+    # Code points, as the console's columns count them (a grapheme may hold many).
+    points = String.codepoints(cleaned)
+
+    if length(points) > max do
       Logger.warning("ConsoleAgent.notify: #{key}'s #{field} is cut to #{max} characters")
-      cleaned |> String.slice(0, max) |> String.trim()
+      points |> Enum.take(max) |> Enum.join() |> String.trim()
     else
       cleaned
     end
   end
 
-  defp text(value, max, key, field) when is_atom(value) or is_number(value),
+  defp text(value, max, key, field) when is_number(value),
     do: text(to_string(value), max, key, field)
 
   defp text(_value, _max, _key, _field), do: nil
 
-  @controls ~r/[\x{0000}-\x{0008}\x{000B}\x{000C}\x{000E}-\x{001F}\x{007F}-\x{009F}\x{200B}-\x{200F}\x{202A}-\x{202E}\x{2060}-\x{2064}\x{2066}-\x{2069}\x{061C}\x{FEFF}]/u
+  @controls ~r/[\x{0000}-\x{0008}\x{000B}\x{000C}\x{000E}-\x{001F}\x{007F}-\x{009F}\x{200B}-\x{200F}\x{202A}-\x{202E}\x{2060}-\x{2064}\x{2066}-\x{2069}\x{061C}\x{FEFF}\x{00AD}\x{034F}\x{115F}\x{1160}\x{17B4}\x{17B5}\x{180B}-\x{180F}\x{3164}\x{FFA0}\x{E0000}-\x{E007F}]/u
 
   @doc false
   def clean(value, field) do
     value =
       value
       |> String.replace_invalid()
-      |> String.replace(~r/\r\n?/u, "\n")
+      |> String.replace(~r/\r\n?|[\x{2028}\x{2029}\x{0085}]/u, "\n")
       |> String.replace(@controls, "")
 
     case field do
@@ -248,14 +253,13 @@ defmodule PhoenixKit.ConsoleAgent.Notices do
   def sharing?(%Link{settings: settings}), do: Map.get(settings || %{}, "notices") == true
 
   @doc """
-  The console has answered and doesn't accept notices: its last reply's capabilities
-  have no `notices`. Unknown (no reply yet) is not unsupported.
+  The console has answered and doesn't accept notices: its last acknowledged reply named
+  no `notices` capability (or none at all, as an older console's does). Unknown (no reply
+  yet) is not unsupported.
   """
   @spec unsupported?(Link.t()) :: boolean()
-  def unsupported?(%Link{} = link) do
-    caps = Items.console_capabilities(link)
-    caps != %{} and not supported_caps?(caps)
-  end
+  def unsupported?(%Link{} = link),
+    do: Items.console_answered?(link) and not supported_caps?(Items.console_capabilities(link))
 
   @doc "Whether the console of `link` said it accepts notices."
   @spec supported?(Link.t()) :: boolean()
@@ -265,6 +269,10 @@ defmodule PhoenixKit.ConsoleAgent.Notices do
 
   # The last state of `key` the site queued or the console accepted is this one already.
   # A resolve of a key never opened (or already resolved) is no news either.
+  # Keys whose last state the console may not hold: the next call of either state goes.
+  defp unknown(known, keys),
+    do: Enum.reduce(keys, known, &Map.put(&2, &1, %{"s" => "?"}))
+
   defp unchanged?(settings, %{"key" => key, "state" => state, "hash" => hash}) do
     known = get_in(settings, ["notice_keys", key])
 
@@ -305,7 +313,9 @@ defmodule PhoenixKit.ConsoleAgent.Notices do
   end
 
   defp put_event(settings, event) do
-    seq = Map.get(settings, "notice_seq", 0) + 1
+    # Never lower than the clock (milliseconds): a restored database, whose counter went
+    # back, still numbers its new notices above what the console holds.
+    seq = max(Map.get(settings, "notice_seq", 0) + 1, System.os_time(:millisecond))
     outbox = Map.get(settings, "outbox", [])
 
     # A newer open of a key whose open is still waiting says the same thing happened, with
@@ -318,7 +328,10 @@ defmodule PhoenixKit.ConsoleAgent.Notices do
         _ -> outbox
       end
 
-    room = if event["state"] == "resolved", do: @max_outbox + @resolve_reserve, else: @max_outbox
+    {room, bytes} =
+      if event["state"] == "resolved",
+        do: {@max_outbox + @resolve_reserve, @max_outbox_bytes + @resolve_reserve_bytes},
+        else: {@max_outbox, @max_outbox_bytes}
 
     entry =
       event
@@ -331,7 +344,7 @@ defmodule PhoenixKit.ConsoleAgent.Notices do
 
     outbox = outbox ++ [entry]
 
-    if length(outbox) > room or byte_size(JSON.encode!(outbox)) > @max_outbox_bytes,
+    if length(outbox) > room or byte_size(JSON.encode!(outbox)) > bytes,
       do: throw({:notice, :outbox_full})
 
     settings
@@ -341,15 +354,15 @@ defmodule PhoenixKit.ConsoleAgent.Notices do
   end
 
   # What was last said of each key, for the cheap path. A cache of what the site sent, not
-  # data: past #{@max_known} keys the oldest resolved ones are forgotten (a later resolve of
-  # such a key is sent again, and the console ignores it).
+  # data: past #{@max_known} keys the oldest resolved (or unknown) ones are forgotten; a
+  # forgotten key's next open is sent, its next resolve is not (nothing open to close).
   defp remember(known, %{"key" => key, "state" => state, "hash" => hash}, seq) do
     known = Map.put(known, key, %{"s" => state, "h" => hash, "q" => seq})
 
     if map_size(known) > @max_known do
       drop =
         known
-        |> Enum.filter(fn {_k, v} -> v["s"] == "resolved" end)
+        |> Enum.filter(fn {_k, v} -> v["s"] in ["resolved", "?"] end)
         |> Enum.sort_by(fn {_k, v} -> v["q"] || 0 end)
         |> Enum.take(map_size(known) - @max_known)
         |> Enum.map(&elem(&1, 0))
@@ -385,8 +398,9 @@ defmodule PhoenixKit.ConsoleAgent.Notices do
   end
 
   @doc """
-  Discards what waits in the outbox of `link`, by hand (Settings → Console). The keys are
-  forgotten too, so the next `notify/2` of one of them is sent again.
+  Discards what waits in the outbox of `link`, by hand (Settings → Console). Its keys are
+  marked unknown, so the next `notify/2` or `resolve/2` of one of them is sent again (the
+  console may hold an open incident the discarded resolve would have closed).
   """
   @spec discard(Link.t()) :: {:ok, Link.t()} | {:error, term()}
   def discard(%Link{uuid: uuid}) do
@@ -395,21 +409,27 @@ defmodule PhoenixKit.ConsoleAgent.Notices do
 
       settings
       |> Map.put("outbox", [])
-      |> Map.update("notice_keys", %{}, &Map.drop(&1, keys))
+      |> Map.update("notice_keys", %{}, &unknown(&1, keys))
     end)
   end
 
   # ── on the wire ────────────────────────────────────────────────────────
 
   @doc false
-  # The notices a check-in of `link` carries: oldest first, at most #{@body_count} and
+  # The notices a check-in of `link` carries: oldest unsent first, at most #{@body_count} and
   # #{div(@body_bytes, 1024)} KB, only while notices are on and the console accepts them.
   # Added before the items, so the items' budget counts them.
   def add_to_body(body, %Link{} = link) do
     with true <- sharing?(link) and supported?(link),
          [_ | _] = outbox <- waiting(link) do
+      # Those no check-in carried yet go first, then the ones the console put off: a batch
+      # it keeps putting off (over its limits) never holds back what came after it.
+      sent = Map.get(link.settings || %{}, "notice_seq_sent", 0)
+      outbox = Enum.sort_by(outbox, &{(&1["seq"] || 0) <= sent, &1["seq"] || 0})
+
+      # Two brackets, and a comma or nothing per entry.
       {batch, _} =
-        Enum.reduce_while(outbox, {[], 0}, fn entry, {acc, used} ->
+        Enum.reduce_while(outbox, {[], 2}, fn entry, {acc, used} ->
           size = byte_size(JSON.encode!(entry)) + 1
 
           if length(acc) >= @body_count or used + size > @body_bytes,
@@ -479,24 +499,21 @@ defmodule PhoenixKit.ConsoleAgent.Notices do
         }
       end
 
-    # A refused key is forgotten, so the next call of it is tried again (the owner may
-    # unblock the site).
+    # A refused key is marked unknown, so the next call of it is tried again (the owner may
+    # unblock the site, and a refused resolve may have left an incident open there).
     refused_keys = for e <- removed, Map.has_key?(refused, e["id"]), do: e["key"]
     still_waiting = MapSet.new(left, & &1["key"])
+    delivered = Enum.count(removed, &(not Map.has_key?(refused, &1["id"])))
 
     settings
     |> Map.put("outbox", left)
-    |> Map.update(
-      "notices_delivered",
-      length(removed) - length(log),
-      &(&1 + length(removed) - length(log))
-    )
+    |> Map.update("notices_delivered", delivered, &(&1 + delivered))
     |> Map.put(
       "notices_refused",
       Enum.take(Enum.reverse(log) ++ Map.get(settings, "notices_refused", []), @max_refused_log)
     )
     |> Map.update("notice_keys", %{}, fn known ->
-      Map.drop(known, Enum.reject(refused_keys, &MapSet.member?(still_waiting, &1)))
+      unknown(known, Enum.reject(refused_keys, &MapSet.member?(still_waiting, &1)))
     end)
   end
 

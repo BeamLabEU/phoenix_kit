@@ -121,8 +121,40 @@ defmodule PhoenixKit.Integration.ConsoleAgentNoticesTest do
       assert %{"key" => "shelly.signed_out", "state" => "open", "level" => "critical"} = entry
       assert entry["title"] == "Shelly signed out"
       assert entry["message"] == "Line one\nline two\n\nend"
-      assert entry["seq"] == 1
+      assert is_integer(entry["seq"]) and entry["seq"] > 0
       assert is_binary(entry["id"])
+    end
+
+    test "every control-like mark goes: tags, soft hyphens, fillers", %{link: link} do
+      :ok = ConsoleAgent.notify("x.marks", title: "A\u00ADB\u034FC\u{E0041}D\u3164E")
+      assert [%{"title" => "ABCDE"}] = outbox(link)
+    end
+
+    test "text is cut in code points, as the console's columns count them", %{link: link} do
+      # One grapheme of 121 code points.
+      capture_log(fn ->
+        :ok = ConsoleAgent.notify("x.marks", title: "a" <> String.duplicate("\u0301", 120))
+      end)
+
+      assert [%{"title" => title}] = outbox(link)
+      assert length(String.codepoints(title)) == 120
+    end
+
+    test "a restored database, whose counter went back, still numbers above the old notices",
+         %{link: link} do
+      :ok = shelly()
+      [%{"seq" => first}] = outbox(link)
+
+      # The counter as an older backup holds it.
+      {:ok, _} =
+        Items.update_settings(
+          link.uuid,
+          &(&1 |> Map.put("notice_seq", 0) |> Map.put("outbox", []))
+        )
+
+      :ok = shelly(message: "After the restore")
+      [%{"seq" => second}] = outbox(link)
+      assert second > first
     end
 
     test "long text is cut with a warning" do
@@ -155,11 +187,18 @@ defmodule PhoenixKit.Integration.ConsoleAgentNoticesTest do
       link: link
     } do
       :ok = shelly()
+      [%{"seq" => one}] = outbox(link)
       :ok = shelly(message: "Still signed out, 3 boilers affected.")
-      assert [%{"seq" => 2, "message" => "Still signed out, 3 boilers affected."}] = outbox(link)
+
+      assert [%{"seq" => two, "message" => "Still signed out, 3 boilers affected."}] =
+               outbox(link)
+
+      assert two > one
 
       :ok = ConsoleAgent.resolve("shelly.signed_out", message: "Signed in again.")
-      assert [%{"state" => "open"}, %{"state" => "resolved", "seq" => 3}] = outbox(link)
+
+      assert [%{"state" => "open"}, %{"state" => "resolved", "seq" => three}] = outbox(link)
+      assert three > two
       refute Map.has_key?(List.last(outbox(link)), "title")
     end
 
@@ -178,6 +217,41 @@ defmodule PhoenixKit.Integration.ConsoleAgentNoticesTest do
       assert {:error, :outbox_full} = ConsoleAgent.notify("k.51", title: "One too many")
       assert :ok = ConsoleAgent.resolve("k.1")
       assert length(outbox(link)) == 51
+    end
+
+    test "a resolve has room in bytes too, past an outbox full of long notices", %{link: link} do
+      long = String.duplicate("é", 1_000)
+
+      Enum.reduce_while(1..50, nil, fn n, _ ->
+        case ConsoleAgent.notify("k.#{n}", title: "N #{n}", message: long) do
+          :ok -> {:cont, nil}
+          {:error, :outbox_full} -> {:halt, nil}
+        end
+      end)
+
+      assert {:error, :outbox_full} = ConsoleAgent.notify("k.extra", title: "x", message: long)
+      assert :ok = ConsoleAgent.resolve("k.1", message: long)
+      assert List.last(outbox(link))["state"] == "resolved"
+    end
+
+    test "a discarded resolve leaves its key unknown: the next resolve goes", %{
+      link: link,
+      extra: extra
+    } do
+      reply_with(extra, fn body ->
+        %{"notices_ack" => Enum.map(body["notices"] || [], & &1["id"])}
+      end)
+
+      :ok = shelly()
+      {:ok, _} = CheckIn.run(reload(link))
+      assert outbox(link) == []
+
+      :ok = ConsoleAgent.resolve("shelly.signed_out")
+      {:ok, _} = Notices.discard(reload(link))
+      assert outbox(link) == []
+
+      :ok = ConsoleAgent.resolve("shelly.signed_out")
+      assert [%{"state" => "resolved"}] = outbox(link)
     end
 
     test "a paused link keeps notices waiting", %{link: link} do
@@ -222,7 +296,9 @@ defmodule PhoenixKit.Integration.ConsoleAgentNoticesTest do
       {:ok, _} = CheckIn.run(reload(link))
       refute Notices.supported?(reload(link))
 
-      :ok = shelly()
+      # An older console: answered, and named nothing it can do. Said, not queued.
+      assert Notices.unsupported?(reload(link))
+      assert {:error, :console_unsupported} = shelly()
       {:ok, _} = CheckIn.run(reload(link))
       refute Map.has_key?(List.last(sent(sent)), "notices")
     end
@@ -253,6 +329,43 @@ defmodule PhoenixKit.Integration.ConsoleAgentNoticesTest do
 
       assert :ok = shelly()
       assert [_] = outbox(link)
+    end
+
+    test "a refused resolve leaves its key unknown: the next resolve goes", %{
+      link: link,
+      extra: extra
+    } do
+      reply_with(extra, fn body ->
+        %{"notices_ack" => Enum.map(body["notices"] || [], & &1["id"])}
+      end)
+
+      :ok = shelly()
+      {:ok, _} = CheckIn.run(reload(link))
+
+      :ok = ConsoleAgent.resolve("shelly.signed_out")
+      [r] = outbox(link)
+      reply_with(extra, fn _ -> %{"notices_refused" => %{r["id"] => "blocked"}} end)
+      {:ok, _} = CheckIn.run(reload(link))
+      assert outbox(link) == []
+
+      :ok = ConsoleAgent.resolve("shelly.signed_out")
+      assert [%{"state" => "resolved"}] = outbox(link)
+    end
+
+    test "a refusal of a notice replaced meanwhile counts nothing delivered", %{
+      link: link,
+      extra: extra
+    } do
+      :ok = shelly()
+      [a] = outbox(link)
+
+      reply_with(extra, fn _ ->
+        :ok = shelly(message: "Newer words")
+        %{"notices_refused" => %{a["id"] => "invalid"}}
+      end)
+
+      {:ok, _} = CheckIn.run(reload(link))
+      assert Notices.delivered(reload(link)) == 0
     end
 
     test "a notice queued while a check-in carried the old one survives its ack", %{
@@ -293,6 +406,21 @@ defmodule PhoenixKit.Integration.ConsoleAgentNoticesTest do
       [body] = sent(sent)
       assert length(body["notices"]) == 20
       assert hd(body["notices"])["key"] == "k.1"
+    end
+
+    test "notices the console keeps putting off never hold back newer ones", %{
+      link: link,
+      sent: sent
+    } do
+      for n <- 1..21, do: :ok = ConsoleAgent.notify("k.#{n}", title: "N #{n}")
+
+      # The console takes none (over its limits): the next check-in leads with the one
+      # never carried, and then no early check-in is due.
+      {:ok, _} = CheckIn.run(reload(link))
+      {:ok, _} = CheckIn.run(reload(link))
+      [_, second] = sent(sent)
+      assert hd(second["notices"])["key"] == "k.21"
+      refute Notices.early?(reload(link))
     end
   end
 

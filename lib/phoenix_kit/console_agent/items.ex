@@ -1070,9 +1070,10 @@ defmodule PhoenixKit.ConsoleAgent.Items do
     Map.put(settings, "capabilities", caps)
   end
 
-  # An acknowledged reply that names none: a console that has none (or was replaced by an
-  # older one) can't be assumed to still accept what the last one did.
-  defp put_capabilities(settings, _), do: Map.delete(settings, "capabilities")
+  # An acknowledged reply that names none: a console that has none (an older one, or one
+  # that replaced the last) can't be assumed to still accept what the last one did. Kept
+  # as answered-with-none, so `console_answered?/1` tells it from no reply yet.
+  defp put_capabilities(settings, _), do: Map.put(settings, "capabilities", %{})
 
   @doc "The capabilities the console last said it has (`%{\"notices\" => 1}`), or `%{}`."
   @spec console_capabilities(Link.t()) :: %{String.t() => integer()}
@@ -1082,6 +1083,11 @@ defmodule PhoenixKit.ConsoleAgent.Items do
       _ -> %{}
     end
   end
+
+  @doc "Whether an acknowledged reply of the console of `link` said what it can do (or that it can do nothing)."
+  @spec console_answered?(Link.t()) :: boolean()
+  def console_answered?(%Link{settings: settings}),
+    do: is_map(Map.get(settings || %{}, "capabilities"))
 
   @doc """
   Exactly what the next check-in of `link` would send beyond the heartbeat: every enabled
