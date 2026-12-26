@@ -6,6 +6,11 @@
 merge) say what the service's terms ask of a site: finding 1. The provider is opt-in and the
 defaults are unchanged. Nothing was changed on the contributor's branch.
 
+**Decision, 2026-12-26: not merged.** The maintainer prefers that vendors publish their own
+package; core now takes a provider module (`PhoenixKit.Geolocation.Provider`,
+`guides/geolocation-providers.md`), and #1117's InternetData provider was taken out for the
+same reason.
+
 ## What was checked
 
 - Merges cleanly onto `main` (`3d5fbf3c5`), together with #1120. On that merge the full

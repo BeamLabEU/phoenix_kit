@@ -3,6 +3,16 @@ defmodule PhoenixKitWeb.Live.Settings.UsersSettingsPageTest do
 
   alias PhoenixKit.Utils.Routes
 
+  defmodule OurGeolocation do
+    @behaviour PhoenixKit.Geolocation.Provider
+
+    @impl true
+    def name, do: "geo.example.com"
+
+    @impl true
+    def lookup(_ip), do: {:error, "not asked here"}
+  end
+
   test "users settings page renders the auth settings controls", %{conn: conn} do
     {admin, _token} = create_admin_user()
     conn = log_in_user(conn, admin)
@@ -18,7 +28,7 @@ defmodule PhoenixKitWeb.Live.Settings.UsersSettingsPageTest do
 
   test "the geolocation notice names the services the site has configured", %{conn: conn} do
     previous = Application.fetch_env(:phoenix_kit, :geolocation_providers)
-    Application.put_env(:phoenix_kit, :geolocation_providers, [:internetdata, :ip_api])
+    Application.put_env(:phoenix_kit, :geolocation_providers, [OurGeolocation, :ip_api])
 
     on_exit(fn ->
       case previous do
@@ -33,7 +43,7 @@ defmodule PhoenixKitWeb.Live.Settings.UsersSettingsPageTest do
     {:ok, _lv, html} =
       conn |> log_in_user(admin) |> live(Routes.path("/admin/settings/users"))
 
-    assert html =~ "internetdata.io, http://ip-api.com"
+    assert html =~ "geo.example.com, http://ip-api.com"
     refute html =~ "ipapi.co"
   end
 

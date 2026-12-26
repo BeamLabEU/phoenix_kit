@@ -245,17 +245,5 @@
   # actually inspects. Not a runtime bug: the struct is passed straight
   # back to the module that owns it. Surfaced here by the dep upgrades in
   # 867bc5b2, which rebuilt the PLT.
-  {"lib/phoenix_kit/users/qr_login.ex", :call_without_opaque},
-  # `MDEx.safe_html/2`'s typespec declares `escape: [atom()]`, but the
-  # implementation reads `escape` as a KEYWORD list —
-  # `opt(options, [:escape, :content], true)` — and MDEx's own doctests pass
-  # `escape: [content: false]`. The spec contradicts the code it documents,
-  # so dialyzer concludes the call can never return.
-  #
-  # Passing the keyword form is required, not cosmetic: with content
-  # escaping left on, the sanitizer returns `&lt;p&gt;Hello&lt;/p&gt;` and
-  # every piece of rich text in the app renders as literal markup.
-  # Re-check on the next MDEx upgrade; drop this entry once the spec is
-  # corrected upstream.
-  {"lib/phoenix_kit/utils/html_sanitizer.ex", :no_return}
+  {"lib/phoenix_kit/users/qr_login.ex", :call_without_opaque}
 ]

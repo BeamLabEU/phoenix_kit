@@ -50,11 +50,13 @@
   Set `config :phoenix_kit, :offline, build_id: ...` to a public string shared
   by nodes serving the same build. A tab from a different build must reload,
   even when script names stay the same. See [Deployments](guides/offline-media.md#deployments).
-- **InternetData as a geolocation provider.** Name `:internetdata` in
-  `config :phoenix_kit, :geolocation_providers` to look addresses up at internetdata.io over
-  HTTPS. The country needs no key; `config :phoenix_kit, :internetdata_api_key` adds the
-  region and city where the key's plan has them. The default providers stay the same.
-  Settings -> Users now names the services the site has configured instead of the defaults.
+- **Your own geolocation provider.** `config :phoenix_kit, :geolocation_providers` now also
+  takes a module of the site or of a package that implements `PhoenixKit.Geolocation.Provider`
+  (`name/0` and `lookup/1`). Core runs it with a time limit, and a module that raises or
+  answers something unusable passes the lookup to the next provider. The built-in services and
+  the defaults stay the same. An entry that is neither is now named in a log warning.
+  Settings -> Users names the services the site has configured instead of the defaults.
+  Guide: [Your own geolocation provider](guides/geolocation-providers.md).
 
 ### Changed
 
@@ -84,6 +86,18 @@
   `PhoenixKit.Utils.Json` gains `encode/1` and `encode_html_safe!/1`.
 
 ### Fixed
+
+- **Markdown and HTML sanitizing work with MDEx 0.16.** MDEx 0.16 no longer brings its
+  parser, so a site that got it through `mix deps.update` raised "MDEx needs a parser" on
+  every page with markdown or sanitized HTML, and in every mail with a markdown body. Core
+  now requires `mdex ~> 0.16.0` together with `mdex_native ~> 0.5.0`; `mix deps.update
+  phoenix_kit mdex mdex_native` brings both (add `makeup` if it is locked below 1.2). A site
+  that added `{:mdex_native, "~> 0.5"}` itself may keep or remove the line; one that added
+  `mdex_pure` should remove it, or name its parser in `config :mdex, parser: MDExPure`. One
+  that pins `mdex` below 0.16 has to raise the pin. **If your own code calls
+  `MDEx.safe_html/2`:** `sanitize: nil` now switches the sanitizer off, where 0.15 applied
+  its defaults; leave the option out, or pass `MDEx.Document.default_sanitize_options()`.
+  Core never passes `nil`.
 
 - **A page that mounts the audio recorder as a live component works again.** 3.13.0 added
   `send_label`, `send_icon` and `sending_label`, and the recorder raised a `KeyError` when they

@@ -221,13 +221,15 @@ defmodule PhoenixKit.MixProject do
       # mismatches. Modules (e.g. phoenix_kit_comments) call MDEx directly and
       # rely on it being provided transitively through phoenix_kit.
       #
-      # Held below 0.16: 0.16 split the parser out (`mdex_native` / `mdex_pure`,
-      # chosen by config) and ships with neither, so a host whose `deps.update`
-      # took it raised "MDEx needs a parser" on every kit email. Core matches
-      # 0.15's node structs (`PhoenixKit.Email.Markdown`); moving to 0.16 is
-      # its own change (a parser dependency, the `:mdex` parser config, and a
-      # check of those structs).
-      {:mdex, "~> 0.15.0"},
+      # MDEx 0.16 no longer brings a parser: without `mdex_native` (the comrak
+      # NIF) or `mdex_pure` beside it, every call raises "MDEx needs a parser".
+      # The two move together, and by hand: MDEx needs `mdex_native` 0.5 but
+      # does not say so in its requirements, so a minor of either taken by a
+      # host's `deps.update` could break every render again. Raise both at once
+      # and compare what `PhoenixKit.Email.Markdown` (it matches MDEx's node
+      # structs) and `HtmlSanitizer` give before and after.
+      {:mdex, "~> 0.16.0"},
+      {:mdex_native, "~> 0.5.0"},
       # mdex_native builds from source (instead of downloading a precompiled
       # NIF) when MDEX_NATIVE_BUILD=1 is set in the environment; that path
       # requires rustler itself, not just rustler_precompiled.
@@ -609,6 +611,7 @@ defmodule PhoenixKit.MixProject do
         "guides/sign-in-on-your-own-page.md",
         "guides/email-proof.md",
         "guides/console-custom-items.md",
+        "guides/geolocation-providers.md",
         "lib/phoenix_kit/dashboard/ADMIN_README.md"
       ],
       groups_for_extras: [

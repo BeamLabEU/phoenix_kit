@@ -74,6 +74,11 @@ Whether the holder of an account proved its current address, and whether anyone
 else can still sign in: `Auth.email_proven?/2`, for modules that hand something
 over on the strength of an address.
 
+#### [Your Own Geolocation Provider](geolocation-providers.md)
+
+Look up where people sign up from with a service of your choice: a module that
+implements `PhoenixKit.Geolocation.Provider`, in your application or in a package.
+
 #### [Customizing Emails with Template Files](email-templates.md)
 
 **Override the copy of PhoenixKit's emails, and the HTML layout every email is

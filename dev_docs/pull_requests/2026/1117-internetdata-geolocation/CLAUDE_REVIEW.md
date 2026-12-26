@@ -12,6 +12,11 @@ show a limit, so the moduledoc says to ask the service and to name a second prov
 configured services through `Geolocation.provider_names/0`, in all locales, with the scheme shown
 for the plain-HTTP one. Tests cover 3 and 4.
 
+**2026-12-26: taken out of core again, before any release had it.** Core takes no
+vendor's service any more; a site names its own module or a package's
+(`PhoenixKit.Geolocation.Provider`, `guides/geolocation-providers.md`). The blank-part rule
+and the settings page's service names stay.
+
 ## What was checked
 
 - Merges cleanly onto `main`; its test file passes there (6 tests, 0 failures).

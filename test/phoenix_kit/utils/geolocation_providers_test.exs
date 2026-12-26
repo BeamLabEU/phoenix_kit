@@ -5,18 +5,58 @@ defmodule PhoenixKit.Utils.GeolocationProvidersTest do
   """
   use ExUnit.Case, async: false
 
+  import ExUnit.CaptureLog
+
   alias PhoenixKit.Utils.Geolocation
+
+  # Answers by address, as a package's or a site's own provider would.
+  defmodule OurProvider do
+    @behaviour PhoenixKit.Geolocation.Provider
+
+    @latvia %{"country" => "Latvia", "country_code" => "LV", "region" => "Riga", "city" => "Riga"}
+
+    @impl true
+    def name, do: "geo.example.com"
+
+    @impl true
+    def lookup("192.0.2.1"), do: {:ok, Map.put(@latvia, "extra", "ignored")}
+    def lookup("192.0.2.2"), do: {:ok, %{"country_code" => "lv", "region" => "", "city" => " "}}
+    def lookup("192.0.2.3"), do: {:ok, %{@latvia | "country_code" => nil}}
+    def lookup("192.0.2.4"), do: raise("GET https://geo.example.com/?key=secret-key failed")
+    def lookup("192.0.2.5"), do: exit({:shutdown, "secret-key"})
+    def lookup("192.0.2.6"), do: Process.exit(self(), :kill)
+    def lookup("192.0.2.7"), do: :nonsense
+    def lookup("192.0.2.8"), do: {:error, %{key: "secret-key"}}
+    def lookup("192.0.2.9"), do: {:error, "quota reached"}
+
+    def lookup("192.0.2.10") do
+      {:ok, %{@latvia | "region" => String.duplicate("a", 101), "city" => <<"R", 255>>}}
+    end
+
+    def lookup("192.0.2.11") do
+      Process.register(self(), :hanging_geolocation_provider)
+      Process.sleep(:infinity)
+    end
+  end
+
+  defmodule NamelessProvider do
+    @behaviour PhoenixKit.Geolocation.Provider
+
+    @impl true
+    def name, do: raise("no name")
+
+    @impl true
+    def lookup(_ip), do: {:error, "nothing"}
+  end
 
   setup do
     previous_providers = Application.fetch_env(:phoenix_kit, :geolocation_providers)
     previous_req = Application.fetch_env(:phoenix_kit, :geolocation_req_options)
-    previous_key = Application.fetch_env(:phoenix_kit, :internetdata_api_key)
     Application.put_env(:phoenix_kit, :geolocation_req_options, plug: {Req.Test, __MODULE__})
 
     on_exit(fn ->
       restore(:geolocation_providers, previous_providers)
       restore(:geolocation_req_options, previous_req)
-      restore(:internetdata_api_key, previous_key)
     end)
 
     test = self()
@@ -55,31 +95,6 @@ defmodule PhoenixKit.Utils.GeolocationProvidersTest do
     })
   end
 
-  # Without a key the answer holds the country alone; a reserved address, no country.
-  defp answer(%Plug.Conn{host: "api.internetdata.io"} = conn) do
-    location =
-      case {conn.request_path, Plug.Conn.get_req_header(conn, "authorization")} do
-        {"/10.0.0.1", _} ->
-          %{"country" => "", "country_name" => ""}
-
-        {"/192.0.2.20", _} ->
-          %{"country" => "LV", "country_name" => "Latvia", "region" => "", "city" => " "}
-
-        {_, ["Bearer test-key"]} ->
-          %{
-            "country" => "LV",
-            "country_name" => "Latvia",
-            "region" => "Riga",
-            "city" => "Riga"
-          }
-
-        {_, []} ->
-          %{"country" => "LV", "country_name" => "Latvia"}
-      end
-
-    Req.Test.json(conn, %{"location" => location})
-  end
-
   test "by default only HTTPS services are asked, in order" do
     Application.delete_env(:phoenix_kit, :geolocation_providers)
 
@@ -89,49 +104,86 @@ defmodule PhoenixKit.Utils.GeolocationProvidersTest do
     assert_received {:asked, :https, "ipapi.co"}
     assert_received {:asked, :https, "ipwho.is"}
     refute_received {:asked, _, "ip-api.com"}
-    refute_received {:asked, _, "api.internetdata.io"}
   end
 
-  test "InternetData answers the country without a key" do
-    Application.put_env(:phoenix_kit, :geolocation_providers, [:internetdata])
-    Application.delete_env(:phoenix_kit, :internetdata_api_key)
+  describe "a module that implements PhoenixKit.Geolocation.Provider" do
+    setup do
+      start_supervised_task_supervisor()
+      Application.put_env(:phoenix_kit, :geolocation_providers, [OurProvider, :ipwho_is])
+    end
 
-    assert Geolocation.lookup_location("192.0.2.10") ==
-             {:ok,
-              %{"country" => "Latvia", "country_code" => "LV", "region" => nil, "city" => nil}}
+    test "answers in place of the built-in services" do
+      assert Geolocation.lookup_location("192.0.2.1") ==
+               {:ok,
+                %{
+                  "country" => "Latvia",
+                  "country_code" => "LV",
+                  "region" => "Riga",
+                  "city" => "Riga"
+                }}
 
-    assert_received {:asked, :https, "api.internetdata.io"}
+      refute_received {:asked, _, _}
+    end
+
+    test "a missing or blank part is unknown, and the country code is upcased" do
+      assert Geolocation.lookup_location("192.0.2.2") ==
+               {:ok, %{"country" => nil, "country_code" => "LV", "region" => nil, "city" => nil}}
+    end
+
+    test "a part that would not fit the user row is dropped" do
+      assert {:ok, %{"country_code" => "LV", "region" => nil, "city" => nil}} =
+               Geolocation.lookup_location("192.0.2.10")
+    end
+
+    test "every way of failing goes to the next provider, and keeps the key out of the log" do
+      for {last, reason} <- [
+            {3, "no two-letter country_code"},
+            {4, "raised RuntimeError"},
+            {5, "failed (exit)"},
+            {6, "crashed"},
+            {7, "no two-letter country_code"},
+            {8, "has no answer"},
+            {9, "quota reached"}
+          ] do
+        log =
+          capture_log(fn ->
+            assert {:ok, %{"country_code" => "EE"}} =
+                     Geolocation.lookup_location("192.0.2.#{last}")
+          end)
+
+        assert log =~ reason
+        refute log =~ "secret-key"
+        assert_received {:asked, :https, "ipwho.is"}
+      end
+    end
+
+    test "one that hangs is stopped, and the next provider is asked" do
+      Application.put_env(:phoenix_kit, :geolocation_module_timeout, 100)
+      on_exit(fn -> Application.delete_env(:phoenix_kit, :geolocation_module_timeout) end)
+
+      assert capture_log(fn ->
+               assert {:ok, %{"country_code" => "EE"}} =
+                        Geolocation.lookup_location("192.0.2.11")
+             end) =~ "no answer within"
+
+      refute Process.whereis(:hanging_geolocation_provider)
+    end
   end
 
-  test "InternetData is sent the configured key, which adds the region and city" do
-    Application.put_env(:phoenix_kit, :geolocation_providers, [:internetdata])
-    Application.put_env(:phoenix_kit, :internetdata_api_key, "test-key")
-
-    assert {:ok, %{"country_code" => "LV", "region" => "Riga", "city" => "Riga"}} =
-             Geolocation.lookup_location("192.0.2.10")
-  end
-
-  test "an address InternetData has no country for goes to the next provider" do
-    Application.put_env(:phoenix_kit, :geolocation_providers, [:internetdata, :ipwho_is])
-
-    assert {:ok, %{"country_code" => "EE"}} = Geolocation.lookup_location("10.0.0.1")
-    assert_received {:asked, :https, "api.internetdata.io"}
-    assert_received {:asked, :https, "ipwho.is"}
-  end
-
-  test "a blank part of an answer is unknown, not an empty name" do
-    Application.put_env(:phoenix_kit, :geolocation_providers, [:internetdata])
-
-    assert {:ok, %{"country_code" => "LV", "region" => nil, "city" => nil}} =
-             Geolocation.lookup_location("192.0.2.20")
+  defp start_supervised_task_supervisor do
+    if is_nil(Process.whereis(PhoenixKit.TaskSupervisor)),
+      do: start_supervised!({Task.Supervisor, name: PhoenixKit.TaskSupervisor})
   end
 
   test "provider_names/0 names the configured services in order, marking the plain-HTTP one" do
     Application.delete_env(:phoenix_kit, :geolocation_providers)
     assert Geolocation.provider_names() == ["ipapi.co", "ipwho.is"]
 
-    Application.put_env(:phoenix_kit, :geolocation_providers, [:internetdata, :ip_api])
-    assert Geolocation.provider_names() == ["internetdata.io", "http://ip-api.com"]
+    Application.put_env(:phoenix_kit, :geolocation_providers, [OurProvider, :ip_api])
+    assert Geolocation.provider_names() == ["geo.example.com", "http://ip-api.com"]
+
+    Application.put_env(:phoenix_kit, :geolocation_providers, [NamelessProvider])
+    assert Geolocation.provider_names() == [inspect(NamelessProvider)]
   end
 
   test "the plain-HTTP service is asked only when a site names it" do
@@ -145,14 +197,17 @@ defmodule PhoenixKit.Utils.GeolocationProvidersTest do
     Application.put_env(:phoenix_kit, :geolocation_providers, [])
     assert Geolocation.providers() == [:ipapi_co, :ipwho_is]
 
-    Application.put_env(:phoenix_kit, :geolocation_providers, [:nope, :ipwho_is])
-    assert Geolocation.providers() == [:ipwho_is]
+    # A module that is not there, or is no provider, is skipped and named in the log.
+    Application.put_env(:phoenix_kit, :geolocation_providers, [:nope, Enum, :ipwho_is])
+
+    assert capture_log(fn -> assert Geolocation.providers() == [:ipwho_is] end) =~
+             "[:nope, Enum]"
 
     # No known name at all (a typo, or strings from an env var): the default,
     # not every lookup turned off.
     Application.put_env(:phoenix_kit, :geolocation_providers, [:nope, "ipwho_is"])
 
-    assert ExUnit.CaptureLog.capture_log(fn ->
+    assert capture_log(fn ->
              assert Geolocation.providers() == [:ipapi_co, :ipwho_is]
            end) =~ "names no known provider"
   end
