@@ -44,8 +44,35 @@ defmodule PhoenixKitWeb.Live.Settings.SendProfiles do
   end
 
   def handle_event("make_default", %{"uuid" => uuid}, socket) do
-    send_profile = SendProfiles.get_send_profile!(uuid)
+    case fetch_send_profile(uuid) do
+      nil -> {:noreply, profile_gone(socket)}
+      send_profile -> make_default(socket, send_profile)
+    end
+  end
 
+  def handle_event("delete_send_profile", %{"uuid" => uuid}, socket) do
+    case fetch_send_profile(uuid) do
+      nil -> {:noreply, profile_gone(socket)}
+      send_profile -> handle_delete(socket, send_profile)
+    end
+  end
+
+  # The uuid is the client's: a profile deleted in another tab, or a value
+  # that is not a uuid, is "not found" rather than a crash.
+  defp fetch_send_profile(uuid) do
+    case Ecto.UUID.cast(uuid) do
+      {:ok, uuid} -> SendProfiles.get_send_profile(uuid)
+      :error -> nil
+    end
+  end
+
+  defp profile_gone(socket) do
+    socket
+    |> put_flash(:error, gettext("Send profile not found"))
+    |> assign(:send_profiles, SendProfiles.list_send_profiles())
+  end
+
+  defp make_default(socket, send_profile) do
     case SendProfiles.set_default_send_profile(send_profile) do
       {:ok, _updated} ->
         {:noreply,
@@ -58,13 +85,7 @@ defmodule PhoenixKitWeb.Live.Settings.SendProfiles do
     end
   end
 
-  def handle_event("delete_send_profile", %{"uuid" => uuid}, socket) do
-    handle_delete(socket, uuid)
-  end
-
-  defp handle_delete(socket, uuid) do
-    send_profile = SendProfiles.get_send_profile!(uuid)
-
+  defp handle_delete(socket, send_profile) do
     case SendProfiles.delete_send_profile(send_profile) do
       {:ok, _} ->
         {:noreply,
