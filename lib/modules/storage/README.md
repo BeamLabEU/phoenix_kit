@@ -1175,7 +1175,12 @@ owner makes it **public** when creating it (below), and its members are `manager
   the trash until restored. Only where an admin switched on the automatic emptying
   (`trash_auto_empty_enabled`, off by default) is it purged, bytes included, after
   `trash_retention_days` (`PurgeLibraryJob`, queued by the daily prune, which
-  checks again when it runs). A library whose owner was deleted is purged either way. Deleting a user trashes the libraries they own
+  checks again when it runs). A library whose owner was deleted is purged either way.
+  The owner can also delete a trashed library permanently ("Delete permanently" in the
+  trash, `Libraries.purge_trashed_library/2`): until then it counts against their quota.
+  A purge marks the library `purging` first (it can no longer be restored); a purge that
+  did not finish is started again by the daily prune whatever the switch says, since
+  it cannot be restored. Deleting a user trashes the libraries they own
   first (the database refuses otherwise, V203), and keeps their uploads
   elsewhere with no uploader.
 - **Admins:** an Owner or Admin can open a user's library at

@@ -99,6 +99,10 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
        libraries; a host without it gets no hooks and no notice at all.
        Proves the file exists, not that Plug.Static, a proxy or an asset
        host serves it — only a browser can prove that.
+   30. **Automatic Deletion** — which automatic clean-ups are switched off
+       (`PhoenixKit.Settings.AutomaticDeletions`). Every one is off by
+       default, so this is information, never a warning: a site upgraded from
+       a release that deleted on its own learns that it no longer does.
   """
 
   use Mix.Task
@@ -119,6 +123,7 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
   alias PhoenixKit.Modules.Sitemap.RouteResolver
   alias PhoenixKit.Modules.Storage.Dimension
   alias PhoenixKit.Modules.Storage.VariantSets
+  alias PhoenixKit.Settings.AutomaticDeletions
   alias PhoenixKit.Utils.Routes
 
   @shortdoc "Diagnoses PhoenixKit installation, migration, and runtime issues"
@@ -194,6 +199,7 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
         run_check("Demo Auth Pages", fn -> check_demo_routes() end),
         run_check("Variant Set Standard Sizes", fn -> check_variant_sets(prefix) end),
         run_check("Image Sizes From an Older Pipeline", fn -> check_variant_pipeline(prefix) end),
+        run_check("Automatic Deletion", fn -> check_automatic_deletions(prefix) end),
         run_check("Manifest Repair (dry-run)", fn -> check_manifest_repair(prefix) end),
         run_check("Integration Key", fn -> check_integration_key(opts[:fingerprint] || false) end)
       ] ++ git_hooks_check()
@@ -2829,6 +2835,17 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
   catch
     :exit, _ -> {:pass, "Crawler settings unreadable (no database?) — skipping."}
   end
+
+  # Every automatic clean-up is opt-in (`PhoenixKit.Settings.AutomaticDeletions`):
+  # name the ones that are off, so a site upgraded from a release that deleted
+  # on its own learns that it no longer does. Always a PASS: off is the default.
+  defp check_automatic_deletions(prefix),
+    do: automatic_deletions_verdict(AutomaticDeletions.read_off(get_repo!(), prefix))
+
+  @doc false
+  # The pure half of the "Automatic Deletion" check (`run/1` is not a test seam).
+  @spec automatic_deletions_verdict({:ok, [map()]} | :error) :: {:pass, String.t()}
+  def automatic_deletions_verdict(read), do: {:pass, AutomaticDeletions.doctor_line(read)}
 
   # A passkey works only on the domain it was made for (V231): one made before the
   # site moved signs nobody in. Compared with the host of the `site_url` setting,

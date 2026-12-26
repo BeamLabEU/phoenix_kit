@@ -644,7 +644,9 @@ defmodule PhoenixKitWeb.Live.Users.OwnStorageUITest do
       assert html =~ "Your bucket: my-photos"
       # The trash is not emptied automatically by default: nothing says its
       # files will be deleted.
-      assert html =~ "It stays in the trash, with its files, until it is restored."
+      assert html =~
+               "It stays in the trash, with its files, until it is restored or deleted permanently."
+
       refute html =~ "including the copies in your own bucket"
 
       # Once the trash is emptied automatically, the dialog says the copies in
