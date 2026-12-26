@@ -20,6 +20,7 @@ defmodule PhoenixKit.Install.PatchLedger do
   | `daisyui_themes` | `themes: false` → `themes: all` on the daisyUI plugin in `app.css` |
   | `css_sources_import` | `@import "./_phoenix_kit_sources.css";` in `app.css` |
   | `theme_bootstrap` | the theme bootstrap in the root layout — opt-in only, see `mix phoenix_kit.update --install-root-theme` |
+  | `admin_label_options` | the commented admin-area naming block at the end of `config/config.exs` |
 
   Required configuration (Ueberauth, Hammer, the Oban block and its
   supervisor child, the compilers, the boot hook) and security-relevant
@@ -48,7 +49,7 @@ defmodule PhoenixKit.Install.PatchLedger do
       # .phoenix_kit.exs
       %{
         patches: %{"module_js_seed" => :applied, "oban_queues:posts" => :declined},
-        daisyui_notice: %{kit: "3.1.0", daisyui: "5.5.20"}
+        daisyui_notice: %{kit: "3.1.0", daisyui: "5.5.20", minimum: "5.6.0"}
       }
 
   Edit it by hand or with the flags. It also remembers which daisyUI notice
@@ -58,7 +59,7 @@ defmodule PhoenixKit.Install.PatchLedger do
   @file_name ".phoenix_kit.exs"
   @state_key {__MODULE__, :state}
 
-  @declinable ~w(module_js_seed oban_queues daisyui_themes css_sources_import theme_bootstrap)
+  @declinable ~w(module_js_seed oban_queues daisyui_themes css_sources_import theme_bootstrap admin_label_options)
   @not_declinable ~w(body_guard ueberauth hammer oban_config oban_supervisor compilers boot_hook)
 
   @type outcome :: :applied | :declined

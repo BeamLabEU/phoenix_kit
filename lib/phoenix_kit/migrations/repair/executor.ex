@@ -234,11 +234,16 @@ defmodule PhoenixKit.Migrations.Repair.Executor do
 
   defp duplicate_diagnostic(_repo, _shape, _prefix), do: ""
 
+  # No statement timeout: an index on a large table takes longer than the
+  # repo's default 15s, and a timed-out statement would kill the connection
+  # (and the run) at the same object on every attempt. A connection error is
+  # a finding like any other failure, so the objects after it are reached.
   defp execute_statement(repo, sql) do
-    repo.query!(sql, [], log: false)
+    repo.query!(sql, [], log: false, timeout: :infinity)
     :created
   rescue
     e in Postgrex.Error -> classify_error(e)
+    e in DBConnection.ConnectionError -> {:create_failed, Exception.message(e)}
   end
 
   defp classify_error(%Postgrex.Error{postgres: %{code: code}}) when code in @duplicate_codes do

@@ -101,7 +101,8 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
         explicitly also persists the config entry. On prefixed installs the
         task warns when your existing Oban config lacks the `prefix:` key.
       * `--status` - Show current installation status and available updates
-      * `--force` - Force update even if already up to date
+      * `--force` - Accepted for compatibility; it does not re-apply migrations
+        that already ran (see `mix phoenix_kit.repair`)
       * `--skip-assets` - Skip automatic asset rebuild check
       * `--yes` / `-y` - Skip confirmation prompts and run migrations automatically
       * `--no-start` - Migrate the database without starting the host
@@ -171,9 +172,6 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
         # Update without prompts (useful for CI/CD)
         mix phoenix_kit.update -y
 
-        # Force update with automatic migration
-        mix phoenix_kit.update --force -y
-
     ## Upgrading across releases
 
     Stop the application first (or run this on a separate checkout): the task
@@ -184,10 +182,12 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
     `PhoenixKit.Migrations.up_to!(MM, ...)`: a no-op on a database already at
     MM or later, a `BelowFloorError` naming the bridge release on one below
     this release's floor, and a `TargetAheadError` under a pin whose chain
-    stops before MM. It still needs a release that accepts NN: apply it on
-    every environment before moving the pin on. (Files written by earlier
-    releases call `PhoenixKit.Migrations.up(version: MM)` and are left as they
-    are; they raise the same two errors.) From 1.7.x the route is `1.7.236`
+    stops before MM (an `UndefinedFunctionError` under a pin before 3.10.0,
+    which has no `up_to!/2`). It still needs a release that accepts NN: apply
+    it on every environment before moving the pin on, and commit it together
+    with the pin that wrote it. (Files written by releases before 3.10.0
+    call `PhoenixKit.Migrations.up(version: MM)` and are left as they
+    are; run under 3.10.0 or later they raise the same two errors.) From 1.7.x the route is `1.7.236`
     (until V135), then
     `2.65.0` (until V225), then 3.x — see the "Upgrading to PhoenixKit 3.0"
     guide (`guides/upgrading-to-3.0.md`), which also lists the settings keys
@@ -237,6 +237,7 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
       PrefixConfig,
       RateLimiterConfig,
       TestFixturesIntegration,
+      TouchedFiles,
       ViewerLibraries
     }
 
@@ -256,7 +257,7 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
     def info(_argv, _composing_task) do
       %Igniter.Mix.Task.Info{
         group: :phoenix_kit,
-        example: "mix phoenix_kit.update --prefix auth --force",
+        example: "mix phoenix_kit.update --prefix auth",
         positional: [],
         schema: [
           prefix: :string,
@@ -320,8 +321,10 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
     defp add_missing_configuration(igniter, opts) do
       prefix = PrefixConfig.resolve_prefix(opts)
 
+      # No `PrefixConfig.add_prefix_configuration/3` here: the app is not
+      # started, so nothing can tell whether the flag's schema holds an
+      # installation. The second pass, which always follows, writes it.
       igniter
-      |> PrefixConfig.add_prefix_configuration(opts[:prefix])
       |> validate_and_fix_ueberauth_config()
       |> validate_and_add_hammer_config()
       |> ObanConfig.add_oban_configuration(prefix)
@@ -377,63 +380,78 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
         # second hands it to `full_update/2` (which decides whether it runs at all).
         igniter_pass = fn -> super(argv) end
 
-        # If --status flag, handle directly and exit
-        cond do
-          Keyword.get(elem(opts, 0), :status) ->
-            show_status(elem(opts, 0))
-            :ok
-
-          Keyword.get(elem(opts, 0), :migrate_only) ->
-            migrate_only_update(elem(opts, 0))
-
-          Keyword.get(elem(opts, 0), :no_start) ->
-            schema_only_update(elem(opts, 0))
-
-          true ->
-            # CRITICAL: Check if required configuration exists BEFORE starting app
-            # This prevents configuration timing issues where config is added via Igniter
-            # but the app has already started with cached (missing) configuration
-
-            # Check if this is a retry pass (automatic restart after adding config)
-            is_retry = Process.get(:phoenix_kit_retry_pass, false)
-            config_status = check_required_configuration()
-
-            case {config_status, is_retry} do
-              {:missing, false} ->
-                # First pass: Add configuration via Igniter without starting app
-                # Store config status in Process dictionary for igniter/1 to read
-                Process.put(:phoenix_kit_config_status, :missing)
-                show_missing_config_message(argv)
-                result = first_pass_with_ledger(elem(opts, 0), igniter_pass)
-
-                Process.delete(:phoenix_kit_config_status)
-
-                after_first_pass(elem(opts, 0), result, argv)
-
-              {:ok, _} ->
-                # Second pass (automatic or manual): Configuration exists, safe to start app
-                # Store config status in Process dictionary for igniter/1 to read
-                Process.put(:phoenix_kit_config_status, :ok)
-
-                run_second_pass(elem(opts, 0), igniter_pass)
-
-              {:missing, true} ->
-                # Safety: Configuration still missing after retry
-                Mix.shell().error("""
-
-                ❌ Configuration was not added successfully after automatic retry.
-
-                This may indicate a problem with your config/config.exs file.
-                Please check the file manually and ensure it's writable.
-
-                Then run manually:
-                  mix phoenix_kit.update #{Enum.join(argv, " ")}
-                """)
-
-                Process.delete(:phoenix_kit_retry_pass)
-                :error
-            end
+        # If --status flag, handle directly and exit: it writes nothing, so it
+        # is not wrapped (the wrapper hashes every project file twice). Every
+        # other run ends with the list of files it touched (TouchedFiles:
+        # Igniter shows a diff only when it asks, and the steps after it write
+        # on their own).
+        if Keyword.get(elem(opts, 0), :status) do
+          show_status(elem(opts, 0))
+          :ok
+        else
+          TouchedFiles.around(fn -> dispatch(opts, argv, igniter_pass) end)
         end
+      end
+    end
+
+    defp dispatch(opts, argv, igniter_pass) do
+      cond do
+        Keyword.get(elem(opts, 0), :migrate_only) ->
+          migrate_only_update(elem(opts, 0))
+
+        Keyword.get(elem(opts, 0), :no_start) ->
+          schema_only_update(elem(opts, 0))
+
+        true ->
+          # CRITICAL: Check if required configuration exists BEFORE starting app
+          # This prevents configuration timing issues where config is added via Igniter
+          # but the app has already started with cached (missing) configuration
+
+          # Check if this is a retry pass (automatic restart after adding config)
+          is_retry = Process.get(:phoenix_kit_retry_pass, false)
+          config_status = check_required_configuration()
+
+          case {config_status, is_retry} do
+            {:missing, false} ->
+              # First pass: Add configuration via Igniter without starting app
+              # Store config status in Process dictionary for igniter/1 to read
+              Process.put(:phoenix_kit_config_status, :missing)
+              show_missing_config_message(argv)
+              result = first_pass_with_ledger(elem(opts, 0), igniter_pass)
+
+              Process.delete(:phoenix_kit_config_status)
+
+              after_first_pass(elem(opts, 0), result, argv)
+
+            {:ok, _} ->
+              # Second pass (automatic or manual): Configuration exists, safe to start app
+              # Store config status in Process dictionary for igniter/1 to read
+              Process.put(:phoenix_kit_config_status, :ok)
+
+              run_second_pass(elem(opts, 0), igniter_pass)
+
+            {:missing, true} ->
+              # Safety: Configuration still missing after retry
+              Mix.shell().error("""
+
+              ❌ Configuration was not added successfully after automatic retry.
+
+              This may indicate a problem with your config/config.exs file.
+              Please check the file manually and ensure it's writable.
+
+              Then run manually:
+                mix phoenix_kit.update #{Enum.join(argv, " ")}
+              """)
+
+              Process.delete(:phoenix_kit_retry_pass)
+
+              # Not a return value: a Mix task's result does not set the exit
+              # status, and an install that was not updated must not exit 0.
+              Mix.raise(
+                "PhoenixKit update did NOT run: the required configuration is still missing. " <>
+                  "Nothing was migrated."
+              )
+          end
       end
     end
 
@@ -517,6 +535,14 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
       # OAuthConfigLoader, and module workers so they don't compete
       # for the 2 available DB connections during startup.
       Application.put_env(:phoenix_kit, :update_mode, true)
+
+      # The whole host application starts, its own workers and bots too: said first, so
+      # a side effect (a bot answering, a job running) is not a surprise.
+      # `--migrate-only` applies migrations without it.
+      Mix.shell().info(
+        "Starting the host application for the update (its own processes start too; " <>
+          "--migrate-only migrates without starting it)…"
+      )
 
       Mix.Task.run("app.start")
 
@@ -763,11 +789,20 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
       prefix = PrefixConfig.resolve_prefix(opts)
       force = opts[:force] || false
 
+      # Read once: it decides whether --prefix may be written into config, and
+      # what the update does below.
+      installation_status = Common.check_installation_status(prefix)
+
       # When --prefix is passed explicitly, persist it into config (covers
       # installs made before the installer started writing it; no-op when
       # already configured). Without the flag there is nothing to backfill
-      # from — config either already has it or the install is public.
-      igniter = PrefixConfig.add_prefix_configuration(igniter, opts[:prefix])
+      # from — config either already has it or the install is public. A flag
+      # that would move config to another schema does so only when an
+      # installation is there: a typo must not point the app at an empty one.
+      igniter =
+        PrefixConfig.add_prefix_configuration(igniter, opts[:prefix],
+          installed?: fn _prefix -> installation_found?(installation_status) end
+        )
 
       # Validate and fix Ueberauth configuration before update
       igniter = validate_and_fix_ueberauth_config(igniter)
@@ -801,13 +836,22 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
       # Second pass only (the first stops at `add_missing_configuration/2`):
       # configuration exists and the app is started, so the version is readable.
       handle_installation_status(
-        Common.check_installation_status(prefix),
+        installation_status,
         igniter,
         prefix,
         force,
         opts
       )
     end
+
+    @doc false
+    # Public for its tests: whether a `Common.check_installation_status/1` answer
+    # means a PhoenixKit installation is at that prefix. An unreadable version
+    # comment still means the table is there; an unreachable database proves
+    # nothing, so it is not a "found".
+    def installation_found?({:current_version, _}), do: true
+    def installation_found?({:unknown_version}), do: true
+    def installation_found?(_), do: false
 
     @doc false
     # The theme bootstrap in the host's ROOT layout is opt-in: the kit's admin
@@ -830,7 +874,9 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
     # Split out of `perform_igniter_update/2` to keep its cyclomatic
     # complexity down (credo's Refactor.CyclomaticComplexity) — this branch
     # was the below-floor addition's cost.
-    defp handle_installation_status({:not_installed}, igniter, prefix, _force, _opts) do
+    @doc false
+    # Public for its tests: what the update does for each installation status.
+    def handle_installation_status({:not_installed}, igniter, prefix, _force, _opts) do
       add_not_installed_notice(igniter, prefix)
     end
 
@@ -841,7 +887,7 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
     # database backfills still-NULL tracked columns with invented uuids and then
     # deletes the rows for matching no user. Two halves of one release must not
     # give opposite instructions; this one matches the migrator's.
-    defp handle_installation_status({:unknown_version}, igniter, prefix, _force, _opts) do
+    def handle_installation_status({:unknown_version}, igniter, prefix, _force, _opts) do
       Igniter.add_warning(igniter, """
 
       ❌ #{prefix}.phoenix_kit exists but carries no readable version comment.
@@ -859,7 +905,7 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
       """)
     end
 
-    defp handle_installation_status({:unreachable, reason}, igniter, _prefix, _force, _opts) do
+    def handle_installation_status({:unreachable, reason}, igniter, _prefix, _force, _opts) do
       Igniter.add_warning(igniter, """
       ❌ Cannot reach the database to determine the installed PhoenixKit
       version (#{inspect(reason)}).
@@ -869,13 +915,13 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
       """)
     end
 
-    defp handle_installation_status(
-           {:current_version, current_version},
-           igniter,
-           prefix,
-           force,
-           opts
-         ) do
+    def handle_installation_status(
+          {:current_version, current_version},
+          igniter,
+          prefix,
+          force,
+          opts
+        ) do
       target_version = Common.current_version()
       floor_version = MigrationsPostgres.minimum_version()
 
@@ -892,10 +938,18 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
         current_version > 0 and current_version < floor_version ->
           add_below_floor_notice(igniter, current_version, floor_version)
 
-        current_version >= target_version && !force ->
-          add_already_up_to_date_notice(igniter, current_version)
+        # A database migrated by a newer release than the one running: there
+        # is nothing to apply, and saying "up to date" would hide a rollback.
+        current_version > target_version ->
+          add_ahead_of_code_notice(igniter, current_version, target_version)
 
-        current_version < target_version || force ->
+        # `--force` used to write a migration here too, which re-applied
+        # nothing (`up_to!/2` is a no-op at the target) and left a permanent
+        # file behind. The flag is still accepted, so scripts keep working.
+        current_version == target_version ->
+          add_already_up_to_date_notice(igniter, current_version, force)
+
+        current_version < target_version ->
           create_update_migration_with_igniter(
             igniter,
             prefix,
@@ -1080,17 +1134,42 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
 
     defp bridge_name(version), do: "PhoenixKit #{version}"
 
-    defp add_already_up_to_date_notice(igniter, current_version) do
+    defp add_already_up_to_date_notice(igniter, current_version, force) do
       current_version_padded = Common.pad_version(current_version)
+
+      force_note =
+        if force,
+          do: """
+
+          --force does not re-apply migrations that already ran. To check the
+          database against the schema this release expects, and repair it:
+            mix phoenix_kit.repair --dry-run
+          """,
+          else: ""
 
       notice = """
 
       ✅ PhoenixKit is already up to date (V#{current_version_padded}).
-
-      Use --force to regenerate the migration anyway.
+      #{force_note}\
       """
 
       Igniter.add_notice(igniter, notice)
+    end
+
+    defp add_ahead_of_code_notice(igniter, current_version, target_version) do
+      Igniter.add_notice(igniter, ahead_of_code_message(current_version, target_version))
+    end
+
+    @doc false
+    def ahead_of_code_message(current_version, target_version) do
+      """
+
+      ⚠️  The database is at V#{Common.pad_version(current_version)}, ahead of this release \
+      (V#{Common.pad_version(target_version)}). Nothing was generated or migrated.
+      A rollback, or phoenix_kit pinned back? The older code may query columns a later
+      migration changed: deploy the release that migrated this database, or run
+      mix phoenix_kit.status for the details.
+      """
     end
 
     defp add_migration_created_notice(igniter, migration_name, current_version, target_version) do
@@ -1197,10 +1276,12 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
       end
 
       # Oban's schema step-up, the migrate step, and module migrations
-      run_schema_steps(opts)
+      failed_modules = run_schema_steps(opts)
 
       # Show migration status summary
       show_migration_status(prefix)
+
+      raise_module_failures!(failed_modules)
     end
 
     @doc false
@@ -1226,7 +1307,29 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
       migrate_opts = Keyword.put(opts, :oban_staged, oban_staged)
       steps.migrate.(migrate_opts)
       steps.verify_oban.(oban_staged)
-      steps.modules.(opts)
+      opts |> steps.modules.() |> module_failures()
+    end
+
+    # What the modules step reports: the names of the modules it could not
+    # bring up to date. Anything else (a replaced step in a test) is none.
+    defp module_failures({:module_failures, names}) when is_list(names), do: names
+    defp module_failures(_other), do: []
+
+    @doc false
+    # A module left behind is an install that is not up to date, so the task
+    # must not exit 0 — the same rule as a pending core migration
+    # (`raise_pending_migration/2`). Raised by the callers of
+    # `run_schema_steps/2` once everything after the modules step has run: one
+    # module's failure skips nothing, it only decides the exit status.
+    def raise_module_failures!([]), do: :ok
+
+    def raise_module_failures!(names) when is_list(names) do
+      Mix.raise("""
+      PhoenixKit update is NOT finished. Not migrated: #{Enum.join(names, ", ")}.
+
+      The lines above say why for each module. Fix the cause and run
+      mix phoenix_kit.update again; mix phoenix_kit.status shows every chain.
+      """)
     end
 
     defp default_schema_steps do
@@ -1404,7 +1507,7 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
         --status, -s            Show current installation status and available updates
                                 Does not perform any changes
 
-        --force, -f             Force update even if already up to date
+        --force, -f             No effect on an up-to-date database (see phoenix_kit.repair)
                                 Useful for regenerating migrations
 
         --skip-assets           Skip automatic asset rebuild check
@@ -1480,9 +1583,6 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
         # Update without prompts (useful for CI/CD)
         mix phoenix_kit.update -y
 
-        # Force update and run migrations automatically
-        mix phoenix_kit.update --force -y
-
         # Update without rebuilding assets
         mix phoenix_kit.update --skip-assets
 
@@ -1531,7 +1631,7 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
       TROUBLESHOOTING
         If the update fails or you need to check status:
         • Check version: mix phoenix_kit.update --status
-        • Force regeneration: mix phoenix_kit.update --force
+        • Check the schema against this release: mix phoenix_kit.repair --dry-run
         • Manual migration: mix ecto.migrate
         • Rollback: mix ecto.rollback
         • App will not boot after upgrading the dep, because a host child
@@ -1549,24 +1649,43 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
     # in the parent app for each module that needs updating, then runs migrations.
     defp run_module_migrations(opts) do
       prefix = PrefixConfig.resolve_prefix(opts)
-      modules = MigrationModules.list(prefix: prefix)
+      migrate_modules(MigrationModules.list(prefix: prefix), prefix)
+    end
 
+    @doc false
+    # Public for its tests: the modules step over a `MigrationModules.list/1`
+    # result. `migrate` stands in for the write-and-migrate half.
+    #
+    # A module whose schema version could not be read is a failure too: its
+    # tables were not migrated, and a deploy script must not carry on as if
+    # they were.
+    def migrate_modules(modules, prefix, migrate \\ &migrate_pending_modules/2) do
       report_unreadable_modules(modules)
       report_ahead_modules(modules)
+
+      unreadable = modules |> MigrationModules.failed() |> Enum.map(& &1.name)
 
       case MigrationModules.pending(modules) do
         [] ->
           report_modules_up_to_date(modules)
+          {:module_failures, unreadable}
 
         pending ->
-          written = write_pending_module_migrations(pending, prefix)
-
-          if written != [] do
-            migrate_host_repo()
-          end
-
-          verify_module_migrations(written, prefix)
+          {:module_failures, unreadable ++ migrate.(pending, prefix)}
       end
+    end
+
+    # The names of the pending modules left behind: a module whose file could
+    # not be written, and one that is not at its target after the migrate step.
+    defp migrate_pending_modules(pending, prefix) do
+      written = write_pending_module_migrations(pending, prefix)
+
+      if written != [] do
+        migrate_host_repo()
+      end
+
+      not_written = for entry <- pending, entry not in written, do: entry.name
+      not_written ++ verify_module_migrations(written, prefix)
     end
 
     # Write every module's migration file FIRST, then migrate once. The old
@@ -1615,17 +1734,20 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
     # repo's own migration path, which is not necessarily the directory we
     # wrote to, and it exits 0 when it finds nothing to do — so an
     # unconditional "✅ migrated" could report success while no SQL ran at all.
-    defp verify_module_migrations([], _prefix), do: :ok
+    #
+    # Returns the names of the modules that are not confirmed up to date.
+    defp verify_module_migrations([], _prefix), do: []
 
     defp verify_module_migrations(written, prefix) do
       after_versions =
         MigrationModules.list(prefix: prefix)
         |> Map.new(&{&1.module, &1})
 
-      Enum.each(written, fn entry ->
+      Enum.flat_map(written, fn entry ->
         case Map.get(after_versions, entry.module) do
           %{status: :up_to_date, installed: installed} ->
             Mix.shell().info("✅ #{entry.name} migrated to V#{pad_version(installed)}")
+            []
 
           %{status: :error, error: error} ->
             Mix.shell().error(
@@ -1633,12 +1755,17 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
                 "Run mix phoenix_kit.status to confirm its schema version."
             )
 
+            [entry.name]
+
           %{status: :ahead_of_code, installed: installed} ->
             Mix.shell().error(
               "❌ #{entry.name} is now at V#{pad_version(installed)}, ahead of what " <>
                 "#{inspect(entry.migration_module)} expects (V#{pad_version(entry.target)}). " <>
                 "Something else migrated it further than this run asked for."
             )
+
+            # Not behind: reported, but not a module left unmigrated.
+            []
 
           %{installed: installed} ->
             Mix.shell().error(
@@ -1648,10 +1775,14 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
                 "`mix ecto.migrate` used."
             )
 
+            [entry.name]
+
           nil ->
             Mix.shell().error(
               "❌ #{entry.name} could not be re-read after migrating; its version is unknown."
             )
+
+            [entry.name]
         end
       end)
     end
@@ -2046,6 +2177,15 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
         {:current_version, _} ->
           steps.core_migration.(status, prefix)
 
+        # The database did not answer: the filenames cannot stand in for it
+        # (an install with only the installer's file reads as V1 and would
+        # get a v1_to_vN file whatever the database holds).
+        {:unreachable, reason} ->
+          Mix.raise(
+            "The database could not be reached (#{inspect(reason)}); nothing was written " <>
+              "or migrated. Fix the connection and run mix phoenix_kit.update --no-start again."
+          )
+
         # Not installed, or the version cannot be read: the step-up from the
         # migration FILENAMES, as before.
         _other ->
@@ -2128,21 +2268,26 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
 
       steps.app_config.()
 
-      steps.with_repo.(fn ->
-        status = steps.installation_status.(prefix)
-        refuse_below_floor!(opts, fn _prefix -> status end)
-        steps.core_migration.(status, prefix)
+      failed_modules =
+        steps.with_repo.(fn ->
+          status = steps.installation_status.(prefix)
+          refuse_below_floor!(opts, fn _prefix -> status end)
+          steps.core_migration.(status, prefix)
 
-        run_schema_steps(opts, %{
-          stage_oban: steps.stage_oban,
-          migrate: fn _opts ->
-            steps.migrate.()
-            steps.verify_core.(prefix)
-          end,
-          verify_oban: steps.verify_oban,
-          modules: steps.modules
-        })
-      end)
+          run_schema_steps(opts, %{
+            stage_oban: steps.stage_oban,
+            migrate: fn _opts ->
+              steps.migrate.()
+              steps.verify_core.(prefix)
+            end,
+            verify_oban: steps.verify_oban,
+            modules: steps.modules
+          })
+        end)
+        |> List.wrap()
+        |> Enum.filter(&is_binary/1)
+
+      raise_module_failures!(failed_modules)
 
       Mix.shell().info("""
 
@@ -2202,7 +2347,12 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
             Mix.shell().info("📦 PhoenixKit Update Migration Created: #{Path.join(dir, name)}")
         end
       else
-        Mix.shell().info("✅ PhoenixKit is already up to date (V#{Common.pad_version(current)}).")
+        if current > target,
+          do: Mix.shell().info(ahead_of_code_message(current, target)),
+          else:
+            Mix.shell().info(
+              "✅ PhoenixKit is already up to date (V#{Common.pad_version(current)})."
+            )
       end
     end
 

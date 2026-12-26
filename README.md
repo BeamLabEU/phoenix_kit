@@ -256,7 +256,7 @@ Content
 📦 phoenix_kit_knowledge_base — Linked markdown notes: vaults, tags, wiki-links, search
 📦 phoenix_kit_boards         — Collaborative infinite-canvas boards
 📦 phoenix_kit_photos         — A personal photo and video library, built for very large collections
-📦 phoenix_kit_open_graph     — Open Graph images and templates
+📦 phoenix_kit_og             — Open Graph images and templates (repo: phoenix_kit_open_graph)
 
 Commerce and operations
 📦 phoenix_kit_billing        — Payments, subscriptions, invoices
@@ -373,6 +373,9 @@ end
 mix deps.get
 mix phoenix_kit.install
 ```
+
+If the project already has igniter at an older version, `mix deps.get` keeps the
+locked one: run `mix deps.update igniter` first.
 
 `only: [:dev, :test]` is deliberate — igniter is build-time tooling and never
 reaches production. Every reference to it in PhoenixKit lives in the

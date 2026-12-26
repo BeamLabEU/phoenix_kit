@@ -20,6 +20,16 @@ defmodule PhoenixKit.Migrations.Postgres.HelpersTest do
       end
     end
 
+    test "refuses a prefix with a trailing newline" do
+      # `$` matches before a final newline, so "auth\n" used to pass and then
+      # match nothing in the catalogue lookups.
+      for bad <- ["auth\n", "public\n", "\nauth"] do
+        assert_raise ArgumentError, ~r/invalid PhoenixKit schema prefix/, fn ->
+          Helpers.validate_prefix!(bad)
+        end
+      end
+    end
+
     test "rejects SQL-injection shaped prefixes" do
       assert_raise ArgumentError, fn ->
         Helpers.validate_prefix!("public; DROP TABLE phoenix_kit_users;--")

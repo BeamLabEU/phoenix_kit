@@ -105,6 +105,7 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
 
   alias PhoenixKit.Install.ChildOrder
   alias PhoenixKit.Install.PrefixConfig
+  alias PhoenixKit.Install.TaskLogs
   alias PhoenixKit.Install.ViewerLibraries
   alias PhoenixKit.Integrations.Encryption
   alias PhoenixKit.Migrations.ExpectedSchema.Resolver
@@ -132,7 +133,9 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
   @lifeline_min_rescue_after :timer.minutes(30)
 
   @impl Mix.Task
-  def run(argv) do
+  def run(argv), do: TaskLogs.quiet(fn -> run_task(argv) end)
+
+  defp run_task(argv) do
     {opts, _argv, _errors} = OptionParser.parse(argv, switches: @switches, aliases: @aliases)
 
     # Start app with minimal footprint (same approach as phoenix_kit.update)
@@ -180,6 +183,9 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
         run_check("Oban Configuration", fn -> check_oban_config(oban_config) end),
         run_check("Declared Oban Queues", fn -> check_declared_queues(oban_config) end),
         run_check("Oban Cron Queues", fn -> check_cron_queues(oban_config) end),
+        run_check("Missing Cron Entries", fn ->
+          check_missing_cron(oban_config, required_cron_workers(), config_text())
+        end),
         run_check("Oban Schema", fn -> check_oban_schema(prefix, oban_config) end),
         run_check("PhoenixKit Supervisor", fn -> check_supervisor_state() end),
         run_check("Child Start Order", fn -> check_child_order() end),
@@ -2078,6 +2084,86 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
 
   def check_cron_queues(_other), do: {:pass, "Oban configured (non-keyword config)"}
 
+  @doc """
+  Reports workers PhoenixKit or an enabled module expects in the crontab that the live
+  crontab doesn't have. `required` is worker names (strings); a worker named in
+  `config_text` anyway (a commented-out entry is how a host declines one, the rule
+  `mix phoenix_kit.update` follows) counts as declined, not missing.
+  """
+  @spec check_missing_cron(keyword() | nil | term(), [String.t()], String.t()) ::
+          {:pass | :warn, String.t()}
+  def check_missing_cron(config, required, config_text) when is_list(config) do
+    cond do
+      Keyword.get(config, :testing, :disabled) in [:inline, :manual] ->
+        {:pass, "Oban is in testing mode — no crontab runs."}
+
+      Keyword.get(config, :plugins, []) == false ->
+        {:pass, "Oban plugins are disabled on this node (plugins: false)."}
+
+      true ->
+        live =
+          config
+          |> crontab_entries()
+          |> Enum.flat_map(fn
+            {_expr, worker} -> [worker_name(worker)]
+            {_expr, worker, _opts} -> [worker_name(worker)]
+            _ -> []
+          end)
+          |> MapSet.new()
+
+        missing =
+          Enum.reject(required, &(MapSet.member?(live, &1) or String.contains?(config_text, &1)))
+
+        case missing do
+          [] ->
+            {:pass, "Every cron worker PhoenixKit and its modules expect is scheduled."}
+
+          missing ->
+            {:warn,
+             "Not in the crontab (their jobs never run): #{Enum.join(missing, ", ")}. " <>
+               "`mix phoenix_kit.update --yes` adds them; to decline one, keep it in " <>
+               "config.exs as a commented-out crontab line."}
+        end
+    end
+  end
+
+  def check_missing_cron(_config, _required, _text), do: {:pass, "Oban not configured"}
+
+  defp worker_name(worker) when is_atom(worker),
+    do: worker |> Atom.to_string() |> String.replace_prefix("Elixir.", "")
+
+  defp worker_name(worker) when is_binary(worker), do: worker
+  defp worker_name(_), do: ""
+
+  # What the kit and the enabled modules expect; nothing when the installer helpers are not
+  # compiled (Igniter absent).
+  defp required_cron_workers do
+    # Through a variable: the module is compiled only with Igniter present.
+    oban_config = PhoenixKit.Install.ObanConfig
+
+    kit =
+      if Code.ensure_loaded?(oban_config) and
+           function_exported?(oban_config, :required_kit_cron_workers, 0),
+         do: oban_config.required_kit_cron_workers(),
+         else: []
+
+    modules =
+      try do
+        {entries, _conflicts} = PhoenixKit.ObanCrons.declared()
+        Enum.map(entries, fn {_expr, worker} -> worker_name(worker) end)
+      rescue
+        _ -> []
+      end
+
+    Enum.uniq(kit ++ modules)
+  end
+
+  defp config_text do
+    ["config/config.exs", "config/runtime.exs", "config/prod.exs", "config/dev.exs"]
+    |> Enum.filter(&File.exists?/1)
+    |> Enum.map_join("\n", &File.read!/1)
+  end
+
   # `flat_map` rather than "find the Cron plugin", and the top-level key as
   # well as the plugin: Oban still accepts `crontab:` directly on the Oban
   # config and promotes it into a Cron plugin itself
@@ -2091,11 +2177,21 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
       |> Keyword.get(:plugins, [])
       |> normalize_oban_list()
       |> Enum.flat_map(fn
-        {Oban.Plugins.Cron, opts} when is_list(opts) -> Keyword.get(opts, :crontab, [])
-        _ -> []
+        {plugin, opts} when plugin in [Oban.Plugins.Cron, Oban.Cron] and is_list(opts) ->
+          Keyword.get(opts, :crontab, [])
+
+        _ ->
+          []
       end)
 
-    plugin_entries ++ Keyword.get(config, :crontab, [])
+    # Oban 2.24's top-level `cron: [crontab: [...]]` too (the installer writes into it).
+    cron_entries =
+      case Keyword.get(config, :cron) do
+        opts when is_list(opts) -> opts |> Keyword.get(:crontab, []) |> normalize_oban_list()
+        _ -> []
+      end
+
+    plugin_entries ++ cron_entries ++ Keyword.get(config, :crontab, [])
   end
 
   defp check_entry_queues([], _queues),

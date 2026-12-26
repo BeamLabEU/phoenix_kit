@@ -64,6 +64,98 @@ defmodule Mix.Tasks.PhoenixKit.UpdateObanSchemaTest do
            ]
   end
 
+  describe "a module left unmigrated" do
+    test "is what the schema steps return, after every step has run" do
+      left_behind = %{modules: fn _opts -> {:module_failures, ["Shop", "Posts"]} end}
+
+      assert Update.run_schema_steps([prefix: "public"], recording_steps(self(), left_behind)) ==
+               ["Shop", "Posts"]
+
+      assert [{:stage_oban, _}, {:migrate, _}, {:verify_oban, _}] = steps_run()
+    end
+
+    test "is none when the modules step reports none, or is replaced" do
+      none = %{modules: fn _opts -> {:module_failures, []} end}
+      assert Update.run_schema_steps([prefix: "public"], recording_steps(self(), none)) == []
+      assert Update.run_schema_steps([prefix: "public"], recording_steps(self())) == []
+    end
+
+    test "fails the task: an install that is not up to date must not exit 0" do
+      assert Update.raise_module_failures!([]) == :ok
+
+      error = assert_raise Mix.Error, fn -> Update.raise_module_failures!(["Shop", "Posts"]) end
+
+      assert error.message =~ "NOT finished"
+      assert error.message =~ "Shop, Posts"
+    end
+  end
+
+  defp entry(name, status, extra \\ %{}) do
+    Map.merge(
+      %{
+        name: name,
+        module: nil,
+        migration_module: :"Elixir.#{name}.Migration",
+        installed: 1,
+        target: 1,
+        status: status,
+        error: nil
+      },
+      extra
+    )
+  end
+
+  # Review of #1118, M4: a module whose schema version could not be read was
+  # printed and left out of the failures, so the update exited 0.
+  describe "the modules step" do
+    test "counts a module whose schema version could not be read as not migrated" do
+      modules = [
+        entry("Shop", :error, %{installed: 0, target: nil, error: "connection closed"}),
+        entry("Posts", :up_to_date)
+      ]
+
+      output =
+        ExUnit.CaptureIO.capture_io(fn ->
+          assert Update.migrate_modules(modules, "public", fn _, _ -> flunk("nothing pending") end) ==
+                   {:module_failures, ["Shop"]}
+        end)
+
+      assert output =~ "Shop: could not read schema version"
+    end
+
+    test "adds the unreadable modules to the pending ones left behind" do
+      modules = [
+        entry("Shop", :error, %{installed: 0, target: nil, error: "connection closed"}),
+        entry("Posts", :needs_update, %{installed: 1, target: 2})
+      ]
+
+      ExUnit.CaptureIO.capture_io(fn ->
+        assert Update.migrate_modules(modules, "public", fn [%{name: "Posts"}], "public" ->
+                 ["Posts"]
+               end) == {:module_failures, ["Shop", "Posts"]}
+      end)
+    end
+
+    test "reports none when every module is up to date" do
+      ExUnit.CaptureIO.capture_io(fn ->
+        assert Update.migrate_modules([entry("Posts", :up_to_date)], "public") ==
+                 {:module_failures, []}
+      end)
+    end
+  end
+
+  describe "installation_found?/1 (whether --prefix may replace the configured prefix)" do
+    test "an installed schema, even one whose version comment is unreadable, is found" do
+      assert Update.installation_found?({:current_version, 243})
+      assert Update.installation_found?({:unknown_version})
+    end
+
+    test "an empty schema, or a database that cannot be reached, is not" do
+      refute Update.installation_found?({:not_installed})
+      refute Update.installation_found?({:unreachable, :econnrefused})
+    end
+  end
+
   test "it runs with nothing from core in the options — no core status gates it" do
     # The only input is the task's own options; nothing here says whether
     # core had a migration to run, and the Oban step must not need to know.
