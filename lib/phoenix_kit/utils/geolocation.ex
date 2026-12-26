@@ -24,13 +24,12 @@ defmodule PhoenixKit.Utils.Geolocation do
   over plain HTTP on its free tier: the visitor's address would cross the
   network unencrypted, so it is used only when a site names it here.
 
-  `:internetdata` ([InternetData](https://internetdata.io), over HTTPS) is
-  also used only when a site names it. It answers the country without a key; the
-  region and city come with a key whose plan has them. Ask the service for its
-  request limits, and name a second provider for when they are reached:
+  Any other service is a module of the site or of a package, which implements
+  `PhoenixKit.Geolocation.Provider` and is named in the same list:
 
-      config :phoenix_kit, :geolocation_providers, [:internetdata, :ipwho_is]
-      config :phoenix_kit, :internetdata_api_key, System.get_env("INTERNETDATA_API_KEY")
+      config :phoenix_kit, :geolocation_providers, [MyApp.OurGeolocation, :ipwho_is]
+
+  Guide: [Your own geolocation provider](geolocation-providers.md).
 
   ## Usage
 
@@ -113,31 +112,57 @@ defmodule PhoenixKit.Utils.Geolocation do
 
   @default_providers [:ipapi_co, :ipwho_is]
 
-  @known_providers [:ipapi_co, :ipwho_is, :ip_api, :internetdata]
+  @built_in_providers [:ipapi_co, :ipwho_is, :ip_api]
+
+  # What a provider module gets before it counts as failed: as long as a
+  # built-in one can take (3 s to connect, 5 s to answer). Tests shorten it with
+  # `config :phoenix_kit, :geolocation_module_timeout`.
+  @module_timeout 8_000
+
+  # The region and city columns hold 100 characters, and the user changeset refuses
+  # a longer value: a long name must not stop the sign-up.
+  @max_part_length 100
 
   @doc false
-  # A list with no known provider in it (a typo, or names given as strings)
+  # A list with no usable provider in it (a typo, or names given as strings)
   # would turn every lookup off without a word; it reads as the default.
   def providers do
     case Application.get_env(:phoenix_kit, :geolocation_providers, @default_providers) do
       list when is_list(list) and list != [] ->
-        case Enum.filter(list, &(&1 in @known_providers)) do
-          [] ->
-            Logger.warning(
-              "PhoenixKit: :geolocation_providers names no known provider " <>
-                "(#{inspect(@known_providers)}); using the default #{inspect(@default_providers)}"
-            )
+        case Enum.split_with(list, &provider?/1) do
+          {usable, []} ->
+            usable
 
+          {[], unusable} ->
+            warn_unusable(unusable, "using the default #{inspect(@default_providers)}")
             @default_providers
 
-          known ->
-            known
+          {usable, unusable} ->
+            warn_unusable(unusable, "skipping it")
+            usable
         end
 
       _ ->
         @default_providers
     end
   end
+
+  defp warn_unusable(entries, consequence) do
+    Logger.warning(
+      "PhoenixKit: :geolocation_providers names no known provider in #{inspect(entries)} " <>
+        "(built in: #{inspect(@built_in_providers)}; anything else is a module that " <>
+        "implements PhoenixKit.Geolocation.Provider); #{consequence}"
+    )
+  end
+
+  defp provider?(provider) when provider in @built_in_providers, do: true
+
+  defp provider?(provider) when is_atom(provider) do
+    Code.ensure_loaded?(provider) and function_exported?(provider, :name, 0) and
+      function_exported?(provider, :lookup, 1)
+  end
+
+  defp provider?(_provider), do: false
 
   @doc false
   # The configured services as the settings page names them, in the order they are asked.
@@ -147,7 +172,16 @@ defmodule PhoenixKit.Utils.Geolocation do
   defp provider_name(:ipapi_co), do: "ipapi.co"
   defp provider_name(:ipwho_is), do: "ipwho.is"
   defp provider_name(:ip_api), do: "http://ip-api.com"
-  defp provider_name(:internetdata), do: "internetdata.io"
+
+  # The settings page must open whatever a site's module does.
+  defp provider_name(module) do
+    case module.name() do
+      name when is_binary(name) -> presence(name) || inspect(module)
+      _ -> inspect(module)
+    end
+  catch
+    _, _ -> inspect(module)
+  end
 
   defp perform_lookup(ip_address) do
     Enum.reduce_while(
@@ -163,10 +197,13 @@ defmodule PhoenixKit.Utils.Geolocation do
         {:halt, {:ok, Map.new(location, fn {part, name} -> {part, presence(name)} end)}}
 
       {:error, reason} = error ->
-        Logger.warning("Geolocation lookup with #{provider} failed: #{reason}")
+        Logger.warning("Geolocation lookup with #{provider_label(provider)} failed: #{reason}")
         {:cont, error}
     end
   end
+
+  defp provider_label(provider) when provider in @built_in_providers, do: provider
+  defp provider_label(module), do: inspect(module)
 
   # A service may write a part it does not know as "".
   defp presence(name) when is_binary(name), do: if(String.trim(name) != "", do: name)
@@ -175,7 +212,57 @@ defmodule PhoenixKit.Utils.Geolocation do
   defp lookup_with(:ipapi_co, ip), do: lookup_with_ipapi_co(ip)
   defp lookup_with(:ipwho_is, ip), do: lookup_with_ipwho_is(ip)
   defp lookup_with(:ip_api, ip), do: lookup_with_ip_api(ip)
-  defp lookup_with(:internetdata, ip), do: lookup_with_internetdata(ip)
+  defp lookup_with(module, ip), do: lookup_with_module(module, ip)
+
+  # A module core does not own runs during a sign-up, so it gets a process of its
+  # own: neither a crash nor a hang in it reaches the caller.
+  defp lookup_with_module(module, ip) do
+    timeout = Application.get_env(:phoenix_kit, :geolocation_module_timeout, @module_timeout)
+
+    task =
+      Task.Supervisor.async_nolink(PhoenixKit.TaskSupervisor, fn -> call_module(module, ip) end)
+
+    case Task.yield(task, timeout) || Task.shutdown(task, :brutal_kill) do
+      {:ok, answer} -> module_answer(answer)
+      {:exit, _reason} -> {:error, "the provider crashed"}
+      nil -> {:error, "no answer within #{timeout} ms"}
+    end
+  catch
+    :exit, _ -> {:error, "no task supervisor to run the provider"}
+  end
+
+  # The exception's name only: its message may hold the request, and so the key.
+  defp call_module(module, ip) do
+    module.lookup(ip)
+  rescue
+    error -> {:error, "the provider raised #{inspect(error.__struct__)}"}
+  catch
+    kind, _ -> {:error, "the provider failed (#{kind})"}
+  end
+
+  # The answer is stored on the user row, so only what fits there passes.
+  defp module_answer({:ok, %{"country_code" => <<a, b>>} = data})
+       when (a in ?A..?Z or a in ?a..?z) and (b in ?A..?Z or b in ?a..?z) do
+    {:ok,
+     %{
+       "country" => module_part(data["country"]),
+       "country_code" => String.upcase(<<a, b>>),
+       "region" => module_part(data["region"]),
+       "city" => module_part(data["city"])
+     }}
+  end
+
+  defp module_answer({:error, reason}) when is_binary(reason), do: {:error, reason}
+  defp module_answer({:error, _reason}), do: {:error, "the provider has no answer"}
+  defp module_answer(_answer), do: {:error, "the answer has no two-letter country_code"}
+
+  defp module_part(name) when is_binary(name) do
+    if String.valid?(name) and not String.contains?(name, <<0>>) and
+         String.length(name) <= @max_part_length,
+       do: name
+  end
+
+  defp module_part(_name), do: nil
 
   defp lookup_with_ip_api(ip_address) do
     url =
@@ -249,36 +336,6 @@ defmodule PhoenixKit.Utils.Geolocation do
     end
   end
 
-  # An address it has no country for (a reserved one, say) answers 200 with an
-  # empty country, which is an error here so that the next provider is tried.
-  defp lookup_with_internetdata(ip_address) do
-    url = "https://api.internetdata.io/#{ip_address}"
-
-    case make_http_request(url, internetdata_auth()) do
-      {:ok, %{"location" => %{"country" => <<_, _>> = country_code} = data}} ->
-        {:ok,
-         %{
-           "country" => data["country_name"],
-           "country_code" => country_code,
-           "region" => data["region"],
-           "city" => data["city"]
-         }}
-
-      {:ok, _} ->
-        {:error, "internetdata.io has no country for the address"}
-
-      {:error, reason} ->
-        {:error, "HTTP request failed: #{reason}"}
-    end
-  end
-
-  defp internetdata_auth do
-    case Application.get_env(:phoenix_kit, :internetdata_api_key) do
-      key when is_binary(key) and key != "" -> [auth: {:bearer, key}]
-      _ -> []
-    end
-  end
-
   # Uses Req (which rides its own auto-started Finch pool) rather than calling
   # Finch directly against a `PhoenixKit.Finch` pool that nothing starts. All the
   # APIs return JSON, so Req decodes the body to a map for us. `retry: false`
@@ -292,12 +349,12 @@ defmodule PhoenixKit.Utils.Geolocation do
     :phoenix_kit |> Application.get_env(:geolocation_req_options, []) |> Keyword.take([:plug])
   end
 
-  defp make_http_request(url, extra_opts \\ []) do
+  defp make_http_request(url) do
     # The connect step gets its own bound: Req's default is 30 s, and the
     # providers are tried one after another during a sign-up.
     opts = [receive_timeout: 5_000, connect_options: [timeout: 3_000], retry: false]
 
-    case Req.get(url, opts ++ extra_opts ++ req_options()) do
+    case Req.get(url, opts ++ req_options()) do
       {:ok, %{status: 200, body: body}} when is_map(body) ->
         {:ok, body}
 

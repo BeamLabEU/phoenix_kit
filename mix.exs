@@ -601,6 +601,7 @@ defmodule PhoenixKit.MixProject do
         "guides/offline-media.md",
         "guides/sign-in-on-your-own-page.md",
         "guides/email-proof.md",
+        "guides/geolocation-providers.md",
         "lib/phoenix_kit/dashboard/ADMIN_README.md"
       ],
       groups_for_extras: [

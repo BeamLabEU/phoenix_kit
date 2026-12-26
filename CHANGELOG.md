@@ -50,11 +50,13 @@
   Set `config :phoenix_kit, :offline, build_id: ...` to a public string shared
   by nodes serving the same build. A tab from a different build must reload,
   even when script names stay the same. See [Deployments](guides/offline-media.md#deployments).
-- **InternetData as a geolocation provider.** Name `:internetdata` in
-  `config :phoenix_kit, :geolocation_providers` to look addresses up at internetdata.io over
-  HTTPS. The country needs no key; `config :phoenix_kit, :internetdata_api_key` adds the
-  region and city where the key's plan has them. The default providers stay the same.
-  Settings -> Users now names the services the site has configured instead of the defaults.
+- **Your own geolocation provider.** `config :phoenix_kit, :geolocation_providers` now also
+  takes a module of the site or of a package that implements `PhoenixKit.Geolocation.Provider`
+  (`name/0` and `lookup/1`). Core runs it with a time limit, and a module that raises or
+  answers something unusable passes the lookup to the next provider. The built-in services and
+  the defaults stay the same. An entry that is neither is now named in a log warning.
+  Settings -> Users names the services the site has configured instead of the defaults.
+  Guide: [Your own geolocation provider](guides/geolocation-providers.md).
 
 ### Changed
 
