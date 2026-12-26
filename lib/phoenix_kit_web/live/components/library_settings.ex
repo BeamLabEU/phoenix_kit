@@ -127,6 +127,7 @@ defmodule PhoenixKitWeb.Live.Components.LibrarySettings do
     |> assign(:membership_history, history)
     |> assign(:activity_refresh, System.unique_integer([:positive]))
     |> assign(:trashed, Libraries.list_trashed_user_libraries(Scope.user_uuid(scope)))
+    |> assign(:trash_auto_empty?, PhoenixKit.Modules.Storage.trash_auto_empty?())
     |> assign(:owned, owned)
     |> assign(:shared, shared)
     |> assign(:media, media)
@@ -1139,7 +1140,7 @@ defmodule PhoenixKitWeb.Live.Components.LibrarySettings do
     end
   end
 
-  defp trash_confirm(library, own_storage) do
+  defp trash_confirm(library, own_storage, true = _auto_empty?) do
     if Map.has_key?(own_storage, to_string(library.uuid)) do
       gettext(
         "Move “%{name}” to the trash? Its files are deleted for good after the trash period, including the copies in your own bucket, and its members lose it now.",
@@ -1151,6 +1152,13 @@ defmodule PhoenixKitWeb.Live.Components.LibrarySettings do
         name: library.name
       )
     end
+  end
+
+  defp trash_confirm(library, _own_storage, _auto_empty?) do
+    gettext(
+      "Move “%{name}” to the trash? Its members lose it now. It stays in the trash, with its files, until it is restored.",
+      name: library.name
+    )
   end
 
   @doc false
@@ -1475,7 +1483,7 @@ defmodule PhoenixKitWeb.Live.Components.LibrarySettings do
                     phx-click="trash"
                     phx-target={@myself}
                     phx-value-uuid={library.uuid}
-                    data-confirm={trash_confirm(library, @own_storage)}
+                    data-confirm={trash_confirm(library, @own_storage, @trash_auto_empty?)}
                     icon="hero-trash"
                     label={gettext("Trash")}
                     variant="error"
@@ -1614,9 +1622,15 @@ defmodule PhoenixKitWeb.Live.Components.LibrarySettings do
       >
         <.section_header icon="hero-trash" title={gettext("Trash")} />
         <p class="text-sm text-base-content/60">
-          {gettext(
-            "A library in the trash is deleted for good, with its files, after the trash period."
-          )}
+          {if @trash_auto_empty?,
+            do:
+              gettext(
+                "A library in the trash is deleted for good, with its files, after the trash period."
+              ),
+            else:
+              gettext(
+                "A library in the trash stays there, with its files, until it is restored. The trash is not emptied automatically."
+              )}
         </p>
         <.table_default id={"#{@id}-trash-table"} size="sm">
           <.table_default_body>

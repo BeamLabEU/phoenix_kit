@@ -1171,9 +1171,11 @@ owner makes it **public** when creating it (below), and its members are `manager
   existing active account. **Nothing in PhoenixKit calls them**: whether accounts get
   one is the host's call (Fotki makes one for every new account, from the
   `:user_created` event).
-- **Trash and deletion:** a trashed library frees its name at once and is
-  purged, bytes included, after `trash_retention_days` (`PurgeLibraryJob`,
-  queued by the daily prune). Deleting a user trashes the libraries they own
+- **Trash and deletion:** a trashed library frees its name at once and stays in
+  the trash until restored. Only where an admin switched on the automatic emptying
+  (`trash_auto_empty_enabled`, off by default) is it purged, bytes included, after
+  `trash_retention_days` (`PurgeLibraryJob`, queued by the daily prune, which
+  checks again when it runs). A library whose owner was deleted is purged either way. Deleting a user trashes the libraries they own
   first (the database refuses otherwise, V203), and keeps their uploads
   elsewhere with no uploader.
 - **Admins:** an Owner or Admin can open a user's library at
@@ -1227,8 +1229,9 @@ Job kinds may return `log: metadata` in batch progress. The engine saves it as a
 `job.batch` Activity entry in the checkpoint transaction, guarded by the claim.
 No successful per-file entries are written. Problem details contain UUIDs and fixed
 codes; file and bucket names are resolved only after read authorization. Logs are
-paginated, follow `activity_retention_days`, and survive reloads/restarts. Runs
-follow `job_runs_retention_days` (both default to 90 days). Each interrupted batch
+paginated, survive reloads/restarts, and are kept until deleted: the activity and
+job-run prunes are off by default (`activity_prune_enabled`, `job_runs_prune_enabled`;
+once on, `activity_retention_days` / `job_runs_retention_days`, both 90 days). Each interrupted batch
 is recorded, and manual retries retain a link to the previous attempt. The Media
 page refreshes operations and logs every three seconds.
 
@@ -1464,8 +1467,10 @@ storage_max_upload_size_mb: "500"        # Per-file upload cap
 storage_max_upload_files: "100"          # Files one selection or drop may carry (1-1000)
 storage_max_concurrent_uploads: "5"      # The most files the upload manager sends at once (1-20)
 storage_resumable_uploads: "true"        # Send files in chunks the server keeps (pause carries on, reload resumes); "false" = LiveView's own uploader
-trash_retention_days: "30"               # How long the trash keeps a file before the daily prune deletes it
-bucket_log_retention_days: "30"          # How long a bucket's log entries are kept
+trash_auto_empty_enabled: "false"        # Off: nothing leaves the trash except by Empty trash / Delete permanently
+trash_retention_days: "30"               # Once auto-empty is on: how long the trash keeps a file before the nightly run deletes it
+bucket_log_prune_enabled: "false"        # Off: the bucket log is kept until deleted
+bucket_log_retention_days: "30"          # Once the prune is on: how long a bucket's log entries are kept
 storage_user_libraries_enabled: "false"  # User libraries on/off (V203)
 storage_user_library_limit: "10"         # Libraries one user may own (V203)
 storage_private_url_window_hours: "12"   # How long a private file's link lasts (V203)

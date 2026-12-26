@@ -8,8 +8,10 @@ defmodule Mix.Tasks.PhoenixKit.CleanupOrphanedFiles do
 
   By default this task runs in dry-run mode and only reports what it found.
   Use `--delete` to queue them, via Oban, to be moved to the trash. Nothing
-  is deleted outright: a trashed file can be restored until the daily trash
-  prune deletes it after `trash_retention_days`.
+  is deleted outright: a trashed file can be restored until someone empties
+  the trash, or, only where an admin switched on the automatic emptying
+  (`trash_auto_empty_enabled`, off by default), until the nightly run deletes
+  it after `trash_retention_days`.
 
   ## Usage
 

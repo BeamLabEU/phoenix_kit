@@ -6481,7 +6481,22 @@ defmodule PhoenixKit.Modules.Storage do
   def max_upload_files_ceiling, do: @max_upload_files_ceiling
 
   @doc """
-  Returns the configured trash retention period in days (default 30).
+  The setting that switches the automatic emptying of the trash on
+  (`"true"`). Off on every install until an admin ticks "Empty the trash
+  automatically" on Settings → Media: until then nothing in the trash is
+  deleted except by a person (Empty trash, Delete permanently).
+  """
+  @spec trash_auto_empty_key() :: String.t()
+  def trash_auto_empty_key, do: "trash_auto_empty_enabled"
+
+  @doc "Whether the nightly run empties the trash (`trash_auto_empty_key/0`)."
+  @spec trash_auto_empty?() :: boolean()
+  def trash_auto_empty?, do: Settings.prune_enabled?(trash_auto_empty_key())
+
+  @doc """
+  Returns the configured trash retention period in days (default 30): how long
+  something stays in the trash before the nightly run deletes it, once
+  `trash_auto_empty?/0` is on.
 
   A stored value that is not a positive whole number reads as the default: a
   retention of 0 would have the daily prune delete everything in the trash as

@@ -602,15 +602,35 @@
               </.checkbox>
             </div>
 
-            <%!-- Trash retention --%>
+            <%!-- Trash auto-empty: off by default (Settings.prune_enabled?/1) --%>
             <div class="fieldset">
-              <div class="mb-2">
+              <.checkbox
+                id="form-trash-auto-empty"
+                name="form_trash_auto_empty"
+                checked={@form_trash_auto_empty}
+                phx-click="toggle_form_trash_auto_empty"
+                data-confirm={
+                  !@form_trash_auto_empty &&
+                    gettext(
+                      "Once this is saved, the next nightly run permanently deletes everything in the trash older than %{days} days, their stored copies included. This cannot be undone. Turn it on?",
+                      days: @form_trash_retention_days
+                    )
+                }
+                label={gettext("Empty the trash automatically")}
+              >
+                <:description>
+                  {gettext(
+                    "Off by default: files, folders and libraries stay in the trash, and keep using storage, until someone deletes them for good (Empty trash). Once on, a nightly run permanently deletes whatever has been in the trash longer than the days below, bytes included."
+                  )}
+                </:description>
+              </.checkbox>
+              <div class="mt-2">
                 <span class="fieldset-legend font-semibold">
                   {gettext("Keep trashed files for (days)")}
                 </span>
                 <span class="block text-xs text-base-content/60">
                   {gettext(
-                    "A file or folder in the trash can be restored until this many days have passed; then it is deleted for good."
+                    "Used only while the trash is emptied automatically. Until then, a file or folder in the trash can be restored for as long as it is there."
                   )}
                 </span>
               </div>
@@ -619,17 +639,28 @@
                 name="form_trash_retention_days"
                 value={@form_trash_retention_days}
                 min="1"
+                readonly={!@form_trash_auto_empty}
               />
             </div>
 
-            <%!-- Bucket log retention --%>
+            <%!-- Bucket log prune: off by default --%>
             <div class="fieldset">
-              <div class="mb-2">
+              <.checkbox
+                id="form-bucket-log-prune"
+                name="form_bucket_log_prune"
+                checked={@form_bucket_log_prune}
+                phx-click="toggle_form_bucket_log_prune"
+                label={gettext("Delete old bucket log entries")}
+              >
+                <:description>
+                  {gettext(
+                    "Off by default: the bucket log is kept until deleted. Once on, a daily run removes the entries last seen longer ago than the days below."
+                  )}
+                </:description>
+              </.checkbox>
+              <div class="mt-2">
                 <span class="fieldset-legend font-semibold">
                   {gettext("Keep the bucket log for (days)")}
-                </span>
-                <span class="block text-xs text-base-content/60">
-                  {gettext("Entries in each bucket's log are removed after this many days.")}
                 </span>
               </div>
               <.input
@@ -637,6 +668,7 @@
                 name="form_bucket_log_retention_days"
                 value={@form_bucket_log_retention_days}
                 min="1"
+                readonly={!@form_bucket_log_prune}
               />
             </div>
 
@@ -709,6 +741,8 @@
               @form_resumable_uploads == @resumable_uploads and
               @form_trash_retention_days == @trash_retention_days and
               @form_bucket_log_retention_days == @bucket_log_retention_days and
+              @form_trash_auto_empty == @trash_auto_empty and
+              @form_bucket_log_prune == @bucket_log_prune and
               @form_offline_folders == @offline_folders and
               @form_offline_max_files == @offline_max_files and
               @form_offline_max_mb == @offline_max_mb %>

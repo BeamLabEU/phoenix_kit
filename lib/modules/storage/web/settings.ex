@@ -107,6 +107,7 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.Settings do
       |> assign(:form_trash_retention_days, trash_retention_days)
       |> assign(:bucket_log_retention_days, bucket_log_retention_days)
       |> assign(:form_bucket_log_retention_days, bucket_log_retention_days)
+      |> assign_prune_switches()
       |> assign(:external_tools, Dependencies.external_tools())
       |> assign_offline_folders()
 
@@ -187,6 +188,15 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.Settings do
 
   def handle_event("toggle_form_offline_folders", _params, socket) do
     {:noreply, assign(socket, :form_offline_folders, not socket.assigns.form_offline_folders)}
+  end
+
+  def handle_event("toggle_form_trash_auto_empty", _params, socket) do
+    {:noreply, assign(socket, :form_trash_auto_empty, not socket.assigns.form_trash_auto_empty)}
+  end
+
+  def handle_event("toggle_form_bucket_log_prune", _params, socket) do
+    {:noreply,
+     assign(socket, :form_bucket_log_prune, not socket.assigns.form_bucket_log_prune)}
   end
 
   def handle_event("toggle_form_resumable_uploads", _params, socket) do
@@ -311,6 +321,19 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.Settings do
       Actor.opts(socket) ++ [source: "settings"]
     )
 
+    # The two automatic deletes are opt-in (`Settings.prune_enabled?/1`).
+    Settings.update_setting(
+      Storage.trash_auto_empty_key(),
+      if(socket.assigns.form_trash_auto_empty, do: "true", else: "false"),
+      Actor.opts(socket) ++ [source: "settings"]
+    )
+
+    Settings.update_setting(
+      BucketLog.prune_enabled_key(),
+      if(socket.assigns.form_bucket_log_prune, do: "true", else: "false"),
+      Actor.opts(socket) ++ [source: "settings"]
+    )
+
     Settings.update_setting(
       "storage_offline_folders",
       if(socket.assigns.form_offline_folders, do: "true", else: "false"),
@@ -353,6 +376,7 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.Settings do
       |> assign(:form_trash_retention_days, Storage.trash_retention_days())
       |> assign(:bucket_log_retention_days, BucketLog.retention_days())
       |> assign(:form_bucket_log_retention_days, BucketLog.retention_days())
+      |> assign_prune_switches()
       |> assign_offline_folders()
       |> put_flash(:info, gettext("Storage settings updated successfully"))
 
@@ -733,6 +757,17 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.Settings do
 
   # The form's offline folders values, read through OfflineFolders (its
   # defaults and ceilings): the form shows what is used.
+  defp assign_prune_switches(socket) do
+    trash? = Storage.trash_auto_empty?()
+    bucket_log? = BucketLog.prune_enabled?()
+
+    socket
+    |> assign(:trash_auto_empty, trash?)
+    |> assign(:form_trash_auto_empty, trash?)
+    |> assign(:bucket_log_prune, bucket_log?)
+    |> assign(:form_bucket_log_prune, bucket_log?)
+  end
+
   defp assign_offline_folders(socket) do
     on? = OfflineFolders.setting_on?()
     files = OfflineFolders.max_files()
