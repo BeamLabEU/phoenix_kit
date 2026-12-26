@@ -116,7 +116,10 @@ defmodule PhoenixKit.Email.SendProfile do
     provider_kind = get_field(changeset, :provider_kind)
 
     if is_binary(integration_uuid) and is_binary(provider_kind) do
-      case PhoenixKit.Integrations.get_integration_by_uuid(integration_uuid) do
+      # A site connection only: a profile sends the site's bulk mail, and a
+      # person's own connection (their mailbox credentials) is not offered by
+      # the form and must not be reachable by posting its uuid.
+      case PhoenixKit.Integrations.get_integration_by_uuid(integration_uuid, :system) do
         {:ok, %{provider: ^provider_kind}} ->
           changeset
 

@@ -67,6 +67,8 @@ defmodule PhoenixKitWeb.Live.Settings.SendProfileForm do
   end
 
   def handle_event("save", %{"send_profile" => params}, socket) do
+    # Against the connections as they are now, so one added after mount resolves.
+    socket = assign(socket, :connections_by_provider, load_connections())
     params = normalize_params(params, socket.assigns.connections_by_provider)
 
     result =
@@ -128,7 +130,9 @@ defmodule PhoenixKitWeb.Live.Settings.SendProfileForm do
   defp resolve_provider_kind(%{"integration_uuid" => uuid} = params, connections_by_provider)
        when is_binary(uuid) and uuid != "" do
     case find_provider(uuid, connections_by_provider) do
-      nil -> params
+      # Not one of the connections this form offers: the posted provider is
+      # not trusted either, and the changeset refuses the profile.
+      nil -> Map.delete(params, "provider_kind")
       provider -> Map.put(params, "provider_kind", provider)
     end
   end

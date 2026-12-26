@@ -78,6 +78,7 @@ defmodule PhoenixKit.Email.Content do
   A blank `html`, `text` or `markdown` (an empty override file, whitespace
   only) counts as no part, with or without the layout, so an empty
   `html.html` never sends an empty body: the next part in line is used.
+  A blank `subject` file has no next part, so the default subject is sent.
 
   Every part on this path also sees `{{logo_url}}` and `{{accent_color}}`
   (`PhoenixKit.Email.Branding`); a variable the caller passes under the same
@@ -167,7 +168,7 @@ defmodule PhoenixKit.Email.Content do
     * `{:file, path}` — a host override file.
     * `{:blank_file, path}` — a host file that is empty or whitespace only,
       which counts as no part at all (it does **not** fall back to the
-      default).
+      default; the one exception is the subject, which does).
     * `:default` — the caller's default (core's Gettext copy, or a module's).
   """
   @type source :: :default | {:file, Path.t()} | {:blank_file, Path.t()}
@@ -270,6 +271,7 @@ defmodule PhoenixKit.Email.Content do
     found = Templates.sources(name, defaults, template_opts)
     overrides = opts[:overrides] || %{}
     {rendered, found} = saved_subject(rendered, found, overrides["subject"], variables)
+    {rendered, found} = blank_subject_file(rendered, found, defaults, variables)
     wrap? = opts[:layout] != false
     {group, group_from} = group(opts[:layout], present(rendered[:layout]), found)
 
@@ -313,6 +315,25 @@ defmodule PhoenixKit.Email.Content do
     if line == "",
       do: {rendered, found},
       else: {Map.put(rendered, :subject, line), Map.put(found, :subject, @saved_source)}
+  end
+
+  # A host subject file that is empty would send the email with no Subject.
+  # Unlike a body, a subject has no next part to come from, so the default
+  # stands in and the file is reported as blank.
+  defp blank_subject_file(rendered, found, defaults, variables) do
+    with nil <- present(Map.get(rendered, :subject)),
+         {:file, path} <- Map.get(found, :subject),
+         default when is_binary(default) <- present(Map.get(defaults, :subject)) do
+      line =
+        default
+        |> Substitution.substitute(variables, escape: false)
+        |> String.replace(~r/\s*[\r\n]+\s*/u, " ")
+        |> String.trim()
+
+      {Map.put(rendered, :subject, line), Map.put(found, :subject, {:blank_file, path})}
+    else
+      _ -> {rendered, found}
+    end
   end
 
   defp resolve_bodies(name, rendered, found, markdown, variables, wrap?)
