@@ -1229,21 +1229,25 @@ defmodule PhoenixKit.Settings do
   end
 
   @doc """
-  Deletes a setting by key. Returns `{:ok, setting}` or `{:error, :not_found}`.
-  Also invalidates the cache for the key.
+  Deletes a setting by key. Returns `{:ok, setting}` or `{:error, :not_found}`
+  (`{:error, changeset}` when the history entry cannot be written; nothing is
+  deleted then).
+
+  The removal is recorded in the settings history like any other change
+  (`"deleted" => true`, `to` nil); `opts` takes the writers' options
+  (`:actor_uuid`, `:source`, `history: false`). After the commit the cache
+  entry is dropped and the deletion broadcast.
   """
-  def delete_setting(key) when is_binary(key) do
-    result = Queries.delete_setting_by_key(key)
-
-    case result do
-      {:ok, _} ->
+  def delete_setting(key, opts \\ []) when is_binary(key) and is_list(opts) do
+    case Queries.delete_setting_by_key(key, opts) do
+      {:ok, {setting, recorded}} ->
         announce_deleted(key)
+        Queries.announce(fn -> History.publish(recorded) end)
+        {:ok, setting}
 
-      _ ->
-        :ok
+      {:error, _} = error ->
+        error
     end
-
-    result
   end
 
   @doc false

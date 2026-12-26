@@ -116,6 +116,32 @@ defmodule PhoenixKit.Integration.GeneralReview.SettingsAndAccountsTest do
     end
   end
 
+  describe "a deleted setting" do
+    test "leaves a history entry naming who removed it, and a second delete finds nothing" do
+      actor = register()
+      key = "general_review_deleted_#{System.unique_integer([:positive])}"
+      {:ok, _} = Settings.update_setting(key, "kept value")
+
+      assert {:ok, _} = Settings.delete_setting(key, actor_uuid: actor.uuid, source: "settings")
+      assert {:error, :not_found} = Settings.delete_setting(key)
+
+      entry =
+        Repo.one(
+          from(e in Activity.Entry,
+            where:
+              e.action == "setting.changed" and fragment("?->>'key' = ?", e.metadata, ^key) and
+                fragment("(?->>'deleted')::boolean", e.metadata),
+            limit: 1
+          )
+        )
+
+      assert entry.actor_uuid == actor.uuid
+      assert entry.metadata["from"] == "kept value"
+      assert entry.metadata["to"] == nil
+      assert Settings.History.value_at(key, DateTime.utc_now()) == nil
+    end
+  end
+
   describe "an admin note deleted elsewhere" do
     setup do
       {_actor, admin} = Fixtures.admin_actor()
