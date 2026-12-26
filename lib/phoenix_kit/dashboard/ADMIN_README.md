@@ -111,7 +111,9 @@ config :phoenix_kit, hidden_admin_tabs: [:admin_jobs]
 
 It applies at registry init, so it survives a restart — the registry rebuilds
 itself from the defaults, and a runtime `unregister_tab/1` does not come back
-with it.
+with it. Entries are atoms; a string entry, a value that is not a list, or an
+atom no loaded tab carries hides nothing and is logged as a warning at boot
+(not raised: hiding is cosmetic).
 
 **Order.** The sidebar draws group by group — `:admin_main` (100),
 `:admin_modules` (500), `:admin_system` (900) — and by `priority` inside a

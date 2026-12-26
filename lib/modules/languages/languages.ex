@@ -108,6 +108,7 @@ defmodule PhoenixKit.Modules.Languages do
   alias PhoenixKit.Modules.Languages.DialectMapper
   alias PhoenixKit.Modules.Languages.Language
   alias PhoenixKit.Settings
+  alias PhoenixKit.Settings.Setting
 
   @config_key "languages_config"
   @default_language_no_prefix_key "default_language_no_prefix"
@@ -333,9 +334,14 @@ defmodule PhoenixKit.Modules.Languages do
       iex> PhoenixKit.Modules.Languages.enable_system()
       {:ok, %{"languages" => [%{"code" => "en-US", ...}]}}
   """
-  def enable_system do
+  def enable_system(opts \\ []) do
     # Enable the system
-    case Settings.update_boolean_setting_with_module(@enabled_key, true, @module_name) do
+    case Settings.update_boolean_setting_with_module(
+           @enabled_key,
+           true,
+           @module_name,
+           history_opts(opts)
+         ) do
       {:ok, _setting} ->
         # Check if a previous configuration exists to preserve languages
         existing_config = Settings.get_json_setting(@config_key, nil)
@@ -348,7 +354,12 @@ defmodule PhoenixKit.Modules.Languages do
           end
 
         # Save the configuration (either existing or new default)
-        case Settings.update_json_setting_with_module(@config_key, config_to_save, @module_name) do
+        case Settings.update_json_setting_with_module(
+               @config_key,
+               config_to_save,
+               @module_name,
+               history_opts(opts)
+             ) do
           {:ok, _setting} -> {:ok, config_to_save}
           {:error, changeset} -> {:error, changeset}
         end
@@ -400,8 +411,13 @@ defmodule PhoenixKit.Modules.Languages do
       iex> PhoenixKit.Modules.Languages.disable_system()
       {:ok, %Setting{}}
   """
-  def disable_system do
-    Settings.update_boolean_setting_with_module(@enabled_key, false, @module_name)
+  def disable_system(opts \\ []) do
+    Settings.update_boolean_setting_with_module(
+      @enabled_key,
+      false,
+      @module_name,
+      history_opts(opts)
+    )
   end
 
   @doc """
@@ -606,14 +622,14 @@ defmodule PhoenixKit.Modules.Languages do
   single-language site picking its language does not inherit the English
   default that a first switch-on would otherwise start from.
   """
-  @spec set_primary_language(String.t()) :: {:ok, map()} | {:error, term()}
-  def set_primary_language(code) when is_binary(code) do
+  @spec set_primary_language(String.t(), keyword()) :: {:ok, map()} | {:error, term()}
+  def set_primary_language(code, opts \\ []) when is_binary(code) do
     case Settings.get_json_setting(@config_key, nil) do
       %{"languages" => languages} when is_list(languages) ->
         # A disabled language cannot be the default (the Languages page
         # refuses to disable the default one), so enable it too.
-        with {:ok, _} <- ensure_configured(languages, code) do
-          update_language(code, %{"is_default" => true, "is_enabled" => true})
+        with {:ok, _} <- ensure_configured(languages, code, opts) do
+          update_language(code, %{"is_default" => true, "is_enabled" => true}, opts)
         end
 
       _ ->
@@ -624,7 +640,12 @@ defmodule PhoenixKit.Modules.Languages do
           %Language{} = language ->
             config = single_language_config(language)
 
-            case Settings.update_json_setting_with_module(@config_key, config, @module_name) do
+            case Settings.update_json_setting_with_module(
+                   @config_key,
+                   config,
+                   @module_name,
+                   history_opts(opts)
+                 ) do
               {:ok, _setting} ->
                 seed_prefixless_primary()
                 {:ok, config}
@@ -636,10 +657,10 @@ defmodule PhoenixKit.Modules.Languages do
     end
   end
 
-  defp ensure_configured(languages, code) do
+  defp ensure_configured(languages, code, opts) do
     if Enum.any?(languages, &(&1["code"] == code)),
       do: {:ok, :present},
-      else: add_language(code)
+      else: add_language(code, opts)
   end
 
   @doc """
@@ -794,10 +815,10 @@ defmodule PhoenixKit.Modules.Languages do
   Persists the `default_language_no_prefix` setting. Returns
   `{:ok, setting}` on success or `{:error, changeset}` on failure.
   """
-  @spec set_default_language_no_prefix(boolean()) ::
+  @spec set_default_language_no_prefix(boolean(), keyword()) ::
           {:ok, PhoenixKit.Settings.Setting.t()} | {:error, Ecto.Changeset.t()}
-  def set_default_language_no_prefix(value) when is_boolean(value) do
-    Settings.update_boolean_setting(@default_language_no_prefix_key, value)
+  def set_default_language_no_prefix(value, opts \\ []) when is_boolean(value) do
+    Settings.update_boolean_setting(@default_language_no_prefix_key, value, history_opts(opts))
   end
 
   @doc """
@@ -991,10 +1012,10 @@ defmodule PhoenixKit.Modules.Languages do
   @doc """
   Saves the `languages_always_show_region` setting.
   """
-  @spec set_always_show_region(boolean()) ::
+  @spec set_always_show_region(boolean(), keyword()) ::
           {:ok, PhoenixKit.Settings.Setting.t()} | {:error, Ecto.Changeset.t()}
-  def set_always_show_region(value) when is_boolean(value) do
-    Settings.update_boolean_setting(@always_show_region_key, value)
+  def set_always_show_region(value, opts \\ []) when is_boolean(value) do
+    Settings.update_boolean_setting(@always_show_region_key, value, history_opts(opts))
   end
 
   @doc "The storage key of `always_show_region?/0`."
@@ -1491,38 +1512,35 @@ defmodule PhoenixKit.Modules.Languages do
       iex> PhoenixKit.Modules.Languages.add_language("invalid")
       {:error, "Language not found in available languages"}
   """
-  def add_language(code) when is_binary(code) do
+  def add_language(code, opts \\ []) when is_binary(code) do
     # Check if language exists in predefined list
     case get_predefined_language(code) do
       nil ->
         {:error, "Language not found in available languages"}
 
       predefined_lang ->
-        current_config = Settings.get_json_setting(@config_key, @default_config)
-        current_languages = Map.get(current_config, "languages", [])
+        change_config(opts, &add_predefined_language(&1, code, predefined_lang))
+    end
+  end
 
-        # Check if language code already exists
-        if Enum.any?(current_languages, &(&1["code"] == code)) do
-          {:error, "Language already exists"}
-        else
-          # Create new language from predefined data
-          new_language = %{
-            "code" => predefined_lang.code,
-            "name" => predefined_lang.name,
-            "is_default" => false,
-            "is_enabled" => true
-          }
+  defp add_predefined_language(current_config, code, predefined_lang) do
+    current_languages = Map.get(current_config, "languages", [])
 
-          # Add new language to the end of the list
-          final_languages = current_languages ++ [new_language]
-          updated_config = Map.put(current_config, "languages", final_languages)
+    # Check if language code already exists
+    if Enum.any?(current_languages, &(&1["code"] == code)) do
+      {:error, "Language already exists"}
+    else
+      # Create new language from predefined data
+      new_language = %{
+        "code" => predefined_lang.code,
+        "name" => predefined_lang.name,
+        "is_default" => false,
+        "is_enabled" => true
+      }
 
-          # Save updated configuration
-          case Settings.update_json_setting_with_module(@config_key, updated_config, @module_name) do
-            {:ok, _setting} -> {:ok, updated_config}
-            {:error, changeset} -> {:error, changeset}
-          end
-        end
+      # Add new language to the end of the list
+      final_languages = current_languages ++ [new_language]
+      {:ok, Map.put(current_config, "languages", final_languages)}
     end
   end
 
@@ -1539,17 +1557,18 @@ defmodule PhoenixKit.Modules.Languages do
       iex> PhoenixKit.Modules.Languages.update_language("nonexistent", %{name: "Test"})
       {:error, "Language not found"}
   """
-  def update_language(code, attrs) when is_binary(code) and is_map(attrs) do
-    current_config = Settings.get_json_setting(@config_key, @default_config)
-    current_languages = Map.get(current_config, "languages", [])
+  def update_language(code, attrs, opts \\ []) when is_binary(code) and is_map(attrs) do
+    change_config(opts, fn current_config ->
+      current_languages = Map.get(current_config, "languages", [])
 
-    case Enum.find_index(current_languages, &(&1["code"] == code)) do
-      nil ->
-        {:error, "Language not found"}
+      case Enum.find_index(current_languages, &(&1["code"] == code)) do
+        nil ->
+          {:error, "Language not found"}
 
-      index ->
-        do_update_language_at_index(current_config, current_languages, index, attrs)
-    end
+        index ->
+          do_update_language_at_index(current_config, current_languages, index, attrs)
+      end
+    end)
   end
 
   @doc """
@@ -1565,8 +1584,11 @@ defmodule PhoenixKit.Modules.Languages do
       iex> PhoenixKit.Modules.Languages.remove_language("en-US")  # if it's default
       {:error, "Cannot remove default language"}
   """
-  def remove_language(code) when is_binary(code) do
-    current_config = Settings.get_json_setting(@config_key, @default_config)
+  def remove_language(code, opts \\ []) when is_binary(code) do
+    change_config(opts, &remove_from_config(&1, code))
+  end
+
+  defp remove_from_config(current_config, code) do
     current_languages = Map.get(current_config, "languages", [])
 
     language_to_remove = Enum.find(current_languages, &(&1["code"] == code))
@@ -1583,13 +1605,7 @@ defmodule PhoenixKit.Modules.Languages do
 
       true ->
         updated_languages = Enum.reject(current_languages, &(&1["code"] == code))
-        updated_config = Map.put(current_config, "languages", updated_languages)
-
-        # Save updated configuration
-        case Settings.update_json_setting_with_module(@config_key, updated_config, @module_name) do
-          {:ok, _setting} -> {:ok, updated_config}
-          {:error, changeset} -> {:error, changeset}
-        end
+        {:ok, Map.put(current_config, "languages", updated_languages)}
     end
   end
 
@@ -1606,8 +1622,8 @@ defmodule PhoenixKit.Modules.Languages do
       iex> PhoenixKit.Modules.Languages.set_default_language("nonexistent")
       {:error, "Language not found"}
   """
-  def set_default_language(code) when is_binary(code) do
-    update_language(code, %{"is_default" => true})
+  def set_default_language(code, opts \\ []) when is_binary(code) do
+    update_language(code, %{"is_default" => true}, opts)
   end
 
   @doc """
@@ -1618,8 +1634,8 @@ defmodule PhoenixKit.Modules.Languages do
       iex> PhoenixKit.Modules.Languages.enable_language("es-ES")
       {:ok, updated_config}
   """
-  def enable_language(code) when is_binary(code) do
-    update_language(code, %{"is_enabled" => true})
+  def enable_language(code, opts \\ []) when is_binary(code) do
+    update_language(code, %{"is_enabled" => true}, opts)
   end
 
   @doc """
@@ -1635,15 +1651,24 @@ defmodule PhoenixKit.Modules.Languages do
       iex> PhoenixKit.Modules.Languages.disable_language("en-US")  # if it's default
       {:error, "Cannot disable default language"}
   """
-  def disable_language(code) when is_binary(code) do
-    current_languages = get_languages()
-    language = Enum.find(current_languages, &(&1.code == code))
+  def disable_language(code, opts \\ []) when is_binary(code) do
+    change_config(opts, fn current_config ->
+      current_languages = Map.get(current_config, "languages", [])
 
-    if language && language.is_default do
-      {:error, "Cannot disable default language"}
-    else
-      update_language(code, %{"is_enabled" => false})
-    end
+      case Enum.find_index(current_languages, &(&1["code"] == code)) do
+        nil ->
+          {:error, "Language not found"}
+
+        index ->
+          if Enum.at(current_languages, index)["is_default"] do
+            {:error, "Cannot disable default language"}
+          else
+            do_update_language_at_index(current_config, current_languages, index, %{
+              "is_enabled" => false
+            })
+          end
+      end
+    end)
   end
 
   @doc """
@@ -1659,8 +1684,11 @@ defmodule PhoenixKit.Modules.Languages do
       iex> PhoenixKit.Modules.Languages.move_language_up("en-US")  # if first in array
       {:error, "Language is already at the top"}
   """
-  def move_language_up(code) when is_binary(code) do
-    current_config = Settings.get_json_setting(@config_key, @default_config)
+  def move_language_up(code, opts \\ []) when is_binary(code) do
+    change_config(opts, &move_up_in_config(&1, code))
+  end
+
+  defp move_up_in_config(current_config, code) do
     current_languages = Map.get(current_config, "languages", [])
 
     # Find the index of the language to move
@@ -1680,13 +1708,7 @@ defmodule PhoenixKit.Modules.Languages do
             Enum.at(current_languages, current_index)
           end)
 
-        updated_config = Map.put(current_config, "languages", updated_languages)
-
-        # Save updated configuration
-        case Settings.update_json_setting_with_module(@config_key, updated_config, @module_name) do
-          {:ok, _setting} -> {:ok, updated_config}
-          {:error, changeset} -> {:error, changeset}
-        end
+        {:ok, Map.put(current_config, "languages", updated_languages)}
       end
     else
       {:error, "Language not found"}
@@ -1706,8 +1728,11 @@ defmodule PhoenixKit.Modules.Languages do
       iex> PhoenixKit.Modules.Languages.move_language_down("es-ES")  # if last in array
       {:error, "Language is already at the bottom"}
   """
-  def move_language_down(code) when is_binary(code) do
-    current_config = Settings.get_json_setting(@config_key, @default_config)
+  def move_language_down(code, opts \\ []) when is_binary(code) do
+    change_config(opts, &move_down_in_config(&1, code))
+  end
+
+  defp move_down_in_config(current_config, code) do
     current_languages = Map.get(current_config, "languages", [])
 
     # Find the index of the language to move
@@ -1729,13 +1754,7 @@ defmodule PhoenixKit.Modules.Languages do
             Enum.at(current_languages, current_index)
           end)
 
-        updated_config = Map.put(current_config, "languages", updated_languages)
-
-        # Save updated configuration
-        case Settings.update_json_setting_with_module(@config_key, updated_config, @module_name) do
-          {:ok, _setting} -> {:ok, updated_config}
-          {:error, changeset} -> {:error, changeset}
-        end
+        {:ok, Map.put(current_config, "languages", updated_languages)}
       end
     else
       {:error, "Language not found"}
@@ -1747,8 +1766,11 @@ defmodule PhoenixKit.Modules.Languages do
 
   Languages not in `ordered_codes` keep their current position at the end.
   """
-  def reorder_languages(ordered_codes) when is_list(ordered_codes) do
-    current_config = Settings.get_json_setting(@config_key, @default_config)
+  def reorder_languages(ordered_codes, opts \\ []) when is_list(ordered_codes) do
+    change_config(opts, &reorder_config(&1, ordered_codes))
+  end
+
+  defp reorder_config(current_config, ordered_codes) do
     current_languages = Map.get(current_config, "languages", [])
 
     lang_by_code = Map.new(current_languages, &{&1["code"], &1})
@@ -1763,12 +1785,7 @@ defmodule PhoenixKit.Modules.Languages do
     remaining = Enum.reject(current_languages, &MapSet.member?(ordered_set, &1["code"]))
 
     updated_languages = ordered ++ remaining
-    updated_config = Map.put(current_config, "languages", updated_languages)
-
-    case Settings.update_json_setting_with_module(@config_key, updated_config, @module_name) do
-      {:ok, _setting} -> {:ok, updated_config}
-      {:error, changeset} -> {:error, changeset}
-    end
+    {:ok, Map.put(current_config, "languages", updated_languages)}
   end
 
   ## --- Private Helper Functions ---
@@ -1787,14 +1804,39 @@ defmodule PhoenixKit.Modules.Languages do
         List.replace_at(current_languages, index, updated_language)
       end
 
-    updated_config = Map.put(current_config, "languages", updated_languages)
+    {:ok, Map.put(current_config, "languages", updated_languages)}
+  end
 
-    # Save updated configuration
-    case Settings.update_json_setting_with_module(@config_key, updated_config, @module_name) do
-      {:ok, _setting} -> {:ok, updated_config}
-      {:error, changeset} -> {:error, changeset}
+  # Every change to the language list reads the stored configuration under the
+  # setting's row lock and writes it in the same transaction
+  # (`Settings.modify_json_setting_with_module/4`), so two admins changing
+  # languages at the same moment never lose one of the changes. `fun` gets the
+  # configuration and returns `{:ok, config}` or `{:error, reason}`. `opts`
+  # carries the actor for the settings history (`:actor_uuid`, `:source`).
+  defp change_config(opts, fun) do
+    result =
+      Settings.modify_json_setting_with_module(
+        @config_key,
+        @module_name,
+        fn stored ->
+          case fun.(config_or_default(stored)) do
+            {:ok, config} -> config
+            {:error, reason} -> {:error, reason}
+          end
+        end,
+        history_opts(opts)
+      )
+
+    case result do
+      {:ok, %Setting{value_json: config}} -> {:ok, config}
+      {:error, reason} -> {:error, reason}
     end
   end
+
+  defp config_or_default(%{} = stored), do: stored
+  defp config_or_default(_), do: @default_config
+
+  defp history_opts(opts), do: Keyword.take(opts, [:actor_uuid, :source])
 
   # Update languages list when setting a new default language
   defp update_languages_with_new_default(current_languages, index, updated_language) do

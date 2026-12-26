@@ -24,8 +24,11 @@ defmodule PhoenixKitWeb.Components.Core.LanguageSwitcherLocaleContractTest do
   # The switcher is for a multilingual site: with the switch off no URL carries
   # a locale segment. Primed on, so the cache (a global process) makes the file
   # `async: false`.
+  # The languages the paths below carry are served: only a served language's
+  # segment is replaced (a catalogue code the site does not serve is a host
+  # page's segment, `/my/orders`).
   setup do
-    LanguageSettings.multilingual!()
+    LanguageSettings.multilingual!(languages: ["en-US", "fr", "et"])
   end
 
   defp two_languages do
