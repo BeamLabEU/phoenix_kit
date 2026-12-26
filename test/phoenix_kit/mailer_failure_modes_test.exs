@@ -381,6 +381,17 @@ defmodule PhoenixKit.MailerFailureModesTest do
     refute email.text_body =~ "30 minutes"
   end
 
+  test "the magic-link sign-in mail states the configured expiry" do
+    put_env(:phoenix_kit, :magic_link_for_login_expiry_minutes, 5)
+    user = Fixtures.user_fixture()
+
+    assert {:ok, _} = Mailer.send_magic_link_email(user, "https://x.test/m")
+
+    assert_received {:email, email}
+    assert email.text_body =~ "expires in 5 minutes"
+    refute email.text_body =~ "15 minutes"
+  end
+
   test "an interceptor that raises is an error from both send functions, not a raise" do
     put_env(:phoenix_kit, :email_provider, RaisingInterceptProvider)
     put_env(:swoosh, :api_client, OkApiClient)
@@ -487,5 +498,17 @@ defmodule PhoenixKit.MailerFailureModesTest do
 
     assert_received {:intercepted_opts, opts}
     assert opts[:provider] == "brevo_api"
+  end
+
+  test "an auth email names its template and its account for tracking" do
+    put_env(:phoenix_kit, :email_provider, RecordingProvider)
+    user = Fixtures.user_fixture()
+
+    assert {:ok, _} =
+             UserNotifier.deliver_reset_password_instructions(user, "https://x.test/reset")
+
+    assert_received {:intercepted_opts, opts}
+    assert opts[:template_name] == "reset_password"
+    assert opts[:user_uuid] == user.uuid
   end
 end
