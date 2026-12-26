@@ -188,6 +188,7 @@ defmodule PhoenixKit.Settings do
     new_country_login_alert_enabled
     email_welcome_enabled
     login_attempt_logging_enabled
+    login_attempt_prune_enabled
     login_attempt_retention_days
     failed_login_alert_enabled
     failed_login_alert_threshold
@@ -332,6 +333,9 @@ defmodule PhoenixKit.Settings do
       # retroactively — an install that switches it on after an incident has
       # already thrown the evidence away.
       "login_attempt_logging_enabled" => "true",
+      # Deleting old records is opt-in, like every automatic delete in core
+      # (`Settings.prune_enabled?/1`): kept until an admin ticks the box.
+      "login_attempt_prune_enabled" => "false",
       "login_attempt_retention_days" => "90",
       # Warning the account holder that they are being hammered. Defaults OFF
       # because it sends mail, matching new_login_alert_enabled. The threshold
@@ -1652,6 +1656,7 @@ defmodule PhoenixKit.Settings do
     failed_login_alert_enabled
     failed_login_alert_threshold
     login_attempt_logging_enabled
+    login_attempt_prune_enabled
     login_attempt_retention_days
     email_domain_check_enabled
   )
