@@ -412,16 +412,20 @@ defmodule PhoenixKitWeb.Live.Notifications.Settings do
                   <%= for sub <- type.sub_types do %>
                     <li
                       id={row_id(sub.key)}
-                      class={[
-                        "flex items-start gap-3 pl-8 pr-4 py-3 transition-opacity scroll-mt-24 target:bg-primary/10",
-                        not master_on && "opacity-50 pointer-events-none"
-                      ]}
+                      class="flex items-start gap-3 pl-8 pr-4 py-3 scroll-mt-24 target:bg-primary/10"
                     >
                       <.line_text item={sub} sub />
                       <div class="w-14"></div>
-                      <div class="w-16 flex justify-center">
-                        <%!-- Under a master switched off: not posted at all (the
-                             stored value stands) and out of the tab order. --%>
+                      <div class={[
+                        "w-16 flex justify-center transition-opacity",
+                        not master_on && "opacity-50 pointer-events-none"
+                      ]}>
+                        <%!-- The type's switch is the INBOX switch only: under it
+                             switched off a sub-type's inbox toggle is not posted
+                             at all (the stored value stands) and out of the tab
+                             order. The channel cells stay live — external
+                             channels are independent destinations and routing
+                             never consults the inbox switch. --%>
                         <input
                           type="hidden"
                           name={"notification_prefs[#{sub.key}]"}
@@ -445,7 +449,6 @@ defmodule PhoenixKitWeb.Live.Notifications.Settings do
                           channel={channel}
                           type_key={sub.key}
                           on?={channel_type_on?(@channel_configs, channel.key(), sub.key)}
-                          disabled={not master_on}
                           small
                         />
                       </div>

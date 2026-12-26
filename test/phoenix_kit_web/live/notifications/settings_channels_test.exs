@@ -120,4 +120,24 @@ defmodule PhoenixKitWeb.Live.Notifications.SettingsChannelsTest do
     fields = (Auth.get_user(user.uuid) || user).custom_fields || %{}
     assert get_in(fields, ["notification_channel:spec", "cadences", "account"]) == "hourly"
   end
+
+  test "a type's inbox switch turned off leaves its sub-types' channel cells editable",
+       %{conn: conn, user: user} do
+    Application.put_env(:phoenix_kit, :test_channels_module, channels: [SpecChannel])
+    {:ok, _} = PhoenixKit.Notifications.Prefs.merge(user, %{"comments" => false})
+
+    {:ok, view, _html} = live(conn, Routes.path(@path))
+
+    # External channels are independent of the inbox (routing never asks the
+    # inbox switch), so their cells under it stay live and can be unticked.
+    cell = ~s(input[type="checkbox"][name="notification_channel[spec][types][comments.replies]"])
+    assert has_element?(view, cell)
+    refute has_element?(view, cell <> "[disabled]")
+
+    # The sub-type's own inbox toggle is still held by the switch.
+    assert has_element?(
+             view,
+             ~s(input[type="checkbox"][name="notification_prefs[comments.replies]"][disabled])
+           )
+  end
 end
