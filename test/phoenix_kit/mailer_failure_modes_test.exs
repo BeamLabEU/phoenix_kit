@@ -112,6 +112,31 @@ defmodule PhoenixKit.MailerFailureModesTest.RaisingInterceptProvider do
   def adapter_to_provider_name(_adapter, default), do: default
 end
 
+defmodule PhoenixKit.MailerFailureModesTest.RaisingEnqueueProvider do
+  @moduledoc false
+  # A queue whose offer raises: the queue may already hold the message.
+  @behaviour PhoenixKit.Email.Provider
+
+  @impl true
+  def intercept_before_send(email, _opts), do: email
+  @impl true
+  def maybe_enqueue(_email, _opts), do: raise("queue blew up")
+  @impl true
+  def handle_after_send(_email, _result), do: :ok
+  @impl true
+  def get_aws_region, do: ""
+  @impl true
+  def get_aws_access_key, do: ""
+  @impl true
+  def get_aws_secret_key, do: ""
+  @impl true
+  def aws_configured?, do: false
+  @impl true
+  def send_test_tracking_email(_recipient_email, _user_uuid), do: {:error, :not_supported}
+  @impl true
+  def adapter_to_provider_name(_adapter, default), do: default
+end
+
 defmodule PhoenixKit.MailerFailureModesTest.RecordingProvider do
   @moduledoc false
   # Tracking that reports the opts it was handed.
@@ -162,6 +187,7 @@ defmodule PhoenixKit.MailerFailureModesTest do
   alias PhoenixKit.MailerFailureModesTest.OkApiClient
   alias PhoenixKit.MailerFailureModesTest.RaisingAfterSendProvider
   alias PhoenixKit.MailerFailureModesTest.RaisingApiClient
+  alias PhoenixKit.MailerFailureModesTest.RaisingEnqueueProvider
   alias PhoenixKit.MailerFailureModesTest.RaisingInterceptProvider
   alias PhoenixKit.MailerFailureModesTest.RecordingProvider
   alias PhoenixKit.Settings
@@ -360,14 +386,25 @@ defmodule PhoenixKit.MailerFailureModesTest do
     put_env(:swoosh, :api_client, OkApiClient)
     uuid = brevo_connection()
 
+    # The interceptor runs before the message is offered to a queue or handed
+    # to an adapter: certainly not sent, so the reason says so and a caller
+    # may retry (`{:delivery_exception, _}` means "may have gone out").
     capture_log(fn ->
-      assert {:error, {:delivery_exception, RuntimeError}} = Mailer.deliver_email(message())
+      assert {:error, {:not_sent, RuntimeError}} = Mailer.deliver_email(message())
 
-      assert {:error, {:delivery_exception, RuntimeError}} =
+      assert {:error, {:not_sent, RuntimeError}} =
                Mailer.deliver_via_integration(message(), uuid)
     end)
 
     refute_received :api_client_posted
+  end
+
+  test "a raise in the queue offer may have queued the message, so it is not a certain non-send" do
+    put_env(:phoenix_kit, :email_provider, RaisingEnqueueProvider)
+
+    capture_log(fn ->
+      assert {:error, {:delivery_exception, RuntimeError}} = Mailer.deliver_email(message())
+    end)
   end
 
   test "an adapter or an interceptor that exits is an error, not an exit" do
@@ -382,9 +419,9 @@ defmodule PhoenixKit.MailerFailureModesTest do
     put_env(:phoenix_kit, :email_provider, ExitingInterceptProvider)
 
     capture_log(fn ->
-      assert {:error, {:delivery_exception, :exit}} = Mailer.deliver_email(message())
+      assert {:error, {:not_sent, :exit}} = Mailer.deliver_email(message())
 
-      assert {:error, {:delivery_exception, :exit}} =
+      assert {:error, {:not_sent, :exit}} =
                Mailer.deliver_via_integration(message(), uuid)
     end)
   end

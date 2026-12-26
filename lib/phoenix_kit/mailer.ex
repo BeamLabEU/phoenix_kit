@@ -302,17 +302,41 @@ defmodule PhoenixKit.Mailer do
   # interceptor and the queue offer (a provider's own code), the credential
   # read on a database that just went away — so a caller in an auth flow gets
   # `{:error, _}` whatever failed. Only the exception's module is kept.
+  #
+  # The reason says whether the message can have left: a raise before the
+  # message was offered to a queue or handed to an adapter is
+  # `{:not_sent, module}` (certain, a retry is safe); one from the queue offer
+  # on is `{:delivery_exception, module}`, like a raise inside the adapter (a
+  # queue may already hold it). `@handoff_key` marks the moment.
+  @handoff_key {__MODULE__, :handed_off}
+
   defp never_raise(send) do
-    send.()
-  rescue
-    error ->
-      Logger.error("[PhoenixKit.Mailer] mail not sent: #{inspect(error.__struct__)} raised")
-      {:error, {:delivery_exception, error.__struct__}}
-  catch
-    :exit, _reason ->
-      Logger.error("[PhoenixKit.Mailer] mail not sent: exit")
-      {:error, {:delivery_exception, :exit}}
+    previous = Process.put(@handoff_key, false)
+
+    try do
+      send.()
+    rescue
+      error -> raised(error.__struct__, "#{inspect(error.__struct__)} raised")
+    catch
+      :exit, _reason -> raised(:exit, "exit")
+    after
+      restore_handoff(previous)
+    end
   end
+
+  defp raised(what, description) do
+    Logger.error("[PhoenixKit.Mailer] mail not sent: #{description}")
+
+    if Process.get(@handoff_key) == true,
+      do: {:error, {:delivery_exception, what}},
+      else: {:error, {:not_sent, what}}
+  end
+
+  defp restore_handoff(nil), do: Process.delete(@handoff_key)
+  defp restore_handoff(value), do: Process.put(@handoff_key, value)
+
+  # From here on a raise may have come after the message left this process.
+  defp mark_handed_off, do: Process.put(@handoff_key, true)
 
   # Re-run at delivery time as well as queueing time: a queued message can
   # predate the account policy. Never hand placeholder recipients to a relay.
@@ -435,6 +459,7 @@ defmodule PhoenixKit.Mailer do
   # the user or token was saved otherwise — so a raise becomes an error naming
   # only the exception's module, never its message.
   defp guarded_send(send) do
+    mark_handed_off()
     send.()
   rescue
     error in UndefinedFunctionError ->
@@ -797,6 +822,7 @@ defmodule PhoenixKit.Mailer do
   # core does not export it, and the DefaultProvider answers `:continue`.
   defp offer_to_queue(provider, email, opts) do
     if Code.ensure_loaded?(provider) and function_exported?(provider, :maybe_enqueue, 2) do
+      mark_handed_off()
       provider.maybe_enqueue(email, opts)
     else
       :continue
