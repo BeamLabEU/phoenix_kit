@@ -97,4 +97,34 @@ defmodule PhoenixKit.HiddenAdminTabsTest do
       refute Registry.hidden_admin_tab?(%PhoenixKit.Dashboard.Tab{id: :reports, level: :user})
     end
   end
+
+  describe "a setting that hides nothing is reported" do
+    test "a string entry, a typo atom and a non-list are named; a hiding atom is not" do
+      [%{id: target} | _] = AdminTabs.core_tabs()
+
+      Application.put_env(:phoenix_kit, :hidden_admin_tabs, [
+        target,
+        "admin_jobs",
+        :admin_jbos
+      ])
+
+      problems = Registry.hidden_admin_tabs_problems(MapSet.new([target]))
+
+      assert [string_line, typo_line] = problems
+      assert string_line =~ ~s("admin_jobs")
+      assert string_line =~ ":admin_jobs"
+      assert typo_line =~ ":admin_jbos"
+      refute Enum.any?(problems, &(&1 =~ inspect(target)))
+
+      Application.put_env(:phoenix_kit, :hidden_admin_tabs, :admin_jobs)
+      assert [line] = Registry.hidden_admin_tabs_problems(MapSet.new())
+      assert line =~ "must be a list"
+      assert Registry.hidden_admin_tabs() == []
+    end
+
+    test "nothing configured, nothing reported" do
+      Application.delete_env(:phoenix_kit, :hidden_admin_tabs)
+      assert Registry.hidden_admin_tabs_problems(MapSet.new()) == []
+    end
+  end
 end

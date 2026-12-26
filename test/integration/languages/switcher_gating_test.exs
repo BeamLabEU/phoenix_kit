@@ -112,6 +112,13 @@ defmodule PhoenixKit.Integration.Languages.SwitcherGatingTest do
       assert Enum.sort(offered(html)) == ["de-DE", "ja"]
     end
 
+    # `my` is Burmese in the catalogue, but this site does not serve it: the
+    # segment is a host page's, and was stripped on the way to another language.
+    test "a first segment that is a catalogue code the site does not serve is kept" do
+      assert LanguageSwitcher.locale_path("/my/orders", "de") =~ ~r{/de/my/orders$}
+      assert LanguageSwitcher.locale_path("/ja/orders", "de") =~ ~r{/de/orders$}
+    end
+
     test "a guest can follow the other dialect's link when both share a base" do
       {:ok, _} = Languages.add_language("en-GB")
       assigns = %{languages: AccountMenu.languages("en-GB")}

@@ -100,6 +100,45 @@ defmodule PhoenixKit.Settings.History do
   end
 
   @doc """
+  Records that `deleted` — the row as it was, read under `lock_current/1` in
+  the delete's transaction — was removed: an entry whose `to` is `nil` and
+  whose metadata carries `"deleted" => true`, so `value_at/2` answers `nil`
+  from then on. Options as for `record/3`.
+
+  Returns `{:ok, %Activity.Entry{}}`, `{:ok, :unrecorded}` or
+  `{:error, changeset}`.
+  """
+  @spec record_deletion(Setting.t(), keyword()) ::
+          {:ok, Entry.t() | :unrecorded} | {:error, Ecto.Changeset.t()}
+  def record_deletion(%Setting{} = deleted, opts \\ []) do
+    if recorded?(opts) do
+      restricted? = secret_row?(deleted)
+      actor_uuid = Keyword.get(opts, :actor_uuid)
+
+      %{
+        action: @action,
+        actor_uuid: actor_uuid,
+        mode: if(actor_uuid, do: "manual", else: "system"),
+        resource_type: @resource_type,
+        resource_uuid: deleted.uuid,
+        permanent: true,
+        metadata: %{
+          "key" => deleted.key,
+          "from" => if(restricted?, do: nil, else: value_of(deleted)),
+          "to" => nil,
+          "deleted" => true,
+          "restricted" => restricted?,
+          "source" => Keyword.get(opts, :source) || "system"
+        }
+      }
+      |> Activity.entry_changeset()
+      |> RepoHelper.repo().insert()
+    else
+      {:ok, :unrecorded}
+    end
+  end
+
+  @doc """
   Raises `ArgumentError` when a writer's options ask to skip the history
   (`history: false`) for a write that names a person (`:actor_uuid`) or
   comes from the admin pages (`source: "settings"`) — those are always

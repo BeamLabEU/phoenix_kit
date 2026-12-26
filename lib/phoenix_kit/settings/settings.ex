@@ -661,8 +661,12 @@ defmodule PhoenixKit.Settings do
         # Setting doesn't exist in database (cached result)
         default
 
+      nil ->
+        # A row whose value is NULL: the same answer the miss path gave.
+        default
+
       value ->
-        # Cache hit with actual value (including nil if setting exists with nil value)
+        # Cache hit with actual value
         value
     end
   rescue
@@ -1077,8 +1081,12 @@ defmodule PhoenixKit.Settings do
         # Setting doesn't exist in database (cached result)
         default
 
+      nil ->
+        # A row with no JSON value: the same answer the miss path gave.
+        default
+
       value ->
-        # Cache hit with actual value (including nil if setting exists with nil value)
+        # Cache hit with actual value
         value
     end
   rescue
@@ -1221,21 +1229,25 @@ defmodule PhoenixKit.Settings do
   end
 
   @doc """
-  Deletes a setting by key. Returns `{:ok, setting}` or `{:error, :not_found}`.
-  Also invalidates the cache for the key.
+  Deletes a setting by key. Returns `{:ok, setting}` or `{:error, :not_found}`
+  (`{:error, changeset}` when the history entry cannot be written; nothing is
+  deleted then).
+
+  The removal is recorded in the settings history like any other change
+  (`"deleted" => true`, `to` nil); `opts` takes the writers' options
+  (`:actor_uuid`, `:source`, `history: false`). After the commit the cache
+  entry is dropped and the deletion broadcast.
   """
-  def delete_setting(key) when is_binary(key) do
-    result = Queries.delete_setting_by_key(key)
-
-    case result do
-      {:ok, _} ->
+  def delete_setting(key, opts \\ []) when is_binary(key) and is_list(opts) do
+    case Queries.delete_setting_by_key(key, opts) do
+      {:ok, {setting, recorded}} ->
         announce_deleted(key)
+        Queries.announce(fn -> History.publish(recorded) end)
+        {:ok, setting}
 
-      _ ->
-        :ok
+      {:error, _} = error ->
+        error
     end
-
-    result
   end
 
   @doc false
@@ -2314,6 +2326,83 @@ defmodule PhoenixKit.Settings do
     end
   end
 
+  @doc """
+  Changes a JSON setting from the document it holds now — the JSON counterpart of
+  `modify_setting_with_module/4`, for a document whose new value depends on the old one
+  (a list kept in one row, such as the languages configuration).
+
+  `fun` gets the stored document (`nil` when the key does not exist), read from the
+  database under a row lock held until the write is committed, never from the cache. It
+  returns the new document (a map or a list), `:unchanged` to write nothing, or
+  `{:error, reason}` to write nothing and hand `{:error, reason}` back. Two writers are
+  taken in turn, so neither one's change is lost.
+
+  Returns `{:ok, setting}`, `{:ok, :unchanged}`, `{:error, reason}` from `fun`, or
+  `{:error, changeset}`. History, cache and broadcast as for `modify_setting_with_module/4`.
+  """
+  def modify_json_setting_with_module(key, module, fun, opts \\ [])
+      when is_binary(key) and is_binary(module) and is_function(fun, 1) and is_list(opts) do
+    :ok = History.check_options!(opts)
+
+    multi =
+      Ecto.Multi.new()
+      |> Ecto.Multi.run(:modify, fn repo, _changes ->
+        before = History.lock_current(key)
+
+        apply_json_modification(
+          repo,
+          before,
+          key,
+          module,
+          fun.(before && before.value_json),
+          opts
+        )
+      end)
+
+    case Queries.transaction(multi) do
+      {:ok, %{modify: {:unchanged, _recorded}}} ->
+        {:ok, :unchanged}
+
+      {:ok, %{modify: {setting, recorded}}} ->
+        Queries.announce_committed([{setting, recorded}])
+        {:ok, setting}
+
+      {:error, :modify, {:refused, reason}, _changes} ->
+        {:error, reason}
+
+      {:error, :modify, changeset, _changes} ->
+        {:error, changeset}
+    end
+  end
+
+  defp apply_json_modification(_repo, _before, _key, _module, :unchanged, _opts),
+    do: {:ok, {:unchanged, :unchanged}}
+
+  defp apply_json_modification(_repo, _before, _key, _module, {:error, reason}, _opts),
+    do: {:error, {:refused, reason}}
+
+  defp apply_json_modification(repo, before, key, module, json, opts)
+       when is_map(json) or is_list(json) do
+    changeset = json_changeset(before, key, module, json)
+
+    with {:ok, setting} <- write_modified(repo, before, changeset),
+         {:ok, recorded} <- Queries.record_or_error(before, setting, changeset, opts) do
+      {:ok, {setting, recorded}}
+    end
+  end
+
+  defp apply_json_modification(_repo, _before, _key, _module, other, _opts) do
+    raise ArgumentError,
+          "the function given to modify_json_setting_with_module/4 must return a " <>
+            "map, a list, :unchanged or {:error, reason}, got: #{inspect(other)}"
+  end
+
+  defp json_changeset(%Setting{} = before, _key, module, json),
+    do: Setting.update_changeset(before, %{value_json: json, value: nil, module: module})
+
+  defp json_changeset(nil, key, module, json),
+    do: Setting.changeset(%Setting{}, %{key: key, value_json: json, value: nil, module: module})
+
   defp modified_changeset(%Setting{} = before, _key, module, value),
     do: Setting.update_changeset(before, %{value: value, module: module})
 
@@ -2601,32 +2690,25 @@ defmodule PhoenixKit.Settings do
       # Auto-enable OAuth providers when credentials are saved
       |> auto_enable_oauth_providers()
 
-    # Update each setting in the database and collect errors
-    {updated_settings, failed_settings} =
-      Enum.reduce(settings_to_update, {%{}, []}, fn {key, value}, {acc_success, acc_failed} ->
-        case update_setting(key, value, opts) do
-          {:ok, _setting} ->
-            {Map.put(acc_success, key, value), acc_failed}
+    # One transaction for the whole save: a key that fails rolls every other
+    # key back, so the page's "Failed to save settings" is true — nothing of
+    # the save was written or announced (the batch announces after commit).
+    case update_settings_batch(settings_to_update, opts) do
+      {:ok, _changes} ->
+        {:ok, settings_to_update}
 
-          {:error, changeset} ->
-            error_msg = extract_setting_error_message(changeset)
-            Logger.warning("Failed to save setting #{key}: #{error_msg}")
-            {acc_success, [{key, error_msg} | acc_failed]}
-        end
-      end)
+      {:error, {_step, key}, %Ecto.Changeset{} = failed, _changes} ->
+        save_failed(key, extract_setting_error_message(failed))
 
-    # Check if all settings were updated successfully
-    if failed_settings == [] do
-      {:ok, updated_settings}
-    else
-      # Format detailed error message with specific fields that failed
-      failed_keys =
-        Enum.map_join(failed_settings, ", ", fn {key, error} -> "#{key} (#{error})" end)
-
-      error_msg = "Failed to save settings: #{failed_keys}"
-      Logger.error("Settings batch update error: #{error_msg}")
-      {:error, error_msg}
+      {:error, {_step, key}, reason, _changes} ->
+        save_failed(key, inspect(reason))
     end
+  end
+
+  defp save_failed(key, error) do
+    error_msg = "Failed to save settings: #{key} (#{error})"
+    Logger.error("Settings batch update error: #{error_msg}")
+    {:error, error_msg}
   end
 
   # Helper function to extract error messages from Setting changeset
@@ -2661,15 +2743,13 @@ defmodule PhoenixKit.Settings do
         value && value != ""
       end)
 
-    # Auto-enable if it has credentials and isn't already set to something else
-    if has_credentials? && Map.get(settings_map, enable_key, "false") != "false" do
-      settings_map
+    # Auto-enable only when the caller said nothing about the switch. A
+    # submitted "false" is the admin turning the provider off, and the form
+    # still posts the stored client id alongside it.
+    if has_credentials? and not Map.has_key?(settings_map, enable_key) do
+      Map.put(settings_map, enable_key, "true")
     else
-      if has_credentials? do
-        Map.put(settings_map, enable_key, "true")
-      else
-        settings_map
-      end
+      settings_map
     end
   end
 
@@ -2909,6 +2989,12 @@ defmodule PhoenixKit.Settings do
 
         %Setting{value: value} when not is_nil(value) and value != "" ->
           # Has meaningful string value but no JSON - cache nil for JSON lookup
+          PhoenixKit.Cache.put(@cache_name, key, nil, if_generation: generation)
+          nil
+
+        %Setting{} ->
+          # A row with neither a JSON nor a string value (a value blanked to
+          # NULL): no JSON to return, and not a reason to raise on every read.
           PhoenixKit.Cache.put(@cache_name, key, nil, if_generation: generation)
           nil
 
