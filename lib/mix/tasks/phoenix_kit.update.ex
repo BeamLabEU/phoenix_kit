@@ -101,7 +101,8 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
         explicitly also persists the config entry. On prefixed installs the
         task warns when your existing Oban config lacks the `prefix:` key.
       * `--status` - Show current installation status and available updates
-      * `--force` - Force update even if already up to date
+      * `--force` - Accepted for compatibility; it does not re-apply migrations
+        that already ran (see `mix phoenix_kit.repair`)
       * `--skip-assets` - Skip automatic asset rebuild check
       * `--yes` / `-y` - Skip confirmation prompts and run migrations automatically
       * `--no-start` - Migrate the database without starting the host
@@ -170,9 +171,6 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
 
         # Update without prompts (useful for CI/CD)
         mix phoenix_kit.update -y
-
-        # Force update with automatic migration
-        mix phoenix_kit.update --force -y
 
     ## Upgrading across releases
 
@@ -259,7 +257,7 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
     def info(_argv, _composing_task) do
       %Igniter.Mix.Task.Info{
         group: :phoenix_kit,
-        example: "mix phoenix_kit.update --prefix auth --force",
+        example: "mix phoenix_kit.update --prefix auth",
         positional: [],
         schema: [
           prefix: :string,
@@ -856,7 +854,9 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
     # Split out of `perform_igniter_update/2` to keep its cyclomatic
     # complexity down (credo's Refactor.CyclomaticComplexity) — this branch
     # was the below-floor addition's cost.
-    defp handle_installation_status({:not_installed}, igniter, prefix, _force, _opts) do
+    @doc false
+    # Public for its tests: what the update does for each installation status.
+    def handle_installation_status({:not_installed}, igniter, prefix, _force, _opts) do
       add_not_installed_notice(igniter, prefix)
     end
 
@@ -867,7 +867,7 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
     # database backfills still-NULL tracked columns with invented uuids and then
     # deletes the rows for matching no user. Two halves of one release must not
     # give opposite instructions; this one matches the migrator's.
-    defp handle_installation_status({:unknown_version}, igniter, prefix, _force, _opts) do
+    def handle_installation_status({:unknown_version}, igniter, prefix, _force, _opts) do
       Igniter.add_warning(igniter, """
 
       ❌ #{prefix}.phoenix_kit exists but carries no readable version comment.
@@ -885,7 +885,7 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
       """)
     end
 
-    defp handle_installation_status({:unreachable, reason}, igniter, _prefix, _force, _opts) do
+    def handle_installation_status({:unreachable, reason}, igniter, _prefix, _force, _opts) do
       Igniter.add_warning(igniter, """
       ❌ Cannot reach the database to determine the installed PhoenixKit
       version (#{inspect(reason)}).
@@ -895,13 +895,13 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
       """)
     end
 
-    defp handle_installation_status(
-           {:current_version, current_version},
-           igniter,
-           prefix,
-           force,
-           opts
-         ) do
+    def handle_installation_status(
+          {:current_version, current_version},
+          igniter,
+          prefix,
+          force,
+          opts
+        ) do
       target_version = Common.current_version()
       floor_version = MigrationsPostgres.minimum_version()
 
@@ -918,10 +918,18 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
         current_version > 0 and current_version < floor_version ->
           add_below_floor_notice(igniter, current_version, floor_version)
 
-        current_version >= target_version && !force ->
-          add_already_up_to_date_notice(igniter, current_version)
+        # A database migrated by a newer release than the one running: there
+        # is nothing to apply, and saying "up to date" would hide a rollback.
+        current_version > target_version ->
+          add_ahead_of_code_notice(igniter, current_version, target_version)
 
-        current_version < target_version || force ->
+        # `--force` used to write a migration here too, which re-applied
+        # nothing (`up_to!/2` is a no-op at the target) and left a permanent
+        # file behind. The flag is still accepted, so scripts keep working.
+        current_version == target_version ->
+          add_already_up_to_date_notice(igniter, current_version, force)
+
+        current_version < target_version ->
           create_update_migration_with_igniter(
             igniter,
             prefix,
@@ -1106,17 +1114,42 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
 
     defp bridge_name(version), do: "PhoenixKit #{version}"
 
-    defp add_already_up_to_date_notice(igniter, current_version) do
+    defp add_already_up_to_date_notice(igniter, current_version, force) do
       current_version_padded = Common.pad_version(current_version)
+
+      force_note =
+        if force,
+          do: """
+
+          --force does not re-apply migrations that already ran. To check the
+          database against the schema this release expects, and repair it:
+            mix phoenix_kit.repair --dry-run
+          """,
+          else: ""
 
       notice = """
 
       ✅ PhoenixKit is already up to date (V#{current_version_padded}).
-
-      Use --force to regenerate the migration anyway.
+      #{force_note}\
       """
 
       Igniter.add_notice(igniter, notice)
+    end
+
+    defp add_ahead_of_code_notice(igniter, current_version, target_version) do
+      Igniter.add_notice(igniter, ahead_of_code_message(current_version, target_version))
+    end
+
+    @doc false
+    def ahead_of_code_message(current_version, target_version) do
+      """
+
+      ⚠️  The database is at V#{Common.pad_version(current_version)}, ahead of this release \
+      (V#{Common.pad_version(target_version)}). Nothing was generated or migrated.
+      A rollback, or phoenix_kit pinned back? The older code may query columns a later
+      migration changed: deploy the release that migrated this database, or run
+      mix phoenix_kit.status for the details.
+      """
     end
 
     defp add_migration_created_notice(igniter, migration_name, current_version, target_version) do
@@ -1454,7 +1487,7 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
         --status, -s            Show current installation status and available updates
                                 Does not perform any changes
 
-        --force, -f             Force update even if already up to date
+        --force, -f             No effect on an up-to-date database (see phoenix_kit.repair)
                                 Useful for regenerating migrations
 
         --skip-assets           Skip automatic asset rebuild check
@@ -1530,9 +1563,6 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
         # Update without prompts (useful for CI/CD)
         mix phoenix_kit.update -y
 
-        # Force update and run migrations automatically
-        mix phoenix_kit.update --force -y
-
         # Update without rebuilding assets
         mix phoenix_kit.update --skip-assets
 
@@ -1581,7 +1611,7 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
       TROUBLESHOOTING
         If the update fails or you need to check status:
         • Check version: mix phoenix_kit.update --status
-        • Force regeneration: mix phoenix_kit.update --force
+        • Check the schema against this release: mix phoenix_kit.repair --dry-run
         • Manual migration: mix ecto.migrate
         • Rollback: mix ecto.rollback
         • App will not boot after upgrading the dep, because a host child
@@ -2273,7 +2303,12 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
             Mix.shell().info("📦 PhoenixKit Update Migration Created: #{Path.join(dir, name)}")
         end
       else
-        Mix.shell().info("✅ PhoenixKit is already up to date (V#{Common.pad_version(current)}).")
+        if current > target,
+          do: Mix.shell().info(ahead_of_code_message(current, target)),
+          else:
+            Mix.shell().info(
+              "✅ PhoenixKit is already up to date (V#{Common.pad_version(current)})."
+            )
       end
     end
 

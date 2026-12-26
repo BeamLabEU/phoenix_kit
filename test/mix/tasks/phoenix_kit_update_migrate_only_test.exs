@@ -264,6 +264,22 @@ defmodule Mix.Tasks.PhoenixKit.Update.MigrateOnlyTest do
       refute File.exists?(Path.join(dir, "priv/repo/migrations"))
     end
 
+    test "nothing to write, and a warning, when the database is ahead of this code",
+         %{dir: dir} do
+      ahead = MigrationsPostgres.current_version() + 1
+
+      out =
+        capture_io(fn ->
+          File.cd!(dir, fn ->
+            Update.write_core_migration_file({:current_version, ahead}, "public")
+          end)
+        end)
+
+      assert out =~ "ahead of this release"
+      refute out =~ "already up to date"
+      refute File.exists?(Path.join(dir, "priv/repo/migrations"))
+    end
+
     test "not installed is refused" do
       assert_raise Mix.Error, ~r/No PhoenixKit installation/, fn ->
         Update.write_core_migration_file({:not_installed}, "public")
@@ -302,5 +318,36 @@ defmodule Mix.Tasks.PhoenixKit.Update.MigrateOnlyTest do
     refute content =~ "Migrations.up("
     assert content =~ "@disable_ddl_transaction true"
     assert {:ok, _} = Code.string_to_quoted(content)
+  end
+
+  describe "the full update's decision for a readable version" do
+    defp decide(version, force) do
+      Update.handle_installation_status(
+        {:current_version, version},
+        Igniter.Test.test_project(),
+        "public",
+        force,
+        []
+      )
+    end
+
+    defp new_files(igniter), do: Rewrite.sources(igniter.rewrite) |> Enum.map(& &1.path)
+
+    test "--force on a current database writes no migration and says it re-applies nothing" do
+      igniter = decide(MigrationsPostgres.current_version(), true)
+
+      refute Enum.any?(new_files(igniter), &String.contains?(&1, "phoenix_kit"))
+      assert Enum.any?(igniter.notices, &(&1 =~ "--force does not re-apply"))
+    end
+
+    test "a database ahead of this release writes nothing, with or without --force" do
+      for force <- [false, true] do
+        igniter = decide(MigrationsPostgres.current_version() + 2, force)
+
+        refute Enum.any?(new_files(igniter), &String.contains?(&1, "phoenix_kit"))
+        assert Enum.any?(igniter.notices, &(&1 =~ "ahead of this release"))
+        refute Enum.any?(igniter.notices, &(&1 =~ "already up to date"))
+      end
+    end
   end
 end
