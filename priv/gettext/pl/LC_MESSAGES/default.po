@@ -32004,47 +32004,47 @@ msgstr "Używane tylko wtedy, gdy kosz jest opróżniany automatycznie. Do tego 
 #, elixir-autogen, elixir-format
 msgid "Off by default: files, folders and libraries stay in the trash, and keep using storage, until someone deletes them for good (Empty Trash). Once on, a nightly run permanently deletes whatever has been in the trash longer than the days below, bytes included."
 msgstr "Domyślnie wyłączone: pliki, foldery i biblioteki zostają w koszu i nadal zajmują miejsce, dopóki ktoś nie usunie ich na zawsze (Opróżnij kosz). Po włączeniu nocne uruchomienie trwale usuwa wszystko, co jest w koszu dłużej niż liczba dni podana poniżej, wraz z zapisanymi danymi."
-#: lib/phoenix_kit_web/live/settings/console.ex
+#: lib/phoenix_kit_web/live/settings/console.ex:225
 #, elixir-autogen, elixir-format
 msgid "Items shared: %{count}."
 msgstr "Udostępnione elementy: %{count}."
 
-#: lib/phoenix_kit_web/live/settings/console.ex
+#: lib/phoenix_kit_web/live/settings/console.ex:329
 #, elixir-autogen, elixir-format
 msgid "Custom (this app)"
 msgstr "Własne (ta aplikacja)"
 
-#: lib/phoenix_kit_web/live/settings/console.ex
+#: lib/phoenix_kit_web/live/settings/console.ex:745
 #, elixir-autogen, elixir-format
 msgid "This app's own console items (config :phoenix_kit, console_items) could not be read: %{reason}. Until that is fixed, check-ins send only the heartbeat, so the console keeps what it has and nothing is updated."
 msgstr "Nie udało się odczytać własnych elementów konsoli tej aplikacji (config :phoenix_kit, console_items): %{reason}. Dopóki to nie zostanie naprawione, zgłoszenia wysyłają tylko sygnał życia: konsola zachowuje to, co ma, i nic nie jest aktualizowane."
 
-#: lib/phoenix_kit_web/live/settings/console.ex
+#: lib/phoenix_kit_web/live/settings/console.ex:759
 #, elixir-autogen, elixir-format
 msgid "This console doesn't send alerts. Items marked \"notifies\" are shown there as cards, and nobody is told when they need attention."
 msgstr "Ta konsola nie wysyła alertów. Elementy oznaczone jako „powiadamia” są tam pokazywane jako karty i nikt nie dostaje wiadomości, gdy wymagają uwagi."
 
-#: lib/phoenix_kit_web/live/settings/console.ex
+#: lib/phoenix_kit_web/live/settings/console.ex:774
 #, elixir-autogen, elixir-format
 msgid "Turn on all (except personal data)"
 msgstr "Włącz wszystkie (oprócz danych osobowych)"
 
-#: lib/phoenix_kit_web/live/settings/console.ex
+#: lib/phoenix_kit_web/live/settings/console.ex:797
 #, elixir-autogen, elixir-format
 msgid "notifies"
 msgstr "powiadamia"
 
-#: lib/phoenix_kit_web/live/settings/console.ex
+#: lib/phoenix_kit_web/live/settings/console.ex:345
 #, elixir-autogen, elixir-format
 msgid "the module can't be loaded, or has no console_items/0"
 msgstr "nie można wczytać modułu albo nie ma on console_items/0"
 
-#: lib/phoenix_kit_web/live/settings/console.ex
+#: lib/phoenix_kit_web/live/settings/console.ex:347
 #, elixir-autogen, elixir-format
 msgid "the setting isn't a module"
 msgstr "ustawienie nie jest modułem"
 
-#: lib/phoenix_kit_web/live/settings/console.ex
+#: lib/phoenix_kit_web/live/settings/console.ex:348
 #, elixir-autogen, elixir-format
 msgid "its console_items/0 raised an error"
 msgstr "jego console_items/0 zgłosiło błąd"

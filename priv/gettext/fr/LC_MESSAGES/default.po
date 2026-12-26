@@ -31910,47 +31910,47 @@ msgstr "Utilisé seulement tant que la corbeille est vidée automatiquement. D�
 #, elixir-autogen, elixir-format
 msgid "Off by default: files, folders and libraries stay in the trash, and keep using storage, until someone deletes them for good (Empty Trash). Once on, a nightly run permanently deletes whatever has been in the trash longer than the days below, bytes included."
 msgstr "Désactivé par défaut : les fichiers, dossiers et bibliothèques restent dans la corbeille, et continuent d’occuper du stockage, jusqu’à ce que quelqu’un les supprime définitivement (Vider la corbeille). Une fois activé, une exécution nocturne supprime définitivement tout ce qui est dans la corbeille depuis plus longtemps que le nombre de jours ci-dessous, données stockées comprises."
-#: lib/phoenix_kit_web/live/settings/console.ex
+#: lib/phoenix_kit_web/live/settings/console.ex:225
 #, elixir-autogen, elixir-format
 msgid "Items shared: %{count}."
 msgstr "Éléments partagés : %{count}."
 
-#: lib/phoenix_kit_web/live/settings/console.ex
+#: lib/phoenix_kit_web/live/settings/console.ex:329
 #, elixir-autogen, elixir-format
 msgid "Custom (this app)"
 msgstr "Personnalisés (cette application)"
 
-#: lib/phoenix_kit_web/live/settings/console.ex
+#: lib/phoenix_kit_web/live/settings/console.ex:745
 #, elixir-autogen, elixir-format
 msgid "This app's own console items (config :phoenix_kit, console_items) could not be read: %{reason}. Until that is fixed, check-ins send only the heartbeat, so the console keeps what it has and nothing is updated."
 msgstr "Les éléments de console propres à cette application (config :phoenix_kit, console_items) n'ont pas pu être lus : %{reason}. Tant que ce n'est pas corrigé, les check-ins n'envoient que le signal de vie : la console garde ce qu'elle a et rien n'est mis à jour."
 
-#: lib/phoenix_kit_web/live/settings/console.ex
+#: lib/phoenix_kit_web/live/settings/console.ex:759
 #, elixir-autogen, elixir-format
 msgid "This console doesn't send alerts. Items marked \"notifies\" are shown there as cards, and nobody is told when they need attention."
 msgstr "Cette console n'envoie pas d'alertes. Les éléments marqués « notifie » y sont affichés comme des cartes, et personne n'est prévenu quand ils demandent de l'attention."
 
-#: lib/phoenix_kit_web/live/settings/console.ex
+#: lib/phoenix_kit_web/live/settings/console.ex:774
 #, elixir-autogen, elixir-format
 msgid "Turn on all (except personal data)"
 msgstr "Tout activer (sauf données personnelles)"
 
-#: lib/phoenix_kit_web/live/settings/console.ex
+#: lib/phoenix_kit_web/live/settings/console.ex:797
 #, elixir-autogen, elixir-format
 msgid "notifies"
 msgstr "notifie"
 
-#: lib/phoenix_kit_web/live/settings/console.ex
+#: lib/phoenix_kit_web/live/settings/console.ex:345
 #, elixir-autogen, elixir-format
 msgid "the module can't be loaded, or has no console_items/0"
 msgstr "le module ne peut pas être chargé, ou n'a pas de console_items/0"
 
-#: lib/phoenix_kit_web/live/settings/console.ex
+#: lib/phoenix_kit_web/live/settings/console.ex:347
 #, elixir-autogen, elixir-format
 msgid "the setting isn't a module"
 msgstr "le réglage n'est pas un module"
 
-#: lib/phoenix_kit_web/live/settings/console.ex
+#: lib/phoenix_kit_web/live/settings/console.ex:348
 #, elixir-autogen, elixir-format
 msgid "its console_items/0 raised an error"
 msgstr "son console_items/0 a levé une erreur"
