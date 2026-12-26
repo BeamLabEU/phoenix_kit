@@ -1194,6 +1194,87 @@ defmodule PhoenixKit.Integrations.Validators do
   defp dataforseo_error(code, _message),
     do: {:error, gettext("DataForSEO error %{code}", code: code)}
 
+  # --- ElevenLabs -----------------------------------------------------------
+
+  @elevenlabs_user_url "https://api.elevenlabs.io/v1/user"
+
+  @doc """
+  Validates an ElevenLabs API key with `GET /v1/user`.
+
+  The HTTP status alone does not tell a bad key from a good one here: a
+  restricted key that may speak but not read the account is refused with a 401
+  (`missing_permissions`), and a wrong key is answered 400. The verdict comes
+  from the body's `detail` (`interpret_elevenlabs/2`).
+  """
+  @spec elevenlabs(map(), keyword()) :: verdict()
+  def elevenlabs(data, req_options \\ []) do
+    api_key = data["api_key"]
+
+    cond do
+      blank?(api_key) -> {:error, gettext("No credentials configured")}
+      not is_binary(api_key) -> {:error, gettext("Invalid credentials")}
+      true -> Probe.run(fn -> request_elevenlabs_user(String.trim(api_key), req_options) end)
+    end
+  end
+
+  defp request_elevenlabs_user(api_key, req_options) do
+    # redirect: false — the key travels in a custom header, which Req would
+    # send along to wherever a redirect points.
+    options =
+      Keyword.merge(
+        [
+          headers: [{"xi-api-key", api_key}],
+          receive_timeout: @http_timeout,
+          retry: false,
+          redirect: false,
+          decode_body: false
+        ],
+        req_options
+      )
+
+    case Req.get(@elevenlabs_user_url, options) do
+      {:ok, %{status: status, body: body}} ->
+        interpret_elevenlabs(status, decode_json(body))
+
+      {:error, reason} ->
+        case request_failure("ElevenLabs", reason) do
+          :unreachable -> {:error, gettext("Could not reach ElevenLabs")}
+          :unreadable -> {:error, gettext("Unexpected answer from ElevenLabs")}
+        end
+    end
+  end
+
+  @doc false
+  # Pure: the HTTP status and decoded body of /v1/user in, a verdict out.
+  # Public so it can be tested against the answers ElevenLabs really gives:
+  # `{"detail": {"status", "code", "type", "message"}}`, where `status` is the
+  # older name of the reason and `code` the current one.
+  def interpret_elevenlabs(200, _body), do: :ok
+
+  def interpret_elevenlabs(status, %{"detail" => %{} = detail}) do
+    reasons = [detail["status"], detail["code"]]
+
+    cond do
+      # The key authenticated; it only may not read the account.
+      "missing_permissions" in reasons or "insufficient_permissions" in reasons ->
+        {:ok, %{fact: gettext("Restricted key: it may not read the account")}}
+
+      "invalid_api_key" in reasons ->
+        {:error, gettext("Invalid credentials")}
+
+      true ->
+        elevenlabs_refused(status)
+    end
+  end
+
+  def interpret_elevenlabs(status, _body), do: elevenlabs_refused(status)
+
+  defp elevenlabs_refused(401), do: {:error, gettext("Invalid credentials")}
+  defp elevenlabs_refused(403), do: {:error, gettext("Access denied")}
+
+  defp elevenlabs_refused(status),
+    do: {:error, gettext("Service error %{status}", status: status)}
+
   # --- SerpApi --------------------------------------------------------------
 
   @serpapi_account_url "https://serpapi.com/account.json"

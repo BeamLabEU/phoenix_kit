@@ -2,6 +2,11 @@
 
 ### Added
 
+- **ElevenLabs has a base URL** (`Providers.base_url("elevenlabs")`), so AI consumers can call its
+  speech API without a hardcoded address. Its setup steps now say which permissions a restricted
+  key needs (Text to Speech; read access to Voices, Models and User) and that a key can have a
+  credit limit of its own. Test Connection no longer reports a restricted key as a bad one.
+
 - **Record how an account's email address was proven.** `PhoenixKit.Users.Auth.email_proven?/2`
   says whether the holder proved the account's current address and nobody else had a way into the
   account, and `email_proof/1` returns `%{email, method, at, exclusive}`. `confirmed_at` does not

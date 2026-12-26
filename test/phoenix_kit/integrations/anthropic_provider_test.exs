@@ -186,8 +186,8 @@ defmodule PhoenixKit.Integrations.AnthropicProviderTest do
             match?(%{url: _}, p[:validation]),
             do: p
 
-      # The generic check is what OpenAI, OpenRouter, Mistral, DeepSeek, xAI,
-      # ElevenLabs and GitHub use.
+      # The generic check is what OpenAI, OpenRouter, Mistral, DeepSeek, xAI
+      # and GitHub use, among others.
       assert length(checked) >= 7
 
       for p <- checked do

@@ -79,9 +79,9 @@ defmodule PhoenixKit.Integrations.Providers do
           :oauth_config => map() | nil,
           :setup_fields => [setup_field()],
           :capabilities => [atom()],
-          # `base_url` is the provider's primary REST API base — only the
-          # `:ai_completions` providers declare it (used as the default
-          # endpoint base by AI consumers). `validation` and `instructions`
+          # `base_url` is the provider's primary REST API base — the
+          # `:ai_completions` providers declare it, and ElevenLabs for its
+          # speech API (used as the default endpoint base by AI consumers). `validation` and `instructions`
           # are present on most built-ins but absent on a few, hence optional.
           # A provider a module contributes names its own check with
           # `validation: %{strategy: :module, module: Mod}` — see
@@ -240,8 +240,9 @@ defmodule PhoenixKit.Integrations.Providers do
   Returns the API base URL declared by a provider, or `nil` if it has none.
 
   Accepts the same plain or named keys as `get/1` (`"openai"` /
-  `"openai:work"`). Only providers with a primary REST API (currently the
-  `:ai_completions` providers) declare a `:base_url`; everything else is `nil`.
+  `"openai:work"`). Only providers with a primary REST API (the
+  `:ai_completions` providers and ElevenLabs) declare a `:base_url`; everything
+  else is `nil`.
   """
   @spec base_url(String.t()) :: String.t() | nil
   def base_url(key) when is_binary(key) do
@@ -963,17 +964,13 @@ defmodule PhoenixKit.Integrations.Providers do
       icon: "hero-speaker-wave",
       auth_type: :api_key,
       oauth_config: nil,
-      # ElevenLabs authenticates with the API key in a custom `xi-api-key`
-      # header (NOT `Authorization: Bearer`). The validation path honors
-      # `auth_header`/`auth_prefix`, so Test Connection works. `/v1/user`
-      # is a lightweight authenticated GET that returns the account's
-      # subscription info — 200 on a valid key, 401 otherwise.
-      validation: %{
-        url: "https://api.elevenlabs.io/v1/user",
-        method: :get,
-        auth_header: "xi-api-key",
-        auth_prefix: ""
-      },
+      base_url: "https://api.elevenlabs.io/v1",
+      # `GET /v1/user` with the key in an `xi-api-key` header (NOT
+      # `Authorization: Bearer`). The status alone does not say whether the key
+      # is good: a restricted key without the User permission is refused there
+      # and still speaks, and a wrong key is answered 400. So the check reads
+      # the body (`Validators.elevenlabs/1`).
+      validation: %{strategy: :elevenlabs},
       setup_fields: [
         %{
           key: "api_key",
@@ -999,6 +996,12 @@ defmodule PhoenixKit.Integrations.Providers do
             {gettext("Go to [Settings → API Keys](https://elevenlabs.io/app/settings/api-keys)"),
              nil},
             {gettext("Click **Create API Key**, give it a name"), nil},
+            {gettext(
+               "If you restrict the key, allow **Text to Speech**, and read access to **Voices**, **Models** and **User**"
+             ), nil},
+            {gettext(
+               "A key can have a credit limit of its own: when it is used up, the key stops working even if the account has credits left"
+             ), nil},
             {gettext("Copy the key (shown once) and paste it into the form above"), nil}
           ],
           note:

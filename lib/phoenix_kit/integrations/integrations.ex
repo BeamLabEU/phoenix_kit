@@ -1458,6 +1458,9 @@ defmodule PhoenixKit.Integrations do
   defp do_validate(%{auth_type: :api_key, validation: %{strategy: :serpapi}}, data),
     do: Validators.serpapi(data)
 
+  defp do_validate(%{auth_type: :api_key, validation: %{strategy: :elevenlabs}}, data),
+    do: Validators.elevenlabs(data, check_req_options())
+
   defp do_validate(%{auth_type: auth_type} = provider, data)
        when auth_type in [:api_key, :bot_token] do
     token = data["api_key"] || data["bot_token"] || ""
