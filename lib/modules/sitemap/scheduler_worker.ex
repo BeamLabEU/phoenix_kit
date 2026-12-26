@@ -36,8 +36,8 @@ defmodule PhoenixKit.Modules.Sitemap.SchedulerWorker do
   require Logger
 
   alias PhoenixKit.Modules.Sitemap
-  alias PhoenixKit.Modules.Sitemap.FileStorage
   alias PhoenixKit.Modules.Sitemap.Generator
+  alias PhoenixKit.Modules.Sitemap.Store
   alias PhoenixKit.PubSub.Manager, as: PubSubManager
   alias PhoenixKit.Settings
   alias PhoenixKit.Utils.Date, as: UtilsDate
@@ -58,35 +58,39 @@ defmodule PhoenixKit.Modules.Sitemap.SchedulerWorker do
       Logger.info("SitemapSchedulerWorker: Starting scheduled regeneration")
     end
 
-    result =
-      cond do
-        # Sitemap module must be enabled for any regeneration
-        not Sitemap.enabled?() ->
-          Logger.info("SitemapSchedulerWorker: Sitemap module disabled, skipping regeneration")
-          :ok
-
-        # Schedule check only applies to scheduled jobs, not manual ones
-        not is_manual and not schedule_enabled?() ->
-          Logger.info("SitemapSchedulerWorker: Scheduling disabled, skipping regeneration")
-          :ok
-
-        not valid_base_url?() ->
-          Logger.warning("SitemapSchedulerWorker: Base URL not configured, skipping regeneration")
-          :ok
-
-        true ->
-          do_perform_regeneration(args)
-      end
-
     # The chain must survive a skipped or failed run: a scheduled job that
     # returned without rescheduling (base URL briefly empty, one transient
     # generation error) used to stop regeneration until the next boot's
     # `ensure_scheduled/0`. Scheduling still enabled → keep the chain alive.
+    #
+    # Before the build, not after it: a build cut off by the job's timeout is
+    # shut down where it stands and never reaches the code after it, so a site
+    # whose build ran too long on every attempt lost its schedule. The insert
+    # is unique among waiting jobs, so a retried attempt adds nothing.
     if args["scheduled"] and schedule_enabled?() and Sitemap.enabled?() do
       schedule_next()
     end
 
-    result
+    cond do
+      # Sitemap module must be enabled for any regeneration
+      not Sitemap.enabled?() ->
+        Logger.info("SitemapSchedulerWorker: Sitemap module disabled, skipping regeneration")
+        broadcast_skipped(:disabled)
+        :ok
+
+      # Schedule check only applies to scheduled jobs, not manual ones
+      not is_manual and not schedule_enabled?() ->
+        Logger.info("SitemapSchedulerWorker: Scheduling disabled, skipping regeneration")
+        :ok
+
+      not valid_base_url?() ->
+        Logger.warning("SitemapSchedulerWorker: Base URL not configured, skipping regeneration")
+        broadcast_skipped(:no_base_url)
+        :ok
+
+      true ->
+        do_perform_regeneration(args)
+    end
   end
 
   defp valid_base_url? do
@@ -101,12 +105,12 @@ defmodule PhoenixKit.Modules.Sitemap.SchedulerWorker do
       case args["source"] do
         nil ->
           # Full regeneration
-          regenerate_sitemap(base_url)
+          regenerate_sitemap(base_url, args)
 
         source_name ->
-          # Per-module regeneration: regenerate one source, rebuild index
-          Logger.info("SitemapSchedulerWorker: Regenerating module '#{source_name}'")
-          regenerate_sitemap(base_url)
+          # Asked for by one source; the build is the full one all the same.
+          Logger.info("SitemapSchedulerWorker: Regenerating (asked by source '#{source_name}')")
+          regenerate_sitemap(base_url, args)
       end
 
     case result do
@@ -120,8 +124,11 @@ defmodule PhoenixKit.Modules.Sitemap.SchedulerWorker do
     end
   end
 
+  # Builds no longer block requests, and a site with millions of URLs takes a
+  # while: a generous limit, kept below Lifeline's `rescue_after` (60 minutes),
+  # so a running build is never rescued as stuck.
   @impl Oban.Worker
-  def timeout(_job), do: :timer.minutes(10)
+  def timeout(_job), do: :timer.minutes(50)
 
   @doc """
   Schedules the next sitemap regeneration.
@@ -171,13 +178,42 @@ defmodule PhoenixKit.Modules.Sitemap.SchedulerWorker do
   Triggers immediate sitemap regeneration.
 
   This creates a job that runs immediately, bypassing the schedule.
+
+  The job is unique while it waits: a burst of settings changes queues one
+  build. A build that is already running does not count, so a change made
+  during it still gets a build of its own. Builds are not serialised: that one
+  starts as soon as the queue has a free slot, beside the running one, and
+  the newer generation is the one that stays published (`Store.publish/4`
+  drops the older).
+
+  ## Options
+
+  - `:allow_empty` - publish the build even if it finds no URL while the
+    published sitemap has some (the admin page's "Regenerate" passes it)
+  - `:boot` - a server found nothing published: unique also against a build
+    that is already running, so servers starting together queue one build
   """
-  @spec regenerate_now() :: {:ok, Oban.Job.t()} | {:error, term()}
-  def regenerate_now do
+  @spec regenerate_now(keyword()) :: {:ok, Oban.Job.t()} | {:error, term()}
+  def regenerate_now(opts \\ []) do
     Logger.info("SitemapSchedulerWorker: Manual regeneration triggered")
 
-    %{scheduled: false, manual: true}
-    |> new()
+    states =
+      if Keyword.get(opts, :boot, false),
+        do: [:available, :scheduled, :executing, :retryable],
+        else: [:available, :scheduled, :retryable]
+
+    args =
+      if Keyword.get(opts, :allow_empty, false),
+        do: %{scheduled: false, manual: true, allow_empty: true},
+        else: %{scheduled: false, manual: true}
+
+    # The boot variant also counts a running build, but only one younger than
+    # the job's own timeout: an orphaned executing row (a node that died
+    # without Oban's Lifeline) must not block the first build forever.
+    period = if Keyword.get(opts, :boot, false), do: 3900, else: :infinity
+
+    args
+    |> new(unique: [period: period, fields: [:worker, :args], states: states])
     |> insert_job()
   end
 
@@ -268,35 +304,41 @@ defmodule PhoenixKit.Modules.Sitemap.SchedulerWorker do
     end
   end
 
-  # Future: Per-module event-driven regeneration pattern:
-  # When a specific source's content changes (e.g., new product, new post),
-  # call regenerate_module_now/1 to regenerate only that source's sitemap
-  # and rebuild the index, instead of regenerating everything.
-
   @doc """
-  Triggers immediate regeneration for a specific source module.
+  Queues a regeneration on behalf of one source module.
 
-  Regenerates only the specified source's sitemap file and rebuilds the index.
+  This is a **full** regeneration, tagged with the source that asked for it:
+  there is no per-source build. Like `regenerate_now/1` the job is unique
+  while it waits, so a source that calls this on every save queues one build,
+  not one per save.
   """
   @spec regenerate_module_now(String.t()) :: {:ok, Oban.Job.t()} | {:error, term()}
   def regenerate_module_now(source_name) when is_binary(source_name) do
-    Logger.info("SitemapSchedulerWorker: Manual module regeneration triggered for #{source_name}")
+    Logger.info(
+      "SitemapSchedulerWorker: Full regeneration queued on behalf of source #{source_name}"
+    )
 
     %{scheduled: false, manual: true, source: source_name}
-    |> new()
+    |> new(
+      unique: [
+        period: :infinity,
+        fields: [:worker, :args],
+        states: [:available, :scheduled, :retryable]
+      ]
+    )
     |> insert_job()
   end
 
   @doc """
-  Ensures sitemap file exists on application startup.
+  Queues a build when no sitemap is published yet.
 
-  With file-only architecture, this is optional - sitemap will be generated
-  on first request if file doesn't exist. Use this for explicit pre-warming.
+  Optional: each server's `PhoenixKit.Modules.Sitemap.LocalStore` already does
+  this on boot. Use it for explicit pre-warming.
 
   ## Returns
 
-  - `{:ok, job}` - Regeneration job scheduled (file doesn't exist)
-  - `:file_exists` - Sitemap file already exists
+  - `{:ok, job}` - Regeneration job queued (nothing published)
+  - `:file_exists` - A sitemap is already published
   - `:disabled` - Sitemap module is disabled
 
   ## Examples
@@ -312,12 +354,12 @@ defmodule PhoenixKit.Modules.Sitemap.SchedulerWorker do
         Logger.debug("SitemapSchedulerWorker: Sitemap disabled, skipping warm-up")
         :disabled
 
-      FileStorage.exists?() ->
-        Logger.debug("SitemapSchedulerWorker: Sitemap file already exists")
+      Store.published_generation() != nil ->
+        Logger.debug("SitemapSchedulerWorker: A sitemap is already published")
         :file_exists
 
       true ->
-        Logger.info("SitemapSchedulerWorker: No sitemap file, triggering generation")
+        Logger.info("SitemapSchedulerWorker: No sitemap published, triggering generation")
         regenerate_now()
     end
   end
@@ -358,10 +400,16 @@ defmodule PhoenixKit.Modules.Sitemap.SchedulerWorker do
 
   # Private functions
 
-  defp regenerate_sitemap(base_url) do
-    opts = [base_url: base_url, xsl_style: "table", xsl_enabled: true]
+  defp regenerate_sitemap(base_url, args) do
+    opts =
+      [base_url: base_url, allow_empty: args["allow_empty"] == true] ++ Sitemap.xsl_opts()
 
     case Generator.generate_all(opts) do
+      # A newer build was published while this one ran: its numbers stand.
+      {:ok, %{published: false}} ->
+        broadcast_skipped(:superseded)
+        :ok
+
       {:ok, %{total_urls: url_count, modules: modules}} ->
         # Stats updates are best-effort - broadcast must happen even if stats fail
         try do
@@ -376,24 +424,33 @@ defmodule PhoenixKit.Modules.Sitemap.SchedulerWorker do
         :ok
 
       {:error, reason} ->
+        # The previous sitemap stays published; the admin page says why.
+        broadcast(:sitemap_build_failed, %{reason: reason, timestamp: UtilsDate.utc_now()})
         {:error, reason}
     end
   end
 
   # Broadcast sitemap generation completion for real-time UI updates
   defp broadcast_sitemap_generated(url_count) do
-    PubSubManager.broadcast(
-      "sitemap:updates",
-      {:sitemap_generated, %{url_count: url_count, timestamp: UtilsDate.utc_now()}}
-    )
+    broadcast(:sitemap_generated, %{url_count: url_count, timestamp: UtilsDate.utc_now()})
+  end
+
+  # A run that ends without publishing and without failing (dropped for a
+  # newer build, module off, no base URL): the settings page that queued it is
+  # still showing "generating" and hears neither of the other two messages.
+  defp broadcast_skipped(reason) do
+    broadcast(:sitemap_build_skipped, %{reason: reason, timestamp: UtilsDate.utc_now()})
+  end
+
+  defp broadcast(event, payload) do
+    PubSubManager.broadcast("sitemap:updates", {event, payload})
   rescue
     # PubSub may not be available in all environments
     _ -> :ok
   end
 
-  defp schedule_enabled? do
-    Settings.get_boolean_setting("sitemap_schedule_enabled", false)
-  end
+  # One reader for the setting, with the default the settings page shows.
+  defp schedule_enabled?, do: Sitemap.schedule_enabled?()
 
   defp get_interval_hours do
     case Settings.get_setting("sitemap_schedule_interval_hours", "24") do

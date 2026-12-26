@@ -23,6 +23,7 @@ defmodule PhoenixKit.Annotations do
   alias PhoenixKit.Modules.Storage.File, as: StorageFile
   alias PhoenixKit.Modules.Storage.URLSigner
   alias PhoenixKit.RepoHelper
+  alias PhoenixKit.Users.Auth.User
 
   @type attrs :: map()
   @type uuid :: String.t()
@@ -261,6 +262,10 @@ defmodule PhoenixKit.Annotations do
   defp has_any_media?(_), do: false
 
   defp author_display(nil), do: nil
+
+  # A managed organization's `email` is an `.invalid` placeholder: its name
+  # comes from the one canonical chain, never from that address.
+  defp author_display(%{managed_by_members: true} = user), do: User.display_name(user)
 
   defp author_display(user) do
     case {user.first_name, user.last_name, user.email} do

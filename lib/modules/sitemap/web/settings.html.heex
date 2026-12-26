@@ -26,6 +26,24 @@
     </div>
 
     <div class="space-y-6">
+      <%!-- The last build was not published: the previous sitemap is still served --%>
+      <div :if={@build_failure} class="alert alert-warning">
+        <.icon name="hero-exclamation-triangle" class="w-5 h-5" />
+        <div>
+          <div class="font-medium">
+            {gettext("The last sitemap build was not published")}
+          </div>
+          <div class="text-sm">
+            {gettext(
+              "The previous sitemap is still being served. A failed build is retried automatically. A build that found no URLs is published only when you click Regenerate All."
+            )}
+          </div>
+          <div class="text-xs mt-1 break-all opacity-80">
+            {@build_failure.error || gettext("The build did not finish.")}
+          </div>
+        </div>
+      </div>
+
       <%!-- Stats Cards --%>
       <div class="stats shadow w-full">
         <div class="stat">
@@ -614,6 +632,85 @@
               </form>
             </div>
           </div>
+
+          <%!-- IndexNow Card --%>
+          <div class="card bg-base-200 shadow-md">
+            <div class="card-body">
+              <div class="flex items-center justify-between">
+                <h2 class="card-title">
+                  <.icon name="hero-bolt" class="w-5 h-5" /> {gettext("IndexNow")}
+                </h2>
+                <input
+                  id="sitemap-indexnow-toggle"
+                  type="checkbox"
+                  class="toggle toggle-primary"
+                  checked={@indexnow_enabled}
+                  phx-click="toggle_indexnow"
+                />
+              </div>
+              <p class="text-sm text-base-content/70">
+                {gettext(
+                  "After each new sitemap, tell Bing and the other IndexNow search engines which pages changed, so they visit them sooner."
+                )}
+              </p>
+
+              <div :if={@indexnow_enabled && @indexnow_key_url} class="text-sm mt-2">
+                <span class="font-medium">{gettext("Key file")}:</span>
+                <a
+                  href={@indexnow_key_url}
+                  target="_blank"
+                  rel="noopener"
+                  class="link link-primary break-all"
+                >
+                  {@indexnow_key_url}
+                </a>
+                <button
+                  id="sitemap-indexnow-rotate"
+                  type="button"
+                  class="btn btn-ghost btn-xs ml-2"
+                  phx-click="rotate_indexnow_key"
+                  data-confirm={
+                    gettext(
+                      "Replace the IndexNow key? The old key file stops working and the sitemap is submitted again with the new key."
+                    )
+                  }
+                >
+                  {gettext("New key")}
+                </button>
+              </div>
+
+              <div :if={@indexnow_enabled} class="text-sm mt-2" id="sitemap-indexnow-last">
+                <span class="font-medium">{gettext("Last submission")}:</span>
+                <%= if @indexnow_last do %>
+                  {format_timestamp(@indexnow_last["at"])} ·
+                  <span class={
+                    if @indexnow_last["status"] == "sent", do: "text-success", else: "text-error"
+                  }>
+                    {if @indexnow_last["status"] == "sent",
+                      do: gettext("Sent"),
+                      else: gettext("Failed")}
+                  </span>
+                  · {ngettext("%{count} URL", "%{count} URLs", @indexnow_last["url_count"] || 0)}
+                  <span :if={@indexnow_last["truncated"]}>
+                    ({gettext("the list was cut at 100,000 URLs per host")})
+                  </span>
+                  <div :if={@indexnow_last["message"] == "key_file_not_routed"} class="text-error">
+                    {gettext(
+                      "The key file is not routed at the site root. Keep :sitemap in phoenix_kit_routes(root: ...)."
+                    )}
+                  </div>
+                  <div
+                    :if={@indexnow_last["message"] not in [nil, "", "key_file_not_routed"]}
+                    class="text-xs opacity-70"
+                  >
+                    {@indexnow_last["message"]}
+                  </div>
+                <% else %>
+                  {gettext("None yet")}
+                <% end %>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -630,10 +727,6 @@
                 <.icon name="hero-code-bracket" class="w-4 h-4 mr-1" /> {gettext(
                   "Preview Sitemap Source"
                 )}
-              </button>
-
-              <button class="btn btn-outline btn-sm btn-warning" phx-click="invalidate_cache">
-                <.icon name="hero-trash" class="w-4 h-4 mr-1" /> {gettext("Clear All Sitemaps")}
               </button>
             </div>
 

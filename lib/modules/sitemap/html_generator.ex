@@ -7,8 +7,10 @@ defmodule PhoenixKit.Modules.Sitemap.HtmlGenerator do
   - **grouped** - grouped by category/source
   - **flat** - single alphabetical list with multi-column layout
 
-  HTML sitemaps are generated on-the-fly and cached in ETS via `Cache`.
-  They are NOT written to disk (unlike XML sitemaps).
+  The build job renders the `grouped` and `flat` views and stores them with
+  the XML files (`Sitemap.Store`); `?format=html` serves those. Calling
+  `Generator.generate_html/1` directly renders on the spot, cached in ETS via
+  `Cache`.
 
   The page is not self-contained: it links to its stylesheet at
   `<prefix>/assets/sitemap/html.css`, which the sitemap controller serves. Saved to a file or

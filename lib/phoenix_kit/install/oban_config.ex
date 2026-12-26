@@ -71,11 +71,11 @@ if Code.ensure_loaded?(Igniter) do
     # executing the job is still alive, so rescue_after must stay above the
     # longest job a host can legitimately run or that job is rescued mid-flight
     # and executes a second time concurrently. 60 minutes is Oban's own default;
-    # 30 is the longest timeout/1 PhoenixKit itself ships
-    # (Storage.Jobs.Reconcile), and is therefore the floor below which an
-    # existing entry gets raised rather than left alone.
+    # 50 is the longest timeout/1 PhoenixKit itself ships
+    # (Sitemap.SchedulerWorker, the sitemap build), and is therefore the floor
+    # at or below which an existing entry gets raised rather than left alone.
     @lifeline_rescue_after_minutes 60
-    @lifeline_min_rescue_after_minutes 30
+    @lifeline_min_rescue_after_minutes 50
 
     # The words every comment written above a switched-off module's entry holds.
     @switched_off_words "off when this was added: the job is expected to do nothing until"
@@ -469,8 +469,8 @@ if Code.ensure_loaded?(Igniter) do
           # rescues purely by elapsed time, with no check that the node is
           # still alive, so a job that legitimately runs longer is rescued
           # mid-flight and executes a second time concurrently. 60 minutes
-          # is Oban's own default and 2x PhoenixKit's longest worker
-          # timeout (Storage.Jobs.Reconcile, 30 min).
+          # is Oban's own default and above PhoenixKit's longest worker
+          # timeout (the sitemap build, 50 min).
           #{lifeline_entry()},
           {Oban.Plugins.Cron,
            crontab: [
@@ -1310,7 +1310,7 @@ if Code.ensure_loaded?(Igniter) do
     `rescue_after` is flipped back to `:available` (or `:discarded`, if its
     attempts are exhausted) while the original process is still working,
     and re-executes concurrently. PhoenixKit's longest declared worker
-    timeout is 30 minutes (`Storage.Jobs.Reconcile`); workers with no
+    timeout is 50 minutes (`Sitemap.SchedulerWorker`); workers with no
     `timeout/1` callback have no bound at all, which is the case the margin
     is really protecting.
 
@@ -1901,6 +1901,14 @@ if Code.ensure_loaded?(Igniter) do
     # installs. Same reasoning as the digest entries: `ensure_cron_plugin/2`
     # short-circuits once `ProcessScheduledJobsWorker` is present, so without an
     # explicit backfill a host that installed earlier never gains them.
+    #
+    # The prune workers among them delete nothing until an admin switches each one on
+    # (`PhoenixKit.Settings.prune_enabled?/1`: `activity_prune_enabled`,
+    # `notifications_prune_enabled`, `login_attempt_prune_enabled`,
+    # `job_runs_prune_enabled`, `bucket_log_prune_enabled`, `trash_auto_empty_enabled`,
+    # `api_approvals_prune_enabled`; all off by default), so backfilling them into an
+    # existing host never starts deleting its data. Expiring tokens are not behind a
+    # switch (Idempotency, OAuth, Handoff, Referrals, the codes of Confirm).
     @worker_cron_entries [
       # In the generated crontab since April 2026 but never backfilled, so a host
       # that installed earlier never ran them. PruneTrashJob is more than the trash
@@ -1910,22 +1918,19 @@ if Code.ensure_loaded?(Igniter) do
       {"0 3 * * *", "PhoenixKit.Modules.Storage.Workers.PruneTrashJob"},
       {"0 4 * * *", "PhoenixKit.Notifications.PruneWorker"},
       # Documented as running daily since the activity log shipped, yet it was in
-      # no crontab at all — not the generated one, not this list — so no host ever
-      # pruned its activity feed. The first run deletes entries older than
-      # `activity_retention_days` (default 90).
+      # no crontab at all — not the generated one, not this list. It deletes nothing
+      # until `activity_prune_enabled` is "true"; then entries older than
+      # `activity_retention_days` (default 90), permanent ones excepted.
       {"10 4 * * *", "PhoenixKit.Activity.PruneWorker"},
       {"30 4 * * *", "PhoenixKit.Users.Referrals.PruneWorker"},
-      # Shipped in 2.31.0. Without the backfill an existing host never
-      # prunes failed sign-in buckets and the table grows for the life
-      # of the install.
+      # Shipped in 2.31.0. Prunes failed sign-in buckets once
+      # `login_attempt_prune_enabled` is on (off by default).
       {"45 4 * * *", "PhoenixKit.Users.LoginAttemptsPruneWorker"},
       # Job runs (2.48.0). Without the sweeper an existing host never rescues a run
-      # whose batch died, and without the prune the table grows for the life of
-      # the install.
+      # whose batch died. The prune deletes nothing until `job_runs_prune_enabled`.
       {"*/5 * * * *", "PhoenixKit.Jobs.SweepWorker"},
       {"15 4 * * *", "PhoenixKit.Jobs.PruneWorker"},
-      # The bucket log (V208). Without the prune the table grows for the life
-      # of the install.
+      # The bucket log (V208). Pruned only once `bucket_log_prune_enabled` is on.
       {"20 4 * * *", "PhoenixKit.Modules.Storage.Workers.BucketLogPruneWorker"},
       # The dangerous-operation flow of the machine API (V220). Without the prune the idempotency
       # and confirmation tables grow for the life of the install, and without the expiry
@@ -1941,6 +1946,22 @@ if Code.ensure_loaded?(Igniter) do
       # nothing on a site that is not linked.
       {"*/15 * * * *", "PhoenixKit.ConsoleAgent.WatchdogWorker"}
     ]
+
+    @doc """
+    Every worker PhoenixKit itself expects in a host's crontab, by name: the scheduled-jobs
+    sweep, the notification digests and the plain worker entries. For
+    `mix phoenix_kit.doctor`, which compares them with the live crontab.
+    """
+    @spec required_kit_cron_workers() :: [String.t()]
+    def required_kit_cron_workers do
+      Enum.uniq(
+        [
+          "PhoenixKit.ScheduledJobs.Workers.ProcessScheduledJobsWorker",
+          "PhoenixKit.Notifications.DigestWorker"
+        ] ++
+          Enum.map(@worker_cron_entries, &elem(&1, 1))
+      )
+    end
 
     @doc """
     Ensures the plain worker cron entries shipped since a host's install exist.
@@ -2398,6 +2419,15 @@ if Code.ensure_loaded?(Igniter) do
       _ -> false
     end
 
+    # The same queues the automatic path writes (core's and every installed module's),
+    # two spaces deeper for the notice's indentation.
+    defp manual_queue_lines do
+      nil
+      |> generated_queue_lines(nil)
+      |> String.split("\n")
+      |> Enum.map_join("\n", &("  " <> &1))
+    end
+
     # Add notice when manual configuration is required
     defp add_manual_config_notice(igniter, repo_module) do
       app_name = IgniterHelpers.get_parent_app_name(igniter)
@@ -2412,13 +2442,7 @@ if Code.ensure_loaded?(Igniter) do
         config :#{app_name}, Oban,
           repo: #{repo_module},
           queues: [
-            default: 10,
-            file_processing: 20,
-            posts: 10,
-            scheduled_jobs: 1,
-            sitemap: 5,
-            newsletters_delivery: 10,
-            notifications: 10
+      #{manual_queue_lines()}
           ],
           plugins: [
             # Pruner: delete completed/discarded jobs after 30 days

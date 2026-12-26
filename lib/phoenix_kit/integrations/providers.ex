@@ -316,12 +316,16 @@ defmodule PhoenixKit.Integrations.Providers do
   Saves which providers users may add on their own. Only providers that may be
   personal are kept; everything else in `keys` is dropped.
   """
-  @spec put_personal_enabled([String.t()]) :: {:ok, [String.t()]} | {:error, term()}
-  def put_personal_enabled(keys) when is_list(keys) do
+  @spec put_personal_enabled([String.t()], keyword()) :: {:ok, [String.t()]} | {:error, term()}
+  def put_personal_enabled(keys, opts \\ []) when is_list(keys) do
     capable = Enum.map(for_scope(:personal), & &1.key)
     kept = keys |> Enum.filter(&(&1 in capable)) |> Enum.uniq()
 
-    case PhoenixKit.Settings.update_json_setting(@personal_setting, %{"providers" => kept}) do
+    case PhoenixKit.Settings.update_json_setting(
+           @personal_setting,
+           %{"providers" => kept},
+           Keyword.take(opts, [:actor_uuid, :source])
+         ) do
       {:ok, _setting} -> {:ok, kept}
       {:error, reason} -> {:error, reason}
     end
@@ -1151,7 +1155,8 @@ defmodule PhoenixKit.Integrations.Providers do
       key: "aws_ses",
       scopes: [:system, :personal],
       name: gettext("Amazon SES"),
-      description: gettext("AWS Simple Email Service (SMTP credentials via SES API)"),
+      description:
+        gettext("AWS Simple Email Service (an IAM access key; sends through the SES API)"),
       icon: "hero-envelope",
       auth_type: :key_secret,
       oauth_config: nil,
@@ -1252,7 +1257,7 @@ defmodule PhoenixKit.Integrations.Providers do
                    "Create an access key for that user (Security credentials → Create access key → **Application running outside AWS**) and paste the ID and secret above"
                  ), nil},
                 {gettext(
-                   "Delivery events (delivered, bounced, complained) are set up in Settings → Emails Transactional: add this connection as an Amazon SES/SQS account and press **Setup Infrastructure**. Once it has succeeded, replace the setup policy with the **running policy** below"
+                   "Delivery events (delivered, bounced, complained) are set up in Settings → Emails Transactional → Delivery Event Tracking: open the Amazon SES row, add this connection as an account and press **Setup Infrastructure**. Once it has succeeded, replace the setup policy with the **running policy** below"
                  ), nil}
               ],
               note:

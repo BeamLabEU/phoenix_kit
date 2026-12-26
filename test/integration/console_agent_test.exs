@@ -42,42 +42,54 @@ defmodule PhoenixKit.Integration.ConsoleAgentTest do
 
     test_pid = self()
 
-    plug = fn conn ->
-      {:ok, body, conn} = Plug.Conn.read_body(conn)
-      {:ok, env} = Envelope.read(conn)
-      decoded = JSON.decode!(body)
+    plug = fn
+      # The probe before linking asks whether a console answers.
+      %Plug.Conn{method: "GET"} = conn ->
+        conn
+        |> Plug.Conn.put_resp_content_type("application/json")
+        |> Plug.Conn.send_resp(200, ~s({"console":"phoenix_kit_console","protocols":[1]}))
 
-      key =
-        case env.type do
-          "link_exchange" -> decoded["public_key"]
-          _ -> Agent.get(state, & &1[:site_key])
-        end
+      conn ->
+        {:ok, body, conn} = Plug.Conn.read_body(conn)
+        {:ok, env} = Envelope.read(conn)
+        decoded = JSON.decode!(body)
 
-      verified =
-        Envelope.verify(conn, body, ConsoleAgent.decode!(key), env.type, host: "console.example")
+        key =
+          case env.type do
+            "link_exchange" -> decoded["public_key"]
+            _ -> Agent.get(state, & &1[:site_key])
+          end
 
-      Agent.update(state, fn s ->
-        %{
-          s
-          | requests:
-              s.requests ++
-                [%{type: env.type, body: decoded, env: env, ok?: match?({:ok, _}, verified)}]
-        }
-      end)
+        verified =
+          Envelope.verify(conn, body, ConsoleAgent.decode!(key), env.type,
+            host: "console.example"
+          )
 
-      send(test_pid, {:console_request, env.type, decoded})
-
-      {status, reply} =
-        Agent.get_and_update(state, fn
-          %{replies: [next | rest]} = s -> {next, %{s | replies: rest}}
-          s -> {{200, default_reply(env.type, decoded, console_pub)}, s}
+        Agent.update(state, fn s ->
+          %{
+            s
+            | requests:
+                s.requests ++
+                  [%{type: env.type, body: decoded, env: env, ok?: match?({:ok, _}, verified)}]
+          }
         end)
 
-      reply = if is_function(reply, 1), do: reply.(decoded), else: reply
+        send(test_pid, {:console_request, env.type, decoded})
 
-      conn
-      |> Plug.Conn.put_resp_content_type("application/json")
-      |> Plug.Conn.send_resp(status, if(is_binary(reply), do: reply, else: JSON.encode!(reply)))
+        {status, reply} =
+          Agent.get_and_update(state, fn
+            %{replies: [next | rest]} = s -> {next, %{s | replies: rest}}
+            s -> {{200, default_reply(env.type, decoded, console_pub)}, s}
+          end)
+
+        reply = if is_function(reply, 1), do: reply.(decoded), else: reply
+
+        conn
+        |> Plug.Conn.put_resp_content_type("application/json")
+        |> Plug.Conn.send_resp(
+          status,
+          if(is_binary(reply), do: reply, else: JSON.encode!(reply))
+        )
     end
 
     Application.put_env(:phoenix_kit, :console_agent_req_options, plug: plug)
@@ -231,6 +243,17 @@ defmodule PhoenixKit.Integration.ConsoleAgentTest do
   end
 
   describe "linking" do
+    test "no console at the address: refused before anything is written", %{user: user} do
+      Application.put_env(:phoenix_kit, :console_agent_req_options,
+        plug: fn conn -> Plug.Conn.send_resp(conn, 404, "Not Found") end
+      )
+
+      assert {:error, :no_console} =
+               ConsoleAgent.start_linking(@console, user, site_url: "https://site.example")
+
+      assert repo().aggregate(Link, :count) == 0
+    end
+
     test "start → console → callback → confirm activates with an empty presented token", %{
       state: state,
       user: user
@@ -497,10 +520,43 @@ defmodule PhoenixKit.Integration.ConsoleAgentTest do
       assert List.last(requests(state)).ok?
       assert ConsoleAgent.list_links() == []
 
+      # The notice carries the chain tokens the deleted row held.
+      unlink = List.last(requests(state)).body
+      assert unlink["protocol_version"] == 1
+      assert unlink["presented"] == (link.chain_current || "")
+      assert Map.has_key?(unlink, "next")
+
       # Repeating forget on a deleted link sends no duplicate unlink notice.
       count = length(requests(state))
       :ok = ConsoleAgent.forget(link)
       assert length(requests(state)) == count
+    end
+
+    test "the unlink notice takes the tokens from the row, not a stale struct", %{
+      state: state,
+      user: user
+    } do
+      stale = linked!(state, user)
+      {:ok, moved} = CheckIn.run(stale)
+      refute moved.chain_current == stale.chain_current
+
+      # A check-in in flight: its next token is committed before the send.
+      repo().update_all(from(l in Link, where: l.uuid == ^moved.uuid),
+        set: [chain_next: "in-flight-next"]
+      )
+
+      :ok = ConsoleAgent.forget(stale)
+      unlink = List.last(requests(state))
+      assert unlink.type == "unlink"
+      assert unlink.body["presented"] == moved.chain_current
+      assert unlink.body["next"] == "in-flight-next"
+    end
+
+    test "check-ins advertise that unlink notices carry the tokens", %{state: state, user: user} do
+      link = linked!(state, user)
+      {:ok, _} = CheckIn.run(link)
+      check_in = Enum.find(requests(state), &(&1.type == "check_in"))
+      assert check_in.body["capabilities"]["unlink_token"] == 1
     end
 
     test "KeyRotation re-encrypts the link's private key", %{state: state, user: user} do
@@ -775,18 +831,25 @@ defmodule PhoenixKit.Integration.ConsoleAgentTest do
       Agent.update(state, &Map.put(&1, :site_key, pending.public_key))
 
       # Simulate another check-in succeeding while the first confirmation request is in flight.
-      race_plug = fn conn ->
-        repo().update_all(
-          from(l in Link, where: l.uuid == ^pending.uuid),
-          set: [
-            chain_current: "advanced",
-            chain_next: nil,
-            last_reply_status: "ok",
-            last_success_at: ConsoleAgent.now()
-          ]
-        )
+      race_plug = fn
+        # The probe before linking asks whether a console answers.
+        %Plug.Conn{method: "GET"} = conn ->
+          conn
+          |> Plug.Conn.put_resp_content_type("application/json")
+          |> Plug.Conn.send_resp(200, ~s({"console":"phoenix_kit_console","protocols":[1]}))
 
-        Plug.Conn.send_resp(conn, 503, "unavailable")
+        conn ->
+          repo().update_all(
+            from(l in Link, where: l.uuid == ^pending.uuid),
+            set: [
+              chain_current: "advanced",
+              chain_next: nil,
+              last_reply_status: "ok",
+              last_success_at: ConsoleAgent.now()
+            ]
+          )
+
+          Plug.Conn.send_resp(conn, 503, "unavailable")
       end
 
       assert {:error, {:http_status, 503}} =

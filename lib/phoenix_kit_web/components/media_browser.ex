@@ -5246,7 +5246,7 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
         Enum.map(files, fn file ->
           if file.status == "trashed" && Storage.within_scope?(file.folder_uuid, scope) &&
                (is_nil(removal_only(socket)) or file.uuid in removal_only(socket)),
-             do: Storage.delete_file_completely(file),
+             do: Storage.delete_file_completely(file, report_left_behind: true),
              else: {:error, :not_removable}
         end)
       else
@@ -5284,7 +5284,8 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
         put_flash(
           socket,
           :info,
-          deleted_selection_message(length(done), socket.assigns.filter_trash)
+          deleted_selection_message(length(done), socket.assigns.filter_trash) <>
+            left_behind_note(left_behind_buckets(done))
         )
       else
         socket
@@ -5404,7 +5405,9 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
         file.status == "trashed" and Storage.within_scope?(file.folder_uuid, scope) ->
           # A file that something else still uses is kept, and the message says
           # so; the viewer stays open on it.
-          case permanent_delete_flash(Storage.delete_file_completely(file)) do
+          case permanent_delete_flash(
+                 Storage.delete_file_completely(file, report_left_behind: true)
+               ) do
             {:info, flash} ->
               {:noreply, removed(socket, file_uuid, flash)}
 
@@ -7160,6 +7163,18 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
   # the failure this replaces.
   defp permanent_delete_flash({:ok, _}), do: {:info, gettext("File permanently deleted")}
 
+  defp permanent_delete_flash({:ok, _, []}), do: {:info, gettext("File permanently deleted")}
+
+  # A bucket that did not answer keeps its copy for now; a retry is queued
+  # (`RetryObjectDeleteJob`), and the person is told rather than shown a
+  # plain success.
+  defp permanent_delete_flash({:ok, _, buckets}),
+    do:
+      {:info,
+       gettext("Deleted; the copy on %{buckets} will be removed when the bucket answers.",
+         buckets: Enum.join(buckets, ", ")
+       )}
+
   defp permanent_delete_flash({:error, :in_use}),
     do:
       {:error,
@@ -8498,6 +8513,24 @@ defmodule PhoenixKitWeb.Components.MediaBrowser do
     |> Enum.reject(&is_nil/1)
     |> Enum.join(" ")
   end
+
+  defp left_behind_buckets(done) do
+    done
+    |> Enum.flat_map(fn
+      {:ok, _deleted, buckets} when is_list(buckets) -> buckets
+      _ -> []
+    end)
+    |> Enum.uniq()
+  end
+
+  defp left_behind_note([]), do: ""
+
+  defp left_behind_note(buckets),
+    do:
+      " " <>
+        gettext("The copies on %{buckets} will be removed when the bucket answers.",
+          buckets: Enum.join(buckets, ", ")
+        )
 
   defp deleted_selection_message(count, true = _permanent),
     do: ngettext("%{count} item permanently deleted", "%{count} items permanently deleted", count)

@@ -106,6 +106,8 @@ defmodule PhoenixKit.Modules.Sitemap.Sources.RouterDiscovery do
 
   @behaviour PhoenixKit.Modules.Sitemap.Sources.Source
 
+  alias PhoenixKit.Modules.Sitemap.Sources.Source
+
   require Logger
 
   alias PhoenixKit.Modules.Sitemap.RouteResolver
@@ -187,14 +189,19 @@ defmodule PhoenixKit.Modules.Sitemap.Sources.RouterDiscovery do
   # declared `pipe_through :api`) both slip past them.
   @default_non_page_pipelines [
     :api,
-    :phoenix_kit_api
+    :phoenix_kit_api,
+    :phoenix_kit_api_v1
   ]
 
   # Default on_mount hooks that require authentication (for LiveView routes)
   # Format: {Module, hook_name} - matches against on_mount id tuples
   @default_protected_on_mount_hooks [
     {PhoenixKitWeb.Users.Auth, :phoenix_kit_ensure_authenticated_scope},
-    {PhoenixKitWeb.Users.Auth, :phoenix_kit_redirect_if_authenticated_scope}
+    {PhoenixKitWeb.Users.Auth, :phoenix_kit_redirect_if_authenticated_scope},
+    # The admin area. The path patterns only know "/admin" and "/phoenix_kit",
+    # so under another `url_prefix` or `admin_path` this hook is what keeps
+    # the admin pages out.
+    {PhoenixKitWeb.Users.Auth, :phoenix_kit_ensure_admin}
   ]
 
   # Mapping of route prefixes to module enabled? checks
@@ -226,6 +233,7 @@ defmodule PhoenixKit.Modules.Sitemap.Sources.RouterDiscovery do
     end
   rescue
     error ->
+      Source.reraise_transient(error, __STACKTRACE__)
       Logger.warning("RouterDiscovery source failed: #{inspect(error)}")
       []
   end
@@ -547,7 +555,10 @@ defmodule PhoenixKit.Modules.Sitemap.Sources.RouterDiscovery do
 
     UrlEntry.new(%{
       loc: url,
-      lastmod: module_lastmod(route),
+      # No lastmod: a route has no content date, and its module's build time
+      # changes on every deploy, which would tell crawlers (and IndexNow)
+      # that every page changed.
+      lastmod: nil,
       changefreq: "weekly",
       priority: 0.5,
       title: title,
@@ -555,43 +566,6 @@ defmodule PhoenixKit.Modules.Sitemap.Sources.RouterDiscovery do
       source: :router_discovery
     })
   end
-
-  # Approximate lastmod from the beam file modification time of the route's LiveView module.
-  # Falls back to the plug module if no LiveView metadata is found.
-  defp module_lastmod(route) do
-    module = extract_liveview_module(route) || route.plug
-    beam_file_mtime(module)
-  rescue
-    _ -> nil
-  end
-
-  defp extract_liveview_module(route) do
-    case route.metadata do
-      %{phoenix_live_view: {module, _, _, _}} when is_atom(module) -> module
-      %{phoenix_live_view: {module, _, _}} when is_atom(module) -> module
-      _ -> nil
-    end
-  rescue
-    _ -> nil
-  end
-
-  defp beam_file_mtime(module) when is_atom(module) do
-    case :code.which(module) do
-      beam_path when is_list(beam_path) ->
-        case File.stat(List.to_string(beam_path)) do
-          {:ok, %{mtime: mtime}} ->
-            NaiveDateTime.from_erl!(mtime) |> DateTime.from_naive!("Etc/UTC")
-
-          _ ->
-            nil
-        end
-
-      _ ->
-        nil
-    end
-  end
-
-  defp beam_file_mtime(_), do: nil
 
   defp build_url(path, nil) do
     base = Settings.get_setting("site_url", "")

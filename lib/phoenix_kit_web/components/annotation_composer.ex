@@ -278,7 +278,22 @@ defmodule PhoenixKitWeb.Components.AnnotationComposer do
       attachment_file_uuids: nil
     }
 
-    with {:ok, file_uuids} <- consume_attachments(socket),
+    # Checked before the uploads are consumed: a refused comment (too long,
+    # attachments off, too many of them, too deep) would otherwise leave its
+    # files stored with no comment and empty the attachment list.
+    precheck =
+      PhoenixKitComments.precheck_create(
+        "file",
+        socket.assigns.file_uuid,
+        socket.assigns.current_user.uuid,
+        attrs
+        |> Map.delete(:attachment_file_uuids)
+        |> maybe_put_parent(socket.assigns.parent_uuid),
+        length(socket.assigns.uploads.attachment.entries)
+      )
+
+    with :ok <- precheck,
+         {:ok, file_uuids} <- consume_attachments(socket),
          {:ok, comment} <-
            PhoenixKitComments.create_comment(
              "file",
@@ -314,6 +329,16 @@ defmodule PhoenixKitWeb.Components.AnnotationComposer do
            socket,
            :error,
            gettext("Up to %{max} attachments", max: socket.assigns.max_attachments)
+         )}
+
+      {:error, :content_too_long} ->
+        {:noreply,
+         put_flash(
+           socket,
+           :error,
+           gettext("The note is too long (up to %{max} characters)",
+             max: socket.assigns.max_length
+           )
          )}
 
       {:error, message} when is_binary(message) ->

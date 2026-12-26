@@ -84,6 +84,27 @@ defmodule Mix.Tasks.PhoenixKit.Gen.MigrationTest do
     end
   end
 
+  describe "installer_only?/1" do
+    @describetag :tmp_dir
+
+    test "only the installer's file: its name says no version", %{tmp_dir: dir} do
+      File.write!(Path.join(dir, "20250908_add_phoenix_kit_tables.exs"), "")
+      File.write!(Path.join(dir, "20250908_create_users.exs"), "")
+      assert Migration.installer_only?(dir)
+    end
+
+    test "an update file says the version", %{tmp_dir: dir} do
+      File.write!(Path.join(dir, "20250908_add_phoenix_kit_tables.exs"), "")
+      File.write!(Path.join(dir, "20260310_phoenix_kit_update_v1_to_v240.exs"), "")
+      refute Migration.installer_only?(dir)
+    end
+
+    test "no PhoenixKit file, or no directory, is a fresh install", %{tmp_dir: dir} do
+      refute Migration.installer_only?(dir)
+      refute Migration.installer_only?(Path.join(dir, "missing"))
+    end
+  end
+
   describe "extract_phoenix_kit_version/1 (scan bug fix)" do
     test "matches the real installer filename: add_phoenix_kit_tables" do
       assert Migration.extract_phoenix_kit_version("20250908_add_phoenix_kit_tables.exs") == [1]

@@ -706,10 +706,15 @@ defmodule PhoenixKit.API.Confirm do
       inserts one, and a public client can ask for many, so these must not stay for a month;
     * a code that **was used** 30 days after it ran out (it is the trace of what was confirmed);
     * an approval 30 days after its last change, once decided, executed, failed, found stale
-      or expired. A pending, approved or executing approval is never deleted.
+      or expired, **only while `api_approvals_prune_enabled` is `"true"`** (off by default:
+      the decided approvals, with their previews and results, are kept until an admin
+      switches it on; `PhoenixKit.Settings.prune_enabled?/1`). `approvals: true | false`
+      overrides the setting. A pending, approved or executing approval is never deleted.
+
+  The codes are security tokens and expire whatever the switch says.
   """
-  @spec prune(DateTime.t()) :: non_neg_integer()
-  def prune(now \\ DateTime.utc_now()) do
+  @spec prune(DateTime.t(), keyword()) :: non_neg_integer()
+  def prune(now \\ DateTime.utc_now(), opts \\ []) do
     cutoff = now |> second() |> DateTime.add(-@retention_days * 86_400, :second)
     live = ["pending", "approved", "executing"]
 
@@ -729,15 +734,28 @@ defmodule PhoenixKit.API.Confirm do
         from(c in Confirmation, where: c.kind == "token" and c.expires_at < ^cutoff)
       )
 
-    {approvals, _} =
-      repo().delete_all(
-        from(c in Confirmation,
-          where: c.kind == "approval" and c.status not in ^live and c.updated_at < ^cutoff
-        )
-      )
+    approvals =
+      if Keyword.get_lazy(opts, :approvals, fn ->
+           PhoenixKit.Settings.prune_enabled?(approvals_prune_key())
+         end) do
+        {count, _} =
+          repo().delete_all(
+            from(c in Confirmation,
+              where: c.kind == "approval" and c.status not in ^live and c.updated_at < ^cutoff
+            )
+          )
+
+        count
+      else
+        0
+      end
 
     unused + used + approvals
   end
+
+  @doc "The setting that switches the deletion of old decided approvals on (`\"true\"`)."
+  @spec approvals_prune_key() :: String.t()
+  def approvals_prune_key, do: "api_approvals_prune_enabled"
 
   defp second(%DateTime{} = time), do: DateTime.truncate(time, :second)
 

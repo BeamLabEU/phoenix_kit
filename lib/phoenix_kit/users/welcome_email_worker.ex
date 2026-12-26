@@ -48,6 +48,12 @@ defmodule PhoenixKit.Users.WelcomeEmailWorker do
   alias PhoenixKit.Users.Auth.UserNotifier
   alias PhoenixKit.Users.WelcomeEmail
 
+  # Past the mailer's SMTP deadline (`PhoenixKit.Mailer.smtp_send_timeout/0`),
+  # so a stalled send ends as the mailer's own timeout result first; this only
+  # stops a job that hangs anywhere else.
+  @impl Oban.Worker
+  def timeout(_job), do: PhoenixKit.Mailer.smtp_send_timeout() + 30_000
+
   @impl Oban.Worker
   def perform(%Oban.Job{args: %{"user_uuid" => uuid}} = job) when is_binary(uuid) do
     if WelcomeEmail.enabled?(), do: run(uuid, retry?(job)), else: :ok
@@ -98,9 +104,17 @@ defmodule PhoenixKit.Users.WelcomeEmailWorker do
   end
 
   defp send_built(user, email, retry?) do
-    case UserNotifier.deliver_built(email) do
-      {:ok, _email} -> :ok
-      {:error, reason} -> not_sent(user, inspect(reason), retry?)
+    case UserNotifier.deliver_built(email, template_name: "welcome", user_uuid: user.uuid) do
+      {:ok, _email} ->
+        :ok
+
+      # The mailer turns a raise or exit inside the adapter into this tuple
+      # (PhoenixKit.Mailer): it may have gone out, as with a raise here.
+      {:error, {:delivery_exception, _} = reason} ->
+        unknown(user, inspect(reason))
+
+      {:error, reason} ->
+        not_sent(user, inspect(reason), retry?)
     end
   rescue
     error -> unknown(user, Exception.message(error))

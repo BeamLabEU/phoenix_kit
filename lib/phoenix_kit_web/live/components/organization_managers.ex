@@ -223,15 +223,20 @@ defmodule PhoenixKitWeb.Live.Components.OrganizationManagers do
         Map.take(params, ["email", "password"])
       )
 
-    case result do
-      {:ok, org} ->
-        Auth.deliver_user_confirmation_instructions(org, &Routes.url("/users/confirm/#{&1}"))
+    # The conversion stands either way; a confirmation mail that did not go out
+    # is said, not passed over (`:already_confirmed` is no mail to send).
+    message =
+      with {:ok, org} <- result,
+           {:error, reason} when reason != :already_confirmed <-
+             Auth.deliver_user_confirmation_instructions(org, &Routes.url("/users/confirm/#{&1}")) do
+        gettext(
+          "Organization now has its own sign-in credentials, but the confirmation email could not be sent."
+        )
+      else
+        _ -> gettext("Organization now has its own sign-in credentials")
+      end
 
-      _ ->
-        :ok
-    end
-
-    finish(socket, result, gettext("Organization now has its own sign-in credentials"))
+    finish(socket, result, message)
   end
 
   # A form names the access it wants; a caller with no such fields gets the defaults.

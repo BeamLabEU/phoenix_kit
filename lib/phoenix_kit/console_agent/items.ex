@@ -19,7 +19,8 @@ defmodule PhoenixKit.ConsoleAgent.Items do
         sensitivity: :ops,                # :ops (operations) | :business
         personal_data: false,             # true warns on the switch
         collect: {MyModule.Console, :visitors},
-        unit: "visitors", measure: :gauge # :stat only; measure :gauge | :counter
+        unit: "visitors", measure: :gauge, # :stat only; measure :gauge | :counter
+        priority: :normal                 # :high | :normal | :low (see "Limits")
       }
 
   The console renders **kinds**, never module code, so a custom module needs no change on
@@ -45,6 +46,31 @@ defmodule PhoenixKit.ConsoleAgent.Items do
   also sent on the first check-in after the site starts, since a restart is usually a
   deploy, when versions and migrations change.
 
+  ## The host application's items
+
+  The application PhoenixKit runs in declares its own items the same way, in a module of
+  its own named in its config:
+
+      config :phoenix_kit, console_items: MyApp.ConsoleItems
+
+  `MyApp.ConsoleItems.console_items/0` returns item maps whose keys start with `"app."`
+  (at most 120 bytes). They get the source `"app"`, which a console shows on a tab of its
+  own ("Custom"), and are off until a site admin switches them on, like every item. No
+  module may have the key `"app"` (such a module declares nothing). A host item can't be a
+  `:report`, and a key without the prefix, or declared twice, is dropped with a warning.
+
+  The callback runs on every check-in, so it returns static data (no database or network
+  calls); the collectors run with their time limits and should read local state. If it
+  raises, or the module can't be loaded, that check-in carries **the heartbeat alone**: no
+  manifest, no values and no tombstones, because declaring a partial set would tell the
+  console to delete what is missing. `host_status/0` says so, and so does the settings page.
+
+  ## Notices
+
+  Items are what the console reads; when something happens that the site's own code knows
+  about ("Shelly signed out all accounts"), it says so with `PhoenixKit.ConsoleAgent.notify/2`
+  (`PhoenixKit.ConsoleAgent.Notices`).
+
   ## On the wire
 
   A check-in carries `items` (only the enabled ones that are due), `manifest_hash`, and the
@@ -53,6 +79,20 @@ defmodule PhoenixKit.ConsoleAgent.Items do
   tombstone (`%{"tombstone" => true}`): the console drops its data.
 
   Turning items on or off never needs the console: the site decides.
+
+  ## Limits
+
+  A console stores at most so much from one check-in, and says how much in every
+  acknowledged reply (`"limits"`: `items`, `body`, `item`, `manifest`); the site keeps the
+  last limits it was told (`settings["limits"]`, defaults 100 items, 256 KB and 200
+  manifest entries, what a console that sends no limits stores) and sends no
+  more than that. When more is due than fits, values go in this order: those the console
+  deferred last time (so nothing starves), then core's own items, then by `priority`
+  (`:high`, `:normal`, `:low`), then by key. The body stays 4 KB under the console's limit
+  for the heartbeat and envelope. Whatever doesn't fit stays due and goes first next time;
+  so does every key the console lists as `"deferred"` in its reply (it didn't store them),
+  which is why only the keys it acknowledged are marked sent. At most 200 tombstones go in
+  one check-in; the rest follow in the next ones.
   """
 
   alias PhoenixKit.ConsoleAgent
@@ -73,6 +113,11 @@ defmodule PhoenixKit.ConsoleAgent.Items do
   # A console refuses a manifest longer than this (PhoenixKitConsole answers 422
   # `manifest_too_large` and every check-in fails until the selection shrinks).
   @max_enabled 200
+  # Until a console says otherwise: what a 0.1.0 console (which sends no limits) stores.
+  @default_limits %{"items" => 100, "body" => 256 * 1024, "manifest" => 200}
+  @body_margin 4 * 1024
+  @max_tombstones 200
+  @priorities %{high: 0, normal: 1, low: 2}
 
   @type item :: %{
           optional(:query) => {module(), atom()},
@@ -88,34 +133,157 @@ defmodule PhoenixKit.ConsoleAgent.Items do
           timeout: pos_integer(),
           unit: String.t() | nil,
           measure: atom() | nil,
+          priority: :high | :normal | :low,
           source: String.t()
         }
+
+  # The source of the host application's own items (`config :phoenix_kit, console_items:`).
+  # No module may use it as its key: a console shows each source as one tab.
+  @host_source "app"
 
   @doc "The kinds a site may declare."
   @spec kinds() :: [atom()]
   def kinds, do: @kinds
 
-  @doc "Every item this site can share: core's, then each enabled module's."
+  @doc "The source of the host application's items: `\"app\"`."
+  @spec host_source() :: String.t()
+  def host_source, do: @host_source
+
+  @doc "Every item this site can share: core's, then the host application's, then each enabled module's."
   @spec declared() :: [item()]
   def declared do
+    {items, _status} = declare()
+    items
+  end
+
+  @doc false
+  # `{items, :ok | :failed}`. `:failed` when the host application's callback raised or
+  # can't be loaded, or declaring failed as a whole: the items are then not the whole set,
+  # and a check-in built from them would tombstone what is missing (and the console delete
+  # its data). `add_to_body/3` sends the heartbeat alone instead.
+  def declare do
     core = CoreItems.items() |> Enum.flat_map(&normalize(&1, "core"))
+    {host, status} = host_items()
 
     modules =
       ModuleRegistry.enabled_modules()
       |> Enum.flat_map(&module_items/1)
 
-    Enum.uniq_by(core ++ modules, & &1.key)
+    {Enum.uniq_by(core ++ host ++ modules, & &1.key), status}
   rescue
     e ->
       Logger.warning("ConsoleAgent.Items: declaring failed: #{inspect(e.__struct__)}")
-      []
+      {[], :failed}
   end
 
+  # The host application's items: `config :phoenix_kit, console_items: MyApp.ConsoleItems`,
+  # a module with `console_items/0` returning item maps whose keys start with `"app."`.
+  # Isolated: a callback that raises or answers anything but a list (`nil`, `{:error, _}`),
+  # or a module that can't be loaded, is `:failed` (and noted for the settings page), never
+  # an empty list: an empty list would withdraw every item it declared before.
+  defp host_items do
+    case Application.get_env(:phoenix_kit, :console_items) do
+      none when none in [nil, false] ->
+        note_host(:ok)
+        {[], :ok}
+
+      mod when is_atom(mod) ->
+        if Code.ensure_loaded?(mod) and function_exported?(mod, :console_items, 0),
+          do: host_list(mod.console_items()),
+          else: host_failed(:not_loaded)
+
+      _other ->
+        host_failed(:invalid_config)
+    end
+  rescue
+    e -> host_failed({:raised, e.__struct__})
+  catch
+    kind, _ -> host_failed({:raised, kind})
+  end
+
+  defp host_list(items) when is_list(items) do
+    note_host(:ok)
+    {items |> Enum.flat_map(&host_item/1) |> drop_duplicates(), :ok}
+  end
+
+  defp host_list(_other), do: host_failed(:not_a_list)
+
+  defp host_failed(reason) do
+    Logger.warning(
+      "ConsoleAgent.Items: the host application's console_items failed (#{describe_failure(reason)}); check-ins send only the heartbeat until it works"
+    )
+
+    note_host({:error, reason})
+    {[], :failed}
+  end
+
+  defp describe_failure(:not_loaded), do: "the module can't be loaded or has no console_items/0"
+  defp describe_failure(:invalid_config), do: "config :phoenix_kit, console_items is not a module"
+  defp describe_failure(:not_a_list), do: "console_items/0 didn't return a list"
+  defp describe_failure({:raised, what}), do: "it raised #{inspect(what)}"
+
+  defp host_item(%{kind: :report} = item) do
+    Logger.warning(
+      "ConsoleAgent.Items: the host application declares a report (#{inspect(Map.get(item, :key))}); only cards are shared from the host"
+    )
+
+    []
+  end
+
+  defp host_item(item) do
+    item
+    |> normalize(@host_source)
+    |> Enum.filter(fn %{key: key} ->
+      ok? = host_key?(key)
+
+      unless ok?,
+        do:
+          Logger.warning(
+            "ConsoleAgent.Items: the host application's item #{inspect(key)} needs a key \"app.<name>\" of at most 120 bytes"
+          )
+
+      ok?
+    end)
+  end
+
+  defp host_key?("app." <> name = key), do: name != "" and byte_size(key) <= 120
+  defp host_key?(_key), do: false
+
+  defp drop_duplicates(items) do
+    {kept, _seen} =
+      Enum.reduce(items, {[], MapSet.new()}, fn item, {kept, seen} ->
+        if MapSet.member?(seen, item.key) do
+          Logger.warning("ConsoleAgent.Items: the host application declares #{item.key} twice")
+          {kept, seen}
+        else
+          {[item | kept], MapSet.put(seen, item.key)}
+        end
+      end)
+
+    Enum.reverse(kept)
+  end
+
+  # Kept for the settings page; written only when it changes (a persistent term write is
+  # expensive, a check-in runs every minute).
+  defp note_host(status) do
+    if :persistent_term.get({__MODULE__, :host_status}, :ok) != status,
+      do: :persistent_term.put({__MODULE__, :host_status}, status)
+  end
+
+  @doc """
+  How the host application's items fared the last time they were declared on this node:
+  `:ok`, or `{:error, reason}` (`:not_loaded`, `:invalid_config`, `{:raised, what}`). While
+  it fails, check-ins carry the heartbeat alone.
+  """
+  @spec host_status() :: :ok | {:error, term()}
+  def host_status, do: :persistent_term.get({__MODULE__, :host_status}, :ok)
+
   # One module's items; a module that raises, or has no usable key, declares nothing (the
-  # others and core are unaffected).
+  # others and core are unaffected). The key "app" is the host application's.
   defp module_items(mod) do
     with true <- function_exported?(mod, :console_items, 0),
-         source when is_binary(source) and source != "" <- safe_key(mod) do
+         source when is_binary(source) and source != "" <- safe_key(mod),
+         true <- reserved_ok?(mod, source) do
       mod.console_items()
       |> List.wrap()
       |> Enum.flat_map(&normalize(&1, source))
@@ -132,6 +300,16 @@ defmodule PhoenixKit.ConsoleAgent.Items do
       []
   end
 
+  defp reserved_ok?(mod, @host_source) do
+    Logger.warning(
+      "ConsoleAgent.Items: #{inspect(mod)} has the module key \"app\", which is the host application's; its items are not declared"
+    )
+
+    false
+  end
+
+  defp reserved_ok?(_mod, _source), do: true
+
   defp safe_key(mod) do
     mod.module_key()
   rescue
@@ -139,32 +317,49 @@ defmodule PhoenixKit.ConsoleAgent.Items do
   end
 
   @doc false
-  def normalize(%{key: key, kind: :report, title: title, query: {m, f}} = item, source)
-      when is_binary(key) and is_binary(title) and is_atom(m) and is_atom(f) do
+  # The texts end up in the manifest, which goes out as JSON with the heartbeat: a key or
+  # title that isn't UTF-8, or a description that isn't text at all, would fail the whole
+  # check-in for as long as the item is on. Such a key is not declared; such a title is
+  # repaired; anything else that isn't text is left out.
+  def normalize(%{key: key, title: title} = item, source)
+      when is_binary(key) and is_binary(title) do
+    if String.valid?(key),
+      do: do_normalize(%{item | title: String.replace_invalid(title)}, source),
+      else: do_normalize(%{key: key}, source)
+  end
+
+  def normalize(other, source), do: do_normalize(other, source)
+
+  defp declared_text(value) when is_binary(value), do: String.replace_invalid(value)
+  defp declared_text(_value), do: nil
+
+  defp do_normalize(%{key: key, kind: :report, title: title, query: {m, f}} = item, source)
+       when is_binary(key) and is_binary(title) and is_atom(m) and is_atom(f) do
     [
       %{
         key: key,
         kind: :report,
         title: title,
-        description: Map.get(item, :description),
+        description: declared_text(Map.get(item, :description)),
         every: :check_in,
         sensitivity: if(Map.get(item, :sensitivity) == :business, do: :business, else: :ops),
         personal_data: Map.get(item, :personal_data) == true,
         collect: nil,
         query: {m, f},
-        renderer: if(is_binary(Map.get(item, :renderer)), do: item.renderer),
+        renderer: declared_text(Map.get(item, :renderer)),
         unit: nil,
         measure: :gauge,
+        priority: priority(item, source),
         timeout: report_timeout(Map.get(item, :timeout)),
         source: source
       }
     ]
   end
 
-  def normalize(%{key: key, kind: kind, title: title, collect: {m, f}} = item, source)
-      when is_binary(key) and kind in @kinds and kind != :report and is_binary(title) and
-             is_atom(m) and
-             is_atom(f) do
+  defp do_normalize(%{key: key, kind: kind, title: title, collect: {m, f}} = item, source)
+       when is_binary(key) and kind in @kinds and kind != :report and is_binary(title) and
+              is_atom(m) and
+              is_atom(f) do
     every = if Map.get(item, :every) in Map.keys(@every), do: item.every, else: :check_in
 
     [
@@ -172,20 +367,21 @@ defmodule PhoenixKit.ConsoleAgent.Items do
         key: key,
         kind: kind,
         title: title,
-        description: Map.get(item, :description),
+        description: declared_text(Map.get(item, :description)),
         every: every,
         sensitivity: if(Map.get(item, :sensitivity) == :business, do: :business, else: :ops),
         personal_data: Map.get(item, :personal_data) == true,
         collect: {m, f},
-        unit: Map.get(item, :unit),
+        unit: declared_text(Map.get(item, :unit)),
         measure: if(Map.get(item, :measure) == :counter, do: :counter, else: :gauge),
+        priority: priority(item, source),
         timeout: timeout(Map.get(item, :timeout)),
         source: source
       }
     ]
   end
 
-  def normalize(other, source) do
+  defp do_normalize(other, source) do
     key = if is_map(other), do: Map.get(other, :key)
 
     Logger.warning(
@@ -193,6 +389,14 @@ defmodule PhoenixKit.ConsoleAgent.Items do
     )
 
     []
+  end
+
+  # Core's own items (status, versions, errors) always go first; a module's say how much
+  # they matter.
+  defp priority(_item, "core"), do: :high
+
+  defp priority(item, _source) do
+    if Map.get(item, :priority) in Map.keys(@priorities), do: item.priority, else: :normal
   end
 
   @doc "The keys switched on for `link`."
@@ -275,14 +479,18 @@ defmodule PhoenixKit.ConsoleAgent.Items do
 
   @doc """
   The `items` map a check-in of `link` carries: enabled items that are due, collected
-  concurrently, plus a tombstone for each item sent before and switched off since.
-  `force: true` collects every enabled item (the preview).
+  concurrently, plus a tombstone for each item sent before and switched off since (at most
+  #{@max_tombstones}). Values deferred last time are due whatever their `every`.
+  `force: true` collects every enabled item (the preview). The result is not yet cut to
+  the console's limits: `add_to_body/3` does that.
   """
   @spec collect_for(Link.t(), keyword()) :: map()
   def collect_for(%Link{} = link, opts \\ []) do
-    declared = Map.new(declared(), &{&1.key, &1})
+    declared = Map.new(Keyword.get(opts, :declared) || declared(), &{&1.key, &1})
     enabled = enabled_keys(link)
-    sent = Map.get(link.settings || %{}, "sent", %{})
+    settings = link.settings || %{}
+    sent = Map.get(settings, "sent", %{})
+    deferred = MapSet.new(Map.get(settings, "deferred", []))
     now = System.system_time(:second)
     force? = Keyword.get(opts, :force, false)
 
@@ -291,23 +499,140 @@ defmodule PhoenixKit.ConsoleAgent.Items do
           item = declared[key],
           item != nil,
           item.kind != :report,
-          force? or due?(item, sent[key], now),
+          force? or MapSet.member?(deferred, key) or due?(item, sent[key], now),
           do: item
 
     collected = due |> collect_all() |> Map.new()
 
-    off = Map.get(link.settings || %{}, "off", [])
+    off = Map.get(settings, "off", [])
 
     # Off, or no longer declared (its module was switched off or removed): the console
     # deletes what it holds. A switch left on resumes if the module comes back.
     tombstones =
       for key <- Enum.uniq(Map.keys(sent) ++ off),
-          key not in enabled or not Map.has_key?(declared, key),
-          into: %{} do
+          key not in enabled or not Map.has_key?(declared, key) do
         {key, %{"tombstone" => true}}
       end
+      |> Enum.sort()
+      |> Enum.take(@max_tombstones)
+      |> Map.new()
 
     Map.merge(tombstones, collected)
+  end
+
+  @doc """
+  Cuts `items` (from `collect_for/2`) to what the console stores at once: at most its
+  `items` values and its `body` size less a margin (`budget`, in bytes, for the items
+  alone). Returns `{kept, left}`: the items map to send and the keys left for next time.
+  Tombstones always go (they are small and bounded). `whole` is the room of a check-in
+  that carries no manifest (default `budget`): only a value larger than that is replaced
+  by an error.
+  """
+  @spec fit(map(), Link.t(), non_neg_integer(), non_neg_integer() | nil, [item()] | nil) ::
+          {map(), [String.t()]}
+  def fit(items, %Link{} = link, budget, whole \\ nil, declared \\ nil) do
+    # What an ordinary check-in has room for: this round's may be smaller (it carries the
+    # manifest), and a value that only misses this round waits, it is not an error.
+    whole = max(whole || budget, budget)
+    {tombstones, values} = Enum.split_with(items, fn {_k, v} -> v == %{"tombstone" => true} end)
+    limits = limits(link)
+    declared = Map.new(declared || declared(), &{&1.key, &1})
+    deferred = MapSet.new(Map.get(link.settings || %{}, "deferred", []))
+    sent = Map.get(link.settings || %{}, "sent", %{})
+
+    # Tombstones first, within the budget too (the rest go next time: they stay queued).
+    {tombstones, room} =
+      Enum.reduce(tombstones, {[], budget}, fn {key, value}, {kept, room} ->
+        size = json_size(%{key => value}) + 1
+        if size <= room, do: {[{key, value} | kept], room - size}, else: {kept, room}
+      end)
+
+    {kept, left, _room} =
+      values
+      # Against the whole budget, not what this round's tombstones left: a value that fits
+      # an empty check-in goes next time.
+      |> Enum.map(fn {key, value} -> {key, value |> encodable(key) |> sendable(key, whole)} end)
+      |> Enum.sort_by(fn {key, _} -> order(key, declared[key], deferred, sent) end)
+      |> Enum.reduce({[], [], {limits["items"], room}}, fn {key, value},
+                                                           {kept, left, {n, room}} ->
+        # The comma joining it to the others counts too.
+        size = json_size(%{key => value}) + 1
+
+        if n > 0 and size <= room,
+          do: {[{key, value} | kept], left, {n - 1, room - size}},
+          else: {kept, [key | left], {n, room}}
+      end)
+
+    {Map.new(tombstones ++ kept), Enum.reverse(left)}
+  end
+
+  # A value JSON can't carry (a collector's binary that isn't UTF-8) would fail the whole
+  # check-in, heartbeat and all, when it is encoded: it goes as that item's error instead.
+  defp encodable(value, key) do
+    case Json.encode(%{key => value}) do
+      {:ok, _} ->
+        value
+
+      {:error, _} ->
+        %{
+          "kind" => value["kind"],
+          "v" => 1,
+          "attention" => "error",
+          "error" => "the value could not be encoded"
+        }
+    end
+  end
+
+  # A value larger than a whole check-in's room could never be sent: deferred every round,
+  # collected again every round, and never seen. It goes as that item's error instead, so
+  # the console shows why it has no value.
+  defp sendable(value, key, room) do
+    size = json_size(%{key => value}) + 1
+
+    if size > room do
+      %{
+        "kind" => value["kind"],
+        "v" => 1,
+        "attention" => "error",
+        "error" => "the value is too large to send (#{div(size + 1023, 1024)} KB)"
+      }
+    else
+      value
+    end
+  end
+
+  # Waiting keys first, the longest-waiting (least recently sent) of them first, so a key
+  # that keeps missing the cut moves up until it gets in; then core's own items (ahead of
+  # a module's `:high` ones, whose keys may sort before "core."), then priority, then key.
+  @doc false
+  def order(key, item, deferred, sent) do
+    last = if is_integer(sent[key]), do: sent[key], else: 0
+
+    core = if item && item.source == "core", do: 0, else: 1
+
+    if MapSet.member?(deferred, key),
+      do: {0, last, 0, 0, key},
+      else: {1, 0, core, Map.get(@priorities, item && item.priority, 1), key}
+  end
+
+  defp json_size(term) do
+    case Json.encode(term) do
+      {:ok, json} -> byte_size(json)
+      _ -> 0
+    end
+  end
+
+  @doc "The limits the console last gave `link` (or the defaults)."
+  @spec limits(Link.t()) :: %{String.t() => pos_integer()}
+  def limits(%Link{settings: settings}) do
+    given = Map.get(settings || %{}, "limits", %{})
+
+    Map.new(@default_limits, fn {key, default} ->
+      case given[key] do
+        n when is_integer(n) and n > 0 -> {key, n}
+        _ -> {key, default}
+      end
+    end)
   end
 
   # An item last sent before this node started is due again: a restart is usually a deploy,
@@ -493,7 +818,7 @@ defmodule PhoenixKit.ConsoleAgent.Items do
   defp cell(v), do: text(v)
 
   defp text(nil), do: nil
-  defp text(v) when is_binary(v), do: String.slice(v, 0, 300)
+  defp text(v) when is_binary(v), do: v |> String.replace_invalid() |> String.slice(0, 300)
   defp text(v) when is_atom(v), do: Atom.to_string(v)
   defp text(v), do: v |> to_string() |> String.slice(0, 300)
 
@@ -555,29 +880,34 @@ defmodule PhoenixKit.ConsoleAgent.Items do
   end
 
   @doc "The manifest of the items enabled on `link`: what a console needs to render them."
-  @spec manifest(Link.t()) :: [map()]
-  def manifest(%Link{} = link) do
+  @spec manifest(Link.t(), [item()] | nil) :: [map()]
+  def manifest(%Link{} = link, declared \\ nil) do
     enabled = enabled_keys(link)
 
-    declared()
+    (declared || declared())
     |> Enum.filter(&(&1.key in enabled))
     |> Enum.map(fn item ->
       %{
         "key" => item.key,
         "kind" => Atom.to_string(item.kind),
-        "title" => item.title,
-        "description" => item.description,
+        "title" => cap(item.title),
+        "description" => cap(item.description),
         "unit" => item.unit,
         "measure" => Atom.to_string(item.measure),
         "every" => Atom.to_string(item.every),
         "sensitivity" => Atom.to_string(item.sensitivity),
         "personal_data" => item.personal_data,
+        "priority" => Atom.to_string(item.priority),
         "source" => item.source
       }
       |> then(fn m -> if item[:renderer], do: Map.put(m, "renderer", item.renderer), else: m end)
     end)
     |> Enum.sort_by(& &1["key"])
   end
+
+  # A console keeps 300 characters of each; sending more only uses up the body.
+  defp cap(text) when is_binary(text), do: String.slice(text, 0, 300)
+  defp cap(text), do: text
 
   @doc "The hash of a manifest (stable: keys sorted)."
   @spec manifest_hash([map()]) :: String.t()
@@ -590,18 +920,61 @@ defmodule PhoenixKit.ConsoleAgent.Items do
 
   @doc """
   Adds `items`, `manifest_hash` and (when the console lacks it) `manifest` to a check-in
-  body.
+  body, keeping it within the limits the console last gave (see "Limits"). The keys left
+  for next time are under `"__left"`, which `CheckIn` takes off before sending.
   """
   @spec add_to_body(map(), Link.t(), keyword()) :: map()
   def add_to_body(body, %Link{} = link, opts \\ []) do
-    manifest = manifest(link)
+    case declare() do
+      {declared, :ok} ->
+        add_items(body, link, declared, opts)
+
+      {_partial, :failed} ->
+        # Not the whole set: sending it would tombstone what is missing. The heartbeat goes
+        # alone, with no "items" key (what waits stays waiting), as for an oversized
+        # manifest.
+        Map.drop(body, ["manifest", "manifest_hash"])
+    end
+  end
+
+  defp add_items(body, link, declared, opts) do
+    manifest = manifest(link, declared)
     hash = manifest_hash(manifest)
     acked = get_in(link.settings || %{}, ["manifest_ack"])
 
-    body
-    |> Map.put("items", collect_for(link, opts))
-    |> Map.put("manifest_hash", hash)
-    |> then(fn b -> if acked == hash, do: b, else: Map.put(b, "manifest", manifest) end)
+    body =
+      body
+      |> Map.put("manifest_hash", hash)
+      |> then(fn b -> if acked == hash, do: b, else: Map.put(b, "manifest", manifest) end)
+
+    # Measured with the (empty) items it will carry, so a body at the limit stays there.
+    size = json_size(Map.put(body, "items", %{}))
+    budget = limits(link)["body"] - @body_margin - size
+
+    # The room once the manifest is acknowledged and no longer sent.
+    whole =
+      limits(link)["body"] - @body_margin -
+        json_size(body |> Map.delete("manifest") |> Map.put("items", %{}))
+
+    if size > limits(link)["body"] or
+         length(Map.get(body, "manifest", [])) > limits(link)["manifest"] do
+      # The manifest alone is over the console's limit, in bytes or entries: sending it
+      # would be refused, every time. The heartbeat goes alone; items wait for a smaller
+      # selection (the settings page counts them against max_enabled/0).
+      Logger.warning(
+        "ConsoleAgent: the manifest is larger than the console accepts; only the heartbeat is sent"
+      )
+
+      # No "items" key: what waits stays waiting (`after_ack/3` keeps the deferred list).
+      Map.drop(body, ["manifest", "manifest_hash"])
+    else
+      {items, left} =
+        link
+        |> collect_for(Keyword.put(opts, :declared, declared))
+        |> fit(link, max(budget, 0), max(whole, 0), declared)
+
+      body |> Map.put("items", items) |> Map.put("__left", left)
+    end
   end
 
   @doc """
@@ -610,7 +983,14 @@ defmodule PhoenixKit.ConsoleAgent.Items do
   """
   @spec after_ack(Link.t(), map(), map()) :: :ok
   def after_ack(%Link{uuid: uuid}, body, reply) do
-    items = Map.get(body, "items", %{})
+    # A console whose deferred list was too long to send whole says so: then nothing sent
+    # this time is known to be stored, and everything stays due.
+    refused =
+      if reply["deferred_truncated"] == true,
+        do: Enum.uniq(reply_keys(reply["deferred"]) ++ Map.keys(Map.get(body, "items", %{}))),
+        else: reply_keys(reply["deferred"])
+
+    items = body |> Map.get("items", %{}) |> Map.drop(refused)
     now = System.system_time(:second)
 
     _ =
@@ -621,12 +1001,29 @@ defmodule PhoenixKit.ConsoleAgent.Items do
             {key, _}, acc -> Map.put(acc, key, now)
           end)
 
+        # Not stored: by the console (its `deferred`) or not sent at all (over its limits).
+        # A body without items (held apart: heartbeat only) leaves the list as it was.
+        settings =
+          if Map.has_key?(body, "items") do
+            deferred = Enum.take(Enum.uniq(refused ++ Map.get(body, "__left", [])), 1_000)
+            Map.put(settings, "deferred", deferred)
+          else
+            settings
+          end
+
+        settings =
+          settings |> put_limits(reply["limits"]) |> put_capabilities(reply["capabilities"])
+
         delivered = for {key, %{"tombstone" => true}} <- items, do: key
         off = Map.get(settings, "off", []) -- delivered
 
         settings = settings |> Map.put("sent", sent) |> Map.put("off", off)
 
         case reply do
+          # Refused (or the console no longer holds it, after a restore): send it again.
+          %{"refused" => %{"manifest" => _}} ->
+            Map.delete(settings, "manifest_ack")
+
           %{"manifest_ack" => hash} when is_binary(hash) ->
             Map.put(settings, "manifest_ack", hash)
 
@@ -637,6 +1034,60 @@ defmodule PhoenixKit.ConsoleAgent.Items do
 
     :ok
   end
+
+  defp reply_keys(keys) when is_list(keys),
+    do: keys |> Enum.filter(&is_binary/1) |> Enum.take(1_000)
+
+  defp reply_keys(_), do: []
+
+  defp put_limits(settings, %{} = given) do
+    # Between a floor (a console can't starve a site of every item: 10 values, 32 KB) and a
+    # ceiling (nor make it send megabytes).
+    limits =
+      for {key, floor, max} <- [
+            {"items", 10, 1_000},
+            {"body", 32 * 1024, 4 * 1024 * 1024},
+            {"manifest", 50, 1_000}
+          ],
+          is_integer(given[key]) and given[key] > 0,
+          into: %{},
+          do: {key, given[key] |> max(floor) |> min(max)}
+
+    if limits == %{}, do: settings, else: Map.put(settings, "limits", limits)
+  end
+
+  defp put_limits(settings, _), do: settings
+
+  # What the console says it does (`"items"`, `"alerts"`…), each a version number: kept so
+  # the settings page can say when this site's notices go to a console that takes none.
+  defp put_capabilities(settings, %{} = given) do
+    caps =
+      given
+      |> Enum.filter(fn {k, v} -> is_binary(k) and byte_size(k) <= 40 and is_integer(v) end)
+      |> Enum.take(20)
+      |> Map.new()
+
+    Map.put(settings, "capabilities", caps)
+  end
+
+  # An acknowledged reply that names none: a console that has none (an older one, or one
+  # that replaced the last) can't be assumed to still accept what the last one did. Kept
+  # as answered-with-none, so `console_answered?/1` tells it from no reply yet.
+  defp put_capabilities(settings, _), do: Map.put(settings, "capabilities", %{})
+
+  @doc "The capabilities the console last said it has (`%{\"notices\" => 1}`), or `%{}`."
+  @spec console_capabilities(Link.t()) :: %{String.t() => integer()}
+  def console_capabilities(%Link{settings: settings}) do
+    case Map.get(settings || %{}, "capabilities") do
+      %{} = caps -> caps
+      _ -> %{}
+    end
+  end
+
+  @doc "Whether an acknowledged reply of the console of `link` said what it can do (or that it can do nothing)."
+  @spec console_answered?(Link.t()) :: boolean()
+  def console_answered?(%Link{settings: settings}),
+    do: is_map(Map.get(settings || %{}, "capabilities"))
 
   @doc """
   Exactly what the next check-in of `link` would send beyond the heartbeat: every enabled

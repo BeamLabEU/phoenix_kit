@@ -212,7 +212,8 @@ defmodule PhoenixKitWeb.UploadController do
         %StorageFile{} = existing_file ->
           # File already exists for this user, delete temp upload and return existing file
           File.rm(upload.path)
-          {:ok, existing_file.uuid}
+          # Bytes this user trashed and is uploading again are wanted again.
+          {:ok, Storage.revive_duplicate(existing_file).uuid}
 
         nil ->
           # New file for this user, proceed with upload

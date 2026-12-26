@@ -51,6 +51,8 @@ defmodule PhoenixKit.Modules.Sitemap.Sources.Static do
 
   @behaviour PhoenixKit.Modules.Sitemap.Sources.Source
 
+  alias PhoenixKit.Modules.Sitemap.Sources.Source
+
   alias PhoenixKit.Modules.Languages
   alias PhoenixKit.Modules.Sitemap.DomainMode
   alias PhoenixKit.Modules.Sitemap.LocalePath
@@ -141,6 +143,7 @@ defmodule PhoenixKit.Modules.Sitemap.Sources.Static do
     end
   rescue
     error ->
+      Source.reraise_transient(error, __STACKTRACE__)
       require Logger
       Logger.warning("Static routes sitemap source failed to collect: #{inspect(error)}")
       []
@@ -288,22 +291,21 @@ defmodule PhoenixKit.Modules.Sitemap.Sources.Static do
 
   # For the homepage, use the newest published-content date across all
   # publishing groups so crawlers see an honest "site was updated when its
-  # newest post landed" signal. Other static pages have no associated
-  # content date, so today's date is the best approximation.
+  # newest post landed" signal. Other static pages have no content date, so
+  # they carry no `lastmod` (it is optional): today's date would claim a change
+  # on every build, which crawlers learn to distrust and IndexNow resubmits.
   defp static_lastmod("/") do
     alias PhoenixKit.Modules.Sitemap.Sources.Publishing
 
     if Code.ensure_loaded?(Publishing) and
          function_exported?(Publishing, :latest_post_date_global, 0) do
-      Publishing.latest_post_date_global() || Date.utc_today()
-    else
-      Date.utc_today()
+      Publishing.latest_post_date_global()
     end
   rescue
-    _ -> Date.utc_today()
+    _ -> nil
   end
 
-  defp static_lastmod(_path), do: Date.utc_today()
+  defp static_lastmod(_path), do: nil
 
   # Resolve path from config: explicit path OR via RouteResolver
   defp resolve_path(%{"path" => path}) when is_binary(path) and path != "" do

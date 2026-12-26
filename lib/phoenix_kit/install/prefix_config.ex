@@ -42,11 +42,22 @@ defmodule PhoenixKit.Install.PrefixConfig do
 
   @doc """
   Adds `config :phoenix_kit, prefix: prefix` to config.exs and test.exs
-  when installing with a non-public prefix. No-op for the default
-  `"public"` prefix (or when no prefix option was given).
+  when installing with a non-public prefix. No-op when no prefix option was
+  given, and for `"public"` unless the config names another schema: an explicit
+  `--prefix public` then replaces it, as any other flag value does.
   """
   @spec add_prefix_configuration(term(), String.t() | nil) :: term()
-  def add_prefix_configuration(igniter, prefix) when prefix in [nil, "public"], do: igniter
+  def add_prefix_configuration(igniter, nil), do: igniter
+
+  def add_prefix_configuration(igniter, "public") do
+    case configured_prefix() do
+      other when is_binary(other) and other != "public" ->
+        persist_prefix_config(igniter, "public")
+
+      _ ->
+        igniter
+    end
+  end
 
   def add_prefix_configuration(igniter, prefix) when is_binary(prefix) do
     # Fail at install time, not at mix ecto.migrate time — the chain
@@ -58,10 +69,18 @@ defmodule PhoenixKit.Install.PrefixConfig do
     persist_prefix_config(igniter, prefix)
   end
 
+  # Called only with a prefix given on the command line, which then wins over one already
+  # in config: the migration runs into the flag's schema, so a kept old value would send
+  # every later command (status, update, the app) to the other one.
   defp persist_prefix_config(igniter, prefix) do
     igniter
-    |> Config.configure_new("config.exs", :phoenix_kit, [:prefix], prefix)
-    |> Config.configure_new("test.exs", :phoenix_kit, [:prefix], prefix)
+    |> Config.configure("config.exs", :phoenix_kit, [:prefix], prefix)
+    |> Config.configure("test.exs", :phoenix_kit, [:prefix], prefix)
+    |> Igniter.add_notice(
+      "PhoenixKit's tables are in the #{inspect(prefix)} schema (--prefix): " <>
+        "config :phoenix_kit, prefix: #{inspect(prefix)} is set in config.exs and test.exs, " <>
+        "replacing any other value there."
+    )
   rescue
     _ ->
       Igniter.add_notice(igniter, """

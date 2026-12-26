@@ -73,6 +73,55 @@ defmodule PhoenixKit.ConsoleAgent.Client do
     exception -> {:error, {:transport, error_name(exception)}}
   end
 
+  @doc """
+  An unsigned GET of `console_url <> path`: the console's public discovery endpoints, asked
+  before anything is linked. Bounded like `post/5` (5 s, 20 s in all, 64 KB, no retries) and
+  redirects are never followed: a 3xx comes back as its status, with `%{"location" => …}`.
+
+  Returns `{:ok, status, body}`, where `body` is the reply decoded when it is a JSON object
+  and `nil` otherwise, or `{:error, reason}` when nothing answered.
+  """
+  @spec get(String.t(), String.t(), keyword()) ::
+          {:ok, pos_integer(), map() | nil} | {:error, term()}
+  def get(console_url, path, opts \\ []) do
+    req_opts =
+      [
+        url: console_url <> path,
+        method: :get,
+        receive_timeout: @receive_timeout,
+        connect_options: [timeout: @receive_timeout],
+        retry: false,
+        redirect: false,
+        decode_body: false,
+        into: &collect/2
+      ] ++
+        Application.get_env(:phoenix_kit, :console_agent_req_options, []) ++
+        Keyword.get(opts, :req_options, [])
+
+    case request(req_opts) do
+      # A redirect is answered with where it points (`"location"`), not followed.
+      {:ok, %Req.Response{status: status} = response} when status in 300..399 ->
+        {:ok, status, %{"location" => List.first(Req.Response.get_header(response, "location"))}}
+
+      {:ok, %Req.Response{status: status, body: body}} when is_binary(body) ->
+        case decode(body) do
+          {:ok, %{} = map} -> {:ok, status, map}
+          _ -> {:ok, status, nil}
+        end
+
+      {:ok, %Req.Response{status: status}} ->
+        {:ok, status, nil}
+
+      {:error, :deadline} ->
+        {:error, {:transport, :timeout}}
+
+      {:error, exception} ->
+        {:error, {:transport, error_name(exception)}}
+    end
+  rescue
+    exception -> {:error, {:transport, error_name(exception)}}
+  end
+
   defp request(req_opts) do
     task =
       Task.async(fn ->

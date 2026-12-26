@@ -32,6 +32,25 @@ defmodule PhoenixKit.Settings.SettingTest do
     end
   end
 
+  describe "value length" do
+    alias PhoenixKit.Settings.Setting
+
+    test "free-text settings take far more than 1000 characters, still bounded" do
+      long = String.duplicate("x", 5_000)
+
+      assert Setting.changeset(%Setting{}, %{key: "crawlers_llms_extra", value: long}).valid?
+
+      refute Setting.changeset(%Setting{}, %{
+               key: "crawlers_llms_extra",
+               value: String.duplicate("x", 50_001)
+             }).valid?
+    end
+
+    test "any other value stays at 1000" do
+      refute Setting.changeset(%Setting{}, %{key: "site_url", value: String.duplicate("x", 1_001)}).valid?
+    end
+  end
+
   describe "SettingsForm — main_page_path" do
     # `changeset/2` itself is pure, but its pipeline calls
     # `validate_new_user_default_role/1` → `Roles.list_roles/0`, which needs a

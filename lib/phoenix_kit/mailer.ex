@@ -32,6 +32,7 @@ defmodule PhoenixKit.Mailer do
   alias PhoenixKit.Mailer.SmtpEndpointPolicy
   alias PhoenixKit.Mailer.SmtpTransport
   alias PhoenixKit.Users.Auth.User
+  alias PhoenixKit.Users.MagicLink
 
   require Logger
 
@@ -216,6 +217,19 @@ defmodule PhoenixKit.Mailer do
         email
         |> deliver_email(delivery_opts(template_name, content, opts))
     end
+  rescue
+    # As in `send_magic_link_email/3`: a template that cannot be rendered is
+    # an `{:error, _}`, named by the exception's module only.
+    error ->
+      Logger.error(
+        "[PhoenixKit.Mailer] #{inspect(template_name)} mail not sent: #{inspect(error.__struct__)}"
+      )
+
+      {:error, {:render_failed, error.__struct__}}
+  catch
+    :exit, _reason ->
+      Logger.error("[PhoenixKit.Mailer] #{inspect(template_name)} mail not sent: exit")
+      {:error, {:render_failed, :exit}}
   end
 
   defp maybe_reply_to(email, nil), do: email
@@ -274,13 +288,65 @@ defmodule PhoenixKit.Mailer do
   transport — but no mail was sent and nothing was recorded by tracking.
   """
   def deliver_email(email, opts \\ []) do
-    with_deliverable_recipients(email, fn email ->
-      case default_send_integration_uuid() do
-        {:ok, uuid} -> deliver_via_integration(email, uuid, opts)
-        :error -> deliver_via_configured_mailer(email, opts)
-      end
+    # `:integration_uuid` names the connection of an explicit send
+    # (`deliver_via_integration/3` sets it). A caller of the default path cannot
+    # pick one through the opts: a queue that honours it would otherwise send a
+    # default-path message through whatever connection the caller named.
+    opts = Keyword.delete(opts, :integration_uuid)
+
+    never_raise(fn ->
+      with_deliverable_recipients(email, fn email ->
+        case default_send_integration_uuid() do
+          # The site's default connection: a queue may take the message, since
+          # its worker re-sends through `deliver_email/2` and so lands on the
+          # same default connection.
+          {:ok, uuid} -> do_deliver_via_integration(email, uuid, opts)
+          :error -> deliver_via_configured_mailer(email, opts)
+        end
+      end)
     end)
   end
+
+  # The outermost guard of the two public send functions. `guarded_send/1`
+  # covers the adapter call; this covers everything around it — the tracking
+  # interceptor and the queue offer (a provider's own code), the credential
+  # read on a database that just went away — so a caller in an auth flow gets
+  # `{:error, _}` whatever failed. Only the exception's module is kept.
+  #
+  # The reason says whether the message can have left: a raise before the
+  # message was offered to a queue or handed to an adapter is
+  # `{:not_sent, module}` (certain, a retry is safe); one from the queue offer
+  # on is `{:delivery_exception, module}`, like a raise inside the adapter (a
+  # queue may already hold it). `@handoff_key` marks the moment.
+  @handoff_key {__MODULE__, :handed_off}
+
+  defp never_raise(send) do
+    previous = Process.put(@handoff_key, false)
+
+    try do
+      send.()
+    rescue
+      error -> raised(error.__struct__, "#{inspect(error.__struct__)} raised")
+    catch
+      :exit, _reason -> raised(:exit, "exit")
+    after
+      restore_handoff(previous)
+    end
+  end
+
+  defp raised(what, description) do
+    Logger.error("[PhoenixKit.Mailer] mail not sent: #{description}")
+
+    if Process.get(@handoff_key) == true,
+      do: {:error, {:delivery_exception, what}},
+      else: {:error, {:not_sent, what}}
+  end
+
+  defp restore_handoff(nil), do: Process.delete(@handoff_key)
+  defp restore_handoff(value), do: Process.put(@handoff_key, value)
+
+  # From here on a raise may have come after the message left this process.
+  defp mark_handed_off, do: Process.put(@handoff_key, true)
 
   # Re-run at delivery time as well as queueing time: a queued message can
   # predate the account policy. Never hand placeholder recipients to a relay.
@@ -335,6 +401,40 @@ defmodule PhoenixKit.Mailer do
   end
 
   defp log_suppressed_local_delivery(email) do
+    if dev_server?(),
+      do: log_suppressed_with_body(email),
+      else: log_suppressed_without_body()
+  end
+
+  # Not on a development server (a production host left on the phx.new Local
+  # adapter): the body carries single-use tokens (password reset, sign-in
+  # links) and must not land in a production log, nor the address.
+  defp log_suppressed_without_body do
+    Logger.warning("""
+    PhoenixKit: outgoing email was NOT delivered — the mailer is the local dev mailbox \
+    (Swoosh.Adapters.Local), which is off. The message is printed only on a development \
+    server. Configure a send integration at /admin/settings/email-sending.
+    """)
+  end
+
+  # A development server runs its endpoint with a code reloader; the same
+  # check `PhoenixKitWeb.Components.Core.DevNotice` makes. Anything it cannot
+  # answer counts as "not a development server".
+  defp dev_server? do
+    case PhoenixKit.Config.get_parent_endpoint() do
+      {:ok, endpoint} ->
+        function_exported?(endpoint, :config, 1) and endpoint.config(:code_reloader) == true
+
+      _ ->
+        false
+    end
+  rescue
+    _ -> false
+  catch
+    :exit, _ -> false
+  end
+
+  defp log_suppressed_with_body(email) do
     # This log line is the developer's ONLY way to recover the single-use
     # token while the mailbox is off — fall back to the HTML body for hosts
     # whose overridden UserNotifier sends HTML-only mail.
@@ -354,29 +454,135 @@ defmodule PhoenixKit.Mailer do
     with :ok <- check_recipient_allowed(email),
          {:continue, tracked_email} <- intercept_and_offer_queue(email, opts) do
       result =
-        if mailer == __MODULE__ do
-          # Use built-in mailer with runtime config for AWS
-          deliver_with_runtime_config(tracked_email, mailer)
-        else
-          # Check if parent mailer also uses AWS SES
-          app = PhoenixKit.Config.get_parent_app()
-          config = Application.get_env(app, mailer, [])
-
-          if config[:adapter] == Swoosh.Adapters.AmazonSES do
-            # Parent mailer uses AWS SES, provide runtime config
-            deliver_with_runtime_config(tracked_email, mailer, app)
-          else
-            # Non-AWS mailer, use standard delivery
-            mailer.deliver(tracked_email)
-          end
-        end
+        guarded_send(fn ->
+          within_send_deadline(configured_adapter(mailer), fn ->
+            send_via_mailer(tracked_email, mailer)
+          end)
+        end)
 
       # Handle post-send tracking updates
-      Provider.current().handle_after_send(tracked_email, result)
+      after_send(tracked_email, result)
       log_delivery(tracked_email, result, configured_adapter(mailer) || mailer)
 
       result
     end
+  end
+
+  defp send_via_mailer(email, mailer) when mailer == __MODULE__ do
+    # Use built-in mailer with runtime config for AWS
+    deliver_with_runtime_config(email, mailer)
+  end
+
+  defp send_via_mailer(email, mailer) do
+    # Check if parent mailer also uses AWS SES
+    app = PhoenixKit.Config.get_parent_app()
+    config = Application.get_env(app, mailer, [])
+
+    if config[:adapter] == Swoosh.Adapters.AmazonSES do
+      # Parent mailer uses AWS SES, provide runtime config
+      deliver_with_runtime_config(email, mailer, app)
+    else
+      # Non-AWS mailer, use standard delivery
+      mailer.deliver(email)
+    end
+  end
+
+  # Swoosh's HTTP adapters (SES, Brevo, …) post through the ONE global
+  # `config :swoosh, :api_client` — `Swoosh.ApiClient.post/4` reads nothing
+  # else, so a client cannot be passed per send. phx.new's `config/dev.exs`
+  # sets it to `false` ("only required for production adapters"), which
+  # overrides the installer's Finch line in `config.exs`, and every such send
+  # then raises `UndefinedFunctionError` for `false.post/4`. `guarded_send/1`
+  # turns exactly that raise into `{:error, :swoosh_api_client_disabled}`, so
+  # the reason names the cause whichever HTTP adapter it was.
+  @doc false
+  @spec api_client_configured?() :: boolean()
+  def api_client_configured? do
+    Application.get_env(:swoosh, :api_client) not in [nil, false]
+  end
+
+  # The adapter call is the last place a send can raise: an adapter's own
+  # config check (`ArgumentError` whose message is the WHOLE config, secrets
+  # included), a missing API client, a dead relay process. Every caller of
+  # `deliver_email/2` expects `{:ok, _} | {:error, _}` — auth flows crash after
+  # the user or token was saved otherwise — so a raise becomes an error naming
+  # only the exception's module, never its message.
+  defp guarded_send(send) do
+    mark_handed_off()
+    send.()
+  rescue
+    error in UndefinedFunctionError ->
+      if error.module in [nil, false] and error.function == :post and
+           not api_client_configured?(),
+         do: {:error, :swoosh_api_client_disabled},
+         else: {:error, {:delivery_exception, UndefinedFunctionError}}
+
+    error ->
+      {:error, {:delivery_exception, error.__struct__}}
+  catch
+    :exit, _reason -> {:error, {:delivery_exception, :exit}}
+  end
+
+  # gen_smtp bounds only the TCP connect with `:timeout`; it then reads every
+  # reply with a fixed 20-minute timeout, so a relay that accepts the
+  # connection and stalls held the caller (a sign-in, an Oban job) that long.
+  # SMTP sends therefore run in a task with an overall deadline
+  # (`config :phoenix_kit, :smtp_send_timeout`, ms, default 60 s). On expiry
+  # the task is killed and the send reads as `{:delivery_exception, :timeout}`:
+  # the relay may have taken the message, so it is not retried as unsent.
+  # Other adapters run as before (Swoosh's Test adapter sends to the calling
+  # process, the HTTP ones have their client's timeouts).
+  @default_smtp_send_timeout 60_000
+
+  @doc false
+  @spec smtp_send_timeout() :: pos_integer()
+  def smtp_send_timeout do
+    case Application.get_env(:phoenix_kit, :smtp_send_timeout) do
+      ms when is_integer(ms) and ms > 0 -> ms
+      _ -> @default_smtp_send_timeout
+    end
+  end
+
+  @doc false
+  # Public for its test, which passes a stand-in adapter.
+  def within_send_deadline(adapter, send, deadline \\ nil)
+
+  def within_send_deadline(adapter, send, deadline)
+      when adapter in [Swoosh.Adapters.SMTP] or deadline != nil do
+    task =
+      Task.async(fn ->
+        try do
+          {:returned, send.()}
+        rescue
+          error -> {:raised, error, __STACKTRACE__}
+        catch
+          :exit, reason -> {:exited, reason}
+        end
+      end)
+
+    case Task.yield(task, deadline || smtp_send_timeout()) || Task.shutdown(task, :brutal_kill) do
+      {:ok, {:returned, result}} -> result
+      {:ok, {:raised, error, stacktrace}} -> reraise error, stacktrace
+      {:ok, {:exited, reason}} -> exit(reason)
+      _timed_out -> {:error, {:delivery_exception, :timeout}}
+    end
+  end
+
+  def within_send_deadline(_adapter, send, nil), do: send.()
+
+  # The relay has already answered by now: a raise in the tracking callback
+  # must neither crash the caller nor turn a sent message into an error
+  # (an Oban job retrying on it would send the message twice).
+  defp after_send(email, result) do
+    Provider.current().handle_after_send(email, result)
+  rescue
+    error ->
+      Logger.error(
+        "[PhoenixKit.Mailer] handle_after_send/2 raised #{inspect(error.__struct__)}; result kept"
+      )
+  catch
+    :exit, _reason ->
+      Logger.error("[PhoenixKit.Mailer] handle_after_send/2 exited; result kept")
   end
 
   # One line per message handed to an adapter: what it was, who it went to
@@ -415,6 +621,13 @@ defmodule PhoenixKit.Mailer do
   end
 
   defp do_log_delivery(_email, _other, _via), do: :ok
+
+  @doc false
+  # The error a send returned, as one line fit for a page or a log: addresses
+  # masked as in the delivery log line, long terms cut short.
+  @spec describe_delivery_error(term()) :: String.t()
+  def describe_delivery_error(reason),
+    do: inspect(redact_delivery_error(reason), limit: 20, printable_limit: 300)
 
   # Adapters can echo addresses inside nested error bodies. Redact before
   # inspection truncates a string, or a long local part can survive unmasked.
@@ -507,9 +720,11 @@ defmodule PhoenixKit.Mailer do
   # a genuinely broken integration fails the send loudly instead.
   @spec default_send_integration_uuid() :: {:ok, String.t()} | :error
   defp default_send_integration_uuid do
+    # `owner: :system`: the site's mail goes only through a site connection,
+    # never through someone's personal one, whatever uuid the setting holds.
     with uuid when is_binary(uuid) and uuid != "" <-
            PhoenixKit.Settings.get_setting("default_email_integration_uuid"),
-         true <- Integrations.connected?(uuid) do
+         true <- Integrations.connected?(uuid, owner: :system) do
       {:ok, uuid}
     else
       _ -> :error
@@ -542,8 +757,23 @@ defmodule PhoenixKit.Mailer do
         config
       end
 
-    # Use Swoosh.Mailer.deliver with runtime config
-    Swoosh.Mailer.deliver(email, runtime_config)
+    with :ok <- check_static_ses_config(runtime_config) do
+      Swoosh.Mailer.deliver(email, runtime_config)
+    end
+  end
+
+  # The same guard `swoosh_config_for/1` applies to an integration: a blank
+  # region, key or secret reaches the adapter's `validate_config/1`, which
+  # raises with the full config (secrets included) in its message.
+  defp check_static_ses_config(config) do
+    if config[:adapter] == Swoosh.Adapters.AmazonSES do
+      case Enum.filter([:region, :access_key, :secret], &blank?(config[&1])) do
+        [] -> :ok
+        missing -> {:error, {:incomplete_credentials, Enum.map(missing, &Atom.to_string/1)}}
+      end
+    else
+      :ok
+    end
   end
 
   @doc """
@@ -558,6 +788,14 @@ defmodule PhoenixKit.Mailer do
   adapter and config directly from the chosen integration's stored
   credentials instead, while preserving the same interception seam
   `deliver_email/2` uses so tracking keeps working.
+
+  The chosen connection travels to the provider as `integration_uuid:`. The
+  message is offered to the provider's queue only when the provider says its
+  queue keeps that connection (an optional `queues_integration_sends?/0` on the provider, see
+  `PhoenixKit.Email.Provider`, returns `true`); otherwise it is sent on this process, as if `skip_queue: true`
+  were passed, because a queue worker that re-sends through `deliver_email/2`
+  would use the site's default connection rather than the one chosen here. A
+  caller's own `skip_queue: true` or `queue: false` always sends inline.
 
   ## Returns
 
@@ -599,7 +837,35 @@ defmodule PhoenixKit.Mailer do
           {:ok, term()} | {:error, term()}
   def deliver_via_integration(email, integration_uuid, opts \\ [])
       when is_binary(integration_uuid) do
-    with_deliverable_recipients(email, &do_deliver_via_integration(&1, integration_uuid, opts))
+    opts =
+      opts
+      |> Keyword.put(:integration_uuid, integration_uuid)
+      |> keep_chosen_connection()
+
+    never_raise(fn ->
+      with_deliverable_recipients(email, &do_deliver_via_integration(&1, integration_uuid, opts))
+    end)
+  end
+
+  # An explicit-connection send may be queued only by a provider whose queue
+  # re-sends through that connection; any other queue would send it through the
+  # default one. A caller that asked for an inline send keeps it.
+  defp keep_chosen_connection(opts) do
+    cond do
+      Keyword.get(opts, :skip_queue) == true -> opts
+      Keyword.get(opts, :queue) == false -> Keyword.put(opts, :skip_queue, true)
+      provider_queues_integration_sends?() -> opts
+      true -> Keyword.put(opts, :skip_queue, true)
+    end
+  end
+
+  defp provider_queues_integration_sends? do
+    provider = Provider.current()
+
+    Code.ensure_loaded?(provider) and function_exported?(provider, :queues_integration_sends?, 0) and
+      provider.queues_integration_sends?() == true
+  rescue
+    _ -> false
   end
 
   defp do_deliver_via_integration(email, integration_uuid, opts) do
@@ -609,17 +875,27 @@ defmodule PhoenixKit.Mailer do
       # Tell the tracking interceptor which provider actually sent this. Without
       # it, `detect_provider/2` falls back to the host app's static mailer
       # adapter (e.g. SES) and mis-attributes SMTP/Brevo integration sends
-      # (plus a "no provider data" warning per send). `put_new` lets an explicit
-      # caller override win.
-      tracked_opts = Keyword.put_new(opts, :provider, creds["provider"])
+      # (plus a "no provider data" warning per send). `Keyword.put`, not
+      # `put_new`: `send_from_template/4` and `send_magic_link_email/3` stamp
+      # the STATIC mailer's provider before the transport is resolved, and
+      # kept, that name made the interceptor drop the connection's
+      # configuration set and its message id — no event could ever match.
+      tracked_opts = Keyword.put(opts, :provider, creds["provider"])
 
       with {:continue, tracked_email} <- intercept_and_offer_queue(email, tracked_opts) do
-        result = Swoosh.Mailer.deliver(tracked_email, [adapter: adapter] ++ config)
-        Provider.current().handle_after_send(tracked_email, result)
+        result = guarded_send(fn -> deliver_through(tracked_email, adapter, config) end)
+
+        after_send(tracked_email, result)
         log_delivery(tracked_email, result, "integration #{creds["provider"] || "unknown"}")
         result
       end
     end
+  end
+
+  defp deliver_through(email, adapter, config) do
+    within_send_deadline(adapter, fn ->
+      Swoosh.Mailer.deliver(email, [adapter: adapter] ++ config)
+    end)
   end
 
   # Runs the tracking interceptor, then offers the message to the provider's
@@ -679,6 +955,7 @@ defmodule PhoenixKit.Mailer do
   # core does not export it, and the DefaultProvider answers `:continue`.
   defp offer_to_queue(provider, email, opts) do
     if Code.ensure_loaded?(provider) and function_exported?(provider, :maybe_enqueue, 2) do
+      mark_handed_off()
       provider.maybe_enqueue(email, opts)
     else
       :continue
@@ -784,6 +1061,11 @@ defmodule PhoenixKit.Mailer do
       # included), so a transient DB hiccup must not take delivery down.
       Logger.error("Recipient blocklist check failed, allowing send: #{inspect(error)}")
       :ok
+  catch
+    # A dead pool EXITS rather than raises (see dev_mailbox_enabled?/0).
+    :exit, _reason ->
+      Logger.error("Recipient blocklist check exited, allowing send")
+      :ok
   end
 
   @doc """
@@ -804,7 +1086,11 @@ defmodule PhoenixKit.Mailer do
       Content.resolve(
         "magic_link",
         user,
-        %{"user_email" => user.email, "magic_link_url" => magic_link_url},
+        %{
+          "user_email" => user.email,
+          "magic_link_url" => magic_link_url,
+          "expiry_minutes" => to_string(MagicLink.expiry_minutes())
+        },
         &CoreTemplates.magic_link_defaults/0,
         Keyword.take(opts, [:locale])
       )
@@ -826,6 +1112,20 @@ defmodule PhoenixKit.Mailer do
       source_module: "users",
       provider: detect_provider()
     )
+  rescue
+    # Rendering can raise (a broken stored template, a Markdown library
+    # without its parser). The magic-link page answers the same way for every
+    # address, so a crash here — reached only for a registered one — must not
+    # be the difference. Only the exception's module is kept: the message can
+    # carry the rendered body, single-use link included.
+    error ->
+      Logger.error("[PhoenixKit.Mailer] magic link mail not sent: #{inspect(error.__struct__)}")
+
+      {:error, {:render_failed, error.__struct__}}
+  catch
+    :exit, _reason ->
+      Logger.error("[PhoenixKit.Mailer] magic link mail not sent: exit")
+      {:error, {:render_failed, :exit}}
   end
 
   # Detect current email provider from configuration
@@ -865,19 +1165,9 @@ defmodule PhoenixKit.Mailer do
   """
   @spec get_from_email() :: String.t()
   def get_from_email do
-    # Priority 1: Settings Database (runtime)
-    case PhoenixKit.Settings.get_setting("from_email") do
-      nil ->
-        # Priority 2: Config file (compile-time, fallback)
-        case PhoenixKit.Config.get(:from_email) do
-          {:ok, email} -> email
-          # Priority 3: Default
-          _ -> "noreply@localhost"
-        end
-
-      email ->
-        email
-    end
+    present(PhoenixKit.Settings.get_setting("from_email")) ||
+      present_config(:from_email) ||
+      "noreply@localhost"
   end
 
   @doc """
@@ -890,18 +1180,29 @@ defmodule PhoenixKit.Mailer do
   """
   @spec get_from_name() :: String.t()
   def get_from_name do
-    # Priority 1: Settings Database (runtime)
-    case PhoenixKit.Settings.get_setting("from_name") do
-      nil ->
-        # Priority 2: Config file (compile-time, fallback)
-        case PhoenixKit.Config.get(:from_name) do
-          {:ok, name} -> name
-          # Priority 3: Default
-          _ -> "PhoenixKit"
-        end
+    present(PhoenixKit.Settings.get_setting("from_name")) ||
+      present_config(:from_name) ||
+      "PhoenixKit"
+  end
 
-      name ->
-        name
+  # The Sender Identity form stores a blank field as "" (the page promises a
+  # blank falls back to the config, then the built-in default), so a blank or
+  # whitespace-only value counts as unset at every level. Without this a blank
+  # save sent mail with an empty From, which Swoosh refuses (`:from_not_set`)
+  # and SES rejects.
+  defp present(value) when is_binary(value) do
+    case String.trim(value) do
+      "" -> nil
+      trimmed -> trimmed
+    end
+  end
+
+  defp present(_value), do: nil
+
+  defp present_config(key) do
+    case PhoenixKit.Config.get(key) do
+      {:ok, value} -> present(value)
+      _ -> nil
     end
   end
 end

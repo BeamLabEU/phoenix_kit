@@ -132,6 +132,24 @@ defmodule PhoenixKitWeb.Live.StorageHistoryTest do
     assert has_element?(view, "#media-history-list-#{entry.uuid}", "storage_max_upload_size_mb")
   end
 
+  test "the two automatic deletes are unticked by default and saved only when ticked", ctx do
+    {:ok, view, _} = live(ctx.conn, Routes.path("/admin/settings/media"))
+
+    refute has_element?(view, "#form-trash-auto-empty[checked]")
+    refute has_element?(view, "#form-bucket-log-prune[checked]")
+    # Ticking the trash box asks first: the next nightly run deletes for good.
+    assert has_element?(view, "#form-trash-auto-empty[data-confirm]")
+
+    render_click(view, "toggle_form_trash_auto_empty")
+    render_click(view, "toggle_form_bucket_log_prune")
+    refute has_element?(view, "#form-trash-auto-empty[data-confirm]")
+    render_click(view, "apply_storage_settings")
+
+    assert PhoenixKit.Settings.get_setting("trash_auto_empty_enabled") == "true"
+    assert PhoenixKit.Settings.get_setting("bucket_log_prune_enabled") == "true"
+    assert has_element?(view, "#form-trash-auto-empty[checked]")
+  end
+
   test "a historical actor is identified as a user rather than the system", ctx do
     actor = Ecto.UUID.generate()
 

@@ -37,19 +37,19 @@ end
 
 defmodule PhoenixKit.Integration.Sitemap.DomainGenerationTest do
   @moduledoc """
-  End-to-end plumbing of DomainMode through Generator, FileStorage, Cache
-  and the noindex branch: per-host files written, legacy set untouched,
-  invalidate deletes domain files, noindex publishes empty per-host urlsets,
-  stale host dirs cleaned up.
+  End-to-end plumbing of DomainMode through Generator and Store: per-host
+  files published in the same generation as the legacy set, noindex
+  publishes empty per-host urlsets, and a host that left the provider is no
+  longer published.
   """
   use PhoenixKit.DataCase, async: false
 
   alias PhoenixKit.Integration.Sitemap.DomainGenerationDisabledSourceStub, as: DisabledSource
   alias PhoenixKit.Integration.Sitemap.DomainGenerationProviderStub, as: Stub
   alias PhoenixKit.Modules.Sitemap
-  alias PhoenixKit.Modules.Sitemap.Cache
   alias PhoenixKit.Modules.Sitemap.FileStorage
   alias PhoenixKit.Modules.Sitemap.Generator
+  alias PhoenixKit.Modules.Sitemap.Store
   alias PhoenixKit.Settings
 
   @base_url "https://gen.example.com"
@@ -61,109 +61,49 @@ defmodule PhoenixKit.Integration.Sitemap.DomainGenerationTest do
 
     Application.put_env(:phoenix_kit, :sitemap_domains_provider, {Stub, :domains})
 
-    on_exit(fn ->
-      Application.delete_env(:phoenix_kit, :sitemap_domains_provider)
-      Enum.each(FileStorage.list_domain_hosts(), &FileStorage.delete_domain_files/1)
-    end)
+    on_exit(fn -> Application.delete_env(:phoenix_kit, :sitemap_domains_provider) end)
 
     :ok
   end
 
-  test "generation writes per-host files alongside the legacy set" do
-    assert {:ok, _} = Generator.generate_all(base_url: @base_url)
+  test "generation publishes per-host files in the same generation as the legacy set" do
+    assert {:ok, %{generation: generation}} = Generator.generate_all(base_url: @base_url)
 
-    assert {:ok, com_path} = FileStorage.domain_file_path("gen.example.com")
-    assert {:ok, fr_path} = FileStorage.domain_file_path("gen.example.fr")
-    assert File.exists?(com_path)
-    assert File.exists?(fr_path)
-    assert File.exists?(FileStorage.file_path())
+    assert Enum.sort(FileStorage.list_domain_hosts()) == ["gen.example.com", "gen.example.fr"]
+    assert {:ok, com} = FileStorage.load_domain_file("gen.example.com")
+    assert {:ok, _fr} = FileStorage.load_domain_file("gen.example.fr")
+    assert com =~ "<urlset"
+    assert FileStorage.index_exists?()
 
-    assert File.read!(com_path) =~ "<urlset"
-  end
-
-  test "invalidate deletes domain files too" do
-    {:ok, _} = Generator.generate_all(base_url: @base_url)
-    assert FileStorage.list_domain_hosts() != []
-
-    Cache.invalidate()
-    assert FileStorage.list_domain_hosts() == []
+    pointers = Store.published_pointers()
+    assert Enum.all?(pointers, &(&1.generation == generation))
+    assert Enum.sort(Enum.map(pointers, & &1.host)) == ["", "gen.example.com", "gen.example.fr"]
   end
 
   test "noindex publishes empty urlsets per host" do
     {:ok, _} = Settings.update_boolean_setting("crawlers_no_index", true)
     assert {:ok, %{total_urls: 0}} = Generator.generate_all(base_url: @base_url)
 
-    {:ok, com_path} = FileStorage.domain_file_path("gen.example.com")
-    xml = File.read!(com_path)
+    {:ok, xml} = FileStorage.load_domain_file("gen.example.com")
     assert xml =~ "<urlset"
     refute xml =~ "<loc>"
   end
 
-  test "a smaller run drops numbered chunks and keeps a file that is not one" do
-    :ok =
-      FileStorage.write_domain_sitemap(
-        "gen.example.com",
-        "sitemap-2",
-        "<urlset><url><loc>https://gen.example.com/old</loc></url></urlset>"
-      )
-
-    :ok = FileStorage.write_domain_sitemap("gen.example.com", "robots", "<xml/>")
-
-    assert {:ok, _} = Generator.generate_all(base_url: @base_url)
-
-    {:ok, chunk} = FileStorage.domain_file_path("gen.example.com", "sitemap-2")
-    refute File.exists?(chunk)
-
-    {:ok, robots} = FileStorage.domain_file_path("gen.example.com", "robots")
-    assert File.read!(robots) == "<xml/>"
-
-    {:ok, main} = FileStorage.domain_file_path("gen.example.com")
-    assert File.exists?(main)
-  end
-
-  test "noindex drops numbered chunks that would keep serving the old urls" do
-    :ok =
-      FileStorage.write_domain_sitemap(
-        "gen.example.com",
-        "sitemap-3",
-        "<urlset><url><loc>https://gen.example.com/old</loc></url></urlset>"
-      )
-
-    {:ok, _} = Settings.update_boolean_setting("crawlers_no_index", true)
-    assert {:ok, %{total_urls: 0}} = Generator.generate_all(base_url: @base_url)
-
-    {:ok, chunk} = FileStorage.domain_file_path("gen.example.com", "sitemap-3")
-    refute File.exists?(chunk)
-
-    {:ok, main} = FileStorage.domain_file_path("gen.example.com")
-    xml = File.read!(main)
-    assert xml =~ "<urlset"
-    refute xml =~ "<loc>"
-  end
-
-  test "stale host dirs are cleaned up on generation" do
-    FileStorage.write_domain_sitemap("stale.example.org", "sitemap", "<urlset/>")
-    assert "stale.example.org" in FileStorage.list_domain_hosts()
-
+  test "a host the provider no longer lists is no longer published" do
     {:ok, _} = Generator.generate_all(base_url: @base_url)
-    refute "stale.example.org" in FileStorage.list_domain_hosts()
-  end
+    assert "gen.example.fr" in FileStorage.list_domain_hosts()
 
-  test "inactive provider leaves no domain dirs behind" do
     Application.delete_env(:phoenix_kit, :sitemap_domains_provider)
-    FileStorage.write_domain_sitemap("leftover.example.org", "sitemap", "<urlset/>")
-
     {:ok, _} = Generator.generate_all(base_url: @base_url)
     assert FileStorage.list_domain_hosts() == []
+    assert Enum.map(Store.published_pointers(), & &1.host) == [""]
   end
 
   test "index mode domain files exclude disabled sources (no force-collect leak)" do
     # flat_mode?/0 is driven by router_discovery_enabled?/0 — disable it so
-    # generation takes the INDEX path, where the legacy per-module files
-    # have always honored `enabled?/0`. Domain-mode generation must match
-    # that guarantee instead of unconditionally force-collecting (which
-    # would leak a disabled source's URLs into the per-host files even
-    # though they'd never appear in the legacy sitemap-index files).
+    # generation takes the INDEX path, where the per-module files have
+    # always honored `enabled?/0`. Domain-mode generation must match that
+    # guarantee instead of force-collecting a disabled source's URLs.
     {:ok, _} = Settings.update_boolean_setting("sitemap_router_discovery_enabled", false)
     refute Sitemap.flat_mode?()
 
@@ -174,9 +114,9 @@ defmodule PhoenixKit.Integration.Sitemap.DomainGenerationTest do
       Application.put_env(:phoenix_kit, :sitemap, original_sitemap_env)
     end)
 
-    assert {:ok, _} = Generator.generate_all(base_url: @base_url)
+    assert {:ok, _} = Generator.generate_all(base_url: @base_url, allow_empty: true)
 
-    {:ok, com_path} = FileStorage.domain_file_path("gen.example.com")
-    refute File.read!(com_path) =~ "secret-disabled-page"
+    {:ok, xml} = FileStorage.load_domain_file("gen.example.com")
+    refute xml =~ "secret-disabled-page"
   end
 end

@@ -149,16 +149,16 @@ defmodule PhoenixKitWeb.Live.Settings.EmailSending do
   end
 
   def handle_event("select_default_integration", %{"integration_uuid" => uuid}, socket) do
-    case Settings.update_setting(@default_integration_setting, uuid) do
-      {:ok, _} ->
-        {:noreply,
-         socket
-         |> put_flash(:info, gettext("Default send integration updated"))
-         |> assign_default_integration()}
+    # Only "none" or one of the connections this page offers: a posted uuid of
+    # any other row (someone's personal connection, a non-email provider) would
+    # otherwise become the route for ALL of the site's mail. Checked against
+    # the connections as they are now, so one added after mount is accepted.
+    socket = assign_email_integrations(socket)
 
-      {:error, _changeset} ->
-        {:noreply,
-         put_flash(socket, :error, gettext("Could not update default send integration"))}
+    if uuid == "" or Enum.any?(socket.assigns.email_connections, &(&1.uuid == uuid)) do
+      save_default_integration(socket, uuid)
+    else
+      {:noreply, put_flash(socket, :error, gettext("Could not update default send integration"))}
     end
   end
 
@@ -269,6 +269,23 @@ defmodule PhoenixKitWeb.Live.Settings.EmailSending do
     end
   end
 
+  defp save_default_integration(socket, uuid) do
+    case Settings.update_setting(@default_integration_setting, uuid) do
+      {:ok, _} ->
+        {:noreply,
+         socket
+         |> put_flash(:info, gettext("Default send integration updated"))
+         |> assign_default_integration()
+         # Whether mail lands in the local dev mailbox follows the default
+         # integration, and so does the Local Dev Mailbox tab.
+         |> assign_dev_mailbox()}
+
+      {:error, _changeset} ->
+        {:noreply,
+         put_flash(socket, :error, gettext("Could not update default send integration"))}
+    end
+  end
+
   defp send_test_email(socket, recipient) do
     email =
       Swoosh.Email.new()
@@ -282,12 +299,57 @@ defmodule PhoenixKitWeb.Live.Settings.EmailSending do
       )
 
     case Mailer.deliver_email(email) do
+      # `deliver_email/2` answers `{:ok, _}` for three things that are not a
+      # send: the local mailbox being off, a recipient nobody can deliver to,
+      # and a hand-over to the send queue. A test that says "sent" then is
+      # the one message the operator came here to get right.
+      {:ok, %{suppressed: true, id: "dev-mailbox-suppressed"}} ->
+        {:noreply,
+         put_flash(
+           socket,
+           :warning,
+           gettext(
+             "Not sent: the local dev mailbox is off, so the message was written to the server log. Pick a default integration, or switch the mailbox on."
+           )
+         )}
+
+      {:ok, %{suppressed: true}} ->
+        {:noreply,
+         put_flash(
+           socket,
+           :warning,
+           gettext("Not sent: %{recipient} is not an address mail can be delivered to.",
+             recipient: recipient
+           )
+         )}
+
+      {:ok, %{queued: true}} ->
+        {:noreply,
+         put_flash(
+           socket,
+           :info,
+           gettext(
+             "Test email to %{recipient} handed to the send queue; it goes out when the queue runs.",
+             recipient: recipient
+           )
+         )}
+
       {:ok, _result} ->
         {:noreply,
          put_flash(
            socket,
            :info,
            gettext("Test email sent to %{recipient}", recipient: recipient)
+         )}
+
+      {:error, :swoosh_api_client_disabled} ->
+        {:noreply,
+         put_flash(
+           socket,
+           :error,
+           gettext(
+             "Could not send test email: Swoosh has no HTTP client. Your config sets config :swoosh, :api_client, false (phx.new puts it in config/dev.exs); set it to Swoosh.ApiClient.Finch and restart."
+           )
          )}
 
       {:error, {:incomplete_credentials, missing_fields}} ->
@@ -306,7 +368,9 @@ defmodule PhoenixKitWeb.Live.Settings.EmailSending do
          put_flash(
            socket,
            :error,
-           gettext("Could not send test email: %{reason}", reason: inspect(reason))
+           gettext("Could not send test email: %{reason}",
+             reason: Mailer.describe_delivery_error(reason)
+           )
          )}
     end
   end
@@ -324,6 +388,7 @@ defmodule PhoenixKitWeb.Live.Settings.EmailSending do
     |> assign(:effective_from_name, Mailer.get_from_name())
     |> assign(:effective_from_email, effective_from_email)
     |> assign(:sender_loggable?, loggable_sender?(effective_from_email))
+    |> assign(:sender_default?, default_sender?(effective_from_email))
   end
 
   # The email-tracking module refuses to log a message whose `from` is not a
@@ -340,6 +405,16 @@ defmodule PhoenixKitWeb.Live.Settings.EmailSending do
   # is dead code dialyzer fails the build over (pattern_match_cov). `to_string/1`
   # keeps the same defensiveness without the unreachable clause — a nil settings
   # value becomes "", which the regex rejects.
+  # The built-in fallback (or any local-only address): a real relay refuses it
+  # (Amazon SES sends only from a verified address or domain) or delivers it
+  # as spam, so the first real mail of a new site goes nowhere.
+  defp default_sender?(email),
+    do:
+      String.ends_with?(String.downcase(to_string(email)), [
+        "@localhost",
+        "@localhost.localdomain"
+      ])
+
   defp loggable_sender?(email),
     do: Regex.match?(~r/^[^\s]+@[^\s]+\.[^\s]+$/, to_string(email))
 
@@ -372,7 +447,15 @@ defmodule PhoenixKitWeb.Live.Settings.EmailSending do
         all_connections
         |> Map.get(provider.key, [])
         |> Enum.map(fn %{uuid: uuid, name: name, data: data} ->
-          %{provider: providers_by_key[provider.key], uuid: uuid, name: name, data: data}
+          # The connection rows come back decrypted; the page shows only the
+          # status, so only the status is kept in the assigns (and so in
+          # anything that ever dumps them).
+          %{
+            provider: providers_by_key[provider.key],
+            uuid: uuid,
+            name: name,
+            data: Map.take(data, ["status", "validation_status"])
+          }
         end)
       end)
 
@@ -380,11 +463,22 @@ defmodule PhoenixKitWeb.Live.Settings.EmailSending do
   end
 
   defp assign_default_integration(socket) do
-    assign(
-      socket,
-      :default_integration_uuid,
-      Settings.get_setting(@default_integration_setting, "")
-    )
+    uuid = Settings.get_setting(@default_integration_setting, "")
+
+    # `deliver_email/2` silently falls back to the static mailer when the
+    # stored default does not resolve to a connected site connection (deleted,
+    # disconnected, or not one this page lists) — say so where it is chosen.
+    status =
+      cond do
+        uuid in [nil, ""] -> :none
+        not Enum.any?(socket.assigns.email_connections, &(&1.uuid == uuid)) -> :missing
+        not Integrations.connected?(uuid, owner: :system) -> :not_connected
+        true -> :ok
+      end
+
+    socket
+    |> assign(:default_integration_uuid, uuid)
+    |> assign(:default_integration_status, status)
   end
 
   # The section only exists when mail would actually land in the local

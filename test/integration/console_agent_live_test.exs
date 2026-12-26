@@ -66,39 +66,46 @@ defmodule PhoenixKit.Integration.ConsoleAgentLiveTest do
     {console_pub, console_priv} = Crypto.generate_key_pair()
     {:ok, replies} = Agent.start_link(fn -> [] end)
 
-    plug = fn conn ->
-      {:ok, body, conn} = Plug.Conn.read_body(conn)
-      {:ok, env} = Envelope.read(conn)
-      decoded = JSON.decode!(body)
+    plug = fn
+      # The probe before linking asks whether a console answers.
+      %Plug.Conn{method: "GET"} = conn ->
+        conn
+        |> Plug.Conn.put_resp_content_type("application/json")
+        |> Plug.Conn.send_resp(200, ~s({"console":"phoenix_kit_console","protocols":[1]}))
 
-      reply =
-        case env.type do
-          "link_exchange" ->
-            %{
-              "status" => "ok",
-              "site_id" => "site-1",
-              "link_id" => "link-1",
-              "console_public_key" => Crypto.encode(console_pub),
-              "console_name" => "Test Console",
-              "org_name" => "Acme"
-            }
+      conn ->
+        {:ok, body, conn} = Plug.Conn.read_body(conn)
+        {:ok, env} = Envelope.read(conn)
+        decoded = JSON.decode!(body)
 
-          "check_in" ->
-            extra =
-              Agent.get_and_update(replies, fn
-                [] -> {%{}, []}
-                [r | rest] -> {r, rest}
-              end)
+        reply =
+          case env.type do
+            "link_exchange" ->
+              %{
+                "status" => "ok",
+                "site_id" => "site-1",
+                "link_id" => "link-1",
+                "console_public_key" => Crypto.encode(console_pub),
+                "console_name" => "Test Console",
+                "org_name" => "Acme"
+              }
 
-            Map.merge(%{"status" => "ok", "ack" => Crypto.hash(decoded["next"])}, extra)
+            "check_in" ->
+              extra =
+                Agent.get_and_update(replies, fn
+                  [] -> {%{}, []}
+                  [r | rest] -> {r, rest}
+                end)
 
-          _ ->
-            %{"status" => "ok"}
-        end
+              Map.merge(%{"status" => "ok", "ack" => Crypto.hash(decoded["next"])}, extra)
 
-      conn
-      |> Plug.Conn.put_resp_content_type("application/json")
-      |> Plug.Conn.send_resp(200, JSON.encode!(reply))
+            _ ->
+              %{"status" => "ok"}
+          end
+
+        conn
+        |> Plug.Conn.put_resp_content_type("application/json")
+        |> Plug.Conn.send_resp(200, JSON.encode!(reply))
     end
 
     Application.put_env(:phoenix_kit, :console_agent_req_options, plug: plug)

@@ -1082,7 +1082,7 @@ defmodule PhoenixKit.Integrations do
     case resolve_uuid(uuid, Keyword.get(opts, :owner, :system)) do
       {:ok, %{provider: provider, name: name, setting: setting, data: data}} ->
         with :ok <- storage_unused(uuid) do
-          case Settings.delete_setting(setting.key) do
+          case Settings.delete_setting(setting.key, actor_uuid: actor_uuid) do
             {:ok, _} ->
               Events.broadcast_connection_removed(provider, name, owner_of(data))
 

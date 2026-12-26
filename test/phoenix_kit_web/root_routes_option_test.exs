@@ -13,7 +13,13 @@ defmodule PhoenixKitWeb.RootRoutesOptionTest do
 
   @root_files %{
     llms: ["/llms.txt"],
-    sitemap: ["/sitemap.xml", "/sitemap.html", "/sitemaps/:filename", "/sitemap.xsl"],
+    sitemap: [
+      "/sitemap.xml",
+      "/sitemap.html",
+      "/sitemaps/:filename",
+      "/sitemap.xsl",
+      "/indexnow-:key"
+    ],
     sitemap_assets: ["/assets/sitemap/:style", "/assets/sitemap-index/:style"],
     mcp: ["/mcp"],
     well_known: [

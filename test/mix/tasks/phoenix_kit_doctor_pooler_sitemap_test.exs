@@ -348,4 +348,43 @@ defmodule Mix.Tasks.PhoenixKit.DoctorPoolerSitemapTest do
       assert Doctor.sitemap_base_url_finding("", "") =~ "503"
     end
   end
+
+  describe "sitemap_generation_finding/2" do
+    @now ~U[2026-12-22 12:00:00Z]
+
+    test "a published sitemap is reported with its size and age" do
+      info = %{
+        published_at: ~N[2026-12-22 09:00:00],
+        url_count: 906,
+        file_count: 4,
+        failed: nil
+      }
+
+      assert {note, nil} = Doctor.sitemap_generation_finding({:published, info}, @now)
+      assert note =~ "906 URLs in 4 files"
+      assert note =~ "3 h ago"
+    end
+
+    test "a build that failed after it is a finding" do
+      info = %{
+        published_at: ~N[2026-12-19 12:00:00],
+        url_count: 1,
+        file_count: 1,
+        failed: "sources_failed"
+      }
+
+      assert {note, finding} = Doctor.sitemap_generation_finding({:published, info}, @now)
+      assert note =~ "3 days ago"
+      assert finding =~ "sources_failed"
+      assert finding =~ "previous one is still served"
+    end
+
+    test "nothing published, or no tables yet, says why the sitemap answers 503" do
+      assert {"", finding} = Doctor.sitemap_generation_finding(:none, @now)
+      assert finding =~ "503"
+      assert {"", finding} = Doctor.sitemap_generation_finding(:no_tables, @now)
+      assert finding =~ "V243"
+      assert Doctor.sitemap_generation_finding(:unknown, @now) == {"", nil}
+    end
+  end
 end

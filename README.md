@@ -256,7 +256,7 @@ Content
 📦 phoenix_kit_knowledge_base — Linked markdown notes: vaults, tags, wiki-links, search
 📦 phoenix_kit_boards         — Collaborative infinite-canvas boards
 📦 phoenix_kit_photos         — A personal photo and video library, built for very large collections
-📦 phoenix_kit_open_graph     — Open Graph images and templates
+📦 phoenix_kit_og             — Open Graph images and templates (repo: phoenix_kit_open_graph)
 
 Commerce and operations
 📦 phoenix_kit_billing        — Payments, subscriptions, invoices
@@ -374,6 +374,9 @@ mix deps.get
 mix phoenix_kit.install
 ```
 
+If the project already has igniter at an older version, `mix deps.get` keeps the
+locked one: run `mix deps.update igniter` first.
+
 `only: [:dev, :test]` is deliberate — igniter is build-time tooling and never
 reaches production. Every reference to it in PhoenixKit lives in the
 `mix phoenix_kit.*` tasks and their installer helpers; nothing in the
@@ -466,7 +469,11 @@ PhoenixKit version. Additional items such as job counts and migration status
 are off until you enable them. The site opens an outbound WebSocket for live
 updates. **Pause** stops check-ins and live updates. **Forget** removes the
 link and its key. See `PhoenixKit.ConsoleAgent.Items` to add a module's own
-metrics or reports.
+metrics or reports. Your application shares its own statuses and figures with
+`config :phoenix_kit, console_items: MyApp.ConsoleItems`, and tells the console's people
+when something happens with `PhoenixKit.ConsoleAgent.notify/2` ("Shelly signed out all
+accounts"): see the guide [Your app's own data and notices in PhoenixKit
+Console](guides/console-custom-items.md).
 
 ## Configuration
 
@@ -596,6 +603,29 @@ Return markdown or a list of `%{title:, body:}`. The call has a deadline
 without the sections. Answers are cached per host and language for five minutes
 (`llms_txt_sections_ttl`). Unset, the file is exactly as before. Details:
 `PhoenixKit.Modules.Crawlers.LlmsTxt`.
+
+### Automatic deletion (off by default)
+
+PhoenixKit deletes nothing on its own. Each daily clean-up job runs, but removes
+nothing until an admin switches it on. Its days setting counts only once it is on.
+An upgrade never switches one on, even on a site that saved a days value before
+the switch existed.
+
+| What | Switch (`"true"` to turn on) | Age setting (default) | Where |
+|---|---|---|---|
+| Activity log (permanent entries never) | `activity_prune_enabled` | `activity_retention_days` (90) | setting only |
+| Notifications | `notifications_prune_enabled` | `notifications_retention_days` (activity's) | setting only |
+| Failed sign-in records | `login_attempt_prune_enabled` | `login_attempt_retention_days` (90) | Settings → Authorization → Protection |
+| Job run history | `job_runs_prune_enabled` | `job_runs_retention_days` (90) | setting only |
+| Bucket log | `bucket_log_prune_enabled` | `bucket_log_retention_days` (30) | Settings → Media |
+| Trash (files, folders, libraries, bytes included) | `trash_auto_empty_enabled` | `trash_retention_days` (30) | Settings → Media |
+| Decided API approvals | `api_approvals_prune_enabled` | 30 days | setting only |
+
+Set one with `PhoenixKit.Settings.update_setting("activity_prune_enabled", "true")`.
+Notifications that point at an activity entry also go when that entry is deleted,
+because the foreign key cascades. With the trash switch off, the trash keeps
+using storage until someone presses Empty trash. Expiring sign-in tokens, sessions,
+API confirmation codes and locks expire as before; they are not data.
 
 ### Advanced Options
 
@@ -840,7 +870,7 @@ PhoenixKitAI.disable_system()
 - `{prefix}/admin/settings/organization` - The site's own organization details
 - `{prefix}/admin/settings/languages` - Admin and site languages
 - `{prefix}/admin/settings/media` - Buckets, storage profiles, image and video sizes, health
-- `{prefix}/admin/settings/email-sending` - Send profiles, transport, email preview
+- `{prefix}/admin/settings/email-sending` - Sender identity, branding, transport, default integration, test send, email preview (send profiles are on `{prefix}/admin/settings/emails-bulk`)
 - `{prefix}/admin/settings/integrations` - System-wide connections (OAuth, API keys, bot tokens)
 - `{prefix}/admin/settings/api` - Machine API: keys, service users, switches and limits, a how-to-connect guide
 - `{prefix}/admin/settings/sitemap`, `{prefix}/admin/settings/crawlers` - Sitemap and crawler policy

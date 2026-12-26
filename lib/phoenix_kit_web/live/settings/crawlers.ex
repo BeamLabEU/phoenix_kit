@@ -22,11 +22,13 @@ defmodule PhoenixKitWeb.Live.Settings.Crawlers do
   use Gettext, backend: PhoenixKitWeb.Gettext
 
   alias PhoenixKit.API.Config
+  alias PhoenixKit.API.MCP.Origin
   alias PhoenixKit.API.PublicDiscovery
   alias PhoenixKit.Modules.Crawlers
   alias PhoenixKit.Modules.Crawlers.Bots
   alias PhoenixKit.Modules.Crawlers.LlmsTxt
   alias PhoenixKit.Modules.Crawlers.RobotsTxt
+  alias PhoenixKit.Modules.Languages
   alias PhoenixKit.Settings
   alias PhoenixKit.Utils.Routes
   alias PhoenixKitWeb.Live.Settings.UrlTabs
@@ -207,7 +209,10 @@ defmodule PhoenixKitWeb.Live.Settings.Crawlers do
     |> assign(:google_verification, Crawlers.google_verification())
     |> assign(:bing_verification, Crawlers.bing_verification())
     |> assign(:llms_txt_extra, Crawlers.llms_txt_extra())
-    |> assign(:llms_txt_preview, LlmsTxt.build(api_section: api_section()))
+    |> assign(
+      :llms_txt_preview,
+      LlmsTxt.build(host_sections: host_sections(), api_section: api_section())
+    )
     |> assign(
       :robots_txt,
       RobotsTxt.build(sitemap_url: Routes.base_url() <> "/sitemap.xml")
@@ -220,13 +225,52 @@ defmodule PhoenixKitWeb.Live.Settings.Crawlers do
     if Config.public_enabled?(), do: PublicDiscovery.llms_section(Routes.base_url())
   end
 
+  # The host application's own sections (`config :phoenix_kit, llms_txt_sections:`),
+  # as a visitor without `?lang=` gets them: the canonical origin and the site's
+  # primary language, like the served file. Nothing when the option is unset.
+  defp host_sections do
+    if Application.get_env(:phoenix_kit, :llms_txt_sections) do
+      origin = Origin.canonical_origin()
+
+      LlmsTxt.host_sections(%{
+        base_url: origin,
+        host: URI.parse(origin).host,
+        locale: Languages.primary_language_code()
+      })
+    end
+  end
+
   defp get_current_path(locale) do
     Routes.path("/admin/settings/crawlers", locale: locale)
   end
 
   # Where Plug.Static serves it from in a stock Phoenix app. Read-only: this
   # page reports what is there, it never writes the host's robots.txt.
-  defp robots_txt_path, do: Path.join(["priv", "static", "robots.txt"])
+  #
+  # The host application's own `priv` first: in a release the working
+  # directory is not the project root, so the relative path finds nothing
+  # there and the page would report an existing file as missing.
+  defp robots_txt_path, do: robots_txt_path(PhoenixKit.Config.get_parent_app())
+
+  @doc false
+  def robots_txt_path(app) do
+    relative = Path.join(["priv", "static", "robots.txt"])
+
+    with true <- is_atom(app) and not is_nil(app),
+         dir when is_binary(dir) <- app_dir(app),
+         path = Path.join(dir, relative),
+         true <- File.exists?(path) do
+      path
+    else
+      _ -> relative
+    end
+  end
+
+  defp app_dir(app) do
+    Application.app_dir(app)
+  rescue
+    ArgumentError -> nil
+  end
 
   defp robots_txt_references_sitemap? do
     case File.read(robots_txt_path()) do

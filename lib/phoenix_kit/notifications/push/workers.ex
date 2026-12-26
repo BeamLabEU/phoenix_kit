@@ -39,6 +39,9 @@ defmodule PhoenixKit.Notifications.Push.GroupWorker do
     repo = RepoHelper.repo()
 
     repo.transaction(fn ->
+      # Waits for a notice being queued right now (`Push.lock_pending/2`).
+      Push.lock_pending(repo, user_uuid)
+
       case Push.take_pending(user_uuid) do
         # Push turned off meanwhile: the notices are taken, nothing is queued.
         {:ok, payload} ->

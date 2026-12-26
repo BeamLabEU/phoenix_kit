@@ -4,72 +4,89 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Controller do
 
   ## Endpoints
 
-  - GET /{prefix}/sitemap.xml - sitemapindex (always)
-  - GET /{prefix}/sitemap.xml?format=html - Server-rendered HTML (for iframe previews)
+  - GET /{prefix}/sitemap.xml - sitemapindex (a `<urlset>` in flat mode)
+  - GET /{prefix}/sitemap.xml?format=html - The HTML view (for iframe previews)
   - GET /{prefix}/sitemap.html - Redirects to sitemap.xml (deprecated)
   - GET /{prefix}/sitemaps/:filename - Per-module sitemap files
   - GET /{prefix}/assets/sitemap/:style - XSL stylesheets for urlset files; `<style>.css`
     is the CSS file that XSL links to, `html.css` the one of the HTML sitemap
   - GET /{prefix}/assets/sitemap-index/:style - XSL stylesheets for sitemapindex, and
     `<style>.css` for each
+  - GET /indexnow-<key>.txt - The IndexNow key file, while IndexNow is on
 
-  ## Architecture
+  ## Serving
 
-  `/sitemap.xml` always returns a `<sitemapindex>` referencing per-module
-  sitemap files at `/sitemaps/sitemap-{source}.xml`. Each module file
-  contains a `<urlset>` with URLs from that source.
+  Every sitemap file is served from this server's local copy of the published
+  generation (`PhoenixKit.Modules.Sitemap.LocalStore`): a request reads an
+  in-memory file list and sends a local file. It never builds the sitemap and
+  never queries the database.
+
+  - A file of the published set: `200` (gzipped when the client accepts it),
+    `Cache-Control: public, max-age=3600` and an ETag from the content hash, the
+    same on every server. A matching `If-None-Match` gets `304` before the file
+    is touched.
+  - A name the published set does not have: `404`, decided from memory.
+  - Nothing to serve yet (the server just started, or nothing is published):
+    `503` with `Retry-After`, and the server is told so it can fetch the copy or
+    queue the first build.
+
+  A request on a domain-mode host (one with a set of its own) is served from
+  that host's set; every other host gets the default set.
+
+  While the website password gate is on (`PhoenixKit.WebsiteAccess.Gate`), the
+  sitemap files and the HTML sitemap answer `404` to an address the gate does
+  not let through (`PhoenixKit.API.Auth.gated?/2`, as the public API): a
+  closed pre-production site does not publish its URL list. The stylesheets
+  and the IndexNow key file are not gated.
   """
 
   use PhoenixKitWeb, :controller
 
   require Logger
 
+  alias PhoenixKit.API.Auth, as: APIAuth
   alias PhoenixKit.Modules.Sitemap
-  alias PhoenixKit.Modules.Sitemap.DomainMode
-  alias PhoenixKit.Modules.Sitemap.FileStorage
   alias PhoenixKit.Modules.Sitemap.Generator
+  alias PhoenixKit.Modules.Sitemap.IndexNow
+  alias PhoenixKit.Modules.Sitemap.LocalStore
+  alias PhoenixKit.Modules.Sitemap.Store
   alias PhoenixKit.Modules.Sitemap.UrlEntry
 
   @cache_max_age 3600
-  # A miss that arrives this soon after a full generation means the file
-  # genuinely doesn't exist — don't regenerate the whole set again for it.
-  @on_demand_cooldown_seconds 300
+  @retry_after_seconds 30
   @valid_xsl_styles ["table", "minimal"]
-  # Only allow safe characters in filenames
-  @filename_pattern ~r/^[a-z0-9-]+$/
+  # Only allow safe characters in filenames. `_` too: a source's default
+  # file name is `sitemap-<source_name>`, and `:blog_posts` is a fine name.
+  @filename_pattern ~r/\A[a-z0-9_-]+\z/
 
-  @doc """
-  Serves the sitemapindex XML.
+  plug :refuse_while_gated when action in [:xml, :module_sitemap, :html, :index_part]
 
-  Always returns a `<sitemapindex>`. Generate on first request if missing.
-  Query parameters:
-  - `style` - Override XSL style (table, minimal)
-  - `format=html` - Force server-side HTML rendering (for iframe previews)
-  """
-  def xml(conn, params) do
-    if Sitemap.enabled?() do
-      config = Sitemap.get_config()
-
-      xsl_style =
-        case Map.get(params, "style") do
-          style when style in @valid_xsl_styles -> style
-          _ -> get_xsl_style(config)
-        end
-
-      cond do
-        Map.get(params, "format") == "html" ->
-          serve_html(conn, config, xsl_style)
-
-        host = domain_host(conn) ->
-          serve_domain_file(conn, host, "sitemap", xsl_style)
-
-        true ->
-          serve_index_xml(conn, xsl_style)
-      end
+  defp refuse_while_gated(conn, _opts) do
+    if APIAuth.gated?(conn, :public) do
+      conn |> send_plain_error(404, "Not found") |> halt()
     else
       conn
-      |> put_resp_content_type("text/plain")
-      |> send_resp(404, "Sitemap not available")
+    end
+  end
+
+  @doc """
+  Serves the sitemapindex XML (or, in flat mode, the one `<urlset>`).
+
+  Query parameters:
+  - `format=html` - The HTML view, in the style `style` (table, minimal) or the
+    configured one
+  """
+  def xml(conn, params) do
+    cond do
+      not LocalStore.enabled?() ->
+        send_plain_error(conn, 404, "Sitemap not available")
+
+      Map.get(params, "format") == "html" ->
+        style = xsl_to_html_style(xsl_style(params))
+        serve_local(conn, Store.default_host(), Generator.html_file_name(style))
+
+      true ->
+        serve_local(conn, request_host(conn), "sitemap.xml")
     end
   end
 
@@ -84,81 +101,27 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Controller do
     filename = String.trim_trailing(raw_filename, ".xml")
 
     cond do
-      !Sitemap.enabled?() ->
+      not LocalStore.enabled?() ->
         send_plain_error(conn, 404, "Sitemap not available")
 
       not Regex.match?(@filename_pattern, filename) ->
         send_plain_error(conn, 400, "Invalid filename")
 
-      host = domain_host(conn) ->
-        # A mapped host only ever resolves inside its own domain dir (split
-        # chunks like sitemap-2); never the legacy module files. Checked
-        # BEFORE the flat-mode 404 — domain sets are always flat-with-split,
-        # independent of the legacy mode, so a >50k domain's chunk files
-        # must stay reachable even when the site runs in flat mode.
-        serve_domain_file(conn, host, filename, nil)
-
-      # Generator.flat_mode?/0, not Sitemap.flat_mode?/0: a streaming source
-      # forces index mode, and its per-module files must then be served.
-      Generator.flat_mode?() ->
-        send_plain_error(
-          conn,
-          404,
-          "Per-module sitemaps not available in flat mode. Use /sitemap.xml"
-        )
-
+      # A mapped host only ever resolves inside its own set (split chunks like
+      # sitemap-2); never the default set's module files. In flat mode the
+      # default set has no `sitemaps/` files, so they answer 404.
       true ->
-        serve_module_file(conn, filename)
+        serve_local(conn, request_host(conn), Generator.module_file_name(filename))
     end
   end
 
-  # The request host when domain mode is active and the host is mapped.
-  defp domain_host(conn) do
-    case Enum.find(DomainMode.domains(), &(&1.host == String.downcase(conn.host || ""))) do
-      %{host: host} -> host
-      _ -> nil
-    end
-  end
-
-  # Serves one host's domain sitemap file: file if present, else regenerate
-  # everything on demand (same policy as the legacy index path).
-  defp serve_domain_file(conn, host, filename, xsl_style) do
-    with {:ok, path} <- FileStorage.domain_file_path(host, filename),
-         true <- File.exists?(path) do
-      serve_file_with_etag(conn, path, domain_file_stat(path))
-    else
-      _ ->
-        style = xsl_style || get_xsl_style(Sitemap.get_config())
-
-        case generate_on_demand(base_url: Sitemap.get_base_url(), xsl_style: style) do
-          {:ok, _} ->
-            with {:ok, path} <- FileStorage.domain_file_path(host, filename),
-                 true <- File.exists?(path) do
-              serve_file_with_etag(conn, path, domain_file_stat(path))
-            else
-              _ -> send_plain_error(conn, 404, "Sitemap not found")
-            end
-
-          {:error, :recently_generated} ->
-            send_plain_error(conn, 404, "Sitemap not found")
-
-          {:error, :busy} ->
-            send_plain_error(conn, 503, "Sitemap is being generated, retry shortly")
-
-          {:error, _} ->
-            send_plain_error(conn, 500, "Sitemap generation failed")
-        end
-    end
-  end
-
-  # generate_etag_from_stat/1 expects the {:ok, mtime, size} shape
-  # (FileStorage.get_file_stat/0's contract) — a raw File.stat result would
-  # silently degrade every domain file to the shared "default" ETag.
-  defp domain_file_stat(path) do
-    case File.stat(path) do
-      {:ok, %{mtime: mtime, size: size}} -> {:ok, mtime, size}
-      _ -> :error
-    end
+  # The request host when the published sitemap has a set for it (domain
+  # mode), else the default set's key. Read from memory: the DomainMode
+  # provider is host code and is consulted only by the build.
+  defp request_host(conn) do
+    # "Example.FR." names the same host as the stored "example.fr".
+    host = (conn.host || "") |> String.downcase() |> String.trim_trailing(".")
+    if LocalStore.host?(host), do: host, else: Store.default_host()
   end
 
   @doc """
@@ -176,8 +139,8 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Controller do
 
   # `config :phoenix_kit, hide_disabled_routes: true` (off by default): the stylesheets and
   # the redirect above answer `404` too while the module is off, like the sitemap files do.
-  # `Sitemap.enabled?/0` reads the settings cache, which a toggle refreshes.
-  defp hidden?, do: PhoenixKit.Config.hide_disabled_routes?() and not Sitemap.enabled?()
+  # `LocalStore.enabled?/0` reads this server's snapshot, which a toggle refreshes.
+  defp hidden?, do: PhoenixKit.Config.hide_disabled_routes?() and not LocalStore.enabled?()
 
   @doc """
   Serves XSL stylesheet files for urlset display.
@@ -237,197 +200,111 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Controller do
   Kept for backward compatibility. New architecture uses /sitemaps/:filename.
   """
   def index_part(conn, %{"index" => index_str}) do
-    if Sitemap.enabled?() do
-      serve_legacy_index_part(conn, index_str)
-    else
-      send_plain_error(conn, 404, "Sitemap not available")
+    filename = String.trim_trailing(index_str, ".xml")
+
+    cond do
+      not LocalStore.enabled?() ->
+        send_plain_error(conn, 404, "Sitemap not available")
+
+      Regex.match?(@filename_pattern, filename) ->
+        serve_local(conn, request_host(conn), Generator.module_file_name(filename))
+
+      true ->
+        send_plain_error(conn, 400, "Invalid sitemap index")
     end
   end
 
-  # ── Private: Index serving ─────────────────────────────────────────
+  # ── Private: serving the local copy ────────────────────────────────
 
-  defp serve_index_xml(conn, xsl_style) do
-    if FileStorage.index_exists?() do
-      serve_file_with_etag(conn, FileStorage.file_path(), FileStorage.get_file_stat())
-    else
-      generate_and_serve_index(conn, xsl_style)
+  defp serve_local(conn, host, name) do
+    case LocalStore.lookup(host, name) do
+      {:ok, file} ->
+        serve_file(conn, file)
+
+      :not_found ->
+        send_plain_error(conn, 404, "Sitemap not found")
+
+      :unavailable ->
+        LocalStore.notify_missing()
+
+        send_unavailable(conn)
     end
   end
 
-  defp generate_and_serve_index(conn, xsl_style) do
-    base_url = Sitemap.get_base_url()
-
-    if base_url == "" do
-      Logger.warning("SitemapController: Base URL not configured")
-
-      conn
-      |> put_resp_content_type("text/plain")
-      |> send_resp(503, "Sitemap not configured. Please set base URL in settings.")
-    else
-      opts = [base_url: base_url, xsl_style: xsl_style, xsl_enabled: true]
-
-      case single_flight(fn -> Generator.generate_all(opts) end) do
-        {:ok, %{index_xml: xml, total_urls: url_count, modules: modules}} ->
-          Sitemap.update_generation_stats(%{url_count: url_count})
-          Sitemap.update_module_stats(modules)
-          etag = generate_content_etag(xml)
-
-          conn
-          |> put_resp_content_type("application/xml")
-          |> put_resp_header("cache-control", "public, max-age=#{@cache_max_age}")
-          |> put_resp_header("etag", etag)
-          |> put_resp_header("x-sitemap-url-count", to_string(url_count))
-          |> send_resp(200, xml)
-
-        {:error, :busy} ->
-          conn
-          |> put_resp_content_type("text/plain")
-          |> put_resp_header("retry-after", "5")
-          |> send_resp(503, "Sitemap is being generated, retry shortly")
-
-        {:error, reason} ->
-          Logger.error("SitemapController: Generation failed: #{inspect(reason)}")
-
-          conn
-          |> put_resp_content_type("text/plain")
-          |> send_resp(500, "Failed to generate sitemap")
-      end
+  # Keeps whatever Vary the host's pipeline already set.
+  defp add_vary(conn, value) do
+    case get_resp_header(conn, "vary") do
+      [] -> put_resp_header(conn, "vary", value)
+      [existing | _] -> put_resp_header(conn, "vary", existing <> ", " <> value)
     end
   end
 
-  # ── Private: Module file serving ───────────────────────────────────
-
-  defp serve_module_file(conn, filename) do
-    if FileStorage.module_exists?(filename) do
-      path = FileStorage.module_file_path(filename)
-      stat = FileStorage.get_module_stat(filename)
-      serve_file_with_etag(conn, path, stat)
-    else
-      # Try generating on demand
-      generate_module_on_demand(conn, filename)
-    end
-  end
-
-  defp generate_module_on_demand(conn, filename) do
-    base_url = Sitemap.get_base_url()
-
-    if base_url == "" do
-      send_plain_error(conn, 503, "Sitemap not configured")
-    else
-      opts = [base_url: base_url, xsl_style: "table", xsl_enabled: true]
-
-      case generate_on_demand(opts) do
-        {:ok, %{total_urls: url_count, modules: modules}} ->
-          Sitemap.update_generation_stats(%{url_count: url_count})
-          Sitemap.update_module_stats(modules)
-
-          if FileStorage.module_exists?(filename) do
-            path = FileStorage.module_file_path(filename)
-            stat = FileStorage.get_module_stat(filename)
-            serve_file_with_etag(conn, path, stat)
-          else
-            send_plain_error(conn, 404, "Module sitemap not found")
-          end
-
-        {:error, :recently_generated} ->
-          send_plain_error(conn, 404, "Module sitemap not found")
-
-        {:error, :busy} ->
-          send_plain_error(conn, 503, "Sitemap is being generated, retry shortly")
-
-        {:error, _} ->
-          send_plain_error(conn, 500, "Failed to generate sitemap")
-      end
-    end
-  end
-
-  # ── Private: On-demand generation guard ────────────────────────────
-
-  # A miss on an unauthenticated route used to trigger a FULL regeneration —
-  # every source, every language — and then 404. Any anonymous client could
-  # therefore fan out N concurrent full generations with N bogus filenames.
-  # Two guards: a cooldown (a miss right after a full run means the file
-  # simply doesn't exist) and a single-flight lock so concurrent misses
-  # coalesce onto one run.
-  defp generate_on_demand(opts) do
-    if recently_generated?() do
-      {:error, :recently_generated}
-    else
-      single_flight(fn -> Generator.generate_all(opts) end)
-    end
-  end
-
-  defp recently_generated? do
-    with ts when is_binary(ts) <- Sitemap.get_last_generated(),
-         {:ok, generated_at, _} <- DateTime.from_iso8601(ts) do
-      DateTime.diff(DateTime.utc_now(), generated_at, :second) < @on_demand_cooldown_seconds
-    else
-      _ -> false
-    end
-  end
-
-  # `:global.trans/4` with zero retries returns `:aborted` instantly when
-  # another request already holds the lock.
-  defp single_flight(fun) do
-    case :global.trans({__MODULE__, :generate}, fun, [node()], 0) do
-      :aborted -> {:error, :busy}
-      result -> result
-    end
-  end
-
-  # ── Private: Shared file serving with ETag ─────────────────────────
-
-  defp serve_file_with_etag(conn, path, stat_result) do
-    etag = generate_etag_from_stat(stat_result)
+  # 304 before the file is touched; the gzipped copy when the client takes it.
+  defp serve_file(conn, file) do
+    gzip? = accepts_gzip?(conn)
+    etag = if gzip?, do: file.gz_etag, else: file.etag
+    conn = add_vary(conn, "accept-encoding")
 
     if client_has_fresh_cache?(conn, etag) do
       send_not_modified(conn, etag)
     else
-      case File.read(path) do
-        {:ok, content} ->
-          conn
-          |> put_resp_content_type("application/xml")
-          |> put_resp_header("cache-control", "public, max-age=#{@cache_max_age}")
-          |> put_resp_header("etag", etag)
-          |> send_resp(200, content)
+      conn =
+        conn
+        |> put_resp_content_type(file.content_type)
+        |> put_resp_header("cache-control", "public, max-age=#{@cache_max_age}")
+        |> put_resp_header("etag", etag)
 
-        {:error, _} ->
-          send_plain_error(conn, 404, "File not found")
+      if gzip? do
+        conn
+        |> put_resp_header("content-encoding", "gzip")
+        |> send_local_file(file.gz_path)
+      else
+        send_local_file(conn, file.path)
       end
     end
   end
 
-  # ── Private: HTML serving ──────────────────────────────────────────
+  # The file can only be gone if something removed it under us (a tmp
+  # cleaner): the server copies it again, and the client retries.
+  defp send_local_file(conn, path) do
+    send_file(conn, 200, path)
+  rescue
+    error in [File.Error, ErlangError, ArgumentError] ->
+      Logger.warning("SitemapController: local sitemap file unreadable: #{inspect(error)}")
+      LocalStore.notify_missing()
 
-  defp serve_html(conn, _config, xsl_style) do
-    base_url = Sitemap.get_base_url()
-
-    if base_url == "" do
       conn
-      |> put_resp_content_type("text/plain")
-      |> send_resp(503, "Sitemap not configured. Please set base URL in settings.")
-    else
-      html_style = xsl_to_html_style(xsl_style)
-      opts = [base_url: base_url, cache: false, style: html_style]
+      |> delete_resp_header("content-encoding")
+      |> delete_resp_header("etag")
+      |> send_unavailable()
+  end
 
-      case Generator.generate_html(opts) do
-        {:ok, html_content} ->
-          etag = generate_content_etag(html_content)
+  # Never cacheable: a shared cache must not keep a 503 for the file's hour.
+  defp send_unavailable(conn) do
+    conn
+    |> put_resp_header("cache-control", "no-store")
+    |> put_resp_header("retry-after", Integer.to_string(@retry_after_seconds))
+    |> send_plain_error(503, "Sitemap is being generated, retry shortly")
+  end
 
-          conn
-          |> put_resp_content_type("text/html")
-          |> put_resp_header("cache-control", "public, max-age=#{@cache_max_age}")
-          |> put_resp_header("etag", etag)
-          |> send_resp(200, html_content)
-
-        {:error, reason} ->
-          Logger.error("SitemapController: HTML generation failed: #{inspect(reason)}")
-
-          conn
-          |> put_resp_content_type("text/plain")
-          |> send_resp(500, "Failed to generate HTML sitemap")
-      end
+  # `q=0`, `q=0.0`, `q=0.000`: the client refuses this coding.
+  defp zero_quality?(param) do
+    case param |> String.trim() |> String.split("=", parts: 2) do
+      ["q", value] -> Regex.match?(~r/\A0(\.0{0,3})?\z/, String.trim(value))
+      _ -> false
     end
+  end
+
+  defp accepts_gzip?(conn) do
+    conn
+    |> get_req_header("accept-encoding")
+    |> Enum.flat_map(&String.split(&1, ","))
+    |> Enum.any?(fn coding ->
+      case coding |> String.trim() |> String.downcase() |> String.split(";") do
+        ["gzip" | params] -> not Enum.any?(params, &zero_quality?/1)
+        _ -> false
+      end
+    end)
   end
 
   # ── Private: XSL serving ───────────────────────────────────────────
@@ -501,46 +378,22 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Controller do
     end
   end
 
-  # ── Private: Legacy index part ─────────────────────────────────────
-
-  defp serve_legacy_index_part(conn, index_str) do
-    # Try to serve as a module filename first (new architecture)
-    filename = String.trim_trailing(index_str, ".xml")
-
-    if Regex.match?(@filename_pattern, filename) and FileStorage.module_exists?(filename) do
-      serve_module_file(conn, filename)
-    else
-      # Fall back to legacy numbered parts
-      case Integer.parse(index_str) do
-        {index, ""} when index > 0 ->
-          case Generator.get_sitemap_part(index) do
-            {:ok, xml_content} ->
-              conn
-              |> put_resp_content_type("application/xml")
-              |> put_resp_header("cache-control", "public, max-age=#{@cache_max_age}")
-              |> send_resp(200, xml_content)
-
-            {:error, :not_found} ->
-              send_plain_error(conn, 404, "Sitemap part not found")
-          end
-
-        _ ->
-          send_plain_error(conn, 400, "Invalid sitemap index")
-      end
-    end
-  end
-
   # ── Private: Helpers ───────────────────────────────────────────────
 
-  defp xsl_to_html_style("table"), do: "grouped"
   defp xsl_to_html_style("minimal"), do: "flat"
-  defp xsl_to_html_style(_), do: "hierarchical"
+  defp xsl_to_html_style(_), do: "grouped"
 
+  # `If-None-Match` is `*` or a list of quoted tags (which may hold commas),
+  # and a proxy may have weakened ours.
   defp client_has_fresh_cache?(conn, etag) do
-    case get_req_header(conn, "if-none-match") do
-      [client_etag] -> client_etag == etag
-      _ -> false
-    end
+    conn
+    |> get_req_header("if-none-match")
+    |> Enum.any?(fn header ->
+      String.trim(header) == "*" or
+        ~r/(?:W\/)?("[^"]*")/
+        |> Regex.scan(header, capture: :all_but_first)
+        |> Enum.any?(&(&1 == [etag]))
+    end)
   end
 
   defp send_not_modified(conn, etag) do
@@ -550,24 +403,23 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Controller do
     |> send_resp(304, "")
   end
 
-  defp generate_etag_from_stat({:ok, mtime, size}) do
-    hash =
-      :crypto.hash(:md5, "#{inspect(mtime)}-#{size}")
-      |> Base.encode16(case: :lower)
-      |> binary_part(0, 16)
+  @doc """
+  Serves the IndexNow key file, `/indexnow-<key>.txt`: the key as plain text, only for
+  the current key and only while the Sitemap module and IndexNow are on
+  (`PhoenixKit.Modules.Sitemap.IndexNow`, through the settings cache). Anything else
+  under `/indexnow-` is a `404`.
+  """
+  def indexnow_key(conn, %{"key" => name}) do
+    case IndexNow.key_file(name) do
+      {:ok, key} ->
+        conn
+        |> put_resp_content_type("text/plain")
+        |> put_resp_header("cache-control", "no-cache")
+        |> send_resp(200, key)
 
-    "\"#{hash}\""
-  end
-
-  defp generate_etag_from_stat(_), do: "\"default\""
-
-  defp generate_content_etag(content) do
-    hash =
-      :crypto.hash(:md5, content)
-      |> Base.encode16(case: :lower)
-      |> binary_part(0, 16)
-
-    "\"#{hash}\""
+      :error ->
+        send_plain_error(conn, 404, "Not found")
+    end
   end
 
   defp send_plain_error(conn, status, message) do
@@ -576,16 +428,17 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Controller do
     |> send_resp(status, message)
   end
 
-  defp get_xsl_style(config) do
-    html_style = Map.get(config, :html_style, "table")
-    xsl_style = Map.get(config, :xsl_style)
-
-    cond do
-      xsl_style && xsl_style in @valid_xsl_styles -> xsl_style
-      html_style == "grouped" -> "table"
-      html_style == "flat" -> "minimal"
-      html_style in @valid_xsl_styles -> html_style
-      true -> "table"
+  # The XSL style asked for, else the one the HTML style setting implies (one
+  # cached settings read).
+  defp xsl_style(params) do
+    case Map.get(params, "style") do
+      style when style in @valid_xsl_styles -> style
+      _ -> xsl_style_for(Sitemap.get_html_style())
     end
   end
+
+  defp xsl_style_for("grouped"), do: "table"
+  defp xsl_style_for("flat"), do: "minimal"
+  defp xsl_style_for(style) when style in @valid_xsl_styles, do: style
+  defp xsl_style_for(_), do: "table"
 end

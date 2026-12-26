@@ -39,10 +39,14 @@ defmodule PhoenixKit.Test.SecretKeyPerimeter do
   # oauth_*_client_id/oauth_*_app_id, core's own public OAuth identifiers.
   # `_site_key`: Cloudflare Turnstile's public half, printed into every page
   # that shows the widget (its secret half is `turnstile_secret_key`).
+  # `_indexnow_key`: the IndexNow protocol publishes it at a public URL
+  # (`/indexnow-<key>.txt`) so search engines can verify the site; it has no
+  # secret half.
   @secret_suffix_exclusions ~w(
     _client_id
     _app_id
     _site_key
+    _indexnow_key
   )
 
   @secret_substrings ~w(secret password private_key api_key token credential passphrase)

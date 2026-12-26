@@ -119,7 +119,8 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
       RateLimiterConfig,
       RepoDetection,
       RouterIntegration,
-      TestFixturesIntegration
+      TestFixturesIntegration,
+      TouchedFiles
     }
 
     # NOTE: Do NOT alias PhoenixKit.Utils.Routes here — it depends on
@@ -331,71 +332,75 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
         # This prevents configuration timing issues where config is added via Igniter
         # but the app has already started with cached (missing) configuration
 
-        # Check if this is a retry pass (automatic restart after adding config)
-        is_retry = Process.get(:phoenix_kit_retry_pass, false)
-        config_status = check_required_configuration()
+        # Ends with the list of files the run touched (once, for the
+        # outermost call: the retry pass below re-enters run/1).
+        TouchedFiles.around(fn ->
+          # Check if this is a retry pass (automatic restart after adding config)
+          is_retry = Process.get(:phoenix_kit_retry_pass, false)
+          config_status = check_required_configuration()
 
-        case {config_status, is_retry} do
-          {:missing, false} ->
-            # First pass: Add configuration via Igniter without starting app
-            # Store status in Process dictionary for tracking
-            Process.put(:phoenix_kit_config_status, :missing)
+          case {config_status, is_retry} do
+            {:missing, false} ->
+              # First pass: Add configuration via Igniter without starting app
+              # Store status in Process dictionary for tracking
+              Process.put(:phoenix_kit_config_status, :missing)
 
-            show_missing_config_message(argv)
-            super(argv)
+              show_missing_config_message(argv)
+              super(argv)
 
-            # AUTOMATIC RESTART instead of asking user to run again manually
-            Mix.shell().info("""
+              # AUTOMATIC RESTART instead of asking user to run again manually
+              Mix.shell().info("""
 
-            ✅ Configuration added successfully!
-            🔄 Automatically restarting to complete the installation...
-            """)
+              ✅ Configuration added successfully!
+              🔄 Automatically restarting to complete the installation...
+              """)
 
-            # Clean Process dictionary to ensure fresh state for retry
-            Process.delete(:phoenix_kit_config_status)
+              # Clean Process dictionary to ensure fresh state for retry
+              Process.delete(:phoenix_kit_config_status)
 
-            # Mark this as a retry pass to prevent infinite loops
-            Process.put(:phoenix_kit_retry_pass, true)
+              # Mark this as a retry pass to prevent infinite loops
+              Process.put(:phoenix_kit_retry_pass, true)
 
-            # Recursive call with same arguments - automatic restart
-            run(argv)
+              # Recursive call with same arguments - automatic restart
+              run(argv)
 
-          {:ok, _} ->
-            # Second pass: Configuration exists, safe to start app and complete installation
-            Process.put(:phoenix_kit_config_status, :ok)
+            {:ok, _} ->
+              # Second pass: Configuration exists, safe to start app and complete installation
+              Process.put(:phoenix_kit_config_status, :ok)
 
-            # Run standard igniter process. The migration prompt and asset
-            # rebuild ride along as a queued task (see queue_post_install/2),
-            # so they happen here too - and on the igniter.install path, which
-            # never reaches this function.
-            result = super(argv)
+              # Run standard igniter process. The migration prompt and asset
+              # rebuild ride along as a queued task (see queue_post_install/2),
+              # so they happen here too - and on the igniter.install path, which
+              # never reaches this function.
+              result = super(argv)
 
-            # Clean up retry flag on successful completion
-            Process.delete(:phoenix_kit_retry_pass)
-            Process.delete(@migrate_answer_key)
-            InstallDefaults.forget_answers()
-            result
+              # Clean up retry flag on successful completion
+              Process.delete(:phoenix_kit_retry_pass)
+              Process.delete(@migrate_answer_key)
+              InstallDefaults.forget_answers()
+              result
 
-          {:missing, true} ->
-            # Safety check: Configuration still missing after automatic retry
-            # This prevents infinite loops if configuration addition fails
-            Mix.shell().error("""
+            {:missing, true} ->
+              # Safety check: Configuration still missing after automatic retry
+              # This prevents infinite loops if configuration addition fails
+              Mix.shell().error("""
 
-            ❌ Configuration was not added successfully after automatic retry.
+              ❌ Configuration was not added successfully after automatic retry.
 
-            Please check config/config.exs manually and ensure it contains:
-            - config :ueberauth, Ueberauth (with providers: [])
-            - config :hammer (with backend and expiry_ms)
-            - config :your_app, Oban (with queues configuration)
+              Please check config/config.exs manually and ensure it contains:
+              - config :ueberauth, Ueberauth (with providers: [])
+              - config :hammer (with backend and expiry_ms)
+              - config :your_app, Oban (with queues configuration)
 
-            Then run: mix phoenix_kit.install #{Enum.join(argv, " ")}
-            """)
+              Then run: mix phoenix_kit.install #{Enum.join(argv, " ")}
+              """)
 
-            Process.delete(:phoenix_kit_retry_pass)
-            Process.delete(@migrate_answer_key)
-            InstallDefaults.forget_answers()
-            :error
-        end
+              Process.delete(:phoenix_kit_retry_pass)
+              Process.delete(@migrate_answer_key)
+              InstallDefaults.forget_answers()
+              :error
+          end
+        end)
       end
     end
 
@@ -671,6 +676,9 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
         """
         ✅ PhoenixKit ready! Next:
           • mix ecto.migrate (only if you skipped the migration prompt above)
+          • mix phoenix_kit.update --yes, after adding a feature module (phoenix_kit_*):
+            each module creates its own tables through its own migrations, which
+            the installer does not run
           • mix phx.server
           • mix phoenix_kit.create_owner you@example.com (the first Owner; in dev on
             localhost, registering at <url_prefix>/users/register also makes it)

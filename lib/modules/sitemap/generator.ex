@@ -2,30 +2,36 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
   @moduledoc """
   Main sitemap generator for PhoenixKit.
 
-  Generates a `<sitemapindex>` at `/sitemap.xml` referencing per-module
-  sitemap files at `/sitemaps/sitemap-{source}.xml`.
+  Builds a `<sitemapindex>` at `/sitemap.xml` referencing per-module sitemap
+  files at `/sitemaps/sitemap-{source}.xml`, the HTML view, and (in domain mode)
+  one set per mapped host, as one **generation** in the database
+  (`PhoenixKit.Modules.Sitemap.Store`). The generation is published only when it
+  is complete and no source failed; until then the previous one keeps being
+  served. Servers serve the published generation from their own disk
+  (`PhoenixKit.Modules.Sitemap.LocalStore`); a request never builds anything.
 
   ## Architecture
 
-  - `/sitemap.xml` - Always a `<sitemapindex>` referencing per-module files
+  - `/sitemap.xml` - A `<sitemapindex>` referencing per-module files (one
+    `<urlset>` in flat mode)
   - `/sitemaps/sitemap-static.xml` - Static pages
   - `/sitemaps/sitemap-routes.xml` - Router discovery
   - `/sitemaps/sitemap-publishing.xml` - Publishing posts (or per-blog files)
-  - `/sitemaps/sitemap-shop.xml` - Shop products (auto-split at 50k)
+  - `/sitemaps/sitemap-shop.xml` - Shop products (auto-split at 50k URLs or 50 MB)
   - `/sitemaps/sitemap-entities.xml` - Entities (or per-type files)
+  - `/sitemap.xml?format=html` - The HTML view, built by the same run
 
   HTML sitemaps are rendered by `PhoenixKit.Modules.Sitemap.HtmlGenerator`.
 
   ## Usage
 
-      # Generate all sitemaps (index + per-module files)
+      # Build and publish every sitemap file. This walks every source and
+      # language: run it from a job or a mix task, never from a request. The
+      # queued way is `SchedulerWorker.regenerate_now/0`.
       {:ok, result} = Generator.generate_all(base_url: "https://example.com")
 
-      # Generate HTML sitemap (collects from all sources)
+      # Render the HTML sitemap (collects from all sources)
       {:ok, html} = Generator.generate_html(base_url: "https://example.com")
-
-      # Backward compatible: generate_xml returns the sitemapindex
-      {:ok, xml} = Generator.generate_xml(base_url: "https://example.com")
   """
 
   require Logger
@@ -33,18 +39,24 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
   alias PhoenixKit.Modules.Crawlers
   alias PhoenixKit.Modules.Languages
   alias PhoenixKit.Modules.Sitemap
+  alias PhoenixKit.Modules.Sitemap.Build
   alias PhoenixKit.Modules.Sitemap.Cache
   alias PhoenixKit.Modules.Sitemap.DomainMode
-  alias PhoenixKit.Modules.Sitemap.FileStorage
   alias PhoenixKit.Modules.Sitemap.HtmlGenerator
+  alias PhoenixKit.Modules.Sitemap.IndexNow
+  alias PhoenixKit.Modules.Sitemap.LocalStore
   alias PhoenixKit.Modules.Sitemap.SchedulerWorker
   alias PhoenixKit.Modules.Sitemap.SitemapFile
   alias PhoenixKit.Modules.Sitemap.Sources.Source
+  alias PhoenixKit.Modules.Sitemap.Store
   alias PhoenixKit.Modules.Sitemap.UrlEntry
   alias PhoenixKit.Utils.Date, as: UtilsDate
   alias PhoenixKit.Utils.Routes
 
   @max_urls_per_file 50_000
+  # sitemaps.org: at most 50 MB uncompressed per file. The margin covers the
+  # declaration, the stylesheet line and the urlset tags around the entries.
+  @max_bytes_per_file 50 * 1024 * 1024 - 4096
   @xml_declaration ~s(<?xml version="1.0" encoding="UTF-8"?>)
   @urlset_open ~s(<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">)
   @urlset_close "</urlset>"
@@ -53,23 +65,31 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
 
   @valid_xsl_styles ["table", "minimal"]
 
+  # The HTML views the controller can ask for: `?format=html` maps the XSL
+  # style "table" to "grouped" and "minimal" to "flat".
+  @html_styles ["grouped", "flat"]
+
+  @index_name "sitemap.xml"
+
   # ── Main entry point ───────────────────────────────────────────────
 
   @doc """
-  Generates all sitemaps: per-module files and the sitemapindex.
+  Builds every sitemap file into a new generation and publishes it.
 
   ## Options
 
   - `:base_url` - Base URL for building full URLs (required)
   - `:xsl_style` - XSL stylesheet style: "table" or "minimal" (default: "table")
   - `:xsl_enabled` - Enable XSL stylesheet reference (default: true)
+  - `:allow_empty` - Publish a build with no URL even when the published one has
+    some (default: false)
 
   ## Returns
 
       {:ok, %{
         index_xml: "<?xml ...sitemapindex...",
         modules: [
-          %{filename: "sitemap-static", url_count: 3, lastmod: ~U[...]}
+          %SitemapFile{filename: "sitemap-static", url_count: 3, lastmod: ~U[...]}
         ],
         total_urls: 150
       }}
@@ -82,6 +102,19 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
       {:ok, %{index_xml: "<?xml ...<urlset...", modules: [], total_urls: 0, reason: :no_index}}
 
   A normal run has no `:reason` key.
+
+  The build is **not published**, and the previous generation keeps being
+  served, when:
+
+  - a source raised, a stream failed part-way, or a language's collection
+    exited: `{:error, {:sources_failed, [source]}}`;
+  - it found no URL at all while the published generation has some (and
+    noindex is not the reason): `{:error, :empty_after_non_empty}`. Pass
+    `allow_empty: true` when that is intended (the admin page's "Regenerate"
+    does).
+
+  When a newer build was published while this one ran, this one is dropped
+  and the result carries `published: false`.
   """
   @spec generate_all(keyword()) :: {:ok, map()} | {:error, any()}
   def generate_all(opts \\ []) do
@@ -90,11 +123,136 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
     if is_nil(base_url) do
       {:error, :base_url_required}
     else
-      do_generate_all(base_url, opts)
+      case Build.start() do
+        {:ok, build} -> run_build(build, base_url, opts)
+        {:error, _} = error -> error
+      end
     end
   end
 
-  defp do_generate_all(base_url, opts) do
+  defp run_build(build, base_url, opts) do
+    opts = Keyword.merge(opts, build: build, on_failure: Build.failure_callback(build))
+
+    try do
+      {:ok, result} = do_generate_all(build, base_url, opts)
+      finish(build, result, opts)
+    rescue
+      error ->
+        Logger.error("Sitemap: build failed: #{Exception.message(error)}")
+        Store.fail_generation(build.generation, {:raised, Exception.message(error)})
+        {:error, {:raised, error}}
+    catch
+      :exit, reason ->
+        Logger.error("Sitemap: build failed: #{inspect(reason)}")
+        Store.fail_generation(build.generation, {:exit, reason})
+        {:error, {:exit, reason}}
+    after
+      Build.stop(build)
+      # After a failed build as well: a site whose builds keep failing would
+      # otherwise never drop its old failed generations or the blobs their
+      # files left behind.
+      Store.collect_garbage()
+    end
+  end
+
+  # The checks a build passes before it replaces the published one.
+  defp finish(build, result, opts) do
+    files = Build.files(build)
+
+    case verdict(build, result, files) do
+      :ok ->
+        publish(build, result, files, opts)
+
+      {:error, reason} ->
+        Logger.warning(
+          "Sitemap: the new build is not published (#{inspect(reason)}); " <>
+            "the previous one keeps being served"
+        )
+
+        Store.fail_generation(build.generation, reason, %{
+          "failures" => Enum.map(Build.failures(build), &describe_failure/1)
+        })
+
+        {:error, reason}
+    end
+  end
+
+  defp verdict(build, result, files) do
+    failures = Build.failures(build)
+
+    cond do
+      failures != [] ->
+        {:error, {:sources_failed, failures |> Enum.map(&elem(&1, 0)) |> Enum.uniq()}}
+
+      missing = missing_index_files(result, files) ->
+        {:error, {:index_names_missing_files, missing}}
+
+      true ->
+        :ok
+    end
+  end
+
+  # Every file the default index names was written. Domain indexes are only
+  # written after all their chunks were (`write_domain_files/5`).
+  defp missing_index_files(%{modules: modules} = result, files) do
+    if result[:mode] == :index do
+      written = MapSet.new(files, &{&1.host, &1.name})
+
+      case Enum.reject(modules, &MapSet.member?(written, {"", module_file_name(&1.filename)})) do
+        [] -> nil
+        missing -> Enum.map(missing, & &1.filename)
+      end
+    end
+  end
+
+  defp publish(build, result, files, opts) do
+    hosts = files |> Enum.map(& &1.host) |> Enum.uniq()
+
+    stats = %{
+      url_count: result.total_urls,
+      file_count: length(files),
+      metadata: %{
+        "mode" => to_string(result[:mode] || :no_index),
+        "reason" => result[:reason] && to_string(result[:reason])
+      }
+    }
+
+    # An empty build replaces a non-empty one only when that is intended: the
+    # site asked not to be indexed, or an admin asked for it (`:allow_empty`).
+    allow_empty = result[:reason] == :no_index or Keyword.get(opts, :allow_empty, false)
+
+    case Store.publish(build.generation, hosts, stats, allow_empty: allow_empty) do
+      {:ok, :published} ->
+        LocalStore.broadcast_published(build.generation)
+        # Before the clean-up (run_build/3's `after`): the submission compares
+        # with the generation this replaced.
+        IndexNow.after_publish(build.generation)
+        {:ok, result |> Map.delete(:mode) |> Map.put(:generation, build.generation)}
+
+      {:ok, :superseded} ->
+        Logger.info("Sitemap: a newer build was published while this one ran; it is dropped")
+        {:ok, result |> Map.delete(:mode) |> Map.put(:published, false)}
+
+      {:error, :empty_after_non_empty} ->
+        Logger.warning(
+          "Sitemap: the new build found no URL while the published one has some; " <>
+            "it is not published (regenerate from the admin page to publish it anyway)"
+        )
+
+        Store.fail_generation(build.generation, :empty_after_non_empty)
+        {:error, :empty_after_non_empty}
+
+      {:error, reason} ->
+        Store.fail_generation(build.generation, {:publish_failed, reason})
+        {:error, {:publish_failed, reason}}
+    end
+  end
+
+  defp describe_failure({source, reason}) do
+    %{"source" => inspect(source), "reason" => inspect(reason, limit: 10, printable_limit: 500)}
+  end
+
+  defp do_generate_all(build, base_url, opts) do
     xsl_style = Keyword.get(opts, :xsl_style, "table")
     xsl_enabled = Keyword.get(opts, :xsl_enabled, true)
 
@@ -107,13 +265,13 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
 
     cond do
       crawlers_no_index?() and not sitemap_exempt_from_no_index?() ->
-        do_generate_no_index(xsl_style, xsl_enabled)
+        do_generate_no_index(build, opts, xsl_style, xsl_enabled)
 
       flat_mode?() ->
-        do_generate_flat(base_url, opts, get_sources(), xsl_style, xsl_enabled)
+        do_generate_flat(build, base_url, opts, get_sources(), xsl_style, xsl_enabled)
 
       true ->
-        do_generate_index(base_url, opts, get_sources(), xsl_style, xsl_enabled)
+        do_generate_index(build, base_url, opts, get_sources(), xsl_style, xsl_enabled)
     end
   end
 
@@ -122,39 +280,36 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
   # `<urlset>` rather than advertising crawlable URLs, for both flat and index
   # modes. Note this makes `/sitemap.xml` serve a `<urlset>` (not a
   # `<sitemapindex>`) while noindex is on — an empty urlset is schema-valid and
-  # harmless. Any leftover per-module files are removed.
+  # harmless. The generation holds nothing else, so no per-module file is served.
   #
   # Keyed on `no_index_enabled?/0` alone (not `module_enabled?/0`) to stay in
   # lockstep with the `<meta name="robots" content="noindex">` directive host
   # layouts emit for the same setting — an empty sitemap always pairs with a
   # noindex meta, UNLESS the operator has explicitly opted the sitemap out via
   # `Crawlers.sitemap_exempt_from_no_index?/0` (see the caller in
-  # `do_generate_all/2`). That second flag only ever narrows this branch —
+  # `do_generate_all/3`). That second flag only ever narrows this branch —
   # it cannot fire on its own, and the meta directive itself is untouched by
   # it — so the lockstep still holds for every install that hasn't set it.
-  defp do_generate_no_index(xsl_style, xsl_enabled) do
+  defp do_generate_no_index(build, opts, xsl_style, xsl_enabled) do
     Logger.info(
       "Sitemap: publishing an empty sitemap (0 URLs) because the Crawlers noindex " <>
         "switch is on; turn it off, or exempt the sitemap from it, to list URLs"
     )
 
     xml = build_urlset_xml([], xsl_style, xsl_enabled)
-    FileStorage.save_index(xml)
-    FileStorage.delete_all_modules()
+    Build.put(build, "", @index_name, xml, 0)
 
-    # Domain mode inherits noindex: an empty urlset per mapped host, so
-    # previously-generated real-URL files stop being served the moment
-    # noindex flips on (mirrors delete_all_modules for the legacy set).
+    # Domain mode inherits noindex: an empty urlset per mapped host.
     for %{host: host} <- DomainMode.domains() do
-      # The empty urlset replaces the previous document. Numbered chunks from
-      # a larger run are the same host's files and would keep serving the old
-      # URLs, so they go with it.
-      if FileStorage.write_domain_sitemap(host, "sitemap", xml) == :ok do
-        drop_other_domain_files(host, ["sitemap"])
-      end
+      Build.put(build, host, @index_name, xml, 0)
     end
 
-    cleanup_stale_domain_dirs()
+    for style <- @html_styles do
+      {:ok, html} =
+        HtmlGenerator.generate(Keyword.put(opts, :style, style), [], nil, cache: false)
+
+      Build.put(build, "", html_file_name(style), html, 0)
+    end
 
     {:ok, %{index_xml: xml, modules: [], total_urls: 0, reason: :no_index}}
   end
@@ -190,7 +345,7 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
   #
   # Deliberately not folded into the shared collection: these entries carry a
   # locale prefix that only means something to `DomainMode.rebuild_for_domains/2`,
-  # which strips it while re-hosting. In the legacy set (served verbatim to
+  # which strips it while re-hosting. In the default set (served verbatim to
   # unmapped hosts) nothing would rewrite them, and `https://<primary>/fr/` is
   # usually not a page at all.
   defp domain_static_entries(opts, base_url) do
@@ -219,26 +374,10 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
 
   # Multi-domain post-processing (DomainMode): one flat urlset per mapped
   # host (its language's entries, re-hosted prefix-free, cross-domain
-  # alternates), with the 50k splitter per host. `entries` may be passed in
-  # (flat mode reuses its collection) or nil (index mode — collected here).
-  # Inactive provider ⇒ no-op; stale host dirs are always cleaned up.
-  defp generate_domain_sitemaps(entries, base_url, opts, xsl_style, xsl_enabled) do
+  # alternates), split at 50k URLs / 50 MB per host. `entries` is the
+  # collection the caller already holds. Inactive provider ⇒ no-op.
+  defp generate_domain_sitemaps(build, entries, base_url, opts, xsl_style, xsl_enabled) do
     if DomainMode.active?() do
-      # Index mode re-collects here (flat mode passes its entries through).
-      # Accepted trade-off: one extra collection pass per scheduled/on-demand
-      # generation, in exchange for zero restructuring of the per-module
-      # legacy path. Content changing between the two passes within one run
-      # can skew module stats vs domain files until the next generation.
-      #
-      # Deliberately NOT `force: true` here: index mode's own per-module
-      # files honor each source's `enabled?/0` (see `generate_module/2`),
-      # and domain files must match that guarantee. Flat mode's pre-existing
-      # force-collect (a documented, separate trade-off) only reaches this
-      # function via the already-collected `entries` argument, so it is
-      # untouched by this line — forcing it here would additionally leak
-      # disabled-module URLs into index mode, which never leaked before.
-      entries = entries || collect_all_entries(opts, get_sources())
-
       per_host =
         DomainMode.rebuild_for_domains(entries ++ domain_static_entries(opts, base_url), base_url)
 
@@ -250,86 +389,40 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
       end
 
       for {host, host_entries} <- per_host do
-        write_domain_files(host, host_entries, xsl_style, xsl_enabled)
+        write_domain_files(build, host, host_entries, xsl_style, xsl_enabled)
       end
 
       Logger.info("Sitemap: Generated domain sitemaps for #{map_size(per_host)} hosts")
     end
 
-    cleanup_stale_domain_dirs()
     :ok
   end
 
-  defp write_domain_files(host, entries, xsl_style, xsl_enabled) do
-    if length(entries) > @max_urls_per_file do
-      write_domain_chunks(host, entries, xsl_style, xsl_enabled)
-    else
-      xml = build_urlset_xml(entries, xsl_style, xsl_enabled)
-      # A failed write leaves the previous document. Deleting its chunks
-      # then would drop URLs the old index still names.
-      if write_domain_one(host, "sitemap", xml) == :ok do
-        drop_other_domain_files(host, ["sitemap"])
-      end
+  defp write_domain_files(build, host, entries, xsl_style, xsl_enabled) do
+    case chunk_entries(entries) do
+      chunks when length(chunks) > 1 ->
+        written =
+          chunks
+          |> Enum.with_index(1)
+          |> Enum.map(fn {chunk, i} ->
+            filename = "sitemap-#{i}"
+            write_rendered(build, host, module_file_name(filename), chunk, xsl_style, xsl_enabled)
+            filename
+          end)
+
+        index_xml = build_domain_index_xml(host, written, xsl_style, xsl_enabled)
+        Build.put(build, host, @index_name, index_xml, 0)
+
+      chunks ->
+        write_rendered(build, host, @index_name, List.flatten(chunks), xsl_style, xsl_enabled)
     end
   end
-
-  defp write_domain_chunks(host, entries, xsl_style, xsl_enabled) do
-    chunks = Enum.chunk_every(entries, @max_urls_per_file)
-
-    written =
-      chunks
-      |> Enum.with_index(1)
-      |> Enum.flat_map(fn {chunk, i} ->
-        filename = "sitemap-#{i}"
-        xml = build_urlset_xml(chunk, xsl_style, xsl_enabled)
-
-        case write_domain_one(host, filename, xml) do
-          :ok -> [filename]
-          _ -> []
-        end
-      end)
-
-    index_xml = build_domain_index_xml(host, written, xsl_style, xsl_enabled)
-
-    if length(written) == length(chunks) and write_domain_one(host, "sitemap", index_xml) == :ok do
-      drop_other_domain_files(host, ["sitemap" | written])
-    end
-  end
-
-  defp write_domain_one(host, filename, xml) do
-    case FileStorage.write_domain_sitemap(host, filename, xml) do
-      :ok ->
-        Cache.put({:domain_xml, host, filename}, xml)
-        :ok
-
-      other ->
-        other
-    end
-  end
-
-  # A host that shrank under 50_000 URLs, or flipped to one index, still has
-  # `sitemap-3.xml` from the previous run. The file route serves whatever is
-  # on disk, so a name this run did not write has to go.
-  defp drop_other_domain_files(host, kept) do
-    kept = MapSet.new(kept)
-
-    for name <- FileStorage.list_domain_filenames(host),
-        domain_chunk?(name),
-        not MapSet.member?(kept, name) do
-      FileStorage.delete_domain_file(host, name)
-    end
-
-    :ok
-  end
-
-  defp domain_chunk?("sitemap"), do: true
-  defp domain_chunk?(name), do: String.match?(name, ~r/^sitemap-\d+$/)
 
   defp build_domain_index_xml(host, filenames, xsl_style, xsl_enabled) do
     lastmod = DateTime.utc_now() |> DateTime.to_iso8601()
 
-    # Same prefix handling as the legacy generate_index/4 — hosts served
-    # under a non-root url_prefix must reference their chunks there too.
+    # Same prefix handling as generate_index/4 — hosts served under a non-root
+    # url_prefix must reference their chunks there too.
     prefix =
       case PhoenixKit.Config.get_url_prefix() do
         "/" -> ""
@@ -352,38 +445,18 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
     |> Enum.join("\n")
   end
 
-  # Hosts with generated dirs that are no longer in the provider list.
-  defp cleanup_stale_domain_dirs do
-    active_hosts = MapSet.new(DomainMode.domains(), & &1.host)
-
-    for host <- FileStorage.list_domain_hosts(),
-        host not in active_hosts do
-      FileStorage.delete_domain_files(host)
-    end
-
-    :ok
-  rescue
-    _ -> :ok
-  end
-
-  defp do_generate_index(base_url, opts, sources, xsl_style, xsl_enabled) do
+  defp do_generate_index(build, base_url, opts, sources, xsl_style, xsl_enabled) do
     Logger.info("Sitemap: Generating sitemapindex from #{length(sources)} sources")
 
-    # Generate per-module files
-    module_infos =
-      sources
-      |> Enum.flat_map(fn source_module ->
-        generate_module(source_module, opts)
-      end)
+    module_infos = Enum.flat_map(sources, &generate_module(&1, opts))
 
-    # Build and save sitemapindex
     index_xml = generate_index(module_infos, base_url, xsl_style, xsl_enabled)
-    FileStorage.save_index(index_xml)
+    Build.put(build, "", @index_name, index_xml, 0)
 
-    # Clean up stale module files from disabled sources
-    cleanup_stale_modules(module_infos)
-
-    generate_domain_sitemaps(nil, base_url, opts, xsl_style, xsl_enabled)
+    # The HTML view and the domain sets are built from one collection.
+    entries = collect_all_entries(opts, sources)
+    generate_domain_sitemaps(build, entries, base_url, opts, xsl_style, xsl_enabled)
+    build_html_views(build, entries, base_url, opts, module_infos)
 
     total_urls = Enum.reduce(module_infos, 0, fn info, acc -> acc + info.url_count end)
 
@@ -395,24 +468,22 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
      %{
        index_xml: index_xml,
        modules: module_infos,
-       total_urls: total_urls
+       total_urls: total_urls,
+       mode: :index
      }}
   end
 
-  defp do_generate_flat(base_url, opts, sources, xsl_style, xsl_enabled) do
+  defp do_generate_flat(build, base_url, opts, sources, xsl_style, xsl_enabled) do
     Logger.info("Sitemap: Generating flat sitemap from #{length(sources)} sources")
 
     flat_opts = Keyword.put(opts, :force, true)
     entries = collect_all_entries(flat_opts, sources)
     xml = build_urlset_xml(entries, xsl_style, xsl_enabled)
-    FileStorage.save_index(xml)
-
-    # Clean up any leftover per-module files
-    FileStorage.delete_all_modules()
-
-    generate_domain_sitemaps(entries, base_url, opts, xsl_style, xsl_enabled)
-
     total_urls = length(entries)
+    Build.put(build, "", @index_name, xml, total_urls)
+
+    generate_domain_sitemaps(build, entries, base_url, opts, xsl_style, xsl_enabled)
+    build_html_views(build, entries, base_url, opts, [])
 
     Logger.info("Sitemap: Generated flat sitemap with #{total_urls} URLs")
 
@@ -422,17 +493,47 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
        modules: [
          %SitemapFile{filename: "flat", url_count: total_urls, lastmod: UtilsDate.utc_now()}
        ],
-       total_urls: total_urls
+       total_urls: total_urls,
+       mode: :flat
      }}
   end
 
+  # The HTML views `/sitemap.xml?format=html` serves, built here so a request
+  # never collects anything.
+  defp build_html_views(build, entries, base_url, opts, module_infos) do
+    html_opts = Keyword.put(opts, :streamed_files, streamed_files(base_url, module_infos))
+
+    # Same as `generate_html/1`: while noindex is on, the HTML view lists
+    # nothing, even when the XML sitemap is exempted from it.
+    entries = if crawlers_no_index?(), do: [], else: entries
+
+    for style <- @html_styles do
+      {:ok, html} =
+        HtmlGenerator.generate(Keyword.put(html_opts, :style, style), entries, nil, cache: false)
+
+      Build.put(build, "", html_file_name(style), html, length(entries))
+    end
+
+    :ok
+  end
+
+  @doc false
+  # The name the HTML view of `style` is stored and served under.
+  def html_file_name(style), do: "sitemap-#{style}.html"
+
+  @doc false
+  # The name a per-module file is stored and served under.
+  def module_file_name(filename), do: "sitemaps/#{filename}.xml"
+
   @doc """
-  Whether the sitemap is generated (and served) as one flat `<urlset>`.
+  Whether the sitemap is generated as one flat `<urlset>`.
 
   `PhoenixKit.Modules.Sitemap.flat_mode?/0` (Router Discovery on), unless an
   enabled source implements `stream/1`: a stream cannot be sorted and merged
   into one file, so its presence switches generation to index mode (see
   "Streaming sources" in `PhoenixKit.Modules.Sitemap.Sources.Source`).
+
+  Calls every source's `enabled?/0`: for the build, not for a request.
   """
   @spec flat_mode?() :: boolean()
   def flat_mode? do
@@ -446,12 +547,15 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
     end)
   end
 
+  # A source whose enabled?/0 raises counts as streaming here, so the build
+  # takes index mode, where reading it again reports the failure; flat mode
+  # would skip it without a word.
   defp safe_enabled?(source) do
     source.enabled?() == true
   rescue
-    _ -> false
+    _ -> true
   catch
-    :exit, _ -> false
+    :exit, _ -> true
   end
 
   # ── Per-module generation ──────────────────────────────────────────
@@ -459,11 +563,33 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
   @doc """
   Generates sitemap file(s) for a single source module.
 
-  Returns a list of `%SitemapFile{}` structs (one per file generated).
-  Empty sources produce no files and return [].
+  Writes into the build in `opts[:build]` (a `PhoenixKit.Modules.Sitemap.Build`);
+  without one the files go to a throw-away in-memory build. Returns a list of
+  `%SitemapFile{}` structs (one per file generated). Empty sources produce no
+  files and return []. A source that fails is reported to the build (so the run
+  is not published) and returns [].
   """
   @spec generate_module(module(), keyword()) :: [SitemapFile.t()]
   def generate_module(source_module, opts \\ []) do
+    case Keyword.get(opts, :build) do
+      %Build{} ->
+        do_generate_module_guarded(source_module, opts)
+
+      nil ->
+        build = Build.memory()
+
+        try do
+          do_generate_module_guarded(
+            source_module,
+            Keyword.merge(opts, build: build, on_failure: Build.failure_callback(build))
+          )
+        after
+          Build.stop(build)
+        end
+    end
+  end
+
+  defp do_generate_module_guarded(source_module, opts) do
     if Source.valid_source?(source_module) and source_module.enabled?() do
       do_generate_module(source_module, opts)
     else
@@ -475,7 +601,23 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
         "Sitemap: Failed to generate module #{inspect(source_module)}: #{inspect(error)}"
       )
 
+      report_failure(opts, source_module, error)
       []
+  catch
+    :exit, reason ->
+      Logger.warning(
+        "Sitemap: Failed to generate module #{inspect(source_module)}: #{inspect(reason)}"
+      )
+
+      report_failure(opts, source_module, {:exit, reason})
+      []
+  end
+
+  defp report_failure(opts, source, reason) do
+    case Keyword.get(opts, :on_failure) do
+      fun when is_function(fun, 2) -> fun.(source, reason)
+      _ -> :ok
+    end
   end
 
   defp do_generate_module(source_module, opts) do
@@ -490,37 +632,29 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
           # Read lazily, chunk by chunk — never the whole source in memory
           source_module
           |> stream_source_entries(opts)
-          |> write_streamed_module_files(source_module, base_filename, xsl_style, xsl_enabled)
+          |> write_streamed_module_files(source_module, base_filename, opts)
         else
           # Single file: collect all entries for this source
           entries = collect_source_entries(source_module, opts)
-          build_and_save_module_files(entries, base_filename, xsl_style, xsl_enabled)
+          write_module_files(entries, base_filename, xsl_style, xsl_enabled, opts)
         end
 
       sub_maps when is_list(sub_maps) ->
         # Per-group files; a group whose entries are not a list is streamed.
-        # Every group's own file is protected from the others' cleanup: a
+        # Every group's own file is protected from the others' chunk names: a
         # group `news`'s numbered shape `news-\d+` is also the bare name of a
         # group `news-2`, which a de-duplicated slug often is.
         groups = Enum.map(sub_maps, fn {group_name, _} -> "#{base_filename}-#{group_name}" end)
+        opts = Keyword.put(opts, :protected, groups)
 
-        sub_maps
-        |> Enum.flat_map(fn
+        Enum.flat_map(sub_maps, fn
           {group_name, entries} when is_list(entries) ->
             filename = "#{base_filename}-#{group_name}"
-            build_and_save_module_files(entries, filename, xsl_style, xsl_enabled, groups)
+            write_module_files(entries, filename, xsl_style, xsl_enabled, opts)
 
           {group_name, entries} ->
             filename = "#{base_filename}-#{group_name}"
-
-            write_streamed_module_files(
-              entries,
-              source_module,
-              filename,
-              xsl_style,
-              xsl_enabled,
-              groups
-            )
+            write_streamed_module_files(entries, source_module, filename, opts)
         end)
     end
   end
@@ -547,70 +681,17 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
     end)
   end
 
-  # Writes a stream as numbered files of at most @max_urls_per_file entries,
-  # one chunk at a time, inside the source's repo transaction (Repo.stream
-  # needs one open while it is read). Holds at most two chunks: the one
-  # waiting to be written and the next, which decides whether the first is
-  # `filename` (only chunk) or `filename-1` (one of several) — the same names
-  # `build_and_save_module_files/4` gives a collected source.
+  # Writes a stream as numbered files of at most @max_urls_per_file entries
+  # (and @max_bytes_per_file bytes), one chunk at a time, inside the source's
+  # repo transaction (Repo.stream needs one open while it is read). Each chunk
+  # goes to the build as soon as it is complete, so memory holds at most two
+  # chunks: the one waiting to be written and the next, which decides whether
+  # the first is `filename` (only chunk) or `filename-1` (one of several).
   #
-  # A failure while reading drops every file of this name for this run, like
-  # a `collect/1` that raises.
-  defp write_streamed_module_files(
-         enumerable,
-         source_module,
-         filename,
-         xsl_style,
-         xsl_enabled,
-         protected \\ []
-       ) do
-    reserved = reserved_filenames(protected)
-
-    write = fn ->
-      {last, count, infos} =
-        enumerable
-        |> Stream.chunk_every(@max_urls_per_file)
-        |> Enum.reduce({nil, 0, []}, fn chunk, {pending, index, infos} ->
-          infos =
-            if pending,
-              do: [
-                write_chunk(
-                  pending,
-                  chunk_filename(filename, index, reserved),
-                  xsl_style,
-                  xsl_enabled
-                )
-                | infos
-              ],
-              else: infos
-
-          {Enum.uniq_by(chunk, & &1.loc), index + 1, infos}
-        end)
-
-      infos =
-        case {last, count} do
-          {nil, _} ->
-            []
-
-          {chunk, 1} ->
-            [write_chunk(chunk, filename, xsl_style, xsl_enabled)]
-
-          {chunk, index} ->
-            Enum.reverse([
-              write_chunk(
-                chunk,
-                chunk_filename(filename, index, reserved),
-                xsl_style,
-                xsl_enabled
-              )
-              | infos
-            ])
-        end
-
-      delete_other_files(filename, infos, protected)
-      infos
-    end
-
+  # A failure while reading is reported to the build, which is then not
+  # published: a partial source never replaces a complete one.
+  defp write_streamed_module_files(enumerable, source_module, filename, opts) do
+    write = fn -> write_module_chunks(enumerable, filename, opts) end
     infos = in_stream_transaction(Source.stream_repo(source_module), write)
 
     Logger.debug(
@@ -620,11 +701,9 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
 
     infos
   rescue
-    error ->
-      drop_streamed_files(source_module, filename, error, protected)
+    error -> streamed_failure(source_module, filename, error, opts)
   catch
-    :exit, reason ->
-      drop_streamed_files(source_module, filename, {:exit, reason}, protected)
+    :exit, reason -> streamed_failure(source_module, filename, {:exit, reason}, opts)
   end
 
   defp in_stream_transaction(nil, fun), do: fun.()
@@ -634,70 +713,102 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
     result
   end
 
-  # Streamed files are written to disk only, not into the ETS cache: nothing
-  # serves module XML from the cache, and caching millions of URLs' worth of
-  # XML would put back in memory what streaming kept out of it.
-  defp write_chunk(chunk, filename, xsl_style, xsl_enabled) do
-    xml = build_urlset_xml(chunk, xsl_style, xsl_enabled)
-
-    case FileStorage.save_module(filename, xml) do
-      :ok -> :ok
-      {:error, reason} -> raise "could not write #{filename}.xml: #{inspect(reason)}"
-    end
-
-    %SitemapFile{
-      filename: filename,
-      url_count: length(chunk),
-      lastmod: latest_lastmod(chunk)
-    }
-  end
-
-  defp drop_streamed_files(source_module, filename, reason, protected) do
+  defp streamed_failure(source_module, filename, reason, opts) do
     Logger.warning(
       "Sitemap: Streaming source #{inspect(source_module)} failed while writing " <>
-        "#{filename}.xml: #{inspect(reason)} — its files are left out of this run"
+        "#{filename}.xml: #{inspect(reason)} — this build will not be published"
     )
 
-    delete_other_files(filename, [], protected)
+    report_failure(opts, source_module, reason)
     []
   end
 
-  # Deletes the files of `filename` (bare or numbered) that this run did not
-  # write: a source that shrank from three files to two, or switched between
-  # one file and several, left the others on disk — and index mode serves
-  # every module file there is.
-  #
-  # A file that is another known source's own bare file is left alone: a host
-  # source may name itself `products-2` (`source_name/0` is any atom and
-  # `sitemap_filename/0` any string), and its `sitemap-products-2.xml` has the
-  # shape of `sitemap-products`'s second chunk. Without the guard, `products`
-  # shrinking to one file deleted the other source's sitemap.
-  #
-  # `protected` holds the bare files of the same source's other groups, which
-  # this name's numbered shape may also match.
-  defp delete_other_files(filename, infos, protected) do
-    written = MapSet.new(infos, & &1.filename)
-    others = MapSet.delete(reserved_filenames(protected), filename)
-    numbered = ~r/^#{Regex.escape(filename)}-\d+(?:x\d+)?$/
-    legacy = ~r/^(#{Regex.escape(filename)}-\d+)-\d+$/
+  # A collected source: the same files a stream of the same entries gets.
+  defp write_module_files([], _filename, _xsl_style, _xsl_enabled, _opts), do: []
 
-    for file <- FileStorage.list_module_files(),
-        not MapSet.member?(written, file),
-        not MapSet.member?(others, file),
-        file == filename or Regex.match?(numbered, file) or legacy_chunk?(file, legacy, others) do
-      FileStorage.delete_module(file)
-    end
-
-    :ok
+  defp write_module_files(entries, filename, xsl_style, xsl_enabled, opts) do
+    opts = Keyword.merge(opts, xsl_style: xsl_style, xsl_enabled: xsl_enabled)
+    write_module_chunks(entries, filename, opts)
   end
 
-  # An old collision suffix also looks like a numbered sibling's own chunk.
-  defp legacy_chunk?(file, pattern, others) do
-    case Regex.run(pattern, file, capture: :all_but_first) do
-      [parent] -> not MapSet.member?(others, parent)
-      _ -> false
+  defp write_module_chunks(enumerable, filename, opts) do
+    build = Keyword.fetch!(opts, :build)
+    xsl_style = Keyword.get(opts, :xsl_style, "table")
+    xsl_enabled = Keyword.get(opts, :xsl_enabled, true)
+    reserved = reserved_filenames(Keyword.get(opts, :protected, []))
+
+    write = fn chunk, name ->
+      write_module_chunk(build, chunk, name, xsl_style, xsl_enabled)
+    end
+
+    {last, count, infos} =
+      enumerable
+      |> chunk_rendered()
+      |> Enum.reduce({nil, 0, []}, fn chunk, {pending, index, infos} ->
+        infos =
+          if pending,
+            do: [write.(pending, chunk_filename(filename, index, reserved)) | infos],
+            else: infos
+
+        {Enum.uniq_by(chunk, &elem(&1, 0).loc), index + 1, infos}
+      end)
+
+    case {last, count} do
+      {nil, _} ->
+        []
+
+      {chunk, 1} ->
+        [write.(chunk, filename)]
+
+      {chunk, index} ->
+        Enum.reverse([write.(chunk, chunk_filename(filename, index, reserved)) | infos])
     end
   end
+
+  defp write_module_chunk(build, chunk, filename, xsl_style, xsl_enabled) do
+    write_rendered(build, "", module_file_name(filename), chunk, xsl_style, xsl_enabled)
+
+    entries = Enum.map(chunk, &elem(&1, 0))
+
+    %SitemapFile{
+      filename: filename,
+      url_count: length(entries),
+      lastmod: latest_lastmod(entries)
+    }
+  end
+
+  # Writes one `<urlset>` of already-rendered `{entry, xml}` pairs.
+  defp write_rendered(build, host, name, chunk, xsl_style, xsl_enabled) do
+    xml = urlset_iodata(Enum.map(chunk, &elem(&1, 1)), xsl_style, xsl_enabled)
+    Build.put(build, host, name, xml, length(chunk))
+  end
+
+  # Entries as `{entry, xml}` chunks of at most @max_urls_per_file entries and
+  # @max_bytes_per_file bytes of XML, rendered as they are read (a stream stays
+  # lazy: one chunk is in memory at a time).
+  @doc false
+  def chunk_rendered(enumerable, max_urls \\ @max_urls_per_file, max_bytes \\ @max_bytes_per_file) do
+    enumerable
+    |> Stream.map(fn entry -> {entry, UrlEntry.to_xml(entry)} end)
+    |> Stream.chunk_while(
+      {[], 0, 0},
+      fn {_entry, xml} = pair, {acc, count, bytes} ->
+        size = byte_size(xml) + 1
+
+        if count > 0 and (count >= max_urls or bytes + size > max_bytes) do
+          {:cont, Enum.reverse(acc), {[pair], 1, size}}
+        else
+          {:cont, {[pair | acc], count + 1, bytes + size}}
+        end
+      end,
+      fn
+        {[], _, _} -> {:cont, {[], 0, 0}}
+        {acc, _, _} -> {:cont, Enum.reverse(acc), {[], 0, 0}}
+      end
+    )
+  end
+
+  defp chunk_entries(entries), do: entries |> chunk_rendered() |> Enum.to_list()
 
   # Bare names this run must not reuse as a chunk: the other groups of this
   # source, and every other source's own file. `blog`'s second chunk is
@@ -749,58 +860,6 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
     end
   end
 
-  # Build urlset XML, auto-split at 50k, save files, return module_info list
-  defp build_and_save_module_files(
-         entries,
-         filename,
-         xsl_style,
-         xsl_enabled,
-         protected \\ []
-       ) do
-    infos = save_module_files(entries, filename, xsl_style, xsl_enabled, protected)
-    delete_other_files(filename, infos, protected)
-    infos
-  end
-
-  defp save_module_files(entries, filename, xsl_style, xsl_enabled, protected) do
-    if entries == [] do
-      []
-    else
-      reserved = reserved_filenames(protected)
-
-      if length(entries) > @max_urls_per_file do
-        # Auto-split into numbered files
-        entries
-        |> Enum.chunk_every(@max_urls_per_file)
-        |> Enum.with_index(1)
-        |> Enum.map(fn {chunk, index} ->
-          numbered_filename = chunk_filename(filename, index, reserved)
-          xml = build_urlset_xml(chunk, xsl_style, xsl_enabled)
-          FileStorage.save_module(numbered_filename, xml)
-          Cache.put_module(numbered_filename, xml)
-
-          %SitemapFile{
-            filename: numbered_filename,
-            url_count: length(chunk),
-            lastmod: latest_lastmod(chunk)
-          }
-        end)
-      else
-        xml = build_urlset_xml(entries, xsl_style, xsl_enabled)
-        FileStorage.save_module(filename, xml)
-        Cache.put_module(filename, xml)
-
-        [
-          %SitemapFile{
-            filename: filename,
-            url_count: length(entries),
-            lastmod: latest_lastmod(entries)
-          }
-        ]
-      end
-    end
-  end
-
   # ── Sitemapindex generation ────────────────────────────────────────
 
   @doc """
@@ -841,9 +900,9 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
   # ── Backward-compatible public API ─────────────────────────────────
 
   @doc """
-  Generates XML sitemap. Returns the sitemapindex XML.
+  Builds and publishes the sitemap (`generate_all/1`) and returns the index XML.
 
-  Delegates to `generate_all/1` and returns the index XML for backward compatibility.
+  Kept for backward compatibility.
   """
   @spec generate_xml(keyword()) ::
           {:ok, String.t()} | {:ok, String.t(), [map()]} | {:error, any()}
@@ -864,11 +923,13 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
   end
 
   @doc """
-  Generates HTML sitemap from all enabled sources.
+  Renders the HTML sitemap from all enabled sources.
 
-  Delegates to `PhoenixKit.Modules.Sitemap.HtmlGenerator`. The page links to a stylesheet
-  the sitemap controller serves (`<prefix>/assets/sitemap/html.css`); it carries no inline
-  style.
+  Collects every source, so it is for jobs and tools: `/sitemap.xml?format=html`
+  serves the view the last build stored. Delegates to
+  `PhoenixKit.Modules.Sitemap.HtmlGenerator`. The page links to a stylesheet the
+  sitemap controller serves (`<prefix>/assets/sitemap/html.css`); it carries no
+  inline style.
 
   ## Options
 
@@ -897,6 +958,7 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
 
       true ->
         cache_key = :"html_#{style}"
+        html_opts = Keyword.put(opts, :streamed_files, streamed_files(base_url, nil))
 
         if cache_enabled do
           case Cache.get(cache_key) do
@@ -906,23 +968,20 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
 
             :error ->
               entries = collect_all_entries(opts)
-              HtmlGenerator.generate(html_opts(opts, base_url), entries, cache_key)
+              HtmlGenerator.generate(html_opts, entries, cache_key)
           end
         else
           entries = collect_all_entries(opts)
-          HtmlGenerator.generate(html_opts(opts, base_url), entries, cache_key, cache: false)
+          HtmlGenerator.generate(html_opts, entries, cache_key, cache: false)
         end
     end
   end
 
   # A streaming source is never listed URL by URL in the HTML sitemap (that
-  # would materialise it); the page links its XML files instead, with the
-  # URL counts recorded by the last generation.
-  defp html_opts(opts, base_url) do
-    Keyword.put(opts, :streamed_files, streamed_files(base_url))
-  end
-
-  defp streamed_files(base_url) do
+  # would materialise it); the page links its XML files instead, with their
+  # URL counts: from this run's files when there are any, otherwise from the
+  # stats of the last published run.
+  defp streamed_files(base_url, module_infos) do
     case Enum.map(streaming_sources(), &Source.get_sitemap_filename/1) do
       [] ->
         []
@@ -932,12 +991,12 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
         prefix = PhoenixKit.Config.get_url_prefix()
         normalized_prefix = if prefix == "/", do: "", else: prefix
 
-        for %{"filename" => filename} = stat <- Sitemap.get_module_stats(),
+        for {filename, url_count} <- file_counts(module_infos),
             is_binary(filename),
             Enum.any?(bases, &(filename == &1 or String.starts_with?(filename, &1 <> "-"))) do
           %{
             filename: filename,
-            url_count: stat["url_count"],
+            url_count: url_count,
             loc: "#{normalized_base}#{normalized_prefix}/sitemaps/#{filename}.xml"
           }
         end
@@ -948,6 +1007,13 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
   catch
     :exit, _ -> []
   end
+
+  defp file_counts(nil) do
+    for %{"filename" => filename} = stat <- Sitemap.get_module_stats(),
+        do: {filename, stat["url_count"]}
+  end
+
+  defp file_counts(module_infos), do: Enum.map(module_infos, &{&1.filename, &1.url_count})
 
   @doc """
   Collects URL entries from all enabled sources.
@@ -976,7 +1042,10 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
   end
 
   @doc """
-  Invalidates all cached sitemaps.
+  Clears the in-memory caches and queues a rebuild.
+
+  Nothing served is deleted: the published sitemap stays until the rebuild
+  replaces it.
   """
   @spec invalidate_cache() :: :ok
   def invalidate_cache do
@@ -985,12 +1054,12 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
   end
 
   @doc """
-  Invalidates cache AND triggers async regeneration.
+  Clears the in-memory caches and queues a rebuild, returning the job.
   """
   @spec invalidate_and_regenerate() :: {:ok, Oban.Job.t()} | {:error, term()}
   def invalidate_and_regenerate do
     Logger.info("Sitemap: Invalidating cache and triggering regeneration")
-    Cache.invalidate()
+    Cache.clear()
     SchedulerWorker.regenerate_now()
   end
 
@@ -1101,7 +1170,9 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
           Map.put(acc, lang_code, entries)
 
         {:exit, reason}, acc ->
+          # A language that is missing would publish a sitemap without it.
           Logger.warning("Sitemap: Language collection failed: #{inspect(reason)}")
+          report_failure(opts, {:language_collection, sources}, {:exit, reason})
           acc
       end)
 
@@ -1196,21 +1267,34 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
   # ── Internal: XML building ─────────────────────────────────────────
 
   defp build_urlset_xml(entries, xsl_style, xsl_enabled) do
-    xml_urls = Enum.map(entries, &UrlEntry.to_xml/1)
-    xsl_line = build_xsl_line(xsl_style, xsl_enabled)
+    entries
+    |> Enum.map(&UrlEntry.to_xml/1)
+    |> urlset_iodata(xsl_style, xsl_enabled)
+    |> IO.iodata_to_binary()
+  end
 
-    [@xml_declaration, xsl_line, @urlset_open, Enum.join(xml_urls, "\n"), @urlset_close]
-    |> Enum.reject(&(&1 == ""))
-    |> Enum.join("\n")
+  defp urlset_iodata(xml_urls, xsl_style, xsl_enabled) do
+    [
+      @xml_declaration,
+      build_xsl_line(xsl_style, xsl_enabled),
+      @urlset_open,
+      xml_urls,
+      @urlset_close
+    ]
+    |> Enum.reject(&(&1 == "" or &1 == []))
+    |> Enum.map(fn
+      list when is_list(list) -> Enum.intersperse(list, "\n")
+      part -> part
+    end)
+    |> Enum.intersperse("\n")
   end
 
   defp build_xsl_line(xsl_style, true) when xsl_style in @valid_xsl_styles do
     prefix = PhoenixKit.Config.get_url_prefix()
     normalized_prefix = if prefix == "/", do: "", else: prefix
-    version = UtilsDate.utc_now() |> DateTime.to_unix()
 
     # The prefix is configured text, so the href is XML-escaped for the attribute it lands in.
-    ~s(<?xml-stylesheet type="text/xsl" href="#{UrlEntry.escape_xml(normalized_prefix)}/assets/sitemap/#{xsl_style}?v=#{version}"?>)
+    ~s(<?xml-stylesheet type="text/xsl" href="#{UrlEntry.escape_xml(normalized_prefix)}/assets/sitemap/#{xsl_style}?v=#{stylesheet_version("sitemap", xsl_style)}"?>)
   end
 
   defp build_xsl_line(_, _), do: ""
@@ -1218,13 +1302,44 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
   defp build_index_xsl_line(xsl_style, true) when xsl_style in @valid_xsl_styles do
     prefix = PhoenixKit.Config.get_url_prefix()
     normalized_prefix = if prefix == "/", do: "", else: prefix
-    version = UtilsDate.utc_now() |> DateTime.to_unix()
 
     # The prefix is configured text, so the href is XML-escaped for the attribute it lands in.
-    ~s(<?xml-stylesheet type="text/xsl" href="#{UrlEntry.escape_xml(normalized_prefix)}/assets/sitemap-index/#{xsl_style}?v=#{version}"?>)
+    ~s(<?xml-stylesheet type="text/xsl" href="#{UrlEntry.escape_xml(normalized_prefix)}/assets/sitemap-index/#{xsl_style}?v=#{stylesheet_version("sitemap-index", xsl_style)}"?>)
   end
 
   defp build_index_xsl_line(_, _), do: ""
+
+  @doc false
+  # The stylesheet's own content hash: the link changes when the stylesheet
+  # does, and not on every build (a timestamp here changed every file's bytes
+  # daily, so crawlers fetched everything again and nothing could be carried
+  # forward).
+  def stylesheet_version(dir, style) do
+    key = {__MODULE__, :stylesheet_version, dir, style}
+
+    case :persistent_term.get(key, nil) do
+      nil ->
+        version =
+          case File.read(
+                 Application.app_dir(:phoenix_kit, "priv/static/assets/#{dir}-#{style}.xsl")
+               ) do
+            # The XSL links its CSS with the kit's version, so that goes in too.
+            {:ok, bytes} ->
+              [bytes, to_string(Application.spec(:phoenix_kit, :vsn))]
+              |> Store.content_hash()
+              |> binary_part(0, 12)
+
+            {:error, _} ->
+              "0"
+          end
+
+        :persistent_term.put(key, version)
+        version
+
+      version ->
+        version
+    end
+  end
 
   # ── Internal: helpers ──────────────────────────────────────────────
 
@@ -1277,17 +1392,4 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
   end
 
   defp normalize_to_datetime(_), do: UtilsDate.utc_now()
-
-  # Remove module files that are no longer generated by any enabled source
-  defp cleanup_stale_modules(current_module_infos) do
-    current_filenames = MapSet.new(Enum.map(current_module_infos, & &1.filename))
-    existing_files = FileStorage.list_module_files()
-
-    Enum.each(existing_files, fn file ->
-      unless MapSet.member?(current_filenames, file) do
-        Logger.debug("Sitemap: Cleaning up stale module file: #{file}.xml")
-        FileStorage.delete_module(file)
-      end
-    end)
-  end
 end

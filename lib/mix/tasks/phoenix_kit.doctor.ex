@@ -105,6 +105,7 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
 
   alias PhoenixKit.Install.ChildOrder
   alias PhoenixKit.Install.PrefixConfig
+  alias PhoenixKit.Install.TaskLogs
   alias PhoenixKit.Install.ViewerLibraries
   alias PhoenixKit.Integrations.Encryption
   alias PhoenixKit.Migrations.ExpectedSchema.Resolver
@@ -127,12 +128,14 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
   @aliases [p: :prefix]
 
   # The longest timeout/1 any worker PhoenixKit ships declares
-  # (Storage.Jobs.Reconcile). A Lifeline rescue_after at or below this is
-  # unsafe by construction — see check_lifeline_plugin/2.
-  @lifeline_min_rescue_after :timer.minutes(30)
+  # (Sitemap.SchedulerWorker, the sitemap build). A Lifeline rescue_after at or
+  # below this is unsafe by construction — see check_lifeline_plugin/2.
+  @lifeline_min_rescue_after :timer.minutes(50)
 
   @impl Mix.Task
-  def run(argv) do
+  def run(argv), do: TaskLogs.quiet(fn -> run_task(argv) end)
+
+  defp run_task(argv) do
     {opts, _argv, _errors} = OptionParser.parse(argv, switches: @switches, aliases: @aliases)
 
     # Start app with minimal footprint (same approach as phoenix_kit.update)
@@ -180,6 +183,9 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
         run_check("Oban Configuration", fn -> check_oban_config(oban_config) end),
         run_check("Declared Oban Queues", fn -> check_declared_queues(oban_config) end),
         run_check("Oban Cron Queues", fn -> check_cron_queues(oban_config) end),
+        run_check("Missing Cron Entries", fn ->
+          check_missing_cron(oban_config, required_cron_workers(), config_text())
+        end),
         run_check("Oban Schema", fn -> check_oban_schema(prefix, oban_config) end),
         run_check("PhoenixKit Supervisor", fn -> check_supervisor_state() end),
         run_check("Child Start Order", fn -> check_child_order() end),
@@ -187,6 +193,7 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
         run_check("daisyUI Version", fn -> check_daisyui() end),
         run_check("Viewer Libraries", fn -> check_viewer_libraries() end),
         run_check("Content-Security-Policy", fn -> check_csp() end),
+        run_check("Email", fn -> check_email() end),
         run_check("User Dashboard (deprecated)", fn -> check_user_dashboard_deprecation() end),
         run_check("Sitemap Discoverability", fn -> check_sitemap_serving(prefix) end),
         run_check("Crawler Visibility", fn -> check_crawler_visibility(prefix) end),
@@ -1997,7 +2004,7 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
          base <>
            " Oban.Plugins.Lifeline is configured with rescue_after: #{div(rescue_after, 60_000)} " <>
            "minutes, at or below the longest job PhoenixKit ships " <>
-           "(Storage.Jobs.Reconcile, #{div(@lifeline_min_rescue_after, 60_000)} minutes). " <>
+           "(the sitemap build, #{div(@lifeline_min_rescue_after, 60_000)} minutes). " <>
            "Lifeline rescues purely by elapsed time and never checks whether the executing node " <>
            "is alive, so a job still running at that mark is rescued and executes a second time " <>
            "concurrently. Raise it above your longest-running job (60 minutes is Oban's default)."}
@@ -2078,6 +2085,86 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
 
   def check_cron_queues(_other), do: {:pass, "Oban configured (non-keyword config)"}
 
+  @doc """
+  Reports workers PhoenixKit or an enabled module expects in the crontab that the live
+  crontab doesn't have. `required` is worker names (strings); a worker named in
+  `config_text` anyway (a commented-out entry is how a host declines one, the rule
+  `mix phoenix_kit.update` follows) counts as declined, not missing.
+  """
+  @spec check_missing_cron(keyword() | nil | term(), [String.t()], String.t()) ::
+          {:pass | :warn, String.t()}
+  def check_missing_cron(config, required, config_text) when is_list(config) do
+    cond do
+      Keyword.get(config, :testing, :disabled) in [:inline, :manual] ->
+        {:pass, "Oban is in testing mode — no crontab runs."}
+
+      Keyword.get(config, :plugins, []) == false ->
+        {:pass, "Oban plugins are disabled on this node (plugins: false)."}
+
+      true ->
+        live =
+          config
+          |> crontab_entries()
+          |> Enum.flat_map(fn
+            {_expr, worker} -> [worker_name(worker)]
+            {_expr, worker, _opts} -> [worker_name(worker)]
+            _ -> []
+          end)
+          |> MapSet.new()
+
+        missing =
+          Enum.reject(required, &(MapSet.member?(live, &1) or String.contains?(config_text, &1)))
+
+        case missing do
+          [] ->
+            {:pass, "Every cron worker PhoenixKit and its modules expect is scheduled."}
+
+          missing ->
+            {:warn,
+             "Not in the crontab (their jobs never run): #{Enum.join(missing, ", ")}. " <>
+               "`mix phoenix_kit.update --yes` adds them; to decline one, keep it in " <>
+               "config.exs as a commented-out crontab line."}
+        end
+    end
+  end
+
+  def check_missing_cron(_config, _required, _text), do: {:pass, "Oban not configured"}
+
+  defp worker_name(worker) when is_atom(worker),
+    do: worker |> Atom.to_string() |> String.replace_prefix("Elixir.", "")
+
+  defp worker_name(worker) when is_binary(worker), do: worker
+  defp worker_name(_), do: ""
+
+  # What the kit and the enabled modules expect; nothing when the installer helpers are not
+  # compiled (Igniter absent).
+  defp required_cron_workers do
+    # Through a variable: the module is compiled only with Igniter present.
+    oban_config = PhoenixKit.Install.ObanConfig
+
+    kit =
+      if Code.ensure_loaded?(oban_config) and
+           function_exported?(oban_config, :required_kit_cron_workers, 0),
+         do: oban_config.required_kit_cron_workers(),
+         else: []
+
+    modules =
+      try do
+        {entries, _conflicts} = PhoenixKit.ObanCrons.declared()
+        Enum.map(entries, fn {_expr, worker} -> worker_name(worker) end)
+      rescue
+        _ -> []
+      end
+
+    Enum.uniq(kit ++ modules)
+  end
+
+  defp config_text do
+    ["config/config.exs", "config/runtime.exs", "config/prod.exs", "config/dev.exs"]
+    |> Enum.filter(&File.exists?/1)
+    |> Enum.map_join("\n", &File.read!/1)
+  end
+
   # `flat_map` rather than "find the Cron plugin", and the top-level key as
   # well as the plugin: Oban still accepts `crontab:` directly on the Oban
   # config and promotes it into a Cron plugin itself
@@ -2091,11 +2178,21 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
       |> Keyword.get(:plugins, [])
       |> normalize_oban_list()
       |> Enum.flat_map(fn
-        {Oban.Plugins.Cron, opts} when is_list(opts) -> Keyword.get(opts, :crontab, [])
-        _ -> []
+        {plugin, opts} when plugin in [Oban.Plugins.Cron, Oban.Cron] and is_list(opts) ->
+          Keyword.get(opts, :crontab, [])
+
+        _ ->
+          []
       end)
 
-    plugin_entries ++ Keyword.get(config, :crontab, [])
+    # Oban 2.24's top-level `cron: [crontab: [...]]` too (the installer writes into it).
+    cron_entries =
+      case Keyword.get(config, :cron) do
+        opts when is_list(opts) -> opts |> Keyword.get(:crontab, []) |> normalize_oban_list()
+        _ -> []
+      end
+
+    plugin_entries ++ cron_entries ++ Keyword.get(config, :crontab, [])
   end
 
   defp check_entry_queues([], _queues),
@@ -2648,6 +2745,114 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
     end
   end
 
+  @doc false
+  # The sender and the Default Integration are settings rows, and `run/1` turns
+  # `update_mode` on, under which `PhoenixKit.Settings` answers every read with
+  # its default: read that way, the check never saw the Sender Identity saved in
+  # the admin panel (it warned about `noreply@localhost` on a site with a real
+  # sender) nor a Default Integration (it passed a site whose SES sends all
+  # failed). `update_mode` is lifted for these few reads only.
+  def check_email do
+    with_live_settings(fn ->
+      email_verdict(
+        Application.get_env(:swoosh, :api_client),
+        PhoenixKit.Mailer.get_from_email(),
+        email_send_path()
+      )
+    end)
+  end
+
+  defp with_live_settings(fun) do
+    before = Application.fetch_env(:phoenix_kit, :update_mode)
+    Application.put_env(:phoenix_kit, :update_mode, false)
+
+    try do
+      fun.()
+    after
+      case before do
+        {:ok, value} -> Application.put_env(:phoenix_kit, :update_mode, value)
+        :error -> Application.delete_env(:phoenix_kit, :update_mode)
+      end
+    end
+  end
+
+  # Where the kit's mail goes, in the shape `email_verdict/3` judges:
+  # `{:integration, provider_key}` or `{:mailer, adapter}`; `:unknown` when it
+  # cannot be read (no database here), which is judged as the strictest case.
+  defp email_send_path do
+    case PhoenixKit.Mailer.resolved_send_path() do
+      {:integration, uuid} ->
+        provider =
+          case PhoenixKit.Integrations.get_integration_by_uuid(uuid) do
+            {:ok, %{provider: provider}} -> provider
+            _ -> nil
+          end
+
+        {:integration, provider}
+
+      {:mailer, _mailer, adapter} ->
+        {:mailer, adapter}
+    end
+  rescue
+    _ -> :unknown
+  catch
+    :exit, _ -> :unknown
+  end
+
+  # Adapters that never go through `Swoosh.ApiClient`, so a switched-off client
+  # does not touch them.
+  @non_http_adapters [
+    Swoosh.Adapters.Local,
+    Swoosh.Adapters.Test,
+    Swoosh.Adapters.Logger,
+    Swoosh.Adapters.SMTP,
+    Swoosh.Adapters.Sendmail
+  ]
+  # Adapters that deliver nowhere real, so a placeholder sender is fine.
+  @local_adapters [Swoosh.Adapters.Local, Swoosh.Adapters.Test, Swoosh.Adapters.Logger]
+
+  @doc false
+  # Pure: `api_client` is `config :swoosh, :api_client` as this environment
+  # sees it, `from_email` the sender the kit sends as, `send_path` where the
+  # mail goes (see `email_send_path/0`). A switched-off client is named only
+  # when the mail goes through an HTTP adapter (an Amazon SES or Brevo
+  # integration, a static HTTP adapter): phx.new's dev.exs line next to the
+  # Local adapter is not a problem until something sends over HTTP.
+  def email_verdict(api_client, from_email, send_path \\ :unknown) do
+    problems =
+      Enum.reject(
+        [
+          (api_client in [nil, false] and needs_api_client?(send_path)) &&
+            "config :swoosh, :api_client is #{inspect(api_client)}: an Amazon SES or Brevo " <>
+              "integration (and any other HTTP-based Swoosh adapter) cannot send here. " <>
+              "phx.new writes `config :swoosh, :api_client, false` into config/dev.exs; " <>
+              "make it `config :swoosh, :api_client, Swoosh.ApiClient.Finch` (leave test.exs alone).",
+          (not local_delivery?(send_path) and is_binary(from_email) and
+             String.ends_with?(String.downcase(from_email), [
+               "@localhost",
+               "@localhost.localdomain"
+             ])) &&
+            "Mail is sent from #{from_email}, the built-in placeholder: a real relay refuses " <>
+              "it (Amazon SES sends only from a verified address). Set Settings -> Emails " <>
+              "Transactional -> Sender Identity, or config :phoenix_kit, from_email:."
+        ],
+        &(&1 in [nil, false])
+      )
+
+    case problems do
+      [] -> {:pass, "Swoosh API client #{inspect(api_client)}, sender #{from_email}"}
+      _ -> {:warn, Enum.join(problems, "\n")}
+    end
+  end
+
+  defp needs_api_client?({:integration, "smtp"}), do: false
+  defp needs_api_client?({:integration, _provider}), do: true
+  defp needs_api_client?({:mailer, adapter}), do: adapter not in @non_http_adapters
+  defp needs_api_client?(_unknown), do: true
+
+  defp local_delivery?({:mailer, adapter}), do: adapter in @local_adapters
+  defp local_delivery?(_send_path), do: false
+
   defp check_csp do
     key = Application.get_env(:phoenix_kit, :csp_nonce_assign_key)
     csp_verdict(key, PhoenixKitWeb.CSP.config_problem(), key && host_router_source())
@@ -3106,8 +3311,18 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
              robots_hint(router_routes(), "priv/static/robots.txt")}
       end
 
+    {generation_note, generation_finding} =
+      sitemap_generation_finding(sitemap_state(prefix), DateTime.utc_now())
+
+    serving =
+      case serving do
+        {:pass, message} -> {:pass, message <> " " <> generation_note}
+        other -> other
+      end
+
     findings =
       duplicate_root_route_findings(router_routes()) ++
+        List.wrap(generation_finding) ++
         List.wrap(
           sitemap_base_url_finding(
             # Not `Settings.get_setting/2`: update_mode (set in run/1)
@@ -3120,6 +3335,133 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
 
     merge_findings(serving, findings)
   end
+
+  @doc false
+  # `:module_off` when the Sitemap module is switched off (its default), else
+  # `published_sitemap/2`. With the module off nothing is built and
+  # /sitemap.xml answers 404, so "nothing published yet, 503 until the first
+  # build" would be false, and a warning on every site that does not use it.
+  def sitemap_state(prefix, repo \\ nil) do
+    repo = repo || get_repo!()
+
+    case sitemap_module_enabled?(prefix, repo) do
+      false -> :module_off
+      _ -> published_sitemap(prefix, repo)
+    end
+  end
+
+  # Plain SQL, like every setting read here (update_mode is on). `nil` when
+  # the row cannot be read: then the generation is judged as before.
+  defp sitemap_module_enabled?(prefix, repo) do
+    p = if prefix == "public", do: "public.", else: "#{prefix}."
+
+    case repo.query!(
+           "SELECT value FROM #{p}phoenix_kit_settings WHERE key = 'sitemap_enabled'",
+           []
+         ) do
+      %{rows: [[value] | _]} -> value == "true"
+      _ -> false
+    end
+  rescue
+    _ -> nil
+  catch
+    :exit, _ -> nil
+  end
+
+  # The published generation of the default host and the newest failed build
+  # after it, read with plain SQL (update_mode is on here).
+  @doc false
+  def published_sitemap(prefix, repo \\ nil) do
+    repo = repo || get_repo!()
+    p = if prefix == "public", do: "public.", else: "#{prefix}."
+
+    published =
+      repo.query!(
+        "SELECT g.uuid::text, g.published_at, g.url_count, g.file_count " <>
+          "FROM #{p}phoenix_kit_sitemap_published p " <>
+          "JOIN #{p}phoenix_kit_sitemap_generations g ON g.uuid = p.generation_uuid " <>
+          "WHERE p.host = ''",
+        []
+      )
+
+    case published.rows do
+      [[uuid, published_at, url_count, file_count] | _] ->
+        failed =
+          repo.query!(
+            "SELECT coalesce(error, 'still building after 70 minutes') " <>
+              "FROM #{p}phoenix_kit_sitemap_generations " <>
+              "WHERE uuid > $1::text::uuid AND (status = 'failed' OR " <>
+              "(status = 'building' AND started_at < (now() AT TIME ZONE 'UTC') - interval '70 minutes')) " <>
+              "ORDER BY uuid DESC LIMIT 1",
+            [uuid]
+          )
+
+        {:published,
+         %{
+           published_at: published_at,
+           url_count: url_count,
+           file_count: file_count,
+           failed: List.first(List.flatten(failed.rows))
+         }}
+
+      [] ->
+        :none
+    end
+  rescue
+    error in Postgrex.Error ->
+      if match?(%{postgres: %{code: :undefined_table}}, error), do: :no_tables, else: :unknown
+  catch
+    :exit, _ -> :unknown
+  end
+
+  @doc false
+  # Pure: what the doctor says about the published sitemap, as
+  # `{note for a passing check, finding or nil}`.
+  def sitemap_generation_finding(:no_tables, _now) do
+    {"",
+     "The sitemap's tables do not exist yet (core migration V243): run " <>
+       "`mix phoenix_kit.update`. Until then every sitemap request answers 503."}
+  end
+
+  def sitemap_generation_finding(:module_off, _now) do
+    {"The Sitemap module is off, so the path answers 404.", nil}
+  end
+
+  def sitemap_generation_finding(:none, _now) do
+    {"",
+     "No sitemap has been published yet. The first build runs from the job queue " <>
+       "(the :sitemap Oban queue); until it finishes, /sitemap.xml answers 503."}
+  end
+
+  def sitemap_generation_finding({:published, info}, now) do
+    note =
+      "Published sitemap: #{info.url_count} URLs in #{info.file_count} files, " <>
+        "built #{age(info.published_at, now)} ago."
+
+    finding =
+      if info.failed do
+        "The last sitemap build after it was not published (#{info.failed}); the " <>
+          "previous one is still served."
+      end
+
+    {note, finding}
+  end
+
+  def sitemap_generation_finding(_unknown, _now), do: {"", nil}
+
+  defp age(%NaiveDateTime{} = at, now), do: age(DateTime.from_naive!(at, "Etc/UTC"), now)
+
+  defp age(%DateTime{} = at, now) do
+    seconds = max(DateTime.diff(now, at, :second), 0)
+
+    cond do
+      seconds < 3600 -> "#{div(seconds, 60)} min"
+      seconds < 172_800 -> "#{div(seconds, 3600)} h"
+      true -> "#{div(seconds, 86_400)} days"
+    end
+  end
+
+  defp age(_at, _now), do: "an unknown time"
 
   defp merge_findings(result, []), do: result
 
@@ -3144,6 +3486,7 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
   # and the OAuth metadata documents under `/.well-known` (the protected
   # resource's path ends in the kit's prefix, so it is matched by its start).
   @kit_root_paths ~w(/llms.txt /sitemap.xml /sitemap.html /sitemaps/:filename /sitemap.xsl
+                     /indexnow-:key
                      /assets/sitemap/:style /assets/sitemap-index/:style /mcp
                      /.well-known/api-catalog /.well-known/oauth-authorization-server)
 
@@ -3278,8 +3621,8 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
 
       endpoint_url != "" ->
         "site_url is not set, so sitemap links use the endpoint URL (#{endpoint_url}). " <>
-          "Set site_url if that is not your public address (behind a proxy, say); a " <>
-          "sitemap generated before this change keeps its old links until it is regenerated." <>
+          "Set site_url if that is not your public address (behind a proxy, say); the " <>
+          "published sitemap keeps its old links until the next build." <>
           loopback_note(endpoint_url)
 
       true ->

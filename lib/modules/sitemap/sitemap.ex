@@ -105,6 +105,7 @@ defmodule PhoenixKit.Modules.Sitemap do
 
   alias PhoenixKit.Dashboard.Tab
   alias PhoenixKit.Modules.Sitemap.Generator
+  alias PhoenixKit.Modules.Sitemap.LocalStore
   alias PhoenixKit.Modules.Sitemap.SchedulerWorker
   alias PhoenixKit.Utils.Date, as: UtilsDate
 
@@ -183,7 +184,9 @@ defmodule PhoenixKit.Modules.Sitemap do
   """
   @spec enable_system() :: {:ok, any()} | {:error, any()}
   def enable_system do
-    settings_call(:update_boolean_setting, [@enabled_key, true])
+    result = settings_call(:update_boolean_setting, [@enabled_key, true])
+    LocalStore.broadcast_settings_changed()
+    result
   end
 
   @impl PhoenixKit.Module
@@ -200,6 +203,7 @@ defmodule PhoenixKit.Modules.Sitemap do
     alias PhoenixKit.Modules.Sitemap.SchedulerWorker
 
     result = settings_call(:update_boolean_setting, [@enabled_key, false])
+    LocalStore.broadcast_settings_changed()
 
     case result do
       {:ok, _} = success ->
@@ -278,10 +282,9 @@ defmodule PhoenixKit.Modules.Sitemap do
   absolute `http(s)` URL, which the controller answers with 503 rather than
   publishing a sitemap of relative, placeholder or `localhost` links.
 
-  The endpoint fallback matters because the generated sitemap file lives
-  inside the dependency: upgrading PhoenixKit deletes it, the next request
-  regenerates it, and a site that never set `site_url` used to lose its
-  sitemap to a 503 right after the upgrade. Set `site_url` explicitly anyway
+  The endpoint fallback matters because a site that never set `site_url`
+  would otherwise get no sitemap at all: the build skips a site without a
+  base URL, and requests answer 503. Set `site_url` explicitly anyway
   when the endpoint's configured URL is not the public one (behind a proxy,
   for instance) — `mix phoenix_kit.doctor` reports when the fallback is in use.
 
@@ -548,6 +551,22 @@ defmodule PhoenixKit.Modules.Sitemap do
   end
 
   @doc """
+  The generator options for the admin's display settings (`xsl_style:`,
+  `xsl_enabled:`). Every writer of the files passes them: the build is the
+  only writer, so a setting a writer ignored would never be served.
+  """
+  @spec xsl_opts() :: keyword()
+  def xsl_opts do
+    [xsl_style: xsl_style(get_html_style()), xsl_enabled: html_enabled?()]
+  end
+
+  # The XSL style an HTML style setting names (older names included).
+  defp xsl_style("grouped"), do: "table"
+  defp xsl_style("flat"), do: "minimal"
+  defp xsl_style(style) when style in ["table", "minimal"], do: style
+  defp xsl_style(_), do: "table"
+
+  @doc """
   Returns the default change frequency for sitemap URLs.
 
   ## Examples
@@ -651,8 +670,8 @@ defmodule PhoenixKit.Modules.Sitemap do
   @doc """
   Clears generation statistics.
 
-  Called when cache is invalidated to indicate the sitemap file no longer exists.
-  Next request will regenerate the sitemap.
+  Not called by the kit any more: invalidating the cache no longer removes the
+  published sitemap, so its stats stay true until the next build replaces them.
 
   ## Examples
 
@@ -702,7 +721,7 @@ defmodule PhoenixKit.Modules.Sitemap do
 
       true ->
         Logger.info("Sitemap regeneration triggered by #{inspect(scope)}")
-        Generator.generate_all(base_url: base_url)
+        Generator.generate_all([base_url: base_url] ++ xsl_opts())
     end
   end
 
@@ -870,7 +889,13 @@ defmodule PhoenixKit.Modules.Sitemap do
     # Waits for Oban: the host starts PhoenixKit.Supervisor before Oban, so
     # calling ensure_scheduled/0 right away raised on boot whenever scheduled
     # regeneration was enabled.
-    [{Task, fn -> SchedulerWorker.ensure_scheduled_on_boot() end}]
+    #
+    # LocalStore keeps this server's copy of the published sitemap on local
+    # disk; every sitemap request is served from it.
+    [
+      PhoenixKit.Modules.Sitemap.LocalStore,
+      {Task, fn -> SchedulerWorker.ensure_scheduled_on_boot() end}
+    ]
   end
 
   @impl PhoenixKit.Module
@@ -916,7 +941,7 @@ defmodule PhoenixKit.Modules.Sitemap do
             %{
               label: "Configuration",
               tab: "configuration",
-              items: ["Browser Display Styling", "Scheduled Generation"]
+              items: ["Browser Display Styling", "Scheduled Generation", "IndexNow"]
             },
             %{label: "Quick Actions", tab: "actions"},
             %{label: "Advanced", tab: "advanced", items: ["Custom URLs"]}

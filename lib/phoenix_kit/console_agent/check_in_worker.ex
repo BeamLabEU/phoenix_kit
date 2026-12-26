@@ -29,7 +29,7 @@ defmodule PhoenixKit.ConsoleAgent.CheckInWorker do
   import Ecto.Query
 
   alias PhoenixKit.ConsoleAgent
-  alias PhoenixKit.ConsoleAgent.{CheckIn, Link}
+  alias PhoenixKit.ConsoleAgent.{CheckIn, Link, Notices}
 
   require Logger
 
@@ -125,6 +125,9 @@ defmodule PhoenixKit.ConsoleAgent.CheckInWorker do
       from(l in Link, where: l.uuid == ^uuid and l.lease_until == ^until),
       set: [lease_until: nil]
     )
+
+    # Notices queued while this check-in ran bring the next one forward.
+    Notices.hurry(uuid)
 
     case ConsoleAgent.repo().get(Link, uuid) do
       %Link{status: "active"} = link -> schedule(link)

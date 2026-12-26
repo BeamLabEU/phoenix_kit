@@ -14,7 +14,7 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
   use Gettext, backend: PhoenixKitWeb.Gettext
 
   alias PhoenixKit.ConsoleAgent
-  alias PhoenixKit.ConsoleAgent.{CheckInWorker, Items, Live}
+  alias PhoenixKit.ConsoleAgent.{CheckInWorker, Items, Live, Notices}
   alias PhoenixKit.Integrations.Encryption
   alias PhoenixKit.Settings
   alias PhoenixKit.Utils.Date, as: DateUtils
@@ -99,6 +99,12 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
          socket
          |> assign(:console_url, url)
          |> put_flash(:error, gettext("Enter the console's address, starting with https://."))}
+
+      {:error, reason} when reason in [:no_console, :console_off, :protocol_mismatch] ->
+        {:noreply,
+         socket
+         |> assign(:console_url, url)
+         |> put_flash(:error, probe_error_text(reason, url))}
 
       {:error, :already_linked} ->
         {:noreply,
@@ -193,6 +199,62 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
     end)
   end
 
+  # The host application's items, all at once, except those carrying personal data (each of
+  # those is switched on by itself, past its warning).
+  def handle_event("enable_all_app", _params, socket) do
+    with_link(socket, fn link ->
+      keys =
+        for %{source: "app", personal_data: false, key: key} <- Items.declared(),
+            not Items.enabled?(link, key),
+            do: key
+
+      result =
+        Enum.reduce_while(keys, 0, fn key, n ->
+          case Items.set_enabled(link, key, true) do
+            {:ok, _} -> {:cont, n + 1}
+            {:error, :too_many_items} -> {:halt, {:full, n}}
+            {:error, _} -> {:cont, n}
+          end
+        end)
+
+      case result do
+        {:full, _n} ->
+          {:error, too_many_items()}
+
+        n ->
+          {:info, gettext("Items shared: %{count}.", count: n)}
+      end
+    end)
+  end
+
+  # Notices (`ConsoleAgent.notify/2`): off until switched on here, per link.
+  def handle_event("toggle_notices", params, socket) do
+    on? = params["value"] in ["on", "true"]
+
+    with_link(socket, fn link ->
+      case Notices.set_sharing(link, on?) do
+        {:ok, _} ->
+          {:info,
+           if(on?,
+             do: gettext("This site's notices go to the console."),
+             else: gettext("Notices are no longer sent.")
+           )}
+
+        {:error, _} ->
+          {:error, gettext("Could not save. Try again.")}
+      end
+    end)
+  end
+
+  def handle_event("discard_notices", _params, socket) do
+    with_link(socket, fn link ->
+      case Notices.discard(link) do
+        {:ok, _} -> {:info, gettext("Waiting notices discarded.")}
+        {:error, _} -> {:error, gettext("Could not save. Try again.")}
+      end
+    end)
+  end
+
   def handle_info(:refresh, socket) do
     Process.send_after(self(), :refresh, @refresh_ms)
     {:noreply, assign_link(socket)}
@@ -244,7 +306,32 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
     |> assign(:key_readable, link && match?({:ok, _}, ConsoleAgent.private_key(link)))
     |> assign(:moved, link && link.status == "active" && ConsoleAgent.moved?(link))
     |> assign(:items, items_for(link))
+    |> assign(:host_status, Items.host_status())
+    |> assign(:notices, link && notices_for(link))
   end
+
+  defp notices_for(link) do
+    waiting = Notices.waiting(link)
+
+    %{
+      on: Notices.sharing?(link),
+      supported: Notices.supported?(link),
+      unsupported: Notices.unsupported?(link),
+      waiting: length(waiting),
+      oldest: waiting |> List.first() |> then(&(&1 && parse_at(&1["at"]))),
+      delivered: Notices.delivered(link),
+      refused: Notices.refused(link)
+    }
+  end
+
+  defp parse_at(at) when is_binary(at) do
+    case DateTime.from_iso8601(at) do
+      {:ok, dt, _} -> dt
+      _ -> nil
+    end
+  end
+
+  defp parse_at(_), do: nil
 
   defp items_for(%{status: status} = link) when status in ["active", "paused"] do
     enabled = Items.enabled_keys(link)
@@ -252,7 +339,12 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
     Items.declared()
     |> Enum.map(&Map.put(&1, :on, &1.key in enabled))
     |> Enum.group_by(& &1.source)
-    |> Enum.sort_by(fn {source, _} -> if source == "core", do: "", else: source end)
+    # PhoenixKit first, then the host application's own, then modules by key.
+    |> Enum.sort_by(fn
+      {"core", _} -> {0, ""}
+      {"app", _} -> {1, ""}
+      {source, _} -> {2, source}
+    end)
   end
 
   defp items_for(_link), do: []
@@ -269,7 +361,15 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
   defp every_label(:hourly), do: gettext("hourly")
   defp every_label(:daily), do: gettext("daily")
 
+  # Core's own item titles and descriptions are in this kit's catalogue
+  # (`PhoenixKit.ConsoleAgent.CoreItems`); a module's are shown as it wrote them.
+  defp item_text(%{source: "core"}, text) when is_binary(text),
+    do: Gettext.gettext(PhoenixKitWeb.Gettext, text)
+
+  defp item_text(_item, text), do: text
+
   defp source_label("core"), do: "PhoenixKit"
+  defp source_label("app"), do: gettext("Custom (this app)")
 
   # A module's own name ("Web Analytics"), not its key ("web_analytics").
   defp source_label(key) do
@@ -284,7 +384,44 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
     _ -> humanize(key)
   end
 
+  defp host_failure_text({:error, :not_loaded}),
+    do: gettext("the module can't be loaded, or has no console_items/0")
+
+  defp host_failure_text({:error, :invalid_config}), do: gettext("the setting isn't a module")
+
+  defp host_failure_text({:error, :not_a_list}),
+    do: gettext("its console_items/0 didn't return a list")
+
+  defp host_failure_text(_), do: gettext("its console_items/0 raised an error")
+
   defp humanize(key), do: key |> String.replace("_", " ") |> String.capitalize()
+
+  defp probe_error_text(reason, url) do
+    address =
+      case ConsoleAgent.normalize_console_url(url) do
+        {:ok, origin} -> origin |> String.replace_prefix("https://", "")
+        _ -> url
+      end
+
+    case reason do
+      :no_console ->
+        gettext(
+          "No PhoenixKit Console answers at %{address} (yet). Check the address, or try again later.",
+          address: address
+        )
+
+      :console_off ->
+        gettext("The console at %{address} is switched off right now. Try again later.",
+          address: address
+        )
+
+      :protocol_mismatch ->
+        gettext(
+          "The console at %{address} speaks a newer protocol than this site. Update PhoenixKit, then connect again.",
+          address: address
+        )
+    end
+  end
 
   defp error_text(:unknown_state),
     do: gettext("This linking request is unknown or already used. Start again.")
@@ -368,6 +505,10 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
   defp when_text(nil), do: "—"
   defp when_text(%DateTime{} = dt), do: DateUtils.format_datetime_full_with_user_format(dt)
 
+  defp refused_text("blocked"), do: gettext("the console's owner blocks notices from this site")
+  defp refused_text("invalid"), do: gettext("not a valid notice")
+  defp refused_text(_other), do: gettext("refused")
+
   def render(assigns) do
     ~H"""
     <PhoenixKitWeb.Components.LayoutWrapper.app_layout
@@ -398,7 +539,7 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
                 </div>
                 <p class="text-sm text-base-content/70">
                   {gettext(
-                    "A console shows this site next to your other PhoenixKit sites. When linked, this site sends only a heartbeat: that it is up, its address and its PhoenixKit version. Anything more you switch on here, item by item."
+                    "A console shows this site next to your other PhoenixKit sites. When linked, this site sends only a heartbeat: that it is up, its address, its name and its PhoenixKit version. Anything more you switch on here, item by item."
                   )}
                 </p>
                 <form id="console-connect-form" phx-submit="connect" class="flex flex-col gap-3">
@@ -419,7 +560,14 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
                     )}
                   </p>
                   <div>
-                    <button type="submit" class="btn btn-primary">
+                    <%!-- The check before linking asks the address twice and may wait
+                         on a host that does not answer: without this the page showed
+                         nothing meanwhile, and each further click queued another check. --%>
+                    <button
+                      type="submit"
+                      class="btn btn-primary"
+                      phx-disable-with={gettext("Checking…")}
+                    >
                       <.icon name="hero-link" class="w-4 h-4" /> {gettext("Connect")}
                     </button>
                   </div>
@@ -441,7 +589,7 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
               >
                 <p class="text-sm text-base-content/70">
                   {gettext(
-                    "Check that this is the console and organisation you meant. The key fingerprint is shown on the console's site page too."
+                    "Check that this is the console and organization you meant. The key fingerprint is shown on the console's site page too."
                   )}
                 </p>
                 <dl class="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2 text-sm">
@@ -450,7 +598,7 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
                     {@link.console_name || @link.console_url}
                     <span class="text-base-content/60">({@link.console_url})</span>
                   </dd>
-                  <dt class="text-base-content/60">{gettext("Organisation")}</dt>
+                  <dt class="text-base-content/60">{gettext("Organization")}</dt>
                   <dd>{@link.org_name || "—"}</dd>
                   <dt class="text-base-content/60">{gettext("Console key")}</dt>
                   <dd class="font-mono text-xs break-all">
@@ -506,7 +654,7 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
                 <dl class="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2 text-sm">
                   <dt class="text-base-content/60">{gettext("Console")}</dt>
                   <dd class="break-all">{@link.console_url}</dd>
-                  <dt class="text-base-content/60">{gettext("Organisation")}</dt>
+                  <dt class="text-base-content/60">{gettext("Organization")}</dt>
                   <dd>{@link.org_name || "—"}</dd>
                   <dt class="text-base-content/60">{gettext("Linked as")}</dt>
                   <dd class="break-all">{@link.bound_url}</dd>
@@ -636,8 +784,33 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
                   )}
                 </p>
 
+                <div
+                  :if={@host_status != :ok}
+                  class="alert alert-warning text-sm"
+                  id="console-host-failed"
+                  role="status"
+                >
+                  <.icon name="hero-exclamation-triangle" class="w-5 h-5" />
+                  <span>
+                    {gettext(
+                      "This app's own console items (config :phoenix_kit, console_items) could not be read: %{reason}. Until that is fixed, check-ins send only the heartbeat, so the console keeps what it has and nothing is updated.",
+                      reason: host_failure_text(@host_status)
+                    )}
+                  </span>
+                </div>
                 <div :for={{source, items} <- @items} class="flex flex-col gap-2">
-                  <h3 class="text-sm font-semibold">{source_label(source)}</h3>
+                  <div class="flex items-center gap-2">
+                    <h3 class="text-sm font-semibold">{source_label(source)}</h3>
+                    <button
+                      :if={source == "app"}
+                      type="button"
+                      phx-click="enable_all_app"
+                      class="btn btn-xs btn-ghost ml-auto"
+                      id="console-enable-all-app"
+                    >
+                      {gettext("Turn on all (except personal data)")}
+                    </button>
+                  </div>
                   <div class="rounded-box border border-base-300 divide-y divide-base-200">
                     <label
                       :for={item <- items}
@@ -645,9 +818,9 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
                       id={"console-item-" <> String.replace(item.key, ".", "-")}
                     >
                       <span class="flex min-w-0 flex-1 flex-col gap-0.5">
-                        <span class="text-sm font-medium">{item.title}</span>
+                        <span class="text-sm font-medium">{item_text(item, item.title)}</span>
                         <span :if={item.description} class="text-xs text-base-content/60">
-                          {item.description}
+                          {item_text(item, item.description)}
                         </span>
                         <span class="flex gap-1 flex-wrap mt-1">
                           <span class="badge badge-ghost badge-xs">{kind_label(item.kind)}</span>
@@ -669,6 +842,87 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
                       />
                     </label>
                   </div>
+                </div>
+              </.form_section>
+
+              <.form_section
+                :if={@notices}
+                id="console-notices"
+                title={gettext("Notices")}
+                icon="hero-bell-alert"
+                body_class="gap-4"
+              >
+                <p class="text-sm text-base-content/70">
+                  {gettext(
+                    "This app's code can tell the console that something happened (PhoenixKit.ConsoleAgent.notify/2), and the console tells its people. Off until you switch it on: until then nothing is sent or kept."
+                  )}
+                </p>
+                <label
+                  class="flex items-center gap-4 cursor-pointer"
+                  id="console-notices-switch"
+                >
+                  <span class="flex-1 text-sm font-medium">
+                    {gettext("Send this site's notices to the console")}
+                  </span>
+                  <input
+                    type="checkbox"
+                    class="toggle toggle-primary toggle-sm shrink-0"
+                    checked={@notices.on}
+                    phx-click="toggle_notices"
+                    phx-value-value={if(@notices.on, do: "off", else: "on")}
+                  />
+                </label>
+                <div
+                  :if={@notices.on and @notices.unsupported}
+                  class="alert alert-info text-sm"
+                  id="console-notices-unsupported"
+                  role="status"
+                >
+                  <.icon name="hero-bell-slash" class="w-5 h-5" />
+                  <span>
+                    {gettext(
+                      "This console doesn't accept notices. Nothing is sent to it, and notify/2 answers {:error, :console_unsupported}."
+                    )}
+                  </span>
+                </div>
+                <dl
+                  class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm"
+                  id="console-notices-status"
+                >
+                  <dt class="text-base-content/60">{gettext("Waiting")}</dt>
+                  <dd>
+                    {@notices.waiting}
+                    <span :if={@notices.oldest} class="text-base-content/60">
+                      · {gettext("oldest from %{when}", when: when_text(@notices.oldest))}
+                    </span>
+                  </dd>
+                  <dt class="text-base-content/60">{gettext("Delivered")}</dt>
+                  <dd>{@notices.delivered}</dd>
+                </dl>
+                <div
+                  :if={@notices.refused != []}
+                  class="flex flex-col gap-1"
+                  id="console-notices-refused"
+                >
+                  <h3 class="text-sm font-semibold">{gettext("Refused by the console")}</h3>
+                  <ul class="text-xs text-base-content/70">
+                    <li :for={r <- @notices.refused}>
+                      <code>{r["key"]}</code> · {refused_text(r["reason"])}
+                    </li>
+                  </ul>
+                </div>
+                <div :if={@notices.waiting > 0}>
+                  <button
+                    type="button"
+                    phx-click="discard_notices"
+                    data-confirm={
+                      gettext("Discard the notices waiting for the console? They are not sent.")
+                    }
+                    class="btn btn-sm btn-ghost"
+                    id="console-notices-discard"
+                  >
+                    {gettext("Discard waiting notices")}
+                  </button>
                 </div>
               </.form_section>
           <% end %>

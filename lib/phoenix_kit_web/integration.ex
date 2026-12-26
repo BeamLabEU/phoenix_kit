@@ -82,7 +82,7 @@ defmodule PhoenixKitWeb.Integration do
   | group | paths |
   |---|---|
   | `:llms` | `/llms.txt` |
-  | `:sitemap` | `/sitemap.xml`, `/sitemap.html`, `/sitemaps/:filename`, `/sitemap.xsl` |
+  | `:sitemap` | `/sitemap.xml`, `/sitemap.html`, `/sitemaps/:filename`, `/sitemap.xsl`, `/indexnow-<key>.txt` |
   | `:sitemap_assets` | `/assets/sitemap/:style`, `/assets/sitemap-index/:style` |
   | `:mcp` | `GET /mcp` (the public API guide) and the `405` for its other methods |
   | `:well_known` | `/.well-known/api-catalog`, `/.well-known/oauth-authorization-server`, `/.well-known/oauth-protected-resource/...` |
@@ -361,7 +361,9 @@ defmodule PhoenixKitWeb.Integration do
       scope unquote(url_prefix), PhoenixKitWeb do
         pipe_through [:browser, :phoenix_kit_auto_setup, :phoenix_kit_locale_validation]
 
-        get "/oauth/authorize", OAuth.AuthorizeController, :new, log: false
+        get "/oauth/authorize", OAuth.AuthorizeController, :new,
+          log: false,
+          metadata: %{sitemap: false}
       end
 
       scope unquote(url_prefix), PhoenixKitWeb do
@@ -507,9 +509,9 @@ defmodule PhoenixKitWeb.Integration do
         # Note: Email webhook moved to generate_emails_routes/1 (separate scope)
 
         # Website access: the password gate's pages (exempt from the gate itself)
-        get "/access", WebsiteAccessController, :prompt
+        get "/access", WebsiteAccessController, :prompt, metadata: %{sitemap: false}
         post "/access", WebsiteAccessController, :verify
-        get "/access/status", WebsiteAccessController, :status
+        get "/access/status", WebsiteAccessController, :status, metadata: %{sitemap: false}
         get "/access/link/:token", WebsiteAccessController, :link
         post "/access/link/:token", WebsiteAccessController, :link_unlock
 
@@ -538,7 +540,7 @@ defmodule PhoenixKitWeb.Integration do
         # check, "Switch and open" as a CSRF POST), and the iPhone install page.
         get "/notifications/open/:handle", PushOpenController, :show
         post "/notifications/open/:handle", PushOpenController, :switch
-        get "/push/install", PushController, :install
+        get "/push/install", PushController, :install, metadata: %{sitemap: false}
 
         # The person drawer a mention chip opens: an HTML fragment, checked
         # against the viewer's live scope on every request.
@@ -598,8 +600,8 @@ defmodule PhoenixKitWeb.Integration do
       scope unquote(url_prefix), PhoenixKitWeb do
         pipe_through [:phoenix_kit_api_v1]
 
-        get "/push/sw.js", PushController, :service_worker
-        get "/push/manifest.webmanifest", PushController, :manifest
+        get "/push/sw.js", PushController, :service_worker, metadata: %{sitemap: false}
+        get "/push/manifest.webmanifest", PushController, :manifest, metadata: %{sitemap: false}
       end
 
       # Resumable uploads: chunks of a file the upload manager is sending. No
@@ -1273,6 +1275,7 @@ defmodule PhoenixKitWeb.Integration do
   # Generates user dashboard routes (conditional on config).
   # @deprecated Use phoenix_kit_authenticated_routes/1 instead.
   defmacro phoenix_kit_dashboard_routes(suffix) do
+    note_router(__CALLER__.module)
     session_name = :"phoenix_kit_user_dashboard#{suffix}"
 
     quote do
@@ -2029,9 +2032,31 @@ defmodule PhoenixKitWeb.Integration do
   #
   # Read at router compile time; __mix_recompile__? below invalidates the
   # host router when this config changes.
+  #
+  # Not for core's own dev/test router: the host's hooks may live in modules
+  # that compile after core (a feature module's hook), and core's router has no
+  # use for them, so expanding them there only warned "module not available".
+  # `phoenix_kit_routes/1` and `phoenix_kit_dashboard_routes/1` note the router
+  # they expand into; every helper below runs inside that expansion.
+  @own_router_key :phoenix_kit_routes_own_router?
   defp extra_on_mount do
-    Application.get_env(:phoenix_kit, :extra_live_session_on_mount, [])
+    if Process.get(@own_router_key),
+      do: [],
+      else: Application.get_env(:phoenix_kit, :extra_live_session_on_mount, [])
   end
+
+  # What `__mix_recompile__?/0` compares the compiled-in list with: the same
+  # rule as `extra_on_mount/0`. Core's own router compiles in `[]` whatever the
+  # config says, so comparing that with the configured hooks called it stale on
+  # every check, for good, on any host that sets the option.
+  defp live_extra_on_mount do
+    if Process.get(@own_router_key),
+      do: [],
+      else: quote(do: Application.get_env(:phoenix_kit, :extra_live_session_on_mount, []))
+  end
+
+  defp note_router(caller_module),
+    do: Process.put(@own_router_key, caller_module == PhoenixKitWeb.Router)
 
   # Root-level sitemap endpoints, for installs mounted under a prefix. See the
   # call site for why this is safe and why it is conditional.
@@ -2115,6 +2140,12 @@ defmodule PhoenixKitWeb.Integration do
         get "/sitemap.html", PhoenixKit.Modules.Sitemap.Web.Controller, :html
         get "/sitemaps/:filename", PhoenixKit.Modules.Sitemap.Web.Controller, :module_sitemap
         get "/sitemap.xsl", PhoenixKit.Modules.Sitemap.Web.Controller, :xsl_stylesheet
+
+        # The IndexNow key file, `/indexnow-<key>.txt`. The static prefix keeps the
+        # route off every other root path (a `/:key.txt` route would shadow a host's
+        # routed robots.txt or ads.txt).
+        get "/indexnow-:key", PhoenixKit.Modules.Sitemap.Web.Controller, :indexnow_key,
+          metadata: %{sitemap: false}
       end
 
     sitemap_assets =
@@ -2247,6 +2278,7 @@ defmodule PhoenixKitWeb.Integration do
       `:sitemap_assets`. See "Files at the site root" in the moduledoc.
   """
   defmacro phoenix_kit_routes(opts \\ []) do
+    note_router(__CALLER__.module)
     root_groups = root_groups!(opts)
 
     # OAuth configuration is handled by PhoenixKit.Workers.OAuthConfigLoader
@@ -2382,8 +2414,7 @@ defmodule PhoenixKitWeb.Integration do
       @doc false
       def __mix_recompile__? do
         unquote(current_hash) != PhoenixKit.ModuleDiscovery.module_hash_fast() or
-          unquote(Macro.escape(extra_on_mount())) !=
-            Application.get_env(:phoenix_kit, :extra_live_session_on_mount, []) or
+          unquote(Macro.escape(extra_on_mount())) != unquote(live_extra_on_mount()) or
           unquote(PhoenixKit.Config.get_admin_path()) != PhoenixKit.Config.get_admin_path() or
           unquote(PhoenixKit.Config.user_dashboard_enabled?()) !=
             PhoenixKit.Config.user_dashboard_enabled?() or

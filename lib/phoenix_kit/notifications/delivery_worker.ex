@@ -74,6 +74,12 @@ defmodule PhoenixKit.Notifications.DeliveryWorker do
     |> new()
   end
 
+  # Past the mailer's SMTP deadline (`PhoenixKit.Mailer.smtp_send_timeout/0`),
+  # so a stalled send ends as the mailer's own timeout result first; this only
+  # stops a job that hangs anywhere else.
+  @impl Oban.Worker
+  def timeout(_job), do: PhoenixKit.Mailer.smtp_send_timeout() + 30_000
+
   @impl Oban.Worker
   def perform(%Oban.Job{args: %{"channel" => channel_key, "recipient_uuid" => recipient} = args}) do
     type_key = args["type_key"]
@@ -108,6 +114,13 @@ defmodule PhoenixKit.Notifications.DeliveryWorker do
   defp handle({:error, {:transient, _reason}, retry_ms}, _user, _channel_key)
        when is_integer(retry_ms),
        do: {:snooze, max(1, div(retry_ms, 1000))}
+
+  # One delivery that cannot go out, on a channel that is fine (see
+  # `PhoenixKit.Notifications.Channel`): discarded, the channel stays on.
+  defp handle({:error, {:dropped, reason}}, _user, channel_key) do
+    Logger.info("[DeliveryWorker] #{channel_key} delivery dropped: #{describe(reason)}")
+    :ok
+  end
 
   defp handle({:error, {:permanent, reason}}, user, channel_key) do
     soft_disable(user, channel_key, reason)

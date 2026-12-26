@@ -342,22 +342,34 @@ defmodule PhoenixKitWeb.Live.Components.UserSettings do
 
     case Auth.apply_user_email(user, password, user_params) do
       {:ok, applied_user} ->
-        Auth.deliver_user_update_email_instructions(
-          applied_user,
-          user.email,
-          socket.assigns.email_confirm_url_fn,
-          locale: PhoenixKit.Utils.Multilang.current_locale()
-        )
-
+        # The send answers `{:error, _}` when no mail went out (a mailer that
+        # cannot send, a template that cannot be rendered): saying "sent" then
+        # leaves the person waiting for a link that is not coming.
         socket =
-          socket
-          |> assign(
-            :email_success_message,
-            gettext("A link to confirm your email change has been sent to the new address.")
-          )
-          |> assign(email_form_current_password: nil)
+          case Auth.deliver_user_update_email_instructions(
+                 applied_user,
+                 user.email,
+                 socket.assigns.email_confirm_url_fn,
+                 locale: PhoenixKit.Utils.Multilang.current_locale()
+               ) do
+            {:error, _reason} ->
+              socket
+              |> assign(:email_success_message, nil)
+              |> assign(
+                :email_error_message,
+                gettext("The confirmation email could not be sent. Please try again later.")
+              )
 
-        {:noreply, socket}
+            _sent ->
+              socket
+              |> assign(:email_error_message, nil)
+              |> assign(
+                :email_success_message,
+                gettext("A link to confirm your email change has been sent to the new address.")
+              )
+          end
+
+        {:noreply, assign(socket, email_form_current_password: nil)}
 
       {:error, changeset} ->
         socket =

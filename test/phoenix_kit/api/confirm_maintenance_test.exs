@@ -184,7 +184,7 @@ defmodule PhoenixKit.API.ConfirmMaintenanceTest do
         updated_at: days(t0, -10) |> DateTime.truncate(:second)
       )
 
-      assert Confirm.prune(t0) == 2
+      assert Confirm.prune(t0, approvals: true) == 2
 
       assert Repo.get(Confirmation, old_code.uuid) == nil
       assert Repo.get(Confirmation, old_done.uuid) == nil
@@ -229,7 +229,7 @@ defmodule PhoenixKit.API.ConfirmMaintenanceTest do
       set!(approved, status: "approved", updated_at: ancient)
       set!(running, status: "executing", updated_at: ancient)
 
-      assert Confirm.prune(t0) == 0
+      assert Confirm.prune(t0, approvals: true) == 0
       assert Repo.aggregate(Confirmation, :count) == 3
     end
 
@@ -241,7 +241,25 @@ defmodule PhoenixKit.API.ConfirmMaintenanceTest do
         set!(pending!(agent, id), status: status, updated_at: ancient)
       end
 
-      assert Confirm.prune(t0) == 4
+      assert Confirm.prune(t0, approvals: true) == 4
+    end
+
+    test "decided approvals are kept until the prune is switched on; codes expire anyway", %{
+      agent: agent
+    } do
+      t0 = DateTime.utc_now()
+      old_code = code!(agent, days(t0, -40))
+      set!(old_code, status: "used")
+      done = pending!(agent, "a")
+      set!(done, status: "executed", updated_at: days(t0, -40) |> DateTime.truncate(:second))
+
+      assert Confirm.prune(t0) == 1
+      assert Repo.get(Confirmation, old_code.uuid) == nil
+      assert Repo.get(Confirmation, done.uuid)
+
+      {:ok, _} = PhoenixKit.Settings.update_setting("api_approvals_prune_enabled", "true")
+      assert Confirm.prune(t0) == 1
+      assert Repo.get(Confirmation, done.uuid) == nil
     end
   end
 end

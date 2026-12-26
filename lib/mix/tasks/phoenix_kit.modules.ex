@@ -28,13 +28,16 @@ defmodule Mix.Tasks.PhoenixKit.Modules do
 
   alias PhoenixKit.CLI
   alias PhoenixKit.CLI.Boot
+  alias PhoenixKit.Install.TaskLogs
 
   @shortdoc "Lists PhoenixKit modules and enables or disables one"
 
   @switches [yes: :boolean]
 
   @impl Mix.Task
-  def run(argv) do
+  def run(argv), do: TaskLogs.quiet(fn -> run_task(argv) end)
+
+  defp run_task(argv) do
     case OptionParser.parse(argv, strict: @switches) do
       {_opts, _args, [_ | _] = errors} ->
         halt_with_error(

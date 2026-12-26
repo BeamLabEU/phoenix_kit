@@ -263,6 +263,11 @@ defmodule PhoenixKit.Integrations.Encryption do
   a bucket or setting save runs this per request. The same
   `integration_encryption_warn_on_boot: false` rule applies: it skips the
   warning for `:disabled_explicit`, never for `:disabled_no_key`.
+
+  ⚠️ `mix phoenix_kit.integrations.rotate_key` re-encrypts core's own rows
+  only. A value a module stores with this function in a table of its own is
+  left under the old key and is unreadable after the rotation's restart; the
+  task warns about installed modules and asks before rotating.
   """
   @spec encrypt_value(String.t() | nil) :: String.t() | nil
   def encrypt_value(nil), do: nil

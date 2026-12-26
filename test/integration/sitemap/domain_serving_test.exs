@@ -18,8 +18,10 @@ defmodule PhoenixKit.Integration.Sitemap.DomainServingTest do
   use PhoenixKitWeb.ConnCase, async: false
 
   alias PhoenixKit.Integration.Sitemap.DomainServingProviderStub, as: Stub
-  alias PhoenixKit.Modules.Sitemap.FileStorage
+  alias PhoenixKit.Modules.Sitemap.Build
   alias PhoenixKit.Modules.Sitemap.Generator
+  alias PhoenixKit.Modules.Sitemap.LocalStore
+  alias PhoenixKit.Modules.Sitemap.Store
   alias PhoenixKit.Settings
 
   @base_url "https://serve.example.com"
@@ -32,12 +34,16 @@ defmodule PhoenixKit.Integration.Sitemap.DomainServingTest do
     Application.put_env(:phoenix_kit, :sitemap_domains_provider, {Stub, :domains})
     {:ok, _} = Generator.generate_all(base_url: @base_url)
 
+    dir = Path.join(System.tmp_dir!(), "pk_sitemap_serving_#{System.unique_integer([:positive])}")
+    {:ok, :synced} = LocalStore.sync_now(dir: dir)
+
     on_exit(fn ->
       Application.delete_env(:phoenix_kit, :sitemap_domains_provider)
-      Enum.each(FileStorage.list_domain_hosts(), &FileStorage.delete_domain_files/1)
+      LocalStore.reset()
+      File.rm_rf(dir)
     end)
 
-    :ok
+    %{dir: dir}
   end
 
   test "mapped host serves its domain file; ETags differ per host", %{conn: conn} do
@@ -60,19 +66,44 @@ defmodule PhoenixKit.Integration.Sitemap.DomainServingTest do
     assert conn304.status == 304
   end
 
+  test "a host written with capitals or a trailing dot is served its own set", %{conn: conn} do
+    fr = %{conn | host: "serve.example.fr"} |> get("/phoenix_kit/sitemap.xml")
+    dotted = %{build_conn() | host: "Serve.Example.FR."} |> get("/phoenix_kit/sitemap.xml")
+
+    assert response(dotted, 200) == response(fr, 200)
+    assert get_resp_header(dotted, "etag") == get_resp_header(fr, "etag")
+  end
+
   test "unmapped host keeps the legacy set", %{conn: conn} do
     legacy = %{conn | host: "unmapped.example.org"} |> get("/phoenix_kit/sitemap.xml")
     assert response(legacy, 200)
   end
 
-  test "a mapped host's chunk filename resolves in its domain dir even in flat mode", %{
-    conn: conn
+  test "a mapped host's chunk file is served from its own set, even in flat mode", %{
+    conn: conn,
+    dir: dir
   } do
-    # Simulate a split: write a chunk file directly; flat mode must not 404 it.
-    :ok = FileStorage.write_domain_sitemap("serve.example.com", "sitemap-2", "<urlset/>")
+    # A split host: publish a generation with a chunk for that host only.
+    {:ok, build} = Build.start()
+    Build.put(build, "", "sitemap.xml", "<urlset/>", 0)
+    Build.put(build, "serve.example.com", "sitemap.xml", "<sitemapindex/>", 0)
+    Build.put(build, "serve.example.com", "sitemaps/sitemap-2.xml", "<urlset/>", 0)
+
+    {:ok, _} =
+      Store.publish(build.generation, ["", "serve.example.com"], %{url_count: 0, file_count: 3},
+        allow_empty: true
+      )
+
+    Build.stop(build)
+    {:ok, :synced} = LocalStore.sync_now(dir: dir)
     {:ok, _} = Settings.update_boolean_setting("sitemap_router_discovery_enabled", true)
 
     chunk = %{conn | host: "serve.example.com"} |> get("/phoenix_kit/sitemaps/sitemap-2.xml")
     assert response(chunk, 200) =~ "<urlset"
+
+    other =
+      %{build_conn() | host: "unmapped.example.org"} |> get("/phoenix_kit/sitemaps/sitemap-2.xml")
+
+    assert other.status == 404
   end
 end
