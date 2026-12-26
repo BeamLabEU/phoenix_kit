@@ -783,10 +783,13 @@ defmodule PhoenixKit.Mailer do
   credentials instead, while preserving the same interception seam
   `deliver_email/2` uses so tracking keeps working.
 
-  The message is sent on this process, never offered to the provider's queue
-  (as if `skip_queue: true` were passed): a queue worker re-sends through
-  `deliver_email/2`, which would use the site's default connection rather
-  than the one chosen here.
+  The chosen connection travels to the provider as `integration_uuid:`. The
+  message is offered to the provider's queue only when the provider says its
+  queue keeps that connection (`c:PhoenixKit.Email.Provider.queues_integration_sends?/0`
+  returns `true`); otherwise it is sent on this process, as if `skip_queue: true`
+  were passed, because a queue worker that re-sends through `deliver_email/2`
+  would use the site's default connection rather than the one chosen here. A
+  caller's own `skip_queue: true` or `queue: false` always sends inline.
 
   ## Returns
 
@@ -828,11 +831,35 @@ defmodule PhoenixKit.Mailer do
           {:ok, term()} | {:error, term()}
   def deliver_via_integration(email, integration_uuid, opts \\ [])
       when is_binary(integration_uuid) do
-    opts = Keyword.put(opts, :skip_queue, true)
+    opts =
+      opts
+      |> Keyword.put(:integration_uuid, integration_uuid)
+      |> keep_chosen_connection()
 
     never_raise(fn ->
       with_deliverable_recipients(email, &do_deliver_via_integration(&1, integration_uuid, opts))
     end)
+  end
+
+  # An explicit-connection send may be queued only by a provider whose queue
+  # re-sends through that connection; any other queue would send it through the
+  # default one. A caller that asked for an inline send keeps it.
+  defp keep_chosen_connection(opts) do
+    cond do
+      Keyword.get(opts, :skip_queue) == true -> opts
+      Keyword.get(opts, :queue) == false -> Keyword.put(opts, :skip_queue, true)
+      provider_queues_integration_sends?() -> opts
+      true -> Keyword.put(opts, :skip_queue, true)
+    end
+  end
+
+  defp provider_queues_integration_sends? do
+    provider = Provider.current()
+
+    Code.ensure_loaded?(provider) and function_exported?(provider, :queues_integration_sends?, 0) and
+      provider.queues_integration_sends?() == true
+  rescue
+    _ -> false
   end
 
   defp do_deliver_via_integration(email, integration_uuid, opts) do

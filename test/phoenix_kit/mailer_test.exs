@@ -110,6 +110,37 @@ defmodule PhoenixKit.MailerTest.QueuingProvider do
   def adapter_to_provider_name(_adapter, default), do: default
 end
 
+defmodule PhoenixKit.MailerTest.ConnectionKeepingQueuingProvider do
+  @moduledoc false
+  # A queue that says it re-sends through the chosen connection
+  # (`queues_integration_sends?/0`), so explicit-connection sends are offered to it.
+  @behaviour PhoenixKit.Email.Provider
+
+  alias PhoenixKit.MailerTest.QueuingProvider
+
+  @impl true
+  def queues_integration_sends?, do: true
+
+  @impl true
+  defdelegate intercept_before_send(email, opts), to: QueuingProvider
+  @impl true
+  defdelegate maybe_enqueue(email, opts), to: QueuingProvider
+  @impl true
+  defdelegate handle_after_send(email, result), to: QueuingProvider
+  @impl true
+  def get_aws_region, do: ""
+  @impl true
+  def get_aws_access_key, do: ""
+  @impl true
+  def get_aws_secret_key, do: ""
+  @impl true
+  def aws_configured?, do: false
+  @impl true
+  def send_test_tracking_email(_recipient_email, _user_uuid), do: {:error, :not_supported}
+  @impl true
+  def adapter_to_provider_name(_adapter, default), do: default
+end
+
 defmodule PhoenixKit.MailerTest do
   # async: false — one test swaps the global `:swoosh, :api_client` and
   # `:phoenix_kit, :email_provider` app env, which `Mailer.deliver_email/2`
@@ -688,6 +719,54 @@ defmodule PhoenixKit.MailerTest do
 
       refute_received {:maybe_enqueue_called, _opts}
       assert_received {:fake_brevo_post, _url, _headers, _body}
+      # The interceptor is told which connection sends, so the log names it.
+      assert_received {:intercept_before_send_called, opts}
+      assert opts[:integration_uuid] == uuid
+    end
+
+    test "a provider whose queue keeps the connection gets the send, with the connection" do
+      Application.put_env(
+        :phoenix_kit,
+        :email_provider,
+        PhoenixKit.MailerTest.ConnectionKeepingQueuingProvider
+      )
+
+      {:ok, %{uuid: uuid}} = Integrations.add_connection("brevo_api", "queue-keeps")
+      {:ok, _} = Integrations.save_setup(uuid, %{"api_key" => "xkeysib-test"})
+
+      assert {:ok, %{id: "queue-ref-1", queued: true}} =
+               Mailer.deliver_via_integration(queue_test_email(), uuid)
+
+      assert_received {:maybe_enqueue_called, opts}
+      assert opts[:integration_uuid] == uuid
+    end
+
+    test "a caller's skip_queue or queue: false still sends inline through a keeping queue" do
+      Application.put_env(
+        :phoenix_kit,
+        :email_provider,
+        PhoenixKit.MailerTest.ConnectionKeepingQueuingProvider
+      )
+
+      original_api_client = Application.get_env(:swoosh, :api_client)
+      Application.put_env(:swoosh, :api_client, FakeBrevoApiClient)
+
+      on_exit(fn ->
+        if original_api_client,
+          do: Application.put_env(:swoosh, :api_client, original_api_client),
+          else: Application.delete_env(:swoosh, :api_client)
+      end)
+
+      {:ok, %{uuid: uuid}} = Integrations.add_connection("brevo_api", "queue-inline")
+      {:ok, _} = Integrations.save_setup(uuid, %{"api_key" => "xkeysib-test"})
+
+      for opts <- [[skip_queue: true], [queue: false]] do
+        assert {:ok, %{id: "test-message-id"}} =
+                 Mailer.deliver_via_integration(queue_test_email(), uuid, opts)
+
+        refute_received {:maybe_enqueue_called, _opts}
+        assert_received {:fake_brevo_post, _url, _headers, _body}
+      end
     end
 
     test "skip_queue sends on this process instead of offering the message" do

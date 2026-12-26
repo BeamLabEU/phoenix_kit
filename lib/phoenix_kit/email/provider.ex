@@ -45,7 +45,24 @@ defmodule PhoenixKit.Email.Provider do
   """
   @callback maybe_enqueue(Swoosh.Email.t(), keyword()) :: :continue | {:queued, term()}
 
-  @optional_callbacks maybe_enqueue: 2
+  @doc """
+  Whether this provider's queue keeps the connection a caller chose.
+
+  `PhoenixKit.Mailer.deliver_via_integration/3` passes the chosen connection as
+  `integration_uuid:` in the opts it hands to `maybe_enqueue/2`. A queue that
+  re-sends a queued message through that same connection (and fails rather than
+  falls back to the site's default one when it is gone) answers `true` here, and
+  such sends are then offered to its queue like any other. Without this
+  callback, or with `false`, an explicit-connection send is never queued: it
+  goes out inline, on the caller's process, as the only way core can be sure the
+  chosen connection is the one used. A caller's own `skip_queue: true` (or
+  `queue: false`) always sends inline.
+
+  Optional, like `maybe_enqueue/2`.
+  """
+  @callback queues_integration_sends?() :: boolean()
+
+  @optional_callbacks maybe_enqueue: 2, queues_integration_sends?: 0
 
   # AWS config
   @callback get_aws_region() :: String.t()
