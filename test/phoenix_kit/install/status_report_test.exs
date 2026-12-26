@@ -22,6 +22,14 @@ defmodule PhoenixKit.Install.StatusReportTest do
       assert StatusReport.next_action({:up_to_date, 159}, [], "public") == {:ready, "Ready"}
     end
 
+    test "a core database ahead of the running code is not Ready" do
+      action = StatusReport.next_action({:ahead_of_code, 245, 243}, [], "public")
+
+      assert action == {:core_ahead_of_code, 245, 243}
+      assert StatusReport.describe(action) =~ "ahead of this code"
+      assert Mix.Tasks.PhoenixKit.Status.exit_code(action, []) == 1
+    end
+
     # This state reaches `next_action/3` only because `check_installation_status/1`
     # learned to report it, and the clause was missing when it did — `mix
     # phoenix_kit.status` died with a FunctionClauseError on the one anomaly it

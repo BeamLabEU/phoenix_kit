@@ -437,10 +437,10 @@ defmodule Mix.Tasks.PhoenixKit.Status do
       {:current_version, version} ->
         target_version = Postgres.current_version()
 
-        if version >= target_version do
-          {:up_to_date, version}
-        else
-          maybe_heal_and_check(version, target_version, prefix)
+        cond do
+          version == target_version -> {:up_to_date, version}
+          version > target_version -> {:ahead_of_code, version, target_version}
+          true -> maybe_heal_and_check(version, target_version, prefix)
         end
     end
   end
@@ -463,10 +463,10 @@ defmodule Mix.Tasks.PhoenixKit.Status do
   end
 
   defp compare_versions(version, target_version) do
-    if version >= target_version do
-      {:up_to_date, version}
-    else
-      {:needs_update, version, target_version}
+    cond do
+      version == target_version -> {:up_to_date, version}
+      version > target_version -> {:ahead_of_code, version, target_version}
+      true -> {:needs_update, version, target_version}
     end
   end
 
@@ -543,6 +543,12 @@ defmodule Mix.Tasks.PhoenixKit.Status do
     "#{IO.ANSI.green()}V#{pad_version(version)} ✅#{IO.ANSI.reset()}"
   end
 
+  # The same reading as a module's `:ahead_of_code`: a database migrated by a
+  # newer release than the one running (a rollback, or a pin moved backwards).
+  defp format_installation_status({:ahead_of_code, current, target}) do
+    "#{IO.ANSI.red()}V#{pad_version(current)} ⚠ ahead of code (code expects V#{pad_version(target)}) — rollback?#{IO.ANSI.reset()}"
+  end
+
   # "code expects V160", not "update available to V160". This task compares the
   # database against the version compiled into the RUNNING release — it never
   # asks Hex what exists. A gap here is therefore not an optional upgrade on
@@ -596,6 +602,10 @@ defmodule Mix.Tasks.PhoenixKit.Status do
   end
 
   defp format_next_action({:check_oban_schema, _labels} = action) do
+    "#{IO.ANSI.red()}#{StatusReport.describe(action)}#{IO.ANSI.reset()}"
+  end
+
+  defp format_next_action({:core_ahead_of_code, _current, _target} = action) do
     "#{IO.ANSI.red()}#{StatusReport.describe(action)}#{IO.ANSI.reset()}"
   end
 
@@ -691,6 +701,10 @@ defmodule Mix.Tasks.PhoenixKit.Status do
       {:up_to_date, version} ->
         IO.puts("  Current version: V#{pad_version(version)}")
         IO.puts("  Target version: V#{pad_version(Postgres.current_version())}")
+
+      {:ahead_of_code, current, target} ->
+        IO.puts("  Current version: V#{pad_version(current)}")
+        IO.puts("  Target version: V#{pad_version(target)} (the database is ahead of this code)")
 
       {:needs_update, current, target} ->
         IO.puts("  Current version: V#{pad_version(current)}")
