@@ -150,6 +150,7 @@ defmodule PhoenixKit.Integration.Sitemap.StorageTest do
   end
 
   test "an unknown file is a 404 and a known one a 200, without a query", %{dir: dir} do
+    start_settings_cache!()
     build!()
     {:ok, :synced} = LocalStore.sync_now(dir: dir)
     # Warm the settings cache the enabled check reads.
@@ -163,6 +164,13 @@ defmodule PhoenixKit.Integration.Sitemap.StorageTest do
       end)
 
     assert queries == []
+  end
+
+  # The serving path reads settings only through the cache (the sitemap switch,
+  # the website gate); a running cache is what makes "without a query" true.
+  defp start_settings_cache! do
+    start_supervised!({PhoenixKit.Cache.Registry, []})
+    start_supervised!({PhoenixKit.Cache, name: :settings})
   end
 
   test "a 304 is answered without touching the file", %{dir: dir} do
@@ -206,6 +214,7 @@ defmodule PhoenixKit.Integration.Sitemap.StorageTest do
     end
 
     test "requests answer 503 without a query, and the server queues one build", %{dir: dir} do
+      start_settings_cache!()
       start_supervised!({LocalStore, dir: dir, poll: false})
       # Its first sync found nothing and queued the first build.
       assert {:ok, :empty} = LocalStore.sync()
