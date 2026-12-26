@@ -33,8 +33,13 @@ defmodule PhoenixKit.Migrations.Repair.Probe do
 
   alias PhoenixKit.Migrations.ExpectedSchema.Object
 
-  @typedoc "`:absent` (table missing), `nil` (table exists, no comment), or the numeric comment."
-  @type raw_comment :: :absent | nil | :unparseable | non_neg_integer()
+  @typedoc """
+  `:absent` (table missing), `nil` (table exists, no comment), the numeric
+  comment, or `{:query_failed, reason}` when the database did not answer one
+  of the two queries.
+  """
+  @type raw_comment ::
+          :absent | nil | :unparseable | {:query_failed, term()} | non_neg_integer()
 
   @typedoc "One schema's structural snapshot — mirrors `PhoenixKit.Squash.Generate.Catalog.snapshot/2`'s shape, minus seeds (see moduledoc \"Seeds\" note on `PhoenixKit.Migrations.Repair.Differ`), plus `constraint_backed_indexes` (I095 pt.3 — see `lookup/2`)."
   @type snapshot :: %{
@@ -49,9 +54,10 @@ defmodule PhoenixKit.Migrations.Repair.Probe do
         }
 
   @doc """
-  The raw version comment — see moduledoc. Never raises; any query failure
-  (including an invalid prefix reaching the DB, which should not happen —
-  callers validate first) is treated the same as "table absent".
+  The raw version comment — see moduledoc. Never raises. A query that fails
+  is `{:query_failed, reason}`, never "table absent" or "no comment": either
+  of those would send the operator to the installer, or let `--adopt` stamp
+  the floor over a database it never read.
   """
   @spec raw_comment(Ecto.Repo.t(), String.t()) :: raw_comment()
   def raw_comment(repo, prefix) do
@@ -65,7 +71,9 @@ defmodule PhoenixKit.Migrations.Repair.Probe do
 
     case repo.query(table_exists_query, [prefix], log: false) do
       {:ok, %{rows: [[true]]}} -> read_comment(repo, prefix)
-      _ -> :absent
+      {:ok, %{rows: [[false]]}} -> :absent
+      {:error, reason} -> {:query_failed, reason}
+      other -> {:query_failed, other}
     end
   end
 
@@ -99,8 +107,16 @@ defmodule PhoenixKit.Migrations.Repair.Probe do
       {:ok, %{rows: [[nil]]}} ->
         nil
 
-      _ ->
-        nil
+      # The table was there a moment ago, so no row is a table dropped in
+      # between — not a missing comment.
+      {:ok, %{rows: []}} ->
+        :absent
+
+      {:error, reason} ->
+        {:query_failed, reason}
+
+      other ->
+        {:query_failed, other}
     end
   end
 
