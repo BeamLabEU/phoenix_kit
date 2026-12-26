@@ -2704,16 +2704,26 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
   end
 
   # Adapters that never go through `Swoosh.ApiClient`, so a switched-off client
-  # does not touch them.
+  # does not touch them: the local ones, the SMTP ones (gen_smtp, Mua,
+  # ProtonBridge), Sendmail, and ExAwsAmazonSES (ExAws's own HTTP client).
   @non_http_adapters [
     Swoosh.Adapters.Local,
     Swoosh.Adapters.Test,
+    Swoosh.Adapters.Sandbox,
     Swoosh.Adapters.Logger,
     Swoosh.Adapters.SMTP,
-    Swoosh.Adapters.Sendmail
+    Swoosh.Adapters.Mua,
+    Swoosh.Adapters.ProtonBridge,
+    Swoosh.Adapters.Sendmail,
+    Swoosh.Adapters.ExAwsAmazonSES
   ]
   # Adapters that deliver nowhere real, so a placeholder sender is fine.
-  @local_adapters [Swoosh.Adapters.Local, Swoosh.Adapters.Test, Swoosh.Adapters.Logger]
+  @local_adapters [
+    Swoosh.Adapters.Local,
+    Swoosh.Adapters.Test,
+    Swoosh.Adapters.Sandbox,
+    Swoosh.Adapters.Logger
+  ]
 
   @doc false
   # Pure: `api_client` is `config :swoosh, :api_client` as this environment

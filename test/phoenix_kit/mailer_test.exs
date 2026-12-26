@@ -156,6 +156,18 @@ defmodule PhoenixKit.MailerTest do
   alias PhoenixKit.MailerTest.TrackingProvider
   alias PhoenixKit.Settings
 
+  describe "describe_delivery_error/1" do
+    test "masks an address with a non-ASCII local part" do
+      line = Mailer.describe_delivery_error("550 <josé@example.com> rejected")
+      refute line =~ "josé"
+      assert line =~ "j***@example.com"
+    end
+
+    test "still reads a binary that is not UTF-8" do
+      assert is_binary(Mailer.describe_delivery_error(<<"550 ", 0xFF, " a@b.cc">>))
+    end
+  end
+
   describe "reserved placeholder recipients" do
     test "drops .invalid from to, cc and bcc while delivering to real recipients" do
       email =

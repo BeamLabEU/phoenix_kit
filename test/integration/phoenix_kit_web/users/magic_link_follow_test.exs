@@ -1,3 +1,14 @@
+defmodule PhoenixKitWeb.Users.MagicLinkFollowTest.EchoingRejectAdapter do
+  @moduledoc false
+  # A relay that refuses the mail and echoes the recipient's address in its
+  # answer, as a 550 reply does.
+  use Swoosh.Adapter
+
+  @impl true
+  def deliver(%Swoosh.Email{to: [{_name, address} | _]}, _config),
+    do: {:error, "550 5.1.1 <#{address}>: Recipient address rejected"}
+end
+
 defmodule PhoenixKitWeb.Users.MagicLinkFollowTest do
   @moduledoc """
   The magic-link page that asked for a link follows along when the link is
@@ -333,6 +344,36 @@ defmodule PhoenixKitWeb.Users.MagicLinkFollowTest do
         request_link(lv, email)
         assert System.monotonic_time(:millisecond) - started >= 300
       end
+    end
+  end
+
+  describe "a sign-in email the relay refuses" do
+    setup do
+      previous = Application.fetch_env(:phoenix_kit, PhoenixKit.Mailer)
+
+      Application.put_env(:phoenix_kit, PhoenixKit.Mailer,
+        adapter: PhoenixKitWeb.Users.MagicLinkFollowTest.EchoingRejectAdapter
+      )
+
+      on_exit(fn ->
+        case previous do
+          {:ok, value} -> Application.put_env(:phoenix_kit, PhoenixKit.Mailer, value)
+          :error -> Application.delete_env(:phoenix_kit, PhoenixKit.Mailer)
+        end
+      end)
+    end
+
+    test "is logged without the recipient's address", %{conn: conn} do
+      user = confirmed_user()
+      [local, _domain] = String.split(user.email, "@")
+      {:ok, lv, _html} = live(conn, magic_link_page(nil))
+
+      log = ExUnit.CaptureLog.capture_log(fn -> request_link(lv, user.email) end)
+
+      assert log =~ "[MagicLink] sign-in email not sent"
+      assert log =~ "Recipient address rejected"
+      refute log =~ user.email
+      refute log =~ local
     end
   end
 

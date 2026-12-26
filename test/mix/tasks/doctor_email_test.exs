@@ -40,6 +40,28 @@ defmodule Mix.Tasks.PhoenixKit.DoctorEmailTest do
       assert {:pass, _} = Doctor.email_verdict(false, "support@acme.com", {:integration, "smtp"})
     end
 
+    test "adapters that never use the API client pass with it switched off" do
+      for adapter <- [
+            Swoosh.Adapters.Mua,
+            Swoosh.Adapters.ExAwsAmazonSES,
+            Swoosh.Adapters.ProtonBridge,
+            Swoosh.Adapters.Sandbox,
+            Swoosh.Adapters.Sendmail
+          ] do
+        assert {:pass, _} = Doctor.email_verdict(false, "support@acme.com", {:mailer, adapter}),
+               "#{inspect(adapter)} was said to need the API client"
+      end
+    end
+
+    test "the Sandbox adapter, like Test, takes the placeholder sender" do
+      assert {:pass, _} =
+               Doctor.email_verdict(
+                 false,
+                 "noreply@localhost",
+                 {:mailer, Swoosh.Adapters.Sandbox}
+               )
+    end
+
     test "a mailer with no adapter read is judged as one that may need the client" do
       assert {:warn, _} = Doctor.email_verdict(false, "support@acme.com", {:mailer, nil})
     end

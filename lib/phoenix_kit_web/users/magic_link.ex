@@ -456,7 +456,11 @@ defmodule PhoenixKitWeb.Users.MagicLink do
           :ok
 
         {:error, reason} ->
-          Logger.warning("[MagicLink] sign-in email not sent: #{inspect(reason)}")
+          # The adapter's error can echo the recipient's address: masked, as
+          # in the mailer's own delivery log line.
+          Logger.warning(
+            "[MagicLink] sign-in email not sent: #{Mailer.describe_delivery_error(reason)}"
+          )
       end
     end
 

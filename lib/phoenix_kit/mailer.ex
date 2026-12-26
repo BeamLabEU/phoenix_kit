@@ -634,10 +634,15 @@ defmodule PhoenixKit.Mailer do
   # The term is walked by shape: an exception struct (what Finch, Mint and Req
   # adapters return), a tuple of small integers, an improper list (valid
   # iodata) and a binary that is not UTF-8 are all ordinary error reasons.
+  # In Unicode mode when the text is valid UTF-8, so a local part such as
+  # `josé` is matched whole; a binary that is not UTF-8 is read byte-wise.
   defp redact_delivery_error(text) when is_binary(text) do
-    Regex.replace(~r/[\w.!\#$%&'*+\/=?^`{|}~-]+@[^\s<>"(),;:\[\]\\]+/, text, fn address ->
-      mask_address(address)
-    end)
+    pattern =
+      if String.valid?(text),
+        do: ~r/[\w.!\#$%&'*+\/=?^`{|}~-]+@[^\s<>"(),;:\[\]\\]+/u,
+        else: ~r/[\w.!\#$%&'*+\/=?^`{|}~-]+@[^\s<>"(),;:\[\]\\]+/
+
+    Regex.replace(pattern, text, fn address -> mask_address(address) end)
   end
 
   defp redact_delivery_error([_ | _] = list) do
