@@ -34,4 +34,4 @@ PhoenixKit.Activity.log(%{
   refresh finds committed entries. The tab also includes existing permanent
   `setting.changed` entries for global `storage_*` settings. Resource identity is
   shown separately from changed values; detail links require `dashboard` access.
-- **Cleanup:** `activity_retention_days` setting (default 90). `PhoenixKit.Activity.PruneWorker` runs daily via Oban.
+- **Cleanup is off by default.** `PhoenixKit.Activity.PruneWorker` runs daily via Oban and deletes nothing until `activity_prune_enabled` is `"true"`; then entries older than `activity_retention_days` (default 90) go, `permanent` ones never. Notifications that point at a deleted entry go with it (FK cascade).
