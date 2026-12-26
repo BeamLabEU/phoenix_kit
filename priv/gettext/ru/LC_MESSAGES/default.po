@@ -131,7 +131,7 @@ msgstr "Создать новую учетную запись"
 
 #: lib/phoenix_kit/notifications/channels/email.ex:43
 #: lib/phoenix_kit_web/components/core/dashboard_overview.ex:200
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2646
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2704
 #: lib/phoenix_kit_web/live/settings/notification_messages.ex:491
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:245
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:734
@@ -156,7 +156,7 @@ msgstr "Журналы и аналитика электронной почты"
 #: lib/modules/storage/web/bucket_page.html.heex:221
 #: lib/modules/storage/web/health_component.ex:169
 #: lib/phoenix_kit_web/components/core/dashboard_overview.ex:218
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:927
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:951
 #: lib/phoenix_kit_web/live/users/live_sessions.html.heex:39
 #: lib/phoenix_kit_web/live/users/sessions.html.heex:316
 #, elixir-autogen
@@ -527,10 +527,10 @@ msgstr "Информация об аккаунте"
 #: lib/phoenix_kit_web/components/media_gallery.html.heex:69
 #: lib/phoenix_kit_web/live/components/connected_apps.ex:332
 #: lib/phoenix_kit_web/live/components/library_activity.ex:476
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1324
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1410
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1514
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1584
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1351
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1437
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1541
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1611
 #: lib/phoenix_kit_web/live/components/organization_links.ex:268
 #: lib/phoenix_kit_web/live/components/pending_approvals.ex:348
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:787
@@ -561,7 +561,7 @@ msgid "Actions"
 msgstr "Действия"
 
 #: lib/phoenix_kit_web/components/media_gallery.html.heex:107
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2659
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2717
 #: lib/phoenix_kit_web/live/components/organization_links.ex:404
 #: lib/phoenix_kit_web/live/components/organization_people.ex:318
 #: lib/phoenix_kit_web/live/components/person_organizations.ex:309
@@ -704,8 +704,8 @@ msgstr "Маркированный список"
 #: lib/phoenix_kit_web/live/components/connected_apps.ex:474
 #: lib/phoenix_kit_web/live/components/library_activity.ex:291
 #: lib/phoenix_kit_web/live/components/library_activity.ex:457
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1867
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2313
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1925
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2371
 #: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:82
 #: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:135
 #: lib/phoenix_kit_web/live/components/organization_links.ex:445
@@ -811,8 +811,8 @@ msgstr "Нажмите на иконку галочки или крестика,
 #: lib/phoenix_kit_web/components/media_viewer.html.heex:42
 #: lib/phoenix_kit_web/legal_gettext_manifest.ex:50
 #: lib/phoenix_kit_web/live/components/library_activity.ex:584
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1662
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1830
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1720
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1888
 #: lib/phoenix_kit_web/live/modules/jobs/index.html.heex:567
 #: lib/phoenix_kit_web/live/modules/jobs/index.html.heex:668
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:271
@@ -1608,9 +1608,9 @@ msgstr "Только Владелец может редактировать пр
 #: lib/phoenix_kit/notifications/messages.ex:219
 #: lib/phoenix_kit_web/components/core/preview_card.ex:318
 #: lib/phoenix_kit_web/components/core/preview_card.ex:371
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1414
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1518
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1589
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1441
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1545
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1616
 #: lib/phoenix_kit_web/live/users/libraries.html.heex:127
 #, elixir-autogen, elixir-format
 msgid "Open"
@@ -1729,7 +1729,7 @@ msgstr "Почтовый индекс"
 #: lib/modules/storage/web/profiles_component.ex:310
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:136
 #: lib/phoenix_kit_web/components/language_switcher.ex:480
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1721
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1779
 #: lib/phoenix_kit_web/live/settings/organization.html.heex:359
 #, elixir-autogen, elixir-format
 msgid "Primary"
@@ -1823,8 +1823,8 @@ msgstr "Отклонить все"
 #: lib/phoenix_kit_web/components/core/file_upload.ex:371
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:225
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:273
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2455
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2624
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2513
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2682
 #: lib/phoenix_kit_web/live/components/organization_managers.ex:697
 #: lib/phoenix_kit_web/live/components/passkeys.ex:337
 #: lib/phoenix_kit_web/live/components/passkeys.ex:364
@@ -1871,8 +1871,8 @@ msgstr "Отозвано %{label} у %{role_name}"
 #: lib/modules/storage/web/profiles_component.ex:843
 #: lib/phoenix_kit_web/components/core/role_switcher.ex:128
 #: lib/phoenix_kit_web/live/activity/index.html.heex:59
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2604
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2654
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2662
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2712
 #: lib/phoenix_kit_web/live/users/roles.html.heex:196
 #: lib/phoenix_kit_web/live/users/users.html.heex:193
 #, elixir-autogen, elixir-format
@@ -2013,9 +2013,9 @@ msgstr "Сохранено"
 #: lib/phoenix_kit_web/components/core/markdown_editor.ex:334
 #: lib/phoenix_kit_web/components/core/markdown_editor.ex:418
 #: lib/phoenix_kit_web/live/settings.html.heex:772
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:825
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:976
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1064
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:849
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1000
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1088
 #: lib/phoenix_kit_web/live/settings/users.html.heex:749
 #, elixir-autogen, elixir-format
 msgid "Saving..."
@@ -2045,8 +2045,8 @@ msgstr "Выберите, к каким разделам и модулям эт�
 #: lib/phoenix_kit_web/components/admin_nav.ex:327
 #: lib/phoenix_kit_web/components/layouts/root.html.heex:116
 #: lib/phoenix_kit_web/components/user_dashboard_nav.ex:207
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1429
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1527
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1456
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1554
 #: lib/phoenix_kit_web/live/modules/languages.ex:54
 #: lib/phoenix_kit_web/live/settings.ex:67
 #: lib/phoenix_kit_web/live/settings/api.ex:173
@@ -2111,7 +2111,7 @@ msgstr "Регион/Область"
 #: lib/modules/storage/web/renditions_component.ex:963
 #: lib/modules/storage/web/settings.html.heex:136
 #: lib/modules/storage/web/settings.html.heex:157
-#: lib/modules/storage/web/settings.html.heex:829
+#: lib/modules/storage/web/settings.html.heex:863
 #: lib/phoenix_kit/users/table_columns.ex:339
 #: lib/phoenix_kit_web/components/core/ses_region_check.ex:327
 #: lib/phoenix_kit_web/live/components/connected_apps.ex:328
@@ -2604,7 +2604,7 @@ msgstr "Размер"
 #: lib/phoenix_kit_web/live/activity/index.html.heex:384
 #: lib/phoenix_kit_web/live/activity/index.html.heex:406
 #: lib/phoenix_kit_web/live/activity/show.html.heex:83
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1571
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1598
 #: lib/phoenix_kit_web/live/users/roles.html.heex:125
 #: lib/phoenix_kit_web/live/users/roles.html.heex:150
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:934
@@ -2757,12 +2757,12 @@ msgstr "Секрет приложения"
 msgid "Application name display"
 msgstr "Отображение названия приложения"
 
-#: lib/modules/storage/web/settings.html.heex:723
+#: lib/modules/storage/web/settings.html.heex:757
 #, elixir-autogen, elixir-format
 msgid "Apply Changes"
 msgstr "Применить изменения"
 
-#: lib/modules/storage/web/settings.html.heex:720
+#: lib/modules/storage/web/settings.html.heex:754
 #, elixir-autogen, elixir-format
 msgid "Applying..."
 msgstr "Применение..."
@@ -2823,7 +2823,7 @@ msgstr "Цвет CSS или градиент для фона страницы а
 msgid "Callback URL"
 msgstr "URL обратного вызова"
 
-#: lib/modules/storage/web/settings.html.heex:729
+#: lib/modules/storage/web/settings.html.heex:763
 #, elixir-autogen, elixir-format
 msgid "Changes will be saved immediately"
 msgstr "Изменения будут сохранены немедленно"
@@ -3174,9 +3174,9 @@ msgstr "Управляйте регистрацией пользователей
 #: lib/modules/storage/web/settings.html.heex:145
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:147
 #: lib/phoenix_kit_web/components/media_browser/list_view.html.heex:18
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1321
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1859
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2074
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1348
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1917
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2132
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:682
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:781
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:978
@@ -3219,7 +3219,7 @@ msgstr "Новые пользователи будут созданы как н�
 msgid "No active sessions found."
 msgstr "Активные сессии не найдены."
 
-#: lib/modules/storage/web/settings.html.heex:727
+#: lib/modules/storage/web/settings.html.heex:761
 #, elixir-autogen, elixir-format
 msgid "No changes to apply"
 msgstr "Нет изменений для применения"
@@ -3377,7 +3377,7 @@ msgstr "Роль, назначаемая при регистрации новы�
 msgid "Save All Settings"
 msgstr "Сохранить все настройки"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:827
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:851
 #, elixir-autogen, elixir-format
 msgid "Save Authorization Settings"
 msgstr "Сохранить настройки авторизации"
@@ -3445,7 +3445,7 @@ msgstr "Показывать поле имени пользователя при
 msgid "Site Address (URL)"
 msgstr "Адрес сайта (URL)"
 
-#: lib/modules/storage/web/settings.html.heex:756
+#: lib/modules/storage/web/settings.html.heex:790
 #, elixir-autogen, elixir-format
 msgid "Soon"
 msgstr "Скоро"
@@ -4391,7 +4391,7 @@ msgstr "Предоставьте доступ к Google Docs и Google Drive"
 
 #: lib/modules/storage/web/bucket_page.html.heex:318
 #: lib/modules/storage/web/health_component.ex:138
-#: lib/modules/storage/web/settings.ex:165
+#: lib/modules/storage/web/settings.ex:166
 #, elixir-autogen, elixir-format
 msgid "Health"
 msgstr "Состояние"
@@ -4635,25 +4635,15 @@ msgstr "Текущий лимит: %{count} файлов"
 msgid "%{mb}MB per file, up to %{count} files at once"
 msgstr "%{mb} МБ на файл, до %{count} файлов за раз"
 
-#: lib/modules/storage/web/settings.html.heex:609
+#: lib/modules/storage/web/settings.html.heex:629
 #, elixir-autogen, elixir-format
 msgid "Keep trashed files for (days)"
 msgstr "Хранить файлы в корзине (дней)"
 
-#: lib/modules/storage/web/settings.html.heex:612
-#, elixir-autogen, elixir-format
-msgid "A file or folder in the trash can be restored until this many days have passed; then it is deleted for good."
-msgstr "Файл или папку из корзины можно восстановить, пока не пройдёт это количество дней; после этого они удаляются навсегда."
-
-#: lib/modules/storage/web/settings.html.heex:629
+#: lib/modules/storage/web/settings.html.heex:663
 #, elixir-autogen, elixir-format
 msgid "Keep the bucket log for (days)"
 msgstr "Хранить журнал бакета (дней)"
-
-#: lib/modules/storage/web/settings.html.heex:632
-#, elixir-autogen, elixir-format
-msgid "Entries in each bucket's log are removed after this many days."
-msgstr "Записи в журнале каждого бакета удаляются по истечении этого количества дней."
 
 #: lib/modules/storage/web/settings.html.heex:528
 #, elixir-autogen, elixir-format
@@ -4670,7 +4660,7 @@ msgstr "Медиа-бакеты"
 msgid "Media Configuration"
 msgstr "Конфигурация медиа"
 
-#: lib/modules/storage/web/settings.html.heex:755
+#: lib/modules/storage/web/settings.html.heex:789
 #, elixir-autogen, elixir-format
 msgid "Media Stats"
 msgstr "Статистика медиа"
@@ -4690,15 +4680,15 @@ msgstr "Участник удалён из организации"
 #: lib/phoenix_kit_web/live/components/library_preferences.ex:69
 #: lib/phoenix_kit_web/live/components/library_preferences.ex:363
 #: lib/phoenix_kit_web/live/components/library_preferences.ex:365
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1453
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1536
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1480
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1563
 #: lib/phoenix_kit_web/live/users/libraries.html.heex:103
 #: lib/phoenix_kit_web/live/users/user_details.ex:210
 #, elixir-autogen, elixir-format
 msgid "Members"
 msgstr "Участники"
 
-#: lib/modules/storage/web/settings.html.heex:903
+#: lib/modules/storage/web/settings.html.heex:937
 #: lib/phoenix_kit_web/components/core/integration_picker.ex:186
 #: lib/phoenix_kit_web/live/users/media_storage.ex:564
 #, elixir-autogen, elixir-format
@@ -4915,7 +4905,7 @@ msgstr "Удалить из организации"
 msgid "Remove this member from the organization?"
 msgstr "Удалить этого участника из организации?"
 
-#: lib/modules/storage/web/settings.html.heex:797
+#: lib/modules/storage/web/settings.html.heex:831
 #, elixir-autogen, elixir-format
 msgid "Repair Media Module"
 msgstr "Восстановить медиамодуль"
@@ -5041,7 +5031,7 @@ msgid "Test failed"
 msgstr "Проверка не удалась"
 
 #: lib/modules/storage/web/bucket_form.html.heex:361
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2293
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2351
 #: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:904
 #: lib/phoenix_kit_web/live/integrations/my_integrations.ex:220
 #: lib/phoenix_kit_web/live/integrations/my_integrations.ex:324
@@ -5881,8 +5871,8 @@ msgid "Enable and Configure Languages"
 msgstr "Включить и настроить языки"
 
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:353
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1916
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1994
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1974
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2052
 #: lib/phoenix_kit_web/live/modules/languages.html.heex:172
 #, elixir-autogen
 msgid "Done"
@@ -5900,7 +5890,7 @@ msgstr "Изменить порядок"
 #: lib/modules/storage/web/profiles_component.ex:582
 #: lib/modules/storage/web/profiles_component.ex:651
 #: lib/phoenix_kit_web/live/components/library_preferences.ex:34
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1343
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1370
 #: lib/phoenix_kit_web/live/modules/languages.html.heex:179
 #: lib/phoenix_kit_web/live/modules/languages.html.heex:351
 #: lib/phoenix_kit_web/live/users/libraries.html.heex:85
@@ -6099,7 +6089,7 @@ msgstr "Включить в статическую карту сайта"
 
 #: lib/modules/sitemap/web/settings.ex:90
 #: lib/modules/sitemap/web/settings.html.heex:511
-#: lib/modules/storage/web/settings.ex:167
+#: lib/modules/storage/web/settings.ex:168
 #, elixir-autogen
 msgid "Configuration"
 msgstr "Конфигурация"
@@ -6341,6 +6331,7 @@ msgstr "Дата"
 
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:647
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:654
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1691
 #, elixir-autogen, elixir-format
 msgid "Delete permanently"
 msgstr "Удалить навсегда"
@@ -6488,7 +6479,7 @@ msgstr "Новая папка"
 #: lib/phoenix_kit_web/components/core/pagination.ex:365
 #: lib/phoenix_kit_web/components/core/preview_card.ex:223
 #: lib/phoenix_kit_web/live/components/library_activity.ex:539
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1989
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2047
 #: lib/phoenix_kit_web/live/modules/jobs/index.html.heex:148
 #: lib/phoenix_kit_web/live/modules/jobs/index.html.heex:345
 #, elixir-autogen, elixir-format
@@ -6562,8 +6553,8 @@ msgstr "Предыдущий (←)"
 #: lib/phoenix_kit_web/components/folder_explorer.ex:818
 #: lib/phoenix_kit_web/components/media_browser/grid_view.html.heex:155
 #: lib/phoenix_kit_web/components/media_browser/list_view.html.heex:273
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1437
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1875
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1464
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1933
 #: lib/phoenix_kit_web/live/components/passkeys.ex:328
 #, elixir-autogen, elixir-format
 msgid "Rename"
@@ -6617,8 +6608,8 @@ msgstr "Эта папка пуста."
 
 #: lib/phoenix_kit_web/components/folder_explorer.ex:453
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:420
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1480
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1615
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1507
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1642
 #, elixir-autogen, elixir-format
 msgid "Trash"
 msgstr "Корзина"
@@ -6692,7 +6683,7 @@ msgstr[2] "%{count} не загружено"
 #: lib/phoenix_kit_web/components/media_browser/helpers.ex:1179
 #: lib/phoenix_kit_web/components/media_browser/removal_modal.ex:191
 #: lib/phoenix_kit_web/live/components/library_activity.ex:81
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1088
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1104
 #: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:368
 #, elixir-autogen, elixir-format
 msgid "%{count} file"
@@ -7208,7 +7199,7 @@ msgstr "Перенаправление…"
 
 #: lib/phoenix_kit_web/components/core/form_actions.ex:103
 #: lib/phoenix_kit_web/components/core/save_button.ex:56
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1873
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1931
 #: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:873
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:301
 #, elixir-autogen, elixir-format
@@ -7330,7 +7321,7 @@ msgstr "Предпросмотр"
 #: lib/phoenix_kit_web/components/core/date_nav.ex:121
 #: lib/phoenix_kit_web/components/core/preview_card.ex:214
 #: lib/phoenix_kit_web/live/components/library_activity.ex:530
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1977
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2035
 #: lib/phoenix_kit_web/live/modules/jobs/index.html.heex:137
 #: lib/phoenix_kit_web/live/modules/jobs/index.html.heex:331
 #, elixir-autogen, elixir-format
@@ -7727,7 +7718,7 @@ msgstr[2] "%{count} событий"
 #: lib/phoenix_kit_web/live/activity/index.ex:54
 #: lib/phoenix_kit_web/live/activity/index.html.heex:5
 #: lib/phoenix_kit_web/live/activity/index.html.heex:315
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1266
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1293
 #, elixir-autogen, elixir-format
 msgid "Activity"
 msgstr "Активность"
@@ -7792,7 +7783,7 @@ msgid "Date & Time"
 msgstr "Дата и время"
 
 #: lib/modules/storage/web/library_sync.ex:89
-#: lib/modules/storage/web/settings.ex:649
+#: lib/modules/storage/web/settings.ex:672
 #: lib/modules/storage/web/settings.html.heex:249
 #: lib/modules/storage/web/settings.html.heex:289
 #: lib/phoenix_kit_web/components/core/activity_list.ex:39
@@ -8838,7 +8829,7 @@ msgstr "Фоновое изображение"
 msgid "Bake Etcher annotation shapes (rectangles, marker strokes, etc.) into a file's grid thumbnail, regenerated in the background when annotations change. With this off the grid shows the plain thumbnail and no annotated variant is generated. ImageMagick is required when enabled."
 msgstr "Запекать фигуры аннотаций Etcher (прямоугольники, штрихи маркера и т. д.) в миниатюру файла в сетке, перегенерируя её в фоне при изменении аннотаций. Когда выключено, в сетке показывается обычная миниатюра, а аннотированный вариант не создаётся. При включении требуется ImageMagick."
 
-#: lib/modules/storage/web/settings.html.heex:765
+#: lib/modules/storage/web/settings.html.heex:799
 #, elixir-autogen, elixir-format
 msgid "Browse files no longer attached to any record (orphaned media) so you can review or delete them."
 msgstr "Просматривайте файлы, больше не привязанные ни к одной записи (потерянные медиа), чтобы просмотреть или удалить их."
@@ -8985,7 +8976,7 @@ msgstr "Не удалось установить изображение"
 msgid "Failed to update the header"
 msgstr "Не удалось обновить заголовок"
 
-#: lib/modules/storage/web/settings.html.heex:774
+#: lib/modules/storage/web/settings.html.heex:808
 #, elixir-autogen, elixir-format
 msgid "Find Orphaned Files"
 msgstr "Найти несвязанные файлы"
@@ -9264,7 +9255,7 @@ msgstr "Бесплатный тариф включает ежемесячную 
 msgid "Unread"
 msgstr "Непрочитанные"
 
-#: lib/modules/storage/web/settings.html.heex:752
+#: lib/modules/storage/web/settings.html.heex:786
 #, elixir-autogen, elixir-format
 msgid "View storage usage and media statistics. Coming soon."
 msgstr "Просмотр использования хранилища и статистики медиа. Скоро."
@@ -9707,19 +9698,19 @@ msgid "New User Defaults"
 msgstr "Значения по умолчанию для новых пользователей"
 
 #: lib/modules/storage/web/bucket_page.ex:325
-#: lib/modules/storage/web/settings.ex:452
+#: lib/modules/storage/web/settings.ex:475
 #, elixir-autogen, elixir-format
 msgid "Bucket deleted successfully"
 msgstr "Бакет успешно удалён"
 
 #: lib/modules/storage/web/bucket_page.ex:307
-#: lib/modules/storage/web/settings.ex:375
+#: lib/modules/storage/web/settings.ex:398
 #, elixir-autogen, elixir-format
 msgid "Bucket disabled successfully"
 msgstr "Бакет успешно отключён"
 
 #: lib/modules/storage/web/bucket_page.ex:306
-#: lib/modules/storage/web/settings.ex:374
+#: lib/modules/storage/web/settings.ex:397
 #, elixir-autogen, elixir-format
 msgid "Bucket enabled successfully"
 msgstr "Бакет успешно включён"
@@ -9728,37 +9719,37 @@ msgstr "Бакет успешно включён"
 #: lib/modules/storage/web/bucket_page.ex:98
 #: lib/modules/storage/web/bucket_page.ex:161
 #: lib/modules/storage/web/bucket_page.ex:368
-#: lib/modules/storage/web/settings.ex:365
-#: lib/modules/storage/web/settings.ex:457
+#: lib/modules/storage/web/settings.ex:388
+#: lib/modules/storage/web/settings.ex:480
 #, elixir-autogen, elixir-format
 msgid "Bucket not found"
 msgstr "Хранилище не найдено"
 
 #: lib/modules/storage/web/bucket_page.ex:338
 #: lib/modules/storage/web/bucket_page.ex:343
-#: lib/modules/storage/web/settings.ex:469
+#: lib/modules/storage/web/settings.ex:492
 #, elixir-autogen, elixir-format
 msgid "Failed to delete bucket"
 msgstr "Не удалось удалить бакет"
 
-#: lib/modules/storage/web/settings.ex:496
+#: lib/modules/storage/web/settings.ex:519
 #, elixir-autogen, elixir-format
 msgid "Failed to repair: %{reason}"
 msgstr "Не удалось восстановить: %{reason}"
 
 #: lib/modules/storage/web/bucket_form.ex:398
 #: lib/modules/storage/web/bucket_page.ex:316
-#: lib/modules/storage/web/settings.ex:385
+#: lib/modules/storage/web/settings.ex:408
 #, elixir-autogen, elixir-format
 msgid "Failed to update bucket"
 msgstr "Не удалось обновить бакет"
 
-#: lib/modules/storage/web/settings.ex:486
+#: lib/modules/storage/web/settings.ex:509
 #, elixir-autogen, elixir-format
 msgid "Storage module repaired: %{summary}"
 msgstr "Модуль хранилища восстановлен: %{summary}"
 
-#: lib/modules/storage/web/settings.ex:357
+#: lib/modules/storage/web/settings.ex:380
 #, elixir-autogen, elixir-format
 msgid "Storage settings updated successfully"
 msgstr "Настройки хранилища успешно обновлены"
@@ -10900,8 +10891,8 @@ msgid "Incomplete credentials"
 msgstr "Неполные учётные данные"
 
 #: lib/modules/storage/web/bucket_page.html.heex:77
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1700
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2463
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1758
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2521
 #: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:62
 #: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:143
 #: lib/phoenix_kit_web/live/settings/send_profile_form.html.heex:29
@@ -10964,7 +10955,7 @@ msgstr "Оставьте пустым для значения gen_smtp по ум
 msgid "Local path users land on after signing in."
 msgstr "Локальный путь, на который попадают пользователи после входа."
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1445
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1472
 #: lib/phoenix_kit_web/live/settings/send_profiles.html.heex:103
 #: lib/phoenix_kit_web/live/settings/send_profiles.html.heex:135
 #, elixir-autogen, elixir-format
@@ -11192,7 +11183,7 @@ msgstr "Требовать подтверждение почты перед ис
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:589
 #: lib/phoenix_kit_web/components/media_browser/helpers.ex:770
 #: lib/phoenix_kit_web/components/media_canvas_viewer.html.heex:1029
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1633
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1674
 #: lib/phoenix_kit_web/live/notifications/inbox.ex:384
 #: lib/phoenix_kit_web/live/users/relationship_types.ex:276
 #, elixir-autogen, elixir-format
@@ -11251,7 +11242,7 @@ msgid "Save sender identity"
 msgstr "Сохранить данные отправителя"
 
 #: lib/modules/storage/web/bucket_form.html.heex:170
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2465
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2523
 #: lib/phoenix_kit_web/live/settings/send_profile_form.html.heex:33
 #, elixir-autogen, elixir-format
 msgid "Select an integration..."
@@ -12284,7 +12275,7 @@ msgstr "Выбрать аудио"
 msgid "Select Avatar"
 msgstr "Выбрать аватар"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1082
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1106
 #, elixir-autogen, elixir-format
 msgid "Select Background Image"
 msgstr "Выбрать фоновое изображение"
@@ -12301,7 +12292,7 @@ msgstr "Выбрать изображения"
 
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1181
 #: lib/phoenix_kit_web/live/settings.html.heex:816
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1083
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1107
 #, elixir-autogen, elixir-format
 msgid "Select Logo"
 msgstr "Выбрать логотип"
@@ -14295,7 +14286,7 @@ msgstr "сеансов"
 #: lib/modules/storage/web/profiles_component.ex:569
 #: lib/modules/storage/web/profiles_component.ex:589
 #: lib/modules/storage/web/profiles_component.ex:801
-#: lib/modules/storage/web/settings.ex:161
+#: lib/modules/storage/web/settings.ex:162
 #, elixir-autogen, elixir-format
 msgid "Buckets"
 msgstr "Бакеты"
@@ -15523,7 +15514,7 @@ msgstr "Писать пользователям, когда неудачные �
 msgid "Failures in one hour that trigger the email"
 msgstr "Неудачи за час, которые вызывают письмо"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:808
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:831
 #, elixir-autogen, elixir-format
 msgid "Keep records for (days)"
 msgstr "Хранить записи (дней)"
@@ -15752,7 +15743,7 @@ msgid "Library name"
 msgstr "Название библиотеки"
 
 #: lib/modules/storage/web/libraries_component.ex:343
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2059
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2117
 #, elixir-autogen, elixir-format
 msgid "New library"
 msgstr "Новая библиотека"
@@ -15776,11 +15767,11 @@ msgstr "Библиотека не найдена"
 #: lib/modules/storage/web/library_page.html.heex:10
 #: lib/modules/storage/web/profiles_component.ex:570
 #: lib/modules/storage/web/profiles_component.ex:618
-#: lib/modules/storage/web/settings.ex:164
+#: lib/modules/storage/web/settings.ex:165
 #: lib/modules/storage/web/settings.html.heex:452
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:281
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1257
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1286
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1284
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1313
 #: lib/phoenix_kit_web/live/users/libraries.ex:45
 #: lib/phoenix_kit_web/live/users/libraries.ex:124
 #: lib/phoenix_kit_web/live/users/libraries.ex:198
@@ -15827,29 +15818,29 @@ msgstr "Продолжить с Google"
 msgid "Allow user libraries"
 msgstr "Разрешить пользовательские библиотеки"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1159
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1186
 #: lib/phoenix_kit_web/live/users/libraries.ex:293
 #, elixir-autogen, elixir-format
 msgid "Contributor"
 msgstr "Участник-автор"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:578
+#: lib/phoenix_kit_web/live/components/library_settings.ex:594
 #, elixir-autogen, elixir-format
 msgid "Could not leave the library"
 msgstr "Не удалось покинуть библиотеку"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:478
+#: lib/phoenix_kit_web/live/components/library_settings.ex:481
 #, elixir-autogen, elixir-format
 msgid "Default library changed"
 msgstr "Библиотека по умолчанию изменена"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1545
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2624
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1572
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2682
 #, elixir-autogen, elixir-format
 msgid "Leave"
 msgstr "Покинуть"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1543
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1570
 #, elixir-autogen, elixir-format
 msgid "Leave “%{name}”?"
 msgstr "Покинуть «%{name}»?"
@@ -15864,17 +15855,17 @@ msgstr "Библиотеки недоступны"
 msgid "Libraries per user"
 msgstr "Библиотек на пользователя"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:492
+#: lib/phoenix_kit_web/live/components/library_settings.ex:495
 #, elixir-autogen, elixir-format
 msgid "Library moved to the trash"
 msgstr "Библиотека перемещена в корзину"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:448
+#: lib/phoenix_kit_web/live/components/library_settings.ex:451
 #, elixir-autogen, elixir-format
 msgid "Library renamed"
 msgstr "Библиотека переименована"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:803
+#: lib/phoenix_kit_web/live/components/library_settings.ex:819
 #, elixir-autogen, elixir-format
 msgid "Library “%{name}” created"
 msgstr "Библиотека «%{name}» создана"
@@ -15885,38 +15876,38 @@ msgid "Manage libraries"
 msgstr "Управление библиотеками"
 
 #: lib/phoenix_kit/users/relationship_types.ex:354
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1158
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1185
 #: lib/phoenix_kit_web/live/users/libraries.ex:292
 #, elixir-autogen, elixir-format
 msgid "Manager"
 msgstr "Менеджер"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:528
+#: lib/phoenix_kit_web/live/components/library_settings.ex:544
 #, elixir-autogen, elixir-format
 msgid "Member added"
 msgstr "Участник добавлен"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:560
+#: lib/phoenix_kit_web/live/components/library_settings.ex:576
 #, elixir-autogen, elixir-format
 msgid "Member removed"
 msgstr "Участник удалён"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1149
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1165
 #, elixir-autogen, elixir-format
 msgid "Move “%{name}” to the trash? Its files are deleted for good after the trash period, and its members lose it now."
 msgstr "Переместить «%{name}» в корзину? Её файлы будут удалены навсегда по истечении срока корзины, а участники теряют к ней доступ сразу."
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1066
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1082
 #, elixir-autogen, elixir-format
 msgid "Name %{error}"
 msgstr "Название %{error}"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2587
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2645
 #, elixir-autogen, elixir-format
 msgid "No members yet: only the owner can see this library."
 msgstr "Участников пока нет: эту библиотеку видит только владелец."
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:531
+#: lib/phoenix_kit_web/live/components/library_settings.ex:547
 #, elixir-autogen, elixir-format
 msgid "No user has that email"
 msgstr "Нет пользователя с таким адресом электронной почты"
@@ -15939,7 +15930,7 @@ msgstr "Открытие библиотеки пользователя запи�
 
 #: lib/modules/storage/web/libraries_component.ex:545
 #: lib/phoenix_kit/users/roles.ex:508
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1157
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1184
 #: lib/phoenix_kit_web/live/settings/api.html.heex:410
 #: lib/phoenix_kit_web/live/settings/api.html.heex:977
 #: lib/phoenix_kit_web/live/users/libraries.ex:291
@@ -15953,7 +15944,7 @@ msgstr "Владелец"
 msgid "Private links last (hours)"
 msgstr "Срок действия приватных ссылок (часы)"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:550
+#: lib/phoenix_kit_web/live/components/library_settings.ex:566
 #, elixir-autogen, elixir-format
 msgid "Role changed"
 msgstr "Роль изменена"
@@ -15964,7 +15955,7 @@ msgstr "Роль изменена"
 msgid "Security"
 msgstr "Безопасность"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1508
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1535
 #, elixir-autogen, elixir-format
 msgid "Shared with me"
 msgstr "Доступные мне"
@@ -15979,12 +15970,12 @@ msgstr "Это не относится к этой библиотеке"
 msgid "The libraries you own or are a member of"
 msgstr "Библиотеки, которыми Вы владеете или в которых состоите"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1067
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1083
 #, elixir-autogen, elixir-format
 msgid "The library could not be saved"
 msgstr "Не удалось сохранить библиотеку"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:534
+#: lib/phoenix_kit_web/live/components/library_settings.ex:550
 #, elixir-autogen, elixir-format
 msgid "The owner is always in the library"
 msgstr "Владелец всегда состоит в библиотеке"
@@ -16015,7 +16006,7 @@ msgstr "Настройки пользовательских библиотек �
 msgid "Users with the Storage permission can keep libraries of their own, private to them and the members they add. Their files are served only through links that expire."
 msgstr "Пользователи с разрешением «Хранилище» могут вести собственные библиотеки, доступные только им и добавленным участникам. Их файлы отдаются только по ссылкам с ограниченным сроком действия."
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1160
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1187
 #: lib/phoenix_kit_web/live/users/libraries.ex:294
 #, elixir-autogen, elixir-format
 msgid "Viewer"
@@ -16026,41 +16017,41 @@ msgstr "Наблюдатель"
 msgid "You have no libraries yet."
 msgstr "У Вас пока нет библиотек."
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:511
-#: lib/phoenix_kit_web/live/components/library_settings.ex:806
+#: lib/phoenix_kit_web/live/components/library_settings.ex:527
+#: lib/phoenix_kit_web/live/components/library_settings.ex:822
 #, elixir-autogen, elixir-format
 msgid "You have reached the number of libraries you may own"
 msgstr "Вы достигли максимального числа библиотек, которыми можете владеть"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:575
+#: lib/phoenix_kit_web/live/components/library_settings.ex:591
 #, elixir-autogen, elixir-format
 msgid "You left “%{name}”"
 msgstr "Вы покинули «%{name}»"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:471
-#: lib/phoenix_kit_web/live/components/library_settings.ex:480
+#: lib/phoenix_kit_web/live/components/library_settings.ex:474
+#: lib/phoenix_kit_web/live/components/library_settings.ex:483
 #, elixir-autogen, elixir-format
 msgid "You may not change this library"
 msgstr "Вы не можете изменить эту библиотеку"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:809
+#: lib/phoenix_kit_web/live/components/library_settings.ex:825
 #, elixir-autogen, elixir-format
 msgid "You may not create libraries"
 msgstr "Вы не можете создавать библиотеки"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:543
-#: lib/phoenix_kit_web/live/components/library_settings.ex:553
-#: lib/phoenix_kit_web/live/components/library_settings.ex:563
+#: lib/phoenix_kit_web/live/components/library_settings.ex:559
+#: lib/phoenix_kit_web/live/components/library_settings.ex:569
+#: lib/phoenix_kit_web/live/components/library_settings.ex:579
 #, elixir-autogen, elixir-format
 msgid "You may not manage this library's members"
 msgstr "Вы не можете управлять участниками этой библиотеки"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:454
+#: lib/phoenix_kit_web/live/components/library_settings.ex:457
 #, elixir-autogen, elixir-format
 msgid "You may not rename this library"
 msgstr "Вы не можете переименовать эту библиотеку"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:494
+#: lib/phoenix_kit_web/live/components/library_settings.ex:497
 #, elixir-autogen, elixir-format
 msgid "You may not trash this library"
 msgstr "Вы не можете переместить эту библиотеку в корзину"
@@ -16100,22 +16091,22 @@ msgstr[1] "У %{count} сохранённых объектов ещё нет з�
 msgstr[2] "У %{count} сохранённых объектов ещё нет записанного расположения. Оно ищется в фоне, а объекты пока продолжают отдаваться."
 
 #: lib/modules/storage/web/bucket_page.ex:335
-#: lib/modules/storage/web/settings.ex:466
+#: lib/modules/storage/web/settings.ex:489
 #, elixir-autogen, elixir-format
 msgid "This bucket still holds files, so it cannot be deleted. Disable it to stop storing new files there."
 msgstr "В этом бакете ещё есть файлы, поэтому его нельзя удалить. Отключите его, чтобы новые файлы туда больше не сохранялись."
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1617
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1646
 #, elixir-autogen, elixir-format
 msgid "A library in the trash is deleted for good, with its files, after the trash period."
 msgstr "Библиотека в корзине удаляется навсегда вместе с файлами по истечении срока корзины."
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:501
+#: lib/phoenix_kit_web/live/components/library_settings.ex:517
 #, elixir-autogen, elixir-format
 msgid "Library “%{name}” restored"
 msgstr "Библиотека «%{name}» восстановлена"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:517
+#: lib/phoenix_kit_web/live/components/library_settings.ex:533
 #, elixir-autogen, elixir-format
 msgid "The library could not be restored"
 msgstr "Не удалось восстановить библиотеку"
@@ -16152,7 +16143,7 @@ msgstr "Добавить бакет"
 
 #: lib/modules/storage/web/profiles_component.ex:312
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:137
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1721
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1779
 #, elixir-autogen, elixir-format
 msgid "Backup"
 msgstr "Резервная копия"
@@ -16161,9 +16152,9 @@ msgstr "Резервная копия"
 #: lib/modules/storage/web/library_page.html.heex:165
 #: lib/modules/storage/web/profiles_component.ex:834
 #: lib/phoenix_kit_web/components/core/repair_log.ex:37
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1727
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2477
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2499
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1785
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2535
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2557
 #, elixir-autogen, elixir-format
 msgid "Bucket"
 msgstr "Бакет"
@@ -16248,7 +16239,7 @@ msgstr "Показаны первые %{count} из %{total}."
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:139
 #: lib/phoenix_kit_web/components/media_canvas_viewer.html.heex:821
 #: lib/phoenix_kit_web/live/components/library_preferences.ex:395
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2539
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2597
 #: lib/phoenix_kit_web/live/users/media_storage.ex:66
 #: lib/phoenix_kit_web/live/users/media_storage.ex:122
 #: lib/phoenix_kit_web/live/users/media_storage.ex:148
@@ -16283,7 +16274,7 @@ msgstr "Профиль хранения сохранён"
 
 #: lib/modules/storage/web/profiles_component.ex:524
 #: lib/modules/storage/web/profiles_component.ex:647
-#: lib/modules/storage/web/settings.ex:162
+#: lib/modules/storage/web/settings.ex:163
 #: lib/modules/storage/web/settings.html.heex:432
 #, elixir-autogen, elixir-format
 msgid "Storage profiles"
@@ -16302,7 +16293,7 @@ msgstr "Согласователь поставлен в очередь. Обн�
 #: lib/modules/storage/web/health_component.ex:120
 #: lib/modules/storage/web/library_page.ex:374
 #: lib/modules/storage/web/library_sync.ex:110
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2396
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2454
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:171
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:218
 #, elixir-autogen, elixir-format
@@ -16379,84 +16370,84 @@ msgstr "Просторный вид"
 msgid "Compact view"
 msgstr "Компактный вид"
 
-#: lib/modules/storage/web/settings.html.heex:820
+#: lib/modules/storage/web/settings.html.heex:854
 #, elixir-autogen, elixir-format
 msgid "Check again"
 msgstr "Проверить снова"
 
-#: lib/modules/storage/web/settings.ex:172
+#: lib/modules/storage/web/settings.ex:173
 #, elixir-autogen, elixir-format
 msgid "External libraries"
 msgstr "Внешние библиотеки"
 
-#: lib/modules/storage/web/settings.ex:669
+#: lib/modules/storage/web/settings.ex:692
 #, elixir-autogen, elixir-format
 msgid "Image variants, resizing and conversion"
 msgstr "Варианты изображений, изменение размера и конвертация"
 
-#: lib/modules/storage/web/settings.ex:643
+#: lib/modules/storage/web/settings.ex:666
 #, elixir-autogen, elixir-format
 msgid "Not found on this server: %{tools}."
 msgstr "Не найдено на этом сервере: %{tools}."
 
-#: lib/modules/storage/web/settings.ex:681
+#: lib/modules/storage/web/settings.ex:704
 #, elixir-autogen, elixir-format
 msgid "PDF page count and metadata"
 msgstr "Число страниц и метаданные PDF"
 
-#: lib/modules/storage/web/settings.ex:680
+#: lib/modules/storage/web/settings.ex:703
 #, elixir-autogen, elixir-format
 msgid "PDF preview images"
 msgstr "Изображения предпросмотра PDF"
 
-#: lib/modules/storage/web/settings.html.heex:813
+#: lib/modules/storage/web/settings.html.heex:847
 #, elixir-autogen, elixir-format
 msgid "Programs on this server that media processing runs."
 msgstr "Программы на этом сервере, которые запускает обработка медиа."
 
-#: lib/modules/storage/web/settings.html.heex:783
+#: lib/modules/storage/web/settings.html.heex:817
 #, elixir-autogen, elixir-format
 msgid "Put back what storage needs: a bucket, a writable bucket in the Default profile, a copy count its buckets can hold. Resets the default dimensions. Keeps your buckets, redundancy and files."
 msgstr "Восстанавливает то, что нужно хранилищу: бакет, доступный для записи бакет в профиле «По умолчанию» и число копий, которое вмещают его бакеты. Сбрасывает размеры по умолчанию. Бакеты, резервирование и файлы сохраняются."
 
-#: lib/modules/storage/web/settings.html.heex:791
+#: lib/modules/storage/web/settings.html.heex:825
 #, elixir-autogen, elixir-format
 msgid "This resets the default dimensions and fixes missing bucket setup. Buckets, redundancy and uploaded files are kept. Continue?"
 msgstr "Размеры по умолчанию будут сброшены, а недостающая настройка бакетов исправлена. Бакеты, резервирование и загруженные файлы сохранятся. Продолжить?"
 
-#: lib/modules/storage/web/settings.html.heex:827
+#: lib/modules/storage/web/settings.html.heex:861
 #, elixir-autogen, elixir-format
 msgid "Tool"
 msgstr "Инструмент"
 
-#: lib/modules/storage/web/settings.ex:168
+#: lib/modules/storage/web/settings.ex:169
 #: lib/phoenix_kit/api/public_discovery/guide.ex:152
 #: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:362
 #, elixir-autogen, elixir-format
 msgid "Tools"
 msgstr "Инструменты"
 
-#: lib/modules/storage/web/settings.html.heex:828
+#: lib/modules/storage/web/settings.html.heex:862
 #, elixir-autogen, elixir-format
 msgid "Used for"
 msgstr "Используется для"
 
-#: lib/modules/storage/web/settings.ex:679
+#: lib/modules/storage/web/settings.ex:702
 #, elixir-autogen, elixir-format
 msgid "Video dimensions, duration and capture date"
 msgstr "Размеры, длительность и дата съёмки видео"
 
-#: lib/modules/storage/web/settings.ex:678
+#: lib/modules/storage/web/settings.ex:701
 #, elixir-autogen, elixir-format
 msgid "Video variants and thumbnails"
 msgstr "Варианты и миниатюры видео"
 
-#: lib/modules/storage/web/settings.ex:670
+#: lib/modules/storage/web/settings.ex:693
 #, elixir-autogen, elixir-format
 msgid "Zoomable tiles for large images"
 msgstr "Масштабируемые тайлы для больших изображений"
 
-#: lib/modules/storage/web/settings.ex:615
+#: lib/modules/storage/web/settings.ex:638
 #, elixir-autogen, elixir-format
 msgid "added %{count} bucket to the Default profile"
 msgid_plural "added %{count} buckets to the Default profile"
@@ -16464,17 +16455,17 @@ msgstr[0] "добавлен %{count} бакет в профиль «По умо�
 msgstr[1] "добавлено %{count} бакета в профиль «По умолчанию»"
 msgstr[2] "добавлено %{count} бакетов в профиль «По умолчанию»"
 
-#: lib/modules/storage/web/settings.ex:629
+#: lib/modules/storage/web/settings.ex:652
 #, elixir-autogen, elixir-format
 msgid "cleared the missing default bucket"
 msgstr "сброшен отсутствующий бакет по умолчанию"
 
-#: lib/modules/storage/web/settings.ex:612
+#: lib/modules/storage/web/settings.ex:635
 #, elixir-autogen, elixir-format
 msgid "created bucket '%{name}'"
 msgstr "создан бакет «%{name}»"
 
-#: lib/modules/storage/web/settings.ex:622
+#: lib/modules/storage/web/settings.ex:645
 #, elixir-autogen, elixir-format
 msgid "lowered the Default profile to %{count} copy"
 msgid_plural "lowered the Default profile to %{count} copies"
@@ -16557,12 +16548,12 @@ msgstr "Перенести ключи всех таких бакетов в ин
 msgid "Move this bucket's keys into an integration? The bucket keeps working."
 msgstr "Перенести ключи этого бакета в интеграцию? Бакет продолжит работать."
 
-#: lib/modules/storage/web/settings.ex:417
+#: lib/modules/storage/web/settings.ex:440
 #, elixir-autogen, elixir-format
 msgid "Moved %{moved} bucket(s); %{failed} could not be moved and were left as they were."
 msgstr "Перенесено бакетов: %{moved}; не удалось перенести: %{failed} — они остались без изменений."
 
-#: lib/modules/storage/web/settings.ex:407
+#: lib/modules/storage/web/settings.ex:430
 #, elixir-autogen, elixir-format
 msgid "Moved the keys of %{count} bucket into an integration."
 msgid_plural "Moved the keys of %{count} buckets into an integration."
@@ -16575,7 +16566,7 @@ msgstr[2] "Ключи %{count} бакетов перенесены в интег
 msgid "Moving keys creates an integration, which needs access to Integrations."
 msgstr "Перенос ключей создаёт интеграцию, для чего нужен доступ к разделу «Интеграции»."
 
-#: lib/modules/storage/web/settings.ex:430
+#: lib/modules/storage/web/settings.ex:453
 #, elixir-autogen, elixir-format
 msgid "Moving keys creates integrations, which needs access to Integrations."
 msgstr "Перенос ключей создаёт интеграции, для чего нужен доступ к разделу «Интеграции»."
@@ -16587,7 +16578,7 @@ msgstr "Соединения с объектным хранилищем пока
 
 #: lib/modules/storage/web/bucket_form.html.heex:424
 #: lib/modules/storage/web/libraries_component.ex:518
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:893
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:917
 #, elixir-autogen, elixir-format
 msgid "No limit"
 msgstr "Без ограничений"
@@ -16667,43 +16658,43 @@ msgstr "Этот бакет использует ключи, сохранённ�
 msgid "Allow their own buckets"
 msgstr "Разрешить собственные бакеты"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2320
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2378
 #, elixir-autogen, elixir-format
 msgid "Creating…"
 msgstr "Создание…"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2251
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2309
 #, elixir-autogen, elixir-format
 msgid "Everything this library stores lives in your bucket."
 msgstr "Всё, что сохраняет эта библиотека, хранится в вашем бакете."
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2274
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2332
 #, elixir-autogen, elixir-format
 msgid "Files are kept by the site as usual, and the originals are copied to your bucket."
 msgstr "Сайт хранит файлы как обычно, а оригиналы дополнительно копируются в ваш бакет."
 
-#: lib/modules/storage/web/settings.html.heex:876
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2234
+#: lib/modules/storage/web/settings.html.heex:910
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2292
 #, elixir-autogen, elixir-format
 msgid "How it is used"
 msgstr "Как он используется"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1144
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1160
 #, elixir-autogen, elixir-format
 msgid "Move “%{name}” to the trash? Its files are deleted for good after the trash period, including the copies in your own bucket, and its members lose it now."
 msgstr "Переместить «%{name}» в корзину? Её файлы будут удалены навсегда по окончании срока хранения в корзине, включая копии в вашем собственном бакете, а её участники теряют доступ сразу."
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2159
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2217
 #, elixir-autogen, elixir-format
 msgid "My own storage"
 msgstr "Моё собственное хранилище"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2143
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2201
 #, elixir-autogen, elixir-format
 msgid "Nothing to set up."
 msgstr "Ничего настраивать не нужно."
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2244
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2302
 #, elixir-autogen, elixir-format
 msgid "Only here"
 msgstr "Только здесь"
@@ -16714,7 +16705,7 @@ msgid "Own %{provider} bucket"
 msgstr "Собственный бакет %{provider}"
 
 #: lib/modules/storage/web/libraries_component.ex:292
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1708
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1766
 #, elixir-autogen, elixir-format
 msgid "Site storage"
 msgstr "Хранилище сайта"
@@ -16724,12 +16715,12 @@ msgstr "Хранилище сайта"
 msgid "Site storage + own %{provider} backup"
 msgstr "Хранилище сайта + собственная резервная копия %{provider}"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:815
+#: lib/phoenix_kit_web/live/components/library_settings.ex:831
 #, elixir-autogen, elixir-format
 msgid "The site has no storage of its own to keep the originals on, so a backup is not possible."
 msgstr "У сайта нет собственного хранилища для оригиналов, поэтому резервная копия невозможна."
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:665
+#: lib/phoenix_kit_web/live/components/library_settings.ex:681
 #, elixir-autogen, elixir-format
 msgid "The test stopped unexpectedly"
 msgstr "Проверка неожиданно прервалась"
@@ -16739,24 +16730,24 @@ msgstr "Проверка неожиданно прервалась"
 msgid "Users who also hold the Storage own-storage and Integrations permissions may keep a library on their own S3-compatible bucket. Their files then live outside the site's storage."
 msgstr "Пользователи, у которых есть также права на собственное хранилище (Storage) и на «Интеграции», могут держать библиотеку в собственном S3-совместимом бакете. Их файлы тогда находятся вне хранилища сайта."
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2128
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2186
 #, elixir-autogen, elixir-format
 msgid "Where its files are kept"
 msgstr "Где хранятся её файлы"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1130
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1146
 #, elixir-autogen, elixir-format
 msgid "Your bucket: %{name}"
 msgstr "Ваш бакет: %{name}"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:824
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1061
+#: lib/phoenix_kit_web/live/components/library_settings.ex:840
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1077
 #, elixir-autogen, elixir-format
 msgid "Your storage could not be used: %{reason}"
 msgstr "Не удалось использовать ваше хранилище: %{reason}"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:853
-#: lib/phoenix_kit_web/live/components/library_settings.ex:961
+#: lib/phoenix_kit_web/live/components/library_settings.ex:869
+#: lib/phoenix_kit_web/live/components/library_settings.ex:977
 #, elixir-autogen, elixir-format
 msgid "You may not use your own storage"
 msgstr "Вам нельзя использовать собственное хранилище"
@@ -17575,7 +17566,7 @@ msgstr "Завершён"
 #: lib/modules/storage/web/bucket_page.html.heex:583
 #: lib/modules/storage/web/history_component.ex:198
 #: lib/modules/storage/web/library_page.html.heex:367
-#: lib/modules/storage/web/settings.ex:169
+#: lib/modules/storage/web/settings.ex:170
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:250
 #, elixir-autogen, elixir-format
 msgid "History"
@@ -17616,7 +17607,7 @@ msgstr "Пока ничего не записано."
 #: lib/modules/storage/web/library_page.html.heex:392
 #: lib/phoenix_kit_web/live/components/library_activity.ex:531
 #: lib/phoenix_kit_web/live/components/library_activity.ex:652
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1978
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2036
 #: lib/phoenix_kit_web/live/modules/jobs/index.html.heex:140
 #, elixir-autogen, elixir-format
 msgid "Page %{page} of %{pages}"
@@ -18167,7 +18158,7 @@ msgid "By library"
 msgstr "По библиотекам"
 
 #: lib/modules/storage/web/bucket_page.html.heex:111
-#: lib/modules/storage/web/settings.ex:166
+#: lib/modules/storage/web/settings.ex:167
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:267
 #, elixir-autogen, elixir-format
 msgid "CDN"
@@ -18247,8 +18238,8 @@ msgstr "Обзор"
 #: lib/modules/storage/web/cdn_settings.ex:85
 #: lib/modules/storage/web/cdn_settings.ex:94
 #: lib/modules/storage/web/libraries_component.ex:577
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2048
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2114
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2106
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2172
 #, elixir-autogen, elixir-format
 msgid "Public"
 msgstr "Публичный"
@@ -18916,14 +18907,14 @@ msgstr "Вариант обновлён"
 
 #: lib/modules/storage/web/health_component.ex:83
 #: lib/phoenix_kit_web/live/components/library_preferences.ex:396
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1462
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1889
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1489
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1947
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:234
 #, elixir-autogen, elixir-format
 msgid "Renditions"
 msgstr "Варианты"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:468
+#: lib/phoenix_kit_web/live/components/library_settings.ex:471
 #, elixir-autogen, elixir-format
 msgid "Renditions changed. Existing files are updated in the background."
 msgstr "Варианты изменены. Существующие файлы обновляются в фоновом режиме."
@@ -18968,7 +18959,7 @@ msgstr "Какие варианты создаются автоматическ�
 msgid "Which renditions its uploads get: smaller copies such as thumbnails and video resolutions. Chosen now; it does not change afterwards."
 msgstr "Какие варианты получают её загрузки: уменьшенные копии, такие как миниатюры и разрешения видео. Выбирается сейчас и позже не меняется."
 
-#: lib/modules/storage/web/settings.ex:632
+#: lib/modules/storage/web/settings.ex:655
 #, elixir-autogen, elixir-format
 msgid "reset %{count} renditions"
 msgstr "сброшено вариантов: %{count}"
@@ -19074,7 +19065,7 @@ msgstr "Профиль вариантов сохранён"
 
 #: lib/modules/storage/web/dimension_form.html.heex:13
 #: lib/modules/storage/web/renditions_component.ex:351
-#: lib/modules/storage/web/settings.ex:163
+#: lib/modules/storage/web/settings.ex:164
 #: lib/modules/storage/web/settings.html.heex:441
 #, elixir-autogen, elixir-format
 msgid "Rendition profiles"
@@ -19251,65 +19242,65 @@ msgstr "задаётся ширина или высота, по выбору, а
 msgid "width follows the image"
 msgstr "ширина зависит от изображения"
 
-#: lib/modules/storage/web/settings.html.heex:871
+#: lib/modules/storage/web/settings.html.heex:905
 #, elixir-autogen, elixir-format
 msgid "A square thumbnail cut from the middle can chop off what the photo is about. libvips looks at a small copy of each photo, finds where the eye goes (edges, colour, skin tone), and the crop is made around that spot."
 msgstr "Квадратная миниатюра, вырезанная из центра, может обрезать то, о чём фото. libvips смотрит на небольшую копию каждого фото, находит, куда идёт взгляд (края, цвет, оттенок кожи), и обрезка делается вокруг этого места."
 
-#: lib/modules/storage/web/settings.ex:676
+#: lib/modules/storage/web/settings.ex:699
 #, elixir-autogen, elixir-format
 msgid "Finds the subject of a photo, so a rendition can crop around it"
 msgstr "Находит главный объект фото, чтобы вариант мог обрезаться вокруг него"
 
-#: lib/modules/storage/web/settings.html.heex:877
+#: lib/modules/storage/web/settings.html.heex:911
 #, elixir-autogen, elixir-format
 msgid "Only for renditions whose Crop is \"Around the subject\". It runs once per photo, takes a few milliseconds, and the result is stored with the photo."
 msgstr "Только для вариантов, у которых обрезка — «Вокруг главного объекта фото». Выполняется один раз для фото, занимает несколько миллисекунд, результат сохраняется вместе с фото."
 
-#: lib/modules/storage/web/settings.html.heex:883
+#: lib/modules/storage/web/settings.html.heex:917
 #, elixir-autogen, elixir-format
 msgid "Those renditions are cropped around the middle of the photo. Nothing else changes."
 msgstr "Эти варианты обрезаются вокруг центра фото. Больше ничего не меняется."
 
-#: lib/modules/storage/web/settings.html.heex:858
-#: lib/modules/storage/web/settings.html.heex:888
+#: lib/modules/storage/web/settings.html.heex:892
+#: lib/modules/storage/web/settings.html.heex:922
 #, elixir-autogen, elixir-format
 msgid "To enable"
 msgstr "Чтобы включить"
 
-#: lib/modules/storage/web/settings.html.heex:846
-#: lib/modules/storage/web/settings.html.heex:870
+#: lib/modules/storage/web/settings.html.heex:880
+#: lib/modules/storage/web/settings.html.heex:904
 #, elixir-autogen, elixir-format
 msgid "Why"
 msgstr "Зачем"
 
-#: lib/modules/storage/web/settings.html.heex:852
-#: lib/modules/storage/web/settings.html.heex:882
+#: lib/modules/storage/web/settings.html.heex:886
+#: lib/modules/storage/web/settings.html.heex:916
 #, elixir-autogen, elixir-format
 msgid "Without it"
 msgstr "Без неё"
 
-#: lib/modules/storage/web/settings.html.heex:889
+#: lib/modules/storage/web/settings.html.heex:923
 #, elixir-autogen, elixir-format
 msgid "libvips comes with the Vix package, so nothing is installed on the server. Add {:vix, \"~> 0.42\"} to the dependencies in your app's mix.exs, then fetch dependencies and restart."
 msgstr "libvips поставляется с пакетом Vix, поэтому на сервер ничего не устанавливается. Добавьте {:vix, \"~> 0.42\"} в зависимости mix.exs вашего приложения, получите зависимости и перезапустите."
 
-#: lib/modules/storage/web/settings.html.heex:853
+#: lib/modules/storage/web/settings.html.heex:887
 #, elixir-autogen, elixir-format
 msgid "A HEIC photo is stored, but no rendition (thumbnail, square, large) can be made of it, and every attempt fails."
 msgstr "Фото HEIC сохраняется, но из него нельзя создать ни один вариант (миниатюру, квадратный, большой), и каждая попытка заканчивается ошибкой."
 
-#: lib/modules/storage/web/settings.html.heex:859
+#: lib/modules/storage/web/settings.html.heex:893
 #, elixir-autogen, elixir-format
 msgid "Install ImageMagick with HEIC support for this server's operating system (libheif with an HEVC decoder such as libde265), then check again."
 msgstr "Установите ImageMagick с поддержкой HEIC для операционной системы этого сервера (libheif с декодером HEVC, например libde265), затем проверьте снова."
 
-#: lib/modules/storage/web/settings.ex:673
+#: lib/modules/storage/web/settings.ex:696
 #, elixir-autogen, elixir-format
 msgid "Reads HEIC photos (iPhone and many Android phones) to make renditions of them"
 msgstr "Читает фото HEIC (iPhone и многие телефоны Android), чтобы создавать из них варианты"
 
-#: lib/modules/storage/web/settings.html.heex:847
+#: lib/modules/storage/web/settings.html.heex:881
 #, elixir-autogen, elixir-format
 msgid "iPhones and many Android phones save photos as HEIC. ImageMagick reads them through libheif and an HEVC decoder, and some builds of it have neither."
 msgstr "iPhone и многие телефоны Android сохраняют фото в HEIC. ImageMagick читает их через libheif и декодер HEVC, а в некоторых сборках нет ни того, ни другого."
@@ -22921,32 +22912,32 @@ msgstr "Не удалось удалить папку. Ничего не был�
 msgid "Could not move the folder to the trash. Nothing was moved."
 msgstr "Не удалось переместить папку в корзину. Ничего не было перемещено."
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1177
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1204
 #, elixir-autogen, elixir-format
 msgid "%{account} (via %{person})"
 msgstr "%{account} (через %{person})"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1187
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1214
 #, elixir-autogen, elixir-format
 msgid "%{actor} added %{member} as %{role}"
 msgstr "%{actor} добавил(а) %{member} с ролью «%{role}»"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1194
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1221
 #, elixir-autogen, elixir-format
 msgid "%{actor} changed %{member} from %{previous} to %{role}"
 msgstr "%{actor} изменил(а) роль %{member} с «%{previous}» на «%{role}»"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1209
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1236
 #, elixir-autogen, elixir-format
 msgid "%{actor} left the library"
 msgstr "%{actor} покинул(а) библиотеку"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1202
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1229
 #, elixir-autogen, elixir-format
 msgid "%{actor} removed %{member} (%{role})"
 msgstr "%{actor} удалил(а) %{member} (%{role})"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2556
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2614
 #, elixir-autogen, elixir-format
 msgid "%{bucket} — used by %{libraries}"
 msgstr "%{bucket} — используется: %{libraries}"
@@ -22956,7 +22947,7 @@ msgstr "%{bucket} — используется: %{libraries}"
 msgid "%{checked} checked · %{healthy} up to date · %{attention} need attention"
 msgstr "Проверено: %{checked} · актуально: %{healthy} · требуют внимания: %{attention}"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2532
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2590
 #, elixir-autogen, elixir-format
 msgid "%{count} bucket found."
 msgid_plural "%{count} buckets found."
@@ -22964,7 +22955,7 @@ msgstr[0] "Найден %{count} бакет."
 msgstr[1] "Найдено %{count} бакета."
 msgstr[2] "Найдено %{count} бакетов."
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1749
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1807
 #, elixir-autogen, elixir-format
 msgid "%{count} copying"
 msgstr "Копируется: %{count}"
@@ -22974,12 +22965,12 @@ msgstr "Копируется: %{count}"
 msgid "%{count} need attention"
 msgstr "Требуют внимания: %{count}"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2369
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2427
 #, elixir-autogen, elixir-format
 msgid "%{count} pending"
 msgstr "Ожидают: %{count}"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2376
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2434
 #, elixir-autogen, elixir-format
 msgid "%{count} processing uploads"
 msgstr "Обрабатывается загрузок: %{count}"
@@ -22995,22 +22986,22 @@ msgstr[0] "%{count} бакет хранилища использует это с
 msgstr[1] "%{count} бакета хранилища используют это соединение и не дают его удалить."
 msgstr[2] "%{count} бакетов хранилища используют это соединение и не дают его удалить."
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1746
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1804
 #, elixir-autogen, elixir-format
 msgid "%{count} stored copies"
 msgstr "Сохранённых копий: %{count}"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1752
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1810
 #, elixir-autogen, elixir-format
 msgid "%{count} unavailable"
 msgstr "Недоступно: %{count}"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1748
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1806
 #, elixir-autogen, elixir-format
 msgid "%{count} verified"
 msgstr "Проверено: %{count}"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2372
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2430
 #, elixir-autogen, elixir-format
 msgid "%{count} waiting to retry"
 msgstr "Ожидают повтора: %{count}"
@@ -23020,24 +23011,24 @@ msgstr "Ожидают повтора: %{count}"
 msgid "%{done} of %{total} files"
 msgstr "%{done} из %{total} файлов"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1392
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2352
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1419
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2410
 #, elixir-autogen, elixir-format
 msgid "%{done} of %{total} files up to date"
 msgstr "%{done} из %{total} файлов актуальны"
 
 #: lib/phoenix_kit_web/live/components/library_activity.ex:101
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1096
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1112
 #, elixir-autogen, elixir-format
 msgid "%{project}'s storage"
 msgstr "Хранилище %{project}"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2265
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2323
 #, elixir-autogen, elixir-format
 msgid "%{project}'s storage, backed up here"
 msgstr "Хранилище %{project} с резервной копией здесь"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2161
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2219
 #, elixir-autogen, elixir-format
 msgid "A bucket of yours on AWS S3, Cloudflare R2, Backblaze B2, Tigris or another S3-compatible service, through one of your integrations."
 msgstr "Ваш бакет в AWS S3, Cloudflare R2, Backblaze B2, Tigris или другом S3-совместимом сервисе — через одну из ваших интеграций."
@@ -23052,29 +23043,29 @@ msgstr "Проверка уже выполняется. Показана эта 
 msgid "Access and address changes keep all files on their current storage. Renditions control the smaller copies generated for viewing."
 msgstr "При изменении доступа и адреса все файлы остаются в текущем хранилище. Варианты определяют уменьшенные копии, создаваемые для просмотра."
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2631
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2689
 #, elixir-autogen, elixir-format
 msgid "Add a member"
 msgstr "Добавить участника"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1814
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2190
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2228
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1872
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2248
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2286
 #, elixir-autogen, elixir-format
 msgid "Add an integration"
 msgstr "Добавить интеграцию"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1679
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1737
 #, elixir-autogen, elixir-format
 msgid "Add another integration as backup storage. Your current storage stays in place. Existing files, including renditions, are copied and verified in the background."
 msgstr "Добавьте другую интеграцию как резервное хранилище. Текущее хранилище остаётся на месте. Существующие файлы, включая варианты, копируются и проверяются в фоне."
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1826
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1884
 #, elixir-autogen, elixir-format
 msgid "Add backup storage"
 msgstr "Добавить резервное хранилище"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2179
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2237
 #, elixir-autogen, elixir-format
 msgid "Add your S3-compatible storage as an integration. You do it once: the access keys stay in the integration, and every library can use it."
 msgstr "Добавьте своё S3-совместимое хранилище как интеграцию. Это делается один раз: ключи доступа остаются в интеграции, и её может использовать любая библиотека."
@@ -23085,7 +23076,7 @@ msgstr "Добавьте своё S3-совместимое хранилище �
 msgid "Address (slug)"
 msgstr "Адрес (slug)"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2220
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2278
 #, elixir-autogen, elixir-format
 msgid "Also keep a copy on another integration"
 msgstr "Также хранить копию в другой интеграции"
@@ -23095,7 +23086,7 @@ msgstr "Также хранить копию в другой интеграци�
 msgid "Another verification is active. Only one verification can be active across all libraries; try again after it finishes."
 msgstr "Уже выполняется другая проверка. Во всех библиотеках одновременно может выполняться только одна проверка; повторите попытку после её завершения."
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2116
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2174
 #, elixir-autogen, elixir-format
 msgid "Anyone in the world can browse everything in it, without signing in."
 msgstr "Кто угодно в мире может просматривать всё её содержимое без входа на сайт."
@@ -23120,12 +23111,12 @@ msgstr "Проверка доступности"
 msgid "Availability — check that objects exist"
 msgstr "Доступность — проверить, что объекты существуют"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1133
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1149
 #, elixir-autogen, elixir-format
 msgid "Backed up to: %{names}"
 msgstr "Резервная копия в: %{names}"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:714
+#: lib/phoenix_kit_web/live/components/library_settings.ex:730
 #, elixir-autogen, elixir-format
 msgid "Backup storage added. Existing files are copied and verified in the background."
 msgstr "Резервное хранилище добавлено. Существующие файлы копируются и проверяются в фоне."
@@ -23155,7 +23146,7 @@ msgstr "Снова открыть доступ к «%{name}»?"
 msgid "Bucket no longer available"
 msgstr "Бакет больше недоступен"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1766
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1824
 #, elixir-autogen, elixir-format
 msgid "Buckets already connected to this library are hidden. Buckets used by your other libraries are labelled; each library keeps its files separate."
 msgstr "Бакеты, уже подключённые к этой библиотеке, скрыты. Бакеты, используемые другими вашими библиотеками, помечены; каждая библиотека хранит свои файлы отдельно."
@@ -23186,7 +23177,7 @@ msgstr "Проверка каждого бакета перед сохранен
 msgid "Checksum does not match"
 msgstr "Контрольная сумма не совпадает"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2479
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2537
 #, elixir-autogen, elixir-format
 msgid "Choose a bucket..."
 msgstr "Выберите бакет..."
@@ -23196,7 +23187,7 @@ msgstr "Выберите бакет..."
 msgid "Choose a library"
 msgstr "Выберите библиотеку"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:347
+#: lib/phoenix_kit_web/live/components/library_settings.ex:350
 #, elixir-autogen, elixir-format
 msgid "Choose an integration first"
 msgstr "Сначала выберите интеграцию"
@@ -23216,12 +23207,12 @@ msgstr "Подтвердите изменение доступа или адре
 msgid "Connect Telegram"
 msgstr "Подключить Telegram"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2177
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2235
 #, elixir-autogen, elixir-format
 msgid "Connect your storage first"
 msgstr "Сначала подключите своё хранилище"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1687
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1745
 #, elixir-autogen, elixir-format
 msgid "Connected storage"
 msgstr "Подключённое хранилище"
@@ -23231,7 +23222,7 @@ msgstr "Подключённое хранилище"
 msgid "Connected to %{site}. Your notifications will arrive in this chat."
 msgstr "Подключено к %{site}. Ваши уведомления будут приходить в этот чат."
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2541
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2599
 #, elixir-autogen, elixir-format
 msgid "Copy %{n}"
 msgstr "Копия %{n}"
@@ -23276,7 +23267,7 @@ msgstr "Не удалось прочитать эту копию"
 msgid "Could not save library settings."
 msgstr "Не удалось сохранить настройки библиотеки."
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1165
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1192
 #, elixir-autogen, elixir-format
 msgid "Could not save the membership change. Please try again."
 msgstr "Не удалось сохранить изменение состава участников. Попробуйте ещё раз."
@@ -23292,8 +23283,8 @@ msgstr "Не удалось сохранить ваши настройки Teleg
 msgid "Create a new integration to use another service."
 msgstr "Создайте новую интеграцию, чтобы использовать другой сервис."
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1315
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2323
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1342
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2381
 #, elixir-autogen, elixir-format
 msgid "Create library"
 msgstr "Создать библиотеку"
@@ -23318,7 +23309,7 @@ msgstr "Глубокая проверка контрольных сумм"
 msgid "Deep verification — read copies and compare checksums"
 msgstr "Глубокая проверка — прочитать копии и сравнить контрольные суммы"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1168
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1195
 #, elixir-autogen, elixir-format
 msgid "Deleted account"
 msgstr "Удалённый аккаунт"
@@ -23343,7 +23334,7 @@ msgstr "Просматривать может любой активный акк
 msgid "Every file, whichever folder it is in"
 msgstr "Все файлы, в какой бы папке они ни находились"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2247
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2305
 #, elixir-autogen, elixir-format
 msgid "Everything lives on the main integration, and the others keep a copy of every file."
 msgstr "Всё хранится в основной интеграции, а остальные содержат копию каждого файла."
@@ -23358,7 +23349,7 @@ msgstr "Ожидаемый вариант отсутствует"
 msgid "Failed to set the primary language"
 msgstr "Не удалось установить основной язык"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2079
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2137
 #, elixir-autogen, elixir-format
 msgid "Family photos"
 msgstr "Семейные фото"
@@ -23383,7 +23374,7 @@ msgstr "Файл ещё обрабатывается"
 msgid "File no longer available"
 msgstr "Файл больше недоступен"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2270
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2328
 #, elixir-autogen, elixir-format
 msgid "Files are kept by the site as usual, and the originals are copied to each of your buckets."
 msgstr "Сайт хранит файлы как обычно, а оригиналы дополнительно копируются в каждый из ваших бакетов."
@@ -23439,7 +23430,7 @@ msgstr "В корзине"
 msgid "Include generated previews"
 msgstr "Включить созданные превью"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1707
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1765
 #, elixir-autogen, elixir-format
 msgid "Integration unavailable"
 msgstr "Интеграция недоступна"
@@ -23454,7 +23445,7 @@ msgstr "Прерванная операция восстановлена"
 msgid "Invited members keep their assigned roles in every access mode. Public readers do not become members."
 msgstr "Приглашённые участники сохраняют назначенные роли в любом режиме доступа. Публичные читатели не становятся участниками."
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2193
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2251
 #, elixir-autogen, elixir-format
 msgid "It opens in a new tab. Come back here and it will be in the list."
 msgstr "Страница откроется в новой вкладке. Вернитесь сюда — интеграция появится в списке."
@@ -23475,7 +23466,7 @@ msgid "Library activity"
 msgstr "Активность библиотек"
 
 #: lib/modules/storage/web/libraries_component.ex:312
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1649
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1707
 #, elixir-autogen, elixir-format
 msgid "Library settings"
 msgstr "Настройки библиотеки"
@@ -23485,18 +23476,18 @@ msgstr "Настройки библиотеки"
 msgid "Library settings saved"
 msgstr "Настройки библиотеки сохранены"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1402
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2362
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1429
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2420
 #, elixir-autogen, elixir-format
 msgid "Library storage progress"
 msgstr "Прогресс хранилища библиотеки"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2514
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2572
 #, elixir-autogen, elixir-format
 msgid "List buckets"
 msgstr "Показать бакеты"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:682
+#: lib/phoenix_kit_web/live/components/library_settings.ex:698
 #, elixir-autogen, elixir-format
 msgid "Listing the buckets stopped unexpectedly. Type the bucket name instead."
 msgstr "Получение списка бакетов неожиданно прервалось. Введите название бакета вручную."
@@ -23511,7 +23502,7 @@ msgstr "Журналы сохраняются при перезагрузках 
 msgid "Lowercase letters, numbers and hyphens. The address is separate from the library name."
 msgstr "Строчные буквы, цифры и дефисы. Адрес не зависит от названия библиотеки."
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2540
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2598
 #, elixir-autogen, elixir-format
 msgid "Main storage"
 msgstr "Основное хранилище"
@@ -23521,23 +23512,23 @@ msgstr "Основное хранилище"
 msgid "Manage members"
 msgstr "Управлять участниками"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1248
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1275
 #, elixir-autogen, elixir-format
 msgid "Media sections"
 msgstr "Разделы медиа"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1930
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1988
 #, elixir-autogen, elixir-format
 msgid "Members of “%{name}”"
 msgstr "Участники «%{name}»"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1944
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1946
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2002
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2004
 #, elixir-autogen, elixir-format
 msgid "Membership history"
 msgstr "История участников"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1968
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2026
 #, elixir-autogen, elixir-format
 msgid "Membership history pages"
 msgstr "Страницы истории участников"
@@ -23557,12 +23548,12 @@ msgstr "Новые учётные данные не получили досту�
 msgid "Newer"
 msgstr "Более новые"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2524
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2582
 #, elixir-autogen, elixir-format
 msgid "No available buckets on this integration. Choose another integration or create a new bucket at your provider."
 msgstr "В этой интеграции нет доступных бакетов. Выберите другую интеграцию или создайте новый бакет у своего провайдера."
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:953
+#: lib/phoenix_kit_web/live/components/library_settings.ex:969
 #, elixir-autogen, elixir-format
 msgid "No buckets found on this integration. Create one at your provider, or type its name."
 msgstr "В этой интеграции не найдено бакетов. Создайте бакет у своего провайдера или введите его название."
@@ -23572,7 +23563,7 @@ msgstr "В этой интеграции не найдено бакетов. С�
 msgid "No checksum recorded; integrity could not be verified"
 msgstr "Контрольная сумма не записана; целостность проверить не удалось"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2366
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2424
 #, elixir-autogen, elixir-format
 msgid "No files to copy yet. New uploads will use this storage."
 msgstr "Пока нет файлов для копирования. Новые загрузки будут использовать это хранилище."
@@ -23587,7 +23578,7 @@ msgstr "Нет приглашённых участников."
 msgid "No library operations yet. Verification and storage copy operations will appear here."
 msgstr "Операций с библиотеками пока нет. Здесь появятся операции проверки и копирования хранилища."
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1948
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2006
 #, elixir-autogen, elixir-format
 msgid "No membership changes recorded yet."
 msgstr "Изменения состава участников пока не записывались."
@@ -23637,12 +23628,12 @@ msgstr "Во всех библиотеках одновременно может
 msgid "Only the library owner or a site administrator can change these settings."
 msgstr "Изменить эти настройки может только владелец библиотеки или администратор сайта."
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2035
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2093
 #, elixir-autogen, elixir-format
 msgid "Only you and the members you add can open the files; their links expire."
 msgstr "Открывать файлы можете только вы и добавленные вами участники; ссылки на них имеют ограниченный срок действия."
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2098
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2156
 #, elixir-autogen, elixir-format
 msgid "Only you and the members you add."
 msgstr "Только вы и добавленные вами участники."
@@ -23788,8 +23779,8 @@ msgstr "Основной язык: %{language}."
 #: lib/modules/storage/web/cdn_settings.ex:86
 #: lib/modules/storage/web/cdn_settings.ex:102
 #: lib/modules/storage/web/libraries_component.ex:583
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2037
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2096
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2095
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2154
 #, elixir-autogen, elixir-format
 msgid "Private"
 msgstr "Приватный"
@@ -23819,17 +23810,17 @@ msgstr "Подключить снова"
 msgid "Recorded checksum needs updating before integrity can be verified"
 msgstr "Записанную контрольную сумму нужно обновить, прежде чем можно будет проверить целостность"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1820
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1878
 #, elixir-autogen, elixir-format
 msgid "Refresh integrations"
 msgstr "Обновить интеграции"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1764
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1822
 #, elixir-autogen, elixir-format
 msgid "Refresh status"
 msgstr "Обновить статус"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1846
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1904
 #, elixir-autogen, elixir-format
 msgid "Rename library"
 msgstr "Переименовать библиотеку"
@@ -23860,7 +23851,7 @@ msgstr "Сохранить варианты"
 msgid "Saving stopped unexpectedly. Refresh before trying again."
 msgstr "Сохранение неожиданно прервалось. Обновите страницу, прежде чем пробовать снова."
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2046
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2104
 #, elixir-autogen, elixir-format
 msgid "Served like the site's media, with ordinary links."
 msgstr "Отдаётся как медиа сайта, по обычным ссылкам."
@@ -23877,7 +23868,7 @@ msgstr "Этому боту писали несколько человек, по
 
 ## Login page translations
 #: lib/modules/storage/web/libraries_component.ex:576
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2027
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2085
 #, elixir-autogen, elixir-format
 msgid "Signed-in users"
 msgstr "Вошедшие пользователи"
@@ -23897,7 +23888,7 @@ msgstr "Одноязычный сайт: ни один URL не содержит
 msgid "Size does not match"
 msgstr "Размер не совпадает"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2382
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2440
 #, elixir-autogen, elixir-format
 msgid "Some files could not be updated. Failed files become eligible for another attempt after a 10-minute cooldown. Check storage access if failures persist."
 msgstr "Некоторые файлы не удалось обновить. Неудавшиеся файлы можно будет попробовать снова через 10 минут. Если ошибки повторяются, проверьте доступ к хранилищу."
@@ -23927,14 +23918,14 @@ msgstr "Остановить эту операцию после текущего
 msgid "Stopping"
 msgstr "Останавливается"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2338
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2396
 #, elixir-autogen, elixir-format
 msgid "Storage activity"
 msgstr "Активность хранилища"
 
 #: lib/phoenix_kit_web/live/components/library_preferences.ex:412
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1471
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1676
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1498
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1734
 #, elixir-autogen, elixir-format
 msgid "Storage and backups"
 msgstr "Хранилище и резервные копии"
@@ -23956,7 +23947,7 @@ msgstr "Бакет хранилища отключён"
 msgid "Storage configuration is missing"
 msgstr "Отсутствует конфигурация хранилища"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:750
+#: lib/phoenix_kit_web/live/components/library_settings.ex:766
 #, elixir-autogen, elixir-format
 msgid "Storage could not be added. Check your access and the bucket connection."
 msgstr "Не удалось добавить хранилище. Проверьте свой доступ и подключение к бакету."
@@ -23976,22 +23967,22 @@ msgstr "От этого соединения зависит хранилище. 
 msgid "Storage in use requires both an access key and a secret key."
 msgstr "Для используемого хранилища нужны и ключ доступа, и секретный ключ."
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2395
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2453
 #, elixir-autogen, elixir-format
 msgid "Storage ready"
 msgstr "Хранилище готово"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2403
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2461
 #, elixir-autogen, elixir-format
 msgid "Storage work needs attention"
 msgstr "Работа с хранилищем требует внимания"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2400
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2458
 #, elixir-autogen, elixir-format
 msgid "Storage work paused"
 msgstr "Работа с хранилищем приостановлена"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1322
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1349
 #, elixir-autogen, elixir-format
 msgid "Stored in"
 msgstr "Хранится в"
@@ -24002,7 +23993,7 @@ msgid "Suspend"
 msgstr "Приостановить"
 
 #: lib/modules/storage/web/libraries_component.ex:569
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2017
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2075
 #, elixir-autogen, elixir-format
 msgid "Suspended"
 msgstr "Приостановлена"
@@ -24043,12 +24034,12 @@ msgstr "Настройки Telegram сохранены."
 msgid "Telegram was switched off because delivery failed — for example, the bot was blocked."
 msgstr "Telegram был отключён, потому что доставка не удалась — например, бот был заблокирован."
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2293
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2351
 #, elixir-autogen, elixir-format
 msgid "Test"
 msgstr "Проверить"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1825
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1883
 #, elixir-autogen, elixir-format
 msgid "Testing and adding..."
 msgstr "Проверка и добавление..."
@@ -24058,9 +24049,9 @@ msgstr "Проверка и добавление..."
 msgid "The connection or its storage usage changed during testing. Refresh and try again."
 msgstr "Соединение или его использование хранилищем изменилось во время проверки. Обновите страницу и попробуйте снова."
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:507
-#: lib/phoenix_kit_web/live/components/library_settings.ex:742
-#: lib/phoenix_kit_web/live/components/library_settings.ex:837
+#: lib/phoenix_kit_web/live/components/library_settings.ex:523
+#: lib/phoenix_kit_web/live/components/library_settings.ex:758
+#: lib/phoenix_kit_web/live/components/library_settings.ex:853
 #, elixir-autogen, elixir-format
 msgid "The integration changed during testing. Refresh and try again."
 msgstr "Интеграция изменилась во время проверки. Обновите страницу и попробуйте снова."
@@ -24080,7 +24071,7 @@ msgstr "Язык, на котором написан сайт: его содер
 msgid "The library could not be changed"
 msgstr "Не удалось изменить библиотеку"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:844
+#: lib/phoenix_kit_web/live/components/library_settings.ex:860
 #, elixir-autogen, elixir-format
 msgid "The library could not be created. Refresh and try again."
 msgstr "Не удалось создать библиотеку. Обновите страницу и попробуйте снова."
@@ -24105,7 +24096,7 @@ msgstr "Срок действия ссылки истёк до нажатия «
 msgid "The link works once and expires in %{minutes} minutes."
 msgstr "Ссылка работает один раз, и срок её действия истекает через %{minutes} мин."
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2303
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2361
 #, elixir-autogen, elixir-format
 msgid "The place a library keeps its files stays as it is. More backup storage can be added later, and existing files are copied in the background. It is tested again when you create it. Deleting the library deletes the files it stored in your buckets."
 msgstr "Место, где библиотека хранит свои файлы, остаётся прежним. Позже можно добавить ещё резервное хранилище, и существующие файлы будут скопированы в фоне. При создании оно проверяется снова. Удаление библиотеки удаляет файлы, которые она сохранила в ваших бакетах."
@@ -24115,18 +24106,18 @@ msgstr "Место, где библиотека хранит свои файлы
 msgid "The service cannot be changed. Create a new integration for another service."
 msgstr "Сервис нельзя изменить. Для другого сервиса создайте новую интеграцию."
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2012
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2070
 #, elixir-autogen, elixir-format
 msgid "The site's administrators have taken this library offline. Only you and its members can open it."
 msgstr "Администраторы сайта отключили эту библиотеку. Открыть её можете только вы и её участники."
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1569
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1596
 #, elixir-autogen, elixir-format
 msgid "The site's own library, managed by the site's administrators"
 msgstr "Собственная библиотека сайта, которой управляют администраторы сайта"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:694
-#: lib/phoenix_kit_web/live/components/library_settings.ex:706
+#: lib/phoenix_kit_web/live/components/library_settings.ex:710
+#: lib/phoenix_kit_web/live/components/library_settings.ex:722
 #, elixir-autogen, elixir-format
 msgid "The storage operation stopped unexpectedly. Refresh before trying again."
 msgstr "Операция с хранилищем неожиданно прервалась. Обновите страницу, прежде чем пробовать снова."
@@ -24156,7 +24147,7 @@ msgstr "Эта папка принадлежит модулю, и её нель�
 msgid "This is the website's Telegram bot for user notifications — everyone who linked a chat to it will stop receiving them. %{rest}"
 msgstr "Это бот Telegram сайта для уведомлений пользователей — все, кто привязал к нему чат, перестанут их получать. %{rest}"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:725
+#: lib/phoenix_kit_web/live/components/library_settings.ex:741
 #, elixir-autogen, elixir-format
 msgid "This library already uses that bucket."
 msgstr "Эта библиотека уже использует этот бакет."
@@ -24166,7 +24157,7 @@ msgstr "Эта библиотека уже использует этот бак�
 msgid "This library can be checked again on %{date}. Each library can be checked once every 30 days."
 msgstr "Эту библиотеку можно будет снова проверить %{date}. Каждую библиотеку можно проверять раз в 30 дней."
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:732
+#: lib/phoenix_kit_web/live/components/library_settings.ex:748
 #, elixir-autogen, elixir-format
 msgid "This library has reached its storage copy limit. Existing storage has been kept."
 msgstr "Эта библиотека достигла лимита копий в хранилищах. Существующее хранилище сохранено."
@@ -24198,12 +24189,12 @@ msgstr "Отметьте ниже **Доставлять уведомления 
 msgid "Top level"
 msgstr "Верхний уровень"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2387
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2445
 #, elixir-autogen, elixir-format
 msgid "Tracks copying, verification, cleanup and rendition updates. Stored copies include originals and renditions."
 msgstr "Отслеживает копирование, проверку, очистку и обновление вариантов. Сохранённые копии включают оригиналы и варианты."
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2490
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2548
 #, elixir-autogen, elixir-format
 msgid "Type a name"
 msgstr "Ввести название"
@@ -24213,12 +24204,12 @@ msgstr "Ввести название"
 msgid "Unassigned bucket"
 msgstr "Неназначенный бакет"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2348
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2406
 #, elixir-autogen, elixir-format
 msgid "Updates automatically"
 msgstr "Обновляется автоматически"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2397
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2455
 #, elixir-autogen, elixir-format
 msgid "Updating storage"
 msgstr "Обновление хранилища"
@@ -24259,7 +24250,7 @@ msgid "Verify a library"
 msgstr "Проверить библиотеку"
 
 #: lib/phoenix_kit_web/live/components/library_activity.ex:398
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1421
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1448
 #, elixir-autogen, elixir-format
 msgid "Verify library"
 msgstr "Проверить библиотеку"
@@ -24280,12 +24271,12 @@ msgid "Viewing access never grants permission to upload, edit or delete. Changin
 msgstr "Доступ на просмотр никогда не даёт права загружать, изменять или удалять. Изменение доступа не перемещает файлы и не меняет место назначения WebDAV."
 
 #: lib/modules/storage/web/libraries_component.ex:546
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1323
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1350
 #, elixir-autogen, elixir-format
 msgid "Visibility"
 msgstr "Видимость"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2406
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2464
 #, elixir-autogen, elixir-format
 msgid "Waiting for background work"
 msgstr "Ожидание фоновой работы"
@@ -24295,17 +24286,17 @@ msgstr "Ожидание фоновой работы"
 msgid "Waiting for you to press Start in Telegram. If you already did, press the button; otherwise get a new link."
 msgstr "Ждём, пока вы нажмёте «Запустить» в Telegram. Если вы уже это сделали, нажмите кнопку; иначе получите новую ссылку."
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2405
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2463
 #, elixir-autogen, elixir-format
 msgid "Waiting to retry"
 msgstr "Ожидает повтора"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2121
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2179
 #, elixir-autogen, elixir-format
 msgid "Whatever you add to a public library is public at once. This cannot be changed once the library is created."
 msgstr "Всё, что вы добавляете в публичную библиотеку, сразу становится публичным. Это нельзя изменить после создания библиотеки."
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1909
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1967
 #, elixir-autogen, elixir-format
 msgid "Which sizes this library's uploads get. Existing files are updated in the background."
 msgstr "Какие размеры получают загрузки этой библиотеки. Существующие файлы обновляются в фоне."
@@ -24316,7 +24307,7 @@ msgstr "Какие размеры получают загрузки этой б�
 msgid "While you act in another account, no key can be created or rotated and no service user can be created."
 msgstr "Пока вы действуете в другой учётной записи, нельзя создать или ротировать ключ и нельзя создать служебного пользователя."
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2083
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2141
 #, elixir-autogen, elixir-format
 msgid "Who can see it"
 msgstr "Кто может её видеть"
@@ -24331,7 +24322,7 @@ msgstr "Кто может просматривать эту библиотеку
 msgid "Without the tick this connection is **not used for user notifications**; code that sends through it must name the chat itself"
 msgstr "Без этой отметки соединение **не используется для уведомлений пользователей**; код, отправляющий через него, должен сам указывать чат"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2296
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2354
 #, elixir-autogen, elixir-format
 msgid "Works: a file can be written, read and deleted."
 msgstr "Работает: файл можно записать, прочитать и удалить."
@@ -24346,12 +24337,12 @@ msgstr "У вас также есть собственный бот Telegram, п
 msgid "You are viewing %{owner}'s library “%{name}” as an administrator."
 msgstr "Вы просматриваете библиотеку «%{name}» пользователя %{owner} как администратор."
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1309
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1336
 #, elixir-autogen, elixir-format
 msgid "You have reached the number of libraries you may own (%{limit})."
 msgstr "Вы достигли максимального числа библиотек, которыми можете владеть (%{limit})."
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:439
+#: lib/phoenix_kit_web/live/components/library_settings.ex:442
 #, elixir-autogen, elixir-format
 msgid "You may not change this library's storage"
 msgstr "Вы не можете изменить хранилище этой библиотеки"
@@ -27025,12 +27016,12 @@ msgstr "Здравствуйте, {{user_email}}!\n\nИз вашего акка�
 msgid "Made for %{domain}; it does not work on this site's current address."
 msgstr "Создан для %{domain}; не работает на текущем адресе этого сайта."
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1603
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1630
 #, elixir-autogen, elixir-format
 msgid "No libraries yet. Create one to keep your files together and choose who can see them."
 msgstr "Библиотек пока нет. Создайте библиотеку, чтобы держать файлы вместе и выбирать, кто их видит."
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1606
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1633
 #, elixir-autogen, elixir-format
 msgid "No libraries yet. Libraries shared with you will appear here."
 msgstr "Библиотек пока нет. Здесь появятся библиотеки, которыми с вами поделились."
@@ -27175,7 +27166,7 @@ msgstr "Вы не можете изменять эти ключи доступа
 msgid "You have no passkeys yet."
 msgstr "У вас пока нет ключей доступа."
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1289
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1316
 #, elixir-autogen, elixir-format
 msgid "You own %{count} library (up to %{limit})"
 msgid_plural "You own %{count} libraries (up to %{limit})"
@@ -27289,7 +27280,7 @@ msgstr "%{count} с"
 msgid "%{limit} per %{window}"
 msgstr "%{limit} за %{window}"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:879
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:903
 #, elixir-autogen, elixir-format
 msgid "%{used} of %{limit}"
 msgstr "%{used} из %{limit}"
@@ -27305,32 +27296,32 @@ msgstr "Защита от злоупотреблений"
 msgid "Confirmation email resend"
 msgstr "Повторная отправка письма с подтверждением"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:843
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:867
 #, elixir-autogen, elixir-format
 msgid "How many requests the public sign-in and sign-up pages accept. A request is refused as soon as one of its limits is reached."
 msgstr "Сколько запросов принимают общедоступные страницы входа и регистрации. Запрос отклоняется, как только достигнут один из его лимитов."
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:877
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:901
 #, elixir-autogen, elixir-format
 msgid "Limit reached"
 msgstr "Лимит достигнут"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:853
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:877
 #, elixir-autogen, elixir-format
 msgid "Page"
 msgstr "Страница"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:854
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:878
 #, elixir-autogen, elixir-format
 msgid "Per email address"
 msgstr "На адрес эл. почты"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:855
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:879
 #, elixir-autogen, elixir-format
 msgid "Per network (IP)"
 msgstr "На сеть (IP)"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:840
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:864
 #, elixir-autogen, elixir-format
 msgid "Request limits"
 msgstr "Лимиты запросов"
@@ -27340,42 +27331,42 @@ msgstr "Лимиты запросов"
 msgid "Sign-in (failed attempts)"
 msgstr "Вход (неудачные попытки)"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:913
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:937
 #, elixir-autogen, elixir-format
 msgid "The limits are set in the application's configuration and are counted separately on each server."
 msgstr "Лимиты задаются в конфигурации приложения и считаются отдельно на каждом сервере."
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:908
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:932
 #, elixir-autogen, elixir-format
 msgid "The registration limit counts the public sign-up forms only. Sign-ups through a sign-in provider such as Google, and users an admin adds, are not counted."
 msgstr "Лимит регистрации считает только общедоступные формы регистрации. Регистрации через провайдера входа, например Google, и пользователи, добавленные администратором, не учитываются."
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:903
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:927
 #, elixir-autogen, elixir-format
 msgid "The whole-site limit is a circuit breaker. Once it is reached, that page refuses everyone until it resets, so raise it before a launch or anything else that sends many people to one of these pages at once."
 msgstr "Лимит для всего сайта — это предохранитель. Когда он достигнут, эта страница отказывает всем до сброса, поэтому увеличьте его перед запуском или любым другим событием, которое одновременно приведёт много людей на одну из этих страниц."
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:857
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:881
 #, elixir-autogen, elixir-format
 msgid "Used now"
 msgstr "Использовано сейчас"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:856
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:880
 #, elixir-autogen, elixir-format
 msgid "Whole site"
 msgstr "Весь сайт"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:886
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:910
 #, elixir-autogen, elixir-format
 msgid "resets in %{time}"
 msgstr "сбросится через %{time}"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:992
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1016
 #, elixir-autogen, elixir-format
 msgid "Cloudflare Turnstile"
 msgstr "Cloudflare Turnstile"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1054
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1078
 #, elixir-autogen, elixir-format
 msgid "If Cloudflare cannot be reached, the forms keep working on the request limits alone."
 msgstr "Если Cloudflare недоступен, формы продолжают работать только на лимитах запросов."
@@ -27436,32 +27427,32 @@ msgstr "Запрос сброса пароля"
 msgid "Magic link sign-in request"
 msgstr "Запрос входа по Magic Link"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1003
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1027
 #, elixir-autogen, elixir-format
 msgid "Enable Turnstile on auth forms"
 msgstr "Включить Turnstile на формах входа"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:995
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1019
 #, elixir-autogen, elixir-format
 msgid "Verify visitors on the selected auth forms."
 msgstr "Проверяет посетителей на выбранных формах входа."
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1017
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1041
 #, elixir-autogen, elixir-format
 msgid "Protected auth forms"
 msgstr "Защищённые формы входа"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1036
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1060
 #, elixir-autogen, elixir-format
 msgid "Turnstile connection"
 msgstr "Подключение Turnstile"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1051
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1075
 #, elixir-autogen, elixir-format
 msgid "Manage website integrations"
 msgstr "Управлять интеграциями сайта"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1011
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1035
 #, elixir-autogen, elixir-format
 msgid "The selected connection cannot verify visitors, so these forms are not protected."
 msgstr "Выбранное подключение не может проверять посетителей, поэтому эти формы не защищены."
@@ -27471,7 +27462,7 @@ msgstr "Выбранное подключение не может проверя
 msgid "Please wait for the verification to finish, then try again. If you do not see it, reload the page."
 msgstr "Дождитесь окончания проверки и попробуйте ещё раз. Если вы её не видите, перезагрузите страницу."
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1066
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1090
 #, elixir-autogen, elixir-format
 msgid "Save Turnstile settings"
 msgstr "Сохранить настройки Turnstile"
@@ -27496,12 +27487,12 @@ msgstr "Проверка не пройдена. Попробуйте ещё ра
 msgid "Turnstile settings saved."
 msgstr "Настройки Turnstile сохранены."
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:967
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:991
 #, elixir-autogen, elixir-format
 msgid "An account that has not confirmed its address gets only the mail its holder asks for (the confirmation, a password reset, a sign-in link): no notifications, digests or security alerts."
 msgstr "Аккаунт, не подтвердивший свой адрес, получает только те письма, которые запрашивает его владелец (подтверждение, сброс пароля, ссылка для входа): никаких уведомлений, сводок и предупреждений безопасности."
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:950
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:974
 #, elixir-autogen, elixir-format
 msgid "Check the email address at sign-up"
 msgstr "Проверять адрес эл. почты при регистрации"
@@ -27512,7 +27503,7 @@ msgstr "Проверять адрес эл. почты при регистрац
 msgid "Did you mean"
 msgstr "Возможно, вы имели в виду"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:939
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:963
 #, elixir-autogen, elixir-format
 msgid "Email address check"
 msgstr "Проверка адреса эл. почты"
@@ -27527,22 +27518,22 @@ msgstr "Проверка адреса эл. почты сохранена."
 msgid "Email domain cannot receive mail"
 msgstr "Домен эл. почты не может принимать письма"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:953
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:977
 #, elixir-autogen, elixir-format
 msgid "On the sign-up and registration link forms: an address whose domain cannot receive mail is refused, and a likely typo (gmial.com) gets a \"Did you mean\" hint the person can accept or ignore. If the domain cannot be looked up in time, the address is accepted."
 msgstr "В формах регистрации и ссылки для регистрации: адрес, домен которого не может принимать почту, отклоняется, а вероятная опечатка (gmial.com) получает подсказку «Возможно, вы имели в виду», которую человек может принять или пропустить. Если домен не удаётся проверить вовремя, адрес принимается."
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:978
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1002
 #, elixir-autogen, elixir-format
 msgid "Save email address check"
 msgstr "Сохранить проверку адреса эл. почты"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:942
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:966
 #, elixir-autogen, elixir-format
 msgid "Stops sign-ups for addresses that can only bounce"
 msgstr "Останавливает регистрации с адресами, письма на которые могут только вернуться"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:960
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:984
 #, elixir-autogen, elixir-format
 msgid "Switched off in the application's configuration; this setting has no effect."
 msgstr "Отключено в конфигурации приложения; эта настройка ни на что не влияет."
@@ -28845,7 +28836,7 @@ msgstr "Последняя проверка: %{time}"
 
 #: lib/modules/storage/web/bucket_page.html.heex:38
 #: lib/modules/storage/web/profiles_component.ex:904
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1738
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1796
 #, elixir-autogen, elixir-format
 msgid "Configure CDN"
 msgstr "Настроить CDN"
@@ -31587,32 +31578,32 @@ msgstr "Нет фото"
 msgid "This folder cannot be made available offline."
 msgstr "Эту папку нельзя сделать доступной офлайн."
 
-#: lib/modules/storage/web/settings.html.heex:649
+#: lib/modules/storage/web/settings.html.heex:681
 #, elixir-autogen, elixir-format
 msgid "Folders available offline"
 msgstr "Папки офлайн"
 
-#: lib/modules/storage/web/settings.html.heex:652
+#: lib/modules/storage/web/settings.html.heex:684
 #, elixir-autogen, elixir-format
 msgid "Anyone who can open a folder in Media can download its photos and their drawings to their device, to look at and mark them with no connection. Needs the offline mode of the site to be on."
 msgstr "Любой, кто может открыть папку в Медиа, может загрузить её фото и их разметку на своё устройство, чтобы смотреть и размечать их без связи. Нужен включённый офлайн-режим сайта."
 
-#: lib/modules/storage/web/settings.html.heex:662
+#: lib/modules/storage/web/settings.html.heex:694
 #, elixir-autogen, elixir-format
 msgid "Most photos in an offline folder"
 msgstr "Наибольшее число фото в офлайн-папке"
 
-#: lib/modules/storage/web/settings.html.heex:665
+#: lib/modules/storage/web/settings.html.heex:697
 #, elixir-autogen, elixir-format
 msgid "A folder with more photos than this (its subfolders included, when they are asked for) cannot be made available offline (1 to %{max})."
 msgstr "Папку с большим числом фото (вместе с подпапками, если они выбраны) нельзя сделать доступной офлайн (от 1 до %{max})."
 
-#: lib/modules/storage/web/settings.html.heex:683
+#: lib/modules/storage/web/settings.html.heex:715
 #, elixir-autogen, elixir-format
 msgid "Largest offline folder (MB)"
 msgstr "Наибольший размер офлайн-папки (МБ)"
 
-#: lib/modules/storage/web/settings.html.heex:686
+#: lib/modules/storage/web/settings.html.heex:718
 #, elixir-autogen, elixir-format
 msgid "What one offline folder may download to a device, at most (1 to %{max} MB). The device also checks its own free space first."
 msgstr "Сколько максимум одна офлайн-папка может загрузить на устройство (от 1 до %{max} МБ). Устройство также сначала проверяет своё свободное место."
@@ -31705,3 +31696,73 @@ msgstr "Готово к офлайну. Загружено %{when}."
 #, elixir-autogen, elixir-format
 msgid "The page has changed. Reload it and try the download again."
 msgstr "Страница изменилась. Обновите её и повторите скачивание."
+
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1650
+#, elixir-autogen, elixir-format
+msgid "A library in the trash stays there, with its files, and counts toward your storage until it is restored or deleted permanently. The trash is not emptied automatically."
+msgstr "Библиотека в корзине остаётся там вместе с файлами и учитывается в вашем хранилище, пока её не восстановят или не удалят навсегда. Корзина не очищается автоматически."
+
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1664
+#, elixir-autogen, elixir-format
+msgid "Being deleted"
+msgstr "Удаляется"
+
+#: lib/modules/storage/web/settings.html.heex:653
+#, elixir-autogen, elixir-format
+msgid "Delete old bucket log entries"
+msgstr "Удалять старые записи журнала бакета"
+
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:806
+#, elixir-autogen, elixir-format
+msgid "Delete records older than the number of days below"
+msgstr "Удалять записи старше указанного ниже числа дней"
+
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1684
+#, elixir-autogen, elixir-format
+msgid "Delete “%{name}” permanently? Its files are deleted for good, including any copies in your own bucket. This cannot be undone."
+msgstr "Удалить «%{name}» навсегда? Её файлы будут удалены безвозвратно, включая копии в вашем собственном бакете. Это нельзя отменить."
+
+#: lib/modules/storage/web/settings.html.heex:619
+#, elixir-autogen, elixir-format
+msgid "Empty the trash automatically"
+msgstr "Очищать корзину автоматически"
+
+#: lib/phoenix_kit_web/live/components/library_settings.ex:507
+#, elixir-autogen, elixir-format
+msgid "Library “%{name}” is being deleted permanently"
+msgstr "Библиотека «%{name}» удаляется навсегда"
+
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1173
+#, elixir-autogen, elixir-format
+msgid "Move “%{name}” to the trash? Its members lose it now. It stays in the trash, with its files, until it is restored or deleted permanently."
+msgstr "Переместить «%{name}» в корзину? Её участники сразу её потеряют. Она останется в корзине вместе с файлами, пока её не восстановят или не удалят навсегда."
+
+#: lib/modules/storage/web/settings.html.heex:622
+#, elixir-autogen, elixir-format
+msgid "Off by default: files, folders and libraries stay in the trash, and keep using storage, until someone deletes them for good (Empty Trash). Once on, a nightly run permanently deletes whatever has been in the trash longer than the days below, bytes included."
+msgstr "По умолчанию выключено: файлы, папки и библиотеки остаются в корзине и продолжают занимать место, пока кто-нибудь не удалит их навсегда (Очистить корзину). Когда включено, ночной запуск навсегда удаляет всё, что пробыло в корзине дольше указанного ниже числа дней, вместе с сохранёнными данными."
+
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:809
+#, elixir-autogen, elixir-format
+msgid "Off by default: records are kept until deleted. Once ticked, a daily run deletes the older ones for good."
+msgstr "По умолчанию выключено: записи хранятся, пока их не удалят. Если отмечено, ежедневный запуск навсегда удаляет более старые."
+
+#: lib/modules/storage/web/settings.html.heex:656
+#, elixir-autogen, elixir-format
+msgid "Off by default: the bucket log is kept until deleted. Once on, a daily run removes the entries last seen longer ago than the days below."
+msgstr "По умолчанию выключено: журнал бакета хранится, пока его не удалят. Когда включено, ежедневный запуск удаляет записи, последний раз встречавшиеся раньше указанного ниже числа дней."
+
+#: lib/modules/storage/web/settings.html.heex:614
+#, elixir-autogen, elixir-format
+msgid "Once this is saved, the next nightly run permanently deletes everything in the trash older than %{days} days, their stored copies included. This cannot be undone. Turn it on?"
+msgstr "После сохранения ближайший ночной запуск навсегда удалит всё, что пробыло в корзине дольше %{days} дн., вместе с сохранёнными копиями. Это нельзя отменить. Включить?"
+
+#: lib/phoenix_kit_web/live/components/library_settings.ex:510
+#, elixir-autogen, elixir-format
+msgid "The library could not be deleted"
+msgstr "Не удалось удалить библиотеку"
+
+#: lib/modules/storage/web/settings.html.heex:632
+#, elixir-autogen, elixir-format
+msgid "Used only while the trash is emptied automatically. Until then, a file or folder in the trash can be restored for as long as it is there."
+msgstr "Используется, только пока корзина очищается автоматически. До тех пор файл или папку в корзине можно восстановить, пока они там."

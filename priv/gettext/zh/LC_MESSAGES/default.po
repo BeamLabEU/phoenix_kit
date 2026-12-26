@@ -124,7 +124,7 @@ msgstr "创建新账户"
 
 #: lib/phoenix_kit/notifications/channels/email.ex:43
 #: lib/phoenix_kit_web/components/core/dashboard_overview.ex:200
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2646
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2704
 #: lib/phoenix_kit_web/live/settings/notification_messages.ex:491
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:245
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:734
@@ -149,7 +149,7 @@ msgstr "电子邮件日志与分析"
 #: lib/modules/storage/web/bucket_page.html.heex:221
 #: lib/modules/storage/web/health_component.ex:169
 #: lib/phoenix_kit_web/components/core/dashboard_overview.ex:218
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:927
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:951
 #: lib/phoenix_kit_web/live/users/live_sessions.html.heex:39
 #: lib/phoenix_kit_web/live/users/sessions.html.heex:316
 #, elixir-autogen
@@ -518,10 +518,10 @@ msgstr "账户信息"
 #: lib/phoenix_kit_web/components/media_gallery.html.heex:69
 #: lib/phoenix_kit_web/live/components/connected_apps.ex:332
 #: lib/phoenix_kit_web/live/components/library_activity.ex:476
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1324
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1410
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1514
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1584
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1351
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1437
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1541
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1611
 #: lib/phoenix_kit_web/live/components/organization_links.ex:268
 #: lib/phoenix_kit_web/live/components/pending_approvals.ex:348
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:787
@@ -552,7 +552,7 @@ msgid "Actions"
 msgstr "操作"
 
 #: lib/phoenix_kit_web/components/media_gallery.html.heex:107
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2659
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2717
 #: lib/phoenix_kit_web/live/components/organization_links.ex:404
 #: lib/phoenix_kit_web/live/components/organization_people.ex:318
 #: lib/phoenix_kit_web/live/components/person_organizations.ex:309
@@ -695,8 +695,8 @@ msgstr "项目符号列表"
 #: lib/phoenix_kit_web/live/components/connected_apps.ex:474
 #: lib/phoenix_kit_web/live/components/library_activity.ex:291
 #: lib/phoenix_kit_web/live/components/library_activity.ex:457
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1867
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2313
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1925
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2371
 #: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:82
 #: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:135
 #: lib/phoenix_kit_web/live/components/organization_links.ex:445
@@ -802,8 +802,8 @@ msgstr "点击任意对勾或叉号图标即可切换该角色的权限。所有
 #: lib/phoenix_kit_web/components/media_viewer.html.heex:42
 #: lib/phoenix_kit_web/legal_gettext_manifest.ex:50
 #: lib/phoenix_kit_web/live/components/library_activity.ex:584
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1662
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1830
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1720
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1888
 #: lib/phoenix_kit_web/live/modules/jobs/index.html.heex:567
 #: lib/phoenix_kit_web/live/modules/jobs/index.html.heex:668
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:271
@@ -1599,9 +1599,9 @@ msgstr "只有所有者可以编辑管理员权限"
 #: lib/phoenix_kit/notifications/messages.ex:219
 #: lib/phoenix_kit_web/components/core/preview_card.ex:318
 #: lib/phoenix_kit_web/components/core/preview_card.ex:371
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1414
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1518
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1589
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1441
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1545
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1616
 #: lib/phoenix_kit_web/live/users/libraries.html.heex:127
 #, elixir-autogen, elixir-format
 msgid "Open"
@@ -1720,7 +1720,7 @@ msgstr "邮政编码"
 #: lib/modules/storage/web/profiles_component.ex:310
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:136
 #: lib/phoenix_kit_web/components/language_switcher.ex:480
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1721
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1779
 #: lib/phoenix_kit_web/live/settings/organization.html.heex:359
 #, elixir-autogen, elixir-format
 msgid "Primary"
@@ -1814,8 +1814,8 @@ msgstr "全部拒绝"
 #: lib/phoenix_kit_web/components/core/file_upload.ex:371
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:225
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:273
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2455
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2624
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2513
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2682
 #: lib/phoenix_kit_web/live/components/organization_managers.ex:697
 #: lib/phoenix_kit_web/live/components/passkeys.ex:337
 #: lib/phoenix_kit_web/live/components/passkeys.ex:364
@@ -1862,8 +1862,8 @@ msgstr "已从 %{role_name} 撤销 %{label}"
 #: lib/modules/storage/web/profiles_component.ex:843
 #: lib/phoenix_kit_web/components/core/role_switcher.ex:128
 #: lib/phoenix_kit_web/live/activity/index.html.heex:59
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2604
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2654
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2662
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2712
 #: lib/phoenix_kit_web/live/users/roles.html.heex:196
 #: lib/phoenix_kit_web/live/users/users.html.heex:193
 #, elixir-autogen, elixir-format
@@ -2004,9 +2004,9 @@ msgstr "已保存"
 #: lib/phoenix_kit_web/components/core/markdown_editor.ex:334
 #: lib/phoenix_kit_web/components/core/markdown_editor.ex:418
 #: lib/phoenix_kit_web/live/settings.html.heex:772
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:825
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:976
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1064
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:849
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1000
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1088
 #: lib/phoenix_kit_web/live/settings/users.html.heex:749
 #, elixir-autogen, elixir-format
 msgid "Saving..."
@@ -2036,8 +2036,8 @@ msgstr "选择此角色可以访问的板块和模块。您只能授予您自己
 #: lib/phoenix_kit_web/components/admin_nav.ex:327
 #: lib/phoenix_kit_web/components/layouts/root.html.heex:116
 #: lib/phoenix_kit_web/components/user_dashboard_nav.ex:207
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1429
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1527
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1456
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1554
 #: lib/phoenix_kit_web/live/modules/languages.ex:54
 #: lib/phoenix_kit_web/live/settings.ex:67
 #: lib/phoenix_kit_web/live/settings/api.ex:173
@@ -2101,7 +2101,7 @@ msgstr "州/省"
 #: lib/modules/storage/web/renditions_component.ex:963
 #: lib/modules/storage/web/settings.html.heex:136
 #: lib/modules/storage/web/settings.html.heex:157
-#: lib/modules/storage/web/settings.html.heex:829
+#: lib/modules/storage/web/settings.html.heex:863
 #: lib/phoenix_kit/users/table_columns.ex:339
 #: lib/phoenix_kit_web/components/core/ses_region_check.ex:327
 #: lib/phoenix_kit_web/live/components/connected_apps.ex:328
@@ -2591,7 +2591,7 @@ msgstr "大小"
 #: lib/phoenix_kit_web/live/activity/index.html.heex:384
 #: lib/phoenix_kit_web/live/activity/index.html.heex:406
 #: lib/phoenix_kit_web/live/activity/show.html.heex:83
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1571
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1598
 #: lib/phoenix_kit_web/live/users/roles.html.heex:125
 #: lib/phoenix_kit_web/live/users/roles.html.heex:150
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:934
@@ -2744,12 +2744,12 @@ msgstr "应用密钥"
 msgid "Application name display"
 msgstr "应用名称显示"
 
-#: lib/modules/storage/web/settings.html.heex:723
+#: lib/modules/storage/web/settings.html.heex:757
 #, elixir-autogen, elixir-format
 msgid "Apply Changes"
 msgstr "应用更改"
 
-#: lib/modules/storage/web/settings.html.heex:720
+#: lib/modules/storage/web/settings.html.heex:754
 #, elixir-autogen, elixir-format
 msgid "Applying..."
 msgstr "正在应用…"
@@ -2810,7 +2810,7 @@ msgstr "认证页面背景的 CSS 颜色或渐变。设置了背景图片时将�
 msgid "Callback URL"
 msgstr "回调 URL"
 
-#: lib/modules/storage/web/settings.html.heex:729
+#: lib/modules/storage/web/settings.html.heex:763
 #, elixir-autogen, elixir-format
 msgid "Changes will be saved immediately"
 msgstr "更改将立即保存"
@@ -3161,9 +3161,9 @@ msgstr "管理用户注册、默认值和自定义字段"
 #: lib/modules/storage/web/settings.html.heex:145
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:147
 #: lib/phoenix_kit_web/components/media_browser/list_view.html.heex:18
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1321
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1859
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2074
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1348
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1917
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2132
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:682
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:781
 #: lib/phoenix_kit_web/live/components/personal_api_keys.ex:978
@@ -3206,7 +3206,7 @@ msgstr "新用户将以未激活状态创建，在管理员激活其账户之前
 msgid "No active sessions found."
 msgstr "未找到活跃会话。"
 
-#: lib/modules/storage/web/settings.html.heex:727
+#: lib/modules/storage/web/settings.html.heex:761
 #, elixir-autogen, elixir-format
 msgid "No changes to apply"
 msgstr "没有可应用的更改"
@@ -3364,7 +3364,7 @@ msgstr "分配给新注册用户的角色"
 msgid "Save All Settings"
 msgstr "保存所有设置"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:827
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:851
 #, elixir-autogen, elixir-format
 msgid "Save Authorization Settings"
 msgstr "保存授权设置"
@@ -3432,7 +3432,7 @@ msgstr "在注册时显示用户名字段"
 msgid "Site Address (URL)"
 msgstr "站点地址（URL）"
 
-#: lib/modules/storage/web/settings.html.heex:756
+#: lib/modules/storage/web/settings.html.heex:790
 #, elixir-autogen, elixir-format
 msgid "Soon"
 msgstr "即将推出"
@@ -4377,7 +4377,7 @@ msgstr "授予对 Google Docs 和 Google Drive 的访问权限"
 
 #: lib/modules/storage/web/bucket_page.html.heex:318
 #: lib/modules/storage/web/health_component.ex:138
-#: lib/modules/storage/web/settings.ex:165
+#: lib/modules/storage/web/settings.ex:166
 #, elixir-autogen, elixir-format
 msgid "Health"
 msgstr "健康状态"
@@ -4621,25 +4621,15 @@ msgstr "当前限制：%{count} 个文件"
 msgid "%{mb}MB per file, up to %{count} files at once"
 msgstr "每个文件 %{mb}MB，一次最多 %{count} 个文件"
 
-#: lib/modules/storage/web/settings.html.heex:609
+#: lib/modules/storage/web/settings.html.heex:629
 #, elixir-autogen, elixir-format
 msgid "Keep trashed files for (days)"
 msgstr "回收站文件保留天数"
 
-#: lib/modules/storage/web/settings.html.heex:612
-#, elixir-autogen, elixir-format
-msgid "A file or folder in the trash can be restored until this many days have passed; then it is deleted for good."
-msgstr "回收站中的文件或文件夹在此天数内可以恢复，之后将被永久删除。"
-
-#: lib/modules/storage/web/settings.html.heex:629
+#: lib/modules/storage/web/settings.html.heex:663
 #, elixir-autogen, elixir-format
 msgid "Keep the bucket log for (days)"
 msgstr "存储桶日志保留天数"
-
-#: lib/modules/storage/web/settings.html.heex:632
-#, elixir-autogen, elixir-format
-msgid "Entries in each bucket's log are removed after this many days."
-msgstr "每个存储桶日志中的条目将在此天数后被移除。"
 
 #: lib/modules/storage/web/settings.html.heex:528
 #, elixir-autogen, elixir-format
@@ -4656,7 +4646,7 @@ msgstr "媒体存储桶"
 msgid "Media Configuration"
 msgstr "媒体配置"
 
-#: lib/modules/storage/web/settings.html.heex:755
+#: lib/modules/storage/web/settings.html.heex:789
 #, elixir-autogen, elixir-format
 msgid "Media Stats"
 msgstr "媒体统计"
@@ -4676,15 +4666,15 @@ msgstr "成员已从组织中移除"
 #: lib/phoenix_kit_web/live/components/library_preferences.ex:69
 #: lib/phoenix_kit_web/live/components/library_preferences.ex:363
 #: lib/phoenix_kit_web/live/components/library_preferences.ex:365
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1453
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1536
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1480
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1563
 #: lib/phoenix_kit_web/live/users/libraries.html.heex:103
 #: lib/phoenix_kit_web/live/users/user_details.ex:210
 #, elixir-autogen, elixir-format
 msgid "Members"
 msgstr "成员"
 
-#: lib/modules/storage/web/settings.html.heex:903
+#: lib/modules/storage/web/settings.html.heex:937
 #: lib/phoenix_kit_web/components/core/integration_picker.ex:186
 #: lib/phoenix_kit_web/live/users/media_storage.ex:564
 #, elixir-autogen, elixir-format
@@ -4901,7 +4891,7 @@ msgstr "从组织中移除"
 msgid "Remove this member from the organization?"
 msgstr "将此成员从组织中移除？"
 
-#: lib/modules/storage/web/settings.html.heex:797
+#: lib/modules/storage/web/settings.html.heex:831
 #, elixir-autogen, elixir-format
 msgid "Repair Media Module"
 msgstr "修复媒体模块"
@@ -5027,7 +5017,7 @@ msgid "Test failed"
 msgstr "测试失败"
 
 #: lib/modules/storage/web/bucket_form.html.heex:361
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2293
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2351
 #: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:904
 #: lib/phoenix_kit_web/live/integrations/my_integrations.ex:220
 #: lib/phoenix_kit_web/live/integrations/my_integrations.ex:324
@@ -5859,8 +5849,8 @@ msgid "Enable and Configure Languages"
 msgstr "启用并配置语言"
 
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:353
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1916
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1994
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1974
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2052
 #: lib/phoenix_kit_web/live/modules/languages.html.heex:172
 #, elixir-autogen
 msgid "Done"
@@ -5878,7 +5868,7 @@ msgstr "重新排序"
 #: lib/modules/storage/web/profiles_component.ex:582
 #: lib/modules/storage/web/profiles_component.ex:651
 #: lib/phoenix_kit_web/live/components/library_preferences.ex:34
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1343
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1370
 #: lib/phoenix_kit_web/live/modules/languages.html.heex:179
 #: lib/phoenix_kit_web/live/modules/languages.html.heex:351
 #: lib/phoenix_kit_web/live/users/libraries.html.heex:85
@@ -6077,7 +6067,7 @@ msgstr "包含在静态站点地图中"
 
 #: lib/modules/sitemap/web/settings.ex:90
 #: lib/modules/sitemap/web/settings.html.heex:511
-#: lib/modules/storage/web/settings.ex:167
+#: lib/modules/storage/web/settings.ex:168
 #, elixir-autogen
 msgid "Configuration"
 msgstr "配置"
@@ -6311,6 +6301,7 @@ msgstr "日期"
 
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:647
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:654
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1691
 #, elixir-autogen, elixir-format
 msgid "Delete permanently"
 msgstr "永久删除"
@@ -6456,7 +6447,7 @@ msgstr "新建文件夹"
 #: lib/phoenix_kit_web/components/core/pagination.ex:365
 #: lib/phoenix_kit_web/components/core/preview_card.ex:223
 #: lib/phoenix_kit_web/live/components/library_activity.ex:539
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1989
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2047
 #: lib/phoenix_kit_web/live/modules/jobs/index.html.heex:148
 #: lib/phoenix_kit_web/live/modules/jobs/index.html.heex:345
 #, elixir-autogen, elixir-format
@@ -6526,8 +6517,8 @@ msgstr "上一页（←）"
 #: lib/phoenix_kit_web/components/folder_explorer.ex:818
 #: lib/phoenix_kit_web/components/media_browser/grid_view.html.heex:155
 #: lib/phoenix_kit_web/components/media_browser/list_view.html.heex:273
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1437
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1875
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1464
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1933
 #: lib/phoenix_kit_web/live/components/passkeys.ex:328
 #, elixir-autogen, elixir-format
 msgid "Rename"
@@ -6581,8 +6572,8 @@ msgstr "此文件夹为空。"
 
 #: lib/phoenix_kit_web/components/folder_explorer.ex:453
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:420
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1480
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1615
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1507
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1642
 #, elixir-autogen, elixir-format
 msgid "Trash"
 msgstr "回收站"
@@ -6652,7 +6643,7 @@ msgstr[0] "%{count} 个失败"
 #: lib/phoenix_kit_web/components/media_browser/helpers.ex:1179
 #: lib/phoenix_kit_web/components/media_browser/removal_modal.ex:191
 #: lib/phoenix_kit_web/live/components/library_activity.ex:81
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1088
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1104
 #: lib/phoenix_kit_web/live/components/media_selector_modal.html.heex:368
 #, elixir-autogen, elixir-format
 msgid "%{count} file"
@@ -7150,7 +7141,7 @@ msgstr "正在重定向…"
 
 #: lib/phoenix_kit_web/components/core/form_actions.ex:103
 #: lib/phoenix_kit_web/components/core/save_button.ex:56
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1873
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1931
 #: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:873
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:301
 #, elixir-autogen, elixir-format
@@ -7272,7 +7263,7 @@ msgstr "预览"
 #: lib/phoenix_kit_web/components/core/date_nav.ex:121
 #: lib/phoenix_kit_web/components/core/preview_card.ex:214
 #: lib/phoenix_kit_web/live/components/library_activity.ex:530
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1977
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2035
 #: lib/phoenix_kit_web/live/modules/jobs/index.html.heex:137
 #: lib/phoenix_kit_web/live/modules/jobs/index.html.heex:331
 #, elixir-autogen, elixir-format
@@ -7667,7 +7658,7 @@ msgstr[0] "%{count} 条动态"
 #: lib/phoenix_kit_web/live/activity/index.ex:54
 #: lib/phoenix_kit_web/live/activity/index.html.heex:5
 #: lib/phoenix_kit_web/live/activity/index.html.heex:315
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1266
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1293
 #, elixir-autogen, elixir-format
 msgid "Activity"
 msgstr "动态"
@@ -7732,7 +7723,7 @@ msgid "Date & Time"
 msgstr "日期和时间"
 
 #: lib/modules/storage/web/library_sync.ex:89
-#: lib/modules/storage/web/settings.ex:649
+#: lib/modules/storage/web/settings.ex:672
 #: lib/modules/storage/web/settings.html.heex:249
 #: lib/modules/storage/web/settings.html.heex:289
 #: lib/phoenix_kit_web/components/core/activity_list.ex:39
@@ -8773,7 +8764,7 @@ msgstr "背景图片"
 msgid "Bake Etcher annotation shapes (rectangles, marker strokes, etc.) into a file's grid thumbnail, regenerated in the background when annotations change. With this off the grid shows the plain thumbnail and no annotated variant is generated. ImageMagick is required when enabled."
 msgstr "将 Etcher 标注形状（矩形、标记笔画等）烘焙到文件的网格缩略图中，标注变更时在后台重新生成。关闭后，网格显示普通缩略图，且不会生成带标注的变体。启用时需要 ImageMagick。"
 
-#: lib/modules/storage/web/settings.html.heex:765
+#: lib/modules/storage/web/settings.html.heex:799
 #, elixir-autogen, elixir-format
 msgid "Browse files no longer attached to any record (orphaned media) so you can review or delete them."
 msgstr "浏览不再附属于任何记录的文件（孤立媒体），以便您查看或删除。"
@@ -8920,7 +8911,7 @@ msgstr "设置图片失败"
 msgid "Failed to update the header"
 msgstr "更新页眉失败"
 
-#: lib/modules/storage/web/settings.html.heex:774
+#: lib/modules/storage/web/settings.html.heex:808
 #, elixir-autogen, elixir-format
 msgid "Find Orphaned Files"
 msgstr "查找孤立文件"
@@ -9198,7 +9189,7 @@ msgstr "免费套餐包含每月字符配额；付费套餐可提高配额，并
 msgid "Unread"
 msgstr "未读"
 
-#: lib/modules/storage/web/settings.html.heex:752
+#: lib/modules/storage/web/settings.html.heex:786
 #, elixir-autogen, elixir-format
 msgid "View storage usage and media statistics. Coming soon."
 msgstr "查看存储用量和媒体统计。即将推出。"
@@ -9641,19 +9632,19 @@ msgid "New User Defaults"
 msgstr "新用户默认值"
 
 #: lib/modules/storage/web/bucket_page.ex:325
-#: lib/modules/storage/web/settings.ex:452
+#: lib/modules/storage/web/settings.ex:475
 #, elixir-autogen, elixir-format
 msgid "Bucket deleted successfully"
 msgstr "存储桶已成功删除"
 
 #: lib/modules/storage/web/bucket_page.ex:307
-#: lib/modules/storage/web/settings.ex:375
+#: lib/modules/storage/web/settings.ex:398
 #, elixir-autogen, elixir-format
 msgid "Bucket disabled successfully"
 msgstr "存储桶已成功停用"
 
 #: lib/modules/storage/web/bucket_page.ex:306
-#: lib/modules/storage/web/settings.ex:374
+#: lib/modules/storage/web/settings.ex:397
 #, elixir-autogen, elixir-format
 msgid "Bucket enabled successfully"
 msgstr "存储桶已成功启用"
@@ -9662,37 +9653,37 @@ msgstr "存储桶已成功启用"
 #: lib/modules/storage/web/bucket_page.ex:98
 #: lib/modules/storage/web/bucket_page.ex:161
 #: lib/modules/storage/web/bucket_page.ex:368
-#: lib/modules/storage/web/settings.ex:365
-#: lib/modules/storage/web/settings.ex:457
+#: lib/modules/storage/web/settings.ex:388
+#: lib/modules/storage/web/settings.ex:480
 #, elixir-autogen, elixir-format
 msgid "Bucket not found"
 msgstr "未找到存储桶"
 
 #: lib/modules/storage/web/bucket_page.ex:338
 #: lib/modules/storage/web/bucket_page.ex:343
-#: lib/modules/storage/web/settings.ex:469
+#: lib/modules/storage/web/settings.ex:492
 #, elixir-autogen, elixir-format
 msgid "Failed to delete bucket"
 msgstr "删除存储桶失败"
 
-#: lib/modules/storage/web/settings.ex:496
+#: lib/modules/storage/web/settings.ex:519
 #, elixir-autogen, elixir-format
 msgid "Failed to repair: %{reason}"
 msgstr "修复失败：%{reason}"
 
 #: lib/modules/storage/web/bucket_form.ex:398
 #: lib/modules/storage/web/bucket_page.ex:316
-#: lib/modules/storage/web/settings.ex:385
+#: lib/modules/storage/web/settings.ex:408
 #, elixir-autogen, elixir-format
 msgid "Failed to update bucket"
 msgstr "更新存储桶失败"
 
-#: lib/modules/storage/web/settings.ex:486
+#: lib/modules/storage/web/settings.ex:509
 #, elixir-autogen, elixir-format
 msgid "Storage module repaired: %{summary}"
 msgstr "存储模块已修复：%{summary}"
 
-#: lib/modules/storage/web/settings.ex:357
+#: lib/modules/storage/web/settings.ex:380
 #, elixir-autogen, elixir-format
 msgid "Storage settings updated successfully"
 msgstr "存储设置已成功更新"
@@ -10828,8 +10819,8 @@ msgid "Incomplete credentials"
 msgstr "凭据不完整"
 
 #: lib/modules/storage/web/bucket_page.html.heex:77
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1700
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2463
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1758
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2521
 #: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:62
 #: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:143
 #: lib/phoenix_kit_web/live/settings/send_profile_form.html.heex:29
@@ -10892,7 +10883,7 @@ msgstr "留空则使用 gen_smtp 默认值。"
 msgid "Local path users land on after signing in."
 msgstr "用户登录后进入的本地路径。"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1445
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1472
 #: lib/phoenix_kit_web/live/settings/send_profiles.html.heex:103
 #: lib/phoenix_kit_web/live/settings/send_profiles.html.heex:135
 #, elixir-autogen, elixir-format
@@ -11120,7 +11111,7 @@ msgstr "使用应用前需要确认邮箱"
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:589
 #: lib/phoenix_kit_web/components/media_browser/helpers.ex:770
 #: lib/phoenix_kit_web/components/media_canvas_viewer.html.heex:1029
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1633
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1674
 #: lib/phoenix_kit_web/live/notifications/inbox.ex:384
 #: lib/phoenix_kit_web/live/users/relationship_types.ex:276
 #, elixir-autogen, elixir-format
@@ -11179,7 +11170,7 @@ msgid "Save sender identity"
 msgstr "保存发件人身份"
 
 #: lib/modules/storage/web/bucket_form.html.heex:170
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2465
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2523
 #: lib/phoenix_kit_web/live/settings/send_profile_form.html.heex:33
 #, elixir-autogen, elixir-format
 msgid "Select an integration..."
@@ -12212,7 +12203,7 @@ msgstr "选择音频"
 msgid "Select Avatar"
 msgstr "选择头像"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1082
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1106
 #, elixir-autogen, elixir-format
 msgid "Select Background Image"
 msgstr "选择背景图片"
@@ -12229,7 +12220,7 @@ msgstr "选择图片"
 
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1181
 #: lib/phoenix_kit_web/live/settings.html.heex:816
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1083
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1107
 #, elixir-autogen, elixir-format
 msgid "Select Logo"
 msgstr "选择徽标"
@@ -14221,7 +14212,7 @@ msgstr "个会话"
 #: lib/modules/storage/web/profiles_component.ex:569
 #: lib/modules/storage/web/profiles_component.ex:589
 #: lib/modules/storage/web/profiles_component.ex:801
-#: lib/modules/storage/web/settings.ex:161
+#: lib/modules/storage/web/settings.ex:162
 #, elixir-autogen, elixir-format
 msgid "Buckets"
 msgstr "存储桶"
@@ -15441,7 +15432,7 @@ msgstr "当账户上的登录失败次数达到阈值时，给用户发送邮件
 msgid "Failures in one hour that trigger the email"
 msgstr "一小时内触发邮件的失败次数"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:808
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:831
 #, elixir-autogen, elixir-format
 msgid "Keep records for (days)"
 msgstr "记录保留时间（天）"
@@ -15670,7 +15661,7 @@ msgid "Library name"
 msgstr "库名称"
 
 #: lib/modules/storage/web/libraries_component.ex:343
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2059
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2117
 #, elixir-autogen, elixir-format
 msgid "New library"
 msgstr "新建库"
@@ -15694,11 +15685,11 @@ msgstr "未找到库"
 #: lib/modules/storage/web/library_page.html.heex:10
 #: lib/modules/storage/web/profiles_component.ex:570
 #: lib/modules/storage/web/profiles_component.ex:618
-#: lib/modules/storage/web/settings.ex:164
+#: lib/modules/storage/web/settings.ex:165
 #: lib/modules/storage/web/settings.html.heex:452
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:281
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1257
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1286
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1284
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1313
 #: lib/phoenix_kit_web/live/users/libraries.ex:45
 #: lib/phoenix_kit_web/live/users/libraries.ex:124
 #: lib/phoenix_kit_web/live/users/libraries.ex:198
@@ -15743,29 +15734,29 @@ msgstr "使用 Google 继续"
 msgid "Allow user libraries"
 msgstr "允许用户库"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1159
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1186
 #: lib/phoenix_kit_web/live/users/libraries.ex:293
 #, elixir-autogen, elixir-format
 msgid "Contributor"
 msgstr "贡献者"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:578
+#: lib/phoenix_kit_web/live/components/library_settings.ex:594
 #, elixir-autogen, elixir-format
 msgid "Could not leave the library"
 msgstr "无法退出该库"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:478
+#: lib/phoenix_kit_web/live/components/library_settings.ex:481
 #, elixir-autogen, elixir-format
 msgid "Default library changed"
 msgstr "默认库已更改"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1545
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2624
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1572
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2682
 #, elixir-autogen, elixir-format
 msgid "Leave"
 msgstr "退出"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1543
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1570
 #, elixir-autogen, elixir-format
 msgid "Leave “%{name}”?"
 msgstr "退出“%{name}”？"
@@ -15780,17 +15771,17 @@ msgstr "库不可用"
 msgid "Libraries per user"
 msgstr "每位用户的库数量"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:492
+#: lib/phoenix_kit_web/live/components/library_settings.ex:495
 #, elixir-autogen, elixir-format
 msgid "Library moved to the trash"
 msgstr "库已移至回收站"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:448
+#: lib/phoenix_kit_web/live/components/library_settings.ex:451
 #, elixir-autogen, elixir-format
 msgid "Library renamed"
 msgstr "库已重命名"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:803
+#: lib/phoenix_kit_web/live/components/library_settings.ex:819
 #, elixir-autogen, elixir-format
 msgid "Library “%{name}” created"
 msgstr "库“%{name}”已创建"
@@ -15801,38 +15792,38 @@ msgid "Manage libraries"
 msgstr "管理库"
 
 #: lib/phoenix_kit/users/relationship_types.ex:354
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1158
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1185
 #: lib/phoenix_kit_web/live/users/libraries.ex:292
 #, elixir-autogen, elixir-format
 msgid "Manager"
 msgstr "管理者"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:528
+#: lib/phoenix_kit_web/live/components/library_settings.ex:544
 #, elixir-autogen, elixir-format
 msgid "Member added"
 msgstr "成员已添加"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:560
+#: lib/phoenix_kit_web/live/components/library_settings.ex:576
 #, elixir-autogen, elixir-format
 msgid "Member removed"
 msgstr "成员已移除"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1149
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1165
 #, elixir-autogen, elixir-format
 msgid "Move “%{name}” to the trash? Its files are deleted for good after the trash period, and its members lose it now."
 msgstr "将“%{name}”移至回收站？其文件将在回收站保留期后被永久删除，其成员会立即失去对它的访问。"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1066
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1082
 #, elixir-autogen, elixir-format
 msgid "Name %{error}"
 msgstr "名称 %{error}"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2587
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2645
 #, elixir-autogen, elixir-format
 msgid "No members yet: only the owner can see this library."
 msgstr "还没有成员：只有所有者能看到此库。"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:531
+#: lib/phoenix_kit_web/live/components/library_settings.ex:547
 #, elixir-autogen, elixir-format
 msgid "No user has that email"
 msgstr "没有使用该邮箱的用户"
@@ -15855,7 +15846,7 @@ msgstr "打开用户的库会被记录在审计日志中。"
 
 #: lib/modules/storage/web/libraries_component.ex:545
 #: lib/phoenix_kit/users/roles.ex:508
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1157
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1184
 #: lib/phoenix_kit_web/live/settings/api.html.heex:410
 #: lib/phoenix_kit_web/live/settings/api.html.heex:977
 #: lib/phoenix_kit_web/live/users/libraries.ex:291
@@ -15869,7 +15860,7 @@ msgstr "所有者"
 msgid "Private links last (hours)"
 msgstr "私有链接有效期（小时）"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:550
+#: lib/phoenix_kit_web/live/components/library_settings.ex:566
 #, elixir-autogen, elixir-format
 msgid "Role changed"
 msgstr "角色已更改"
@@ -15880,7 +15871,7 @@ msgstr "角色已更改"
 msgid "Security"
 msgstr "安全"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1508
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1535
 #, elixir-autogen, elixir-format
 msgid "Shared with me"
 msgstr "与我共享"
@@ -15895,12 +15886,12 @@ msgstr "该内容不在此库中"
 msgid "The libraries you own or are a member of"
 msgstr "您拥有或作为成员加入的库"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1067
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1083
 #, elixir-autogen, elixir-format
 msgid "The library could not be saved"
 msgstr "无法保存该库"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:534
+#: lib/phoenix_kit_web/live/components/library_settings.ex:550
 #, elixir-autogen, elixir-format
 msgid "The owner is always in the library"
 msgstr "所有者始终在库中"
@@ -15931,7 +15922,7 @@ msgstr "用户库设置已保存"
 msgid "Users with the Storage permission can keep libraries of their own, private to them and the members they add. Their files are served only through links that expire."
 msgstr "拥有存储权限的用户可以保留自己的库，仅对自己及其添加的成员私有。其文件只能通过会过期的链接访问。"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1160
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1187
 #: lib/phoenix_kit_web/live/users/libraries.ex:294
 #, elixir-autogen, elixir-format
 msgid "Viewer"
@@ -15942,41 +15933,41 @@ msgstr "查看者"
 msgid "You have no libraries yet."
 msgstr "您还没有库。"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:511
-#: lib/phoenix_kit_web/live/components/library_settings.ex:806
+#: lib/phoenix_kit_web/live/components/library_settings.ex:527
+#: lib/phoenix_kit_web/live/components/library_settings.ex:822
 #, elixir-autogen, elixir-format
 msgid "You have reached the number of libraries you may own"
 msgstr "您已达到可拥有的库数量上限"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:575
+#: lib/phoenix_kit_web/live/components/library_settings.ex:591
 #, elixir-autogen, elixir-format
 msgid "You left “%{name}”"
 msgstr "您已退出“%{name}”"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:471
-#: lib/phoenix_kit_web/live/components/library_settings.ex:480
+#: lib/phoenix_kit_web/live/components/library_settings.ex:474
+#: lib/phoenix_kit_web/live/components/library_settings.ex:483
 #, elixir-autogen, elixir-format
 msgid "You may not change this library"
 msgstr "您无权更改此库"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:809
+#: lib/phoenix_kit_web/live/components/library_settings.ex:825
 #, elixir-autogen, elixir-format
 msgid "You may not create libraries"
 msgstr "您无权创建库"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:543
-#: lib/phoenix_kit_web/live/components/library_settings.ex:553
-#: lib/phoenix_kit_web/live/components/library_settings.ex:563
+#: lib/phoenix_kit_web/live/components/library_settings.ex:559
+#: lib/phoenix_kit_web/live/components/library_settings.ex:569
+#: lib/phoenix_kit_web/live/components/library_settings.ex:579
 #, elixir-autogen, elixir-format
 msgid "You may not manage this library's members"
 msgstr "您无权管理此库的成员"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:454
+#: lib/phoenix_kit_web/live/components/library_settings.ex:457
 #, elixir-autogen, elixir-format
 msgid "You may not rename this library"
 msgstr "您无权重命名此库"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:494
+#: lib/phoenix_kit_web/live/components/library_settings.ex:497
 #, elixir-autogen, elixir-format
 msgid "You may not trash this library"
 msgstr "您无权将此库移至回收站"
@@ -16010,22 +16001,22 @@ msgid_plural "%{count} stored objects have no recorded location yet. They are be
 msgstr[0] "%{count} 个已存储对象尚无记录的位置。系统正在后台查找，在此期间仍会正常提供。"
 
 #: lib/modules/storage/web/bucket_page.ex:335
-#: lib/modules/storage/web/settings.ex:466
+#: lib/modules/storage/web/settings.ex:489
 #, elixir-autogen, elixir-format
 msgid "This bucket still holds files, so it cannot be deleted. Disable it to stop storing new files there."
 msgstr "此存储桶仍有文件，因此无法删除。请将其停用，以停止在其中存储新文件。"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1617
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1646
 #, elixir-autogen, elixir-format
 msgid "A library in the trash is deleted for good, with its files, after the trash period."
 msgstr "回收站中的库及其文件将在回收站保留期后被永久删除。"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:501
+#: lib/phoenix_kit_web/live/components/library_settings.ex:517
 #, elixir-autogen, elixir-format
 msgid "Library “%{name}” restored"
 msgstr "库“%{name}”已恢复"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:517
+#: lib/phoenix_kit_web/live/components/library_settings.ex:533
 #, elixir-autogen, elixir-format
 msgid "The library could not be restored"
 msgstr "无法恢复该库"
@@ -16062,7 +16053,7 @@ msgstr "添加存储桶"
 
 #: lib/modules/storage/web/profiles_component.ex:312
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:137
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1721
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1779
 #, elixir-autogen, elixir-format
 msgid "Backup"
 msgstr "备份"
@@ -16071,9 +16062,9 @@ msgstr "备份"
 #: lib/modules/storage/web/library_page.html.heex:165
 #: lib/modules/storage/web/profiles_component.ex:834
 #: lib/phoenix_kit_web/components/core/repair_log.ex:37
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1727
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2477
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2499
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1785
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2535
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2557
 #, elixir-autogen, elixir-format
 msgid "Bucket"
 msgstr "存储桶"
@@ -16158,7 +16149,7 @@ msgstr "显示前 %{count} 条，共 %{total} 条。"
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:139
 #: lib/phoenix_kit_web/components/media_canvas_viewer.html.heex:821
 #: lib/phoenix_kit_web/live/components/library_preferences.ex:395
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2539
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2597
 #: lib/phoenix_kit_web/live/users/media_storage.ex:66
 #: lib/phoenix_kit_web/live/users/media_storage.ex:122
 #: lib/phoenix_kit_web/live/users/media_storage.ex:148
@@ -16193,7 +16184,7 @@ msgstr "存储配置已保存"
 
 #: lib/modules/storage/web/profiles_component.ex:524
 #: lib/modules/storage/web/profiles_component.ex:647
-#: lib/modules/storage/web/settings.ex:162
+#: lib/modules/storage/web/settings.ex:163
 #: lib/modules/storage/web/settings.html.heex:432
 #, elixir-autogen, elixir-format
 msgid "Storage profiles"
@@ -16212,7 +16203,7 @@ msgstr "协调器已加入队列。刷新以查看进度。"
 #: lib/modules/storage/web/health_component.ex:120
 #: lib/modules/storage/web/library_page.ex:374
 #: lib/modules/storage/web/library_sync.ex:110
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2396
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2454
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:171
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:218
 #, elixir-autogen, elixir-format
@@ -16287,100 +16278,100 @@ msgstr "舒适视图"
 msgid "Compact view"
 msgstr "紧凑视图"
 
-#: lib/modules/storage/web/settings.html.heex:820
+#: lib/modules/storage/web/settings.html.heex:854
 #, elixir-autogen, elixir-format
 msgid "Check again"
 msgstr "重新检查"
 
-#: lib/modules/storage/web/settings.ex:172
+#: lib/modules/storage/web/settings.ex:173
 #, elixir-autogen, elixir-format
 msgid "External libraries"
 msgstr "外部库"
 
-#: lib/modules/storage/web/settings.ex:669
+#: lib/modules/storage/web/settings.ex:692
 #, elixir-autogen, elixir-format
 msgid "Image variants, resizing and conversion"
 msgstr "图片变体、缩放和转换"
 
-#: lib/modules/storage/web/settings.ex:643
+#: lib/modules/storage/web/settings.ex:666
 #, elixir-autogen, elixir-format
 msgid "Not found on this server: %{tools}."
 msgstr "此服务器上未找到：%{tools}。"
 
-#: lib/modules/storage/web/settings.ex:681
+#: lib/modules/storage/web/settings.ex:704
 #, elixir-autogen, elixir-format
 msgid "PDF page count and metadata"
 msgstr "PDF 页数和元数据"
 
-#: lib/modules/storage/web/settings.ex:680
+#: lib/modules/storage/web/settings.ex:703
 #, elixir-autogen, elixir-format
 msgid "PDF preview images"
 msgstr "PDF 预览图片"
 
-#: lib/modules/storage/web/settings.html.heex:813
+#: lib/modules/storage/web/settings.html.heex:847
 #, elixir-autogen, elixir-format
 msgid "Programs on this server that media processing runs."
 msgstr "此服务器上媒体处理所运行的程序。"
 
-#: lib/modules/storage/web/settings.html.heex:783
+#: lib/modules/storage/web/settings.html.heex:817
 #, elixir-autogen, elixir-format
 msgid "Put back what storage needs: a bucket, a writable bucket in the Default profile, a copy count its buckets can hold. Resets the default dimensions. Keeps your buckets, redundancy and files."
 msgstr "恢复存储所需的内容：一个存储桶、默认配置中的一个可写存储桶，以及其存储桶能容纳的副本数。会重置默认尺寸。保留您的存储桶、冗余设置和文件。"
 
-#: lib/modules/storage/web/settings.html.heex:791
+#: lib/modules/storage/web/settings.html.heex:825
 #, elixir-autogen, elixir-format
 msgid "This resets the default dimensions and fixes missing bucket setup. Buckets, redundancy and uploaded files are kept. Continue?"
 msgstr "这将重置默认尺寸并修复缺失的存储桶设置。存储桶、冗余设置和已上传的文件会保留。继续吗？"
 
-#: lib/modules/storage/web/settings.html.heex:827
+#: lib/modules/storage/web/settings.html.heex:861
 #, elixir-autogen, elixir-format
 msgid "Tool"
 msgstr "工具"
 
-#: lib/modules/storage/web/settings.ex:168
+#: lib/modules/storage/web/settings.ex:169
 #: lib/phoenix_kit/api/public_discovery/guide.ex:152
 #: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:362
 #, elixir-autogen, elixir-format
 msgid "Tools"
 msgstr "工具"
 
-#: lib/modules/storage/web/settings.html.heex:828
+#: lib/modules/storage/web/settings.html.heex:862
 #, elixir-autogen, elixir-format
 msgid "Used for"
 msgstr "用途"
 
-#: lib/modules/storage/web/settings.ex:679
+#: lib/modules/storage/web/settings.ex:702
 #, elixir-autogen, elixir-format
 msgid "Video dimensions, duration and capture date"
 msgstr "视频尺寸、时长和拍摄日期"
 
-#: lib/modules/storage/web/settings.ex:678
+#: lib/modules/storage/web/settings.ex:701
 #, elixir-autogen, elixir-format
 msgid "Video variants and thumbnails"
 msgstr "视频变体和缩略图"
 
-#: lib/modules/storage/web/settings.ex:670
+#: lib/modules/storage/web/settings.ex:693
 #, elixir-autogen, elixir-format
 msgid "Zoomable tiles for large images"
 msgstr "大图片的可缩放切片"
 
-#: lib/modules/storage/web/settings.ex:615
+#: lib/modules/storage/web/settings.ex:638
 #, elixir-autogen, elixir-format
 msgid "added %{count} bucket to the Default profile"
 msgid_plural "added %{count} buckets to the Default profile"
 msgstr[0] "已向默认配置添加 %{count} 个存储桶"
 
-#: lib/modules/storage/web/settings.ex:629
+#: lib/modules/storage/web/settings.ex:652
 #, elixir-autogen, elixir-format
 msgid "cleared the missing default bucket"
 msgstr "已清除缺失的默认存储桶"
 
-#: lib/modules/storage/web/settings.ex:612
+#: lib/modules/storage/web/settings.ex:635
 #, elixir-autogen, elixir-format
 msgid "created bucket '%{name}'"
 msgstr "已创建存储桶“%{name}”"
 
-#: lib/modules/storage/web/settings.ex:622
+#: lib/modules/storage/web/settings.ex:645
 #, elixir-autogen, elixir-format
 msgid "lowered the Default profile to %{count} copy"
 msgid_plural "lowered the Default profile to %{count} copies"
@@ -16459,12 +16450,12 @@ msgstr "将所有此类存储桶的密钥移到集成中？"
 msgid "Move this bucket's keys into an integration? The bucket keeps working."
 msgstr "将此存储桶的密钥移到集成中？存储桶仍可正常工作。"
 
-#: lib/modules/storage/web/settings.ex:417
+#: lib/modules/storage/web/settings.ex:440
 #, elixir-autogen, elixir-format
 msgid "Moved %{moved} bucket(s); %{failed} could not be moved and were left as they were."
 msgstr "已移动 %{moved} 个存储桶；%{failed} 个无法移动，保持原样。"
 
-#: lib/modules/storage/web/settings.ex:407
+#: lib/modules/storage/web/settings.ex:430
 #, elixir-autogen, elixir-format
 msgid "Moved the keys of %{count} bucket into an integration."
 msgid_plural "Moved the keys of %{count} buckets into an integration."
@@ -16475,7 +16466,7 @@ msgstr[0] "已将 %{count} 个存储桶的密钥移到集成中。"
 msgid "Moving keys creates an integration, which needs access to Integrations."
 msgstr "移动密钥会创建一个集成，这需要有访问集成的权限。"
 
-#: lib/modules/storage/web/settings.ex:430
+#: lib/modules/storage/web/settings.ex:453
 #, elixir-autogen, elixir-format
 msgid "Moving keys creates integrations, which needs access to Integrations."
 msgstr "移动密钥会创建多个集成，这需要有访问集成的权限。"
@@ -16487,7 +16478,7 @@ msgstr "尚不存在对象存储连接。"
 
 #: lib/modules/storage/web/bucket_form.html.heex:424
 #: lib/modules/storage/web/libraries_component.ex:518
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:893
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:917
 #, elixir-autogen, elixir-format
 msgid "No limit"
 msgstr "无限制"
@@ -16567,43 +16558,43 @@ msgstr "此存储桶使用保存在存储桶本身的密钥。"
 msgid "Allow their own buckets"
 msgstr "允许其使用自己的存储桶"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2320
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2378
 #, elixir-autogen, elixir-format
 msgid "Creating…"
 msgstr "正在创建…"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2251
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2309
 #, elixir-autogen, elixir-format
 msgid "Everything this library stores lives in your bucket."
 msgstr "此库存储的所有内容都位于您的存储桶中。"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2274
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2332
 #, elixir-autogen, elixir-format
 msgid "Files are kept by the site as usual, and the originals are copied to your bucket."
 msgstr "文件仍照常由站点保存，原始文件会被复制到您的存储桶。"
 
-#: lib/modules/storage/web/settings.html.heex:876
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2234
+#: lib/modules/storage/web/settings.html.heex:910
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2292
 #, elixir-autogen, elixir-format
 msgid "How it is used"
 msgstr "使用方式"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1144
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1160
 #, elixir-autogen, elixir-format
 msgid "Move “%{name}” to the trash? Its files are deleted for good after the trash period, including the copies in your own bucket, and its members lose it now."
 msgstr "将“%{name}”移至回收站？其文件（包括您自己存储桶中的副本）将在回收站保留期后被永久删除，其成员会立即失去对它的访问。"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2159
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2217
 #, elixir-autogen, elixir-format
 msgid "My own storage"
 msgstr "我自己的存储"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2143
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2201
 #, elixir-autogen, elixir-format
 msgid "Nothing to set up."
 msgstr "无需设置。"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2244
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2302
 #, elixir-autogen, elixir-format
 msgid "Only here"
 msgstr "仅此处"
@@ -16614,7 +16605,7 @@ msgid "Own %{provider} bucket"
 msgstr "自己的 %{provider} 存储桶"
 
 #: lib/modules/storage/web/libraries_component.ex:292
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1708
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1766
 #, elixir-autogen, elixir-format
 msgid "Site storage"
 msgstr "站点存储"
@@ -16624,12 +16615,12 @@ msgstr "站点存储"
 msgid "Site storage + own %{provider} backup"
 msgstr "站点存储 + 自己的 %{provider} 备份"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:815
+#: lib/phoenix_kit_web/live/components/library_settings.ex:831
 #, elixir-autogen, elixir-format
 msgid "The site has no storage of its own to keep the originals on, so a backup is not possible."
 msgstr "站点没有可保存原始文件的自有存储，因此无法备份。"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:665
+#: lib/phoenix_kit_web/live/components/library_settings.ex:681
 #, elixir-autogen, elixir-format
 msgid "The test stopped unexpectedly"
 msgstr "测试意外中止"
@@ -16639,24 +16630,24 @@ msgstr "测试意外中止"
 msgid "Users who also hold the Storage own-storage and Integrations permissions may keep a library on their own S3-compatible bucket. Their files then live outside the site's storage."
 msgstr "同时拥有存储自有存储权限和集成权限的用户，可以将库保存在自己的兼容 S3 的存储桶上。其文件将存放在站点存储之外。"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2128
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2186
 #, elixir-autogen, elixir-format
 msgid "Where its files are kept"
 msgstr "文件的保存位置"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1130
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1146
 #, elixir-autogen, elixir-format
 msgid "Your bucket: %{name}"
 msgstr "您的存储桶：%{name}"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:824
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1061
+#: lib/phoenix_kit_web/live/components/library_settings.ex:840
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1077
 #, elixir-autogen, elixir-format
 msgid "Your storage could not be used: %{reason}"
 msgstr "无法使用您的存储：%{reason}"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:853
-#: lib/phoenix_kit_web/live/components/library_settings.ex:961
+#: lib/phoenix_kit_web/live/components/library_settings.ex:869
+#: lib/phoenix_kit_web/live/components/library_settings.ex:977
 #, elixir-autogen, elixir-format
 msgid "You may not use your own storage"
 msgstr "您无权使用自己的存储"
@@ -17473,7 +17464,7 @@ msgstr "已完成"
 #: lib/modules/storage/web/bucket_page.html.heex:583
 #: lib/modules/storage/web/history_component.ex:198
 #: lib/modules/storage/web/library_page.html.heex:367
-#: lib/modules/storage/web/settings.ex:169
+#: lib/modules/storage/web/settings.ex:170
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:250
 #, elixir-autogen, elixir-format
 msgid "History"
@@ -17514,7 +17505,7 @@ msgstr "暂无记录。"
 #: lib/modules/storage/web/library_page.html.heex:392
 #: lib/phoenix_kit_web/live/components/library_activity.ex:531
 #: lib/phoenix_kit_web/live/components/library_activity.ex:652
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1978
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2036
 #: lib/phoenix_kit_web/live/modules/jobs/index.html.heex:140
 #, elixir-autogen, elixir-format
 msgid "Page %{page} of %{pages}"
@@ -18050,7 +18041,7 @@ msgid "By library"
 msgstr "按库"
 
 #: lib/modules/storage/web/bucket_page.html.heex:111
-#: lib/modules/storage/web/settings.ex:166
+#: lib/modules/storage/web/settings.ex:167
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:267
 #, elixir-autogen, elixir-format
 msgid "CDN"
@@ -18130,8 +18121,8 @@ msgstr "概览"
 #: lib/modules/storage/web/cdn_settings.ex:85
 #: lib/modules/storage/web/cdn_settings.ex:94
 #: lib/modules/storage/web/libraries_component.ex:577
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2048
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2114
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2106
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2172
 #, elixir-autogen, elixir-format
 msgid "Public"
 msgstr "公开"
@@ -18874,14 +18865,14 @@ msgstr "派生版本已更新"
 
 #: lib/modules/storage/web/health_component.ex:83
 #: lib/phoenix_kit_web/live/components/library_preferences.ex:396
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1462
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1889
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1489
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1947
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:234
 #, elixir-autogen, elixir-format
 msgid "Renditions"
 msgstr "派生版本"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:468
+#: lib/phoenix_kit_web/live/components/library_settings.ex:471
 #, elixir-autogen, elixir-format
 msgid "Renditions changed. Existing files are updated in the background."
 msgstr "派生版本已更改。现有文件将在后台更新。"
@@ -18926,7 +18917,7 @@ msgstr "自动生成哪些派生版本："
 msgid "Which renditions its uploads get: smaller copies such as thumbnails and video resolutions. Chosen now; it does not change afterwards."
 msgstr "其上传的文件会得到哪些派生版本：缩略图和视频分辨率等较小的副本。现在选定，之后不会更改。"
 
-#: lib/modules/storage/web/settings.ex:632
+#: lib/modules/storage/web/settings.ex:655
 #, elixir-autogen, elixir-format
 msgid "reset %{count} renditions"
 msgstr "已重置 %{count} 个派生版本"
@@ -19032,7 +19023,7 @@ msgstr "派生版本配置已保存"
 
 #: lib/modules/storage/web/dimension_form.html.heex:13
 #: lib/modules/storage/web/renditions_component.ex:351
-#: lib/modules/storage/web/settings.ex:163
+#: lib/modules/storage/web/settings.ex:164
 #: lib/modules/storage/web/settings.html.heex:441
 #, elixir-autogen, elixir-format
 msgid "Rendition profiles"
@@ -19209,65 +19200,65 @@ msgstr "按所选设置宽度或高度，另一边随每张图片而定。"
 msgid "width follows the image"
 msgstr "宽度随图片而定"
 
-#: lib/modules/storage/web/settings.html.heex:871
+#: lib/modules/storage/web/settings.html.heex:905
 #, elixir-autogen, elixir-format
 msgid "A square thumbnail cut from the middle can chop off what the photo is about. libvips looks at a small copy of each photo, finds where the eye goes (edges, colour, skin tone), and the crop is made around that spot."
 msgstr "从中心裁出的方形缩略图可能会切掉照片所表现的内容。libvips 会查看每张照片的小型副本，找出视线所向之处（边缘、颜色、肤色），并围绕该点裁剪。"
 
-#: lib/modules/storage/web/settings.ex:676
+#: lib/modules/storage/web/settings.ex:699
 #, elixir-autogen, elixir-format
 msgid "Finds the subject of a photo, so a rendition can crop around it"
 msgstr "识别照片的主体，使派生版本可以围绕它裁剪"
 
-#: lib/modules/storage/web/settings.html.heex:877
+#: lib/modules/storage/web/settings.html.heex:911
 #, elixir-autogen, elixir-format
 msgid "Only for renditions whose Crop is \"Around the subject\". It runs once per photo, takes a few milliseconds, and the result is stored with the photo."
 msgstr "仅用于“裁剪”为“围绕主体”的派生版本。每张照片只运行一次，耗时几毫秒，结果会与照片一起存储。"
 
-#: lib/modules/storage/web/settings.html.heex:883
+#: lib/modules/storage/web/settings.html.heex:917
 #, elixir-autogen, elixir-format
 msgid "Those renditions are cropped around the middle of the photo. Nothing else changes."
 msgstr "这些派生版本会围绕照片中心裁剪。其他一切不变。"
 
-#: lib/modules/storage/web/settings.html.heex:858
-#: lib/modules/storage/web/settings.html.heex:888
+#: lib/modules/storage/web/settings.html.heex:892
+#: lib/modules/storage/web/settings.html.heex:922
 #, elixir-autogen, elixir-format
 msgid "To enable"
 msgstr "启用方法"
 
-#: lib/modules/storage/web/settings.html.heex:846
-#: lib/modules/storage/web/settings.html.heex:870
+#: lib/modules/storage/web/settings.html.heex:880
+#: lib/modules/storage/web/settings.html.heex:904
 #, elixir-autogen, elixir-format
 msgid "Why"
 msgstr "原因"
 
-#: lib/modules/storage/web/settings.html.heex:852
-#: lib/modules/storage/web/settings.html.heex:882
+#: lib/modules/storage/web/settings.html.heex:886
+#: lib/modules/storage/web/settings.html.heex:916
 #, elixir-autogen, elixir-format
 msgid "Without it"
 msgstr "没有它时"
 
-#: lib/modules/storage/web/settings.html.heex:889
+#: lib/modules/storage/web/settings.html.heex:923
 #, elixir-autogen, elixir-format
 msgid "libvips comes with the Vix package, so nothing is installed on the server. Add {:vix, \"~> 0.42\"} to the dependencies in your app's mix.exs, then fetch dependencies and restart."
 msgstr "libvips 随 Vix 包一同提供，因此无需在服务器上安装任何东西。请在应用的 mix.exs 依赖中添加 {:vix, \"~> 0.42\"}，然后获取依赖并重启。"
 
-#: lib/modules/storage/web/settings.html.heex:853
+#: lib/modules/storage/web/settings.html.heex:887
 #, elixir-autogen, elixir-format
 msgid "A HEIC photo is stored, but no rendition (thumbnail, square, large) can be made of it, and every attempt fails."
 msgstr "HEIC 照片会被存储，但无法为其生成任何派生版本（缩略图、方形、大图），每次尝试都会失败。"
 
-#: lib/modules/storage/web/settings.html.heex:859
+#: lib/modules/storage/web/settings.html.heex:893
 #, elixir-autogen, elixir-format
 msgid "Install ImageMagick with HEIC support for this server's operating system (libheif with an HEVC decoder such as libde265), then check again."
 msgstr "请为此服务器的操作系统安装支持 HEIC 的 ImageMagick（带有 HEVC 解码器的 libheif，例如 libde265），然后重新检查。"
 
-#: lib/modules/storage/web/settings.ex:673
+#: lib/modules/storage/web/settings.ex:696
 #, elixir-autogen, elixir-format
 msgid "Reads HEIC photos (iPhone and many Android phones) to make renditions of them"
 msgstr "读取 HEIC 照片（iPhone 和许多 Android 手机）以生成其派生版本"
 
-#: lib/modules/storage/web/settings.html.heex:847
+#: lib/modules/storage/web/settings.html.heex:881
 #, elixir-autogen, elixir-format
 msgid "iPhones and many Android phones save photos as HEIC. ImageMagick reads them through libheif and an HEVC decoder, and some builds of it have neither."
 msgstr "iPhone 和许多 Android 手机以 HEIC 格式保存照片。ImageMagick 通过 libheif 和 HEVC 解码器读取它们，而它的某些构建版本两者都没有。"
@@ -22840,32 +22831,32 @@ msgstr "无法删除该文件夹。未移除任何内容。"
 msgid "Could not move the folder to the trash. Nothing was moved."
 msgstr "无法将该文件夹移至回收站。未移动任何内容。"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1177
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1204
 #, elixir-autogen, elixir-format
 msgid "%{account} (via %{person})"
 msgstr "%{account}（通过 %{person}）"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1187
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1214
 #, elixir-autogen, elixir-format
 msgid "%{actor} added %{member} as %{role}"
 msgstr "%{actor} 将 %{member} 添加为 %{role}"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1194
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1221
 #, elixir-autogen, elixir-format
 msgid "%{actor} changed %{member} from %{previous} to %{role}"
 msgstr "%{actor} 将 %{member} 从 %{previous} 更改为 %{role}"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1209
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1236
 #, elixir-autogen, elixir-format
 msgid "%{actor} left the library"
 msgstr "%{actor} 退出了该库"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1202
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1229
 #, elixir-autogen, elixir-format
 msgid "%{actor} removed %{member} (%{role})"
 msgstr "%{actor} 移除了 %{member}（%{role}）"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2556
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2614
 #, elixir-autogen, elixir-format
 msgid "%{bucket} — used by %{libraries}"
 msgstr "%{bucket} — 被 %{libraries} 使用"
@@ -22875,13 +22866,13 @@ msgstr "%{bucket} — 被 %{libraries} 使用"
 msgid "%{checked} checked · %{healthy} up to date · %{attention} need attention"
 msgstr "已检查 %{checked} · %{healthy} 个为最新 · %{attention} 个需要处理"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2532
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2590
 #, elixir-autogen, elixir-format
 msgid "%{count} bucket found."
 msgid_plural "%{count} buckets found."
 msgstr[0] "找到 %{count} 个存储桶。"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1749
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1807
 #, elixir-autogen, elixir-format
 msgid "%{count} copying"
 msgstr "%{count} 个正在复制"
@@ -22891,12 +22882,12 @@ msgstr "%{count} 个正在复制"
 msgid "%{count} need attention"
 msgstr "%{count} 个需要处理"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2369
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2427
 #, elixir-autogen, elixir-format
 msgid "%{count} pending"
 msgstr "%{count} 个待处理"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2376
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2434
 #, elixir-autogen, elixir-format
 msgid "%{count} processing uploads"
 msgstr "%{count} 个正在处理上传"
@@ -22910,22 +22901,22 @@ msgid "%{count} storage bucket uses this connection and prevents its removal."
 msgid_plural "%{count} storage buckets use this connection and prevent its removal."
 msgstr[0] "有 %{count} 个存储桶使用此连接，因此无法移除。"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1746
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1804
 #, elixir-autogen, elixir-format
 msgid "%{count} stored copies"
 msgstr "%{count} 个已存储的副本"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1752
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1810
 #, elixir-autogen, elixir-format
 msgid "%{count} unavailable"
 msgstr "%{count} 个不可用"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1748
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1806
 #, elixir-autogen, elixir-format
 msgid "%{count} verified"
 msgstr "%{count} 个已验证"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2372
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2430
 #, elixir-autogen, elixir-format
 msgid "%{count} waiting to retry"
 msgstr "%{count} 个等待重试"
@@ -22935,24 +22926,24 @@ msgstr "%{count} 个等待重试"
 msgid "%{done} of %{total} files"
 msgstr "%{done} / %{total} 个文件"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1392
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2352
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1419
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2410
 #, elixir-autogen, elixir-format
 msgid "%{done} of %{total} files up to date"
 msgstr "%{done} / %{total} 个文件为最新"
 
 #: lib/phoenix_kit_web/live/components/library_activity.ex:101
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1096
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1112
 #, elixir-autogen, elixir-format
 msgid "%{project}'s storage"
 msgstr "%{project} 的存储"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2265
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2323
 #, elixir-autogen, elixir-format
 msgid "%{project}'s storage, backed up here"
 msgstr "%{project} 的存储，备份于此"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2161
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2219
 #, elixir-autogen, elixir-format
 msgid "A bucket of yours on AWS S3, Cloudflare R2, Backblaze B2, Tigris or another S3-compatible service, through one of your integrations."
 msgstr "您在 AWS S3、Cloudflare R2、Backblaze B2、Tigris 或其他兼容 S3 的服务上的存储桶，通过您的某个集成连接。"
@@ -22967,29 +22958,29 @@ msgstr "验证已在进行中。正在显示该操作。"
 msgid "Access and address changes keep all files on their current storage. Renditions control the smaller copies generated for viewing."
 msgstr "更改访问权限和地址时，所有文件都会保留在当前存储上。渲染版本用于控制为查看而生成的较小副本。"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2631
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2689
 #, elixir-autogen, elixir-format
 msgid "Add a member"
 msgstr "添加成员"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1814
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2190
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2228
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1872
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2248
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2286
 #, elixir-autogen, elixir-format
 msgid "Add an integration"
 msgstr "添加集成"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1679
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1737
 #, elixir-autogen, elixir-format
 msgid "Add another integration as backup storage. Your current storage stays in place. Existing files, including renditions, are copied and verified in the background."
 msgstr "添加另一个集成作为备份存储。您当前的存储保持不变。现有文件（包括渲染版本）会在后台复制并验证。"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1826
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1884
 #, elixir-autogen, elixir-format
 msgid "Add backup storage"
 msgstr "添加备份存储"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2179
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2237
 #, elixir-autogen, elixir-format
 msgid "Add your S3-compatible storage as an integration. You do it once: the access keys stay in the integration, and every library can use it."
 msgstr "将您兼容 S3 的存储添加为集成。只需设置一次：访问密钥保存在集成中，每个库都可以使用。"
@@ -23000,7 +22991,7 @@ msgstr "将您兼容 S3 的存储添加为集成。只需设置一次：访问�
 msgid "Address (slug)"
 msgstr "地址（slug）"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2220
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2278
 #, elixir-autogen, elixir-format
 msgid "Also keep a copy on another integration"
 msgstr "同时在另一个集成上保留副本"
@@ -23010,7 +23001,7 @@ msgstr "同时在另一个集成上保留副本"
 msgid "Another verification is active. Only one verification can be active across all libraries; try again after it finishes."
 msgstr "另一项验证正在进行。所有库中同时只能有一项验证；请在其完成后再试。"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2116
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2174
 #, elixir-autogen, elixir-format
 msgid "Anyone in the world can browse everything in it, without signing in."
 msgstr "世界上任何人都可以不登录而浏览其中的所有内容。"
@@ -23035,12 +23026,12 @@ msgstr "可用性验证"
 msgid "Availability — check that objects exist"
 msgstr "可用性：检查对象是否存在"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1133
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1149
 #, elixir-autogen, elixir-format
 msgid "Backed up to: %{names}"
 msgstr "备份到：%{names}"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:714
+#: lib/phoenix_kit_web/live/components/library_settings.ex:730
 #, elixir-autogen, elixir-format
 msgid "Backup storage added. Existing files are copied and verified in the background."
 msgstr "备份存储已添加。现有文件会在后台复制并验证。"
@@ -23070,7 +23061,7 @@ msgstr "让“%{name}”重新上线？"
 msgid "Bucket no longer available"
 msgstr "存储桶已不可用"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1766
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1824
 #, elixir-autogen, elixir-format
 msgid "Buckets already connected to this library are hidden. Buckets used by your other libraries are labelled; each library keeps its files separate."
 msgstr "已连接到此库的存储桶会被隐藏。被您其他库使用的存储桶会带有标签；每个库的文件相互独立。"
@@ -23101,7 +23092,7 @@ msgstr "保存前正在检查每个存储桶…"
 msgid "Checksum does not match"
 msgstr "校验和不匹配"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2479
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2537
 #, elixir-autogen, elixir-format
 msgid "Choose a bucket..."
 msgstr "选择存储桶…"
@@ -23111,7 +23102,7 @@ msgstr "选择存储桶…"
 msgid "Choose a library"
 msgstr "选择库"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:347
+#: lib/phoenix_kit_web/live/components/library_settings.ex:350
 #, elixir-autogen, elixir-format
 msgid "Choose an integration first"
 msgstr "请先选择集成"
@@ -23131,12 +23122,12 @@ msgstr "保存前请确认访问权限或地址的更改。"
 msgid "Connect Telegram"
 msgstr "连接 Telegram"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2177
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2235
 #, elixir-autogen, elixir-format
 msgid "Connect your storage first"
 msgstr "请先连接您的存储"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1687
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1745
 #, elixir-autogen, elixir-format
 msgid "Connected storage"
 msgstr "已连接的存储"
@@ -23146,7 +23137,7 @@ msgstr "已连接的存储"
 msgid "Connected to %{site}. Your notifications will arrive in this chat."
 msgstr "已连接到 %{site}。您的通知将发送到此聊天。"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2541
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2599
 #, elixir-autogen, elixir-format
 msgid "Copy %{n}"
 msgstr "副本 %{n}"
@@ -23191,7 +23182,7 @@ msgstr "无法读取此副本"
 msgid "Could not save library settings."
 msgstr "无法保存库设置。"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1165
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1192
 #, elixir-autogen, elixir-format
 msgid "Could not save the membership change. Please try again."
 msgstr "无法保存成员变更。请重试。"
@@ -23207,8 +23198,8 @@ msgstr "无法保存您的 Telegram 偏好设置。"
 msgid "Create a new integration to use another service."
 msgstr "创建一个新的集成以使用其他服务。"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1315
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2323
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1342
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2381
 #, elixir-autogen, elixir-format
 msgid "Create library"
 msgstr "创建库"
@@ -23233,7 +23224,7 @@ msgstr "深度校验和验证"
 msgid "Deep verification — read copies and compare checksums"
 msgstr "深度验证：读取副本并比较校验和"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1168
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1195
 #, elixir-autogen, elixir-format
 msgid "Deleted account"
 msgstr "已删除的账户"
@@ -23258,7 +23249,7 @@ msgstr "本站所有活跃账户都可以浏览，无需邀请。访客必须登
 msgid "Every file, whichever folder it is in"
 msgstr "每个文件，无论在哪个文件夹中"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2247
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2305
 #, elixir-autogen, elixir-format
 msgid "Everything lives on the main integration, and the others keep a copy of every file."
 msgstr "所有内容都存放在主集成上，其他集成保留每个文件的副本。"
@@ -23273,7 +23264,7 @@ msgstr "缺少预期的渲染版本"
 msgid "Failed to set the primary language"
 msgstr "无法设置主要语言"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2079
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2137
 #, elixir-autogen, elixir-format
 msgid "Family photos"
 msgstr "家庭照片"
@@ -23298,7 +23289,7 @@ msgstr "文件仍在处理中"
 msgid "File no longer available"
 msgstr "文件已不可用"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2270
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2328
 #, elixir-autogen, elixir-format
 msgid "Files are kept by the site as usual, and the originals are copied to each of your buckets."
 msgstr "文件仍照常由站点保管，原始文件会复制到您的每个存储桶。"
@@ -23354,7 +23345,7 @@ msgstr "在回收站中"
 msgid "Include generated previews"
 msgstr "包括生成的预览"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1707
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1765
 #, elixir-autogen, elixir-format
 msgid "Integration unavailable"
 msgstr "集成不可用"
@@ -23369,7 +23360,7 @@ msgstr "已恢复被中断的操作"
 msgid "Invited members keep their assigned roles in every access mode. Public readers do not become members."
 msgstr "受邀成员在每种访问模式下都保留其分配的角色。公开读者不会成为成员。"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2193
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2251
 #, elixir-autogen, elixir-format
 msgid "It opens in a new tab. Come back here and it will be in the list."
 msgstr "它会在新标签页中打开。返回此处后，它将出现在列表中。"
@@ -23390,7 +23381,7 @@ msgid "Library activity"
 msgstr "库动态"
 
 #: lib/modules/storage/web/libraries_component.ex:312
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1649
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1707
 #, elixir-autogen, elixir-format
 msgid "Library settings"
 msgstr "库设置"
@@ -23400,18 +23391,18 @@ msgstr "库设置"
 msgid "Library settings saved"
 msgstr "库设置已保存"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1402
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2362
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1429
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2420
 #, elixir-autogen, elixir-format
 msgid "Library storage progress"
 msgstr "库存储进度"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2514
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2572
 #, elixir-autogen, elixir-format
 msgid "List buckets"
 msgstr "列出存储桶"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:682
+#: lib/phoenix_kit_web/live/components/library_settings.ex:698
 #, elixir-autogen, elixir-format
 msgid "Listing the buckets stopped unexpectedly. Type the bucket name instead."
 msgstr "列出存储桶时意外中断。请改为输入存储桶名称。"
@@ -23426,7 +23417,7 @@ msgstr "日志会在重新加载和重启后保留，并遵循站点的动态保
 msgid "Lowercase letters, numbers and hyphens. The address is separate from the library name."
 msgstr "小写字母、数字和连字符。地址与库名称相互独立。"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2540
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2598
 #, elixir-autogen, elixir-format
 msgid "Main storage"
 msgstr "主存储"
@@ -23436,23 +23427,23 @@ msgstr "主存储"
 msgid "Manage members"
 msgstr "管理成员"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1248
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1275
 #, elixir-autogen, elixir-format
 msgid "Media sections"
 msgstr "媒体分区"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1930
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1988
 #, elixir-autogen, elixir-format
 msgid "Members of “%{name}”"
 msgstr "“%{name}”的成员"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1944
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1946
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2002
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2004
 #, elixir-autogen, elixir-format
 msgid "Membership history"
 msgstr "成员历史"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1968
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2026
 #, elixir-autogen, elixir-format
 msgid "Membership history pages"
 msgstr "成员历史页面"
@@ -23472,12 +23463,12 @@ msgstr "新的凭据无法访问存储桶 %{bucket}。已保留之前保存的�
 msgid "Newer"
 msgstr "较新"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2524
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2582
 #, elixir-autogen, elixir-format
 msgid "No available buckets on this integration. Choose another integration or create a new bucket at your provider."
 msgstr "此集成上没有可用的存储桶。请选择另一个集成，或在您的提供商处创建新的存储桶。"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:953
+#: lib/phoenix_kit_web/live/components/library_settings.ex:969
 #, elixir-autogen, elixir-format
 msgid "No buckets found on this integration. Create one at your provider, or type its name."
 msgstr "此集成上未找到存储桶。请在您的提供商处创建一个，或输入其名称。"
@@ -23487,7 +23478,7 @@ msgstr "此集成上未找到存储桶。请在您的提供商处创建一个，
 msgid "No checksum recorded; integrity could not be verified"
 msgstr "未记录校验和；无法验证完整性"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2366
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2424
 #, elixir-autogen, elixir-format
 msgid "No files to copy yet. New uploads will use this storage."
 msgstr "还没有要复制的文件。新的上传将使用此存储。"
@@ -23502,7 +23493,7 @@ msgstr "没有受邀成员。"
 msgid "No library operations yet. Verification and storage copy operations will appear here."
 msgstr "还没有库操作。验证和存储复制操作将显示在这里。"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1948
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2006
 #, elixir-autogen, elixir-format
 msgid "No membership changes recorded yet."
 msgstr "尚未记录成员变更。"
@@ -23552,12 +23543,12 @@ msgstr "所有库（包括已暂停的检查）中同时只能有一项验证。
 msgid "Only the library owner or a site administrator can change these settings."
 msgstr "只有库所有者或站点管理员可以更改这些设置。"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2035
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2093
 #, elixir-autogen, elixir-format
 msgid "Only you and the members you add can open the files; their links expire."
 msgstr "只有您和您添加的成员可以打开这些文件；其链接会过期。"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2098
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2156
 #, elixir-autogen, elixir-format
 msgid "Only you and the members you add."
 msgstr "只有您和您添加的成员。"
@@ -23703,8 +23694,8 @@ msgstr "主要语言：%{language}。"
 #: lib/modules/storage/web/cdn_settings.ex:86
 #: lib/modules/storage/web/cdn_settings.ex:102
 #: lib/modules/storage/web/libraries_component.ex:583
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2037
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2096
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2095
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2154
 #, elixir-autogen, elixir-format
 msgid "Private"
 msgstr "私有"
@@ -23734,17 +23725,17 @@ msgstr "重新连接"
 msgid "Recorded checksum needs updating before integrity can be verified"
 msgstr "记录的校验和需要更新，之后才能验证完整性"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1820
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1878
 #, elixir-autogen, elixir-format
 msgid "Refresh integrations"
 msgstr "刷新集成"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1764
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1822
 #, elixir-autogen, elixir-format
 msgid "Refresh status"
 msgstr "刷新状态"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1846
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1904
 #, elixir-autogen, elixir-format
 msgid "Rename library"
 msgstr "重命名库"
@@ -23775,7 +23766,7 @@ msgstr "保存渲染版本"
 msgid "Saving stopped unexpectedly. Refresh before trying again."
 msgstr "保存意外中断。请刷新后再试。"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2046
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2104
 #, elixir-autogen, elixir-format
 msgid "Served like the site's media, with ordinary links."
 msgstr "与站点的媒体一样提供服务，使用普通链接。"
@@ -23791,7 +23782,7 @@ msgid "Several people have messaged this bot, so we can't tell which chat is you
 msgstr "有多人给此机器人发过消息，因此我们无法分辨哪个是您的聊天：未关联任何聊天。请改用下方的 ID 关联您的聊天。"
 
 #: lib/modules/storage/web/libraries_component.ex:576
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2027
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2085
 #, elixir-autogen, elixir-format
 msgid "Signed-in users"
 msgstr "已登录用户"
@@ -23811,7 +23802,7 @@ msgstr "单语言站点：任何 URL 都不带语言段（/cart，而不是 /en/
 msgid "Size does not match"
 msgstr "大小不匹配"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2382
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2440
 #, elixir-autogen, elixir-format
 msgid "Some files could not be updated. Failed files become eligible for another attempt after a 10-minute cooldown. Check storage access if failures persist."
 msgstr "部分文件无法更新。失败的文件在 10 分钟冷却后可再次尝试。如果持续失败，请检查存储访问权限。"
@@ -23841,14 +23832,14 @@ msgstr "在当前批次完成后停止此操作？已完成的工作会保留。
 msgid "Stopping"
 msgstr "正在停止"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2338
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2396
 #, elixir-autogen, elixir-format
 msgid "Storage activity"
 msgstr "存储动态"
 
 #: lib/phoenix_kit_web/live/components/library_preferences.ex:412
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1471
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1676
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1498
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1734
 #, elixir-autogen, elixir-format
 msgid "Storage and backups"
 msgstr "存储与备份"
@@ -23870,7 +23861,7 @@ msgstr "存储桶已停用"
 msgid "Storage configuration is missing"
 msgstr "缺少存储配置"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:750
+#: lib/phoenix_kit_web/live/components/library_settings.ex:766
 #, elixir-autogen, elixir-format
 msgid "Storage could not be added. Check your access and the bucket connection."
 msgstr "无法添加存储。请检查您的访问权限和存储桶连接。"
@@ -23890,22 +23881,22 @@ msgstr "存储依赖于此连接。移除和断开均被阻止。要轮换密钥
 msgid "Storage in use requires both an access key and a secret key."
 msgstr "使用中的存储需要同时提供访问密钥和私密密钥。"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2395
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2453
 #, elixir-autogen, elixir-format
 msgid "Storage ready"
 msgstr "存储已就绪"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2403
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2461
 #, elixir-autogen, elixir-format
 msgid "Storage work needs attention"
 msgstr "存储工作需要处理"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2400
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2458
 #, elixir-autogen, elixir-format
 msgid "Storage work paused"
 msgstr "存储工作已暂停"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1322
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1349
 #, elixir-autogen, elixir-format
 msgid "Stored in"
 msgstr "存储于"
@@ -23916,7 +23907,7 @@ msgid "Suspend"
 msgstr "暂停"
 
 #: lib/modules/storage/web/libraries_component.ex:569
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2017
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2075
 #, elixir-autogen, elixir-format
 msgid "Suspended"
 msgstr "已暂停"
@@ -23957,12 +23948,12 @@ msgstr "Telegram 偏好设置已保存。"
 msgid "Telegram was switched off because delivery failed — for example, the bot was blocked."
 msgstr "Telegram 已因发送失败（例如机器人被屏蔽）而关闭。"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2293
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2351
 #, elixir-autogen, elixir-format
 msgid "Test"
 msgstr "测试"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1825
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1883
 #, elixir-autogen, elixir-format
 msgid "Testing and adding..."
 msgstr "正在测试并添加…"
@@ -23972,9 +23963,9 @@ msgstr "正在测试并添加…"
 msgid "The connection or its storage usage changed during testing. Refresh and try again."
 msgstr "测试期间连接或其存储使用情况发生了变化。请刷新后重试。"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:507
-#: lib/phoenix_kit_web/live/components/library_settings.ex:742
-#: lib/phoenix_kit_web/live/components/library_settings.ex:837
+#: lib/phoenix_kit_web/live/components/library_settings.ex:523
+#: lib/phoenix_kit_web/live/components/library_settings.ex:758
+#: lib/phoenix_kit_web/live/components/library_settings.ex:853
 #, elixir-autogen, elixir-format
 msgid "The integration changed during testing. Refresh and try again."
 msgstr "测试期间集成发生了变化。请刷新后重试。"
@@ -23994,7 +23985,7 @@ msgstr "站点所使用的语言：其内容、界面，以及每个 URL 回退�
 msgid "The library could not be changed"
 msgstr "无法更改该库"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:844
+#: lib/phoenix_kit_web/live/components/library_settings.ex:860
 #, elixir-autogen, elixir-format
 msgid "The library could not be created. Refresh and try again."
 msgstr "无法创建该库。请刷新后重试。"
@@ -24019,7 +24010,7 @@ msgstr "链接在点击“开始”之前已过期。请获取新的链接。"
 msgid "The link works once and expires in %{minutes} minutes."
 msgstr "该链接只能使用一次，并将在 %{minutes} 分钟后过期。"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2303
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2361
 #, elixir-autogen, elixir-format
 msgid "The place a library keeps its files stays as it is. More backup storage can be added later, and existing files are copied in the background. It is tested again when you create it. Deleting the library deletes the files it stored in your buckets."
 msgstr "库保存文件的位置保持不变。日后可以添加更多备份存储，现有文件会在后台复制。创建时会再次测试。删除库会同时删除它存放在您存储桶中的文件。"
@@ -24029,18 +24020,18 @@ msgstr "库保存文件的位置保持不变。日后可以添加更多备份存
 msgid "The service cannot be changed. Create a new integration for another service."
 msgstr "无法更改服务。请创建新的集成以使用其他服务。"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2012
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2070
 #, elixir-autogen, elixir-format
 msgid "The site's administrators have taken this library offline. Only you and its members can open it."
 msgstr "站点管理员已将此库下线。只有您和它的成员可以打开它。"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1569
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1596
 #, elixir-autogen, elixir-format
 msgid "The site's own library, managed by the site's administrators"
 msgstr "站点自己的库，由站点管理员管理"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:694
-#: lib/phoenix_kit_web/live/components/library_settings.ex:706
+#: lib/phoenix_kit_web/live/components/library_settings.ex:710
+#: lib/phoenix_kit_web/live/components/library_settings.ex:722
 #, elixir-autogen, elixir-format
 msgid "The storage operation stopped unexpectedly. Refresh before trying again."
 msgstr "存储操作意外中断。请刷新后再试。"
@@ -24070,7 +24061,7 @@ msgstr "此文件夹属于某个模块，无法在此处删除。"
 msgid "This is the website's Telegram bot for user notifications — everyone who linked a chat to it will stop receiving them. %{rest}"
 msgstr "这是网站用于用户通知的 Telegram 机器人：所有已将聊天关联到它的用户都将不再收到通知。%{rest}"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:725
+#: lib/phoenix_kit_web/live/components/library_settings.ex:741
 #, elixir-autogen, elixir-format
 msgid "This library already uses that bucket."
 msgstr "此库已在使用该存储桶。"
@@ -24080,7 +24071,7 @@ msgstr "此库已在使用该存储桶。"
 msgid "This library can be checked again on %{date}. Each library can be checked once every 30 days."
 msgstr "此库可在 %{date} 再次检查。每个库每 30 天可检查一次。"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:732
+#: lib/phoenix_kit_web/live/components/library_settings.ex:748
 #, elixir-autogen, elixir-format
 msgid "This library has reached its storage copy limit. Existing storage has been kept."
 msgstr "此库已达到其存储副本数量上限。现有存储已保留。"
@@ -24112,12 +24103,12 @@ msgstr "请勾选下方的 **通过此机器人发送用户通知**。之后每�
 msgid "Top level"
 msgstr "顶层"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2387
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2445
 #, elixir-autogen, elixir-format
 msgid "Tracks copying, verification, cleanup and rendition updates. Stored copies include originals and renditions."
 msgstr "跟踪复制、验证、清理和渲染版本更新。已存储的副本包括原始文件和渲染版本。"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2490
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2548
 #, elixir-autogen, elixir-format
 msgid "Type a name"
 msgstr "输入名称"
@@ -24127,12 +24118,12 @@ msgstr "输入名称"
 msgid "Unassigned bucket"
 msgstr "未分配的存储桶"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2348
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2406
 #, elixir-autogen, elixir-format
 msgid "Updates automatically"
 msgstr "自动更新"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2397
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2455
 #, elixir-autogen, elixir-format
 msgid "Updating storage"
 msgstr "正在更新存储"
@@ -24173,7 +24164,7 @@ msgid "Verify a library"
 msgstr "验证库"
 
 #: lib/phoenix_kit_web/live/components/library_activity.ex:398
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1421
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1448
 #, elixir-autogen, elixir-format
 msgid "Verify library"
 msgstr "验证库"
@@ -24194,12 +24185,12 @@ msgid "Viewing access never grants permission to upload, edit or delete. Changin
 msgstr "查看权限绝不会授予上传、编辑或删除的权限。更改访问权限不会移动文件，也不会更改 WebDAV 目标。"
 
 #: lib/modules/storage/web/libraries_component.ex:546
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1323
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1350
 #, elixir-autogen, elixir-format
 msgid "Visibility"
 msgstr "可见性"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2406
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2464
 #, elixir-autogen, elixir-format
 msgid "Waiting for background work"
 msgstr "等待后台任务"
@@ -24209,17 +24200,17 @@ msgstr "等待后台任务"
 msgid "Waiting for you to press Start in Telegram. If you already did, press the button; otherwise get a new link."
 msgstr "正在等待您在 Telegram 中点击“开始”。如果您已经点过，请点击该按钮；否则请获取新的链接。"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2405
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2463
 #, elixir-autogen, elixir-format
 msgid "Waiting to retry"
 msgstr "等待重试"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2121
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2179
 #, elixir-autogen, elixir-format
 msgid "Whatever you add to a public library is public at once. This cannot be changed once the library is created."
 msgstr "您添加到公开库的任何内容都会立即公开。库创建后无法更改此设置。"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1909
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1967
 #, elixir-autogen, elixir-format
 msgid "Which sizes this library's uploads get. Existing files are updated in the background."
 msgstr "此库的上传会生成哪些尺寸。现有文件会在后台更新。"
@@ -24230,7 +24221,7 @@ msgstr "此库的上传会生成哪些尺寸。现有文件会在后台更新。
 msgid "While you act in another account, no key can be created or rotated and no service user can be created."
 msgstr "在您以其他账户身份操作时，无法创建或轮换密钥，也无法创建服务用户。"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2083
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2141
 #, elixir-autogen, elixir-format
 msgid "Who can see it"
 msgstr "谁可以查看"
@@ -24245,7 +24236,7 @@ msgstr "谁可以查看此库？"
 msgid "Without the tick this connection is **not used for user notifications**; code that sends through it must name the chat itself"
 msgstr "不勾选时，此连接 **不用于用户通知**；通过它发送的代码必须自行指定聊天"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:2296
+#: lib/phoenix_kit_web/live/components/library_settings.ex:2354
 #, elixir-autogen, elixir-format
 msgid "Works: a file can be written, read and deleted."
 msgstr "正常：可以写入、读取和删除文件。"
@@ -24260,12 +24251,12 @@ msgstr "您的集成中还关联了您自己的 Telegram 机器人，会优先�
 msgid "You are viewing %{owner}'s library “%{name}” as an administrator."
 msgstr "您正以管理员身份查看 %{owner} 的库“%{name}”。"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1309
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1336
 #, elixir-autogen, elixir-format
 msgid "You have reached the number of libraries you may own (%{limit})."
 msgstr "您已达到可拥有的库数量上限（%{limit}）。"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:439
+#: lib/phoenix_kit_web/live/components/library_settings.ex:442
 #, elixir-autogen, elixir-format
 msgid "You may not change this library's storage"
 msgstr "您无权更改此库的存储"
@@ -26949,12 +26940,12 @@ msgstr "您好 {{user_email}}，\n\n您的账户移除了一个通行密钥：\n
 msgid "Made for %{domain}; it does not work on this site's current address."
 msgstr "为 %{domain} 创建；在本网站当前地址上无法使用。"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1603
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1630
 #, elixir-autogen, elixir-format
 msgid "No libraries yet. Create one to keep your files together and choose who can see them."
 msgstr "还没有资料库。创建一个，把您的文件放在一起，并选择谁可以查看。"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1606
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1633
 #, elixir-autogen, elixir-format
 msgid "No libraries yet. Libraries shared with you will appear here."
 msgstr "还没有资料库。与您共享的资料库会显示在这里。"
@@ -27099,7 +27090,7 @@ msgstr "您无法更改这些通行密钥。"
 msgid "You have no passkeys yet."
 msgstr "您还没有通行密钥。"
 
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1289
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1316
 #, elixir-autogen, elixir-format
 msgid "You own %{count} library (up to %{limit})"
 msgid_plural "You own %{count} libraries (up to %{limit})"
@@ -27211,7 +27202,7 @@ msgstr "%{count} 秒"
 msgid "%{limit} per %{window}"
 msgstr "每 %{window} %{limit} 次"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:879
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:903
 #, elixir-autogen, elixir-format
 msgid "%{used} of %{limit}"
 msgstr "%{used} / %{limit}"
@@ -27227,32 +27218,32 @@ msgstr "滥用防护"
 msgid "Confirmation email resend"
 msgstr "重新发送确认邮件"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:843
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:867
 #, elixir-autogen, elixir-format
 msgid "How many requests the public sign-in and sign-up pages accept. A request is refused as soon as one of its limits is reached."
 msgstr "公开的登录和注册页面接受多少次请求。只要达到其中一项限制，请求就会被拒绝。"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:877
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:901
 #, elixir-autogen, elixir-format
 msgid "Limit reached"
 msgstr "已达上限"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:853
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:877
 #, elixir-autogen, elixir-format
 msgid "Page"
 msgstr "页面"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:854
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:878
 #, elixir-autogen, elixir-format
 msgid "Per email address"
 msgstr "每个邮箱地址"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:855
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:879
 #, elixir-autogen, elixir-format
 msgid "Per network (IP)"
 msgstr "每个网络 (IP)"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:840
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:864
 #, elixir-autogen, elixir-format
 msgid "Request limits"
 msgstr "请求限制"
@@ -27262,42 +27253,42 @@ msgstr "请求限制"
 msgid "Sign-in (failed attempts)"
 msgstr "登录（失败尝试）"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:913
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:937
 #, elixir-autogen, elixir-format
 msgid "The limits are set in the application's configuration and are counted separately on each server."
 msgstr "这些限制在应用程序的配置中设置，并在每台服务器上分别计数。"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:908
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:932
 #, elixir-autogen, elixir-format
 msgid "The registration limit counts the public sign-up forms only. Sign-ups through a sign-in provider such as Google, and users an admin adds, are not counted."
 msgstr "注册限制只计算公开的注册表单。通过 Google 等登录提供商注册的用户以及管理员添加的用户不计入。"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:903
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:927
 #, elixir-autogen, elixir-format
 msgid "The whole-site limit is a circuit breaker. Once it is reached, that page refuses everyone until it resets, so raise it before a launch or anything else that sends many people to one of these pages at once."
 msgstr "全站限制是一个熔断器。一旦达到，该页面会拒绝所有人，直到重置为止，因此请在上线或其他会让大量用户同时访问这些页面的活动之前提高该限制。"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:857
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:881
 #, elixir-autogen, elixir-format
 msgid "Used now"
 msgstr "当前已用"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:856
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:880
 #, elixir-autogen, elixir-format
 msgid "Whole site"
 msgstr "全站"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:886
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:910
 #, elixir-autogen, elixir-format
 msgid "resets in %{time}"
 msgstr "%{time} 后重置"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:992
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1016
 #, elixir-autogen, elixir-format
 msgid "Cloudflare Turnstile"
 msgstr "Cloudflare Turnstile"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1054
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1078
 #, elixir-autogen, elixir-format
 msgid "If Cloudflare cannot be reached, the forms keep working on the request limits alone."
 msgstr "如果无法连接 Cloudflare，表单将仅依靠请求限制继续工作。"
@@ -27358,32 +27349,32 @@ msgstr "密码重置请求"
 msgid "Magic link sign-in request"
 msgstr "魔法链接登录请求"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1003
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1027
 #, elixir-autogen, elixir-format
 msgid "Enable Turnstile on auth forms"
 msgstr "在登录表单上启用 Turnstile"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:995
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1019
 #, elixir-autogen, elixir-format
 msgid "Verify visitors on the selected auth forms."
 msgstr "在所选登录表单上验证访客。"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1017
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1041
 #, elixir-autogen, elixir-format
 msgid "Protected auth forms"
 msgstr "受保护的登录表单"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1036
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1060
 #, elixir-autogen, elixir-format
 msgid "Turnstile connection"
 msgstr "Turnstile 连接"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1051
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1075
 #, elixir-autogen, elixir-format
 msgid "Manage website integrations"
 msgstr "管理网站集成"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1011
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1035
 #, elixir-autogen, elixir-format
 msgid "The selected connection cannot verify visitors, so these forms are not protected."
 msgstr "所选连接无法验证访问者，因此这些表单未受保护。"
@@ -27393,7 +27384,7 @@ msgstr "所选连接无法验证访问者，因此这些表单未受保护。"
 msgid "Please wait for the verification to finish, then try again. If you do not see it, reload the page."
 msgstr "请等待验证完成后重试。如果看不到验证，请刷新页面。"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1066
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1090
 #, elixir-autogen, elixir-format
 msgid "Save Turnstile settings"
 msgstr "保存 Turnstile 设置"
@@ -27418,12 +27409,12 @@ msgstr "验证未通过。请重试。"
 msgid "Turnstile settings saved."
 msgstr "Turnstile 设置已保存。"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:967
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:991
 #, elixir-autogen, elixir-format
 msgid "An account that has not confirmed its address gets only the mail its holder asks for (the confirmation, a password reset, a sign-in link): no notifications, digests or security alerts."
 msgstr "尚未确认邮箱地址的账户只会收到其持有人主动请求的邮件（确认邮件、重置密码、登录链接）：不会收到通知、摘要或安全提醒。"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:950
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:974
 #, elixir-autogen, elixir-format
 msgid "Check the email address at sign-up"
 msgstr "注册时检查邮箱地址"
@@ -27434,7 +27425,7 @@ msgstr "注册时检查邮箱地址"
 msgid "Did you mean"
 msgstr "您是不是想输入"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:939
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:963
 #, elixir-autogen, elixir-format
 msgid "Email address check"
 msgstr "邮箱地址检查"
@@ -27449,22 +27440,22 @@ msgstr "邮箱地址检查已保存。"
 msgid "Email domain cannot receive mail"
 msgstr "邮箱域名无法接收邮件"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:953
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:977
 #, elixir-autogen, elixir-format
 msgid "On the sign-up and registration link forms: an address whose domain cannot receive mail is refused, and a likely typo (gmial.com) gets a \"Did you mean\" hint the person can accept or ignore. If the domain cannot be looked up in time, the address is accepted."
 msgstr "在注册和注册链接表单上：域名无法接收邮件的地址会被拒绝，可能的拼写错误（gmial.com）会得到“您是不是想输入”的提示，用户可以接受或忽略。如果无法及时查询域名，则接受该地址。"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:978
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:1002
 #, elixir-autogen, elixir-format
 msgid "Save email address check"
 msgstr "保存邮箱地址检查"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:942
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:966
 #, elixir-autogen, elixir-format
 msgid "Stops sign-ups for addresses that can only bounce"
 msgstr "阻止使用只会被退信的地址注册"
 
-#: lib/phoenix_kit_web/live/settings/authorization.html.heex:960
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:984
 #, elixir-autogen, elixir-format
 msgid "Switched off in the application's configuration; this setting has no effect."
 msgstr "已在应用程序配置中关闭；此设置不起作用。"
@@ -28767,7 +28758,7 @@ msgstr "上次验证：%{time}"
 
 #: lib/modules/storage/web/bucket_page.html.heex:38
 #: lib/modules/storage/web/profiles_component.ex:904
-#: lib/phoenix_kit_web/live/components/library_settings.ex:1738
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1796
 #, elixir-autogen, elixir-format
 msgid "Configure CDN"
 msgstr "配置 CDN"
@@ -31495,32 +31486,32 @@ msgstr "没有照片"
 msgid "This folder cannot be made available offline."
 msgstr "无法将此文件夹设为离线可用。"
 
-#: lib/modules/storage/web/settings.html.heex:649
+#: lib/modules/storage/web/settings.html.heex:681
 #, elixir-autogen, elixir-format
 msgid "Folders available offline"
 msgstr "文件夹离线可用"
 
-#: lib/modules/storage/web/settings.html.heex:652
+#: lib/modules/storage/web/settings.html.heex:684
 #, elixir-autogen, elixir-format
 msgid "Anyone who can open a folder in Media can download its photos and their drawings to their device, to look at and mark them with no connection. Needs the offline mode of the site to be on."
 msgstr "能在媒体中打开文件夹的人，都可以将其中的照片及标注下载到自己的设备，以便在无网络时查看和标注。需要开启网站的离线模式。"
 
-#: lib/modules/storage/web/settings.html.heex:662
+#: lib/modules/storage/web/settings.html.heex:694
 #, elixir-autogen, elixir-format
 msgid "Most photos in an offline folder"
 msgstr "离线文件夹的最多照片数"
 
-#: lib/modules/storage/web/settings.html.heex:665
+#: lib/modules/storage/web/settings.html.heex:697
 #, elixir-autogen, elixir-format
 msgid "A folder with more photos than this (its subfolders included, when they are asked for) cannot be made available offline (1 to %{max})."
 msgstr "照片数超过此值的文件夹（如选择包含子文件夹，则一并计算）无法设为离线可用（1 到 %{max}）。"
 
-#: lib/modules/storage/web/settings.html.heex:683
+#: lib/modules/storage/web/settings.html.heex:715
 #, elixir-autogen, elixir-format
 msgid "Largest offline folder (MB)"
 msgstr "离线文件夹最大大小（MB）"
 
-#: lib/modules/storage/web/settings.html.heex:686
+#: lib/modules/storage/web/settings.html.heex:718
 #, elixir-autogen, elixir-format
 msgid "What one offline folder may download to a device, at most (1 to %{max} MB). The device also checks its own free space first."
 msgstr "一个离线文件夹最多可下载到设备的大小（1 到 %{max} MB）。设备也会先检查自身的可用空间。"
@@ -31609,3 +31600,73 @@ msgstr "可离线使用。下载于 %{when}。"
 #, elixir-autogen, elixir-format
 msgid "The page has changed. Reload it and try the download again."
 msgstr "页面已更改。请刷新页面后重新尝试下载。"
+
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1650
+#, elixir-autogen, elixir-format
+msgid "A library in the trash stays there, with its files, and counts toward your storage until it is restored or deleted permanently. The trash is not emptied automatically."
+msgstr "回收站中的资料库会连同其文件一直保留，并计入你的存储空间，直到被恢复或永久删除。回收站不会自动清空。"
+
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1664
+#, elixir-autogen, elixir-format
+msgid "Being deleted"
+msgstr "正在删除"
+
+#: lib/modules/storage/web/settings.html.heex:653
+#, elixir-autogen, elixir-format
+msgid "Delete old bucket log entries"
+msgstr "删除旧的存储桶日志条目"
+
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:806
+#, elixir-autogen, elixir-format
+msgid "Delete records older than the number of days below"
+msgstr "删除早于下方天数的记录"
+
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1684
+#, elixir-autogen, elixir-format
+msgid "Delete “%{name}” permanently? Its files are deleted for good, including any copies in your own bucket. This cannot be undone."
+msgstr "永久删除“%{name}”？其文件将被彻底删除，包括你自己存储桶中的副本。此操作无法撤销。"
+
+#: lib/modules/storage/web/settings.html.heex:619
+#, elixir-autogen, elixir-format
+msgid "Empty the trash automatically"
+msgstr "自动清空回收站"
+
+#: lib/phoenix_kit_web/live/components/library_settings.ex:507
+#, elixir-autogen, elixir-format
+msgid "Library “%{name}” is being deleted permanently"
+msgstr "资料库“%{name}”正在被永久删除"
+
+#: lib/phoenix_kit_web/live/components/library_settings.ex:1173
+#, elixir-autogen, elixir-format
+msgid "Move “%{name}” to the trash? Its members lose it now. It stays in the trash, with its files, until it is restored or deleted permanently."
+msgstr "将“%{name}”移到回收站？其成员将立即失去它。它会连同文件留在回收站中，直到被恢复或永久删除。"
+
+#: lib/modules/storage/web/settings.html.heex:622
+#, elixir-autogen, elixir-format
+msgid "Off by default: files, folders and libraries stay in the trash, and keep using storage, until someone deletes them for good (Empty Trash). Once on, a nightly run permanently deletes whatever has been in the trash longer than the days below, bytes included."
+msgstr "默认关闭：文件、文件夹和资料库会留在回收站中并继续占用存储空间，直到有人将其永久删除（清空回收站）。开启后，每晚的任务会永久删除在回收站中超过下方天数的所有内容，包括已存储的数据。"
+
+#: lib/phoenix_kit_web/live/settings/authorization.html.heex:809
+#, elixir-autogen, elixir-format
+msgid "Off by default: records are kept until deleted. Once ticked, a daily run deletes the older ones for good."
+msgstr "默认关闭：记录会一直保留，直到被删除。勾选后，每日任务会永久删除较旧的记录。"
+
+#: lib/modules/storage/web/settings.html.heex:656
+#, elixir-autogen, elixir-format
+msgid "Off by default: the bucket log is kept until deleted. Once on, a daily run removes the entries last seen longer ago than the days below."
+msgstr "默认关闭：存储桶日志会一直保留，直到被删除。开启后，每日任务会移除最后出现时间早于下方天数的条目。"
+
+#: lib/modules/storage/web/settings.html.heex:614
+#, elixir-autogen, elixir-format
+msgid "Once this is saved, the next nightly run permanently deletes everything in the trash older than %{days} days, their stored copies included. This cannot be undone. Turn it on?"
+msgstr "保存后，下一次夜间任务将永久删除回收站中超过 %{days} 天的所有内容，包括其存储副本。此操作无法撤销。要开启吗？"
+
+#: lib/phoenix_kit_web/live/components/library_settings.ex:510
+#, elixir-autogen, elixir-format
+msgid "The library could not be deleted"
+msgstr "无法删除该库"
+
+#: lib/modules/storage/web/settings.html.heex:632
+#, elixir-autogen, elixir-format
+msgid "Used only while the trash is emptied automatically. Until then, a file or folder in the trash can be restored for as long as it is there."
+msgstr "仅在自动清空回收站时使用。在此之前，回收站中的文件或文件夹只要还在其中就可以恢复。"
