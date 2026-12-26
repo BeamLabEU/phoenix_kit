@@ -2142,6 +2142,15 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
         {:current_version, _} ->
           steps.core_migration.(status, prefix)
 
+        # The database did not answer: the filenames cannot stand in for it
+        # (an install with only the installer's file reads as V1 and would
+        # get a v1_to_vN file whatever the database holds).
+        {:unreachable, reason} ->
+          Mix.raise(
+            "The database could not be reached (#{inspect(reason)}); nothing was written " <>
+              "or migrated. Fix the connection and run mix phoenix_kit.update --no-start again."
+          )
+
         # Not installed, or the version cannot be read: the step-up from the
         # migration FILENAMES, as before.
         _other ->
