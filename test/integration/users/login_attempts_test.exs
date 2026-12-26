@@ -15,6 +15,7 @@ defmodule PhoenixKit.Integration.Users.LoginAttemptsTest do
   alias PhoenixKit.Users.LoginAlerts
   alias PhoenixKit.Users.LoginAttempt
   alias PhoenixKit.Users.LoginAttempts
+  alias PhoenixKit.Users.LoginAttemptsPruneWorker
   alias PhoenixKit.Utils.Routes
 
   @password "ValidPassword123!"
@@ -272,6 +273,25 @@ defmodule PhoenixKit.Integration.Users.LoginAttemptsTest do
 
       assert {:ok, 1} = LoginAttempts.prune(90)
       assert [%LoginAttempt{identifier: "live@example.com"}] = attempts()
+    end
+
+    test "the daily worker deletes nothing until the prune is switched on" do
+      LoginAttempts.record(conn_at(unique_ip()), "old@example.com", "invalid_credentials")
+      [row] = attempts()
+      long_ago = DateTime.add(DateTime.utc_now(), -400 * 86_400, :second)
+
+      Repo.update_all(from(a in LoginAttempt, where: a.uuid == ^row.uuid),
+        set: [first_at: long_ago, last_at: long_ago]
+      )
+
+      # A days value saved by an older form is not consent.
+      {:ok, _} = Settings.update_setting("login_attempt_retention_days", "30")
+      assert :ok = LoginAttemptsPruneWorker.perform(%Oban.Job{})
+      assert [_] = attempts()
+
+      {:ok, _} = Settings.update_setting("login_attempt_prune_enabled", "true")
+      assert :ok = LoginAttemptsPruneWorker.perform(%Oban.Job{})
+      assert [] = attempts()
     end
 
     test "retention_days/0 falls back to 90 for an unusable setting" do
@@ -664,15 +684,57 @@ defmodule PhoenixKit.Integration.Users.LoginAttemptsTest do
       assert html =~ "name=\"settings[login_attempt_logging_enabled]\""
     end
 
+    test "the delete-old-records box is unticked by default and the days field disabled", %{
+      conn: conn
+    } do
+      {:ok, view, html} = live(conn, Routes.path("/admin/settings/authorization"))
+
+      assert html =~ "name=\"settings[login_attempt_prune_enabled]\""
+      refute has_element?(view, "#login-attempt-prune-enabled[checked]")
+      assert has_element?(view, "#login-attempt-retention-days[disabled]")
+    end
+
+    test "ticking the box saves the prune switch and the days", %{conn: conn} do
+      {:ok, view, _html} = live(conn, Routes.path("/admin/settings/authorization"))
+
+      view
+      |> form("#authorization_settings_form", %{
+        "settings" => %{"login_attempt_prune_enabled" => "true"}
+      })
+      |> render_change()
+
+      refute has_element?(view, "#login-attempt-retention-days[disabled]")
+
+      view
+      |> form("#authorization_settings_form", %{
+        "settings" => %{
+          "login_attempt_prune_enabled" => "true",
+          "login_attempt_retention_days" => "45"
+        }
+      })
+      |> render_submit()
+
+      assert Settings.get_setting("login_attempt_prune_enabled") == "true"
+      assert Settings.get_setting("login_attempt_retention_days") == "45"
+    end
+
     test "saving the form persists the new settings", %{conn: conn} do
       on_exit(fn ->
         Settings.update_setting("failed_login_alert_enabled", "false")
         Settings.update_setting("failed_login_alert_threshold", "10")
         Settings.update_setting("login_attempt_logging_enabled", "true")
         Settings.update_setting("login_attempt_retention_days", "90")
+        Settings.update_setting("login_attempt_prune_enabled", "false")
       end)
 
       {:ok, view, _html} = live(conn, Routes.path("/admin/settings/authorization"))
+
+      # The days field opens once the prune box is ticked.
+      view
+      |> form("#authorization_settings_form", %{
+        "settings" => %{"login_attempt_prune_enabled" => "true"}
+      })
+      |> render_change()
 
       view
       |> form("#authorization_settings_form", %{
@@ -680,6 +742,7 @@ defmodule PhoenixKit.Integration.Users.LoginAttemptsTest do
           "failed_login_alert_enabled" => "true",
           "failed_login_alert_threshold" => "7",
           "login_attempt_logging_enabled" => "true",
+          "login_attempt_prune_enabled" => "true",
           "login_attempt_retention_days" => "30"
         }
       })
