@@ -199,6 +199,34 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
     end)
   end
 
+  # The host application's items, all at once, except those carrying personal data (each of
+  # those is switched on by itself, past its warning).
+  def handle_event("enable_all_app", _params, socket) do
+    with_link(socket, fn link ->
+      keys =
+        for %{source: "app", personal_data: false, key: key} <- Items.declared(),
+            not Items.enabled?(link, key),
+            do: key
+
+      result =
+        Enum.reduce_while(keys, 0, fn key, n ->
+          case Items.set_enabled(link, key, true) do
+            {:ok, _} -> {:cont, n + 1}
+            {:error, :too_many_items} -> {:halt, {:full, n}}
+            {:error, _} -> {:cont, n}
+          end
+        end)
+
+      case result do
+        {:full, _n} ->
+          {:error, too_many_items()}
+
+        n ->
+          {:info, gettext("Items shared: %{count}.", count: n)}
+      end
+    end)
+  end
+
   def handle_info(:refresh, socket) do
     Process.send_after(self(), :refresh, @refresh_ms)
     {:noreply, assign_link(socket)}
@@ -250,6 +278,16 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
     |> assign(:key_readable, link && match?({:ok, _}, ConsoleAgent.private_key(link)))
     |> assign(:moved, link && link.status == "active" && ConsoleAgent.moved?(link))
     |> assign(:items, items_for(link))
+    |> assign(:host_status, Items.host_status())
+    |> assign(:no_alerts, link && no_alerts?(link))
+  end
+
+  # A notify item is on, and the console has never said it sends alerts.
+  defp no_alerts?(link) do
+    enabled = Items.enabled_keys(link)
+
+    Enum.any?(Items.declared(), &(&1[:notify] && &1.key in enabled)) and
+      not is_integer(Items.console_capabilities(link)["alerts"])
   end
 
   defp items_for(%{status: status} = link) when status in ["active", "paused"] do
@@ -258,7 +296,12 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
     Items.declared()
     |> Enum.map(&Map.put(&1, :on, &1.key in enabled))
     |> Enum.group_by(& &1.source)
-    |> Enum.sort_by(fn {source, _} -> if source == "core", do: "", else: source end)
+    # PhoenixKit first, then the host application's own, then modules by key.
+    |> Enum.sort_by(fn
+      {"core", _} -> {0, ""}
+      {"app", _} -> {1, ""}
+      {source, _} -> {2, source}
+    end)
   end
 
   defp items_for(_link), do: []
@@ -283,6 +326,7 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
   defp item_text(_item, text), do: text
 
   defp source_label("core"), do: "PhoenixKit"
+  defp source_label("app"), do: gettext("Custom (this app)")
 
   # A module's own name ("Web Analytics"), not its key ("web_analytics").
   defp source_label(key) do
@@ -296,6 +340,12 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
   rescue
     _ -> humanize(key)
   end
+
+  defp host_failure_text({:error, :not_loaded}),
+    do: gettext("the module can't be loaded, or has no console_items/0")
+
+  defp host_failure_text({:error, :invalid_config}), do: gettext("the setting isn't a module")
+  defp host_failure_text(_), do: gettext("its console_items/0 raised an error")
 
   defp humanize(key), do: key |> String.replace("_", " ") |> String.capitalize()
 
@@ -683,8 +733,47 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
                   )}
                 </p>
 
+                <div
+                  :if={@host_status != :ok}
+                  class="alert alert-warning text-sm"
+                  id="console-host-failed"
+                  role="status"
+                >
+                  <.icon name="hero-exclamation-triangle" class="w-5 h-5" />
+                  <span>
+                    {gettext(
+                      "This app's own console items (config :phoenix_kit, console_items) could not be read: %{reason}. Until that is fixed, check-ins send only the heartbeat, so the console keeps what it has and nothing is updated.",
+                      reason: host_failure_text(@host_status)
+                    )}
+                  </span>
+                </div>
+                <div
+                  :if={@no_alerts}
+                  class="alert alert-info text-sm"
+                  id="console-no-alerts"
+                  role="status"
+                >
+                  <.icon name="hero-bell-slash" class="w-5 h-5" />
+                  <span>
+                    {gettext(
+                      "This console doesn't send alerts. Items marked \"notifies\" are shown there as cards, and nobody is told when they need attention."
+                    )}
+                  </span>
+                </div>
+
                 <div :for={{source, items} <- @items} class="flex flex-col gap-2">
-                  <h3 class="text-sm font-semibold">{source_label(source)}</h3>
+                  <div class="flex items-center gap-2">
+                    <h3 class="text-sm font-semibold">{source_label(source)}</h3>
+                    <button
+                      :if={source == "app"}
+                      type="button"
+                      phx-click="enable_all_app"
+                      class="btn btn-xs btn-ghost ml-auto"
+                      id="console-enable-all-app"
+                    >
+                      {gettext("Turn on all (except personal data)")}
+                    </button>
+                  </div>
                   <div class="rounded-box border border-base-300 divide-y divide-base-200">
                     <label
                       :for={item <- items}
@@ -703,6 +792,9 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
                           </span>
                           <span :if={item.personal_data} class="badge badge-warning badge-xs">
                             {gettext("personal data")}
+                          </span>
+                          <span :if={item[:notify]} class="badge badge-info badge-xs">
+                            {gettext("notifies")}
                           </span>
                         </span>
                       </span>

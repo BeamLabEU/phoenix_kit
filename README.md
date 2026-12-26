@@ -469,7 +469,10 @@ PhoenixKit version. Additional items such as job counts and migration status
 are off until you enable them. The site opens an outbound WebSocket for live
 updates. **Pause** stops check-ins and live updates. **Forget** removes the
 link and its key. See `PhoenixKit.ConsoleAgent.Items` to add a module's own
-metrics or reports.
+metrics or reports. Your application shares its own statuses and figures, and can alert
+the console's people when one needs attention, with `config :phoenix_kit, console_items:
+MyApp.ConsoleItems`: see the guide [Your app's own data and alerts in PhoenixKit
+Console](guides/console-custom-items.md).
 
 ## Configuration
 

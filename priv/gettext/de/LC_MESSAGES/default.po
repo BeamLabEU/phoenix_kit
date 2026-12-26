@@ -31910,3 +31910,47 @@ msgstr "Wird nur verwendet, solange der Papierkorb automatisch geleert wird. Bis
 #, elixir-autogen, elixir-format
 msgid "Off by default: files, folders and libraries stay in the trash, and keep using storage, until someone deletes them for good (Empty Trash). Once on, a nightly run permanently deletes whatever has been in the trash longer than the days below, bytes included."
 msgstr "Standardmäßig aus: Dateien, Ordner und Bibliotheken bleiben im Papierkorb und belegen weiter Speicher, bis jemand sie endgültig löscht (Papierkorb leeren). Ist es an, löscht ein nächtlicher Lauf alles endgültig, was länger als die unten angegebenen Tage im Papierkorb liegt, samt der gespeicherten Daten."
+#: lib/phoenix_kit_web/live/settings/console.ex
+#, elixir-autogen, elixir-format
+msgid "Items shared: %{count}."
+msgstr "Freigegebene Elemente: %{count}."
+
+#: lib/phoenix_kit_web/live/settings/console.ex
+#, elixir-autogen, elixir-format
+msgid "Custom (this app)"
+msgstr "Eigene (diese App)"
+
+#: lib/phoenix_kit_web/live/settings/console.ex
+#, elixir-autogen, elixir-format
+msgid "This app's own console items (config :phoenix_kit, console_items) could not be read: %{reason}. Until that is fixed, check-ins send only the heartbeat, so the console keeps what it has and nothing is updated."
+msgstr "Die eigenen Konsolen-Elemente dieser App (config :phoenix_kit, console_items) konnten nicht gelesen werden: %{reason}. Bis das behoben ist, senden Check-ins nur das Lebenszeichen: Die Konsole behält, was sie hat, und nichts wird aktualisiert."
+
+#: lib/phoenix_kit_web/live/settings/console.ex
+#, elixir-autogen, elixir-format
+msgid "This console doesn't send alerts. Items marked \"notifies\" are shown there as cards, and nobody is told when they need attention."
+msgstr "Diese Konsole sendet keine Warnungen. Mit „benachrichtigt“ markierte Elemente werden dort als Karten gezeigt, und niemand wird informiert, wenn sie Aufmerksamkeit brauchen."
+
+#: lib/phoenix_kit_web/live/settings/console.ex
+#, elixir-autogen, elixir-format
+msgid "Turn on all (except personal data)"
+msgstr "Alle einschalten (außer personenbezogene Daten)"
+
+#: lib/phoenix_kit_web/live/settings/console.ex
+#, elixir-autogen, elixir-format
+msgid "notifies"
+msgstr "benachrichtigt"
+
+#: lib/phoenix_kit_web/live/settings/console.ex
+#, elixir-autogen, elixir-format
+msgid "the module can't be loaded, or has no console_items/0"
+msgstr "das Modul kann nicht geladen werden oder hat kein console_items/0"
+
+#: lib/phoenix_kit_web/live/settings/console.ex
+#, elixir-autogen, elixir-format
+msgid "the setting isn't a module"
+msgstr "die Einstellung ist kein Modul"
+
+#: lib/phoenix_kit_web/live/settings/console.ex
+#, elixir-autogen, elixir-format
+msgid "its console_items/0 raised an error"
+msgstr "sein console_items/0 hat einen Fehler ausgelöst"

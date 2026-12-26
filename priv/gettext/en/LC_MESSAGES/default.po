@@ -31901,3 +31901,48 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "Off by default: files, folders and libraries stay in the trash, and keep using storage, until someone deletes them for good (Empty Trash). Once on, a nightly run permanently deletes whatever has been in the trash longer than the days below, bytes included."
 msgstr ""
+
+#: lib/phoenix_kit_web/live/settings/console.ex
+#, elixir-autogen, elixir-format
+msgid "Items shared: %{count}."
+msgstr ""
+
+#: lib/phoenix_kit_web/live/settings/console.ex
+#, elixir-autogen, elixir-format
+msgid "Custom (this app)"
+msgstr ""
+
+#: lib/phoenix_kit_web/live/settings/console.ex
+#, elixir-autogen, elixir-format
+msgid "This app's own console items (config :phoenix_kit, console_items) could not be read: %{reason}. Until that is fixed, check-ins send only the heartbeat, so the console keeps what it has and nothing is updated."
+msgstr ""
+
+#: lib/phoenix_kit_web/live/settings/console.ex
+#, elixir-autogen, elixir-format
+msgid "This console doesn't send alerts. Items marked \"notifies\" are shown there as cards, and nobody is told when they need attention."
+msgstr ""
+
+#: lib/phoenix_kit_web/live/settings/console.ex
+#, elixir-autogen, elixir-format
+msgid "Turn on all (except personal data)"
+msgstr ""
+
+#: lib/phoenix_kit_web/live/settings/console.ex
+#, elixir-autogen, elixir-format
+msgid "notifies"
+msgstr ""
+
+#: lib/phoenix_kit_web/live/settings/console.ex
+#, elixir-autogen, elixir-format
+msgid "the module can't be loaded, or has no console_items/0"
+msgstr ""
+
+#: lib/phoenix_kit_web/live/settings/console.ex
+#, elixir-autogen, elixir-format
+msgid "the setting isn't a module"
+msgstr ""
+
+#: lib/phoenix_kit_web/live/settings/console.ex
+#, elixir-autogen, elixir-format
+msgid "its console_items/0 raised an error"
+msgstr ""

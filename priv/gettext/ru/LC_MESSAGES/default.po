@@ -32018,3 +32018,47 @@ msgstr "Используется, только пока корзина очищ�
 #, elixir-autogen, elixir-format
 msgid "Off by default: files, folders and libraries stay in the trash, and keep using storage, until someone deletes them for good (Empty Trash). Once on, a nightly run permanently deletes whatever has been in the trash longer than the days below, bytes included."
 msgstr "По умолчанию выключено: файлы, папки и библиотеки остаются в корзине и продолжают занимать место, пока кто-нибудь не удалит их навсегда (Очистить корзину). Когда включено, ночной запуск навсегда удаляет всё, что пробыло в корзине дольше указанного ниже числа дней, вместе с сохранёнными данными."
+#: lib/phoenix_kit_web/live/settings/console.ex
+#, elixir-autogen, elixir-format
+msgid "Items shared: %{count}."
+msgstr "Передано элементов: %{count}."
+
+#: lib/phoenix_kit_web/live/settings/console.ex
+#, elixir-autogen, elixir-format
+msgid "Custom (this app)"
+msgstr "Свои (это приложение)"
+
+#: lib/phoenix_kit_web/live/settings/console.ex
+#, elixir-autogen, elixir-format
+msgid "This app's own console items (config :phoenix_kit, console_items) could not be read: %{reason}. Until that is fixed, check-ins send only the heartbeat, so the console keeps what it has and nothing is updated."
+msgstr "Не удалось прочитать собственные элементы консоли этого приложения (config :phoenix_kit, console_items): %{reason}. Пока это не исправлено, отметки отправляют только сигнал жизни: консоль хранит то, что у неё есть, и ничего не обновляется."
+
+#: lib/phoenix_kit_web/live/settings/console.ex
+#, elixir-autogen, elixir-format
+msgid "This console doesn't send alerts. Items marked \"notifies\" are shown there as cards, and nobody is told when they need attention."
+msgstr "Эта консоль не отправляет оповещения. Элементы с отметкой «оповещает» показываются там карточками, и никто не узнаёт, когда им нужно внимание."
+
+#: lib/phoenix_kit_web/live/settings/console.ex
+#, elixir-autogen, elixir-format
+msgid "Turn on all (except personal data)"
+msgstr "Включить все (кроме персональных данных)"
+
+#: lib/phoenix_kit_web/live/settings/console.ex
+#, elixir-autogen, elixir-format
+msgid "notifies"
+msgstr "оповещает"
+
+#: lib/phoenix_kit_web/live/settings/console.ex
+#, elixir-autogen, elixir-format
+msgid "the module can't be loaded, or has no console_items/0"
+msgstr "модуль не загружается или в нём нет console_items/0"
+
+#: lib/phoenix_kit_web/live/settings/console.ex
+#, elixir-autogen, elixir-format
+msgid "the setting isn't a module"
+msgstr "настройка — не модуль"
+
+#: lib/phoenix_kit_web/live/settings/console.ex
+#, elixir-autogen, elixir-format
+msgid "its console_items/0 raised an error"
+msgstr "его console_items/0 вызвал ошибку"

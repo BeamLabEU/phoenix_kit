@@ -157,6 +157,71 @@ defmodule PhoenixKitWeb.Live.Settings.ConsoleTest do
     assert html =~ "Connect to a console"
   end
 
+  defmodule HostItems do
+    @moduledoc false
+    def console_items do
+      [
+        %{
+          key: "app.sign_in",
+          kind: :status,
+          title: "Shelly sign-in",
+          notify: :error,
+          collect: {__MODULE__, :ok}
+        },
+        %{key: "app.devices", kind: :stat, title: "Devices", collect: {__MODULE__, :one}},
+        %{
+          key: "app.users",
+          kind: :table,
+          title: "Signed-in users",
+          personal_data: true,
+          collect: {__MODULE__, :one}
+        }
+      ]
+    end
+
+    def ok, do: {:ok, "Signed in"}
+    def one, do: 1
+  end
+
+  defmodule RaisingItems do
+    @moduledoc false
+    def console_items, do: raise("boom")
+  end
+
+  test "the host application's items: their group, Turn on all, the notifies badge and the notes",
+       %{conn: conn, user: user} do
+    Application.put_env(:phoenix_kit, :console_items, HostItems)
+
+    on_exit(fn ->
+      Application.delete_env(:phoenix_kit, :console_items)
+      :persistent_term.erase({Items, :host_status})
+    end)
+
+    {:ok, _link, url} = ConsoleAgent.start_linking("https://console.example", user)
+    state = url |> URI.parse() |> Map.fetch!(:query) |> URI.decode_query() |> Map.fetch!("state")
+    {:ok, link} = ConsoleAgent.complete_linking(state, "the-code", user)
+    {:ok, link} = ConsoleAgent.confirm_linking(link)
+
+    {:ok, view, html} = live(conn, @page)
+    assert html =~ "Custom (this app)"
+    assert view |> element("#console-item-app-sign_in", "notifies") |> has_element?()
+    refute view |> element("#console-item-app-devices", "notifies") |> has_element?()
+    refute has_element?(view, "#console-no-alerts")
+
+    view |> element("#console-enable-all-app") |> render_click()
+    link = ConsoleAgent.get_link(link.uuid)
+    assert Items.enabled?(link, "app.sign_in")
+    assert Items.enabled?(link, "app.devices")
+    refute Items.enabled?(link, "app.users")
+
+    # A notify item is on and this console never said it sends alerts.
+    assert has_element?(view, "#console-no-alerts")
+
+    Application.put_env(:phoenix_kit, :console_items, RaisingItems)
+    {:ok, view, _html} = live(conn, @page)
+    assert has_element?(view, "#console-host-failed")
+  end
+
   defmodule NoClient do
     @moduledoc false
     def child_spec(_opts), do: %{id: __MODULE__, start: {__MODULE__, :start_link, []}}
