@@ -188,6 +188,7 @@ defmodule PhoenixKit.Settings do
     new_country_login_alert_enabled
     email_welcome_enabled
     login_attempt_logging_enabled
+    login_attempt_prune_enabled
     login_attempt_retention_days
     failed_login_alert_enabled
     failed_login_alert_threshold
@@ -332,6 +333,9 @@ defmodule PhoenixKit.Settings do
       # retroactively — an install that switches it on after an incident has
       # already thrown the evidence away.
       "login_attempt_logging_enabled" => "true",
+      # Deleting old records is opt-in, like every automatic delete in core
+      # (`Settings.prune_enabled?/1`): kept until an admin ticks the box.
+      "login_attempt_prune_enabled" => "false",
       "login_attempt_retention_days" => "90",
       # Warning the account holder that they are being hammered. Defaults OFF
       # because it sends mail, matching new_login_alert_enabled. The threshold
@@ -1465,6 +1469,20 @@ defmodule PhoenixKit.Settings do
   end
 
   @doc """
+  Whether an automatic deletion has been switched on: `key` is its opt-in
+  setting (`activity_prune_enabled`, `trash_auto_empty_enabled`, …).
+
+  **Every automatic delete in core is off until an admin turns it on.** Only
+  the exact value `"true"` counts. A missing row, any other value, or a
+  database that cannot be read all mean "off", so an upgrade never starts
+  deleting data on its own, and a days value saved by an older settings form
+  is not taken as consent. The read is uncached: a switch just turned off
+  holds at once, not five minutes later.
+  """
+  @spec prune_enabled?(String.t()) :: boolean()
+  def prune_enabled?(key) when is_binary(key), do: get_setting(key) == "true"
+
+  @doc """
   Gets a boolean setting value by key with a default fallback.
 
   Converts string values "true"/"false" to actual boolean values.
@@ -1626,6 +1644,7 @@ defmodule PhoenixKit.Settings do
     failed_login_alert_enabled
     failed_login_alert_threshold
     login_attempt_logging_enabled
+    login_attempt_prune_enabled
     login_attempt_retention_days
     email_domain_check_enabled
   )

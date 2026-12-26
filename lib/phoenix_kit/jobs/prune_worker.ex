@@ -1,11 +1,14 @@
 defmodule PhoenixKit.Jobs.PruneWorker do
   @moduledoc """
   Deletes finished job runs older than `job_runs_retention_days` (default 90, the
-  activity log's default). Daily, by cron (`mix phoenix_kit.update` adds the entry
-  to existing hosts). An unfinished run is never pruned, however old.
+  activity log's default), **only once an admin has switched it on**: the daily
+  run (cron; `mix phoenix_kit.update` adds the entry to existing hosts) deletes
+  nothing unless `job_runs_prune_enabled` is `"true"`
+  (`PhoenixKit.Settings.prune_enabled?/1`), which it is on no install until set.
+  An unfinished run is never pruned, however old.
 
-  A run's history in the Activity log is pruned by its own retention
-  (`activity_retention_days`), separately.
+  A run's history in the Activity log has its own switch
+  (`activity_prune_enabled`).
   """
 
   use Oban.Worker, queue: :default, max_attempts: 1, unique: [period: 3600]
@@ -16,10 +19,14 @@ defmodule PhoenixKit.Jobs.PruneWorker do
   alias PhoenixKit.Settings
 
   @default_days 90
+  @enabled_key "job_runs_prune_enabled"
+
+  @doc "The setting that switches the prune on (`\"true\"`); off when missing."
+  def enabled_key, do: @enabled_key
 
   @impl Oban.Worker
   def perform(_job) do
-    prune()
+    if Settings.prune_enabled?(@enabled_key), do: prune()
     :ok
   end
 

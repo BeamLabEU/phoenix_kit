@@ -252,6 +252,22 @@ defmodule PhoenixKit.Jobs.SweepWorkerTest do
       assert Repo.get(Run, active.uuid)
     end
 
+    test "the daily worker deletes nothing until the prune is switched on" do
+      old = start!(%{steps: 1}) |> finish()
+
+      long_ago =
+        DateTime.utc_now() |> DateTime.add(-200 * 86_400, :second) |> DateTime.truncate(:second)
+
+      Repo.update_all(from(r in Run, where: r.uuid == ^old.uuid), set: [finished_at: long_ago])
+
+      assert :ok = PruneWorker.perform(%Oban.Job{})
+      assert Repo.get(Run, old.uuid)
+
+      {:ok, _} = PhoenixKit.Settings.update_setting("job_runs_prune_enabled", "true")
+      assert :ok = PruneWorker.perform(%Oban.Job{})
+      assert Repo.get(Run, old.uuid) == nil
+    end
+
     test "the retention is a setting, 90 days by default" do
       assert PruneWorker.retention_days() == 90
       {:ok, _} = PhoenixKit.Settings.update_setting("job_runs_retention_days", "7")

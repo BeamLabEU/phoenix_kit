@@ -1901,6 +1901,14 @@ if Code.ensure_loaded?(Igniter) do
     # installs. Same reasoning as the digest entries: `ensure_cron_plugin/2`
     # short-circuits once `ProcessScheduledJobsWorker` is present, so without an
     # explicit backfill a host that installed earlier never gains them.
+    #
+    # The prune workers among them delete nothing until an admin switches each one on
+    # (`PhoenixKit.Settings.prune_enabled?/1`: `activity_prune_enabled`,
+    # `notifications_prune_enabled`, `login_attempt_prune_enabled`,
+    # `job_runs_prune_enabled`, `bucket_log_prune_enabled`, `trash_auto_empty_enabled`,
+    # `api_approvals_prune_enabled`; all off by default), so backfilling them into an
+    # existing host never starts deleting its data. Expiring tokens are not behind a
+    # switch (Idempotency, OAuth, Handoff, Referrals, the codes of Confirm).
     @worker_cron_entries [
       # In the generated crontab since April 2026 but never backfilled, so a host
       # that installed earlier never ran them. PruneTrashJob is more than the trash
@@ -1910,22 +1918,19 @@ if Code.ensure_loaded?(Igniter) do
       {"0 3 * * *", "PhoenixKit.Modules.Storage.Workers.PruneTrashJob"},
       {"0 4 * * *", "PhoenixKit.Notifications.PruneWorker"},
       # Documented as running daily since the activity log shipped, yet it was in
-      # no crontab at all — not the generated one, not this list — so no host ever
-      # pruned its activity feed. The first run deletes entries older than
-      # `activity_retention_days` (default 90).
+      # no crontab at all — not the generated one, not this list. It deletes nothing
+      # until `activity_prune_enabled` is "true"; then entries older than
+      # `activity_retention_days` (default 90), permanent ones excepted.
       {"10 4 * * *", "PhoenixKit.Activity.PruneWorker"},
       {"30 4 * * *", "PhoenixKit.Users.Referrals.PruneWorker"},
-      # Shipped in 2.31.0. Without the backfill an existing host never
-      # prunes failed sign-in buckets and the table grows for the life
-      # of the install.
+      # Shipped in 2.31.0. Prunes failed sign-in buckets once
+      # `login_attempt_prune_enabled` is on (off by default).
       {"45 4 * * *", "PhoenixKit.Users.LoginAttemptsPruneWorker"},
       # Job runs (2.48.0). Without the sweeper an existing host never rescues a run
-      # whose batch died, and without the prune the table grows for the life of
-      # the install.
+      # whose batch died. The prune deletes nothing until `job_runs_prune_enabled`.
       {"*/5 * * * *", "PhoenixKit.Jobs.SweepWorker"},
       {"15 4 * * *", "PhoenixKit.Jobs.PruneWorker"},
-      # The bucket log (V208). Without the prune the table grows for the life
-      # of the install.
+      # The bucket log (V208). Pruned only once `bucket_log_prune_enabled` is on.
       {"20 4 * * *", "PhoenixKit.Modules.Storage.Workers.BucketLogPruneWorker"},
       # The dangerous-operation flow of the machine API (V220). Without the prune the idempotency
       # and confirmation tables grow for the life of the install, and without the expiry

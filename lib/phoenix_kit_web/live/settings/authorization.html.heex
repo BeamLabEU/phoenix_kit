@@ -797,7 +797,30 @@
                   )}
                 </:description>
               </.checkbox>
+              <% prune_on? = @settings["login_attempt_prune_enabled"] == "true" %>
+              <div class="mt-3">
+                <.checkbox
+                  id="login-attempt-prune-enabled"
+                  name="settings[login_attempt_prune_enabled]"
+                  checked={prune_on?}
+                  label={gettext("Delete records older than the number of days below")}
+                >
+                  <:description>
+                    {gettext(
+                      "Off by default: records are kept until deleted. Once ticked, a daily run deletes the older ones for good."
+                    )}
+                  </:description>
+                </.checkbox>
+              </div>
               <div class="mt-3 max-w-xs">
+                <%!-- A disabled field submits nothing, so its value rides along
+                     in a hidden field and the saved number is not lost. --%>
+                <input
+                  :if={!prune_on?}
+                  type="hidden"
+                  name="settings[login_attempt_retention_days]"
+                  value={@settings["login_attempt_retention_days"] || "90"}
+                />
                 <.input
                   id="login-attempt-retention-days"
                   type="number"
@@ -806,6 +829,7 @@
                   name="settings[login_attempt_retention_days]"
                   value={@settings["login_attempt_retention_days"] || "90"}
                   label={gettext("Keep records for (days)")}
+                  disabled={!prune_on?}
                 />
               </div>
             </div>
