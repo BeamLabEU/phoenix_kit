@@ -987,7 +987,11 @@ defmodule PhoenixKit.Mailer do
       Content.resolve(
         "magic_link",
         user,
-        %{"user_email" => user.email, "magic_link_url" => magic_link_url},
+        %{
+          "user_email" => user.email,
+          "magic_link_url" => magic_link_url,
+          "expiry_minutes" => to_string(PhoenixKit.Users.MagicLink.expiry_minutes())
+        },
         &CoreTemplates.magic_link_defaults/0,
         Keyword.take(opts, [:locale])
       )

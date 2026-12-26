@@ -237,7 +237,7 @@ defmodule PhoenixKit.Email.CatalogTest do
                  markdown: """
                  Hi {{user_email}},
 
-                 Use the button below to sign in. This link expires in 15 minutes.
+                 Use the button below to sign in. This link expires in {{expiry_minutes}} minutes.
 
                  [Sign in]({{magic_link_url}})
 
@@ -618,7 +618,7 @@ defmodule PhoenixKit.Email.CatalogTest do
         expected(
           "magic_link",
           u,
-          %{"user_email" => u.email, "magic_link_url" => url},
+          %{"user_email" => u.email, "magic_link_url" => url, "expiry_minutes" => "15"},
           &CoreTemplates.magic_link_defaults/0
         )
 

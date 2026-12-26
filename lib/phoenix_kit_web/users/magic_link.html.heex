@@ -71,7 +71,10 @@
     <div>
       <h3 class="font-bold">{gettext("Magic link sent!")}</h3>
       <div class="text-xs">
-        {gettext("Check your email for a secure login link. The link will expire in 15 minutes.")}
+        {gettext(
+          "Check your email for a secure login link. The link will expire in %{minutes} minutes.",
+          minutes: PhoenixKit.Users.MagicLink.expiry_minutes()
+        )}
       </div>
     </div>
   </div>

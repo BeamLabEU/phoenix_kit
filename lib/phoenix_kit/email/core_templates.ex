@@ -80,7 +80,11 @@ defmodule PhoenixKit.Email.CoreTemplates do
           gettext("Sent when a user signs in with a one-time link instead of a password."),
         defaults: &magic_link_defaults/0,
         variables: fn ->
-          %{"user_email" => @sample_email, "magic_link_url" => sample_url("/users/magic-link")}
+          %{
+            "user_email" => @sample_email,
+            "magic_link_url" => sample_url("/users/magic-link"),
+            "expiry_minutes" => "15"
+          }
         end
       },
       %{
@@ -375,7 +379,7 @@ defmodule PhoenixKit.Email.CoreTemplates do
         gettext("""
         Hi {{user_email}},
 
-        Use the button below to sign in. This link expires in 15 minutes.
+        Use the button below to sign in. This link expires in {{expiry_minutes}} minutes.
 
         [Sign in]({{magic_link_url}})
 
