@@ -1,3 +1,11 @@
+defmodule PhoenixKit.Integration.DevMailboxGateTest.Host.Endpoint do
+  @moduledoc false
+  # A host endpoint running a code reloader: a development server.
+  def url, do: "http://localhost:4000"
+  def config(:code_reloader), do: true
+  def config(_), do: nil
+end
+
 defmodule PhoenixKit.Integration.DevMailboxGateTest do
   # Mutates global :phoenix_kit mailer config and the shared Local mailbox
   # storage — must not interleave with other tests.
@@ -50,7 +58,22 @@ defmodule PhoenixKit.Integration.DevMailboxGateTest do
     %{email: email}
   end
 
-  test "gate closed by default: nothing reaches the mailbox, the mail is logged", %{email: email} do
+  test "gate closed on a development server: nothing reaches the mailbox, the mail is logged",
+       %{email: email} do
+    prev_parent = Application.get_env(:phoenix_kit, :parent_module)
+
+    Application.put_env(
+      :phoenix_kit,
+      :parent_module,
+      PhoenixKit.Integration.DevMailboxGateTest.Host
+    )
+
+    on_exit(fn ->
+      if prev_parent,
+        do: Application.put_env(:phoenix_kit, :parent_module, prev_parent),
+        else: Application.delete_env(:phoenix_kit, :parent_module)
+    end)
+
     log =
       capture_log(fn ->
         assert {:ok, %{suppressed: true}} = PhoenixKit.Mailer.deliver_email(email)
@@ -59,6 +82,19 @@ defmodule PhoenixKit.Integration.DevMailboxGateTest do
     assert Memory.all() == []
     assert log =~ "reset-password/TOKEN"
     assert log =~ "/admin/settings/email-sending"
+  end
+
+  test "gate closed anywhere else: the token and the address stay out of the log",
+       %{email: email} do
+    log =
+      capture_log(fn ->
+        assert {:ok, %{suppressed: true}} = PhoenixKit.Mailer.deliver_email(email)
+      end)
+
+    assert Memory.all() == []
+    assert log =~ "NOT delivered"
+    refute log =~ "reset-password/TOKEN"
+    refute log =~ "dev@example.com"
   end
 
   test "gate opened via the setting: the mailbox receives the message", %{email: email} do

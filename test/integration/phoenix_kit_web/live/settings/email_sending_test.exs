@@ -88,6 +88,16 @@ defmodule PhoenixKitWeb.Live.Settings.EmailSendingTest do
       assert html =~ "noreply@localhost"
     end
 
+    test "warns that the built-in placeholder sender is refused by a real relay",
+         %{conn: conn} do
+      {:ok, _view, html} = live(conn, @path)
+      assert html =~ "Set a sender address before sending real mail"
+
+      {:ok, _} = Settings.update_setting("from_email", "support@acme.com")
+      {:ok, _view, html} = live(conn, @path)
+      refute html =~ "Set a sender address before sending real mail"
+    end
+
     test "saving sender identity persists to Settings and updates the effective value",
          %{conn: conn} do
       {:ok, view, _html} = live(conn, @path)
@@ -153,6 +163,52 @@ defmodule PhoenixKitWeb.Live.Settings.EmailSendingTest do
 
       assert Settings.get_setting("default_email_integration_uuid") == ""
     end
+
+    test "a posted uuid the picker does not offer is refused and nothing is saved",
+         %{conn: conn, user: user} do
+      # Someone's personal connection: never listed, never the site's route.
+      {:ok, %{uuid: personal}} =
+        Integrations.add_connection("smtp", "my relay", nil, owner: {:user, user.uuid})
+
+      {:ok, view, _html} = live(conn, @path)
+
+      html = render_change(view, "select_default_integration", %{"integration_uuid" => personal})
+
+      assert html =~ "Could not update default send integration"
+      assert Settings.get_setting("default_email_integration_uuid") in [nil, ""]
+
+      render_change(view, "select_default_integration", %{
+        "integration_uuid" => Ecto.UUID.generate()
+      })
+
+      assert Settings.get_setting("default_email_integration_uuid") in [nil, ""]
+    end
+
+    test "a connection added after the page opened can be chosen", %{conn: conn} do
+      {:ok, view, _html} = live(conn, @path)
+      uuid = seed_smtp("added in another tab")
+
+      render_change(view, "select_default_integration", %{"integration_uuid" => uuid})
+
+      assert Settings.get_setting("default_email_integration_uuid") == uuid
+    end
+
+    test "a stored default that no longer exists is pointed out", %{conn: conn} do
+      {:ok, _} =
+        Settings.update_setting("default_email_integration_uuid", Ecto.UUID.generate())
+
+      {:ok, _view, html} = live(conn, @path)
+      assert html =~ "The saved default integration no longer exists."
+    end
+
+    test "decrypted connection secrets are not kept in the page's assigns", %{conn: conn} do
+      seed_smtp("primary relay")
+      {:ok, view, _html} = live(conn, @path)
+
+      [connection] = :sys.get_state(view.pid).socket.assigns.email_connections
+      refute Map.has_key?(connection.data, "password")
+      assert Map.keys(connection.data) -- ["status", "validation_status"] == []
+    end
   end
 
   describe "test send" do
@@ -167,6 +223,18 @@ defmodule PhoenixKitWeb.Live.Settings.EmailSendingTest do
         |> render_submit(%{"recipient" => "ops@example.com"})
 
       assert html =~ "Test email sent to ops@example.com"
+    end
+
+    test "a message nobody can receive is not reported as sent", %{conn: conn} do
+      {:ok, view, _html} = live(conn, @path)
+
+      html =
+        view
+        |> element("form[phx-submit=\"send_test_email\"]")
+        |> render_submit(%{"recipient" => "ops@placeholder.invalid"})
+
+      assert html =~ "Not sent:"
+      refute html =~ "Test email sent to"
     end
 
     test "a blank recipient surfaces a validation error instead of attempting to send",
