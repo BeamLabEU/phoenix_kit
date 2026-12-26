@@ -31963,3 +31963,8 @@ msgstr "el ajuste no es un módulo"
 #, elixir-autogen, elixir-format
 msgid "its console_items/0 raised an error"
 msgstr "su console_items/0 lanzó un error"
+
+#: lib/phoenix_kit_web/live/settings/console.ex:350
+#, elixir-autogen, elixir-format
+msgid "its console_items/0 didn't return a list"
+msgstr "su console_items/0 no devolvió una lista"

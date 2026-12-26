@@ -183,8 +183,9 @@ defmodule PhoenixKit.ConsoleAgent.Items do
 
   # The host application's items: `config :phoenix_kit, console_items: MyApp.ConsoleItems`,
   # a module with `console_items/0` returning item maps whose keys start with `"app."`.
-  # Isolated: a callback that raises, or a module that can't be loaded, is `:failed` (and
-  # noted for the settings page), never an empty list.
+  # Isolated: a callback that raises or answers anything but a list (`nil`, `{:error, _}`),
+  # or a module that can't be loaded, is `:failed` (and noted for the settings page), never
+  # an empty list: an empty list would withdraw every item it declared before.
   defp host_items do
     case Application.get_env(:phoenix_kit, :console_items) do
       nil ->
@@ -192,13 +193,9 @@ defmodule PhoenixKit.ConsoleAgent.Items do
         {[], :ok}
 
       mod when is_atom(mod) ->
-        if Code.ensure_loaded?(mod) and function_exported?(mod, :console_items, 0) do
-          items = mod.console_items() |> List.wrap() |> Enum.flat_map(&host_item/1)
-          note_host(:ok)
-          {drop_duplicates(items), :ok}
-        else
-          host_failed(:not_loaded)
-        end
+        if Code.ensure_loaded?(mod) and function_exported?(mod, :console_items, 0),
+          do: host_list(mod.console_items()),
+          else: host_failed(:not_loaded)
 
       _other ->
         host_failed(:invalid_config)
@@ -208,6 +205,13 @@ defmodule PhoenixKit.ConsoleAgent.Items do
   catch
     kind, _ -> host_failed({:raised, kind})
   end
+
+  defp host_list(items) when is_list(items) do
+    note_host(:ok)
+    {items |> Enum.flat_map(&host_item/1) |> drop_duplicates(), :ok}
+  end
+
+  defp host_list(_other), do: host_failed(:not_a_list)
 
   defp host_failed(reason) do
     Logger.warning(
@@ -220,6 +224,7 @@ defmodule PhoenixKit.ConsoleAgent.Items do
 
   defp describe_failure(:not_loaded), do: "the module can't be loaded or has no console_items/0"
   defp describe_failure(:invalid_config), do: "config :phoenix_kit, console_items is not a module"
+  defp describe_failure(:not_a_list), do: "console_items/0 didn't return a list"
   defp describe_failure({:raised, what}), do: "it raised #{inspect(what)}"
 
   defp host_item(%{kind: :report} = item) do

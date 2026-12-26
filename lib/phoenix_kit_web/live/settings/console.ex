@@ -345,6 +345,10 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
     do: gettext("the module can't be loaded, or has no console_items/0")
 
   defp host_failure_text({:error, :invalid_config}), do: gettext("the setting isn't a module")
+
+  defp host_failure_text({:error, :not_a_list}),
+    do: gettext("its console_items/0 didn't return a list")
+
   defp host_failure_text(_), do: gettext("its console_items/0 raised an error")
 
   defp humanize(key), do: key |> String.replace("_", " ") |> String.capitalize()

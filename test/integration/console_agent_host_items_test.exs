@@ -64,6 +64,16 @@ defmodule PhoenixKit.Integration.ConsoleAgentHostItemsTest do
     def one, do: 1
   end
 
+  defmodule ErrorReturn do
+    @moduledoc false
+    def console_items, do: {:error, :timeout}
+  end
+
+  defmodule NilReturn do
+    @moduledoc false
+    def console_items, do: nil
+  end
+
   defmodule Raising do
     @moduledoc false
     def console_items, do: raise("boom")
@@ -227,6 +237,24 @@ defmodule PhoenixKit.Integration.ConsoleAgentHostItemsTest do
     [body] = sent(sent)
     refute Map.has_key?(body, "items")
     assert Items.host_status() == {:error, :not_loaded}
+  end
+
+  test "a callback that answers anything but a list fails too: nothing is withdrawn", %{
+    link: link,
+    sent: sent
+  } do
+    {:ok, link} = Items.set_enabled(link, "app.plain", true)
+    {:ok, _} = CheckIn.run(link)
+
+    for mod <- [ErrorReturn, NilReturn] do
+      Application.put_env(:phoenix_kit, :console_items, mod)
+      capture_log(fn -> {:ok, _} = CheckIn.run(reload(link)) end)
+      body = List.last(sent(sent))
+      refute Map.has_key?(body, "items")
+      refute Map.has_key?(body, "manifest")
+      assert Items.host_status() == {:error, :not_a_list}
+      assert Map.has_key?(reload(link).settings["sent"], "app.plain")
+    end
   end
 
   test "a module with the key app declares nothing" do

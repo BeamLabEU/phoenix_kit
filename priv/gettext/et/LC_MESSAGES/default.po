@@ -31964,3 +31964,8 @@ msgstr "seade pole moodul"
 #, elixir-autogen, elixir-format
 msgid "its console_items/0 raised an error"
 msgstr "selle console_items/0 andis vea"
+
+#: lib/phoenix_kit_web/live/settings/console.ex:350
+#, elixir-autogen, elixir-format
+msgid "its console_items/0 didn't return a list"
+msgstr "selle console_items/0 ei tagastanud loendit"

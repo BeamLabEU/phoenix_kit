@@ -32048,3 +32048,8 @@ msgstr "ustawienie nie jest modułem"
 #, elixir-autogen, elixir-format
 msgid "its console_items/0 raised an error"
 msgstr "jego console_items/0 zgłosiło błąd"
+
+#: lib/phoenix_kit_web/live/settings/console.ex:350
+#, elixir-autogen, elixir-format
+msgid "its console_items/0 didn't return a list"
+msgstr "jej console_items/0 nie zwróciła listy"

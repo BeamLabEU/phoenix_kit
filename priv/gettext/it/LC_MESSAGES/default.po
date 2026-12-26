@@ -31954,3 +31954,8 @@ msgstr "l'impostazione non è un modulo"
 #, elixir-autogen, elixir-format
 msgid "its console_items/0 raised an error"
 msgstr "il suo console_items/0 ha sollevato un errore"
+
+#: lib/phoenix_kit_web/live/settings/console.ex:350
+#, elixir-autogen, elixir-format
+msgid "its console_items/0 didn't return a list"
+msgstr "la sua console_items/0 non ha restituito una lista"

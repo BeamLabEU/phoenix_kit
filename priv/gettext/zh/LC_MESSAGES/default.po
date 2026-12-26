@@ -31955,3 +31955,8 @@ msgstr "该设置不是模块"
 #, elixir-autogen, elixir-format
 msgid "its console_items/0 raised an error"
 msgstr "其 console_items/0 引发了错误"
+
+#: lib/phoenix_kit_web/live/settings/console.ex:350
+#, elixir-autogen, elixir-format
+msgid "its console_items/0 didn't return a list"
+msgstr "它的 console_items/0 没有返回列表"
