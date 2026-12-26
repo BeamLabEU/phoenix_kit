@@ -12,7 +12,12 @@ defmodule PhoenixKit.Modules.Sitemap.IndexNowWorker do
   minutes apart (`backoff/1`).
   Any other 4xx (400 bad request, 422 URLs not of the host) is recorded and the job
   cancelled: sending it again cannot change the answer. Each
-  result is recorded for the admin page. Nothing is sent while the site is noindex.
+  result is recorded for the admin page. Nothing is sent while the site is noindex
+  or the website password gate is on.
+
+  A retry recomputes and sends every chunk again, the ones already accepted
+  included: nothing records which chunks succeeded. IndexNow takes duplicates, so
+  the cost is a few repeated requests, and `url_count` is the last attempt's.
   """
 
   use Oban.Worker,

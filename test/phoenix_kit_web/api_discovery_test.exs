@@ -784,6 +784,15 @@ defmodule PhoenixKitWeb.APIDiscoveryTest do
   end
 
   describe "/llms.txt" do
+    test "is not found for a client the website gate stops, served to an allowed address",
+         %{conn: conn} do
+      allowed = unique_ip()
+      turn_gate_on(allowed)
+
+      assert fetch(conn, "/llms.txt").status == 404
+      assert fetch(conn, "/llms.txt", ip: allowed).status == 200
+    end
+
     test "ends with the API section, URLs at the origin root where the files are", %{conn: conn} do
       conn = fetch(conn, "/llms.txt")
       assert conn.status == 200
@@ -817,7 +826,7 @@ defmodule PhoenixKitWeb.APIDiscoveryTest do
       assert header(conn, "cache-control") == "public, max-age=3600"
     end
 
-    test "website gate on: the file with the section is private, no-store; without it, unchanged",
+    test "website gate on: the file with the section is private, no-store; without it, not found",
          %{conn: conn} do
       allowed = unique_ip()
       turn_gate_on(allowed)
@@ -826,9 +835,8 @@ defmodule PhoenixKitWeb.APIDiscoveryTest do
       assert with_section.resp_body =~ "## Public API and MCP"
       assert header(with_section, "cache-control") == "private, no-store"
 
-      without = fetch(conn, "/llms.txt")
-      refute without.resp_body =~ "## Public API and MCP"
-      assert header(without, "cache-control") == "public, max-age=3600"
+      # A client the gate stops gets no file at all.
+      assert fetch(conn, "/llms.txt").status == 404
     end
 
     test "the Crawlers settings preview shows the section the site serves for the canonical host",

@@ -141,11 +141,18 @@ never waits for it and never fails because of it.
   homepage, which carries its newest post's date) and router-discovered pages have no
   content date, so they carry no `lastmod`: they are sent when they appear or
   disappear, not again on every day or deploy.
-- **Not sent** while the site is noindex (Crawlers), even when its sitemap is exempt.
+- **Not sent** while the site is noindex (Crawlers), even when its sitemap is exempt,
+  or while the website password gate is on (which also makes the sitemap files and
+  llms.txt answer 404 to a client the gate stops).
 - **Answers.** 200/202 succeed; 403 (key not valid: on a cluster another server may
   still hold "off" in its settings cache for up to five minutes), 429, 5xx and network
   errors are retried with Oban's backoff; any other 4xx (422: URL not of the host) is
-  recorded and not retried. The last result is on the admin card.
+  recorded and not retried. The last result is on the admin card. A retry sends the
+  whole generation's submission again, chunks the engine already accepted included
+  (IndexNow takes duplicates; the recorded count is the last attempt's).
+- **Memory.** The comparison reads every URL of every changed file of both generations
+  before the 100,000-per-host cut, so a site with millions of URLs in changed files
+  holds them all at once in the job.
 - **Another engine** or a test stub: `config :phoenix_kit, sitemap: [indexnow_endpoint:
   "https://www.bing.com/indexnow"]` (default `https://api.indexnow.org/indexnow`, shared
   with every engine).

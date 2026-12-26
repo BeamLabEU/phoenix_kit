@@ -63,12 +63,15 @@ defmodule PhoenixKit.Modules.Sitemap.IndexNow do
   def enabled?, do: Sitemap.enabled?() and switched_on?() and key() != nil
 
   @doc """
-  True when submissions are sent: `enabled?/0`, and the site is not set to noindex
-  (Crawlers). A noindex site asks engines to stay away, so nothing is pushed to them,
-  even when its sitemap is exempt from noindex.
+  True when submissions are sent: `enabled?/0`, the site is not set to noindex
+  (Crawlers), and the website password gate is off. A noindex site asks engines to
+  stay away, so nothing is pushed to them, even when its sitemap is exempt from
+  noindex; a gated site serves its pages to nobody an engine would send.
   """
   @spec submitting?() :: boolean()
-  def submitting?, do: enabled?() and not no_index?()
+  def submitting?, do: enabled?() and not no_index?() and not gated?()
+
+  defp gated?, do: PhoenixKit.WebsiteAccess.Gate.enabled?()
 
   @doc """
   The key, read from the database rather than this server's settings cache, when
@@ -84,7 +87,8 @@ defmodule PhoenixKit.Modules.Sitemap.IndexNow do
     with "true" <- read_setting!("sitemap_enabled"),
          "true" <- read_setting!(@enabled_key),
          key when is_binary(key) and key != "" <- read_setting!(@key_key),
-         false <- no_index?() do
+         false <- no_index?(),
+         false <- gated?() do
       key
     else
       _ -> nil

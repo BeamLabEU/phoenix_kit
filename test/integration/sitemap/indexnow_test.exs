@@ -322,6 +322,34 @@ defmodule PhoenixKit.Integration.Sitemap.IndexNowTest do
     end
   end
 
+  describe "the website password gate" do
+    setup do
+      {:ok, _} = PhoenixKit.WebsiteAccess.Gate.set_password("Secret42")
+      {:ok, _} = PhoenixKit.WebsiteAccess.Gate.set_enabled(true)
+      {:ok, _} = Settings.update_setting(PhoenixKit.WebsiteAccess.AllowedAddresses.key(), "")
+      :ok
+    end
+
+    test "nothing is sent to IndexNow while the gate is on" do
+      enable!()
+      generation = build!()
+
+      refute IndexNow.submitting?()
+      assert IndexNow.current_key() == nil
+      assert {:cancel, :disabled} = run_job(generation)
+      refute_received {:indexnow_request, _, _}
+    end
+
+    test "the sitemap is not found for a client the gate stops", %{conn: conn} do
+      build!()
+
+      assert get(conn, Routes.path("/sitemap.xml")).status == 404
+
+      {:ok, _} = PhoenixKit.WebsiteAccess.Gate.set_enabled(false)
+      refute get(build_conn(), Routes.path("/sitemap.xml")).status == 404
+    end
+  end
+
   describe "the admin card" do
     test "switches IndexNow on, shows the key file and the last submission", %{conn: conn} do
       {user, _token} = create_admin_user()

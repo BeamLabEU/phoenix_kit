@@ -32,6 +32,12 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Controller do
 
   A request on a domain-mode host (one with a set of its own) is served from
   that host's set; every other host gets the default set.
+
+  While the website password gate is on (`PhoenixKit.WebsiteAccess.Gate`), the
+  sitemap files and the HTML sitemap answer `404` to an address the gate does
+  not let through (`PhoenixKit.API.Auth.gated?/2`, as the public API): a
+  closed pre-production site does not publish its URL list. The stylesheets
+  and the IndexNow key file are not gated.
   """
 
   use PhoenixKitWeb, :controller
@@ -51,6 +57,16 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Controller do
   # Only allow safe characters in filenames. `_` too: a source's default
   # file name is `sitemap-<source_name>`, and `:blog_posts` is a fine name.
   @filename_pattern ~r/\A[a-z0-9_-]+\z/
+
+  plug :refuse_while_gated when action in [:xml, :module_sitemap, :html, :index_part]
+
+  defp refuse_while_gated(conn, _opts) do
+    if PhoenixKit.API.Auth.gated?(conn, :public) do
+      conn |> send_plain_error(404, "Not found") |> halt()
+    else
+      conn
+    end
+  end
 
   @doc """
   Serves the sitemapindex XML (or, in flat mode, the one `<urlset>`).
