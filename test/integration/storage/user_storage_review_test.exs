@@ -627,6 +627,44 @@ defmodule PhoenixKit.Modules.Storage.UserStorageReviewTest do
       assert Storage.get_bucket(bucket.uuid) == nil
     end
 
+    test "a site bucket that does not answer does not hold back a purge on the user's own bucket",
+         %{root: root, store: store} do
+      start_supervised!(
+        {Oban, name: Oban, repo: PhoenixKit.Test.Repo, testing: :manual, queues: [], plugins: []}
+      )
+
+      user = user!()
+      {library, profile} = own_library!(user, :only)
+      assert {:ok, file} = upload!(user, library, root, "private bytes")
+      [{key, _}] = Agent.get(store, &Enum.to_list/1)
+
+      # An enabled site bucket the delete cannot finish on: a non-empty
+      # directory where the object would be, as a bucket that does not answer.
+      site_root = root <> "-site"
+      site = site_bucket!(site_root, %{enabled: true})
+      File.mkdir_p!(Path.join([site_root, key, "blocker"]))
+      Manager.invalidate_bucket_cache()
+
+      library = trash!(library)
+      assert :ok = Libraries.purge_library(library)
+
+      assert Agent.get(store, & &1) == %{}
+      assert Repo.get(Storage.File, file.uuid) == nil
+      assert Libraries.get_library(library.uuid) == nil
+      assert Profiles.get_profile(profile.uuid) == nil
+
+      # The site bucket's copy gets its retry.
+      assert [%Oban.Job{args: %{"key" => ^key, "bucket_uuids" => [site_uuid]}}] =
+               Repo.all(
+                 from(j in Oban.Job,
+                   where: j.worker == "PhoenixKit.Modules.Storage.Workers.RetryObjectDeleteJob"
+                 )
+               )
+
+      assert site_uuid == to_string(site.uuid)
+      File.rm_rf!(site_root)
+    end
+
     test "the purge run is retried, not dropped, while objects remain", %{
       root: root,
       store: store

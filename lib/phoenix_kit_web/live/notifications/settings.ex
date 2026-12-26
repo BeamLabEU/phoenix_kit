@@ -191,16 +191,21 @@ defmodule PhoenixKitWeb.Live.Notifications.Settings do
         end
 
       # Ticking a type on a channel that a permanent failure switched off is
-      # asking for it again: the switch-off goes with the save.
-      case ChannelConfig.update(acc_user, channel_key, fn config ->
-             config
-             |> Map.put("types", Map.merge(config["types"] || %{}, new_types))
-             |> clear_soft_disable()
-           end) do
+      # asking for it again: the switch-off goes with the save. Unticking one,
+      # or a whole-form save that leaves the ticked ones as they were, is not,
+      # so the pause stays.
+      case ChannelConfig.update(acc_user, channel_key, &merge_channel_types(&1, new_types)) do
         {:ok, updated} -> {:cont, {:ok, updated}}
         error -> {:halt, error}
       end
     end)
+  end
+
+  defp merge_channel_types(config, new_types) do
+    stored = config["types"] || %{}
+    newly_ticked? = Enum.any?(new_types, fn {type, on?} -> on? and stored[type] != true end)
+    config = Map.put(config, "types", Map.merge(stored, new_types))
+    if newly_ticked?, do: clear_soft_disable(config), else: config
   end
 
   defp channel_paused?(configs, key),

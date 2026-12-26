@@ -125,6 +125,23 @@ defmodule PhoenixKit.Integration.Notifications.FanOutDigestTest do
     refute is_nil(activity_uuid)
   end
 
+  test "a recipient fanned out after its entry's window was read is counted in the next digest" do
+    user =
+      configured!(%{"notification_channel:inapp" => %{"cadences" => %{@type_key => "daily"}}})
+
+    actor = register!("fan-actor")
+    old = entry!(actor)
+    old = %{old | inserted_at: DateTime.add(old.inserted_at, -2, :day)}
+
+    assert [{:ok, :skipped}] = Notifications.fan_out_from_activity(old, [user.uuid])
+    assert [recipient] = recipients(user)
+    assert DateTime.diff(DateTime.utc_now(), recipient.inserted_at, :second) < 60
+
+    assert :ok = DigestWorker.perform(daily_job())
+    assert [%Notification{activity_uuid: nil} = summary] = inbox(user)
+    assert summary.metadata["notification_text"] =~ "You have 1 new"
+  end
+
   test "no row for the entry's own stored target, who is counted by target_uuid" do
     user =
       configured!(%{"notification_channel:inapp" => %{"cadences" => %{@type_key => "daily"}}})

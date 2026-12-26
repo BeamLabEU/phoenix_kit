@@ -8,8 +8,19 @@ defmodule PhoenixKit.Test.EncryptedColumnsModule do
   def encrypted_columns,
     do: [
       {"pk_test_module_secrets", "uuid", "secret"},
-      {"pk_test_not_migrated_yet", "uuid", "secret"}
+      {"pk_test_not_migrated_yet", "uuid", "secret"},
+      # The table exists, this column is not migrated yet.
+      {"pk_test_module_secrets", "uuid", "secret_v2"}
     ]
+end
+
+defmodule PhoenixKit.Test.ReservedWordColumnsModule do
+  @moduledoc false
+  # A column named after a reserved word: unquoted, `user` reads as CURRENT_USER.
+  def module_key, do: "encrypted_columns_reserved"
+  def module_name, do: "Reserved word columns"
+  def enabled?, do: false
+  def encrypted_columns, do: [{"pk_test_module_reserved", "uuid", "user"}]
 end
 
 defmodule PhoenixKit.Test.MalformedEncryptedColumnsModule do
@@ -18,6 +29,15 @@ defmodule PhoenixKit.Test.MalformedEncryptedColumnsModule do
   def module_name, do: "Malformed encrypted columns"
   def enabled?, do: false
   def encrypted_columns, do: [{"pk_test_module_secrets; DROP TABLE x", "uuid", "secret"}]
+end
+
+defmodule PhoenixKit.Test.JsonbColumnsModule do
+  @moduledoc false
+  # Declares a jsonb column, which cannot hold an `enc:v1:` string.
+  def module_key, do: "encrypted_columns_jsonb"
+  def module_name, do: "Jsonb columns"
+  def enabled?, do: false
+  def encrypted_columns, do: [{"pk_test_module_json", "uuid", "payload"}]
 end
 
 defmodule PhoenixKit.Integration.KeyRotationModulesTest do
@@ -34,8 +54,10 @@ defmodule PhoenixKit.Integration.KeyRotationModulesTest do
   alias PhoenixKit.ModuleRegistry
   alias PhoenixKit.Modules.Storage
   alias PhoenixKit.Test.EncryptedColumnsModule
+  alias PhoenixKit.Test.JsonbColumnsModule
   alias PhoenixKit.Test.MalformedEncryptedColumnsModule
   alias PhoenixKit.Test.Repo
+  alias PhoenixKit.Test.ReservedWordColumnsModule
 
   @new_secret "brand-new-secret-well-over-min-length"
 
@@ -48,6 +70,8 @@ defmodule PhoenixKit.Integration.KeyRotationModulesTest do
       restore_env(:secret_key_base, original_flat)
       ModuleRegistry.unregister(EncryptedColumnsModule)
       ModuleRegistry.unregister(MalformedEncryptedColumnsModule)
+      ModuleRegistry.unregister(ReservedWordColumnsModule)
+      ModuleRegistry.unregister(JsonbColumnsModule)
     end)
 
     Application.delete_env(:phoenix_kit, :integrations_encryption_key)
@@ -121,6 +145,47 @@ defmodule PhoenixKit.Integration.KeyRotationModulesTest do
 
     assert raw(good) == before_good
     assert Storage.get_bucket(bucket.uuid).secret_access_key == before_bucket
+  end
+
+  test "a declared column not migrated yet on an existing table is skipped, not a crash" do
+    encrypted = insert!(Encryption.encrypt_value("module-secret"))
+
+    assert {:ok, %{dry_run: true}} = KeyRotation.rotate(@new_secret, dry_run: true)
+    assert {:ok, %{dry_run: false}} = KeyRotation.rotate(@new_secret)
+
+    Application.put_env(:phoenix_kit, :integrations_encryption_key, @new_secret)
+    assert Encryption.decrypt_value(raw(encrypted)) == {:ok, "module-secret"}
+  end
+
+  test "a column named after a reserved word is rotated" do
+    Repo.query!(~s|CREATE TABLE pk_test_module_reserved (uuid uuid PRIMARY KEY, "user" text)|)
+    ModuleRegistry.register(ReservedWordColumnsModule)
+    uuid = Ecto.UUID.generate()
+
+    Repo.query!(
+      ~s|INSERT INTO pk_test_module_reserved (uuid, "user") VALUES ($1::text::uuid, $2)|,
+      [uuid, Encryption.encrypt_value("reserved-secret")]
+    )
+
+    assert {:ok, %{dry_run: false}} = KeyRotation.rotate(@new_secret)
+
+    %{rows: [[value]]} =
+      Repo.query!(~s|SELECT "user" FROM pk_test_module_reserved WHERE uuid = $1::text::uuid|, [
+        uuid
+      ])
+
+    Application.put_env(:phoenix_kit, :integrations_encryption_key, @new_secret)
+    assert Encryption.decrypt_value(value) == {:ok, "reserved-secret"}
+  end
+
+  test "a declared column that is not text refuses the rotation instead of crashing it" do
+    Repo.query!("CREATE TABLE pk_test_module_json (uuid uuid PRIMARY KEY, payload jsonb)")
+    ModuleRegistry.register(JsonbColumnsModule)
+
+    assert {:error, {:module_columns, message}} = KeyRotation.rotate(@new_secret)
+    assert message =~ "pk_test_module_json.payload"
+    assert message =~ "not a text column"
+    assert {:error, {:module_columns, _}} = KeyRotation.rotate(@new_secret, dry_run: true)
   end
 
   test "a malformed declaration refuses the rotation" do

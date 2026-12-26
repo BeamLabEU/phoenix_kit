@@ -19,7 +19,8 @@ defmodule PhoenixKit.Notifications.RenderTest do
     @account_actions ~w(
       user.roles_updated user.status_changed user.password_changed user.password_reset
       user.email_changed user.email_confirmed user.email_unconfirmed user.avatar_changed
-      user.avatar_crop_changed user.profile_updated user.note_created user.note_deleted
+      user.avatar_crop_changed user.profile_updated user.note_created user.note_updated
+      user.note_deleted
     )
 
     test "each account action links to the prefix/locale-correct settings path" do
@@ -50,6 +51,14 @@ defmodule PhoenixKit.Notifications.RenderTest do
       assert view.icon == "hero-user-circle"
       assert view.text == "Your avatar was updated."
       assert Types.key_for_action("user.avatar_crop_changed") == "account"
+    end
+
+    test "an edited admin note has its own text and is an account notice" do
+      view = Render.render(notif("user.note_updated"), "en")
+
+      assert view.icon == "hero-clipboard-document"
+      assert view.text == "An admin edited a note on your account."
+      assert Types.key_for_action("user.note_updated") == "account"
     end
 
     test "user.email_unconfirmed renders a dedicated icon/text, not the generic fallback" do

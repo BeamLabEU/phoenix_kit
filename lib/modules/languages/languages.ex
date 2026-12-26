@@ -343,36 +343,61 @@ defmodule PhoenixKit.Modules.Languages do
            history_opts(opts)
          ) do
       {:ok, _setting} ->
-        # Check if a previous configuration exists to preserve languages
-        existing_config = Settings.get_json_setting(@config_key, nil)
+        # A previous configuration is kept; with none, the first one is
+        # written. Read under the setting's row lock, as every other language
+        # change is, so a change committed meanwhile is not written over.
+        # The function runs in this process, once per attempt; the attempt
+        # that committed is the last one, and says whether it wrote the first
+        # configuration.
+        first_key = {__MODULE__, :first_config, make_ref()}
 
-        config_to_save =
-          if is_nil(existing_config) do
-            first_enable_defaults()
-          else
-            existing_config
-          end
+        result =
+          first_config_write(opts, fn
+            nil ->
+              Process.put(first_key, true)
+              first_enable_config()
 
-        # Save the configuration (either existing or new default)
-        case Settings.update_json_setting_with_module(
-               @config_key,
-               config_to_save,
-               @module_name,
-               history_opts(opts)
-             ) do
-          {:ok, _setting} -> {:ok, config_to_save}
-          {:error, changeset} -> {:error, changeset}
-        end
+            stored ->
+              Process.put(first_key, false)
+              stored
+          end)
+
+        if Process.delete(first_key) == true and match?({:ok, _}, result),
+          do: seed_prefixless_primary()
+
+        result
 
       {:error, changeset} ->
         {:error, changeset}
     end
   end
 
-  # A first switch-on starts from the language the site already runs in.
-  defp first_enable_defaults do
-    seed_prefixless_primary()
+  # Writes the configuration `fun` returns from the stored one, under the row
+  # lock. Two first writes racing on a missing row: the second one's insert
+  # hits the unique key, and is tried once more against the row the first one
+  # wrote.
+  defp first_config_write(opts, fun, retried? \\ false) do
+    case Settings.modify_json_setting_with_module(
+           @config_key,
+           @module_name,
+           fun,
+           history_opts(opts)
+         ) do
+      {:ok, %Setting{value_json: config}} ->
+        {:ok, config}
 
+      {:error, %Ecto.Changeset{errors: errors}} = error ->
+        if Keyword.has_key?(errors, :key) and not retried?,
+          do: first_config_write(opts, fun, true),
+          else: error
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  # A first switch-on starts from the language the site already runs in.
+  defp first_enable_config do
     case get_predefined_language(Config.default_locale()) do
       %Language{} = language -> single_language_config(language)
       nil -> @default_config
@@ -638,22 +663,29 @@ defmodule PhoenixKit.Modules.Languages do
             {:error, "Language not found in available languages"}
 
           %Language{} = language ->
-            config = single_language_config(language)
-
-            case Settings.update_json_setting_with_module(
-                   @config_key,
-                   config,
-                   @module_name,
-                   history_opts(opts)
-                 ) do
-              {:ok, _setting} ->
-                seed_prefixless_primary()
-                {:ok, config}
-
-              {:error, changeset} ->
-                {:error, changeset}
-            end
+            first_primary_language(language, code, opts)
         end
+    end
+  end
+
+  # Under the row lock: a configuration written meanwhile takes the
+  # configured path of `set_primary_language/2` instead.
+  defp first_primary_language(language, code, opts) do
+    config = single_language_config(language)
+
+    case first_config_write(opts, fn
+           %{"languages" => languages} when is_list(languages) -> {:error, :configured}
+           _ -> config
+         end) do
+      {:ok, config} ->
+        seed_prefixless_primary()
+        {:ok, config}
+
+      {:error, :configured} ->
+        set_primary_language(code, opts)
+
+      {:error, reason} ->
+        {:error, reason}
     end
   end
 

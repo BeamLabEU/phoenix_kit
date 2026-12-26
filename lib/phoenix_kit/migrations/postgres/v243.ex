@@ -6,8 +6,9 @@ defmodule PhoenixKit.Migrations.Postgres.V243 do
     * **`phoenix_kit_activity_recipients`** (new): one row per entry, user and
       channel (`"inapp"` or a channel key) for a fanned-out recipient whose cadence
       for that channel is a digest. `DigestWorker` counts these rows beside the
-      entries whose `target_uuid` is the user. `inserted_at` is the entry's own, so
-      the row falls in the same digest window as the entry.
+      entries whose `target_uuid` is the user. `inserted_at` is the time the row
+      is written, so a recipient fanned out after a digest has already read the
+      entry's window is counted in the next one.
       `ON DELETE CASCADE` from the activity entry and from the user: a row lives
       and goes with its entry. Nothing else deletes it.
 

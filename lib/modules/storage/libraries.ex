@@ -3167,7 +3167,9 @@ defmodule PhoenixKit.Modules.Storage.Libraries do
   defp purge_file(file, false), do: purge_row(file)
 
   defp purge_file(file, true) do
-    case Storage.delete_file_data(file) do
+    # Only the user's own buckets decide: a site bucket that did not answer
+    # gets its retry and needs none of the rows removed here.
+    case Storage.delete_file_data(file, owned_only: true) do
       result when result == :ok or result == {:error, "No file instances found"} ->
         purge_row(file)
 

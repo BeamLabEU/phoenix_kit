@@ -157,7 +157,9 @@ defmodule PhoenixKit.Notifications do
   defp record_digest_recipient(_entry, []), do: :ok
 
   defp record_digest_recipient(%Entry{} = entry, channels) do
-    at = DateTime.truncate(entry.inserted_at || DateTime.utc_now(), :second)
+    # The write time, not the entry's: a recipient fanned out after a digest has
+    # read the entry's window would otherwise never be counted.
+    at = DateTime.truncate(DateTime.utc_now(), :second)
 
     rows =
       Enum.map(channels, fn channel ->
