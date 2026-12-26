@@ -130,6 +130,16 @@ defmodule Mix.Tasks.PhoenixKit.Integrations.RotateKey do
   There is no dual-key fallback to paper over any of this (it would
   silently mask exactly the failure class this task exists to prevent).
   Restart promptly, and keep writers paused until you do.
+
+  ## Values a module encrypted in its own tables are not rotated
+
+  Rotation rewrites core's rows only. A feature module that stores
+  `PhoenixKit.Integrations.Encryption.encrypt_value/1` ciphertext in a table
+  of its own (a console identity's private key, a photos site login) keeps
+  ciphertext under the old key, which no key opens after the restart. Before
+  a real rotation the task lists the installed modules that are not part of
+  core and asks to go on; `--yes` answers for a script that has checked them.
+  Re-enter or re-create such values after the restart.
   """
 
   use Mix.Task
@@ -141,7 +151,7 @@ defmodule Mix.Tasks.PhoenixKit.Integrations.RotateKey do
 
   @shortdoc "Rotates the encryption key protecting stored integration credentials"
 
-  @switches [dry_run: :boolean, new_key: :string]
+  @switches [dry_run: :boolean, new_key: :string, yes: :boolean]
 
   @impl Mix.Task
   def run(argv) do
@@ -212,6 +222,47 @@ defmodule Mix.Tasks.PhoenixKit.Integrations.RotateKey do
     end
   end
 
+  # The feature modules installed beside core, by OTP application.
+  defp installed_modules_outside_core do
+    PhoenixKit.ModuleRegistry.all_modules()
+    |> Enum.map(&Application.get_application/1)
+    |> Enum.reject(&(&1 in [nil, :phoenix_kit]))
+    |> Enum.uniq()
+    |> Enum.sort()
+  end
+
+  @doc false
+  # Asks before a rotation that may leave module ciphertext under the old key.
+  # Public for its tests; `apps` is the installed non-core applications.
+  @spec confirm_module_ciphertext!([atom()], keyword()) :: :ok
+  def confirm_module_ciphertext!([], _opts), do: :ok
+
+  def confirm_module_ciphertext!(apps, opts) do
+    Mix.shell().info(module_ciphertext_warning(apps))
+
+    cond do
+      Keyword.get(opts, :yes, false) ->
+        :ok
+
+      Mix.shell().yes?("Rotate anyway?") ->
+        :ok
+
+      true ->
+        Mix.raise("Rotation cancelled. Nothing was changed.")
+    end
+  end
+
+  @doc false
+  def module_ciphertext_warning(apps) do
+    """
+    ⚠️  Installed modules outside core: #{Enum.map_join(apps, ", ", &to_string/1)}.
+    Rotation rewrites core's encrypted rows only. Anything one of these modules
+    encrypted into a table of its own stays under the old key and cannot be read
+    after the restart (for example a console identity's private key). Re-enter
+    or re-create such values afterwards. Pass --yes to skip this question.
+    """
+  end
+
   defp format_option_errors(errors) do
     Enum.map_join(errors, ", ", fn
       {flag, nil} -> flag
@@ -235,6 +286,7 @@ defmodule Mix.Tasks.PhoenixKit.Integrations.RotateKey do
   end
 
   defp run_real(opts) do
+    confirm_module_ciphertext!(installed_modules_outside_core(), opts)
     {new_secret, supplied?} = resolve_new_secret(opts)
 
     # Pre-flight BEFORE anything is re-encrypted. Rotation is the dangerous
