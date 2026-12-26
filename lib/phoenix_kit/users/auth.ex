@@ -4112,14 +4112,18 @@ defmodule PhoenixKit.Users.Auth do
     end
 
     with :ok <- authorize_status_actor(user, opts) do
-      OrganizationManagers.with_user_lock(
-        user,
-        Keyword.put(opts, :removes_access, removes_access),
-        fn current ->
-          with :ok <- authorize_status_actor(current, opts),
-               do: do_update_user_status_with_owner_guard(current, attrs)
-        end
-      )
+      # The last-Owner count must run under the lock every Owner-removing
+      # decision shares, or two Owners deactivating each other both pass.
+      Roles.with_last_owner_guard(user, fn ->
+        OrganizationManagers.with_user_lock(
+          user,
+          Keyword.put(opts, :removes_access, removes_access),
+          fn current ->
+            with :ok <- authorize_status_actor(current, opts),
+                 do: do_update_user_status_with_owner_guard(current, attrs)
+          end
+        )
+      end)
     end
   end
 
@@ -5078,7 +5082,19 @@ defmodule PhoenixKit.Users.Auth do
 
   # Execute the deletion within a transaction
   defp execute_user_deletion(%User{} = user, opts) do
+    # The last-Owner check of `validate_can_delete_user/2` ran without a lock;
+    # it is repeated here under the lock every Owner-removing decision shares,
+    # so two Owners deleting each other at the same moment cannot both pass.
+    Roles.with_last_owner_guard(user, fn -> do_execute_user_deletion(user, opts) end)
+  end
+
+  defp do_execute_user_deletion(%User{} = user, opts) do
     OrganizationManagers.with_user_lock(user, deletion_manager_opts(opts), fn user ->
+      if has_system_role?(user, Role.system_roles().owner) and
+           Roles.count_remaining_owners_locked(user.uuid) < 1 do
+        Repo.rollback(:cannot_delete_last_owner)
+      end
+
       Revocation.delete_all(UserToken.by_user_and_contexts_query(user, :all))
       OrganizationManagers.clear_person_locked(user, Map.fetch!(opts, :current_user))
 

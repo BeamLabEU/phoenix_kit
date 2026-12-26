@@ -1227,7 +1227,44 @@ defmodule PhoenixKit.Users.Roles do
     end
   end
 
+  @doc false
+  # Runs `fun` — a function returning `{:ok, value}` or `{:error, reason}`, such
+  # as a deactivation or a deletion under `OrganizationManagers.with_user_lock/3`
+  # — inside a transaction that first takes the shared last-Owner advisory lock,
+  # when `user` holds Owner. Every decision that can leave fewer active Owners
+  # (role removal, deactivation, deletion) then counts under one lock, so two
+  # Owners deactivating or deleting each other at the same moment cannot both
+  # pass. The lock is taken BEFORE the per-user locks the callers take, the same
+  # order role removal uses (guard, then the assignment row), so no cycle forms.
+  def with_last_owner_guard(%User{} = user, fun) when is_function(fun, 0) do
+    if user_has_role?(user, Role.system_roles().owner) do
+      repo = RepoHelper.repo()
+
+      Revocation.transaction(fn ->
+        lock_last_owner_guard(repo)
+
+        case fun.() do
+          {:ok, value} -> value
+          {:error, reason} -> repo.rollback(reason)
+        end
+      end)
+    else
+      fun.()
+    end
+  end
+
+  @doc false
+  # Active Owners other than `excluding_user_uuid`, counted under the shared
+  # last-Owner lock. Call inside a transaction.
+  def count_remaining_owners_locked(excluding_user_uuid) do
+    count_remaining_owners(RepoHelper.repo(), excluding_user_uuid)
+  end
+
   # Private helper functions
+
+  defp lock_last_owner_guard(repo) do
+    repo.query!("SELECT pg_advisory_xact_lock(hashtext('phoenix_kit_last_owner_guard'))")
+  end
 
   defp execute_role_removal(user, role_name, repo) do
     case remove_role(user, role_name) do
@@ -1241,7 +1278,7 @@ defmodule PhoenixKit.Users.Roles do
     # safely_remove_role/demote all count here before removing an Owner), so two
     # concurrent removals can't both observe one remaining Owner and leave zero.
     # Transaction-scoped advisory lock, released on the outer commit/rollback.
-    repo.query!("SELECT pg_advisory_xact_lock(hashtext('phoenix_kit_last_owner_guard'))")
+    lock_last_owner_guard(repo)
 
     roles = Role.system_roles()
 
