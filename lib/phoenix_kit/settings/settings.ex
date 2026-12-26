@@ -2322,6 +2322,73 @@ defmodule PhoenixKit.Settings do
     end
   end
 
+  @doc """
+  Changes a JSON setting from the document it holds now — the JSON counterpart of
+  `modify_setting_with_module/4`, for a document whose new value depends on the old one
+  (a list kept in one row, such as the languages configuration).
+
+  `fun` gets the stored document (`nil` when the key does not exist), read from the
+  database under a row lock held until the write is committed, never from the cache. It
+  returns the new document (a map or a list), `:unchanged` to write nothing, or
+  `{:error, reason}` to write nothing and hand `{:error, reason}` back. Two writers are
+  taken in turn, so neither one's change is lost.
+
+  Returns `{:ok, setting}`, `{:ok, :unchanged}`, `{:error, reason}` from `fun`, or
+  `{:error, changeset}`. History, cache and broadcast as for `modify_setting_with_module/4`.
+  """
+  def modify_json_setting_with_module(key, module, fun, opts \\ [])
+      when is_binary(key) and is_binary(module) and is_function(fun, 1) and is_list(opts) do
+    :ok = History.check_options!(opts)
+
+    multi =
+      Ecto.Multi.new()
+      |> Ecto.Multi.run(:modify, fn repo, _changes ->
+        before = History.lock_current(key)
+
+        case fun.(before && before.value_json) do
+          :unchanged ->
+            {:ok, {:unchanged, :unchanged}}
+
+          {:error, reason} ->
+            {:error, {:refused, reason}}
+
+          json when is_map(json) or is_list(json) ->
+            changeset = json_changeset(before, key, module, json)
+
+            with {:ok, setting} <- write_modified(repo, before, changeset),
+                 {:ok, recorded} <- Queries.record_or_error(before, setting, changeset, opts) do
+              {:ok, {setting, recorded}}
+            end
+
+          other ->
+            raise ArgumentError,
+                  "the function given to modify_json_setting_with_module/4 must return a " <>
+                    "map, a list, :unchanged or {:error, reason}, got: #{inspect(other)}"
+        end
+      end)
+
+    case Queries.transaction(multi) do
+      {:ok, %{modify: {:unchanged, _recorded}}} ->
+        {:ok, :unchanged}
+
+      {:ok, %{modify: {setting, recorded}}} ->
+        Queries.announce_committed([{setting, recorded}])
+        {:ok, setting}
+
+      {:error, :modify, {:refused, reason}, _changes} ->
+        {:error, reason}
+
+      {:error, :modify, changeset, _changes} ->
+        {:error, changeset}
+    end
+  end
+
+  defp json_changeset(%Setting{} = before, _key, module, json),
+    do: Setting.update_changeset(before, %{value_json: json, value: nil, module: module})
+
+  defp json_changeset(nil, key, module, json),
+    do: Setting.changeset(%Setting{}, %{key: key, value_json: json, value: nil, module: module})
+
   defp modified_changeset(%Setting{} = before, _key, module, value),
     do: Setting.update_changeset(before, %{value: value, module: module})
 
