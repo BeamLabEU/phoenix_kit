@@ -209,9 +209,10 @@ defmodule PhoenixKit.Install.DaisyUI do
 
   Below `gutter_fix_version/0` (`:broken`) it is returned on every run. In the
   `:behind` band — a fresh `mix phx.new` app lands there — it is returned
-  once per `{kit version, detected daisyUI version}` pair: `remembered` is the
-  pair already shown (from the patch ledger, `.phoenix_kit.exs`), and a new
-  kit release or a different daisyUI shows it again.
+  once per detected daisyUI version and minimum: `remembered` is what was
+  already shown (from the patch ledger, `.phoenix_kit.exs`). A different
+  daisyUI, or a kit release that raises `minimum_version/0`, shows it again;
+  a kit release alone does not (it says nothing new about the same daisyUI).
 
   Returns `{warning | nil, pair_to_remember | nil}`.
   """
@@ -224,16 +225,22 @@ defmodule PhoenixKit.Install.DaisyUI do
   def outdated_notice(check, kit_version, remembered, path \\ host_path())
 
   def outdated_notice({:outdated, version}, kit_version, remembered, path) do
-    pair = %{kit: kit_version, daisyui: version}
+    pair = %{kit: kit_version, daisyui: version, minimum: minimum_version()}
 
     cond do
       severity(version) == :broken -> {outdated_warning(version, path), nil}
-      remembered == pair -> {nil, nil}
+      shown?(remembered, pair) -> {nil, nil}
       true -> {outdated_warning(version, path), pair}
     end
   end
 
   def outdated_notice(_check, _kit_version, _remembered, _path), do: {nil, nil}
+
+  # An entry from before `:minimum` was recorded was written under the same minimum.
+  defp shown?(%{daisyui: version} = remembered, %{daisyui: version, minimum: minimum}),
+    do: Map.get(remembered, :minimum, minimum) == minimum
+
+  defp shown?(_remembered, _pair), do: false
 
   @doc """
   `outdated_notice/4` for the project in the current directory, remembering

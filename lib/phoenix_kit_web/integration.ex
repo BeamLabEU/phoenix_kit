@@ -1273,6 +1273,7 @@ defmodule PhoenixKitWeb.Integration do
   # Generates user dashboard routes (conditional on config).
   # @deprecated Use phoenix_kit_authenticated_routes/1 instead.
   defmacro phoenix_kit_dashboard_routes(suffix) do
+    note_router(__CALLER__.module)
     session_name = :"phoenix_kit_user_dashboard#{suffix}"
 
     quote do
@@ -2029,9 +2030,31 @@ defmodule PhoenixKitWeb.Integration do
   #
   # Read at router compile time; __mix_recompile__? below invalidates the
   # host router when this config changes.
+  #
+  # Not for core's own dev/test router: the host's hooks may live in modules
+  # that compile after core (a feature module's hook), and core's router has no
+  # use for them, so expanding them there only warned "module not available".
+  # `phoenix_kit_routes/1` and `phoenix_kit_dashboard_routes/1` note the router
+  # they expand into; every helper below runs inside that expansion.
+  @own_router_key :phoenix_kit_routes_own_router?
   defp extra_on_mount do
-    Application.get_env(:phoenix_kit, :extra_live_session_on_mount, [])
+    if Process.get(@own_router_key),
+      do: [],
+      else: Application.get_env(:phoenix_kit, :extra_live_session_on_mount, [])
   end
+
+  # What `__mix_recompile__?/0` compares the compiled-in list with: the same
+  # rule as `extra_on_mount/0`. Core's own router compiles in `[]` whatever the
+  # config says, so comparing that with the configured hooks called it stale on
+  # every check, for good, on any host that sets the option.
+  defp live_extra_on_mount do
+    if Process.get(@own_router_key),
+      do: [],
+      else: quote(do: Application.get_env(:phoenix_kit, :extra_live_session_on_mount, []))
+  end
+
+  defp note_router(caller_module),
+    do: Process.put(@own_router_key, caller_module == PhoenixKitWeb.Router)
 
   # Root-level sitemap endpoints, for installs mounted under a prefix. See the
   # call site for why this is safe and why it is conditional.
@@ -2247,6 +2270,7 @@ defmodule PhoenixKitWeb.Integration do
       `:sitemap_assets`. See "Files at the site root" in the moduledoc.
   """
   defmacro phoenix_kit_routes(opts \\ []) do
+    note_router(__CALLER__.module)
     root_groups = root_groups!(opts)
 
     # OAuth configuration is handled by PhoenixKit.Workers.OAuthConfigLoader
@@ -2382,8 +2406,7 @@ defmodule PhoenixKitWeb.Integration do
       @doc false
       def __mix_recompile__? do
         unquote(current_hash) != PhoenixKit.ModuleDiscovery.module_hash_fast() or
-          unquote(Macro.escape(extra_on_mount())) !=
-            Application.get_env(:phoenix_kit, :extra_live_session_on_mount, []) or
+          unquote(Macro.escape(extra_on_mount())) != unquote(live_extra_on_mount()) or
           unquote(PhoenixKit.Config.get_admin_path()) != PhoenixKit.Config.get_admin_path() or
           unquote(PhoenixKit.Config.user_dashboard_enabled?()) !=
             PhoenixKit.Config.user_dashboard_enabled?() or

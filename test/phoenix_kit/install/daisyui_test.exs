@@ -152,25 +152,46 @@ defmodule PhoenixKit.Install.DaisyUITest do
     end
   end
 
-  describe "outdated_notice/4 (once per kit/daisyUI pair)" do
+  describe "outdated_notice/4 (once per daisyUI version and minimum)" do
     test "the heads-up band is shown once, then remembered" do
       {warning, pair} = DaisyUI.outdated_notice({:outdated, "5.5.20"}, "3.1.0", nil, "x")
       assert warning =~ "heads-up"
-      assert pair == %{kit: "3.1.0", daisyui: "5.5.20"}
+
+      assert pair == %{
+               kit: "3.1.0",
+               daisyui: "5.5.20",
+               minimum: DaisyUI.minimum_version()
+             }
 
       assert DaisyUI.outdated_notice({:outdated, "5.5.20"}, "3.1.0", pair, "x") == {nil, nil}
     end
 
-    test "a new kit release or a different daisyUI shows it again" do
-      seen = %{kit: "3.1.0", daisyui: "5.5.20"}
+    test "a new kit release alone stays quiet; a different daisyUI or minimum shows it again" do
+      seen = %{kit: "3.1.0", daisyui: "5.5.20", minimum: DaisyUI.minimum_version()}
 
-      assert {w1, %{kit: "3.2.0"}} =
-               DaisyUI.outdated_notice({:outdated, "5.5.20"}, "3.2.0", seen, "x")
+      assert DaisyUI.outdated_notice({:outdated, "5.5.20"}, "3.2.0", seen, "x") == {nil, nil}
 
-      assert {w2, %{daisyui: "5.5.21"}} =
+      assert {w1, %{daisyui: "5.5.21"}} =
                DaisyUI.outdated_notice({:outdated, "5.5.21"}, "3.1.0", seen, "x")
 
+      assert {w2, _} =
+               DaisyUI.outdated_notice(
+                 {:outdated, "5.5.20"},
+                 "3.2.0",
+                 %{seen | minimum: "5.5.0"},
+                 "x"
+               )
+
       assert w1 && w2
+    end
+
+    test "an entry from before the minimum was recorded counts as shown" do
+      assert DaisyUI.outdated_notice(
+               {:outdated, "5.5.20"},
+               "3.2.0",
+               %{kit: "3.1.0", daisyui: "5.5.20"},
+               "x"
+             ) == {nil, nil}
     end
 
     test "below the gutter fix it warns every time and remembers nothing" do

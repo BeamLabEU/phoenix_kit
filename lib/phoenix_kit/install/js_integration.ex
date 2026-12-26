@@ -256,7 +256,9 @@ defmodule PhoenixKit.Install.JsIntegration do
 
     case theme_bootstrap_plan(content) do
       :before_head_close ->
-        String.replace(content, "</head>", "    #{block}\n  </head>", global: false)
+        # The line `</head>` sits on is replaced whole, so both lines of the block
+        # start at the same indentation whatever `</head>` was indented by.
+        String.replace(content, ~r{\n?[ \t]*</head>}, "\n#{block}\n  </head>", global: false)
 
       :top_of_head ->
         String.replace(content, ~r{(<head(?:\s[^>]*)?>)}, "\\1\n#{block}", global: false)

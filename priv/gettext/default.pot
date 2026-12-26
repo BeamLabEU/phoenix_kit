@@ -3521,7 +3521,7 @@ msgstr ""
 msgid "Type an option and press Enter or click Add"
 msgstr ""
 
-#: lib/phoenix_kit/users/roles.ex:510
+#: lib/phoenix_kit/users/roles.ex:512
 #: lib/phoenix_kit_web/components/core/activity_list.ex:62
 #: lib/phoenix_kit_web/live/users/sessions.html.heex:356
 #: lib/phoenix_kit_web/users/user_form.html.heex:785
@@ -15892,7 +15892,7 @@ msgid "Opening a user's library is recorded in the audit log."
 msgstr ""
 
 #: lib/modules/storage/web/libraries_component.ex:545
-#: lib/phoenix_kit/users/roles.ex:508
+#: lib/phoenix_kit/users/roles.ex:510
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1157
 #: lib/phoenix_kit_web/live/settings/api.html.heex:410
 #: lib/phoenix_kit_web/live/settings/api.html.heex:977
@@ -24556,7 +24556,7 @@ msgstr ""
 msgid "Added on %{date}"
 msgstr ""
 
-#: lib/phoenix_kit/users/roles.ex:509
+#: lib/phoenix_kit/users/roles.ex:511
 #, elixir-autogen, elixir-format
 msgid "Admin"
 msgstr ""
@@ -26749,7 +26749,7 @@ msgstr ""
 msgid "This session has ended. Sign in again to act for an organization."
 msgstr ""
 
-#: lib/phoenix_kit/users/roles.ex:491
+#: lib/phoenix_kit/users/roles.ex:493
 #, elixir-autogen, elixir-format
 msgid "Administrator with elevated privileges"
 msgstr ""
@@ -26794,7 +26794,7 @@ msgstr ""
 msgid "See everyone's files"
 msgstr ""
 
-#: lib/phoenix_kit/users/roles.ex:494
+#: lib/phoenix_kit/users/roles.ex:496
 #, elixir-autogen, elixir-format
 msgid "Standard user with basic access"
 msgstr ""
@@ -26804,7 +26804,7 @@ msgstr ""
 msgid "System Integrations"
 msgstr ""
 
-#: lib/phoenix_kit/users/roles.ex:488
+#: lib/phoenix_kit/users/roles.ex:490
 #, elixir-autogen, elixir-format
 msgid "System owner with full access"
 msgstr ""

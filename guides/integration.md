@@ -272,6 +272,30 @@ config :phoenix_kit, css_hover_variant: false
 A `hover` variant of your own goes after the `@import` of that file in
 `app.css` (the later definition wins), or turn this one off.
 
+### One theme choice for the admin and the site
+
+The kit saves the visitor's theme in `localStorage` under the key `phx:theme`, the key
+`mix phx.new`'s own theme toggle uses. The admin area, the user dashboard and a host
+page that renders `PhoenixKitWeb.Components.ThemeBootstrap` all read and write that one
+value (`"system"` or a theme's name), and a change follows into the other open tabs.
+
+So a theme picked in the admin is the public site's theme in that browser, and the
+other way round: one person's preference. A host whose public site keeps its own look
+sets `data-theme` on its own `<html>` and renders neither the bootstrap nor a toggle
+there. A host with its own toggle writes `phx:theme` with `"system"` or the name of a
+theme both sides define; the kit stamps whatever name it finds as `data-theme`, so a
+name only the host's CSS knows leaves the admin unstyled.
+
+### Overriding a daisyUI component's spacing or colour
+
+With the daisyUI plugin set up the way the installer leaves it, daisyUI's
+component classes (`.hero-content`, `.card-body`, `.btn` …) and Tailwind's
+utilities land in the same cascade layer, so whether `pt-40` beats
+`.hero-content`'s own padding depends on the order the two rules come out in,
+which can change from one build to the next. To override a component reliably,
+use the important modifier (`pt-40!`), or put the rule in your own CSS outside
+any `@layer`: unlayered CSS always wins over layered CSS.
+
 ### Authentication Settings
 
 ```elixir

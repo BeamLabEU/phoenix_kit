@@ -3515,7 +3515,7 @@ msgstr "跟踪用户注册地点"
 msgid "Type an option and press Enter or click Add"
 msgstr "输入选项后按 Enter 或点击添加"
 
-#: lib/phoenix_kit/users/roles.ex:510
+#: lib/phoenix_kit/users/roles.ex:512
 #: lib/phoenix_kit_web/components/core/activity_list.ex:62
 #: lib/phoenix_kit_web/live/users/sessions.html.heex:356
 #: lib/phoenix_kit_web/users/user_form.html.heex:785
@@ -15854,7 +15854,7 @@ msgid "Opening a user's library is recorded in the audit log."
 msgstr "打开用户的库会被记录在审计日志中。"
 
 #: lib/modules/storage/web/libraries_component.ex:545
-#: lib/phoenix_kit/users/roles.ex:508
+#: lib/phoenix_kit/users/roles.ex:510
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1157
 #: lib/phoenix_kit_web/live/settings/api.html.heex:410
 #: lib/phoenix_kit_web/live/settings/api.html.heex:977
@@ -24561,7 +24561,7 @@ msgstr "由 %{person} 于 %{date} 添加"
 msgid "Added on %{date}"
 msgstr "添加于 %{date}"
 
-#: lib/phoenix_kit/users/roles.ex:509
+#: lib/phoenix_kit/users/roles.ex:511
 #, elixir-autogen, elixir-format
 msgid "Admin"
 msgstr "管理员"
@@ -26761,7 +26761,7 @@ msgstr "此账户未与该组织关联，因此无法代表它操作。"
 msgid "This session has ended. Sign in again to act for an organization."
 msgstr "此会话已结束。请重新登录以代表组织操作。"
 
-#: lib/phoenix_kit/users/roles.ex:491
+#: lib/phoenix_kit/users/roles.ex:493
 #, elixir-autogen, elixir-format
 msgid "Administrator with elevated privileges"
 msgstr "具有更高权限的管理员"
@@ -26806,7 +26806,7 @@ msgstr "安全设置"
 msgid "See everyone's files"
 msgstr "查看所有人的文件"
 
-#: lib/phoenix_kit/users/roles.ex:494
+#: lib/phoenix_kit/users/roles.ex:496
 #, elixir-autogen, elixir-format
 msgid "Standard user with basic access"
 msgstr "具有基本访问权限的普通用户"
@@ -26816,7 +26816,7 @@ msgstr "具有基本访问权限的普通用户"
 msgid "System Integrations"
 msgstr "系统集成"
 
-#: lib/phoenix_kit/users/roles.ex:488
+#: lib/phoenix_kit/users/roles.ex:490
 #, elixir-autogen, elixir-format
 msgid "System owner with full access"
 msgstr "拥有完全访问权限的系统所有者"
