@@ -98,7 +98,7 @@ defmodule PhoenixKit.Users.WelcomeEmailWorker do
   end
 
   defp send_built(user, email, retry?) do
-    case UserNotifier.deliver_built(email) do
+    case UserNotifier.deliver_built(email, template_name: "welcome", user_uuid: user.uuid) do
       {:ok, _email} ->
         :ok
 

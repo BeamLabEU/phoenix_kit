@@ -64,7 +64,7 @@ defmodule PhoenixKit.Users.Auth.UserNotifier do
   defp deliver_templated(recipient, address, name, variables, defaults, opts) do
     recipient
     |> build_templated(address, name, variables, defaults, opts)
-    |> deliver_built()
+    |> deliver_built(template_name: name, user_uuid: recipient_uuid(recipient))
   rescue
     # A template that cannot be rendered (a broken stored template, a Markdown
     # library without its parser) or an adapter that raises must come back as
@@ -104,19 +104,28 @@ defmodule PhoenixKit.Users.Auth.UserNotifier do
   configured parent application mailer if there is one, otherwise
   PhoenixKit's built-in one.
 
+  `opts` names the message for email tracking: `:template_name` (the
+  template it was built from; default `"user_notification"`) and `:user_uuid`
+  (the account it is for; default none).
+
   `{:error, reason}` means the mailer refused it: it was not sent.
   """
-  @spec deliver_built(Swoosh.Email.t()) :: {:ok, Swoosh.Email.t()} | {:error, term()}
-  def deliver_built(%Swoosh.Email{} = email) do
+  @spec deliver_built(Swoosh.Email.t(), keyword()) :: {:ok, Swoosh.Email.t()} | {:error, term()}
+  def deliver_built(%Swoosh.Email{} = email, opts \\ []) do
     result =
       Mailer.deliver_email(email,
-        user_uuid: nil,
-        template_name: "user_notification",
+        user_uuid: Keyword.get(opts, :user_uuid),
+        template_name: Keyword.get(opts, :template_name, "user_notification"),
         campaign_id: "authentication"
       )
 
     with {:ok, _metadata} <- result, do: {:ok, email}
   end
+
+  # The account a templated mail is for, when there is one (a magic-link
+  # registration goes to a bare address).
+  defp recipient_uuid(%User{uuid: uuid}), do: uuid
+  defp recipient_uuid(_recipient), do: nil
 
   # One sender resolution for every kit email: `PhoenixKit.Mailer`'s (it treats
   # a blank Sender Identity field as unset, as the settings page promises).
