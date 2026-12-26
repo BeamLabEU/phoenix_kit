@@ -5,6 +5,23 @@ defmodule PhoenixKit.Email.Provider do
   Covers interception (pre/post send hooks), AWS config,
   and provider detection. The emails package implements this fully.
   The DefaultProvider is a no-op that passes emails through unchanged.
+
+  ## `queues_integration_sends?/0` (optional, not a callback)
+
+  Whether this provider's queue keeps the connection a caller chose.
+  `PhoenixKit.Mailer.deliver_via_integration/3` passes the chosen connection as
+  `integration_uuid:` in the opts it hands to `maybe_enqueue/2`. A provider whose
+  queue re-sends a queued message through that same connection (and fails rather
+  than falls back to the site's default one when it is gone) defines a plain
+  `queues_integration_sends?/0` returning `true`, and such sends are then offered
+  to its queue like any other. Without the function, or with `false`, an
+  explicit-connection send is never queued: it goes out inline, on the caller's
+  process, the only way core can be sure the chosen connection is used. A
+  caller's own `skip_queue: true` (or `queue: false`) always sends inline.
+  `deliver_email/2` drops a caller-supplied `:integration_uuid`.
+
+  It is deliberately not a `@callback`: a provider that marks its other
+  callbacks with `@impl` would otherwise be warned about this one.
   """
 
   # Interception

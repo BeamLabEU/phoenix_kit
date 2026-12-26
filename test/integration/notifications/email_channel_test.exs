@@ -100,4 +100,12 @@ defmodule PhoenixKit.Integration.Notifications.EmailChannelTest do
       assert email.text_body =~ "Open: https://shop.example.test/orders/1"
     end)
   end
+
+  test "a recipient with no address drops that one delivery instead of switching email off" do
+    # `{:dropped, _}` gives up on the delivery and leaves the channel on: a
+    # permanent error would soft-disable email for good, and nothing turned it
+    # back on once an address was added.
+    assert {:error, {:dropped, :no_recipient_email}} =
+             Email.deliver(envelope(%{uuid: Ecto.UUID.generate()}, %{}), %{})
+  end
 end

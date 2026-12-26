@@ -28,7 +28,7 @@ defmodule PhoenixKit.Users.ManagedOrganizationPolicyTest do
 
     org = org |> Ecto.Changeset.change(contact_email: nil) |> Repo.update!()
     assert {:ok, _} = UserNotifier.deliver_welcome(org)
-    assert {:error, {:permanent, :no_recipient_email}} = Email.deliver(envelope, %{})
+    assert {:error, {:dropped, :no_recipient_email}} = Email.deliver(envelope, %{})
     refute_received {:email, _}
   end
 
