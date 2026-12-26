@@ -72,6 +72,8 @@ defmodule PhoenixKit.Dashboard.Registry do
 
   require Logger
 
+  @hidden_seen_key {__MODULE__, :hidden_seen}
+
   alias PhoenixKit.Dashboard.{AdminTabs, Badge, Group, Tab}
   alias PhoenixKit.ModuleRegistry
   alias PhoenixKit.PubSubHelper
@@ -600,9 +602,46 @@ defmodule PhoenixKit.Dashboard.Registry do
   """
   @spec hidden_admin_tabs() :: [atom()]
   def hidden_admin_tabs do
-    :phoenix_kit
-    |> Application.get_env(:hidden_admin_tabs, [])
-    |> Enum.filter(&is_atom/1)
+    case Application.get_env(:phoenix_kit, :hidden_admin_tabs, []) do
+      list when is_list(list) -> Enum.filter(list, &is_atom/1)
+      _other -> []
+    end
+  end
+
+  @doc """
+  What is wrong with the `:hidden_admin_tabs` setting, as log lines.
+
+  `seen` is the ids the tab loaders actually hid. A string entry (`"admin_jobs"`),
+  a value that is not a list, and an atom no loaded tab carries (a typo, or a
+  module that is not installed) are all ignored; each is reported here rather
+  than failing the boot, because hiding is cosmetic.
+  """
+  @spec hidden_admin_tabs_problems(MapSet.t(atom())) :: [String.t()]
+  def hidden_admin_tabs_problems(seen) do
+    case Application.get_env(:phoenix_kit, :hidden_admin_tabs, []) do
+      list when is_list(list) ->
+        Enum.flat_map(list, fn
+          id when is_atom(id) ->
+            if MapSet.member?(seen, id),
+              do: [],
+              else: [
+                "config :phoenix_kit, :hidden_admin_tabs names #{inspect(id)}, which no " <>
+                  "loaded admin tab carries (a typo, or a module that is not installed)"
+              ]
+
+          other ->
+            [
+              "config :phoenix_kit, :hidden_admin_tabs entry #{inspect(other)} is ignored: " <>
+                "tab ids are atoms (#{inspect(other)} as an atom: #{atom_hint(other)})"
+            ]
+        end)
+
+      other ->
+        [
+          "config :phoenix_kit, :hidden_admin_tabs must be a list of tab ids; " <>
+            "#{inspect(other)} is ignored"
+        ]
+    end
   end
 
   @doc """
@@ -743,8 +782,12 @@ defmodule PhoenixKit.Dashboard.Registry do
     load_from_config_internal()
 
     # Load admin dashboard defaults (includes auto_register_custom_permission → DB)
+    Process.put(@hidden_seen_key, MapSet.new())
     load_admin_defaults_internal()
     load_admin_from_config_internal()
+    seen = Process.delete(@hidden_seen_key)
+
+    Enum.each(hidden_admin_tabs_problems(seen), &Logger.warning("[Registry] " <> &1))
 
     {:noreply, state}
   end
@@ -772,8 +815,25 @@ defmodule PhoenixKit.Dashboard.Registry do
   mapping is still registered, so the route stays guarded exactly as before.
   """
   @spec hidden_admin_tab?(Tab.t()) :: boolean()
-  def hidden_admin_tab?(%Tab{level: :admin, id: id}), do: id in hidden_admin_tabs()
+  def hidden_admin_tab?(%Tab{level: :admin, id: id}) do
+    hidden? = id in hidden_admin_tabs()
+    if hidden?, do: note_hidden(id)
+    hidden?
+  end
+
   def hidden_admin_tab?(_tab), do: false
+
+  # Only while `handle_continue(:initialize_tabs, _)` collects them, so the
+  # entries that hid nothing can be reported once the load is done.
+  defp note_hidden(id) do
+    case Process.get(@hidden_seen_key) do
+      nil -> :ok
+      seen -> Process.put(@hidden_seen_key, MapSet.put(seen, id))
+    end
+  end
+
+  defp atom_hint(value) when is_binary(value), do: ":" <> value
+  defp atom_hint(_value), do: "an atom"
 
   @impl true
   # Answered once `handle_continue(:initialize_tabs, _)` is done, because a
