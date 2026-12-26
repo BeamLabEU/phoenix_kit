@@ -391,6 +391,40 @@ defmodule PhoenixKit.Mailer do
   end
 
   defp log_suppressed_local_delivery(email) do
+    if dev_server?(),
+      do: log_suppressed_with_body(email),
+      else: log_suppressed_without_body()
+  end
+
+  # Not on a development server (a production host left on the phx.new Local
+  # adapter): the body carries single-use tokens (password reset, sign-in
+  # links) and must not land in a production log, nor the address.
+  defp log_suppressed_without_body do
+    Logger.warning("""
+    PhoenixKit: outgoing email was NOT delivered — the mailer is the local dev mailbox \
+    (Swoosh.Adapters.Local), which is off. The message is printed only on a development \
+    server. Configure a send integration at /admin/settings/email-sending.
+    """)
+  end
+
+  # A development server runs its endpoint with a code reloader; the same
+  # check `PhoenixKitWeb.Components.Core.DevNotice` makes. Anything it cannot
+  # answer counts as "not a development server".
+  defp dev_server? do
+    case PhoenixKit.Config.get_parent_endpoint() do
+      {:ok, endpoint} ->
+        function_exported?(endpoint, :config, 1) and endpoint.config(:code_reloader) == true
+
+      _ ->
+        false
+    end
+  rescue
+    _ -> false
+  catch
+    :exit, _ -> false
+  end
+
+  defp log_suppressed_with_body(email) do
     # This log line is the developer's ONLY way to recover the single-use
     # token while the mailbox is off — fall back to the HTML body for hosts
     # whose overridden UserNotifier sends HTML-only mail.
