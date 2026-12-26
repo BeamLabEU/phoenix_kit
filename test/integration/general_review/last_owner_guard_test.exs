@@ -24,8 +24,6 @@ defmodule PhoenixKit.Integration.GeneralReview.LastOwnerGuardTest do
     Sandbox.mode(Repo, :auto)
     first = KeyTestSupport.register_user!()
     second = KeyTestSupport.register_user!()
-    make_owner(first)
-    make_owner(second)
 
     on_exit(fn ->
       Sandbox.mode(Repo, :auto)
@@ -40,6 +38,9 @@ defmodule PhoenixKit.Integration.GeneralReview.LastOwnerGuardTest do
       Repo.delete_all(from(u in User, where: u.uuid in ^uuids))
       Sandbox.mode(Repo, :manual)
     end)
+
+    make_owner(first)
+    make_owner(second)
 
     %{first: Auth.get_user(first.uuid), second: Auth.get_user(second.uuid)}
   end
