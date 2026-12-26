@@ -3,6 +3,8 @@ defmodule PhoenixKit.Notifications.FanOutTest do
 
   alias PhoenixKit.Activity.Entry
   alias PhoenixKit.Notifications
+  alias PhoenixKit.Notifications.ChannelConfig
+  alias PhoenixKit.Notifications.Types
   alias PhoenixKit.Settings
   alias PhoenixKit.Users.Auth
 
@@ -77,11 +79,11 @@ defmodule PhoenixKit.Notifications.FanOutTest do
   test "a fanned-out recipient on a digest cadence gets the inbox row now" do
     Settings.update_boolean_setting("notifications_enabled", true)
 
-    type_key = PhoenixKit.Notifications.Types.key_for_action("comment.replied")
+    type_key = Types.key_for_action("comment.replied")
     assert is_binary(type_key)
 
     {:ok, digest_user} =
-      PhoenixKit.Notifications.ChannelConfig.put(user(), "inapp", %{
+      ChannelConfig.put(user(), "inapp", %{
         "cadences" => %{type_key => "daily"}
       })
 
@@ -94,10 +96,10 @@ defmodule PhoenixKit.Notifications.FanOutTest do
   test "the entry's own stored target keeps its digest" do
     Settings.update_boolean_setting("notifications_enabled", true)
 
-    type_key = PhoenixKit.Notifications.Types.key_for_action("comment.replied")
+    type_key = Types.key_for_action("comment.replied")
 
     {:ok, digest_user} =
-      PhoenixKit.Notifications.ChannelConfig.put(user(), "inapp", %{
+      ChannelConfig.put(user(), "inapp", %{
         "cadences" => %{type_key => "daily"}
       })
 

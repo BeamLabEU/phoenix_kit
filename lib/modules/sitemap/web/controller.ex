@@ -44,6 +44,7 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Controller do
 
   require Logger
 
+  alias PhoenixKit.API.Auth, as: APIAuth
   alias PhoenixKit.Modules.Sitemap
   alias PhoenixKit.Modules.Sitemap.Generator
   alias PhoenixKit.Modules.Sitemap.IndexNow
@@ -61,7 +62,7 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Controller do
   plug :refuse_while_gated when action in [:xml, :module_sitemap, :html, :index_part]
 
   defp refuse_while_gated(conn, _opts) do
-    if PhoenixKit.API.Auth.gated?(conn, :public) do
+    if APIAuth.gated?(conn, :public) do
       conn |> send_plain_error(404, "Not found") |> halt()
     else
       conn

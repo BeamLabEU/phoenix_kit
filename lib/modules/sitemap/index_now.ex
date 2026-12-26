@@ -30,6 +30,7 @@ defmodule PhoenixKit.Modules.Sitemap.IndexNow do
   alias PhoenixKit.PubSub.Manager, as: PubSubManager
   alias PhoenixKit.Settings
   alias PhoenixKit.Settings.Queries, as: SettingsQueries
+  alias PhoenixKit.WebsiteAccess.Gate
 
   @enabled_key "sitemap_indexnow_enabled"
   @key_key "sitemap_indexnow_key"
@@ -71,7 +72,7 @@ defmodule PhoenixKit.Modules.Sitemap.IndexNow do
   @spec submitting?() :: boolean()
   def submitting?, do: enabled?() and not no_index?() and not gated?()
 
-  defp gated?, do: PhoenixKit.WebsiteAccess.Gate.enabled?()
+  defp gated?, do: Gate.enabled?()
 
   @doc """
   The key, read from the database rather than this server's settings cache, when

@@ -14,6 +14,7 @@ defmodule PhoenixKit.Modules.Crawlers.Web.Controller do
   """
   use PhoenixKitWeb, :controller
 
+  alias PhoenixKit.API.Auth, as: APIAuth
   alias PhoenixKit.API.PublicDiscovery
   alias PhoenixKit.Modules.Crawlers
   alias PhoenixKit.Modules.Crawlers.LlmsTxt
@@ -25,7 +26,7 @@ defmodule PhoenixKit.Modules.Crawlers.Web.Controller do
   # 404 too to an address the website password gate does not let through:
   # a closed pre-production site does not describe itself to crawlers.
   def llms_txt(conn, _params) do
-    if Crawlers.module_enabled?() and not PhoenixKit.API.Auth.gated?(conn, :public) do
+    if Crawlers.module_enabled?() and not APIAuth.gated?(conn, :public) do
       conn
       |> put_resp_content_type("text/markdown")
       |> put_resp_header("cache-control", "public, max-age=#{@cache_max_age}")

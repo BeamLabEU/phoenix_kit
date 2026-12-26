@@ -190,12 +190,14 @@ defmodule PhoenixKit.MailerFailureModesTest do
   alias PhoenixKit.MailerFailureModesTest.RaisingEnqueueProvider
   alias PhoenixKit.MailerFailureModesTest.RaisingInterceptProvider
   alias PhoenixKit.MailerFailureModesTest.RecordingProvider
+  alias PhoenixKit.Notifications.DeliveryWorker
   alias PhoenixKit.Settings
   alias PhoenixKit.Test.Fixtures
   alias PhoenixKit.Users.Auth.User
   alias PhoenixKit.Users.Auth.UserNotifier
   alias PhoenixKit.Users.Auth.UserToken
   alias PhoenixKit.Users.MagicLinkRegistration
+  alias PhoenixKit.Users.WelcomeEmailWorker
 
   defp put_env(app, key, value) do
     previous = Application.fetch_env(app, key)
@@ -547,8 +549,8 @@ defmodule PhoenixKit.MailerFailureModesTest do
 
     test "the workers that send one mail stop after the deadline, not before" do
       deadline = Mailer.smtp_send_timeout()
-      assert PhoenixKit.Users.WelcomeEmailWorker.timeout(%Oban.Job{}) > deadline
-      assert PhoenixKit.Notifications.DeliveryWorker.timeout(%Oban.Job{}) > deadline
+      assert WelcomeEmailWorker.timeout(%Oban.Job{}) > deadline
+      assert DeliveryWorker.timeout(%Oban.Job{}) > deadline
     end
   end
 end

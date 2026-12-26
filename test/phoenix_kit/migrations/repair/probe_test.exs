@@ -3,10 +3,9 @@ defmodule PhoenixKit.Migrations.Repair.ProbeTest.FailingRepo do
   # Answers the table-exists query as told by the process dictionary, and
   # fails the comment query.
   def query(sql, _params, _opts) do
-    cond do
-      sql =~ "information_schema.tables" -> Process.get(:probe_table_answer)
-      true -> {:error, %RuntimeError{message: "connection closed"}}
-    end
+    if sql =~ "information_schema.tables",
+      do: Process.get(:probe_table_answer),
+      else: {:error, %RuntimeError{message: "connection closed"}}
   end
 end
 

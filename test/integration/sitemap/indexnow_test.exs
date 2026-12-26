@@ -49,6 +49,8 @@ defmodule PhoenixKit.Integration.Sitemap.IndexNowTest do
   alias PhoenixKit.Modules.Sitemap.Store
   alias PhoenixKit.Settings
   alias PhoenixKit.Utils.Routes
+  alias PhoenixKit.WebsiteAccess.AllowedAddresses
+  alias PhoenixKit.WebsiteAccess.Gate
 
   @base_url "https://indexnow.example.com"
   @stub __MODULE__.Engine
@@ -324,9 +326,9 @@ defmodule PhoenixKit.Integration.Sitemap.IndexNowTest do
 
   describe "the website password gate" do
     setup do
-      {:ok, _} = PhoenixKit.WebsiteAccess.Gate.set_password("Secret42")
-      {:ok, _} = PhoenixKit.WebsiteAccess.Gate.set_enabled(true)
-      {:ok, _} = Settings.update_setting(PhoenixKit.WebsiteAccess.AllowedAddresses.key(), "")
+      {:ok, _} = Gate.set_password("Secret42")
+      {:ok, _} = Gate.set_enabled(true)
+      {:ok, _} = Settings.update_setting(AllowedAddresses.key(), "")
       :ok
     end
 
@@ -345,7 +347,7 @@ defmodule PhoenixKit.Integration.Sitemap.IndexNowTest do
 
       assert get(conn, Routes.path("/sitemap.xml")).status == 404
 
-      {:ok, _} = PhoenixKit.WebsiteAccess.Gate.set_enabled(false)
+      {:ok, _} = Gate.set_enabled(false)
       refute get(build_conn(), Routes.path("/sitemap.xml")).status == 404
     end
   end

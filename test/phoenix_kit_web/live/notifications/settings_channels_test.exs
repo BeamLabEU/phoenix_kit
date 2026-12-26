@@ -10,6 +10,7 @@ defmodule PhoenixKitWeb.Live.Notifications.SettingsChannelsTest do
 
   alias PhoenixKit.ModuleRegistry
   alias PhoenixKit.Notifications.ChannelConfig
+  alias PhoenixKit.Notifications.Prefs
   alias PhoenixKit.Test.ChannelsModule
   alias PhoenixKit.Test.RaisingChannel
   alias PhoenixKit.Test.SpecChannel
@@ -124,7 +125,7 @@ defmodule PhoenixKitWeb.Live.Notifications.SettingsChannelsTest do
   test "a type's inbox switch turned off leaves its sub-types' channel cells editable",
        %{conn: conn, user: user} do
     Application.put_env(:phoenix_kit, :test_channels_module, channels: [SpecChannel])
-    {:ok, _} = PhoenixKit.Notifications.Prefs.merge(user, %{"comments" => false})
+    {:ok, _} = Prefs.merge(user, %{"comments" => false})
 
     {:ok, view, _html} = live(conn, Routes.path(@path))
 

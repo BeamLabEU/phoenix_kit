@@ -2349,26 +2349,14 @@ defmodule PhoenixKit.Settings do
       |> Ecto.Multi.run(:modify, fn repo, _changes ->
         before = History.lock_current(key)
 
-        case fun.(before && before.value_json) do
-          :unchanged ->
-            {:ok, {:unchanged, :unchanged}}
-
-          {:error, reason} ->
-            {:error, {:refused, reason}}
-
-          json when is_map(json) or is_list(json) ->
-            changeset = json_changeset(before, key, module, json)
-
-            with {:ok, setting} <- write_modified(repo, before, changeset),
-                 {:ok, recorded} <- Queries.record_or_error(before, setting, changeset, opts) do
-              {:ok, {setting, recorded}}
-            end
-
-          other ->
-            raise ArgumentError,
-                  "the function given to modify_json_setting_with_module/4 must return a " <>
-                    "map, a list, :unchanged or {:error, reason}, got: #{inspect(other)}"
-        end
+        apply_json_modification(
+          repo,
+          before,
+          key,
+          module,
+          fun.(before && before.value_json),
+          opts
+        )
       end)
 
     case Queries.transaction(multi) do
@@ -2385,6 +2373,28 @@ defmodule PhoenixKit.Settings do
       {:error, :modify, changeset, _changes} ->
         {:error, changeset}
     end
+  end
+
+  defp apply_json_modification(_repo, _before, _key, _module, :unchanged, _opts),
+    do: {:ok, {:unchanged, :unchanged}}
+
+  defp apply_json_modification(_repo, _before, _key, _module, {:error, reason}, _opts),
+    do: {:error, {:refused, reason}}
+
+  defp apply_json_modification(repo, before, key, module, json, opts)
+       when is_map(json) or is_list(json) do
+    changeset = json_changeset(before, key, module, json)
+
+    with {:ok, setting} <- write_modified(repo, before, changeset),
+         {:ok, recorded} <- Queries.record_or_error(before, setting, changeset, opts) do
+      {:ok, {setting, recorded}}
+    end
+  end
+
+  defp apply_json_modification(_repo, _before, _key, _module, other, _opts) do
+    raise ArgumentError,
+          "the function given to modify_json_setting_with_module/4 must return a " <>
+            "map, a list, :unchanged or {:error, reason}, got: #{inspect(other)}"
   end
 
   defp json_changeset(%Setting{} = before, _key, module, json),

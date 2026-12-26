@@ -32,6 +32,7 @@ defmodule PhoenixKit.Mailer do
   alias PhoenixKit.Mailer.SmtpEndpointPolicy
   alias PhoenixKit.Mailer.SmtpTransport
   alias PhoenixKit.Users.Auth.User
+  alias PhoenixKit.Users.MagicLink
 
   require Logger
 
@@ -849,18 +850,19 @@ defmodule PhoenixKit.Mailer do
       tracked_opts = Keyword.put(opts, :provider, creds["provider"])
 
       with {:continue, tracked_email} <- intercept_and_offer_queue(email, tracked_opts) do
-        result =
-          guarded_send(fn ->
-            within_send_deadline(adapter, fn ->
-              Swoosh.Mailer.deliver(tracked_email, [adapter: adapter] ++ config)
-            end)
-          end)
+        result = guarded_send(fn -> deliver_through(tracked_email, adapter, config) end)
 
         after_send(tracked_email, result)
         log_delivery(tracked_email, result, "integration #{creds["provider"] || "unknown"}")
         result
       end
     end
+  end
+
+  defp deliver_through(email, adapter, config) do
+    within_send_deadline(adapter, fn ->
+      Swoosh.Mailer.deliver(email, [adapter: adapter] ++ config)
+    end)
   end
 
   # Runs the tracking interceptor, then offers the message to the provider's
@@ -1054,7 +1056,7 @@ defmodule PhoenixKit.Mailer do
         %{
           "user_email" => user.email,
           "magic_link_url" => magic_link_url,
-          "expiry_minutes" => to_string(PhoenixKit.Users.MagicLink.expiry_minutes())
+          "expiry_minutes" => to_string(MagicLink.expiry_minutes())
         },
         &CoreTemplates.magic_link_defaults/0,
         Keyword.take(opts, [:locale])

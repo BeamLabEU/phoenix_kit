@@ -10,6 +10,7 @@ defmodule PhoenixKit.Integration.GeneralReview.LanguagesConcurrencyTest do
   import Ecto.Query
 
   alias Ecto.Adapters.SQL.Sandbox
+  alias PhoenixKit.API.KeyTestSupport
   alias PhoenixKit.Modules.Languages
   alias PhoenixKit.Settings.History
   alias PhoenixKit.Settings.Setting
@@ -95,7 +96,7 @@ defmodule PhoenixKit.Integration.GeneralReview.LanguagesConcurrencyTest do
   end
 
   test "a language change records the admin who made it" do
-    user = PhoenixKit.API.KeyTestSupport.register_user!()
+    user = KeyTestSupport.register_user!()
 
     on_exit(fn ->
       Repo.delete_all(from(u in PhoenixKit.Users.Auth.User, where: u.uuid == ^user.uuid))

@@ -4115,16 +4115,16 @@ defmodule PhoenixKit.Users.Auth do
       # The last-Owner count must run under the lock every Owner-removing
       # decision shares, or two Owners deactivating each other both pass.
       Roles.with_last_owner_guard(fn ->
-        OrganizationManagers.with_user_lock(
-          user,
-          Keyword.put(opts, :removes_access, removes_access),
-          fn current ->
-            with :ok <- authorize_status_actor(current, opts),
-                 do: do_update_user_status_with_owner_guard(current, attrs)
-          end
-        )
+        locked_status_update(user, attrs, Keyword.put(opts, :removes_access, removes_access))
       end)
     end
+  end
+
+  defp locked_status_update(user, attrs, opts) do
+    OrganizationManagers.with_user_lock(user, opts, fn current ->
+      with :ok <- authorize_status_actor(current, opts),
+           do: do_update_user_status_with_owner_guard(current, attrs)
+    end)
   end
 
   defp authorize_status_actor(user, opts) do

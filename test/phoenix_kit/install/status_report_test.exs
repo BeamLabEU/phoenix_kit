@@ -3,6 +3,7 @@ defmodule PhoenixKit.Install.StatusReportTest do
 
   doctest PhoenixKit.Install.StatusReport
 
+  alias Mix.Tasks.PhoenixKit.Status, as: StatusTask
   alias PhoenixKit.Install.StatusReport
 
   describe "next_action/3 — core states" do
@@ -27,7 +28,7 @@ defmodule PhoenixKit.Install.StatusReportTest do
 
       assert action == {:core_ahead_of_code, 245, 243}
       assert StatusReport.describe(action) =~ "ahead of this code"
-      assert Mix.Tasks.PhoenixKit.Status.exit_code(action, []) == 1
+      assert StatusTask.exit_code(action, []) == 1
     end
 
     # This state reaches `next_action/3` only because `check_installation_status/1`
