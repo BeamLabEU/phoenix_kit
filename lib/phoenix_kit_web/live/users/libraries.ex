@@ -205,13 +205,22 @@ defmodule PhoenixKitWeb.Live.Users.Libraries do
   defp page_title(library, owner_email), do: "#{library.name} · #{owner_email}"
 
   defp owner_email(%Library{owner_uuid: uuid}) when is_binary(uuid) do
+    # A managed organization's `email` is an `.invalid` placeholder: its
+    # contact address, else its name.
     case Auth.get_user(uuid) do
-      %{email: email} -> email
+      %Auth.User{} = user -> Auth.User.delivery_email(user) || Auth.User.display_name(user)
       _ -> nil
     end
   end
 
   defp owner_email(_library), do: nil
+
+  # The owner as the list shows it: never a managed organization's `.invalid`
+  # placeholder (its contact address, else its name).
+  defp shown_address(%Auth.User{} = user),
+    do: Auth.User.delivery_email(user) || Auth.User.display_name(user)
+
+  defp shown_address(_), do: nil
 
   # The ▾ beside the library's name lists the viewer's own and shared libraries.
   # Every row is a `patch` to a path built here from that list. An Owner/Admin

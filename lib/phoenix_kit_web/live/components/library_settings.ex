@@ -2587,7 +2587,8 @@ defmodule PhoenixKitWeb.Live.Components.LibrarySettings do
         {gettext("No members yet: only the owner can see this library.")}
       </div>
       <div :for={member <- @members} class="flex flex-wrap items-center gap-2">
-        <span class="grow truncate text-sm">{member.user.email}</span>
+        <span class="grow truncate text-sm">{User.delivery_email(member.user) ||
+          User.display_name(member.user)}</span>
         <form
           :if={@may_manage? and (@owner? or member.role != "manager")}
           id={"#{@id}-role-#{@library.uuid}-#{member.user_uuid}"}

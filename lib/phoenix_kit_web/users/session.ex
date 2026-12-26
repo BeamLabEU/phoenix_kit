@@ -77,10 +77,30 @@ defmodule PhoenixKitWeb.Users.Session do
 
   defp stash_destination(conn, _), do: conn
 
-  defp create(conn, %{"user" => user_params} = params, info, action) do
-    %{"password" => password} = user_params
+  defp create(conn, %{"user" => %{"password" => password} = user_params} = params, info, action)
+       when is_binary(password) do
     # Support both old "email" field and new "email_or_username" field for backwards compatibility
-    email_or_username = user_params["email_or_username"] || user_params["email"]
+    case user_params["email_or_username"] || user_params["email"] do
+      email_or_username when is_binary(email_or_username) ->
+        create(conn, params, info, action, email_or_username)
+
+      _missing_or_not_text ->
+        malformed_sign_in(conn)
+    end
+  end
+
+  # A body without the form's fields (a scanner, a hand-made request) is a
+  # failed sign-in, not a server error.
+  defp create(conn, _params, _info, _action), do: malformed_sign_in(conn)
+
+  defp malformed_sign_in(conn) do
+    conn
+    |> put_flash(:error, gettext("Invalid email/username or password"))
+    |> redirect(to: Routes.path("/users/log-in"))
+  end
+
+  defp create(conn, %{"user" => user_params} = params, info, action, email_or_username) do
+    %{"password" => password} = user_params
     ip_address = IpAddress.extract_from_conn(conn)
 
     result =
