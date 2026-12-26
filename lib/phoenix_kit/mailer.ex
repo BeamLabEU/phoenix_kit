@@ -288,6 +288,12 @@ defmodule PhoenixKit.Mailer do
   transport — but no mail was sent and nothing was recorded by tracking.
   """
   def deliver_email(email, opts \\ []) do
+    # `:integration_uuid` names the connection of an explicit send
+    # (`deliver_via_integration/3` sets it). A caller of the default path cannot
+    # pick one through the opts: a queue that honours it would otherwise send a
+    # default-path message through whatever connection the caller named.
+    opts = Keyword.delete(opts, :integration_uuid)
+
     never_raise(fn ->
       with_deliverable_recipients(email, fn email ->
         case default_send_integration_uuid() do
@@ -785,8 +791,8 @@ defmodule PhoenixKit.Mailer do
 
   The chosen connection travels to the provider as `integration_uuid:`. The
   message is offered to the provider's queue only when the provider says its
-  queue keeps that connection (`c:PhoenixKit.Email.Provider.queues_integration_sends?/0`
-  returns `true`); otherwise it is sent on this process, as if `skip_queue: true`
+  queue keeps that connection (an optional `queues_integration_sends?/0` on the provider, see
+  `PhoenixKit.Email.Provider`, returns `true`); otherwise it is sent on this process, as if `skip_queue: true`
   were passed, because a queue worker that re-sends through `deliver_email/2`
   would use the site's default connection rather than the one chosen here. A
   caller's own `skip_queue: true` or `queue: false` always sends inline.

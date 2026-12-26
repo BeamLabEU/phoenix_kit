@@ -118,7 +118,7 @@ defmodule PhoenixKit.MailerTest.ConnectionKeepingQueuingProvider do
 
   alias PhoenixKit.MailerTest.QueuingProvider
 
-  @impl true
+  # A plain function, as the emails package defines it (not a callback).
   def queues_integration_sends?, do: true
 
   @impl true
@@ -767,6 +767,14 @@ defmodule PhoenixKit.MailerTest do
         refute_received {:maybe_enqueue_called, _opts}
         assert_received {:fake_brevo_post, _url, _headers, _body}
       end
+    end
+
+    test "deliver_email/2 drops a caller-supplied integration_uuid before the queue sees it" do
+      assert {:ok, %{queued: true}} =
+               Mailer.deliver_email(queue_test_email(), integration_uuid: Ecto.UUID.generate())
+
+      assert_received {:maybe_enqueue_called, opts}
+      refute Keyword.has_key?(opts, :integration_uuid)
     end
 
     test "skip_queue sends on this process instead of offering the message" do
