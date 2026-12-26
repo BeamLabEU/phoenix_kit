@@ -348,25 +348,21 @@ defmodule PhoenixKit.Modules.Storage.Manager do
   @spec delete_file(String.t(), keyword()) ::
           :ok | {:error, :no_buckets | {:partial, [String.t()]}}
   def delete_file(file_path, opts \\ []) do
-    priority_buckets = Keyword.get(opts, :priority_buckets, [])
+    case delete_file_reporting(file_path, opts) do
+      {:ok, []} -> :ok
+      {:ok, failed} -> {:error, {:partial, Enum.map(failed, & &1.name)}}
+      {:error, _} = error -> error
+    end
+  end
 
-    case select_buckets_for_retrieval(priority_buckets) do
-      [] ->
-        {:error, :no_buckets}
-
-      buckets ->
-        failed =
-          Enum.reject(buckets, fn bucket ->
-            provider = get_provider_for_bucket(bucket)
-            result = provider.delete_file(bucket, file_path)
-            unless result == :ok, do: report(bucket, "delete", result)
-            result == :ok
-          end)
-
-        case failed do
-          [] -> :ok
-          failed -> {:error, {:partial, Enum.map(failed, & &1.name)}}
-        end
+  @doc false
+  # `delete_file/2`, answering the buckets that did not delete the object:
+  # `{:ok, failed_buckets}` (`[]` when every one did), or
+  # `{:error, :no_buckets}`.
+  def delete_file_reporting(file_path, opts \\ []) do
+    case select_buckets_for_retrieval(Keyword.get(opts, :priority_buckets, [])) do
+      [] -> {:error, :no_buckets}
+      buckets -> {:ok, Enum.reject(buckets, &(delete_from_bucket(&1, file_path) == :ok))}
     end
   end
 

@@ -1442,7 +1442,13 @@ directory; cross-user copies share keys) and no upload is still writing it: a
 the key, because an upload writes the object before it records it. A caller
 that is that file passes `ignore_uploads_of:`. `Storage.delete_stored_objects/2`
 re-checks both under the directory's advisory lock and deletes inside it;
-publishing a new object takes the same lock and checks the object still exists.
+publishing a new object takes the same lock and checks the object still exists,
+and every upload inserts its row under it. A bucket that does not answer keeps
+its copy: the rows are gone either way, and a `RetryObjectDeleteJob` per key
+tries the buckets that failed (their uuids are in the job, not looked up again)
+up to 8 times over about two hours, under the same checks, then logs the key at
+error level. The Media page says "the copy on <bucket> will be removed when the
+bucket answers" instead of a plain success.
 Never delete a stored object any other way.
 
 **Annotations** are drawn in pixel space, so an image with annotations
