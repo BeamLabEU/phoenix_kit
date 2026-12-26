@@ -110,7 +110,9 @@ defmodule PhoenixKit.Integration.Notifications.ConfiguredFailureTest do
       assert :ok =
                DigestWorker.perform(%Oban.Job{
                  args: %{"cadence" => "hourly"},
-                 inserted_at: DateTime.utc_now(),
+                 # The tick after the entries just logged: a job counts up to
+                 # the minute it was inserted in.
+                 inserted_at: DateTime.add(DateTime.utc_now(), 60, :second),
                  scheduled_at: DateTime.utc_now()
                })
     end)

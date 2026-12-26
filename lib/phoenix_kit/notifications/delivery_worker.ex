@@ -109,6 +109,13 @@ defmodule PhoenixKit.Notifications.DeliveryWorker do
        when is_integer(retry_ms),
        do: {:snooze, max(1, div(retry_ms, 1000))}
 
+  # One delivery that cannot go out, on a channel that is fine (see
+  # `PhoenixKit.Notifications.Channel`): discarded, the channel stays on.
+  defp handle({:error, {:dropped, reason}}, _user, channel_key) do
+    Logger.info("[DeliveryWorker] #{channel_key} delivery dropped: #{describe(reason)}")
+    :ok
+  end
+
   defp handle({:error, {:permanent, reason}}, user, channel_key) do
     soft_disable(user, channel_key, reason)
     # Discard — a permanent failure must not consume retries.

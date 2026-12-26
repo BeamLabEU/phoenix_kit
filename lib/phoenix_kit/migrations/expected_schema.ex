@@ -202,6 +202,12 @@ defmodule PhoenixKit.Migrations.ExpectedSchema do
   # access to; the real-database integration suite re-ran clean against a DB
   # migrated through V196, which is the property s7/s8 exist to prove.
   #
+  # V243 (2026-12-26, digest recipients of fanned-out activity) adds a generated overlay,
+  # `ExpectedSchema.V243` (dev_docs/squash/generate_v243_manifest.exs: the catalog diff
+  # V242 -> V243 in a scratch schema), merged after `V242`: the table
+  # `phoenix_kit_activity_recipients` with its indexes and foreign keys. No seed rows. Kept
+  # honest by `PhoenixKit.Migrations.Postgres.V243Test`. `chain_hash` restamped.
+  #
   # V242 (2026-12-22, proof of an email address) adds a generated overlay, `ExpectedSchema.V242`
   # (dev_docs/squash/generate_v242_manifest.exs: the catalog diff V241 -> V242 in a scratch
   # schema), merged after `V241`: the column `phoenix_kit_users.email_proof`. No seed rows. Kept
@@ -769,6 +775,7 @@ defmodule PhoenixKit.Migrations.ExpectedSchema do
   alias PhoenixKit.Migrations.ExpectedSchema.V240
   alias PhoenixKit.Migrations.ExpectedSchema.V241
   alias PhoenixKit.Migrations.ExpectedSchema.V242
+  alias PhoenixKit.Migrations.ExpectedSchema.V243
   alias PhoenixKit.Migrations.Postgres.Helpers
 
   @schema_token "__SCHEMA__"
@@ -797,6 +804,7 @@ defmodule PhoenixKit.Migrations.ExpectedSchema do
     |> V240.merge()
     |> V241.merge()
     |> V242.merge()
+    |> V243.merge()
     |> Enum.reject(&module_owned_object?/1)
     |> Enum.map(&materialize_object(&1, prefix))
   end
@@ -869,6 +877,7 @@ defmodule PhoenixKit.Migrations.ExpectedSchema do
       |> V240.merge()
       |> V241.merge()
       |> V242.merge()
+      |> V243.merge()
 
     for %{class: :table, check: {:catalog, %{name: name}}} <- objects,
         into: MapSet.new(),
