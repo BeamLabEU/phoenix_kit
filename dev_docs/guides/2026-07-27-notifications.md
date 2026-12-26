@@ -290,4 +290,4 @@ are computed + enqueued independently, so "Telegram on, inbox off" works with
     `<prefix>/push/install`, which carries the manifest itself, so the host's
     layout needs no change. Jobs run on the existing `:notifications` queue.
 
-**Cleanup:** `PhoenixKit.Notifications.PruneWorker` daily (`"0 4 * * *"`). Retention: `notifications_retention_days` → falls back to `activity_retention_days` (default 90). Cascading FK deletes also remove notifications when the underlying activity is pruned.
+**Cleanup (off by default):** `PhoenixKit.Notifications.PruneWorker` daily (`"0 4 * * *"`) deletes nothing until `notifications_prune_enabled` is `"true"`. Retention once on: `notifications_retention_days` → falls back to `activity_retention_days` (default 90). Cascading FK deletes also remove notifications when the underlying activity is pruned.
