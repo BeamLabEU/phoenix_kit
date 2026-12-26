@@ -140,4 +140,45 @@ defmodule PhoenixKitWeb.Live.Notifications.SettingsChannelsTest do
              ~s(input[type="checkbox"][name="notification_prefs[comments.replies]"][disabled])
            )
   end
+
+  describe "a channel a permanent failure switched off" do
+    setup %{user: user} do
+      Application.put_env(:phoenix_kit, :test_channels_module, channels: [SpecChannel])
+
+      {:ok, user} =
+        ChannelConfig.put(user, "spec", %{
+          "types" => %{"account" => true},
+          "enabled" => false,
+          "status" => "disabled",
+          "disabled_reason" => ":bot_blocked"
+        })
+
+      %{user: user}
+    end
+
+    defp spec_config(user),
+      do: ChannelConfig.for_channel(Auth.get_user(user.uuid), "spec")
+
+    test "is shown as paused and can be turned back on", %{conn: conn, user: user} do
+      {:ok, view, _html} = live(conn, Routes.path(@path))
+
+      assert has_element?(view, "#reenable-channel-spec")
+      view |> element("#reenable-channel-spec") |> render_click()
+
+      refute has_element?(view, "#reenable-channel-spec")
+      assert ChannelConfig.enabled?(spec_config(user))
+      refute Map.has_key?(spec_config(user), "disabled_reason")
+    end
+
+    test "is turned back on by ticking one of its types", %{conn: conn, user: user} do
+      {:ok, view, _html} = live(conn, Routes.path(@path))
+
+      render_change(view, "form_changed", %{
+        "_target" => ["notification_channel", "spec", "types", "account"],
+        "notification_channel" => %{"spec" => %{"types" => %{"account" => "true"}}}
+      })
+
+      assert ChannelConfig.enabled?(spec_config(user))
+    end
+  end
 end
