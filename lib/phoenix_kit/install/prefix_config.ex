@@ -45,28 +45,65 @@ defmodule PhoenixKit.Install.PrefixConfig do
   when installing with a non-public prefix. No-op when no prefix option was
   given, and for `"public"` unless the config names another schema: an explicit
   `--prefix public` then replaces it, as any other flag value does.
-  """
-  @spec add_prefix_configuration(term(), String.t() | nil) :: term()
-  def add_prefix_configuration(igniter, nil), do: igniter
 
-  def add_prefix_configuration(igniter, "public") do
+  ## Options
+
+    * `:installed?` - a `(prefix -> boolean)` asked before the flag's prefix
+      replaces the one in effect (the configured prefix, or `"public"` when
+      none is configured). When it answers `false`, config is left as it is
+      and a notice says why: `mix phoenix_kit.update --prefix X` with a typo,
+      or a copied `--prefix public`, must not point the app at a schema that
+      holds no installation. Without the option the flag always wins, which
+      is what `mix phoenix_kit.install` wants: it creates the installation at
+      the flag's prefix.
+  """
+  @spec add_prefix_configuration(term(), String.t() | nil, keyword()) :: term()
+  def add_prefix_configuration(igniter, prefix, opts \\ [])
+
+  def add_prefix_configuration(igniter, nil, _opts), do: igniter
+
+  def add_prefix_configuration(igniter, "public", opts) do
     case configured_prefix() do
       other when is_binary(other) and other != "public" ->
-        persist_prefix_config(igniter, "public")
+        replace_if_installed(igniter, "public", other, opts)
 
       _ ->
         igniter
     end
   end
 
-  def add_prefix_configuration(igniter, prefix) when is_binary(prefix) do
+  def add_prefix_configuration(igniter, prefix, opts) when is_binary(prefix) do
     # Fail at install time, not at mix ecto.migrate time — the chain
     # rejects anything outside [a-z_][a-z0-9_]* and we'd otherwise
     # persist the bad value into config + the generated migration.
     # Deliberately OUTSIDE persist_prefix_config/2's rescue: a validation
     # failure must abort, not degrade into the "add it manually" notice.
     Helpers.validate_prefix!(prefix)
-    persist_prefix_config(igniter, prefix)
+
+    case configured_prefix() || "public" do
+      ^prefix -> persist_prefix_config(igniter, prefix)
+      current -> replace_if_installed(igniter, prefix, current, opts)
+    end
+  end
+
+  defp replace_if_installed(igniter, prefix, current, opts) do
+    case Keyword.fetch(opts, :installed?) do
+      :error ->
+        persist_prefix_config(igniter, prefix)
+
+      {:ok, installed?} ->
+        if installed?.(prefix) do
+          persist_prefix_config(igniter, prefix)
+        else
+          Igniter.add_notice(
+            igniter,
+            "No PhoenixKit installation could be confirmed in the #{inspect(prefix)} schema " <>
+              "(--prefix), so config :phoenix_kit, prefix stays at #{inspect(current)}. " <>
+              "Check the flag and the database; once an installation is there, run the " <>
+              "command again to switch."
+          )
+        end
+    end
   end
 
   # Called only with a prefix given on the command line, which then wins over one already

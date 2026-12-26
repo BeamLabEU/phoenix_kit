@@ -235,4 +235,33 @@ defmodule PhoenixKit.Migrations.Repair.CommentPolicy do
   @spec concurrent_migration?(raw_comment(), raw_comment()) :: boolean()
   def concurrent_migration?(same, same), do: false
   def concurrent_migration?(_before, _after), do: true
+
+  @doc """
+  The outcome of the second raw read (see `concurrent_migration?/2`). A second
+  read the database did not answer is `{:recheck_failed, reason}`, not a
+  concurrent migration: nothing is known about the comment, and the operator's
+  next step is the connection, not waiting for a migration that may not exist.
+  It is not the first read's `{:probe_failed, _}` either: by the second read,
+  repair may already have created objects.
+
+      iex> CommentPolicy.second_read(135, 135)
+      :ok
+      iex> CommentPolicy.second_read(135, 142)
+      {:error, {:concurrent_migration, 135, 142}}
+      iex> CommentPolicy.second_read(135, {:query_failed, :closed})
+      {:error, {:recheck_failed, :closed}}
+  """
+  @spec second_read(raw_comment(), raw_comment()) ::
+          :ok
+          | {:error, {:recheck_failed, term()}}
+          | {:error, {:concurrent_migration, raw_comment(), raw_comment()}}
+  def second_read(_before, {:query_failed, reason}), do: {:error, {:recheck_failed, reason}}
+
+  def second_read(before, after_) do
+    if concurrent_migration?(before, after_) do
+      {:error, {:concurrent_migration, before, after_}}
+    else
+      :ok
+    end
+  end
 end

@@ -321,8 +321,10 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
     defp add_missing_configuration(igniter, opts) do
       prefix = PrefixConfig.resolve_prefix(opts)
 
+      # No `PrefixConfig.add_prefix_configuration/3` here: the app is not
+      # started, so nothing can tell whether the flag's schema holds an
+      # installation. The second pass, which always follows, writes it.
       igniter
-      |> PrefixConfig.add_prefix_configuration(opts[:prefix])
       |> validate_and_fix_ueberauth_config()
       |> validate_and_add_hammer_config()
       |> ObanConfig.add_oban_configuration(prefix)
@@ -787,11 +789,20 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
       prefix = PrefixConfig.resolve_prefix(opts)
       force = opts[:force] || false
 
+      # Read once: it decides whether --prefix may be written into config, and
+      # what the update does below.
+      installation_status = Common.check_installation_status(prefix)
+
       # When --prefix is passed explicitly, persist it into config (covers
       # installs made before the installer started writing it; no-op when
       # already configured). Without the flag there is nothing to backfill
-      # from — config either already has it or the install is public.
-      igniter = PrefixConfig.add_prefix_configuration(igniter, opts[:prefix])
+      # from — config either already has it or the install is public. A flag
+      # that would move config to another schema does so only when an
+      # installation is there: a typo must not point the app at an empty one.
+      igniter =
+        PrefixConfig.add_prefix_configuration(igniter, opts[:prefix],
+          installed?: fn _prefix -> installation_found?(installation_status) end
+        )
 
       # Validate and fix Ueberauth configuration before update
       igniter = validate_and_fix_ueberauth_config(igniter)
@@ -825,13 +836,22 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
       # Second pass only (the first stops at `add_missing_configuration/2`):
       # configuration exists and the app is started, so the version is readable.
       handle_installation_status(
-        Common.check_installation_status(prefix),
+        installation_status,
         igniter,
         prefix,
         force,
         opts
       )
     end
+
+    @doc false
+    # Public for its tests: whether a `Common.check_installation_status/1` answer
+    # means a PhoenixKit installation is at that prefix. An unreadable version
+    # comment still means the table is there; an unreachable database proves
+    # nothing, so it is not a "found".
+    def installation_found?({:current_version, _}), do: true
+    def installation_found?({:unknown_version}), do: true
+    def installation_found?(_), do: false
 
     @doc false
     # The theme bootstrap in the host's ROOT layout is opt-in: the kit's admin
@@ -1629,28 +1649,43 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
     # in the parent app for each module that needs updating, then runs migrations.
     defp run_module_migrations(opts) do
       prefix = PrefixConfig.resolve_prefix(opts)
-      modules = MigrationModules.list(prefix: prefix)
+      migrate_modules(MigrationModules.list(prefix: prefix), prefix)
+    end
 
+    @doc false
+    # Public for its tests: the modules step over a `MigrationModules.list/1`
+    # result. `migrate` stands in for the write-and-migrate half.
+    #
+    # A module whose schema version could not be read is a failure too: its
+    # tables were not migrated, and a deploy script must not carry on as if
+    # they were.
+    def migrate_modules(modules, prefix, migrate \\ &migrate_pending_modules/2) do
       report_unreadable_modules(modules)
       report_ahead_modules(modules)
+
+      unreadable = modules |> MigrationModules.failed() |> Enum.map(& &1.name)
 
       case MigrationModules.pending(modules) do
         [] ->
           report_modules_up_to_date(modules)
-          {:module_failures, []}
+          {:module_failures, unreadable}
 
         pending ->
-          written = write_pending_module_migrations(pending, prefix)
-
-          if written != [] do
-            migrate_host_repo()
-          end
-
-          # Left behind: a module whose file could not be written, and one
-          # that is not at its target after the migrate step.
-          not_written = for entry <- pending, entry not in written, do: entry.name
-          {:module_failures, not_written ++ verify_module_migrations(written, prefix)}
+          {:module_failures, unreadable ++ migrate.(pending, prefix)}
       end
+    end
+
+    # The names of the pending modules left behind: a module whose file could
+    # not be written, and one that is not at its target after the migrate step.
+    defp migrate_pending_modules(pending, prefix) do
+      written = write_pending_module_migrations(pending, prefix)
+
+      if written != [] do
+        migrate_host_repo()
+      end
+
+      not_written = for entry <- pending, entry not in written, do: entry.name
+      not_written ++ verify_module_migrations(written, prefix)
     end
 
     # Write every module's migration file FIRST, then migrate once. The old

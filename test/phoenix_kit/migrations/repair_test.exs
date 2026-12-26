@@ -80,5 +80,13 @@ defmodule PhoenixKit.Migrations.RepairTest do
     test "{:concurrent_migration, before, after}" do
       assert Repair.error_message({:concurrent_migration, 135, 142}) =~ "concurrent"
     end
+
+    test "{:recheck_failed, reason} keeps the reason out and does not claim nothing changed" do
+      message = Repair.error_message({:recheck_failed, %{query: "SELECT secret"}})
+      assert message =~ "second read"
+      refute message =~ "secret"
+      refute message =~ "Nothing was changed"
+      refute message =~ "concurrent migration detected"
+    end
   end
 end
