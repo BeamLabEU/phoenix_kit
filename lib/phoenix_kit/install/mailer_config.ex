@@ -62,7 +62,7 @@ if Code.ensure_loaded?(Igniter) do
     when the file is already well-formed or missing.
     """
     def repair_runtime_import_order(igniter) do
-      if File.exists?("config/runtime.exs") do
+      if Igniter.exists?(igniter, "config/runtime.exs") do
         Igniter.update_file(igniter, "config/runtime.exs", fn source ->
           content = Rewrite.Source.get(source, :content)
 
@@ -108,7 +108,13 @@ if Code.ensure_loaded?(Igniter) do
 
     # Add Local mailer adapter for development - supports both dev.exs and runtime.exs
     defp add_dev_mailer_config(igniter) do
-      case RuntimeDetector.detect_config_pattern() do
+      # Read through the Igniter project, not the disk: a test project, a
+      # --dry-run and an earlier step of the same run all see the files as the
+      # project holds them.
+      {igniter, runtime} = project_content(igniter, "config/runtime.exs")
+      {igniter, dev} = project_content(igniter, "config/dev.exs")
+
+      case RuntimeDetector.detect_config_pattern(runtime, dev) do
         :runtime ->
           insert_into_runtime_file(igniter)
 
@@ -188,6 +194,19 @@ if Code.ensure_loaded?(Igniter) do
         add_runtime_config_notice(igniter)
     end
 
+    defp project_content(igniter, path) do
+      if Igniter.exists?(igniter, path) do
+        igniter = Igniter.include_existing_file(igniter, path)
+
+        case Rewrite.source(igniter.rewrite, path) do
+          {:ok, source} -> {igniter, Rewrite.Source.get(source, :content)}
+          _ -> {igniter, nil}
+        end
+      else
+        {igniter, nil}
+      end
+    end
+
     # Detect parent application's mailer module
     defp detect_parent_mailer(app_name) do
       app_module = app_name |> to_string() |> Macro.camelize()
@@ -222,7 +241,7 @@ if Code.ensure_loaded?(Igniter) do
       prod_config_template = get_prod_mailer_template()
 
       try do
-        if File.exists?("config/prod.exs") do
+        if Igniter.exists?(igniter, "config/prod.exs") do
           # Try Igniter first for better integration
           Igniter.update_file(igniter, "config/prod.exs", fn source ->
             try do
