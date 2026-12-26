@@ -664,7 +664,7 @@ defmodule PhoenixKit.Activity do
     {:ok, count}
   end
 
-  @doc "Returns the configured retention period in days."
+  @doc "The age, in days, past which the daily prune deletes entries once `activity_prune_enabled` is on."
   def retention_days do
     case Settings.get_setting("activity_retention_days", "90") do
       val when is_binary(val) ->

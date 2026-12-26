@@ -1477,6 +1477,20 @@ defmodule PhoenixKit.Settings do
   end
 
   @doc """
+  Whether an automatic deletion has been switched on: `key` is its opt-in
+  setting (`activity_prune_enabled`, `trash_auto_empty_enabled`, …).
+
+  **Every automatic delete in core is off until an admin turns it on.** Only
+  the exact value `"true"` counts. A missing row, any other value, or a
+  database that cannot be read all mean "off", so an upgrade never starts
+  deleting data on its own, and a days value saved by an older settings form
+  is not taken as consent. The read is uncached: a switch just turned off
+  holds at once, not five minutes later.
+  """
+  @spec prune_enabled?(String.t()) :: boolean()
+  def prune_enabled?(key) when is_binary(key), do: get_setting(key) == "true"
+
+  @doc """
   Gets a boolean setting value by key with a default fallback.
 
   Converts string values "true"/"false" to actual boolean values.
