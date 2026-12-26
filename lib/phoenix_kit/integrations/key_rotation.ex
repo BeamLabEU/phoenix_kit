@@ -172,6 +172,8 @@ defmodule PhoenixKit.Integrations.KeyRotation do
 
   import Ecto.Query, only: [from: 2]
 
+  require Logger
+
   alias PhoenixKit.Integrations.Encryption
   alias PhoenixKit.Modules.Storage.Bucket
   alias PhoenixKit.Settings
@@ -183,9 +185,11 @@ defmodule PhoenixKit.Integrations.KeyRotation do
   @type failure_reason :: :decrypt_failed_under_current_key
 
   @doc """
-  Re-encrypts every stored integration connection, restricted setting and
-  storage bucket `secret_access_key` under `new_secret` — all in one
-  transaction, so either every one of them rotates or none does.
+  Re-encrypts every stored integration connection, restricted setting,
+  storage bucket `secret_access_key`, console link key and every module
+  column declared through `c:PhoenixKit.Module.encrypted_columns/0` (values
+  starting with `enc:v1:` only) under `new_secret` — all in one transaction,
+  so either every one of them rotates or none does.
 
   `opts`:
 
@@ -209,10 +213,13 @@ defmodule PhoenixKit.Integrations.KeyRotation do
       `Encryption.status/0` is not one of the recognized "a real key is
       active" statuses, so there is no active key for "rotate" to mean
       anything relative to.
+    * `{:error, {:module_columns, message}}` — a module's
+      `encrypted_columns/0` is malformed or raised; nothing was read or written.
   """
   @spec rotate(String.t(), keyword()) ::
           {:ok, %{rotated: non_neg_integer(), dry_run: boolean()}}
           | {:error, {:decrypt_failed, String.t(), failure_reason()}}
+          | {:error, {:module_columns, String.t()}}
           | {:error, {:encryption_disabled, Encryption.key_status()}}
   def rotate(new_secret, opts \\ []) when is_binary(new_secret) and new_secret != "" do
     # Allowlist, not a blocklist of the disabled statuses: a status this
@@ -304,9 +311,118 @@ defmodule PhoenixKit.Integrations.KeyRotation do
     from(l in rotate_console_links_query(), lock: "FOR UPDATE")
   end
 
+  @doc """
+  The module columns a rotation covers: every registered module's
+  `c:PhoenixKit.Module.encrypted_columns/0`, as `{module, table, pk_column,
+  column}`, in module then declaration order. `{:error, {:module_columns,
+  message}}` when a module's answer is malformed or the callback raises: the
+  rotation refuses rather than leave that module's values under the old key.
+  """
+  @spec declared_columns() ::
+          {:ok, [{module(), String.t(), String.t(), String.t()}]}
+          | {:error, {:module_columns, String.t()}}
+  def declared_columns do
+    PhoenixKit.ModuleRegistry.all_modules()
+    |> Enum.filter(&(Code.ensure_loaded?(&1) and function_exported?(&1, :encrypted_columns, 0)))
+    |> Enum.reduce_while({:ok, []}, fn mod, {:ok, acc} ->
+      case module_entries(mod) do
+        {:ok, entries} -> {:cont, {:ok, acc ++ entries}}
+        {:error, message} -> {:halt, {:error, {:module_columns, message}}}
+      end
+    end)
+  end
+
+  @identifier ~r/\A[a-z_][a-z0-9_]{0,62}\z/
+
+  defp module_entries(mod) do
+    case mod.encrypted_columns() do
+      entries when is_list(entries) ->
+        if Enum.all?(entries, &valid_entry?/1),
+          do: {:ok, Enum.map(entries, fn {t, pk, c} -> {mod, t, pk, c} end)},
+          else: {:error, "#{inspect(mod)}.encrypted_columns/0 returned a malformed entry"}
+
+      other ->
+        {:error, "#{inspect(mod)}.encrypted_columns/0 returned #{inspect(other)}"}
+    end
+  rescue
+    error ->
+      {:error, "#{inspect(mod)}.encrypted_columns/0 raised: #{Exception.message(error)}"}
+  end
+
+  defp valid_entry?({table, pk, column}) do
+    Enum.all?([table, pk, column], &(is_binary(&1) and Regex.match?(@identifier, &1)))
+  end
+
+  defp valid_entry?(_entry), do: false
+
   # ---------------------------------------------------------------------------
   # Private
   # ---------------------------------------------------------------------------
+
+  # The declared columns whose table exists, with the table name qualified by
+  # the configured prefix. A table not migrated yet is skipped with a note.
+  defp module_columns(repo) do
+    with {:ok, declared} <- declared_columns() do
+      {:ok,
+       Enum.flat_map(declared, fn {mod, table, pk, column} ->
+         qualified = qualify(table)
+
+         case repo.query!("SELECT to_regclass($1) IS NOT NULL", [qualified]) do
+           %{rows: [[true]]} ->
+             [%{module: mod, table: qualified, pk_column: pk, column: column}]
+
+           _ ->
+             Logger.info(
+               "KeyRotation: #{inspect(mod)} declares #{table}.#{column}, which does not exist yet; skipped"
+             )
+
+             []
+         end
+       end)}
+    end
+  end
+
+  defp qualify(table) do
+    case PhoenixKit.Config.get(:prefix, "public") do
+      prefix when is_binary(prefix) and prefix not in ["", "public"] ->
+        if Regex.match?(@identifier, prefix), do: ~s("#{prefix}".#{table}), else: table
+
+      _ ->
+        table
+    end
+  end
+
+  # Only values that start with `enc:v1:`: plaintext (or JSON) in the same column
+  # is never read, so it can never be encrypted by mistake.
+  defp module_rows(repo, columns, lock?) do
+    Enum.flat_map(columns, fn col ->
+      sql =
+        "SELECT #{col.pk_column}, #{col.column} FROM #{col.table} " <>
+          "WHERE #{col.column} LIKE 'enc:v1:%' ORDER BY #{col.pk_column}" <>
+          if(lock?, do: " FOR UPDATE", else: "")
+
+      %{rows: rows} = repo.query!(sql, [], log: false)
+
+      Enum.map(rows, fn [pk, value] ->
+        Map.merge(col, %{
+          __module_column__: true,
+          pk: pk,
+          value: value,
+          uuid: "#{col.table}.#{col.column} #{format_pk(pk)}"
+        })
+      end)
+    end)
+  end
+
+  defp format_pk(<<_::128>> = pk) do
+    case Ecto.UUID.load(pk) do
+      {:ok, uuid} -> uuid
+      :error -> inspect(pk)
+    end
+  end
+
+  defp format_pk(pk) when is_binary(pk), do: pk
+  defp format_pk(pk), do: inspect(pk)
 
   # Dry-run is a plain, unlocked read: it writes nothing and needs no
   # transactional consistency guarantee beyond a per-table snapshot (it is two
@@ -317,26 +433,39 @@ defmodule PhoenixKit.Integrations.KeyRotation do
   defp do_rotate(_new_secret, true = _dry_run) do
     repo = PhoenixKit.RepoHelper.repo()
 
-    rows =
-      repo.all(rotate_rows_query()) ++
-        repo.all(rotate_buckets_query()) ++ repo.all(rotate_console_links_query())
+    with {:ok, columns} <- module_columns(repo) do
+      rows =
+        repo.all(rotate_rows_query()) ++
+          repo.all(rotate_buckets_query()) ++
+          repo.all(rotate_console_links_query()) ++ module_rows(repo, columns, false)
 
-    case decrypt_all(rows) do
-      {:error, uuid, reason} ->
-        {:error, {:decrypt_failed, uuid, reason}}
+      case decrypt_all(rows) do
+        {:error, uuid, reason} ->
+          {:error, {:decrypt_failed, uuid, reason}}
 
-      {:ok, plans} ->
-        {:ok, %{rotated: Enum.count(plans, &has_sensitive_field?/1), dry_run: true}}
+        {:ok, plans} ->
+          {:ok, %{rotated: Enum.count(plans, &has_sensitive_field?/1), dry_run: true}}
+      end
     end
   end
 
   defp do_rotate(new_secret, false = _dry_run) do
     repo = PhoenixKit.RepoHelper.repo()
 
+    with {:ok, columns} <- module_columns(repo) do
+      do_rotate_locked(new_secret, repo, columns)
+    end
+  end
+
+  defp do_rotate_locked(new_secret, repo, columns) do
     repo.transaction(fn ->
+      # Core's tables first, then each module column in declaration order, each
+      # locked ORDER BY its primary key: one fixed order, so two rotations (or a
+      # writer that locks the same rows in key order) cannot deadlock on them.
       rows =
         repo.all(locked_rows_query()) ++
-          repo.all(locked_buckets_query()) ++ repo.all(locked_console_links_query())
+          repo.all(locked_buckets_query()) ++
+          repo.all(locked_console_links_query()) ++ module_rows(repo, columns, true)
 
       case decrypt_all(rows) do
         {:error, uuid, reason} ->
@@ -375,6 +504,7 @@ defmodule PhoenixKit.Integrations.KeyRotation do
   defp has_sensitive_field?({:value, _setting, decrypted}), do: present?(decrypted)
   defp has_sensitive_field?({:bucket, _bucket, decrypted}), do: present?(decrypted)
   defp has_sensitive_field?({:console_link, _link, decrypted}), do: present?(decrypted)
+  defp has_sensitive_field?({:module_column, _row, decrypted}), do: present?(decrypted)
 
   defp present?(value), do: is_binary(value) and value != ""
 
@@ -421,6 +551,18 @@ defmodule PhoenixKit.Integrations.KeyRotation do
     |> repo.update!(log: false)
   end
 
+  # Only a value still carrying the prefix is written, so a row a writer turned
+  # into plaintext meanwhile (it could not: the row is locked) is left alone.
+  defp rotate_row({:module_column, row, decrypted}, new_secret, repo) do
+    new_value = Encryption.encrypt_value_with_secret(decrypted, new_secret)
+
+    repo.query!(
+      "UPDATE #{row.table} SET #{row.column} = $1 WHERE #{row.pk_column} = $2 AND #{row.column} LIKE 'enc:v1:%'",
+      [new_value, row.pk],
+      log: false
+    )
+  end
+
   defp normalize_result({:ok, count}), do: {:ok, %{rotated: count, dry_run: false}}
   defp normalize_result({:error, {:decrypt_failed, _uuid, _reason}} = error), do: error
 
@@ -438,6 +580,13 @@ defmodule PhoenixKit.Integrations.KeyRotation do
         {:error, reason} -> {:halt, {:error, row.uuid, reason}}
       end
     end)
+  end
+
+  defp decrypt_row(%{__module_column__: true} = row) do
+    case Encryption.decrypt_value(row.value) do
+      {:ok, decrypted} -> {:ok, {:module_column, row, decrypted}}
+      {:error, _reason} -> {:error, :decrypt_failed_under_current_key}
+    end
   end
 
   defp decrypt_row(%Bucket{} = bucket) do

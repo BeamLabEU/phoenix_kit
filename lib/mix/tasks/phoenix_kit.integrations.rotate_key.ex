@@ -3,8 +3,17 @@ defmodule Mix.Tasks.PhoenixKit.Integrations.RotateKey do
   Rotates the encryption key protecting stored integration credentials,
   restricted `PhoenixKit.Settings` values (`oauth_*_client_secret`,
   `aws_*` — see `PhoenixKit.Settings.restricted_setting_keys/0`) AND storage
-  buckets' `secret_access_key`. All are encrypted under the same resolved key,
-  so all must rotate together.
+  buckets' `secret_access_key`, the console link keys, and every column a
+  module declares with `c:PhoenixKit.Module.encrypted_columns/0` (only its
+  `enc:v1:` values). All are encrypted under the same resolved key, so all
+  must rotate together; a module value that does not decrypt aborts the whole
+  rotation, like a core one.
+
+  **Pause the writers first.** Stop (or put in maintenance) whatever writes
+  encrypted values, module workers included (a console's check-ins, say),
+  from the rotation until the application restarts on the new key: a value
+  written in between is encrypted under the old key and cannot be read after
+  the restart.
 
   ## Usage
 
@@ -19,7 +28,8 @@ defmodule Mix.Tasks.PhoenixKit.Integrations.RotateKey do
      moment: once rows are re-encrypted, a store that then refuses the write
      leaves you holding a database no key opens.
   2. Reads every stored integration connection, every restricted setting
-     value and every storage bucket secret.
+     value, every storage bucket secret, every console link key and every
+     declared module column.
   3. Decrypts each one under whichever key is CURRENTLY active (a
      dedicated `:integrations_encryption_key` if configured, then a
      configured key store, else the legacy `secret_key_base`-derived key —
@@ -130,6 +140,16 @@ defmodule Mix.Tasks.PhoenixKit.Integrations.RotateKey do
   There is no dual-key fallback to paper over any of this (it would
   silently mask exactly the failure class this task exists to prevent).
   Restart promptly, and keep writers paused until you do.
+
+  ## Values a module encrypted in its own tables are not rotated
+
+  Rotation rewrites core's rows only. A feature module that stores
+  `PhoenixKit.Integrations.Encryption.encrypt_value/1` ciphertext in a table
+  of its own (a console identity's private key, a photos site login) keeps
+  ciphertext under the old key, which no key opens after the restart. Before
+  a real rotation the task lists the installed modules that are not part of
+  core and asks to go on; `--yes` answers for a script that has checked them.
+  Re-enter or re-create such values after the restart.
   """
 
   use Mix.Task
@@ -141,7 +161,7 @@ defmodule Mix.Tasks.PhoenixKit.Integrations.RotateKey do
 
   @shortdoc "Rotates the encryption key protecting stored integration credentials"
 
-  @switches [dry_run: :boolean, new_key: :string]
+  @switches [dry_run: :boolean, new_key: :string, yes: :boolean]
 
   @impl Mix.Task
   def run(argv) do
@@ -212,6 +232,56 @@ defmodule Mix.Tasks.PhoenixKit.Integrations.RotateKey do
     end
   end
 
+  # The feature modules installed beside core, by OTP application.
+  # The applications outside core none of whose modules declare
+  # `encrypted_columns/0`: what they encrypted into their own tables (if
+  # anything) is not covered by the rotation.
+  defp installed_modules_outside_core do
+    PhoenixKit.ModuleRegistry.all_modules()
+    |> Enum.map(&{Application.get_application(&1), declares_columns?(&1)})
+    |> Enum.reject(fn {app, _} -> app in [nil, :phoenix_kit] end)
+    |> Enum.group_by(&elem(&1, 0), &elem(&1, 1))
+    |> Enum.reject(fn {_app, declared} -> Enum.any?(declared) end)
+    |> Enum.map(&elem(&1, 0))
+    |> Enum.sort()
+  end
+
+  defp declares_columns?(mod),
+    do: Code.ensure_loaded?(mod) and function_exported?(mod, :encrypted_columns, 0)
+
+  @doc false
+  # Asks before a rotation that may leave module ciphertext under the old key.
+  # Public for its tests; `apps` is the installed non-core applications.
+  @spec confirm_module_ciphertext!([atom()], keyword()) :: :ok
+  def confirm_module_ciphertext!([], _opts), do: :ok
+
+  def confirm_module_ciphertext!(apps, opts) do
+    Mix.shell().info(module_ciphertext_warning(apps))
+
+    cond do
+      Keyword.get(opts, :yes, false) ->
+        :ok
+
+      Mix.shell().yes?("Rotate anyway?") ->
+        :ok
+
+      true ->
+        Mix.raise("Rotation cancelled. Nothing was changed.")
+    end
+  end
+
+  @doc false
+  def module_ciphertext_warning(apps) do
+    """
+    ⚠️  Installed modules that declare no encrypted columns: #{Enum.map_join(apps, ", ", &to_string/1)}.
+    Rotation rewrites core's encrypted rows and the columns modules declare
+    (`encrypted_columns/0`). Anything one of these modules encrypted into a
+    table of its own stays under the old key and cannot be read after the
+    restart. Re-enter or re-create such values afterwards. Pass --yes to skip
+    this question.
+    """
+  end
+
   defp format_option_errors(errors) do
     Enum.map_join(errors, ", ", fn
       {flag, nil} -> flag
@@ -231,10 +301,14 @@ defmodule Mix.Tasks.PhoenixKit.Integrations.RotateKey do
 
       {:error, {:encryption_disabled, status}} ->
         Mix.raise(encryption_disabled_message(status))
+
+      {:error, {:module_columns, message}} ->
+        Mix.raise("Refusing to rotate: " <> message <> ". Nothing was changed.")
     end
   end
 
   defp run_real(opts) do
+    confirm_module_ciphertext!(installed_modules_outside_core(), opts)
     {new_secret, supplied?} = resolve_new_secret(opts)
 
     # Pre-flight BEFORE anything is re-encrypted. Rotation is the dangerous
@@ -256,6 +330,9 @@ defmodule Mix.Tasks.PhoenixKit.Integrations.RotateKey do
 
       {:error, {:encryption_disabled, status}} ->
         Mix.raise(encryption_disabled_message(status))
+
+      {:error, {:module_columns, message}} ->
+        Mix.raise("Refusing to rotate: " <> message <> ". Nothing was changed.")
     end
   end
 
@@ -345,7 +422,7 @@ defmodule Mix.Tasks.PhoenixKit.Integrations.RotateKey do
 
   defp decrypt_failed_message(uuid, reason) do
     "Row #{uuid} (an integration connection or restricted setting in phoenix_kit_settings, " <>
-      "or a bucket in phoenix_kit_buckets) failed to decrypt under the CURRENTLY active key " <>
+      "a bucket in phoenix_kit_buckets, a console link, or a declared module column) failed to decrypt under the CURRENTLY active key " <>
       "(#{inspect(reason)}). " <>
       "Rotation aborted — NOTHING was written, not even for rows that decrypted fine. " <>
       "Investigate this row (it may already be encrypted under a different key from an " <>
