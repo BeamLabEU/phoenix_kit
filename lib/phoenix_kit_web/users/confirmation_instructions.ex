@@ -224,27 +224,40 @@ defmodule PhoenixKitWeb.Users.ConfirmationInstructions do
   # No address to mail. The changeset below reports it; nothing was sent.
   defp charge_email_change(_email, _ip), do: :ok
 
+  # No mail went out (a mailer that cannot send, a template that cannot be
+  # rendered): the form stays open with what was typed, and nothing says "sent".
+  defp after_email_change_send({:error, _reason}, socket, _user, _applied_user) do
+    put_flash(
+      socket,
+      :error,
+      gettext("The confirmation email could not be sent. Please try again later.")
+    )
+  end
+
+  defp after_email_change_send(_sent, socket, user, applied_user) do
+    info =
+      gettext(
+        "We've sent a confirmation link to %{email}. Click it to finish updating your email — that also confirms your account.",
+        email: applied_user.email
+      )
+
+    socket
+    |> put_flash(:info, info)
+    |> assign(change_email?: false)
+    |> assign(email_form: to_form(Auth.change_user_email(user), as: "email_change"))
+    |> assign(email_form_current_password: nil)
+  end
+
   defp apply_and_send_email_change(socket, user, params, user_params) do
     case apply_email_change(socket, user, params["current_password"], user_params) do
       {:ok, applied_user} ->
-        Auth.deliver_user_update_email_instructions(
-          applied_user,
+        applied_user
+        |> Auth.deliver_user_update_email_instructions(
           user.email,
           &Routes.url("/users/confirm/change-email/#{&1}"),
           locale: socket.assigns[:current_locale]
         )
-
-        info =
-          gettext(
-            "We've sent a confirmation link to %{email}. Click it to finish updating your email — that also confirms your account.",
-            email: applied_user.email
-          )
-
-        socket
-        |> put_flash(:info, info)
-        |> assign(change_email?: false)
-        |> assign(email_form: to_form(Auth.change_user_email(user), as: "email_change"))
-        |> assign(email_form_current_password: nil)
+        |> after_email_change_send(socket, user, applied_user)
 
       {:error, changeset} ->
         socket

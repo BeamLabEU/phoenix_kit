@@ -65,6 +65,14 @@ config :swoosh, :api_client, false
 # that holds a sandboxed database connection. The tests of the delivery itself switch it off.
 config :phoenix_kit, :oauth_connected_mail, :inline
 
+# Same for the new-login alert email, sent from a task in a real run.
+config :phoenix_kit, :login_alert_mail, :inline
+
+# The magic-link page: its sign-in email inline, and no answer floor (the
+# floor's own test sets one).
+config :phoenix_kit, :magic_link_mail, :inline
+config :phoenix_kit, :magic_link_response_floor_ms, 0
+
 # Configure Hammer rate limiting for tests
 # Use test-friendly limits that match test expectations
 config :hammer,

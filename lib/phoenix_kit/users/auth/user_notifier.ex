@@ -28,6 +28,8 @@ defmodule PhoenixKit.Users.Auth.UserNotifier do
 
   import Swoosh.Email
 
+  require Logger
+
   alias PhoenixKit.API.ModuleLabel
   alias PhoenixKit.Email.Content
   alias PhoenixKit.Email.CoreTemplates
@@ -35,6 +37,7 @@ defmodule PhoenixKit.Users.Auth.UserNotifier do
   alias PhoenixKit.Users.Auth
   alias PhoenixKit.Users.Auth.User
   alias PhoenixKit.Users.LoginAttempts
+  alias PhoenixKit.Users.MagicLinkRegistration
   alias PhoenixKit.Utils.Date, as: UtilsDate
   alias PhoenixKit.Utils.RecipientLocale
   alias PhoenixKit.Utils.Routes
@@ -61,7 +64,26 @@ defmodule PhoenixKit.Users.Auth.UserNotifier do
   defp deliver_templated(recipient, address, name, variables, defaults, opts) do
     recipient
     |> build_templated(address, name, variables, defaults, opts)
-    |> deliver_built()
+    |> deliver_built(template_name: name, user_uuid: recipient_uuid(recipient))
+  rescue
+    # A template that cannot be rendered (a broken stored template, a Markdown
+    # library without its parser) or an adapter that raises must come back as
+    # `{:error, _}`: every caller (registration, OAuth sign-up, password reset,
+    # magic link) handles that and would otherwise crash AFTER the account or
+    # the token was saved — and a crash only for registered addresses tells a
+    # visitor which addresses have accounts. Only the exception's module is
+    # kept: messages can carry the rendered body (single-use tokens) or, from
+    # an adapter's config check, credentials.
+    error ->
+      Logger.error(
+        "[PhoenixKit.UserNotifier] #{inspect(name)} mail not sent: #{inspect(error.__struct__)}"
+      )
+
+      {:error, {:render_failed, error.__struct__}}
+  catch
+    :exit, _reason ->
+      Logger.error("[PhoenixKit.UserNotifier] #{inspect(name)} mail not sent: exit")
+      {:error, {:render_failed, :exit}}
   end
 
   # Resolves the content and builds the message; nothing is handed to the
@@ -82,55 +104,33 @@ defmodule PhoenixKit.Users.Auth.UserNotifier do
   configured parent application mailer if there is one, otherwise
   PhoenixKit's built-in one.
 
+  `opts` names the message for email tracking: `:template_name` (the
+  template it was built from; default `"user_notification"`) and `:user_uuid`
+  (the account it is for; default none).
+
   `{:error, reason}` means the mailer refused it: it was not sent.
   """
-  @spec deliver_built(Swoosh.Email.t()) :: {:ok, Swoosh.Email.t()} | {:error, term()}
-  def deliver_built(%Swoosh.Email{} = email) do
+  @spec deliver_built(Swoosh.Email.t(), keyword()) :: {:ok, Swoosh.Email.t()} | {:error, term()}
+  def deliver_built(%Swoosh.Email{} = email, opts \\ []) do
     result =
       Mailer.deliver_email(email,
-        user_uuid: nil,
-        template_name: "user_notification",
+        user_uuid: Keyword.get(opts, :user_uuid),
+        template_name: Keyword.get(opts, :template_name, "user_notification"),
         campaign_id: "authentication"
       )
 
     with {:ok, _metadata} <- result, do: {:ok, email}
   end
 
-  # Get the from email address from configuration or use a default
-  # Priority: Settings Database > Config file > Default
-  defp get_from_email do
-    # Priority 1: Settings Database (runtime)
-    case PhoenixKit.Settings.get_setting("from_email") do
-      nil ->
-        # Priority 2: Config file (compile-time, fallback)
-        case PhoenixKit.Config.get(:from_email) do
-          {:ok, email} -> email
-          # Priority 3: Default
-          _ -> "noreply@localhost"
-        end
+  # The account a templated mail is for, when there is one (a magic-link
+  # registration goes to a bare address).
+  defp recipient_uuid(%User{uuid: uuid}), do: uuid
+  defp recipient_uuid(_recipient), do: nil
 
-      email ->
-        email
-    end
-  end
-
-  # Get the from name from configuration or use a default
-  # Priority: Settings Database > Config file > Default
-  defp get_from_name do
-    # Priority 1: Settings Database (runtime)
-    case PhoenixKit.Settings.get_setting("from_name") do
-      nil ->
-        # Priority 2: Config file (compile-time, fallback)
-        case PhoenixKit.Config.get(:from_name) do
-          {:ok, name} -> name
-          # Priority 3: Default
-          _ -> "PhoenixKit"
-        end
-
-      name ->
-        name
-    end
-  end
+  # One sender resolution for every kit email: `PhoenixKit.Mailer`'s (it treats
+  # a blank Sender Identity field as unset, as the settings page promises).
+  defp get_from_email, do: Mailer.get_from_email()
+  defp get_from_name, do: Mailer.get_from_name()
 
   @doc """
   Deliver instructions to confirm account.
@@ -181,7 +181,17 @@ defmodule PhoenixKit.Users.Auth.UserNotifier do
   (see `PhoenixKit.Users.WelcomeEmail` for when and how often), which uses
   `build_welcome/1` and `deliver_built/1` separately.
   """
-  def deliver_welcome(user), do: user |> build_welcome() |> deliver_built()
+  def deliver_welcome(user) do
+    # Through `deliver_templated/6`, like every other `deliver_*`: a template
+    # that cannot be rendered is an `{:error, _}` here, not a raise.
+    deliver_templated(
+      user,
+      User.delivery_email(user),
+      "welcome",
+      CoreTemplates.welcome_variables(User.delivery_email(user) || ""),
+      &CoreTemplates.welcome_defaults/0
+    )
+  end
 
   @doc """
   The welcome email for `user`, built but not sent — so
@@ -267,7 +277,11 @@ defmodule PhoenixKit.Users.Auth.UserNotifier do
       user_or_email,
       email,
       "magic_link_registration",
-      %{"user_email" => email, "registration_url" => url},
+      %{
+        "user_email" => email,
+        "registration_url" => url,
+        "expiry_minutes" => to_string(MagicLinkRegistration.get_expiry_minutes())
+      },
       &CoreTemplates.magic_link_registration_defaults/0,
       opts
     )

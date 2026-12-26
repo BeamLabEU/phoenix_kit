@@ -93,13 +93,15 @@ defmodule PhoenixKit.Users.LoginAlerts do
   device the account already had: its country is recorded without an alert.
   IPv4 still creates one row per address, because each address is its own network.
 
-  Sends synchronously (matching every other PhoenixKit auth email —
-  confirmation, password reset, magic link — none of which are queued
-  through Oban): a "new device" login is inherently rare per user (every
-  subsequent login from the same device is silent), so the odd extra
-  round-trip on a first-time login doesn't justify background-job
-  infrastructure this feature would otherwise be the only user of. A
-  send failure is logged and swallowed — it must never block sign-in.
+  The email is sent from a task of `PhoenixKit.TaskSupervisor`, not inside
+  the sign-in request: a relay that stalls (gen_smtp waits up to 20 minutes
+  for a reply) must not hold the person at the login form. It is not queued
+  through Oban either: a "new device" login is rare per user, and the
+  in-app notification and the activity entry are written before the request
+  returns, so a node dying mid-send loses only the email. A send failure is
+  logged and swallowed. `config :phoenix_kit, :login_alert_mail, :inline`
+  sends in the calling process instead (the test suite sets it, so no task
+  outlives a test holding a database connection).
   """
 
   import Ecto.Query
@@ -336,7 +338,7 @@ defmodule PhoenixKit.Users.LoginAlerts do
 
     log_new_login(user, attrs, %{first_device?: false, new_browser?: false, new_country?: true})
     notify_in_app(user, attrs)
-    UserNotifier.deliver_new_login_alert(user, attrs)
+    deliver_alert(user, attrs)
   end
 
   # This browser, by its device cookie or by its exact user agent, at any IP.
@@ -418,10 +420,49 @@ defmodule PhoenixKit.Users.LoginAlerts do
     # above still record it, so a genuinely new browser still reads as new.
     if alarm?(facts) do
       notify_in_app(user, attrs)
-      UserNotifier.deliver_new_login_alert(user, attrs)
+      deliver_alert(user, attrs)
     end
 
     :ok
+  end
+
+  @doc false
+  # Sends the new-login email without holding the caller: `{:ok, pid}` for
+  # the task, `:ok` when sent inline (see the moduledoc), `:error` when no
+  # task could be started.
+  @spec deliver_alert(map(), map()) :: :ok | {:ok, pid()} | :error
+  def deliver_alert(user, attrs) do
+    run = fn -> safely_deliver(user, attrs) end
+
+    if Application.get_env(:phoenix_kit, :login_alert_mail) == :inline do
+      run.()
+      :ok
+    else
+      started =
+        case Process.whereis(PhoenixKit.TaskSupervisor) do
+          nil -> Task.start(run)
+          supervisor -> Task.Supervisor.start_child(supervisor, run)
+        end
+
+      case started do
+        {:ok, pid} -> {:ok, pid}
+        _failed -> :error
+      end
+    end
+  catch
+    :exit, _reason -> :error
+  end
+
+  defp safely_deliver(user, attrs) do
+    UserNotifier.deliver_new_login_alert(user, attrs)
+  rescue
+    error ->
+      Logger.warning("[LoginAlerts] new-login email raised #{inspect(error.__struct__)}")
+      :error
+  catch
+    :exit, _reason ->
+      Logger.warning("[LoginAlerts] new-login email exited")
+      :error
   end
 
   defp alarm?(%{first_device?: true}), do: false

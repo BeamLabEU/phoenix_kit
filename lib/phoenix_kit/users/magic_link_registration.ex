@@ -177,6 +177,12 @@ defmodule PhoenixKit.Users.MagicLinkRegistration do
           {:ok, _} ->
             {:ok, email, token}
 
+          # The send raised or exited inside the adapter: the relay may already
+          # have taken the message (an exit after SMTP DATA, an HTTP timeout),
+          # so the link in it must keep working. The token expires on its own.
+          {:error, {:delivery_exception, _} = reason} ->
+            {:error, reason}
+
           {:error, reason} ->
             delete_registration_token(token)
             {:error, reason}

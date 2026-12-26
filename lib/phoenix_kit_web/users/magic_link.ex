@@ -54,6 +54,8 @@ defmodule PhoenixKitWeb.Users.MagicLink do
   """
   use PhoenixKitWeb, :live_view
 
+  require Logger
+
   alias PhoenixKit.Admin.Presence
   alias PhoenixKit.Mailer
   alias PhoenixKit.Users.MagicLink
@@ -395,25 +397,77 @@ defmodule PhoenixKitWeb.Users.MagicLink do
     end
   end
 
-  # Process the magic link sending in the background
+  # Process the magic link sending in the background.
+  #
+  # The answer must not tell a known address from an unknown one by its
+  # timing: the page answers the same either way, but a known address used to
+  # wait for the relay inside this task and an unknown one only slept 100 ms.
+  # So the mail is handed to a task of its own once the token is stored, and
+  # both branches answer no sooner than `response_floor_ms/0` after the
+  # submit. A failed send changed nothing on the page before either (every
+  # outcome shows the same notice); it is logged.
   defp send_magic_link_async(socket, email, return_to, ip_address) do
     # Read here: the task below is another process, with no page language.
     page_locale = socket.assigns[:current_locale]
+    started = System.monotonic_time(:millisecond)
 
     Phoenix.LiveView.start_async(socket, :send_magic_link, fn ->
-      case MagicLink.request_magic_link(email, ip_address) do
-        {:ok, user, token, request_id} ->
-          send_magic_link_email_to_user(user, token, request_id, return_to, page_locale)
+      result =
+        case MagicLink.request_magic_link(email, ip_address) do
+          {:ok, user, token, request_id} ->
+            send_detached(fn ->
+              send_magic_link_email_to_user(user, token, request_id, return_to, page_locale)
+            end)
 
-        {:error, :user_not_found} ->
-          # For security, we simulate the same delay as successful case
-          Process.sleep(100)
-          {:error, :user_not_found}
+            {:ok, user, request_id}
+
+          {:error, reason} ->
+            {:error, reason}
+        end
+
+      wait_for_floor(started)
+      result
+    end)
+  end
+
+  @default_response_floor_ms 400
+
+  @doc false
+  # How long after the submit the page answers at the earliest, whatever the
+  # address. `config :phoenix_kit, :magic_link_response_floor_ms`.
+  def response_floor_ms do
+    case Application.get_env(:phoenix_kit, :magic_link_response_floor_ms) do
+      ms when is_integer(ms) and ms >= 0 -> ms
+      _ -> @default_response_floor_ms
+    end
+  end
+
+  defp wait_for_floor(started) do
+    remaining = response_floor_ms() - (System.monotonic_time(:millisecond) - started)
+    if remaining > 0, do: Process.sleep(remaining)
+  end
+
+  # `config :phoenix_kit, :magic_link_mail, :inline` sends in the calling
+  # process (the test suite: no task outlives a sandboxed test).
+  defp send_detached(fun) do
+    run = fn ->
+      case fun.() do
+        {:ok, _user, _request_id} ->
+          :ok
 
         {:error, reason} ->
-          {:error, reason}
+          Logger.warning("[MagicLink] sign-in email not sent: #{inspect(reason)}")
       end
-    end)
+    end
+
+    if Application.get_env(:phoenix_kit, :magic_link_mail) == :inline do
+      run.()
+    else
+      case Process.whereis(PhoenixKit.TaskSupervisor) do
+        nil -> Task.start(run)
+        supervisor -> Task.Supervisor.start_child(supervisor, run)
+      end
+    end
   end
 
   # Simple email validation

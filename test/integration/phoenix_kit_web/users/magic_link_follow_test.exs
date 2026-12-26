@@ -316,6 +316,26 @@ defmodule PhoenixKitWeb.Users.MagicLinkFollowTest do
     end
   end
 
+  describe "the answer's timing" do
+    setup do
+      Application.put_env(:phoenix_kit, :magic_link_response_floor_ms, 300)
+      on_exit(fn -> Application.put_env(:phoenix_kit, :magic_link_response_floor_ms, 0) end)
+    end
+
+    # The unknown branch used to sleep 100 ms while a known address waited for
+    # the relay: both now answer no sooner than the floor after the submit.
+    for {label, known?} <- [{"an unknown", false}, {"a known", true}] do
+      test "#{label} address answers no sooner than the floor", %{conn: conn} do
+        email = if unquote(known?), do: confirmed_user().email, else: "nobody-#{unique_email()}"
+        {:ok, lv, _html} = live(conn, magic_link_page("/checkout"))
+
+        started = System.monotonic_time(:millisecond)
+        request_link(lv, email)
+        assert System.monotonic_time(:millisecond) - started >= 300
+      end
+    end
+  end
+
   describe "the request handle" do
     test "an expired request stops waiting", %{conn: conn} do
       old = System.system_time(:second) - (MagicLink.expiry_minutes() * 60 + 5)
