@@ -4114,7 +4114,7 @@ defmodule PhoenixKit.Users.Auth do
     with :ok <- authorize_status_actor(user, opts) do
       # The last-Owner count must run under the lock every Owner-removing
       # decision shares, or two Owners deactivating each other both pass.
-      Roles.with_last_owner_guard(user, fn ->
+      Roles.with_last_owner_guard(fn ->
         OrganizationManagers.with_user_lock(
           user,
           Keyword.put(opts, :removes_access, removes_access),
@@ -5085,7 +5085,7 @@ defmodule PhoenixKit.Users.Auth do
     # The last-Owner check of `validate_can_delete_user/2` ran without a lock;
     # it is repeated here under the lock every Owner-removing decision shares,
     # so two Owners deleting each other at the same moment cannot both pass.
-    Roles.with_last_owner_guard(user, fn -> do_execute_user_deletion(user, opts) end)
+    Roles.with_last_owner_guard(fn -> do_execute_user_deletion(user, opts) end)
   end
 
   defp do_execute_user_deletion(%User{} = user, opts) do

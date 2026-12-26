@@ -1230,27 +1230,26 @@ defmodule PhoenixKit.Users.Roles do
   @doc false
   # Runs `fun` — a function returning `{:ok, value}` or `{:error, reason}`, such
   # as a deactivation or a deletion under `OrganizationManagers.with_user_lock/3`
-  # — inside a transaction that first takes the shared last-Owner advisory lock,
-  # when `user` holds Owner. Every decision that can leave fewer active Owners
-  # (role removal, deactivation, deletion) then counts under one lock, so two
-  # Owners deactivating or deleting each other at the same moment cannot both
-  # pass. The lock is taken BEFORE the per-user locks the callers take, the same
-  # order role removal uses (guard, then the assignment row), so no cycle forms.
-  def with_last_owner_guard(%User{} = user, fun) when is_function(fun, 0) do
-    if user_has_role?(user, Role.system_roles().owner) do
-      repo = RepoHelper.repo()
+  # — inside a transaction that first takes the shared last-Owner advisory lock.
+  # Every decision that can leave fewer active Owners (role removal,
+  # deactivation, deletion) then counts under one lock, so two Owners
+  # deactivating or deleting each other at the same moment cannot both pass.
+  # Taken whatever roles the target holds when the call starts: a check made
+  # before the lock could miss a promotion committed meanwhile, and the cost is
+  # only that status changes and deletions queue behind each other. The lock is
+  # taken BEFORE the per-user locks the callers take, the same order role
+  # removal uses (guard, then the assignment row), so no cycle forms.
+  def with_last_owner_guard(fun) when is_function(fun, 0) do
+    repo = RepoHelper.repo()
 
-      Revocation.transaction(fn ->
-        lock_last_owner_guard(repo)
+    Revocation.transaction(fn ->
+      lock_last_owner_guard(repo)
 
-        case fun.() do
-          {:ok, value} -> value
-          {:error, reason} -> repo.rollback(reason)
-        end
-      end)
-    else
-      fun.()
-    end
+      case fun.() do
+        {:ok, value} -> value
+        {:error, reason} -> repo.rollback(reason)
+      end
+    end)
   end
 
   @doc false
