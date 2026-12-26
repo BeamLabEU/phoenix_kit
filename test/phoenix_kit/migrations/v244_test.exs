@@ -9,6 +9,7 @@ defmodule PhoenixKit.Migrations.Postgres.V244Test do
   alias PhoenixKit.Migrations.ExpectedSchema
   alias PhoenixKit.Migrations.Postgres.V244
   alias PhoenixKit.Test.Repo
+  alias PhoenixKit.Users.Auth
 
   @table "phoenix_kit_activity_recipients"
 
@@ -40,7 +41,7 @@ defmodule PhoenixKit.Migrations.Postgres.V244Test do
 
   defp user! do
     {:ok, user} =
-      PhoenixKit.Users.Auth.register_user(%{
+      Auth.register_user(%{
         email: "v244-#{System.unique_integer([:positive])}@example.com",
         password: "ValidPassword123!"
       })

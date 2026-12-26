@@ -10,6 +10,7 @@ defmodule PhoenixKit.Modules.Storage.UserLibrariesTest do
 
   alias PhoenixKit.Modules.Storage
   alias PhoenixKit.Modules.Storage.{Libraries, Library, LibraryMember}
+  alias PhoenixKit.Modules.Storage.Workers.{PruneTrashJob, PurgeLibraryJob}
   alias PhoenixKit.Settings
   alias PhoenixKit.Test.Repo
   alias PhoenixKit.Users.{Auth, Permissions, Roles}
@@ -417,7 +418,7 @@ defmodule PhoenixKit.Modules.Storage.UserLibrariesTest do
 
       ExUnit.CaptureLog.capture_log(fn ->
         assert :ok =
-                 Storage.Workers.PurgeLibraryJob.perform(%Oban.Job{
+                 PurgeLibraryJob.perform(%Oban.Job{
                    args: %{"library_uuid" => library.uuid}
                  })
       end)
@@ -444,7 +445,7 @@ defmodule PhoenixKit.Modules.Storage.UserLibrariesTest do
       {:ok, _} = Settings.update_setting("trash_retention_days", "30")
 
       ExUnit.CaptureLog.capture_log(fn ->
-        assert :ok = Storage.Workers.PruneTrashJob.perform(%Oban.Job{})
+        assert :ok = PruneTrashJob.perform(%Oban.Job{})
       end)
 
       assert Repo.get(Storage.File, file)
@@ -452,7 +453,7 @@ defmodule PhoenixKit.Modules.Storage.UserLibrariesTest do
       {:ok, _} = Settings.update_setting("trash_auto_empty_enabled", "true")
 
       ExUnit.CaptureLog.capture_log(fn ->
-        assert :ok = Storage.Workers.PruneTrashJob.perform(%Oban.Job{})
+        assert :ok = PruneTrashJob.perform(%Oban.Job{})
       end)
 
       refute Repo.get(Storage.File, file)

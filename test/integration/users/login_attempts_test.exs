@@ -15,6 +15,7 @@ defmodule PhoenixKit.Integration.Users.LoginAttemptsTest do
   alias PhoenixKit.Users.LoginAlerts
   alias PhoenixKit.Users.LoginAttempt
   alias PhoenixKit.Users.LoginAttempts
+  alias PhoenixKit.Users.LoginAttemptsPruneWorker
   alias PhoenixKit.Utils.Routes
 
   @password "ValidPassword123!"
@@ -285,11 +286,11 @@ defmodule PhoenixKit.Integration.Users.LoginAttemptsTest do
 
       # A days value saved by an older form is not consent.
       {:ok, _} = Settings.update_setting("login_attempt_retention_days", "30")
-      assert :ok = PhoenixKit.Users.LoginAttemptsPruneWorker.perform(%Oban.Job{})
+      assert :ok = LoginAttemptsPruneWorker.perform(%Oban.Job{})
       assert [_] = attempts()
 
       {:ok, _} = Settings.update_setting("login_attempt_prune_enabled", "true")
-      assert :ok = PhoenixKit.Users.LoginAttemptsPruneWorker.perform(%Oban.Job{})
+      assert :ok = LoginAttemptsPruneWorker.perform(%Oban.Job{})
       assert [] = attempts()
     end
 

@@ -79,11 +79,11 @@ defmodule PhoenixKit.Notifications.FanOutTest do
   test "a fanned-out recipient on a digest cadence gets no inbox row now, but a digest row" do
     Settings.update_boolean_setting("notifications_enabled", true)
 
-    type_key = PhoenixKit.Notifications.Types.key_for_action("comment.replied")
+    type_key = Types.key_for_action("comment.replied")
     assert is_binary(type_key)
 
     {:ok, digest_user} =
-      PhoenixKit.Notifications.ChannelConfig.put(user(), "inapp", %{
+      ChannelConfig.put(user(), "inapp", %{
         "cadences" => %{type_key => "daily"}
       })
 

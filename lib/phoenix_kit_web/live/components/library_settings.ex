@@ -38,6 +38,8 @@ defmodule PhoenixKitWeb.Live.Components.LibrarySettings do
   alias PhoenixKit.Integrations.ObjectStorageServices
   alias PhoenixKit.Integrations.Providers
 
+  alias PhoenixKit.Modules.Storage
+
   alias PhoenixKit.Modules.Storage.{
     CDNSource,
     Libraries,
@@ -127,7 +129,7 @@ defmodule PhoenixKitWeb.Live.Components.LibrarySettings do
     |> assign(:membership_history, history)
     |> assign(:activity_refresh, System.unique_integer([:positive]))
     |> assign(:trashed, Libraries.list_trashed_user_libraries(Scope.user_uuid(scope)))
-    |> assign(:trash_auto_empty?, PhoenixKit.Modules.Storage.trash_auto_empty?())
+    |> assign(:trash_auto_empty?, Storage.trash_auto_empty?())
     |> assign(:owned, owned)
     |> assign(:shared, shared)
     |> assign(:media, media)
