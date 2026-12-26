@@ -511,4 +511,44 @@ defmodule PhoenixKit.MailerFailureModesTest do
     assert opts[:template_name] == "reset_password"
     assert opts[:user_uuid] == user.uuid
   end
+
+  describe "the SMTP send deadline" do
+    test "an SMTP send runs in its own process" do
+      assert Mailer.within_send_deadline(Swoosh.Adapters.SMTP, fn -> self() end) != self()
+    end
+
+    test "other adapters send on the calling process" do
+      assert Mailer.within_send_deadline(Swoosh.Adapters.Test, fn -> self() end) == self()
+    end
+
+    test "a send past the deadline is stopped and reads as maybe sent" do
+      parent = self()
+
+      result =
+        Mailer.within_send_deadline(
+          Swoosh.Adapters.SMTP,
+          fn ->
+            send(parent, {:sender, self()})
+            Process.sleep(5_000)
+          end,
+          50
+        )
+
+      assert result == {:error, {:delivery_exception, :timeout}}
+      assert_received {:sender, pid}
+      refute Process.alive?(pid)
+    end
+
+    test "a raise inside the send reaches the caller's guard unchanged" do
+      assert_raise RuntimeError, "relay said no", fn ->
+        Mailer.within_send_deadline(Swoosh.Adapters.SMTP, fn -> raise "relay said no" end)
+      end
+    end
+
+    test "the workers that send one mail stop after the deadline, not before" do
+      deadline = Mailer.smtp_send_timeout()
+      assert PhoenixKit.Users.WelcomeEmailWorker.timeout(%Oban.Job{}) > deadline
+      assert PhoenixKit.Notifications.DeliveryWorker.timeout(%Oban.Job{}) > deadline
+    end
+  end
 end

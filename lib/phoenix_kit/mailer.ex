@@ -446,7 +446,12 @@ defmodule PhoenixKit.Mailer do
   defp do_deliver_via_configured_mailer(email, opts, mailer) do
     with :ok <- check_recipient_allowed(email),
          {:continue, tracked_email} <- intercept_and_offer_queue(email, opts) do
-      result = guarded_send(fn -> send_via_mailer(tracked_email, mailer) end)
+      result =
+        guarded_send(fn ->
+          within_send_deadline(configured_adapter(mailer), fn ->
+            send_via_mailer(tracked_email, mailer)
+          end)
+        end)
 
       # Handle post-send tracking updates
       after_send(tracked_email, result)
@@ -510,6 +515,53 @@ defmodule PhoenixKit.Mailer do
   catch
     :exit, _reason -> {:error, {:delivery_exception, :exit}}
   end
+
+  # gen_smtp bounds only the TCP connect with `:timeout`; it then reads every
+  # reply with a fixed 20-minute timeout, so a relay that accepts the
+  # connection and stalls held the caller (a sign-in, an Oban job) that long.
+  # SMTP sends therefore run in a task with an overall deadline
+  # (`config :phoenix_kit, :smtp_send_timeout`, ms, default 60 s). On expiry
+  # the task is killed and the send reads as `{:delivery_exception, :timeout}`:
+  # the relay may have taken the message, so it is not retried as unsent.
+  # Other adapters run as before (Swoosh's Test adapter sends to the calling
+  # process, the HTTP ones have their client's timeouts).
+  @default_smtp_send_timeout 60_000
+
+  @doc false
+  @spec smtp_send_timeout() :: pos_integer()
+  def smtp_send_timeout do
+    case Application.get_env(:phoenix_kit, :smtp_send_timeout) do
+      ms when is_integer(ms) and ms > 0 -> ms
+      _ -> @default_smtp_send_timeout
+    end
+  end
+
+  @doc false
+  # Public for its test, which passes a stand-in adapter.
+  def within_send_deadline(adapter, send, deadline \\ nil)
+
+  def within_send_deadline(adapter, send, deadline)
+      when adapter in [Swoosh.Adapters.SMTP] or deadline != nil do
+    task =
+      Task.async(fn ->
+        try do
+          {:returned, send.()}
+        rescue
+          error -> {:raised, error, __STACKTRACE__}
+        catch
+          :exit, reason -> {:exited, reason}
+        end
+      end)
+
+    case Task.yield(task, deadline || smtp_send_timeout()) || Task.shutdown(task, :brutal_kill) do
+      {:ok, {:returned, result}} -> result
+      {:ok, {:raised, error, stacktrace}} -> reraise error, stacktrace
+      {:ok, {:exited, reason}} -> exit(reason)
+      _timed_out -> {:error, {:delivery_exception, :timeout}}
+    end
+  end
+
+  def within_send_deadline(_adapter, send, nil), do: send.()
 
   # The relay has already answered by now: a raise in the tracking callback
   # must neither crash the caller nor turn a sent message into an error
@@ -799,7 +851,9 @@ defmodule PhoenixKit.Mailer do
       with {:continue, tracked_email} <- intercept_and_offer_queue(email, tracked_opts) do
         result =
           guarded_send(fn ->
-            Swoosh.Mailer.deliver(tracked_email, [adapter: adapter] ++ config)
+            within_send_deadline(adapter, fn ->
+              Swoosh.Mailer.deliver(tracked_email, [adapter: adapter] ++ config)
+            end)
           end)
 
         after_send(tracked_email, result)
