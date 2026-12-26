@@ -328,7 +328,7 @@ defmodule PhoenixKit.Modules.Storage.BucketLogTest do
       assert [%{message: "timeout"}] = entries(bucket)
     end
 
-    test "the worker prunes", %{bucket: bucket} do
+    test "the worker prunes only once switched on", %{bucket: bucket} do
       report_failure(bucket, "write", "Disk full")
 
       Repo.update_all(
@@ -336,6 +336,11 @@ defmodule PhoenixKit.Modules.Storage.BucketLogTest do
         set: [last_at: NaiveDateTime.add(NaiveDateTime.utc_now(), -400 * 86_400)]
       )
 
+      # Off by default: the daily run keeps everything.
+      assert :ok = BucketLogPruneWorker.perform(%Oban.Job{})
+      assert [_] = entries(bucket)
+
+      {:ok, _} = PhoenixKit.Settings.update_setting("bucket_log_prune_enabled", "true")
       assert :ok = BucketLogPruneWorker.perform(%Oban.Job{})
       assert entries(bucket) == []
     end

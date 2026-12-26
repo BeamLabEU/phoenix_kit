@@ -3228,22 +3228,47 @@ defmodule PhoenixKit.Modules.Storage.Libraries do
   defp folder_depth(_folder, depth), do: depth
 
   @doc """
-  Queues the purge of every user library trashed more than `days` ago, and
-  of every one whose owner is gone. Run by the daily trash prune.
+  Queues the purge of every trashed user library whose owner is gone and,
+  with `expired: true`, of every one trashed more than `days` ago. Run by
+  the daily trash prune, which passes `expired:` only while the trash is
+  emptied automatically (`Storage.trash_auto_empty?/0`, off by default).
+  `expired:` defaults to `true` for a direct caller.
   """
-  @spec queue_expired_purges(non_neg_integer()) :: non_neg_integer()
-  def queue_expired_purges(days) do
+  @spec queue_expired_purges(non_neg_integer(), keyword()) :: non_neg_integer()
+  def queue_expired_purges(days, opts \\ []) do
     cutoff = DateTime.add(DateTime.utc_now(), -days * 86_400, :second)
 
+    due =
+      if Keyword.get(opts, :expired, true),
+        do: dynamic([l], l.trashed_at < ^cutoff or is_nil(l.owner_uuid)),
+        else: dynamic([l], is_nil(l.owner_uuid))
+
     from(l in Library,
-      where:
-        l.kind == "user" and not is_nil(l.trashed_at) and
-          (l.trashed_at < ^cutoff or is_nil(l.owner_uuid)),
+      where: l.kind == "user" and not is_nil(l.trashed_at),
+      where: ^due,
       select: l.uuid
     )
     |> repo().all()
     |> Enum.map(&enqueue_purge/1)
     |> length()
+  end
+
+  @doc """
+  Whether a queued purge of `library` may still run: the library is in the
+  trash and either its owner is gone (the account was deleted, and its
+  libraries with it) or the trash is emptied automatically and it has been
+  there longer than `days`. `PurgeLibraryJob` asks this when it runs, so a
+  purge queued before the automatic emptying was switched off (or before an
+  upgrade made it opt-in) deletes nothing.
+  """
+  @spec purge_due?(Library.t() | nil, non_neg_integer(), boolean()) :: boolean()
+  def purge_due?(nil, _days, _auto_empty?), do: true
+  def purge_due?(%Library{trashed_at: nil}, _days, _auto_empty?), do: true
+  def purge_due?(%Library{owner_uuid: nil}, _days, _auto_empty?), do: true
+
+  def purge_due?(%Library{trashed_at: trashed_at}, days, auto_empty?) do
+    cutoff = DateTime.add(DateTime.utc_now(), -days * 86_400, :second)
+    auto_empty? and DateTime.compare(trashed_at, cutoff) == :lt
   end
 
   defp enqueue_purge(library_uuid) do

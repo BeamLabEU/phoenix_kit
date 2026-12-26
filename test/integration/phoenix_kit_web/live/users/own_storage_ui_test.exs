@@ -642,6 +642,20 @@ defmodule PhoenixKitWeb.Live.Users.OwnStorageUITest do
       {:ok, _view, html} = live(log_in_user(conn, user), Routes.path("/profile/settings/media"))
 
       assert html =~ "Your bucket: my-photos"
+      # The trash is not emptied automatically by default: nothing says its
+      # files will be deleted.
+      assert html =~ "It stays in the trash, with its files, until it is restored."
+      refute html =~ "including the copies in your own bucket"
+
+      # Once the trash is emptied automatically, the dialog says the copies in
+      # the person's own bucket go too.
+      PhoenixKit.Settings.update_setting(Storage.trash_auto_empty_key(), "true")
+
+      on_exit(fn ->
+        PhoenixKit.Settings.update_setting(Storage.trash_auto_empty_key(), "false")
+      end)
+
+      {:ok, _view, html} = live(log_in_user(conn, user), Routes.path("/profile/settings/media"))
       assert html =~ "including the copies in your own bucket"
       assert {:error, :user_storage_locked} = Profiles.set_library_profile(library, nil)
     end
