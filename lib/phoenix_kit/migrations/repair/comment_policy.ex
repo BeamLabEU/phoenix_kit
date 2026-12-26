@@ -38,11 +38,12 @@ defmodule PhoenixKit.Migrations.Repair.CommentPolicy do
   """
 
   @typedoc "Raw comment as read by `PhoenixKit.Migrations.Repair.Probe.raw_comment/2`."
-  @type raw_comment :: :absent | nil | non_neg_integer()
+  @type raw_comment :: :absent | nil | :unparseable | {:query_failed, term()} | non_neg_integer()
 
   @typedoc "Which R-branch a given raw comment falls into."
   @type branch ::
           :not_installed
+          | {:probe_failed, term()}
           | {:below_floor, pos_integer()}
           | :adopt_required
           | :comment_unreadable
@@ -72,6 +73,7 @@ defmodule PhoenixKit.Migrations.Repair.CommentPolicy do
   """
   @spec classify(raw_comment(), floor :: pos_integer(), current :: pos_integer()) :: branch()
   def classify(:absent, _floor, _current), do: :not_installed
+  def classify({:query_failed, reason}, _floor, _current), do: {:probe_failed, reason}
   def classify(nil, _floor, _current), do: :adopt_required
 
   # Deliberately NOT folded into `:adopt_required`. Both mean "no usable
