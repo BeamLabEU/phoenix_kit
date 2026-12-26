@@ -202,6 +202,12 @@ defmodule PhoenixKit.Migrations.ExpectedSchema do
   # access to; the real-database integration suite re-ran clean against a DB
   # migrated through V196, which is the property s7/s8 exist to prove.
   #
+  # V244 (2026-12-26, digest recipients of fanned-out activity) adds a generated overlay,
+  # `ExpectedSchema.V244` (dev_docs/squash/generate_v244_manifest.exs: the catalog diff
+  # V243 -> V244 in a scratch schema), merged after `V243`: the table
+  # `phoenix_kit_activity_recipients` with its indexes and foreign keys. No seed rows. Kept
+  # honest by `PhoenixKit.Migrations.Postgres.V244Test`. `chain_hash` restamped.
+  #
   # V243 (2026-12-22, the sitemap's master copy in the database) adds a generated overlay,
   # `ExpectedSchema.V243` (dev_docs/squash/generate_v243_manifest.exs: the catalog diff
   # V242 -> V243 in a scratch schema), merged after `V242`: the tables
@@ -777,12 +783,13 @@ defmodule PhoenixKit.Migrations.ExpectedSchema do
   alias PhoenixKit.Migrations.ExpectedSchema.V241
   alias PhoenixKit.Migrations.ExpectedSchema.V242
   alias PhoenixKit.Migrations.ExpectedSchema.V243
+  alias PhoenixKit.Migrations.ExpectedSchema.V244
   alias PhoenixKit.Migrations.Postgres.Helpers
 
   @schema_token "__SCHEMA__"
   @name_marker_exempt "__PK_NAME_EXEMPT__"
   @name_marker_always "__PK_NAME_ALWAYS__"
-  @chain_hash "58b87dbeb15b63666e68223c8d479d5f2c354ac87184960634ac2c923ad0d1cd"
+  @chain_hash "b0effca77f80ad905858447f3b7f9a362929b819ed0f2517dbc28d4d4ac50d53"
 
   def objects(prefix) do
     prefix = normalize_prefix!(prefix)
@@ -806,6 +813,7 @@ defmodule PhoenixKit.Migrations.ExpectedSchema do
     |> V241.merge()
     |> V242.merge()
     |> V243.merge()
+    |> V244.merge()
     |> Enum.reject(&module_owned_object?/1)
     |> Enum.map(&materialize_object(&1, prefix))
   end
@@ -879,6 +887,7 @@ defmodule PhoenixKit.Migrations.ExpectedSchema do
       |> V241.merge()
       |> V242.merge()
       |> V243.merge()
+      |> V244.merge()
 
     for %{class: :table, check: {:catalog, %{name: name}}} <- objects,
         into: MapSet.new(),

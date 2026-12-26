@@ -1,0 +1,150 @@
+defmodule PhoenixKit.Integration.Notifications.FanOutDigestTest do
+  @moduledoc """
+  A fanned-out recipient on a digest cadence gets the events in their digest
+  (V244, `PhoenixKit.Activity.Recipient`), per channel: an immediate channel at
+  once, a digest channel once in the summary, never both.
+  """
+
+  use PhoenixKit.DataCase, async: false
+
+  alias PhoenixKit.Activity.Recipient
+  alias PhoenixKit.ModuleRegistry
+  alias PhoenixKit.Notifications
+  alias PhoenixKit.Notifications.DigestWorker
+  alias PhoenixKit.Notifications.Notification
+  alias PhoenixKit.Settings
+  alias PhoenixKit.Test.ChannelsModule
+  alias PhoenixKit.Test.Repo
+  alias PhoenixKit.Test.SpecChannel
+  alias PhoenixKit.Users.Auth
+
+  @type_key "comments.replies"
+
+  setup do
+    Settings.update_boolean_setting("notifications_enabled", true)
+    ModuleRegistry.register(ChannelsModule)
+
+    Application.put_env(:phoenix_kit, :test_channels_module, channels: [SpecChannel])
+    Application.put_env(:phoenix_kit, :spec_channel_listener, self())
+
+    on_exit(fn ->
+      ModuleRegistry.unregister(ChannelsModule)
+      Application.delete_env(:phoenix_kit, :test_channels_module)
+      Application.delete_env(:phoenix_kit, :spec_channel_listener)
+    end)
+
+    :ok
+  end
+
+  defp register!(label) do
+    {:ok, user} =
+      Auth.register_user(%{
+        email: "#{label}-#{System.unique_integer([:positive])}@example.com",
+        password: "ValidPassword123!"
+      })
+
+    user
+  end
+
+  defp configured!(fields) do
+    {:ok, user} =
+      Auth.merge_user_custom_fields(register!("fan-digest"), fields, ensure_definitions: false)
+
+    user
+  end
+
+  # Logged with no stored target, as a project event is: the audience is fanned out.
+  defp entry!(actor) do
+    {:ok, entry} =
+      PhoenixKit.Activity.log(%{
+        action: "comment.replied",
+        module: "comments",
+        actor_uuid: actor.uuid,
+        resource_type: "project",
+        resource_uuid: Ecto.UUID.generate(),
+        metadata: %{"title" => "Standup"}
+      })
+
+    entry
+  end
+
+  # The next daily tick after now, so this window holds what was logged now.
+  defp daily_job do
+    now = DateTime.utc_now()
+    tick = DateTime.add(%{now | second: 0, microsecond: {0, 6}}, 120, :second)
+    %Oban.Job{args: %{"cadence" => "daily"}, inserted_at: tick, scheduled_at: tick}
+  end
+
+  defp inbox(user), do: Repo.all(from(n in Notification, where: n.recipient_uuid == ^user.uuid))
+
+  defp recipients(user), do: Repo.all(from(r in Recipient, where: r.user_uuid == ^user.uuid))
+
+  test "a daily inbox gets one summary counting the fanned-out events, and no per-event row" do
+    user =
+      configured!(%{"notification_channel:inapp" => %{"cadences" => %{@type_key => "daily"}}})
+
+    actor = register!("fan-actor")
+
+    for _ <- 1..2 do
+      assert [{:ok, :skipped}] = Notifications.fan_out_from_activity(entry!(actor), [user.uuid])
+    end
+
+    assert inbox(user) == []
+    assert [%{channel: "inapp"}, %{channel: "inapp"}] = recipients(user)
+
+    assert :ok = DigestWorker.perform(daily_job())
+    assert [%Notification{activity_uuid: nil} = summary] = inbox(user)
+    assert summary.metadata["notification_text"] =~ "You have 2 new"
+  end
+
+  test "inbox immediate, another channel daily: the inbox row now, the event once in the digest" do
+    user =
+      configured!(%{
+        "notification_channel:spec" => %{
+          "types" => %{@type_key => true},
+          "cadences" => %{@type_key => "daily"}
+        }
+      })
+
+    actor = register!("fan-actor")
+
+    assert [{:ok, %Notification{}}] =
+             Notifications.fan_out_from_activity(entry!(actor), [user.uuid])
+
+    # Only the digest channel has a row; the inbox was delivered.
+    assert [%{channel: "spec"}] = recipients(user)
+    refute_received {:spec_delivered, _}
+
+    assert :ok = DigestWorker.perform(daily_job())
+    assert_received {:spec_delivered, envelope}
+    assert envelope.text =~ "You have 1 new"
+    refute_received {:spec_delivered, _}
+
+    # No inbox summary: the inbox is immediate and already had its row.
+    assert [%Notification{activity_uuid: activity_uuid}] = inbox(user)
+    refute is_nil(activity_uuid)
+  end
+
+  test "no row for the entry's own stored target, who is counted by target_uuid" do
+    user =
+      configured!(%{"notification_channel:inapp" => %{"cadences" => %{@type_key => "daily"}}})
+
+    actor = register!("fan-actor")
+    entry = %{entry!(actor) | target_uuid: user.uuid}
+
+    Notifications.fan_out_from_activity(entry, [user.uuid])
+    assert recipients(user) == []
+  end
+
+  test "rows go with their activity entry" do
+    user =
+      configured!(%{"notification_channel:inapp" => %{"cadences" => %{@type_key => "daily"}}})
+
+    entry = entry!(register!("fan-actor"))
+    Notifications.fan_out_from_activity(entry, [user.uuid])
+    assert [_] = recipients(user)
+
+    Repo.delete_all(from(e in PhoenixKit.Activity.Entry, where: e.uuid == ^entry.uuid))
+    assert recipients(user) == []
+  end
+end
