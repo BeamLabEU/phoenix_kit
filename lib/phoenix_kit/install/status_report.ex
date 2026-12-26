@@ -33,6 +33,9 @@ defmodule PhoenixKit.Install.StatusReport do
       missing or unreadable; the fix is a restamp by hand, not an update
     * `{:update, command, reasons}` — schema behind the code; `reasons` says how
     * `{:check_modules, names}` — a module's version could not be read
+    * `{:core_ahead_of_code, current, target}` — core's database schema is
+      newer than the code now running (a rollback, or a dependency pinned
+      backwards); `mix phoenix_kit.update` has nothing to run
     * `{:modules_ahead_of_code, names}` — a module's database schema is newer
       than the code now running (a rollback, or a dependency pinned backwards)
     * `{:check_oban_schema, labels}` — Oban's schema version could not be read
@@ -45,6 +48,7 @@ defmodule PhoenixKit.Install.StatusReport do
           | {:fix_version_comment, String.t()}
           | {:update, String.t(), [String.t()]}
           | {:check_modules, [String.t()]}
+          | {:core_ahead_of_code, pos_integer(), pos_integer()}
           | {:modules_ahead_of_code, [String.t()]}
           | {:check_oban_schema, [String.t()]}
           | {:ready, String.t()}
@@ -91,6 +95,13 @@ defmodule PhoenixKit.Install.StatusReport do
   # was already knowable here.
   def next_action({:needs_update, current, target}, modules, prefix) do
     {:update, update_command(prefix), [core_reason(current, target) | module_reasons(modules)]}
+  end
+
+  # Core ahead of the code running against it. Nothing for an update to run,
+  # and not "Ready" either: the older code may query what a later migration
+  # renamed or dropped.
+  def next_action({:ahead_of_code, current, target}, _modules, _prefix) do
+    {:core_ahead_of_code, current, target}
   end
 
   def next_action({:up_to_date, _version}, :not_queried, _prefix) do
@@ -167,6 +178,11 @@ defmodule PhoenixKit.Install.StatusReport do
   def describe({:check_oban_schema, labels}) do
     "Oban schema version unreadable at " <>
       Enum.join(labels, ", ") <> " — run mix phoenix_kit.doctor"
+  end
+
+  def describe({:core_ahead_of_code, current, target}) do
+    "Database is V#{current}, ahead of this code (V#{target}) — " <>
+      "a rollback or a backwards-pinned phoenix_kit? Deploy the release that migrated it"
   end
 
   def describe({:modules_ahead_of_code, names}) do

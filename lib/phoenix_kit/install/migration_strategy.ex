@@ -285,8 +285,8 @@ defmodule PhoenixKit.Install.MigrationStrategy do
     To check current status:
       mix phoenix_kit.update --status#{prefix_option}
 
-    To force reinstall:
-      mix phoenix_kit.update --force#{prefix_option}
+    To check the database against the schema this release expects:
+      mix phoenix_kit.repair --dry-run#{prefix_option}
     """
   end
 
@@ -478,8 +478,8 @@ defmodule PhoenixKit.Install.MigrationStrategy do
     To check current status:
       mix phoenix_kit.update --status#{prefix_option}
 
-    To force reinstall:
-      mix phoenix_kit.update --force#{prefix_option}
+    To check the database against the schema this release expects:
+      mix phoenix_kit.repair --dry-run#{prefix_option}
     """)
   end
 
