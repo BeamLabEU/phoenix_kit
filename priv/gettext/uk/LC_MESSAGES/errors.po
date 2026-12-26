@@ -136,17 +136,17 @@ msgstr "не збігається з паролем"
 msgid "is not valid"
 msgstr "недійсне"
 
-#: lib/phoenix_kit/users/auth/user.ex:1375
+#: lib/phoenix_kit/users/auth/user.ex:1390
 #, elixir-autogen, elixir-format
 msgid "must be a timezone identifier"
 msgstr "має бути ідентифікатором часового поясу"
 
-#: lib/phoenix_kit/users/auth/user.ex:1393
+#: lib/phoenix_kit/users/auth/user.ex:1408
 #, elixir-autogen, elixir-format
 msgid "must be a timezone identifier like Europe/Warsaw"
 msgstr "має бути ідентифікатором часового поясу, наприклад Europe/Warsaw"
 
-#: lib/phoenix_kit/users/auth/user.ex:1327
+#: lib/phoenix_kit/users/auth/user.ex:1342
 #, elixir-autogen, elixir-format
 msgid "must be a valid country code"
 msgstr "має бути дійсним кодом країни"
@@ -157,7 +157,7 @@ msgid "must be a valid email address"
 msgstr "має бути дійсною адресою електронної пошти"
 
 #: lib/phoenix_kit/users/auth/user.ex:720
-#: lib/phoenix_kit/users/auth/user.ex:1417
+#: lib/phoenix_kit/users/auth/user.ex:1432
 #, elixir-autogen, elixir-format
 msgid "must be a valid map"
 msgstr "має бути дійсним словником"
@@ -188,7 +188,7 @@ msgstr "має містити щонайменше одну велику літ�
 msgid "must have the @ sign and no spaces"
 msgstr "має містити символ @ і не містити пробілів"
 
-#: lib/phoenix_kit/users/auth/user.ex:1032
+#: lib/phoenix_kit/users/auth/user.ex:1047
 #, elixir-autogen, elixir-format
 msgid "must start with a letter and contain only letters, numbers, and underscores"
 msgstr "має починатися з літери та містити лише літери, цифри та підкреслення"
