@@ -141,6 +141,19 @@ sent. A drawing that changed on the server after it was read is answered `409`, 
 again and sent again. A shape changed on both sides keeps the last save, as between two
 people drawing at once.
 
+A drawing is sent as one JSON body to `PUT <prefix>/api/media/offline/files/:uuid/shapes`,
+through your endpoint's `Plug.Parsers`. From plug 1.21 that parser takes at most 1 MB of
+JSON by default (8 MB before); a picture with a great deal of freehand drawing on it can
+come to more, and is then refused with a `413`. If your users draw that much, raise the
+JSON parser's limit in your endpoint:
+
+```elixir
+plug Plug.Parsers,
+  parsers: [:urlencoded, :multipart, {:json, length: 8_000_000}],
+  pass: ["*/*"],
+  json_decoder: Phoenix.json_library()
+```
+
 ## Upgrading from 3.12
 
 With Etcher's offline annotating in use, let each device send what it drew offline before

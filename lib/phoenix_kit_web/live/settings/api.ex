@@ -802,6 +802,9 @@ defmodule PhoenixKitWeb.Live.Settings.Api do
 
   defp user_label(nil), do: gettext("Deleted user")
 
+  # A managed organization's `email` is an `.invalid` placeholder.
+  defp user_label(%{managed_by_members: true} = user), do: Auth.User.display_name(user)
+
   defp user_label(user) do
     Enum.find([user.first_name, user.username], &present?/1) || user.email
   end

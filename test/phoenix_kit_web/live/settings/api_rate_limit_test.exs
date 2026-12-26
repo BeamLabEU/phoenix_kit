@@ -58,6 +58,8 @@ defmodule PhoenixKitWeb.Live.Settings.ApiRateLimitTest do
 
     open_dialog(view, key)
     assert has_element?(view, "#edit-key-rate-limit-modal")
+    # A text field like the shared limits, so a wrong value gets the page's message
+    assert has_element?(view, ~s(#edit-key-rate-limit-value[type="text"][inputmode="numeric"]))
     html = save(view, "12")
 
     assert html =~ "The rate limit was saved."
@@ -84,6 +86,7 @@ defmodule PhoenixKitWeb.Live.Settings.ApiRateLimitTest do
     {:ok, view, _html} = live(conn, @path)
 
     render_click(view, "open_create_key", %{})
+    assert has_element?(view, ~s(#api-key-rate-limit[type="text"][inputmode="numeric"]))
 
     view
     |> form("#create-api-key-form", %{"key" => %{"name" => "With limit", "rate_limit" => "0"}})

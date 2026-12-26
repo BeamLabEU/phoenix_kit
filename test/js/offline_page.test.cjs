@@ -94,6 +94,7 @@ function matchSimple(e, sel) {
 function menuPage(provider, keptAt) {
   const body = el("body");
   const li = body.appendChild(el("li", { "data-pk-go-offline": "" }));
+  li.classes.add("hidden");
   li.classes.add("menu-disabled");
   const btn = li.appendChild(el("button", {
     "data-t-unavailable": "Not available on this page yet",
@@ -112,24 +113,28 @@ function menuPage(provider, keptAt) {
   return { li, btn, hint, check, run };
 }
 
-test("Go offline stays greyed out on a page that offers nothing", () => {
+test("Go offline stays hidden on a page that offers nothing", () => {
   const m = menuPage(null);
   m.run();
+  assert.ok(m.li.classList.contains("hidden"));
+  assert.equal(m.btn.disabled, true);
+  assert.ok(m.li.classList.contains("menu-disabled"));
+});
+
+test("a provider that is not ready (Media at its top level) shows it greyed out", () => {
+  const m = menuPage({ "data-pk-offline-provider": "media-folder", "data-pk-offline-ready": "false" });
+  m.run();
+  assert.ok(!m.li.classList.contains("hidden"));
   assert.equal(m.btn.disabled, true);
   assert.ok(m.li.classList.contains("menu-disabled"));
   assert.equal(m.hint.textContent, "Not available on this page yet");
-});
-
-test("a provider that is not ready (Media at its top level) keeps it greyed out", () => {
-  const m = menuPage({ "data-pk-offline-provider": "media-folder", "data-pk-offline-ready": "false" });
-  m.run();
-  assert.equal(m.btn.disabled, true);
 });
 
 test("a ready provider enables it and says what it does", () => {
   const m = menuPage({ "data-pk-offline-provider": "media-folder", "data-pk-offline-ready": "true", "data-pk-offline-folder": "f" });
   m.run();
   assert.equal(m.btn.disabled, false);
+  assert.ok(!m.li.classList.contains("hidden"));
   assert.ok(!m.li.classList.contains("menu-disabled"));
   assert.equal(m.btn.getAttribute("aria-disabled"), "false");
   assert.equal(m.hint.textContent, "Keep this page for use with no connection");
