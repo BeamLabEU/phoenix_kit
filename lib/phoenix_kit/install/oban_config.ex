@@ -1943,6 +1943,22 @@ if Code.ensure_loaded?(Igniter) do
     ]
 
     @doc """
+    Every worker PhoenixKit itself expects in a host's crontab, by name: the scheduled-jobs
+    sweep, the notification digests and the plain worker entries. For
+    `mix phoenix_kit.doctor`, which compares them with the live crontab.
+    """
+    @spec required_kit_cron_workers() :: [String.t()]
+    def required_kit_cron_workers do
+      Enum.uniq(
+        [
+          "PhoenixKit.ScheduledJobs.Workers.ProcessScheduledJobsWorker",
+          "PhoenixKit.Notifications.DigestWorker"
+        ] ++
+          Enum.map(@worker_cron_entries, &elem(&1, 1))
+      )
+    end
+
+    @doc """
     Ensures the plain worker cron entries shipped since a host's install exist.
 
     Public for the same reason as `ensure_digest_cron_entries/2`: so it can be
@@ -2398,6 +2414,15 @@ if Code.ensure_loaded?(Igniter) do
       _ -> false
     end
 
+    # The same queues the automatic path writes (core's and every installed module's),
+    # two spaces deeper for the notice's indentation.
+    defp manual_queue_lines do
+      nil
+      |> generated_queue_lines(nil)
+      |> String.split("\n")
+      |> Enum.map_join("\n", &("  " <> &1))
+    end
+
     # Add notice when manual configuration is required
     defp add_manual_config_notice(igniter, repo_module) do
       app_name = IgniterHelpers.get_parent_app_name(igniter)
@@ -2412,13 +2437,7 @@ if Code.ensure_loaded?(Igniter) do
         config :#{app_name}, Oban,
           repo: #{repo_module},
           queues: [
-            default: 10,
-            file_processing: 20,
-            posts: 10,
-            scheduled_jobs: 1,
-            sitemap: 5,
-            newsletters_delivery: 10,
-            notifications: 10
+      #{manual_queue_lines()}
           ],
           plugins: [
             # Pruner: delete completed/discarded jobs after 30 days
