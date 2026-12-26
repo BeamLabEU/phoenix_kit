@@ -961,9 +961,12 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
     case Integrations.get_integration_by_uuid(uuid, :system) do
       {:ok, %{data: %{"oauth_state" => stored_state} = data}}
       when is_binary(stored_state) and stored_state != "" ->
-        if callback_state == stored_state do
-          # Clear the used state token
-          Integrations.save_setup(uuid, Map.delete(data, "oauth_state"))
+        if is_binary(callback_state) and Plug.Crypto.secure_compare(callback_state, stored_state) do
+          # Clear the used state token. Written as blank, not dropped:
+          # `save_setup/2` merges onto the stored row, so a missing key would
+          # leave the token in place and replayable. A blank one is refused
+          # by the guard above.
+          Integrations.save_setup(uuid, Map.put(data, "oauth_state", ""))
           :ok
         else
           {:error, :state_mismatch}

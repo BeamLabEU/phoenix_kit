@@ -343,11 +343,18 @@ defmodule PhoenixKitWeb.Components.Core.UserInfo do
       |> Enum.filter(&(is_binary(&1) and String.trim(&1) != ""))
       |> Enum.join(" ")
 
+    # An organization is its name. A managed one's `email` is an `.invalid`
+    # placeholder, so only its contact address may stand in for a name.
+    managed? = Map.get(user, :managed_by_members) == true
+    org? = managed? or Map.get(user, :account_type) == "organization"
+    email = if managed?, do: Map.get(user, :contact_email), else: Map.get(user, :email)
+
     cond do
+      org? and present?(Map.get(user, :organization_name)) -> user.organization_name
       full != "" -> full
       present?(Map.get(user, :name)) -> Map.get(user, :name)
       present?(Map.get(user, :username)) -> Map.get(user, :username)
-      present?(Map.get(user, :email)) -> user.email |> String.split("@") |> hd()
+      present?(email) -> email |> String.split("@") |> hd()
       true -> nil
     end
   end

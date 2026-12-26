@@ -574,10 +574,13 @@
                           <div class="flex-1 min-w-0">
                             <div class="flex items-center gap-2 flex-wrap">
                               <span class="font-medium text-base-content">
-                                <%= if note.author.first_name || note.author.last_name do %>
-                                  {note.author.first_name} {note.author.last_name}
-                                <% else %>
-                                  {note.author.email}
+                                <%= cond do %>
+                                  <% note.author.managed_by_members -> %>
+                                    {PhoenixKit.Users.Auth.User.display_name(note.author)}
+                                  <% note.author.first_name || note.author.last_name -> %>
+                                    {note.author.first_name} {note.author.last_name}
+                                  <% true -> %>
+                                    {note.author.email}
                                 <% end %>
                               </span>
                               <span class="text-sm text-base-content/50">

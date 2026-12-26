@@ -146,12 +146,16 @@ defmodule PhoenixKit.Workers.OAuthConfigLoader do
   def handle_call(:reload_config, _from, state) do
     case load_oauth_config() do
       :ok ->
-        new_state = %{state | status: :loaded}
+        # Built, not updated: the state has `:reason` (or `:error`) only
+        # after a failed load, and a strict update on a missing key raises.
+        new_state = state |> Map.drop([:reason, :error]) |> Map.put(:status, :loaded)
         Logger.info("OAuth configuration reloaded successfully")
         {:reply, :ok, new_state}
 
       {:error, reason} = error ->
-        new_state = %{state | status: :not_loaded, reason: reason}
+        new_state =
+          state |> Map.delete(:error) |> Map.merge(%{status: :not_loaded, reason: reason})
+
         Logger.warning("OAuth configuration reload failed: #{inspect(reason)}")
         {:reply, error, new_state}
     end

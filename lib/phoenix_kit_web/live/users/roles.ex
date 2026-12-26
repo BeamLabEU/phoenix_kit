@@ -258,24 +258,7 @@ defmodule PhoenixKitWeb.Live.Users.Roles do
 
       with true <- role != nil,
            :ok <- Permissions.can_edit_role_permissions?(scope, role) do
-        grantable = grantable_keys(socket)
-        enabled = Permissions.enabled_module_keys()
-        # Only show keys that are both grantable AND enabled
-        displayable = MapSet.intersection(grantable, enabled)
-        current_keys = Permissions.get_permissions_for_role(role.uuid) |> MapSet.new()
-        editable_checked = MapSet.intersection(current_keys, displayable)
-        # Preserve: keys outside displayable set (not grantable OR disabled modules)
-        preserved = MapSet.difference(current_keys, displayable)
-
-        socket =
-          socket
-          |> assign(:show_permissions_editor, true)
-          |> assign(:permissions_role, role)
-          |> assign(:permissions_role_keys, editable_checked)
-          |> assign(:permissions_grantable_keys, displayable)
-          |> assign(:permissions_preserved_keys, preserved)
-
-        {:noreply, socket}
+        {:noreply, open_permissions_editor(socket, role)}
       else
         {:error, reason} ->
           {:noreply,
@@ -636,18 +619,59 @@ defmodule PhoenixKitWeb.Live.Users.Roles do
     end
   end
 
-  defp reload_permission_editor_data(socket) do
-    role = socket.assigns.permissions_role
-    grantable = grantable_keys(socket)
-    enabled = Permissions.enabled_module_keys()
-    displayable = MapSet.intersection(grantable, enabled)
-    current_keys = Permissions.get_permissions_for_role(role.uuid) |> MapSet.new()
-    editable_checked = MapSet.intersection(current_keys, displayable)
-    preserved = MapSet.difference(current_keys, displayable)
+  defp open_permissions_editor(socket, role) do
+    case permission_editor_sets(socket, role) do
+      {:ok, sets} ->
+        socket
+        |> assign(:show_permissions_editor, true)
+        |> assign(:permissions_role, role)
+        |> assign_permission_editor_sets(sets)
 
+      :error ->
+        put_flash(socket, :error, permissions_unreadable_message())
+    end
+  end
+
+  # A failed read keeps what the editor already shows: an empty answer would
+  # read as "this role holds nothing", and the next Save would then revoke
+  # every key the role holds, the preserved ones included.
+  defp reload_permission_editor_data(socket) do
+    case permission_editor_sets(socket, socket.assigns.permissions_role) do
+      {:ok, sets} -> assign_permission_editor_sets(socket, sets)
+      :error -> put_flash(socket, :error, permissions_unreadable_message())
+    end
+  end
+
+  defp permission_editor_sets(socket, role) do
+    case Permissions.fetch_permissions_for_role(role.uuid) do
+      {:ok, keys} ->
+        current_keys = MapSet.new(keys)
+        grantable = grantable_keys(socket)
+        enabled = Permissions.enabled_module_keys()
+        # Only show keys that are both grantable AND enabled
+        displayable = MapSet.intersection(grantable, enabled)
+
+        {:ok,
+         %{
+           displayable: displayable,
+           checked: MapSet.intersection(current_keys, displayable),
+           # Preserve: keys outside displayable set (not grantable OR disabled modules)
+           preserved: MapSet.difference(current_keys, displayable)
+         }}
+
+      {:error, _reason} ->
+        :error
+    end
+  end
+
+  defp assign_permission_editor_sets(socket, sets) do
     socket
-    |> assign(:permissions_grantable_keys, displayable)
-    |> assign(:permissions_role_keys, editable_checked)
-    |> assign(:permissions_preserved_keys, preserved)
+    |> assign(:permissions_grantable_keys, sets.displayable)
+    |> assign(:permissions_role_keys, sets.checked)
+    |> assign(:permissions_preserved_keys, sets.preserved)
+  end
+
+  defp permissions_unreadable_message do
+    gettext("The role's permissions could not be read. Nothing was changed; try again.")
   end
 end

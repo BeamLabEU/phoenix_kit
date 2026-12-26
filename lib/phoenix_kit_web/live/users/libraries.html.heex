@@ -114,7 +114,7 @@
                     {gettext("Trashed")}
                   </span>
                 </td>
-                <td class="text-sm">{(library.owner && library.owner.email) || "—"}</td>
+                <td class="text-sm">{(library.owner && shown_address(library.owner)) || "—"}</td>
                 <td class="text-right">{row.members}</td>
                 <td class="text-right">{row.files}</td>
                 <td class="text-right">{PhoenixKit.Utils.Format.bytes(row.bytes)}</td>

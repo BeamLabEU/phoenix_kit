@@ -381,7 +381,11 @@ defmodule PhoenixKitWeb.Live.Users.Users do
         ),
       button_text: if(is_active_bool, do: gettext("Deactivate"), else: gettext("Activate")),
       action: "toggle_user_status",
-      user_uuid: user_uuid
+      user_uuid: user_uuid,
+      # What the dialog showed. The confirm handler re-reads the user and acts
+      # only while this still holds, or a second admin confirming the same
+      # dialog would reverse the first.
+      expected: is_active_bool
     }
 
     {:noreply, assign(socket, :confirmation_modal, confirmation_modal)}
@@ -404,7 +408,8 @@ defmodule PhoenixKitWeb.Live.Users.Users do
         ),
       button_text: if(is_confirmed_bool, do: gettext("Unconfirm"), else: gettext("Confirm")),
       action: "toggle_user_confirmation",
-      user_uuid: user_uuid
+      user_uuid: user_uuid,
+      expected: is_confirmed_bool
     }
 
     {:noreply, assign(socket, :confirmation_modal, confirmation_modal)}
@@ -415,16 +420,18 @@ defmodule PhoenixKitWeb.Live.Users.Users do
   end
 
   def handle_event("confirm_action", %{"action" => action, "user_uuid" => user_uuid}, socket) do
+    expected = expected_state(socket.assigns.confirmation_modal, action, user_uuid)
+
     # Close modal first
     socket = assign(socket, :confirmation_modal, %{show: false})
 
     # Execute the confirmed action
     case action do
       "toggle_user_status" ->
-        handle_toggle_user_status(%{"user_uuid" => user_uuid}, socket)
+        handle_toggle_user_status(%{"user_uuid" => user_uuid}, socket, expected)
 
       "toggle_user_confirmation" ->
-        handle_toggle_user_confirmation(%{"user_uuid" => user_uuid}, socket)
+        handle_toggle_user_confirmation(%{"user_uuid" => user_uuid}, socket, expected)
 
       _ ->
         {:noreply, socket}
@@ -458,27 +465,57 @@ defmodule PhoenixKitWeb.Live.Users.Users do
   end
 
   # Keep the original handlers private for internal use
-  defp handle_toggle_user_status(%{"user_uuid" => user_uuid}, socket) do
+  # The state the open dialog described, or nil when the event did not come
+  # from that dialog.
+  defp expected_state(
+         %{action: action, user_uuid: user_uuid, expected: expected},
+         action,
+         user_uuid
+       )
+       when is_boolean(expected),
+       do: expected
+
+  defp expected_state(_modal, _action, _user_uuid), do: nil
+
+  defp already_changed(socket) do
+    {:noreply,
+     socket
+     |> put_flash(:info, gettext("Someone else already changed this user. Nothing was changed."))
+     |> load_users()
+     |> load_stats()}
+  end
+
+  defp handle_toggle_user_status(%{"user_uuid" => user_uuid}, socket, expected \\ nil) do
     current_user = socket.assigns.phoenix_kit_current_user
     user = Auth.get_user!(user_uuid)
 
-    if current_user.uuid == user.uuid do
-      socket = put_flash(socket, :error, gettext("Cannot modify your own status"))
-      {:noreply, socket}
-    else
-      toggle_user_status_safely(socket, user)
+    cond do
+      current_user.uuid == user.uuid ->
+        socket = put_flash(socket, :error, gettext("Cannot modify your own status"))
+        {:noreply, socket}
+
+      is_boolean(expected) and user.is_active != expected ->
+        already_changed(socket)
+
+      true ->
+        toggle_user_status_safely(socket, user)
     end
   end
 
-  defp handle_toggle_user_confirmation(%{"user_uuid" => user_uuid}, socket) do
+  defp handle_toggle_user_confirmation(%{"user_uuid" => user_uuid}, socket, expected \\ nil) do
     current_user = socket.assigns.phoenix_kit_current_user
     user = Auth.get_user!(user_uuid)
 
-    if current_user.uuid == user.uuid do
-      socket = put_flash(socket, :error, gettext("Cannot modify your own confirmation status"))
-      {:noreply, socket}
-    else
-      toggle_user_confirmation_safely(socket, user)
+    cond do
+      current_user.uuid == user.uuid ->
+        socket = put_flash(socket, :error, gettext("Cannot modify your own confirmation status"))
+        {:noreply, socket}
+
+      is_boolean(expected) and not is_nil(user.confirmed_at) != expected ->
+        already_changed(socket)
+
+      true ->
+        toggle_user_confirmation_safely(socket, user)
     end
   end
 

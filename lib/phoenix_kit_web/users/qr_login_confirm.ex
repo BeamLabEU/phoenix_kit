@@ -17,11 +17,16 @@ defmodule PhoenixKitWeb.Users.QrLoginConfirm do
 
   alias PhoenixKit.Users.QrLogin, as: QrLoginContext
   alias PhoenixKit.Utils.Routes
+  alias PhoenixKitWeb.Users.MultiSession
 
-  def mount(%{"token" => token}, _session, socket) do
+  def mount(%{"token" => token}, session, socket) do
     socket =
       socket
       |> assign(:token, token)
+      # A session someone signed in to as this person must not be able to
+      # mint a session of its own for them: the approved browser gets a plain
+      # sign-in, which nothing afterwards can tell from the person's own.
+      |> assign(:impersonated, MultiSession.impersonated?(session))
       |> assign(:project_title, PhoenixKit.Settings.get_project_title())
       |> assign(:page_title, gettext("Approve sign-in"))
 
@@ -110,6 +115,15 @@ defmodule PhoenixKitWeb.Users.QrLoginConfirm do
       )
 
       {:expired, %{}}
+  end
+
+  def handle_event("keyfob_approve", _params, %{assigns: %{impersonated: true}} = socket) do
+    {:noreply,
+     put_flash(
+       socket,
+       :error,
+       gettext("A sign-in cannot be approved while you are signed in as another user.")
+     )}
   end
 
   def handle_event("keyfob_approve", _params, socket) do
