@@ -1,8 +1,7 @@
 defmodule PhoenixKit.Integration.ConsoleAgentHostItemsTest do
   @moduledoc """
   The host application's own console items (`config :phoenix_kit, console_items:`), their
-  isolation (a failing callback sends the heartbeat alone), `notify`, and the reply's
-  capabilities.
+  isolation (a failing callback sends the heartbeat alone), and the reply's capabilities.
   """
   use PhoenixKit.DataCase, async: false
 
@@ -19,7 +18,6 @@ defmodule PhoenixKit.Integration.ConsoleAgentHostItemsTest do
           kind: :status,
           title: "Shelly sign-in",
           sensitivity: :ops,
-          notify: :error,
           collect: {__MODULE__, :sign_in}
         },
         %{key: "app.sign_in", kind: :stat, title: "Twice", collect: {__MODULE__, :one}},
@@ -30,7 +28,6 @@ defmodule PhoenixKit.Integration.ConsoleAgentHostItemsTest do
           key: "app.devices",
           kind: :stat,
           title: "Devices online",
-          notify: true,
           collect: {__MODULE__, :one}
         },
         %{
@@ -38,7 +35,6 @@ defmodule PhoenixKit.Integration.ConsoleAgentHostItemsTest do
           kind: :stat,
           title: "Hourly",
           every: :hourly,
-          notify: :warning,
           collect: {__MODULE__, :one}
         },
         %{
@@ -46,14 +42,12 @@ defmodule PhoenixKit.Integration.ConsoleAgentHostItemsTest do
           kind: :table,
           title: "Users",
           personal_data: true,
-          notify: :error,
           collect: {__MODULE__, :one}
         },
         %{
           key: "app.loud",
           kind: :stat,
           title: "Loud",
-          notify: :loud,
           collect: {__MODULE__, :one}
         },
         %{key: "app.plain", kind: :stat, title: "Plain", collect: {__MODULE__, :one}}
@@ -163,39 +157,11 @@ defmodule PhoenixKit.Integration.ConsoleAgentHostItemsTest do
     assert Items.host_status() == :ok
   end
 
-  test "notify: kept on check-in items, dropped on hourly, personal or bad values" do
-    items = app_items()
-    assert items["app.sign_in"].notify == :error
-    assert items["app.devices"].notify == :error
-    assert items["app.hourly"].notify == nil
-    assert items["app.users"].notify == nil
-    assert items["app.loud"].notify == nil
-    assert items["app.plain"].notify == nil
-  end
-
-  test "notify goes into the manifest only when set, and changes its hash", %{link: link} do
+  test "an item's manifest entry carries no notify field", %{link: link} do
     {:ok, link} = Items.set_enabled(link, "app.plain", true)
-    plain = Items.manifest(link)
-    assert [entry] = plain
-    refute Map.has_key?(entry, "notify")
-
-    {:ok, link} = Items.set_enabled(link, "app.sign_in", true)
-    manifest = Items.manifest(link)
-
-    assert %{"notify" => "error", "source" => "app"} =
-             Enum.find(manifest, &(&1["key"] == "app.sign_in"))
-
-    # The same entry without notify hashes differently: turning notify on resends it.
-    without = Enum.map(manifest, &Map.delete(&1, "notify"))
-    refute Items.manifest_hash(without) == Items.manifest_hash(manifest)
-  end
-
-  test "a core item's manifest entry has no notify key (existing hashes are unchanged)", %{
-    link: link
-  } do
     {:ok, link} = Items.set_enabled(link, "core.failed_jobs", true)
-    assert [entry] = Items.manifest(link)
-    refute Map.has_key?(entry, "notify")
+    assert [_, _] = manifest = Items.manifest(link)
+    refute Enum.any?(manifest, &Map.has_key?(&1, "notify"))
   end
 
   test "a host callback that raises sends the heartbeat alone: no manifest, values or tombstones",

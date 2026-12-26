@@ -21,13 +21,19 @@ defmodule PhoenixKit.ConsoleAgent do
   `PhoenixKit.ConsoleAgent.CheckIn` runs each check-in. The Oban worker schedules one
   job per active link, and the watchdog cron replaces lost jobs.
 
+  ## Notices
+
+  `notify/2` and `resolve/2` let the site's own code tell its console that something
+  happened ("Shelly signed out all accounts"), for the console to tell its people:
+  `PhoenixKit.ConsoleAgent.Notices`. Off for a link until a site admin turns notices on.
+
   A link is never deleted by the agent itself. A console that revokes the link pauses it;
   an admin forgets it (`forget/2`).
   """
 
   import Ecto.Query
 
-  alias PhoenixKit.ConsoleAgent.{CheckIn, CheckInWorker, Client, Crypto, Link, Live}
+  alias PhoenixKit.ConsoleAgent.{CheckIn, CheckInWorker, Client, Crypto, Link, Live, Notices}
   alias PhoenixKit.Integrations.Encryption
   alias PhoenixKit.RepoHelper
   alias PhoenixKit.Settings
@@ -50,6 +56,26 @@ defmodule PhoenixKit.ConsoleAgent do
   @spec default_console_url() :: String.t()
   def default_console_url,
     do: Application.get_env(:phoenix_kit, :console_url, @default_console_url)
+
+  @doc """
+  Tells the console that something happened on this site, in the site's words. `key`
+  names the condition (`"shelly.signed_out"`); options `:level` (`:info`, `:warning` (the
+  default), `:critical`), `:title` (required) and `:message`. Cheap to call on every poll:
+  a repeat of what the console was last told writes nothing. See
+  `PhoenixKit.ConsoleAgent.Notices`.
+
+      PhoenixKit.ConsoleAgent.notify("shelly.signed_out",
+        level: :critical,
+        title: "Shelly signed out all accounts",
+        message: "Boilers can't be controlled until someone signs in again on the Devices page."
+      )
+  """
+  @spec notify(String.t(), keyword()) :: :ok | {:error, atom()}
+  defdelegate notify(key, opts \\ []), to: Notices
+
+  @doc "Says the condition `key` raised with `notify/2` is over (option `:message`)."
+  @spec resolve(String.t(), keyword()) :: :ok | {:error, atom()}
+  defdelegate resolve(key, opts \\ []), to: Notices
 
   @doc "Every link, newest first."
   @spec list_links() :: [Link.t()]

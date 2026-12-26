@@ -733,7 +733,7 @@ msgstr "Lista con viñetas"
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1334
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1402
 #: lib/phoenix_kit_web/live/settings/api_oauth_panel.ex:963
-#: lib/phoenix_kit_web/live/settings/console.ex:514
+#: lib/phoenix_kit_web/live/settings/console.ex:615
 #: lib/phoenix_kit_web/live/settings/organization.html.heex:481
 #: lib/phoenix_kit_web/live/settings/send_profile_form.html.heex:155
 #: lib/phoenix_kit_web/live/settings/users.html.heex:1013
@@ -4052,8 +4052,8 @@ msgstr "Conecte servicios externos para usarlos en todos los módulos"
 #: lib/phoenix_kit_web/live/components/connected_apps.ex:329
 #: lib/phoenix_kit_web/live/components/pending_approvals.ex:347
 #: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:382
-#: lib/phoenix_kit_web/live/settings/console.ex:392
-#: lib/phoenix_kit_web/live/settings/console.ex:594
+#: lib/phoenix_kit_web/live/settings/console.ex:489
+#: lib/phoenix_kit_web/live/settings/console.ex:695
 #: lib/phoenix_kit_web/live/settings/email_sending.ex:588
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:79
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:133
@@ -4755,7 +4755,7 @@ msgstr "No hay invitaciones pendientes"
 #: lib/phoenix_kit_web/components/core/integration_picker.ex:362
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:34
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:362
-#: lib/phoenix_kit_web/live/settings/console.ex:597
+#: lib/phoenix_kit_web/live/settings/console.ex:698
 #: lib/phoenix_kit_web/live/settings/email_sending.ex:590
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:86
 #: lib/phoenix_kit_web/live/settings/integrations.ex:347
@@ -4811,8 +4811,8 @@ msgid "Org"
 msgstr "Org."
 
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:443
-#: lib/phoenix_kit_web/live/settings/console.ex:500
-#: lib/phoenix_kit_web/live/settings/console.ex:556
+#: lib/phoenix_kit_web/live/settings/console.ex:601
+#: lib/phoenix_kit_web/live/settings/console.ex:657
 #: lib/phoenix_kit_web/live/settings/organization.ex:47
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:62
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:242
@@ -13150,8 +13150,8 @@ msgstr "Backoffice"
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:527
 #: lib/phoenix_kit_web/components/core/admin_label.ex:66
 #: lib/phoenix_kit_web/live/settings/console.ex:38
-#: lib/phoenix_kit_web/live/settings/console.ex:495
-#: lib/phoenix_kit_web/live/settings/console.ex:554
+#: lib/phoenix_kit_web/live/settings/console.ex:596
+#: lib/phoenix_kit_web/live/settings/console.ex:655
 #, elixir-autogen, elixir-format
 msgid "Console"
 msgstr "Consola"
@@ -17544,7 +17544,7 @@ msgstr "Página %{page} de %{pages}"
 #: lib/phoenix_kit_web/components/core/upload_manager.ex:353
 #: lib/phoenix_kit_web/live/components/library_activity.ex:289
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:137
-#: lib/phoenix_kit_web/live/settings/console.ex:646
+#: lib/phoenix_kit_web/live/settings/console.ex:747
 #, elixir-autogen, elixir-format
 msgid "Pause"
 msgstr "Pausar"
@@ -17567,7 +17567,7 @@ msgstr "Pausa solicitada: el lote actual está terminando"
 #: lib/phoenix_kit_web/live/components/library_activity.ex:282
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:296
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:350
-#: lib/phoenix_kit_web/live/settings/console.ex:404
+#: lib/phoenix_kit_web/live/settings/console.ex:501
 #, elixir-autogen, elixir-format
 msgid "Paused"
 msgstr "En pausa"
@@ -17613,7 +17613,7 @@ msgstr "Rescates"
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex:338
 #: lib/phoenix_kit_web/live/components/library_activity.ex:290
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:147
-#: lib/phoenix_kit_web/live/settings/console.ex:654
+#: lib/phoenix_kit_web/live/settings/console.ex:755
 #, elixir-autogen, elixir-format
 msgid "Resume"
 msgstr "Reanudar"
@@ -20583,7 +20583,7 @@ msgstr "API pública"
 
 #: lib/phoenix_kit_web/components/personal_key_display.ex:108
 #: lib/phoenix_kit_web/live/settings/api.ex:1528
-#: lib/phoenix_kit_web/live/settings/console.ex:402
+#: lib/phoenix_kit_web/live/settings/console.ex:499
 #, elixir-autogen, elixir-format
 msgid "Revoked"
 msgstr "Revocado"
@@ -28437,7 +28437,7 @@ msgid "Browse more"
 msgstr "Ver más"
 
 #: lib/phoenix_kit_web/live/notifications/settings.ex:400
-#: lib/phoenix_kit_web/live/settings/console.ex:470
+#: lib/phoenix_kit_web/live/settings/console.ex:571
 #, elixir-autogen, elixir-format
 msgid "Connect"
 msgstr "Conectar"
@@ -29699,7 +29699,7 @@ msgid "The check stopped unexpectedly. Try again in a moment."
 msgstr "La comprobación se detuvo inesperadamente. Inténtelo de nuevo en un momento."
 
 #: lib/phoenix_kit_web/components/core/ses_region_check.ex:255
-#: lib/phoenix_kit_web/live/settings/console.ex:468
+#: lib/phoenix_kit_web/live/settings/console.ex:569
 #, elixir-autogen, elixir-format
 msgid "Checking…"
 msgstr "Comprobando…"
@@ -30608,12 +30608,12 @@ msgstr "%{name} de un lado, %{inverse} del otro"
 msgid "%{name}, the same for both organizations"
 msgstr "%{name}, igual para ambas organizaciones"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:339
+#: lib/phoenix_kit_web/live/settings/console.ex:436
 #, elixir-autogen, elixir-format
 msgid "A check-in is running right now. Try again in a moment."
 msgstr "Ya se está enviando el estado. Vuelve a intentarlo en un momento."
 
-#: lib/phoenix_kit_web/live/settings/console.ex:475
+#: lib/phoenix_kit_web/live/settings/console.ex:577
 #, elixir-autogen, elixir-format
 msgid "A linking request to %{console} is open. Connect again to start over."
 msgstr "Hay una solicitud de vinculación pendiente con %{console}. Conéctate de nuevo para volver a empezar."
@@ -30638,12 +30638,12 @@ msgstr "Un vínculo registrado, como cliente y proveedor. No concede ningún acc
 msgid "Added"
 msgstr "Agregado"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:581
+#: lib/phoenix_kit_web/live/settings/console.ex:683
 #, elixir-autogen, elixir-format
 msgid "Always shared with this console: a heartbeat (that the site is up, its address, its name and its PhoenixKit version)."
 msgstr "Esta consola siempre recibe una señal de actividad con la dirección, el nombre y la versión de PhoenixKit del sitio."
 
-#: lib/phoenix_kit_web/live/settings/console.ex:626
+#: lib/phoenix_kit_web/live/settings/console.ex:727
 #, elixir-autogen, elixir-format
 msgid "Always stay connected"
 msgstr "Mantener siempre la conexión"
@@ -30653,7 +30653,7 @@ msgstr "Mantener siempre la conexión"
 msgid "Archive this type? Its links stay; no new link of this type can be made."
 msgstr "¿Archivar este tipo? Sus vínculos se conservan; no se podrá crear ningún vínculo nuevo de este tipo."
 
-#: lib/phoenix_kit_web/live/settings/console.ex:398
+#: lib/phoenix_kit_web/live/settings/console.ex:495
 #, elixir-autogen, elixir-format
 msgid "Awaiting the owner"
 msgstr "Esperando al propietario"
@@ -30668,7 +30668,7 @@ msgstr "Entre organizaciones"
 msgid "Both names read before the other organization's name: \"Client of Acme\" on one page, \"Supplier of Borealis\" on the other."
 msgstr "Ambos nombres se leen delante del nombre de la otra organización: «Cliente de Acme» en una página, «Proveedor de Borealis» en la otra."
 
-#: lib/phoenix_kit_web/live/settings/console.ex:638
+#: lib/phoenix_kit_web/live/settings/console.ex:739
 #, elixir-autogen, elixir-format
 msgid "Check in now"
 msgstr "Enviar estado ahora"
@@ -30693,33 +30693,33 @@ msgstr "Envío de estado reanudado."
 msgid "Checked in."
 msgstr "Estado enviado."
 
-#: lib/phoenix_kit_web/live/settings/console.ex:511
+#: lib/phoenix_kit_web/live/settings/console.ex:612
 #, elixir-autogen, elixir-format
 msgid "Confirm and link"
 msgstr "Confirmar y vincular"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:484
+#: lib/phoenix_kit_web/live/settings/console.ex:585
 #, elixir-autogen, elixir-format
 msgid "Confirm the link"
 msgstr "Confirmar la vinculación"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:430
+#: lib/phoenix_kit_web/live/settings/console.ex:531
 #, elixir-autogen, elixir-format
 msgid "Connect to a console"
 msgstr "Conectar a una consola"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:446
+#: lib/phoenix_kit_web/live/settings/console.ex:547
 #, elixir-autogen, elixir-format
 msgid "Console address"
 msgstr "Dirección de la consola"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:502
-#: lib/phoenix_kit_web/live/settings/console.ex:572
+#: lib/phoenix_kit_web/live/settings/console.ex:603
+#: lib/phoenix_kit_web/live/settings/console.ex:673
 #, elixir-autogen, elixir-format
 msgid "Console key"
 msgstr "Clave de la consola"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:395
+#: lib/phoenix_kit_web/live/settings/console.ex:492
 #, elixir-autogen, elixir-format
 msgid "Copy detected"
 msgstr "Copia detectada"
@@ -30744,7 +30744,7 @@ msgstr "Cada una tiene su propio nombre"
 msgid "Each is a partner of the other. The link has no direction."
 msgstr "Cada una es socia de la otra. El vínculo no tiene dirección."
 
-#: lib/phoenix_kit_web/live/settings/console.ex:435
+#: lib/phoenix_kit_web/live/settings/console.ex:537
 #, elixir-autogen, elixir-format
 msgid "Encryption is off on this site, so the key this site signs with is stored in the database as it is: anyone with a copy of the database can act as this site towards the console. Turn encryption on first (see Integrations)."
 msgstr "El cifrado está desactivado en este sitio. La clave de firma se guarda sin cifrar en la base de datos. Quien tenga una copia de la base de datos puede hacerse pasar por este sitio ante la consola. Activa primero el cifrado en Integraciones."
@@ -30779,7 +30779,7 @@ msgstr "Finalizado"
 msgid "Enter the console's address, starting with https://."
 msgstr "Introduce la dirección de la consola empezando por https://."
 
-#: lib/phoenix_kit_web/live/settings/console.ex:681
+#: lib/phoenix_kit_web/live/settings/console.ex:783
 #, elixir-autogen, elixir-format
 msgid "Everything here is off until you switch it on. Switching an item off tells the console to delete what it holds of it."
 msgstr "Todo está desactivado hasta que lo actives. Al desactivar un elemento, se pide a la consola que borre los datos que haya guardado de él."
@@ -30804,13 +30804,13 @@ msgstr "Por ejemplo: Socio"
 msgid "For example: Supplier of"
 msgstr "Por ejemplo: Proveedor de"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:664
-#: lib/phoenix_kit_web/live/settings/console.ex:669
+#: lib/phoenix_kit_web/live/settings/console.ex:765
+#: lib/phoenix_kit_web/live/settings/console.ex:770
 #, elixir-autogen, elixir-format
 msgid "Forget link"
 msgstr "Olvidar vínculo"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:663
+#: lib/phoenix_kit_web/live/settings/console.ex:764
 #, elixir-autogen, elixir-format
 msgid "Forget this link?"
 msgstr "¿Olvidar este vínculo?"
@@ -30825,17 +30825,17 @@ msgstr "Cómo pueden estar vinculadas las cuentas. Para una persona en una organ
 msgid "How do the two organizations read it?"
 msgstr "¿Cómo la ve cada organización?"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:560
+#: lib/phoenix_kit_web/live/settings/console.ex:661
 #, elixir-autogen, elixir-format
 msgid "Last check-in"
 msgstr "Último envío de estado"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:569
+#: lib/phoenix_kit_web/live/settings/console.ex:670
 #, elixir-autogen, elixir-format
 msgid "Last error"
 msgstr "Último error"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:562
+#: lib/phoenix_kit_web/live/settings/console.ex:663
 #, elixir-autogen, elixir-format
 msgid "Last success"
 msgstr "Último envío correcto"
@@ -30845,7 +30845,7 @@ msgstr "Último envío correcto"
 msgid "Link this site to a PhoenixKit Console to see it with your other sites."
 msgstr "Vincula este sitio a una consola de PhoenixKit para verlo junto a tus otros sitios."
 
-#: lib/phoenix_kit_web/live/settings/console.ex:558
+#: lib/phoenix_kit_web/live/settings/console.ex:659
 #, elixir-autogen, elixir-format
 msgid "Linked as"
 msgstr "Vinculado como"
@@ -30855,7 +30855,7 @@ msgstr "Vinculado como"
 msgid "Linked. This site now checks in with the console."
 msgstr "Vinculado. El sitio ya envía su estado a la consola."
 
-#: lib/phoenix_kit_web/live/settings/console.ex:406
+#: lib/phoenix_kit_web/live/settings/console.ex:503
 #, elixir-autogen, elixir-format
 msgid "Linking"
 msgstr "Vinculando"
@@ -30875,7 +30875,7 @@ msgstr "Vincula dos organizaciones, cada una con su propio nombre para el víncu
 msgid "Links two organizations, the same for both. It grants no access."
 msgstr "Vincula dos organizaciones, igual para ambas. No concede ningún acceso."
 
-#: lib/phoenix_kit_web/live/settings/console.ex:592
+#: lib/phoenix_kit_web/live/settings/console.ex:693
 #, elixir-autogen, elixir-format
 msgid "Live view"
 msgstr "Vista en directo"
@@ -30890,7 +30890,7 @@ msgstr "Nombre del lado de la primera organización"
 msgid "Name on the other organization's side"
 msgstr "Nombre del lado de la otra organización"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:565
+#: lib/phoenix_kit_web/live/settings/console.ex:666
 #, elixir-autogen, elixir-format
 msgid "Next check-in"
 msgstr "Próximo envío de estado"
@@ -30910,7 +30910,7 @@ msgstr "Ninguna otra organización coincide."
 msgid "No relationships yet"
 msgstr "Aún no hay relaciones"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:400
+#: lib/phoenix_kit_web/live/settings/console.ex:497
 #, elixir-autogen, elixir-format
 msgid "Not reaching"
 msgstr "Sin comunicación"
@@ -30962,12 +30962,12 @@ msgstr "Relaciones con otras organizaciones"
 msgid "Shared."
 msgstr "Compartido."
 
-#: lib/phoenix_kit_web/live/settings/console.ex:355
+#: lib/phoenix_kit_web/live/settings/console.ex:452
 #, elixir-autogen, elixir-format
 msgid "Something went wrong talking to the console."
 msgstr "Se produjo un error al comunicarse con la consola."
 
-#: lib/phoenix_kit_web/live/settings/console.ex:401
+#: lib/phoenix_kit_web/live/settings/console.ex:498
 #, elixir-autogen, elixir-format
 msgid "Starting"
 msgstr "Iniciando"
@@ -30982,7 +30982,7 @@ msgstr "No ha funcionado. Vuelve a intentarlo."
 msgid "That item can't be shared."
 msgstr "No se puede compartir este elemento."
 
-#: lib/phoenix_kit_web/live/settings/console.ex:208
+#: lib/phoenix_kit_web/live/settings/console.ex:264
 #, elixir-autogen, elixir-format
 msgid "A console accepts up to %{count} shared items. Switch one off first."
 msgstr "Una consola acepta hasta %{count} elementos compartidos. Desactiva uno primero."
@@ -30992,17 +30992,17 @@ msgstr "Una consola acepta hasta %{count} elementos compartidos. Desactiva uno p
 msgid "The connection opens only while someone is looking."
 msgstr "La conexión solo se abre cuando alguien está mirando."
 
-#: lib/phoenix_kit_web/live/settings/console.ex:353
+#: lib/phoenix_kit_web/live/settings/console.ex:450
 #, elixir-autogen, elixir-format
 msgid "The console answered with HTTP %{status}."
 msgstr "La consola respondió con HTTP %{status}."
 
-#: lib/phoenix_kit_web/live/settings/console.ex:612
+#: lib/phoenix_kit_web/live/settings/console.ex:714
 #, elixir-autogen, elixir-format
 msgid "The console can't start live view on this site by itself: this site's address isn't https, or the console's wake-up calls don't reach it (a firewall, a private network or a password in front of it). Keeping a connection open makes live view work; it costs one idle connection."
 msgstr "La consola no puede iniciar la vista en directo por sí sola. El sitio no usa HTTPS o las solicitudes de activación no llegan por un cortafuegos, una red privada o una contraseña. Mantener la conexión abierta permite la vista en directo y ocupa una conexión inactiva."
 
-#: lib/phoenix_kit_web/live/settings/console.ex:350
+#: lib/phoenix_kit_web/live/settings/console.ex:447
 #, elixir-autogen, elixir-format
 msgid "The console could not be reached."
 msgstr "No se pudo contactar con la consola."
@@ -31012,34 +31012,34 @@ msgstr "No se pudo contactar con la consola."
 msgid "The console did not approve the link."
 msgstr "La consola no aprobó la vinculación."
 
-#: lib/phoenix_kit_web/live/settings/console.ex:345
-#: lib/phoenix_kit_web/live/settings/console.ex:348
+#: lib/phoenix_kit_web/live/settings/console.ex:442
+#: lib/phoenix_kit_web/live/settings/console.ex:445
 #, elixir-autogen, elixir-format
 msgid "The console refused: %{reason}"
 msgstr "La consola rechazó la solicitud (%{reason})."
 
-#: lib/phoenix_kit_web/live/settings/console.ex:337
+#: lib/phoenix_kit_web/live/settings/console.ex:434
 #, elixir-autogen, elixir-format
 msgid "The console revoked this link."
 msgstr "La consola revocó este vínculo."
 
-#: lib/phoenix_kit_web/live/settings/console.ex:541
+#: lib/phoenix_kit_web/live/settings/console.ex:643
 #, elixir-autogen, elixir-format
 msgid "The console revoked this link. Its key is kept here until you forget the link."
 msgstr "La consola revocó este vínculo. La clave se conserva aquí hasta que olvides el vínculo."
 
-#: lib/phoenix_kit_web/live/settings/console.ex:365
+#: lib/phoenix_kit_web/live/settings/console.ex:463
 #, elixir-autogen, elixir-format
 msgid "The console saw another copy of this site (a database copied to another server) check in with this link. Nothing more is sent until the console's owner decides which copy to keep."
 msgstr "La consola recibió el estado de otra copia del sitio mediante este vínculo, con la base de datos copiada en otro servidor. No se enviarán más datos hasta que el propietario de la consola decida qué copia conservar."
 
-#: lib/phoenix_kit_web/live/settings/console.ex:371
+#: lib/phoenix_kit_web/live/settings/console.ex:469
 #, elixir-autogen, elixir-format
 msgid "The console saw this site come back with an older state, as after a restore from backup. The console's owner has to confirm it before it counts again."
 msgstr "La consola detectó que el sitio volvió a un estado anterior, como tras restaurar una copia de seguridad. El propietario de la consola debe confirmarlo para que vuelva a contar."
 
-#: lib/phoenix_kit_web/live/settings/console.ex:223
-#: lib/phoenix_kit_web/live/settings/console.ex:231
+#: lib/phoenix_kit_web/live/settings/console.ex:279
+#: lib/phoenix_kit_web/live/settings/console.ex:287
 #, elixir-autogen, elixir-format
 msgid "The link changed meanwhile. Check it again."
 msgstr "El vínculo ha cambiado. Revísalo de nuevo."
@@ -31069,7 +31069,7 @@ msgstr "Se finalizó la relación."
 msgid "The same for both"
 msgstr "Igual para ambas"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:660
+#: lib/phoenix_kit_web/live/settings/console.ex:762
 #, elixir-autogen, elixir-format
 msgid "The site stops reporting and its key is deleted. Linking again creates a new key."
 msgstr "El sitio dejará de enviar datos y se eliminará su clave. Al volver a vincularlo se creará otra clave."
@@ -31084,27 +31084,27 @@ msgstr "Estas dos organizaciones ya tienen esta relación."
 msgid "This link can't be resumed."
 msgstr "No se puede reanudar este vínculo."
 
-#: lib/phoenix_kit_web/live/settings/console.ex:338
+#: lib/phoenix_kit_web/live/settings/console.ex:435
 #, elixir-autogen, elixir-format
 msgid "This link isn't checking in. Resume it first."
 msgstr "Este vínculo no envía su estado. Reanúdalo primero."
 
-#: lib/phoenix_kit_web/live/settings/console.ex:340
+#: lib/phoenix_kit_web/live/settings/console.ex:437
 #, elixir-autogen, elixir-format
 msgid "This link was changed meanwhile. Reload the page."
 msgstr "El vínculo ha cambiado. Vuelve a cargar la página."
 
-#: lib/phoenix_kit_web/live/settings/console.ex:335
+#: lib/phoenix_kit_web/live/settings/console.ex:432
 #, elixir-autogen, elixir-format
 msgid "This linking request expired. Start again."
 msgstr "La solicitud de vinculación ha caducado. Vuelve a empezar."
 
-#: lib/phoenix_kit_web/live/settings/console.ex:330
+#: lib/phoenix_kit_web/live/settings/console.ex:427
 #, elixir-autogen, elixir-format
 msgid "This linking request is unknown or already used. Start again."
 msgstr "La solicitud de vinculación es desconocida o ya se usó. Vuelve a empezar."
 
-#: lib/phoenix_kit_web/live/settings/console.ex:333
+#: lib/phoenix_kit_web/live/settings/console.ex:430
 #, elixir-autogen, elixir-format
 msgid "This linking request was started by another admin."
 msgstr "Otro administrador inició esta solicitud de vinculación."
@@ -31124,7 +31124,7 @@ msgstr "Este sitio ya está vinculado. Olvida el vínculo antes de crear otro."
 msgid "This site is no longer linked to the console."
 msgstr "Este sitio ya no está vinculado a la consola."
 
-#: lib/phoenix_kit_web/live/settings/console.ex:546
+#: lib/phoenix_kit_web/live/settings/console.ex:648
 #, elixir-autogen, elixir-format
 msgid "This site now answers at %{now}, but was linked as %{bound}. Check-ins keep reporting the linked address; to link the new address, forget the link and connect again."
 msgstr "El sitio ahora responde en %{now}, pero se vinculó como %{bound}. El envío de estado sigue indicando la dirección vinculada. Para usar la nueva, olvida el vínculo y vuelve a conectarte."
@@ -31134,13 +31134,13 @@ msgstr "El sitio ahora responde en %{now}, pero se vinculó como %{bound}. El en
 msgid "This site now keeps a connection to the console open."
 msgstr "El sitio ahora mantiene abierta una conexión con la consola."
 
-#: lib/phoenix_kit_web/live/settings/console.ex:359
+#: lib/phoenix_kit_web/live/settings/console.ex:457
 #, elixir-autogen, elixir-format
 msgid "This site's console key can't be read: the encryption key changed, or this database came from another environment. Restore the key, or forget the link and link again."
 msgstr "No se puede leer la clave de consola del sitio. Cambió la clave de cifrado o la base de datos procede de otro entorno. Restaura la clave u olvida el vínculo y vuelve a vincular el sitio."
 
-#: lib/phoenix_kit_web/live/settings/console.ex:506
-#: lib/phoenix_kit_web/live/settings/console.ex:576
+#: lib/phoenix_kit_web/live/settings/console.ex:607
+#: lib/phoenix_kit_web/live/settings/console.ex:677
 #, elixir-autogen, elixir-format
 msgid "This site's key"
 msgstr "Clave del sitio"
@@ -31150,7 +31150,7 @@ msgstr "Clave del sitio"
 msgid "Two organizations"
 msgstr "Dos organizaciones"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:405
+#: lib/phoenix_kit_web/live/settings/console.ex:502
 #, elixir-autogen, elixir-format
 msgid "Waiting for you"
 msgstr "Esperando tu confirmación"
@@ -31160,7 +31160,7 @@ msgstr "Esperando tu confirmación"
 msgid "What does this type join?"
 msgstr "¿Qué une este tipo?"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:676
+#: lib/phoenix_kit_web/live/settings/console.ex:777
 #, elixir-autogen, elixir-format
 msgid "What this site shares"
 msgstr "Qué comparte este sitio"
@@ -31170,7 +31170,7 @@ msgstr "Qué comparte este sitio"
 msgid "What this type is"
 msgstr "Qué es este tipo"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:601
+#: lib/phoenix_kit_web/live/settings/console.ex:703
 #, elixir-autogen, elixir-format
 msgid "While someone looks at this site in the console, it sends the items it shares at every check-in every few seconds, over a connection it opens itself. Reports switched on here are sent over it too, when the console asks for them."
 msgstr "Mientras alguien ve el sitio en la consola, el sitio abre su propia conexión y envía cada pocos segundos los elementos que comparte con cada envío de estado. También envía por esa conexión los informes activados aquí cuando la consola los solicita."
@@ -31180,62 +31180,62 @@ msgstr "Mientras alguien ve el sitio en la consola, el sitio abre su propia cone
 msgid "a deleted account"
 msgstr "cuenta eliminada"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:269
+#: lib/phoenix_kit_web/live/settings/console.ex:355
 #, elixir-autogen, elixir-format
 msgid "chart"
 msgstr "gráfico"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:276
+#: lib/phoenix_kit_web/live/settings/console.ex:362
 #, elixir-autogen, elixir-format
 msgid "daily"
 msgstr "a diario"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:274
+#: lib/phoenix_kit_web/live/settings/console.ex:360
 #, elixir-autogen, elixir-format
 msgid "every check-in"
 msgstr "en cada envío de estado"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:275
+#: lib/phoenix_kit_web/live/settings/console.ex:361
 #, elixir-autogen, elixir-format
 msgid "hourly"
 msgstr "cada hora"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:268
+#: lib/phoenix_kit_web/live/settings/console.ex:354
 #, elixir-autogen, elixir-format
 msgid "list"
 msgstr "lista"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:266
+#: lib/phoenix_kit_web/live/settings/console.ex:352
 #, elixir-autogen, elixir-format
 msgid "number"
 msgstr "número"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:272
+#: lib/phoenix_kit_web/live/settings/console.ex:358
 #, elixir-autogen, elixir-format
 msgid "other"
 msgstr "otro"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:705
+#: lib/phoenix_kit_web/live/settings/console.ex:831
 #, elixir-autogen, elixir-format
 msgid "personal data"
 msgstr "datos personales"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:457
+#: lib/phoenix_kit_web/live/settings/console.ex:559
 #, elixir-autogen, elixir-format
 msgid "phoenixkit.eu is the default. Anyone can run their own console: enter its address instead."
 msgstr "La opción predeterminada es phoenixkit.eu. Cualquiera puede alojar su propia consola e introducir aquí su dirección."
 
-#: lib/phoenix_kit_web/live/settings/console.ex:271
+#: lib/phoenix_kit_web/live/settings/console.ex:357
 #, elixir-autogen, elixir-format
 msgid "report, on request"
 msgstr "informe bajo demanda"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:267
+#: lib/phoenix_kit_web/live/settings/console.ex:353
 #, elixir-autogen, elixir-format
 msgid "status"
 msgstr "estado"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:270
+#: lib/phoenix_kit_web/live/settings/console.ex:356
 #, elixir-autogen, elixir-format
 msgid "table"
 msgstr "tabla"
@@ -31524,22 +31524,22 @@ msgstr "Listo sin conexión. Descargado el %{when}."
 msgid "The page has changed. Reload it and try the download again."
 msgstr "La página ha cambiado. Vuelve a cargarla e intenta la descarga de nuevo."
 
-#: lib/phoenix_kit_web/live/settings/console.ex:311
+#: lib/phoenix_kit_web/live/settings/console.ex:409
 #, elixir-autogen, elixir-format
 msgid "No PhoenixKit Console answers at %{address} (yet). Check the address, or try again later."
 msgstr "No responde (todavía) ninguna consola de PhoenixKit en %{address}. Comprueba la dirección o inténtalo más tarde."
 
-#: lib/phoenix_kit_web/live/settings/console.ex:317
+#: lib/phoenix_kit_web/live/settings/console.ex:414
 #, elixir-autogen, elixir-format
 msgid "The console at %{address} is switched off right now. Try again later."
 msgstr "La consola de %{address} está desactivada en este momento. Inténtalo más tarde."
 
-#: lib/phoenix_kit_web/live/settings/console.ex:322
+#: lib/phoenix_kit_web/live/settings/console.ex:420
 #, elixir-autogen, elixir-format
 msgid "The console at %{address} speaks a newer protocol than this site. Update PhoenixKit, then connect again."
 msgstr "La consola de %{address} usa un protocolo más reciente que este sitio. Actualiza PhoenixKit y vuelve a conectar."
 
-#: lib/phoenix_kit_web/live/settings/console.ex:440
+#: lib/phoenix_kit_web/live/settings/console.ex:542
 #, elixir-autogen, elixir-format
 msgid "A console shows this site next to your other PhoenixKit sites. When linked, this site sends only a heartbeat: that it is up, its address, its name and its PhoenixKit version. Anything more you switch on here, item by item."
 msgstr "Una consola muestra este sitio junto a tus otros sitios PhoenixKit. Al vincularlo, solo comunica que está activo, su dirección, su nombre y su versión de PhoenixKit. Aquí puedes activar otros datos uno a uno."
@@ -31549,7 +31549,7 @@ msgstr "Una consola muestra este sitio junto a tus otros sitios PhoenixKit. Al v
 msgid "Background jobs that gave up in the last 24 hours"
 msgstr "Tareas en segundo plano que se abandonaron en las últimas 24 horas"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:490
+#: lib/phoenix_kit_web/live/settings/console.ex:592
 #, elixir-autogen, elixir-format
 msgid "Check that this is the console and organization you meant. The key fingerprint is shown on the console's site page too."
 msgstr "Comprueba que la consola y la organización sean las correctas. La huella de la clave también aparece en la página del sitio en la consola."
@@ -31924,47 +31924,118 @@ msgstr "Desactivado por defecto: los archivos, carpetas y bibliotecas se quedan 
 msgid "Items shared: %{count}."
 msgstr "Elementos compartidos: %{count}."
 
-#: lib/phoenix_kit_web/live/settings/console.ex:329
+#: lib/phoenix_kit_web/live/settings/console.ex:372
 #, elixir-autogen, elixir-format
 msgid "Custom (this app)"
 msgstr "Personalizados (esta aplicación)"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:745
+#: lib/phoenix_kit_web/live/settings/console.ex:796
 #, elixir-autogen, elixir-format
 msgid "This app's own console items (config :phoenix_kit, console_items) could not be read: %{reason}. Until that is fixed, check-ins send only the heartbeat, so the console keeps what it has and nothing is updated."
 msgstr "No se pudieron leer los elementos de consola propios de esta aplicación (config :phoenix_kit, console_items): %{reason}. Hasta que se corrija, los check-ins solo envían la señal de vida: la consola conserva lo que tiene y no se actualiza nada."
 
-#: lib/phoenix_kit_web/live/settings/console.ex:759
-#, elixir-autogen, elixir-format
-msgid "This console doesn't send alerts. Items marked \"notifies\" are shown there as cards, and nobody is told when they need attention."
-msgstr "Esta consola no envía alertas. Los elementos marcados como «notifica» se muestran allí como tarjetas y nadie recibe aviso cuando necesitan atención."
-
-#: lib/phoenix_kit_web/live/settings/console.ex:774
+#: lib/phoenix_kit_web/live/settings/console.ex:811
 #, elixir-autogen, elixir-format
 msgid "Turn on all (except personal data)"
 msgstr "Activar todos (excepto datos personales)"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:797
-#, elixir-autogen, elixir-format
-msgid "notifies"
-msgstr "notifica"
-
-#: lib/phoenix_kit_web/live/settings/console.ex:345
+#: lib/phoenix_kit_web/live/settings/console.ex:388
 #, elixir-autogen, elixir-format
 msgid "the module can't be loaded, or has no console_items/0"
 msgstr "el módulo no se puede cargar o no tiene console_items/0"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:347
+#: lib/phoenix_kit_web/live/settings/console.ex:390
 #, elixir-autogen, elixir-format
 msgid "the setting isn't a module"
 msgstr "el ajuste no es un módulo"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:348
+#: lib/phoenix_kit_web/live/settings/console.ex:395
 #, elixir-autogen, elixir-format
 msgid "its console_items/0 raised an error"
 msgstr "su console_items/0 lanzó un error"
 
-#: lib/phoenix_kit_web/live/settings/console.ex:350
+#: lib/phoenix_kit_web/live/settings/console.ex:393
 #, elixir-autogen, elixir-format
 msgid "its console_items/0 didn't return a list"
 msgstr "su console_items/0 no devolvió una lista"
+
+#: lib/phoenix_kit_web/live/settings/console.ex:851
+#, elixir-autogen, elixir-format
+msgid "Notices"
+msgstr "Avisos"
+
+#: lib/phoenix_kit_web/live/settings/console.ex:857
+#, elixir-autogen, elixir-format
+msgid "This app's code can tell the console that something happened (PhoenixKit.ConsoleAgent.notify/2), and the console tells its people. Off until you switch it on: until then nothing is sent or kept."
+msgstr "El código de esta aplicación puede avisar a la consola de que algo ha ocurrido (PhoenixKit.ConsoleAgent.notify/2), y la consola avisa a su gente. Desactivado hasta que lo actives: hasta entonces no se envía ni se guarda nada."
+
+#: lib/phoenix_kit_web/live/settings/console.ex:865
+#, elixir-autogen, elixir-format
+msgid "Send this site's notices to the console"
+msgstr "Enviar los avisos de este sitio a la consola"
+
+#: lib/phoenix_kit_web/live/settings/console.ex:884
+#, elixir-autogen, elixir-format
+msgid "This console doesn't accept notices. Nothing is sent to it, and notify/2 answers {:error, :console_unsupported}."
+msgstr "Esta consola no acepta avisos. No se le envía nada, y notify/2 responde {:error, :console_unsupported}."
+
+#: lib/phoenix_kit_web/live/settings/console.ex:896
+#, elixir-autogen, elixir-format
+msgid "oldest from %{when}"
+msgstr "el más antiguo de %{when}"
+
+#: lib/phoenix_kit_web/live/settings/console.ex:899
+#, elixir-autogen, elixir-format
+msgid "Delivered"
+msgstr "Entregados"
+
+#: lib/phoenix_kit_web/live/settings/console.ex:907
+#, elixir-autogen, elixir-format
+msgid "Refused by the console"
+msgstr "Rechazados por la consola"
+
+#: lib/phoenix_kit_web/live/settings/console.ex:919
+#, elixir-autogen, elixir-format
+msgid "Discard the notices waiting for the console? They are not sent."
+msgstr "¿Descartar los avisos que esperan a la consola? No se envían."
+
+#: lib/phoenix_kit_web/live/settings/console.ex:924
+#, elixir-autogen, elixir-format
+msgid "Discard waiting notices"
+msgstr "Descartar avisos en espera"
+
+#: lib/phoenix_kit_web/live/settings/console.ex:239
+#, elixir-autogen, elixir-format
+msgid "This site's notices go to the console."
+msgstr "Los avisos de este sitio van a la consola."
+
+#: lib/phoenix_kit_web/live/settings/console.ex:240
+#, elixir-autogen, elixir-format
+msgid "Notices are no longer sent."
+msgstr "Los avisos ya no se envían."
+
+#: lib/phoenix_kit_web/live/settings/console.ex:252
+#, elixir-autogen, elixir-format
+msgid "Waiting notices discarded."
+msgstr "Avisos en espera descartados."
+
+#: lib/phoenix_kit_web/live/settings/console.ex:244
+#: lib/phoenix_kit_web/live/settings/console.ex:253
+#, elixir-autogen, elixir-format
+msgid "Could not save. Try again."
+msgstr "No se pudo guardar. Inténtalo de nuevo."
+
+#: lib/phoenix_kit_web/live/settings/console.ex:508
+#, elixir-autogen, elixir-format
+msgid "the console's owner blocks notices from this site"
+msgstr "el propietario de la consola bloquea los avisos de este sitio"
+
+#: lib/phoenix_kit_web/live/settings/console.ex:509
+#, elixir-autogen, elixir-format
+msgid "not a valid notice"
+msgstr "no es un aviso válido"
+
+#: lib/phoenix_kit_web/live/settings/console.ex:510
+#, elixir-autogen, elixir-format
+msgid "refused"
+msgstr "rechazado"

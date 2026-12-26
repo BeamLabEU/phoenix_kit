@@ -3,7 +3,7 @@ defmodule PhoenixKitWeb.Live.Settings.ConsoleTest do
   use PhoenixKitWeb.ConnCase, async: false
 
   alias PhoenixKit.ConsoleAgent
-  alias PhoenixKit.ConsoleAgent.{Crypto, Items, Link, Live}
+  alias PhoenixKit.ConsoleAgent.{Crypto, Items, Link, Live, Notices}
   alias PhoenixKit.Users.Auth
 
   @page "/phoenix_kit/admin/settings/console"
@@ -165,7 +165,6 @@ defmodule PhoenixKitWeb.Live.Settings.ConsoleTest do
           key: "app.sign_in",
           kind: :status,
           title: "Shelly sign-in",
-          notify: :error,
           collect: {__MODULE__, :ok}
         },
         %{key: "app.devices", kind: :stat, title: "Devices", collect: {__MODULE__, :one}},
@@ -188,7 +187,7 @@ defmodule PhoenixKitWeb.Live.Settings.ConsoleTest do
     def console_items, do: raise("boom")
   end
 
-  test "the host application's items: their group, Turn on all, the notifies badge and the notes",
+  test "the host application's items: their group, Turn on all and the failure note",
        %{conn: conn, user: user} do
     Application.put_env(:phoenix_kit, :console_items, HostItems)
 
@@ -204,9 +203,6 @@ defmodule PhoenixKitWeb.Live.Settings.ConsoleTest do
 
     {:ok, view, html} = live(conn, @page)
     assert html =~ "Custom (this app)"
-    assert view |> element("#console-item-app-sign_in", "notifies") |> has_element?()
-    refute view |> element("#console-item-app-devices", "notifies") |> has_element?()
-    refute has_element?(view, "#console-no-alerts")
 
     view |> element("#console-enable-all-app") |> render_click()
     link = ConsoleAgent.get_link(link.uuid)
@@ -214,12 +210,43 @@ defmodule PhoenixKitWeb.Live.Settings.ConsoleTest do
     assert Items.enabled?(link, "app.devices")
     refute Items.enabled?(link, "app.users")
 
-    # A notify item is on and this console never said it sends alerts.
-    assert has_element?(view, "#console-no-alerts")
-
     Application.put_env(:phoenix_kit, :console_items, RaisingItems)
     {:ok, view, _html} = live(conn, @page)
     assert has_element?(view, "#console-host-failed")
+  end
+
+  test "notices: off until switched on, waiting count, discard, and a console without them",
+       %{conn: conn, user: user} do
+    {:ok, _link, url} = ConsoleAgent.start_linking("https://console.example", user)
+    state = url |> URI.parse() |> Map.fetch!(:query) |> URI.decode_query() |> Map.fetch!("state")
+    {:ok, link} = ConsoleAgent.complete_linking(state, "the-code", user)
+    {:ok, link} = ConsoleAgent.confirm_linking(link)
+
+    assert {:error, :not_shared} = ConsoleAgent.notify("demo.x", title: "Demo")
+
+    {:ok, view, _html} = live(conn, @page)
+    assert has_element?(view, "#console-notices")
+    view |> element("#console-notices-switch input") |> render_click()
+    link = ConsoleAgent.get_link(link.uuid)
+    assert Notices.sharing?(link)
+
+    # A console that answered with no notices capability gets none.
+    {:ok, _} = Items.update_settings(link.uuid, &Map.put(&1, "capabilities", %{"items" => 1}))
+    assert {:error, :console_unsupported} = ConsoleAgent.notify("demo.x", title: "Demo")
+    {:ok, view, _html} = live(conn, @page)
+    assert has_element?(view, "#console-notices-unsupported")
+
+    {:ok, _} = Items.update_settings(link.uuid, &Map.put(&1, "capabilities", %{"notices" => 1}))
+    assert :ok = ConsoleAgent.notify("demo.x", title: "Demo")
+    {:ok, view, _html} = live(conn, @page)
+    refute has_element?(view, "#console-notices-unsupported")
+    assert view |> element("#console-notices-status") |> render() =~ "1"
+
+    view |> element("#console-notices-discard") |> render_click()
+    assert Notices.waiting(ConsoleAgent.get_link(link.uuid)) == []
+
+    view |> element("#console-notices-switch input") |> render_click()
+    refute Notices.sharing?(ConsoleAgent.get_link(link.uuid))
   end
 
   defmodule NoClient do

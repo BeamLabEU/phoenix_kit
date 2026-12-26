@@ -65,15 +65,11 @@ defmodule PhoenixKit.ConsoleAgent.Items do
   manifest, no values and no tombstones, because declaring a partial set would tell the
   console to delete what is missing. `host_status/0` says so, and so does the settings page.
 
-  ## Alerts (`notify`)
+  ## Notices
 
-  An item may add `notify: :error` (or `true`) or `notify: :warning`: a console that sends
-  alerts (its replies carry the capability `"alerts"`) tells its people when the item's
-  attention reaches that level, and again when it is back to `ok`. Only on an item read
-  `every: :check_in` that carries no personal data; anything else is dropped with a
-  warning. It goes into the manifest only when set, so a site's manifest hash doesn't
-  change on upgrade. A host application titles such an item for what an alert means
-  ("Shelly sign-in"): the title is the only text of the site's that the notification holds.
+  Items are what the console reads; when something happens that the site's own code knows
+  about ("Shelly signed out all accounts"), it says so with `PhoenixKit.ConsoleAgent.notify/2`
+  (`PhoenixKit.ConsoleAgent.Notices`).
 
   ## On the wire
 
@@ -138,7 +134,6 @@ defmodule PhoenixKit.ConsoleAgent.Items do
           unit: String.t() | nil,
           measure: atom() | nil,
           priority: :high | :normal | :low,
-          notify: :error | :warning | nil,
           source: String.t()
         }
 
@@ -340,9 +335,6 @@ defmodule PhoenixKit.ConsoleAgent.Items do
 
   defp do_normalize(%{key: key, kind: :report, title: title, query: {m, f}} = item, source)
        when is_binary(key) and is_binary(title) and is_atom(m) and is_atom(f) do
-    if Map.get(item, :notify) not in [nil, false],
-      do: Logger.warning("ConsoleAgent.Items: #{key} is a report; notify is ignored")
-
     [
       %{
         key: key,
@@ -359,7 +351,6 @@ defmodule PhoenixKit.ConsoleAgent.Items do
         measure: :gauge,
         priority: priority(item, source),
         timeout: report_timeout(Map.get(item, :timeout)),
-        notify: nil,
         source: source
       }
     ]
@@ -370,7 +361,6 @@ defmodule PhoenixKit.ConsoleAgent.Items do
               is_atom(m) and
               is_atom(f) do
     every = if Map.get(item, :every) in Map.keys(@every), do: item.every, else: :check_in
-    personal? = Map.get(item, :personal_data) == true
 
     [
       %{
@@ -380,13 +370,12 @@ defmodule PhoenixKit.ConsoleAgent.Items do
         description: declared_text(Map.get(item, :description)),
         every: every,
         sensitivity: if(Map.get(item, :sensitivity) == :business, do: :business, else: :ops),
-        personal_data: personal?,
+        personal_data: Map.get(item, :personal_data) == true,
         collect: {m, f},
         unit: declared_text(Map.get(item, :unit)),
         measure: if(Map.get(item, :measure) == :counter, do: :counter, else: :gauge),
         priority: priority(item, source),
         timeout: timeout(Map.get(item, :timeout)),
-        notify: notify(Map.get(item, :notify), key, every, personal?),
         source: source
       }
     ]
@@ -400,37 +389,6 @@ defmodule PhoenixKit.ConsoleAgent.Items do
     )
 
     []
-  end
-
-  # `notify:` asks the console to alert its people when the item's attention reaches that
-  # level (`true` is `:error`). Only on an item read at every check-in (an hourly one would
-  # take hours to confirm) that carries no personal data (a notification must never).
-  defp notify(value, _key, _every, _personal?) when value in [nil, false], do: nil
-
-  defp notify(value, key, every, personal?) when value in [true, :error, :warning] do
-    cond do
-      every != :check_in ->
-        Logger.warning("ConsoleAgent.Items: #{key} notifies only with every: :check_in")
-        nil
-
-      personal? ->
-        Logger.warning("ConsoleAgent.Items: #{key} carries personal data; notify is ignored")
-        nil
-
-      value == true ->
-        :error
-
-      true ->
-        value
-    end
-  end
-
-  defp notify(value, key, _every, _personal?) do
-    Logger.warning(
-      "ConsoleAgent.Items: #{key} has notify: #{inspect(value)}; use :error or :warning"
-    )
-
-    nil
   end
 
   # Core's own items (status, versions, errors) always go first; a module's say how much
@@ -943,10 +901,6 @@ defmodule PhoenixKit.ConsoleAgent.Items do
         "source" => item.source
       }
       |> then(fn m -> if item[:renderer], do: Map.put(m, "renderer", item.renderer), else: m end)
-      # Only when set: a new field on every entry would change every site's manifest hash.
-      |> then(fn m ->
-        if item[:notify], do: Map.put(m, "notify", Atom.to_string(item.notify)), else: m
-      end)
     end)
     |> Enum.sort_by(& &1["key"])
   end
@@ -1105,7 +1059,7 @@ defmodule PhoenixKit.ConsoleAgent.Items do
   defp put_limits(settings, _), do: settings
 
   # What the console says it does (`"items"`, `"alerts"`…), each a version number: kept so
-  # the settings page can say when a notify item goes to a console that sends no alerts.
+  # the settings page can say when this site's notices go to a console that takes none.
   defp put_capabilities(settings, %{} = given) do
     caps =
       given
@@ -1116,9 +1070,11 @@ defmodule PhoenixKit.ConsoleAgent.Items do
     Map.put(settings, "capabilities", caps)
   end
 
-  defp put_capabilities(settings, _), do: settings
+  # An acknowledged reply that names none: a console that has none (or was replaced by an
+  # older one) can't be assumed to still accept what the last one did.
+  defp put_capabilities(settings, _), do: Map.delete(settings, "capabilities")
 
-  @doc "The capabilities the console last said it has (`%{\"alerts\" => 1}`), or `%{}`."
+  @doc "The capabilities the console last said it has (`%{\"notices\" => 1}`), or `%{}`."
   @spec console_capabilities(Link.t()) :: %{String.t() => integer()}
   def console_capabilities(%Link{settings: settings}) do
     case Map.get(settings || %{}, "capabilities") do

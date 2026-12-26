@@ -28,7 +28,7 @@ defmodule PhoenixKit.ConsoleAgent.CheckIn do
   import Ecto.Query
 
   alias PhoenixKit.ConsoleAgent
-  alias PhoenixKit.ConsoleAgent.{Client, Crypto, Items, Link, Live}
+  alias PhoenixKit.ConsoleAgent.{Client, Crypto, Items, Link, Live, Notices}
   alias PhoenixKit.Utils.Routes
 
   @held_statuses Link.held_statuses()
@@ -119,6 +119,9 @@ defmodule PhoenixKit.ConsoleAgent.CheckIn do
         "items" => 1,
         "kinds" => Enum.map(Items.kinds(), &Atom.to_string/1),
         "live" => 1,
+        # Check-ins carry the site's notices (`ConsoleAgent.notify/2`) when its console
+        # accepts them (`PhoenixKit.ConsoleAgent.Notices`).
+        "notices" => 1,
         # Unlink notices carry the chain tokens (`ConsoleAgent.unlink_body/1`).
         "unlink_token" => 1,
         "wake_path" => wake_path()
@@ -141,12 +144,14 @@ defmodule PhoenixKit.ConsoleAgent.CheckIn do
   def wake_path, do: Routes.path("/console/wake", locale: :none)
 
   # While the console holds this installation apart (a copy, or back from a restore), only
-  # the heartbeat goes: nothing shared until its owner decides.
+  # the heartbeat goes: nothing shared until its owner decides, and no notices.
   defp with_items(body, %Link{last_reply_status: held}, _opts)
        when held in @held_statuses,
        do: body
 
-  defp with_items(body, link, opts), do: Items.add_to_body(body, link, opts)
+  # Notices first, so the items' budget counts them.
+  defp with_items(body, link, opts),
+    do: body |> Notices.add_to_body(link) |> Items.add_to_body(link, opts)
 
   defp handle(link, {:ok, %{"status" => "ok"} = reply}, body) do
     if acknowledged?(reply, body["next"]) do
@@ -172,6 +177,7 @@ defmodule PhoenixKit.ConsoleAgent.CheckIn do
       |> tap(fn
         {:ok, link} ->
           Items.after_ack(link, body, reply)
+          Notices.after_ack(link, body, reply)
           after_live(link, reply)
 
         _ ->

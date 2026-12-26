@@ -14,7 +14,7 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
   use Gettext, backend: PhoenixKitWeb.Gettext
 
   alias PhoenixKit.ConsoleAgent
-  alias PhoenixKit.ConsoleAgent.{CheckInWorker, Items, Live}
+  alias PhoenixKit.ConsoleAgent.{CheckInWorker, Items, Live, Notices}
   alias PhoenixKit.Integrations.Encryption
   alias PhoenixKit.Settings
   alias PhoenixKit.Utils.Date, as: DateUtils
@@ -227,6 +227,34 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
     end)
   end
 
+  # Notices (`ConsoleAgent.notify/2`): off until switched on here, per link.
+  def handle_event("toggle_notices", params, socket) do
+    on? = params["value"] in ["on", "true"]
+
+    with_link(socket, fn link ->
+      case Notices.set_sharing(link, on?) do
+        {:ok, _} ->
+          {:info,
+           if(on?,
+             do: gettext("This site's notices go to the console."),
+             else: gettext("Notices are no longer sent.")
+           )}
+
+        {:error, _} ->
+          {:error, gettext("Could not save. Try again.")}
+      end
+    end)
+  end
+
+  def handle_event("discard_notices", _params, socket) do
+    with_link(socket, fn link ->
+      case Notices.discard(link) do
+        {:ok, _} -> {:info, gettext("Waiting notices discarded.")}
+        {:error, _} -> {:error, gettext("Could not save. Try again.")}
+      end
+    end)
+  end
+
   def handle_info(:refresh, socket) do
     Process.send_after(self(), :refresh, @refresh_ms)
     {:noreply, assign_link(socket)}
@@ -279,16 +307,31 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
     |> assign(:moved, link && link.status == "active" && ConsoleAgent.moved?(link))
     |> assign(:items, items_for(link))
     |> assign(:host_status, Items.host_status())
-    |> assign(:no_alerts, link && no_alerts?(link))
+    |> assign(:notices, link && notices_for(link))
   end
 
-  # A notify item is on, and the console has never said it sends alerts.
-  defp no_alerts?(link) do
-    enabled = Items.enabled_keys(link)
+  defp notices_for(link) do
+    waiting = Notices.waiting(link)
 
-    Enum.any?(Items.declared(), &(&1[:notify] && &1.key in enabled)) and
-      not is_integer(Items.console_capabilities(link)["alerts"])
+    %{
+      on: Notices.sharing?(link),
+      supported: Notices.supported?(link),
+      unsupported: Notices.unsupported?(link),
+      waiting: length(waiting),
+      oldest: waiting |> List.first() |> then(&(&1 && parse_at(&1["at"]))),
+      delivered: Notices.delivered(link),
+      refused: Notices.refused(link)
+    }
   end
+
+  defp parse_at(at) when is_binary(at) do
+    case DateTime.from_iso8601(at) do
+      {:ok, dt, _} -> dt
+      _ -> nil
+    end
+  end
+
+  defp parse_at(_), do: nil
 
   defp items_for(%{status: status} = link) when status in ["active", "paused"] do
     enabled = Items.enabled_keys(link)
@@ -461,6 +504,10 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
 
   defp when_text(nil), do: "—"
   defp when_text(%DateTime{} = dt), do: DateUtils.format_datetime_full_with_user_format(dt)
+
+  defp refused_text("blocked"), do: gettext("the console's owner blocks notices from this site")
+  defp refused_text("invalid"), do: gettext("not a valid notice")
+  defp refused_text(_other), do: gettext("refused")
 
   def render(assigns) do
     ~H"""
@@ -751,20 +798,6 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
                     )}
                   </span>
                 </div>
-                <div
-                  :if={@no_alerts}
-                  class="alert alert-info text-sm"
-                  id="console-no-alerts"
-                  role="status"
-                >
-                  <.icon name="hero-bell-slash" class="w-5 h-5" />
-                  <span>
-                    {gettext(
-                      "This console doesn't send alerts. Items marked \"notifies\" are shown there as cards, and nobody is told when they need attention."
-                    )}
-                  </span>
-                </div>
-
                 <div :for={{source, items} <- @items} class="flex flex-col gap-2">
                   <div class="flex items-center gap-2">
                     <h3 class="text-sm font-semibold">{source_label(source)}</h3>
@@ -797,9 +830,6 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
                           <span :if={item.personal_data} class="badge badge-warning badge-xs">
                             {gettext("personal data")}
                           </span>
-                          <span :if={item[:notify]} class="badge badge-info badge-xs">
-                            {gettext("notifies")}
-                          </span>
                         </span>
                       </span>
                       <input
@@ -812,6 +842,87 @@ defmodule PhoenixKitWeb.Live.Settings.Console do
                       />
                     </label>
                   </div>
+                </div>
+              </.form_section>
+
+              <.form_section
+                :if={@notices}
+                id="console-notices"
+                title={gettext("Notices")}
+                icon="hero-bell-alert"
+                body_class="gap-4"
+              >
+                <p class="text-sm text-base-content/70">
+                  {gettext(
+                    "This app's code can tell the console that something happened (PhoenixKit.ConsoleAgent.notify/2), and the console tells its people. Off until you switch it on: until then nothing is sent or kept."
+                  )}
+                </p>
+                <label
+                  class="flex items-center gap-4 cursor-pointer"
+                  id="console-notices-switch"
+                >
+                  <span class="flex-1 text-sm font-medium">
+                    {gettext("Send this site's notices to the console")}
+                  </span>
+                  <input
+                    type="checkbox"
+                    class="toggle toggle-primary toggle-sm shrink-0"
+                    checked={@notices.on}
+                    phx-click="toggle_notices"
+                    phx-value-value={if(@notices.on, do: "off", else: "on")}
+                  />
+                </label>
+                <div
+                  :if={@notices.on and @notices.unsupported}
+                  class="alert alert-info text-sm"
+                  id="console-notices-unsupported"
+                  role="status"
+                >
+                  <.icon name="hero-bell-slash" class="w-5 h-5" />
+                  <span>
+                    {gettext(
+                      "This console doesn't accept notices. Nothing is sent to it, and notify/2 answers {:error, :console_unsupported}."
+                    )}
+                  </span>
+                </div>
+                <dl
+                  class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm"
+                  id="console-notices-status"
+                >
+                  <dt class="text-base-content/60">{gettext("Waiting")}</dt>
+                  <dd>
+                    {@notices.waiting}
+                    <span :if={@notices.oldest} class="text-base-content/60">
+                      · {gettext("oldest from %{when}", when: when_text(@notices.oldest))}
+                    </span>
+                  </dd>
+                  <dt class="text-base-content/60">{gettext("Delivered")}</dt>
+                  <dd>{@notices.delivered}</dd>
+                </dl>
+                <div
+                  :if={@notices.refused != []}
+                  class="flex flex-col gap-1"
+                  id="console-notices-refused"
+                >
+                  <h3 class="text-sm font-semibold">{gettext("Refused by the console")}</h3>
+                  <ul class="text-xs text-base-content/70">
+                    <li :for={r <- @notices.refused}>
+                      <code>{r["key"]}</code> · {refused_text(r["reason"])}
+                    </li>
+                  </ul>
+                </div>
+                <div :if={@notices.waiting > 0}>
+                  <button
+                    type="button"
+                    phx-click="discard_notices"
+                    data-confirm={
+                      gettext("Discard the notices waiting for the console? They are not sent.")
+                    }
+                    class="btn btn-sm btn-ghost"
+                    id="console-notices-discard"
+                  >
+                    {gettext("Discard waiting notices")}
+                  </button>
                 </div>
               </.form_section>
           <% end %>
