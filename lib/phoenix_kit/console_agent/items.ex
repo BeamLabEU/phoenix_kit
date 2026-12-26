@@ -188,7 +188,7 @@ defmodule PhoenixKit.ConsoleAgent.Items do
   # an empty list: an empty list would withdraw every item it declared before.
   defp host_items do
     case Application.get_env(:phoenix_kit, :console_items) do
-      nil ->
+      none when none in [nil, false] ->
         note_host(:ok)
         {[], :ok}
 

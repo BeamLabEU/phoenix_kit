@@ -257,6 +257,12 @@ defmodule PhoenixKit.Integration.ConsoleAgentHostItemsTest do
     end
   end
 
+  test "console_items: false is no host items, like nil" do
+    Application.put_env(:phoenix_kit, :console_items, false)
+    refute Enum.any?(Items.declared(), &(&1.source == "app"))
+    assert Items.host_status() == :ok
+  end
+
   test "a module with the key app declares nothing" do
     :ok = PhoenixKit.ModuleRegistry.register(AppKeyed)
     on_exit(fn -> PhoenixKit.ModuleRegistry.unregister(AppKeyed) end)
