@@ -290,7 +290,10 @@ defmodule PhoenixKit.Mailer do
     never_raise(fn ->
       with_deliverable_recipients(email, fn email ->
         case default_send_integration_uuid() do
-          {:ok, uuid} -> deliver_via_integration(email, uuid, opts)
+          # The site's default connection: a queue may take the message, since
+          # its worker re-sends through `deliver_email/2` and so lands on the
+          # same default connection.
+          {:ok, uuid} -> do_deliver_via_integration(email, uuid, opts)
           :error -> deliver_via_configured_mailer(email, opts)
         end
       end)
@@ -727,6 +730,11 @@ defmodule PhoenixKit.Mailer do
   credentials instead, while preserving the same interception seam
   `deliver_email/2` uses so tracking keeps working.
 
+  The message is sent on this process, never offered to the provider's queue
+  (as if `skip_queue: true` were passed): a queue worker re-sends through
+  `deliver_email/2`, which would use the site's default connection rather
+  than the one chosen here.
+
   ## Returns
 
   - `{:ok, term()}` — delivered
@@ -767,6 +775,8 @@ defmodule PhoenixKit.Mailer do
           {:ok, term()} | {:error, term()}
   def deliver_via_integration(email, integration_uuid, opts \\ [])
       when is_binary(integration_uuid) do
+    opts = Keyword.put(opts, :skip_queue, true)
+
     never_raise(fn ->
       with_deliverable_recipients(email, &do_deliver_via_integration(&1, integration_uuid, opts))
     end)

@@ -668,6 +668,28 @@ defmodule PhoenixKit.MailerTest do
       refute_received {:handle_after_send_called, _}
     end
 
+    test "a send through a chosen connection is never offered to the queue" do
+      # The queue's worker re-sends through deliver_email/2, i.e. the default
+      # connection: a queued message would lose the connection chosen here.
+      original_api_client = Application.get_env(:swoosh, :api_client)
+      Application.put_env(:swoosh, :api_client, FakeBrevoApiClient)
+
+      on_exit(fn ->
+        if original_api_client,
+          do: Application.put_env(:swoosh, :api_client, original_api_client),
+          else: Application.delete_env(:swoosh, :api_client)
+      end)
+
+      {:ok, %{uuid: uuid}} = Integrations.add_connection("brevo_api", "queue-seam")
+      {:ok, _} = Integrations.save_setup(uuid, %{"api_key" => "xkeysib-test"})
+
+      assert {:ok, %{id: "test-message-id"}} =
+               Mailer.deliver_via_integration(queue_test_email(), uuid)
+
+      refute_received {:maybe_enqueue_called, _opts}
+      assert_received {:fake_brevo_post, _url, _headers, _body}
+    end
+
     test "skip_queue sends on this process instead of offering the message" do
       assert {:ok, _metadata} = Mailer.deliver_email(queue_test_email(), skip_queue: true)
 
