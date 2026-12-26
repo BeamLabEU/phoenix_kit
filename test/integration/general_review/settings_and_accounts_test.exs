@@ -99,6 +99,23 @@ defmodule PhoenixKit.Integration.GeneralReview.SettingsAndAccountsTest do
     end
   end
 
+  describe "a settings save with one key that cannot be written" do
+    test "writes none of the keys" do
+      {:ok, _} = Settings.update_setting("allow_registration", "true")
+
+      # "allow_registration" sorts before the failing key, so a save that
+      # wrote key by key would already have committed it.
+      params =
+        Map.merge(Settings.get_defaults(), %{
+          "allow_registration" => "false",
+          "oauth_google_client_id" => String.duplicate("a", 1_100)
+        })
+
+      assert {:error, _} = Settings.update_settings(params)
+      assert Settings.get_setting("allow_registration") == "true"
+    end
+  end
+
   describe "an admin note deleted elsewhere" do
     setup do
       {_actor, admin} = Fixtures.admin_actor()

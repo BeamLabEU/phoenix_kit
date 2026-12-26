@@ -2676,32 +2676,25 @@ defmodule PhoenixKit.Settings do
       # Auto-enable OAuth providers when credentials are saved
       |> auto_enable_oauth_providers()
 
-    # Update each setting in the database and collect errors
-    {updated_settings, failed_settings} =
-      Enum.reduce(settings_to_update, {%{}, []}, fn {key, value}, {acc_success, acc_failed} ->
-        case update_setting(key, value, opts) do
-          {:ok, _setting} ->
-            {Map.put(acc_success, key, value), acc_failed}
+    # One transaction for the whole save: a key that fails rolls every other
+    # key back, so the page's "Failed to save settings" is true — nothing of
+    # the save was written or announced (the batch announces after commit).
+    case update_settings_batch(settings_to_update, opts) do
+      {:ok, _changes} ->
+        {:ok, settings_to_update}
 
-          {:error, changeset} ->
-            error_msg = extract_setting_error_message(changeset)
-            Logger.warning("Failed to save setting #{key}: #{error_msg}")
-            {acc_success, [{key, error_msg} | acc_failed]}
-        end
-      end)
+      {:error, {_step, key}, %Ecto.Changeset{} = failed, _changes} ->
+        save_failed(key, extract_setting_error_message(failed))
 
-    # Check if all settings were updated successfully
-    if failed_settings == [] do
-      {:ok, updated_settings}
-    else
-      # Format detailed error message with specific fields that failed
-      failed_keys =
-        Enum.map_join(failed_settings, ", ", fn {key, error} -> "#{key} (#{error})" end)
-
-      error_msg = "Failed to save settings: #{failed_keys}"
-      Logger.error("Settings batch update error: #{error_msg}")
-      {:error, error_msg}
+      {:error, {_step, key}, reason, _changes} ->
+        save_failed(key, inspect(reason))
     end
+  end
+
+  defp save_failed(key, error) do
+    error_msg = "Failed to save settings: #{key} (#{error})"
+    Logger.error("Settings batch update error: #{error_msg}")
+    {:error, error_msg}
   end
 
   # Helper function to extract error messages from Setting changeset
