@@ -88,7 +88,10 @@ defmodule PhoenixKitWeb.Live.Settings.Integrations do
   def handle_event("save_personal_providers", params, socket) do
     keys = params |> get_in(["personal", "providers"]) |> List.wrap()
 
-    case Providers.put_personal_enabled(keys) do
+    case Providers.put_personal_enabled(keys,
+           actor_uuid: Actor.uuid(socket),
+           source: "settings"
+         ) do
       {:ok, _kept} ->
         {:noreply,
          socket

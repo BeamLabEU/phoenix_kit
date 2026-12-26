@@ -23,6 +23,7 @@ defmodule PhoenixKitWeb.Live.Modules.Languages do
   alias PhoenixKit.Modules.Languages
   alias PhoenixKit.Settings
   alias PhoenixKit.Utils.Routes
+  alias PhoenixKitWeb.Actor
 
   def mount(_params, session, socket) do
     # Attach locale hook for automatic locale handling
@@ -107,7 +108,7 @@ defmodule PhoenixKitWeb.Live.Modules.Languages do
   defp handle_language_event("toggle_default_language_no_prefix", _params, socket) do
     new_value = !socket.assigns.default_language_no_prefix
 
-    case Languages.set_default_language_no_prefix(new_value) do
+    case Languages.set_default_language_no_prefix(new_value, actor_opts(socket)) do
       {:ok, _} ->
         {:noreply, assign(socket, :default_language_no_prefix, new_value)}
 
@@ -117,7 +118,10 @@ defmodule PhoenixKitWeb.Live.Modules.Languages do
   end
 
   defp handle_language_event("toggle_always_show_region", _params, socket) do
-    case Languages.set_always_show_region(!socket.assigns.always_show_region) do
+    case Languages.set_always_show_region(
+           !socket.assigns.always_show_region,
+           actor_opts(socket)
+         ) do
       {:ok, _} ->
         {:noreply, reload_display_languages(socket)}
 
@@ -129,7 +133,7 @@ defmodule PhoenixKitWeb.Live.Modules.Languages do
 
   # Allowed with the switch off: a single-language site picks its language here.
   defp handle_language_event("set_primary_language", %{"code" => code}, socket) do
-    case Languages.set_primary_language(code) do
+    case Languages.set_primary_language(code, actor_opts(socket)) do
       {:ok, _config} ->
         {:noreply,
          socket
@@ -145,7 +149,7 @@ defmodule PhoenixKitWeb.Live.Modules.Languages do
   end
 
   defp handle_language_event("reorder_languages", %{"ordered_ids" => ordered_codes}, socket) do
-    case Languages.reorder_languages(ordered_codes) do
+    case Languages.reorder_languages(ordered_codes, actor_opts(socket)) do
       {:ok, _} ->
         socket = reload_display_languages(socket, true)
         {:noreply, put_flash(socket, :info, gettext("Language order updated"))}
@@ -161,9 +165,9 @@ defmodule PhoenixKitWeb.Live.Modules.Languages do
 
     result =
       if new_enabled do
-        Languages.enable_system()
+        Languages.enable_system(actor_opts(socket))
       else
-        Languages.disable_system()
+        Languages.disable_system(actor_opts(socket))
       end
 
     case result do
@@ -192,7 +196,7 @@ defmodule PhoenixKitWeb.Live.Modules.Languages do
   end
 
   defp handle_language_event("set_default", %{"code" => code}, socket) do
-    case Languages.set_default_language(code) do
+    case Languages.set_default_language(code, actor_opts(socket)) do
       {:ok, _config} ->
         language = Languages.get_language(code)
 
@@ -242,10 +246,10 @@ defmodule PhoenixKitWeb.Live.Modules.Languages do
     result =
       if is_enabled do
         # Disable the language (remove from config)
-        Languages.remove_language(code)
+        Languages.remove_language(code, actor_opts(socket))
       else
         # Enable the language (add to config)
-        Languages.add_language(code)
+        Languages.add_language(code, actor_opts(socket))
       end
 
     case result do
@@ -429,4 +433,7 @@ defmodule PhoenixKitWeb.Live.Modules.Languages do
   rescue
     _ -> :ok
   end
+
+  # Who made the change, for the settings history of every write this page makes.
+  defp actor_opts(socket), do: [actor_uuid: Actor.uuid(socket), source: "settings"]
 end

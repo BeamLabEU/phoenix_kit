@@ -241,7 +241,7 @@ defmodule PhoenixKitWeb.Live.Settings.Organization do
 
     case validate_company_data(data) do
       [] ->
-        save_company_info(data, params)
+        save_company_info(data, params, actor_opts(socket))
 
         # Broadcast to all admin sessions
         broadcast_settings_change(:company_info_updated)
@@ -385,7 +385,7 @@ defmodule PhoenixKitWeb.Live.Settings.Organization do
 
         socket.assigns.bank_accounts
         |> upsert_bank_account(account)
-        |> save_bank_accounts()
+        |> save_bank_accounts(actor_opts(socket))
 
         broadcast_settings_change(:bank_details_updated)
 
@@ -403,7 +403,7 @@ defmodule PhoenixKitWeb.Live.Settings.Organization do
   def handle_event("delete_bank_account", %{"uuid" => uuid}, socket) do
     socket.assigns.bank_accounts
     |> Enum.reject(&(&1["uuid"] == uuid))
-    |> save_bank_accounts()
+    |> save_bank_accounts(actor_opts(socket))
 
     broadcast_settings_change(:bank_details_updated)
 
@@ -585,7 +585,7 @@ defmodule PhoenixKitWeb.Live.Settings.Organization do
   # SAVE OPERATIONS
   # ===================================
 
-  defp save_company_info(data, params) do
+  defp save_company_info(data, params, opts) do
     # Merge with existing company_info to preserve tax_enabled/tax_rate keys
     existing = get_company_info()
 
@@ -602,7 +602,7 @@ defmodule PhoenixKitWeb.Live.Settings.Organization do
         "registration_number" => data.registration
       })
 
-    Settings.update_json_setting("company_info", company_info)
+    Settings.update_json_setting("company_info", company_info, opts)
   end
 
   # Only real, deduplicated country codes ever reach the setting: the card
@@ -624,7 +624,11 @@ defmodule PhoenixKitWeb.Live.Settings.Organization do
       # value and don't broadcast a no-op.
       socket
     else
-      case Settings.update_setting("country_select_priority", Enum.join(codes, ", ")) do
+      case Settings.update_setting(
+             "country_select_priority",
+             Enum.join(codes, ", "),
+             actor_opts(socket)
+           ) do
         {:ok, _setting} ->
           # Broadcast to all admin sessions, same mechanism the other cards
           # use. `handle_info` only calls `load_settings/1` — it never
@@ -689,19 +693,23 @@ defmodule PhoenixKitWeb.Live.Settings.Organization do
     end
   end
 
-  defp save_bank_accounts(accounts) do
-    Settings.update_json_setting("company_bank_accounts", %{"accounts" => accounts})
+  defp save_bank_accounts(accounts, opts) do
+    Settings.update_json_setting("company_bank_accounts", %{"accounts" => accounts}, opts)
 
     # Legacy single-account key, kept in sync for anything still reading
     # CountryData.get_bank_details/0 directly instead of going through
     # Organization.get_bank_details/0 (which now derives from this list).
     primary = Enum.find(accounts, & &1["primary"]) || List.first(accounts) || %{}
 
-    Settings.update_json_setting("company_bank_details", %{
-      "bank_name" => primary["bank_name"] || "",
-      "iban" => primary["iban"] || "",
-      "swift" => primary["swift"] || ""
-    })
+    Settings.update_json_setting(
+      "company_bank_details",
+      %{
+        "bank_name" => primary["bank_name"] || "",
+        "iban" => primary["iban"] || "",
+        "swift" => primary["swift"] || ""
+      },
+      opts
+    )
   end
 
   defp normalize_iban(iban) do
@@ -775,7 +783,7 @@ defmodule PhoenixKitWeb.Live.Settings.Organization do
 
   # Every write is checked: the page used to announce a save whatever happened.
   defp save_tax(socket, tax_enabled, tax_rate) do
-    opts = [actor_uuid: Actor.uuid(socket), source: "settings"]
+    opts = actor_opts(socket)
     enabled = if(tax_enabled, do: "true", else: "false")
 
     updated_info =
@@ -825,4 +833,7 @@ defmodule PhoenixKitWeb.Live.Settings.Organization do
     # PubSub may not be available in all environments
     _ -> :ok
   end
+
+  # Who made the change, for the settings history of every write this page makes.
+  defp actor_opts(socket), do: [actor_uuid: Actor.uuid(socket), source: "settings"]
 end
