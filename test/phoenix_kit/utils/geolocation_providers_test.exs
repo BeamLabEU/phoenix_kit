@@ -170,6 +170,31 @@ defmodule PhoenixKit.Utils.GeolocationProvidersTest do
     end
   end
 
+  test "a provider that hangs is stopped even when its caller is already gone" do
+    start_supervised_task_supervisor()
+    Application.put_env(:phoenix_kit, :geolocation_providers, [OurProvider])
+    Application.put_env(:phoenix_kit, :geolocation_module_timeout, 100)
+    on_exit(fn -> Application.delete_env(:phoenix_kit, :geolocation_module_timeout) end)
+
+    caller = spawn(fn -> Geolocation.lookup_location("192.0.2.11") end)
+    provider = wait_for(:hanging_geolocation_provider)
+    ref = Process.monitor(provider)
+    Process.exit(caller, :kill)
+
+    assert_receive {:DOWN, ^ref, :process, ^provider, :killed}, 2_000
+  end
+
+  defp wait_for(name, tries \\ 200) do
+    case Process.whereis(name) do
+      nil when tries > 0 ->
+        Process.sleep(1)
+        wait_for(name, tries - 1)
+
+      pid when is_pid(pid) ->
+        pid
+    end
+  end
+
   defp start_supervised_task_supervisor do
     if is_nil(Process.whereis(PhoenixKit.TaskSupervisor)),
       do: start_supervised!({Task.Supervisor, name: PhoenixKit.TaskSupervisor})

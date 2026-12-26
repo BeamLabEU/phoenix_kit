@@ -2,15 +2,14 @@ defmodule PhoenixKit.Geolocation.Provider do
   @moduledoc """
   A service that says where an IP address is, in a module core does not own.
 
-  PhoenixKit asks such a service where a person signs up from, and only when the
-  site has turned that on. A site names the module among its providers, which are
-  tried in order until one answers:
+  PhoenixKit asks such a service where a sign-up or a sign-in comes from. A site
+  names the module among its providers, which are tried in order until one answers:
 
       config :phoenix_kit, :geolocation_providers, [MyApp.OurGeolocation, :ipwho_is]
 
   Core runs `c:lookup/1` in a process of its own, for at most 8 seconds. A module
   that raises, hangs or answers something else counts as failed: the next provider
-  is asked, and the sign-up goes on either way.
+  is asked, and the sign-up or sign-in goes on either way.
 
   Guide: [Your own geolocation provider](geolocation-providers.md).
   """

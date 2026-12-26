@@ -76,7 +76,7 @@ over on the strength of an address.
 
 #### [Your Own Geolocation Provider](geolocation-providers.md)
 
-Look up where people sign up from with a service of your choice: a module that
+Look up where people sign up and sign in from with a service of your choice: a module that
 implements `PhoenixKit.Geolocation.Provider`, in your application or in a package.
 
 #### [Customizing Emails with Template Files](email-templates.md)

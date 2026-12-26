@@ -220,7 +220,12 @@ defmodule PhoenixKit.Utils.Geolocation do
     timeout = Application.get_env(:phoenix_kit, :geolocation_module_timeout, @module_timeout)
 
     task =
-      Task.Supervisor.async_nolink(PhoenixKit.TaskSupervisor, fn -> call_module(module, ip) end)
+      Task.Supervisor.async_nolink(PhoenixKit.TaskSupervisor, fn ->
+        # The caller may be stopped before the yield below ends (the QR page gives a
+        # lookup 1.5 s), and nobody else would then stop a provider that hangs.
+        {:ok, _timer} = :timer.kill_after(timeout + 500)
+        call_module(module, ip)
+      end)
 
     case Task.yield(task, timeout) || Task.shutdown(task, :brutal_kill) do
       {:ok, answer} -> module_answer(answer)
