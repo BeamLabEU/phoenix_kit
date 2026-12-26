@@ -119,6 +119,8 @@ defmodule PhoenixKit.ConsoleAgent.CheckIn do
         "items" => 1,
         "kinds" => Enum.map(Items.kinds(), &Atom.to_string/1),
         "live" => 1,
+        # Unlink notices carry the chain tokens (`ConsoleAgent.unlink_body/1`).
+        "unlink_token" => 1,
         "wake_path" => wake_path()
       },
       "site" => %{

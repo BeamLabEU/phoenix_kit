@@ -520,10 +520,43 @@ defmodule PhoenixKit.Integration.ConsoleAgentTest do
       assert List.last(requests(state)).ok?
       assert ConsoleAgent.list_links() == []
 
+      # The notice carries the chain tokens the deleted row held.
+      unlink = List.last(requests(state)).body
+      assert unlink["protocol_version"] == 1
+      assert unlink["presented"] == (link.chain_current || "")
+      assert Map.has_key?(unlink, "next")
+
       # Repeating forget on a deleted link sends no duplicate unlink notice.
       count = length(requests(state))
       :ok = ConsoleAgent.forget(link)
       assert length(requests(state)) == count
+    end
+
+    test "the unlink notice takes the tokens from the row, not a stale struct", %{
+      state: state,
+      user: user
+    } do
+      stale = linked!(state, user)
+      {:ok, moved} = CheckIn.run(stale)
+      refute moved.chain_current == stale.chain_current
+
+      # A check-in in flight: its next token is committed before the send.
+      repo().update_all(from(l in Link, where: l.uuid == ^moved.uuid),
+        set: [chain_next: "in-flight-next"]
+      )
+
+      :ok = ConsoleAgent.forget(stale)
+      unlink = List.last(requests(state))
+      assert unlink.type == "unlink"
+      assert unlink.body["presented"] == moved.chain_current
+      assert unlink.body["next"] == "in-flight-next"
+    end
+
+    test "check-ins advertise that unlink notices carry the tokens", %{state: state, user: user} do
+      link = linked!(state, user)
+      {:ok, _} = CheckIn.run(link)
+      check_in = Enum.find(requests(state), &(&1.type == "check_in"))
+      assert check_in.body["capabilities"]["unlink_token"] == 1
     end
 
     test "KeyRotation re-encrypts the link's private key", %{state: state, user: user} do

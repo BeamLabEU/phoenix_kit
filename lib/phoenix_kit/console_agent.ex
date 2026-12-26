@@ -463,17 +463,44 @@ defmodule PhoenixKit.ConsoleAgent do
   @doc """
   Forgets a link: tells the console (best effort, signed) and deletes the row with its key.
   The console marks the site unlinked; if it can't be told, it sees the check-ins stop.
+
+  The notice carries the link's chain tokens as the row held them when it was deleted
+  (`"presented"`, `"next"`, the same pair a check-in sends), so the console can tell this
+  installation from a copy of its database: a copy presents a token the console has moved
+  past, and its notice is refused. Check-ins advertise this with the `unlink_token`
+  capability.
   """
   @spec forget(Link.t(), keyword()) :: :ok
   def forget(%Link{} = link, opts \\ []) do
-    {deleted, _} = repo().delete_all(from(l in Link, where: l.uuid == ^link.uuid))
+    # The deleted row, not the caller's struct: a check-in may have moved the tokens on
+    # since the caller read it.
+    {_count, deleted} =
+      repo().delete_all(from(l in Link, where: l.uuid == ^link.uuid, select: l))
+
     Live.disconnect(link.uuid)
 
-    if deleted > 0 and link.status in ["active", "paused"] and link.console_link_id do
-      _ = notify_unlink(link, opts)
+    case deleted do
+      [%Link{status: status, console_link_id: id} = row]
+      when status in ["active", "paused"] and not is_nil(id) ->
+        _ = notify_unlink(row, opts)
+
+      _ ->
+        :ok
     end
 
     :ok
+  end
+
+  @doc false
+  # The signed body of an unlink notice. Wire format shared with phoenix_kit_console's
+  # `CheckIns.unlink/2`.
+  @spec unlink_body(Link.t()) :: map()
+  def unlink_body(%Link{} = link) do
+    %{
+      "protocol_version" => @protocol_version,
+      "presented" => link.chain_current || "",
+      "next" => link.chain_next
+    }
   end
 
   defp notify_unlink(link, opts) do
@@ -482,7 +509,7 @@ defmodule PhoenixKit.ConsoleAgent do
         link.console_url,
         "/console/api/v1/unlink",
         "unlink",
-        %{"protocol_version" => @protocol_version},
+        unlink_body(link),
         Keyword.merge(opts,
           link_id: link.console_link_id,
           public_key: decode!(link.public_key),
