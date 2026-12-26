@@ -111,12 +111,15 @@ defmodule PhoenixKitWeb.Components.Core.SESInstructionsTranslationsTest do
   end
 
   test "the strings the new instructions replaced are in no catalogue" do
+    # Each catalogue parsed once, not once per msgid: eleven 5,000-entry files
+    # parsed per replaced string ran past the 60 s test timeout under load.
     for path <- [
           "priv/gettext/default.pot"
           | Enum.map(["en" | @locales], &"priv/gettext/#{&1}/LC_MESSAGES/default.po")
         ],
+        messages = catalogue(path),
         msgid <- @replaced do
-      refute Map.has_key?(catalogue(path), msgid), "#{path}: #{msgid}"
+      refute Map.has_key?(messages, msgid), "#{path}: #{msgid}"
     end
   end
 

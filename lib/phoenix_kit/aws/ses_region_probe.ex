@@ -21,7 +21,7 @@ defmodule PhoenixKit.AWS.SESRegionProbe do
       accepted it: an opt-in region that is off for the account, or a key so new
       that IAM has not spread it yet
     * `:denied` - the key may not read SES there (no `ses:GetAccount`, no
-      `ses:GetSendQuota`, or an organisation policy blocks the region)
+      `ses:GetSendQuota`, or an organization policy blocks the region)
     * `:no_answer` - a timeout, the network, or anything else unexpected
 
   A result whose `account.exact?` is false was inferred from the send quota
