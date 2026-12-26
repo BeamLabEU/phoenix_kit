@@ -243,6 +243,7 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
     alias PhoenixKit.Migrations.Modules, as: MigrationModules
     alias PhoenixKit.Migrations.Postgres, as: MigrationsPostgres
     alias PhoenixKit.ObanSchema
+    alias PhoenixKit.Settings.AutomaticDeletions
     alias PhoenixKit.Users.Roles
     # NOTE: PhoenixKit.Utils.Routes depends on application config that isn't
     # always available during mix task execution: use only `path/2` with
@@ -1199,8 +1200,34 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
       # Oban's schema step-up, the migrate step, and module migrations
       run_schema_steps(opts)
 
+      # Every automatic clean-up is opt-in: name the ones that are off, so a
+      # site upgraded from a release that deleted on its own is told it stopped
+      print_automatic_deletions_notice(prefix)
+
       # Show migration status summary
       show_migration_status(prefix)
+    end
+
+    defp print_automatic_deletions_notice(prefix) do
+      case automatic_deletions_notice(resolve_host_repo_module(), prefix) do
+        nil -> :ok
+        notice -> Mix.shell().info("\n" <> notice)
+      end
+    end
+
+    @doc false
+    # The notice after an update: the automatic clean-ups that are switched off,
+    # each with its switch (`PhoenixKit.Settings.AutomaticDeletions`). `nil` when
+    # all are on, or when the settings cannot be read: a notice must never be the
+    # reason an update fails.
+    @spec automatic_deletions_notice(module() | nil, String.t()) :: String.t() | nil
+    def automatic_deletions_notice(nil, _prefix), do: nil
+
+    def automatic_deletions_notice(repo, prefix) do
+      case AutomaticDeletions.read_off(repo, prefix) do
+        {:ok, off} -> AutomaticDeletions.update_notice(off)
+        :error -> nil
+      end
     end
 
     @doc false

@@ -9,7 +9,7 @@ defmodule PhoenixKit.Modules.Storage.UserLibrariesTest do
   use PhoenixKit.DataCase, async: false
 
   alias PhoenixKit.Modules.Storage
-  alias PhoenixKit.Modules.Storage.{Libraries, Library, LibraryMember}
+  alias PhoenixKit.Modules.Storage.{Libraries, Library, LibraryMember, Quotas}
   alias PhoenixKit.Modules.Storage.Workers.{PruneTrashJob, PurgeLibraryJob}
   alias PhoenixKit.Settings
   alias PhoenixKit.Test.Repo
@@ -460,6 +460,121 @@ defmodule PhoenixKit.Modules.Storage.UserLibrariesTest do
     end
   end
 
+  describe "a purge that did not finish (review M12)" do
+    test "is due whatever the automatic emptying says", ctx do
+      owner = user!(ctx.role)
+      library = library!(owner)
+      {:ok, _} = Libraries.trash_library(scope(owner), library)
+      mark_purging!(library.uuid)
+
+      # Fresh in the trash and its owner alive: due only because it is marked.
+      assert Libraries.purge_due?(Repo.get!(Library, library.uuid), 30, false)
+      assert Libraries.queue_expired_purges(30, expired: false) == 1
+      assert Libraries.queue_expired_purges(30, expired: true) == 1
+    end
+
+    test "the queued job finishes it while the trash is kept", ctx do
+      start_supervised!(
+        {Oban, name: Oban, repo: PhoenixKit.Test.Repo, testing: :manual, queues: [], plugins: []}
+      )
+
+      owner = user!(ctx.role)
+      library = library!(owner)
+      file = file!(owner, library.uuid)
+      {:ok, _} = Libraries.trash_library(scope(owner), library)
+      mark_purging!(library.uuid)
+
+      assert :ok = PurgeLibraryJob.perform(%Oban.Job{args: %{"library_uuid" => library.uuid}})
+      Oban.drain_queue(queue: :file_processing, with_scheduled: true, with_recursion: true)
+
+      refute Repo.get(Library, library.uuid)
+      refute Repo.get(Storage.File, file)
+    end
+
+    test "an unmarked trashed library of a live owner is still not due", ctx do
+      owner = user!(ctx.role)
+      library = library!(owner)
+      {:ok, _} = Libraries.trash_library(scope(owner), library)
+
+      Repo.update_all(from(l in Library, where: l.uuid == ^library.uuid),
+        set: [settings: %{"purging" => false}]
+      )
+
+      refute Libraries.purge_due?(Repo.get!(Library, library.uuid), 30, false)
+      assert Libraries.queue_expired_purges(30, expired: false) == 0
+    end
+  end
+
+  describe "a purge run that started while the trash was emptied automatically" do
+    test "deletes nothing once the switch is off before it runs", ctx do
+      start_supervised!(
+        {Oban, name: Oban, repo: PhoenixKit.Test.Repo, testing: :manual, queues: [], plugins: []}
+      )
+
+      owner = user!(ctx.role)
+      library = library!(owner)
+      {:ok, _} = Libraries.trash_library(scope(owner), library)
+      age_trash!("phoenix_kit_storage_libraries", library.uuid)
+
+      {:ok, _} = Settings.update_setting("trash_auto_empty_enabled", "true")
+      assert :ok = PurgeLibraryJob.perform(%Oban.Job{args: %{"library_uuid" => library.uuid}})
+
+      {:ok, _} = Settings.update_setting("trash_auto_empty_enabled", "false")
+      Oban.drain_queue(queue: :file_processing, with_scheduled: true, with_recursion: true)
+
+      assert %Library{trashed_at: %DateTime{}} = Repo.get(Library, library.uuid)
+    end
+  end
+
+  describe "the owner deletes a trashed library permanently (review M11)" do
+    setup do
+      start_supervised!(
+        {Oban, name: Oban, repo: PhoenixKit.Test.Repo, testing: :manual, queues: [], plugins: []}
+      )
+
+      :ok
+    end
+
+    test "it stops counting against the quota, and can no longer be restored", ctx do
+      owner = user!(ctx.role)
+      library = library!(owner)
+      file = file!(owner, library.uuid)
+      {:ok, trashed} = Libraries.trash_library(scope(owner), library)
+
+      # The trash is kept by default, and a trashed library still counts.
+      assert Quotas.usage(owner.uuid).total == 1
+
+      assert {:ok, %Library{settings: %{"purging" => true}}} =
+               Libraries.purge_trashed_library(scope(owner), trashed)
+
+      assert {:error, :not_allowed} = Libraries.restore_library(scope(owner), trashed)
+      assert {:error, :not_allowed} = Libraries.purge_trashed_library(scope(owner), trashed)
+
+      Oban.drain_queue(queue: :file_processing, with_scheduled: true, with_recursion: true)
+
+      refute Repo.get(Library, library.uuid)
+      refute Repo.get(Storage.File, file)
+      assert Quotas.usage(owner.uuid).total == 0
+    end
+
+    test "only the owner, and only from the trash", ctx do
+      owner = user!(ctx.role)
+      other = user!(ctx.role)
+      library = library!(owner)
+
+      assert {:error, :not_allowed} = Libraries.purge_trashed_library(scope(owner), library)
+
+      {:ok, trashed} = Libraries.trash_library(scope(owner), library)
+      assert {:error, :not_allowed} = Libraries.purge_trashed_library(scope(other), trashed)
+      assert {:error, :not_allowed} = Libraries.purge_trashed_library(nil, trashed)
+
+      assert %Library{trashed_at: %DateTime{}, settings: settings} =
+               Repo.get!(Library, library.uuid)
+
+      refute Map.get(settings || %{}, "purging")
+    end
+  end
+
   describe "the per-file check" do
     test "members read a user library's files; owner and managers edit them", ctx do
       owner = user!(ctx.role)
@@ -518,6 +633,12 @@ defmodule PhoenixKit.Modules.Storage.UserLibrariesTest do
 
     {:ok, _} = Roles.assign_role(admin, "Admin")
     {Repo.get!(Auth.User, admin.uuid), nil}
+  end
+
+  defp mark_purging!(uuid) do
+    Repo.update_all(from(l in Library, where: l.uuid == ^uuid),
+      set: [settings: %{"purging" => true}]
+    )
   end
 
   defp age_trash!(table, uuid) do

@@ -91,11 +91,13 @@ defmodule PhoenixKit.Modules.Storage.Libraries do
   the `"storage"` permission uses the libraries they own or are a member of
   (`list_user_libraries/1`), and one with `"storage.create_library"` creates
   them (`create_user_library/2`, up to `user_library_limit/0`). A trashed
-  one can be restored by its owner until it is purged (`restore_library/2`). A user
+  one can be restored by its owner until it is purged (`restore_library/2`),
+  or deleted permanently by them (`purge_trashed_library/2`). A user
   library is `private` and has an owner and members
   (`PhoenixKit.Modules.Storage.LibraryMember`: manager, contributor,
   viewer; `allows?/2` says who does what). Trashing one frees its name at
-  once and purges it, bytes included, after the trash retention period;
+  once; it is purged, bytes included, by its owner or, once the trash is
+  emptied automatically (off by default), after the trash retention period;
   deleting a user trashes the libraries they own first
   (`trash_owned_libraries/1`).
 
@@ -112,6 +114,7 @@ defmodule PhoenixKit.Modules.Storage.Libraries do
   require Logger
 
   alias PhoenixKit.Activity
+  alias PhoenixKit.Jobs.System, as: JobsSystem
   alias PhoenixKit.Integrations
   alias PhoenixKit.Integrations.ConnectionLock
   alias PhoenixKit.Integrations.{ObjectStorageServices, Probe}
@@ -120,6 +123,7 @@ defmodule PhoenixKit.Modules.Storage.Libraries do
   alias PhoenixKit.Modules.Storage.Endpoint
   alias PhoenixKit.Modules.Storage.File, as: StorageFile
   alias PhoenixKit.Modules.Storage.{Folder, Library, LibraryMember, Profiles, VariantSets}
+  alias PhoenixKit.Modules.Storage.Jobs.PurgeLibrary
   alias PhoenixKit.Modules.Storage.Providers.S3
   alias PhoenixKit.Modules.Storage.Workers.PurgeLibraryJob
   alias PhoenixKit.PubSub.Manager
@@ -2615,8 +2619,10 @@ defmodule PhoenixKit.Modules.Storage.Libraries do
 
   @doc """
   Trashes a user library, for its owner. Its members lose it at once; its
-  files are purged, bytes included, after the trash retention period
-  (`Storage.trash_retention_days/0`). Its name and URL are free again right
+  files stay until the owner deletes it permanently
+  (`purge_trashed_library/2`) or, while the trash is emptied automatically
+  (`Storage.trash_auto_empty?/0`, off by default), until the trash retention
+  period has passed (`Storage.trash_retention_days/0`). Its name and URL are free again right
   away. When it was the default, the owner's next library by name becomes
   the default.
   """
@@ -2714,6 +2720,78 @@ defmodule PhoenixKit.Modules.Storage.Libraries do
   end
 
   def restore_library(_scope, _library), do: {:error, :not_allowed}
+
+  @doc """
+  Deletes a trashed user library for good, with its files (bytes included),
+  for its owner: the "Delete permanently" in the trash. Without it a library
+  in the trash keeps counting against the owner's quota until the trash is
+  emptied automatically, which is off by default.
+
+  The library is marked `purging` at once, under the same lock a restore
+  takes, so it cannot be restored any more, and the purge then runs as a job
+  (`Jobs.PurgeLibrary`). Should the job not start, or not finish, the daily
+  trash prune starts it again (`queue_expired_purges/2` treats `purging` as
+  due). `{:error, :not_allowed}` for anyone but the owner, and for a library
+  that is not in the trash or is already being purged.
+  """
+  @spec purge_trashed_library(Scope.t() | nil, Library.t()) ::
+          {:ok, Library.t()} | {:error, :not_allowed}
+  def purge_trashed_library(
+        %Scope{} = scope,
+        %Library{kind: "user", trashed_at: trashed} = library
+      )
+      when not is_nil(trashed) do
+    user_uuid = Scope.user_uuid(scope)
+
+    if is_binary(user_uuid) and library.owner_uuid == user_uuid do
+      repo().transaction(fn ->
+        lock_user(user_uuid)
+        current = locked_library(library.uuid)
+
+        if is_nil(current) or is_nil(current.trashed_at) or current.owner_uuid != user_uuid or
+             Map.get(current.settings || %{}, "purging") == true do
+          repo().rollback(:not_allowed)
+        else
+          current
+          |> Ecto.Changeset.change(settings: Map.put(current.settings || %{}, "purging", true))
+          |> repo().update!()
+        end
+      end)
+      |> case do
+        {:ok, marked} ->
+          start_owner_purge(scope, marked)
+          {:ok, marked}
+
+        {:error, reason} ->
+          {:error, reason}
+      end
+    else
+      {:error, :not_allowed}
+    end
+  end
+
+  def purge_trashed_library(_scope, _library), do: {:error, :not_allowed}
+
+  # After the mark has committed: the engine refuses to start a run inside a
+  # caller's transaction. A start that fails is picked up by the daily prune.
+  defp start_owner_purge(scope, %Library{uuid: uuid} = library) do
+    Activity.log("storage", "storage.library.purge_requested",
+      actor_uuid: Scope.user_uuid(scope),
+      resource_type: "library",
+      resource_uuid: uuid,
+      metadata: %{"name" => library.name}
+    )
+
+    case JobsSystem.start(PurgeLibrary, {"library", uuid}, source: "trash") do
+      {:error, reason} ->
+        Logger.warning(
+          "Storage: the purge of library #{uuid} did not start (#{inspect(reason)}); the daily trash prune will start it"
+        )
+
+      _started_or_existing ->
+        :ok
+    end
+  end
 
   defp locked_library(uuid),
     do: repo().one(from(l in Library, where: l.uuid == ^uuid, lock: "FOR UPDATE"))
@@ -3228,20 +3306,28 @@ defmodule PhoenixKit.Modules.Storage.Libraries do
   defp folder_depth(_folder, depth), do: depth
 
   @doc """
-  Queues the purge of every trashed user library whose owner is gone and,
-  with `expired: true`, of every one trashed more than `days` ago. Run by
-  the daily trash prune, which passes `expired:` only while the trash is
-  emptied automatically (`Storage.trash_auto_empty?/0`, off by default).
-  `expired:` defaults to `true` for a direct caller.
+  Queues the purge of every trashed user library whose owner is gone, or
+  whose purge was started and did not finish (marked `purging`: it can no
+  longer be restored, so it is finished whatever the automatic emptying
+  says), and, with `expired: true`, of every one trashed more than `days`
+  ago. Run by the daily trash prune, which passes `expired:` only while the
+  trash is emptied automatically (`Storage.trash_auto_empty?/0`, off by
+  default). `expired:` defaults to `true` for a direct caller.
   """
   @spec queue_expired_purges(non_neg_integer(), keyword()) :: non_neg_integer()
   def queue_expired_purges(days, opts \\ []) do
     cutoff = DateTime.add(DateTime.utc_now(), -days * 86_400, :second)
 
+    always =
+      dynamic(
+        [l],
+        is_nil(l.owner_uuid) or fragment("coalesce(?->>'purging', '') = 'true'", l.settings)
+      )
+
     due =
       if Keyword.get(opts, :expired, true),
-        do: dynamic([l], l.trashed_at < ^cutoff or is_nil(l.owner_uuid)),
-        else: dynamic([l], is_nil(l.owner_uuid))
+        do: dynamic([l], l.trashed_at < ^cutoff or ^always),
+        else: always
 
     from(l in Library,
       where: l.kind == "user" and not is_nil(l.trashed_at),
@@ -3256,15 +3342,18 @@ defmodule PhoenixKit.Modules.Storage.Libraries do
   @doc """
   Whether a queued purge of `library` may still run: the library is in the
   trash and either its owner is gone (the account was deleted, and its
-  libraries with it) or the trash is emptied automatically and it has been
-  there longer than `days`. `PurgeLibraryJob` asks this when it runs, so a
-  purge queued before the automatic emptying was switched off (or before an
-  upgrade made it opt-in) deletes nothing.
+  libraries with it), its purge was started (marked `purging`: by its owner's
+  "Delete permanently", `purge_trashed_library/2`, or by a run that did not
+  finish, which cannot be restored any more), or the trash is emptied
+  automatically and it has been there longer than `days`. `PurgeLibraryJob`
+  asks this when it runs, so a purge queued before the automatic emptying was
+  switched off (or before an upgrade made it opt-in) deletes nothing.
   """
   @spec purge_due?(Library.t() | nil, non_neg_integer(), boolean()) :: boolean()
   def purge_due?(nil, _days, _auto_empty?), do: true
   def purge_due?(%Library{trashed_at: nil}, _days, _auto_empty?), do: true
   def purge_due?(%Library{owner_uuid: nil}, _days, _auto_empty?), do: true
+  def purge_due?(%Library{settings: %{"purging" => true}}, _days, _auto_empty?), do: true
 
   def purge_due?(%Library{trashed_at: trashed_at}, days, auto_empty?) do
     cutoff = DateTime.add(DateTime.utc_now(), -days * 86_400, :second)

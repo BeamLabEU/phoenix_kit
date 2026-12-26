@@ -648,6 +648,33 @@ defmodule PhoenixKitWeb.Live.Users.UserLibrariesUITest do
       assert has_element?(view, "#library-row-#{first.uuid}")
     end
 
+    test "the trash can delete a library permanently (review M11)", %{conn: conn, role: role} do
+      start_supervised!(
+        {Oban, name: Oban, repo: PhoenixKit.Test.Repo, testing: :manual, queues: [], plugins: []}
+      )
+
+      user = user!(role)
+      library = library!(user, "Gone for good")
+      {:ok, _} = Libraries.trash_library(scope(user), library)
+
+      {:ok, view, html} = live(log_in_user(conn, user), Routes.path("/profile/settings/media"))
+
+      # The trash is kept by default, and says the library still counts.
+      assert html =~ "counts toward your storage until it is restored or deleted permanently"
+
+      html =
+        view
+        |> element("#trashed-library-#{library.uuid}-purge", "Delete permanently")
+        |> render_click()
+
+      assert html =~ "is being deleted permanently"
+      assert has_element?(view, "#trashed-library-#{library.uuid}-purging", "Being deleted")
+      refute has_element?(view, "#trashed-library-#{library.uuid} button", "Restore")
+
+      Oban.drain_queue(queue: :file_processing, with_scheduled: true, with_recursion: true)
+      refute Libraries.get_library(library.uuid)
+    end
+
     test "the owner picks a selectable variant set; others are not offered", %{
       conn: conn,
       role: role

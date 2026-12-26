@@ -4,7 +4,8 @@ defmodule PhoenixKit.Modules.Storage.Workers.PruneTrashJob do
 
   It always queues the location/checksum backfills and the reconciler while
   they have work left, and the purge of the user libraries whose owner was
-  deleted (their files go with the account, a person's delete).
+  deleted (their files go with the account, a person's delete) or whose purge
+  was started and did not finish (marked `purging`, no longer restorable).
 
   **Emptying the trash is opt-in.** Only while `trash_auto_empty_enabled` is
   `"true"` (`Storage.trash_auto_empty?/0`, Settings → Media) does it also
