@@ -45,6 +45,7 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.LibrariesComponent do
   alias PhoenixKit.Modules.Storage.Libraries.Preferences
   alias PhoenixKit.Modules.Storage.URLSigner
   alias PhoenixKit.Settings
+  alias PhoenixKit.Users.Auth.User
   alias PhoenixKit.Utils.Format
   alias PhoenixKit.Utils.Routes
   alias PhoenixKitWeb.Live.Components.LibraryPreferences
@@ -563,7 +564,11 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.LibrariesComponent do
                       {gettext("Trashed")}
                     </span>
                   </td>
-                  <td class="text-sm">{(library.owner && library.owner.email) || "—"}</td>
+                  <td class="text-sm">
+                    {(library.owner &&
+                        (User.delivery_email(library.owner) || User.display_name(library.owner))) ||
+                      "—"}
+                  </td>
                   <td class="text-sm">
                     <span :if={Libraries.suspended?(library)} class="badge badge-warning badge-sm">
                       {gettext("Suspended")}

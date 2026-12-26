@@ -146,6 +146,7 @@ defmodule PhoenixKit.Modules.Storage do
   alias PhoenixKit.Modules.Storage.VariantSets
   alias PhoenixKit.Modules.Storage.Watermark
   alias PhoenixKit.Modules.Storage.Workers.ReconcileJob
+  alias PhoenixKit.Modules.Storage.Workers.RetryObjectDeleteJob
   alias PhoenixKit.Settings
   alias PhoenixKit.Utils.FileHash
   alias PhoenixKit.Utils.TreeQuery
@@ -2488,7 +2489,13 @@ defmodule PhoenixKit.Modules.Storage do
 
     # What cannot be deleted stays: a file something else refers to
     # (`{:error, :in_use}`), or any other refusal, is left where it is.
-    results = Enum.map(to_delete, fn file -> {file, delete_file_and_objects(file)} end)
+    results =
+      Enum.map(to_delete, fn file ->
+        case delete_file_and_objects(file) do
+          {:ok, deleted, _left_behind} -> {file, {:ok, deleted}}
+          error -> {file, error}
+        end
+      end)
 
     # One `files_deleted` for the whole folder, not one event per file.
     results
@@ -4877,6 +4884,18 @@ defmodule PhoenixKit.Modules.Storage do
     end)
   end
 
+  # The settings whose value is a file uuid. A file one of them names is in
+  # use, whatever else references it.
+  @file_uuid_setting_keys ~w(
+    site_icon_file_uuid
+    auth_logo_file_uuid
+    auth_background_image_file_uuid
+    auth_background_image_mobile_file_uuid
+  )
+
+  @doc false
+  def file_uuid_setting_keys, do: @file_uuid_setting_keys
+
   defp orphaned_files_query,
     do: orphaned_files_query(ModuleRegistry.all_file_references())
 
@@ -4896,6 +4915,28 @@ defmodule PhoenixKit.Modules.Storage do
           f.status != "trashed" and f.system_managed == false and
             fragment(
               "NOT EXISTS (SELECT 1 FROM phoenix_kit_users u WHERE u.custom_fields->>'avatar_file_uuid' = ?::text)",
+              f.uuid
+            )
+      )
+
+    # Core's own references, in tables core's chain always has: the files
+    # named by settings (site icon, logo, sign-in backgrounds), a folder's
+    # cover and logo, and a variant set's watermark logo.
+    base =
+      from(f in base,
+        where:
+          fragment(
+            "NOT EXISTS (SELECT 1 FROM phoenix_kit_settings s WHERE s.key = ANY(?) AND s.value = ?::text)",
+            ^@file_uuid_setting_keys,
+            f.uuid
+          ) and
+            fragment(
+              "NOT EXISTS (SELECT 1 FROM phoenix_kit_media_folders mf WHERE mf.cover_file_uuid = ? OR mf.logo_file_uuid = ?)",
+              f.uuid,
+              f.uuid
+            ) and
+            fragment(
+              "NOT EXISTS (SELECT 1 FROM phoenix_kit_variant_sets vs WHERE vs.watermark->>'logo_file_uuid' = ?::text)",
               f.uuid
             )
       )
@@ -5845,7 +5886,19 @@ defmodule PhoenixKit.Modules.Storage do
   # Callers pass the keys whose rows they removed, after their transaction
   # committed. Best-effort: a failure is logged and the rest still go. `:ok`
   # when every unreferenced key went (or there were none).
+  #
+  # A bucket that did not answer leaves its copy behind: the row is gone either
+  # way, and a `RetryObjectDeleteJob` per key tries those buckets again later,
+  # under the same checks.
   def delete_stored_objects(keys, opts \\ []) do
+    {result, _left_behind} = delete_stored_objects_reporting(keys, opts)
+    result
+  end
+
+  @doc false
+  # `delete_stored_objects/2`, also answering the names of the buckets that kept
+  # a copy for now (each one queued for a retry), for a page that says so.
+  def delete_stored_objects_reporting(keys, opts) do
     excluded = Keyword.get(opts, :exclude_file_uuids, [])
     ignored_uploads = excluded ++ Keyword.get(opts, :ignore_uploads_of, [])
 
@@ -5858,9 +5911,50 @@ defmodule PhoenixKit.Modules.Storage do
         delete_unreferenced(dir, dir_keys, excluded, ignored_uploads)
       end)
 
-    if Enum.all?(results, &(&1 == :ok)),
-      do: :ok,
-      else: {:error, "Failed to delete some objects"}
+    left_behind = for {:left_behind, key, buckets} <- results, do: {key, buckets}
+    Enum.each(left_behind, fn {key, buckets} -> RetryObjectDeleteJob.enqueue(key, buckets) end)
+
+    result =
+      if Enum.all?(results, &(&1 == :ok)),
+        do: :ok,
+        else: {:error, "Failed to delete some objects"}
+
+    names =
+      left_behind |> Enum.flat_map(fn {_key, buckets} -> buckets end) |> Enum.map(& &1.name)
+
+    {result, Enum.uniq(names)}
+  end
+
+  @doc false
+  # The second try at the copies a deletion left behind (`RetryObjectDeleteJob`):
+  # deletes `key` from the buckets of `bucket_uuids` that still exist, under the
+  # key's directory lock and only while nothing references the key or is
+  # uploading it, exactly as the first try did. `:ok` when nothing is left to
+  # do (every copy gone, a missing object included, or the key in use again,
+  # when it stays), `{:error, names}` with the buckets that still failed.
+  def retry_object_delete(key, bucket_uuids) when is_binary(key) and is_list(bucket_uuids) do
+    repo().transaction(
+      fn ->
+        lock_storage_paths([Path.dirname(key)])
+
+        # Uploads first, then references: see `delete_unreferenced/4`.
+        if upload_in_flight?(key, nil) or unreferenced_keys([key]) == [] do
+          :kept
+        else
+          bucket_uuids
+          |> Enum.map(&get_bucket/1)
+          |> Enum.filter(&match?(%Bucket{}, &1))
+          |> Enum.reject(&(Manager.delete_from_bucket(&1, key) == :ok))
+        end
+      end,
+      timeout: :infinity
+    )
+    |> case do
+      {:ok, :kept} -> :ok
+      {:ok, []} -> :ok
+      {:ok, failed} -> {:error, Enum.map(failed, & &1.name)}
+      {:error, reason} -> {:error, [inspect(reason)]}
+    end
   end
 
   defp delete_unreferenced(dir, keys, excluded, ignored_uploads) do
@@ -5869,8 +5963,12 @@ defmodule PhoenixKit.Modules.Storage do
         lock_storage_paths([dir])
 
         owned = owned_buckets_for_dir(dir)
+        # Uploads first, then references. An upload records its instance
+        # while it is in flight; read the other way round, an instance
+        # recorded between the two reads is in neither answer, and its object
+        # would be deleted.
+        held = in_flight_keys(dir, keys, ignored_uploads)
         unreferenced = unreferenced_keys(keys, exclude_file_uuids: excluded)
-        held = in_flight_keys(dir, unreferenced, ignored_uploads)
 
         unreferenced
         |> Enum.reject(&(&1 in held))
@@ -5929,13 +6027,14 @@ defmodule PhoenixKit.Modules.Storage do
   # buckets are not all known), or an upload into the key's directory is in
   # flight (`upload_in_flight?/2`).
   defp key_needed_on?(key, bucket) do
-    repo().exists?(
-      from(l in FileLocation,
-        where: l.path == ^key and l.bucket_uuid == ^bucket.uuid and l.status == "active"
-      )
-    ) or
-      repo().exists?(from(i in Locations.unchecked_query(), where: i.file_name == ^key)) or
-      upload_in_flight?(key, nil)
+    # The upload first: see `delete_unreferenced/4`.
+    upload_in_flight?(key, nil) or
+      repo().exists?(
+        from(l in FileLocation,
+          where: l.path == ^key and l.bucket_uuid == ^bucket.uuid and l.status == "active"
+        )
+      ) or
+      repo().exists?(from(i in Locations.unchecked_query(), where: i.file_name == ^key))
   end
 
   # Whether an upload is writing `key`: see `in_flight_keys/3`.
@@ -5998,7 +6097,7 @@ defmodule PhoenixKit.Modules.Storage do
       fn ->
         lock_storage_paths([Path.dirname(key)])
 
-        if unreferenced_keys([key]) != [] and not upload_in_flight?(key, own_file_uuid) do
+        if not upload_in_flight?(key, own_file_uuid) and unreferenced_keys([key]) != [] do
           for uuid <- bucket_uuids, %Bucket{} = bucket <- [get_bucket(uuid)] do
             Manager.delete_from_bucket(bucket, key)
           end
@@ -6053,22 +6152,29 @@ defmodule PhoenixKit.Modules.Storage do
   # rows are gone, so a user's bucket is found through the library that owns the
   # key's first segment (`owned_buckets_for_dir/1`).
   defp delete_stored_object(key, owned) do
-    results = [Manager.delete_file(key) | Enum.map(owned, &delete_from_owned(&1, key))]
+    {site, site_failed} =
+      case Manager.delete_file_reporting(key) do
+        {:ok, failed} -> {:ok, failed}
+        {:error, _} = error -> {error, []}
+      end
 
-    case Enum.find(results, &(&1 != :ok)) do
-      nil ->
+    failed = site_failed ++ Enum.reject(owned, &(Manager.delete_from_bucket(&1, key) == :ok))
+
+    cond do
+      failed != [] ->
+        Logger.warning(
+          "Storage: could not delete #{key} from #{Enum.map_join(failed, ", ", & &1.name)} yet; " <>
+            "a retry is queued"
+        )
+
+        {:left_behind, key, failed}
+
+      site != :ok ->
+        Logger.warning("Storage: could not delete #{key}: #{inspect(site)}")
+        site
+
+      true ->
         :ok
-
-      error ->
-        Logger.warning("Storage: could not delete #{key}: #{inspect(error)}")
-        error
-    end
-  end
-
-  defp delete_from_owned(%Bucket{} = bucket, key) do
-    case Manager.delete_from_bucket(bucket, key) do
-      :ok -> :ok
-      error -> {:error, {bucket.name, error}}
     end
   end
 
@@ -6187,6 +6293,28 @@ defmodule PhoenixKit.Modules.Storage do
       file -> restore_file(file)
     end
   end
+
+  @doc """
+  The row an upload of already-stored bytes should hand back: a trashed
+  duplicate is restored (into no folder, so the caller's own filing gives it
+  one), anything else is returned as it is.
+
+  An upload that returns a file's uuid is a file someone is about to use; a
+  trashed row would be a 404 for visitors and be pruned with the trash. A row
+  that cannot be restored (a managed library's) is returned unchanged.
+  """
+  @spec revive_duplicate(PhoenixKit.Modules.Storage.File.t()) ::
+          PhoenixKit.Modules.Storage.File.t()
+  def revive_duplicate(%PhoenixKit.Modules.Storage.File{status: "trashed"} = file) do
+    case restore_file_into(file, nil) do
+      {:ok, restored} -> restored
+      # Restored by someone else first: it keeps the home they gave it.
+      {:error, :not_trashed} -> get_file(file.uuid) || file
+      {:error, _reason} -> file
+    end
+  end
+
+  def revive_duplicate(%PhoenixKit.Modules.Storage.File{} = file), do: file
 
   @doc """
   Restores a trashed file into `folder_uuid`, or into no folder (`nil`) —
@@ -6464,9 +6592,12 @@ defmodule PhoenixKit.Modules.Storage do
   def delete_file_completely(%PhoenixKit.Modules.Storage.File{} = file, opts) do
     with :ok <- Libraries.check_managed(file, opts) do
       case delete_file_and_objects(file) do
-        {:ok, deleted} = ok ->
+        {:ok, deleted, left_behind} ->
           broadcast_file_deleted(deleted.uuid)
-          ok
+
+          if Keyword.get(opts, :report_left_behind, false),
+            do: {:ok, deleted, left_behind},
+            else: {:ok, deleted}
 
         error ->
           error
@@ -6496,12 +6627,14 @@ defmodule PhoenixKit.Modules.Storage do
 
     case result do
       {:ok, {deleted, keys}} ->
-        case delete_stored_objects(keys) do
+        {result, left_behind} = delete_stored_objects_reporting(keys, [])
+
+        case result do
           :ok -> Logger.info("Storage: #{length(keys)} objects deleted for #{file.uuid}")
           {:error, reason} -> Logger.warning("Storage: #{file.uuid}: #{reason}")
         end
 
-        {:ok, deleted}
+        {:ok, deleted, left_behind}
 
       {:error, _} = error ->
         error
@@ -7349,15 +7482,12 @@ defmodule PhoenixKit.Modules.Storage do
 
     # The row holds the key from here until the original's instance exists
     # (`delete_stored_objects/2` leaves a key a recent processing row is
-    # writing). With `dedup: false` it goes in under the directory's lock,
-    # which a deletion of another row of the same bytes takes too: it either
-    # ran before this row (and the object is written after it) or sees this
-    # row and leaves the object. Rows of the same bytes are made on purpose
-    # there; a plain upload keeps its insert as it was.
-    created =
-      if opts[:dedup] == false,
-        do: create_file_locked(file_attrs, file_path),
-        else: create_file(file_attrs)
+    # writing). It goes in under the directory's lock, which a deletion of
+    # another row of the same bytes takes too: the deletion either ran before
+    # this row (and the object is written after it) or sees this row and
+    # leaves the object. Without the lock, a deletion that read before this
+    # insert committed could remove the object this upload has just written.
+    created = create_file_locked(file_attrs, file_path)
 
     case created do
       {:ok, file} ->
