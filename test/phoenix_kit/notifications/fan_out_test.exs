@@ -70,4 +70,39 @@ defmodule PhoenixKit.Notifications.FanOutTest do
     results = Notifications.fan_out_from_activity(entry, [muted.uuid, open.uuid])
     assert [{:ok, :skipped}, {:ok, %Notifications.Notification{}}] = results
   end
+
+  # The digest counts stored activity rows by target_uuid, and a fanned-out
+  # recipient is in none: on a digest cadence the event used to reach them
+  # neither now nor in the digest.
+  test "a fanned-out recipient on a digest cadence gets the inbox row now" do
+    Settings.update_boolean_setting("notifications_enabled", true)
+
+    type_key = PhoenixKit.Notifications.Types.key_for_action("comment.replied")
+    assert is_binary(type_key)
+
+    {:ok, digest_user} =
+      PhoenixKit.Notifications.ChannelConfig.put(user(), "inapp", %{
+        "cadences" => %{type_key => "daily"}
+      })
+
+    entry = committed_entry(user().uuid)
+
+    assert [{:ok, %Notifications.Notification{}}] =
+             Notifications.fan_out_from_activity(entry, [digest_user.uuid])
+  end
+
+  test "the entry's own stored target keeps its digest" do
+    Settings.update_boolean_setting("notifications_enabled", true)
+
+    type_key = PhoenixKit.Notifications.Types.key_for_action("comment.replied")
+
+    {:ok, digest_user} =
+      PhoenixKit.Notifications.ChannelConfig.put(user(), "inapp", %{
+        "cadences" => %{type_key => "daily"}
+      })
+
+    entry = %{committed_entry(user().uuid) | target_uuid: digest_user.uuid}
+
+    assert [{:ok, :skipped}] = Notifications.fan_out_from_activity(entry, [digest_user.uuid])
+  end
 end

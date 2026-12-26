@@ -46,12 +46,14 @@ defmodule PhoenixKit.Notifications do
     * `{:ok, :skipped}` — filtered out (no target, self-action, feature disabled)
     * `{:error, changeset}` — insert failed (logged, never raised)
   """
-  def maybe_create_from_activity(%Entry{} = entry) do
+  def maybe_create_from_activity(%Entry{} = entry), do: create_from_activity(entry, :stored)
+
+  defp create_from_activity(%Entry{} = entry, cadence_mode) do
     cond do
       not enabled?() -> {:ok, :skipped}
       is_nil(entry.target_uuid) -> {:ok, :skipped}
       entry.target_uuid == entry.actor_uuid -> {:ok, :skipped}
-      true -> route_activity(entry)
+      true -> route_activity(entry, cadence_mode)
     end
   rescue
     e ->
@@ -70,10 +72,17 @@ defmodule PhoenixKit.Notifications do
   than a single `target_uuid`.
 
   Each recipient is evaluated independently through the SAME machinery
-  (prefs, per-channel routing, digest cadences, self-action skip) by
-  re-routing a copy of the entry with that recipient as target — WITHOUT
-  inserting additional activity rows, so the feed keeps one canonical
-  entry while deliveries still key on its committed uuid.
+  (prefs, per-channel routing, self-action skip) by re-routing a copy of the
+  entry with that recipient as target — WITHOUT inserting additional activity
+  rows, so the feed keeps one canonical entry while deliveries still key on
+  its committed uuid.
+
+  **Digest cadences are delivered immediately for a fanned-out recipient.**
+  The digest counts stored activity rows by their `target_uuid`, and a
+  fanned-out recipient is in no row, so a digest would never include the
+  event: such a recipient gets the inbox row and every wanted channel at once
+  instead of nothing. The entry's own stored `target_uuid`, if it is among
+  the recipients, keeps its digest.
 
   Returns the per-recipient results in order.
   """
@@ -83,7 +92,10 @@ defmodule PhoenixKit.Notifications do
   def fan_out_from_activity(%Entry{} = entry, user_uuids) when is_list(user_uuids) do
     user_uuids
     |> Enum.uniq()
-    |> Enum.map(&maybe_create_from_activity(%{entry | target_uuid: &1}))
+    |> Enum.map(fn uuid ->
+      mode = if uuid == entry.target_uuid, do: :stored, else: :fanned_out
+      create_from_activity(%{entry | target_uuid: uuid}, mode)
+    end)
   end
 
   # Model B — the in-app inbox and external channels are INDEPENDENT
@@ -92,19 +104,20 @@ defmodule PhoenixKit.Notifications do
   # DigestWorker posts one summary row later); enqueue external delivery for
   # every channel that wants this type. Loading the user once (the pref check +
   # channel routing both need it) keeps this at a single extra read.
-  defp route_activity(%Entry{} = entry) do
+  defp route_activity(%Entry{} = entry, cadence_mode) do
     user = Auth.get_user(entry.target_uuid)
 
     {in_app?, targets} =
       if user do
-        {Prefs.user_wants?(user, entry.action) and inapp_immediate?(user, entry.action),
+        {Prefs.user_wants?(user, entry.action) and
+           (cadence_mode == :fanned_out or inapp_immediate?(user, entry.action)),
          Routing.targets_for_action(user, entry.action)}
       else
         {Prefs.user_wants?(entry.target_uuid, entry.action), []}
       end
 
     if in_app? or targets != [] do
-      do_create(entry, in_app?, targets)
+      do_create(entry, in_app?, targets, cadence_mode)
     else
       {:ok, :skipped}
     end
@@ -128,9 +141,9 @@ defmodule PhoenixKit.Notifications do
   # jobs key on the already-committed activity uuid (no inbox row required), and
   # a failing/absent Oban must never roll back or drop the user-visible inbox
   # row — so enqueue is deliberately NOT in the insert's transaction.
-  defp do_create(%Entry{} = entry, in_app?, targets) do
+  defp do_create(%Entry{} = entry, in_app?, targets, cadence_mode) do
     result = if in_app?, do: insert_inbox_row(entry), else: {:ok, :dispatched}
-    enqueue_immediate_delivery(entry, targets)
+    enqueue_immediate_delivery(entry, targets, cadence_mode)
     result
   end
 
@@ -154,7 +167,7 @@ defmodule PhoenixKit.Notifications do
   # (digest cadences are swept by `DigestWorker` on a cron). Best-effort: a
   # delivery-enqueue failure — including Oban not being started — is logged and
   # swallowed so it can never take down the inbox row or crash activity logging.
-  defp enqueue_immediate_delivery(%Entry{} = entry, targets) do
+  defp enqueue_immediate_delivery(%Entry{} = entry, targets, cadence_mode) do
     type_key = Types.key_for_action(entry.action)
 
     base = %{
@@ -164,7 +177,8 @@ defmodule PhoenixKit.Notifications do
     }
 
     if is_binary(type_key) do
-      for {channel, config} <- targets, ChannelConfig.immediate?(config, type_key) do
+      for {channel, config} <- targets,
+          cadence_mode == :fanned_out or ChannelConfig.immediate?(config, type_key) do
         Oban.insert(DeliveryWorker.build(Map.put(base, "channel", channel.key())))
       end
     end
