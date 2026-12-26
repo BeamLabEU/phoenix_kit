@@ -7,9 +7,12 @@ defmodule PhoenixKit.Integration.GeneralReview.WebTest do
   """
   use PhoenixKitWeb.ConnCase, async: false
 
+  alias PhoenixKit.Email.SendProfile
   alias PhoenixKit.Email.SendProfiles
   alias PhoenixKit.Integrations
+  alias PhoenixKit.ModuleRegistry
   alias PhoenixKit.Settings
+  alias PhoenixKit.Settings.History
   alias PhoenixKit.Users.Auth
   alias PhoenixKit.Users.Auth.User
   alias PhoenixKit.Utils.Routes
@@ -90,7 +93,7 @@ defmodule PhoenixKit.Integration.GeneralReview.WebTest do
       submit_tax(lv, %{"tax_enabled" => "true", "tax_rate" => "21"})
 
       assert [%{actor_uuid: actor} | _] =
-               PhoenixKit.Settings.History.list("billing_default_tax_rate")
+               History.list("billing_default_tax_rate")
 
       assert actor == admin.uuid
     end
@@ -194,7 +197,7 @@ defmodule PhoenixKit.Integration.GeneralReview.WebTest do
       owner = person()
 
       personal =
-        Enum.find_value(PhoenixKit.Email.SendProfile.valid_provider_kinds(), fn provider ->
+        Enum.find_value(SendProfile.valid_provider_kinds(), fn provider ->
           case Integrations.add_connection(provider, "mine", nil, owner: {:user, owner.uuid}) do
             {:ok, %{uuid: uuid}} -> {provider, uuid}
             _ -> nil
@@ -239,7 +242,7 @@ defmodule PhoenixKit.Integration.GeneralReview.WebTest do
 
   describe "toggling a module that is not installed" do
     test "legal answers Module not found instead of crashing" do
-      if PhoenixKit.ModuleRegistry.get_by_key("legal") == nil do
+      if ModuleRegistry.get_by_key("legal") == nil do
         {:ok, lv, _html} = live(admin_conn(), Routes.path("/admin/modules"))
 
         assert render_click(lv, "toggle_module", %{"key" => "legal"}) =~ "Module not found"

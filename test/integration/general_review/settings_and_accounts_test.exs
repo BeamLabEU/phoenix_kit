@@ -12,12 +12,15 @@ defmodule PhoenixKit.Integration.GeneralReview.SettingsAndAccountsTest do
 
   alias PhoenixKit.Activity
   alias PhoenixKit.Modules.Storage
+  alias PhoenixKit.Modules.Storage.Folder
+  alias PhoenixKit.Modules.Storage.VariantSets
   alias PhoenixKit.Settings
   alias PhoenixKit.Test.ManagedOrganizationFixtures, as: Fixtures
   alias PhoenixKit.Users.Auth
   alias PhoenixKit.Users.Auth.User
   alias PhoenixKit.Users.Invitations
   alias PhoenixKit.Users.Referrals
+  alias PhoenixKit.Workers.OAuthConfigLoader
 
   defp register(attrs \\ %{}) do
     email = "general-#{System.unique_integer([:positive])}@example.com"
@@ -176,7 +179,7 @@ defmodule PhoenixKit.Integration.GeneralReview.SettingsAndAccountsTest do
       state = %{status: :not_loaded, reason: :repo_not_available}
 
       assert {:reply, reply, new_state} =
-               PhoenixKit.Workers.OAuthConfigLoader.handle_call(:reload_config, self(), state)
+               OAuthConfigLoader.handle_call(:reload_config, self(), state)
 
       case reply do
         :ok -> assert new_state == %{status: :loaded}
@@ -184,7 +187,7 @@ defmodule PhoenixKit.Integration.GeneralReview.SettingsAndAccountsTest do
       end
 
       assert {:reply, _reply, %{status: _}} =
-               PhoenixKit.Workers.OAuthConfigLoader.handle_call(
+               OAuthConfigLoader.handle_call(
                  :reload_config,
                  self(),
                  %{status: :loaded}
@@ -252,7 +255,7 @@ defmodule PhoenixKit.Integration.GeneralReview.SettingsAndAccountsTest do
         Storage.create_folder(%{name: "Covers #{System.unique_integer([:positive])}"})
 
       Repo.update_all(
-        from(f in PhoenixKit.Modules.Storage.Folder, where: f.uuid == ^folder.uuid),
+        from(f in Folder, where: f.uuid == ^folder.uuid),
         set: [cover_file_uuid: cover.uuid, logo_file_uuid: logo.uuid]
       )
 
@@ -262,11 +265,11 @@ defmodule PhoenixKit.Integration.GeneralReview.SettingsAndAccountsTest do
         "UPDATE phoenix_kit_variant_sets SET watermark = $1 WHERE uuid = $2",
         [
           %{"logo_file_uuid" => watermark.uuid},
-          Ecto.UUID.dump!(PhoenixKit.Modules.Storage.VariantSets.default_uuid())
+          Ecto.UUID.dump!(VariantSets.default_uuid())
         ]
       )
 
-      assert PhoenixKit.Modules.Storage.VariantSets.default_variant_set() != nil
+      assert VariantSets.default_variant_set() != nil
 
       refute Storage.file_orphaned?(cover.uuid)
       refute Storage.file_orphaned?(logo.uuid)
