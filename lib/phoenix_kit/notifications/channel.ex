@@ -85,10 +85,15 @@ defmodule PhoenixKit.Notifications.Channel do
     revoked connection). The worker gives up and should surface a soft-disable.
   - `{:error, {:transient, reason}}` — retry (network, 5xx, rate limit). The
     optional `retry_after` (ms) hints the backoff.
+  - `{:error, {:dropped, reason}}` — this one delivery cannot or must not go
+    out, but the channel itself is fine (the recipient has no address yet, the
+    address is blocklisted, the outcome of a send is unknown): give up on it,
+    do not retry, and leave the channel switched on.
   """
   @type result ::
           :ok
           | {:error, {:permanent, term()}}
+          | {:error, {:dropped, term()}}
           | {:error, {:transient, term()}}
           | {:error, {:transient, term()}, retry_after :: non_neg_integer()}
 
@@ -121,7 +126,8 @@ defmodule PhoenixKit.Notifications.Channel do
   stored in `config`.
 
   Only `{:error, {:permanent, _}}` stops the channel for the user (it is
-  soft-disabled in their config). A transient error and a raise are retried,
+  soft-disabled in their config, which the settings page shows with a way to
+  turn it back on); `{:error, {:dropped, _}}` gives up on one delivery only. A transient error and a raise are retried,
   and a channel that fails every time is not switched off: it keeps costing
   failed jobs.
   """

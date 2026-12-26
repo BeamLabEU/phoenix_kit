@@ -24,6 +24,7 @@ defmodule PhoenixKit.Notifications do
   require Logger
 
   alias PhoenixKit.Activity.Entry
+  alias PhoenixKit.Activity.Recipient
   alias PhoenixKit.Dashboard.Tab
   alias PhoenixKit.Notifications.ChannelConfig
   alias PhoenixKit.Notifications.DeliveryWorker
@@ -46,12 +47,14 @@ defmodule PhoenixKit.Notifications do
     * `{:ok, :skipped}` — filtered out (no target, self-action, feature disabled)
     * `{:error, changeset}` — insert failed (logged, never raised)
   """
-  def maybe_create_from_activity(%Entry{} = entry) do
+  def maybe_create_from_activity(%Entry{} = entry), do: create_from_activity(entry, :stored)
+
+  defp create_from_activity(%Entry{} = entry, cadence_mode) do
     cond do
       not enabled?() -> {:ok, :skipped}
       is_nil(entry.target_uuid) -> {:ok, :skipped}
       entry.target_uuid == entry.actor_uuid -> {:ok, :skipped}
-      true -> route_activity(entry)
+      true -> route_activity(entry, cadence_mode)
     end
   rescue
     e ->
@@ -70,10 +73,24 @@ defmodule PhoenixKit.Notifications do
   than a single `target_uuid`.
 
   Each recipient is evaluated independently through the SAME machinery
-  (prefs, per-channel routing, digest cadences, self-action skip) by
-  re-routing a copy of the entry with that recipient as target — WITHOUT
-  inserting additional activity rows, so the feed keeps one canonical
-  entry while deliveries still key on its committed uuid.
+  (prefs, per-channel routing, self-action skip) by re-routing a copy of the
+  entry with that recipient as target — WITHOUT inserting additional activity
+  rows, so the feed keeps one canonical entry while deliveries still key on
+  its committed uuid.
+
+  **Digest cadences work per channel for a fanned-out recipient.** A channel
+  (or the inbox) on an immediate cadence is delivered at once, as for the
+  stored target. For a channel on a digest cadence a row is written to
+  `phoenix_kit_activity_recipients` (`PhoenixKit.Activity.Recipient`, one per
+  entry, user and channel), which `DigestWorker` counts in that user's summary
+  for that channel. So a person with the inbox immediate and email daily gets
+  the inbox row now and the event once in the daily email. The entry's own
+  stored `target_uuid`, if it is among the recipients, is counted by its
+  `target_uuid` as before and gets no row.
+
+  A switch from a digest cadence back to immediate in the middle of a window
+  drops that window's pending events for that channel, as it does for the
+  stored target: the digest only runs for users on that cadence.
 
   Returns the per-recipient results in order.
   """
@@ -83,7 +100,10 @@ defmodule PhoenixKit.Notifications do
   def fan_out_from_activity(%Entry{} = entry, user_uuids) when is_list(user_uuids) do
     user_uuids
     |> Enum.uniq()
-    |> Enum.map(&maybe_create_from_activity(%{entry | target_uuid: &1}))
+    |> Enum.map(fn uuid ->
+      mode = if uuid == entry.target_uuid, do: :stored, else: :fanned_out
+      create_from_activity(%{entry | target_uuid: uuid}, mode)
+    end)
   end
 
   # Model B — the in-app inbox and external channels are INDEPENDENT
@@ -92,22 +112,70 @@ defmodule PhoenixKit.Notifications do
   # DigestWorker posts one summary row later); enqueue external delivery for
   # every channel that wants this type. Loading the user once (the pref check +
   # channel routing both need it) keeps this at a single extra read.
-  defp route_activity(%Entry{} = entry) do
+  defp route_activity(%Entry{} = entry, cadence_mode) do
     user = Auth.get_user(entry.target_uuid)
 
-    {in_app?, targets} =
+    {wants?, in_app?, targets} =
       if user do
-        {Prefs.user_wants?(user, entry.action) and inapp_immediate?(user, entry.action),
+        wants? = Prefs.user_wants?(user, entry.action)
+
+        {wants?, wants? and inapp_immediate?(user, entry.action),
          Routing.targets_for_action(user, entry.action)}
       else
-        {Prefs.user_wants?(entry.target_uuid, entry.action), []}
+        wants? = Prefs.user_wants?(entry.target_uuid, entry.action)
+        {wants?, wants?, []}
       end
+
+    if cadence_mode == :fanned_out and user,
+      do: record_digest_recipient(entry, digest_channels(user, entry, wants?, targets))
 
     if in_app? or targets != [] do
       do_create(entry, in_app?, targets)
     else
       {:ok, :skipped}
     end
+  end
+
+  # The channels (and `"inapp"`) on which a fanned-out recipient gets this
+  # entry's type in a digest: the ones `DigestWorker` must count for them.
+  defp digest_channels(user, %Entry{} = entry, wants?, targets) do
+    case Types.key_for_action(entry.action) do
+      type_key when is_binary(type_key) ->
+        inapp =
+          if wants? and not inapp_immediate?(user, entry.action), do: ["inapp"], else: []
+
+        inapp ++
+          for {channel, config} <- targets,
+              not ChannelConfig.immediate?(config, type_key),
+              do: channel.key()
+
+      _ ->
+        []
+    end
+  end
+
+  defp record_digest_recipient(_entry, []), do: :ok
+
+  defp record_digest_recipient(%Entry{} = entry, channels) do
+    at = DateTime.truncate(entry.inserted_at || DateTime.utc_now(), :second)
+
+    rows =
+      Enum.map(channels, fn channel ->
+        %{
+          uuid: UUIDv7.generate(),
+          activity_uuid: entry.uuid,
+          user_uuid: entry.target_uuid,
+          channel: channel,
+          inserted_at: at
+        }
+      end)
+
+    repo().insert_all(Recipient, rows, on_conflict: :nothing)
+    :ok
+  rescue
+    e ->
+      Logger.warning("Notifications digest recipient insert failed: #{inspect(e.__struct__)}")
+      :ok
   end
 
   # Whether in-app delivery for this action's type is immediate (the default) vs

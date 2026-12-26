@@ -85,6 +85,27 @@ defmodule PhoenixKitWeb.Live.Notifications.Settings do
     end
   end
 
+  # A channel a permanent delivery failure switched off (`DeliveryWorker`),
+  # turned back on by its person.
+  def handle_event("reenable_channel", %{"channel" => channel_key}, socket) do
+    user = socket.assigns.user
+
+    with true <- channel_key in shown_channel_keys(),
+         {:ok, user} <-
+           ChannelConfig.update(
+             Auth.get_user(user.uuid) || user,
+             channel_key,
+             &clear_soft_disable/1
+           ) do
+      {:noreply,
+       socket
+       |> assign_user(user)
+       |> assign(saved_at: DateTime.utc_now(), save_failed: false)}
+    else
+      _ -> {:noreply, assign(socket, save_failed: true)}
+    end
+  end
+
   # ── Modals ──────────────────────────────────────────────────────────────
 
   def handle_event("open_aggregate", %{"type" => type_key}, socket),
@@ -169,13 +190,28 @@ defmodule PhoenixKitWeb.Live.Notifications.Settings do
             %{}
         end
 
+      # Ticking a type on a channel that a permanent failure switched off is
+      # asking for it again: the switch-off goes with the save.
       case ChannelConfig.update(acc_user, channel_key, fn config ->
-             Map.put(config, "types", Map.merge(config["types"] || %{}, new_types))
+             config
+             |> Map.put("types", Map.merge(config["types"] || %{}, new_types))
+             |> clear_soft_disable()
            end) do
         {:ok, updated} -> {:cont, {:ok, updated}}
         error -> {:halt, error}
       end
     end)
+  end
+
+  defp channel_paused?(configs, key),
+    do: not ChannelConfig.enabled?(Map.get(configs, key, %{}))
+
+  defp paused_reason(configs, key), do: get_in(configs, [key, "disabled_reason"]) || "?"
+
+  defp clear_soft_disable(config) do
+    if ChannelConfig.enabled?(config),
+      do: config,
+      else: config |> Map.put("enabled", true) |> Map.drop(["status", "disabled_reason"])
   end
 
   # Form params name their own keys, so both the channel and the type key are
@@ -335,6 +371,21 @@ defmodule PhoenixKitWeb.Live.Notifications.Settings do
               class="w-16 text-center text-[11px] font-medium text-base-content/50 uppercase tracking-wide"
             >
               {Channels.label(channel)}
+              <button
+                :if={channel_paused?(@channel_configs, channel.key())}
+                type="button"
+                id={"reenable-channel-#{channel.key()}"}
+                phx-click="reenable_channel"
+                phx-value-channel={channel.key()}
+                class="block mx-auto normal-case tracking-normal text-warning link link-hover"
+                title={
+                  gettext("Paused after a delivery failed for good: %{reason}",
+                    reason: paused_reason(@channel_configs, channel.key())
+                  )
+                }
+              >
+                {gettext("Paused · Turn back on")}
+              </button>
             </div>
             <div
               :for={{channel, path} <- @connectable_channels}
@@ -412,16 +463,20 @@ defmodule PhoenixKitWeb.Live.Notifications.Settings do
                   <%= for sub <- type.sub_types do %>
                     <li
                       id={row_id(sub.key)}
-                      class={[
-                        "flex items-start gap-3 pl-8 pr-4 py-3 transition-opacity scroll-mt-24 target:bg-primary/10",
-                        not master_on && "opacity-50 pointer-events-none"
-                      ]}
+                      class="flex items-start gap-3 pl-8 pr-4 py-3 scroll-mt-24 target:bg-primary/10"
                     >
                       <.line_text item={sub} sub />
                       <div class="w-14"></div>
-                      <div class="w-16 flex justify-center">
-                        <%!-- Under a master switched off: not posted at all (the
-                             stored value stands) and out of the tab order. --%>
+                      <div class={[
+                        "w-16 flex justify-center transition-opacity",
+                        not master_on && "opacity-50 pointer-events-none"
+                      ]}>
+                        <%!-- The type's switch is the INBOX switch only: under it
+                             switched off a sub-type's inbox toggle is not posted
+                             at all (the stored value stands) and out of the tab
+                             order. The channel cells stay live — external
+                             channels are independent destinations and routing
+                             never consults the inbox switch. --%>
                         <input
                           type="hidden"
                           name={"notification_prefs[#{sub.key}]"}
@@ -445,7 +500,6 @@ defmodule PhoenixKitWeb.Live.Notifications.Settings do
                           channel={channel}
                           type_key={sub.key}
                           on?={channel_type_on?(@channel_configs, channel.key(), sub.key)}
-                          disabled={not master_on}
                           small
                         />
                       </div>

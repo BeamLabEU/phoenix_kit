@@ -461,6 +461,8 @@ defmodule PhoenixKit.Notifications.Push do
     repo = RepoHelper.repo()
 
     repo.transact(fn ->
+      lock_pending(repo, user_uuid)
+
       with {:ok, _} <- repo.insert(pending),
            :ok <- GroupWorker.schedule(user_uuid, group_seconds()) do
         {:ok, :queued}
@@ -470,6 +472,23 @@ defmodule PhoenixKit.Notifications.Push do
       {:ok, :queued} -> :ok
       error -> error
     end
+  end
+
+  @doc """
+  Serialises, for one user and until the transaction ends, queuing a notice
+  with the group job taking the waiting ones.
+
+  Without it a notice queued while the user's job is starting joins that job
+  (the unique conflict) after the job has already looked: the job's delete
+  does not see the uncommitted row, and the notice waits for some later
+  notification to schedule another job. With it the job waits for the queue
+  to commit, or the queue waits for the job, which is by then executing and
+  no longer the unique conflict.
+  """
+  @spec lock_pending(module(), String.t()) :: :ok
+  def lock_pending(repo, user_uuid) when is_binary(user_uuid) do
+    repo.query!("SELECT pg_advisory_xact_lock(hashtext($1))", ["pk_push_pending:" <> user_uuid])
+    :ok
   end
 
   defp valid_uuid(value) do
