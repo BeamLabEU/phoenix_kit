@@ -600,6 +600,29 @@ without the sections. Answers are cached per host and language for five minutes
 (`llms_txt_sections_ttl`). Unset, the file is exactly as before. Details:
 `PhoenixKit.Modules.Crawlers.LlmsTxt`.
 
+### Automatic deletion (off by default)
+
+PhoenixKit deletes nothing on its own. Each daily clean-up job runs, but removes
+nothing until an admin switches it on. Its days setting counts only once it is on.
+An upgrade never switches one on, even on a site that saved a days value before
+the switch existed.
+
+| What | Switch (`"true"` to turn on) | Age setting (default) | Where |
+|---|---|---|---|
+| Activity log (permanent entries never) | `activity_prune_enabled` | `activity_retention_days` (90) | setting only |
+| Notifications | `notifications_prune_enabled` | `notifications_retention_days` (activity's) | setting only |
+| Failed sign-in records | `login_attempt_prune_enabled` | `login_attempt_retention_days` (90) | Settings → Authorization → Protection |
+| Job run history | `job_runs_prune_enabled` | `job_runs_retention_days` (90) | setting only |
+| Bucket log | `bucket_log_prune_enabled` | `bucket_log_retention_days` (30) | Settings → Media |
+| Trash (files, folders, libraries, bytes included) | `trash_auto_empty_enabled` | `trash_retention_days` (30) | Settings → Media |
+| Decided API approvals | `api_approvals_prune_enabled` | 30 days | setting only |
+
+Set one with `PhoenixKit.Settings.update_setting("activity_prune_enabled", "true")`.
+Notifications that point at an activity entry also go when that entry is deleted,
+because the foreign key cascades. With the trash switch off, the trash keeps
+using storage until someone presses Empty trash. Expiring sign-in tokens, sessions,
+API confirmation codes and locks expire as before; they are not data.
+
 ### Advanced Options
 
 - Custom URL prefix: `phoenix_kit_routes("/authentication")`
