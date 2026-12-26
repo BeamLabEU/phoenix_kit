@@ -10,6 +10,7 @@ defmodule PhoenixKit.Modules.Storage.UserLibrariesTest do
 
   alias PhoenixKit.Modules.Storage
   alias PhoenixKit.Modules.Storage.{Libraries, Library, LibraryMember}
+  alias PhoenixKit.Modules.Storage.Workers.{PruneTrashJob, PurgeLibraryJob}
   alias PhoenixKit.Settings
   alias PhoenixKit.Test.Repo
   alias PhoenixKit.Users.{Auth, Permissions, Roles}
@@ -379,6 +380,86 @@ defmodule PhoenixKit.Modules.Storage.UserLibrariesTest do
     end
   end
 
+  describe "the trash is emptied automatically only once switched on" do
+    test "off by default: an old trashed library of a live owner is not queued", ctx do
+      owner = user!(ctx.role)
+      library = library!(owner)
+      {:ok, _} = Libraries.trash_library(scope(owner), library)
+      age_trash!("phoenix_kit_storage_libraries", library.uuid)
+
+      assert Libraries.queue_expired_purges(30, expired: false) == 0
+      assert Libraries.queue_expired_purges(30, expired: true) == 1
+    end
+
+    test "a library whose owner is gone is purged either way", ctx do
+      owner = user!(ctx.role)
+      library = library!(owner)
+      {:ok, _} = Libraries.trash_library(scope(owner), library)
+
+      Repo.query!(
+        "UPDATE phoenix_kit_storage_libraries SET owner_uuid = NULL WHERE uuid = $1::text::uuid",
+        [library.uuid]
+      )
+
+      assert Libraries.queue_expired_purges(30, expired: false) == 1
+      assert Libraries.purge_due?(Repo.get!(Library, library.uuid), 30, false)
+    end
+
+    test "an already-queued purge of an expired library deletes nothing while off", ctx do
+      owner = user!(ctx.role)
+      library = library!(owner)
+      {:ok, _} = Libraries.trash_library(scope(owner), library)
+      age_trash!("phoenix_kit_storage_libraries", library.uuid)
+
+      refute Libraries.purge_due?(Repo.get!(Library, library.uuid), 30, false)
+      assert Libraries.purge_due?(Repo.get!(Library, library.uuid), 30, true)
+
+      {:ok, _} = Settings.update_setting("trash_auto_empty_enabled", "false")
+
+      ExUnit.CaptureLog.capture_log(fn ->
+        assert :ok =
+                 PurgeLibraryJob.perform(%Oban.Job{
+                   args: %{"library_uuid" => library.uuid}
+                 })
+      end)
+
+      assert Repo.get(Library, library.uuid)
+    end
+
+    test "the nightly job keeps an old trashed file until the switch is on", ctx do
+      owner = user!(ctx.role)
+      library = library!(owner)
+      file = file!(owner, library.uuid)
+
+      Repo.update_all(from(f in Storage.File, where: f.uuid == ^file),
+        set: [
+          status: "trashed",
+          trashed_at:
+            DateTime.utc_now()
+            |> DateTime.add(-400 * 86_400, :second)
+            |> DateTime.truncate(:second)
+        ]
+      )
+
+      # A days value saved by an older form is not consent.
+      {:ok, _} = Settings.update_setting("trash_retention_days", "30")
+
+      ExUnit.CaptureLog.capture_log(fn ->
+        assert :ok = PruneTrashJob.perform(%Oban.Job{})
+      end)
+
+      assert Repo.get(Storage.File, file)
+
+      {:ok, _} = Settings.update_setting("trash_auto_empty_enabled", "true")
+
+      ExUnit.CaptureLog.capture_log(fn ->
+        assert :ok = PruneTrashJob.perform(%Oban.Job{})
+      end)
+
+      refute Repo.get(Storage.File, file)
+    end
+  end
+
   describe "the per-file check" do
     test "members read a user library's files; owner and managers edit them", ctx do
       owner = user!(ctx.role)
@@ -437,6 +518,13 @@ defmodule PhoenixKit.Modules.Storage.UserLibrariesTest do
 
     {:ok, _} = Roles.assign_role(admin, "Admin")
     {Repo.get!(Auth.User, admin.uuid), nil}
+  end
+
+  defp age_trash!(table, uuid) do
+    Repo.query!(
+      "UPDATE #{table} SET trashed_at = now() - interval '400 days' WHERE uuid = $1::text::uuid",
+      [uuid]
+    )
   end
 
   defp file!(user, library_uuid) do

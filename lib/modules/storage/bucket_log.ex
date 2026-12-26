@@ -24,8 +24,10 @@ defmodule PhoenixKit.Modules.Storage.BucketLog do
       never queries the database in the read or write that reported it. If the
       supervisor is absent or full, the diagnostic is dropped.
 
-  Rows are pruned daily to `bucket_log_retention_days` (default 30)
-  by `Workers.BucketLogPruneWorker`.
+  Rows are kept until deleted. An admin can switch on a daily prune
+  (`bucket_log_prune_enabled`, off by default) that removes rows last seen
+  more than `bucket_log_retention_days` (default 30) ago,
+  `Workers.BucketLogPruneWorker`.
   """
 
   import Ecto.Query
@@ -212,7 +214,15 @@ defmodule PhoenixKit.Modules.Storage.BucketLog do
     :exit, _ -> 0
   end
 
-  @doc "How long entries are kept, in days (`bucket_log_retention_days`, default 30)."
+  @doc "The setting that switches the daily prune on (`\"true\"`); off when missing."
+  @spec prune_enabled_key() :: String.t()
+  def prune_enabled_key, do: "bucket_log_prune_enabled"
+
+  @doc "Whether the daily prune is on (`bucket_log_prune_enabled`)."
+  @spec prune_enabled?() :: boolean()
+  def prune_enabled?, do: Settings.prune_enabled?(prune_enabled_key())
+
+  @doc "How long entries are kept once the prune is on, in days (`bucket_log_retention_days`, default 30)."
   @spec retention_days() :: pos_integer()
   def retention_days do
     case Integer.parse(
