@@ -73,6 +73,17 @@ defmodule PhoenixKitWeb.PersonCardTest do
     refute html =~ email_hash(person.email)
   end
 
+  test "one's own card links to one's own profile settings", %{conn: conn} do
+    viewer = narrow_viewer!()
+
+    html = conn |> log_in_user(viewer) |> get(card_path(viewer.uuid)) |> html_response(200)
+
+    assert html =~ viewer.email
+    assert html =~ "Open profile"
+    assert html =~ ~s(href="#{Routes.user_settings_path()}")
+    refute html =~ Routes.path("/admin/users/view/#{viewer.uuid}")
+  end
+
   test "the card speaks the page's language when it is an enabled one", %{conn: conn} do
     {:ok, _} = Languages.enable_system()
     {:ok, _} = Languages.add_language("de-DE")

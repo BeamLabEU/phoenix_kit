@@ -81,12 +81,13 @@ defmodule PhoenixKitWeb.Components.Core.NumberFormatter do
         format_number_value(trunc(rounded), :short, nil)
 
       _ ->
-        [whole, fraction] =
-          rounded
-          |> :erlang.float_to_binary(decimals: decimals)
-          |> String.split(".", parts: 2)
-
-        group_digits(whole) <> "." <> fraction
+        # `decimals: 0` renders no decimal point at all.
+        case rounded
+             |> :erlang.float_to_binary(decimals: decimals)
+             |> String.split(".", parts: 2) do
+          [whole, fraction] -> group_digits(whole) <> "." <> fraction
+          [whole] -> group_digits(whole)
+        end
     end
   end
 

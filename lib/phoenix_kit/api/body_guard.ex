@@ -4,8 +4,8 @@ defmodule PhoenixKit.API.BodyGuard do
   normalises the percent-encoded prefix of an API path (see "Encoded segments
   of the path" below).
 
-  `Plug.Parsers` runs in the host's endpoint, before the router, with an 8 MB
-  default limit, and it answers a malformed JSON body with an exception page
+  `Plug.Parsers` runs in the host's endpoint, before the router, with the
+  host's limit (by default 1 MB of JSON from plug 1.21, 8 MB before), and it answers a malformed JSON body with an exception page
   in whatever format Phoenix picks. A plug inside the API router cannot
   change either, so this plug sits in the endpoint, immediately before
   `Plug.Parsers`:
@@ -72,7 +72,7 @@ defmodule PhoenixKit.API.BodyGuard do
   above would break a form body), so they have a table of their own. Their switch is
   `PhoenixKit.API.Config.oauth_enabled?/0`: while it is off, `body_params` is set to `%{}`
   without reading, as above. While it is on, a `POST` body is read up to 16 KB (the host's
-  `Plug.Parsers` would read up to 8 MB before any limit of the controller) and decoded in the
+  `Plug.Parsers` would read up to its own limit, 1 MB to 8 MB, before any limit of the controller) and decoded in the
   mode of the path: a form body must be valid UTF-8, without a parameter sent twice or written
   as a list or a map (RFC 6749 section 3.2), and a registration body a JSON object.
   An empty body is `%{}`. The guard sets `body_params` (and `params` to the same map), but
