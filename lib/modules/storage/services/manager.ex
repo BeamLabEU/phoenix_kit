@@ -338,25 +338,35 @@ defmodule PhoenixKit.Modules.Storage.Manager do
 
   @doc """
   Deletes a file from all storage buckets.
+
+  `:ok` only when every bucket answered `:ok` (a provider answers `:ok` for an
+  object it does not hold). Otherwise `{:error, {:partial, names}}` naming the
+  buckets that still may hold it: reporting success while one bucket failed
+  left an object there that no row names any more. With no enabled bucket,
+  `{:error, :no_buckets}` (nothing was deleted anywhere).
   """
+  @spec delete_file(String.t(), keyword()) ::
+          :ok | {:error, :no_buckets | {:partial, [String.t()]}}
   def delete_file(file_path, opts \\ []) do
     priority_buckets = Keyword.get(opts, :priority_buckets, [])
-    buckets = select_buckets_for_retrieval(priority_buckets)
 
-    results =
-      buckets
-      |> Enum.map(fn bucket ->
-        provider = get_provider_for_bucket(bucket)
-        result = provider.delete_file(bucket, file_path)
-        unless result == :ok, do: report(bucket, "delete", result)
-        result
-      end)
+    case select_buckets_for_retrieval(priority_buckets) do
+      [] ->
+        {:error, :no_buckets}
 
-    # Return success if at least one deletion succeeded
-    if Enum.any?(results, &(&1 == :ok)) do
-      :ok
-    else
-      {:error, "Failed to delete file from all buckets"}
+      buckets ->
+        failed =
+          Enum.reject(buckets, fn bucket ->
+            provider = get_provider_for_bucket(bucket)
+            result = provider.delete_file(bucket, file_path)
+            unless result == :ok, do: report(bucket, "delete", result)
+            result == :ok
+          end)
+
+        case failed do
+          [] -> :ok
+          failed -> {:error, {:partial, Enum.map(failed, & &1.name)}}
+        end
     end
   end
 
