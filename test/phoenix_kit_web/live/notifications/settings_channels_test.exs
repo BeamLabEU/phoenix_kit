@@ -172,6 +172,11 @@ defmodule PhoenixKitWeb.Live.Notifications.SettingsChannelsTest do
     end
 
     test "is turned back on by ticking one of its types", %{conn: conn, user: user} do
+      {:ok, _} =
+        ChannelConfig.update(Auth.get_user(user.uuid), "spec", fn config ->
+          Map.put(config, "types", %{"account" => false})
+        end)
+
       {:ok, view, _html} = live(conn, Routes.path(@path))
 
       render_change(view, "form_changed", %{
@@ -180,6 +185,32 @@ defmodule PhoenixKitWeb.Live.Notifications.SettingsChannelsTest do
       })
 
       assert ChannelConfig.enabled?(spec_config(user))
+    end
+
+    test "stays paused when one of its types is unticked", %{conn: conn, user: user} do
+      {:ok, view, _html} = live(conn, Routes.path(@path))
+
+      render_change(view, "form_changed", %{
+        "_target" => ["notification_channel", "spec", "types", "account"],
+        "notification_channel" => %{"spec" => %{"types" => %{"account" => "false"}}}
+      })
+
+      config = spec_config(user)
+      refute ChannelConfig.enabled?(config)
+      assert config["disabled_reason"] == ":bot_blocked"
+      assert config["types"]["account"] == false
+      assert has_element?(view, "#reenable-channel-spec")
+    end
+
+    test "stays paused on a whole-form save that ticks nothing new", %{conn: conn, user: user} do
+      {:ok, view, _html} = live(conn, Routes.path(@path))
+
+      render_submit(view, "save", %{
+        "notification_channel" => %{"spec" => %{"types" => %{"account" => "true"}}}
+      })
+
+      refute ChannelConfig.enabled?(spec_config(user))
+      assert has_element?(view, "#reenable-channel-spec")
     end
   end
 end
