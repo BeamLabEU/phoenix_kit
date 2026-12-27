@@ -193,7 +193,8 @@ Everything below is part of the `phoenix_kit` Hex package itself — no extra de
     ✅ Jobs — long background work an admin can watch, pause, resume and retry — `/admin/jobs`
     ✅ Integrations — one place for OAuth connections, API keys and bot tokens,
        for the site and per user — `/admin/settings/integrations`
-    ✅ Optional reporting to PhoenixKit Console, with per-item sharing controls
+    ✅ Optional reporting to PhoenixKit Console (the `phoenix_kit_console` package),
+       with per-item sharing controls
     ✅ Audit log of sensitive admin actions
     ✅ Mentions — `@`-mentions and `#`-record links across modules
     ✅ Your own admin pages, declared in config (`mix phoenix_kit.gen.admin.page`)
@@ -455,18 +456,13 @@ a write needs `--yes`. In a release, call `PhoenixKit.CLI` through `rpc`
 
 ### Monitoring multiple sites with PhoenixKit Console
 
-An administrator with `settings.security` can open **Settings → Console**, enter
-the address of a console, approve the site there, then check the organization and
-key fingerprint before confirming the link here. The default is `https://phoenixkit.eu`.
-Set `config :phoenix_kit, console_url: "https://console.example.com"` to offer a
-different console by default.
-
-After confirmation, the site sends signed check-ins with its name, URL and
-PhoenixKit version. Additional items such as job counts and migration status
-are off until you enable them. The site opens an outbound WebSocket for live
-updates. **Pause** stops check-ins and live updates. **Forget** removes the
-link and its key. See `PhoenixKit.ConsoleAgent.Items` to add a module's own
-metrics or reports.
+Linking a site to a console, and hosting one, are both in the
+[`phoenix_kit_console`](https://github.com/BeamLabEU/phoenix_kit_console) package. Add it to a
+site you want to watch: it brings **Settings → Console** (link the site, choose what it
+shares, see its check-ins), and hosting a console stays off until you switch the module on.
+A site linked with core 3.13 keeps its link: `mix phoenix_kit.update` and the doctor say
+when the package is missing. A module shares its own items with an optional
+`console_items/0` function (see the package's guide).
 
 ## Configuration
 
@@ -727,7 +723,7 @@ installed, so a core-only app carries no tables it does not use. The main ones:
 - `phoenix_kit_login_attempts`, `phoenix_kit_access_attempts` - Failed sign-ins and website-gate attempts
 - `phoenix_kit_organization_managers`, `phoenix_kit_organization_invitations`, `phoenix_kit_relationship_types` - Organizations and who acts for them
 - `phoenix_kit_account_links` - Current and ended relationships between organizations
-- `phoenix_kit_console_agent_links` - Console connections and sharing preferences
+- `phoenix_kit_console_agent_links` - Console connections and sharing preferences (created by V240, owned by `phoenix_kit_console`)
 - `phoenix_kit_settings` - Settings of the site and of modules; integration connections
 - `phoenix_kit_activities`, `phoenix_kit_notifications`, `phoenix_kit_audit_logs` - Activity feed, inbox, audit trail
 - `phoenix_kit_mentions`, `phoenix_kit_annotations` - Mentions and media annotations

@@ -26,6 +26,7 @@ if Code.ensure_loaded?(Igniter) do
     @dialyzer {:nowarn_function, ensure_digest_cron_entries: 2}
     @dialyzer {:nowarn_function, add_digest_entries_to_crontab: 3}
     @dialyzer {:nowarn_function, ensure_worker_cron_entries: 2}
+    @dialyzer {:nowarn_function, drop_retired_cron_entries: 2}
     @dialyzer {:nowarn_function, ensure_module_cron_entries: 4}
     @dialyzer {:nowarn_function, declared_module_crons: 0}
     @dialyzer {:nowarn_function, ensure_cron_entries: 5}
@@ -488,7 +489,6 @@ if Code.ensure_loaded?(Igniter) do
              {"40 4 * * *", PhoenixKit.API.Confirm.PruneWorker},
              {"50 4 * * *", PhoenixKit.API.OAuth.PruneWorker},
              {"55 4 * * *", PhoenixKit.Handoff.PruneWorker},
-             {"*/15 * * * *", PhoenixKit.ConsoleAgent.WatchdogWorker},
              {"0 * * * *", PhoenixKit.Notifications.DigestWorker, args: %{cadence: "hourly"}},
              {"0 */12 * * *", PhoenixKit.Notifications.DigestWorker, args: %{cadence: "12h"}},
              {"0 6 * * *", PhoenixKit.Notifications.DigestWorker, args: %{cadence: "daily"}},
@@ -587,6 +587,7 @@ if Code.ensure_loaded?(Igniter) do
         content
       else
         content
+        |> drop_retired_cron_entries(app_name)
         |> ensure_cron_plugin(app_name)
         |> ensure_digest_cron_entries(app_name)
         |> ensure_worker_cron_entries(app_name)
@@ -1936,11 +1937,55 @@ if Code.ensure_loaded?(Igniter) do
       {"50 4 * * *", "PhoenixKit.API.OAuth.PruneWorker"},
       # The cross-domain handoff's token rows (V236). Without the prune the table grows for the
       # life of the install.
-      {"55 4 * * *", "PhoenixKit.Handoff.PruneWorker"},
-      # PhoenixKit Console (V240): restarts a linked site's check-ins that stopped. Does
-      # nothing on a site that is not linked.
-      {"*/15 * * * *", "PhoenixKit.ConsoleAgent.WatchdogWorker"}
+      {"55 4 * * *", "PhoenixKit.Handoff.PruneWorker"}
     ]
+
+    # Entries the updater wrote that name a worker core no longer has. The console's
+    # watchdog moved to `phoenix_kit_console` (`PhoenixKitConsole.Agent.WatchdogWorker`,
+    # declared through its `oban_crons/0`, so `ensure_module_cron_entries/4` writes it
+    # when the package is installed).
+    @retired_cron_workers ["PhoenixKit.ConsoleAgent.WatchdogWorker"]
+
+    @doc """
+    Removes the crontab lines of workers core no longer ships
+    (`PhoenixKit.ConsoleAgent.WatchdogWorker`, now in `phoenix_kit_console`).
+
+    Only a whole line of the shape the updater wrote goes: `{"<cron>", Worker},` alone on
+    its line, with its trailing comma, and only when the file still parses as Elixir
+    afterwards (a line that is the body of an `if(..., do:)` would leave it broken).
+    Anything else (the last entry without a comma, a line holding other entries, a
+    commented-out line) is left as it is and named, so the host removes it by hand. Core keeps a no-op module under the old name until 4.0, so a
+    line left in place does not stop Oban from starting.
+    """
+    @spec drop_retired_cron_entries(String.t(), atom() | String.t()) :: String.t()
+    def drop_retired_cron_entries(content, _app_name) do
+      Enum.reduce(@retired_cron_workers, content, fn worker, acc ->
+        line = ~r/^[ \t]*\{"[^"\n]*",\s*#{Regex.escape(worker)}\},[ \t]*\n/m
+        dropped = Regex.replace(line, acc, "")
+
+        cond do
+          dropped != acc and parses?(dropped) ->
+            Mix.shell().info(
+              "  ✅ Removed #{worker} from the crontab: it moved to phoenix_kit_console"
+            )
+
+            dropped
+
+          Regex.match?(~r/^[^#\n]*\b#{Regex.escape(worker)}\b/m, acc) ->
+            Mix.shell().info(
+              "  ⚠️  Remove #{worker} from the crontab by hand: it moved to " <>
+                "phoenix_kit_console (core's module of that name does nothing now)"
+            )
+
+            acc
+
+          true ->
+            acc
+        end
+      end)
+    end
+
+    defp parses?(content), do: match?({:ok, _}, Code.string_to_quoted(content))
 
     @doc """
     Ensures the plain worker cron entries shipped since a host's install exist.
@@ -2442,7 +2487,6 @@ if Code.ensure_loaded?(Igniter) do
                {"40 4 * * *", PhoenixKit.API.Confirm.PruneWorker},
                {"50 4 * * *", PhoenixKit.API.OAuth.PruneWorker},
                {"55 4 * * *", PhoenixKit.Handoff.PruneWorker},
-               {"*/15 * * * *", PhoenixKit.ConsoleAgent.WatchdogWorker},
                {"0 * * * *", PhoenixKit.Notifications.DigestWorker, args: %{cadence: "hourly"}},
                {"0 */12 * * *", PhoenixKit.Notifications.DigestWorker, args: %{cadence: "12h"}},
                {"0 6 * * *", PhoenixKit.Notifications.DigestWorker, args: %{cadence: "daily"}},
