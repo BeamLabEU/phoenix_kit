@@ -93,6 +93,31 @@ defmodule PhoenixKit.Modules.Sitemap.Web.Settings do
     ]
   end
 
+  # The sitemap has moved to phoenix_kit_seo, so this page is read-only: the
+  # template disables every control, and these events refuse whatever a client
+  # sends. Only "regenerate" (queues the same build the daily schedule runs, with
+  # the current settings) and "close_preview" still work.
+  @frozen_events ~w(toggle_sitemap toggle_source toggle_registration toggle_publishing_split
+                    toggle_html toggle_schedule update_style update_interval preview
+                    invalidate_cache save_exclude_patterns save_protected_pipelines
+                    save_custom_urls save_static_routes toggle_extension_setting
+                    save_extension_setting)
+
+  @doc false
+  def frozen_events, do: @frozen_events
+
+  @impl true
+  def handle_event(event, _params, socket) when event in @frozen_events do
+    {:noreply,
+     put_flash(
+       socket,
+       :error,
+       gettext(
+         "The sitemap has moved to the SEO module. Install phoenix_kit_seo to change these settings or get new features."
+       )
+     )}
+  end
+
   @impl true
   def handle_event("toggle_sitemap", _params, socket) do
     new_enabled = !socket.assigns.config.enabled

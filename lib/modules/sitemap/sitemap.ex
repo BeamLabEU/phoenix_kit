@@ -152,6 +152,54 @@ defmodule PhoenixKit.Modules.Sitemap do
   @default_changefreq "weekly"
   @default_priority "0.5"
 
+  ## The SEO module
+
+  @seo_package "phoenix_kit_seo"
+  @seo_requirement "~> 0.1"
+
+  @doc """
+  The `phoenix_kit_seo` module when it is installed, else `nil`.
+
+  The sitemap has moved to `phoenix_kit_seo`. This copy is frozen: it keeps
+  building and serving the sitemap with the settings a site has, and its
+  settings page is read-only. When the SEO module is installed, core steps
+  aside: the sitemap routes dispatch to the module's controller, this module
+  leaves the module registry (no children, no schedule, no settings tab), the
+  scheduler worker and `Generator.invalidate_and_regenerate/0` forward to it,
+  and the doctor adds its findings.
+
+  The module is `PhoenixKitSEO` (`config :phoenix_kit, :sitemap_seo_module`
+  names another, for tests). It counts as installed when it is loaded and
+  exports `sitemap_controller/0`.
+  """
+  @spec seo_module() :: module() | nil
+  def seo_module do
+    mod = Application.get_env(:phoenix_kit, :sitemap_seo_module, PhoenixKitSEO)
+
+    if is_atom(mod) and Code.ensure_loaded?(mod) and
+         function_exported?(mod, :sitemap_controller, 0),
+       do: mod
+  end
+
+  @doc "Whether `phoenix_kit_seo` is installed (see `seo_module/0`)."
+  @spec seo_installed?() :: boolean()
+  def seo_installed?, do: seo_module() != nil
+
+  @doc """
+  What to tell a site that has the sitemap on without `phoenix_kit_seo`: the
+  doctor and `mix phoenix_kit.update` print it. `nil` when there is nothing to
+  say (the module is installed, or the sitemap is off).
+  """
+  @spec moved_notice(boolean(), boolean()) :: String.t() | nil
+  def moved_notice(sitemap_enabled?, seo_installed? \\ seo_installed?()) do
+    if sitemap_enabled? and not seo_installed? do
+      "The sitemap has moved to the #{@seo_package} package. Core keeps serving your " <>
+        "sitemap as it is, with its current settings; add " <>
+        "{:#{@seo_package}, \"#{@seo_requirement}\"} to your deps to change its settings " <>
+        "or get new features."
+    end
+  end
+
   ## System Control Functions
 
   @impl PhoenixKit.Module

@@ -47,9 +47,20 @@ defmodule PhoenixKit.Modules.Sitemap.SchedulerWorker do
 
   This callback is invoked by Oban when the scheduled job runs.
   It checks if scheduling is still enabled before regenerating.
+
+  With `phoenix_kit_seo` installed the job is the SEO module's: a job queued
+  before the module was added, or one another package queues with this worker
+  (Publishing's sitemap refresh), is handed to its `sitemap_perform/1`.
   """
   @impl Oban.Worker
-  def perform(%Oban.Job{args: args}) do
+  def perform(%Oban.Job{} = job) do
+    case Sitemap.seo_module() do
+      nil -> perform_frozen(job)
+      seo -> seo.sitemap_perform(job)
+    end
+  end
+
+  defp perform_frozen(%Oban.Job{args: args}) do
     is_manual = args["manual"] == true
 
     if is_manual do
@@ -120,8 +131,13 @@ defmodule PhoenixKit.Modules.Sitemap.SchedulerWorker do
     end
   end
 
+  # A job handed to phoenix_kit_seo (`perform/1`) runs its build inside this
+  # worker, so it gets the module's budget: 50 minutes, the longest job a
+  # PhoenixKit package ships (and the Lifeline floor the installer keeps).
   @impl Oban.Worker
-  def timeout(_job), do: :timer.minutes(10)
+  def timeout(_job) do
+    if Sitemap.seo_installed?(), do: :timer.minutes(50), else: :timer.minutes(10)
+  end
 
   @doc """
   Schedules the next sitemap regeneration.

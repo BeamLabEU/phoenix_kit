@@ -52,6 +52,7 @@ defmodule PhoenixKit.ModuleRegistry do
   alias PhoenixKit.Dashboard.Tab
   alias PhoenixKit.HeaderWidget
   alias PhoenixKit.Integrations.Providers
+  alias PhoenixKit.Modules.Sitemap
 
   require Logger
 
@@ -835,8 +836,9 @@ defmodule PhoenixKit.ModuleRegistry do
     {:reply, :ok, %{state | modules: updated}}
   end
 
-  def handle_call(:rescan, _from, %{modules: known} = state) do
+  def handle_call(:rescan, _from, state) do
     current = load_modules()
+    %{modules: known} = state = drop_stepped_aside(state, current)
 
     case current -- known do
       [] ->
@@ -860,6 +862,24 @@ defmodule PhoenixKit.ModuleRegistry do
     # wipe it.
     PhoenixKit.ModuleDiscovery.clear_cache()
     {:reply, :ok, %{state | modules: updated}}
+  end
+
+  # Core's frozen Sitemap steps aside once phoenix_kit_seo is installed
+  # (`internal_modules/0`). The package is normally there at boot; one loaded
+  # later (a dev server that got the dependency while running) is found by a
+  # rescan, and core's copy has to leave then too, or two modules hold "sitemap".
+  defp drop_stepped_aside(%{modules: known} = state, current) do
+    case Enum.filter([Sitemap], &(&1 in known and &1 not in current)) do
+      [] ->
+        state
+
+      gone ->
+        updated = known -- gone
+        :persistent_term.put(@pterm_key, updated)
+        invalidate_module_derived_caches()
+        Logger.info("[ModuleRegistry] #{inspect(gone)} stepped aside for phoenix_kit_seo")
+        %{state | modules: updated}
+    end
   end
 
   defp absorb_new_modules(new_modules, %{modules: known} = state) do
@@ -991,13 +1011,23 @@ defmodule PhoenixKit.ModuleRegistry do
   # All bundled PhoenixKit modules. This is the ONE remaining enumeration
   # of internal modules. When a module is extracted to its own hex package,
   # remove it from this list and add it to :modules config instead.
-  defp internal_modules do
-    [
-      PhoenixKit.Modules.Crawlers,
-      PhoenixKit.Modules.Sitemap,
-      PhoenixKit.Modules.Storage,
-      PhoenixKit.Notifications
-    ]
+  #
+  # The Sitemap has moved to `phoenix_kit_seo`: while that package is installed
+  # it registers the "sitemap" key itself, so core's frozen copy is left out (no
+  # duplicate key, no second schedule, no second settings tab). Read when the
+  # registry starts (the package's beams are on the code path by then).
+  @doc false
+  @spec internal_modules() :: [module()]
+  def internal_modules do
+    sitemap =
+      if Sitemap.seo_installed?(), do: [], else: [Sitemap]
+
+    [PhoenixKit.Modules.Crawlers] ++
+      sitemap ++
+      [
+        PhoenixKit.Modules.Storage,
+        PhoenixKit.Notifications
+      ]
   end
 
   @doc """

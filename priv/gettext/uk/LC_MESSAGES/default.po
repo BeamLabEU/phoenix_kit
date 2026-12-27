@@ -406,7 +406,7 @@ msgstr "Автентифікація"
 msgid "Active"
 msgstr "Активний"
 
-#: lib/modules/sitemap/web/settings.html.heex:17
+#: lib/modules/sitemap/web/settings.html.heex:42
 #: lib/modules/storage/web/bucket_page.html.heex:20
 #: lib/modules/storage/web/renditions_component.ex:738
 #: lib/modules/storage/web/renditions_component.ex:803
@@ -416,7 +416,7 @@ msgstr "Активний"
 #: lib/modules/storage/web/settings.html.heex:229
 #: lib/modules/storage/web/settings.html.heex:330
 #: lib/phoenix_kit_web/components/core/dashboard_overview.ex:483
-#: lib/phoenix_kit_web/live/modules.ex:363
+#: lib/phoenix_kit_web/live/modules.ex:371
 #: lib/phoenix_kit_web/live/modules.html.heex:142
 #: lib/phoenix_kit_web/live/modules.html.heex:203
 #: lib/phoenix_kit_web/live/modules.html.heex:281
@@ -510,7 +510,7 @@ msgstr "Прийняти все"
 #: lib/phoenix_kit_web/components/core/ses_region_check.ex:185
 #: lib/phoenix_kit_web/live/activity/index.ex:72
 #: lib/phoenix_kit_web/live/activity/show.ex:64
-#: lib/phoenix_kit_web/live/modules.ex:206
+#: lib/phoenix_kit_web/live/modules.ex:214
 #, elixir-autogen, elixir-format
 msgid "Access denied"
 msgstr "Доступ заборонено"
@@ -522,7 +522,7 @@ msgstr "Доступ заборонено"
 msgid "Account Information"
 msgstr "Інформація про обліковий запис"
 
-#: lib/modules/sitemap/web/settings.html.heex:67
+#: lib/modules/sitemap/web/settings.html.heex:92
 #: lib/modules/storage/web/renditions_component.ex:752
 #: lib/modules/storage/web/renditions_component.ex:967
 #: lib/modules/storage/web/settings.html.heex:158
@@ -798,7 +798,7 @@ msgstr "Вкажіть місто"
 msgid "Click any check or cross icon to toggle a permission for that role. The Owner role always has full access and cannot be modified. You cannot edit permissions for your own role or for roles with higher authority. You can only grant or revoke permissions that your own role has."
 msgstr "Натисніть будь-яку позначку чи хрестик, щоб увімкнути або вимкнути дозвіл для ролі. Роль «Власник» завжди має повний доступ, її не можна змінити. Ви не можете редагувати дозволи власної ролі або ролей із вищими повноваженнями. Надавати чи забирати можна лише ті дозволи, які є у вашої ролі."
 
-#: lib/modules/sitemap/web/settings.html.heex:840
+#: lib/modules/sitemap/web/settings.html.heex:877
 #: lib/modules/storage/web/libraries_component.ex:327
 #: lib/phoenix_kit/mentions/live.ex:276
 #: lib/phoenix_kit_web/components/account_menu.ex:633
@@ -1069,7 +1069,7 @@ msgstr "Опишіть, що може ця роль (необов'язково)"
 msgid "Description"
 msgstr "Опис"
 
-#: lib/modules/sitemap/web/settings.html.heex:17
+#: lib/modules/sitemap/web/settings.html.heex:42
 #: lib/modules/storage/web/bucket_page.html.heex:21
 #: lib/modules/storage/web/profiles_component.ex:605
 #: lib/modules/storage/web/profiles_component.ex:886
@@ -1081,7 +1081,7 @@ msgstr "Опис"
 #: lib/modules/storage/web/settings.html.heex:233
 #: lib/phoenix_kit_web/components/core/badge.ex:191
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:144
-#: lib/phoenix_kit_web/live/modules.ex:364
+#: lib/phoenix_kit_web/live/modules.ex:372
 #: lib/phoenix_kit_web/live/modules.html.heex:142
 #: lib/phoenix_kit_web/live/modules.html.heex:203
 #: lib/phoenix_kit_web/live/modules.html.heex:281
@@ -1262,8 +1262,8 @@ msgstr "Не вдалося зберегти налаштування"
 msgid "Failed to update permissions"
 msgstr "Не вдалося оновити дозволи"
 
-#: lib/modules/sitemap/web/settings.ex:567
-#: lib/modules/sitemap/web/settings.ex:868
+#: lib/modules/sitemap/web/settings.ex:592
+#: lib/modules/sitemap/web/settings.ex:893
 #: lib/phoenix_kit_web/legal_gettext_manifest.ex:70
 #, elixir-autogen, elixir-format
 msgid "Failed to update setting"
@@ -1427,12 +1427,12 @@ msgstr "Останнє оновлення"
 msgid "Legal Settings"
 msgstr "Налаштування правових документів"
 
-#: lib/phoenix_kit_web/live/modules.ex:531
+#: lib/phoenix_kit_web/live/modules.ex:539
 #, elixir-autogen, elixir-format
 msgid "Legal module disabled"
 msgstr "Модуль «Правові документи» вимкнено"
 
-#: lib/phoenix_kit_web/live/modules.ex:532
+#: lib/phoenix_kit_web/live/modules.ex:540
 #, elixir-autogen, elixir-format
 msgid "Legal module enabled"
 msgstr "Модуль «Правові документи» увімкнено"
@@ -1531,12 +1531,12 @@ msgstr "Роль не вибрано"
 msgid "No roles found"
 msgstr "Ролей не знайдено"
 
-#: lib/phoenix_kit_web/live/settings/crawlers.ex:113
+#: lib/phoenix_kit_web/live/settings/crawlers.ex:115
 #, elixir-autogen, elixir-format
 msgid "Noindex/nofollow disabled. Site can be indexed again."
 msgstr "Noindex/nofollow вимкнено. Сайт знову можна індексувати."
 
-#: lib/phoenix_kit_web/live/settings/crawlers.ex:111
+#: lib/phoenix_kit_web/live/settings/crawlers.ex:113
 #, elixir-autogen, elixir-format
 msgid "Noindex/nofollow enabled. Search engines will not index this site."
 msgstr "Noindex/nofollow увімкнено. Пошукові системи не індексуватимуть цей сайт."
@@ -1716,7 +1716,7 @@ msgstr "Дозволи оновлено для ролі %{role_name}"
 msgid "PhoenixKit Version"
 msgstr "Версія PhoenixKit"
 
-#: lib/phoenix_kit_web/live/modules.ex:518
+#: lib/phoenix_kit_web/live/modules.ex:526
 #, elixir-autogen, elixir-format
 msgid "Please enable Publishing module first"
 msgstr "Спершу ввімкніть модуль «Публікації»"
@@ -1939,7 +1939,7 @@ msgstr "Роль успішно оновлено"
 msgid "SWIFT/BIC"
 msgstr "SWIFT/BIC"
 
-#: lib/modules/sitemap/web/settings.html.heex:496
+#: lib/modules/sitemap/web/settings.html.heex:523
 #: lib/modules/storage/web/cdn_settings.ex:54
 #: lib/modules/storage/web/cdn_settings.ex:68
 #: lib/modules/storage/web/libraries_component.ex:534
@@ -2055,7 +2055,7 @@ msgstr "Виберіть розділи й модулі, до яких ця ро
 #: lib/phoenix_kit_web/live/settings/authorization.ex:69
 #: lib/phoenix_kit_web/live/settings/authorization.html.heex:696
 #: lib/phoenix_kit_web/live/settings/authorization.html.heex:703
-#: lib/phoenix_kit_web/live/settings/crawlers.ex:45
+#: lib/phoenix_kit_web/live/settings/crawlers.ex:47
 #: lib/phoenix_kit_web/live/settings/email_preview.ex:48
 #: lib/phoenix_kit_web/live/settings/email_sending.ex:74
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:8
@@ -2086,7 +2086,7 @@ msgstr "Спільне для модулів"
 msgid "Sign in"
 msgstr "Увійти"
 
-#: lib/modules/sitemap/web/settings.html.heex:518
+#: lib/modules/sitemap/web/settings.html.heex:545
 #: lib/phoenix_kit_web/live/settings/organization.ex:77
 #: lib/phoenix_kit_web/live/settings/organization.html.heex:573
 #, elixir-autogen, elixir-format
@@ -2514,7 +2514,7 @@ msgstr "Увімкнути"
 msgid "Expires"
 msgstr "Діє до"
 
-#: lib/phoenix_kit_web/live/modules.ex:552
+#: lib/phoenix_kit_web/live/modules.ex:560
 #, elixir-autogen, elixir-format
 msgid "Failed to %{action} Legal module"
 msgstr "Не вдалося виконати дію «%{action}» для модуля «Правові документи»"
@@ -2549,7 +2549,7 @@ msgid "Provider"
 msgstr "Провайдер"
 
 #: lib/modules/sitemap/web/settings.ex:91
-#: lib/modules/sitemap/web/settings.html.heex:625
+#: lib/modules/sitemap/web/settings.html.heex:656
 #, elixir-autogen, elixir-format
 msgid "Quick Actions"
 msgstr "Швидкі дії"
@@ -3119,7 +3119,7 @@ msgid "Leave empty to preserve original format, or specify jpg/png/webp/mp4"
 msgstr "Залиште порожнім, щоб зберегти початковий формат, або вкажіть jpg/png/webp/mp4"
 
 #: lib/phoenix_kit_web/legal_gettext_manifest.ex:73
-#: lib/phoenix_kit_web/live/modules.ex:244
+#: lib/phoenix_kit_web/live/modules.ex:252
 #, elixir-autogen, elixir-format
 msgid "Legal"
 msgstr "Правові документи"
@@ -3352,7 +3352,7 @@ msgstr "Роздільна здатність"
 msgid "Reverse Proxy Users:"
 msgstr "Користувачам зворотного проксі:"
 
-#: lib/phoenix_kit_web/live/settings/crawlers.ex:88
+#: lib/phoenix_kit_web/live/settings/crawlers.ex:90
 #: lib/phoenix_kit_web/live/settings/crawlers.html.heex:26
 #, elixir-autogen, elixir-format
 msgid "Robots Directive"
@@ -4467,7 +4467,7 @@ msgstr "Залиште порожнім, щоб зберегти формат о
 msgid "Local Storage"
 msgstr "Локальне сховище"
 
-#: lib/phoenix_kit_web/live/modules.ex:245
+#: lib/phoenix_kit_web/live/modules.ex:253
 #, elixir-autogen, elixir-format
 msgid "Locations"
 msgstr "Розташування"
@@ -5548,7 +5548,7 @@ msgstr "Вміст зберігається"
 #: lib/phoenix_kit/notifications/types.ex:385
 #: lib/phoenix_kit/users/auth.ex:4697
 #: lib/phoenix_kit_web/components/media_canvas_viewer.html.heex:1100
-#: lib/phoenix_kit_web/live/modules.ex:236
+#: lib/phoenix_kit_web/live/modules.ex:244
 #: lib/phoenix_kit_web/live/users/user_details.ex:191
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:657
 #, elixir-autogen, elixir-format
@@ -5563,7 +5563,7 @@ msgstr "Коментарі"
 msgid "Completed"
 msgstr "Завершено"
 
-#: lib/phoenix_kit_web/live/modules.ex:237
+#: lib/phoenix_kit_web/live/modules.ex:245
 #, elixir-autogen, elixir-format
 msgid "Customer Support"
 msgstr "Служба підтримки"
@@ -5907,148 +5907,148 @@ msgstr "Жодної мови ще не ввімкнено."
 msgid "Configure sitemap generation and scheduling"
 msgstr "Налаштування генерації та розкладу карти сайту"
 
-#: lib/modules/sitemap/web/settings.html.heex:35
+#: lib/modules/sitemap/web/settings.html.heex:60
 #, elixir-autogen
 msgid "Total URLs"
 msgstr "Усього URL-адрес"
 
-#: lib/modules/sitemap/web/settings.html.heex:43
+#: lib/modules/sitemap/web/settings.html.heex:68
 #, elixir-autogen
 msgid "Sitemap Files"
 msgstr "Файли sitemap"
 
-#: lib/modules/sitemap/web/settings.html.heex:51
+#: lib/modules/sitemap/web/settings.html.heex:76
 #, elixir-autogen
 msgid "Last Generated"
 msgstr "Остання генерація"
 
-#: lib/modules/sitemap/web/settings.html.heex:70
+#: lib/modules/sitemap/web/settings.html.heex:95
 #, elixir-autogen
 msgid "Regenerate All"
 msgstr "Згенерувати все заново"
 
-#: lib/modules/sitemap/web/settings.html.heex:89
+#: lib/modules/sitemap/web/settings.html.heex:116
 #, elixir-autogen
 msgid "Router Discovery"
 msgstr "Виявлення маршрутів"
 
-#: lib/modules/sitemap/web/settings.html.heex:92
+#: lib/modules/sitemap/web/settings.html.heex:119
 #, elixir-autogen
 msgid "When enabled, scans all routes and builds a single flat sitemap.xml with URLs from all content sources (shop, entities, posts, publishing). When disabled, each source generates its own sitemap file."
 msgstr "Якщо ввімкнено, сканує всі маршрути й будує один плоский sitemap.xml з URL-адресами з усіх джерел вмісту (магазин, сутності, дописи, публікації). Якщо вимкнено, кожне джерело генерує власний файл sitemap."
 
-#: lib/modules/sitemap/web/settings.html.heex:111
+#: lib/modules/sitemap/web/settings.html.heex:138
 #, elixir-autogen
 msgid "Flat mode active — /sitemap.xml contains all URLs in a single <urlset>"
 msgstr "Плоский режим активний — /sitemap.xml містить усі URL-адреси в одному <urlset>"
 
-#: lib/modules/sitemap/web/settings.html.heex:117
+#: lib/modules/sitemap/web/settings.html.heex:144
 #, elixir-autogen
 msgid "Routes"
 msgstr "Маршрути"
 
-#: lib/modules/sitemap/web/settings.html.heex:118
+#: lib/modules/sitemap/web/settings.html.heex:145
 #, elixir-autogen
 msgid "Static"
 msgstr "Статичні"
 
-#: lib/modules/sitemap/web/settings.html.heex:124
-#: lib/modules/sitemap/web/settings.html.heex:210
-#: lib/phoenix_kit_web/live/modules.ex:250
+#: lib/modules/sitemap/web/settings.html.heex:151
+#: lib/modules/sitemap/web/settings.html.heex:237
+#: lib/phoenix_kit_web/live/modules.ex:258
 #, elixir-autogen
 msgid "Publishing"
 msgstr "Публікації"
 
-#: lib/modules/sitemap/web/settings.html.heex:131
-#: lib/modules/sitemap/web/settings.html.heex:268
-#: lib/phoenix_kit_web/live/modules.ex:242
+#: lib/modules/sitemap/web/settings.html.heex:158
+#: lib/modules/sitemap/web/settings.html.heex:295
+#: lib/phoenix_kit_web/live/modules.ex:250
 #, elixir-autogen
 msgid "Entities"
 msgstr "Сутності"
 
-#: lib/modules/sitemap/web/settings.html.heex:136
-#: lib/modules/sitemap/web/settings.html.heex:316
+#: lib/modules/sitemap/web/settings.html.heex:163
+#: lib/modules/sitemap/web/settings.html.heex:343
 #: lib/phoenix_kit/notifications/types.ex:345
 #: lib/phoenix_kit/users/auth.ex:4695
-#: lib/phoenix_kit_web/live/modules.ex:248
+#: lib/phoenix_kit_web/live/modules.ex:256
 #, elixir-autogen
 msgid "Posts"
 msgstr "Дописи"
 
-#: lib/modules/sitemap/web/settings.html.heex:141
-#: lib/modules/sitemap/web/settings.html.heex:356
+#: lib/modules/sitemap/web/settings.html.heex:168
+#: lib/modules/sitemap/web/settings.html.heex:383
 #, elixir-autogen
 msgid "Shop"
 msgstr "Магазин"
 
-#: lib/modules/sitemap/web/settings.html.heex:152
+#: lib/modules/sitemap/web/settings.html.heex:179
 #, elixir-autogen
 msgid "Module Sitemaps"
 msgstr "Карти сайту модулів"
 
-#: lib/modules/sitemap/web/settings.html.heex:155
+#: lib/modules/sitemap/web/settings.html.heex:182
 #, elixir-autogen
 msgid "Each source generates its own sitemap file, referenced by the main sitemap index"
 msgstr "Кожне джерело генерує власний файл sitemap, на який посилається головний індекс sitemap"
 
-#: lib/modules/sitemap/web/settings.html.heex:166
+#: lib/modules/sitemap/web/settings.html.heex:193
 #, elixir-autogen
 msgid "Static Pages"
 msgstr "Статичні сторінки"
 
-#: lib/modules/sitemap/web/settings.html.heex:177
+#: lib/modules/sitemap/web/settings.html.heex:204
 #, elixir-autogen
 msgid "Homepage and custom static URLs"
 msgstr "Головна сторінка та власні статичні URL-адреси"
 
-#: lib/modules/sitemap/web/settings.html.heex:197
-#: lib/modules/sitemap/web/settings.html.heex:245
-#: lib/modules/sitemap/web/settings.html.heex:303
-#: lib/modules/sitemap/web/settings.html.heex:343
-#: lib/modules/sitemap/web/settings.html.heex:391
+#: lib/modules/sitemap/web/settings.html.heex:224
+#: lib/modules/sitemap/web/settings.html.heex:272
+#: lib/modules/sitemap/web/settings.html.heex:330
+#: lib/modules/sitemap/web/settings.html.heex:370
+#: lib/modules/sitemap/web/settings.html.heex:418
 #, elixir-autogen
 msgid "View sitemap"
 msgstr "Переглянути карту сайту"
 
-#: lib/modules/sitemap/web/settings.html.heex:212
-#: lib/modules/sitemap/web/settings.html.heex:270
-#: lib/modules/sitemap/web/settings.html.heex:318
-#: lib/modules/sitemap/web/settings.html.heex:358
+#: lib/modules/sitemap/web/settings.html.heex:239
+#: lib/modules/sitemap/web/settings.html.heex:297
+#: lib/modules/sitemap/web/settings.html.heex:345
+#: lib/modules/sitemap/web/settings.html.heex:385
 #, elixir-autogen
 msgid "module off"
 msgstr "модуль вимкнено"
 
-#: lib/modules/sitemap/web/settings.html.heex:225
+#: lib/modules/sitemap/web/settings.html.heex:252
 #, elixir-autogen
 msgid "Blog groups and published posts"
 msgstr "Групи блогу та опубліковані дописи"
 
-#: lib/modules/sitemap/web/settings.html.heex:253
+#: lib/modules/sitemap/web/settings.html.heex:280
 #, elixir-autogen
 msgid "Split by blog group"
 msgstr "Розділити за групами блогу"
 
-#: lib/modules/sitemap/web/settings.html.heex:283
+#: lib/modules/sitemap/web/settings.html.heex:310
 #, elixir-autogen
 msgid "Dynamic content types (per-type files)"
 msgstr "Динамічні типи вмісту (окремі файли для кожного типу)"
 
-#: lib/modules/sitemap/web/settings.html.heex:323
+#: lib/modules/sitemap/web/settings.html.heex:350
 #, elixir-autogen
 msgid "Public posts from Posts module"
 msgstr "Публічні дописи з модуля «Дописи»"
 
-#: lib/modules/sitemap/web/settings.html.heex:371
+#: lib/modules/sitemap/web/settings.html.heex:398
 #, elixir-autogen
 msgid "Products, categories, catalog"
 msgstr "Товари, категорії, каталог"
 
-#: lib/modules/sitemap/web/settings.html.heex:406
+#: lib/modules/sitemap/web/settings.html.heex:433
 #, elixir-autogen
 msgid "Auth Pages"
 msgstr "Сторінки автентифікації"
 
-#: lib/modules/sitemap/web/settings.html.heex:413
+#: lib/modules/sitemap/web/settings.html.heex:440
 #: lib/phoenix_kit_web/components/admin_nav.ex:442
 #: lib/phoenix_kit_web/components/admin_nav.ex:504
 #: lib/phoenix_kit_web/components/layouts/root.html.heex:141
@@ -6056,150 +6056,150 @@ msgstr "Сторінки автентифікації"
 msgid "Login"
 msgstr "Вхід"
 
-#: lib/modules/sitemap/web/settings.html.heex:415
-#: lib/modules/sitemap/web/settings.html.heex:426
+#: lib/modules/sitemap/web/settings.html.heex:442
+#: lib/modules/sitemap/web/settings.html.heex:453
 #, elixir-autogen
 msgid "Always excluded from sitemap"
 msgstr "Завжди виключено з карти сайту"
 
-#: lib/modules/sitemap/web/settings.html.heex:418
-#: lib/modules/sitemap/web/settings.html.heex:429
+#: lib/modules/sitemap/web/settings.html.heex:445
+#: lib/modules/sitemap/web/settings.html.heex:456
 #, elixir-autogen
 msgid "Excluded"
 msgstr "Виключено"
 
-#: lib/modules/sitemap/web/settings.html.heex:424
+#: lib/modules/sitemap/web/settings.html.heex:451
 #: lib/phoenix_kit_web/components/layouts/root.html.heex:123
 #, elixir-autogen
 msgid "Logout"
 msgstr "Вихід"
 
-#: lib/modules/sitemap/web/settings.html.heex:435
+#: lib/modules/sitemap/web/settings.html.heex:462
 #: lib/phoenix_kit_web/live/settings/authorization.ex:419
 #: lib/phoenix_kit_web/live/settings/users.ex:103
 #, elixir-autogen
 msgid "Registration"
 msgstr "Реєстрація"
 
-#: lib/modules/sitemap/web/settings.html.heex:437
+#: lib/modules/sitemap/web/settings.html.heex:464
 #, elixir-autogen
 msgid "Include in static sitemap"
 msgstr "Включити в статичну карту сайту"
 
 #: lib/modules/sitemap/web/settings.ex:90
-#: lib/modules/sitemap/web/settings.html.heex:511
+#: lib/modules/sitemap/web/settings.html.heex:538
 #: lib/modules/storage/web/settings.ex:168
 #, elixir-autogen
 msgid "Configuration"
 msgstr "Конфігурація"
 
-#: lib/modules/sitemap/web/settings.html.heex:535
+#: lib/modules/sitemap/web/settings.html.heex:562
 #, elixir-autogen
 msgid "Edit in Settings"
 msgstr "Редагувати в налаштуваннях"
 
-#: lib/modules/sitemap/web/settings.html.heex:545
+#: lib/modules/sitemap/web/settings.html.heex:572
 #, elixir-autogen
 msgid "Browser Display Styling"
 msgstr "Оформлення відображення в браузері"
 
-#: lib/modules/sitemap/web/settings.html.heex:547
+#: lib/modules/sitemap/web/settings.html.heex:576
 #, elixir-autogen
 msgid "Style XML with XSL for beautiful browser display"
 msgstr "Стилізувати XML через XSL для гарного відображення в браузері"
 
-#: lib/modules/sitemap/web/settings.html.heex:561
+#: lib/modules/sitemap/web/settings.html.heex:590
 #, elixir-autogen
 msgid "Display Style"
 msgstr "Стиль відображення"
 
-#: lib/modules/sitemap/web/settings.html.heex:570
+#: lib/modules/sitemap/web/settings.html.heex:601
 #, elixir-autogen
 msgid "Table (Clean table layout)"
 msgstr "Таблиця (чіткий табличний вигляд)"
 
-#: lib/modules/sitemap/web/settings.html.heex:571
+#: lib/modules/sitemap/web/settings.html.heex:602
 #, elixir-autogen
 msgid "Minimal (Simple list)"
 msgstr "Мінімальний (простий список)"
 
-#: lib/modules/sitemap/web/settings.html.heex:584
+#: lib/modules/sitemap/web/settings.html.heex:615
 #, elixir-autogen
 msgid "Scheduled Generation"
 msgstr "Генерація за розкладом"
 
-#: lib/modules/sitemap/web/settings.html.heex:599
+#: lib/modules/sitemap/web/settings.html.heex:630
 #, elixir-autogen
 msgid "Regenerate every"
 msgstr "Генерувати заново кожні"
 
-#: lib/modules/sitemap/web/settings.html.heex:605
+#: lib/modules/sitemap/web/settings.html.heex:636
 #, elixir-autogen
 msgid "1 hour"
 msgstr "1 година"
 
-#: lib/modules/sitemap/web/settings.html.heex:606
+#: lib/modules/sitemap/web/settings.html.heex:637
 #, elixir-autogen
 msgid "6 hours"
 msgstr "6 годин"
 
-#: lib/modules/sitemap/web/settings.html.heex:607
+#: lib/modules/sitemap/web/settings.html.heex:638
 #, elixir-autogen
 msgid "12 hours"
 msgstr "12 годин"
 
-#: lib/modules/sitemap/web/settings.html.heex:608
+#: lib/modules/sitemap/web/settings.html.heex:639
 #, elixir-autogen
 msgid "24 hours"
 msgstr "24 години"
 
-#: lib/modules/sitemap/web/settings.html.heex:609
+#: lib/modules/sitemap/web/settings.html.heex:640
 #, elixir-autogen
 msgid "48 hours"
 msgstr "48 годин"
 
-#: lib/modules/sitemap/web/settings.html.heex:610
+#: lib/modules/sitemap/web/settings.html.heex:641
 #: lib/phoenix_kit_web/live/notifications/settings.ex:671
 #, elixir-autogen
 msgid "Weekly"
 msgstr "Щотижня"
 
-#: lib/modules/sitemap/web/settings.html.heex:630
+#: lib/modules/sitemap/web/settings.html.heex:661
 #, elixir-autogen
 msgid "Preview Sitemap Source"
 msgstr "Попередній перегляд джерела карти сайту"
 
-#: lib/modules/sitemap/web/settings.html.heex:636
+#: lib/modules/sitemap/web/settings.html.heex:667
 #, elixir-autogen
 msgid "Clear All Sitemaps"
 msgstr "Очистити всі карти сайту"
 
-#: lib/modules/sitemap/web/settings.html.heex:646
+#: lib/modules/sitemap/web/settings.html.heex:677
 #, elixir-autogen
 msgid "Generated sitemap files:"
 msgstr "Згенеровані файли sitemap:"
 
-#: lib/modules/sitemap/web/settings.html.heex:654
+#: lib/modules/sitemap/web/settings.html.heex:685
 #, elixir-autogen
 msgid "sitemap.xml (index)"
 msgstr "sitemap.xml (індекс)"
 
-#: lib/modules/sitemap/web/settings.html.heex:686
+#: lib/modules/sitemap/web/settings.html.heex:719
 #, elixir-autogen
 msgid "/sitemap.xml contains all URLs in a single <urlset>"
 msgstr "/sitemap.xml містить усі URL-адреси в одному <urlset>"
 
-#: lib/modules/sitemap/web/settings.html.heex:688
+#: lib/modules/sitemap/web/settings.html.heex:721
 #, elixir-autogen
 msgid "/sitemap.xml is a sitemapindex referencing per-module sitemap files"
 msgstr "/sitemap.xml — це sitemapindex, що посилається на файли sitemap окремих модулів"
 
-#: lib/modules/sitemap/web/settings.html.heex:829
+#: lib/modules/sitemap/web/settings.html.heex:866
 #, elixir-autogen
 msgid "Sitemap Source"
 msgstr "Джерело карти сайту"
 
-#: lib/modules/sitemap/web/settings.html.heex:846
+#: lib/modules/sitemap/web/settings.html.heex:883
 #, elixir-autogen
 msgid "Open in Browser"
 msgstr "Відкрити в браузері"
@@ -7874,78 +7874,78 @@ msgstr "Переглянути деталі"
 msgid "Authorization"
 msgstr "Авторизація"
 
-#: lib/phoenix_kit_web/live/modules.ex:229
+#: lib/phoenix_kit_web/live/modules.ex:237
 #, elixir-autogen, elixir-format
 msgid "AI"
 msgstr "ШІ"
 
-#: lib/phoenix_kit_web/live/modules.ex:259
+#: lib/phoenix_kit_web/live/modules.ex:267
 #, elixir-autogen, elixir-format
 msgid "AI endpoints, prompts, and usage tracking"
 msgstr "Кінцеві точки ШІ, промпти та облік використання"
 
-#: lib/phoenix_kit_web/live/modules.ex:260
+#: lib/phoenix_kit_web/live/modules.ex:268
 #, elixir-autogen, elixir-format
 msgid "AI module for PhoenixKit — endpoints, prompts, completions, and usage tracking"
 msgstr "Модуль «ШІ» для PhoenixKit — кінцеві точки, промпти, completions та облік використання"
 
-#: lib/phoenix_kit_web/live/modules.ex:255
+#: lib/phoenix_kit_web/live/modules.ex:263
 #, elixir-autogen, elixir-format
 msgid "Ai"
 msgstr "ШІ"
 
-#: lib/phoenix_kit_web/live/modules.ex:230
+#: lib/phoenix_kit_web/live/modules.ex:238
 #, elixir-autogen, elixir-format
 msgid "Billing"
 msgstr "Білінг"
 
-#: lib/phoenix_kit_web/live/modules.ex:263
+#: lib/phoenix_kit_web/live/modules.ex:271
 #, elixir-autogen, elixir-format
 msgid "Billing module for PhoenixKit — payments, subscriptions, invoices"
 msgstr "Модуль «Білінг» для PhoenixKit — платежі, підписки, рахунки"
 
-#: lib/phoenix_kit_web/live/modules.ex:264
+#: lib/phoenix_kit_web/live/modules.ex:272
 #, elixir-autogen, elixir-format
 msgid "Blog posts, categories, and content publishing"
 msgstr "Дописи блогу, категорії та публікація вмісту"
 
-#: lib/phoenix_kit_web/live/modules.ex:231
+#: lib/phoenix_kit_web/live/modules.ex:239
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:447
 #, elixir-autogen, elixir-format
 msgid "CRM"
 msgstr "CRM"
 
-#: lib/phoenix_kit_web/live/modules.ex:272
+#: lib/phoenix_kit_web/live/modules.ex:280
 #, elixir-autogen, elixir-format
 msgid "CRM module for PhoenixKit — organization accounts, role-scoped user views, and per-user column configuration."
 msgstr "Модуль «CRM» для PhoenixKit — облікові записи організацій, подання користувачів за ролями та налаштування стовпців для кожного користувача."
 
-#: lib/phoenix_kit_web/live/modules.ex:234
+#: lib/phoenix_kit_web/live/modules.ex:242
 #, elixir-autogen, elixir-format
 msgid "Catalogue"
 msgstr "Каталог"
 
-#: lib/phoenix_kit_web/live/modules.ex:235
+#: lib/phoenix_kit_web/live/modules.ex:243
 #, elixir-autogen, elixir-format
 msgid "Catalogues"
 msgstr "Каталоги"
 
-#: lib/phoenix_kit_web/live/modules.ex:265
+#: lib/phoenix_kit_web/live/modules.ex:273
 #, elixir-autogen, elixir-format
 msgid "Catalogue module for PhoenixKit — manufacturers, suppliers, and product catalogues."
 msgstr "Модуль «Каталог» для PhoenixKit — виробники, постачальники та товарні каталоги."
 
-#: lib/phoenix_kit_web/live/modules.ex:268
+#: lib/phoenix_kit_web/live/modules.ex:276
 #, elixir-autogen, elixir-format
 msgid "Comment moderation, threading, and reactions across all content types"
 msgstr "Модерація коментарів, гілки та реакції для всіх типів вмісту"
 
-#: lib/phoenix_kit_web/live/modules.ex:269
+#: lib/phoenix_kit_web/live/modules.ex:277
 #, elixir-autogen, elixir-format
 msgid "Comments module for PhoenixKit — polymorphic threading, likes/dislikes, and moderation"
 msgstr "Модуль «Коментарі» для PhoenixKit — поліморфні гілки, вподобайки/невподобайки та модерація"
 
-#: lib/phoenix_kit_web/live/modules.ex:256
+#: lib/phoenix_kit_web/live/modules.ex:264
 #, elixir-autogen, elixir-format
 msgid "Crm"
 msgstr "CRM"
@@ -7955,147 +7955,147 @@ msgstr "CRM"
 msgid "Current Configuration"
 msgstr "Поточна конфігурація"
 
-#: lib/phoenix_kit_web/live/modules.ex:275
+#: lib/phoenix_kit_web/live/modules.ex:283
 #, elixir-autogen, elixir-format
 msgid "Customer support ticketing module for PhoenixKit"
 msgstr "Модуль «Служба підтримки» для PhoenixKit — тікети звернень клієнтів"
 
-#: lib/phoenix_kit_web/live/modules.ex:276
+#: lib/phoenix_kit_web/live/modules.ex:284
 #, elixir-autogen, elixir-format
 msgid "Database-backed CMS pages and multi-language content"
 msgstr "CMS-сторінки в базі даних і багатомовний вміст"
 
-#: lib/phoenix_kit_web/live/modules.ex:238
+#: lib/phoenix_kit_web/live/modules.ex:246
 #, elixir-autogen, elixir-format
 msgid "Document Creator"
 msgstr "Створення документів"
 
-#: lib/phoenix_kit_web/live/modules.ex:277
+#: lib/phoenix_kit_web/live/modules.ex:285
 #, elixir-autogen, elixir-format
 msgid "Document Creator module for PhoenixKit — document templates and PDF generation via Google Docs"
 msgstr "Модуль «Створення документів» для PhoenixKit — шаблони документів і генерація PDF через Google Docs"
 
-#: lib/phoenix_kit_web/live/modules.ex:239
+#: lib/phoenix_kit_web/live/modules.ex:247
 #, elixir-autogen, elixir-format
 msgid "E-Commerce"
 msgstr "Магазин"
 
-#: lib/phoenix_kit_web/live/modules.ex:280
+#: lib/phoenix_kit_web/live/modules.ex:288
 #, elixir-autogen, elixir-format
 msgid "E-commerce module for PhoenixKit — products, categories, cart, checkout"
 msgstr "Модуль «Магазин» для PhoenixKit — товари, категорії, кошик, оформлення замовлення"
 
-#: lib/phoenix_kit_web/live/modules.ex:240
+#: lib/phoenix_kit_web/live/modules.ex:248
 #, elixir-autogen, elixir-format
 msgid "Ecommerce"
 msgstr "Магазин"
 
-#: lib/phoenix_kit_web/live/modules.ex:281
+#: lib/phoenix_kit_web/live/modules.ex:289
 #, elixir-autogen, elixir-format
 msgid "Email tracking, analytics, and AWS SES integration for PhoenixKit"
 msgstr "Відстеження листів, аналітика та інтеграція з AWS SES для PhoenixKit"
 
-#: lib/phoenix_kit_web/live/modules.ex:241
+#: lib/phoenix_kit_web/live/modules.ex:249
 #: lib/phoenix_kit_web/live/settings/email_preview.html.heex:15
 #, elixir-autogen, elixir-format
 msgid "Emails"
 msgstr "Листи"
 
-#: lib/phoenix_kit_web/live/modules.ex:282
+#: lib/phoenix_kit_web/live/modules.ex:290
 #, elixir-autogen, elixir-format
 msgid "Entities module for PhoenixKit — dynamic content types with flexible field schemas"
 msgstr "Модуль «Сутності» для PhoenixKit — динамічні типи вмісту з гнучкими схемами полів"
 
-#: lib/phoenix_kit_web/live/modules.ex:313
+#: lib/phoenix_kit_web/live/modules.ex:321
 #, elixir-autogen, elixir-format
 msgid "External module"
 msgstr "Зовнішній модуль"
 
-#: lib/phoenix_kit_web/live/modules.ex:243
+#: lib/phoenix_kit_web/live/modules.ex:251
 #, elixir-autogen, elixir-format
 msgid "Hello World"
 msgstr "Hello World"
 
-#: lib/phoenix_kit_web/live/modules.ex:285
+#: lib/phoenix_kit_web/live/modules.ex:293
 #, elixir-autogen, elixir-format
 msgid "Hello World demo module for PhoenixKit — use as a template for your own plugins"
 msgstr "Демонстраційний модуль «Hello World» для PhoenixKit — використовуйте як шаблон для власних плагінів"
 
-#: lib/phoenix_kit_web/live/modules.ex:288
+#: lib/phoenix_kit_web/live/modules.ex:296
 #, elixir-autogen, elixir-format
 msgid "Legal compliance module for PhoenixKit — GDPR/CCPA legal pages, cookie consent, consent logging"
 msgstr "Модуль «Правові документи» для PhoenixKit — правові сторінки GDPR/CCPA, згода на cookie, журнал згод"
 
-#: lib/phoenix_kit_web/live/modules.ex:291
+#: lib/phoenix_kit_web/live/modules.ex:299
 #, elixir-autogen, elixir-format
 msgid "Locations module for PhoenixKit — manage physical locations with custom types."
 msgstr "Модуль «Розташування» для PhoenixKit — керування фізичними локаціями з власними типами."
 
-#: lib/phoenix_kit_web/live/modules.ex:246
+#: lib/phoenix_kit_web/live/modules.ex:254
 #, elixir-autogen, elixir-format
 msgid "Newsletters"
 msgstr "Розсилки"
 
-#: lib/phoenix_kit_web/live/modules.ex:294
+#: lib/phoenix_kit_web/live/modules.ex:302
 #, elixir-autogen, elixir-format
 msgid "Newsletters module for PhoenixKit — email broadcasts and subscription management"
 msgstr "Модуль «Розсилки» для PhoenixKit — email-розсилки та керування підписками"
 
-#: lib/phoenix_kit_web/live/modules.ex:297
+#: lib/phoenix_kit_web/live/modules.ex:305
 #, elixir-autogen, elixir-format
 msgid "Peer-to-peer data sync module for PhoenixKit"
 msgstr "Модуль «Синхронізація» для PhoenixKit — peer-to-peer синхронізація даних"
 
-#: lib/phoenix_kit_web/live/modules.ex:298
+#: lib/phoenix_kit_web/live/modules.ex:306
 #, elixir-autogen, elixir-format
 msgid "Peer-to-peer data synchronization and replication"
 msgstr "Peer-to-peer синхронізація та реплікація даних"
 
-#: lib/phoenix_kit_web/live/modules.ex:299
+#: lib/phoenix_kit_web/live/modules.ex:307
 #, elixir-autogen, elixir-format
 msgid "Posts module for PhoenixKit — blog posts, tags, groups, likes, media, and scheduling"
 msgstr "Модуль «Дописи» для PhoenixKit — дописи блогу, теги, групи, вподобайки, медіа та планування"
 
-#: lib/phoenix_kit_web/live/modules.ex:249
+#: lib/phoenix_kit_web/live/modules.ex:257
 #, elixir-autogen, elixir-format
 msgid "Projects"
 msgstr "Проєкти"
 
-#: lib/phoenix_kit_web/live/modules.ex:302
+#: lib/phoenix_kit_web/live/modules.ex:310
 #, elixir-autogen, elixir-format
 msgid "Projects module for PhoenixKit — projects, reusable tasks, assignments, and dependencies."
 msgstr "Модуль «Проєкти» для PhoenixKit — проєкти, повторно використовувані завдання, призначення та залежності."
 
-#: lib/phoenix_kit_web/live/modules.ex:305
+#: lib/phoenix_kit_web/live/modules.ex:313
 #, elixir-autogen, elixir-format
 msgid "Publishing module for PhoenixKit — database-backed CMS with multi-language support"
 msgstr "Модуль «Публікації» для PhoenixKit — CMS у базі даних із багатомовною підтримкою"
 
 #: lib/phoenix_kit/users/relationship_types.ex:355
 #: lib/phoenix_kit/users/relationship_types.ex:359
-#: lib/phoenix_kit_web/live/modules.ex:251
+#: lib/phoenix_kit_web/live/modules.ex:259
 #, elixir-autogen, elixir-format
 msgid "Staff"
 msgstr "Персонал"
 
-#: lib/phoenix_kit_web/live/modules.ex:308
+#: lib/phoenix_kit_web/live/modules.ex:316
 #, elixir-autogen, elixir-format
 msgid "Staff module for PhoenixKit — departments, teams, and people."
 msgstr "Модуль «Персонал» для PhoenixKit — відділи, команди та люди."
 
 #: lib/modules/storage/web/libraries_component.ex:414
 #: lib/modules/storage/web/library_page.html.heex:274
-#: lib/phoenix_kit_web/live/modules.ex:252
+#: lib/phoenix_kit_web/live/modules.ex:260
 #, elixir-autogen, elixir-format
 msgid "Sync"
 msgstr "Синхронізація"
 
-#: lib/phoenix_kit_web/live/modules.ex:253
+#: lib/phoenix_kit_web/live/modules.ex:261
 #, elixir-autogen, elixir-format
 msgid "User Connections"
 msgstr "Зв'язки користувачів"
 
-#: lib/phoenix_kit_web/live/modules.ex:309
+#: lib/phoenix_kit_web/live/modules.ex:317
 #, elixir-autogen, elixir-format
 msgid "User connections module for PhoenixKit — follows, mutual connections, and blocking"
 msgstr "Модуль «Зв'язки користувачів» для PhoenixKit — підписки, взаємні зв'язки та блокування"
@@ -8127,7 +8127,7 @@ msgstr "Додати нового користувача"
 msgid "Admins Only"
 msgstr "Лише адміністратори"
 
-#: lib/phoenix_kit_web/live/modules.ex:362
+#: lib/phoenix_kit_web/live/modules.ex:370
 #: lib/phoenix_kit_web/live/modules/jobs/index.html.heex:103
 #: lib/phoenix_kit_web/live/modules/jobs/index.html.heex:119
 #: lib/phoenix_kit_web/live/users/live_sessions.html.heex:137
@@ -8367,8 +8367,8 @@ msgstr "Керування обліковими записами користу�
 msgid "Monitor and manage active user sessions"
 msgstr "Моніторинг і керування активними сеансами користувачів"
 
-#: lib/modules/sitemap/web/settings.ex:680
-#: lib/modules/sitemap/web/settings.ex:695
+#: lib/modules/sitemap/web/settings.ex:705
+#: lib/modules/sitemap/web/settings.ex:720
 #: lib/modules/storage/web/bucket_page.html.heex:379
 #: lib/phoenix_kit/integrations/providers.ex:1630
 #: lib/phoenix_kit/utils/date.ex:338
@@ -9495,7 +9495,7 @@ msgid "optional"
 msgstr "необов'язково"
 
 #: lib/modules/sitemap/web/settings.ex:92
-#: lib/modules/sitemap/web/settings.html.heex:713
+#: lib/modules/sitemap/web/settings.html.heex:746
 #, elixir-autogen, elixir-format
 msgid "Advanced"
 msgstr "Додатково"
@@ -9539,7 +9539,7 @@ msgstr "Наразі використовується логотип проєк�
 msgid "Currently using the site icon."
 msgstr "Наразі використовується піктограма сайту."
 
-#: lib/modules/sitemap/web/settings.html.heex:775
+#: lib/modules/sitemap/web/settings.html.heex:811
 #, elixir-autogen, elixir-format
 msgid "Custom URLs"
 msgstr "Власні URL"
@@ -9555,12 +9555,12 @@ msgstr "Приклад:"
 msgid "Features"
 msgstr "Функції"
 
-#: lib/modules/sitemap/web/settings.html.heex:778
+#: lib/modules/sitemap/web/settings.html.heex:814
 #, elixir-autogen, elixir-format
 msgid "JSON array of extra static URL entries (path, priority, changefreq, title, category)."
 msgstr "JSON-масив додаткових статичних записів URL (path, priority, changefreq, title, category)."
 
-#: lib/modules/sitemap/web/settings.html.heex:802
+#: lib/modules/sitemap/web/settings.html.heex:838
 #, elixir-autogen, elixir-format
 msgid "JSON array of route configurations (plug or path, priority, changefreq, title, category). Replaces the built-in defaults entirely when saved — an empty list removes the homepage entry too."
 msgstr "JSON-масив конфігурацій маршрутів (plug або path, priority, changefreq, title, category). Після збереження повністю замінює вбудовані значення за замовчуванням — порожній список видаляє й запис головної сторінки."
@@ -9570,7 +9570,7 @@ msgstr "JSON-масив конфігурацій маршрутів (plug або
 msgid "Logo displayed across the application. Falls back to the site icon, then the project title text."
 msgstr "Логотип, що показується в застосунку. Якщо його немає, використовується піктограма сайту, а потім текст назви проєкту."
 
-#: lib/modules/sitemap/web/settings.html.heex:716
+#: lib/modules/sitemap/web/settings.html.heex:749
 #, elixir-autogen, elixir-format
 msgid "Low-level Router Discovery and static-page settings. Most sites won't need these — they were previously only reachable by editing the database directly."
 msgstr "Низькорівневі налаштування Router Discovery і статичних сторінок. Більшості сайтів вони не потрібні — раніше їх можна було змінити лише редагуванням бази даних напряму."
@@ -9580,12 +9580,12 @@ msgstr "Низькорівневі налаштування Router Discovery і 
 msgid "Mobile background preview"
 msgstr "Попередній перегляд фону для мобільних"
 
-#: lib/modules/sitemap/web/settings.html.heex:755
+#: lib/modules/sitemap/web/settings.html.heex:788
 #, elixir-autogen, elixir-format
 msgid "One pipeline name per line. Added on top of the built-in defaults:"
 msgstr "Одна назва pipeline на рядок. Додаються до вбудованих значень за замовчуванням:"
 
-#: lib/modules/sitemap/web/settings.html.heex:752
+#: lib/modules/sitemap/web/settings.html.heex:785
 #, elixir-autogen, elixir-format
 msgid "Protected Pipelines"
 msgstr "Захищені pipeline"
@@ -9605,27 +9605,27 @@ msgstr "Одержувач"
 msgid "Reset ALL settings to their defaults? Your title, logo, formats and feature toggles will be replaced. This cannot be undone."
 msgstr "Скинути ВСІ налаштування до значень за замовчуванням? Вашу назву, логотип, формати та перемикачі функцій буде замінено. Цю дію неможливо скасувати."
 
-#: lib/modules/sitemap/web/settings.html.heex:726
+#: lib/modules/sitemap/web/settings.html.heex:759
 #, elixir-autogen, elixir-format
 msgid "Router Discovery: Exclude Patterns"
 msgstr "Router Discovery: шаблони винятків"
 
-#: lib/modules/sitemap/web/settings.html.heex:792
+#: lib/modules/sitemap/web/settings.html.heex:828
 #, elixir-autogen, elixir-format
 msgid "Save Custom URLs"
 msgstr "Зберегти власні URL"
 
-#: lib/modules/sitemap/web/settings.html.heex:745
+#: lib/modules/sitemap/web/settings.html.heex:778
 #, elixir-autogen, elixir-format
 msgid "Save Exclude Patterns"
 msgstr "Зберегти шаблони винятків"
 
-#: lib/modules/sitemap/web/settings.html.heex:768
+#: lib/modules/sitemap/web/settings.html.heex:804
 #, elixir-autogen, elixir-format
 msgid "Save Protected Pipelines"
 msgstr "Зберегти захищені pipeline"
 
-#: lib/modules/sitemap/web/settings.html.heex:816
+#: lib/modules/sitemap/web/settings.html.heex:852
 #, elixir-autogen, elixir-format
 msgid "Save Static Routes"
 msgstr "Зберегти статичні маршрути"
@@ -9666,7 +9666,7 @@ msgstr "Попередній перегляд піктограми сайту"
 msgid "Square, at least 512×512 pixels."
 msgstr "Квадратна, щонайменше 512×512 пікселів."
 
-#: lib/modules/sitemap/web/settings.html.heex:799
+#: lib/modules/sitemap/web/settings.html.heex:835
 #, elixir-autogen, elixir-format
 msgid "Static Routes"
 msgstr "Статичні маршрути"
@@ -11606,7 +11606,7 @@ msgstr "Введіть свій реферальний код"
 msgid "Log out"
 msgstr "Вийти"
 
-#: lib/modules/sitemap/web/settings.html.heex:730
+#: lib/modules/sitemap/web/settings.html.heex:763
 #, elixir-autogen, elixir-format
 msgid "One regular expression per line. Added on top of the built-in defaults, which always apply:"
 msgstr "По одному регулярному виразу в рядку. Додається до вбудованих значень за замовчуванням, які діють завжди:"
@@ -11617,7 +11617,7 @@ msgstr "По одному регулярному виразу в рядку. Д�
 msgid "Referral code"
 msgstr "Реферальний код"
 
-#: lib/modules/sitemap/web/settings.html.heex:693
+#: lib/modules/sitemap/web/settings.html.heex:726
 #, elixir-autogen, elixir-format
 msgid "Served at the site root as well as under the PhoenixKit prefix, because that is where crawlers look. A priv/static/sitemap.xml file would be served instead of this one."
 msgstr "Віддається як у корені сайту, так і за префіксом PhoenixKit, бо саме там шукають пошукові роботи. Файл priv/static/sitemap.xml віддавався б замість цього."
@@ -11645,7 +11645,7 @@ msgstr "Цей сайт доступний лише за запрошенням�
 msgid "Welcome! Your referral code has been accepted."
 msgstr "Ласкаво просимо! Ваш реферальний код прийнято."
 
-#: lib/modules/sitemap/web/settings.html.heex:702
+#: lib/modules/sitemap/web/settings.html.heex:735
 #, elixir-autogen, elixir-format
 msgid "has the robots.txt line that points crawlers here."
 msgstr "містить рядок robots.txt, який спрямовує пошукових роботів сюди."
@@ -11809,7 +11809,7 @@ msgstr "Блокувати на рівні застосунку"
 msgid "Blocked groups"
 msgstr "Заблоковані групи"
 
-#: lib/phoenix_kit_web/live/settings/crawlers.ex:89
+#: lib/phoenix_kit_web/live/settings/crawlers.ex:91
 #: lib/phoenix_kit_web/live/settings/crawlers.html.heex:110
 #, elixir-autogen, elixir-format
 msgid "Bot Access"
@@ -11850,18 +11850,18 @@ msgstr "Не вдалося надіслати цей запит."
 msgid "Could not update the mailbox setting"
 msgstr "Не вдалося оновити налаштування поштової скриньки"
 
-#: lib/modules/sitemap/web/settings.html.heex:700
+#: lib/modules/sitemap/web/settings.html.heex:733
 #, elixir-autogen, elixir-format
 msgid "Crawler settings"
 msgstr "Налаштування для пошукових роботів"
 
 #: lib/phoenix_kit_web/live/modules.html.heex:126
-#: lib/phoenix_kit_web/live/settings/crawlers.ex:38
+#: lib/phoenix_kit_web/live/settings/crawlers.ex:40
 #, elixir-autogen, elixir-format
 msgid "Crawlers"
 msgstr "Пошукові роботи"
 
-#: lib/phoenix_kit_web/live/settings/crawlers.ex:66
+#: lib/phoenix_kit_web/live/settings/crawlers.ex:68
 #, elixir-autogen, elixir-format
 msgid "Crawlers module is disabled. Enable it from the Modules page to configure settings."
 msgstr "Модуль «Пошукові роботи» вимкнено. Увімкніть його на сторінці «Модулі», щоб налаштувати."
@@ -11876,7 +11876,7 @@ msgstr "Створіть API-ключ Bedrock"
 msgid "Create a token"
 msgstr "Створіть токен"
 
-#: lib/phoenix_kit_web/live/settings/crawlers.ex:41
+#: lib/phoenix_kit_web/live/settings/crawlers.ex:43
 #, elixir-autogen, elixir-format
 msgid "Decide who may read this site — indexing directives, per-bot access, and what crawlers and AI assistants are told."
 msgstr "Вирішіть, хто може читати цей сайт — директиви індексування, доступ для окремих ботів і те, що повідомляється пошуковим роботам і ШІ-асистентам."
@@ -11891,18 +11891,18 @@ msgstr "Доставляти пошту розробки в /dev/mailbox"
 msgid "Enable model access"
 msgstr "Увімкніть доступ до моделей"
 
-#: lib/phoenix_kit_web/live/settings/crawlers.ex:93
+#: lib/phoenix_kit_web/live/settings/crawlers.ex:95
 #: lib/phoenix_kit_web/live/settings/crawlers.html.heex:319
 #, elixir-autogen, elixir-format
 msgid "Enforcement"
 msgstr "Блокування"
 
-#: lib/phoenix_kit_web/live/settings/crawlers.ex:122
-#: lib/phoenix_kit_web/live/settings/crawlers.ex:134
-#: lib/phoenix_kit_web/live/settings/crawlers.ex:153
-#: lib/phoenix_kit_web/live/settings/crawlers.ex:164
-#: lib/phoenix_kit_web/live/settings/crawlers.ex:180
-#: lib/phoenix_kit_web/live/settings/crawlers.ex:193
+#: lib/phoenix_kit_web/live/settings/crawlers.ex:124
+#: lib/phoenix_kit_web/live/settings/crawlers.ex:136
+#: lib/phoenix_kit_web/live/settings/crawlers.ex:155
+#: lib/phoenix_kit_web/live/settings/crawlers.ex:166
+#: lib/phoenix_kit_web/live/settings/crawlers.ex:182
+#: lib/phoenix_kit_web/live/settings/crawlers.ex:195
 #, elixir-autogen, elixir-format
 msgid "Failed to update crawler settings"
 msgstr "Не вдалося оновити налаштування для пошукових роботів"
@@ -12123,14 +12123,14 @@ msgid "Use it from the AI module"
 msgstr "Використовуйте його в модулі «ШІ»"
 
 #: lib/phoenix_kit_web/live/components/library_activity.ex:272
-#: lib/phoenix_kit_web/live/settings/crawlers.ex:92
+#: lib/phoenix_kit_web/live/settings/crawlers.ex:94
 #: lib/phoenix_kit_web/live/settings/crawlers.html.heex:270
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:446
 #, elixir-autogen, elixir-format
 msgid "Verification"
 msgstr "Підтвердження"
 
-#: lib/phoenix_kit_web/live/settings/crawlers.ex:177
+#: lib/phoenix_kit_web/live/settings/crawlers.ex:179
 #, elixir-autogen, elixir-format
 msgid "Verification tags saved."
 msgstr "Теги підтвердження збережено."
@@ -12175,7 +12175,7 @@ msgstr "У вас немає доступу — натисніть, щоб за�
 msgid "github.com/settings/personal-access-tokens — fine-grained, read-only"
 msgstr "github.com/settings/personal-access-tokens — детальний, лише читання"
 
-#: lib/phoenix_kit_web/live/settings/crawlers.ex:190
+#: lib/phoenix_kit_web/live/settings/crawlers.ex:192
 #, elixir-autogen, elixir-format
 msgid "llms.txt content saved."
 msgstr "Вміст llms.txt збережено."
@@ -13284,7 +13284,7 @@ msgstr "Враховується за адресою; спроба під час
 msgid "Every page tells crawlers not to index it, in the page and in a response header. This is the same switch as on the Crawlers page — changing it here changes it there."
 msgstr "Кожна сторінка повідомляє пошуковим роботам не індексувати її — і в самій сторінці, і в заголовку відповіді. Це той самий перемикач, що й на сторінці «Пошукові роботи», — зміна тут змінює його й там."
 
-#: lib/phoenix_kit_web/live/settings/website_access.html.heex:453
+#: lib/phoenix_kit_web/live/settings/website_access.html.heex:458
 #, elixir-autogen, elixir-format
 msgid "Every switch here is recorded in the settings history with your name."
 msgstr "Кожне перемикання тут фіксується в історії налаштувань з вашим іменем."
@@ -14053,12 +14053,12 @@ msgstr "Показується першим у рахунках і докуме�
 msgid "e.g. EUR operations, USD reserve"
 msgstr "напр. операції в EUR, резерв у USD"
 
-#: lib/phoenix_kit_web/live/settings/crawlers.ex:91
+#: lib/phoenix_kit_web/live/settings/crawlers.ex:93
 #, elixir-autogen, elixir-format
 msgid "llms.txt"
 msgstr "llms.txt"
 
-#: lib/phoenix_kit_web/live/settings/crawlers.ex:90
+#: lib/phoenix_kit_web/live/settings/crawlers.ex:92
 #, elixir-autogen, elixir-format
 msgid "robots.txt"
 msgstr "robots.txt"
@@ -14257,7 +14257,7 @@ msgstr "сеансів"
 msgid "Buckets"
 msgstr "Бакети"
 
-#: lib/phoenix_kit_web/live/modules.ex:247
+#: lib/phoenix_kit_web/live/modules.ex:255
 #, elixir-autogen, elixir-format
 msgid "OG"
 msgstr "OG"
@@ -21401,34 +21401,34 @@ msgstr "Вимкнути API модуля %{module}"
 msgid "Switch the API of %{module} on"
 msgstr "Увімкнути API модуля %{module}"
 
-#: lib/phoenix_kit_web/live/modules.ex:140
+#: lib/phoenix_kit_web/live/modules.ex:148
 #: lib/phoenix_kit_web/live/settings/api.html.heex:192
 #, elixir-autogen, elixir-format
 msgid "API on"
 msgstr "API ввімкнено"
 
-#: lib/phoenix_kit_web/live/modules.ex:141
+#: lib/phoenix_kit_web/live/modules.ex:149
 #: lib/phoenix_kit_web/live/settings/api.html.heex:192
 #, elixir-autogen, elixir-format
 msgid "API off"
 msgstr "API вимкнено"
 
-#: lib/phoenix_kit_web/live/modules.ex:142
+#: lib/phoenix_kit_web/live/modules.ex:150
 #, elixir-autogen, elixir-format
 msgid "API idle"
 msgstr "API неактивний"
 
-#: lib/phoenix_kit_web/live/modules.ex:144
+#: lib/phoenix_kit_web/live/modules.ex:152
 #, elixir-autogen, elixir-format
 msgid "The module's tools can be called through the API."
 msgstr "Інструменти модуля можна викликати через API."
 
-#: lib/phoenix_kit_web/live/modules.ex:147
+#: lib/phoenix_kit_web/live/modules.ex:155
 #, elixir-autogen, elixir-format
 msgid "The module's API is switched off in Settings -> API."
 msgstr "API модуля вимкнено в розділі Налаштування -> API."
 
-#: lib/phoenix_kit_web/live/modules.ex:151
+#: lib/phoenix_kit_web/live/modules.ex:159
 #, elixir-autogen, elixir-format
 msgid "The module's API is on, but nothing can call it now: the module is disabled or the API it serves is switched off."
 msgstr "API модуля ввімкнено, але зараз його ніхто не може викликати: модуль вимкнено або API, яке він обслуговує, вимкнено."
@@ -25059,12 +25059,12 @@ msgstr "Мову «%{language}» увімкнено"
 msgid "%{language} set as default language"
 msgstr "Мову «%{language}» встановлено мовою за замовчуванням"
 
-#: lib/phoenix_kit_web/live/modules.ex:478
+#: lib/phoenix_kit_web/live/modules.ex:486
 #, elixir-autogen, elixir-format
 msgid "%{module} disabled"
 msgstr "Модуль «%{module}» вимкнено"
 
-#: lib/phoenix_kit_web/live/modules.ex:477
+#: lib/phoenix_kit_web/live/modules.ex:485
 #, elixir-autogen, elixir-format
 msgid "%{module} enabled"
 msgstr "Модуль «%{module}» увімкнено"
@@ -25131,7 +25131,7 @@ msgstr "Усі обробники"
 msgid "All regions"
 msgstr "Усі регіони"
 
-#: lib/modules/sitemap/web/settings.ex:422
+#: lib/modules/sitemap/web/settings.ex:447
 #, elixir-autogen, elixir-format
 msgid "All sitemaps cleared. Regeneration started..."
 msgstr "Усі карти сайту очищено. Розпочато повторне створення..."
@@ -25310,7 +25310,7 @@ msgstr "Поточний %{context}"
 msgid "Current Password"
 msgstr "Поточний пароль"
 
-#: lib/modules/sitemap/web/settings.ex:513
+#: lib/modules/sitemap/web/settings.ex:538
 #, elixir-autogen, elixir-format
 msgid "Custom URLs updated"
 msgstr "Власні URL оновлено"
@@ -25400,7 +25400,7 @@ msgstr "Лист поставлено в чергу на надсилання"
 msgid "Enter new password (minimum 8 characters)"
 msgstr "Введіть новий пароль (мінімум 8 символів)"
 
-#: lib/modules/sitemap/web/settings.ex:391
+#: lib/modules/sitemap/web/settings.ex:416
 #, elixir-autogen, elixir-format
 msgid "Error generating XML preview"
 msgstr "Помилка створення попереднього перегляду XML"
@@ -25410,7 +25410,7 @@ msgstr "Помилка створення попереднього перегл�
 msgid "Error:"
 msgstr "Помилка:"
 
-#: lib/modules/sitemap/web/settings.ex:450
+#: lib/modules/sitemap/web/settings.ex:475
 #, elixir-autogen, elixir-format
 msgid "Exclude patterns updated"
 msgstr "Шаблони винятків оновлено"
@@ -25445,12 +25445,12 @@ msgstr "Не вдалося створити бакет"
 msgid "Failed to create dimension"
 msgstr "Не вдалося створити розмір"
 
-#: lib/modules/sitemap/web/settings.ex:367
+#: lib/modules/sitemap/web/settings.ex:392
 #, elixir-autogen, elixir-format
 msgid "Failed to queue generation: %{reason}"
 msgstr "Не вдалося поставити створення в чергу: %{reason}"
 
-#: lib/modules/sitemap/web/settings.ex:429
+#: lib/modules/sitemap/web/settings.ex:454
 #, elixir-autogen, elixir-format
 msgid "Failed to regenerate: %{reason}"
 msgstr "Не вдалося створити повторно: %{reason}"
@@ -25470,17 +25470,17 @@ msgstr "Не вдалося надіслати лист для скидання 
 msgid "Failed to set default language"
 msgstr "Не вдалося встановити мову за замовчуванням"
 
-#: lib/phoenix_kit_web/live/modules.ex:489
+#: lib/phoenix_kit_web/live/modules.ex:497
 #, elixir-autogen, elixir-format
 msgid "Failed to update %{module}"
 msgstr "Не вдалося оновити модуль «%{module}»"
 
-#: lib/modules/sitemap/web/settings.ex:269
+#: lib/modules/sitemap/web/settings.ex:294
 #, elixir-autogen, elixir-format
 msgid "Failed to update HTML sitemap setting"
 msgstr "Не вдалося оновити налаштування HTML-карти сайту"
 
-#: lib/modules/sitemap/web/settings.ex:516
+#: lib/modules/sitemap/web/settings.ex:541
 #, elixir-autogen, elixir-format
 msgid "Failed to update custom URLs"
 msgstr "Не вдалося оновити власні URL"
@@ -25490,12 +25490,12 @@ msgstr "Не вдалося оновити власні URL"
 msgid "Failed to update dimension"
 msgstr "Не вдалося оновити розмір"
 
-#: lib/modules/sitemap/web/settings.ex:453
+#: lib/modules/sitemap/web/settings.ex:478
 #, elixir-autogen, elixir-format
 msgid "Failed to update exclude patterns"
 msgstr "Не вдалося оновити шаблони винятків"
 
-#: lib/modules/sitemap/web/settings.ex:339
+#: lib/modules/sitemap/web/settings.ex:364
 #, elixir-autogen, elixir-format
 msgid "Failed to update interval"
 msgstr "Не вдалося оновити інтервал"
@@ -25505,17 +25505,17 @@ msgstr "Не вдалося оновити інтервал"
 msgid "Failed to update language"
 msgstr "Не вдалося оновити мову"
 
-#: lib/modules/sitemap/web/settings.ex:485
+#: lib/modules/sitemap/web/settings.ex:510
 #, elixir-autogen, elixir-format
 msgid "Failed to update protected pipelines"
 msgstr "Не вдалося оновити захищені конвеєри"
 
-#: lib/modules/sitemap/web/settings.ex:248
+#: lib/modules/sitemap/web/settings.ex:273
 #, elixir-autogen, elixir-format
 msgid "Failed to update publishing split setting"
 msgstr "Не вдалося оновити налаштування розділення публікацій"
 
-#: lib/modules/sitemap/web/settings.ex:221
+#: lib/modules/sitemap/web/settings.ex:246
 #, elixir-autogen, elixir-format
 msgid "Failed to update registration setting"
 msgstr "Не вдалося оновити налаштування реєстрації"
@@ -25526,28 +25526,28 @@ msgstr "Не вдалося оновити налаштування реєстр
 msgid "Failed to update roles. Please try again."
 msgstr "Не вдалося оновити ролі. Будь ласка, спробуйте ще раз."
 
-#: lib/modules/sitemap/web/settings.ex:295
+#: lib/modules/sitemap/web/settings.ex:320
 #, elixir-autogen, elixir-format
 msgid "Failed to update schedule setting"
 msgstr "Не вдалося оновити налаштування розкладу"
 
-#: lib/modules/sitemap/web/settings.ex:124
+#: lib/modules/sitemap/web/settings.ex:149
 #, elixir-autogen, elixir-format
 msgid "Failed to update sitemap status"
 msgstr "Не вдалося оновити статус карти сайту"
 
-#: lib/modules/sitemap/web/settings.ex:167
-#: lib/modules/sitemap/web/settings.ex:195
+#: lib/modules/sitemap/web/settings.ex:192
+#: lib/modules/sitemap/web/settings.ex:220
 #, elixir-autogen, elixir-format
 msgid "Failed to update source setting"
 msgstr "Не вдалося оновити налаштування джерела"
 
-#: lib/modules/sitemap/web/settings.ex:541
+#: lib/modules/sitemap/web/settings.ex:566
 #, elixir-autogen, elixir-format
 msgid "Failed to update static routes"
 msgstr "Не вдалося оновити статичні маршрути"
 
-#: lib/modules/sitemap/web/settings.ex:315
+#: lib/modules/sitemap/web/settings.ex:340
 #, elixir-autogen, elixir-format
 msgid "Failed to update style"
 msgstr "Не вдалося оновити стиль"
@@ -25603,27 +25603,27 @@ msgstr "Вставлено"
 msgid "Inserted:"
 msgstr "Вставлено:"
 
-#: lib/modules/sitemap/web/settings.ex:784
+#: lib/modules/sitemap/web/settings.ex:809
 #, elixir-autogen, elixir-format
 msgid "Invalid JSON: %{message}"
 msgstr "Недійсний JSON: %{message}"
 
-#: lib/modules/sitemap/web/settings.ex:343
+#: lib/modules/sitemap/web/settings.ex:368
 #, elixir-autogen, elixir-format
 msgid "Invalid interval value"
 msgstr "Недійсне значення інтервалу"
 
-#: lib/modules/sitemap/web/settings.ex:581
+#: lib/modules/sitemap/web/settings.ex:606
 #, elixir-autogen, elixir-format
 msgid "Invalid number"
 msgstr "Недійсне число"
 
-#: lib/modules/sitemap/web/settings.ex:494
+#: lib/modules/sitemap/web/settings.ex:519
 #, elixir-autogen, elixir-format
 msgid "Invalid pipeline name(s) — use letters, digits and underscores only, not saved: %{names}"
 msgstr "Недійсні назви конвеєрів — використовуйте лише літери, цифри та підкреслення; не збережено: %{names}"
 
-#: lib/modules/sitemap/web/settings.ex:462
+#: lib/modules/sitemap/web/settings.ex:487
 #, elixir-autogen, elixir-format
 msgid "Invalid regex pattern(s), not saved: %{patterns}"
 msgstr "Недійсні регулярні вирази, не збережено: %{patterns}"
@@ -25683,8 +25683,8 @@ msgstr "Мінімум 8 символів"
 msgid "Mobile navigation"
 msgstr "Мобільна навігація"
 
-#: lib/phoenix_kit_web/live/modules.ex:444
-#: lib/phoenix_kit_web/live/modules.ex:501
+#: lib/phoenix_kit_web/live/modules.ex:452
+#: lib/phoenix_kit_web/live/modules.ex:509
 #, elixir-autogen, elixir-format
 msgid "Module not found"
 msgstr "Модуль не знайдено"
@@ -25694,8 +25694,8 @@ msgstr "Модуль не знайдено"
 msgid "More"
 msgstr "Ще"
 
-#: lib/modules/sitemap/web/settings.ex:777
-#: lib/modules/sitemap/web/settings.ex:781
+#: lib/modules/sitemap/web/settings.ex:802
+#: lib/modules/sitemap/web/settings.ex:806
 #, elixir-autogen, elixir-format
 msgid "Must be a JSON array of objects"
 msgstr "Має бути JSON-масивом об'єктів"
@@ -25820,12 +25820,12 @@ msgstr "Лист для скидання пароля надіслано на %{
 msgid "Personal Timezone"
 msgstr "Особистий часовий пояс"
 
-#: lib/modules/sitemap/web/settings.ex:373
+#: lib/modules/sitemap/web/settings.ex:398
 #, elixir-autogen, elixir-format
 msgid "Please configure Base URL before generating"
 msgstr "Будь ласка, налаштуйте базовий URL перед створенням"
 
-#: lib/phoenix_kit_web/live/modules.ex:572
+#: lib/phoenix_kit_web/live/modules.ex:580
 #, elixir-autogen, elixir-format
 msgid "Please enable Emails module first"
 msgstr "Будь ласка, спочатку увімкніть модуль «Електронна пошта»"
@@ -25861,7 +25861,7 @@ msgstr "Час обробки:"
 msgid "Profile Avatar"
 msgstr "Аватар профілю"
 
-#: lib/modules/sitemap/web/settings.ex:482
+#: lib/modules/sitemap/web/settings.ex:507
 #, elixir-autogen, elixir-format
 msgid "Protected pipelines updated"
 msgstr "Захищені конвеєри оновлено"
@@ -25871,12 +25871,12 @@ msgstr "Захищені конвеєри оновлено"
 msgid "Provider:"
 msgstr "Провайдер:"
 
-#: lib/modules/sitemap/web/settings.ex:242
+#: lib/modules/sitemap/web/settings.ex:267
 #, elixir-autogen, elixir-format
 msgid "Publishing combined into one file"
 msgstr "Публікації об'єднано в один файл"
 
-#: lib/modules/sitemap/web/settings.ex:241
+#: lib/modules/sitemap/web/settings.ex:266
 #, elixir-autogen, elixir-format
 msgid "Publishing split by blog"
 msgstr "Публікації розділено за блогами"
@@ -25898,12 +25898,12 @@ msgstr "Перенаправлення на %{provider}…"
 msgid "Register application"
 msgstr "Зареєструвати застосунок"
 
-#: lib/modules/sitemap/web/settings.ex:216
+#: lib/modules/sitemap/web/settings.ex:241
 #, elixir-autogen, elixir-format
 msgid "Registration page excluded"
 msgstr "Сторінку реєстрації виключено"
 
-#: lib/modules/sitemap/web/settings.ex:215
+#: lib/modules/sitemap/web/settings.ex:240
 #, elixir-autogen, elixir-format
 msgid "Registration page included"
 msgstr "Сторінку реєстрації включено"
@@ -25933,12 +25933,12 @@ msgstr "Ресурс"
 msgid "Retryable"
 msgstr "Можливий повтор"
 
-#: lib/modules/sitemap/web/settings.ex:156
+#: lib/modules/sitemap/web/settings.ex:181
 #, elixir-autogen, elixir-format
 msgid "Router Discovery disabled — per-module sitemap mode"
 msgstr "Router Discovery вимкнено — режим карти сайту за модулями"
 
-#: lib/modules/sitemap/web/settings.ex:155
+#: lib/modules/sitemap/web/settings.ex:180
 #, elixir-autogen, elixir-format
 msgid "Router Discovery enabled — flat sitemap mode active"
 msgstr "Router Discovery увімкнено — активний плаский режим карти сайту"
@@ -26009,7 +26009,7 @@ msgstr "Сервер:"
 msgid "Set a new password for this user (Admin privilege required)"
 msgstr "Встановіть новий пароль для цього користувача (потрібні права адміністратора)"
 
-#: lib/modules/sitemap/web/settings.ex:865
+#: lib/modules/sitemap/web/settings.ex:890
 #, elixir-autogen, elixir-format
 msgid "Setting updated"
 msgstr "Налаштування оновлено"
@@ -26035,22 +26035,22 @@ msgstr "Показати всі обробники"
 msgid "Sign Up"
 msgstr "Реєстрація"
 
-#: lib/modules/sitemap/web/settings.ex:112
+#: lib/modules/sitemap/web/settings.ex:137
 #, elixir-autogen, elixir-format
 msgid "Sitemap disabled"
 msgstr "Карту сайту вимкнено"
 
-#: lib/modules/sitemap/web/settings.ex:112
+#: lib/modules/sitemap/web/settings.ex:137
 #, elixir-autogen, elixir-format
 msgid "Sitemap enabled"
 msgstr "Карту сайту увімкнено"
 
-#: lib/modules/sitemap/web/settings.ex:607
+#: lib/modules/sitemap/web/settings.ex:632
 #, elixir-autogen, elixir-format
 msgid "Sitemap generated successfully (%{count} URLs)"
 msgstr "Карту сайту успішно створено (URL: %{count})"
 
-#: lib/modules/sitemap/web/settings.ex:359
+#: lib/modules/sitemap/web/settings.ex:384
 #, elixir-autogen, elixir-format
 msgid "Sitemap generation queued. Stats will update automatically."
 msgstr "Створення карти сайту поставлено в чергу. Статистика оновиться автоматично."
@@ -26060,7 +26060,7 @@ msgstr "Створення карти сайту поставлено в чер�
 msgid "Spam Complaint"
 msgstr "Скарга на спам"
 
-#: lib/modules/sitemap/web/settings.ex:538
+#: lib/modules/sitemap/web/settings.ex:563
 #, elixir-autogen, elixir-format
 msgid "Static routes updated"
 msgstr "Статичні маршрути оновлено"
@@ -26081,7 +26081,7 @@ msgstr "Шлях сховища створено: %{path}"
 msgid "Structured value, stored by a feature rather than typed here — read-only."
 msgstr "Структуроване значення, зберігається функцією, а не вводиться тут — лише для читання."
 
-#: lib/modules/sitemap/web/settings.ex:312
+#: lib/modules/sitemap/web/settings.ex:337
 #, elixir-autogen, elixir-format
 msgid "Style updated. Sitemap will use new style on next load."
 msgstr "Стиль оновлено. Карта сайту використає новий стиль під час наступного завантаження."
@@ -26168,8 +26168,8 @@ msgstr "Виконується переклад"
 msgid "Unique username (3-30 characters, letters, numbers, and underscores only)"
 msgstr "Унікальне ім'я користувача (3–30 символів: літери, цифри та підкреслення)"
 
-#: lib/modules/sitemap/web/settings.ex:571
-#: lib/modules/sitemap/web/settings.ex:588
+#: lib/modules/sitemap/web/settings.ex:596
+#: lib/modules/sitemap/web/settings.ex:613
 #, elixir-autogen, elixir-format
 msgid "Unknown setting"
 msgstr "Невідоме налаштування"
@@ -31531,3 +31531,19 @@ msgstr "Цей ключ не може читати обліковий запис
 #, elixir-autogen, elixir-format
 msgid "Used when no integration is chosen on the Default Integration tab."
 msgstr "Використовується, якщо на вкладці «Типова інтеграція» не вибрано інтеграцію."
+
+#: lib/modules/sitemap/web/settings.ex:115
+#: lib/modules/sitemap/web/settings.html.heex:19
+#, elixir-autogen, elixir-format
+msgid "The sitemap has moved to the SEO module. Install phoenix_kit_seo to change these settings or get new features."
+msgstr "Мапа сайту переїхала до модуля SEO. Встановіть phoenix_kit_seo, щоб змінити ці налаштування або отримати нові можливості."
+
+#: lib/phoenix_kit_web/live/settings/website_access.html.heex:453
+#, elixir-autogen, elixir-format
+msgid "While the gate is on, llms.txt answers “not found” to anyone it would stop. With the SEO module installed, the sitemap does the same and no URLs are sent to IndexNow."
+msgstr "Поки шлюз увімкнено, llms.txt відповідає «не знайдено» всім, кого він зупинив би. Зі встановленим модулем SEO мапа сайту робить те саме, а в IndexNow не надсилається жодного URL."
+
+#: lib/modules/sitemap/web/settings.html.heex:24
+#, elixir-autogen, elixir-format
+msgid "Your sitemap keeps being generated and served with the settings below, on its schedule as set."
+msgstr "Ваша мапа сайту й надалі створюється та віддається з налаштуваннями нижче, за заданим розкладом."

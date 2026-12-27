@@ -1,10 +1,10 @@
 defmodule PhoenixKit.Integration.Sitemap.SettingsExtensionSchemaTest do
   @moduledoc """
   Covers the sitemap settings page's extension point: a source module can
-  declare `sitemap_settings_schema/0` and have its fields rendered and
-  editable on the core sitemap settings page, without the core needing to
-  know about that source ahead of time
-  (see `PhoenixKit.Modules.Sitemap.Sources.Source`).
+  declare `sitemap_settings_schema/0` and have its fields rendered on the core
+  sitemap settings page, without the core needing to know about that source
+  ahead of time (see `PhoenixKit.Modules.Sitemap.Sources.Source`). The page is
+  read-only since the sitemap moved to phoenix_kit_seo, so a toggle is refused.
 
   Uses two in-file fixture source modules — one that declares a schema, one
   that doesn't — instead of depending on a real optional dependency (like
@@ -114,7 +114,7 @@ defmodule PhoenixKit.Integration.Sitemap.SettingsExtensionSchemaTest do
     end
   end
 
-  describe "rendered on the settings page and toggleable" do
+  describe "rendered on the (read-only) settings page" do
     setup %{conn: conn} do
       # Sitemap module defaults to disabled; enable it so the settings LV mount
       # isn't denied (a deny's put_flash would crash the test conn).
@@ -129,17 +129,20 @@ defmodule PhoenixKit.Integration.Sitemap.SettingsExtensionSchemaTest do
       %{conn: conn}
     end
 
-    test "renders the field's label/help and lets an admin toggle it", %{conn: conn} do
+    test "renders the field's label/help; a toggle is refused (the page is frozen)",
+         %{conn: conn} do
       {:ok, view, html} = live(conn, @path)
 
       assert html =~ "Include entity index page"
       assert html =~ "Adds the /fake-entities listing page"
 
       view
-      |> element("input[phx-value-key='sitemap_fake_entities_include_index']")
-      |> render_click()
+      |> render_hook("toggle_extension_setting", %{
+        "key" => "sitemap_fake_entities_include_index"
+      })
 
-      assert Settings.get_boolean_setting("sitemap_fake_entities_include_index", true) == false
+      # The sitemap has moved to phoenix_kit_seo: core's page changes nothing.
+      assert Settings.get_boolean_setting("sitemap_fake_entities_include_index", true) == true
     end
   end
 
@@ -158,18 +161,17 @@ defmodule PhoenixKit.Integration.Sitemap.SettingsExtensionSchemaTest do
       %{conn: conn}
     end
 
-    test "renders and toggles without crashing the settings page", %{conn: conn} do
+    test "renders, and a refused toggle does not crash the settings page", %{conn: conn} do
       {:ok, view, html} = live(conn, @path)
       assert html =~ "Flag with a bad default"
 
-      # Before the fix this raised a FunctionClauseError from
-      # get_boolean_setting/2 (guard: is_boolean(default)) and killed the LV.
-      view
-      |> element("input[phx-value-key='sitemap_bad_default_flag']")
-      |> render_click()
+      # Rendering a nil default used to raise a FunctionClauseError from
+      # get_boolean_setting/2 (guard: is_boolean(default)) and kill the LV.
+      assert view
+             |> render_hook("toggle_extension_setting", %{"key" => "sitemap_bad_default_flag"}) =~
+               "moved to the SEO module"
 
-      # nil default is treated as false, so the first toggle stores true.
-      assert Settings.get_boolean_setting("sitemap_bad_default_flag", false) == true
+      assert Settings.get_boolean_setting("sitemap_bad_default_flag", false) == false
     end
   end
 end

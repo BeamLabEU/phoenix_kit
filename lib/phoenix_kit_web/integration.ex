@@ -82,7 +82,7 @@ defmodule PhoenixKitWeb.Integration do
   | group | paths |
   |---|---|
   | `:llms` | `/llms.txt` |
-  | `:sitemap` | `/sitemap.xml`, `/sitemap.html`, `/sitemaps/:filename`, `/sitemap.xsl` |
+  | `:sitemap` | `/sitemap.xml`, `/sitemap.html`, `/sitemaps/:filename`, `/sitemap.xsl` (and `/indexnow-<key>.txt` with `phoenix_kit_seo`) |
   | `:sitemap_assets` | `/assets/sitemap/:style`, `/assets/sitemap-index/:style` |
   | `:mcp` | `GET /mcp` (the public API guide) and the `405` for its other methods |
   | `:well_known` | `/.well-known/api-catalog`, `/.well-known/oauth-authorization-server`, `/.well-known/oauth-protected-resource/...` |
@@ -144,6 +144,7 @@ defmodule PhoenixKitWeb.Integration do
 
   alias PhoenixKit.API.Paths
   alias PhoenixKit.Dashboard.Tab
+  alias PhoenixKit.Modules.Sitemap
   alias PhoenixKit.Utils.Routes
   alias PhoenixKitWeb
 
@@ -361,7 +362,9 @@ defmodule PhoenixKitWeb.Integration do
       scope unquote(url_prefix), PhoenixKitWeb do
         pipe_through [:browser, :phoenix_kit_auto_setup, :phoenix_kit_locale_validation]
 
-        get "/oauth/authorize", OAuth.AuthorizeController, :new, log: false
+        get "/oauth/authorize", OAuth.AuthorizeController, :new,
+          log: false,
+          metadata: %{sitemap: false}
       end
 
       scope unquote(url_prefix), PhoenixKitWeb do
@@ -507,9 +510,9 @@ defmodule PhoenixKitWeb.Integration do
         # Note: Email webhook moved to generate_emails_routes/1 (separate scope)
 
         # Website access: the password gate's pages (exempt from the gate itself)
-        get "/access", WebsiteAccessController, :prompt
+        get "/access", WebsiteAccessController, :prompt, metadata: %{sitemap: false}
         post "/access", WebsiteAccessController, :verify
-        get "/access/status", WebsiteAccessController, :status
+        get "/access/status", WebsiteAccessController, :status, metadata: %{sitemap: false}
         get "/access/link/:token", WebsiteAccessController, :link
         post "/access/link/:token", WebsiteAccessController, :link_unlock
 
@@ -538,7 +541,7 @@ defmodule PhoenixKitWeb.Integration do
         # check, "Switch and open" as a CSRF POST), and the iPhone install page.
         get "/notifications/open/:handle", PushOpenController, :show
         post "/notifications/open/:handle", PushOpenController, :switch
-        get "/push/install", PushController, :install
+        get "/push/install", PushController, :install, metadata: %{sitemap: false}
 
         # The person drawer a mention chip opens: an HTML fragment, checked
         # against the viewer's live scope on every request.
@@ -590,8 +593,8 @@ defmodule PhoenixKitWeb.Integration do
       scope unquote(url_prefix), PhoenixKitWeb do
         pipe_through [:phoenix_kit_api_v1]
 
-        get "/push/sw.js", PushController, :service_worker
-        get "/push/manifest.webmanifest", PushController, :manifest
+        get "/push/sw.js", PushController, :service_worker, metadata: %{sitemap: false}
+        get "/push/manifest.webmanifest", PushController, :manifest, metadata: %{sitemap: false}
       end
 
       # Resumable uploads: chunks of a file the upload manager is sending. No
@@ -919,11 +922,9 @@ defmodule PhoenixKitWeb.Integration do
       # Module admin routes (use alias: false to prevent PhoenixKitWeb prefix
       # since these modules use their own namespaces like PhoenixKit.Modules.*)
       scope "/", alias: false do
-        # Sitemap settings
-        live "/admin/settings/sitemap",
-             PhoenixKit.Modules.Sitemap.Web.Settings,
-             :index,
-             as: :sitemap_settings
+        # Sitemap settings: core's frozen, read-only page. With phoenix_kit_seo
+        # installed its own settings tab declares this path instead.
+        unquote(core_sitemap_settings_route())
 
         # Shop admin routes (only when phoenix_kit_ecommerce is installed)
         unquote(shop_admin)
@@ -2120,20 +2121,39 @@ defmodule PhoenixKitWeb.Integration do
           metadata: %{sitemap: false}
       end
 
+    # The sitemap has moved to `phoenix_kit_seo`: with it installed, the same
+    # paths go to its controller (and its IndexNow key file is declared too);
+    # without it, to core's frozen copy. The router recompiles when the package
+    # is added or removed (`__mix_recompile__?/0` hashes the discovered modules).
+    seo = Sitemap.seo_module()
+    sitemap_controller = sitemap_controller(seo)
+
+    # The IndexNow key file, `/indexnow-<key>.txt`. The static prefix keeps the
+    # route off every other root path (a `/:key.txt` route would shadow a host's
+    # routed robots.txt or ads.txt).
+    indexnow =
+      if seo do
+        quote do
+          get "/indexnow-:key", unquote(sitemap_controller), :indexnow_key,
+            metadata: %{sitemap: false}
+        end
+      end
+
     sitemap =
       quote do
-        get "/sitemap.xml", PhoenixKit.Modules.Sitemap.Web.Controller, :xml
-        get "/sitemap.html", PhoenixKit.Modules.Sitemap.Web.Controller, :html
-        get "/sitemaps/:filename", PhoenixKit.Modules.Sitemap.Web.Controller, :module_sitemap
-        get "/sitemap.xsl", PhoenixKit.Modules.Sitemap.Web.Controller, :xsl_stylesheet
+        get "/sitemap.xml", unquote(sitemap_controller), :xml
+        get "/sitemap.html", unquote(sitemap_controller), :html
+        get "/sitemaps/:filename", unquote(sitemap_controller), :module_sitemap
+        get "/sitemap.xsl", unquote(sitemap_controller), :xsl_stylesheet
+        unquote(indexnow)
       end
 
     sitemap_assets =
       quote do
-        get "/assets/sitemap/:style", PhoenixKit.Modules.Sitemap.Web.Controller, :xsl_stylesheet
+        get "/assets/sitemap/:style", unquote(sitemap_controller), :xsl_stylesheet
 
         get "/assets/sitemap-index/:style",
-            PhoenixKit.Modules.Sitemap.Web.Controller,
+            unquote(sitemap_controller),
             :xsl_index_stylesheet
       end
 
@@ -2151,6 +2171,29 @@ defmodule PhoenixKitWeb.Integration do
       (unquote_splicing(blocks))
     end
   end
+
+  # Core's frozen sitemap settings page, declared only while phoenix_kit_seo is
+  # not installed: the module's settings tab declares the same path.
+  defp core_sitemap_settings_route do
+    if Sitemap.seo_installed?() do
+      quote do
+      end
+    else
+      quote do
+        live "/admin/settings/sitemap",
+             PhoenixKit.Modules.Sitemap.Web.Settings,
+             :index,
+             as: :sitemap_settings
+      end
+    end
+  end
+
+  @doc false
+  # The controller the sitemap routes dispatch to: `phoenix_kit_seo`'s when it is
+  # installed (`PhoenixKit.Modules.Sitemap.seo_module/0`), else core's.
+  @spec sitemap_controller(module() | nil) :: module()
+  def sitemap_controller(nil), do: PhoenixKit.Modules.Sitemap.Web.Controller
+  def sitemap_controller(seo), do: seo.sitemap_controller()
 
   # The public guide of the machine API, `GET /mcp`; any other method is a 405
   # that points to the MCP server (`/mcp/public`). Declared with the files above:

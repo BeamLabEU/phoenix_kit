@@ -72,11 +72,12 @@ if Code.ensure_loaded?(Igniter) do
     # executing the job is still alive, so rescue_after must stay above the
     # longest job a host can legitimately run or that job is rescued mid-flight
     # and executes a second time concurrently. 60 minutes is Oban's own default;
-    # 30 is the longest timeout/1 PhoenixKit itself ships
-    # (Storage.Jobs.Reconcile), and is therefore the floor below which an
-    # existing entry gets raised rather than left alone.
+    # 50 is the longest job timeout a PhoenixKit package ships (phoenix_kit_seo's
+    # sitemap build; core's own longest is Storage.Jobs.Reconcile at 30), and is
+    # therefore the floor at or below which an existing entry gets raised rather
+    # than left alone.
     @lifeline_rescue_after_minutes 60
-    @lifeline_min_rescue_after_minutes 30
+    @lifeline_min_rescue_after_minutes 50
 
     # The words every comment written above a switched-off module's entry holds.
     @switched_off_words "off when this was added: the job is expected to do nothing until"
@@ -470,8 +471,8 @@ if Code.ensure_loaded?(Igniter) do
           # rescues purely by elapsed time, with no check that the node is
           # still alive, so a job that legitimately runs longer is rescued
           # mid-flight and executes a second time concurrently. 60 minutes
-          # is Oban's own default and 2x PhoenixKit's longest worker
-          # timeout (Storage.Jobs.Reconcile, 30 min).
+          # is Oban's own default and above PhoenixKit's longest worker
+          # timeout (phoenix_kit_seo's sitemap build, 50 min).
           #{lifeline_entry()},
           {Oban.Plugins.Cron,
            crontab: [
@@ -1310,8 +1311,8 @@ if Code.ensure_loaded?(Igniter) do
     the node is still alive — so a job that legitimately runs past
     `rescue_after` is flipped back to `:available` (or `:discarded`, if its
     attempts are exhausted) while the original process is still working,
-    and re-executes concurrently. PhoenixKit's longest declared worker
-    timeout is 30 minutes (`Storage.Jobs.Reconcile`); workers with no
+    and re-executes concurrently. The longest worker timeout a PhoenixKit
+    package declares is 50 minutes (`phoenix_kit_seo`'s sitemap build); workers with no
     `timeout/1` callback have no bound at all, which is the case the margin
     is really protecting.
 

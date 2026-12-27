@@ -265,11 +265,15 @@ defmodule PhoenixKit.Modules.Crawlers do
 
   # Invalidate + regenerate the sitemap after a noindex change. Wrapped so a
   # sitemap/Oban hiccup can never fail the settings write.
+  # (With phoenix_kit_seo installed the request goes to the module, whose
+  # call may exit, not only raise.)
   defp refresh_sitemap do
     Generator.invalidate_and_regenerate()
     :ok
   rescue
     _ -> :ok
+  catch
+    :exit, _ -> :ok
   end
 
   # ============================================================================
