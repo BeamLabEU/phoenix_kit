@@ -1,3 +1,14 @@
+## 3.14.1 - 2026-12-27
+
+### Fixed
+
+- **`mix deps.get` failed on 3.14.0 in a host with `credo` as a dev/test dependency and no
+  `jason` line of its own** ("Dependencies have diverged: the :only option for dependency
+  jason"). 3.14.0 named `jason` as an optional dependency, and that line caused the conflict.
+  Core no longer names it at all. A host needs no change, and a `{:jason, "~> 1.4"}` line added
+  as a workaround can stay or go. Jason itself is still installed, because `swoosh`, `req` and
+  `mdex` need it; Phoenix, Postgrex and ExAws keep using it by default.
+
 ## 3.14.0 - 2026-12-27
 
 Run `mix phoenix_kit.update` for V242 (proof of the email address) and V243

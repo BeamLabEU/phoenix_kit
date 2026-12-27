@@ -1,7 +1,7 @@
 defmodule PhoenixKit.MixProject do
   use Mix.Project
 
-  @version "3.14.0"
+  @version "3.14.1"
   @description "A foundation for building Elixir Phoenix apps — SaaS, social networks, ERP systems, marketplaces, and more"
   @source_url "https://github.com/BeamLabEU/phoenix_kit"
 
@@ -490,10 +490,10 @@ defmodule PhoenixKit.MixProject do
       # it did not ask for. `tz` compiles the data in; it refreshes when this
       # dep is upgraded.
       {:tz, "~> 0.28"},
-      # Not called by our own code (that is the built-in `JSON`), but it is the
-      # default JSON library of Phoenix, Postgrex and ExAws. Optional: a host that
-      # configures them otherwise need not name it.
-      {:jason, "~> 1.4", optional: true},
+      # No `jason` line, on purpose, and never an `optional: true` one: our code uses
+      # the built-in `JSON`, and the packages that still need Jason (swoosh, req, mdex)
+      # bring it. An optional line makes `mix deps.get` fail in a host that has credo as
+      # a dev/test dependency ("the :only option for dependency jason").
       {:yaml_elixir, "~> 2.9"},
       {:nimble_csv, "~> 1.2"},
       {:uuidv7, "~> 1.0"},
