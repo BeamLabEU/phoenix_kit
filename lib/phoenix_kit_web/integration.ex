@@ -361,7 +361,9 @@ defmodule PhoenixKitWeb.Integration do
       scope unquote(url_prefix), PhoenixKitWeb do
         pipe_through [:browser, :phoenix_kit_auto_setup, :phoenix_kit_locale_validation]
 
-        get "/oauth/authorize", OAuth.AuthorizeController, :new, log: false
+        get "/oauth/authorize", OAuth.AuthorizeController, :new,
+          log: false,
+          metadata: %{sitemap: false}
       end
 
       scope unquote(url_prefix), PhoenixKitWeb do
@@ -507,9 +509,9 @@ defmodule PhoenixKitWeb.Integration do
         # Note: Email webhook moved to generate_emails_routes/1 (separate scope)
 
         # Website access: the password gate's pages (exempt from the gate itself)
-        get "/access", WebsiteAccessController, :prompt
+        get "/access", WebsiteAccessController, :prompt, metadata: %{sitemap: false}
         post "/access", WebsiteAccessController, :verify
-        get "/access/status", WebsiteAccessController, :status
+        get "/access/status", WebsiteAccessController, :status, metadata: %{sitemap: false}
         get "/access/link/:token", WebsiteAccessController, :link
         post "/access/link/:token", WebsiteAccessController, :link_unlock
 
@@ -538,7 +540,7 @@ defmodule PhoenixKitWeb.Integration do
         # check, "Switch and open" as a CSRF POST), and the iPhone install page.
         get "/notifications/open/:handle", PushOpenController, :show
         post "/notifications/open/:handle", PushOpenController, :switch
-        get "/push/install", PushController, :install
+        get "/push/install", PushController, :install, metadata: %{sitemap: false}
 
         # The person drawer a mention chip opens: an HTML fragment, checked
         # against the viewer's live scope on every request.
@@ -598,8 +600,8 @@ defmodule PhoenixKitWeb.Integration do
       scope unquote(url_prefix), PhoenixKitWeb do
         pipe_through [:phoenix_kit_api_v1]
 
-        get "/push/sw.js", PushController, :service_worker
-        get "/push/manifest.webmanifest", PushController, :manifest
+        get "/push/sw.js", PushController, :service_worker, metadata: %{sitemap: false}
+        get "/push/manifest.webmanifest", PushController, :manifest, metadata: %{sitemap: false}
       end
 
       # Resumable uploads: chunks of a file the upload manager is sending. No
