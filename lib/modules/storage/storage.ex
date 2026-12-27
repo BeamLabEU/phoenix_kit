@@ -5846,20 +5846,22 @@ defmodule PhoenixKit.Modules.Storage do
         do: [file.uuid | Enum.map(list_system_children(file.uuid), & &1.uuid)],
         else: [file.uuid]
 
-    instances = Enum.flat_map(family_uuids, &list_file_instances/1)
+    # One query for the family: a deep-zoom image has thousands of tile children.
+    keys =
+      from(i in FileInstance, where: i.file_uuid in ^family_uuids, select: i.file_name)
+      |> repo().all()
 
-    case instances do
+    case keys do
       [] ->
         {:error, "No file instances found"}
 
-      instances ->
+      keys ->
         # The library the family belongs to, so keys whose directory does not
         # start with its `key_prefix` (tile chunks and manifests under
         # `_tiles/`) still reach the user's own buckets — see
         # `owned_buckets_for_library/1`.
-        instances
-        |> Enum.map(& &1.file_name)
-        |> delete_stored_objects(
+        delete_stored_objects(
+          keys,
           opts
           |> Keyword.put(:exclude_file_uuids, family_uuids)
           |> Keyword.put(:owned_library_uuid, file.library_uuid)
@@ -6000,7 +6002,7 @@ defmodule PhoenixKit.Modules.Storage do
       fn ->
         lock_storage_paths([Path.dirname(key)])
 
-        # Uploads first, then references: see `delete_unreferenced/4`.
+        # Uploads first, then references: see `delete_unreferenced/5`.
         if upload_in_flight?(key, nil) or unreferenced_keys([key]) == [] do
           :kept
         else
@@ -6100,7 +6102,7 @@ defmodule PhoenixKit.Modules.Storage do
   # buckets are not all known), or an upload into the key's directory is in
   # flight (`upload_in_flight?/2`).
   defp key_needed_on?(key, bucket) do
-    # The upload first: see `delete_unreferenced/4`.
+    # The upload first: see `delete_unreferenced/5`.
     upload_in_flight?(key, nil) or
       repo().exists?(
         from(l in FileLocation,
@@ -6776,6 +6778,24 @@ defmodule PhoenixKit.Modules.Storage do
       else
         reraise error, __STACKTRACE__
       end
+  end
+
+  @doc false
+  # Whether the row of `file` could be deleted now: `:ok`, or `{:error, :in_use}`
+  # when something still points at it. Asked by a caller that deletes the objects
+  # before the row (the purge of a library on a user's own bucket), so that a file
+  # it may not delete keeps its bytes. The delete is tried and rolled back: only
+  # the database knows every module's `RESTRICT` key.
+  def check_deletable(%PhoenixKit.Modules.Storage.File{} = file) do
+    in_use_as_error(file, fn ->
+      {:error, :rolled_back} =
+        repo().transaction(fn ->
+          repo().delete(file, stale_error_field: :uuid)
+          repo().rollback(:rolled_back)
+        end)
+
+      :ok
+    end)
   end
 
   defp delete_row_transaction(file) do

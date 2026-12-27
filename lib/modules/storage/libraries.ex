@@ -3181,24 +3181,29 @@ defmodule PhoenixKit.Modules.Storage.Libraries do
     confirm? = confirm_objects?(library)
 
     # Parents first: a parent's delete takes its system-managed children
-    # (tiles, edit backups) with it.
-    remaining =
+    # (tiles, edit backups) with it. The children of a parent that stays, stay
+    # with it: an edit backup is the only copy of the unedited original.
+    kept =
       from(f in StorageFile,
         where: f.library_uuid == ^uuid,
         order_by: [asc: not is_nil(f.parent_file_uuid)],
         select: f.uuid
       )
       |> repo().all()
-      |> Enum.count(fn file_uuid ->
-        case repo().get(StorageFile, file_uuid) do
-          nil -> false
-          file -> not purge_file(file, confirm?)
+      |> Enum.reduce(MapSet.new(), fn file_uuid, kept ->
+        file = repo().get(StorageFile, file_uuid)
+
+        cond do
+          is_nil(file) -> kept
+          file.system_managed and MapSet.member?(kept, file.parent_file_uuid) -> kept
+          purge_file(file, confirm?) -> kept
+          true -> MapSet.put(kept, file_uuid)
         end
       end)
 
-    if remaining > 0 do
+    if MapSet.size(kept) > 0 do
       Logger.warning(
-        "Storage: #{remaining} file(s) of library #{uuid} kept their objects on the user's own bucket; the purge will be retried"
+        "Storage: #{MapSet.size(kept)} file(s) of library #{uuid} could not be deleted yet (in use, or their objects are still on the user's own bucket); the purge will be retried"
       )
 
       {:error, :objects_remain}
@@ -3249,13 +3254,14 @@ defmodule PhoenixKit.Modules.Storage.Libraries do
     # gets its retry and needs none of the rows removed here. Include
     # system-managed children (edit backups, tile chunks) so their objects on
     # the user's bucket are confirmed gone before `purge_row/1` cascades their
-    # rows and `finish_purge/1` drops the bucket row.
-    case Storage.delete_file_data(file, owned_only: true, include_children: true) do
-      result when result == :ok or result == {:error, "No file instances found"} ->
-        purge_row(file)
-
-      {:error, _reason} ->
-        false
+    # rows and `finish_purge/1` drops the bucket row. A file something still
+    # points at is refused before any of its objects go.
+    with :ok <- Storage.check_deletable(file),
+         result when result == :ok or result == {:error, "No file instances found"} <-
+           Storage.delete_file_data(file, owned_only: true, include_children: true) do
+      purge_row(file)
+    else
+      {:error, _reason} -> false
     end
   end
 

@@ -76,10 +76,8 @@ defmodule PhoenixKit.Notifications.Prefs do
   only base keys and MUST use this or it would drop every sub-type entry). Using
   it by construction closes the whole "full-replace caller drops keys" class.
 
-  Note the overlay is computed from the passed `user`'s prefs, so a concurrent
-  write to the *same* `notification_preferences` key can still be lost; only
-  sibling `custom_fields` keys are protected. Callers that must not lose one
-  should pass a freshly-loaded user.
+  The current preferences are read from the database under a row lock, not from
+  the passed `user`, so two writes at the same moment both survive.
 
   Returns `{:error, :not_found}` if the user row was deleted concurrently.
   """

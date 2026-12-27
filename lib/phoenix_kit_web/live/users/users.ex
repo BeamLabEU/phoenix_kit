@@ -430,10 +430,10 @@ defmodule PhoenixKitWeb.Live.Users.Users do
     if is_boolean(expected) do
       case action do
         "toggle_user_status" ->
-          handle_toggle_user_status(%{"user_uuid" => user_uuid}, socket, expected)
+          handle_toggle_user_status(user_uuid, socket, expected)
 
         "toggle_user_confirmation" ->
-          handle_toggle_user_confirmation(%{"user_uuid" => user_uuid}, socket, expected)
+          handle_toggle_user_confirmation(user_uuid, socket, expected)
 
         _ ->
           {:noreply, socket}
@@ -441,15 +441,6 @@ defmodule PhoenixKitWeb.Live.Users.Users do
     else
       {:noreply, socket}
     end
-  end
-
-  # Keep old handlers for backward compatibility, but make them delegate to private handlers
-  def handle_event("toggle_user_status", %{"user_uuid" => user_uuid}, socket) do
-    handle_toggle_user_status(%{"user_uuid" => user_uuid}, socket)
-  end
-
-  def handle_event("toggle_user_confirmation", %{"user_uuid" => user_uuid}, socket) do
-    handle_toggle_user_confirmation(%{"user_uuid" => user_uuid}, socket)
   end
 
   # Columns: each admin's own, saved as they change (the live modal has no
@@ -490,7 +481,7 @@ defmodule PhoenixKitWeb.Live.Users.Users do
      |> load_stats()}
   end
 
-  defp handle_toggle_user_status(%{"user_uuid" => user_uuid}, socket, expected \\ nil) do
+  defp handle_toggle_user_status(user_uuid, socket, expected) do
     current_user = socket.assigns.phoenix_kit_current_user
 
     case Auth.get_user(user_uuid) do
@@ -507,7 +498,7 @@ defmodule PhoenixKitWeb.Live.Users.Users do
             socket = put_flash(socket, :error, gettext("Cannot modify your own status"))
             {:noreply, socket}
 
-          is_boolean(expected) and user.is_active != expected ->
+          user.is_active != expected ->
             already_changed(socket)
 
           true ->
@@ -516,7 +507,7 @@ defmodule PhoenixKitWeb.Live.Users.Users do
     end
   end
 
-  defp handle_toggle_user_confirmation(%{"user_uuid" => user_uuid}, socket, expected \\ nil) do
+  defp handle_toggle_user_confirmation(user_uuid, socket, expected) do
     current_user = socket.assigns.phoenix_kit_current_user
 
     case Auth.get_user(user_uuid) do
@@ -535,7 +526,7 @@ defmodule PhoenixKitWeb.Live.Users.Users do
 
             {:noreply, socket}
 
-          is_boolean(expected) and not is_nil(user.confirmed_at) != expected ->
+          not is_nil(user.confirmed_at) != expected ->
             already_changed(socket)
 
           true ->

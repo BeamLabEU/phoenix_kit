@@ -1,4 +1,21 @@
-## Unreleased
+## 3.14.0 - 2026-12-27
+
+Run `mix phoenix_kit.update` for V242 (proof of the email address) and V243
+(recipients of notification digests) **before the new code serves traffic**:
+without the V243 table every digest fails and digest entries are lost.
+
+Check before upgrading:
+
+- **Automatic deletions are off after the upgrade**, also on a site where core used to
+  delete old records by itself. Switch on the ones you want (see "Automatic cleanup").
+- **A site linked to a console** has to add `{:phoenix_kit_console, "~> 0.2"}`.
+- **A site that pins `mdex` below 0.16** has to raise the pin.
+- **Tests of a host that assert the new-login alert or the magic-link email** need
+  `config :phoenix_kit, :login_alert_mail, :inline` and
+  `config :phoenix_kit, :magic_link_mail, :inline` in `config/test.exs`: both are now sent
+  from a background task.
+- **A script that runs `mix phoenix_kit.integrations.rotate_key`** without `--yes` now stops
+  at a question when an installed module does not declare its encrypted columns.
 
 ### Added
 
@@ -124,7 +141,8 @@
   is installed, core yields its sitemap routes, worker, rebuild trigger, module card, and
   doctor checks to it. Without `phoenix_kit_seo`, core keeps serving and regenerating the
   file-based sitemap, with Settings → Sitemap read-only. Core's Oban Lifeline floor is raised
-  to 50 minutes to accommodate SEO sitemap builds.
+  to 50 minutes to accommodate SEO sitemap builds; `mix phoenix_kit.update` raises a
+  `rescue_after` at or below it.
 
 - **JSON is encoded and decoded by Elixir's built-in `JSON` module instead of Jason.** The
   `jason` dependency is now optional; Phoenix, Postgrex and ExAws still use it by default. A struct that a
@@ -164,14 +182,19 @@
 - **Email, SES, and AWS fixes.** Prevented mailer exceptions from crashing callers, avoided
   duplicate sends after unknown SMTP outcomes, fixed account emails (magic link, welcome,
   registration, confirmation), fixed the Transactional email settings page and actor history,
-  and made AWS/SES region probing and provisioning partition-aware and race-safe.
+  and made AWS/SES region probing and provisioning partition-aware and race-safe. An SMTP
+  send, upload included, now ends after 60 seconds and is reported as one that may have gone
+  out; `config :phoenix_kit, :smtp_send_timeout` (milliseconds) raises the limit for large
+  attachments over a slow relay.
 
 - **Storage deletion, orphan query, and own-bucket purge fixes.** Retries failed object deletes
   via `RetryObjectDeleteJob` without blocking future retries after completion, confirms
   deletion of system-managed children (edit backups, tile chunks) on a user's own bucket
   before removing the bucket row during library purge — tile chunks and manifests under
   `_tiles/`, whose keys carry no library prefix, are resolved through the library the
-  deletion names, on the purge and the permanent-delete path alike — and schema-qualifies
+  deletion names, on the purge and the permanent-delete path alike — keeps the objects (and the
+  hidden unedited original) of a file that something still uses when its library is purged,
+  where they were deleted before the database refused the file — and schema-qualifies
   all core tables in `Storage.orphaned_files_query/1` for named-schema (`prefix:`) installs.
 
 - **Account, sign-in, language, crawler, and admin review fixes.** Fixed `llms.txt` respecting

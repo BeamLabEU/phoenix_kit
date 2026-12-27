@@ -53,7 +53,8 @@ defmodule PhoenixKit.Integrations.KeyRotation do
   ## Atomicity and concurrent writers — what the row lock does and does not buy
 
   A REAL (non-dry-run) rotation fetches every row with a row-level lock
-  (`SELECT ... FOR UPDATE`) inside the SAME transaction that performs the
+  (`SELECT ... FOR UPDATE`; `FOR NO KEY UPDATE` for buckets and module
+  tables, which other rows point at) inside the SAME transaction that performs the
   write — not a plain read followed by a separate write transaction. `mix
   phoenix_kit.integrations.rotate_key --dry-run` does NOT take this lock
   (see below) — it is a pure read, safe to run against live traffic.

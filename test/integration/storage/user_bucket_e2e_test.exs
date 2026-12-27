@@ -265,6 +265,39 @@ defmodule PhoenixKit.Modules.Storage.UserBucketE2ETest do
     assert Agent.get(ctx.store, & &1) == %{}
   end
 
+  test "a purge refused by a file in use keeps that file's objects and its children's", ctx do
+    library = create_library!(ctx.user, "only")
+    {:ok, used} = upload!(ctx.user, library, "a comment's attachment")
+    tile_key = add_tile_child!(used)
+    kept = Agent.get(ctx.store, & &1)
+    {:ok, free} = upload!(ctx.user, library, "nobody needs this one")
+
+    Repo.query!("""
+    CREATE TABLE test_purge_attachments (
+      file_uuid uuid NOT NULL REFERENCES phoenix_kit_files(uuid) ON DELETE RESTRICT
+    )
+    """)
+
+    Repo.query!("INSERT INTO test_purge_attachments VALUES ($1)", [Ecto.UUID.dump!(used.uuid)])
+
+    {:ok, trashed} = Libraries.trash_library(scope(ctx.user), library)
+
+    ExUnit.CaptureLog.capture_log(fn ->
+      assert {:error, :objects_remain} = Libraries.purge_library(trashed)
+    end)
+
+    assert Storage.get_file(free.uuid) == nil
+    assert Storage.get_file(used.uuid)
+    assert [_tile] = Storage.list_system_children(used.uuid)
+    assert Map.has_key?(kept, tile_key)
+    assert Agent.get(ctx.store, & &1) == kept
+
+    # Once the reference is gone, the retry finishes the purge.
+    Repo.query!("DELETE FROM test_purge_attachments")
+    assert :ok = Libraries.purge_library(library.uuid)
+    assert Agent.get(ctx.store, & &1) == %{}
+  end
+
   test "deleting a file deletes its tile child's object from the user's bucket", ctx do
     library = create_library!(ctx.user, "only")
     {:ok, file} = upload!(ctx.user, library, "parent image")
