@@ -11,6 +11,16 @@ msgstr ""
 "Language: uk\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100 != 11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10||n%100>=20) ? 1 : 2);\n"
 
+#: lib/phoenix_kit_web/live/notifications/settings.ex:387
+#, elixir-autogen, elixir-format
+msgid "Paused after a delivery failed for good: %{reason}"
+msgstr "Призупинено після остаточно невдалої доставки: %{reason}"
+
+#: lib/phoenix_kit_web/live/notifications/settings.ex:392
+#, elixir-autogen, elixir-format
+msgid "Paused · Turn back on"
+msgstr "Призупинено · Увімкнути знову"
+
 #: lib/phoenix_kit_web/users/oauth.ex:483
 #, elixir-format
 msgid "OAuth authentication is not available. Please install the required dependencies (ueberauth, ueberauth_%{provider}) and configure your application. See PhoenixKit documentation for details."

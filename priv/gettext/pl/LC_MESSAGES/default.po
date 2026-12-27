@@ -11,6 +11,16 @@ msgstr ""
 "Language: pl\n"
 "Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10||n%100>=20) ? 1 : 2);\n"
 
+#: lib/phoenix_kit_web/live/notifications/settings.ex:387
+#, elixir-autogen, elixir-format
+msgid "Paused after a delivery failed for good: %{reason}"
+msgstr "Wstrzymany po trwale nieudanym doręczeniu: %{reason}"
+
+#: lib/phoenix_kit_web/live/notifications/settings.ex:392
+#, elixir-autogen, elixir-format
+msgid "Paused · Turn back on"
+msgstr "Wstrzymany · Włącz ponownie"
+
 ## Manually added (A030): the fallback OAuth controller only compiles when
 ## `Code.ensure_loaded?(Ueberauth)` is false, so `mix gettext.extract` can
 ## never see these two calls in an environment where ueberauth is an

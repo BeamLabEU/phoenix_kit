@@ -10,6 +10,16 @@ msgid ""
 msgstr ""
 "Language: es\n"
 
+#: lib/phoenix_kit_web/live/notifications/settings.ex:387
+#, elixir-autogen, elixir-format
+msgid "Paused after a delivery failed for good: %{reason}"
+msgstr "En pausa tras un envío que falló definitivamente: %{reason}"
+
+#: lib/phoenix_kit_web/live/notifications/settings.ex:392
+#, elixir-autogen, elixir-format
+msgid "Paused · Turn back on"
+msgstr "En pausa · Volver a activar"
+
 ## Manually added (A030): the fallback OAuth controller only compiles when
 ## `Code.ensure_loaded?(Ueberauth)` is false, so `mix gettext.extract` can
 ## never see these two calls in an environment where ueberauth is an
