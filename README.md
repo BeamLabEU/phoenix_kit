@@ -854,7 +854,6 @@ PhoenixKitAI.disable_system()
 
 **Settings (core):**
 - `{prefix}/admin/settings` - Settings overview and search
-- `{prefix}/admin/settings/console` - Link the site to a console and choose what it shares
 - `{prefix}/admin/settings/general` - Site title and URL, timezone, date and time formats
 - `{prefix}/admin/settings/users` - Registration, new-user defaults, sessions, profile sections
 - `{prefix}/admin/settings/authorization` - Login page branding, sign-in methods (magic link, QR, passkeys, OAuth), sessions, abuse protection (request limits, email address check, Cloudflare Turnstile)
