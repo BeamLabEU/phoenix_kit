@@ -12,7 +12,7 @@ Verdict: sound. Two small things fixed.
   - `phoenix_kit_emails#65`: `SendJob` cancels on `{:delivery_exception, _}`.
   - `phoenix_kit_newsletters#47`: `DeliveryWorker` cancels, counts no bounce, and keeps the row out of a resend.
 
-  **A third package has the same problem and no fix yet** (missed by the #1118 review and by this PR): `phoenix_kit_ecommerce`, `workers/order_email_worker.ex` (`max_attempts: 10`). `OrderEmails.deliver_template/6` hands every `{:error, reason}` back to Oban, so an order email behind a slow relay can go out up to 10 times. It must stop on `{:delivery_exception, _}` and mark the email as sent, as the other two do. `phoenix_kit_ecommerce#140` (open) does not cover it.
+  **A third package has the same problem ** (missed by the #1118 review and by this PR): `phoenix_kit_ecommerce`, `workers/order_email_worker.ex` (`max_attempts: 10`). `OrderEmails.deliver_template/6` hands every `{:error, reason}` back to Oban, so an order email behind a slow relay can go out up to 10 times. It must stop on `{:delivery_exception, _}` and mark the email as sent, as the other two do. `phoenix_kit_ecommerce#140` (open) does not cover it. FIXED on that package's `main` in `68a3c08` (2026-12-27), not published yet.
 
   **Release order: all three packages must be published before, or together with, the core release that carries this PR.** Inbox, bookings, customer support, the templates editor and the guest-account mail of ecommerce do not send again on an error.
 

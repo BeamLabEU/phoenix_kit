@@ -11,6 +11,9 @@ defmodule PhoenixKit.Integrations.KeyRotation do
   restricted settings, the bucket keys and the console links under the
   old key.
 
+  The columns modules declare with
+  `c:PhoenixKit.Module.encrypted_columns/0` rotate in the same transaction.
+
   Needed any time the secret backing `PhoenixKit.Integrations.Encryption`
   changes:
 

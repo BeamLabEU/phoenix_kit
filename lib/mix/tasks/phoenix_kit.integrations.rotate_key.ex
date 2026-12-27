@@ -141,15 +141,16 @@ defmodule Mix.Tasks.PhoenixKit.Integrations.RotateKey do
   silently mask exactly the failure class this task exists to prevent).
   Restart promptly, and keep writers paused until you do.
 
-  ## Values a module encrypted in its own tables are not rotated
+  ## Values a module encrypted in its own tables
 
-  Rotation rewrites core's rows only. A feature module that stores
+  A column a module declares with `c:PhoenixKit.Module.encrypted_columns/0`
+  rotates with core's rows. A module that stores
   `PhoenixKit.Integrations.Encryption.encrypt_value/1` ciphertext in a table
-  of its own (a console identity's private key, a photos site login) keeps
-  ciphertext under the old key, which no key opens after the restart. Before
-  a real rotation the task lists the installed modules that are not part of
-  core and asks to go on; `--yes` answers for a script that has checked them.
-  Re-enter or re-create such values after the restart.
+  of its own and declares nothing keeps it under the old key, which no key
+  opens after the restart. Before a real rotation the task lists the installed
+  modules that declare no column and asks to go on; `--yes` answers for a
+  script that has checked them. Re-enter or re-create such values after the
+  restart.
   """
 
   use Mix.Task
@@ -232,7 +233,6 @@ defmodule Mix.Tasks.PhoenixKit.Integrations.RotateKey do
     end
   end
 
-  # The feature modules installed beside core, by OTP application.
   # The applications outside core none of whose modules declare
   # `encrypted_columns/0`: what they encrypted into their own tables (if
   # anything) is not covered by the rotation.
