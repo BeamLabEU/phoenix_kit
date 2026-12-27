@@ -1184,7 +1184,7 @@ msgstr "Sisesta rolli nimi (nt Manager, Editor)"
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:35
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:360
 #: lib/phoenix_kit_web/components/core/modal.ex:680
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:591
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:595
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:84
 #: lib/phoenix_kit_web/live/settings/integrations.ex:348
 #, elixir-autogen, elixir-format
@@ -1552,7 +1552,7 @@ msgstr "Autentimata"
 #: lib/phoenix_kit/integrations/integrations.ex:1650
 #: lib/phoenix_kit/integrations/integrations.ex:1654
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:36
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:592
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:596
 #: lib/phoenix_kit_web/live/settings/email_sending.html.heex:268
 #: lib/phoenix_kit_web/live/settings/integrations.ex:349
 #: lib/phoenix_kit_web/live/settings/organization.html.heex:602
@@ -2058,7 +2058,7 @@ msgstr "Vali, millistele lõikudele ja moodulitele see roll pääseb juurde. Sa 
 #: lib/phoenix_kit_web/live/settings/console.ex:44
 #: lib/phoenix_kit_web/live/settings/crawlers.ex:45
 #: lib/phoenix_kit_web/live/settings/email_preview.ex:48
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:73
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:74
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:8
 #: lib/phoenix_kit_web/live/settings/integrations.ex:44
 #: lib/phoenix_kit_web/live/settings/notification_messages.ex:64
@@ -4053,7 +4053,7 @@ msgstr "Ühenda välised teenused kasutamiseks kõigis moodulites"
 #: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:382
 #: lib/phoenix_kit_web/live/settings/console.ex:352
 #: lib/phoenix_kit_web/live/settings/console.ex:547
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:588
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:592
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:79
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:133
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:423
@@ -4759,7 +4759,7 @@ msgstr "Ootel kutseid pole"
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:34
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:362
 #: lib/phoenix_kit_web/live/settings/console.ex:550
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:590
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:594
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:86
 #: lib/phoenix_kit_web/live/settings/integrations.ex:347
 #, elixir-autogen, elixir-format
@@ -4769,7 +4769,7 @@ msgstr "Ühendamata"
 #: lib/phoenix_kit_web/components/core/integration_picker.ex:360
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:33
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:358
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:589
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:593
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:82
 #: lib/phoenix_kit_web/live/settings/integrations.ex:346
 #, elixir-autogen, elixir-format
@@ -10622,17 +10622,17 @@ msgstr "Pilti ei saanud pöörata."
 msgid "Could not save"
 msgstr "Salvestamine ebaõnnestus"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:147
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:148
 #, elixir-autogen, elixir-format
 msgid "Could not save sender identity"
 msgstr "Saatja andmeid ei saanud salvestada"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:371
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:375
 #, elixir-autogen, elixir-format
 msgid "Could not send test email: %{reason}"
 msgstr "Testkirja ei saanud saata: %{reason}"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:360
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:364
 #, elixir-autogen, elixir-format
 msgid "Could not send test email: the send integration is missing required field(s): %{fields}"
 msgstr "Testkirja ei saanud saata: saatmisintegratsioonis on täitmata kohustuslikud väljad: %{fields}"
@@ -10647,8 +10647,8 @@ msgstr "Vaikimisi saatmisprofiili ei saanud määrata"
 msgid "Could not update aggregation."
 msgstr "Koondteadete seadeid ei saanud uuendada."
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:161
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:285
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:162
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:286
 #, elixir-autogen, elixir-format
 msgid "Could not update default send integration"
 msgstr "Vaikimisi saatmisintegratsiooni ei saanud uuendada"
@@ -10709,7 +10709,7 @@ msgstr "Vaikimisi uudiskirja profiil"
 msgid "Default Transactional Integration"
 msgstr "Vaikimisi tehinguintegratsioon"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:277
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:278
 #, elixir-autogen, elixir-format
 msgid "Default send integration updated"
 msgstr "Vaikimisi saatmisintegratsioon on uuendatud"
@@ -10768,7 +10768,7 @@ msgstr "E-posti toega integratsioonid"
 msgid "Encryption"
 msgstr "Krüpteerimine"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:265
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:266
 #, elixir-autogen, elixir-format
 msgid "Enter a recipient email address"
 msgstr "Sisestage saaja e-posti aadress"
@@ -11244,23 +11244,23 @@ msgstr "Saada testkiri"
 msgid "Sender ID"
 msgstr "Saatja ID"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:98
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:99
 #: lib/phoenix_kit_web/live/settings/email_sending.html.heex:27
 #, elixir-autogen, elixir-format
 msgid "Sender Identity"
 msgstr "Saatja andmed"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:135
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:136
 #, elixir-autogen, elixir-format
 msgid "Sender identity updated"
 msgstr "Saatja andmed on uuendatud"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:138
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:139
 #, elixir-autogen, elixir-format
 msgid "Sender identity updated, but %{email} is not a full address — the email tracking module will silently skip logging messages sent from it."
 msgstr "Saatja andmed on uuendatud, kuid %{email} pole täisaadress — e-posti jälgimise moodul ei kirjuta sellelt saadetud kirju logisse ega teata sellest."
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:69
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:70
 #, elixir-autogen, elixir-format
 msgid "Sender identity, transport, and the default integration used to deliver outbound email"
 msgstr "Saatja andmed, transport ja vaikimisi integratsioon väljuva posti edastamiseks"
@@ -11314,18 +11314,18 @@ msgstr "Telegram"
 msgid "Telegram error %{status}"
 msgstr "Telegrami viga %{status}"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:112
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:113
 #: lib/phoenix_kit_web/live/settings/email_sending.html.heex:424
 #, elixir-autogen, elixir-format
 msgid "Test Send"
 msgstr "Testsaatmine"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:295
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:299
 #, elixir-autogen, elixir-format
 msgid "Test email from %{site}"
 msgstr "Testkiri saidilt %{site}"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:342
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:346
 #, elixir-autogen, elixir-format
 msgid "Test email sent to %{recipient}"
 msgstr "Testkiri saadeti aadressile %{recipient}"
@@ -11376,7 +11376,7 @@ msgstr "Seda saatja aadressi ei saa logisse kirjutada"
 msgid "Timeout (seconds)"
 msgstr "Ajalimiit (sekundites)"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:100
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:101
 #: lib/phoenix_kit_web/live/settings/email_sending.html.heex:248
 #, elixir-autogen, elixir-format
 msgid "Transport"
@@ -11827,7 +11827,7 @@ msgstr "Bedrockiga ei saanud regioonis %{region} ühendust"
 msgid "Could not send that request."
 msgstr "Päringut ei õnnestunud saata."
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:185
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:186
 #, elixir-autogen, elixir-format
 msgid "Could not update the mailbox setting"
 msgstr "Postkasti seadet ei saanud uuendada"
@@ -11946,12 +11946,12 @@ msgstr "Lubab inimestel kirjutada @, et kedagi mainida, ja #, et kirjele viidata
 msgid "Local dev mailbox"
 msgstr "Kohalik arenduse postkast"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:176
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:177
 #, elixir-autogen, elixir-format
 msgid "Local mailbox disabled — outgoing dev mail goes to the server log"
 msgstr "Kohalik postkast on välja lülitatud — väljuvad arenduskirjad lähevad serveri logisse"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:172
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:173
 #, elixir-autogen, elixir-format
 msgid "Local mailbox enabled — tokens in auth mail are now readable at /dev/mailbox"
 msgstr "Kohalik postkast on sisse lülitatud — autentimiskirjade tokenid on nüüd loetavad aadressil /dev/mailbox"
@@ -14079,12 +14079,12 @@ msgstr "Väljalogitud külastaja sihtleht"
 msgid "Where a visitor who isn't signed in lands — including right after logging out. Empty = the sign-in page."
 msgstr "Kuhu jõuab sisse logimata külastaja — sh kohe pärast väljalogimist. Tühi = sisselogimisleht."
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:109
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:110
 #, elixir-autogen, elixir-format
 msgid "Default Integration"
 msgstr "Vaikimisi integratsioon"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:103
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:104
 #, elixir-autogen, elixir-format
 msgid "Local Dev Mailbox"
 msgstr "Kohalik arenduse postkast"
@@ -14257,7 +14257,7 @@ msgstr "Massmeilid"
 
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:470
 #: lib/phoenix_kit_web/live/settings/email_preview.ex:52
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:66
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:67
 #, elixir-autogen, elixir-format
 msgid "Emails Transactional"
 msgstr "Tehingukirjad"
@@ -14282,7 +14282,7 @@ msgstr "Ükski moodul pole praegu sisse lülitatud."
 msgid "Service-wide default profile used by newsletter broadcasts. Transactional mail (auth, notifications) is routed by the Default Transactional Integration on the Emails Transactional page."
 msgstr "Kogu teenuse vaikeprofiil uudiskirjade saatmiseks. Tehingupost (autentimine, teavitused) suunatakse vaikimisi tehinguintegratsiooni kaudu lehel „Tehingu e-kirjad“."
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:298
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:302
 #, elixir-autogen, elixir-format
 msgid "This is a test email sent from the Emails Transactional settings page."
 msgstr "See on testkiri, mis saadeti seadete lehelt „Tehingu e-kirjad“."
@@ -16814,7 +16814,7 @@ msgstr "Rõhuvärv"
 msgid "Account confirmation"
 msgstr "Konto kinnitamine"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:99
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:100
 #: lib/phoenix_kit_web/live/settings/email_sending.html.heex:96
 #, elixir-autogen, elixir-format
 msgid "Branding"
@@ -16851,17 +16851,17 @@ msgstr "Logo, saidi nime või saidi URL-i saab muuta jaotises Seaded → Üldine
 msgid "Core"
 msgstr "Tuum"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:251
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:252
 #, elixir-autogen, elixir-format
 msgid "Could not save the accent colour"
 msgstr "Rõhuvärvi salvestamine ebaõnnestus"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:245
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:246
 #, elixir-autogen, elixir-format
 msgid "Email accent colour reset to the default"
 msgstr "E-kirjade rõhuvärv lähtestati vaikeväärtusele"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:246
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:247
 #, elixir-autogen, elixir-format
 msgid "Email accent colour updated"
 msgstr "E-kirjade rõhuvärv uuendatud"
@@ -16881,7 +16881,7 @@ msgstr "E-kirja eelvaade"
 msgid "Empty file, ignored"
 msgstr "Tühi fail, ignoreeritud"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:530
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:534
 #, elixir-autogen, elixir-format
 msgid "Enter the colour as #RRGGBB, for example #1d4ed8"
 msgstr "Sisesta värv kujul #RRGGBB, näiteks #1d4ed8"
@@ -17119,7 +17119,7 @@ msgstr "Seda e-kirja ei õnnestunud kuvada: %{reason}"
 msgid "To override, create"
 msgstr "Ülekirjutamiseks loo"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:597
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:601
 #, elixir-autogen, elixir-format
 msgid "Used for buttons and links in every email, and for the accent bar of the standard layout. Leave blank for neutral buttons and links (%{color}) and no accent bar. Email files read it as %{placeholder}."
 msgstr "Kasutatakse nuppude ja linkide jaoks igas e-kirjas ning standardkujunduse rõhuribal. Jäta tühjaks, kui soovid neutraalseid nuppe ja linke (%{color}) ning rõhuriba ilma. E-kirja failid loevad seda kui %{placeholder}."
@@ -18313,7 +18313,7 @@ msgstr "E-postiga saadetud teavitus, ükshaaval või kokkuvõttena, kui lugeja o
 msgid "Acme Ltd commented on your order"
 msgstr "Acme Ltd kommenteeris teie tellimust"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:206
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:207
 #, elixir-autogen, elixir-format
 msgid "Could not update the welcome email setting"
 msgstr "Tervituskirja seadet ei õnnestunud muuta"
@@ -18389,12 +18389,12 @@ msgstr "Tervitus"
 msgid "Welcome email"
 msgstr "Tervituskiri"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:197
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:198
 #, elixir-autogen, elixir-format
 msgid "Welcome email switched off"
 msgstr "Tervituskiri on välja lülitatud"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:196
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:197
 #, elixir-autogen, elixir-format
 msgid "Welcome email switched on"
 msgstr "Tervituskiri on sisse lülitatud"
@@ -31794,7 +31794,7 @@ msgstr "Kogu süsteemi väljaminev post – autentimine, teavitused – käib m�
 msgid "Check your email for a secure login link. The link will expire in %{minutes} minutes."
 msgstr "Vaata oma e-posti turvalise sisselogimislingi jaoks. Link aegub %{minutes} minuti pärast."
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:350
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:354
 #, elixir-autogen, elixir-format
 msgid "Could not send test email: Swoosh has no HTTP client. Your config sets config :swoosh, :api_client, false (phx.new puts it in config/dev.exs); set it to Swoosh.ApiClient.Finch and restart."
 msgstr "Testkirja ei õnnestunud saata: Swooshil pole HTTP-klienti. Teie seadistus sisaldab config :swoosh, :api_client, false (phx.new kirjutab selle faili config/dev.exs); muutke see väärtuseks Swoosh.ApiClient.Finch ja taaskäivitage."
@@ -31824,12 +31824,12 @@ msgstr "Post saadetakse aadressilt %{email} – see on kohatäide, mille integra
 msgid "No adapter configured for the static mailer. Set one in your application config, or connect an email-capable integration (listed below) and choose it on the Default Integration tab."
 msgstr "Staatilisele postisaatjale pole adapterit seadistatud. Määrake see rakenduse seadistuses või ühendage e-posti toega integratsioon (allpool loetletud) ja valige see vahekaardil „Vaikimisi integratsioon“."
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:321
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:325
 #, elixir-autogen, elixir-format
 msgid "Not sent: %{recipient} is not an address mail can be delivered to."
 msgstr "Ei saadetud: aadressile %{recipient} ei saa posti kohale toimetada."
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:311
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:315
 #, elixir-autogen, elixir-format
 msgid "Not sent: the local dev mailbox is off, so the message was written to the server log. Pick a default integration, or switch the mailbox on."
 msgstr "Ei saadetud: kohalik arenduspostkast on välja lülitatud, seega kirjutati kiri serveri logisse. Valige vaikimisi integratsioon või lülitage postkast sisse."
@@ -31844,7 +31844,7 @@ msgstr "Organisatsioonil on nüüd oma sisselogimisandmed, kuid kinnituskirja ei
 msgid "Set a sender address before sending real mail"
 msgstr "Määrake enne päris kirjade saatmist saatja aadress"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:331
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:335
 #, elixir-autogen, elixir-format
 msgid "Test email to %{recipient} handed to the send queue; it goes out when the queue runs."
 msgstr "Testkiri aadressile %{recipient} anti saatmisjärjekorda; see saadetakse, kui järjekord töötab."

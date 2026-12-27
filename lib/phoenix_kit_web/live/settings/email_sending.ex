@@ -56,6 +56,7 @@ defmodule PhoenixKitWeb.Live.Settings.EmailSending do
   alias PhoenixKit.Users.Auth.Scope
   alias PhoenixKit.Users.WelcomeEmail
   alias PhoenixKit.Utils.Routes
+  alias PhoenixKitWeb.Actor
   alias PhoenixKitWeb.Live.Settings.UrlTabs
 
   @default_integration_setting "default_email_integration_uuid"
@@ -124,8 +125,8 @@ defmodule PhoenixKitWeb.Live.Settings.EmailSending do
     name = String.trim(name)
     email = String.trim(email)
 
-    with {:ok, _} <- Settings.update_setting("from_name", name),
-         {:ok, _} <- Settings.update_setting("from_email", email) do
+    with {:ok, _} <- Settings.update_setting("from_name", name, actor_opts(socket)),
+         {:ok, _} <- Settings.update_setting("from_email", email, actor_opts(socket)) do
       socket = assign_sender_identity(socket)
 
       # Saved either way — a host may genuinely want a local-only sender — but
@@ -165,7 +166,7 @@ defmodule PhoenixKitWeb.Live.Settings.EmailSending do
   def handle_event("toggle_dev_mailbox", %{"enabled" => enabled}, socket) do
     value = if enabled == "true", do: "true", else: "false"
 
-    case Settings.update_setting("dev_mailbox_enabled", value) do
+    case Settings.update_setting("dev_mailbox_enabled", value, actor_opts(socket)) do
       {:ok, _} ->
         message =
           if value == "true" do
@@ -189,7 +190,7 @@ defmodule PhoenixKitWeb.Live.Settings.EmailSending do
   def handle_event("toggle_welcome_email", params, socket) do
     value = if params["enabled"] == "true", do: "true", else: "false"
 
-    case Settings.update_setting(WelcomeEmail.setting_key(), value) do
+    case Settings.update_setting(WelcomeEmail.setting_key(), value, actor_opts(socket)) do
       {:ok, _} ->
         message =
           if value == "true",
@@ -238,7 +239,7 @@ defmodule PhoenixKitWeb.Live.Settings.EmailSending do
 
     case accent_color_value(value) do
       {:ok, color} ->
-        case Settings.update_setting(Branding.accent_color_key(), color) do
+        case Settings.update_setting(Branding.accent_color_key(), color, actor_opts(socket)) do
           {:ok, _} ->
             message =
               if color == "",
@@ -270,7 +271,7 @@ defmodule PhoenixKitWeb.Live.Settings.EmailSending do
   end
 
   defp save_default_integration(socket, uuid) do
-    case Settings.update_setting(@default_integration_setting, uuid) do
+    case Settings.update_setting(@default_integration_setting, uuid, actor_opts(socket)) do
       {:ok, _} ->
         {:noreply,
          socket
@@ -285,6 +286,9 @@ defmodule PhoenixKitWeb.Live.Settings.EmailSending do
          put_flash(socket, :error, gettext("Could not update default send integration"))}
     end
   end
+
+  # Who made the change, for the settings history of every write this page makes.
+  defp actor_opts(socket), do: [actor_uuid: Actor.uuid(socket), source: "settings"]
 
   defp send_test_email(socket, recipient) do
     email =
@@ -405,6 +409,9 @@ defmodule PhoenixKitWeb.Live.Settings.EmailSending do
   # is dead code dialyzer fails the build over (pattern_match_cov). `to_string/1`
   # keeps the same defensiveness without the unreachable clause — a nil settings
   # value becomes "", which the regex rejects.
+  defp loggable_sender?(email),
+    do: Regex.match?(~r/^[^\s]+@[^\s]+\.[^\s]+$/, to_string(email))
+
   # The built-in fallback (or any local-only address): a real relay refuses it
   # (Amazon SES sends only from a verified address or domain) or delivers it
   # as spam, so the first real mail of a new site goes nowhere.
@@ -414,9 +421,6 @@ defmodule PhoenixKitWeb.Live.Settings.EmailSending do
         "@localhost",
         "@localhost.localdomain"
       ])
-
-  defp loggable_sender?(email),
-    do: Regex.match?(~r/^[^\s]+@[^\s]+\.[^\s]+$/, to_string(email))
 
   defp assign_transport_info(socket) do
     mailer = Mailer.get_mailer()

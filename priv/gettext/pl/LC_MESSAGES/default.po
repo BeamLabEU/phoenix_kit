@@ -1181,7 +1181,7 @@ msgstr "Wpisz nazwę roli (np. Menedżer, Redaktor)"
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:35
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:360
 #: lib/phoenix_kit_web/components/core/modal.ex:680
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:591
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:595
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:84
 #: lib/phoenix_kit_web/live/settings/integrations.ex:348
 #, elixir-autogen, elixir-format
@@ -1549,7 +1549,7 @@ msgstr "Nieuwierzytelniony"
 #: lib/phoenix_kit/integrations/integrations.ex:1650
 #: lib/phoenix_kit/integrations/integrations.ex:1654
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:36
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:592
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:596
 #: lib/phoenix_kit_web/live/settings/email_sending.html.heex:268
 #: lib/phoenix_kit_web/live/settings/integrations.ex:349
 #: lib/phoenix_kit_web/live/settings/organization.html.heex:602
@@ -2055,7 +2055,7 @@ msgstr "Wybierz, do których sekcji i modułów ta rola ma dostęp. Możesz przy
 #: lib/phoenix_kit_web/live/settings/console.ex:44
 #: lib/phoenix_kit_web/live/settings/crawlers.ex:45
 #: lib/phoenix_kit_web/live/settings/email_preview.ex:48
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:73
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:74
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:8
 #: lib/phoenix_kit_web/live/settings/integrations.ex:44
 #: lib/phoenix_kit_web/live/settings/notification_messages.ex:64
@@ -4048,7 +4048,7 @@ msgstr "Połącz usługi zewnętrzne do użytku w modułach"
 #: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:382
 #: lib/phoenix_kit_web/live/settings/console.ex:352
 #: lib/phoenix_kit_web/live/settings/console.ex:547
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:588
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:592
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:79
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:133
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:423
@@ -4754,7 +4754,7 @@ msgstr "Brak oczekujących zaproszeń"
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:34
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:362
 #: lib/phoenix_kit_web/live/settings/console.ex:550
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:590
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:594
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:86
 #: lib/phoenix_kit_web/live/settings/integrations.ex:347
 #, elixir-autogen, elixir-format
@@ -4764,7 +4764,7 @@ msgstr "Niepołączone"
 #: lib/phoenix_kit_web/components/core/integration_picker.ex:360
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:33
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:358
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:589
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:593
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:82
 #: lib/phoenix_kit_web/live/settings/integrations.ex:346
 #, elixir-autogen, elixir-format
@@ -10641,17 +10641,17 @@ msgstr "Nie udało się obrócić obrazu."
 msgid "Could not save"
 msgstr "Nie udało się zapisać"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:147
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:148
 #, elixir-autogen, elixir-format
 msgid "Could not save sender identity"
 msgstr "Nie udało się zapisać danych nadawcy"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:371
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:375
 #, elixir-autogen, elixir-format
 msgid "Could not send test email: %{reason}"
 msgstr "Nie udało się wysłać e-maila testowego: %{reason}"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:360
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:364
 #, elixir-autogen, elixir-format
 msgid "Could not send test email: the send integration is missing required field(s): %{fields}"
 msgstr "Nie udało się wysłać e-maila testowego: w integracji wysyłki brakuje wymaganych pól: %{fields}"
@@ -10666,8 +10666,8 @@ msgstr "Nie udało się ustawić domyślnego profilu wysyłki"
 msgid "Could not update aggregation."
 msgstr "Nie udało się zaktualizować ustawień podsumowań."
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:161
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:285
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:162
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:286
 #, elixir-autogen, elixir-format
 msgid "Could not update default send integration"
 msgstr "Nie udało się zaktualizować domyślnej integracji wysyłki"
@@ -10728,7 +10728,7 @@ msgstr "Domyślny profil newslettera"
 msgid "Default Transactional Integration"
 msgstr "Domyślna integracja transakcyjna"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:277
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:278
 #, elixir-autogen, elixir-format
 msgid "Default send integration updated"
 msgstr "Domyślna integracja wysyłki zaktualizowana"
@@ -10787,7 +10787,7 @@ msgstr "Integracje z obsługą e-maili"
 msgid "Encryption"
 msgstr "Szyfrowanie"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:265
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:266
 #, elixir-autogen, elixir-format
 msgid "Enter a recipient email address"
 msgstr "Podaj adres e-mail odbiorcy"
@@ -11263,23 +11263,23 @@ msgstr "Wyślij e-mail testowy"
 msgid "Sender ID"
 msgstr "Identyfikator nadawcy"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:98
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:99
 #: lib/phoenix_kit_web/live/settings/email_sending.html.heex:27
 #, elixir-autogen, elixir-format
 msgid "Sender Identity"
 msgstr "Dane nadawcy"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:135
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:136
 #, elixir-autogen, elixir-format
 msgid "Sender identity updated"
 msgstr "Dane nadawcy zaktualizowane"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:138
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:139
 #, elixir-autogen, elixir-format
 msgid "Sender identity updated, but %{email} is not a full address — the email tracking module will silently skip logging messages sent from it."
 msgstr "Dane nadawcy zaktualizowane, ale %{email} nie jest pełnym adresem — moduł śledzenia e-maili nie zapisze wiadomości z niego wysłanych i nie poinformuje o tym."
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:69
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:70
 #, elixir-autogen, elixir-format
 msgid "Sender identity, transport, and the default integration used to deliver outbound email"
 msgstr "Dane nadawcy, transport i domyślna integracja do dostarczania poczty wychodzącej"
@@ -11333,18 +11333,18 @@ msgstr "Telegram"
 msgid "Telegram error %{status}"
 msgstr "Błąd Telegrama %{status}"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:112
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:113
 #: lib/phoenix_kit_web/live/settings/email_sending.html.heex:424
 #, elixir-autogen, elixir-format
 msgid "Test Send"
 msgstr "Wysyłka testowa"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:295
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:299
 #, elixir-autogen, elixir-format
 msgid "Test email from %{site}"
 msgstr "E-mail testowy z %{site}"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:342
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:346
 #, elixir-autogen, elixir-format
 msgid "Test email sent to %{recipient}"
 msgstr "E-mail testowy wysłany na %{recipient}"
@@ -11395,7 +11395,7 @@ msgstr "Tego adresu nadawcy nie można zapisać w dzienniku"
 msgid "Timeout (seconds)"
 msgstr "Limit czasu (sekundy)"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:100
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:101
 #: lib/phoenix_kit_web/live/settings/email_sending.html.heex:248
 #, elixir-autogen, elixir-format
 msgid "Transport"
@@ -11846,7 +11846,7 @@ msgstr "Nie udało się połączyć z Bedrock w regionie %{region}"
 msgid "Could not send that request."
 msgstr "Nie udało się wysłać tej prośby."
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:185
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:186
 #, elixir-autogen, elixir-format
 msgid "Could not update the mailbox setting"
 msgstr "Nie udało się zaktualizować ustawienia skrzynki"
@@ -11965,12 +11965,12 @@ msgstr "Pozwala wpisać @, aby wspomnieć o kimś, i #, aby podlinkować rekord 
 msgid "Local dev mailbox"
 msgstr "Lokalna skrzynka deweloperska"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:176
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:177
 #, elixir-autogen, elixir-format
 msgid "Local mailbox disabled — outgoing dev mail goes to the server log"
 msgstr "Lokalna skrzynka wyłączona — wychodząca poczta deweloperska trafia do dziennika serwera"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:172
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:173
 #, elixir-autogen, elixir-format
 msgid "Local mailbox enabled — tokens in auth mail are now readable at /dev/mailbox"
 msgstr "Lokalna skrzynka włączona — tokeny z wiadomości uwierzytelniających są teraz czytelne pod /dev/mailbox"
@@ -14099,12 +14099,12 @@ msgstr "Strona docelowa dla niezalogowanych"
 msgid "Where a visitor who isn't signed in lands — including right after logging out. Empty = the sign-in page."
 msgstr "Dokąd trafia niezalogowany odwiedzający — również tuż po wylogowaniu. Puste = strona logowania."
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:109
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:110
 #, elixir-autogen, elixir-format
 msgid "Default Integration"
 msgstr "Domyślna integracja"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:103
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:104
 #, elixir-autogen, elixir-format
 msgid "Local Dev Mailbox"
 msgstr "Lokalna skrzynka deweloperska"
@@ -14277,7 +14277,7 @@ msgstr "E-maile masowe"
 
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:470
 #: lib/phoenix_kit_web/live/settings/email_preview.ex:52
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:66
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:67
 #, elixir-autogen, elixir-format
 msgid "Emails Transactional"
 msgstr "E-maile transakcyjne"
@@ -14302,7 +14302,7 @@ msgstr "Obecnie żaden moduł nie jest włączony."
 msgid "Service-wide default profile used by newsletter broadcasts. Transactional mail (auth, notifications) is routed by the Default Transactional Integration on the Emails Transactional page."
 msgstr "Domyślny profil całej usługi używany do wysyłki newsletterów. Poczta transakcyjna (uwierzytelnianie, powiadomienia) jest kierowana przez domyślną integrację transakcyjną na stronie E-maile transakcyjne."
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:298
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:302
 #, elixir-autogen, elixir-format
 msgid "This is a test email sent from the Emails Transactional settings page."
 msgstr "To e-mail testowy wysłany ze strony ustawień E-maile transakcyjne."
@@ -16847,7 +16847,7 @@ msgstr "Kolor akcentu"
 msgid "Account confirmation"
 msgstr "Potwierdzenie konta"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:99
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:100
 #: lib/phoenix_kit_web/live/settings/email_sending.html.heex:96
 #, elixir-autogen, elixir-format
 msgid "Branding"
@@ -16884,17 +16884,17 @@ msgstr "Zmień logo, nazwę witryny lub adres URL witryny w Ustawienia → Ogól
 msgid "Core"
 msgstr "Rdzeń"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:251
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:252
 #, elixir-autogen, elixir-format
 msgid "Could not save the accent colour"
 msgstr "Nie udało się zapisać koloru akcentu"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:245
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:246
 #, elixir-autogen, elixir-format
 msgid "Email accent colour reset to the default"
 msgstr "Kolor akcentu e-maili przywrócono do domyślnego"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:246
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:247
 #, elixir-autogen, elixir-format
 msgid "Email accent colour updated"
 msgstr "Kolor akcentu e-maili został zaktualizowany"
@@ -16914,7 +16914,7 @@ msgstr "Podgląd e-maili"
 msgid "Empty file, ignored"
 msgstr "Pusty plik, zignorowano"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:530
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:534
 #, elixir-autogen, elixir-format
 msgid "Enter the colour as #RRGGBB, for example #1d4ed8"
 msgstr "Wpisz kolor w formacie #RRGGBB, na przykład #1d4ed8"
@@ -17152,7 +17152,7 @@ msgstr "Nie udało się wyświetlić tego e-maila: %{reason}"
 msgid "To override, create"
 msgstr "Aby nadpisać, utwórz"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:597
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:601
 #, elixir-autogen, elixir-format
 msgid "Used for buttons and links in every email, and for the accent bar of the standard layout. Leave blank for neutral buttons and links (%{color}) and no accent bar. Email files read it as %{placeholder}."
 msgstr "Używany dla przycisków i linków w każdym e-mailu oraz dla paska akcentu standardowego układu. Zostaw puste, aby przyciski i linki były neutralne (%{color}) i bez paska akcentu. Pliki e-maili odczytują go jako %{placeholder}."
@@ -18355,7 +18355,7 @@ msgstr "Powiadomienie wysyłane e-mailem, pojedynczo lub w zestawieniu, gdy odbi
 msgid "Acme Ltd commented on your order"
 msgstr "Acme Ltd dodała komentarz do Twojego zamówienia"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:206
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:207
 #, elixir-autogen, elixir-format
 msgid "Could not update the welcome email setting"
 msgstr "Nie udało się zmienić ustawienia wiadomości powitalnej"
@@ -18431,12 +18431,12 @@ msgstr "Powitanie"
 msgid "Welcome email"
 msgstr "Wiadomość powitalna"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:197
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:198
 #, elixir-autogen, elixir-format
 msgid "Welcome email switched off"
 msgstr "Wiadomość powitalna wyłączona"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:196
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:197
 #, elixir-autogen, elixir-format
 msgid "Welcome email switched on"
 msgstr "Wiadomość powitalna włączona"
@@ -31877,7 +31877,7 @@ msgstr "Cała wychodząca poczta systemowa — uwierzytelnianie, powiadomienia �
 msgid "Check your email for a secure login link. The link will expire in %{minutes} minutes."
 msgstr "Sprawdź pocztę, aby znaleźć bezpieczny link do logowania. Link wygaśnie po %{minutes} min."
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:350
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:354
 #, elixir-autogen, elixir-format
 msgid "Could not send test email: Swoosh has no HTTP client. Your config sets config :swoosh, :api_client, false (phx.new puts it in config/dev.exs); set it to Swoosh.ApiClient.Finch and restart."
 msgstr "Nie udało się wysłać testowego e-maila: Swoosh nie ma klienta HTTP. Konfiguracja ustawia config :swoosh, :api_client, false (phx.new wpisuje to do config/dev.exs); zmień na Swoosh.ApiClient.Finch i uruchom ponownie."
@@ -31907,12 +31907,12 @@ msgstr "Poczta jest wysyłana z %{email} — symbolu zastępczego, który integr
 msgid "No adapter configured for the static mailer. Set one in your application config, or connect an email-capable integration (listed below) and choose it on the Default Integration tab."
 msgstr "Statyczny mailer nie ma skonfigurowanego adaptera. Ustaw go w konfiguracji aplikacji albo połącz integrację obsługującą e-mail (lista poniżej) i wybierz ją na karcie „Domyślna integracja”."
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:321
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:325
 #, elixir-autogen, elixir-format
 msgid "Not sent: %{recipient} is not an address mail can be delivered to."
 msgstr "Nie wysłano: na adres %{recipient} nie da się doręczyć poczty."
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:311
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:315
 #, elixir-autogen, elixir-format
 msgid "Not sent: the local dev mailbox is off, so the message was written to the server log. Pick a default integration, or switch the mailbox on."
 msgstr "Nie wysłano: lokalna skrzynka deweloperska jest wyłączona, więc wiadomość trafiła do logu serwera. Wybierz domyślną integrację albo włącz skrzynkę."
@@ -31927,7 +31927,7 @@ msgstr "Organizacja ma teraz własne dane logowania, ale nie udało się wysła�
 msgid "Set a sender address before sending real mail"
 msgstr "Ustaw adres nadawcy przed wysyłaniem prawdziwej poczty"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:331
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:335
 #, elixir-autogen, elixir-format
 msgid "Test email to %{recipient} handed to the send queue; it goes out when the queue runs."
 msgstr "Testowy e-mail do %{recipient} przekazano do kolejki wysyłki; wyjdzie, gdy kolejka zostanie przetworzona."

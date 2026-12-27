@@ -1175,7 +1175,7 @@ msgstr "输入角色名称（例如：经理、编辑）"
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:35
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:360
 #: lib/phoenix_kit_web/components/core/modal.ex:680
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:591
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:595
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:84
 #: lib/phoenix_kit_web/live/settings/integrations.ex:348
 #, elixir-autogen, elixir-format
@@ -1543,7 +1543,7 @@ msgstr "未认证"
 #: lib/phoenix_kit/integrations/integrations.ex:1650
 #: lib/phoenix_kit/integrations/integrations.ex:1654
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:36
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:592
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:596
 #: lib/phoenix_kit_web/live/settings/email_sending.html.heex:268
 #: lib/phoenix_kit_web/live/settings/integrations.ex:349
 #: lib/phoenix_kit_web/live/settings/organization.html.heex:602
@@ -2049,7 +2049,7 @@ msgstr "选择此角色可以访问的板块和模块。您只能授予您自己
 #: lib/phoenix_kit_web/live/settings/console.ex:44
 #: lib/phoenix_kit_web/live/settings/crawlers.ex:45
 #: lib/phoenix_kit_web/live/settings/email_preview.ex:48
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:73
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:74
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:8
 #: lib/phoenix_kit_web/live/settings/integrations.ex:44
 #: lib/phoenix_kit_web/live/settings/notification_messages.ex:64
@@ -4042,7 +4042,7 @@ msgstr "连接外部服务以供各模块使用"
 #: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:382
 #: lib/phoenix_kit_web/live/settings/console.ex:352
 #: lib/phoenix_kit_web/live/settings/console.ex:547
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:588
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:592
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:79
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:133
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:423
@@ -4748,7 +4748,7 @@ msgstr "没有待处理的邀请"
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:34
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:362
 #: lib/phoenix_kit_web/live/settings/console.ex:550
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:590
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:594
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:86
 #: lib/phoenix_kit_web/live/settings/integrations.ex:347
 #, elixir-autogen, elixir-format
@@ -4758,7 +4758,7 @@ msgstr "未连接"
 #: lib/phoenix_kit_web/components/core/integration_picker.ex:360
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:33
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:358
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:589
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:593
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:82
 #: lib/phoenix_kit_web/live/settings/integrations.ex:346
 #, elixir-autogen, elixir-format
@@ -10581,17 +10581,17 @@ msgstr "无法旋转图片。"
 msgid "Could not save"
 msgstr "无法保存"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:147
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:148
 #, elixir-autogen, elixir-format
 msgid "Could not save sender identity"
 msgstr "无法保存发件人身份"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:371
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:375
 #, elixir-autogen, elixir-format
 msgid "Could not send test email: %{reason}"
 msgstr "无法发送测试邮件：%{reason}"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:360
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:364
 #, elixir-autogen, elixir-format
 msgid "Could not send test email: the send integration is missing required field(s): %{fields}"
 msgstr "无法发送测试邮件：发送集成缺少必填字段：%{fields}"
@@ -10606,8 +10606,8 @@ msgstr "无法设置默认发送配置"
 msgid "Could not update aggregation."
 msgstr "无法更新汇总。"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:161
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:285
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:162
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:286
 #, elixir-autogen, elixir-format
 msgid "Could not update default send integration"
 msgstr "无法更新默认发送集成"
@@ -10668,7 +10668,7 @@ msgstr "默认新闻通讯配置"
 msgid "Default Transactional Integration"
 msgstr "默认事务性集成"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:277
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:278
 #, elixir-autogen, elixir-format
 msgid "Default send integration updated"
 msgstr "默认发送集成已更新"
@@ -10727,7 +10727,7 @@ msgstr "支持电子邮件的集成"
 msgid "Encryption"
 msgstr "加密"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:265
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:266
 #, elixir-autogen, elixir-format
 msgid "Enter a recipient email address"
 msgstr "请输入收件人邮箱地址"
@@ -11203,23 +11203,23 @@ msgstr "发送测试邮件"
 msgid "Sender ID"
 msgstr "发件人 ID"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:98
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:99
 #: lib/phoenix_kit_web/live/settings/email_sending.html.heex:27
 #, elixir-autogen, elixir-format
 msgid "Sender Identity"
 msgstr "发件人身份"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:135
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:136
 #, elixir-autogen, elixir-format
 msgid "Sender identity updated"
 msgstr "发件人身份已更新"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:138
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:139
 #, elixir-autogen, elixir-format
 msgid "Sender identity updated, but %{email} is not a full address — the email tracking module will silently skip logging messages sent from it."
 msgstr "发件人身份已更新，但 %{email} 不是完整地址，电子邮件跟踪模块将静默跳过记录从该地址发送的邮件。"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:69
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:70
 #, elixir-autogen, elixir-format
 msgid "Sender identity, transport, and the default integration used to deliver outbound email"
 msgstr "发件人身份、传输方式，以及用于发送对外电子邮件的默认集成"
@@ -11273,18 +11273,18 @@ msgstr "Telegram"
 msgid "Telegram error %{status}"
 msgstr "Telegram 错误 %{status}"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:112
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:113
 #: lib/phoenix_kit_web/live/settings/email_sending.html.heex:424
 #, elixir-autogen, elixir-format
 msgid "Test Send"
 msgstr "测试发送"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:295
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:299
 #, elixir-autogen, elixir-format
 msgid "Test email from %{site}"
 msgstr "来自 %{site} 的测试邮件"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:342
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:346
 #, elixir-autogen, elixir-format
 msgid "Test email sent to %{recipient}"
 msgstr "测试邮件已发送至 %{recipient}"
@@ -11335,7 +11335,7 @@ msgstr "无法记录此发件人地址"
 msgid "Timeout (seconds)"
 msgstr "超时（秒）"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:100
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:101
 #: lib/phoenix_kit_web/live/settings/email_sending.html.heex:248
 #, elixir-autogen, elixir-format
 msgid "Transport"
@@ -11786,7 +11786,7 @@ msgstr "无法连接 %{region} 的 Bedrock"
 msgid "Could not send that request."
 msgstr "无法发送该请求。"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:185
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:186
 #, elixir-autogen, elixir-format
 msgid "Could not update the mailbox setting"
 msgstr "无法更新邮箱设置"
@@ -11905,12 +11905,12 @@ msgstr "允许用户在任何可输入自由文本的位置输入 @ 提及某人
 msgid "Local dev mailbox"
 msgstr "本地开发邮箱"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:176
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:177
 #, elixir-autogen, elixir-format
 msgid "Local mailbox disabled — outgoing dev mail goes to the server log"
 msgstr "本地邮箱已停用，对外开发邮件将写入服务器日志"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:172
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:173
 #, elixir-autogen, elixir-format
 msgid "Local mailbox enabled — tokens in auth mail are now readable at /dev/mailbox"
 msgstr "本地邮箱已启用，身份验证邮件中的令牌现在可在 /dev/mailbox 读取"
@@ -14037,12 +14037,12 @@ msgstr "未登录落地页"
 msgid "Where a visitor who isn't signed in lands — including right after logging out. Empty = the sign-in page."
 msgstr "未登录的访客（包括刚退出登录后）会到达的页面。留空 = 登录页面。"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:109
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:110
 #, elixir-autogen, elixir-format
 msgid "Default Integration"
 msgstr "默认集成"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:103
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:104
 #, elixir-autogen, elixir-format
 msgid "Local Dev Mailbox"
 msgstr "本地开发邮箱"
@@ -14215,7 +14215,7 @@ msgstr "批量邮件"
 
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:470
 #: lib/phoenix_kit_web/live/settings/email_preview.ex:52
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:66
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:67
 #, elixir-autogen, elixir-format
 msgid "Emails Transactional"
 msgstr "事务邮件"
@@ -14240,7 +14240,7 @@ msgstr "当前没有已启用的模块。"
 msgid "Service-wide default profile used by newsletter broadcasts. Transactional mail (auth, notifications) is routed by the Default Transactional Integration on the Emails Transactional page."
 msgstr "通讯简报群发使用的全站默认配置。事务邮件（认证、通知）按“事务邮件”页面上的默认事务集成路由发送。"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:298
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:302
 #, elixir-autogen, elixir-format
 msgid "This is a test email sent from the Emails Transactional settings page."
 msgstr "这是从“事务邮件”设置页面发送的测试邮件。"
@@ -16759,7 +16759,7 @@ msgstr "强调色"
 msgid "Account confirmation"
 msgstr "账户确认"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:99
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:100
 #: lib/phoenix_kit_web/live/settings/email_sending.html.heex:96
 #, elixir-autogen, elixir-format
 msgid "Branding"
@@ -16796,17 +16796,17 @@ msgstr "在 设置 → 常规 中更改徽标、站点名称或站点 URL"
 msgid "Core"
 msgstr "核心"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:251
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:252
 #, elixir-autogen, elixir-format
 msgid "Could not save the accent colour"
 msgstr "无法保存强调色"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:245
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:246
 #, elixir-autogen, elixir-format
 msgid "Email accent colour reset to the default"
 msgstr "邮件强调色已重置为默认值"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:246
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:247
 #, elixir-autogen, elixir-format
 msgid "Email accent colour updated"
 msgstr "邮件强调色已更新"
@@ -16826,7 +16826,7 @@ msgstr "邮件预览"
 msgid "Empty file, ignored"
 msgstr "空文件，已忽略"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:530
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:534
 #, elixir-autogen, elixir-format
 msgid "Enter the colour as #RRGGBB, for example #1d4ed8"
 msgstr "请以 #RRGGBB 格式输入颜色，例如 #1d4ed8"
@@ -17064,7 +17064,7 @@ msgstr "无法渲染此邮件：%{reason}"
 msgid "To override, create"
 msgstr "如需覆盖，请创建"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:597
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:601
 #, elixir-autogen, elixir-format
 msgid "Used for buttons and links in every email, and for the accent bar of the standard layout. Leave blank for neutral buttons and links (%{color}) and no accent bar. Email files read it as %{placeholder}."
 msgstr "用于每封邮件中的按钮和链接，以及标准布局的强调条。留空则按钮和链接为中性色（%{color}），且没有强调条。邮件文件以 %{placeholder} 读取它。"
@@ -18249,7 +18249,7 @@ msgstr "通知以电子邮件发送，逐条发送或以摘要形式发送，取
 msgid "Acme Ltd commented on your order"
 msgstr "Acme Ltd 评论了您的订单"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:206
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:207
 #, elixir-autogen, elixir-format
 msgid "Could not update the welcome email setting"
 msgstr "无法更新欢迎邮件设置"
@@ -18386,12 +18386,12 @@ msgstr "欢迎"
 msgid "Welcome email"
 msgstr "欢迎邮件"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:197
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:198
 #, elixir-autogen, elixir-format
 msgid "Welcome email switched off"
 msgstr "欢迎邮件已关闭"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:196
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:197
 #, elixir-autogen, elixir-format
 msgid "Welcome email switched on"
 msgstr "欢迎邮件已开启"
@@ -31775,7 +31775,7 @@ msgstr "设置后，系统发出的所有邮件（身份验证、通知）都通
 msgid "Check your email for a secure login link. The link will expire in %{minutes} minutes."
 msgstr "请查收邮件，获取安全登录链接。该链接将在 %{minutes} 分钟后过期。"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:350
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:354
 #, elixir-autogen, elixir-format
 msgid "Could not send test email: Swoosh has no HTTP client. Your config sets config :swoosh, :api_client, false (phx.new puts it in config/dev.exs); set it to Swoosh.ApiClient.Finch and restart."
 msgstr "无法发送测试邮件：Swoosh 没有 HTTP 客户端。您的配置中有 config :swoosh, :api_client, false（phx.new 会把它写进 config/dev.exs）；请改为 Swoosh.ApiClient.Finch 并重启。"
@@ -31816,12 +31816,12 @@ msgstr "邮件从 %{email} 发出，这是一个占位地址，集成会拒收�
 msgid "No adapter configured for the static mailer. Set one in your application config, or connect an email-capable integration (listed below) and choose it on the Default Integration tab."
 msgstr "静态邮件发送器未配置适配器。请在应用配置中设置一个，或连接一个支持邮件的集成（见下方列表），并在“默认集成”标签页中选择它。"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:321
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:325
 #, elixir-autogen, elixir-format
 msgid "Not sent: %{recipient} is not an address mail can be delivered to."
 msgstr "未发送：%{recipient} 不是可以投递邮件的地址。"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:311
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:315
 #, elixir-autogen, elixir-format
 msgid "Not sent: the local dev mailbox is off, so the message was written to the server log. Pick a default integration, or switch the mailbox on."
 msgstr "未发送：本地开发邮箱已关闭，因此邮件被写入了服务器日志。请选择一个默认集成，或开启邮箱。"
@@ -31836,7 +31836,7 @@ msgstr "该组织现在拥有自己的登录凭据，但确认邮件未能发送
 msgid "Set a sender address before sending real mail"
 msgstr "发送真实邮件前请先设置发件地址"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:331
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:335
 #, elixir-autogen, elixir-format
 msgid "Test email to %{recipient} handed to the send queue; it goes out when the queue runs."
 msgstr "发往 %{recipient} 的测试邮件已交给发送队列，队列运行时发出。"

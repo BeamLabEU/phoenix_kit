@@ -12,6 +12,7 @@ defmodule PhoenixKitWeb.Live.Settings.EmailSendingTest do
   alias PhoenixKit.Email.Branding
   alias PhoenixKit.Integrations
   alias PhoenixKit.Settings
+  alias PhoenixKit.Settings.History
   alias PhoenixKit.Users.WelcomeEmail
   alias PhoenixKit.Utils.Routes
 
@@ -148,6 +149,17 @@ defmodule PhoenixKitWeb.Live.Settings.EmailSendingTest do
 
       assert html =~ "Default send integration updated"
       assert Settings.get_setting("default_email_integration_uuid") == uuid
+    end
+
+    test "the settings history names who changed the site's mail route",
+         %{conn: conn, user: user} do
+      uuid = seed_smtp("primary relay")
+      {:ok, view, _html} = live(conn, @path)
+
+      render_change(view, "select_default_integration", %{"integration_uuid" => uuid})
+
+      assert [entry | _] = History.list("default_email_integration_uuid")
+      assert entry.actor_uuid == user.uuid
     end
 
     test "clearing the selection back to \"None\" persists an empty setting",
