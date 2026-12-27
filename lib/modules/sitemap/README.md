@@ -1,5 +1,11 @@
 # Sitemap
 
+> **Moved.** The sitemap now lives in the `phoenix_kit_seo` package. This copy is
+> frozen: it keeps building and serving the sitemap with the settings a site has,
+> Settings → Sitemap is read-only, and it gets no new features. Add
+> `{:phoenix_kit_seo, "~> 0.1"}` to change the settings; core then steps aside. The
+> source contract below stays in core and works with both.
+
 XML sitemaps (`/sitemap.xml`, per-source files under `/sitemaps/`) and an HTML
 sitemap, built from **sources**: modules implementing
 `PhoenixKit.Modules.Sitemap.Sources.Source`. Its moduledoc is the reference;

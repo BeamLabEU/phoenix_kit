@@ -864,7 +864,7 @@ PhoenixKitAI.disable_system()
 - `{prefix}/admin/settings/email-sending` - Sender identity, branding, transport, default integration, test send, email preview (send profiles are on `{prefix}/admin/settings/emails-bulk`)
 - `{prefix}/admin/settings/integrations` - System-wide connections (OAuth, API keys, bot tokens)
 - `{prefix}/admin/settings/api` - Machine API: keys, service users, switches and limits, a how-to-connect guide
-- `{prefix}/admin/settings/sitemap`, `{prefix}/admin/settings/crawlers` - Sitemap and crawler policy
+- `{prefix}/admin/settings/sitemap`, `{prefix}/admin/settings/crawlers` - Sitemap and crawler policy (the sitemap page is read-only: its settings moved to the `phoenix_kit_seo` package)
 - `{prefix}/profile/settings/integrations` - A person's own connections
 
 **Your own admin pages** are declared, not hand-routed. List them under
