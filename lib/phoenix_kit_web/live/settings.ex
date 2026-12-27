@@ -139,7 +139,9 @@ defmodule PhoenixKitWeb.Live.Settings do
       %{id: "address", label: gettext("Site Address"), icon: "hero-globe-alt"},
       %{id: "features", label: gettext("Features"), icon: "hero-adjustments-horizontal"},
       %{id: "editor", label: gettext("Content Editor"), icon: "hero-pencil-square"},
-      %{id: "datetime", label: gettext("Date & Time"), icon: "hero-clock"}
+      %{id: "datetime", label: gettext("Date & Time"), icon: "hero-clock"},
+      # Its own form (`Cleanup`), so the page's Save and Reset are hidden there.
+      %{id: "cleanup", label: gettext("Automatic cleanup"), icon: "hero-archive-box-x-mark"}
     ]
   end
 

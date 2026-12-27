@@ -609,13 +609,13 @@ the switch existed.
 
 | What | Switch (`"true"` to turn on) | Age setting (default) | Where |
 |---|---|---|---|
-| Activity log (permanent entries never) | `activity_prune_enabled` | `activity_retention_days` (90) | setting only |
-| Notifications | `notifications_prune_enabled` | `notifications_retention_days` (activity's) | setting only |
+| Activity log (permanent entries never) | `activity_prune_enabled` | `activity_retention_days` (90) | Settings → General → Automatic cleanup |
+| Notifications | `notifications_prune_enabled` | `notifications_retention_days` (activity's) | Settings → General → Automatic cleanup |
 | Failed sign-in records | `login_attempt_prune_enabled` | `login_attempt_retention_days` (90) | Settings → Authorization → Protection |
-| Job run history | `job_runs_prune_enabled` | `job_runs_retention_days` (90) | setting only |
+| Job run history | `job_runs_prune_enabled` | `job_runs_retention_days` (90) | Settings → General → Automatic cleanup |
 | Bucket log | `bucket_log_prune_enabled` | `bucket_log_retention_days` (30) | Settings → Media |
 | Trash (files, folders, libraries, bytes included) | `trash_auto_empty_enabled` | `trash_retention_days` (30) | Settings → Media |
-| Decided API approvals | `api_approvals_prune_enabled` | 30 days | setting only |
+| Decided API approvals | `api_approvals_prune_enabled` | 30 days | Settings → General → Automatic cleanup |
 
 Set one with `PhoenixKit.Settings.update_setting("activity_prune_enabled", "true")`.
 Notifications that point at an activity entry also go when that entry is deleted,

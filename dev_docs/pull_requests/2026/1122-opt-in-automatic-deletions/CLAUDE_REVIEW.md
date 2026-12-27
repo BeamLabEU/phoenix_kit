@@ -18,7 +18,9 @@
 
 On upgrade, a site that deletes old records today stops doing so. The activity log and the failed sign-in records hold IP addresses, so a site that promises a retention period has to switch the clean-up on again itself.
 
-Four of the seven switches have no admin page (activity log, notifications, job runs, API approvals). They can only be set with `PhoenixKit.Settings.update_setting/2` from a console on the running site. A small "Automatic deletion" card in the settings would fix that. Not added here: it needs new texts and a decision on where it goes.
+The maintainer accepted this on 2026-12-27.
+
+Four of the seven switches had no admin page (activity log, notifications, job runs, API approvals) and could only be set from a console on the running site. FIXED after the merge: Settings → General → Automatic cleanup (`Live.Settings.Cleanup`) has them, with its own form, and links to the pages that hold the other three.
 
 ## IMPROVEMENT - MEDIUM
 

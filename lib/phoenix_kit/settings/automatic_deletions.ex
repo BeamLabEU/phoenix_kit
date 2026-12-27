@@ -15,12 +15,12 @@ defmodule PhoenixKit.Settings.AutomaticDeletions do
     %{
       key: "activity_prune_enabled",
       what: "activity log entries (after activity_retention_days, 90)",
-      where: "no admin page"
+      where: "Settings → General → Automatic cleanup"
     },
     %{
       key: "notifications_prune_enabled",
       what: "notifications (after notifications_retention_days)",
-      where: "no admin page"
+      where: "Settings → General → Automatic cleanup"
     },
     %{
       key: "login_attempt_prune_enabled",
@@ -30,7 +30,7 @@ defmodule PhoenixKit.Settings.AutomaticDeletions do
     %{
       key: "job_runs_prune_enabled",
       what: "finished job runs (after job_runs_retention_days, 90)",
-      where: "no admin page"
+      where: "Settings → General → Automatic cleanup"
     },
     %{
       key: "bucket_log_prune_enabled",
@@ -45,7 +45,7 @@ defmodule PhoenixKit.Settings.AutomaticDeletions do
     %{
       key: "api_approvals_prune_enabled",
       what: "decided API approvals (after 30 days)",
-      where: "no admin page"
+      where: "Settings → General → Automatic cleanup"
     }
   ]
 

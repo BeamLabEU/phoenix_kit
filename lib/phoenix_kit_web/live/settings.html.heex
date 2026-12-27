@@ -759,7 +759,7 @@
           </div>
 
           <%!-- Action Buttons --%>
-          <div class="flex gap-3 pt-4">
+          <div :if={@active_tab != "cleanup"} class="flex gap-3 pt-4">
             <button
               type="submit"
               class={[
@@ -792,8 +792,18 @@
           </div>
         </.form>
 
+        <.live_component
+          :if={@active_tab == "cleanup"}
+          module={PhoenixKitWeb.Live.Settings.Cleanup}
+          id="settings-cleanup"
+          phoenix_kit_current_scope={assigns[:phoenix_kit_current_scope]}
+        />
+
         <%!-- Footnote --%>
-        <div class="flex items-start gap-2 mt-6 text-xs text-base-content/50">
+        <div
+          :if={@active_tab != "cleanup"}
+          class="flex items-start gap-2 mt-6 text-xs text-base-content/50"
+        >
           <.icon name="hero-information-circle" class="w-4 h-4 shrink-0 mt-0.5" />
           <p>
             {gettext(

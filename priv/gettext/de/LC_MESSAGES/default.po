@@ -1959,6 +1959,7 @@ msgstr "SWIFT/BIC"
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1675
 #: lib/phoenix_kit_web/live/notifications/settings.ex:602
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1180
+#: lib/phoenix_kit_web/live/settings/cleanup.ex:215
 #: lib/phoenix_kit_web/live/settings/crawlers.html.heex:256
 #: lib/phoenix_kit_web/live/settings/crawlers.html.heex:306
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:365
@@ -5707,6 +5708,7 @@ msgstr "erfordert das"
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:547
 #: lib/phoenix_kit/users/permissions.ex:759
 #: lib/phoenix_kit_web/components/profile_settings_tabs.ex:355
+#: lib/phoenix_kit_web/live/settings/cleanup.ex:185
 #: lib/phoenix_kit_web/live/users/media.ex:73
 #: lib/phoenix_kit_web/live/users/media.ex:74
 #: lib/phoenix_kit_web/live/users/media.ex:249
@@ -7849,6 +7851,7 @@ msgstr "Details anzeigen"
 
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:434
 #: lib/phoenix_kit_web/live/settings/authorization.ex:64
+#: lib/phoenix_kit_web/live/settings/cleanup.ex:189
 #, elixir-autogen, elixir-format
 msgid "Authorization"
 msgstr "Autorisierung"
@@ -9501,7 +9504,7 @@ msgstr "Symbol ändern"
 msgid "Change image"
 msgstr "Bild ändern"
 
-#: lib/phoenix_kit_web/live/settings.html.heex:799
+#: lib/phoenix_kit_web/live/settings.html.heex:809
 #, elixir-autogen, elixir-format
 msgid "Changes apply system-wide after \"Save All Settings\". Registration and user defaults are managed on the Users page."
 msgstr "Änderungen gelten systemweit nach „Alle Einstellungen speichern“. Registrierung und Benutzerstandardwerte werden auf der Seite „Benutzer“ verwaltet."
@@ -12257,13 +12260,13 @@ msgid "Select Images"
 msgstr "Bilder auswählen"
 
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1181
-#: lib/phoenix_kit_web/live/settings.html.heex:816
+#: lib/phoenix_kit_web/live/settings.html.heex:826
 #: lib/phoenix_kit_web/live/settings/authorization.html.heex:1107
 #, elixir-autogen, elixir-format
 msgid "Select Logo"
 msgstr "Logo auswählen"
 
-#: lib/phoenix_kit_web/live/settings.html.heex:815
+#: lib/phoenix_kit_web/live/settings.html.heex:825
 #, elixir-autogen, elixir-format
 msgid "Select Site Icon"
 msgstr "Website-Symbol auswählen"
@@ -15476,6 +15479,7 @@ msgid "Failures in one hour that trigger the email"
 msgstr "Fehlversuche in einer Stunde, die die E-Mail auslösen"
 
 #: lib/phoenix_kit_web/live/settings/authorization.html.heex:831
+#: lib/phoenix_kit_web/live/settings/cleanup.ex:176
 #, elixir-autogen, elixir-format
 msgid "Keep records for (days)"
 msgstr "Aufzeichnungen behalten (Tage)"
@@ -20921,6 +20925,7 @@ msgstr "Die Einstellungen wurden gespeichert."
 
 #: lib/phoenix_kit_web/live/settings/api.ex:1422
 #: lib/phoenix_kit_web/live/settings/api.ex:1452
+#: lib/phoenix_kit_web/live/settings/cleanup.ex:69
 #, elixir-autogen, elixir-format
 msgid "The settings could not be saved."
 msgstr "Die Einstellungen konnten nicht gespeichert werden."
@@ -25971,12 +25976,13 @@ msgstr "Neues Passwort für diesen Benutzer festlegen (Admin-Berechtigung erford
 msgid "Setting updated"
 msgstr "Einstellung aktualisiert"
 
-#: lib/phoenix_kit_web/live/settings.ex:204
+#: lib/phoenix_kit_web/live/settings.ex:206
 #, elixir-autogen, elixir-format
 msgid "Settings reset to defaults successfully"
 msgstr "Einstellungen erfolgreich auf Standard zurückgesetzt"
 
-#: lib/phoenix_kit_web/live/settings.ex:305
+#: lib/phoenix_kit_web/live/settings.ex:307
+#: lib/phoenix_kit_web/live/settings/cleanup.ex:66
 #, elixir-autogen, elixir-format
 msgid "Settings updated successfully"
 msgstr "Einstellungen erfolgreich aktualisiert"
@@ -31690,3 +31696,58 @@ msgstr "Die Bibliothek konnte nicht gelöscht werden"
 #, elixir-autogen, elixir-format
 msgid "Used only while the trash is emptied automatically. Until then, a file or folder in the trash can be restored for as long as it is there."
 msgstr "Wird nur verwendet, solange der Papierkorb automatisch geleert wird. Bis dahin kann eine Datei oder ein Ordner im Papierkorb wiederhergestellt werden, solange sie dort liegt."
+
+#: lib/phoenix_kit_web/live/settings/cleanup.ex:136
+#, elixir-autogen, elixir-format
+msgid "Approvals that are still waiting are always kept."
+msgstr "Noch offene Freigaben bleiben immer erhalten."
+
+#: lib/phoenix_kit_web/live/settings.ex:144
+#, elixir-autogen, elixir-format
+msgid "Automatic cleanup"
+msgstr "Automatische Bereinigung"
+
+#: lib/phoenix_kit_web/live/settings/cleanup.ex:135
+#, elixir-autogen, elixir-format
+msgid "Delete decided API approvals after 30 days"
+msgstr "Entschiedene API-Freigaben nach 30 Tagen löschen"
+
+#: lib/phoenix_kit_web/live/settings/cleanup.ex:114
+#, elixir-autogen, elixir-format
+msgid "Delete old activity log entries"
+msgstr "Alte Einträge des Aktivitätsprotokolls löschen"
+
+#: lib/phoenix_kit_web/live/settings/cleanup.ex:123
+#, elixir-autogen, elixir-format
+msgid "Delete old notifications"
+msgstr "Alte Benachrichtigungen löschen"
+
+#: lib/phoenix_kit_web/live/settings/cleanup.ex:129
+#, elixir-autogen, elixir-format
+msgid "Delete the history of finished jobs"
+msgstr "Verlauf abgeschlossener Jobs löschen"
+
+#: lib/phoenix_kit_web/live/settings/cleanup.ex:57
+#, elixir-autogen, elixir-format
+msgid "Enter a whole number of days from 1 to 3650."
+msgstr "Geben Sie eine ganze Zahl von Tagen zwischen 1 und 3650 ein."
+
+#: lib/phoenix_kit_web/live/settings/cleanup.ex:116
+#, elixir-autogen, elixir-format
+msgid "Entries marked as permanent are always kept. Notifications that point to a deleted entry are deleted with it."
+msgstr "Als dauerhaft markierte Einträge bleiben immer erhalten. Benachrichtigungen, die auf einen gelöschten Eintrag verweisen, werden mit ihm gelöscht."
+
+#: lib/phoenix_kit_web/live/settings/cleanup.ex:154
+#, elixir-autogen, elixir-format
+msgid "Everything here is off by default, and an update never switches it on. A daily run permanently deletes the records older than the days you set."
+msgstr "Hier ist standardmäßig alles ausgeschaltet, und ein Update schaltet nichts davon ein. Ein täglicher Lauf löscht Einträge, die älter als die eingestellten Tage sind, endgültig."
+
+#: lib/phoenix_kit_web/live/settings/cleanup.ex:210
+#, elixir-autogen, elixir-format
+msgid "The next daily run will permanently delete the old records of everything you switched on. Continue?"
+msgstr "Der nächste tägliche Lauf löscht die alten Einträge von allem, was Sie eingeschaltet haben, endgültig. Fortfahren?"
+
+#: lib/phoenix_kit_web/live/settings/cleanup.ex:182
+#, elixir-autogen, elixir-format
+msgid "The trash, the bucket log and failed sign-ins have their switches on these pages:"
+msgstr "Die Schalter für den Papierkorb, das Bucket-Protokoll und fehlgeschlagene Anmeldungen befinden sich auf diesen Seiten:"

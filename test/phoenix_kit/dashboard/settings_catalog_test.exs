@@ -16,6 +16,7 @@ defmodule PhoenixKit.Dashboard.SettingsCatalogTest do
     admin_settings_general: ~w(
       lib/phoenix_kit_web/live/settings.ex
       lib/phoenix_kit_web/live/settings.html.heex
+      lib/phoenix_kit_web/live/settings/cleanup.ex
     ),
     admin_settings_authorization: ~w(
       lib/phoenix_kit_web/live/settings/authorization.ex

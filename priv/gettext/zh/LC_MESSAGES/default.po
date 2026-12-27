@@ -1953,6 +1953,7 @@ msgstr "SWIFT/BIC"
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1675
 #: lib/phoenix_kit_web/live/notifications/settings.ex:602
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1180
+#: lib/phoenix_kit_web/live/settings/cleanup.ex:215
 #: lib/phoenix_kit_web/live/settings/crawlers.html.heex:256
 #: lib/phoenix_kit_web/live/settings/crawlers.html.heex:306
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:365
@@ -5701,6 +5702,7 @@ msgstr "需要"
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:547
 #: lib/phoenix_kit/users/permissions.ex:759
 #: lib/phoenix_kit_web/components/profile_settings_tabs.ex:355
+#: lib/phoenix_kit_web/live/settings/cleanup.ex:185
 #: lib/phoenix_kit_web/live/users/media.ex:73
 #: lib/phoenix_kit_web/live/users/media.ex:74
 #: lib/phoenix_kit_web/live/users/media.ex:249
@@ -7820,6 +7822,7 @@ msgstr "查看详情"
 
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:434
 #: lib/phoenix_kit_web/live/settings/authorization.ex:64
+#: lib/phoenix_kit_web/live/settings/cleanup.ex:189
 #, elixir-autogen, elixir-format
 msgid "Authorization"
 msgstr "授权"
@@ -9470,7 +9473,7 @@ msgstr "更换图标"
 msgid "Change image"
 msgstr "更换图片"
 
-#: lib/phoenix_kit_web/live/settings.html.heex:799
+#: lib/phoenix_kit_web/live/settings.html.heex:809
 #, elixir-autogen, elixir-format
 msgid "Changes apply system-wide after \"Save All Settings\". Registration and user defaults are managed on the Users page."
 msgstr "点击“保存所有设置”后，更改将在整个系统生效。注册和用户默认值在“用户”页面中管理。"
@@ -12225,13 +12228,13 @@ msgid "Select Images"
 msgstr "选择图片"
 
 #: lib/phoenix_kit_web/components/media_browser/browser.html.heex:1181
-#: lib/phoenix_kit_web/live/settings.html.heex:816
+#: lib/phoenix_kit_web/live/settings.html.heex:826
 #: lib/phoenix_kit_web/live/settings/authorization.html.heex:1107
 #, elixir-autogen, elixir-format
 msgid "Select Logo"
 msgstr "选择徽标"
 
-#: lib/phoenix_kit_web/live/settings.html.heex:815
+#: lib/phoenix_kit_web/live/settings.html.heex:825
 #, elixir-autogen, elixir-format
 msgid "Select Site Icon"
 msgstr "选择站点图标"
@@ -15439,6 +15442,7 @@ msgid "Failures in one hour that trigger the email"
 msgstr "一小时内触发邮件的失败次数"
 
 #: lib/phoenix_kit_web/live/settings/authorization.html.heex:831
+#: lib/phoenix_kit_web/live/settings/cleanup.ex:176
 #, elixir-autogen, elixir-format
 msgid "Keep records for (days)"
 msgstr "记录保留时间（天）"
@@ -20936,6 +20940,7 @@ msgstr "设置已保存。"
 
 #: lib/phoenix_kit_web/live/settings/api.ex:1422
 #: lib/phoenix_kit_web/live/settings/api.ex:1452
+#: lib/phoenix_kit_web/live/settings/cleanup.ex:69
 #, elixir-autogen, elixir-format
 msgid "The settings could not be saved."
 msgstr "无法保存设置。"
@@ -25975,12 +25980,13 @@ msgstr "为该用户设置新密码（需要管理员权限）"
 msgid "Setting updated"
 msgstr "设置已更新"
 
-#: lib/phoenix_kit_web/live/settings.ex:204
+#: lib/phoenix_kit_web/live/settings.ex:206
 #, elixir-autogen, elixir-format
 msgid "Settings reset to defaults successfully"
 msgstr "设置已成功重置为默认值"
 
-#: lib/phoenix_kit_web/live/settings.ex:305
+#: lib/phoenix_kit_web/live/settings.ex:307
+#: lib/phoenix_kit_web/live/settings/cleanup.ex:66
 #, elixir-autogen, elixir-format
 msgid "Settings updated successfully"
 msgstr "设置更新成功"
@@ -31701,3 +31707,58 @@ msgstr "无法删除该库"
 #, elixir-autogen, elixir-format
 msgid "Used only while the trash is emptied automatically. Until then, a file or folder in the trash can be restored for as long as it is there."
 msgstr "仅在自动清空回收站时使用。在此之前，回收站中的文件或文件夹只要还在其中就可以恢复。"
+
+#: lib/phoenix_kit_web/live/settings/cleanup.ex:136
+#, elixir-autogen, elixir-format
+msgid "Approvals that are still waiting are always kept."
+msgstr "仍在等待的审批始终保留。"
+
+#: lib/phoenix_kit_web/live/settings.ex:144
+#, elixir-autogen, elixir-format
+msgid "Automatic cleanup"
+msgstr "自动清理"
+
+#: lib/phoenix_kit_web/live/settings/cleanup.ex:135
+#, elixir-autogen, elixir-format
+msgid "Delete decided API approvals after 30 days"
+msgstr "30 天后删除已处理的 API 审批"
+
+#: lib/phoenix_kit_web/live/settings/cleanup.ex:114
+#, elixir-autogen, elixir-format
+msgid "Delete old activity log entries"
+msgstr "删除旧的活动日志条目"
+
+#: lib/phoenix_kit_web/live/settings/cleanup.ex:123
+#, elixir-autogen, elixir-format
+msgid "Delete old notifications"
+msgstr "删除旧通知"
+
+#: lib/phoenix_kit_web/live/settings/cleanup.ex:129
+#, elixir-autogen, elixir-format
+msgid "Delete the history of finished jobs"
+msgstr "删除已完成任务的历史记录"
+
+#: lib/phoenix_kit_web/live/settings/cleanup.ex:57
+#, elixir-autogen, elixir-format
+msgid "Enter a whole number of days from 1 to 3650."
+msgstr "请输入 1 到 3650 之间的整数天数。"
+
+#: lib/phoenix_kit_web/live/settings/cleanup.ex:116
+#, elixir-autogen, elixir-format
+msgid "Entries marked as permanent are always kept. Notifications that point to a deleted entry are deleted with it."
+msgstr "标记为永久的条目始终保留。指向已删除条目的通知会随之一并删除。"
+
+#: lib/phoenix_kit_web/live/settings/cleanup.ex:154
+#, elixir-autogen, elixir-format
+msgid "Everything here is off by default, and an update never switches it on. A daily run permanently deletes the records older than the days you set."
+msgstr "此处的所有选项默认关闭，更新也不会将其开启。每日任务会永久删除超过所设天数的记录。"
+
+#: lib/phoenix_kit_web/live/settings/cleanup.ex:210
+#, elixir-autogen, elixir-format
+msgid "The next daily run will permanently delete the old records of everything you switched on. Continue?"
+msgstr "下一次每日任务将永久删除您所开启项目的旧记录。是否继续？"
+
+#: lib/phoenix_kit_web/live/settings/cleanup.ex:182
+#, elixir-autogen, elixir-format
+msgid "The trash, the bucket log and failed sign-ins have their switches on these pages:"
+msgstr "回收站、存储桶日志和失败登录的开关位于以下页面："

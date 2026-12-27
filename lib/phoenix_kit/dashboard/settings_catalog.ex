@@ -115,6 +115,17 @@ defmodule PhoenixKit.Dashboard.SettingsCatalog do
             "Time Format",
             "Default Country for Formats"
           ]
+        },
+        %{
+          label: "Automatic cleanup",
+          tab: "cleanup",
+          keywords: "retention prune delete old records gdpr privacy",
+          items: [
+            "Delete old activity log entries",
+            "Delete old notifications",
+            "Delete the history of finished jobs",
+            "Delete decided API approvals after 30 days"
+          ]
         }
       ]
     },
