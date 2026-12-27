@@ -437,6 +437,23 @@ defmodule PhoenixKitWeb.Live.Modules do
   end
 
   # Special cases with inter-module dependencies
+  # Core's frozen Sitemap has no switch (its card shows none); with
+  # phoenix_kit_seo installed the key is that module's, toggled like any other.
+  defp dispatch_toggle(socket, "sitemap") do
+    if Sitemap.seo_installed?() do
+      generic_toggle(socket, "sitemap")
+    else
+      {:noreply,
+       put_flash(
+         socket,
+         :error,
+         gettext(
+           "The sitemap has moved to phoenix_kit_seo. Install it to switch the sitemap on or off."
+         )
+       )}
+    end
+  end
+
   defp dispatch_toggle(socket, "legal"), do: toggle_legal(socket)
   defp dispatch_toggle(socket, "newsletters"), do: toggle_newsletters(socket)
   defp dispatch_toggle(socket, key), do: generic_toggle(socket, key)
