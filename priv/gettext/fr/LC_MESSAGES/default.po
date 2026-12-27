@@ -31636,6 +31636,11 @@ msgstr "Réponse inattendue d'ElevenLabs"
 msgid "The sitemap has moved to the SEO module. Install phoenix_kit_seo to change these settings or get new features."
 msgstr "Le plan du site a été déplacé dans le module SEO. Installez phoenix_kit_seo pour modifier ces réglages ou obtenir de nouvelles fonctionnalités."
 
+#: lib/phoenix_kit_web/live/settings/website_access.html.heex:453
+#, elixir-autogen, elixir-format
+msgid "While the gate is on, llms.txt answers “not found” to anyone it would stop. With the SEO module installed, the sitemap does the same and no URLs are sent to IndexNow."
+msgstr "Tant que la barrière est active, llms.txt répond « introuvable » à toute personne qu’elle arrêterait. Avec le module SEO installé, le plan du site fait de même et aucune URL n’est envoyée à IndexNow."
+
 #: lib/modules/sitemap/web/settings.html.heex:24
 #, elixir-autogen, elixir-format
 msgid "Your sitemap keeps being generated and served with the settings below, on its schedule as set."

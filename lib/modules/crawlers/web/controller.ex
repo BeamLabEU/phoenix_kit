@@ -14,6 +14,7 @@ defmodule PhoenixKit.Modules.Crawlers.Web.Controller do
   """
   use PhoenixKitWeb, :controller
 
+  alias PhoenixKit.API.Auth, as: APIAuth
   alias PhoenixKit.API.PublicDiscovery
   alias PhoenixKit.Modules.Crawlers
   alias PhoenixKit.Modules.Crawlers.LlmsTxt
@@ -22,8 +23,14 @@ defmodule PhoenixKit.Modules.Crawlers.Web.Controller do
 
   @cache_max_age 3600
 
+  # 404 too to an address the website password gate does not let through:
+  # a closed pre-production site does not describe itself to crawlers.
   def llms_txt(conn, _params) do
-    if Crawlers.module_enabled?() do
+    # Read once and kept: a later read that fails answers "off", and a copy for
+    # an address the gate let through must never become publicly cacheable.
+    conn = assign(conn, :llms_gate_on, Gate.enabled?())
+
+    if Crawlers.module_enabled?() and not APIAuth.gated?(conn, :public) do
       conn
       |> put_resp_content_type("text/markdown")
       |> put_resp_header("cache-control", "public, max-age=#{@cache_max_age}")
@@ -35,8 +42,8 @@ defmodule PhoenixKit.Modules.Crawlers.Web.Controller do
 
   # While the public API is published (`PhoenixKit.API.PublicDiscovery.check/1`)
   # the file ends with its section and points to the API catalog. With the
-  # website gate on that depends on the client address, so a shared cache must
-  # not keep the answer.
+  # website gate on, whether the file is served at all depends on the client
+  # address (llms_txt/2), so a shared cache must not keep any answer.
   defp put_api_section(conn) do
     host_sections = host_sections(conn)
 
@@ -56,7 +63,9 @@ defmodule PhoenixKit.Modules.Crawlers.Web.Controller do
         |> send_resp(200, body)
 
       :hidden ->
-        send_resp(conn, 200, LlmsTxt.build(host_sections: host_sections))
+        conn
+        |> put_gate_cache_control()
+        |> send_resp(200, LlmsTxt.build(host_sections: host_sections))
     end
   end
 
@@ -88,7 +97,7 @@ defmodule PhoenixKit.Modules.Crawlers.Web.Controller do
   defp primary, do: Languages.primary_language_code()
 
   defp put_gate_cache_control(conn) do
-    if Gate.enabled?(),
+    if conn.assigns[:llms_gate_on] == true or Gate.enabled?(),
       do: put_resp_header(conn, "cache-control", "private, no-store"),
       else: conn
   end

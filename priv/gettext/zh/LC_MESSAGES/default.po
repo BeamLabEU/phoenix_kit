@@ -31647,6 +31647,11 @@ msgstr "ElevenLabs 返回了意外的响应"
 msgid "The sitemap has moved to the SEO module. Install phoenix_kit_seo to change these settings or get new features."
 msgstr "站点地图已移至 SEO 模块。请安装 phoenix_kit_seo 以更改这些设置或获取新功能。"
 
+#: lib/phoenix_kit_web/live/settings/website_access.html.heex:453
+#, elixir-autogen, elixir-format
+msgid "While the gate is on, llms.txt answers “not found” to anyone it would stop. With the SEO module installed, the sitemap does the same and no URLs are sent to IndexNow."
+msgstr "门禁开启期间，llms.txt 会对任何被门禁拦下的访问者返回“未找到”。安装 SEO 模块后，站点地图也会这样做，并且不会向 IndexNow 发送任何 URL。"
+
 #: lib/modules/sitemap/web/settings.html.heex:24
 #, elixir-autogen, elixir-format
 msgid "Your sitemap keeps being generated and served with the settings below, on its schedule as set."
