@@ -155,7 +155,7 @@ defmodule PhoenixKit.Install.ObanConfigTest do
       # (:timer.minutes(5) is the "more aggressive period" sample), is in
       # exactly the window where a long job is rescued mid-flight and runs
       # twice. Presence alone is not what's worth checking.
-      for minutes <- [5, 29, 30] do
+      for minutes <- [5, 30, 45, 50] do
         content = """
         config :my_app, Oban,
           plugins: [
@@ -172,7 +172,7 @@ defmodule PhoenixKit.Install.ObanConfigTest do
     end
 
     test "leaves an already-safe rescue_after alone" do
-      for minutes <- [31, 60, 120] do
+      for minutes <- [51, 60, 120] do
         content = """
         config :my_app, Oban,
           plugins: [
@@ -308,6 +308,21 @@ defmodule PhoenixKit.Install.ObanConfigTest do
       assert rescue_after > longest_worker_timeout,
              "rescue_after (#{rescue_after}ms) must exceed #{inspect(slowest)}'s " <>
                "timeout/1 (#{longest_worker_timeout}ms)"
+
+      # The floor an existing entry is raised from follows the same worker: a
+      # host entry equal to the longest timeout is still unsafe and is raised.
+      longest_minutes = div(longest_worker_timeout + 59_999, 60_000)
+
+      at_floor = """
+      config :my_app, Oban,
+        plugins: [
+          {Oban.Plugins.Lifeline, rescue_after: :timer.minutes(#{longest_minutes})}
+        ]
+      """
+
+      refute ObanConfig.ensure_lifeline_plugin(at_floor, "my_app") == at_floor,
+             "a rescue_after of #{longest_minutes} minutes (#{inspect(slowest)}'s timeout/1) " <>
+               "must be raised, not left alone"
     end
   end
 

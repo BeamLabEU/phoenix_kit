@@ -126,10 +126,11 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
   @switches [prefix: :string, exit_code: :boolean, fingerprint: :boolean]
   @aliases [p: :prefix]
 
-  # The longest timeout/1 any worker PhoenixKit ships declares
-  # (Storage.Jobs.Reconcile). A Lifeline rescue_after at or below this is
-  # unsafe by construction — see check_lifeline_plugin/2.
-  @lifeline_min_rescue_after :timer.minutes(30)
+  # The longest timeout/1 any worker a PhoenixKit package ships declares
+  # (phoenix_kit_seo's sitemap build; core's own longest is Storage.Jobs.Reconcile
+  # at 30). A Lifeline rescue_after at or below this is unsafe by construction —
+  # see check_lifeline_plugin/2.
+  @lifeline_min_rescue_after :timer.minutes(50)
 
   @impl Mix.Task
   def run(argv) do
@@ -1997,7 +1998,7 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
          base <>
            " Oban.Plugins.Lifeline is configured with rescue_after: #{div(rescue_after, 60_000)} " <>
            "minutes, at or below the longest job PhoenixKit ships " <>
-           "(Storage.Jobs.Reconcile, #{div(@lifeline_min_rescue_after, 60_000)} minutes). " <>
+           "(phoenix_kit_seo's sitemap build, #{div(@lifeline_min_rescue_after, 60_000)} minutes). " <>
            "Lifeline rescues purely by elapsed time and never checks whether the executing node " <>
            "is alive, so a job still running at that mark is rescued and executes a second time " <>
            "concurrently. Raise it above your longest-running job (60 minutes is Oban's default)."}
