@@ -113,5 +113,5 @@
   "webtransport": {:hex, :webtransport, "0.5.16", "27f9a6f81f2cf11313148c5706416ea9472d949b41fc1dac44fb181ad15f805d", [:rebar3], [{:h2, "~> 0.20.0", [hex: :h2, repo: "hexpm", optional: false]}, {:quic, "~> 3.4.0", [hex: :quic, repo: "hexpm", optional: false]}], "hexpm", "961951228cf8f0dcd8486dc8353f3eb23ab0aa3c79cee3f0d18a0880985059ff"},
   "x509": {:hex, :x509, "0.9.2", "a75aa605348abd905990f3d2dc1b155fcde4e030fa2f90c4a91534405dce0f6e", [:mix], [], "hexpm", "4c5ede75697e565d4b0f5be04c3b71bb1fd3a090ea243af4bd7dae144e48cfc7"},
   "yamerl": {:hex, :yamerl, "0.10.0", "4ff81fee2f1f6a46f1700c0d880b24d193ddb74bd14ef42cb0bcf46e81ef2f8e", [:rebar3], [], "hexpm", "346adb2963f1051dc837a2364e4acf6eb7d80097c0f53cbdc3046ec8ec4b4e6e"},
-  "yaml_elixir": {:hex, :yaml_elixir, "2.13.1", "61d47ba4d93731118ae9bd8f5c471979667f05f3fa2aaeb961aebb4932313dea", [:mix], [{:yamerl, "~> 0.10", [hex: :yamerl, repo: "hexpm", optional: false]}], "hexpm", "39744624c4521281e9ede8f5b8f7bf54654f874ec0626606ffe0f86e5c1e72b6"},
+  "yaml_elixir": {:hex, :yaml_elixir, "2.14.0", "9e7541bac4aa8508734b208c18966de4a45485a1cab14045a90bcc3782f62d61", [:mix], [{:yamerl, "~> 0.10", [hex: :yamerl, repo: "hexpm", optional: false]}], "hexpm", "2c73205e1cd438623a0d9c09b0abf6ee0bd6d72a21e1938ab26caefbea329f81"},
 }
