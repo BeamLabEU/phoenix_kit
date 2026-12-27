@@ -22,6 +22,16 @@ msgstr ""
 msgid "OAuth authentication is not available. Please install the required dependencies (ueberauth, ueberauth_%{provider}) and configure your application. See PhoenixKit documentation for details."
 msgstr ""
 
+#: lib/phoenix_kit_web/live/notifications/settings.ex:387
+#, elixir-autogen, elixir-format
+msgid "Paused after a delivery failed for good: %{reason}"
+msgstr ""
+
+#: lib/phoenix_kit_web/live/notifications/settings.ex:392
+#, elixir-autogen, elixir-format
+msgid "Paused · Turn back on"
+msgstr ""
+
 #: lib/phoenix_kit_web/users/oauth.ex:501
 #, elixir-format
 msgid "OAuth authentication is not configured. Please contact your administrator."
@@ -723,7 +733,7 @@ msgstr ""
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1468
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1721
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:170
-#: lib/phoenix_kit_web/live/notifications/settings.ex:600
+#: lib/phoenix_kit_web/live/notifications/settings.ex:659
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1058
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1177
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1281
@@ -1957,7 +1967,7 @@ msgstr ""
 #: lib/phoenix_kit_web/live/components/push_notifications_card.ex:272
 #: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:437
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1687
-#: lib/phoenix_kit_web/live/notifications/settings.ex:602
+#: lib/phoenix_kit_web/live/notifications/settings.ex:661
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1180
 #: lib/phoenix_kit_web/live/settings/cleanup.ex:215
 #: lib/phoenix_kit_web/live/settings/crawlers.html.heex:256
@@ -2003,7 +2013,7 @@ msgstr ""
 #: lib/phoenix_kit_web/components/core/save_button.ex:64
 #: lib/phoenix_kit_web/components/media_canvas_viewer.html.heex:888
 #: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:494
-#: lib/phoenix_kit_web/live/notifications/settings.ex:317
+#: lib/phoenix_kit_web/live/notifications/settings.ex:358
 #: lib/phoenix_kit_web/live/settings/integration_form.ex:906
 #, elixir-autogen, elixir-format
 msgid "Saved"
@@ -6156,7 +6166,7 @@ msgid "48 hours"
 msgstr ""
 
 #: lib/modules/sitemap/web/settings.html.heex:610
-#: lib/phoenix_kit_web/live/notifications/settings.ex:612
+#: lib/phoenix_kit_web/live/notifications/settings.ex:671
 #, elixir-autogen
 msgid "Weekly"
 msgstr ""
@@ -10430,13 +10440,13 @@ msgstr ""
 msgid "After-registration path"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:374
-#: lib/phoenix_kit_web/live/notifications/settings.ex:477
+#: lib/phoenix_kit_web/live/notifications/settings.ex:430
+#: lib/phoenix_kit_web/live/notifications/settings.ex:536
 #, elixir-autogen, elixir-format
 msgid "Aggregation"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:121
+#: lib/phoenix_kit_web/live/notifications/settings.ex:142
 #, elixir-autogen, elixir-format
 msgid "Aggregation updated."
 msgstr ""
@@ -10471,7 +10481,7 @@ msgstr ""
 msgid "Auto follows the port: 465 means implicit TLS, anything else STARTTLS (required when a login is set). Choose explicitly for a relay that ignores that convention."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:580
+#: lib/phoenix_kit_web/live/notifications/settings.ex:639
 #, elixir-autogen, elixir-format
 msgid "Batch high-volume types into periodic summaries — set a cadence per delivery mode."
 msgstr ""
@@ -10516,7 +10526,7 @@ msgstr ""
 msgid "Check it by default (users can still untick it)"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:293
+#: lib/phoenix_kit_web/live/notifications/settings.ex:334
 #, elixir-autogen, elixir-format
 msgid "Choose which notifications you receive, and where"
 msgstr ""
@@ -10633,7 +10643,7 @@ msgstr ""
 msgid "Could not set default send profile"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:124
+#: lib/phoenix_kit_web/live/notifications/settings.ex:145
 #, elixir-autogen, elixir-format
 msgid "Could not update aggregation."
 msgstr ""
@@ -10679,7 +10689,7 @@ msgstr ""
 msgid "Currently effective:"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:611
+#: lib/phoenix_kit_web/live/notifications/settings.ex:670
 #, elixir-autogen, elixir-format
 msgid "Daily"
 msgstr ""
@@ -10764,7 +10774,7 @@ msgstr ""
 msgid "Enter a recipient email address"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:610
+#: lib/phoenix_kit_web/live/notifications/settings.ex:669
 #, elixir-autogen, elixir-format
 msgid "Every 12 hours"
 msgstr ""
@@ -10807,7 +10817,7 @@ msgstr ""
 msgid "Full Access"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:609
+#: lib/phoenix_kit_web/live/notifications/settings.ex:668
 #, elixir-autogen, elixir-format
 msgid "Hourly"
 msgstr ""
@@ -10817,7 +10827,7 @@ msgstr ""
 msgid "If offered (default)"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:608
+#: lib/phoenix_kit_web/live/notifications/settings.ex:667
 #, elixir-autogen, elixir-format
 msgid "Immediate"
 msgstr ""
@@ -10827,8 +10837,8 @@ msgstr ""
 msgid "Implicit TLS / SMTPS"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:331
-#: lib/phoenix_kit_web/live/notifications/settings.ex:573
+#: lib/phoenix_kit_web/live/notifications/settings.ex:372
+#: lib/phoenix_kit_web/live/notifications/settings.ex:632
 #, elixir-autogen, elixir-format
 msgid "In-app"
 msgstr ""
@@ -10962,7 +10972,7 @@ msgid "My Notifications"
 msgstr ""
 
 #: lib/phoenix_kit_web/live/notifications/settings.ex:50
-#: lib/phoenix_kit_web/live/notifications/settings.ex:292
+#: lib/phoenix_kit_web/live/notifications/settings.ex:333
 #, elixir-autogen, elixir-format
 msgid "My Settings"
 msgstr ""
@@ -13060,27 +13070,27 @@ msgstr ""
 msgid "unrecognised key state"
 msgstr ""
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:330
+#: lib/phoenix_kit/notifications/digest_worker.ex:372
 #, elixir-autogen, elixir-format
 msgid "You have %{count} new %{label} %{period}."
 msgstr ""
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:341
+#: lib/phoenix_kit/notifications/digest_worker.ex:383
 #, elixir-autogen, elixir-format
 msgid "in the last 12 hours"
 msgstr ""
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:344
+#: lib/phoenix_kit/notifications/digest_worker.ex:386
 #, elixir-autogen, elixir-format
 msgid "in the last day"
 msgstr ""
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:338
+#: lib/phoenix_kit/notifications/digest_worker.ex:380
 #, elixir-autogen, elixir-format
 msgid "in the last hour"
 msgstr ""
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:347
+#: lib/phoenix_kit/notifications/digest_worker.ex:389
 #, elixir-autogen, elixir-format
 msgid "in the last week"
 msgstr ""
@@ -28404,8 +28414,8 @@ msgstr ""
 msgid "Only an Owner can change this."
 msgstr ""
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:388
-#: lib/phoenix_kit_web/live/notifications/settings.ex:439
+#: lib/phoenix_kit_web/live/notifications/settings.ex:444
+#: lib/phoenix_kit_web/live/notifications/settings.ex:499
 #, elixir-autogen, elixir-format
 msgid "%{line} in the inbox"
 msgstr ""
@@ -28440,25 +28450,25 @@ msgstr ""
 msgid "Browse more"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:349
+#: lib/phoenix_kit_web/live/notifications/settings.ex:405
 #: lib/phoenix_kit_web/live/settings/console.ex:423
 #, elixir-autogen, elixir-format
 msgid "Connect"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:518
-#: lib/phoenix_kit_web/live/notifications/settings.ex:519
+#: lib/phoenix_kit_web/live/notifications/settings.ex:577
+#: lib/phoenix_kit_web/live/notifications/settings.ex:578
 #, elixir-autogen, elixir-format
 msgid "Connect %{channel} first"
 msgstr ""
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:326
+#: lib/phoenix_kit_web/live/notifications/settings.ex:367
 #, elixir-autogen, elixir-format
 msgid "Could not save — the switches show what is stored."
 msgstr ""
 
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1777
-#: lib/phoenix_kit_web/live/notifications/settings.ex:502
+#: lib/phoenix_kit_web/live/notifications/settings.ex:561
 #, elixir-autogen, elixir-format
 msgid "For example: %{example}"
 msgstr ""
@@ -29015,14 +29025,14 @@ msgstr ""
 msgid "(open it to read the rest)"
 msgstr "(open it to read the rest)"
 
-#: lib/phoenix_kit/notifications/push.ex:538
+#: lib/phoenix_kit/notifications/push.ex:557
 #, elixir-autogen, elixir-format
 msgid "%{count} notification pending"
 msgid_plural "%{count} notifications pending"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/phoenix_kit/notifications/push.ex:525
+#: lib/phoenix_kit/notifications/push.ex:544
 #, elixir-autogen, elixir-format
 msgid "%{count} notification pending — latest: %{line}"
 msgid_plural "%{count} notifications pending — latest: %{line}"
@@ -29089,8 +29099,8 @@ msgstr ""
 msgid "It may be for another account, or it is too old. Sign in with the account it is for to see it."
 msgstr ""
 
-#: lib/phoenix_kit/notifications/push.ex:523
-#: lib/phoenix_kit/notifications/push.ex:536
+#: lib/phoenix_kit/notifications/push.ex:542
+#: lib/phoenix_kit/notifications/push.ex:555
 #, elixir-autogen, elixir-format
 msgid "New notification"
 msgstr ""

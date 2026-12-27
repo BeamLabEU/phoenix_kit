@@ -16,6 +16,16 @@ msgstr ""
 msgid "OAuth authentication is not available. Please install the required dependencies (ueberauth, ueberauth_%{provider}) and configure your application. See PhoenixKit documentation for details."
 msgstr "OAuth 认证不可用。请安装所需依赖（ueberauth、ueberauth_%{provider}）并配置您的应用程序。详情请参阅 PhoenixKit 文档。"
 
+#: lib/phoenix_kit_web/live/notifications/settings.ex:387
+#, elixir-autogen, elixir-format
+msgid "Paused after a delivery failed for good: %{reason}"
+msgstr "某次投递永久失败后已暂停：%{reason}"
+
+#: lib/phoenix_kit_web/live/notifications/settings.ex:392
+#, elixir-autogen, elixir-format
+msgid "Paused · Turn back on"
+msgstr "已暂停 · 重新开启"
+
 #: lib/phoenix_kit_web/users/oauth.ex:501
 #, elixir-format
 msgid "OAuth authentication is not configured. Please contact your administrator."
@@ -717,7 +727,7 @@ msgstr "项目符号列表"
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1468
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1721
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:170
-#: lib/phoenix_kit_web/live/notifications/settings.ex:600
+#: lib/phoenix_kit_web/live/notifications/settings.ex:659
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1058
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1177
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1281
@@ -1951,7 +1961,7 @@ msgstr "SWIFT/BIC"
 #: lib/phoenix_kit_web/live/components/push_notifications_card.ex:272
 #: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:437
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1687
-#: lib/phoenix_kit_web/live/notifications/settings.ex:602
+#: lib/phoenix_kit_web/live/notifications/settings.ex:661
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1180
 #: lib/phoenix_kit_web/live/settings/cleanup.ex:215
 #: lib/phoenix_kit_web/live/settings/crawlers.html.heex:256
@@ -1997,7 +2007,7 @@ msgstr "保存偏好设置"
 #: lib/phoenix_kit_web/components/core/save_button.ex:64
 #: lib/phoenix_kit_web/components/media_canvas_viewer.html.heex:888
 #: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:494
-#: lib/phoenix_kit_web/live/notifications/settings.ex:317
+#: lib/phoenix_kit_web/live/notifications/settings.ex:358
 #: lib/phoenix_kit_web/live/settings/integration_form.ex:906
 #, elixir-autogen, elixir-format
 msgid "Saved"
@@ -6146,7 +6156,7 @@ msgid "48 hours"
 msgstr "48 小时"
 
 #: lib/modules/sitemap/web/settings.html.heex:610
-#: lib/phoenix_kit_web/live/notifications/settings.ex:612
+#: lib/phoenix_kit_web/live/notifications/settings.ex:671
 #, elixir-autogen
 msgid "Weekly"
 msgstr "每周"
@@ -10396,13 +10406,13 @@ msgstr "登录后路径"
 msgid "After-registration path"
 msgstr "注册后路径"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:374
-#: lib/phoenix_kit_web/live/notifications/settings.ex:477
+#: lib/phoenix_kit_web/live/notifications/settings.ex:430
+#: lib/phoenix_kit_web/live/notifications/settings.ex:536
 #, elixir-autogen, elixir-format
 msgid "Aggregation"
 msgstr "汇总"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:121
+#: lib/phoenix_kit_web/live/notifications/settings.ex:142
 #, elixir-autogen, elixir-format
 msgid "Aggregation updated."
 msgstr "汇总已更新。"
@@ -10437,7 +10447,7 @@ msgstr "自动（根据端口）"
 msgid "Auto follows the port: 465 means implicit TLS, anything else STARTTLS (required when a login is set). Choose explicitly for a relay that ignores that convention."
 msgstr "“自动”根据端口判断：465 表示隐式 TLS，其他端口使用 STARTTLS（设置登录名时必须）。如果中继不遵循此约定，请明确选择。"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:580
+#: lib/phoenix_kit_web/live/notifications/settings.ex:639
 #, elixir-autogen, elixir-format
 msgid "Batch high-volume types into periodic summaries — set a cadence per delivery mode."
 msgstr "将高频类型批量合并为定期摘要，并为每种送达方式设置频率。"
@@ -10484,7 +10494,7 @@ msgstr "证书验证"
 msgid "Check it by default (users can still untick it)"
 msgstr "默认勾选（用户仍可取消勾选）"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:293
+#: lib/phoenix_kit_web/live/notifications/settings.ex:334
 #, elixir-autogen, elixir-format
 msgid "Choose which notifications you receive, and where"
 msgstr "选择您接收哪些通知以及接收渠道"
@@ -10601,7 +10611,7 @@ msgstr "无法发送测试邮件：发送集成缺少必填字段：%{fields}"
 msgid "Could not set default send profile"
 msgstr "无法设置默认发送配置"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:124
+#: lib/phoenix_kit_web/live/notifications/settings.ex:145
 #, elixir-autogen, elixir-format
 msgid "Could not update aggregation."
 msgstr "无法更新汇总。"
@@ -10647,7 +10657,7 @@ msgstr "凭据有效，但无权调用 GetSendQuota，未验证发送能力"
 msgid "Currently effective:"
 msgstr "当前生效："
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:611
+#: lib/phoenix_kit_web/live/notifications/settings.ex:670
 #, elixir-autogen, elixir-format
 msgid "Daily"
 msgstr "每天"
@@ -10732,7 +10742,7 @@ msgstr "加密"
 msgid "Enter a recipient email address"
 msgstr "请输入收件人邮箱地址"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:610
+#: lib/phoenix_kit_web/live/notifications/settings.ex:669
 #, elixir-autogen, elixir-format
 msgid "Every 12 hours"
 msgstr "每 12 小时"
@@ -10775,7 +10785,7 @@ msgstr "发件人名称"
 msgid "Full Access"
 msgstr "完全访问"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:609
+#: lib/phoenix_kit_web/live/notifications/settings.ex:668
 #, elixir-autogen, elixir-format
 msgid "Hourly"
 msgstr "每小时"
@@ -10785,7 +10795,7 @@ msgstr "每小时"
 msgid "If offered (default)"
 msgstr "如果支持（默认）"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:608
+#: lib/phoenix_kit_web/live/notifications/settings.ex:667
 #, elixir-autogen, elixir-format
 msgid "Immediate"
 msgstr "立即"
@@ -10795,8 +10805,8 @@ msgstr "立即"
 msgid "Implicit TLS / SMTPS"
 msgstr "隐式 TLS / SMTPS"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:331
-#: lib/phoenix_kit_web/live/notifications/settings.ex:573
+#: lib/phoenix_kit_web/live/notifications/settings.ex:372
+#: lib/phoenix_kit_web/live/notifications/settings.ex:632
 #, elixir-autogen, elixir-format
 msgid "In-app"
 msgstr "应用内"
@@ -10930,7 +10940,7 @@ msgid "My Notifications"
 msgstr "我的通知"
 
 #: lib/phoenix_kit_web/live/notifications/settings.ex:50
-#: lib/phoenix_kit_web/live/notifications/settings.ex:292
+#: lib/phoenix_kit_web/live/notifications/settings.ex:333
 #, elixir-autogen, elixir-format
 msgid "My Settings"
 msgstr "我的设置"
@@ -13028,27 +13038,27 @@ msgstr "由 secret_key_base 派生"
 msgid "unrecognised key state"
 msgstr "无法识别的密钥状态"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:330
+#: lib/phoenix_kit/notifications/digest_worker.ex:372
 #, elixir-autogen, elixir-format
 msgid "You have %{count} new %{label} %{period}."
 msgstr "%{period}您有 %{count} 条新的%{label}。"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:341
+#: lib/phoenix_kit/notifications/digest_worker.ex:383
 #, elixir-autogen, elixir-format
 msgid "in the last 12 hours"
 msgstr "过去 12 小时内"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:344
+#: lib/phoenix_kit/notifications/digest_worker.ex:386
 #, elixir-autogen, elixir-format
 msgid "in the last day"
 msgstr "过去一天内"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:338
+#: lib/phoenix_kit/notifications/digest_worker.ex:380
 #, elixir-autogen, elixir-format
 msgid "in the last hour"
 msgstr "过去一小时内"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:347
+#: lib/phoenix_kit/notifications/digest_worker.ex:389
 #, elixir-autogen, elixir-format
 msgid "in the last week"
 msgstr "过去一周内"
@@ -28413,8 +28423,8 @@ msgstr "开启“更改密码会终止个人密钥和连接”设置（API 设�
 msgid "Only an Owner can change this."
 msgstr "只有 Owner 可以更改此项。"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:388
-#: lib/phoenix_kit_web/live/notifications/settings.ex:439
+#: lib/phoenix_kit_web/live/notifications/settings.ex:444
+#: lib/phoenix_kit_web/live/notifications/settings.ex:499
 #, elixir-autogen, elixir-format
 msgid "%{line} in the inbox"
 msgstr "%{line}（收件箱）"
@@ -28449,25 +28459,25 @@ msgstr "Anna 回复了你的评论。"
 msgid "Browse more"
 msgstr "浏览更多"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:349
+#: lib/phoenix_kit_web/live/notifications/settings.ex:405
 #: lib/phoenix_kit_web/live/settings/console.ex:423
 #, elixir-autogen, elixir-format
 msgid "Connect"
 msgstr "连接"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:518
-#: lib/phoenix_kit_web/live/notifications/settings.ex:519
+#: lib/phoenix_kit_web/live/notifications/settings.ex:577
+#: lib/phoenix_kit_web/live/notifications/settings.ex:578
 #, elixir-autogen, elixir-format
 msgid "Connect %{channel} first"
 msgstr "请先连接 %{channel}"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:326
+#: lib/phoenix_kit_web/live/notifications/settings.ex:367
 #, elixir-autogen, elixir-format
 msgid "Could not save — the switches show what is stored."
 msgstr "无法保存——开关显示的是已保存的状态。"
 
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1777
-#: lib/phoenix_kit_web/live/notifications/settings.ex:502
+#: lib/phoenix_kit_web/live/notifications/settings.ex:561
 #, elixir-autogen, elixir-format
 msgid "For example: %{example}"
 msgstr "例如：%{example}"
@@ -29024,13 +29034,13 @@ msgstr "部分内容为继承，并非此类型自有。保持不变即继续继
 msgid "(open it to read the rest)"
 msgstr "（打开以阅读全文）"
 
-#: lib/phoenix_kit/notifications/push.ex:538
+#: lib/phoenix_kit/notifications/push.ex:557
 #, elixir-autogen, elixir-format
 msgid "%{count} notification pending"
 msgid_plural "%{count} notifications pending"
 msgstr[0] "%{count} 条待处理通知"
 
-#: lib/phoenix_kit/notifications/push.ex:525
+#: lib/phoenix_kit/notifications/push.ex:544
 #, elixir-autogen, elixir-format
 msgid "%{count} notification pending — latest: %{line}"
 msgid_plural "%{count} notifications pending — latest: %{line}"
@@ -29096,8 +29106,8 @@ msgstr "它是发给 %{target} 的。"
 msgid "It may be for another account, or it is too old. Sign in with the account it is for to see it."
 msgstr "它可能是发给另一个账户的，或已过期。请使用对应账户登录后查看。"
 
-#: lib/phoenix_kit/notifications/push.ex:523
-#: lib/phoenix_kit/notifications/push.ex:536
+#: lib/phoenix_kit/notifications/push.ex:542
+#: lib/phoenix_kit/notifications/push.ex:555
 #, elixir-autogen, elixir-format
 msgid "New notification"
 msgstr "新通知"

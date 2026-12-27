@@ -139,9 +139,19 @@ defmodule PhoenixKit.Integration.Notifications.SourceUuidTest do
     test "a retried job yields the same source_uuid; another window a different one", %{
       user: user
     } do
-      first = DateTime.from_naive!(~N[2026-12-02 10:00:00], "Etc/UTC")
+      # The next hourly tick: the reply logged in setup is in the hour before it.
+      now = DateTime.utc_now()
+      first = DateTime.add(%{now | minute: 0, second: 0, microsecond: {0, 6}}, 3600, :second)
       retried = DateTime.add(first, 95, :second)
       next_hour = DateTime.add(first, 3600, :second)
+
+      # And a reply in the hour after it, for the next window's digest.
+      later_entry = reply_entry(register!("src-actor-later"), user)
+
+      Repo.update_all(
+        from(e in PhoenixKit.Activity.Entry, where: e.uuid == ^later_entry.uuid),
+        set: [inserted_at: DateTime.add(first, 60, :second)]
+      )
 
       assert :ok = DigestWorker.perform(digest_job("hourly", first))
       assert_received {:spec_delivered, one}
@@ -162,6 +172,33 @@ defmodule PhoenixKit.Integration.Notifications.SourceUuidTest do
       assert again.source_uuid == one.source_uuid
       assert rescheduled.source_uuid == one.source_uuid
       assert later.source_uuid != one.source_uuid
+    end
+
+    test "a job that runs late counts its own window, not the period before now", %{user: user} do
+      now = DateTime.utc_now()
+      tick = DateTime.add(%{now | minute: 0, second: 0, microsecond: {0, 6}}, 3600, :second)
+      actor = register!("src-actor-window")
+
+      # One reply before the previous tick's window began, and one after this
+      # tick: neither belongs to this job, however late it executes.
+      for at <- [DateTime.add(tick, -3601, :second), DateTime.add(tick, 30, :second)] do
+        entry = reply_entry(actor, user)
+
+        Repo.update_all(from(e in PhoenixKit.Activity.Entry, where: e.uuid == ^entry.uuid),
+          set: [inserted_at: at]
+        )
+      end
+
+      assert DigestWorker.job_range(digest_job("hourly", tick), "hourly") ==
+               {DateTime.add(tick, -3600, :second), tick}
+
+      # Executed seven minutes late (`scheduled_at` moved by a retry).
+      assert :ok =
+               DigestWorker.perform(digest_job("hourly", tick, DateTime.add(tick, 420, :second)))
+
+      assert_received {:spec_delivered, envelope}
+      # Only the reply logged in setup.
+      assert envelope.text =~ "You have 1 new"
     end
 
     test "the key differs by user, type and cadence" do

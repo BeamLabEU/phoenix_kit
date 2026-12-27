@@ -21,6 +21,16 @@ msgstr ""
 msgid "OAuth authentication is not available. Please install the required dependencies (ueberauth, ueberauth_%{provider}) and configure your application. See PhoenixKit documentation for details."
 msgstr "OAuth autentimine ei ole saadaval. Palun paigaldage vajalikud sõltuvused (ueberauth, ueberauth_%{provider}) ja seadistage oma rakendus. Täpsema info leiate PhoenixKiti dokumentatsioonist."
 
+#: lib/phoenix_kit_web/live/notifications/settings.ex:387
+#, elixir-autogen, elixir-format
+msgid "Paused after a delivery failed for good: %{reason}"
+msgstr "Peatatud pärast seda, kui saatmine lõplikult ebaõnnestus: %{reason}"
+
+#: lib/phoenix_kit_web/live/notifications/settings.ex:392
+#, elixir-autogen, elixir-format
+msgid "Paused · Turn back on"
+msgstr "Peatatud · Lülita uuesti sisse"
+
 #: lib/phoenix_kit_web/users/oauth.ex:501
 #, elixir-format
 msgid "OAuth authentication is not configured. Please contact your administrator."
@@ -726,7 +736,7 @@ msgstr "Punktloend"
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1468
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1721
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:170
-#: lib/phoenix_kit_web/live/notifications/settings.ex:600
+#: lib/phoenix_kit_web/live/notifications/settings.ex:659
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1058
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1177
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1281
@@ -1960,7 +1970,7 @@ msgstr "SWIFT/BIC"
 #: lib/phoenix_kit_web/live/components/push_notifications_card.ex:272
 #: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:437
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1687
-#: lib/phoenix_kit_web/live/notifications/settings.ex:602
+#: lib/phoenix_kit_web/live/notifications/settings.ex:661
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1180
 #: lib/phoenix_kit_web/live/settings/cleanup.ex:215
 #: lib/phoenix_kit_web/live/settings/crawlers.html.heex:256
@@ -2006,7 +2016,7 @@ msgstr "Salvesta eelistused"
 #: lib/phoenix_kit_web/components/core/save_button.ex:64
 #: lib/phoenix_kit_web/components/media_canvas_viewer.html.heex:888
 #: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:494
-#: lib/phoenix_kit_web/live/notifications/settings.ex:317
+#: lib/phoenix_kit_web/live/notifications/settings.ex:358
 #: lib/phoenix_kit_web/live/settings/integration_form.ex:906
 #, elixir-autogen, elixir-format
 msgid "Saved"
@@ -6161,7 +6171,7 @@ msgid "48 hours"
 msgstr "48 tundi"
 
 #: lib/modules/sitemap/web/settings.html.heex:610
-#: lib/phoenix_kit_web/live/notifications/settings.ex:612
+#: lib/phoenix_kit_web/live/notifications/settings.ex:671
 #, elixir-autogen
 msgid "Weekly"
 msgstr "Iga nädal"
@@ -10439,13 +10449,13 @@ msgstr "Tee pärast sisselogimist"
 msgid "After-registration path"
 msgstr "Tee pärast registreerimist"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:374
-#: lib/phoenix_kit_web/live/notifications/settings.ex:477
+#: lib/phoenix_kit_web/live/notifications/settings.ex:430
+#: lib/phoenix_kit_web/live/notifications/settings.ex:536
 #, elixir-autogen, elixir-format
 msgid "Aggregation"
 msgstr "Koondteated"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:121
+#: lib/phoenix_kit_web/live/notifications/settings.ex:142
 #, elixir-autogen, elixir-format
 msgid "Aggregation updated."
 msgstr "Koondteadete seaded on uuendatud."
@@ -10480,7 +10490,7 @@ msgstr "Automaatne (pordi järgi)"
 msgid "Auto follows the port: 465 means implicit TLS, anything else STARTTLS (required when a login is set). Choose explicitly for a relay that ignores that convention."
 msgstr "„Automaatne“ lähtub pordist: 465 tähendab kaudset TLS-i, kõik muu STARTTLS-i (nõutav, kui kasutajanimi on määratud). Valige käsitsi, kui relee seda tava ei järgi."
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:580
+#: lib/phoenix_kit_web/live/notifications/settings.ex:639
 #, elixir-autogen, elixir-format
 msgid "Batch high-volume types into periodic summaries — set a cadence per delivery mode."
 msgstr "Koondage sagedased teavitusetüübid perioodilistesse kokkuvõtetesse — määrake sagedus iga edastusviisi jaoks."
@@ -10525,7 +10535,7 @@ msgstr "Sertifikaadi kontroll"
 msgid "Check it by default (users can still untick it)"
 msgstr "Märgi vaikimisi (kasutaja saab linnukese eemaldada)"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:293
+#: lib/phoenix_kit_web/live/notifications/settings.ex:334
 #, elixir-autogen, elixir-format
 msgid "Choose which notifications you receive, and where"
 msgstr "Valige, milliseid teavitusi te saate ja kuhu"
@@ -10642,7 +10652,7 @@ msgstr "Testkirja ei saanud saata: saatmisintegratsioonis on täitmata kohustusl
 msgid "Could not set default send profile"
 msgstr "Vaikimisi saatmisprofiili ei saanud määrata"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:124
+#: lib/phoenix_kit_web/live/notifications/settings.ex:145
 #, elixir-autogen, elixir-format
 msgid "Could not update aggregation."
 msgstr "Koondteadete seadeid ei saanud uuendada."
@@ -10688,7 +10698,7 @@ msgstr "Mandaadid on kehtivad, kuid puudub õigus GetSendQuota jaoks — saatmis
 msgid "Currently effective:"
 msgstr "Praegu kehtib:"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:611
+#: lib/phoenix_kit_web/live/notifications/settings.ex:670
 #, elixir-autogen, elixir-format
 msgid "Daily"
 msgstr "Iga päev"
@@ -10773,7 +10783,7 @@ msgstr "Krüpteerimine"
 msgid "Enter a recipient email address"
 msgstr "Sisestage saaja e-posti aadress"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:610
+#: lib/phoenix_kit_web/live/notifications/settings.ex:669
 #, elixir-autogen, elixir-format
 msgid "Every 12 hours"
 msgstr "Iga 12 tunni järel"
@@ -10816,7 +10826,7 @@ msgstr "Saatja nimi"
 msgid "Full Access"
 msgstr "Täielik juurdepääs"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:609
+#: lib/phoenix_kit_web/live/notifications/settings.ex:668
 #, elixir-autogen, elixir-format
 msgid "Hourly"
 msgstr "Iga tund"
@@ -10826,7 +10836,7 @@ msgstr "Iga tund"
 msgid "If offered (default)"
 msgstr "Kui pakutakse (vaikimisi)"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:608
+#: lib/phoenix_kit_web/live/notifications/settings.ex:667
 #, elixir-autogen, elixir-format
 msgid "Immediate"
 msgstr "Kohe"
@@ -10836,8 +10846,8 @@ msgstr "Kohe"
 msgid "Implicit TLS / SMTPS"
 msgstr "Kaudne TLS / SMTPS"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:331
-#: lib/phoenix_kit_web/live/notifications/settings.ex:573
+#: lib/phoenix_kit_web/live/notifications/settings.ex:372
+#: lib/phoenix_kit_web/live/notifications/settings.ex:632
 #, elixir-autogen, elixir-format
 msgid "In-app"
 msgstr "Rakenduses"
@@ -10971,7 +10981,7 @@ msgid "My Notifications"
 msgstr "Minu teavitused"
 
 #: lib/phoenix_kit_web/live/notifications/settings.ex:50
-#: lib/phoenix_kit_web/live/notifications/settings.ex:292
+#: lib/phoenix_kit_web/live/notifications/settings.ex:333
 #, elixir-autogen, elixir-format
 msgid "My Settings"
 msgstr "Minu seaded"
@@ -13069,27 +13079,27 @@ msgstr "tuletatud secret_key_base'ist"
 msgid "unrecognised key state"
 msgstr "tundmatu võtmeseis"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:330
+#: lib/phoenix_kit/notifications/digest_worker.ex:372
 #, elixir-autogen, elixir-format
 msgid "You have %{count} new %{label} %{period}."
 msgstr "Sul on %{count} uut: %{label} %{period}."
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:341
+#: lib/phoenix_kit/notifications/digest_worker.ex:383
 #, elixir-autogen, elixir-format
 msgid "in the last 12 hours"
 msgstr "viimase 12 tunni jooksul"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:344
+#: lib/phoenix_kit/notifications/digest_worker.ex:386
 #, elixir-autogen, elixir-format
 msgid "in the last day"
 msgstr "viimase päeva jooksul"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:338
+#: lib/phoenix_kit/notifications/digest_worker.ex:380
 #, elixir-autogen, elixir-format
 msgid "in the last hour"
 msgstr "viimase tunni jooksul"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:347
+#: lib/phoenix_kit/notifications/digest_worker.ex:389
 #, elixir-autogen, elixir-format
 msgid "in the last week"
 msgstr "viimase nädala jooksul"
@@ -28423,8 +28433,8 @@ msgstr "Kui seade „Parooli muutmine lõpetab isiklikud võtmed ja ühendused�
 msgid "Only an Owner can change this."
 msgstr "Seda saab muuta ainult Owner."
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:388
-#: lib/phoenix_kit_web/live/notifications/settings.ex:439
+#: lib/phoenix_kit_web/live/notifications/settings.ex:444
+#: lib/phoenix_kit_web/live/notifications/settings.ex:499
 #, elixir-autogen, elixir-format
 msgid "%{line} in the inbox"
 msgstr "%{line} postkastis"
@@ -28459,25 +28469,25 @@ msgstr "Anna vastas teie kommentaarile."
 msgid "Browse more"
 msgstr "Sirvi veel"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:349
+#: lib/phoenix_kit_web/live/notifications/settings.ex:405
 #: lib/phoenix_kit_web/live/settings/console.ex:423
 #, elixir-autogen, elixir-format
 msgid "Connect"
 msgstr "Ühenda"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:518
-#: lib/phoenix_kit_web/live/notifications/settings.ex:519
+#: lib/phoenix_kit_web/live/notifications/settings.ex:577
+#: lib/phoenix_kit_web/live/notifications/settings.ex:578
 #, elixir-autogen, elixir-format
 msgid "Connect %{channel} first"
 msgstr "Ühendage kõigepealt %{channel}"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:326
+#: lib/phoenix_kit_web/live/notifications/settings.ex:367
 #, elixir-autogen, elixir-format
 msgid "Could not save — the switches show what is stored."
 msgstr "Salvestamine ebaõnnestus — lülitid näitavad salvestatud olekut."
 
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1777
-#: lib/phoenix_kit_web/live/notifications/settings.ex:502
+#: lib/phoenix_kit_web/live/notifications/settings.ex:561
 #, elixir-autogen, elixir-format
 msgid "For example: %{example}"
 msgstr "Näiteks: %{example}"
@@ -29034,14 +29044,14 @@ msgstr "Osa sellest on päritud, mitte selle liigi oma. Jäta see nii, et pärim
 msgid "(open it to read the rest)"
 msgstr "(ava, et lugeda edasi)"
 
-#: lib/phoenix_kit/notifications/push.ex:538
+#: lib/phoenix_kit/notifications/push.ex:557
 #, elixir-autogen, elixir-format
 msgid "%{count} notification pending"
 msgid_plural "%{count} notifications pending"
 msgstr[0] "%{count} ootel teavitus"
 msgstr[1] "%{count} ootel teavitust"
 
-#: lib/phoenix_kit/notifications/push.ex:525
+#: lib/phoenix_kit/notifications/push.ex:544
 #, elixir-autogen, elixir-format
 msgid "%{count} notification pending — latest: %{line}"
 msgid_plural "%{count} notifications pending — latest: %{line}"
@@ -29108,8 +29118,8 @@ msgstr "See on kasutajale %{target}."
 msgid "It may be for another account, or it is too old. Sign in with the account it is for to see it."
 msgstr "See võib olla teisele kontole või liiga vana. Selle nägemiseks logi sisse kontoga, kellele see on."
 
-#: lib/phoenix_kit/notifications/push.ex:523
-#: lib/phoenix_kit/notifications/push.ex:536
+#: lib/phoenix_kit/notifications/push.ex:542
+#: lib/phoenix_kit/notifications/push.ex:555
 #, elixir-autogen, elixir-format
 msgid "New notification"
 msgstr "Uus teavitus"

@@ -7,7 +7,14 @@ defmodule PhoenixKit.Migrations.Postgres do
 
   ## Migration Versions
 
-  ### V242 - How an email address was proven ⚡ LATEST
+  ### V243 - The recipients of a fanned-out activity who get it in a digest ⚡ LATEST
+
+  `phoenix_kit_activity_recipients`: one row per activity entry, user and channel for a
+  recipient of `Notifications.fan_out_from_activity/2` whose cadence for that channel is a
+  digest, so `DigestWorker` counts the event in their summary. Cascades with the entry and the
+  user. Additive, no backfill.
+
+  ### V242 - How an email address was proven
 
   `phoenix_kit_users.email_proof` (jsonb, nullable): the address, method and time of the latest
   proof by the account's holder (`PhoenixKit.Users.Auth.email_proof/1`). Additive, no backfill:
@@ -1155,7 +1162,7 @@ defmodule PhoenixKit.Migrations.Postgres do
   alias PhoenixKit.Migrations.Repair.Environment
 
   @initial_version 135
-  @current_version 242
+  @current_version 243
 
   # Core 3.0 no longer creates or changes any module's table (plan
   # `dev_docs/plans/2026-10-25-module-table-ownership.md`, step 8): V135..V225

@@ -16,6 +16,16 @@ msgstr ""
 msgid "OAuth authentication is not available. Please install the required dependencies (ueberauth, ueberauth_%{provider}) and configure your application. See PhoenixKit documentation for details."
 msgstr "Автентифікація OAuth недоступна. Установіть потрібні залежності (ueberauth, ueberauth_%{provider}) і налаштуйте застосунок. Докладніше — у документації PhoenixKit."
 
+#: lib/phoenix_kit_web/live/notifications/settings.ex:387
+#, elixir-autogen, elixir-format
+msgid "Paused after a delivery failed for good: %{reason}"
+msgstr "Призупинено після остаточно невдалої доставки: %{reason}"
+
+#: lib/phoenix_kit_web/live/notifications/settings.ex:392
+#, elixir-autogen, elixir-format
+msgid "Paused · Turn back on"
+msgstr "Призупинено · Увімкнути знову"
+
 #: lib/phoenix_kit_web/users/oauth.ex:501
 #, elixir-format
 msgid "OAuth authentication is not configured. Please contact your administrator."
@@ -717,7 +727,7 @@ msgstr "Маркований список"
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1468
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1721
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:170
-#: lib/phoenix_kit_web/live/notifications/settings.ex:600
+#: lib/phoenix_kit_web/live/notifications/settings.ex:659
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1058
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1177
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1281
@@ -1951,7 +1961,7 @@ msgstr "SWIFT/BIC"
 #: lib/phoenix_kit_web/live/components/push_notifications_card.ex:272
 #: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:437
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1687
-#: lib/phoenix_kit_web/live/notifications/settings.ex:602
+#: lib/phoenix_kit_web/live/notifications/settings.ex:661
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1180
 #: lib/phoenix_kit_web/live/settings/cleanup.ex:215
 #: lib/phoenix_kit_web/live/settings/crawlers.html.heex:256
@@ -1997,7 +2007,7 @@ msgstr "Зберегти налаштування"
 #: lib/phoenix_kit_web/components/core/save_button.ex:64
 #: lib/phoenix_kit_web/components/media_canvas_viewer.html.heex:888
 #: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:494
-#: lib/phoenix_kit_web/live/notifications/settings.ex:317
+#: lib/phoenix_kit_web/live/notifications/settings.ex:358
 #: lib/phoenix_kit_web/live/settings/integration_form.ex:906
 #, elixir-autogen, elixir-format
 msgid "Saved"
@@ -6154,7 +6164,7 @@ msgid "48 hours"
 msgstr "48 годин"
 
 #: lib/modules/sitemap/web/settings.html.heex:610
-#: lib/phoenix_kit_web/live/notifications/settings.ex:612
+#: lib/phoenix_kit_web/live/notifications/settings.ex:671
 #, elixir-autogen
 msgid "Weekly"
 msgstr "Щотижня"
@@ -10452,13 +10462,13 @@ msgstr "Шлях після входу"
 msgid "After-registration path"
 msgstr "Шлях після реєстрації"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:374
-#: lib/phoenix_kit_web/live/notifications/settings.ex:477
+#: lib/phoenix_kit_web/live/notifications/settings.ex:430
+#: lib/phoenix_kit_web/live/notifications/settings.ex:536
 #, elixir-autogen, elixir-format
 msgid "Aggregation"
 msgstr "Агрегація"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:121
+#: lib/phoenix_kit_web/live/notifications/settings.ex:142
 #, elixir-autogen, elixir-format
 msgid "Aggregation updated."
 msgstr "Агрегацію оновлено."
@@ -10493,7 +10503,7 @@ msgstr "Авто (за портом)"
 msgid "Auto follows the port: 465 means implicit TLS, anything else STARTTLS (required when a login is set). Choose explicitly for a relay that ignores that convention."
 msgstr "Режим «Авто» залежить від порту: 465 означає неявний TLS, будь-який інший — STARTTLS (обов'язково, якщо задано логін). Виберіть режим явно для релея, що ігнорує це правило."
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:580
+#: lib/phoenix_kit_web/live/notifications/settings.ex:639
 #, elixir-autogen, elixir-format
 msgid "Batch high-volume types into periodic summaries — set a cadence per delivery mode."
 msgstr "Групувати події з великим обсягом у періодичні зведення — задайте періодичність для кожного способу доставки."
@@ -10538,7 +10548,7 @@ msgstr "Перевірка сертифіката"
 msgid "Check it by default (users can still untick it)"
 msgstr "Позначати за замовчуванням (користувачі все одно можуть зняти позначку)"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:293
+#: lib/phoenix_kit_web/live/notifications/settings.ex:334
 #, elixir-autogen, elixir-format
 msgid "Choose which notifications you receive, and where"
 msgstr "Виберіть, які сповіщення ви отримуєте і куди"
@@ -10655,7 +10665,7 @@ msgstr "Не вдалося надіслати тестовий лист: в і�
 msgid "Could not set default send profile"
 msgstr "Не вдалося призначити профіль надсилання за замовчуванням"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:124
+#: lib/phoenix_kit_web/live/notifications/settings.ex:145
 #, elixir-autogen, elixir-format
 msgid "Could not update aggregation."
 msgstr "Не вдалося оновити налаштування зведень."
@@ -10701,7 +10711,7 @@ msgstr "Облікові дані дійсні, але немає доступу
 msgid "Currently effective:"
 msgstr "Наразі діє:"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:611
+#: lib/phoenix_kit_web/live/notifications/settings.ex:670
 #, elixir-autogen, elixir-format
 msgid "Daily"
 msgstr "Щодня"
@@ -10786,7 +10796,7 @@ msgstr "Шифрування"
 msgid "Enter a recipient email address"
 msgstr "Введіть адресу одержувача"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:610
+#: lib/phoenix_kit_web/live/notifications/settings.ex:669
 #, elixir-autogen, elixir-format
 msgid "Every 12 hours"
 msgstr "Кожні 12 годин"
@@ -10829,7 +10839,7 @@ msgstr "Ім'я відправника"
 msgid "Full Access"
 msgstr "Повний доступ"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:609
+#: lib/phoenix_kit_web/live/notifications/settings.ex:668
 #, elixir-autogen, elixir-format
 msgid "Hourly"
 msgstr "Щогодини"
@@ -10839,7 +10849,7 @@ msgstr "Щогодини"
 msgid "If offered (default)"
 msgstr "Якщо пропонується (за замовчуванням)"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:608
+#: lib/phoenix_kit_web/live/notifications/settings.ex:667
 #, elixir-autogen, elixir-format
 msgid "Immediate"
 msgstr "Негайно"
@@ -10849,8 +10859,8 @@ msgstr "Негайно"
 msgid "Implicit TLS / SMTPS"
 msgstr "Неявний TLS / SMTPS"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:331
-#: lib/phoenix_kit_web/live/notifications/settings.ex:573
+#: lib/phoenix_kit_web/live/notifications/settings.ex:372
+#: lib/phoenix_kit_web/live/notifications/settings.ex:632
 #, elixir-autogen, elixir-format
 msgid "In-app"
 msgstr "У застосунку"
@@ -10984,7 +10994,7 @@ msgid "My Notifications"
 msgstr "Мої сповіщення"
 
 #: lib/phoenix_kit_web/live/notifications/settings.ex:50
-#: lib/phoenix_kit_web/live/notifications/settings.ex:292
+#: lib/phoenix_kit_web/live/notifications/settings.ex:333
 #, elixir-autogen, elixir-format
 msgid "My Settings"
 msgstr "Мої налаштування"
@@ -13082,27 +13092,27 @@ msgstr "похідний від secret_key_base"
 msgid "unrecognised key state"
 msgstr "невідомий стан ключа"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:330
+#: lib/phoenix_kit/notifications/digest_worker.ex:372
 #, elixir-autogen, elixir-format
 msgid "You have %{count} new %{label} %{period}."
 msgstr "Нові сповіщення (%{label}) %{period}: %{count}."
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:341
+#: lib/phoenix_kit/notifications/digest_worker.ex:383
 #, elixir-autogen, elixir-format
 msgid "in the last 12 hours"
 msgstr "за останні 12 годин"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:344
+#: lib/phoenix_kit/notifications/digest_worker.ex:386
 #, elixir-autogen, elixir-format
 msgid "in the last day"
 msgstr "за останню добу"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:338
+#: lib/phoenix_kit/notifications/digest_worker.ex:380
 #, elixir-autogen, elixir-format
 msgid "in the last hour"
 msgstr "за останню годину"
 
-#: lib/phoenix_kit/notifications/digest_worker.ex:347
+#: lib/phoenix_kit/notifications/digest_worker.ex:389
 #, elixir-autogen, elixir-format
 msgid "in the last week"
 msgstr "за останній тиждень"
@@ -28491,8 +28501,8 @@ msgstr "Якщо ввімкнено налаштування «Зміна пар
 msgid "Only an Owner can change this."
 msgstr "Змінити це може лише Owner."
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:388
-#: lib/phoenix_kit_web/live/notifications/settings.ex:439
+#: lib/phoenix_kit_web/live/notifications/settings.ex:444
+#: lib/phoenix_kit_web/live/notifications/settings.ex:499
 #, elixir-autogen, elixir-format
 msgid "%{line} in the inbox"
 msgstr "%{line} у вхідних"
@@ -28527,25 +28537,25 @@ msgstr "Анна відповіла на ваш коментар."
 msgid "Browse more"
 msgstr "Показати ще"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:349
+#: lib/phoenix_kit_web/live/notifications/settings.ex:405
 #: lib/phoenix_kit_web/live/settings/console.ex:423
 #, elixir-autogen, elixir-format
 msgid "Connect"
 msgstr "Підключити"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:518
-#: lib/phoenix_kit_web/live/notifications/settings.ex:519
+#: lib/phoenix_kit_web/live/notifications/settings.ex:577
+#: lib/phoenix_kit_web/live/notifications/settings.ex:578
 #, elixir-autogen, elixir-format
 msgid "Connect %{channel} first"
 msgstr "Спершу підключіть %{channel}"
 
-#: lib/phoenix_kit_web/live/notifications/settings.ex:326
+#: lib/phoenix_kit_web/live/notifications/settings.ex:367
 #, elixir-autogen, elixir-format
 msgid "Could not save — the switches show what is stored."
 msgstr "Не вдалося зберегти — перемикачі показують збережений стан."
 
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1777
-#: lib/phoenix_kit_web/live/notifications/settings.ex:502
+#: lib/phoenix_kit_web/live/notifications/settings.ex:561
 #, elixir-autogen, elixir-format
 msgid "For example: %{example}"
 msgstr "Наприклад: %{example}"
@@ -29102,7 +29112,7 @@ msgstr "Частину цього успадковано, а не задано �
 msgid "(open it to read the rest)"
 msgstr "(відкрийте, щоб прочитати повністю)"
 
-#: lib/phoenix_kit/notifications/push.ex:538
+#: lib/phoenix_kit/notifications/push.ex:557
 #, elixir-autogen, elixir-format
 msgid "%{count} notification pending"
 msgid_plural "%{count} notifications pending"
@@ -29110,7 +29120,7 @@ msgstr[0] "%{count} сповіщення очікує"
 msgstr[1] "%{count} сповіщення очікують"
 msgstr[2] "%{count} сповіщень очікують"
 
-#: lib/phoenix_kit/notifications/push.ex:525
+#: lib/phoenix_kit/notifications/push.ex:544
 #, elixir-autogen, elixir-format
 msgid "%{count} notification pending — latest: %{line}"
 msgid_plural "%{count} notifications pending — latest: %{line}"
@@ -29178,8 +29188,8 @@ msgstr "Воно для %{target}."
 msgid "It may be for another account, or it is too old. Sign in with the account it is for to see it."
 msgstr "Можливо, воно для іншого облікового запису або надто старе. Щоб побачити його, увійдіть в обліковий запис, для якого воно призначене."
 
-#: lib/phoenix_kit/notifications/push.ex:523
-#: lib/phoenix_kit/notifications/push.ex:536
+#: lib/phoenix_kit/notifications/push.ex:542
+#: lib/phoenix_kit/notifications/push.ex:555
 #, elixir-autogen, elixir-format
 msgid "New notification"
 msgstr "Нове сповіщення"
