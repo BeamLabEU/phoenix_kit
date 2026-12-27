@@ -108,6 +108,7 @@ defmodule PhoenixKit.Migrations.ModuleOwnedTablesTest do
         for {version, path} <- version_files(),
             version > cutoff,
             table <- module_tables_named_in(File.read!(path)),
+            Map.get(ModuleOwnedTables.handed_over(), table) != version,
             do: "V#{version} names #{table} (#{ModuleOwnedTables.owner(table)})"
 
       assert offenders == [], """
@@ -116,6 +117,23 @@ defmodule PhoenixKit.Migrations.ModuleOwnedTablesTest do
       Since V#{cutoff}, core's migrations never create, change or drop a module's
       table. Put the change in the owning module's own migration chain (#{@plan}).
       """
+    end
+
+    test "a handed-over table is named only by the version that created it" do
+      handed = ModuleOwnedTables.handed_over()
+      assert handed["phoenix_kit_console_agent_links"] == 240
+      assert ModuleOwnedTables.owner("phoenix_kit_console_agent_links") == :phoenix_kit_console
+
+      for {table, version} <- handed do
+        assert table in ModuleOwnedTables.module_tables()
+
+        naming =
+          for {v, path} <- version_files(),
+              table in module_tables_named_in(File.read!(path)),
+              do: v
+
+        assert naming == [version]
+      end
     end
 
     test "the scan counts code and skips comments and docs" do

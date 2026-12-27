@@ -1089,8 +1089,7 @@ defmodule PhoenixKit.Install.ObanCronInsertionTest do
       ~S|{"*/5 * * * *", PhoenixKit.API.Confirm.ExpiryWorker}|,
       ~S|{"40 4 * * *", PhoenixKit.API.Confirm.PruneWorker}|,
       ~S|{"50 4 * * *", PhoenixKit.API.OAuth.PruneWorker}|,
-      ~S|{"55 4 * * *", PhoenixKit.Handoff.PruneWorker}|,
-      ~S|{"*/15 * * * *", PhoenixKit.ConsoleAgent.WatchdogWorker}|
+      ~S|{"55 4 * * *", PhoenixKit.Handoff.PruneWorker}|
     ]
 
     @digest_lines [
@@ -1283,7 +1282,6 @@ defmodule PhoenixKit.Install.ObanCronInsertionTest do
     ~S|{"40 4 * * *", PhoenixKit.API.Confirm.PruneWorker}|,
     ~S|{"50 4 * * *", PhoenixKit.API.OAuth.PruneWorker}|,
     ~S|{"55 4 * * *", PhoenixKit.Handoff.PruneWorker}|,
-    ~S|{"*/15 * * * *", PhoenixKit.ConsoleAgent.WatchdogWorker}|,
     ~S|{"0 * * * *", PhoenixKit.Notifications.DigestWorker, args: %{cadence: "hourly"}}|,
     ~S|{"0 */12 * * *", PhoenixKit.Notifications.DigestWorker, args: %{cadence: "12h"}}|,
     ~S|{"0 6 * * *", PhoenixKit.Notifications.DigestWorker, args: %{cadence: "daily"}}|,

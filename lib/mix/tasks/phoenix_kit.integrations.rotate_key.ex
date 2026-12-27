@@ -3,7 +3,7 @@ defmodule Mix.Tasks.PhoenixKit.Integrations.RotateKey do
   Rotates the encryption key protecting stored integration credentials,
   restricted `PhoenixKit.Settings` values (`oauth_*_client_secret`,
   `aws_*` — see `PhoenixKit.Settings.restricted_setting_keys/0`) AND storage
-  buckets' `secret_access_key`, the console link keys, and every column a
+  buckets' `secret_access_key`, and every column a
   module declares with `c:PhoenixKit.Module.encrypted_columns/0` (only its
   `enc:v1:` values). All are encrypted under the same resolved key, so all
   must rotate together; a module value that does not decrypt aborts the whole
@@ -28,8 +28,8 @@ defmodule Mix.Tasks.PhoenixKit.Integrations.RotateKey do
      moment: once rows are re-encrypted, a store that then refuses the write
      leaves you holding a database no key opens.
   2. Reads every stored integration connection, every restricted setting
-     value, every storage bucket secret, every console link key and every
-     declared module column.
+     value, every storage bucket secret and every declared module column
+     (a console link key among them, `phoenix_kit_console`).
   3. Decrypts each one under whichever key is CURRENTLY active (a
      dedicated `:integrations_encryption_key` if configured, then a
      configured key store, else the legacy `secret_key_base`-derived key —
@@ -422,7 +422,7 @@ defmodule Mix.Tasks.PhoenixKit.Integrations.RotateKey do
 
   defp decrypt_failed_message(uuid, reason) do
     "Row #{uuid} (an integration connection or restricted setting in phoenix_kit_settings, " <>
-      "a bucket in phoenix_kit_buckets, a console link, or a declared module column) failed to decrypt under the CURRENTLY active key " <>
+      "a bucket in phoenix_kit_buckets, or a declared module column) failed to decrypt under the CURRENTLY active key " <>
       "(#{inspect(reason)}). " <>
       "Rotation aborted — NOTHING was written, not even for rows that decrypted fine. " <>
       "Investigate this row (it may already be encrypted under a different key from an " <>

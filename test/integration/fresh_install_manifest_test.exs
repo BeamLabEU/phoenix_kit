@@ -82,7 +82,10 @@ defmodule PhoenixKit.Integration.FreshInstallManifestTest do
         [@schema]
       )
 
-    built = rows |> List.flatten() |> MapSet.new()
+    # A table core's released chain created and a module owns since: core still creates
+    # it (the version is released), and the module's chain adopts it.
+    handed_over = MapSet.new(Map.keys(ModuleOwnedTables.handed_over()))
+    built = rows |> List.flatten() |> MapSet.new() |> MapSet.difference(handed_over)
     core = MapSet.new(ModuleOwnedTables.core_tables())
     modules = MapSet.new(ModuleOwnedTables.module_tables())
 

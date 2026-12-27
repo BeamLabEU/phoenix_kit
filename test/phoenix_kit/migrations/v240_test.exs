@@ -2,7 +2,8 @@ defmodule PhoenixKit.Migrations.Postgres.V240Test do
   @moduledoc """
   V240's `phoenix_kit_console_agent_links`, run as the real SQL: present with its indexes,
   a rollback and a re-run, the connection's lock_timeout left alone, and the manifest
-  declaring it.
+  leaving it out: the table is `phoenix_kit_console`'s now (`ModuleOwnedTables.handed_over/0`),
+  so the doctor and repair no longer check it as core's.
   """
   use PhoenixKit.DataCase, async: false
 
@@ -72,8 +73,9 @@ defmodule PhoenixKit.Migrations.Postgres.V240Test do
     assert %{rows: [[^before]]} = Repo.query!("SHOW lock_timeout")
   end
 
-  test "the manifest declares the table" do
+  test "the manifest leaves the handed-over table out, but still counts it as created" do
     ids = "public" |> ExpectedSchema.objects() |> Enum.map(& &1.id)
-    assert "table:phoenix_kit_console_agent_links" in ids
+    refute Enum.any?(ids, &String.contains?(&1, "phoenix_kit_console_agent_links"))
+    assert "phoenix_kit_console_agent_links" in ExpectedSchema.created_table_names()
   end
 end
