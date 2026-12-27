@@ -911,6 +911,57 @@ defmodule PhoenixKitWeb.Components.MediaBrowserTest do
       assert Storage.get_file(b.uuid).status == "active"
     end
 
+    # A bucket that did not answer keeps its copy (a retry is queued): the
+    # flash says so instead of a plain success.
+    test "a delete whose bucket kept a copy says it will be removed later", %{conn: conn} do
+      :persistent_term.erase(:phoenix_kit_buckets_cache)
+      Repo.update_all(Storage.Bucket, set: [enabled: false])
+      n = System.unique_integer([:positive])
+      root = Path.join(System.tmp_dir!(), "pk-mb-left-#{n}")
+
+      on_exit(fn ->
+        :persistent_term.erase(:phoenix_kit_buckets_cache)
+        File.rm_rf(root)
+      end)
+
+      {:ok, bucket} =
+        Storage.create_bucket(%{
+          name: "slow-#{n}",
+          provider: "local",
+          endpoint: root,
+          enabled: true,
+          priority: 0
+        })
+
+      {user, _token} = create_admin_user()
+      folder = create_folder!()
+      file = create_file!(folder.uuid)
+      instance = create_instance!(file.uuid)
+      # A non-empty directory at the key: the local bucket cannot delete it.
+      File.mkdir_p!(Path.join([root, instance.file_name, "blocker"]))
+      {:ok, _} = Storage.trash_file(Storage.get_file(file.uuid))
+      conn = log_in_user(conn, user)
+
+      {:ok, view, _html} = live(conn, @media_path <> "?folder=#{folder.uuid}")
+      view |> element("[phx-click='toggle_trash_filter']") |> render_click()
+      browser = element(view, "#media-browser")
+
+      render_hook(browser, "box_select", %{
+        "files" => [file.uuid],
+        "folders" => [],
+        "additive" => false
+      })
+
+      {_, _log} =
+        ExUnit.CaptureLog.with_log(fn -> render_hook(browser, "delete_selected", %{}) end)
+
+      html = render(view)
+
+      assert html =~ "1 item permanently deleted"
+      assert html =~ "The copies on #{bucket.name} will be removed when the bucket answers."
+      refute Storage.get_file(file.uuid)
+    end
+
     test "the Trash view deletes for good only a folder that is in the trash", %{conn: conn} do
       {user, _token} = create_admin_user()
       active = create_folder!()

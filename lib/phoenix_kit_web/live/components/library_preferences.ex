@@ -11,6 +11,7 @@ defmodule PhoenixKitWeb.Live.Components.LibraryPreferences do
   alias PhoenixKit.Modules.Storage.VariantSets
   alias PhoenixKit.PubSub.Manager
   alias PhoenixKit.Users.Auth.Scope
+  alias PhoenixKit.Users.Auth.User
   alias PhoenixKit.Utils.Routes
 
   @impl true
@@ -371,7 +372,7 @@ defmodule PhoenixKitWeb.Live.Components.LibraryPreferences do
         <p :if={@members == []} class="text-sm">{gettext("No invited members.")}</p>
         <ul class="divide-y divide-base-300">
           <li :for={member <- @members} class="flex flex-wrap justify-between gap-2 py-2 text-sm">
-            <span>{member.user.email}</span><span class="badge badge-outline">{member.role}</span>
+            <span>{User.delivery_email(member.user) || User.display_name(member.user)}</span><span class="badge badge-outline">{member.role}</span>
           </li>
         </ul>
         <button

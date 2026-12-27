@@ -14,6 +14,16 @@ defmodule PhoenixKitWeb.Components.Core.NumberFormatterTest do
     render_component(&NumberFormatter.formatted_number/1, assigns)
   end
 
+  describe "a float with no decimals" do
+    test "renders the rounded whole number, grouped" do
+      # `float_to_binary(decimals: 0)` has no decimal point to split on.
+      html = render_number(%{number: 1234.5, decimals: 0})
+
+      assert html =~ "1,235"
+      refute html =~ "1,235."
+    end
+  end
+
   describe "integers" do
     test "group with commas" do
       assert render_number(%{number: 1_234_567}) =~ "1,234,567"

@@ -1357,15 +1357,12 @@ defmodule PhoenixKitWeb.Components.Core.LanguageSwitcher do
     end
   end
 
-  # A catalogue base code, or a sibling dialect this site serves (`en-gb`).
-  # A hyphenated segment the site does not serve stays, so a host path is
-  # not eaten on the way to another language.
+  # A language this site serves (`en`, or a sibling dialect such as `en-gb`).
+  # Any other segment stays, catalogue code or not, so a host path is not
+  # eaten on the way to another language: `/my/orders` on an en/fr site is a
+  # host page, not Burmese.
   defp recognized_locale_segment(locale) do
-    cond do
-      DialectMapper.valid_base_code?(locale) -> locale
-      Routes.path_locale("/#{locale}") == locale -> locale
-      true -> nil
-    end
+    if Routes.path_locale("/#{locale}") == locale, do: locale
   end
 
   # Strip locale prefix from path: /en/admin → /admin

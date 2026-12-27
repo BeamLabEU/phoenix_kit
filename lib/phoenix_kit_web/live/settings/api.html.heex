@@ -1041,8 +1041,8 @@
         id="api-key-rate-limit"
         wrap_label
         name="key[rate_limit]"
-        type="number"
-        min="1"
+        type="text"
+        inputmode="numeric"
         label={gettext("Own rate limit a minute (optional)")}
         value={@key_params["rate_limit"]}
       />
@@ -1160,8 +1160,8 @@
         id="edit-key-rate-limit-value"
         wrap_label
         name="key_rate_limit[value]"
-        type="number"
-        min="1"
+        type="text"
+        inputmode="numeric"
         label={gettext("Own rate limit a minute (optional)")}
         value={Map.get(@rate_limit_form, :value, "")}
       />

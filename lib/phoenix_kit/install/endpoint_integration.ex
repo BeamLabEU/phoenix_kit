@@ -37,7 +37,7 @@ if Code.ensure_loaded?(Igniter) do
     """
 
     # The machine API's body guard. It has to run before `Plug.Parsers`, which in
-    # the host endpoint reads (up to 8 MB) and parses every body first; see
+    # the host endpoint reads (up to its own limit) and parses every body first; see
     # `PhoenixKit.API.BodyGuard`.
     @body_guard_plug "plug PhoenixKit.API.BodyGuard"
     @body_guard_marker "PhoenixKit.API.BodyGuard"

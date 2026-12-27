@@ -593,6 +593,9 @@ defmodule PhoenixKit.Users.Referrals do
 
     from(u in User,
       where: u.is_active == true,
+      # API service users never pass the invite-only gate and are never
+      # stamped: they are created by an admin and have no browser session.
+      where: u.api_only == false,
       where: u.inserted_at < ^cutoff,
       # Cheap pre-filter only. The authority is `access_satisfied?/1`.
       where: fragment("COALESCE(?->>?, '') = ''", u.custom_fields, ^satisfied_field()),

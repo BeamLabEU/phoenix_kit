@@ -902,6 +902,12 @@ defmodule PhoenixKit.Users.Auth.User do
       the local part of the email    (before the "@")
       "User"
 
+  A managed organization (`managed_by_members`) signs in with nobody's
+  address: its `email` is an `org-<uuid>@organization.invalid` placeholder.
+  Its chain starts at `organization_name`, and its last rung is the local
+  part of `delivery_email/1` (the `contact_email`), never of the
+  placeholder.
+
   **Never the full email.** The local part is not anonymity —
   `john.smith@…` still reads as "john.smith" — but it carries no domain, is
   not directly mailable, and is not harvestable as an address.
@@ -931,6 +937,15 @@ defmodule PhoenixKit.Users.Auth.User do
       "j"
   """
   @spec display_name(t() | nil) :: String.t()
+  def display_name(%__MODULE__{managed_by_members: true} = user) do
+    first_present([
+      user.organization_name,
+      full_name(user),
+      user.username,
+      email_local_part(delivery_email(user))
+    ]) || "User"
+  end
+
   def display_name(%__MODULE__{} = user) do
     first_present([
       full_name(user),

@@ -497,10 +497,16 @@ defmodule PhoenixKitWeb.Live.Modules do
   # ============================================================================
 
   defp toggle_legal(socket) do
+    case ModuleRegistry.get_by_key("legal") do
+      nil -> {:noreply, put_flash(socket, :error, gettext("Module not found"))}
+      legal_mod -> toggle_legal(socket, legal_mod)
+    end
+  end
+
+  defp toggle_legal(socket, legal_mod) do
     configs = socket.assigns.module_configs
     legal_config = configs["legal"] || %{}
     currently_enabled = legal_config[:enabled] || false
-    legal_mod = ModuleRegistry.get_by_key("legal")
 
     result =
       if currently_enabled,

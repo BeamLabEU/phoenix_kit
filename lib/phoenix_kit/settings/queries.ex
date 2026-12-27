@@ -162,13 +162,27 @@ defmodule PhoenixKit.Settings.Queries do
   end
 
   @doc """
-  Deletes a setting by key. Returns `{:ok, setting}` or `{:error, :not_found}`.
+  Deletes a setting by key, recording the removal in the settings history in
+  the same transaction (options as for the writers: `:actor_uuid`, `:source`,
+  `history: false`). The row is read under its lock, so of two deletes racing
+  the second gets `{:error, :not_found}`.
+
+  Returns `{:ok, {setting, recorded}}` (`recorded` for `History.publish/1`
+  after the commit), `{:error, :not_found}` or `{:error, changeset}`.
   """
-  def delete_setting_by_key(key) when is_binary(key) do
-    case get_setting_by_key(key) do
-      nil -> {:error, :not_found}
-      setting -> repo().delete(setting)
-    end
+  def delete_setting_by_key(key, opts \\ []) when is_binary(key) and is_list(opts) do
+    :ok = History.check_options!(opts)
+
+    repo().transaction(fn ->
+      with %Setting{} = setting <- History.lock_current(key),
+           {:ok, deleted} <- repo().delete(setting, log: false),
+           {:ok, recorded} <- History.record_deletion(setting, opts) do
+        {deleted, recorded}
+      else
+        nil -> repo().rollback(:not_found)
+        {:error, failed} -> repo().rollback(failed)
+      end
+    end)
   end
 
   # Write operations

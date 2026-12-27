@@ -378,12 +378,22 @@ defmodule PhoenixKit.API.PublicApiEndToEndTest do
     test "/apiary is not an API path: a big body is no 413 either", %{conn: conn} do
       body = ~s({"padding":"#{String.duplicate("a", 2_097_152)}"})
 
-      # Past the guard and the parsers (their own limit is 8 MB): the router
-      # answers, and it has no such route.
-      conn = raw_post(conn, Routes.path("/apiary"), body)
+      # Past the guard. The parsers then apply their own limit (1 MB of JSON
+      # by default from plug 1.21, 8 MB before): under it the router answers
+      # that it has no such route, over it the parser refuses. Neither is the
+      # guard's problem+json.
+      case (try do
+              raw_post(conn, Routes.path("/apiary"), body)
+            rescue
+              error in Plug.Parsers.RequestTooLargeError -> error
+            end) do
+        %Plug.Conn{} = conn ->
+          assert conn.status == 404
+          refute problem?(conn)
 
-      assert conn.status == 404
-      refute problem?(conn)
+        %Plug.Parsers.RequestTooLargeError{} ->
+          :ok
+      end
     end
   end
 

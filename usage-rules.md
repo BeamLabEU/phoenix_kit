@@ -245,7 +245,7 @@ gets a route but no sidebar entry (a detail page, a redirect). Options:
 | Switch to a sibling from the breadcrumb | `<.crumb_switcher>` | `crumb_switcher.ex` |
 | A slice of the Activity log | `<.activity_list>` | `activity_list.ex` |
 | Internal links (prefix and locale applied) | `<.pk_link>` / `Routes.path/1` | `pk_link.ex` |
-| Switching organisation / team / project | the context selector, above | config |
+| Switching organization / team / project | the context selector, above | config |
 
 If core really has nothing for it, build it as a component in your module
 (see "Component-Based Helpers" below), and say in its `@moduledoc` what you

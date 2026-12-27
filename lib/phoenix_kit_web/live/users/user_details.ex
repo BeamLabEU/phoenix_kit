@@ -371,7 +371,11 @@ defmodule PhoenixKitWeb.Live.Users.UserDetails do
           else: gettext("Are you sure you want to activate this user?")
         ),
       button_text: if(is_active_bool, do: gettext("Deactivate"), else: gettext("Activate")),
-      action: "toggle_user_status"
+      action: "toggle_user_status",
+      # What the dialog showed: the confirm handler acts only while it still
+      # holds, so a second admin confirming the same dialog cannot reverse
+      # the first.
+      expected: is_active_bool
     }
 
     {:noreply, assign(socket, :confirmation_modal, confirmation_modal)}
@@ -394,7 +398,8 @@ defmodule PhoenixKitWeb.Live.Users.UserDetails do
           else: gettext("Are you sure you want to confirm this user's email?")
         ),
       button_text: if(is_confirmed_bool, do: gettext("Unconfirm"), else: gettext("Confirm")),
-      action: "toggle_user_confirmation"
+      action: "toggle_user_confirmation",
+      expected: is_confirmed_bool
     }
 
     {:noreply, assign(socket, :confirmation_modal, confirmation_modal)}
@@ -407,11 +412,20 @@ defmodule PhoenixKitWeb.Live.Users.UserDetails do
 
   @impl true
   def handle_event("confirm_action", %{"action" => action} = params, socket) do
+    expected = expected_state(socket.assigns.confirmation_modal, action)
     socket = assign(socket, :confirmation_modal, %{show: false})
+    user = socket.assigns.user
 
     case action do
+      "toggle_user_status" when is_boolean(expected) and user.is_active != expected ->
+        already_changed(socket)
+
       "toggle_user_status" ->
         toggle_user_status_safely(socket, params["allow_managerless"] == "true")
+
+      "toggle_user_confirmation"
+      when is_boolean(expected) and not is_nil(user.confirmed_at) != expected ->
+        already_changed(socket)
 
       "toggle_user_confirmation" ->
         toggle_user_confirmation_safely(socket)
@@ -533,7 +547,7 @@ defmodule PhoenixKitWeb.Live.Users.UserDetails do
     note = Enum.find(socket.assigns.admin_notes, &(to_string(&1.uuid) == note_uuid))
 
     if note do
-      case Auth.update_admin_note(note, note_params) do
+      case Auth.update_admin_note(note, note_params, socket.assigns[:phoenix_kit_current_user]) do
         {:ok, _note} ->
           admin_notes = Auth.list_admin_notes(socket.assigns.user)
 
@@ -543,6 +557,14 @@ defmodule PhoenixKitWeb.Live.Users.UserDetails do
            |> assign(:editing_note_uuid, nil)
            |> assign(:note_form, to_form(Auth.change_admin_note(%AdminNote{})))
            |> put_flash(:info, gettext("Note updated successfully"))}
+
+        {:error, :not_found} ->
+          {:noreply,
+           socket
+           |> assign(:admin_notes, Auth.list_admin_notes(socket.assigns.user))
+           |> assign(:editing_note_uuid, nil)
+           |> assign(:note_form, to_form(Auth.change_admin_note(%AdminNote{})))
+           |> put_flash(:error, gettext("This note no longer exists"))}
 
         {:error, changeset} ->
           {:noreply, assign(socket, :note_form, to_form(changeset))}
@@ -567,6 +589,12 @@ defmodule PhoenixKitWeb.Live.Users.UserDetails do
            socket
            |> assign(:admin_notes, admin_notes)
            |> put_flash(:info, gettext("Note deleted successfully"))}
+
+        {:error, :not_found} ->
+          {:noreply,
+           socket
+           |> assign(:admin_notes, Auth.list_admin_notes(socket.assigns.user))
+           |> put_flash(:error, gettext("This note no longer exists"))}
 
         {:error, _} ->
           {:noreply, put_flash(socket, :error, gettext("Failed to delete note"))}
@@ -729,6 +757,22 @@ defmodule PhoenixKitWeb.Live.Users.UserDetails do
     else
       socket
     end
+  end
+
+  # The state the open dialog described, or nil when the event did not come
+  # from that dialog.
+  defp expected_state(%{action: action, expected: expected}, action) when is_boolean(expected),
+    do: expected
+
+  defp expected_state(_modal, _action), do: nil
+
+  defp already_changed(socket) do
+    {:noreply,
+     put_flash(
+       socket,
+       :info,
+       gettext("Someone else already changed this user. Nothing was changed.")
+     )}
   end
 
   defp toggle_user_status_safely(socket, allow_managerless) do

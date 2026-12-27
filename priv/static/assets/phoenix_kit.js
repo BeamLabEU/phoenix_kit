@@ -7120,9 +7120,9 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
     setTimeout(bootOfflinePage, 0);
   }
 
-  // "Go offline" in the account menus (AccountMenu.go_offline_item): every
-  // page shows it; a page that can work offline renders an element with
-  // `data-pk-offline-provider`, and the item is enabled while that element
+  // "Go offline" in the account menus (AccountMenu.go_offline_item): rendered
+  // hidden, shown only on a page that can work offline (one that renders an
+  // element with `data-pk-offline-provider`), and enabled while that element
   // says it is ready. A click hands the provider `pk:go-offline` (on window,
   // `detail.provider`); the provider does the rest.
   function goOfflineItems() {
@@ -7134,6 +7134,7 @@ if (typeof window !== "undefined") window.__pkBundleLoads = (window.__pkBundleLo
       var btn = li.querySelector("button");
       var hint = li.querySelector("[data-pk-go-offline-hint]");
       if (!btn) return;
+      li.classList.toggle("hidden", !prov);
       li.classList.toggle("menu-disabled", !ready);
       btn.disabled = !ready;
       btn.setAttribute("aria-disabled", ready ? "false" : "true");

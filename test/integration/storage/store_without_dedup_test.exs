@@ -535,11 +535,13 @@ defmodule PhoenixKit.Modules.Storage.StoreWithoutDedupTest do
       count == 1
     end
 
-    test "only a `dedup: false` upload takes the lock of the object's directory", ctx do
+    # Every upload: a plain one too, or a deletion that read before its row
+    # was there could remove the object it writes after it.
+    test "every upload takes the lock of the object's directory", ctx do
       assert {:ok, :done} =
                Repo.transaction(fn ->
                  assert {:ok, plain} = store(ctx.alice, "gate plain #{ctx.n}")
-                 refute path_lock_held?(plain.file_path)
+                 assert path_lock_held?(plain.file_path)
 
                  assert {:ok, locked} = store(ctx.alice, "gate false #{ctx.n}", dedup: false)
                  assert path_lock_held?(locked.file_path)
