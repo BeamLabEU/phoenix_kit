@@ -11,7 +11,7 @@
 
 ## Findings
 
-### BUG - MEDIUM — Own-bucket purge still orphans deep-zoom tile objects; the Gemini HIGH is half-fixed
+### BUG - MEDIUM — Own-bucket purge still orphans deep-zoom tile objects; the Gemini HIGH is half-fixed — **fixed in `639c0929c`**
 
 - **Files:** `lib/modules/storage/storage.ex` (`owned_buckets_for_dir/1`, `delete_stored_object/2`, `delete_unreferenced/4`), `lib/modules/storage/tessera_adapter.ex` (`@prefix "_tiles/"`), `lib/modules/storage/services/manager.ex` (`placement_plan/2`)
 - The fix commit confirms deletion of system-managed children on a user's own bucket before the bucket row is dropped — but only for keys whose directory's first segment matches a user library's `key_prefix` (`"lib-" <> 12 hex`). Tile and manifest keys live under `_tiles/<file_uuid>/…`; `owned_buckets_for_dir/1` matches the first segment exactly, so it always answers `[]` for them (verified by reading the full path). `delete_stored_object/2` then only tries the site pool, whose answer for a key it does not hold counts as gone; the purge proceeds and `finish_purge` drops the bucket row — leaving every `_tiles/…` object on the user's own bucket with no row, no location and no retry that names that bucket.
@@ -19,7 +19,7 @@
 - Pre-existing gap, but the commit and the CHANGELOG claim both children kinds are confirmed: edit backups (`unedited_*`, whose keys do start with the library prefix) are covered, tiles are not. No test purges a library with tile children on an own bucket.
 - Direction: resolve owned buckets through the family rows' `library_uuid`, or special-case the `_tiles/` prefix in `owned_buckets_for_dir/1`.
 
-### BUG - LOW — Doctor's `has_cron_plugin?/1` misses bare-atom plugin entries → false "cron disabled" pass
+### BUG - LOW — Doctor's `has_cron_plugin?/1` misses bare-atom plugin entries → false "cron disabled" pass — **fixed in `639c0929c`**
 
 - **File:** `lib/mix/tasks/phoenix_kit.doctor.ex` (`has_cron_plugin?/1`, used by `check_missing_cron/3`)
 - `normalize_oban_list/1` is the identity on lists and the matcher only accepts `{plugin, opts}` tuples. A hand-written `plugins: [Oban.Plugins.Cron]` (bare atom, which Oban accepts and runs) together with `cron: false` makes the doctor answer "Oban cron is disabled" and skip the missing-worker comparison entirely — while Oban still runs the explicitly listed plugin (`cron: false` only removes the top-level `:cron` shorthand). A host missing its digest/prune entries then gets a false pass; per AGENTS.md a missing digest entry drops notifications silently.
@@ -61,6 +61,15 @@
 - Three read-only sub-reviewers ran their areas' targeted suites green (auth/users ~1,700 tests; storage orphan/purge/e2e ~350 tests; tooling/notification suites).
 - Not re-run here: dialyzer, credo, JS tests, `test.browser` (Chromium), `deps.audit`/`hex.audit`/`docs`/`hex.build` — the Gemini review ran them green on this same HEAD, and the publish gate (`mix prerelease`) re-runs them.
 
+## Follow-up fixes (commit `639c0929c`)
+
+Both BUGs were fixed after this review, each with a regression test proven to fail without the fix:
+
+- **Tile chunks on a user's own bucket** — `delete_stored_objects_reporting/2` takes an `:owned_library_uuid` opt, unioned with the directory-based resolution in `delete_unreferenced/5` (a strict superset, so a cross-library shared key keeps its directory answer); `delete_file_data/2` and `delete_file_and_objects/1` pass the family's library, so `_tiles/` keys reach the user's own buckets on the purge and the permanent-delete path alike. New `Storage.owned_buckets_for_library/1`. Two e2e cases in `test/integration/storage/user_bucket_e2e_test.exs` (purge and `delete_file_completely` with a tile child).
+- **Doctor bare-atom Cron plugin** — `has_cron_plugin?/1` accepts a bare-atom `Oban.Plugins.Cron`/`Oban.Cron` entry. Case in `test/mix/tasks/phoenix_kit_doctor_test.exs` ("cron: false with a bare-atom Cron plugin still compares the crontab"), plus a control case (no Cron plugin at all still passes).
+
+Post-fix gate: full suite on a fresh database — 104 doctests, 20,048 tests, **0 failures**; `mix format` and `mix credo --strict` clean on the changed files; compile with `--warnings-as-errors` clean.
+
 ## Verdict
 
-Content-complete and substantially hardened; no HIGH findings and no deterministic test failure. Two findings deserve a decision before the version bump: the tile-chunk half-fix (BUG - MEDIUM — the CHANGELOG overclaims what the own-bucket purge confirms) and the doctor's bare-atom cron blind spot (BUG - LOW, a three-line fix). The legacy-event bypass and the purge ordering are pre-existing shapes worth scheduling, not release blockers. Ready for the version bump and publish gate once the two BUGs are decided — the bump, CHANGELOG heading and publish itself were not done here.
+Content-complete and substantially hardened; no HIGH findings and no deterministic test failure. Both BUGs are fixed in `639c0929c` (see above). The remaining IMPROVEMENT - MEDIUM items (the legacy-event bypass of the `confirm_action` guard, `purge_file`'s objects-before-rows ordering) are pre-existing shapes worth scheduling, not release blockers. Ready for the version bump and the publish gate — the bump, the CHANGELOG heading rename and the publish itself were not done here and need an explicit request.
