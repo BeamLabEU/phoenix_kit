@@ -67,6 +67,40 @@ defmodule Mix.Tasks.PhoenixKit.Integrations.RotateKeyTest do
     end
   end
 
+  describe "confirm_module_ciphertext!/2 — module tables are not rotated" do
+    setup do
+      previous = Mix.shell()
+      Mix.shell(Mix.Shell.Process)
+      on_exit(fn -> Mix.shell(previous) end)
+    end
+
+    test "no module outside core: nothing asked" do
+      assert RotateKeyTask.confirm_module_ciphertext!([], []) == :ok
+      refute_received {:mix_shell, :yes?, _}
+    end
+
+    test "installed modules are named, and a no cancels before anything is written" do
+      send(self(), {:mix_shell_input, :yes?, false})
+
+      assert_raise Mix.Error, ~r/cancelled/, fn ->
+        RotateKeyTask.confirm_module_ciphertext!([:phoenix_kit_console], [])
+      end
+
+      assert_received {:mix_shell, :info, [warning]}
+      assert warning =~ "phoenix_kit_console"
+      assert warning =~ "stays under the old key"
+    end
+
+    test "--yes goes on without asking" do
+      assert RotateKeyTask.confirm_module_ciphertext!([:phoenix_kit_console], yes: true) == :ok
+      refute_received {:mix_shell, :yes?, _}
+    end
+
+    test "--yes parses" do
+      assert {:ok, [yes: true]} = RotateKeyTask.parse_args(["--yes"])
+    end
+  end
+
   describe "resolve_new_secret/1" do
     test "a supplied non-empty key is used as-is, marked supplied" do
       assert {"abc123", true} = RotateKeyTask.resolve_new_secret(new_key: "abc123")

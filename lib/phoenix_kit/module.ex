@@ -960,6 +960,50 @@ defmodule PhoenixKit.Module do
   @callback file_references() :: [{String.t(), Ecto.Query.dynamic_expr()}]
 
   @doc """
+  The columns of this module's own tables that hold values encrypted with
+  `PhoenixKit.Integrations.Encryption` (`encrypt_value/1`, the `enc:v1:`
+  prefix), so `mix phoenix_kit.integrations.rotate_key` re-encrypts them with
+  core's own rows, in the same transaction.
+
+  Returns `{table, pk_column, column}` triples of bare names (lower case,
+  digits and `_`; the configured prefix schema is added by core). `pk_column`
+  is the table's primary key, used to write each row back and to lock the rows
+  in a fixed order.
+
+  * Only values that start with `enc:v1:` are touched (`WHERE column LIKE
+    'enc:v1:%'`). A row holding plaintext or JSON in the same column (an
+    unencrypted snapshot, say) is never read or rewritten, so a module that
+    marks rows by an `encoding` column stays consistent.
+  * Every declared value is decrypted first, in the dry run too: one that does
+    not decrypt under the current key aborts the whole rotation, core's rows
+    included, and nothing is written.
+  * A declared table that does not exist yet (the module is not migrated) is
+    skipped.
+  * A malformed entry, or a callback that raises, refuses the rotation.
+
+  Collected from **all** registered modules, enabled or not: a disabled
+  module's rows are still encrypted. The rotation locks the rows; writers that
+  encrypt into them should be paused until the application restarts on the new
+  key (the task says so).
+
+  ## Example
+
+      @impl PhoenixKit.Module
+      def encrypted_columns do
+        [
+          {"phoenix_kit_console_keys", "uuid", "private_key"},
+          {"phoenix_kit_console_snapshots", "uuid", "body"}
+        ]
+      end
+
+  Optional. A module that encrypts nothing into its own tables skips it; the
+  rotation task then names the module in its warning.
+  """
+  @callback encrypted_columns() :: [
+              {table :: String.t(), pk_column :: String.t(), column :: String.t()}
+            ]
+
+  @doc """
   Whether a stored file may be served to the person asking: this module's
   file access guard (`PhoenixKit.Modules.Storage.AccessGuard`, which has the
   whole contract). Called with the `%PhoenixKit.Modules.Storage.File{}` and
@@ -1341,6 +1385,7 @@ defmodule PhoenixKit.Module do
     email_templates: 0,
     media_reorganizer: 0,
     file_references: 0,
+    encrypted_columns: 0,
     file_access_guard: 2,
     expected_schema: 0,
     job_kinds: 0,
