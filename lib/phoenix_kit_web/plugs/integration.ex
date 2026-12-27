@@ -32,14 +32,6 @@ defmodule PhoenixKitWeb.Plugs.Integration do
     this page carry it. The host's plug that assigns the nonce runs before
     this one.
 
-  ## Future Extensions
-
-  This plug can be extended to include additional PhoenixKit features such as:
-  - Rate limiting
-  - Security headers
-  - Analytics tracking
-  - Custom middleware
-
   ## Usage
 
   This plug is automatically added to your `:browser` pipeline during installation:

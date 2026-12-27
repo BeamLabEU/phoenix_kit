@@ -52,6 +52,8 @@ defmodule PhoenixKit.Users.Roles do
   use Gettext, backend: PhoenixKitWeb.Gettext
 
   import Ecto.Query, warn: false
+
+  @schema_name Application.compile_env(:phoenix_kit, :prefix)
   require Logger
   alias Ecto.Adapters.SQL
   alias PhoenixKit.Admin.Events
@@ -666,6 +668,9 @@ defmodule PhoenixKit.Users.Roles do
   """
   def get_extended_stats do
     repo = RepoHelper.repo()
+    # The schema the kit's tables live in, as the schemas use it (`PhoenixKit.SchemaPrefix`):
+    # raw SQL gets no `@schema_prefix`, so it names the schema itself.
+    p = if @schema_name, do: ~s("#{@schema_name}".), else: ""
 
     # Single optimized query combining all statistics
     query = """
@@ -677,23 +682,23 @@ defmodule PhoenixKit.Users.Roles do
       COUNT(*) FILTER (WHERE confirmed_at IS NULL) as pending_users,
       COALESCE((
         SELECT COUNT(*)
-        FROM phoenix_kit_user_role_assignments ra
-        JOIN phoenix_kit_user_roles r ON r.uuid = ra.role_uuid
+        FROM #{p}phoenix_kit_user_role_assignments ra
+        JOIN #{p}phoenix_kit_user_roles r ON r.uuid = ra.role_uuid
         WHERE r.name = $1
       ), 0) as owner_count,
       COALESCE((
         SELECT COUNT(*)
-        FROM phoenix_kit_user_role_assignments ra
-        JOIN phoenix_kit_user_roles r ON r.uuid = ra.role_uuid
+        FROM #{p}phoenix_kit_user_role_assignments ra
+        JOIN #{p}phoenix_kit_user_roles r ON r.uuid = ra.role_uuid
         WHERE r.name = $2
       ), 0) as admin_count,
       COALESCE((
         SELECT COUNT(*)
-        FROM phoenix_kit_user_role_assignments ra
-        JOIN phoenix_kit_user_roles r ON r.uuid = ra.role_uuid
+        FROM #{p}phoenix_kit_user_role_assignments ra
+        JOIN #{p}phoenix_kit_user_roles r ON r.uuid = ra.role_uuid
         WHERE r.name = $3
       ), 0) as user_count
-    FROM phoenix_kit_users;
+    FROM #{p}phoenix_kit_users;
     """
 
     roles = Role.system_roles()

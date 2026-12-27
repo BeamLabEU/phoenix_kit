@@ -261,6 +261,15 @@ defmodule PhoenixKit.Settings.Setting do
     end
   end
 
+  # Free text a person writes (the column is `text`): far more than the 1000 characters
+  # every other value is held to, still bounded.
+  @long_text_settings ["crawlers_llms_extra"]
+  @long_text_max 50_000
+
+  @doc false
+  def max_length(key) when key in @long_text_settings, do: @long_text_max
+  def max_length(_key), do: 1000
+
   # Validates setting values with special handling for optional fields
   defp validate_setting_value(changeset) do
     key = get_field(changeset, :key)
@@ -276,7 +285,7 @@ defmodule PhoenixKit.Settings.Setting do
         key in @optional_settings ->
           case value do
             nil -> put_change(changeset, :value, "")
-            _ -> validate_length(changeset, :value, max: 1000)
+            _ -> validate_length(changeset, :value, max: max_length(key))
           end
 
         # For settings with JSON data being set, allow nil/empty value

@@ -89,6 +89,8 @@ defmodule PhoenixKit.Migrations.Repair do
           | {:not_installed, prefix :: String.t()}
           | {:below_floor, comment :: pos_integer(), floor :: pos_integer()}
           | {:comment_unreadable, term()}
+          | {:probe_failed, term()}
+          | {:recheck_failed, term()}
           | {:above_current, comment :: pos_integer(), current :: pos_integer()}
           | {:pooled_connection, String.t()}
           | {:concurrent_migration, before :: term(), after_ :: term()}
@@ -126,6 +128,23 @@ defmodule PhoenixKit.Migrations.Repair do
       "the only record of what the last person believed. Read it, establish the real " <>
       "state with mix phoenix_kit.doctor, then restamp by hand: " <>
       "COMMENT ON TABLE <prefix>.phoenix_kit IS '<version>';"
+  end
+
+  # The reason is not printed: a driver error can carry the query and its
+  # parameters, and the operator's next step does not depend on it.
+  def error_message({:probe_failed, _reason}) do
+    "The database did not answer the query for PhoenixKit's version comment, so " <>
+      "nothing can tell whether PhoenixKit is installed or which version it is at. " <>
+      "Nothing was changed. Check the connection and run mix phoenix_kit.repair again."
+  end
+
+  # The second read of the comment, taken after repair applied its changes and
+  # before it touches the comment. Not printed, for the reason above.
+  def error_message({:recheck_failed, _reason}) do
+    "The database did not answer the second read of PhoenixKit's version comment, " <>
+      "so a migration running alongside repair cannot be ruled out. Objects repair " <>
+      "created are kept; the version comment was not changed. Check the connection " <>
+      "and run mix phoenix_kit.repair again."
   end
 
   def error_message({:above_current, comment, current}) do
@@ -214,6 +233,9 @@ defmodule PhoenixKit.Migrations.Repair do
     case CommentPolicy.classify(comment1, ctx.floor, ctx.current) do
       :not_installed ->
         {:error, {:not_installed, ctx.prefix}}
+
+      {:probe_failed, reason} ->
+        {:error, {:probe_failed, reason}}
 
       {:below_floor, comment} ->
         {:error, {:below_floor, comment, ctx.floor}}
@@ -494,13 +516,7 @@ defmodule PhoenixKit.Migrations.Repair do
   end
 
   defp check_no_concurrent_migration(ctx, comment1) do
-    comment2 = Probe.raw_comment(ctx.repo, ctx.prefix)
-
-    if CommentPolicy.concurrent_migration?(comment1, comment2) do
-      {:error, {:concurrent_migration, comment1, comment2}}
-    else
-      :ok
-    end
+    CommentPolicy.second_read(comment1, Probe.raw_comment(ctx.repo, ctx.prefix))
   end
 
   # ── Applying the in-scope slice: missing → create/would_repair, present → diff ──

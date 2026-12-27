@@ -11,7 +11,6 @@ if Code.ensure_loaded?(Igniter) do
     This module provides functionality to:
     - Find and validate Phoenix router modules
     - Add PhoenixKit imports and routes to routers
-    - Generate demo page routes
     - Handle router integration warnings and notices
     """
     use PhoenixKit.Install.IgniterCompat

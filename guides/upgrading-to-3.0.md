@@ -49,8 +49,8 @@ the settings and functions renamed on the way are in [Renamed and removed since 
 
 ### Generated step migrations belong to the pin that wrote them
 
-`mix phoenix_kit.update` writes `..._phoenix_kit_update_vNN_to_vMM.exs`. Files written by this release call
-`PhoenixKit.Migrations.up_to!(MM, prefix: ...)`; earlier releases wrote `PhoenixKit.Migrations.up(version: MM)` (those
+`mix phoenix_kit.update` writes `..._phoenix_kit_update_vNN_to_vMM.exs`. Files written by 3.10.0 and later call
+`PhoenixKit.Migrations.up_to!(MM, prefix: ...)`; releases before 3.10.0 wrote `PhoenixKit.Migrations.up(version: MM)` (those
 files are left as they are). Either works only with a release whose chain has version MM and accepts a database at NN:
 
 - **Already there:** on a database at MM or later (another environment's later step file already ran, or the whole
@@ -58,9 +58,18 @@ files are left as they are). Either works only with a release whose chain has ve
 - **Forward:** after you move the pin on, a database still at NN raises `BelowFloorError` on that file, naming the
   bridge release to install first; the migration never reports success. Apply each step file on every environment while
   it is still on the pin that wrote it.
-- **Backward:** an older pin does not have the versions the file names. Its migration raises `TargetAheadError`
-  ("this release's chain ends at V…") instead of failing half-way; move the file out of `priv/repo/migrations` while
-  that pin is in use.
+- **Backward:** an older pin does not have the versions the file names. From 3.10.0 its migration raises
+  `TargetAheadError` ("this release's chain ends at V…") instead of failing half-way; a pin before 3.10.0 has no
+  `up_to!/2` at all and raises `UndefinedFunctionError`. Either way nothing is applied and the migration is not
+  recorded; move the file out of `priv/repo/migrations` while that pin is in use.
+
+Raising is deliberate in both directions. A step file that skipped quietly under the wrong pin would be recorded in
+`schema_migrations` as applied, and when the pin moved on Ecto would never run it again: the database would stay behind
+until someone read `mix phoenix_kit.status`.
+
+**The usual rollout** is one commit holding the new pin, its `mix.lock` and the step files it wrote, deployed to one
+environment after another: each runs the step files against the pin that wrote them. What breaks is splitting that
+commit: step files deployed ahead of their pin, or a pin moved back past files already committed.
 
 So for a staged rollout, walk each environment through the pins of the table above one at a time; do not commit the
 step files of a later pin before every environment has passed the earlier one. Rebuilding an empty database from old
@@ -283,3 +292,7 @@ that the migrations build a database.
 - *A module's table is missing after the upgrade* - run `mix phoenix_kit.update` again with the module installed; its
   chain creates what is missing. Nothing in core 3.0 drops a table.
 - *`mix deps.get` cannot resolve* - a module is still on a release that pins core `~> 2.x`; update it to the 3.x-ready release.
+- *The lock still lists `beamlab_ex_aws_sqs` as an unused or conflicting dependency* - an older emails module
+  pulled it in under that name; run `mix deps.unlock beamlab_ex_aws_sqs`, then `mix deps.get`.
+- *Your app chose the language from the session* - PhoenixKit takes it from the URL only; see
+  [locale routing](locale-routing.md), "Migrating a session-locale app".

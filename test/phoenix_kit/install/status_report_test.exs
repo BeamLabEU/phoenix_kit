@@ -3,6 +3,7 @@ defmodule PhoenixKit.Install.StatusReportTest do
 
   doctest PhoenixKit.Install.StatusReport
 
+  alias Mix.Tasks.PhoenixKit.Status, as: StatusTask
   alias PhoenixKit.Install.StatusReport
 
   describe "next_action/3 — core states" do
@@ -20,6 +21,14 @@ defmodule PhoenixKit.Install.StatusReportTest do
 
     test "everything matching is Ready" do
       assert StatusReport.next_action({:up_to_date, 159}, [], "public") == {:ready, "Ready"}
+    end
+
+    test "a core database ahead of the running code is not Ready" do
+      action = StatusReport.next_action({:ahead_of_code, 245, 243}, [], "public")
+
+      assert action == {:core_ahead_of_code, 245, 243}
+      assert StatusReport.describe(action) =~ "ahead of this code"
+      assert StatusTask.exit_code(action, []) == 1
     end
 
     # This state reaches `next_action/3` only because `check_installation_status/1`

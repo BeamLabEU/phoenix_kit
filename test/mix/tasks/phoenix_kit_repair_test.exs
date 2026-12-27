@@ -32,6 +32,7 @@ defmodule Mix.Tasks.PhoenixKit.RepairTest do
       assert RepairTask.exit_code({:error, {:not_installed, "public"}}) == 2
       assert RepairTask.exit_code({:error, {:pooled_connection, "msg"}}) == 2
       assert RepairTask.exit_code({:error, {:concurrent_migration, 135, 142}}) == 2
+      assert RepairTask.exit_code({:error, {:recheck_failed, :closed}}) == 2
     end
   end
 
@@ -43,6 +44,7 @@ defmodule Mix.Tasks.PhoenixKit.RepairTest do
     test "2-tuples" do
       assert RepairTask.error_tag({:pooled_connection, "msg"}) == "pooled_connection"
       assert RepairTask.error_tag({:not_installed, "public"}) == "not_installed"
+      assert RepairTask.error_tag({:recheck_failed, :closed}) == "recheck_failed"
     end
 
     test "3-tuples" do

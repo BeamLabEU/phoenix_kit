@@ -66,10 +66,24 @@ defmodule Mix.Tasks.PhoenixKit.PostInstallTest do
     end
 
     test "gen.migration reads the configured repo's history and writes next to it" do
+      File.write!(
+        "test/support/postgres/migrations/20260102000000_phoenix_kit_update_v1_to_v200.exs",
+        ""
+      )
+
       capture_io(fn -> Migration.run([]) end)
-      assert [wrapper] = Path.wildcard("test/support/postgres/migrations/*_update_v1_to_v*.exs")
+      assert [wrapper] = Path.wildcard("test/support/postgres/migrations/*_update_v200_to_v*.exs")
       assert File.read!(wrapper) =~ "PhoenixKit.Migrations.up_to!"
       refute File.dir?("priv/repo/migrations")
+    end
+
+    # The installer's file says no version: read as V1, it got a v1_to_vN file
+    # whatever the database held. Only `mix phoenix_kit.update` can tell.
+    test "gen.migration writes nothing next to only the installer's file" do
+      output = capture_io(fn -> Migration.run([]) end)
+
+      assert output =~ "Nothing was generated"
+      assert Path.wildcard("test/support/postgres/migrations/*_update_*.exs") == []
     end
 
     test "--no-migrate skips the migration without asking" do

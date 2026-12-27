@@ -33,10 +33,13 @@ defmodule PhoenixKitWeb.Components.Core.DevNotice do
   attr :class, :string, default: "mt-4"
 
   def dev_mailbox_notice(assigns) do
-    assigns = assign(assigns, :mailbox_enabled, mailbox_enabled?())
+    assigns =
+      assigns
+      |> assign(:mailbox_enabled, mailbox_enabled?())
+      |> assign(:show, Config.mailer_local?() and dev_server?())
 
     ~H"""
-    <div :if={Config.mailer_local?()} class={["alert alert-info text-sm", @class]}>
+    <div :if={@show} class={["alert alert-info text-sm", @class]}>
       <.icon name="hero-information-circle" class="stroke-current shrink-0 h-6 w-6" />
       <span :if={@mailbox_enabled}>
         Development mode: check the local mailbox for {@message}
@@ -55,6 +58,23 @@ defmodule PhoenixKitWeb.Components.Core.DevNotice do
   # strangers, not just a convenience for the developer (issue #687).
   defp mailbox_enabled? do
     PhoenixKit.Settings.get_boolean_setting("dev_mailbox_enabled", false)
+  rescue
+    _ -> false
+  catch
+    :exit, _ -> false
+  end
+
+  # Only on a development server (the host endpoint runs a code reloader). A production
+  # site left on the local adapter is told by `mix phoenix_kit.doctor`; its visitors are not
+  # told "Development mode".
+  defp dev_server? do
+    case Config.get_parent_endpoint() do
+      {:ok, endpoint} ->
+        function_exported?(endpoint, :config, 1) and endpoint.config(:code_reloader) == true
+
+      _ ->
+        false
+    end
   rescue
     _ -> false
   catch

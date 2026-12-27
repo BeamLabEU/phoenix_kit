@@ -38,11 +38,12 @@ defmodule PhoenixKit.Migrations.Repair.CommentPolicy do
   """
 
   @typedoc "Raw comment as read by `PhoenixKit.Migrations.Repair.Probe.raw_comment/2`."
-  @type raw_comment :: :absent | nil | non_neg_integer()
+  @type raw_comment :: :absent | nil | :unparseable | {:query_failed, term()} | non_neg_integer()
 
   @typedoc "Which R-branch a given raw comment falls into."
   @type branch ::
           :not_installed
+          | {:probe_failed, term()}
           | {:below_floor, pos_integer()}
           | :adopt_required
           | :comment_unreadable
@@ -72,6 +73,7 @@ defmodule PhoenixKit.Migrations.Repair.CommentPolicy do
   """
   @spec classify(raw_comment(), floor :: pos_integer(), current :: pos_integer()) :: branch()
   def classify(:absent, _floor, _current), do: :not_installed
+  def classify({:query_failed, reason}, _floor, _current), do: {:probe_failed, reason}
   def classify(nil, _floor, _current), do: :adopt_required
 
   # Deliberately NOT folded into `:adopt_required`. Both mean "no usable
@@ -233,4 +235,33 @@ defmodule PhoenixKit.Migrations.Repair.CommentPolicy do
   @spec concurrent_migration?(raw_comment(), raw_comment()) :: boolean()
   def concurrent_migration?(same, same), do: false
   def concurrent_migration?(_before, _after), do: true
+
+  @doc """
+  The outcome of the second raw read (see `concurrent_migration?/2`). A second
+  read the database did not answer is `{:recheck_failed, reason}`, not a
+  concurrent migration: nothing is known about the comment, and the operator's
+  next step is the connection, not waiting for a migration that may not exist.
+  It is not the first read's `{:probe_failed, _}` either: by the second read,
+  repair may already have created objects.
+
+      iex> CommentPolicy.second_read(135, 135)
+      :ok
+      iex> CommentPolicy.second_read(135, 142)
+      {:error, {:concurrent_migration, 135, 142}}
+      iex> CommentPolicy.second_read(135, {:query_failed, :closed})
+      {:error, {:recheck_failed, :closed}}
+  """
+  @spec second_read(raw_comment(), raw_comment()) ::
+          :ok
+          | {:error, {:recheck_failed, term()}}
+          | {:error, {:concurrent_migration, raw_comment(), raw_comment()}}
+  def second_read(_before, {:query_failed, reason}), do: {:error, {:recheck_failed, reason}}
+
+  def second_read(before, after_) do
+    if concurrent_migration?(before, after_) do
+      {:error, {:concurrent_migration, before, after_}}
+    else
+      :ok
+    end
+  end
 end

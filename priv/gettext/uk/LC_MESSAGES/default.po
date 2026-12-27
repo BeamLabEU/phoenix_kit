@@ -3516,7 +3516,7 @@ msgstr "Відстежувати місце реєстрації користу�
 msgid "Type an option and press Enter or click Add"
 msgstr "Введіть опцію і натисніть Enter або «Додати»"
 
-#: lib/phoenix_kit/users/roles.ex:510
+#: lib/phoenix_kit/users/roles.ex:512
 #: lib/phoenix_kit_web/components/core/activity_list.ex:62
 #: lib/phoenix_kit_web/live/users/sessions.html.heex:356
 #: lib/phoenix_kit_web/users/user_form.html.heex:785
@@ -15926,7 +15926,7 @@ msgid "Opening a user's library is recorded in the audit log."
 msgstr "Відкриття бібліотеки користувача записується в журнал аудиту."
 
 #: lib/modules/storage/web/libraries_component.ex:545
-#: lib/phoenix_kit/users/roles.ex:508
+#: lib/phoenix_kit/users/roles.ex:510
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1157
 #: lib/phoenix_kit_web/live/settings/api.html.heex:410
 #: lib/phoenix_kit_web/live/settings/api.html.heex:977
@@ -24637,7 +24637,7 @@ msgstr "Додав(-ла) %{person}, %{date}"
 msgid "Added on %{date}"
 msgstr "Додано %{date}"
 
-#: lib/phoenix_kit/users/roles.ex:509
+#: lib/phoenix_kit/users/roles.ex:511
 #, elixir-autogen, elixir-format
 msgid "Admin"
 msgstr "Адміністратор"
@@ -26841,7 +26841,7 @@ msgstr "Цей обліковий запис не пов'язаний із ці�
 msgid "This session has ended. Sign in again to act for an organization."
 msgstr "Цей сеанс завершено. Увійдіть знову, щоб діяти від імені організації."
 
-#: lib/phoenix_kit/users/roles.ex:491
+#: lib/phoenix_kit/users/roles.ex:493
 #, elixir-autogen, elixir-format
 msgid "Administrator with elevated privileges"
 msgstr "Адміністратор із розширеними правами"
@@ -26886,7 +26886,7 @@ msgstr "Налаштування безпеки"
 msgid "See everyone's files"
 msgstr "Перегляд файлів усіх"
 
-#: lib/phoenix_kit/users/roles.ex:494
+#: lib/phoenix_kit/users/roles.ex:496
 #, elixir-autogen, elixir-format
 msgid "Standard user with basic access"
 msgstr "Звичайний користувач із базовим доступом"
@@ -26896,7 +26896,7 @@ msgstr "Звичайний користувач із базовим доступ
 msgid "System Integrations"
 msgstr "Системні інтеграції"
 
-#: lib/phoenix_kit/users/roles.ex:488
+#: lib/phoenix_kit/users/roles.ex:490
 #, elixir-autogen, elixir-format
 msgid "System owner with full access"
 msgstr "Власник системи з повним доступом"

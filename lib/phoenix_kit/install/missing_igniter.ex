@@ -341,8 +341,10 @@ defmodule PhoenixKit.Install.MissingIgniter do
     :igniter is in mix.exs and fetched.
 
     PhoenixKit has to be recompiled against it before `mix #{task}` can run —
-    that cannot happen inside this run, so it is one more command:
+    that cannot happen inside this run, and Mix does not recompile a dependency
+    when another one is added, so it is two more commands:
 
+        mix deps.compile phoenix_kit --force
         mix #{Enum.join([task | argv], " ")}
     """
   end

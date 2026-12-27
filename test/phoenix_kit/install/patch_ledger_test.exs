@@ -39,6 +39,16 @@ defmodule PhoenixKit.Install.PatchLedgerTest do
       assert PatchLedger.decide("module_js_seed", false, "") == {:declined, :removed}
     end
 
+    test "the admin-label block, once added and then deleted, is not added again", %{
+      root: root
+    } do
+      PatchLedger.validate_ids!(["admin_label_options"])
+      PatchLedger.save(%{patches: %{"admin_label_options" => :applied}}, root)
+      PatchLedger.begin([], root)
+
+      assert PatchLedger.decide("admin_label_options", false, "") == {:declined, :removed}
+    end
+
     test "recorded as declined stays out", %{root: root} do
       PatchLedger.save(%{patches: %{"daisyui_themes" => :declined}}, root)
       PatchLedger.begin([], root)

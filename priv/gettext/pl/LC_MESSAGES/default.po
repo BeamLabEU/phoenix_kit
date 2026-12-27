@@ -3522,7 +3522,7 @@ msgstr "Śledź lokalizację rejestracji użytkowników"
 msgid "Type an option and press Enter or click Add"
 msgstr "Wpisz opcję i naciśnij Enter lub kliknij Dodaj"
 
-#: lib/phoenix_kit/users/roles.ex:510
+#: lib/phoenix_kit/users/roles.ex:512
 #: lib/phoenix_kit_web/components/core/activity_list.ex:62
 #: lib/phoenix_kit_web/live/users/sessions.html.heex:356
 #: lib/phoenix_kit_web/users/user_form.html.heex:785
@@ -15932,7 +15932,7 @@ msgid "Opening a user's library is recorded in the audit log."
 msgstr "Otwarcie biblioteki użytkownika jest zapisywane w dzienniku audytu."
 
 #: lib/modules/storage/web/libraries_component.ex:545
-#: lib/phoenix_kit/users/roles.ex:508
+#: lib/phoenix_kit/users/roles.ex:510
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1157
 #: lib/phoenix_kit_web/live/settings/api.html.heex:410
 #: lib/phoenix_kit_web/live/settings/api.html.heex:977
@@ -24643,7 +24643,7 @@ msgstr "Dodano %{date} (przez: %{person})"
 msgid "Added on %{date}"
 msgstr "Dodano %{date}"
 
-#: lib/phoenix_kit/users/roles.ex:509
+#: lib/phoenix_kit/users/roles.ex:511
 #, elixir-autogen, elixir-format
 msgid "Admin"
 msgstr "Administrator"
@@ -26847,7 +26847,7 @@ msgstr "To konto nie jest powiązane z tą organizacją, więc nie może działa
 msgid "This session has ended. Sign in again to act for an organization."
 msgstr "Ta sesja się zakończyła. Zaloguj się ponownie, aby działać w imieniu organizacji."
 
-#: lib/phoenix_kit/users/roles.ex:491
+#: lib/phoenix_kit/users/roles.ex:493
 #, elixir-autogen, elixir-format
 msgid "Administrator with elevated privileges"
 msgstr "Administrator z rozszerzonymi uprawnieniami"
@@ -26892,7 +26892,7 @@ msgstr "Ustawienia bezpieczeństwa"
 msgid "See everyone's files"
 msgstr "Widok plików wszystkich"
 
-#: lib/phoenix_kit/users/roles.ex:494
+#: lib/phoenix_kit/users/roles.ex:496
 #, elixir-autogen, elixir-format
 msgid "Standard user with basic access"
 msgstr "Zwykły użytkownik z podstawowym dostępem"
@@ -26902,7 +26902,7 @@ msgstr "Zwykły użytkownik z podstawowym dostępem"
 msgid "System Integrations"
 msgstr "Integracje systemowe"
 
-#: lib/phoenix_kit/users/roles.ex:488
+#: lib/phoenix_kit/users/roles.ex:490
 #, elixir-autogen, elixir-format
 msgid "System owner with full access"
 msgstr "Właściciel systemu z pełnym dostępem"

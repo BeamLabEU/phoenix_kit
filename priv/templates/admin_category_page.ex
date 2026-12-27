@@ -22,8 +22,6 @@ defmodule <%= @web_module_prefix %>.PhoenixKit.Admin.<%= @category %>.<%= @page_
     ~H"""
     <div class="min-h-screen bg-base-200">
       <div class="max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
-        <.flash_messages flash={@flash} />
-
         <div class="bg-base-100 shadow-sm rounded-lg p-6">
           <div class="prose prose-sm dark:prose-invert max-w-none">
             <h1 class="text-2xl font-bold mb-6">{@page_title}</h1>
@@ -34,17 +32,6 @@ defmodule <%= @web_module_prefix %>.PhoenixKit.Admin.<%= @category %>.<%= @page_
           </div>
         </div>
       </div>
-    </div>
-    """
-  end
-
-  defp flash_messages(assigns) do
-    ~H"""
-    <div :if={@flash[:info]} class="alert alert-info mb-4" role="alert">
-      {@flash[:info]}
-    </div>
-    <div :if={@flash[:error]} class="alert alert-error mb-4" role="alert">
-      {@flash[:error]}
     </div>
     """
   end

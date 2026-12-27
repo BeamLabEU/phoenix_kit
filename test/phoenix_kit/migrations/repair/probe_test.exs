@@ -1,3 +1,14 @@
+defmodule PhoenixKit.Migrations.Repair.ProbeTest.FailingRepo do
+  @moduledoc false
+  # Answers the table-exists query as told by the process dictionary, and
+  # fails the comment query.
+  def query(sql, _params, _opts) do
+    if sql =~ "information_schema.tables",
+      do: Process.get(:probe_table_answer),
+      else: {:error, %RuntimeError{message: "connection closed"}}
+  end
+end
+
 defmodule PhoenixKit.Migrations.Repair.ProbeTest do
   use ExUnit.Case, async: true
 
@@ -16,6 +27,35 @@ defmodule PhoenixKit.Migrations.Repair.ProbeTest do
   }
 
   @objects FixtureExpectedSchema.objects("public")
+
+  describe "raw_comment/2 when the database does not answer" do
+    alias PhoenixKit.Migrations.Repair
+    alias PhoenixKit.Migrations.Repair.CommentPolicy
+    alias PhoenixKit.Migrations.Repair.ProbeTest.FailingRepo
+
+    test "a failed table query is a failed probe, not a missing install" do
+      Process.put(:probe_table_answer, {:error, %RuntimeError{message: "timeout"}})
+
+      assert {:query_failed, _} = comment = Probe.raw_comment(FailingRepo, "public")
+      assert {:probe_failed, _} = CommentPolicy.classify(comment, 135, 240)
+    end
+
+    test "a failed comment query is a failed probe, not a missing comment --adopt would stamp" do
+      Process.put(:probe_table_answer, {:ok, %{rows: [[true]]}})
+
+      assert {:query_failed, _} = comment = Probe.raw_comment(FailingRepo, "public")
+      assert {:probe_failed, reason} = CommentPolicy.classify(comment, 135, 240)
+
+      message = Repair.error_message({:probe_failed, reason})
+      assert message =~ "did not answer"
+      refute message =~ "phoenix_kit.install"
+    end
+
+    test "a table that is not there is still absent" do
+      Process.put(:probe_table_answer, {:ok, %{rows: [[false]]}})
+      assert Probe.raw_comment(FailingRepo, "public") == :absent
+    end
+  end
 
   describe "lookup/2 — dispatches per catalog kind, pure (hand-built snapshot, no DB)" do
     test "table: present" do

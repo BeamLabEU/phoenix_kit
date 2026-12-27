@@ -200,7 +200,7 @@ defmodule Mix.Tasks.PhoenixKit.Update.FloorAndDryRunTest do
       capture_io(fn ->
         Update.run_schema_only_update(
           [prefix: "public"],
-          schema_only_steps(self(), {:unreachable, :econnrefused})
+          schema_only_steps(self(), {:unknown_version})
         )
       end)
 
@@ -211,6 +211,22 @@ defmodule Mix.Tasks.PhoenixKit.Update.FloorAndDryRunTest do
                :migrate,
                {:verify_core, "public"}
              ]
+    end
+
+    # The filenames cannot stand in for a database that did not answer: an
+    # install with only the installer's file reads as V1 and got a v1_to_vN
+    # file whatever the database held.
+    test "a database that does not answer stops the run before anything is written" do
+      capture_io(fn ->
+        assert_raise Mix.Error, ~r/could not be reached/, fn ->
+          Update.run_schema_only_update(
+            [prefix: "public"],
+            schema_only_steps(self(), {:unreachable, :econnrefused})
+          )
+        end
+      end)
+
+      assert steps_run() == [:app_config, {:status, "public"}]
     end
 
     # `ecto.migrate` exits 0 having done nothing when the file sat where the

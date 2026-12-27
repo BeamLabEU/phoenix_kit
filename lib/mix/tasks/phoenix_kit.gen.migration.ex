@@ -43,11 +43,37 @@ defmodule Mix.Tasks.PhoenixKit.Gen.Migration do
     from_version = detect_current_version(dir)
     to_version = PkMigrations.current_version()
 
-    if from_version >= to_version do
-      IO.puts("✅ Already at latest PhoenixKit migration version (v#{to_version}). Nothing to do.")
-    else
-      generate_migration(from_version, to_version, prefix, dir)
+    cond do
+      from_version >= to_version ->
+        IO.puts(
+          "✅ Already at latest PhoenixKit migration version (v#{to_version}). Nothing to do."
+        )
+
+      installer_only?(dir) ->
+        # The installer's migration installs whatever chain was current when it
+        # was generated, so its filename says nothing about the version: read
+        # as V1, it produced a v1_to_vN file even on a current database, whose
+        # `down` refuses to run. Only the database knows.
+        IO.puts("""
+        ⚠️  Only the installer's PhoenixKit migration was found, and its file name does not \
+        say which version it installed. Nothing was generated.
+        Run mix phoenix_kit.update (it reads the version from the database).
+        """)
+
+      true ->
+        generate_migration(from_version, to_version, prefix, dir)
     end
+  end
+
+  # Whether the installer's migration is the only PhoenixKit migration in `dir`.
+  @doc false
+  def installer_only?(dir) do
+    File.dir?(dir) and
+      dir
+      |> File.ls!()
+      |> Enum.filter(&String.ends_with?(&1, ".exs"))
+      |> Enum.flat_map(&extract_phoenix_kit_version/1)
+      |> Enum.uniq() == [1]
   end
 
   defp parse_args(args) do

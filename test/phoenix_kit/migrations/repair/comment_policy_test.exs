@@ -175,5 +175,23 @@ defmodule PhoenixKit.Migrations.Repair.CommentPolicyTest do
     end
   end
 
+  # Review of #1118, L9: a second read the database did not answer was reported
+  # as a concurrent migration ("re-run once it finishes").
+  describe "second_read/2" do
+    test "a failed second read is a failed recheck, not a concurrent migration" do
+      for before <- [135, nil, :absent] do
+        assert CommentPolicy.second_read(before, {:query_failed, :connection_closed}) ==
+                 {:error, {:recheck_failed, :connection_closed}}
+      end
+    end
+
+    test "a changed comment is still a concurrent migration, an unchanged one is fine" do
+      assert CommentPolicy.second_read(135, 142) == {:error, {:concurrent_migration, 135, 142}}
+      assert CommentPolicy.second_read(nil, 121) == {:error, {:concurrent_migration, nil, 121}}
+      assert CommentPolicy.second_read(135, 135) == :ok
+      assert CommentPolicy.second_read(nil, nil) == :ok
+    end
+  end
+
   doctest CommentPolicy
 end

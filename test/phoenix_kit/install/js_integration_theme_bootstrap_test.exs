@@ -184,6 +184,26 @@ defmodule PhoenixKit.Install.JsIntegrationThemeBootstrapTest do
       assert before =~ "phx:theme"
       assert before =~ "ThemeBootstrap.theme_bootstrap"
     end
+
+    test "before </head>, both lines of the block at the head's own indentation" do
+      html = """
+      <html>
+        <head>
+          <script>localStorage.getItem("phx:theme")</script>
+        </head>
+      </html>
+      """
+
+      assert JsIntegration.inject_theme_bootstrap_into(html) == """
+             <html>
+               <head>
+                 <script>localStorage.getItem("phx:theme")</script>
+                 <%!-- PhoenixKit theme bootstrap: pre-paint theme stamp --%>
+                 <PhoenixKitWeb.Components.ThemeBootstrap.theme_bootstrap />
+               </head>
+             </html>
+             """
+    end
   end
 
   describe "removing the kit's root snippet (--remove-root-theme)" do
