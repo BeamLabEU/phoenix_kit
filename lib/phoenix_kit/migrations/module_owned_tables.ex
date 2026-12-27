@@ -75,6 +75,12 @@ defmodule PhoenixKit.Migrations.ModuleOwnedTables do
       phoenix_kit_cat_pdfs
       phoenix_kit_cat_suppliers
     ),
+    # Handed over: core's V240 (3.13.0) created it while the console's site side lived in
+    # core; `phoenix_kit_console` adopts it (its V12, `CREATE … IF NOT EXISTS`). V240 stays
+    # in the chain as released (`handed_over/0`).
+    phoenix_kit_console: ~w(
+      phoenix_kit_console_agent_links
+    ),
     phoenix_kit_comments: ~w(
       phoenix_kit_comment_media
       phoenix_kit_comments
@@ -244,7 +250,6 @@ defmodule PhoenixKit.Migrations.ModuleOwnedTables do
     phoenix_kit_audit_logs
     phoenix_kit_bucket_log
     phoenix_kit_buckets
-    phoenix_kit_console_agent_links
     phoenix_kit_email_send_profiles
     phoenix_kit_file_instances
     phoenix_kit_file_stacks
@@ -284,6 +289,11 @@ defmodule PhoenixKit.Migrations.ModuleOwnedTables do
     phoenix_kit_variant_sets
   )
 
+  # Tables a core version created after the 3.0 cut-off, before the code that uses them
+  # moved to a module: the version that created each one. That version may keep naming
+  # it (it is released); no other core version may.
+  @handed_over %{"phoenix_kit_console_agent_links" => 240}
+
   @owner_by_table for {owner, tables} <- @owners, table <- tables, into: %{}, do: {table, owner}
 
   @doc "Every module-owned table core's chain creates, grouped by owning OTP application."
@@ -314,6 +324,14 @@ defmodule PhoenixKit.Migrations.ModuleOwnedTables do
   @doc "The tables core's chain creates on behalf of the module `app`."
   @spec tables_for(atom()) :: [String.t()]
   def tables_for(app) when is_atom(app), do: Keyword.get(@owners, app, [])
+
+  @doc """
+  Module tables a released core version after the cut-off created before the table's
+  code moved to its module, as `%{table => version}`. Only that version may name the
+  table; the module's own chain adopts it.
+  """
+  @spec handed_over() :: %{String.t() => pos_integer()}
+  def handed_over, do: @handed_over
 
   @doc "The last core migration version allowed to create or change a module's table."
   @spec last_core_version_touching_module_tables() :: non_neg_integer()

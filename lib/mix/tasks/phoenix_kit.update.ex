@@ -222,6 +222,7 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
       ChildOrder,
       Common,
       ConfigVerify,
+      ConsoleHandover,
       CssIntegration,
       DaisyUI,
       DbConnectionCheck,
@@ -1199,8 +1200,28 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
       # Oban's schema step-up, the migrate step, and module migrations
       run_schema_steps(opts)
 
+      # A site linked to a console with core 3.13 needs phoenix_kit_console now
+      warn_if_console_links_need_module(prefix)
+
       # Show migration status summary
       show_migration_status(prefix)
+    end
+
+    # The console's site side left core for phoenix_kit_console: a site with a link row and
+    # without the package has stopped checking in. Advisory, never fails the update, and
+    # changes nothing (the row waits for the package).
+    defp warn_if_console_links_need_module(prefix) do
+      case ConsoleHandover.status(PhoenixKit.RepoHelper.repo(), prefix) do
+        {:module_missing, count} ->
+          Mix.shell().info("\n⚠️  " <> ConsoleHandover.missing_module_message(count))
+
+        _ ->
+          :ok
+      end
+    rescue
+      _ -> :ok
+    catch
+      :exit, _ -> :ok
     end
 
     @doc false

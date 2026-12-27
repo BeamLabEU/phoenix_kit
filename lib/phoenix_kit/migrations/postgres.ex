@@ -22,10 +22,11 @@ defmodule PhoenixKit.Migrations.Postgres do
 
   ### V240 - Links to PhoenixKit Console
 
-  One table for `PhoenixKit.ConsoleAgent`: `phoenix_kit_console_agent_links`, one row per console
+  One table for the console's site side: `phoenix_kit_console_agent_links`, one row per console
   this site is linked to: the console's origin, ids and public key, this site's own Ed25519 key
   pair (the private key encrypted), the linking state, the chain token and the check-in schedule.
-  Additive, no backfill.
+  Additive, no backfill. The site side has since moved to `phoenix_kit_console`, which adopts the
+  table (`ModuleOwnedTables.handed_over/0`); this version still creates it.
 
   ### V239 - When a session was last used
 

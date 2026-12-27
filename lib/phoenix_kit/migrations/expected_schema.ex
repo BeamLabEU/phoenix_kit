@@ -216,7 +216,9 @@ defmodule PhoenixKit.Migrations.ExpectedSchema do
   # V240 (2026-12-07, PhoenixKit Console links) adds a generated overlay, `ExpectedSchema.V240`
   # (dev_docs/squash/generate_v240_manifest.exs: the catalog diff V239 -> V240 in a scratch
   # schema), merged after `V239`: the table `phoenix_kit_console_agent_links`. No seed rows.
-  # Kept honest by `PhoenixKit.Migrations.Postgres.V240Test`. `chain_hash` restamped.
+  # Kept honest by `PhoenixKit.Migrations.Postgres.V240Test`. `chain_hash` restamped. The table
+  # has since been handed over to `phoenix_kit_console` (`ModuleOwnedTables.handed_over/0`): the
+  # overlay stays, and `objects/1` filters it out like every module-owned table.
   #
   # V239 (2026-12-10, session last used) adds a generated overlay, `ExpectedSchema.V239`
   # (dev_docs/squash/generate_v239_manifest.exs: the catalog diff V238 -> V239 in a scratch

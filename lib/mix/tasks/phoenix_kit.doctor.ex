@@ -104,6 +104,7 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
   use Mix.Task
 
   alias PhoenixKit.Install.ChildOrder
+  alias PhoenixKit.Install.ConsoleHandover
   alias PhoenixKit.Install.PrefixConfig
   alias PhoenixKit.Install.ViewerLibraries
   alias PhoenixKit.Integrations.Encryption
@@ -191,6 +192,7 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
         run_check("Sitemap Discoverability", fn -> check_sitemap_serving(prefix) end),
         run_check("Crawler Visibility", fn -> check_crawler_visibility(prefix) end),
         run_check("Passkey Domain", fn -> check_passkey_domains(prefix) end),
+        run_check("Console Link", fn -> check_console_handover(prefix, oban_config) end),
         run_check("Demo Auth Pages", fn -> check_demo_routes() end),
         run_check("Variant Set Standard Sizes", fn -> check_variant_sets(prefix) end),
         run_check("Image Sizes From an Older Pipeline", fn -> check_variant_pipeline(prefix) end),
@@ -2828,6 +2830,37 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
     _ -> {:pass, "Crawler settings unreadable (no database?) — skipping."}
   catch
     :exit, _ -> {:pass, "Crawler settings unreadable (no database?) — skipping."}
+  end
+
+  @doc false
+  # The console's site side moved from core to `phoenix_kit_console`: a link row with no
+  # package means the site stopped checking in, and a crontab still naming core's old
+  # watchdog runs a no-op. Both are warnings (the update fixes the second); neither fails.
+  def check_console_handover(prefix, oban_config, loaded? \\ &ConsoleHandover.module_loaded?/0) do
+    cron_note =
+      if inspect(oban_config) =~ "PhoenixKit.ConsoleAgent.WatchdogWorker",
+        do:
+          " The crontab still names PhoenixKit.ConsoleAgent.WatchdogWorker, which does " <>
+            "nothing now: mix phoenix_kit.update removes it.",
+        else: ""
+
+    case ConsoleHandover.status(get_repo!(), prefix, loaded?) do
+      {:module_missing, count} ->
+        {:warn, ConsoleHandover.missing_module_message(count) <> cron_note}
+
+      _ when cron_note != "" ->
+        {:warn, String.trim_leading(cron_note)}
+
+      :module_installed ->
+        {:pass, "Linked to a console through phoenix_kit_console."}
+
+      :no_links ->
+        {:pass, "Not linked to a console."}
+    end
+  rescue
+    _ -> {:pass, "Console links unreadable (no database?) — skipping."}
+  catch
+    :exit, _ -> {:pass, "Console links unreadable (no database?) — skipping."}
   end
 
   # A passkey works only on the domain it was made for (V231): one made before the
