@@ -9588,11 +9588,6 @@ msgstr "Selle rakenduse avalik baas-URL"
 msgid "Recipient"
 msgstr "Saaja"
 
-#: lib/phoenix_kit_web/live/settings.html.heex:783
-#, elixir-autogen, elixir-format
-msgid "Reset ALL settings to their defaults? Your title, logo, formats and feature toggles will be replaced. This cannot be undone."
-msgstr "Kas lähtestada KÕIK seaded vaikeväärtustele? Sinu pealkiri, logo, vormingud ja funktsioonide lülitid asendatakse. Seda ei saa tagasi võtta."
-
 #: lib/modules/sitemap/web/settings.html.heex:759
 #, elixir-autogen, elixir-format
 msgid "Router Discovery: Exclude Patterns"
@@ -31485,3 +31480,8 @@ msgstr "Järgib tegevuslogi päevi, kuni salvestad siia arvu."
 #, elixir-autogen, elixir-format
 msgid "Used once the switch is on."
 msgstr "Kasutatakse siis, kui lüliti on sees."
+
+#: lib/phoenix_kit_web/live/settings.html.heex:783
+#, elixir-autogen, elixir-format
+msgid "Reset the settings of this page to their defaults? Your title, logo, address, formats and feature toggles will be replaced. Other settings pages keep theirs. This cannot be undone."
+msgstr "Kas lähtestada selle lehe seaded vaikeväärtustele? Pealkiri, logo, aadress, vormingud ja funktsioonilülitid asendatakse. Teised seadete lehed jäävad muutmata. Seda ei saa tagasi võtta."

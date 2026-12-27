@@ -9606,11 +9606,6 @@ msgstr "Publiczny bazowy adres URL tej aplikacji"
 msgid "Recipient"
 msgstr "Odbiorca"
 
-#: lib/phoenix_kit_web/live/settings.html.heex:783
-#, elixir-autogen, elixir-format
-msgid "Reset ALL settings to their defaults? Your title, logo, formats and feature toggles will be replaced. This cannot be undone."
-msgstr "Przywrócić WSZYSTKIE ustawienia do wartości domyślnych? Tytuł, logo, formaty i przełączniki funkcji zostaną zastąpione. Tej operacji nie można cofnąć."
-
 #: lib/modules/sitemap/web/settings.html.heex:759
 #, elixir-autogen, elixir-format
 msgid "Router Discovery: Exclude Patterns"
@@ -31568,3 +31563,8 @@ msgstr "Używa liczby dni dziennika aktywności, dopóki nie zapiszesz tu własn
 #, elixir-autogen, elixir-format
 msgid "Used once the switch is on."
 msgstr "Używane po włączeniu przełącznika."
+
+#: lib/phoenix_kit_web/live/settings.html.heex:783
+#, elixir-autogen, elixir-format
+msgid "Reset the settings of this page to their defaults? Your title, logo, address, formats and feature toggles will be replaced. Other settings pages keep theirs. This cannot be undone."
+msgstr "Przywrócić ustawienia tej strony do domyślnych? Tytuł, logo, adres, formaty i przełączniki funkcji zostaną zastąpione. Pozostałe strony ustawień zachowają swoje. Tego nie można cofnąć."

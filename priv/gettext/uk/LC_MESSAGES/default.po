@@ -9600,11 +9600,6 @@ msgstr "Публічна базова URL-адреса цього застосу
 msgid "Recipient"
 msgstr "Одержувач"
 
-#: lib/phoenix_kit_web/live/settings.html.heex:783
-#, elixir-autogen, elixir-format
-msgid "Reset ALL settings to their defaults? Your title, logo, formats and feature toggles will be replaced. This cannot be undone."
-msgstr "Скинути ВСІ налаштування до значень за замовчуванням? Вашу назву, логотип, формати та перемикачі функцій буде замінено. Цю дію неможливо скасувати."
-
 #: lib/modules/sitemap/web/settings.html.heex:759
 #, elixir-autogen, elixir-format
 msgid "Router Discovery: Exclude Patterns"
@@ -31562,3 +31557,8 @@ msgstr "Дотримується кількості днів журналу ді
 #, elixir-autogen, elixir-format
 msgid "Used once the switch is on."
 msgstr "Використовується, коли перемикач увімкнено."
+
+#: lib/phoenix_kit_web/live/settings.html.heex:783
+#, elixir-autogen, elixir-format
+msgid "Reset the settings of this page to their defaults? Your title, logo, address, formats and feature toggles will be replaced. Other settings pages keep theirs. This cannot be undone."
+msgstr "Скинути налаштування цієї сторінки до типових? Назву, логотип, адресу, формати та перемикачі функцій буде замінено. Інші сторінки налаштувань збережуть свої. Цю дію не можна скасувати."

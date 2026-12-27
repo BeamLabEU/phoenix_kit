@@ -29,4 +29,55 @@ defmodule PhoenixKitWeb.Live.SettingsResetTest do
     assert Settings.get_setting("aws_secret_access_key") == "live-aws-secret"
     assert Settings.get_setting("project_title") == "PhoenixKit"
   end
+
+  test "reset leaves the Authorization and Users pages' keys alone", %{conn: conn} do
+    on_exit(fn ->
+      Settings.update_setting("oauth_google_enabled", "false")
+      Settings.update_setting("allow_registration", "true")
+      Settings.update_setting("login_attempt_prune_enabled", "false")
+    end)
+
+    {:ok, _} = Settings.update_setting("oauth_google_enabled", "true")
+    {:ok, _} = Settings.update_setting("allow_registration", "false")
+    {:ok, _} = Settings.update_setting("login_attempt_prune_enabled", "true")
+    {:ok, _} = Settings.update_setting("time_format", "h:i A")
+
+    {admin, _token} = create_admin_user()
+    {:ok, lv, _html} = live(log_in_user(conn, admin), Routes.path("/admin/settings/general"))
+
+    assert has_element?(lv, ~s(button[phx-click=reset_to_defaults][data-confirm*="this page"]))
+    lv |> element("button[phx-click=reset_to_defaults]") |> render_click()
+
+    assert Settings.get_setting("oauth_google_enabled") == "true"
+    assert Settings.get_setting("allow_registration") == "false"
+    assert Settings.get_setting("login_attempt_prune_enabled") == "true"
+    assert Settings.get_setting("time_format") == Settings.get_defaults()["time_format"]
+  end
+
+  # The reset list is the page's own fields: every setting the form edits
+  # (the radio and role boxes post as `offline_mode_roles`), less the Users
+  # page's keys it only carries as hidden fields.
+  test "the reset keys are exactly the settings General's form edits", %{conn: conn} do
+    {admin, _token} = create_admin_user()
+    {:ok, _lv, html} = live(log_in_user(conn, admin), Routes.path("/admin/settings/general"))
+
+    users_keys = ~w(allow_registration new_user_default_role new_user_default_status
+                    track_registration_geolocation)
+
+    form_keys =
+      ~r/name="settings\[([a-z_]+)\]/
+      |> Regex.scan(html, capture: :all_but_first)
+      |> List.flatten()
+      |> Enum.map(fn
+        k when k in ~w(offline_mode_audience offline_mode_role_names) -> "offline_mode_roles"
+        k -> k
+      end)
+      |> MapSet.new()
+      |> MapSet.difference(MapSet.new(users_keys))
+
+    resettable = MapSet.new(Map.keys(Settings.get_defaults()))
+
+    assert MapSet.intersection(form_keys, resettable) ==
+             MapSet.intersection(MapSet.new(PhoenixKitWeb.Live.Settings.reset_keys()), resettable)
+  end
 end

@@ -9550,11 +9550,6 @@ msgstr "此应用的公开基础 URL"
 msgid "Recipient"
 msgstr "收件人"
 
-#: lib/phoenix_kit_web/live/settings.html.heex:783
-#, elixir-autogen, elixir-format
-msgid "Reset ALL settings to their defaults? Your title, logo, formats and feature toggles will be replaced. This cannot be undone."
-msgstr "将所有设置重置为默认值？您的标题、徽标、格式和功能开关都将被替换。此操作无法撤销。"
-
 #: lib/modules/sitemap/web/settings.html.heex:759
 #, elixir-autogen, elixir-format
 msgid "Router Discovery: Exclude Patterns"
@@ -31477,3 +31472,8 @@ msgstr "在此处保存天数之前，沿用活动日志的天数。"
 #, elixir-autogen, elixir-format
 msgid "Used once the switch is on."
 msgstr "开关打开后才会使用。"
+
+#: lib/phoenix_kit_web/live/settings.html.heex:783
+#, elixir-autogen, elixir-format
+msgid "Reset the settings of this page to their defaults? Your title, logo, address, formats and feature toggles will be replaced. Other settings pages keep theirs. This cannot be undone."
+msgstr "将此页面的设置恢复为默认值？标题、徽标、地址、格式和功能开关将被替换。其他设置页面保持不变。此操作无法撤销。"
