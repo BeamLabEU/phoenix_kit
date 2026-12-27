@@ -209,4 +209,17 @@ defmodule PhoenixKit.Modules.Storage.RetryObjectDeleteTest do
                [file.file_path]
              )
   end
+
+  test "a finished retry does not stand in for a new one of the same object", ctx do
+    key = "aa/bb/#{ctx.n}/object.txt"
+
+    assert :ok = RetryObjectDeleteJob.enqueue(key, [ctx.bucket])
+    assert :ok = RetryObjectDeleteJob.enqueue(key, [ctx.bucket])
+    assert [%{state: "available"}] = retry_jobs()
+
+    Repo.update_all(Oban.Job, set: [state: "completed", completed_at: DateTime.utc_now()])
+
+    assert :ok = RetryObjectDeleteJob.enqueue(key, [ctx.bucket])
+    assert ["available", "completed"] = retry_jobs() |> Enum.map(& &1.state) |> Enum.sort()
+  end
 end

@@ -21,10 +21,17 @@ defmodule PhoenixKit.Modules.Storage.Workers.RetryObjectDeleteJob do
   This finishes a deletion a person asked for; it deletes nothing on its own.
   """
 
+  # Only a retry that is still to run stands in for a new one. Oban's default
+  # also counts finished jobs: the same bytes uploaded and deleted again within
+  # the period would then get no retry at all.
   use Oban.Worker,
     queue: :file_processing,
     max_attempts: 8,
-    unique: [period: 600, keys: [:key, :bucket_uuids]]
+    unique: [
+      period: 600,
+      keys: [:key, :bucket_uuids],
+      states: [:available, :scheduled, :retryable]
+    ]
 
   require Logger
 
