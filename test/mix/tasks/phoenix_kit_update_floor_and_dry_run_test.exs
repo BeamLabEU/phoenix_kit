@@ -142,6 +142,39 @@ defmodule Mix.Tasks.PhoenixKit.Update.FloorAndDryRunTest do
     end
   end
 
+  describe "--prefix naming a schema with no installation" do
+    test "another schema than the configured one is refused before anything is written",
+         %{tmp_dir: tmp_dir} do
+      error =
+        assert_raise Mix.Error, fn ->
+          Update.full_update([prefix: "typo"], steps(self(), tmp_dir, {:not_installed}))
+        end
+
+      assert error.message =~ ~s(in the "typo" schema)
+      assert error.message =~ ~s(this project uses "public")
+      assert error.message =~ "Nothing was changed."
+      assert steps_run() == [:start_app, {:status, "typo"}]
+      assert File.ls!(tmp_dir) == []
+    end
+
+    test "an installation there, or a database that cannot tell, goes on", %{tmp_dir: tmp_dir} do
+      current = MigrationsPostgres.current_version()
+
+      for status <- [{:current_version, current}, {:unknown_version}, {:unreachable, :closed}] do
+        Update.full_update([prefix: "other"], steps(self(), tmp_dir, status))
+        assert steps_run() == [:start_app, {:status, "other"}, :igniter, :finish]
+      end
+    end
+
+    test "without the flag, or with the configured prefix, a fresh database goes on",
+         %{tmp_dir: tmp_dir} do
+      for opts <- [[], [prefix: "public"]] do
+        Update.full_update(opts, steps(self(), tmp_dir, {:not_installed}))
+        assert steps_run() == [:start_app, {:status, "public"}, :igniter, :finish]
+      end
+    end
+  end
+
   describe "--no-start below the floor" do
     defp schema_only_steps(test_pid, status) do
       %{

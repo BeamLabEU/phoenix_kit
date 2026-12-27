@@ -569,9 +569,40 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
 
           Mix.raise(below_floor_message(current, floor_version) <> "\n" <> changed)
 
+        {:not_installed} ->
+          refuse_empty_prefix!(opts, prefix)
+
         _ ->
           :ok
       end
+    end
+
+    # A `--prefix` naming another schema than the configured one, with nothing
+    # installed there, is a typo or a copied command. Going on would write and
+    # run the feature modules' migrations for that schema, and leave their files
+    # in the host's migrations. A flag repeating the configured prefix goes on:
+    # on a fresh database the host's own migrations are about to install there.
+    defp refuse_empty_prefix!(opts, prefix) do
+      configured = PrefixConfig.resolve_prefix([])
+
+      if is_binary(opts[:prefix]) and prefix != configured do
+        changed =
+          if Process.get(:phoenix_kit_retry_pass, false),
+            do: unfinished_after_first_pass(),
+            else: "Nothing was changed."
+
+        Mix.raise("""
+        No PhoenixKit installation was found in the #{inspect(prefix)} schema (--prefix); \
+        this project uses #{inspect(configured)}.
+
+        Leave the flag out to update #{inspect(configured)}. To install into \
+        #{inspect(prefix)} from this project's migrations, set \
+        `config :phoenix_kit, prefix: #{inspect(prefix)}` first.
+        #{changed}
+        """)
+      end
+
+      :ok
     end
 
     # What `--dry-run` skipped after Igniter's preview: everything below writes
@@ -1508,7 +1539,6 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
                                 Does not perform any changes
 
         --force, -f             No effect on an up-to-date database (see phoenix_kit.repair)
-                                Useful for regenerating migrations
 
         --skip-assets           Skip automatic asset rebuild check
                                 Default: false
