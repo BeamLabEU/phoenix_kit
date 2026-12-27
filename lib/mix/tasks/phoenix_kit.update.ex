@@ -2340,6 +2340,8 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
             verify_oban: steps.verify_oban,
             modules: steps.modules
           })
+          # Told here too: a site deployed this way never runs the full update.
+          |> tap(fn _failed -> steps.deletions_notice.(prefix) end)
         end)
         |> List.wrap()
         |> Enum.filter(&is_binary/1)
@@ -2366,7 +2368,8 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
         # The repo is up (inside `with_repo`), so the version reads directly.
         verify_core: &verify_core_migrated(Common.check_installation_status(&1), &1),
         verify_oban: &verify_oban_schema_migrations/1,
-        modules: &run_module_migrations/1
+        modules: &run_module_migrations/1,
+        deletions_notice: &print_automatic_deletions_notice/1
       }
     end
 

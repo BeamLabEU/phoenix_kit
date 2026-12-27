@@ -754,8 +754,6 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.Settings do
     end
   end
 
-  # The form's offline folders values, read through OfflineFolders (its
-  # defaults and ceilings): the form shows what is used.
   defp assign_prune_switches(socket) do
     trash? = Storage.trash_auto_empty?()
     bucket_log? = BucketLog.prune_enabled?()
@@ -767,6 +765,8 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.Settings do
     |> assign(:form_bucket_log_prune, bucket_log?)
   end
 
+  # The form's offline folders values, read through OfflineFolders (its
+  # defaults and ceilings): the form shows what is used.
   defp assign_offline_folders(socket) do
     on? = OfflineFolders.setting_on?()
     files = OfflineFolders.max_files()

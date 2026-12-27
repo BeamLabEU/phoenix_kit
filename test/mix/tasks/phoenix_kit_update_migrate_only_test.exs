@@ -32,7 +32,8 @@ defmodule Mix.Tasks.PhoenixKit.Update.MigrateOnlyTest do
       migrate: fn -> send(test_pid, {:step, :migrate}) end,
       verify_core: fn prefix -> send(test_pid, {:step, {:verify_core, prefix}}) end,
       verify_oban: fn _ -> send(test_pid, {:step, :verify_oban}) end,
-      modules: fn _ -> send(test_pid, {:step, :modules}) end
+      modules: fn _ -> send(test_pid, {:step, :modules}) end,
+      deletions_notice: fn _prefix -> send(test_pid, {:step, :deletions_notice}) end
     }
   end
 
@@ -83,6 +84,7 @@ defmodule Mix.Tasks.PhoenixKit.Update.MigrateOnlyTest do
              {:verify_core, "public"},
              :verify_oban,
              :modules,
+             :deletions_notice,
              :repo_stopped
            ]
   end
