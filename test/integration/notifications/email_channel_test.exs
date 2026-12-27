@@ -41,6 +41,65 @@ defmodule PhoenixKit.Integration.Notifications.EmailChannelTest do
     )
   end
 
+  describe "an SMTP relay that takes the connection and then stalls" do
+    setup do
+      {:ok, listener} =
+        :gen_tcp.listen(0, [:binary, active: false, reuseaddr: true, ip: {127, 0, 0, 1}])
+
+      {:ok, port} = :inet.port(listener)
+
+      # Accepts and never greets: gen_smtp would wait 20 minutes for the banner.
+      server =
+        spawn(fn ->
+          {:ok, _socket} = :gen_tcp.accept(listener)
+          Process.sleep(:infinity)
+        end)
+
+      previous_mailer = Application.fetch_env(:phoenix_kit, PhoenixKit.Mailer)
+      previous_timeout = Application.fetch_env(:phoenix_kit, :smtp_send_timeout)
+
+      Application.put_env(:phoenix_kit, PhoenixKit.Mailer,
+        adapter: Swoosh.Adapters.SMTP,
+        relay: "127.0.0.1",
+        port: port,
+        tls: :never,
+        ssl: false,
+        auth: :never,
+        retries: 0,
+        no_mx_lookups: true
+      )
+
+      Application.put_env(:phoenix_kit, :smtp_send_timeout, 200)
+
+      on_exit(fn ->
+        Process.exit(server, :kill)
+        :gen_tcp.close(listener)
+
+        for {key, previous} <- [
+              {PhoenixKit.Mailer, previous_mailer},
+              {:smtp_send_timeout, previous_timeout}
+            ] do
+          case previous do
+            {:ok, value} -> Application.put_env(:phoenix_kit, key, value)
+            :error -> Application.delete_env(:phoenix_kit, key)
+          end
+        end
+      end)
+    end
+
+    # The relay may already hold the message when the deadline ends the send,
+    # so the delivery is given up, not handed back to Oban as transient: a
+    # retry would send the notification again on every attempt.
+    test "drops that delivery instead of retrying it" do
+      user = reader()
+
+      ExUnit.CaptureLog.capture_log(fn ->
+        assert {:error, {:dropped, {:delivery_exception, :timeout}}} =
+                 Email.deliver(envelope(user, %{}), %{})
+      end)
+    end
+  end
+
   test "text and link in the text body, escaped paragraphs in the layout" do
     user = reader()
 
@@ -99,5 +158,13 @@ defmodule PhoenixKit.Integration.Notifications.EmailChannelTest do
 
       assert email.text_body =~ "Open: https://shop.example.test/orders/1"
     end)
+  end
+
+  test "a recipient with no address drops that one delivery instead of switching email off" do
+    # `{:dropped, _}` gives up on the delivery and leaves the channel on: a
+    # permanent error would soft-disable email for good, and nothing turned it
+    # back on once an address was added.
+    assert {:error, {:dropped, :no_recipient_email}} =
+             Email.deliver(envelope(%{uuid: Ecto.UUID.generate()}, %{}), %{})
   end
 end

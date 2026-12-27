@@ -34,7 +34,21 @@
         <%!-- A sender the tracking module cannot log is the one failure mode with
            no symptom: mail still goes out, the log stays empty, and nothing in
            the UI says why. Warn where the address is edited. --%>
-        <div :if={!@sender_loggable?} class="alert alert-warning">
+        <div :if={@sender_default?} class="alert alert-warning">
+          <.icon name="hero-exclamation-triangle" class="w-5 h-5 shrink-0" />
+          <div>
+            <div class="font-semibold">
+              {gettext("Set a sender address before sending real mail")}
+            </div>
+            <div class="text-sm">
+              {gettext(
+                "%{email} is a local-only placeholder. A real relay refuses it or files it as spam — Amazon SES sends only from an address or domain verified in SES. Enter your own address below.",
+                email: @effective_from_email
+              )}
+            </div>
+          </div>
+        </div>
+        <div :if={!@sender_loggable? and !@sender_default?} class="alert alert-warning">
           <.icon name="hero-exclamation-triangle" class="w-5 h-5 shrink-0" />
           <div>
             <div class="font-semibold">
@@ -42,7 +56,7 @@
             </div>
             <div class="text-sm">
               {gettext(
-                "The email tracking module only records messages sent from a full address (name@domain.tld). With %{email} mail is still delivered, but nothing is written to the email log — silently.",
+                "The email tracking module only records messages sent from a full address (name@domain.tld). Messages from %{email} are not written to the email log — and a relay such as Amazon SES may refuse them altogether.",
                 email: @effective_from_email
               )}
             </div>
@@ -233,7 +247,7 @@
     <div class={@active_tab != "transport" && "hidden"}>
       <.form_section title={gettext("Transport")} icon="hero-server-stack" body_class="space-y-4">
         <:subtitle>
-          {gettext("Used when no default transactional integration is selected below.")}
+          {gettext("Used when no integration is chosen on the Default Integration tab.")}
         </:subtitle>
 
         <div class={["alert", if(@mailer_adapter, do: "alert-success", else: "alert-warning")]}>
@@ -259,7 +273,7 @@
             </p>
             <p :if={!@mailer_adapter} class="text-sm mt-1">
               {gettext(
-                "No adapter configured for the static mailer. Set one in your application config, or connect an email-capable integration below and pick it as the default transactional integration."
+                "No adapter configured for the static mailer. Set one in your application config, or connect an email-capable integration (listed below) and choose it on the Default Integration tab."
               )}
             </p>
           </div>
@@ -359,12 +373,41 @@
       >
         <:subtitle>
           {gettext(
-            "All outbound core mail — authentication, notifications — routes through this integration when set. Leave unset to use the static mailer above. For newsletter broadcasts, see"
+            "All outbound core mail — authentication, notifications — routes through this integration when set. Leave unset to use the static mailer shown on the Transport tab. For newsletter broadcasts, see"
           )}
           <.pk_link navigate="/admin/settings/emails-bulk" class="link link-primary">
             {gettext("Emails Bulk")}
           </.pk_link>.
         </:subtitle>
+        <div
+          :if={@default_integration_status in [:missing, :not_connected]}
+          class="alert alert-warning mb-4"
+        >
+          <.icon name="hero-exclamation-triangle" class="w-5 h-5 shrink-0" />
+          <div class="text-sm">
+            <%= if @default_integration_status == :missing do %>
+              {gettext(
+                "The saved default integration no longer exists. Mail goes through the static mailer until you choose another one."
+              )}
+            <% else %>
+              {gettext(
+                "The default integration has no working credentials. Mail goes through the static mailer until it is connected again."
+              )}
+            <% end %>
+          </div>
+        </div>
+        <div
+          :if={@default_integration_status == :ok and @sender_default?}
+          class="alert alert-warning mb-4"
+        >
+          <.icon name="hero-exclamation-triangle" class="w-5 h-5 shrink-0" />
+          <div class="text-sm">
+            {gettext(
+              "Mail is sent from %{email}, a placeholder the integration will refuse or that lands in spam. Set your own address on the Sender Identity tab.",
+              email: @effective_from_email
+            )}
+          </div>
+        </div>
         <form id="default-integration-form" phx-change="select_default_integration">
           <.select
             name="integration_uuid"

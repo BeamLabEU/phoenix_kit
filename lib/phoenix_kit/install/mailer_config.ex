@@ -62,7 +62,7 @@ if Code.ensure_loaded?(Igniter) do
     when the file is already well-formed or missing.
     """
     def repair_runtime_import_order(igniter) do
-      if File.exists?("config/runtime.exs") do
+      if Igniter.exists?(igniter, "config/runtime.exs") do
         Igniter.update_file(igniter, "config/runtime.exs", fn source ->
           content = Rewrite.Source.get(source, :content)
 
@@ -108,7 +108,13 @@ if Code.ensure_loaded?(Igniter) do
 
     # Add Local mailer adapter for development - supports both dev.exs and runtime.exs
     defp add_dev_mailer_config(igniter) do
-      case RuntimeDetector.detect_config_pattern() do
+      # Read through the Igniter project, not the disk: a test project, a
+      # --dry-run and an earlier step of the same run all see the files as the
+      # project holds them.
+      {igniter, runtime} = project_content(igniter, "config/runtime.exs")
+      {igniter, dev} = project_content(igniter, "config/dev.exs")
+
+      case RuntimeDetector.detect_config_pattern(runtime, dev) do
         :runtime ->
           insert_into_runtime_file(igniter)
 
@@ -145,8 +151,14 @@ if Code.ensure_loaded?(Igniter) do
       try do
         Igniter.update_file(igniter, "config/config.exs", fn source ->
           current_content = Rewrite.Source.get(source, :content)
-          updated_content = current_content <> "\n" <> config_content
-          Rewrite.Source.update(source, :content, updated_content)
+
+          # A re-run must not append a second copy of the block.
+          if String.contains?(current_content, "# PhoenixKit mailer configuration") do
+            source
+          else
+            updated_content = current_content <> "\n" <> config_content
+            Rewrite.Source.update(source, :content, updated_content)
+          end
         end)
       rescue
         _ ->
@@ -180,6 +192,19 @@ if Code.ensure_loaded?(Igniter) do
       e ->
         IO.warn("Failed to automatically configure runtime.exs: #{inspect(e)}")
         add_runtime_config_notice(igniter)
+    end
+
+    defp project_content(igniter, path) do
+      if Igniter.exists?(igniter, path) do
+        igniter = Igniter.include_existing_file(igniter, path)
+
+        case Rewrite.source(igniter.rewrite, path) do
+          {:ok, source} -> {igniter, Rewrite.Source.get(source, :content)}
+          _ -> {igniter, nil}
+        end
+      else
+        {igniter, nil}
+      end
     end
 
     # Detect parent application's mailer module
@@ -216,7 +241,7 @@ if Code.ensure_loaded?(Igniter) do
       prod_config_template = get_prod_mailer_template()
 
       try do
-        if File.exists?("config/prod.exs") do
+        if Igniter.exists?(igniter, "config/prod.exs") do
           # Try Igniter first for better integration
           Igniter.update_file(igniter, "config/prod.exs", fn source ->
             try do
@@ -238,16 +263,10 @@ if Code.ensure_loaded?(Igniter) do
             end
           end)
         else
-          # Create prod.exs with import Config and template
-          try do
-            initial_content = "import Config\n" <> prod_config_template
-            Igniter.create_new_file(igniter, "config/prod.exs", initial_content)
-          rescue
-            _ ->
-              # Last resort: create file manually
-              File.write!("config/prod.exs", "import Config\n" <> prod_config_template)
-              igniter
-          end
+          # Create prod.exs with import Config and template. Through Igniter
+          # only, so --dry-run writes nothing and the path is the project's.
+          initial_content = "import Config\n" <> prod_config_template
+          Igniter.create_new_file(igniter, "config/prod.exs", initial_content)
         end
       rescue
         e ->
@@ -256,126 +275,21 @@ if Code.ensure_loaded?(Igniter) do
       end
     end
 
-    # Get production mailer configuration template
-    defp get_prod_mailer_template do
+    # Production mailer pointer, appended to config/prod.exs once. The first
+    # line is the marker `add_prod_mailer_config/1` checks before adding it, so
+    # keep it first and unchanged. The how-to itself lives in the guide, which
+    # stays current; a copy pasted into every host's prod.exs did not.
+    @doc false
+    def get_prod_mailer_template do
       """
       # Configure PhoenixKit mailer for production
       #
-      # IMPORTANT: Configure sender email address
-      # config :phoenix_kit,
-      #   from_email: "noreply@yourcompany.com",
-      #   from_name: "Your Company Name"
-
-      # OPTION 1 (RECOMMENDED): Use your app's existing mailer
-      # PhoenixKit will automatically use your app's mailer if configured with:
-      # config :phoenix_kit, mailer: MyApp.Mailer
-      #
-      # Then configure your app's mailer as usual:
-      # config :my_app, MyApp.Mailer,
-      #   adapter: Swoosh.Adapters.SMTP,
-      #   relay: "smtp.sendgrid.net",
-      #   username: System.get_env("SENDGRID_USERNAME"),
-      #   password: System.get_env("SENDGRID_PASSWORD"),
-      #   port: 587,
-      #   auth: :always,
-      #   tls: :always
-
-      # OPTION 2 (LEGACY): Configure PhoenixKit's built-in mailer
-      # Uncomment and configure the adapter you want to use:
-
-      # SMTP configuration (recommended for most providers)
-      # config :phoenix_kit, PhoenixKit.Mailer,
-      #   adapter: Swoosh.Adapters.SMTP,
-      #   relay: "smtp.sendgrid.net",
-      #   username: System.get_env("SENDGRID_USERNAME"),
-      #   password: System.get_env("SENDGRID_PASSWORD"),
-      #   port: 587,
-      #   auth: :always,
-      #   tls: :always
-
-      # SendGrid API configuration
-      # config :phoenix_kit, PhoenixKit.Mailer,
-      #   adapter: Swoosh.Adapters.Sendgrid,
-      #   api_key: System.get_env("SENDGRID_API_KEY")
-
-      # Mailgun configuration
-      # config :phoenix_kit, PhoenixKit.Mailer,
-      #   adapter: Swoosh.Adapters.Mailgun,
-      #   api_key: System.get_env("MAILGUN_API_KEY"),
-      #   domain: System.get_env("MAILGUN_DOMAIN")
-
-      # ==========================================
-      # Amazon SES configuration (COMPLETE SETUP GUIDE)
-      # ==========================================
-
-      # STEP 1: Add required dependencies to mix.exs
-      # {:gen_smtp, "~> 1.2"}  # Required for AWS SES
-      # {:finch, "~> 0.18"}    # Required for HTTP client
-      #
-      # Also add :finch to extra_applications in mix.exs:
-      # extra_applications: [:logger, :runtime_tools, :finch]
-
-      # STEP 2: Add Finch to your application supervisor (lib/your_app/application.ex)
-      # Add this to your children list:
-      # {Finch, name: Swoosh.Finch}
-
-      # STEP 3: Configure Swoosh API client (config/config.exs)
-      # config :swoosh, :api_client, Swoosh.ApiClient.Finch
-      #
-      # ⚠️ IMPORTANT: Check that config/dev.exs does NOT have:
-      # config :swoosh, :api_client, false
-      # This setting will override Finch configuration and break AWS SES!
-
-      # STEP 4: Configure AWS credentials (in config/config.exs)
-      # config :phoenix_kit,
-      #   aws: [
-      #     region: "eu-north-1",
-      #     access_key_id: "AKIAIOSFODNN7EXAMPLE",
-      #     secret_access_key: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
-      #   ]
-      #
-      # Then configure your app's mailer (recommended approach):
-      # config :your_app, YourApp.Mailer,
-      #   adapter: Swoosh.Adapters.AmazonSES,
-      #   region: PhoenixKit.Config.AWS.region()
-      #
-      # Then configure PhoenixKit to use your mailer:
-      # config :phoenix_kit,
-      #   mailer: YourApp.Mailer,
-      #   from_email: "noreply@yourcompany.com",
-      #   from_name: "Your Company"
-      #
-      # Legacy approach (using PhoenixKit's built-in mailer):
-      # config :phoenix_kit, PhoenixKit.Mailer,
-      #   adapter: Swoosh.Adapters.AmazonSES,
-      #   region: PhoenixKit.Config.AWS.region()
-
-      # STEP 5: AWS SES Setup Checklist
-      # □ Create an AWS IAM user with the policy from the AWS Email Setup guide:
-      #   https://hexdocs.pm/phoenix_kit/aws-email-setup.html#iam-policies
-      # □ Verify sender email address in AWS SES Console
-      # □ Verify recipient email addresses (if in sandbox mode)
-      # □ Ensure correct AWS region matches your verification
-      # □ Request production access to send to any email
-      # □ Configure AWS credentials in config/config.exs (see STEP 4 above)
-
-      # Common AWS SES regions:
-      # - eu-west-1 (Ireland)
-      # - us-east-1 (N. Virginia)
-      # - us-west-2 (Oregon)
-      # - eu-north-1 (Stockholm)
-
-
-      # TROUBLESHOOTING:
-      # If you see "function false.post/4 is undefined":
-      # 1. Check that Finch is in your mix.exs deps: {:finch, "~> 0.18"}
-      # 2. Check that :finch is in extra_applications
-      # 3. Check that Swoosh.Finch is in application.ex children
-      # 4. Make sure there's no "api_client: false" in dev.exs
-      # 5. Restart your Phoenix server after changes
-      #
-      # See full setup guide: docs/AWS_SES_SETUP.md
-
+      # Outgoing mail goes through the integration chosen in the admin panel
+      # (Settings -> Emails Transactional -> Default Integration: Amazon SES,
+      # SMTP or Brevo), or else through your app's own mailer
+      # (config :phoenix_kit, mailer: MyApp.Mailer). Set the sender on the
+      # Sender Identity tab. Step by step, Amazon SES included:
+      # https://hexdocs.pm/phoenix_kit/aws-email-setup.html
       """
     end
 

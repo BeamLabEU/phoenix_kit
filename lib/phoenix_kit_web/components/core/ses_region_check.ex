@@ -423,7 +423,7 @@ defmodule PhoenixKitWeb.Components.Core.SESRegionCheck do
     ~H"""
     <span class="text-base-content/60 ml-2">
       {gettext(
-        "This key may not read the SES account here (its policy, or an organisation policy). Sending may still work."
+        "This key may not read the SES account here (its policy, or an organization policy). Sending may still work."
       )}
     </span>
     """

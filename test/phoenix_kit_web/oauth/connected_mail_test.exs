@@ -244,7 +244,9 @@ defmodule PhoenixKitWeb.OAuth.ConnectedMailTest do
           assert_receive {:DOWN, ^ref, :process, ^pid, :normal}, 2_000
         end)
 
-      assert log =~ "OAuth connection mail failed"
+      # The mailer answers a raising adapter with an error (it never raises),
+      # so the task logs the answer's shape.
+      assert log =~ "OAuth connection mail not sent"
       refute log =~ "the mail server is down"
       refute log =~ "Mail Agent"
       refute log =~ "app.example"

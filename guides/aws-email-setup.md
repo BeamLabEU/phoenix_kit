@@ -8,17 +8,20 @@ Sending is part of PhoenixKit itself. Delivery events are the job of the
 
 ## The short version
 
-1. Choose the region of the connection (Settings → Integrations → add an
-   **Amazon SES** connection: the Region select is at the top of the form,
-   the first thing to fill).
+1. In Settings → Integrations add an **Amazon SES** connection. Type its
+   **Connection Name** first (it becomes part of the IAM user's name), then
+   choose the region: the first field after the name.
 2. Get an access key for an IAM user that has the **setup policy**: with the
    CloudShell script the connection form gives you (recommended), with a
    temporary admin key the site uses once, or by hand in the IAM console.
 3. Paste the access key into the connection form and save.
 4. Verify your sender in SES.
-5. In Settings → Emails Transactional, choose the connection for sending.
-6. In the same place, add the connection as an Amazon SES/SQS account and press
-   **Setup Infrastructure**.
+5. In Settings → Emails Transactional, set the sender on the **Sender
+   Identity** tab, choose the connection on the **Default Integration** tab and
+   send yourself a message from the **Test Send** tab.
+6. In the same place, on the **Delivery Event Tracking** tab, open the
+   **Amazon SES** row, add the connection as an account and press **Setup
+   Infrastructure**.
 7. Replace the setup policy with the **running policy**.
 
 The policies below are the only ones the key needs. The connection form in
@@ -208,8 +211,8 @@ The resources the setup creates:
 
 ### 1. Choose the region
 
-In Settings → Integrations add an **Amazon SES** connection and choose the
-region first. Mail is sent from one region, and SES keeps the verified
+In Settings → Integrations add an **Amazon SES** connection, type its
+Connection Name, and choose the region: the first field after the name. Mail is sent from one region, and SES keeps the verified
 identities and the sandbox state per region: the region decides the policy in
 the script, the links of the instructions and where the key will send. Not sure
 which region has your verified domain or production access? Paste a key later
@@ -249,6 +252,8 @@ What the script does, in order:
 
 The IAM user is named `phoenixkit-ses-<site host>-<connection name>`, one per
 connection, so two connections of a site do not overwrite each other's policy.
+The script takes the name the Connection Name field has when you leave it, so
+name the connection before you copy the script.
 The name can be edited above the script (letters, digits and `+ = , . @ _ -`,
 up to 64 characters, starting with a letter or digit). The script holds no secret: the key is
 created and printed in your own CloudShell, and the site never sees it until you
@@ -395,7 +400,7 @@ a verified domain, it is chosen for you. A status can be:
 - **Not enabled**: the region is an opt-in region that is switched off for the
   account, or the key is only seconds old.
 - **Access denied**: the key may not read the SES account in that region (its
-  policy, or an organisation policy). Sending may still work: the sending
+  policy, or an organization policy). Sending may still work: the sending
   policy alone does not allow these reads.
 - **No answer**: a timeout or a busy AWS; press the button again after a
   moment.
@@ -442,15 +447,34 @@ form and the temporary admin key are for the commercial partition only.
 
 ### 5. Choose the connection for sending
 
-In Settings → Emails Transactional, select the Amazon SES connection as the one the
-site sends with, and send a test email.
+In Settings → Emails Transactional:
+
+1. On the **Sender Identity** tab, enter the From name and address. The
+   address must be on the identity you verified in step 4: without one the
+   site sends as `PhoenixKit <noreply@localhost>`, which SES refuses.
+2. On the **Default Integration** tab, choose the Amazon SES connection. All
+   of the site's mail (sign-up, password reset, notifications) then goes
+   through it.
+3. On the **Test Send** tab, send yourself a message.
+
+**In development**, a `mix phx.new` app has this line in `config/dev.exs`:
+
+```elixir
+config :swoosh, :api_client, false
+```
+
+It switches off the HTTP client every API-based Swoosh adapter (SES, Brevo)
+sends through, so a send fails with "Swoosh has no HTTP client". Change it to
+`config :swoosh, :api_client, Swoosh.ApiClient.Finch` (PhoenixKit's installer
+starts the `Swoosh.Finch` pool) and restart the server. `mix phoenix_kit.doctor`
+reports the line. Leave `config/test.exs` as it is.
 
 ### 6. Set up delivery events
 
 This step needs the `phoenix_kit_emails` module.
 
-1. In Settings → Emails Transactional, open **Delivery Event Tracking** and its
-   Amazon SES/SQS section.
+1. In Settings → Emails Transactional, open the **Delivery Event Tracking**
+   tab and its **Amazon SES** row.
 2. Press **Add account** and choose the connection.
 3. Press **Setup Infrastructure**. It creates the two queues, the topic, the
    subscription, the configuration set and its event destination in the
@@ -504,6 +528,15 @@ reading are set under SQS Worker Tuning in the same settings section.
 
 ## Troubleshooting
 
+**"Swoosh has no HTTP client" / `function false.post/4 is undefined`.**
+`config :swoosh, :api_client, false` is in effect, usually from
+`config/dev.exs`: see "In development" under step 5.
+
+**The first mail arrives from "PhoenixKit", or SES answers "Email address is
+not verified".** The sender is not set: Settings → Emails Transactional →
+Sender Identity. A blank field there falls back to `config :phoenix_kit,
+from_email:` / `from_name:`, then to the built-in placeholder.
+
 **"Invalid credentials" on Test Connection.** The access key ID or the secret
 is wrong, or the key was deleted or deactivated in IAM.
 
@@ -515,7 +548,7 @@ you want the quota shown.
 key's policy has no `ses:GetAccount` or `ses:ListEmailIdentities`; attach the
 current policy from this guide and press the button again. "Access denied" in
 a region means the key may not read SES there at all (not even
-`ses:GetSendQuota`) or an organisation policy blocks the region. Sending is
+`ses:GetSendQuota`) or an organization policy blocks the region. Sending is
 unaffected either way.
 
 **The setup fails with AccessDenied or "not authorized to perform".** The key

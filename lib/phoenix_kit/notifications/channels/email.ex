@@ -56,15 +56,17 @@ defmodule PhoenixKit.Notifications.Channels.Email do
 
     case User.delivery_email(user) do
       # An address nobody has proven gets no notification mail
-      # (`Auth.unsolicited_mail_allowed?/1`). `:ok`, not an error: a permanent
-      # error switches the channel off, and it must work once they confirm.
+      # (`Auth.unsolicited_mail_allowed?/1`). `:ok`, not an error: the
+      # channel must work once they confirm.
       address when is_binary(address) and address != "" ->
         if Auth.unsolicited_mail_allowed?(user),
           do: send_email(user, address, envelope),
           else: :ok
 
+      # No address YET: one delivery dropped, never the channel switched off
+      # (a permanent error would keep it off after an address is added).
       _ ->
-        {:error, {:permanent, :no_recipient_email}}
+        {:error, {:dropped, :no_recipient_email}}
     end
   end
 
@@ -119,8 +121,13 @@ defmodule PhoenixKit.Notifications.Channels.Email do
 
     case result do
       {:ok, _} -> :ok
-      # A blocklisted recipient (hard bounce / complaint) won't recover on retry.
-      {:error, {:blocked, reason}} -> {:error, {:permanent, reason}}
+      # A blocklisted recipient (hard bounce / complaint) won't recover on
+      # retry, but an admin can lift the block: drop this one, keep the channel.
+      {:error, {:blocked, reason}} -> {:error, {:dropped, {:blocked, reason}}}
+      # The adapter raised or exited mid-send, so the relay may already have
+      # the message: a retry could send it twice. At most once, like the
+      # welcome email (`{:not_sent, _}` is a certain non-send and is retried).
+      {:error, {:delivery_exception, _} = reason} -> {:error, {:dropped, reason}}
       {:error, reason} -> {:error, {:transient, reason}}
     end
   end
