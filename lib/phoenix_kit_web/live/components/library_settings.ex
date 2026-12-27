@@ -38,6 +38,8 @@ defmodule PhoenixKitWeb.Live.Components.LibrarySettings do
   alias PhoenixKit.Integrations.ObjectStorageServices
   alias PhoenixKit.Integrations.Providers
 
+  alias PhoenixKit.Modules.Storage
+
   alias PhoenixKit.Modules.Storage.{
     CDNSource,
     Libraries,
@@ -127,6 +129,7 @@ defmodule PhoenixKitWeb.Live.Components.LibrarySettings do
     |> assign(:membership_history, history)
     |> assign(:activity_refresh, System.unique_integer([:positive]))
     |> assign(:trashed, Libraries.list_trashed_user_libraries(Scope.user_uuid(scope)))
+    |> assign(:trash_auto_empty?, Storage.trash_auto_empty?())
     |> assign(:owned, owned)
     |> assign(:shared, shared)
     |> assign(:media, media)
@@ -492,6 +495,19 @@ defmodule PhoenixKitWeb.Live.Components.LibrarySettings do
       reply(socket, :success, gettext("Library moved to the trash"))
     else
       _ -> reply(socket, :error, gettext("You may not trash this library"))
+    end
+  end
+
+  def handle_event("purge", %{"uuid" => uuid}, socket) do
+    with %Library{} = library <- Enum.find(socket.assigns.trashed, &(&1.uuid == uuid)),
+         {:ok, _} <- Libraries.purge_trashed_library(socket.assigns.scope, library) do
+      reply(
+        socket,
+        :success,
+        gettext("Library “%{name}” is being deleted permanently", name: library.name)
+      )
+    else
+      _ -> reply(socket, :error, gettext("The library could not be deleted"))
     end
   end
 
@@ -1139,7 +1155,7 @@ defmodule PhoenixKitWeb.Live.Components.LibrarySettings do
     end
   end
 
-  defp trash_confirm(library, own_storage) do
+  defp trash_confirm(library, own_storage, true = _auto_empty?) do
     if Map.has_key?(own_storage, to_string(library.uuid)) do
       gettext(
         "Move “%{name}” to the trash? Its files are deleted for good after the trash period, including the copies in your own bucket, and its members lose it now.",
@@ -1152,6 +1168,17 @@ defmodule PhoenixKitWeb.Live.Components.LibrarySettings do
       )
     end
   end
+
+  defp trash_confirm(library, _own_storage, _auto_empty?) do
+    gettext(
+      "Move “%{name}” to the trash? Its members lose it now. It stays in the trash, with its files, until it is restored or deleted permanently.",
+      name: library.name
+    )
+  end
+
+  # A trashed library whose purge has started: it can no longer be restored.
+  defp purging?(%Library{settings: %{"purging" => true}}), do: true
+  defp purging?(_library), do: false
 
   @doc false
   def role_label("owner"), do: gettext("Owner")
@@ -1475,7 +1502,7 @@ defmodule PhoenixKitWeb.Live.Components.LibrarySettings do
                     phx-click="trash"
                     phx-target={@myself}
                     phx-value-uuid={library.uuid}
-                    data-confirm={trash_confirm(library, @own_storage)}
+                    data-confirm={trash_confirm(library, @own_storage, @trash_auto_empty?)}
                     icon="hero-trash"
                     label={gettext("Trash")}
                     variant="error"
@@ -1614,16 +1641,30 @@ defmodule PhoenixKitWeb.Live.Components.LibrarySettings do
       >
         <.section_header icon="hero-trash" title={gettext("Trash")} />
         <p class="text-sm text-base-content/60">
-          {gettext(
-            "A library in the trash is deleted for good, with its files, after the trash period."
-          )}
+          {if @trash_auto_empty?,
+            do:
+              gettext(
+                "A library in the trash is deleted for good, with its files, after the trash period."
+              ),
+            else:
+              gettext(
+                "A library in the trash stays there, with its files, and counts toward your storage until it is restored or deleted permanently. The trash is not emptied automatically."
+              )}
         </p>
         <.table_default id={"#{@id}-trash-table"} size="sm">
           <.table_default_body>
             <.table_default_row :for={library <- @trashed} id={"trashed-library-#{library.uuid}"}>
               <.table_default_cell class="text-base-content/70">{library.name}</.table_default_cell>
               <.table_default_cell class="text-right">
+                <span
+                  :if={purging?(library)}
+                  id={"trashed-library-#{library.uuid}-purging"}
+                  class="text-xs text-base-content/60"
+                >
+                  {gettext("Being deleted")}
+                </span>
                 <button
+                  :if={!purging?(library)}
                   type="button"
                   phx-click="restore"
                   phx-value-uuid={library.uuid}
@@ -1631,6 +1672,23 @@ defmodule PhoenixKitWeb.Live.Components.LibrarySettings do
                   class="btn btn-ghost btn-xs"
                 >
                   <.icon name="hero-arrow-uturn-left" class="w-4 h-4" /> {gettext("Restore")}
+                </button>
+                <button
+                  :if={!purging?(library)}
+                  type="button"
+                  id={"trashed-library-#{library.uuid}-purge"}
+                  phx-click="purge"
+                  phx-value-uuid={library.uuid}
+                  phx-target={@myself}
+                  data-confirm={
+                    gettext(
+                      "Delete “%{name}” permanently? Its files are deleted for good, including any copies in your own bucket. This cannot be undone.",
+                      name: library.name
+                    )
+                  }
+                  class="btn btn-ghost btn-xs text-error"
+                >
+                  <.icon name="hero-trash" class="w-4 h-4" /> {gettext("Delete permanently")}
                 </button>
               </.table_default_cell>
             </.table_default_row>

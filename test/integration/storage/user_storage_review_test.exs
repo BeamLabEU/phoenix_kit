@@ -167,6 +167,24 @@ defmodule PhoenixKit.Modules.Storage.UserStorageReviewTest do
     result
   end
 
+  # A library the automatic emptying of the trash would purge now: switched
+  # on, and in the trash for longer than the retention period. A queued
+  # purge of any other trashed library deletes nothing when it runs.
+  defp due!(library) do
+    PhoenixKit.Settings.update_setting(Storage.trash_auto_empty_key(), "true")
+    on_exit(fn -> PhoenixKit.Settings.update_setting(Storage.trash_auto_empty_key(), "false") end)
+
+    {:ok, library} =
+      library
+      |> Ecto.Changeset.change(
+        trashed_at:
+          DateTime.add(DateTime.utc_now(), -400 * 86_400, :second) |> DateTime.truncate(:second)
+      )
+      |> Repo.update()
+
+    library
+  end
+
   defp trash!(library) do
     {:ok, library} =
       library
@@ -639,7 +657,7 @@ defmodule PhoenixKit.Modules.Storage.UserStorageReviewTest do
       {library, _profile} = own_library!(user, :only)
       {:ok, _file} = upload!(user, library, root, "private bytes")
       memory_s3(store, deny: ["DELETE"])
-      library = trash!(library)
+      library = library |> trash!() |> due!()
 
       # The Oban job every place queues starts the run ...
       assert :ok =
@@ -678,7 +696,7 @@ defmodule PhoenixKit.Modules.Storage.UserStorageReviewTest do
       {library, _profile} = own_library!(user, :only)
       {:ok, _file} = upload!(user, library, root, "private bytes")
       memory_s3(store)
-      library = trash!(library)
+      library = library |> trash!() |> due!()
 
       assert :ok = PurgeLibraryJob.perform(%Oban.Job{args: %{"library_uuid" => library.uuid}})
       Oban.drain_queue(queue: :file_processing, with_scheduled: true, with_recursion: true)

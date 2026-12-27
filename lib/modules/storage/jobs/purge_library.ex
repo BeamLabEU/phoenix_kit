@@ -20,6 +20,7 @@ defmodule PhoenixKit.Modules.Storage.Jobs.PurgeLibrary do
 
   use PhoenixKit.Jobs.Kind
 
+  alias PhoenixKit.Modules.Storage
   alias PhoenixKit.Modules.Storage.Libraries
 
   @impl true
@@ -63,6 +64,17 @@ defmodule PhoenixKit.Modules.Storage.Jobs.PurgeLibrary do
 
   @impl true
   def batch(%{scope_type: "library", scope_uuid: uuid}) do
+    library = Libraries.get_library(to_string(uuid))
+
+    # Asked again here, not only when the Oban job dispatched the run: the
+    # automatic emptying may have been switched off since, or the library
+    # restored and trashed again (`Libraries.purge_due?/3`).
+    if Libraries.purge_due?(library, Storage.trash_retention_days(), Storage.trash_auto_empty?()),
+      do: purge(uuid),
+      else: {:done, %{"skipped" => "the library is not due for deletion"}}
+  end
+
+  defp purge(uuid) do
     case Libraries.purge_library(to_string(uuid)) do
       :ok -> {:done, %{"purged" => true}}
       {:error, :not_found} -> {:done, %{"skipped" => "the library is gone"}}
