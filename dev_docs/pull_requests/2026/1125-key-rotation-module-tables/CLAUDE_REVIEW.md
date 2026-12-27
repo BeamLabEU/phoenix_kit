@@ -16,9 +16,9 @@ Verdict: sound. Only documentation was fixed.
 
 The docs of `Encryption.encrypt_value/1` and the last section of the `rotate_key` task still said that the rotation covers core's rows only, which is what this PR changes. A module author reading the first would not learn of `encrypted_columns/0`. Both now name the callback, and `KeyRotation`'s moduledoc mentions the module columns.
 
-### `phoenix_kit_photos` encrypts a column and does not declare it (OPEN, in that package)
+### `phoenix_kit_photos` encrypts a column and does not declare it (FIXED in that package)
 
-`phoenix_kit_photo_site_logins.cookies` holds `enc:v1:` values (`fetches/site_logins.ex`). Without `encrypted_columns/0` a key rotation leaves people's saved site logins unreadable, and they have to enter them again. The task does warn and names the package. The fix there is one function: `[{"phoenix_kit_photo_site_logins", "uuid", "cookies"}]`. It can ship before this core release, as a plain function nobody calls.
+`phoenix_kit_photo_site_logins.cookies` holds `enc:v1:` values (`fetches/site_logins.ex`). Without `encrypted_columns/0` a key rotation leaves people's saved site logins unreadable, and they have to enter them again. The task does warn and names the package. The fix there is one function: `[{"phoenix_kit_photo_site_logins", "uuid", "cookies"}]`. Added on that package's `main` in `b954627` (2026-12-27), not published yet. It can ship before this core release, as a plain function nobody calls.
 
 `phoenix_kit_console` already declares its two columns, in the shape this PR expects. No other package calls the encryption directly.
 
