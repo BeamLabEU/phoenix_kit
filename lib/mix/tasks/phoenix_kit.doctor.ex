@@ -3107,6 +3107,9 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
              robots_hint(router_routes(), "priv/static/robots.txt")}
       end
 
+    {infos, module_warnings} =
+      sitemap_module_findings(Sitemap.seo_module(), configured_sitemap_enabled?(prefix), prefix)
+
     findings =
       duplicate_root_route_findings(router_routes()) ++
         List.wrap(
@@ -3117,9 +3120,60 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
             configured_site_url(prefix) || "",
             Sitemap.endpoint_base_url()
           )
-        )
+        ) ++ module_warnings
 
-    merge_findings(serving, findings)
+    serving
+    |> append_info(infos)
+    |> merge_findings(findings)
+  end
+
+  @doc false
+  # What the sitemap's owner adds to the check, as `{infos, warnings}`. The sitemap
+  # has moved to phoenix_kit_seo: with it installed (`seo`), its
+  # `sitemap_doctor_findings/1` answers (its tables, what is published); without it,
+  # a site whose sitemap is on is told which package to add. Core's frozen copy keeps
+  # serving either way.
+  @spec sitemap_module_findings(module() | nil, boolean(), String.t()) ::
+          {[String.t()], [String.t()]}
+  def sitemap_module_findings(nil, enabled?, _prefix) do
+    {[], List.wrap(Sitemap.moved_notice(enabled?, false))}
+  end
+
+  def sitemap_module_findings(seo, _enabled?, prefix) do
+    seo.sitemap_doctor_findings(prefix)
+    |> List.wrap()
+    |> Enum.reduce({[], []}, fn
+      {:info, text}, {infos, warns} when is_binary(text) -> {[text | infos], warns}
+      {:warn, text}, {infos, warns} when is_binary(text) -> {infos, [text | warns]}
+      _other, acc -> acc
+    end)
+    |> then(fn {infos, warns} -> {Enum.reverse(infos), Enum.reverse(warns)} end)
+  rescue
+    e -> {[], ["#{inspect(seo)}.sitemap_doctor_findings/1 failed: #{Exception.message(e)}"]}
+  catch
+    kind, reason ->
+      {[], ["#{inspect(seo)}.sitemap_doctor_findings/1 failed: #{inspect({kind, reason})}"]}
+  end
+
+  defp append_info(result, []), do: result
+  defp append_info({status, message}, infos), do: {status, Enum.join([message | infos], " ")}
+
+  # The `sitemap_enabled` setting, read directly (see configured_site_url/1).
+  defp configured_sitemap_enabled?(prefix) do
+    repo = get_repo!()
+    p = if prefix == "public", do: "public.", else: "#{prefix}."
+
+    case repo.query!(
+           "SELECT value FROM #{p}phoenix_kit_settings WHERE key = 'sitemap_enabled'",
+           []
+         ) do
+      %{rows: [[value] | _]} -> value == "true"
+      _ -> false
+    end
+  rescue
+    _ -> false
+  catch
+    :exit, _ -> false
   end
 
   defp merge_findings(result, []), do: result

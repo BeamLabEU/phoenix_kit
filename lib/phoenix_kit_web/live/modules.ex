@@ -14,6 +14,7 @@ defmodule PhoenixKitWeb.Live.Modules do
   alias PhoenixKit.Dashboard.Tab
   alias PhoenixKit.ModuleDiscovery
   alias PhoenixKit.ModuleRegistry
+  alias PhoenixKit.Modules.Sitemap
   alias PhoenixKit.Settings
   alias PhoenixKit.Users.Auth.Scope
   alias PhoenixKit.Utils.Date, as: UtilsDate
@@ -28,7 +29,13 @@ defmodule PhoenixKitWeb.Live.Modules do
   # install/uninstall toggles — see their moduledocs) and are configured entirely
   # from their own pages (Languages: its multi-language switch is on
   # Settings → Languages), so they're deliberately excluded from this list.
-  @internal_module_keys ["crawlers", "sitemap"]
+  # "sitemap" is core's frozen Sitemap: with `phoenix_kit_seo` installed that
+  # package owns the key and gets the generic card of an installed module.
+  defp internal_module_keys do
+    if Sitemap.seo_installed?(),
+      do: ["crawlers"],
+      else: ["crawlers", "sitemap"]
+  end
 
   # The page has two tabs. "Installed" lists every installed module in one grid,
   # in an order that never changes when a module is switched; "Available" lists
@@ -82,6 +89,7 @@ defmodule PhoenixKitWeb.Live.Modules do
 
     socket
     |> assign(:accessible_modules, accessible)
+    |> assign(:core_sitemap_card?, "sitemap" in internal_module_keys())
     |> assign(:module_configs, module_configs)
     |> assign(:external_modules, load_external_modules(module_configs))
     |> assign(:dep_warnings, ModuleRegistry.dependency_warnings())
@@ -605,7 +613,7 @@ defmodule PhoenixKitWeb.Live.Modules do
       not_installed_packages: not_installed
     } = socket.assigns
 
-    internal_accessible = Enum.filter(@internal_module_keys, &(&1 in accessible))
+    internal_accessible = Enum.filter(internal_module_keys(), &(&1 in accessible))
     enabled_internal = Enum.count(internal_accessible, &module_enabled?(configs[&1] || %{}))
 
     external_accessible = Enum.filter(external, &(&1.key in accessible))

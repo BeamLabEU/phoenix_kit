@@ -986,9 +986,19 @@ defmodule PhoenixKit.Modules.Sitemap.Generator do
 
   @doc """
   Invalidates cache AND triggers async regeneration.
+
+  With `phoenix_kit_seo` installed, asks the SEO module for a rebuild instead
+  (its `sitemap_rebuild/0`).
   """
-  @spec invalidate_and_regenerate() :: {:ok, Oban.Job.t()} | {:error, term()}
+  @spec invalidate_and_regenerate() :: :ok | {:ok, Oban.Job.t()} | {:error, term()}
   def invalidate_and_regenerate do
+    case Sitemap.seo_module() do
+      nil -> invalidate_and_regenerate_frozen()
+      seo -> seo.sitemap_rebuild()
+    end
+  end
+
+  defp invalidate_and_regenerate_frozen do
     Logger.info("Sitemap: Invalidating cache and triggering regeneration")
     Cache.invalidate()
     SchedulerWorker.regenerate_now()

@@ -181,7 +181,7 @@
       <% end %>
 
       <%!-- Sitemap Module --%>
-      <%= if "sitemap" in @accessible_modules and module_shown?(@modules_show, module_enabled?(@module_configs["sitemap"] || %{}), "sitemap" in @kept_keys) do %>
+      <%= if @core_sitemap_card? and "sitemap" in @accessible_modules and module_shown?(@modules_show, module_enabled?(@module_configs["sitemap"] || %{}), "sitemap" in @kept_keys) do %>
         <% cfg = @module_configs["sitemap"] || %{} %>
         <PhoenixKitWeb.Components.Core.ModuleCard.module_card
           title={gettext("Sitemap")}

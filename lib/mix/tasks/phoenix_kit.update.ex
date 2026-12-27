@@ -242,6 +242,7 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
 
     alias PhoenixKit.Migrations.Modules, as: MigrationModules
     alias PhoenixKit.Migrations.Postgres, as: MigrationsPostgres
+    alias PhoenixKit.Modules.Sitemap
     alias PhoenixKit.ObanSchema
     alias PhoenixKit.Users.Roles
     # NOTE: PhoenixKit.Utils.Routes depends on application config that isn't
@@ -1201,6 +1202,41 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
 
       # Show migration status summary
       show_migration_status(prefix)
+
+      # The sitemap has moved to phoenix_kit_seo: say so to a site that uses it
+      warn_if_sitemap_moved(prefix)
+    end
+
+    defp warn_if_sitemap_moved(prefix) do
+      case Sitemap.moved_notice(sitemap_enabled_in_db?(prefix)) do
+        nil -> :ok
+        notice -> Mix.shell().info("\n" <> sitemap_moved_message(notice))
+      end
+    end
+
+    @doc false
+    # The `mix phoenix_kit.update` wording of `Sitemap.moved_notice/2`.
+    @spec sitemap_moved_message(String.t()) :: String.t()
+    def sitemap_moved_message(notice), do: "ℹ️  Sitemap: " <> notice
+
+    # `sitemap_enabled` as stored, read through PhoenixKit's repo (the settings
+    # cache is not running in a Mix task). Any failure reads as off: the notice
+    # is advice, never a reason to fail the update.
+    defp sitemap_enabled_in_db?(prefix) do
+      p = if prefix in ["", "public"], do: "public.", else: "#{prefix}."
+
+      case PhoenixKit.RepoHelper.repo().query(
+             "SELECT value FROM #{p}phoenix_kit_settings WHERE key = 'sitemap_enabled'",
+             [],
+             log: false
+           ) do
+        {:ok, %{rows: [[value] | _]}} -> value == "true"
+        _ -> false
+      end
+    rescue
+      _ -> false
+    catch
+      :exit, _ -> false
     end
 
     @doc false
