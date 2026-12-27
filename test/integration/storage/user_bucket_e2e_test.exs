@@ -164,6 +164,27 @@ defmodule PhoenixKit.Modules.Storage.UserBucketE2ETest do
     result
   end
 
+  # A deep-zoom tile chunk of `file`, stored the way `TesseraAdapter` stores
+  # one: under the `_tiles/` prefix, whose first segment matches no library
+  # `key_prefix`. Returns the object key.
+  defp add_tile_child!(file) do
+    source = Path.join(System.tmp_dir!(), "pk_e2e_tile_#{System.unique_integer([:positive])}.jpg")
+    File.write!(source, "tile-bytes")
+    key = "_tiles/#{file.uuid}/v1/#{file.uuid}_files/0/0_0.jpg"
+
+    {_result, _log} =
+      ExUnit.CaptureLog.with_log(fn ->
+        Storage.store_system_file(source, key,
+          parent_file_uuid: file.uuid,
+          mime_type: "image/jpeg",
+          file_type: "tile"
+        )
+      end)
+
+    File.rm(source)
+    key
+  end
+
   test "creating the library really probes the bucket (list, write, delete)", %{
     user: user,
     store: store
@@ -227,6 +248,32 @@ defmodule PhoenixKit.Modules.Storage.UserBucketE2ETest do
     assert Agent.get(ctx.store, & &1) == %{}
     assert Storage.get_bucket(owned.uuid) == nil
     assert Storage.list_owned_buckets(ctx.user.uuid) == []
+  end
+
+  test "purging the library deletes a tile child's object from the user's bucket", ctx do
+    library = create_library!(ctx.user, "only")
+    {:ok, file} = upload!(ctx.user, library, "parent image")
+    tile_key = add_tile_child!(file)
+
+    # The tile object is in the user's bucket under `_tiles/`, a directory no
+    # library key_prefix matches.
+    assert Map.has_key?(Agent.get(ctx.store, & &1), tile_key)
+
+    {:ok, trashed} = Libraries.trash_library(scope(ctx.user), library)
+    assert :ok = Libraries.purge_library(trashed)
+
+    assert Agent.get(ctx.store, & &1) == %{}
+  end
+
+  test "deleting a file deletes its tile child's object from the user's bucket", ctx do
+    library = create_library!(ctx.user, "only")
+    {:ok, file} = upload!(ctx.user, library, "parent image")
+    tile_key = add_tile_child!(file)
+    assert Map.has_key?(Agent.get(ctx.store, & &1), tile_key)
+
+    assert {:ok, _} = Storage.delete_file_completely(file)
+
+    assert Agent.get(ctx.store, & &1) == %{}
   end
 
   test "a miss on a key nobody has never probes the user's bucket", ctx do

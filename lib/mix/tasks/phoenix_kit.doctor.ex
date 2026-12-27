@@ -2157,6 +2157,10 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
     |> normalize_oban_list()
     |> Enum.any?(fn
       {plugin, _opts} when plugin in [Oban.Plugins.Cron, Oban.Cron] -> true
+      # A bare-atom entry (`plugins: [Oban.Plugins.Cron]`): Oban accepts and
+      # runs it, and `cron: false` only removes the top-level shorthand, so
+      # the crontab comparison must still run.
+      plugin when plugin in [Oban.Plugins.Cron, Oban.Cron] -> true
       _ -> false
     end)
   end

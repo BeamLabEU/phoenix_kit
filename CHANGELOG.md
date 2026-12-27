@@ -156,8 +156,10 @@
   refusal of mistyped empty prefixes, fixed `phoenix_kit.repair` on slow statements and DB
   errors, suppressed `:debug` SQL logs in read-only Mix tasks even when `config/runtime.exs`
   sets `:debug`, fixed `phoenix_kit.install` `--dry-run` / exit status / `Ueberauth` guidance,
-  and recognized legacy `phoenix_kit_force_update_v*_to_v*` migration filenames in
-  `phoenix_kit.gen.migration`.
+  recognized legacy `phoenix_kit_force_update_v*_to_v*` migration filenames in
+  `phoenix_kit.gen.migration`, and made the doctor's missing-cron check see a bare-atom
+  `plugins: [Oban.Plugins.Cron]` entry (with `cron: false` it previously answered "cron is
+  disabled" and skipped the comparison, though Oban still runs the listed plugin).
 
 - **Email, SES, and AWS fixes.** Prevented mailer exceptions from crashing callers, avoided
   duplicate sends after unknown SMTP outcomes, fixed account emails (magic link, welcome,
@@ -167,8 +169,10 @@
 - **Storage deletion, orphan query, and own-bucket purge fixes.** Retries failed object deletes
   via `RetryObjectDeleteJob` without blocking future retries after completion, confirms
   deletion of system-managed children (edit backups, tile chunks) on a user's own bucket
-  before removing the bucket row during library purge, and schema-qualifies all core tables in
-  `Storage.orphaned_files_query/1` for named-schema (`prefix:`) installs.
+  before removing the bucket row during library purge — tile chunks and manifests under
+  `_tiles/`, whose keys carry no library prefix, are resolved through the library the
+  deletion names, on the purge and the permanent-delete path alike — and schema-qualifies
+  all core tables in `Storage.orphaned_files_query/1` for named-schema (`prefix:`) installs.
 
 - **Account, sign-in, language, crawler, and admin review fixes.** Fixed `llms.txt` respecting
   the website password gate and showing host sections in preview; fixed `Languages.set_primary_language/2`

@@ -199,6 +199,23 @@ defmodule Mix.Tasks.PhoenixKit.DoctorTest do
       assert {:pass, _} = DoctorTask.check_missing_cron([plugins: false], @required, "")
       assert {:pass, _} = DoctorTask.check_missing_cron(nil, @required, "")
     end
+
+    test "cron: false with a bare-atom Cron plugin still compares the crontab" do
+      # Oban runs an explicitly listed plugin whatever `cron: false` says (the
+      # flag only removes the top-level `cron:` shorthand), so the doctor must
+      # not answer "cron is disabled" and skip the missing-worker comparison.
+      config = [queues: [default: 10], cron: false, plugins: [Oban.Plugins.Cron]]
+
+      assert {:warn, message} = DoctorTask.check_missing_cron(config, @required, "")
+      assert message =~ "PhoenixKit.Notifications.PruneWorker"
+      assert message =~ "PhoenixKit.Handoff.PruneWorker"
+    end
+
+    test "cron: false with no Cron plugin at all still passes" do
+      config = [queues: [default: 10], cron: false, plugins: [{Oban.Plugins.Pruner, []}]]
+
+      assert {:pass, _} = DoctorTask.check_missing_cron(config, @required, "")
+    end
   end
 
   describe "check_cron_queues/1 — a crontab entry with no queue to run it" do

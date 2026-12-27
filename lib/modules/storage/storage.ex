@@ -5853,9 +5853,17 @@ defmodule PhoenixKit.Modules.Storage do
         {:error, "No file instances found"}
 
       instances ->
+        # The library the family belongs to, so keys whose directory does not
+        # start with its `key_prefix` (tile chunks and manifests under
+        # `_tiles/`) still reach the user's own buckets — see
+        # `owned_buckets_for_library/1`.
         instances
         |> Enum.map(& &1.file_name)
-        |> delete_stored_objects(Keyword.put(opts, :exclude_file_uuids, family_uuids))
+        |> delete_stored_objects(
+          opts
+          |> Keyword.put(:exclude_file_uuids, family_uuids)
+          |> Keyword.put(:owned_library_uuid, file.library_uuid)
+        )
     end
   end
 
@@ -5942,6 +5950,7 @@ defmodule PhoenixKit.Modules.Storage do
   def delete_stored_objects_reporting(keys, opts) do
     excluded = Keyword.get(opts, :exclude_file_uuids, [])
     ignored_uploads = excluded ++ Keyword.get(opts, :ignore_uploads_of, [])
+    owned_library_uuid = Keyword.get(opts, :owned_library_uuid)
 
     results =
       keys
@@ -5949,7 +5958,7 @@ defmodule PhoenixKit.Modules.Storage do
       |> Enum.uniq()
       |> Enum.group_by(&Path.dirname/1)
       |> Enum.flat_map(fn {dir, dir_keys} ->
-        delete_unreferenced(dir, dir_keys, excluded, ignored_uploads)
+        delete_unreferenced(dir, dir_keys, excluded, ignored_uploads, owned_library_uuid)
       end)
 
     left_behind = for {:left_behind, key, buckets} <- results, do: {key, buckets}
@@ -6011,12 +6020,22 @@ defmodule PhoenixKit.Modules.Storage do
     end
   end
 
-  defp delete_unreferenced(dir, keys, excluded, ignored_uploads) do
+  defp delete_unreferenced(dir, keys, excluded, ignored_uploads, owned_library_uuid) do
     repo().transaction(
       fn ->
         lock_storage_paths([dir])
 
-        owned = owned_buckets_for_dir(dir)
+        # The directory answer plus, when the caller named the library it is
+        # deleting from, that library's own buckets: a key whose directory
+        # does not start with the library's `key_prefix` (tile chunks and
+        # manifests under `_tiles/`) gets no directory answer, and its objects
+        # on the user's own bucket would be left behind. The union keeps the
+        # directory answer for a key a cross-library copy shares.
+        owned =
+          [owned_buckets_for_dir(dir), owned_buckets_for_library(owned_library_uuid)]
+          |> Enum.concat()
+          |> Enum.uniq_by(& &1.uuid)
+
         # Uploads first, then references. An upload records its instance
         # while it is in flight; read the other way round, an instance
         # recorded between the two reads is in neither answer, and its object
@@ -6257,6 +6276,27 @@ defmodule PhoenixKit.Modules.Storage do
         )
         |> repo().all()
     end
+  end
+
+  # The user's own buckets of one library, found through the library itself
+  # rather than a key's first segment: for keys whose directory does not carry
+  # the library's `key_prefix` (tile chunks and manifests under `_tiles/`),
+  # `owned_buckets_for_dir/1` cannot answer. The same rules apply — through
+  # the library's profile, never its owner, and only a user library's.
+  @doc false
+  def owned_buckets_for_library(nil), do: []
+
+  def owned_buckets_for_library(library_uuid) do
+    from(l in Library,
+      join: pb in ProfileBucket,
+      on: pb.profile_uuid == l.storage_profile_uuid,
+      join: b in Bucket,
+      on: b.uuid == pb.bucket_uuid,
+      where: l.kind == "user" and l.uuid == ^library_uuid and not is_nil(b.owner_uuid),
+      distinct: true,
+      select: b
+    )
+    |> repo().all()
   end
 
   # ===== TRASH =====
@@ -6696,7 +6736,11 @@ defmodule PhoenixKit.Modules.Storage do
 
     case result do
       {:ok, {deleted, keys}} ->
-        {result, left_behind} = delete_stored_objects_reporting(keys, [])
+        # The rows are gone by now, so the library the caller hands over is
+        # what still reaches the user's own buckets for keys whose directory
+        # carries no `key_prefix` (tile chunks under `_tiles/`).
+        {result, left_behind} =
+          delete_stored_objects_reporting(keys, owned_library_uuid: file.library_uuid)
 
         case result do
           :ok -> Logger.info("Storage: #{length(keys)} objects deleted for #{file.uuid}")
