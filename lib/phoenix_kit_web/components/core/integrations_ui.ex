@@ -314,10 +314,10 @@ defmodule PhoenixKitWeb.Components.Core.IntegrationsUI do
         class="card bg-base-100 shadow-sm border border-base-300 hover:border-primary transition-colors cursor-pointer"
       >
         <div class="card-body p-4 flex-row items-center gap-3">
-          <span class="w-10 h-10 flex items-center justify-center bg-base-200 rounded-lg">
+          <span class="w-10 h-10 flex items-center justify-center bg-base-200 rounded-lg shrink-0">
             <.icon name={provider.icon} class="w-5 h-5" />
           </span>
-          <div class="text-left">
+          <div class="text-left min-w-0">
             <div class="font-semibold">{provider.name}</div>
             <div class="text-xs text-base-content/60">{provider.description}</div>
           </div>
