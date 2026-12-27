@@ -351,6 +351,10 @@ defmodule PhoenixKit.Notifications.Render do
     {"hero-clipboard-document", gettext("An admin added a note on your account.")}
   end
 
+  defp icon_and_text("user.note_updated", _meta) do
+    {"hero-clipboard-document", gettext("An admin edited a note on your account.")}
+  end
+
   defp icon_and_text("user.note_deleted", _meta) do
     {"hero-clipboard-document", gettext("An admin removed a note from your account.")}
   end
@@ -441,7 +445,8 @@ defmodule PhoenixKit.Notifications.Render do
   @account_actions ~w(
     user.roles_updated user.status_changed user.password_changed user.password_reset
     user.email_changed user.email_confirmed user.email_unconfirmed user.avatar_changed
-    user.avatar_crop_changed user.profile_updated user.note_created user.note_deleted user.timezone_mismatch
+    user.avatar_crop_changed user.profile_updated user.note_created user.note_updated
+    user.note_deleted user.timezone_mismatch
     organization.manager_added organization.manager_changed organization.manager_removed
   )
 

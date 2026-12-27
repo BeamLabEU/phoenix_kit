@@ -335,6 +335,7 @@ defmodule PhoenixKit.Notifications.Types do
           "user.avatar_changed",
           "user.avatar_crop_changed",
           "user.note_created",
+          "user.note_updated",
           "user.note_deleted"
         ],
         default: true

@@ -5810,8 +5810,11 @@ defmodule PhoenixKit.Modules.Storage do
   except an object another file's instance row still references (a
   cross-user deduplicated copy, an edited image's backup), which stays.
   The rows themselves are left alone; see `delete_file_completely/1`.
+
+  `owned_only: true` answers `:ok` once every user-owned bucket deleted its
+  copy, whatever a site bucket answered (its copy gets a retry).
   """
-  def delete_file_data(%PhoenixKit.Modules.Storage.File{} = file) do
+  def delete_file_data(%PhoenixKit.Modules.Storage.File{} = file, opts \\ []) do
     case list_file_instances(file.uuid) do
       [] ->
         {:error, "No file instances found"}
@@ -5819,7 +5822,7 @@ defmodule PhoenixKit.Modules.Storage do
       instances ->
         instances
         |> Enum.map(& &1.file_name)
-        |> delete_stored_objects(exclude_file_uuids: [file.uuid])
+        |> delete_stored_objects(Keyword.put(opts, :exclude_file_uuids, [file.uuid]))
     end
   end
 
@@ -5890,6 +5893,11 @@ defmodule PhoenixKit.Modules.Storage do
   # A bucket that did not answer leaves its copy behind: the row is gone either
   # way, and a `RetryObjectDeleteJob` per key tries those buckets again later,
   # under the same checks.
+  #
+  # `owned_only: true` (a purge of a library on a user's own bucket) answers
+  # `:ok` when every user-owned bucket deleted its copy: a site bucket that did
+  # not answer, or no site bucket at all, does not hold the purge back, since
+  # its retry is queued and needs none of the rows the purge removes.
   def delete_stored_objects(keys, opts \\ []) do
     {result, _left_behind} = delete_stored_objects_reporting(keys, opts)
     result
@@ -5914,8 +5922,13 @@ defmodule PhoenixKit.Modules.Storage do
     left_behind = for {:left_behind, key, buckets} <- results, do: {key, buckets}
     Enum.each(left_behind, fn {key, buckets} -> RetryObjectDeleteJob.enqueue(key, buckets) end)
 
+    done? =
+      if Keyword.get(opts, :owned_only, false),
+        do: &owned_copies_gone?/1,
+        else: &(&1 == :ok)
+
     result =
-      if Enum.all?(results, &(&1 == :ok)),
+      if Enum.all?(results, done?),
         do: :ok,
         else: {:error, "Failed to delete some objects"}
 
@@ -5924,6 +5937,14 @@ defmodule PhoenixKit.Modules.Storage do
 
     {result, Enum.uniq(names)}
   end
+
+  defp owned_copies_gone?(:ok), do: true
+  defp owned_copies_gone?({:error, :no_buckets}), do: true
+
+  defp owned_copies_gone?({:left_behind, _key, failed}),
+    do: Enum.all?(failed, &is_nil(&1.owner_uuid))
+
+  defp owned_copies_gone?(_result), do: false
 
   @doc false
   # The second try at the copies a deletion left behind (`RetryObjectDeleteJob`):
