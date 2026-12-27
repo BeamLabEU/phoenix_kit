@@ -359,38 +359,85 @@ defmodule PhoenixKit.Integrations.KeyRotation do
   # Private
   # ---------------------------------------------------------------------------
 
-  # The declared columns whose table exists, with the table name qualified by
-  # the configured prefix. A table not migrated yet is skipped with a note.
+  # The declared columns whose table, key column and column all exist, with
+  # every name quoted and the table qualified by the configured prefix
+  # (`public` when none is set, so a `search_path` never picks another schema's
+  # table). A table or column not migrated yet is skipped with a note; a column
+  # that is not text (`enc:v1:` values are strings) refuses the rotation.
   defp module_columns(repo) do
     with {:ok, declared} <- declared_columns() do
-      {:ok,
-       Enum.flat_map(declared, fn {mod, table, pk, column} ->
-         qualified = qualify(table)
+      Enum.reduce_while(declared, {:ok, []}, fn {mod, table, pk, column}, {:ok, acc} ->
+        qualified = qualify(table)
 
-         case repo.query!("SELECT to_regclass($1) IS NOT NULL", [qualified]) do
-           %{rows: [[true]]} ->
-             [%{module: mod, table: qualified, pk_column: pk, column: column}]
+        case column_check(repo, qualified, pk, column) do
+          :ok ->
+            entry = %{
+              module: mod,
+              table: qualified,
+              pk_column: quote_ident(pk),
+              column: quote_ident(column),
+              label: "#{table}.#{column}"
+            }
 
-           _ ->
-             Logger.info(
-               "KeyRotation: #{inspect(mod)} declares #{table}.#{column}, which does not exist yet; skipped"
-             )
+            {:cont, {:ok, [entry | acc]}}
 
-             []
-         end
-       end)}
+          :missing ->
+            Logger.info(
+              "KeyRotation: #{inspect(mod)} declares #{table}.#{column} (key #{pk}), which does not exist yet; skipped"
+            )
+
+            {:cont, {:ok, acc}}
+
+          {:not_text, type} ->
+            {:halt,
+             {:error,
+              {:module_columns,
+               "#{inspect(mod)}.encrypted_columns/0 declares #{table}.#{column}, which is #{type}, not a text column"}}}
+        end
+      end)
+      |> case do
+        {:ok, columns} -> {:ok, Enum.reverse(columns)}
+        error -> error
+      end
+    end
+  end
+
+  @text_types ["text", "character varying", "character"]
+
+  defp column_check(repo, qualified, pk, column) do
+    names = Enum.uniq([pk, column])
+
+    %{rows: rows} =
+      repo.query!(
+        "SELECT attname, format_type(atttypid, NULL) FROM pg_attribute " <>
+          "WHERE attrelid = to_regclass($1) AND attname = ANY($2) AND attnum > 0 AND NOT attisdropped",
+        [qualified, names]
+      )
+
+    types = Map.new(rows, fn [name, type] -> {name, type} end)
+
+    cond do
+      map_size(types) < length(names) -> :missing
+      types[column] in @text_types -> :ok
+      true -> {:not_text, types[column]}
     end
   end
 
   defp qualify(table) do
-    case PhoenixKit.Config.get(:prefix, "public") do
-      prefix when is_binary(prefix) and prefix not in ["", "public"] ->
-        if Regex.match?(@identifier, prefix), do: ~s("#{prefix}".#{table}), else: table
+    prefix =
+      case PhoenixKit.Config.get(:prefix, "public") do
+        prefix when is_binary(prefix) and prefix != "" -> prefix
+        _ -> "public"
+      end
 
-      _ ->
-        table
-    end
+    if Regex.match?(@identifier, prefix),
+      do: quote_ident(prefix) <> "." <> quote_ident(table),
+      else: quote_ident(table)
   end
+
+  # Names are checked against `@identifier` (no quote can occur), and quoted so
+  # a reserved word (`user`, `order`) names the column rather than the keyword.
+  defp quote_ident(name), do: ~s("#{name}")
 
   # Only values that start with `enc:v1:`: plaintext (or JSON) in the same column
   # is never read, so it can never be encrypted by mistake.
@@ -408,7 +455,7 @@ defmodule PhoenixKit.Integrations.KeyRotation do
           __module_column__: true,
           pk: pk,
           value: value,
-          uuid: "#{col.table}.#{col.column} #{format_pk(pk)}"
+          uuid: "#{col.label} #{format_pk(pk)}"
         })
       end)
     end)
