@@ -11,12 +11,12 @@ msgstr ""
 "Language: zh\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: lib/phoenix_kit/users/invitations.ex:517
+#: lib/phoenix_kit/users/invitations.ex:523
 #, elixir-autogen, elixir-format
 msgid "A pending invitation already exists for this email"
 msgstr "此邮箱已有待处理的邀请"
 
-#: lib/phoenix_kit/users/invitations.ex:503
+#: lib/phoenix_kit/users/invitations.ex:508
 #, elixir-autogen, elixir-format
 msgid "This user already belongs to an organization"
 msgstr "此用户已属于某个组织"

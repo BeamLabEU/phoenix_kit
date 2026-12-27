@@ -147,17 +147,17 @@ msgstr "ei ühti parooliga"
 msgid "is not valid"
 msgstr "ei ole kehtiv"
 
-#: lib/phoenix_kit/users/auth/user.ex:1375
+#: lib/phoenix_kit/users/auth/user.ex:1390
 #, elixir-autogen, elixir-format
 msgid "must be a timezone identifier"
 msgstr "peab olema ajavööndi identifikaator"
 
-#: lib/phoenix_kit/users/auth/user.ex:1393
+#: lib/phoenix_kit/users/auth/user.ex:1408
 #, elixir-autogen, elixir-format
 msgid "must be a timezone identifier like Europe/Warsaw"
 msgstr "peab olema ajavööndi identifikaator, näiteks Europe/Warsaw"
 
-#: lib/phoenix_kit/users/auth/user.ex:1327
+#: lib/phoenix_kit/users/auth/user.ex:1342
 #, elixir-autogen, elixir-format
 msgid "must be a valid country code"
 msgstr "peab olema kehtiv riigikood"
@@ -168,7 +168,7 @@ msgid "must be a valid email address"
 msgstr "peab olema kehtiv e-posti aadress"
 
 #: lib/phoenix_kit/users/auth/user.ex:720
-#: lib/phoenix_kit/users/auth/user.ex:1417
+#: lib/phoenix_kit/users/auth/user.ex:1432
 #, elixir-autogen, elixir-format
 msgid "must be a valid map"
 msgstr "peab olema kehtiv map"
@@ -199,7 +199,7 @@ msgstr "peab sisaldama vähemalt ühte suurtähte"
 msgid "must have the @ sign and no spaces"
 msgstr "peab sisaldama @-märki ja mitte sisaldama tühikuid"
 
-#: lib/phoenix_kit/users/auth/user.ex:1032
+#: lib/phoenix_kit/users/auth/user.ex:1047
 #, elixir-autogen, elixir-format
 msgid "must start with a letter and contain only letters, numbers, and underscores"
 msgstr "peab algama tähega ja sisaldama ainult tähti, numbreid ja alakriipse"
