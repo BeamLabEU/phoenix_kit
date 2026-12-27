@@ -31451,3 +31451,18 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "Your sitemap keeps being generated and served with the settings below, on its schedule as set."
 msgstr ""
+
+#: lib/phoenix_kit_web/live/settings/cleanup.ex:162
+#, elixir-autogen, elixir-format
+msgid "Deletes the notifications older than the days below, read or not. Those of a deleted activity log entry go with it."
+msgstr ""
+
+#: lib/phoenix_kit_web/live/settings/cleanup.ex:167
+#, elixir-autogen, elixir-format
+msgid "Follows the activity log's days until you save a number here."
+msgstr ""
+
+#: lib/phoenix_kit_web/live/settings/cleanup.ex:112
+#, elixir-autogen, elixir-format
+msgid "Used once the switch is on."
+msgstr ""

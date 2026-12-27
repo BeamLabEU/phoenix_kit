@@ -31469,3 +31469,18 @@ msgstr "Mientras la barrera esté activa, llms.txt responde «no encontrado» a 
 #, elixir-autogen, elixir-format
 msgid "Your sitemap keeps being generated and served with the settings below, on its schedule as set."
 msgstr "Su mapa del sitio se sigue generando y sirviendo con los ajustes de abajo, según su programación."
+
+#: lib/phoenix_kit_web/live/settings/cleanup.ex:162
+#, elixir-autogen, elixir-format
+msgid "Deletes the notifications older than the days below, read or not. Those of a deleted activity log entry go with it."
+msgstr "Elimina las notificaciones con más días de los indicados abajo, leídas o no. Las de una entrada del registro de actividad eliminada se van con ella."
+
+#: lib/phoenix_kit_web/live/settings/cleanup.ex:167
+#, elixir-autogen, elixir-format
+msgid "Follows the activity log's days until you save a number here."
+msgstr "Sigue los días del registro de actividad hasta que guardes un número aquí."
+
+#: lib/phoenix_kit_web/live/settings/cleanup.ex:112
+#, elixir-autogen, elixir-format
+msgid "Used once the switch is on."
+msgstr "Se usa cuando el interruptor está activado."

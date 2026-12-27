@@ -31462,3 +31462,18 @@ msgstr "门禁开启期间，llms.txt 会对任何被门禁拦下的访问者返
 #, elixir-autogen, elixir-format
 msgid "Your sitemap keeps being generated and served with the settings below, on its schedule as set."
 msgstr "您的站点地图会继续按以下设置并依照已设定的计划生成和提供。"
+
+#: lib/phoenix_kit_web/live/settings/cleanup.ex:162
+#, elixir-autogen, elixir-format
+msgid "Deletes the notifications older than the days below, read or not. Those of a deleted activity log entry go with it."
+msgstr "删除早于下方天数的通知，无论是否已读。已删除的活动日志条目的通知会随之删除。"
+
+#: lib/phoenix_kit_web/live/settings/cleanup.ex:167
+#, elixir-autogen, elixir-format
+msgid "Follows the activity log's days until you save a number here."
+msgstr "在此处保存天数之前，沿用活动日志的天数。"
+
+#: lib/phoenix_kit_web/live/settings/cleanup.ex:112
+#, elixir-autogen, elixir-format
+msgid "Used once the switch is on."
+msgstr "开关打开后才会使用。"

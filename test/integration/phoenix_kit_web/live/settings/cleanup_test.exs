@@ -12,10 +12,10 @@ defmodule PhoenixKitWeb.Live.Settings.CleanupTest do
   setup %{conn: conn} do
     {admin, _token} = create_admin_user()
 
-    {:ok, lv, _html} =
-      live(log_in_user(conn, admin), Routes.path("/admin/settings/general?tab=cleanup"))
+    conn = log_in_user(conn, admin)
+    {:ok, lv, _html} = live(conn, Routes.path("/admin/settings/general?tab=cleanup"))
 
-    %{lv: lv}
+    %{lv: lv, conn: conn}
   end
 
   defp save(lv, values), do: lv |> form(@form, %{"cleanup" => values}) |> render_submit()
@@ -71,6 +71,61 @@ defmodule PhoenixKitWeb.Live.Settings.CleanupTest do
     assert lv |> element(@form) |> render_change(%{"cleanup" => "not-a-map"})
     assert lv |> element(@form) |> render_submit(%{"cleanup" => "not-a-map"})
     assert has_element?(lv, @form)
+  end
+
+  test "the links to the other switches open the tabs that hold them", %{lv: lv} do
+    assert has_element?(
+             lv,
+             ~s(#settings-cleanup-media-link[href$="/admin/settings/media?tab=configuration"])
+           )
+
+    assert has_element?(
+             lv,
+             ~s(#settings-cleanup-authorization-link[href$="/admin/settings/authorization?tab=sessions"])
+           )
+  end
+
+  test "a days field stays editable with its switch off and says it waits for it", %{lv: lv} do
+    field = "#settings-cleanup-activity_retention_days"
+    refute has_element?(lv, "#{field}[disabled]")
+    refute has_element?(lv, "#{field}[readonly]")
+    assert has_element?(lv, "#{field}-help", "Used once the switch is on.")
+
+    lv
+    |> form(@form, %{"cleanup" => %{"activity_prune_enabled" => "true"}})
+    |> render_change()
+
+    refute has_element?(lv, "#{field}-help")
+  end
+
+  test "Media's days fields stay editable with their switches off, like this tab's",
+       %{conn: conn} do
+    {:ok, media, _html} = live(conn, Routes.path("/admin/settings/media?tab=configuration"))
+
+    for field <- ~w(#form-trash-retention-days #form-bucket-log-retention-days) do
+      refute has_element?(media, "#{field}[readonly]")
+      refute has_element?(media, "#{field}[disabled]")
+    end
+
+    assert has_element?(
+             media,
+             "#form-bucket-log-retention-days-help",
+             "Used once the switch is on."
+           )
+
+    media |> element("#form-bucket-log-prune") |> render_click()
+    refute has_element?(media, "#form-bucket-log-retention-days-help")
+  end
+
+  test "the notifications row is described and says its days follow the activity log's",
+       %{lv: lv} do
+    assert render(lv) =~ "Deletes the notifications older than the days below"
+    help = "#settings-cleanup-notifications_retention_days-help"
+    assert has_element?(lv, help, "Follows the activity log's days")
+
+    save(lv, %{"notifications_retention_days" => "15"})
+    refute has_element?(lv, help, "Follows the activity log's days")
+    assert has_element?(lv, help, "Used once the switch is on.")
   end
 
   test "AutomaticDeletions.read_off/2 refuses an invalid prefix safely" do

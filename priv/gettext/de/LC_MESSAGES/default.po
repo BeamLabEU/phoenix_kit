@@ -31460,3 +31460,18 @@ msgstr "Solange die Sperre aktiv ist, antwortet llms.txt allen, die sie aufhalte
 #, elixir-autogen, elixir-format
 msgid "Your sitemap keeps being generated and served with the settings below, on its schedule as set."
 msgstr "Ihre Sitemap wird weiterhin mit den unten stehenden Einstellungen erzeugt und ausgeliefert, nach ihrem eingestellten Zeitplan."
+
+#: lib/phoenix_kit_web/live/settings/cleanup.ex:162
+#, elixir-autogen, elixir-format
+msgid "Deletes the notifications older than the days below, read or not. Those of a deleted activity log entry go with it."
+msgstr "Löscht die Benachrichtigungen, die älter als die unten angegebenen Tage sind, gelesen oder nicht. Die eines gelöschten Aktivitätsprotokoll-Eintrags werden mit ihm gelöscht."
+
+#: lib/phoenix_kit_web/live/settings/cleanup.ex:167
+#, elixir-autogen, elixir-format
+msgid "Follows the activity log's days until you save a number here."
+msgstr "Folgt den Tagen des Aktivitätsprotokolls, bis Sie hier eine Zahl speichern."
+
+#: lib/phoenix_kit_web/live/settings/cleanup.ex:112
+#, elixir-autogen, elixir-format
+msgid "Used once the switch is on."
+msgstr "Wird verwendet, sobald der Schalter an ist."

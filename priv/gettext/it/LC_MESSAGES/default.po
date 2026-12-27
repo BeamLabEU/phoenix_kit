@@ -31460,3 +31460,18 @@ msgstr "Finché il blocco è attivo, llms.txt risponde «non trovato» a chiunqu
 #, elixir-autogen, elixir-format
 msgid "Your sitemap keeps being generated and served with the settings below, on its schedule as set."
 msgstr "La tua mappa del sito continua a essere generata e servita con le impostazioni qui sotto, secondo la sua pianificazione."
+
+#: lib/phoenix_kit_web/live/settings/cleanup.ex:162
+#, elixir-autogen, elixir-format
+msgid "Deletes the notifications older than the days below, read or not. Those of a deleted activity log entry go with it."
+msgstr "Elimina le notifiche più vecchie dei giorni indicati sotto, lette o no. Quelle di una voce del registro attività eliminata vengono eliminate con essa."
+
+#: lib/phoenix_kit_web/live/settings/cleanup.ex:167
+#, elixir-autogen, elixir-format
+msgid "Follows the activity log's days until you save a number here."
+msgstr "Segue i giorni del registro attività finché non salvi un numero qui."
+
+#: lib/phoenix_kit_web/live/settings/cleanup.ex:112
+#, elixir-autogen, elixir-format
+msgid "Used once the switch is on."
+msgstr "Usato quando l’interruttore è attivo."
