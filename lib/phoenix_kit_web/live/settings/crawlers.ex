@@ -22,11 +22,13 @@ defmodule PhoenixKitWeb.Live.Settings.Crawlers do
   use Gettext, backend: PhoenixKitWeb.Gettext
 
   alias PhoenixKit.API.Config
+  alias PhoenixKit.API.MCP.Origin
   alias PhoenixKit.API.PublicDiscovery
   alias PhoenixKit.Modules.Crawlers
   alias PhoenixKit.Modules.Crawlers.Bots
   alias PhoenixKit.Modules.Crawlers.LlmsTxt
   alias PhoenixKit.Modules.Crawlers.RobotsTxt
+  alias PhoenixKit.Modules.Languages
   alias PhoenixKit.Settings
   alias PhoenixKit.Utils.Routes
   alias PhoenixKitWeb.Live.Settings.UrlTabs
@@ -207,7 +209,10 @@ defmodule PhoenixKitWeb.Live.Settings.Crawlers do
     |> assign(:google_verification, Crawlers.google_verification())
     |> assign(:bing_verification, Crawlers.bing_verification())
     |> assign(:llms_txt_extra, Crawlers.llms_txt_extra())
-    |> assign(:llms_txt_preview, LlmsTxt.build(api_section: api_section()))
+    |> assign(
+      :llms_txt_preview,
+      LlmsTxt.build(host_sections: host_sections(), api_section: api_section())
+    )
     |> assign(
       :robots_txt,
       RobotsTxt.build(sitemap_url: Routes.base_url() <> "/sitemap.xml")
@@ -218,6 +223,21 @@ defmodule PhoenixKitWeb.Live.Settings.Crawlers do
   # while that API is on (the website gate and the tool list are not asked).
   defp api_section do
     if Config.public_enabled?(), do: PublicDiscovery.llms_section(Routes.base_url())
+  end
+
+  # The host application's own sections (`config :phoenix_kit, llms_txt_sections:`),
+  # as a visitor without `?lang=` gets them: the canonical origin and the site's
+  # primary language, like the served file. Nothing when the option is unset.
+  defp host_sections do
+    if Application.get_env(:phoenix_kit, :llms_txt_sections) do
+      origin = Origin.canonical_origin()
+
+      LlmsTxt.host_sections(%{
+        base_url: origin,
+        host: URI.parse(origin).host,
+        locale: Languages.primary_language_code()
+      })
+    end
   end
 
   defp get_current_path(locale) do
