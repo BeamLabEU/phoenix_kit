@@ -346,23 +346,12 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
               Process.put(:phoenix_kit_config_status, :missing)
 
               show_missing_config_message(argv)
-              super(argv)
+              result = super(argv)
 
-              # AUTOMATIC RESTART instead of asking user to run again manually
-              Mix.shell().info("""
-
-              ✅ Configuration added successfully!
-              🔄 Automatically restarting to complete the installation...
-              """)
-
-              # Clean Process dictionary to ensure fresh state for retry
+              # Clean Process dictionary to ensure fresh state
               Process.delete(:phoenix_kit_config_status)
 
-              # Mark this as a retry pass to prevent infinite loops
-              Process.put(:phoenix_kit_retry_pass, true)
-
-              # Recursive call with same arguments - automatic restart
-              run(argv)
+              finish_or_retry_install(argv, result)
 
             {:ok, _} ->
               # Second pass: Configuration exists, safe to start app and complete installation
@@ -383,28 +372,47 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
             {:missing, true} ->
               # Safety check: Configuration still missing after automatic retry
               # This prevents infinite loops if configuration addition fails
-              Mix.shell().error("""
+              Process.delete(:phoenix_kit_retry_pass)
+              Process.delete(@migrate_answer_key)
+              InstallDefaults.forget_answers()
 
-              ❌ Configuration was not added successfully after automatic retry.
+              Mix.raise("""
+              Configuration was not added successfully after automatic retry.
 
               Please check config/config.exs manually and ensure it contains:
-              - config :ueberauth, Ueberauth (with providers: [])
+              - config :ueberauth, Ueberauth (with providers: %{})
               - config :hammer (with backend and expiry_ms)
               - config :your_app, Oban (with queues configuration)
 
               Then run: mix phoenix_kit.install #{Enum.join(argv, " ")}
               """)
-
-              Process.delete(:phoenix_kit_retry_pass)
-              Process.delete(@migrate_answer_key)
-              InstallDefaults.forget_answers()
-              :error
           end
         end)
       end
     end
 
     # Display comprehensive help information
+    defp finish_or_retry_install(argv, result) do
+      if "--dry-run" in argv do
+        Process.delete(@migrate_answer_key)
+        InstallDefaults.forget_answers()
+        result
+      else
+        # AUTOMATIC RESTART instead of asking user to run again manually
+        Mix.shell().info("""
+
+        ✅ Configuration added successfully!
+        🔄 Automatically restarting to complete the installation...
+        """)
+
+        # Mark this as a retry pass to prevent infinite loops
+        Process.put(:phoenix_kit_retry_pass, true)
+
+        # Recursive call with same arguments - automatic restart
+        run(argv)
+      end
+    end
+
     defp show_help do
       Mix.shell().info("""
 

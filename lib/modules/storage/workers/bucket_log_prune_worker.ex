@@ -4,7 +4,7 @@ defmodule PhoenixKit.Modules.Storage.Workers.BucketLogPruneWorker do
   (default 30), **only once an admin has switched it on**. Daily, by cron
   (`mix phoenix_kit.update` adds the entry to existing hosts); the run deletes
   nothing unless `bucket_log_prune_enabled` is `"true"` (Settings → Media,
-  "Delete bucket log entries older than"; `PhoenixKit.Settings.prune_enabled?/1`).
+  "Delete old bucket log entries"; `PhoenixKit.Settings.prune_enabled?/1`).
 
   The log is operational, not an audit: configuration changes to a bucket live
   in the Activity log, which has its own switch. A repeat of the same failure is

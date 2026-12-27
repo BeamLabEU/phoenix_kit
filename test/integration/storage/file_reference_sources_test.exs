@@ -13,6 +13,7 @@ defmodule PhoenixKit.Integration.Storage.FileReferenceSourcesTest do
   import ExUnit.CaptureLog
   import PhoenixKit.Test.Fixtures
 
+  alias Ecto.Adapters.SQL
   alias PhoenixKit.Modules.Storage
   alias PhoenixKit.Users.Auth
 
@@ -179,6 +180,23 @@ defmodule PhoenixKit.Integration.Storage.FileReferenceSourcesTest do
       log = capture_log(fn -> refute Storage.file_orphaned?(file.uuid) end)
 
       assert log =~ "invalid entry"
+    end
+  end
+
+  describe "prefix safety" do
+    test "orphaned_files_query/1 qualifies every core table through Ecto subqueries, not bare fragments" do
+      query = Storage.orphaned_files_query(%{})
+      {sql, _params} = SQL.to_sql(:all, Repo, %{query | prefix: "tenant_schema"})
+
+      for table <- [
+            "phoenix_kit_users",
+            "phoenix_kit_settings",
+            "phoenix_kit_media_folders",
+            "phoenix_kit_variant_sets"
+          ] do
+        assert sql =~ ~s("tenant_schema"."#{table}"),
+               "expected #{table} to be schema-qualified in:\n#{sql}"
+      end
     end
   end
 end

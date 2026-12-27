@@ -178,6 +178,7 @@ defmodule PhoenixKit.Integrations.KeyRotation do
   require Logger
 
   alias PhoenixKit.Integrations.Encryption
+  alias PhoenixKit.Migrations.Postgres.Helpers
   alias PhoenixKit.Modules.Storage.Bucket
   alias PhoenixKit.Settings
   alias PhoenixKit.Settings.Setting
@@ -316,8 +317,12 @@ defmodule PhoenixKit.Integrations.KeyRotation do
       end
     end)
     |> case do
-      {:ok, entries} -> {:ok, entries ++ handed_over_columns(entries)}
-      error -> error
+      {:ok, entries} ->
+        unique = Enum.uniq_by(entries, fn {_mod, table, _pk, column} -> {table, column} end)
+        {:ok, unique ++ handed_over_columns(unique)}
+
+      error ->
+        error
     end
   end
 
@@ -353,7 +358,8 @@ defmodule PhoenixKit.Integrations.KeyRotation do
   end
 
   defp valid_entry?({table, pk, column}) do
-    Enum.all?([table, pk, column], &(is_binary(&1) and Regex.match?(@identifier, &1)))
+    pk != column and
+      Enum.all?([table, pk, column], &(is_binary(&1) and Regex.match?(@identifier, &1)))
   end
 
   defp valid_entry?(_entry), do: false
@@ -429,13 +435,15 @@ defmodule PhoenixKit.Integrations.KeyRotation do
   defp qualify(table) do
     prefix =
       case PhoenixKit.Config.get(:prefix, "public") do
-        prefix when is_binary(prefix) and prefix != "" -> prefix
-        _ -> "public"
+        prefix when is_binary(prefix) and prefix != "" ->
+          Helpers.validate_prefix!(prefix)
+          prefix
+
+        _ ->
+          "public"
       end
 
-    if Regex.match?(@identifier, prefix),
-      do: quote_ident(prefix) <> "." <> quote_ident(table),
-      else: quote_ident(table)
+    quote_ident(prefix) <> "." <> quote_ident(table)
   end
 
   # Names are checked against `@identifier` (no quote can occur), and quoted so
@@ -449,7 +457,7 @@ defmodule PhoenixKit.Integrations.KeyRotation do
       sql =
         "SELECT #{col.pk_column}, #{col.column} FROM #{col.table} " <>
           "WHERE #{col.column} LIKE 'enc:v1:%' ORDER BY #{col.pk_column}" <>
-          if(lock?, do: " FOR UPDATE", else: "")
+          if(lock?, do: " FOR NO KEY UPDATE", else: "")
 
       %{rows: rows} = repo.query!(sql, [], log: false)
 

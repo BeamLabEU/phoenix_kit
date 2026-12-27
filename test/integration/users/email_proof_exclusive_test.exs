@@ -768,6 +768,36 @@ defmodule PhoenixKit.Integration.Users.EmailProofExclusiveTest do
 
       assert :session in still_open(user, doors)
     end
+
+    test "an unconfirmed struct whose address changed meanwhile is refused without confirming" do
+      user = register()
+      {:ok, _} = Auth.update_user_profile(user, %{email: unique_email()})
+
+      assert {:error, :email_changed} =
+               Auth.confirm_user_from_external_proof(user, method: "magic_link")
+
+      assert reload(user).confirmed_at == nil
+      assert proof(user) == nil
+    end
+
+    test "an unconfirmed service user is refused when reset_credentials: true is asked" do
+      user = register()
+      from(u in User, where: u.uuid == ^user.uuid) |> Repo.update_all(set: [api_only: true])
+      service = reload(user)
+
+      assert {:error, :api_only_account} =
+               Auth.confirm_user_from_external_proof(service, reset_credentials: true)
+
+      assert reload(user).confirmed_at == nil
+    end
+
+    test "a deleted user returns {:error, :no_account} instead of raising" do
+      user = operator_confirmed()
+      Repo.delete_all(from(u in User, where: u.uuid == ^user.uuid))
+
+      assert {:error, :no_account} =
+               Auth.confirm_user_from_external_proof(user, reset_credentials: true)
+    end
   end
 
   describe "the record of it" do

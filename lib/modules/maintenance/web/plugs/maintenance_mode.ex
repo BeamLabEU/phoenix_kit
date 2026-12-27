@@ -15,6 +15,7 @@ defmodule PhoenixKitWeb.Plugs.MaintenanceMode do
   alias PhoenixKit.Modules.Maintenance
   alias PhoenixKit.Users.Auth
   alias PhoenixKit.Users.Auth.Scope
+  alias PhoenixKit.Utils.Json
   alias PhoenixKitWeb.CSP
 
   def init(opts), do: opts
@@ -168,7 +169,7 @@ defmodule PhoenixKitWeb.Plugs.MaintenanceMode do
       |> Phoenix.HTML.html_escape()
       |> Phoenix.HTML.safe_to_string()
 
-    back_in = gettext("Back in") |> Phoenix.HTML.html_escape() |> Phoenix.HTML.safe_to_string()
+    back_in_json = Json.encode_html_safe!(gettext("Back in"))
 
     """
     <p class="until"><span data-maintenance-until="#{iso}">#{back_on}</span></p>
@@ -178,7 +179,7 @@ defmodule PhoenixKitWeb.Plugs.MaintenanceMode do
         if (!el) return;
         var end = Date.parse(el.getAttribute("data-maintenance-until"));
         if (isNaN(end)) return;
-        var prefix = #{JSON.encode!(back_in)};
+        var prefix = #{back_in_json};
         function pad(n) { return (n < 10 ? "0" : "") + n; }
         function tick() {
           var left = Math.max(0, Math.floor((end - Date.now()) / 1000));

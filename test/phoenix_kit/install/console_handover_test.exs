@@ -95,7 +95,7 @@ defmodule PhoenixKit.Install.ConsoleHandoverTest do
       assert {:ok, _} = Code.string_to_quoted(out)
     end
 
-    test "leaves a shape it did not write, and says so" do
+    test "removes the last-entry shape v3.13.0 appended without a trailing comma" do
       content = """
       config :my_app, Oban,
         plugins: [
@@ -109,10 +109,36 @@ defmodule PhoenixKit.Install.ConsoleHandoverTest do
 
       said =
         ExUnit.CaptureIO.capture_io(fn ->
+          send(self(), {:out, ObanConfig.drop_retired_cron_entries(content, "my_app")})
+        end)
+
+      assert said =~ "moved to phoenix_kit_console"
+      assert_received {:out, out}
+      refute out =~ "ConsoleAgent"
+      assert out =~ "PhoenixKit.Handoff.PruneWorker}\n"
+      assert {:ok, _} = Code.string_to_quoted(out)
+    end
+
+    test "leaves a shape it did not write, says so, and records a manual step" do
+      ObanConfig.take_manual_steps()
+
+      content = """
+      config :my_app, Oban,
+        plugins: [
+          {Oban.Plugins.Cron,
+           crontab: [{"55 4 * * *", PhoenixKit.Handoff.PruneWorker}, {"*/15 * * * *", PhoenixKit.ConsoleAgent.WatchdogWorker}]}
+        ]
+      """
+
+      said =
+        ExUnit.CaptureIO.capture_io(fn ->
           assert ObanConfig.drop_retired_cron_entries(content, "my_app") == content
         end)
 
       assert said =~ "by hand"
+
+      assert [{"Remove PhoenixKit.ConsoleAgent.WatchdogWorker from the Oban crontab", _}] =
+               ObanConfig.take_manual_steps()
     end
 
     test "a line whose removal would break the file is left, and named" do
@@ -153,5 +179,37 @@ defmodule PhoenixKit.Install.ConsoleHandoverTest do
     assert Code.ensure_loaded?(WatchdogWorker)
     assert WatchdogWorker.perform(%Oban.Job{}) == :ok
     refute Code.ensure_loaded?(PhoenixKit.ConsoleAgent)
+  end
+
+  describe "Doctor checks" do
+    alias Mix.Tasks.PhoenixKit.Doctor
+
+    test "check_missing_cron/3 passes when Oban 2.24 cron: false is set" do
+      assert {:pass, msg} =
+               Doctor.check_missing_cron(
+                 [queues: [default: 10], cron: false],
+                 ["PhoenixKit.Notifications.DigestWorker"],
+                 ""
+               )
+
+      assert msg =~ "cron: false"
+    end
+
+    test "check_console_handover/3 detects WatchdogWorker past inspect/1's 50-element limit" do
+      filler =
+        for i <- 1..60 do
+          {"0 * * * *", Module.concat([FillerWorker, "W#{i}"])}
+        end
+
+      oban_config = [
+        plugins: [
+          {Oban.Plugins.Cron,
+           crontab: filler ++ [{"*/15 * * * *", PhoenixKit.ConsoleAgent.WatchdogWorker}]}
+        ]
+      ]
+
+      assert {:warn, msg} = Doctor.check_console_handover("public", oban_config, fn -> false end)
+      assert msg =~ "PhoenixKit.ConsoleAgent.WatchdogWorker"
+    end
   end
 end

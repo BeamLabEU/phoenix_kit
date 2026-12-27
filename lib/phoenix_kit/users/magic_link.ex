@@ -196,26 +196,23 @@ defmodule PhoenixKit.Users.MagicLink do
             select: {user, token}
 
         case repo().one(query) do
-          {user, user_token} ->
-            # Single-use: delete by uuid and branch on the row count, so a
-            # concurrent replay of the same link loses cleanly instead of
-            # raising StaleEntryError.
-            case repo().delete_all(from(t in UserToken, where: t.uuid == ^user_token.uuid)) do
-              {1, _} ->
-                # Auto-confirm user on magic link authentication
-                {:ok, user} = confirm_user_if_needed(user)
-                {:ok, user, user_token.uuid}
-
-              _ ->
-                {:error, :invalid_token}
-            end
-
-          nil ->
-            {:error, :invalid_token}
+          {user, user_token} -> consume_magic_link_token(user, user_token)
+          nil -> {:error, :invalid_token}
         end
 
       :error ->
         {:error, :invalid_token}
+    end
+  end
+
+  defp consume_magic_link_token(user, user_token) do
+    # Single-use: delete by uuid and branch on the row count, so a concurrent
+    # replay of the same link loses cleanly instead of raising StaleEntryError.
+    with {1, _} <- repo().delete_all(from(t in UserToken, where: t.uuid == ^user_token.uuid)),
+         {:ok, confirmed_user} <- confirm_user_if_needed(user) do
+      {:ok, confirmed_user, user_token.uuid}
+    else
+      _ -> {:error, :invalid_token}
     end
   end
 
@@ -384,8 +381,8 @@ defmodule PhoenixKit.Users.MagicLink do
 
         {:ok, confirmed_user}
 
-      {:error, _changeset} ->
-        {:ok, user}
+      {:error, reason} ->
+        {:error, reason}
     end
   end
 

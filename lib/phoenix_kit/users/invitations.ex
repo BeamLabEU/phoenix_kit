@@ -498,27 +498,30 @@ defmodule PhoenixKit.Users.Invitations do
   # Private Helpers
 
   defp validate_invitation_allowed(organization, email) do
-    if organization.email == email do
+    normalized_email = email |> String.trim() |> String.downcase()
+    org_email = (organization.email || "") |> String.trim() |> String.downcase()
+
+    if org_email == normalized_email do
       {:error, :self_invite}
     else
       repo = RepoHelper.repo()
 
-      case repo.get_by(User, email: email) do
+      case repo.get_by(User, email: normalized_email) do
         %User{organization_uuid: org_uuid} when not is_nil(org_uuid) ->
           {:error, dgettext("phoenix_kit", "This user already belongs to an organization")}
 
         _ ->
-          existing =
+          existing? =
             from(i in OrganizationInvitation,
               where:
                 i.organization_uuid == ^organization.uuid and
-                  fragment("lower(?)", i.email) == ^String.downcase(email) and
+                  fragment("lower(?)", i.email) == ^normalized_email and
                   i.kind == :member and
                   i.status == :pending
             )
-            |> repo.one()
+            |> repo.exists?()
 
-          if existing do
+          if existing? do
             {:error,
              dgettext("phoenix_kit", "A pending invitation already exists for this email")}
           else

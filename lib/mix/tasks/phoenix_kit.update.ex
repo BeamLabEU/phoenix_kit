@@ -2370,7 +2370,6 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
     # the app is never started).
     def run_migrate_only_update(opts, steps \\ %{}) do
       steps = Map.merge(default_migrate_only_steps(), steps)
-      prefix = PrefixConfig.resolve_prefix(opts)
 
       Mix.shell().info("""
 
@@ -2381,6 +2380,7 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
       """)
 
       steps.app_config.()
+      prefix = PrefixConfig.resolve_prefix(opts)
 
       failed_modules =
         steps.with_repo.(fn ->
@@ -2398,7 +2398,11 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
             modules: steps.modules
           })
           # Told here too: a site deployed this way never runs the full update.
-          |> tap(fn _failed -> steps.deletions_notice.(prefix) end)
+          |> tap(fn _failed ->
+            steps.deletions_notice.(prefix)
+            steps.console_notice.(prefix)
+            steps.sitemap_notice.(prefix)
+          end)
         end)
         |> List.wrap()
         |> Enum.filter(&is_binary/1)
@@ -2426,7 +2430,9 @@ if Code.ensure_loaded?(Igniter.Mix.Task) do
         verify_core: &verify_core_migrated(Common.check_installation_status(&1), &1),
         verify_oban: &verify_oban_schema_migrations/1,
         modules: &run_module_migrations/1,
-        deletions_notice: &print_automatic_deletions_notice/1
+        deletions_notice: &print_automatic_deletions_notice/1,
+        console_notice: &warn_if_console_links_need_module/1,
+        sitemap_notice: &warn_if_sitemap_moved/1
       }
     end
 

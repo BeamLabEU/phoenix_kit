@@ -95,7 +95,8 @@ defmodule PhoenixKitWeb.Users.MagicLinkRegistrationRequest do
     end
   end
 
-  def handle_event("send_magic_link", %{"email" => email} = params, socket) do
+  def handle_event("send_magic_link", %{"email" => email} = params, socket)
+      when is_binary(email) do
     cond do
       not Settings.get_boolean_setting("allow_registration", true) ->
         {:noreply,
@@ -146,14 +147,14 @@ defmodule PhoenixKitWeb.Users.MagicLinkRegistrationRequest do
     end
   end
 
-  defp resend_of_sent?(socket, email) when is_binary(email) do
+  def handle_event("send_magic_link", _params, socket), do: {:noreply, socket}
+
+  defp resend_of_sent?(socket, email) do
     passed = socket.assigns[:bot_check_passed_email]
 
     socket.assigns[:email_sent] == true and is_binary(passed) and passed != "" and
       String.downcase(String.trim(email)) == String.downcase(passed)
   end
-
-  defp resend_of_sent?(_socket, _email), do: false
 
   defp request_link(%{"email" => email}, socket) do
     # Send in the background via start_async so the `@loading` spinner

@@ -164,4 +164,60 @@ defmodule PhoenixKit.Integration.Notifications.FanOutDigestTest do
     Repo.delete_all(from(e in PhoenixKit.Activity.Entry, where: e.uuid == ^entry.uuid))
     assert recipients(user) == []
   end
+
+  test "deactivated users receive no digest" do
+    user =
+      configured!(%{"notification_channel:inapp" => %{"cadences" => %{@type_key => "daily"}}})
+
+    actor = register!("fan-actor")
+    assert [{:ok, :skipped}] = Notifications.fan_out_from_activity(entry!(actor), [user.uuid])
+
+    Repo.update_all(
+      from(u in PhoenixKit.Users.Auth.User, where: u.uuid == ^user.uuid),
+      set: [is_active: false]
+    )
+
+    assert :ok = DigestWorker.perform(daily_job())
+    assert inbox(user) == []
+  end
+
+  test "permanent delivery failure pauses the channel during a digest sweep" do
+    defmodule PermanentFailDigestChannel do
+      @behaviour PhoenixKit.Notifications.Channel
+      @impl true
+      def key, do: "perm_fail_digest"
+      @impl true
+      def label, do: "Perm Fail"
+      @impl true
+      def configured?(_uuid, _config), do: true
+      @impl true
+      def deliver(_envelope, _config), do: {:error, {:permanent, "bot_blocked"}}
+    end
+
+    Application.put_env(:phoenix_kit, :test_channels_module,
+      channels: [PermanentFailDigestChannel]
+    )
+
+    user =
+      configured!(%{
+        "notification_channel:perm_fail_digest" => %{
+          "enabled" => true,
+          "types" => %{@type_key => true},
+          "cadences" => %{@type_key => "daily"}
+        }
+      })
+
+    actor = register!("fan-actor")
+
+    assert [{:ok, %Notification{}}] =
+             Notifications.fan_out_from_activity(entry!(actor), [user.uuid])
+
+    assert :ok = DigestWorker.perform(daily_job())
+
+    reloaded = Repo.get!(PhoenixKit.Users.Auth.User, user.uuid)
+    cfg = reloaded.custom_fields["notification_channel:perm_fail_digest"]
+    assert cfg["enabled"] == false
+    assert cfg["status"] == "disabled"
+    assert cfg["disabled_reason"] == "bot_blocked"
+  end
 end

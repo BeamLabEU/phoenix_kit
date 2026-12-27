@@ -177,8 +177,9 @@ if Code.ensure_loaded?(Ueberauth) do
 
     defp attach_to_existing_user(%User{} = user, oauth_data) do
       if email_ownership_proven?(oauth_data) do
-        {:ok, confirmed_user} = maybe_confirm_user(user, oauth_data)
-        {:ok, keep_or_withdraw_mark(confirmed_user, oauth_data), :found}
+        with {:ok, confirmed_user} <- maybe_confirm_user(user, oauth_data) do
+          {:ok, keep_or_withdraw_mark(confirmed_user, oauth_data), :found}
+        end
       else
         {:error, :provider_email_unverified}
       end
@@ -304,8 +305,8 @@ if Code.ensure_loaded?(Ueberauth) do
 
           {:ok, confirmed_user}
 
-        {:error, _changeset} ->
-          {:ok, user}
+        {:error, reason} ->
+          {:error, reason}
       end
     end
 

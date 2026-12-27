@@ -481,27 +481,41 @@ defmodule PhoenixKitWeb.Users.Session do
     |> UserAuth.log_out_user()
   end
 
-  def add_account(conn, %{"user" => %{"password" => password} = user_params} = params) do
+  def add_account(conn, %{"user" => %{"password" => password} = user_params} = params)
+      when is_binary(password) do
     email_or_username = user_params["email_or_username"] || user_params["email"]
-    ip_address = IpAddress.extract_from_conn(conn)
 
-    with_gate(conn, params, fn conn ->
-      # The same check as the sign-in form. This POST is a password attempt
-      # too; skipping it left password sign-in protection with a second door.
-      # `:login` cannot satisfy the registration or password-change handoff.
-      case BotCheck.check_password_login(conn, params, :login, email_or_username, ip_address) do
-        {:error, reason} when reason in [:missing, :rejected] ->
-          conn
-          |> put_flash(
-            :error,
-            gettext("Please complete the verification and try signing in again.")
-          )
-          |> redirect_back(params)
+    if is_binary(email_or_username) do
+      ip_address = IpAddress.extract_from_conn(conn)
 
-        :ok ->
-          add_account_password(conn, params, email_or_username, password)
-      end
-    end)
+      with_gate(conn, params, fn conn ->
+        # The same check as the sign-in form. This POST is a password attempt
+        # too; skipping it left password sign-in protection with a second door.
+        # `:login` cannot satisfy the registration or password-change handoff.
+        case BotCheck.check_password_login(conn, params, :login, email_or_username, ip_address) do
+          {:error, reason} when reason in [:missing, :rejected] ->
+            conn
+            |> put_flash(
+              :error,
+              gettext("Please complete the verification and try signing in again.")
+            )
+            |> redirect_back(params)
+
+          :ok ->
+            add_account_password(conn, params, email_or_username, password)
+        end
+      end)
+    else
+      conn
+      |> put_flash(:error, gettext("Invalid credentials."))
+      |> redirect_back(params)
+    end
+  end
+
+  def add_account(conn, params) do
+    conn
+    |> put_flash(:error, gettext("Invalid credentials."))
+    |> redirect_back(params)
   end
 
   defp add_account_password(conn, params, email_or_username, password) do

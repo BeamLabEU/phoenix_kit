@@ -38,14 +38,15 @@ defmodule PhoenixKit.API.OAuth.RequestLog do
   """
 
   @filter_id :phoenix_kit_oauth_request_log
-  @consent_token ~r{(/oauth/consent/)[^/?#\s]+}
-  # `/handoff/++`: the router drops empty segments, so `/handoff//<token>` redeems too; a step's
-  # name after any number of slashes is still a step.
+  # `/++`: the router drops empty segments, so `/oauth/consent//<token>`,
+  # `/handoff//<token>` and `/users/passkey/finish//<token>` still route and redeem.
+  @consent_token ~r{(/oauth/++consent/++)[^/?#\s]+}
+  # A step's name after any number of slashes is still a step.
   @handoff_token ~r{(/handoff/++)(?!(?:start|prepare|mint)(?:[/?#\s]|\z))[^/?#\s]+}
   # The one-time sign-in finish URLs (`/users/passkey/finish/<token>`,
   # `/users/qr-login/finish/<token>`). Unlike a consent or handoff token, one of these
   # redeems on its own, from any browser, until it is spent — so it must not sit in a log.
-  @sign_in_finish_token ~r{(/(?:passkey|qr-login)/finish/)[^/?#\s]+}
+  @sign_in_finish_token ~r{(/(?:passkey|qr-login)/++finish/++)[^/?#\s]+}
   @filtered "[FILTERED]"
 
   @doc """
@@ -141,7 +142,7 @@ defmodule PhoenixKit.API.OAuth.RequestLog do
 
   defp hide_tokens(text) do
     text
-    |> hide(@consent_token, "/oauth/consent/")
+    |> hide(@consent_token, "/consent/")
     |> hide(@handoff_token, "/handoff/")
     |> hide(@sign_in_finish_token, "/finish/")
   end

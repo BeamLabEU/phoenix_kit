@@ -121,7 +121,12 @@ defmodule Mix.Tasks.PhoenixKit.Status do
     v: :verbose
   ]
 
-  def run(argv), do: TaskLogs.quiet(fn -> run_task(argv) end)
+  def run(argv) do
+    # Load config (including config/runtime.exs) BEFORE `TaskLogs.quiet/1` so a
+    # `config :logger, level: :debug` in runtime.exs cannot overwrite it.
+    Mix.Task.run("app.config")
+    TaskLogs.quiet(fn -> run_task(argv) end)
+  end
 
   defp run_task(argv) do
     # Load configuration and compile without starting the full application.

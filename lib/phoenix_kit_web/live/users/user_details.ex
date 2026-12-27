@@ -414,24 +414,35 @@ defmodule PhoenixKitWeb.Live.Users.UserDetails do
   def handle_event("confirm_action", %{"action" => action} = params, socket) do
     expected = expected_state(socket.assigns.confirmation_modal, action)
     socket = assign(socket, :confirmation_modal, %{show: false})
-    user = socket.assigns.user
 
-    case action do
-      "toggle_user_status" when is_boolean(expected) and user.is_active != expected ->
-        already_changed(socket)
+    if is_boolean(expected) do
+      case Auth.get_user(socket.assigns.user.uuid) do
+        nil ->
+          {:noreply,
+           socket
+           |> put_flash(:error, gettext("User not found"))
+           |> push_navigate(to: Routes.path("/admin/users"))}
 
-      "toggle_user_status" ->
-        toggle_user_status_safely(socket, params["allow_managerless"] == "true")
+        user ->
+          case action do
+            "toggle_user_status" when user.is_active != expected ->
+              already_changed(socket, user.uuid)
 
-      "toggle_user_confirmation"
-      when is_boolean(expected) and not is_nil(user.confirmed_at) != expected ->
-        already_changed(socket)
+            "toggle_user_status" ->
+              toggle_user_status_safely(socket, user, params["allow_managerless"] == "true")
 
-      "toggle_user_confirmation" ->
-        toggle_user_confirmation_safely(socket)
+            "toggle_user_confirmation" when not is_nil(user.confirmed_at) != expected ->
+              already_changed(socket, user.uuid)
 
-      _ ->
-        {:noreply, socket}
+            "toggle_user_confirmation" ->
+              toggle_user_confirmation_safely(socket, user)
+
+            _ ->
+              {:noreply, socket}
+          end
+      end
+    else
+      {:noreply, socket}
     end
   end
 
@@ -766,7 +777,13 @@ defmodule PhoenixKitWeb.Live.Users.UserDetails do
 
   defp expected_state(_modal, _action), do: nil
 
-  defp already_changed(socket) do
+  defp already_changed(socket, user_uuid) do
+    socket =
+      case Auth.get_user_with_roles(user_uuid) do
+        nil -> socket
+        refreshed -> assign(socket, :user, refreshed)
+      end
+
     {:noreply,
      put_flash(
        socket,
@@ -775,8 +792,7 @@ defmodule PhoenixKitWeb.Live.Users.UserDetails do
      )}
   end
 
-  defp toggle_user_status_safely(socket, allow_managerless) do
-    user = socket.assigns.user
+  defp toggle_user_status_safely(socket, user, allow_managerless) do
     new_status = !user.is_active
 
     case Auth.update_user_status(user, %{"is_active" => new_status},
@@ -836,8 +852,7 @@ defmodule PhoenixKitWeb.Live.Users.UserDetails do
     end
   end
 
-  defp toggle_user_confirmation_safely(socket) do
-    user = socket.assigns.user
+  defp toggle_user_confirmation_safely(socket, user) do
     admin = socket.assigns.phoenix_kit_current_user
 
     case Auth.toggle_user_confirmation(user, actor: admin) do

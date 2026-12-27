@@ -164,4 +164,16 @@ defmodule PhoenixKit.Integration.GeneralReview.LanguagesConcurrencyTest do
     assert entry.actor_uuid == user.uuid
     assert entry.metadata["source"] == "settings"
   end
+
+  test "set_primary_language/2 does not recurse when the settings cache holds a stale :not_found" do
+    start_supervised!(PhoenixKit.Cache.Registry)
+    start_supervised!({PhoenixKit.Cache, name: :settings})
+
+    # Prime the ETS cache with `:not_found` while Postgres already has a stored
+    # `languages_config` (simulating another node creating it before PubSub arrives).
+    PhoenixKit.Cache.put(:settings, "setting:json:#{@key}", :not_found)
+
+    assert {:ok, config} = Languages.set_primary_language("de-DE")
+    assert Enum.any?(config["languages"], &(&1["code"] == "de-DE" and &1["is_default"]))
+  end
 end

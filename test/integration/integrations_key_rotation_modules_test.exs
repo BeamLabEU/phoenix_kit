@@ -195,4 +195,41 @@ defmodule PhoenixKit.Integration.KeyRotationModulesTest do
     assert message =~ "malformed"
     assert {:error, {:module_columns, _}} = KeyRotation.rotate(@new_secret, dry_run: true)
   end
+
+  test "a declaration where pk equals the encrypted column is rejected as malformed" do
+    defmodule SamePkAndColumnModule do
+      def encrypted_columns, do: [{"pk_test_module_secrets", "secret", "secret"}]
+    end
+
+    ModuleRegistry.register(SamePkAndColumnModule)
+
+    on_exit(fn -> ModuleRegistry.unregister(SamePkAndColumnModule) end)
+
+    assert {:error, {:module_columns, message}} = KeyRotation.declared_columns()
+    assert message =~ "malformed"
+  end
+
+  test "duplicate declarations of the same table and column are deduplicated" do
+    defmodule DuplicateEncryptedColumnsModule do
+      def encrypted_columns do
+        [
+          {"pk_test_module_secrets", "uuid", "secret"},
+          {"pk_test_module_secrets", "uuid", "secret"}
+        ]
+      end
+    end
+
+    ModuleRegistry.register(DuplicateEncryptedColumnsModule)
+
+    on_exit(fn -> ModuleRegistry.unregister(DuplicateEncryptedColumnsModule) end)
+
+    assert {:ok, columns} = KeyRotation.declared_columns()
+
+    matching =
+      Enum.filter(columns, fn {_mod, table, _pk, col} ->
+        table == "pk_test_module_secrets" and col == "secret"
+      end)
+
+    assert length(matching) == 1
+  end
 end

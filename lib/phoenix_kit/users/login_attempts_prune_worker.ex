@@ -4,10 +4,11 @@ defmodule PhoenixKit.Users.LoginAttemptsPruneWorker do
   has switched it on**.
 
   Runs daily and deletes nothing unless `login_attempt_prune_enabled` is
-  `"true"` (Settings → Authorization → Protection, "Delete records older
-  than"; `PhoenixKit.Settings.prune_enabled?/1`). It is off on every install,
-  including one that saved `login_attempt_retention_days` before the switch
-  existed. Once on, the age is `login_attempt_retention_days` (default 90).
+  `"true"` (Settings → Authorization → Sessions, "Delete records older than
+  the number of days below"; `PhoenixKit.Settings.prune_enabled?/1`). It is
+  off on every install, including one that saved `login_attempt_retention_days`
+  before the switch existed. Once on, the age is `login_attempt_retention_days`
+  (default 90).
 
   Pruning is by `last_at`, not `first_at` — a bucket that is still being added
   to is still live, however long ago it opened.

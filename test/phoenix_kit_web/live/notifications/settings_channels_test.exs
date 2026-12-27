@@ -212,5 +212,30 @@ defmodule PhoenixKitWeb.Live.Notifications.SettingsChannelsTest do
       refute ChannelConfig.enabled?(spec_config(user))
       assert has_element?(view, "#reenable-channel-spec")
     end
+
+    test "malformed params do not crash and reenable_channel ignores an unconfigured channel", %{
+      conn: conn,
+      user: user
+    } do
+      {:ok, view, _html} = live(conn, Routes.path(@path))
+
+      assert render_change(view, "form_changed", %{
+               "_target" => ["notification_prefs", "account"],
+               "notification_prefs" => "not-a-map"
+             })
+
+      assert render_change(view, "form_changed", %{
+               "_target" => ["notification_channel", "spec", "types", "account"],
+               "notification_channel" => "not-a-map"
+             })
+
+      assert render_submit(view, "save", %{"notification_prefs" => "not-a-map"})
+
+      # Re-enabling an unconfigured channel (email has no stored config entry) must not
+      # write an empty config map into custom_fields.
+      assert render_click(view, "reenable_channel", %{"channel" => "email"})
+      reloaded = Auth.get_user(user.uuid)
+      refute Map.has_key?(reloaded.custom_fields || %{}, "notification_channel:email")
+    end
   end
 end

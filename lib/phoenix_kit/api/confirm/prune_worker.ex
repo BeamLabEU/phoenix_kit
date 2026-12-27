@@ -4,9 +4,11 @@ defmodule PhoenixKit.API.Confirm.PruneWorker do
   (`phoenix_kit_api_confirmations`).
 
   Runs daily. A code that was never used is deleted an hour after it ran out (every
-  dangerous call without a code inserts one); a used code 30 days after it ran out; an
-  approval 30 days after it was decided, executed, failed, found stale or expired. A
-  pending, approved or executing approval is never deleted.
+  dangerous call without a code inserts one); a used code 30 days after it ran out.
+  Decided approvals (decided, executed, failed, found stale or expired) are deleted
+  after 30 days **only once `api_approvals_prune_enabled` is `"true"`** (Settings →
+  General → Automatic cleanup; `PhoenixKit.Settings.prune_enabled?/1`). A pending,
+  approved or executing approval is never deleted.
   """
 
   use Oban.Worker,

@@ -55,6 +55,33 @@
   Set `config :phoenix_kit, :offline, build_id: ...` to a public string shared
   by nodes serving the same build. A tab from a different build must reload,
   even when script names stay the same. See [Deployments](guides/offline-media.md#deployments).
+- **Automatic cleanup tab and opt-in automatic deletions.** Every automatic deletion in core
+  is now off until switched on (`PhoenixKit.Settings.prune_enabled?/1`): activity log,
+  notifications, failed sign-in records, finished job runs, bucket log, trash (files and
+  libraries), and decided API approvals. Upgrading never switches a clean-up on; `mix
+  phoenix_kit.update` (including `--migrate-only`) and `mix phoenix_kit.doctor` report which
+  switches are off. Settings → General gains an **Automatic cleanup** tab for the switches
+  that had no admin page (activity, notifications, job runs, API approvals). Owners can now
+  permanently delete a trashed library, and half-finished purges complete regardless of the
+  auto-empty switch.
+
+- **Notification digests for fanned-out recipients (migration V243).** Adds
+  `phoenix_kit_activity_recipients` so users receiving fanned-out activity on an aggregated
+  cadence (hourly, 12h, daily, weekly) are counted accurately in `DigestWorker` without
+  duplicating per-event inbox rows or targeted entries. `DigestWorker` now pauses channels on
+  permanent delivery failures, skips deactivated users and disabled modules' types, and avoids
+  logging raw channel error payloads.
+
+- **Key rotation covers module tables.** Modules can declare encrypted columns via the
+  `c:PhoenixKit.Module.encrypted_columns/0` callback so `mix phoenix_kit.integrations.rotate_key`
+  rotates them in the same transaction as core's own secrets.
+
+- **Doctor checks for Email, missing cron workers, and vendored library tags.**
+  `mix phoenix_kit.doctor` checks mailer/sender configuration, flags expected core/module Oban
+  cron workers missing from the crontab (while respecting `testing:`, `plugins: false`, and
+  `cron: false`), and warns when a root layout loads a vendored library with its own `<script>`
+  tag.
+
 - **Your own geolocation provider.** `config :phoenix_kit, :geolocation_providers` now also
   takes a module of the site or of a package that implements `PhoenixKit.Geolocation.Provider`
   (`name/0` and `lookup/1`). Core runs it with a time limit, and a module that raises or
@@ -84,11 +111,26 @@
   upgrade do not answer, so their downloads are refused with "Reload the page".
   Guide: `guides/offline-media.md`, "Deployments".
 
+- **Console moved to `phoenix_kit_console`.** The site-side Console agent, wake route, and
+  Settings → Console page moved out of core into the `phoenix_kit_console` package; the
+  `phoenix_kit_console_agent_links` table (V240) is handed over intact so existing links and
+  their encrypted keys are preserved (and still covered by key rotation until the package is
+  installed). A no-op `PhoenixKit.ConsoleAgent.WatchdogWorker` stub remains until 4.0 so
+  existing Oban crontabs still boot; `mix phoenix_kit.update` removes the retired crontab line
+  and both `update` and `doctor` warn sites with active links that have not added
+  `{:phoenix_kit_console, "~> 0.2"}`.
+
+- **Core's sitemap is frozen and steps aside for `phoenix_kit_seo`.** When `phoenix_kit_seo`
+  is installed, core yields its sitemap routes, worker, rebuild trigger, module card, and
+  doctor checks to it. Without `phoenix_kit_seo`, core keeps serving and regenerating the
+  file-based sitemap, with Settings → Sitemap read-only. Core's Oban Lifeline floor is raised
+  to 50 minutes to accommodate SEO sitemap builds.
+
 - **JSON is encoded and decoded by Elixir's built-in `JSON` module instead of Jason.** The
   `jason` dependency is now optional; Phoenix, Postgrex and ExAws still use it by default. A struct that a
-  host hands to the kit for encoding (for example in a console report's data) needs a
-  `JSON.Encoder` implementation; `@derive Jason.Encoder` alone is no longer enough.
-  `PhoenixKit.Utils.Json` gains `encode/1` and `encode_html_safe!/1`.
+  host hands to the kit for encoding needs a `JSON.Encoder` implementation; `@derive
+  Jason.Encoder` alone is no longer enough. `PhoenixKit.Utils.Json` gains `encode/1` and
+  `encode_html_safe!/1`.
 
 ### Fixed
 
@@ -107,11 +149,37 @@
 - **A page that mounts the audio recorder as a live component works again.** 3.13.0 added
   `send_label`, `send_icon` and `sending_label`, and the recorder raised a `KeyError` when they
   were not passed. That took down the comment composer (`phoenix_kit_comments`, attachments on)
-  and the agent's chat panel (`phoenix_kit_agent`, voice on). They now have defaults.
+  and the agent's chat panel (`phoenix_kit_agent`, voice on). All optional attrs now carry
+  defaults in `mount/1`.
 
-- **Console: a site shares at most 200 items with one console.** Settings → Console
-  refuses to switch on a 201st item and says why. A console refuses a longer manifest,
-  so the site would otherwise fail every check-in until the selection shrank.
+- **Installer, updater, status, doctor, and repair fixes.** Hardened `--prefix` validation and
+  refusal of mistyped empty prefixes, fixed `phoenix_kit.repair` on slow statements and DB
+  errors, suppressed `:debug` SQL logs in read-only Mix tasks even when `config/runtime.exs`
+  sets `:debug`, fixed `phoenix_kit.install` `--dry-run` / exit status / `Ueberauth` guidance,
+  and recognized legacy `phoenix_kit_force_update_v*_to_v*` migration filenames in
+  `phoenix_kit.gen.migration`.
+
+- **Email, SES, and AWS fixes.** Prevented mailer exceptions from crashing callers, avoided
+  duplicate sends after unknown SMTP outcomes, fixed account emails (magic link, welcome,
+  registration, confirmation), fixed the Transactional email settings page and actor history,
+  and made AWS/SES region probing and provisioning partition-aware and race-safe.
+
+- **Storage deletion, orphan query, and own-bucket purge fixes.** Retries failed object deletes
+  via `RetryObjectDeleteJob` without blocking future retries after completion, confirms
+  deletion of system-managed children (edit backups, tile chunks) on a user's own bucket
+  before removing the bucket row during library purge, and schema-qualifies all core tables in
+  `Storage.orphaned_files_query/1` for named-schema (`prefix:`) installs.
+
+- **Account, sign-in, language, crawler, and admin review fixes.** Fixed `llms.txt` respecting
+  the website password gate and showing host sections in preview; fixed `Languages.set_primary_language/2`
+  looping on a stale ETS `:not_found` cache entry; fixed `confirm_action` double-clicks and
+  stale-assign checks in admin Users and User Details; withdrew `email_proof.exclusive` on
+  non-mailed password resets (`reset_user_password/2`, `mix phoenix_kit.create_owner`);
+  prevented unconfirmed external-proof confirmation across concurrent email changes or deleted
+  accounts; hardened repeated-slash redaction for one-time sign-in finish tokens in
+  `API.OAuth.RequestLog`; and fixed malformed-param handling in `Session.add_account/2`,
+  `MagicLinkRegistrationRequest`, `Notifications.Settings`, `Settings.Cleanup`, and
+  `Invitations.validate_invitation_allowed/2`.
 
 - **Media offline preserves the working copy across more deployments.**
   A changed script after a `<noscript>` fallback or before a moved `<base>`,

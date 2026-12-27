@@ -268,6 +268,16 @@ defmodule PhoenixKitWeb.Components.Core.AudioRecorder do
      assign(socket,
        error: nil,
        client_duration: nil,
+       format: :native,
+       max_seconds: 180,
+       label: nil,
+       busy: false,
+       errors: :inline,
+       target: nil,
+       portal: true,
+       start_button: true,
+       upload: nil,
+       class: nil,
        send_label: nil,
        send_icon: "hero-paper-airplane",
        sending_label: nil
@@ -276,7 +286,17 @@ defmodule PhoenixKitWeb.Components.Core.AudioRecorder do
 
   @impl true
   def update(assigns, socket) do
-    {:ok, socket |> assign(assigns) |> allow_once()}
+    socket =
+      socket
+      |> assign(assigns)
+      |> then(fn s ->
+        if is_nil(s.assigns.send_icon),
+          do: assign(s, :send_icon, "hero-paper-airplane"),
+          else: s
+      end)
+      |> allow_once()
+
+    {:ok, socket}
   end
 
   # A LiveComponent is updated on every render of its parent, and an upload is

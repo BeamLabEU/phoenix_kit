@@ -242,6 +242,14 @@ defmodule PhoenixKit.Users.Auth do
   """
   def get_user_by_email_or_username_and_password(email_or_username, password, ip_address \\ nil)
       when is_binary(email_or_username) and is_binary(password) do
+    if String.contains?(email_or_username, <<0>>) do
+      {:error, :invalid_credentials}
+    else
+      do_get_user_by_email_or_username_and_password(email_or_username, password, ip_address)
+    end
+  end
+
+  defp do_get_user_by_email_or_username_and_password(email_or_username, password, ip_address) do
     # Check rate limit before attempting authentication
     case RateLimiter.check_login_rate_limit(email_or_username, ip_address) do
       :ok ->
@@ -2128,8 +2136,12 @@ defmodule PhoenixKit.Users.Auth do
       do: EmailProof.new(current.email, "email_link", EmailProof.inherited_exclusive?(current))
   end
 
-  defp lock_user(repo, %User{uuid: uuid}),
-    do: {:ok, repo.one!(from(u in User, where: u.uuid == ^uuid, lock: "FOR NO KEY UPDATE"))}
+  defp lock_user(repo, %User{uuid: uuid}) do
+    case repo.one(from(u in User, where: u.uuid == ^uuid, lock: "FOR NO KEY UPDATE")) do
+      %User{} = current -> {:ok, current}
+      nil -> {:error, :no_account}
+    end
+  end
 
   @doc """
   Manually confirms a user account (admin function).
@@ -2293,7 +2305,7 @@ defmodule PhoenixKit.Users.Auth do
     {method, opts} = proof_options!(opts)
 
     with :ok <- check_exclusive(user, opts) do
-      rotate_credentials(user, method, true, true)
+      rotate_credentials(user, method, true, true, false, opts[:reset_credentials] == true)
     end
   end
 
@@ -2303,7 +2315,7 @@ defmodule PhoenixKit.Users.Auth do
     cond do
       opts[:reset_credentials] == true ->
         with :ok <- check_exclusive(user, opts) do
-          rotate_credentials(user, method, false, true)
+          rotate_credentials(user, method, false, true, false, true)
         end
 
       is_nil(method) ->
@@ -2403,7 +2415,7 @@ defmodule PhoenixKit.Users.Auth do
   def confirm_in_oauth_callback(%User{confirmed_at: nil} = user, method, opts \\ []) do
     opts = Keyword.validate!(opts, [:new_account])
     {method, _} = proof_options!(method: method)
-    rotate_credentials(user, method, true, false, opts[:new_account] == true)
+    rotate_credentials(user, method, true, false, opts[:new_account] == true, false)
   end
 
   defp proof_options!(opts) do
@@ -2438,24 +2450,47 @@ defmodule PhoenixKit.Users.Auth do
 
   # Every way into the account goes and the proof made by the same act is exclusive.
   # `confirming?` is the unconfirmed -> confirmed transition (welcome email,
-  # `:user_confirmed`).
-  defp rotate_credentials(user, method, confirming?, announce?, new_account? \\ false) do
-    current = Repo.get!(User, user.uuid)
+  # `:user_confirmed`). `explicit_reset?` is `reset_credentials: true`: that
+  # refuses service users and managed organizations even when unconfirmed; a
+  # concurrent address change is always refused so a stale struct never confirms
+  # a newer unproven address.
+  defp rotate_credentials(
+         user,
+         method,
+         confirming?,
+         announce?,
+         new_account?,
+         explicit_reset?
+       ) do
+    case Repo.get(User, user.uuid) do
+      nil ->
+        {:error, :no_account}
 
-    # Asked before anything is ended: a refused reset must leave the modules' ways in alone.
-    with {:ok, _} <- if(confirming?, do: {:ok, true}, else: resettable(current, user)) do
-      # Before the rotation's transaction, like the delete hook: a module's failure then
-      # costs the mark, never the sign-in.
-      modules =
-        if new_account?,
-          do: %{clear?: true, ended: 0, recount?: false},
-          else: end_module_credentials(current)
+      current ->
+        # Asked before anything is ended: a refused reset must leave the modules' ways in alone.
+        with {:ok, _} <- check_rotatable(current, user, confirming?, explicit_reset?) do
+          # Before the rotation's transaction, like the delete hook: a module's failure then
+          # costs the mark, never the sign-in.
+          modules =
+            if new_account?,
+              do: %{clear?: true, ended: 0, recount?: false},
+              else: end_module_credentials(current)
 
-      rotate_in_transaction(user, method, confirming?, announce?, modules)
+          rotate_in_transaction(user, method, confirming?, announce?, modules, explicit_reset?)
+        end
     end
   end
 
-  defp rotate_in_transaction(user, method, confirming?, announce?, modules) do
+  defp check_rotatable(current, user, true, false) do
+    if EmailProof.same_address?(user.email, current),
+      do: {:ok, true},
+      else: {:error, :email_changed}
+  end
+
+  defp check_rotatable(current, user, _confirming?, _explicit_reset?),
+    do: resettable(current, user)
+
+  defp rotate_in_transaction(user, method, confirming?, announce?, modules, explicit_reset?) do
     rotated_hash = Bcrypt.hash_pwd_salt(:crypto.strong_rand_bytes(32) |> Base.encode64())
     base = if confirming?, do: User.confirm_changeset(user), else: Ecto.Changeset.change(user)
     changeset = Ecto.Changeset.change(base, hashed_password: rotated_hash)
@@ -2470,7 +2505,7 @@ defmodule PhoenixKit.Users.Auth do
     multi
     |> Ecto.Multi.run(:locked_user, fn repo, _ -> lock_user(repo, user) end)
     |> Ecto.Multi.run(:resettable, fn _repo, %{locked_user: current} ->
-      if confirming?, do: {:ok, true}, else: resettable(current, user)
+      check_rotatable(current, user, confirming?, explicit_reset?)
     end)
     |> Ecto.Multi.update(:user, changeset)
     |> Revocation.multi_delete_all(:tokens, revoked_tokens_query(user))
@@ -2486,6 +2521,9 @@ defmodule PhoenixKit.Users.Auth do
     |> case do
       {:ok, done} ->
         {:ok, after_rotation(done, method, confirming?, announce?, modules)}
+
+      {:error, :locked_user, :no_account, _} ->
+        {:error, :no_account}
 
       {:error, :user, changeset, _} ->
         {:error, changeset}
@@ -2943,17 +2981,33 @@ defmodule PhoenixKit.Users.Auth do
     multi
     |> Revocation.multi_delete_all(:tokens, revoked_tokens_query(user))
     |> Ecto.Multi.run(:email_proof, fn repo, %{credential_user: current} ->
-      {:ok, if(mailed?, do: record_proof(repo, current, user, "password_reset", modules_clear?))}
+      if mailed? do
+        {:ok, {:recorded, record_proof(repo, current, user, "password_reset", modules_clear?)}}
+      else
+        # A password reset not coming through a mailed link (e.g. mix phoenix_kit.create_owner
+        # or a console call) means someone other than the holder knows the password: withdraw
+        # the exclusive mark so the proof stays honest.
+        {:ok, {:withdrawn, EmailProof.withdraw_exclusive(current).email_proof}}
+      end
     end)
     |> Revocation.transaction()
     |> case do
       {:ok, %{user: updated, revoked_credentials: revoked} = done} ->
-        %{credential_user: before, email_proof: proof} = done
-        proof = if count_again?, do: recount_module_ways_in(before, proof), else: proof
-        user = with_proof(updated, proof)
+        %{credential_user: before, email_proof: proof_outcome} = done
+
+        {user, recorded_proof} =
+          case proof_outcome do
+            {:recorded, proof} ->
+              proof = if count_again?, do: recount_module_ways_in(before, proof), else: proof
+              {with_proof(updated, proof), proof}
+
+            {:withdrawn, proof} ->
+              {%{updated | email_proof: proof}, nil}
+          end
+
         after_credentials_revoked(user, revoked, %{actor_uuid: user.uuid, method: "reset_token"})
 
-        if proof do
+        if recorded_proof do
           if user.confirmed_at, do: EmailProof.log_first_proof(before, "password_reset")
           EmailProof.announce(user)
         end
@@ -4163,6 +4217,11 @@ defmodule PhoenixKit.Users.Auth do
       # Activation is always safe
       do_update_user_status(user, attrs)
     end
+  end
+
+  defp do_deactivate_user(%User{is_active: false} = user, attrs) do
+    # Already inactive: not taking down an active owner.
+    do_update_user_status(user, attrs)
   end
 
   defp do_deactivate_user(user, attrs) do

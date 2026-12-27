@@ -3246,8 +3246,11 @@ defmodule PhoenixKit.Modules.Storage.Libraries do
 
   defp purge_file(file, true) do
     # Only the user's own buckets decide: a site bucket that did not answer
-    # gets its retry and needs none of the rows removed here.
-    case Storage.delete_file_data(file, owned_only: true) do
+    # gets its retry and needs none of the rows removed here. Include
+    # system-managed children (edit backups, tile chunks) so their objects on
+    # the user's bucket are confirmed gone before `purge_row/1` cascades their
+    # rows and `finish_purge/1` drops the bucket row.
+    case Storage.delete_file_data(file, owned_only: true, include_children: true) do
       result when result == :ok or result == {:error, "No file instances found"} ->
         purge_row(file)
 

@@ -3,6 +3,8 @@ defmodule PhoenixKitWeb.Live.Settings.CleanupTest do
   use PhoenixKitWeb.ConnCase, async: false
 
   alias PhoenixKit.Settings
+  alias PhoenixKit.Settings.AutomaticDeletions
+  alias PhoenixKit.Test.Repo
   alias PhoenixKit.Utils.Routes
 
   @form "#settings-cleanup-form"
@@ -63,5 +65,15 @@ defmodule PhoenixKitWeb.Live.Settings.CleanupTest do
 
     assert Settings.prune_enabled?("api_approvals_prune_enabled")
     refute Settings.prune_enabled?("trash_auto_empty_enabled")
+  end
+
+  test "malformed change and save events do not crash the page", %{lv: lv} do
+    assert lv |> element(@form) |> render_change(%{"cleanup" => "not-a-map"})
+    assert lv |> element(@form) |> render_submit(%{"cleanup" => "not-a-map"})
+    assert has_element?(lv, @form)
+  end
+
+  test "AutomaticDeletions.read_off/2 refuses an invalid prefix safely" do
+    assert :error = AutomaticDeletions.read_off(Repo, ~s(public"; DROP TABLE users; --))
   end
 end

@@ -26,7 +26,15 @@ defmodule PhoenixKit.Notifications.DigestWorker do
   types their digest: each channel and type is delivered under its own guard.
   """
 
-  use Oban.Worker, queue: :notifications, max_attempts: 3
+  use Oban.Worker,
+    queue: :notifications,
+    max_attempts: 3,
+    unique: [
+      period: 300,
+      keys: [:cadence],
+      states: [:available, :scheduled, :executing, :retryable]
+    ]
+
   use Gettext, backend: PhoenixKitWeb.Gettext
 
   import Ecto.Query
@@ -56,10 +64,11 @@ defmodule PhoenixKit.Notifications.DigestWorker do
     if Notifications.enabled?() do
       since = job_range(job, cadence)
       window = job_window(job, cadence)
+      types = Types.shown()
 
       cadence
       |> users_with_cadence()
-      |> Enum.each(&digest_user(&1, cadence, since, window))
+      |> Enum.each(&digest_user(&1, cadence, since, window, types))
     end
 
     :ok
@@ -69,9 +78,9 @@ defmodule PhoenixKit.Notifications.DigestWorker do
 
   # --- Per-user sweep -------------------------------------------------------
 
-  defp digest_user(user, cadence, since, window) do
+  defp digest_user(user, cadence, since, window, types) do
     Enum.each(ChannelConfig.all_for(user), fn {channel_key, config} ->
-      digest_config(channel_key, config, user, cadence, since, window)
+      digest_config(channel_key, config, user, cadence, since, window, types)
     end)
   rescue
     e -> Logger.warning("[DigestWorker] user #{user.uuid} failed: #{Exception.message(e)}")
@@ -82,17 +91,20 @@ defmodule PhoenixKit.Notifications.DigestWorker do
   end
 
   # In-app is a delivery mode too: post one aggregated inbox row.
-  defp digest_config("inapp", config, user, cadence, since, _window),
-    do: digest_inapp(user, config, cadence, since)
+  defp digest_config("inapp", config, user, cadence, since, _window, types),
+    do: digest_inapp(user, config, cadence, since, types)
 
-  defp digest_config(channel_key, config, user, cadence, since, window) do
+  defp digest_config(channel_key, config, user, cadence, since, window, types) do
     # Among the shown channels only: a disabled module sends nothing.
     channel = Channels.get_shown(channel_key)
 
     if deliverable_channel?(channel, config, user.uuid) do
-      for type_key <- cadenced_types(config, cadence) do
-        digest_type(user, channel, config, type_key, cadence, since, window)
-      end
+      Enum.reduce_while(cadenced_types(config, cadence), :ok, fn type_key, :ok ->
+        case digest_type(user, channel, config, type_key, cadence, since, window, types) do
+          :disabled -> {:halt, :disabled}
+          _ -> {:cont, :ok}
+        end
+      end)
     end
   end
 
@@ -113,9 +125,9 @@ defmodule PhoenixKit.Notifications.DigestWorker do
   # In-app digest: for each type the user wants in-app (routing lives in
   # `notification_preferences`) that's on this cadence, post ONE summary inbox
   # row rather than the per-event rows the creation path suppressed.
-  defp digest_inapp(user, config, cadence, since) do
+  defp digest_inapp(user, config, cadence, since, types) do
     for type_key <- inapp_cadenced_types(user, config, cadence) do
-      count = count_events(user.uuid, type_key, since, "inapp")
+      count = count_events(user.uuid, type_key, since, "inapp", types)
 
       if count > 0 do
         # The inbox row freezes its text at write time, so it needs the
@@ -123,7 +135,7 @@ defmodule PhoenixKit.Notifications.DigestWorker do
         locale = RecipientLocale.for_rendering(user)
 
         Notifications.create_inapp(user.uuid, %{
-          text: digest_body(locale, type_key, count, cadence),
+          text: digest_body(locale, type_key, count, cadence, types),
           icon: "hero-bell",
           link: inbox_path(locale)
         })
@@ -152,19 +164,52 @@ defmodule PhoenixKit.Notifications.DigestWorker do
     |> Enum.map(&elem(&1, 0))
   end
 
-  defp digest_type(user, channel, config, type_key, cadence, since, window) do
-    count = count_events(user.uuid, type_key, since, channel.key())
+  defp digest_type(user, channel, config, type_key, cadence, since, window, types) do
+    count = count_events(user.uuid, type_key, since, channel.key(), types)
 
     if count > 0 do
-      envelope = digest_envelope(user, type_key, count, cadence, window)
+      envelope = digest_envelope(user, type_key, count, cadence, window, types)
 
       case deliver_guarded(channel, envelope, config) do
-        :ok -> :ok
-        # A failed digest just waits for the next window — no retry state to keep.
-        other -> Logger.info("[DigestWorker] #{channel.key()} digest deferred: #{inspect(other)}")
+        :ok ->
+          :ok
+
+        {:error, {:permanent, reason}} ->
+          soft_disable(user, channel.key(), reason)
+          :disabled
+
+        # A failed digest waits for the next window — no retry state to keep.
+        # Log only the failure class, never raw error payloads (which can carry
+        # addresses or tokens).
+        other ->
+          Logger.info(
+            "[DigestWorker] #{channel.key()} digest deferred: #{describe_failure(other)}"
+          )
+
+          :ok
       end
     end
   end
+
+  defp soft_disable(user, channel_key, reason) do
+    ChannelConfig.update(user, channel_key, fn config ->
+      config
+      |> Map.put("enabled", false)
+      |> Map.put("status", "disabled")
+      |> Map.put("disabled_reason", describe_reason(reason))
+    end)
+  end
+
+  defp describe_reason(reason) when is_binary(reason), do: reason
+  defp describe_reason(reason), do: inspect(reason)
+
+  defp describe_failure({:error, {kind, _reason}}) when is_atom(kind), do: to_string(kind)
+
+  defp describe_failure({:error, {kind, _reason}, _retry_ms}) when is_atom(kind),
+    do: to_string(kind)
+
+  defp describe_failure({:failed, detail}), do: detail
+  defp describe_failure(_other), do: "unexpected_result"
 
   # One channel's delivery of one type: a raise, an exit or a throw is the
   # channel's own failure — logged, and the user's other channels and types go
@@ -206,7 +251,7 @@ defmodule PhoenixKit.Notifications.DigestWorker do
         dynamic([u], ^acc or fragment("? \\? ?", u.custom_fields, ^key))
       end)
 
-    from(u in User, where: ^condition)
+    from(u in User, where: u.is_active == true, where: ^condition)
     |> repo().all()
     |> Enum.filter(fn user ->
       user
@@ -222,8 +267,8 @@ defmodule PhoenixKit.Notifications.DigestWorker do
   # plus the fanned-out entries they get on this channel in a digest
   # (`PhoenixKit.Activity.Recipient`, written only for a digest channel, never for
   # the entry's own target, so nothing is counted twice).
-  defp count_events(user_uuid, type_key, {since, until}, channel_key) do
-    case actions_for_type(type_key) do
+  defp count_events(user_uuid, type_key, {since, until}, channel_key, types) do
+    case actions_for_type(type_key, types) do
       [] ->
         0
 
@@ -256,9 +301,9 @@ defmodule PhoenixKit.Notifications.DigestWorker do
     |> repo().aggregate(:count)
   end
 
-  # The action strings a type (or sub-type) key claims — from the Types registry.
-  defp actions_for_type(type_key) do
-    Types.list()
+  # The action strings a type (or sub-type) key claims — from the shown types.
+  defp actions_for_type(type_key, types) do
+    types
     |> Enum.flat_map(fn type ->
       [{type.key, type.actions} | Enum.map(type.sub_types, &{&1.key, &1.actions})]
     end)
@@ -317,7 +362,7 @@ defmodule PhoenixKit.Notifications.DigestWorker do
   # Public for testing the envelope and its locale contract. `window` is the
   # start of the cadence window the digest is for (default: the current one).
   @doc false
-  def digest_envelope(user, type_key, count, cadence, window \\ nil) do
+  def digest_envelope(user, type_key, count, cadence, window \\ nil, types \\ nil) do
     locale = RecipientLocale.for_rendering(user)
     window = window || window_start(UtilsDate.utc_now(), cadence)
 
@@ -330,7 +375,7 @@ defmodule PhoenixKit.Notifications.DigestWorker do
       content_locale: locale,
       icon: "hero-bell",
       title: nil,
-      text: digest_body(locale, type_key, count, cadence),
+      text: digest_body(locale, type_key, count, cadence, types),
       url: Routes.base_url() <> inbox_path(locale)
     }
   end
@@ -362,9 +407,9 @@ defmodule PhoenixKit.Notifications.DigestWorker do
   # at write time, so both build it here, inside the recipient's locale.
   # (`%{label}` goes through `Types.translate/2`, so it is in the recipient's
   # locale too.)
-  defp digest_body(locale, type_key, count, cadence) do
+  defp digest_body(locale, type_key, count, cadence, types) do
     RecipientLocale.in_locale(locale, fn ->
-      digest_text(count, type_label(type_key), cadence)
+      digest_text(count, type_label(type_key, types), cadence)
     end)
   end
 
@@ -390,8 +435,8 @@ defmodule PhoenixKit.Notifications.DigestWorker do
 
   defp period_phrase(_), do: ""
 
-  defp type_label(type_key) do
-    Types.list()
+  defp type_label(type_key, types) do
+    (types || Types.list())
     |> Enum.flat_map(fn type ->
       [
         {type.key, Types.translate(type, :label)}

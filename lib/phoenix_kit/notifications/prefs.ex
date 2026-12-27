@@ -17,7 +17,10 @@ defmodule PhoenixKit.Notifications.Prefs do
 
   require Logger
 
+  import Ecto.Query, only: [from: 2]
+
   alias PhoenixKit.Notifications.Types
+  alias PhoenixKit.RepoHelper
   alias PhoenixKit.Users.Auth
   alias PhoenixKit.Users.Auth.User
 
@@ -83,12 +86,29 @@ defmodule PhoenixKit.Notifications.Prefs do
   @spec merge(User.t(), %{optional(String.t()) => boolean()}) ::
           {:ok, User.t()} | {:error, :not_found}
   def merge(%User{} = user, prefs) when is_map(prefs) do
-    merged =
-      prefs
-      |> sanitize()
-      |> then(&Map.merge(get(user), &1))
+    sanitized = sanitize(prefs)
+    repo = RepoHelper.repo()
 
-    write(user, merged)
+    locked =
+      from(u in User,
+        where: u.uuid == ^user.uuid,
+        select: u.custom_fields,
+        lock: "FOR NO KEY UPDATE"
+      )
+
+    case repo.transaction(fn ->
+           case repo.all(locked) do
+             [fields] ->
+               current = get(%{user | custom_fields: fields})
+               write(user, Map.merge(current, sanitized))
+
+             [] ->
+               {:error, :not_found}
+           end
+         end) do
+      {:ok, inner} -> inner
+      {:error, reason} -> {:error, reason}
+    end
   end
 
   # Coerce to `%{binary_key => boolean}` via the single write-side helper.

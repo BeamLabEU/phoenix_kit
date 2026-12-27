@@ -113,8 +113,8 @@ defmodule Mix.Tasks.PhoenixKit.Gen.Migration do
   @doc false
   def extract_phoenix_kit_version(filename) do
     cond do
-      # Pattern: phoenix_kit_update_vXX_to_vYY.exs
-      match = Regex.run(~r/phoenix_kit_update_v\d+_to_v(\d+)/, filename) ->
+      # Pattern: phoenix_kit_update_vXX_to_vYY.exs (or legacy phoenix_kit_force_update_vXX_to_vYY.exs)
+      match = Regex.run(~r/phoenix_kit_(?:force_)?update_v\d+_to_v(\d+)/, filename) ->
         [_, version_str] = match
         [String.to_integer(version_str)]
 

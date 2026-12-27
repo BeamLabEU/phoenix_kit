@@ -451,16 +451,24 @@ defmodule PhoenixKitWeb.Users.MagicLink do
   # process (the test suite: no task outlives a sandboxed test).
   defp send_detached(fun) do
     run = fn ->
-      case fun.() do
-        {:ok, _user, _request_id} ->
-          :ok
+      try do
+        case fun.() do
+          {:ok, _user, _request_id} ->
+            :ok
 
-        {:error, reason} ->
-          # The adapter's error can echo the recipient's address: masked, as
-          # in the mailer's own delivery log line.
-          Logger.warning(
-            "[MagicLink] sign-in email not sent: #{Mailer.describe_delivery_error(reason)}"
-          )
+          {:error, reason} ->
+            # The adapter's error can echo the recipient's address: masked, as
+            # in the mailer's own delivery log line.
+            Logger.warning(
+              "[MagicLink] sign-in email not sent: #{Mailer.describe_delivery_error(reason)}"
+            )
+        end
+      rescue
+        error ->
+          Logger.warning("[MagicLink] sign-in email failed: #{inspect(error.__struct__)}")
+      catch
+        kind, _reason ->
+          Logger.warning("[MagicLink] sign-in email failed: #{kind}")
       end
     end
 
@@ -468,8 +476,15 @@ defmodule PhoenixKitWeb.Users.MagicLink do
       run.()
     else
       case Process.whereis(PhoenixKit.TaskSupervisor) do
-        nil -> Task.start(run)
-        supervisor -> Task.Supervisor.start_child(supervisor, run)
+        nil ->
+          Task.start(run)
+
+        supervisor ->
+          try do
+            Task.Supervisor.start_child(supervisor, run)
+          catch
+            :exit, _ -> Task.start(run)
+          end
       end
     end
   end

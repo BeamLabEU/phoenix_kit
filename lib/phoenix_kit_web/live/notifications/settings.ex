@@ -87,16 +87,15 @@ defmodule PhoenixKitWeb.Live.Notifications.Settings do
 
   # A channel a permanent delivery failure switched off (`DeliveryWorker`),
   # turned back on by its person.
-  def handle_event("reenable_channel", %{"channel" => channel_key}, socket) do
-    user = socket.assigns.user
+  def handle_event("reenable_channel", %{"channel" => channel_key}, socket)
+      when is_binary(channel_key) do
+    user = Auth.get_user(socket.assigns.user.uuid) || socket.assigns.user
 
     with true <- channel_key in shown_channel_keys(),
+         %{} = existing when map_size(existing) > 0 <-
+           ChannelConfig.for_channel(user, channel_key),
          {:ok, user} <-
-           ChannelConfig.update(
-             Auth.get_user(user.uuid) || user,
-             channel_key,
-             &clear_soft_disable/1
-           ) do
+           ChannelConfig.update(user, channel_key, &clear_soft_disable/1) do
       {:noreply,
        socket
        |> assign_user(user)
@@ -106,10 +105,14 @@ defmodule PhoenixKitWeb.Live.Notifications.Settings do
     end
   end
 
+  def handle_event("reenable_channel", _params, socket), do: {:noreply, socket}
+
   # ── Modals ──────────────────────────────────────────────────────────────
 
-  def handle_event("open_aggregate", %{"type" => type_key}, socket),
+  def handle_event("open_aggregate", %{"type" => type_key}, socket) when is_binary(type_key),
     do: {:noreply, assign(socket, :modal, {:aggregate, type_key})}
+
+  def handle_event("open_aggregate", _params, socket), do: {:noreply, socket}
 
   def handle_event("close_modal", _params, socket), do: {:noreply, assign(socket, :modal, nil)}
 
@@ -151,12 +154,22 @@ defmodule PhoenixKitWeb.Live.Notifications.Settings do
   # A change event saves the ONE switch that was flipped (`_target`), never
   # the whole form: a second tab still showing an older state would
   # otherwise write it back over what the first tab saved since.
-  defp only_target(%{"_target" => ["notification_prefs", key]} = params) when is_binary(key),
-    do: %{"notification_prefs" => Map.take(params["notification_prefs"] || %{}, [key])}
+  defp only_target(%{"_target" => ["notification_prefs", key]} = params) when is_binary(key) do
+    raw = if is_map(params["notification_prefs"]), do: params["notification_prefs"], else: %{}
+    %{"notification_prefs" => Map.take(raw, [key])}
+  end
 
   defp only_target(%{"_target" => ["notification_channel", channel, "types", key]} = params)
        when is_binary(channel) and is_binary(key) do
-    value = get_in(params, ["notification_channel", channel, "types", key])
+    value =
+      with %{} = channels <- params["notification_channel"],
+           %{} = cfg <- channels[channel],
+           %{} = types <- cfg["types"] do
+        types[key]
+      else
+        _ -> nil
+      end
+
     %{"notification_channel" => %{channel => %{"types" => %{key => value}}}}
   end
 
@@ -164,9 +177,9 @@ defmodule PhoenixKitWeb.Live.Notifications.Settings do
   defp only_target(params), do: params
 
   # Only the keys posted, merged over what is stored now (`Prefs.merge/2`
-  # reads the user's current preferences): a key this page did not post is
-  # never written from its own, possibly older, copy.
-  defp save_in_app(user, raw, keys) do
+  # reads the user's current preferences under a row lock): a key this page did
+  # not post is never written from its own, possibly older, copy.
+  defp save_in_app(user, raw, keys) when is_map(raw) do
     prefs =
       for key <- keys,
           value = Map.get(raw, key),
@@ -174,8 +187,10 @@ defmodule PhoenixKitWeb.Live.Notifications.Settings do
           into: %{},
           do: {key, value == "true"}
 
-    if prefs == %{}, do: {:ok, user}, else: Prefs.merge(Auth.get_user(user.uuid) || user, prefs)
+    if prefs == %{}, do: {:ok, user}, else: Prefs.merge(user, prefs)
   end
+
+  defp save_in_app(user, _raw, _keys), do: {:ok, user}
 
   defp save_channel_types(user, channel_params, keys) do
     channel_params
@@ -639,7 +654,7 @@ defmodule PhoenixKitWeb.Live.Notifications.Settings do
       {gettext("Batch high-volume types into periodic summaries — set a cadence per delivery mode.")}
     </p>
 
-    <form phx-submit="save_cadences" class="space-y-4">
+    <form id={"#{agg_id(@type.key)}-form"} phx-submit="save_cadences" class="space-y-4">
       <div :for={leaf <- leaves(@type)} class="border-b border-base-200 pb-3 last:border-0">
         <p class="text-sm font-medium mb-2">{leaf.label}</p>
         <div class="grid grid-cols-2 gap-3">

@@ -41,11 +41,13 @@ defmodule PhoenixKitWeb.Live.Settings.Cleanup do
   end
 
   @impl true
-  def handle_event("change", %{"cleanup" => params}, socket) do
+  def handle_event("change", %{"cleanup" => params}, socket) when is_map(params) do
     {:noreply, socket |> assign(:values, merge(socket, params)) |> assign(:notice, nil)}
   end
 
-  def handle_event("save", %{"cleanup" => params}, socket) do
+  def handle_event("change", _params, socket), do: {:noreply, socket}
+
+  def handle_event("save", %{"cleanup" => params}, socket) when is_map(params) do
     values = merge(socket, params)
     changed = Map.reject(values, fn {key, value} -> socket.assigns.saved[key] == value end)
     socket = assign(socket, :values, values)
@@ -57,6 +59,8 @@ defmodule PhoenixKitWeb.Live.Settings.Cleanup do
        assign(socket, :notice, {:error, gettext("Enter a whole number of days from 1 to 3650.")})}
     end
   end
+
+  def handle_event("save", _params, socket), do: {:noreply, socket}
 
   defp save(socket, changed) do
     opts = Actor.opts(socket) ++ [source: "settings"]

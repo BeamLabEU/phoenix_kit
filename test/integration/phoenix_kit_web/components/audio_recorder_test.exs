@@ -99,6 +99,14 @@ defmodule PhoenixKitWeb.Components.Core.AudioRecorderTest do
       assert html =~ "Send"
       assert html =~ "Sending…"
     end
+
+    test "renders cleanly as a live_component with only :id (all optional attrs omitted or send_icon nil)" do
+      html = render_component(AudioRecorder, id: "rec-minimal", send_icon: nil)
+
+      assert html =~ "hero-paper-airplane"
+      assert html =~ "Send"
+      assert html =~ "Sending…"
+    end
   end
 
   describe "a clip" do

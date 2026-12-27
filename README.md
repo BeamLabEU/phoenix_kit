@@ -607,7 +607,7 @@ the switch existed.
 |---|---|---|---|
 | Activity log (permanent entries never) | `activity_prune_enabled` | `activity_retention_days` (90) | Settings → General → Automatic cleanup |
 | Notifications | `notifications_prune_enabled` | `notifications_retention_days` (activity's) | Settings → General → Automatic cleanup |
-| Failed sign-in records | `login_attempt_prune_enabled` | `login_attempt_retention_days` (90) | Settings → Authorization → Protection |
+| Failed sign-in records | `login_attempt_prune_enabled` | `login_attempt_retention_days` (90) | Settings → Authorization → Sessions |
 | Job run history | `job_runs_prune_enabled` | `job_runs_retention_days` (90) | Settings → General → Automatic cleanup |
 | Bucket log | `bucket_log_prune_enabled` | `bucket_log_retention_days` (30) | Settings → Media |
 | Trash (files, folders, libraries, bytes included) | `trash_auto_empty_enabled` | `trash_retention_days` (30) | Settings → Media |

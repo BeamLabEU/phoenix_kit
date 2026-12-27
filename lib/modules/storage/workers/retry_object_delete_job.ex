@@ -42,7 +42,7 @@ defmodule PhoenixKit.Modules.Storage.Workers.RetryObjectDeleteJob do
   Best-effort: a failure to queue is logged with the key, never raised.
   """
   def enqueue(key, buckets) when is_binary(key) and is_list(buckets) do
-    uuids = Enum.map(buckets, &bucket_uuid/1)
+    uuids = buckets |> Enum.map(&bucket_uuid/1) |> Enum.uniq() |> Enum.sort()
 
     %{"key" => key, "bucket_uuids" => uuids}
     |> new()

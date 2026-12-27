@@ -216,6 +216,21 @@ defmodule PhoenixKit.API.OAuth.RequestLogTest do
                "/users/passkey/finish/[FILTERED]"
     end
 
+    test "hides sign-in finish and consent tokens after repeated slashes" do
+      for path <- [
+            "/users/passkey/finish//" <> @token,
+            "/users/passkey//finish//" <> @token,
+            "/users/qr-login/finish//" <> @token,
+            "/users/qr-login//finish/" <> @token,
+            "/oauth/consent//" <> @token,
+            "/oauth//consent//" <> @token
+          ] do
+        redacted = RequestLog.redact(path)
+        refute redacted =~ @token, "#{path} -> #{redacted}"
+        assert redacted =~ "[FILTERED]"
+      end
+    end
+
     test "a path that only mentions a finish is as it is" do
       for path <- ["/users/passkey/finish", "/shop/finish/" <> @token, "/users/log-in"] do
         assert RequestLog.redact(path) == path

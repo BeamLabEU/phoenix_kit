@@ -1,3 +1,59 @@
+defmodule PhoenixKit.Install.CoreCronWorkers do
+  @moduledoc false
+  # Always compiled (even when optional `:igniter` is absent in `:prod`), so
+  # `mix phoenix_kit.doctor` always knows every core cron worker PhoenixKit
+  # expects without depending on `PhoenixKit.Install.ObanConfig`.
+
+  @worker_cron_entries [
+    # In the generated crontab since April 2026 but never backfilled, so a host
+    # that installed earlier never ran them. PruneTrashJob is more than the trash
+    # purge: it is also what queues the storage backfills and the reconciler
+    # (`ReconcileJob`) while they have work left, so without it a host's storage
+    # profiles are never reconciled.
+    {"0 3 * * *", "PhoenixKit.Modules.Storage.Workers.PruneTrashJob"},
+    {"0 4 * * *", "PhoenixKit.Notifications.PruneWorker"},
+    # Documented as running daily since the activity log shipped, yet it was in
+    # no crontab at all — not the generated one, not this list. It deletes nothing
+    # until `activity_prune_enabled` is "true"; then entries older than
+    # `activity_retention_days` (default 90), permanent ones excepted.
+    {"10 4 * * *", "PhoenixKit.Activity.PruneWorker"},
+    {"30 4 * * *", "PhoenixKit.Users.Referrals.PruneWorker"},
+    # Shipped in 2.31.0. Prunes failed sign-in buckets once
+    # `login_attempt_prune_enabled` is on (off by default).
+    {"45 4 * * *", "PhoenixKit.Users.LoginAttemptsPruneWorker"},
+    # Job runs (2.48.0). Without the sweeper an existing host never rescues a run
+    # whose batch died. The prune deletes nothing until `job_runs_prune_enabled`.
+    {"*/5 * * * *", "PhoenixKit.Jobs.SweepWorker"},
+    {"15 4 * * *", "PhoenixKit.Jobs.PruneWorker"},
+    # The bucket log (V208). Pruned only once `bucket_log_prune_enabled` is on.
+    {"20 4 * * *", "PhoenixKit.Modules.Storage.Workers.BucketLogPruneWorker"},
+    # The dangerous-operation flow of the machine API (V220). Without the prune the idempotency
+    # and confirmation tables grow for the life of the install, and without the expiry
+    # worker a pending approval is never expired and an interrupted one never failed.
+    {"35 4 * * *", "PhoenixKit.API.Idempotency.PruneWorker"},
+    {"*/5 * * * *", "PhoenixKit.API.Confirm.ExpiryWorker"},
+    {"40 4 * * *", "PhoenixKit.API.Confirm.PruneWorker"},
+    {"50 4 * * *", "PhoenixKit.API.OAuth.PruneWorker"},
+    # The cross-domain handoff's token rows (V236). Without the prune the table grows for the
+    # life of the install.
+    {"55 4 * * *", "PhoenixKit.Handoff.PruneWorker"}
+  ]
+
+  @spec worker_cron_entries() :: [{String.t(), String.t()}]
+  def worker_cron_entries, do: @worker_cron_entries
+
+  @spec required_kit_cron_workers() :: [String.t()]
+  def required_kit_cron_workers do
+    Enum.uniq(
+      [
+        "PhoenixKit.ScheduledJobs.Workers.ProcessScheduledJobsWorker",
+        "PhoenixKit.Notifications.DigestWorker"
+      ] ++
+        Enum.map(@worker_cron_entries, &elem(&1, 1))
+    )
+  end
+end
+
 # Igniter-only helper: every caller is a `mix phoenix_kit.*` igniter task,
 # which is itself guarded the same way. Igniter is an OPTIONAL dependency
 # (see mix.exs), so a host that scopes it to `only: [:dev, :test]` compiles
@@ -64,6 +120,7 @@ if Code.ensure_loaded?(Igniter) do
     alias Igniter.Project.Application
     alias PhoenixKit.Install.ConfigSplice
     alias PhoenixKit.Install.ConfigVerify
+    alias PhoenixKit.Install.CoreCronWorkers
     alias PhoenixKit.Install.IgniterHelpers
     alias PhoenixKit.Install.PatchLedger
     alias PhoenixKit.Migrations.Repair.Environment
@@ -1911,40 +1968,7 @@ if Code.ensure_loaded?(Igniter) do
     # `api_approvals_prune_enabled`; all off by default), so backfilling them into an
     # existing host never starts deleting its data. Expiring tokens are not behind a
     # switch (Idempotency, OAuth, Handoff, Referrals, the codes of Confirm).
-    @worker_cron_entries [
-      # In the generated crontab since April 2026 but never backfilled, so a host
-      # that installed earlier never ran them. PruneTrashJob is more than the trash
-      # purge: it is also what queues the storage backfills and the reconciler
-      # (`ReconcileJob`) while they have work left, so without it a host's storage
-      # profiles are never reconciled.
-      {"0 3 * * *", "PhoenixKit.Modules.Storage.Workers.PruneTrashJob"},
-      {"0 4 * * *", "PhoenixKit.Notifications.PruneWorker"},
-      # Documented as running daily since the activity log shipped, yet it was in
-      # no crontab at all — not the generated one, not this list. It deletes nothing
-      # until `activity_prune_enabled` is "true"; then entries older than
-      # `activity_retention_days` (default 90), permanent ones excepted.
-      {"10 4 * * *", "PhoenixKit.Activity.PruneWorker"},
-      {"30 4 * * *", "PhoenixKit.Users.Referrals.PruneWorker"},
-      # Shipped in 2.31.0. Prunes failed sign-in buckets once
-      # `login_attempt_prune_enabled` is on (off by default).
-      {"45 4 * * *", "PhoenixKit.Users.LoginAttemptsPruneWorker"},
-      # Job runs (2.48.0). Without the sweeper an existing host never rescues a run
-      # whose batch died. The prune deletes nothing until `job_runs_prune_enabled`.
-      {"*/5 * * * *", "PhoenixKit.Jobs.SweepWorker"},
-      {"15 4 * * *", "PhoenixKit.Jobs.PruneWorker"},
-      # The bucket log (V208). Pruned only once `bucket_log_prune_enabled` is on.
-      {"20 4 * * *", "PhoenixKit.Modules.Storage.Workers.BucketLogPruneWorker"},
-      # The dangerous-operation flow of the machine API (V220). Without the prune the idempotency
-      # and confirmation tables grow for the life of the install, and without the expiry
-      # worker a pending approval is never expired and an interrupted one never failed.
-      {"35 4 * * *", "PhoenixKit.API.Idempotency.PruneWorker"},
-      {"*/5 * * * *", "PhoenixKit.API.Confirm.ExpiryWorker"},
-      {"40 4 * * *", "PhoenixKit.API.Confirm.PruneWorker"},
-      {"50 4 * * *", "PhoenixKit.API.OAuth.PruneWorker"},
-      # The cross-domain handoff's token rows (V236). Without the prune the table grows for the
-      # life of the install.
-      {"55 4 * * *", "PhoenixKit.Handoff.PruneWorker"}
-    ]
+    @worker_cron_entries CoreCronWorkers.worker_cron_entries()
 
     # Entries the updater wrote that name a worker core no longer has. The console's
     # watchdog moved to `phoenix_kit_console` (`PhoenixKitConsole.Agent.WatchdogWorker`,
@@ -1956,18 +1980,19 @@ if Code.ensure_loaded?(Igniter) do
     Removes the crontab lines of workers core no longer ships
     (`PhoenixKit.ConsoleAgent.WatchdogWorker`, now in `phoenix_kit_console`).
 
-    Only a whole line of the shape the updater wrote goes: `{"<cron>", Worker},` alone on
-    its line, with its trailing comma, and only when the file still parses as Elixir
-    afterwards (a line that is the body of an `if(..., do:)` would leave it broken).
-    Anything else (the last entry without a comma, a line holding other entries, a
-    commented-out line) is left as it is and named, so the host removes it by hand. Core keeps a no-op module under the old name until 4.0, so a
-    line left in place does not stop Oban from starting.
+    Removes a standalone entry line of the shape the updater wrote — either with
+    a trailing comma (`{"<cron>", Worker},`) or as the last list entry without a
+    trailing comma (`v3.13.0` appended `WatchdogWorker` last without one) — and
+    only when the file still parses as Elixir afterwards (a line that is the body
+    of an `if(..., do:)` would leave it broken). Anything else (a line holding
+    other entries, an expression branch) is left as it is, named, and recorded
+    as a manual step. Core keeps a no-op module under the old name until 4.0, so
+    a line left in place does not stop Oban from starting.
     """
     @spec drop_retired_cron_entries(String.t(), atom() | String.t()) :: String.t()
     def drop_retired_cron_entries(content, _app_name) do
       Enum.reduce(@retired_cron_workers, content, fn worker, acc ->
-        line = ~r/^[ \t]*\{"[^"\n]*",\s*#{Regex.escape(worker)}\},[ \t]*\n/m
-        dropped = Regex.replace(line, acc, "")
+        dropped = remove_retired_worker_lines(acc, worker)
 
         cond do
           dropped != acc and parses?(dropped) ->
@@ -1983,12 +2008,36 @@ if Code.ensure_loaded?(Igniter) do
                 "phoenix_kit_console (core's module of that name does nothing now)"
             )
 
+            record_manual_step(
+              "Remove #{worker} from the Oban crontab",
+              [
+                "It moved to phoenix_kit_console (core's module of that name does nothing now)."
+              ]
+            )
+
             acc
 
           true ->
             acc
         end
       end)
+    end
+
+    defp remove_retired_worker_lines(content, worker) do
+      escaped = Regex.escape(worker)
+      # Entry followed by a trailing comma (middle of list or trailing-comma style).
+      with_comma = ~r/^[ \t]*\{"[^"\n]*",\s*#{escaped}\},[ \t]*(?:#[^\n]*)?\r?\n/m
+      # Last entry without trailing comma, preceded by another element ending in `,`.
+      last_after_comma =
+        ~r/,([ \t]*(?:#[^\n]*)?\r?\n)[ \t]*\{"[^"\n]*",\s*#{escaped}\}[ \t]*(?:#[^\n]*)?\r?\n/m
+
+      # Sole entry on its own line without a comma.
+      sole_entry = ~r/^[ \t]*\{"[^"\n]*",\s*#{escaped}\}[ \t]*(?:#[^\n]*)?\r?\n/m
+
+      with_comma
+      |> Regex.replace(content, "")
+      |> then(&Regex.replace(last_after_comma, &1, "\\1"))
+      |> then(&Regex.replace(sole_entry, &1, ""))
     end
 
     defp parses?(content), do: match?({:ok, _}, Code.string_to_quoted(content))
@@ -1999,15 +2048,8 @@ if Code.ensure_loaded?(Igniter) do
     `mix phoenix_kit.doctor`, which compares them with the live crontab.
     """
     @spec required_kit_cron_workers() :: [String.t()]
-    def required_kit_cron_workers do
-      Enum.uniq(
-        [
-          "PhoenixKit.ScheduledJobs.Workers.ProcessScheduledJobsWorker",
-          "PhoenixKit.Notifications.DigestWorker"
-        ] ++
-          Enum.map(@worker_cron_entries, &elem(&1, 1))
-      )
-    end
+    def required_kit_cron_workers,
+      do: CoreCronWorkers.required_kit_cron_workers()
 
     @doc """
     Ensures the plain worker cron entries shipped since a host's install exist.

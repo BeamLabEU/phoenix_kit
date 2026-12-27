@@ -167,7 +167,7 @@ defmodule PhoenixKit.SignInOptions do
   end
 
   defp module_methods(page, %Phoenix.LiveView.Socket{} = socket, opts),
-    do: SignInMethod.for_socket(page, socket, opts[:scope])
+    do: SignInMethod.for_socket(page, socket, current_scope(socket, opts))
 
   defp module_methods(page, nil, opts) do
     SignInMethod.list(%{page: page, host: opts[:host], scope: opts[:scope]})

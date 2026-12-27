@@ -202,18 +202,18 @@ defmodule PhoenixKit.Users.EmailProof do
   # a database error: call it in the transaction that adds the way in, so that neither
   # happens without the other. Returns `user` with the proof as the row now has it.
   def withdraw_exclusive(%User{} = user) do
-    %User{} =
-      row = Repo.one(from(u in User, where: u.uuid == ^user.uuid, lock: "FOR NO KEY UPDATE"))
-
-    case row.email_proof do
-      %{"exclusive" => true} = proof ->
+    case Repo.one(from(u in User, where: u.uuid == ^user.uuid, lock: "FOR NO KEY UPDATE")) do
+      %User{email_proof: %{"exclusive" => true} = proof} = row ->
         proof = %{proof | "exclusive" => false}
 
         Repo.update_all(from(u in User, where: u.uuid == ^row.uuid), set: [email_proof: proof])
         %{user | email_proof: proof}
 
-      proof ->
+      %User{email_proof: proof} ->
         %{user | email_proof: proof}
+
+      nil ->
+        user
     end
   end
 

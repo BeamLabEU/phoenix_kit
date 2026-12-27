@@ -35,9 +35,7 @@ defmodule Mix.Tasks.PhoenixKit.Modules do
   @switches [yes: :boolean]
 
   @impl Mix.Task
-  def run(argv), do: TaskLogs.quiet(fn -> run_task(argv) end)
-
-  defp run_task(argv) do
+  def run(argv) do
     case OptionParser.parse(argv, strict: @switches) do
       {_opts, _args, [_ | _] = errors} ->
         halt_with_error(
@@ -47,8 +45,14 @@ defmodule Mix.Tasks.PhoenixKit.Modules do
       {opts, args, []} ->
         case command(args, opts) do
           {:ok, command} ->
-            Boot.start!()
-            execute(command)
+            # Load config (including config/runtime.exs) BEFORE `TaskLogs.quiet/1`
+            # so a `config :logger, level: :debug` in runtime.exs cannot overwrite it.
+            Mix.Task.run("app.config")
+
+            TaskLogs.quiet(fn ->
+              Boot.start!()
+              execute(command)
+            end)
 
           {:error, message} ->
             halt_with_error(message)

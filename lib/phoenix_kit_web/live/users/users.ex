@@ -425,16 +425,21 @@ defmodule PhoenixKitWeb.Live.Users.Users do
     # Close modal first
     socket = assign(socket, :confirmation_modal, %{show: false})
 
-    # Execute the confirmed action
-    case action do
-      "toggle_user_status" ->
-        handle_toggle_user_status(%{"user_uuid" => user_uuid}, socket, expected)
+    # Ignore double-clicks (modal already closed) or forged events without a
+    # matching open dialog — otherwise a second click toggles the user right back.
+    if is_boolean(expected) do
+      case action do
+        "toggle_user_status" ->
+          handle_toggle_user_status(%{"user_uuid" => user_uuid}, socket, expected)
 
-      "toggle_user_confirmation" ->
-        handle_toggle_user_confirmation(%{"user_uuid" => user_uuid}, socket, expected)
+        "toggle_user_confirmation" ->
+          handle_toggle_user_confirmation(%{"user_uuid" => user_uuid}, socket, expected)
 
-      _ ->
-        {:noreply, socket}
+        _ ->
+          {:noreply, socket}
+      end
+    else
+      {:noreply, socket}
     end
   end
 
@@ -487,35 +492,55 @@ defmodule PhoenixKitWeb.Live.Users.Users do
 
   defp handle_toggle_user_status(%{"user_uuid" => user_uuid}, socket, expected \\ nil) do
     current_user = socket.assigns.phoenix_kit_current_user
-    user = Auth.get_user!(user_uuid)
 
-    cond do
-      current_user.uuid == user.uuid ->
-        socket = put_flash(socket, :error, gettext("Cannot modify your own status"))
-        {:noreply, socket}
+    case Auth.get_user(user_uuid) do
+      nil ->
+        {:noreply,
+         socket
+         |> put_flash(:error, gettext("User not found"))
+         |> load_users()
+         |> load_stats()}
 
-      is_boolean(expected) and user.is_active != expected ->
-        already_changed(socket)
+      user ->
+        cond do
+          current_user.uuid == user.uuid ->
+            socket = put_flash(socket, :error, gettext("Cannot modify your own status"))
+            {:noreply, socket}
 
-      true ->
-        toggle_user_status_safely(socket, user)
+          is_boolean(expected) and user.is_active != expected ->
+            already_changed(socket)
+
+          true ->
+            toggle_user_status_safely(socket, user)
+        end
     end
   end
 
   defp handle_toggle_user_confirmation(%{"user_uuid" => user_uuid}, socket, expected \\ nil) do
     current_user = socket.assigns.phoenix_kit_current_user
-    user = Auth.get_user!(user_uuid)
 
-    cond do
-      current_user.uuid == user.uuid ->
-        socket = put_flash(socket, :error, gettext("Cannot modify your own confirmation status"))
-        {:noreply, socket}
+    case Auth.get_user(user_uuid) do
+      nil ->
+        {:noreply,
+         socket
+         |> put_flash(:error, gettext("User not found"))
+         |> load_users()
+         |> load_stats()}
 
-      is_boolean(expected) and not is_nil(user.confirmed_at) != expected ->
-        already_changed(socket)
+      user ->
+        cond do
+          current_user.uuid == user.uuid ->
+            socket =
+              put_flash(socket, :error, gettext("Cannot modify your own confirmation status"))
 
-      true ->
-        toggle_user_confirmation_safely(socket, user)
+            {:noreply, socket}
+
+          is_boolean(expected) and not is_nil(user.confirmed_at) != expected ->
+            already_changed(socket)
+
+          true ->
+            toggle_user_confirmation_safely(socket, user)
+        end
     end
   end
 

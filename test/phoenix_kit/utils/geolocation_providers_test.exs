@@ -236,4 +236,12 @@ defmodule PhoenixKit.Utils.GeolocationProvidersTest do
              assert Geolocation.providers() == [:ipapi_co, :ipwho_is]
            end) =~ "names no known provider"
   end
+
+  test "a non-integer geolocation_module_timeout falls back to the default" do
+    start_supervised_task_supervisor()
+    Application.put_env(:phoenix_kit, :geolocation_providers, [OurProvider])
+    Application.put_env(:phoenix_kit, :geolocation_module_timeout, :infinity)
+
+    assert {:ok, %{"country_code" => "LV"}} = Geolocation.lookup_location("192.0.2.1")
+  end
 end

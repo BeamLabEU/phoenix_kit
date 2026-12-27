@@ -109,6 +109,7 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
 
   alias PhoenixKit.Install.ChildOrder
   alias PhoenixKit.Install.ConsoleHandover
+  alias PhoenixKit.Install.CoreCronWorkers
   alias PhoenixKit.Install.PrefixConfig
   alias PhoenixKit.Install.TaskLogs
   alias PhoenixKit.Install.ViewerLibraries
@@ -140,13 +141,15 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
   @lifeline_min_rescue_after :timer.minutes(50)
 
   @impl Mix.Task
-  def run(argv), do: TaskLogs.quiet(fn -> run_task(argv) end)
+  def run(argv) do
+    # Load config (including config/runtime.exs) BEFORE `TaskLogs.quiet/1` so a
+    # `config :logger, level: :debug` in runtime.exs cannot overwrite it.
+    Mix.Task.run("app.config")
+    TaskLogs.quiet(fn -> run_task(argv) end)
+  end
 
   defp run_task(argv) do
     {opts, _argv, _errors} = OptionParser.parse(argv, switches: @switches, aliases: @aliases)
-
-    # Start app with minimal footprint (same approach as phoenix_kit.update)
-    Mix.Task.run("app.config")
 
     # Resolve the prefix AFTER app.config loads config, so a configured
     # non-public prefix is honored — same resolution the updater/status use
@@ -2110,6 +2113,9 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
       Keyword.get(config, :plugins, []) == false ->
         {:pass, "Oban plugins are disabled on this node (plugins: false)."}
 
+      Keyword.get(config, :cron) == false and not has_cron_plugin?(config) ->
+        {:pass, "Oban cron is disabled on this node (cron: false)."}
+
       true ->
         live =
           config
@@ -2145,17 +2151,19 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
   defp worker_name(worker) when is_binary(worker), do: worker
   defp worker_name(_), do: ""
 
-  # What the kit and the enabled modules expect; nothing when the installer helpers are not
-  # compiled (Igniter absent).
-  defp required_cron_workers do
-    # Through a variable: the module is compiled only with Igniter present.
-    oban_config = PhoenixKit.Install.ObanConfig
+  defp has_cron_plugin?(config) do
+    config
+    |> Keyword.get(:plugins, [])
+    |> normalize_oban_list()
+    |> Enum.any?(fn
+      {plugin, _opts} when plugin in [Oban.Plugins.Cron, Oban.Cron] -> true
+      _ -> false
+    end)
+  end
 
-    kit =
-      if Code.ensure_loaded?(oban_config) and
-           function_exported?(oban_config, :required_kit_cron_workers, 0),
-         do: oban_config.required_kit_cron_workers(),
-         else: []
+  # What the kit and the enabled modules expect.
+  defp required_cron_workers do
+    kit = CoreCronWorkers.required_kit_cron_workers()
 
     modules =
       try do
@@ -3071,30 +3079,50 @@ defmodule Mix.Tasks.PhoenixKit.Doctor do
   # watchdog runs a no-op. Both are warnings (the update fixes the second); neither fails.
   def check_console_handover(prefix, oban_config, loaded? \\ &ConsoleHandover.module_loaded?/0) do
     cron_note =
-      if inspect(oban_config) =~ "PhoenixKit.ConsoleAgent.WatchdogWorker",
+      if retired_console_watchdog_in_crontab?(oban_config),
         do:
           " The crontab still names PhoenixKit.ConsoleAgent.WatchdogWorker, which does " <>
             "nothing now: mix phoenix_kit.update removes it.",
         else: ""
 
-    case ConsoleHandover.status(get_repo!(), prefix, loaded?) do
-      {:module_missing, count} ->
-        {:warn, ConsoleHandover.missing_module_message(count) <> cron_note}
+    try do
+      case ConsoleHandover.status(get_repo!(), prefix, loaded?) do
+        {:module_missing, count} ->
+          {:warn, ConsoleHandover.missing_module_message(count) <> cron_note}
 
-      _ when cron_note != "" ->
-        {:warn, String.trim_leading(cron_note)}
+        _ when cron_note != "" ->
+          {:warn, String.trim_leading(cron_note)}
 
-      :module_installed ->
-        {:pass, "Linked to a console through phoenix_kit_console."}
+        :module_installed ->
+          {:pass, "Linked to a console through phoenix_kit_console."}
 
-      :no_links ->
-        {:pass, "Not linked to a console."}
+        :no_links ->
+          {:pass, "Not linked to a console."}
+      end
+    rescue
+      _ -> console_handover_unreadable(cron_note)
+    catch
+      :exit, _ -> console_handover_unreadable(cron_note)
     end
-  rescue
-    _ -> {:pass, "Console links unreadable (no database?) — skipping."}
-  catch
-    :exit, _ -> {:pass, "Console links unreadable (no database?) — skipping."}
   end
+
+  defp console_handover_unreadable(""),
+    do: {:pass, "Console links unreadable (no database?) — skipping."}
+
+  defp console_handover_unreadable(cron_note),
+    do: {:warn, "Console links unreadable (no database?)." <> cron_note}
+
+  defp retired_console_watchdog_in_crontab?(config) when is_list(config) do
+    config
+    |> crontab_entries()
+    |> Enum.any?(fn
+      {_expr, worker} -> worker_name(worker) == "PhoenixKit.ConsoleAgent.WatchdogWorker"
+      {_expr, worker, _opts} -> worker_name(worker) == "PhoenixKit.ConsoleAgent.WatchdogWorker"
+      _ -> false
+    end)
+  end
+
+  defp retired_console_watchdog_in_crontab?(_config), do: false
 
   # A passkey works only on the domain it was made for (V231): one made before the
   # site moved signs nobody in. Compared with the host of the `site_url` setting,

@@ -67,14 +67,24 @@ defmodule PhoenixKit.Settings.AutomaticDeletions do
   def off(values) when is_map(values),
     do: Enum.reject(@switches, &(Map.get(values, &1.key) == "true"))
 
+  alias PhoenixKit.Migrations.Postgres.Helpers
+
   @doc """
   Reads the switches straight from the settings table at `prefix` (no cache;
   the Mix tasks run without one). `{:ok, off_switches}`, or `:error` when the
   table cannot be read.
   """
-  @spec read_off(module(), String.t()) :: {:ok, [switch()]} | :error
+  @spec read_off(module(), String.t() | nil) :: {:ok, [switch()]} | :error
   def read_off(repo, prefix) do
-    table = if prefix in [nil, "", "public"], do: "public.", else: ~s("#{prefix}".)
+    table =
+      case prefix do
+        p when p in [nil, "", "public"] ->
+          "public."
+
+        p ->
+          Helpers.validate_prefix!(p)
+          ~s("#{p}".)
+      end
 
     %{rows: rows} =
       repo.query!(

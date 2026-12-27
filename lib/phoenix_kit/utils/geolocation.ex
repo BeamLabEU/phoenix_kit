@@ -217,14 +217,23 @@ defmodule PhoenixKit.Utils.Geolocation do
   # A module core does not own runs during a sign-up, so it gets a process of its
   # own: neither a crash nor a hang in it reaches the caller.
   defp lookup_with_module(module, ip) do
-    timeout = Application.get_env(:phoenix_kit, :geolocation_module_timeout, @module_timeout)
+    timeout =
+      case Application.get_env(:phoenix_kit, :geolocation_module_timeout, @module_timeout) do
+        ms when is_integer(ms) and ms > 0 -> ms
+        _ -> @module_timeout
+      end
 
     task =
       Task.Supervisor.async_nolink(PhoenixKit.TaskSupervisor, fn ->
         # The caller may be stopped before the yield below ends (the QR page gives a
         # lookup 1.5 s), and nobody else would then stop a provider that hangs.
-        {:ok, _timer} = :timer.kill_after(timeout + 500)
-        call_module(module, ip)
+        {:ok, timer} = :timer.kill_after(timeout + 500)
+
+        try do
+          call_module(module, ip)
+        after
+          :timer.cancel(timer)
+        end
       end)
 
     case Task.yield(task, timeout) || Task.shutdown(task, :brutal_kill) do

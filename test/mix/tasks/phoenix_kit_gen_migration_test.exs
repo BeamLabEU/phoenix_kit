@@ -120,6 +120,12 @@ defmodule Mix.Tasks.PhoenixKit.Gen.MigrationTest do
                [80]
     end
 
+    test "matches legacy phoenix_kit_force_update_vXX_to_vYY filenames" do
+      assert Migration.extract_phoenix_kit_version(
+               "20260310_phoenix_kit_force_update_v230_to_v240.exs"
+             ) == [240]
+    end
+
     test "the update-range pattern takes precedence when a filename could match both" do
       # Contrived, but pins the `cond` ordering: an update-style filename is
       # never miscategorized as a fresh-install marker just because it also

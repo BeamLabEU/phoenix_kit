@@ -511,7 +511,7 @@ defmodule PhoenixKit.Integration.Users.EmailProofTest do
       for user <- [added, guest, fixture], do: assert(proof(user) == nil)
     end
 
-    test "a password reset that did not come through a mailed link records nothing" do
+    test "a password reset that did not come through a mailed link records nothing and withdraws exclusive" do
       user = confirmed_user()
 
       {:ok, _} =
@@ -521,6 +521,29 @@ defmodule PhoenixKit.Integration.Users.EmailProofTest do
         })
 
       assert proof(user) == nil
+
+      # When an operator or console resets the password of an already-proven user
+      # without `proves_address: true`, whoever set it knows the password, so the
+      # exclusive mark must come off.
+      proven = proven_user()
+
+      assert {:ok, updated} =
+               Auth.reset_user_password(proven, %{
+                 password: "OperatorResetPassword789!",
+                 password_confirmation: "OperatorResetPassword789!"
+               })
+
+      refute Auth.email_proven?(updated)
+      refute Auth.email_proven?(reload(proven))
+      assert %{method: "external_proof", exclusive: false} = proof(proven)
+    end
+
+    test "login lookup rejects NUL bytes cleanly instead of raising Postgrex.Error" do
+      assert {:error, :invalid_credentials} =
+               Auth.get_user_by_email_or_username_and_password("a\0b@example.com", "secret")
+
+      assert {:error, :invalid_credentials} =
+               Auth.get_user_by_email_or_username_and_password("user\0name", "secret")
     end
 
     test "a password somebody else sets takes the exclusive mark, until a mailed reset" do

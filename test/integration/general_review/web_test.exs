@@ -160,6 +160,50 @@ defmodule PhoenixKit.Integration.GeneralReview.WebTest do
       assert html =~ "Someone else already changed this user"
       assert Repo.get!(User, target.uuid).confirmed_at == nil
     end
+
+    test "a double-click on confirm_action does not toggle the user right back" do
+      target = person()
+      {:ok, lv, _html} = live(admin_conn(), Routes.path("/admin/users"))
+
+      render_click(lv, "request_status_toggle", %{
+        "user_uuid" => target.uuid,
+        "is_active" => "true"
+      })
+
+      render_click(lv, "confirm_action", %{
+        "action" => "toggle_user_status",
+        "user_uuid" => target.uuid
+      })
+
+      refute Repo.get!(User, target.uuid).is_active
+
+      # Second confirm_action after modal closed must be a no-op.
+      render_click(lv, "confirm_action", %{
+        "action" => "toggle_user_status",
+        "user_uuid" => target.uuid
+      })
+
+      refute Repo.get!(User, target.uuid).is_active
+    end
+
+    test "user details checks the database rather than the stale assign and ignores double-click" do
+      target = person()
+      {:ok, lv, _html} = live(admin_conn(), Routes.path("/admin/users/view/#{target.uuid}"))
+
+      render_click(lv, "request_status_toggle", %{"is_active" => "true"})
+
+      # Change the user directly in Postgres without going through PubSub so the
+      # LiveView's in-memory assign stays stale.
+      Repo.update_all(from(u in User, where: u.uuid == ^target.uuid), set: [is_active: false])
+
+      html = render_click(lv, "confirm_action", %{"action" => "toggle_user_status"})
+      assert html =~ "Someone else already changed this user"
+      refute Repo.get!(User, target.uuid).is_active
+
+      # A second confirm_action with no open modal must not reactivate them either.
+      render_click(lv, "confirm_action", %{"action" => "toggle_user_status"})
+      refute Repo.get!(User, target.uuid).is_active
+    end
   end
 
   describe "send profiles with a stale or malformed uuid" do

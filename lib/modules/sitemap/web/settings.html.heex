@@ -91,7 +91,11 @@
           </div>
           <div class="stat-title">{gettext("Actions")}</div>
           <div class="stat-value text-lg">
-            <button class="btn btn-sm btn-ghost" phx-click="regenerate" disabled={@generating}>
+            <button
+              class="btn btn-sm btn-ghost"
+              phx-click="regenerate"
+              disabled={@generating || !@config.enabled}
+            >
               {gettext("Regenerate All")}
             </button>
           </div>

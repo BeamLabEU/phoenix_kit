@@ -4907,38 +4907,57 @@ defmodule PhoenixKit.Modules.Storage do
     existing = existing_tables(reference_table_names(supplied))
     protected_uuids = protected_file_uuids()
 
-    # Core check — phoenix_kit_users always exists; exclude trashed files
-    # and system-managed media (tile chunks never count as orphans).
-    base =
-      from(f in PhoenixKit.Modules.Storage.File,
-        where:
-          f.status != "trashed" and f.system_managed == false and
-            fragment(
-              "NOT EXISTS (SELECT 1 FROM phoenix_kit_users u WHERE u.custom_fields->>'avatar_file_uuid' = ?::text)",
-              f.uuid
-            )
-      )
-
-    # Core's own references, in tables core's chain always has: the files
-    # named by settings (site icon, logo, sign-in backgrounds), a folder's
-    # cover and logo, and a variant set's watermark logo.
-    base =
-      from(f in base,
+    # Core checks — every schema below uses `PhoenixKit.SchemaPrefix`, so Ecto
+    # qualifies each subquery with the configured schema prefix rather than
+    # relying on `search_path`. Exclude trashed files and system-managed media
+    # (tile chunks and edit backups never count as orphans).
+    user_avatar_ref =
+      from(u in PhoenixKit.Users.Auth.User,
         where:
           fragment(
-            "NOT EXISTS (SELECT 1 FROM phoenix_kit_settings s WHERE s.key = ANY(?) AND s.value = ?::text)",
-            ^@file_uuid_setting_keys,
-            f.uuid
-          ) and
-            fragment(
-              "NOT EXISTS (SELECT 1 FROM phoenix_kit_media_folders mf WHERE mf.cover_file_uuid = ? OR mf.logo_file_uuid = ?)",
-              f.uuid,
-              f.uuid
-            ) and
-            fragment(
-              "NOT EXISTS (SELECT 1 FROM phoenix_kit_variant_sets vs WHERE vs.watermark->>'logo_file_uuid' = ?::text)",
-              f.uuid
-            )
+            "?->>'avatar_file_uuid' = ?::text",
+            u.custom_fields,
+            parent_as(:orphan_file).uuid
+          ),
+        select: 1
+      )
+
+    setting_ref =
+      from(s in PhoenixKit.Settings.Setting,
+        where:
+          s.key in ^@file_uuid_setting_keys and
+            fragment("? = ?::text", s.value, parent_as(:orphan_file).uuid),
+        select: 1
+      )
+
+    folder_ref =
+      from(mf in PhoenixKit.Modules.Storage.Folder,
+        where:
+          mf.cover_file_uuid == parent_as(:orphan_file).uuid or
+            mf.logo_file_uuid == parent_as(:orphan_file).uuid,
+        select: 1
+      )
+
+    variant_set_ref =
+      from(vs in PhoenixKit.Modules.Storage.VariantSet,
+        where:
+          fragment(
+            "?->>'logo_file_uuid' = ?::text",
+            vs.watermark,
+            parent_as(:orphan_file).uuid
+          ),
+        select: 1
+      )
+
+    base =
+      from(f in PhoenixKit.Modules.Storage.File,
+        as: :orphan_file,
+        where:
+          f.status != "trashed" and f.system_managed == false and
+            not exists(user_avatar_ref) and
+            not exists(setting_ref) and
+            not exists(folder_ref) and
+            not exists(variant_set_ref)
       )
 
     # A private library's files (every user library) are never orphans,
@@ -5811,18 +5830,32 @@ defmodule PhoenixKit.Modules.Storage do
   cross-user deduplicated copy, an edited image's backup), which stays.
   The rows themselves are left alone; see `delete_file_completely/1`.
 
-  `owned_only: true` answers `:ok` once every user-owned bucket deleted its
-  copy, whatever a site bucket answered (its copy gets a retry).
+  Options:
+
+    * `:owned_only` — when `true`, answers `:ok` once every user-owned bucket
+      deleted its copy, whatever a site bucket answered (its copy gets a retry).
+    * `:include_children` — when `true`, also includes system-managed children
+      (edit backups, tile chunks) so a confirmed purge deletes their objects
+      before the parent row cascades them away.
   """
   def delete_file_data(%PhoenixKit.Modules.Storage.File{} = file, opts \\ []) do
-    case list_file_instances(file.uuid) do
+    {include_children?, opts} = Keyword.pop(opts, :include_children, false)
+
+    family_uuids =
+      if include_children?,
+        do: [file.uuid | Enum.map(list_system_children(file.uuid), & &1.uuid)],
+        else: [file.uuid]
+
+    instances = Enum.flat_map(family_uuids, &list_file_instances/1)
+
+    case instances do
       [] ->
         {:error, "No file instances found"}
 
       instances ->
         instances
         |> Enum.map(& &1.file_name)
-        |> delete_stored_objects(Keyword.put(opts, :exclude_file_uuids, [file.uuid]))
+        |> delete_stored_objects(Keyword.put(opts, :exclude_file_uuids, family_uuids))
     end
   end
 

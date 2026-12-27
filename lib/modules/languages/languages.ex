@@ -651,11 +651,7 @@ defmodule PhoenixKit.Modules.Languages do
   def set_primary_language(code, opts \\ []) when is_binary(code) do
     case Settings.get_json_setting(@config_key, nil) do
       %{"languages" => languages} when is_list(languages) ->
-        # A disabled language cannot be the default (the Languages page
-        # refuses to disable the default one), so enable it too.
-        with {:ok, _} <- ensure_configured(languages, code, opts) do
-          update_language(code, %{"is_default" => true, "is_enabled" => true}, opts)
-        end
+        set_configured_primary(code, opts)
 
       _ ->
         case get_predefined_language(code) do
@@ -668,8 +664,9 @@ defmodule PhoenixKit.Modules.Languages do
     end
   end
 
-  # Under the row lock: a configuration written meanwhile takes the
-  # configured path of `set_primary_language/2` instead.
+  # Under the row lock: a configuration written meanwhile takes the configured
+  # path directly (which also runs under the row lock, never re-reading the
+  # possibly stale ETS `:not_found` entry).
   defp first_primary_language(language, code, opts) do
     config = single_language_config(language)
 
@@ -682,17 +679,46 @@ defmodule PhoenixKit.Modules.Languages do
         {:ok, config}
 
       {:error, :configured} ->
-        set_primary_language(code, opts)
+        set_configured_primary(code, opts)
 
       {:error, reason} ->
         {:error, reason}
     end
   end
 
-  defp ensure_configured(languages, code, opts) do
-    if Enum.any?(languages, &(&1["code"] == code)),
-      do: {:ok, :present},
-      else: add_language(code, opts)
+  # Atomically ensures `code` is in the stored language list and sets it as the
+  # default and enabled language in one locked transaction (avoiding a race
+  # between `add_language/2` and `update_language/3`).
+  defp set_configured_primary(code, opts) do
+    change_config(opts, fn current_config ->
+      languages = Map.get(current_config, "languages", [])
+
+      case Enum.find_index(languages, &(&1["code"] == code)) do
+        nil ->
+          case get_predefined_language(code) do
+            nil ->
+              {:error, "Language not found in available languages"}
+
+            %Language{} = language ->
+              demoted = Enum.map(languages, &Map.put(&1, "is_default", false))
+
+              added = %{
+                "code" => language.code,
+                "name" => language.name,
+                "is_default" => true,
+                "is_enabled" => true
+              }
+
+              {:ok, Map.put(current_config, "languages", demoted ++ [added])}
+          end
+
+        index ->
+          do_update_language_at_index(current_config, languages, index, %{
+            "is_default" => true,
+            "is_enabled" => true
+          })
+      end
+    end)
   end
 
   @doc """
