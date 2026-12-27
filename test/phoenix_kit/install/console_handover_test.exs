@@ -8,8 +8,10 @@ defmodule PhoenixKit.Install.ConsoleHandoverTest do
   use PhoenixKit.DataCase, async: false
 
   alias Mix.Tasks.PhoenixKit.Doctor
+  alias PhoenixKit.ConsoleAgent.WatchdogWorker
   alias PhoenixKit.Install.ConsoleHandover
   alias PhoenixKit.Install.ObanConfig
+  alias PhoenixKit.Integrations.KeyRotation
   alias PhoenixKit.Test.Repo
 
   defp insert_link! do
@@ -142,14 +144,14 @@ defmodule PhoenixKit.Install.ConsoleHandoverTest do
   end
 
   test "key rotation covers the link key while no module declares it" do
-    assert {:ok, columns} = PhoenixKit.Integrations.KeyRotation.declared_columns()
+    assert {:ok, columns} = KeyRotation.declared_columns()
 
     assert {PhoenixKit, "phoenix_kit_console_agent_links", "uuid", "private_key"} in columns
   end
 
   test "the old watchdog's name still loads, as a worker that does nothing" do
-    assert Code.ensure_loaded?(PhoenixKit.ConsoleAgent.WatchdogWorker)
-    assert PhoenixKit.ConsoleAgent.WatchdogWorker.perform(%Oban.Job{}) == :ok
+    assert Code.ensure_loaded?(WatchdogWorker)
+    assert WatchdogWorker.perform(%Oban.Job{}) == :ok
     refute Code.ensure_loaded?(PhoenixKit.ConsoleAgent)
   end
 end

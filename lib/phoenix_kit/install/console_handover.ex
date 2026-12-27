@@ -10,6 +10,8 @@ defmodule PhoenixKit.Install.ConsoleHandover do
   adopts the table as it is.
   """
 
+  alias PhoenixKit.Migrations.Postgres.Helpers
+
   @table "phoenix_kit_console_agent_links"
 
   @typedoc """
@@ -48,7 +50,7 @@ defmodule PhoenixKit.Install.ConsoleHandover do
   def module_loaded?, do: Code.ensure_loaded?(PhoenixKitConsole)
 
   defp link_count(repo, prefix) do
-    PhoenixKit.Migrations.Postgres.Helpers.validate_prefix!(prefix)
+    Helpers.validate_prefix!(prefix)
 
     %{rows: [[exists]]} =
       repo.query!(
