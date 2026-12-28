@@ -12,6 +12,8 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.BucketForm do
   use PhoenixKitWeb, :live_view
   use Gettext, backend: PhoenixKitWeb.Gettext
 
+  require Logger
+
   alias PhoenixKit.Integrations
   alias PhoenixKit.Integrations.Events, as: IntegrationEvents
   alias PhoenixKit.Integrations.ObjectStorageServices, as: Services
@@ -25,6 +27,7 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.BucketForm do
   alias PhoenixKitWeb.Actor
   alias PhoenixKitWeb.Components.Core.Input
   alias PhoenixKitWeb.Live.Modules.Storage.BucketUsage
+  alias PhoenixKitWeb.Live.Modules.Storage.ErrorText
   alias PhoenixKitWeb.PageHeading
 
   @cloud_providers ~w(s3 b2 r2 hetzner tigris)
@@ -184,12 +187,16 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.BucketForm do
 
       {:error, reason} ->
         # Failed to create, redirect back with error
+        Logger.warning(
+          "Storage path #{inspect(expanded_path)} could not be created: #{inspect(reason)}"
+        )
+
         socket =
           socket
           |> put_flash(
             :error,
             gettext("Storage path could not be created: %{reason}. Please create it manually.",
-              reason: inspect(reason)
+              reason: ErrorText.create_path(reason)
             )
           )
           |> assign(:show_create_path_modal, false)

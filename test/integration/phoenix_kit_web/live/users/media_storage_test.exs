@@ -157,6 +157,48 @@ defmodule PhoenixKitWeb.Live.Users.MediaStorageTest do
       assert html =~ "No copy"
       assert html =~ "Verify renditions"
     end
+
+    test "Verify says in words why a copy could not be read", %{conn: conn, user: user} do
+      file = image!(user)
+      root = Path.join(System.tmp_dir!(), "pk_unreadable_#{System.unique_integer([:positive])}")
+      on_exit(fn -> File.rm_rf(root) end)
+      # A folder where the object should be: it exists, and cannot be copied.
+      File.mkdir_p!(Path.join(root, "k/original.jpeg"))
+
+      {:ok, bucket} =
+        Storage.create_bucket(%{
+          name: "unreadable-#{System.unique_integer([:positive])}",
+          provider: "local",
+          endpoint: root,
+          enabled: true,
+          priority: 0
+        })
+
+      instance = Repo.get_by!(Storage.FileInstance, file_uuid: file.uuid)
+
+      Repo.insert!(%Storage.FileLocation{
+        path: "k/original.jpeg",
+        status: "active",
+        priority: 0,
+        file_instance_uuid: instance.uuid,
+        bucket_uuid: bucket.uuid
+      })
+
+      {:ok, view, _html} = live(conn, storage_path(file))
+
+      log =
+        ExUnit.CaptureLog.capture_log(fn ->
+          view |> element("button[phx-click=verify]") |> render_click()
+          html = render_async(view, 5_000)
+
+          assert html =~ "Could not read"
+          assert html =~ ~s(title="the storage reported an error")
+          refute html =~ "Failed to copy file"
+        end)
+
+      assert log =~ "could not be read"
+      assert log =~ ":eisdir"
+    end
   end
 
   describe "Fix all issues" do

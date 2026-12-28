@@ -45,6 +45,7 @@ defmodule PhoenixKitWeb.Live.Users.MediaStorage do
   alias PhoenixKit.Utils.Routes
   alias PhoenixKitWeb.Actor
   alias PhoenixKitWeb.FileController
+  alias PhoenixKitWeb.Live.Modules.Storage.ErrorText
   alias PhoenixKitWeb.Live.Users.Media
   alias PhoenixKitWeb.Live.Users.MediaDetail
 
@@ -424,6 +425,7 @@ defmodule PhoenixKitWeb.Live.Users.MediaStorage do
   # ──────────────────────────────────────────────────────────────
 
   def handle_async(:verify, {:ok, results}, socket) do
+    log_unreadable(socket.assigns.file, results)
     {:noreply, socket |> assign(:working, nil) |> assign(:verification, results)}
   end
 
@@ -433,6 +435,7 @@ defmodule PhoenixKitWeb.Live.Users.MediaStorage do
         socket
       ) do
     problems = done.problems_left
+    log_unreadable(socket.assigns.file, verification)
 
     flash =
       if problems == 0,
@@ -494,6 +497,17 @@ defmodule PhoenixKitWeb.Live.Users.MediaStorage do
      socket
      |> assign(:working, nil)
      |> put_flash(:error, gettext("That did not finish. Try again."))}
+  end
+
+  # The page says why in words; the log keeps the class of the failure, never
+  # the provider's reply.
+  defp log_unreadable(file, results) do
+    for %{result: {:error, reason}, path: path} <- results do
+      Logger.warning(
+        "MediaStorage: a copy of file #{file.uuid} could not be read " <>
+          "(#{path}): #{ErrorText.diagnosis(reason)}"
+      )
+    end
   end
 
   defp finish(socket, {kind, message}) do

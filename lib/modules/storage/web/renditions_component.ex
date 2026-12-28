@@ -23,10 +23,13 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.RenditionsComponent do
   """
   use PhoenixKitWeb, :live_component
 
+  require Logger
+
   alias PhoenixKit.Modules.Storage
   alias PhoenixKit.Modules.Storage.{Dimension, VariantSet, VariantSets, Watermark}
   alias PhoenixKit.Utils.Routes
   alias PhoenixKitWeb.Actor
+  alias PhoenixKitWeb.Live.Modules.Storage.ErrorText
 
   @impl true
   def mount(socket) do
@@ -146,11 +149,13 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.RenditionsComponent do
          socket |> reload() |> flash(:info, gettext("Renditions reset to the standard ones"))}
 
       {:error, reason} ->
+        Logger.error("Storage: resetting renditions failed: #{inspect(reason)}")
+
         {:noreply,
          flash(
            socket,
            :error,
-           gettext("Could not reset renditions: %{reason}", reason: inspect(reason))
+           gettext("Could not reset renditions: %{reason}", reason: ErrorText.see_log())
          )}
     end
   end

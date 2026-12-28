@@ -525,7 +525,7 @@
                               "#{gettext("Read")}: #{actual}"
 
                             {:error, reason} ->
-                              inspect(reason)
+                              ErrorText.read_copy(reason)
 
                             _ ->
                               nil
