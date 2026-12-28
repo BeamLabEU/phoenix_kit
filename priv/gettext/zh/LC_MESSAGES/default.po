@@ -25975,55 +25975,55 @@ msgstr "静态路由已更新"
 msgid "Storage path could not be created: %{reason}. Please create it manually."
 msgstr "无法创建存储路径：%{reason}。请手动创建。"
 
-#: lib/modules/storage/web/error_text.ex:36
-#: lib/modules/storage/web/error_text.ex:96
+#: lib/modules/storage/web/error_text.ex:42
+#: lib/modules/storage/web/error_text.ex:126
 #, elixir-autogen, elixir-format
 msgid "permission denied"
 msgstr "权限被拒绝"
 
-#: lib/modules/storage/web/error_text.ex:37
-#: lib/modules/storage/web/error_text.ex:101
+#: lib/modules/storage/web/error_text.ex:43
+#: lib/modules/storage/web/error_text.ex:131
 #, elixir-autogen, elixir-format
 msgid "the disk is read-only"
 msgstr "磁盘为只读"
 
-#: lib/modules/storage/web/error_text.ex:38
-#: lib/modules/storage/web/error_text.ex:99
+#: lib/modules/storage/web/error_text.ex:44
+#: lib/modules/storage/web/error_text.ex:129
 #, elixir-autogen, elixir-format
 msgid "no space left on the disk"
 msgstr "磁盘空间不足"
 
-#: lib/modules/storage/web/error_text.ex:41
+#: lib/modules/storage/web/error_text.ex:47
 #, elixir-autogen, elixir-format
 msgid "part of the path is a file, not a folder"
 msgstr "路径中的某一部分是文件，而不是文件夹"
 
-#: lib/modules/storage/web/error_text.ex:43
+#: lib/modules/storage/web/error_text.ex:49
 #, elixir-autogen, elixir-format
 msgid "the path is too long"
 msgstr "路径过长"
 
-#: lib/modules/storage/web/error_text.ex:48
+#: lib/modules/storage/web/error_text.ex:54
 #, elixir-autogen, elixir-format
 msgid "see the server log for details"
 msgstr "详情请查看服务器日志"
 
-#: lib/modules/storage/web/error_text.ex:85
+#: lib/modules/storage/web/error_text.ex:115
 #, elixir-autogen, elixir-format
 msgid "the bucket does not exist"
 msgstr "存储桶不存在"
 
-#: lib/modules/storage/web/error_text.ex:88
+#: lib/modules/storage/web/error_text.ex:118
 #, elixir-autogen, elixir-format
 msgid "the file was not found"
 msgstr "未找到文件"
 
-#: lib/modules/storage/web/error_text.ex:91
+#: lib/modules/storage/web/error_text.ex:121
 #, elixir-autogen, elixir-format
 msgid "the storage refused access, check the keys and their permissions"
 msgstr "存储服务拒绝访问，请检查密钥及其权限"
 
-#: lib/modules/storage/web/error_text.ex:94
+#: lib/modules/storage/web/error_text.ex:124
 #, elixir-autogen, elixir-format
 msgid "the storage could not be reached"
 msgstr "无法连接到存储服务"
@@ -26043,7 +26043,7 @@ msgstr "文件夹为空，请检查磁盘是否已连接"
 msgid "the storage refused access; unless the keys may list the bucket, a refusal cannot be told from a missing file"
 msgstr "存储拒绝访问；如果密钥无权列出存储桶内容，就无法区分拒绝访问和文件缺失"
 
-#: lib/modules/storage/web/error_text.ex:102
+#: lib/modules/storage/web/error_text.ex:132
 #, elixir-autogen, elixir-format
 msgid "the storage reported an error"
 msgstr "存储服务报告了错误"

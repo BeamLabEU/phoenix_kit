@@ -7629,53 +7629,95 @@ defmodule PhoenixKit.Modules.Storage do
         # Store in buckets with redundancy - use MD5 hash for organized structure
         original_path = "#{file_path}/#{md5_hash}_original.#{ext}"
 
-        case store_by_profile(source_path, library_uuid, :original,
-               path_prefix: original_path,
-               file_uuid: file.uuid
-             ) do
-          {:ok, storage_info} ->
-            record_placement(file.uuid, storage_info)
-
-            # Create file instance for original
-            original_instance_attrs = %{
-              variant_name: "original",
-              file_name: original_path,
-              mime_type: file.mime_type,
-              ext: ext,
-              checksum: file_checksum,
-              size: get_file_size(source_path),
-              processing_status: "completed",
-              file_uuid: file.uuid
-            }
-
-            case create_file_instance(original_instance_attrs) do
-              {:ok, instance} ->
-                # Create file location records for each bucket where the file was stored
-                _ = create_file_locations(instance.uuid, storage_info.bucket_ids, original_path)
-
-                # Queue background job for variant processing
-                _ = queue_variant_generation(file, user_uuid, orig_filename)
-
-                {:ok, file}
-
-              {:error, changeset} ->
-                # Clean up if instance creation fails: the row first (it
-                # would hold its own key), then the object, only if nothing
-                # else names or is writing the key (content-addressed).
-                repo().delete(file)
-                delete_stored_objects([original_path])
-                {:error, changeset}
-            end
-
-          {:error, reason} ->
-            # Clean up file record if storage fails
-            repo().delete(file)
-            {:error, reason}
+        with {:ok, file} <-
+               store_first_original(file, library_uuid, source_path, original_path, file_checksum) do
+          # Queue background job for variant processing
+          _ = queue_variant_generation(file, user_uuid, orig_filename)
+          {:ok, file}
         end
 
       {:error, changeset} ->
         {:error, changeset}
     end
+  end
+
+  # Writes and records the original of a row just inserted. When it cannot, the
+  # row is removed, unless another upload of the same bytes recorded the
+  # original meanwhile: the file is then answered with.
+  defp store_first_original(file, library_uuid, source_path, key, checksum) do
+    case store_by_profile(source_path, library_uuid, :original,
+           path_prefix: key,
+           file_uuid: file.uuid
+         ) do
+      {:ok, storage_info} ->
+        record_placement(file.uuid, storage_info)
+        record_first_original(file, source_path, key, checksum, storage_info)
+
+      {:error, reason} ->
+        case drop_unfinished_upload(file) do
+          :taken -> {:ok, file}
+          :dropped -> {:error, reason}
+        end
+    end
+  end
+
+  defp record_first_original(file, source_path, key, checksum, storage_info) do
+    attrs = %{
+      variant_name: "original",
+      file_name: key,
+      mime_type: file.mime_type,
+      ext: file.ext,
+      checksum: checksum,
+      size: get_file_size(source_path),
+      processing_status: "completed",
+      file_uuid: file.uuid
+    }
+
+    case create_file_instance(attrs) do
+      {:ok, instance} ->
+        # Create file location records for each bucket where the file was stored
+        _ = create_file_locations(instance.uuid, storage_info.bucket_ids, key)
+        {:ok, file}
+
+      {:error, changeset} ->
+        case drop_unfinished_upload(file) do
+          :taken ->
+            Locations.record_all(key, storage_info.bucket_ids)
+            {:ok, file}
+
+          :dropped ->
+            # The row went first (it would hold its own key), then the
+            # object, only if nothing else names or is writing the key
+            # (content-addressed).
+            delete_stored_objects([key])
+            {:error, changeset}
+        end
+    end
+  end
+
+  # Removes the row of a first upload that could not finish, unless another
+  # upload of the same bytes recorded the original meanwhile and was answered
+  # with this file (`:taken`). The row is locked while deciding, so such an
+  # upload records before the look or fails after the delete.
+  defp drop_unfinished_upload(file) do
+    {:ok, outcome} =
+      repo().transaction(fn ->
+        from(f in PhoenixKit.Modules.Storage.File,
+          where: f.uuid == ^file.uuid,
+          select: f.uuid,
+          lock: "FOR UPDATE"
+        )
+        |> repo().one()
+
+        if get_file_instance_by_name(file.uuid, "original") do
+          :taken
+        else
+          repo().delete(file)
+          :dropped
+        end
+      end)
+
+    outcome
   end
 
   # `create_file/1` under the directory's lock. Held to the end of the
@@ -8779,8 +8821,8 @@ defmodule PhoenixKit.Modules.Storage do
   end
 
   # Writes the uploaded bytes again, under the key the original row names.
-  # Nothing recorded is deleted, so a write that fails leaves the file as it
-  # was, and `Manager` takes back a write with too few copies only while no
+  # Nothing recorded is deleted before the write, so one that fails leaves the
+  # file as it was, and `Manager` takes back a write with too few copies only while no
   # row names the key. The key is not built from the file's path: after an
   # image edit the row names another one, and the built key can still be
   # another file's.
@@ -8792,8 +8834,13 @@ defmodule PhoenixKit.Modules.Storage do
          user_uuid,
          original_filename
        ) do
-    if original_checksum(file, original) == checksum do
-      with {:ok, info} <- store_original_again(file, key, source_path) do
+    if same_bytes?(original_checksum(file, original), checksum, source_path) do
+      with {:ok, info} <- store_original_again(file, key, source_path),
+           :ok <- still_there(file, key) do
+        # A bucket that did not take the write does not hold the object: left
+        # recorded, the reconciler would count a copy that is not there. Before
+        # the writer's own rows go in, so two restores at once leave some.
+        Locations.keep_only(key, info.bucket_ids)
         finish_restore(file, key, info, user_uuid, original_filename)
       end
     else
@@ -8810,17 +8857,26 @@ defmodule PhoenixKit.Modules.Storage do
       else: FileReport.recorded_checksum(file, original)
   end
 
-  # The file's row is there and its original row is not: the same, with the
-  # key built from the file's path, and the row made once the bytes are in.
-  defp recreate_file_instances(file, source_path, checksum, user_uuid, original_filename) do
-    # "prefix/<hash folders>/md5_hash" (KeyLayout: 0 to 3 hash folders), so
-    # the md5 is the last segment whatever the layout was
-    key = "#{file.file_path}/#{Path.basename(file.file_path)}_original.#{file.ext}"
+  # Whether a row's sum is of the uploaded bytes. A row from before SHA-256
+  # holds their MD5 (the checksum backfill moved only the file's own sum); it
+  # is compared with, not rewritten.
+  defp same_bytes?(recorded, checksum, source_path),
+    do: recorded == checksum or recorded == FileHash.md5!(source_path)
 
-    if key_records_other_bytes?(key, checksum) do
+  # The file's row is there and its original row is not: the same, with the
+  # key built from the file's folder and the bytes' name, and the row made
+  # once the bytes are in.
+  defp recreate_file_instances(file, source_path, checksum, user_uuid, original_filename) do
+    # The bytes' own md5: the folder is named by the first upload's, which an
+    # image edit leaves behind.
+    md5 = FileHash.md5!(source_path)
+    key = "#{file.file_path}/#{md5}_original.#{file.ext}"
+
+    if key_records_other_bytes?(key, [checksum, md5]) do
       refuse_other_bytes(file, key)
     else
       with {:ok, info} <- store_original_again(file, key, source_path),
+           :ok <- still_there(file, key),
            :ok <- ensure_original_instance(file, key, checksum, source_path) do
         finish_restore(file, key, info, user_uuid, original_filename)
       end
@@ -8830,7 +8886,8 @@ defmodule PhoenixKit.Modules.Storage do
   defp store_original_again(file, key, source_path) do
     case store_by_profile(source_path, file.library_uuid, :original,
            path_prefix: key,
-           file_uuid: file.uuid
+           file_uuid: file.uuid,
+           keep_existing: true
          ) do
       {:ok, info} ->
         {:ok, info}
@@ -8844,10 +8901,19 @@ defmodule PhoenixKit.Modules.Storage do
     end
   end
 
+  # A file deleted while its original was being written is not answered with,
+  # and the object just written for it goes.
+  defp still_there(file, key) do
+    if get_file(file.uuid) do
+      :ok
+    else
+      delete_stored_objects([key])
+      {:error, "The file was deleted while its original was being written again"}
+    end
+  end
+
   # The size rows stay: the queued job writes each size again and updates its
-  # row. A bucket that did not take the write keeps its location row until a
-  # verify or a repair; a read that asks the bucket goes on to the next one
-  # (`direct_urls/1` asks none, and links a public bucket its rows name).
+  # row.
   defp finish_restore(file, key, info, user_uuid, original_filename) do
     record_placement(file.uuid, info)
     Locations.record_all(key, info.bucket_ids)
@@ -8880,14 +8946,15 @@ defmodule PhoenixKit.Modules.Storage do
     end
   end
 
-  # A row with no sum of its own counts with its file's.
-  defp key_records_other_bytes?(key, checksum) do
+  # A row with no sum of its own counts with its file's. `sums` are the
+  # uploaded bytes' SHA-256 and MD5.
+  defp key_records_other_bytes?(key, sums) do
     from(fi in FileInstance,
       join: f in PhoenixKit.Modules.Storage.File,
       on: f.uuid == fi.file_uuid,
       where:
         fi.file_name == ^key and
-          fragment("coalesce(nullif(?, ''), ?)", fi.checksum, f.file_checksum) != ^checksum
+          fragment("coalesce(nullif(?, ''), ?)", fi.checksum, f.file_checksum) not in ^sums
     )
     |> repo().exists?()
   end

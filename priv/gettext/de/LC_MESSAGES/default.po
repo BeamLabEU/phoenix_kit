@@ -25991,55 +25991,55 @@ msgstr "Statische Routen aktualisiert"
 msgid "Storage path could not be created: %{reason}. Please create it manually."
 msgstr "Speicherpfad konnte nicht erstellt werden: %{reason}. Bitte erstellen Sie ihn manuell."
 
-#: lib/modules/storage/web/error_text.ex:36
-#: lib/modules/storage/web/error_text.ex:96
+#: lib/modules/storage/web/error_text.ex:42
+#: lib/modules/storage/web/error_text.ex:126
 #, elixir-autogen, elixir-format
 msgid "permission denied"
 msgstr "Zugriff verweigert"
 
-#: lib/modules/storage/web/error_text.ex:37
-#: lib/modules/storage/web/error_text.ex:101
+#: lib/modules/storage/web/error_text.ex:43
+#: lib/modules/storage/web/error_text.ex:131
 #, elixir-autogen, elixir-format
 msgid "the disk is read-only"
 msgstr "der Datenträger ist schreibgeschützt"
 
-#: lib/modules/storage/web/error_text.ex:38
-#: lib/modules/storage/web/error_text.ex:99
+#: lib/modules/storage/web/error_text.ex:44
+#: lib/modules/storage/web/error_text.ex:129
 #, elixir-autogen, elixir-format
 msgid "no space left on the disk"
 msgstr "auf dem Datenträger ist kein Speicherplatz mehr frei"
 
-#: lib/modules/storage/web/error_text.ex:41
+#: lib/modules/storage/web/error_text.ex:47
 #, elixir-autogen, elixir-format
 msgid "part of the path is a file, not a folder"
 msgstr "ein Teil des Pfads ist eine Datei, kein Ordner"
 
-#: lib/modules/storage/web/error_text.ex:43
+#: lib/modules/storage/web/error_text.ex:49
 #, elixir-autogen, elixir-format
 msgid "the path is too long"
 msgstr "der Pfad ist zu lang"
 
-#: lib/modules/storage/web/error_text.ex:48
+#: lib/modules/storage/web/error_text.ex:54
 #, elixir-autogen, elixir-format
 msgid "see the server log for details"
 msgstr "Einzelheiten stehen im Serverprotokoll"
 
-#: lib/modules/storage/web/error_text.ex:85
+#: lib/modules/storage/web/error_text.ex:115
 #, elixir-autogen, elixir-format
 msgid "the bucket does not exist"
 msgstr "der Bucket existiert nicht"
 
-#: lib/modules/storage/web/error_text.ex:88
+#: lib/modules/storage/web/error_text.ex:118
 #, elixir-autogen, elixir-format
 msgid "the file was not found"
 msgstr "die Datei wurde nicht gefunden"
 
-#: lib/modules/storage/web/error_text.ex:91
+#: lib/modules/storage/web/error_text.ex:121
 #, elixir-autogen, elixir-format
 msgid "the storage refused access, check the keys and their permissions"
 msgstr "der Speicher hat den Zugriff verweigert, prüfen Sie die Schlüssel und ihre Berechtigungen"
 
-#: lib/modules/storage/web/error_text.ex:94
+#: lib/modules/storage/web/error_text.ex:124
 #, elixir-autogen, elixir-format
 msgid "the storage could not be reached"
 msgstr "der Speicher ist nicht erreichbar"
@@ -26059,7 +26059,7 @@ msgstr "der Ordner ist leer, prüfen Sie, ob der Datenträger angeschlossen ist"
 msgid "the storage refused access; unless the keys may list the bucket, a refusal cannot be told from a missing file"
 msgstr "der Speicher hat den Zugriff verweigert; ohne das Recht, den Bucket aufzulisten, lässt sich eine Ablehnung nicht von einer fehlenden Datei unterscheiden"
 
-#: lib/modules/storage/web/error_text.ex:102
+#: lib/modules/storage/web/error_text.ex:132
 #, elixir-autogen, elixir-format
 msgid "the storage reported an error"
 msgstr "der Speicher hat einen Fehler gemeldet"
