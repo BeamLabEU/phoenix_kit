@@ -508,7 +508,8 @@ defmodule PhoenixKit.Mailer do
   # included), a missing API client, a dead relay process. Every caller of
   # `deliver_email/2` expects `{:ok, _} | {:error, _}` — auth flows crash after
   # the user or token was saved otherwise — so a raise becomes an error naming
-  # only the exception's module, never its message.
+  # only the exception's module, never its message. Where it failed goes to the
+  # log, once, without arguments.
   defp guarded_send(send) do
     mark_handed_off()
     send.()
@@ -517,13 +518,33 @@ defmodule PhoenixKit.Mailer do
       if error.module in [nil, false] and error.function == :post and
            not api_client_configured?(),
          do: {:error, :swoosh_api_client_disabled},
-         else: {:error, {:delivery_exception, UndefinedFunctionError}}
+         else: adapter_failed(UndefinedFunctionError, __STACKTRACE__)
 
     error ->
-      {:error, {:delivery_exception, error.__struct__}}
+      adapter_failed(error.__struct__, __STACKTRACE__)
   catch
-    :exit, _reason -> {:error, {:delivery_exception, :exit}}
+    :exit, _reason -> adapter_failed(:exit, __STACKTRACE__)
   end
+
+  # The log gets the kind of failure and the frames as module, function, arity,
+  # file and line. Not the exception's message, the exit's reason or a frame's
+  # arguments: any of them can quote the message or the connection settings.
+  defp adapter_failed(what, stacktrace) do
+    kind = if what == :exit, do: "exit", else: inspect(what)
+    frames = stacktrace |> Enum.map(&bare_frame/1) |> Exception.format_stacktrace()
+    Logger.error("[PhoenixKit.Mailer] send failed: #{kind}\n#{frames}")
+
+    {:error, {:delivery_exception, what}}
+  end
+
+  defp bare_frame({module, function, arguments, location}),
+    do: {module, function, arity(arguments), Keyword.take(location, [:file, :line])}
+
+  defp bare_frame({function, arguments, location}),
+    do: {function, arity(arguments), Keyword.take(location, [:file, :line])}
+
+  defp arity(arguments) when is_list(arguments), do: length(arguments)
+  defp arity(arity), do: arity
 
   # gen_smtp bounds only the TCP connect with `:timeout`; it then reads every
   # reply with a fixed 20-minute timeout, so a relay that accepts the
@@ -558,14 +579,15 @@ defmodule PhoenixKit.Mailer do
         rescue
           error -> {:raised, error, __STACKTRACE__}
         catch
-          :exit, reason -> {:exited, reason}
+          :exit, reason -> {:exited, reason, __STACKTRACE__}
         end
       end)
 
     case Task.yield(task, deadline || smtp_send_timeout()) || Task.shutdown(task, :brutal_kill) do
       {:ok, {:returned, result}} -> result
       {:ok, {:raised, error, stacktrace}} -> reraise error, stacktrace
-      {:ok, {:exited, reason}} -> exit(reason)
+      # Raised again with the task's frames: `exit/1` here would lose them.
+      {:ok, {:exited, reason, stacktrace}} -> :erlang.raise(:exit, reason, stacktrace)
       _timed_out -> {:error, {:delivery_exception, :timeout}}
     end
   end
