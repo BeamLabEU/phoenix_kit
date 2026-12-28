@@ -10629,12 +10629,12 @@ msgstr "Salvestamine ebaõnnestus"
 msgid "Could not save sender identity"
 msgstr "Saatja andmeid ei saanud salvestada"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:375
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:59
 #, elixir-autogen, elixir-format
 msgid "Could not send test email: %{reason}"
 msgstr "Testkirja ei saanud saata: %{reason}"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:364
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:53
 #, elixir-autogen, elixir-format
 msgid "Could not send test email: the send integration is missing required field(s): %{fields}"
 msgstr "Testkirja ei saanud saata: saatmisintegratsioonis on täitmata kohustuslikud väljad: %{fields}"
@@ -31361,7 +31361,7 @@ msgstr "Kogu süsteemi väljaminev post – autentimine, teavitused – käib m�
 msgid "Check your email for a secure login link. The link will expire in %{minutes} minutes."
 msgstr "Vaata oma e-posti turvalise sisselogimislingi jaoks. Link aegub %{minutes} minuti pärast."
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:354
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:47
 #, elixir-autogen, elixir-format
 msgid "Could not send test email: Swoosh has no HTTP client. Your config sets config :swoosh, :api_client, false (phx.new puts it in config/dev.exs); set it to Swoosh.ApiClient.Finch and restart."
 msgstr "Testkirja ei õnnestunud saata: Swooshil pole HTTP-klienti. Teie seadistus sisaldab config :swoosh, :api_client, false (phx.new kirjutab selle faili config/dev.exs); muutke see väärtuseks Swoosh.ApiClient.Finch ja taaskäivitage."
@@ -31504,3 +31504,78 @@ msgstr "Saidikaart on kolinud phoenix_kit_seo-sse. Paigalda see, et saidikaarti 
 #, elixir-autogen, elixir-format
 msgid "The sitemap is switched off, so there is nothing to regenerate."
 msgstr "Saidikaart on välja lülitatud, seega pole midagi uuesti luua."
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:64
+#, elixir-autogen, elixir-format
+msgid "The send integration is not set up or no longer exists. Check the email sending settings."
+msgstr "Saatmise integratsioon pole seadistatud või seda pole enam olemas. Kontrollige e-kirjade saatmise seadeid."
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:171
+#, elixir-autogen, elixir-format
+msgid "The send integration has an invalid setting. Check the connection."
+msgstr "Saatmise integratsioonis on vigane seade. Kontrollige ühendust."
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:77
+#, elixir-autogen, elixir-format
+msgid "Sending to this recipient is blocked."
+msgstr "Sellele adressaadile saatmine on blokeeritud."
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:82
+#, elixir-autogen, elixir-format
+msgid "An internal error occurred and the message was not sent. Details are in the server log."
+msgstr "Tekkis sisemine viga ja kirja ei saadetud. Üksikasjad on serveri logis."
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:90
+#, elixir-autogen, elixir-format
+msgid "The mail adapter failed. The message may or may not have been sent; check before trying again."
+msgstr "Meiliadapter andis vea. Kiri võis minna teele või mitte; kontrollige enne uuesti proovimist."
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:175
+#, elixir-autogen, elixir-format
+msgid "A key or another value in the send integration contains a line break or an invisible character, so nothing was sent. Enter the value again."
+msgstr "Saatmise integratsiooni võtmes või muus väärtuses on reavahetus või nähtamatu märk, seetõttu midagi ei saadetud. Sisestage väärtus uuesti."
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:179
+#, elixir-autogen, elixir-format
+msgid "The TLS connection to the mail server failed."
+msgstr "TLS-ühendus meiliserveriga ebaõnnestus."
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:182
+#, elixir-autogen, elixir-format
+msgid "Could not connect to the mail server, so nothing was sent. Check its address."
+msgstr "Meiliserveriga ei saanud ühendust, seetõttu midagi ei saadetud. Kontrollige serveri aadressi."
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:186
+#, elixir-autogen, elixir-format
+msgid "The mail server did not confirm the message. It may have been sent; check before trying again."
+msgstr "Meiliserver ei kinnitanud kirja. See võis siiski teele minna; kontrollige enne uuesti proovimist."
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:155
+#, elixir-autogen, elixir-format
+msgid "The mail server does not offer the required encryption or authentication."
+msgstr "Meiliserver ei paku nõutavat krüpteeringut ega autentimist."
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:147
+#, elixir-autogen, elixir-format
+msgid "The mail provider rejected the credentials."
+msgstr "Meiliteenuse pakkuja lükkas sisselogimisandmed tagasi."
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:194
+#, elixir-autogen, elixir-format
+msgid "The mail provider rejected the credentials or denied access (%{code}). Details are in the server log."
+msgstr "Meiliteenuse pakkuja lükkas sisselogimisandmed tagasi või keelas juurdepääsu (%{code}). Üksikasjad on serveri logis."
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:204
+#, elixir-autogen, elixir-format
+msgid "The mail provider refused the message."
+msgstr "Meiliteenuse pakkuja keeldus kirja vastu võtmast."
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:205
+#, elixir-autogen, elixir-format
+msgid "The mail provider refused the message: %{reply}"
+msgstr "Meiliteenuse pakkuja keeldus kirja vastu võtmast: %{reply}"
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:199
+#, elixir-autogen, elixir-format
+msgid "Unknown error. Details are in the server log."
+msgstr "Tundmatu viga. Üksikasjad on serveri logis."

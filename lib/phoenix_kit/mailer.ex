@@ -29,6 +29,7 @@ defmodule PhoenixKit.Mailer do
   alias PhoenixKit.Email.CoreTemplates
   alias PhoenixKit.Email.Provider
   alias PhoenixKit.Integrations
+  alias PhoenixKit.Mailer.Redaction
   alias PhoenixKit.Mailer.SmtpEndpointPolicy
   alias PhoenixKit.Mailer.SmtpTransport
   alias PhoenixKit.Users.Auth.User
@@ -616,68 +617,19 @@ defmodule PhoenixKit.Mailer do
   defp do_log_delivery(email, {:error, reason}, via) do
     Logger.error(
       "[PhoenixKit.Mailer] FAILED #{inspect(email.subject)} to #{masked_recipients(email)} via #{delivery_label(via)}: " <>
-        inspect(redact_delivery_error(reason), limit: 20, printable_limit: 500)
+        inspect(Redaction.term(reason), limit: 20, printable_limit: 500)
     )
   end
 
   defp do_log_delivery(_email, _other, _via), do: :ok
 
   @doc false
-  # The error a send returned, as one line fit for a page or a log: addresses
-  # masked as in the delivery log line, long terms cut short.
+  # The error a send returned, as one line fit for a log: addresses masked as in
+  # the delivery log line, credentials hidden where `Redaction` recognises them,
+  # long terms cut short.
   @spec describe_delivery_error(term()) :: String.t()
   def describe_delivery_error(reason),
-    do: inspect(redact_delivery_error(reason), limit: 20, printable_limit: 300)
-
-  # Adapters can echo addresses inside nested error bodies. Redact before
-  # inspection truncates a string, or a long local part can survive unmasked.
-  # The term is walked by shape: an exception struct (what Finch, Mint and Req
-  # adapters return), a tuple of small integers, an improper list (valid
-  # iodata) and a binary that is not UTF-8 are all ordinary error reasons.
-  # In Unicode mode when the text is valid UTF-8, so a local part such as
-  # `josé` is matched whole; a binary that is not UTF-8 is read byte-wise.
-  defp redact_delivery_error(text) when is_binary(text) do
-    pattern =
-      if String.valid?(text),
-        do: ~r/[\w.!\#$%&'*+\/=?^`{|}~-]+@[^\s<>"(),;:\[\]\\]+/u,
-        else: ~r/[\w.!\#$%&'*+\/=?^`{|}~-]+@[^\s<>"(),;:\[\]\\]+/
-
-    Regex.replace(pattern, text, fn address -> mask_address(address) end)
-  end
-
-  defp redact_delivery_error([_ | _] = list) do
-    if printable_charlist?(list),
-      do: list |> List.to_string() |> redact_delivery_error(),
-      else: redact_cons(list)
-  end
-
-  defp redact_delivery_error(tuple) when is_tuple(tuple),
-    do: tuple |> Tuple.to_list() |> Enum.map(&redact_delivery_error/1) |> List.to_tuple()
-
-  # A struct is not enumerable: its fields are redacted and put back, so the
-  # log still names the exception.
-  defp redact_delivery_error(%_{} = struct),
-    do: Map.merge(struct, struct |> Map.from_struct() |> redact_delivery_error())
-
-  defp redact_delivery_error(map) when is_map(map),
-    do:
-      Map.new(map, fn {key, value} ->
-        {redact_delivery_error(key), redact_delivery_error(value)}
-      end)
-
-  defp redact_delivery_error(other), do: other
-
-  defp printable_charlist?([char | rest]) when char in 32..126 or char in [9, 10, 13],
-    do: printable_charlist?(rest)
-
-  defp printable_charlist?([]), do: true
-  defp printable_charlist?(_not_a_charlist), do: false
-
-  # Walks a list cell by cell, so an improper tail (`["550 " | "x@y.z"]`) is
-  # redacted instead of crashing `Enum.map/2`.
-  defp redact_cons([head | tail]), do: [redact_delivery_error(head) | redact_cons(tail)]
-  defp redact_cons([]), do: []
-  defp redact_cons(improper_tail), do: redact_delivery_error(improper_tail)
+    do: inspect(Redaction.term(reason), limit: 20, printable_limit: 300)
 
   defp delivery_label(via) when is_atom(via), do: inspect(via)
   defp delivery_label(via) when is_binary(via), do: via

@@ -168,6 +168,183 @@ defmodule PhoenixKit.MailerTest do
     end
   end
 
+  describe "describe_delivery_error/1 hides credentials" do
+    # No known prefix, so only the shape of the term can give it away.
+    @secret "zz-opaque-9f3c1a\n"
+    @visible "zz-opaque-9f3c1a"
+
+    defp mint_header_error do
+      %Mint.HTTPError{
+        reason: {:invalid_header_value, "api-key", @secret},
+        module: Mint.HTTP1
+      }
+    end
+
+    test "the value of a header the HTTP client refused" do
+      for reason <- [
+            mint_header_error(),
+            Finch.HTTPError.from_mint(mint_header_error()),
+            {:invalid_header_value, "x-custom", @secret}
+          ] do
+        line = Mailer.describe_delivery_error(reason)
+
+        refute line =~ @visible
+        assert line =~ "invalid_header_value"
+        assert line =~ "[FILTERED]"
+      end
+    end
+
+    test "the value under a credential name, in a pair, a keyword list or a map" do
+      names = ~w(password passwd secret secret_key access_key api_key api-key apikey token
+                 session_token authorization signature client_secret private_key cookie)
+
+      for name <- names ++ ["X-Postmark-Server-Token", "X-Api-Key", "Proxy-Authorization"] do
+        for reason <- [
+              {name, @visible},
+              [{name, @visible}],
+              %{name => @visible},
+              {:adapter_config, %{"nested" => [%{name => @visible}]}}
+            ] do
+          line = Mailer.describe_delivery_error(reason)
+          refute line =~ @visible, "#{name}: #{line}"
+        end
+      end
+
+      for reason <- [
+            [adapter: Swoosh.Adapters.Brevo, api_key: @visible],
+            %{secret_key: @visible},
+            %{password: String.to_charlist(@visible)},
+            {:authorization, ["Token ", @visible]},
+            %{token: %{value: @visible}},
+            %KeyError{key: :relay, term: [password: @visible]}
+          ] do
+        refute Mailer.describe_delivery_error(reason) =~ @visible, inspect(reason)
+      end
+    end
+
+    test "names that only mention a credential keep their value" do
+      for {reason, kept} <- [
+            {{:incomplete_credentials, ["api_key", "password"]}, "api_key"},
+            {{:invalid_auth, "perhaps"}, "perhaps"},
+            {%{token_count: 12}, "12"},
+            {{:invalid_token, :expired}, ":expired"},
+            {%{secret: nil}, "nil"}
+          ] do
+        assert Mailer.describe_delivery_error(reason) =~ kept
+      end
+    end
+
+    test "known kinds of key written inside a text" do
+      for secret <- [
+            "AKIAABCDEFGHIJKLMNOP",
+            "ASIAABCDEFGHIJKLMNOP",
+            "xkeysib-0123456789abcdef-QrStUv",
+            "xsmtpsib-0123456789abcdef-QrStUv",
+            "SG.abcdefgh12345678.ijklmnop90123456",
+            "key-" <> String.duplicate("0123456789abcdef", 2),
+            "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig_nature-part"
+          ] do
+        line = Mailer.describe_delivery_error(%{"message" => "key #{secret} is not valid"})
+        refute line =~ secret, line
+        assert line =~ "is not valid"
+      end
+    end
+
+    test "a written-out credential: header scheme, name and value" do
+      for text <- [
+            "sent Bearer zz-opaque-9f3c1a",
+            "sent Basic dXNlcjp6ei1vcGFxdWU=",
+            "bad password=zz-opaque-9f3c1a, retry",
+            ~s(expected [:api_key] to be set, got: [api_key: "zz-opaque-9f3c1a"]),
+            ~s({"secret_key": "zz-opaque-9f3c1a"}),
+            ~s(%{"client_secret" => "zz-opaque-9f3c1a"}),
+            ~s|invalid value for header "api-key": "zz-opaque-9f3c1a\\n"|,
+            "GET /send?api_key=zz-opaque-9f3c1a&x=1"
+          ] do
+        line = Mailer.describe_delivery_error(text)
+        refute line =~ "zz-opaque", line
+        refute line =~ "dXNlcjp6", line
+      end
+    end
+
+    test "an unquoted value goes whole, brackets and all" do
+      line = Mailer.describe_delivery_error("password=zz[op]aq{ue}<9f>)3c, retry")
+
+      assert line == inspect("password=[FILTERED], retry")
+    end
+
+    test "login and password in a URL, whole, before addresses are masked" do
+      for url <- [
+            "smtp://mailer:zz-opaque-9f3c1a@relay.example.com:587",
+            "https://user%40corp:zz-opaque-9f3c1a@relay.example.com/send"
+          ] do
+        line = Mailer.describe_delivery_error("could not reach #{url}")
+        refute line =~ "zz-opaque"
+        refute line =~ "z***"
+        refute line =~ "mailer:"
+        assert line =~ "relay.example.com"
+      end
+    end
+
+    test "ordinary provider replies are left alone" do
+      for text <- [
+            "535 5.7.8 Basic Authentication is disabled",
+            "Invalid password, please check your settings",
+            "Bearer token missing"
+          ] do
+        assert Mailer.describe_delivery_error(text) == inspect(text)
+      end
+    end
+
+    test "does not raise on any shape" do
+      for reason <- [
+            nil,
+            42,
+            self(),
+            make_ref(),
+            &String.length/1,
+            <<255, 254>>,
+            <<"password=", 0xFF, " x">>,
+            ["a" | "b"],
+            [{:password, "a"} | :tail],
+            %{self() => "x", {1, 2} => "y", password: self()},
+            {},
+            [],
+            {:invalid_header_value, "a", <<255>>},
+            %{__struct__: :not_a_module, password: "x"}
+          ] do
+        assert is_binary(Mailer.describe_delivery_error(reason))
+      end
+    end
+
+    test "the delivery log line hides them too" do
+      original = Application.get_env(:swoosh, :api_client)
+      Application.put_env(:swoosh, :api_client, FakeBrevoApiClient)
+      on_exit(fn -> Application.put_env(:swoosh, :api_client, original) end)
+
+      {:ok, %{uuid: uuid}} = Integrations.add_connection("brevo_api", "secret-log")
+      {:ok, _} = Integrations.save_setup(uuid, %{"api_key" => @visible})
+
+      reason = Finch.HTTPError.from_mint(mint_header_error())
+      Process.put(:fake_brevo_response, {:error, reason})
+
+      email =
+        new()
+        |> to("someone@example.com")
+        |> Swoosh.Email.from("from@example.com")
+        |> subject("Secret in the error")
+
+      log =
+        ExUnit.CaptureLog.capture_log(fn ->
+          assert {:error, ^reason} = Mailer.deliver_via_integration(email, uuid)
+        end)
+
+      assert log =~ "[PhoenixKit.Mailer] FAILED"
+      assert log =~ "invalid_header_value"
+      refute log =~ @visible
+    end
+  end
+
   describe "reserved placeholder recipients" do
     test "drops .invalid from to, cc and bcc while delivering to real recipients" do
       email =

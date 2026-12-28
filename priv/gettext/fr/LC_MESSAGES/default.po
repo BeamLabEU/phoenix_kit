@@ -10620,12 +10620,12 @@ msgstr "Impossible d'enregistrer"
 msgid "Could not save sender identity"
 msgstr "Impossible d'enregistrer l'identité de l'expéditeur"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:375
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:59
 #, elixir-autogen, elixir-format
 msgid "Could not send test email: %{reason}"
 msgstr "Impossible d'envoyer l'e-mail de test : %{reason}"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:364
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:53
 #, elixir-autogen, elixir-format
 msgid "Could not send test email: the send integration is missing required field(s): %{fields}"
 msgstr "Impossible d'envoyer l'e-mail de test : des champs obligatoires manquent dans l'intégration d'envoi : %{fields}"
@@ -31351,7 +31351,7 @@ msgstr "Tout le courrier sortant du système — authentification, notifications
 msgid "Check your email for a secure login link. The link will expire in %{minutes} minutes."
 msgstr "Consultez votre e-mail pour obtenir un lien de connexion sécurisé. Le lien expirera dans %{minutes} minutes."
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:354
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:47
 #, elixir-autogen, elixir-format
 msgid "Could not send test email: Swoosh has no HTTP client. Your config sets config :swoosh, :api_client, false (phx.new puts it in config/dev.exs); set it to Swoosh.ApiClient.Finch and restart."
 msgstr "Impossible d'envoyer l'e-mail de test : Swoosh n'a pas de client HTTP. Votre configuration définit config :swoosh, :api_client, false (phx.new le place dans config/dev.exs) ; remplacez-le par Swoosh.ApiClient.Finch et redémarrez."
@@ -31494,3 +31494,78 @@ msgstr "Le plan du site a été déplacé dans phoenix_kit_seo. Installez-le pou
 #, elixir-autogen, elixir-format
 msgid "The sitemap is switched off, so there is nothing to regenerate."
 msgstr "Le plan du site est désactivé : il n’y a rien à régénérer."
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:64
+#, elixir-autogen, elixir-format
+msgid "The send integration is not set up or no longer exists. Check the email sending settings."
+msgstr "L'intégration d'envoi n'est pas configurée ou n'existe plus. Vérifiez les réglages d'envoi des e-mails."
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:171
+#, elixir-autogen, elixir-format
+msgid "The send integration has an invalid setting. Check the connection."
+msgstr "L'intégration d'envoi contient un réglage non valide. Vérifiez la connexion."
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:77
+#, elixir-autogen, elixir-format
+msgid "Sending to this recipient is blocked."
+msgstr "L'envoi à ce destinataire est bloqué."
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:82
+#, elixir-autogen, elixir-format
+msgid "An internal error occurred and the message was not sent. Details are in the server log."
+msgstr "Une erreur interne s'est produite et le message n'a pas été envoyé. Les détails sont dans le journal du serveur."
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:90
+#, elixir-autogen, elixir-format
+msgid "The mail adapter failed. The message may or may not have been sent; check before trying again."
+msgstr "L'adaptateur de messagerie a échoué. Le message a peut-être été envoyé ; vérifiez avant de réessayer."
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:175
+#, elixir-autogen, elixir-format
+msgid "A key or another value in the send integration contains a line break or an invisible character, so nothing was sent. Enter the value again."
+msgstr "Une clé ou une autre valeur de l'intégration d'envoi contient un saut de ligne ou un caractère invisible : rien n'a été envoyé. Saisissez de nouveau la valeur."
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:179
+#, elixir-autogen, elixir-format
+msgid "The TLS connection to the mail server failed."
+msgstr "La connexion TLS au serveur de messagerie a échoué."
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:182
+#, elixir-autogen, elixir-format
+msgid "Could not connect to the mail server, so nothing was sent. Check its address."
+msgstr "Impossible de se connecter au serveur de messagerie : rien n'a été envoyé. Vérifiez son adresse."
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:186
+#, elixir-autogen, elixir-format
+msgid "The mail server did not confirm the message. It may have been sent; check before trying again."
+msgstr "Le serveur de messagerie n'a pas confirmé le message. Il a peut-être été envoyé ; vérifiez avant de réessayer."
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:155
+#, elixir-autogen, elixir-format
+msgid "The mail server does not offer the required encryption or authentication."
+msgstr "Le serveur de messagerie ne propose pas le chiffrement ou l'authentification requis."
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:147
+#, elixir-autogen, elixir-format
+msgid "The mail provider rejected the credentials."
+msgstr "Le fournisseur de messagerie a refusé les identifiants."
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:194
+#, elixir-autogen, elixir-format
+msgid "The mail provider rejected the credentials or denied access (%{code}). Details are in the server log."
+msgstr "Le fournisseur de messagerie a refusé les identifiants ou l'accès (%{code}). Les détails sont dans le journal du serveur."
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:204
+#, elixir-autogen, elixir-format
+msgid "The mail provider refused the message."
+msgstr "Le fournisseur de messagerie a refusé le message."
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:205
+#, elixir-autogen, elixir-format
+msgid "The mail provider refused the message: %{reply}"
+msgstr "Le fournisseur de messagerie a refusé le message : %{reply}"
+
+#: lib/phoenix_kit_web/live/settings/send_error_message.ex:199
+#, elixir-autogen, elixir-format
+msgid "Unknown error. Details are in the server log."
+msgstr "Erreur inconnue. Les détails sont dans le journal du serveur."
