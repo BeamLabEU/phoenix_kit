@@ -10,7 +10,7 @@ defmodule PhoenixKit.Integration.Storage.LostSizeRequeueTest do
   import Plug.Test
 
   alias PhoenixKit.Modules.Storage
-  alias PhoenixKit.Modules.Storage.{Bucket, URLSigner}
+  alias PhoenixKit.Modules.Storage.{Bucket, FileInstance, FileLocation, URLSigner}
   alias PhoenixKit.Modules.Storage.Providers.Local
   alias PhoenixKit.Modules.Storage.Workers.RemakeLostSizesJob
   alias PhoenixKit.Users.{Auth, Roles}
@@ -100,6 +100,25 @@ defmodule PhoenixKit.Integration.Storage.LostSizeRequeueTest do
 
   defp run(file), do: RemakeLostSizesJob.perform(%Oban.Job{args: %{"file_uuid" => file.uuid}})
 
+  defp insert(file), do: %{file_uuid: file.uuid} |> RemakeLostSizesJob.new() |> Oban.insert()
+
+  defp set_file!(file, fields),
+    do: Repo.update_all(from(f in Storage.File, where: f.uuid == ^file.uuid), set: fields)
+
+  # A second bucket whose root is a plain file: it cannot say what it has.
+  defp silent_bucket!(ctx) do
+    silent = bucket!(ctx.tmp, "silent", 2)
+    File.write!(Local.root(silent), "not a folder")
+    silent
+  end
+
+  defp record_in!(instance, bucket) do
+    Repo.update_all(
+      from(l in FileLocation, where: l.file_instance_uuid == ^instance.uuid),
+      set: [bucket_uuid: bucket.uuid]
+    )
+  end
+
   describe "asking for a size with no object" do
     test "queues the file once, whatever became of the job", ctx do
       lose!(ctx, "thumbnail")
@@ -115,10 +134,22 @@ defmodule PhoenixKit.Integration.Storage.LostSizeRequeueTest do
       # Another node, or this one after its own memory ran out.
       Repo.update_all(Oban.Job, set: [state: "completed"])
 
-      assert {:ok, %{conflict?: true}} =
-               %{file_uuid: ctx.file.uuid} |> RemakeLostSizesJob.new() |> Oban.insert()
-
+      assert {:ok, %{conflict?: true}} = insert(ctx.file)
       assert [_] = queued()
+    end
+
+    test "queues again after a job that was cancelled", ctx do
+      assert {:ok, %{conflict?: false}} = insert(ctx.file)
+      Repo.update_all(Oban.Job, set: [state: "cancelled"])
+
+      assert {:ok, %{conflict?: false}} = insert(ctx.file)
+    end
+
+    test "waits behind the uploads, under the processing limit", ctx do
+      {:ok, job} = insert(ctx.file)
+
+      assert job.priority == 9
+      assert RemakeLostSizesJob.timeout(job) == :timer.minutes(5)
     end
 
     test "queues nothing for the original, or for a size that is there", ctx do
@@ -187,8 +218,93 @@ defmodule PhoenixKit.Integration.Storage.LostSizeRequeueTest do
       root = Local.root(ctx.bucket)
       File.rm_rf!(root)
 
-      assert run(ctx.file) == :ok
+      assert {:cancel, _} = run(ctx.file)
       refute File.exists?(root)
+    end
+
+    test "makes what is surely gone, and comes back for what a bucket cannot say", ctx do
+      small = size(ctx.file, "small")
+      lose!(ctx, "small")
+      record_in!(small, silent_bucket!(ctx))
+      lose!(ctx, "thumbnail")
+
+      assert {:cancel, _} = run(ctx.file)
+      assert File.exists?(path(ctx, "thumbnail"))
+      assert size(ctx.file, "small").file_name == small.file_name
+    end
+
+    test "writes nothing while the original's bucket cannot say", ctx do
+      before = size(ctx.file, "thumbnail")
+      original = size(ctx.file, "original")
+      lose!(ctx, "original")
+      record_in!(original, silent_bucket!(ctx))
+      lose!(ctx, "thumbnail")
+
+      assert {:cancel, _} = run(ctx.file)
+      assert size(ctx.file, "thumbnail").file_name == before.file_name
+    end
+
+    test "is tried again when a size could not be made", ctx do
+      original = path(ctx, "original")
+      bytes = File.read!(original)
+      File.write!(original, "not a picture")
+      lose!(ctx, "thumbnail")
+
+      capture_log(fn -> assert {:error, _} = run(ctx.file) end)
+
+      File.write!(original, bytes)
+      assert run(ctx.file) == :ok
+      assert File.exists?(path(ctx, "thumbnail"))
+    end
+
+    for {what, fields} <- [
+          {"a trashed file", [status: "trashed"]},
+          {"a file being edited", [edit_state: "pending"]}
+        ] do
+      test "leaves #{what} alone", ctx do
+        before = size(ctx.file, "thumbnail")
+        lose!(ctx, "thumbnail")
+        set_file!(ctx.file, unquote(fields))
+
+        assert run(ctx.file) == :ok
+        assert size(ctx.file, "thumbnail").file_name == before.file_name
+      end
+    end
+
+    test "leaves a size that is not finished alone", ctx do
+      before = size(ctx.file, "thumbnail")
+      lose!(ctx, "thumbnail")
+
+      Repo.update_all(from(i in FileInstance, where: i.uuid == ^before.uuid),
+        set: [processing_status: "processing"]
+      )
+
+      assert run(ctx.file) == :ok
+      assert size(ctx.file, "thumbnail").file_name == before.file_name
+    end
+
+    test "waits while the file is being worked on", ctx do
+      lose!(ctx, "thumbnail")
+
+      set_file!(ctx.file,
+        reconcile_lock_token: Ecto.UUID.generate(),
+        reconcile_locked_until: NaiveDateTime.add(NaiveDateTime.utc_now(:second), 300)
+      )
+
+      assert run(ctx.file) == {:snooze, 60}
+      refute File.exists?(path(ctx, "thumbnail"))
+    end
+
+    test "leaves a size another bucket has without a record", ctx do
+      other = bucket!(ctx.tmp, "other", 2)
+      key = size(ctx.file, "thumbnail").file_name
+      copy = Path.join(Local.root(other), key)
+      File.mkdir_p!(Path.dirname(copy))
+      File.cp!(path(ctx, "thumbnail"), copy)
+      lose!(ctx, "thumbnail")
+
+      assert run(ctx.file) == :ok
+      assert size(ctx.file, "thumbnail").file_name == key
     end
 
     test "is not held back by a bucket that never had the file", ctx do

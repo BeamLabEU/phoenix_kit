@@ -4,22 +4,33 @@ defmodule PhoenixKit.Modules.Storage.Workers.RemakeLostSizesJob do
 
   A request for such a size queues it (`request/1`). The file route is public,
   so asking costs little: a file is remembered in the node's memory for five
-  minutes, and there is one job per file a day, whatever became of it.
+  minutes, there is one job per file a day (while the host keeps finished jobs
+  that long), and it waits behind everything else in its queue.
 
   Only a size that every bucket recording it answers it does not have is made:
-  a bucket that cannot say (a disk that may be unplugged) keeps it as it is.
-  "Fix all issues" repairs far more, for one file, by hand.
+  a bucket that cannot say (a disk that may be unplugged) keeps it as it is,
+  and the job is cancelled, so a later request queues it again. A size that
+  could not be made is retried. "Fix all issues" repairs far more, for one
+  file, by hand.
   """
 
+  # A cancelled job is one a storage did not answer: it must not keep the next
+  # request from queuing.
+  @unique_states Oban.Job.states() -- [:cancelled]
+
+  # The lowest priority: a storage that fails while a gallery is browsed must
+  # not put these ahead of new uploads.
   use Oban.Worker,
     queue: :file_processing,
     max_attempts: 3,
-    unique: [period: 86_400, keys: [:file_uuid], states: Oban.Job.states()]
+    priority: 9,
+    unique: [period: 86_400, keys: [:file_uuid], states: @unique_states]
 
   require Logger
 
   alias PhoenixKit.Modules.Storage
-  alias PhoenixKit.Modules.Storage.{Bucket, Locations, Manager, Reconciler, VariantGenerator}
+  alias PhoenixKit.Modules.Storage.{Bucket, Locations, Manager, ProcessFileJob}
+  alias PhoenixKit.Modules.Storage.{Reconciler, VariantGenerator}
   alias PhoenixKit.Users.RateLimiter.Backend
 
   @memory :timer.minutes(5)
@@ -51,38 +62,57 @@ defmodule PhoenixKit.Modules.Storage.Workers.RemakeLostSizesJob do
   def perform(%Oban.Job{args: %{"file_uuid" => file_uuid}}) do
     case Reconciler.with_file_lock(file_uuid, fn -> remake(file_uuid) end) do
       :skipped -> {:snooze, 60}
-      _done -> :ok
+      result -> result
     end
   end
+
+  # A hung FFmpeg would hold the queue's slot and the file's lock, and this work
+  # is started by a public request.
+  @impl Oban.Worker
+  def timeout(job), do: ProcessFileJob.timeout(job)
 
   # Under the file's lock. A trashed file waits for no size, and an image edit
   # makes its own.
   defp remake(file_uuid) do
     case Storage.get_file(file_uuid) do
       %{status: status, edit_state: edit} = file when status != "trashed" and edit != "pending" ->
-        Manager.with_bucket_answers(fn -> make(file, lost(file)) end)
+        Manager.with_bucket_answers(fn -> remake_sizes(file) end)
 
       _gone_or_busy ->
         :ok
     end
   end
 
-  # The sizes the file's set asks for that have a row and no object.
-  defp lost(file) do
+  # The sizes the file's set asks for that have a row, by what the buckets say
+  # of their objects.
+  defp remake_sizes(file) do
     made = Map.new(Storage.list_file_instances(file.uuid), &{&1.variant_name, &1})
 
-    for {_dimension, name, _format} = size <- VariantGenerator.expected_variants(file),
-        %{processing_status: "completed", file_name: key} <- [made[name]],
-        gone?(key),
-        do: size
+    sizes =
+      for {_dimension, name, _format} = size <- VariantGenerator.expected_variants(file),
+          %{processing_status: "completed", file_name: key} <- [made[name]],
+          do: {size, state(key)}
+
+    gone = for {size, :gone} <- sizes, do: size
+    unanswered? = Enum.any?(sizes, &match?({_size, :unknown}, &1))
+
+    with :ok <- make(file, gone) do
+      if unanswered?, do: no_answer(), else: :ok
+    end
   end
+
+  defp no_answer, do: {:cancel, "a storage did not answer"}
 
   defp make(_file, []), do: :ok
 
   defp make(file, sizes) do
     case original(file) do
       :present ->
-        Enum.each(sizes, &make_size(file, &1))
+        # Every size is tried; one that failed has the job retried, and those
+        # made meanwhile are no longer gone.
+        sizes
+        |> Enum.map(&make_size(file, &1))
+        |> Enum.find(:ok, &(&1 != :ok))
 
       :gone ->
         Logger.warning(
@@ -91,35 +121,27 @@ defmodule PhoenixKit.Modules.Storage.Workers.RemakeLostSizesJob do
         )
 
       :unknown ->
-        :ok
+        no_answer()
     end
   end
 
   defp original(file) do
     case Storage.get_file_instance_by_name(file.uuid, "original") do
-      nil ->
-        :gone
-
-      %{file_name: key} ->
-        {named, others} = buckets(key)
-
-        cond do
-          Enum.any?(named ++ others, &holds?(&1, key)) -> :present
-          gone?(key) -> :gone
-          true -> :unknown
-        end
+      nil -> :gone
+      %{file_name: key} -> state(key)
     end
   end
 
-  # Every bucket a record names says it has nothing, and no other says it has
-  # it. With no record, every enabled bucket has to say so.
-  defp gone?(key) do
-    case buckets(key) do
-      {[], others} ->
-        Enum.all?(others, &lacks?(&1, key))
+  # `:present` when any bucket has it. `:gone` when every bucket a record names
+  # (with no record, every enabled one) says it has nothing. Else `:unknown`.
+  defp state(key) do
+    {named, others} = buckets(key)
+    asked = if named == [], do: others, else: named
 
-      {named, others} ->
-        Enum.all?(named, &lacks?(&1, key)) and not Enum.any?(others, &holds?(&1, key))
+    cond do
+      Enum.any?(named ++ others, &holds?(&1, key)) -> :present
+      Enum.all?(asked, &lacks?(&1, key)) -> :gone
+      true -> :unknown
     end
   end
 
@@ -143,11 +165,13 @@ defmodule PhoenixKit.Modules.Storage.Workers.RemakeLostSizesJob do
       {:ok, _instance} ->
         :ok
 
-      {:error, reason} ->
+      {:error, reason} = error ->
         Logger.warning(
           "Storage: could not make the #{name} size of file #{file.uuid} again: " <>
             inspect(reason)
         )
+
+        error
     end
   end
 end
