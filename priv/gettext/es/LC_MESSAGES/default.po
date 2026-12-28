@@ -31703,3 +31703,8 @@ msgstr "No se puede leer el tipo impositivo guardado: %{value}. Introduzca un ti
 #, elixir-autogen, elixir-format
 msgid "No changes to the tax settings. The current values are shown."
 msgstr "No hay cambios en la configuración de impuestos. Se muestran los valores actuales."
+
+#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#, elixir-autogen, elixir-format
+msgid "Keep the current values"
+msgstr "Conservar los valores actuales"

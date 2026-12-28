@@ -31685,3 +31685,8 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "No changes to the tax settings. The current values are shown."
 msgstr ""
+
+#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#, elixir-autogen, elixir-format
+msgid "Keep the current values"
+msgstr ""

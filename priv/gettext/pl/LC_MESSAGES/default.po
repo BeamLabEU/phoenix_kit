@@ -31787,3 +31787,8 @@ msgstr "Nie można odczytać zapisanej stawki podatku: %{value}. Wpisz stawkę i
 #, elixir-autogen, elixir-format
 msgid "No changes to the tax settings. The current values are shown."
 msgstr "Brak zmian w ustawieniach podatkowych. Pokazane są aktualne wartości."
+
+#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#, elixir-autogen, elixir-format
+msgid "Keep the current values"
+msgstr "Zachowaj aktualne wartości"

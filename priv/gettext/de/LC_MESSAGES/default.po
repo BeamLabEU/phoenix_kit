@@ -31694,3 +31694,8 @@ msgstr "Der gespeicherte Steuersatz kann nicht gelesen werden: %{value}. Geben S
 #, elixir-autogen, elixir-format
 msgid "No changes to the tax settings. The current values are shown."
 msgstr "Keine Änderungen an den Steuereinstellungen. Angezeigt werden die aktuellen Werte."
+
+#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#, elixir-autogen, elixir-format
+msgid "Keep the current values"
+msgstr "Aktuelle Werte behalten"

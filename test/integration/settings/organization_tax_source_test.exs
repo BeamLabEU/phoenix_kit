@@ -203,6 +203,26 @@ defmodule PhoenixKit.Integration.Settings.OrganizationTaxSourceTest do
       refute render(lv) =~ "An earlier value saved here"
     end
 
+    test "can be let go without touching billing", %{conn: conn} do
+      set!(@rate, "10")
+      leftover!(true, "24")
+      lv = open(conn)
+      assert render(lv) =~ "An earlier value saved here: 24%"
+
+      lv |> element(~s(button[phx-click="keep_current_tax"])) |> render_click()
+
+      refute render(lv) =~ "An earlier value saved here"
+      # A second click, from a tab that still shows the button.
+      render_click(lv, "keep_current_tax")
+
+      assert Settings.get_setting(@rate) == "10"
+      assert Settings.get_setting(@enabled) == "false"
+      info = CountryData.get_company_info()
+      assert info["name"] == "Acme"
+      refute Map.has_key?(info, "tax_rate")
+      refute Map.has_key?(info, "tax_enabled")
+    end
+
     test "that is not a number or text does not break the page", %{conn: conn} do
       leftover!(%{"a" => 1}, %{"a" => 1})
 

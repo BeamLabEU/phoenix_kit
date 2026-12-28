@@ -371,6 +371,19 @@ defmodule PhoenixKitWeb.Live.Settings.Organization do
      socket |> load_settings() |> put_flash(:error, gettext("Failed to save tax settings"))}
   end
 
+  # Drops the remembered earlier tax, and nothing else: billing is not written.
+  def handle_event("keep_current_tax", _params, socket) do
+    dropped = drop_leftover_tax(actor_opts(socket))
+    broadcast_settings_change(:tax_settings_updated)
+    socket = load_settings(socket)
+
+    if dropped == :ok do
+      {:noreply, socket}
+    else
+      {:noreply, put_flash(socket, :error, gettext("Failed to save tax settings"))}
+    end
+  end
+
   def handle_event("tax_rate_changed", %{"tax_rate" => tax_rate}, socket)
       when is_binary(tax_rate) do
     {:noreply,
@@ -868,8 +881,8 @@ defmodule PhoenixKitWeb.Live.Settings.Organization do
     end
   end
 
-  # The person has saved a tax of their own: what `company_info` still says
-  # about it goes. Its other keys stay.
+  # The person has saved a tax of their own, or chosen to keep what holds: what
+  # `company_info` still says about it goes. Its other keys stay.
   defp drop_leftover_tax(opts) do
     stored = Settings.get_json_setting("company_info", nil)
 

@@ -31781,3 +31781,8 @@ msgstr "Не вдається прочитати збережену ставку
 #, elixir-autogen, elixir-format
 msgid "No changes to the tax settings. The current values are shown."
 msgstr "У налаштуваннях податку нічого не змінено. Показано чинні значення."
+
+#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#, elixir-autogen, elixir-format
+msgid "Keep the current values"
+msgstr "Залишити чинні значення"

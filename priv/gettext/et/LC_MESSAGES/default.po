@@ -31704,3 +31704,8 @@ msgstr "Salvestatud maksumäära ei saa lugeda: %{value}. Sisestage määr ja sa
 #, elixir-autogen, elixir-format
 msgid "No changes to the tax settings. The current values are shown."
 msgstr "Maksuseadetes muudatusi pole. Näidatud on kehtivad väärtused."
+
+#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#, elixir-autogen, elixir-format
+msgid "Keep the current values"
+msgstr "Säilita kehtivad väärtused"

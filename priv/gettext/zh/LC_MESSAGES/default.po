@@ -31696,3 +31696,8 @@ msgstr "无法读取已保存的税率：%{value}。请输入税率并保存以�
 #, elixir-autogen, elixir-format
 msgid "No changes to the tax settings. The current values are shown."
 msgstr "税务设置没有更改。显示的是当前值。"
+
+#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#, elixir-autogen, elixir-format
+msgid "Keep the current values"
+msgstr "保留当前值"

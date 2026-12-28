@@ -31801,3 +31801,8 @@ msgstr "Сохранённую ставку налога не удаётся п�
 #, elixir-autogen, elixir-format
 msgid "No changes to the tax settings. The current values are shown."
 msgstr "В настройках налога ничего не изменено. Показаны действующие значения."
+
+#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#, elixir-autogen, elixir-format
+msgid "Keep the current values"
+msgstr "Оставить действующие значения"

@@ -31694,3 +31694,8 @@ msgstr "Impossibile leggere l’aliquota salvata: %{value}. Inserisci un’aliqu
 #, elixir-autogen, elixir-format
 msgid "No changes to the tax settings. The current values are shown."
 msgstr "Nessuna modifica alle impostazioni fiscali. Sono mostrati i valori attuali."
+
+#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#, elixir-autogen, elixir-format
+msgid "Keep the current values"
+msgstr "Mantieni i valori attuali"

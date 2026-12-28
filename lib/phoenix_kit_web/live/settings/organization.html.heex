@@ -519,6 +519,9 @@
                 "Invoices use the billing settings shown here. To use the earlier value, enter it and save the tax settings."
               )}
             </span>
+            <.button type="button" size="sm" variant="outline" phx-click="keep_current_tax">
+              {gettext("Keep the current values")}
+            </.button>
           </div>
 
           <div :if={@tax_unreadable} class="alert alert-warning py-2">

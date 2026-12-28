@@ -31694,3 +31694,8 @@ msgstr "Le taux de taxe enregistré est illisible : %{value}. Saisissez un taux 
 #, elixir-autogen, elixir-format
 msgid "No changes to the tax settings. The current values are shown."
 msgstr "Aucune modification des paramètres de taxe. Les valeurs actuelles sont affichées."
+
+#: lib/phoenix_kit_web/live/settings/organization.html.heex
+#, elixir-autogen, elixir-format
+msgid "Keep the current values"
+msgstr "Conserver les valeurs actuelles"
