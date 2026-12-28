@@ -364,8 +364,38 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorSelectionTest do
       set(view, filter: :video, lock: true)
       render_upload(input, "late.png", 30)
 
-      assert eventually(fn -> not (render(view) =~ "data-pk-upload-entry") end)
+      # The upload panel is told: a file which only vanishes reads as saved.
+      refused = "[data-pk-upload-entry][data-error=not_accepted]"
+      assert has_element?(view, refused)
       refute Repo.get_by(StorageFile, original_file_name: "late.png")
+
+      [ref] =
+        view
+        |> render()
+        |> LazyHTML.from_fragment()
+        |> LazyHTML.query(refused)
+        |> LazyHTML.attribute("data-ref")
+
+      view
+      |> with_target("#media-selector-modal-backdrop-picker")
+      |> render_hook("cancel_upload", %{"ref" => ref})
+
+      assert eventually(fn -> not (render(view) =~ "data-pk-upload-entry") end)
+    end
+
+    test "the refusal goes with the type it was made under", %{conn: conn, scope: scope} do
+      store_jobs!()
+      {:ok, view, _html} = open(conn, scope, user: Process.get(:owner_uuid))
+      input = input(view, "late.png", "image/png", "fake png bytes")
+
+      render_upload(input, "late.png", 30)
+      set(view, filter: :video, lock: true)
+      render_upload(input, "late.png", 30)
+      assert has_element?(view, "[data-pk-upload-entry][data-error=not_accepted]")
+
+      set(view, filter: :image)
+
+      assert eventually(fn -> not (render(view) =~ "data-pk-upload-entry") end)
     end
 
     test "a file that could not be saved leaves the upload", %{conn: conn, scope: scope} do

@@ -139,6 +139,12 @@ defmodule PhoenixKitWeb.Components.Core.UploadManager do
 
   attr :cancel_event, :string, default: @cancel_event
   attr :cancel_target, :any, default: nil
+
+  attr :refused, :list,
+    default: [],
+    doc:
+      "files you cancelled while they were sending, as `%{ref:, key:, size:}` (`key` from `client_key/1`). The panel lists each as not accepted; without this it takes a vanished file for a saved one. Drop one when its cancel event arrives"
+
   attr :accept_description, :string, default: nil
   attr :max_size_description, :string, default: nil
   attr :icon, :string, default: "hero-cloud-arrow-up"
@@ -187,6 +193,19 @@ defmodule PhoenixKitWeb.Components.Core.UploadManager do
       <%!-- What LiveView says about each entry, for the script to read. Patched
          by LiveView like any markup; the panel below is not. --%>
       <div id={@entries_id} class="hidden" aria-hidden="true">
+        <%!-- First, so that it is matched ahead of an entry still on its way
+             out under the same ref. --%>
+        <span
+          :for={file <- @refused}
+          id={"#{@entries_id}-refused-#{file.ref}"}
+          data-pk-upload-entry
+          data-ref={file.ref}
+          data-key={file.key}
+          data-size={file.size}
+          data-progress="0"
+          data-done="false"
+          data-error="not_accepted"
+        ></span>
         <span
           :for={entry <- @upload.entries}
           id={"#{@entries_id}-#{entry.ref}"}

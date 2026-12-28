@@ -206,6 +206,7 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
       |> assign_new(:current_page, fn -> 1 end)
       |> assign_new(:per_page, fn -> default_per_page(assigns[:size]) end)
       |> assign_new(:uploaded_files, fn -> [] end)
+      |> assign_new(:refused_uploads, fn -> [] end)
       |> assign_new(:total_count, fn -> 0 end)
       |> assign_new(:total_pages, fn -> 0 end)
       |> put_upload_rule()
@@ -234,6 +235,7 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
           )
           |> assign(:limit_hit, false)
           |> reset_id_entry()
+          |> assign(:refused_uploads, [])
 
         # Modal already open and has selection state - preserve it
         is_list(previous_selected_uuids) ->
@@ -378,7 +380,7 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
     if config && previous_filter && previous_filter != socket.assigns.file_type_filter do
       config.entries
       |> Enum.reject(& &1.valid?)
-      |> Enum.reduce(socket, &drop_upload_entry(&2, &1.ref))
+      |> Enum.reduce(assign(socket, :refused_uploads, []), &drop_upload_entry(&2, &1.ref))
     else
       socket
     end
@@ -566,7 +568,7 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
         send(self(), {:media_selector_closed})
     end
 
-    {:noreply, assign(socket, :show, false)}
+    {:noreply, socket |> assign(:refused_uploads, []) |> assign(:show, false)}
   end
 
   def handle_event("search", %{"search" => %{"query" => query}}, socket) do
@@ -630,11 +632,13 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
   end
 
   def handle_event("cancel_upload", %{"ref" => ref}, socket) do
-    {:noreply, drop_upload_entry(socket, ref)}
+    refused = Enum.reject(socket.assigns.refused_uploads, &(&1.ref == ref))
+
+    {:noreply, socket |> assign(:refused_uploads, refused) |> drop_upload_entry(ref)}
   end
 
   def handle_event("validate", _params, socket) do
-    {:noreply, socket}
+    {:noreply, forget_retried(socket)}
   end
 
   def handle_event("save", _params, socket) do
@@ -839,7 +843,7 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
         end
     end
 
-    assign(socket, :show, false)
+    socket |> assign(:refused_uploads, []) |> assign(:show, false)
   end
 
   defp apply_search(socket, query) do
@@ -874,7 +878,7 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
         # a LiveView without the option. Neither is stored.
         {:noreply,
          socket
-         |> drop_upload_entry(entry.ref)
+         |> refuse_upload(entry)
          |> put_flash(:error, off_type_upload_error(current))}
 
       entry.done? ->
@@ -929,6 +933,32 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
       true ->
         {:noreply, socket}
     end
+  end
+
+  # Cancels a file which is already being sent. The upload panel reads an entry
+  # that has vanished as saved, so it is told otherwise.
+  defp refuse_upload(socket, entry) do
+    file = %{ref: entry.ref, key: UploadManager.client_key(entry), size: entry.client_size}
+
+    socket
+    |> drop_upload_entry(entry.ref)
+    |> assign(:refused_uploads, socket.assigns.refused_uploads ++ [file])
+  end
+
+  # A file handed over again is a new entry: the refusal of the old one is over.
+  defp forget_retried(socket) do
+    entries =
+      case socket.assigns[:uploads][:media_files] do
+        nil -> []
+        config -> config.entries
+      end
+
+    refused =
+      Enum.reject(socket.assigns.refused_uploads, fn file ->
+        Enum.any?(entries, &(&1.ref != file.ref and UploadManager.client_key(&1) == file.key))
+      end)
+
+    assign(socket, :refused_uploads, refused)
   end
 
   defp process_upload(socket, path, entry) do
