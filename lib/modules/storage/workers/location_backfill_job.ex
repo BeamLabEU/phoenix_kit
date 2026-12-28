@@ -42,6 +42,7 @@ defmodule PhoenixKit.Modules.Storage.Workers.LocationBackfillJob do
   alias PhoenixKit.Modules.Storage
   alias PhoenixKit.Modules.Storage.Jobs.LocationBackfill
   alias PhoenixKit.Modules.Storage.{Locations, ProviderRegistry}
+  alias PhoenixKit.Modules.Storage.Providers.Local
 
   @batch_size 50
 
@@ -173,6 +174,17 @@ defmodule PhoenixKit.Modules.Storage.Workers.LocationBackfillJob do
   end
 
   defp locate(_key, _buckets), do: {:ok, 0}
+
+  # A local bucket never raises: a folder that is missing or empty may be a disk
+  # that is not mounted, and these instances have no location row to say
+  # better, so nothing is concluded from it.
+  defp safe_exists?(Local, bucket, key) do
+    case Local.status(bucket, key) do
+      :present -> true
+      :absent -> if Elixir.File.ls(Local.root(bucket)) == {:ok, []}, do: :error, else: false
+      {:unknown, _} -> :error
+    end
+  end
 
   defp safe_exists?(provider, bucket, key) do
     provider.file_exists?(bucket, key)

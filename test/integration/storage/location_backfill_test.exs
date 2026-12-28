@@ -8,7 +8,7 @@ defmodule PhoenixKit.Modules.Storage.LocationBackfillTest do
   use PhoenixKit.DataCase, async: false
 
   alias PhoenixKit.Modules.Storage
-  alias PhoenixKit.Modules.Storage.{FileLocation, Manager}
+  alias PhoenixKit.Modules.Storage.{Bucket, FileLocation, LocationCheck, Manager}
   alias PhoenixKit.Modules.Storage.Workers.LocationBackfillJob
   alias PhoenixKit.Test.Repo
   alias PhoenixKit.Users.Auth
@@ -27,6 +27,10 @@ defmodule PhoenixKit.Modules.Storage.LocationBackfillTest do
         enabled: true,
         priority: 0
       })
+
+    # Only this test's bucket: the seeded one's folder depends on the run.
+    Repo.update_all(from(b in Bucket, where: b.uuid != ^bucket.uuid), set: [enabled: false])
+    :persistent_term.erase(@cache)
 
     on_exit(fn ->
       :persistent_term.erase(@cache)
@@ -96,6 +100,23 @@ defmodule PhoenixKit.Modules.Storage.LocationBackfillTest do
     assert [%{bucket_uuid: uuid}] = locations(stored)
     assert to_string(uuid) == to_string(bucket.uuid)
     assert locations(lost) == []
+  end
+
+  # A local bucket does not raise: a disk that is not mounted answers like one
+  # without the object, and these instances have no location row to say better.
+  test "a folder that is missing concludes nothing" do
+    lost = instance!("backfill/#{System.unique_integer([:positive])}/away.txt")
+
+    assert LocationBackfillJob.run_pass()[:unsure] >= 1
+    assert Repo.get_by(LocationCheck, file_instance_uuid: lost.uuid) == nil
+  end
+
+  test "a folder that is empty concludes nothing", %{bucket: bucket} do
+    File.mkdir_p!(bucket.endpoint)
+    lost = instance!("backfill/#{System.unique_integer([:positive])}/away.txt")
+
+    assert LocationBackfillJob.run_pass()[:unsure] >= 1
+    assert Repo.get_by(LocationCheck, file_instance_uuid: lost.uuid) == nil
   end
 
   test "maybe_enqueue/0 says there is nothing to do once every instance has a row" do

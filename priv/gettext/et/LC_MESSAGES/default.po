@@ -26057,17 +26057,22 @@ msgstr "salvestusteenusega ei saadud ühendust"
 #: lib/modules/storage/web/error_text.ex:71
 #, elixir-autogen, elixir-format
 msgid "the folder is not there, check that the disk is connected"
-msgstr "kausta pole, kontrollige, kas ketas on ühendatud"
+msgstr "kausta pole, kontrolli, kas ketas on ühendatud"
+
+#: lib/modules/storage/web/error_text.ex:71
+#, elixir-autogen, elixir-format
+msgid "the folder's path is a file, not a folder"
+msgstr "kausta asukohas on fail, mitte kaust"
 
 #: lib/modules/storage/web/error_text.ex:68
 #, elixir-autogen, elixir-format
-msgid "the folder is empty, check that the disk is connected; if it is a new, empty disk, put any file in the folder and run \"Fix all issues\""
-msgstr "kaust on tühi, kontrollige, kas ketas on ühendatud; kui see on uus tühi ketas, pange kausta mõni fail ja käivitage „Paranda kõik probleemid“"
+msgid "the folder is empty, check that the disk is connected; if it is a new, empty disk, put any file in the folder, then run \"Fix all issues\" on each file"
+msgstr "kaust on tühi, kontrolli, kas ketas on ühendatud; kui see on uus tühi ketas, pane kausta mõni fail ja käivita seejärel iga faili juures „Paranda kõik probleemid“"
 
 #: lib/modules/storage/web/error_text.ex:80
 #, elixir-autogen, elixir-format
 msgid "the storage refused access; unless the keys may list the bucket, a refusal cannot be told from a missing file"
-msgstr "salvestusruum keeldus juurdepääsust; kui võtmetel pole ämbri loendamise õigust, ei saa keeldumist puuduvast failist eristada"
+msgstr "salvestusruum keeldus juurdepääsust; kui võtmetel pole bucketi loendamise õigust, ei saa keeldumist puuduvast failist eristada"
 
 #: lib/modules/storage/web/error_text.ex:132
 #, elixir-autogen, elixir-format

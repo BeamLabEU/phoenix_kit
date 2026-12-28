@@ -26049,10 +26049,15 @@ msgstr "le stockage est injoignable"
 msgid "the folder is not there, check that the disk is connected"
 msgstr "le dossier n’existe pas, vérifiez que le disque est connecté"
 
+#: lib/modules/storage/web/error_text.ex:71
+#, elixir-autogen, elixir-format
+msgid "the folder's path is a file, not a folder"
+msgstr "le chemin du dossier est un fichier, pas un dossier"
+
 #: lib/modules/storage/web/error_text.ex:68
 #, elixir-autogen, elixir-format
-msgid "the folder is empty, check that the disk is connected; if it is a new, empty disk, put any file in the folder and run \"Fix all issues\""
-msgstr "le dossier est vide, vérifiez que le disque est connecté ; s’il s’agit d’un disque neuf et vide, placez un fichier quelconque dans le dossier et lancez « Corriger tous les problèmes »"
+msgid "the folder is empty, check that the disk is connected; if it is a new, empty disk, put any file in the folder, then run \"Fix all issues\" on each file"
+msgstr "le dossier est vide, vérifiez que le disque est connecté ; s’il s’agit d’un disque neuf et vide, placez un fichier quelconque dans le dossier, puis lancez « Corriger tous les problèmes » sur chaque fichier"
 
 #: lib/modules/storage/web/error_text.ex:80
 #, elixir-autogen, elixir-format

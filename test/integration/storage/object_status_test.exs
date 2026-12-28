@@ -6,6 +6,8 @@ defmodule PhoenixKit.Integration.Storage.ObjectStatusTest do
   """
   use PhoenixKit.DataCase, async: false
 
+  import ExUnit.CaptureLog
+
   alias PhoenixKit.Modules.Storage
   alias PhoenixKit.Modules.Storage.{Bucket, FileRepair, FileReport, Manager, Profiles}
   alias PhoenixKit.Modules.Storage.Providers.Local
@@ -165,6 +167,30 @@ defmodule PhoenixKit.Integration.Storage.ObjectStatusTest do
                Manager.object_status(bucket, "a/" <> String.duplicate("k", 300))
     end
 
+    test "says in the log why it cannot answer", %{bucket: bucket, root: root} do
+      File.rm_rf!(root)
+      File.write!(root, "not a folder")
+
+      assert capture_log(fn -> Manager.object_status(bucket, "a/object") end) =~ "not_a_folder"
+    end
+
+    # `rm` of a missing path "succeeds" on a disk that is not mounted.
+    test "does not take a delete for done on a disk that is not there", ctx do
+      %{bucket: bucket, root: root} = ctx
+      File.rm_rf!(root)
+      # A new bucket has no folder yet, and nothing to leave behind.
+      assert Manager.delete_from_bucket(bucket, "a/object") == :ok
+
+      record_a_file_in!(bucket, ctx)
+      assert {:error, _} = Manager.delete_from_bucket(bucket, "a/object")
+
+      File.mkdir_p!(root)
+      assert {:error, _} = Manager.delete_from_bucket(bucket, "a/object")
+
+      File.write!(Path.join(root, "anything"), "x")
+      assert Manager.delete_from_bucket(bucket, "a/object") == :ok
+    end
+
     test "keeps the boolean answer", %{bucket: bucket, root: root} do
       assert Manager.holds?(bucket, "a/object")
       File.rm_rf!(root)
@@ -234,6 +260,56 @@ defmodule PhoenixKit.Integration.Storage.ObjectStatusTest do
     test "takes a 404 as absent when only the bucket question is refused", ctx do
       ctx.answer.(404, 403)
       assert Manager.object_status(ctx.bucket, "key") == :absent
+    end
+
+    # A dead cloud would otherwise be waited for on every object of a pass.
+    test "asks a bucket that cannot be reached once a pass, a refusing one each time", ctx do
+      {:ok, listener} = :gen_tcp.listen(0, [:binary, active: false, ip: {127, 0, 0, 1}])
+      {:ok, port} = :inet.port(listener)
+      test = self()
+      spawn(fn -> accept_and_drop(listener, test) end)
+      down = %{ctx.bucket | endpoint: "http://127.0.0.1:#{port}"}
+
+      Manager.with_bucket_answers(fn ->
+        assert {:unknown, _} = Manager.object_status(down, "a")
+        assert_received :connected
+        flush_connected()
+        assert {:unknown, _} = Manager.object_status(down, "b")
+        refute_receive :connected, 200
+      end)
+
+      # The next pass asks again.
+      assert {:unknown, _} = Manager.object_status(down, "c")
+      assert_received :connected
+
+      ctx.answer.(403, 200)
+
+      Manager.with_bucket_answers(fn ->
+        for key <- ~w(a b), do: assert({:unknown, _} = Manager.object_status(ctx.bucket, key))
+      end)
+
+      assert_received {:s3, :object}
+      assert_received {:s3, :object}
+    end
+
+    defp accept_and_drop(listener, test) do
+      case :gen_tcp.accept(listener) do
+        {:ok, socket} ->
+          send(test, :connected)
+          :gen_tcp.close(socket)
+          accept_and_drop(listener, test)
+
+        {:error, _} ->
+          :ok
+      end
+    end
+
+    defp flush_connected do
+      receive do
+        :connected -> flush_connected()
+      after
+        0 -> :ok
+      end
     end
 
     test "asks about the bucket only after a miss, and once a pass", ctx do
@@ -354,6 +430,71 @@ defmodule PhoenixKit.Integration.Storage.ObjectStatusTest do
 
       assert {:ok, %{actions: actions}} = FileRepair.repair(file)
       assert {"thumbnail", :regenerated} in kinds(actions)
+    end
+
+    # A key that may not list is refused every miss, also on a bucket that
+    # never held the file. A size takes a new key when made again, so nothing
+    # is written over.
+    test "a bucket that cannot say does not keep a lost size from being made again", ctx do
+      a = bucket!(ctx.tmp, "a")
+      file = upload!(ctx.tmp, ctx.user)
+      other = bucket!(ctx.tmp, "other")
+      {:ok, _} = Storage.update_bucket(a, %{priority: 1})
+      {:ok, _} = Storage.update_bucket(other, %{priority: 2})
+      :persistent_term.erase(@buckets_cache)
+      File.write!(Local.root(other), "not a folder")
+      size = Storage.get_file_instance_by_name(file.uuid, "thumbnail")
+      File.rm!(Path.join(Local.root(a), size.file_name))
+
+      assert {:ok, %{actions: actions}} = FileRepair.repair(file)
+      assert {"thumbnail", :regenerated} in kinds(actions)
+      refute Enum.any?(actions, &(&1.kind == :unreadable))
+    end
+
+    test "a size lost on one bucket is made again while another cannot say", ctx do
+      a = bucket!(ctx.tmp, "a")
+      b = bucket!(ctx.tmp, "b")
+      {:ok, _} = Profiles.update_profile(Profiles.default_profile(), %{copies_local: 2})
+      file = upload!(ctx.tmp, ctx.user)
+      size = Storage.get_file_instance_by_name(file.uuid, "thumbnail")
+      File.rm!(Path.join(Local.root(a), size.file_name))
+      File.rm_rf!(Local.root(b))
+      File.write!(Local.root(b), "not a folder")
+
+      assert {:ok, %{actions: actions}} = FileRepair.repair(file)
+      assert {"thumbnail", :regenerated} in kinds(actions)
+    end
+
+    test "a copy found elsewhere leaves nothing said of a bucket that cannot", ctx do
+      a = bucket!(ctx.tmp, "a")
+      file = upload!(ctx.tmp, ctx.user)
+      other = bucket!(ctx.tmp, "other")
+      File.write!(Local.root(other), "not a folder")
+      spare = bucket!(ctx.tmp, "spare")
+      original = Storage.get_file_instance_by_name(file.uuid, "original")
+      from = Path.join(Local.root(a), original.file_name)
+      to = Path.join(Local.root(spare), original.file_name)
+      File.mkdir_p!(Path.dirname(to))
+      File.rename!(from, to)
+
+      assert {:ok, %{actions: actions}} = FileRepair.repair(file)
+      assert {"original", :restored} in kinds(actions)
+      refute Enum.any?(actions, &(&1.kind == :unreadable))
+      assert Enum.any?(actions, &(&1.kind == :reconciled))
+    end
+
+    test "a file deleted while its disk is away is gone, and its object tried again", ctx do
+      a = bucket!(ctx.tmp, "a")
+      b = bucket!(ctx.tmp, "b")
+      {:ok, _} = Profiles.update_profile(Profiles.default_profile(), %{copies_local: 2})
+      file = upload!(ctx.tmp, ctx.user)
+      _kept = upload!(ctx.tmp, ctx.user)
+      File.rm_rf!(Local.root(b))
+
+      assert {:ok, _} = Storage.delete_file_completely(file)
+      assert Storage.get_file(file.uuid) == nil
+      assert Enum.any?(Repo.all(Oban.Job), &(&1.worker =~ "RetryObjectDeleteJob"))
+      assert File.exists?(Local.root(a))
     end
 
     # No record names the bucket that cannot answer, and it may hold the only

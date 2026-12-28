@@ -964,6 +964,7 @@ A copy is reported **missing** only when its bucket answered that the object
 is not there (`Manager.object_status/2`). A bucket that was refused,
 unreachable or failed gives **Could not check**: a repair writes nothing over
 such a copy and gives no object up as lost while such a bucket may hold it.
+A size is still made again from an intact original: it takes a new key.
 
 - **S3 keys need the right to list the bucket.** Without it S3 refuses a
   missing object (403) the same way it refuses any other, so a lost file in
@@ -972,9 +973,10 @@ such a copy and gives no object up as lost while such a bucket may hold it.
   or empty while records say it holds files: that is how a disk that is not
   mounted looks. After replacing a disk with a new, empty one, put any file in
   the folder (create the folder first if it is not there; the upload of a new
-  file does both), then run "Fix all issues": the copies are written back from
-  the other buckets. The extra file is never listed, counted or removed: the
-  library works from its records, not from what is in the folder.
+  file does both), then run "Fix all issues" on each file: the copies are
+  written back from the other buckets. It repairs one file; nothing repairs a
+  whole library at once. The extra file is never listed, counted or removed:
+  the library works from its records, not from what is in the folder.
 
 A file saved before V199 has its title and description in `metadata`; while
 its `data` is empty that text is read as the primary language's, and the

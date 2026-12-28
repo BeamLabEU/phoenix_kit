@@ -230,6 +230,27 @@ defmodule PhoenixKitWeb.Live.Users.MediaStorageTest do
         bucket_uuid: bucket.uuid
       })
 
+      # A second copy on the same bucket, unchecked for the same reason.
+      size =
+        Repo.insert!(%Storage.FileInstance{
+          file_uuid: file.uuid,
+          variant_name: "thumbnail",
+          file_name: instance.file_name <> ".thumb",
+          mime_type: "image/jpeg",
+          ext: "jpg",
+          checksum: "x",
+          size: 1,
+          processing_status: "completed"
+        })
+
+      Repo.insert!(%Storage.FileLocation{
+        path: size.file_name,
+        status: "active",
+        priority: 0,
+        file_instance_uuid: size.uuid,
+        bucket_uuid: bucket.uuid
+      })
+
       {:ok, view, _html} = live(conn, storage_path(file))
 
       log =
@@ -237,8 +258,22 @@ defmodule PhoenixKitWeb.Live.Users.MediaStorageTest do
           view |> element("button[phx-click=verify]") |> render_click()
           html = render_async(view, 5_000)
 
+          # Said in the page, not only on hover, and once for the bucket.
+          assert [_, _] = String.split(html, ~s(data-role="unchecked-reason"))
+
+          assert has_element?(
+                   view,
+                   ~s([id="verification-#{bucket.name}"] p[data-role="unchecked-reason"]),
+                   "Could not check: the folder's path is a file, not a folder"
+                 )
+
+          # Nothing is known to be wrong there.
+          state = ~s([id="verification-#{bucket.name}"] span[data-role="group-state"])
+          assert has_element?(view, state <> ".badge-warning", "Could not check")
+          refute has_element?(view, state, "Needs attention")
+
           assert html =~ "Could not check"
-          assert html =~ ~s(title="the folder is not there, check that the disk is connected")
+          assert html =~ ~s(title="the folder&#39;s path is a file, not a folder")
           refute html =~ "Not in bucket"
         end)
 

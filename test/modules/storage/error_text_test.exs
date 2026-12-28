@@ -140,10 +140,13 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.ErrorTextTest do
     test "a local folder or a bucket that is not there" do
       assert ErrorText.unchecked(:empty_folder) ==
                "the folder is empty, check that the disk is connected; if it is a new, empty disk, " <>
-                 ~s(put any file in the folder and run "Fix all issues")
+                 ~s(put any file in the folder, then run "Fix all issues" on each file)
 
       assert ErrorText.unchecked(:no_folder) ==
                "the folder is not there, check that the disk is connected"
+
+      assert ErrorText.unchecked(:not_a_folder) ==
+               "the folder's path is a file, not a folder"
 
       assert ErrorText.unchecked(:no_bucket) == "the bucket does not exist"
       assert ErrorText.diagnosis(:empty_folder) == "empty_folder"
@@ -190,6 +193,15 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.ErrorTextTest do
     end
   end
 
+  # As most of the older Estonian phrases do.
+  test "the Estonian reasons address the reader as one and say bucket" do
+    Gettext.with_locale(PhoenixKitWeb.Gettext, "et", fn ->
+      for reason <- [:empty_folder, :no_folder, :not_a_folder, s3(403, "AccessDenied")] do
+        refute ErrorText.unchecked(reason) =~ ~r/kontrollige|pange|käivitage|ämbri/u
+      end
+    end)
+  end
+
   test "every phrase is translated in every shipped language" do
     phrases = fn ->
       [
@@ -206,7 +218,8 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.ErrorTextTest do
         ErrorText.read_copy("other"),
         ErrorText.unchecked(s3(403, "AccessDenied")),
         ErrorText.unchecked(:empty_folder),
-        ErrorText.unchecked(:no_folder)
+        ErrorText.unchecked(:no_folder),
+        ErrorText.unchecked(:not_a_folder)
       ]
     end
 

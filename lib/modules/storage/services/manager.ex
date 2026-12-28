@@ -546,6 +546,13 @@ defmodule PhoenixKit.Modules.Storage.Manager do
   """
   @spec object_status(Bucket.t(), String.t()) :: :present | :absent | {:unknown, term()}
   def object_status(%Bucket{} = bucket, key) when is_binary(key) do
+    case down(bucket) do
+      nil -> ask(bucket, key)
+      reason -> {:unknown, reason}
+    end
+  end
+
+  defp ask(bucket, key) do
     case answer(get_provider_for_bucket(bucket), bucket, key) do
       {:unknown, reason} -> unknown(bucket, key, reason)
       answer -> answer
@@ -553,17 +560,43 @@ defmodule PhoenixKit.Modules.Storage.Manager do
   rescue
     error ->
       report(bucket, "read", error)
-      unknown(bucket, key, Exception.message(error))
+      reason = Exception.message(error)
+      remember_down(bucket, reason)
+      unknown(bucket, key, reason)
   end
+
+  # A provider's error for a bucket that gave no reply at all. One that replied
+  # (`:http_error`) is reachable, whatever its reply says.
+  @no_reply ~r/(?<![a-z0-9_]):(?:timeout|connect_timeout|etimedout|econnrefused|econnreset|closed|nxdomain|ehostunreach|enetunreach|ehostdown)\b|\btimeout\b|Timed out/
+
+  # Kept for the pass (`with_bucket_answers/1`), so a dead cloud is waited for
+  # once, not for every object. A refusal is not kept: keys may be refused one
+  # object and allowed the next.
+  defp down(bucket), do: Map.get(Process.get(@bucket_answers) || %{}, {:down, place(bucket)})
+
+  defp remember_down(bucket, reason) do
+    answers = Process.get(@bucket_answers)
+
+    if answers && reason =~ @no_reply && not (reason =~ ":http_error") do
+      Process.put(@bucket_answers, Map.put(answers, {:down, place(bucket)}, reason))
+    end
+  end
+
+  defp place(bucket), do: {bucket.endpoint, bucket.bucket_name, bucket.uuid}
 
   defp unknown(bucket, key, reason) do
     Logger.warning(
       "Storage: bucket #{bucket.name} cannot say whether it has #{inspect(key)}: " <>
-        BucketLog.safe_message(to_string(reason))
+        said(reason)
     )
 
     {:unknown, reason}
   end
+
+  # Our own atoms and the file system's name themselves; a provider's reply is
+  # classified, never copied.
+  defp said(reason) when is_atom(reason), do: Atom.to_string(reason)
+  defp said(reason), do: BucketLog.safe_message(reason)
 
   defp answer(Local, bucket, key) do
     case Local.status(bucket, key) do
@@ -591,8 +624,8 @@ defmodule PhoenixKit.Modules.Storage.Manager do
   @bucket_answers {__MODULE__, :bucket_answers}
 
   @doc false
-  # Keeps, while `fun` runs, whether each cloud bucket is there, so a pass over
-  # many missing objects asks once.
+  # Keeps, while `fun` runs, whether each cloud bucket is there and which ones
+  # gave no reply, so a pass over many objects asks once.
   def with_bucket_answers(fun) do
     if Process.get(@bucket_answers) do
       fun.()
@@ -608,7 +641,7 @@ defmodule PhoenixKit.Modules.Storage.Manager do
   end
 
   defp bucket_there?(bucket) do
-    place = {bucket.endpoint, bucket.bucket_name, bucket.uuid}
+    place = place(bucket)
 
     case Process.get(@bucket_answers) do
       %{^place => there?} ->
@@ -717,7 +750,8 @@ defmodule PhoenixKit.Modules.Storage.Manager do
   that bucket needs it (G11).
   """
   def delete_from_bucket(bucket, key) do
-    result = get_provider_for_bucket(bucket).delete_file(bucket, key)
+    provider = get_provider_for_bucket(bucket)
+    result = confirmed(provider.delete_file(bucket, key), provider, bucket, key)
     unless result == :ok, do: report(bucket, "delete", result)
     result
   rescue
@@ -725,6 +759,17 @@ defmodule PhoenixKit.Modules.Storage.Manager do
       report(bucket, "delete", error)
       {:error, Exception.message(error)}
   end
+
+  # Removing a missing path succeeds on a disk that is not mounted too. The
+  # object is still on it, so the delete is not done and is tried again.
+  defp confirmed(:ok, Local, bucket, key) do
+    case answer(Local, bucket, key) do
+      {:unknown, reason} -> {:error, "the bucket cannot say the object is gone: #{reason}"}
+      _ -> :ok
+    end
+  end
+
+  defp confirmed(result, _provider, _bucket, _key), do: result
 
   # Private functions
 

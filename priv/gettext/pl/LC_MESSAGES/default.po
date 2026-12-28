@@ -26131,10 +26131,15 @@ msgstr "nie można połączyć się z magazynem"
 msgid "the folder is not there, check that the disk is connected"
 msgstr "folderu nie ma, sprawdź, czy dysk jest podłączony"
 
+#: lib/modules/storage/web/error_text.ex:71
+#, elixir-autogen, elixir-format
+msgid "the folder's path is a file, not a folder"
+msgstr "ścieżka folderu prowadzi do pliku, a nie do folderu"
+
 #: lib/modules/storage/web/error_text.ex:68
 #, elixir-autogen, elixir-format
-msgid "the folder is empty, check that the disk is connected; if it is a new, empty disk, put any file in the folder and run \"Fix all issues\""
-msgstr "folder jest pusty, sprawdź, czy dysk jest podłączony; jeśli to nowy, pusty dysk, umieść w folderze dowolny plik i uruchom „Napraw wszystkie problemy”"
+msgid "the folder is empty, check that the disk is connected; if it is a new, empty disk, put any file in the folder, then run \"Fix all issues\" on each file"
+msgstr "folder jest pusty, sprawdź, czy dysk jest podłączony; jeśli to nowy, pusty dysk, umieść w folderze dowolny plik, a potem uruchom „Napraw wszystkie problemy” dla każdego pliku"
 
 #: lib/modules/storage/web/error_text.ex:80
 #, elixir-autogen, elixir-format

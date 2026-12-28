@@ -206,11 +206,6 @@ defmodule PhoenixKit.Modules.Storage.FileRepair do
         do: good_elsewhere(file, instance, rows),
         else: {good, []}
 
-    # A bucket that could not say may hold the good copy: it keeps the object
-    # from being made again or given up, like a named copy that could not be read.
-    unreadable = unreadable ++ silent
-    left = left ++ unread(name, silent)
-
     cond do
       # Nothing recorded: perhaps the object is there and only the row is missing.
       good == [] and bad == [] and unreadable == [] ->
@@ -224,10 +219,15 @@ defmodule PhoenixKit.Modules.Storage.FileRepair do
         # A copy that could not be put right is still bad: not "healthy".
         {restores ++ left, Enum.all?(restores, &(&1.kind == :restored))}
 
-      unreadable != [] ->
-        # A temporarily unavailable bucket may still hold a good copy. Leave
-        # it for a later attempt rather than declaring the original lost.
-        {left, false}
+      # A size is made again from an intact original without waiting: it takes
+      # a new key, so a copy nobody could check is not written over.
+      remakeable?(instance, expected, original_ok?) ->
+        remake(file, instance, expected, original_ok?, [])
+
+      unreadable != [] or silent != [] ->
+        # What cannot be made again is not given up while a bucket that could
+        # not say may hold it. Left for a later attempt.
+        {left ++ unread(name, silent), false}
 
       true ->
         remake(file, instance, expected, original_ok?, left)
@@ -247,11 +247,10 @@ defmodule PhoenixKit.Modules.Storage.FileRepair do
 
   defp found_or_remake(file, instance, expected, original_ok?) do
     case good_elsewhere(file, instance, []) do
-      {[], []} ->
-        remake(file, instance, expected, original_ok?, [])
-
       {[], silent} ->
-        {unread(instance.variant_name, silent), false}
+        if silent == [] or remakeable?(instance, expected, original_ok?),
+          do: remake(file, instance, expected, original_ok?, []),
+          else: {unread(instance.variant_name, silent), false}
 
       {found, _silent} ->
         {Enum.map(
@@ -260,6 +259,13 @@ defmodule PhoenixKit.Modules.Storage.FileRepair do
          ), true}
     end
   end
+
+  # A size the file's set still asks for, while there is a good original to make
+  # it from. The original and a burned copy cannot be made again.
+  defp remakeable?(%{variant_name: "original"}, _expected, _original_ok?), do: false
+
+  defp remakeable?(%{variant_name: name}, expected, original_ok?),
+    do: original_ok? and Enum.any?(expected, fn {_dimension, n, _format} -> n == name end)
 
   defp unread(name, buckets),
     do: for(b <- buckets, do: action(name, :unreadable, bucket: b.name, bucket_uuid: b.uuid))

@@ -26058,10 +26058,15 @@ msgstr "no se ha podido conectar con el almacenamiento"
 msgid "the folder is not there, check that the disk is connected"
 msgstr "la carpeta no existe, compruebe que el disco está conectado"
 
+#: lib/modules/storage/web/error_text.ex:71
+#, elixir-autogen, elixir-format
+msgid "the folder's path is a file, not a folder"
+msgstr "la ruta de la carpeta es un archivo, no una carpeta"
+
 #: lib/modules/storage/web/error_text.ex:68
 #, elixir-autogen, elixir-format
-msgid "the folder is empty, check that the disk is connected; if it is a new, empty disk, put any file in the folder and run \"Fix all issues\""
-msgstr "la carpeta está vacía, compruebe que el disco está conectado; si es un disco nuevo y vacío, ponga cualquier archivo en la carpeta y ejecute «Arreglar todos los problemas»"
+msgid "the folder is empty, check that the disk is connected; if it is a new, empty disk, put any file in the folder, then run \"Fix all issues\" on each file"
+msgstr "la carpeta está vacía, compruebe que el disco está conectado; si es un disco nuevo y vacío, ponga cualquier archivo en la carpeta y ejecute después «Arreglar todos los problemas» en cada archivo"
 
 #: lib/modules/storage/web/error_text.ex:80
 #, elixir-autogen, elixir-format

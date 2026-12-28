@@ -69,11 +69,13 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.ErrorText do
   def unchecked(:empty_folder),
     do:
       gettext(
-        "the folder is empty, check that the disk is connected; if it is a new, empty disk, put any file in the folder and run \"Fix all issues\""
+        "the folder is empty, check that the disk is connected; if it is a new, empty disk, put any file in the folder, then run \"Fix all issues\" on each file"
       )
 
-  def unchecked(reason) when reason in [:no_folder, :not_a_folder],
+  def unchecked(:no_folder),
     do: gettext("the folder is not there, check that the disk is connected")
+
+  def unchecked(:not_a_folder), do: gettext("the folder's path is a file, not a folder")
 
   def unchecked(:no_bucket), do: phrase("NoSuchBucket")
   def unchecked(reason) when is_atom(reason), do: phrase(inspect(reason))
