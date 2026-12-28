@@ -56,6 +56,60 @@ defmodule PhoenixKit.MailerFailureModesTest.ClauselessInterceptProvider do
   def adapter_to_provider_name(_adapter, default), do: default
 end
 
+defmodule PhoenixKit.MailerFailureModesTest.ThrowingApiClient do
+  @moduledoc false
+  @behaviour Swoosh.ApiClient
+
+  @impl true
+  def post(_url, _headers, _body, _email), do: throw({:refused, "THROWN-SECRET"})
+end
+
+defmodule PhoenixKit.MailerFailureModesTest.ThrowingInterceptProvider do
+  @moduledoc false
+  # Tracking whose interceptor throws before anything is handed to a relay.
+  @behaviour PhoenixKit.Email.Provider
+
+  @impl true
+  def intercept_before_send(_email, _opts), do: throw("THROWN-SECRET")
+  @impl true
+  def handle_after_send(_email, _result), do: :ok
+  @impl true
+  def get_aws_region, do: ""
+  @impl true
+  def get_aws_access_key, do: ""
+  @impl true
+  def get_aws_secret_key, do: ""
+  @impl true
+  def aws_configured?, do: false
+  @impl true
+  def send_test_tracking_email(_recipient_email, _user_uuid), do: {:error, :not_supported}
+  @impl true
+  def adapter_to_provider_name(_adapter, default), do: default
+end
+
+defmodule PhoenixKit.MailerFailureModesTest.ThrowingAfterSendProvider do
+  @moduledoc false
+  # Tracking that throws once the relay has answered.
+  @behaviour PhoenixKit.Email.Provider
+
+  @impl true
+  def intercept_before_send(email, _opts), do: email
+  @impl true
+  def handle_after_send(_email, _result), do: throw("THROWN-SECRET")
+  @impl true
+  def get_aws_region, do: ""
+  @impl true
+  def get_aws_access_key, do: ""
+  @impl true
+  def get_aws_secret_key, do: ""
+  @impl true
+  def aws_configured?, do: false
+  @impl true
+  def send_test_tracking_email(_recipient_email, _user_uuid), do: {:error, :not_supported}
+  @impl true
+  def adapter_to_provider_name(_adapter, default), do: default
+end
+
 defmodule PhoenixKit.MailerFailureModesTest.ExitingInterceptProvider do
   @moduledoc false
   # Tracking whose interceptor exits before anything is handed to a relay.
@@ -256,6 +310,9 @@ defmodule PhoenixKit.MailerFailureModesTest do
   alias PhoenixKit.MailerFailureModesTest.RaisingEnqueueProvider
   alias PhoenixKit.MailerFailureModesTest.RaisingInterceptProvider
   alias PhoenixKit.MailerFailureModesTest.RecordingProvider
+  alias PhoenixKit.MailerFailureModesTest.ThrowingAfterSendProvider
+  alias PhoenixKit.MailerFailureModesTest.ThrowingApiClient
+  alias PhoenixKit.MailerFailureModesTest.ThrowingInterceptProvider
   alias PhoenixKit.Notifications.DeliveryWorker
   alias PhoenixKit.Settings
   alias PhoenixKit.Test.Fixtures
@@ -296,6 +353,9 @@ defmodule PhoenixKit.MailerFailureModesTest do
 
   @doc false
   def exits, do: exit(:relay_gone)
+
+  @doc false
+  def throws, do: throw(:relay_said_no)
 
   defp message do
     new()
@@ -412,6 +472,52 @@ defmodule PhoenixKit.MailerFailureModesTest do
       refute log =~ "boom"
     end
 
+    test "a throw in the adapter reads as maybe sent" do
+      put_env(:swoosh, :api_client, ThrowingApiClient)
+      uuid = brevo_connection()
+
+      log =
+        capture_log(fn ->
+          assert {:error, {:delivery_exception, :throw}} =
+                   Mailer.deliver_via_integration(message(), uuid)
+        end)
+
+      assert [_before, entry] = String.split(log, "[PhoenixKit.Mailer] send failed: ")
+      assert entry =~ "throw"
+      assert entry =~ "ThrowingApiClient.post/4"
+      refute log =~ "mail not sent"
+      refute log =~ "THROWN-SECRET"
+    end
+
+    test "a throw before the handoff reads as not sent" do
+      put_env(:phoenix_kit, :email_provider, ThrowingInterceptProvider)
+
+      log =
+        capture_log(fn ->
+          assert {:error, {:not_sent, :throw}} = Mailer.deliver_email(message())
+        end)
+
+      assert log =~ "[PhoenixKit.Mailer] mail not sent: throw"
+      assert log =~ "ThrowingInterceptProvider.intercept_before_send/2"
+      refute log =~ "THROWN-SECRET"
+    end
+
+    test "a throw after the relay answered keeps the relay's answer" do
+      put_env(:swoosh, :api_client, OkApiClient)
+      put_env(:phoenix_kit, :email_provider, ThrowingAfterSendProvider)
+      uuid = brevo_connection()
+
+      log =
+        capture_log(fn ->
+          assert {:ok, %{id: "test-message-id"}} =
+                   Mailer.deliver_via_integration(message(), uuid)
+        end)
+
+      assert log =~ "handle_after_send/2 threw; result kept"
+      assert log =~ "ThrowingAfterSendProvider.handle_after_send/2"
+      refute log =~ "THROWN-SECRET"
+    end
+
     test "not the exception's message" do
       put_env(:swoosh, :api_client, RaisingApiClient)
       uuid = brevo_connection()
@@ -444,9 +550,13 @@ defmodule PhoenixKit.MailerFailureModesTest do
     put_env(:phoenix_kit, :email_provider, RaisingAfterSendProvider)
     uuid = brevo_connection()
 
-    capture_log(fn ->
-      assert {:ok, %{id: "test-message-id"}} = Mailer.deliver_via_integration(message(), uuid)
-    end)
+    log =
+      capture_log(fn ->
+        assert {:ok, %{id: "test-message-id"}} = Mailer.deliver_via_integration(message(), uuid)
+      end)
+
+    assert log =~ "handle_after_send/2 raised RuntimeError; result kept"
+    assert log =~ "RaisingAfterSendProvider.handle_after_send/2"
   end
 
   test "the static Amazon SES mailer with a blank region is refused before the adapter" do
@@ -706,8 +816,10 @@ defmodule PhoenixKit.MailerFailureModesTest do
       end
     end
 
-    test "a raise or an exit inside the send keeps the stack of where it happened" do
-      for {kind, send} <- [error: &__MODULE__.raises/0, exit: &__MODULE__.exits/0] do
+    test "a raise, an exit or a throw inside the send keeps the stack of where it happened" do
+      for {kind, name} <- [error: :raises, exit: :exits, throw: :throws] do
+        send = Function.capture(__MODULE__, name, 0)
+
         stack =
           try do
             Mailer.within_send_deadline(Swoosh.Adapters.SMTP, send)
@@ -715,7 +827,6 @@ defmodule PhoenixKit.MailerFailureModesTest do
             ^kind, _reason -> __STACKTRACE__
           end
 
-        name = if kind == :error, do: :raises, else: :exits
         assert Enum.any?(stack, &match?({__MODULE__, ^name, 0, _}, &1)), "#{kind}: stack lost"
       end
     end

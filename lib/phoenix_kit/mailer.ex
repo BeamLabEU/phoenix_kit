@@ -334,6 +334,7 @@ defmodule PhoenixKit.Mailer do
         raised(error.__struct__, "#{inspect(error.__struct__)} raised", __STACKTRACE__)
     catch
       :exit, _reason -> raised(:exit, "exit", __STACKTRACE__)
+      :throw, _value -> raised(:throw, "throw", __STACKTRACE__)
     after
       restore_handoff(previous)
     end
@@ -527,13 +528,14 @@ defmodule PhoenixKit.Mailer do
       adapter_failed(error.__struct__, __STACKTRACE__)
   catch
     :exit, _reason -> adapter_failed(:exit, __STACKTRACE__)
+    :throw, _value -> adapter_failed(:throw, __STACKTRACE__)
   end
 
   # The log gets the kind of failure and the frames. Not the exception's
-  # message, the exit's reason or a frame's arguments: any of them can quote the
-  # message or the connection settings.
+  # message, the exit's reason, the thrown value or a frame's arguments: any of
+  # them can quote the message or the connection settings.
   defp adapter_failed(what, stacktrace) do
-    kind = if what == :exit, do: "exit", else: inspect(what)
+    kind = if what in [:exit, :throw], do: Atom.to_string(what), else: inspect(what)
     Logger.error("[PhoenixKit.Mailer] send failed: #{kind}\n#{frames(stacktrace)}")
 
     {:error, {:delivery_exception, what}}
@@ -541,7 +543,10 @@ defmodule PhoenixKit.Mailer do
 
   # Module, function, arity, file and line of each frame.
   defp frames(stacktrace) do
-    stacktrace |> Enum.map(&Stacktrace.without_arguments/1) |> Exception.format_stacktrace()
+    stacktrace
+    |> Enum.map(&Stacktrace.without_arguments/1)
+    |> Exception.format_stacktrace()
+    |> String.trim_trailing()
   end
 
   # gen_smtp bounds only the TCP connect with `:timeout`; it then reads every
@@ -577,34 +582,38 @@ defmodule PhoenixKit.Mailer do
         rescue
           error -> {:raised, error, __STACKTRACE__}
         catch
-          :exit, reason -> {:exited, reason, __STACKTRACE__}
+          kind, reason -> {:caught, kind, reason, __STACKTRACE__}
         end
       end)
 
     case Task.yield(task, deadline || smtp_send_timeout()) || Task.shutdown(task, :brutal_kill) do
       {:ok, {:returned, result}} -> result
       {:ok, {:raised, error, stacktrace}} -> reraise error, stacktrace
-      # Raised again with the task's frames: `exit/1` here would lose them.
-      {:ok, {:exited, reason, stacktrace}} -> :erlang.raise(:exit, reason, stacktrace)
+      # An exit or a throw, raised again with the task's frames. Uncaught in the
+      # task it would take the caller down with it.
+      {:ok, {:caught, kind, reason, stacktrace}} -> :erlang.raise(kind, reason, stacktrace)
       _timed_out -> {:error, {:delivery_exception, :timeout}}
     end
   end
 
   def within_send_deadline(_adapter, send, nil), do: send.()
 
-  # The relay has already answered by now: a raise in the tracking callback
+  # The relay has already answered by now: a failure in the tracking callback
   # must neither crash the caller nor turn a sent message into an error
   # (an Oban job retrying on it would send the message twice).
   defp after_send(email, result) do
     Provider.current().handle_after_send(email, result)
   rescue
-    error ->
-      Logger.error(
-        "[PhoenixKit.Mailer] handle_after_send/2 raised #{inspect(error.__struct__)}; result kept"
-      )
+    error -> after_send_failed("raised #{inspect(error.__struct__)}", __STACKTRACE__)
   catch
-    :exit, _reason ->
-      Logger.error("[PhoenixKit.Mailer] handle_after_send/2 exited; result kept")
+    :exit, _reason -> after_send_failed("exited", __STACKTRACE__)
+    :throw, _value -> after_send_failed("threw", __STACKTRACE__)
+  end
+
+  defp after_send_failed(what, stacktrace) do
+    Logger.error(
+      "[PhoenixKit.Mailer] handle_after_send/2 #{what}; result kept\n#{frames(stacktrace)}"
+    )
   end
 
   # One line per message handed to an adapter: what it was, who it went to
