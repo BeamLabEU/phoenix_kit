@@ -918,9 +918,12 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
               |> assign(:selected_uuids, selected_uuids)
 
             _ ->
-              # Upload failed - show error message
-              put_flash(
-                socket,
+              # Upload failed - show error message. The consume postponed, so
+              # a resumable upload keeps the bytes it received; the entry is
+              # cancelled rather than left in the upload.
+              socket
+              |> drop_upload_entry(entry.ref)
+              |> put_flash(
                 :error,
                 gettext(
                   "Upload failed: No storage buckets configured. Please configure at least one storage bucket before uploading files."
@@ -940,9 +943,11 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
   defp refuse_upload(socket, entry) do
     file = %{ref: entry.ref, key: UploadManager.client_key(entry), size: entry.client_size}
 
+    others = Enum.reject(socket.assigns.refused_uploads, &(&1.ref == entry.ref))
+
     socket
     |> drop_upload_entry(entry.ref)
-    |> assign(:refused_uploads, socket.assigns.refused_uploads ++ [file])
+    |> assign(:refused_uploads, others ++ [file])
   end
 
   # A file handed over again is a new entry: the refusal of the old one is over.
@@ -993,14 +998,15 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
           _ = maybe_set_folder(file, socket.assigns[:scope_folder_id])
           {:ok, file.uuid}
 
-        # A file that could not be saved leaves the upload too.
+        # Postponed, not taken: `ResumableUpload.consume/3` deletes the received
+        # bytes of a file it hands over, and they would have to be sent again.
         {:error, reason} ->
           Logger.error("Upload failed: #{inspect(reason)}")
-          {:ok, :error}
+          {:postpone, :error}
       end
     else
       Logger.error("Upload failed: No authenticated user")
-      {:ok, :error}
+      {:postpone, :error}
     end
   end
 

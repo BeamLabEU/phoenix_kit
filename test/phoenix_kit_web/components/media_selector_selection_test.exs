@@ -275,7 +275,6 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorSelectionTest do
     end
 
     # The upload manager hands a queued file over after the filter has changed.
-    # The upload manager hands a queued file over after the filter has changed.
     test "a queued file is taken if it fits the type chosen now or when it was picked",
          %{conn: conn, scope: scope} do
       {:ok, view, _html} = open(conn, scope)
@@ -405,6 +404,82 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorSelectionTest do
 
       assert eventually(fn -> not (render(view) =~ "data-pk-upload-entry") end)
       refute Repo.get_by(StorageFile, original_file_name: "orphan.png")
+    end
+
+    # A plain file where the local bucket expects its folder: every write fails.
+    defp break_storage! do
+      path = Path.join(System.tmp_dir!(), "pk_blocked_#{System.unique_integer([:positive])}")
+      File.write!(path, "")
+      on_exit(fn -> File.rm(path) end)
+      point_buckets_at(path)
+    end
+
+    defp point_buckets_at(path) do
+      for bucket <- Storage.list_buckets() do
+        {:ok, _} = Storage.update_bucket(bucket, %{endpoint: path})
+      end
+
+      :persistent_term.erase(:phoenix_kit_buckets_cache)
+    end
+
+    # What the browser's uploader is told when it offers this file: where the
+    # server assembles it and how much of it is there already.
+    defp resumable_meta(name, content) do
+      entry = %{client_name: name, client_size: byte_size(content), client_last_modified: 1}
+      user = PhoenixKit.Users.Auth.get_user(Process.get(:owner_uuid))
+
+      socket = %Phoenix.LiveView.Socket{
+        endpoint: PhoenixKitWeb.Endpoint,
+        assigns: %{__changed__: %{}, phoenix_kit_current_user: user}
+      }
+
+      {:ok, meta, _} = PhoenixKitWeb.ResumableUpload.external().(entry, socket)
+      meta
+    end
+
+    test "a file that could not be stored keeps its received bytes",
+         %{conn: conn, scope: scope} do
+      {:ok, _} = PhoenixKit.Settings.update_setting("storage_resumable_uploads", "true")
+      parts = Path.join(System.tmp_dir!(), "pk_parts_#{System.unique_integer([:positive])}")
+      Application.put_env(:phoenix_kit, :resumable_upload_dir, parts)
+
+      on_exit(fn ->
+        Application.delete_env(:phoenix_kit, :resumable_upload_dir)
+        File.rm_rf(parts)
+      end)
+
+      store_jobs!()
+      break_storage!()
+      {:ok, view, _html} = open(conn, scope, user: Process.get(:owner_uuid))
+
+      content = "resumable bytes #{System.unique_integer()}"
+      %{path: path} = resumable_meta("big.png", content)
+      File.mkdir_p!(Path.dirname(path))
+      # The JavaScript uploader does not run here: the bytes arrive by hand.
+      File.write!(path, content)
+
+      send_file = fn ->
+        view
+        |> file_input("#picker-upload-form", :media_files, [
+          %{name: "big.png", content: content, type: "image/png", last_modified: 1}
+        ])
+        |> render_upload("big.png")
+      end
+
+      send_file.()
+
+      refute Repo.get_by(StorageFile, original_file_name: "big.png")
+      assert File.read!(path) == content
+      refute render(view) =~ "data-pk-upload-entry"
+
+      point_buckets_at(Path.join(System.tmp_dir!(), "pk_selector_accept"))
+      # Sent again: the server answers that it holds every byte already.
+      assert resumable_meta("big.png", content).offset == byte_size(content)
+
+      send_file.()
+
+      assert Repo.get_by(StorageFile, original_file_name: "big.png")
+      refute File.exists?(path)
     end
 
     # A dropped channel reports to the LiveView after the call that dropped it.
