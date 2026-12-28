@@ -173,15 +173,16 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorSelectionTest do
       do:
         view |> element("form#picker-type-filter select") |> render_change(%{"filter" => filter})
 
-    # The preflight is where the server checks a file against the list. The
-    # upload starts by itself, so a refusal comes back inside an `:ok` reply.
-    defp offer(view, name, type) do
-      {:ok, reply} =
-        view
-        |> file_input("#picker-upload-form", :media_files, [
-          %{name: name, content: "x", type: type}
-        ])
-        |> preflight_upload()
+    defp input(view, name, type, content, attrs \\ %{}) do
+      file_input(view, "#picker-upload-form", :media_files, [
+        Map.merge(%{name: name, content: content, type: type}, attrs)
+      ])
+    end
+
+    # The preflight is where the server checks a file. The upload starts by
+    # itself, so a refusal comes back inside an `:ok` reply.
+    defp offer(view, name, type, attrs \\ %{}) do
+      {:ok, reply} = view |> input(name, type, "x", attrs) |> preflight_upload()
 
       reply.errors |> Map.values() |> List.flatten()
     end
@@ -225,21 +226,6 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorSelectionTest do
       assert offer(view, "photo.png", "image/png") == [:not_accepted]
     end
 
-    defp set(view, changes) do
-      send(view.pid, {:set, changes})
-      render(view)
-    end
-
-    # The list is replaced once the finished file has left the upload, which
-    # happens after the callback that took it.
-    defp eventually(check, attempts \\ 100) do
-      cond do
-        check.() -> true
-        attempts == 0 -> false
-        true -> Process.sleep(20) && eventually(check, attempts - 1)
-      end
-    end
-
     test "a reopened picker takes its own filter's files again", %{conn: conn, scope: scope} do
       {:ok, view, _html} = open(conn, scope)
 
@@ -257,10 +243,10 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorSelectionTest do
       set(view, filter: :audio, lock: true, show: true)
 
       assert offer(view, "song.mp3", "audio/mpeg") == []
+      assert offer(view, "photo.png", "image/png") == [:not_accepted]
     end
 
-    test "a refused file does not hold the list of the previous filter",
-         %{conn: conn, scope: scope} do
+    test "a refusal does not outlive the filter that made it", %{conn: conn, scope: scope} do
       {:ok, view, _html} = open(conn, scope, filter: :video)
       assert offer(view, "photo.png", "image/png") == [:not_accepted]
 
@@ -270,31 +256,123 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorSelectionTest do
       assert offer(view, "photo.png", "image/png") == []
     end
 
+    test "the file input carries the type in force", %{conn: conn, scope: scope} do
+      {:ok, view, _html} = open(conn, scope)
+      tagged = &has_element?(view, ~s(#picker-upload-form input[data-pk-upload-tag="#{&1}"]))
+
+      assert tagged.("image")
+      choose(view, "video")
+      assert tagged.("video")
+    end
+
+    # The upload manager hands a queued file over after the filter has changed.
+    test "a queued file is judged by the type chosen when it was picked",
+         %{conn: conn, scope: scope} do
+      {:ok, view, _html} = open(conn, scope)
+      choose(view, "video")
+
+      for name <- ~w(one.png two.png three.png) do
+        assert offer(view, name, "image/png", %{meta: %{"pk_type" => "image"}}) == []
+      end
+
+      assert offer(view, "photo.png", "image/png") == [:not_accepted]
+
+      assert offer(view, "clip.mp4", "video/mp4", %{meta: %{"pk_type" => "image"}}) ==
+               [:not_accepted]
+    end
+
+    test "a locked type holds whatever a file is tagged with", %{conn: conn, scope: scope} do
+      {:ok, view, _html} = open(conn, scope, filter: :audio, lock: true)
+
+      assert offer(view, "photo.png", "image/png", %{meta: %{"pk_type" => "image"}}) ==
+               [:not_accepted]
+
+      assert offer(view, "photo2.png", "image/png", %{meta: %{"pk_type" => "all"}}) ==
+               [:not_accepted]
+    end
+
+    test "cancelling a file that is already gone leaves the page running",
+         %{conn: conn, scope: scope} do
+      {:ok, view, _html} = open(conn, scope)
+
+      view
+      |> with_target("#media-selector-modal-backdrop-picker")
+      |> render_hook("cancel_upload", %{"ref" => "gone"})
+
+      assert Process.alive?(view.pid)
+      assert offer(view, "photo.png", "image/png") == []
+    end
+
+    test "a LiveView without the validator option is not handed it" do
+      older = %{__struct__: Phoenix.LiveView.UploadConfig}
+
+      refute MediaSelectorModal.upload_validator_supported?(older)
+      assert MediaSelectorModal.upload_validator_supported?()
+      refute Keyword.has_key?(MediaSelectorModal.upload_options(:rule, false), :validator)
+      assert is_function(MediaSelectorModal.upload_options(:rule, true)[:validator], 1)
+    end
+
+    defp store_jobs! do
+      start_supervised!(
+        {Oban, name: Oban, repo: PhoenixKit.Test.Repo, testing: :manual, queues: [], plugins: []}
+      )
+    end
+
     test "a filter chosen while a file is on its way does not cut it off", %{
       conn: conn,
       scope: scope
     } do
-      start_supervised!(
-        {Oban, name: Oban, repo: PhoenixKit.Test.Repo, testing: :manual, queues: [], plugins: []}
-      )
-
+      store_jobs!()
       {:ok, view, _html} = open(conn, scope, user: Process.get(:owner_uuid))
-
-      input =
-        file_input(view, "#picker-upload-form", :media_files, [
-          %{name: "slow.png", content: "fake png bytes", type: "image/png"}
-        ])
+      input = input(view, "slow.png", "image/png", "fake png bytes")
 
       render_upload(input, "slow.png", 50)
       choose(view, "video")
-      # Still the list the file was taken under.
-      assert ".png" in accept(view)
+      assert "video/*" in accept(view)
 
       render_upload(input, "slow.png", 50)
 
-      assert eventually(fn -> "video/*" in accept(view) end)
       assert Repo.get_by(StorageFile, original_file_name: "slow.png")
-      refute render(view) =~ "Only video files can be added here."
+      refute render(view) =~ "data-pk-upload-entry"
+    end
+
+    test "a type the caller locks while a file is on its way stops it", %{
+      conn: conn,
+      scope: scope
+    } do
+      store_jobs!()
+      {:ok, view, _html} = open(conn, scope, user: Process.get(:owner_uuid))
+      input = input(view, "late.png", "image/png", "fake png bytes")
+
+      render_upload(input, "late.png", 30)
+      set(view, filter: :video, lock: true)
+      render_upload(input, "late.png", 30)
+
+      assert eventually(fn -> not (render(view) =~ "data-pk-upload-entry") end)
+      refute Repo.get_by(StorageFile, original_file_name: "late.png")
+    end
+
+    test "a file that could not be saved leaves the upload", %{conn: conn, scope: scope} do
+      {:ok, view, _html} = open(conn, scope)
+
+      view |> input("orphan.png", "image/png", "fake png bytes") |> render_upload("orphan.png")
+
+      assert eventually(fn -> not (render(view) =~ "data-pk-upload-entry") end)
+      refute Repo.get_by(StorageFile, original_file_name: "orphan.png")
+    end
+
+    # A dropped channel reports to the LiveView after the call that dropped it.
+    defp eventually(check, attempts \\ 100) do
+      cond do
+        check.() -> true
+        attempts == 0 -> false
+        true -> Process.sleep(20) && eventually(check, attempts - 1)
+      end
+    end
+
+    defp set(view, changes) do
+      send(view.pid, {:set, changes})
+      render(view)
     end
   end
 

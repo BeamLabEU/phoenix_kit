@@ -11182,7 +11182,7 @@
         if (!files.length) return;
       }
 
-      this._take(files);
+      this._take(files, input.getAttribute("data-pk-upload-tag"));
     },
 
     // A drop on the drop zone of this upload. LiveView keeps the files of a
@@ -11214,9 +11214,13 @@
       input.dispatchEvent(new Event("input", { bubbles: true }));
     },
 
-    _take: function(files) {
+    _take: function(files, tag) {
       this.leftovers = withoutPicked(this.leftovers, files);
-      this.queue.add(files);
+      // A page can mark its file input (`data-pk-upload-tag`) with what was
+      // in force when the files were picked (a type filter, say). They are
+      // handed over later, so each takes the mark along and the server reads
+      // it as `client_meta`.
+      this.queue.add(files).forEach(function(it) { it.tag = tag; });
       this.sync();
     },
 
@@ -11319,6 +11323,12 @@
       var queue = this.queue;
       items.forEach(function(it) { dt.items.add(queue.fileToFeed(it)); });
       input.files = dt.files;
+      // LiveView asks `file.meta()` of the files it reads off the input.
+      var handed = Array.prototype.slice.call(input.files);
+      items.forEach(function(it, i) {
+        var tag = it.tag;
+        if (tag && handed[i]) handed[i].meta = function() { return { pk_type: tag }; };
+      });
       // Keep identity only. A finished upload may be the last pick on this page.
       this.fed = new WeakSet(Array.prototype.slice.call(input.files));
       var ev = new Event("input", { bubbles: true });

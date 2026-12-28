@@ -207,7 +207,12 @@
                       </div>
                     </div>
                   </label>
-                  <.live_file_input upload={@uploads.media_files} class="hidden" />
+                  <.live_file_input
+                    upload={@uploads.media_files}
+                    accept={accept_hint(@file_type_filter)}
+                    data-pk-upload-tag={@file_type_filter}
+                    class="hidden"
+                  />
                 </div>
 
                 <%!-- The upload queue: sends a few files at a time and lists each
