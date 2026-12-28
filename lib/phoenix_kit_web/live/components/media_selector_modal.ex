@@ -311,9 +311,21 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorModal do
   # browser's own audio detection both read it as audio, so inviting it into a
   # video picker only got it refused by `upload_type_allowed?/2` afterwards.
   # (Ogg video is `.ogv`, which stays above.)
-  defp accept_for(:video), do: ~w(.mp4 .mov .webm .mkv .avi .m4v .ogv)
-  defp accept_for(:audio), do: ~w(.mp3 .m4a .aac .wav .flac .oga .ogg .opus .weba)
+  defp accept_for(:video),
+    do: known_extensions(~w(.mp4 .mov .webm .mkv .avi .m4v .ogv), "video/*")
+
+  defp accept_for(:audio),
+    do: known_extensions(~w(.mp3 .m4a .aac .wav .flac .oga .ogg .opus .weba), "audio/*")
+
   defp accept_for(_), do: :any
+
+  # `allow_upload/3` raises on an extension `mime` has no type for, and which
+  # ones it knows depends on the host's `config :mime`: by default `.mkv`,
+  # `.m4v`, `.m4a`, `.flac` and `.ogg` are unknown. Those are taken by the
+  # family wildcard instead, when the browser names a type of that family.
+  defp known_extensions(extensions, wildcard) do
+    Enum.filter(extensions, fn "." <> extension -> MIME.has_type?(extension) end) ++ [wildcard]
+  end
 
   # Heading fallback when the caller passes no `title`. Only a LOCKED filter
   # speaks in the title — an unlocked filter is a starting point the user can

@@ -25,6 +25,7 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorSelectionTest do
          scope: session["scope"],
          mode: String.to_existing_atom(session["mode"] || "single"),
          lock: session["lock"] || false,
+         filter: String.to_existing_atom(session["filter"] || "image"),
          browse: Map.get(session, "browse", true)
        )}
     end
@@ -38,7 +39,7 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorSelectionTest do
         mode={@mode}
         selected_uuids={[]}
         scope_folder_id={@scope}
-        file_type_filter={:image}
+        file_type_filter={@filter}
         lock_file_type={@lock}
         browse={@browse}
         phoenix_kit_current_user={nil}
@@ -84,6 +85,7 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorSelectionTest do
         "scope" => scope && scope.uuid,
         "mode" => to_string(Keyword.get(opts, :mode, :single)),
         "lock" => Keyword.get(opts, :lock, false),
+        "filter" => to_string(Keyword.get(opts, :filter, :image)),
         "browse" => Keyword.get(opts, :browse, true)
       }
     )
@@ -128,6 +130,92 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorSelectionTest do
 
     assert LazyHTML.attribute(in_forms, "name") == LazyHTML.attribute(fields, "name")
     assert has_element?(view, "form#picker-type-filter select[name=filter]")
+  end
+
+  # With storage configured the picker allows uploads, and the `accept` list
+  # follows the type filter: `allow_upload/3` raises on an extension it has no
+  # MIME type for.
+  describe "the upload's accept list, with storage configured" do
+    setup do
+      # LiveView's own uploader, so the preflight runs over its channel.
+      {:ok, _} = PhoenixKit.Settings.update_setting("storage_resumable_uploads", "false")
+
+      {:ok, _bucket} =
+        Storage.create_bucket(%{
+          name: "selector-accept-#{System.unique_integer([:positive])}",
+          provider: "local",
+          endpoint: Path.join(System.tmp_dir!(), "pk_selector_accept"),
+          enabled: true,
+          priority: 0
+        })
+
+      :ok
+    end
+
+    defp accept(view) do
+      view
+      |> render()
+      |> LazyHTML.from_fragment()
+      |> LazyHTML.query("#picker-upload-form input[type=file]")
+      |> LazyHTML.attribute("accept")
+      |> Enum.flat_map(&String.split(&1, ","))
+    end
+
+    defp choose(view, filter),
+      do:
+        view |> element("form#picker-type-filter select") |> render_change(%{"filter" => filter})
+
+    # The preflight is where the server checks a file against the list. The
+    # upload starts by itself, so a refusal comes back inside an `:ok` reply.
+    defp offer(view, name, type) do
+      {:ok, reply} =
+        view
+        |> file_input("#picker-upload-form", :media_files, [
+          %{name: name, content: "x", type: type}
+        ])
+        |> preflight_upload()
+
+      reply.errors |> Map.values() |> List.flatten()
+    end
+
+    test "every value of the type filter can be chosen", %{conn: conn, scope: scope} do
+      {:ok, view, _html} = open(conn, scope, filter: :all)
+
+      choose(view, "image")
+      assert ".png" in accept(view)
+
+      choose(view, "video")
+      assert ".mp4" in accept(view)
+      assert "video/*" in accept(view)
+
+      choose(view, "audio")
+      assert ".mp3" in accept(view)
+      assert "audio/*" in accept(view)
+
+      choose(view, "all")
+      assert accept(view) == []
+    end
+
+    test "a picker locked to video or audio opens", %{conn: conn, scope: scope} do
+      for filter <- [:video, :audio] do
+        {:ok, view, _html} = open(conn, scope, filter: filter, lock: true)
+        assert "#{filter}/*" in accept(view)
+      end
+    end
+
+    test "a type the list cannot name by extension is still taken", %{conn: conn, scope: scope} do
+      {:ok, video, _html} = open(conn, scope, filter: :video, lock: true)
+      assert offer(video, "clip.mkv", "video/x-matroska") == []
+
+      {:ok, audio, _html} = open(conn, scope, filter: :audio, lock: true)
+      assert offer(audio, "song.flac", "audio/flac") == []
+    end
+
+    test "a file of another family is refused", %{conn: conn, scope: scope} do
+      {:ok, view, _html} = open(conn, scope, filter: :video, lock: true)
+
+      assert offer(view, "photo.png", "image/png") == [:not_accepted]
+    end
   end
 
   test "a file the picker lists is picked", %{conn: conn, scope: scope} do
