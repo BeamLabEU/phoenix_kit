@@ -220,6 +220,20 @@ defmodule PhoenixKit.Integration.Sitemap.SeoStepAsideTest do
       assert has_element?(view, "#sitemap-regenerate-off", "nothing to regenerate")
     end
 
+    test "a reconnect does not send the read-only page's selects back", %{conn: conn} do
+      {:ok, _} = Settings.update_boolean_setting("sitemap_enabled", true)
+      {user, _token} = create_admin_user()
+
+      {:ok, view, _html} =
+        conn
+        |> Phoenix.ConnTest.init_test_session(%{})
+        |> log_in_user(user)
+        |> live(Routes.path("/admin/settings/sitemap"))
+
+      assert has_element?(view, ~s(#sitemap-style-form[phx-auto-recover="ignore"]))
+      assert has_element?(view, ~s(#sitemap-interval-form[phx-auto-recover="ignore"]))
+    end
+
     test "the router dispatches to core's controller and declares the settings page" do
       router = compile_router()
 
