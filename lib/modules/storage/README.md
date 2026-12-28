@@ -972,6 +972,10 @@ unreachable or failed gives **Could not check**: a repair writes nothing over
 such a copy and gives no object up as lost while such a bucket may hold it.
 A size is still made again from an intact original: it takes a new key.
 
+A request for a size whose object is gone queues `RemakeLostSizesJob`: at most
+one a day per file, and it makes only the sizes that the buckets recording them
+answer they do not have.
+
 - **S3 keys need the right to list the bucket.** Without it S3 refuses a
   missing object (403) the same way it refuses any other, so a lost file in
   that bucket is never reported as missing, only as "Could not check".
