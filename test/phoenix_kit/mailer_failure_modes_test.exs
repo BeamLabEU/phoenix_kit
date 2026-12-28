@@ -31,6 +31,31 @@ defmodule PhoenixKit.MailerFailureModesTest.ClauselessApiClient do
   def accept(:never, _headers, _body, _email), do: :ok
 end
 
+defmodule PhoenixKit.MailerFailureModesTest.ClauselessInterceptProvider do
+  @moduledoc false
+  # Tracking that fails with no matching clause, the whole message among the
+  # arguments of the frame.
+  @behaviour PhoenixKit.Email.Provider
+
+  @impl true
+  def intercept_before_send(email, opts), do: accept(email, opts)
+  def accept(:never, _opts), do: :ok
+  @impl true
+  def handle_after_send(_email, _result), do: :ok
+  @impl true
+  def get_aws_region, do: ""
+  @impl true
+  def get_aws_access_key, do: ""
+  @impl true
+  def get_aws_secret_key, do: ""
+  @impl true
+  def aws_configured?, do: false
+  @impl true
+  def send_test_tracking_email(_recipient_email, _user_uuid), do: {:error, :not_supported}
+  @impl true
+  def adapter_to_provider_name(_adapter, default), do: default
+end
+
 defmodule PhoenixKit.MailerFailureModesTest.ExitingInterceptProvider do
   @moduledoc false
   # Tracking whose interceptor exits before anything is handed to a relay.
@@ -220,6 +245,7 @@ defmodule PhoenixKit.MailerFailureModesTest do
   alias PhoenixKit.Integrations
   alias PhoenixKit.Mailer
   alias PhoenixKit.MailerFailureModesTest.ClauselessApiClient
+  alias PhoenixKit.MailerFailureModesTest.ClauselessInterceptProvider
   alias PhoenixKit.MailerFailureModesTest.ExitingApiClient
   alias PhoenixKit.MailerFailureModesTest.ExitingInterceptProvider
   alias PhoenixKit.MailerFailureModesTest.NilCallingApiClient
@@ -355,6 +381,35 @@ defmodule PhoenixKit.MailerFailureModesTest do
       refute log =~ "xkeysib-test"
       refute log =~ "BODY-MARKER-7f3a"
       refute log =~ "to@example.com"
+      refute log =~ "mail not sent"
+    end
+
+    test "one entry for a failure around the adapter, without any argument" do
+      put_env(:phoenix_kit, :email_provider, ClauselessInterceptProvider)
+      email = text_body(message(), "BODY-MARKER-7f3a")
+
+      log =
+        capture_log(fn ->
+          assert {:error, {:not_sent, FunctionClauseError}} = Mailer.deliver_email(email)
+        end)
+
+      assert [_before, entry] = String.split(log, "[PhoenixKit.Mailer] mail not sent: ")
+      assert entry =~ "FunctionClauseError raised"
+      assert entry =~ "ClauselessInterceptProvider.accept/2"
+      assert entry =~ ~r/mailer_failure_modes_test\.exs:\d+/
+      refute log =~ "send failed"
+      refute log =~ "BODY-MARKER-7f3a"
+      refute log =~ "to@example.com"
+    end
+
+    test "not the reason of an exit around the adapter" do
+      put_env(:phoenix_kit, :email_provider, ExitingInterceptProvider)
+
+      log = capture_log(fn -> Mailer.deliver_email(message()) end)
+
+      assert log =~ "[PhoenixKit.Mailer] mail not sent: exit"
+      assert log =~ "ExitingInterceptProvider.intercept_before_send/2"
+      refute log =~ "boom"
     end
 
     test "not the exception's message" do

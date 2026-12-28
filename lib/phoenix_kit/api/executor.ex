@@ -1330,19 +1330,9 @@ defmodule PhoenixKit.API.Executor do
 
   defp without_undefined_call(stacktrace, _error), do: stacktrace
 
-  # A stacktrace frame with its arguments replaced by their count: the
-  # `{module, function, arguments, location}` of a call and the
-  # `{fun, arguments, location}` of an anonymous function. Public only for
-  # its test: the second form does not occur in a stacktrace the BEAM builds
-  # today.
+  # `PhoenixKit.Utils.Stacktrace`, shared with other logs.
   @doc false
-  def without_arguments({module, function, arguments, location}) when is_list(arguments),
-    do: {module, function, length(arguments), location}
-
-  def without_arguments({fun, arguments, location}) when is_list(arguments),
-    do: {fun, length(arguments), location}
-
-  def without_arguments(frame), do: frame
+  defdelegate without_arguments(frame), to: PhoenixKit.Utils.Stacktrace
 
   defp crashed(state, what) do
     Logger.error(

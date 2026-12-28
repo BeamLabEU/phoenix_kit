@@ -35,6 +35,7 @@ defmodule PhoenixKit.Mailer do
   alias PhoenixKit.Mailer.SmtpTransport
   alias PhoenixKit.Users.Auth.User
   alias PhoenixKit.Users.MagicLink
+  alias PhoenixKit.Utils.Stacktrace
 
   require Logger
 
@@ -313,7 +314,8 @@ defmodule PhoenixKit.Mailer do
   # covers the adapter call; this covers everything around it — the tracking
   # interceptor and the queue offer (a provider's own code), the credential
   # read on a database that just went away — so a caller in an auth flow gets
-  # `{:error, _}` whatever failed. Only the exception's module is kept.
+  # `{:error, _}` whatever failed. The caller gets only the exception's module;
+  # the log also gets where it failed, as with `guarded_send/1`.
   #
   # The reason says whether the message can have left: a raise before the
   # message was offered to a queue or handed to an adapter is
@@ -328,16 +330,17 @@ defmodule PhoenixKit.Mailer do
     try do
       send.()
     rescue
-      error -> raised(error.__struct__, "#{inspect(error.__struct__)} raised")
+      error ->
+        raised(error.__struct__, "#{inspect(error.__struct__)} raised", __STACKTRACE__)
     catch
-      :exit, _reason -> raised(:exit, "exit")
+      :exit, _reason -> raised(:exit, "exit", __STACKTRACE__)
     after
       restore_handoff(previous)
     end
   end
 
-  defp raised(what, description) do
-    Logger.error("[PhoenixKit.Mailer] mail not sent: #{description}")
+  defp raised(what, description, stacktrace) do
+    Logger.error("[PhoenixKit.Mailer] mail not sent: #{description}\n#{frames(stacktrace)}")
 
     if Process.get(@handoff_key) == true,
       do: {:error, {:delivery_exception, what}},
@@ -526,25 +529,20 @@ defmodule PhoenixKit.Mailer do
     :exit, _reason -> adapter_failed(:exit, __STACKTRACE__)
   end
 
-  # The log gets the kind of failure and the frames as module, function, arity,
-  # file and line. Not the exception's message, the exit's reason or a frame's
-  # arguments: any of them can quote the message or the connection settings.
+  # The log gets the kind of failure and the frames. Not the exception's
+  # message, the exit's reason or a frame's arguments: any of them can quote the
+  # message or the connection settings.
   defp adapter_failed(what, stacktrace) do
     kind = if what == :exit, do: "exit", else: inspect(what)
-    frames = stacktrace |> Enum.map(&bare_frame/1) |> Exception.format_stacktrace()
-    Logger.error("[PhoenixKit.Mailer] send failed: #{kind}\n#{frames}")
+    Logger.error("[PhoenixKit.Mailer] send failed: #{kind}\n#{frames(stacktrace)}")
 
     {:error, {:delivery_exception, what}}
   end
 
-  defp bare_frame({module, function, arguments, location}),
-    do: {module, function, arity(arguments), Keyword.take(location, [:file, :line])}
-
-  defp bare_frame({function, arguments, location}),
-    do: {function, arity(arguments), Keyword.take(location, [:file, :line])}
-
-  defp arity(arguments) when is_list(arguments), do: length(arguments)
-  defp arity(arity), do: arity
+  # Module, function, arity, file and line of each frame.
+  defp frames(stacktrace) do
+    stacktrace |> Enum.map(&Stacktrace.without_arguments/1) |> Exception.format_stacktrace()
+  end
 
   # gen_smtp bounds only the TCP connect with `:timeout`; it then reads every
   # reply with a fixed 20-minute timeout, so a relay that accepts the
