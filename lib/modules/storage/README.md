@@ -379,7 +379,9 @@ revision that placed it
 fewer than `min_copies_on_write` copies fails, and what it wrote is removed
 (`Storage.undo_store/3`, under the key's directory lock, and only when no
 row names the key and no other upload into its directory is in flight:
-keys are content-addressed).
+keys are content-addressed). Writing a lost original again, where the key may
+still hold the object (`keep_existing:`), takes it back only from the buckets
+that answered, before the write, that they had nothing there.
 
 **Serving** (`Locations.ranked/2`): a key's recorded buckets in the
 **served file's own** profile order (`file_uuid:` on `get_file_access/2`

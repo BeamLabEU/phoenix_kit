@@ -183,6 +183,82 @@ defmodule PhoenixKit.Modules.Storage.ImageEditingTest do
     out |> String.split() |> Enum.map(&String.to_integer/1)
   end
 
+  describe "uploading again around an edit" do
+    defp upload_again(user, path) do
+      sha = :sha256 |> :crypto.hash(File.read!(path)) |> Base.encode16(case: :lower)
+      Storage.store_file_in_buckets(path, "image", user.uuid, sha, "jpg", "photo.jpg")
+    end
+
+    defp fetch!(key, path) do
+      {:ok, _} = Manager.retrieve_file(key, destination_path: path)
+      :sha256 |> :crypto.hash(File.read!(path)) |> Base.encode16(case: :lower)
+    end
+
+    test "the edited bytes, once lost, go back under the edit's key", ctx do
+      edited = edit!(ctx.photo, %{"rotate" => 90}, ctx)
+      %{file_name: key} = Storage.get_file_instance_by_name(edited.uuid, "original")
+      copy = Path.join(ctx.tmp, "edited.jpg")
+      sha = fetch!(key, copy)
+      before = keys(edited.uuid)
+      :ok = Manager.delete_file(key)
+
+      assert {:ok, file, :duplicate} = upload_again(ctx.owner, copy)
+      assert file.uuid == edited.uuid
+      assert keys(edited.uuid) == before
+      assert object_sha256(key) == sha
+    end
+
+    # An edit writes the sum into the row, so an edited file's row without one
+    # says nothing about which bytes belong at its key.
+    test "an edited file whose original row has no checksum is left alone", ctx do
+      edited = edit!(ctx.photo, %{"rotate" => 90}, ctx)
+      %{file_name: key} = original = Storage.get_file_instance_by_name(edited.uuid, "original")
+      copy = Path.join(ctx.tmp, "edited.jpg")
+      fetch!(key, copy)
+
+      Repo.update_all(
+        from(i in Storage.FileInstance, where: i.uuid == ^original.uuid),
+        set: [checksum: ""]
+      )
+
+      :ok = Manager.delete_file(key)
+
+      assert {:error, reason} = upload_again(ctx.owner, copy)
+      assert reason =~ "not recorded with these bytes"
+      refute exists?(key)
+    end
+
+    test "the queued job writes a lost size again under the same row", ctx do
+      original = Storage.get_file_instance_by_name(ctx.photo.uuid, "original")
+      size = Storage.get_file_instance_by_name(ctx.photo.uuid, "thumbnail")
+      :ok = Manager.delete_file(original.file_name)
+      :ok = Manager.delete_file(size.file_name)
+
+      assert {:ok, _, :duplicate} = upload_again(ctx.owner, Path.join(ctx.tmp, "photo.jpg"))
+      refute exists?(size.file_name)
+
+      assert :ok =
+               ProcessFileJob.perform(%Oban.Job{
+                 args: %{"file_uuid" => ctx.photo.uuid, "filename" => "photo.jpg"}
+               })
+
+      assert exists?(size.file_name)
+      assert Storage.get_file_instance_by_name(ctx.photo.uuid, "thumbnail").uuid == size.uuid
+    end
+
+    test "the unedited photo leaves the edited file alone", ctx do
+      photo = Path.join(ctx.tmp, "photo.jpg")
+      edited = edit!(ctx.photo, %{"rotate" => 90}, ctx)
+      %{file_name: key} = Storage.get_file_instance_by_name(edited.uuid, "original")
+      sha = object_sha256(key)
+
+      assert {:ok, again} = upload_again(ctx.owner, photo)
+      assert again.uuid != edited.uuid
+      assert keys(edited.uuid)["original"] == key
+      assert object_sha256(key) == sha
+    end
+  end
+
   describe "saving an edit" do
     test "HDR metadata follows the served original through edits, processing and restore", ctx do
       path = Path.join(ctx.tmp, "hdr.jpg")

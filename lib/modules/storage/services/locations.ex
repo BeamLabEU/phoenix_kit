@@ -248,6 +248,28 @@ defmodule PhoenixKit.Modules.Storage.Locations do
     count
   end
 
+  @doc false
+  # Drops the location rows of `key` on every bucket not in `bucket_uuids`:
+  # what a write that replaces a lost object knows. Answers the files that
+  # lost a row (several can name one key).
+  @spec keep_only(String.t(), [term()]) :: [String.t()]
+  def keep_only(key, bucket_uuids) when is_binary(key) and is_list(bucket_uuids) do
+    dropped =
+      from(l in FileLocation,
+        join: i in FileInstance,
+        on: i.uuid == l.file_instance_uuid,
+        where: i.file_name == ^key and l.bucket_uuid not in ^bucket_uuids
+      )
+
+    files = from([_l, i] in dropped, distinct: true, select: i.file_uuid) |> repo().all()
+
+    if files != [] do
+      from([l, _i] in dropped) |> repo().delete_all()
+    end
+
+    files
+  end
+
   @doc """
   Marks instances checked against every bucket, found in `found_in` of
   them. Never raises.
