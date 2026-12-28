@@ -7657,8 +7657,15 @@ defmodule PhoenixKit.Modules.Storage do
         case drop_unfinished_upload(file) do
           :taken -> {:ok, file}
           :dropped -> {:error, reason}
+          :gone -> deleted_during_upload(key)
         end
     end
+  end
+
+  # A file deleted during its first upload: what was written for it goes.
+  defp deleted_during_upload(key) do
+    delete_stored_objects([key])
+    {:error, "The file was deleted while it was being uploaded"}
   end
 
   defp record_first_original(file, source_path, key, checksum, storage_info) do
@@ -7691,29 +7698,31 @@ defmodule PhoenixKit.Modules.Storage do
             # (content-addressed).
             delete_stored_objects([key])
             {:error, changeset}
+
+          :gone ->
+            deleted_during_upload(key)
         end
     end
   end
 
-  # Removes the row of a first upload that could not finish, unless another
-  # upload of the same bytes recorded the original meanwhile and was answered
-  # with this file (`:taken`). The row is locked while deciding, so such an
-  # upload records before the look or fails after the delete.
+  # Removes the row of a first upload that could not finish (`:dropped`), unless
+  # another upload of the same bytes recorded the original meanwhile and was
+  # answered with this file (`:taken`), or the row is deleted already (`:gone`).
+  # The row is locked while deciding, so such an upload records before the look
+  # or fails after the delete.
   defp drop_unfinished_upload(file) do
     {:ok, outcome} =
       repo().transaction(fn ->
-        from(f in PhoenixKit.Modules.Storage.File,
-          where: f.uuid == ^file.uuid,
-          select: f.uuid,
-          lock: "FOR UPDATE"
-        )
-        |> repo().one()
+        cond do
+          is_nil(lock_file_row(file.uuid, "FOR UPDATE")) ->
+            :gone
 
-        if get_file_instance_by_name(file.uuid, "original") do
-          :taken
-        else
-          repo().delete(file)
-          :dropped
+          get_file_instance_by_name(file.uuid, "original") ->
+            :taken
+
+          true ->
+            repo().delete(file)
+            :dropped
         end
       end)
 
@@ -8835,13 +8844,18 @@ defmodule PhoenixKit.Modules.Storage do
          original_filename
        ) do
     if same_bytes?(original_checksum(file, original), checksum, source_path) do
-      with {:ok, info} <- store_original_again(file, key, source_path),
-           :ok <- still_there(file, key) do
+      # The row names the key, so a write with too few copies is not taken back
+      # and the buckets need not be asked what they held.
+      with {:ok, info} <- store_original_again(file, key, source_path, false),
+           :ok <- still_wanted(file, key, :row_expected) do
         # A bucket that did not take the write does not hold the object: left
         # recorded, the reconciler would count a copy that is not there. Before
         # the writer's own rows go in, so two restores at once leave some.
-        Locations.keep_only(key, info.bucket_ids)
-        finish_restore(file, key, info, user_uuid, original_filename)
+        stale = Locations.keep_only(key, info.bucket_ids)
+        finished = finish_restore(file, key, info, user_uuid, original_filename)
+        # After the writer's own placement is recorded, which would undo this.
+        Enum.each(stale, &mark_placement_stale/1)
+        finished
       end
     else
       refuse_other_bytes(file, key)
@@ -8858,10 +8872,16 @@ defmodule PhoenixKit.Modules.Storage do
   end
 
   # Whether a row's sum is of the uploaded bytes. A row from before SHA-256
-  # holds their MD5 (the checksum backfill moved only the file's own sum); it
-  # is compared with, not rewritten.
-  defp same_bytes?(recorded, checksum, source_path),
-    do: recorded == checksum or recorded == FileHash.md5!(source_path)
+  # holds their MD5 (32 hex; the checksum backfill moved only the file's own
+  # sum); it is compared with, not rewritten.
+  defp same_bytes?(nil, _checksum, _source_path), do: false
+
+  defp same_bytes?(recorded, checksum, source_path) do
+    expected =
+      if byte_size(recorded) == 32, do: FileHash.md5!(source_path), else: checksum
+
+    String.downcase(recorded) == String.downcase(expected)
+  end
 
   # The file's row is there and its original row is not: the same, with the
   # key built from the file's folder and the bytes' name, and the row made
@@ -8875,19 +8895,19 @@ defmodule PhoenixKit.Modules.Storage do
     if key_records_other_bytes?(key, [checksum, md5]) do
       refuse_other_bytes(file, key)
     else
-      with {:ok, info} <- store_original_again(file, key, source_path),
-           :ok <- still_there(file, key),
+      with {:ok, info} <- store_original_again(file, key, source_path, true),
+           :ok <- still_wanted(file, key, :row_missing),
            :ok <- ensure_original_instance(file, key, checksum, source_path) do
         finish_restore(file, key, info, user_uuid, original_filename)
       end
     end
   end
 
-  defp store_original_again(file, key, source_path) do
+  defp store_original_again(file, key, source_path, keep_existing?) do
     case store_by_profile(source_path, file.library_uuid, :original,
            path_prefix: key,
            file_uuid: file.uuid,
-           keep_existing: true
+           keep_existing: keep_existing?
          ) do
       {:ok, info} ->
         {:ok, info}
@@ -8901,15 +8921,48 @@ defmodule PhoenixKit.Modules.Storage do
     end
   end
 
-  # A file deleted while its original was being written is not answered with,
-  # and the object just written for it goes.
-  defp still_there(file, key) do
-    if get_file(file.uuid) do
-      :ok
-    else
-      delete_stored_objects([key])
-      {:error, "The file was deleted while its original was being written again"}
+  # A file deleted, or given another original (an image edit), while its
+  # original was being written is not answered with, and the object just written
+  # goes: an edit removes the old key, and bytes put back there would stay at a
+  # served key no row names. `row` says whether an original row was there
+  # before the write.
+  defp still_wanted(file, key, row) do
+    {:ok, state} =
+      repo().transaction(fn ->
+        if lock_file_row(file.uuid, "FOR SHARE") do
+          case get_file_instance_by_name(file.uuid, "original") do
+            %FileInstance{file_name: ^key} -> :ok
+            nil when row == :row_missing -> :ok
+            _ -> :edited
+          end
+        else
+          :deleted
+        end
+      end)
+
+    case state do
+      :ok ->
+        :ok
+
+      gone ->
+        # Under the directory's lock, and only if no row names the key. This
+        # file's own write is over, so being still `processing` holds nothing.
+        delete_stored_objects([key], ignore_uploads_of: [file.uuid])
+
+        {:error, "The file was #{gone} while its original was being written again"}
     end
+  end
+
+  # The file row's uuid, locked until the transaction ends, or nil.
+  defp lock_file_row(file_uuid, mode) do
+    query =
+      from(f in PhoenixKit.Modules.Storage.File, where: f.uuid == ^file_uuid, select: f.uuid)
+
+    case mode do
+      "FOR SHARE" -> from(f in query, lock: "FOR SHARE")
+      "FOR UPDATE" -> from(f in query, lock: "FOR UPDATE")
+    end
+    |> repo().one()
   end
 
   # The size rows stay: the queued job writes each size again and updates its
@@ -8949,12 +9002,14 @@ defmodule PhoenixKit.Modules.Storage do
   # A row with no sum of its own counts with its file's. `sums` are the
   # uploaded bytes' SHA-256 and MD5.
   defp key_records_other_bytes?(key, sums) do
+    sums = Enum.map(sums, &String.downcase/1)
+
     from(fi in FileInstance,
       join: f in PhoenixKit.Modules.Storage.File,
       on: f.uuid == fi.file_uuid,
       where:
         fi.file_name == ^key and
-          fragment("coalesce(nullif(?, ''), ?)", fi.checksum, f.file_checksum) not in ^sums
+          fragment("lower(coalesce(nullif(?, ''), ?))", fi.checksum, f.file_checksum) not in ^sums
     )
     |> repo().exists?()
   end

@@ -250,17 +250,24 @@ defmodule PhoenixKit.Modules.Storage.Locations do
 
   @doc false
   # Drops the location rows of `key` on every bucket not in `bucket_uuids`:
-  # what a write that replaces a lost object knows.
-  @spec keep_only(String.t(), [term()]) :: :ok
+  # what a write that replaces a lost object knows. Answers the files that
+  # lost a row (several can name one key).
+  @spec keep_only(String.t(), [term()]) :: [String.t()]
   def keep_only(key, bucket_uuids) when is_binary(key) and is_list(bucket_uuids) do
-    instances = from(i in FileInstance, where: i.file_name == ^key, select: i.uuid)
+    dropped =
+      from(l in FileLocation,
+        join: i in FileInstance,
+        on: i.uuid == l.file_instance_uuid,
+        where: i.file_name == ^key and l.bucket_uuid not in ^bucket_uuids
+      )
 
-    from(l in FileLocation,
-      where: l.file_instance_uuid in subquery(instances) and l.bucket_uuid not in ^bucket_uuids
-    )
-    |> repo().delete_all()
+    files = from([_l, i] in dropped, distinct: true, select: i.file_uuid) |> repo().all()
 
-    :ok
+    if files != [] do
+      from([l, _i] in dropped) |> repo().delete_all()
+    end
+
+    files
   end
 
   @doc """
