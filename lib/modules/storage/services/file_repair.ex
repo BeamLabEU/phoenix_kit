@@ -276,7 +276,8 @@ defmodule PhoenixKit.Modules.Storage.FileRepair do
       end
 
     found =
-      for {bucket, {:ok, %{checksum: ^recorded}}} <- answers do
+      for {bucket, {:ok, read}} <- answers,
+          FileReport.comparable_sum(recorded, read) == recorded do
         Locations.record(instance.file_name, bucket.uuid)
         bucket
       end

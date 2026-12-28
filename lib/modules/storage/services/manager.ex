@@ -622,7 +622,7 @@ defmodule PhoenixKit.Modules.Storage.Manager do
   end
 
   @doc """
-  The SHA-256 (lower-case hex) and size of the object at `key` in `bucket`
+  The SHA-256 (lower-case hex), MD5 (`md5:`) and size of the object at `key` in `bucket`
   alone, read from that bucket and from no other: what "verify this copy"
   needs, since `retrieve_file/2` would fail over to a bucket that has it.
 
@@ -632,7 +632,8 @@ defmodule PhoenixKit.Modules.Storage.Manager do
   object is streamed through the hash and the temporary copy is removed.
   """
   @spec checksum_in(Bucket.t(), String.t()) ::
-          {:ok, %{checksum: String.t(), size: non_neg_integer()}} | {:error, term()}
+          {:ok, %{checksum: String.t(), md5: String.t(), size: non_neg_integer()}}
+          | {:error, term()}
   def checksum_in(%Bucket{} = bucket, key) when is_binary(key) do
     case object_status(bucket, key) do
       :present -> read_checksum(bucket, key)
@@ -685,16 +686,21 @@ defmodule PhoenixKit.Modules.Storage.Manager do
     error -> {:error, Exception.message(error)}
   end
 
+  # SHA-256, and MD5 in the same pass: rows from before SHA-256 record one.
   defp hash_file(path) do
-    {hash, size} =
+    {sha, md5, size} =
       path
       |> File.stream!(65_536)
-      |> Enum.reduce({:crypto.hash_init(:sha256), 0}, fn chunk, {state, size} ->
-        {:crypto.hash_update(state, chunk), size + byte_size(chunk)}
+      |> Enum.reduce({:crypto.hash_init(:sha256), :crypto.hash_init(:md5), 0}, fn
+        chunk, {sha, md5, size} ->
+          {:crypto.hash_update(sha, chunk), :crypto.hash_update(md5, chunk),
+           size + byte_size(chunk)}
       end)
 
-    %{checksum: hash |> :crypto.hash_final() |> Base.encode16(case: :lower), size: size}
+    %{checksum: hex(sha), md5: hex(md5), size: size}
   end
+
+  defp hex(state), do: state |> :crypto.hash_final() |> Base.encode16(case: :lower)
 
   @doc """
   Deletes the object at `key` from `bucket` only, never from any other
