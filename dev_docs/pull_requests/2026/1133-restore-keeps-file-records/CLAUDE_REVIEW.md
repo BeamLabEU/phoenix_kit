@@ -52,3 +52,28 @@ format, Credo and Dialyzer pass. No JavaScript changed. The full `mix test` was 
 ## Not checked
 
 A live cloud storage, a real image edit during a write, a browser.
+
+## Follow-up, 2026-12-28: the Gemini review and its fixes (`13d0bab76`)
+
+Read in full and run. The fixes are right, and I found no regression. Two of them close gaps this review missed: the
+moment between "is the file still wanted" and making its original row, and a first upload whose file was edited
+meanwhile.
+
+**Correction to the table above.** "0" for *first upload, 40% of writes refused* was too few rounds. An object without
+a row still turns up there: 2 in 220 rounds before `13d0bab76`, 3 in 220 after it, so that commit neither causes nor
+cures it. By reading (not proven with a test): one upload's clean-up leaves the object because a second upload of the
+same bytes is in flight; the second one's write is then refused, and `store_first_original/5` removes its row without
+looking at the key.
+
+It is only space: no file is lost, no row points at it, and the next upload of the same bytes uses the key again.
+Left as is. Deleting the key on that path could remove the only copy of a file that lost its original row to the old
+bug, since key prefixes are shared between users.
+
+**The boundary Gemini left open is real.** With two required copies and 40% of writes refused, a location row named a
+bucket without the object 9 times in 80 restore rounds (6 before the fixes). The other bucket held it each time, so the
+file is served, with one copy fewer than recorded. Agreed to leave it.
+
+`Ecto.ConstraintError` answers are as frequent before and after when both run under the same load.
+
+Gate on `13d0bab76`: storage, upload and controller tests, 2028 and 2 doctests, 0 failures, 19 skipped; format, Credo
+and Dialyzer pass.
