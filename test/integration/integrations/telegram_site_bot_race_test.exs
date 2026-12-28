@@ -21,29 +21,61 @@ defmodule PhoenixKit.Integrations.Telegram.SiteBotRaceTest do
   @key "telegram_notifications_connection"
 
   setup do
+    # Callbacks run last-registered first: this one is registered before anything
+    # can fail, so the sandbox goes back to manual in any case.
+    on_exit(fn -> Sandbox.mode(Repo, :manual) end)
     Sandbox.mode(Repo, :auto)
     before = Repo.one(from(s in Setting, where: s.key == ^@key))
+
+    on_exit(fn ->
+      Sandbox.mode(Repo, :auto)
+      Repo.delete_all(from(s in Setting, where: s.key == ^@key))
+      if before, do: Repo.insert!(Ecto.put_meta(before, state: :built))
+
+      Repo.delete_all(
+        from(e in Entry,
+          where: e.action == "setting.changed" and fragment("?->>'key' = ?", e.metadata, ^@key)
+        )
+      )
+
+      PhoenixKit.Cache.clear(:settings)
+    end)
+
     name = "race bot #{System.unique_integer([:positive])}"
     {:ok, %{uuid: bot}} = Integrations.add_connection("telegram", name)
 
     on_exit(fn ->
       Sandbox.mode(Repo, :auto)
-      Repo.delete_all(from(s in Setting, where: s.key in [^@key, ^bot]))
-      if before, do: Repo.insert!(Ecto.put_meta(before, state: :built))
-
-      Repo.delete_all(
-        from(e in Entry,
-          where:
-            e.resource_uuid == ^bot or
-              (e.action == "setting.changed" and fragment("?->>'key' = ?", e.metadata, ^@key))
-        )
-      )
-
-      PhoenixKit.Cache.clear(:settings)
-      Sandbox.mode(Repo, :manual)
+      Repo.delete_all(from(s in Setting, where: s.key == ^bot))
+      Repo.delete_all(from(e in Entry, where: e.resource_uuid == ^bot))
     end)
 
     %{bot: bot}
+  end
+
+  # Sessions waiting for a row lock on the settings table.
+  defp blocked_sessions do
+    Repo.one(
+      from(a in fragment("pg_stat_activity"),
+        where: fragment("?.datname = current_database()", a),
+        where: fragment("?.wait_event_type = 'Lock'", a),
+        where: fragment("?.query LIKE '%phoenix_kit_settings%'", a),
+        select: count()
+      )
+    )
+  end
+
+  defp await_blocked(tries \\ 500)
+
+  defp await_blocked(0), do: flunk("the choice never reached the row the holder has locked")
+
+  defp await_blocked(tries) do
+    if blocked_sessions() >= 1 do
+      :ok
+    else
+      Process.sleep(10)
+      await_blocked(tries - 1)
+    end
   end
 
   test "a choice made while the same bot is being turned off stays", %{bot: bot} do
@@ -69,8 +101,8 @@ defmodule PhoenixKit.Integrations.Telegram.SiteBotRaceTest do
     assert_receive :locked, 5_000
     task = Task.async(fn -> SiteBot.select(bot) end)
 
-    # The choice is waiting on the row lock.
-    assert Task.yield(task, 500) == nil
+    # The choice has reached the locked row and is waiting for it.
+    await_blocked()
 
     send(holder, :write)
     assert_receive :committed, 5_000
