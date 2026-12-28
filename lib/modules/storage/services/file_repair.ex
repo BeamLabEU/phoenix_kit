@@ -275,12 +275,12 @@ defmodule PhoenixKit.Modules.Storage.FileRepair do
       for bucket <- Storage.list_enabled_buckets(),
           to_string(bucket.uuid) not in named,
           recorded != nil do
-        {bucket, Manager.checksum_in(bucket, instance.file_name)}
+        {bucket, Manager.checksum_in(bucket, instance.file_name, FileReport.sum_opts(recorded))}
       end
 
     found =
       for {bucket, {:ok, read}} <- answers,
-          FileReport.comparable_sum(recorded, read) == recorded do
+          FileReport.comparable_sum(read) == recorded do
         Locations.record(instance.file_name, bucket.uuid)
         bucket
       end

@@ -622,7 +622,7 @@ defmodule PhoenixKit.Modules.Storage.Manager do
   end
 
   @doc """
-  The SHA-256 (lower-case hex), MD5 (`md5:`) and size of the object at `key` in `bucket`
+  The SHA-256 (lower-case hex) and size of the object at `key` in `bucket`
   alone, read from that bucket and from no other: what "verify this copy"
   needs, since `retrieve_file/2` would fail over to a bucket that has it.
 
@@ -630,13 +630,19 @@ defmodule PhoenixKit.Modules.Storage.Manager do
   `{:error, {:unchecked, reason}}` when it could not say (`object_status/2`),
   `{:error, reason}` when it has the object and it could not be read. The
   object is streamed through the hash and the temporary copy is removed.
+  `md5: true` adds the MD5 (`md5:`) of the same bytes.
   """
-  @spec checksum_in(Bucket.t(), String.t()) ::
-          {:ok, %{checksum: String.t(), md5: String.t(), size: non_neg_integer()}}
+  @spec checksum_in(Bucket.t(), String.t(), keyword()) ::
+          {:ok,
+           %{
+             required(:checksum) => String.t(),
+             required(:size) => non_neg_integer(),
+             optional(:md5) => String.t()
+           }}
           | {:error, term()}
-  def checksum_in(%Bucket{} = bucket, key) when is_binary(key) do
+  def checksum_in(%Bucket{} = bucket, key, opts \\ []) when is_binary(key) do
     case object_status(bucket, key) do
-      :present -> read_checksum(bucket, key)
+      :present -> read_checksum(bucket, key, opts)
       :absent -> {:error, :not_found}
       {:unknown, reason} -> {:error, {:unchecked, reason}}
     end
@@ -644,12 +650,12 @@ defmodule PhoenixKit.Modules.Storage.Manager do
     error -> {:error, Exception.message(error)}
   end
 
-  defp read_checksum(bucket, key) do
+  defp read_checksum(bucket, key, opts) do
     destination = generate_temp_path() <> temp_extension(key)
 
     try do
       case safe_retrieve(get_provider_for_bucket(bucket), bucket, key, destination) do
-        :ok -> {:ok, hash_file(destination)}
+        :ok -> {:ok, hash_file(destination, opts)}
         {:error, reason} -> {:error, reason}
       end
     after
@@ -686,18 +692,21 @@ defmodule PhoenixKit.Modules.Storage.Manager do
     error -> {:error, Exception.message(error)}
   end
 
-  # SHA-256, and MD5 in the same pass: rows from before SHA-256 record one.
-  defp hash_file(path) do
+  # SHA-256, and MD5 in the same pass when `md5:` asks: rows from before
+  # SHA-256 record one.
+  defp hash_file(path, opts) do
+    md5 = if opts[:md5], do: :crypto.hash_init(:md5)
+
     {sha, md5, size} =
       path
       |> File.stream!(65_536)
-      |> Enum.reduce({:crypto.hash_init(:sha256), :crypto.hash_init(:md5), 0}, fn
-        chunk, {sha, md5, size} ->
-          {:crypto.hash_update(sha, chunk), :crypto.hash_update(md5, chunk),
-           size + byte_size(chunk)}
+      |> Enum.reduce({:crypto.hash_init(:sha256), md5, 0}, fn chunk, {sha, md5, size} ->
+        {:crypto.hash_update(sha, chunk), md5 && :crypto.hash_update(md5, chunk),
+         size + byte_size(chunk)}
       end)
 
-    %{checksum: hex(sha), md5: hex(md5), size: size}
+    read = %{checksum: hex(sha), size: size}
+    if md5, do: Map.put(read, :md5, hex(md5)), else: read
   end
 
   defp hex(state), do: state |> :crypto.hash_final() |> Base.encode16(case: :lower)

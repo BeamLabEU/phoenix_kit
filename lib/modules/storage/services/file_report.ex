@@ -191,17 +191,18 @@ defmodule PhoenixKit.Modules.Storage.FileReport do
   def recorded_checksum(_file, %{checksum: sum}), do: String.downcase(sum)
 
   @doc false
-  # The sum of the bytes read (`Manager.checksum_in/2`) that answers to
-  # `recorded`: the upload API recorded an MD5 (32 hex) before SHA-256.
-  def comparable_sum(recorded, %{md5: md5})
-      when is_binary(recorded) and byte_size(recorded) == 32,
-      do: md5
+  # The `Manager.checksum_in/3` options that also read the kind of sum
+  # `recorded` is: the upload API recorded an MD5 (32 hex) before SHA-256.
+  def sum_opts(recorded), do: [md5: is_binary(recorded) and byte_size(recorded) == 32]
 
-  def comparable_sum(_recorded, %{checksum: sha}), do: sha
+  @doc false
+  # Of the sums read with those options, the one that answers to `recorded`.
+  def comparable_sum(%{md5: md5}), do: md5
+  def comparable_sum(%{checksum: sha}), do: sha
 
   defp check(copy, recorded) do
-    case Manager.checksum_in(copy.bucket, copy.path) do
-      {:ok, read} -> compare(recorded, comparable_sum(recorded, read))
+    case Manager.checksum_in(copy.bucket, copy.path, sum_opts(recorded)) do
+      {:ok, read} -> compare(recorded, comparable_sum(read))
       {:error, :not_found} -> :not_found
       {:error, reason} -> {:error, reason}
     end

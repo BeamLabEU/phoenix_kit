@@ -13,6 +13,7 @@ defmodule PhoenixKit.Modules.Storage.FileRepairTest do
   alias PhoenixKit.Modules.Storage.FileLocation
   alias PhoenixKit.Modules.Storage.FileRepair
   alias PhoenixKit.Modules.Storage.FileReport
+  alias PhoenixKit.Modules.Storage.Manager
   alias PhoenixKit.Modules.Storage.ProcessFileJob
   alias PhoenixKit.Modules.Storage.Profiles
   alias PhoenixKit.Modules.Storage.Providers.Local
@@ -104,12 +105,24 @@ defmodule PhoenixKit.Modules.Storage.FileRepairTest do
       file = upload!(ctx.tmp, ctx.user)
       path = object(bucket, file, "original")
       record_md5!(file, File.read!(path))
-      before = File.stat!(path, time: :posix)
+      before = File.stat!(path, time: :posix).mtime
 
       assert original_results(file) == [:ok]
       assert {:ok, %{actions: actions}} = FileRepair.repair(file)
       assert kinds(actions) == []
-      assert File.stat!(path, time: :posix) == before
+      assert File.stat!(path, time: :posix).mtime == before
+    end
+
+    test "has its MD5 computed only when asked for", ctx do
+      bucket = bucket!(ctx.tmp, "solo")
+      file = upload!(ctx.tmp, ctx.user)
+      key = Storage.get_file_instance_by_name(file.uuid, "original").file_name
+      bytes = File.read!(object(bucket, file, "original"))
+      md5 = :md5 |> :crypto.hash(bytes) |> Base.encode16(case: :lower)
+
+      assert {:ok, read} = Manager.checksum_in(bucket, key)
+      refute Map.has_key?(read, :md5)
+      assert {:ok, %{md5: ^md5}} = Manager.checksum_in(bucket, key, md5: true)
     end
 
     test "matches when the sum is written in capitals", ctx do
