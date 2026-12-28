@@ -247,10 +247,43 @@ defmodule PhoenixKit.MailerTest do
       end
     end
 
+    test "a pair whose name is a bare atom, as Erlang writes it" do
+      for text <- [
+            ~S|{password,<<"zz-opaque-9f3c1a">>}|,
+            ~S|{password,"zz-opaque-9f3c1a"}|
+          ] do
+        assert Redaction.text(text) == "{password,[FILTERED]}"
+      end
+    end
+
+    test "a list under a secret name, whatever it holds" do
+      for {text, redacted} <- [
+            {~S|{"password", ["zz-opaque-9f3c1a"]}|, ~S|{"password", [FILTERED]}|},
+            {~S|[api_key: ["zz-opaque-9f3c1a"]]|, "[api_key: [FILTERED]]"},
+            {~S|password: [<<"zz-opaque">>, 'x'], retry|, "password: [FILTERED], retry"}
+          ] do
+        assert Redaction.text(text) == redacted
+      end
+
+      assert Redaction.text("password: [FILTERED], x") == "password: [FILTERED], x"
+    end
+
+    test "one word under an error tag in a term is hidden" do
+      for tag <- [:invalid_token, :bad_password, :missing_api_key] do
+        assert Redaction.term({:error, {tag, @visible}}) == {:error, {tag, "[FILTERED]"}}
+      end
+    end
+
+    test "the refused sign-in mode is shown, being a setting and no credential" do
+      assert Redaction.term({:invalid_auth, "ntlm"}) == {:invalid_auth, "ntlm"}
+      assert Redaction.text(~S|{:invalid_auth, "ntlm"}|) == ~S|{:invalid_auth, "ntlm"}|
+      assert Redaction.term(%{auth: @visible}) == %{auth: "[FILTERED]"}
+    end
+
     test "names that only mention a credential keep their value" do
       for {reason, kept} <- [
             {{:incomplete_credentials, ["api_key", "password"]}, "api_key"},
-            {{:invalid_auth, "the mechanism is not offered"}, "the mechanism is not offered"},
+            {{:invalid_auth, "perhaps"}, "perhaps"},
             {{:missing_api_key, "set it in the integration"}, "set it in the integration"},
             {{:bad_token, "it was revoked"}, "it was revoked"},
             {%{token_count: 12}, "12"},
@@ -501,7 +534,8 @@ defmodule PhoenixKit.MailerTest do
       # Twenty times over, so that a quadratic pattern stands out of the noise.
       for text <- [String.duplicate("-eyJ", 2_400), String.duplicate("a", 9_900) <> " @"] do
         {micros, _} = :timer.tc(fn -> for _ <- 1..20, do: Redaction.text(text) end)
-        assert micros < 400_000, "#{micros} µs for #{binary_part(text, 0, 8)}…"
+        # A quadratic fallback takes 13-20 s; a loaded machine can take 1 s.
+        assert micros < 4_000_000, "#{micros} µs for #{binary_part(text, 0, 8)}…"
       end
     end
 

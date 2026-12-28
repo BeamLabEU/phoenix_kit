@@ -41,11 +41,14 @@ defmodule PhoenixKit.Mailer.Redaction do
   # The SMTP login exchange carries the password in base64.
   @smtp_auth ~r"\b(AUTH[ \t]++(?:PLAIN|LOGIN)[ \t]++)[A-Za-z0-9+/]{8,}+={0,2}"i
 
+  # The error tag that names a setting: the sign-in mode that was refused.
+  @setting_tag "invalid_auth"
+
   # A value as it is written out: a string (its quotes escaped any number of
-  # times), a charlist, a binary literal or a list of bytes, each to its end or
-  # to the end of the text.
+  # times), a charlist, a binary literal or a flat list, each to its end or to
+  # the end of the text.
   @written ~S"""
-  (?<esc>\\++)"(?:(?!\k<esc>")(?s:.))*+(?:\k<esc>")?|(?:~c)?"(?:[^"\\]++|\\.)*+"?|'[^']*'?|<<(?:"(?:[^"\\]++|\\.)*+"|[^>"]++|>(?!>))*+(?:>>)?|\[[ \t\r\n]*+[0-9]++(?:[ \t\r\n]*+,[ \t\r\n]*+[0-9]++)*+(?:[ \t\r\n]*+,[ \t\r\n]*+\.\.\.)?[ \t\r\n]*+\]?
+  (?<esc>\\++)"(?:(?!\k<esc>")(?s:.))*+(?:\k<esc>")?|(?:~c)?"(?:[^"\\]++|\\.)*+"?|'[^']*'?|<<(?:"(?:[^"\\]++|\\.)*+"|[^>"]++|>(?!>))*+(?:>>)?|\[(?!FILTERED\])(?:[^\[\]"]++|"(?:[^"\\]++|\\.)*+")*+\]?
   """
   @written String.trim_trailing(@written, "\n")
 
@@ -69,7 +72,7 @@ defmodule PhoenixKit.Mailer.Redaction do
   # `{"name", value}`, as a header or a keyword entry is inspected.
   @pair Regex.compile!(
           ~S"""
-          (\{[ \t\r\n]*+(?::(?:\\*+")?|~c\\*+"|<<\\*+"|\\*+")([A-Za-z0-9_.-]++)(?:\\*+")?(?:>>)?[ \t\r\n]*+,[ \t\r\n]*+)
+          (\{[ \t\r\n]*+(?::(?:\\*+")?|~c\\*+"|<<\\*+"|\\*+")?([A-Za-z0-9_.-]++)(?:\\*+")?(?:>>)?[ \t\r\n]*+,[ \t\r\n]*+)
           """
           |> String.trim_trailing("\n")
           |> Kernel.<>("(" <> @written <> ")")
@@ -248,8 +251,9 @@ defmodule PhoenixKit.Mailer.Redaction do
   defp secret_name?(name) do
     text = name_string(name)
 
-    Changes.secret_field?(text) or Auth.credential_name?(text) or
-      Regex.match?(@own_secret_name, String.downcase(text))
+    text != @setting_tag and
+      (Changes.secret_field?(text) or Auth.credential_name?(text) or
+         Regex.match?(@own_secret_name, String.downcase(text)))
   end
 
   defp name_string(name) when is_atom(name), do: Atom.to_string(name)
