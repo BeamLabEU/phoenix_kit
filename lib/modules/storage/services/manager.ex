@@ -112,8 +112,11 @@ defmodule PhoenixKit.Modules.Storage.Manager do
     if target == 0 do
       {:error, "No available storage buckets"}
     else
+      new_only = buckets_without(groups, opts)
+
       with {:ok, info} <- store_groups(source_path, groups, opts) do
-        require_copies(info, min_copies, target, Keyword.get(opts, :file_uuid), backups)
+        undo = {Keyword.get(opts, :file_uuid), new_only}
+        require_copies(info, min_copies, target, undo, backups)
       end
     end
   rescue
@@ -226,8 +229,10 @@ defmodule PhoenixKit.Modules.Storage.Manager do
   # are reported, for the reconciler. Keys are content-addressed: when a
   # row already names this key (another upload of the same bytes, not yet
   # a dedup donor), the object was there before this write, and stays.
-  # `file_uuid` is the row the write is for, if it has one yet.
-  defp require_copies(info, min_copies, target, file_uuid, backups) do
+  # `file_uuid` is the row the write is for, if it has one yet. `new_only`
+  # (`keep_existing:`) limits the undo to the buckets that had nothing at the
+  # key before.
+  defp require_copies(info, min_copies, target, {file_uuid, new_only}, backups) do
     written = info.successful_storages
 
     # A copy on a backup is not a copy anyone can be served from: only the
@@ -236,12 +241,38 @@ defmodule PhoenixKit.Modules.Storage.Manager do
     servable = Enum.count(info.bucket_ids, &(to_string(&1) not in backups))
 
     if servable < min_copies do
-      :ok = Storage.undo_store(info.destination_path, info.bucket_ids, file_uuid)
+      undone =
+        if new_only,
+          do: Enum.filter(info.bucket_ids, &(to_string(&1) in new_only)),
+          else: info.bucket_ids
+
+      :ok = Storage.undo_store(info.destination_path, undone, file_uuid)
 
       {:error, "Stored #{servable} of the #{min_copies} copies required"}
     else
       {:ok, Map.put(info, :complete?, written >= target)}
     end
+  end
+
+  # With `keep_existing:` (a write over a key that may already hold the
+  # object, which no row has to name): the buckets that answered, before the
+  # write, that they had nothing there. One that could not say is left out.
+  defp buckets_without(groups, opts) do
+    if Keyword.get(opts, :keep_existing, false) do
+      key = Keyword.fetch!(opts, :path_prefix)
+
+      for {buckets, _want} <- groups,
+          bucket <- buckets,
+          without?(bucket, key),
+          into: MapSet.new(),
+          do: to_string(bucket.uuid)
+    end
+  end
+
+  defp without?(bucket, key) do
+    get_provider_for_bucket(bucket).file_exists?(bucket, key) == false
+  rescue
+    _ -> false
   end
 
   # Capacity (G9): a bucket with a `max_size_mb` is full when what its
