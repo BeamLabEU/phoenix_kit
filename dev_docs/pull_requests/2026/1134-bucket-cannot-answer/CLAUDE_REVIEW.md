@@ -42,8 +42,8 @@ Four uploads of the same bytes at once, separate connections, a local S3 stub, 4
 
 - One copy per file: no file, row, location or object lost in the upload and restore cases, refused writes included.
 - Two copies required, 40% of writes refused: this branch and `main` run side by side, twice each. Both show the same
-  rare leftovers already recorded in the review of #1133, at the same rate (a location naming a bucket without the
-  object: 3 to 11 a run on this branch, 6 on both `main` runs).
+  rare leftovers already recorded in the review of #1133 (a location naming a bucket without the
+  object: 3 to 11 a run on this branch, 6 on both `main` runs; too few runs to tell the two apart).
 
 ## Tests
 
