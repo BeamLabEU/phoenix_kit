@@ -19,6 +19,18 @@ defmodule PhoenixKit.MailerFailureModesTest.ExitingApiClient do
   def post(_url, _headers, _body, _email), do: exit(:boom)
 end
 
+defmodule PhoenixKit.MailerFailureModesTest.ClauselessApiClient do
+  @moduledoc false
+  # Fails with no matching clause: the stacktrace frame then carries the
+  # arguments, the request headers with the key and the message among them.
+  @behaviour Swoosh.ApiClient
+
+  @impl true
+  def post(url, headers, body, email), do: accept(url, headers, body, email)
+
+  def accept(:never, _headers, _body, _email), do: :ok
+end
+
 defmodule PhoenixKit.MailerFailureModesTest.ExitingInterceptProvider do
   @moduledoc false
   # Tracking whose interceptor exits before anything is handed to a relay.
@@ -207,6 +219,7 @@ defmodule PhoenixKit.MailerFailureModesTest do
 
   alias PhoenixKit.Integrations
   alias PhoenixKit.Mailer
+  alias PhoenixKit.MailerFailureModesTest.ClauselessApiClient
   alias PhoenixKit.MailerFailureModesTest.ExitingApiClient
   alias PhoenixKit.MailerFailureModesTest.ExitingInterceptProvider
   alias PhoenixKit.MailerFailureModesTest.NilCallingApiClient
@@ -251,6 +264,12 @@ defmodule PhoenixKit.MailerFailureModesTest do
     {:ok, _} = Integrations.save_setup(uuid, %{"api_key" => "xkeysib-test"}, nil, opts)
     uuid
   end
+
+  @doc false
+  def raises, do: raise("relay said no")
+
+  @doc false
+  def exits, do: exit(:relay_gone)
 
   defp message do
     new()
@@ -315,6 +334,54 @@ defmodule PhoenixKit.MailerFailureModesTest do
       end)
 
     refute log =~ "SUPERSECRET"
+  end
+
+  describe "what the log keeps of an adapter that failed" do
+    test "one entry: the exception's name and where, without any argument" do
+      put_env(:swoosh, :api_client, ClauselessApiClient)
+      uuid = brevo_connection()
+      email = text_body(message(), "BODY-MARKER-7f3a")
+
+      log =
+        capture_log(fn ->
+          assert {:error, {:delivery_exception, FunctionClauseError}} =
+                   Mailer.deliver_via_integration(email, uuid)
+        end)
+
+      assert [_before, entry] = String.split(log, "[PhoenixKit.Mailer] send failed: ")
+      assert entry =~ "FunctionClauseError"
+      assert entry =~ "ClauselessApiClient.accept/4"
+      assert entry =~ ~r/mailer_failure_modes_test\.exs:\d+/
+      refute log =~ "xkeysib-test"
+      refute log =~ "BODY-MARKER-7f3a"
+      refute log =~ "to@example.com"
+    end
+
+    test "not the exception's message" do
+      put_env(:swoosh, :api_client, RaisingApiClient)
+      uuid = brevo_connection()
+
+      log = capture_log(fn -> Mailer.deliver_via_integration(message(), uuid) end)
+
+      assert log =~ "[PhoenixKit.Mailer] send failed: RuntimeError"
+      assert log =~ "RaisingApiClient.post/4"
+      refute log =~ "SUPERSECRET"
+    end
+
+    test "not the reason of an exit" do
+      put_env(:swoosh, :api_client, ExitingApiClient)
+      uuid = brevo_connection()
+
+      log =
+        capture_log(fn ->
+          assert {:error, {:delivery_exception, :exit}} =
+                   Mailer.deliver_via_integration(message(), uuid)
+        end)
+
+      assert log =~ "[PhoenixKit.Mailer] send failed: exit"
+      assert log =~ "ExitingApiClient.post/4"
+      refute log =~ "boom"
+    end
   end
 
   test "tracking that raises after the relay answered keeps the relay's answer" do
@@ -581,6 +648,20 @@ defmodule PhoenixKit.MailerFailureModesTest do
     test "a raise inside the send reaches the caller's guard unchanged" do
       assert_raise RuntimeError, "relay said no", fn ->
         Mailer.within_send_deadline(Swoosh.Adapters.SMTP, fn -> raise "relay said no" end)
+      end
+    end
+
+    test "a raise or an exit inside the send keeps the stack of where it happened" do
+      for {kind, send} <- [error: &__MODULE__.raises/0, exit: &__MODULE__.exits/0] do
+        stack =
+          try do
+            Mailer.within_send_deadline(Swoosh.Adapters.SMTP, send)
+          catch
+            ^kind, _reason -> __STACKTRACE__
+          end
+
+        name = if kind == :error, do: :raises, else: :exits
+        assert Enum.any?(stack, &match?({__MODULE__, ^name, 0, _}, &1)), "#{kind}: stack lost"
       end
     end
 
