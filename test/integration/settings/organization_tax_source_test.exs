@@ -192,6 +192,16 @@ defmodule PhoenixKit.Integration.Settings.OrganizationTaxSourceTest do
     assert Settings.get_setting(@enabled) == "true"
   end
 
+  # LiveView replays after a reconnect only a form that has `phx-change` itself.
+  test "a refused value is not written by a reconnect: the form is never replayed", %{conn: conn} do
+    lv = open(conn)
+    save(lv, %{"tax_rate" => "7.125"})
+
+    assert has_element?(lv, "form#tax-settings-form")
+    refute has_element?(lv, "form#tax-settings-form[phx-change]")
+    assert Settings.get_setting(@rate) == "0"
+  end
+
   describe "the rate as typed" do
     test "takes a comma and a percent sign, and is stored with a dot", %{conn: conn} do
       lv = open(conn)
