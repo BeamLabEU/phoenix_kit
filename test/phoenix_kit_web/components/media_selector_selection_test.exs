@@ -117,6 +117,19 @@ defmodule PhoenixKitWeb.Live.Components.MediaSelectorSelectionTest do
     %{scope: scope, other: other}
   end
 
+  # The browser client refuses a change event from a field outside a form;
+  # LiveViewTest does not, so the markup is what has to be asserted.
+  test "every field with phx-change sits in a form", %{conn: conn, scope: scope} do
+    {:ok, view, _html} = open(conn, scope)
+
+    doc = view |> render() |> LazyHTML.from_fragment()
+    fields = LazyHTML.query(doc, ":is(input, select, textarea)[phx-change]")
+    in_forms = LazyHTML.query(doc, "form :is(input, select, textarea)[phx-change]")
+
+    assert LazyHTML.attribute(in_forms, "name") == LazyHTML.attribute(fields, "name")
+    assert has_element?(view, "form#picker-type-filter select[name=filter]")
+  end
+
   test "a file the picker lists is picked", %{conn: conn, scope: scope} do
     inside = file!(scope)
     {:ok, view, _html} = open(conn, scope)
