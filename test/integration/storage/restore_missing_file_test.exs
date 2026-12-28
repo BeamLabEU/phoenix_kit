@@ -349,7 +349,7 @@ defmodule PhoenixKit.Integration.Storage.RestoreMissingFileTest do
     end
 
     # The first bucket lost the object and cannot take it back; the second
-    # takes it. The first one's location stays until a verify or a repair.
+    # takes it, and the first one's stale location is dropped.
     test "on one bucket of two is served from that one", ctx do
       {_, second_root} = another_local_bucket!(ctx, "second")
       placement!(%{copies_local: 2, copies_cloud: 0, min_copies_on_write: 1})
@@ -578,7 +578,7 @@ defmodule PhoenixKit.Integration.Storage.RestoreMissingFileTest do
           end)
         )
 
-        assert {:ok, _} = ctx.upload.()
+        assert {:error, "The file was edited while it was being uploaded"} = ctx.upload.()
         assert Agent.get(ctx.store, &Map.drop(&1, [:on_put, :deny_head])) == %{}
       end
     end
@@ -637,6 +637,55 @@ defmodule PhoenixKit.Integration.Storage.RestoreMissingFileTest do
       assert reason =~ "edited"
       assert Agent.get(store, &Map.get(&1, stored.key)) == nil
       assert Locations.bucket_uuids(edited) == []
+    end
+
+    test "missing original row: deleted or edited meanwhile leaves nothing behind", ctx do
+      store = to_s3!(ctx)
+      placement!(%{copies_local: 0, copies_cloud: 1})
+      stored = stored!(ctx)
+      drop_original!(stored.file)
+      Agent.update(store, &Map.delete(&1, stored.key))
+
+      edited = stored.key <> ".edited"
+
+      Agent.update(
+        store,
+        &Map.put(&1, :on_put, fn ->
+          {:ok, _} =
+            Storage.create_file_instance(%{
+              variant_name: "original",
+              file_name: edited,
+              mime_type: "video/mp4",
+              ext: "mp4",
+              checksum: sha256("edited"),
+              size: 6,
+              processing_status: "completed",
+              file_uuid: stored.file.uuid
+            })
+        end)
+      )
+
+      assert {:error, reason} = stored.upload.()
+      assert reason =~ "edited"
+      assert Agent.get(store, &Map.get(&1, stored.key)) == nil
+    end
+
+    test "missing original row: deleted during write leaves nothing behind", ctx do
+      store = to_s3!(ctx)
+      placement!(%{copies_local: 0, copies_cloud: 1})
+      stored = stored!(ctx)
+      drop_original!(stored.file)
+      Agent.update(store, &Map.delete(&1, stored.key))
+
+      Agent.update(
+        store,
+        &Map.put(&1, :on_put, fn -> Storage.delete_file_completely(stored.file.uuid) end)
+      )
+
+      assert {:error, reason} = stored.upload.()
+      assert reason =~ "deleted"
+      refute Storage.get_file(stored.file.uuid)
+      assert Agent.get(store, &Map.get(&1, stored.key)) == nil
     end
   end
 
@@ -720,6 +769,71 @@ defmodule PhoenixKit.Integration.Storage.RestoreMissingFileTest do
         assert {:error, _} = ctx.upload.()
         assert Repo.all(from(f in Storage.File, where: f.user_uuid == ^ctx.owner.uuid)) == []
         assert Agent.get(ctx.store, &Map.drop(&1, [:on_put, :deny_head])) == %{}
+      end
+    end
+  end
+
+  describe "the file is edited during its first upload" do
+    setup ctx do
+      store = to_s3!(ctx)
+      placement!(%{copies_local: 0, copies_cloud: 1})
+      source = Path.join(ctx.tmp, "first-edit.mp4")
+      bytes = "first-edit #{ctx.n}"
+      File.write!(source, bytes)
+      owner = ctx.owner.uuid
+
+      upload = fn ->
+        Storage.store_file_in_buckets(
+          source,
+          "video",
+          owner,
+          sha256(bytes),
+          "mp4",
+          "first-edit.mp4"
+        )
+      end
+
+      edited = fn answer ->
+        Agent.update(
+          store,
+          &Map.put(&1, :on_put, fn ->
+            [file] = Repo.all(from(f in Storage.File, where: f.user_uuid == ^owner))
+            edited_key = "#{file.file_path}/#{String.duplicate("e", 32)}_original.mp4"
+
+            {:ok, _} =
+              Storage.create_file_instance(%{
+                variant_name: "original",
+                file_name: edited_key,
+                mime_type: "video/mp4",
+                ext: "mp4",
+                checksum: sha256("edited"),
+                size: 6,
+                processing_status: "completed",
+                file_uuid: file.uuid
+              })
+
+            answer
+          end)
+        )
+      end
+
+      %{store: store, upload: upload, edited: edited, bytes: bytes}
+    end
+
+    for {name, answer} <- [{"a write that works", :accept}, {"a write that fails", :refuse}] do
+      test "#{name} is answered with an error and leaves no old-key bytes", ctx do
+        ctx.edited.(unquote(answer))
+
+        assert {:error, reason} = ctx.upload.()
+        assert reason =~ "edited"
+        [file] = Repo.all(from(f in Storage.File, where: f.user_uuid == ^ctx.owner.uuid))
+        old_key = "#{file.file_path}/#{md5(ctx.bytes)}_original.mp4"
+        assert Agent.get(ctx.store, &Map.get(&1, old_key)) == nil
+
+        assert %FileInstance{file_name: current_key} =
+                 Storage.get_file_instance_by_name(file.uuid, "original")
+
+        assert current_key != old_key
       end
     end
   end
@@ -815,6 +929,19 @@ defmodule PhoenixKit.Integration.Storage.RestoreMissingFileTest do
       assert {key, checksum} == {stored.key, stored.checksum}
       assert length(Locations.bucket_uuids(key)) == 1
       assert Enum.all?(sizes.instances, &(&1 in records(stored.file).instances))
+    end
+
+    test "skips pre-write HEAD when min_copies is 1 and there are no backups", ctx do
+      store = to_s3!(ctx)
+      placement!(%{copies_local: 0, copies_cloud: 1, min_copies_on_write: 1})
+      stored = stored!(ctx)
+      drop_original!(stored.file)
+      Agent.update(store, &Map.delete(&1, stored.key))
+      flush_requests()
+
+      assert {:ok, _, :duplicate} = stored.upload.()
+      refute_received {:s3, "HEAD", _}
+      assert_received {:s3, "PUT", _}
     end
 
     test "two uploads at once make one original row", ctx do

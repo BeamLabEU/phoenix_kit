@@ -116,7 +116,7 @@ defmodule PhoenixKit.Modules.Storage.Manager do
     if target == 0 do
       {:error, "No available storage buckets"}
     else
-      new_only = buckets_without(groups, opts)
+      new_only = buckets_without(groups, min_copies, backups, opts)
 
       with {:ok, info} <- store_groups(source_path, groups, opts) do
         undo = {Keyword.get(opts, :file_uuid), new_only}
@@ -250,7 +250,7 @@ defmodule PhoenixKit.Modules.Storage.Manager do
           do: Enum.filter(info.bucket_ids, &(to_string(&1) in new_only)),
           else: info.bucket_ids
 
-      :ok = Storage.undo_store(info.destination_path, undone, file_uuid)
+      if undone != [], do: :ok = Storage.undo_store(info.destination_path, undone, file_uuid)
 
       {:error, "Stored #{servable} of the #{min_copies} copies required"}
     else
@@ -261,8 +261,10 @@ defmodule PhoenixKit.Modules.Storage.Manager do
   # With `keep_existing:` (a write over a key that may already hold the
   # object, which no row has to name): the buckets that answered, before the
   # write, that they had nothing there. One that could not say is left out.
-  defp buckets_without(groups, opts) do
-    if Keyword.get(opts, :keep_existing, false) do
+  # Only needed when `require_copies/5` can actually undo a write (`min_copies > 1`
+  # or backup buckets are present).
+  defp buckets_without(groups, min_copies, backups, opts) do
+    if Keyword.get(opts, :keep_existing, false) and (min_copies > 1 or MapSet.size(backups) > 0) do
       key = Keyword.fetch!(opts, :path_prefix)
 
       for {buckets, _want} <- groups,
