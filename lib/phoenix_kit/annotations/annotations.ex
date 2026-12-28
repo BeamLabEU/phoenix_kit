@@ -19,10 +19,13 @@ defmodule PhoenixKit.Annotations do
   import Ecto.Query, only: [from: 2]
 
   alias PhoenixKit.Annotations.Annotation
+  alias PhoenixKit.Mentions
   alias PhoenixKit.Modules.Storage
   alias PhoenixKit.Modules.Storage.File, as: StorageFile
+  alias PhoenixKit.Modules.Storage.Libraries
   alias PhoenixKit.Modules.Storage.URLSigner
   alias PhoenixKit.RepoHelper
+  alias PhoenixKit.Users.Auth.Scope
   alias PhoenixKit.Users.Auth.User
 
   @type attrs :: map()
@@ -91,6 +94,43 @@ defmodule PhoenixKit.Annotations do
     end)
   rescue
     _ -> %{}
+  end
+
+  @doc """
+  Of `file_uuids`, the files the person `opts[:user_uuid]` may open: core's
+  mention check (`PhoenixKit.Mentions`) asks before it tells someone they
+  were mentioned in a discussion on a file, and before it quotes it.
+
+  The media pages' own rule: a file in a private library needs
+  `Libraries.can?(scope, file, :read)`; any other needs the `media` key, and
+  without `media.view_all` only the person's own uploads
+  (`Storage.viewer_can_see_file?/2`). System-managed files are never shown.
+  """
+  @spec visible_resource_uuids([uuid()], keyword()) :: [uuid()]
+  def visible_resource_uuids(file_uuids, opts) when is_list(file_uuids) do
+    ids = Enum.filter(file_uuids, &(is_binary(&1) and match?({:ok, _}, Ecto.UUID.cast(&1))))
+
+    with [_ | _] <- ids, {:ok, scope} <- Mentions.viewer_scope(opts) do
+      from(f in StorageFile, where: f.uuid in ^ids and f.system_managed == false)
+      |> RepoHelper.all()
+      |> Enum.filter(&file_visible?(scope, &1))
+      |> Enum.map(&to_string(&1.uuid))
+    else
+      _ -> []
+    end
+  end
+
+  defp file_visible?(scope, file) do
+    if Libraries.private_file?(file) do
+      Libraries.can?(scope, file, :read)
+    else
+      restricted =
+        if Scope.system_role?(scope) or Scope.can?(scope, "media.view_all"),
+          do: nil,
+          else: Scope.user_uuid(scope)
+
+      Scope.has_module_access?(scope, "media") and Storage.viewer_can_see_file?(restricted, file)
+    end
   end
 
   @doc "List annotations for a file, ordered by `position` then insertion time."

@@ -14,6 +14,8 @@ defmodule PhoenixKit.Integrations.ResourceLinks do
   """
 
   alias PhoenixKit.Integrations
+  alias PhoenixKit.Mentions
+  alias PhoenixKit.Users.Auth.Scope
 
   @spec resolve_comment_resources([binary()]) :: %{binary() => map()}
   def resolve_comment_resources(resource_uuids) when is_list(resource_uuids) do
@@ -27,6 +29,25 @@ defmodule PhoenixKit.Integrations.ResourceLinks do
     end)
   rescue
     _ -> %{}
+  end
+
+  @doc """
+  Of `integration_uuids`, the connections whose edit page the person
+  `opts[:user_uuid]` may open: site connections, for a holder of
+  `integrations_system` (the page loads only `:system` rows). Core's mention
+  check asks before it tells someone they were mentioned in a comment on a
+  connection, and before it quotes it.
+  """
+  @spec visible_resource_uuids([binary()], keyword()) :: [binary()]
+  def visible_resource_uuids(integration_uuids, opts) when is_list(integration_uuids) do
+    with {:ok, scope} <- Mentions.viewer_scope(opts),
+         true <- Scope.has_module_access?(scope, "integrations_system") do
+      integration_uuids
+      |> Enum.uniq()
+      |> Enum.filter(&match?({:ok, _}, Integrations.get_integration_by_uuid(&1, :system)))
+    else
+      _ -> []
+    end
   end
 
   # Raw path — the caller applies Routes.path/1 (prefix + locale) at render.

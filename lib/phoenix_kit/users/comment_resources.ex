@@ -15,7 +15,9 @@ defmodule PhoenixKit.Users.CommentResources do
 
   import Ecto.Query, only: [from: 2]
 
+  alias PhoenixKit.Mentions
   alias PhoenixKit.RepoHelper
+  alias PhoenixKit.Users.Auth.Scope
   alias PhoenixKit.Users.Auth.User
   alias PhoenixKitWeb.Components.Core.UserInfo
 
@@ -42,6 +44,27 @@ defmodule PhoenixKit.Users.CommentResources do
     end)
   rescue
     _ -> %{}
+  end
+
+  @doc """
+  Of `user_uuids`, the users whose page the person `opts[:user_uuid]` may
+  open (the `users` key): core's mention check asks before it tells someone
+  they were mentioned in a comment on a user, and before it quotes it. An
+  `@user` chip itself is public and does not ask (`Mentions.visible/3`).
+  """
+  @spec visible_resource_uuids([binary()], keyword()) :: [binary()]
+  def visible_resource_uuids(user_uuids, opts) when is_list(user_uuids) do
+    ids = Enum.filter(user_uuids, &(is_binary(&1) and match?({:ok, _}, Ecto.UUID.cast(&1))))
+
+    with [_ | _] <- ids,
+         {:ok, scope} <- Mentions.viewer_scope(opts),
+         true <- Scope.has_module_access?(scope, "users") do
+      from(u in User, where: u.uuid in ^ids, select: u.uuid)
+      |> RepoHelper.all()
+      |> Enum.map(&to_string/1)
+    else
+      _ -> []
+    end
   end
 
   # This module is the registered `ResourceLinks` handler for the "user"
