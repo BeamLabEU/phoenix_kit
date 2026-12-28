@@ -74,7 +74,12 @@ defmodule PhoenixKit.Modules.Storage.Provider do
 
   ## Returns
 
-  - `true` if file exists, `false` otherwise
+  - `true` if the file is there, `false` if the provider knows it is not
+
+  A provider that cannot tell (refused, unreachable, a failure of its own)
+  raises: `false` says the object is gone, and a repair acts on that. The
+  local provider answers `false` here and tells the two apart for
+  `Manager.object_status/2`, which a check and a repair ask.
   """
   @callback file_exists?(bucket :: PhoenixKit.Modules.Storage.Bucket.t(), file_path :: String.t()) ::
               boolean()

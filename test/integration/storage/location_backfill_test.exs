@@ -8,7 +8,7 @@ defmodule PhoenixKit.Modules.Storage.LocationBackfillTest do
   use PhoenixKit.DataCase, async: false
 
   alias PhoenixKit.Modules.Storage
-  alias PhoenixKit.Modules.Storage.{FileLocation, Manager}
+  alias PhoenixKit.Modules.Storage.{Bucket, FileLocation, LocationCheck, Locations, Manager}
   alias PhoenixKit.Modules.Storage.Workers.LocationBackfillJob
   alias PhoenixKit.Test.Repo
   alias PhoenixKit.Users.Auth
@@ -27,6 +27,10 @@ defmodule PhoenixKit.Modules.Storage.LocationBackfillTest do
         enabled: true,
         priority: 0
       })
+
+    # Only this test's bucket: the seeded one's folder depends on the run.
+    Repo.update_all(from(b in Bucket, where: b.uuid != ^bucket.uuid), set: [enabled: false])
+    :persistent_term.erase(@cache)
 
     on_exit(fn ->
       :persistent_term.erase(@cache)
@@ -73,6 +77,26 @@ defmodule PhoenixKit.Modules.Storage.LocationBackfillTest do
     instance
   end
 
+  defp record_a_file_in!(bucket) do
+    key = "backfill/#{System.unique_integer([:positive])}/recorded.txt"
+    instance!(key)
+    Locations.record_all(key, [bucket.uuid])
+  end
+
+  defp blank_bucket!(endpoint) do
+    {:ok, blank} =
+      Storage.create_bucket(%{
+        name: "backfill-blank-#{System.unique_integer([:positive])}",
+        provider: "local",
+        endpoint: endpoint,
+        enabled: true,
+        priority: 1
+      })
+
+    :persistent_term.erase(@cache)
+    blank
+  end
+
   defp locations(instance),
     do: Repo.all(from(l in FileLocation, where: l.file_instance_uuid == ^instance.uuid))
 
@@ -96,6 +120,60 @@ defmodule PhoenixKit.Modules.Storage.LocationBackfillTest do
     assert [%{bucket_uuid: uuid}] = locations(stored)
     assert to_string(uuid) == to_string(bucket.uuid)
     assert locations(lost) == []
+  end
+
+  # A local bucket does not raise: a disk that is not mounted answers like one
+  # without the object, and these instances have no location row to say better.
+  test "a folder that is missing concludes nothing", %{bucket: bucket} do
+    record_a_file_in!(bucket)
+    lost = instance!("backfill/#{System.unique_integer([:positive])}/away.txt")
+
+    assert LocationBackfillJob.run_pass()[:unsure] >= 1
+    assert Repo.get_by(LocationCheck, file_instance_uuid: lost.uuid) == nil
+  end
+
+  test "a folder that is empty concludes nothing", %{bucket: bucket} do
+    File.mkdir_p!(bucket.endpoint)
+    record_a_file_in!(bucket)
+    lost = instance!("backfill/#{System.unique_integer([:positive])}/away.txt")
+
+    assert LocationBackfillJob.run_pass()[:unsure] >= 1
+    assert Repo.get_by(LocationCheck, file_instance_uuid: lost.uuid) == nil
+  end
+
+  # A local bucket nothing was ever stored in (the seeded one of a site that
+  # keeps everything in the cloud) must not keep a lost object unchecked, and
+  # probed by every read, for ever.
+  for {state, create?} <- [{"missing", false}, {"there and empty", true}] do
+    test "a bucket without records whose folder is #{state} does not hold a miss back", ctx do
+      blank = ctx.bucket.endpoint <> "_never_written"
+      on_exit(fn -> File.rm_rf(blank) end)
+      if unquote(create?), do: File.mkdir_p!(blank)
+      blank_bucket!(blank)
+      File.mkdir_p!(ctx.bucket.endpoint)
+      File.write!(Path.join(ctx.bucket.endpoint, "another.txt"), "x")
+      lost = instance!("backfill/#{System.unique_integer([:positive])}/gone.txt")
+
+      LocationBackfillJob.run_pass()
+
+      assert Repo.get_by(LocationCheck, file_instance_uuid: lost.uuid)
+    end
+  end
+
+  test "a blank folder does not hold back what another bucket has", %{bucket: bucket} do
+    blank = bucket.endpoint <> "_unmounted"
+    record_a_file_in!(blank_bucket!(blank))
+    key = "backfill/#{System.unique_integer([:positive])}/here.txt"
+    source = bucket.endpoint <> "_source"
+    File.write!(source, "stored")
+    on_exit(fn -> File.rm(source) end)
+    {:ok, _} = Manager.store_file(source, path_prefix: key, force_bucket_ids: [bucket.uuid])
+    stored = instance!(key)
+
+    LocationBackfillJob.run_pass()
+
+    assert Repo.get_by(LocationCheck, file_instance_uuid: stored.uuid)
+    assert [_] = locations(stored)
   end
 
   test "maybe_enqueue/0 says there is nothing to do once every instance has a row" do

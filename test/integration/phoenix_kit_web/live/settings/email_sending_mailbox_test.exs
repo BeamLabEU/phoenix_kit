@@ -28,6 +28,12 @@ defmodule PhoenixKitWeb.Live.Settings.EmailSendingMailboxTest do
     %{conn: log_in_user(conn, user)}
   end
 
+  test "a reconnect does not send the dev mailbox switch back", %{conn: conn} do
+    {:ok, view, _html} = live(conn, @path)
+
+    assert has_element?(view, ~s(#dev-mailbox-form[phx-auto-recover="ignore"]))
+  end
+
   test "choosing a default integration hides the Local Dev Mailbox tab", %{conn: conn} do
     {:ok, %{uuid: uuid}} = Integrations.add_connection("smtp", "relay")
 

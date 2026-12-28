@@ -426,7 +426,7 @@ msgstr "Aktiv"
 #: lib/phoenix_kit_web/live/modules.html.heex:142
 #: lib/phoenix_kit_web/live/modules.html.heex:204
 #: lib/phoenix_kit_web/live/modules.html.heex:288
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:184
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:190
 #: lib/phoenix_kit_web/live/settings/api.html.heex:56
 #: lib/phoenix_kit_web/live/settings/api.html.heex:87
 #: lib/phoenix_kit_web/live/settings/api.html.heex:125
@@ -804,7 +804,7 @@ msgstr "Stadt ist erforderlich"
 msgid "Click any check or cross icon to toggle a permission for that role. The Owner role always has full access and cannot be modified. You cannot edit permissions for your own role or for roles with higher authority. You can only grant or revoke permissions that your own role has."
 msgstr "Klicken Sie auf ein Häkchen- oder Kreuzsymbol, um eine Berechtigung für diese Rolle umzuschalten. Die Rolle „Inhaber“ hat immer vollen Zugriff und kann nicht geändert werden. Sie können die Berechtigungen Ihrer eigenen Rolle oder von Rollen mit höheren Rechten nicht bearbeiten. Sie können nur Berechtigungen erteilen oder entziehen, die Ihre eigene Rolle besitzt."
 
-#: lib/modules/sitemap/web/settings.html.heex:888
+#: lib/modules/sitemap/web/settings.html.heex:896
 #: lib/modules/storage/web/libraries_component.ex:327
 #: lib/phoenix_kit/mentions/live.ex:276
 #: lib/phoenix_kit_web/components/account_menu.ex:633
@@ -1035,8 +1035,8 @@ msgstr "DSB-Kontakt gespeichert"
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:655
 #: lib/phoenix_kit_web/components/media_browser/list_view.html.heex:343
 #: lib/phoenix_kit_web/live/components/organization_links.ex:325
-#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1105
-#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:567
+#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1106
+#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:569
 #: lib/phoenix_kit_web/live/settings/send_profiles.html.heex:115
 #: lib/phoenix_kit_web/live/settings/send_profiles.html.heex:147
 #: lib/phoenix_kit_web/live/settings/users.html.heex:685
@@ -1559,7 +1559,7 @@ msgstr "Nicht authentifiziert"
 #: lib/phoenix_kit/integrations/integrations.ex:1654
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:36
 #: lib/phoenix_kit_web/live/settings/email_sending.ex:575
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:268
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:269
 #: lib/phoenix_kit_web/live/settings/integrations.ex:349
 #: lib/phoenix_kit_web/live/settings/organization.html.heex:602
 #, elixir-autogen, elixir-format
@@ -2013,7 +2013,7 @@ msgstr "Einstellungen speichern"
 #: lib/phoenix_kit_web/components/media_canvas_viewer.html.heex:888
 #: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:494
 #: lib/phoenix_kit_web/live/notifications/settings.ex:373
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:906
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:910
 #, elixir-autogen, elixir-format
 msgid "Saved"
 msgstr "Gespeichert"
@@ -2129,7 +2129,7 @@ msgstr "Bundesland/Provinz"
 #: lib/phoenix_kit_web/live/settings/api.html.heex:412
 #: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:7
 #: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:552
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:300
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:301
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:64
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:144
 #: lib/phoenix_kit_web/live/settings/send_profiles.ex:119
@@ -2490,7 +2490,7 @@ msgstr "Bucket löschen"
 #: lib/modules/storage/web/renditions_component.ex:1090
 #: lib/modules/storage/web/settings.html.heex:265
 #: lib/modules/storage/web/settings.html.heex:306
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:251
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:257
 #: lib/phoenix_kit_web/live/settings/users.html.heex:661
 #: lib/phoenix_kit_web/live/settings/users.html.heex:707
 #, elixir-autogen, elixir-format
@@ -2534,7 +2534,7 @@ msgstr "Modul „Rechtliches“ konnte nicht %{action} werden"
 msgid "Hide"
 msgstr "Ausblenden"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:504
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:510
 #, elixir-autogen, elixir-format
 msgid "Live Preview"
 msgstr "Live-Vorschau"
@@ -2558,7 +2558,7 @@ msgid "Provider"
 msgstr "Anbieter"
 
 #: lib/modules/sitemap/web/settings.ex:91
-#: lib/modules/sitemap/web/settings.html.heex:667
+#: lib/modules/sitemap/web/settings.html.heex:675
 #, elixir-autogen, elixir-format
 msgid "Quick Actions"
 msgstr "Schnellaktionen"
@@ -2580,9 +2580,9 @@ msgstr "Entziehen"
 msgid "Revoke all"
 msgstr "Alle entziehen"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:242
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:362
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:366
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:248
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:368
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:372
 #, elixir-autogen, elixir-format
 msgid "Set Default"
 msgstr "Als Standard festlegen"
@@ -2596,9 +2596,9 @@ msgstr "Als Standard festlegen"
 #: lib/modules/storage/web/settings.html.heex:155
 #: lib/phoenix_kit_web/components/media_browser/list_view.html.heex:24
 #: lib/phoenix_kit_web/live/users/libraries.html.heex:105
-#: lib/phoenix_kit_web/live/users/media_storage.ex:586
+#: lib/phoenix_kit_web/live/users/media_storage.ex:588
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:68
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:588
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:606
 #, elixir-autogen, elixir-format
 msgid "Size"
 msgstr "Größe"
@@ -3192,7 +3192,7 @@ msgstr "Benutzerregistrierung, Standardwerte und benutzerdefinierte Felder verwa
 #: lib/phoenix_kit_web/live/settings/api.html.heex:597
 #: lib/phoenix_kit_web/live/settings/api.html.heex:967
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1370
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:299
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:300
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:81
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:138
 #: lib/phoenix_kit_web/live/settings/send_profile_form.html.heex:22
@@ -3278,7 +3278,7 @@ msgstr "OAuth-Einrichtungsanleitung"
 #: lib/modules/storage/web/renditions_component.ex:795
 #: lib/modules/storage/web/renditions_component.ex:950
 #: lib/modules/storage/web/renditions_component.ex:1010
-#: lib/phoenix_kit_web/live/users/media_storage.ex:585
+#: lib/phoenix_kit_web/live/users/media_storage.ex:587
 #, elixir-autogen, elixir-format
 msgid "Original"
 msgstr "Original"
@@ -3914,7 +3914,7 @@ msgstr "Alternative Formate"
 msgid "Application type: **Web application** (do not select \"Desktop app\" — it won't support redirect URIs)"
 msgstr "Anwendungstyp: **Webanwendung** (wählen Sie nicht „Desktop-App“ – sie unterstützt keine Weiterleitungs-URIs)"
 
-#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:537
+#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:539
 #, elixir-autogen, elixir-format
 msgid "Are you sure you want to disconnect this account?"
 msgstr "Möchten Sie dieses Konto wirklich trennen?"
@@ -3934,7 +3934,7 @@ msgstr "Möchten Sie dieses Mitglied wirklich entfernen?"
 msgid "Authorization failed: %{reason}"
 msgstr "Autorisierung fehlgeschlagen: %{reason}"
 
-#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:436
+#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:438
 #, elixir-autogen, elixir-format
 msgid "Authorize access to your %{provider} account. This will open a sign-in page where you choose which account to connect."
 msgstr "Autorisieren Sie den Zugriff auf Ihr %{provider}-Konto. Dabei wird eine Anmeldeseite geöffnet, auf der Sie das zu verbindende Konto auswählen."
@@ -4014,7 +4014,7 @@ msgstr "Firmeninformationen, Steuereinstellungen und Bankverbindung werden von d
 msgid "Company or organization name"
 msgstr "Firmen- oder Organisationsname"
 
-#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:454
+#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:456
 #, elixir-autogen, elixir-format
 msgid "Complete Step 1 first to enable account connection."
 msgstr "Führen Sie zuerst Schritt 1 aus, um die Kontoverbindung zu ermöglichen."
@@ -4029,12 +4029,12 @@ msgstr "Einstellungen des Speicheranbieters konfigurieren"
 msgid "Configured media locations"
 msgstr "Konfigurierte Medienspeicherorte"
 
-#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:450
+#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:452
 #, elixir-autogen, elixir-format
 msgid "Connect %{provider} Account"
 msgstr "%{provider}-Konto verbinden"
 
-#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:400
+#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:402
 #, elixir-autogen, elixir-format
 msgid "Connect Account"
 msgstr "Konto verbinden"
@@ -4060,7 +4060,7 @@ msgstr "Externe Dienste für die modulübergreifende Nutzung verbinden"
 #: lib/phoenix_kit_web/live/settings/email_sending.ex:571
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:79
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:133
-#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:423
+#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:425
 #: lib/phoenix_kit_web/live/settings/integrations.ex:345
 #: lib/phoenix_kit_web/live/users/live_sessions.html.heex:111
 #: lib/phoenix_kit_web/live/users/live_sessions.html.heex:191
@@ -4069,7 +4069,7 @@ msgstr "Externe Dienste für die modulübergreifende Nutzung verbinden"
 msgid "Connected"
 msgstr "Verbunden"
 
-#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:430
+#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:432
 #, elixir-autogen, elixir-format
 msgid "Connected on"
 msgstr "Verbunden am"
@@ -4088,16 +4088,16 @@ msgid "Connection failed"
 msgstr "Verbindung fehlgeschlagen"
 
 #: lib/phoenix_kit_web/live/integrations/my_integrations.ex:88
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:551
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:555
 #: lib/phoenix_kit_web/live/settings/integrations.ex:139
 #, elixir-autogen, elixir-format
 msgid "Connection removed"
 msgstr "Verbindung entfernt"
 
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:610
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:621
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:794
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:803
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:614
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:625
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:798
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:807
 #: lib/phoenix_kit_web/live/settings/integrations.ex:629
 #: lib/phoenix_kit_web/live/settings/integrations.ex:630
 #, elixir-autogen, elixir-format
@@ -4183,7 +4183,7 @@ msgstr "Standardsteuersatz, der in den Modulen „Abrechnung“ und „Shop“ a
 #: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:376
 #: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:410
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1601
-#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:541
+#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:543
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:230
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:275
 #: lib/phoenix_kit_web/oauth/pages.ex:294
@@ -4268,7 +4268,7 @@ msgstr "Autorisierungs-URL konnte nicht erstellt werden"
 msgid "Failed to cancel invitation"
 msgstr "Einladung konnte nicht zurückgezogen werden"
 
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:749
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:753
 #, elixir-autogen, elixir-format
 msgid "Failed to connect. Please try again."
 msgstr "Verbindung fehlgeschlagen. Bitte versuchen Sie es erneut."
@@ -4696,7 +4696,7 @@ msgstr "Mitglieder"
 
 #: lib/modules/storage/web/settings.html.heex:940
 #: lib/phoenix_kit_web/components/core/integration_picker.ex:186
-#: lib/phoenix_kit_web/live/users/media_storage.ex:578
+#: lib/phoenix_kit_web/live/users/media_storage.ex:580
 #, elixir-autogen, elixir-format
 msgid "Missing"
 msgstr "Fehlt"
@@ -4869,7 +4869,7 @@ msgstr "Wählen Sie, welche Benachrichtigungstypen Sie erhalten möchten. Nicht 
 
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:181
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:526
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:718
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:722
 #, elixir-autogen, elixir-format
 msgid "Please enter a connection name."
 msgstr "Bitte geben Sie einen Verbindungsnamen ein."
@@ -4941,7 +4941,7 @@ msgstr "Suchen Sie nach **Google Drive API**, klicken Sie darauf und dann auf **
 msgid "Search integrations..."
 msgstr "Integrationen suchen …"
 
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:757
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:761
 #, elixir-autogen, elixir-format
 msgid "Security check failed. Please try connecting again."
 msgstr "Sicherheitsprüfung fehlgeschlagen. Bitte versuchen Sie die Verbindung erneut."
@@ -4958,7 +4958,7 @@ msgstr "Benutzer zum Hinzufügen auswählen …"
 #: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:827
 #: lib/phoenix_kit_web/live/integrations/my_integrations.ex:229
 #: lib/phoenix_kit_web/live/integrations/my_integrations.ex:281
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:298
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:299
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:241
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:76
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:136
@@ -4997,7 +4997,7 @@ msgstr "Standardsatz für Ihr Land: %{rate} %"
 msgid "Step 1"
 msgstr "Schritt 1"
 
-#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:398
+#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:400
 #, elixir-autogen, elixir-format
 msgid "Step 2"
 msgstr "Schritt 2"
@@ -5030,8 +5030,8 @@ msgstr "Steuereinstellungen gespeichert"
 msgid "Test Connection"
 msgstr "Verbindung testen"
 
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:640
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:820
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:644
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:824
 #: lib/phoenix_kit_web/live/settings/integrations.ex:625
 #, elixir-autogen, elixir-format
 msgid "Test failed"
@@ -5157,37 +5157,37 @@ msgid "roles"
 msgstr "Rollen"
 
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:91
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:1054
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:1058
 #, elixir-autogen, elixir-format
 msgid "%{n} days ago"
 msgstr "vor %{n} Tagen"
 
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:88
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:1051
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:1055
 #, elixir-autogen, elixir-format
 msgid "%{n} hours ago"
 msgstr "vor %{n} Stunden"
 
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:85
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:1048
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:1052
 #, elixir-autogen, elixir-format
 msgid "%{n} minutes ago"
 msgstr "vor %{n} Minuten"
 
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:90
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:1053
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:1057
 #, elixir-autogen, elixir-format
 msgid "1 day ago"
 msgstr "vor 1 Tag"
 
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:87
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:1050
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:1054
 #, elixir-autogen, elixir-format
 msgid "1 hour ago"
 msgstr "vor 1 Stunde"
 
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:84
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:1047
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:1051
 #, elixir-autogen, elixir-format
 msgid "1 minute ago"
 msgstr "vor 1 Minute"
@@ -5231,7 +5231,7 @@ msgstr "Fügen Sie die von Ihrer Integration benötigten Berechtigungen hinzu: `
 msgid "Application (client) ID"
 msgstr "Anwendungs-(Client-)ID"
 
-#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:528
+#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:530
 #, elixir-autogen, elixir-format
 msgid "Clears the OAuth tokens. Credentials and the connection itself stay so you can reconnect with one click."
 msgstr "Löscht die OAuth-Token. Anmeldedaten und die Verbindung selbst bleiben erhalten, sodass Sie mit einem Klick wieder verbinden können."
@@ -5267,12 +5267,12 @@ msgstr "API-Berechtigungen konfigurieren"
 msgid "Connect external services like %{providers}."
 msgstr "Verbinden Sie externe Dienste wie %{providers}."
 
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:581
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:585
 #, elixir-autogen, elixir-format
 msgid "Connection name can't be blank."
 msgstr "Der Verbindungsname darf nicht leer sein."
 
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:575
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:579
 #, elixir-autogen, elixir-format
 msgid "Connection renamed"
 msgstr "Verbindung umbenannt"
@@ -5308,8 +5308,8 @@ msgstr "DeepSeek-Konto erstellen"
 msgid "Create a Mistral account"
 msgstr "Mistral-Konto erstellen"
 
-#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1081
-#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:510
+#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1082
+#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:512
 #, elixir-autogen, elixir-format
 msgid "Danger Zone"
 msgstr "Gefahrenbereich"
@@ -5324,13 +5324,13 @@ msgstr "DeepSeek"
 msgid "DeepSeek requires a positive balance before you can call the chat or reasoner endpoints, even on cheap models"
 msgstr "DeepSeek erfordert ein positives Guthaben, bevor Sie die Chat- oder Reasoner-Endpunkte aufrufen können – auch bei günstigen Modellen"
 
-#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1089
-#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:551
+#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1090
+#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:553
 #, elixir-autogen, elixir-format
 msgid "Delete this connection"
 msgstr "Diese Verbindung löschen"
 
-#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:526
+#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:528
 #, elixir-autogen, elixir-format
 msgid "Disconnect account"
 msgstr "Konto trennen"
@@ -5342,7 +5342,7 @@ msgstr "Konto trennen"
 msgid "Drag to reorder"
 msgstr "Zum Neuordnen ziehen"
 
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:584
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:588
 #, elixir-autogen, elixir-format
 msgid "Failed to rename connection."
 msgstr "Verbindung konnte nicht umbenannt werden."
@@ -5480,8 +5480,8 @@ msgstr "Diese Verbindung endgültig löschen? Dies kann nicht rückgängig gemac
 msgid "Register an application in Microsoft Entra ID (Azure AD)"
 msgstr "Registrieren Sie eine Anwendung in Microsoft Entra ID (Azure AD)"
 
-#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1091
-#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:553
+#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1092
+#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:555
 #, elixir-autogen, elixir-format
 msgid "Removes the integration permanently. Any module pinned to this connection will stop working until repointed."
 msgstr "Entfernt die Integration endgültig. Jedes Modul, das an diese Verbindung gebunden ist, funktioniert erst wieder, wenn es neu zugewiesen wurde."
@@ -5525,7 +5525,7 @@ msgstr "Möglicherweise müssen Sie Ihre Telefonnummer bestätigen, bevor Sie AP
 
 #: lib/phoenix_kit/utils/date.ex:152
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:72
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:1035
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:1039
 #, elixir-autogen, elixir-format
 msgid "just now"
 msgstr "gerade eben"
@@ -5726,7 +5726,7 @@ msgstr "erfordert das"
 #: lib/phoenix_kit_web/live/users/media_detail.ex:100
 #: lib/phoenix_kit_web/live/users/media_detail.ex:103
 #: lib/phoenix_kit_web/live/users/media_storage.ex:124
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:669
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:687
 #, elixir-autogen, elixir-format
 msgid "Media"
 msgstr "Medien"
@@ -5787,88 +5787,88 @@ msgid_plural "%{count}d ago"
 msgstr[0] "vor %{count} T."
 msgstr[1] "vor %{count} T."
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:144
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:150
 #, elixir-autogen
 msgid "Summary"
 msgstr "Zusammenfassung"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:149
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:155
 #, elixir-autogen
 msgid "Languages Enabled"
 msgstr "Aktivierte Sprachen"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:153
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:272
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:159
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:278
 #, elixir-autogen
 msgid "Countries Covered"
 msgstr "Abgedeckte Länder"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:162
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:168
 #, elixir-autogen
 msgid "Enabled Languages"
 msgstr "Aktivierte Sprachen"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:259
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:265
 #, elixir-autogen
 msgid "Default language"
 msgstr "Standardsprache"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:289
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:295
 #, elixir-autogen
 msgid "Available Languages"
 msgstr "Verfügbare Sprachen"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:398
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:404
 #, elixir-autogen
 msgid "Language Configuration"
 msgstr "Sprachkonfiguration"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:414
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:420
 #, elixir-autogen
 msgid "Frontend Language Switcher"
 msgstr "Sprachumschalter im Frontend"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:426
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:432
 #, elixir-autogen
 msgid "Switcher Settings"
 msgstr "Einstellungen des Umschalters"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:431
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:437
 #, elixir-autogen
 msgid "Show Flags"
 msgstr "Flaggen anzeigen"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:445
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:451
 #, elixir-autogen
 msgid "Show Names"
 msgstr "Namen anzeigen"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:459
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:465
 #, elixir-autogen
 msgid "Native Names"
 msgstr "Eigenbezeichnungen"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:473
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:479
 #, elixir-autogen
 msgid "Go to Home"
 msgstr "Zur Startseite"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:487
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:493
 #, elixir-autogen
 msgid "Hide Current"
 msgstr "Aktuelle ausblenden"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:520
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:526
 #, elixir-autogen
 msgid "Generated Code"
 msgstr "Erzeugter Code"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:535
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:541
 #, elixir-autogen
 msgid "Implementation Notes"
 msgstr "Hinweise zur Implementierung"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:560
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:566
 #, elixir-autogen
 msgid "Enable and Configure Languages"
 msgstr "Sprachen aktivieren und konfigurieren"
@@ -5876,13 +5876,13 @@ msgstr "Sprachen aktivieren und konfigurieren"
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:353
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1974
 #: lib/phoenix_kit_web/live/components/library_settings.ex:2052
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:172
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:178
 #, elixir-autogen
 msgid "Done"
 msgstr "Fertig"
 
 #: lib/phoenix_kit_web/components/core/reorder_modal.ex:65
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:174
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:180
 #, elixir-autogen
 msgid "Reorder"
 msgstr "Neu anordnen"
@@ -5894,14 +5894,14 @@ msgstr "Neu anordnen"
 #: lib/modules/storage/web/profiles_component.ex:651
 #: lib/phoenix_kit_web/live/components/library_preferences.ex:35
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1370
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:179
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:351
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:185
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:357
 #: lib/phoenix_kit_web/live/users/libraries.html.heex:85
 #, elixir-autogen
 msgid "Default"
 msgstr "Standard"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:280
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:286
 #, elixir-autogen
 msgid "No languages enabled yet."
 msgstr "Noch keine Sprachen aktiviert."
@@ -6112,98 +6112,98 @@ msgstr "Formatierung der Browseranzeige"
 msgid "Style XML with XSL for beautiful browser display"
 msgstr "XML mit XSL formatieren für eine ansprechende Browseranzeige"
 
-#: lib/modules/sitemap/web/settings.html.heex:601
+#: lib/modules/sitemap/web/settings.html.heex:608
 #, elixir-autogen
 msgid "Display Style"
 msgstr "Anzeigestil"
 
-#: lib/modules/sitemap/web/settings.html.heex:612
+#: lib/modules/sitemap/web/settings.html.heex:619
 #, elixir-autogen
 msgid "Table (Clean table layout)"
 msgstr "Tabelle (klares Tabellenlayout)"
 
-#: lib/modules/sitemap/web/settings.html.heex:613
+#: lib/modules/sitemap/web/settings.html.heex:620
 #, elixir-autogen
 msgid "Minimal (Simple list)"
 msgstr "Minimal (einfache Liste)"
 
-#: lib/modules/sitemap/web/settings.html.heex:626
+#: lib/modules/sitemap/web/settings.html.heex:633
 #, elixir-autogen
 msgid "Scheduled Generation"
 msgstr "Geplante Erzeugung"
 
-#: lib/modules/sitemap/web/settings.html.heex:641
+#: lib/modules/sitemap/web/settings.html.heex:649
 #, elixir-autogen
 msgid "Regenerate every"
 msgstr "Neu erzeugen alle"
 
-#: lib/modules/sitemap/web/settings.html.heex:647
+#: lib/modules/sitemap/web/settings.html.heex:655
 #, elixir-autogen
 msgid "1 hour"
 msgstr "1 Stunde"
 
-#: lib/modules/sitemap/web/settings.html.heex:648
+#: lib/modules/sitemap/web/settings.html.heex:656
 #, elixir-autogen
 msgid "6 hours"
 msgstr "6 Stunden"
 
-#: lib/modules/sitemap/web/settings.html.heex:649
+#: lib/modules/sitemap/web/settings.html.heex:657
 #, elixir-autogen
 msgid "12 hours"
 msgstr "12 Stunden"
 
-#: lib/modules/sitemap/web/settings.html.heex:650
+#: lib/modules/sitemap/web/settings.html.heex:658
 #, elixir-autogen
 msgid "24 hours"
 msgstr "24 Stunden"
 
-#: lib/modules/sitemap/web/settings.html.heex:651
+#: lib/modules/sitemap/web/settings.html.heex:659
 #, elixir-autogen
 msgid "48 hours"
 msgstr "48 Stunden"
 
-#: lib/modules/sitemap/web/settings.html.heex:652
+#: lib/modules/sitemap/web/settings.html.heex:660
 #: lib/phoenix_kit_web/live/notifications/settings.ex:686
 #, elixir-autogen
 msgid "Weekly"
 msgstr "Wöchentlich"
 
-#: lib/modules/sitemap/web/settings.html.heex:672
+#: lib/modules/sitemap/web/settings.html.heex:680
 #, elixir-autogen
 msgid "Preview Sitemap Source"
 msgstr "Sitemap-Quelle ansehen"
 
-#: lib/modules/sitemap/web/settings.html.heex:678
+#: lib/modules/sitemap/web/settings.html.heex:686
 #, elixir-autogen
 msgid "Clear All Sitemaps"
 msgstr "Alle Sitemaps löschen"
 
-#: lib/modules/sitemap/web/settings.html.heex:688
+#: lib/modules/sitemap/web/settings.html.heex:696
 #, elixir-autogen
 msgid "Generated sitemap files:"
 msgstr "Erzeugte Sitemap-Dateien:"
 
-#: lib/modules/sitemap/web/settings.html.heex:696
+#: lib/modules/sitemap/web/settings.html.heex:704
 #, elixir-autogen
 msgid "sitemap.xml (index)"
 msgstr "sitemap.xml (Index)"
 
-#: lib/modules/sitemap/web/settings.html.heex:730
+#: lib/modules/sitemap/web/settings.html.heex:738
 #, elixir-autogen
 msgid "/sitemap.xml contains all URLs in a single <urlset>"
 msgstr "/sitemap.xml enthält alle URLs in einem einzigen <urlset>"
 
-#: lib/modules/sitemap/web/settings.html.heex:732
+#: lib/modules/sitemap/web/settings.html.heex:740
 #, elixir-autogen
 msgid "/sitemap.xml is a sitemapindex referencing per-module sitemap files"
 msgstr "/sitemap.xml ist ein sitemapindex, der auf die Sitemap-Dateien der einzelnen Module verweist"
 
-#: lib/modules/sitemap/web/settings.html.heex:877
+#: lib/modules/sitemap/web/settings.html.heex:885
 #, elixir-autogen
 msgid "Sitemap Source"
 msgstr "Sitemap-Quelle"
 
-#: lib/modules/sitemap/web/settings.html.heex:894
+#: lib/modules/sitemap/web/settings.html.heex:902
 #, elixir-autogen
 msgid "Open in Browser"
 msgstr "Im Browser öffnen"
@@ -7017,13 +7017,13 @@ msgstr "Kommentar konnte nicht veröffentlicht werden"
 msgid "Delete Permanently"
 msgstr "Endgültig löschen"
 
-#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1102
-#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:564
+#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1103
+#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:566
 #, elixir-autogen, elixir-format
 msgid "Deleting…"
 msgstr "Wird gelöscht …"
 
-#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:538
+#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:540
 #, elixir-autogen, elixir-format
 msgid "Disconnecting…"
 msgstr "Wird getrennt …"
@@ -7056,7 +7056,7 @@ msgstr "Datei aus diesem Ordner entfernt"
 #: lib/phoenix_kit_web/components/media_browser.ex:3968
 #: lib/phoenix_kit_web/components/media_browser.ex:8685
 #: lib/phoenix_kit_web/components/media_viewer.html.heex:47
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:664
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:682
 #, elixir-autogen, elixir-format
 msgid "File not found"
 msgstr "Datei nicht gefunden"
@@ -7178,7 +7178,7 @@ msgstr "„%{name}“ endgültig löschen? Dies kann nicht rückgängig gemacht 
 msgid "Post"
 msgstr "Veröffentlichen"
 
-#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:447
+#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:449
 #, elixir-autogen, elixir-format
 msgid "Redirecting…"
 msgstr "Weiterleitung …"
@@ -7398,7 +7398,7 @@ msgstr "Status:"
 msgid "Failed to update URL behavior setting"
 msgstr "Einstellung konnte nicht aktualisiert werden"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:87
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:93
 #, elixir-autogen, elixir-format
 msgid "When on, the primary language drops its locale segment in every URL (e.g. /admin/users instead of /en/admin/users, /blog/post instead of /en/blog/post). Other languages always keep their prefix."
 msgstr "Wenn aktiviert, entfällt bei der Primärsprache das Sprachsegment in jeder URL (z. B. /admin/users statt /en/admin/users, /blog/post statt /en/blog/post). Andere Sprachen behalten ihr Präfix immer."
@@ -8576,7 +8576,7 @@ msgstr "Sie"
 #: lib/modules/storage/web/renditions_component.ex:718
 #: lib/modules/storage/web/renditions_component.ex:752
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:72
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:592
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:610
 #, elixir-autogen, elixir-format
 msgid "Dimensions"
 msgstr "Abmessungen"
@@ -8603,14 +8603,14 @@ msgstr "Kontoumschalter für die gleichzeitige Anmeldung an mehreren Konten"
 msgid "Applying…"
 msgstr "Wird angewendet …"
 
-#: lib/phoenix_kit_web/components/core/pagination.ex:689
+#: lib/phoenix_kit_web/components/core/pagination.ex:693
 #: lib/phoenix_kit_web/components/media_browser/stacks_view.html.heex:130
 #: lib/phoenix_kit_web/live/notifications/inbox.ex:422
 #, elixir-autogen, elixir-format
 msgid "Load more"
 msgstr "Mehr laden"
 
-#: lib/phoenix_kit_web/components/core/pagination.ex:686
+#: lib/phoenix_kit_web/components/core/pagination.ex:690
 #: lib/phoenix_kit_web/components/media_browser/stacks_view.html.heex:127
 #, elixir-autogen, elixir-format
 msgid "Loading…"
@@ -8651,7 +8651,7 @@ msgstr "Die %{count} ausgewählten %{noun} neu anordnen (andere Zeilen bleiben u
 msgid "Reorder the 1 selected %{noun} (other rows stay in place)."
 msgstr "Das 1 ausgewählte %{noun} neu anordnen (andere Zeilen bleiben unverändert)."
 
-#: lib/phoenix_kit_web/components/core/pagination.ex:675
+#: lib/phoenix_kit_web/components/core/pagination.ex:679
 #: lib/phoenix_kit_web/components/media_browser/stacks_view.html.heex:116
 #, elixir-autogen, elixir-format
 msgid "Showing %{loaded} of %{total} %{noun}"
@@ -9142,7 +9142,7 @@ msgstr "OpenAI erfordert ein positives Guthaben, bevor die API Completions zurü
 
 #: lib/phoenix_kit_web/components/core/file_exif_panel.ex:254
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:699
-#: lib/phoenix_kit_web/live/users/media_storage.ex:589
+#: lib/phoenix_kit_web/live/users/media_storage.ex:591
 #, elixir-autogen, elixir-format
 msgid "Other"
 msgstr "Sonstige"
@@ -9478,7 +9478,7 @@ msgid "optional"
 msgstr "optional"
 
 #: lib/modules/sitemap/web/settings.ex:92
-#: lib/modules/sitemap/web/settings.html.heex:757
+#: lib/modules/sitemap/web/settings.html.heex:765
 #, elixir-autogen, elixir-format
 msgid "Advanced"
 msgstr "Erweitert"
@@ -9522,7 +9522,7 @@ msgstr "Verwendet derzeit das Projektlogo."
 msgid "Currently using the site icon."
 msgstr "Verwendet derzeit das Website-Symbol."
 
-#: lib/modules/sitemap/web/settings.html.heex:822
+#: lib/modules/sitemap/web/settings.html.heex:830
 #, elixir-autogen, elixir-format
 msgid "Custom URLs"
 msgstr "Eigene URLs"
@@ -9538,12 +9538,12 @@ msgstr "Beispiel:"
 msgid "Features"
 msgstr "Funktionen"
 
-#: lib/modules/sitemap/web/settings.html.heex:825
+#: lib/modules/sitemap/web/settings.html.heex:833
 #, elixir-autogen, elixir-format
 msgid "JSON array of extra static URL entries (path, priority, changefreq, title, category)."
 msgstr "JSON-Array zusätzlicher statischer URL-Einträge (path, priority, changefreq, title, category)."
 
-#: lib/modules/sitemap/web/settings.html.heex:849
+#: lib/modules/sitemap/web/settings.html.heex:857
 #, elixir-autogen, elixir-format
 msgid "JSON array of route configurations (plug or path, priority, changefreq, title, category). Replaces the built-in defaults entirely when saved — an empty list removes the homepage entry too."
 msgstr "JSON-Array von Routenkonfigurationen (plug oder path, priority, changefreq, title, category). Ersetzt beim Speichern die integrierten Standardwerte vollständig – eine leere Liste entfernt auch den Eintrag der Startseite."
@@ -9553,7 +9553,7 @@ msgstr "JSON-Array von Routenkonfigurationen (plug oder path, priority, changefr
 msgid "Logo displayed across the application. Falls back to the site icon, then the project title text."
 msgstr "Logo, das in der gesamten Anwendung angezeigt wird. Ersatzweise wird das Website-Symbol und danach der Projekttitel verwendet."
 
-#: lib/modules/sitemap/web/settings.html.heex:760
+#: lib/modules/sitemap/web/settings.html.heex:768
 #, elixir-autogen, elixir-format
 msgid "Low-level Router Discovery and static-page settings. Most sites won't need these — they were previously only reachable by editing the database directly."
 msgstr "Detaileinstellungen für die Router-Erkennung und statische Seiten. Die meisten Websites brauchen sie nicht – sie waren früher nur durch direkte Bearbeitung der Datenbank erreichbar."
@@ -9563,12 +9563,12 @@ msgstr "Detaileinstellungen für die Router-Erkennung und statische Seiten. Die 
 msgid "Mobile background preview"
 msgstr "Vorschau des mobilen Hintergrunds"
 
-#: lib/modules/sitemap/web/settings.html.heex:799
+#: lib/modules/sitemap/web/settings.html.heex:807
 #, elixir-autogen, elixir-format
 msgid "One pipeline name per line. Added on top of the built-in defaults:"
 msgstr "Ein Pipeline-Name pro Zeile. Wird zu den integrierten Standardwerten hinzugefügt:"
 
-#: lib/modules/sitemap/web/settings.html.heex:796
+#: lib/modules/sitemap/web/settings.html.heex:804
 #, elixir-autogen, elixir-format
 msgid "Protected Pipelines"
 msgstr "Geschützte Pipelines"
@@ -9578,32 +9578,32 @@ msgstr "Geschützte Pipelines"
 msgid "Public base URL of this application"
 msgstr "Öffentliche Basis-URL dieser Anwendung"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:434
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:450
 #, elixir-autogen, elixir-format
 msgid "Recipient"
 msgstr "Empfänger"
 
-#: lib/modules/sitemap/web/settings.html.heex:770
+#: lib/modules/sitemap/web/settings.html.heex:778
 #, elixir-autogen, elixir-format
 msgid "Router Discovery: Exclude Patterns"
 msgstr "Router-Erkennung: Ausschlussmuster"
 
-#: lib/modules/sitemap/web/settings.html.heex:839
+#: lib/modules/sitemap/web/settings.html.heex:847
 #, elixir-autogen, elixir-format
 msgid "Save Custom URLs"
 msgstr "Eigene URLs speichern"
 
-#: lib/modules/sitemap/web/settings.html.heex:789
+#: lib/modules/sitemap/web/settings.html.heex:797
 #, elixir-autogen, elixir-format
 msgid "Save Exclude Patterns"
 msgstr "Ausschlussmuster speichern"
 
-#: lib/modules/sitemap/web/settings.html.heex:815
+#: lib/modules/sitemap/web/settings.html.heex:823
 #, elixir-autogen, elixir-format
 msgid "Save Protected Pipelines"
 msgstr "Geschützte Pipelines speichern"
 
-#: lib/modules/sitemap/web/settings.html.heex:863
+#: lib/modules/sitemap/web/settings.html.heex:871
 #, elixir-autogen, elixir-format
 msgid "Save Static Routes"
 msgstr "Statische Routen speichern"
@@ -9644,7 +9644,7 @@ msgstr "Vorschau des Website-Symbols"
 msgid "Square, at least 512×512 pixels."
 msgstr "Quadratisch, mindestens 512×512 Pixel."
 
-#: lib/modules/sitemap/web/settings.html.heex:846
+#: lib/modules/sitemap/web/settings.html.heex:854
 #, elixir-autogen, elixir-format
 msgid "Static Routes"
 msgstr "Statische Routen"
@@ -10417,7 +10417,7 @@ msgstr "AWS SES ist ausgelastet – versuchen Sie es in einem Moment erneut"
 msgid "Acme Newsletter"
 msgstr "Acme Newsletter"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:291
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:292
 #, elixir-autogen, elixir-format
 msgid "Add one"
 msgstr "Eine hinzufügen"
@@ -10538,7 +10538,7 @@ msgstr "Kommagetrennte Tags, die jeder Nachricht angehängt werden, zum Filtern 
 msgid "Configuration set"
 msgstr "Konfigurationssatz"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:268
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:269
 #, elixir-autogen, elixir-format
 msgid "Configured"
 msgstr "Konfiguriert"
@@ -10697,7 +10697,7 @@ msgstr "Standard-Editormodus"
 msgid "Default Newsletter Profile"
 msgstr "Standard-Newsletter-Profil"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:371
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:373
 #, elixir-autogen, elixir-format
 msgid "Default Transactional Integration"
 msgstr "Standard-Transaktionsintegration"
@@ -10751,7 +10751,7 @@ msgstr "Einstellungen des Sendeprofils bearbeiten"
 msgid "Email confirmed. Welcome!"
 msgstr "E-Mail-Adresse bestätigt. Willkommen!"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:283
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:284
 #, elixir-autogen, elixir-format
 msgid "Email-capable integrations"
 msgstr "E-Mail-fähige Integrationen"
@@ -10771,7 +10771,7 @@ msgstr "Geben Sie eine Empfänger-E-Mail-Adresse ein"
 msgid "Every 12 hours"
 msgstr "Alle 12 Stunden"
 
-#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:940
+#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:941
 #, elixir-autogen, elixir-format
 msgid "Everyone who starts the bot"
 msgstr "Alle, die den Bot starten"
@@ -10985,7 +10985,7 @@ msgstr "Kein Bot-Token konfiguriert"
 msgid "No dismissed notifications"
 msgstr "Keine ausgeblendeten Benachrichtigungen"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:286
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:287
 #, elixir-autogen, elixir-format
 msgid "No email-capable integrations connected yet."
 msgstr "Noch keine E-Mail-fähigen Integrationen verbunden."
@@ -11015,7 +11015,7 @@ msgstr "Keine ungelesenen Benachrichtigungen"
 msgid "None — plaintext"
 msgstr "Keine – unverschlüsselt"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:415
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:425
 #, elixir-autogen, elixir-format
 msgid "None — use the static mailer"
 msgstr "Keine – den statischen Mailer verwenden"
@@ -11040,7 +11040,7 @@ msgstr "Von Ihnen empfangene Benachrichtigungen erscheinen hier."
 msgid "Numeric ID of a verified Brevo sender. Leave empty to send from the From address above."
 msgstr "Numerische ID eines verifizierten Brevo-Absenders. Leer lassen, um von der oben angegebenen Absenderadresse zu senden."
 
-#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:939
+#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:940
 #, elixir-autogen, elixir-format
 msgid "Only me"
 msgstr "Nur ich"
@@ -11227,7 +11227,7 @@ msgstr "Sendeprofil nicht gefunden"
 msgid "Send profile saved successfully"
 msgstr "Sendeprofil erfolgreich gespeichert"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:440
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:456
 #, elixir-autogen, elixir-format
 msgid "Send test email"
 msgstr "Test-E-Mail senden"
@@ -11273,12 +11273,12 @@ msgstr "Signatur (HTML)"
 msgid "Signature (plain text)"
 msgstr "Signatur (Nur-Text)"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:258
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:259
 #, elixir-autogen, elixir-format
 msgid "Static mailer: built-in PhoenixKit mailer"
 msgstr "Statischer Mailer: integrierter PhoenixKit-Mailer"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:260
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:261
 #, elixir-autogen, elixir-format
 msgid "Static mailer: parent app mailer (%{module})"
 msgstr "Statischer Mailer: Mailer der übergeordneten Anwendung (%{module})"
@@ -11308,7 +11308,7 @@ msgid "Telegram error %{status}"
 msgstr "Telegram-Fehler %{status}"
 
 #: lib/phoenix_kit_web/live/settings/email_sending.ex:116
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:424
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:440
 #, elixir-autogen, elixir-format
 msgid "Test Send"
 msgstr "Testsendung"
@@ -11370,7 +11370,7 @@ msgid "Timeout (seconds)"
 msgstr "Zeitlimit (Sekunden)"
 
 #: lib/phoenix_kit_web/live/settings/email_sending.ex:104
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:248
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:249
 #, elixir-autogen, elixir-format
 msgid "Transport"
 msgstr "Transport"
@@ -11380,7 +11380,7 @@ msgstr "Transport"
 msgid "Turning verification off means the login travels to whoever answers, including an impostor. Use a CA certificate below instead whenever you can."
 msgstr "Wenn die Prüfung deaktiviert wird, gelangt der Login zu jedem, der antwortet – auch zu einem Betrüger. Verwenden Sie stattdessen möglichst ein CA-Zertifikat unten."
 
-#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:975
+#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:976
 #, elixir-autogen, elixir-format
 msgid "Unlink"
 msgstr "Trennen"
@@ -11415,7 +11415,7 @@ msgstr "Wo ein neu registriertes Konto landet. Leer = Pfad nach der Anmeldung."
 msgid "Whether to send the login at all. “If offered” follows the relay; “Never” is for relays that authenticate by IP."
 msgstr "Ob der Login überhaupt gesendet wird. „Wenn angeboten“ folgt dem Relay; „Nie“ ist für Relays, die per IP authentifizieren."
 
-#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:936
+#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:937
 #, elixir-autogen, elixir-format
 msgid "Who does this bot message?"
 msgstr "Wem schreibt dieser Bot?"
@@ -11450,7 +11450,7 @@ msgstr "Sie haben hier alles gelesen."
 msgid "Your own service connections — only you can see these"
 msgstr "Ihre eigenen Dienstverbindungen – nur Sie können sie sehen"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:272
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:273
 #, elixir-autogen, elixir-format
 msgid "adapter"
 msgstr "Adapter"
@@ -11581,7 +11581,7 @@ msgstr "Geben Sie Ihren Empfehlungscode ein"
 msgid "Log out"
 msgstr "Abmelden"
 
-#: lib/modules/sitemap/web/settings.html.heex:774
+#: lib/modules/sitemap/web/settings.html.heex:782
 #, elixir-autogen, elixir-format
 msgid "One regular expression per line. Added on top of the built-in defaults, which always apply:"
 msgstr "Ein regulärer Ausdruck pro Zeile. Wird zusätzlich zu den integrierten Standardwerten angewendet, die immer gelten:"
@@ -11592,7 +11592,7 @@ msgstr "Ein regulärer Ausdruck pro Zeile. Wird zusätzlich zu den integrierten 
 msgid "Referral code"
 msgstr "Empfehlungscode"
 
-#: lib/modules/sitemap/web/settings.html.heex:737
+#: lib/modules/sitemap/web/settings.html.heex:745
 #, elixir-autogen, elixir-format
 msgid "Served at the site root as well as under the PhoenixKit prefix, because that is where crawlers look. A priv/static/sitemap.xml file would be served instead of this one."
 msgstr "Wird sowohl im Site-Root als auch unter dem PhoenixKit-Präfix ausgeliefert, weil Crawler dort suchen. Eine Datei priv/static/sitemap.xml würde stattdessen ausgeliefert."
@@ -11620,7 +11620,7 @@ msgstr "Diese Website ist nur auf Einladung zugänglich. Geben Sie den erhaltene
 msgid "Welcome! Your referral code has been accepted."
 msgstr "Willkommen! Ihr Empfehlungscode wurde akzeptiert."
 
-#: lib/modules/sitemap/web/settings.html.heex:746
+#: lib/modules/sitemap/web/settings.html.heex:754
 #, elixir-autogen, elixir-format
 msgid "has the robots.txt line that points crawlers here."
 msgstr "enthält die robots.txt-Zeile, die Crawler hierher verweist."
@@ -11759,7 +11759,7 @@ msgstr "Amazon Bedrock"
 msgid "Answer 403 to requests whose User-Agent matches a blocked group, for bots that ignore robots.txt."
 msgstr "Anfragen, deren User-Agent zu einer blockierten Gruppe passt, mit 403 beantworten – für Bots, die robots.txt ignorieren."
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:346
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:347
 #, elixir-autogen, elixir-format
 msgid "Auth mail carries single-use tokens, and /dev/mailbox has no authentication — anyone who can reach this server can read them. Only for closed environments."
 msgstr "Authentifizierungs-E-Mails enthalten Einmal-Tokens, und /dev/mailbox hat keine Authentifizierung – jeder, der diesen Server erreicht, kann sie lesen. Nur für geschlossene Umgebungen."
@@ -11825,7 +11825,7 @@ msgstr "Diese Anfrage konnte nicht gesendet werden."
 msgid "Could not update the mailbox setting"
 msgstr "Die Postfach-Einstellung konnte nicht aktualisiert werden"
 
-#: lib/modules/sitemap/web/settings.html.heex:744
+#: lib/modules/sitemap/web/settings.html.heex:752
 #, elixir-autogen, elixir-format
 msgid "Crawler settings"
 msgstr "Crawler-Einstellungen"
@@ -11856,7 +11856,7 @@ msgstr "Ein Token erstellen"
 msgid "Decide who may read this site — indexing directives, per-bot access, and what crawlers and AI assistants are told."
 msgstr "Legen Sie fest, wer diese Website lesen darf – Indexierungsanweisungen, Zugriff pro Bot und was Crawlern und KI-Assistenten mitgeteilt wird."
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:363
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:365
 #, elixir-autogen, elixir-format
 msgid "Deliver development mail to /dev/mailbox"
 msgstr "Entwicklungs-E-Mails an /dev/mailbox zustellen"
@@ -11934,7 +11934,7 @@ msgstr "Schlüssel authentifiziert, aber in %{region} nicht autorisiert – erla
 msgid "Lets people type @ to mention someone and # to link a record, anywhere they can write free text. Turning it off stops the suggestions; mentions already written stay readable as plain text."
 msgstr "Ermöglicht es, überall dort, wo freier Text geschrieben werden kann, mit @ jemanden zu erwähnen und mit # einen Datensatz zu verlinken. Beim Deaktivieren entfallen die Vorschläge; bereits geschriebene Erwähnungen bleiben als reiner Text lesbar."
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:333
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:334
 #, elixir-autogen, elixir-format
 msgid "Local dev mailbox"
 msgstr "Lokales Entwicklungspostfach"
@@ -12065,7 +12065,7 @@ msgstr "Der OpenAI-kompatible Endpunkt (`…/openai/v1`) liefert derzeit nur die
 msgid "The key's IAM identity must allow the `bedrock:CallWithBearerToken` action — without it every Bearer call answers 403 even when invoke permissions are in place."
 msgstr "Die IAM-Identität des Schlüssels muss die Aktion `bedrock:CallWithBearerToken` erlauben – ohne sie beantwortet jeder Bearer-Aufruf mit 403, selbst wenn die Aufrufberechtigungen vorhanden sind."
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:354
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:355
 #, elixir-autogen, elixir-format
 msgid "The mailbox is off: outgoing mail is written to the server log instead."
 msgstr "Das Postfach ist aus: Ausgehende E-Mails werden stattdessen ins Serverprotokoll geschrieben."
@@ -12120,7 +12120,7 @@ msgstr "Einen Absender in SES verifizieren"
 msgid "What do you need it for?"
 msgstr "Wofür benötigen Sie es?"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:338
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:339
 #, elixir-autogen, elixir-format
 msgid "Where development mail goes while the resolved transport is the local adapter."
 msgstr "Wohin Entwicklungs-E-Mails gehen, solange der ermittelte Transport der lokale Adapter ist."
@@ -12927,8 +12927,8 @@ msgstr "Nachtschwärmer"
 #: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:300
 #: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:524
 #: lib/phoenix_kit_web/live/integrations/my_integrations.ex:431
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:633
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:813
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:637
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:817
 #: lib/phoenix_kit_web/live/settings/integrations.ex:621
 #, elixir-autogen, elixir-format
 msgid "Not tested — this provider has no connection check"
@@ -13374,7 +13374,7 @@ msgstr "Besucher werden zur Produktion weitergeleitet"
 #: lib/phoenix_kit_web/live/approvals.html.heex:230
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:236
 #: lib/phoenix_kit_web/live/settings/website_access.ex:409
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:508
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:523
 #, elixir-autogen, elixir-format
 msgid "Result"
 msgstr "Ergebnis"
@@ -14123,7 +14123,7 @@ msgstr "Ausschnitt speichern"
 msgid "Zoom"
 msgstr "Zoom"
 
-#: lib/phoenix_kit_web/components/core/pagination.ex:581
+#: lib/phoenix_kit_web/components/core/pagination.ex:585
 #, elixir-autogen, elixir-format
 msgid "Auto"
 msgstr "Automatisch"
@@ -14211,7 +14211,7 @@ msgid "Wrong email? Change it"
 msgstr "Falsche E-Mail-Adresse? Ändern"
 
 #: lib/phoenix_kit_web/components/core/pagination.ex:275
-#: lib/phoenix_kit_web/components/core/pagination.ex:663
+#: lib/phoenix_kit_web/components/core/pagination.ex:667
 #, elixir-autogen, elixir-format
 msgid "results"
 msgstr "Ergebnisse"
@@ -14237,7 +14237,7 @@ msgid "OG"
 msgstr "OG"
 
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:488
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:379
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:381
 #: lib/phoenix_kit_web/live/settings/send_profile_form.ex:26
 #: lib/phoenix_kit_web/live/settings/send_profiles.ex:26
 #, elixir-autogen, elixir-format
@@ -14844,7 +14844,7 @@ msgid "Top %"
 msgstr "Oben %"
 
 #: lib/phoenix_kit_web/components/image_editor.ex:642
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:655
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:673
 #, elixir-autogen, elixir-format
 msgid "Try again"
 msgstr "Erneut versuchen"
@@ -14872,7 +14872,7 @@ msgid "Undo the edit and show the unedited original again everywhere this image 
 msgstr "Die Bearbeitung rückgängig machen und überall, wo dieses Bild verwendet wird, wieder das unbearbeitete Original zeigen?"
 
 #: lib/phoenix_kit_web/components/image_editor.ex:1001
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:578
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:596
 #, elixir-autogen, elixir-format
 msgid "Unedited original"
 msgstr "Unbearbeitetes Original"
@@ -15122,12 +15122,12 @@ msgstr "Zu viele gleichzeitige Anfragen an DataForSEO — versuchen Sie es gleic
 msgid "A chat id you already know can be typed into **Link a chat by ID**"
 msgstr "Eine Chat-ID, die Sie bereits kennen, können Sie unter **Chat per ID verknüpfen** eingeben"
 
-#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1029
+#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1030
 #, elixir-autogen, elixir-format
 msgid "A group:"
 msgstr "Eine Gruppe:"
 
-#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:946
+#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:947
 #, elixir-autogen, elixir-format
 msgid "Anyone who starts this bot will be linked on the next Test and will receive every notification sent here. Use it only for a bot you hand out deliberately."
 msgstr "Jeder, der diesen Bot startet, wird beim nächsten Test verknüpft und erhält jede hier gesendete Benachrichtigung. Verwenden Sie dies nur für einen Bot, den Sie bewusst weitergeben."
@@ -15178,18 +15178,18 @@ msgstr "Google-E-Mail"
 
 #: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:654
 #: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:662
-#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:998
+#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:999
 #, elixir-autogen, elixir-format
 msgid "Group"
 msgstr "Gruppe"
 
-#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1017
+#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1018
 #, elixir-autogen, elixir-format
 msgid "How to link a chat"
 msgstr "So verknüpfen Sie einen Chat"
 
-#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1008
-#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1049
+#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1009
+#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1050
 #, elixir-autogen, elixir-format
 msgid "Link"
 msgstr "Verknüpfen"
@@ -15204,7 +15204,7 @@ msgstr "Die Chats verknüpfen, denen der Bot schreiben soll"
 msgid "Linked %{count} chat(s)"
 msgstr "%{count} Chat(s) verknüpft"
 
-#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:955
+#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:956
 #, elixir-autogen, elixir-format
 msgid "No chats linked yet — nothing will be delivered."
 msgstr "Noch keine Chats verknüpft — es wird nichts zugestellt."
@@ -15214,7 +15214,7 @@ msgstr "Noch keine Chats verknüpft — es wird nichts zugestellt."
 msgid "Not a chat id — expected a number like -1001234567890, or @channelname"
 msgstr "Keine Chat-ID — erwartet wird eine Zahl wie -1001234567890 oder @channelname"
 
-#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1044
+#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1045
 #, elixir-autogen, elixir-format
 msgid "Or link a chat by ID"
 msgstr "Oder einen Chat per ID verknüpfen"
@@ -15224,7 +15224,7 @@ msgstr "Oder einen Chat per ID verknüpfen"
 msgid "Send **/start** to your bot in Telegram, then press **Test Connection**"
 msgstr "Senden Sie **/start** an Ihren Bot in Telegram und drücken Sie dann **Verbindung testen**"
 
-#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:971
+#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:972
 #, elixir-autogen, elixir-format
 msgid "Stop sending notifications to this chat?"
 msgstr "Keine Benachrichtigungen mehr an diesen Chat senden?"
@@ -15249,17 +15249,17 @@ msgstr "Der Bot funktioniert, aber es ist noch kein Chat verknüpft — schreibe
 msgid "Used when something is shared with you through Google. Leave empty to use your account email."
 msgstr "Wird verwendet, wenn Ihnen etwas über Google freigegeben wird. Leer lassen, um die E-Mail-Adresse Ihres Kontos zu verwenden."
 
-#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1019
+#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1020
 #, elixir-autogen, elixir-format
 msgid "Your own chat:"
 msgstr "Ihr eigener Chat:"
 
-#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1029
+#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1030
 #, elixir-autogen, elixir-format
 msgid "add the bot to the group, then send"
 msgstr "Fügen Sie den Bot zur Gruppe hinzu und senden Sie dann"
 
-#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1023
+#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1024
 #, elixir-autogen, elixir-format
 msgid "the bot in Telegram, then press Test Connection above."
 msgstr "an den Bot in Telegram senden und dann oben auf „Verbindung testen“ klicken."
@@ -15521,12 +15521,12 @@ msgstr "Ihre Zeichenfarben, Strichstärke, Beschriftungsgröße und die Anordnun
 msgid "Found a group — confirm it below to link it."
 msgstr "Eine Gruppe wurde gefunden — bestätigen Sie sie unten, um sie zu verknüpfen."
 
-#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:988
+#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:989
 #, elixir-autogen, elixir-format
 msgid "Found by the last Test. Link a group only if you recognise it — anyone can add a bot to a group of their own."
 msgstr "Beim letzten Test gefunden. Verknüpfen Sie eine Gruppe nur, wenn Sie sie kennen — jeder kann einen Bot zu seiner eigenen Gruppe hinzufügen."
 
-#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1031
+#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1032
 #, elixir-autogen, elixir-format
 msgid "there, press Test Connection and confirm the group it finds. A group needs that command — bots cannot read ordinary group messages."
 msgstr "dort, klicken Sie auf „Verbindung testen“ und bestätigen Sie die gefundene Gruppe. Eine Gruppe braucht diesen Befehl — Bots können gewöhnliche Gruppennachrichten nicht lesen."
@@ -16165,7 +16165,7 @@ msgstr "Auslieferungsreihenfolge"
 msgid "Showing the first %{count} of %{total}."
 msgstr "Die ersten %{count} von %{total} werden angezeigt."
 
-#: lib/modules/storage/storage.ex:5556
+#: lib/modules/storage/storage.ex:5557
 #: lib/modules/storage/web/libraries_component.ex:413
 #: lib/modules/storage/web/libraries_component.ex:548
 #: lib/modules/storage/web/library_page.html.heex:207
@@ -17480,7 +17480,7 @@ msgstr "Dauer"
 #: lib/phoenix_kit_web/live/components/library_activity.ex:285
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:299
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:355
-#: lib/phoenix_kit_web/live/users/media_storage.ex:581
+#: lib/phoenix_kit_web/live/users/media_storage.ex:583
 #, elixir-autogen, elixir-format
 msgid "Failed"
 msgstr "Fehlgeschlagen"
@@ -17796,7 +17796,7 @@ msgstr "Jetzt prüfen"
 #: lib/modules/storage/web/library_page.ex:378
 #: lib/modules/storage/web/library_sync.ex:114
 #: lib/phoenix_kit_web/live/components/library_activity.ex:353
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:492
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:498
 #, elixir-autogen, elixir-format
 msgid "Needs attention"
 msgstr "Erfordert Aufmerksamkeit"
@@ -18265,8 +18265,8 @@ msgid "Probe"
 msgstr "Verbindungstest"
 
 #: lib/modules/storage/web/bucket_page.ex:538
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:522
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:525
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:537
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:540
 #, elixir-autogen, elixir-format
 msgid "Read"
 msgstr "Lesen"
@@ -18340,7 +18340,7 @@ msgstr "Hallo {{user_email}},\n\n{{organization_name}} hat Sie eingeladen, der O
 msgid "Notification"
 msgstr "Benachrichtigung"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:241
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:242
 #, elixir-autogen, elixir-format
 msgid "Send a welcome email after an address is confirmed"
 msgstr "Nach der Bestätigung einer Adresse eine Willkommens-E-Mail senden"
@@ -19633,7 +19633,7 @@ msgid "Permanently delete this file? This cannot be undone."
 msgstr "Diese Datei endgültig löschen? Das kann nicht rückgängig gemacht werden."
 
 #: lib/phoenix_kit_web/components/media_canvas_viewer.ex:1036
-#: lib/phoenix_kit_web/live/users/media_storage.ex:580
+#: lib/phoenix_kit_web/live/users/media_storage.ex:582
 #, elixir-autogen, elixir-format
 msgid "Processing"
 msgstr "Wird verarbeitet"
@@ -19660,12 +19660,12 @@ msgstr[1] "%{count} Varianten fehlen, sind veraltet oder nirgends gespeichert."
 msgid "%{ok} of %{total} copies match the checksum they were stored with."
 msgstr "%{ok} von %{total} Kopien stimmen mit der gespeicherten Prüfsumme überein."
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:563
+#: lib/phoenix_kit_web/live/users/media_storage.ex:565
 #, elixir-autogen, elixir-format
 msgid "%{px} px tall"
 msgstr "%{px} px Höhe"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:569
+#: lib/phoenix_kit_web/live/users/media_storage.ex:571
 #, elixir-autogen, elixir-format
 msgid "%{px} px wide"
 msgstr "%{px} px Breite"
@@ -19675,7 +19675,7 @@ msgstr "%{px} px Breite"
 msgid "An edit is being applied. Try again shortly."
 msgstr "Eine Bearbeitung wird angewendet. Versuchen Sie es gleich noch einmal."
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:719
+#: lib/phoenix_kit_web/live/users/media_storage.ex:741
 #, elixir-autogen, elixir-format
 msgid "Another pass is working on this file."
 msgstr "Otro proceso está trabajando en este archivo."
@@ -19690,7 +19690,7 @@ msgstr "Angefordert"
 msgid "Checksum"
 msgstr "Prüfsumme"
 
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:599
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:617
 #, elixir-autogen, elixir-format
 msgid "Checksum (SHA-256)"
 msgstr "Prüfsumme (SHA-256)"
@@ -19700,27 +19700,34 @@ msgstr "Prüfsumme (SHA-256)"
 msgid "Checksum of the original (SHA-256)"
 msgstr "Prüfsumme des Originals (SHA-256)"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:597
+#: lib/phoenix_kit_web/live/users/media_storage.ex:603
 #, elixir-autogen, elixir-format
 msgid "Could not read"
 msgstr "Konnte nicht gelesen werden"
 
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:647
+#: lib/phoenix_kit_web/live/users/media_storage.ex:601
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:494
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:514
+#, elixir-autogen, elixir-format
+msgid "Could not check"
+msgstr "Konnte nicht geprüft werden"
+
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:665
 #, elixir-autogen, elixir-format
 msgid "Delete the unedited original"
 msgstr "Unbearbeitetes Original löschen"
 
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:640
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:658
 #, elixir-autogen, elixir-format
 msgid "Delete the unedited original? The edit becomes permanent and this cannot be undone."
 msgstr "Das unbearbeitete Original löschen? Die Bearbeitung wird endgültig und kann nicht rückgängig gemacht werden."
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:593
+#: lib/phoenix_kit_web/live/users/media_storage.ex:595
 #, elixir-autogen, elixir-format
 msgid "Differs"
 msgstr "Weicht ab"
 
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:623
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:641
 #, elixir-autogen, elixir-format
 msgid "Download the unedited original"
 msgstr "Unbearbeitetes Original herunterladen"
@@ -19736,7 +19743,7 @@ msgid "File UUID"
 msgstr "Datei-UUID"
 
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:312
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:606
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:624
 #, elixir-autogen, elixir-format
 msgid "Kept in"
 msgstr "Gespeichert in"
@@ -19751,28 +19758,28 @@ msgstr "Erstellen"
 msgid "Make every rendition again from the original? This can take a while."
 msgstr "Jede Variante erneut aus dem Original erstellen? Das kann eine Weile dauern."
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:592
+#: lib/phoenix_kit_web/live/users/media_storage.ex:594
 #, elixir-autogen, elixir-format
 msgid "Matches"
 msgstr "Stimmt überein"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:596
+#: lib/phoenix_kit_web/live/users/media_storage.ex:598
 #, elixir-autogen, elixir-format
 msgid "No checksum recorded"
 msgstr "Keine Prüfsumme gespeichert"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:582
-#: lib/phoenix_kit_web/live/users/media_storage.ex:595
+#: lib/phoenix_kit_web/live/users/media_storage.ex:584
+#: lib/phoenix_kit_web/live/users/media_storage.ex:597
 #, elixir-autogen, elixir-format
 msgid "No copy"
 msgstr "Keine Kopie"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:594
+#: lib/phoenix_kit_web/live/users/media_storage.ex:596
 #, elixir-autogen, elixir-format
 msgid "Not in bucket"
 msgstr "Nicht im Bucket"
 
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:507
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:522
 #, elixir-autogen, elixir-format
 msgid "Object"
 msgstr "Objekt"
@@ -19782,17 +19789,17 @@ msgstr "Objekt"
 msgid "Open in media view"
 msgstr "In der Medienansicht öffnen"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:587
+#: lib/phoenix_kit_web/live/users/media_storage.ex:589
 #, elixir-autogen, elixir-format
 msgid "Other format"
 msgstr "Anderes Format"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:579
+#: lib/phoenix_kit_web/live/users/media_storage.ex:581
 #, elixir-autogen, elixir-format
 msgid "Out of date"
 msgstr "Veraltet"
 
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:522
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:537
 #, elixir-autogen, elixir-format
 msgid "Recorded"
 msgstr "Gespeichert"
@@ -19816,7 +19823,7 @@ msgstr "Wird neu erstellt…"
 
 #: lib/modules/storage/web/cdn_settings.ex:85
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:307
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:506
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:521
 #, elixir-autogen, elixir-format
 msgid "Rendition"
 msgstr "Variante"
@@ -19826,12 +19833,12 @@ msgstr "Variante"
 msgid "Rendition made."
 msgstr "Variante erstellt."
 
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:633
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:651
 #, elixir-autogen, elixir-format
 msgid "Restore the original"
 msgstr "Original wiederherstellen"
 
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:629
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:647
 #, elixir-autogen, elixir-format
 msgid "Restore the unedited original? The edit is removed."
 msgstr "Das unbearbeitete Original wiederherstellen? Die Bearbeitung wird entfernt."
@@ -19842,7 +19849,7 @@ msgstr "Das unbearbeitete Original wiederherstellen? Die Bearbeitung wird entfer
 msgid "Something is already running."
 msgstr "Es läuft bereits etwas."
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:577
+#: lib/phoenix_kit_web/live/users/media_storage.ex:579
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:309
 #, elixir-autogen, elixir-format
 msgid "Stored"
@@ -19858,12 +19865,12 @@ msgstr "Das wurde nicht abgeschlossen. Versuchen Sie es erneut."
 msgid "The change could not be made."
 msgstr "Die Änderung konnte nicht vorgenommen werden."
 
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:666
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:684
 #, elixir-autogen, elixir-format
 msgid "The file you're looking for doesn't exist or has been deleted."
 msgstr "Die gesuchte Datei existiert nicht oder wurde gelöscht."
 
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:653
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:671
 #, elixir-autogen, elixir-format
 msgid "The last edit could not be applied."
 msgstr "Die letzte Bearbeitung konnte nicht angewendet werden."
@@ -19893,7 +19900,7 @@ msgstr "Dieses Bild hat Anmerkungen; das Wiederherstellen würde sie verschieben
 msgid "This image has not been edited."
 msgstr "Dieses Bild wurde nicht bearbeitet."
 
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:582
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:600
 #, elixir-autogen, elixir-format
 msgid "This image was edited. Its unedited original is kept, and can be downloaded or restored."
 msgstr "Dieses Bild wurde bearbeitet. Das unbearbeitete Original wird aufbewahrt und kann heruntergeladen oder wiederhergestellt werden."
@@ -19919,7 +19926,7 @@ msgstr "Hochgeladen von"
 msgid "Verifying…"
 msgstr "Wird geprüft…"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:588
+#: lib/phoenix_kit_web/live/users/media_storage.ex:590
 #, elixir-autogen, elixir-format
 msgid "With annotations"
 msgstr "Mit Anmerkungen"
@@ -19983,12 +19990,12 @@ msgstr "Die Datei wurde nach einer älteren Version dieses Profils abgelegt."
 msgid "User library"
 msgstr "Benutzerbibliothek"
 
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:490
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:496
 #, elixir-autogen, elixir-format
 msgid "All intact"
 msgstr "Alles intakt"
 
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:498
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:504
 #, elixir-autogen, elixir-format
 msgid "Intact: %{ok} of %{total}"
 msgstr "Intakt: %{ok} von %{total}"
@@ -19998,7 +20005,7 @@ msgstr "Intakt: %{ok} von %{total}"
 msgid "Not stored anywhere"
 msgstr "Nirgends gespeichert"
 
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:494
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:500
 #, elixir-autogen, elixir-format
 msgid "Nothing of this file is stored here"
 msgstr "Hier ist nichts von dieser Datei gespeichert"
@@ -20078,25 +20085,25 @@ msgstr[0] "%{count} Problem bleibt. Siehe Bericht."
 msgstr[1] "%{count} Probleme bleiben. Siehe Bericht."
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:195
-#: lib/phoenix_kit_web/live/users/media_storage.ex:687
+#: lib/phoenix_kit_web/live/users/media_storage.ex:709
 #, elixir-autogen, elixir-format
 msgid "Copied back into %{bucket} from %{from}."
 msgstr "In %{bucket} aus %{from} zurückkopiert."
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:218
-#: lib/phoenix_kit_web/live/users/media_storage.ex:711
+#: lib/phoenix_kit_web/live/users/media_storage.ex:733
 #, elixir-autogen, elixir-format
 msgid "Could not be fixed in %{bucket}."
 msgstr "Konnte in %{bucket} nicht behoben werden."
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:220
-#: lib/phoenix_kit_web/live/users/media_storage.ex:713
+#: lib/phoenix_kit_web/live/users/media_storage.ex:735
 #, elixir-autogen, elixir-format
 msgid "Could not be made again."
 msgstr "Konnte nicht neu erstellt werden."
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:213
-#: lib/phoenix_kit_web/live/users/media_storage.ex:705
+#: lib/phoenix_kit_web/live/users/media_storage.ex:727
 #, elixir-autogen, elixir-format
 msgid "Could not be read from %{bucket}; left as it is."
 msgstr "Konnte aus %{bucket} nicht gelesen werden; unverändert gelassen."
@@ -20117,30 +20124,30 @@ msgid "Fixing…"
 msgstr "Wird behoben…"
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:207
-#: lib/phoenix_kit_web/live/users/media_storage.ex:699
+#: lib/phoenix_kit_web/live/users/media_storage.ex:721
 #, elixir-autogen, elixir-format
 msgid "Found in %{bucket} and recorded."
 msgstr "In %{bucket} gefunden und eingetragen."
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:197
-#: lib/phoenix_kit_web/live/users/media_storage.ex:689
+#: lib/phoenix_kit_web/live/users/media_storage.ex:711
 #, elixir-autogen, elixir-format
 msgid "Made again from the original."
 msgstr "Aus dem Original neu erstellt."
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:210
-#: lib/phoenix_kit_web/live/users/media_storage.ex:702
+#: lib/phoenix_kit_web/live/users/media_storage.ex:724
 #, elixir-autogen, elixir-format
 msgid "No good copy exists anywhere, and it cannot be made again."
 msgstr "Nirgends gibt es eine intakte Kopie, und sie lässt sich nicht neu erstellen."
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:722
+#: lib/phoenix_kit_web/live/users/media_storage.ex:744
 #, elixir-autogen, elixir-format
 msgid "Not everything the profiles ask for could be made."
 msgstr "Nicht alles, was die Profile verlangen, konnte erstellt werden."
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:215
-#: lib/phoenix_kit_web/live/users/media_storage.ex:708
+#: lib/phoenix_kit_web/live/users/media_storage.ex:730
 #, elixir-autogen, elixir-format
 msgid "Not made again: the original is damaged."
 msgstr "Nicht neu erstellt: Das Original ist beschädigt."
@@ -20155,7 +20162,7 @@ msgstr "Liest jede Kopie zurück, ersetzt Fehlendes oder Beschädigtes aus einer
 msgid "Repair report"
 msgstr "Reparaturbericht"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:716
+#: lib/phoenix_kit_web/live/users/media_storage.ex:738
 #, elixir-autogen, elixir-format
 msgid "Sizes and copies match the library's profiles."
 msgstr "Größen und Kopien entsprechen den Profilen der Bibliothek."
@@ -20200,7 +20207,7 @@ msgid "All libraries"
 msgstr "Alle Bibliotheken"
 
 #: lib/modules/storage/web/bucket_page.html.heex:457
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:555
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:573
 #, elixir-autogen, elixir-format
 msgid "All storage history"
 msgstr "Gesamter Speicherverlauf"
@@ -20250,7 +20257,7 @@ msgstr "Beim Beheben gefunden"
 msgid "Missing from the bucket"
 msgstr "Fehlt im Bucket"
 
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:563
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:581
 #, elixir-autogen, elixir-format
 msgid "Nothing has gone wrong with this file, and nothing has been repaired."
 msgstr "Mit dieser Datei ist nichts schiefgegangen, und es wurde nichts repariert."
@@ -20271,30 +20278,30 @@ msgid "Repairs"
 msgstr "Reparaturen"
 
 #: lib/modules/storage/web/bucket_page.html.heex:452
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:570
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:588
 #, elixir-autogen, elixir-format
 msgid "Showing the latest %{count}."
 msgstr "Die neuesten %{count} werden angezeigt."
 
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:550
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:568
 #, elixir-autogen, elixir-format
 msgid "Storage log"
 msgstr "Speicherprotokoll"
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:201
-#: lib/phoenix_kit_web/live/users/media_storage.ex:693
+#: lib/phoenix_kit_web/live/users/media_storage.ex:715
 #, elixir-autogen, elixir-format
 msgid "Copied into %{bucket}."
 msgstr "In %{bucket} kopiert."
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:198
-#: lib/phoenix_kit_web/live/users/media_storage.ex:690
+#: lib/phoenix_kit_web/live/users/media_storage.ex:712
 #, elixir-autogen, elixir-format
 msgid "Made from the original."
 msgstr "Aus dem Original erstellt."
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:204
-#: lib/phoenix_kit_web/live/users/media_storage.ex:696
+#: lib/phoenix_kit_web/live/users/media_storage.ex:718
 #, elixir-autogen, elixir-format
 msgid "Removed from %{bucket}, which the profile no longer uses."
 msgstr "Aus %{bucket} entfernt, das das Profil nicht mehr verwendet."
@@ -20364,7 +20371,7 @@ msgstr "Kamera-Metadaten"
 msgid "Remove the camera's metadata"
 msgstr "Metadaten der Kamera entfernen"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:552
+#: lib/phoenix_kit_web/live/users/media_storage.ex:554
 #, elixir-autogen, elixir-format
 msgid "%{count} frame"
 msgid_plural "%{count} frames"
@@ -23124,7 +23131,7 @@ msgstr "Kopieren oder Vorschauerstellung konnte nicht abgeschlossen werden; wart
 msgid "Could not change renditions."
 msgstr "Die Varianten konnten nicht geändert werden."
 
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:537
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:541
 #, elixir-autogen, elixir-format
 msgid "Could not change this setting."
 msgstr "Diese Einstellung konnte nicht geändert werden."
@@ -23191,12 +23198,12 @@ msgstr "Gründliche Prüfung — Kopien lesen und Prüfsummen vergleichen"
 msgid "Deleted account"
 msgstr "Gelöschtes Konto"
 
-#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:366
+#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:368
 #, elixir-autogen, elixir-format
 msgid "Deliver user notifications through this bot"
 msgstr "Benutzerbenachrichtigungen über diesen Bot zustellen"
 
-#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:369
+#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:371
 #, elixir-autogen, elixir-format
 msgid "Each user links their own Telegram chat under Profile → Notifications. Users who set up their own bot keep using it. Only one website bot can deliver at a time."
 msgstr "Jeder Benutzer verknüpft seinen eigenen Telegram-Chat unter Profil → Benachrichtigungen. Benutzer, die einen eigenen Bot eingerichtet haben, verwenden diesen weiter. Es kann immer nur ein Website-Bot zustellen."
@@ -23292,7 +23299,7 @@ msgstr "Ich verstehe und bestätige die Änderung von Zugriff oder Adresse für 
 msgid "I've sent it"
 msgstr "Ich habe es gesendet"
 
-#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1024
+#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1025
 #, elixir-autogen, elixir-format
 msgid "If anyone else has messaged the bot too, link your chat by its ID below instead."
 msgstr "Wenn auch jemand anderes dem Bot geschrieben hat, verknüpfen Sie Ihren Chat stattdessen unten über seine ID."
@@ -23622,7 +23629,7 @@ msgstr "Persönlicher Speicher"
 msgid "Preview needs updating"
 msgstr "Vorschau muss aktualisiert werden"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:70
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:76
 #, elixir-autogen, elixir-format
 msgid "Primary language"
 msgstr "Primärsprache"
@@ -23637,8 +23644,8 @@ msgstr "Primärsprache und URLs"
 msgid "Primary language updated"
 msgstr "Primärsprache aktualisiert"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:84
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:99
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:90
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:105
 #, elixir-autogen, elixir-format
 msgid "Primary language without prefix"
 msgstr "Primärsprache ohne Präfix"
@@ -23718,7 +23725,7 @@ msgid "Save renditions"
 msgstr "Varianten speichern"
 
 #: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:432
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:687
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:691
 #, elixir-autogen, elixir-format
 msgid "Saving stopped unexpectedly. Refresh before trying again."
 msgstr "Das Speichern wurde unerwartet beendet. Laden Sie die Seite neu, bevor Sie es erneut versuchen."
@@ -23749,7 +23756,7 @@ msgstr "Angemeldete Benutzer"
 msgid "Signed-in users — account required"
 msgstr "Angemeldete Benutzer — Konto erforderlich"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:134
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:140
 #, elixir-autogen, elixir-format
 msgid "Single-language site: no URL carries a language segment (/cart, not /en/cart). Old public links with a segment redirect to the clean URL; admin pages open as they are."
 msgstr "Einsprachige Website: Keine URL enthält ein Sprachsegment (/cart, nicht /en/cart). Alte öffentliche Links mit einem Segment leiten auf die bereinigte URL weiter; Admin-Seiten öffnen sich unverändert."
@@ -23998,7 +24005,7 @@ msgstr "Der Vorgang am Speicher wurde unerwartet beendet. Laden Sie die Seite ne
 msgid "This action is no longer available, or you no longer have access."
 msgstr "Diese Aktion ist nicht mehr verfügbar, oder Sie haben keinen Zugriff mehr."
 
-#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:379
+#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:381
 #, elixir-autogen, elixir-format
 msgid "This bot has a webhook set, so Telegram will not hand its messages to the site and users cannot link their chats. Remove the webhook (setWebhook with an empty url) or use another bot."
 msgstr "Für diesen Bot ist ein Webhook gesetzt, daher übergibt Telegram seine Nachrichten nicht an die Website, und Benutzer können ihre Chats nicht verknüpfen. Entfernen Sie den Webhook (setWebhook mit leerer url) oder verwenden Sie einen anderen Bot."
@@ -24090,7 +24097,7 @@ msgstr "Speicher wird aktualisiert"
 msgid "Use a bot only this website uses: linking reads and clears the bot's incoming messages, so a second program reading the same bot would miss them"
 msgstr "Verwenden Sie einen Bot, den nur diese Website nutzt: Beim Verknüpfen werden die eingehenden Nachrichten des Bots gelesen und gelöscht, sodass ein zweites Programm, das denselben Bot ausliest, sie verpassen würde"
 
-#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:386
+#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:388
 #, elixir-autogen, elixir-format
 msgid "Use a bot that only this website uses: the site reads and clears the bot's incoming messages to link chats, so a second program reading the same bot would miss them."
 msgstr "Verwenden Sie einen Bot, den nur diese Website nutzt: Die Website liest und löscht die eingehenden Nachrichten des Bots, um Chats zu verknüpfen, sodass ein zweites Programm, das denselben Bot ausliest, sie verpassen würde."
@@ -24955,7 +24962,7 @@ msgstr "%{count} Aufgaben | Automatische Aktualisierung: 30 s"
 msgid "%{count} tasks | Auto-refresh: 30s"
 msgstr "%{count} Aufgaben | Automatische Aktualisierung: 30 s"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:317
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:323
 #, elixir-autogen, elixir-format
 msgid "%{covered}/%{total} countries"
 msgstr "%{covered}/%{total} Länder"
@@ -25000,7 +25007,7 @@ msgstr "Benutzer aktivieren"
 msgid "Activating will allow this user to log in"
 msgstr "Durch die Aktivierung kann sich dieser Benutzer anmelden"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:562
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:568
 #, elixir-autogen, elixir-format
 msgid "Add at least one language using the form above to see live previews of the language switcher component."
 msgstr "Fügen Sie mit dem Formular oben mindestens eine Sprache hinzu, um Live-Vorschauen der Sprachumschalter-Komponente zu sehen."
@@ -25159,7 +25166,7 @@ msgstr "Passwort ändern"
 msgid "Completed:"
 msgstr "Abgeschlossen:"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:416
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:422
 #, elixir-autogen, elixir-format
 msgid "Configure and preview the language switcher component for your frontend application."
 msgstr "Konfigurieren Sie die Sprachumschalter-Komponente für Ihre Frontend-Anwendung und sehen Sie sich eine Vorschau an."
@@ -25189,7 +25196,7 @@ msgstr "Verbundene Konten"
 msgid "Copy this URL to %{provider} OAuth configuration"
 msgstr "Kopieren Sie diese URL in die OAuth-Konfiguration von %{provider}"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:525
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:531
 #, elixir-autogen, elixir-format
 msgid "Copy this code to your frontend application and customize as needed."
 msgstr "Kopieren Sie diesen Code in Ihre Frontend-Anwendung und passen Sie ihn bei Bedarf an."
@@ -25884,7 +25891,7 @@ msgstr "Geplante Aufgaben"
 msgid "Scheduled:"
 msgstr "Geplant:"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:301
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:307
 #, elixir-autogen, elixir-format
 msgid "Search countries or languages..."
 msgstr "Länder oder Sprachen suchen ..."
@@ -25986,60 +25993,80 @@ msgstr "Statische Routen aktualisiert"
 msgid "Storage path could not be created: %{reason}. Please create it manually."
 msgstr "Speicherpfad konnte nicht erstellt werden: %{reason}. Bitte erstellen Sie ihn manuell."
 
-#: lib/modules/storage/web/error_text.ex:42
-#: lib/modules/storage/web/error_text.ex:126
+#: lib/modules/storage/web/error_text.ex:44
+#: lib/modules/storage/web/error_text.ex:164
 #, elixir-autogen, elixir-format
 msgid "permission denied"
 msgstr "Zugriff verweigert"
 
-#: lib/modules/storage/web/error_text.ex:43
-#: lib/modules/storage/web/error_text.ex:131
+#: lib/modules/storage/web/error_text.ex:45
+#: lib/modules/storage/web/error_text.ex:169
 #, elixir-autogen, elixir-format
 msgid "the disk is read-only"
 msgstr "der Datenträger ist schreibgeschützt"
 
-#: lib/modules/storage/web/error_text.ex:44
-#: lib/modules/storage/web/error_text.ex:129
+#: lib/modules/storage/web/error_text.ex:46
+#: lib/modules/storage/web/error_text.ex:167
 #, elixir-autogen, elixir-format
 msgid "no space left on the disk"
 msgstr "auf dem Datenträger ist kein Speicherplatz mehr frei"
 
-#: lib/modules/storage/web/error_text.ex:47
+#: lib/modules/storage/web/error_text.ex:49
 #, elixir-autogen, elixir-format
 msgid "part of the path is a file, not a folder"
 msgstr "ein Teil des Pfads ist eine Datei, kein Ordner"
 
-#: lib/modules/storage/web/error_text.ex:49
+#: lib/modules/storage/web/error_text.ex:51
 #, elixir-autogen, elixir-format
 msgid "the path is too long"
 msgstr "der Pfad ist zu lang"
 
-#: lib/modules/storage/web/error_text.ex:54
+#: lib/modules/storage/web/error_text.ex:56
 #, elixir-autogen, elixir-format
 msgid "see the server log for details"
 msgstr "Einzelheiten stehen im Serverprotokoll"
 
-#: lib/modules/storage/web/error_text.ex:115
+#: lib/modules/storage/web/error_text.ex:153
 #, elixir-autogen, elixir-format
 msgid "the bucket does not exist"
 msgstr "der Bucket existiert nicht"
 
-#: lib/modules/storage/web/error_text.ex:118
+#: lib/modules/storage/web/error_text.ex:156
 #, elixir-autogen, elixir-format
 msgid "the file was not found"
 msgstr "die Datei wurde nicht gefunden"
 
-#: lib/modules/storage/web/error_text.ex:121
+#: lib/modules/storage/web/error_text.ex:159
 #, elixir-autogen, elixir-format
 msgid "the storage refused access, check the keys and their permissions"
 msgstr "der Speicher hat den Zugriff verweigert, prüfen Sie die Schlüssel und ihre Berechtigungen"
 
-#: lib/modules/storage/web/error_text.ex:124
+#: lib/modules/storage/web/error_text.ex:162
 #, elixir-autogen, elixir-format
 msgid "the storage could not be reached"
 msgstr "der Speicher ist nicht erreichbar"
 
-#: lib/modules/storage/web/error_text.ex:132
+#: lib/modules/storage/web/error_text.ex:76
+#, elixir-autogen, elixir-format
+msgid "the folder is not there, check that the disk is connected"
+msgstr "der Ordner ist nicht vorhanden, prüfen Sie, ob der Datenträger angeschlossen ist"
+
+#: lib/modules/storage/web/error_text.ex:78
+#, elixir-autogen, elixir-format
+msgid "the folder's path is a file, not a folder"
+msgstr "der Ordnerpfad ist eine Datei, kein Ordner"
+
+#: lib/modules/storage/web/error_text.ex:71
+#, elixir-autogen, elixir-format
+msgid "the folder is empty, check that the disk is connected; if it is a new, empty disk, put any file in the folder, then run \"Fix all issues\" on each file"
+msgstr "der Ordner ist leer, prüfen Sie, ob der Datenträger angeschlossen ist; ist es ein neuer, leerer Datenträger, legen Sie eine beliebige Datei in den Ordner und führen Sie dann bei jeder Datei „Alle Probleme beheben“ aus"
+
+#: lib/modules/storage/web/error_text.ex:86
+#, elixir-autogen, elixir-format
+msgid "the storage refused access; unless the keys may list the bucket, a refusal cannot be told from a missing file"
+msgstr "der Speicher hat den Zugriff verweigert; ohne das Recht, den Bucket aufzulisten, lässt sich eine Ablehnung nicht von einer fehlenden Datei unterscheiden"
+
+#: lib/modules/storage/web/error_text.ex:170
 #, elixir-autogen, elixir-format
 msgid "the storage reported an error"
 msgstr "der Speicher hat einen Fehler gemeldet"
@@ -26404,7 +26431,7 @@ msgstr "user@example.com"
 msgid "• Account will be active by default"
 msgstr "• Das Konto ist standardmäßig aktiv"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:405
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:411
 #, elixir-autogen, elixir-format
 msgid "• Click \"Set Default\" on any enabled language to make it the default"
 msgstr "• Klicken Sie bei einer aktivierten Sprache auf „Als Standard festlegen“, um sie zur Standardsprache zu machen"
@@ -26414,32 +26441,32 @@ msgstr "• Klicken Sie bei einer aktivierten Sprache auf „Als Standard festle
 msgid "• Confirmation email will be sent automatically"
 msgstr "• Die Bestätigungs-E-Mail wird automatisch gesendet"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:549
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:555
 #, elixir-autogen, elixir-format
 msgid "• Language switcher works with your existing route-based locale system"
 msgstr "• Der Sprachumschalter funktioniert mit Ihrem bestehenden routenbasierten Locale-System"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:538
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:544
 #, elixir-autogen, elixir-format
 msgid "• Make sure %{code} is available in your assigns"
 msgstr "• Stellen Sie sicher, dass %{code} in Ihren Assigns verfügbar ist"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:547
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:553
 #, elixir-autogen, elixir-format
 msgid "• Only enabled languages will appear in the switcher"
 msgstr "• Nur aktivierte Sprachen erscheinen im Umschalter"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:543
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:549
 #, elixir-autogen, elixir-format
 msgid "• The component automatically fetches enabled languages from the Language Module"
 msgstr "• Die Komponente ruft die aktivierten Sprachen automatisch aus dem Sprachmodul ab"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:403
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:409
 #, elixir-autogen, elixir-format
 msgid "• The default language cannot be disabled and serves as the fallback"
 msgstr "• Die Standardsprache kann nicht deaktiviert werden und dient als Fallback"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:401
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:407
 #, elixir-autogen, elixir-format
 msgid "• Toggle languages on/off to enable or disable them for your application"
 msgstr "• Schalten Sie Sprachen ein oder aus, um sie für Ihre Anwendung zu aktivieren oder zu deaktivieren"
@@ -26778,7 +26805,7 @@ msgstr "Diese Sitzung ist beendet. Melden Sie sich erneut an, um für eine Organ
 msgid "Administrator with elevated privileges"
 msgstr "Administrator mit erweiterten Rechten"
 
-#: lib/modules/storage/storage.ex:5564
+#: lib/modules/storage/storage.ex:5565
 #, elixir-autogen, elixir-format
 msgid "Create libraries"
 msgstr "Bibliotheken erstellen"
@@ -26793,7 +26820,7 @@ msgstr "DB"
 msgid "Full Access (Superadmin)"
 msgstr "Vollzugriff (Superadmin)"
 
-#: lib/modules/storage/storage.ex:5575
+#: lib/modules/storage/storage.ex:5576
 #, elixir-autogen, elixir-format
 msgid "Make libraries public"
 msgstr "Bibliotheken öffentlich machen"
@@ -26833,7 +26860,7 @@ msgstr "Systemintegrationen"
 msgid "System owner with full access"
 msgstr "Systeminhaber mit vollem Zugriff"
 
-#: lib/modules/storage/storage.ex:5569
+#: lib/modules/storage/storage.ex:5570
 #, elixir-autogen, elixir-format
 msgid "Use their own storage"
 msgstr "Eigenen Speicher nutzen"
@@ -30418,13 +30445,13 @@ msgstr "Nichts wurde gespeichert. Laden Sie die Seite neu und wählen Sie erneut
 msgid "Untitled"
 msgstr "Ohne Titel"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:110
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:124
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:116
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:130
 #, elixir-autogen, elixir-format
 msgid "Always show the language region"
 msgstr "Sprachregion immer anzeigen"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:112
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:118
 #, elixir-autogen, elixir-format
 msgid "When off, a language is shown without its region while it is the only variant of that language enabled (English, not English (United States)); with two variants enabled both keep their regions. When on, every language name shows its region."
 msgstr "Wenn aus, wird eine Sprache ohne ihre Region angezeigt, solange sie die einzige aktivierte Variante dieser Sprache ist (Englisch, nicht Englisch (Vereinigte Staaten)); sind zwei Varianten aktiviert, behalten beide ihre Region. Wenn an, zeigt jeder Sprachname seine Region."
@@ -31399,7 +31426,7 @@ msgstr "%{email} ist ein nur lokal gültiger Platzhalter. Ein echter Mailserver 
 msgid "AWS Simple Email Service (an IAM access key; sends through the SES API)"
 msgstr "AWS Simple Email Service (ein IAM-Zugriffsschlüssel; sendet über die SES-API)"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:375
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:377
 #, elixir-autogen, elixir-format
 msgid "All outbound core mail — authentication, notifications — routes through this integration when set. Leave unset to use the static mailer shown on the Transport tab. For newsletter broadcasts, see"
 msgstr "Die gesamte ausgehende Systempost – Authentifizierung, Benachrichtigungen – läuft über diese Integration, wenn sie gesetzt ist. Nicht setzen, um den statischen Mailer auf dem Tab „Transport“ zu verwenden. Für Newsletter-Aussendungen siehe"
@@ -31429,12 +31456,12 @@ msgstr "Hallo {{user_email}},\n\nmelden Sie sich über die Schaltfläche unten a
 msgid "Hi {{user_email}},\n\nWelcome! To complete your registration, use the button below.\n\n[Complete registration]({{registration_url}})\n\nIf the button doesn't work, open this link: [{{registration_url}}]({{registration_url}})\n\nThis link will expire in {{expiry_minutes}} minutes for your security.\n\nIf you didn't request this registration, please ignore this email.\n"
 msgstr "Hallo {{user_email}},\n\nherzlich willkommen! Um Ihre Registrierung abzuschließen, verwenden Sie die Schaltfläche unten.\n\n[Registrierung abschließen]({{registration_url}})\n\nFalls die Schaltfläche nicht funktioniert, öffnen Sie diesen Link: [{{registration_url}}]({{registration_url}})\n\nAus Sicherheitsgründen ist dieser Link nur {{expiry_minutes}} Minuten lang gültig.\n\nFalls Sie diese Registrierung nicht angefordert haben, ignorieren Sie diese E-Mail bitte.\n"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:405
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:407
 #, elixir-autogen, elixir-format
 msgid "Mail is sent from %{email}, a placeholder the integration will refuse or that lands in spam. Set your own address on the Sender Identity tab."
 msgstr "Die Post wird von %{email} gesendet, einem Platzhalter, den die Integration ablehnt oder der im Spam landet. Legen Sie Ihre eigene Adresse auf dem Tab „Absenderidentität“ fest."
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:275
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:276
 #, elixir-autogen, elixir-format
 msgid "No adapter configured for the static mailer. Set one in your application config, or connect an email-capable integration (listed below) and choose it on the Default Integration tab."
 msgstr "Für den statischen Mailer ist kein Adapter konfiguriert. Legen Sie einen in Ihrer Anwendungskonfiguration fest oder verbinden Sie eine E-Mail-fähige Integration (unten aufgeführt) und wählen Sie sie auf dem Tab „Standardintegration“."
@@ -31470,7 +31497,7 @@ msgstr "Test-E-Mail an %{recipient} an die Versandwarteschlange übergeben; sie 
 msgid "The confirmation email could not be sent. Please try again later."
 msgstr "Die Bestätigungs-E-Mail konnte nicht gesendet werden. Bitte versuchen Sie es später erneut."
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:393
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:395
 #, elixir-autogen, elixir-format
 msgid "The default integration has no working credentials. Mail goes through the static mailer until it is connected again."
 msgstr "Die Standardintegration hat keine funktionierenden Zugangsdaten. Die Post läuft über den statischen Mailer, bis sie wieder verbunden ist."
@@ -31480,7 +31507,7 @@ msgstr "Die Standardintegration hat keine funktionierenden Zugangsdaten. Die Pos
 msgid "The email tracking module only records messages sent from a full address (name@domain.tld). Messages from %{email} are not written to the email log — and a relay such as Amazon SES may refuse them altogether."
 msgstr "Das E-Mail-Tracking-Modul erfasst nur Nachrichten, die von einer vollständigen Adresse (name@domain.tld) gesendet werden. Nachrichten von %{email} werden nicht ins E-Mail-Protokoll geschrieben – und ein Mailserver wie Amazon SES lehnt sie womöglich ganz ab."
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:389
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:391
 #, elixir-autogen, elixir-format
 msgid "The saved default integration no longer exists. Mail goes through the static mailer until you choose another one."
 msgstr "Die gespeicherte Standardintegration existiert nicht mehr. Die Post läuft über den statischen Mailer, bis Sie eine andere wählen."
@@ -31490,7 +31517,7 @@ msgstr "Die gespeicherte Standardintegration existiert nicht mehr. Die Post läu
 msgid "This key may not read the SES account here (its policy, or an organization policy). Sending may still work."
 msgstr "Dieser Schlüssel darf das SES-Konto hier nicht lesen (seine Richtlinie oder eine Organisationsrichtlinie). Der Versand kann trotzdem funktionieren."
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:250
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:251
 #, elixir-autogen, elixir-format
 msgid "Used when no integration is chosen on the Default Integration tab."
 msgstr "Wird verwendet, wenn auf dem Tab „Standardintegration“ keine Integration gewählt ist."

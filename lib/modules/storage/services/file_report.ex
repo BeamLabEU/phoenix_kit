@@ -109,13 +109,15 @@ defmodule PhoenixKit.Modules.Storage.FileReport do
 
   One result per copy: `%{name, bucket, path, result}` where `result` is
   `:ok`, `{:mismatch, recorded, actual}`, `:not_found`, `{:unrecorded, actual}`
-  (no checksum was recorded to compare with) or `{:error, reason}`. An
+  (no checksum was recorded to compare with) or `{:error, reason}`, which is
+  `{:error, {:unchecked, why}}` when the bucket could not say whether it has
+  the object: neither a match nor damage. An
   instance with no copy at all gives one result with `bucket: nil` and
   `:no_copy`.
   """
   @spec verify(StorageFile.t(), keyword()) :: [map()]
   def verify(%StorageFile{} = file, opts \\ []) do
-    results = do_verify(file)
+    results = Manager.with_bucket_answers(fn -> do_verify(file) end)
 
     # A copy found damaged is written to the Activity log against its bucket
     # when the caller says who is asking (`:audit`): the trail that shows a disk
@@ -181,21 +183,34 @@ defmodule PhoenixKit.Modules.Storage.FileReport do
   @doc false
   # The checksum an instance was stored with. The original's falls back to the
   # file's own, for rows written before instances carried one.
+  # In lower case, as the sum of bytes read is.
   def recorded_checksum(file, %{variant_name: "original", checksum: sum}) when sum in [nil, ""],
-    do: file.file_checksum
+    do: file.file_checksum && String.downcase(file.file_checksum)
 
   def recorded_checksum(_file, %{checksum: sum}) when sum in [nil, ""], do: nil
-  def recorded_checksum(_file, %{checksum: sum}), do: sum
+  def recorded_checksum(_file, %{checksum: sum}), do: String.downcase(sum)
+
+  @doc false
+  # The `Manager.checksum_in/3` options that also read the kind of sum
+  # `recorded` is: the upload API recorded an MD5 (32 hex) before SHA-256.
+  def sum_opts(recorded), do: [md5: is_binary(recorded) and byte_size(recorded) == 32]
+
+  @doc false
+  # Of the sums read with those options, the one that answers to `recorded`.
+  def comparable_sum(%{md5: md5}), do: md5
+  def comparable_sum(%{checksum: sha}), do: sha
 
   defp check(copy, recorded) do
-    case Manager.checksum_in(copy.bucket, copy.path) do
-      {:ok, %{checksum: ^recorded}} -> :ok
-      {:ok, %{checksum: actual}} when is_nil(recorded) -> {:unrecorded, actual}
-      {:ok, %{checksum: actual}} -> {:mismatch, recorded, actual}
+    case Manager.checksum_in(copy.bucket, copy.path, sum_opts(recorded)) do
+      {:ok, read} -> compare(recorded, comparable_sum(read))
       {:error, :not_found} -> :not_found
       {:error, reason} -> {:error, reason}
     end
   end
+
+  defp compare(nil, actual), do: {:unrecorded, actual}
+  defp compare(recorded, recorded), do: :ok
+  defp compare(recorded, actual), do: {:mismatch, recorded, actual}
 
   defp row(name, kind, instance, copies, opts) do
     %{

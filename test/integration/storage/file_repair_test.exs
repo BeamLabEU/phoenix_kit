@@ -13,6 +13,7 @@ defmodule PhoenixKit.Modules.Storage.FileRepairTest do
   alias PhoenixKit.Modules.Storage.FileLocation
   alias PhoenixKit.Modules.Storage.FileRepair
   alias PhoenixKit.Modules.Storage.FileReport
+  alias PhoenixKit.Modules.Storage.Manager
   alias PhoenixKit.Modules.Storage.ProcessFileJob
   alias PhoenixKit.Modules.Storage.Profiles
   alias PhoenixKit.Modules.Storage.Providers.Local
@@ -82,6 +83,100 @@ defmodule PhoenixKit.Modules.Storage.FileRepairTest do
   end
 
   defp kinds(actions), do: for(%{name: n, kind: k} <- actions, k != :reconciled, do: {n, k})
+
+  # The upload API recorded an MD5 on the original's row before SHA-256.
+  describe "an original row that records an MD5 sum" do
+    defp record_md5!(file, bytes) do
+      sum = :md5 |> :crypto.hash(bytes) |> Base.encode16(case: :lower)
+
+      Repo.update_all(
+        from(i in FileInstance,
+          where: i.file_uuid == ^file.uuid and i.variant_name == "original"
+        ),
+        set: [checksum: sum]
+      )
+
+      sum
+    end
+
+    defp original_results(file),
+      do: for(%{name: "original", result: result} <- FileReport.verify(file), do: result)
+
+    test "matches an intact copy, which a repair leaves alone", ctx do
+      bucket = bucket!(ctx.tmp, "solo")
+      file = upload!(ctx.tmp, ctx.user)
+      path = object(bucket, file, "original")
+      record_md5!(file, File.read!(path))
+      before = File.stat!(path, time: :posix).mtime
+
+      assert original_results(file) == [:ok]
+      assert {:ok, %{actions: actions}} = FileRepair.repair(file)
+      assert kinds(actions) == []
+      assert File.stat!(path, time: :posix).mtime == before
+    end
+
+    test "has its MD5 computed only when asked for", ctx do
+      bucket = bucket!(ctx.tmp, "solo")
+      file = upload!(ctx.tmp, ctx.user)
+      key = Storage.get_file_instance_by_name(file.uuid, "original").file_name
+      bytes = File.read!(object(bucket, file, "original"))
+      md5 = :md5 |> :crypto.hash(bytes) |> Base.encode16(case: :lower)
+
+      assert {:ok, read} = Manager.checksum_in(bucket, key)
+      refute Map.has_key?(read, :md5)
+      assert {:ok, %{md5: ^md5}} = Manager.checksum_in(bucket, key, md5: true)
+    end
+
+    test "matches when the sum is written in capitals", ctx do
+      bucket = bucket!(ctx.tmp, "solo")
+      file = upload!(ctx.tmp, ctx.user)
+      sum = record_md5!(file, File.read!(object(bucket, file, "original")))
+
+      Repo.update_all(
+        from(i in FileInstance,
+          where: i.file_uuid == ^file.uuid and i.variant_name == "original"
+        ),
+        set: [checksum: String.upcase(sum)]
+      )
+
+      assert original_results(file) == [:ok]
+      assert {:ok, %{actions: actions}} = FileRepair.repair(file)
+      assert kinds(actions) == []
+    end
+
+    test "tells a tampered copy from a good one, and copies the good one back", ctx do
+      a = bucket!(ctx.tmp, "a")
+      b = bucket!(ctx.tmp, "b")
+      {:ok, _} = Profiles.update_profile(Profiles.default_profile(), %{copies_local: 2})
+      file = upload!(ctx.tmp, ctx.user)
+      good = File.read!(object(b, file, "original"))
+      sum = record_md5!(file, good)
+      File.write!(object(a, file, "original"), "tampered")
+
+      tampered = :md5 |> :crypto.hash("tampered") |> Base.encode16(case: :lower)
+      assert {:mismatch, sum, tampered} in original_results(file)
+      assert :ok in original_results(file)
+
+      assert {:ok, %{actions: actions}} = FileRepair.repair(file)
+      assert {"original", :restored} in kinds(actions)
+      assert File.read!(object(a, file, "original")) == good
+    end
+
+    test "finds a good copy that no record names", ctx do
+      a = bucket!(ctx.tmp, "a")
+      file = upload!(ctx.tmp, ctx.user)
+      good = File.read!(object(a, file, "original"))
+      record_md5!(file, good)
+      other = bucket!(ctx.tmp, "other")
+      File.mkdir_p!(Path.dirname(object(other, file, "original")))
+      File.write!(object(other, file, "original"), good)
+      File.write!(object(a, file, "original"), "tampered")
+
+      assert {:ok, %{actions: actions}} = FileRepair.repair(file)
+      refute {"original", :unrecoverable} in kinds(actions)
+      assert File.read!(object(a, file, "original")) == good
+    end
+  end
 
   test "one bucket: a deleted size and a tampered size are made again", ctx do
     bucket = bucket!(ctx.tmp, "solo")

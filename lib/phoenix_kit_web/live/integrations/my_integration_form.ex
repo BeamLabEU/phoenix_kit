@@ -930,7 +930,8 @@ defmodule PhoenixKitWeb.Live.Integrations.MyIntegrationForm do
                 )}
               </p>
 
-              <form id="telegram-mode-form" phx-change="set_mode">
+              <%!-- Saves at once: not recovered after a reconnect. --%>
+              <form id="telegram-mode-form" phx-change="set_mode" phx-auto-recover="ignore">
                 <.select
                   name="mode"
                   label={gettext("Who does this bot message?")}

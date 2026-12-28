@@ -233,7 +233,8 @@
           </.pk_link_button>
         </:actions>
 
-        <form id="email-welcome-form" phx-change="toggle_welcome_email">
+        <%!-- Saves at once: not recovered after a reconnect. --%>
+        <form id="email-welcome-form" phx-change="toggle_welcome_email" phx-auto-recover="ignore">
           <.checkbox
             id="email_welcome_enabled"
             name="enabled"
@@ -355,7 +356,8 @@
           </div>
         </div>
 
-        <form id="dev-mailbox-form" phx-change="toggle_dev_mailbox">
+        <%!-- Saves at once: not recovered after a reconnect. --%>
+        <form id="dev-mailbox-form" phx-change="toggle_dev_mailbox" phx-auto-recover="ignore">
           <.checkbox
             id="dev_mailbox_enabled"
             name="enabled"
@@ -408,12 +410,26 @@
             )}
           </div>
         </div>
-        <form id="default-integration-form" phx-change="select_default_integration">
+        <%!-- Saves at once: not recovered after a reconnect. --%>
+        <form
+          id="default-integration-form"
+          phx-change="select_default_integration"
+          phx-auto-recover="ignore"
+        >
+          <%!-- A saved connection that no longer exists stays listed by its
+               uuid: the select would read "None", and "None" could not be
+               chosen. --%>
           <.select
             name="integration_uuid"
             value={@default_integration_uuid}
             prompt={gettext("None — use the static mailer")}
-            options={Enum.map(@email_connections, &{"#{&1.provider.name} — #{&1.name}", &1.uuid})}
+            options={
+              Enum.map(@email_connections, &{"#{&1.provider.name} — #{&1.name}", &1.uuid}) ++
+                if(@default_integration_status == :missing,
+                  do: [{@default_integration_uuid, @default_integration_uuid}],
+                  else: []
+                )
+            }
             class="max-w-md"
           />
         </form>

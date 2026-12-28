@@ -79,6 +79,40 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationFormSiteBotTest do
       assert SiteBot.connection_uuid() == other
     end
 
+    test "clearing the box on a bot that is not the site's leaves the choice alone", %{
+      conn: conn,
+      bot: bot,
+      other: other
+    } do
+      :ok = SiteBot.select(bot)
+
+      {:ok, view, _html} = live(conn, edit_path(other))
+      toggle(view, "false")
+
+      assert SiteBot.connection_uuid() == bot
+    end
+
+    test "a page that still shows this bot as chosen does not undo a newer choice", %{
+      conn: conn,
+      bot: bot,
+      other: other
+    } do
+      :ok = SiteBot.select(bot)
+      {:ok, view, _html} = live(conn, edit_path(bot))
+      :ok = SiteBot.select(other)
+
+      toggle(view, "false")
+
+      assert SiteBot.connection_uuid() == other
+      refute has_element?(view, "#telegram-site-bot-form input[type=checkbox][checked]")
+    end
+
+    test "a reconnect does not send the box back", %{conn: conn, bot: bot} do
+      {:ok, view, _html} = live(conn, edit_path(bot))
+
+      assert has_element?(view, ~s(#telegram-site-bot-form[phx-auto-recover="ignore"]))
+    end
+
     test "a bot with a webhook gets a warning, one without does not", %{conn: conn, bot: bot} do
       webhook("https://shop.example/hook")
       {:ok, view, _html} = live(conn, edit_path(bot))

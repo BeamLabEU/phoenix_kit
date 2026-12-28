@@ -428,7 +428,7 @@ msgstr "Активно"
 #: lib/phoenix_kit_web/live/modules.html.heex:142
 #: lib/phoenix_kit_web/live/modules.html.heex:204
 #: lib/phoenix_kit_web/live/modules.html.heex:288
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:184
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:190
 #: lib/phoenix_kit_web/live/settings/api.html.heex:56
 #: lib/phoenix_kit_web/live/settings/api.html.heex:87
 #: lib/phoenix_kit_web/live/settings/api.html.heex:125
@@ -807,7 +807,7 @@ msgstr "Город обязателен"
 msgid "Click any check or cross icon to toggle a permission for that role. The Owner role always has full access and cannot be modified. You cannot edit permissions for your own role or for roles with higher authority. You can only grant or revoke permissions that your own role has."
 msgstr "Нажмите на иконку галочки или крестика, чтобы переключить право для этой роли. Роль Владелец всегда имеет полный доступ и не может быть изменена. Вы не можете редактировать права для своей роли или роли с более высокими полномочиями. Вы можете только предоставлять или отзывать права, которыми обладает ваша роль."
 
-#: lib/modules/sitemap/web/settings.html.heex:888
+#: lib/modules/sitemap/web/settings.html.heex:896
 #: lib/modules/storage/web/libraries_component.ex:327
 #: lib/phoenix_kit/mentions/live.ex:276
 #: lib/phoenix_kit_web/components/account_menu.ex:633
@@ -1038,8 +1038,8 @@ msgstr "Контакт DPO сохранён"
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:655
 #: lib/phoenix_kit_web/components/media_browser/list_view.html.heex:343
 #: lib/phoenix_kit_web/live/components/organization_links.ex:325
-#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1105
-#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:567
+#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1106
+#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:569
 #: lib/phoenix_kit_web/live/settings/send_profiles.html.heex:115
 #: lib/phoenix_kit_web/live/settings/send_profiles.html.heex:147
 #: lib/phoenix_kit_web/live/settings/users.html.heex:685
@@ -1562,7 +1562,7 @@ msgstr "Не аутентифицирован"
 #: lib/phoenix_kit/integrations/integrations.ex:1654
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:36
 #: lib/phoenix_kit_web/live/settings/email_sending.ex:575
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:268
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:269
 #: lib/phoenix_kit_web/live/settings/integrations.ex:349
 #: lib/phoenix_kit_web/live/settings/organization.html.heex:602
 #, elixir-autogen, elixir-format
@@ -2016,7 +2016,7 @@ msgstr "Сохранить настройки"
 #: lib/phoenix_kit_web/components/media_canvas_viewer.html.heex:888
 #: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:494
 #: lib/phoenix_kit_web/live/notifications/settings.ex:373
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:906
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:910
 #, elixir-autogen, elixir-format
 msgid "Saved"
 msgstr "Сохранено"
@@ -2133,7 +2133,7 @@ msgstr "Регион/Область"
 #: lib/phoenix_kit_web/live/settings/api.html.heex:412
 #: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:7
 #: lib/phoenix_kit_web/live/settings/api_guide_panel.html.heex:552
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:300
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:301
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:64
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:144
 #: lib/phoenix_kit_web/live/settings/send_profiles.ex:119
@@ -2496,7 +2496,7 @@ msgstr "Удалить бакет"
 #: lib/modules/storage/web/renditions_component.ex:1090
 #: lib/modules/storage/web/settings.html.heex:265
 #: lib/modules/storage/web/settings.html.heex:306
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:251
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:257
 #: lib/phoenix_kit_web/live/settings/users.html.heex:661
 #: lib/phoenix_kit_web/live/settings/users.html.heex:707
 #, elixir-autogen, elixir-format
@@ -2540,7 +2540,7 @@ msgstr "Не удалось %{action} модуль Юридический"
 msgid "Hide"
 msgstr "Скрыть"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:504
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:510
 #, elixir-autogen, elixir-format
 msgid "Live Preview"
 msgstr "Живой предварительный просмотр"
@@ -2564,7 +2564,7 @@ msgid "Provider"
 msgstr "Провайдер"
 
 #: lib/modules/sitemap/web/settings.ex:91
-#: lib/modules/sitemap/web/settings.html.heex:667
+#: lib/modules/sitemap/web/settings.html.heex:675
 #, elixir-autogen, elixir-format
 msgid "Quick Actions"
 msgstr "Быстрые действия"
@@ -2586,9 +2586,9 @@ msgstr "Отозвать"
 msgid "Revoke all"
 msgstr "Отозвать все"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:242
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:362
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:366
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:248
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:368
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:372
 #, elixir-autogen, elixir-format
 msgid "Set Default"
 msgstr "Установить по умолчанию"
@@ -2602,9 +2602,9 @@ msgstr "Установить по умолчанию"
 #: lib/modules/storage/web/settings.html.heex:155
 #: lib/phoenix_kit_web/components/media_browser/list_view.html.heex:24
 #: lib/phoenix_kit_web/live/users/libraries.html.heex:105
-#: lib/phoenix_kit_web/live/users/media_storage.ex:586
+#: lib/phoenix_kit_web/live/users/media_storage.ex:588
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:68
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:588
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:606
 #, elixir-autogen, elixir-format
 msgid "Size"
 msgstr "Размер"
@@ -3199,7 +3199,7 @@ msgstr "Управляйте регистрацией пользователей
 #: lib/phoenix_kit_web/live/settings/api.html.heex:597
 #: lib/phoenix_kit_web/live/settings/api.html.heex:967
 #: lib/phoenix_kit_web/live/settings/api.html.heex:1370
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:299
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:300
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:81
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:138
 #: lib/phoenix_kit_web/live/settings/send_profile_form.html.heex:22
@@ -3285,7 +3285,7 @@ msgstr "Инструкции по настройке OAuth"
 #: lib/modules/storage/web/renditions_component.ex:795
 #: lib/modules/storage/web/renditions_component.ex:950
 #: lib/modules/storage/web/renditions_component.ex:1010
-#: lib/phoenix_kit_web/live/users/media_storage.ex:585
+#: lib/phoenix_kit_web/live/users/media_storage.ex:587
 #, elixir-autogen, elixir-format
 msgid "Original"
 msgstr "Оригинал"
@@ -3922,7 +3922,7 @@ msgstr "Альтернативные форматы"
 msgid "Application type: **Web application** (do not select \"Desktop app\" — it won't support redirect URIs)"
 msgstr "Тип приложения: **Веб-приложение** (не выбирайте «Десктопное приложение» — оно не поддерживает URI перенаправления)"
 
-#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:537
+#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:539
 #, elixir-autogen, elixir-format
 msgid "Are you sure you want to disconnect this account?"
 msgstr "Вы уверены, что хотите отключить этот аккаунт?"
@@ -3942,7 +3942,7 @@ msgstr "Вы уверены, что хотите удалить этого уч�
 msgid "Authorization failed: %{reason}"
 msgstr "Авторизация не удалась: %{reason}"
 
-#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:436
+#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:438
 #, elixir-autogen, elixir-format
 msgid "Authorize access to your %{provider} account. This will open a sign-in page where you choose which account to connect."
 msgstr "Авторизуйте доступ к вашему аккаунту %{provider}. Откроется страница входа, где вы выберете аккаунт для подключения."
@@ -4022,7 +4022,7 @@ msgstr "Информация о компании, налоговые настр�
 msgid "Company or organization name"
 msgstr "Название компании или организации"
 
-#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:454
+#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:456
 #, elixir-autogen, elixir-format
 msgid "Complete Step 1 first to enable account connection."
 msgstr "Сначала выполните шаг 1, чтобы включить подключение аккаунта."
@@ -4037,12 +4037,12 @@ msgstr "Настройте параметры провайдера хранил�
 msgid "Configured media locations"
 msgstr "Настроенные медиа-хранилища"
 
-#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:450
+#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:452
 #, elixir-autogen, elixir-format
 msgid "Connect %{provider} Account"
 msgstr "Подключить аккаунт %{provider}"
 
-#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:400
+#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:402
 #, elixir-autogen, elixir-format
 msgid "Connect Account"
 msgstr "Подключить аккаунт"
@@ -4068,7 +4068,7 @@ msgstr "Подключайте внешние сервисы для исполь
 #: lib/phoenix_kit_web/live/settings/email_sending.ex:571
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:79
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:133
-#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:423
+#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:425
 #: lib/phoenix_kit_web/live/settings/integrations.ex:345
 #: lib/phoenix_kit_web/live/users/live_sessions.html.heex:111
 #: lib/phoenix_kit_web/live/users/live_sessions.html.heex:191
@@ -4077,7 +4077,7 @@ msgstr "Подключайте внешние сервисы для исполь
 msgid "Connected"
 msgstr "Подключено"
 
-#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:430
+#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:432
 #, elixir-autogen, elixir-format
 msgid "Connected on"
 msgstr "Подключено"
@@ -4096,16 +4096,16 @@ msgid "Connection failed"
 msgstr "Соединение не удалось"
 
 #: lib/phoenix_kit_web/live/integrations/my_integrations.ex:88
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:551
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:555
 #: lib/phoenix_kit_web/live/settings/integrations.ex:139
 #, elixir-autogen, elixir-format
 msgid "Connection removed"
 msgstr "Соединение удалено"
 
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:610
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:621
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:794
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:803
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:614
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:625
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:798
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:807
 #: lib/phoenix_kit_web/live/settings/integrations.ex:629
 #: lib/phoenix_kit_web/live/settings/integrations.ex:630
 #, elixir-autogen, elixir-format
@@ -4191,7 +4191,7 @@ msgstr "Ставка налога по умолчанию для модулей 
 #: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:376
 #: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:410
 #: lib/phoenix_kit_web/live/components/user_settings.ex:1601
-#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:541
+#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:543
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:230
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:275
 #: lib/phoenix_kit_web/oauth/pages.ex:294
@@ -4276,7 +4276,7 @@ msgstr "Не удалось создать URL авторизации"
 msgid "Failed to cancel invitation"
 msgstr "Не удалось отменить приглашение"
 
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:749
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:753
 #, elixir-autogen, elixir-format
 msgid "Failed to connect. Please try again."
 msgstr "Не удалось подключиться. Попробуйте ещё раз."
@@ -4704,7 +4704,7 @@ msgstr "Участники"
 
 #: lib/modules/storage/web/settings.html.heex:940
 #: lib/phoenix_kit_web/components/core/integration_picker.ex:186
-#: lib/phoenix_kit_web/live/users/media_storage.ex:578
+#: lib/phoenix_kit_web/live/users/media_storage.ex:580
 #, elixir-autogen, elixir-format
 msgid "Missing"
 msgstr "Отсутствует"
@@ -4877,7 +4877,7 @@ msgstr "Выберите типы уведомлений, которые хот�
 
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:181
 #: lib/phoenix_kit_web/components/core/ses_provision.ex:526
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:718
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:722
 #, elixir-autogen, elixir-format
 msgid "Please enter a connection name."
 msgstr "Введите название соединения."
@@ -4949,7 +4949,7 @@ msgstr "Найдите **Google Drive API**, нажмите на него, за�
 msgid "Search integrations..."
 msgstr "Поиск интеграций..."
 
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:757
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:761
 #, elixir-autogen, elixir-format
 msgid "Security check failed. Please try connecting again."
 msgstr "Проверка безопасности не пройдена. Попробуйте подключиться снова."
@@ -4966,7 +4966,7 @@ msgstr "Выберите пользователя для добавления...
 #: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:827
 #: lib/phoenix_kit_web/live/integrations/my_integrations.ex:229
 #: lib/phoenix_kit_web/live/integrations/my_integrations.ex:281
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:298
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:299
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:241
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:76
 #: lib/phoenix_kit_web/live/settings/integrations.html.heex:136
@@ -5005,7 +5005,7 @@ msgstr "Стандартная ставка для вашей страны: %{ra
 msgid "Step 1"
 msgstr "Шаг 1"
 
-#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:398
+#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:400
 #, elixir-autogen, elixir-format
 msgid "Step 2"
 msgstr "Шаг 2"
@@ -5038,8 +5038,8 @@ msgstr "Налоговые настройки сохранены"
 msgid "Test Connection"
 msgstr "Проверить соединение"
 
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:640
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:820
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:644
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:824
 #: lib/phoenix_kit_web/live/settings/integrations.ex:625
 #, elixir-autogen, elixir-format
 msgid "Test failed"
@@ -5165,37 +5165,37 @@ msgid "roles"
 msgstr "ролей"
 
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:91
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:1054
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:1058
 #, elixir-autogen, elixir-format
 msgid "%{n} days ago"
 msgstr "%{n} дней назад"
 
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:88
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:1051
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:1055
 #, elixir-autogen, elixir-format
 msgid "%{n} hours ago"
 msgstr "%{n} часов назад"
 
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:85
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:1048
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:1052
 #, elixir-autogen, elixir-format
 msgid "%{n} minutes ago"
 msgstr "%{n} минут назад"
 
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:90
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:1053
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:1057
 #, elixir-autogen, elixir-format
 msgid "1 day ago"
 msgstr "1 день назад"
 
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:87
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:1050
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:1054
 #, elixir-autogen, elixir-format
 msgid "1 hour ago"
 msgstr "1 час назад"
 
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:84
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:1047
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:1051
 #, elixir-autogen, elixir-format
 msgid "1 minute ago"
 msgstr "1 минуту назад"
@@ -5239,7 +5239,7 @@ msgstr "Добавьте необходимые разрешения: `User.Read
 msgid "Application (client) ID"
 msgstr "ID приложения (клиента)"
 
-#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:528
+#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:530
 #, elixir-autogen, elixir-format
 msgid "Clears the OAuth tokens. Credentials and the connection itself stay so you can reconnect with one click."
 msgstr "Очищает токены OAuth. Учётные данные и само соединение остаются, поэтому вы можете переподключиться одним нажатием."
@@ -5275,12 +5275,12 @@ msgstr "Настройте разрешения API"
 msgid "Connect external services like %{providers}."
 msgstr "Подключайте внешние сервисы, такие как %{providers}."
 
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:581
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:585
 #, elixir-autogen, elixir-format
 msgid "Connection name can't be blank."
 msgstr "Название соединения не может быть пустым."
 
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:575
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:579
 #, elixir-autogen, elixir-format
 msgid "Connection renamed"
 msgstr "Соединение переименовано"
@@ -5316,8 +5316,8 @@ msgstr "Создайте аккаунт DeepSeek"
 msgid "Create a Mistral account"
 msgstr "Создайте аккаунт Mistral"
 
-#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1081
-#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:510
+#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1082
+#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:512
 #, elixir-autogen, elixir-format
 msgid "Danger Zone"
 msgstr "Опасная зона"
@@ -5332,13 +5332,13 @@ msgstr "DeepSeek"
 msgid "DeepSeek requires a positive balance before you can call the chat or reasoner endpoints, even on cheap models"
 msgstr "DeepSeek требует положительного баланса перед вызовом конечных точек чата или рассуждателя, даже для дешёвых моделей"
 
-#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1089
-#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:551
+#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1090
+#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:553
 #, elixir-autogen, elixir-format
 msgid "Delete this connection"
 msgstr "Удалить это соединение"
 
-#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:526
+#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:528
 #, elixir-autogen, elixir-format
 msgid "Disconnect account"
 msgstr "Отключить аккаунт"
@@ -5350,7 +5350,7 @@ msgstr "Отключить аккаунт"
 msgid "Drag to reorder"
 msgstr "Перетащите для изменения порядка"
 
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:584
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:588
 #, elixir-autogen, elixir-format
 msgid "Failed to rename connection."
 msgstr "Не удалось переименовать соединение."
@@ -5488,8 +5488,8 @@ msgstr "Окончательно удалить это соединение? Э�
 msgid "Register an application in Microsoft Entra ID (Azure AD)"
 msgstr "Зарегистрируйте приложение в Microsoft Entra ID (Azure AD)"
 
-#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1091
-#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:553
+#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1092
+#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:555
 #, elixir-autogen, elixir-format
 msgid "Removes the integration permanently. Any module pinned to this connection will stop working until repointed."
 msgstr "Удаляет интеграцию навсегда. Любой модуль, привязанный к этому соединению, перестанет работать до переназначения."
@@ -5533,7 +5533,7 @@ msgstr "Перед созданием API-ключей может потребо
 
 #: lib/phoenix_kit/utils/date.ex:152
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:72
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:1035
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:1039
 #, elixir-autogen, elixir-format
 msgid "just now"
 msgstr "только что"
@@ -5734,7 +5734,7 @@ msgstr "требует, чтобы модуль"
 #: lib/phoenix_kit_web/live/users/media_detail.ex:100
 #: lib/phoenix_kit_web/live/users/media_detail.ex:103
 #: lib/phoenix_kit_web/live/users/media_storage.ex:124
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:669
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:687
 #, elixir-autogen, elixir-format
 msgid "Media"
 msgstr "Медиа"
@@ -5799,88 +5799,88 @@ msgstr[0] "%{count} день назад"
 msgstr[1] "%{count} дня назад"
 msgstr[2] "%{count} дней назад"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:144
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:150
 #, elixir-autogen
 msgid "Summary"
 msgstr "Сводка"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:149
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:155
 #, elixir-autogen
 msgid "Languages Enabled"
 msgstr "Включенные языки"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:153
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:272
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:159
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:278
 #, elixir-autogen
 msgid "Countries Covered"
 msgstr "Охваченные страны"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:162
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:168
 #, elixir-autogen
 msgid "Enabled Languages"
 msgstr "Включенные языки"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:259
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:265
 #, elixir-autogen
 msgid "Default language"
 msgstr "Язык по умолчанию"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:289
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:295
 #, elixir-autogen
 msgid "Available Languages"
 msgstr "Доступные языки"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:398
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:404
 #, elixir-autogen
 msgid "Language Configuration"
 msgstr "Настройка языков"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:414
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:420
 #, elixir-autogen
 msgid "Frontend Language Switcher"
 msgstr "Переключатель языков на фронтенде"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:426
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:432
 #, elixir-autogen
 msgid "Switcher Settings"
 msgstr "Настройки переключателя"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:431
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:437
 #, elixir-autogen
 msgid "Show Flags"
 msgstr "Показывать флаги"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:445
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:451
 #, elixir-autogen
 msgid "Show Names"
 msgstr "Показывать названия"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:459
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:465
 #, elixir-autogen
 msgid "Native Names"
 msgstr "Названия на родном языке"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:473
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:479
 #, elixir-autogen
 msgid "Go to Home"
 msgstr "Перейти на главную"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:487
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:493
 #, elixir-autogen
 msgid "Hide Current"
 msgstr "Скрыть текущий"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:520
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:526
 #, elixir-autogen
 msgid "Generated Code"
 msgstr "Сгенерированный код"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:535
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:541
 #, elixir-autogen
 msgid "Implementation Notes"
 msgstr "Заметки по внедрению"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:560
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:566
 #, elixir-autogen
 msgid "Enable and Configure Languages"
 msgstr "Включить и настроить языки"
@@ -5888,13 +5888,13 @@ msgstr "Включить и настроить языки"
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:353
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1974
 #: lib/phoenix_kit_web/live/components/library_settings.ex:2052
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:172
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:178
 #, elixir-autogen
 msgid "Done"
 msgstr "Готово"
 
 #: lib/phoenix_kit_web/components/core/reorder_modal.ex:65
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:174
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:180
 #, elixir-autogen
 msgid "Reorder"
 msgstr "Изменить порядок"
@@ -5906,14 +5906,14 @@ msgstr "Изменить порядок"
 #: lib/modules/storage/web/profiles_component.ex:651
 #: lib/phoenix_kit_web/live/components/library_preferences.ex:35
 #: lib/phoenix_kit_web/live/components/library_settings.ex:1370
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:179
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:351
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:185
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:357
 #: lib/phoenix_kit_web/live/users/libraries.html.heex:85
 #, elixir-autogen
 msgid "Default"
 msgstr "По умолчанию"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:280
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:286
 #, elixir-autogen
 msgid "No languages enabled yet."
 msgstr "Языки ещё не включены."
@@ -6124,98 +6124,98 @@ msgstr "Стилизация для браузера"
 msgid "Style XML with XSL for beautiful browser display"
 msgstr "Стилизовать XML с помощью XSL для красивого отображения в браузере"
 
-#: lib/modules/sitemap/web/settings.html.heex:601
+#: lib/modules/sitemap/web/settings.html.heex:608
 #, elixir-autogen
 msgid "Display Style"
 msgstr "Стиль отображения"
 
-#: lib/modules/sitemap/web/settings.html.heex:612
+#: lib/modules/sitemap/web/settings.html.heex:619
 #, elixir-autogen
 msgid "Table (Clean table layout)"
 msgstr "Таблица (чистый табличный вид)"
 
-#: lib/modules/sitemap/web/settings.html.heex:613
+#: lib/modules/sitemap/web/settings.html.heex:620
 #, elixir-autogen
 msgid "Minimal (Simple list)"
 msgstr "Минимальный (простой список)"
 
-#: lib/modules/sitemap/web/settings.html.heex:626
+#: lib/modules/sitemap/web/settings.html.heex:633
 #, elixir-autogen
 msgid "Scheduled Generation"
 msgstr "Запланированная генерация"
 
-#: lib/modules/sitemap/web/settings.html.heex:641
+#: lib/modules/sitemap/web/settings.html.heex:649
 #, elixir-autogen
 msgid "Regenerate every"
 msgstr "Перегенерировать каждые"
 
-#: lib/modules/sitemap/web/settings.html.heex:647
+#: lib/modules/sitemap/web/settings.html.heex:655
 #, elixir-autogen
 msgid "1 hour"
 msgstr "1 час"
 
-#: lib/modules/sitemap/web/settings.html.heex:648
+#: lib/modules/sitemap/web/settings.html.heex:656
 #, elixir-autogen
 msgid "6 hours"
 msgstr "6 часов"
 
-#: lib/modules/sitemap/web/settings.html.heex:649
+#: lib/modules/sitemap/web/settings.html.heex:657
 #, elixir-autogen
 msgid "12 hours"
 msgstr "12 часов"
 
-#: lib/modules/sitemap/web/settings.html.heex:650
+#: lib/modules/sitemap/web/settings.html.heex:658
 #, elixir-autogen
 msgid "24 hours"
 msgstr "24 часа"
 
-#: lib/modules/sitemap/web/settings.html.heex:651
+#: lib/modules/sitemap/web/settings.html.heex:659
 #, elixir-autogen
 msgid "48 hours"
 msgstr "48 часов"
 
-#: lib/modules/sitemap/web/settings.html.heex:652
+#: lib/modules/sitemap/web/settings.html.heex:660
 #: lib/phoenix_kit_web/live/notifications/settings.ex:686
 #, elixir-autogen
 msgid "Weekly"
 msgstr "Еженедельно"
 
-#: lib/modules/sitemap/web/settings.html.heex:672
+#: lib/modules/sitemap/web/settings.html.heex:680
 #, elixir-autogen
 msgid "Preview Sitemap Source"
 msgstr "Предпросмотр источника карты сайта"
 
-#: lib/modules/sitemap/web/settings.html.heex:678
+#: lib/modules/sitemap/web/settings.html.heex:686
 #, elixir-autogen
 msgid "Clear All Sitemaps"
 msgstr "Очистить все карты сайта"
 
-#: lib/modules/sitemap/web/settings.html.heex:688
+#: lib/modules/sitemap/web/settings.html.heex:696
 #, elixir-autogen
 msgid "Generated sitemap files:"
 msgstr "Сгенерированные файлы карты сайта:"
 
-#: lib/modules/sitemap/web/settings.html.heex:696
+#: lib/modules/sitemap/web/settings.html.heex:704
 #, elixir-autogen
 msgid "sitemap.xml (index)"
 msgstr "sitemap.xml (индекс)"
 
-#: lib/modules/sitemap/web/settings.html.heex:730
+#: lib/modules/sitemap/web/settings.html.heex:738
 #, elixir-autogen
 msgid "/sitemap.xml contains all URLs in a single <urlset>"
 msgstr "/sitemap.xml содержит все URL в одном <urlset>"
 
-#: lib/modules/sitemap/web/settings.html.heex:732
+#: lib/modules/sitemap/web/settings.html.heex:740
 #, elixir-autogen
 msgid "/sitemap.xml is a sitemapindex referencing per-module sitemap files"
 msgstr "/sitemap.xml — это индекс карт сайта, ссылающийся на файлы отдельных модулей"
 
-#: lib/modules/sitemap/web/settings.html.heex:877
+#: lib/modules/sitemap/web/settings.html.heex:885
 #, elixir-autogen
 msgid "Sitemap Source"
 msgstr "Исходный код карты сайта"
 
-#: lib/modules/sitemap/web/settings.html.heex:894
+#: lib/modules/sitemap/web/settings.html.heex:902
 #, elixir-autogen
 msgid "Open in Browser"
 msgstr "Открыть в браузере"
@@ -7044,13 +7044,13 @@ msgstr "Не удалось опубликовать комментарий"
 msgid "Delete Permanently"
 msgstr "Удалить навсегда"
 
-#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1102
-#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:564
+#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1103
+#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:566
 #, elixir-autogen, elixir-format
 msgid "Deleting…"
 msgstr "Удаление…"
 
-#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:538
+#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:540
 #, elixir-autogen, elixir-format
 msgid "Disconnecting…"
 msgstr "Отключение…"
@@ -7083,7 +7083,7 @@ msgstr "Файл удалён из этой папки"
 #: lib/phoenix_kit_web/components/media_browser.ex:3968
 #: lib/phoenix_kit_web/components/media_browser.ex:8685
 #: lib/phoenix_kit_web/components/media_viewer.html.heex:47
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:664
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:682
 #, elixir-autogen, elixir-format
 msgid "File not found"
 msgstr "Файл не найден"
@@ -7208,7 +7208,7 @@ msgstr "Удалить '%{name}' навсегда? Это нельзя отме�
 msgid "Post"
 msgstr "Публикация"
 
-#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:447
+#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:449
 #, elixir-autogen, elixir-format
 msgid "Redirecting…"
 msgstr "Перенаправление…"
@@ -7428,7 +7428,7 @@ msgstr "Статус:"
 msgid "Failed to update URL behavior setting"
 msgstr "Не удалось обновить настройку поведения URL"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:87
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:93
 #, elixir-autogen, elixir-format
 msgid "When on, the primary language drops its locale segment in every URL (e.g. /admin/users instead of /en/admin/users, /blog/post instead of /en/blog/post). Other languages always keep their prefix."
 msgstr "Когда включено, основной язык убирает свой языковой сегмент из всех URL-адресов (например, /admin/users вместо /en/admin/users, /blog/post вместо /en/blog/post). Остальные языки всегда сохраняют свой префикс."
@@ -8609,7 +8609,7 @@ msgstr "вы"
 #: lib/modules/storage/web/renditions_component.ex:718
 #: lib/modules/storage/web/renditions_component.ex:752
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:72
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:592
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:610
 #, elixir-autogen, elixir-format
 msgid "Dimensions"
 msgstr "Размеры"
@@ -8637,14 +8637,14 @@ msgstr "Переключатель аккаунтов для входа в не�
 msgid "Applying…"
 msgstr "Применение..."
 
-#: lib/phoenix_kit_web/components/core/pagination.ex:689
+#: lib/phoenix_kit_web/components/core/pagination.ex:693
 #: lib/phoenix_kit_web/components/media_browser/stacks_view.html.heex:130
 #: lib/phoenix_kit_web/live/notifications/inbox.ex:422
 #, elixir-autogen, elixir-format
 msgid "Load more"
 msgstr "Загрузить ещё"
 
-#: lib/phoenix_kit_web/components/core/pagination.ex:686
+#: lib/phoenix_kit_web/components/core/pagination.ex:690
 #: lib/phoenix_kit_web/components/media_browser/stacks_view.html.heex:127
 #, elixir-autogen, elixir-format
 msgid "Loading…"
@@ -8685,7 +8685,7 @@ msgstr "Изменить порядок %{count} выбранных %{noun} (о�
 msgid "Reorder the 1 selected %{noun} (other rows stay in place)."
 msgstr "Изменить порядок 1 выбранного %{noun} (остальные строки останутся на месте)."
 
-#: lib/phoenix_kit_web/components/core/pagination.ex:675
+#: lib/phoenix_kit_web/components/core/pagination.ex:679
 #: lib/phoenix_kit_web/components/media_browser/stacks_view.html.heex:116
 #, elixir-autogen, elixir-format
 msgid "Showing %{loaded} of %{total} %{noun}"
@@ -9176,7 +9176,7 @@ msgstr "OpenAI требует положительного баланса, пр�
 
 #: lib/phoenix_kit_web/components/core/file_exif_panel.ex:254
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:699
-#: lib/phoenix_kit_web/live/users/media_storage.ex:589
+#: lib/phoenix_kit_web/live/users/media_storage.ex:591
 #, elixir-autogen, elixir-format
 msgid "Other"
 msgstr "Другое"
@@ -9513,7 +9513,7 @@ msgid "optional"
 msgstr "необязательно"
 
 #: lib/modules/sitemap/web/settings.ex:92
-#: lib/modules/sitemap/web/settings.html.heex:757
+#: lib/modules/sitemap/web/settings.html.heex:765
 #, elixir-autogen, elixir-format
 msgid "Advanced"
 msgstr "Расширенные"
@@ -9557,7 +9557,7 @@ msgstr "Сейчас используется логотип проекта."
 msgid "Currently using the site icon."
 msgstr "Сейчас используется иконка сайта."
 
-#: lib/modules/sitemap/web/settings.html.heex:822
+#: lib/modules/sitemap/web/settings.html.heex:830
 #, elixir-autogen, elixir-format
 msgid "Custom URLs"
 msgstr "Свои URL"
@@ -9573,12 +9573,12 @@ msgstr "Пример:"
 msgid "Features"
 msgstr "Функции"
 
-#: lib/modules/sitemap/web/settings.html.heex:825
+#: lib/modules/sitemap/web/settings.html.heex:833
 #, elixir-autogen, elixir-format
 msgid "JSON array of extra static URL entries (path, priority, changefreq, title, category)."
 msgstr "JSON-массив дополнительных статических URL (path, priority, changefreq, title, category)."
 
-#: lib/modules/sitemap/web/settings.html.heex:849
+#: lib/modules/sitemap/web/settings.html.heex:857
 #, elixir-autogen, elixir-format
 msgid "JSON array of route configurations (plug or path, priority, changefreq, title, category). Replaces the built-in defaults entirely when saved — an empty list removes the homepage entry too."
 msgstr "JSON-массив настроек маршрутов (plug или path, priority, changefreq, title, category). При сохранении полностью заменяет встроенные значения по умолчанию — пустой список удаляет и запись главной страницы."
@@ -9588,7 +9588,7 @@ msgstr "JSON-массив настроек маршрутов (plug или path,
 msgid "Logo displayed across the application. Falls back to the site icon, then the project title text."
 msgstr "Логотип, отображаемый во всём приложении. Если не задан, используется иконка сайта, затем текст названия проекта."
 
-#: lib/modules/sitemap/web/settings.html.heex:760
+#: lib/modules/sitemap/web/settings.html.heex:768
 #, elixir-autogen, elixir-format
 msgid "Low-level Router Discovery and static-page settings. Most sites won't need these — they were previously only reachable by editing the database directly."
 msgstr "Низкоуровневые настройки обнаружения маршрутов и статических страниц. Большинству сайтов они не нужны — раньше их можно было изменить только напрямую в базе данных."
@@ -9598,12 +9598,12 @@ msgstr "Низкоуровневые настройки обнаружения �
 msgid "Mobile background preview"
 msgstr "Предпросмотр мобильного фона"
 
-#: lib/modules/sitemap/web/settings.html.heex:799
+#: lib/modules/sitemap/web/settings.html.heex:807
 #, elixir-autogen, elixir-format
 msgid "One pipeline name per line. Added on top of the built-in defaults:"
 msgstr "По одному имени pipeline в строке. Добавляются к встроенным значениям по умолчанию:"
 
-#: lib/modules/sitemap/web/settings.html.heex:796
+#: lib/modules/sitemap/web/settings.html.heex:804
 #, elixir-autogen, elixir-format
 msgid "Protected Pipelines"
 msgstr "Защищённые pipelines"
@@ -9613,32 +9613,32 @@ msgstr "Защищённые pipelines"
 msgid "Public base URL of this application"
 msgstr "Публичный базовый URL этого приложения"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:434
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:450
 #, elixir-autogen, elixir-format
 msgid "Recipient"
 msgstr "Получатель"
 
-#: lib/modules/sitemap/web/settings.html.heex:770
+#: lib/modules/sitemap/web/settings.html.heex:778
 #, elixir-autogen, elixir-format
 msgid "Router Discovery: Exclude Patterns"
 msgstr "Обнаружение маршрутов: шаблоны исключений"
 
-#: lib/modules/sitemap/web/settings.html.heex:839
+#: lib/modules/sitemap/web/settings.html.heex:847
 #, elixir-autogen, elixir-format
 msgid "Save Custom URLs"
 msgstr "Сохранить свои URL"
 
-#: lib/modules/sitemap/web/settings.html.heex:789
+#: lib/modules/sitemap/web/settings.html.heex:797
 #, elixir-autogen, elixir-format
 msgid "Save Exclude Patterns"
 msgstr "Сохранить шаблоны исключений"
 
-#: lib/modules/sitemap/web/settings.html.heex:815
+#: lib/modules/sitemap/web/settings.html.heex:823
 #, elixir-autogen, elixir-format
 msgid "Save Protected Pipelines"
 msgstr "Сохранить защищённые pipelines"
 
-#: lib/modules/sitemap/web/settings.html.heex:863
+#: lib/modules/sitemap/web/settings.html.heex:871
 #, elixir-autogen, elixir-format
 msgid "Save Static Routes"
 msgstr "Сохранить статические маршруты"
@@ -9679,7 +9679,7 @@ msgstr "Предпросмотр иконки сайта"
 msgid "Square, at least 512×512 pixels."
 msgstr "Квадратная, не менее 512×512 пикселей."
 
-#: lib/modules/sitemap/web/settings.html.heex:846
+#: lib/modules/sitemap/web/settings.html.heex:854
 #, elixir-autogen, elixir-format
 msgid "Static Routes"
 msgstr "Статические маршруты"
@@ -10457,7 +10457,7 @@ msgstr "AWS SES занят — повторите попытку через мг
 msgid "Acme Newsletter"
 msgstr "Acme Newsletter"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:291
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:292
 #, elixir-autogen, elixir-format
 msgid "Add one"
 msgstr "Добавить"
@@ -10578,7 +10578,7 @@ msgstr "Теги через запятую, добавляются к каждо
 msgid "Configuration set"
 msgstr "Набор конфигурации"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:268
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:269
 #, elixir-autogen, elixir-format
 msgid "Configured"
 msgstr "Настроено"
@@ -10737,7 +10737,7 @@ msgstr "Режим редактора по умолчанию"
 msgid "Default Newsletter Profile"
 msgstr "Профиль рассылок по умолчанию"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:371
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:373
 #, elixir-autogen, elixir-format
 msgid "Default Transactional Integration"
 msgstr "Транзакционная интеграция по умолчанию"
@@ -10791,7 +10791,7 @@ msgstr "Изменить настройки профиля отправки"
 msgid "Email confirmed. Welcome!"
 msgstr "Email подтверждён. Добро пожаловать!"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:283
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:284
 #, elixir-autogen, elixir-format
 msgid "Email-capable integrations"
 msgstr "Интеграции с поддержкой почты"
@@ -10811,7 +10811,7 @@ msgstr "Введите адрес получателя"
 msgid "Every 12 hours"
 msgstr "Каждые 12 часов"
 
-#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:940
+#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:941
 #, elixir-autogen, elixir-format
 msgid "Everyone who starts the bot"
 msgstr "Всем, кто запустил бота"
@@ -11025,7 +11025,7 @@ msgstr "Токен бота не задан"
 msgid "No dismissed notifications"
 msgstr "Нет отклонённых уведомлений"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:286
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:287
 #, elixir-autogen, elixir-format
 msgid "No email-capable integrations connected yet."
 msgstr "Пока не подключено ни одной интеграции с поддержкой почты."
@@ -11055,7 +11055,7 @@ msgstr "Нет непрочитанных уведомлений"
 msgid "None — plaintext"
 msgstr "Нет — без шифрования"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:415
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:425
 #, elixir-autogen, elixir-format
 msgid "None — use the static mailer"
 msgstr "Нет — использовать статический mailer"
@@ -11080,7 +11080,7 @@ msgstr "Полученные уведомления появятся здесь.
 msgid "Numeric ID of a verified Brevo sender. Leave empty to send from the From address above."
 msgstr "Числовой ID подтверждённого отправителя Brevo. Оставьте пустым, чтобы отправлять с адреса, указанного выше."
 
-#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:939
+#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:940
 #, elixir-autogen, elixir-format
 msgid "Only me"
 msgstr "Только мне"
@@ -11267,7 +11267,7 @@ msgstr "Профиль отправки не найден"
 msgid "Send profile saved successfully"
 msgstr "Профиль отправки успешно сохранён"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:440
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:456
 #, elixir-autogen, elixir-format
 msgid "Send test email"
 msgstr "Отправить тестовое письмо"
@@ -11313,12 +11313,12 @@ msgstr "Подпись (HTML)"
 msgid "Signature (plain text)"
 msgstr "Подпись (обычный текст)"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:258
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:259
 #, elixir-autogen, elixir-format
 msgid "Static mailer: built-in PhoenixKit mailer"
 msgstr "Статический mailer: встроенный mailer PhoenixKit"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:260
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:261
 #, elixir-autogen, elixir-format
 msgid "Static mailer: parent app mailer (%{module})"
 msgstr "Статический mailer: mailer родительского приложения (%{module})"
@@ -11348,7 +11348,7 @@ msgid "Telegram error %{status}"
 msgstr "Ошибка Telegram %{status}"
 
 #: lib/phoenix_kit_web/live/settings/email_sending.ex:116
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:424
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:440
 #, elixir-autogen, elixir-format
 msgid "Test Send"
 msgstr "Тестовая отправка"
@@ -11410,7 +11410,7 @@ msgid "Timeout (seconds)"
 msgstr "Тайм-аут (секунды)"
 
 #: lib/phoenix_kit_web/live/settings/email_sending.ex:104
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:248
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:249
 #, elixir-autogen, elixir-format
 msgid "Transport"
 msgstr "Транспорт"
@@ -11420,7 +11420,7 @@ msgstr "Транспорт"
 msgid "Turning verification off means the login travels to whoever answers, including an impostor. Use a CA certificate below instead whenever you can."
 msgstr "Если отключить проверку, логин будет отправлен любому, кто ответит, включая подставной сервер. По возможности используйте сертификат CA ниже."
 
-#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:975
+#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:976
 #, elixir-autogen, elixir-format
 msgid "Unlink"
 msgstr "Отвязать"
@@ -11455,7 +11455,7 @@ msgstr "Куда попадает только что зарегистриров
 msgid "Whether to send the login at all. “If offered” follows the relay; “Never” is for relays that authenticate by IP."
 msgstr "Отправлять ли логин вообще. «Если предлагается» следует за релеем; «Никогда» — для релеев, которые проверяют подлинность по IP."
 
-#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:936
+#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:937
 #, elixir-autogen, elixir-format
 msgid "Who does this bot message?"
 msgstr "Кому пишет этот бот?"
@@ -11490,7 +11490,7 @@ msgstr "Здесь вы всё прочитали."
 msgid "Your own service connections — only you can see these"
 msgstr "Ваши собственные подключения к сервисам — их видите только вы"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:272
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:273
 #, elixir-autogen, elixir-format
 msgid "adapter"
 msgstr "адаптер"
@@ -11621,7 +11621,7 @@ msgstr "Введите реферальный код"
 msgid "Log out"
 msgstr "Выйти"
 
-#: lib/modules/sitemap/web/settings.html.heex:774
+#: lib/modules/sitemap/web/settings.html.heex:782
 #, elixir-autogen, elixir-format
 msgid "One regular expression per line. Added on top of the built-in defaults, which always apply:"
 msgstr "По одному регулярному выражению в строке. Добавляется к встроенным значениям по умолчанию, которые действуют всегда:"
@@ -11632,7 +11632,7 @@ msgstr "По одному регулярному выражению в стро�
 msgid "Referral code"
 msgstr "Реферальный код"
 
-#: lib/modules/sitemap/web/settings.html.heex:737
+#: lib/modules/sitemap/web/settings.html.heex:745
 #, elixir-autogen, elixir-format
 msgid "Served at the site root as well as under the PhoenixKit prefix, because that is where crawlers look. A priv/static/sitemap.xml file would be served instead of this one."
 msgstr "Отдаётся как в корне сайта, так и по префиксу PhoenixKit, потому что именно там смотрят поисковые роботы. Файл priv/static/sitemap.xml будет отдан вместо этого."
@@ -11660,7 +11660,7 @@ msgstr "Сайт доступен только по приглашениям. В
 msgid "Welcome! Your referral code has been accepted."
 msgstr "Добро пожаловать! Ваш реферальный код принят."
 
-#: lib/modules/sitemap/web/settings.html.heex:746
+#: lib/modules/sitemap/web/settings.html.heex:754
 #, elixir-autogen, elixir-format
 msgid "has the robots.txt line that points crawlers here."
 msgstr "содержит строку robots.txt, которая направляет сюда поисковых роботов."
@@ -11799,7 +11799,7 @@ msgstr "Amazon Bedrock"
 msgid "Answer 403 to requests whose User-Agent matches a blocked group, for bots that ignore robots.txt."
 msgstr "Отвечать 403 на запросы, чей User-Agent совпадает с заблокированной группой — для ботов, игнорирующих robots.txt."
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:346
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:347
 #, elixir-autogen, elixir-format
 msgid "Auth mail carries single-use tokens, and /dev/mailbox has no authentication — anyone who can reach this server can read them. Only for closed environments."
 msgstr "Письма аутентификации содержат одноразовые токены, а /dev/mailbox не требует аутентификации — любой, кто имеет доступ к этому серверу, сможет их прочитать. Только для закрытых окружений."
@@ -11865,7 +11865,7 @@ msgstr "Не удалось отправить запрос."
 msgid "Could not update the mailbox setting"
 msgstr "Не удалось обновить настройку почтового ящика"
 
-#: lib/modules/sitemap/web/settings.html.heex:744
+#: lib/modules/sitemap/web/settings.html.heex:752
 #, elixir-autogen, elixir-format
 msgid "Crawler settings"
 msgstr "Настройки сканеров"
@@ -11896,7 +11896,7 @@ msgstr "Создайте токен"
 msgid "Decide who may read this site — indexing directives, per-bot access, and what crawlers and AI assistants are told."
 msgstr "Решите, кто может читать этот сайт — директивы индексирования, доступ по ботам и то, что сообщается сканерам и ИИ-ассистентам."
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:363
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:365
 #, elixir-autogen, elixir-format
 msgid "Deliver development mail to /dev/mailbox"
 msgstr "Доставлять письма разработки в /dev/mailbox"
@@ -11974,7 +11974,7 @@ msgstr "Ключ аутентифицирован, но не авторизов�
 msgid "Lets people type @ to mention someone and # to link a record, anywhere they can write free text. Turning it off stops the suggestions; mentions already written stay readable as plain text."
 msgstr "Позволяет вводить @ для упоминания человека и # для ссылки на запись везде, где можно писать свободный текст. Выключение останавливает подсказки; уже написанные упоминания остаются читаемыми как обычный текст."
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:333
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:334
 #, elixir-autogen, elixir-format
 msgid "Local dev mailbox"
 msgstr "Локальный почтовый ящик разработки"
@@ -12105,7 +12105,7 @@ msgstr "Совместимый с OpenAI эндпоинт (`…/openai/v1`) се
 msgid "The key's IAM identity must allow the `bedrock:CallWithBearerToken` action — without it every Bearer call answers 403 even when invoke permissions are in place."
 msgstr "IAM-идентификатор ключа должен разрешать действие `bedrock:CallWithBearerToken` — без него каждый вызов с Bearer отвечает 403, даже если права на вызов есть."
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:354
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:355
 #, elixir-autogen, elixir-format
 msgid "The mailbox is off: outgoing mail is written to the server log instead."
 msgstr "Почтовый ящик выключен: исходящие письма вместо этого пишутся в лог сервера."
@@ -12160,7 +12160,7 @@ msgstr "Подтвердите отправителя в SES"
 msgid "What do you need it for?"
 msgstr "Для чего это вам нужно?"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:338
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:339
 #, elixir-autogen, elixir-format
 msgid "Where development mail goes while the resolved transport is the local adapter."
 msgstr "Куда попадают письма разработки, пока используется локальный адаптер."
@@ -12967,8 +12967,8 @@ msgstr "Полуночник"
 #: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:300
 #: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:524
 #: lib/phoenix_kit_web/live/integrations/my_integrations.ex:431
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:633
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:813
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:637
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:817
 #: lib/phoenix_kit_web/live/settings/integrations.ex:621
 #, elixir-autogen, elixir-format
 msgid "Not tested — this provider has no connection check"
@@ -13414,7 +13414,7 @@ msgstr "Посетители переадресуются на рабочий с
 #: lib/phoenix_kit_web/live/approvals.html.heex:230
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:236
 #: lib/phoenix_kit_web/live/settings/website_access.ex:409
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:508
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:523
 #, elixir-autogen, elixir-format
 msgid "Result"
 msgstr "Результат"
@@ -14164,7 +14164,7 @@ msgstr "Сохранить кадр"
 msgid "Zoom"
 msgstr "Масштаб"
 
-#: lib/phoenix_kit_web/components/core/pagination.ex:581
+#: lib/phoenix_kit_web/components/core/pagination.ex:585
 #, elixir-autogen, elixir-format
 msgid "Auto"
 msgstr "Авто"
@@ -14252,7 +14252,7 @@ msgid "Wrong email? Change it"
 msgstr "Неверный email? Измените его"
 
 #: lib/phoenix_kit_web/components/core/pagination.ex:275
-#: lib/phoenix_kit_web/components/core/pagination.ex:663
+#: lib/phoenix_kit_web/components/core/pagination.ex:667
 #, elixir-autogen, elixir-format
 msgid "results"
 msgstr "результатов"
@@ -14278,7 +14278,7 @@ msgid "OG"
 msgstr "OG"
 
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:488
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:379
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:381
 #: lib/phoenix_kit_web/live/settings/send_profile_form.ex:26
 #: lib/phoenix_kit_web/live/settings/send_profiles.ex:26
 #, elixir-autogen, elixir-format
@@ -14887,7 +14887,7 @@ msgid "Top %"
 msgstr "Сверху %"
 
 #: lib/phoenix_kit_web/components/image_editor.ex:642
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:655
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:673
 #, elixir-autogen, elixir-format
 msgid "Try again"
 msgstr "Повторить"
@@ -14915,7 +14915,7 @@ msgid "Undo the edit and show the unedited original again everywhere this image 
 msgstr "Отменить правку и снова показывать неизменённый оригинал везде, где используется это изображение?"
 
 #: lib/phoenix_kit_web/components/image_editor.ex:1001
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:578
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:596
 #, elixir-autogen, elixir-format
 msgid "Unedited original"
 msgstr "Неизменённый оригинал"
@@ -15165,12 +15165,12 @@ msgstr "Слишком много одновременных запросов к
 msgid "A chat id you already know can be typed into **Link a chat by ID**"
 msgstr "Уже известный ID чата можно ввести в поле **Привязать чат по ID**"
 
-#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1029
+#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1030
 #, elixir-autogen, elixir-format
 msgid "A group:"
 msgstr "Группа:"
 
-#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:946
+#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:947
 #, elixir-autogen, elixir-format
 msgid "Anyone who starts this bot will be linked on the next Test and will receive every notification sent here. Use it only for a bot you hand out deliberately."
 msgstr "Любой, кто запустит этого бота, будет привязан при следующей проверке и будет получать все отправляемые сюда уведомления. Используйте это только для бота, которого раздаёте намеренно."
@@ -15221,18 +15221,18 @@ msgstr "Почта Google"
 
 #: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:654
 #: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:662
-#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:998
+#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:999
 #, elixir-autogen, elixir-format
 msgid "Group"
 msgstr "Группа"
 
-#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1017
+#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1018
 #, elixir-autogen, elixir-format
 msgid "How to link a chat"
 msgstr "Как привязать чат"
 
-#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1008
-#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1049
+#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1009
+#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1050
 #, elixir-autogen, elixir-format
 msgid "Link"
 msgstr "Привязать"
@@ -15247,7 +15247,7 @@ msgstr "Привяжите чаты, в которые бот будет пис�
 msgid "Linked %{count} chat(s)"
 msgstr "Привязано чатов: %{count}"
 
-#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:955
+#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:956
 #, elixir-autogen, elixir-format
 msgid "No chats linked yet — nothing will be delivered."
 msgstr "Чаты ещё не привязаны — ничего не будет доставлено."
@@ -15257,7 +15257,7 @@ msgstr "Чаты ещё не привязаны — ничего не будет
 msgid "Not a chat id — expected a number like -1001234567890, or @channelname"
 msgstr "Это не ID чата — ожидается число вида -1001234567890 или @имяканала"
 
-#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1044
+#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1045
 #, elixir-autogen, elixir-format
 msgid "Or link a chat by ID"
 msgstr "Или привяжите чат по ID"
@@ -15267,7 +15267,7 @@ msgstr "Или привяжите чат по ID"
 msgid "Send **/start** to your bot in Telegram, then press **Test Connection**"
 msgstr "Отправьте своему боту в Telegram **/start**, затем нажмите **Проверить соединение**"
 
-#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:971
+#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:972
 #, elixir-autogen, elixir-format
 msgid "Stop sending notifications to this chat?"
 msgstr "Прекратить отправку уведомлений в этот чат?"
@@ -15292,17 +15292,17 @@ msgstr "Бот работает, но ни один чат ещё не прив�
 msgid "Used when something is shared with you through Google. Leave empty to use your account email."
 msgstr "Используется, когда вам что-то отправляют через Google. Оставьте пустым, чтобы использовать адрес вашей учётной записи."
 
-#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1019
+#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1020
 #, elixir-autogen, elixir-format
 msgid "Your own chat:"
 msgstr "Ваш личный чат:"
 
-#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1029
+#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1030
 #, elixir-autogen, elixir-format
 msgid "add the bot to the group, then send"
 msgstr "добавьте бота в группу, затем отправьте"
 
-#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1023
+#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1024
 #, elixir-autogen, elixir-format
 msgid "the bot in Telegram, then press Test Connection above."
 msgstr "боту в Telegram, затем нажмите «Проверить соединение» выше."
@@ -15566,12 +15566,12 @@ msgstr "Ваши цвета рисования, толщина линий, ра�
 msgid "Found a group — confirm it below to link it."
 msgstr "Найдена группа — подтвердите её ниже, чтобы привязать."
 
-#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:988
+#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:989
 #, elixir-autogen, elixir-format
 msgid "Found by the last Test. Link a group only if you recognise it — anyone can add a bot to a group of their own."
 msgstr "Найдено при последней проверке. Привязывайте группу, только если узнаёте её — любой может добавить бота в свою группу."
 
-#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1031
+#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1032
 #, elixir-autogen, elixir-format
 msgid "there, press Test Connection and confirm the group it finds. A group needs that command — bots cannot read ordinary group messages."
 msgstr "там, нажмите «Проверить соединение» и подтвердите найденную группу. Группе нужна эта команда — боты не могут читать обычные сообщения в группе."
@@ -16214,7 +16214,7 @@ msgstr "Порядок отдачи"
 msgid "Showing the first %{count} of %{total}."
 msgstr "Показаны первые %{count} из %{total}."
 
-#: lib/modules/storage/storage.ex:5556
+#: lib/modules/storage/storage.ex:5557
 #: lib/modules/storage/web/libraries_component.ex:413
 #: lib/modules/storage/web/libraries_component.ex:548
 #: lib/modules/storage/web/library_page.html.heex:207
@@ -17535,7 +17535,7 @@ msgstr "Длительность"
 #: lib/phoenix_kit_web/live/components/library_activity.ex:285
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:299
 #: lib/phoenix_kit_web/live/modules/jobs/runs_components.ex:355
-#: lib/phoenix_kit_web/live/users/media_storage.ex:581
+#: lib/phoenix_kit_web/live/users/media_storage.ex:583
 #, elixir-autogen, elixir-format
 msgid "Failed"
 msgstr "Не удалось"
@@ -17854,7 +17854,7 @@ msgstr "Проверить сейчас"
 #: lib/modules/storage/web/library_page.ex:378
 #: lib/modules/storage/web/library_sync.ex:114
 #: lib/phoenix_kit_web/live/components/library_activity.ex:353
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:492
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:498
 #, elixir-autogen, elixir-format
 msgid "Needs attention"
 msgstr "Требует внимания"
@@ -18329,8 +18329,8 @@ msgid "Probe"
 msgstr "Проверка соединения"
 
 #: lib/modules/storage/web/bucket_page.ex:538
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:522
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:525
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:537
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:540
 #, elixir-autogen, elixir-format
 msgid "Read"
 msgstr "Чтение"
@@ -18404,7 +18404,7 @@ msgstr "Здравствуйте, {{user_email}}!\n\n{{organization_name}} пр�
 msgid "Notification"
 msgstr "Уведомление"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:241
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:242
 #, elixir-autogen, elixir-format
 msgid "Send a welcome email after an address is confirmed"
 msgstr "Отправлять приветственное письмо после подтверждения адреса"
@@ -19700,7 +19700,7 @@ msgid "Permanently delete this file? This cannot be undone."
 msgstr "Удалить этот файл навсегда? Это действие нельзя отменить."
 
 #: lib/phoenix_kit_web/components/media_canvas_viewer.ex:1036
-#: lib/phoenix_kit_web/live/users/media_storage.ex:580
+#: lib/phoenix_kit_web/live/users/media_storage.ex:582
 #, elixir-autogen, elixir-format
 msgid "Processing"
 msgstr "Обрабатывается"
@@ -19728,12 +19728,12 @@ msgstr[2] "%{count} вариантов отсутствуют, устарели 
 msgid "%{ok} of %{total} copies match the checksum they were stored with."
 msgstr "%{ok} из %{total} копий совпадают с контрольной суммой, с которой они были сохранены."
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:563
+#: lib/phoenix_kit_web/live/users/media_storage.ex:565
 #, elixir-autogen, elixir-format
 msgid "%{px} px tall"
 msgstr "высота %{px} px"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:569
+#: lib/phoenix_kit_web/live/users/media_storage.ex:571
 #, elixir-autogen, elixir-format
 msgid "%{px} px wide"
 msgstr "ширина %{px} px"
@@ -19743,7 +19743,7 @@ msgstr "ширина %{px} px"
 msgid "An edit is being applied. Try again shortly."
 msgstr "Правка применяется. Повторите попытку чуть позже."
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:719
+#: lib/phoenix_kit_web/live/users/media_storage.ex:741
 #, elixir-autogen, elixir-format
 msgid "Another pass is working on this file."
 msgstr "Этим файлом уже занимается другой проход."
@@ -19758,7 +19758,7 @@ msgstr "Запрошено"
 msgid "Checksum"
 msgstr "Контрольная сумма"
 
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:599
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:617
 #, elixir-autogen, elixir-format
 msgid "Checksum (SHA-256)"
 msgstr "Контрольная сумма (SHA-256)"
@@ -19768,27 +19768,34 @@ msgstr "Контрольная сумма (SHA-256)"
 msgid "Checksum of the original (SHA-256)"
 msgstr "Контрольная сумма оригинала (SHA-256)"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:597
+#: lib/phoenix_kit_web/live/users/media_storage.ex:603
 #, elixir-autogen, elixir-format
 msgid "Could not read"
 msgstr "Не удалось прочитать"
 
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:647
+#: lib/phoenix_kit_web/live/users/media_storage.ex:601
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:494
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:514
+#, elixir-autogen, elixir-format
+msgid "Could not check"
+msgstr "Не удалось проверить"
+
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:665
 #, elixir-autogen, elixir-format
 msgid "Delete the unedited original"
 msgstr "Удалить неизменённый оригинал"
 
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:640
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:658
 #, elixir-autogen, elixir-format
 msgid "Delete the unedited original? The edit becomes permanent and this cannot be undone."
 msgstr "Удалить неизменённый оригинал? Правка станет постоянной, это нельзя отменить."
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:593
+#: lib/phoenix_kit_web/live/users/media_storage.ex:595
 #, elixir-autogen, elixir-format
 msgid "Differs"
 msgstr "Отличается"
 
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:623
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:641
 #, elixir-autogen, elixir-format
 msgid "Download the unedited original"
 msgstr "Скачать неизменённый оригинал"
@@ -19804,7 +19811,7 @@ msgid "File UUID"
 msgstr "UUID файла"
 
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:312
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:606
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:624
 #, elixir-autogen, elixir-format
 msgid "Kept in"
 msgstr "Хранится в"
@@ -19819,28 +19826,28 @@ msgstr "Создать"
 msgid "Make every rendition again from the original? This can take a while."
 msgstr "Создать все варианты заново из оригинала? Это может занять некоторое время."
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:592
+#: lib/phoenix_kit_web/live/users/media_storage.ex:594
 #, elixir-autogen, elixir-format
 msgid "Matches"
 msgstr "Совпадает"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:596
+#: lib/phoenix_kit_web/live/users/media_storage.ex:598
 #, elixir-autogen, elixir-format
 msgid "No checksum recorded"
 msgstr "Контрольная сумма не записана"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:582
-#: lib/phoenix_kit_web/live/users/media_storage.ex:595
+#: lib/phoenix_kit_web/live/users/media_storage.ex:584
+#: lib/phoenix_kit_web/live/users/media_storage.ex:597
 #, elixir-autogen, elixir-format
 msgid "No copy"
 msgstr "Нет копии"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:594
+#: lib/phoenix_kit_web/live/users/media_storage.ex:596
 #, elixir-autogen, elixir-format
 msgid "Not in bucket"
 msgstr "Нет в бакете"
 
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:507
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:522
 #, elixir-autogen, elixir-format
 msgid "Object"
 msgstr "Объект"
@@ -19850,17 +19857,17 @@ msgstr "Объект"
 msgid "Open in media view"
 msgstr "Открыть в просмотре медиа"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:587
+#: lib/phoenix_kit_web/live/users/media_storage.ex:589
 #, elixir-autogen, elixir-format
 msgid "Other format"
 msgstr "Другой формат"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:579
+#: lib/phoenix_kit_web/live/users/media_storage.ex:581
 #, elixir-autogen, elixir-format
 msgid "Out of date"
 msgstr "Устарела"
 
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:522
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:537
 #, elixir-autogen, elixir-format
 msgid "Recorded"
 msgstr "Записано"
@@ -19885,7 +19892,7 @@ msgstr "Создаётся заново…"
 
 #: lib/modules/storage/web/cdn_settings.ex:85
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:307
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:506
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:521
 #, elixir-autogen, elixir-format
 msgid "Rendition"
 msgstr "Вариант"
@@ -19895,12 +19902,12 @@ msgstr "Вариант"
 msgid "Rendition made."
 msgstr "Вариант создан."
 
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:633
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:651
 #, elixir-autogen, elixir-format
 msgid "Restore the original"
 msgstr "Восстановить оригинал"
 
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:629
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:647
 #, elixir-autogen, elixir-format
 msgid "Restore the unedited original? The edit is removed."
 msgstr "Восстановить неизменённый оригинал? Правка будет удалена."
@@ -19911,7 +19918,7 @@ msgstr "Восстановить неизменённый оригинал? Пр
 msgid "Something is already running."
 msgstr "Что-то уже выполняется."
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:577
+#: lib/phoenix_kit_web/live/users/media_storage.ex:579
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:309
 #, elixir-autogen, elixir-format
 msgid "Stored"
@@ -19927,12 +19934,12 @@ msgstr "Не завершилось. Повторите попытку."
 msgid "The change could not be made."
 msgstr "Не удалось внести изменение."
 
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:666
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:684
 #, elixir-autogen, elixir-format
 msgid "The file you're looking for doesn't exist or has been deleted."
 msgstr "Файл, который вы ищете, не существует или был удалён."
 
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:653
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:671
 #, elixir-autogen, elixir-format
 msgid "The last edit could not be applied."
 msgstr "Не удалось применить последнюю правку."
@@ -19962,7 +19969,7 @@ msgstr "У этого изображения есть аннотации; вос
 msgid "This image has not been edited."
 msgstr "Это изображение не редактировалось."
 
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:582
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:600
 #, elixir-autogen, elixir-format
 msgid "This image was edited. Its unedited original is kept, and can be downloaded or restored."
 msgstr "Это изображение редактировалось. Неизменённый оригинал сохранён, его можно скачать или восстановить."
@@ -19988,7 +19995,7 @@ msgstr "Загрузил(а)"
 msgid "Verifying…"
 msgstr "Проверка…"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:588
+#: lib/phoenix_kit_web/live/users/media_storage.ex:590
 #, elixir-autogen, elixir-format
 msgid "With annotations"
 msgstr "С аннотациями"
@@ -20053,12 +20060,12 @@ msgstr "Файл размещён по более старой версии эт
 msgid "User library"
 msgstr "Библиотека пользователя"
 
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:490
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:496
 #, elixir-autogen, elixir-format
 msgid "All intact"
 msgstr "Всё цело"
 
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:498
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:504
 #, elixir-autogen, elixir-format
 msgid "Intact: %{ok} of %{total}"
 msgstr "Целы: %{ok} из %{total}"
@@ -20068,7 +20075,7 @@ msgstr "Целы: %{ok} из %{total}"
 msgid "Not stored anywhere"
 msgstr "Нигде не сохранено"
 
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:494
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:500
 #, elixir-autogen, elixir-format
 msgid "Nothing of this file is stored here"
 msgstr "Здесь ничего из этого файла не хранится"
@@ -20150,25 +20157,25 @@ msgstr[1] "Остались %{count} проблемы. См. отчёт."
 msgstr[2] "Осталось %{count} проблем. См. отчёт."
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:195
-#: lib/phoenix_kit_web/live/users/media_storage.ex:687
+#: lib/phoenix_kit_web/live/users/media_storage.ex:709
 #, elixir-autogen, elixir-format
 msgid "Copied back into %{bucket} from %{from}."
 msgstr "Скопировано обратно в %{bucket} из %{from}."
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:218
-#: lib/phoenix_kit_web/live/users/media_storage.ex:711
+#: lib/phoenix_kit_web/live/users/media_storage.ex:733
 #, elixir-autogen, elixir-format
 msgid "Could not be fixed in %{bucket}."
 msgstr "Не удалось исправить в %{bucket}."
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:220
-#: lib/phoenix_kit_web/live/users/media_storage.ex:713
+#: lib/phoenix_kit_web/live/users/media_storage.ex:735
 #, elixir-autogen, elixir-format
 msgid "Could not be made again."
 msgstr "Не удалось создать заново."
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:213
-#: lib/phoenix_kit_web/live/users/media_storage.ex:705
+#: lib/phoenix_kit_web/live/users/media_storage.ex:727
 #, elixir-autogen, elixir-format
 msgid "Could not be read from %{bucket}; left as it is."
 msgstr "Не удалось прочитать из %{bucket}; оставлено как есть."
@@ -20189,30 +20196,30 @@ msgid "Fixing…"
 msgstr "Исправляется…"
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:207
-#: lib/phoenix_kit_web/live/users/media_storage.ex:699
+#: lib/phoenix_kit_web/live/users/media_storage.ex:721
 #, elixir-autogen, elixir-format
 msgid "Found in %{bucket} and recorded."
 msgstr "Найдено в %{bucket} и записано."
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:197
-#: lib/phoenix_kit_web/live/users/media_storage.ex:689
+#: lib/phoenix_kit_web/live/users/media_storage.ex:711
 #, elixir-autogen, elixir-format
 msgid "Made again from the original."
 msgstr "Создано заново из оригинала."
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:210
-#: lib/phoenix_kit_web/live/users/media_storage.ex:702
+#: lib/phoenix_kit_web/live/users/media_storage.ex:724
 #, elixir-autogen, elixir-format
 msgid "No good copy exists anywhere, and it cannot be made again."
 msgstr "Целой копии нигде нет, и создать заново нельзя."
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:722
+#: lib/phoenix_kit_web/live/users/media_storage.ex:744
 #, elixir-autogen, elixir-format
 msgid "Not everything the profiles ask for could be made."
 msgstr "Создать удалось не всё, что требуют профили."
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:215
-#: lib/phoenix_kit_web/live/users/media_storage.ex:708
+#: lib/phoenix_kit_web/live/users/media_storage.ex:730
 #, elixir-autogen, elixir-format
 msgid "Not made again: the original is damaged."
 msgstr "Не создано заново: оригинал повреждён."
@@ -20227,7 +20234,7 @@ msgstr "Читает каждую копию, заменяет отсутств�
 msgid "Repair report"
 msgstr "Отчёт об исправлении"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:716
+#: lib/phoenix_kit_web/live/users/media_storage.ex:738
 #, elixir-autogen, elixir-format
 msgid "Sizes and copies match the library's profiles."
 msgstr "Размеры и копии соответствуют профилям библиотеки."
@@ -20274,7 +20281,7 @@ msgid "All libraries"
 msgstr "Все библиотеки"
 
 #: lib/modules/storage/web/bucket_page.html.heex:457
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:555
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:573
 #, elixir-autogen, elixir-format
 msgid "All storage history"
 msgstr "Вся история хранилища"
@@ -20324,7 +20331,7 @@ msgstr "Найдено при исправлении"
 msgid "Missing from the bucket"
 msgstr "Отсутствует в бакете"
 
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:563
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:581
 #, elixir-autogen, elixir-format
 msgid "Nothing has gone wrong with this file, and nothing has been repaired."
 msgstr "С этим файлом ничего не случилось, и ничего не исправлялось."
@@ -20345,30 +20352,30 @@ msgid "Repairs"
 msgstr "Исправления"
 
 #: lib/modules/storage/web/bucket_page.html.heex:452
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:570
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:588
 #, elixir-autogen, elixir-format
 msgid "Showing the latest %{count}."
 msgstr "Показаны последние %{count}."
 
-#: lib/phoenix_kit_web/live/users/media_storage.html.heex:550
+#: lib/phoenix_kit_web/live/users/media_storage.html.heex:568
 #, elixir-autogen, elixir-format
 msgid "Storage log"
 msgstr "Журнал хранилища"
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:201
-#: lib/phoenix_kit_web/live/users/media_storage.ex:693
+#: lib/phoenix_kit_web/live/users/media_storage.ex:715
 #, elixir-autogen, elixir-format
 msgid "Copied into %{bucket}."
 msgstr "Скопировано в %{bucket}."
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:198
-#: lib/phoenix_kit_web/live/users/media_storage.ex:690
+#: lib/phoenix_kit_web/live/users/media_storage.ex:712
 #, elixir-autogen, elixir-format
 msgid "Made from the original."
 msgstr "Создано из оригинала."
 
 #: lib/phoenix_kit_web/components/core/repair_log.ex:204
-#: lib/phoenix_kit_web/live/users/media_storage.ex:696
+#: lib/phoenix_kit_web/live/users/media_storage.ex:718
 #, elixir-autogen, elixir-format
 msgid "Removed from %{bucket}, which the profile no longer uses."
 msgstr "Удалено из %{bucket}, который профиль больше не использует."
@@ -20438,7 +20445,7 @@ msgstr "Метаданные камеры"
 msgid "Remove the camera's metadata"
 msgstr "Удалять метаданные камеры"
 
-#: lib/phoenix_kit_web/live/users/media_storage.ex:552
+#: lib/phoenix_kit_web/live/users/media_storage.ex:554
 #, elixir-autogen, elixir-format
 msgid "%{count} frame"
 msgid_plural "%{count} frames"
@@ -23216,7 +23223,7 @@ msgstr "Не удалось завершить копирование или с�
 msgid "Could not change renditions."
 msgstr "Не удалось изменить варианты."
 
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:537
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:541
 #, elixir-autogen, elixir-format
 msgid "Could not change this setting."
 msgstr "Не удалось изменить эту настройку."
@@ -23283,12 +23290,12 @@ msgstr "Глубокая проверка — прочитать копии и �
 msgid "Deleted account"
 msgstr "Удалённый аккаунт"
 
-#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:366
+#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:368
 #, elixir-autogen, elixir-format
 msgid "Deliver user notifications through this bot"
 msgstr "Доставлять уведомления пользователей через этого бота"
 
-#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:369
+#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:371
 #, elixir-autogen, elixir-format
 msgid "Each user links their own Telegram chat under Profile → Notifications. Users who set up their own bot keep using it. Only one website bot can deliver at a time."
 msgstr "Каждый пользователь привязывает свой чат Telegram в разделе «Профиль → Уведомления». Пользователи, настроившие собственного бота, продолжают использовать его. Одновременно доставлять уведомления может только один бот сайта."
@@ -23384,7 +23391,7 @@ msgstr "Я понимаю и подтверждаю изменение дост�
 msgid "I've sent it"
 msgstr "Я отправил(а)"
 
-#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1024
+#: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:1025
 #, elixir-autogen, elixir-format
 msgid "If anyone else has messaged the bot too, link your chat by its ID below instead."
 msgstr "Если боту писал кто-то ещё, привяжите свой чат по его ID ниже."
@@ -23714,7 +23721,7 @@ msgstr "Личное хранилище"
 msgid "Preview needs updating"
 msgstr "Превью нужно обновить"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:70
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:76
 #, elixir-autogen, elixir-format
 msgid "Primary language"
 msgstr "Основной язык"
@@ -23729,8 +23736,8 @@ msgstr "Основной язык и URL-адреса"
 msgid "Primary language updated"
 msgstr "Основной язык обновлён"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:84
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:99
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:90
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:105
 #, elixir-autogen, elixir-format
 msgid "Primary language without prefix"
 msgstr "Основной язык без префикса"
@@ -23810,7 +23817,7 @@ msgid "Save renditions"
 msgstr "Сохранить варианты"
 
 #: lib/phoenix_kit_web/live/integrations/my_integration_form.ex:432
-#: lib/phoenix_kit_web/live/settings/integration_form.ex:687
+#: lib/phoenix_kit_web/live/settings/integration_form.ex:691
 #, elixir-autogen, elixir-format
 msgid "Saving stopped unexpectedly. Refresh before trying again."
 msgstr "Сохранение неожиданно прервалось. Обновите страницу, прежде чем пробовать снова."
@@ -23842,7 +23849,7 @@ msgstr "Вошедшие пользователи"
 msgid "Signed-in users — account required"
 msgstr "Вошедшие пользователи — нужен аккаунт"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:134
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:140
 #, elixir-autogen, elixir-format
 msgid "Single-language site: no URL carries a language segment (/cart, not /en/cart). Old public links with a segment redirect to the clean URL; admin pages open as they are."
 msgstr "Одноязычный сайт: ни один URL не содержит языкового сегмента (/cart, а не /en/cart). Старые публичные ссылки с сегментом перенаправляются на чистый URL; страницы администрирования открываются как есть."
@@ -24091,7 +24098,7 @@ msgstr "Операция с хранилищем неожиданно прерв
 msgid "This action is no longer available, or you no longer have access."
 msgstr "Это действие больше недоступно, или у вас больше нет доступа."
 
-#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:379
+#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:381
 #, elixir-autogen, elixir-format
 msgid "This bot has a webhook set, so Telegram will not hand its messages to the site and users cannot link their chats. Remove the webhook (setWebhook with an empty url) or use another bot."
 msgstr "У этого бота настроен webhook, поэтому Telegram не передаёт его сообщения сайту, и пользователи не могут привязать свои чаты. Удалите webhook (setWebhook с пустым url) или используйте другого бота."
@@ -24183,7 +24190,7 @@ msgstr "Обновление хранилища"
 msgid "Use a bot only this website uses: linking reads and clears the bot's incoming messages, so a second program reading the same bot would miss them"
 msgstr "Используйте бота, которым пользуется только этот сайт: привязка читает и очищает входящие сообщения бота, поэтому вторая программа, читающая того же бота, их пропустит"
 
-#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:386
+#: lib/phoenix_kit_web/live/settings/integration_form.html.heex:388
 #, elixir-autogen, elixir-format
 msgid "Use a bot that only this website uses: the site reads and clears the bot's incoming messages to link chats, so a second program reading the same bot would miss them."
 msgstr "Используйте бота, которым пользуется только этот сайт: для привязки чатов сайт читает и очищает входящие сообщения бота, поэтому вторая программа, читающая того же бота, их пропустит."
@@ -25051,7 +25058,7 @@ msgstr "%{count} задач | Автообновление: 30 с"
 msgid "%{count} tasks | Auto-refresh: 30s"
 msgstr "%{count} задач | Автообновление: 30 с"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:317
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:323
 #, elixir-autogen, elixir-format
 msgid "%{covered}/%{total} countries"
 msgstr "%{covered}/%{total} стран"
@@ -25096,7 +25103,7 @@ msgstr "Активировать пользователя"
 msgid "Activating will allow this user to log in"
 msgstr "Активация позволит этому пользователю входить в систему"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:562
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:568
 #, elixir-autogen, elixir-format
 msgid "Add at least one language using the form above to see live previews of the language switcher component."
 msgstr "Добавьте хотя бы один язык с помощью формы выше, чтобы увидеть живой предпросмотр переключателя языков."
@@ -25255,7 +25262,7 @@ msgstr "Изменить пароль"
 msgid "Completed:"
 msgstr "Завершено:"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:416
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:422
 #, elixir-autogen, elixir-format
 msgid "Configure and preview the language switcher component for your frontend application."
 msgstr "Настройте и просмотрите компонент переключателя языков для вашего фронтенд-приложения."
@@ -25285,7 +25292,7 @@ msgstr "Подключённые аккаунты"
 msgid "Copy this URL to %{provider} OAuth configuration"
 msgstr "Скопируйте этот URL в настройки OAuth %{provider}"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:525
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:531
 #, elixir-autogen, elixir-format
 msgid "Copy this code to your frontend application and customize as needed."
 msgstr "Скопируйте этот код в ваше фронтенд-приложение и при необходимости измените его."
@@ -25980,7 +25987,7 @@ msgstr "Запланированные задачи"
 msgid "Scheduled:"
 msgstr "Запланировано:"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:301
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:307
 #, elixir-autogen, elixir-format
 msgid "Search countries or languages..."
 msgstr "Поиск стран или языков..."
@@ -26082,60 +26089,80 @@ msgstr "Статические маршруты обновлены"
 msgid "Storage path could not be created: %{reason}. Please create it manually."
 msgstr "Не удалось создать путь хранилища: %{reason}. Пожалуйста, создайте его вручную."
 
-#: lib/modules/storage/web/error_text.ex:42
-#: lib/modules/storage/web/error_text.ex:126
+#: lib/modules/storage/web/error_text.ex:44
+#: lib/modules/storage/web/error_text.ex:164
 #, elixir-autogen, elixir-format
 msgid "permission denied"
 msgstr "доступ запрещён"
 
-#: lib/modules/storage/web/error_text.ex:43
-#: lib/modules/storage/web/error_text.ex:131
+#: lib/modules/storage/web/error_text.ex:45
+#: lib/modules/storage/web/error_text.ex:169
 #, elixir-autogen, elixir-format
 msgid "the disk is read-only"
 msgstr "диск доступен только для чтения"
 
-#: lib/modules/storage/web/error_text.ex:44
-#: lib/modules/storage/web/error_text.ex:129
+#: lib/modules/storage/web/error_text.ex:46
+#: lib/modules/storage/web/error_text.ex:167
 #, elixir-autogen, elixir-format
 msgid "no space left on the disk"
 msgstr "на диске нет свободного места"
 
-#: lib/modules/storage/web/error_text.ex:47
+#: lib/modules/storage/web/error_text.ex:49
 #, elixir-autogen, elixir-format
 msgid "part of the path is a file, not a folder"
 msgstr "часть пути является файлом, а не папкой"
 
-#: lib/modules/storage/web/error_text.ex:49
+#: lib/modules/storage/web/error_text.ex:51
 #, elixir-autogen, elixir-format
 msgid "the path is too long"
 msgstr "путь слишком длинный"
 
-#: lib/modules/storage/web/error_text.ex:54
+#: lib/modules/storage/web/error_text.ex:56
 #, elixir-autogen, elixir-format
 msgid "see the server log for details"
 msgstr "подробности в журнале сервера"
 
-#: lib/modules/storage/web/error_text.ex:115
+#: lib/modules/storage/web/error_text.ex:153
 #, elixir-autogen, elixir-format
 msgid "the bucket does not exist"
 msgstr "такого хранилища не существует"
 
-#: lib/modules/storage/web/error_text.ex:118
+#: lib/modules/storage/web/error_text.ex:156
 #, elixir-autogen, elixir-format
 msgid "the file was not found"
 msgstr "файл не найден"
 
-#: lib/modules/storage/web/error_text.ex:121
+#: lib/modules/storage/web/error_text.ex:159
 #, elixir-autogen, elixir-format
 msgid "the storage refused access, check the keys and their permissions"
 msgstr "служба хранения отказала в доступе, проверьте ключи и их права"
 
-#: lib/modules/storage/web/error_text.ex:124
+#: lib/modules/storage/web/error_text.ex:162
 #, elixir-autogen, elixir-format
 msgid "the storage could not be reached"
 msgstr "не удалось связаться со службой хранения"
 
-#: lib/modules/storage/web/error_text.ex:132
+#: lib/modules/storage/web/error_text.ex:76
+#, elixir-autogen, elixir-format
+msgid "the folder is not there, check that the disk is connected"
+msgstr "папки нет, проверьте, подключён ли диск"
+
+#: lib/modules/storage/web/error_text.ex:78
+#, elixir-autogen, elixir-format
+msgid "the folder's path is a file, not a folder"
+msgstr "по пути папки находится файл, а не папка"
+
+#: lib/modules/storage/web/error_text.ex:71
+#, elixir-autogen, elixir-format
+msgid "the folder is empty, check that the disk is connected; if it is a new, empty disk, put any file in the folder, then run \"Fix all issues\" on each file"
+msgstr "папка пуста, проверьте, подключён ли диск; если это новый пустой диск, положите в папку любой файл, затем запустите «Исправить все проблемы» для каждого файла"
+
+#: lib/modules/storage/web/error_text.ex:86
+#, elixir-autogen, elixir-format
+msgid "the storage refused access; unless the keys may list the bucket, a refusal cannot be told from a missing file"
+msgstr "хранилище отказало в доступе; без права на список объектов бакета отказ нельзя отличить от отсутствующего файла"
+
+#: lib/modules/storage/web/error_text.ex:170
 #, elixir-autogen, elixir-format
 msgid "the storage reported an error"
 msgstr "служба хранения сообщила об ошибке"
@@ -26500,7 +26527,7 @@ msgstr "user@example.com"
 msgid "• Account will be active by default"
 msgstr "• Аккаунт будет активным по умолчанию"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:405
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:411
 #, elixir-autogen, elixir-format
 msgid "• Click \"Set Default\" on any enabled language to make it the default"
 msgstr "• Нажмите «Сделать основным» у любого включённого языка, чтобы сделать его языком по умолчанию"
@@ -26510,32 +26537,32 @@ msgstr "• Нажмите «Сделать основным» у любого �
 msgid "• Confirmation email will be sent automatically"
 msgstr "• Письмо с подтверждением будет отправлено автоматически"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:549
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:555
 #, elixir-autogen, elixir-format
 msgid "• Language switcher works with your existing route-based locale system"
 msgstr "• Переключатель языков работает с вашей существующей системой локалей на основе маршрутов"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:538
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:544
 #, elixir-autogen, elixir-format
 msgid "• Make sure %{code} is available in your assigns"
 msgstr "• Убедитесь, что %{code} доступен в ваших assigns"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:547
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:553
 #, elixir-autogen, elixir-format
 msgid "• Only enabled languages will appear in the switcher"
 msgstr "• В переключателе появятся только включённые языки"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:543
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:549
 #, elixir-autogen, elixir-format
 msgid "• The component automatically fetches enabled languages from the Language Module"
 msgstr "• Компонент автоматически получает включённые языки из модуля языков"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:403
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:409
 #, elixir-autogen, elixir-format
 msgid "• The default language cannot be disabled and serves as the fallback"
 msgstr "• Язык по умолчанию нельзя отключить, он служит резервным"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:401
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:407
 #, elixir-autogen, elixir-format
 msgid "• Toggle languages on/off to enable or disable them for your application"
 msgstr "• Включайте и отключайте языки, чтобы сделать их доступными или недоступными в вашем приложении"
@@ -26875,7 +26902,7 @@ msgstr "Этот сеанс завершён. Войдите снова, что�
 msgid "Administrator with elevated privileges"
 msgstr "Администратор с расширенными правами"
 
-#: lib/modules/storage/storage.ex:5564
+#: lib/modules/storage/storage.ex:5565
 #, elixir-autogen, elixir-format
 msgid "Create libraries"
 msgstr "Создание библиотек"
@@ -26890,7 +26917,7 @@ msgstr "БД"
 msgid "Full Access (Superadmin)"
 msgstr "Полный доступ (суперадминистратор)"
 
-#: lib/modules/storage/storage.ex:5575
+#: lib/modules/storage/storage.ex:5576
 #, elixir-autogen, elixir-format
 msgid "Make libraries public"
 msgstr "Публичные библиотеки"
@@ -26930,7 +26957,7 @@ msgstr "Системные интеграции"
 msgid "System owner with full access"
 msgstr "Владелец системы с полным доступом"
 
-#: lib/modules/storage/storage.ex:5569
+#: lib/modules/storage/storage.ex:5570
 #, elixir-autogen, elixir-format
 msgid "Use their own storage"
 msgstr "Собственное хранилище"
@@ -30521,13 +30548,13 @@ msgstr "Ничего не сохранено. Обновите страницу 
 msgid "Untitled"
 msgstr "Без названия"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:110
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:124
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:116
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:130
 #, elixir-autogen, elixir-format
 msgid "Always show the language region"
 msgstr "Всегда показывать регион языка"
 
-#: lib/phoenix_kit_web/live/modules/languages.html.heex:112
+#: lib/phoenix_kit_web/live/modules/languages.html.heex:118
 #, elixir-autogen, elixir-format
 msgid "When off, a language is shown without its region while it is the only variant of that language enabled (English, not English (United States)); with two variants enabled both keep their regions. When on, every language name shows its region."
 msgstr "Когда выключено, язык показывается без региона, пока он — единственный включённый вариант этого языка (английский, а не английский (США)); если включены два варианта, оба сохраняют регион. Когда включено, каждое название языка показывает свой регион."
@@ -31506,7 +31533,7 @@ msgstr "%{email} — локальная заглушка. Настоящий п�
 msgid "AWS Simple Email Service (an IAM access key; sends through the SES API)"
 msgstr "AWS Simple Email Service (ключ доступа IAM; отправка через API SES)"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:375
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:377
 #, elixir-autogen, elixir-format
 msgid "All outbound core mail — authentication, notifications — routes through this integration when set. Leave unset to use the static mailer shown on the Transport tab. For newsletter broadcasts, see"
 msgstr "Вся исходящая системная почта — аутентификация, уведомления — идёт через эту интеграцию, если она задана. Оставьте пустым, чтобы использовать статический почтовый модуль с вкладки «Транспорт». Для рассылок см."
@@ -31536,12 +31563,12 @@ msgstr "Здравствуйте, {{user_email}}!\n\nНажмите кнопку
 msgid "Hi {{user_email}},\n\nWelcome! To complete your registration, use the button below.\n\n[Complete registration]({{registration_url}})\n\nIf the button doesn't work, open this link: [{{registration_url}}]({{registration_url}})\n\nThis link will expire in {{expiry_minutes}} minutes for your security.\n\nIf you didn't request this registration, please ignore this email.\n"
 msgstr "Здравствуйте, {{user_email}}!\n\nДобро пожаловать! Чтобы завершить регистрацию, нажмите кнопку ниже.\n\n[Завершить регистрацию]({{registration_url}})\n\nЕсли кнопка не работает, откройте ссылку: [{{registration_url}}]({{registration_url}})\n\nВ целях безопасности ссылка действует {{expiry_minutes}} минут.\n\nЕсли вы не запрашивали регистрацию, просто проигнорируйте это письмо.\n"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:405
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:407
 #, elixir-autogen, elixir-format
 msgid "Mail is sent from %{email}, a placeholder the integration will refuse or that lands in spam. Set your own address on the Sender Identity tab."
 msgstr "Письма отправляются с %{email} — заглушки, которую интеграция отклонит или которая попадёт в спам. Укажите свой адрес на вкладке «Данные отправителя»."
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:275
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:276
 #, elixir-autogen, elixir-format
 msgid "No adapter configured for the static mailer. Set one in your application config, or connect an email-capable integration (listed below) and choose it on the Default Integration tab."
 msgstr "Для статического почтового модуля не настроен адаптер. Задайте его в конфигурации приложения или подключите почтовую интеграцию (список ниже) и выберите её на вкладке «Интеграция по умолчанию»."
@@ -31577,7 +31604,7 @@ msgstr "Тестовое письмо для %{recipient} передано в о
 msgid "The confirmation email could not be sent. Please try again later."
 msgstr "Не удалось отправить письмо с подтверждением. Повторите попытку позже."
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:393
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:395
 #, elixir-autogen, elixir-format
 msgid "The default integration has no working credentials. Mail goes through the static mailer until it is connected again."
 msgstr "У интеграции по умолчанию нет рабочих учётных данных. Почта идёт через статический почтовый модуль, пока её снова не подключат."
@@ -31587,7 +31614,7 @@ msgstr "У интеграции по умолчанию нет рабочих у
 msgid "The email tracking module only records messages sent from a full address (name@domain.tld). Messages from %{email} are not written to the email log — and a relay such as Amazon SES may refuse them altogether."
 msgstr "Модуль отслеживания почты записывает только письма с полного адреса (имя@домен.tld). Письма с %{email} не попадают в журнал писем — а сервер вроде Amazon SES может их вовсе отклонить."
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:389
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:391
 #, elixir-autogen, elixir-format
 msgid "The saved default integration no longer exists. Mail goes through the static mailer until you choose another one."
 msgstr "Сохранённой интеграции по умолчанию больше нет. Почта идёт через статический почтовый модуль, пока вы не выберете другую."
@@ -31597,7 +31624,7 @@ msgstr "Сохранённой интеграции по умолчанию бо
 msgid "This key may not read the SES account here (its policy, or an organization policy). Sending may still work."
 msgstr "Этот ключ не может читать аккаунт SES здесь (его политика или политика организации). Отправка при этом может работать."
 
-#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:250
+#: lib/phoenix_kit_web/live/settings/email_sending.html.heex:251
 #, elixir-autogen, elixir-format
 msgid "Used when no integration is chosen on the Default Integration tab."
 msgstr "Используется, если на вкладке «Интеграция по умолчанию» не выбрана интеграция."

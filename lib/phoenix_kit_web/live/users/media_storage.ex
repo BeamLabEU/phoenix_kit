@@ -502,7 +502,9 @@ defmodule PhoenixKitWeb.Live.Users.MediaStorage do
   # The page says why in words; the log keeps the class of the failure, never
   # the provider's reply.
   defp log_unreadable(file, results) do
-    for %{result: {:error, reason}, path: path} <- results do
+    for %{result: {:error, error}, path: path} <- results do
+      reason = with {:unchecked, why} <- error, do: why
+
       Logger.warning(
         "MediaStorage: a copy of file #{file.uuid} could not be read " <>
           "(#{inspect(path)}): #{ErrorText.diagnosis(reason)}"
@@ -594,7 +596,22 @@ defmodule PhoenixKitWeb.Live.Users.MediaStorage do
   def result_badge(:not_found), do: {"badge-error", gettext("Not in bucket")}
   def result_badge(:no_copy), do: {"badge-error", gettext("No copy")}
   def result_badge({:unrecorded, _actual}), do: {"badge-warning", gettext("No checksum recorded")}
+
+  def result_badge({:error, {:unchecked, _}}),
+    do: {"badge-warning", gettext("Could not check")}
+
   def result_badge({:error, _reason}), do: {"badge-error", gettext("Could not read")}
+
+  @doc false
+  # Why copies of one bucket could not be checked, each reason once.
+  def unchecked_reasons(rows) do
+    rows
+    |> Enum.flat_map(fn
+      %{result: {:error, {:unchecked, reason}}} -> [ErrorText.unchecked(reason)]
+      _ -> []
+    end)
+    |> Enum.uniq()
+  end
 
   @doc false
   # The rendition as the site serves it: opened in the browser, where a picture or a
@@ -668,11 +685,16 @@ defmodule PhoenixKitWeb.Live.Users.MediaStorage do
         group.bucket == nil -> :problem
         total == 0 -> :empty
         ok == total -> :ok
+        # Nothing known to be wrong: what is not intact could not be checked.
+        ok + Enum.count(rows, &unchecked?/1) == total -> :unchecked
         true -> :problem
       end
 
     Map.merge(group, %{ok: ok, total: total, state: state})
   end
+
+  defp unchecked?(%{result: {:error, {:unchecked, _}}}), do: true
+  defp unchecked?(_row), do: false
 
   @doc false
   # The fix button is the main action when something is known to be wrong: a

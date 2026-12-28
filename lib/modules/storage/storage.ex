@@ -115,6 +115,7 @@ defmodule PhoenixKit.Modules.Storage do
   alias PhoenixKit.Modules.Storage.FileDetails
   alias PhoenixKit.Modules.Storage.FileInstance
   alias PhoenixKit.Modules.Storage.FileLocation
+  alias PhoenixKit.Modules.Storage.FileReport
   alias PhoenixKit.Modules.Storage.Folder
   alias PhoenixKit.Modules.Storage.FolderLink
   alias PhoenixKit.Modules.Storage.Geo
@@ -7459,7 +7460,7 @@ defmodule PhoenixKit.Modules.Storage do
 
         # File already exists, but check if instances and actual files are healthy
         case get_file_instance_by_name(existing_file.uuid, "original") do
-          %FileInstance{file_name: stored_file_path} ->
+          %FileInstance{file_name: stored_file_path} = original ->
             Logger.info("Original instance record found: #{stored_file_path}")
 
             # Instance record exists, verify actual file exists in storage
@@ -7471,14 +7472,15 @@ defmodule PhoenixKit.Modules.Storage do
                 {:ok, existing_file, :duplicate}
 
               :missing ->
-                # File record exists but actual file is missing from storage
-                # Need to re-store the file and recreate instances
+                # The object is not there (or no bucket says it is): write
+                # the uploaded bytes again
                 Logger.warning(
                   "Duplicate file detected but missing from storage: #{existing_file.uuid}"
                 )
 
                 restore_missing_file(
                   existing_file,
+                  original,
                   source_path,
                   file_checksum,
                   user_uuid,
@@ -7627,53 +7629,118 @@ defmodule PhoenixKit.Modules.Storage do
         # Store in buckets with redundancy - use MD5 hash for organized structure
         original_path = "#{file_path}/#{md5_hash}_original.#{ext}"
 
-        case store_by_profile(source_path, library_uuid, :original,
-               path_prefix: original_path,
-               file_uuid: file.uuid
-             ) do
-          {:ok, storage_info} ->
-            record_placement(file.uuid, storage_info)
-
-            # Create file instance for original
-            original_instance_attrs = %{
-              variant_name: "original",
-              file_name: original_path,
-              mime_type: file.mime_type,
-              ext: ext,
-              checksum: file_checksum,
-              size: get_file_size(source_path),
-              processing_status: "completed",
-              file_uuid: file.uuid
-            }
-
-            case create_file_instance(original_instance_attrs) do
-              {:ok, instance} ->
-                # Create file location records for each bucket where the file was stored
-                _ = create_file_locations(instance.uuid, storage_info.bucket_ids, original_path)
-
-                # Queue background job for variant processing
-                _ = queue_variant_generation(file, user_uuid, orig_filename)
-
-                {:ok, file}
-
-              {:error, changeset} ->
-                # Clean up if instance creation fails: the row first (it
-                # would hold its own key), then the object, only if nothing
-                # else names or is writing the key (content-addressed).
-                repo().delete(file)
-                delete_stored_objects([original_path])
-                {:error, changeset}
-            end
-
-          {:error, reason} ->
-            # Clean up file record if storage fails
-            repo().delete(file)
-            {:error, reason}
+        with {:ok, file} <-
+               store_first_original(file, library_uuid, source_path, original_path, file_checksum) do
+          # Queue background job for variant processing
+          _ = queue_variant_generation(file, user_uuid, orig_filename)
+          {:ok, file}
         end
 
       {:error, changeset} ->
         {:error, changeset}
     end
+  end
+
+  # Writes and records the original of a row just inserted. When it cannot, the
+  # row is removed, unless another upload of the same bytes recorded the
+  # original meanwhile: the file is then answered with.
+  defp store_first_original(file, library_uuid, source_path, key, checksum) do
+    case store_by_profile(source_path, library_uuid, :original,
+           path_prefix: key,
+           file_uuid: file.uuid
+         ) do
+      {:ok, storage_info} ->
+        record_first_original(file, source_path, key, checksum, storage_info)
+
+      {:error, reason} ->
+        case drop_unfinished_upload(file, key) do
+          :taken -> {:ok, file}
+          :dropped -> {:error, reason}
+          :gone -> deleted_during_upload(key)
+          :edited -> edited_during_upload(file, key)
+        end
+    end
+  end
+
+  # A file deleted during its first upload: what was written for it goes.
+  defp deleted_during_upload(key) do
+    delete_stored_objects([key])
+    {:error, "The file was deleted while it was being uploaded"}
+  end
+
+  # A file edited during its first upload (another upload finished it and an
+  # edit moved its original to another key): what was written at the old key
+  # goes, unless another row names it.
+  defp edited_during_upload(file, key) do
+    delete_stored_objects([key], ignore_uploads_of: [file.uuid])
+    {:error, "The file was edited while it was being uploaded"}
+  end
+
+  defp record_first_original(file, source_path, key, checksum, storage_info) do
+    attrs = original_instance_attrs(file, key, checksum, source_path)
+
+    case create_file_instance(attrs) do
+      {:ok, instance} ->
+        record_placement(file.uuid, storage_info)
+        # Create file location records for each bucket where the file was stored
+        _ = create_file_locations(instance.uuid, storage_info.bucket_ids, key)
+        {:ok, file}
+
+      {:error, changeset} ->
+        case drop_unfinished_upload(file, key) do
+          :taken ->
+            Locations.record_all(key, storage_info.bucket_ids)
+
+            if Map.get(storage_info, :complete?, true),
+              do: record_placement(file.uuid, storage_info)
+
+            {:ok, file}
+
+          :dropped ->
+            # The row went first (it would hold its own key), then the
+            # object, only if nothing else names or is writing the key
+            # (content-addressed).
+            delete_stored_objects([key])
+            {:error, changeset}
+
+          :gone ->
+            deleted_during_upload(key)
+
+          :edited ->
+            edited_during_upload(file, key)
+        end
+    end
+  end
+
+  # Removes the row of a first upload that could not finish (`:dropped`), unless
+  # another upload of the same bytes recorded the original meanwhile and was
+  # answered with this file (`:taken`), the original was moved to another key by
+  # an edit (`:edited`), or the row is deleted already (`:gone`). The row is
+  # locked while deciding, so such an upload records before the look or fails
+  # after the delete.
+  defp drop_unfinished_upload(file, key) do
+    {:ok, outcome} =
+      repo().transaction(fn ->
+        case lock_row(file.uuid, :update) do
+          nil ->
+            :gone
+
+          _ ->
+            case get_file_instance_by_name(file.uuid, "original") do
+              %FileInstance{file_name: ^key} ->
+                :taken
+
+              %FileInstance{} ->
+                :edited
+
+              nil ->
+                repo().delete(file)
+                :dropped
+            end
+        end
+      end)
+
+    outcome
   end
 
   # `create_file/1` under the directory's lock. Held to the end of the
@@ -8776,153 +8843,228 @@ defmodule PhoenixKit.Modules.Storage do
     if exists, do: :exists, else: :missing
   end
 
-  defp restore_missing_file(existing_file, source_path, file_hash, user_uuid, original_filename) do
-    # File record exists but actual file is missing from storage
-    # Delete broken instances and recreate them (which will also store the file)
-
-    Logger.warning("=== RECOVERING MISSING FILE ===")
-    Logger.warning("File ID: #{existing_file.uuid}")
-    Logger.warning("File path: #{existing_file.file_path}")
-    Logger.warning("Source path: #{source_path}")
-
-    # First, delete all broken instances for this file
-    deleted_count = delete_file_instances_for_file(existing_file.uuid)
-    Logger.info("Deleted #{deleted_count} broken instances for file: #{existing_file.uuid}")
-
-    # Recreate instance and store the file (combined in one operation)
-    Logger.info("Recreating instances for file #{existing_file.uuid}")
-    recreate_file_instances(existing_file, source_path, file_hash, user_uuid, original_filename)
-  end
-
-  defp delete_file_instances_for_file(file_uuid) do
-    # Delete all file instances for a file (to clean up broken ones)
-    {deleted_count, _} =
-      from(fi in FileInstance, where: fi.file_uuid == ^file_uuid)
-      |> repo().delete_all()
-
-    Logger.info("Deleted #{deleted_count} file instances for file_uuid: #{file_uuid}")
-    deleted_count
-  end
-
-  defp recreate_file_instances(file, source_path, file_checksum, user_uuid, original_filename) do
-    # File record exists but instances are missing or broken
-    # First store the file in buckets, then recreate the instance record
-
-    Logger.info(
-      "Starting recreate_file_instances for file: #{file.uuid}, file_path: #{file.file_path}"
-    )
-
-    {:ok, stat} = Elixir.File.stat(source_path)
-    file_size = stat.size
-
-    # Reconstruct the full storage path for the original instance
-    # file.file_path is "prefix/<hash folders>/md5_hash" (KeyLayout: 0 to 3 hash
-    # folders), so the md5 is its last segment whatever the layout was
-    md5_hash = Path.basename(file.file_path)
-    original_path = "#{file.file_path}/#{md5_hash}_original.#{file.ext}"
-
-    Logger.info("Reconstructed original path for instance: #{original_path}")
-
-    Logger.info(
-      "About to store file from source_path: #{source_path} to storage path: #{original_path}"
-    )
-
-    # First, store the file in buckets using Manager
-    case store_by_profile(source_path, file.library_uuid, :original,
-           path_prefix: original_path,
-           file_uuid: file.uuid
-         ) do
-      {:ok, storage_info} ->
-        Logger.info(
-          "File stored in buckets: #{original_path}, bucket_ids: #{inspect(storage_info.bucket_ids)}"
-        )
-
-        record_placement(file.uuid, storage_info)
-
-        # Now create the file instance record pointing to the stored file
-        original_instance_attrs = %{
-          variant_name: "original",
-          file_name: original_path,
-          mime_type: file.mime_type,
-          ext: file.ext,
-          checksum: file_checksum,
-          size: file_size,
-          processing_status: "completed",
-          file_uuid: file.uuid
-        }
-
-        case create_file_instance(original_instance_attrs) do
-          {:ok, _instance} ->
-            Locations.record_all(original_path, storage_info.bucket_ids)
-
-            Logger.info(
-              "Recreated original instance for file: #{file.uuid}, path: #{original_path}"
-            )
-
-            # Delete any remaining broken variant instances BEFORE queuing ProcessFileJob
-            # This ensures ProcessFileJob creates fresh instances with correct paths
-            deleted_variants = delete_variant_instances(file.uuid)
-
-            Logger.info(
-              "Deleted #{deleted_variants} broken variant instances before regeneration"
-            )
-
-            # Queue variant generation for the recovered file
-            _ = queue_variant_generation(file, user_uuid, original_filename)
-            {:ok, file, :duplicate}
-
-          {:error, reason} ->
-            # Instance creation failed, might be duplicate constraint
-            # Try deleting old broken instances and recreating
-            Logger.warning(
-              "Instance creation failed for file #{file.uuid}: #{inspect(reason)}, attempting cleanup and retry"
-            )
-
-            _ = delete_file_instances_for_file(file.uuid)
-
-            case create_file_instance(original_instance_attrs) do
-              {:ok, _instance} ->
-                Logger.info(
-                  "Recreated original instance for file (after cleanup): #{file.uuid}, path: #{original_path}"
-                )
-
-                # Delete any remaining broken variant instances
-                deleted_variants = delete_variant_instances(file.uuid)
-
-                Logger.info(
-                  "Deleted #{deleted_variants} broken variant instances before regeneration"
-                )
-
-                _ = queue_variant_generation(file, user_uuid, original_filename)
-                {:ok, file, :duplicate}
-
-              {:error, final_reason} ->
-                Logger.error(
-                  "Failed to recreate instance for file #{file.uuid}: #{inspect(final_reason)}"
-                )
-
-                {:error, final_reason}
-            end
-        end
-
-      {:error, store_error} ->
-        Logger.error(
-          "Failed to store file in buckets for recreate_file_instances: #{inspect(store_error)}"
-        )
-
-        {:error, store_error}
+  # Writes the uploaded bytes again, under the key the original row names.
+  # Nothing recorded is deleted before the write, so one that fails leaves the
+  # file as it was, and `Manager` takes back a write with too few copies only while no
+  # row names the key. The key is not built from the file's path: after an
+  # image edit the row names another one, and the built key can still be
+  # another file's.
+  defp restore_missing_file(
+         file,
+         %FileInstance{file_name: key} = original,
+         source_path,
+         checksum,
+         user_uuid,
+         original_filename
+       ) do
+    if same_bytes?(original_checksum(file, original), checksum, source_path) do
+      # The row names the key, so a write with too few copies is not taken back
+      # and the buckets need not be asked what they held.
+      with {:ok, info} <- store_original_again(file, key, source_path, false),
+           :ok <- still_wanted(file, key) do
+        # Before the writer's own rows go in, so two restores at once leave some.
+        stale = forget_lost_copies(key, info.bucket_ids)
+        finished = finish_restore(file, key, info, user_uuid, original_filename)
+        # After the writer's own placement is recorded, which would undo this.
+        Enum.each(stale, &mark_placement_stale/1)
+        finished
+      end
+    else
+      refuse_other_bytes(file, key)
     end
   end
 
-  defp delete_variant_instances(file_uuid) do
-    # Delete only the variant instances (not the original), to clean up broken ones
-    {deleted_count, _} =
-      from(fi in FileInstance,
-        where: fi.file_uuid == ^file_uuid and fi.variant_name != "original"
-      )
-      |> repo().delete_all()
+  # The sum the original row records. A row from before instances carried one
+  # takes the file's, as the storage report does, unless the file was edited:
+  # an edit writes the sum into both, so then nothing says what the row holds.
+  defp original_checksum(file, original) do
+    if ImageEditing.edited?(file),
+      do: original.checksum,
+      else: FileReport.recorded_checksum(file, original)
+  end
 
-    deleted_count
+  # Whether a row's sum is of the uploaded bytes: the caller's own, or the MD5
+  # a row from before SHA-256 holds (32 hex; the checksum backfill moved only
+  # the file's own sum). That one is compared with, not rewritten.
+  defp same_bytes?(nil, _checksum, _source_path), do: false
+
+  defp same_bytes?(recorded, checksum, source_path) do
+    recorded = String.downcase(recorded)
+
+    recorded == String.downcase(checksum) or
+      (byte_size(recorded) == 32 and recorded == FileHash.md5!(source_path))
+  end
+
+  # The file's row is there and its original row is not: the same, with the
+  # key built from the file's folder and the bytes' name, and the row made
+  # once the bytes are in.
+  defp recreate_file_instances(file, source_path, checksum, user_uuid, original_filename) do
+    # The bytes' own md5: the folder is named by the first upload's, which an
+    # image edit leaves behind.
+    md5 = FileHash.md5!(source_path)
+    key = "#{file.file_path}/#{md5}_original.#{file.ext}"
+
+    if key_records_other_bytes?(key, [checksum, md5]) do
+      refuse_other_bytes(file, key)
+    else
+      with {:ok, info} <- store_original_again(file, key, source_path, true),
+           :ok <- record_restored_original(file, key, checksum, source_path) do
+        finish_restore(file, key, info, user_uuid, original_filename)
+      end
+    end
+  end
+
+  defp store_original_again(file, key, source_path, keep_existing?) do
+    case store_by_profile(source_path, file.library_uuid, :original,
+           path_prefix: key,
+           file_uuid: file.uuid,
+           keep_existing: keep_existing?
+         ) do
+      {:ok, info} ->
+        {:ok, info}
+
+      {:error, reason} ->
+        Logger.error(
+          "Failed to write the original of file #{file.uuid} again: #{inspect(reason)}"
+        )
+
+        {:error, reason}
+    end
+  end
+
+  # A bucket that did not take the write and answers that it has nothing at
+  # `key` does not hold the object: left recorded, the reconciler would count a
+  # copy that is not there. One that cannot say keeps its record.
+  defp forget_lost_copies(key, written) do
+    written = Enum.map(written, &to_string/1)
+
+    lost =
+      for uuid <- Locations.bucket_uuids(key),
+          uuid not in written,
+          %Bucket{} = bucket <- [get_bucket(uuid)],
+          Manager.object_status(bucket, key) == :absent,
+          do: uuid
+
+    Locations.forget(key, lost)
+  end
+
+  # A file deleted, or given another original (an image edit), while its
+  # original was being written is not answered with, and the object just written
+  # goes: an edit removes the old key, and bytes put back there would stay at a
+  # served key no row names.
+  defp still_wanted(file, key) do
+    {:ok, state} =
+      repo().transaction(fn ->
+        if lock_row(file.uuid, :share) do
+          case get_file_instance_by_name(file.uuid, "original") do
+            %FileInstance{file_name: ^key} -> :ok
+            _ -> :edited
+          end
+        else
+          :deleted
+        end
+      end)
+
+    handle_restore_state(state, file, key)
+  end
+
+  # Checks the file is still there and unedited, and inserts its original row
+  # under the same `FOR SHARE` lock: a deletion or a failing first upload's
+  # `drop_unfinished_upload/2` (`FOR UPDATE`) cannot slip in between the check
+  # and the insert and leave the written object behind.
+  defp record_restored_original(file, key, checksum, source_path) do
+    attrs = original_instance_attrs(file, key, checksum, source_path)
+
+    {:ok, state} =
+      repo().transaction(fn ->
+        if lock_row(file.uuid, :share) do
+          case get_file_instance_by_name(file.uuid, "original") do
+            %FileInstance{file_name: ^key} -> :ok
+            nil -> insert_original_in_tx(file, key, checksum, attrs)
+            %FileInstance{} -> :edited
+          end
+        else
+          :deleted
+        end
+      end)
+
+    handle_restore_state(state, file, key)
+  end
+
+  defp insert_original_in_tx(file, key, checksum, attrs) do
+    %FileInstance{}
+    |> FileInstance.changeset(attrs)
+    |> repo().insert(mode: :savepoint)
+    |> case do
+      {:ok, _instance} ->
+        :ok
+
+      {:error, changeset} ->
+        # Another upload of the same bytes may have made it first while both
+        # held `FOR SHARE` (the unique index serialises the inserts).
+        case get_file_instance_by_name(file.uuid, "original") do
+          %FileInstance{file_name: ^key, checksum: ^checksum} -> :ok
+          %FileInstance{} -> :edited
+          nil -> {:error, changeset}
+        end
+    end
+  end
+
+  defp handle_restore_state(:ok, _file, _key), do: :ok
+  defp handle_restore_state({:error, _} = error, _file, _key), do: error
+
+  defp handle_restore_state(gone, file, key) do
+    # Under the directory's lock, and only if no row names the key. This
+    # file's own write is over, so being still `processing` holds nothing.
+    delete_stored_objects([key], ignore_uploads_of: [file.uuid])
+
+    {:error, "The file was #{gone} while its original was being written again"}
+  end
+
+  # The size rows stay: the queued job writes each size again and updates its
+  # row.
+  defp finish_restore(file, key, info, user_uuid, original_filename) do
+    record_placement(file.uuid, info)
+    Locations.record_all(key, info.bucket_ids)
+    _ = queue_variant_generation(file, user_uuid, original_filename)
+    {:ok, file, :duplicate}
+  end
+
+  defp original_instance_attrs(file, key, checksum, source_path) do
+    %{
+      variant_name: "original",
+      file_name: key,
+      mime_type: file.mime_type,
+      ext: file.ext,
+      checksum: checksum,
+      size: get_file_size(source_path),
+      processing_status: "completed",
+      file_uuid: file.uuid
+    }
+  end
+
+  # A row with no sum of its own counts with its file's. `sums` are the
+  # uploaded bytes' SHA-256 and MD5.
+  defp key_records_other_bytes?(key, sums) do
+    sums = Enum.map(sums, &String.downcase/1)
+
+    from(fi in FileInstance,
+      join: f in PhoenixKit.Modules.Storage.File,
+      on: f.uuid == fi.file_uuid,
+      where:
+        fi.file_name == ^key and
+          fragment("lower(coalesce(nullif(?, ''), ?))", fi.checksum, f.file_checksum) not in ^sums
+    )
+    |> repo().exists?()
+  end
+
+  defp refuse_other_bytes(file, key) do
+    Logger.error(
+      "Not writing the original of file #{file.uuid}: #{key} is not recorded with these bytes"
+    )
+
+    {:error,
+     "The stored original is not recorded with these bytes, so nothing was written over it"}
   end
 
   defp get_file_size(source_path) do

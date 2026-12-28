@@ -160,6 +160,27 @@ defmodule PhoenixKit.Modules.Storage.Providers.S3 do
     end
   end
 
+  @doc false
+  # A HEAD of an object answers 404 for a bucket that is not there too. Asked
+  # after such an answer; anything but a clear yes or no raises. A refusal
+  # means the bucket is there.
+  def bucket_there?(bucket) do
+    case ExAws.S3.head_bucket(bucket.bucket_name)
+         |> S3Request.request(aws_config(bucket)) do
+      {:ok, _result} ->
+        true
+
+      {:error, {:http_error, 403, _}} ->
+        true
+
+      {:error, {:http_error, 404, _}} ->
+        false
+
+      {:error, reason} ->
+        raise "S3 HEAD of bucket #{bucket.name} failed: #{inspect(reason, limit: 5)}"
+    end
+  end
+
   @impl true
   def public_url(bucket, file_path) do
     cond do
