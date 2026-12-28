@@ -19707,6 +19707,11 @@ msgstr "原始文件的校验和（SHA-256）"
 msgid "Could not read"
 msgstr "无法读取"
 
+#: lib/phoenix_kit_web/live/users/media_storage.ex:601
+#, elixir-autogen, elixir-format
+msgid "Could not check"
+msgstr "无法检查"
+
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:647
 #, elixir-autogen, elixir-format
 msgid "Delete the unedited original"
@@ -26022,6 +26027,21 @@ msgstr "存储服务拒绝访问，请检查密钥及其权限"
 #, elixir-autogen, elixir-format
 msgid "the storage could not be reached"
 msgstr "无法连接到存储服务"
+
+#: lib/modules/storage/web/error_text.ex:71
+#, elixir-autogen, elixir-format
+msgid "the folder is not there, check that the disk is connected"
+msgstr "文件夹不存在，请检查磁盘是否已连接"
+
+#: lib/modules/storage/web/error_text.ex:68
+#, elixir-autogen, elixir-format
+msgid "the folder is empty, check that the disk is connected"
+msgstr "文件夹为空，请检查磁盘是否已连接"
+
+#: lib/modules/storage/web/error_text.ex:80
+#, elixir-autogen, elixir-format
+msgid "the storage refused access; unless the keys may list the bucket, a refusal cannot be told from a missing file"
+msgstr "存储拒绝访问；如果密钥无权列出存储桶内容，就无法区分拒绝访问和文件缺失"
 
 #: lib/modules/storage/web/error_text.ex:102
 #, elixir-autogen, elixir-format

@@ -19705,6 +19705,11 @@ msgstr "Checksum dell’originale (SHA-256)"
 msgid "Could not read"
 msgstr "Impossibile leggere"
 
+#: lib/phoenix_kit_web/live/users/media_storage.ex:601
+#, elixir-autogen, elixir-format
+msgid "Could not check"
+msgstr "Verifica non riuscita"
+
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:647
 #, elixir-autogen, elixir-format
 msgid "Delete the unedited original"
@@ -26038,6 +26043,21 @@ msgstr "l'archiviazione ha negato l'accesso, controlla le chiavi e i relativi pe
 #, elixir-autogen, elixir-format
 msgid "the storage could not be reached"
 msgstr "l'archiviazione non è raggiungibile"
+
+#: lib/modules/storage/web/error_text.ex:71
+#, elixir-autogen, elixir-format
+msgid "the folder is not there, check that the disk is connected"
+msgstr "la cartella non c’è, controllare che il disco sia collegato"
+
+#: lib/modules/storage/web/error_text.ex:68
+#, elixir-autogen, elixir-format
+msgid "the folder is empty, check that the disk is connected"
+msgstr "la cartella è vuota, controllare che il disco sia collegato"
+
+#: lib/modules/storage/web/error_text.ex:80
+#, elixir-autogen, elixir-format
+msgid "the storage refused access; unless the keys may list the bucket, a refusal cannot be told from a missing file"
+msgstr "l’archiviazione ha negato l’accesso; se le chiavi non possono elencare il bucket, un rifiuto non si distingue da un file mancante"
 
 #: lib/modules/storage/web/error_text.ex:102
 #, elixir-autogen, elixir-format

@@ -298,6 +298,13 @@ defmodule PhoenixKit.Modules.Storage.Locations do
 
   def known_missing?(_key), do: false
 
+  @doc false
+  # Whether any record says `bucket_uuid` holds an object.
+  def used?(nil), do: false
+
+  def used?(bucket_uuid),
+    do: repo().exists?(from(l in FileLocation, where: l.bucket_uuid == ^bucket_uuid))
+
   defp instance_uuids(key) do
     from(i in FileInstance, where: i.file_name == ^key, select: i.uuid) |> repo().all()
   rescue

@@ -203,6 +203,47 @@ defmodule PhoenixKitWeb.Live.Users.MediaStorageTest do
       assert log =~ inspect(key)
       refute log =~ key
     end
+
+    test "Verify says a bucket that cannot answer was not checked", %{conn: conn, user: user} do
+      file = image!(user)
+      root = Path.join(System.tmp_dir!(), "pk_unchecked_#{System.unique_integer([:positive])}")
+      on_exit(fn -> File.rm_rf(root) end)
+      # A file where the bucket's folder should be: it cannot say what it holds.
+      File.write!(root, "not a folder")
+
+      {:ok, bucket} =
+        Storage.create_bucket(%{
+          name: "unchecked-#{System.unique_integer([:positive])}",
+          provider: "local",
+          endpoint: root,
+          enabled: true,
+          priority: 0
+        })
+
+      instance = Repo.get_by!(Storage.FileInstance, file_uuid: file.uuid)
+
+      Repo.insert!(%Storage.FileLocation{
+        path: instance.file_name,
+        status: "active",
+        priority: 0,
+        file_instance_uuid: instance.uuid,
+        bucket_uuid: bucket.uuid
+      })
+
+      {:ok, view, _html} = live(conn, storage_path(file))
+
+      log =
+        ExUnit.CaptureLog.capture_log(fn ->
+          view |> element("button[phx-click=verify]") |> render_click()
+          html = render_async(view, 5_000)
+
+          assert html =~ "Could not check"
+          assert html =~ ~s(title="the folder is not there, check that the disk is connected")
+          refute html =~ "Not in bucket"
+        end)
+
+      assert log =~ "not_a_folder"
+    end
   end
 
   describe "Fix all issues" do

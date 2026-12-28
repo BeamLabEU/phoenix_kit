@@ -30,6 +30,7 @@ defmodule PhoenixKit.Modules.Storage.Manager do
   alias PhoenixKit.Modules.Storage.Profiles
   alias PhoenixKit.Modules.Storage.ProviderRegistry
   alias PhoenixKit.Modules.Storage.Providers.Local
+  alias PhoenixKit.Modules.Storage.Providers.S3
   alias PhoenixKit.Modules.Storage.TempFiles
   alias PhoenixKit.Utils.Date, as: UtilsDate
 
@@ -501,35 +502,130 @@ defmodule PhoenixKit.Modules.Storage.Manager do
   def holds?(bucket, key), do: bucket_holds?(bucket, key)
 
   @doc """
+  Whether `bucket` has the object at `key`, or that it cannot say: what a
+  check or a repair needs, where `holds?/2` reads "cannot say" as no.
+
+  `:absent` only when the bucket answered that the object is not there.
+  `{:unknown, reason}` when it was refused, unreachable or failed, when the
+  bucket itself is not there, and for a local folder that cannot be read, or
+  that is missing or empty though records say it holds files (a disk that is
+  not mounted).
+  `reason` can carry the provider's reply: keep it out of logs and screens
+  (`PhoenixKitWeb.Live.Modules.Storage.ErrorText` turns it into words).
+
+  A cloud key that may not list its bucket is refused a missing object the
+  way it is refused any other: `{:unknown, _}`.
+  """
+  @spec object_status(Bucket.t(), String.t()) :: :present | :absent | {:unknown, term()}
+  def object_status(%Bucket{} = bucket, key) when is_binary(key) do
+    case answer(get_provider_for_bucket(bucket), bucket, key) do
+      {:unknown, reason} -> unknown(bucket, key, reason)
+      answer -> answer
+    end
+  rescue
+    error ->
+      report(bucket, "read", error)
+      unknown(bucket, key, Exception.message(error))
+  end
+
+  defp unknown(bucket, key, reason) do
+    Logger.warning(
+      "Storage: bucket #{bucket.name} cannot say whether it has #{inspect(key)}: " <>
+        BucketLog.safe_message(to_string(reason))
+    )
+
+    {:unknown, reason}
+  end
+
+  defp answer(Local, bucket, key) do
+    case Local.status(bucket, key) do
+      :absent -> if emptied?(bucket), do: {:unknown, :empty_folder}, else: :absent
+      {:unknown, :no_folder} -> if used?(bucket), do: {:unknown, :no_folder}, else: :absent
+      other -> other
+    end
+  end
+
+  defp answer(provider, bucket, key) do
+    cond do
+      provider.file_exists?(bucket, key) -> :present
+      provider == S3 and not bucket_there?(bucket) -> {:unknown, :no_bucket}
+      true -> :absent
+    end
+  end
+
+  # An empty folder is how a mount point looks with no disk on it, and a
+  # missing one how removable media does. A new bucket looks the same (its
+  # folder is made by the first write) and holds nothing to lose.
+  defp emptied?(bucket), do: Elixir.File.ls(Local.root(bucket)) == {:ok, []} and used?(bucket)
+
+  defp used?(bucket), do: Locations.used?(bucket.uuid)
+
+  @bucket_answers {__MODULE__, :bucket_answers}
+
+  @doc false
+  # Keeps, while `fun` runs, whether each cloud bucket is there, so a pass over
+  # many missing objects asks once.
+  def with_bucket_answers(fun) do
+    if Process.get(@bucket_answers) do
+      fun.()
+    else
+      Process.put(@bucket_answers, %{})
+
+      try do
+        fun.()
+      after
+        Process.delete(@bucket_answers)
+      end
+    end
+  end
+
+  defp bucket_there?(bucket) do
+    place = {bucket.endpoint, bucket.bucket_name, bucket.uuid}
+
+    case Process.get(@bucket_answers) do
+      %{^place => there?} ->
+        there?
+
+      answers ->
+        there? = S3.bucket_there?(bucket)
+        if answers, do: Process.put(@bucket_answers, Map.put(answers, place, there?))
+        there?
+    end
+  end
+
+  @doc """
   The SHA-256 (lower-case hex) and size of the object at `key` in `bucket`
   alone, read from that bucket and from no other: what "verify this copy"
   needs, since `retrieve_file/2` would fail over to a bucket that has it.
 
-  `{:error, :not_found}` when the bucket does not hold it, `{:error, reason}`
-  when it could not be read. The object is streamed through the hash and the
-  temporary copy is removed.
+  `{:error, :not_found}` when the bucket does not hold it,
+  `{:error, {:unchecked, reason}}` when it could not say (`object_status/2`),
+  `{:error, reason}` when it has the object and it could not be read. The
+  object is streamed through the hash and the temporary copy is removed.
   """
   @spec checksum_in(Bucket.t(), String.t()) ::
           {:ok, %{checksum: String.t(), size: non_neg_integer()}} | {:error, term()}
   def checksum_in(%Bucket{} = bucket, key) when is_binary(key) do
-    provider = get_provider_for_bucket(bucket)
-
-    if bucket_holds?(bucket, key) do
-      destination = generate_temp_path() <> temp_extension(key)
-
-      try do
-        case safe_retrieve(provider, bucket, key, destination) do
-          :ok -> {:ok, hash_file(destination)}
-          {:error, reason} -> {:error, reason}
-        end
-      after
-        File.rm(destination)
-      end
-    else
-      {:error, :not_found}
+    case object_status(bucket, key) do
+      :present -> read_checksum(bucket, key)
+      :absent -> {:error, :not_found}
+      {:unknown, reason} -> {:error, {:unchecked, reason}}
     end
   rescue
     error -> {:error, Exception.message(error)}
+  end
+
+  defp read_checksum(bucket, key) do
+    destination = generate_temp_path() <> temp_extension(key)
+
+    try do
+      case safe_retrieve(get_provider_for_bucket(bucket), bucket, key, destination) do
+        :ok -> {:ok, hash_file(destination)}
+        {:error, reason} -> {:error, reason}
+      end
+    after
+      File.rm(destination)
+    end
   end
 
   @doc """

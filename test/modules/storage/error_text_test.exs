@@ -3,6 +3,8 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.ErrorTextTest do
 
   alias PhoenixKitWeb.Live.Modules.Storage.ErrorText
 
+  @unreachable_words "the storage could not be reached"
+
   @locales ~w(de es et fr it pl ru uk zh)
 
   describe "create_path/1" do
@@ -121,6 +123,31 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.ErrorTextTest do
     end
   end
 
+  describe "unchecked/1, why a copy could not be checked" do
+    test "a refusal says what else it can mean" do
+      for status <- [401, 403] do
+        assert ErrorText.unchecked(s3(status, "AccessDenied")) ==
+                 "the storage refused access; unless the keys may list the bucket, a refusal cannot be told from a missing file"
+      end
+    end
+
+    test "a local folder or a bucket that is not there" do
+      assert ErrorText.unchecked(:empty_folder) ==
+               "the folder is empty, check that the disk is connected"
+
+      assert ErrorText.unchecked(:no_folder) ==
+               "the folder is not there, check that the disk is connected"
+
+      assert ErrorText.unchecked(:no_bucket) == "the bucket does not exist"
+      assert ErrorText.diagnosis(:empty_folder) == "empty_folder"
+    end
+
+    test "anything else reads as a failed read does" do
+      assert ErrorText.unchecked(transport(:nxdomain)) == @unreachable_words
+      assert ErrorText.unchecked(:eacces) == "permission denied"
+    end
+  end
+
   describe "diagnosis/1, what goes to the log" do
     test "keeps the class of the failure and nothing of the provider's reply" do
       assert ErrorText.diagnosis(s3(403, "SignatureDoesNotMatch")) ==
@@ -159,7 +186,10 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.ErrorTextTest do
         ErrorText.read_copy(s3(404, "NoSuchBucket")),
         ErrorText.read_copy(s3(404, "NoSuchKey")),
         ErrorText.read_copy("timeout"),
-        ErrorText.read_copy("other")
+        ErrorText.read_copy("other"),
+        ErrorText.unchecked(s3(403, "AccessDenied")),
+        ErrorText.unchecked(:empty_folder),
+        ErrorText.unchecked(:no_folder)
       ]
     end
 

@@ -953,6 +953,20 @@ compares its SHA-256), "Make what is missing" (`Reconciler.reconcile_file/1`),
 and restoring or dropping the unedited original. `/admin/media/:file_uuid`
 redirects to the media view, keeping `?annotation=`.
 
+A copy is reported **missing** only when its bucket answered that the object
+is not there (`Manager.object_status/2`). A bucket that was refused,
+unreachable or failed gives **Could not check**: a repair writes nothing over
+such a copy and gives no object up as lost while such a bucket may hold it.
+
+- **S3 keys need the right to list the bucket.** Without it S3 refuses a
+  missing object (403) the same way it refuses any other, so a lost file in
+  that bucket is never reported as missing, only as "Could not check".
+- **A local bucket** cannot say when its folder cannot be read, or is missing
+  or empty while records say it holds files: that is how a disk that is not
+  mounted looks. After replacing a disk with a new, empty one, put any file in
+  the folder (the upload of a new file does too), then run "Fix all issues":
+  the copies are written back from the other buckets.
+
 This is deliberately not the `PhoenixKit.Utils.Multilang` structure (diffs
 against an embedded primary): for three fields it buys nothing and ties the
 stored text to a setting that can change.

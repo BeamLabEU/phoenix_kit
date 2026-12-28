@@ -10,7 +10,7 @@ defmodule PhoenixKit.Modules.Storage.Jobs.VerifyLibrary do
 
   alias PhoenixKit.Jobs
   alias PhoenixKit.Modules.Storage.File, as: StorageFile
-  alias PhoenixKit.Modules.Storage.{Libraries, LibraryVerification, VerificationPolicy}
+  alias PhoenixKit.Modules.Storage.{Libraries, LibraryVerification, Manager, VerificationPolicy}
 
   @batch_size 5
   @impl true
@@ -75,7 +75,10 @@ defmodule PhoenixKit.Modules.Storage.Jobs.VerifyLibrary do
 
     files = repo().all(from(f in query, order_by: [asc: f.uuid], limit: ^@batch_size))
 
-    findings = Enum.map(files, &check_file(run, &1))
+    # One answer per bucket about whether it is there, however many of the
+    # batch's objects are missing from it.
+    findings =
+      Manager.with_bucket_answers(fn -> Enum.map(files, &check_file(run, &1)) end)
 
     problems = List.flatten(findings)
     failed = Enum.count(findings, &(&1 != []))

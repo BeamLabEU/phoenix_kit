@@ -19714,6 +19714,11 @@ msgstr "Suma de verificación del original (SHA-256)"
 msgid "Could not read"
 msgstr "No se pudo leer"
 
+#: lib/phoenix_kit_web/live/users/media_storage.ex:601
+#, elixir-autogen, elixir-format
+msgid "Could not check"
+msgstr "No se pudo comprobar"
+
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:647
 #, elixir-autogen, elixir-format
 msgid "Delete the unedited original"
@@ -26047,6 +26052,21 @@ msgstr "el almacenamiento ha denegado el acceso, compruebe las claves y sus perm
 #, elixir-autogen, elixir-format
 msgid "the storage could not be reached"
 msgstr "no se ha podido conectar con el almacenamiento"
+
+#: lib/modules/storage/web/error_text.ex:71
+#, elixir-autogen, elixir-format
+msgid "the folder is not there, check that the disk is connected"
+msgstr "la carpeta no existe, compruebe que el disco está conectado"
+
+#: lib/modules/storage/web/error_text.ex:68
+#, elixir-autogen, elixir-format
+msgid "the folder is empty, check that the disk is connected"
+msgstr "la carpeta está vacía, compruebe que el disco está conectado"
+
+#: lib/modules/storage/web/error_text.ex:80
+#, elixir-autogen, elixir-format
+msgid "the storage refused access; unless the keys may list the bucket, a refusal cannot be told from a missing file"
+msgstr "el almacenamiento denegó el acceso; si las claves no pueden listar el bucket, una denegación no se distingue de un archivo que falta"
 
 #: lib/modules/storage/web/error_text.ex:102
 #, elixir-autogen, elixir-format

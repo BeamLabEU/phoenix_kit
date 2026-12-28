@@ -524,6 +524,9 @@
                             {:unrecorded, actual} ->
                               "#{gettext("Read")}: #{actual}"
 
+                            {:error, {:unchecked, reason}} ->
+                              ErrorText.unchecked(reason)
+
                             {:error, reason} ->
                               ErrorText.read_copy(reason)
 

@@ -109,13 +109,15 @@ defmodule PhoenixKit.Modules.Storage.FileReport do
 
   One result per copy: `%{name, bucket, path, result}` where `result` is
   `:ok`, `{:mismatch, recorded, actual}`, `:not_found`, `{:unrecorded, actual}`
-  (no checksum was recorded to compare with) or `{:error, reason}`. An
+  (no checksum was recorded to compare with) or `{:error, reason}`, which is
+  `{:error, {:unchecked, why}}` when the bucket could not say whether it has
+  the object: neither a match nor damage. An
   instance with no copy at all gives one result with `bucket: nil` and
   `:no_copy`.
   """
   @spec verify(StorageFile.t(), keyword()) :: [map()]
   def verify(%StorageFile{} = file, opts \\ []) do
-    results = do_verify(file)
+    results = Manager.with_bucket_answers(fn -> do_verify(file) end)
 
     # A copy found damaged is written to the Activity log against its bucket
     # when the caller says who is asking (`:audit`): the trail that shows a disk

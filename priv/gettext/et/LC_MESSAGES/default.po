@@ -19714,6 +19714,11 @@ msgstr "Originaali kontrollsumma (SHA-256)"
 msgid "Could not read"
 msgstr "Lugemine ebaõnnestus"
 
+#: lib/phoenix_kit_web/live/users/media_storage.ex:601
+#, elixir-autogen, elixir-format
+msgid "Could not check"
+msgstr "Ei õnnestunud kontrollida"
+
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:647
 #, elixir-autogen, elixir-format
 msgid "Delete the unedited original"
@@ -26048,6 +26053,21 @@ msgstr "salvestusteenus keeldus juurdepääsust, kontrolli võtmeid ja nende õi
 #, elixir-autogen, elixir-format
 msgid "the storage could not be reached"
 msgstr "salvestusteenusega ei saadud ühendust"
+
+#: lib/modules/storage/web/error_text.ex:71
+#, elixir-autogen, elixir-format
+msgid "the folder is not there, check that the disk is connected"
+msgstr "kausta pole, kontrollige, kas ketas on ühendatud"
+
+#: lib/modules/storage/web/error_text.ex:68
+#, elixir-autogen, elixir-format
+msgid "the folder is empty, check that the disk is connected"
+msgstr "kaust on tühi, kontrollige, kas ketas on ühendatud"
+
+#: lib/modules/storage/web/error_text.ex:80
+#, elixir-autogen, elixir-format
+msgid "the storage refused access; unless the keys may list the bucket, a refusal cannot be told from a missing file"
+msgstr "salvestusruum keeldus juurdepääsust; kui võtmetel pole ämbri loendamise õigust, ei saa keeldumist puuduvast failist eristada"
 
 #: lib/modules/storage/web/error_text.ex:102
 #, elixir-autogen, elixir-format

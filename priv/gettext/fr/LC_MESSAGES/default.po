@@ -19705,6 +19705,11 @@ msgstr "Somme de contrôle de l’original (SHA-256)"
 msgid "Could not read"
 msgstr "Lecture impossible"
 
+#: lib/phoenix_kit_web/live/users/media_storage.ex:601
+#, elixir-autogen, elixir-format
+msgid "Could not check"
+msgstr "Vérification impossible"
+
 #: lib/phoenix_kit_web/live/users/media_storage.html.heex:647
 #, elixir-autogen, elixir-format
 msgid "Delete the unedited original"
@@ -26038,6 +26043,21 @@ msgstr "le stockage a refusé l'accès, vérifiez les clés et leurs permissions
 #, elixir-autogen, elixir-format
 msgid "the storage could not be reached"
 msgstr "le stockage est injoignable"
+
+#: lib/modules/storage/web/error_text.ex:71
+#, elixir-autogen, elixir-format
+msgid "the folder is not there, check that the disk is connected"
+msgstr "le dossier n’existe pas, vérifiez que le disque est connecté"
+
+#: lib/modules/storage/web/error_text.ex:68
+#, elixir-autogen, elixir-format
+msgid "the folder is empty, check that the disk is connected"
+msgstr "le dossier est vide, vérifiez que le disque est connecté"
+
+#: lib/modules/storage/web/error_text.ex:80
+#, elixir-autogen, elixir-format
+msgid "the storage refused access; unless the keys may list the bucket, a refusal cannot be told from a missing file"
+msgstr "le stockage a refusé l’accès ; si les clés ne peuvent pas lister le bucket, un refus ne se distingue pas d’un fichier manquant"
 
 #: lib/modules/storage/web/error_text.ex:102
 #, elixir-autogen, elixir-format

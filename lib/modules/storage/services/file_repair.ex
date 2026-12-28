@@ -62,7 +62,7 @@ defmodule PhoenixKit.Modules.Storage.FileRepair do
            case Storage.get_file(file.uuid) do
              nil -> {:error, :not_found}
              %StorageFile{edit_state: "pending"} -> {:error, :edit_in_progress}
-             current -> do_repair(current, opts)
+             current -> Manager.with_bucket_answers(fn -> do_repair(current, opts) end)
            end
          end) do
       :skipped -> {:error, :busy}
@@ -194,11 +194,19 @@ defmodule PhoenixKit.Modules.Storage.FileRepair do
   defp repair_instance(file, instance, rows, expected, original_ok?) do
     %{good: good, bad: bad, unreadable: unreadable} = sort_copies(rows)
     name = instance.variant_name
-    left = for b <- unreadable, do: action(name, :unreadable, bucket: b.name, bucket_uuid: b.uuid)
+    left = unread(name, unreadable)
 
     # Every copy the records name is bad, but another bucket may hold a good one
     # nothing recorded (an object copied by hand, a location row never written).
-    good = if good == [] and bad != [], do: good_elsewhere(file, instance, rows), else: good
+    {good, silent} =
+      if good == [] and bad != [],
+        do: good_elsewhere(file, instance, rows),
+        else: {good, []}
+
+    # A bucket that could not say may hold the good copy: it keeps the object
+    # from being made again or given up, like a named copy that could not be read.
+    unreadable = unreadable ++ silent
+    left = left ++ unread(name, silent)
 
     cond do
       # Nothing recorded: perhaps the object is there and only the row is missing.
@@ -236,10 +244,13 @@ defmodule PhoenixKit.Modules.Storage.FileRepair do
 
   defp found_or_remake(file, instance, expected, original_ok?) do
     case good_elsewhere(file, instance, []) do
-      [] ->
+      {[], []} ->
         remake(file, instance, expected, original_ok?, [])
 
-      found ->
+      {[], silent} ->
+        {unread(instance.variant_name, silent), false}
+
+      {found, _silent} ->
         {Enum.map(
            found,
            &action(instance.variant_name, :recorded, bucket: &1.name, bucket_uuid: &1.uuid)
@@ -247,20 +258,30 @@ defmodule PhoenixKit.Modules.Storage.FileRepair do
     end
   end
 
-  # Enabled buckets the records do not name for this object that hold it with the
-  # checksum it was stored with; each is recorded as a location.
+  defp unread(name, buckets),
+    do: for(b <- buckets, do: action(name, :unreadable, bucket: b.name, bucket_uuid: b.uuid))
+
+  # Enabled buckets the records do not name for this object: `{found, silent}`,
+  # those that hold it with the checksum it was stored with (each recorded as a
+  # location) and those that could not say.
   defp good_elsewhere(file, instance, rows) do
     recorded = FileReport.recorded_checksum(file, instance)
     named = for %{bucket: %{uuid: uuid}} <- rows, do: to_string(uuid)
 
-    for bucket <- Storage.list_enabled_buckets(),
-        to_string(bucket.uuid) not in named,
-        recorded != nil,
-        Manager.holds?(bucket, instance.file_name),
-        match?({:ok, %{checksum: ^recorded}}, Manager.checksum_in(bucket, instance.file_name)) do
-      Locations.record(instance.file_name, bucket.uuid)
-      bucket
-    end
+    answers =
+      for bucket <- Storage.list_enabled_buckets(),
+          to_string(bucket.uuid) not in named,
+          recorded != nil do
+        {bucket, Manager.checksum_in(bucket, instance.file_name)}
+      end
+
+    found =
+      for {bucket, {:ok, %{checksum: ^recorded}}} <- answers do
+        Locations.record(instance.file_name, bucket.uuid)
+        bucket
+      end
+
+    {found, for({bucket, {:error, {:unchecked, _}}} <- answers, do: bucket)}
   end
 
   defp damaged?(:not_found), do: true
