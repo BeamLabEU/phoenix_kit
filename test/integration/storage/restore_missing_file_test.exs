@@ -399,6 +399,23 @@ defmodule PhoenixKit.Integration.Storage.RestoreMissingFileTest do
       end
     end
 
+    test "the sum the caller gives is enough, whatever it is a sum of", ctx do
+      source = Path.join(ctx.tmp, "own.mp4")
+      File.write!(source, "own sum #{ctx.n}")
+      sum = md5("the caller's own #{ctx.n}")
+      owner = ctx.owner.uuid
+
+      upload = fn ->
+        Storage.store_file_in_buckets(source, "video", owner, sum, "mp4", "own.mp4")
+      end
+
+      {:ok, file} = upload.()
+      key = Storage.get_file_instance_by_name(file.uuid, "original").file_name
+      File.rm!(Path.join(ctx.root, key))
+
+      assert {:ok, _, :duplicate} = upload.()
+    end
+
     test "of other bytes is not written over", ctx do
       stored = stored!(ctx)
       record_sum!(stored.file, "original", md5("other bytes"))
@@ -533,6 +550,37 @@ defmodule PhoenixKit.Integration.Storage.RestoreMissingFileTest do
       assert_received {:second, {:ok, second, :duplicate}}
       assert second.uuid == file.uuid
       assert_kept(file, ctx.store, ctx.bytes)
+    end
+
+    for {name, answer} <- [{"works", :accept}, {"fails", :refuse}] do
+      test "an original recorded under another key leaves nothing at ours, when the write #{name}",
+           ctx do
+        owner = ctx.owner.uuid
+
+        Agent.update(
+          ctx.store,
+          &Map.put(&1, :on_put, fn ->
+            file = Repo.one!(from(f in Storage.File, where: f.user_uuid == ^owner))
+
+            {:ok, _} =
+              Storage.create_file_instance(%{
+                variant_name: "original",
+                file_name: "elsewhere/original.mp4",
+                mime_type: "video/mp4",
+                ext: "mp4",
+                checksum: sha256(ctx.bytes),
+                size: byte_size(ctx.bytes),
+                processing_status: "completed",
+                file_uuid: file.uuid
+              })
+
+            unquote(answer)
+          end)
+        )
+
+        assert {:ok, _} = ctx.upload.()
+        assert Agent.get(ctx.store, &Map.drop(&1, [:on_put, :deny_head])) == %{}
+      end
     end
 
     test "the first keeps it when its own write then fails", ctx do

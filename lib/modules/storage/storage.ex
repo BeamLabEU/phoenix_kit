@@ -7654,7 +7654,7 @@ defmodule PhoenixKit.Modules.Storage do
         record_first_original(file, source_path, key, checksum, storage_info)
 
       {:error, reason} ->
-        case drop_unfinished_upload(file) do
+        case drop_unfinished_upload(file, key) do
           :taken -> {:ok, file}
           :dropped -> {:error, reason}
           :gone -> deleted_during_upload(key)
@@ -7687,7 +7687,7 @@ defmodule PhoenixKit.Modules.Storage do
         {:ok, file}
 
       {:error, changeset} ->
-        case drop_unfinished_upload(file) do
+        case drop_unfinished_upload(file, key) do
           :taken ->
             Locations.record_all(key, storage_info.bucket_ids)
             {:ok, file}
@@ -7709,16 +7709,17 @@ defmodule PhoenixKit.Modules.Storage do
   # another upload of the same bytes recorded the original meanwhile and was
   # answered with this file (`:taken`), or the row is deleted already (`:gone`).
   # The row is locked while deciding, so such an upload records before the look
-  # or fails after the delete.
-  defp drop_unfinished_upload(file) do
+  # or fails after the delete. An original recorded under another key than `key`
+  # leaves what was written here unnamed, so it goes.
+  defp drop_unfinished_upload(file, key) do
     {:ok, outcome} =
       repo().transaction(fn ->
         cond do
-          is_nil(lock_file_row(file.uuid, "FOR UPDATE")) ->
+          is_nil(lock_row(file.uuid, :update)) ->
             :gone
 
-          get_file_instance_by_name(file.uuid, "original") ->
-            :taken
+          original = get_file_instance_by_name(file.uuid, "original") ->
+            {:taken, original.file_name}
 
           true ->
             repo().delete(file)
@@ -7726,7 +7727,18 @@ defmodule PhoenixKit.Modules.Storage do
         end
       end)
 
-    outcome
+    case outcome do
+      {:taken, ^key} ->
+        :taken
+
+      {:taken, _other} ->
+        # Only if no row names the key. This upload's own write is over.
+        delete_stored_objects([key], ignore_uploads_of: [file.uuid])
+        :taken
+
+      other ->
+        other
+    end
   end
 
   # `create_file/1` under the directory's lock. Held to the end of the
@@ -8869,16 +8881,16 @@ defmodule PhoenixKit.Modules.Storage do
       else: FileReport.recorded_checksum(file, original)
   end
 
-  # Whether a row's sum is of the uploaded bytes. A row from before SHA-256
-  # holds their MD5 (32 hex; the checksum backfill moved only the file's own
-  # sum); it is compared with, not rewritten.
+  # Whether a row's sum is of the uploaded bytes: the caller's own, or the MD5
+  # a row from before SHA-256 holds (32 hex; the checksum backfill moved only
+  # the file's own sum). That one is compared with, not rewritten.
   defp same_bytes?(nil, _checksum, _source_path), do: false
 
   defp same_bytes?(recorded, checksum, source_path) do
-    expected =
-      if byte_size(recorded) == 32, do: FileHash.md5!(source_path), else: checksum
+    recorded = String.downcase(recorded)
 
-    String.downcase(recorded) == String.downcase(expected)
+    recorded == String.downcase(checksum) or
+      (byte_size(recorded) == 32 and recorded == FileHash.md5!(source_path))
   end
 
   # The file's row is there and its original row is not: the same, with the
@@ -8943,7 +8955,7 @@ defmodule PhoenixKit.Modules.Storage do
   defp still_wanted(file, key, row) do
     {:ok, state} =
       repo().transaction(fn ->
-        if lock_file_row(file.uuid, "FOR SHARE") do
+        if lock_row(file.uuid, :share) do
           case get_file_instance_by_name(file.uuid, "original") do
             %FileInstance{file_name: ^key} -> :ok
             nil when row == :row_missing -> :ok
@@ -8965,18 +8977,6 @@ defmodule PhoenixKit.Modules.Storage do
 
         {:error, "The file was #{gone} while its original was being written again"}
     end
-  end
-
-  # The file row's uuid, locked until the transaction ends, or nil.
-  defp lock_file_row(file_uuid, mode) do
-    query =
-      from(f in PhoenixKit.Modules.Storage.File, where: f.uuid == ^file_uuid, select: f.uuid)
-
-    case mode do
-      "FOR SHARE" -> from(f in query, lock: "FOR SHARE")
-      "FOR UPDATE" -> from(f in query, lock: "FOR UPDATE")
-    end
-    |> repo().one()
   end
 
   # The size rows stay: the queued job writes each size again and updates its
