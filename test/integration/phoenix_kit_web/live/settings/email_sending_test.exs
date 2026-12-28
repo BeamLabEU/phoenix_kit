@@ -213,6 +213,23 @@ defmodule PhoenixKitWeb.Live.Settings.EmailSendingTest do
       assert html =~ "The saved default integration no longer exists."
     end
 
+    test "a stored default that no longer exists stays selected, not shown as \"None\"",
+         %{conn: conn} do
+      gone = Ecto.UUID.generate()
+      {:ok, _} = Settings.update_setting("default_email_integration_uuid", gone)
+
+      {:ok, view, _html} = live(conn, @path)
+
+      assert has_element?(view, ~s(#default-integration-form option[value="#{gone}"][selected]))
+    end
+
+    test "a reconnect does not send the picker or the welcome switch back", %{conn: conn} do
+      {:ok, view, _html} = live(conn, @path)
+
+      assert has_element?(view, ~s(#default-integration-form[phx-auto-recover="ignore"]))
+      assert has_element?(view, ~s(#email-welcome-form[phx-auto-recover="ignore"]))
+    end
+
     test "decrypted connection secrets are not kept in the page's assigns", %{conn: conn} do
       seed_smtp("primary relay")
       {:ok, view, _html} = live(conn, @path)

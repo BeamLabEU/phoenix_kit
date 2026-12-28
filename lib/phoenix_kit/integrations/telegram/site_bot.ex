@@ -54,6 +54,29 @@ defmodule PhoenixKit.Integrations.Telegram.SiteBot do
   @spec clear(keyword()) :: :ok | {:error, term()}
   def clear(opts \\ []), do: save("", opts)
 
+  @doc """
+  Stops delivering through `uuid` if it is the bot chosen now, and leaves any
+  other choice as it is. For the page of one connection, which may show another
+  bot than the chosen one, or be older than the choice.
+
+  The stored value is read under a row lock, not from the cache, so a choice
+  made at the same moment is not undone.
+  """
+  @spec deselect(String.t(), keyword()) :: :ok | {:error, term()}
+  def deselect(uuid, opts \\ []) when is_binary(uuid) do
+    off_if_chosen = fn
+      ^uuid -> ""
+      _other -> :unchanged
+    end
+
+    opts = Keyword.take(opts, [:actor_uuid, :source])
+
+    case Settings.modify_setting_with_module(@setting, "telegram", off_if_chosen, opts) do
+      {:ok, _} -> :ok
+      {:error, _} = error -> error
+    end
+  end
+
   defp save(value, opts) do
     case Settings.update_setting(@setting, value, Keyword.take(opts, [:actor_uuid, :source])) do
       {:ok, _} -> :ok
