@@ -192,6 +192,7 @@
           enabled={cfg[:enabled] || false}
           toggle_event="toggle_module"
           toggle_key="sitemap"
+          show_toggle={false}
           id="module-card-sitemap"
           highlight={@highlight_key == "sitemap"}
         >
@@ -231,11 +232,17 @@
                     "Sitemap"
                   )}
                 </.link>
-              <% else %>
-                <span class="text-xs text-base-content/50 text-center">
-                  {gettext("Enable module to access settings")}
-                </span>
               <% end %>
+              <%!-- Frozen since the sitemap moved to phoenix_kit_seo: no switch
+                   here, as on its settings page; the state above stays shown. --%>
+              <span
+                id="module-card-sitemap-moved"
+                class="text-xs text-base-content/60 text-center"
+              >
+                {gettext(
+                  "The sitemap has moved to phoenix_kit_seo. Install it to switch the sitemap on or off."
+                )}
+              </span>
             </div>
           </:action_buttons>
 

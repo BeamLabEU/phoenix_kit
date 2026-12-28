@@ -601,7 +601,7 @@ defmodule PhoenixKitWeb.Live.Components.LibraryActivity do
           >{gettext("View the previous attempt")}</button>
           <p class="text-xs text-base-content/60">
             {gettext(
-              "Logs are saved across reloads and restarts and follow the site's activity retention policy. Newest entries appear first."
+              "Logs are saved across reloads and restarts. They are kept until the clean-up of the activity log or of finished jobs is switched on (Settings → General → Automatic cleanup), and then follow that clean-up's days. Newest entries appear first."
             )}
           </p>
           <div

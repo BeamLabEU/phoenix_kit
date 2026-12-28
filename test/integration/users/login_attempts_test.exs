@@ -684,14 +684,33 @@ defmodule PhoenixKit.Integration.Users.LoginAttemptsTest do
       assert html =~ "name=\"settings[login_attempt_logging_enabled]\""
     end
 
-    test "the delete-old-records box is unticked by default and the days field disabled", %{
-      conn: conn
-    } do
+    test "the delete-old-records box is unticked by default; the days field stays editable and says it waits",
+         %{conn: conn} do
       {:ok, view, html} = live(conn, Routes.path("/admin/settings/authorization"))
 
       assert html =~ "name=\"settings[login_attempt_prune_enabled]\""
       refute has_element?(view, "#login-attempt-prune-enabled[checked]")
-      assert has_element?(view, "#login-attempt-retention-days[disabled]")
+      refute has_element?(view, "#login-attempt-retention-days[disabled]")
+
+      assert has_element?(
+               view,
+               "#login-attempt-retention-days-help",
+               "Used once the switch is on."
+             )
+    end
+
+    test "the days can be saved with the box unticked", %{conn: conn} do
+      on_exit(fn -> Settings.update_setting("login_attempt_retention_days", "90") end)
+      {:ok, view, _html} = live(conn, Routes.path("/admin/settings/authorization"))
+
+      view
+      |> form("#authorization_settings_form", %{
+        "settings" => %{"login_attempt_retention_days" => "40"}
+      })
+      |> render_submit()
+
+      assert Settings.get_setting("login_attempt_retention_days") == "40"
+      refute Settings.get_setting("login_attempt_prune_enabled") == "true"
     end
 
     test "ticking the box saves the prune switch and the days", %{conn: conn} do
@@ -703,7 +722,7 @@ defmodule PhoenixKit.Integration.Users.LoginAttemptsTest do
       })
       |> render_change()
 
-      refute has_element?(view, "#login-attempt-retention-days[disabled]")
+      refute has_element?(view, "#login-attempt-retention-days-help")
 
       view
       |> form("#authorization_settings_form", %{

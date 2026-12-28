@@ -133,6 +133,40 @@ defmodule PhoenixKitWeb.Live.Settings do
     end
   end
 
+  # The keys "Reset" puts back: those the fields of this page's tabs edit.
+  # The Users page's keys the form carries as hidden fields
+  # (`allow_registration`, `new_user_default_role`, `new_user_default_status`,
+  # `track_registration_geolocation`) are not this page's, nor is the
+  # Automatic cleanup tab's own form.
+  @reset_keys ~w(
+    project_title
+    auth_logo_file_uuid
+    site_icon_file_uuid
+    default_tab_title
+    show_admin_panel_label
+    show_page_descriptions
+    site_url
+    main_page_path
+    notifications_enabled
+    mentions_enabled
+    mentions_redact_titles
+    offline_mode_enabled
+    offline_mode_roles
+    editor_default_mode
+    time_zone
+    date_format
+    time_format
+    format_country
+    week_start_day
+  )
+
+  @doc false
+  def reset_keys, do: @reset_keys
+
+  # The Users page's keys the form carries as hidden fields.
+  @carried_keys ~w(allow_registration new_user_default_role new_user_default_status
+                   track_registration_geolocation)
+
   defp tabs do
     [
       %{id: "identity", label: gettext("Site Identity"), icon: "hero-identification"},
@@ -180,7 +214,18 @@ defmodule PhoenixKitWeb.Live.Settings do
     # update_settings/1 writes every key it's handed. Without this filter,
     # clicking "Reset" here would silently overwrite live OAuth/AWS
     # credentials the confirm dialog never mentions.
-    defaults = Settings.get_defaults() |> Map.take(Settings.public_setting_keys())
+    #
+    # Only the keys this page's own fields edit: the public keys include the
+    # Authorization and Users pages' (sign-in methods, the failed sign-in
+    # clean-up switch, registration), which the form carries at most as
+    # hidden fields and the confirm dialog does not speak of.
+    defaults =
+      Settings.get_defaults()
+      |> Map.take(Settings.public_setting_keys())
+      |> Map.take(@reset_keys)
+      # The Users page's keys go back as they are stored, as on Save: the
+      # settings form requires them.
+      |> Map.merge(Map.take(socket.assigns.saved_settings, @carried_keys))
 
     # Update public settings to defaults in database
     case Settings.update_settings(defaults, history_opts(socket)) do

@@ -79,6 +79,9 @@ defmodule PhoenixKitWeb.Live.Users.LibraryActivityUITest do
     assert has_element?(view, "#profile-library-settings-activity-log", "Queued")
     assert has_element?(view, "#profile-library-settings-activity-log", "Operation started")
     assert render(view) =~ "Originals only"
+    # Nothing is deleted on its own: the log says when it would be.
+    refute render(view) =~ "activity retention policy"
+    assert render(view) =~ "kept until the clean-up of the activity log or of finished jobs"
 
     {:ok, reloaded, _} =
       live(

@@ -84,8 +84,32 @@ defmodule PhoenixKitWeb.Live.Settings.Cleanup do
         @jobs_days => to_string(Jobs.PruneWorker.retention_days())
       })
 
-    assign(socket, saved: saved, values: saved, notice: nil)
+    assign(socket,
+      saved: saved,
+      values: saved,
+      notice: nil,
+      notifications_days_set?: notifications_days_set?()
+    )
   end
+
+  # `Notifications.retention_days/0` follows the activity log's days while
+  # `notifications_retention_days` holds no positive whole number.
+  defp notifications_days_set? do
+    case Integer.parse(Settings.get_setting(@notifications_days, nil) || "") do
+      {n, _} when n > 0 -> true
+      _ -> false
+    end
+  end
+
+  @doc """
+  The hint under a "Keep records for (days)" field whose clean-up switch is
+  off: the field stays editable, and the number waits for the switch. `nil`
+  while the switch is on. The Media and Authorization pages use it too, so
+  the three pages say the same.
+  """
+  @spec days_hint(boolean()) :: String.t() | nil
+  def days_hint(true), do: nil
+  def days_hint(false), do: gettext("Used once the switch is on.")
 
   # Only the keys of this form, whatever the client sends.
   defp merge(socket, params) do
@@ -102,6 +126,15 @@ defmodule PhoenixKitWeb.Live.Settings.Cleanup do
 
   defp valid_days?(value),
     do: value =~ ~r/\A[0-9]{1,4}\z/ and String.to_integer(value) in 1..@max_days
+
+  defp row_hint(row, values) do
+    [days_hint(values[row.key] == "true"), row[:follows]]
+    |> Enum.filter(&is_binary/1)
+    |> case do
+      [] -> nil
+      parts -> Enum.join(parts, " ")
+    end
+  end
 
   # Whether this save starts a deletion that is not running now.
   defp switching_on?(saved, values),
@@ -125,7 +158,13 @@ defmodule PhoenixKitWeb.Live.Settings.Cleanup do
             key: @notifications,
             days: @notifications_days,
             label: gettext("Delete old notifications"),
-            description: nil
+            description:
+              gettext(
+                "Deletes the notifications older than the days below, read or not. Those of a deleted activity log entry go with it."
+              ),
+            follows:
+              !assigns.notifications_days_set? &&
+                gettext("Follows the activity log's days until you save a number here.")
           },
           %{
             key: @jobs,
@@ -178,6 +217,7 @@ defmodule PhoenixKitWeb.Live.Settings.Cleanup do
               name={"cleanup[#{row.days}]"}
               value={@values[row.days]}
               label={gettext("Keep records for (days)")}
+              hint={row_hint(row, @values)}
             />
           </div>
         </div>
@@ -186,9 +226,14 @@ defmodule PhoenixKitWeb.Live.Settings.Cleanup do
           {gettext(
             "The trash, the bucket log and failed sign-ins have their switches on these pages:"
           )}
-          <.pk_link navigate="/admin/settings/media" class="link">{gettext("Media")}</.pk_link>,
           <.pk_link
-            navigate="/admin/settings/authorization"
+            id={"#{@id}-media-link"}
+            navigate="/admin/settings/media?tab=configuration"
+            class="link"
+          >{gettext("Media")}</.pk_link>,
+          <.pk_link
+            id={"#{@id}-authorization-link"}
+            navigate="/admin/settings/authorization?tab=sessions"
             class="link"
           >{gettext("Authorization")}</.pk_link>
         </p>

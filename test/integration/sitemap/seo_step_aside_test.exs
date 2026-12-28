@@ -178,6 +178,48 @@ defmodule PhoenixKit.Integration.Sitemap.SeoStepAsideTest do
       assert modules_page(conn) =~ ~s(id="module-card-sitemap")
     end
 
+    test "core's Sitemap card has no switch, points to phoenix_kit_seo and refuses a toggle",
+         %{conn: conn} do
+      {:ok, _} = Settings.update_boolean_setting("sitemap_enabled", false)
+      {user, _token} = create_admin_user()
+
+      {:ok, view, _html} =
+        conn
+        |> Phoenix.ConnTest.init_test_session(%{})
+        |> log_in_user(user)
+        |> live(Routes.path("/admin/modules"))
+
+      refute has_element?(view, ~s(#module-card-sitemap [phx-click="toggle_module"]))
+      assert has_element?(view, "#module-card-sitemap", "Disabled")
+      assert has_element?(view, "#module-card-sitemap-moved", "phoenix_kit_seo")
+
+      assert render_click(view, "toggle_module", %{"key" => "sitemap"}) =~
+               "The sitemap has moved to phoenix_kit_seo"
+
+      refute Settings.get_boolean_setting("sitemap_enabled", false)
+    end
+
+    # A site with the sitemap off is sent to its Modules card on opening the
+    # page; an open page sees the switch go off through the settings broadcast.
+    test "a sitemap switched off while its page is open says why Regenerate All is disabled",
+         %{conn: conn} do
+      {:ok, _} = Settings.update_boolean_setting("sitemap_enabled", true)
+      {user, _token} = create_admin_user()
+
+      {:ok, view, _html} =
+        conn
+        |> Phoenix.ConnTest.init_test_session(%{})
+        |> log_in_user(user)
+        |> live(Routes.path("/admin/settings/sitemap"))
+
+      refute has_element?(view, "#sitemap-regenerate-off")
+
+      {:ok, _} = Settings.update_boolean_setting("sitemap_enabled", false)
+      send(view.pid, {:sitemap_settings_changed, %{type: :enabled_changed}})
+
+      assert has_element?(view, "#sitemap-regenerate-off", "nothing to regenerate")
+    end
+
     test "the router dispatches to core's controller and declares the settings page" do
       router = compile_router()
 

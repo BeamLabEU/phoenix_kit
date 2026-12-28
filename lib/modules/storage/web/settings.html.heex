@@ -634,12 +634,14 @@
                   )}
                 </span>
               </div>
+              <%!-- Editable with the switch off too: the description above
+                   says the number waits for it. --%>
               <.input
+                id="form-trash-retention-days"
                 type="number"
                 name="form_trash_retention_days"
                 value={@form_trash_retention_days}
                 min="1"
-                readonly={!@form_trash_auto_empty}
               />
             </div>
 
@@ -664,11 +666,12 @@
                 </span>
               </div>
               <.input
+                id="form-bucket-log-retention-days"
                 type="number"
                 name="form_bucket_log_retention_days"
                 value={@form_bucket_log_retention_days}
                 min="1"
-                readonly={!@form_bucket_log_prune}
+                hint={PhoenixKitWeb.Live.Settings.Cleanup.days_hint(@form_bucket_log_prune)}
               />
             </div>
 

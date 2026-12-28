@@ -813,14 +813,6 @@
                 </.checkbox>
               </div>
               <div class="mt-3 max-w-xs">
-                <%!-- A disabled field submits nothing, so its value rides along
-                     in a hidden field and the saved number is not lost. --%>
-                <input
-                  :if={!prune_on?}
-                  type="hidden"
-                  name="settings[login_attempt_retention_days]"
-                  value={@settings["login_attempt_retention_days"] || "90"}
-                />
                 <.input
                   id="login-attempt-retention-days"
                   type="number"
@@ -829,7 +821,7 @@
                   name="settings[login_attempt_retention_days]"
                   value={@settings["login_attempt_retention_days"] || "90"}
                   label={gettext("Keep records for (days)")}
-                  disabled={!prune_on?}
+                  hint={PhoenixKitWeb.Live.Settings.Cleanup.days_hint(prune_on?)}
                 />
               </div>
             </div>

@@ -98,6 +98,13 @@
             >
               {gettext("Regenerate All")}
             </button>
+            <p
+              :if={!@config.enabled}
+              id="sitemap-regenerate-off"
+              class="text-xs font-normal text-base-content/60 whitespace-normal"
+            >
+              {gettext("The sitemap is switched off, so there is nothing to regenerate.")}
+            </p>
           </div>
         </div>
       </div>
