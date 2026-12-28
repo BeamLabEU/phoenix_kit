@@ -43,7 +43,7 @@ defmodule PhoenixKit.Integrations.Telegram.SiteBot do
   def select(uuid, opts \\ []) when is_binary(uuid) do
     case Integrations.get_integration_by_uuid(uuid, :system) do
       {:ok, %{provider: "telegram"}} ->
-        save(uuid, opts)
+        write_locked(fn _stored -> uuid end, opts)
 
       _ ->
         {:error, :not_a_site_telegram_connection}
@@ -59,8 +59,8 @@ defmodule PhoenixKit.Integrations.Telegram.SiteBot do
   other choice as it is. For the page of one connection, which may show another
   bot than the chosen one, or be older than the choice.
 
-  The stored value is read under a row lock, not from the cache, so a choice
-  made at the same moment is not undone.
+  Like `select/2` it writes under the setting's row lock, judging by the stored
+  value and not the cache, so a choice made at the same moment is not undone.
   """
   @spec deselect(String.t(), keyword()) :: :ok | {:error, term()}
   def deselect(uuid, opts \\ []) when is_binary(uuid) do
@@ -69,9 +69,15 @@ defmodule PhoenixKit.Integrations.Telegram.SiteBot do
       _other -> :unchanged
     end
 
+    write_locked(off_if_chosen, opts)
+  end
+
+  # `fun` gets the stored choice under its row lock and returns the new one, or
+  # `:unchanged`. Writes of the two kinds are taken in turn.
+  defp write_locked(fun, opts) do
     opts = Keyword.take(opts, [:actor_uuid, :source])
 
-    case Settings.modify_setting_with_module(@setting, "telegram", off_if_chosen, opts) do
+    case Settings.modify_setting_with_module(@setting, "telegram", fun, opts) do
       {:ok, _} -> :ok
       {:error, _} = error -> error
     end

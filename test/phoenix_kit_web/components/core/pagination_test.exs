@@ -209,6 +209,17 @@ defmodule PhoenixKitWeb.Components.Core.PaginationTest do
       refute result =~ "phx-hook"
     end
 
+    test "a reconnect does not send the size back" do
+      assigns = %{}
+
+      result =
+        rendered_to_string(~H"""
+        <.page_size_selector value={25} />
+        """)
+
+      assert result =~ ~s(phx-auto-recover="ignore")
+    end
+
     test "custom options and event name" do
       assigns = %{}
 
