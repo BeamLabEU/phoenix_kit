@@ -100,9 +100,9 @@ defmodule PhoenixKit.Users.WelcomeEmailWorker do
   defp build(user) do
     {:ok, UserNotifier.build_welcome(user)}
   rescue
-    error -> {:error, Exception.message(error)}
+    error -> {:error, Redaction.text(Exception.message(error))}
   catch
-    kind, reason -> {:error, inspect({kind, reason})}
+    kind, reason -> {:error, Mailer.describe_delivery_error({kind, reason})}
   end
 
   defp send_built(user, email, retry?) do

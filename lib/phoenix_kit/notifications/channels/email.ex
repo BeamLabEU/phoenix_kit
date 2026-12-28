@@ -128,7 +128,7 @@ defmodule PhoenixKit.Notifications.Channels.Email do
       # The adapter raised or exited mid-send, so the relay may already have
       # the message: a retry could send it twice. At most once, like the
       # welcome email (`{:not_sent, _}` is a certain non-send and is retried).
-      {:error, {:delivery_exception, _} = reason} -> {:error, {:dropped, reason}}
+      {:error, {:delivery_exception, _} = reason} -> {:error, {:dropped, Redaction.term(reason)}}
       # Returned by the delivery job, so Oban writes it into the job's errors.
       {:error, reason} -> {:error, {:transient, Redaction.term(reason)}}
     end

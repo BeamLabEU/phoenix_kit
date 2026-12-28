@@ -39,6 +39,17 @@ defmodule PhoenixKit.Integration.Users.MailFailureLogTest do
     end
   end
 
+  # The same term inside the tuple that says the message may have gone out, so
+  # the welcome job is cancelled and a notification is dropped.
+  defmodule MaybeSentAdapter do
+    @moduledoc false
+    use Swoosh.Adapter
+
+    @impl true
+    def deliver(_email, _config),
+      do: {:error, {:delivery_exception, {:request, [{"api-key", "zz-opaque-4b7e2d\n"}]}}}
+  end
+
   # The test repo, except that storing a confirmation token exits the way a call
   # that dies mid-request does: with its arguments in the reason.
   defmodule ExitingRepo do
@@ -191,19 +202,23 @@ defmodule PhoenixKit.Integration.Users.MailFailureLogTest do
 
     defp run_jobs, do: capture_log(fn -> Oban.drain_queue(queue: :notifications) end)
 
-    test "the welcome email keeps the key out of the log and the job" do
+    defp enqueue_welcome do
       {:ok, _} = Settings.update_setting(WelcomeEmail.setting_key(), "true")
-      user = confirmed!()
-      assert :enqueued = WelcomeEmail.after_confirmation(user)
+      assert :enqueued = WelcomeEmail.after_confirmation(confirmed!())
+    end
+
+    test "a welcome email that may have gone out keeps the key out of the log and the job" do
+      put_env(PhoenixKit.Mailer, adapter: MaybeSentAdapter)
+      enqueue_welcome()
 
       log = run_jobs()
 
-      assert log =~ "Welcome email to user"
+      assert log =~ "it may have been sent; not retried"
       assert_hidden(log)
       assert_hidden(job_errors(WelcomeEmailWorker))
     end
 
-    test "a notification email keeps the key out of the job" do
+    defp notify do
       {:ok, _} = Settings.update_boolean_setting("notifications_enabled", true)
 
       {:ok, user} =
@@ -229,9 +244,27 @@ defmodule PhoenixKit.Integration.Users.MailFailureLogTest do
           metadata: %{"title" => "Standup"}
         })
 
+      :ok
+    end
+
+    test "a notification email keeps the key out of the job" do
+      notify()
       run_jobs()
 
       assert_hidden(job_errors(PhoenixKit.Notifications.DeliveryWorker))
+    end
+
+    test "a dropped notification email keeps the key out of the log" do
+      put_env(PhoenixKit.Mailer, adapter: MaybeSentAdapter)
+      notify()
+      level = Logger.level()
+      Logger.configure(level: :info)
+      on_exit(fn -> Logger.configure(level: level) end)
+
+      log = run_jobs()
+
+      assert log =~ "delivery dropped"
+      assert_hidden(log)
     end
   end
 end
