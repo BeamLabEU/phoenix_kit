@@ -26068,6 +26068,64 @@ msgstr "Zaktualizowano trasy statyczne"
 msgid "Storage path could not be created: %{reason}. Please create it manually."
 msgstr "Nie udało się utworzyć ścieżki magazynu: %{reason}. Utwórz ją ręcznie."
 
+#: lib/modules/storage/web/error_text.ex:36
+#: lib/modules/storage/web/error_text.ex:96
+#, elixir-autogen, elixir-format
+msgid "permission denied"
+msgstr "brak uprawnień"
+
+#: lib/modules/storage/web/error_text.ex:37
+#: lib/modules/storage/web/error_text.ex:101
+#, elixir-autogen, elixir-format
+msgid "the disk is read-only"
+msgstr "dysk jest tylko do odczytu"
+
+#: lib/modules/storage/web/error_text.ex:38
+#: lib/modules/storage/web/error_text.ex:99
+#, elixir-autogen, elixir-format
+msgid "no space left on the disk"
+msgstr "na dysku nie ma wolnego miejsca"
+
+#: lib/modules/storage/web/error_text.ex:41
+#, elixir-autogen, elixir-format
+msgid "part of the path is a file, not a folder"
+msgstr "część ścieżki to plik, a nie folder"
+
+#: lib/modules/storage/web/error_text.ex:43
+#, elixir-autogen, elixir-format
+msgid "the path is too long"
+msgstr "ścieżka jest zbyt długa"
+
+#: lib/modules/storage/web/error_text.ex:48
+#, elixir-autogen, elixir-format
+msgid "see the server log for details"
+msgstr "szczegóły znajdziesz w logu serwera"
+
+#: lib/modules/storage/web/error_text.ex:85
+#, elixir-autogen, elixir-format
+msgid "the bucket does not exist"
+msgstr "zasobnik nie istnieje"
+
+#: lib/modules/storage/web/error_text.ex:88
+#, elixir-autogen, elixir-format
+msgid "the file was not found"
+msgstr "nie znaleziono pliku"
+
+#: lib/modules/storage/web/error_text.ex:91
+#, elixir-autogen, elixir-format
+msgid "the storage refused access, check the keys and their permissions"
+msgstr "magazyn odmówił dostępu, sprawdź klucze i ich uprawnienia"
+
+#: lib/modules/storage/web/error_text.ex:94
+#, elixir-autogen, elixir-format
+msgid "the storage could not be reached"
+msgstr "nie można połączyć się z magazynem"
+
+#: lib/modules/storage/web/error_text.ex:102
+#, elixir-autogen, elixir-format
+msgid "the storage reported an error"
+msgstr "magazyn zgłosił błąd"
+
 #: lib/modules/storage/web/bucket_form.ex:175
 #, elixir-autogen, elixir-format
 msgid "Storage path created: %{path}"
@@ -31587,61 +31645,3 @@ msgstr "Mapa witryny została przeniesiona do phoenix_kit_seo. Zainstaluj go, ab
 #, elixir-autogen, elixir-format
 msgid "The sitemap is switched off, so there is nothing to regenerate."
 msgstr "Mapa witryny jest wyłączona, więc nie ma czego generować ponownie."
-
-#: lib/modules/storage/web/error_text.ex:36
-#: lib/modules/storage/web/error_text.ex:96
-#, elixir-autogen, elixir-format
-msgid "permission denied"
-msgstr "brak uprawnień"
-
-#: lib/modules/storage/web/error_text.ex:37
-#: lib/modules/storage/web/error_text.ex:101
-#, elixir-autogen, elixir-format
-msgid "the disk is read-only"
-msgstr "dysk jest tylko do odczytu"
-
-#: lib/modules/storage/web/error_text.ex:38
-#: lib/modules/storage/web/error_text.ex:99
-#, elixir-autogen, elixir-format
-msgid "no space left on the disk"
-msgstr "na dysku nie ma wolnego miejsca"
-
-#: lib/modules/storage/web/error_text.ex:41
-#, elixir-autogen, elixir-format
-msgid "part of the path is a file, not a folder"
-msgstr "część ścieżki to plik, a nie folder"
-
-#: lib/modules/storage/web/error_text.ex:43
-#, elixir-autogen, elixir-format
-msgid "the path is too long"
-msgstr "ścieżka jest zbyt długa"
-
-#: lib/modules/storage/web/error_text.ex:48
-#, elixir-autogen, elixir-format
-msgid "see the server log for details"
-msgstr "szczegóły znajdziesz w logu serwera"
-
-#: lib/modules/storage/web/error_text.ex:85
-#, elixir-autogen, elixir-format
-msgid "the bucket does not exist"
-msgstr "zasobnik nie istnieje"
-
-#: lib/modules/storage/web/error_text.ex:88
-#, elixir-autogen, elixir-format
-msgid "the file was not found"
-msgstr "nie znaleziono pliku"
-
-#: lib/modules/storage/web/error_text.ex:91
-#, elixir-autogen, elixir-format
-msgid "the storage refused access, check the keys and their permissions"
-msgstr "magazyn odmówił dostępu, sprawdź klucze i ich uprawnienia"
-
-#: lib/modules/storage/web/error_text.ex:94
-#, elixir-autogen, elixir-format
-msgid "the storage could not be reached"
-msgstr "nie można połączyć się z magazynem"
-
-#: lib/modules/storage/web/error_text.ex:102
-#, elixir-autogen, elixir-format
-msgid "the storage reported an error"
-msgstr "magazyn zgłosił błąd"
