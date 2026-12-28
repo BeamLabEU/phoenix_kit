@@ -33,10 +33,9 @@ defmodule PhoenixKitWeb.Live.Modules.Storage.ErrorTextTest do
     "Failed to download from S3: " <> inspect({:http_error, status, %{body: body, headers: []}})
   end
 
-  defp transport(reason) do
-    "Failed to download from S3: " <>
-      inspect({:error, %{reason: %Req.TransportError{reason: reason}}})
-  end
+  # ExAws hands back the client's exception once its retries are spent.
+  defp transport(reason),
+    do: "Failed to download from S3: " <> inspect(%Req.TransportError{reason: reason})
 
   describe "read_copy/1" do
     @refused "the storage refused access, check the keys and their permissions"
