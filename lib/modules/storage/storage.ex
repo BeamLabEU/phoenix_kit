@@ -7659,23 +7659,55 @@ defmodule PhoenixKit.Modules.Storage do
                 {:ok, file}
 
               {:error, changeset} ->
-                # Clean up if instance creation fails: the row first (it
-                # would hold its own key), then the object, only if nothing
-                # else names or is writing the key (content-addressed).
-                repo().delete(file)
-                delete_stored_objects([original_path])
-                {:error, changeset}
+                case drop_unfinished_upload(file) do
+                  :taken ->
+                    Locations.record_all(original_path, storage_info.bucket_ids)
+                    {:ok, file}
+
+                  :dropped ->
+                    # The row went first (it would hold its own key), then
+                    # the object, only if nothing else names or is writing
+                    # the key (content-addressed).
+                    delete_stored_objects([original_path])
+                    {:error, changeset}
+                end
             end
 
           {:error, reason} ->
-            # Clean up file record if storage fails
-            repo().delete(file)
-            {:error, reason}
+            case drop_unfinished_upload(file) do
+              :taken -> {:ok, file}
+              :dropped -> {:error, reason}
+            end
         end
 
       {:error, changeset} ->
         {:error, changeset}
     end
+  end
+
+  # Removes the row of a first upload that could not finish, unless another
+  # upload of the same bytes recorded the original meanwhile and was answered
+  # with this file (`:taken`). The row is locked while deciding, so such an
+  # upload records before the look or fails after the delete.
+  defp drop_unfinished_upload(file) do
+    {:ok, outcome} =
+      repo().transaction(fn ->
+        from(f in PhoenixKit.Modules.Storage.File,
+          where: f.uuid == ^file.uuid,
+          select: f.uuid,
+          lock: "FOR UPDATE"
+        )
+        |> repo().one()
+
+        if get_file_instance_by_name(file.uuid, "original") do
+          :taken
+        else
+          repo().delete(file)
+          :dropped
+        end
+      end)
+
+    outcome
   end
 
   # `create_file/1` under the directory's lock. Held to the end of the

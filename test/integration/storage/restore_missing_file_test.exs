@@ -447,6 +447,66 @@ defmodule PhoenixKit.Integration.Storage.RestoreMissingFileTest do
     end
   end
 
+  describe "another upload of the same bytes gets there first" do
+    setup ctx do
+      store = to_s3!(ctx)
+      placement!(%{copies_local: 0, copies_cloud: 1})
+      source = Path.join(ctx.tmp, "twice.mp4")
+      bytes = "twice #{ctx.n}"
+      File.write!(source, bytes)
+
+      upload = fn ->
+        Storage.store_file_in_buckets(
+          source,
+          "video",
+          ctx.owner.uuid,
+          sha256(bytes),
+          "mp4",
+          "twice.mp4"
+        )
+      end
+
+      test = self()
+
+      meanwhile = fn answer ->
+        Agent.update(
+          store,
+          &Map.put(&1, :on_put, fn ->
+            send(test, {:second, upload.()})
+            answer
+          end)
+        )
+      end
+
+      %{store: store, bytes: bytes, upload: upload, meanwhile: meanwhile}
+    end
+
+    defp assert_kept(file, store, bytes) do
+      assert Storage.get_file(file.uuid)
+      original = Storage.get_file_instance_by_name(file.uuid, "original")
+      assert Agent.get(store, &Map.get(&1, original.file_name)) == bytes
+      assert length(Locations.bucket_uuids(original.file_name)) == 1
+    end
+
+    test "the first keeps the file the second was answered with", ctx do
+      ctx.meanwhile.(:accept)
+
+      assert {:ok, file} = ctx.upload.()
+      assert_received {:second, {:ok, second, :duplicate}}
+      assert second.uuid == file.uuid
+      assert_kept(file, ctx.store, ctx.bytes)
+    end
+
+    test "the first keeps it when its own write then fails", ctx do
+      ctx.meanwhile.(:refuse)
+
+      assert {:ok, file} = ctx.upload.()
+      assert_received {:second, {:ok, second, :duplicate}}
+      assert second.uuid == file.uuid
+      assert_kept(file, ctx.store, ctx.bytes)
+    end
+  end
+
   describe "the file is deleted while it is being written again" do
     test "the upload is not answered with it, and nothing is left behind", ctx do
       store = to_s3!(ctx)
