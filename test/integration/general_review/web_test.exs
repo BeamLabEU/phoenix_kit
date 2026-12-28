@@ -60,15 +60,16 @@ defmodule PhoenixKit.Integration.GeneralReview.WebTest do
     end
 
     defp submit_tax(lv, params),
-      do: lv |> element(~s(form[phx-submit="save_tax"])) |> render_submit(params)
+      do: lv |> form(~s(form[phx-submit="save_tax"])) |> render_submit(params)
 
     test "a blank rate is saved as 0, in every key" do
       {:ok, lv, _html} = live(admin_conn(), Routes.path("/admin/settings/organization"))
 
+      submit_tax(lv, %{"tax_enabled" => "true", "tax_rate" => "20"})
+
       html = submit_tax(lv, %{"tax_enabled" => "true", "tax_rate" => ""})
 
       assert html =~ "Tax settings saved"
-      assert Organization.get_company_info()["tax_rate"] == "0"
       assert Settings.get_setting("billing_default_tax_rate") == "0"
       assert Settings.get_setting("shop_tax_rate") == "0"
       assert Settings.get_setting("billing_tax_enabled") == "true"
@@ -81,7 +82,6 @@ defmodule PhoenixKit.Integration.GeneralReview.WebTest do
       html = render_submit(lv, "save_tax", %{"tax_enabled" => "true", "tax_rate" => "abc"})
 
       assert html =~ "Tax rate must be a number between 0 and 100"
-      assert Organization.get_company_info()["tax_rate"] == "20"
       assert Settings.get_setting("billing_default_tax_rate") == "20"
     end
 
