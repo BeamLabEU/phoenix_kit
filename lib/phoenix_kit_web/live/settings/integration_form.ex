@@ -523,13 +523,17 @@ defmodule PhoenixKitWeb.Live.Settings.IntegrationForm do
 
   # Telegram: deliver users' notifications through this website bot. The
   # checkbox is a phx-change form, so the hidden "false" fallback is what
-  # arrives when it is cleared.
+  # arrives when it is cleared. A cleared box turns delivery off only for this
+  # connection's bot: the site may have another one chosen.
   def handle_event("set_site_bot", %{"enabled" => enabled}, socket)
       when is_binary(socket.assigns.uuid) do
     uuid = socket.assigns.uuid
     opts = [actor_uuid: Actor.uuid(socket), source: "integrations"]
 
-    result = if enabled == "true", do: SiteBot.select(uuid, opts), else: SiteBot.clear(opts)
+    result =
+      if enabled == "true",
+        do: SiteBot.select(uuid, opts),
+        else: SiteBot.deselect(uuid, opts)
 
     socket =
       case result do

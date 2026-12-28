@@ -555,10 +555,14 @@ defmodule PhoenixKitWeb.Components.Core.Pagination do
       |> assign(:label, assigns.label || gettext("Rows per page"))
 
     ~H"""
+    <%!-- Saves at once, so it is not recovered after a reconnect: the list
+         would go back to page 1, and a size taken from the address would be
+         saved as the person's own. --%>
     <form
       id={"#{@id}-form"}
       phx-change={@on_change}
       phx-target={@target}
+      phx-auto-recover="ignore"
       class={["flex items-center gap-2 text-sm text-base-content/70", @class]}
     >
       <label for={@id}>{@label}</label>

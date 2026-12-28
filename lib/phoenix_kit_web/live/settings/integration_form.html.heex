@@ -359,7 +359,9 @@
         <div class="card-body space-y-3">
           <h3 class="card-title text-base">{gettext("User notifications")}</h3>
 
-          <form id="telegram-site-bot-form" phx-change="set_site_bot">
+          <%!-- Saves at once, so it is not recovered after a reconnect: that
+               would save what an old page still shows. --%>
+          <form id="telegram-site-bot-form" phx-change="set_site_bot" phx-auto-recover="ignore">
             <.checkbox
               name="enabled"
               checked={@site_bot}

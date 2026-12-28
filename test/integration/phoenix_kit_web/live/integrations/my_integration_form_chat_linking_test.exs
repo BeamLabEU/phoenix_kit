@@ -44,6 +44,12 @@ defmodule PhoenixKitWeb.Live.Integrations.MyIntegrationFormChatLinkingTest do
     conn.data["chat_ids"] || []
   end
 
+  test "a reconnect does not send the bot's audience back", %{conn: conn, uuid: uuid} do
+    {:ok, view, _html} = live(conn, edit_path(uuid))
+
+    assert has_element?(view, ~s(#telegram-mode-form[phx-auto-recover="ignore"]))
+  end
+
   describe "linking a chat by id" do
     test "a group id typed by hand is linked", %{conn: conn, uuid: uuid, user: user} do
       {:ok, view, _html} = live(conn, edit_path(uuid))

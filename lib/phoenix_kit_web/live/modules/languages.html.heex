@@ -63,7 +63,13 @@
           )}
         </p>
 
-        <form id="primary-language-form" phx-change="set_primary_language" class="mt-2 max-w-md">
+        <%!-- Saves at once: not recovered after a reconnect. --%>
+        <form
+          id="primary-language-form"
+          phx-change="set_primary_language"
+          phx-auto-recover="ignore"
+          class="mt-2 max-w-md"
+        >
           <.select
             id="primary-language-select"
             name="code"

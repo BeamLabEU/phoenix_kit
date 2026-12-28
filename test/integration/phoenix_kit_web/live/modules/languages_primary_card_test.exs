@@ -48,6 +48,12 @@ defmodule PhoenixKitWeb.Live.Modules.LanguagesPrimaryCardTest do
                "English (United States)"
     end
 
+    test "a reconnect does not send the choice back", %{conn: conn} do
+      {:ok, view, _html} = live(conn, @languages_path)
+
+      assert has_element?(view, ~s(#primary-language-form[phx-auto-recover="ignore"]))
+    end
+
     test "picking a language makes it the primary one", %{conn: conn} do
       {:ok, view, _html} = live(conn, @languages_path)
 
