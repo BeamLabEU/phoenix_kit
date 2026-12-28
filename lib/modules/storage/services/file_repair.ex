@@ -58,15 +58,18 @@ defmodule PhoenixKit.Modules.Storage.FileRepair do
   def repair(file, opts \\ [])
 
   def repair(%StorageFile{} = file, opts) do
-    case Reconciler.with_file_lock(file.uuid, fn ->
-           case Storage.get_file(file.uuid) do
-             nil -> {:error, :not_found}
-             %StorageFile{edit_state: "pending"} -> {:error, :edit_in_progress}
-             current -> Manager.with_bucket_answers(fn -> do_repair(current, opts) end)
-           end
-         end) do
+    case Reconciler.with_file_lock(file.uuid, fn -> repair_locked(file.uuid, opts) end) do
       :skipped -> {:error, :busy}
       result -> result
+    end
+  end
+
+  # Under the file's lock.
+  defp repair_locked(uuid, opts) do
+    case Storage.get_file(uuid) do
+      nil -> {:error, :not_found}
+      %StorageFile{edit_state: "pending"} -> {:error, :edit_in_progress}
+      current -> Manager.with_bucket_answers(fn -> do_repair(current, opts) end)
     end
   end
 

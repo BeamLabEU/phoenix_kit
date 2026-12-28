@@ -10,6 +10,7 @@ defmodule PhoenixKit.Integration.Storage.ObjectStatusTest do
   alias PhoenixKit.Modules.Storage.{Bucket, FileRepair, FileReport, Manager, Profiles}
   alias PhoenixKit.Modules.Storage.Providers.Local
   alias PhoenixKit.Users.Auth
+  alias PhoenixKitWeb.Live.Modules.Storage.ErrorText
 
   @moduletag :tmp_dir
   @buckets_cache :phoenix_kit_buckets_cache
@@ -218,7 +219,7 @@ defmodule PhoenixKit.Integration.Storage.ObjectStatusTest do
       # What the screen says of the real reply to a refusal.
       answer.(403, 200)
       {:unknown, refused} = Manager.object_status(bucket, "key")
-      assert PhoenixKitWeb.Live.Modules.Storage.ErrorText.unchecked(refused) =~ "may list"
+      assert ErrorText.unchecked(refused) =~ "may list"
 
       # The bucket itself is not there: a wrong name, not a lost object.
       answer.(404, 404)
