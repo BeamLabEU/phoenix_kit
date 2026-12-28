@@ -1,0 +1,63 @@
+defmodule PhoenixKit.Integrations.ConnectionCheckRedactionTest do
+  @moduledoc """
+  A failed connection check never writes the credential it tested into the log:
+  neither through the arguments in a crash's stack trace, nor through the value
+  an HTTP client quotes when it refuses to send it.
+  """
+  # Sets `:telegram_api_base`, and reads the whole log.
+  use ExUnit.Case, async: false
+
+  import ExUnit.CaptureLog
+
+  alias PhoenixKit.Integrations.Probe
+  alias PhoenixKit.Integrations.Validators
+
+  @secret "S3cr3tValue99xyz"
+
+  test "a check that crashes does not log the arguments of the failed call" do
+    log =
+      capture_log(fn ->
+        assert {:error, _} = Probe.run(fn -> :gen_smtp_client.open(%{password: @secret}) end)
+      end)
+
+    assert log =~ "Connection check crashed"
+    assert log =~ "gen_smtp_client"
+    refute log =~ @secret
+  end
+
+  test "a check that exits does not log the credential in the reason" do
+    log =
+      capture_log(fn ->
+        assert {:error, _} =
+                 Probe.run(fn ->
+                   exit({:timeout, {GenServer, :call, [:pool, [secret_access_key: @secret]]}})
+                 end)
+      end)
+
+    assert log =~ "timeout"
+    refute log =~ @secret
+  end
+
+  test "a bot token the HTTP client refuses to send is not logged" do
+    {:ok, listener} = :gen_tcp.listen(0, [:binary, active: false, ip: {127, 0, 0, 1}])
+    {:ok, port} = :inet.port(listener)
+    previous = Application.get_env(:phoenix_kit, :telegram_api_base)
+    Application.put_env(:phoenix_kit, :telegram_api_base, "http://127.0.0.1:#{port}")
+
+    on_exit(fn ->
+      :gen_tcp.close(listener)
+
+      if previous,
+        do: Application.put_env(:phoenix_kit, :telegram_api_base, previous),
+        else: Application.delete_env(:phoenix_kit, :telegram_api_base)
+    end)
+
+    log =
+      capture_log(fn ->
+        assert {:error, _} = Validators.telegram(%{"bot_token" => "123:#{@secret} \n"})
+      end)
+
+    assert log =~ "Telegram connection check failed"
+    refute log =~ @secret
+  end
+end

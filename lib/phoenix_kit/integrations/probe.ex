@@ -44,6 +44,8 @@ defmodule PhoenixKit.Integrations.Probe do
 
   require Logger
 
+  alias PhoenixKit.Mailer
+
   @typedoc """
   What a check has to say beyond pass or fail, split by how long it stays true.
 
@@ -112,6 +114,11 @@ defmodule PhoenixKit.Integrations.Probe do
             try do
               Gettext.put_locale(PhoenixKitWeb.Gettext, locale)
               send(parent, {ref, check.()})
+            catch
+              # An uncaught error is reported by the VM itself, with the arguments
+              # of the failed call: here, the credentials. As an exit it reaches
+              # only the monitor below, which redacts it.
+              :error, reason -> exit({reason, __STACKTRACE__})
             after
               # Runs on success and on any exception or exit, so our own failure
               # never reaches the caller through the link. Only an untrappable
@@ -130,7 +137,7 @@ defmodule PhoenixKit.Integrations.Probe do
         result
 
       {:DOWN, ^monitor, :process, ^pid, reason} ->
-        Logger.warning("Connection check crashed: #{inspect(reason)}")
+        Logger.warning("Connection check crashed: #{Mailer.describe_delivery_error(reason)}")
         {:error, gettext("Could not reach the service")}
     after
       deadline ->

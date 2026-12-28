@@ -75,7 +75,7 @@ msgstr "Informations système"
 #: lib/phoenix_kit_web/live/users/roles.html.heex:199
 #: lib/phoenix_kit_web/live/users/user_details.ex:121
 #: lib/phoenix_kit_web/live/users/users.ex:118
-#: lib/phoenix_kit_web/users/user_form.ex:95
+#: lib/phoenix_kit_web/users/user_form.ex:96
 #, elixir-autogen
 msgid "Users"
 msgstr "Utilisateurs"
@@ -138,7 +138,7 @@ msgstr "Ajouter un utilisateur"
 msgid "Create new account"
 msgstr "Créer un nouveau compte"
 
-#: lib/phoenix_kit/notifications/channels/email.ex:43
+#: lib/phoenix_kit/notifications/channels/email.ex:44
 #: lib/phoenix_kit_web/components/core/dashboard_overview.ex:200
 #: lib/phoenix_kit_web/live/components/library_settings.ex:2705
 #: lib/phoenix_kit_web/live/settings/notification_messages.ex:491
@@ -511,8 +511,8 @@ msgid "Accept All"
 msgstr "Tout accepter"
 
 #: lib/phoenix_kit/integrations/integrations.ex:1572
-#: lib/phoenix_kit/integrations/validators.ex:900
-#: lib/phoenix_kit/integrations/validators.ex:1273
+#: lib/phoenix_kit/integrations/validators.ex:913
+#: lib/phoenix_kit/integrations/validators.ex:1287
 #: lib/phoenix_kit_web/components/core/ses_region_check.ex:185
 #: lib/phoenix_kit_web/live/activity/index.ex:72
 #: lib/phoenix_kit_web/live/activity/show.ex:64
@@ -1190,7 +1190,7 @@ msgstr "Entrez le nom du rôle (ex. : Gestionnaire, Éditeur)"
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:35
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:360
 #: lib/phoenix_kit_web/components/core/modal.ex:680
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:595
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:574
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:84
 #: lib/phoenix_kit_web/live/settings/integrations.ex:348
 #, elixir-autogen, elixir-format
@@ -1558,7 +1558,7 @@ msgstr "Non authentifié"
 #: lib/phoenix_kit/integrations/integrations.ex:1650
 #: lib/phoenix_kit/integrations/integrations.ex:1654
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:36
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:596
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:575
 #: lib/phoenix_kit_web/live/settings/email_sending.html.heex:268
 #: lib/phoenix_kit_web/live/settings/integrations.ex:349
 #: lib/phoenix_kit_web/live/settings/organization.html.heex:602
@@ -1610,7 +1610,7 @@ msgstr "Seul le Propriétaire peut modifier les permissions Admin"
 
 #: lib/modules/storage/web/libraries_component.ex:637
 #: lib/phoenix_kit/email/core_templates.ex:251
-#: lib/phoenix_kit/notifications/channels/email.ex:147
+#: lib/phoenix_kit/notifications/channels/email.ex:149
 #: lib/phoenix_kit/notifications/channels/telegram.ex:215
 #: lib/phoenix_kit/notifications/messages.ex:219
 #: lib/phoenix_kit_web/components/core/preview_card.ex:318
@@ -2063,7 +2063,7 @@ msgstr "Sélectionnez les sections et modules auxquels ce rôle peut accéder. V
 #: lib/phoenix_kit_web/live/settings/authorization.html.heex:703
 #: lib/phoenix_kit_web/live/settings/crawlers.ex:47
 #: lib/phoenix_kit_web/live/settings/email_preview.ex:48
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:74
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:77
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:8
 #: lib/phoenix_kit_web/live/settings/integrations.ex:44
 #: lib/phoenix_kit_web/live/settings/notification_messages.ex:64
@@ -4057,7 +4057,7 @@ msgstr "Connectez des services externes à utiliser dans tous les modules"
 #: lib/phoenix_kit_web/live/components/connected_apps.ex:329
 #: lib/phoenix_kit_web/live/components/pending_approvals.ex:347
 #: lib/phoenix_kit_web/live/components/telegram_notifications_card.ex:382
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:592
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:571
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:79
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:133
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:423
@@ -4116,7 +4116,7 @@ msgid "Copy the key and paste it into the form above"
 msgstr "Copiez la clé et collez-la dans le formulaire ci-dessus"
 
 #: lib/phoenix_kit/integrations/integrations.ex:1574
-#: lib/phoenix_kit/integrations/probe.ex:134
+#: lib/phoenix_kit/integrations/probe.ex:141
 #, elixir-autogen, elixir-format
 msgid "Could not reach the service"
 msgstr "Impossible de joindre le service"
@@ -4253,7 +4253,7 @@ msgstr "Retour prévu dans"
 msgid "Failed to accept invitation. Please try again."
 msgstr "Échec de l'acceptation de l'invitation. Veuillez réessayer."
 
-#: lib/phoenix_kit_web/users/user_form.ex:400
+#: lib/phoenix_kit_web/users/user_form.ex:401
 #, elixir-autogen, elixir-format
 msgid "Failed to add member"
 msgstr "Échec de l'ajout du membre"
@@ -4263,7 +4263,7 @@ msgstr "Échec de l'ajout du membre"
 msgid "Failed to build authorization URL"
 msgstr "Échec de la génération de l'URL d'autorisation"
 
-#: lib/phoenix_kit_web/users/user_form.ex:462
+#: lib/phoenix_kit_web/users/user_form.ex:463
 #, elixir-autogen, elixir-format
 msgid "Failed to cancel invitation"
 msgstr "Échec de l'annulation de l'invitation"
@@ -4279,7 +4279,7 @@ msgid "Failed to decline invitation. Please try again."
 msgstr "Échec du refus de l'invitation. Veuillez réessayer."
 
 #: lib/phoenix_kit_web/live/users/user_details.ex:649
-#: lib/phoenix_kit_web/users/user_form.ex:576
+#: lib/phoenix_kit_web/users/user_form.ex:577
 #, elixir-autogen, elixir-format
 msgid "Failed to remove member"
 msgstr "Échec de la suppression du membre"
@@ -4290,7 +4290,7 @@ msgstr "Échec de la suppression du membre"
 msgid "Failed to save notification preferences."
 msgstr "Échec de l'enregistrement des préférences de notification."
 
-#: lib/phoenix_kit_web/users/user_form.ex:438
+#: lib/phoenix_kit_web/users/user_form.ex:439
 #, elixir-autogen, elixir-format
 msgid "Failed to send invitation"
 msgstr "Impossible d'envoyer l'invitation"
@@ -4415,15 +4415,15 @@ msgid "Integrations"
 msgstr "Intégrations"
 
 #: lib/phoenix_kit/integrations/integrations.ex:1571
-#: lib/phoenix_kit/integrations/validators.ex:211
-#: lib/phoenix_kit/integrations/validators.ex:397
-#: lib/phoenix_kit/integrations/validators.ex:431
-#: lib/phoenix_kit/integrations/validators.ex:666
-#: lib/phoenix_kit/integrations/validators.ex:828
-#: lib/phoenix_kit/integrations/validators.ex:898
-#: lib/phoenix_kit/integrations/validators.ex:1215
-#: lib/phoenix_kit/integrations/validators.ex:1263
-#: lib/phoenix_kit/integrations/validators.ex:1272
+#: lib/phoenix_kit/integrations/validators.ex:212
+#: lib/phoenix_kit/integrations/validators.ex:404
+#: lib/phoenix_kit/integrations/validators.ex:438
+#: lib/phoenix_kit/integrations/validators.ex:673
+#: lib/phoenix_kit/integrations/validators.ex:841
+#: lib/phoenix_kit/integrations/validators.ex:911
+#: lib/phoenix_kit/integrations/validators.ex:1229
+#: lib/phoenix_kit/integrations/validators.ex:1277
+#: lib/phoenix_kit/integrations/validators.ex:1286
 #, elixir-autogen, elixir-format
 msgid "Invalid credentials"
 msgstr "Identifiants invalides"
@@ -4434,7 +4434,7 @@ msgid "Invalid integration URL"
 msgstr "URL d'intégration invalide"
 
 #: lib/phoenix_kit_web/live/components/organization_managers.ex:154
-#: lib/phoenix_kit_web/users/user_form.ex:454
+#: lib/phoenix_kit_web/users/user_form.ex:455
 #, elixir-autogen, elixir-format
 msgid "Invitation cancelled"
 msgstr "Invitation annulée"
@@ -4444,7 +4444,7 @@ msgstr "Invitation annulée"
 msgid "Invitation declined."
 msgstr "Invitation refusée."
 
-#: lib/phoenix_kit_web/users/user_form.ex:424
+#: lib/phoenix_kit_web/users/user_form.ex:425
 #, elixir-autogen, elixir-format
 msgid "Invitation sent to %{email}"
 msgstr "Invitation envoyée à %{email}"
@@ -4671,13 +4671,13 @@ msgstr "Configuration des médias"
 msgid "Media Stats"
 msgstr "Statistiques des médias"
 
-#: lib/phoenix_kit_web/users/user_form.ex:389
+#: lib/phoenix_kit_web/users/user_form.ex:390
 #, elixir-autogen, elixir-format
 msgid "Member added to organization"
 msgstr "Membre ajouté à l'organisation"
 
 #: lib/phoenix_kit_web/live/users/user_details.ex:638
-#: lib/phoenix_kit_web/users/user_form.ex:568
+#: lib/phoenix_kit_web/users/user_form.ex:569
 #, elixir-autogen, elixir-format
 msgid "Member removed from organization"
 msgstr "Membre retiré de l'organisation"
@@ -4723,11 +4723,11 @@ msgstr "Aucun jeton d'accès"
 
 #: lib/phoenix_kit/integrations/integrations.ex:1408
 #: lib/phoenix_kit/integrations/integrations.ex:1470
-#: lib/phoenix_kit/integrations/validators.ex:176
-#: lib/phoenix_kit/integrations/validators.ex:823
-#: lib/phoenix_kit/integrations/validators.ex:1042
-#: lib/phoenix_kit/integrations/validators.ex:1214
-#: lib/phoenix_kit/integrations/validators.ex:1296
+#: lib/phoenix_kit/integrations/validators.ex:177
+#: lib/phoenix_kit/integrations/validators.ex:836
+#: lib/phoenix_kit/integrations/validators.ex:1056
+#: lib/phoenix_kit/integrations/validators.ex:1228
+#: lib/phoenix_kit/integrations/validators.ex:1310
 #, elixir-autogen, elixir-format
 msgid "No credentials configured"
 msgstr "Aucun identifiant configuré"
@@ -4762,7 +4762,7 @@ msgstr "Aucune invitation en attente"
 #: lib/phoenix_kit_web/components/core/integration_picker.ex:362
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:34
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:362
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:594
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:573
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:86
 #: lib/phoenix_kit_web/live/settings/integrations.ex:347
 #, elixir-autogen, elixir-format
@@ -4772,7 +4772,7 @@ msgstr "Non connecté"
 #: lib/phoenix_kit_web/components/core/integration_picker.ex:360
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:33
 #: lib/phoenix_kit_web/components/core/integrations_ui.ex:358
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:593
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:572
 #: lib/phoenix_kit_web/live/settings/integration_form.html.heex:82
 #: lib/phoenix_kit_web/live/settings/integrations.ex:346
 #, elixir-autogen, elixir-format
@@ -4967,7 +4967,7 @@ msgid "Service"
 msgstr "Service"
 
 #: lib/phoenix_kit/integrations/integrations.ex:1573
-#: lib/phoenix_kit/integrations/validators.ex:1276
+#: lib/phoenix_kit/integrations/validators.ex:1290
 #, elixir-autogen, elixir-format
 msgid "Service error %{status}"
 msgstr "Erreur de service %{status}"
@@ -5108,7 +5108,7 @@ msgstr "Bienvenue sur votre tableau de bord personnel"
 msgid "When on, users receive a bell notification whenever an activity targets them (e.g., their post is liked)."
 msgstr "Lorsque cette option est activée, les utilisateurs reçoivent une notification lorsqu'une activité les concerne (par exemple, leur publication est aimée)."
 
-#: lib/phoenix_kit_web/users/user_form.ex:432
+#: lib/phoenix_kit_web/users/user_form.ex:433
 #, elixir-autogen, elixir-format
 msgid "You cannot invite yourself"
 msgstr "Vous ne pouvez pas vous inviter vous-même"
@@ -7567,7 +7567,7 @@ msgstr "Code de parrainage"
 
 #: lib/phoenix_kit_web/users/confirmation.html.heex:26
 #: lib/phoenix_kit_web/users/confirmation_instructions.html.heex:135
-#: lib/phoenix_kit_web/users/registration.ex:31
+#: lib/phoenix_kit_web/users/registration.ex:32
 #: lib/phoenix_kit_web/users/reset_password.html.heex:51
 #, elixir-autogen, elixir-format
 msgid "Register"
@@ -7599,7 +7599,7 @@ msgstr "Renvoyer la confirmation"
 msgid "Resend Link"
 msgstr "Renvoyer le lien"
 
-#: lib/phoenix_kit_web/users/confirmation_instructions.ex:51
+#: lib/phoenix_kit_web/users/confirmation_instructions.ex:52
 #, elixir-autogen, elixir-format
 msgid "Resend confirmation"
 msgstr "Renvoyer la confirmation"
@@ -8210,7 +8210,7 @@ msgstr "Impossible de modifier votre propre statut de confirmation"
 #: lib/phoenix_kit_web/live/users/users.ex:327
 #: lib/phoenix_kit_web/live/users/users.ex:355
 #: lib/phoenix_kit_web/live/users/users.ex:855
-#: lib/phoenix_kit_web/users/user_form.ex:1077
+#: lib/phoenix_kit_web/users/user_form.ex:1078
 #, elixir-autogen, elixir-format
 msgid "Cannot modify your own roles"
 msgstr "Impossible de modifier vos propres rôles"
@@ -8819,7 +8819,7 @@ msgid "Cannot edit a folder outside the allowed scope"
 msgstr "Impossible de modifier un dossier en dehors du périmètre autorisé"
 
 #: lib/phoenix_kit/email/core_templates.ex:252
-#: lib/phoenix_kit/notifications/channels/email.ex:155
+#: lib/phoenix_kit/notifications/channels/email.ex:157
 #: lib/phoenix_kit/notifications/messages.ex:219
 #: lib/phoenix_kit_web/components/media_browser/header.html.heex:260
 #: lib/phoenix_kit_web/components/tree_picker.ex:253
@@ -10327,14 +10327,14 @@ msgstr "Essayez un autre terme ou effacez la recherche"
 msgid "Add Storage Bucket"
 msgstr "Ajouter un bucket de stockage"
 
-#: lib/phoenix_kit_web/users/user_form.ex:1221
+#: lib/phoenix_kit_web/users/user_form.ex:1222
 #: lib/phoenix_kit_web/users/user_form.html.heex:716
 #, elixir-autogen, elixir-format
 msgid "Create User"
 msgstr "Créer un utilisateur"
 
 #: lib/phoenix_kit_web/live/users/user_details.html.heex:126
-#: lib/phoenix_kit_web/users/user_form.ex:1222
+#: lib/phoenix_kit_web/users/user_form.ex:1223
 #, elixir-autogen, elixir-format
 msgid "Edit User"
 msgstr "Modifier l'utilisateur"
@@ -10392,22 +10392,22 @@ msgstr "il y a %{n} min"
 msgid "%{provider} settings"
 msgstr "Paramètres %{provider}"
 
-#: lib/phoenix_kit/integrations/validators.ex:948
+#: lib/phoenix_kit/integrations/validators.ex:961
 #, elixir-autogen, elixir-format
 msgid "%{text} · resets %{date}"
 msgstr "%{text} · réinitialisation le %{date}"
 
-#: lib/phoenix_kit/integrations/validators.ex:937
+#: lib/phoenix_kit/integrations/validators.ex:950
 #, elixir-autogen, elixir-format
 msgid "%{type} · %{credits} credits left"
 msgstr "%{type} · %{credits} crédits restants"
 
-#: lib/phoenix_kit/integrations/validators.ex:530
+#: lib/phoenix_kit/integrations/validators.ex:537
 #, elixir-autogen, elixir-format
 msgid "AWS SES error: %{code}"
 msgstr "Erreur AWS SES : %{code}"
 
-#: lib/phoenix_kit/integrations/validators.ex:505
+#: lib/phoenix_kit/integrations/validators.ex:512
 #, elixir-autogen, elixir-format
 msgid "AWS SES is busy — try again in a moment"
 msgstr "AWS SES est occupé — réessayez dans un instant"
@@ -10493,7 +10493,7 @@ msgstr "Jeton du bot"
 msgid "BotFather replies with an HTTP API token like `123456789:ABCdef...` — copy it"
 msgstr "BotFather répond avec un jeton d'API HTTP du type `123456789:ABCdef...` — copiez-le"
 
-#: lib/phoenix_kit/integrations/validators.ex:912
+#: lib/phoenix_kit/integrations/validators.ex:925
 #, elixir-autogen, elixir-format
 msgid "Brevo error %{status}"
 msgstr "Erreur Brevo %{status}"
@@ -10548,7 +10548,7 @@ msgstr "Configuré"
 msgid "Connect your own API keys and services. Only you can see these."
 msgstr "Connectez vos propres clés API et services. Vous seul pouvez les voir."
 
-#: lib/phoenix_kit/integrations/validators.ex:1000
+#: lib/phoenix_kit/integrations/validators.ex:1013
 #, elixir-autogen, elixir-format
 msgid "Connected as @%{username}"
 msgstr "Connecté en tant que @%{username}"
@@ -10576,26 +10576,26 @@ msgstr "Copiez le jeton du bot"
 msgid "Could not add integration"
 msgstr "Impossible d'ajouter l'intégration"
 
-#: lib/phoenix_kit/integrations/validators.ex:480
-#: lib/phoenix_kit/integrations/validators.ex:486
-#: lib/phoenix_kit/integrations/validators.ex:527
+#: lib/phoenix_kit/integrations/validators.ex:487
+#: lib/phoenix_kit/integrations/validators.ex:493
 #: lib/phoenix_kit/integrations/validators.ex:534
+#: lib/phoenix_kit/integrations/validators.ex:541
 #, elixir-autogen, elixir-format
 msgid "Could not reach AWS SES"
 msgstr "Impossible de joindre AWS SES"
 
-#: lib/phoenix_kit/integrations/validators.ex:863
+#: lib/phoenix_kit/integrations/validators.ex:876
 #, elixir-autogen, elixir-format
 msgid "Could not reach Brevo"
 msgstr "Impossible de joindre Brevo"
 
-#: lib/phoenix_kit/integrations/validators.ex:1012
+#: lib/phoenix_kit/integrations/validators.ex:1026
 #, elixir-autogen, elixir-format
 msgid "Could not reach Telegram"
 msgstr "Impossible de joindre Telegram"
 
-#: lib/phoenix_kit/integrations/validators.ex:378
-#: lib/phoenix_kit/integrations/validators.ex:403
+#: lib/phoenix_kit/integrations/validators.ex:385
+#: lib/phoenix_kit/integrations/validators.ex:410
 #, elixir-autogen, elixir-format
 msgid "Could not reach the SMTP server"
 msgstr "Impossible de joindre le serveur SMTP"
@@ -10615,7 +10615,7 @@ msgstr "Impossible de faire pivoter l'image."
 msgid "Could not save"
 msgstr "Impossible d'enregistrer"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:148
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:151
 #, elixir-autogen, elixir-format
 msgid "Could not save sender identity"
 msgstr "Impossible d'enregistrer l'identité de l'expéditeur"
@@ -10640,8 +10640,8 @@ msgstr "Impossible de définir le profil d'envoi par défaut"
 msgid "Could not update aggregation."
 msgstr "Impossible de mettre à jour le regroupement."
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:162
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:286
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:165
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:289
 #, elixir-autogen, elixir-format
 msgid "Could not update default send integration"
 msgstr "Impossible de mettre à jour l'intégration d'envoi par défaut"
@@ -10671,7 +10671,7 @@ msgstr "Créer le premier profil d'envoi"
 msgid "Create send profile"
 msgstr "Créer un profil d'envoi"
 
-#: lib/phoenix_kit/integrations/validators.ex:521
+#: lib/phoenix_kit/integrations/validators.ex:528
 #, elixir-autogen, elixir-format
 msgid "Credentials are valid, but not authorised for GetSendQuota — sending was not verified"
 msgstr "Les identifiants sont valides mais non autorisés pour GetSendQuota — l'envoi n'a pas été vérifié"
@@ -10702,7 +10702,7 @@ msgstr "Profil de newsletter par défaut"
 msgid "Default Transactional Integration"
 msgstr "Intégration transactionnelle par défaut"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:278
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:281
 #, elixir-autogen, elixir-format
 msgid "Default send integration updated"
 msgstr "Intégration d'envoi par défaut mise à jour"
@@ -10746,7 +10746,7 @@ msgstr "Plus tôt cette semaine"
 msgid "Edit send profile settings"
 msgstr "Modifier les paramètres du profil d'envoi"
 
-#: lib/phoenix_kit_web/users/confirmation_instructions.ex:297
+#: lib/phoenix_kit_web/users/confirmation_instructions.ex:298
 #, elixir-autogen, elixir-format
 msgid "Email confirmed. Welcome!"
 msgstr "E-mail confirmé. Bienvenue !"
@@ -10761,7 +10761,7 @@ msgstr "Intégrations prenant en charge l'e-mail"
 msgid "Encryption"
 msgstr "Chiffrement"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:266
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:269
 #, elixir-autogen, elixir-format
 msgid "Enter a recipient email address"
 msgstr "Saisissez l'adresse e-mail d'un destinataire"
@@ -10835,15 +10835,15 @@ msgstr "TLS implicite / SMTPS"
 msgid "In-app"
 msgstr "Dans l'application"
 
-#: lib/phoenix_kit/integrations/validators.ex:374
-#: lib/phoenix_kit/integrations/validators.ex:387
+#: lib/phoenix_kit/integrations/validators.ex:381
+#: lib/phoenix_kit/integrations/validators.ex:394
 #, elixir-autogen, elixir-format
 msgid "Incomplete SMTP settings"
 msgstr "Paramètres SMTP incomplets"
 
 #: lib/phoenix_kit/integrations/bunny_cdn.ex:105
-#: lib/phoenix_kit/integrations/validators.ex:94
-#: lib/phoenix_kit/integrations/validators.ex:617
+#: lib/phoenix_kit/integrations/validators.ex:95
+#: lib/phoenix_kit/integrations/validators.ex:624
 #, elixir-autogen, elixir-format
 msgid "Incomplete credentials"
 msgstr "Identifiants incomplets"
@@ -10868,32 +10868,32 @@ msgstr "Intégration ajoutée"
 msgid "Integration removed"
 msgstr "Intégration supprimée"
 
-#: lib/phoenix_kit/integrations/validators.ex:300
+#: lib/phoenix_kit/integrations/validators.ex:301
 #, elixir-autogen, elixir-format
 msgid "Invalid %{setting}: %{value}"
 msgstr "%{setting} invalide : %{value}"
 
-#: lib/phoenix_kit/integrations/validators.ex:389
+#: lib/phoenix_kit/integrations/validators.ex:396
 #, elixir-autogen, elixir-format
 msgid "Invalid SMTP settings"
 msgstr "Paramètres SMTP invalides"
 
-#: lib/phoenix_kit/integrations/validators.ex:309
+#: lib/phoenix_kit/integrations/validators.ex:311
 #, elixir-autogen, elixir-format
 msgid "Invalid SMTP settings: %{reason}"
 msgstr "Paramètres SMTP invalides : %{reason}"
 
-#: lib/phoenix_kit/integrations/validators.ex:1005
+#: lib/phoenix_kit/integrations/validators.ex:1018
 #, elixir-autogen, elixir-format
 msgid "Invalid bot token"
 msgstr "Jeton de bot invalide"
 
-#: lib/phoenix_kit/integrations/validators.ex:282
+#: lib/phoenix_kit/integrations/validators.ex:283
 #, elixir-autogen, elixir-format
 msgid "Invalid port: %{port}"
 msgstr "Port invalide : %{port}"
 
-#: lib/phoenix_kit/integrations/validators.ex:295
+#: lib/phoenix_kit/integrations/validators.ex:296
 #, elixir-autogen, elixir-format
 msgid "Invalid timeout: %{value}"
 msgstr "Délai d'attente invalide : %{value}"
@@ -10975,7 +10975,7 @@ msgstr "Mes paramètres"
 msgid "New send profile"
 msgstr "Nouveau profil d'envoi"
 
-#: lib/phoenix_kit/integrations/validators.ex:987
+#: lib/phoenix_kit/integrations/validators.ex:1000
 #, elixir-autogen, elixir-format
 msgid "No bot token configured"
 msgstr "Aucun jeton de bot configuré"
@@ -11000,7 +11000,7 @@ msgstr "Aucune intégration personnelle pour l'instant"
 msgid "No send profiles yet"
 msgstr "Aucun profil d'envoi pour l'instant"
 
-#: lib/phoenix_kit/integrations/validators.ex:286
+#: lib/phoenix_kit/integrations/validators.ex:287
 #, elixir-autogen, elixir-format
 msgid "No system CA certificates found, so the relay's certificate cannot be verified"
 msgstr "Aucun certificat CA système trouvé, le certificat du relais ne peut donc pas être vérifié"
@@ -11065,7 +11065,7 @@ msgstr "Pause entre les envois (secondes)"
 msgid "Persistent sessions last 60 days. Magic-link and social logins have no checkbox to tick, so they follow the default above. Turning the first option off hides the checkbox everywhere and keeps every login to the browser session."
 msgstr "Les sessions persistantes durent 60 jours. Les connexions par lien magique et via les réseaux sociaux n'ont pas de case à cocher et suivent donc la valeur par défaut ci-dessus. Désactiver la première option masque la case partout et limite chaque connexion à la session du navigateur."
 
-#: lib/phoenix_kit/integrations/validators.ex:921
+#: lib/phoenix_kit/integrations/validators.ex:934
 #, elixir-autogen, elixir-format
 msgid "Plan: %{entries}"
 msgstr "Forfait : %{entries}"
@@ -11085,7 +11085,7 @@ msgstr "Redirections après connexion"
 msgid "Profile Details"
 msgstr "Détails du profil"
 
-#: lib/phoenix_kit/integrations/validators.ex:561
+#: lib/phoenix_kit/integrations/validators.ex:568
 #, elixir-autogen, elixir-format
 msgid "Quota: %{sent} / %{max} sent last 24h · max %{rate}/s"
 msgstr "Quota : %{sent} / %{max} envoyés sur les dernières 24 h · max %{rate}/s"
@@ -11106,8 +11106,8 @@ msgstr "Limite par jour"
 msgid "Rate per hour"
 msgstr "Limite par heure"
 
-#: lib/phoenix_kit/integrations/validators.ex:100
-#: lib/phoenix_kit/integrations/validators.ex:179
+#: lib/phoenix_kit/integrations/validators.ex:101
+#: lib/phoenix_kit/integrations/validators.ex:180
 #, elixir-autogen, elixir-format
 msgid "Region is required"
 msgstr "La région est obligatoire"
@@ -11169,7 +11169,7 @@ msgstr "Ensemble de configuration SES appliqué à chaque envoi depuis ce profil
 msgid "SMTP has no per-profile provider settings — relay, port and TLS come from the integration itself."
 msgstr "SMTP n'a pas de paramètres de fournisseur par profil — le relais, le port et le TLS proviennent de l'intégration elle-même."
 
-#: lib/phoenix_kit/integrations/validators.ex:406
+#: lib/phoenix_kit/integrations/validators.ex:413
 #, elixir-autogen, elixir-format
 msgid "SMTP server rejected the connection"
 msgstr "Le serveur SMTP a rejeté la connexion"
@@ -11237,23 +11237,23 @@ msgstr "Envoyer un e-mail de test"
 msgid "Sender ID"
 msgstr "ID de l'expéditeur"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:99
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:102
 #: lib/phoenix_kit_web/live/settings/email_sending.html.heex:27
 #, elixir-autogen, elixir-format
 msgid "Sender Identity"
 msgstr "Identité de l'expéditeur"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:136
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:139
 #, elixir-autogen, elixir-format
 msgid "Sender identity updated"
 msgstr "Identité de l'expéditeur mise à jour"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:139
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:142
 #, elixir-autogen, elixir-format
 msgid "Sender identity updated, but %{email} is not a full address — the email tracking module will silently skip logging messages sent from it."
 msgstr "Identité de l'expéditeur mise à jour, mais %{email} n'est pas une adresse complète — le module de suivi des e-mails n'enregistrera pas les messages envoyés depuis celle-ci, sans le signaler."
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:70
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:73
 #, elixir-autogen, elixir-format
 msgid "Sender identity, transport, and the default integration used to deliver outbound email"
 msgstr "Identité de l'expéditeur, transport et intégration par défaut utilisée pour distribuer le courrier sortant"
@@ -11283,7 +11283,7 @@ msgstr "Mailer statique : mailer PhoenixKit intégré"
 msgid "Static mailer: parent app mailer (%{module})"
 msgstr "Mailer statique : mailer de l'application parente (%{module})"
 
-#: lib/phoenix_kit/integrations/validators.ex:400
+#: lib/phoenix_kit/integrations/validators.ex:407
 #, elixir-autogen, elixir-format
 msgid "TLS handshake failed"
 msgstr "La négociation TLS a échoué"
@@ -11302,23 +11302,23 @@ msgstr "Tags"
 msgid "Telegram"
 msgstr "Telegram"
 
-#: lib/phoenix_kit/integrations/validators.ex:1008
+#: lib/phoenix_kit/integrations/validators.ex:1021
 #, elixir-autogen, elixir-format
 msgid "Telegram error %{status}"
 msgstr "Erreur Telegram %{status}"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:113
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:116
 #: lib/phoenix_kit_web/live/settings/email_sending.html.heex:424
 #, elixir-autogen, elixir-format
 msgid "Test Send"
 msgstr "Envoi de test"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:299
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:302
 #, elixir-autogen, elixir-format
 msgid "Test email from %{site}"
 msgstr "E-mail de test depuis %{site}"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:346
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:349
 #, elixir-autogen, elixir-format
 msgid "Test email sent to %{recipient}"
 msgstr "E-mail de test envoyé à %{recipient}"
@@ -11338,12 +11338,12 @@ msgstr "Ce compte est désactivé."
 msgid "That is already your account."
 msgstr "C'est déjà votre compte."
 
-#: lib/phoenix_kit/integrations/validators.ex:290
+#: lib/phoenix_kit/integrations/validators.ex:291
 #, elixir-autogen, elixir-format
 msgid "The CA certificate is not a valid PEM bundle (expected a -----BEGIN CERTIFICATE----- block)"
 msgstr "Le certificat CA n'est pas un ensemble PEM valide (un bloc -----BEGIN CERTIFICATE----- était attendu)"
 
-#: lib/phoenix_kit/integrations/probe.ex:143
+#: lib/phoenix_kit/integrations/probe.ex:150
 #, elixir-autogen, elixir-format
 msgid "The service did not respond in time"
 msgstr "Le service n'a pas répondu à temps"
@@ -11369,7 +11369,7 @@ msgstr "Cette adresse d'expéditeur ne peut pas être journalisée"
 msgid "Timeout (seconds)"
 msgstr "Délai d'attente (secondes)"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:101
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:104
 #: lib/phoenix_kit_web/live/settings/email_sending.html.heex:248
 #, elixir-autogen, elixir-format
 msgid "Transport"
@@ -11497,7 +11497,7 @@ msgstr "en ligne"
 msgid "status unknown"
 msgstr "statut inconnu"
 
-#: lib/phoenix_kit/integrations/validators.ex:559
+#: lib/phoenix_kit/integrations/validators.ex:566
 #: lib/phoenix_kit_web/components/core/ses_region_check.ex:204
 #, elixir-autogen, elixir-format
 msgid "unlimited"
@@ -11699,7 +11699,7 @@ msgstr "Vous n'avez pas la permission de modifier la confirmation de cet utilisa
 
 #: lib/phoenix_kit_web/live/users/user_details.ex:808
 #: lib/phoenix_kit_web/live/users/users.ex:549
-#: lib/phoenix_kit_web/users/user_form.ex:474
+#: lib/phoenix_kit_web/users/user_form.ex:475
 #, elixir-autogen, elixir-format
 msgid "You don't have permission to change this user's status"
 msgstr "Vous n'avez pas la permission de modifier le statut de cet utilisateur"
@@ -11709,7 +11709,7 @@ msgstr "Vous n'avez pas la permission de modifier le statut de cet utilisateur"
 msgid "You don't have permission to delete this user"
 msgstr "Vous n'avez pas la permission de supprimer cet utilisateur"
 
-#: lib/phoenix_kit_web/users/user_form.ex:595
+#: lib/phoenix_kit_web/users/user_form.ex:596
 #, elixir-autogen, elixir-format
 msgid "You don't have permission to manage this user's credentials"
 msgstr "Vous n'avez pas la permission de gérer les identifiants de cet utilisateur"
@@ -11734,7 +11734,7 @@ msgstr "Console AWS → Amazon Bedrock → API keys (clé de longue durée)"
 msgid "Access requested."
 msgstr "Accès demandé."
 
-#: lib/phoenix_kit/integrations/validators.ex:155
+#: lib/phoenix_kit/integrations/validators.ex:156
 #, elixir-autogen, elixir-format
 msgid "Account %{id}"
 msgstr "Compte %{id}"
@@ -11769,7 +11769,7 @@ msgstr "Les e-mails d'authentification contiennent des jetons à usage unique, e
 msgid "Bedrock API key"
 msgstr "Clé d'API Bedrock"
 
-#: lib/phoenix_kit/integrations/validators.ex:225
+#: lib/phoenix_kit/integrations/validators.ex:226
 #, elixir-autogen, elixir-format
 msgid "Bedrock error %{status}"
 msgstr "Erreur Bedrock %{status}"
@@ -11810,7 +11810,7 @@ msgstr "Copiez la clé (affichée une seule fois, `ABSK…`) et collez-la dans l
 msgid "Copy the token and paste it into the form above"
 msgstr "Copiez le jeton et collez-le dans le formulaire ci-dessus"
 
-#: lib/phoenix_kit/integrations/validators.ex:229
+#: lib/phoenix_kit/integrations/validators.ex:230
 #, elixir-autogen, elixir-format
 msgid "Could not reach Bedrock in %{region}"
 msgstr "Impossible de joindre Bedrock dans %{region}"
@@ -11820,7 +11820,7 @@ msgstr "Impossible de joindre Bedrock dans %{region}"
 msgid "Could not send that request."
 msgstr "Cette demande n'a pas pu être envoyée."
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:186
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:189
 #, elixir-autogen, elixir-format
 msgid "Could not update the mailbox setting"
 msgstr "Impossible de mettre à jour le paramètre de la boîte aux lettres"
@@ -11918,13 +11918,13 @@ msgid "In the AI module, create an endpoint pointing at this connection with a `
 msgstr "Dans le module IA, créez un endpoint pointant vers cette connexion avec un modèle `gpt-oss` et une URL de base dans la MÊME région que cette clé"
 
 #: lib/phoenix_kit/aws/infrastructure_setup.ex:351
-#: lib/phoenix_kit/integrations/validators.ex:104
-#: lib/phoenix_kit/integrations/validators.ex:183
+#: lib/phoenix_kit/integrations/validators.ex:105
+#: lib/phoenix_kit/integrations/validators.ex:184
 #, elixir-autogen, elixir-format
 msgid "Invalid region format (expected e.g. eu-central-1)"
 msgstr "Format de région invalide (attendu p. ex. eu-central-1)"
 
-#: lib/phoenix_kit/integrations/validators.ex:219
+#: lib/phoenix_kit/integrations/validators.ex:220
 #, elixir-autogen, elixir-format
 msgid "Key authenticated but not authorised in %{region} — allow bedrock:CallWithBearerToken (and ListFoundationModels) on its IAM identity, or check the key was issued for this region"
 msgstr "Clé authentifiée mais non autorisée dans %{region} — autorisez bedrock:CallWithBearerToken (et ListFoundationModels) sur son identité IAM, ou vérifiez que la clé a bien été émise pour cette région"
@@ -11939,12 +11939,12 @@ msgstr "Permet de taper @ pour mentionner quelqu'un et # pour lier un enregistre
 msgid "Local dev mailbox"
 msgstr "Boîte aux lettres de développement locale"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:177
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:180
 #, elixir-autogen, elixir-format
 msgid "Local mailbox disabled — outgoing dev mail goes to the server log"
 msgstr "Boîte aux lettres locale désactivée — les e-mails de développement sortants vont dans le journal du serveur"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:173
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:176
 #, elixir-autogen, elixir-format
 msgid "Local mailbox enabled — tokens in auth mail are now readable at /dev/mailbox"
 msgstr "Boîte aux lettres locale activée — les jetons des e-mails d'authentification sont désormais lisibles sur /dev/mailbox"
@@ -11954,7 +11954,7 @@ msgstr "Boîte aux lettres locale activée — les jetons des e-mails d'authenti
 msgid "Mentions and record links"
 msgstr "Mentions et liens vers des enregistrements"
 
-#: lib/phoenix_kit/integrations/validators.ex:243
+#: lib/phoenix_kit/integrations/validators.ex:244
 #, elixir-autogen, elixir-format
 msgid "Model catalog in %{region}: %{count} (grants are configured separately)"
 msgstr "Catalogue de modèles dans %{region} : %{count} (les autorisations se configurent séparément)"
@@ -12404,10 +12404,10 @@ msgstr "Impossible de supprimer votre compte principal."
 msgid "Context switching is not enabled"
 msgstr "Le changement de contexte n'est pas activé"
 
-#: lib/phoenix_kit/integrations/validators.ex:685
-#: lib/phoenix_kit/integrations/validators.ex:692
-#: lib/phoenix_kit/integrations/validators.ex:794
-#: lib/phoenix_kit/integrations/validators.ex:802
+#: lib/phoenix_kit/integrations/validators.ex:695
+#: lib/phoenix_kit/integrations/validators.ex:705
+#: lib/phoenix_kit/integrations/validators.ex:807
+#: lib/phoenix_kit/integrations/validators.ex:815
 #, elixir-autogen, elixir-format
 msgid "Could not reach the storage endpoint"
 msgstr "Impossible de joindre l'endpoint de stockage"
@@ -12422,7 +12422,7 @@ msgstr "Impossible de supprimer le compte."
 msgid "Could not switch account."
 msgstr "Impossible de changer de compte."
 
-#: lib/phoenix_kit/integrations/validators.ex:780
+#: lib/phoenix_kit/integrations/validators.ex:793
 #, elixir-autogen, elixir-format
 msgid "Credentials are valid, but not allowed to list buckets — bucket access was not verified"
 msgstr "Les identifiants sont valides, mais non autorisés à lister les buckets — l'accès aux buckets n'a pas été vérifié"
@@ -12442,7 +12442,7 @@ msgstr "Suit noindex"
 msgid "If that email address exists, a magic link has been sent."
 msgstr "Si cette adresse e-mail existe, un lien magique a été envoyé."
 
-#: lib/phoenix_kit_web/users/confirmation_instructions.ex:321
+#: lib/phoenix_kit_web/users/confirmation_instructions.ex:322
 #, elixir-autogen, elixir-format
 msgid "If your email is in our system and it has not been confirmed yet, you will receive an email with instructions shortly."
 msgstr "Si votre adresse e-mail figure dans notre système et n'a pas encore été confirmée, vous recevrez sous peu un e-mail contenant des instructions."
@@ -12567,7 +12567,7 @@ msgstr "Mot de passe mis à jour avec succès !"
 
 #: lib/phoenix_kit_web/users/magic_link_registration.ex:38
 #: lib/phoenix_kit_web/users/magic_link_registration.ex:163
-#: lib/phoenix_kit_web/users/registration.ex:202
+#: lib/phoenix_kit_web/users/registration.ex:203
 #, elixir-autogen, elixir-format
 msgid "Registration is currently disabled."
 msgstr "L'inscription est actuellement désactivée."
@@ -12614,12 +12614,12 @@ msgstr "Exception du plan du site"
 msgid "Something went wrong"
 msgstr "Une erreur s'est produite"
 
-#: lib/phoenix_kit/integrations/validators.ex:797
+#: lib/phoenix_kit/integrations/validators.ex:810
 #, elixir-autogen, elixir-format
 msgid "Storage error: %{code}"
 msgstr "Erreur de stockage : %{code}"
 
-#: lib/phoenix_kit/integrations/validators.ex:791
+#: lib/phoenix_kit/integrations/validators.ex:804
 #, elixir-autogen, elixir-format
 msgid "Storage service is busy — try again in a moment"
 msgstr "Le service de stockage est occupé — réessayez dans un instant"
@@ -12682,7 +12682,7 @@ msgid "User registration is currently disabled."
 msgstr "L'inscription des utilisateurs est actuellement désactivée."
 
 #: lib/phoenix_kit_web/users/magic_link_registration_request.ex:67
-#: lib/phoenix_kit_web/users/registration.ex:137
+#: lib/phoenix_kit_web/users/registration.ex:138
 #, elixir-autogen, elixir-format
 msgid "User registration is currently disabled. Please contact an administrator."
 msgstr "L'inscription des utilisateurs est actuellement désactivée. Veuillez contacter un administrateur."
@@ -14068,12 +14068,12 @@ msgstr "Page d'accueil pour les visiteurs non connectés"
 msgid "Where a visitor who isn't signed in lands — including right after logging out. Empty = the sign-in page."
 msgstr "Où atterrit un visiteur non connecté, y compris juste après la déconnexion. Vide = la page de connexion."
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:110
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:113
 #, elixir-autogen, elixir-format
 msgid "Default Integration"
 msgstr "Intégration par défaut"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:104
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:107
 #, elixir-autogen, elixir-format
 msgid "Local Dev Mailbox"
 msgstr "Boîte aux lettres de développement locale"
@@ -14195,12 +14195,12 @@ msgstr "Mettre à jour l'e-mail et renvoyer la confirmation"
 msgid "Updating..."
 msgstr "Mise à jour en cours..."
 
-#: lib/phoenix_kit_web/users/confirmation_instructions.ex:239
+#: lib/phoenix_kit_web/users/confirmation_instructions.ex:240
 #, elixir-autogen, elixir-format
 msgid "We've sent a confirmation link to %{email}. Click it to finish updating your email — that also confirms your account."
 msgstr "Nous avons envoyé un lien de confirmation à %{email}. Cliquez dessus pour terminer la mise à jour de votre e-mail — cela confirme également votre compte."
 
-#: lib/phoenix_kit_web/users/confirmation_instructions.ex:332
+#: lib/phoenix_kit_web/users/confirmation_instructions.ex:333
 #, elixir-autogen, elixir-format
 msgid "We've sent a new confirmation link to %{email}."
 msgstr "Nous avons envoyé un nouveau lien de confirmation à %{email}."
@@ -14246,7 +14246,7 @@ msgstr "E-mails en masse"
 
 #: lib/phoenix_kit/dashboard/admin_tabs.ex:470
 #: lib/phoenix_kit_web/live/settings/email_preview.ex:52
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:67
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:70
 #, elixir-autogen, elixir-format
 msgid "Emails Transactional"
 msgstr "E-mails transactionnels"
@@ -14271,7 +14271,7 @@ msgstr "Aucun module n'est actuellement activé."
 msgid "Service-wide default profile used by newsletter broadcasts. Transactional mail (auth, notifications) is routed by the Default Transactional Integration on the Emails Transactional page."
 msgstr "Profil par défaut de l'ensemble du service, utilisé pour les envois de newsletters. Le courrier transactionnel (authentification, notifications) est acheminé par l'intégration transactionnelle par défaut, sur la page « E-mails transactionnels »."
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:302
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:305
 #, elixir-autogen, elixir-format
 msgid "This is a test email sent from the Emails Transactional settings page."
 msgstr "Ceci est un e-mail de test envoyé depuis la page de paramètres « E-mails transactionnels »."
@@ -14352,7 +14352,7 @@ msgstr "Paniers"
 msgid "Support tickets"
 msgstr "Tickets d'assistance"
 
-#: lib/phoenix_kit_web/users/confirmation_instructions.ex:356
+#: lib/phoenix_kit_web/users/confirmation_instructions.ex:361
 #, elixir-autogen, elixir-format
 msgid "We couldn't send that email just now — please try again in a moment."
 msgstr "Nous n'avons pas pu envoyer cet e-mail à l'instant — veuillez réessayer dans un instant."
@@ -14367,13 +14367,13 @@ msgstr "Seront anonymisés (conservés sans données personnelles) :"
 msgid "Will be permanently deleted:"
 msgstr "Seront définitivement supprimés :"
 
-#: lib/phoenix_kit_web/users/confirmation_instructions.ex:213
-#: lib/phoenix_kit_web/users/confirmation_instructions.ex:340
+#: lib/phoenix_kit_web/users/confirmation_instructions.ex:214
+#: lib/phoenix_kit_web/users/confirmation_instructions.ex:341
 #, elixir-autogen, elixir-format
 msgid "You've asked for this a few times already — please wait a few minutes and try again."
 msgstr "Vous avez déjà demandé cela plusieurs fois — veuillez patienter quelques minutes puis réessayer."
 
-#: lib/phoenix_kit_web/users/confirmation_instructions.ex:347
+#: lib/phoenix_kit_web/users/confirmation_instructions.ex:348
 #, elixir-autogen, elixir-format
 msgid "Your email is already confirmed."
 msgstr "Votre adresse e-mail est déjà confirmée."
@@ -14546,12 +14546,12 @@ msgstr "Configuration OAuth rechargée depuis la base de données"
 msgid "Added By"
 msgstr "Ajouté par"
 
-#: lib/phoenix_kit_web/users/user_form.ex:681
+#: lib/phoenix_kit_web/users/user_form.ex:682
 #, elixir-autogen, elixir-format
 msgid "User created, but the confirmation email could not be sent."
 msgstr "Utilisateur créé, mais l'e-mail de confirmation n'a pas pu être envoyé."
 
-#: lib/phoenix_kit_web/users/user_form.ex:678
+#: lib/phoenix_kit_web/users/user_form.ex:679
 #, elixir-autogen, elixir-format
 msgid "User created. A confirmation email was sent."
 msgstr "Utilisateur créé. Un e-mail de confirmation a été envoyé."
@@ -14914,12 +14914,12 @@ msgstr "Identifiant API"
 msgid "API password"
 msgstr "Mot de passe API"
 
-#: lib/phoenix_kit/integrations/validators.ex:1125
+#: lib/phoenix_kit/integrations/validators.ex:1139
 #, elixir-autogen, elixir-format
 msgid "Balance: $%{amount}"
 msgstr "Solde : $%{amount}"
 
-#: lib/phoenix_kit/integrations/validators.ex:1129
+#: lib/phoenix_kit/integrations/validators.ex:1143
 #, elixir-autogen, elixir-format
 msgid "Balance: $%{amount} — add funds before running searches"
 msgstr "Solde : $%{amount} — ajoutez des fonds avant de lancer des recherches"
@@ -14929,12 +14929,12 @@ msgstr "Solde : $%{amount} — ajoutez des fonds avant de lancer des recherches"
 msgid "Copy the key from [API Key](https://serpapi.com/manage-api-key) and paste it into the form above"
 msgstr "Copiez la clé depuis [API Key](https://serpapi.com/manage-api-key) et collez-la dans le formulaire ci-dessus"
 
-#: lib/phoenix_kit/integrations/validators.ex:1071
+#: lib/phoenix_kit/integrations/validators.ex:1085
 #, elixir-autogen, elixir-format
 msgid "Could not reach DataForSEO"
 msgstr "Impossible de joindre DataForSEO"
 
-#: lib/phoenix_kit/integrations/validators.ex:1326
+#: lib/phoenix_kit/integrations/validators.ex:1340
 #, elixir-autogen, elixir-format
 msgid "Could not reach SerpApi"
 msgstr "Impossible de joindre SerpApi"
@@ -14949,22 +14949,22 @@ msgstr "Créez un compte sur [DataForSEO](https://app.dataforseo.com/register) �
 msgid "DataForSEO"
 msgstr "DataForSEO"
 
-#: lib/phoenix_kit/integrations/validators.ex:1195
+#: lib/phoenix_kit/integrations/validators.ex:1209
 #, elixir-autogen, elixir-format
 msgid "DataForSEO error %{code}"
 msgstr "Erreur DataForSEO %{code}"
 
-#: lib/phoenix_kit/integrations/validators.ex:1188
+#: lib/phoenix_kit/integrations/validators.ex:1202
 #, elixir-autogen, elixir-format
 msgid "DataForSEO error %{code}: %{message}"
 msgstr "Erreur DataForSEO %{code} : %{message}"
 
-#: lib/phoenix_kit/integrations/validators.ex:1113
+#: lib/phoenix_kit/integrations/validators.ex:1127
 #, elixir-autogen, elixir-format
 msgid "DataForSEO error %{status}"
 msgstr "Erreur DataForSEO %{status}"
 
-#: lib/phoenix_kit/integrations/validators.ex:1171
+#: lib/phoenix_kit/integrations/validators.ex:1185
 #, elixir-autogen, elixir-format
 msgid "DataForSEO has paused this account — contact their support"
 msgstr "DataForSEO a suspendu ce compte — contactez leur support"
@@ -14984,12 +14984,12 @@ msgstr "Obtenez votre clé API"
 msgid "Get your API login and password"
 msgstr "Obtenez votre identifiant et votre mot de passe API"
 
-#: lib/phoenix_kit/integrations/validators.ex:1347
+#: lib/phoenix_kit/integrations/validators.ex:1361
 #, elixir-autogen, elixir-format
 msgid "Invalid API key"
 msgstr "Clé API invalide"
 
-#: lib/phoenix_kit/integrations/validators.ex:1159
+#: lib/phoenix_kit/integrations/validators.ex:1173
 #, elixir-autogen, elixir-format
 msgid "Invalid API login or password — use the API password from the API Access page, not the one you sign in with"
 msgstr "Identifiant ou mot de passe API invalide — utilisez le mot de passe API de la page API Access, pas celui de connexion"
@@ -15019,17 +15019,17 @@ msgstr "Résultats des moteurs de recherche, données de mots-clés et SEO — p
 msgid "SerpApi"
 msgstr "SerpApi"
 
-#: lib/phoenix_kit/integrations/validators.ex:1358
+#: lib/phoenix_kit/integrations/validators.ex:1372
 #, elixir-autogen, elixir-format
 msgid "SerpApi error %{status}"
 msgstr "Erreur SerpApi %{status}"
 
-#: lib/phoenix_kit/integrations/validators.ex:1351
+#: lib/phoenix_kit/integrations/validators.ex:1365
 #, elixir-autogen, elixir-format
 msgid "SerpApi error %{status}: %{message}"
 msgstr "Erreur SerpApi %{status} : %{message}"
 
-#: lib/phoenix_kit/integrations/validators.ex:1338
+#: lib/phoenix_kit/integrations/validators.ex:1352
 #, elixir-autogen, elixir-format
 msgid "SerpApi error: %{message}"
 msgstr "Erreur SerpApi : %{message}"
@@ -15054,30 +15054,30 @@ msgstr "Le mot de passe API est généré pour vous et diffère de votre mot de 
 msgid "The e-mail address of your DataForSEO account"
 msgstr "L'adresse e-mail de votre compte DataForSEO"
 
-#: lib/phoenix_kit/integrations/validators.ex:1165
+#: lib/phoenix_kit/integrations/validators.ex:1179
 #, elixir-autogen, elixir-format
 msgid "This DataForSEO account is not verified yet"
 msgstr "Ce compte DataForSEO n'est pas encore vérifié"
 
-#: lib/phoenix_kit/integrations/validators.ex:1168
+#: lib/phoenix_kit/integrations/validators.ex:1182
 #, elixir-autogen, elixir-format
 msgid "This DataForSEO account needs funds — top up the balance"
 msgstr "Ce compte DataForSEO manque de fonds — rechargez le solde"
 
-#: lib/phoenix_kit/integrations/validators.ex:1174
+#: lib/phoenix_kit/integrations/validators.ex:1188
 #, elixir-autogen, elixir-format
 msgid "Too many requests to DataForSEO — try again in a minute"
 msgstr "Trop de requêtes vers DataForSEO — réessayez dans une minute"
 
-#: lib/phoenix_kit/integrations/validators.ex:1072
-#: lib/phoenix_kit/integrations/validators.ex:1110
+#: lib/phoenix_kit/integrations/validators.ex:1086
+#: lib/phoenix_kit/integrations/validators.ex:1124
 #, elixir-autogen, elixir-format
 msgid "Unexpected answer from DataForSEO"
 msgstr "Réponse inattendue de DataForSEO"
 
-#: lib/phoenix_kit/integrations/validators.ex:1327
 #: lib/phoenix_kit/integrations/validators.ex:1341
-#: lib/phoenix_kit/integrations/validators.ex:1345
+#: lib/phoenix_kit/integrations/validators.ex:1355
+#: lib/phoenix_kit/integrations/validators.ex:1359
 #, elixir-autogen, elixir-format
 msgid "Unexpected answer from SerpApi"
 msgstr "Réponse inattendue de SerpApi"
@@ -15092,27 +15092,27 @@ msgstr "Dans serpapi.com/manage-api-key"
 msgid "Test Connection does not use up a search. It shows your plan and how many searches are left."
 msgstr "« Tester la connexion » ne consomme aucune recherche. Il affiche votre forfait et le nombre de recherches restantes."
 
-#: lib/phoenix_kit/integrations/validators.ex:1370
+#: lib/phoenix_kit/integrations/validators.ex:1384
 #, elixir-autogen, elixir-format
 msgid "Account status: %{status}"
 msgstr "Statut du compte : %{status}"
 
-#: lib/phoenix_kit/integrations/validators.ex:1391
+#: lib/phoenix_kit/integrations/validators.ex:1405
 #, elixir-autogen, elixir-format
 msgid "No searches left"
 msgstr "Plus aucune recherche disponible"
 
-#: lib/phoenix_kit/integrations/validators.ex:1390
+#: lib/phoenix_kit/integrations/validators.ex:1404
 #, elixir-autogen, elixir-format
 msgid "Searches left: %{left}"
 msgstr "Recherches restantes : %{left}"
 
-#: lib/phoenix_kit/integrations/validators.ex:1178
+#: lib/phoenix_kit/integrations/validators.ex:1192
 #, elixir-autogen, elixir-format
 msgid "This DataForSEO account has reached its daily spending limit — raise it on app.dataforseo.com"
 msgstr "Ce compte DataForSEO a atteint sa limite de dépenses quotidienne — augmentez-la sur app.dataforseo.com"
 
-#: lib/phoenix_kit/integrations/validators.ex:1184
+#: lib/phoenix_kit/integrations/validators.ex:1198
 #, elixir-autogen, elixir-format
 msgid "Too many requests to DataForSEO at once — try again shortly"
 msgstr "Trop de requêtes simultanées vers DataForSEO — réessayez dans un instant"
@@ -16419,7 +16419,7 @@ msgstr "Impossible de supprimer le fichier"
 msgid "Registration is currently disabled. Contact an administrator for access."
 msgstr "L'inscription est actuellement désactivée. Contactez un administrateur pour obtenir l'accès."
 
-#: lib/phoenix_kit_web/users/user_form.ex:829
+#: lib/phoenix_kit_web/users/user_form.ex:830
 #, elixir-autogen, elixir-format
 msgid "Saved, but the password, email and username were not changed — you don't have permission to manage this user's credentials."
 msgstr "Enregistré, mais le mot de passe, l'e-mail et le nom d'utilisateur n'ont pas été modifiés : vous n'avez pas la permission de gérer les identifiants de cet utilisateur."
@@ -16536,17 +16536,17 @@ msgstr "Le bucket peut être lu, écrit et vidé de ses fichiers"
 msgid "The bucket's r2.dev or custom domain. Without one, files are served through this server."
 msgstr "Le domaine r2.dev ou personnalisé du bucket. Sans lui, les fichiers sont servis par ce serveur."
 
-#: lib/phoenix_kit/integrations/validators.ex:636
+#: lib/phoenix_kit/integrations/validators.ex:643
 #, elixir-autogen, elixir-format
 msgid "The endpoint is not a usable host or URL"
 msgstr "Le point de terminaison n'est ni un hôte ni une URL utilisable"
 
-#: lib/phoenix_kit/integrations/validators.ex:642
+#: lib/phoenix_kit/integrations/validators.ex:649
 #, elixir-autogen, elixir-format
 msgid "The endpoint must not be a local, private or metadata address"
 msgstr "Le point de terminaison ne doit pas être une adresse locale, privée ou de métadonnées"
 
-#: lib/phoenix_kit/integrations/validators.ex:639
+#: lib/phoenix_kit/integrations/validators.ex:646
 #, elixir-autogen, elixir-format
 msgid "The endpoint must use https"
 msgstr "Le point de terminaison doit utiliser https"
@@ -16803,7 +16803,7 @@ msgstr "Couleur d'accent"
 msgid "Account confirmation"
 msgstr "Confirmation du compte"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:100
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:103
 #: lib/phoenix_kit_web/live/settings/email_sending.html.heex:96
 #, elixir-autogen, elixir-format
 msgid "Branding"
@@ -16840,17 +16840,17 @@ msgstr "Modifiez le logo, le nom du site ou l'URL du site dans Paramètres → G
 msgid "Core"
 msgstr "Noyau"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:252
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:255
 #, elixir-autogen, elixir-format
 msgid "Could not save the accent colour"
 msgstr "Impossible d'enregistrer la couleur d'accent"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:246
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:249
 #, elixir-autogen, elixir-format
 msgid "Email accent colour reset to the default"
 msgstr "Couleur d'accent des e-mails rétablie par défaut"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:247
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:250
 #, elixir-autogen, elixir-format
 msgid "Email accent colour updated"
 msgstr "Couleur d'accent des e-mails mise à jour"
@@ -16870,7 +16870,7 @@ msgstr "Aperçu des e-mails"
 msgid "Empty file, ignored"
 msgstr "Fichier vide, ignoré"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:534
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:513
 #, elixir-autogen, elixir-format
 msgid "Enter the colour as #RRGGBB, for example #1d4ed8"
 msgstr "Saisissez la couleur au format #RRGGBB, par exemple #1d4ed8"
@@ -17108,7 +17108,7 @@ msgstr "Impossible d'afficher cet e-mail : %{reason}"
 msgid "To override, create"
 msgstr "Pour remplacer, créez"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:601
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:580
 #, elixir-autogen, elixir-format
 msgid "Used for buttons and links in every email, and for the accent bar of the standard layout. Leave blank for neutral buttons and links (%{color}) and no accent bar. Email files read it as %{placeholder}."
 msgstr "Utilisée pour les boutons et les liens de chaque e-mail, et pour la barre d'accent de la mise en page standard. Laissez vide pour des boutons et des liens neutres (%{color}) et aucune barre d'accent. Les fichiers d'e-mail la lisent sous la forme %{placeholder}."
@@ -18299,7 +18299,7 @@ msgstr "Une notification envoyée par e-mail, une à une ou en résumé, lorsque
 msgid "Acme Ltd commented on your order"
 msgstr "Acme Ltd a commenté votre commande"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:207
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:210
 #, elixir-autogen, elixir-format
 msgid "Could not update the welcome email setting"
 msgstr "Impossible de mettre à jour le réglage de l'e-mail de bienvenue"
@@ -18375,12 +18375,12 @@ msgstr "Bienvenue"
 msgid "Welcome email"
 msgstr "E-mail de bienvenue"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:198
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:201
 #, elixir-autogen, elixir-format
 msgid "Welcome email switched off"
 msgstr "E-mail de bienvenue désactivé"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:197
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:200
 #, elixir-autogen, elixir-format
 msgid "Welcome email switched on"
 msgstr "E-mail de bienvenue activé"
@@ -22097,7 +22097,7 @@ msgstr "Vous ne pouvez attribuer que des rôles dont vous détenez les permissio
 
 #: lib/phoenix_kit_web/live/users/user_details.ex:937
 #: lib/phoenix_kit_web/live/users/users.ex:861
-#: lib/phoenix_kit_web/users/user_form.ex:1085
+#: lib/phoenix_kit_web/users/user_form.ex:1086
 #, elixir-autogen, elixir-format
 msgid "Not changed — you can only give or take away roles whose permissions you hold: %{roles}"
 msgstr "Non modifié — vous ne pouvez attribuer ou retirer que des rôles dont vous détenez les permissions : %{roles}"
@@ -25122,7 +25122,7 @@ msgstr "Annulée :"
 msgid "Cannot deactivate if this is the last active Owner in the system."
 msgstr "Impossible de désactiver : il s'agit du dernier Propriétaire actif du système."
 
-#: lib/phoenix_kit_web/users/user_form.ex:505
+#: lib/phoenix_kit_web/users/user_form.ex:506
 #, elixir-autogen, elixir-format
 msgid "Cannot deactivate the last Owner. Assign the Owner role to another user first."
 msgstr "Impossible de désactiver le dernier Propriétaire. Attribuez d'abord le rôle Propriétaire à un autre utilisateur."
@@ -25142,8 +25142,8 @@ msgstr "Impossible de modifier son propre statut"
 msgid "Cannot modify this user's status"
 msgstr "Impossible de modifier le statut de cet utilisateur"
 
-#: lib/phoenix_kit_web/users/user_form.ex:305
-#: lib/phoenix_kit_web/users/user_form.ex:357
+#: lib/phoenix_kit_web/users/user_form.ex:306
+#: lib/phoenix_kit_web/users/user_form.ex:358
 #, elixir-autogen, elixir-format
 msgid "Cannot remove Owner role from the last Owner."
 msgstr "Impossible de retirer le rôle Propriétaire au dernier Propriétaire."
@@ -25376,7 +25376,7 @@ msgstr "Échec de la régénération : %{reason}"
 msgid "Failed to reorder languages"
 msgstr "Échec de la réorganisation des langues"
 
-#: lib/phoenix_kit_web/users/user_form.ex:546
+#: lib/phoenix_kit_web/users/user_form.ex:547
 #, elixir-autogen, elixir-format
 msgid "Failed to send password reset email. Please try again."
 msgstr "Échec de l'envoi de l'e-mail de réinitialisation du mot de passe. Veuillez réessayer."
@@ -25436,8 +25436,8 @@ msgstr "Échec de la mise à jour du paramètre de division des publications"
 msgid "Failed to update registration setting"
 msgstr "Échec de la mise à jour du paramètre d'inscription"
 
-#: lib/phoenix_kit_web/users/user_form.ex:308
-#: lib/phoenix_kit_web/users/user_form.ex:360
+#: lib/phoenix_kit_web/users/user_form.ex:309
+#: lib/phoenix_kit_web/users/user_form.ex:361
 #, elixir-autogen, elixir-format
 msgid "Failed to update roles. Please try again."
 msgstr "Échec de la mise à jour des rôles. Veuillez réessayer."
@@ -25468,7 +25468,7 @@ msgstr "Échec de la mise à jour des routes statiques"
 msgid "Failed to update style"
 msgstr "Échec de la mise à jour du style"
 
-#: lib/phoenix_kit_web/users/user_form.ex:514
+#: lib/phoenix_kit_web/users/user_form.ex:515
 #, elixir-autogen, elixir-format
 msgid "Failed to update user status. Please try again."
 msgstr "Échec de la mise à jour du statut de l'utilisateur. Veuillez réessayer."
@@ -25699,8 +25699,8 @@ msgstr "ID client OAuth"
 msgid "Only an Owner can activate or deactivate this account."
 msgstr "Seul un Propriétaire peut activer ou désactiver ce compte."
 
-#: lib/phoenix_kit_web/users/user_form.ex:302
-#: lib/phoenix_kit_web/users/user_form.ex:354
+#: lib/phoenix_kit_web/users/user_form.ex:303
+#: lib/phoenix_kit_web/users/user_form.ex:355
 #, elixir-autogen, elixir-format
 msgid "Owner role cannot be manually assigned."
 msgstr "Le rôle Propriétaire ne peut pas être attribué manuellement."
@@ -25725,7 +25725,7 @@ msgstr "Gestion des mots de passe"
 msgid "Password Reset via Email"
 msgstr "Réinitialisation du mot de passe par e-mail"
 
-#: lib/phoenix_kit_web/users/user_form.ex:532
+#: lib/phoenix_kit_web/users/user_form.ex:533
 #, elixir-autogen, elixir-format
 msgid "Password reset email sent to %{email}. The user will receive instructions to reset their password."
 msgstr "E-mail de réinitialisation du mot de passe envoyé à %{email}. L'utilisateur recevra des instructions pour réinitialiser son mot de passe."
@@ -25746,7 +25746,7 @@ msgstr "Veuillez configurer l'URL de base avant de générer"
 msgid "Please enable Emails module first"
 msgstr "Veuillez d'abord activer le module E-mails"
 
-#: lib/phoenix_kit_web/users/user_form.ex:1109
+#: lib/phoenix_kit_web/users/user_form.ex:1110
 #, elixir-autogen, elixir-format
 msgid "Please fix the custom field errors below."
 msgstr "Veuillez corriger les erreurs des champs personnalisés ci-dessous."
@@ -26127,7 +26127,7 @@ msgstr "Mise à jour de l'utilisateur..."
 
 #: lib/phoenix_kit/utils/time_zone.ex:1117
 #: lib/phoenix_kit_web/live/components/user_settings.ex:238
-#: lib/phoenix_kit_web/users/user_form.ex:63
+#: lib/phoenix_kit_web/users/user_form.ex:64
 #, elixir-autogen, elixir-format
 msgid "Use System Default"
 msgstr "Utiliser la valeur par défaut du système"
@@ -26137,43 +26137,43 @@ msgstr "Utiliser la valeur par défaut du système"
 msgid "User Roles"
 msgstr "Rôles de l'utilisateur"
 
-#: lib/phoenix_kit_web/users/user_form.ex:489
+#: lib/phoenix_kit_web/users/user_form.ex:490
 #, elixir-autogen, elixir-format
 msgid "User activated successfully."
 msgstr "Utilisateur activé avec succès."
 
-#: lib/phoenix_kit_web/users/user_form.ex:490
+#: lib/phoenix_kit_web/users/user_form.ex:491
 #, elixir-autogen, elixir-format
 msgid "User deactivated successfully."
 msgstr "Utilisateur désactivé avec succès."
 
-#: lib/phoenix_kit_web/users/user_form.ex:1069
+#: lib/phoenix_kit_web/users/user_form.ex:1070
 #, elixir-autogen, elixir-format
 msgid "User profile updated but Owner role cannot be manually assigned."
 msgstr "Profil de l'utilisateur mis à jour, mais le rôle Propriétaire ne peut pas être attribué manuellement."
 
-#: lib/phoenix_kit_web/users/user_form.ex:1073
+#: lib/phoenix_kit_web/users/user_form.ex:1074
 #, elixir-autogen, elixir-format
 msgid "User profile updated but cannot remove Owner role from the last Owner."
 msgstr "Profil de l'utilisateur mis à jour, mais il est impossible de retirer le rôle Propriétaire au dernier Propriétaire."
 
-#: lib/phoenix_kit_web/users/user_form.ex:1130
+#: lib/phoenix_kit_web/users/user_form.ex:1131
 #, elixir-autogen, elixir-format
 msgid "User profile updated but custom fields failed to save."
 msgstr "Profil de l'utilisateur mis à jour, mais l'enregistrement des champs personnalisés a échoué."
 
-#: lib/phoenix_kit_web/users/user_form.ex:1081
+#: lib/phoenix_kit_web/users/user_form.ex:1082
 #, elixir-autogen, elixir-format
 msgid "User profile updated but roles failed to update."
 msgstr "Profil de l'utilisateur mis à jour, mais la mise à jour des rôles a échoué."
 
-#: lib/phoenix_kit_web/users/user_form.ex:292
-#: lib/phoenix_kit_web/users/user_form.ex:345
+#: lib/phoenix_kit_web/users/user_form.ex:293
+#: lib/phoenix_kit_web/users/user_form.ex:346
 #, elixir-autogen, elixir-format
 msgid "User roles updated successfully."
 msgstr "Rôles de l'utilisateur mis à jour avec succès."
 
-#: lib/phoenix_kit_web/users/user_form.ex:1042
+#: lib/phoenix_kit_web/users/user_form.ex:1043
 #, elixir-autogen, elixir-format
 msgid "User updated successfully."
 msgstr "Utilisateur mis à jour avec succès."
@@ -26234,8 +26234,8 @@ msgstr "Vous ne pouvez pas désactiver votre propre compte pour des raisons de s
 msgid "You cannot modify your own roles for security reasons. Ask another admin to change your roles."
 msgstr "Vous ne pouvez pas modifier vos propres rôles pour des raisons de sécurité. Demandez à un autre administrateur de modifier vos rôles."
 
-#: lib/phoenix_kit_web/users/user_form.ex:276
-#: lib/phoenix_kit_web/users/user_form.ex:324
+#: lib/phoenix_kit_web/users/user_form.ex:277
+#: lib/phoenix_kit_web/users/user_form.ex:325
 #, elixir-autogen, elixir-format
 msgid "You cannot modify your own roles."
 msgstr "Vous ne pouvez pas modifier vos propres rôles."
@@ -26519,7 +26519,7 @@ msgstr "Membre"
 
 #: lib/phoenix_kit_web/live/components/person_organizations.ex:179
 #: lib/phoenix_kit_web/live/users/user_details.ex:645
-#: lib/phoenix_kit_web/users/user_form.ex:584
+#: lib/phoenix_kit_web/users/user_form.ex:585
 #, elixir-autogen, elixir-format
 msgid "Only an Owner or Admin can change a person's organizations."
 msgstr "Seul un Owner ou un Admin peut changer les organisations d’une personne."
@@ -27102,28 +27102,28 @@ msgstr "Ce fichier n'est pas d'un type que ce sélecteur accepte."
 msgid "The file was saved, but it cannot be picked here."
 msgstr "Le fichier a été enregistré, mais il ne peut pas être sélectionné ici."
 
-#: lib/phoenix_kit/integrations/validators.ex:905
+#: lib/phoenix_kit/integrations/validators.ex:918
 #, elixir-autogen, elixir-format
 msgid "Brevo error %{status}: %{message}"
 msgstr "Erreur Brevo %{status} : %{message}"
 
-#: lib/phoenix_kit/integrations/validators.ex:886
+#: lib/phoenix_kit/integrations/validators.ex:899
 #, elixir-autogen, elixir-format
 msgid "Brevo refused this server's IP address — allow it in Brevo under Security → Authorised IPs. Brevo says: %{message}"
 msgstr "Brevo a refusé l’adresse IP de ce serveur — autorisez-la dans Brevo, sous Security → Authorised IPs. Réponse de Brevo : %{message}"
 
-#: lib/phoenix_kit/integrations/validators.ex:892
+#: lib/phoenix_kit/integrations/validators.ex:905
 #, elixir-autogen, elixir-format
 msgid "Invalid credentials. Brevo says: %{message}"
 msgstr "Identifiants invalides. Réponse de Brevo : %{message}"
 
-#: lib/phoenix_kit/integrations/validators.ex:834
+#: lib/phoenix_kit/integrations/validators.ex:847
 #, elixir-autogen, elixir-format
 msgid "This is a Brevo SMTP key (xsmtpsib-…). The Brevo API needs an API key (xkeysib-…) from SMTP & API → API Keys; an SMTP key goes into an SMTP connection."
 msgstr "Ceci est une clé SMTP Brevo (xsmtpsib-…). L’API Brevo demande une clé d’API (xkeysib-…) de SMTP & API → API Keys ; une clé SMTP va dans une connexion SMTP."
 
-#: lib/phoenix_kit/integrations/validators.ex:864
-#: lib/phoenix_kit/integrations/validators.ex:881
+#: lib/phoenix_kit/integrations/validators.ex:877
+#: lib/phoenix_kit/integrations/validators.ex:894
 #, elixir-autogen, elixir-format
 msgid "Unexpected answer from Brevo"
 msgstr "Réponse inattendue de Brevo"
@@ -29548,17 +29548,17 @@ msgstr "Vide utilise la limite commune. Un nombre la remplace pour cette clé, p
 msgid "Rate limit of this key"
 msgstr "Limite de débit de cette clé"
 
-#: lib/phoenix_kit_web/users/registration.ex:160
+#: lib/phoenix_kit_web/users/registration.ex:161
 #, elixir-autogen, elixir-format
 msgid "This site already has an owner. The setup link is no longer needed."
 msgstr "Ce site a déjà un propriétaire. Le lien de configuration n'est plus nécessaire."
 
-#: lib/phoenix_kit_web/users/registration.ex:167
+#: lib/phoenix_kit_web/users/registration.ex:168
 #, elixir-autogen, elixir-format
 msgid "Setup link accepted: the account you register here becomes the site's owner."
 msgstr "Lien de configuration accepté : le compte que vous créez ici deviendra le propriétaire du site."
 
-#: lib/phoenix_kit_web/users/registration.ex:174
+#: lib/phoenix_kit_web/users/registration.ex:175
 #, elixir-autogen, elixir-format
 msgid "This setup link is not valid. Use the most recent link from the server log."
 msgstr "Ce lien de configuration n'est pas valide. Utilisez le lien le plus récent du journal du serveur."
@@ -29581,7 +29581,7 @@ msgstr "Pas de limite totale"
 msgid "Theme"
 msgstr "Thème"
 
-#: lib/phoenix_kit_web/users/user_form.ex:835
+#: lib/phoenix_kit_web/users/user_form.ex:836
 #, elixir-autogen, elixir-format
 msgid "Your own email address can only be changed in your account settings, where the new one is confirmed."
 msgstr "Votre propre adresse e-mail ne peut être modifiée que dans les paramètres de votre compte, où la nouvelle adresse est confirmée."
@@ -31124,7 +31124,7 @@ msgstr "La page a changé. Rechargez-la et réessayez le téléchargement."
 msgid "A key can have a credit limit of its own: when it is used up, the key stops working even if the account has credits left"
 msgstr "Une clé peut avoir sa propre limite de crédits : une fois celle-ci épuisée, la clé cesse de fonctionner même s'il reste des crédits sur le compte"
 
-#: lib/phoenix_kit/integrations/validators.ex:1241
+#: lib/phoenix_kit/integrations/validators.ex:1255
 #, elixir-autogen, elixir-format
 msgid "Could not reach ElevenLabs"
 msgstr "Impossible de joindre ElevenLabs"
@@ -31134,12 +31134,12 @@ msgstr "Impossible de joindre ElevenLabs"
 msgid "If you restrict the key, allow **Text to Speech**, and read access to **Voices**, **Models** and **User**"
 msgstr "Si vous limitez la clé, autorisez **Text to Speech**, ainsi que l'accès en lecture à **Voices**, **Models** et **User**"
 
-#: lib/phoenix_kit/integrations/validators.ex:1260
+#: lib/phoenix_kit/integrations/validators.ex:1274
 #, elixir-autogen, elixir-format
 msgid "Restricted key: it may not read the account"
 msgstr "Clé restreinte : elle ne peut pas lire le compte"
 
-#: lib/phoenix_kit/integrations/validators.ex:1242
+#: lib/phoenix_kit/integrations/validators.ex:1256
 #, elixir-autogen, elixir-format
 msgid "Unexpected answer from ElevenLabs"
 msgstr "Réponse inattendue d'ElevenLabs"
@@ -31381,12 +31381,12 @@ msgstr "Le courrier part de %{email}, un espace réservé que l'intégration ref
 msgid "No adapter configured for the static mailer. Set one in your application config, or connect an email-capable integration (listed below) and choose it on the Default Integration tab."
 msgstr "Aucun adaptateur n'est configuré pour le mailer statique. Définissez-en un dans la configuration de votre application, ou connectez une intégration d'e-mail (listées ci-dessous) et choisissez-la dans l'onglet « Intégration par défaut »."
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:325
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:328
 #, elixir-autogen, elixir-format
 msgid "Not sent: %{recipient} is not an address mail can be delivered to."
 msgstr "Non envoyé : %{recipient} n'est pas une adresse à laquelle du courrier peut être distribué."
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:315
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:318
 #, elixir-autogen, elixir-format
 msgid "Not sent: the local dev mailbox is off, so the message was written to the server log. Pick a default integration, or switch the mailbox on."
 msgstr "Non envoyé : la boîte aux lettres locale de développement est désactivée, le message a donc été écrit dans le journal du serveur. Choisissez une intégration par défaut ou activez la boîte aux lettres."
@@ -31401,13 +31401,13 @@ msgstr "L’organisation a maintenant ses propres identifiants, mais l’e-mail 
 msgid "Set a sender address before sending real mail"
 msgstr "Définissez une adresse d'expéditeur avant d'envoyer du vrai courrier"
 
-#: lib/phoenix_kit_web/live/settings/email_sending.ex:335
+#: lib/phoenix_kit_web/live/settings/email_sending.ex:338
 #, elixir-autogen, elixir-format
 msgid "Test email to %{recipient} handed to the send queue; it goes out when the queue runs."
 msgstr "E-mail de test pour %{recipient} confié à la file d'envoi ; il part lorsque la file est traitée."
 
 #: lib/phoenix_kit_web/live/components/user_settings.ex:360
-#: lib/phoenix_kit_web/users/confirmation_instructions.ex:233
+#: lib/phoenix_kit_web/users/confirmation_instructions.ex:234
 #, elixir-autogen, elixir-format
 msgid "The confirmation email could not be sent. Please try again later."
 msgstr "L’e-mail de confirmation n’a pas pu être envoyé. Veuillez réessayer plus tard."
