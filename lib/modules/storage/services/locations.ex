@@ -254,20 +254,16 @@ defmodule PhoenixKit.Modules.Storage.Locations do
   # lost a row (several can name one key).
   @spec keep_only(String.t(), [term()]) :: [String.t()]
   def keep_only(key, bucket_uuids) when is_binary(key) and is_list(bucket_uuids) do
-    dropped =
+    {_count, files} =
       from(l in FileLocation,
         join: i in FileInstance,
         on: i.uuid == l.file_instance_uuid,
-        where: i.file_name == ^key and l.bucket_uuid not in ^bucket_uuids
+        where: i.file_name == ^key and l.bucket_uuid not in ^bucket_uuids,
+        select: i.file_uuid
       )
+      |> repo().delete_all()
 
-    files = from([_l, i] in dropped, distinct: true, select: i.file_uuid) |> repo().all()
-
-    if files != [] do
-      from([l, _i] in dropped) |> repo().delete_all()
-    end
-
-    files
+    Enum.uniq(files)
   end
 
   @doc """
